@@ -1,0 +1,59 @@
+{
+  "scope": "One predeclared analytical M8 wire-gap scene check. M10 same outward-wire-gap class analytically declined. No saved drawing, code, routing, grid or extra offset trial.",
+  "input": "/workspace/n2s-cloud/continuation/layout-A105-pilot-01/output/cdb_lfa_comparator_not_clocked/schematic.drawio",
+  "input_sha256": "4b9ff54b90f2c39cc164ecf14f536a0d39581ed77b5601fe21d1e16d0ce9d3bf",
+  "M8": {
+    "class": "center short name in actual wire endpoint gap, place full caption vertically at center of derived feasible bounds",
+    "wire_gap": [
+      1210.0,
+      1230.0
+    ],
+    "wire_y": 280,
+    "actual_stroke_halfwidth": 0.8,
+    "name_estimated_width": 14.400000000000091,
+    "name_measured_away_owner_overhang_approx": 1.0,
+    "name_right_formula": "(gap.left+gap.right+name_width)/2",
+    "name_right": 1227.2,
+    "owner_distance": 12.799999999999955,
+    "dot_horizontal_gap": 9.799999999999955,
+    "caption_height": 43.19999999999999,
+    "vertical_lower_formula": "wire.y+stroke_halfwidth - offset_of_attribute_line_1_top_within_caption",
+    "vertical_lower": 266.40000000000003,
+    "vertical_upper_formula": "dot.top-caption.height-sqrt((owner_distance+OWN_MARGIN)^2-dot_horizontal_gap^2)",
+    "vertical_upper": 270.1544879172675,
+    "caption_top_formula": "(lower+upper)/2",
+    "caption_top": 268.2772439586338,
+    "dx": -10.799999999999955,
+    "dy": -25.72275604136621
+  },
+  "M10": {
+    "status": "declined_before_scene_probe",
+    "class": "outward short-name wire gap while full caption overlaps device row",
+    "actual_wire_spans_y280": [
+      [
+        1400,
+        1420
+      ],
+      [
+        1510,
+        1520
+      ]
+    ],
+    "gap": [
+      1420,
+      1510
+    ],
+    "name_width": 21.6,
+    "necessary_owner_gap_to_clear_first_span": ">20 plus actual stroke/ink clearance",
+    "neighbor_body": "dev_M6",
+    "neighbor_box": [
+      1520,
+      250,
+      1560,
+      310
+    ],
+    "G4_neighbor_formula": "(1520-(1400+g+86.4))-g >= 4",
+    "necessary_owner_gap_from_neighbor": "g <= 14.8",
+    "conclusion": "No feasible g for this class. Other vertical/corner/opposite-side regions not exhausted."
+  }
+}

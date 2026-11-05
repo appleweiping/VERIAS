@@ -1,0 +1,76 @@
+{
+  "generated_at": "2026-11-05T00:16:08.338459+00:00",
+  "reviewer_backend": "codex_native",
+  "requested_reviewer_model": "gpt-6.1-sol",
+  "reported_actual_model": null,
+  "reported_actual_effort": null,
+  "agent_id": "/root/layout_review_resumed",
+  "review_independence": "same-family",
+  "acceptance_status": "provisional",
+  "future_implementation_inspected": false,
+  "future_actual_output_observed": false,
+  "actual_experiment_executed_by_reviewer": false,
+  "source_audit_and_root_explicit_GO_required_before_real_case_execution": true,
+  "stage": "A110 independent prereview freeze",
+  "approved_design": "/workspace/Netlist2Schematic/refine-logs/continuation-20261104/LINE_CLEARANCE_CAPTION_DESIGN.md",
+  "approved_design_sha256": "216f3d0e02ce7c298395d27b6255b7ed1785b33e1f60ed27f3c83b4c49b8227c",
+  "preparation": "/workspace/n2s-cloud/continuation/caption-resume-prep-01/PREPARATION.md",
+  "unique_parent": {
+    "path": "/workspace/n2s-cloud/continuation/layout-A105-pilot-01/output/cdb_lfa_comparator_not_clocked/schematic.drawio",
+    "sha256": "4b9ff54b90f2c39cc164ecf14f536a0d39581ed77b5601fe21d1e16d0ce9d3bf",
+    "A107_derivative_must_not_be_input": true
+  },
+  "authorized_changes": [
+    "Explicit default-false R3 line-gap fallback only after unchanged legacy vertical and 24-anchor passes leave multiline device G4 failures.",
+    "At most rigid target-caption translation plus one lossless unpack reflow; body/wires/dots/ports/symbol pins/attributes/non-target text untouched.",
+    "Exact actual-parent XML allowlist only target existing label newline whitespace and n2s_label_dx/dy or corresponding allowed offsets; all remaining XML equal."
+  ],
+  "source_obligations": [
+    "Reject explicit R2/missing or unsupported context/style before object mutation; no ambient-profile inference and no silent enabling. Reject simultaneous A107/A110 experimental flags.",
+    "Keep G1-G6 thresholds/definitions, ownership competitors including dots/rails, parser, renderer/font size/color/model values and legacy successful results unchanged.",
+    "Current visible-line layout and at most one original-order token-per-line layout; quote/expression/parenthesis-aware; first instance name unchanged; actual source-aware parser equivalence before/after; max8lines; ambiguous/unsupported tokens decline. Never reconstruct tokens from attrs/source.",
+    "Only left/right side regions with vertical owner overlap and owner gap<=40; current side priority. Whole-caption G4 Euclidean rule remains exact for every foreign body.",
+    "Nearest4 horizontal levels, nearest2 finite gaps per level, max16 deduplicatedx/variant/two sides combined, max2 analytic-y midpoint proposals perx, max2variants: at most64 proposals per unresolved caption; no replenishment or parameter tuning after failed checks.",
+    "Use actual full-scene wire polylines, symbol primitive strokes, radius3 junction ink, foreign glyph/label ink and owner ink. At least1px positive clearance, accounting for 1.6px leads/0.8px stroke extension and actual text overhang.",
+    "Same actual font/renderer extent proven by resolved face/font bytes; whole-string anchor placement plus per-character path advance, including negative overhang; no guessed zero overhang, no substituting ink bounds for G3/G4 estimated boxes.",
+    "Subtract analytic forbidden y intervals at fixedx for all G4/G5/G6 and actual-ink obstacles; use serializable internal midpoint; quantize to writer3decimal coordinates before acceptance.",
+    "Everyproposal unmodified full-scene G1-G6, targetlines zero issues, strict global improvement, no new/increased otherline severity and positiveink clearance. Stable deviceid order; finalcombinedscene rechecked.",
+    "No actualA105 scene solve before final\u5171\u540csourcefreeze+rootGO; no reroute/rootsearch/budgetreset."
+  ],
+  "unit_static_control_obligations": [
+    "asymmetric left/right and mirrored owners; quoted/parenthesized expressions and case/order",
+    "real renderer font ink overhang and anchor placement; font/style unsupported decline",
+    "stroke width changes, dot/owner lead/foreign text obstacles",
+    "64 bound, stable order, quantization, no-solution returns original",
+    "default/R2/legacy successful result byte identity",
+    "missing-token/changed-value/nativeattrs mutation rejection by actual parser/fullattrs"
+  ],
+  "actual_gate": {
+    "max_actual_derivatives": 1,
+    "all_mandatory_captions": [
+      "M8",
+      "M10"
+    ],
+    "if_either_unresolved": "failure receipt only, no accepted derivative",
+    "devices": 22,
+    "ordered_roles": 88,
+    "typed_native_boundaries": 5,
+    "source_interface": "NOT_DECLARED; never promote inferred boundary to declared",
+    "required": [
+      "exact XML allowed diff",
+      "same physical endpoints/bodies/wires/dots/ports/models/source attrs",
+      "same visible token order and parser semantics",
+      "native physical+fullattrs+annotations/reverify",
+      "all target lines zero G findings; fullscene strict improvement/no newotherissues",
+      "actual saved SVG+PNG enlarged M8/M10 all names/parameter glyphs show positive ink gaps",
+      "original22crossings/outputstack limitations retained"
+    ],
+    "reviewer_does_not_duplicate_executor_solve": true
+  },
+  "historical_limits": [
+    "Original dot-ink collisions, A107 owner-stroke collision and failure stay visible.",
+    "One earlier M8 scene probe, M10 analytic decline, and new finite solve are distinct records.",
+    "No full feasible-region exhaustion, unseen generality, exact official layout or foundry numeric claim.",
+    "A105 parentDCO is parent-frame if not recomputed on newbytes."
+  ]
+}

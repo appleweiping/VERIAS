@@ -1,0 +1,93 @@
+{
+  "created_utc": "2026-11-05T00:04:38.716387+00:00",
+  "status": "SOURCE_CURATION_COMPLETE_FOR_ROOT_AUDIT",
+  "actual_model": null,
+  "review": "same-family provisional",
+  "protocol_sha256": "bd1bef7eb5259547d67fddb647e4cd98c314da2672752a0bc4385613a0230901",
+  "frame_sha256": "a0668e4ee1f704b2b08075466a7ea99c2b9ac74b2faae36d0e035f6348fa8f41",
+  "counts": {
+    "AG": {
+      "metadata_queued": 12,
+      "content_opened": 2,
+      "oracle_admitted": 2,
+      "selected_for_execution": 0,
+      "attempted": 0,
+      "generated": 0,
+      "P_pass": 0,
+      "N_pass": 0,
+      "L_pass": 0,
+      "Q_pass": 0,
+      "stop": "Both source/oracle slots filled; later DEV content unopened"
+    },
+    "MICK": {
+      "metadata_queued": 12,
+      "content_opened": 3,
+      "oracle_admitted": 2,
+      "selected_for_execution": 0,
+      "attempted": 0,
+      "generated": 0,
+      "P_pass": 0,
+      "N_pass": 0,
+      "L_pass": 0,
+      "Q_pass": 0,
+      "stop": "Both source/oracle slots filled; later DEV content unopened"
+    },
+    "SG": {
+      "metadata_queued": 12,
+      "content_opened": 9,
+      "oracle_admitted": 2,
+      "selected_for_execution": 0,
+      "attempted": 0,
+      "generated": 0,
+      "P_pass": 0,
+      "N_pass": 0,
+      "L_pass": 0,
+      "Q_pass": 0,
+      "stop": "Both source/oracle slots filled; later DEV content unopened"
+    },
+    "CI2N": {
+      "metadata_queued": 12,
+      "content_opened": 8,
+      "oracle_admitted": 2,
+      "selected_for_execution": 0,
+      "attempted": 0,
+      "generated": 0,
+      "P_pass": 0,
+      "N_pass": 0,
+      "L_pass": 0,
+      "Q_pass": 0,
+      "stop": "Both source/oracle slots filled; later DEV content unopened"
+    }
+  },
+  "totals": {
+    "content_opened": 22,
+    "structural_source_oracle_admitted": 6,
+    "limited_source_oracle_admitted": 2,
+    "selected_for_execution": 0,
+    "attempted": 0
+  },
+  "reserve": "All SG_RESERVE/TEST/locked NSX contents closed",
+  "F1": "NOT_REACHED",
+  "F2": "NOT_REACHED",
+  "source_decisions": "CASE_LEDGER.json",
+  "source_input_scopes": "FUTURE_DEV_INPUT_SCOPES.json",
+  "mapping": "REFERENCE_MAPPING.json",
+  "licenses": "LICENSE_SCOPES.json",
+  "limitations": [
+    "No N2S/producer/native extraction/simulation executed",
+    "No framework/repo production edits; historical143/39/93 protected",
+    "Independent cross-family review not established",
+    "SG top-image-only L scope; original child native resources preserved",
+    "Mick official original view is ASC; future raster and native extraction still unrun",
+    "CI2N provenance unknown so no TEST initiation; adapter not implemented",
+    "Strict case-level topology dedup beyond manual selected-source comparison is not completed; all read cases DEV, not independent heldout evidence"
+  ],
+  "origin_notes": {
+    "AG": "Two admitted publication/source records: Gray5e page292 and Khorami/Sharifkhani TVLSI2018 citation; old F0 unknown label preserved in CASE_LEDGER",
+    "MICK": "Two admitted circuits from one original author/project cluster",
+    "SG": "Two upstream project clusters; SG09 child title credits Sylvain Munaut, upstream mirror identity is not independent-author proof",
+    "CI2N": "Both admitted original publication families UNKNOWN; annotation count does not imply full circuit or independent TEST"
+  },
+  "coordinate_free_Mick_receipt": "/workspace/n2s-cloud/continuation/ltspice-coordinate-free-03/RECEIPT.json",
+  "integrity": "INTEGRITY_CHECK.json:38 exact approved release git blobs verified, all match"
+}

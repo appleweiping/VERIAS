@@ -1,0 +1,42 @@
+.................................FF                                      [100%]
+=================================== FAILURES ===================================
+____ test_lt_source_prefix_override_cannot_leave_stale_effective_invocation ____
+
+frozen = {'frozen_at_utc': '2026-11-05T00:17:31.735208+00:00', 'scope': 'independent eight-fixture literal source oracle; no pr...tivity.json', 'bytes': 7287, 'sha256': '32814712c26688d3781a5604c794bd21dec8673f05aeca32e0a951ebef35b687'}}, ...}, ...}
+
+    def test_lt_source_prefix_override_cannot_leave_stale_effective_invocation(frozen):
+        from n2s.source_adapters import SourceAdapterError
+        cid = "MICK_DEV_03"; source = frozen["golden"][cid]["producer_fixture"]
+        raw = json.loads(checked(source["path"], source["sha256"]))
+        q = next(c for c in raw["components"]if c["instance"] == "Q1")
+        q["source_attributes"].append({"name": "Prefix", "value": "X"})
+        try:
+            actual = adapt(frozen, cid, json.dumps(raw))
+        except SourceAdapterError:
+            return
+        observed = next(d for d in actual.devices if d.identity == "Q1")
+>       assert observed.invocation == "X"  # Source override must not silently remain stock QN.
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 'QN' == 'X'
+E         
+E         - X
+E         + QN
+
+tests/round7/source_oracle/test_a113_source_oracle.py:360: AssertionError
+______ test_undefined_spectre_master_does_not_acquire_invented_port_roles ______
+
+frozen = {'frozen_at_utc': '2026-11-05T00:17:31.735208+00:00', 'scope': 'independent eight-fixture literal source oracle; no pr...tivity.json', 'bytes': 7287, 'sha256': '32814712c26688d3781a5604c794bd21dec8673f05aeca32e0a951ebef35b687'}}, ...}, ...}
+
+    def test_undefined_spectre_master_does_not_acquire_invented_port_roles(frozen):
+        from n2s.source_adapters import SourceAdapterError
+        cid = "AG_DEV_01"; source = frozen["golden"][cid]["raw_source"]
+        raw = checked(source["path"], source["sha256"]).decode().replace(") npn", ") Mystery", 1)
+        with pytest.raises(ValueError): literal_source(raw, dialect="spectre_fragment")
+>       with pytest.raises(SourceAdapterError): adapt(frozen, cid, raw)
+E       Failed: DID NOT RAISE SourceAdapterError
+
+tests/round7/source_oracle/test_a113_source_oracle.py:368: Failed
+=========================== short test summary info ============================
+FAILED tests/round7/source_oracle/test_a113_source_oracle.py::test_lt_source_prefix_override_cannot_leave_stale_effective_invocation
+FAILED tests/round7/source_oracle/test_a113_source_oracle.py::test_undefined_spectre_master_does_not_acquire_invented_port_roles
+2 failed, 33 passed in 0.37s

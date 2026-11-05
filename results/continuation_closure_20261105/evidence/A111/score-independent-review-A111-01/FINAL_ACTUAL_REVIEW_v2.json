@@ -1,0 +1,665 @@
+{
+  "generated_at": "2026-11-05T00:32:27.588199+00:00",
+  "verdict": "PASS",
+  "scope": "A111 bounded archived accepted-view replay and scoring-frame fidelity; not acceptance of A105 drawing",
+  "agent_id": "/root/layout_review_resumed",
+  "requested_reviewer_model": "gpt-6.1-sol",
+  "reported_reviewer_model": null,
+  "reported_reviewer_effort": null,
+  "review_independence": "same-family",
+  "acceptance_status": "provisional",
+  "execution": {
+    "passes": 1,
+    "candidate_views_resolved": 4,
+    "cache_hits": 119,
+    "accepted_mirrors": 2,
+    "rejected_mirrors": 2,
+    "errors": 0,
+    "seconds": 4.494720548995247,
+    "generation": 0,
+    "routing": 0,
+    "native": 0,
+    "independent_scorer_or_normalizer_replay": false
+  },
+  "file_binding": {
+    "all_four_raw_and_accepted_hashes_verified": true,
+    "rejected_000_002_exact_raw_bytes": true,
+    "accepted_001_003_literal_complete_global_reflection": true,
+    "source_and_registered_inputs_before_after_equal": true,
+    "all_still_unchanged": true,
+    "unique_bound_records": 495,
+    "common_source_records_excluding_registered_inputs": 485,
+    "registered_archive_input_records": 10,
+    "raw_before_after_check_entries": 505,
+    "redundant_registered_input_entries": 10
+  },
+  "literal_geometry_check": [
+    {
+      "idx": 0,
+      "raw_sha256": "187a03798760f198ecefd62b45b235f44b85b983f8d1d33ffab2315a0c568736",
+      "accepted_sha256": "187a03798760f198ecefd62b45b235f44b85b983f8d1d33ffab2315a0c568736",
+      "accepted_is_real_global_mirror": false,
+      "unchanged_if_rejected": true,
+      "stage_centroids": {
+        "S1": [
+          600.0,
+          365.0
+        ],
+        "S2": [
+          284.0,
+          280.0
+        ],
+        "S3": [
+          1910.0,
+          365.0
+        ],
+        "S4": [
+          1168.5714285714287,
+          280.0
+        ]
+      },
+      "relation_violations": [
+        [
+          "S1",
+          "left_of",
+          "S2"
+        ]
+      ],
+      "port_sides": {
+        "Vn": [
+          "right"
+        ],
+        "Von": [
+          "right"
+        ],
+        "Vop": [
+          "right"
+        ],
+        "Vout": [
+          "right"
+        ],
+        "Vp": [
+          "left"
+        ]
+      },
+      "port_geometries": {
+        "Vn": {
+          "anchors": [
+            [
+              520.0,
+              280.0
+            ]
+          ],
+          "incident_device_x": [
+            460.0
+          ]
+        },
+        "Von": {
+          "anchors": [
+            [
+              1720.0,
+              220.0
+            ]
+          ],
+          "incident_device_x": [
+            1220.0,
+            940.0,
+            1700.0,
+            1220.0,
+            1700.0,
+            1100.0
+          ]
+        },
+        "Vop": {
+          "anchors": [
+            [
+              2120.0,
+              280.0
+            ]
+          ],
+          "incident_device_x": [
+            2060.0,
+            1380.0,
+            1220.0,
+            2060.0,
+            1380.0,
+            1100.0
+          ]
+        },
+        "Vout": {
+          "anchors": [
+            [
+              2080.0,
+              360.0
+            ]
+          ],
+          "incident_device_x": [
+            2020.0,
+            2020.0
+          ]
+        },
+        "Vp": {
+          "anchors": [
+            [
+              40.0,
+              280.0
+            ]
+          ],
+          "incident_device_x": [
+            100.0
+          ]
+        }
+      },
+      "side_violations": [
+        {
+          "net": "Vn",
+          "want": "left",
+          "drawn": [
+            "right"
+          ]
+        },
+        {
+          "net": "Vp",
+          "want": "right",
+          "drawn": [
+            "left"
+          ]
+        }
+      ],
+      "tolerance": 24.0,
+      "port_epsilon": 16.0
+    },
+    {
+      "idx": 1,
+      "raw_sha256": "6797d9b8c35948fc80eeb117c72a9a1148ad8179b4c23f6f46b76b6cad66dc55",
+      "accepted_sha256": "c3ecc56023fa9781b84d5949b737a5dab7b1470a93bd8ed9f214e57961bc40c8",
+      "accepted_is_real_global_mirror": true,
+      "unchanged_if_rejected": false,
+      "stage_centroids": {
+        "S1": [
+          1590.0,
+          365.0
+        ],
+        "S2": [
+          1906.0,
+          280.0
+        ],
+        "S3": [
+          280.0,
+          365.0
+        ],
+        "S4": [
+          1021.4285714285714,
+          280.0
+        ]
+      },
+      "relation_violations": [
+        [
+          "S4",
+          "right_of",
+          "S2"
+        ],
+        [
+          "S3",
+          "right_of",
+          "S4"
+        ]
+      ],
+      "port_sides": {
+        "Vn": [
+          "left"
+        ],
+        "Von": [
+          "left"
+        ],
+        "Vop": [
+          "left"
+        ],
+        "Vout": [
+          "left"
+        ],
+        "Vp": [
+          "right"
+        ]
+      },
+      "port_geometries": {
+        "Vn": {
+          "anchors": [
+            [
+              1670.0,
+              280.0
+            ]
+          ],
+          "incident_device_x": [
+            1730.0
+          ]
+        },
+        "Von": {
+          "anchors": [
+            [
+              470.0,
+              220.0
+            ]
+          ],
+          "incident_device_x": [
+            1090.0,
+            810.0,
+            490.0,
+            810.0,
+            490.0,
+            970.0
+          ]
+        },
+        "Vop": {
+          "anchors": [
+            [
+              70.0,
+              280.0
+            ]
+          ],
+          "incident_device_x": [
+            130.0,
+            1250.0,
+            1090.0,
+            130.0,
+            970.0,
+            970.0
+          ]
+        },
+        "Vout": {
+          "anchors": [
+            [
+              110.0,
+              360.0
+            ]
+          ],
+          "incident_device_x": [
+            170.0,
+            170.0
+          ]
+        },
+        "Vp": {
+          "anchors": [
+            [
+              2150.0,
+              280.0
+            ]
+          ],
+          "incident_device_x": [
+            2090.0
+          ]
+        }
+      },
+      "side_violations": [
+        {
+          "net": "Von",
+          "want": "right",
+          "drawn": [
+            "left"
+          ]
+        },
+        {
+          "net": "Vop",
+          "want": "right",
+          "drawn": [
+            "left"
+          ]
+        },
+        {
+          "net": "Vout",
+          "want": "right",
+          "drawn": [
+            "left"
+          ]
+        }
+      ],
+      "tolerance": 24.0,
+      "port_epsilon": 16.0
+    },
+    {
+      "idx": 2,
+      "raw_sha256": "fa534ee4299665dbea77ffe9ad7144ba793e3d73d73f6f175a85361c87f52415",
+      "accepted_sha256": "fa534ee4299665dbea77ffe9ad7144ba793e3d73d73f6f175a85361c87f52415",
+      "accepted_is_real_global_mirror": false,
+      "unchanged_if_rejected": true,
+      "stage_centroids": {
+        "S1": [
+          140.0,
+          365.0
+        ],
+        "S2": [
+          596.0,
+          280.0
+        ],
+        "S3": [
+          2070.0,
+          365.0
+        ],
+        "S4": [
+          1328.5714285714287,
+          280.0
+        ]
+      },
+      "relation_violations": [],
+      "port_sides": {
+        "Vn": [
+          "right"
+        ],
+        "Von": [
+          "right"
+        ],
+        "Vop": [
+          "right"
+        ],
+        "Vout": [
+          "right"
+        ],
+        "Vp": [
+          "left"
+        ]
+      },
+      "port_geometries": {
+        "Vn": {
+          "anchors": [
+            [
+              840.0,
+              280.0
+            ]
+          ],
+          "incident_device_x": [
+            780.0
+          ]
+        },
+        "Von": {
+          "anchors": [
+            [
+              1880.0,
+              220.0
+            ]
+          ],
+          "incident_device_x": [
+            1380.0,
+            1100.0,
+            1860.0,
+            1380.0,
+            1860.0,
+            1260.0
+          ]
+        },
+        "Vop": {
+          "anchors": [
+            [
+              2280.0,
+              280.0
+            ]
+          ],
+          "incident_device_x": [
+            2220.0,
+            1540.0,
+            1380.0,
+            2220.0,
+            1540.0,
+            1260.0
+          ]
+        },
+        "Vout": {
+          "anchors": [
+            [
+              2240.0,
+              360.0
+            ]
+          ],
+          "incident_device_x": [
+            2180.0,
+            2180.0
+          ]
+        },
+        "Vp": {
+          "anchors": [
+            [
+              360.0,
+              280.0
+            ]
+          ],
+          "incident_device_x": [
+            420.0
+          ]
+        }
+      },
+      "side_violations": [
+        {
+          "net": "Vn",
+          "want": "left",
+          "drawn": [
+            "right"
+          ]
+        },
+        {
+          "net": "Vp",
+          "want": "right",
+          "drawn": [
+            "left"
+          ]
+        }
+      ],
+      "tolerance": 25.5,
+      "port_epsilon": 17.0
+    },
+    {
+      "idx": 3,
+      "raw_sha256": "84b6cd800f023dae56db0d21ce032047892df70399f772bcbb410a98e9dcc6d5",
+      "accepted_sha256": "bb9152b34ffb0cc0b17f576d43bfc9dede209d513d44d5e2445d52a76de2dffc",
+      "accepted_is_real_global_mirror": true,
+      "unchanged_if_rejected": false,
+      "stage_centroids": {
+        "S1": [
+          2200.0,
+          365.0
+        ],
+        "S2": [
+          1744.0,
+          280.0
+        ],
+        "S3": [
+          270.0,
+          365.0
+        ],
+        "S4": [
+          1011.4285714285714,
+          280.0
+        ]
+      },
+      "relation_violations": [
+        [
+          "S4",
+          "right_of",
+          "S2"
+        ],
+        [
+          "S1",
+          "left_of",
+          "S2"
+        ],
+        [
+          "S3",
+          "right_of",
+          "S4"
+        ]
+      ],
+      "port_sides": {
+        "Vn": [
+          "left"
+        ],
+        "Von": [
+          "left"
+        ],
+        "Vop": [
+          "left"
+        ],
+        "Vout": [
+          "left"
+        ],
+        "Vp": [
+          "right"
+        ]
+      },
+      "port_geometries": {
+        "Vn": {
+          "anchors": [
+            [
+              1500.0,
+              280.0
+            ]
+          ],
+          "incident_device_x": [
+            1560.0
+          ]
+        },
+        "Von": {
+          "anchors": [
+            [
+              460.0,
+              220.0
+            ]
+          ],
+          "incident_device_x": [
+            1080.0,
+            800.0,
+            480.0,
+            800.0,
+            480.0,
+            960.0
+          ]
+        },
+        "Vop": {
+          "anchors": [
+            [
+              60.0,
+              280.0
+            ]
+          ],
+          "incident_device_x": [
+            120.0,
+            1240.0,
+            1080.0,
+            120.0,
+            960.0,
+            960.0
+          ]
+        },
+        "Vout": {
+          "anchors": [
+            [
+              100.0,
+              360.0
+            ]
+          ],
+          "incident_device_x": [
+            160.0,
+            160.0
+          ]
+        },
+        "Vp": {
+          "anchors": [
+            [
+              1980.0,
+              280.0
+            ]
+          ],
+          "incident_device_x": [
+            1920.0
+          ]
+        }
+      },
+      "side_violations": [
+        {
+          "net": "Von",
+          "want": "right",
+          "drawn": [
+            "left"
+          ]
+        },
+        {
+          "net": "Vop",
+          "want": "right",
+          "drawn": [
+            "left"
+          ]
+        },
+        {
+          "net": "Vout",
+          "want": "right",
+          "drawn": [
+            "left"
+          ]
+        }
+      ],
+      "tolerance": 25.5,
+      "port_epsilon": 17.0
+    }
+  ],
+  "candidate2": {
+    "raw_equals_accepted_sha256": "fa534ee4299665dbea77ffe9ad7144ba793e3d73d73f6f175a85361c87f52415",
+    "requested_mirror": true,
+    "applied": false,
+    "reason": "visibility_regression",
+    "electrical_pass": true,
+    "before_severe": 6,
+    "after_severe": 12,
+    "regressions": [
+      "M18 G4/G5",
+      "M16 G4/G5"
+    ],
+    "old_DCO": 37.4724,
+    "accepted_DCO": 30.4724,
+    "stage_centroid_x": {
+      "S1": 140.0,
+      "S2": 596.0,
+      "S3": 2070.0,
+      "S4": 1328.5714285714287
+    },
+    "relation_misses": 0,
+    "right_side_outputs": [
+      "Von",
+      "Vop",
+      "Vout"
+    ],
+    "remaining_intent_side_conflicts": [
+      "Vn requested left but actual right",
+      "Vp requested right but actual left"
+    ]
+  },
+  "score_correspondence": "For all four actual accepted files, a literal geometry observer independently matched the reported stage-relation and port-side violation lists. No scorer/normalizer was called by this audit. DCO values are read from the authorized sole execution and bounded by audited unchanged source weights.",
+  "history_and_limits": [
+    "Diagnostic selected idx2 equals historicalidx2; selection_not_adopted is true.",
+    "Source inputside preference differs from official Vp-left/Vn-right; residual intent penalty is preserved and not mislabelled an official-layout error.",
+    "A105 caption/layout defects, historicalDCO and all rawbytes remain; accurate scoring does not accept old drawing.",
+    "One exposed archived case/four candidates only; no new generality or numericalfoundry claim."
+  ],
+  "hold": {
+    "source_sensitive_audit_finished": true,
+    "may_release_after_other_readers_complete": true,
+    "portable_external_controls_not_installed_during_hold": true
+  },
+  "audited_input_hashes": {
+    "/workspace/n2s-cloud/continuation/score-independent-review-A111-01/EXPECTATIONS.json": "b8c210f2bc95a2ee6e14d56b4ab2239dbf19a5351182b10f87197dab39bacbb9",
+    "/workspace/n2s-cloud/continuation/score-independent-review-A111-01/SOURCE_REVIEW_01.json": "d9879a08cf30037ee12889692d39712b8a876ea4908bb18e6bb2ba0948ef5139",
+    "/workspace/n2s-cloud/continuation/score-independent-review-A111-01/ACTUAL_GEOMETRY_OBSERVER.json": "446b77f60d92f4875472a8440681d2e9bdb573dd9af4bdc4eb9b0d18acfaafe1",
+    "/workspace/n2s-cloud/continuation/score-independent-review-A111-01/observe_actual.py": "9ce6d98ae1f3bb30a2eb004f9ed829626593237a912fe8befdacf6f9b77e7f54",
+    "/workspace/n2s-cloud/continuation/score-A111-actual-01/RESULTS.json": "28f8d7c9743c244f6145bd67447824f8d0f9ce65420a33b589c8d651197f04d0",
+    "/workspace/n2s-cloud/continuation/score-A111-actual-execution-01/BEFORE.json": "9370a8904647e5ea4696c265fdd9295a92ecf21b7591ef7943add4f4cfd2b8d1",
+    "/workspace/n2s-cloud/continuation/score-A111-actual-execution-01/AFTER.json": "9370a8904647e5ea4696c265fdd9295a92ecf21b7591ef7943add4f4cfd2b8d1",
+    "/workspace/n2s-cloud/continuation/score-A111-actual-execution-01/PROCESS_RESULT.json": "ab70eb14be84413eaf95bdc1133e5a5f593003e10f69f04d17b47aadff5118c9",
+    "/workspace/n2s-cloud/continuation/root-A111-actual-approval-01/APPROVAL.json": "075dfd5f7b0fcf7a4b1925c2ced3c7ca634dfafe74ef3f6795b2136447b76d45",
+    "/workspace/n2s-cloud/continuation/score-A111-actual-01/000.RESULT.json": "95b112fc773c619e3fdac441be12e9bdc44d661700ae77d93476b59670c0604e",
+    "/workspace/n2s-cloud/continuation/score-A111-actual-01/001.RESULT.json": "f8cb2c5fad4df7465e87a8ae6b8dcf082eeb10b573271a79a2dc37445e81a2bf",
+    "/workspace/n2s-cloud/continuation/score-A111-actual-01/002.RESULT.json": "3b83c4f6321c8de4e1094665b49e271d3ecea5d136a5c64491f9219b84bf7fc1",
+    "/workspace/n2s-cloud/continuation/score-A111-actual-01/003.RESULT.json": "1c72b3bfcd9339bd63f527c68299473860e3c5b6216d96503425726beab8d1d4",
+    "/workspace/n2s-cloud/continuation/score-A111-actual-01/000.accepted.drawio": "187a03798760f198ecefd62b45b235f44b85b983f8d1d33ffab2315a0c568736",
+    "/workspace/n2s-cloud/continuation/score-A111-actual-01/001.accepted.drawio": "c3ecc56023fa9781b84d5949b737a5dab7b1470a93bd8ed9f214e57961bc40c8",
+    "/workspace/n2s-cloud/continuation/score-A111-actual-01/002.accepted.drawio": "fa534ee4299665dbea77ffe9ad7144ba793e3d73d73f6f175a85361c87f52415",
+    "/workspace/n2s-cloud/continuation/score-A111-actual-01/003.accepted.drawio": "bb9152b34ffb0cc0b17f576d43bfc9dede209d513d44d5e2445d52a76de2dffc"
+  },
+  "supersedes_count_wording_only": "FINAL_ACTUAL_REVIEW.json",
+  "count_explanation": "Authorization common_source_files list already contains all10 registered inputs; wrapper appends them again. BEFORE/AFTER each contain505 entries covering495 distinct paths. Correct scope is485 common source records plus10 registered inputs; no additional files or unchecked paths."
+}

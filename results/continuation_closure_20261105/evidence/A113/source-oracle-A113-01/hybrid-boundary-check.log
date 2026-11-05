@@ -1,0 +1,40 @@
+...................................FF.                                   [100%]
+=================================== FAILURES ===================================
+_ test_spectre_fragment_does_not_silently_accept_spice_dot_declarations[.model Foo npn] _
+
+frozen = {'frozen_at_utc': '2026-11-05T00:17:31.735208+00:00', 'scope': 'independent eight-fixture literal source oracle; no pr...tivity.json', 'bytes': 7287, 'sha256': '32814712c26688d3781a5604c794bd21dec8673f05aeca32e0a951ebef35b687'}}, ...}, ...}
+declaration = '.model Foo npn'
+
+    @pytest.mark.parametrize("declaration", [".model Foo npn", ".subckt cell A B", ".ends cell"])
+    def test_spectre_fragment_does_not_silently_accept_spice_dot_declarations(frozen, declaration):
+        from n2s.source_adapters import SourceAdapterError
+        cid = "AG_DEV_01"; source = frozen["golden"][cid]["raw_source"]
+        raw = checked(source["path"], source["sha256"]).decode()
+        changed = declaration + "\n" + raw
+        if declaration.startswith(".subckt"):
+            changed += "\n.ends cell"
+>       with pytest.raises(SourceAdapterError): adapt(frozen, cid, changed)
+E       Failed: DID NOT RAISE SourceAdapterError
+
+tests/round7/source_oracle/test_a113_source_oracle.py:379: Failed
+_ test_spectre_fragment_does_not_silently_accept_spice_dot_declarations[.subckt cell A B] _
+
+frozen = {'frozen_at_utc': '2026-11-05T00:17:31.735208+00:00', 'scope': 'independent eight-fixture literal source oracle; no pr...tivity.json', 'bytes': 7287, 'sha256': '32814712c26688d3781a5604c794bd21dec8673f05aeca32e0a951ebef35b687'}}, ...}, ...}
+declaration = '.subckt cell A B'
+
+    @pytest.mark.parametrize("declaration", [".model Foo npn", ".subckt cell A B", ".ends cell"])
+    def test_spectre_fragment_does_not_silently_accept_spice_dot_declarations(frozen, declaration):
+        from n2s.source_adapters import SourceAdapterError
+        cid = "AG_DEV_01"; source = frozen["golden"][cid]["raw_source"]
+        raw = checked(source["path"], source["sha256"]).decode()
+        changed = declaration + "\n" + raw
+        if declaration.startswith(".subckt"):
+            changed += "\n.ends cell"
+>       with pytest.raises(SourceAdapterError): adapt(frozen, cid, changed)
+E       Failed: DID NOT RAISE SourceAdapterError
+
+tests/round7/source_oracle/test_a113_source_oracle.py:379: Failed
+=========================== short test summary info ============================
+FAILED tests/round7/source_oracle/test_a113_source_oracle.py::test_spectre_fragment_does_not_silently_accept_spice_dot_declarations[.model Foo npn]
+FAILED tests/round7/source_oracle/test_a113_source_oracle.py::test_spectre_fragment_does_not_silently_accept_spice_dot_declarations[.subckt cell A B]
+2 failed, 36 passed in 0.39s

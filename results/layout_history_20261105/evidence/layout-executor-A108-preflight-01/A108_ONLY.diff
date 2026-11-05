@@ -1,0 +1,423 @@
+--- before/src/n2s/intent.py
++++ after/src/n2s/intent.py
+@@ -591,7 +591,7 @@
+     return output, terminal, frozenset(cuts)
+ 
+ 
+-def _single_ended_gain_stage(ctx, roles, rails, report):
++def _single_ended_gain_stage(ctx, roles, rails, report, *, complete_core=False):
+     """A106: a declared, mirror-loaded common-source stage with explicit compensation."""
+     c, h = ctx.c, ctx.h
+ 
+@@ -679,6 +679,12 @@
+         return decline("requires_unique_explicit_compensation_path")
+     path, middle = paths[0]
+     path_names = {d.name for d in path}
++    if complete_core:
++        core = {name for name in h.units[stage].devices if ctx.by[name].kind != "cap"}
++        explained = {gain.name, load.name} | {d.name for d in path
++                                             if d.kind == "res" and h.stage_of.get(d.name) == stage}
++        if core != explained:
++            return decline("requires_complete_output_stage_core")
+     for net in {driver_net, output}:
+         for d, r in on[net]:
+             if d.name in path_names:
+@@ -718,6 +724,52 @@
+     return stage, driver
+ 
+ 
++def _rule_port_roles(c, rm):
++    """The same port-role view for final intent and the read-only raw-stage proof."""
++    from n2s.recognize_legacy import classify_port
++    roles = {}
++    for n in [p.name for p in c.interface.ports] or sorted(c.nets()):
++        if n in rm.supply:
++            roles[n] = "supply"
++        elif n in rm.ground:
++            roles[n] = "ground"
++        else:
++            roles[n] = {"clk": "clock", "out": "signal_out", "in": "signal_in", "bias": "bias"}.get(
++                classify_port(n), "other")
++    return roles
++
++
++def complete_gain_stage_keep(c, rm, report, *, glyph_out=False):
++    """A108: prove an existing raw block, without splitting or changing source stages."""
++    from types import SimpleNamespace
++    blocks = rm.res["stages"]["blocks"]
++    by = {d.name: d for d in c.devices}
++    units, stage_of = {}, {}
++    for i, block in enumerate(blocks):
++        sid = f"raw_{i}"
++        devices = tuple(sorted(block["devices"]))
++        if any(name not in by or name in stage_of for name in devices):
++            report["decline_reason"] = "invalid_or_overlapping_raw_stage_membership"
++            return ()
++        units[sid] = SimpleNamespace(devices=devices, role=block["role"])
++        stage_of.update({name: sid for name in devices})
++    raw = SimpleNamespace(c=c, rm=rm, by=by, h=SimpleNamespace(units=units, stage_of=stage_of))
++    rails = set(rm.supply) | set(rm.ground)
++    it = Intent(port_roles=_rule_port_roles(c, rm))
++    _refine_roles_r5(c, it, rails, glyph_out=glyph_out)
++    evidence = {}
++    anchor = _single_ended_gain_stage(raw, it.port_roles, rails, evidence, complete_core=True)
++    report["raw_blocks"] = [{"role": u.role, "devices": list(u.devices)} for u in units.values()]
++    report["proof"] = evidence
++    if not anchor:
++        report["decline_reason"] = evidence["decline_reason"]
++        return ()
++    stage, _ = anchor
++    core = frozenset(name for name in units[stage].devices if by[name].kind != "cap")
++    report.update(keep_core=sorted(core), raw_output_members=list(units[stage].devices))
++    return (core,)
++
++
+ def rule_intent(ctx, conventions: str = "r4", *, infer_undeclared_terminal_stage=False,
+                 single_ended_gain_stage=False) -> Intent:
+     """LLM-free intent from the production analysis context (probe.m3.context.Ctx):
+@@ -730,14 +782,7 @@
+     rails = set(ctx.rm.supply) | set(ctx.rm.ground)
+     it = Intent(source="rules", supply=sorted(ctx.rm.supply), ground=sorted(ctx.rm.ground))
+     ports = [p.name for p in getattr(c.interface, "ports", []) or []] or sorted(c.nets())
+-    for n in ports:
+-        if n in ctx.rm.supply:
+-            it.port_roles[n] = "supply"
+-        elif n in ctx.rm.ground:
+-            it.port_roles[n] = "ground"
+-        else:
+-            k = classify_port(n)
+-            it.port_roles[n] = {"clk": "clock", "out": "signal_out", "in": "signal_in", "bias": "bias"}.get(k, "other")
++    it.port_roles = _rule_port_roles(c, ctx.rm)
+     for sid in h.stage_ids:
+         u = h.units[sid]
+         it.groups.append({"id": sid, "name": u.role, "devices": list(u.devices)})
+@@ -910,7 +955,15 @@
+     if single_ended_gain_stage:
+         gain_report = {"requested": True, "applied": False, "layout_only": True, "decline_reason": None}
+         ctx._r7_gain_stage_report = gain_report
+-        gain_anchor = _single_ended_gain_stage(ctx, it.port_roles, rails, gain_report) if conventions == "r5" else None
++        preservation = getattr(ctx, "_r7_complete_gain_stage_report", None)
++        gain_anchor = _single_ended_gain_stage(
++            ctx, it.port_roles, rails, gain_report,
++            complete_core=bool(preservation and preservation["applied"])) if conventions == "r5" else None
++        if gain_anchor and preservation and preservation["applied"]:
++            actual = sorted(h.units[gain_anchor[0]].devices)
++            if actual != preservation["raw_output_members"]:
++                gain_report["decline_reason"] = "preserved_output_members_changed"
++                gain_anchor = None
+         if conventions != "r5":
+             gain_report["decline_reason"] = "requires_r5"
+         if gain_anchor:
+--- before/probe/m3/context.py
++++ after/probe/m3/context.py
+@@ -133,10 +133,38 @@
+         if oriented:
+             chain = max(oriented) + 1
+         ctx.R = max(1, min(chain, n)) + (1 if any(not i.vertical for i in ctx.infos.values()) else 0)
+-        ctx.h = build_hierarchy(c, ctx.rm, ctx.rank,     # round 7 (rf R7, flag gatenet): gate networks, aux block
+-                                gate_nets=bool(item.get("gate_nets", False)),
+-                                bias_chains=bool(item.get("bias_chains", False)),   # round 7 (flag biaschain)
+-                                bias_copies=bool(item.get("bias_copies", False)))   # round 7 (flag biascopy)
++        hierarchy_options = dict(gate_nets=bool(item.get("gate_nets", False)),
++                                 bias_chains=bool(item.get("bias_chains", False)),
++                                 bias_copies=bool(item.get("bias_copies", False)))
++        complete_keep = ()
++        if item.get("preserve_complete_gain_stage", False):
++            from n2s.intent import complete_gain_stage_keep
++            report = {"requested": True, "applied": False, "layout_only": True, "decline_reason": None}
++            ctx._r7_complete_gain_stage_report = report
++            if item.get("single_ended_gain_stage", False):
++                complete_keep = complete_gain_stage_keep(c, ctx.rm, report,
++                                                        glyph_out=bool(item.get("glyph_io", False)))
++            else:
++                report["decline_reason"] = "requires_single_ended_gain_stage_r5"
++        ctx.h = build_hierarchy(c, ctx.rm, ctx.rank, **hierarchy_options, complete_gain_keep=complete_keep)
++        if complete_keep:
++            # Check the same proof after all existing hierarchy refinements, before
++            # Z or any hierarchy-dependent cache entry can be built.
++            from n2s.intent import Intent, _refine_roles_r5, _rule_port_roles, _single_ended_gain_stage
++            rails = set(ctx.rm.supply) | set(ctx.rm.ground)
++            ports = Intent(port_roles=_rule_port_roles(c, ctx.rm))
++            _refine_roles_r5(c, ports, rails, glyph_out=bool(item.get("glyph_io", False)))
++            proof = {}
++            anchor = _single_ended_gain_stage(ctx, ports.port_roles, rails, proof, complete_core=True)
++            original = build_hierarchy(c, ctx.rm, ctx.rank, **hierarchy_options)
++            report["before_members"] = [sorted(original.units[s].devices) for s in original.stage_ids]
++            if not anchor or sorted(ctx.h.units[anchor[0]].devices) != report["raw_output_members"]:
++                ctx.h = original
++                report["decline_reason"] = "post_refinement_proof_or_membership_changed"
++            else:
++                report["applied"] = True
++            report["final_proof"] = proof
++            report["after_members"] = [sorted(ctx.h.units[s].devices) for s in ctx.h.stage_ids]
+         ctx.sroles = struct_roles(c, ctx.st, use_names=True)
+         ctx.sroles_nl = struct_roles(c, ctx.st, use_names=False)
+         ctx.z = zsrc(c, ctx.rm, ctx.st, ctx.groups, ctx.h, ctx.rank, ctx.sroles_nl, use_names=cfg.use_names)
+--- before/probe/m3/hierarchy.py
++++ after/probe/m3/hierarchy.py
+@@ -228,10 +228,12 @@
+ 
+ 
+ def build_hierarchy(c, rm, rank, kmax=K_MAX, tmin=T_MIN, gate_nets=False, bias_chains=False,
+-                    bias_copies=False) -> Hierarchy:
++                    bias_copies=False, complete_gain_keep=()) -> Hierarchy:
+     from ._vendor.common_I6r import refine_blocks
+     # round 7 (flag biaschain): bias diode chains are complete blocks (never merged into an amplifier stage)
+     keep = bias_diode_chains(c, rm.res) if bias_chains else ()
++    if complete_gain_keep:
++        keep = tuple(keep) + tuple(complete_gain_keep)
+     blocks, loose = refine_blocks(c, rm.res, kmax=kmax, tmin=tmin, keep=keep)
+     if bias_copies:                           # round 7 (flag biascopy): a bias mirror's copy feeding a diode generator
+         blocks = _move_bias_copies(c, rm, blocks, kmax)
+--- before/scripts/r4_run_designer.py
++++ after/scripts/r4_run_designer.py
+@@ -157,7 +157,8 @@
+ 
+ 
+ def build_arm(item: dict, arm: str = "rules+r5+r7", seed: int = 0, *,
+-              infer_undeclared_terminal_stage=False, single_ended_gain_stage=False):
++              infer_undeclared_terminal_stage=False, single_ended_gain_stage=False,
++              preserve_complete_gain_stage=False):
+     """Build the shared production context/config/intent, without loading a source or budget.
+ 
+     The caller owns the audited Circuit in item['circuit']; this helper never reparses it.
+@@ -170,6 +171,9 @@
+     src, *flags = arm.split("+")
+     if "r7" in flags:
+         flags += [f for f in R7_FLAGS if f not in flags and "no" + f not in flags]
++    if preserve_complete_gain_stage:
++        item["preserve_complete_gain_stage"] = True
++        item["single_ended_gain_stage"] = bool(single_ended_gain_stage and src == "rules" and "r5" in flags)
+     if "r5" in flags and "notoposupply" not in flags:   # review 2: supplies that no name declares (vps)
+         from n2s.intent import topology_supplies
+         item["declared_supply"] = topology_supplies(item["circuit"])
+@@ -345,7 +349,8 @@
+                       "DCO": dco, **m})
+     for key, field in (("r7_replicas", "_r7_replica_report"), ("r7_rungs", "_r7_rung_report"),
+                        ("undeclared_terminal_stage", "_r7_terminal_stage_report"),
+-                       ("single_ended_gain_stage", "_r7_gain_stage_report")):
++                       ("single_ended_gain_stage", "_r7_gain_stage_report"),
++                       ("complete_gain_stage", "_r7_complete_gain_stage_report")):
+         if getattr(pool, "ctx", None) is not None and getattr(pool.ctx, field, None):
+             row[key] = getattr(pool.ctx, field)
+     keep = {k: v for k, v in row.items() if not k.startswith("_") and
+--- before/scripts/run_align_review.py
++++ after/scripts/run_align_review.py
+@@ -28,7 +28,8 @@
+ 
+ def generate_pair(meta, output, target=24, max_seconds=900, seed=0, tree_heuristic="bbox",
+                   selection_profile="review_wired", arm=DEFAULT_ARM, max_attempts=256,
+-                  infer_undeclared_terminal_stage=False, single_ended_gain_stage=False):
++                  infer_undeclared_terminal_stage=False, single_ended_gain_stage=False,
++                  preserve_complete_gain_stage=False):
+     from n2s.align_inputs import load_prepared, registry_for
+     from n2s.config import profile
+     from n2s.drawio import read_drawio
+@@ -71,7 +72,8 @@
+             raise ValueError("arm jsel conflicts with the explicit selection profile")
+         ctx, cfg, intent, options = build_arm(item, arm, seed,
+                                             infer_undeclared_terminal_stage=infer_undeclared_terminal_stage,
+-                                            single_ended_gain_stage=single_ended_gain_stage)
++                                            single_ended_gain_stage=single_ended_gain_stage,
++                                            preserve_complete_gain_stage=preserve_complete_gain_stage)
+         cfg = replace(cfg, tree_heuristic=tree_heuristic)
+         options["selection"] = selection_profile
+         budget = UniqueBudget(target=target, max_attempts=max_attempts, max_seconds=max_seconds)
+@@ -187,6 +189,8 @@
+                     help="opt-in layout-only inference for a terminal stage after a mirror-fed latch")
+     ap.add_argument("--single-ended-gain-stage", action="store_true",
+                     help="opt-in placement of a source-defined compensated common-source output stage")
++    ap.add_argument("--preserve-complete-gain-stage", action="store_true",
++                    help="protect a fully proved existing raw output stage; requires --single-ended-gain-stage")
+     args = ap.parse_args()
+     if args.workers < 1 or args.target < 1 or args.max_attempts < 1 or args.max_seconds <= 0:
+         ap.error("workers, target, max-attempts and max-seconds must be positive")
+@@ -204,7 +208,8 @@
+     with ProcessPoolExecutor(max_workers=args.workers) as ex:
+         futures = {ex.submit(generate_pair, p, str(args.out), args.target, args.max_seconds, args.seed,
+                              args.tree_heuristic, args.selection_profile, args.arm, args.max_attempts,
+-                             args.infer_undeclared_terminal_stage, args.single_ended_gain_stage): p
++                             args.infer_undeclared_terminal_stage, args.single_ended_gain_stage,
++                             args.preserve_complete_gain_stage): p
+                    for p in selected}
+         for future in as_completed(futures):
+             meta = futures[future]
+--- before/tests/round7/test_complete_gain_stage.py
++++ after/tests/round7/test_complete_gain_stage.py
+@@ -0,0 +1,157 @@
++"""A108 regression controls use the already exposed A106 dual, never a new blind claim."""
++from copy import deepcopy
++import hashlib
++from pathlib import Path
++
++import pytest
++
++from n2s.intent import complete_gain_stage_keep
++from n2s.netlist import Device, parse_top
++from probe.m3.designer_search import compile_intent
++from r4_run_designer import build_arm
++from test_single_ended_gain_stage import OTA, circuit
++
++
++SOURCE = Path(__file__).parent / "fixtures/a108_exposed_dual.cir"
++
++
++def dual():
++    assert hashlib.sha256(SOURCE.read_bytes()).hexdigest() == "21d476393e714ea96ed8cdfde82c2977aadfd053809e8399ccc7293d5b0af4d0"
++    return parse_top(SOURCE.read_text(), name="independent_dual", top="independent_dual",
++                     profile="r3", dialect="spice")
++
++
++def arm(c, preserve=False, gain=True, name="rules+r5+r7"):
++    return build_arm({"id": "exposed-gain-stage-control", "circuit": c}, name,
++                     single_ended_gain_stage=gain, preserve_complete_gain_stage=preserve)
++
++
++def test_existing_raw_complete_output_is_preserved_before_z_and_intent():
++    c = dual(); before = deepcopy(c)
++    oldctx, _, old, _ = arm(c)
++    ctx, _, it, _ = arm(c, True)
++    report = ctx._r7_complete_gain_stage_report
++    assert c == before and report["applied"]
++    assert report["keep_core"] == ["M407", "M408"]
++    assert report["raw_output_members"] == ["M407", "M408"]
++    assert oldctx.h.stage_of["M401"] == oldctx.h.stage_of["M407"]
++    output, driver = ctx.h.stage_of["M407"], ctx.h.stage_of["M401"]
++    assert output != driver and set(ctx.h.units[output].devices) == {"M407", "M408"}
++    assert set(ctx.h.units[driver].devices) == {"M401", "M402", "M403", "M404", "M405"}
++    assert ctx.h.relations == ("C409",)
++    assert sorted(d for s in ctx.h.stage_ids for d in ctx.h.units[s].devices) + ["C409"] == sorted(d.name for d in c.devices if d.name != "C409") + ["C409"]
++    assert [output, "right_of", driver] in it.relations
++    assert (output, driver) in ctx._r7_side_stages and ctx.cache.ctx is ctx
++    assert all(s in ctx.h.units for part in ctx.z.ZS.partition for s in part)
++    assert it.port_roles == old.port_roles and it.split_nets == old.split_nets == []
++    assert compile_intent(ctx, it)["report"]["dropped_relations"] == []
++
++
++@pytest.mark.parametrize("cid", [OTA, "cdb_lfa_comparator_not_clocked",
++                                    "cdb_tb_single_ended_ota_testbench_5t_ota",
++                                    "cdb_wl_double_tail_sense_amplifier",
++                                    "cdb_lfa_cascode_current_mirror_ota"])
++def test_actual_default_and_declined_contexts_keep_h_z_config_and_specs(cid):
++    c = circuit(cid); before = deepcopy(c)
++    oldctx, oldcfg, old, oldopts = arm(c)
++    explicitctx, explicitcfg, explicit, explicitopts = arm(c, False)
++    ctx, cfg, it, opts = arm(c, True)
++    assert c == before and oldctx.h == explicitctx.h == ctx.h
++    assert oldctx.z == explicitctx.z == ctx.z
++    assert oldcfg == explicitcfg == cfg and oldopts == explicitopts == opts
++    assert old.to_json() == explicit.to_json() == it.to_json()
++    assert compile_intent(oldctx, old) == compile_intent(ctx, it)
++    if cid == OTA:
++        assert ctx._r7_complete_gain_stage_report["applied"]
++    else:
++        assert not ctx._r7_complete_gain_stage_report["applied"]
++
++
++@pytest.mark.parametrize("mode", ["dependency", "r4", "r2"])
++def test_dependency_and_profile_declines_leave_context_unchanged(mode):
++    c = dual()
++    if mode == "r2":
++        c.dialect = None
++    name = "rules" if mode == "r4" else "rules+r5+r7"
++    gain = mode != "dependency"
++    oldctx, oldcfg, old, oldopts = arm(c, gain=gain, name=name)
++    ctx, cfg, it, opts = arm(c, True, gain=gain, name=name)
++    assert oldctx.h == ctx.h and oldctx.z == ctx.z and oldcfg == cfg and oldopts == opts
++    assert old.to_json() == it.to_json() and not ctx._r7_complete_gain_stage_report["applied"]
++
++
++@pytest.mark.parametrize("change", ["diode", "reader", "branch", "unknown", "same_gate", "multiout", "internal_output"])
++def test_declined_complete_source_proofs_never_change_hierarchy(change):
++    from n2s.netlist import PortDecl
++    c = dual(); by = {d.name: d for d in c.devices}
++    if change == "diode":
++        by["M406"].pins["g"] = "bad"
++    elif change == "reader":
++        d = deepcopy(by["M405"]); d.name = "reader"; d.pins["g"] = "vout"; c.devices.append(d)
++    elif change == "branch":
++        by["C409"].pins["n"] = "middle"
++        c.devices.extend([Device("bridge", "res", {"p": "middle", "n": "vout"}),
++                          Device("extra", "res", {"p": "middle", "n": "vss"})])
++    elif change == "unknown":
++        c.devices.append(Device("unknown", "subckt", {"p": "n412", "n": "vout"}))
++    elif change == "same_gate":
++        by["M407"].pins["g"] = "ibias"
++    elif change == "multiout":
++        c.interface.ports.append(PortDecl("out2", 6, source="declared")); c.ports.append("out2")
++    else:
++        c.interface.ports = [p for p in c.interface.ports if p.name != "vout"]
++        c.ports.remove("vout")
++    before = deepcopy(c)
++    oldctx, _, old, _ = arm(c)
++    ctx, _, it, _ = arm(c, True)
++    assert c == before and oldctx.h == ctx.h and oldctx.z == ctx.z
++    assert old.to_json() == it.to_json() and not ctx._r7_complete_gain_stage_report["applied"]
++
++
++@pytest.mark.parametrize("change", ["merged", "extra_member", "missing_member", "overlap"])
++def test_raw_partition_cannot_be_split_or_weakly_protected(change):
++    ctx, _, _, _ = arm(dual())
++    blocks = ctx.rm.res["stages"]["blocks"]
++    out = next(b for b in blocks if "M407" in b["devices"])
++    driver = next(b for b in blocks if "M401" in b["devices"])
++    if change == "merged":
++        driver["devices"] = set(driver["devices"]) | set(out["devices"]); blocks.remove(out)
++    elif change == "extra_member":
++        driver["devices"] = set(driver["devices"]) - {"M403"}; out["devices"] = set(out["devices"]) | {"M403"}
++    elif change == "missing_member":
++        out["devices"] = set(out["devices"]) - {"M408"}
++    else:
++        driver["devices"] = set(driver["devices"]) | {"M407"}
++    before = deepcopy(ctx.rm.res["stages"]); report = {}
++    assert complete_gain_stage_keep(ctx.c, ctx.rm, report) == ()
++    assert report["decline_reason"] and ctx.rm.res["stages"] == before
++
++
++def test_exact_keep_unions_existing_bias_chain_protection(monkeypatch):
++    import probe.m3.hierarchy as hierarchy
++    import probe.m3._vendor.common_I6r as vendor
++    ctx, _, _, _ = arm(dual())
++    seen = []; original = vendor.refine_blocks
++
++    def capture(*args, **kwargs):
++        seen.append({frozenset(x) for x in kwargs["keep"]})
++        return original(*args, **kwargs)
++
++    monkeypatch.setattr(hierarchy, "bias_diode_chains", lambda *args: [("M406",)])
++    monkeypatch.setattr(vendor, "refine_blocks", capture)
++    h = hierarchy.build_hierarchy(ctx.c, ctx.rm, ctx.rank, bias_chains=True,
++                                  complete_gain_keep=(frozenset({"M407", "M408"}),))
++    assert seen == [{frozenset({"M406"}), frozenset({"M407", "M408"})}]
++    assert set(h.units[h.stage_of["M407"]].devices) == {"M407", "M408"}
++
++
++def test_internal_rename_and_line_order_preserve_complete_source_evidence():
++    c = dual(); formal = set(c.ports)
++    rename = {n: f"internal_{i}" for i, n in enumerate(sorted(set(c.nets()) - formal))}
++    devices = {d.name: f"d{i}" for i, d in enumerate(c.devices)}
++    for d in c.devices:
++        d.pins = {r: rename.get(n, n) for r, n in d.pins.items()}; d.name = devices[d.name]
++    c.devices.reverse(); before = deepcopy(c)
++    ctx, _, _, _ = arm(c, True)
++    assert ctx._r7_complete_gain_stage_report["applied"] and c == before
++    assert set(ctx._r7_complete_gain_stage_report["keep_core"]) == {devices["M407"], devices["M408"]}
+--- before/tests/round7/fixtures/a108_exposed_dual.cir
++++ after/tests/round7/fixtures/a108_exposed_dual.cir
+@@ -0,0 +1,16 @@
++* Independently authored A106 polarity-dual synthetic engineering control.
++* Real declared six-terminal boundary; no foundry or numerical-equivalence claim.
++.model NDEV NMOS (LEVEL=1 VTO=0.45 KP=80u)
++.model PDEV PMOS (LEVEL=1 VTO=-0.45 KP=30u)
++.subckt independent_dual vinp vinn vout vdd vss ibias
++M401 n411 vinp n413 vdd PDEV W=4u L=1u
++M402 n412 vinn n413 vdd PDEV W=4u L=1u
++M403 n413 ibias vdd vdd PDEV W=6u L=1u
++M404 n411 n411 vss vss NDEV W=2u L=1u
++M405 n412 n411 vss vss NDEV W=2u L=1u
++M406 ibias ibias vdd vdd PDEV W=3u L=1u
++M407 vout n412 vss vss NDEV W=8u L=1u
++M408 vout ibias vdd vdd PDEV W=6u L=1u
++C409 n412 vout 0.8p
++.ends independent_dual
++.end

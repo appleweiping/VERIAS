@@ -1,0 +1,32 @@
+................................................F....................... [ 53%]
+......................................................s.......           [100%]
+=================================== FAILURES ===================================
+________ test_runner_saves_final_schematic_without_replacing_candidate _________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-272/test_runner_saves_final_schema0')
+reflected_case = ({'id': 'al_linear_equalizer', 'source': 'ALIGN', 'caption': None, 'circuit': Circuit(name='cell_8beaa173', devices=[D...dc054331377cf', 'reason': 'accepted'}}, containers={}, hports={}, header={'n2s_version': '3', 'n2s_writer': 'object'}))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fcfac0521d0>
+
+    def test_runner_saves_final_schematic_without_replacing_candidate(tmp_path, reflected_case, monkeypatch):
+        import n2s.search
+        import probe.m3.designer_search as search
+        import scripts.r4_run_designer as runner
+    
+        _, ctx, candidate, final = reflected_case
+        cand = SimpleNamespace(idx=3, source="intent_test", stage="arr", parent=None, labels=[], m={},
+                               ev=SimpleNamespace(sch=candidate))
+        pool = SimpleNamespace(cands=[cand])
+        monkeypatch.setattr(n2s.search, "arrangement_context", lambda *a, **k: ctx)
+        monkeypatch.setattr(search, "run_designer_method", lambda *a, **k: {
+            "_pool": pool, "_sch": final, "_normalized_sch": final, "_final_sch": final, "selected_idx": 3, "dir_mirrored": True, "dir_ok": True})
+        (tmp_path / "manifest.json").write_text(json.dumps({"budget": {"target": 1}}))
+        monkeypatch.setattr(runner, "FV4", tmp_path)
+        result = runner.job("al_linear_equalizer", "rules", 100, str(tmp_path / "run"), str(FIXTURE))
+>       assert result["ok"], result
+E       AssertionError: {'cid': 'al_linear_equalizer', 'arm': 'rules', 'seed': 100, 'ok': False, ...}
+E       assert False
+
+tests/round5/test_selected_export_contract.py:135: AssertionError
+=========================== short test summary info ============================
+FAILED tests/round5/test_selected_export_contract.py::test_runner_saves_final_schematic_without_replacing_candidate
+1 failed, 132 passed, 1 skipped in 22.81s

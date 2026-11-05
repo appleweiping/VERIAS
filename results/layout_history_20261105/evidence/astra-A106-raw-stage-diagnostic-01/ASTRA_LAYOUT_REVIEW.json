@@ -1,0 +1,36 @@
+{
+  "reviewer": "Astra; same-family/provisional",
+  "decision": "development_partial_not_adopted",
+  "viewed_actual_and_official": true,
+  "electrical_scope": "Actual saved/native 10 devices, 36 ordered roles, 6 declared terminals passed; does not establish original numerical-model validation.",
+  "visual_findings": [
+    "Output stage is now strictly to the right of the driver with overlapping height.",
+    "The compensation C and R occupy the same column at different rows; their intermediate net takes a vertical U return. This differs from the official direct horizontal series bridge.",
+    "Zero crossings and automatic display findings do not discharge the functional-layout obligation."
+  ],
+  "transfer": "Actual frozen independent polarity-dual single-C control declines before any rendering. No source or oracle correction is justified: raw source-supported output stage really exists and is erased by tiny merge.",
+  "cause": "Existing refine_blocks <=2 non-capacitor merge merges exact dual output M407/M408 into input. Existing exact-core keep preserves it. Original RC output contains m6/m7/r0 (3 noncaps), so it survives.",
+  "next": "Separate opt-in A108 exact raw complete-stage protection via existing keep hook; independently designed compensation-chain placement after source/protocol freeze. No vendor rewrite, source edit, budget reset or retroactive pass.",
+  "evidence": {
+    "actual_raster": {
+      "path": "/workspace/n2s-cloud/continuation/layout-executor-A106-pilot-01/output/cdb_tb_single_ended_ota_testbench_2s_ota/schematic.png",
+      "sha256": "a9ff9dc42d11b529373b5404de2bc235762d2b0cecf538a7b3de234eb81169b1"
+    },
+    "official_raster": {
+      "path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_2s_ota/2s_ota.png",
+      "sha256": "5d0a980f0429fc9c3be63819885f21865a7d17e611b5f9d3ee47ca61c7f8feb5"
+    },
+    "raw_stage_diagnostic": {
+      "path": "/workspace/n2s-cloud/continuation/astra-A106-raw-stage-diagnostic-01/REPORT.json",
+      "sha256": "ba7d871b1efd788aafd6e4ecdbd39eef8daaf0e9d4ffcdc4715885e7542d265e"
+    },
+    "dual_frozen_source": {
+      "path": "/workspace/n2s-cloud/continuation/layout-independent-review-01/a106_dual_source.cir",
+      "sha256": "21d476393e714ea96ed8cdfde82c2977aadfd053809e8399ccc7293d5b0af4d0"
+    },
+    "dual_decline": {
+      "path": "/workspace/n2s-cloud/continuation/layout-independent-review-01/A106_DUAL_DECLINE_DIAGNOSTIC.json",
+      "sha256": "13a632aa4ae08320812c5448b46dfcf8c66a039bbc482bb2ba095e5720a54cc2"
+    }
+  }
+}

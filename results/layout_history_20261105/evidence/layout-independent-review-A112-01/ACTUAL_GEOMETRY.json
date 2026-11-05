@@ -1,0 +1,219 @@
+{
+  "drawing_sha256": "4cdc2086b33b005561333bab20068df31811774a04cd51f339d6f048bab20d6b",
+  "png_sha256": "3f52053c8492c66e42a1ab9881d16ef2dfd464eda627d365d1cf1935eaa3c321",
+  "checks": {
+    "driver_strictly_left_of_output": true,
+    "positive_vertical_overlap": true,
+    "all_four_bridge_pin_y_equal": true,
+    "strict_drain_span_and_side": true,
+    "C_R_left_to_right": true,
+    "private_net2_direct_only": true,
+    "zero_proper_crossings": true,
+    "no_cut_labels": true,
+    "source_params_preserved": true,
+    "source_models_preserved": true
+  },
+  "actual_roles": {
+    "m7": {
+      "g": [
+        880.0,
+        110.0
+      ],
+      "s": [
+        920.0,
+        80.0
+      ],
+      "d": [
+        920.0,
+        140.0
+      ]
+    },
+    "m6": {
+      "g": [
+        880.0,
+        470.0
+      ],
+      "d": [
+        920.0,
+        440.0
+      ],
+      "s": [
+        920.0,
+        500.0
+      ]
+    },
+    "c0": {
+      "p": [
+        570.0,
+        290.0
+      ],
+      "n": [
+        630.0,
+        290.0
+      ]
+    },
+    "r0": {
+      "p": [
+        730.0,
+        290.0
+      ],
+      "n": [
+        790.0,
+        290.0
+      ]
+    }
+  },
+  "driver_extent": [
+    80.0,
+    80.0,
+    480.0,
+    500.0
+  ],
+  "output_extent": [
+    880.0,
+    80.0,
+    920.0,
+    500.0
+  ],
+  "vertical_overlap": 420.0,
+  "net2_wires": [
+    {
+      "index": 2,
+      "points": [
+        [
+          630.0,
+          290.0
+        ],
+        [
+          730.0,
+          290.0
+        ]
+      ]
+    }
+  ],
+  "independent_proper_crossings": [],
+  "readability": {
+    "crossings": 0,
+    "collinear_overlaps": 0,
+    "bends": 17,
+    "oblique_segments": 0,
+    "wirelength": 4690.0,
+    "wirelength_per_dev": 469.0,
+    "area_per_dev": 94090.0,
+    "aspect": 1.0,
+    "symbol_overlaps": 0,
+    "wire_through_symbol": 0,
+    "n_labels": 3,
+    "n_dots": 12,
+    "crossings_diffnet": 0,
+    "crossings_same_net": 0,
+    "crossings_rail": 0,
+    "netless_wires": 0
+  },
+  "physical_circuit_bounds_excluding_cards": [
+    30.0,
+    40.0,
+    970.0,
+    540.0
+  ],
+  "physical_circuit_aspect": 1.88,
+  "full_bounds_including_cards": [
+    0.0,
+    40.0,
+    970.0,
+    1010.0
+  ],
+  "card_bboxes": {
+    "directives": [
+      0.0,
+      590.0,
+      170.0,
+      1010.0
+    ]
+  },
+  "source_parameter_count": 31,
+  "visible_card_lines": 31,
+  "card_text": {
+    "directives": ".param c0=0.5p\n.param cl=500f\n.param dut_has_vb2=0\n.param ibias=5u\n.param m0_l=2.4e-07\n.param m0_w=8e-06\n.param m10_l=180n\n.param m10_w=1u\n.param m1_l=3e-07\n.param m1_w=1.05e-05\n.param m2_l=2.4e-07\n.param m2_w=8e-06\n.param m3_l=3e-07\n.param m3_w=1.05e-05\n.param m4_l=3.6e-07\n.param m4_w=1.4e-05\n.param m5_l=3.6e-07\n.param m5_w=1.05e-05\n.param m6_l=180n\n.param m6_w=1u\n.param m7_l=180n\n.param m7_w=1u\n.param m8_l=180n\n.param m8_w=1u\n.param m9_l=180n\n.param m9_w=1u\n.param r0=2.5k\n.param rleak=100Meg\n.param ugf_default=50Meg\n.param vdd=1.0\n.param vss=0.0"
+  },
+  "labels": {
+    "net4": 1,
+    "net1": 1,
+    "net3": 1
+  },
+  "circuit_device_bboxes": {
+    "m2": [
+      120.0,
+      80.0,
+      160.0,
+      140.0
+    ],
+    "m3": [
+      400.0,
+      80.0,
+      440.0,
+      140.0
+    ],
+    "m7": [
+      880.0,
+      80.0,
+      920.0,
+      140.0
+    ],
+    "m0": [
+      80.0,
+      260.0,
+      120.0,
+      320.0
+    ],
+    "m1": [
+      440.0,
+      260.0,
+      480.0,
+      320.0
+    ],
+    "c0": [
+      570.0,
+      280.0,
+      630.0,
+      300.0
+    ],
+    "r0": [
+      730.0,
+      280.0,
+      790.0,
+      300.0
+    ],
+    "m5": [
+      280.0,
+      440.0,
+      320.0,
+      500.0
+    ],
+    "m4": [
+      400.0,
+      440.0,
+      440.0,
+      500.0
+    ],
+    "m6": [
+      880.0,
+      440.0,
+      920.0,
+      500.0
+    ]
+  },
+  "independent_png_viewed": true,
+  "no_visual_severe_collision_observed": true,
+  "A109_tradeoff": {
+    "previous_WL": 4620,
+    "current_WL": 4690,
+    "delta_WL": 70,
+    "previous_bends": 16,
+    "current_bends": 17,
+    "delta_bends": 1,
+    "previous_X": 1,
+    "current_X": 0,
+    "circuit_bounds_unchanged": true
+  }
+}

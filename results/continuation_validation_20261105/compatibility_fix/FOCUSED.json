@@ -1,0 +1,17 @@
+{
+  "started_utc": "2026-11-05T00:50:57.644217+00:00",
+  "command": [
+    "/workspace/Netlist2Schematic/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/round7/test_merge_search_export.py",
+    "tests/round7/test_review55_pipeline.py",
+    "tests/round7/test_round7_wireline.py",
+    "tests/round7/test_actual_direction_score.py",
+    "tests/round7/test_actual_direction_real_rejections.py",
+    "--junitxml=/workspace/n2s-cloud/continuation/regression08-compatibility-fix-01/focused.xml"
+  ],
+  "returncode": 0,
+  "wall_seconds": 37.88086105899856
+}

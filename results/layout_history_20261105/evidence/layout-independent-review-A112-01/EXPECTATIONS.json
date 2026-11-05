@@ -1,0 +1,105 @@
+{
+  "generated_at": "2026-11-04T23:58:10.359864+00:00",
+  "scope": "Independent expectations frozen before inspecting A112 implementation or observing its generated candidates; A109 is known development evidence, not unseen validation.",
+  "design": "/workspace/Netlist2Schematic/refine-logs/continuation-20261104/GAIN_DRAIN_SIDE_BRIDGE_DESIGN.md",
+  "design_sha256": "07c89f1ce8bcf4c5c593ef09194eb3295c828cd330ebae24fde4ebdb03f4fa8c",
+  "actual_case": "cdb_tb_single_ended_ota_testbench_2s_ota",
+  "reviewer": {
+    "backend": "codex_native",
+    "requested_model": "gpt-6.1-sol",
+    "reported_actual_model": null,
+    "reported_actual_effort": null,
+    "agent_id": "/root/layout_review_resumed",
+    "review_independence": "same-family",
+    "acceptance_status": "provisional"
+  },
+  "pilot": {
+    "owner": "layout_executor",
+    "reviewer_does_not_generate": true,
+    "target_unique": 4,
+    "max_attempts": 64,
+    "max_seconds": 180,
+    "seed": 0,
+    "PYTHONHASHSEED": "0",
+    "arm": "rules+r5+r7",
+    "selection": "review_wired",
+    "tree_heuristic": "bbox",
+    "same_proposal_order": true,
+    "additional_searches_allowed": 0,
+    "exclusive_new_output_directory_required": true
+  },
+  "source_audit_before_pilot": true,
+  "source_obligations": [
+    "Default legacy_median, default/off/R2/A105 and legacy A109 semantics/hash bytes remain unchanged; explicit new row mode never enables A109 itself.",
+    "Explicit canonical R3 and fresh complete A106/A108/A109 source proof, real complementary common-D source roles, rail-fed source and proper gain/load ownership required.",
+    "Use actual supported standard vertical MOS glyph role mapping, pin offsets and flips; decline unsupported, ambiguous, same-y D/G, invalid rolemap, custom or horizontal switch glyphs.",
+    "Filter the existing legal common rows by source gain D/G and load D; preserve original median/tie ordering among survivors.",
+    "All actual horizontal bridge pins must be strictly inside nonzero gain-D/load-D vertical span, on gain-drain-facing halfplane, and separated from G and drain turns by at least one routing grid cell.",
+    "Prove predicate for every supported routing pitch and affine text expansion; use strict original integer interior rows and verified physical offsets; no inserted rows or half-row API.",
+    "Keep conservative third-active/fixed/alignment/rung/occupied/no-interior-row declines with no partial geometry changes.",
+    "Only bridge row selection changes; source/path order, p/n physical traversal, inserted columns, nonpath relative rows/columns/flips/info/fullattrs and membership preserved.",
+    "Common placement runs before hash/proxy/scoring/dedup/render; repeated call is idempotent; changed input is freshly proved or explicitly declined.",
+    "Report mode, source roles, glyph pin mapping/offsets/flips, D/G span, rows before/after filtering, selected row and decline reason; verify from actual final file independently.",
+    "Deterministic type-aware mixed-key group ordering preserves key types and membership, rejects key collisions and does not sort int against str; serialized optional metadata agrees under multiple hash seeds without changed layout.",
+    "Do not alter selector/proposal order/route cost/budgets/captions/fonts/source context, or use official drawing coordinates."
+  ],
+  "source_control_obligations": [
+    "PMOS gain and independently exposed NMOS gain duals produce opposite vertical drain-facing direction.",
+    "Supported flipH and flipV are judged from actual role offsets; do not infer direction from kind/name alone.",
+    "Bad gain D/G/B, RC endpoint, unproved load, unsupported glyph, same-row/no-interior-row, stale/changed source decline unchanged.",
+    "Legacy original A109 row/layout/hash/score and A108 single-C/A105/default/R2 off controls unchanged.",
+    "Mixed int/string optional group metadata and Python hash seeds 0/1/2 preserve exact types and stable serialization."
+  ],
+  "actual_saved_obligations": {
+    "devices": 10,
+    "ordered_pin_roles": 36,
+    "ordered_native_formals": [
+      "vp",
+      "vn",
+      "vout",
+      "vdd",
+      "vss",
+      "ibias"
+    ],
+    "strict_full_attributes_and_models": true,
+    "saved_native_drawing_and_extraction_pass": true,
+    "source_models_parameters_expressions_context_scope_formals_unchanged": true,
+    "all_annotations_visible_in_actual_final_png": true,
+    "hard": 0,
+    "severe": 0,
+    "warnings": 0,
+    "Lw": 0,
+    "crossings": 0,
+    "active_driver_strictly_left_of_output": true,
+    "active_vertical_overlap_positive": true,
+    "C_R_horizontal_source_order": [
+      "c0",
+      "r0"
+    ],
+    "all_four_pins_same_y": true,
+    "net2_only_direct_collinear_between_adjacent_Cn_Rp": true,
+    "no_new_named_wire_cuts_or_label_fallback": true,
+    "actual_D_G_role_positions_independently_extracted": true,
+    "actual_drain_facing_and_strict_D_span_predicate": true,
+    "actual_ink_inspected_against_official": true,
+    "circuit_bounds_and_parameter_card_bounds_separate": true,
+    "bends_area_wirelength_tradeoffs_retained": true,
+    "selected_candidate_must_really_apply_new_mode": true
+  },
+  "required_actual_negative_controls": [
+    "wrong gain gate physical endpoint",
+    "wrong RC middle/driver/output physical endpoint",
+    "physical C p/n swap with world wires unchanged",
+    "changed actual model",
+    "changed actual value",
+    "missing/downgraded real native formal"
+  ],
+  "history_and_claim_limits": [
+    "Original A109 exact X1 failure and 4/25/6.96 budget remain frozen and are not upgraded.",
+    "No post-output relaxation or extra search for zero crossing.",
+    "One exposed development case only; no new generality or exact pixel claim.",
+    "Source placeholder sizing context is preserved; no original foundry numerical validation.",
+    "Same-family semantic review stays provisional and missing actual model identity stays null."
+  ],
+  "A109_continued_seal": "/workspace/n2s-cloud/continuation/layout-independent-review-A109-resumed-seal-01/CONTINUED_A109_REVIEW.json"
+}

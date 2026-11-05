@@ -1,0 +1,39 @@
+--- preflight01/probe/m3/place.py
++++ preflight02/probe/m3/place.py
+@@ -1953,7 +1953,8 @@
+         # Rail-label rungs select 4T rather than implied bulk; body_final can
+         # select an LT3. All are checked, including the actually requested view.
+         for rail_labels in (False, True):
+-            for body_source in sorted({bool(cfg.body_source), bool(cfg.body_source or cfg.body_final)}):
++            for body_source in sorted({bool(cfg.body_source and not cfg.bulk4),
++                                       bool((cfg.body_source or cfg.body_final) and not cfg.bulk4)}):
+                 offsets = {}
+                 for name in (gain, load, *path):
+                     dev, info = ctx.by[name], copy.deepcopy(pl.info[name])
+--- preflight01/tests/round7/test_gain_drain_side_bridge.py
++++ preflight02/tests/round7/test_gain_drain_side_bridge.py
+@@ -247,3 +247,24 @@
+         before = facts(pl)
+         assert compensation_bridge(ctx, pl, geom, groups, cfg=cfg) == (pl, geom, groups)
+         assert facts(pl) == before and not pl.compensation_bridge_report["applied"]
++
++
++def test_bulk4_glyph_receipt_matches_actual_drawing_patch_even_with_body_source():
++    import n2s.realize as rz
++    from probe.m3.drawing import _patched
++    from n2s.netlist import rail_context
++    ctx, cfg, _, _ = context()
++    cfg = replace(cfg, bulk4=True, body_source=True, body_final=True)
++    out, _, _ = compensation_bridge(ctx, *slots(ctx), cfg=cfg)
++    report = out.compensation_bridge_report
++    assert report["applied"]
++    with rail_context(ctx.rm.supply, ctx.rm.ground), _patched(cfg):
++        rs = rz._Rails(ctx.c, profile("r3"))
++        for rail_labels in (False, True):
++            for name in (report["source_proof"]["gain"], report["source_proof"]["load"]):
++                actual, pm = rz.choose_symbol(ctx.by[name], out.info[name], rs.r2,
++                                             bulk_rule="implied_bulk", planned=rs.planned(ctx.c, rail_labels),
++                                             body_source=True)
++                glyph = report["drain_side"]["glyphs"][f"rail_labels={rail_labels},body_source=False"][name]
++                assert actual.name.endswith("4") and glyph["symbol"] == actual.name
++                assert glyph["source_role_to_glyph_pin"] == {v: k for k, v in pm.items()}

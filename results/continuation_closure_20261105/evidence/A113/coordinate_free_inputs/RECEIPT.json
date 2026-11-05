@@ -1,0 +1,60 @@
+{
+  "created_utc": "2026-11-05T00:06:18.956842+00:00",
+  "operation": "source-only coordinate-free terminal-to-net derivation",
+  "summaries": [
+    {
+      "case": "rank1",
+      "components": 22,
+      "terminals": 51,
+      "nets": 17,
+      "anonymous_nets": 9,
+      "ambiguous_crossings": 0
+    },
+    {
+      "case": "rank3",
+      "components": 6,
+      "terminals": 13,
+      "nets": 5,
+      "anonymous_nets": 3,
+      "ambiguous_crossings": 0
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/workspace/n2s-cloud/continuation/ltspice-coordinate-free-03/rank1.connectivity.json",
+      "sha256": "4c238c6ad191c35aa0b084dfd5f1f10b06c7492b809e3e8e9498f733cb85d4ed",
+      "bytes": 21128
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/ltspice-coordinate-free-03/rank1.source-lines.json",
+      "sha256": "6ed647a37c897e6f7b9b54c10a0be901bbed409f5edbfe4681373e5b52fe5c51",
+      "bytes": 22840
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/ltspice-coordinate-free-03/rank3.connectivity.json",
+      "sha256": "32814712c26688d3781a5604c794bd21dec8673f05aeca32e0a951ebef35b687",
+      "bytes": 7287
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/ltspice-coordinate-free-03/rank3.source-lines.json",
+      "sha256": "8d4892623ceb33b0bbbd9f4e463151eb338c3c8a92ff9bdf68c2ce6d540b0f2d",
+      "bytes": 7896
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/ltspice-coordinate-free-03/derive_source_manifest.py",
+      "sha256": "9a9bdba113a27a8af486e5ddcd6a11eb3ed1aacc9421a7f679f16f44ac359e6f"
+    }
+  ],
+  "executed": [
+    "Python standard-library static text/JSON processing"
+  ],
+  "not_executed": [
+    "SPICE",
+    "native LTspice",
+    "N2S generator",
+    "renderer",
+    "placer",
+    "candidate scoring"
+  ],
+  "scope_status": "proposal awaiting root future DEV input review; no producer approval inferred"
+}

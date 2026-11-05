@@ -1,0 +1,231 @@
+{
+  "cases": [
+    {
+      "case": "visibility",
+      "fixture": "tests/round3/fixtures/readability/linear_equalizer_mirrored.drawio",
+      "mutation": {
+        "caption": {
+          "device": "dev_MN9",
+          "dx": -4,
+          "dy": 12
+        }
+      },
+      "raw_sha256": "82b158ea33df9fc337699f9dfed8babf2d36009f59a908f08484e5bd4251f973",
+      "accepted_sha256": "82b158ea33df9fc337699f9dfed8babf2d36009f59a908f08484e5bd4251f973",
+      "raw_verified": true,
+      "raw_severe": 0,
+      "accepted_verified": true,
+      "decision": {
+        "requested": true,
+        "applied": false,
+        "electrical_verified": true,
+        "before": {
+          "visual_severe": 0,
+          "visual_warnings": 0,
+          "visual_details": []
+        },
+        "after": {
+          "visual_severe": 1,
+          "visual_warnings": 0,
+          "visual_details": [
+            {
+              "cell": "dev_MN9",
+              "line": 1,
+              "text": "nf=4",
+              "box": [
+                118.0,
+                298.4,
+                146.8,
+                312.79999999999995
+              ],
+              "severity": "severe",
+              "reasons": [
+                "G5: collides with wire"
+              ]
+            }
+          ]
+        },
+        "regressions": [
+          {
+            "cell": "dev_MN9",
+            "line": 1,
+            "text": "nf=4",
+            "added_reasons": [
+              "G5: collides with wire"
+            ],
+            "severity_before": "clear",
+            "severity_after": "severe",
+            "severity_increased": true
+          }
+        ],
+        "before_sha256": "82b158ea33df9fc337699f9dfed8babf2d36009f59a908f08484e5bd4251f973",
+        "after_sha256": "a625be915b33b296a4f42b1387e1671d7656215531de55f8a5c5145e9be4fdd2",
+        "reason": "visibility_regression",
+        "mirrored": false,
+        "norm_ok": false
+      },
+      "raw_unchanged": true,
+      "DCO": {
+        "X": 0,
+        "Lw_sig": 0,
+        "pair_miss": 0,
+        "axis_excess": 0,
+        "side_miss": 2,
+        "rel_miss": 1,
+        "label_wired": 0,
+        "B": 43,
+        "aspect": 0.0,
+        "aspect_raw": 1.359,
+        "DCO": 6.15,
+        "details": {
+          "signal_labels": [],
+          "wired_label_nets": [],
+          "unmirrored_pairs": [],
+          "split_axes": [],
+          "side_violations": [
+            {
+              "net": "vin1",
+              "want": "left",
+              "drawn": [
+                "right"
+              ]
+            },
+            {
+              "net": "vout_ctle2",
+              "want": "right",
+              "drawn": [
+                "left"
+              ]
+            }
+          ],
+          "relation_violations": [
+            [
+              "S3",
+              "left_of",
+              "S1"
+            ]
+          ],
+          "reference_violations": []
+        }
+      },
+      "key": [
+        0,
+        0,
+        0,
+        0,
+        6.15,
+        16.346,
+        0
+      ],
+      "stats": {
+        "resolved": 1,
+        "cache_hits": 3,
+        "requested": 1,
+        "accepted": 0,
+        "rejected": 1,
+        "errors": 0,
+        "seconds": 0.19480936099716928
+      }
+    },
+    {
+      "case": "electrical",
+      "fixture": "tests/round3/fixtures/readability/linear_equalizer_mirrored.drawio",
+      "mutation": {
+        "removed_wire_index": 0
+      },
+      "raw_sha256": "d89e4c18ae4ecd0359bc3f8ae2656f5878a889c1b4bdcca4f7855961dc3b3a1a",
+      "accepted_sha256": "d89e4c18ae4ecd0359bc3f8ae2656f5878a889c1b4bdcca4f7855961dc3b3a1a",
+      "raw_verified": false,
+      "raw_severe": 0,
+      "accepted_verified": false,
+      "decision": {
+        "requested": true,
+        "applied": false,
+        "electrical_verified": false,
+        "before": {
+          "visual_severe": 0,
+          "visual_warnings": 0,
+          "visual_details": []
+        },
+        "after": {
+          "visual_severe": 0,
+          "visual_warnings": 0,
+          "visual_details": []
+        },
+        "regressions": [],
+        "before_sha256": "d89e4c18ae4ecd0359bc3f8ae2656f5878a889c1b4bdcca4f7855961dc3b3a1a",
+        "after_sha256": "7ee6374af475dc85dad2666b5a59c6b64f26e43debe688967b624f2e3a3dcfb6",
+        "reason": "electrical_verification_failed",
+        "mirrored": false,
+        "norm_ok": false
+      },
+      "raw_unchanged": true,
+      "DCO": {
+        "X": 0,
+        "Lw_sig": 0,
+        "pair_miss": 0,
+        "axis_excess": 0,
+        "side_miss": 2,
+        "rel_miss": 1,
+        "label_wired": 0,
+        "B": 43,
+        "aspect": 0.0,
+        "aspect_raw": 1.359,
+        "DCO": 6.15,
+        "details": {
+          "signal_labels": [],
+          "wired_label_nets": [],
+          "unmirrored_pairs": [],
+          "split_axes": [],
+          "side_violations": [
+            {
+              "net": "vin1",
+              "want": "left",
+              "drawn": [
+                "right"
+              ]
+            },
+            {
+              "net": "vout_ctle2",
+              "want": "right",
+              "drawn": [
+                "left"
+              ]
+            }
+          ],
+          "relation_violations": [
+            [
+              "S3",
+              "left_of",
+              "S1"
+            ]
+          ],
+          "reference_violations": []
+        }
+      },
+      "key": [
+        1,
+        0,
+        0,
+        1,
+        Infinity,
+        Infinity,
+        0
+      ],
+      "stats": {
+        "resolved": 1,
+        "cache_hits": 2,
+        "requested": 1,
+        "accepted": 0,
+        "rejected": 1,
+        "errors": 0,
+        "seconds": 0.36570407900580904
+      }
+    }
+  ],
+  "actual_normalize": true,
+  "actual_mirror_schematic": true,
+  "patched_functions": [],
+  "A105_reads_or_scores": 0,
+  "routing_or_search_calls": 0
+}

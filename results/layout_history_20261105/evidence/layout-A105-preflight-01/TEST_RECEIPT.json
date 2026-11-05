@@ -1,0 +1,17 @@
+{
+  "scope": "focused implementation checks before first A105 pilot",
+  "checks": [
+    {"command": "python -m pytest -q tests/round7/test_undeclared_terminal_stage.py", "exit_code": 0, "result": "22 passed in 2.82s"},
+    {"command": "python -m pytest -q tests/round7/test_undeclared_terminal_stage.py tests/round7/test_round7_latch_side.py tests/round7/test_undeclared_convergence.py tests/round7/test_convergence_gate_side.py tests/round5/test_round5_review2.py", "profile": "r3", "exit_code": 0, "result": "89 passed in 5.99s"},
+    {"command": "N2S_PROFILE=r2 python -m pytest -q tests/test_round2_fixes.py -k 'not elk and not weave'", "exit_code": 0, "result": "10 passed, 2 deselected in 22.20s"},
+    {"command": "git diff --check", "exit_code": 0}
+  ],
+  "preserved_diagnostic": {
+    "command": "python -m pytest -q tests/test_round2_fixes.py",
+    "profile": "r3 inherited accidentally from scripts/cloud/env.sh",
+    "exit_code": 1,
+    "result": "8 failed, 4 passed in 11.09s",
+    "failures": "Six legacy exact_strict checks invoked under wrong r3 profile; two optional baseline checks use absent ELK/legacy Weave paths. No assertions or framework source were changed in response. Explicit r2 relevant replay above passed."
+  },
+  "note": "Commands and original stdout were executed through tool session; this receipt records their exact exit/count summaries. The89 scope includes the22 tests, and these counts are not summed."
+}

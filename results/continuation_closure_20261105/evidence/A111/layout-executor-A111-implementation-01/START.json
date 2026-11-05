@@ -1,0 +1,29 @@
+{
+  "started_utc": "2026-11-05T00:15:11.426375+00:00",
+  "authorization": "root explicit implementation GO; actual archive rescore separately HELD",
+  "source_baseline": [
+    {
+      "path": "probe/m3/designer_search.py",
+      "sha256": "f2f60867b7ed00e4289a483f4adada48244fe9ba6e6744334fa254a1726b1869"
+    },
+    {
+      "path": "probe/m3/drawing.py",
+      "sha256": "acb9de773350f0b30c9fcdca6b1ab39cc224211076427f4ad4a72db5fffa3d07"
+    },
+    {
+      "path": "scripts/r4_run_designer.py",
+      "sha256": "12f1efbabe644bf65dba9519f5df15d11cd84d3ff56b0a0ee6322875b969c527"
+    },
+    {
+      "path": "scripts/run_align_review.py",
+      "sha256": "b1cc63f746830de5a4b65db23b03f7c0e2d4c35fef40f0b87824aaf22080f3fe"
+    }
+  ],
+  "implementation_plan": "../layout-executor-A111-preparation-01/PREPARED_PLAN_v2.md",
+  "interface_decisions": {
+    "direction_frame": "keyword default legacy_anticipated, opt-in resolved_actual",
+    "execution_config": "explicit supported EngineConfig; actual source canonical checked independently",
+    "selection_observation": "one accepted-view accessor feeds every selection/convention metric; no raw mutation",
+    "once_only_archived_rescore": "NOT_STARTED; wait separate root GO"
+  }
+}

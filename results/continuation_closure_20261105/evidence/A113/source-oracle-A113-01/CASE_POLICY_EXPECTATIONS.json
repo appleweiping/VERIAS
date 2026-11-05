@@ -1,0 +1,14 @@
+{
+  "declared_at_utc": "2026-11-05T00:21:23.551049+00:00",
+  "source": "Root requested independent dialect-sensitive controls; original eight goldens remain unchanged",
+  "expected": {
+    "Spectre foo/Foo and W/w": "Distinct supplied tokens and exact-case lookup; FOO absent",
+    "Spectre model Foo versus foo": "Distinct identifiers and definitions; wrong-case reference unresolved or explicitly unsupported, never backfilled",
+    "SPICE subckt A/a": "Duplicate canonical formal; reject",
+    "AG fourth BJT terminal deleted": "Reject rather than invent substrate",
+    "Mick source Prefix=X override": "Reject unsupported invocation or report actual override; never retain stock QN as effective source invocation"
+  },
+  "generation": 0,
+  "native": 0,
+  "simulation": 0
+}

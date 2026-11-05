@@ -1,0 +1,1094 @@
+{
+  "schema": "n2s.source_only_coordinate_free_connectivity.v1",
+  "case": "rank1",
+  "scope": "reviewable source-only future DEV input proposal; not a producer/native result",
+  "provenance": {
+    "repository": "mick001/Circuits-LTSpice",
+    "commit": "e370cfeae334b4dc58bf9dfce31c14ed003f0f33",
+    "source_path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/cases/MICK/01/Logic-circuits/Logic-gates-transistors-BJTs.asc",
+    "source_sha256": "e079a7cba1d25b832952dd3b400d725eec179a242c6d7793572797fef18b6d23",
+    "official_pin_proof": "/workspace/n2s-cloud/continuation/ltspice-source-closure-01/analysis/OFFICIAL_IV_PIN_MODEL_PROOF_02.json",
+    "official_pin_proof_sha256": "3c1d49001ef9b2f8d9ce05dd7ed375db59060baf54e38a8d7d18ee519116aa80"
+  },
+  "stock_library": "official LTspice IV 4.23l; author exact build unproven",
+  "components": [
+    {
+      "instance": "V1",
+      "source_symbol": "voltage",
+      "source_attributes": [
+        {
+          "name": "InstName",
+          "value": "V1"
+        },
+        {
+          "name": "Value",
+          "value": "12"
+        }
+      ],
+      "stock_symbol_attributes": {
+        "Value": "V",
+        "Prefix": "V",
+        "Description": "Voltage Source, either DC, AC, PULSE, SINE, PWL, EXP, or SFFM"
+      },
+      "terminals": [
+        {
+          "order": 1,
+          "role": "+",
+          "net": "Vcc"
+        },
+        {
+          "order": 2,
+          "role": "-",
+          "net": "0"
+        }
+      ]
+    },
+    {
+      "instance": "V2",
+      "source_symbol": "voltage",
+      "source_attributes": [
+        {
+          "name": "InstName",
+          "value": "V2"
+        },
+        {
+          "name": "Value",
+          "value": "PULSE(0 12 0 1n 1n 1 2 1)"
+        }
+      ],
+      "stock_symbol_attributes": {
+        "Value": "V",
+        "Prefix": "V",
+        "Description": "Voltage Source, either DC, AC, PULSE, SINE, PWL, EXP, or SFFM"
+      },
+      "terminals": [
+        {
+          "order": 1,
+          "role": "+",
+          "net": "Signal_1"
+        },
+        {
+          "order": 2,
+          "role": "-",
+          "net": "0"
+        }
+      ]
+    },
+    {
+      "instance": "V3",
+      "source_symbol": "voltage",
+      "source_attributes": [
+        {
+          "name": "InstName",
+          "value": "V3"
+        },
+        {
+          "name": "Value",
+          "value": "PULSE(0 12 0.5 1n 1n 1 2 1)"
+        }
+      ],
+      "stock_symbol_attributes": {
+        "Value": "V",
+        "Prefix": "V",
+        "Description": "Voltage Source, either DC, AC, PULSE, SINE, PWL, EXP, or SFFM"
+      },
+      "terminals": [
+        {
+          "order": 1,
+          "role": "+",
+          "net": "Signal_2"
+        },
+        {
+          "order": 2,
+          "role": "-",
+          "net": "0"
+        }
+      ]
+    },
+    {
+      "instance": "Q1",
+      "source_symbol": "npn",
+      "source_attributes": [
+        {
+          "name": "InstName",
+          "value": "Q1"
+        },
+        {
+          "name": "Value",
+          "value": "2N3904"
+        }
+      ],
+      "stock_symbol_attributes": {
+        "Value": "NPN",
+        "Prefix": "QN",
+        "Description": "Bipolar NPN transistor"
+      },
+      "terminals": [
+        {
+          "order": 1,
+          "role": "C",
+          "net": "Vcc"
+        },
+        {
+          "order": 2,
+          "role": "B",
+          "net": "__n2s_anon_001"
+        },
+        {
+          "order": 3,
+          "role": "E",
+          "net": "__n2s_anon_002"
+        }
+      ]
+    },
+    {
+      "instance": "Q2",
+      "source_symbol": "npn",
+      "source_attributes": [
+        {
+          "name": "InstName",
+          "value": "Q2"
+        },
+        {
+          "name": "Value",
+          "value": "2N3904"
+        }
+      ],
+      "stock_symbol_attributes": {
+        "Value": "NPN",
+        "Prefix": "QN",
+        "Description": "Bipolar NPN transistor"
+      },
+      "terminals": [
+        {
+          "order": 1,
+          "role": "C",
+          "net": "__n2s_anon_002"
+        },
+        {
+          "order": 2,
+          "role": "B",
+          "net": "__n2s_anon_003"
+        },
+        {
+          "order": 3,
+          "role": "E",
+          "net": "AND_out"
+        }
+      ]
+    },
+    {
+      "instance": "R1",
+      "source_symbol": "res",
+      "source_attributes": [
+        {
+          "name": "InstName",
+          "value": "R1"
+        },
+        {
+          "name": "Value",
+          "value": "4.7k"
+        }
+      ],
+      "stock_symbol_attributes": {
+        "Value": "R",
+        "Prefix": "R",
+        "Description": "A resistor"
+      },
+      "terminals": [
+        {
+          "order": 1,
+          "role": "A",
+          "net": "AND_out"
+        },
+        {
+          "order": 2,
+          "role": "B",
+          "net": "0"
+        }
+      ]
+    },
+    {
+      "instance": "R2",
+      "source_symbol": "res",
+      "source_attributes": [
+        {
+          "name": "InstName",
+          "value": "R2"
+        },
+        {
+          "name": "Value",
+          "value": "10k"
+        }
+      ],
+      "stock_symbol_attributes": {
+        "Value": "R",
+        "Prefix": "R",
+        "Description": "A resistor"
+      },
+      "terminals": [
+        {
+          "order": 1,
+          "role": "A",
+          "net": "__n2s_anon_001"
+        },
+        {
+          "order": 2,
+          "role": "B",
+          "net": "Signal_1"
+        }
+      ]
+    },
+    {
+      "instance": "R3",
+      "source_symbol": "res",
+      "source_attributes": [
+        {
+          "name": "InstName",
+          "value": "R3"
+        },
+        {
+          "name": "Value",
+          "value": "10k"
+        }
+      ],
+      "stock_symbol_attributes": {
+        "Value": "R",
+        "Prefix": "R",
+        "Description": "A resistor"
+      },
+      "terminals": [
+        {
+          "order": 1,
+          "role": "A",
+          "net": "__n2s_anon_003"
+        },
+        {
+          "order": 2,
+          "role": "B",
+          "net": "Signal_2"
+        }
+      ]
+    },
+    {
+      "instance": "Q3",
+      "source_symbol": "npn",
+      "source_attributes": [
+        {
+          "name": "InstName",
+          "value": "Q3"
+        },
+        {
+          "name": "Value",
+          "value": "2N3904"
+        }
+      ],
+      "stock_symbol_attributes": {
+        "Value": "NPN",
+        "Prefix": "QN",
+        "Description": "Bipolar NPN transistor"
+      },
+      "terminals": [
+        {
+          "order": 1,
+          "role": "C",
+          "net": "Vcc"
+        },
+        {
+          "order": 2,
+          "role": "B",
+          "net": "__n2s_anon_004"
+        },
+        {
+          "order": 3,
+          "role": "E",
+          "net": "OR_out"
+        }
+      ]
+    },
+    {
+      "instance": "Q4",
+      "source_symbol": "npn",
+      "source_attributes": [
+        {
+          "name": "InstName",
+          "value": "Q4"
+        },
+        {
+          "name": "Value",
+          "value": "2N3904"
+        }
+      ],
+      "stock_symbol_attributes": {
+        "Value": "NPN",
+        "Prefix": "QN",
+        "Description": "Bipolar NPN transistor"
+      },
+      "terminals": [
+        {
+          "order": 1,
+          "role": "C",
+          "net": "Vcc"
+        },
+        {
+          "order": 2,
+          "role": "B",
+          "net": "__n2s_anon_005"
+        },
+        {
+          "order": 3,
+          "role": "E",
+          "net": "OR_out"
+        }
+      ]
+    },
+    {
+      "instance": "R4",
+      "source_symbol": "res",
+      "source_attributes": [
+        {
+          "name": "InstName",
+          "value": "R4"
+        },
+        {
+          "name": "Value",
+          "value": "4.7k"
+        }
+      ],
+      "stock_symbol_attributes": {
+        "Value": "R",
+        "Prefix": "R",
+        "Description": "A resistor"
+      },
+      "terminals": [
+        {
+          "order": 1,
+          "role": "A",
+          "net": "OR_out"
+        },
+        {
+          "order": 2,
+          "role": "B",
+          "net": "0"
+        }
+      ]
+    },
+    {
+      "instance": "R5",
+      "source_symbol": "res",
+      "source_attributes": [
+        {
+          "name": "InstName",
+          "value": "R5"
+        },
+        {
+          "name": "Value",
+          "value": "10k"
+        }
+      ],
+      "stock_symbol_attributes": {
+        "Value": "R",
+        "Prefix": "R",
+        "Description": "A resistor"
+      },
+      "terminals": [
+        {
+          "order": 1,
+          "role": "A",
+          "net": "__n2s_anon_004"
+        },
+        {
+          "order": 2,
+          "role": "B",
+          "net": "Signal_1"
+        }
+      ]
+    },
+    {
+      "instance": "R6",
+      "source_symbol": "res",
+      "source_attributes": [
+        {
+          "name": "InstName",
+          "value": "R6"
+        },
+        {
+          "name": "Value",
+          "value": "10k"
+        }
+      ],
+      "stock_symbol_attributes": {
+        "Value": "R",
+        "Prefix": "R",
+        "Description": "A resistor"
+      },
+      "terminals": [
+        {
+          "order": 1,
+          "role": "A",
+          "net": "__n2s_anon_005"
+        },
+        {
+          "order": 2,
+          "role": "B",
+          "net": "Signal_2"
+        }
+      ]
+    },
+    {
+      "instance": "Q5",
+      "source_symbol": "npn",
+      "source_attributes": [
+        {
+          "name": "InstName",
+          "value": "Q5"
+        },
+        {
+          "name": "Value",
+          "value": "2N3904"
+        }
+      ],
+      "stock_symbol_attributes": {
+        "Value": "NPN",
+        "Prefix": "QN",
+        "Description": "Bipolar NPN transistor"
+      },
+      "terminals": [
+        {
+          "order": 1,
+          "role": "C",
+          "net": "NAND_out"
+        },
+        {
+          "order": 2,
+          "role": "B",
+          "net": "__n2s_anon_006"
+        },
+        {
+          "order": 3,
+          "role": "E",
+          "net": "__n2s_anon_007"
+        }
+      ]
+    },
+    {
+      "instance": "Q6",
+      "source_symbol": "npn",
+      "source_attributes": [
+        {
+          "name": "InstName",
+          "value": "Q6"
+        },
+        {
+          "name": "Value",
+          "value": "2N3904"
+        }
+      ],
+      "stock_symbol_attributes": {
+        "Value": "NPN",
+        "Prefix": "QN",
+        "Description": "Bipolar NPN transistor"
+      },
+      "terminals": [
+        {
+          "order": 1,
+          "role": "C",
+          "net": "__n2s_anon_007"
+        },
+        {
+          "order": 2,
+          "role": "B",
+          "net": "__n2s_anon_008"
+        },
+        {
+          "order": 3,
+          "role": "E",
+          "net": "0"
+        }
+      ]
+    },
+    {
+      "instance": "R7",
+      "source_symbol": "res",
+      "source_attributes": [
+        {
+          "name": "InstName",
+          "value": "R7"
+        },
+        {
+          "name": "Value",
+          "value": "4.7k"
+        }
+      ],
+      "stock_symbol_attributes": {
+        "Value": "R",
+        "Prefix": "R",
+        "Description": "A resistor"
+      },
+      "terminals": [
+        {
+          "order": 1,
+          "role": "A",
+          "net": "Vcc"
+        },
+        {
+          "order": 2,
+          "role": "B",
+          "net": "NAND_out"
+        }
+      ]
+    },
+    {
+      "instance": "R8",
+      "source_symbol": "res",
+      "source_attributes": [
+        {
+          "name": "InstName",
+          "value": "R8"
+        },
+        {
+          "name": "Value",
+          "value": "10k"
+        }
+      ],
+      "stock_symbol_attributes": {
+        "Value": "R",
+        "Prefix": "R",
+        "Description": "A resistor"
+      },
+      "terminals": [
+        {
+          "order": 1,
+          "role": "A",
+          "net": "__n2s_anon_006"
+        },
+        {
+          "order": 2,
+          "role": "B",
+          "net": "Signal_1"
+        }
+      ]
+    },
+    {
+      "instance": "R9",
+      "source_symbol": "res",
+      "source_attributes": [
+        {
+          "name": "InstName",
+          "value": "R9"
+        },
+        {
+          "name": "Value",
+          "value": "10k"
+        }
+      ],
+      "stock_symbol_attributes": {
+        "Value": "R",
+        "Prefix": "R",
+        "Description": "A resistor"
+      },
+      "terminals": [
+        {
+          "order": 1,
+          "role": "A",
+          "net": "__n2s_anon_008"
+        },
+        {
+          "order": 2,
+          "role": "B",
+          "net": "Signal_2"
+        }
+      ]
+    },
+    {
+      "instance": "R10",
+      "source_symbol": "res",
+      "source_attributes": [
+        {
+          "name": "InstName",
+          "value": "R10"
+        },
+        {
+          "name": "Value",
+          "value": "10k"
+        }
+      ],
+      "stock_symbol_attributes": {
+        "Value": "R",
+        "Prefix": "R",
+        "Description": "A resistor"
+      },
+      "terminals": [
+        {
+          "order": 1,
+          "role": "A",
+          "net": "__n2s_anon_009"
+        },
+        {
+          "order": 2,
+          "role": "B",
+          "net": "Signal_1"
+        }
+      ]
+    },
+    {
+      "instance": "R11",
+      "source_symbol": "res",
+      "source_attributes": [
+        {
+          "name": "InstName",
+          "value": "R11"
+        },
+        {
+          "name": "Value",
+          "value": "10k"
+        }
+      ],
+      "stock_symbol_attributes": {
+        "Value": "R",
+        "Prefix": "R",
+        "Description": "A resistor"
+      },
+      "terminals": [
+        {
+          "order": 1,
+          "role": "A",
+          "net": "__n2s_anon_009"
+        },
+        {
+          "order": 2,
+          "role": "B",
+          "net": "Signal_2"
+        }
+      ]
+    },
+    {
+      "instance": "Q7",
+      "source_symbol": "npn",
+      "source_attributes": [
+        {
+          "name": "InstName",
+          "value": "Q7"
+        },
+        {
+          "name": "Value",
+          "value": "2N3904"
+        }
+      ],
+      "stock_symbol_attributes": {
+        "Value": "NPN",
+        "Prefix": "QN",
+        "Description": "Bipolar NPN transistor"
+      },
+      "terminals": [
+        {
+          "order": 1,
+          "role": "C",
+          "net": "NOR_out"
+        },
+        {
+          "order": 2,
+          "role": "B",
+          "net": "__n2s_anon_009"
+        },
+        {
+          "order": 3,
+          "role": "E",
+          "net": "0"
+        }
+      ]
+    },
+    {
+      "instance": "R12",
+      "source_symbol": "res",
+      "source_attributes": [
+        {
+          "name": "InstName",
+          "value": "R12"
+        },
+        {
+          "name": "Value",
+          "value": "4.7k"
+        }
+      ],
+      "stock_symbol_attributes": {
+        "Value": "R",
+        "Prefix": "R",
+        "Description": "A resistor"
+      },
+      "terminals": [
+        {
+          "order": 1,
+          "role": "A",
+          "net": "Vcc"
+        },
+        {
+          "order": 2,
+          "role": "B",
+          "net": "NOR_out"
+        }
+      ]
+    }
+  ],
+  "nets": [
+    {
+      "name": "0",
+      "source_labels": [
+        "0"
+      ],
+      "terminals": [
+        {
+          "instance": "Q6",
+          "order": 3
+        },
+        {
+          "instance": "Q7",
+          "order": 3
+        },
+        {
+          "instance": "R1",
+          "order": 2
+        },
+        {
+          "instance": "R4",
+          "order": 2
+        },
+        {
+          "instance": "V1",
+          "order": 2
+        },
+        {
+          "instance": "V2",
+          "order": 2
+        },
+        {
+          "instance": "V3",
+          "order": 2
+        }
+      ]
+    },
+    {
+      "name": "AND_out",
+      "source_labels": [
+        "AND_out"
+      ],
+      "terminals": [
+        {
+          "instance": "Q2",
+          "order": 3
+        },
+        {
+          "instance": "R1",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "name": "NAND_out",
+      "source_labels": [
+        "NAND_out"
+      ],
+      "terminals": [
+        {
+          "instance": "Q5",
+          "order": 1
+        },
+        {
+          "instance": "R7",
+          "order": 2
+        }
+      ]
+    },
+    {
+      "name": "NOR_out",
+      "source_labels": [
+        "NOR_out"
+      ],
+      "terminals": [
+        {
+          "instance": "Q7",
+          "order": 1
+        },
+        {
+          "instance": "R12",
+          "order": 2
+        }
+      ]
+    },
+    {
+      "name": "OR_out",
+      "source_labels": [
+        "OR_out"
+      ],
+      "terminals": [
+        {
+          "instance": "Q3",
+          "order": 3
+        },
+        {
+          "instance": "Q4",
+          "order": 3
+        },
+        {
+          "instance": "R4",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "name": "Signal_1",
+      "source_labels": [
+        "Signal_1"
+      ],
+      "terminals": [
+        {
+          "instance": "R10",
+          "order": 2
+        },
+        {
+          "instance": "R2",
+          "order": 2
+        },
+        {
+          "instance": "R5",
+          "order": 2
+        },
+        {
+          "instance": "R8",
+          "order": 2
+        },
+        {
+          "instance": "V2",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "name": "Signal_2",
+      "source_labels": [
+        "Signal_2"
+      ],
+      "terminals": [
+        {
+          "instance": "R11",
+          "order": 2
+        },
+        {
+          "instance": "R3",
+          "order": 2
+        },
+        {
+          "instance": "R6",
+          "order": 2
+        },
+        {
+          "instance": "R9",
+          "order": 2
+        },
+        {
+          "instance": "V3",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "name": "Vcc",
+      "source_labels": [
+        "Vcc"
+      ],
+      "terminals": [
+        {
+          "instance": "Q1",
+          "order": 1
+        },
+        {
+          "instance": "Q3",
+          "order": 1
+        },
+        {
+          "instance": "Q4",
+          "order": 1
+        },
+        {
+          "instance": "R12",
+          "order": 1
+        },
+        {
+          "instance": "R7",
+          "order": 1
+        },
+        {
+          "instance": "V1",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "name": "__n2s_anon_001",
+      "source_labels": [],
+      "terminals": [
+        {
+          "instance": "Q1",
+          "order": 2
+        },
+        {
+          "instance": "R2",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "name": "__n2s_anon_002",
+      "source_labels": [],
+      "terminals": [
+        {
+          "instance": "Q1",
+          "order": 3
+        },
+        {
+          "instance": "Q2",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "name": "__n2s_anon_003",
+      "source_labels": [],
+      "terminals": [
+        {
+          "instance": "Q2",
+          "order": 2
+        },
+        {
+          "instance": "R3",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "name": "__n2s_anon_004",
+      "source_labels": [],
+      "terminals": [
+        {
+          "instance": "Q3",
+          "order": 2
+        },
+        {
+          "instance": "R5",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "name": "__n2s_anon_005",
+      "source_labels": [],
+      "terminals": [
+        {
+          "instance": "Q4",
+          "order": 2
+        },
+        {
+          "instance": "R6",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "name": "__n2s_anon_006",
+      "source_labels": [],
+      "terminals": [
+        {
+          "instance": "Q5",
+          "order": 2
+        },
+        {
+          "instance": "R8",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "name": "__n2s_anon_007",
+      "source_labels": [],
+      "terminals": [
+        {
+          "instance": "Q5",
+          "order": 3
+        },
+        {
+          "instance": "Q6",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "name": "__n2s_anon_008",
+      "source_labels": [],
+      "terminals": [
+        {
+          "instance": "Q6",
+          "order": 2
+        },
+        {
+          "instance": "R9",
+          "order": 1
+        }
+      ]
+    },
+    {
+      "name": "__n2s_anon_009",
+      "source_labels": [],
+      "terminals": [
+        {
+          "instance": "Q7",
+          "order": 2
+        },
+        {
+          "instance": "R10",
+          "order": 1
+        },
+        {
+          "instance": "R11",
+          "order": 1
+        }
+      ]
+    }
+  ],
+  "source_text": [
+    {
+      "kind": "directive",
+      "text": ".tran 3"
+    },
+    {
+      "kind": "comment",
+      "text": "NAND gate"
+    },
+    {
+      "kind": "comment",
+      "text": "AND gate"
+    },
+    {
+      "kind": "comment",
+      "text": "OR gate"
+    },
+    {
+      "kind": "comment",
+      "text": "Logic gates with NPN transistors"
+    },
+    {
+      "kind": "comment",
+      "text": "NOR gate"
+    }
+  ],
+  "layout_fields_included": false,
+  "omitted_source_fields": [
+    "SHEET size",
+    "WIRE coordinates",
+    "FLAG coordinates",
+    "SYMBOL coordinates/orientations",
+    "WINDOW formatting",
+    "TEXT coordinates/alignment/font size"
+  ],
+  "native_or_numeric_validated": false,
+  "author_exact_model_identity": "UNPROVEN"
+}

@@ -1,0 +1,1048 @@
+--- before/probe/m3/designer_search.py
++++ after/probe/m3/designer_search.py
+@@ -14,11 +14,14 @@
+ from __future__ import annotations
+ 
+ import time
++import copy
++import hashlib
++import json
+ from collections import deque
+-from dataclasses import replace
++from dataclasses import dataclass, replace
+ 
+ from . import hierarchy as H
+-from .drawing import normalize
++from .drawing import normalize, resolve_direction
+ from .place import apply_move, make_state
+ from .roles import soft_edit
+ from .search import Evaluator, _row
+@@ -343,12 +346,56 @@
+ FLOAT_RAIL_SEVERITY = 1000        # round 7 (generality follow-up): one floating rail glyph outweighs any text defect count
+ 
+ 
++def validate_direction_context(source, direction_frame, execution_config, cfg=None):
++    """Reject unsupported opt-ins before source/context/cache mutation."""
++    if direction_frame not in ("legacy_anticipated", "resolved_actual"):
++        raise ValueError("unknown direction_frame: " + str(direction_frame))
++    if direction_frame == "legacy_anticipated":
++        return
++    from n2s.config import EngineConfig
++    from n2s.netlist import Circuit, _is_r2_circuit
++    from n2s.semantics import Canon
++    if not isinstance(execution_config, EngineConfig) or not (
++            execution_config.profile == "r3" and execution_config.writer == "object"
++            and execution_config.gate == "cert" and execution_config.port_policy == "interface"):
++        raise ValueError("resolved_actual requires an explicit supported R3 EngineConfig")
++    if (not isinstance(source, Circuit) or _is_r2_circuit(source)
++            or source.meta.get("value_types") != "canon"):
++        raise ValueError("resolved_actual requires an actual canonical R3 Circuit")
++    for circuit in [source, *(source.subckts or {}).values()]:
++        for dev in circuit.devices:
++            if ((dev.model is not None and not isinstance(dev.model, Canon))
++                    or any(not isinstance(v, Canon) for v in dev.params.values())):
++                raise ValueError("resolved_actual requires canonical model/parameter values")
++    if cfg is not None and not (cfg.production and cfg.gate == "verified"):
++        raise ValueError("resolved_actual requires production verified execution")
++
++
++@dataclass
++class AcceptedView:
++    sch: object
++    text: str
++    layout: object
++    metrics: dict
++    decision: dict
++    raw_sha256: str
++    sha256: str
++    error: str | None = None
++    dco: dict | None = None
++
++
+ class DesignerPool(UniquePool):
+     """UniquePool whose candidates carry a designer cost under one intent (direction-normalized as delivered)."""
+ 
+-    def __init__(self, ctx, cfg, evaluator, arm, budget, intent, direction, progress=None):
++    def __init__(self, ctx, cfg, evaluator, arm, budget, intent, direction, progress=None, *,
++                 direction_frame="legacy_anticipated", execution_config=None):
++        validate_direction_context(ctx.c, direction_frame, execution_config, cfg)
+         super().__init__(ctx, cfg, evaluator, arm, budget, progress)
+         self.intent, self.direction = intent, direction
++        self.direction_frame, self.execution_config = direction_frame, execution_config
++        self._accepted = {}
++        self.direction_stats = {"resolved": 0, "cache_hits": 0, "requested": 0, "accepted": 0,
++                                "rejected": 0, "errors": 0, "seconds": 0.0}
+         self.selection = "designer"          # designer | j (legacy) | review_wired (explicit review profile)
+         self.conventions = "r4"              # r5: accepted port-side/layout conventions
+         self._dco = {}
+@@ -357,7 +404,97 @@
+             for n in d.pins.values():
+                 self.nets.setdefault(n.lower(), set()).add(d.name.lower())
+ 
++    def uses_actual(self):
++        return getattr(self, "direction_frame", "legacy_anticipated") == "resolved_actual"
++
++    def accepted_view(self, c):
++        """Resolve once per actual payload/config, leaving shared Eval objects untouched."""
++        from n2s.drawio import read_drawio, to_drawio
++        from n2s.designer_fidelity import layout_from_schematic
++        from n2s.pipeline import evaluate
++        from .drawing import PROVENANCE_FIELDS, measure
++        validate_direction_context(self.ctx.c, self.direction_frame, self.execution_config, self.cfg)
++        started = time.perf_counter()
++        raw, raw_sha, key = "", "", None
++        error, cost, layout = None, None, None
++        decision = {}
++        try:
++            raw = to_drawio(c.ev.sch, cfg=self.execution_config)
++            raw_sha = hashlib.sha256(raw.encode()).hexdigest()
++            binding = json.dumps([raw, c.ev.text, c.m, sorted(c.labels), c.source, self.conventions,
++                                  self.intent.to_json(), repr(self.direction), vars(self.cfg),
++                                  repr(self.execution_config), self.ctx.c.to_spice()], sort_keys=True, default=repr)
++            key = hashlib.sha256(binding.encode()).hexdigest()
++            if key in self._accepted:
++                self.direction_stats["cache_hits"] += 1
++                self.direction_stats["seconds"] += time.perf_counter() - started
++                return self._accepted[key]
++            sch = copy.deepcopy(c.ev.sch)
++            vote = side_mirror_vote(layout_from_schematic(sch), self.intent) if self.conventions == "r5" else 0
++            sch, _, mirrored, norm_ok = resolve_direction(
++                self.ctx, sch, self.direction, self.cfg, conventions=self.conventions,
++                source=c.source, side_vote=vote, directional_glyphs=has_directional_glyphs(sch),
++                execution_config=self.execution_config, normalizer=normalize)
++            decision = copy.deepcopy(sch.meta.get("direction_normalization_report") or
++                                     {"requested": False, "applied": False, "reason": "direction_disabled"})
++            decision.update(mirrored=mirrored, norm_ok=norm_ok)
++            text = to_drawio(sch, cfg=self.execution_config)
++            saved = read_drawio(text, sch.name)
++            # Only runtime provenance is carried over. Geometry and verification
++            # are read from this exact saved view, never from the raw candidate.
++            for field in (*PROVENANCE_FIELDS, "label_rollbacks"):
++                if field in c.ev.sch.meta:
++                    saved.meta[field] = copy.deepcopy(c.ev.sch.meta[field])
++            saved.meta["direction_normalization_report"] = decision
++            verdict = evaluate(self.ctx.c, saved, via_drawio=False, cfg=self.execution_config)
++            saved.meta["production_verdict"] = verdict
++            metrics = measure(self.ctx, saved, text, bool(c.m.get("verified") and verdict["verified"]),
++                              c.m["rung"], c.labels, self.cfg)
++            sch = saved
++            layout = layout_from_schematic(sch)
++            cost = self.cost_actual(sch, layout, metrics, c.source)
++        except Exception as exc:  # fail closed; no hypothetical score or raw validity promotion
++            error = f"{type(exc).__name__}: {exc}"
++            if key is None:
++                # A malformed object may fail before serialization. Bind that
++                # failure to its current payload, never just its reusable idx.
++                key = "error:" + hashlib.sha256(repr((c.ev.sch, c.ev.text, c.m, c.labels, c.source,
++                    self.intent, self.direction, vars(self.cfg), self.execution_config)).encode()).hexdigest()
++                if key in self._accepted:
++                    self.direction_stats["cache_hits"] += 1
++                    self.direction_stats["seconds"] += time.perf_counter() - started
++                    return self._accepted[key]
++            sch, text, layout = None, raw, None
++            metrics = dict(c.m, verified=False, K=float("inf"), S=float("inf"))
++            decision = dict(decision, normalization_decision=copy.deepcopy(decision), applied=False,
++                            error=error, reason="accepted_view_error", mirrored=False, norm_ok=False)
++            cost = {"DCO": float("inf"), "error": error}
++        view = AcceptedView(sch, text, layout, metrics, decision,
++                            raw_sha, hashlib.sha256(text.encode()).hexdigest(), error, cost)
++        self._accepted[key] = view
++        stats = self.direction_stats
++        stats["resolved"] += 1
++        requested = bool(decision.get("requested"))
++        stats["requested"] += int(requested)
++        stats["accepted"] += int(bool(decision.get("applied")))
++        stats["rejected"] += int(requested and not decision.get("applied"))
++        stats["errors"] += int(error is not None)
++        stats["seconds"] += time.perf_counter() - started
++        return view
++
++    def metrics(self, c):
++        return self.accepted_view(c).metrics if self.uses_actual() else c.m
++
++    def schematic(self, c):
++        return self.accepted_view(c).sch if self.uses_actual() else c.ev.sch
++
+     def dco(self, c) -> dict:
++        if self.uses_actual():
++            view = self.accepted_view(c)
++            if view.dco is None:
++                view.dco = ({"DCO": float("inf"), "error": view.error} if view.error else
++                            self.cost_actual(view.sch, view.layout, view.metrics, c.source))
++            return view.dco
+         if c.idx not in self._dco:
+             from n2s.designer_fidelity import layout_from_schematic, mirror_layout
+             from n2s.designer_objective import designer_cost_layout
+@@ -385,8 +522,15 @@
+                                                     flow=not str(getattr(c, "source", "")).startswith("template"))
+         return self._dco[c.idx]
+ 
++    def cost_actual(self, sch, layout, metrics, source):
++        from n2s.designer_objective import designer_cost_layout
++        return designer_cost_layout(layout, self.intent,
++                                    {"crossings": metrics.get("X", 0), "bends": metrics.get("B", 0)},
++                                    sch, self.nets, port_labels=self.conventions == "r5",
++                                    extent=self.conventions == "r5", flow=not str(source).startswith("template"))
++
+     def key(self, c):
+-        m = c.m
++        m = self.metrics(c)
+         if not m.get("verified"):
+             return ((1, 0, 0, 1, float("inf"), float("inf"), c.idx) if self.selection == "review_wired" else
+                     (1, 0, 0, float("inf"), float("inf"), c.idx))
+@@ -409,8 +553,8 @@
+         has severe text defects, a count within one device text of the pool minimum ranks as the minimum, larger
+         counts in further steps of one device text. One device text = the most common number of lines of a device's
+         text in the pool's drawings. While some verified candidate is clean the count is returned unchanged."""
+-        ver = [x for x in self.cands if x.m.get("verified")]
+-        lo = min(((x.m.get("visual_severe") or 0) for x in ver), default=0)
++        ver = [x for x in self.cands if self.metrics(x).get("verified")]
++        lo = min(((self.metrics(x).get("visual_severe") or 0) for x in ver), default=0)
+         if lo <= 0:
+             return sev
+         if sev <= lo:
+@@ -420,10 +564,10 @@
+     def device_text_lines(self, cands) -> int:
+         """Round 7 (latch-side): the most common line count of a device text (name and parameter lines) over the
+         device symbols of the first candidate's drawing (one circuit: the same texts in every candidate); at least 1."""
+-        if getattr(self, "_dev_lines", None) is None:
++        if self.uses_actual() or getattr(self, "_dev_lines", None) is None:
+             cnt = {}
+             for x in cands[:1]:
+-                for i in x.ev.sch.insts.values():
++                for i in self.schematic(x).insts.values():
+                     if i.role == "device" and i.label:
+                         k = len(str(i.label).split("\n"))
+                         cnt[k] = cnt.get(k, 0) + 1
+@@ -447,7 +591,7 @@
+                 # by side, in drawing order, as delivered, their intent relations kept) win whenever that drawing is as
+                 # sound as the best one; the bus crossings of the side-by-side order otherwise lose to interleaved or
+                 # reordered cells
+-                conv = [c for c in self.cands if c.m.get("verified") and self.replicas_in_order(c, reps)]
++                conv = [c for c in self.cands if self.metrics(c).get("verified") and self.replicas_in_order(c, reps)]
+                 if conv:
+                     t = min(conv, key=self.key)
+                     if self.key(t)[:prefix] <= self.key(best)[:prefix]:
+@@ -458,7 +602,7 @@
+                 # and the side-out stage beside their drivers (same rows, left to right, the intent relations of these
+                 # stages kept) wins whenever it is as sound as the best one; a refinement that moves the side-out stage
+                 # into a band below keeps 'right_of' by its centroid but costs fewer crossings
+-                conv = [c for c in self.cands if c.m.get("verified") and self.stages_beside(c, sides)]
++                conv = [c for c in self.cands if self.metrics(c).get("verified") and self.stages_beside(c, sides)]
+                 if conv:
+                     t = min(conv, key=self.key)
+                     if self.key(t)[:prefix] <= self.key(best)[:prefix]:
+@@ -474,7 +618,7 @@
+         stages = {s for p in pairs for s in p}
+         if any(r[0] in stages or r[2] in stages for r in (d.get("details") or {}).get("relation_violations", [])):
+             return False
+-        lay = self.__dict__.get("_lay", {}).get(c.idx)
++        lay = self.accepted_view(c).layout if self.uses_actual() else self.__dict__.get("_lay", {}).get(c.idx)
+         if lay is None:
+             return False
+         h = self.ctx.h
+@@ -497,7 +641,7 @@
+         stages = set(getattr(self.ctx, "_r7_replicas", None) or ())
+         if any(r[0] in stages or r[2] in stages for r in (d.get("details") or {}).get("relation_violations", [])):
+             return False
+-        lay = self.__dict__.get("_lay", {}).get(c.idx)
++        lay = self.accepted_view(c).layout if self.uses_actual() else self.__dict__.get("_lay", {}).get(c.idx)
+         if lay is None:
+             return False
+         spans = []
+@@ -547,7 +691,7 @@
+     from .place import PState, placement
+     if glyph_gates(ctx.c) is None:
+         return
+-    base = sorted((c for c in pool.cands if c.m.get("verified")), key=pool.key)[:2]
++    base = sorted((c for c in pool.cands if pool.metrics(c).get("verified")), key=pool.key)[:2]
+     rep = pool.__dict__.setdefault("block_report", [])
+     for k, c in enumerate(base):
+         try:
+@@ -627,14 +771,15 @@
+     from n2s.logic_template import glyph_gates
+     if glyph_gates(ctx.c) is None:
+         return
+-    if pool.selection == "review_wired":
++    if pool.selection == "review_wired" or pool.uses_actual():
+         before = len(pool.cands)
+         if pool.can_attempt():
+             _block_attempts(pool, ctx, tag="final")
+         pool.__dict__.setdefault("block_report", []).append({
+-            "stage": "final_budget", "profile": "review_wired", "requested_target": pool.budget.target,
++            "stage": "final_budget", "profile": pool.selection, "requested_target": pool.budget.target,
+             "effective_target": pool.budget.target, "added": len(pool.cands) - before,
+-            "skip_reason": pool.stop_reason if len(pool.cands) == before else None})
++            "skip_reason": pool.stop_reason if len(pool.cands) == before else None,
++            **({"direction_frame": pool.direction_frame} if pool.uses_actual() else {})})
+         return
+     from dataclasses import replace as _replace
+     import time as _time
+@@ -802,11 +947,13 @@
+ 
+ def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", control_proposals=True,
+                         intent_proposals=True, intent_labels=True, selection="designer", progress=None,
+-                        conventions="r4", initial_proposal_order="legacy"):
++                        conventions="r4", initial_proposal_order="legacy",
++                        direction_frame="legacy_anticipated", execution_config=None):
+     """Designer search with a fixed unique budget and optional r5 layout conventions.
+ 
+     Returns process-local _pool and the actual final schematic under both _sch and _final_sch.
+     """
++    validate_direction_context(ctx.c, direction_frame, execution_config, cfg)
+     if initial_proposal_order not in ("legacy", "converge_first"):
+         raise ValueError("unknown initial_proposal_order: " + str(initial_proposal_order))
+     budget = budget or UniqueBudget()
+@@ -818,7 +965,8 @@
+         # compose and the pair-swap move read them for the states of intent proposals)
+         from n2s.intent import axis_halves
+         ctx._r7_halves = axis_halves(intent, ctx.c)
+-    pool = DesignerPool(ctx, cfg, Evaluator(), tag, budget, intent, comp["direction"], progress)
++    pool = DesignerPool(ctx, cfg, Evaluator(), tag, budget, intent, comp["direction"], progress,
++                        direction_frame=direction_frame, execution_config=execution_config)
+     pool.selection = selection
+     pool.conventions = conventions
+     # round 7 (generality): the budget also bounds a drawing in progress (probe.m3.drawing.draw)
+@@ -894,24 +1042,20 @@
+     # rung 0 and the all-label fallback only, and replaces the chosen drawing only at no higher rung (as always)
+     pool.can_attempt()
+     chosen = pool.select_designer()
+-    sch, mirrored, norm_ok = chosen.ev.sch, False, True
+-    if conventions == "r5":
++    if pool.uses_actual():
++        accepted = pool.accepted_view(chosen)
++        if not accepted.metrics.get("verified"):
++            raise ValueError("No verified accepted direction view: " + str(accepted.error or accepted.decision))
++        sch = copy.deepcopy(accepted.sch)
++        mirrored, norm_ok = accepted.decision["mirrored"], accepted.decision["norm_ok"]
++    else:
+         from n2s.designer_fidelity import layout_from_schematic
+-        vote = side_mirror_vote(layout_from_schematic(sch), intent)
+-        glyphs = has_directional_glyphs(sch)
+-        if chosen.source == "template_cell":
+-            # round 6: a primitive cell keeps its convention (the lower-numbered device on the left)
+-            sch.meta["direction_normalization_report"] = {"requested": False, "applied": False,
+-                                                          "reason": "cell_template"}
+-        elif glyphs:
+-            sch.meta["direction_normalization_report"] = {"requested": False, "applied": False,
+-                                                          "reason": "directional_glyphs"}
+-        elif vote != 0:          # mirror iff it puts more intended-side ports on their side (re-verified)
+-            sch, _, mirrored, norm_ok = normalize(ctx, sch, None, cfg, force=vote > 0)
+-        elif cfg.direction and not glyphs:
+-            sch, _, mirrored, norm_ok = normalize(ctx, sch, comp["direction"], cfg)
+-    elif cfg.direction:
+-        sch, _, mirrored, norm_ok = normalize(ctx, sch, comp["direction"], cfg)
++        sch = chosen.ev.sch
++        sch, _, mirrored, norm_ok = resolve_direction(
++            ctx, sch, comp["direction"], cfg, conventions=conventions, source=chosen.source,
++            side_vote=side_mirror_vote(layout_from_schematic(sch), intent) if conventions == "r5" else 0,
++            directional_glyphs=has_directional_glyphs(sch) if conventions == "r5" else False,
++            normalizer=normalize)
+     normalized_sch = sch
+     body_final = None
+     if getattr(cfg, "body_final", False):
+@@ -928,6 +1072,33 @@
+     row["final_artifact_metrics"] = measure(ctx, sch, to_drawio(sch), bool(chosen.m["verified"]),
+                                             final_rung, chosen.labels, cfg)
+     row["final_artifact_metrics_scope"] = "actual final schematic readback; historical candidate scores/DCO unchanged"
++    if pool.uses_actual():
++        from n2s.drawio import read_drawio
++        from n2s.pipeline import evaluate
++        from n2s.designer_fidelity import layout_from_schematic
++        final_text = to_drawio(sch, cfg=execution_config)
++        final = read_drawio(final_text, sch.name)
++        from .drawing import PROVENANCE_FIELDS
++        for field in (*PROVENANCE_FIELDS, "label_rollbacks"):
++            if field in sch.meta:
++                final.meta[field] = copy.deepcopy(sch.meta[field])
++        verdict = evaluate(ctx.c, final, via_drawio=False, cfg=execution_config)
++        final.meta["production_verdict"] = verdict
++        final_metrics = measure(ctx, final, final_text, bool(accepted.metrics["verified"] and verdict["verified"]),
++                                final_rung, chosen.labels, cfg)
++        row.update(direction_frame=direction_frame, execution_config={
++                       "profile": execution_config.profile, "writer": execution_config.writer,
++                       "gate": execution_config.gate},
++                   raw_candidate_metrics=copy.deepcopy(chosen.m), selection_metrics=copy.deepcopy(accepted.metrics),
++                   raw_candidate_sha256=accepted.raw_sha256,
++                   selection_DCO=pool.dco(chosen), DCO_frame="selection_accepted",
++                   DCO_artifact_sha256=accepted.sha256, selection_artifact_sha256=accepted.sha256,
++                   final_artifact_metrics=final_metrics,
++                   final_artifact_metrics_scope="actual final saved readback, separate from selection accepted view",
++                   final_artifact_DCO=pool.cost_actual(final, layout_from_schematic(final), final_metrics, chosen.source),
++                   final_artifact_DCO_frame="final_saved_readback",
++                   final_artifact_sha256=hashlib.sha256(final_text.encode()).hexdigest(),
++                   direction_resolution=copy.deepcopy(pool.direction_stats))
+     row.update(unique_target=budget.target, n_unique=len(pool.cands), budget_status=pool.stop_reason,
+                n_attempts=len(pool.attempts), n_routed_requests=pool.n_routed_requests,
+                n_eval_unique=len(pool.actual_keys), n_unique_drawings=len(pool.draw_hashes),
+@@ -938,7 +1109,7 @@
+                n_intent_unique=sum(c.source.startswith("intent_") for c in pool.cands))
+     if selection == "review_wired":
+         row.update(selection_profile=selection, selection_policy=selection_policy(selection),
+-                   selected_fallback_penalty=review_fallback_penalty(chosen.m))
++                   selected_fallback_penalty=review_fallback_penalty(pool.metrics(chosen)))
+     if order_report is not None:
+         order_report.update(first_actual_source=pool.attempts[0]["source"] if pool.attempts else None,
+                             n_attempts=len(pool.attempts), n_unique=len(pool.cands),
+--- before/probe/m3/drawing.py
++++ after/probe/m3/drawing.py
+@@ -44,15 +44,15 @@
+         RZ._optimize_flips, RZ.choose_symbol = orig_flips, orig_choose
+ 
+ 
+-def verify(ctx, sch, mode="strict"):
++def verify(ctx, sch, mode="strict", *, execution_config=None):
+     from n2s.drawio import read_drawio, to_drawio
+     from n2s.extract import extract
+     from n2s.graph import equivalent
+-    text = to_drawio(sch)
++    text = to_drawio(sch) if execution_config is None else to_drawio(sch, cfg=execution_config)
+     if mode == "verified":
+         from n2s.config import profile
+         from n2s.pipeline import evaluate
+-        ev = evaluate(ctx.c, sch, cfg=profile("r3"))
++        ev = evaluate(ctx.c, sch, cfg=profile("r3") if execution_config is None else execution_config)
+         sch.meta["production_verdict"] = ev
+         return bool(ev["verified"]), text
+     ext, _ = extract(read_drawio(text))
+@@ -375,7 +375,7 @@
+     return changes
+ 
+ 
+-def normalize(ctx, sch, direction, cfg=None, force=None):
++def normalize(ctx, sch, direction, cfg=None, force=None, *, execution_config=None):
+     """M16: mirror the routed drawing horizontally iff the mean x of the direction's seed devices exceeds that of its
+     sinks; re-verified on the emitted file. Production also rejects any per-line
+     visibility regression in the saved drawing. Returns (sch, text or None, mirrored, ok)."""
+@@ -389,12 +389,15 @@
+         return sch, None, False, True
+     s2 = mirror_schematic(sch)
+     with rail_context(ctx.rm.supply, ctx.rm.ground):
+-        ok, text = verify(ctx, s2, getattr(cfg, "gate", "strict"))
++        if execution_config is None:
++            ok, text = verify(ctx, s2, getattr(cfg, "gate", "strict"))
++        else:
++            ok, text = verify(ctx, s2, getattr(cfg, "gate", "strict"), execution_config=execution_config)
+     report = {"requested": True, "applied": False, "electrical_verified": bool(ok)}
+     if production:
+         from n2s.display import check_lines, scene_from_drawio, visual_diagnostics
+         from n2s.drawio import to_drawio
+-        before_text = to_drawio(sch)
++        before_text = to_drawio(sch) if execution_config is None else to_drawio(sch, cfg=execution_config)
+         before = visual_diagnostics(check_lines(scene_from_drawio(before_text)))
+         after = visual_diagnostics(check_lines(scene_from_drawio(text)))
+         regressions = _visibility_regressions(before, after)
+@@ -411,6 +414,33 @@
+         report.update(applied=True, reason="accepted")
+         s2.meta["direction_normalization_report"] = report
+     return s2, text, True, True
++
++
++def resolve_direction(ctx, sch, direction, cfg, *, conventions="r4", source="",
++                      side_vote=0, directional_glyphs=False, execution_config=None, normalizer=None):
++    """The existing delivered-direction decision, shared by selection and export.
++
++    The caller owns copying and serialization. Legacy calls intentionally retain
++    the original normalization signature and mutation behavior.
++    """
++    def apply(direction, force=None):
++        call = normalize if normalizer is None else normalizer
++        if execution_config is None:
++            return call(ctx, sch, direction, cfg, force=force)
++        return call(ctx, sch, direction, cfg, force=force, execution_config=execution_config)
++
++    if conventions == "r5":
++        if source == "template_cell" or directional_glyphs:
++            sch.meta["direction_normalization_report"] = {
++                "requested": False, "applied": False,
++                "reason": "cell_template" if source == "template_cell" else "directional_glyphs"}
++        elif side_vote != 0:
++            return apply(None, force=side_vote > 0)
++        elif cfg.direction:
++            return apply(direction)
++    elif cfg.direction:
++        return apply(direction)
++    return sch, None, False, True
+ 
+ 
+ def kendall_b(a, b):
+--- before/scripts/r4_run_designer.py
++++ after/scripts/r4_run_designer.py
+@@ -159,7 +159,8 @@
+ def build_arm(item: dict, arm: str = "rules+r5+r7", seed: int = 0, *,
+               infer_undeclared_terminal_stage=False, single_ended_gain_stage=False,
+               preserve_complete_gain_stage=False, compensation_bridge=False,
+-              compensation_row_mode="legacy_median"):
++              compensation_row_mode="legacy_median", direction_frame="legacy_anticipated",
++              execution_config=None):
+     """Build the shared production context/config/intent, without loading a source or budget.
+ 
+     The caller owns the audited Circuit in item['circuit']; this helper never reparses it.
+@@ -167,6 +168,8 @@
+     """
+     from n2s.intent import apply_skills, rule_intent, validate
+     from n2s.search import arrangement_context
++    from probe.m3.designer_search import validate_direction_context
++    validate_direction_context(item["circuit"], direction_frame, execution_config)
+     if compensation_row_mode not in ("legacy_median", "gain_drain_side"):
+         raise ValueError("unknown compensation_row_mode")
+     if compensation_row_mode != "legacy_median" and not compensation_bridge:
+@@ -319,6 +322,9 @@
+                "intent_labels": "nolabels" not in flags,
+                "selection": "j" if "jsel" in flags else "review_wired" if "review_wired" in flags else "designer",
+                "conventions": "r5" if "r5" in flags else "r4"}
++    if direction_frame == "resolved_actual":
++        validate_direction_context(ctx.c, direction_frame, execution_config, cfg)
++        options.update(direction_frame=direction_frame, execution_config=execution_config)
+     if compensation_bridge:
+         ctx._r7_compensation_bridge_enabled = True
+         if compensation_row_mode != "legacy_median":
+@@ -341,21 +347,37 @@
+     selected = row.pop("_sch")
+     if row.pop("_final_sch", selected) is not selected:
+         raise ValueError("Process-local final schematic aliases disagree")
+-    normalized_text = to_drawio(normalized)
++    resolved = row.get("direction_frame") == "resolved_actual"
++    writer_kw = {"cfg": pool.execution_config} if resolved else {}
++    normalized_text = to_drawio(normalized, **writer_kw)
++    final_text = to_drawio(selected, **writer_kw)
++    if resolved:
++        if hashlib.sha256(normalized_text.encode()).hexdigest() != row["selection_artifact_sha256"]:
++            raise ValueError("selected normalized bytes differ from the accepted scoring view")
++        if hashlib.sha256(final_text.encode()).hexdigest() != row["final_artifact_sha256"]:
++            raise ValueError("final saved bytes differ from final artifact scoring view")
++        raw_selected = to_drawio(next(c for c in pool.cands if c.idx == row["selected_idx"]).ev.sch, **writer_kw)
++        if hashlib.sha256(raw_selected.encode()).hexdigest() != row["raw_candidate_sha256"]:
++            raise ValueError("raw selected candidate changed after accepted-view selection")
+     (directory / "selected_normalized.drawio").write_text(normalized_text, encoding="utf-8")
+-    (directory / "selected.drawio").write_text(to_drawio(selected), encoding="utf-8")
++    (directory / "selected.drawio").write_text(final_text, encoding="utf-8")
+     row["selected_artifact"] = {"file": "selected.drawio", "candidate_idx": row["selected_idx"],
+                                 "candidate_file": f"cand_{row['selected_idx']:03d}.drawio",
+                                 "direction_mirrored": row["dir_mirrored"],
+                                 "normalized_file": "selected_normalized.drawio",
+                                 "normalized_sha256": hashlib.sha256(normalized_text.encode()).hexdigest()}
++    if resolved:
++        row["selected_artifact"].update(direction_frame="resolved_actual",
++                                        final_sha256=hashlib.sha256(final_text.encode()).hexdigest(),
++                                        DCO_artifact_sha256=row["DCO_artifact_sha256"])
+     cands = []
+     for c in pool.cands:
+-        text = to_drawio(c.ev.sch)
++        text = to_drawio(c.ev.sch, **writer_kw)
+         (directory / f"cand_{c.idx:03d}.drawio").write_text(text, encoding="utf-8")
+         m = {k: v for k, v in c.m.items() if isinstance(v, (int, float, str, bool, type(None), list, dict))}
+-        dco = pool.dco(c) if c.m.get("verified") else None
+-        bridge = getattr(c.ev.pl, "compensation_bridge_report", None)
++        metrics = pool.metrics(c) if resolved else c.m
++        dco = pool.dco(c) if metrics.get("verified") else None
++        bridge = getattr(getattr(c.ev, "pl", None), "compensation_bridge_report", None)
+         if bridge is not None and c.idx == row["selected_idx"]:
+             row["compensation_bridge"] = bridge
+             row["selected_placement"] = {
+@@ -371,6 +393,18 @@
+         cands.append({"idx": c.idx, "source": c.source, "stage": c.stage, "parent": c.parent,
+                       "labels": sorted(c.labels), "sha256": hashlib.sha256(text.encode()).hexdigest(),
+                       "DCO": dco, **m, **({"compensation_bridge": bridge} if bridge is not None else {})})
++        if resolved:
++            view = pool.accepted_view(c)
++            accepted_file = None
++            if not view.error:
++                accepted_file = f"cand_{c.idx:03d}.accepted.drawio"
++                (directory / accepted_file).write_text(view.text, encoding="utf-8")
++            cands[-1].update(direction_frame="resolved_actual", DCO_frame="selection_accepted",
++                             DCO_artifact_sha256=view.sha256, accepted_metrics=view.metrics,
++                             accepted_direction=view.decision, raw_sha256=view.raw_sha256,
++                             accepted_file=accepted_file)
++    if resolved:
++        row["direction_resolution"] = dict(pool.direction_stats)
+     for key, field in (("r7_replicas", "_r7_replica_report"), ("r7_rungs", "_r7_rung_report"),
+                        ("undeclared_terminal_stage", "_r7_terminal_stage_report"),
+                        ("single_ended_gain_stage", "_r7_gain_stage_report"),
+@@ -383,7 +417,8 @@
+     return keep, cands
+ 
+ 
+-def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
++def job(cid: str, arm: str, seed: int, out: str, inputs: str = "", direction_frame="legacy_anticipated",
++        execution_config=None) -> dict:
+     from probe.m3.designer_search import run_designer_method
+     from probe.m3.unique_search import UniqueBudget
+     from run_align_deepseek import load_item
+@@ -392,7 +427,8 @@
+     d.mkdir(parents=True, exist_ok=True)
+     try:
+         item = load_item(Path(inputs or FV4 / "inputs") / (cid.removeprefix("al_") + ".sp"))
+-        ctx, cfg, it, options = build_arm(item, arm, seed)
++        ctx, cfg, it, options = build_arm(item, arm, seed, direction_frame=direction_frame,
++                                        execution_config=execution_config)
+         man = json.loads((FV4 / "manifest.json").read_text(encoding="utf-8"))
+         row = run_designer_method(ctx, cfg, it, budget=UniqueBudget(**man["budget"]), tag=tag_of(arm), **options)
+         keep, cands = persist_selection(row, d)
+@@ -418,7 +454,14 @@
+     ap.add_argument("--seeds", default="0,100")
+     ap.add_argument("--workers", type=int, default=6)
+     ap.add_argument("--inputs", default="", help="alternative input decks (e.g. anonymized copies)")
++    ap.add_argument("--direction-frame", choices=("legacy_anticipated", "resolved_actual"),
++                    default="legacy_anticipated")
++    ap.add_argument("--execution-profile", choices=("r2", "r3"), default=None)
+     a = ap.parse_args()
++    if a.direction_frame == "resolved_actual" and a.execution_profile != "r3":
++        ap.error("resolved_actual requires explicit --execution-profile r3")
++    from n2s.config import profile
++    execution_config = profile(a.execution_profile) if a.execution_profile is not None else None
+     man = json.loads((FV4 / "manifest.json").read_text(encoding="utf-8"))
+     ids = [e["id"] for e in man["items"]]
+     if a.ids:
+@@ -428,7 +471,8 @@
+     jobs = [(cid, arm, int(s)) for cid in ids for arm in a.arms.split(",") for s in a.seeds.split(",")]
+     Path(a.out).mkdir(parents=True, exist_ok=True)
+     with ProcessPoolExecutor(max_workers=a.workers) as ex:
+-        futs = [ex.submit(job, cid, arm, s, a.out, a.inputs) for cid, arm, s in jobs]
++        futs = [ex.submit(job, cid, arm, s, a.out, a.inputs, a.direction_frame, execution_config)
++                for cid, arm, s in jobs]
+         for f in as_completed(futs):
+             r = f.result()
+             with open(Path(a.out) / "jobs.jsonl", "a", encoding="utf-8") as fh:
+--- before/scripts/run_align_review.py
++++ after/scripts/run_align_review.py
+@@ -30,7 +30,8 @@
+                   selection_profile="review_wired", arm=DEFAULT_ARM, max_attempts=256,
+                   infer_undeclared_terminal_stage=False, single_ended_gain_stage=False,
+                   preserve_complete_gain_stage=False, compensation_bridge=False,
+-                  compensation_row_mode="legacy_median"):
++                  compensation_row_mode="legacy_median", direction_frame="legacy_anticipated",
++                  execution_config=None):
+     from n2s.align_inputs import load_prepared, registry_for
+     from n2s.config import profile
+     from n2s.drawio import read_drawio
+@@ -76,7 +77,8 @@
+                                             single_ended_gain_stage=single_ended_gain_stage,
+                                             preserve_complete_gain_stage=preserve_complete_gain_stage,
+                                             compensation_bridge=compensation_bridge,
+-                                            compensation_row_mode=compensation_row_mode)
++                                            compensation_row_mode=compensation_row_mode,
++                                            direction_frame=direction_frame, execution_config=execution_config)
+         cfg = replace(cfg, tree_heuristic=tree_heuristic)
+         options["selection"] = selection_profile
+         budget = UniqueBudget(target=target, max_attempts=max_attempts, max_seconds=max_seconds)
+@@ -110,6 +112,12 @@
+                 "readback_emitted_label_counts", "realization_attempts",
+                 "selected_realization_attempt", "fallback_kind")},
+         }
++        if direction_frame == "resolved_actual":
++            record["generation"].update({key: row.get(key) for key in (
++                "direction_frame", "execution_config", "selection_metrics", "selection_DCO", "DCO_frame",
++                "DCO_artifact_sha256", "final_artifact_DCO", "final_artifact_DCO_frame",
++                "final_artifact_sha256", "direction_resolution")})
++            record["generation"]["candidate_metrics_scope"] = "raw candidate; separate accepted selection metrics"
+         # A binding failure remains a failure even if native connectivity passes;
+         # continue the saved-file/native diagnostics so the case retains its evidence.
+         try:
+@@ -151,6 +159,9 @@
+             "reverified": drv.verified, "visible_full": bool(rep["after"]["visible_full"]),
+             "node_names": rep.get("node_names"), "png_size": size,
+         }
++        if direction_frame == "resolved_actual":
++            record["presentation"]["score_scope"] = (
++                "annotation derivative; parent selection/final scores were not recomputed for these bytes")
+         record["generation"]["status"] = "passed" if (record["presentation"]["status"] == "passed"
+             and record["selection_binding"]["status"] == "passed") else "failed"
+         from verify_align_ngspice import required_structural_checks_passed, verify_saved_drawing
+@@ -206,7 +217,15 @@
+                     help="place a source-proved compensation chain horizontally between separated stages")
+     ap.add_argument("--compensation-row-mode", choices=("legacy_median", "gain_drain_side"),
+                     default="legacy_median", help="explicit R3 bridge row rule; requires --compensation-bridge")
++    ap.add_argument("--direction-frame", choices=("legacy_anticipated", "resolved_actual"),
++                    default="legacy_anticipated")
++    ap.add_argument("--execution-profile", choices=("r2", "r3"), default=None,
++                    help="explicit execution context required by resolved_actual")
+     args = ap.parse_args()
++    if args.direction_frame == "resolved_actual" and args.execution_profile != "r3":
++        ap.error("resolved_actual requires explicit --execution-profile r3")
++    from n2s.config import profile
++    execution_config = profile(args.execution_profile) if args.execution_profile is not None else None
+     if args.workers < 1 or args.target < 1 or args.max_attempts < 1 or args.max_seconds <= 0:
+         ap.error("workers, target, max-attempts and max-seconds must be positive")
+     manifest = json.loads(args.inputs.read_text(encoding="utf-8"))
+@@ -225,7 +244,7 @@
+                              args.tree_heuristic, args.selection_profile, args.arm, args.max_attempts,
+                              args.infer_undeclared_terminal_stage, args.single_ended_gain_stage,
+                              args.preserve_complete_gain_stage, args.compensation_bridge,
+-                             args.compensation_row_mode): p
++                             args.compensation_row_mode, args.direction_frame, execution_config): p
+                    for p in selected}
+         for future in as_completed(futures):
+             meta = futures[future]
+--- before/tests/round7/test_actual_direction_score.py
++++ after/tests/round7/test_actual_direction_score.py
+@@ -0,0 +1,369 @@
++"""A111 accepted physical direction; saved test fixtures only, no archive rescore."""
++import copy
++from dataclasses import replace
++import hashlib
++import json
++from pathlib import Path
++from types import SimpleNamespace as NS
++
++import pytest
++
++from n2s.config import profile
++from n2s.drawio import read_drawio, to_drawio
++from n2s.pipeline import evaluate
++from n2s.intent import rule_intent
++from probe.m3 import designer_search as DS, drawing as DR
++from probe.m3.search import Evaluator
++from probe.m3.unique_search import UniqueBudget
++
++ROOT = Path(__file__).resolve().parents[2]
++FIX = ROOT / 'tests/round3/fixtures/readability'
++
++
++@pytest.fixture
++def case():
++    from scripts.run_align_deepseek import load_item
++    from n2s.search import arrangement_context
++    ctx = arrangement_context(load_item(FIX / 'linear_equalizer.sp'))
++    final = read_drawio((FIX / 'linear_equalizer_mirrored.drawio').read_text())
++    raw = DR.mirror_schematic(final)
++    cfg = replace(ctx.cfg, body_final=False)
++    it = rule_intent(ctx)
++    p = DS.DesignerPool(ctx, cfg, Evaluator(), 'test', UniqueBudget(target=1), it, ctx.z.direction,
++                        direction_frame='resolved_actual', execution_config=profile('r3'))
++    text = to_drawio(raw, cfg=profile('r3'))
++    raw.meta['production_verdict'] = evaluate(ctx.c, raw, cfg=profile('r3'))
++    m = DR.measure(ctx, raw, text, raw.meta['production_verdict']['verified'], 0, [], cfg)
++    ev = NS(sch=raw, text=text, m=m, ph='saved', labels=frozenset(), t=0, pl=None, geom={}, block_of={})
++    c = NS(idx=0, source='fixture', stage='arr', parent=None, labels=frozenset(), ev=ev, m=m,
++           state=NS(arr=None, pairs=ctx.pairs0, leaves={}))
++    p.cands.append(c)
++    return ctx, cfg, it, p, c
++
++
++@pytest.mark.parametrize('context', [None, profile('r2'), replace(profile('r3'), writer='r2'),
++                                     replace(profile('r3'), gate='r2')])
++def test_invalid_context_rejected_before_any_mutation(case, context, monkeypatch):
++    ctx, cfg, it, _, _ = case
++    before = copy.deepcopy(vars(ctx))
++    monkeypatch.setattr(DS, 'compile_intent', lambda *a: pytest.fail('compile reached'))
++    with pytest.raises(ValueError, match='explicit supported R3'):
++        DS.run_designer_method(ctx, cfg, it, direction_frame='resolved_actual', execution_config=context)
++    assert vars(ctx).keys() == before.keys()
++    assert ctx.c.to_spice() == before['c'].to_spice()
++    assert not hasattr(ctx, '_draw_deadline')
++
++
++@pytest.mark.parametrize('corrupt', ['r2', 'string_param', 'string_model', 'no_canon_marker'])
++def test_actual_source_must_be_canonical(case, corrupt):
++    from n2s.netlist import parse_netlist
++    ctx, cfg, _, _, _ = case
++    c = copy.deepcopy(ctx.c)
++    if corrupt == 'r2':
++        c = parse_netlist('R1 a 0 1k', profile='r2')
++    elif corrupt == 'no_canon_marker':
++        c.meta.pop('value_types')
++    elif corrupt == 'string_param':
++        c.devices[0].params['bad'] = '1'
++    else:
++        c.devices[0].model = 'bad'
++    with pytest.raises(ValueError, match='canonical'):
++        DS.validate_direction_context(c, 'resolved_actual', profile('r3'), cfg)
++
++
++def test_actual_accepts_mirror_serializes_and_keeps_raw(case):
++    ctx, _, _, p, c = case
++    before = copy.deepcopy(c.ev)
++    v = p.accepted_view(c)
++    assert v.error is None, v.error
++    assert v.metrics['verified'] and v.decision['applied'] and v.decision['mirrored']
++    assert v.sha256 == hashlib.sha256(v.text.encode()).hexdigest()
++    assert DR.centres(v.sch) != DR.centres(c.ev.sch)
++    assert c.ev.sch == before.sch and c.ev.m == before.m and c.ev.text == before.text
++    assert evaluate(ctx.c, read_drawio(v.text), cfg=profile('r3'))['verified']
++    assert to_drawio(v.sch, cfg=profile('r3')) == v.text
++    assert p.accepted_view(c) is v and p.direction_stats['resolved'] == 1
++    assert p.key(c)[0] == 0
++    assert p.dco(c) == p.cost_actual(v.sch, v.layout, v.metrics, c.source)
++
++
++@pytest.mark.parametrize('ambient', ['r2', 'r3'])
++def test_explicit_context_is_independent_of_environment(case, monkeypatch, ambient):
++    _, _, _, p, c = case
++    monkeypatch.setenv('N2S_PROFILE', ambient)
++    v = p.accepted_view(c)
++    assert v.error is None and v.decision['mirrored'] and v.metrics['verified']
++    assert 'n2s_writer="object"' in v.text
++
++
++@pytest.mark.parametrize('change', ['geometry', 'text', 'intent', 'direction'])
++def test_cache_follows_actual_payload_and_context(case, change):
++    _, _, _, p, c = case
++    first = p.accepted_view(c)
++    if change == 'geometry':
++        next(iter(c.ev.sch.insts.values())).x += 10
++    elif change == 'text':
++        next(i for i in c.ev.sch.insts.values() if i.role == 'device').label += '\nextra=1'
++    elif change == 'intent':
++        p.intent.port_sides = dict(p.intent.port_sides, new_signal='left')
++    else:
++        p.direction = None
++    assert p.accepted_view(c) is not first
++    assert p.direction_stats['resolved'] == 2
++
++
++def test_shared_eval_and_invalid_raw_never_promoted(case):
++    _, _, _, p, c = case
++    other = copy.copy(c)
++    other.idx = 1
++    before = copy.deepcopy(c.ev)
++    p.accepted_view(c)
++    p.accepted_view(other)
++    assert c.ev is other.ev and c.ev.sch == before.sch and c.m == before.m
++    c.m['verified'] = False
++    assert not p.accepted_view(c).metrics['verified']
++    assert p.key(c)[0] == 1
++
++
++def test_real_visibility_regression_keeps_raw_direction(case, monkeypatch):
++    _, _, _, p, c = case
++    # The reverse of the existing saved-mirror positive has passive captions
++    # whose unchanged physical alignment regresses on a real global reflection.
++    proposed = read_drawio((FIX / 'linear_equalizer_mirrored.drawio').read_text())
++    for name in ('dev_C4', 'dev_R3'):
++        proposed.insts[name].flipH = False
++    # Force the existing geometric normalizer toward that actual reflected view.
++    p.direction = NS(seeds=['xI0.MN0'], sinks=['xI1.MN0'])
++    p.conventions = 'r5'
++    p.intent.port_sides = {'vout_ctle1': 'left', 'vout_ctle2': 'left'}
++    # Use the real normalizer with force=True through its unchanged vote contract.
++    monkeypatch.setattr(DR, 'mirror_schematic', lambda _: copy.deepcopy(proposed))
++    with pytest.MonkeyPatch.context() as m:
++        m.setattr(DS, 'side_mirror_vote', lambda *a: 1)
++        before = to_drawio(c.ev.sch, cfg=profile('r3'))
++        v = p.accepted_view(c)
++    assert v.error is None
++    assert not v.decision['applied'] and not v.decision['norm_ok']
++    assert v.decision['reason'] in ('visibility_regression', 'electrical_verification_failed')
++    assert v.text == before
++    assert p.dco(c) == p.cost_actual(v.sch, v.layout, v.metrics, c.source)
++
++
++def test_normalizer_exception_fails_closed(case, monkeypatch):
++    _, _, _, p, c = case
++    monkeypatch.setattr(DS, 'normalize', lambda *a, **k: (_ for _ in ()).throw(ValueError('failed')))
++    v = p.accepted_view(c)
++    assert v.error and not v.metrics['verified']
++    assert p.key(c)[0] == 1 and p.dco(c)['DCO'] == float('inf')
++
++
++@pytest.mark.parametrize('source,glyph', [('template_cell', False), ('fixture', True)])
++def test_no_mirror_exceptions_stay_as_drawn(case, source, glyph, monkeypatch):
++    _, _, _, p, c = case
++    p.conventions = 'r5'
++    c.source = source
++    monkeypatch.setattr(DS, 'side_mirror_vote', lambda *a: 1)
++    monkeypatch.setattr(DS, 'has_directional_glyphs', lambda *a: glyph)
++    monkeypatch.setattr(DS, 'normalize', lambda *a, **k: pytest.fail('unexpected normalize'))
++    v = p.accepted_view(c)
++    assert not v.decision['requested'] and not v.decision['applied']
++    assert v.text == to_drawio(c.ev.sch, cfg=profile('r3'))
++
++
++def test_severity_text_and_convention_filters_use_views(case, monkeypatch):
++    ctx, cfg, _, p, c = case
++    d = copy.copy(c); d.idx = 1; d.source = 'other'
++    p.cands = [c, d]
++    p.cfg = NS(**dict(vars(cfg), severe_steps=True))
++    v = p.accepted_view(c)
++    views = {0: replace(v, metrics=dict(v.metrics, visual_severe=6)),
++             1: replace(v, metrics=dict(v.metrics, visual_severe=9))}
++    monkeypatch.setattr(p, 'accepted_view', lambda x: views[x.idx])
++    assert p.device_text_lines(p.cands) == 2
++    assert p.severe_step(8) == 0 and p.severe_step(9) == 1
++    views[1].metrics['verified'] = False
++    p.conventions = 'r5'; ctx._r7_replica_devs = ['device']
++    seen = []
++    monkeypatch.setattr(p, 'replicas_in_order', lambda x, _: seen.append(x.idx) or True)
++    p.select_designer()
++    assert seen == [0]
++
++
++def test_legacy_default_retains_observations(case):
++    _, _, _, p, c = case
++    p.direction_frame = 'legacy_anticipated'
++    before = copy.deepcopy(c.ev)
++    p.dco(c); p.key(c)
++    assert p.metrics(c) is c.m and p.schematic(c) is c.ev.sch
++    assert c.ev.sch == before.sch and c.ev.m == before.m
++    assert p.direction_stats['resolved'] == 0
++
++
++def _saved_only_run(case, monkeypatch):
++    ctx, cfg, it, _, c = case
++    before = copy.deepcopy(c.ev)
++    def inject(pool, *args, **kwargs):
++        if not pool.cands:
++            pool.cands.append(c)
++    monkeypatch.setattr(DS, '_arr_attempt', inject)
++    monkeypatch.setattr(DS, 'refill', lambda *a: None)
++    result = DS.run_designer_method(
++        ctx, cfg, it, budget=UniqueBudget(target=1), control_proposals=False,
++        intent_proposals=False, selection='review_wired', direction_frame='resolved_actual',
++        execution_config=profile('r3'))
++    assert c.ev.sch == before.sch and c.ev.m == before.m and c.ev.text == before.text
++    return result
++
++
++def test_saved_only_selection_and_persistence_share_exact_accepted_view(case, monkeypatch, tmp_path):
++    from scripts.r4_run_designer import persist_selection
++    row = _saved_only_run(case, monkeypatch)
++    p = row['_pool']; c = p.cands[0]
++    v = p.accepted_view(c)
++    assert row['selection_DCO'] == row['DCO'] == p.dco(c)
++    assert row['selection_metrics'] == v.metrics
++    assert row['DCO_artifact_sha256'] == v.sha256
++    assert row['final_artifact_sha256'] == v.sha256
++    # The view was resolved during selection and is not mirrored again at export.
++    assert p.direction_stats['resolved'] == 1
++    raw = to_drawio(c.ev.sch, cfg=profile('r3'))
++    out, cands = persist_selection(row, tmp_path)
++    assert (tmp_path / 'cand_000.drawio').read_text() == raw
++    assert (tmp_path / 'selected_normalized.drawio').read_text() == v.text
++    assert (tmp_path / 'cand_000.accepted.drawio').read_text() == v.text
++    assert hashlib.sha256((tmp_path / 'selected.drawio').read_bytes()).hexdigest() == v.sha256
++    assert cands[0]['DCO_artifact_sha256'] == v.sha256
++    assert out['selected_artifact']['normalized_sha256'] == v.sha256
++    assert p.direction_stats['resolved'] == 1
++
++
++def test_changed_normalized_geometry_cannot_be_blessed_by_flags(case, monkeypatch, tmp_path):
++    from scripts.r4_run_designer import persist_selection
++    row = _saved_only_run(case, monkeypatch)
++    row['_normalized_sch'].insts[next(iter(row['_normalized_sch'].insts))].x += 10
++    row['dir_mirrored'] = True; row['dir_ok'] = True
++    with pytest.raises(ValueError, match='normalized bytes differ'):
++        persist_selection(row, tmp_path)
++    assert not (tmp_path / 'selected_normalized.drawio').exists()
++
++
++def test_changed_raw_candidate_after_selection_is_rejected(case, monkeypatch, tmp_path):
++    from scripts.r4_run_designer import persist_selection
++    row = _saved_only_run(case, monkeypatch)
++    raw = row['_pool'].cands[0].ev.sch
++    next(iter(raw.insts.values())).x += 10
++    with pytest.raises(ValueError, match='raw selected candidate changed'):
++        persist_selection(row, tmp_path)
++    assert not (tmp_path / 'selected_normalized.drawio').exists()
++
++
++@pytest.mark.parametrize('reject', [False, True])
++def test_body_final_accepted_and_rejected_frames(reject, monkeypatch, tmp_path):
++    # A normal small unit-test DUT, not one of the four archived A105 candidates.
++    from n2s.netlist import parse_top
++    from probe.m3.context import build_ctx
++    from probe.m3.config import ProbeConfig
++    from scripts.r4_run_designer import persist_selection
++    deck = '.subckt cell in out vdd\nM1 out in tail tail nmos w=2u l=1u\nR1 tail 0 1k\nR2 vdd out 1k\n.ends cell\n'
++    c = parse_top(deck, 'cell', top='cell', profile='r3', title=False)
++    cfg = ProbeConfig(production=True, gate='verified', label_port='keep', body_final=True)
++    ctx = build_ctx({'id': 'body', 'circuit': c, 'caption': None, 'source': 'unit fixture'}, cfg)
++    if reject:
++        monkeypatch.setattr(DS, 'validate_body_transform',
++                            lambda *a: (_ for _ in ()).throw(ValueError('reject actual body change')))
++    row = DS.run_designer_method(ctx, cfg, rule_intent(ctx), budget=UniqueBudget(target=1),
++                                selection='review_wired', direction_frame='resolved_actual',
++                                execution_config=profile('r3'))
++    assert row['body_tie_final']['applied'] is not reject
++    if reject:
++        assert row['final_artifact_sha256'] == row['selection_artifact_sha256']
++    else:
++        assert row['final_artifact_sha256'] != row['selection_artifact_sha256']
++    assert row['DCO_frame'] == 'selection_accepted'
++    assert row['final_artifact_DCO_frame'] == 'final_saved_readback'
++    final = read_drawio(to_drawio(row['_sch'], cfg=profile('r3')))
++    final.meta['production_verdict'] = evaluate(c, final, cfg=profile('r3'))
++    assert final.meta['production_verdict']['verified']
++    assert row['final_artifact_DCO'] == row['_pool'].cost_actual(
++        final, __import__('n2s.designer_fidelity', fromlist=['layout_from_schematic']).layout_from_schematic(final),
++        row['final_artifact_metrics'], row['selected_source'])
++    persist_selection(row, tmp_path)
++
++
++def test_build_arm_declines_before_mutating_item(case, monkeypatch):
++    from scripts.r4_run_designer import build_arm
++    ctx, _, _, _, _ = case
++    item = {'id': 'fixture', 'circuit': ctx.c}
++    before = copy.deepcopy(item)
++    with pytest.raises(ValueError, match='explicit supported R3'):
++        build_arm(item, direction_frame='resolved_actual', execution_config=profile('r2'))
++    assert item == before
++
++
++@pytest.mark.parametrize('site', ['serialize', 'binding', 'readback', 'layout', 'cost'])
++def test_all_accepted_view_failures_are_cached_unverified(case, monkeypatch, site):
++    import n2s.drawio
++    import n2s.designer_fidelity
++    _, _, _, p, c = case
++    def fail(*args, **kwargs):
++        raise ValueError('broken ' + site)
++    if site == 'serialize':
++        monkeypatch.setattr(n2s.drawio, 'to_drawio', fail)
++    elif site == 'binding':
++        monkeypatch.setattr(p.intent, 'to_json', fail)
++    elif site == 'readback':
++        monkeypatch.setattr(n2s.drawio, 'read_drawio', fail)
++    elif site == 'layout':
++        monkeypatch.setattr(n2s.designer_fidelity, 'layout_from_schematic', fail)
++    else:
++        monkeypatch.setattr(p, 'cost_actual', fail)
++    v = p.accepted_view(c)
++    assert not v.metrics['verified'] and v.error and v.layout is None
++    assert p.key(c)[0] == 1 and p.dco(c)['DCO'] == float('inf')
++    assert p.accepted_view(c) is v
++    assert p.direction_stats['resolved'] == p.direction_stats['errors'] == 1
++    assert p.direction_stats['seconds'] >= 0
++
++
++def test_stage_and_replica_geometry_read_accepted_view(case):
++    ctx, _, _, p, c = case
++    p.intent.relations = []
++    v = p.accepted_view(c)
++    points = v.layout.centers
++    row = next([d for d in points if points[d][1] == y] for y in sorted({a[1] for a in points.values()})
++               if len({points[d][0] for d in points if points[d][1] == y}) > 1)
++    left, right = min(row, key=lambda d: points[d][0]), max(row, key=lambda d: points[d][0])
++    ctx.h = NS(units={'left': NS(devices=[left]), 'right': NS(devices=[right])})
++    assert p.stages_beside(c, [('right', 'left')])
++    assert not p.stages_beside(c, [('left', 'right')])
++    assert p.replicas_in_order(c, [[left], [right]])
++    assert not p.replicas_in_order(c, [[right], [left]])
++    assert v.layout.centers[left][0] < v.layout.centers[right][0]
++    raw = __import__('n2s.designer_fidelity', fromlist=['layout_from_schematic']).layout_from_schematic(c.ev.sch)
++    assert raw.centers[left][0] > raw.centers[right][0]
++
++
++def test_legacy_helper_matches_original_on_r2_bytes(case):
++    ctx, cfg, _, _, c = case
++    left, right = copy.deepcopy(c.ev.sch), copy.deepcopy(c.ev.sch)
++    expected = DR.normalize(ctx, left, ctx.z.direction, cfg)
++    got = DR.resolve_direction(ctx, right, ctx.z.direction, cfg)
++    assert expected[2:] == got[2:]
++    assert to_drawio(expected[0], cfg=profile('r2')) == to_drawio(got[0], cfg=profile('r2'))
++    assert to_drawio(expected[0], cfg=profile('r3')) == to_drawio(got[0], cfg=profile('r3'))
++
++
++@pytest.mark.parametrize('selection', ['designer', 'j', 'review_wired'])
++def test_actual_block_final_does_not_reset_budget_or_deadline(case, selection, monkeypatch):
++    import n2s.logic_template
++    ctx, _, _, p, _ = case
++    p.selection = selection
++    ctx._draw_deadline = p.t0 + p.budget.max_seconds
++    before = (p.t0, p.budget, list(p.attempts), ctx._draw_deadline)
++    monkeypatch.setattr(n2s.logic_template, 'glyph_gates', lambda _: ['glyph'])
++    monkeypatch.setattr(DS, '_block_attempts', lambda *a, **k: pytest.fail('exhausted budget'))
++    DS._block_final(p, ctx)
++    assert (p.t0, p.budget, p.attempts, ctx._draw_deadline) == before
++    assert p.block_report[-1]['profile'] == selection
++    assert p.block_report[-1]['direction_frame'] == 'resolved_actual'
++    assert p.block_report[-1]['added'] == 0

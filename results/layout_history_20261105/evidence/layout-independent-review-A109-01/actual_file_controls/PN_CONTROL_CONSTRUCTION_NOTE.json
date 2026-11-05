@@ -1,0 +1,9 @@
+{
+  "initial_control_preserved": "physical_pn_swap.drawio",
+  "initial_observed_c0_pins": {
+    "p": "net3",
+    "n": "net3"
+  },
+  "cause": "Flipping a glyph also reflects draw.io relative wire attachments; the first attempt therefore moved attached wire endpoints and merged net3, rather than exchanging only actual p/n roles.",
+  "correction": "Detach only the two wire source bindings to c0 while retaining their exact original absolute sourcePoints; reflect c0, then independently prove every world wire polyline unchanged and actual c0 p/n roles exchanged. No source or expected rejection changed."
+}

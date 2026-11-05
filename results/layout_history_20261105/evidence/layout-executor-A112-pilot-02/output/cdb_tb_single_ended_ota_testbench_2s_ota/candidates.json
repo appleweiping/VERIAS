@@ -1,0 +1,2456 @@
+[
+ {
+  "idx": 0,
+  "source": "zsrc",
+  "stage": "arr",
+  "parent": null,
+  "labels": [],
+  "sha256": "83dd2e101daa48310033d7a043409778c95a69c16260eef7c04ca7fc4c4d915b",
+  "DCO": {
+   "X": 2,
+   "Lw_sig": 0,
+   "pair_miss": 0,
+   "axis_excess": 0,
+   "side_miss": 1,
+   "rel_miss": 1,
+   "label_wired": 0,
+   "B": 21,
+   "aspect": 0.6052631578947367,
+   "ref_miss": 0,
+   "face_miss": 0,
+   "flow_miss": 0,
+   "aspect_raw": 3.105,
+   "DCO": 6.6553,
+   "details": {
+    "signal_labels": [],
+    "wired_label_nets": [],
+    "unmirrored_pairs": [],
+    "split_axes": [],
+    "side_violations": [
+     {
+      "net": "vout",
+      "want": "right",
+      "drawn": [
+       "left"
+      ]
+     }
+    ],
+    "relation_violations": [
+     [
+      "S1",
+      "right_of",
+      "S2"
+     ]
+    ],
+    "reference_violations": []
+   }
+  },
+  "X": 2,
+  "Lw": 0,
+  "J": 2,
+  "Jp": 2,
+  "G_nr": 0,
+  "B": 21,
+  "WL": 6770.0,
+  "area": 1251300,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 2,
+  "S": 14.221300000000001,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 0,
+  "label_nets": [],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "83dd2e101daa4831",
+  "requested_label_nets": [],
+  "realization_label_nets": [],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [],
+    "attempt_label_nets": [],
+    "realization_label_nets": [],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [],
+    "route_stats": {
+     "n_nets": 8,
+     "initial_crossings": 2,
+     "initial_failed": 0,
+     "round_crossings": [
+      2,
+      2,
+      2,
+      2
+     ],
+     "round_failed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "best_round": 0,
+     "final_crossings": 2,
+     "final_failed": 0
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {},
+  "singleton_named_nets": [],
+  "float_rails": 0,
+  "compensation_bridge": {
+   "requested": true,
+   "applied": true,
+   "layout_only": true,
+   "decline_reason": null,
+   "row_mode": "gain_drain_side",
+   "drain_side": {
+    "profile": "r3",
+    "rows_before": [
+     0,
+     1,
+     2
+    ],
+    "rows_after": [
+     1
+    ],
+    "glyphs": {
+     "rail_labels=False,body_source=False": {
+      "m7": {
+       "symbol": "pmos3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         60
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         0
+        ]
+       },
+       "row_y_offsets": {
+        "d": 60,
+        "g": 30,
+        "s": 0
+       }
+      },
+      "m6": {
+       "symbol": "nmos3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": true,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         0,
+         0
+        ],
+        "g": [
+         40,
+         30
+        ],
+        "s": [
+         0,
+         60
+        ]
+       },
+       "row_y_offsets": {
+        "d": 0,
+        "g": 30,
+        "s": 60
+       }
+      },
+      "c0": {
+       "symbol": "cap_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      },
+      "r0": {
+       "symbol": "res_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      }
+     },
+     "rail_labels=False,body_source=True": {
+      "m7": {
+       "symbol": "pmos3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         60
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         0
+        ]
+       },
+       "row_y_offsets": {
+        "d": 60,
+        "g": 30,
+        "s": 0
+       }
+      },
+      "m6": {
+       "symbol": "nmos3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": true,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         0,
+         0
+        ],
+        "g": [
+         40,
+         30
+        ],
+        "s": [
+         0,
+         60
+        ]
+       },
+       "row_y_offsets": {
+        "d": 0,
+        "g": 30,
+        "s": 60
+       }
+      },
+      "c0": {
+       "symbol": "cap_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      },
+      "r0": {
+       "symbol": "res_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      }
+     },
+     "rail_labels=True,body_source=False": {
+      "m7": {
+       "symbol": "pmos4",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s",
+        "b": "b"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         60
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         0
+        ]
+       },
+       "row_y_offsets": {
+        "d": 60,
+        "g": 30,
+        "s": 0
+       }
+      },
+      "m6": {
+       "symbol": "nmos4",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s",
+        "b": "b"
+       },
+       "flipH": true,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         0,
+         0
+        ],
+        "g": [
+         40,
+         30
+        ],
+        "s": [
+         0,
+         60
+        ]
+       },
+       "row_y_offsets": {
+        "d": 0,
+        "g": 30,
+        "s": 60
+       }
+      },
+      "c0": {
+       "symbol": "cap_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      },
+      "r0": {
+       "symbol": "res_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      }
+     },
+     "rail_labels=True,body_source=True": {
+      "m7": {
+       "symbol": "pmos_lt3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         60
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         0
+        ]
+       },
+       "row_y_offsets": {
+        "d": 60,
+        "g": 30,
+        "s": 0
+       }
+      },
+      "m6": {
+       "symbol": "nmos_lt3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": true,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         0,
+         0
+        ],
+        "g": [
+         40,
+         30
+        ],
+        "s": [
+         0,
+         60
+        ]
+       },
+       "row_y_offsets": {
+        "d": 0,
+        "g": 30,
+        "s": 60
+       }
+      },
+      "c0": {
+       "symbol": "cap_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      },
+      "r0": {
+       "symbol": "res_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      }
+     }
+    },
+    "grid_margin": 10,
+    "minimum_pitch_y": 140,
+    "gain_row": 0,
+    "load_row": 2,
+    "minimum_pitch_drain_span": [
+     60,
+     280
+    ],
+    "invariance": "strict interior integer rows; positive row-gap coefficients for PY>=minimum; nonnegative affine text pitch and monotone glyph-row expansion increase gaps"
+   },
+   "source_sha256": "d34bbb7cd2135e94a121ac89bfaa2ce6aed5a060e57dbcdd73350b453b2d7dcb",
+   "path": [
+    "c0",
+    "r0"
+   ],
+   "source_directions": {
+    "c0": [
+     "net3",
+     "net2"
+    ],
+    "r0": [
+     "net2",
+     "vout"
+    ]
+   },
+   "source_proof": {
+    "output": "vout",
+    "output_incidences": [
+     {
+      "device": "m6",
+      "kind": "nmos",
+      "role": "d"
+     },
+     {
+      "device": "m7",
+      "kind": "pmos",
+      "role": "d"
+     },
+     {
+      "device": "r0",
+      "kind": "res",
+      "role": "n"
+     }
+    ],
+    "input_pair": [
+     "m0",
+     "m1"
+    ],
+    "inputs": [
+     "vn",
+     "vp"
+    ],
+    "gain": "m7",
+    "load": "m6",
+    "reference": "m4",
+    "driver_node": "net3",
+    "bias_node": "ibias",
+    "stages": {
+     "output": "S1",
+     "driver": "S2"
+    },
+    "stage_devices": {
+     "S1": [
+      "m6",
+      "m7",
+      "r0"
+     ],
+     "S2": [
+      "m0",
+      "m1",
+      "m2",
+      "m3",
+      "m5"
+     ]
+    },
+    "compensation": {
+     "devices": [
+      {
+       "device": "c0",
+       "kind": "cap",
+       "pins": {
+        "p": "net3",
+        "n": "net2"
+       },
+       "params": {
+        "value": "c0"
+       }
+      },
+      {
+       "device": "r0",
+       "kind": "res",
+       "pins": {
+        "p": "net2",
+        "n": "vout"
+       },
+       "params": {
+        "value": "r0"
+       }
+      }
+     ],
+     "intermediate": "net2"
+    },
+    "device_roles": {
+     "m7": {
+      "pins": {
+       "d": "vout",
+       "g": "net3",
+       "s": "vdd",
+       "b": "vdd"
+      },
+      "model": "pch_lvt",
+      "params": {
+       "l": "m7_l",
+       "w": "'m7_w*1'",
+       "m": "1",
+       "nf": "1"
+      }
+     },
+     "m6": {
+      "pins": {
+       "d": "vout",
+       "g": "ibias",
+       "s": "vss",
+       "b": "vss"
+      },
+      "model": "nch_lvt",
+      "params": {
+       "l": "m6_l",
+       "w": "'m6_w*1'",
+       "m": "1",
+       "nf": "1"
+      }
+     },
+     "m4": {
+      "pins": {
+       "d": "ibias",
+       "g": "ibias",
+       "s": "vss",
+       "b": "vss"
+      },
+      "model": "nch_lvt",
+      "params": {
+       "l": "m4_l",
+       "w": "'m4_w*1'",
+       "m": "1",
+       "nf": "1"
+      }
+     }
+    }
+   },
+   "driver_members": [
+    "m0",
+    "m1",
+    "m2",
+    "m3",
+    "m5"
+   ],
+   "output_members": [
+    "m6",
+    "m7"
+   ],
+   "insertion_boundary": 2,
+   "inserted_columns": 2,
+   "common_row": 1,
+   "median_target": 0.5,
+   "before": {
+    "row": {
+     "m3": 0,
+     "m5": 2,
+     "m1": 1,
+     "m0": 1,
+     "m2": 0,
+     "m4": 2,
+     "m6": 2,
+     "m7": 0,
+     "r0": 1,
+     "c0": 1
+    },
+    "col": {
+     "m3": 0,
+     "m5": 1,
+     "m1": 0,
+     "m0": 2,
+     "m2": 2,
+     "m4": 5,
+     "m6": 4,
+     "m7": 4,
+     "r0": 4,
+     "c0": 3
+    }
+   },
+   "after": {
+    "row": {
+     "m3": 0,
+     "m5": 2,
+     "m1": 1,
+     "m0": 1,
+     "m2": 0,
+     "m4": 2,
+     "m6": 2,
+     "m7": 0,
+     "r0": 1,
+     "c0": 1
+    },
+    "col": {
+     "m3": 0,
+     "m5": 1,
+     "m1": 0,
+     "m0": 2,
+     "m2": 2,
+     "m4": 7,
+     "m6": 6,
+     "m7": 6,
+     "r0": 4,
+     "c0": 3
+    }
+   },
+   "placement_override": true,
+   "source_hierarchy_changed": false
+  }
+ },
+ {
+  "idx": 1,
+  "source": "intent_flat",
+  "stage": "arr",
+  "parent": null,
+  "labels": [],
+  "sha256": "c23dfa31409134c7678ff0953ed5de0a7689d31750c48b9b49d24c9efa3df1a5",
+  "DCO": {
+   "X": 1,
+   "Lw_sig": 0,
+   "pair_miss": 0,
+   "axis_excess": 0,
+   "side_miss": 1,
+   "rel_miss": 2,
+   "label_wired": 0,
+   "B": 22,
+   "aspect": 0.162049861495845,
+   "ref_miss": 1,
+   "face_miss": 0,
+   "flow_miss": 0,
+   "aspect_raw": 2.662,
+   "DCO": 8.262,
+   "details": {
+    "signal_labels": [],
+    "wired_label_nets": [],
+    "unmirrored_pairs": [],
+    "split_axes": [],
+    "side_violations": [
+     {
+      "net": "vout",
+      "want": "right",
+      "drawn": [
+       "left"
+      ]
+     }
+    ],
+    "relation_violations": [
+     [
+      "S3",
+      "left_of",
+      "S1"
+     ],
+     [
+      "S1",
+      "right_of",
+      "S2"
+     ]
+    ],
+    "reference_violations": [
+     [
+      "m4",
+      "row/left",
+      "m6"
+     ]
+    ]
+   }
+  },
+  "X": 1,
+  "Lw": 0,
+  "J": 1,
+  "Jp": 1,
+  "G_nr": 0,
+  "B": 22,
+  "WL": 6500.0,
+  "area": 1125200,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 1,
+  "S": 13.0252,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 0,
+  "label_nets": [],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "c23dfa31409134c7",
+  "requested_label_nets": [],
+  "realization_label_nets": [],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [],
+    "attempt_label_nets": [],
+    "realization_label_nets": [],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [],
+    "route_stats": {
+     "n_nets": 8,
+     "initial_crossings": 1,
+     "initial_failed": 0,
+     "round_crossings": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "round_failed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "best_round": 0,
+     "final_crossings": 1,
+     "final_failed": 0
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {},
+  "singleton_named_nets": [],
+  "float_rails": 0,
+  "compensation_bridge": {
+   "requested": true,
+   "applied": false,
+   "layout_only": true,
+   "decline_reason": "unexplained_active_region_between_stages",
+   "row_mode": "gain_drain_side"
+  }
+ },
+ {
+  "idx": 2,
+  "source": "proxy0",
+  "stage": "arr",
+  "parent": null,
+  "labels": [],
+  "sha256": "4f09af3a010fa686fac671d42c3d9cf30a9cf5f99d20012238a42f5a2147e568",
+  "DCO": {
+   "X": 1,
+   "Lw_sig": 0,
+   "pair_miss": 0,
+   "axis_excess": 0,
+   "side_miss": 0,
+   "rel_miss": 1,
+   "label_wired": 0,
+   "B": 21,
+   "aspect": 0.162049861495845,
+   "ref_miss": 1,
+   "face_miss": 0,
+   "flow_miss": 0,
+   "aspect_raw": 2.662,
+   "DCO": 5.212,
+   "details": {
+    "signal_labels": [],
+    "wired_label_nets": [],
+    "unmirrored_pairs": [],
+    "split_axes": [],
+    "side_violations": [],
+    "relation_violations": [
+     [
+      "S3",
+      "left_of",
+      "S1"
+     ]
+    ],
+    "reference_violations": [
+     [
+      "m4",
+      "row/left",
+      "m6"
+     ]
+    ]
+   }
+  },
+  "X": 1,
+  "Lw": 0,
+  "J": 1,
+  "Jp": 1,
+  "G_nr": 0,
+  "B": 21,
+  "WL": 5650.0,
+  "area": 1096100,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 1,
+  "S": 11.946100000000001,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 0,
+  "label_nets": [],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "4f09af3a010fa686",
+  "requested_label_nets": [],
+  "realization_label_nets": [],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [],
+    "attempt_label_nets": [],
+    "realization_label_nets": [],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [],
+    "route_stats": {
+     "n_nets": 8,
+     "initial_crossings": 1,
+     "initial_failed": 0,
+     "round_crossings": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "round_failed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "best_round": 0,
+     "final_crossings": 1,
+     "final_failed": 0
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {},
+  "singleton_named_nets": [],
+  "float_rails": 0,
+  "compensation_bridge": {
+   "requested": true,
+   "applied": true,
+   "layout_only": true,
+   "decline_reason": null,
+   "row_mode": "gain_drain_side",
+   "drain_side": {
+    "profile": "r3",
+    "rows_before": [
+     0,
+     1,
+     2
+    ],
+    "rows_after": [
+     1
+    ],
+    "glyphs": {
+     "rail_labels=False,body_source=False": {
+      "m7": {
+       "symbol": "pmos3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         60
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         0
+        ]
+       },
+       "row_y_offsets": {
+        "d": 60,
+        "g": 30,
+        "s": 0
+       }
+      },
+      "m6": {
+       "symbol": "nmos3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": true,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         0,
+         0
+        ],
+        "g": [
+         40,
+         30
+        ],
+        "s": [
+         0,
+         60
+        ]
+       },
+       "row_y_offsets": {
+        "d": 0,
+        "g": 30,
+        "s": 60
+       }
+      },
+      "c0": {
+       "symbol": "cap_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      },
+      "r0": {
+       "symbol": "res_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      }
+     },
+     "rail_labels=False,body_source=True": {
+      "m7": {
+       "symbol": "pmos3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         60
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         0
+        ]
+       },
+       "row_y_offsets": {
+        "d": 60,
+        "g": 30,
+        "s": 0
+       }
+      },
+      "m6": {
+       "symbol": "nmos3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": true,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         0,
+         0
+        ],
+        "g": [
+         40,
+         30
+        ],
+        "s": [
+         0,
+         60
+        ]
+       },
+       "row_y_offsets": {
+        "d": 0,
+        "g": 30,
+        "s": 60
+       }
+      },
+      "c0": {
+       "symbol": "cap_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      },
+      "r0": {
+       "symbol": "res_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      }
+     },
+     "rail_labels=True,body_source=False": {
+      "m7": {
+       "symbol": "pmos4",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s",
+        "b": "b"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         60
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         0
+        ]
+       },
+       "row_y_offsets": {
+        "d": 60,
+        "g": 30,
+        "s": 0
+       }
+      },
+      "m6": {
+       "symbol": "nmos4",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s",
+        "b": "b"
+       },
+       "flipH": true,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         0,
+         0
+        ],
+        "g": [
+         40,
+         30
+        ],
+        "s": [
+         0,
+         60
+        ]
+       },
+       "row_y_offsets": {
+        "d": 0,
+        "g": 30,
+        "s": 60
+       }
+      },
+      "c0": {
+       "symbol": "cap_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      },
+      "r0": {
+       "symbol": "res_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      }
+     },
+     "rail_labels=True,body_source=True": {
+      "m7": {
+       "symbol": "pmos_lt3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         60
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         0
+        ]
+       },
+       "row_y_offsets": {
+        "d": 60,
+        "g": 30,
+        "s": 0
+       }
+      },
+      "m6": {
+       "symbol": "nmos_lt3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": true,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         0,
+         0
+        ],
+        "g": [
+         40,
+         30
+        ],
+        "s": [
+         0,
+         60
+        ]
+       },
+       "row_y_offsets": {
+        "d": 0,
+        "g": 30,
+        "s": 60
+       }
+      },
+      "c0": {
+       "symbol": "cap_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      },
+      "r0": {
+       "symbol": "res_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      }
+     }
+    },
+    "grid_margin": 10,
+    "minimum_pitch_y": 140,
+    "gain_row": 0,
+    "load_row": 2,
+    "minimum_pitch_drain_span": [
+     60,
+     280
+    ],
+    "invariance": "strict interior integer rows; positive row-gap coefficients for PY>=minimum; nonnegative affine text pitch and monotone glyph-row expansion increase gaps"
+   },
+   "source_sha256": "d34bbb7cd2135e94a121ac89bfaa2ce6aed5a060e57dbcdd73350b453b2d7dcb",
+   "path": [
+    "c0",
+    "r0"
+   ],
+   "source_directions": {
+    "c0": [
+     "net3",
+     "net2"
+    ],
+    "r0": [
+     "net2",
+     "vout"
+    ]
+   },
+   "source_proof": {
+    "output": "vout",
+    "output_incidences": [
+     {
+      "device": "m6",
+      "kind": "nmos",
+      "role": "d"
+     },
+     {
+      "device": "m7",
+      "kind": "pmos",
+      "role": "d"
+     },
+     {
+      "device": "r0",
+      "kind": "res",
+      "role": "n"
+     }
+    ],
+    "input_pair": [
+     "m0",
+     "m1"
+    ],
+    "inputs": [
+     "vn",
+     "vp"
+    ],
+    "gain": "m7",
+    "load": "m6",
+    "reference": "m4",
+    "driver_node": "net3",
+    "bias_node": "ibias",
+    "stages": {
+     "output": "S1",
+     "driver": "S2"
+    },
+    "stage_devices": {
+     "S1": [
+      "m6",
+      "m7",
+      "r0"
+     ],
+     "S2": [
+      "m0",
+      "m1",
+      "m2",
+      "m3",
+      "m5"
+     ]
+    },
+    "compensation": {
+     "devices": [
+      {
+       "device": "c0",
+       "kind": "cap",
+       "pins": {
+        "p": "net3",
+        "n": "net2"
+       },
+       "params": {
+        "value": "c0"
+       }
+      },
+      {
+       "device": "r0",
+       "kind": "res",
+       "pins": {
+        "p": "net2",
+        "n": "vout"
+       },
+       "params": {
+        "value": "r0"
+       }
+      }
+     ],
+     "intermediate": "net2"
+    },
+    "device_roles": {
+     "m7": {
+      "pins": {
+       "d": "vout",
+       "g": "net3",
+       "s": "vdd",
+       "b": "vdd"
+      },
+      "model": "pch_lvt",
+      "params": {
+       "l": "m7_l",
+       "w": "'m7_w*1'",
+       "m": "1",
+       "nf": "1"
+      }
+     },
+     "m6": {
+      "pins": {
+       "d": "vout",
+       "g": "ibias",
+       "s": "vss",
+       "b": "vss"
+      },
+      "model": "nch_lvt",
+      "params": {
+       "l": "m6_l",
+       "w": "'m6_w*1'",
+       "m": "1",
+       "nf": "1"
+      }
+     },
+     "m4": {
+      "pins": {
+       "d": "ibias",
+       "g": "ibias",
+       "s": "vss",
+       "b": "vss"
+      },
+      "model": "nch_lvt",
+      "params": {
+       "l": "m4_l",
+       "w": "'m4_w*1'",
+       "m": "1",
+       "nf": "1"
+      }
+     }
+    }
+   },
+   "driver_members": [
+    "m0",
+    "m1",
+    "m2",
+    "m3",
+    "m5"
+   ],
+   "output_members": [
+    "m6",
+    "m7"
+   ],
+   "insertion_boundary": 2,
+   "inserted_columns": 2,
+   "common_row": 1,
+   "median_target": 0.5,
+   "before": {
+    "row": {
+     "m4": 2,
+     "m6": 2,
+     "m3": 0,
+     "m5": 2,
+     "m7": 0,
+     "r0": 1,
+     "m1": 1,
+     "m0": 1,
+     "m2": 0,
+     "c0": 1
+    },
+    "col": {
+     "m4": 4,
+     "m6": 3,
+     "m3": 2,
+     "m5": 1,
+     "m7": 3,
+     "r0": 3,
+     "m1": 2,
+     "m0": 0,
+     "m2": 0,
+     "c0": 5
+    }
+   },
+   "after": {
+    "row": {
+     "m4": 2,
+     "m6": 2,
+     "m3": 0,
+     "m5": 2,
+     "m7": 0,
+     "r0": 1,
+     "m1": 1,
+     "m0": 1,
+     "m2": 0,
+     "c0": 1
+    },
+    "col": {
+     "m4": 6,
+     "m6": 5,
+     "m3": 2,
+     "m5": 1,
+     "m7": 5,
+     "r0": 4,
+     "m1": 2,
+     "m0": 0,
+     "m2": 0,
+     "c0": 3
+    }
+   },
+   "placement_override": true,
+   "source_hierarchy_changed": false
+  }
+ },
+ {
+  "idx": 3,
+  "source": "proxy1",
+  "stage": "arr",
+  "parent": null,
+  "labels": [],
+  "sha256": "b9ddc46695d9c210d9c320d8000a4e625c6ec5c461081611908d4047dd4b6942",
+  "DCO": {
+   "X": 0,
+   "Lw_sig": 0,
+   "pair_miss": 0,
+   "axis_excess": 0,
+   "side_miss": 0,
+   "rel_miss": 0,
+   "label_wired": 0,
+   "B": 19,
+   "aspect": 0.0,
+   "ref_miss": 1,
+   "face_miss": 0,
+   "flow_miss": 0,
+   "aspect_raw": 2.219,
+   "DCO": 1.95,
+   "details": {
+    "signal_labels": [],
+    "wired_label_nets": [],
+    "unmirrored_pairs": [],
+    "split_axes": [],
+    "side_violations": [],
+    "relation_violations": [],
+    "reference_violations": [
+     [
+      "m4",
+      "row/left",
+      "m5"
+     ]
+    ]
+   }
+  },
+  "X": 0,
+  "Lw": 0,
+  "J": 0,
+  "Jp": 0,
+  "G_nr": 0,
+  "B": 19,
+  "WL": 5120.0,
+  "area": 940900,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 0,
+  "S": 9.860899999999999,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 0,
+  "label_nets": [],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "b9ddc46695d9c210",
+  "requested_label_nets": [],
+  "realization_label_nets": [],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [],
+    "attempt_label_nets": [],
+    "realization_label_nets": [],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [],
+    "route_stats": {
+     "n_nets": 8,
+     "initial_crossings": 0,
+     "initial_failed": 0,
+     "round_crossings": [],
+     "round_failed": [],
+     "best_round": 0,
+     "final_crossings": 0,
+     "final_failed": 0
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {},
+  "singleton_named_nets": [],
+  "float_rails": 0,
+  "compensation_bridge": {
+   "requested": true,
+   "applied": true,
+   "layout_only": true,
+   "decline_reason": null,
+   "row_mode": "gain_drain_side",
+   "drain_side": {
+    "profile": "r3",
+    "rows_before": [
+     0,
+     1,
+     2
+    ],
+    "rows_after": [
+     1
+    ],
+    "glyphs": {
+     "rail_labels=False,body_source=False": {
+      "m7": {
+       "symbol": "pmos3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         60
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         0
+        ]
+       },
+       "row_y_offsets": {
+        "d": 60,
+        "g": 30,
+        "s": 0
+       }
+      },
+      "m6": {
+       "symbol": "nmos3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         0
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         60
+        ]
+       },
+       "row_y_offsets": {
+        "d": 0,
+        "g": 30,
+        "s": 60
+       }
+      },
+      "c0": {
+       "symbol": "cap_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      },
+      "r0": {
+       "symbol": "res_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      }
+     },
+     "rail_labels=False,body_source=True": {
+      "m7": {
+       "symbol": "pmos3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         60
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         0
+        ]
+       },
+       "row_y_offsets": {
+        "d": 60,
+        "g": 30,
+        "s": 0
+       }
+      },
+      "m6": {
+       "symbol": "nmos3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         0
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         60
+        ]
+       },
+       "row_y_offsets": {
+        "d": 0,
+        "g": 30,
+        "s": 60
+       }
+      },
+      "c0": {
+       "symbol": "cap_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      },
+      "r0": {
+       "symbol": "res_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      }
+     },
+     "rail_labels=True,body_source=False": {
+      "m7": {
+       "symbol": "pmos4",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s",
+        "b": "b"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         60
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         0
+        ]
+       },
+       "row_y_offsets": {
+        "d": 60,
+        "g": 30,
+        "s": 0
+       }
+      },
+      "m6": {
+       "symbol": "nmos4",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s",
+        "b": "b"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         0
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         60
+        ]
+       },
+       "row_y_offsets": {
+        "d": 0,
+        "g": 30,
+        "s": 60
+       }
+      },
+      "c0": {
+       "symbol": "cap_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      },
+      "r0": {
+       "symbol": "res_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      }
+     },
+     "rail_labels=True,body_source=True": {
+      "m7": {
+       "symbol": "pmos_lt3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         60
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         0
+        ]
+       },
+       "row_y_offsets": {
+        "d": 60,
+        "g": 30,
+        "s": 0
+       }
+      },
+      "m6": {
+       "symbol": "nmos_lt3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         0
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         60
+        ]
+       },
+       "row_y_offsets": {
+        "d": 0,
+        "g": 30,
+        "s": 60
+       }
+      },
+      "c0": {
+       "symbol": "cap_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      },
+      "r0": {
+       "symbol": "res_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      }
+     }
+    },
+    "grid_margin": 10,
+    "minimum_pitch_y": 140,
+    "gain_row": 0,
+    "load_row": 2,
+    "minimum_pitch_drain_span": [
+     60,
+     280
+    ],
+    "invariance": "strict interior integer rows; positive row-gap coefficients for PY>=minimum; nonnegative affine text pitch and monotone glyph-row expansion increase gaps"
+   },
+   "source_sha256": "d34bbb7cd2135e94a121ac89bfaa2ce6aed5a060e57dbcdd73350b453b2d7dcb",
+   "path": [
+    "c0",
+    "r0"
+   ],
+   "source_directions": {
+    "c0": [
+     "net3",
+     "net2"
+    ],
+    "r0": [
+     "net2",
+     "vout"
+    ]
+   },
+   "source_proof": {
+    "output": "vout",
+    "output_incidences": [
+     {
+      "device": "m6",
+      "kind": "nmos",
+      "role": "d"
+     },
+     {
+      "device": "m7",
+      "kind": "pmos",
+      "role": "d"
+     },
+     {
+      "device": "r0",
+      "kind": "res",
+      "role": "n"
+     }
+    ],
+    "input_pair": [
+     "m0",
+     "m1"
+    ],
+    "inputs": [
+     "vn",
+     "vp"
+    ],
+    "gain": "m7",
+    "load": "m6",
+    "reference": "m4",
+    "driver_node": "net3",
+    "bias_node": "ibias",
+    "stages": {
+     "output": "S1",
+     "driver": "S2"
+    },
+    "stage_devices": {
+     "S1": [
+      "m6",
+      "m7",
+      "r0"
+     ],
+     "S2": [
+      "m0",
+      "m1",
+      "m2",
+      "m3",
+      "m5"
+     ]
+    },
+    "compensation": {
+     "devices": [
+      {
+       "device": "c0",
+       "kind": "cap",
+       "pins": {
+        "p": "net3",
+        "n": "net2"
+       },
+       "params": {
+        "value": "c0"
+       }
+      },
+      {
+       "device": "r0",
+       "kind": "res",
+       "pins": {
+        "p": "net2",
+        "n": "vout"
+       },
+       "params": {
+        "value": "r0"
+       }
+      }
+     ],
+     "intermediate": "net2"
+    },
+    "device_roles": {
+     "m7": {
+      "pins": {
+       "d": "vout",
+       "g": "net3",
+       "s": "vdd",
+       "b": "vdd"
+      },
+      "model": "pch_lvt",
+      "params": {
+       "l": "m7_l",
+       "w": "'m7_w*1'",
+       "m": "1",
+       "nf": "1"
+      }
+     },
+     "m6": {
+      "pins": {
+       "d": "vout",
+       "g": "ibias",
+       "s": "vss",
+       "b": "vss"
+      },
+      "model": "nch_lvt",
+      "params": {
+       "l": "m6_l",
+       "w": "'m6_w*1'",
+       "m": "1",
+       "nf": "1"
+      }
+     },
+     "m4": {
+      "pins": {
+       "d": "ibias",
+       "g": "ibias",
+       "s": "vss",
+       "b": "vss"
+      },
+      "model": "nch_lvt",
+      "params": {
+       "l": "m4_l",
+       "w": "'m4_w*1'",
+       "m": "1",
+       "nf": "1"
+      }
+     }
+    }
+   },
+   "driver_members": [
+    "m0",
+    "m1",
+    "m2",
+    "m3",
+    "m5"
+   ],
+   "output_members": [
+    "m6",
+    "m7"
+   ],
+   "insertion_boundary": 2,
+   "inserted_columns": 2,
+   "common_row": 1,
+   "median_target": 0.5,
+   "before": {
+    "row": {
+     "m4": 2,
+     "m6": 2,
+     "m3": 0,
+     "m5": 2,
+     "m7": 0,
+     "r0": 1,
+     "m1": 1,
+     "m0": 1,
+     "m2": 0,
+     "c0": 1
+    },
+    "col": {
+     "m4": 2,
+     "m6": 3,
+     "m3": 2,
+     "m5": 1,
+     "m7": 3,
+     "r0": 3,
+     "m1": 2,
+     "m0": 0,
+     "m2": 0,
+     "c0": 4
+    }
+   },
+   "after": {
+    "row": {
+     "m4": 2,
+     "m6": 2,
+     "m3": 0,
+     "m5": 2,
+     "m7": 0,
+     "r0": 1,
+     "m1": 1,
+     "m0": 1,
+     "m2": 0,
+     "c0": 1
+    },
+    "col": {
+     "m4": 2,
+     "m6": 5,
+     "m3": 2,
+     "m5": 1,
+     "m7": 5,
+     "r0": 4,
+     "m1": 2,
+     "m0": 0,
+     "m2": 0,
+     "c0": 3
+    }
+   },
+   "placement_override": true,
+   "source_hierarchy_changed": false
+  }
+ }
+]

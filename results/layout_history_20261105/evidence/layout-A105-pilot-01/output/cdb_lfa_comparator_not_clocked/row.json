@@ -1,0 +1,1346 @@
+{
+  "id": "cdb_lfa_comparator_not_clocked",
+  "n": 22,
+  "tier": "M",
+  "method": "rules+r5+r7",
+  "mix": "round4-designer",
+  "arm": "rules+r5+r7",
+  "seed_block": 0,
+  "n_stages": 4,
+  "J": 22,
+  "Jp": 22,
+  "G_nr": 0,
+  "X": 22,
+  "Lw": 0,
+  "B": 98,
+  "WL": 19990.0,
+  "area": 1495000,
+  "hard": 0,
+  "K": 22,
+  "S": 63.085,
+  "verified": true,
+  "rung": 0,
+  "draw_hash": "fa534ee4299665db",
+  "label_rollbacks": [],
+  "arr_source": "intent_flat",
+  "arr_key": "0b1f8a53f8ff1bd0",
+  "n_blocks": 4,
+  "stage": "arr",
+  "pl_hash": "1733772785b8cf8b",
+  "labels": [],
+  "n_arr": 17,
+  "n_eval": 4,
+  "n_leafsets": 4,
+  "n_leafspecs": 15,
+  "det_sum": 9.731,
+  "det_max": 3.244,
+  "t_eval_sum": 29.85,
+  "n_computed_engine": 4,
+  "tie_fired": false,
+  "n_tied": 0,
+  "n_tie_set": null,
+  "dir_mirrored": false,
+  "dir_ok": false,
+  "n_refill_dup": 0,
+  "direction_normalization_report": {
+    "requested": true,
+    "applied": false,
+    "electrical_verified": true,
+    "before": {
+      "visual_severe": 6,
+      "visual_warnings": 0,
+      "visual_details": [
+        {
+          "cell": "dev_M8",
+          "line": 0,
+          "text": "M8",
+          "box": [
+            1223.6,
+            294.0,
+            1238.0,
+            308.4
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: nearer to another symbol (margin -2.0 px < 4)"
+          ]
+        },
+        {
+          "cell": "dev_M8",
+          "line": 1,
+          "text": "lr=120n nr=1",
+          "box": [
+            1151.6,
+            308.4,
+            1238.0,
+            322.79999999999995
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: nearer to another symbol (margin -2.0 px < 4)"
+          ]
+        },
+        {
+          "cell": "dev_M8",
+          "line": 2,
+          "text": "wr=600n",
+          "box": [
+            1187.6,
+            322.8,
+            1238.0,
+            337.2
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: nearer to another symbol (margin -2.0 px < 4)"
+          ]
+        },
+        {
+          "cell": "dev_M10",
+          "line": 0,
+          "text": "M10",
+          "box": [
+            1402.0,
+            294.0,
+            1423.6,
+            308.4
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: nearer to another symbol (margin -2.0 px < 4)"
+          ]
+        },
+        {
+          "cell": "dev_M10",
+          "line": 1,
+          "text": "lr=120n nr=1",
+          "box": [
+            1402.0,
+            308.4,
+            1488.4,
+            322.79999999999995
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: nearer to another symbol (margin -2.0 px < 4)"
+          ]
+        },
+        {
+          "cell": "dev_M10",
+          "line": 2,
+          "text": "wr=600n",
+          "box": [
+            1402.0,
+            322.8,
+            1452.4,
+            337.2
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: nearer to another symbol (margin -2.0 px < 4)"
+          ]
+        }
+      ]
+    },
+    "after": {
+      "visual_severe": 12,
+      "visual_warnings": 0,
+      "visual_details": [
+        {
+          "cell": "dev_M8",
+          "line": 0,
+          "text": "M8",
+          "box": [
+            1102.0,
+            294.0,
+            1116.4,
+            308.4
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: nearer to another symbol (margin -2.0 px < 4)"
+          ]
+        },
+        {
+          "cell": "dev_M8",
+          "line": 1,
+          "text": "lr=120n nr=1",
+          "box": [
+            1102.0,
+            308.4,
+            1188.4,
+            322.79999999999995
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: nearer to another symbol (margin -2.0 px < 4)"
+          ]
+        },
+        {
+          "cell": "dev_M8",
+          "line": 2,
+          "text": "wr=600n",
+          "box": [
+            1102.0,
+            322.8,
+            1152.4,
+            337.2
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: nearer to another symbol (margin -2.0 px < 4)"
+          ]
+        },
+        {
+          "cell": "dev_M10",
+          "line": 0,
+          "text": "M10",
+          "box": [
+            916.4,
+            294.0,
+            938.0,
+            308.4
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: nearer to another symbol (margin -2.0 px < 4)"
+          ]
+        },
+        {
+          "cell": "dev_M10",
+          "line": 1,
+          "text": "lr=120n nr=1",
+          "box": [
+            851.6,
+            308.4,
+            938.0,
+            322.79999999999995
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: nearer to another symbol (margin -2.0 px < 4)"
+          ]
+        },
+        {
+          "cell": "dev_M10",
+          "line": 2,
+          "text": "wr=600n",
+          "box": [
+            887.6,
+            322.8,
+            938.0,
+            337.2
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: nearer to another symbol (margin -2.0 px < 4)"
+          ]
+        },
+        {
+          "cell": "dev_M18",
+          "line": 0,
+          "text": "M18",
+          "box": [
+            146.00000000000003,
+            606.8,
+            167.60000000000002,
+            621.1999999999999
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: 132.4 px from its own symbol (> 40)",
+            "G5: collides with symbol dev_M16"
+          ]
+        },
+        {
+          "cell": "dev_M18",
+          "line": 1,
+          "text": "lr=120n nr=1",
+          "box": [
+            81.20000000000003,
+            621.1999999999999,
+            167.60000000000002,
+            635.5999999999999
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: 132.4 px from its own symbol (> 40)",
+            "G5: collides with symbol dev_M16"
+          ]
+        },
+        {
+          "cell": "dev_M18",
+          "line": 2,
+          "text": "wr=600n",
+          "box": [
+            117.20000000000002,
+            635.5999999999999,
+            167.60000000000002,
+            649.9999999999999
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: 132.4 px from its own symbol (> 40)",
+            "G5: collides with symbol dev_M16"
+          ]
+        },
+        {
+          "cell": "dev_M16",
+          "line": 0,
+          "text": "M16",
+          "box": [
+            27.999999999999996,
+            544.8,
+            49.599999999999994,
+            559.1999999999999
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: 90.4 px from its own symbol (> 40)"
+          ]
+        },
+        {
+          "cell": "dev_M16",
+          "line": 1,
+          "text": "lr=120n nr=1",
+          "box": [
+            -36.8,
+            559.1999999999999,
+            49.599999999999994,
+            573.5999999999999
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: 90.4 px from its own symbol (> 40)",
+            "G5: collides with wire"
+          ]
+        },
+        {
+          "cell": "dev_M16",
+          "line": 2,
+          "text": "wr=600n",
+          "box": [
+            -0.8000000000000114,
+            573.5999999999999,
+            49.599999999999994,
+            587.9999999999999
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: 90.4 px from its own symbol (> 40)"
+          ]
+        }
+      ]
+    },
+    "regressions": [
+      {
+        "cell": "dev_M18",
+        "line": 0,
+        "text": "M18",
+        "added_reasons": [
+          "G4: 132.4 px from its own symbol (> 40)",
+          "G5: collides with symbol dev_M16"
+        ],
+        "severity_before": "clear",
+        "severity_after": "severe",
+        "severity_increased": true
+      },
+      {
+        "cell": "dev_M18",
+        "line": 1,
+        "text": "lr=120n nr=1",
+        "added_reasons": [
+          "G4: 132.4 px from its own symbol (> 40)",
+          "G5: collides with symbol dev_M16"
+        ],
+        "severity_before": "clear",
+        "severity_after": "severe",
+        "severity_increased": true
+      },
+      {
+        "cell": "dev_M18",
+        "line": 2,
+        "text": "wr=600n",
+        "added_reasons": [
+          "G4: 132.4 px from its own symbol (> 40)",
+          "G5: collides with symbol dev_M16"
+        ],
+        "severity_before": "clear",
+        "severity_after": "severe",
+        "severity_increased": true
+      },
+      {
+        "cell": "dev_M16",
+        "line": 0,
+        "text": "M16",
+        "added_reasons": [
+          "G4: 90.4 px from its own symbol (> 40)"
+        ],
+        "severity_before": "clear",
+        "severity_after": "severe",
+        "severity_increased": true
+      },
+      {
+        "cell": "dev_M16",
+        "line": 1,
+        "text": "lr=120n nr=1",
+        "added_reasons": [
+          "G4: 90.4 px from its own symbol (> 40)",
+          "G5: collides with wire"
+        ],
+        "severity_before": "clear",
+        "severity_after": "severe",
+        "severity_increased": true
+      },
+      {
+        "cell": "dev_M16",
+        "line": 2,
+        "text": "wr=600n",
+        "added_reasons": [
+          "G4: 90.4 px from its own symbol (> 40)"
+        ],
+        "severity_before": "clear",
+        "severity_after": "severe",
+        "severity_increased": true
+      }
+    ],
+    "before_sha256": "fa534ee4299665dbea77ffe9ad7144ba793e3d73d73f6f175a85361c87f52415",
+    "after_sha256": "0793847a3a83e74880880c67c74db3e83ecdd97c2852bbb3879a84a83baa172c",
+    "reason": "visibility_regression"
+  },
+  "n_refill_short": 0,
+  "n_dup_eval": 0,
+  "pairs_hard_hash": "246110b71a6b",
+  "pairs_soft_hash": "4f53cda18c2b",
+  "n_soft_edits": 0,
+  "t_first_verified": 10.093,
+  "constructive_leaves": 0,
+  "requested_label_nets": [],
+  "realization_label_nets": [],
+  "singleton_named_nets": [],
+  "readback_emitted_label_counts": {
+    "Von": 1,
+    "Vop": 1
+  },
+  "realization_attempts": [
+    {
+      "attempt_index": 0,
+      "rung": 0,
+      "pitch": [
+        160,
+        140
+      ],
+      "rail_labels": false,
+      "verified": true,
+      "fallback_kind": "wire_routing",
+      "repair_kind": null,
+      "requested_label_nets": [],
+      "attempt_label_nets": [],
+      "realization_label_nets": [],
+      "singleton_named_nets": [],
+      "rejection_issues": [],
+      "route_failed_nets": [],
+      "route_stats": {
+        "n_nets": 17,
+        "initial_crossings": 30,
+        "initial_failed": 0,
+        "round_crossings": [
+          26,
+          26,
+          25,
+          22
+        ],
+        "round_failed": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "best_round": 4,
+        "final_crossings": 22,
+        "final_failed": 0
+      }
+    }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "body_tie_final": {
+    "applied": false,
+    "reason": "error: ValueError: body transform changes device attributes/text: m12"
+  },
+  "final_artifact_metrics": {
+    "X": 22,
+    "Lw": 0,
+    "J": 22,
+    "Jp": 22,
+    "G_nr": 0,
+    "B": 98,
+    "WL": 19990.0,
+    "area": 1495000,
+    "hard": 0,
+    "sym_overlap": 0,
+    "wire_through": 0,
+    "K": 22,
+    "S": 63.085,
+    "verified": true,
+    "rung": 0,
+    "n_labels": 2,
+    "label_nets": [],
+    "label_rollbacks": [],
+    "visible_full": false,
+    "visual_severe": 6,
+    "visual_warnings": 0,
+    "draw_hash": "fa534ee4299665db",
+    "requested_label_nets": [],
+    "realization_label_nets": [],
+    "realization_attempts": [
+      {
+        "attempt_index": 0,
+        "rung": 0,
+        "pitch": [
+          160,
+          140
+        ],
+        "rail_labels": false,
+        "verified": true,
+        "fallback_kind": "wire_routing",
+        "repair_kind": null,
+        "requested_label_nets": [],
+        "attempt_label_nets": [],
+        "realization_label_nets": [],
+        "singleton_named_nets": [],
+        "rejection_issues": [],
+        "route_failed_nets": [],
+        "route_stats": {
+          "n_nets": 17,
+          "initial_crossings": 30,
+          "initial_failed": 0,
+          "round_crossings": [
+            26,
+            26,
+            25,
+            22
+          ],
+          "round_failed": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "best_round": 4,
+          "final_crossings": 22,
+          "final_failed": 0
+        }
+      }
+    ],
+    "selected_realization_attempt": 0,
+    "fallback_kind": "wire_routing",
+    "readback_emitted_label_counts": {
+      "Von": 1,
+      "Vop": 1
+    },
+    "singleton_named_nets": [],
+    "float_rails": 0
+  },
+  "final_artifact_metrics_scope": "actual final schematic readback; historical candidate scores/DCO unchanged",
+  "unique_target": 4,
+  "n_unique": 4,
+  "budget_status": "target_reached",
+  "n_attempts": 20,
+  "n_routed_requests": 4,
+  "n_eval_unique": 4,
+  "n_unique_drawings": 4,
+  "budget_complete": true,
+  "max_attempts": 64,
+  "max_seconds": 180.0,
+  "selected_idx": 2,
+  "selected_source": "intent_flat",
+  "wall": 62.838,
+  "DCO": {
+    "X": 22,
+    "Lw_sig": 0,
+    "pair_miss": 0,
+    "axis_excess": 0,
+    "side_miss": 3,
+    "rel_miss": 3,
+    "label_wired": 0,
+    "B": 98,
+    "aspect": 1.5724070450097845,
+    "flow_miss": 0,
+    "aspect_raw": 4.072,
+    "DCO": 37.4724,
+    "details": {
+      "signal_labels": [],
+      "wired_label_nets": [],
+      "unmirrored_pairs": [],
+      "split_axes": [],
+      "side_violations": [
+        {
+          "net": "Von",
+          "want": "right",
+          "drawn": [
+            "left"
+          ]
+        },
+        {
+          "net": "Vop",
+          "want": "right",
+          "drawn": [
+            "left"
+          ]
+        },
+        {
+          "net": "Vout",
+          "want": "right",
+          "drawn": [
+            "left"
+          ]
+        }
+      ],
+      "relation_violations": [
+        [
+          "S4",
+          "right_of",
+          "S2"
+        ],
+        [
+          "S1",
+          "left_of",
+          "S2"
+        ],
+        [
+          "S3",
+          "right_of",
+          "S4"
+        ]
+      ],
+      "reference_violations": []
+    }
+  },
+  "intent_source": "rules",
+  "compile_report": {
+    "n_blocks": 4,
+    "unclaimed_stages": [],
+    "dropped_relations": [],
+    "arrangements": [
+      "intent_flat"
+    ],
+    "pair_adds": [],
+    "labels": [],
+    "direction_source": "rules"
+  },
+  "n_intent_unique": 2,
+  "selection_profile": "review_wired",
+  "selection_policy": {
+    "profile": "review_wired",
+    "lexicographic_order": [
+      "unverified",
+      "hard",
+      "visual_severe",
+      "full_label_or_unknown_realization",
+      "DCO",
+      "S",
+      "idx"
+    ],
+    "representation_rule": "Explicit wire_routing at rungs 0..3/7..14 or historical rung 0..3: 0; all-signal-label modes/rung 4..5, missing or conflicting provenance: 1. Verification and hard/severe defects precede this preference."
+  },
+  "selected_fallback_penalty": 0,
+  "block_report": [],
+  "selected_artifact": {
+    "file": "selected.drawio",
+    "candidate_idx": 2,
+    "candidate_file": "cand_002.drawio",
+    "direction_mirrored": false,
+    "normalized_file": "selected_normalized.drawio",
+    "normalized_sha256": "fa534ee4299665dbea77ffe9ad7144ba793e3d73d73f6f175a85361c87f52415"
+  },
+  "undeclared_terminal_stage": {
+    "requested": true,
+    "applied": true,
+    "layout_only": true,
+    "decline_reason": null,
+    "output_candidates": [
+      {
+        "net": "Vout",
+        "incidences": [
+          {
+            "device": "M16",
+            "kind": "nmos",
+            "role": "d"
+          },
+          {
+            "device": "M17",
+            "kind": "pmos",
+            "role": "d"
+          }
+        ]
+      }
+    ],
+    "output": "Vout",
+    "output_gate": "net23",
+    "output_devices": {
+      "nmos": "M16",
+      "pmos": "M17"
+    },
+    "rails": {
+      "high": "Vdd",
+      "low": "cgnd"
+    },
+    "stages": {
+      "terminal": "S3",
+      "latch": "S4",
+      "driver": "S2"
+    },
+    "stage_devices": {
+      "S3": [
+        "M12",
+        "M13",
+        "M14",
+        "M15",
+        "M16",
+        "M17",
+        "M18",
+        "M19"
+      ],
+      "S4": [
+        "M10",
+        "M20",
+        "M3",
+        "M4",
+        "M6",
+        "M7",
+        "M8"
+      ],
+      "S2": [
+        "M0",
+        "M1",
+        "M11",
+        "M2",
+        "M5"
+      ]
+    },
+    "input_pairs": [
+      [
+        "M13",
+        "M15"
+      ],
+      [
+        "M12",
+        "M14"
+      ]
+    ],
+    "cuts": {
+      "Von": [
+        {
+          "device": "M10",
+          "kind": "nmos",
+          "role": "g"
+        },
+        {
+          "device": "M12",
+          "kind": "nmos",
+          "role": "g"
+        },
+        {
+          "device": "M13",
+          "kind": "pmos",
+          "role": "g"
+        },
+        {
+          "device": "M4",
+          "kind": "pmos",
+          "role": "d"
+        },
+        {
+          "device": "M7",
+          "kind": "nmos",
+          "role": "d"
+        },
+        {
+          "device": "M7",
+          "kind": "nmos",
+          "role": "g"
+        },
+        {
+          "device": "M8",
+          "kind": "nmos",
+          "role": "d"
+        }
+      ],
+      "Vop": [
+        {
+          "device": "M10",
+          "kind": "nmos",
+          "role": "d"
+        },
+        {
+          "device": "M14",
+          "kind": "nmos",
+          "role": "g"
+        },
+        {
+          "device": "M15",
+          "kind": "pmos",
+          "role": "g"
+        },
+        {
+          "device": "M3",
+          "kind": "pmos",
+          "role": "d"
+        },
+        {
+          "device": "M6",
+          "kind": "nmos",
+          "role": "d"
+        },
+        {
+          "device": "M6",
+          "kind": "nmos",
+          "role": "g"
+        },
+        {
+          "device": "M8",
+          "kind": "nmos",
+          "role": "g"
+        }
+      ]
+    },
+    "source_context": [
+      {
+        "device": "M0",
+        "kind": "nmos",
+        "pins": {
+          "d": "net5",
+          "g": "Vp",
+          "s": "net7",
+          "b": "cgnd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M1",
+        "kind": "pmos",
+        "pins": {
+          "d": "net10",
+          "g": "net10",
+          "s": "Vdd",
+          "b": "Vdd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "240.0n",
+          "wr": "1.8u",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M10",
+        "kind": "nmos",
+        "pins": {
+          "d": "Vop",
+          "g": "Von",
+          "s": "net18",
+          "b": "cgnd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M11",
+        "kind": "nmos",
+        "pins": {
+          "d": "net7",
+          "g": "net44",
+          "s": "cgnd",
+          "b": "cgnd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "1.2u",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M12",
+        "kind": "nmos",
+        "pins": {
+          "d": "net13",
+          "g": "Von",
+          "s": "net17",
+          "b": "cgnd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M13",
+        "kind": "pmos",
+        "pins": {
+          "d": "net13",
+          "g": "Von",
+          "s": "net14",
+          "b": "net14"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "900n",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M14",
+        "kind": "nmos",
+        "pins": {
+          "d": "net23",
+          "g": "Vop",
+          "s": "net17",
+          "b": "cgnd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M15",
+        "kind": "pmos",
+        "pins": {
+          "d": "net23",
+          "g": "Vop",
+          "s": "net14",
+          "b": "net14"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "900n",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M16",
+        "kind": "nmos",
+        "pins": {
+          "d": "Vout",
+          "g": "net23",
+          "s": "cgnd",
+          "b": "cgnd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M17",
+        "kind": "pmos",
+        "pins": {
+          "d": "Vout",
+          "g": "net23",
+          "s": "Vdd",
+          "b": "Vdd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "900n",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M18",
+        "kind": "nmos",
+        "pins": {
+          "d": "net17",
+          "g": "net13",
+          "s": "cgnd",
+          "b": "cgnd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M19",
+        "kind": "pmos",
+        "pins": {
+          "d": "net14",
+          "g": "net13",
+          "s": "Vdd",
+          "b": "Vdd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "900n",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M2",
+        "kind": "pmos",
+        "pins": {
+          "d": "net5",
+          "g": "net5",
+          "s": "Vdd",
+          "b": "Vdd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "240.0n",
+          "wr": "1.8u",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M20",
+        "kind": "nmos",
+        "pins": {
+          "d": "net18",
+          "g": "net18",
+          "s": "cgnd",
+          "b": "cgnd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "6u",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M21",
+        "kind": "pmos",
+        "pins": {
+          "d": "net44",
+          "g": "cgnd",
+          "s": "Vdd",
+          "b": "Vdd"
+        },
+        "model": "None",
+        "params": {
+          "l": "1.32u",
+          "w": "120.0n",
+          "m": "1",
+          "nf": "1"
+        }
+      },
+      {
+        "device": "M3",
+        "kind": "pmos",
+        "pins": {
+          "d": "Vop",
+          "g": "net5",
+          "s": "Vdd",
+          "b": "Vdd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "240.0n",
+          "wr": "1.8u",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M4",
+        "kind": "pmos",
+        "pins": {
+          "d": "Von",
+          "g": "net10",
+          "s": "Vdd",
+          "b": "Vdd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "240.0n",
+          "wr": "1.8u",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M5",
+        "kind": "nmos",
+        "pins": {
+          "d": "net10",
+          "g": "Vn",
+          "s": "net7",
+          "b": "cgnd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M6",
+        "kind": "nmos",
+        "pins": {
+          "d": "Vop",
+          "g": "Vop",
+          "s": "net18",
+          "b": "cgnd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M7",
+        "kind": "nmos",
+        "pins": {
+          "d": "Von",
+          "g": "Von",
+          "s": "net18",
+          "b": "cgnd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M8",
+        "kind": "nmos",
+        "pins": {
+          "d": "Von",
+          "g": "Vop",
+          "s": "net18",
+          "b": "cgnd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M9",
+        "kind": "nmos",
+        "pins": {
+          "d": "net44",
+          "g": "net44",
+          "s": "cgnd",
+          "b": "cgnd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        }
+      }
+    ]
+  },
+  "cid": "cdb_lfa_comparator_not_clocked",
+  "seed": 0,
+  "intent": {
+    "aspect_glyph": true,
+    "axis_groups": [
+      [
+        "S2"
+      ],
+      [
+        "S3"
+      ],
+      [
+        "S4"
+      ]
+    ],
+    "axis_per_pair": true,
+    "bias_nets": [],
+    "ends_free": false,
+    "flow_rtl": [],
+    "function": "",
+    "ground": [
+      "cgnd"
+    ],
+    "groups": [
+      {
+        "devices": [
+          "M21",
+          "M9"
+        ],
+        "id": "S1",
+        "name": "bias"
+      },
+      {
+        "devices": [
+          "M0",
+          "M5",
+          "M11",
+          "M1",
+          "M2"
+        ],
+        "id": "S2",
+        "name": "input"
+      },
+      {
+        "devices": [
+          "M16",
+          "M18",
+          "M19",
+          "M13",
+          "M15",
+          "M12",
+          "M14",
+          "M17"
+        ],
+        "id": "S3",
+        "name": "gain"
+      },
+      {
+        "devices": [
+          "M20",
+          "M3",
+          "M4",
+          "M6",
+          "M7",
+          "M10",
+          "M8"
+        ],
+        "id": "S4",
+        "name": "gain"
+      }
+    ],
+    "label_nets": [],
+    "pair_axis": "vertical",
+    "pairs": [
+      [
+        "M0",
+        "M5"
+      ],
+      [
+        "M1",
+        "M2"
+      ],
+      [
+        "M10",
+        "M8"
+      ],
+      [
+        "M12",
+        "M14"
+      ],
+      [
+        "M13",
+        "M15"
+      ],
+      [
+        "M6",
+        "M7"
+      ]
+    ],
+    "port_roles": {
+      "Vdd": "supply",
+      "Vn": "signal_in",
+      "Von": "signal_out",
+      "Vop": "signal_out",
+      "Vout": "signal_out",
+      "Vp": "signal_in",
+      "cgnd": "ground",
+      "net10": "other",
+      "net13": "other",
+      "net14": "other",
+      "net17": "other",
+      "net18": "other",
+      "net23": "other",
+      "net44": "other",
+      "net5": "other",
+      "net7": "other"
+    },
+    "port_sides": {
+      "Vn": "left",
+      "Von": "right",
+      "Vop": "right",
+      "Vout": "right",
+      "Vp": "right"
+    },
+    "quads": [],
+    "references": [],
+    "relations": [
+      [
+        "S4",
+        "right_of",
+        "S2"
+      ],
+      [
+        "S1",
+        "left_of",
+        "S2"
+      ],
+      [
+        "S3",
+        "right_of",
+        "S4"
+      ]
+    ],
+    "repairs": [
+      "r7: S4 (a latch fed through mirror copies of S2's diode loads) right of S2, own axis",
+      "r7: side-out stage joined to its driver by name: Von, Vop"
+    ],
+    "source": "rules",
+    "split_nets": [
+      "Von",
+      "Vop"
+    ],
+    "stacks": [
+      [
+        "M17",
+        "M16"
+      ],
+      [
+        "M1",
+        "M5"
+      ],
+      [
+        "M13",
+        "M12"
+      ],
+      [
+        "M15",
+        "M14"
+      ],
+      [
+        "M21",
+        "M9"
+      ],
+      [
+        "M2",
+        "M0"
+      ]
+    ],
+    "supply": [
+      "Vdd"
+    ]
+  }
+}

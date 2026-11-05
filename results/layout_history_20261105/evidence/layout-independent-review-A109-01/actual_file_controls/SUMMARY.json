@@ -1,0 +1,234 @@
+{
+  "original_drawing": "/workspace/n2s-cloud/continuation/layout-executor-A109-pilot-01/output/cdb_tb_single_ended_ota_testbench_2s_ota/schematic.drawio",
+  "original_sha256": "cf06a8449cc9fc156c868fbc5604d9091b382d954816f0c8b176494a4728a7ae",
+  "results": [
+    {
+      "name": "exact_final_positive",
+      "expected_native_pass": true,
+      "actual_native_pass": true,
+      "checks": {
+        "drawing": "passed",
+        "native": "passed",
+        "native_artifact": "passed",
+        "legacy_graph": "passed",
+        "structure": "passed",
+        "name_bound": "passed",
+        "pin_fidelity": "passed",
+        "ports": "passed"
+      }
+    },
+    {
+      "name": "wrong_middle_endpoint",
+      "expected_native_pass": false,
+      "actual_native_pass": false,
+      "actual_path_pins": {
+        "c0": {
+          "p": "net3",
+          "n": "_u1"
+        },
+        "r0": {
+          "p": "vss",
+          "n": "vout"
+        }
+      },
+      "checks": {
+        "drawing": "failed",
+        "native": "passed",
+        "native_artifact": "passed",
+        "legacy_graph": "failed",
+        "structure": "failed",
+        "name_bound": "failed",
+        "pin_fidelity": "failed",
+        "ports": "passed"
+      }
+    },
+    {
+      "name": "wrong_driver_endpoint",
+      "expected_native_pass": false,
+      "actual_native_pass": false,
+      "actual_path_pins": {
+        "c0": {
+          "p": "vn",
+          "n": "net2"
+        },
+        "r0": {
+          "p": "net2",
+          "n": "vout"
+        }
+      },
+      "checks": {
+        "drawing": "failed",
+        "native": "passed",
+        "native_artifact": "passed",
+        "legacy_graph": "failed",
+        "structure": "failed",
+        "name_bound": "failed",
+        "pin_fidelity": "failed",
+        "ports": "passed"
+      }
+    },
+    {
+      "name": "wrong_output_endpoint_v2",
+      "expected_native_pass": false,
+      "actual_native_pass": false,
+      "actual_path_pins": {
+        "c0": {
+          "p": "net3",
+          "n": "net2"
+        },
+        "r0": {
+          "p": "net2",
+          "n": "vp"
+        }
+      },
+      "checks": {
+        "drawing": "failed",
+        "native": "passed",
+        "native_artifact": "passed",
+        "legacy_graph": "failed",
+        "structure": "failed",
+        "name_bound": "failed",
+        "pin_fidelity": "failed",
+        "ports": "passed"
+      }
+    },
+    {
+      "name": "physical_pn_swap_v2",
+      "expected_native_pass": false,
+      "actual_native_pass": false,
+      "actual_path_pins": {
+        "c0": {
+          "p": "net2",
+          "n": "net3"
+        },
+        "r0": {
+          "p": "net2",
+          "n": "vout"
+        }
+      },
+      "physical_wire_geometry_unchanged": true,
+      "checks": {
+        "drawing": "passed",
+        "native": "passed",
+        "native_artifact": "passed",
+        "legacy_graph": "passed",
+        "structure": "failed",
+        "name_bound": "failed",
+        "pin_fidelity": "failed",
+        "ports": "passed"
+      }
+    },
+    {
+      "name": "changed_value",
+      "expected_native_pass": false,
+      "actual_native_pass": false,
+      "actual_path_pins": {
+        "c0": {
+          "p": "net3",
+          "n": "net2"
+        },
+        "r0": {
+          "p": "net2",
+          "n": "vout"
+        }
+      },
+      "physical_wire_geometry_unchanged": true,
+      "checks": {
+        "drawing": "failed",
+        "native": "passed",
+        "native_artifact": "passed",
+        "legacy_graph": "failed",
+        "structure": "failed",
+        "name_bound": "passed",
+        "pin_fidelity": "failed",
+        "ports": "passed"
+      }
+    },
+    {
+      "name": "changed_model",
+      "expected_native_pass": false,
+      "actual_native_pass": false,
+      "actual_path_pins": {
+        "c0": {
+          "p": "net3",
+          "n": "net2"
+        },
+        "r0": {
+          "p": "net2",
+          "n": "vout"
+        }
+      },
+      "physical_wire_geometry_unchanged": true,
+      "checks": {
+        "drawing": "failed",
+        "native": "passed",
+        "native_artifact": "passed",
+        "legacy_graph": "failed",
+        "structure": "failed",
+        "name_bound": "passed",
+        "pin_fidelity": "failed",
+        "ports": "passed"
+      }
+    },
+    {
+      "name": "missing_native_formal",
+      "expected_native_pass": false,
+      "actual_native_pass": false,
+      "checks": {
+        "drawing": "not_requested",
+        "native": "passed",
+        "native_artifact": "passed",
+        "legacy_graph": "passed",
+        "structure": "passed",
+        "name_bound": "failed",
+        "pin_fidelity": "passed",
+        "ports": "failed"
+      }
+    }
+  ],
+  "all_expected": true,
+  "actual_drawio_unchanged": true,
+  "positive_saved_certificate": true,
+  "positive_saved_visible": true,
+  "positive_visual_severe": 0,
+  "positive_visual_warnings": 0,
+  "positive_reverified": true,
+  "positive_issues": [],
+  "pin_fidelity": {
+    "status": "passed",
+    "pins_status": "passed",
+    "attributes_status": "passed",
+    "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+    "devices_compared": 10,
+    "pins_compared": 36,
+    "issues": []
+  },
+  "ordered_ports": {
+    "status": "passed",
+    "expected": [
+      "vp",
+      "vn",
+      "vout",
+      "vdd",
+      "vss",
+      "ibias"
+    ],
+    "actual": [
+      "vp",
+      "vn",
+      "vout",
+      "vdd",
+      "vss",
+      "ibias"
+    ],
+    "policy": "actual native header, ordered; no sidecar port substitution"
+  },
+  "construction_notes": [
+    "OUTPUT_CONTROL_CONSTRUCTION_NOTE.json",
+    "PN_CONTROL_CONSTRUCTION_NOTE.json"
+  ],
+  "reported_actual_reviewer_model": null,
+  "review_independence": "same-family",
+  "acceptance_status": "provisional",
+  "acceptance_limit": "Expected saved/native outcomes do not clear actualX1 versus frozenX0. Initial incorrectly constructed controls and their pre-verification semantic-check failures remain preserved."
+}

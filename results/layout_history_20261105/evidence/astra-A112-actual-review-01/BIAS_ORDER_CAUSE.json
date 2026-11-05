@@ -1,0 +1,147 @@
+{
+  "checked_utc": "2026-11-05T00:13:26.304053+00:00",
+  "status": "READ_ONLY_CAUSE_FOUND_NO_NEW_DESIGN_OR_EXPERIMENT",
+  "actual_artifact_sha256": "4cdc2086b33b005561333bab20068df31811774a04cd51f339d6f048bab20d6b",
+  "source_already_recognized": [
+    [
+      "m4",
+      [
+        "m5",
+        "m6"
+      ]
+    ]
+  ],
+  "actual_group_relations": [
+    [
+      "S3",
+      "left_of",
+      "S1"
+    ],
+    [
+      "S1",
+      "right_of",
+      "S2"
+    ]
+  ],
+  "actual_selected_source": "proxy1",
+  "actual_selected_placement": {
+    "row": {
+      "m4": 2,
+      "m6": 2,
+      "m3": 0,
+      "m5": 2,
+      "m7": 0,
+      "r0": 1,
+      "m1": 1,
+      "m0": 1,
+      "m2": 0,
+      "c0": 1
+    },
+    "col": {
+      "m4": 2,
+      "m6": 5,
+      "m3": 2,
+      "m5": 1,
+      "m7": 5,
+      "r0": 4,
+      "m1": 2,
+      "m0": 0,
+      "m2": 0,
+      "c0": 3
+    },
+    "block_of": {
+      "m4": 0,
+      "m6": 0,
+      "m3": 0,
+      "m5": 0,
+      "m7": 0,
+      "r0": "compensation_bridge",
+      "m1": 0,
+      "m0": 0,
+      "m2": 0,
+      "c0": "compensation_bridge"
+    }
+  },
+  "archived_candidate_scores": [
+    {
+      "idx": 0,
+      "source": "zsrc",
+      "X": 2,
+      "DCO": 6.6553,
+      "ref_miss": 0,
+      "reference_violations": []
+    },
+    {
+      "idx": 1,
+      "source": "intent_flat",
+      "X": 1,
+      "DCO": 8.262,
+      "ref_miss": 1,
+      "reference_violations": [
+        [
+          "m4",
+          "row/left",
+          "m6"
+        ]
+      ]
+    },
+    {
+      "idx": 2,
+      "source": "proxy0",
+      "X": 1,
+      "DCO": 5.212,
+      "ref_miss": 1,
+      "reference_violations": [
+        [
+          "m4",
+          "row/left",
+          "m6"
+        ]
+      ]
+    },
+    {
+      "idx": 3,
+      "source": "proxy1",
+      "X": 0,
+      "DCO": 1.95,
+      "ref_miss": 1,
+      "reference_violations": [
+        [
+          "m4",
+          "row/left",
+          "m5"
+        ]
+      ]
+    }
+  ],
+  "causes": [
+    "rule_intent chooses core[0] in hierarchy order for bias-left relation; here that is output S1, not input S2. S3 left_of S1 permits m4 between driver and output.",
+    "A106 appends S1 right_of S2 without revising bias relation. A112 filters bridge row only and does not move nonpath devices.",
+    "refmirror correctly identifies m4\u2192m5,m6, but only feeds designer objective; compile_intent has no reference-specific precedence and proxy candidates remain eligible.",
+    "Current _face_mirrors points the nearest same-row partners inward according to current columns; it does not require the diode-reference to be on the left.",
+    "Selected proxy1 violates the already scored reference-left convention but wins the existing finite candidate DCO; no zero-crossing/reference-perfect candidate was present in this archived four-candidate set."
+  ],
+  "existing_mechanism_assessment": "Recognition and soft scoring exist and need not be reinvented. No existing enablement flag identified that enforces reference order across all candidate paths. Correcting only bias core[0] affects intended proposals and relation score, not guaranteed proxy-wide enforcement. A future concrete source-derived placement contract must be designed and budgeted separately; no new proposal approved here.",
+  "code_sources": [
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/intent.py",
+      "sha256": "a7e2cfe56a3465e6225cc0ddc672452150175a550bae2f1679018054c26a1e31"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/designer_objective.py",
+      "sha256": "0974648df67b47d63c385d1c52234f5b12f1b290b429cc894f36d21c1e692412"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/probe/m3/designer_search.py",
+      "sha256": "f2f60867b7ed00e4289a483f4adada48244fe9ba6e6744334fa254a1726b1869"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/probe/m3/place.py",
+      "sha256": "b1a0756d807469553d889ab59b37142c2c8dab721e6888de041beaf8bea1bee6"
+    }
+  ],
+  "future_integration_backlog": "Freeze a common supported configuration after current closures; registered consistent generation/regression over admitted collection; preserve prior budgets and old143 deck. New deck/pagemap if changed scope exceeds two-case updater. No batch authorization inferred.",
+  "production_edits": 0,
+  "new_positions_or_routes": 0,
+  "new_candidates": 0
+}

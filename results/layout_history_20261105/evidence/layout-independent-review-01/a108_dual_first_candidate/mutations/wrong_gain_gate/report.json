@@ -1,0 +1,565 @@
+{
+  "schema": "n2s.native-review.v1",
+  "source": {
+    "name": "independent_dual",
+    "top": "independent_dual",
+    "devices": 9,
+    "deck": "/workspace/n2s-cloud/continuation/layout-independent-review-01/a108_dual_first_candidate/mutations/wrong_gain_gate/source_dut.sp",
+    "provenance": "caller_supplied_audited_DUT_text",
+    "parser_context": {
+      "ground_aliases": true
+    },
+    "parser_context_sha256": "82f767fec5b70b0c5a677971332aed2883b59ff2ad6862d8e1864ec2d870b07a"
+  },
+  "drawing": {
+    "status": "failed",
+    "path": "/workspace/n2s-cloud/continuation/layout-independent-review-01/a108_dual_first_candidate/mutations/wrong_gain_gate.drawio",
+    "issues": [
+      {
+        "code": "NoCorrespondence",
+        "severity": "error",
+        "ref": null,
+        "detail": "fast"
+      },
+      {
+        "code": "PortMisbound",
+        "severity": "error",
+        "ref": "ibias",
+        "detail": null
+      },
+      {
+        "code": "NoCorrespondence",
+        "severity": "error",
+        "ref": null,
+        "detail": "no correspondence under the anchors (forced bindings)"
+      }
+    ],
+    "extraction_stats": {
+      "dangling_ends": 0,
+      "unattached_pins": 0
+    },
+    "port_annotation": "source order only for actual typed port/supply terminals"
+  },
+  "native": {
+    "status": "passed",
+    "supported": true,
+    "blockers": [],
+    "bundle": "/workspace/n2s-cloud/continuation/layout-independent-review-01/a108_dual_first_candidate/mutations/wrong_gain_gate/bundle",
+    "netlist": "/workspace/n2s-cloud/continuation/layout-independent-review-01/a108_dual_first_candidate/mutations/wrong_gain_gate/xschem_actual.sp",
+    "provenance": "actual_xschem_netlister_from_saved_native_files",
+    "parser_context": {
+      "ground_aliases": false
+    },
+    "name_map": {
+      "fmt": "xschem",
+      "inst": {
+        "C409": "C409",
+        "M401": "M401",
+        "M402": "M402",
+        "M403": "M403",
+        "M404": "M404",
+        "M405": "M405",
+        "M406": "M406",
+        "M407": "M407",
+        "M408": "M408"
+      },
+      "net": {
+        "0": "0",
+        "ibias": "ibias",
+        "n411": "n411",
+        "n412": "n412",
+        "n413": "n413",
+        "vdd": "vdd",
+        "vinn": "vinn",
+        "vinp": "vinp",
+        "vout": "vout",
+        "vss": "vss"
+      }
+    }
+  },
+  "native_artifact": {
+    "schema": "n2s.native-physical-instances.v1",
+    "status": "passed",
+    "count": 9,
+    "names": [
+      "c409",
+      "m401",
+      "m402",
+      "m403",
+      "m404",
+      "m405",
+      "m406",
+      "m407",
+      "m408"
+    ],
+    "instances": [
+      {
+        "name": "M406",
+        "emitted_name": "M406",
+        "symbol": "devices/pmos4.sym",
+        "symbol_path": "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices/pmos4.sym",
+        "embedded": false,
+        "type": "pmos",
+        "physical_pins": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "terminal_order": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "actual_nodes": [
+          "ibias",
+          "ibias",
+          "vdd",
+          "vdd"
+        ],
+        "actual_letter": "M",
+        "checked_formats": [
+          "format"
+        ],
+        "effective_format": "@spiceprefix@name @pinlist @model w=@w l=@l",
+        "format_tokens": [
+          "@spiceprefix@name",
+          "@pinlist",
+          "@model",
+          "w=@w",
+          "l=@l"
+        ],
+        "symbol_sha256": "a61d87732d36a28161acb7b3cd590cd1ec4d1328e471fdbc0d052b917ee17521",
+        "embedded_symbol_parsed_sha256": null,
+        "mode": "lvs"
+      },
+      {
+        "name": "M403",
+        "emitted_name": "M403",
+        "symbol": "devices/pmos4.sym",
+        "symbol_path": "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices/pmos4.sym",
+        "embedded": false,
+        "type": "pmos",
+        "physical_pins": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "terminal_order": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "actual_nodes": [
+          "n413",
+          "ibias",
+          "vdd",
+          "vdd"
+        ],
+        "actual_letter": "M",
+        "checked_formats": [
+          "format"
+        ],
+        "effective_format": "@spiceprefix@name @pinlist @model w=@w l=@l",
+        "format_tokens": [
+          "@spiceprefix@name",
+          "@pinlist",
+          "@model",
+          "w=@w",
+          "l=@l"
+        ],
+        "symbol_sha256": "a61d87732d36a28161acb7b3cd590cd1ec4d1328e471fdbc0d052b917ee17521",
+        "embedded_symbol_parsed_sha256": null,
+        "mode": "lvs"
+      },
+      {
+        "name": "M408",
+        "emitted_name": "M408",
+        "symbol": "devices/pmos4.sym",
+        "symbol_path": "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices/pmos4.sym",
+        "embedded": false,
+        "type": "pmos",
+        "physical_pins": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "terminal_order": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "actual_nodes": [
+          "vout",
+          "ibias",
+          "vdd",
+          "vdd"
+        ],
+        "actual_letter": "M",
+        "checked_formats": [
+          "format"
+        ],
+        "effective_format": "@spiceprefix@name @pinlist @model w=@w l=@l",
+        "format_tokens": [
+          "@spiceprefix@name",
+          "@pinlist",
+          "@model",
+          "w=@w",
+          "l=@l"
+        ],
+        "symbol_sha256": "a61d87732d36a28161acb7b3cd590cd1ec4d1328e471fdbc0d052b917ee17521",
+        "embedded_symbol_parsed_sha256": null,
+        "mode": "lvs"
+      },
+      {
+        "name": "M402",
+        "emitted_name": "M402",
+        "symbol": "devices/pmos4.sym",
+        "symbol_path": "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices/pmos4.sym",
+        "embedded": false,
+        "type": "pmos",
+        "physical_pins": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "terminal_order": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "actual_nodes": [
+          "n412",
+          "vinn",
+          "n413",
+          "vdd"
+        ],
+        "actual_letter": "M",
+        "checked_formats": [
+          "format"
+        ],
+        "effective_format": "@spiceprefix@name @pinlist @model w=@w l=@l",
+        "format_tokens": [
+          "@spiceprefix@name",
+          "@pinlist",
+          "@model",
+          "w=@w",
+          "l=@l"
+        ],
+        "symbol_sha256": "a61d87732d36a28161acb7b3cd590cd1ec4d1328e471fdbc0d052b917ee17521",
+        "embedded_symbol_parsed_sha256": null,
+        "mode": "lvs"
+      },
+      {
+        "name": "M401",
+        "emitted_name": "M401",
+        "symbol": "devices/pmos4.sym",
+        "symbol_path": "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices/pmos4.sym",
+        "embedded": false,
+        "type": "pmos",
+        "physical_pins": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "terminal_order": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "actual_nodes": [
+          "n411",
+          "vinp",
+          "n413",
+          "vdd"
+        ],
+        "actual_letter": "M",
+        "checked_formats": [
+          "format"
+        ],
+        "effective_format": "@spiceprefix@name @pinlist @model w=@w l=@l",
+        "format_tokens": [
+          "@spiceprefix@name",
+          "@pinlist",
+          "@model",
+          "w=@w",
+          "l=@l"
+        ],
+        "symbol_sha256": "a61d87732d36a28161acb7b3cd590cd1ec4d1328e471fdbc0d052b917ee17521",
+        "embedded_symbol_parsed_sha256": null,
+        "mode": "lvs"
+      },
+      {
+        "name": "M405",
+        "emitted_name": "M405",
+        "symbol": "devices/nmos4.sym",
+        "symbol_path": "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices/nmos4.sym",
+        "embedded": false,
+        "type": "nmos",
+        "physical_pins": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "terminal_order": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "actual_nodes": [
+          "n412",
+          "n411",
+          "vss",
+          "vss"
+        ],
+        "actual_letter": "M",
+        "checked_formats": [
+          "format"
+        ],
+        "effective_format": "@spiceprefix@name @pinlist @model w=@w l=@l",
+        "format_tokens": [
+          "@spiceprefix@name",
+          "@pinlist",
+          "@model",
+          "w=@w",
+          "l=@l"
+        ],
+        "symbol_sha256": "fc990ea7a8a38266e4937f6e57cd29a9708e7faa73d4eddd0d9a8982c4b47b42",
+        "embedded_symbol_parsed_sha256": null,
+        "mode": "lvs"
+      },
+      {
+        "name": "M404",
+        "emitted_name": "M404",
+        "symbol": "devices/nmos4.sym",
+        "symbol_path": "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices/nmos4.sym",
+        "embedded": false,
+        "type": "nmos",
+        "physical_pins": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "terminal_order": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "actual_nodes": [
+          "n411",
+          "n411",
+          "vss",
+          "vss"
+        ],
+        "actual_letter": "M",
+        "checked_formats": [
+          "format"
+        ],
+        "effective_format": "@spiceprefix@name @pinlist @model w=@w l=@l",
+        "format_tokens": [
+          "@spiceprefix@name",
+          "@pinlist",
+          "@model",
+          "w=@w",
+          "l=@l"
+        ],
+        "symbol_sha256": "fc990ea7a8a38266e4937f6e57cd29a9708e7faa73d4eddd0d9a8982c4b47b42",
+        "embedded_symbol_parsed_sha256": null,
+        "mode": "lvs"
+      },
+      {
+        "name": "C409",
+        "emitted_name": "C409",
+        "symbol": "devices/capa.sym",
+        "symbol_path": "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices/capa.sym",
+        "embedded": false,
+        "type": "capacitor",
+        "physical_pins": [
+          "p",
+          "m"
+        ],
+        "terminal_order": [
+          "p",
+          "m"
+        ],
+        "actual_nodes": [
+          "n412",
+          "vout"
+        ],
+        "actual_letter": "C",
+        "checked_formats": [
+          "format"
+        ],
+        "effective_format": "@name @pinlist @value",
+        "format_tokens": [
+          "@name",
+          "@pinlist",
+          "@value"
+        ],
+        "symbol_sha256": "6fa49b1ef953f663e2c0f5ca8911cbc5403d0604c8194e95a8cdb7ae8b9b2797",
+        "embedded_symbol_parsed_sha256": null,
+        "mode": "lvs"
+      },
+      {
+        "name": "M407",
+        "emitted_name": "M407",
+        "symbol": "devices/nmos4.sym",
+        "symbol_path": "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices/nmos4.sym",
+        "embedded": false,
+        "type": "nmos",
+        "physical_pins": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "terminal_order": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "actual_nodes": [
+          "vout",
+          "ibias",
+          "vss",
+          "vss"
+        ],
+        "actual_letter": "M",
+        "checked_formats": [
+          "format"
+        ],
+        "effective_format": "@spiceprefix@name @pinlist @model w=@w l=@l",
+        "format_tokens": [
+          "@spiceprefix@name",
+          "@pinlist",
+          "@model",
+          "w=@w",
+          "l=@l"
+        ],
+        "symbol_sha256": "fc990ea7a8a38266e4937f6e57cd29a9708e7faa73d4eddd0d9a8982c4b47b42",
+        "embedded_symbol_parsed_sha256": null,
+        "mode": "lvs"
+      }
+    ],
+    "context_cells": 1,
+    "policy": "actual physical instances equal actual native elements; every device format references actual physical pins; context has no device body",
+    "schematic": "/workspace/n2s-cloud/continuation/layout-independent-review-01/a108_dual_first_candidate/mutations/wrong_gain_gate/bundle/independent_dual.sch",
+    "schematic_sha256": "7980caad6c653c10b3da461f71991d12a07fdef80521dc8e18e55a278b1f502a",
+    "actual_native_sha256": "73c04ae0668fc3fb47d599ee9f6ec9c32e9eefb2ee102d2aaab7c6863d769bae"
+  },
+  "structure": {
+    "status": "failed",
+    "exact_attr": false,
+    "policy": "legacy_graph AND named ordered pin/complete attribute fidelity",
+    "issues": [
+      {
+        "code": "NoCorrespondence",
+        "severity": "error",
+        "ref": null,
+        "detail": "ibias expected at ['m403.g', 'm406.ds+g', 'm408.g'], drawn at ['m403.g', 'm406.ds+g', 'm407.g', 'm408.g']"
+      },
+      {
+        "code": "OrderedPinMismatch",
+        "severity": "error",
+        "ref": "M407",
+        "field": "pins.g",
+        "expected": "n412",
+        "actual": "ibias",
+        "detail": "M407.pins.g: expected 'n412', actual 'ibias'"
+      }
+    ]
+  },
+  "name_bound": {
+    "ok": false,
+    "issues": [
+      "net n412->ibias vs ibias",
+      "net n412->ibias vs n412",
+      "M402 drain/source n412,n413 vs n412,n413",
+      "M405 drain/source n412,vss vs n412,vss"
+    ],
+    "n_devices": 9,
+    "unresolved_params": 16,
+    "n_named_in_xschem": 9,
+    "status": "failed"
+  },
+  "legacy_graph": {
+    "status": "failed",
+    "exact_attr": null,
+    "issues": [
+      {
+        "code": "NoCorrespondence",
+        "severity": "error",
+        "ref": null,
+        "detail": "ibias expected at ['m403.g', 'm406.ds+g', 'm408.g'], drawn at ['m403.g', 'm406.ds+g', 'm407.g', 'm408.g']"
+      }
+    ],
+    "policy": "existing graph electrical equivalence, including permitted terminal symmetries"
+  },
+  "pin_fidelity": {
+    "status": "failed",
+    "pins_status": "failed",
+    "attributes_status": "passed",
+    "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+    "devices_compared": 9,
+    "pins_compared": 34,
+    "issues": [
+      {
+        "code": "OrderedPinMismatch",
+        "severity": "error",
+        "ref": "M407",
+        "field": "pins.g",
+        "expected": "n412",
+        "actual": "ibias",
+        "detail": "M407.pins.g: expected 'n412', actual 'ibias'"
+      }
+    ]
+  },
+  "ports": {
+    "status": "passed",
+    "expected": [
+      "vinp",
+      "vinn",
+      "vout",
+      "vdd",
+      "vss",
+      "ibias"
+    ],
+    "actual": [
+      "vinp",
+      "vinn",
+      "vout",
+      "vdd",
+      "vss",
+      "ibias"
+    ],
+    "policy": "actual native header, ordered; no sidecar port substitution"
+  },
+  "inferred_native_boundary": {
+    "status": "not_applicable",
+    "policy": "strict source interface applies"
+  },
+  "simulation": {
+    "status": "not_simulatable",
+    "supported": false,
+    "blockers": [
+      "explicit_models_and_testbench_required"
+    ],
+    "analyses": [],
+    "pdk_signoff": false
+  },
+  "claim": "Saved-drawing electrical consistency under the recorded bench; no PDK/Virtuoso signoff"
+}

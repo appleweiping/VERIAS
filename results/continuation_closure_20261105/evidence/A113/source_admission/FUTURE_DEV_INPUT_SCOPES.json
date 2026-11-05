@@ -1,0 +1,454 @@
+{
+  "created_utc": "2026-11-05T00:04:38.716387+00:00",
+  "cases": [
+    {
+      "case_id": "AG_DEV_01",
+      "source": {
+        "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/cases/AG/01/Dataset/847/847.cir",
+        "bytes": 157,
+        "sha256": "7cb6ebd2662ef70ce8a57bda5877b1be2a648a9888eb1b91d530887c3f60684c"
+      },
+      "preserve_source_bytes": true,
+      "actual_model": null,
+      "status": "FUTURE_DEV_INPUT_SCOPE_FOR_ROOT_REVIEW",
+      "producer_input_scope": "original source plus explicit typed interface receipt; official reference/coordinates kept in curator evidence",
+      "P_N_L": "NOT_RUN; no producer/native/readability support inferred from admission",
+      "language": "Cadence/Spectre-style device-only fragment, not a complete SPICE bench",
+      "ground": "literal fourth BJT substrate 0 distinct from named VSS unless source explicitly equates; no alias invented",
+      "terminal_schema": [
+        "C",
+        "B",
+        "E",
+        "S"
+      ],
+      "model_tokens": [
+        "npn",
+        "pnp"
+      ],
+      "port_list": [
+        "VDD",
+        "VSS",
+        "VIN1",
+        "VIN2",
+        "VOUT1",
+        "IB1"
+      ],
+      "formal_scope": "Port file is dataset interface list; source has no .subckt declaration",
+      "attributes": "No model definitions, geometry, area or numerical bench provided; missing remains absent",
+      "Q": "NOT_PROVIDED",
+      "hierarchy": {
+        "depth": 0,
+        "instance_count": 6,
+        "leaf_count": 6
+      },
+      "typed_terminal_count": 24
+    },
+    {
+      "case_id": "AG_DEV_02",
+      "source": {
+        "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/cases/AG/02/Dataset/1051/1051.cir",
+        "bytes": 545,
+        "sha256": "98e5e721c126dfec65f15ecd344bed7198c12c1eee656a08fbfce5fdff4bde69"
+      },
+      "preserve_source_bytes": true,
+      "actual_model": null,
+      "status": "FUTURE_DEV_INPUT_SCOPE_FOR_ROOT_REVIEW",
+      "producer_input_scope": "original source plus explicit typed interface receipt; official reference/coordinates kept in curator evidence",
+      "P_N_L": "NOT_RUN; no producer/native/readability support inferred from admission",
+      "language": "Cadence/Spectre-style device-only fragment, not a complete SPICE bench",
+      "ground": "named VSS not silently equated to0",
+      "terminal_schema": [
+        "D",
+        "G",
+        "S",
+        "B"
+      ],
+      "model_tokens": [
+        "nmos4",
+        "pmos4"
+      ],
+      "port_list": [
+        "VDD",
+        "VSS",
+        "VIN1",
+        "VIN2",
+        "VOUT1",
+        "VOUT2",
+        "VCLK1",
+        "VCLK2",
+        "VCLK3"
+      ],
+      "formal_scope": "Port file is dataset interface list; source has no .subckt declaration",
+      "attributes": "No model definitions, geometry, area or numerical bench provided; missing remains absent",
+      "Q": "NOT_PROVIDED",
+      "hierarchy": {
+        "depth": 0,
+        "instance_count": 17,
+        "leaf_count": 17
+      },
+      "typed_terminal_count": 68
+    },
+    {
+      "case_id": "MICK_DEV_01",
+      "source": {
+        "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/cases/MICK/01/Logic-circuits/Logic-gates-transistors-BJTs.asc",
+        "bytes": 3914,
+        "sha256": "e079a7cba1d25b832952dd3b400d725eec179a242c6d7793572797fef18b6d23"
+      },
+      "preserve_source_bytes": true,
+      "actual_model": null,
+      "status": "FUTURE_DEV_INPUT_SCOPE_FOR_ROOT_REVIEW",
+      "producer_input_scope": "Coordinate-free reviewed source manifest and exact symbol/model/bench facts only; originalASC coordinates remain curator reference",
+      "P_N_L": "NOT_RUN; no producer/native/readability support inferred from admission",
+      "language": "LTspiceIV ASC source",
+      "terminal_schema": {
+        "npn": [
+          "C",
+          "B",
+          "E"
+        ],
+        "res": [
+          "A",
+          "B"
+        ],
+        "voltage": [
+          "+",
+          "-"
+        ]
+      },
+      "official_dependency_receipt": "/workspace/n2s-cloud/continuation/ltspice-source-closure-01/analysis/OFFICIAL_IV_PIN_MODEL_PROOF_02.json",
+      "library_version": "Official IV4.23l; author only says LTspiceIV; author exact build/model byte identity unspecified",
+      "stock_model": "Original official IV standard.bjt 2N3904 block preserved, not diagnostic model",
+      "ground": "literal FLAG0 in ASC",
+      "formal_scope": "whole schematic no declared subcircuit formals",
+      "Q": "BENCH_PRESENT_BUT_ORIGINAL_MODEL_VERSION_UNRESOLVED_AND_NOT_RUN",
+      "original_bench": [
+        ".tran 3"
+      ],
+      "hierarchy": {
+        "depth": 0,
+        "instance_count": 22,
+        "leaf_count": 22
+      },
+      "typed_terminal_count": 51,
+      "coordinate_free_source_manifest": {
+        "path": "/workspace/n2s-cloud/continuation/ltspice-coordinate-free-03/rank1.connectivity.json",
+        "sha256": "4c238c6ad191c35aa0b084dfd5f1f10b06c7492b809e3e8e9498f733cb85d4ed"
+      },
+      "curator_provenance_coordinates_do_not_send_as_layout_hint": {
+        "path": "/workspace/n2s-cloud/continuation/ltspice-coordinate-free-03/rank1.source-lines.json",
+        "sha256": "6ed647a37c897e6f7b9b54c10a0be901bbed409f5edbfe4681373e5b52fe5c51"
+      },
+      "static_source_connectivity_counts": {
+        "components": 22,
+        "terminals": 51
+      }
+    },
+    {
+      "case_id": "MICK_DEV_03",
+      "source": {
+        "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/cases/MICK/03/Current limiting circuits/BJT-for-simple-current-regulation.asc",
+        "bytes": 1398,
+        "sha256": "1c231422732a7163593a4c901f4dd3ed1e99abd305ad08094cd4e304fd49e750"
+      },
+      "preserve_source_bytes": true,
+      "actual_model": null,
+      "status": "FUTURE_DEV_INPUT_SCOPE_FOR_ROOT_REVIEW",
+      "producer_input_scope": "Coordinate-free reviewed source manifest and exact symbol/model/bench facts only; originalASC coordinates remain curator reference",
+      "P_N_L": "NOT_RUN; no producer/native/readability support inferred from admission",
+      "language": "LTspiceIV ASC source",
+      "terminal_schema": {
+        "npn": [
+          "C",
+          "B",
+          "E"
+        ],
+        "res": [
+          "A",
+          "B"
+        ],
+        "voltage": [
+          "+",
+          "-"
+        ]
+      },
+      "official_dependency_receipt": "/workspace/n2s-cloud/continuation/ltspice-source-closure-01/analysis/OFFICIAL_IV_PIN_MODEL_PROOF_02.json",
+      "library_version": "Official IV4.23l; author only says LTspiceIV; author exact build/model byte identity unspecified",
+      "stock_model": "Original official IV standard.bjt 2N3904 block preserved, not diagnostic model",
+      "ground": "literal FLAG0 in ASC",
+      "formal_scope": "whole schematic no declared subcircuit formals",
+      "Q": "BENCH_PRESENT_BUT_ORIGINAL_MODEL_VERSION_UNRESOLVED_AND_NOT_RUN",
+      "original_bench": [
+        ".step param x 1n 0.99 0.5",
+        ".tran 1s"
+      ],
+      "hierarchy": {
+        "depth": 0,
+        "instance_count": 6,
+        "leaf_count": 6
+      },
+      "typed_terminal_count": 13,
+      "coordinate_free_source_manifest": {
+        "path": "/workspace/n2s-cloud/continuation/ltspice-coordinate-free-03/rank3.connectivity.json",
+        "sha256": "32814712c26688d3781a5604c794bd21dec8673f05aeca32e0a951ebef35b687"
+      },
+      "curator_provenance_coordinates_do_not_send_as_layout_hint": {
+        "path": "/workspace/n2s-cloud/continuation/ltspice-coordinate-free-03/rank3.source-lines.json",
+        "sha256": "8d4892623ceb33b0bbbd9f4e463151eb338c3c8a92ff9bdf68c2ce6d540b0f2d"
+      },
+      "static_source_connectivity_counts": {
+        "components": 6,
+        "terminals": 13
+      }
+    },
+    {
+      "case_id": "SG_DEV_01",
+      "source": {
+        "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/cases/SG/01/circuits/bhagwat-rahul__ttsky-bci-low-noise-amp__xschem__eeg_lna_top/eeg_lna_top.spice",
+        "bytes": 4339,
+        "sha256": "4318cebde1360d6bf5609ee1ef53a0f137bfc52f820c77730b87b48ed2222410"
+      },
+      "preserve_source_bytes": true,
+      "actual_model": null,
+      "status": "FUTURE_DEV_INPUT_SCOPE_FOR_ROOT_REVIEW",
+      "producer_input_scope": "original source plus explicit typed interface receipt; official reference/coordinates kept in curator evidence",
+      "P_N_L": "NOT_RUN; no producer/native/readability support inferred from admission",
+      "language": "SGAnalog uppercase flattened SPICE-like literal source; preserve case and continuations",
+      "ground": "GND/VGND/VSS are source names, not implicitly node0",
+      "upstream_repo": "bhagwat-rahul/ttsky-bci-low-noise-amp",
+      "upstream_commit": "480bfbf178211468437f30e3bbd3d56b87937adc",
+      "terminal_schema": "Actual pinned same-master Xschem symbols: MOS D/G/S/B; cap c0/c1; independent V ordered +/-. Keep X invocation categories and masters.",
+      "symbol_library": "StefanSchippers/xschem_sky130@2bfd7d654e12492d47986b78e68bb770e633b5da; author exact symbol-library revision unspecified",
+      "symbol_version_difference": "Pinned symbol format adds m=@mult or m=@MF even when absent from released flat source. No default injection or exact native-reproduction claim.",
+      "attributes": "All literal geometry/nf/m/mult/terminal expressions remain in accounting; model tokens not scalar values.",
+      "formal_scope": "*.IPIN/*.OPIN/*.IOPIN are comments in released flat deck, not declared .SUBCKT formals; hierarchy scopes preserved as original comments and native symbol definitions",
+      "hierarchy": {
+        "depth": 1,
+        "top_instance_count": 7,
+        "expanded_leaf_count": 14,
+        "distinct_nontrivial_child_definitions": 3,
+        "child_instances": 4
+      },
+      "typed_terminal_count": 50,
+      "Q": "MODEL_DEFINITIONS_AND_BENCH_NOT_PROVIDED",
+      "dependencies": [],
+      "original_bench": [],
+      "native_resources": [
+        {
+          "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/upstream/SG/01/xschem/bias_gen.sch",
+          "bytes": 1122,
+          "sha256": "b523e470ca73f31255a09270703c12a2556f6ad77d056877b97a5ef03b4fc569"
+        },
+        {
+          "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/upstream/SG/01/xschem/bias_gen.sym",
+          "bytes": 542,
+          "sha256": "2b49f59c166cbc2ec640c6c631cde5084f3ed675fa1ba6afaa928a78bc20a620"
+        },
+        {
+          "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/upstream/SG/01/xschem/eeg_lna_top.sch",
+          "bytes": 1824,
+          "sha256": "55e5dcec89785e53642f7e0c1986af857c31521c02e32edb1fa0a55ca0df0ba8"
+        },
+        {
+          "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/upstream/SG/01/xschem/ota_5t.sch",
+          "bytes": 2787,
+          "sha256": "01ec477558d9f11d3a95ba65e36dbd120ecef497a8c997d03c52943b426279d7"
+        },
+        {
+          "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/upstream/SG/01/xschem/ota_5t.sym",
+          "bytes": 852,
+          "sha256": "3f6e099095654a1615049291ba40ebea541833fe563acafa20c01643a780c290"
+        },
+        {
+          "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/upstream/SG/01/xschem/pseudo_res_c.sch",
+          "bytes": 1346,
+          "sha256": "3608bf73b0d57e6783f7394f8ff15a5927f8858f991dcf82a4ddfc73dbd317b8"
+        },
+        {
+          "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/upstream/SG/01/xschem/pseudo_res_c.sym",
+          "bytes": 533,
+          "sha256": "dc8496a083f2b2e040f1ced32469054a2edcafbbd4ec0fadb8bfa59111183e49"
+        }
+      ],
+      "native_child_interfaces": [
+        {
+          "symbol": "ota_5t",
+          "ordered_B5_declared_names": [
+            "BIAS_P",
+            "VDPWR",
+            "VIN_P",
+            "VIN_N",
+            "VOUT",
+            "VGND"
+          ],
+          "formals_origin": "Literal symbol B5 declaration order with @pinlist; not fabricated .SUBCKT formal declaration",
+          "instance_overrides": "None on top native child instances"
+        },
+        {
+          "symbol": "pseudo_res_c",
+          "ordered_B5_declared_names": [
+            "VDPWR",
+            "B",
+            "A"
+          ],
+          "formals_origin": "Literal symbol B5 declaration order with @pinlist; not fabricated .SUBCKT formal declaration",
+          "instance_overrides": "None on top native child instances"
+        },
+        {
+          "symbol": "bias_gen",
+          "ordered_B5_declared_names": [
+            "BIAS_P",
+            "VGND",
+            "VDPWR"
+          ],
+          "formals_origin": "Literal symbol B5 declaration order with @pinlist; not fabricated .SUBCKT formal declaration",
+          "instance_overrides": "None on top native child instances"
+        }
+      ]
+    },
+    {
+      "case_id": "SG_DEV_09",
+      "source": {
+        "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/cases/SG/09/circuits/tapeoutcutm__Design-and-Implementation-of-R-2R-Ladder-DAC-__xschem__tb_dac_drive/tb_dac_drive.spice",
+        "bytes": 4250,
+        "sha256": "681d9c15088d745a751178dbf999d66f9ed80719065570c2c9764637fc4eef3d"
+      },
+      "preserve_source_bytes": true,
+      "actual_model": null,
+      "status": "FUTURE_DEV_INPUT_SCOPE_FOR_ROOT_REVIEW",
+      "producer_input_scope": "original source plus explicit typed interface receipt; official reference/coordinates kept in curator evidence",
+      "P_N_L": "NOT_RUN; no producer/native/readability support inferred from admission",
+      "language": "SGAnalog uppercase flattened SPICE-like literal source; preserve case and continuations",
+      "ground": "GND/VGND/VSS are source names, not implicitly node0",
+      "upstream_repo": "tapeoutcutm/Design-and-Implementation-of-R-2R-Ladder-DAC-",
+      "upstream_commit": "13bfb1eaab1bd16a66a6dfcd4db345804ccb1bcd",
+      "terminal_schema": "Actual pinned same-master Xschem symbols: MOS D/G/S/B; cap c0/c1; independent V ordered +/-. Keep X invocation categories and masters.",
+      "symbol_library": "StefanSchippers/xschem_sky130@2bfd7d654e12492d47986b78e68bb770e633b5da; author exact symbol-library revision unspecified",
+      "symbol_version_difference": "Pinned symbol format adds m=@mult or m=@MF even when absent from released flat source. No default injection or exact native-reproduction claim.",
+      "attributes": "All literal geometry/nf/m/mult/terminal expressions remain in accounting; model tokens not scalar values.",
+      "formal_scope": "*.IPIN/*.OPIN/*.IOPIN are comments in released flat deck, not declared .SUBCKT formals; hierarchy scopes preserved as original comments and native symbol definitions",
+      "hierarchy": {
+        "depth": 1,
+        "top_instance_count": 4,
+        "expanded_leaf_count": 13,
+        "distinct_nontrivial_child_definitions": 1,
+        "child_instances": 1
+      },
+      "typed_terminal_count": 46,
+      "Q": "LIB_INCLUDE_CONTEXT_PRESENT_ABSOLUTE_DEPENDENCIES_UNRESOLVED_NOT_RUN",
+      "dependencies": [
+        "/foss/pdks/sky130A/libs.tech/combined/sky130.lib.spice tt",
+        "/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/spice/sky130_fd_sc_hd.spice"
+      ],
+      "original_bench": [
+        ".PARAM MC_MM_SWITCH=0",
+        ".control tran10p100n write tb_dac_drive.raw .endc"
+      ],
+      "native_resources": [
+        {
+          "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/upstream/SG/09/xschem/dac_drive.sch",
+          "bytes": 6930,
+          "sha256": "5b2a635c16868a8ddea5a2d1d680dcbfccd83461330c6ec897461731d593de8c"
+        },
+        {
+          "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/upstream/SG/09/xschem/dac_drive.sym",
+          "bytes": 855,
+          "sha256": "5ca188d476af58fbe8e1424da415ed54372b3f841ef22107a3c553e7b87eb4a4"
+        },
+        {
+          "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/upstream/SG/09/xschem/tb_dac_drive.sch",
+          "bytes": 2056,
+          "sha256": "bc1b6f2a23983de0e0c586d93a9dd9cf31493ec12b72818617069de0931510b9"
+        }
+      ],
+      "native_child_interfaces": [
+        {
+          "symbol": "dac_drive",
+          "ordered_B5_declared_names": [
+            "VAPWR",
+            "VDPWR",
+            "ctrl",
+            "out",
+            "VGND"
+          ],
+          "sim_pinnumber_attrs": [
+            3,
+            2,
+            4,
+            null,
+            1
+          ],
+          "formals_origin": "Preserve both literal B5 order and sim_pinnumber attrs; no renumbering/no native-extraction claim",
+          "instance_overrides": "None on top native x1"
+        }
+      ]
+    },
+    {
+      "case_id": "CI2N_DEV_01",
+      "source": {
+        "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/cases/CI2N/01/validation/golden/012.json",
+        "bytes": 928,
+        "sha256": "197ca850792815425323a9e1b30911afbe1531b72379bf6db1dc6c7b5afd1e08"
+      },
+      "preserve_source_bytes": true,
+      "actual_model": null,
+      "status": "FUTURE_DEV_INPUT_SCOPE_FOR_ROOT_REVIEW",
+      "producer_input_scope": "original source plus explicit typed interface receipt; official reference/coordinates kept in curator evidence",
+      "P_N_L": "NOT_RUN; no producer/native/readability support inferred from admission",
+      "language": "CI2N original JSON only; never fabricate a full SPICE source",
+      "typed_terminal_count": 11,
+      "hierarchy": {
+        "depth": null,
+        "limited_component_count": 5,
+        "expanded_leaf_count": null
+      },
+      "formal_scope": "Only per-component named port dictionaries; no whole-deck formals or hidden pins",
+      "unknown_fields": [
+        "bulk",
+        "models",
+        "values",
+        "geometry",
+        "multiplicity",
+        "amplifier internals where present",
+        "bench",
+        "original publication family"
+      ],
+      "Q": "NOT_PROVIDED",
+      "adapter": "No adapter implemented or executed; limited-field preservation must be proven in later authorized DEV before F1/TEST"
+    },
+    {
+      "case_id": "CI2N_DEV_08",
+      "source": {
+        "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/cases/CI2N/08/validation/golden/080.json",
+        "bytes": 3466,
+        "sha256": "95ffac2fcacebe15938c48d8275f0f790a40627bbed35732a5d8c4c9eb3d2205"
+      },
+      "preserve_source_bytes": true,
+      "actual_model": null,
+      "status": "FUTURE_DEV_INPUT_SCOPE_FOR_ROOT_REVIEW",
+      "producer_input_scope": "original source plus explicit typed interface receipt; official reference/coordinates kept in curator evidence",
+      "P_N_L": "NOT_RUN; no producer/native/readability support inferred from admission",
+      "language": "CI2N original JSON only; never fabricate a full SPICE source",
+      "typed_terminal_count": 49,
+      "hierarchy": {
+        "depth": null,
+        "limited_component_count": 17,
+        "expanded_leaf_count": null
+      },
+      "formal_scope": "Only per-component named port dictionaries; no whole-deck formals or hidden pins",
+      "unknown_fields": [
+        "bulk",
+        "models",
+        "values",
+        "geometry",
+        "multiplicity",
+        "amplifier internals where present",
+        "bench",
+        "original publication family"
+      ],
+      "Q": "NOT_PROVIDED",
+      "adapter": "No adapter implemented or executed; limited-field preservation must be proven in later authorized DEV before F1/TEST"
+    }
+  ],
+  "no_execution_authorization": true
+}

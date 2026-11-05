@@ -1695,17 +1695,29 @@ def _rail_text_clear(inst, sch):
     return True
 
 
-def _refine_device_text(sch):
+def _refine_device_text(sch, *, edge_fallback=False, line_gap_fallback=False,
+                        profile=None, caption_source_xml=None):
     """One bounded, geometry-checked text-only repair pass after routing.
 
     Padding all wire obstacles also blocks legitimate MOS terminal escapes.
     Instead, try vertical text offsets up to 12 px without moving any terminal,
     wire, dot or device. Accept only a strict improvement under unchanged G1-G6,
     counting all scene text so a repair cannot transfer a collision to a port.
+    The explicit R3-only edge_fallback adds finite obstacle-edge proposals after
+    the legacy passes; normal drawing/search callers keep their existing result.
     """
     from dataclasses import replace
-    from .display import check_lines, scene_from_drawio, visual_diagnostics, text_box
+    from .display import (check_lines, scene_from_drawio, visual_diagnostics, text_box,
+                          rect_distance, OWN_MARGIN_PX)
     from .drawio import to_drawio
+    if edge_fallback and line_gap_fallback:
+        raise ValueError("caption fallbacks cannot be combined")
+    if (edge_fallback or line_gap_fallback) and (profile != "r3" or sch.meta.get("profile") == "r2"):
+        raise ValueError("caption fallback requires an explicit R3 profile context")
+    if line_gap_fallback:
+        if sch.meta.get('profile') not in (None,'r3'):
+            raise ValueError("caption fallback requires an explicit R3 profile context")
+        _line_gap_preflight(sch, caption_source_xml)
     scene = scene_from_drawio(to_drawio(sch, writer="object"))
     checks = check_lines(scene)
     def score(cs):
@@ -1801,12 +1813,510 @@ def _refine_device_text(sch):
             fallback.append(record)
             if current == (0, 0):
                 break
+    edges = []
+    if edge_fallback:
+        for iid in sorted(sch.insts):
+            inst = sch.insts[iid]
+            own = checks.get(iid, [])
+            if inst.role != "device" or "\n" not in inst.label or not any(
+                    reason.startswith("G4:") for line in own for reason in line.reasons):
+                continue
+            cell = next((t for t in scene.texts if t.id == iid), None)
+            body = scene.bodies.get(iid)
+            box = text_box(cell) if cell is not None else None
+            if body is None or box is None:
+                continue
+            own_distance = rect_distance(box, body)
+            blockers = sorted((rect_distance(box, b), b, bid) for bid, b in scene.bodies.items()
+                              if bid != iid and rect_distance(box, b) - own_distance < OWN_MARGIN_PX)
+            considered = blockers[:4]
+            original_attrs = dict(inst.attrs)
+            before = current
+            best = None
+            tried = 0
+
+            def edge_acceptable(cs, bound):
+                if not cs.get(iid) or any(line.reasons for line in cs[iid]) or score(cs) >= bound:
+                    return False
+                return all(cid in checks and line.index < len(checks[cid]) and
+                           set(line.reasons).issubset(checks[cid][line.index].reasons)
+                           for cid, lines in cs.items() if cid != iid for line in lines)
+
+            for formula, bid, dx, dy in _obstacle_edge_text_anchors(body, box, considered):
+                tried += 1
+                trial_cell = replace(cell, offset=(cell.offset[0] + dx, cell.offset[1] + dy))
+                trial = replace(scene, texts=[trial_cell if t.id == iid else t for t in scene.texts])
+                bound = best[0] if best is not None else current
+                if not edge_acceptable(check_lines(trial), bound):
+                    continue
+                if dx:
+                    inst.attrs["n2s_label_dx"] = str(float(original_attrs.get("n2s_label_dx", 0)) + dx)
+                if dy:
+                    inst.attrs["n2s_label_dy"] = str(float(original_attrs.get("n2s_label_dy", 0)) + dy)
+                try:
+                    actual_scene = scene_from_drawio(to_drawio(sch, writer="object"))
+                    actual_checks = check_lines(actual_scene)
+                    if edge_acceptable(actual_checks, bound):
+                        best = (score(actual_checks), formula, bid, dx, dy, actual_scene,
+                                actual_checks, dict(inst.attrs))
+                finally:
+                    inst.attrs.clear()
+                    inst.attrs.update(original_attrs)
+                if best is not None and best[0] == (0, 0):
+                    break
+            record = {"cell": iid, "blockers": [
+                {"cell": bid, "box": b, "distance": distance} for distance, b, bid in blockers],
+                "considered_blockers": len(considered), "blockers_capped": len(blockers) > 4,
+                "proposals_checked": tried, "accepted": best is not None, "before": before,
+                "before_issues": [{"line": line.index, "reasons": list(line.reasons)}
+                                  for line in own if line.reasons]}
+            if best is not None:
+                current, formula, bid, dx, dy, scene, checks, accepted_attrs = best
+                inst.attrs.clear()
+                inst.attrs.update(accepted_attrs)
+                record.update(formula=formula, blocker=bid, dx=dx, dy=dy, after=current,
+                              after_issues=[], actual_serialized_scene_checked=True)
+            else:
+                record["after_issues"] = record["before_issues"]
+            edges.append(record)
+            if current == (0, 0):
+                break
     sch.meta["text_refinement"] = {"max_shift": 12, "changes": changes, "final_score": current,
                                     "wire_geometry_changed": False}
     if fallback:
         sch.meta["text_refinement"]["local_max_shift"] = sch.meta["text_refinement"].pop("max_shift")
         sch.meta["text_refinement"]["body_relative_fallback"] = {
             "mode": "finite_body_relative", "max_proposals_per_cell": 24, "cells": fallback}
+    if edges:
+        sch.meta["text_refinement"]["obstacle_edge_fallback"] = {
+            "mode": "finite_obstacle_edges", "max_blockers_per_cell": 4,
+            "max_proposals_per_cell": 32, "cells": edges}
+    if line_gap_fallback:
+        _refine_line_gap_captions(sch)
+
+
+def _line_gap_preflight(sch, source_xml):
+    """Validate original styles before the legacy passes can mutate the scene."""
+    from .display import scene_from_drawio, style_dict, line_boxes
+    from .drawio import read_drawio, to_drawio, _parse_xml
+    from .font_ink import font_provenance
+    if not isinstance(source_xml, str):
+        raise ValueError("line_gap_fallback requires caption_source_xml")
+    source = read_drawio(source_xml, scene=True)
+    if (source.header.get('n2s_version') != '3' or source.header.get('n2s_writer') != 'object' or
+            source.meta.get('mode') != 'n2s' or source.meta.get('pages') != 1 or
+            source.meta.get('unrecognized_cells') or source.meta.get('issues') or
+            sch.meta.get('mode','n2s') != 'n2s'):
+        raise ValueError('line_gap_fallback requires a canonical R3 saved source')
+    if (sch.insts != source.insts or sch.wires != source.wires or sch.dots != source.dots or
+            sch.hports != source.hports or sch.containers != source.containers or
+            sch.header != source.header):
+        raise ValueError('caption_source_xml does not match the actual schematic')
+    original = scene_from_drawio(source_xml)
+    canonical = {t.id:t for t in scene_from_drawio(to_drawio(sch,writer='object')).texts}
+    for element in _parse_xml(source_xml).iter('mxCell'):
+        st = style_dict(element.get('style',''))
+        if element.get('edge') == '1' and (float(st.get('strokeWidth',1)) != 1.6 or
+                st.get('curved','0') != '0' or st.get('rounded','0') != '0'):
+            raise ValueError('unsupported original wire stroke style')
+    for cell in original.texts:
+        known = canonical.get(cell.id)
+        st = style_dict(cell.style)
+        expected = style_dict(known.style) if known else {}
+        if (known is None or line_boxes(cell) != line_boxes(known) or
+                any(st.get(k,default) != expected.get(k,default) for k,default in (
+                    ('fontFamily','Arial'),('fontStyle','0'),('fontColor','#000000'),
+                    ('rotation','0'),('horizontal','1'),('opacity','100'),('textOpacity','100'))) or
+                float(st.get('fontSize',12)) != float(expected.get('fontSize',12))):
+            raise ValueError('unsupported original text rendering style')
+        if cell.role != "device" or len(cell.lines) < 2:
+            continue
+        inst = sch.insts.get(cell.id)
+        plain = re.sub(r"<br\s*/?>", "\n", cell.html, flags=re.I)
+        supported = {'shape','html','strokeWidth','n2s','labelPosition','align',
+                     'verticalLabelPosition','verticalAlign','spacing','flipH','flipV',
+                     'fontSize','fontFamily','fontStyle','fontColor','rotation','horizontal'}
+        if (inst is None or inst.lines() != cell.lines or '<' in plain or '>' in plain or
+                set(st)-supported or
+                st.get('align','center') not in ('left','center','right') or
+                st.get('labelPosition','center') not in ('left','center','right') or
+                st.get('verticalLabelPosition','middle') not in ('top','middle','bottom') or
+                st.get('verticalAlign','middle') not in ('top','middle','bottom') or
+                float(st.get('strokeWidth',1)) != 1.6 or
+                st.get('fontFamily', 'Arial') != 'Arial' or st.get('fontStyle', '0') != '0' or
+                st.get('fontColor', '#000000').lower() not in ('#000000', 'black') or
+                float(st.get('fontSize', 12)) != DEVICE_FONT_PX or
+                float(st.get('rotation', 0)) % 360 or st.get('horizontal', '1') != '1' or
+                not cell.visible or cell.page != 1):
+            raise ValueError("unsupported original caption style or text")
+    try:
+        font_provenance()
+        # Resolve every obstacle's actual glyph and font before legacy passes
+        # can change offsets, including italic net annotations and text cards.
+        _caption_ink_obstacles(sch, None)
+    except Exception as exc:
+        raise ValueError("actual scene glyph/font extents unavailable") from exc
+
+
+def _caption_tokens(value):
+    """Split only whitespace outside complete quotations and bracketed values."""
+    out, current, stack, quote, escaped = [], [], [], None, False
+    close = {'}': '{', ')': '(', ']': '['}
+    for ch in value:
+        if quote:
+            current.append(ch)
+            if escaped:
+                escaped = False
+            elif ch == '\\':
+                escaped = True
+            elif ch == quote:
+                quote = None
+        elif ch in "'\"":
+            quote = ch
+            current.append(ch)
+        elif ch in '{([':
+            stack.append(ch)
+            current.append(ch)
+        elif ch in '})]':
+            if not stack or stack.pop() != close[ch]:
+                return None
+            current.append(ch)
+        elif ch.isspace() and not stack:
+            if current:
+                out.append(''.join(current))
+                current = []
+        else:
+            current.append(ch)
+    if quote or stack or escaped:
+        return None
+    if current:
+        out.append(''.join(current))
+    return out
+
+
+def _caption_layouts(inst, dialect='spice'):
+    from .display import parse_text
+    lines = inst.lines()
+    if not 2 <= len(lines) <= 8:
+        return []
+    layouts = [lines]
+    tokens = _caption_tokens('\n'.join(lines[1:]))
+    first = _caption_tokens(lines[0])
+    if tokens is None or first != [lines[0]]:
+        return layouts
+    unpacked = [lines[0]] + tokens
+    kind = inst.attrs.get('n2s_kind', '')
+    before = parse_text(lines, kind, dialect)
+    after = parse_text(unpacked, kind, dialect)
+    if (unpacked != lines and len(unpacked) <= 8 and not before['errors'] and
+            before == after and _caption_tokens('\n'.join(unpacked[1:])) == tokens):
+        layouts.append(unpacked)
+    return layouts
+
+
+def _minus_y(intervals, low, high):
+    """Subtract a forbidden interval; boundary points never become proposals."""
+    out = []
+    for a, b in intervals:
+        if high <= a or low >= b:
+            out.append((a, b))
+        else:
+            if a < low:
+                out.append((a, low))
+            if high < b:
+                out.append((high, b))
+    return out
+
+
+def _caption_line_geometry(inst):
+    """Estimated line boxes and actual ink relative to whole-box top left."""
+    from .font_ink import line_ink
+    from .display import line_boxes, scene_from_drawio, text_box
+    from .drawio import to_drawio
+    from .schematic import Schematic
+    holder = Schematic('caption', meta={'profile': 'r3'})
+    holder.add(inst)
+    cell = next(t for t in scene_from_drawio(to_drawio(holder, writer='object')).texts if t.id == inst.id)
+    box = text_box(cell)
+    estimated = [(a-box[0], b-box[1], c-box[0], d-box[1]) for a, b, c, d in line_boxes(cell)]
+    ink = []
+    for x, y, literal, anchor in text_lines(inst):
+        # Re-query the actual anchor; CairoSVG's end/middle use text extents,
+        # not the final character advance or the G3 estimator width.
+        a, b, c, d = line_ink(literal, DEVICE_FONT_PX, anchor)
+        ink.append((x+a-box[0], y+b-box[1], x+c-box[0], y+d-box[1]))
+    return cell, box, estimated, ink
+
+
+def _caption_ink_obstacles(sch, target):
+    """Conservative actual SVG stroke/ink envelopes, including the owner."""
+    from .font_ink import line_ink
+    result = []
+    for w in sch.wires:
+        for p, q in zip(w.pts, w.pts[1:]):
+            result.append((min(p[0],q[0])-.8, min(p[1],q[1])-.8,
+                           max(p[0],q[0])+.8, max(p[1],q[1])+.8))
+    for x, y, _ in sch.dots.values():
+        result.append((x-3, y-3, x+3, y+3))
+    for p in sch.hports.values():
+        result.append((p.x-3.5, p.y-3.5, p.x+3.5, p.y+3.5))
+    for inst in sch.insts.values():
+        if inst.role == 'helper':
+            continue
+        if inst.role in TEXT_ROLES and not (inst.role == 'annot' and inst.attrs.get('n2s_annot') == 'net'):
+            a,b,c,d = inst.bbox()
+            # render.to_svg draws this transparent card's border at 0.8px.
+            result.extend([(a-.4,b-.4,c+.4,b+.4),(a-.4,d-.4,c+.4,d+.4),
+                           (a-.4,b-.4,a+.4,d+.4),(c-.4,b-.4,c+.4,d+.4)])
+        def world(p):
+            x,y=p
+            return (inst.x+(inst.sym.w-x if inst.flipH else x),
+                    inst.y+(inst.sym.h-y if inst.flipV else y))
+        for kind,data in inst.sym.prims:
+            if kind in ('line','fill'):
+                pts=[world(p) for p in data]
+                # SVG uses round joins for lines; polygon's default 4x miter
+                # limit with a one-pixel stroke is conservatively enclosed.
+                pad=.8 if kind=='line' else 2
+                result.append((min(p[0] for p in pts)-pad,min(p[1] for p in pts)-pad,
+                               max(p[0] for p in pts)+pad,max(p[1] for p in pts)+pad))
+            elif kind=='circle':
+                x,y,r,_=data
+                x,y=world((x,y))
+                result.append((x-r-.8,y-r-.8,x+r+.8,y+r+.8))
+            elif kind=='arcs':
+                for p,q in data:
+                    p,q=world(p),world(q)
+                    r=max(abs(p[0]-q[0]),abs(p[1]-q[1]))/2+.8
+                    result.append((min(p[0],q[0])-r,min(p[1],q[1])-r,
+                                   max(p[0],q[0])+r,max(p[1],q[1])+r))
+            elif kind=='text':
+                x,y,literal,fs=data
+                x,y=world((x,y))
+                a,b,c,d=line_ink(literal,fs,'middle')
+                result.append((x+a,y+fs*.35+b,x+c,y+fs*.35+d))
+            else:
+                raise ValueError('unsupported actual glyph primitive')
+        if inst.id == target:
+            continue
+        fs = 11 if inst.role in ('vdd','gnd','vneg','body') or inst.role in TEXT_ROLES else 12
+        italic = inst.role == 'annot' and inst.attrs.get('n2s_annot') == 'net'
+        if italic:
+            from .net_annotations import FONT_PX
+            fs = FONT_PX
+            positions = [(inst.x, inst.y+.85*1.2*fs, inst.label, 'start')]
+        elif inst.role == 'netlabel':
+            px,py = inst.pin_xy('t')
+            right = (px-inst.x)>inst.sym.w/2 if inst.sym.w else inst.flipH
+            top = (py-inst.y)<inst.sym.h/2 if inst.sym.h else inst.flipV
+            fs = 11
+            positions = [(px+(-3 if right else 3),py+(12 if top else -3),inst.label,'end' if right else 'start')]
+        else:
+            positions = text_lines(inst)
+        for x,y,literal,anchor in positions:
+            if literal:
+                a,b,c,d = line_ink(literal,fs,anchor,italic)
+                result.append((x+a,y+b,x+c,y+d))
+    for c in sch.containers.values():
+        # Transparent frames are strokes, not filled interiors.
+        a,b,d,e = c.x,c.y,c.x+c.w,c.y+c.h
+        result.extend([(a-.5,b-.5,d+.5,b+.5),(a-.5,e-.5,d+.5,e+.5),
+                       (a-.5,b-.5,a+.5,e+.5),(d-.5,b-.5,d+.5,e+.5),
+                       (a-.5,b+19.5,d+.5,b+20.5)])
+        if c.label:
+            x0,y0,x1,y1=line_ink(c.label,11,'middle')
+            result.append(((a+d)/2+x0,b+14+y0,(a+d)/2+x1,b+14+y1))
+    return result
+
+
+def _caption_gap_xs(scene, body, box, ink):
+    """Frozen source-independent gap order, capped before any checks."""
+    width = box[2]-box[0]
+    preferred = 'left' if box[2] <= body[0] else 'right'
+    levels = {}
+    for pl in scene.wires:
+        for p,q in zip(pl,pl[1:]):
+            if p[1] == q[1]:
+                levels.setdefault(p[1],[]).append(sorted((p[0],q[0])))
+    height=box[3]-box[1]
+    levels = sorted(((y,segs) for y,segs in levels.items()
+                     if body[1]-height <= y <= body[3]+height),
+                    key=lambda item:(abs(item[0]-(box[1]+box[3])/2),item[0]))[:4]
+    candidates = []
+    for side in ('left','right'):
+        lo,hi = ((body[0]-40-width,body[0]-width) if side=='left' else (body[2],body[2]+40))
+        near = hi if side=='left' else lo
+        positive = near-1.8-max(0,max(b[2] for b in ink)-width) if side=='left' else near+1.8-min(0,min(b[0] for b in ink))
+        candidates.extend([(side,positive,-1.,-1,-1),(side,box[0],-1.,-1,-1)])
+        for y,segments in levels:
+            merged = []
+            for a,b in sorted(segments):
+                if merged and a <= merged[-1][1]:
+                    merged[-1][1] = max(b,merged[-1][1])
+                else:
+                    merged.append([a,b])
+            # Include the finite owner-neighbourhood boundaries, never an
+            # unbounded external gap masquerading as a measured wire gap.
+            gaps = [(max(lo,a[1]+1.8),min(hi+width,b[0]-1.8))
+                    for a,b in zip(merged,merged[1:]) if a[1]+1.8 < b[0]-1.8]
+            gaps = sorted((g for g in gaps if g[0] < g[1]),key=lambda g:(min(abs(g[0]-near),abs(g[1]-near)),g))[:2]
+            for gi,(a,b) in enumerate(gaps):
+                for li,line in enumerate(ink):
+                    if b-a < line[2]-line[0]:
+                        continue
+                    for x in ((a+b-line[0]-line[2])/2,
+                              b-line[2] if side=='left' else a-line[0]):
+                        candidates.append((side,x,y,gi,li))
+    candidates.sort(key=lambda v:(v[0]!=preferred,abs(v[1]-box[0]),v[2],v[3],v[4],v[1]))
+    out,seen = [],set()
+    for side,x,y,gi,li in candidates:
+        x = round(x,3)
+        g = body[0]-(x+width) if side=='left' else x-body[2]
+        if not 0 <= g <= 40 or (side,x) in seen:
+            continue
+        if side=='left' and x+max(b[2] for b in ink)+1 > body[0]-.8:
+            continue
+        if side=='right' and x+min(b[0] for b in ink)-1 < body[2]+.8:
+            continue
+        seen.add((side,x))
+        out.append((side,x,g))
+        if len(out)==16:
+            break
+    return out
+
+
+def _caption_y_intervals(scene, iid, x, g, width, height, estimated, ink, obstacles, old_top):
+    """Exact whole-box G4 side-region intervals plus conservative ink/G5."""
+    from .display import OWN_MARGIN_PX, COLLISION_TOL_PX, line_boxes
+    body = scene.bodies[iid]
+    intervals = [(body[1]-height,body[3])]
+    for bid,b in scene.bodies.items():
+        if bid == iid:
+            continue
+        dx = max(b[0]-(x+width),x-b[2],0)
+        if dx < g+OWN_MARGIN_PX:
+            q = math.sqrt((g+OWN_MARGIN_PX)**2-dx**2)
+            intervals = _minus_y(intervals,b[1]-height-q,b[3]+q)
+    # G5 retains the estimator and its existing tolerance.
+    boxes = [b for bid,b in scene.bodies.items() if bid!=iid]
+    boxes += [b for t in scene.texts if t.id!=iid for b in (line_boxes(t) or [])]
+    boxes += [(min(p[0],q[0]),min(p[1],q[1]),max(p[0],q[0]),max(p[1],q[1]))
+              for pl in scene.wires for p,q in zip(pl,pl[1:])]
+    for a,b,c,d in estimated:
+        tol = COLLISION_TOL_PX
+        if c-a <= 2*tol or d-b <= 2*tol:
+            continue
+        for ob in boxes:
+            if x+a+tol <= ob[2] and x+c-tol >= ob[0]:
+                intervals = _minus_y(intervals,ob[1]-d+tol,ob[3]-b-tol)
+    for a,b,c,d in ink:
+        for ob in obstacles:
+            if x+a-1 <= ob[2] and x+c+1 >= ob[0]:
+                intervals = _minus_y(intervals,ob[1]-d-1,ob[3]-b+1)
+    if scene.page_bounds:
+        a,b,c,d = scene.page_bounds
+        if x < a or x+width > c:
+            return []
+        intervals = [(max(lo,b),min(hi,d-height)) for lo,hi in intervals]
+    return sorted(((a,b) for a,b in intervals if b-a>.002),
+                  key=lambda v:(-(v[1]-v[0]),abs((v[0]+v[1])/2-old_top),v[0]))[:2]
+
+
+def _caption_ink_clear(x,top,ink,obstacles):
+    return all(x+a-1 >= ob[2] or x+c+1 <= ob[0] or top+b-1 >= ob[3] or top+d+1 <= ob[1]
+               for a,b,c,d in ink for ob in obstacles)
+
+
+def _refine_line_gap_captions(sch):
+    from copy import deepcopy
+    from .display import check_lines, scene_from_drawio, visual_diagnostics
+    from .drawio import to_drawio, _n
+    from .font_ink import font_provenance
+    def score(checks):
+        d = visual_diagnostics(checks)
+        return d['visual_severe'],d['visual_severe']+d['visual_warnings']
+    scene = scene_from_drawio(to_drawio(sch,writer='object'))
+    checks = check_lines(scene)
+    records = []
+    for iid in sorted(sch.insts):
+        inst = sch.insts[iid]
+        if inst.role != 'device' or '\n' not in inst.label or not any(
+                r.startswith('G4:') for line in checks.get(iid,[]) for r in line.reasons):
+            continue
+        original_label,original_attrs = inst.label,dict(inst.attrs)
+        layouts = _caption_layouts(inst, sch.header.get('n2s_dialect', 'spice'))
+        baseline = score(checks)
+        obstacles = _caption_ink_obstacles(sch,iid)
+        accepted,proposals = [],[]
+        for layout_index,lines in enumerate(layouts):
+            trial = deepcopy(inst)
+            trial.label = '\n'.join(lines)
+            cell,box,estimated,ink = _caption_line_geometry(trial)
+            width,height = box[2]-box[0],box[3]-box[1]
+            for side,x,g in _caption_gap_xs(scene,scene.bodies[iid],box,ink):
+                intervals = _caption_y_intervals(scene,iid,x,g,width,height,estimated,ink,obstacles,box[1])
+                for lo,hi in intervals:
+                    top = float(_n((lo+hi)/2))
+                    if not lo < top < hi:
+                        continue
+                    dx,dy = float(_n(x-box[0])),float(_n(top-box[1]))
+                    attrs = dict(original_attrs)
+                    attrs['n2s_label_dx'] = _n(float(attrs.get('n2s_label_dx',0))+dx)
+                    attrs['n2s_label_dy'] = _n(float(attrs.get('n2s_label_dy',0))+dy)
+                    proposal = dict(index=len(proposals),layout=layout_index,side=side,x=x,top=top,
+                                    interval=[lo,hi],dx=dx,dy=dy,accepted=False)
+                    proposals.append(proposal)
+                    inst.label,inst.attrs = trial.label,attrs
+                    try:
+                        actual = scene_from_drawio(to_drawio(sch,writer='object'))
+                        tested = check_lines(actual)
+                        _,actual_box,_,actual_ink = _caption_line_geometry(inst)
+                        safe = _caption_ink_clear(actual_box[0],actual_box[1],actual_ink,obstacles)
+                        others = all(set(line.reasons).issubset(checks[cid][line.index].reasons)
+                                     for cid,ls in tested.items() if cid!=iid for line in ls)
+                        if safe and others and score(tested)<baseline and tested.get(iid) and all(l.ok for l in tested[iid]):
+                            proposal['accepted'] = True
+                            accepted.append((score(tested),layout_index,dx*dx+dy*dy,proposal['index'],
+                                             inst.label,dict(attrs),actual,tested))
+                    finally:
+                        inst.label,inst.attrs = original_label,dict(original_attrs)
+        assert len(proposals)<=64
+        record = dict(cell=iid,layout_count=len(layouts),proposals_checked=len(proposals),
+                      proposals=proposals,accepted=bool(accepted))
+        if accepted:
+            best = min(accepted,key=lambda v:v[:4])
+            _,li,_,pi,inst.label,inst.attrs,scene,checks = best
+            record.update(selected_proposal=pi,selected_layout=li)
+        records.append(record)
+    # Combined scene is rechecked; all acceptance still uses unchanged G1-G6.
+    final_checks = check_lines(scene_from_drawio(to_drawio(sch,writer='object')))
+    sch.meta['text_refinement']['line_gap_fallback'] = dict(
+        mode='finite_line_gaps',max_layouts=2,max_lines=8,max_x_per_layout=16,
+        max_y_per_x=2,max_proposals_per_cell=64,ink_margin=1,
+        font=font_provenance(),cells=records,final_score=score(final_checks))
+    sch.meta['text_refinement']['final_score'] = score(final_checks)
+
+
+def _obstacle_edge_text_anchors(body, box, blockers):
+    """Eight owner-contact/foreign-clearance placements per considered blocker."""
+    from .display import OWN_MARGIN_PX
+    x0, y0, x1, y1 = body
+    width, height = box[2] - box[0], box[3] - box[1]
+    seen = set()
+    for _, (bx0, by0, bx1, by1), bid in blockers:
+        proposals = []
+        for side, x in (("left", x0 - width), ("right", x1)):
+            for clearance, y in (("above", by0 - OWN_MARGIN_PX - height),
+                                 ("below", by1 + OWN_MARGIN_PX)):
+                proposals.append((f"owner_{side}_blocker_{clearance}", x, y))
+        for side, y in (("above", y0 - height), ("below", y1)):
+            for clearance, x in (("left", bx0 - OWN_MARGIN_PX - width),
+                                 ("right", bx1 + OWN_MARGIN_PX)):
+                proposals.append((f"owner_{side}_blocker_{clearance}", x, y))
+        for formula, x, y in proposals:
+            if (x, y) not in seen:
+                seen.add((x, y))
+                yield formula, bid, x - box[0], y - box[1]
 
 
 def _body_text_anchors(body, box):

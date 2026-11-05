@@ -1,0 +1,114 @@
+{
+  "at": "2026-11-05T00:26:40.410169+00:00",
+  "reviewer": "caption_executor",
+  "review_independence": "executor-only",
+  "acceptance_status": "provisional",
+  "source_drawing_sha256": "bfb702a6a48e835511bdae902200272d8fe5a36d4262b8df347e43eeecc935d6",
+  "viewed_actual_files": {
+    "schematic_native.png": "5beaa208599385fbb61da7e93426d1e9fb2de37831639c25b6a269d45329e9f5",
+    "dev_M8_native.png": "7bf605120d8a7276e72a2da76a34ad5cf5dc05e65e11d0e30bcacc84bebbbd52",
+    "dev_M8_enlarged.png": "a2df2a85404888897b1202516fe82c4aa214d98eab77a830f162d772d159e89c",
+    "dev_M10_native.png": "65a8e076b8b16d16a38416ad8f537caebb2f514cc15b4bdc890679a1c8173836",
+    "dev_M10_enlarged.png": "7e5d9c00fb9c1e97ede6222e53d18d57b6586fec8f703bae109ca4bdf79af69f"
+  },
+  "scales": [
+    1,
+    4
+  ],
+  "qualitative_result": "No visible target glyph contact with owner lead, junction, wires or neighbour text in actual native and enlarged views. All names and parameter tokens remain complete.",
+  "M8_note": "The existing horizontal wire passes between lr=120n and nr=1; both glyph rows visibly retain whitespace from the wire. The band remains compact.",
+  "M10_note": "Name and all three parameter rows remain fully visible to the right of the existing vertical wire; no visible touch.",
+  "vector_envelope_measurements": {
+    "dev_M8": [
+      {
+        "literal": "M8",
+        "native_4x_union_ink_box": [
+          1316.184375,
+          304.12,
+          1332.10234375,
+          313.12
+        ],
+        "minimum_conservative_envelope_distance": 16.079999999999984
+      },
+      {
+        "literal": "lr=120n",
+        "native_4x_union_ink_box": [
+          1292.0125,
+          318.52,
+          1332.09453125,
+          327.52
+        ],
+        "minimum_conservative_envelope_distance": 1.6800000000000068
+      },
+      {
+        "literal": "nr=1",
+        "native_4x_union_ink_box": [
+          1307.996875,
+          332.92,
+          1332.03984375,
+          341.92
+        ],
+        "minimum_conservative_envelope_distance": 2.1200000000000045
+      },
+      {
+        "literal": "wr=600n",
+        "native_4x_union_ink_box": [
+          1285.184375,
+          347.32,
+          1332.09453125,
+          356.32
+        ],
+        "minimum_conservative_envelope_distance": 16.519999999999982
+      }
+    ],
+    "dev_M10": [
+      {
+        "literal": "M10",
+        "native_4x_union_ink_box": [
+          1422.748375,
+          254.44,
+          1444.967125,
+          263.44
+        ],
+        "minimum_conservative_envelope_distance": 1.9483749999999418
+      },
+      {
+        "literal": "lr=120n",
+        "native_4x_union_ink_box": [
+          1422.57259375,
+          268.84,
+          1462.654625,
+          277.84
+        ],
+        "minimum_conservative_envelope_distance": 1.7725937499999418
+      },
+      {
+        "literal": "nr=1",
+        "native_4x_union_ink_box": [
+          1422.560875,
+          283.24,
+          1445.85775,
+          292.24
+        ],
+        "minimum_conservative_envelope_distance": 3.0090331945036404
+      },
+      {
+        "literal": "wr=600n",
+        "native_4x_union_ink_box": [
+          1421.74446875,
+          297.64,
+          1468.654625,
+          306.64
+        ],
+        "minimum_conservative_envelope_distance": 16.86646439594634
+      }
+    ]
+  },
+  "measurement_scope": "Same actual saved drawing, exact same-font literal path union at 1x and 4x. These vector distances are not independent raster-pixel measurements and do not prove arbitrary scaling.",
+  "residuals": [
+    "22 crossings unchanged",
+    "output-stack arrangement limitation remains",
+    "source model numerical validation unavailable without explicit original models/testbench"
+  ],
+  "independent_review": "pending; this executor visual receipt does not adopt the artifact"
+}

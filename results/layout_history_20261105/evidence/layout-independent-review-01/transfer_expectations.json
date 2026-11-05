@@ -1,0 +1,35 @@
+{
+  "scope": "Independently authored small synthetic development transfer control; not unseen NSX or foundry/PDK evidence.",
+  "source": "transfer_source.cir",
+  "source_interface": {"source": "inferred", "ports": []},
+  "expected_device_count": 23,
+  "expected_pin_role_count": 88,
+  "expected_terminal_output": "n151",
+  "expected_terminal_output_incidence": [["M320", "d"], ["M321", "d"]],
+  "expected_terminal_gate": "n142",
+  "expected_rails": {"high": "VDD", "low": "0"},
+  "expected_functional_regions": {
+    "reference": ["I392", "R391", "M301"],
+    "driver": ["M302", "M303", "M304", "M305", "M306"],
+    "latch": ["M307", "M308", "M309", "M310", "M311", "M312", "M313"],
+    "terminal_stage": ["M314", "M315", "M316", "M317", "M318", "M319", "M320", "M321"]
+  },
+  "expected_terminal_input_pairs": [["M314", "M315"], ["M318", "M319"]],
+  "expected_latch_cross_pair": ["M309", "M310"],
+  "expected_latch_mirror_links": [["M305", "M307"], ["M306", "M308"]],
+  "expected_cut_nets": ["n131", "n132"],
+  "expected_cut_incidence": {
+    "n131": [["M307", "d"], ["M309", "d"], ["M310", "g"], ["M311", "d"], ["M311", "g"], ["M314", "g"], ["M318", "g"]],
+    "n132": [["M308", "d"], ["M309", "g"], ["M310", "d"], ["M312", "d"], ["M312", "g"], ["M315", "g"], ["M319", "g"]]
+  },
+  "expected_geometry": {
+    "horizontal_order": ["driver", "latch", "terminal_stage"],
+    "adjacent_regions_have_vertical_extent_overlap": true,
+    "one_independent_axis_per_core_region": true,
+    "cut_far_region": "terminal_stage",
+    "output_inverter_inside_terminal_region": ["M320", "M321"]
+  },
+  "distinct_reference_topology": "An independent 8u current source feeds a diode NMOS with a 30k source-degeneration resistor; the gate drives the driver-stage tail. The ALIGN source instead uses a rail-gated PMOS load and a ground-source diode NMOS. This changes device categories, count, source-node structure and reference incidence; it is not a rename-only clone.",
+  "generation_protocol": "After patch freeze and topology preflight only: one first compiled-intent candidate, no search or seed sweep, actual final saved/native checks, retain every failure and do not tune this source.",
+  "numerical_claim": "None. Model cards are explicit generic synthetic diagnostic definitions, unrelated to original ALIGN technology or foundry signoff."
+}

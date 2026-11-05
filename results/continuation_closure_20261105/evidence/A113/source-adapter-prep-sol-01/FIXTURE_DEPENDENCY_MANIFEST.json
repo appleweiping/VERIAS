@@ -1,0 +1,226 @@
+{
+  "created_utc": "2026-11-05T00:09:25.857481+00:00",
+  "status": "READ_ONLY_PREPARATION_AWAIT_ROOT_RELEASE",
+  "fixtures": [
+    {
+      "case_id": "AG_DEV_01",
+      "producer_fixture": {
+        "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/cases/AG/01/Dataset/847/847.cir",
+        "bytes": 157,
+        "sha256": "7cb6ebd2662ef70ce8a57bda5877b1be2a648a9888eb1b91d530887c3f60684c"
+      },
+      "expected_cardinality": {
+        "ordered_terminals": 24
+      },
+      "source_dependency_status": "NOT_PROVIDED",
+      "public_fixture_copy": "NOT_AUTHORIZED_BY_THIS_PREP",
+      "sealed_source_record": {
+        "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/cases/AG/01/Dataset/847/847.cir",
+        "bytes": 157,
+        "sha256": "7cb6ebd2662ef70ce8a57bda5877b1be2a648a9888eb1b91d530887c3f60684c"
+      }
+    },
+    {
+      "case_id": "AG_DEV_02",
+      "producer_fixture": {
+        "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/cases/AG/02/Dataset/1051/1051.cir",
+        "bytes": 545,
+        "sha256": "98e5e721c126dfec65f15ecd344bed7198c12c1eee656a08fbfce5fdff4bde69"
+      },
+      "expected_cardinality": {
+        "ordered_terminals": 68
+      },
+      "source_dependency_status": "NOT_PROVIDED",
+      "public_fixture_copy": "NOT_AUTHORIZED_BY_THIS_PREP",
+      "sealed_source_record": {
+        "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/cases/AG/02/Dataset/1051/1051.cir",
+        "bytes": 545,
+        "sha256": "98e5e721c126dfec65f15ecd344bed7198c12c1eee656a08fbfce5fdff4bde69"
+      }
+    },
+    {
+      "case_id": "MICK_DEV_01",
+      "producer_fixture": {
+        "path": "/workspace/n2s-cloud/continuation/ltspice-coordinate-free-03/rank1.connectivity.json",
+        "bytes": 21128,
+        "sha256": "4c238c6ad191c35aa0b084dfd5f1f10b06c7492b809e3e8e9498f733cb85d4ed"
+      },
+      "expected_cardinality": {
+        "components": 22,
+        "terminals": 51
+      },
+      "source_dependency_status": "BENCH_PRESENT_BUT_ORIGINAL_MODEL_VERSION_UNRESOLVED_AND_NOT_RUN",
+      "public_fixture_copy": "NOT_AUTHORIZED_BY_THIS_PREP",
+      "sealed_source_record": {
+        "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/cases/MICK/01/Logic-circuits/Logic-gates-transistors-BJTs.asc",
+        "bytes": 3914,
+        "sha256": "e079a7cba1d25b832952dd3b400d725eec179a242c6d7793572797fef18b6d23"
+      }
+    },
+    {
+      "case_id": "MICK_DEV_03",
+      "producer_fixture": {
+        "path": "/workspace/n2s-cloud/continuation/ltspice-coordinate-free-03/rank3.connectivity.json",
+        "bytes": 7287,
+        "sha256": "32814712c26688d3781a5604c794bd21dec8673f05aeca32e0a951ebef35b687"
+      },
+      "expected_cardinality": {
+        "components": 6,
+        "terminals": 13
+      },
+      "source_dependency_status": "BENCH_PRESENT_BUT_ORIGINAL_MODEL_VERSION_UNRESOLVED_AND_NOT_RUN",
+      "public_fixture_copy": "NOT_AUTHORIZED_BY_THIS_PREP",
+      "sealed_source_record": {
+        "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/cases/MICK/03/Current limiting circuits/BJT-for-simple-current-regulation.asc",
+        "bytes": 1398,
+        "sha256": "1c231422732a7163593a4c901f4dd3ed1e99abd305ad08094cd4e304fd49e750"
+      }
+    },
+    {
+      "case_id": "SG_DEV_01",
+      "producer_fixture": {
+        "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/cases/SG/01/circuits/bhagwat-rahul__ttsky-bci-low-noise-amp__xschem__eeg_lna_top/eeg_lna_top.spice",
+        "bytes": 4339,
+        "sha256": "4318cebde1360d6bf5609ee1ef53a0f137bfc52f820c77730b87b48ed2222410"
+      },
+      "expected_cardinality": {
+        "ordered_terminals": 50
+      },
+      "source_dependency_status": "MODEL_DEFINITIONS_AND_BENCH_NOT_PROVIDED",
+      "public_fixture_copy": "NOT_AUTHORIZED_BY_THIS_PREP",
+      "sealed_source_record": {
+        "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/cases/SG/01/circuits/bhagwat-rahul__ttsky-bci-low-noise-amp__xschem__eeg_lna_top/eeg_lna_top.spice",
+        "bytes": 4339,
+        "sha256": "4318cebde1360d6bf5609ee1ef53a0f137bfc52f820c77730b87b48ed2222410"
+      }
+    },
+    {
+      "case_id": "SG_DEV_09",
+      "producer_fixture": {
+        "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/cases/SG/09/circuits/tapeoutcutm__Design-and-Implementation-of-R-2R-Ladder-DAC-__xschem__tb_dac_drive/tb_dac_drive.spice",
+        "bytes": 4250,
+        "sha256": "681d9c15088d745a751178dbf999d66f9ed80719065570c2c9764637fc4eef3d"
+      },
+      "expected_cardinality": {
+        "ordered_terminals": 46
+      },
+      "source_dependency_status": "LIB_INCLUDE_CONTEXT_PRESENT_ABSOLUTE_DEPENDENCIES_UNRESOLVED_NOT_RUN",
+      "public_fixture_copy": "NOT_AUTHORIZED_BY_THIS_PREP",
+      "sealed_source_record": {
+        "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/cases/SG/09/circuits/tapeoutcutm__Design-and-Implementation-of-R-2R-Ladder-DAC-__xschem__tb_dac_drive/tb_dac_drive.spice",
+        "bytes": 4250,
+        "sha256": "681d9c15088d745a751178dbf999d66f9ed80719065570c2c9764637fc4eef3d"
+      }
+    },
+    {
+      "case_id": "CI2N_DEV_01",
+      "producer_fixture": {
+        "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/cases/CI2N/01/validation/golden/012.json",
+        "bytes": 928,
+        "sha256": "197ca850792815425323a9e1b30911afbe1531b72379bf6db1dc6c7b5afd1e08"
+      },
+      "expected_cardinality": {
+        "ordered_terminals": 11
+      },
+      "source_dependency_status": "NOT_PROVIDED",
+      "public_fixture_copy": "NOT_AUTHORIZED_BY_THIS_PREP",
+      "sealed_source_record": {
+        "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/cases/CI2N/01/validation/golden/012.json",
+        "bytes": 928,
+        "sha256": "197ca850792815425323a9e1b30911afbe1531b72379bf6db1dc6c7b5afd1e08"
+      }
+    },
+    {
+      "case_id": "CI2N_DEV_08",
+      "producer_fixture": {
+        "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/cases/CI2N/08/validation/golden/080.json",
+        "bytes": 3466,
+        "sha256": "95ffac2fcacebe15938c48d8275f0f790a40627bbed35732a5d8c4c9eb3d2205"
+      },
+      "expected_cardinality": {
+        "ordered_terminals": 49
+      },
+      "source_dependency_status": "NOT_PROVIDED",
+      "public_fixture_copy": "NOT_AUTHORIZED_BY_THIS_PREP",
+      "sealed_source_record": {
+        "path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/cases/CI2N/08/validation/golden/080.json",
+        "bytes": 3466,
+        "sha256": "95ffac2fcacebe15938c48d8275f0f790a40627bbed35732a5d8c4c9eb3d2205"
+      }
+    }
+  ],
+  "authority": [
+    {
+      "path": "/workspace/n2s-cloud/continuation/benchmark-curator-resume-01/SEAL.json",
+      "bytes": 3735,
+      "sha256": "edfc4beffe9b160efd090731a0dd8359cf32a3ae434ae7794a567d834350a32f"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/benchmark-curator-resume-01/FUTURE_DEV_INPUT_SCOPES.json",
+      "bytes": 19792,
+      "sha256": "9e751a81ff9b9f32b969df287edaec52c49fea6fe0bc3930bf01fbdd95895889"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/benchmark-curator-resume-01/LICENSE_SCOPES.json",
+      "bytes": 2369,
+      "sha256": "f4a3eb46dcef0bb7c4b17afc4da081a43d484f724a8f6529ffde21b71b2ca18a"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/benchmark-curator-resume-01/INTEGRITY_CHECK.json",
+      "bytes": 12611,
+      "sha256": "4ff85b568e3c2e0c0f7d87fc8ddecbbb0c35b6b365c16671672fdaac357d0407"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/benchmark-curator-resume-01/CASE_LEDGER.json",
+      "bytes": 45452,
+      "sha256": "3c64cacc54a75062a4fe8a0467a35ce96bb1b1abdcd7eb2b746a750ff1fe188f"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/refine-logs/continuation-20261104/SOURCE_ADAPTER_CONTRACT_DESIGN.md",
+      "bytes": 12598,
+      "sha256": "800c22714d8513ac9eadecb3d71b26a16c7a176d93a16819a6a64fcffe6b3996"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/dev-adapter-design-astra-01/DEV_ADAPTER_SUPPORTED_V1_DRAFT.md",
+      "bytes": 26012,
+      "sha256": "3030a02e557d2f9d2ae4dc15152995b83a1a8546ed8956550eb50e2048bf65d3"
+    }
+  ],
+  "existing_interfaces": [
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/netlist.py",
+      "bytes": 116597,
+      "sha256": "7a63c566ee500258ec81666af02b3d67e457be96d5dd11c424c28b3f12dd7508"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/spice/grammar.py",
+      "bytes": 49188,
+      "sha256": "8ad17086cc32cef51a1a97c7218746f1be2c5dfe22df66d4ca1998f6d0b75bf4"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/spice/lexer.py",
+      "bytes": 17004,
+      "sha256": "6f7b9ffb7d800674abf4df9d8a2deb2bbc80b28b8ebd37c2390af6113dfed484"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/spice/ledger.py",
+      "bytes": 6342,
+      "sha256": "21a9b1738e6567ad6db03026556aeb6796b0ca6b2373d700a52a15690f5d6d3b"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/spice/params.py",
+      "bytes": 22603,
+      "sha256": "ded64d19569d94264db7c17c46a1ca2bdb5633aba4d4112589d12c9cd99fdd60"
+    }
+  ],
+  "planned_new_modules": {
+    "/workspace/Netlist2Schematic/src/n2s/source_contract.py": {
+      "existed_at_preparation": false
+    },
+    "/workspace/Netlist2Schematic/src/n2s/source_adapters.py": {
+      "existed_at_preparation": false
+    }
+  },
+  "source_access": "Only existing sealed admitted fixtures and implementation interface text; no reserve/native/simulation/generator",
+  "reviewer_owns": "Independent source-oracle expected tables/tests; no production parser-generated golden"
+}

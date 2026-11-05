@@ -1,0 +1,205 @@
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [ 10%]
+........................................................................ [ 13%]
+........................................................................ [ 16%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 30%]
+........................................................................ [ 33%]
+........................................................................ [ 36%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+...................................................................F.... [ 50%]
+........................................................................ [ 53%]
+........................................................................ [ 56%]
+..........................................................s............. [ 60%]
+...........................................FF........................... [ 63%]
+........................................................................ [ 66%]
+........................................................F............... [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+.................................................................s..s... [ 80%]
+....................s......................................s............ [ 83%]
+........................................................................ [ 86%]
+............................................................s........... [ 90%]
+................ss......................................ssss.........ss. [ 93%]
+............ss.........................sssss............................ [ 96%]
+.................s..ss........ss.ss............ss......................  [100%]
+=================================== FAILURES ===================================
+__ test_final_block_cannot_expand_strict_budget_but_legacy_reports_extension ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0056ef4190>
+
+    def test_final_block_cannot_expand_strict_budget_but_legacy_reports_extension(monkeypatch):
+        import n2s.logic_template as LT
+        monkeypatch.setattr(LT, "glyph_gates", lambda c: ["g1"])
+        pool = NS(selection="review_wired", cands=[1], attempts=[1], budget=UniqueBudget(target=1),
+                  stop_reason="target_reached", t0=123.0, can_attempt=lambda: False)
+        calls = []
+        monkeypatch.setattr(DS, "_block_attempts", lambda *a, **k: calls.append((pool.budget, pool.t0)))
+>       DS._block_final(pool, NS(c=None))
+
+tests/round7/test_merge_search_export.py:184: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+pool = namespace(selection='review_wired', cands=[1], attempts=[1], budget=UniqueBudget(target=1, max_attempts=256, max_secon...l_block_cannot_expand_strict_budget_but_legacy_reports_extension.<locals>.<lambda> at 0x7f0057ba60c0>, block_report=[])
+ctx = namespace(c=None)
+
+    def _block_final(pool, ctx):
+        """Round 6: after the search, the logic-block variant of the two best candidates (their refined placements), so
+        the block convention competes with the final drawings, not only with the first arrangements. At most two more
+        candidates beyond the budget; scored like every other one."""
+        from n2s.logic_template import glyph_gates
+        if glyph_gates(ctx.c) is None:
+            return
+        if pool.selection == "review_wired" or pool.uses_actual():
+            before = len(pool.cands)
+            if pool.can_attempt():
+                _block_attempts(pool, ctx, tag="final")
+            pool.__dict__.setdefault("block_report", []).append({
+                "stage": "final_budget", "profile": pool.selection, "requested_target": pool.budget.target,
+                "effective_target": pool.budget.target, "added": len(pool.cands) - before,
+                "skip_reason": pool.stop_reason if len(pool.cands) == before else None,
+>               **({"direction_frame": pool.direction_frame} if pool.uses_actual() else {})})
+                                                                ^^^^^^^^^^^^^^^^
+E           AttributeError: 'types.SimpleNamespace' object has no attribute 'uses_actual'
+
+probe/m3/designer_search.py:782: AttributeError
+_ test_strict_runner_reuses_arm_builder_and_cli_budget_actual_saved_selection[rules] _
+
+tmp_path = PosixPath('/workspace/n2s-cloud/continuation/final-regression-08/pytest-tmp/test_strict_runner_reuses_arm_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f005c5a9950>
+arm = 'rules'
+
+    @pytest.mark.parametrize("arm", ["rules", "rules+r5+r7"])
+    def test_strict_runner_reuses_arm_builder_and_cli_budget_actual_saved_selection(tmp_path, monkeypatch, arm):
+        from n2s.align_inputs import prepare_pair
+        import r4_run_designer as shared
+        import probe.m3.designer_search as search
+        from scripts.run_align_review import generate_pair
+        source = tmp_path / "source"
+        source.mkdir()
+        (source / "fixture.sp").write_text(".subckt CELL vin vout\nR1 vin vout 1k\nR2 vout 0 2k\n.ends CELL\n")
+        meta = prepare_pair(source, {"id": "fixture", "primary_netlist": "fixture.sp", "images": []},
+                            tmp_path / "prepared", decision={"source_file": "fixture.sp", "top": "CELL",
+                            "scope": "declared_dut", "official_match_status": "unreviewed", "official_match_notes": []})
+        actual_builder, actual_search = shared.build_arm, search.run_designer_method
+        built, calls = [], []
+        def builder(item, requested_arm, seed):
+            result = actual_builder(item, requested_arm, seed)
+            built.append((item["circuit"], requested_arm, result,
+                          [(d.name, dict(d.pins), dict(d.params), d.model) for d in item["circuit"].devices]))
+            return result
+        def searched(ctx, cfg, intent, **kw):
+            calls.append((ctx, cfg, intent, kw))
+            return actual_search(ctx, cfg, intent, **kw)
+        monkeypatch.setattr(shared, "build_arm", builder)
+        monkeypatch.setattr(search, "run_designer_method", searched)
+        monkeypatch.setattr(shared, "FV4", tmp_path / "must_not_read_fixed_twelve")
+        rec = generate_pair(meta, tmp_path / "out", target=1, max_attempts=7, max_seconds=30, arm=arm)
+>       assert rec["generation"]["status"] == "passed", rec
+E       AssertionError: {'id': 'fixture', 'source_preparation': {'schema': 1, 'id': 'fixture', 'source_file': 'fixture.sp', 'top': 'CELL', ...}, 'required_profile': 'saved_structure_and_native_fidelity', 'pipeline_status': 'failed', ...}
+E       assert 'failed' == 'passed'
+E         
+E         - passed
+E         + failed
+
+tests/round7/test_review55_pipeline.py:106: AssertionError
+_ test_strict_runner_reuses_arm_builder_and_cli_budget_actual_saved_selection[rules+r5+r7] _
+
+tmp_path = PosixPath('/workspace/n2s-cloud/continuation/final-regression-08/pytest-tmp/test_strict_runner_reuses_arm_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0057dc7550>
+arm = 'rules+r5+r7'
+
+    @pytest.mark.parametrize("arm", ["rules", "rules+r5+r7"])
+    def test_strict_runner_reuses_arm_builder_and_cli_budget_actual_saved_selection(tmp_path, monkeypatch, arm):
+        from n2s.align_inputs import prepare_pair
+        import r4_run_designer as shared
+        import probe.m3.designer_search as search
+        from scripts.run_align_review import generate_pair
+        source = tmp_path / "source"
+        source.mkdir()
+        (source / "fixture.sp").write_text(".subckt CELL vin vout\nR1 vin vout 1k\nR2 vout 0 2k\n.ends CELL\n")
+        meta = prepare_pair(source, {"id": "fixture", "primary_netlist": "fixture.sp", "images": []},
+                            tmp_path / "prepared", decision={"source_file": "fixture.sp", "top": "CELL",
+                            "scope": "declared_dut", "official_match_status": "unreviewed", "official_match_notes": []})
+        actual_builder, actual_search = shared.build_arm, search.run_designer_method
+        built, calls = [], []
+        def builder(item, requested_arm, seed):
+            result = actual_builder(item, requested_arm, seed)
+            built.append((item["circuit"], requested_arm, result,
+                          [(d.name, dict(d.pins), dict(d.params), d.model) for d in item["circuit"].devices]))
+            return result
+        def searched(ctx, cfg, intent, **kw):
+            calls.append((ctx, cfg, intent, kw))
+            return actual_search(ctx, cfg, intent, **kw)
+        monkeypatch.setattr(shared, "build_arm", builder)
+        monkeypatch.setattr(search, "run_designer_method", searched)
+        monkeypatch.setattr(shared, "FV4", tmp_path / "must_not_read_fixed_twelve")
+        rec = generate_pair(meta, tmp_path / "out", target=1, max_attempts=7, max_seconds=30, arm=arm)
+>       assert rec["generation"]["status"] == "passed", rec
+E       AssertionError: {'id': 'fixture', 'source_preparation': {'schema': 1, 'id': 'fixture', 'source_file': 'fixture.sp', 'top': 'CELL', ...}, 'required_profile': 'saved_structure_and_native_fidelity', 'pipeline_status': 'failed', ...}
+E       assert 'failed' == 'passed'
+E         
+E         - passed
+E         + failed
+
+tests/round7/test_review55_pipeline.py:106: AssertionError
+____________________ test_replicas_in_order_selection_check ____________________
+
+    def test_replicas_in_order_selection_check():
+        """The selection rule's convention check: replica cells in their own x-ranges, left to right in drawing order."""
+        from n2s.designer_fidelity import Layout
+        from probe.m3.designer_search import DesignerPool
+    
+        class Ctx:
+            _r7_replicas = ["S2", "S3"]
+    
+        class Pool:                                       # the attributes the check reads
+            ctx = Ctx()
+    
+            def __init__(self, lay, violations=()):
+                self._lay = {0: lay}
+                self.violations = list(violations)
+    
+            def dco(self, c):
+                return {"details": {"relation_violations": self.violations}}
+    
+        class Cand:
+            idx = 0
+        reps = [("A1", "A2"), ("B1", "B2")]
+        side_by_side = Layout(centers={"a1": (0, 0), "a2": (100, 0), "b1": (200, 0), "b2": (300, 0)})
+        interleaved = Layout(centers={"a1": (0, 0), "a2": (250, 0), "b1": (200, 0), "b2": (300, 0)})
+        reversed_ = Layout(centers={"a1": (200, 0), "a2": (300, 0), "b1": (0, 0), "b2": (100, 0)})
+>       assert DesignerPool.replicas_in_order(Pool(side_by_side), Cand(), reps)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/round7/test_round7_wireline.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_round7_wireline.test_replicas_in_order_selection_check.<locals>.Pool object at 0x7f005770b490>
+c = <test_round7_wireline.test_replicas_in_order_selection_check.<locals>.Cand object at 0x7f005770acd0>
+reps = [('A1', 'A2'), ('B1', 'B2')]
+
+    def replicas_in_order(self, c, reps) -> bool:
+        """Round 7 (R2): every replica cell's devices lie in their own x-range, the ranges left to right in drawing
+        order, in the layout as delivered (after the left / right decision the designer cost uses), and no intent
+        relation that involves a replica stage is violated (the bias block left of the first cell)."""
+        d = self.dco(c)
+        stages = set(getattr(self.ctx, "_r7_replicas", None) or ())
+        if any(r[0] in stages or r[2] in stages for r in (d.get("details") or {}).get("relation_violations", [])):
+            return False
+>       lay = self.accepted_view(c).layout if self.uses_actual() else self.__dict__.get("_lay", {}).get(c.idx)
+                                              ^^^^^^^^^^^^^^^^
+E       AttributeError: 'Pool' object has no attribute 'uses_actual'
+
+probe/m3/designer_search.py:644: AttributeError
+=========================== short test summary info ============================
+FAILED tests/round7/test_merge_search_export.py::test_final_block_cannot_expand_strict_budget_but_legacy_reports_extension
+FAILED tests/round7/test_review55_pipeline.py::test_strict_runner_reuses_arm_builder_and_cli_budget_actual_saved_selection[rules]
+FAILED tests/round7/test_review55_pipeline.py::test_strict_runner_reuses_arm_builder_and_cli_budget_actual_saved_selection[rules+r5+r7]
+FAILED tests/round7/test_round7_wireline.py::test_replicas_in_order_selection_check
+4 failed, 2125 passed, 30 skipped in 612.74s (0:10:12)

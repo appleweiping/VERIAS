@@ -1,0 +1,58 @@
+{
+  "baseline_split_nets": [
+    "n101"
+  ],
+  "enabled_split_nets": [
+    "n101",
+    "n131",
+    "n132"
+  ],
+  "added_split_nets": [
+    "n131",
+    "n132"
+  ],
+  "baseline_arrangements": [
+    "intent_stack",
+    "intent_merge",
+    "intent_flat"
+  ],
+  "enabled_arrangements": [
+    "intent_stack",
+    "intent_flat"
+  ],
+  "baseline_relations": [
+    [
+      "S1",
+      "above",
+      "S3"
+    ],
+    [
+      "S1",
+      "right_of",
+      "S4"
+    ],
+    [
+      "S2",
+      "below",
+      "S1"
+    ]
+  ],
+  "enabled_relations": [
+    [
+      "S1",
+      "right_of",
+      "S4"
+    ],
+    [
+      "S3",
+      "right_of",
+      "S1"
+    ],
+    [
+      "S2",
+      "below",
+      "S1"
+    ]
+  ],
+  "note": "Diagnostic read-only comparison after failed frozen preflight. No source changes, generation or retries."
+}

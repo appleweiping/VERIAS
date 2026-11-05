@@ -1,0 +1,1154 @@
+{
+  "routing_performed": false,
+  "tests": {
+    "final_focused": "102 passed in14.57s",
+    "initial_new_suite": "17passed5failed: test requested nonexistent compile result key specs; replaced with stronger full actual compile-result equality; no production change"
+  },
+  "diff_check": "passed",
+  "source_sha256": {
+    "src/n2s/intent.py": "a7e2cfe56a3465e6225cc0ddc672452150175a550bae2f1679018054c26a1e31",
+    "probe/m3/context.py": "1df2b88d5b69a37e5e5d144174c39e7d73f8d1e20f1a89d40ca3a5474c032d79",
+    "probe/m3/hierarchy.py": "f1bfd3ed352693ebc3ea2c09f946fb87be6a2cb4de2f8b80e2c8567411b79245",
+    "scripts/r4_run_designer.py": "4dbf1ce33c95b90564f7b57fc44a27c5c540f7d42dce3381c2779f43899fb18a",
+    "scripts/run_align_review.py": "29443d5a2c5c24d6ba4e2b3cb0407baa38b92d9718bf5c0dbbc872e6a44c0b5a",
+    "tests/round7/test_complete_gain_stage.py": "34cba6766857925086cea5361373b41825cce8b852c909fd23beea6812be8c82",
+    "tests/round7/fixtures/a108_exposed_dual.cir": "21d476393e714ea96ed8cdfde82c2977aadfd053809e8399ccc7293d5b0af4d0"
+  },
+  "default_controls": {
+    "cdb_tb_single_ended_ota_testbench_2s_ota": "all3arms_identical_to_actual_pre_A106_capture",
+    "cdb_tb_single_ended_ota_testbench_5t_ota": "all3arms_identical_to_actual_pre_A106_capture",
+    "cdb_lfa_comparator_not_clocked": "all3arms_identical_to_actual_pre_A106_capture",
+    "cdb_wl_double_tail_sense_amplifier": "all3arms_identical_to_actual_pre_A106_capture"
+  },
+  "prior_A106_real_result_upgraded": false,
+  "unchanged_vendor_sha256": "64b4a03890b0f73c331f5500ac4fccdb37e8caa88a1018b9888c0f24497d67b9",
+  "frozen_A107_realize_sha256": "95e4e773800efba1b09b8a1caac23ce0025564f8dd998311d726ac081b3cd0a4",
+  "real_RC_preservation_report": {
+    "requested": true,
+    "applied": true,
+    "layout_only": true,
+    "decline_reason": null,
+    "raw_blocks": [
+      {
+        "role": "bias",
+        "devices": [
+          "m4"
+        ]
+      },
+      {
+        "role": "output",
+        "devices": [
+          "m6",
+          "m7",
+          "r0"
+        ]
+      },
+      {
+        "role": "input",
+        "devices": [
+          "m0",
+          "m1",
+          "m2",
+          "m3",
+          "m5"
+        ]
+      }
+    ],
+    "proof": {
+      "output": "vout",
+      "output_incidences": [
+        {
+          "device": "m6",
+          "kind": "nmos",
+          "role": "d"
+        },
+        {
+          "device": "m7",
+          "kind": "pmos",
+          "role": "d"
+        },
+        {
+          "device": "r0",
+          "kind": "res",
+          "role": "n"
+        }
+      ],
+      "input_pair": [
+        "m0",
+        "m1"
+      ],
+      "inputs": [
+        "vn",
+        "vp"
+      ],
+      "gain": "m7",
+      "load": "m6",
+      "reference": "m4",
+      "driver_node": "net3",
+      "bias_node": "ibias",
+      "stages": {
+        "output": "raw_1",
+        "driver": "raw_2"
+      },
+      "stage_devices": {
+        "raw_1": [
+          "m6",
+          "m7",
+          "r0"
+        ],
+        "raw_2": [
+          "m0",
+          "m1",
+          "m2",
+          "m3",
+          "m5"
+        ]
+      },
+      "compensation": {
+        "devices": [
+          {
+            "device": "c0",
+            "kind": "cap",
+            "pins": {
+              "p": "net3",
+              "n": "net2"
+            },
+            "params": {
+              "value": "c0"
+            }
+          },
+          {
+            "device": "r0",
+            "kind": "res",
+            "pins": {
+              "p": "net2",
+              "n": "vout"
+            },
+            "params": {
+              "value": "r0"
+            }
+          }
+        ],
+        "intermediate": "net2"
+      },
+      "device_roles": {
+        "m7": {
+          "pins": {
+            "d": "vout",
+            "g": "net3",
+            "s": "vdd",
+            "b": "vdd"
+          },
+          "model": "pch_lvt",
+          "params": {
+            "l": "m7_l",
+            "w": "'m7_w*1'",
+            "m": "1",
+            "nf": "1"
+          }
+        },
+        "m6": {
+          "pins": {
+            "d": "vout",
+            "g": "ibias",
+            "s": "vss",
+            "b": "vss"
+          },
+          "model": "nch_lvt",
+          "params": {
+            "l": "m6_l",
+            "w": "'m6_w*1'",
+            "m": "1",
+            "nf": "1"
+          }
+        },
+        "m4": {
+          "pins": {
+            "d": "ibias",
+            "g": "ibias",
+            "s": "vss",
+            "b": "vss"
+          },
+          "model": "nch_lvt",
+          "params": {
+            "l": "m4_l",
+            "w": "'m4_w*1'",
+            "m": "1",
+            "nf": "1"
+          }
+        }
+      }
+    },
+    "keep_core": [
+      "m6",
+      "m7",
+      "r0"
+    ],
+    "raw_output_members": [
+      "m6",
+      "m7",
+      "r0"
+    ],
+    "before_members": [
+      [
+        "m6",
+        "m7",
+        "r0"
+      ],
+      [
+        "m0",
+        "m1",
+        "m2",
+        "m3",
+        "m5"
+      ],
+      [
+        "m4"
+      ]
+    ],
+    "final_proof": {
+      "output": "vout",
+      "output_incidences": [
+        {
+          "device": "m6",
+          "kind": "nmos",
+          "role": "d"
+        },
+        {
+          "device": "m7",
+          "kind": "pmos",
+          "role": "d"
+        },
+        {
+          "device": "r0",
+          "kind": "res",
+          "role": "n"
+        }
+      ],
+      "input_pair": [
+        "m0",
+        "m1"
+      ],
+      "inputs": [
+        "vn",
+        "vp"
+      ],
+      "gain": "m7",
+      "load": "m6",
+      "reference": "m4",
+      "driver_node": "net3",
+      "bias_node": "ibias",
+      "stages": {
+        "output": "S1",
+        "driver": "S2"
+      },
+      "stage_devices": {
+        "S1": [
+          "m6",
+          "m7",
+          "r0"
+        ],
+        "S2": [
+          "m0",
+          "m1",
+          "m2",
+          "m3",
+          "m5"
+        ]
+      },
+      "compensation": {
+        "devices": [
+          {
+            "device": "c0",
+            "kind": "cap",
+            "pins": {
+              "p": "net3",
+              "n": "net2"
+            },
+            "params": {
+              "value": "c0"
+            }
+          },
+          {
+            "device": "r0",
+            "kind": "res",
+            "pins": {
+              "p": "net2",
+              "n": "vout"
+            },
+            "params": {
+              "value": "r0"
+            }
+          }
+        ],
+        "intermediate": "net2"
+      },
+      "device_roles": {
+        "m7": {
+          "pins": {
+            "d": "vout",
+            "g": "net3",
+            "s": "vdd",
+            "b": "vdd"
+          },
+          "model": "pch_lvt",
+          "params": {
+            "l": "m7_l",
+            "w": "'m7_w*1'",
+            "m": "1",
+            "nf": "1"
+          }
+        },
+        "m6": {
+          "pins": {
+            "d": "vout",
+            "g": "ibias",
+            "s": "vss",
+            "b": "vss"
+          },
+          "model": "nch_lvt",
+          "params": {
+            "l": "m6_l",
+            "w": "'m6_w*1'",
+            "m": "1",
+            "nf": "1"
+          }
+        },
+        "m4": {
+          "pins": {
+            "d": "ibias",
+            "g": "ibias",
+            "s": "vss",
+            "b": "vss"
+          },
+          "model": "nch_lvt",
+          "params": {
+            "l": "m4_l",
+            "w": "'m4_w*1'",
+            "m": "1",
+            "nf": "1"
+          }
+        }
+      }
+    },
+    "after_members": [
+      [
+        "m6",
+        "m7",
+        "r0"
+      ],
+      [
+        "m0",
+        "m1",
+        "m2",
+        "m3",
+        "m5"
+      ],
+      [
+        "m4"
+      ]
+    ]
+  },
+  "exposed_development_control": {
+    "source_sha256": "21d476393e714ea96ed8cdfde82c2977aadfd053809e8399ccc7293d5b0af4d0",
+    "preservation_report": {
+      "requested": true,
+      "applied": true,
+      "layout_only": true,
+      "decline_reason": null,
+      "raw_blocks": [
+        {
+          "role": "bias",
+          "devices": [
+            "M406"
+          ]
+        },
+        {
+          "role": "output",
+          "devices": [
+            "M407",
+            "M408"
+          ]
+        },
+        {
+          "role": "input",
+          "devices": [
+            "M401",
+            "M402",
+            "M403",
+            "M404",
+            "M405"
+          ]
+        }
+      ],
+      "proof": {
+        "output": "vout",
+        "output_incidences": [
+          {
+            "device": "C409",
+            "kind": "cap",
+            "role": "n"
+          },
+          {
+            "device": "M407",
+            "kind": "nmos",
+            "role": "d"
+          },
+          {
+            "device": "M408",
+            "kind": "pmos",
+            "role": "d"
+          }
+        ],
+        "input_pair": [
+          "M401",
+          "M402"
+        ],
+        "inputs": [
+          "vinn",
+          "vinp"
+        ],
+        "gain": "M407",
+        "load": "M408",
+        "reference": "M406",
+        "driver_node": "n412",
+        "bias_node": "ibias",
+        "stages": {
+          "output": "raw_1",
+          "driver": "raw_2"
+        },
+        "stage_devices": {
+          "raw_1": [
+            "M407",
+            "M408"
+          ],
+          "raw_2": [
+            "M401",
+            "M402",
+            "M403",
+            "M404",
+            "M405"
+          ]
+        },
+        "compensation": {
+          "devices": [
+            {
+              "device": "C409",
+              "kind": "cap",
+              "pins": {
+                "p": "n412",
+                "n": "vout"
+              },
+              "params": {
+                "value": "0.8p"
+              }
+            }
+          ],
+          "intermediate": null
+        },
+        "device_roles": {
+          "M407": {
+            "pins": {
+              "d": "vout",
+              "g": "n412",
+              "s": "vss",
+              "b": "vss"
+            },
+            "model": "NDEV",
+            "params": {
+              "w": "8u",
+              "l": "1u"
+            }
+          },
+          "M408": {
+            "pins": {
+              "d": "vout",
+              "g": "ibias",
+              "s": "vdd",
+              "b": "vdd"
+            },
+            "model": "PDEV",
+            "params": {
+              "w": "6u",
+              "l": "1u"
+            }
+          },
+          "M406": {
+            "pins": {
+              "d": "ibias",
+              "g": "ibias",
+              "s": "vdd",
+              "b": "vdd"
+            },
+            "model": "PDEV",
+            "params": {
+              "w": "3u",
+              "l": "1u"
+            }
+          }
+        }
+      },
+      "keep_core": [
+        "M407",
+        "M408"
+      ],
+      "raw_output_members": [
+        "M407",
+        "M408"
+      ],
+      "before_members": [
+        [
+          "M406"
+        ],
+        [
+          "M401",
+          "M402",
+          "M403",
+          "M404",
+          "M405",
+          "M407",
+          "M408"
+        ]
+      ],
+      "final_proof": {
+        "output": "vout",
+        "output_incidences": [
+          {
+            "device": "C409",
+            "kind": "cap",
+            "role": "n"
+          },
+          {
+            "device": "M407",
+            "kind": "nmos",
+            "role": "d"
+          },
+          {
+            "device": "M408",
+            "kind": "pmos",
+            "role": "d"
+          }
+        ],
+        "input_pair": [
+          "M401",
+          "M402"
+        ],
+        "inputs": [
+          "vinn",
+          "vinp"
+        ],
+        "gain": "M407",
+        "load": "M408",
+        "reference": "M406",
+        "driver_node": "n412",
+        "bias_node": "ibias",
+        "stages": {
+          "output": "S3",
+          "driver": "S2"
+        },
+        "stage_devices": {
+          "S3": [
+            "M407",
+            "M408"
+          ],
+          "S2": [
+            "M401",
+            "M402",
+            "M403",
+            "M404",
+            "M405"
+          ]
+        },
+        "compensation": {
+          "devices": [
+            {
+              "device": "C409",
+              "kind": "cap",
+              "pins": {
+                "p": "n412",
+                "n": "vout"
+              },
+              "params": {
+                "value": "0.8p"
+              }
+            }
+          ],
+          "intermediate": null
+        },
+        "device_roles": {
+          "M407": {
+            "pins": {
+              "d": "vout",
+              "g": "n412",
+              "s": "vss",
+              "b": "vss"
+            },
+            "model": "NDEV",
+            "params": {
+              "w": "8u",
+              "l": "1u"
+            }
+          },
+          "M408": {
+            "pins": {
+              "d": "vout",
+              "g": "ibias",
+              "s": "vdd",
+              "b": "vdd"
+            },
+            "model": "PDEV",
+            "params": {
+              "w": "6u",
+              "l": "1u"
+            }
+          },
+          "M406": {
+            "pins": {
+              "d": "ibias",
+              "g": "ibias",
+              "s": "vdd",
+              "b": "vdd"
+            },
+            "model": "PDEV",
+            "params": {
+              "w": "3u",
+              "l": "1u"
+            }
+          }
+        }
+      },
+      "after_members": [
+        [
+          "M406"
+        ],
+        [
+          "M401",
+          "M402",
+          "M403",
+          "M404",
+          "M405"
+        ],
+        [
+          "M407",
+          "M408"
+        ]
+      ]
+    },
+    "intent": {
+      "aspect_glyph": true,
+      "axis_groups": [
+        [
+          "S2"
+        ],
+        [
+          "S3"
+        ]
+      ],
+      "axis_per_pair": true,
+      "bias_nets": [],
+      "ends_free": false,
+      "flow_rtl": [],
+      "function": "",
+      "ground": [
+        "vss"
+      ],
+      "groups": [
+        {
+          "devices": [
+            "M406"
+          ],
+          "id": "S1",
+          "name": "bias"
+        },
+        {
+          "devices": [
+            "M403",
+            "M401",
+            "M405",
+            "M402",
+            "M404"
+          ],
+          "id": "S2",
+          "name": "input"
+        },
+        {
+          "devices": [
+            "M407",
+            "M408"
+          ],
+          "id": "S3",
+          "name": "output"
+        }
+      ],
+      "label_nets": [],
+      "pair_axis": "vertical",
+      "pairs": [
+        [
+          "M401",
+          "M402"
+        ],
+        [
+          "M404",
+          "M405"
+        ]
+      ],
+      "port_roles": {
+        "ibias": "bias",
+        "vdd": "supply",
+        "vinn": "signal_in",
+        "vinp": "signal_in",
+        "vout": "signal_out",
+        "vss": "ground"
+      },
+      "port_sides": {
+        "vinn": "right",
+        "vinp": "left",
+        "vout": "right"
+      },
+      "quads": [],
+      "references": [
+        [
+          "M406",
+          [
+            "M403",
+            "M408"
+          ]
+        ]
+      ],
+      "relations": [
+        [
+          "S1",
+          "left_of",
+          "S2"
+        ],
+        [
+          "S3",
+          "right_of",
+          "S2"
+        ]
+      ],
+      "repairs": [
+        "a106: compensated common-source stage S3 right of S2"
+      ],
+      "source": "rules",
+      "split_nets": [],
+      "stacks": [
+        [
+          "M401",
+          "M404"
+        ]
+      ],
+      "supply": [
+        "vdd"
+      ]
+    },
+    "compile_report": {
+      "n_blocks": 3,
+      "unclaimed_stages": [],
+      "dropped_relations": [],
+      "arrangements": [
+        "intent_flat"
+      ],
+      "pair_adds": [],
+      "labels": [],
+      "direction_source": "rules"
+    },
+    "hierarchy": {
+      "units": {
+        "S1": {
+          "id": "S1",
+          "devices": [
+            "M406"
+          ],
+          "role": "bias",
+          "sig": [
+            "0850f5f63a85b625"
+          ],
+          "n_core": 1
+        },
+        "S2": {
+          "id": "S2",
+          "devices": [
+            "M403",
+            "M401",
+            "M405",
+            "M402",
+            "M404"
+          ],
+          "role": "input",
+          "sig": [
+            "2e0865d326bd518d",
+            "93a2e69a2e94c506",
+            "9598f85b038e8aef",
+            "d36343abf1a0b1b6",
+            "db1707b563504746"
+          ],
+          "n_core": 5
+        },
+        "S3": {
+          "id": "S3",
+          "devices": [
+            "M407",
+            "M408"
+          ],
+          "role": "output",
+          "sig": [
+            "648ce0a9cf1ea39b",
+            "96dfc6f7bf574451"
+          ],
+          "n_core": 2
+        },
+        "L0": {
+          "id": "L0",
+          "devices": [
+            "M401",
+            "M402"
+          ],
+          "role": "other",
+          "sig": [
+            "0",
+            "lvl",
+            "pmos",
+            "pmos"
+          ],
+          "n_core": 2
+        },
+        "L1": {
+          "id": "L1",
+          "devices": [
+            "M407",
+            "C409",
+            "M403",
+            "M405",
+            "M404"
+          ],
+          "role": "other",
+          "sig": [
+            "1",
+            "cap",
+            "lvl",
+            "nmos",
+            "nmos",
+            "nmos",
+            "pmos"
+          ],
+          "n_core": 4
+        },
+        "L2": {
+          "id": "L2",
+          "devices": [
+            "M406",
+            "M408"
+          ],
+          "role": "other",
+          "sig": [
+            "2",
+            "lvl",
+            "pmos",
+            "pmos"
+          ],
+          "n_core": 2
+        }
+      },
+      "stage_ids": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "relations": [
+        "C409"
+      ],
+      "stage_of": {
+        "M406": "S1",
+        "M403": "S2",
+        "M401": "S2",
+        "M405": "S2",
+        "M402": "S2",
+        "M404": "S2",
+        "M407": "S3",
+        "M408": "S3"
+      },
+      "kind_of": {
+        "M407": "nmos",
+        "C409": "cap",
+        "M403": "pmos",
+        "M401": "pmos",
+        "M406": "pmos",
+        "M405": "nmos",
+        "M408": "pmos",
+        "M402": "pmos",
+        "M404": "nmos"
+      }
+    },
+    "z": {
+      "seeds": [
+        "M401",
+        "M402"
+      ],
+      "seed_rule": "sources+names",
+      "levels": {
+        "M407": 1,
+        "C409": 1,
+        "M403": 1,
+        "M401": 0,
+        "M406": 2,
+        "M405": 1,
+        "M408": 2,
+        "M402": 0,
+        "M404": 1
+      },
+      "sinks": [
+        "M407",
+        "C409",
+        "M408"
+      ],
+      "direction": {
+        "seeds": [
+          "M401",
+          "M402"
+        ],
+        "sinks": [
+          "M407",
+          "C409",
+          "M408"
+        ],
+        "source": "zsrc"
+      },
+      "main_path": [
+        "n412"
+      ],
+      "order": {
+        "M407": 1,
+        "C409": 1,
+        "M403": 1,
+        "M401": 0,
+        "M406": 2,
+        "M405": 1,
+        "M408": 2,
+        "M402": 0,
+        "M404": 1
+      },
+      "ZS": {
+        "partition": [
+          [
+            "S2"
+          ],
+          [
+            "S3"
+          ],
+          [
+            "S1"
+          ]
+        ],
+        "titles": [
+          "input",
+          "output",
+          "bias"
+        ],
+        "order": [
+          0,
+          1,
+          2
+        ],
+        "top": [],
+        "bottom": [],
+        "mirror": [],
+        "satellites": [],
+        "col_mode": "free",
+        "source": "zsrc",
+        "rank": 0,
+        "bsig": [
+          [
+            [
+              "2e0865d326bd518d",
+              "93a2e69a2e94c506",
+              "9598f85b038e8aef",
+              "d36343abf1a0b1b6",
+              "db1707b563504746"
+            ]
+          ],
+          [
+            [
+              "648ce0a9cf1ea39b",
+              "96dfc6f7bf574451"
+            ]
+          ],
+          [
+            [
+              "0850f5f63a85b625"
+            ]
+          ]
+        ]
+      },
+      "ZL": {
+        "partition": [
+          [
+            "L0"
+          ],
+          [
+            "L1"
+          ],
+          [
+            "L2"
+          ]
+        ],
+        "titles": [
+          "input",
+          "input",
+          "bias"
+        ],
+        "order": [
+          0,
+          1,
+          2
+        ],
+        "top": [],
+        "bottom": [],
+        "mirror": [],
+        "satellites": [],
+        "col_mode": "free",
+        "source": "zl",
+        "rank": 0,
+        "bsig": [
+          [
+            [
+              "0",
+              "lvl",
+              "pmos",
+              "pmos"
+            ]
+          ],
+          [
+            [
+              "1",
+              "cap",
+              "lvl",
+              "nmos",
+              "nmos",
+              "nmos",
+              "pmos"
+            ]
+          ],
+          [
+            [
+              "2",
+              "lvl",
+              "pmos",
+              "pmos"
+            ]
+          ]
+        ]
+      },
+      "ZLO": {
+        "partition": [
+          [
+            "S2"
+          ],
+          [
+            "S3"
+          ],
+          [
+            "S1"
+          ]
+        ],
+        "titles": [
+          "input",
+          "output",
+          "bias"
+        ],
+        "order": [
+          0,
+          1,
+          2
+        ],
+        "top": [],
+        "bottom": [],
+        "mirror": [],
+        "satellites": [],
+        "col_mode": "level",
+        "source": "zlo",
+        "rank": 0,
+        "bsig": [
+          [
+            [
+              "2e0865d326bd518d",
+              "93a2e69a2e94c506",
+              "9598f85b038e8aef",
+              "d36343abf1a0b1b6",
+              "db1707b563504746"
+            ]
+          ],
+          [
+            [
+              "648ce0a9cf1ea39b",
+              "96dfc6f7bf574451"
+            ]
+          ],
+          [
+            [
+              "0850f5f63a85b625"
+            ]
+          ]
+        ]
+      },
+      "ZLM": {
+        "partition": [
+          [
+            "L0",
+            "L1",
+            "L2"
+          ]
+        ],
+        "titles": [
+          "input"
+        ],
+        "order": [
+          0
+        ],
+        "top": [],
+        "bottom": [],
+        "mirror": [],
+        "satellites": [],
+        "col_mode": "free",
+        "source": "zlm",
+        "rank": 0,
+        "bsig": [
+          [
+            [
+              "0",
+              "lvl",
+              "pmos",
+              "pmos"
+            ],
+            [
+              "1",
+              "cap",
+              "lvl",
+              "nmos",
+              "nmos",
+              "nmos",
+              "pmos"
+            ],
+            [
+              "2",
+              "lvl",
+              "pmos",
+              "pmos"
+            ]
+          ]
+        ]
+      }
+    },
+    "source_unchanged": true,
+    "count_devices": 9,
+    "count_roles": 34,
+    "formal_ports": [
+      "vinp",
+      "vinn",
+      "vout",
+      "vdd",
+      "vss",
+      "ibias"
+    ]
+  }
+}

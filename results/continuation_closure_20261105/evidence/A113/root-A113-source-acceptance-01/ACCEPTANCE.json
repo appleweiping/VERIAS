@@ -1,0 +1,29 @@
+{
+  "at": "2026-11-05T00:25:21.609760+00:00",
+  "decision": "ACCEPT_A113_PHASE1_SOURCE_CONTRACTS_ONLY",
+  "review": "/workspace/n2s-cloud/continuation/source-oracle-A113-01/FINAL_SOURCE_REVIEW.json",
+  "review_sha256": "09d9ca84c6a936f731349941bdf7001d9c7c2ecbcdf3d81d326bd6f8b786e15c",
+  "preflight_sha256": "5a01cd6fad3321ffdcd20af7e4d469b4908b20b9e6e146c9d65f9bc0e0f2e2df",
+  "root_read": "Complete source contract, source adapter core, correction reports, full independent review; earlier source findings resolved under unchanged golden data",
+  "tests": {
+    "executor_source_and_FE2": 123,
+    "independent": 41
+  },
+  "scope": {
+    "full_sources": 6,
+    "limited_sources": 2,
+    "full_devices": 78,
+    "full_ordered_terminals": 252,
+    "limited_components": 22,
+    "limited_ordered_terminals": 60,
+    "independent_original_ASC_ASY_contacts": 64,
+    "Mick_net_counts": [
+      17,
+      5
+    ]
+  },
+  "no_generation_native_simulation": true,
+  "next": "A115 pure source bridge preparation only until current A110/A111 actual window closes; no reserve expansion",
+  "source_hold": "Common A110 source hold remains active; this acceptance does not release it",
+  "assurance": "same-family/provisional; bounded supported-subset source fidelity, not whole framework correctness"
+}

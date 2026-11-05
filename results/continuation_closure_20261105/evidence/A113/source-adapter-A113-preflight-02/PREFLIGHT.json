@@ -1,0 +1,93 @@
+{
+  "created_utc": "2026-11-05T00:23:43.630687+00:00",
+  "status": "PHASE1_PREFLIGHT02_FROZEN_FOR_ROOT_AND_INDEPENDENT_REVIEW",
+  "previous": {
+    "path": "/workspace/n2s-cloud/continuation/source-adapter-A113-preflight-01/PREFLIGHT.json",
+    "sha256": "3d1e472c26e5b0836b9588d072f51220f73a2b1173fd4b34aa327c04357777c9",
+    "bytes": 4410
+  },
+  "owned_files": [
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/source_contract.py",
+      "sha256": "50987d31b8de85a0f4230cb4b56612b008f8d29b5705ce845fa5e4b564dae938",
+      "bytes": 5771
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/source_adapters.py",
+      "sha256": "12d68007717d7abb564ec9789631ff15b579188e3c0ca2de55d017785abead46",
+      "bytes": 26477
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/tests/round7/test_source_contract_a113.py",
+      "sha256": "cff39d46cceff60da555e39ee9a4e59d80cf4d7c3662ff01cb447f300f31627a",
+      "bytes": 1973
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/tests/round7/test_source_adapters_a113.py",
+      "sha256": "9cbb24c61b9075680d6f733ee07190f086d362d73dedc328bd171c7cb79944db",
+      "bytes": 14184
+    }
+  ],
+  "actual_source_dependencies": [
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/spice/grammar.py",
+      "sha256": "8ad17086cc32cef51a1a97c7218746f1be2c5dfe22df66d4ca1998f6d0b75bf4",
+      "bytes": 49188
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/spice/lexer.py",
+      "sha256": "6f7b9ffb7d800674abf4df9d8a2deb2bbc80b28b8ebd37c2390af6113dfed484",
+      "bytes": 17004
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/spice/ledger.py",
+      "sha256": "21a9b1738e6567ad6db03026556aeb6796b0ca6b2373d700a52a15690f5d6d3b",
+      "bytes": 6342
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/spice/params.py",
+      "sha256": "ded64d19569d94264db7c17c46a1ca2bdb5633aba4d4112589d12c9cd99fdd60",
+      "bytes": 22603
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/spice/numbers.py",
+      "sha256": "bfcbd0ebba35ddc97759d2102cad842550cf9dbd11c6b862777bce6649120c29",
+      "bytes": 11212
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/netlist.py",
+      "sha256": "7a63c566ee500258ec81666af02b3d67e457be96d5dd11c424c28b3f12dd7508",
+      "bytes": 116597
+    }
+  ],
+  "changes": [
+    "DeviceFact and source records carry explicit case_policy; parameter lookup and missing-field detection obey it",
+    "Spectre foo/Foo and W/w remain distinct raw/semantic parameters; no lower-case alias is appended from grammar projection",
+    "Strict Spectre primitive fragment rejects native declarations, hybrid dot-directive declarations, unknown masters and unproved upper-case primitive aliases",
+    "SPICE case-insensitive parameter/model/subckt/formal duplicates rejected; exact original spelling retained",
+    "Each SPICE element receives only global plus current-scope model context; sibling local definitions cannot leak",
+    "Known declared SPICE subckt roles use actual formals, not positional P0/P1 guesses",
+    "LT source Prefix differing from verified stock prefix rejected; unsupported electrical source attributes rejected",
+    "SPICE model type keywords NMOS/PMOS/NPN/PNP normalized only for grammar classification; raw model token/card preserved"
+  ],
+  "verification": {
+    "command": "source scripts/cloud/env.sh; python -m pytest -q tests/round7/test_source_contract_a113.py tests/round7/test_source_adapters_a113.py tests/round3/test_FE2_frontend.py",
+    "result": "123 passed in 1.35s",
+    "scope": "executor source-only controls and existing frontend tests; independent review separate"
+  },
+  "preserved": {
+    "preflight01": true,
+    "independent_golden": "/workspace/n2s-cloud/continuation/source-oracle-A113-01/EXPECTED_FREEZE.json",
+    "grammar_unedited": true
+  },
+  "generation_runs": 0,
+  "native_runs": 0,
+  "simulation_runs": 0,
+  "reserve_access": false,
+  "unrelated_tree_frozen": false,
+  "superseded_preflight02_intermediate": {
+    "path": "/workspace/n2s-cloud/continuation/source-adapter-A113-preflight-02/PREFLIGHT_before_model_type_fix.json",
+    "sha256": "7d5684f7d8d65054534ba7aad2eb65dc5c08bfb675a19d92db6542b48465572e",
+    "reason": "Root final review requested SPICE uppercase model-type semantic normalization before handing off final02"
+  }
+}

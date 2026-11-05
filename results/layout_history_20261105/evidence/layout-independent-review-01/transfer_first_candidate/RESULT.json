@@ -1,0 +1,2372 @@
+{
+  "protocol": {
+    "source_sha256": "61cd32076ef9bcdcfd5fc9f3a48234cd363e34bab38edd880e08eba3d44022f2",
+    "guard_source_sha256": {
+      "src/n2s/intent.py": "e4ac89bf7e7697c712545860667172694a6deae82a58a3357f69ecf02fc8ac05",
+      "scripts/r4_run_designer.py": "af4f76973ebb9d990888735ff27c4256fc6d04c69496355c2a52291d41946168",
+      "scripts/run_align_review.py": "b44c8e8e1f064379a9daf2381285c1072c333b9d7028401bb776ef0bb0af540e",
+      "tests/round7/test_undeclared_terminal_stage.py": "20f567b67d0e01a5e5587f0e79d1e0f8ee1f54a064a99c9e81a6f43c8311c3f5"
+    },
+    "candidate": "first_compiled_intent_once",
+    "seed": 0,
+    "max_attempts": 1,
+    "target_unique": 1,
+    "max_generation_seconds": 180,
+    "routing_heuristic": "bbox",
+    "further_candidates_or_source_tuning_authorized": false,
+    "same_saved_native_and_display_gates": true,
+    "post_selection_body_redraw": false
+  },
+  "source_context": {
+    "requested": true,
+    "applied": true,
+    "layout_only": true,
+    "decline_reason": null,
+    "output_candidates": [
+      {
+        "net": "n151",
+        "incidences": [
+          {
+            "device": "M320",
+            "kind": "nmos",
+            "role": "d"
+          },
+          {
+            "device": "M321",
+            "kind": "pmos",
+            "role": "d"
+          }
+        ]
+      }
+    ],
+    "output": "n151",
+    "output_gate": "n142",
+    "output_devices": {
+      "nmos": "M320",
+      "pmos": "M321"
+    },
+    "rails": {
+      "high": "VDD",
+      "low": "0"
+    },
+    "stages": {
+      "terminal": "S3",
+      "latch": "S1",
+      "driver": "S4"
+    },
+    "stage_devices": {
+      "S3": [
+        "M314",
+        "M315",
+        "M316",
+        "M317",
+        "M318",
+        "M319",
+        "M320",
+        "M321"
+      ],
+      "S1": [
+        "M307",
+        "M308",
+        "M309",
+        "M310",
+        "M311",
+        "M312",
+        "M313"
+      ],
+      "S4": [
+        "M302",
+        "M303",
+        "M304",
+        "M305",
+        "M306"
+      ]
+    },
+    "input_pairs": [
+      [
+        "M314",
+        "M315"
+      ],
+      [
+        "M318",
+        "M319"
+      ]
+    ],
+    "cuts": {
+      "n131": [
+        {
+          "device": "M307",
+          "kind": "pmos",
+          "role": "d"
+        },
+        {
+          "device": "M309",
+          "kind": "nmos",
+          "role": "d"
+        },
+        {
+          "device": "M310",
+          "kind": "nmos",
+          "role": "g"
+        },
+        {
+          "device": "M311",
+          "kind": "nmos",
+          "role": "d"
+        },
+        {
+          "device": "M311",
+          "kind": "nmos",
+          "role": "g"
+        },
+        {
+          "device": "M314",
+          "kind": "nmos",
+          "role": "g"
+        },
+        {
+          "device": "M318",
+          "kind": "pmos",
+          "role": "g"
+        }
+      ],
+      "n132": [
+        {
+          "device": "M308",
+          "kind": "pmos",
+          "role": "d"
+        },
+        {
+          "device": "M309",
+          "kind": "nmos",
+          "role": "g"
+        },
+        {
+          "device": "M310",
+          "kind": "nmos",
+          "role": "d"
+        },
+        {
+          "device": "M312",
+          "kind": "nmos",
+          "role": "d"
+        },
+        {
+          "device": "M312",
+          "kind": "nmos",
+          "role": "g"
+        },
+        {
+          "device": "M315",
+          "kind": "nmos",
+          "role": "g"
+        },
+        {
+          "device": "M319",
+          "kind": "pmos",
+          "role": "g"
+        }
+      ]
+    },
+    "source_context": [
+      {
+        "device": "I392",
+        "kind": "isrc",
+        "pins": {
+          "p": "VDD",
+          "n": "n101"
+        },
+        "model": "None",
+        "params": {
+          "value": "DC 8u"
+        }
+      },
+      {
+        "device": "M301",
+        "kind": "nmos",
+        "pins": {
+          "d": "n101",
+          "g": "n101",
+          "s": "n102",
+          "b": "0"
+        },
+        "model": "NDEV",
+        "params": {
+          "w": "2u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M302",
+        "kind": "nmos",
+        "pins": {
+          "d": "n121",
+          "g": "n111",
+          "s": "n123",
+          "b": "0"
+        },
+        "model": "NDEV",
+        "params": {
+          "w": "4u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M303",
+        "kind": "nmos",
+        "pins": {
+          "d": "n122",
+          "g": "n112",
+          "s": "n123",
+          "b": "0"
+        },
+        "model": "NDEV",
+        "params": {
+          "w": "4u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M304",
+        "kind": "nmos",
+        "pins": {
+          "d": "n123",
+          "g": "n101",
+          "s": "0",
+          "b": "0"
+        },
+        "model": "NDEV",
+        "params": {
+          "w": "5u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M305",
+        "kind": "pmos",
+        "pins": {
+          "d": "n121",
+          "g": "n121",
+          "s": "VDD",
+          "b": "VDD"
+        },
+        "model": "PDEV",
+        "params": {
+          "w": "6u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M306",
+        "kind": "pmos",
+        "pins": {
+          "d": "n122",
+          "g": "n122",
+          "s": "VDD",
+          "b": "VDD"
+        },
+        "model": "PDEV",
+        "params": {
+          "w": "6u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M307",
+        "kind": "pmos",
+        "pins": {
+          "d": "n131",
+          "g": "n121",
+          "s": "VDD",
+          "b": "VDD"
+        },
+        "model": "PDEV",
+        "params": {
+          "w": "6u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M308",
+        "kind": "pmos",
+        "pins": {
+          "d": "n132",
+          "g": "n122",
+          "s": "VDD",
+          "b": "VDD"
+        },
+        "model": "PDEV",
+        "params": {
+          "w": "6u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M309",
+        "kind": "nmos",
+        "pins": {
+          "d": "n131",
+          "g": "n132",
+          "s": "n133",
+          "b": "0"
+        },
+        "model": "NDEV",
+        "params": {
+          "w": "4u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M310",
+        "kind": "nmos",
+        "pins": {
+          "d": "n132",
+          "g": "n131",
+          "s": "n133",
+          "b": "0"
+        },
+        "model": "NDEV",
+        "params": {
+          "w": "4u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M311",
+        "kind": "nmos",
+        "pins": {
+          "d": "n131",
+          "g": "n131",
+          "s": "n133",
+          "b": "0"
+        },
+        "model": "NDEV",
+        "params": {
+          "w": "4u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M312",
+        "kind": "nmos",
+        "pins": {
+          "d": "n132",
+          "g": "n132",
+          "s": "n133",
+          "b": "0"
+        },
+        "model": "NDEV",
+        "params": {
+          "w": "4u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M313",
+        "kind": "nmos",
+        "pins": {
+          "d": "n133",
+          "g": "n133",
+          "s": "0",
+          "b": "0"
+        },
+        "model": "NDEV",
+        "params": {
+          "w": "12u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M314",
+        "kind": "nmos",
+        "pins": {
+          "d": "n141",
+          "g": "n131",
+          "s": "n143",
+          "b": "0"
+        },
+        "model": "NDEV",
+        "params": {
+          "w": "3u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M315",
+        "kind": "nmos",
+        "pins": {
+          "d": "n142",
+          "g": "n132",
+          "s": "n143",
+          "b": "0"
+        },
+        "model": "NDEV",
+        "params": {
+          "w": "3u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M316",
+        "kind": "nmos",
+        "pins": {
+          "d": "n143",
+          "g": "n141",
+          "s": "0",
+          "b": "0"
+        },
+        "model": "NDEV",
+        "params": {
+          "w": "3u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M317",
+        "kind": "pmos",
+        "pins": {
+          "d": "n144",
+          "g": "n141",
+          "s": "VDD",
+          "b": "VDD"
+        },
+        "model": "PDEV",
+        "params": {
+          "w": "5u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M318",
+        "kind": "pmos",
+        "pins": {
+          "d": "n141",
+          "g": "n131",
+          "s": "n144",
+          "b": "n144"
+        },
+        "model": "PDEV",
+        "params": {
+          "w": "5u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M319",
+        "kind": "pmos",
+        "pins": {
+          "d": "n142",
+          "g": "n132",
+          "s": "n144",
+          "b": "n144"
+        },
+        "model": "PDEV",
+        "params": {
+          "w": "5u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M320",
+        "kind": "nmos",
+        "pins": {
+          "d": "n151",
+          "g": "n142",
+          "s": "0",
+          "b": "0"
+        },
+        "model": "NDEV",
+        "params": {
+          "w": "3u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M321",
+        "kind": "pmos",
+        "pins": {
+          "d": "n151",
+          "g": "n142",
+          "s": "VDD",
+          "b": "VDD"
+        },
+        "model": "PDEV",
+        "params": {
+          "w": "5u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "R391",
+        "kind": "res",
+        "pins": {
+          "p": "n102",
+          "n": "0"
+        },
+        "model": "None",
+        "params": {
+          "value": "30k"
+        }
+      }
+    ]
+  },
+  "intent": {
+    "aspect_glyph": true,
+    "axis_groups": [
+      [
+        "S4"
+      ],
+      [
+        "S3"
+      ],
+      [
+        "S1"
+      ]
+    ],
+    "axis_per_pair": true,
+    "bias_nets": [
+      "n101"
+    ],
+    "ends_free": false,
+    "flow_rtl": [],
+    "function": "",
+    "ground": [
+      "0"
+    ],
+    "groups": [
+      {
+        "devices": [
+          "M307",
+          "M308",
+          "M311",
+          "M312",
+          "M309",
+          "M310",
+          "M313"
+        ],
+        "id": "S1",
+        "name": "gain"
+      },
+      {
+        "devices": [
+          "R391",
+          "I392",
+          "M301"
+        ],
+        "id": "S2",
+        "name": "bias"
+      },
+      {
+        "devices": [
+          "M317",
+          "M321",
+          "M316",
+          "M314",
+          "M315",
+          "M318",
+          "M319",
+          "M320"
+        ],
+        "id": "S3",
+        "name": "gain"
+      },
+      {
+        "devices": [
+          "M305",
+          "M306",
+          "M302",
+          "M303",
+          "M304"
+        ],
+        "id": "S4",
+        "name": "input"
+      }
+    ],
+    "label_nets": [],
+    "pair_axis": "vertical",
+    "pairs": [
+      [
+        "M302",
+        "M303"
+      ],
+      [
+        "M305",
+        "M306"
+      ],
+      [
+        "M309",
+        "M310"
+      ],
+      [
+        "M311",
+        "M312"
+      ],
+      [
+        "M314",
+        "M315"
+      ],
+      [
+        "M318",
+        "M319"
+      ]
+    ],
+    "port_roles": {
+      "0": "ground",
+      "VDD": "supply",
+      "n101": "signal_out",
+      "n102": "signal_out",
+      "n111": "other",
+      "n112": "other",
+      "n121": "signal_out",
+      "n122": "signal_out",
+      "n123": "signal_out",
+      "n131": "signal_out",
+      "n132": "signal_out",
+      "n133": "signal_out",
+      "n141": "signal_out",
+      "n142": "signal_out",
+      "n143": "signal_out",
+      "n144": "signal_out",
+      "n151": "signal_out"
+    },
+    "port_sides": {},
+    "quads": [],
+    "references": [],
+    "relations": [
+      [
+        "S1",
+        "right_of",
+        "S4"
+      ],
+      [
+        "S3",
+        "right_of",
+        "S1"
+      ],
+      [
+        "S2",
+        "below",
+        "S1"
+      ]
+    ],
+    "repairs": [
+      "r7: S1 (a latch fed through mirror copies of S4's diode loads) right of S4, own axis",
+      "r7: bias generator S2 joined to the core by name only: drawn below it",
+      "r7: bias voltages joined by name: n101",
+      "r7: side-out stage joined to its driver by name: n131, n132"
+    ],
+    "source": "rules",
+    "split_nets": [
+      "n101",
+      "n131",
+      "n132"
+    ],
+    "stacks": [
+      [
+        "I392",
+        "M301"
+      ],
+      [
+        "M301",
+        "R391"
+      ],
+      [
+        "M305",
+        "M302"
+      ],
+      [
+        "M306",
+        "M303"
+      ],
+      [
+        "M318",
+        "M314"
+      ],
+      [
+        "M319",
+        "M315"
+      ],
+      [
+        "M321",
+        "M320"
+      ]
+    ],
+    "supply": [
+      "VDD"
+    ]
+  },
+  "compile_report": {
+    "n_blocks": 4,
+    "unclaimed_stages": [],
+    "dropped_relations": [],
+    "arrangements": [
+      "intent_stack",
+      "intent_flat"
+    ],
+    "pair_adds": [],
+    "labels": [],
+    "direction_source": "zsrc"
+  },
+  "candidate_source": "intent_stack",
+  "generation_wall_seconds": 2.6029623079957673,
+  "actual_attempts": [
+    {
+      "attempt": 1,
+      "stage": "arr",
+      "source": "intent_stack",
+      "parent": null,
+      "input_key": "('arr', ((('S1',), ('S2',), ('S3',), ('S4',)), (3, 0, 2), (), (1,), (), (), 'free', '4c4116ba4fe9', '4f53cda18c2b', 0), (), 'single')",
+      "labels": [],
+      "proxy_only": false,
+      "placement_hash": "e7174af55c1e1d76",
+      "hard_hash": "4c4116ba4fe9",
+      "soft_hash": "4f53cda18c2b",
+      "pair_edits": [],
+      "seed": 0,
+      "draw_hash": "62d948d427600de1",
+      "verified": true,
+      "J": 13,
+      "effective_labels": [],
+      "requested_effective_labels": [],
+      "visual_severe": 0,
+      "visual_warnings": 0,
+      "status": "unique_evaluated",
+      "candidate": 0,
+      "elapsed": 2.6024927879989264
+    }
+  ],
+  "n_unique": 1,
+  "stop_reason": null,
+  "candidate_metrics": {
+    "X": 7,
+    "Lw": 6,
+    "J": 13,
+    "Jp": 13,
+    "G_nr": 0,
+    "B": 50,
+    "WL": 11710.0,
+    "area": 2354600,
+    "hard": 0,
+    "sym_overlap": 0,
+    "wire_through": 0,
+    "K": 13,
+    "S": 37.0646,
+    "verified": true,
+    "rung": 0,
+    "n_labels": 8,
+    "label_nets": [],
+    "label_rollbacks": [],
+    "visible_full": true,
+    "visual_severe": 0,
+    "visual_warnings": 0,
+    "draw_hash": "62d948d427600de1",
+    "requested_label_nets": [],
+    "realization_label_nets": [],
+    "singleton_named_nets": [
+      "n111",
+      "n112"
+    ],
+    "realization_attempts": [
+      {
+        "attempt_index": 0,
+        "rung": 0,
+        "pitch": [
+          160,
+          140
+        ],
+        "rail_labels": false,
+        "verified": true,
+        "fallback_kind": "wire_routing",
+        "repair_kind": null,
+        "requested_label_nets": [],
+        "attempt_label_nets": [],
+        "realization_label_nets": [],
+        "singleton_named_nets": [
+          "n111",
+          "n112"
+        ],
+        "rejection_issues": [],
+        "route_failed_nets": [],
+        "route_stats": {
+          "n_nets": 20,
+          "initial_crossings": 8,
+          "initial_failed": 0,
+          "round_crossings": [
+            8,
+            7,
+            7,
+            7
+          ],
+          "round_failed": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "best_round": 4,
+          "final_crossings": 7,
+          "final_failed": 0
+        }
+      }
+    ],
+    "selected_realization_attempt": 0,
+    "fallback_kind": "wire_routing",
+    "readback_emitted_label_counts": {
+      "n101": 2,
+      "n111": 1,
+      "n112": 1,
+      "n131": 2,
+      "n132": 2
+    },
+    "float_rails": 0
+  },
+  "candidate_sha256": "62d948d427600de1a062f82c741e179351e00bfd4be0353687fe51e0ad96e28c",
+  "candidate_reverified": true,
+  "presentation": {
+    "presentation_ok": true,
+    "before": {
+      "schema": 3,
+      "n_dev": 23,
+      "n_net": 17,
+      "input_complete": true,
+      "input_audit": "ledger",
+      "exact_topo": true,
+      "exact_topo_nobulk": true,
+      "exact_bound": true,
+      "interface_complete": true,
+      "interface_complete_native": true,
+      "verify_undecided": false,
+      "verify_path": "fast",
+      "verify_ms": 72.13,
+      "ports_source": "inferred",
+      "ports_total": 0,
+      "ports_shown": 0,
+      "ports_bound": 0,
+      "ports_native": 0,
+      "ports_misbound": 0,
+      "ports_missing": "",
+      "rails_total": 2,
+      "rails_shown": 2,
+      "rails_bound": 2,
+      "rails_missing": "",
+      "devices_bound": true,
+      "exact_bound_nets_only": true,
+      "hidden_mismatch": 0,
+      "typed_by_rule": 0,
+      "orbit_size": 1,
+      "orbit_capped": false,
+      "dangling_ends": 0,
+      "unattached_pins": 0,
+      "attr_total": 65,
+      "attr_preserved": 65,
+      "ref_total": 0,
+      "ref_preserved": 0,
+      "ctx_total": 2,
+      "ctx_preserved": 2,
+      "tb_total": 0,
+      "tb_preserved": 0,
+      "expr_total": 0,
+      "expr_preserved": 0,
+      "attr_mismatches": [],
+      "attr_precision": 1.0,
+      "attr_recall": 1.0,
+      "exact_attr": true,
+      "attr_shown": 65,
+      "attr_visible": 65,
+      "text_collisions": 0,
+      "own_violations": 0,
+      "hidden_text": 0,
+      "n_text_lines": 61,
+      "legend_entries": 2,
+      "text_block_area": 23696.6,
+      "visual_severe": 0,
+      "visual_warnings": 0,
+      "visual_details": [],
+      "visible_consistent": true,
+      "lint_clean": true,
+      "refs_resolved": true,
+      "verified": true,
+      "exact_full": true,
+      "visible_full": true,
+      "verify_level": "full",
+      "issues": "",
+      "issue_details": [],
+      "crossings": 7,
+      "collinear_overlaps": 0,
+      "bends": 50,
+      "oblique_segments": 0,
+      "wirelength": 11710.0,
+      "wirelength_per_dev": 509.1304347826087,
+      "area_per_dev": 102373.91304347826,
+      "aspect": 1.5819672131147542,
+      "symbol_overlaps": 0,
+      "wire_through_symbol": 0,
+      "n_labels": 8,
+      "n_dots": 35,
+      "crossings_diffnet": 7,
+      "crossings_same_net": 0,
+      "crossings_rail": 0,
+      "netless_wires": 0,
+      "label_wire_nets": 3,
+      "label_wire_syms": 6,
+      "ged_sim": 100.0,
+      "conn_f1": 1.0,
+      "convention_score": 1.0,
+      "convention_score_max": 1.0,
+      "conv_name_coverage": 1.0,
+      "conv_flow_down": 1.0,
+      "conv_pmos_above_nmos": 1.0,
+      "conv_rail_orientation": 1.0,
+      "conv_symmetry": 1.0,
+      "conv_axis_spread_px": 1440.0,
+      "conv_stack_aligned": 1.0,
+      "conv_signal_flow": null,
+      "convention_score_internal": 1.0,
+      "quotient_ok": null,
+      "transit_crossings": 0,
+      "unported_crossings": 0,
+      "view_ok": null
+    },
+    "after": {
+      "schema": 3,
+      "n_dev": 23,
+      "n_net": 17,
+      "input_complete": true,
+      "input_audit": "ledger",
+      "exact_topo": true,
+      "exact_topo_nobulk": true,
+      "exact_bound": true,
+      "interface_complete": true,
+      "interface_complete_native": true,
+      "verify_undecided": false,
+      "verify_path": "fast",
+      "verify_ms": 9.68,
+      "ports_source": "inferred",
+      "ports_total": 0,
+      "ports_shown": 0,
+      "ports_bound": 0,
+      "ports_native": 0,
+      "ports_misbound": 0,
+      "ports_missing": "",
+      "rails_total": 2,
+      "rails_shown": 2,
+      "rails_bound": 2,
+      "rails_missing": "",
+      "devices_bound": true,
+      "exact_bound_nets_only": true,
+      "hidden_mismatch": 0,
+      "typed_by_rule": 0,
+      "orbit_size": 1,
+      "orbit_capped": false,
+      "dangling_ends": 0,
+      "unattached_pins": 0,
+      "attr_total": 65,
+      "attr_preserved": 65,
+      "ref_total": 0,
+      "ref_preserved": 0,
+      "ctx_total": 2,
+      "ctx_preserved": 2,
+      "tb_total": 0,
+      "tb_preserved": 0,
+      "expr_total": 0,
+      "expr_preserved": 0,
+      "attr_mismatches": [],
+      "attr_precision": 1.0,
+      "attr_recall": 1.0,
+      "exact_attr": true,
+      "attr_shown": 65,
+      "attr_visible": 65,
+      "text_collisions": 0,
+      "own_violations": 0,
+      "hidden_text": 0,
+      "n_text_lines": 72,
+      "legend_entries": 2,
+      "text_block_area": 23696.6,
+      "visual_severe": 0,
+      "visual_warnings": 0,
+      "visual_details": [],
+      "visible_consistent": true,
+      "lint_clean": true,
+      "refs_resolved": true,
+      "verified": true,
+      "exact_full": true,
+      "visible_full": true,
+      "verify_level": "full",
+      "issues": "",
+      "issue_details": [],
+      "crossings": 7,
+      "collinear_overlaps": 0,
+      "bends": 50,
+      "oblique_segments": 0,
+      "wirelength": 11710.0,
+      "wirelength_per_dev": 509.1304347826087,
+      "area_per_dev": 102373.91304347826,
+      "aspect": 1.5819672131147542,
+      "symbol_overlaps": 0,
+      "wire_through_symbol": 0,
+      "n_labels": 17,
+      "n_dots": 35,
+      "crossings_diffnet": 7,
+      "crossings_same_net": 0,
+      "crossings_rail": 0,
+      "netless_wires": 0,
+      "label_wire_nets": 3,
+      "label_wire_syms": 6,
+      "ged_sim": 100.0,
+      "conn_f1": 1.0,
+      "convention_score": 1.0,
+      "convention_score_max": 1.0,
+      "conv_name_coverage": 1.0,
+      "conv_flow_down": 1.0,
+      "conv_pmos_above_nmos": 1.0,
+      "conv_rail_orientation": 1.0,
+      "conv_symmetry": 1.0,
+      "conv_axis_spread_px": 1440.0,
+      "conv_stack_aligned": 1.0,
+      "conv_signal_flow": null,
+      "convention_score_internal": 1.0,
+      "quotient_ok": null,
+      "transit_crossings": 0,
+      "unported_crossings": 0,
+      "view_ok": null
+    },
+    "cleanup": {
+      "changed": [],
+      "skipped": [
+        {
+          "devices": [
+            "M314",
+            "M315"
+          ],
+          "net": "n143",
+          "junction": [
+            1720.0,
+            530.0
+          ],
+          "source_pins": [
+            [
+              1880.0,
+              460.0
+            ],
+            [
+              1560.0,
+              460.0
+            ]
+          ],
+          "wire_indices": [
+            23,
+            24
+          ],
+          "reason": "external_wire_contact"
+        }
+      ],
+      "max_jog": 10.0,
+      "policy": "same-row matched common-source pair, existing pin-to-T polylines, geometric connectivity preserved",
+      "n_changed": 0
+    },
+    "annotation": {
+      "before": {
+        "branches": [
+          {
+            "point": [
+              120.0,
+              150.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n121"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              120.0,
+              180.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n121"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              120.0,
+              310.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n123"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              280.0,
+              790.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n101"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              280.0,
+              870.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n101"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              440.0,
+              60.0
+            ],
+            "degree": 3,
+            "nets": [
+              "VDD"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              440.0,
+              160.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n122"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              490.0,
+              110.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n122"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              760.0,
+              60.0
+            ],
+            "degree": 3,
+            "nets": [
+              "VDD"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              760.0,
+              220.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n132"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              760.0,
+              310.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n133"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              760.0,
+              540.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n133"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              760.0,
+              640.0
+            ],
+            "degree": 3,
+            "nets": [
+              "0"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              820.0,
+              270.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n132"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              830.0,
+              310.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n133"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              870.0,
+              270.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n132"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              920.0,
+              60.0
+            ],
+            "degree": 3,
+            "nets": [
+              "VDD"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              920.0,
+              210.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n131"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              990.0,
+              320.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n132"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1080.0,
+              320.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n133"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1180.0,
+              220.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n131"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1180.0,
+              270.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n131"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1240.0,
+              230.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n131"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1470.0,
+              320.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n142"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1510.0,
+              330.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n132"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1560.0,
+              60.0
+            ],
+            "degree": 3,
+            "nets": [
+              "VDD"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1560.0,
+              230.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n144"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1560.0,
+              320.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n142"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1560.0,
+              640.0
+            ],
+            "degree": 3,
+            "nets": [
+              "0"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1720.0,
+              170.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n144"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1720.0,
+              530.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n143"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1810.0,
+              330.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n141"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1880.0,
+              230.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n144"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1880.0,
+              330.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n141"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1930.0,
+              280.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n131"
+            ],
+            "marked": true
+          }
+        ],
+        "missing": [],
+        "conflicting_contacts": [],
+        "n_branches": 35,
+        "n_dots": 35,
+        "all_branches_marked": true
+      },
+      "after": {
+        "branches": [
+          {
+            "point": [
+              120.0,
+              150.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n121"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              120.0,
+              180.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n121"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              120.0,
+              310.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n123"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              280.0,
+              790.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n101"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              280.0,
+              870.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n101"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              440.0,
+              60.0
+            ],
+            "degree": 3,
+            "nets": [
+              "VDD"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              440.0,
+              160.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n122"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              490.0,
+              110.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n122"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              760.0,
+              60.0
+            ],
+            "degree": 3,
+            "nets": [
+              "VDD"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              760.0,
+              220.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n132"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              760.0,
+              310.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n133"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              760.0,
+              540.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n133"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              760.0,
+              640.0
+            ],
+            "degree": 3,
+            "nets": [
+              "0"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              820.0,
+              270.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n132"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              830.0,
+              310.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n133"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              870.0,
+              270.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n132"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              920.0,
+              60.0
+            ],
+            "degree": 3,
+            "nets": [
+              "VDD"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              920.0,
+              210.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n131"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              990.0,
+              320.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n132"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1080.0,
+              320.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n133"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1180.0,
+              220.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n131"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1180.0,
+              270.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n131"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1240.0,
+              230.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n131"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1470.0,
+              320.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n142"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1510.0,
+              330.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n132"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1560.0,
+              60.0
+            ],
+            "degree": 3,
+            "nets": [
+              "VDD"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1560.0,
+              230.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n144"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1560.0,
+              320.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n142"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1560.0,
+              640.0
+            ],
+            "degree": 3,
+            "nets": [
+              "0"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1720.0,
+              170.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n144"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1720.0,
+              530.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n143"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1810.0,
+              330.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n141"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1880.0,
+              230.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n144"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1880.0,
+              330.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n141"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              1930.0,
+              280.0
+            ],
+            "degree": 3,
+            "nets": [
+              "n131"
+            ],
+            "marked": true
+          }
+        ],
+        "missing": [],
+        "conflicting_contacts": [],
+        "n_branches": 35,
+        "n_dots": 35,
+        "all_branches_marked": true
+      },
+      "added_dots": [],
+      "added_names": [
+        {
+          "net": "0",
+          "point": [
+            760.0,
+            640.0
+          ],
+          "cell": "jname38"
+        },
+        {
+          "net": "n133",
+          "point": [
+            760.0,
+            310.0
+          ],
+          "cell": "jname39"
+        },
+        {
+          "net": "n144",
+          "point": [
+            1560.0,
+            230.0
+          ],
+          "cell": "jname40"
+        },
+        {
+          "net": "n121",
+          "point": [
+            120.0,
+            150.0
+          ],
+          "cell": "jname41"
+        },
+        {
+          "net": "n122",
+          "point": [
+            440.0,
+            160.0
+          ],
+          "cell": "jname42"
+        },
+        {
+          "net": "n141",
+          "point": [
+            1810.0,
+            330.0
+          ],
+          "cell": "jname43"
+        },
+        {
+          "net": "n142",
+          "point": [
+            1470.0,
+            320.0
+          ],
+          "cell": "jname44"
+        },
+        {
+          "net": "n123",
+          "point": [
+            120.0,
+            310.0
+          ],
+          "cell": "jname45"
+        },
+        {
+          "net": "n143",
+          "point": [
+            1720.0,
+            530.0
+          ],
+          "cell": "jname46"
+        }
+      ],
+      "skipped_names": [],
+      "policy": "one existing-name label per unnamed source node with >=3 pins; wires unchanged"
+    },
+    "saved_junction_audit": {
+      "branches": [
+        {
+          "point": [
+            120.0,
+            150.0
+          ],
+          "degree": 3,
+          "nets": [
+            "n121"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            120.0,
+            180.0
+          ],
+          "degree": 3,
+          "nets": [
+            "n121"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            120.0,
+            310.0
+          ],
+          "degree": 3,
+          "nets": [
+            "n123"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            280.0,
+            790.0
+          ],
+          "degree": 3,
+          "nets": [
+            "n101"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            280.0,
+            870.0
+          ],
+          "degree": 3,
+          "nets": [
+            "n101"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            440.0,
+            60.0
+          ],
+          "degree": 3,
+          "nets": [
+            "VDD"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            440.0,
+            160.0
+          ],
+          "degree": 3,
+          "nets": [
+            "n122"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            490.0,
+            110.0
+          ],
+          "degree": 3,
+          "nets": [
+            "n122"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            760.0,
+            60.0
+          ],
+          "degree": 3,
+          "nets": [
+            "VDD"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            760.0,
+            220.0
+          ],
+          "degree": 3,
+          "nets": [
+            "n132"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            760.0,
+            310.0
+          ],
+          "degree": 3,
+          "nets": [
+            "n133"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            760.0,
+            540.0
+          ],
+          "degree": 3,
+          "nets": [
+            "n133"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            760.0,
+            640.0
+          ],
+          "degree": 3,
+          "nets": [
+            "0"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            820.0,
+            270.0
+          ],
+          "degree": 3,
+          "nets": [
+            "n132"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            830.0,
+            310.0
+          ],
+          "degree": 3,
+          "nets": [
+            "n133"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            870.0,
+            270.0
+          ],
+          "degree": 3,
+          "nets": [
+            "n132"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            920.0,
+            60.0
+          ],
+          "degree": 3,
+          "nets": [
+            "VDD"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            920.0,
+            210.0
+          ],
+          "degree": 3,
+          "nets": [
+            "n131"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            990.0,
+            320.0
+          ],
+          "degree": 3,
+          "nets": [
+            "n132"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1080.0,
+            320.0
+          ],
+          "degree": 3,
+          "nets": [
+            "n133"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1180.0,
+            220.0
+          ],
+          "degree": 3,
+          "nets": [
+            "n131"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1180.0,
+            270.0
+          ],
+          "degree": 3,
+          "nets": [
+            "n131"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1240.0,
+            230.0
+          ],
+          "degree": 3,
+          "nets": [
+            "n131"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1470.0,
+            320.0
+          ],
+          "degree": 3,
+          "nets": [
+            "n142"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1510.0,
+            330.0
+          ],
+          "degree": 3,
+          "nets": [
+            "n132"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1560.0,
+            60.0
+          ],
+          "degree": 3,
+          "nets": [
+            "VDD"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1560.0,
+            230.0
+          ],
+          "degree": 3,
+          "nets": [
+            "n144"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1560.0,
+            320.0
+          ],
+          "degree": 3,
+          "nets": [
+            "n142"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1560.0,
+            640.0
+          ],
+          "degree": 3,
+          "nets": [
+            "0"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1720.0,
+            170.0
+          ],
+          "degree": 3,
+          "nets": [
+            "n144"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1720.0,
+            530.0
+          ],
+          "degree": 3,
+          "nets": [
+            "n143"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1810.0,
+            330.0
+          ],
+          "degree": 3,
+          "nets": [
+            "n141"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1880.0,
+            230.0
+          ],
+          "degree": 3,
+          "nets": [
+            "n144"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1880.0,
+            330.0
+          ],
+          "degree": 3,
+          "nets": [
+            "n141"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1930.0,
+            280.0
+          ],
+          "degree": 3,
+          "nets": [
+            "n131"
+          ],
+          "marked": true
+        }
+      ],
+      "missing": [],
+      "conflicting_contacts": [],
+      "n_branches": 35,
+      "n_dots": 35,
+      "all_branches_marked": true
+    },
+    "node_names": {
+      "placed": {
+        "n151": "netname_0",
+        "n102": "netname_1"
+      },
+      "unplaced": [],
+      "skipped_named": 15
+    },
+    "node_name_check": {
+      "lint": {
+        "n": 2,
+        "checked": 2
+      },
+      "errors": []
+    },
+    "output_sha256": "f14cd8a91e6af471c401406273dc9cc821ec2c6aa59b1df5e9dcdd6a40938b90",
+    "metrics_population": "separate display copy; never replaces frozen search scores"
+  },
+  "final_reverified": true,
+  "final_sha256": "f14cd8a91e6af471c401406273dc9cc821ec2c6aa59b1df5e9dcdd6a40938b90",
+  "native_required_passed": true,
+  "native_summary": {
+    "drawing": "passed",
+    "native": "passed",
+    "native_artifact": "passed",
+    "structure": "passed",
+    "name_bound": "passed",
+    "ports": "not_declared",
+    "pin_fidelity": "passed",
+    "inferred_native_boundary": "passed"
+  },
+  "native_pin_fidelity": {
+    "status": "passed",
+    "pins_status": "passed",
+    "attributes_status": "passed",
+    "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+    "devices_compared": 23,
+    "pins_compared": 88,
+    "issues": []
+  },
+  "completed": true,
+  "total_wall_seconds": 4.2401751529978355,
+  "source_bytes_unchanged": true,
+  "code_bytes_unchanged": true
+}

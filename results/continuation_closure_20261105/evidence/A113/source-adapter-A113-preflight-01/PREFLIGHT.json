@@ -1,0 +1,118 @@
+{
+  "created_utc": "2026-11-05T00:19:56.547493+00:00",
+  "status": "PHASE1_PREFLIGHT_FROZEN_FOR_INDEPENDENT_REVIEW",
+  "scope": "SourceFacts/adapters and executor-only controls; no Circuit bridge/native/limited routing/Q integration",
+  "owned_files": [
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/source_contract.py",
+      "sha256": "04d1548ac76bfb07479914390f3c8c6cf8b7395a362a9577fb83b97cfb25c6f0",
+      "bytes": 5091
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/source_adapters.py",
+      "sha256": "5bb18de611ec6dac8c7975e6544b6b49e1115a9b209fb4070270269f58fe5ce2",
+      "bytes": 23322
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/tests/round7/test_source_contract_a113.py",
+      "sha256": "cff39d46cceff60da555e39ee9a4e59d80cf4d7c3662ff01cb447f300f31627a",
+      "bytes": 1973
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/tests/round7/test_source_adapters_a113.py",
+      "sha256": "043637234e582564bbfe50442187a1e3c6e7ab6569b37cd7914504d54f8289fa",
+      "bytes": 9674
+    }
+  ],
+  "actual_source_dependencies": [
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/spice/grammar.py",
+      "sha256": "8ad17086cc32cef51a1a97c7218746f1be2c5dfe22df66d4ca1998f6d0b75bf4",
+      "bytes": 49188
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/spice/lexer.py",
+      "sha256": "6f7b9ffb7d800674abf4df9d8a2deb2bbc80b28b8ebd37c2390af6113dfed484",
+      "bytes": 17004
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/spice/ledger.py",
+      "sha256": "21a9b1738e6567ad6db03026556aeb6796b0ca6b2373d700a52a15690f5d6d3b",
+      "bytes": 6342
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/spice/params.py",
+      "sha256": "ded64d19569d94264db7c17c46a1ca2bdb5633aba4d4112589d12c9cd99fdd60",
+      "bytes": 22603
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/spice/numbers.py",
+      "sha256": "bfcbd0ebba35ddc97759d2102cad842550cf9dbd11c6b862777bce6649120c29",
+      "bytes": 11212
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/netlist.py",
+      "sha256": "7a63c566ee500258ec81666af02b3d67e457be96d5dd11c424c28b3f12dd7508",
+      "bytes": 116597
+    }
+  ],
+  "imports": {
+    "src/n2s/source_contract.py": [
+      "__future__",
+      "dataclasses",
+      "json",
+      "typing"
+    ],
+    "src/n2s/source_adapters.py": [
+      "__future__",
+      "dataclasses",
+      "hashlib",
+      "json",
+      "re",
+      ".source_contract",
+      ".spice"
+    ],
+    "tests/round7/test_source_contract_a113.py": [
+      "dataclasses",
+      "json",
+      "pytest",
+      "n2s.source_contract"
+    ],
+    "tests/round7/test_source_adapters_a113.py": [
+      "hashlib",
+      "json",
+      "os",
+      "pathlib",
+      "pytest",
+      "n2s.source_adapters",
+      "n2s.source_contract"
+    ]
+  },
+  "verification": {
+    "command": "source scripts/cloud/env.sh; python -m pytest -q tests/round7/test_source_contract_a113.py tests/round7/test_source_adapters_a113.py tests/round3/test_FE2_frontend.py",
+    "result": "101 passed in 0.91s",
+    "note": "Time copied from last tool result; all eight external fixtures hash checked; counts/portable controls are executor smoke tests, not independent complete oracle evidence"
+  },
+  "initial_findings": [
+    {
+      "kind": "environment",
+      "result": "system python had no pytest; used existing project .venv via scripts/cloud/env.sh, no installation"
+    },
+    {
+      "kind": "executor_test_error",
+      "result": "First run1failed/100passed: test expected8 lines for a7-line source; corrected test literal expectation, no implementation relaxed"
+    },
+    {
+      "kind": "independent_source_role_finding",
+      "result": "Reviewer found SG V grammar P/N spelling differed from source +/-; adapter changed to explicit+/- role spelling; golden unchanged"
+    }
+  ],
+  "fixture_manifest": "/workspace/n2s-cloud/continuation/source-adapter-prep-sol-01/FIXTURE_DEPENDENCY_MANIFEST.json",
+  "independent_oracle": "/workspace/n2s-cloud/continuation/source-oracle-A113-01/EXPECTED_FREEZE.json",
+  "source_accounting": "Original source retains complete raw bytes; structured statements keep owned line sets or exact JSON component slices; absent relevant fields serialized with reasons",
+  "generation_runs": 0,
+  "native_runs": 0,
+  "simulation_runs": 0,
+  "reserve_access": false,
+  "unrelated_tree_frozen": false
+}

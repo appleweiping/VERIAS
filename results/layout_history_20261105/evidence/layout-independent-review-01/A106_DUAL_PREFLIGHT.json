@@ -1,0 +1,60 @@
+{
+  "passed": false,
+  "checks": {
+    "source_and_interface_unchanged": true,
+    "declared_ordered_boundary": true,
+    "device_count": true,
+    "ordered_role_count": true,
+    "applied": false,
+    "distinct_existing_output_stage": false,
+    "exact_driver_membership": false,
+    "exact_output_membership": false,
+    "requested_gain_load_reference": false,
+    "single_C_relation": true,
+    "side_stage": false,
+    "no_new_named_wire_cuts": true,
+    "default_intent_preserved_on_decline": true,
+    "no_dropped_relations": true
+  },
+  "report": {
+    "requested": true,
+    "applied": false,
+    "layout_only": true,
+    "decline_reason": "requires_distinct_gate_rail_fed_output_stage"
+  },
+  "stages": {
+    "S1": {
+      "role": "bias",
+      "devices": [
+        "M406"
+      ]
+    },
+    "S2": {
+      "role": "input",
+      "devices": [
+        "M407",
+        "M403",
+        "M401",
+        "M405",
+        "M408",
+        "M402",
+        "M404"
+      ]
+    }
+  },
+  "compile_report": {
+    "n_blocks": 2,
+    "unclaimed_stages": [],
+    "dropped_relations": [],
+    "arrangements": [
+      "intent_flat"
+    ],
+    "pair_adds": [],
+    "labels": [],
+    "direction_source": "rules"
+  },
+  "source_sha256": "21d476393e714ea96ed8cdfde82c2977aadfd053809e8399ccc7293d5b0af4d0",
+  "no_generation_performed": true,
+  "no_source_expectation_or_oracle_change": true,
+  "harness_correction": "Initial script accessed absent side-stage attribute after a correctly declined inference; this defensive report writer preserves the original frozen oracle and records its actual unmet checks."
+}

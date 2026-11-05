@@ -1,0 +1,149 @@
+{
+  "original_drawing": "/workspace/n2s-cloud/continuation/layout-A105-pilot-01/output/cdb_lfa_comparator_not_clocked/schematic.drawio",
+  "original_sha256": "4b9ff54b90f2c39cc164ecf14f536a0d39581ed77b5601fe21d1e16d0ce9d3bf",
+  "original_bytes_unchanged": true,
+  "source_interface": {
+    "source": "inferred",
+    "ports": []
+  },
+  "results": [
+    {
+      "name": "unchanged_positive",
+      "expected": true,
+      "actual": true,
+      "checks": {
+        "drawing": "passed",
+        "native": "passed",
+        "native_artifact": "passed",
+        "legacy_graph": "passed",
+        "structure": "passed",
+        "name_bound": "passed",
+        "ports": "not_declared",
+        "pin_fidelity": "passed",
+        "inferred_native_boundary": "passed"
+      }
+    },
+    {
+      "name": "wrong_far_Von",
+      "expected": false,
+      "actual": false,
+      "checks": {
+        "drawing": "failed",
+        "native": "passed",
+        "native_artifact": "passed",
+        "legacy_graph": "failed",
+        "structure": "failed",
+        "name_bound": "failed",
+        "ports": "not_declared",
+        "pin_fidelity": "failed",
+        "inferred_native_boundary": "passed"
+      },
+      "drawing_sha256": "cf566a3a56df1e4b096ef5c01beabd7fc4328e224e750c0b4b60d35012611b42"
+    },
+    {
+      "name": "wrong_far_Vop",
+      "expected": false,
+      "actual": false,
+      "checks": {
+        "drawing": "failed",
+        "native": "passed",
+        "native_artifact": "passed",
+        "legacy_graph": "failed",
+        "structure": "failed",
+        "name_bound": "failed",
+        "ports": "not_declared",
+        "pin_fidelity": "failed",
+        "inferred_native_boundary": "passed"
+      },
+      "drawing_sha256": "749f1392f9e0da2385b7484e68a86e7781c02ff67d049e2c5a3f2e32e618e4e1"
+    },
+    {
+      "name": "deleted_far_wire",
+      "expected": false,
+      "actual": false,
+      "checks": {
+        "drawing": "failed",
+        "native": "passed",
+        "native_artifact": "passed",
+        "legacy_graph": "failed",
+        "structure": "failed",
+        "name_bound": "failed",
+        "ports": "not_declared",
+        "pin_fidelity": "failed",
+        "inferred_native_boundary": "passed"
+      },
+      "drawing_sha256": "8c1439a87909187f6cd6d0ae6f4ba387a670e55d3ae7322f40d2d8fe03fd9c11"
+    },
+    {
+      "name": "swapped_physical_DS",
+      "expected": false,
+      "actual": false,
+      "checks": {
+        "drawing": "failed",
+        "native": "passed",
+        "native_artifact": "passed",
+        "legacy_graph": "failed",
+        "structure": "failed",
+        "name_bound": "failed",
+        "ports": "not_declared",
+        "pin_fidelity": "failed",
+        "inferred_native_boundary": "passed"
+      },
+      "drawing_sha256": "1778aa301159c0fb54e07ab1bbcac3ef77d2cf64a27b96e997ba5b6ea0649d29"
+    },
+    {
+      "name": "changed_source_value",
+      "expected": false,
+      "actual": false,
+      "checks": {
+        "drawing": "failed",
+        "native": "passed",
+        "native_artifact": "passed",
+        "legacy_graph": "failed",
+        "structure": "failed",
+        "name_bound": "passed",
+        "ports": "not_declared",
+        "pin_fidelity": "failed",
+        "inferred_native_boundary": "passed"
+      },
+      "drawing_sha256": "b7891f724512f446ec561f914064dbaa41889f554bd159b0c7836b31c899b831"
+    },
+    {
+      "name": "changed_source_model",
+      "expected": false,
+      "actual": false,
+      "checks": {
+        "drawing": "failed",
+        "native": "passed",
+        "native_artifact": "passed",
+        "legacy_graph": "failed",
+        "structure": "failed",
+        "name_bound": "passed",
+        "ports": "not_declared",
+        "pin_fidelity": "failed",
+        "inferred_native_boundary": "passed"
+      },
+      "drawing_sha256": "5ec233fff71f174f57e1974483e5d8a027fc94f9be9e98a36f694a904538165d"
+    },
+    {
+      "name": "missing_native_typed_terminal",
+      "expected": false,
+      "actual": false,
+      "checks": {
+        "drawing": "not_requested",
+        "native": "passed",
+        "native_artifact": "passed",
+        "legacy_graph": "passed",
+        "structure": "passed",
+        "name_bound": "passed",
+        "ports": "not_declared",
+        "pin_fidelity": "passed",
+        "inferred_native_boundary": "failed"
+      }
+    }
+  ],
+  "all_expected": true,
+  "reported_actual_reviewer_model": null,
+  "review_independence": "same-family",
+  "acceptance_status": "provisional"
+}

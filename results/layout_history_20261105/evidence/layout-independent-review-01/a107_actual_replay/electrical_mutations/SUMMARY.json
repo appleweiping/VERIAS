@@ -1,0 +1,54 @@
+{
+  "derivative_sha256": "1d59da39ef36553c0387474c6c12a3742e222391430d5cf635e6f6e55142df17",
+  "results": [
+    {
+      "mutation": "value",
+      "rejected": true,
+      "checks": {
+        "drawing": "failed",
+        "structure": "failed",
+        "name_bound": "passed",
+        "ports": "not_declared",
+        "pin_fidelity": "failed"
+      }
+    },
+    {
+      "mutation": "model",
+      "rejected": true,
+      "checks": {
+        "drawing": "failed",
+        "structure": "failed",
+        "name_bound": "passed",
+        "ports": "not_declared",
+        "pin_fidelity": "failed"
+      }
+    },
+    {
+      "mutation": "physical_pin",
+      "rejected": true,
+      "checks": {
+        "drawing": "failed",
+        "structure": "failed",
+        "name_bound": "failed",
+        "ports": "not_declared",
+        "pin_fidelity": "failed"
+      }
+    },
+    {
+      "mutation": "typed_port",
+      "rejected": true,
+      "checks": {
+        "structure": "passed",
+        "name_bound": "passed",
+        "ports": "not_declared",
+        "pin_fidelity": "passed",
+        "inferred_native_boundary": "failed"
+      }
+    }
+  ],
+  "all_rejected": true,
+  "derivative_unchanged": true,
+  "reported_actual_reviewer_model": null,
+  "review_independence": "same-family",
+  "acceptance_status": "provisional"
+}

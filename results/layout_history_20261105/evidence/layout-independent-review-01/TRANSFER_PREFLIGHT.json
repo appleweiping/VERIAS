@@ -1,0 +1,4315 @@
+{
+  "checks": {
+    "source_unchanged": true,
+    "interface_inferred_empty": true,
+    "device_count": true,
+    "pin_role_count": true,
+    "applied": true,
+    "unique_output": true,
+    "exact_core_memberships": true,
+    "cuts": false,
+    "no_dropped_relations": true,
+    "one_compiled_arrangement": false,
+    "source_region_order": true,
+    "separate_core_axes": true,
+    "incidence_n131": true,
+    "incidence_n132": true
+  },
+  "passed": false,
+  "generation_performed": false,
+  "source_sha256": "61cd32076ef9bcdcfd5fc9f3a48234cd363e34bab38edd880e08eba3d44022f2",
+  "stage_by_region": {
+    "driver": "S4",
+    "latch": "S1",
+    "terminal_stage": "S3"
+  },
+  "stages": {
+    "S1": {
+      "role": "gain",
+      "devices": [
+        "M307",
+        "M308",
+        "M311",
+        "M312",
+        "M309",
+        "M310",
+        "M313"
+      ]
+    },
+    "S2": {
+      "role": "bias",
+      "devices": [
+        "R391",
+        "I392",
+        "M301"
+      ]
+    },
+    "S3": {
+      "role": "gain",
+      "devices": [
+        "M317",
+        "M321",
+        "M316",
+        "M314",
+        "M315",
+        "M318",
+        "M319",
+        "M320"
+      ]
+    },
+    "S4": {
+      "role": "input",
+      "devices": [
+        "M305",
+        "M306",
+        "M302",
+        "M303",
+        "M304"
+      ]
+    }
+  },
+  "report": {
+    "requested": true,
+    "applied": true,
+    "layout_only": true,
+    "decline_reason": null,
+    "output_candidates": [
+      {
+        "net": "n151",
+        "incidences": [
+          {
+            "device": "M320",
+            "kind": "nmos",
+            "role": "d"
+          },
+          {
+            "device": "M321",
+            "kind": "pmos",
+            "role": "d"
+          }
+        ]
+      }
+    ],
+    "output": "n151",
+    "output_gate": "n142",
+    "output_devices": {
+      "nmos": "M320",
+      "pmos": "M321"
+    },
+    "rails": {
+      "high": "VDD",
+      "low": "0"
+    },
+    "stages": {
+      "terminal": "S3",
+      "latch": "S1",
+      "driver": "S4"
+    },
+    "stage_devices": {
+      "S3": [
+        "M314",
+        "M315",
+        "M316",
+        "M317",
+        "M318",
+        "M319",
+        "M320",
+        "M321"
+      ],
+      "S1": [
+        "M307",
+        "M308",
+        "M309",
+        "M310",
+        "M311",
+        "M312",
+        "M313"
+      ],
+      "S4": [
+        "M302",
+        "M303",
+        "M304",
+        "M305",
+        "M306"
+      ]
+    },
+    "input_pairs": [
+      [
+        "M314",
+        "M315"
+      ],
+      [
+        "M318",
+        "M319"
+      ]
+    ],
+    "cuts": {
+      "n131": [
+        {
+          "device": "M307",
+          "kind": "pmos",
+          "role": "d"
+        },
+        {
+          "device": "M309",
+          "kind": "nmos",
+          "role": "d"
+        },
+        {
+          "device": "M310",
+          "kind": "nmos",
+          "role": "g"
+        },
+        {
+          "device": "M311",
+          "kind": "nmos",
+          "role": "d"
+        },
+        {
+          "device": "M311",
+          "kind": "nmos",
+          "role": "g"
+        },
+        {
+          "device": "M314",
+          "kind": "nmos",
+          "role": "g"
+        },
+        {
+          "device": "M318",
+          "kind": "pmos",
+          "role": "g"
+        }
+      ],
+      "n132": [
+        {
+          "device": "M308",
+          "kind": "pmos",
+          "role": "d"
+        },
+        {
+          "device": "M309",
+          "kind": "nmos",
+          "role": "g"
+        },
+        {
+          "device": "M310",
+          "kind": "nmos",
+          "role": "d"
+        },
+        {
+          "device": "M312",
+          "kind": "nmos",
+          "role": "d"
+        },
+        {
+          "device": "M312",
+          "kind": "nmos",
+          "role": "g"
+        },
+        {
+          "device": "M315",
+          "kind": "nmos",
+          "role": "g"
+        },
+        {
+          "device": "M319",
+          "kind": "pmos",
+          "role": "g"
+        }
+      ]
+    },
+    "source_context": [
+      {
+        "device": "I392",
+        "kind": "isrc",
+        "pins": {
+          "p": "VDD",
+          "n": "n101"
+        },
+        "model": "None",
+        "params": {
+          "value": "DC 8u"
+        }
+      },
+      {
+        "device": "M301",
+        "kind": "nmos",
+        "pins": {
+          "d": "n101",
+          "g": "n101",
+          "s": "n102",
+          "b": "0"
+        },
+        "model": "NDEV",
+        "params": {
+          "w": "2u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M302",
+        "kind": "nmos",
+        "pins": {
+          "d": "n121",
+          "g": "n111",
+          "s": "n123",
+          "b": "0"
+        },
+        "model": "NDEV",
+        "params": {
+          "w": "4u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M303",
+        "kind": "nmos",
+        "pins": {
+          "d": "n122",
+          "g": "n112",
+          "s": "n123",
+          "b": "0"
+        },
+        "model": "NDEV",
+        "params": {
+          "w": "4u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M304",
+        "kind": "nmos",
+        "pins": {
+          "d": "n123",
+          "g": "n101",
+          "s": "0",
+          "b": "0"
+        },
+        "model": "NDEV",
+        "params": {
+          "w": "5u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M305",
+        "kind": "pmos",
+        "pins": {
+          "d": "n121",
+          "g": "n121",
+          "s": "VDD",
+          "b": "VDD"
+        },
+        "model": "PDEV",
+        "params": {
+          "w": "6u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M306",
+        "kind": "pmos",
+        "pins": {
+          "d": "n122",
+          "g": "n122",
+          "s": "VDD",
+          "b": "VDD"
+        },
+        "model": "PDEV",
+        "params": {
+          "w": "6u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M307",
+        "kind": "pmos",
+        "pins": {
+          "d": "n131",
+          "g": "n121",
+          "s": "VDD",
+          "b": "VDD"
+        },
+        "model": "PDEV",
+        "params": {
+          "w": "6u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M308",
+        "kind": "pmos",
+        "pins": {
+          "d": "n132",
+          "g": "n122",
+          "s": "VDD",
+          "b": "VDD"
+        },
+        "model": "PDEV",
+        "params": {
+          "w": "6u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M309",
+        "kind": "nmos",
+        "pins": {
+          "d": "n131",
+          "g": "n132",
+          "s": "n133",
+          "b": "0"
+        },
+        "model": "NDEV",
+        "params": {
+          "w": "4u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M310",
+        "kind": "nmos",
+        "pins": {
+          "d": "n132",
+          "g": "n131",
+          "s": "n133",
+          "b": "0"
+        },
+        "model": "NDEV",
+        "params": {
+          "w": "4u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M311",
+        "kind": "nmos",
+        "pins": {
+          "d": "n131",
+          "g": "n131",
+          "s": "n133",
+          "b": "0"
+        },
+        "model": "NDEV",
+        "params": {
+          "w": "4u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M312",
+        "kind": "nmos",
+        "pins": {
+          "d": "n132",
+          "g": "n132",
+          "s": "n133",
+          "b": "0"
+        },
+        "model": "NDEV",
+        "params": {
+          "w": "4u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M313",
+        "kind": "nmos",
+        "pins": {
+          "d": "n133",
+          "g": "n133",
+          "s": "0",
+          "b": "0"
+        },
+        "model": "NDEV",
+        "params": {
+          "w": "12u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M314",
+        "kind": "nmos",
+        "pins": {
+          "d": "n141",
+          "g": "n131",
+          "s": "n143",
+          "b": "0"
+        },
+        "model": "NDEV",
+        "params": {
+          "w": "3u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M315",
+        "kind": "nmos",
+        "pins": {
+          "d": "n142",
+          "g": "n132",
+          "s": "n143",
+          "b": "0"
+        },
+        "model": "NDEV",
+        "params": {
+          "w": "3u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M316",
+        "kind": "nmos",
+        "pins": {
+          "d": "n143",
+          "g": "n141",
+          "s": "0",
+          "b": "0"
+        },
+        "model": "NDEV",
+        "params": {
+          "w": "3u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M317",
+        "kind": "pmos",
+        "pins": {
+          "d": "n144",
+          "g": "n141",
+          "s": "VDD",
+          "b": "VDD"
+        },
+        "model": "PDEV",
+        "params": {
+          "w": "5u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M318",
+        "kind": "pmos",
+        "pins": {
+          "d": "n141",
+          "g": "n131",
+          "s": "n144",
+          "b": "n144"
+        },
+        "model": "PDEV",
+        "params": {
+          "w": "5u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M319",
+        "kind": "pmos",
+        "pins": {
+          "d": "n142",
+          "g": "n132",
+          "s": "n144",
+          "b": "n144"
+        },
+        "model": "PDEV",
+        "params": {
+          "w": "5u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M320",
+        "kind": "nmos",
+        "pins": {
+          "d": "n151",
+          "g": "n142",
+          "s": "0",
+          "b": "0"
+        },
+        "model": "NDEV",
+        "params": {
+          "w": "3u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "M321",
+        "kind": "pmos",
+        "pins": {
+          "d": "n151",
+          "g": "n142",
+          "s": "VDD",
+          "b": "VDD"
+        },
+        "model": "PDEV",
+        "params": {
+          "w": "5u",
+          "l": "1u"
+        }
+      },
+      {
+        "device": "R391",
+        "kind": "res",
+        "pins": {
+          "p": "n102",
+          "n": "0"
+        },
+        "model": "None",
+        "params": {
+          "value": "30k"
+        }
+      }
+    ]
+  },
+  "intent": {
+    "aspect_glyph": true,
+    "axis_groups": [
+      [
+        "S4"
+      ],
+      [
+        "S3"
+      ],
+      [
+        "S1"
+      ]
+    ],
+    "axis_per_pair": true,
+    "bias_nets": [
+      "n101"
+    ],
+    "ends_free": false,
+    "flow_rtl": [],
+    "function": "",
+    "ground": [
+      "0"
+    ],
+    "groups": [
+      {
+        "devices": [
+          "M307",
+          "M308",
+          "M311",
+          "M312",
+          "M309",
+          "M310",
+          "M313"
+        ],
+        "id": "S1",
+        "name": "gain"
+      },
+      {
+        "devices": [
+          "R391",
+          "I392",
+          "M301"
+        ],
+        "id": "S2",
+        "name": "bias"
+      },
+      {
+        "devices": [
+          "M317",
+          "M321",
+          "M316",
+          "M314",
+          "M315",
+          "M318",
+          "M319",
+          "M320"
+        ],
+        "id": "S3",
+        "name": "gain"
+      },
+      {
+        "devices": [
+          "M305",
+          "M306",
+          "M302",
+          "M303",
+          "M304"
+        ],
+        "id": "S4",
+        "name": "input"
+      }
+    ],
+    "label_nets": [],
+    "pair_axis": "vertical",
+    "pairs": [
+      [
+        "M302",
+        "M303"
+      ],
+      [
+        "M305",
+        "M306"
+      ],
+      [
+        "M309",
+        "M310"
+      ],
+      [
+        "M311",
+        "M312"
+      ],
+      [
+        "M314",
+        "M315"
+      ],
+      [
+        "M318",
+        "M319"
+      ]
+    ],
+    "port_roles": {
+      "0": "ground",
+      "VDD": "supply",
+      "n101": "signal_out",
+      "n102": "signal_out",
+      "n111": "other",
+      "n112": "other",
+      "n121": "signal_out",
+      "n122": "signal_out",
+      "n123": "signal_out",
+      "n131": "signal_out",
+      "n132": "signal_out",
+      "n133": "signal_out",
+      "n141": "signal_out",
+      "n142": "signal_out",
+      "n143": "signal_out",
+      "n144": "signal_out",
+      "n151": "signal_out"
+    },
+    "port_sides": {},
+    "quads": [],
+    "references": [],
+    "relations": [
+      [
+        "S1",
+        "right_of",
+        "S4"
+      ],
+      [
+        "S3",
+        "right_of",
+        "S1"
+      ],
+      [
+        "S2",
+        "below",
+        "S1"
+      ]
+    ],
+    "repairs": [
+      "r7: S1 (a latch fed through mirror copies of S4's diode loads) right of S4, own axis",
+      "r7: bias generator S2 joined to the core by name only: drawn below it",
+      "r7: bias voltages joined by name: n101",
+      "r7: side-out stage joined to its driver by name: n131, n132"
+    ],
+    "source": "rules",
+    "split_nets": [
+      "n101",
+      "n131",
+      "n132"
+    ],
+    "stacks": [
+      [
+        "I392",
+        "M301"
+      ],
+      [
+        "M301",
+        "R391"
+      ],
+      [
+        "M305",
+        "M302"
+      ],
+      [
+        "M306",
+        "M303"
+      ],
+      [
+        "M318",
+        "M314"
+      ],
+      [
+        "M319",
+        "M315"
+      ],
+      [
+        "M321",
+        "M320"
+      ]
+    ],
+    "supply": [
+      "VDD"
+    ]
+  },
+  "compile_report": {
+    "n_blocks": 4,
+    "unclaimed_stages": [],
+    "dropped_relations": [],
+    "arrangements": [
+      "intent_stack",
+      "intent_flat"
+    ],
+    "pair_adds": [],
+    "labels": [],
+    "direction_source": "zsrc"
+  },
+  "circuit": {
+    "name": "independent_transfer",
+    "devices": [
+      {
+        "name": "I392",
+        "kind": "isrc",
+        "pins": {
+          "p": "VDD",
+          "n": "n101"
+        },
+        "model": null,
+        "params": {
+          "value": {
+            "kind": "src",
+            "text": "DC 8u",
+            "value": "0.000008",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "I392"
+        ],
+        "letter": "I",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "value": "DC 8u"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "keyword",
+        "dialect": "spice",
+        "src": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:7",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "R391",
+        "kind": "res",
+        "pins": {
+          "p": "n102",
+          "n": "0"
+        },
+        "model": null,
+        "params": {
+          "value": {
+            "kind": "num",
+            "text": "30k",
+            "value": "3.0E+4",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "R391"
+        ],
+        "letter": "R",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "value": "30k"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "keyword",
+        "dialect": "spice",
+        "src": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:8",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M301",
+        "kind": "nmos",
+        "pins": {
+          "d": "n101",
+          "g": "n101",
+          "s": "n102",
+          "b": "0"
+        },
+        "model": {
+          "kind": "id",
+          "text": "NDEV",
+          "value": null,
+          "scope": null,
+          "dialect": "spice"
+        },
+        "params": {
+          "w": {
+            "kind": "num",
+            "text": "2u",
+            "value": "0.000002",
+            "scope": null,
+            "dialect": "spice"
+          },
+          "l": {
+            "kind": "num",
+            "text": "1u",
+            "value": "0.000001",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "M301"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "w": "2u",
+          "l": "1u"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "model_card",
+        "dialect": "spice",
+        "src": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:9",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M302",
+        "kind": "nmos",
+        "pins": {
+          "d": "n121",
+          "g": "n111",
+          "s": "n123",
+          "b": "0"
+        },
+        "model": {
+          "kind": "id",
+          "text": "NDEV",
+          "value": null,
+          "scope": null,
+          "dialect": "spice"
+        },
+        "params": {
+          "w": {
+            "kind": "num",
+            "text": "4u",
+            "value": "0.000004",
+            "scope": null,
+            "dialect": "spice"
+          },
+          "l": {
+            "kind": "num",
+            "text": "1u",
+            "value": "0.000001",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "M302"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "w": "4u",
+          "l": "1u"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "model_card",
+        "dialect": "spice",
+        "src": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:10",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M303",
+        "kind": "nmos",
+        "pins": {
+          "d": "n122",
+          "g": "n112",
+          "s": "n123",
+          "b": "0"
+        },
+        "model": {
+          "kind": "id",
+          "text": "NDEV",
+          "value": null,
+          "scope": null,
+          "dialect": "spice"
+        },
+        "params": {
+          "w": {
+            "kind": "num",
+            "text": "4u",
+            "value": "0.000004",
+            "scope": null,
+            "dialect": "spice"
+          },
+          "l": {
+            "kind": "num",
+            "text": "1u",
+            "value": "0.000001",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "M303"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "w": "4u",
+          "l": "1u"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "model_card",
+        "dialect": "spice",
+        "src": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:11",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M304",
+        "kind": "nmos",
+        "pins": {
+          "d": "n123",
+          "g": "n101",
+          "s": "0",
+          "b": "0"
+        },
+        "model": {
+          "kind": "id",
+          "text": "NDEV",
+          "value": null,
+          "scope": null,
+          "dialect": "spice"
+        },
+        "params": {
+          "w": {
+            "kind": "num",
+            "text": "5u",
+            "value": "0.000005",
+            "scope": null,
+            "dialect": "spice"
+          },
+          "l": {
+            "kind": "num",
+            "text": "1u",
+            "value": "0.000001",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "M304"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "w": "5u",
+          "l": "1u"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "model_card",
+        "dialect": "spice",
+        "src": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:12",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M305",
+        "kind": "pmos",
+        "pins": {
+          "d": "n121",
+          "g": "n121",
+          "s": "VDD",
+          "b": "VDD"
+        },
+        "model": {
+          "kind": "id",
+          "text": "PDEV",
+          "value": null,
+          "scope": null,
+          "dialect": "spice"
+        },
+        "params": {
+          "w": {
+            "kind": "num",
+            "text": "6u",
+            "value": "0.000006",
+            "scope": null,
+            "dialect": "spice"
+          },
+          "l": {
+            "kind": "num",
+            "text": "1u",
+            "value": "0.000001",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "M305"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "w": "6u",
+          "l": "1u"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "model_card",
+        "dialect": "spice",
+        "src": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:13",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M306",
+        "kind": "pmos",
+        "pins": {
+          "d": "n122",
+          "g": "n122",
+          "s": "VDD",
+          "b": "VDD"
+        },
+        "model": {
+          "kind": "id",
+          "text": "PDEV",
+          "value": null,
+          "scope": null,
+          "dialect": "spice"
+        },
+        "params": {
+          "w": {
+            "kind": "num",
+            "text": "6u",
+            "value": "0.000006",
+            "scope": null,
+            "dialect": "spice"
+          },
+          "l": {
+            "kind": "num",
+            "text": "1u",
+            "value": "0.000001",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "M306"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "w": "6u",
+          "l": "1u"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "model_card",
+        "dialect": "spice",
+        "src": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:14",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M307",
+        "kind": "pmos",
+        "pins": {
+          "d": "n131",
+          "g": "n121",
+          "s": "VDD",
+          "b": "VDD"
+        },
+        "model": {
+          "kind": "id",
+          "text": "PDEV",
+          "value": null,
+          "scope": null,
+          "dialect": "spice"
+        },
+        "params": {
+          "w": {
+            "kind": "num",
+            "text": "6u",
+            "value": "0.000006",
+            "scope": null,
+            "dialect": "spice"
+          },
+          "l": {
+            "kind": "num",
+            "text": "1u",
+            "value": "0.000001",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "M307"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "w": "6u",
+          "l": "1u"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "model_card",
+        "dialect": "spice",
+        "src": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:15",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M308",
+        "kind": "pmos",
+        "pins": {
+          "d": "n132",
+          "g": "n122",
+          "s": "VDD",
+          "b": "VDD"
+        },
+        "model": {
+          "kind": "id",
+          "text": "PDEV",
+          "value": null,
+          "scope": null,
+          "dialect": "spice"
+        },
+        "params": {
+          "w": {
+            "kind": "num",
+            "text": "6u",
+            "value": "0.000006",
+            "scope": null,
+            "dialect": "spice"
+          },
+          "l": {
+            "kind": "num",
+            "text": "1u",
+            "value": "0.000001",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "M308"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "w": "6u",
+          "l": "1u"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "model_card",
+        "dialect": "spice",
+        "src": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:16",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M309",
+        "kind": "nmos",
+        "pins": {
+          "d": "n131",
+          "g": "n132",
+          "s": "n133",
+          "b": "0"
+        },
+        "model": {
+          "kind": "id",
+          "text": "NDEV",
+          "value": null,
+          "scope": null,
+          "dialect": "spice"
+        },
+        "params": {
+          "w": {
+            "kind": "num",
+            "text": "4u",
+            "value": "0.000004",
+            "scope": null,
+            "dialect": "spice"
+          },
+          "l": {
+            "kind": "num",
+            "text": "1u",
+            "value": "0.000001",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "M309"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "w": "4u",
+          "l": "1u"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "model_card",
+        "dialect": "spice",
+        "src": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:17",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M310",
+        "kind": "nmos",
+        "pins": {
+          "d": "n132",
+          "g": "n131",
+          "s": "n133",
+          "b": "0"
+        },
+        "model": {
+          "kind": "id",
+          "text": "NDEV",
+          "value": null,
+          "scope": null,
+          "dialect": "spice"
+        },
+        "params": {
+          "w": {
+            "kind": "num",
+            "text": "4u",
+            "value": "0.000004",
+            "scope": null,
+            "dialect": "spice"
+          },
+          "l": {
+            "kind": "num",
+            "text": "1u",
+            "value": "0.000001",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "M310"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "w": "4u",
+          "l": "1u"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "model_card",
+        "dialect": "spice",
+        "src": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:18",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M311",
+        "kind": "nmos",
+        "pins": {
+          "d": "n131",
+          "g": "n131",
+          "s": "n133",
+          "b": "0"
+        },
+        "model": {
+          "kind": "id",
+          "text": "NDEV",
+          "value": null,
+          "scope": null,
+          "dialect": "spice"
+        },
+        "params": {
+          "w": {
+            "kind": "num",
+            "text": "4u",
+            "value": "0.000004",
+            "scope": null,
+            "dialect": "spice"
+          },
+          "l": {
+            "kind": "num",
+            "text": "1u",
+            "value": "0.000001",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "M311"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "w": "4u",
+          "l": "1u"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "model_card",
+        "dialect": "spice",
+        "src": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:19",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M312",
+        "kind": "nmos",
+        "pins": {
+          "d": "n132",
+          "g": "n132",
+          "s": "n133",
+          "b": "0"
+        },
+        "model": {
+          "kind": "id",
+          "text": "NDEV",
+          "value": null,
+          "scope": null,
+          "dialect": "spice"
+        },
+        "params": {
+          "w": {
+            "kind": "num",
+            "text": "4u",
+            "value": "0.000004",
+            "scope": null,
+            "dialect": "spice"
+          },
+          "l": {
+            "kind": "num",
+            "text": "1u",
+            "value": "0.000001",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "M312"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "w": "4u",
+          "l": "1u"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "model_card",
+        "dialect": "spice",
+        "src": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:20",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M313",
+        "kind": "nmos",
+        "pins": {
+          "d": "n133",
+          "g": "n133",
+          "s": "0",
+          "b": "0"
+        },
+        "model": {
+          "kind": "id",
+          "text": "NDEV",
+          "value": null,
+          "scope": null,
+          "dialect": "spice"
+        },
+        "params": {
+          "w": {
+            "kind": "num",
+            "text": "12u",
+            "value": "0.000012",
+            "scope": null,
+            "dialect": "spice"
+          },
+          "l": {
+            "kind": "num",
+            "text": "1u",
+            "value": "0.000001",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "M313"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "w": "12u",
+          "l": "1u"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "model_card",
+        "dialect": "spice",
+        "src": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:21",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M314",
+        "kind": "nmos",
+        "pins": {
+          "d": "n141",
+          "g": "n131",
+          "s": "n143",
+          "b": "0"
+        },
+        "model": {
+          "kind": "id",
+          "text": "NDEV",
+          "value": null,
+          "scope": null,
+          "dialect": "spice"
+        },
+        "params": {
+          "w": {
+            "kind": "num",
+            "text": "3u",
+            "value": "0.000003",
+            "scope": null,
+            "dialect": "spice"
+          },
+          "l": {
+            "kind": "num",
+            "text": "1u",
+            "value": "0.000001",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "M314"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "w": "3u",
+          "l": "1u"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "model_card",
+        "dialect": "spice",
+        "src": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:22",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M315",
+        "kind": "nmos",
+        "pins": {
+          "d": "n142",
+          "g": "n132",
+          "s": "n143",
+          "b": "0"
+        },
+        "model": {
+          "kind": "id",
+          "text": "NDEV",
+          "value": null,
+          "scope": null,
+          "dialect": "spice"
+        },
+        "params": {
+          "w": {
+            "kind": "num",
+            "text": "3u",
+            "value": "0.000003",
+            "scope": null,
+            "dialect": "spice"
+          },
+          "l": {
+            "kind": "num",
+            "text": "1u",
+            "value": "0.000001",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "M315"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "w": "3u",
+          "l": "1u"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "model_card",
+        "dialect": "spice",
+        "src": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:23",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M316",
+        "kind": "nmos",
+        "pins": {
+          "d": "n143",
+          "g": "n141",
+          "s": "0",
+          "b": "0"
+        },
+        "model": {
+          "kind": "id",
+          "text": "NDEV",
+          "value": null,
+          "scope": null,
+          "dialect": "spice"
+        },
+        "params": {
+          "w": {
+            "kind": "num",
+            "text": "3u",
+            "value": "0.000003",
+            "scope": null,
+            "dialect": "spice"
+          },
+          "l": {
+            "kind": "num",
+            "text": "1u",
+            "value": "0.000001",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "M316"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "w": "3u",
+          "l": "1u"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "model_card",
+        "dialect": "spice",
+        "src": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:24",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M317",
+        "kind": "pmos",
+        "pins": {
+          "d": "n144",
+          "g": "n141",
+          "s": "VDD",
+          "b": "VDD"
+        },
+        "model": {
+          "kind": "id",
+          "text": "PDEV",
+          "value": null,
+          "scope": null,
+          "dialect": "spice"
+        },
+        "params": {
+          "w": {
+            "kind": "num",
+            "text": "5u",
+            "value": "0.000005",
+            "scope": null,
+            "dialect": "spice"
+          },
+          "l": {
+            "kind": "num",
+            "text": "1u",
+            "value": "0.000001",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "M317"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "w": "5u",
+          "l": "1u"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "model_card",
+        "dialect": "spice",
+        "src": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:25",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M318",
+        "kind": "pmos",
+        "pins": {
+          "d": "n141",
+          "g": "n131",
+          "s": "n144",
+          "b": "n144"
+        },
+        "model": {
+          "kind": "id",
+          "text": "PDEV",
+          "value": null,
+          "scope": null,
+          "dialect": "spice"
+        },
+        "params": {
+          "w": {
+            "kind": "num",
+            "text": "5u",
+            "value": "0.000005",
+            "scope": null,
+            "dialect": "spice"
+          },
+          "l": {
+            "kind": "num",
+            "text": "1u",
+            "value": "0.000001",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "M318"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "w": "5u",
+          "l": "1u"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "model_card",
+        "dialect": "spice",
+        "src": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:26",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M319",
+        "kind": "pmos",
+        "pins": {
+          "d": "n142",
+          "g": "n132",
+          "s": "n144",
+          "b": "n144"
+        },
+        "model": {
+          "kind": "id",
+          "text": "PDEV",
+          "value": null,
+          "scope": null,
+          "dialect": "spice"
+        },
+        "params": {
+          "w": {
+            "kind": "num",
+            "text": "5u",
+            "value": "0.000005",
+            "scope": null,
+            "dialect": "spice"
+          },
+          "l": {
+            "kind": "num",
+            "text": "1u",
+            "value": "0.000001",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "M319"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "w": "5u",
+          "l": "1u"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "model_card",
+        "dialect": "spice",
+        "src": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:27",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M320",
+        "kind": "nmos",
+        "pins": {
+          "d": "n151",
+          "g": "n142",
+          "s": "0",
+          "b": "0"
+        },
+        "model": {
+          "kind": "id",
+          "text": "NDEV",
+          "value": null,
+          "scope": null,
+          "dialect": "spice"
+        },
+        "params": {
+          "w": {
+            "kind": "num",
+            "text": "3u",
+            "value": "0.000003",
+            "scope": null,
+            "dialect": "spice"
+          },
+          "l": {
+            "kind": "num",
+            "text": "1u",
+            "value": "0.000001",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "M320"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "w": "3u",
+          "l": "1u"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "model_card",
+        "dialect": "spice",
+        "src": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:28",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M321",
+        "kind": "pmos",
+        "pins": {
+          "d": "n151",
+          "g": "n142",
+          "s": "VDD",
+          "b": "VDD"
+        },
+        "model": {
+          "kind": "id",
+          "text": "PDEV",
+          "value": null,
+          "scope": null,
+          "dialect": "spice"
+        },
+        "params": {
+          "w": {
+            "kind": "num",
+            "text": "5u",
+            "value": "0.000005",
+            "scope": null,
+            "dialect": "spice"
+          },
+          "l": {
+            "kind": "num",
+            "text": "1u",
+            "value": "0.000001",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "M321"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "w": "5u",
+          "l": "1u"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "model_card",
+        "dialect": "spice",
+        "src": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:29",
+        "blackbox": false,
+        "generic": false
+      }
+    ],
+    "ports": [],
+    "subckts": {},
+    "title": null,
+    "interface": {
+      "ports": [],
+      "rails": {
+        "0": {
+          "net": "0",
+          "kind": "ground",
+          "source": "node0",
+          "domain": null
+        },
+        "VDD": {
+          "net": "VDD",
+          "kind": "supply",
+          "source": "name_list",
+          "domain": "VDD"
+        }
+      },
+      "ground": "0",
+      "aliases": {},
+      "ground_alias": null,
+      "supply_alias": null,
+      "dialect": "spice",
+      "source": "inferred"
+    },
+    "net_origin": {
+      "n123": "user",
+      "n141": "user",
+      "n101": "user",
+      "n144": "user",
+      "n122": "user",
+      "n151": "user",
+      "n131": "user",
+      "0": "user",
+      "n133": "user",
+      "VDD": "user",
+      "n142": "user",
+      "n111": "user",
+      "n102": "user",
+      "n143": "user",
+      "n132": "user",
+      "n112": "user",
+      "n121": "user"
+    },
+    "models": {
+      "NDEV": {
+        "name": "NDEV",
+        "type": "nmos",
+        "level": "1",
+        "params_raw": {
+          "level": "1",
+          "vto": "0.45",
+          "kp": "80u"
+        },
+        "params": {
+          "level": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spice"
+          },
+          "vto": {
+            "kind": "num",
+            "text": "0.45",
+            "value": "0.45",
+            "scope": null,
+            "dialect": "spice"
+          },
+          "kp": {
+            "kind": "num",
+            "text": "80u",
+            "value": "0.000080",
+            "scope": null,
+            "dialect": "spice"
+          }
+        }
+      },
+      "PDEV": {
+        "name": "PDEV",
+        "type": "pmos",
+        "level": "1",
+        "params_raw": {
+          "level": "1",
+          "vto": "-0.45",
+          "kp": "30u"
+        },
+        "params": {
+          "level": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spice"
+          },
+          "vto": {
+            "kind": "num",
+            "text": "-0.45",
+            "value": "-0.45",
+            "scope": null,
+            "dialect": "spice"
+          },
+          "kp": {
+            "kind": "num",
+            "text": "30u",
+            "value": "0.000030",
+            "scope": null,
+            "dialect": "spice"
+          }
+        }
+      }
+    },
+    "params": {},
+    "globals": "{'0'}",
+    "options": {},
+    "sim_context": {},
+    "directives": [],
+    "hierarchy": {},
+    "ledger": {
+      "statements": [
+        {
+          "id": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:1",
+          "file": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+          "lines": [
+            1,
+            1
+          ],
+          "raw": "* Independent A105 synthetic development transfer control, frozen before routing.",
+          "dialect": "spice",
+          "cls": "comment",
+          "disposition": "comment",
+          "tokens": [
+            {
+              "text": "* Independent A105 synthetic development transfer control, frozen before routing.",
+              "line": 1,
+              "col": 0,
+              "end": 81,
+              "role": "comment",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:2",
+          "file": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+          "lines": [
+            2,
+            2
+          ],
+          "raw": "* Whole deck: no declared subcircuit interface; neutral signal and instance names.",
+          "dialect": "spice",
+          "cls": "comment",
+          "disposition": "comment",
+          "tokens": [
+            {
+              "text": "* Whole deck: no declared subcircuit interface; neutral signal and instance names.",
+              "line": 2,
+              "col": 0,
+              "end": 82,
+              "role": "comment",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:3",
+          "file": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+          "lines": [
+            3,
+            3
+          ],
+          "raw": "* The resistor-degenerated, independently current-fed reference is deliberately",
+          "dialect": "spice",
+          "cls": "comment",
+          "disposition": "comment",
+          "tokens": [
+            {
+              "text": "* The resistor-degenerated, independently current-fed reference is deliberately",
+              "line": 3,
+              "col": 0,
+              "end": 79,
+              "role": "comment",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:4",
+          "file": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+          "lines": [
+            4,
+            4
+          ],
+          "raw": "* topologically distinct from the ALIGN comparator's two-transistor reference.",
+          "dialect": "spice",
+          "cls": "comment",
+          "disposition": "comment",
+          "tokens": [
+            {
+              "text": "* topologically distinct from the ALIGN comparator's two-transistor reference.",
+              "line": 4,
+              "col": 0,
+              "end": 78,
+              "role": "comment",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:5",
+          "file": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+          "lines": [
+            5,
+            5
+          ],
+          "raw": ".model NDEV NMOS (LEVEL=1 VTO=0.45 KP=80u)",
+          "dialect": "spice",
+          "cls": "model",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".model",
+              "line": 5,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "NDEV",
+              "line": 5,
+              "col": 7,
+              "end": 11,
+              "role": "directive_arg",
+              "end_line": null
+            },
+            {
+              "text": "NMOS",
+              "line": 5,
+              "col": 12,
+              "end": 16,
+              "role": "directive_arg",
+              "end_line": null
+            },
+            {
+              "text": "(LEVEL=1 VTO=0.45 KP=80u)",
+              "line": 5,
+              "col": 17,
+              "end": 42,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "NDEV",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:6",
+          "file": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+          "lines": [
+            6,
+            6
+          ],
+          "raw": ".model PDEV PMOS (LEVEL=1 VTO=-0.45 KP=30u)",
+          "dialect": "spice",
+          "cls": "model",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".model",
+              "line": 6,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "PDEV",
+              "line": 6,
+              "col": 7,
+              "end": 11,
+              "role": "directive_arg",
+              "end_line": null
+            },
+            {
+              "text": "PMOS",
+              "line": 6,
+              "col": 12,
+              "end": 16,
+              "role": "directive_arg",
+              "end_line": null
+            },
+            {
+              "text": "(LEVEL=1 VTO=-0.45 KP=30u)",
+              "line": 6,
+              "col": 17,
+              "end": 43,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "PDEV",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:7",
+          "file": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+          "lines": [
+            7,
+            7
+          ],
+          "raw": "I392 VDD n101 DC 8u",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "I392",
+              "line": 7,
+              "col": 0,
+              "end": 4,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "VDD",
+              "line": 7,
+              "col": 5,
+              "end": 8,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n101",
+              "line": 7,
+              "col": 9,
+              "end": 13,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "DC",
+              "line": 7,
+              "col": 14,
+              "end": 16,
+              "role": "value_part",
+              "end_line": null
+            },
+            {
+              "text": "8u",
+              "line": 7,
+              "col": 17,
+              "end": 19,
+              "role": "value_part",
+              "end_line": null
+            }
+          ],
+          "ref": "I392",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:8",
+          "file": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+          "lines": [
+            8,
+            8
+          ],
+          "raw": "R391 n102 0 30k",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "R391",
+              "line": 8,
+              "col": 0,
+              "end": 4,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "n102",
+              "line": 8,
+              "col": 5,
+              "end": 9,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "0",
+              "line": 8,
+              "col": 10,
+              "end": 11,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "30k",
+              "line": 8,
+              "col": 12,
+              "end": 15,
+              "role": "value",
+              "end_line": null
+            }
+          ],
+          "ref": "R391",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:9",
+          "file": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+          "lines": [
+            9,
+            9
+          ],
+          "raw": "M301 n101 n101 n102 0 NDEV W=2u L=1u",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M301",
+              "line": 9,
+              "col": 0,
+              "end": 4,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "n101",
+              "line": 9,
+              "col": 5,
+              "end": 9,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n101",
+              "line": 9,
+              "col": 10,
+              "end": 14,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n102",
+              "line": 9,
+              "col": 15,
+              "end": 19,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "0",
+              "line": 9,
+              "col": 20,
+              "end": 21,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "NDEV",
+              "line": 9,
+              "col": 22,
+              "end": 26,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "W=2u",
+              "line": 9,
+              "col": 27,
+              "end": 31,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "L=1u",
+              "line": 9,
+              "col": 32,
+              "end": 36,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M301",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:10",
+          "file": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+          "lines": [
+            10,
+            10
+          ],
+          "raw": "M302 n121 n111 n123 0 NDEV W=4u L=1u",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M302",
+              "line": 10,
+              "col": 0,
+              "end": 4,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "n121",
+              "line": 10,
+              "col": 5,
+              "end": 9,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n111",
+              "line": 10,
+              "col": 10,
+              "end": 14,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n123",
+              "line": 10,
+              "col": 15,
+              "end": 19,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "0",
+              "line": 10,
+              "col": 20,
+              "end": 21,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "NDEV",
+              "line": 10,
+              "col": 22,
+              "end": 26,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "W=4u",
+              "line": 10,
+              "col": 27,
+              "end": 31,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "L=1u",
+              "line": 10,
+              "col": 32,
+              "end": 36,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M302",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:11",
+          "file": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+          "lines": [
+            11,
+            11
+          ],
+          "raw": "M303 n122 n112 n123 0 NDEV W=4u L=1u",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M303",
+              "line": 11,
+              "col": 0,
+              "end": 4,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "n122",
+              "line": 11,
+              "col": 5,
+              "end": 9,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n112",
+              "line": 11,
+              "col": 10,
+              "end": 14,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n123",
+              "line": 11,
+              "col": 15,
+              "end": 19,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "0",
+              "line": 11,
+              "col": 20,
+              "end": 21,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "NDEV",
+              "line": 11,
+              "col": 22,
+              "end": 26,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "W=4u",
+              "line": 11,
+              "col": 27,
+              "end": 31,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "L=1u",
+              "line": 11,
+              "col": 32,
+              "end": 36,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M303",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:12",
+          "file": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+          "lines": [
+            12,
+            12
+          ],
+          "raw": "M304 n123 n101 0 0 NDEV W=5u L=1u",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M304",
+              "line": 12,
+              "col": 0,
+              "end": 4,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "n123",
+              "line": 12,
+              "col": 5,
+              "end": 9,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n101",
+              "line": 12,
+              "col": 10,
+              "end": 14,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "0",
+              "line": 12,
+              "col": 15,
+              "end": 16,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "0",
+              "line": 12,
+              "col": 17,
+              "end": 18,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "NDEV",
+              "line": 12,
+              "col": 19,
+              "end": 23,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "W=5u",
+              "line": 12,
+              "col": 24,
+              "end": 28,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "L=1u",
+              "line": 12,
+              "col": 29,
+              "end": 33,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M304",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:13",
+          "file": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+          "lines": [
+            13,
+            13
+          ],
+          "raw": "M305 n121 n121 VDD VDD PDEV W=6u L=1u",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M305",
+              "line": 13,
+              "col": 0,
+              "end": 4,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "n121",
+              "line": 13,
+              "col": 5,
+              "end": 9,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n121",
+              "line": 13,
+              "col": 10,
+              "end": 14,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "VDD",
+              "line": 13,
+              "col": 15,
+              "end": 18,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "VDD",
+              "line": 13,
+              "col": 19,
+              "end": 22,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "PDEV",
+              "line": 13,
+              "col": 23,
+              "end": 27,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "W=6u",
+              "line": 13,
+              "col": 28,
+              "end": 32,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "L=1u",
+              "line": 13,
+              "col": 33,
+              "end": 37,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M305",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:14",
+          "file": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+          "lines": [
+            14,
+            14
+          ],
+          "raw": "M306 n122 n122 VDD VDD PDEV W=6u L=1u",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M306",
+              "line": 14,
+              "col": 0,
+              "end": 4,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "n122",
+              "line": 14,
+              "col": 5,
+              "end": 9,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n122",
+              "line": 14,
+              "col": 10,
+              "end": 14,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "VDD",
+              "line": 14,
+              "col": 15,
+              "end": 18,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "VDD",
+              "line": 14,
+              "col": 19,
+              "end": 22,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "PDEV",
+              "line": 14,
+              "col": 23,
+              "end": 27,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "W=6u",
+              "line": 14,
+              "col": 28,
+              "end": 32,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "L=1u",
+              "line": 14,
+              "col": 33,
+              "end": 37,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M306",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:15",
+          "file": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+          "lines": [
+            15,
+            15
+          ],
+          "raw": "M307 n131 n121 VDD VDD PDEV W=6u L=1u",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M307",
+              "line": 15,
+              "col": 0,
+              "end": 4,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "n131",
+              "line": 15,
+              "col": 5,
+              "end": 9,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n121",
+              "line": 15,
+              "col": 10,
+              "end": 14,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "VDD",
+              "line": 15,
+              "col": 15,
+              "end": 18,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "VDD",
+              "line": 15,
+              "col": 19,
+              "end": 22,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "PDEV",
+              "line": 15,
+              "col": 23,
+              "end": 27,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "W=6u",
+              "line": 15,
+              "col": 28,
+              "end": 32,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "L=1u",
+              "line": 15,
+              "col": 33,
+              "end": 37,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M307",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:16",
+          "file": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+          "lines": [
+            16,
+            16
+          ],
+          "raw": "M308 n132 n122 VDD VDD PDEV W=6u L=1u",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M308",
+              "line": 16,
+              "col": 0,
+              "end": 4,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "n132",
+              "line": 16,
+              "col": 5,
+              "end": 9,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n122",
+              "line": 16,
+              "col": 10,
+              "end": 14,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "VDD",
+              "line": 16,
+              "col": 15,
+              "end": 18,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "VDD",
+              "line": 16,
+              "col": 19,
+              "end": 22,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "PDEV",
+              "line": 16,
+              "col": 23,
+              "end": 27,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "W=6u",
+              "line": 16,
+              "col": 28,
+              "end": 32,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "L=1u",
+              "line": 16,
+              "col": 33,
+              "end": 37,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M308",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:17",
+          "file": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+          "lines": [
+            17,
+            17
+          ],
+          "raw": "M309 n131 n132 n133 0 NDEV W=4u L=1u",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M309",
+              "line": 17,
+              "col": 0,
+              "end": 4,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "n131",
+              "line": 17,
+              "col": 5,
+              "end": 9,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n132",
+              "line": 17,
+              "col": 10,
+              "end": 14,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n133",
+              "line": 17,
+              "col": 15,
+              "end": 19,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "0",
+              "line": 17,
+              "col": 20,
+              "end": 21,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "NDEV",
+              "line": 17,
+              "col": 22,
+              "end": 26,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "W=4u",
+              "line": 17,
+              "col": 27,
+              "end": 31,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "L=1u",
+              "line": 17,
+              "col": 32,
+              "end": 36,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M309",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:18",
+          "file": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+          "lines": [
+            18,
+            18
+          ],
+          "raw": "M310 n132 n131 n133 0 NDEV W=4u L=1u",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M310",
+              "line": 18,
+              "col": 0,
+              "end": 4,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "n132",
+              "line": 18,
+              "col": 5,
+              "end": 9,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n131",
+              "line": 18,
+              "col": 10,
+              "end": 14,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n133",
+              "line": 18,
+              "col": 15,
+              "end": 19,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "0",
+              "line": 18,
+              "col": 20,
+              "end": 21,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "NDEV",
+              "line": 18,
+              "col": 22,
+              "end": 26,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "W=4u",
+              "line": 18,
+              "col": 27,
+              "end": 31,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "L=1u",
+              "line": 18,
+              "col": 32,
+              "end": 36,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M310",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:19",
+          "file": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+          "lines": [
+            19,
+            19
+          ],
+          "raw": "M311 n131 n131 n133 0 NDEV W=4u L=1u",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M311",
+              "line": 19,
+              "col": 0,
+              "end": 4,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "n131",
+              "line": 19,
+              "col": 5,
+              "end": 9,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n131",
+              "line": 19,
+              "col": 10,
+              "end": 14,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n133",
+              "line": 19,
+              "col": 15,
+              "end": 19,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "0",
+              "line": 19,
+              "col": 20,
+              "end": 21,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "NDEV",
+              "line": 19,
+              "col": 22,
+              "end": 26,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "W=4u",
+              "line": 19,
+              "col": 27,
+              "end": 31,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "L=1u",
+              "line": 19,
+              "col": 32,
+              "end": 36,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M311",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:20",
+          "file": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+          "lines": [
+            20,
+            20
+          ],
+          "raw": "M312 n132 n132 n133 0 NDEV W=4u L=1u",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M312",
+              "line": 20,
+              "col": 0,
+              "end": 4,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "n132",
+              "line": 20,
+              "col": 5,
+              "end": 9,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n132",
+              "line": 20,
+              "col": 10,
+              "end": 14,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n133",
+              "line": 20,
+              "col": 15,
+              "end": 19,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "0",
+              "line": 20,
+              "col": 20,
+              "end": 21,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "NDEV",
+              "line": 20,
+              "col": 22,
+              "end": 26,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "W=4u",
+              "line": 20,
+              "col": 27,
+              "end": 31,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "L=1u",
+              "line": 20,
+              "col": 32,
+              "end": 36,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M312",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:21",
+          "file": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+          "lines": [
+            21,
+            21
+          ],
+          "raw": "M313 n133 n133 0 0 NDEV W=12u L=1u",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M313",
+              "line": 21,
+              "col": 0,
+              "end": 4,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "n133",
+              "line": 21,
+              "col": 5,
+              "end": 9,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n133",
+              "line": 21,
+              "col": 10,
+              "end": 14,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "0",
+              "line": 21,
+              "col": 15,
+              "end": 16,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "0",
+              "line": 21,
+              "col": 17,
+              "end": 18,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "NDEV",
+              "line": 21,
+              "col": 19,
+              "end": 23,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "W=12u",
+              "line": 21,
+              "col": 24,
+              "end": 29,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "L=1u",
+              "line": 21,
+              "col": 30,
+              "end": 34,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M313",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:22",
+          "file": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+          "lines": [
+            22,
+            22
+          ],
+          "raw": "M314 n141 n131 n143 0 NDEV W=3u L=1u",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M314",
+              "line": 22,
+              "col": 0,
+              "end": 4,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "n141",
+              "line": 22,
+              "col": 5,
+              "end": 9,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n131",
+              "line": 22,
+              "col": 10,
+              "end": 14,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n143",
+              "line": 22,
+              "col": 15,
+              "end": 19,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "0",
+              "line": 22,
+              "col": 20,
+              "end": 21,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "NDEV",
+              "line": 22,
+              "col": 22,
+              "end": 26,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "W=3u",
+              "line": 22,
+              "col": 27,
+              "end": 31,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "L=1u",
+              "line": 22,
+              "col": 32,
+              "end": 36,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M314",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:23",
+          "file": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+          "lines": [
+            23,
+            23
+          ],
+          "raw": "M315 n142 n132 n143 0 NDEV W=3u L=1u",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M315",
+              "line": 23,
+              "col": 0,
+              "end": 4,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "n142",
+              "line": 23,
+              "col": 5,
+              "end": 9,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n132",
+              "line": 23,
+              "col": 10,
+              "end": 14,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n143",
+              "line": 23,
+              "col": 15,
+              "end": 19,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "0",
+              "line": 23,
+              "col": 20,
+              "end": 21,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "NDEV",
+              "line": 23,
+              "col": 22,
+              "end": 26,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "W=3u",
+              "line": 23,
+              "col": 27,
+              "end": 31,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "L=1u",
+              "line": 23,
+              "col": 32,
+              "end": 36,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M315",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:24",
+          "file": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+          "lines": [
+            24,
+            24
+          ],
+          "raw": "M316 n143 n141 0 0 NDEV W=3u L=1u",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M316",
+              "line": 24,
+              "col": 0,
+              "end": 4,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "n143",
+              "line": 24,
+              "col": 5,
+              "end": 9,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n141",
+              "line": 24,
+              "col": 10,
+              "end": 14,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "0",
+              "line": 24,
+              "col": 15,
+              "end": 16,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "0",
+              "line": 24,
+              "col": 17,
+              "end": 18,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "NDEV",
+              "line": 24,
+              "col": 19,
+              "end": 23,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "W=3u",
+              "line": 24,
+              "col": 24,
+              "end": 28,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "L=1u",
+              "line": 24,
+              "col": 29,
+              "end": 33,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M316",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:25",
+          "file": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+          "lines": [
+            25,
+            25
+          ],
+          "raw": "M317 n144 n141 VDD VDD PDEV W=5u L=1u",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M317",
+              "line": 25,
+              "col": 0,
+              "end": 4,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "n144",
+              "line": 25,
+              "col": 5,
+              "end": 9,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n141",
+              "line": 25,
+              "col": 10,
+              "end": 14,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "VDD",
+              "line": 25,
+              "col": 15,
+              "end": 18,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "VDD",
+              "line": 25,
+              "col": 19,
+              "end": 22,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "PDEV",
+              "line": 25,
+              "col": 23,
+              "end": 27,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "W=5u",
+              "line": 25,
+              "col": 28,
+              "end": 32,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "L=1u",
+              "line": 25,
+              "col": 33,
+              "end": 37,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M317",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:26",
+          "file": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+          "lines": [
+            26,
+            26
+          ],
+          "raw": "M318 n141 n131 n144 n144 PDEV W=5u L=1u",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M318",
+              "line": 26,
+              "col": 0,
+              "end": 4,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "n141",
+              "line": 26,
+              "col": 5,
+              "end": 9,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n131",
+              "line": 26,
+              "col": 10,
+              "end": 14,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n144",
+              "line": 26,
+              "col": 15,
+              "end": 19,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n144",
+              "line": 26,
+              "col": 20,
+              "end": 24,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "PDEV",
+              "line": 26,
+              "col": 25,
+              "end": 29,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "W=5u",
+              "line": 26,
+              "col": 30,
+              "end": 34,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "L=1u",
+              "line": 26,
+              "col": 35,
+              "end": 39,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M318",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:27",
+          "file": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+          "lines": [
+            27,
+            27
+          ],
+          "raw": "M319 n142 n132 n144 n144 PDEV W=5u L=1u",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M319",
+              "line": 27,
+              "col": 0,
+              "end": 4,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "n142",
+              "line": 27,
+              "col": 5,
+              "end": 9,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n132",
+              "line": 27,
+              "col": 10,
+              "end": 14,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n144",
+              "line": 27,
+              "col": 15,
+              "end": 19,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n144",
+              "line": 27,
+              "col": 20,
+              "end": 24,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "PDEV",
+              "line": 27,
+              "col": 25,
+              "end": 29,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "W=5u",
+              "line": 27,
+              "col": 30,
+              "end": 34,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "L=1u",
+              "line": 27,
+              "col": 35,
+              "end": 39,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M319",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:28",
+          "file": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+          "lines": [
+            28,
+            28
+          ],
+          "raw": "M320 n151 n142 0 0 NDEV W=3u L=1u",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M320",
+              "line": 28,
+              "col": 0,
+              "end": 4,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "n151",
+              "line": 28,
+              "col": 5,
+              "end": 9,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n142",
+              "line": 28,
+              "col": 10,
+              "end": 14,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "0",
+              "line": 28,
+              "col": 15,
+              "end": 16,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "0",
+              "line": 28,
+              "col": 17,
+              "end": 18,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "NDEV",
+              "line": 28,
+              "col": 19,
+              "end": 23,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "W=3u",
+              "line": 28,
+              "col": 24,
+              "end": 28,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "L=1u",
+              "line": 28,
+              "col": 29,
+              "end": 33,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M320",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:29",
+          "file": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+          "lines": [
+            29,
+            29
+          ],
+          "raw": "M321 n151 n142 VDD VDD PDEV W=5u L=1u",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M321",
+              "line": 29,
+              "col": 0,
+              "end": 4,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "n151",
+              "line": 29,
+              "col": 5,
+              "end": 9,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "n142",
+              "line": 29,
+              "col": 10,
+              "end": 14,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "VDD",
+              "line": 29,
+              "col": 15,
+              "end": 18,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "VDD",
+              "line": 29,
+              "col": 19,
+              "end": 22,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "PDEV",
+              "line": 29,
+              "col": 23,
+              "end": 27,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "W=5u",
+              "line": 29,
+              "col": 28,
+              "end": 32,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "L=1u",
+              "line": 29,
+              "col": 33,
+              "end": 37,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M321",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:30",
+          "file": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+          "lines": [
+            30,
+            30
+          ],
+          "raw": ".end",
+          "dialect": "spice",
+          "cls": "end",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".end",
+              "line": 30,
+              "col": 0,
+              "end": 4,
+              "role": "directive",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        }
+      ],
+      "line_owner": {
+        "1": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:1",
+        "2": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:2",
+        "3": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:3",
+        "4": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:4",
+        "5": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:5",
+        "6": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:6",
+        "7": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:7",
+        "8": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:8",
+        "9": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:9",
+        "10": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:10",
+        "11": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:11",
+        "12": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:12",
+        "13": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:13",
+        "14": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:14",
+        "15": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:15",
+        "16": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:16",
+        "17": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:17",
+        "18": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:18",
+        "19": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:19",
+        "20": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:20",
+        "21": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:21",
+        "22": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:22",
+        "23": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:23",
+        "24": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:24",
+        "25": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:25",
+        "26": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:26",
+        "27": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:27",
+        "28": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:28",
+        "29": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:29",
+        "30": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir:30"
+      },
+      "title_policy": "none",
+      "dialect": "spice",
+      "complete": true,
+      "include_owner": {},
+      "file": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+      "n_lines": 30,
+      "coverage_errors": []
+    },
+    "dialect": "spice",
+    "name_map": null,
+    "legacy_names": {},
+    "requires": "set()",
+    "meta": {
+      "source": "/workspace/n2s-cloud/continuation/layout-independent-review-01/transfer_source.cir",
+      "value_types": "canon"
+    }
+  },
+  "cfg": {
+    "n_slots": 3,
+    "seeds_per_slot": 2,
+    "E_move": 12,
+    "E_lab": 8,
+    "snapshot_at": 12,
+    "bonus": "none",
+    "twin_mix": "prox+beam+part",
+    "flat": false,
+    "align_rows": "flow_level",
+    "noorder": false,
+    "norailrow": false,
+    "gate_side": "heuristic",
+    "bulk4": false,
+    "sym": "hard_soft",
+    "arrangements": true,
+    "zs_slot": true,
+    "moves": "on",
+    "rrr_iters": 4,
+    "labels": "on",
+    "score": "xl",
+    "rung0": false,
+    "gate": "verified",
+    "tie": "post",
+    "direction": true,
+    "decorate": true,
+    "decorate_band": true,
+    "coaxial": true,
+    "label_port": "keep",
+    "port_bar": true,
+    "rail_bus": true,
+    "port_outward": true,
+    "inv_cols": true,
+    "series_cols": false,
+    "xc_inner": false,
+    "face_lock": true,
+    "split_stack": false,
+    "rail_aware": true,
+    "inv_column": true,
+    "bias_tee": true,
+    "stage_row": true,
+    "quad": true,
+    "port_tap": true,
+    "body_source": false,
+    "port_axis": true,
+    "body_final": true,
+    "label_free": true,
+    "keep_halves": true,
+    "bridge_axis": false,
+    "rail_runs": false,
+    "rail_tees": true,
+    "rail_label_rungs": false,
+    "rail_intent": true,
+    "sc_ladder": true,
+    "glyph_ports": true,
+    "gate_flip": true,
+    "ds_rail": true,
+    "size_text": true,
+    "quiet_cards": true,
+    "rail_prune": true,
+    "float_rail": true,
+    "severe_steps": true,
+    "side_split": true,
+    "bias_names": true,
+    "branch_cols": true,
+    "branch_rows": true,
+    "glyphs": true,
+    "rungs": true,
+    "block_side": true,
+    "mirror_face": true,
+    "bend_cap": 2,
+    "llm_dir": "llm",
+    "llm_pairs": "on",
+    "llm_tie": "llm",
+    "use_names": true,
+    "seed_block": 0,
+    "production": true,
+    "tree_heuristic": "bbox"
+  },
+  "options": {
+    "control_proposals": true,
+    "intent_proposals": true,
+    "intent_labels": true,
+    "selection": "designer",
+    "conventions": "r5"
+  }
+}

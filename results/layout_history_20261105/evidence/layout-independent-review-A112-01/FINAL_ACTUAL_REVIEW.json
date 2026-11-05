@@ -1,0 +1,519 @@
+{
+  "generated_at": "2026-11-05T00:14:23.426060+00:00",
+  "verdict": "PASS",
+  "scope": "Bounded A112 actual final saved/native/ordered-role/geometry/visibility and mutation review; not overall official-layout or framework sufficiency acceptance.",
+  "agent_id": "/root/layout_review_resumed",
+  "reviewer_backend": "codex_native",
+  "requested_reviewer_model": "gpt-6.1-sol",
+  "reported_reviewer_model": null,
+  "reported_reviewer_effort": null,
+  "review_independence": "same-family",
+  "acceptance_status": "provisional",
+  "actual_drawing": "/workspace/n2s-cloud/continuation/layout-executor-A112-pilot-02/output/cdb_tb_single_ended_ota_testbench_2s_ota/schematic.drawio",
+  "actual_drawing_sha256": "4cdc2086b33b005561333bab20068df31811774a04cd51f339d6f048bab20d6b",
+  "actual_png_sha256": "3f52053c8492c66e42a1ab9881d16ef2dfd464eda627d365d1cf1935eaa3c321",
+  "source_preflight_before_pilot": true,
+  "source_manifest_count": 441,
+  "source_manifest_still_unchanged": true,
+  "source_hold_release": {
+    "reviewer_source_sensitive_work_complete": true,
+    "may_release_after_other_reader_confirmation": true,
+    "no_pending_reviewer_process": true
+  },
+  "source_boundary": {
+    "devices": 10,
+    "ordered_roles": 36,
+    "native_formals": [
+      "vp",
+      "vn",
+      "vout",
+      "vdd",
+      "vss",
+      "ibias"
+    ],
+    "full_attributes": "passed",
+    "source_parameters_models_context_unchanged": true,
+    "native_physical_instances": 10,
+    "native_context_cells": 1,
+    "native_physical_and_format_check": "passed"
+  },
+  "actual_positive": {
+    "saved_certificate": true,
+    "saved_visibility": true,
+    "reverified": true,
+    "issues": [],
+    "hard": 0,
+    "severe": 0,
+    "warnings": 0,
+    "X": 0,
+    "Lw": 0,
+    "symbol_overlaps": 0,
+    "wire_through_symbol": 0,
+    "netless_wires": 0,
+    "fallback_kind": "wire_routing",
+    "rung": 0
+  },
+  "geometry": {
+    "drawing_sha256": "4cdc2086b33b005561333bab20068df31811774a04cd51f339d6f048bab20d6b",
+    "png_sha256": "3f52053c8492c66e42a1ab9881d16ef2dfd464eda627d365d1cf1935eaa3c321",
+    "checks": {
+      "driver_strictly_left_of_output": true,
+      "positive_vertical_overlap": true,
+      "all_four_bridge_pin_y_equal": true,
+      "strict_drain_span_and_side": true,
+      "C_R_left_to_right": true,
+      "private_net2_direct_only": true,
+      "zero_proper_crossings": true,
+      "no_cut_labels": true,
+      "source_params_preserved": true,
+      "source_models_preserved": true
+    },
+    "actual_roles": {
+      "m7": {
+        "g": [
+          880.0,
+          110.0
+        ],
+        "s": [
+          920.0,
+          80.0
+        ],
+        "d": [
+          920.0,
+          140.0
+        ]
+      },
+      "m6": {
+        "g": [
+          880.0,
+          470.0
+        ],
+        "d": [
+          920.0,
+          440.0
+        ],
+        "s": [
+          920.0,
+          500.0
+        ]
+      },
+      "c0": {
+        "p": [
+          570.0,
+          290.0
+        ],
+        "n": [
+          630.0,
+          290.0
+        ]
+      },
+      "r0": {
+        "p": [
+          730.0,
+          290.0
+        ],
+        "n": [
+          790.0,
+          290.0
+        ]
+      }
+    },
+    "driver_extent": [
+      80.0,
+      80.0,
+      480.0,
+      500.0
+    ],
+    "output_extent": [
+      880.0,
+      80.0,
+      920.0,
+      500.0
+    ],
+    "vertical_overlap": 420.0,
+    "net2_wires": [
+      {
+        "index": 2,
+        "points": [
+          [
+            630.0,
+            290.0
+          ],
+          [
+            730.0,
+            290.0
+          ]
+        ]
+      }
+    ],
+    "independent_proper_crossings": [],
+    "readability": {
+      "crossings": 0,
+      "collinear_overlaps": 0,
+      "bends": 17,
+      "oblique_segments": 0,
+      "wirelength": 4690.0,
+      "wirelength_per_dev": 469.0,
+      "area_per_dev": 94090.0,
+      "aspect": 1.0,
+      "symbol_overlaps": 0,
+      "wire_through_symbol": 0,
+      "n_labels": 3,
+      "n_dots": 12,
+      "crossings_diffnet": 0,
+      "crossings_same_net": 0,
+      "crossings_rail": 0,
+      "netless_wires": 0
+    },
+    "physical_circuit_bounds_excluding_cards": [
+      30.0,
+      40.0,
+      970.0,
+      540.0
+    ],
+    "physical_circuit_aspect": 1.88,
+    "full_bounds_including_cards": [
+      0.0,
+      40.0,
+      970.0,
+      1010.0
+    ],
+    "card_bboxes": {
+      "directives": [
+        0.0,
+        590.0,
+        170.0,
+        1010.0
+      ]
+    },
+    "source_parameter_count": 31,
+    "visible_card_lines": 31,
+    "labels": {
+      "net4": 1,
+      "net1": 1,
+      "net3": 1
+    },
+    "independent_png_viewed": true,
+    "no_visual_severe_collision_observed": true,
+    "A109_tradeoff": {
+      "previous_WL": 4620,
+      "current_WL": 4690,
+      "delta_WL": 70,
+      "previous_bends": 16,
+      "current_bends": 17,
+      "delta_bends": 1,
+      "previous_X": 1,
+      "current_X": 0,
+      "circuit_bounds_unchanged": true
+    }
+  },
+  "mutations": {
+    "count": 8,
+    "all_expected": true,
+    "source_actual_unchanged": true,
+    "results": [
+      {
+        "name": "wrong_middle_endpoint",
+        "expected_native_pass": false,
+        "actual_native_pass": false,
+        "actual_pin_nets": {
+          "m7": {
+            "d": "vout",
+            "g": "net3",
+            "s": "vdd",
+            "b": "vdd"
+          },
+          "c0": {
+            "p": "net3",
+            "n": "_u1"
+          },
+          "r0": {
+            "p": "vss",
+            "n": "vout"
+          }
+        },
+        "checks": {
+          "drawing": "failed",
+          "native": "passed",
+          "native_artifact": "passed",
+          "legacy_graph": "failed",
+          "structure": "failed",
+          "name_bound": "failed",
+          "pin_fidelity": "failed",
+          "ports": "passed"
+        },
+        "physical_wire_geometry_unchanged": false,
+        "sha256": "01715b67ec5701b9cd140d4c41baecc5816e2368b658541b9e8b07b54cbe45e2"
+      },
+      {
+        "name": "wrong_driver_endpoint",
+        "expected_native_pass": false,
+        "actual_native_pass": false,
+        "actual_pin_nets": {
+          "m7": {
+            "d": "vout",
+            "g": "net3",
+            "s": "vdd",
+            "b": "vdd"
+          },
+          "c0": {
+            "p": "vn",
+            "n": "net2"
+          },
+          "r0": {
+            "p": "net2",
+            "n": "vout"
+          }
+        },
+        "checks": {
+          "drawing": "failed",
+          "native": "passed",
+          "native_artifact": "passed",
+          "legacy_graph": "failed",
+          "structure": "failed",
+          "name_bound": "failed",
+          "pin_fidelity": "failed",
+          "ports": "passed"
+        },
+        "physical_wire_geometry_unchanged": false,
+        "sha256": "fd8473f6a720e7e53893858a21a07047a6af461838e4126fe7d1881b9f25babf"
+      },
+      {
+        "name": "wrong_output_endpoint",
+        "expected_native_pass": false,
+        "actual_native_pass": false,
+        "actual_pin_nets": {
+          "m7": {
+            "d": "vout",
+            "g": "net3",
+            "s": "vdd",
+            "b": "vdd"
+          },
+          "c0": {
+            "p": "net3",
+            "n": "net2"
+          },
+          "r0": {
+            "p": "net2",
+            "n": "vp"
+          }
+        },
+        "checks": {
+          "drawing": "failed",
+          "native": "passed",
+          "native_artifact": "passed",
+          "legacy_graph": "failed",
+          "structure": "failed",
+          "name_bound": "failed",
+          "pin_fidelity": "failed",
+          "ports": "passed"
+        },
+        "physical_wire_geometry_unchanged": false,
+        "sha256": "ce8338aef91e562f52f7168e904c3ce71932e8f87fb5a4d8af41d11a2a51eeae"
+      },
+      {
+        "name": "wrong_gain_gate",
+        "expected_native_pass": false,
+        "actual_native_pass": false,
+        "actual_pin_nets": {
+          "m7": {
+            "d": "vout",
+            "g": "vss",
+            "s": "vdd",
+            "b": "vdd"
+          },
+          "c0": {
+            "p": "net3",
+            "n": "net2"
+          },
+          "r0": {
+            "p": "net2",
+            "n": "vout"
+          }
+        },
+        "checks": {
+          "drawing": "failed",
+          "native": "passed",
+          "native_artifact": "passed",
+          "legacy_graph": "failed",
+          "structure": "failed",
+          "name_bound": "failed",
+          "pin_fidelity": "failed",
+          "ports": "passed"
+        },
+        "physical_wire_geometry_unchanged": false,
+        "sha256": "4d167e4b4b956560328680d52dba736ed91bcca0c8fadd09eb5d65166eaa7c72"
+      },
+      {
+        "name": "physical_pn_swap",
+        "expected_native_pass": false,
+        "actual_native_pass": false,
+        "actual_pin_nets": {
+          "m7": {
+            "d": "vout",
+            "g": "net3",
+            "s": "vdd",
+            "b": "vdd"
+          },
+          "c0": {
+            "p": "net2",
+            "n": "net3"
+          },
+          "r0": {
+            "p": "net2",
+            "n": "vout"
+          }
+        },
+        "checks": {
+          "drawing": "passed",
+          "native": "passed",
+          "native_artifact": "passed",
+          "legacy_graph": "passed",
+          "structure": "failed",
+          "name_bound": "failed",
+          "pin_fidelity": "failed",
+          "ports": "passed"
+        },
+        "physical_wire_geometry_unchanged": true,
+        "sha256": "e129dca85694e6402c2e68cd064ccff436ba7cdedc6fed26b520cd65d834be9f"
+      },
+      {
+        "name": "changed_value",
+        "expected_native_pass": false,
+        "actual_native_pass": false,
+        "actual_pin_nets": {
+          "m7": {
+            "d": "vout",
+            "g": "net3",
+            "s": "vdd",
+            "b": "vdd"
+          },
+          "c0": {
+            "p": "net3",
+            "n": "net2"
+          },
+          "r0": {
+            "p": "net2",
+            "n": "vout"
+          }
+        },
+        "checks": {
+          "drawing": "failed",
+          "native": "passed",
+          "native_artifact": "passed",
+          "legacy_graph": "failed",
+          "structure": "failed",
+          "name_bound": "passed",
+          "pin_fidelity": "failed",
+          "ports": "passed"
+        },
+        "physical_wire_geometry_unchanged": true,
+        "sha256": "b5e4294e337b4a9d8c0c50b24ec18d4050b2f85872ae9abbb79073457990a7a3"
+      },
+      {
+        "name": "changed_model",
+        "expected_native_pass": false,
+        "actual_native_pass": false,
+        "actual_pin_nets": {
+          "m7": {
+            "d": "vout",
+            "g": "net3",
+            "s": "vdd",
+            "b": "vdd"
+          },
+          "c0": {
+            "p": "net3",
+            "n": "net2"
+          },
+          "r0": {
+            "p": "net2",
+            "n": "vout"
+          }
+        },
+        "checks": {
+          "drawing": "failed",
+          "native": "passed",
+          "native_artifact": "passed",
+          "legacy_graph": "failed",
+          "structure": "failed",
+          "name_bound": "passed",
+          "pin_fidelity": "failed",
+          "ports": "passed"
+        },
+        "physical_wire_geometry_unchanged": true,
+        "sha256": "d822a9c8a66427122766401f8622f3daaf32926891af921907df3205b15886d4"
+      },
+      {
+        "name": "missing_native_formal",
+        "expected_native_pass": false,
+        "actual_native_pass": false,
+        "checks": {
+          "drawing": "not_requested",
+          "native": "passed",
+          "native_artifact": "passed",
+          "legacy_graph": "passed",
+          "structure": "passed",
+          "name_bound": "failed",
+          "pin_fidelity": "passed",
+          "ports": "failed"
+        }
+      }
+    ],
+    "physical_pn_swap_note": "All original world wire polylines stay identical; C.p/net2 and C.n/net3 swap physically. Legacy graph still passes, strict ordered-role gate rejects.",
+    "native_formal_note": "A real vout native iopin was downgraded to lab_pin in copied bundle; native header/order gate rejects."
+  },
+  "budget": {
+    "n_unique": 4,
+    "n_attempts": 25,
+    "wall": 6.233,
+    "budget_status": "target_reached",
+    "selected_idx": 3,
+    "target": 4,
+    "max_attempts": 64,
+    "max_seconds": 180,
+    "seed": 0,
+    "additional_searches": 0,
+    "source_hashes_held_unchanged": true,
+    "completed_at_utc": "2026-11-05T00:12:16.733227+00:00",
+    "source_audit_timing": "independent audit and root explicit GO completed before STARTED.json; see root-A112-pilot-approval-01/APPROVAL.json",
+    "artifact_sha256": "4cdc2086b33b005561333bab20068df31811774a04cd51f339d6f048bab20d6b"
+  },
+  "pixel_observation": "Opened exact final full PNG: horizontal C/R bridge is below gain gate, within drain span; former A109 crossing absent; all ten symbols, symbolic text, rails/formal names, net2 annotation and complete 31-line source parameter card visible. Vout has a small 10px jog and adjacent dots; no hidden join/crossing is implied.",
+  "official_comparison_limit": "A112 fixes the compensation bridge cause only. The official m4-left-of-m5 ordering is still different and is a separately acknowledged layout gap; no exact official-pixel or overall layout completion claim.",
+  "history_preserved": {
+    "A109_actual_sha256": "cf06a8449cc9fc156c868fbc5604d9091b382d954816f0c8b176494a4728a7ae",
+    "A109_remains_X1_FAIL": true,
+    "A112_initial_freeze_and_bulk4_finding_retained": true,
+    "old_budgets_not_reset": true
+  },
+  "claim_limits": [
+    "One already exposed development source case and one bounded A112 pilot; no new generality claim.",
+    "Placeholder sizing and literal nch_lvt/pch_lvt models preserved; no original foundry numerical validation or PDK signoff.",
+    "Same-family semantic review remains provisional; actual model/effort not reported by host."
+  ],
+  "audited_input_hashes": {
+    "/workspace/n2s-cloud/continuation/layout-independent-review-A112-01/EXPECTATIONS.json": "992f2d4dcc556ae8fc9a21e4ea4f0320454798bd29c803a9a203416fd3cfe584",
+    "/workspace/n2s-cloud/continuation/layout-independent-review-A112-01/PRE_REVIEW_FREEZE.json": "edf3c5387811d177c2c25afb485683fa08951fdf3a2fdfed1af1d025dcae2551",
+    "/workspace/n2s-cloud/continuation/layout-independent-review-A112-01/PRE_PILOT_SOURCE_REVIEW.json": "3c301dc0a0eb9262139d5db4d1affbc961a4961b3687cfd8bc20cb43758a6bba",
+    "/workspace/n2s-cloud/continuation/layout-independent-review-A112-01/ACTUAL_GEOMETRY.json": "c0e3113c6c17b718198f1122264c73cf0273025e4a7d53a12e78e22a2b725602",
+    "/workspace/n2s-cloud/continuation/layout-independent-review-A112-01/actual_file_controls/SUMMARY.json": "5ee3ade2f730f2e353b05f8c89802df0d771c79ba2adc3cedf5accd8795797e6",
+    "/workspace/n2s-cloud/continuation/layout-independent-review-A112-01/actual_controls.py": "ab51dbd32fad94ef76588b8e4deafbe65075ca59c2e2812120ac90f0f52473d2",
+    "/workspace/n2s-cloud/continuation/layout-executor-A112-pilot-02/output/cdb_tb_single_ended_ota_testbench_2s_ota/schematic.drawio": "4cdc2086b33b005561333bab20068df31811774a04cd51f339d6f048bab20d6b",
+    "/workspace/n2s-cloud/continuation/layout-executor-A112-pilot-02/output/cdb_tb_single_ended_ota_testbench_2s_ota/schematic.png": "3f52053c8492c66e42a1ab9881d16ef2dfd464eda627d365d1cf1935eaa3c321",
+    "/workspace/n2s-cloud/continuation/layout-executor-A112-pilot-02/output/cdb_tb_single_ended_ota_testbench_2s_ota/native/report.json": "f6bb3312021e95009ec73dd98cf0771fda015a03482473af14420b91ec0e9da3",
+    "/workspace/n2s-cloud/continuation/layout-executor-A112-pilot-02/output/cdb_tb_single_ended_ota_testbench_2s_ota/native/xschem_actual.sp": "930bb394a1b8a03939b574c59a0ef95fbd3de98cdfd08c390cb4586f94ec09a8",
+    "/workspace/n2s-cloud/continuation/layout-executor-A112-pilot-02/output/cdb_tb_single_ended_ota_testbench_2s_ota/native/bundle/cdb_tb_single_ended_ota_testbench_2s_ota.sch": "7bcd47755c430d58459272389f28666347e4163eacbbc005c2427ed68985e39d",
+    "/workspace/n2s-cloud/continuation/layout-executor-A112-pilot-02/output/cdb_tb_single_ended_ota_testbench_2s_ota/record.json": "183dc684d79145f1117cfcbb2ccfdc5de356d1d497cf93281c79715b989fd200",
+    "/workspace/n2s-cloud/continuation/layout-executor-A112-pilot-02/output/cdb_tb_single_ended_ota_testbench_2s_ota/row.json": "4ef7bdfd365a17154880fb2eb24e328eedf1356e046fa224b75658c039595462",
+    "/workspace/n2s-cloud/continuation/layout-executor-A112-pilot-02/PROTOCOL.json": "f86da3fe6f2ba8b26bff75a48280cdd16605ab97257b3520d785a96386b3dbc4",
+    "/workspace/n2s-cloud/continuation/layout-executor-A112-pilot-02/STARTED.json": "98dff3acddc90c3a4091e05584208d8bd6701532ad74fba57ba9ff6e7f9ac488",
+    "/workspace/n2s-cloud/continuation/layout-executor-A112-pilot-02/COMPLETED_ATTEMPT.json": "5918cfb8e3d253403a82b830d6189d2fc44ba94f3f17f2d2fe3f624f5dbf35bf",
+    "/workspace/n2s-cloud/continuation/layout-independent-review-A112-01/actual_file_controls/changed_model.drawio": "d822a9c8a66427122766401f8622f3daaf32926891af921907df3205b15886d4",
+    "/workspace/n2s-cloud/continuation/layout-independent-review-A112-01/actual_file_controls/changed_value.drawio": "b5e4294e337b4a9d8c0c50b24ec18d4050b2f85872ae9abbb79073457990a7a3",
+    "/workspace/n2s-cloud/continuation/layout-independent-review-A112-01/actual_file_controls/physical_pn_swap.drawio": "e129dca85694e6402c2e68cd064ccff436ba7cdedc6fed26b520cd65d834be9f",
+    "/workspace/n2s-cloud/continuation/layout-independent-review-A112-01/actual_file_controls/wrong_driver_endpoint.drawio": "fd8473f6a720e7e53893858a21a07047a6af461838e4126fe7d1881b9f25babf",
+    "/workspace/n2s-cloud/continuation/layout-independent-review-A112-01/actual_file_controls/wrong_gain_gate.drawio": "4d167e4b4b956560328680d52dba736ed91bcca0c8fadd09eb5d65166eaa7c72",
+    "/workspace/n2s-cloud/continuation/layout-independent-review-A112-01/actual_file_controls/wrong_middle_endpoint.drawio": "01715b67ec5701b9cd140d4c41baecc5816e2368b658541b9e8b07b54cbe45e2",
+    "/workspace/n2s-cloud/continuation/layout-independent-review-A112-01/actual_file_controls/wrong_output_endpoint.drawio": "ce8338aef91e562f52f7168e904c3ce71932e8f87fb5a4d8af41d11a2a51eeae"
+  }
+}

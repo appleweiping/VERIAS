@@ -1,0 +1,432 @@
+{
+  "schema_version": "paper_reading_ledger_v1",
+  "reader_role": "sol routine literature reader; same-family semantic review provisional",
+  "reading_date_local": "2026-11-04",
+  "reading_timezone": "America/Chicago",
+  "audit_timestamp_utc": "2026-11-05T00:46:53Z",
+  "evidence_scope": "User-uploaded PDFs and local extracted text/rendered pages only. No external corpus fetch or link visit.",
+  "actions_not_performed": [
+    "benchmark source download",
+    "new case inspection beyond PDF examples",
+    "framework source/test edit",
+    "schematic generation",
+    "native execution",
+    "simulation",
+    "campaign",
+    "paper drafting"
+  ],
+  "task_truth_boundary": "Paper claims are attributed; dataset-provided labels, derived native reconstruction, original author engineering files, and original model/bench truth are separate. No paper alone proves complete ground truth.",
+  "benchmark_count_conclusion": "These four publications do not establish four independent official/top-conference benchmark corpora; source-family overlap, release authority and admissibility remain to be audited under the existing frozen protocol.",
+  "project_context": [
+    "/workspace/Netlist2Schematic/AGENTS.md",
+    "/workspace/Netlist2Schematic/implement-stage/BUILD_NOTE.md",
+    "/workspace/Netlist2Schematic/implement-stage/SPEC.md",
+    "/workspace/Netlist2Schematic/refine-logs/continuation-20261104/MULTI_BENCHMARK_PROTOCOL_v1.md",
+    "/workspace/Netlist2Schematic/refine-logs/continuation-20261104/SUPPORTED_V1_INTEGRATION_DESIGN.md"
+  ],
+  "aris_context": {
+    "pin": "f76ec8d6b77792e2242cca049e08d0cbb7d54e19",
+    "bounded_use": "literature claim extraction, provenance/novelty overlap and integrity boundaries; not a completed global novelty-check workflow",
+    "no_new_implementation_or_acceptance_claim": true
+  },
+  "notes_language": "zh-CN",
+  "title": "Masala-CHAI: A Large-Scale SPICE Netlist Dataset for Analog Circuits by Harnessing AI",
+  "arxiv_id": "2411.14299v3",
+  "pdf_filename": "2411.14299v3 (1).pdf",
+  "publication_date_in_pdf": "2025-02-04",
+  "publication_status": "arXiv preprint in supplied PDF; formal venue not asserted. Earlier Auto-SPICE name same work/version chain.",
+  "pages": [
+    {
+      "page": 1,
+      "sections": [
+        "Abstract",
+        "I Introduction",
+        "II Related Work opening"
+      ],
+      "coverage": "full text",
+      "findings": [
+        "Three-stage labeling/prompt/verification framework;~2100 samples"
+      ]
+    },
+    {
+      "page": 2,
+      "sections": [
+        "II Related Work continuation",
+        "III Key Challenges",
+        "III-A components",
+        "III-B connectivity opening"
+      ],
+      "coverage": "full text + rendered figures",
+      "figures": [
+        "Fig.1 component errors",
+        "Fig.2 NMOS/PMOS prompt",
+        "Fig.3 connectivity errors"
+      ],
+      "findings": [
+        "GPT misses components, mixes MOS polarity and nets"
+      ]
+    },
+    {
+      "page": 3,
+      "sections": [
+        "III-B continuation",
+        "IV Methodology",
+        "IV-A labeling",
+        "IV-B prompt",
+        "IV-C verification opening"
+      ],
+      "coverage": "full text",
+      "findings": [
+        "4300 detector images/12 classes/640sq/1000epochs/lr.01",
+        "Deep Hough,40px clustering, manually verified clusters",
+        "D/S electrical equivalence is author assertion, not adopted as role-relaxation"
+      ]
+    },
+    {
+      "page": 4,
+      "sections": [
+        "IV-C continuation",
+        "V-A Dataset Creation"
+      ],
+      "coverage": "full text + rendered figures",
+      "figures": [
+        "Fig.4 two-branch dataset flow",
+        "Fig.5 annotation flow",
+        "Fig.6 prompt"
+      ],
+      "findings": [
+        "Python floating-net feedback; default parameters; textbook preference"
+      ]
+    },
+    {
+      "page": 5,
+      "sections": [
+        "V-A continuation",
+        "V-B Evaluation",
+        "V-C AMSNet comparison",
+        "V-D finetuning opening"
+      ],
+      "coverage": "full text + rendered figures",
+      "figures": [
+        "Fig.7 generated SPICE example",
+        "Fig.8 four histograms",
+        "Fig.9 GED graphs"
+      ],
+      "findings": [
+        "100% GED similarity on~800 AMSNet; no guaranteed ordered-role metric definition"
+      ]
+    },
+    {
+      "page": 6,
+      "sections": [
+        "V-D Finetuning",
+        "VI Conclusion/Future Work"
+      ],
+      "coverage": "full text + rendered figure/table",
+      "figures": [
+        "Fig.10 passed/failed examples"
+      ],
+      "tables": [
+        "Table I"
+      ],
+      "findings": [
+        "20 tasks,n10 each,manual judging; functional parameter tuning/layout future work"
+      ]
+    },
+    {
+      "page": 7,
+      "sections": [
+        "References1–32"
+      ],
+      "coverage": "full text",
+      "findings": [
+        "Auto-SPICE source URL; Roboflow detector dataset; Razavi/Sedra books"
+      ]
+    }
+  ],
+  "lineage": {
+    "sources": [
+      "Razavi textbook[24]",
+      "Sedra/Smith textbook[30]",
+      "Roboflow v3qwe~4300 annotated detector snapshots[28]"
+    ],
+    "reference": "p3 IV-A1; p4 V-A; p7 refs24/28/30",
+    "labels": "CV annotations + Deep Hough clustering + prompt-generated SPICE/default parameters; manual clustering consistency check; manual downstream judging",
+    "native_truth": "No original author native project or independent saved/native extraction",
+    "numeric_truth": "Default parameters; numerical functionality explicitly future work",
+    "overlap": "~800 AMSNet comparison is explicit shared-data evaluation; same book roots do not constitute independent benchmark families"
+  },
+  "key_claims": [
+    {
+      "claim": "approximately/over2100 schematic images and netlists",
+      "reference": "p1 Abstract/contributions; p4 V-A",
+      "attribution": "author approximate count; no exact release census"
+    },
+    {
+      "claim": "100% normalized graph similarity versus~800 AMSNet netlists",
+      "reference": "p5 V-B/C Eq.1",
+      "attribution": "author graph metric; not proof of all2100 original electrical correctness"
+    },
+    {
+      "claim": "manual consistency verification despite fully automated framing",
+      "reference": "p3 IV-A2",
+      "attribution": "explicit paper statement"
+    }
+  ],
+  "tables": [
+    {
+      "name": "Table I",
+      "page": 6,
+      "metric": "correct samples out of10,manually judged;English-description→SPICE",
+      "columns": [
+        "ID",
+        "task",
+        "GPT3.5 base",
+        "GPT3.5 FT",
+        "GPT4o-mini base",
+        "GPT4o-mini FT"
+      ],
+      "rows": [
+        [
+          1,
+          "Common-source amplifier",
+          8,
+          10,
+          8,
+          10
+        ],
+        [
+          2,
+          "2-stage common source amplifier with resistive load",
+          6,
+          10,
+          8,
+          10
+        ],
+        [
+          3,
+          "Common-drain amplifier",
+          8,
+          10,
+          10,
+          10
+        ],
+        [
+          4,
+          "Common-gate amplifier",
+          7,
+          10,
+          10,
+          10
+        ],
+        [
+          5,
+          "Single-Stage RC Low-Pass Filter",
+          5,
+          9,
+          6,
+          10
+        ],
+        [
+          6,
+          "Source Degenerated Amplifier",
+          6,
+          8,
+          6,
+          10
+        ],
+        [
+          7,
+          "Current Mirror",
+          5,
+          9,
+          5,
+          9
+        ],
+        [
+          8,
+          "Common-source amplifier using active load",
+          4,
+          10,
+          7,
+          10
+        ],
+        [
+          9,
+          "Cascode amplifier using NMOS and resistive load",
+          6,
+          10,
+          6,
+          8
+        ],
+        [
+          10,
+          "1-stage differential amplifier",
+          2,
+          7,
+          4,
+          8
+        ],
+        [
+          11,
+          "Diode-connected Amplifier",
+          0,
+          3,
+          3,
+          9
+        ],
+        [
+          12,
+          "Buffer design using MOSFET",
+          0,
+          4,
+          2,
+          8
+        ],
+        [
+          13,
+          "2-input NAND gate",
+          0,
+          5,
+          0,
+          8
+        ],
+        [
+          14,
+          "2-stage amplifier with miller compensation",
+          0,
+          1,
+          0,
+          7
+        ],
+        [
+          15,
+          "SRAM cell with6 transistors",
+          0,
+          1,
+          0,
+          6
+        ],
+        [
+          16,
+          "2-stage op-amp differential inputs/single-handled output",
+          0,
+          0,
+          0,
+          4
+        ],
+        [
+          17,
+          "Fully Differential Amplifier with Common-Mode Feedback",
+          0,
+          0,
+          0,
+          3
+        ],
+        [
+          18,
+          "Cross-coupled LC oscillator",
+          0,
+          0,
+          0,
+          3
+        ],
+        [
+          19,
+          "Telescopic cascode operational amplifier",
+          0,
+          0,
+          0,
+          2
+        ],
+        [
+          20,
+          "Bandgap Reference Amplifier",
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    }
+  ],
+  "splits": {
+    "dataset": "No exact circuit train/validation/test split reported",
+    "downstream_tasks": {
+      "Easy": "IDs1–7",
+      "Medium": "IDs8–14",
+      "Hard": "IDs15–20"
+    },
+    "independence": "Training-vs-task family overlap not established"
+  },
+  "resources": [
+    {
+      "url": "https://github.com/jitendra-bhandari/Auto-SPICE",
+      "pages": [
+        7
+      ],
+      "reference": "[16]",
+      "kind": "paper-explicit data/flow repository",
+      "visited": false,
+      "downloaded": false
+    },
+    {
+      "url": "https://universe.roboflow.com/project-gtqqq/v3qwe",
+      "pages": [
+        7
+      ],
+      "reference": "[28]",
+      "kind": "detector dataset,not the2100 corpus",
+      "visited": false,
+      "downloaded": false
+    }
+  ],
+  "exposure": {
+    "type": "paper_examples_only",
+    "pages": [
+      2,
+      4,
+      5,
+      6
+    ],
+    "identifiers": [
+      "Fig.1–3 detection/connectivity cases",
+      "Fig.4/5 differential pair",
+      "Fig.7 R1 differential schematic",
+      "Fig.9 graph example",
+      "Fig.10 cascode/diode-connected/two-stage examples",
+      "Table I20 task descriptions"
+    ],
+    "policy": "Paper figures/task descriptions exposed; do not label their same-DUT/page families blind TEST. Full2100 corpus not opened."
+  },
+  "benchmark_recommendation": "DEV/conditional limited structure only after release audit; not a second independent source from AMSNet/book-family data; no original-Q.",
+  "unresolved": [
+    "Exact2100 count/release/license/source-page mapping",
+    "GED edge schema and ordered MOS/bulk/model/parameter preservation",
+    "Full checker rules/feedback budgets/failure denominator",
+    "Train/test family overlap and human scoring rubric"
+  ],
+  "paper_id": "P03",
+  "artifacts": {
+    "pdf": "/workspace/n2s-cloud/research/paper_library/P03/2411.14299v3 (1).pdf",
+    "pdf_sha256": "5b86f2268b589c60bde2a4566bc1f76d63ab59d30955d80fd7f6e1d78a9484ef",
+    "notes": "/workspace/n2s-cloud/research/paper_library/P03/notes.md",
+    "notes_sha256": "76fc93e7af1e0336243e31c9233c536f01bea90b956c8637ccea47fa0dfcd5c5",
+    "fulltext_layout": "/workspace/n2s-cloud/research/paper_library/P03/fulltext_layout.txt",
+    "fulltext_raw": "/workspace/n2s-cloud/research/paper_library/P03/fulltext_raw.txt",
+    "page_text_directory": "/workspace/n2s-cloud/research/paper_library/P03/pages",
+    "rendered_pages": [
+      "/workspace/n2s-cloud/research/paper_library/P03/rendered/page_002.png",
+      "/workspace/n2s-cloud/research/paper_library/P03/rendered/page_004.png",
+      "/workspace/n2s-cloud/research/paper_library/P03/rendered/page_005.png",
+      "/workspace/n2s-cloud/research/paper_library/P03/rendered/page_006.png"
+    ]
+  },
+  "read_coverage": {
+    "pdf_page_count": 7,
+    "all_pages_text_read": true,
+    "all_references_read": true,
+    "important_figures_tables_visually_inspected": true,
+    "unread_pages": []
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "reviewer": "layout_executor_sol_same_family_provisional",
+  "actual_saved_raster": "/workspace/n2s-cloud/continuation/layout-executor-A106-pilot-01/output/cdb_tb_single_ended_ota_testbench_2s_ota/schematic.png",
+  "official_raster": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_2s_ota/2s_ota.png",
+  "source_devices_visible": 10,
+  "formal_boundary_visible": [
+    "vp",
+    "vn",
+    "vout",
+    "vdd",
+    "vss",
+    "ibias"
+  ],
+  "full_symbolic_parameter_card_visible": true,
+  "organization": "Input pair/mirror stage at left; m7/m6 output stack strictly to right with shared vertical extent. Explicit c0/r0 bridge remains within these extents. Source net3 feeds m7 gate and c0; net2 joins c0/r0; r0 rejoins vout. No return below both stages.",
+  "limitations": "RC path is a vertical stepped bridge, rather than the official horizontal C/R chain; the full drawing remains tall because symbolic parameter context is retained. No adoption claimed pending independent artifact/negative review and Astra assessment.",
+  "generation_uses_official_coordinates": false
+}

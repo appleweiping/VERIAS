@@ -1,0 +1,281 @@
+{
+  "dual": {
+    "raw": {
+      "blocks": [
+        {
+          "role": "bias",
+          "devices": [
+            "M406"
+          ]
+        },
+        {
+          "role": "output",
+          "devices": [
+            "M407",
+            "M408"
+          ]
+        },
+        {
+          "role": "input",
+          "devices": [
+            "M401",
+            "M402",
+            "M403",
+            "M404",
+            "M405"
+          ]
+        }
+      ],
+      "feedback_edges": [],
+      "compensation": [
+        [
+          "C409",
+          [
+            [
+              "M407",
+              "M408"
+            ],
+            [
+              "M401",
+              "M402",
+              "M403",
+              "M404",
+              "M405"
+            ]
+          ]
+        ]
+      ],
+      "n_inputs": 1
+    },
+    "refined_default": [
+      {
+        "role": "bias",
+        "devices": [
+          "M406"
+        ],
+        "part": ""
+      },
+      {
+        "role": "input",
+        "devices": [
+          "M401",
+          "M402",
+          "M403",
+          "M404",
+          "M405",
+          "M407",
+          "M408"
+        ],
+        "part": "",
+        "merged": 1
+      }
+    ],
+    "default_relations": [
+      "C409"
+    ],
+    "exact_core_keep_diagnostic": [
+      "M407",
+      "M408"
+    ],
+    "refined_keep": [
+      {
+        "role": "bias",
+        "devices": [
+          "M406"
+        ],
+        "part": ""
+      },
+      {
+        "role": "output",
+        "devices": [
+          "M407",
+          "M408"
+        ],
+        "part": ""
+      },
+      {
+        "role": "input",
+        "devices": [
+          "M401",
+          "M402",
+          "M403",
+          "M404",
+          "M405"
+        ],
+        "part": ""
+      }
+    ],
+    "kept_relations": [
+      "C409"
+    ],
+    "actual_context_stages": {
+      "S1": {
+        "role": "bias",
+        "devices": [
+          "M406"
+        ]
+      },
+      "S2": {
+        "role": "input",
+        "devices": [
+          "M407",
+          "M403",
+          "M401",
+          "M405",
+          "M408",
+          "M402",
+          "M404"
+        ]
+      }
+    },
+    "source_sha256": "21d476393e714ea96ed8cdfde82c2977aadfd053809e8399ccc7293d5b0af4d0"
+  },
+  "actual": {
+    "raw": {
+      "blocks": [
+        {
+          "role": "bias",
+          "devices": [
+            "m4"
+          ]
+        },
+        {
+          "role": "output",
+          "devices": [
+            "m6",
+            "m7",
+            "r0"
+          ]
+        },
+        {
+          "role": "input",
+          "devices": [
+            "m0",
+            "m1",
+            "m2",
+            "m3",
+            "m5"
+          ]
+        }
+      ],
+      "feedback_edges": [],
+      "compensation": [
+        [
+          "c0",
+          [
+            [
+              "m6",
+              "m7",
+              "r0"
+            ],
+            [
+              "m0",
+              "m1",
+              "m2",
+              "m3",
+              "m5"
+            ]
+          ]
+        ]
+      ],
+      "n_inputs": 1
+    },
+    "refined_default": [
+      {
+        "role": "bias",
+        "devices": [
+          "m4"
+        ],
+        "part": ""
+      },
+      {
+        "role": "output",
+        "devices": [
+          "m6",
+          "m7",
+          "r0"
+        ],
+        "part": ""
+      },
+      {
+        "role": "input",
+        "devices": [
+          "m0",
+          "m1",
+          "m2",
+          "m3",
+          "m5"
+        ],
+        "part": ""
+      }
+    ],
+    "default_relations": [
+      "c0"
+    ],
+    "exact_core_keep_diagnostic": [
+      "m6",
+      "m7",
+      "r0"
+    ],
+    "refined_keep": [
+      {
+        "role": "bias",
+        "devices": [
+          "m4"
+        ],
+        "part": ""
+      },
+      {
+        "role": "output",
+        "devices": [
+          "m6",
+          "m7",
+          "r0"
+        ],
+        "part": ""
+      },
+      {
+        "role": "input",
+        "devices": [
+          "m0",
+          "m1",
+          "m2",
+          "m3",
+          "m5"
+        ],
+        "part": ""
+      }
+    ],
+    "kept_relations": [
+      "c0"
+    ],
+    "actual_context_stages": {
+      "S1": {
+        "role": "output",
+        "devices": [
+          "m6",
+          "m7",
+          "r0"
+        ]
+      },
+      "S2": {
+        "role": "input",
+        "devices": [
+          "m3",
+          "m5",
+          "m1",
+          "m0",
+          "m2"
+        ]
+      },
+      "S3": {
+        "role": "bias",
+        "devices": [
+          "m4"
+        ]
+      }
+    },
+    "source_sha256": "30e770b92c94630b25deead68d949994995bd8a4871777f5f82192c8ccde2007"
+  },
+  "scope": "Read-only diagnosis: direct existing refine_blocks calls with exact observed core sets, not a production recognizer or generation. No source, expected control, implementation or budget changed."
+}

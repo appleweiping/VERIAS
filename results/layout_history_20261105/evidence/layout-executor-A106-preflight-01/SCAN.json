@@ -1,0 +1,1950 @@
+{
+  "routing_performed": false,
+  "source_profiles_preserved": true,
+  "counts": {
+    "scanned": 51,
+    "source_blocked_no_drawing": 4
+  },
+  "applied": [
+    "cdb_tb_single_ended_ota_testbench_2s_ota"
+  ],
+  "rows": [
+    {
+      "id": "ex_double_tail_sense_amplifier",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/ex_double_tail_sense_amplifier/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "declared_dut",
+      "top": "double_tail_sense_amplifier",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 14,
+          "interface_source": "declared",
+          "ports": [
+            "CLK",
+            "CLK_B",
+            "DIN",
+            "DIP",
+            "VDD",
+            "VIN",
+            "VIP",
+            "VON",
+            "VOP",
+            "VSS"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "ex_high_speed_comparator",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/ex_high_speed_comparator/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "declared_dut",
+      "top": "high_speed_comparator",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 15,
+          "interface_source": "declared",
+          "ports": [
+            "clk",
+            "vcc",
+            "vin",
+            "vip",
+            "von",
+            "vop",
+            "vss"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "ex_high_speed_comparator_charge_flow",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/ex_high_speed_comparator_charge_flow/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "declared_dut",
+      "top": "high_speed_comparator_charge_flow",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 15,
+          "interface_source": "declared",
+          "ports": [
+            "clk",
+            "vcc",
+            "vin",
+            "vip",
+            "von",
+            "vop",
+            "vss"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "ex_switched_capacitor_filter",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/ex_switched_capacitor_filter/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "declared_dut",
+      "top": "switched_capacitor_filter",
+      "interpretation": "actual_source_hierarchy_pages",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 23,
+          "interface_source": "declared",
+          "ports": [
+            "voutn",
+            "voutp",
+            "vinp",
+            "vinn",
+            "id",
+            "agnd",
+            "vss",
+            "vdd"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        },
+        {
+          "path": [
+            "xi0"
+          ],
+          "devices": 10,
+          "interface_source": "declared",
+          "ports": [
+            "d1",
+            "vdd",
+            "vinn",
+            "vinp",
+            "vss",
+            "vbiasn",
+            "vbiasp1",
+            "vbiasp2",
+            "voutn",
+            "voutp"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "ex_telescopic_ota",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/ex_telescopic_ota/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "declared_dut",
+      "top": "telescopic_ota",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 10,
+          "interface_source": "declared",
+          "ports": [
+            "vbiasn",
+            "vbiasp1",
+            "vbiasp2",
+            "vinn",
+            "vinp",
+            "voutn",
+            "voutp",
+            "id",
+            "vdd",
+            "0"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "ex_telescopic_ota_guard_ring",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/ex_telescopic_ota_guard_ring/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "declared_dut",
+      "top": "telescopic_ota_guard_ring",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 10,
+          "interface_source": "declared",
+          "ports": [
+            "vbiasn",
+            "vbiasp1",
+            "vbiasp2",
+            "vinn",
+            "vinp",
+            "voutn",
+            "voutp",
+            "vdd",
+            "vss"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "cdb_tb_single_ended_ota_testbench_2s_ota",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "declared_dut",
+      "top": "DUT",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 10,
+          "interface_source": "declared",
+          "ports": [
+            "vp",
+            "vn",
+            "vout",
+            "vdd",
+            "vss",
+            "ibias"
+          ],
+          "applied": true,
+          "decline_reason": null
+        }
+      ],
+      "applied": true,
+      "source_unchanged": true
+    },
+    {
+      "id": "cdb_tb_single_ended_ota_testbench_5t_ota",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_5t_ota/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "declared_dut",
+      "top": "DUT",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 6,
+          "interface_source": "declared",
+          "ports": [
+            "vp",
+            "vn",
+            "vout",
+            "vdd",
+            "vss",
+            "ibias"
+          ],
+          "applied": false,
+          "decline_reason": "requires_distinct_gate_rail_fed_output_stage"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "cdb_tb_single_ended_ota_testbench_cascode_ota",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_cascode_ota/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "declared_dut",
+      "top": "DUT",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 10,
+          "interface_source": "declared",
+          "ports": [
+            "vp",
+            "vn",
+            "vout",
+            "vdd",
+            "vss",
+            "ibias",
+            "vb2"
+          ],
+          "applied": false,
+          "decline_reason": "requires_two_read_only_formal_inputs"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "cdb_tb_single_ended_ota_testbench_cm_ota",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_cm_ota/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "declared_dut",
+      "top": "DUT",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 10,
+          "interface_source": "declared",
+          "ports": [
+            "vp",
+            "vn",
+            "vout",
+            "vdd",
+            "vss",
+            "ibias"
+          ],
+          "applied": false,
+          "decline_reason": "requires_unique_demonstrated_mirror_load_and_gain_driver"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "cdb_tb_single_ended_ota_testbench_lv_cas_ota",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_lv_cas_ota/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "declared_dut",
+      "top": "DUT",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 8,
+          "interface_source": "declared",
+          "ports": [
+            "vp",
+            "vn",
+            "vout",
+            "vdd",
+            "vss",
+            "ibias",
+            "vb2"
+          ],
+          "applied": false,
+          "decline_reason": "requires_two_read_only_formal_inputs"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "cdb_lfa_cascode_current_mirror_ota",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_lfa_cascode_current_mirror_ota/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "whole_deck",
+      "top": null,
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 27,
+          "interface_source": "inferred",
+          "ports": [],
+          "applied": false,
+          "decline_reason": "requires_r3_declared_interface"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "cdb_lfa_comparator_clocked",
+      "strict_input_status": "blocked",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_lfa_comparator_clocked/source/supplemental_prepared_metadata.original.json",
+      "preparation_profile": "align_official_image_schema_v1",
+      "scope": "whole_deck",
+      "top": null,
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 20,
+          "interface_source": "inferred",
+          "ports": [],
+          "applied": false,
+          "decline_reason": "requires_r3_declared_interface"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "cdb_lfa_comparator_not_clocked",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "whole_deck",
+      "top": null,
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 22,
+          "interface_source": "inferred",
+          "ports": [],
+          "applied": false,
+          "decline_reason": "requires_r3_declared_interface"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "cdb_lfa_current_mirror_ota",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_lfa_current_mirror_ota/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "whole_deck",
+      "top": null,
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 17,
+          "interface_source": "inferred",
+          "ports": [],
+          "applied": false,
+          "decline_reason": "requires_r3_declared_interface"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "cdb_lfa_five_transistor_ota",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_lfa_five_transistor_ota/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "declared_dut",
+      "top": "five_transistor_OTA",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 6,
+          "interface_source": "declared",
+          "ports": [
+            "vinn_ota",
+            "vinp_ota",
+            "vout_ota",
+            "id_ota",
+            "vdd_ota",
+            "vss_ota"
+          ],
+          "applied": false,
+          "decline_reason": "requires_distinct_gate_rail_fed_output_stage"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "cdb_lfa_five_transistor_ota_stacked_single_ended",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_lfa_five_transistor_ota_stacked_single_ended/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "whole_deck",
+      "top": null,
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 17,
+          "interface_source": "inferred",
+          "ports": [],
+          "applied": false,
+          "decline_reason": "requires_r3_declared_interface"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "cdb_lfa_five_transistor_ota_v2",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_lfa_five_transistor_ota_v2/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "whole_deck",
+      "top": null,
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 11,
+          "interface_source": "inferred",
+          "ports": [],
+          "applied": false,
+          "decline_reason": "requires_r3_declared_interface"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "cdb_lfa_fully_differential_telescopic_ota",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_lfa_fully_differential_telescopic_ota/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "declared_dut",
+      "top": "DC_converter_2018_11_09_telescopic_ota_schematic",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 12,
+          "interface_source": "declared",
+          "ports": [
+            "vbiasnd",
+            "vinn",
+            "vinp",
+            "voutn",
+            "voutp",
+            "D1"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "cdb_lfa_non_overlapping_clock_generator",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_lfa_non_overlapping_clock_generator/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "whole_deck",
+      "top": null,
+      "interpretation": "actual_source_hierarchy_pages",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 10,
+          "interface_source": "inferred",
+          "ports": [],
+          "applied": false,
+          "decline_reason": "requires_r3_declared_interface"
+        },
+        {
+          "path": [
+            "I36"
+          ],
+          "devices": 4,
+          "interface_source": "declared",
+          "ports": [
+            "GND",
+            "VDD",
+            "VIN1",
+            "VIN2",
+            "VOUT"
+          ],
+          "applied": false,
+          "decline_reason": "requires_unique_formal_input_pair"
+        },
+        {
+          "path": [
+            "I1"
+          ],
+          "devices": 4,
+          "interface_source": "declared",
+          "ports": [
+            "GND",
+            "VDD",
+            "VIN1",
+            "VIN2",
+            "VOUT"
+          ],
+          "applied": false,
+          "decline_reason": "requires_unique_formal_input_pair"
+        },
+        {
+          "path": [
+            "I37"
+          ],
+          "devices": 2,
+          "interface_source": "declared",
+          "ports": [
+            "GND",
+            "VDD",
+            "VIN",
+            "VOUT"
+          ],
+          "applied": false,
+          "decline_reason": "requires_two_read_only_formal_inputs"
+        },
+        {
+          "path": [
+            "I43"
+          ],
+          "devices": 2,
+          "interface_source": "declared",
+          "ports": [
+            "GND",
+            "VDD",
+            "VIN",
+            "VOUT"
+          ],
+          "applied": false,
+          "decline_reason": "requires_two_read_only_formal_inputs"
+        },
+        {
+          "path": [
+            "I39"
+          ],
+          "devices": 2,
+          "interface_source": "declared",
+          "ports": [
+            "GND",
+            "VDD",
+            "VIN",
+            "VOUT"
+          ],
+          "applied": false,
+          "decline_reason": "requires_two_read_only_formal_inputs"
+        },
+        {
+          "path": [
+            "I40"
+          ],
+          "devices": 2,
+          "interface_source": "declared",
+          "ports": [
+            "GND",
+            "VDD",
+            "VIN",
+            "VOUT"
+          ],
+          "applied": false,
+          "decline_reason": "requires_two_read_only_formal_inputs"
+        },
+        {
+          "path": [
+            "I41"
+          ],
+          "devices": 2,
+          "interface_source": "declared",
+          "ports": [
+            "GND",
+            "VDD",
+            "VIN",
+            "VOUT"
+          ],
+          "applied": false,
+          "decline_reason": "requires_two_read_only_formal_inputs"
+        },
+        {
+          "path": [
+            "I38"
+          ],
+          "devices": 2,
+          "interface_source": "declared",
+          "ports": [
+            "GND",
+            "VDD",
+            "VIN",
+            "VOUT"
+          ],
+          "applied": false,
+          "decline_reason": "requires_two_read_only_formal_inputs"
+        },
+        {
+          "path": [
+            "I44"
+          ],
+          "devices": 4,
+          "interface_source": "declared",
+          "ports": [
+            "GND",
+            "VDD",
+            "VIN1",
+            "VIN2",
+            "VOUT"
+          ],
+          "applied": false,
+          "decline_reason": "requires_unique_formal_input_pair"
+        },
+        {
+          "path": [
+            "I45"
+          ],
+          "devices": 4,
+          "interface_source": "declared",
+          "ports": [
+            "GND",
+            "VDD",
+            "VIN1",
+            "VIN2",
+            "VOUT"
+          ],
+          "applied": false,
+          "decline_reason": "requires_unique_formal_input_pair"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "cdb_lfa_switched_capacitor_filter",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_lfa_switched_capacitor_filter/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "whole_deck",
+      "top": null,
+      "interpretation": "actual_source_hierarchy_pages",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 38,
+          "interface_source": "inferred",
+          "ports": [],
+          "applied": false,
+          "decline_reason": "requires_r3_declared_interface"
+        },
+        {
+          "path": [
+            "xi0"
+          ],
+          "devices": 10,
+          "interface_source": "declared",
+          "ports": [
+            "D1",
+            "vdd",
+            "vinn",
+            "vinp",
+            "vss",
+            "vbiasn",
+            "vbiasnd",
+            "vbiasp1",
+            "vbiasp2",
+            "voutn",
+            "voutp"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        },
+        {
+          "path": [
+            "xi3"
+          ],
+          "devices": 10,
+          "interface_source": "declared",
+          "ports": [
+            "clk",
+            "d_vdd",
+            "d_gnd",
+            "phi1",
+            "phi2"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        },
+        {
+          "path": [
+            "xi3",
+            "xi6"
+          ],
+          "devices": 2,
+          "interface_source": "declared",
+          "ports": [
+            "a",
+            "y",
+            "vdd",
+            "vss"
+          ],
+          "applied": false,
+          "decline_reason": "requires_two_read_only_formal_inputs"
+        },
+        {
+          "path": [
+            "xi3",
+            "xi6_tg"
+          ],
+          "devices": 2,
+          "interface_source": "declared",
+          "ports": [
+            "a",
+            "y",
+            "vdd",
+            "vss"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        },
+        {
+          "path": [
+            "xi3",
+            "xi5"
+          ],
+          "devices": 2,
+          "interface_source": "declared",
+          "ports": [
+            "a",
+            "y",
+            "vdd",
+            "vss"
+          ],
+          "applied": false,
+          "decline_reason": "requires_two_read_only_formal_inputs"
+        },
+        {
+          "path": [
+            "xi3",
+            "xi4"
+          ],
+          "devices": 2,
+          "interface_source": "declared",
+          "ports": [
+            "a",
+            "y",
+            "vdd",
+            "vss"
+          ],
+          "applied": false,
+          "decline_reason": "requires_two_read_only_formal_inputs"
+        },
+        {
+          "path": [
+            "xi3",
+            "xi3"
+          ],
+          "devices": 2,
+          "interface_source": "declared",
+          "ports": [
+            "a",
+            "y",
+            "vdd",
+            "vss"
+          ],
+          "applied": false,
+          "decline_reason": "requires_two_read_only_formal_inputs"
+        },
+        {
+          "path": [
+            "xi3",
+            "xi2"
+          ],
+          "devices": 2,
+          "interface_source": "declared",
+          "ports": [
+            "a",
+            "y",
+            "vdd",
+            "vss"
+          ],
+          "applied": false,
+          "decline_reason": "requires_two_read_only_formal_inputs"
+        },
+        {
+          "path": [
+            "xi3",
+            "xi1"
+          ],
+          "devices": 2,
+          "interface_source": "declared",
+          "ports": [
+            "a",
+            "y",
+            "vdd",
+            "vss"
+          ],
+          "applied": false,
+          "decline_reason": "requires_two_read_only_formal_inputs"
+        },
+        {
+          "path": [
+            "xi3",
+            "xi0"
+          ],
+          "devices": 2,
+          "interface_source": "declared",
+          "ports": [
+            "a",
+            "y",
+            "vdd",
+            "vss"
+          ],
+          "applied": false,
+          "decline_reason": "requires_two_read_only_formal_inputs"
+        },
+        {
+          "path": [
+            "xi3",
+            "xi8"
+          ],
+          "devices": 4,
+          "interface_source": "declared",
+          "ports": [
+            "a",
+            "b",
+            "out",
+            "vdd",
+            "vss"
+          ],
+          "applied": false,
+          "decline_reason": "requires_unique_formal_input_pair"
+        },
+        {
+          "path": [
+            "xi3",
+            "xi7"
+          ],
+          "devices": 4,
+          "interface_source": "declared",
+          "ports": [
+            "a",
+            "b",
+            "out",
+            "vdd",
+            "vss"
+          ],
+          "applied": false,
+          "decline_reason": "requires_unique_formal_input_pair"
+        },
+        {
+          "path": [
+            "xi13"
+          ],
+          "devices": 7,
+          "interface_source": "declared",
+          "ports": [
+            "va",
+            "vb",
+            "vbias",
+            "vcm",
+            "vg",
+            "phi1",
+            "phi2"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "cdb_lfa_telescopic_ota_fully_differential",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_lfa_telescopic_ota_fully_differential/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "declared_dut",
+      "top": "telescopic_ota",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 10,
+          "interface_source": "declared",
+          "ports": [
+            "vbiasnd",
+            "vbiasn",
+            "vbiasp2",
+            "vbiasp1",
+            "vinn",
+            "vinp",
+            "voutn",
+            "voutp",
+            "D1"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "cdb_lfa_telescopic_ota_fully_differential_sc_cmfb",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_lfa_telescopic_ota_fully_differential_sc_cmfb/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "declared_dut",
+      "top": "DC_converter_2018_11_09_telescopic_ota_schematic",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 10,
+          "interface_source": "declared",
+          "ports": [
+            "vbiasnd",
+            "vbiasn",
+            "vbiasp1",
+            "vbiasp2",
+            "vinn",
+            "vinp",
+            "voutn",
+            "voutp",
+            "D1",
+            "vdd",
+            "vss"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "cdb_lfa_telescopic_ota_stacked_single_ended",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_lfa_telescopic_ota_stacked_single_ended/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "declared_dut",
+      "top": "telescopic_ota",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 36,
+          "interface_source": "declared",
+          "ports": [
+            "d1",
+            "vdd",
+            "vinn",
+            "vinp",
+            "vss",
+            "vout"
+          ],
+          "applied": false,
+          "decline_reason": "requires_distinct_gate_rail_fed_output_stage"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "cdb_pm_charge_pump",
+      "strict_input_status": "blocked",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_pm_charge_pump/source/supplemental_prepared_metadata.original.json",
+      "preparation_profile": "align_charge_pump_official_schema_v1",
+      "scope": "whole_deck",
+      "top": null,
+      "interpretation": "actual_source_hierarchy_pages",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 27,
+          "interface_source": "inferred",
+          "ports": [],
+          "applied": false,
+          "decline_reason": "requires_r3_declared_interface"
+        },
+        {
+          "path": [
+            "I0"
+          ],
+          "devices": 4,
+          "interface_source": "declared",
+          "ports": [
+            "GND",
+            "VDD",
+            "VIN1",
+            "VIN2",
+            "VOUT"
+          ],
+          "applied": false,
+          "decline_reason": "requires_unique_formal_input_pair"
+        },
+        {
+          "path": [
+            "I11"
+          ],
+          "devices": 2,
+          "interface_source": "declared",
+          "ports": [
+            "GND",
+            "VDD",
+            "VIN",
+            "VOUT"
+          ],
+          "applied": false,
+          "decline_reason": "requires_two_read_only_formal_inputs"
+        },
+        {
+          "path": [
+            "I1"
+          ],
+          "devices": 2,
+          "interface_source": "declared",
+          "ports": [
+            "GND",
+            "VDD",
+            "VIN",
+            "VOUT"
+          ],
+          "applied": false,
+          "decline_reason": "requires_two_read_only_formal_inputs"
+        },
+        {
+          "path": [
+            "I10"
+          ],
+          "devices": 4,
+          "interface_source": "declared",
+          "ports": [
+            "GND",
+            "VDD",
+            "VIN1",
+            "VIN2",
+            "VOUT"
+          ],
+          "applied": false,
+          "decline_reason": "requires_unique_formal_input_pair"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "cdb_pm_gate_driver_dldo",
+      "strict_input_status": "blocked",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_pm_gate_driver_dldo/source/supplemental_prepared_metadata.original.json",
+      "preparation_profile": "align_gate_driver_official_schema_v1",
+      "scope": "whole_deck",
+      "top": null,
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 10,
+          "interface_source": "inferred",
+          "ports": [],
+          "applied": false,
+          "decline_reason": "requires_r3_declared_interface"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "cdb_pm_sc_dc_dc_converter_3_1",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_pm_sc_dc_dc_converter_3_1/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "declared_dut",
+      "top": "sc_dc_dc_converter",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 9,
+          "interface_source": "declared",
+          "ports": [
+            "phi1",
+            "phi2",
+            "phi2_bar",
+            "vout",
+            "vin",
+            "vss",
+            "vdd"
+          ],
+          "applied": false,
+          "decline_reason": "requires_two_read_only_formal_inputs"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "cdb_rf_bandpass_filter",
+      "strict_input_status": "blocked",
+      "admitted_drawing": false,
+      "status": "source_blocked_no_drawing"
+    },
+    {
+      "id": "cdb_rf_lna",
+      "strict_input_status": "blocked",
+      "admitted_drawing": false,
+      "status": "source_blocked_no_drawing"
+    },
+    {
+      "id": "cdb_rf_mixer",
+      "strict_input_status": "blocked",
+      "admitted_drawing": false,
+      "status": "source_blocked_no_drawing"
+    },
+    {
+      "id": "cdb_rf_oscillator",
+      "strict_input_status": "blocked",
+      "admitted_drawing": false,
+      "status": "source_blocked_no_drawing"
+    },
+    {
+      "id": "cdb_wl_adder",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_wl_adder/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "declared_dut",
+      "top": "adder",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 9,
+          "interface_source": "declared",
+          "ports": [
+            "vin",
+            "vout",
+            "vbn",
+            "vbp",
+            "vps",
+            "vgnd"
+          ],
+          "applied": false,
+          "decline_reason": "requires_two_read_only_formal_inputs"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "cdb_wl_double_tail_sense_amplifier",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_wl_double_tail_sense_amplifier/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "declared_dut",
+      "top": "double_tail_sense_amplifier",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 12,
+          "interface_source": "declared",
+          "ports": [
+            "clk",
+            "clkb",
+            "in1",
+            "in2",
+            "out1",
+            "out2",
+            "vps",
+            "vgnd"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "cdb_wl_linear_equalizer_2_switches",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_wl_linear_equalizer_2_switches/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "declared_dut",
+      "top": "linear_equalizer_2_switches",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 18,
+          "interface_source": "declared",
+          "ports": [
+            "vmirror",
+            "s0",
+            "s1",
+            "vin1",
+            "vin2",
+            "vout1",
+            "vout2",
+            "vps",
+            "vgnd"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "cdb_wl_linear_equalizer_4_switches",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_wl_linear_equalizer_4_switches/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "declared_dut",
+      "top": "linear_equalizer_4_switches",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 24,
+          "interface_source": "declared",
+          "ports": [
+            "vmirror",
+            "s0",
+            "s1",
+            "s2",
+            "s3",
+            "vin1",
+            "vin2",
+            "vout1",
+            "vout2",
+            "vps",
+            "vgnd"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "cdb_wl_single_to_differential_converter",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_wl_single_to_differential_converter/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "declared_dut",
+      "top": "single_to_differential_converter",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 6,
+          "interface_source": "declared",
+          "ports": [
+            "vin",
+            "vb",
+            "vd",
+            "vs",
+            "vps",
+            "vgnd"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "cdb_wl_transimpedance_amplifier",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_wl_transimpedance_amplifier/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "declared_dut",
+      "top": "transimpedance_amplifier",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 5,
+          "interface_source": "declared",
+          "ports": [
+            "vin",
+            "vout",
+            "vps",
+            "vgnd"
+          ],
+          "applied": false,
+          "decline_reason": "requires_two_read_only_formal_inputs"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "cdb_wl_variable_gain_amplifier",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_wl_variable_gain_amplifier/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "declared_dut",
+      "top": "variable_gain_amplifier",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 18,
+          "interface_source": "declared",
+          "ports": [
+            "vmirror",
+            "s0",
+            "vin1",
+            "vin2",
+            "vout1",
+            "vout2",
+            "vps",
+            "vgnd"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "cdb_wl_variable_gain_amplifier_4_level",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_wl_variable_gain_amplifier_4_level/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "declared_dut",
+      "top": "variable_gain_amplifier",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 26,
+          "interface_source": "declared",
+          "ports": [
+            "vmirror",
+            "s0",
+            "s1",
+            "vin1",
+            "vin2",
+            "vout1",
+            "vout2",
+            "vps",
+            "vgnd"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "prim_switch",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/prim_switch/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "official_template_cell",
+      "top": "NMOS_S",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 1,
+          "interface_source": "declared",
+          "ports": [
+            "D",
+            "G",
+            "S"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "prim_dcl",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/prim_dcl/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "official_template_cell",
+      "top": "DCL_NMOS_S",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 1,
+          "interface_source": "declared",
+          "ports": [
+            "D",
+            "S"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "prim_dp",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/prim_dp/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "official_template_cell",
+      "top": "DP_NMOS",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 2,
+          "interface_source": "declared",
+          "ports": [
+            "DA",
+            "DB",
+            "GA",
+            "GB",
+            "S"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "prim_ccp_s",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/prim_ccp_s/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "official_template_cell",
+      "top": "CCP_NMOS",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 2,
+          "interface_source": "declared",
+          "ports": [
+            "DA",
+            "DB",
+            "S"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "prim_ccp",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/prim_ccp/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "official_template_cell",
+      "top": "CCP_NMOS",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 2,
+          "interface_source": "declared",
+          "ports": [
+            "DA",
+            "DB",
+            "SA",
+            "SB"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "prim_cm",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/prim_cm/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "official_template_cell",
+      "top": "SCM_NMOS",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 2,
+          "interface_source": "declared",
+          "ports": [
+            "DA",
+            "DB",
+            "S"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "prim_cmfb",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/prim_cmfb/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "official_verilog_templates",
+      "top": "CMFB_NMOS",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 2,
+          "interface_source": "declared",
+          "ports": [
+            "DA",
+            "S",
+            "DB",
+            "GB"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "prim_cmc",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/prim_cmc/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "official_template_cell",
+      "top": "CMC_S_NMOS",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 2,
+          "interface_source": "declared",
+          "ports": [
+            "DA",
+            "DB",
+            "SA",
+            "SB",
+            "G"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "prim_cmc_s",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/prim_cmc_s/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "official_template_cell",
+      "top": "CMC_NMOS",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 2,
+          "interface_source": "declared",
+          "ports": [
+            "DA",
+            "DB",
+            "G",
+            "S"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "prim_ls",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/prim_ls/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "official_template_cell",
+      "top": "LS_NMOS",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 2,
+          "interface_source": "declared",
+          "ports": [
+            "DA",
+            "DB",
+            "SA",
+            "SB"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "prim_dummy",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/prim_dummy/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "official_template_cell",
+      "top": "DUMMY1_NMOS_S",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 1,
+          "interface_source": "declared",
+          "ports": [
+            "S"
+          ],
+          "applied": false,
+          "decline_reason": "requires_two_read_only_formal_inputs"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "prim_dummy1",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/prim_dummy1/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "official_template_cell",
+      "top": "DUMMY_NMOS_S",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 1,
+          "interface_source": "declared",
+          "ports": [
+            "D",
+            "S"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "prim_decap",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/prim_decap/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "official_template_cell",
+      "top": "DCAP_NMOS",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 1,
+          "interface_source": "declared",
+          "ports": [
+            "G",
+            "S"
+          ],
+          "applied": false,
+          "decline_reason": "requires_two_read_only_formal_inputs"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "cdb_lfa_comparator_clocked_alt",
+      "strict_input_status": "blocked",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_lfa_comparator_clocked_alt/source/supplemental_prepared_metadata.original.json",
+      "preparation_profile": "align_official_image_schema_v1",
+      "scope": "whole_deck",
+      "top": null,
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 20,
+          "interface_source": "inferred",
+          "ports": [],
+          "applied": false,
+          "decline_reason": "requires_r3_declared_interface"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "a2019_telescopic_ota_visio",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/a2019_telescopic_ota_visio/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "declared_dut",
+      "top": "cascode_current_mirror_ota",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 11,
+          "interface_source": "declared",
+          "ports": [
+            "vbiasn",
+            "vbiasp1",
+            "vbiasp2",
+            "vinn",
+            "vinp",
+            "voutn",
+            "voutp"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    },
+    {
+      "id": "a2019_telescopic_ota_virtuoso",
+      "strict_input_status": "parsed",
+      "admitted_drawing": true,
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/a2019_telescopic_ota_virtuoso/source/prepared_metadata.original.json",
+      "preparation_profile": "strict_original",
+      "scope": "declared_dut",
+      "top": "cascode_current_mirror_ota",
+      "interpretation": "flat_saved_source_profile",
+      "status": "scanned",
+      "outcomes": [
+        {
+          "path": [],
+          "devices": 11,
+          "interface_source": "declared",
+          "ports": [
+            "vbiasn",
+            "vbiasp1",
+            "vbiasp2",
+            "vinn",
+            "vinp",
+            "voutn",
+            "voutp"
+          ],
+          "applied": false,
+          "decline_reason": "requires_one_declared_signal_output"
+        }
+      ],
+      "applied": false,
+      "source_unchanged": true
+    }
+  ]
+}

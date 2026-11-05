@@ -1,0 +1,82 @@
+--- implementation_source_01/src/n2s/realize.py
++++ implementation_source_02/src/n2s/realize.py
+@@ -1951,8 +1951,11 @@
+             raise ValueError("unsupported original caption style or text")
+     try:
+         font_provenance()
++        # Resolve every obstacle's actual glyph and font before legacy passes
++        # can change offsets, including italic net annotations and text cards.
++        _caption_ink_obstacles(sch, None)
+     except Exception as exc:
+-        raise ValueError("actual caption font extents unavailable") from exc
++        raise ValueError("actual scene glyph/font extents unavailable") from exc
+ 
+ 
+ def _caption_tokens(value):
+@@ -2060,6 +2063,11 @@
+     for inst in sch.insts.values():
+         if inst.role == 'helper':
+             continue
++        if inst.role in TEXT_ROLES and not (inst.role == 'annot' and inst.attrs.get('n2s_annot') == 'net'):
++            a,b,c,d = inst.bbox()
++            # render.to_svg draws this transparent card's border at 0.8px.
++            result.extend([(a-.4,b-.4,c+.4,b+.4),(a-.4,d-.4,c+.4,d+.4),
++                           (a-.4,b-.4,a+.4,d+.4),(c-.4,b-.4,c+.4,d+.4)])
+         def world(p):
+             x,y=p
+             return (inst.x+(inst.sym.w-x if inst.flipH else x),
+--- implementation_source_01/tests/round7/test_line_gap_device_text.py
++++ implementation_source_02/tests/round7/test_line_gap_device_text.py
+@@ -226,3 +226,52 @@
+     with pytest.raises(ValueError,match='wire stroke'):
+         R._refine_device_text(s,line_gap_fallback=True,profile='r3',caption_source_xml=raw)
+     assert s==before
++
++
++def test_italic_obstacle_font_failure_precedes_legacy_mutation(monkeypatch):
++    from n2s import font_ink
++    s=fixture()
++    s.add(Inst('note',Symbol('annotation',10,10,{}),10,10,role='annot',
++               label='unique_italic_annotation_preflight',attrs={'n2s_annot':'net'}))
++    s=read_drawio(xml(s),scene=True)
++    s.meta['profile']='r3'
++    source=xml(s)
++    before=deepcopy(s)
++    original=font_ink.font_provenance
++    def unavailable(italic=False):
++        if italic:
++            raise ValueError('italic font resolution unavailable')
++        return original(italic)
++    monkeypatch.setattr(font_ink,'font_provenance',unavailable)
++    font_ink.line_ink.cache_clear()
++    with pytest.raises(ValueError,match='scene glyph/font'):
++        R._refine_device_text(s,line_gap_fallback=True,profile='r3',caption_source_xml=source)
++    assert s==before
++
++
++def test_full_scene_primitive_validation_precedes_legacy_mutation(monkeypatch):
++    s=fixture()
++    source=xml(s)
++    before=deepcopy(s)
++    construct=R._caption_ink_obstacles
++    seen=[]
++    def unsupported_obstacle(scene,target):
++        seen.append(target)
++        copy=deepcopy(scene)
++        copy.insts['q'].sym.prims.append(('unsupported_primitive',()))
++        return construct(copy,target)
++    monkeypatch.setattr(R,'_caption_ink_obstacles',unsupported_obstacle)
++    with pytest.raises(ValueError,match='scene glyph/font'):
++        R._refine_device_text(s,line_gap_fallback=True,profile='r3',caption_source_xml=source)
++    assert seen==[None] and s==before
++
++
++def test_transparent_text_card_border_is_an_actual_ink_obstacle():
++    s=Schematic('card')
++    s.add(Inst('card',Symbol('card',40,30,{}),100,200,role='legend',label=''))
++    obstacles=R._caption_ink_obstacles(s,None)
++    assert (99.6,199.6,140.4,200.4) in obstacles
++    # Crossing the actual top border fails; an empty transparent interior does
++    # not become a fictitious filled rectangle.
++    assert not R._caption_ink_clear(110,200,[(0,0,10,2)],obstacles)
++    assert R._caption_ink_clear(110,210,[(0,0,10,2)],obstacles)

@@ -1,0 +1,279 @@
+{
+  "source_unchanged": true,
+  "default_controls": {
+    "cdb_tb_single_ended_ota_testbench_2s_ota": "identical_all_three_arms",
+    "cdb_tb_single_ended_ota_testbench_5t_ota": "identical_all_three_arms",
+    "cdb_lfa_comparator_not_clocked": "identical_all_three_arms",
+    "cdb_wl_double_tail_sense_amplifier": "identical_all_three_arms"
+  },
+  "new_routing_performed": false,
+  "source_sha256": {
+    "src/n2s/intent.py": "3fd32ea76049f7a7f9951a5a5bbef1e1407d38fe4ad01468aa2b16ba92cd259f",
+    "scripts/r4_run_designer.py": "1af7a738ded9796988574910756abddfea60ee336f21d11ca407b0a2d95e5560",
+    "scripts/run_align_review.py": "9a52f161f1bfe0898f8324ac578de12cbfe1618a16d854d8755db90ab21b20bc",
+    "tests/round7/test_single_ended_gain_stage.py": "51c9f0112dbe78ad0ccfce4a55fa068e07347a461db0c7594c1a260533092bdb",
+    "tests/round7/test_undeclared_terminal_stage.py": "20f567b67d0e01a5e5587f0e79d1e0f8ee1f54a064a99c9e81a6f43c8311c3f5"
+  },
+  "actual_context_report": {
+    "requested": true,
+    "applied": true,
+    "layout_only": true,
+    "decline_reason": null,
+    "output": "vout",
+    "output_incidences": [
+      {
+        "device": "m6",
+        "kind": "nmos",
+        "role": "d"
+      },
+      {
+        "device": "m7",
+        "kind": "pmos",
+        "role": "d"
+      },
+      {
+        "device": "r0",
+        "kind": "res",
+        "role": "n"
+      }
+    ],
+    "input_pair": [
+      "m0",
+      "m1"
+    ],
+    "inputs": [
+      "vn",
+      "vp"
+    ],
+    "gain": "m7",
+    "load": "m6",
+    "reference": "m4",
+    "driver_node": "net3",
+    "bias_node": "ibias",
+    "stages": {
+      "output": "S1",
+      "driver": "S2"
+    },
+    "stage_devices": {
+      "S1": [
+        "m6",
+        "m7",
+        "r0"
+      ],
+      "S2": [
+        "m0",
+        "m1",
+        "m2",
+        "m3",
+        "m5"
+      ]
+    },
+    "compensation": {
+      "devices": [
+        {
+          "device": "c0",
+          "kind": "cap",
+          "pins": {
+            "p": "net3",
+            "n": "net2"
+          },
+          "params": {
+            "value": "c0"
+          }
+        },
+        {
+          "device": "r0",
+          "kind": "res",
+          "pins": {
+            "p": "net2",
+            "n": "vout"
+          },
+          "params": {
+            "value": "r0"
+          }
+        }
+      ],
+      "intermediate": "net2"
+    },
+    "device_roles": {
+      "m7": {
+        "pins": {
+          "d": "vout",
+          "g": "net3",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pch_lvt",
+        "params": {
+          "l": "m7_l",
+          "w": "'m7_w*1'",
+          "m": "1",
+          "nf": "1"
+        }
+      },
+      "m6": {
+        "pins": {
+          "d": "vout",
+          "g": "ibias",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nch_lvt",
+        "params": {
+          "l": "m6_l",
+          "w": "'m6_w*1'",
+          "m": "1",
+          "nf": "1"
+        }
+      },
+      "m4": {
+        "pins": {
+          "d": "ibias",
+          "g": "ibias",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nch_lvt",
+        "params": {
+          "l": "m4_l",
+          "w": "'m4_w*1'",
+          "m": "1",
+          "nf": "1"
+        }
+      }
+    }
+  },
+  "intent": {
+    "aspect_glyph": true,
+    "axis_groups": [
+      [
+        "S2"
+      ],
+      [
+        "S1"
+      ]
+    ],
+    "axis_per_pair": true,
+    "bias_nets": [],
+    "ends_free": false,
+    "flow_rtl": [],
+    "function": "",
+    "ground": [
+      "vss"
+    ],
+    "groups": [
+      {
+        "devices": [
+          "m6",
+          "m7",
+          "r0"
+        ],
+        "id": "S1",
+        "name": "output"
+      },
+      {
+        "devices": [
+          "m3",
+          "m5",
+          "m1",
+          "m0",
+          "m2"
+        ],
+        "id": "S2",
+        "name": "input"
+      },
+      {
+        "devices": [
+          "m4"
+        ],
+        "id": "S3",
+        "name": "bias"
+      }
+    ],
+    "label_nets": [],
+    "pair_axis": "vertical",
+    "pairs": [
+      [
+        "m0",
+        "m1"
+      ],
+      [
+        "m2",
+        "m3"
+      ]
+    ],
+    "port_roles": {
+      "ibias": "bias",
+      "vdd": "supply",
+      "vn": "signal_in",
+      "vout": "signal_out",
+      "vp": "signal_in",
+      "vss": "ground"
+    },
+    "port_sides": {
+      "vn": "left",
+      "vout": "right",
+      "vp": "right"
+    },
+    "quads": [],
+    "references": [
+      [
+        "m4",
+        [
+          "m5",
+          "m6"
+        ]
+      ]
+    ],
+    "relations": [
+      [
+        "S3",
+        "left_of",
+        "S1"
+      ],
+      [
+        "S1",
+        "right_of",
+        "S2"
+      ]
+    ],
+    "repairs": [
+      "a106: compensated common-source stage S1 right of S2"
+    ],
+    "source": "rules",
+    "split_nets": [],
+    "stacks": [
+      [
+        "m2",
+        "m0"
+      ],
+      [
+        "m3",
+        "m1"
+      ],
+      [
+        "m7",
+        "m6"
+      ]
+    ],
+    "supply": [
+      "vdd"
+    ]
+  },
+  "compile_report": {
+    "n_blocks": 3,
+    "unclaimed_stages": [],
+    "dropped_relations": [],
+    "arrangements": [
+      "intent_flat"
+    ],
+    "pair_adds": [],
+    "labels": [],
+    "direction_source": "rules"
+  },
+  "tests": {
+    "focused": "68 passed in 5.67s",
+    "diff_check": "passed",
+    "initial_test_fixture_error": "20passed,1failed list/set typo; corrected before focused suite"
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "verdict": "PASS_actual_XML_source_and_existing_native_evidence",
+  "review_independence": "same-family",
+  "acceptance_status": "provisional",
+  "reviewed_at_utc": "2026-11-05T00:29:10.295000+00:00",
+  "artifact": "/workspace/n2s-cloud/continuation/caption-A110-actual-01/schematic.drawio",
+  "artifact_sha256": "bfb702a6a48e835511bdae902200272d8fe5a36d4262b8df347e43eeecc935d6",
+  "parent_sha256": "4b9ff54b90f2c39cc164ecf14f536a0d39581ed77b5601fe21d1e16d0ce9d3bf",
+  "expected_freeze_sha256": "c244a29abd47cbc616dba402f42c4016469e2bd773d1c0fed02508e8457a9e8e",
+  "common_source_manifest_sha256": "8935904763659fe6b18b29c6cef71cf1de078f35f4bfe79aaec730cf7676e4d7",
+  "common_source_files": 485,
+  "source_hash_changes_before": [],
+  "source_hash_changes_after": [],
+  "exact_allowed_XML_changes": [
+    {
+      "owner": "dev_M8",
+      "element": "object",
+      "attribute": "label",
+      "before": "%n2s_name%<br>lr=120n nr=%n2s_p_nr%<br>wr=%n2s_p_wr%",
+      "after": "%n2s_name%<br>lr=120n<br>nr=%n2s_p_nr%<br>wr=%n2s_p_wr%"
+    },
+    {
+      "owner": "dev_M8",
+      "element": "object",
+      "attribute": "n2s_label_dy",
+      "before": null,
+      "after": "6.88"
+    },
+    {
+      "owner": "dev_M8",
+      "element": "object",
+      "attribute": "n2s_label_dx",
+      "before": null,
+      "after": "94.2"
+    },
+    {
+      "owner": "dev_M8",
+      "element": "mxPoint",
+      "attribute": "y",
+      "before": "42",
+      "after": "48.88"
+    },
+    {
+      "owner": "dev_M8",
+      "element": "mxPoint",
+      "attribute": "x",
+      "before": "0",
+      "after": "94.2"
+    },
+    {
+      "owner": "dev_M10",
+      "element": "object",
+      "attribute": "label",
+      "before": "%n2s_name%<br>lr=120n nr=%n2s_p_nr%<br>wr=%n2s_p_wr%",
+      "after": "%n2s_name%<br>lr=120n<br>nr=%n2s_p_nr%<br>wr=%n2s_p_wr%"
+    },
+    {
+      "owner": "dev_M10",
+      "element": "object",
+      "attribute": "n2s_label_dy",
+      "before": null,
+      "after": "-42.8"
+    },
+    {
+      "owner": "dev_M10",
+      "element": "object",
+      "attribute": "n2s_label_dx",
+      "before": null,
+      "after": "19.764"
+    },
+    {
+      "owner": "dev_M10",
+      "element": "mxPoint",
+      "attribute": "y",
+      "before": "42",
+      "after": "-0.8"
+    },
+    {
+      "owner": "dev_M10",
+      "element": "mxPoint",
+      "attribute": "x",
+      "before": "0",
+      "after": "19.764"
+    }
+  ],
+  "allowlist_negative_controls": [
+    {
+      "mutation": "source_value",
+      "rejected": true
+    },
+    {
+      "mutation": "font_size",
+      "rejected": true
+    },
+    {
+      "mutation": "body_position",
+      "rejected": true
+    }
+  ],
+  "body_pin_wire_dot_port_model_attribute_and_nontarget_text_unchanged": true,
+  "source_and_raw_native_devices": 22,
+  "source_and_raw_native_ordered_roles": 88,
+  "raw_card_parameters_all_equal": true,
+  "native_schematic_physical_devices": 22,
+  "native_schematic_sha256": "9dd8404fde1ccea6e673ee0c75d7619afa1295b35e7efb0097c801a280983bb3",
+  "native_raw_sha256": "84c42e992c374235701485604b92110bee9b9c334bdfca4f5ea068dfe36bd7d9",
+  "source_interface": "NOT_DECLARED",
+  "observed_typed_boundary": [
+    "Vn",
+    "Von",
+    "Vop",
+    "Vout",
+    "Vp"
+  ],
+  "fresh_actual_reverify": true,
+  "fresh_actual_evaluate": {
+    "verified": true,
+    "visible_full": true,
+    "visual_severe": 0,
+    "visual_warnings": 0
+  },
+  "annotation_lint": {
+    "actual_typed_annotations": 0,
+    "checked": 0,
+    "status": "none_present; ordinary netlabel guards remain active"
+  },
+  "actual_crossings": 22,
+  "new_native_invocations": 0,
+  "new_solve_or_routing_calls": 0,
+  "new_delivered_derivatives": 0,
+  "audit_correction": "Initial comparison included permitted target label-offset fields in generic attrs equality; corrected for those two targets only. Second script assumed a net_annotations lint entry despite actual XML containing zero typed annotations; now explicitly compares actual count with checked count (0/0) while retaining ordinary netlabel checks. Original script failures retained in review.log and review-02.log.",
+  "pixel_review": "owned separately by Astra; this is XML/source/native review only",
+  "limits": "Original A10522 crossings and source model limitations retained; no numerical or full-layout pass claimed."
+}

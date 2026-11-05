@@ -1,0 +1,664 @@
+--- A109/probe/m3/place.py
++++ A112/probe/m3/place.py
+@@ -1906,7 +1906,162 @@
+             tuple(sorted(block_of.items())), pl.n_rows, pl.n_cols)
+ 
+ 
+-def compensation_bridge(ctx, pl, geom, block_of, *, fixed=False):
++def _bridge_group_order(groups):
++    """A112 metadata only: retain key types and avoid set/hash-seed ordering."""
++    keys = set(groups.values())
++    # These are the actual engine's integer blocks and named synthetic groups.
++    # Reject bool/int equality and other coercions before dictionary membership
++    # could silently merge distinct group identities.
++    if any(type(b) not in (int, str) for b in groups.values()):
++        raise ValueError("unsupported_bridge_group_key")
++    if len({str(b) for b in keys}) != len(keys):
++        raise ValueError("bridge_group_serialization_collision")
++    return sorted(keys, key=lambda b: (type(b).__name__, b))
++
++
++def _gain_drain_rows(ctx, pl, proof, path, rows, cfg):
++    """Prove D-facing clearance for every supported pitch, before inserting columns.
++
++    Standard glyphs occupy at most 60px vertically. For strictly intermediate
++    integer rows, every gap below is affine in PY with a positive coefficient.
++    Its minimum occurs at the smallest renderer rung; extra nonnegative text
++    pitch or monotone glyph-row expansion can only increase it.
++    """
++    from n2s.config import profile
++    from n2s.netlist import rail_context
++    from n2s.realize import _Rails, _bulk_on_pins, choose_symbol
++    from n2s.route import G
++    from n2s.symbols import LIB
++    from probe.m3.drawing import PITCH_LADDER
++    detail = {"profile": "r3", "rows_before": list(rows), "rows_after": [],
++              "glyphs": {}, "grid_margin": G}
++    if cfg is None or not cfg.production or cfg.gate != "verified":
++        return [], detail, "requires_explicit_canonical_r3"
++    ecfg = profile("r3")
++    min_py = min(py for _, py in PITCH_LADDER)
++    detail["minimum_pitch_y"] = min_py
++    gain, load = proof["gain"], proof["load"]
++    left_nets, net = {}, proof["driver_node"]
++    for name in path:
++        left_nets[name] = net
++        dev = ctx.by[name]
++        net = dev.pins["n"] if dev.pins["p"] == net else dev.pins["p"]
++    variants = []
++    with rail_context(ctx.rm.supply, ctx.rm.ground):
++        rs = _Rails(ctx.c, ecfg)
++        on_pins = _bulk_on_pins(ctx.c)
++        # Rail-label rungs select 4T rather than implied bulk; body_final can
++        # select an LT3. All are checked, including the actually requested view.
++        for rail_labels in (False, True):
++            for body_source in sorted({bool(cfg.body_source and not cfg.bulk4),
++                                       bool((cfg.body_source or cfg.body_final) and not cfg.bulk4)}):
++                offsets = {}
++                for name in (gain, load, *path):
++                    dev, info = ctx.by[name], copy.deepcopy(pl.info[name])
++                    is_path = name in path
++                    if is_path:
++                        info.vertical = False
++                    sym, pm = choose_symbol(dev, info, rs.r2,
++                                            bulk_rule="bulk4" if cfg.bulk4 else ecfg.bulk_rule,
++                                            planned=rs.planned(ctx.c, rail_labels),
++                                            bulk_on_pin=dev.pins.get("b") in on_pins,
++                                            switch=cfg.glyphs, body_source=body_source, rung=is_path)
++                    fh = (dev.pins["p"] != left_nets[name]) if is_path else bool(pl.flipH.get(name, False))
++                    # Match realize's canonical R3 serialization: standard MOS
++                    # placement flipV is ignored; a D/S role swap reflects V.
++                    fv = False
++                    if not is_path:
++                        allowed = {k + suffix for k in ("nmos", "pmos") for suffix in ("3", "4", "_lt3")}
++                        if (sym.name not in allowed or sym is not LIB.get(sym.name) or sym.w != 40 or sym.h != 60
++                                or not info.vertical or pm.get("g") != "g"
++                                or set(pm.values()) not in ({"d", "g", "s"}, {"d", "g", "s", "b"})
++                                or pm.get("d") not in ("d", "s") or pm.get("s") not in ("d", "s")
++                                or pm.get("d") == pm.get("s")):
++                            return [], detail, "unsupported_gain_or_load_glyph"
++                        fv = pm["d"] == "s"
++                        pm = {r: r for r in pm}
++                        pts = {r: sym.pin(r, flipH=fh, flipV=fv) for r in ("d", "g", "s")}
++                        if (pts["d"][0] != pts["s"][0] or {pts["d"][1], pts["s"][1]} != {0, 60}
++                                or pts["g"][1] != 30 or pts["g"][0] == pts["d"][0]):
++                            return [], detail, "unsupported_gain_or_load_offsets"
++                        offsets[name] = {r: xy[1] for r, xy in pts.items()}
++                    else:
++                        allowed = {k + suffix for k in ("cap", "res") for suffix in ("_h", "_h_plus")}
++                        if (sym.name not in allowed or sym is not LIB.get(sym.name) or sym.w != 60 or sym.h != 20
++                                or pm != {"p": "p", "n": "n"}):
++                            return [], detail, "unsupported_bridge_glyph"
++                        pts = {r: sym.pin(r, flipH=fh) for r in ("p", "n")}
++                        if {xy[1] for xy in pts.values()} != {10}:
++                            return [], detail, "unsupported_bridge_offsets"
++                        offsets[name] = {r: 20 + xy[1] for r, xy in pts.items()}
++                    key = f"rail_labels={rail_labels},body_source={body_source}"
++                    detail["glyphs"].setdefault(key, {})[name] = {
++                        "symbol": sym.name, "source_role_to_glyph_pin": {v: k for k, v in pm.items()},
++                        "flipH": fh, "flipV": fv, "pin_offsets": {r: list(xy) for r, xy in pts.items()},
++                        "row_y_offsets": offsets[name]}
++                variants.append(offsets)
++    gr, lr = pl.row[gain], pl.row[load]
++    if gr == lr:
++        return [], detail, "gain_and_load_share_row"
++    accepted = []
++    for row in rows:
++        if not min(gr, lr) < row < max(gr, lr):
++            continue
++        legal = True
++        for offsets in variants:
++            gd, gg = (gr * min_py + offsets[gain][r] for r in ("d", "g"))
++            ld = lr * min_py + offsets[load]["d"]
++            low, high = sorted((gd, ld))
++            # D must face into the channel; G must lie outside that channel.
++            if not ((gg < gd < ld) or (ld < gd < gg)):
++                legal = False
++                break
++            ys = [row * min_py + v for name in path for v in offsets[name].values()]
++            if not all(low + G <= y <= high - G and (y - gg) * (gd - gg) > 0 for y in ys):
++                legal = False
++                break
++        if legal:
++            accepted.append(row)
++    detail.update(rows_after=accepted, gain_row=gr, load_row=lr,
++                  minimum_pitch_drain_span=sorted([gr * min_py + variants[0][gain]["d"],
++                                                   lr * min_py + variants[0][load]["d"]]),
++                  invariance="strict interior integer rows; positive row-gap coefficients for PY>=minimum; "
++                             "nonnegative affine text pitch and monotone glyph-row expansion increase gaps")
++    return accepted, detail, None if accepted else "no_legal_gain_drain_side_row"
++
++
++def compensation_drain_side_actual(sch, report):
++    """Read actual saved glyph roles/positions, without trusting producer coordinates."""
++    from n2s.route import G
++    proof = report["source_proof"]
++    observed = {}
++    try:
++        for name in (proof["gain"], proof["load"], *report["path"]):
++            inst = sch.insts["dev_" + name]
++            pm = inst.pin_map or {r: r for r in inst.sym.pins}
++            if len(set(pm.values())) != len(pm):
++                raise ValueError("ambiguous actual role map")
++            if name in (proof["gain"], proof["load"]):
++                if (inst.sym.name not in {k + suffix for k in ("nmos", "pmos") for suffix in ("3", "4", "_lt3")}
++                        or (inst.sym.w, inst.sym.h) != (40, 60)):
++                    raise ValueError("unsupported actual gain/load glyph")
++            elif (inst.sym.name not in {k + suffix for k in ("cap", "res") for suffix in ("_h", "_h_plus")}
++                  or (inst.sym.w, inst.sym.h) != (60, 20)):
++                raise ValueError("unsupported actual bridge glyph")
++            observed[name] = {r: list(inst.pin_xy(s)) for s, r in pm.items()}
++        gd, gg = (observed[proof["gain"]][r][1] for r in ("d", "g"))
++        ld = observed[proof["load"]]["d"][1]
++        low, high = sorted((gd, ld))
++        ys = [observed[d][r][1] for d in report["path"] for r in ("p", "n")]
++        passed = ((gg < gd < ld) or (ld < gd < gg)) and len(set(ys)) == 1 and all(
++            low + G <= y <= high - G and (y - gg) * (gd - gg) > 0 for y in ys)
++        return {"passed": bool(passed), "actual_source_role_pins": observed, "grid_margin": G,
++                "drain_span": [low, high], "gain_gate_y": gg, "bridge_endpoint_y": ys}
++    except (KeyError, ValueError, TypeError) as exc:
++        return {"passed": False, "reason": str(exc), "actual_source_role_pins": observed}
++
++
++def compensation_bridge(ctx, pl, geom, block_of, *, fixed=False, cfg=None):
+     """A109: place a proved C/RC chain between already separated source regions.
+ 
+     Called before every proxy/hash/cache/render path. Failed prerequisites retain
+@@ -1915,12 +2070,19 @@
+     if not getattr(ctx, "_r7_compensation_bridge_enabled", False):
+         return pl, geom, block_of
+     report = {"requested": True, "applied": False, "layout_only": True, "decline_reason": None}
++    row_mode = getattr(ctx, "_r7_compensation_row_mode", "legacy_median")
++    if row_mode != "legacy_median":
++        report["row_mode"] = row_mode
+ 
+     def decline(reason):
+         report["decline_reason"] = reason
+         pl.compensation_bridge_report = report
+         return pl, geom, block_of
+ 
++    if row_mode not in ("legacy_median", "gain_drain_side"):
++        return decline("unknown_compensation_row_mode")
++    if row_mode == "gain_drain_side" and (cfg is None or not cfg.production or cfg.gate != "verified"):
++        return decline("requires_explicit_canonical_r3")
+     if fixed:
+         return decline("fixed_template_placement")
+     from n2s.intent import Intent, _refine_roles_r5, _rule_port_roles, _single_ended_gain_stage
+@@ -1936,6 +2098,8 @@
+                                       complete_core=bool(preserved and preserved.get("applied")))
+     if not anchor:
+         return decline("source_proof:" + proof["decline_reason"])
++    if row_mode == "gain_drain_side" and any(armed.get(k) != v for k, v in proof.items()):
++        return decline("source_proof_changed_since_context")
+     # Bind all real source roles/attributes and the boundary, rather than stage IDs
+     # from a prior report or any official drawing coordinates.
+     source = (tuple(sorted((d.name, repr(d)) for d in ctx.c.devices)),
+@@ -1947,7 +2111,15 @@
+     signature = _compensation_geometry_signature(pl, geom, block_of)
+     previous = getattr(pl, "_compensation_bridge_binding", None)
+     if previous is not None:
+-        if previous == (source_hash, signature):
++        if (previous == (source_hash, signature)
++                and getattr(pl, "_compensation_row_mode", "legacy_median") == row_mode):
++            if row_mode == "gain_drain_side":
++                old_physical = pl._compensation_drain_geometry
++                _, current_physical, reason = _gain_drain_rows(
++                    ctx, pl, proof, [d["device"] for d in proof["compensation"]["devices"]],
++                    old_physical["rows_before"], cfg)
++                if reason or current_physical != old_physical:
++                    return decline("previously_processed_physical_profile_changed")
+             return pl, geom, block_of
+         return decline("previously_processed_source_or_geometry_changed")
+     members = {d.name for d in ctx.c.devices}
+@@ -2000,6 +2172,12 @@
+     shifted = {d: pl.col[d] + (k if pl.col[d] > boundary else 0) for d in nonpath}
+     occupied = {(pl.row[d], shifted[d]) for d in nonpath}
+     choices = sorted(range(lo, hi + 1), key=lambda row: (abs(row - target), row))
++    if row_mode == "gain_drain_side":
++        choices = [r for r in choices if all((r, boundary + i + 1) not in occupied for i in range(k))]
++        choices, physical, reason = _gain_drain_rows(ctx, pl, proof, path, choices, cfg)
++        report["drain_side"] = physical
++        if reason:
++            return decline(reason)
+     row = next((r for r in choices if all((r, boundary + i + 1) not in occupied for i in range(k))), None)
+     if row is None:
+         return decline("no_common_free_bridge_row")
+@@ -2016,8 +2194,12 @@
+     if bridge_group in block_of.values():
+         return decline("existing_bridge_group_conflict")
+     groups = {**block_of, **{d: bridge_group for d in path}}
++    try:
++        group_order = _bridge_group_order(groups)
++    except ValueError as exc:
++        return decline(str(exc))
+     geometry = {b: (min(out.col[d] for d in groups if groups[d] == b),
+-                    max(out.col[d] for d in groups if groups[d] == b)) for b in set(groups.values())}
++                    max(out.col[d] for d in groups if groups[d] == b)) for b in group_order}
+     if out.block_boxes:
+         out.block_boxes = {b: (*geometry[b], min(out.row[d] for d in groups if groups[d] == b),
+                                max(out.row[d] for d in groups if groups[d] == b)) for b in geometry}
+@@ -2031,6 +2213,9 @@
+                   after={"row": dict(out.row), "col": dict(out.col)},
+                   placement_override=True, source_hierarchy_changed=False)
+     out.compensation_bridge_report = report
++    if row_mode == "gain_drain_side":
++        out._compensation_row_mode = row_mode
++        out._compensation_drain_geometry = physical
+     out._compensation_bridge_binding = (source_hash, _compensation_geometry_signature(out, geometry, groups))
+     return out, geometry, groups
+ 
+@@ -2039,7 +2224,7 @@
+     if state.fixed is not None:       # a template placement: rows, columns, orientations and alignment as given
+         pl = copy.deepcopy(state.fixed)
+         return compensation_bridge(ctx, pl, {"template": (0, pl.n_cols - 1)},
+-                                   {d: "template" for d in pl.row}, fixed=True)
++                                   {d: "template" for d in pl.row}, fixed=True, cfg=cfg)
+     # round 7 (cmp-place B): the halves are kept in the composition of an intent proposal's state (conv)
+     pl, geom, block_of = compose(ctx, state, align_rows=cfg.align_rows, coaxial=getattr(cfg, "coaxial", False),
+                                  keep_halves=getattr(cfg, "keep_halves", False) and getattr(state, "conv", False),
+@@ -2077,7 +2262,7 @@
+         # round 7 (flag biasnames): bias voltages joined by name (n2s.intent.bias_split_nets) - realize draws the
+         # generator's piece and the other blocks' gate bars as two wired pieces, each named once
+         pl.split_named = {n: frozenset(devs) for n, devs in sorted(ctx._r7_bias_split.items())}
+-    return compensation_bridge(ctx, pl, geom, block_of)
++    return compensation_bridge(ctx, pl, geom, block_of, cfg=cfg)
+ 
+ 
+ def placement_hash(pl) -> str:
+@@ -2094,6 +2279,8 @@
+         items = [items, "compensation_bridge", bridge[0],
+                  sorted((d, pl.info[d].upper, pl.info[d].lower, pl.info[d].vertical,
+                          bool(pl.flipV.get(d)), nets) for d, nets in pl.rung_dirs.items())]
++    if getattr(pl, "_compensation_row_mode", None) == "gain_drain_side":
++        items = [items, "gain_drain_side", pl._compensation_drain_geometry]
+     return hashlib.sha256(repr(items).encode()).hexdigest()[:16]
+ 
+ 
+--- A109/scripts/r4_run_designer.py
++++ A112/scripts/r4_run_designer.py
+@@ -158,7 +158,8 @@
+ 
+ def build_arm(item: dict, arm: str = "rules+r5+r7", seed: int = 0, *,
+               infer_undeclared_terminal_stage=False, single_ended_gain_stage=False,
+-              preserve_complete_gain_stage=False, compensation_bridge=False):
++              preserve_complete_gain_stage=False, compensation_bridge=False,
++              compensation_row_mode="legacy_median"):
+     """Build the shared production context/config/intent, without loading a source or budget.
+ 
+     The caller owns the audited Circuit in item['circuit']; this helper never reparses it.
+@@ -166,6 +167,10 @@
+     """
+     from n2s.intent import apply_skills, rule_intent, validate
+     from n2s.search import arrangement_context
++    if compensation_row_mode not in ("legacy_median", "gain_drain_side"):
++        raise ValueError("unknown compensation_row_mode")
++    if compensation_row_mode != "legacy_median" and not compensation_bridge:
++        raise ValueError("gain_drain_side requires explicit compensation_bridge")
+     item = dict(item)
+     cid = item["id"]
+     src, *flags = arm.split("+")
+@@ -316,6 +321,10 @@
+                "conventions": "r5" if "r5" in flags else "r4"}
+     if compensation_bridge:
+         ctx._r7_compensation_bridge_enabled = True
++        if compensation_row_mode != "legacy_median":
++            if not cfg.production or cfg.gate != "verified":
++                raise ValueError("gain_drain_side requires explicit canonical R3 production")
++            ctx._r7_compensation_row_mode = compensation_row_mode
+     return ctx, cfg, it, options
+ 
+ 
+@@ -354,6 +363,11 @@
+                 "flipH": dict(c.ev.pl.flipH), "flipV": dict(c.ev.pl.flipV),
+                 "rung_dirs": dict(getattr(c.ev.pl, "rung_dirs", None) or {}),
+                 "geom": dict(c.ev.geom), "block_of": dict(c.ev.block_of)}
++            if bridge.get("applied") and bridge.get("row_mode") == "gain_drain_side":
++                from n2s.drawio import read_drawio
++                from probe.m3.place import compensation_drain_side_actual
++                actual = read_drawio((directory / "selected.drawio").read_text(), scene=True)
++                row["compensation_drain_side_actual"] = compensation_drain_side_actual(actual, bridge)
+         cands.append({"idx": c.idx, "source": c.source, "stage": c.stage, "parent": c.parent,
+                       "labels": sorted(c.labels), "sha256": hashlib.sha256(text.encode()).hexdigest(),
+                       "DCO": dco, **m, **({"compensation_bridge": bridge} if bridge is not None else {})})
+--- A109/scripts/run_align_review.py
++++ A112/scripts/run_align_review.py
+@@ -29,7 +29,8 @@
+ def generate_pair(meta, output, target=24, max_seconds=900, seed=0, tree_heuristic="bbox",
+                   selection_profile="review_wired", arm=DEFAULT_ARM, max_attempts=256,
+                   infer_undeclared_terminal_stage=False, single_ended_gain_stage=False,
+-                  preserve_complete_gain_stage=False, compensation_bridge=False):
++                  preserve_complete_gain_stage=False, compensation_bridge=False,
++                  compensation_row_mode="legacy_median"):
+     from n2s.align_inputs import load_prepared, registry_for
+     from n2s.config import profile
+     from n2s.drawio import read_drawio
+@@ -74,13 +75,16 @@
+                                             infer_undeclared_terminal_stage=infer_undeclared_terminal_stage,
+                                             single_ended_gain_stage=single_ended_gain_stage,
+                                             preserve_complete_gain_stage=preserve_complete_gain_stage,
+-                                            compensation_bridge=compensation_bridge)
++                                            compensation_bridge=compensation_bridge,
++                                            compensation_row_mode=compensation_row_mode)
+         cfg = replace(cfg, tree_heuristic=tree_heuristic)
+         options["selection"] = selection_profile
+         budget = UniqueBudget(target=target, max_attempts=max_attempts, max_seconds=max_seconds)
+         row = run_designer_method(ctx, cfg, intent, budget=budget, tag=tag_of(arm), **options)
+         row, candidates = persist_selection(row, out)
+         row.update(cid=meta["id"], arm=arm, seed=seed, intent=json.loads(intent.to_json()))
++        if compensation_row_mode != "legacy_median":
++            row["compensation_row_mode"] = compensation_row_mode
+         _dump(out / "search.json", row)
+         _dump(out / "row.json", row)
+         selected = out / "selected.drawio"
+@@ -117,6 +121,9 @@
+         # Read the actual saved bytes before accepting or transforming the file.
+         saved = read_drawio(selected.read_text(encoding="utf-8"), meta["id"], scene=True)
+         ev = evaluate(c, saved, via_drawio=False, cfg=profile("r3"))
++        if compensation_row_mode == "gain_drain_side" and row.get("compensation_bridge", {}).get("applied"):
++            from probe.m3.place import compensation_drain_side_actual
++            record["compensation_drain_side_actual"] = compensation_drain_side_actual(saved, row["compensation_bridge"])
+         rv = reverify(str(selected), source=c)
+         record["saved_structure"] = {
+             "status": "passed" if ev["verified"] and rv.verified else "failed",
+@@ -129,6 +136,9 @@
+         delivered = out / "schematic.drawio"
+         rep = write_presentation(c, saved, delivered)
+         drv = reverify(str(delivered), source=c)
++        if compensation_row_mode == "gain_drain_side" and row.get("compensation_bridge", {}).get("applied"):
++            record["compensation_drain_side_actual_final"] = compensation_drain_side_actual(
++                read_drawio(delivered.read_text(encoding="utf-8"), scene=True), row["compensation_bridge"])
+         png = delivered.with_suffix(".png")
+         cairosvg.svg2png(url=str(delivered.with_suffix(".svg")), write_to=str(png),
+                         output_width=2200, background_color="white")
+@@ -194,6 +204,8 @@
+                     help="protect a fully proved existing raw output stage; requires --single-ended-gain-stage")
+     ap.add_argument("--compensation-bridge", action="store_true",
+                     help="place a source-proved compensation chain horizontally between separated stages")
++    ap.add_argument("--compensation-row-mode", choices=("legacy_median", "gain_drain_side"),
++                    default="legacy_median", help="explicit R3 bridge row rule; requires --compensation-bridge")
+     args = ap.parse_args()
+     if args.workers < 1 or args.target < 1 or args.max_attempts < 1 or args.max_seconds <= 0:
+         ap.error("workers, target, max-attempts and max-seconds must be positive")
+@@ -212,7 +224,8 @@
+         futures = {ex.submit(generate_pair, p, str(args.out), args.target, args.max_seconds, args.seed,
+                              args.tree_heuristic, args.selection_profile, args.arm, args.max_attempts,
+                              args.infer_undeclared_terminal_stage, args.single_ended_gain_stage,
+-                             args.preserve_complete_gain_stage, args.compensation_bridge): p
++                             args.preserve_complete_gain_stage, args.compensation_bridge,
++                             args.compensation_row_mode): p
+                    for p in selected}
+         for future in as_completed(futures):
+             meta = futures[future]
+--- A109/tests/round7/test_gain_drain_side_bridge.py
++++ A112/tests/round7/test_gain_drain_side_bridge.py
+@@ -0,0 +1,270 @@
++"""A112 bounded physical-role controls; no search, routing or reference positions."""
++from copy import deepcopy
++from dataclasses import replace
++import json
++import os
++from pathlib import Path
++import subprocess
++import sys
++
++import pytest
++
++from n2s.config import profile
++from n2s.drawio import read_drawio, to_drawio
++from n2s.netlist import Device
++from n2s.schematic import Inst, Schematic
++from n2s.symbols import LIB, Symbol
++from probe.m3.place import compensation_bridge, compensation_drain_side_actual, placement_hash
++from r4_run_designer import build_arm
++from test_compensation_bridge import context as legacy_context, facts, slots
++from test_complete_gain_stage import dual
++from test_single_ended_gain_stage import circuit
++
++
++def context(c=None, **kw):
++    return build_arm({"id": "physical-role-control", "circuit": c or circuit()},
++                     single_ended_gain_stage=True, preserve_complete_gain_stage=True,
++                     compensation_bridge=True, compensation_row_mode="gain_drain_side", **kw)
++
++
++def processed(c=None, **kw):
++    ctx, cfg, _, _ = context(c)
++    pl, geom, groups = slots(ctx)
++    return ctx, cfg, compensation_bridge(ctx, pl, geom, groups, cfg=cfg, **kw)
++
++
++@pytest.mark.parametrize("single", [False, True])
++@pytest.mark.parametrize("flip", [False, True])
++def test_polarity_dual_uses_actual_drain_direction_and_preserves_nonpath(single, flip):
++    c = dual() if single else circuit()
++    ctx, cfg, _, _ = context(c)
++    old, geom, groups = slots(ctx)
++    old.flipH = dict.fromkeys(old.row, flip)
++    before = facts(old); source = deepcopy(c)
++    out, geom2, groups2 = compensation_bridge(ctx, old, geom, groups, cfg=cfg)
++    r = out.compensation_bridge_report
++    assert r["applied"] and c == source and facts(old) == before
++    physical = r["drain_side"]
++    assert physical["rows_after"] and r["common_row"] in physical["rows_after"]
++    assert min(physical["gain_row"], physical["load_row"]) < r["common_row"] < max(
++        physical["gain_row"], physical["load_row"])
++    # Upper PMOS gain points down; lower NMOS gain points up. The actual
++    # source-role pins supply that distinction, regardless of instance names.
++    roles = next(iter(physical["glyphs"].values()))[r["source_proof"]["gain"]]
++    dy = roles["row_y_offsets"]["d"] - roles["row_y_offsets"]["g"]
++    assert (dy > 0) != single
++    for d in set(old.row) - set(r["path"]):
++        assert out.row[d] == old.row[d]
++        assert out.col[d] == old.col[d] + (len(r["path"]) if old.col[d] > r["insertion_boundary"] else 0)
++        assert out.info[d] == old.info[d] and out.flipH[d] == old.flipH[d] and out.flipV[d] == old.flipV[d]
++    assert compensation_bridge(ctx, out, geom2, groups2, cfg=cfg) == (out, geom2, groups2)
++
++
++def test_only_row_selection_changes_from_legacy_bridge():
++    oldctx, oldcfg, _, _ = legacy_context()
++    ctx, cfg, _, _ = context()
++    legacy, lg, lb = compensation_bridge(oldctx, *slots(oldctx))
++    current, cg, cb = compensation_bridge(ctx, *slots(ctx), cfg=cfg)
++    path = current.compensation_bridge_report["path"]
++    assert legacy.col == current.col and legacy.info == current.info
++    assert legacy.flipH == current.flipH and legacy.flipV == current.flipV
++    assert legacy.rung_dirs == current.rung_dirs and lg == cg and lb == cb
++    assert {d: r for d, r in legacy.row.items() if d not in path} == {
++        d: r for d, r in current.row.items() if d not in path}
++    assert current.compensation_bridge_report["median_target"] == legacy.compensation_bridge_report["median_target"]
++    # More than one legal interior row: retain the old median order.
++    assert current.compensation_bridge_report["common_row"] == 1
++    assert current.compensation_bridge_report["drain_side"]["rows_after"] == [1, 2, 3]
++    original, geom, groups = slots(ctx)
++    original.row["m1"] = 3
++    tied, _, _ = compensation_bridge(ctx, original, geom, groups, cfg=cfg)
++    assert tied.compensation_bridge_report["median_target"] == 1.5
++    assert tied.compensation_bridge_report["common_row"] == 1
++
++
++@pytest.mark.parametrize("changed", ["no_cfg", "nonproduction", "strict_gate", "same_row", "no_interior",
++                                      "outward_gain", "horizontal", "bad_pin", "custom"])
++def test_unsupported_physical_profiles_decline_without_partial_changes(changed, monkeypatch):
++    import n2s.realize as rz
++    ctx, cfg, _, _ = context()
++    pl, geom, groups = slots(ctx)
++    if changed == "no_cfg": cfg = None
++    elif changed == "nonproduction": cfg = replace(cfg, production=False)
++    elif changed == "strict_gate": cfg = replace(cfg, gate="strict")
++    elif changed == "same_row": pl.row["m6"] = pl.row["m7"]
++    elif changed == "no_interior": pl.row["m6"] = 1
++    elif changed == "outward_gain":
++        pl.info["m7"].upper, pl.info["m7"].lower = pl.info["m7"].lower, pl.info["m7"].upper
++    elif changed == "horizontal": pl.info["m7"].vertical = False
++    else:
++        original = rz.choose_symbol
++        def wrong(dev, *a, **kw):
++            sym, pm = original(dev, *a, **kw)
++            if dev.name == "m7":
++                if changed == "bad_pin": pm["g"] = "b"
++                else: sym = Symbol("custom", sym.w, sym.h, sym.pins, sym.prims)
++            return sym, pm
++        monkeypatch.setattr(rz, "choose_symbol", wrong)
++    before = facts(pl)
++    out = compensation_bridge(ctx, pl, geom, groups, cfg=cfg)
++    assert out == (pl, geom, groups) and facts(pl) == before
++    assert not pl.compensation_bridge_report["applied"]
++
++
++@pytest.mark.parametrize("role", ["d", "g", "b"])
++def test_wrong_source_roles_and_stale_source_decline(role):
++    ctx, cfg, _, _ = context()
++    pl, geom, groups = slots(ctx)
++    ctx.by["m7"].pins[role] = "changed"
++    before = facts(pl)
++    assert compensation_bridge(ctx, pl, geom, groups, cfg=cfg) == (pl, geom, groups)
++    assert facts(pl) == before and not pl.compensation_bridge_report["applied"]
++
++
++@pytest.mark.parametrize("change", ["gate", "endpoint", "model", "value", "profile", "mode"])
++def test_processed_binding_refuses_stale_source_geometry_or_profile(change):
++    ctx, cfg, (out, geom, groups) = processed()
++    if change == "gate": ctx.by["m7"].pins["g"] = "wrong"
++    elif change == "endpoint": ctx.by["c0"].pins["n"] = "wrong"
++    elif change == "model": ctx.by["m7"].model = "changed"
++    elif change == "value": ctx.by["r0"].params["value"] = "changed"
++    elif change == "profile": cfg = replace(cfg, production=False)
++    else: ctx._r7_compensation_row_mode = "legacy_median"
++    before = facts(out)
++    assert compensation_bridge(ctx, out, geom, groups, cfg=cfg) == (out, geom, groups)
++    assert facts(out) == before and not out.compensation_bridge_report["applied"]
++
++
++def test_r3_channel_reflection_uses_source_d_not_kind_or_requested_flip_v():
++    ctx, cfg, _, _ = context()
++    pl, geom, groups = slots(ctx)
++    # Swapping both physical stage rows and channel orientation is a supported
++    # V reflection. The PMOS gain now points up, just like the original NMOS dual.
++    pl.row["m7"], pl.row["m6"] = 4, 0
++    for d in ("m7", "m6"):
++        pl.info[d].upper, pl.info[d].lower = pl.info[d].lower, pl.info[d].upper
++        pl.flipV[d] = True
++    out, _, _ = compensation_bridge(ctx, pl, geom, groups, cfg=cfg)
++    assert out.compensation_bridge_report["applied"]
++    roles = next(iter(out.compensation_bridge_report["drain_side"]["glyphs"].values()))["m7"]
++    assert roles["flipV"] and roles["row_y_offsets"]["d"] < roles["row_y_offsets"]["g"]
++
++
++def test_every_supported_rung_and_nonnegative_expansion_satisfies_the_proved_inequality():
++    from probe.m3.drawing import PITCH_LADDER
++    for c in (circuit(), dual()):
++        ctx, cfg, (out, _, _) = processed(c)
++        r = out.compensation_bridge_report; physical = r["drain_side"]; proof = r["source_proof"]
++        for pins in physical["glyphs"].values():
++            for _, pitch in PITCH_LADDER:
++                for dy in (0, 10, pitch, 10000):
++                    py = pitch + dy
++                    gd = out.row[proof["gain"]] * py + pins[proof["gain"]]["row_y_offsets"]["d"]
++                    gg = out.row[proof["gain"]] * py + pins[proof["gain"]]["row_y_offsets"]["g"]
++                    ld = out.row[proof["load"]] * py + pins[proof["load"]]["row_y_offsets"]["d"]
++                    for d in r["path"]:
++                        for offset in pins[d]["row_y_offsets"].values():
++                            y = out.row[d] * py + offset
++                            assert min(gd, ld) + 10 <= y <= max(gd, ld) - 10
++                            assert (y - gg) * (gd - gg) > 0
++
++
++def test_actual_serialized_glyph_predicate_rejects_changed_endpoint_or_gate():
++    ctx, cfg, (out, _, _) = processed()
++    r = out.compensation_bridge_report; pins = next(iter(r["drain_side"]["glyphs"].values()))
++    sch = Schematic("synthetic_physical_role_control"); sch.meta.update(writer="object", profile="r3")
++    for name, p in pins.items():
++        sym = LIB[p["symbol"]]
++        inst = Inst("dev_" + name, sym, out.col[name] * 160, out.row[name] * 140 + (20 if name in r["path"] else 0),
++                    flipH=p["flipH"], flipV=p["flipV"], dev=name, role="device",
++                    pin_map={r: r for r in sym.pins})
++        sch.add(inst)
++    saved = read_drawio(to_drawio(sch), scene=True)
++    assert compensation_drain_side_actual(saved, r)["passed"]
++    saved.insts["dev_c0"].y += 10
++    assert not compensation_drain_side_actual(saved, r)["passed"]
++    saved.insts["dev_c0"].y -= 10
++    saved.insts["dev_m7"].flipV = not saved.insts["dev_m7"].flipV
++    assert not compensation_drain_side_actual(saved, r)["passed"]
++
++
++def test_explicit_mode_dependency_and_old_default_hash_payload():
++    with pytest.raises(ValueError, match="explicit compensation_bridge"):
++        build_arm({"id": "x", "circuit": circuit()}, compensation_row_mode="gain_drain_side")
++    with pytest.raises(ValueError, match="unknown compensation_row_mode"):
++        build_arm({"id": "x", "circuit": circuit()}, compensation_row_mode="unknown")
++    oldctx, _, _, _ = legacy_context(); pl, geom, groups = slots(oldctx)
++    old, _, _ = compensation_bridge(oldctx, pl, geom, groups)
++    currentctx, _, _, _ = build_arm({"id": "x", "circuit": circuit()}, single_ended_gain_stage=True,
++                                    preserve_complete_gain_stage=True, compensation_bridge=True,
++                                    compensation_row_mode="legacy_median")
++    current, _, _ = compensation_bridge(currentctx, *slots(currentctx))
++    assert placement_hash(old) == placement_hash(current) and facts(old) == facts(current)
++
++
++def test_group_metadata_is_type_aware_and_hash_seed_stable(tmp_path):
++    script = '''
++from test_gain_drain_side_bridge import context
++from test_compensation_bridge import slots
++from probe.m3.place import compensation_bridge, placement_hash
++import json
++ctx,cfg,_,_=context();pl,geom,groups=slots(ctx)
++groups={d: (1 if pl.col[d]<2 else 'named') for d in pl.row}
++geom={1:(0,1),'named':(2,4)}
++pl.blocks=[('old',list(pl.row))];pl.block_boxes={'old':(0,4,0,4)}
++out,g,b=compensation_bridge(ctx,pl,geom,groups,cfg=cfg)
++assert out.compensation_bridge_report['applied']
++print(repr((out.blocks,list(out.block_boxes.items()),list(g.items()),out.row,out.col,placement_hash(out))))
++'''
++    env = dict(os.environ)
++    root = Path(__file__).resolve().parents[2]
++    env["PYTHONPATH"] = os.pathsep.join([str(Path(__file__).parent), str(root / "src"), str(root), str(root / "scripts")])
++    results = [subprocess.check_output([sys.executable, "-c", script], env=dict(env, PYTHONHASHSEED=str(seed)), text=True)
++               for seed in (0, 1, 99)]
++    assert results[0] == results[1] == results[2]
++
++
++def test_bool_integer_group_collision_declines_without_partial_shift():
++    ctx, cfg, _, _ = context(); pl, geom, groups = slots(ctx)
++    groups["m7"] = True; before = facts(pl)
++    assert compensation_bridge(ctx, pl, geom, groups, cfg=cfg) == (pl, geom, groups)
++    assert facts(pl) == before and pl.compensation_bridge_report["decline_reason"] == "unsupported_bridge_group_key"
++
++
++def test_integer_string_serialization_collision_declines_without_partial_shift():
++    ctx, cfg, _, _ = context(); pl, geom, groups = slots(ctx)
++    groups["m7"], groups["m6"] = 1, "1"; before = facts(pl)
++    assert compensation_bridge(ctx, pl, geom, groups, cfg=cfg) == (pl, geom, groups)
++    assert facts(pl) == before and pl.compensation_bridge_report["decline_reason"] == "bridge_group_serialization_collision"
++
++
++def test_r2_source_and_unproved_load_decline_without_geometry_mutation():
++    for variant in ("r2", "load"):
++        c = circuit()
++        if variant == "r2": c.dialect = None
++        ctx, cfg, _, _ = context(c); pl, geom, groups = slots(ctx)
++        if variant == "load": ctx.by["m4"].pins["g"] = "changed"
++        before = facts(pl)
++        assert compensation_bridge(ctx, pl, geom, groups, cfg=cfg) == (pl, geom, groups)
++        assert facts(pl) == before and not pl.compensation_bridge_report["applied"]
++
++
++def test_bulk4_glyph_receipt_matches_actual_drawing_patch_even_with_body_source():
++    import n2s.realize as rz
++    from probe.m3.drawing import _patched
++    from n2s.netlist import rail_context
++    ctx, cfg, _, _ = context()
++    cfg = replace(cfg, bulk4=True, body_source=True, body_final=True)
++    out, _, _ = compensation_bridge(ctx, *slots(ctx), cfg=cfg)
++    report = out.compensation_bridge_report
++    assert report["applied"]
++    with rail_context(ctx.rm.supply, ctx.rm.ground), _patched(cfg):
++        rs = rz._Rails(ctx.c, profile("r3"))
++        for rail_labels in (False, True):
++            for name in (report["source_proof"]["gain"], report["source_proof"]["load"]):
++                actual, pm = rz.choose_symbol(ctx.by[name], out.info[name], rs.r2,
++                                             bulk_rule="implied_bulk", planned=rs.planned(ctx.c, rail_labels),
++                                             body_source=True)
++                glyph = report["drain_side"]["glyphs"][f"rail_labels={rail_labels},body_source=False"][name]
++                assert actual.name.endswith("4") and glyph["symbol"] == actual.name
++                assert glyph["source_role_to_glyph_pin"] == {v: k for k, v in pm.items()}

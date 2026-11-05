@@ -1,0 +1,9 @@
+{
+  "initial_actual_r0_pins": {
+    "p": "net2",
+    "n": "vdd"
+  },
+  "initial_control_preserved": "wrong_output_endpoint.drawio",
+  "cause": "The attempted VP-to-R0 route rose on x520, crossing the actual typed VDD carrier at(520,60), so actual extraction caught R0.n=vdd rather than intended vp before any native result was claimed.",
+  "correction": "Keep the same intended VP endpoint but offset its vertical route to x540, away from that actual typed carrier. Source/oracle unchanged."
+}

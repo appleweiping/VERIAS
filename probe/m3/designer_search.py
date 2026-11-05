@@ -14,11 +14,14 @@ The candidate budget, refill grammar, attempt cap and time boundary are those of
 from __future__ import annotations
 
 import time
+import copy
+import hashlib
+import json
 from collections import deque
-from dataclasses import replace
+from dataclasses import dataclass, replace
 
 from . import hierarchy as H
-from .drawing import normalize
+from .drawing import normalize, resolve_direction
 from .place import apply_move, make_state
 from .roles import soft_edit
 from .search import Evaluator, _row
@@ -56,6 +59,11 @@ def selection_policy(selection):
             "Explicit wire_routing at rungs 0..3/7..14 or historical rung 0..3: 0; all-signal-label modes/rung 4..5, "
             "missing or conflicting provenance: 1. Verification and hard/severe defects precede this preference.")
     return policy
+
+
+def _uses_actual_direction(pool):
+    """Keep legacy helper callers independent of the full DesignerPool API."""
+    return getattr(pool, "direction_frame", "legacy_anticipated") == "resolved_actual"
 
 
 # ----------------------------------------------------------------------------------------------- intent compiler
@@ -343,12 +351,56 @@ def side_mirror_vote(lay, intent):
 FLOAT_RAIL_SEVERITY = 1000        # round 7 (generality follow-up): one floating rail glyph outweighs any text defect count
 
 
+def validate_direction_context(source, direction_frame, execution_config, cfg=None):
+    """Reject unsupported opt-ins before source/context/cache mutation."""
+    if direction_frame not in ("legacy_anticipated", "resolved_actual"):
+        raise ValueError("unknown direction_frame: " + str(direction_frame))
+    if direction_frame == "legacy_anticipated":
+        return
+    from n2s.config import EngineConfig
+    from n2s.netlist import Circuit, _is_r2_circuit
+    from n2s.semantics import Canon
+    if not isinstance(execution_config, EngineConfig) or not (
+            execution_config.profile == "r3" and execution_config.writer == "object"
+            and execution_config.gate == "cert" and execution_config.port_policy == "interface"):
+        raise ValueError("resolved_actual requires an explicit supported R3 EngineConfig")
+    if (not isinstance(source, Circuit) or _is_r2_circuit(source)
+            or source.meta.get("value_types") != "canon"):
+        raise ValueError("resolved_actual requires an actual canonical R3 Circuit")
+    for circuit in [source, *(source.subckts or {}).values()]:
+        for dev in circuit.devices:
+            if ((dev.model is not None and not isinstance(dev.model, Canon))
+                    or any(not isinstance(v, Canon) for v in dev.params.values())):
+                raise ValueError("resolved_actual requires canonical model/parameter values")
+    if cfg is not None and not (cfg.production and cfg.gate == "verified"):
+        raise ValueError("resolved_actual requires production verified execution")
+
+
+@dataclass
+class AcceptedView:
+    sch: object
+    text: str
+    layout: object
+    metrics: dict
+    decision: dict
+    raw_sha256: str
+    sha256: str
+    error: str | None = None
+    dco: dict | None = None
+
+
 class DesignerPool(UniquePool):
     """UniquePool whose candidates carry a designer cost under one intent (direction-normalized as delivered)."""
 
-    def __init__(self, ctx, cfg, evaluator, arm, budget, intent, direction, progress=None):
+    def __init__(self, ctx, cfg, evaluator, arm, budget, intent, direction, progress=None, *,
+                 direction_frame="legacy_anticipated", execution_config=None):
+        validate_direction_context(ctx.c, direction_frame, execution_config, cfg)
         super().__init__(ctx, cfg, evaluator, arm, budget, progress)
         self.intent, self.direction = intent, direction
+        self.direction_frame, self.execution_config = direction_frame, execution_config
+        self._accepted = {}
+        self.direction_stats = {"resolved": 0, "cache_hits": 0, "requested": 0, "accepted": 0,
+                                "rejected": 0, "errors": 0, "seconds": 0.0}
         self.selection = "designer"          # designer | j (legacy) | review_wired (explicit review profile)
         self.conventions = "r4"              # r5: accepted port-side/layout conventions
         self._dco = {}
@@ -357,7 +409,97 @@ class DesignerPool(UniquePool):
             for n in d.pins.values():
                 self.nets.setdefault(n.lower(), set()).add(d.name.lower())
 
+    def uses_actual(self):
+        return _uses_actual_direction(self)
+
+    def accepted_view(self, c):
+        """Resolve once per actual payload/config, leaving shared Eval objects untouched."""
+        from n2s.drawio import read_drawio, to_drawio
+        from n2s.designer_fidelity import layout_from_schematic
+        from n2s.pipeline import evaluate
+        from .drawing import PROVENANCE_FIELDS, measure
+        validate_direction_context(self.ctx.c, self.direction_frame, self.execution_config, self.cfg)
+        started = time.perf_counter()
+        raw, raw_sha, key = "", "", None
+        error, cost, layout = None, None, None
+        decision = {}
+        try:
+            raw = to_drawio(c.ev.sch, cfg=self.execution_config)
+            raw_sha = hashlib.sha256(raw.encode()).hexdigest()
+            binding = json.dumps([raw, c.ev.text, c.m, sorted(c.labels), c.source, self.conventions,
+                                  self.intent.to_json(), repr(self.direction), vars(self.cfg),
+                                  repr(self.execution_config), self.ctx.c.to_spice()], sort_keys=True, default=repr)
+            key = hashlib.sha256(binding.encode()).hexdigest()
+            if key in self._accepted:
+                self.direction_stats["cache_hits"] += 1
+                self.direction_stats["seconds"] += time.perf_counter() - started
+                return self._accepted[key]
+            sch = copy.deepcopy(c.ev.sch)
+            vote = side_mirror_vote(layout_from_schematic(sch), self.intent) if self.conventions == "r5" else 0
+            sch, _, mirrored, norm_ok = resolve_direction(
+                self.ctx, sch, self.direction, self.cfg, conventions=self.conventions,
+                source=c.source, side_vote=vote, directional_glyphs=has_directional_glyphs(sch),
+                execution_config=self.execution_config, normalizer=normalize)
+            decision = copy.deepcopy(sch.meta.get("direction_normalization_report") or
+                                     {"requested": False, "applied": False, "reason": "direction_disabled"})
+            decision.update(mirrored=mirrored, norm_ok=norm_ok)
+            text = to_drawio(sch, cfg=self.execution_config)
+            saved = read_drawio(text, sch.name)
+            # Only runtime provenance is carried over. Geometry and verification
+            # are read from this exact saved view, never from the raw candidate.
+            for field in (*PROVENANCE_FIELDS, "label_rollbacks"):
+                if field in c.ev.sch.meta:
+                    saved.meta[field] = copy.deepcopy(c.ev.sch.meta[field])
+            saved.meta["direction_normalization_report"] = decision
+            verdict = evaluate(self.ctx.c, saved, via_drawio=False, cfg=self.execution_config)
+            saved.meta["production_verdict"] = verdict
+            metrics = measure(self.ctx, saved, text, bool(c.m.get("verified") and verdict["verified"]),
+                              c.m["rung"], c.labels, self.cfg)
+            sch = saved
+            layout = layout_from_schematic(sch)
+            cost = self.cost_actual(sch, layout, metrics, c.source)
+        except Exception as exc:  # fail closed; no hypothetical score or raw validity promotion
+            error = f"{type(exc).__name__}: {exc}"
+            if key is None:
+                # A malformed object may fail before serialization. Bind that
+                # failure to its current payload, never just its reusable idx.
+                key = "error:" + hashlib.sha256(repr((c.ev.sch, c.ev.text, c.m, c.labels, c.source,
+                    self.intent, self.direction, vars(self.cfg), self.execution_config)).encode()).hexdigest()
+                if key in self._accepted:
+                    self.direction_stats["cache_hits"] += 1
+                    self.direction_stats["seconds"] += time.perf_counter() - started
+                    return self._accepted[key]
+            sch, text, layout = None, raw, None
+            metrics = dict(c.m, verified=False, K=float("inf"), S=float("inf"))
+            decision = dict(decision, normalization_decision=copy.deepcopy(decision), applied=False,
+                            error=error, reason="accepted_view_error", mirrored=False, norm_ok=False)
+            cost = {"DCO": float("inf"), "error": error}
+        view = AcceptedView(sch, text, layout, metrics, decision,
+                            raw_sha, hashlib.sha256(text.encode()).hexdigest(), error, cost)
+        self._accepted[key] = view
+        stats = self.direction_stats
+        stats["resolved"] += 1
+        requested = bool(decision.get("requested"))
+        stats["requested"] += int(requested)
+        stats["accepted"] += int(bool(decision.get("applied")))
+        stats["rejected"] += int(requested and not decision.get("applied"))
+        stats["errors"] += int(error is not None)
+        stats["seconds"] += time.perf_counter() - started
+        return view
+
+    def metrics(self, c):
+        return self.accepted_view(c).metrics if self.uses_actual() else c.m
+
+    def schematic(self, c):
+        return self.accepted_view(c).sch if self.uses_actual() else c.ev.sch
+
     def dco(self, c) -> dict:
+        if self.uses_actual():
+            view = self.accepted_view(c)
+            if view.dco is None:
+                view.dco = ({"DCO": float("inf"), "error": view.error} if view.error else
+                            self.cost_actual(view.sch, view.layout, view.metrics, c.source))
+            return view.dco
         if c.idx not in self._dco:
             from n2s.designer_fidelity import layout_from_schematic, mirror_layout
             from n2s.designer_objective import designer_cost_layout
@@ -385,8 +527,15 @@ class DesignerPool(UniquePool):
                                                     flow=not str(getattr(c, "source", "")).startswith("template"))
         return self._dco[c.idx]
 
+    def cost_actual(self, sch, layout, metrics, source):
+        from n2s.designer_objective import designer_cost_layout
+        return designer_cost_layout(layout, self.intent,
+                                    {"crossings": metrics.get("X", 0), "bends": metrics.get("B", 0)},
+                                    sch, self.nets, port_labels=self.conventions == "r5",
+                                    extent=self.conventions == "r5", flow=not str(source).startswith("template"))
+
     def key(self, c):
-        m = c.m
+        m = self.metrics(c)
         if not m.get("verified"):
             return ((1, 0, 0, 1, float("inf"), float("inf"), c.idx) if self.selection == "review_wired" else
                     (1, 0, 0, float("inf"), float("inf"), c.idx))
@@ -409,8 +558,8 @@ class DesignerPool(UniquePool):
         has severe text defects, a count within one device text of the pool minimum ranks as the minimum, larger
         counts in further steps of one device text. One device text = the most common number of lines of a device's
         text in the pool's drawings. While some verified candidate is clean the count is returned unchanged."""
-        ver = [x for x in self.cands if x.m.get("verified")]
-        lo = min(((x.m.get("visual_severe") or 0) for x in ver), default=0)
+        ver = [x for x in self.cands if self.metrics(x).get("verified")]
+        lo = min(((self.metrics(x).get("visual_severe") or 0) for x in ver), default=0)
         if lo <= 0:
             return sev
         if sev <= lo:
@@ -420,10 +569,10 @@ class DesignerPool(UniquePool):
     def device_text_lines(self, cands) -> int:
         """Round 7 (latch-side): the most common line count of a device text (name and parameter lines) over the
         device symbols of the first candidate's drawing (one circuit: the same texts in every candidate); at least 1."""
-        if getattr(self, "_dev_lines", None) is None:
+        if self.uses_actual() or getattr(self, "_dev_lines", None) is None:
             cnt = {}
             for x in cands[:1]:
-                for i in x.ev.sch.insts.values():
+                for i in self.schematic(x).insts.values():
                     if i.role == "device" and i.label:
                         k = len(str(i.label).split("\n"))
                         cnt[k] = cnt.get(k, 0) + 1
@@ -447,7 +596,7 @@ class DesignerPool(UniquePool):
                 # by side, in drawing order, as delivered, their intent relations kept) win whenever that drawing is as
                 # sound as the best one; the bus crossings of the side-by-side order otherwise lose to interleaved or
                 # reordered cells
-                conv = [c for c in self.cands if c.m.get("verified") and self.replicas_in_order(c, reps)]
+                conv = [c for c in self.cands if self.metrics(c).get("verified") and self.replicas_in_order(c, reps)]
                 if conv:
                     t = min(conv, key=self.key)
                     if self.key(t)[:prefix] <= self.key(best)[:prefix]:
@@ -458,7 +607,7 @@ class DesignerPool(UniquePool):
                 # and the side-out stage beside their drivers (same rows, left to right, the intent relations of these
                 # stages kept) wins whenever it is as sound as the best one; a refinement that moves the side-out stage
                 # into a band below keeps 'right_of' by its centroid but costs fewer crossings
-                conv = [c for c in self.cands if c.m.get("verified") and self.stages_beside(c, sides)]
+                conv = [c for c in self.cands if self.metrics(c).get("verified") and self.stages_beside(c, sides)]
                 if conv:
                     t = min(conv, key=self.key)
                     if self.key(t)[:prefix] <= self.key(best)[:prefix]:
@@ -474,7 +623,7 @@ class DesignerPool(UniquePool):
         stages = {s for p in pairs for s in p}
         if any(r[0] in stages or r[2] in stages for r in (d.get("details") or {}).get("relation_violations", [])):
             return False
-        lay = self.__dict__.get("_lay", {}).get(c.idx)
+        lay = self.accepted_view(c).layout if _uses_actual_direction(self) else self.__dict__.get("_lay", {}).get(c.idx)
         if lay is None:
             return False
         h = self.ctx.h
@@ -497,7 +646,7 @@ class DesignerPool(UniquePool):
         stages = set(getattr(self.ctx, "_r7_replicas", None) or ())
         if any(r[0] in stages or r[2] in stages for r in (d.get("details") or {}).get("relation_violations", [])):
             return False
-        lay = self.__dict__.get("_lay", {}).get(c.idx)
+        lay = self.accepted_view(c).layout if _uses_actual_direction(self) else self.__dict__.get("_lay", {}).get(c.idx)
         if lay is None:
             return False
         spans = []
@@ -547,7 +696,7 @@ def _block_attempts(pool, ctx, tag="arr"):
     from .place import PState, placement
     if glyph_gates(ctx.c) is None:
         return
-    base = sorted((c for c in pool.cands if c.m.get("verified")), key=pool.key)[:2]
+    base = sorted((c for c in pool.cands if pool.metrics(c).get("verified")), key=pool.key)[:2]
     rep = pool.__dict__.setdefault("block_report", [])
     for k, c in enumerate(base):
         try:
@@ -627,14 +776,15 @@ def _block_final(pool, ctx):
     from n2s.logic_template import glyph_gates
     if glyph_gates(ctx.c) is None:
         return
-    if pool.selection == "review_wired":
+    if pool.selection == "review_wired" or _uses_actual_direction(pool):
         before = len(pool.cands)
         if pool.can_attempt():
             _block_attempts(pool, ctx, tag="final")
         pool.__dict__.setdefault("block_report", []).append({
-            "stage": "final_budget", "profile": "review_wired", "requested_target": pool.budget.target,
+            "stage": "final_budget", "profile": pool.selection, "requested_target": pool.budget.target,
             "effective_target": pool.budget.target, "added": len(pool.cands) - before,
-            "skip_reason": pool.stop_reason if len(pool.cands) == before else None})
+            "skip_reason": pool.stop_reason if len(pool.cands) == before else None,
+            **({"direction_frame": pool.direction_frame} if _uses_actual_direction(pool) else {})})
         return
     from dataclasses import replace as _replace
     import time as _time
@@ -802,11 +952,13 @@ def _body_tie_final(ctx, cfg, chosen, sch, mirrored):
 
 def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", control_proposals=True,
                         intent_proposals=True, intent_labels=True, selection="designer", progress=None,
-                        conventions="r4", initial_proposal_order="legacy"):
+                        conventions="r4", initial_proposal_order="legacy",
+                        direction_frame="legacy_anticipated", execution_config=None):
     """Designer search with a fixed unique budget and optional r5 layout conventions.
 
     Returns process-local _pool and the actual final schematic under both _sch and _final_sch.
     """
+    validate_direction_context(ctx.c, direction_frame, execution_config, cfg)
     if initial_proposal_order not in ("legacy", "converge_first"):
         raise ValueError("unknown initial_proposal_order: " + str(initial_proposal_order))
     budget = budget or UniqueBudget()
@@ -818,7 +970,8 @@ def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", contro
         # compose and the pair-swap move read them for the states of intent proposals)
         from n2s.intent import axis_halves
         ctx._r7_halves = axis_halves(intent, ctx.c)
-    pool = DesignerPool(ctx, cfg, Evaluator(), tag, budget, intent, comp["direction"], progress)
+    pool = DesignerPool(ctx, cfg, Evaluator(), tag, budget, intent, comp["direction"], progress,
+                        direction_frame=direction_frame, execution_config=execution_config)
     pool.selection = selection
     pool.conventions = conventions
     # round 7 (generality): the budget also bounds a drawing in progress (probe.m3.drawing.draw)
@@ -894,24 +1047,20 @@ def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", contro
     # rung 0 and the all-label fallback only, and replaces the chosen drawing only at no higher rung (as always)
     pool.can_attempt()
     chosen = pool.select_designer()
-    sch, mirrored, norm_ok = chosen.ev.sch, False, True
-    if conventions == "r5":
+    if pool.uses_actual():
+        accepted = pool.accepted_view(chosen)
+        if not accepted.metrics.get("verified"):
+            raise ValueError("No verified accepted direction view: " + str(accepted.error or accepted.decision))
+        sch = copy.deepcopy(accepted.sch)
+        mirrored, norm_ok = accepted.decision["mirrored"], accepted.decision["norm_ok"]
+    else:
         from n2s.designer_fidelity import layout_from_schematic
-        vote = side_mirror_vote(layout_from_schematic(sch), intent)
-        glyphs = has_directional_glyphs(sch)
-        if chosen.source == "template_cell":
-            # round 6: a primitive cell keeps its convention (the lower-numbered device on the left)
-            sch.meta["direction_normalization_report"] = {"requested": False, "applied": False,
-                                                          "reason": "cell_template"}
-        elif glyphs:
-            sch.meta["direction_normalization_report"] = {"requested": False, "applied": False,
-                                                          "reason": "directional_glyphs"}
-        elif vote != 0:          # mirror iff it puts more intended-side ports on their side (re-verified)
-            sch, _, mirrored, norm_ok = normalize(ctx, sch, None, cfg, force=vote > 0)
-        elif cfg.direction and not glyphs:
-            sch, _, mirrored, norm_ok = normalize(ctx, sch, comp["direction"], cfg)
-    elif cfg.direction:
-        sch, _, mirrored, norm_ok = normalize(ctx, sch, comp["direction"], cfg)
+        sch = chosen.ev.sch
+        sch, _, mirrored, norm_ok = resolve_direction(
+            ctx, sch, comp["direction"], cfg, conventions=conventions, source=chosen.source,
+            side_vote=side_mirror_vote(layout_from_schematic(sch), intent) if conventions == "r5" else 0,
+            directional_glyphs=has_directional_glyphs(sch) if conventions == "r5" else False,
+            normalizer=normalize)
     normalized_sch = sch
     body_final = None
     if getattr(cfg, "body_final", False):
@@ -928,6 +1077,33 @@ def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", contro
     row["final_artifact_metrics"] = measure(ctx, sch, to_drawio(sch), bool(chosen.m["verified"]),
                                             final_rung, chosen.labels, cfg)
     row["final_artifact_metrics_scope"] = "actual final schematic readback; historical candidate scores/DCO unchanged"
+    if pool.uses_actual():
+        from n2s.drawio import read_drawio
+        from n2s.pipeline import evaluate
+        from n2s.designer_fidelity import layout_from_schematic
+        final_text = to_drawio(sch, cfg=execution_config)
+        final = read_drawio(final_text, sch.name)
+        from .drawing import PROVENANCE_FIELDS
+        for field in (*PROVENANCE_FIELDS, "label_rollbacks"):
+            if field in sch.meta:
+                final.meta[field] = copy.deepcopy(sch.meta[field])
+        verdict = evaluate(ctx.c, final, via_drawio=False, cfg=execution_config)
+        final.meta["production_verdict"] = verdict
+        final_metrics = measure(ctx, final, final_text, bool(accepted.metrics["verified"] and verdict["verified"]),
+                                final_rung, chosen.labels, cfg)
+        row.update(direction_frame=direction_frame, execution_config={
+                       "profile": execution_config.profile, "writer": execution_config.writer,
+                       "gate": execution_config.gate},
+                   raw_candidate_metrics=copy.deepcopy(chosen.m), selection_metrics=copy.deepcopy(accepted.metrics),
+                   raw_candidate_sha256=accepted.raw_sha256,
+                   selection_DCO=pool.dco(chosen), DCO_frame="selection_accepted",
+                   DCO_artifact_sha256=accepted.sha256, selection_artifact_sha256=accepted.sha256,
+                   final_artifact_metrics=final_metrics,
+                   final_artifact_metrics_scope="actual final saved readback, separate from selection accepted view",
+                   final_artifact_DCO=pool.cost_actual(final, layout_from_schematic(final), final_metrics, chosen.source),
+                   final_artifact_DCO_frame="final_saved_readback",
+                   final_artifact_sha256=hashlib.sha256(final_text.encode()).hexdigest(),
+                   direction_resolution=copy.deepcopy(pool.direction_stats))
     row.update(unique_target=budget.target, n_unique=len(pool.cands), budget_status=pool.stop_reason,
                n_attempts=len(pool.attempts), n_routed_requests=pool.n_routed_requests,
                n_eval_unique=len(pool.actual_keys), n_unique_drawings=len(pool.draw_hashes),
@@ -938,7 +1114,7 @@ def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", contro
                n_intent_unique=sum(c.source.startswith("intent_") for c in pool.cands))
     if selection == "review_wired":
         row.update(selection_profile=selection, selection_policy=selection_policy(selection),
-                   selected_fallback_penalty=review_fallback_penalty(chosen.m))
+                   selected_fallback_penalty=review_fallback_penalty(pool.metrics(chosen)))
     if order_report is not None:
         order_report.update(first_actual_source=pool.attempts[0]["source"] if pool.attempts else None,
                             n_attempts=len(pool.attempts), n_unique=len(pool.cands),

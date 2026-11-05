@@ -1,0 +1,82 @@
+{
+  "original_drawio_sha256": "0c13f5eb15613bf6d29dc44a6de189cd8d132765c7ad653d07a42bab70e96e31",
+  "results": [
+    {
+      "mutation": "wrong_gain_gate",
+      "rejected": true,
+      "actual_extracted_pins": {
+        "d": "vout",
+        "g": "ibias",
+        "s": "vss",
+        "b": "vss"
+      },
+      "checks": {
+        "drawing": "failed",
+        "native": "passed",
+        "structure": "failed",
+        "name_bound": "failed",
+        "pin_fidelity": "failed",
+        "ports": "passed"
+      }
+    },
+    {
+      "mutation": "wrong_C_endpoint",
+      "rejected": true,
+      "actual_extracted_pins": {
+        "p": "n412",
+        "n": "vss"
+      },
+      "checks": {
+        "drawing": "failed",
+        "native": "passed",
+        "structure": "failed",
+        "name_bound": "failed",
+        "pin_fidelity": "failed",
+        "ports": "passed"
+      }
+    },
+    {
+      "mutation": "changed_parameter",
+      "rejected": true,
+      "actual_extracted_pins": null,
+      "checks": {
+        "drawing": "failed",
+        "native": "passed",
+        "structure": "failed",
+        "name_bound": "passed",
+        "pin_fidelity": "failed",
+        "ports": "passed"
+      }
+    },
+    {
+      "mutation": "changed_model",
+      "rejected": true,
+      "actual_extracted_pins": null,
+      "checks": {
+        "drawing": "failed",
+        "native": "passed",
+        "structure": "failed",
+        "name_bound": "passed",
+        "pin_fidelity": "failed",
+        "ports": "passed"
+      }
+    },
+    {
+      "mutation": "missing_formal",
+      "rejected": true,
+      "checks": {
+        "native": "passed",
+        "structure": "passed",
+        "name_bound": "failed",
+        "pin_fidelity": "passed",
+        "ports": "failed"
+      }
+    }
+  ],
+  "all_rejected": true,
+  "actual_final_bytes_unchanged": true,
+  "source_sha256": "21d476393e714ea96ed8cdfde82c2977aadfd053809e8399ccc7293d5b0af4d0",
+  "reported_actual_reviewer_model": null,
+  "review_independence": "same-family",
+  "acceptance_status": "provisional"
+}

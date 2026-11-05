@@ -133,10 +133,38 @@ def build_ctx(item, cfg: ProbeConfig = None, seed_block: int = None, craw: bool 
         if oriented:
             chain = max(oriented) + 1
         ctx.R = max(1, min(chain, n)) + (1 if any(not i.vertical for i in ctx.infos.values()) else 0)
-        ctx.h = build_hierarchy(c, ctx.rm, ctx.rank,     # round 7 (rf R7, flag gatenet): gate networks, aux block
-                                gate_nets=bool(item.get("gate_nets", False)),
-                                bias_chains=bool(item.get("bias_chains", False)),   # round 7 (flag biaschain)
-                                bias_copies=bool(item.get("bias_copies", False)))   # round 7 (flag biascopy)
+        hierarchy_options = dict(gate_nets=bool(item.get("gate_nets", False)),
+                                 bias_chains=bool(item.get("bias_chains", False)),
+                                 bias_copies=bool(item.get("bias_copies", False)))
+        complete_keep = ()
+        if item.get("preserve_complete_gain_stage", False):
+            from n2s.intent import complete_gain_stage_keep
+            report = {"requested": True, "applied": False, "layout_only": True, "decline_reason": None}
+            ctx._r7_complete_gain_stage_report = report
+            if item.get("single_ended_gain_stage", False):
+                complete_keep = complete_gain_stage_keep(c, ctx.rm, report,
+                                                        glyph_out=bool(item.get("glyph_io", False)))
+            else:
+                report["decline_reason"] = "requires_single_ended_gain_stage_r5"
+        ctx.h = build_hierarchy(c, ctx.rm, ctx.rank, **hierarchy_options, complete_gain_keep=complete_keep)
+        if complete_keep:
+            # Check the same proof after all existing hierarchy refinements, before
+            # Z or any hierarchy-dependent cache entry can be built.
+            from n2s.intent import Intent, _refine_roles_r5, _rule_port_roles, _single_ended_gain_stage
+            rails = set(ctx.rm.supply) | set(ctx.rm.ground)
+            ports = Intent(port_roles=_rule_port_roles(c, ctx.rm))
+            _refine_roles_r5(c, ports, rails, glyph_out=bool(item.get("glyph_io", False)))
+            proof = {}
+            anchor = _single_ended_gain_stage(ctx, ports.port_roles, rails, proof, complete_core=True)
+            original = build_hierarchy(c, ctx.rm, ctx.rank, **hierarchy_options)
+            report["before_members"] = [sorted(original.units[s].devices) for s in original.stage_ids]
+            if not anchor or sorted(ctx.h.units[anchor[0]].devices) != report["raw_output_members"]:
+                ctx.h = original
+                report["decline_reason"] = "post_refinement_proof_or_membership_changed"
+            else:
+                report["applied"] = True
+            report["final_proof"] = proof
+            report["after_members"] = [sorted(ctx.h.units[s].devices) for s in ctx.h.stage_ids]
         ctx.sroles = struct_roles(c, ctx.st, use_names=True)
         ctx.sroles_nl = struct_roles(c, ctx.st, use_names=False)
         ctx.z = zsrc(c, ctx.rm, ctx.st, ctx.groups, ctx.h, ctx.rank, ctx.sroles_nl, use_names=cfg.use_names)

@@ -27,7 +27,11 @@ DEFAULT_ARM = "rules+r5+r7"
 
 
 def generate_pair(meta, output, target=24, max_seconds=900, seed=0, tree_heuristic="bbox",
-                  selection_profile="review_wired", arm=DEFAULT_ARM, max_attempts=256):
+                  selection_profile="review_wired", arm=DEFAULT_ARM, max_attempts=256,
+                  infer_undeclared_terminal_stage=False, single_ended_gain_stage=False,
+                  preserve_complete_gain_stage=False, compensation_bridge=False,
+                  compensation_row_mode="legacy_median", direction_frame="legacy_anticipated",
+                  execution_config=None):
     from n2s.align_inputs import load_prepared, registry_for
     from n2s.config import profile
     from n2s.drawio import read_drawio
@@ -68,13 +72,28 @@ def generate_pair(meta, output, target=24, max_seconds=900, seed=0, tree_heurist
             raise ValueError("The strict review runner requires a rules-based arm")
         if "jsel" in arm.split("+")[1:] and selection_profile != "j":
             raise ValueError("arm jsel conflicts with the explicit selection profile")
-        ctx, cfg, intent, options = build_arm(item, arm, seed)
+        # Preserve the existing three-argument builder interface for the default
+        # path; new opt-in controls are forwarded only when explicitly needed.
+        builder_options = {
+            key: value for key, value, default in (
+                ("infer_undeclared_terminal_stage", infer_undeclared_terminal_stage, False),
+                ("single_ended_gain_stage", single_ended_gain_stage, False),
+                ("preserve_complete_gain_stage", preserve_complete_gain_stage, False),
+                ("compensation_bridge", compensation_bridge, False),
+                ("compensation_row_mode", compensation_row_mode, "legacy_median"),
+                ("direction_frame", direction_frame, "legacy_anticipated"),
+                ("execution_config", execution_config, None),
+            ) if value != default
+        }
+        ctx, cfg, intent, options = build_arm(item, arm, seed, **builder_options)
         cfg = replace(cfg, tree_heuristic=tree_heuristic)
         options["selection"] = selection_profile
         budget = UniqueBudget(target=target, max_attempts=max_attempts, max_seconds=max_seconds)
         row = run_designer_method(ctx, cfg, intent, budget=budget, tag=tag_of(arm), **options)
         row, candidates = persist_selection(row, out)
         row.update(cid=meta["id"], arm=arm, seed=seed, intent=json.loads(intent.to_json()))
+        if compensation_row_mode != "legacy_median":
+            row["compensation_row_mode"] = compensation_row_mode
         _dump(out / "search.json", row)
         _dump(out / "row.json", row)
         selected = out / "selected.drawio"
@@ -100,6 +119,12 @@ def generate_pair(meta, output, target=24, max_seconds=900, seed=0, tree_heurist
                 "readback_emitted_label_counts", "realization_attempts",
                 "selected_realization_attempt", "fallback_kind")},
         }
+        if direction_frame == "resolved_actual":
+            record["generation"].update({key: row.get(key) for key in (
+                "direction_frame", "execution_config", "selection_metrics", "selection_DCO", "DCO_frame",
+                "DCO_artifact_sha256", "final_artifact_DCO", "final_artifact_DCO_frame",
+                "final_artifact_sha256", "direction_resolution")})
+            record["generation"]["candidate_metrics_scope"] = "raw candidate; separate accepted selection metrics"
         # A binding failure remains a failure even if native connectivity passes;
         # continue the saved-file/native diagnostics so the case retains its evidence.
         try:
@@ -111,6 +136,9 @@ def generate_pair(meta, output, target=24, max_seconds=900, seed=0, tree_heurist
         # Read the actual saved bytes before accepting or transforming the file.
         saved = read_drawio(selected.read_text(encoding="utf-8"), meta["id"], scene=True)
         ev = evaluate(c, saved, via_drawio=False, cfg=profile("r3"))
+        if compensation_row_mode == "gain_drain_side" and row.get("compensation_bridge", {}).get("applied"):
+            from probe.m3.place import compensation_drain_side_actual
+            record["compensation_drain_side_actual"] = compensation_drain_side_actual(saved, row["compensation_bridge"])
         rv = reverify(str(selected), source=c)
         record["saved_structure"] = {
             "status": "passed" if ev["verified"] and rv.verified else "failed",
@@ -123,6 +151,9 @@ def generate_pair(meta, output, target=24, max_seconds=900, seed=0, tree_heurist
         delivered = out / "schematic.drawio"
         rep = write_presentation(c, saved, delivered)
         drv = reverify(str(delivered), source=c)
+        if compensation_row_mode == "gain_drain_side" and row.get("compensation_bridge", {}).get("applied"):
+            record["compensation_drain_side_actual_final"] = compensation_drain_side_actual(
+                read_drawio(delivered.read_text(encoding="utf-8"), scene=True), row["compensation_bridge"])
         png = delivered.with_suffix(".png")
         cairosvg.svg2png(url=str(delivered.with_suffix(".svg")), write_to=str(png),
                         output_width=2200, background_color="white")
@@ -135,6 +166,9 @@ def generate_pair(meta, output, target=24, max_seconds=900, seed=0, tree_heurist
             "reverified": drv.verified, "visible_full": bool(rep["after"]["visible_full"]),
             "node_names": rep.get("node_names"), "png_size": size,
         }
+        if direction_frame == "resolved_actual":
+            record["presentation"]["score_scope"] = (
+                "annotation derivative; parent selection/final scores were not recomputed for these bytes")
         record["generation"]["status"] = "passed" if (record["presentation"]["status"] == "passed"
             and record["selection_binding"]["status"] == "passed") else "failed"
         from verify_align_ngspice import required_structural_checks_passed, verify_saved_drawing
@@ -180,7 +214,25 @@ def main():
                     help="explicit routing profile; default retains historical bounding-box heuristic")
     ap.add_argument("--selection-profile", choices=("review_wired", "designer", "j"), default="review_wired",
                     help="review_wired prefers known normal realizations after verification and hard/severe defects")
+    ap.add_argument("--infer-undeclared-terminal-stage", action="store_true",
+                    help="opt-in layout-only inference for a terminal stage after a mirror-fed latch")
+    ap.add_argument("--single-ended-gain-stage", action="store_true",
+                    help="opt-in placement of a source-defined compensated common-source output stage")
+    ap.add_argument("--preserve-complete-gain-stage", action="store_true",
+                    help="protect a fully proved existing raw output stage; requires --single-ended-gain-stage")
+    ap.add_argument("--compensation-bridge", action="store_true",
+                    help="place a source-proved compensation chain horizontally between separated stages")
+    ap.add_argument("--compensation-row-mode", choices=("legacy_median", "gain_drain_side"),
+                    default="legacy_median", help="explicit R3 bridge row rule; requires --compensation-bridge")
+    ap.add_argument("--direction-frame", choices=("legacy_anticipated", "resolved_actual"),
+                    default="legacy_anticipated")
+    ap.add_argument("--execution-profile", choices=("r2", "r3"), default=None,
+                    help="explicit execution context required by resolved_actual")
     args = ap.parse_args()
+    if args.direction_frame == "resolved_actual" and args.execution_profile != "r3":
+        ap.error("resolved_actual requires explicit --execution-profile r3")
+    from n2s.config import profile
+    execution_config = profile(args.execution_profile) if args.execution_profile is not None else None
     if args.workers < 1 or args.target < 1 or args.max_attempts < 1 or args.max_seconds <= 0:
         ap.error("workers, target, max-attempts and max-seconds must be positive")
     manifest = json.loads(args.inputs.read_text(encoding="utf-8"))
@@ -196,7 +248,10 @@ def main():
     records = []
     with ProcessPoolExecutor(max_workers=args.workers) as ex:
         futures = {ex.submit(generate_pair, p, str(args.out), args.target, args.max_seconds, args.seed,
-                             args.tree_heuristic, args.selection_profile, args.arm, args.max_attempts): p
+                             args.tree_heuristic, args.selection_profile, args.arm, args.max_attempts,
+                             args.infer_undeclared_terminal_stage, args.single_ended_gain_stage,
+                             args.preserve_complete_gain_stage, args.compensation_bridge,
+                             args.compensation_row_mode, args.direction_frame, execution_config): p
                    for p in selected}
         for future in as_completed(futures):
             meta = futures[future]

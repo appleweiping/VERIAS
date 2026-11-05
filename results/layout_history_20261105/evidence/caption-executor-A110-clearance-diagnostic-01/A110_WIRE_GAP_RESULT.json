@@ -1,0 +1,206 @@
+{
+  "construction_file": "/workspace/n2s-cloud/continuation/caption-executor-A110-clearance-diagnostic-01/A110_FROZEN_WIRE_GAP_CONSTRUCTION.json",
+  "construction_sha256": "bb8243800bfb48d4e50e5276993ce8e5e3a39092eec3f5d90c7472498f5ef886",
+  "M8": {
+    "scene_probes": 1,
+    "after_box": [
+      1140.8,
+      268.2772439586338,
+      1227.2,
+      311.4772439586338
+    ],
+    "target_lines": [
+      {
+        "line": 0,
+        "text": "M8",
+        "box": [
+          1212.8,
+          268.2772439586338,
+          1227.2,
+          282.67724395863377
+        ],
+        "reasons": []
+      },
+      {
+        "line": 1,
+        "text": "lr=120n nr=1",
+        "box": [
+          1140.8,
+          282.67724395863377,
+          1227.2,
+          297.07724395863374
+        ],
+        "reasons": []
+      },
+      {
+        "line": 2,
+        "text": "wr=600n",
+        "box": [
+          1176.8,
+          297.0772439586338,
+          1227.2,
+          311.4772439586338
+        ],
+        "reasons": []
+      }
+    ],
+    "target_clean": true,
+    "new_other_issues": [],
+    "before_diagnostics": {
+      "visual_severe": 6,
+      "visual_warnings": 0,
+      "visual_details": [
+        {
+          "cell": "dev_M8",
+          "line": 0,
+          "text": "M8",
+          "box": [
+            1223.6,
+            294.0,
+            1238.0,
+            308.4
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: nearer to another symbol (margin -2.0 px < 4)"
+          ]
+        },
+        {
+          "cell": "dev_M8",
+          "line": 1,
+          "text": "lr=120n nr=1",
+          "box": [
+            1151.6,
+            308.4,
+            1238.0,
+            322.79999999999995
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: nearer to another symbol (margin -2.0 px < 4)"
+          ]
+        },
+        {
+          "cell": "dev_M8",
+          "line": 2,
+          "text": "wr=600n",
+          "box": [
+            1187.6,
+            322.8,
+            1238.0,
+            337.2
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: nearer to another symbol (margin -2.0 px < 4)"
+          ]
+        },
+        {
+          "cell": "dev_M10",
+          "line": 0,
+          "text": "M10",
+          "box": [
+            1402.0,
+            294.0,
+            1423.6,
+            308.4
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: nearer to another symbol (margin -2.0 px < 4)"
+          ]
+        },
+        {
+          "cell": "dev_M10",
+          "line": 1,
+          "text": "lr=120n nr=1",
+          "box": [
+            1402.0,
+            308.4,
+            1488.4,
+            322.79999999999995
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: nearer to another symbol (margin -2.0 px < 4)"
+          ]
+        },
+        {
+          "cell": "dev_M10",
+          "line": 2,
+          "text": "wr=600n",
+          "box": [
+            1402.0,
+            322.8,
+            1452.4,
+            337.2
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: nearer to another symbol (margin -2.0 px < 4)"
+          ]
+        }
+      ]
+    },
+    "after_diagnostics": {
+      "visual_severe": 3,
+      "visual_warnings": 0,
+      "visual_details": [
+        {
+          "cell": "dev_M10",
+          "line": 0,
+          "text": "M10",
+          "box": [
+            1402.0,
+            294.0,
+            1423.6,
+            308.4
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: nearer to another symbol (margin -2.0 px < 4)"
+          ]
+        },
+        {
+          "cell": "dev_M10",
+          "line": 1,
+          "text": "lr=120n nr=1",
+          "box": [
+            1402.0,
+            308.4,
+            1488.4,
+            322.79999999999995
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: nearer to another symbol (margin -2.0 px < 4)"
+          ]
+        },
+        {
+          "cell": "dev_M10",
+          "line": 2,
+          "text": "wr=600n",
+          "box": [
+            1402.0,
+            322.8,
+            1452.4,
+            337.2
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: nearer to another symbol (margin -2.0 px < 4)"
+          ]
+        }
+      ]
+    }
+  },
+  "M10": {
+    "scene_probes": 0,
+    "status": "analytically_declined_for_this_class"
+  },
+  "sequential_both_scene_probes": 0,
+  "joint_caption_feasibility": "not established",
+  "saved_derivatives": 0,
+  "new_routes": 0,
+  "source_unchanged": true
+}

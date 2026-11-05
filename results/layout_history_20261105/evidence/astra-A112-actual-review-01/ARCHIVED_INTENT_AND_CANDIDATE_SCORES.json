@@ -1,0 +1,399 @@
+{
+  "scope": "Literal copies of persisted pilot02 fields; no rescoring or placement call",
+  "inputs": {
+    "row.json": "4ef7bdfd365a17154880fb2eb24e328eedf1356e046fa224b75658c039595462",
+    "candidates.json": "14f4c83533e53356fd0069817bf5effb5dc431e5541e48e09b5fa23f89260024"
+  },
+  "intent": {
+    "aspect_glyph": true,
+    "axis_groups": [
+      [
+        "S2"
+      ],
+      [
+        "S1"
+      ]
+    ],
+    "axis_per_pair": true,
+    "bias_nets": [],
+    "ends_free": false,
+    "flow_rtl": [],
+    "function": "",
+    "ground": [
+      "vss"
+    ],
+    "groups": [
+      {
+        "devices": [
+          "m6",
+          "m7",
+          "r0"
+        ],
+        "id": "S1",
+        "name": "output"
+      },
+      {
+        "devices": [
+          "m3",
+          "m5",
+          "m1",
+          "m0",
+          "m2"
+        ],
+        "id": "S2",
+        "name": "input"
+      },
+      {
+        "devices": [
+          "m4"
+        ],
+        "id": "S3",
+        "name": "bias"
+      }
+    ],
+    "label_nets": [],
+    "pair_axis": "vertical",
+    "pairs": [
+      [
+        "m0",
+        "m1"
+      ],
+      [
+        "m2",
+        "m3"
+      ]
+    ],
+    "port_roles": {
+      "ibias": "bias",
+      "vdd": "supply",
+      "vn": "signal_in",
+      "vout": "signal_out",
+      "vp": "signal_in",
+      "vss": "ground"
+    },
+    "port_sides": {
+      "vn": "left",
+      "vout": "right",
+      "vp": "right"
+    },
+    "quads": [],
+    "references": [
+      [
+        "m4",
+        [
+          "m5",
+          "m6"
+        ]
+      ]
+    ],
+    "relations": [
+      [
+        "S3",
+        "left_of",
+        "S1"
+      ],
+      [
+        "S1",
+        "right_of",
+        "S2"
+      ]
+    ],
+    "repairs": [
+      "a106: compensated common-source stage S1 right of S2"
+    ],
+    "source": "rules",
+    "split_nets": [],
+    "stacks": [
+      [
+        "m2",
+        "m0"
+      ],
+      [
+        "m3",
+        "m1"
+      ],
+      [
+        "m7",
+        "m6"
+      ]
+    ],
+    "supply": [
+      "vdd"
+    ]
+  },
+  "compile_report": {
+    "n_blocks": 3,
+    "unclaimed_stages": [],
+    "dropped_relations": [],
+    "arrangements": [
+      "intent_flat"
+    ],
+    "pair_adds": [],
+    "labels": [],
+    "direction_source": "rules"
+  },
+  "selected_source": "proxy1",
+  "selected_idx": 3,
+  "candidates": [
+    {
+      "idx": 0,
+      "source": "zsrc",
+      "sha256": "83dd2e101daa48310033d7a043409778c95a69c16260eef7c04ca7fc4c4d915b",
+      "DCO": {
+        "X": 2,
+        "Lw_sig": 0,
+        "pair_miss": 0,
+        "axis_excess": 0,
+        "side_miss": 1,
+        "rel_miss": 1,
+        "label_wired": 0,
+        "B": 21,
+        "aspect": 0.6052631578947367,
+        "ref_miss": 0,
+        "face_miss": 0,
+        "flow_miss": 0,
+        "aspect_raw": 3.105,
+        "DCO": 6.6553,
+        "details": {
+          "signal_labels": [],
+          "wired_label_nets": [],
+          "unmirrored_pairs": [],
+          "split_axes": [],
+          "side_violations": [
+            {
+              "net": "vout",
+              "want": "right",
+              "drawn": [
+                "left"
+              ]
+            }
+          ],
+          "relation_violations": [
+            [
+              "S1",
+              "right_of",
+              "S2"
+            ]
+          ],
+          "reference_violations": []
+        }
+      },
+      "X": 2,
+      "Lw": 0,
+      "B": 21,
+      "WL": 6770.0,
+      "area": 1251300,
+      "hard": 0,
+      "visual_severe": 0,
+      "visual_warnings": 0
+    },
+    {
+      "idx": 1,
+      "source": "intent_flat",
+      "sha256": "c23dfa31409134c7678ff0953ed5de0a7689d31750c48b9b49d24c9efa3df1a5",
+      "DCO": {
+        "X": 1,
+        "Lw_sig": 0,
+        "pair_miss": 0,
+        "axis_excess": 0,
+        "side_miss": 1,
+        "rel_miss": 2,
+        "label_wired": 0,
+        "B": 22,
+        "aspect": 0.162049861495845,
+        "ref_miss": 1,
+        "face_miss": 0,
+        "flow_miss": 0,
+        "aspect_raw": 2.662,
+        "DCO": 8.262,
+        "details": {
+          "signal_labels": [],
+          "wired_label_nets": [],
+          "unmirrored_pairs": [],
+          "split_axes": [],
+          "side_violations": [
+            {
+              "net": "vout",
+              "want": "right",
+              "drawn": [
+                "left"
+              ]
+            }
+          ],
+          "relation_violations": [
+            [
+              "S3",
+              "left_of",
+              "S1"
+            ],
+            [
+              "S1",
+              "right_of",
+              "S2"
+            ]
+          ],
+          "reference_violations": [
+            [
+              "m4",
+              "row/left",
+              "m6"
+            ]
+          ]
+        }
+      },
+      "X": 1,
+      "Lw": 0,
+      "B": 22,
+      "WL": 6500.0,
+      "area": 1125200,
+      "hard": 0,
+      "visual_severe": 0,
+      "visual_warnings": 0
+    },
+    {
+      "idx": 2,
+      "source": "proxy0",
+      "sha256": "4f09af3a010fa686fac671d42c3d9cf30a9cf5f99d20012238a42f5a2147e568",
+      "DCO": {
+        "X": 1,
+        "Lw_sig": 0,
+        "pair_miss": 0,
+        "axis_excess": 0,
+        "side_miss": 0,
+        "rel_miss": 1,
+        "label_wired": 0,
+        "B": 21,
+        "aspect": 0.162049861495845,
+        "ref_miss": 1,
+        "face_miss": 0,
+        "flow_miss": 0,
+        "aspect_raw": 2.662,
+        "DCO": 5.212,
+        "details": {
+          "signal_labels": [],
+          "wired_label_nets": [],
+          "unmirrored_pairs": [],
+          "split_axes": [],
+          "side_violations": [],
+          "relation_violations": [
+            [
+              "S3",
+              "left_of",
+              "S1"
+            ]
+          ],
+          "reference_violations": [
+            [
+              "m4",
+              "row/left",
+              "m6"
+            ]
+          ]
+        }
+      },
+      "X": 1,
+      "Lw": 0,
+      "B": 21,
+      "WL": 5650.0,
+      "area": 1096100,
+      "hard": 0,
+      "visual_severe": 0,
+      "visual_warnings": 0
+    },
+    {
+      "idx": 3,
+      "source": "proxy1",
+      "sha256": "b9ddc46695d9c210d9c320d8000a4e625c6ec5c461081611908d4047dd4b6942",
+      "DCO": {
+        "X": 0,
+        "Lw_sig": 0,
+        "pair_miss": 0,
+        "axis_excess": 0,
+        "side_miss": 0,
+        "rel_miss": 0,
+        "label_wired": 0,
+        "B": 19,
+        "aspect": 0.0,
+        "ref_miss": 1,
+        "face_miss": 0,
+        "flow_miss": 0,
+        "aspect_raw": 2.219,
+        "DCO": 1.95,
+        "details": {
+          "signal_labels": [],
+          "wired_label_nets": [],
+          "unmirrored_pairs": [],
+          "split_axes": [],
+          "side_violations": [],
+          "relation_violations": [],
+          "reference_violations": [
+            [
+              "m4",
+              "row/left",
+              "m5"
+            ]
+          ]
+        }
+      },
+      "X": 0,
+      "Lw": 0,
+      "B": 19,
+      "WL": 5120.0,
+      "area": 940900,
+      "hard": 0,
+      "visual_severe": 0,
+      "visual_warnings": 0
+    }
+  ],
+  "code_excerpts": [
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/intent.py",
+      "sha256": "a7e2cfe56a3465e6225cc0ddc672452150175a550bae2f1679018054c26a1e31",
+      "line_start": 932,
+      "line_end": 944,
+      "text": "932:     for a, b in zip(reps, reps[1:]):             # round 7 (R2): replica cells left to right in drawing order\n933:         it.relations.append([a, \"left_of\", b])\n934:     # round 7 (rf R7): the auxiliary block of inert devices (role 'aux', flag gatenet only) is no core stage\n935:     core = [s for s in h.stage_ids if h.units[s].role not in (\"bias\", \"reference\", \"aux\")]\n936:     if reps:                                    # round 7 (R2): the bias / reference block left of the first replica\n937:         core = reps[:1] + [s for s in core if s != reps[0]]\n938:     for s in h.stage_ids:\n939:         if h.units[s].role in (\"bias\", \"reference\") and core:\n940:             it.relations.append([s, \"left_of\", core[0]])\n941:     for so in side_out:                 # the single-ended output stage right of the stages driving it\n942:         nets_so = {n for d in h.units[so].devices for n in ctx.by[d].pins.values() if n not in rails}\n943:         for s in h.stage_ids:\n944:             if s != so and s in core and nets_so & {n for d in h.units[s].devices for n in ctx.by[d].pins.values()}:"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/intent.py",
+      "sha256": "a7e2cfe56a3465e6225cc0ddc672452150175a550bae2f1679018054c26a1e31",
+      "line_start": 955,
+      "line_end": 978,
+      "text": "955:     if single_ended_gain_stage:\n956:         gain_report = {\"requested\": True, \"applied\": False, \"layout_only\": True, \"decline_reason\": None}\n957:         ctx._r7_gain_stage_report = gain_report\n958:         preservation = getattr(ctx, \"_r7_complete_gain_stage_report\", None)\n959:         gain_anchor = _single_ended_gain_stage(\n960:             ctx, it.port_roles, rails, gain_report,\n961:             complete_core=bool(preservation and preservation[\"applied\"])) if conventions == \"r5\" else None\n962:         if gain_anchor and preservation and preservation[\"applied\"]:\n963:             actual = sorted(h.units[gain_anchor[0]].devices)\n964:             if actual != preservation[\"raw_output_members\"]:\n965:                 gain_report[\"decline_reason\"] = \"preserved_output_members_changed\"\n966:                 gain_anchor = None\n967:         if conventions != \"r5\":\n968:             gain_report[\"decline_reason\"] = \"requires_r5\"\n969:         if gain_anchor:\n970:             output_stage, driver_stage = gain_anchor\n971:             if not any(output_stage in ag for ag in it.axis_groups):\n972:                 it.axis_groups.append([output_stage])\n973:             relation = [output_stage, \"right_of\", driver_stage]\n974:             if relation not in it.relations:\n975:                 it.relations.append(relation)\n976:             ctx._r7_side_stages = list(dict.fromkeys(list(getattr(ctx, \"_r7_side_stages\", [])) + [gain_anchor]))\n977:             gain_report[\"applied\"] = True\n978:             it.repairs.append(f\"a106: compensated common-source stage {output_stage} right of {driver_stage}\")"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/intent.py",
+      "sha256": "a7e2cfe56a3465e6225cc0ddc672452150175a550bae2f1679018054c26a1e31",
+      "line_start": 1520,
+      "line_end": 1562,
+      "text": "1520: def reference_mirrors(c, rails) -> list:\n1521:     \"\"\"Round 7 (official drawings: the reference of a current mirror is drawn in the row of the transistors it mirrors\n1522:     into, left of them, gates facing): [[R, [outputs]], ...]. R is a diode-connected MOS (drain = gate = n, n not a\n1523:     rail) whose node n gets its current only from outside the transistor network - every other terminal on n is a MOS\n1524:     gate, a capacitor, or a two-terminal current source / resistor (no other MOS drain or source) - and n is a port or\n1525:     is fed by such a source / resistor. Its outputs are the MOS of its kind with gate n and R's source net.\"\"\"\n1526:     rails = set(rails) | {\"0\"}\n1527:     ports = {p.name for p in getattr(getattr(c, \"interface\", None), \"ports\", []) or []}\n1528:     on = {}\n1529:     for d in c.devices:\n1530:         for role, net in d.pins.items():\n1531:             if role != \"b\":\n1532:                 on.setdefault(net, []).append((d, role))\n1533:     out = []\n1534:     for r in sorted(c.devices, key=lambda d: d.name):\n1535:         if r.kind not in (\"nmos\", \"pmos\"):\n1536:             continue\n1537:         n = r.pins.get(\"d\")\n1538:         if n is None or n != r.pins.get(\"g\") or n in rails or r.pins.get(\"s\") == n:\n1539:             continue\n1540:         fed, ok = n in ports, True\n1541:         for d, role in on.get(n, []):\n1542:             if d is r:\n1543:                 continue\n1544:             if d.kind in (\"nmos\", \"pmos\"):\n1545:                 if role != \"g\":\n1546:                     ok = False\n1547:                     break\n1548:             elif d.kind == \"cap\":\n1549:                 continue\n1550:             elif d.kind in (\"isrc\", \"res\") and len([x for x in d.pins if x != \"b\"]) == 2:\n1551:                 fed = True\n1552:             else:\n1553:                 ok = False\n1554:                 break\n1555:         if not ok or not fed:\n1556:             continue\n1557:         outs = sorted(d.name for d in c.devices if d is not r and d.kind == r.kind and d.pins.get(\"g\") == n\n1558:                       and d.pins.get(\"s\") == r.pins.get(\"s\"))\n1559:         if outs:\n1560:             out.append([r.name, outs])\n1561:     return out\n1562: "
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/designer_objective.py",
+      "sha256": "0974648df67b47d63c385d1c52234f5b12f1b290b429cc894f36d21c1e692412",
+      "line_start": 226,
+      "line_end": 243,
+      "text": "226:     # round 7: a current-mirror reference (intent.references) is drawn in the row of its outputs, left of them\n227:     # (ref_miss), and faces the nearest one across the gate line (face_miss)\n228:     ref_miss = face_miss = 0\n229:     det[\"reference_violations\"] = []\n230:     for ref, outs in getattr(intent, \"references\", None) or ():\n231:         R = _k(ref)\n232:         os_ = [_k(o) for o in outs if _k(o) in lay.centers]\n233:         if R not in lay.centers or not os_:\n234:             continue\n235:         rx, ry = lay.centers[R]\n236:         o = min(os_, key=lambda q: (abs(lay.centers[q][1] - ry), abs(lay.centers[q][0] - rx), q))\n237:         ox, oy = lay.centers[o]\n238:         if abs(oy - ry) > tol or rx >= min(lay.centers[q][0] for q in os_) - tol:\n239:             ref_miss += 1\n240:             det[\"reference_violations\"].append([ref, \"row/left\", o])\n241:         elif not (lay.gate_side.get(R) == \"right\" and lay.gate_side.get(o) == \"left\"):\n242:             face_miss += 1\n243:             det[\"reference_violations\"].append([ref, \"facing\", o])"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/probe/m3/designer_search.py",
+      "sha256": "f2f60867b7ed00e4289a483f4adada48244fe9ba6e6744334fa254a1726b1869",
+      "line_start": 116,
+      "line_end": 145,
+      "text": "116: def compile_intent(ctx, it, k_max=H.K_MAX):\n117:     \"\"\"{arrangements, pairs, labels, direction, report} for an Intent. Arrangements (deduplicated, <= 3):\n118:     'stack'  intent groups as blocks; 'above'/'below' relations put blocks in the top/bottom bands of the tier that\n119:              holds the largest block; left_of/right_of order the main band;\n120:     'merge'  the groups of each axis group merged into one block when the union fits a leaf (one CP-SAT axis);\n121:     'flat'   all intent groups side by side in the main band, ordered by relations / Z-src level.\"\"\"\n122:     h = ctx.h\n123:     lv = ctx.z.levels\n124:     sg = _block_of_groups(ctx, it)\n125:     gids = [g[\"id\"] for g in it.groups]\n126:     blocks, bid = [], {}\n127:     for g in gids:\n128:         st = tuple(s for s in h.stage_ids if sg.get(s) == g)\n129:         if st:\n130:             bid[g] = len(blocks)\n131:             blocks.append(list(st))\n132:     for s in h.stage_ids:                                   # stages no intent group claims stay separate blocks\n133:         if s not in sg:\n134:             blocks.append([s])\n135:     rep = {\"n_blocks\": len(blocks), \"unclaimed_stages\": [s for s in h.stage_ids if s not in sg],\n136:            \"dropped_relations\": []}\n137: \n138:     def mean_level(b):\n139:         ds = h.devices_of(blocks[b])\n140:         return sum(lv.get(d, 0) for d in ds) / max(1, len(ds))\n141:     nb = list(range(len(blocks)))\n142:     hz = [(bid[a], bid[c]) if r == \"left_of\" else (bid[c], bid[a]) for a, r, c in it.relations\n143:           if r in (\"left_of\", \"right_of\") and a in bid and c in bid and bid[a] != bid[c]]\n144:     vt = [(bid[a], bid[c]) if r == \"above\" else (bid[c], bid[a]) for a, r, c in it.relations\n145:           if r in (\"above\", \"below\") and a in bid and c in bid and bid[a] != bid[c]]"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/probe/m3/designer_search.py",
+      "sha256": "f2f60867b7ed00e4289a483f4adada48244fe9ba6e6744334fa254a1726b1869",
+      "line_start": 390,
+      "line_end": 404,
+      "text": "390:         if not m.get(\"verified\"):\n391:             return ((1, 0, 0, 1, float(\"inf\"), float(\"inf\"), c.idx) if self.selection == \"review_wired\" else\n392:                     (1, 0, 0, float(\"inf\"), float(\"inf\"), c.idx))\n393:         if self.selection == \"j\":\n394:             return (0, m.get(\"hard\") or 0, m.get(\"visual_severe\") or 0, m.get(\"K\", 0), m.get(\"S\", 0), c.idx)\n395:         sev = m.get(\"visual_severe\") or 0\n396:         cfg = getattr(self, \"cfg\", None)\n397:         if getattr(cfg, \"severe_steps\", False):\n398:             sev = self.severe_step(sev)\n399:         if getattr(cfg, \"float_rail\", False):\n400:             sev += FLOAT_RAIL_SEVERITY * (m.get(\"float_rails\") or 0)\n401:         if self.selection == \"review_wired\":\n402:             return (0, m.get(\"hard\") or 0, sev, review_fallback_penalty(m),\n403:                     self.dco(c)[\"DCO\"], m.get(\"S\", 0), c.idx)\n404:         return (0, m.get(\"hard\") or 0, sev, self.dco(c)[\"DCO\"], m.get(\"S\", 0), c.idx)"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/probe/m3/place.py",
+      "sha256": "b1a0756d807469553d889ab59b37142c2c8dab721e6888de041beaf8bea1bee6",
+      "line_start": 1876,
+      "line_end": 1897,
+      "text": "1876: def _face_mirrors(ctx, pl, paired):\n1877:     \"\"\"Round 5 (review 2, official drawings): a current mirror - two MOS of one kind sharing gate and source nets, one\n1878:     of them diode-connected - that sits in one row is drawn as a facing pair: the left device's gate on its right, the\n1879:     right device's gate on its left, the gate bar between them. Devices of symmetric pairs keep the pair rule; a\n1880:     reference that mirrors into several devices of its row faces the nearest one.\"\"\"\n1881:     devs = [d for d in ctx.c.devices if d.kind in (\"nmos\", \"pmos\") and d.name in pl.col and d.name not in paired]\n1882:     done = set()\n1883:     for r in sorted(devs, key=lambda d: (pl.row[d.name], pl.col[d.name])):\n1884:         if r.name in done or r.pins.get(\"d\") != r.pins.get(\"g\"):\n1885:             continue\n1886:         outs = [o for o in devs if o is not r and o.name not in done and o.kind == r.kind\n1887:                 and o.pins.get(\"g\") == r.pins.get(\"g\") and o.pins.get(\"s\") == r.pins.get(\"s\")\n1888:                 and pl.row[o.name] == pl.row[r.name] and pl.col[o.name] != pl.col[r.name]]\n1889:         if not outs:\n1890:             continue\n1891:         o = min(outs, key=lambda o: (abs(pl.col[o.name] - pl.col[r.name]), pl.col[o.name]))\n1892:         left, right = (r, o) if pl.col[r.name] < pl.col[o.name] else (o, r)\n1893:         if not (pl.info[left.name].flippable and pl.info[right.name].flippable):\n1894:             continue\n1895:         pl.flipH[left.name], pl.flipH[right.name] = True, False\n1896:         done.update((left.name, right.name))\n1897:     return done"
+    }
+  ]
+}

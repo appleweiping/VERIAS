@@ -1,0 +1,147 @@
+{
+  "generated_at": "2026-11-04T23:57:36.303385+00:00",
+  "review_kind": "continued independent A109 review after execution-environment restart; persisted completed checks reused, not rerun",
+  "agent_id": "/root/layout_review_resumed",
+  "reviewer_backend": "codex_native",
+  "requested_reviewer_model": "gpt-6.1-sol",
+  "reported_reviewer_model": null,
+  "reported_reviewer_reasoning": null,
+  "reviewer_identity_evidence": "User/project route requests sol; host does not report actual model or effort to this session.",
+  "review_independence": "same-family",
+  "acceptance_status": "provisional",
+  "verdict": "FAIL",
+  "reason_code": "actual_crossing_1_exceeds_frozen_0",
+  "adopt_A109": false,
+  "summary": "The horizontal C/R bridge and exact source/native obligations pass, but the actual selected drawing has one different-net crossing and fails the frozen zero-crossing requirement.",
+  "actual_drawing": "/workspace/n2s-cloud/continuation/layout-executor-A109-pilot-01/output/cdb_tb_single_ended_ota_testbench_2s_ota/schematic.drawio",
+  "actual_drawing_sha256": "cf06a8449cc9fc156c868fbc5604d9091b382d954816f0c8b176494a4728a7ae",
+  "checks_reused": {
+    "native_positive": true,
+    "devices": 10,
+    "ordered_pin_roles": 36,
+    "ordered_ports": [
+      "vp",
+      "vn",
+      "vout",
+      "vdd",
+      "vss",
+      "ibias"
+    ],
+    "full_attributes": "passed",
+    "saved_certificate": true,
+    "saved_visible": true,
+    "severe": 0,
+    "warnings": 0,
+    "reverified": true,
+    "actual_negative_controls_rejected": 7
+  },
+  "actual_geometry": {
+    "C_R_source_order": [
+      "c0",
+      "r0"
+    ],
+    "four_pin_y": 110,
+    "direct_net2_endpoints": [
+      [
+        630,
+        110
+      ],
+      [
+        730,
+        110
+      ]
+    ],
+    "driver_extent": [
+      80,
+      80,
+      480,
+      500
+    ],
+    "output_extent": [
+      880,
+      80,
+      920,
+      500
+    ],
+    "positive_vertical_overlap": 420,
+    "crossing": {
+      "coordinate": [
+        850,
+        140
+      ],
+      "nets": [
+        "vout",
+        "net3"
+      ],
+      "junction_dot": false
+    },
+    "physical_circuit_bounds": [
+      30,
+      40,
+      970,
+      540
+    ],
+    "physical_circuit_aspect": 1.88,
+    "full_bounds_including_cards": [
+      0,
+      40,
+      970,
+      1010
+    ]
+  },
+  "resumed_visual_check": "Opened exact persisted full PNG in this resumed session; horizontal source-order C/R and unclipped parameter card visible; crossing independently confirmed visually. This does not claim a rerender or rerun.",
+  "source_capture_matches_A109_protocol": true,
+  "captured_source_sha256": {
+    "probe/m3/place.py": "2d23980802c58c7b41341510c61687310ce06dd4b97368a1a38bd0693f3cd6d9",
+    "scripts/r4_run_designer.py": "32cc0ff3894cc8329338e2fd5cd3c626cfaa2e93a3703b262f95e56f1b0aeb53",
+    "scripts/run_align_review.py": "03f9399e7b81c1b5ed7178eb741f20abd34c139e7fad896f5513d2a94668a78e",
+    "tests/round7/test_compensation_bridge.py": "15d5fba17e0000ee39ec2524b8ebc5bd692826fefd034467ba52cb2d40119b0d"
+  },
+  "source_review_findings": [
+    "Placement runs before common evaluator hash/cache/render and re-proves current source; fixed/unsupported geometry conservatively declines.",
+    "The guarded changed-source reuse control reports applied=false while retaining old geometry/binding/hash. Production recomposes fresh placements; no demonstrated current cache defect.",
+    "Optional nonempty blocks metadata order varies by PYTHONHASHSEED; coordinate/hash results remain unchanged. Real pilot blocks are empty and seed is 0. No demonstrated mixed int/string downstream crash."
+  ],
+  "budget": {
+    "target_unique": 4,
+    "max_attempts": 64,
+    "max_seconds": 180,
+    "seed": 0,
+    "actual_unique": 4,
+    "actual_attempts": 25,
+    "actual_wall_seconds": 6.96,
+    "selected_idx": 3,
+    "selected_origin": "proxy1",
+    "additional_searches": 0
+  },
+  "timing_limitation": "The original source audit finished concurrently with the pilot, not before it. The resumed seal does not retroactively change that sequence.",
+  "controls_history": "Initial incorrectly constructed output-endpoint and p/n mutants remain preserved with construction notes; the final seven semantically valid controls are the counted set.",
+  "source_hold": {
+    "released": true,
+    "basis": "No previous generation/control processes found by resumed ps check; captured A109 source matches PROTOCOL. Root independently verified all nine live source/dependency hashes and final draw and replayed persisted native bundle, then explicitly released A109 hold before A112 edits.",
+    "root_readiness_receipt": "/workspace/n2s-cloud/continuation/root-environment-resume-01/READINESS.json"
+  },
+  "limits": [
+    "One exposed source case and one bounded pilot; no new generality claim.",
+    "Source placeholder parameter context and exact model identity are preserved; no original foundry numerical validation.",
+    "Same-family semantic review remains provisional.",
+    "No A109 production edits, regeneration, control reruns, artifact overwrites or failure reclassification in this continuation."
+  ],
+  "audited_input_hashes": {
+    "/workspace/n2s-cloud/continuation/layout-independent-review-A109-01/PRE_REVIEW_FREEZE.json": "82e42720eac864d7e6e11a4113a86c899207144e3d272f2fee15da515a72273c",
+    "/workspace/n2s-cloud/continuation/layout-independent-review-A109-01/EXPECTATIONS.json": "b913b6376e16deebabaff6043f3d2fab72d4b78ebf99bd13e0d9e8166b09e3ca",
+    "/workspace/n2s-cloud/continuation/layout-independent-review-A109-01/SOURCE_BASELINE.json": "71b121da27c4286a00e4677582b6df91d9216a0109f6a9814e9b4d76cee173ef",
+    "/workspace/n2s-cloud/continuation/layout-independent-review-A109-01/ACTUAL_GEOMETRY.json": "4e77c35abbc6f2ad3f6014ea96a52b7f8cfa1987f90b02acf91630236cc7c1f2",
+    "/workspace/n2s-cloud/continuation/layout-independent-review-A109-01/SOURCE_BINDING_AUDIT.json": "69063cc157ad9745a7665a727a8b232be1bf397e9dd80a3f76d9531f7e207a75",
+    "/workspace/n2s-cloud/continuation/layout-independent-review-A109-01/BLOCK_METADATA_ORDER_AUDIT.json": "a64bd96a18159092be029806027cd00c9da9477986bd44453e0a4c1741d35181",
+    "/workspace/n2s-cloud/continuation/layout-independent-review-A109-01/actual_file_controls/SUMMARY.json": "8551a4bbe89ecc90628d838ee54545deef6447c12aa7c904cf9e5971128885b9",
+    "/workspace/n2s-cloud/continuation/layout-independent-review-A109-01/actual_source_capture/CAPTURE.json": "5ecdfec7c4f606eea72c74267031b51f69433a545d9149731370dff890aedc56",
+    "/workspace/n2s-cloud/continuation/layout-independent-review-A109-01/actual_source_capture/FOCUSED.json": "ccf797dbc723b18bfcd5bff96b3fe9a499e968567eaa3d683f04ed82ed75f34e",
+    "/workspace/n2s-cloud/continuation/layout-independent-review-A109-01/actual_source_capture/PREFLIGHT.json": "7cef96f562daba50ebf341ecaf44b55496ac3951ba6ef359a178347324f71c95",
+    "/workspace/n2s-cloud/continuation/layout-executor-A109-pilot-01/PROTOCOL.json": "3ca3a817ae64f80935bdbefcc7c7f48c4714c839e2af42d36d1d4d1bf70cb021",
+    "/workspace/n2s-cloud/continuation/layout-executor-A109-pilot-01/COMPLETED_ATTEMPT.json": "4c61c8cdb146c99dec3d3a0d7d0ea8996f7f4e482382e8085a02da78c9ae370c",
+    "/workspace/n2s-cloud/continuation/layout-executor-A109-pilot-01/output/cdb_tb_single_ended_ota_testbench_2s_ota/schematic.drawio": "cf06a8449cc9fc156c868fbc5604d9091b382d954816f0c8b176494a4728a7ae",
+    "/workspace/n2s-cloud/continuation/layout-executor-A109-pilot-01/output/cdb_tb_single_ended_ota_testbench_2s_ota/schematic.png": "6a0beffb6802c6634997d24c968c5b8bb4f12f461c1fc393bd2dcba7083cfcc3",
+    "/workspace/n2s-cloud/continuation/layout-executor-A109-pilot-01/output/cdb_tb_single_ended_ota_testbench_2s_ota/native/report.json": "65bd2eb7371f03e2cb8f747dc59cf6f48bf4118ca83e0bd0cfe050597aa4d192"
+  }
+}

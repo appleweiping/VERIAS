@@ -1,0 +1,34 @@
+--- pilot/src/n2s/intent.py
++++ guard02/src/n2s/intent.py
+@@ -561,6 +561,11 @@
+         return decline("requires_unique_input_pair_from_mirror_fed_latch")
+     (latch, driver, cuts), input_pairs = next(iter(evidence.items()))
+     far = set(h.units[terminal].devices)
++    terminal_nets = {net for d in far for net in ctx.by[d].pins.values()} - rails
++    # Compensation passives can live in hierarchy relations rather than a stage.
++    # Their real incidences must not disappear through a stage_of lookup.
++    if any(d.name not in h.stage_of for net in terminal_nets for d, _ in on[net]):
++        return decline("unclassified_terminal_stage_incidence")
+     shared = {net for net, pins in on.items() if net not in rails
+               and any(d.name in far for d, _ in pins)
+               and any(h.stage_of.get(d.name) in core and d.name not in far for d, _ in pins)}
+--- pilot/tests/round7/test_undeclared_terminal_stage.py
++++ guard02/tests/round7/test_undeclared_terminal_stage.py
+@@ -117,7 +117,7 @@
+ 
+ @pytest.mark.parametrize("change", ["second_output", "feedback", "same_polarity", "swapped_ds",
+                                     "ambiguous_rail", "output_rail", "passive", "unknown",
+-                                    "extra_link", "broken_latch", "broken_mirror"])
++                                    "extra_link", "extra_passive_link", "broken_latch", "broken_mirror"])
+ def test_complete_incidence_ambiguities_decline_without_source_changes(change):
+     from n2s.netlist import Device
+     ctx, _, _, _ = arm(circuit())
+@@ -142,6 +142,8 @@
+                                 {"p": "Vout", "n": "cgnd"}))
+     elif change == "extra_link":
+         by["M18"].pins["g"] = "net5"
++    elif change == "extra_passive_link":
++        c.devices.append(Device("extra", "cap", {"p": "net13", "n": "net5"}))
+     elif change == "broken_latch":
+         by["M10"].pins["g"] = "net44"
+         by["M8"].pins["g"] = "net44"

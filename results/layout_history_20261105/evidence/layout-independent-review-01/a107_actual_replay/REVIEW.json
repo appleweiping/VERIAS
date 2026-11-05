@@ -1,0 +1,129 @@
+{
+  "parent_sha256": "4b9ff54b90f2c39cc164ecf14f536a0d39581ed77b5601fe21d1e16d0ce9d3bf",
+  "derivative_sha256": "1d59da39ef36553c0387474c6c12a3742e222391430d5cf635e6f6e55142df17",
+  "exact_xml_change_is_only_two_device_offsets": true,
+  "changes": [
+    {
+      "cell": "dev_M8",
+      "offset_attributes": {
+        "n2s_label_dy": [
+          null,
+          "-14.199999999999989"
+        ],
+        "n2s_label_dx": [
+          null,
+          "2.0"
+        ]
+      },
+      "actual_writer_offset": {
+        "y": [
+          "42",
+          "27.8"
+        ],
+        "x": [
+          "0",
+          "2"
+        ]
+      }
+    },
+    {
+      "cell": "dev_M10",
+      "offset_attributes": {
+        "n2s_label_dy": [
+          null,
+          "-14.199999999999989"
+        ],
+        "n2s_label_dx": [
+          null,
+          "-2.0"
+        ]
+      },
+      "actual_writer_offset": {
+        "y": [
+          "42",
+          "27.8"
+        ],
+        "x": [
+          "0",
+          "-2"
+        ]
+      }
+    }
+  ],
+  "saved_reverified": true,
+  "saved_issues": [],
+  "saved_certificate_verified": true,
+  "saved_visible_full": true,
+  "scene": {
+    "visual_severe": 0,
+    "visual_warnings": 0,
+    "visual_details": []
+  },
+  "native_required_passed": true,
+  "native_summary": {
+    "native": "passed",
+    "native_artifact": "passed",
+    "structure": "passed",
+    "name_bound": "passed",
+    "ports": "not_declared",
+    "pin_fidelity": "passed",
+    "inferred_native_boundary": "passed"
+  },
+  "native_pin_fidelity": {
+    "status": "passed",
+    "pins_status": "passed",
+    "attributes_status": "passed",
+    "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+    "devices_compared": 22,
+    "pins_compared": 88,
+    "issues": []
+  },
+  "caption_collision_control": {
+    "visible_full": false,
+    "scene": {
+      "visual_severe": 1,
+      "visual_warnings": 0,
+      "visual_details": [
+        {
+          "cell": "dev_M8",
+          "line": 2,
+          "text": "wr=600n",
+          "box": [
+            1229.6,
+            308.6,
+            1280.0,
+            323.0
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G5: collides with wire"
+          ]
+        }
+      ]
+    },
+    "issues": [
+      {
+        "code": "NotVisible",
+        "detail": "M8: G5: collides with wire"
+      }
+    ]
+  },
+  "parent_bytes_unchanged": true,
+  "derivative_bytes_unchanged": true,
+  "pixel_verdict": "failed",
+  "pixel_findings": [
+    "Actual M8 attribute ink touches owner vertical source/channel stroke at x1240.",
+    "Actual M10 attribute ink touches owner vertical source/channel stroke at x1400."
+  ],
+  "images_opened": [
+    "dev_M8_native.png",
+    "dev_M8_enlarged.png",
+    "dev_M10_native.png",
+    "dev_M10_enlarged.png",
+    "schematic_review.png"
+  ],
+  "reported_actual_reviewer_model": null,
+  "review_independence": "same-family",
+  "acceptance_status": "provisional",
+  "adoption": "Do not adopt; automatic box-scene and native passes do not clear observed ink contact."
+}

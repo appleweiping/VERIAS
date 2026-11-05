@@ -1,0 +1,297 @@
+{
+  "schema_version": "paper_reading_ledger_v1",
+  "reader_role": "sol routine literature reader; same-family semantic review provisional",
+  "reading_date_local": "2026-11-04",
+  "reading_timezone": "America/Chicago",
+  "audit_timestamp_utc": "2026-11-05T00:46:53Z",
+  "evidence_scope": "User-uploaded PDFs and local extracted text/rendered pages only. No external corpus fetch or link visit.",
+  "actions_not_performed": [
+    "benchmark source download",
+    "new case inspection beyond PDF examples",
+    "framework source/test edit",
+    "schematic generation",
+    "native execution",
+    "simulation",
+    "campaign",
+    "paper drafting"
+  ],
+  "task_truth_boundary": "Paper claims are attributed; dataset-provided labels, derived native reconstruction, original author engineering files, and original model/bench truth are separate. No paper alone proves complete ground truth.",
+  "benchmark_count_conclusion": "These four publications do not establish four independent official/top-conference benchmark corpora; source-family overlap, release authority and admissibility remain to be audited under the existing frozen protocol.",
+  "project_context": [
+    "/workspace/Netlist2Schematic/AGENTS.md",
+    "/workspace/Netlist2Schematic/implement-stage/BUILD_NOTE.md",
+    "/workspace/Netlist2Schematic/implement-stage/SPEC.md",
+    "/workspace/Netlist2Schematic/refine-logs/continuation-20261104/MULTI_BENCHMARK_PROTOCOL_v1.md",
+    "/workspace/Netlist2Schematic/refine-logs/continuation-20261104/SUPPORTED_V1_INTEGRATION_DESIGN.md"
+  ],
+  "aris_context": {
+    "pin": "f76ec8d6b77792e2242cca049e08d0cbb7d54e19",
+    "bounded_use": "literature claim extraction, provenance/novelty overlap and integrity boundaries; not a completed global novelty-check workflow",
+    "no_new_implementation_or_acceptance_claim": true
+  },
+  "notes_language": "zh-CN",
+  "title": "AMSnet 2.0: A Large AMS Database with AI Segmentation for Net Detection",
+  "arxiv_id": "2505.09155v1",
+  "pdf_filename": "2505.09155v1.pdf",
+  "publication_date_in_pdf": "2025-05-14",
+  "publication_status": "Supplied arXiv v1; P07 cites ICLAD2025 pp.242–248. Not asserted as DAC/ICCAD/ML-main-conference corpus.",
+  "pages": [
+    {
+      "page": 1,
+      "sections": [
+        "Abstract",
+        "I Introduction"
+      ],
+      "coverage": "full text",
+      "figures": [
+        "Fig.1 workflow described"
+      ],
+      "findings": [
+        "2686 samples; old AMSnet792; OpenAccess derived from image"
+      ]
+    },
+    {
+      "page": 2,
+      "sections": [
+        "I continuation",
+        "II Schematic Labeling"
+      ],
+      "coverage": "full text + rendered figures",
+      "figures": [
+        "Fig.2 noisy images",
+        "Fig.3 full processing pipeline"
+      ],
+      "findings": [
+        "Manual bbox/cross/net-segment/expert labels; platform URL"
+      ]
+    },
+    {
+      "page": 3,
+      "sections": [
+        "III-A Device Detection",
+        "III-B Wire Segmentation",
+        "III-C Mocked Marking",
+        "III-D Net Recognition",
+        "III-E Netlist/Reconstruction",
+        "IV-A settings",
+        "IV-B evaluation opening"
+      ],
+      "coverage": "full text",
+      "findings": [
+        "UNet+cross postprocess; geometric pin inference;1986/500/200 split"
+      ]
+    },
+    {
+      "page": 4,
+      "sections": [
+        "IV-B continuation",
+        "IV-C Netlist Results",
+        "IV-D Reconstruction",
+        "V opening"
+      ],
+      "coverage": "full text + rendered figure/table",
+      "figures": [
+        "Fig.4 two-stage net recognition"
+      ],
+      "tables": [
+        "Table I"
+      ],
+      "findings": [
+        "Best naming permutations; complex F1 manually determined; excludes VDD/GND/ports"
+      ]
+    },
+    {
+      "page": 5,
+      "sections": [
+        "V-A Statistics",
+        "V-B Future Applications opening"
+      ],
+      "coverage": "full text + rendered figure",
+      "figures": [
+        "Fig.5 easy/medium/hard Spectre examples"
+      ],
+      "findings": [
+        "Full dataset release upon acceptance;future netlist→schematic;parameters not shown in RF netlist example"
+      ]
+    },
+    {
+      "page": 6,
+      "sections": [
+        "V-B continuation",
+        "References1–6"
+      ],
+      "coverage": "full text + rendered figures",
+      "figures": [
+        "Fig.6 derived OA reconstructed views",
+        "Fig.7 SFT good/bad examples"
+      ],
+      "findings": [
+        "No quantitative SFT heldout results"
+      ]
+    },
+    {
+      "page": 7,
+      "sections": [
+        "References7–17"
+      ],
+      "coverage": "full text + rendered figures",
+      "figures": [
+        "Fig.8 complexity histogram",
+        "Fig.9 element-type histogram"
+      ],
+      "findings": [
+        "Most10–20,max~80;no exact bar-end class counts"
+      ]
+    }
+  ],
+  "lineage": {
+    "sources": [
+      "Razavi textbook[12]",
+      "2024 China Postgraduate IC Innovation Competition EDA Elite Challenge[13]"
+    ],
+    "reference": "p2 II; p6/7 refs12–13",
+    "labels": "Manual bbox/category/cross-point/net-segment tracing/expert insights; predicted Spectre/OA derive from image detection and geometry",
+    "native_truth": "OpenAccess is reconstruction,not demonstrated original author native source",
+    "numeric_truth": "No model/parameter closure or actual original simulation verification; Fig.5 RF numeric values absent from displayed output cards",
+    "overlap": "Book-family overlap with P01/P03/AG likely; exact inclusion/duplication unknown. Competition source identity not itemized."
+  },
+  "key_claims": [
+    {
+      "claim": "2686 circuits",
+      "reference": "p1 Abstract;p2 II;p5 V-A",
+      "attribution": "author dataset total"
+    },
+    {
+      "claim": "1986/500/200 train/validation/test",
+      "reference": "p3 IV-A",
+      "attribution": "author split;source-family independence unspecified"
+    },
+    {
+      "claim": "Easy80,Medium70,Hard50",
+      "reference": "p3/4 IV-B",
+      "attribution": "four manual difficulty criteria,0/1/>=2 flags"
+    },
+    {
+      "claim": "Full dataset open-source upon acceptance",
+      "reference": "p5 V-A",
+      "attribution": "future release statement,not actual current availability verification"
+    }
+  ],
+  "tables": [
+    {
+      "name": "Table I",
+      "page": 4,
+      "metric": "netlist generation F1%;best element/net name permutation;manual scoring for complex cases",
+      "columns": [
+        "model",
+        "Easy",
+        "Medium",
+        "Hard"
+      ],
+      "rows": [
+        [
+          "UNet",
+          90.19,
+          84.17,
+          80.39
+        ],
+        [
+          "YOLO11-seg",
+          83.62,
+          71.1,
+          73.11
+        ]
+      ]
+    }
+  ],
+  "splits": {
+    "train": 1986,
+    "validation": 500,
+    "test": 200,
+    "test_strata": {
+      "easy": 80,
+      "medium": 70,
+      "hard": 50
+    },
+    "difficulty_flags": [
+      "element count>=10",
+      "crossing wires",
+      "overlaid markings",
+      "low resolution"
+    ],
+    "independence": "No book/page/DUT/project-family heldout evidence"
+  },
+  "resources": [
+    {
+      "url": "http://111.229.103.50/welcome",
+      "pages": [
+        2
+      ],
+      "kind": "annotation-platform this-link PDF annotation",
+      "visited": false,
+      "downloaded": false
+    },
+    {
+      "url": "http://edachallenge.cn",
+      "pages": [
+        7
+      ],
+      "reference": "[13]",
+      "kind": "source competition",
+      "visited": false,
+      "downloaded": false
+    }
+  ],
+  "exposure": {
+    "type": "paper_examples_only",
+    "pages": [
+      2,
+      4,
+      5,
+      6,
+      7
+    ],
+    "identifiers": [
+      "ckt_756 Fig.3",
+      "ckt_192 Fig.5/6",
+      "ckt_2889 Fig.5/6",
+      "ckt_1369 Fig.5/6",
+      "Fig.2 noisy gain-stage/buffer",
+      "Fig.4 net-segmentation example",
+      "Fig.7 SFT simple/complex examples"
+    ],
+    "policy": "Paper examples and same-DUT/page families exposed. Full2686 corpus not opened; release remains metadata reserve under frozen protocol."
+  },
+  "benchmark_recommendation": "Conditional official limited image/structure and derived-OA candidate only after release/source/license audit; no independent corpus count or original-native/Q pass inferred.",
+  "unresolved": [
+    "Authoritative release/commit/license and artifact coverage",
+    "Per-book/competition corpus counts and overlap/inclusion mapping",
+    "Metric aggregation/full ordered roles and field-presence meaning",
+    "Native readback/original models/bench closure",
+    "Split family isolation and human consistency statistics"
+  ],
+  "paper_id": "P04",
+  "artifacts": {
+    "pdf": "/workspace/n2s-cloud/research/paper_library/P04/2505.09155v1.pdf",
+    "pdf_sha256": "55563c7229183a469ed4784bfbcbcb6a059897ab735397910092b6774f744838",
+    "notes": "/workspace/n2s-cloud/research/paper_library/P04/notes.md",
+    "notes_sha256": "c72f22523bf49f0d1feaf072de477d9a04e64b27e04c9cb29a45f57b43cad887",
+    "fulltext_layout": "/workspace/n2s-cloud/research/paper_library/P04/fulltext_layout.txt",
+    "fulltext_raw": "/workspace/n2s-cloud/research/paper_library/P04/fulltext_raw.txt",
+    "page_text_directory": "/workspace/n2s-cloud/research/paper_library/P04/pages",
+    "rendered_pages": [
+      "/workspace/n2s-cloud/research/paper_library/P04/rendered/page_002.png",
+      "/workspace/n2s-cloud/research/paper_library/P04/rendered/page_004.png",
+      "/workspace/n2s-cloud/research/paper_library/P04/rendered/page_005.png",
+      "/workspace/n2s-cloud/research/paper_library/P04/rendered/page_006.png",
+      "/workspace/n2s-cloud/research/paper_library/P04/rendered/page_007.png"
+    ]
+  },
+  "read_coverage": {
+    "pdf_page_count": 7,
+    "all_pages_text_read": true,
+    "all_references_read": true,
+    "important_figures_tables_visually_inspected": true,
+    "unread_pages": []
+  }
+}

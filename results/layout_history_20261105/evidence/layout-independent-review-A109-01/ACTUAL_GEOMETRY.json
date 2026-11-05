@@ -1,0 +1,217 @@
+{
+  "drawing_sha256": "cf06a8449cc9fc156c868fbc5604d9091b382d954816f0c8b176494a4728a7ae",
+  "png_sha256": "6a0beffb6802c6634997d24c968c5b8bb4f12f461c1fc393bd2dcba7083cfcc3",
+  "checks": {
+    "output_strictly_right": true,
+    "vertical_overlap_positive": true,
+    "C_R_horizontal_source_order": true,
+    "path_same_pin_row": true,
+    "midpoint_only_direct_collinear_adjacent_span": true,
+    "X0_obligation": false
+  },
+  "device_extents": {
+    "driver": [
+      80.0,
+      80.0,
+      480.0,
+      500.0
+    ],
+    "output_active": [
+      880.0,
+      80.0,
+      920.0,
+      500.0
+    ],
+    "compensation": [
+      570.0,
+      100.0,
+      790.0,
+      120.0
+    ],
+    "bias": [
+      400.0,
+      440.0,
+      440.0,
+      500.0
+    ]
+  },
+  "actual_path_pins": {
+    "c0": {
+      "p": [
+        570.0,
+        110.0
+      ],
+      "n": [
+        630.0,
+        110.0
+      ]
+    },
+    "r0": {
+      "p": [
+        730.0,
+        110.0
+      ],
+      "n": [
+        790.0,
+        110.0
+      ]
+    }
+  },
+  "midpoint_wires": [
+    {
+      "wire": 2,
+      "points": [
+        [
+          630.0,
+          110.0
+        ],
+        [
+          730.0,
+          110.0
+        ]
+      ]
+    }
+  ],
+  "crossings": [
+    {
+      "coordinate": [
+        850.0,
+        140.0
+      ],
+      "nets": [
+        "vout",
+        "net3"
+      ],
+      "segments": [
+        [
+          13,
+          "vout",
+          [
+            850.0,
+            160.0
+          ],
+          [
+            850.0,
+            110.0
+          ]
+        ],
+        [
+          19,
+          "net3",
+          [
+            870.0,
+            140.0
+          ],
+          [
+            560.0,
+            140.0
+          ]
+        ]
+      ]
+    }
+  ],
+  "readability": {
+    "crossings": 1,
+    "collinear_overlaps": 0,
+    "bends": 16,
+    "oblique_segments": 0,
+    "wirelength": 4620.0,
+    "wirelength_per_dev": 462.0,
+    "area_per_dev": 94090.0,
+    "aspect": 1.0,
+    "symbol_overlaps": 0,
+    "wire_through_symbol": 0,
+    "n_labels": 3,
+    "n_dots": 12,
+    "crossings_diffnet": 1,
+    "crossings_same_net": 0,
+    "crossings_rail": 0,
+    "netless_wires": 0
+  },
+  "physical_source_circuit_bounds_excluding_cards": [
+    30.0,
+    40.0,
+    970.0,
+    540.0
+  ],
+  "physical_source_circuit_aspect": 1.88,
+  "full_bounds_including_cards": [
+    0.0,
+    40.0,
+    970.0,
+    1010.0
+  ],
+  "card_boxes": {
+    "directives": [
+      0.0,
+      590.0,
+      170.0,
+      1010.0
+    ]
+  },
+  "source_device_bboxes": {
+    "m0": [
+      80.0,
+      260.0,
+      120.0,
+      320.0
+    ],
+    "m1": [
+      440.0,
+      260.0,
+      480.0,
+      320.0
+    ],
+    "m2": [
+      120.0,
+      80.0,
+      160.0,
+      140.0
+    ],
+    "m3": [
+      400.0,
+      80.0,
+      440.0,
+      140.0
+    ],
+    "m5": [
+      280.0,
+      440.0,
+      320.0,
+      500.0
+    ],
+    "m6": [
+      880.0,
+      440.0,
+      920.0,
+      500.0
+    ],
+    "m7": [
+      880.0,
+      80.0,
+      920.0,
+      140.0
+    ],
+    "c0": [
+      570.0,
+      100.0,
+      630.0,
+      120.0
+    ],
+    "r0": [
+      730.0,
+      100.0,
+      790.0,
+      120.0
+    ],
+    "m4": [
+      400.0,
+      440.0,
+      440.0,
+      500.0
+    ]
+  },
+  "pixel_observed_no_severe_collision": true,
+  "registered_acceptance_complete": false,
+  "note": "Actual horizontal C/R/direct net2 geometry passes; one new crossing vsX0 remains an unmet registered obligation, not silent acceptance."
+}

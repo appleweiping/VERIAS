@@ -1,0 +1,197 @@
+{
+  "mutation": "Same independently built Cextra net13 net5 1p counterexample, rebuilt after guard02.",
+  "report": {
+    "requested": true,
+    "applied": false,
+    "layout_only": true,
+    "decline_reason": "unclassified_terminal_stage_incidence",
+    "output_candidates": [
+      {
+        "net": "Vout",
+        "incidences": [
+          {
+            "device": "M16",
+            "kind": "nmos",
+            "role": "d"
+          },
+          {
+            "device": "M17",
+            "kind": "pmos",
+            "role": "d"
+          }
+        ]
+      }
+    ]
+  },
+  "relation_devices": [
+    "Cextra"
+  ],
+  "intent": {
+    "aspect_glyph": true,
+    "axis_groups": [
+      [
+        "S2",
+        "S3"
+      ],
+      [
+        "S1"
+      ]
+    ],
+    "axis_per_pair": true,
+    "bias_nets": [],
+    "ends_free": false,
+    "flow_rtl": [],
+    "function": "",
+    "ground": [
+      "cgnd"
+    ],
+    "groups": [
+      {
+        "devices": [
+          "M3",
+          "M20",
+          "M4",
+          "M6",
+          "M7",
+          "M10",
+          "M8"
+        ],
+        "id": "S1",
+        "name": "gain"
+      },
+      {
+        "devices": [
+          "M13",
+          "M12",
+          "M16",
+          "M18",
+          "M19",
+          "M15",
+          "M14",
+          "M17"
+        ],
+        "id": "S2",
+        "name": "gain"
+      },
+      {
+        "devices": [
+          "M5",
+          "M11",
+          "M0",
+          "M2",
+          "M1"
+        ],
+        "id": "S3",
+        "name": "input"
+      },
+      {
+        "devices": [
+          "M21",
+          "M9"
+        ],
+        "id": "S4",
+        "name": "bias"
+      }
+    ],
+    "label_nets": [],
+    "pair_axis": "vertical",
+    "pairs": [
+      [
+        "M0",
+        "M5"
+      ],
+      [
+        "M1",
+        "M2"
+      ],
+      [
+        "M10",
+        "M8"
+      ],
+      [
+        "M12",
+        "M14"
+      ],
+      [
+        "M13",
+        "M15"
+      ],
+      [
+        "M6",
+        "M7"
+      ]
+    ],
+    "port_roles": {
+      "Vdd": "supply",
+      "Vn": "signal_in",
+      "Von": "signal_out",
+      "Vop": "signal_out",
+      "Vout": "signal_out",
+      "Vp": "signal_in",
+      "cgnd": "ground",
+      "net10": "other",
+      "net13": "other",
+      "net14": "other",
+      "net17": "other",
+      "net18": "other",
+      "net23": "other",
+      "net44": "other",
+      "net5": "other",
+      "net7": "other"
+    },
+    "port_sides": {
+      "Vn": "left",
+      "Von": "right",
+      "Vop": "right",
+      "Vout": "right",
+      "Vp": "right"
+    },
+    "quads": [],
+    "references": [],
+    "relations": [
+      [
+        "S1",
+        "above",
+        "S2"
+      ],
+      [
+        "S1",
+        "right_of",
+        "S3"
+      ],
+      [
+        "S4",
+        "left_of",
+        "S1"
+      ]
+    ],
+    "repairs": [
+      "r7: S1 (a latch fed through mirror copies of S3's diode loads) right of S3, own axis"
+    ],
+    "source": "rules",
+    "split_nets": [],
+    "stacks": [
+      [
+        "M17",
+        "M16"
+      ],
+      [
+        "M1",
+        "M5"
+      ],
+      [
+        "M15",
+        "M14"
+      ],
+      [
+        "M21",
+        "M9"
+      ]
+    ],
+    "supply": [
+      "Vdd"
+    ]
+  },
+  "generation_performed": false,
+  "closed": true
+}

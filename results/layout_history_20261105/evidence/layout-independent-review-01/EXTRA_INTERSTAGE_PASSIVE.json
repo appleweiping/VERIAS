@@ -1,0 +1,4778 @@
+{
+  "mutation": "Added actual capacitor Cextra between terminal-stage net13 and driver-stage net5; neither is one of the proven cut nets.",
+  "mutated_source_circuit": {
+    "name": "cdb_lfa_comparator_not_clocked",
+    "devices": [
+      {
+        "name": "M21",
+        "kind": "pmos",
+        "pins": {
+          "d": "net44",
+          "g": "cgnd",
+          "s": "Vdd",
+          "b": "Vdd"
+        },
+        "model": null,
+        "params": {
+          "l": {
+            "kind": "num",
+            "text": "1.32u",
+            "value": "0.00000132",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "w": {
+            "kind": "num",
+            "text": "120.0n",
+            "value": "1.200E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "m": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "nf": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spectre"
+          }
+        },
+        "path": [
+          "M21"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "l": "1.32u",
+          "w": "120.0n",
+          "m": "1",
+          "nf": "1"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "keyword",
+        "dialect": "spectre",
+        "src": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:11",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M5",
+        "kind": "nmos",
+        "pins": {
+          "d": "net10",
+          "g": "Vn",
+          "s": "net7",
+          "b": "cgnd"
+        },
+        "model": null,
+        "params": {
+          "lr": {
+            "kind": "num",
+            "text": "120.0n",
+            "value": "1.200E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "wr": {
+            "kind": "num",
+            "text": "600n",
+            "value": "6.00E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "nr": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spectre"
+          }
+        },
+        "path": [
+          "M5"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "keyword",
+        "dialect": "spectre",
+        "src": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:12",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M0",
+        "kind": "nmos",
+        "pins": {
+          "d": "net5",
+          "g": "Vp",
+          "s": "net7",
+          "b": "cgnd"
+        },
+        "model": null,
+        "params": {
+          "lr": {
+            "kind": "num",
+            "text": "120.0n",
+            "value": "1.200E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "wr": {
+            "kind": "num",
+            "text": "600n",
+            "value": "6.00E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "nr": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spectre"
+          }
+        },
+        "path": [
+          "M0"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "keyword",
+        "dialect": "spectre",
+        "src": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:13",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M11",
+        "kind": "nmos",
+        "pins": {
+          "d": "net7",
+          "g": "net44",
+          "s": "cgnd",
+          "b": "cgnd"
+        },
+        "model": null,
+        "params": {
+          "lr": {
+            "kind": "num",
+            "text": "120.0n",
+            "value": "1.200E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "wr": {
+            "kind": "num",
+            "text": "1.2u",
+            "value": "0.0000012",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "nr": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spectre"
+          }
+        },
+        "path": [
+          "M11"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "lr": "120.0n",
+          "wr": "1.2u",
+          "nr": "1"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "keyword",
+        "dialect": "spectre",
+        "src": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:14",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M9",
+        "kind": "nmos",
+        "pins": {
+          "d": "net44",
+          "g": "net44",
+          "s": "cgnd",
+          "b": "cgnd"
+        },
+        "model": null,
+        "params": {
+          "lr": {
+            "kind": "num",
+            "text": "120.0n",
+            "value": "1.200E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "wr": {
+            "kind": "num",
+            "text": "600n",
+            "value": "6.00E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "nr": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spectre"
+          }
+        },
+        "path": [
+          "M9"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "keyword",
+        "dialect": "spectre",
+        "src": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:15",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M10",
+        "kind": "nmos",
+        "pins": {
+          "d": "Vop",
+          "g": "Von",
+          "s": "net18",
+          "b": "cgnd"
+        },
+        "model": null,
+        "params": {
+          "lr": {
+            "kind": "num",
+            "text": "120.0n",
+            "value": "1.200E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "wr": {
+            "kind": "num",
+            "text": "600n",
+            "value": "6.00E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "nr": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spectre"
+          }
+        },
+        "path": [
+          "M10"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "keyword",
+        "dialect": "spectre",
+        "src": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:16",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M8",
+        "kind": "nmos",
+        "pins": {
+          "d": "Von",
+          "g": "Vop",
+          "s": "net18",
+          "b": "cgnd"
+        },
+        "model": null,
+        "params": {
+          "lr": {
+            "kind": "num",
+            "text": "120.0n",
+            "value": "1.200E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "wr": {
+            "kind": "num",
+            "text": "600n",
+            "value": "6.00E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "nr": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spectre"
+          }
+        },
+        "path": [
+          "M8"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "keyword",
+        "dialect": "spectre",
+        "src": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:17",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M7",
+        "kind": "nmos",
+        "pins": {
+          "d": "Von",
+          "g": "Von",
+          "s": "net18",
+          "b": "cgnd"
+        },
+        "model": null,
+        "params": {
+          "lr": {
+            "kind": "num",
+            "text": "120.0n",
+            "value": "1.200E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "wr": {
+            "kind": "num",
+            "text": "600n",
+            "value": "6.00E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "nr": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spectre"
+          }
+        },
+        "path": [
+          "M7"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "keyword",
+        "dialect": "spectre",
+        "src": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:18",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M6",
+        "kind": "nmos",
+        "pins": {
+          "d": "Vop",
+          "g": "Vop",
+          "s": "net18",
+          "b": "cgnd"
+        },
+        "model": null,
+        "params": {
+          "lr": {
+            "kind": "num",
+            "text": "120.0n",
+            "value": "1.200E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "wr": {
+            "kind": "num",
+            "text": "600n",
+            "value": "6.00E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "nr": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spectre"
+          }
+        },
+        "path": [
+          "M6"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "keyword",
+        "dialect": "spectre",
+        "src": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:19",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M20",
+        "kind": "nmos",
+        "pins": {
+          "d": "net18",
+          "g": "net18",
+          "s": "cgnd",
+          "b": "cgnd"
+        },
+        "model": null,
+        "params": {
+          "lr": {
+            "kind": "num",
+            "text": "120.0n",
+            "value": "1.200E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "wr": {
+            "kind": "num",
+            "text": "6u",
+            "value": "0.000006",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "nr": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spectre"
+          }
+        },
+        "path": [
+          "M20"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "lr": "120.0n",
+          "wr": "6u",
+          "nr": "1"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "keyword",
+        "dialect": "spectre",
+        "src": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:20",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M18",
+        "kind": "nmos",
+        "pins": {
+          "d": "net17",
+          "g": "net13",
+          "s": "cgnd",
+          "b": "cgnd"
+        },
+        "model": null,
+        "params": {
+          "lr": {
+            "kind": "num",
+            "text": "120.0n",
+            "value": "1.200E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "wr": {
+            "kind": "num",
+            "text": "600n",
+            "value": "6.00E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "nr": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spectre"
+          }
+        },
+        "path": [
+          "M18"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "keyword",
+        "dialect": "spectre",
+        "src": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:21",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M16",
+        "kind": "nmos",
+        "pins": {
+          "d": "Vout",
+          "g": "net23",
+          "s": "cgnd",
+          "b": "cgnd"
+        },
+        "model": null,
+        "params": {
+          "lr": {
+            "kind": "num",
+            "text": "120.0n",
+            "value": "1.200E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "wr": {
+            "kind": "num",
+            "text": "600n",
+            "value": "6.00E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "nr": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spectre"
+          }
+        },
+        "path": [
+          "M16"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "keyword",
+        "dialect": "spectre",
+        "src": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:22",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M14",
+        "kind": "nmos",
+        "pins": {
+          "d": "net23",
+          "g": "Vop",
+          "s": "net17",
+          "b": "cgnd"
+        },
+        "model": null,
+        "params": {
+          "lr": {
+            "kind": "num",
+            "text": "120.0n",
+            "value": "1.200E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "wr": {
+            "kind": "num",
+            "text": "600n",
+            "value": "6.00E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "nr": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spectre"
+          }
+        },
+        "path": [
+          "M14"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "keyword",
+        "dialect": "spectre",
+        "src": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:23",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M12",
+        "kind": "nmos",
+        "pins": {
+          "d": "net13",
+          "g": "Von",
+          "s": "net17",
+          "b": "cgnd"
+        },
+        "model": null,
+        "params": {
+          "lr": {
+            "kind": "num",
+            "text": "120.0n",
+            "value": "1.200E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "wr": {
+            "kind": "num",
+            "text": "600n",
+            "value": "6.00E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "nr": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spectre"
+          }
+        },
+        "path": [
+          "M12"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "keyword",
+        "dialect": "spectre",
+        "src": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:24",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M3",
+        "kind": "pmos",
+        "pins": {
+          "d": "Vop",
+          "g": "net5",
+          "s": "Vdd",
+          "b": "Vdd"
+        },
+        "model": null,
+        "params": {
+          "lr": {
+            "kind": "num",
+            "text": "240.0n",
+            "value": "2.400E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "wr": {
+            "kind": "num",
+            "text": "1.8u",
+            "value": "0.0000018",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "nr": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spectre"
+          }
+        },
+        "path": [
+          "M3"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "lr": "240.0n",
+          "wr": "1.8u",
+          "nr": "1"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "keyword",
+        "dialect": "spectre",
+        "src": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:25",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M2",
+        "kind": "pmos",
+        "pins": {
+          "d": "net5",
+          "g": "net5",
+          "s": "Vdd",
+          "b": "Vdd"
+        },
+        "model": null,
+        "params": {
+          "lr": {
+            "kind": "num",
+            "text": "240.0n",
+            "value": "2.400E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "wr": {
+            "kind": "num",
+            "text": "1.8u",
+            "value": "0.0000018",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "nr": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spectre"
+          }
+        },
+        "path": [
+          "M2"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "lr": "240.0n",
+          "wr": "1.8u",
+          "nr": "1"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "keyword",
+        "dialect": "spectre",
+        "src": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:26",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M4",
+        "kind": "pmos",
+        "pins": {
+          "d": "Von",
+          "g": "net10",
+          "s": "Vdd",
+          "b": "Vdd"
+        },
+        "model": null,
+        "params": {
+          "lr": {
+            "kind": "num",
+            "text": "240.0n",
+            "value": "2.400E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "wr": {
+            "kind": "num",
+            "text": "1.8u",
+            "value": "0.0000018",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "nr": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spectre"
+          }
+        },
+        "path": [
+          "M4"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "lr": "240.0n",
+          "wr": "1.8u",
+          "nr": "1"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "keyword",
+        "dialect": "spectre",
+        "src": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:27",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M1",
+        "kind": "pmos",
+        "pins": {
+          "d": "net10",
+          "g": "net10",
+          "s": "Vdd",
+          "b": "Vdd"
+        },
+        "model": null,
+        "params": {
+          "lr": {
+            "kind": "num",
+            "text": "240.0n",
+            "value": "2.400E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "wr": {
+            "kind": "num",
+            "text": "1.8u",
+            "value": "0.0000018",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "nr": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spectre"
+          }
+        },
+        "path": [
+          "M1"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "lr": "240.0n",
+          "wr": "1.8u",
+          "nr": "1"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "keyword",
+        "dialect": "spectre",
+        "src": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:28",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M19",
+        "kind": "pmos",
+        "pins": {
+          "d": "net14",
+          "g": "net13",
+          "s": "Vdd",
+          "b": "Vdd"
+        },
+        "model": null,
+        "params": {
+          "lr": {
+            "kind": "num",
+            "text": "120.0n",
+            "value": "1.200E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "wr": {
+            "kind": "num",
+            "text": "900n",
+            "value": "9.00E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "nr": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spectre"
+          }
+        },
+        "path": [
+          "M19"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "lr": "120.0n",
+          "wr": "900n",
+          "nr": "1"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "keyword",
+        "dialect": "spectre",
+        "src": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:29",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M17",
+        "kind": "pmos",
+        "pins": {
+          "d": "Vout",
+          "g": "net23",
+          "s": "Vdd",
+          "b": "Vdd"
+        },
+        "model": null,
+        "params": {
+          "lr": {
+            "kind": "num",
+            "text": "120.0n",
+            "value": "1.200E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "wr": {
+            "kind": "num",
+            "text": "900n",
+            "value": "9.00E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "nr": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spectre"
+          }
+        },
+        "path": [
+          "M17"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "lr": "120.0n",
+          "wr": "900n",
+          "nr": "1"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "keyword",
+        "dialect": "spectre",
+        "src": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:30",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M15",
+        "kind": "pmos",
+        "pins": {
+          "d": "net23",
+          "g": "Vop",
+          "s": "net14",
+          "b": "net14"
+        },
+        "model": null,
+        "params": {
+          "lr": {
+            "kind": "num",
+            "text": "120.0n",
+            "value": "1.200E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "wr": {
+            "kind": "num",
+            "text": "900n",
+            "value": "9.00E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "nr": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spectre"
+          }
+        },
+        "path": [
+          "M15"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "lr": "120.0n",
+          "wr": "900n",
+          "nr": "1"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "keyword",
+        "dialect": "spectre",
+        "src": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:31",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "M13",
+        "kind": "pmos",
+        "pins": {
+          "d": "net13",
+          "g": "Von",
+          "s": "net14",
+          "b": "net14"
+        },
+        "model": null,
+        "params": {
+          "lr": {
+            "kind": "num",
+            "text": "120.0n",
+            "value": "1.200E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "wr": {
+            "kind": "num",
+            "text": "900n",
+            "value": "9.00E-7",
+            "scope": null,
+            "dialect": "spectre"
+          },
+          "nr": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spectre"
+          }
+        },
+        "path": [
+          "M13"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "lr": "120.0n",
+          "wr": "900n",
+          "nr": "1"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "keyword",
+        "dialect": "spectre",
+        "src": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:32",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "Cextra",
+        "kind": "cap",
+        "pins": {
+          "p": "net13",
+          "n": "net5"
+        },
+        "model": null,
+        "params": {
+          "value": {
+            "kind": "num",
+            "text": "1p",
+            "value": "1E-12",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "Cextra"
+        ],
+        "letter": "C",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "value": "1p"
+        },
+        "param_scope": {},
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "keyword",
+        "dialect": "spice",
+        "src": "<input>:1",
+        "blackbox": false,
+        "generic": false
+      }
+    ],
+    "ports": [],
+    "subckts": {},
+    "title": null,
+    "interface": {
+      "ports": [],
+      "rails": {
+        "Vdd": {
+          "net": "Vdd",
+          "kind": "supply",
+          "source": "name_list",
+          "domain": "Vdd"
+        }
+      },
+      "ground": "0",
+      "aliases": {},
+      "ground_alias": null,
+      "supply_alias": null,
+      "dialect": "spice",
+      "source": "inferred"
+    },
+    "net_origin": {
+      "net5": "user",
+      "cgnd": "user",
+      "Von": "user",
+      "net10": "user",
+      "net44": "user",
+      "Vout": "user",
+      "Vn": "user",
+      "net13": "user",
+      "Vp": "user",
+      "Vdd": "user",
+      "Vop": "user",
+      "net18": "user",
+      "net7": "user",
+      "net14": "user",
+      "net23": "user",
+      "net17": "user"
+    },
+    "models": {},
+    "params": {},
+    "globals": "{'0'}",
+    "options": {},
+    "sim_context": {},
+    "directives": [],
+    "hierarchy": {},
+    "ledger": {
+      "statements": [
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:1",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            1,
+            1
+          ],
+          "raw": "// Generated for: spectre",
+          "dialect": "spice",
+          "cls": "comment",
+          "disposition": "comment",
+          "tokens": [
+            {
+              "text": "// Generated for: spectre",
+              "line": 1,
+              "col": 0,
+              "end": 25,
+              "role": "comment",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:2",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            2,
+            2
+          ],
+          "raw": "// Generated on: Nov  2 10:37:45 2018",
+          "dialect": "spice",
+          "cls": "comment",
+          "disposition": "comment",
+          "tokens": [
+            {
+              "text": "// Generated on: Nov  2 10:37:45 2018",
+              "line": 2,
+              "col": 0,
+              "end": 37,
+              "role": "comment",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:3",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            3,
+            3
+          ],
+          "raw": "// Design library name: DC_converter",
+          "dialect": "spice",
+          "cls": "comment",
+          "disposition": "comment",
+          "tokens": [
+            {
+              "text": "// Design library name: DC_converter",
+              "line": 3,
+              "col": 0,
+              "end": 36,
+              "role": "comment",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:4",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            4,
+            4
+          ],
+          "raw": "// Design cell name: 23Dec_2017_comparator_symbol",
+          "dialect": "spice",
+          "cls": "comment",
+          "disposition": "comment",
+          "tokens": [
+            {
+              "text": "// Design cell name: 23Dec_2017_comparator_symbol",
+              "line": 4,
+              "col": 0,
+              "end": 49,
+              "role": "comment",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:5",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            5,
+            5
+          ],
+          "raw": "// Design view name: schematic",
+          "dialect": "spice",
+          "cls": "comment",
+          "disposition": "comment",
+          "tokens": [
+            {
+              "text": "// Design view name: schematic",
+              "line": 5,
+              "col": 0,
+              "end": 30,
+              "role": "comment",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:6",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            6,
+            6
+          ],
+          "raw": ".global 0",
+          "dialect": "spice",
+          "cls": "global",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".global",
+              "line": 6,
+              "col": 0,
+              "end": 7,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "0",
+              "line": 6,
+              "col": 8,
+              "end": 9,
+              "role": "directive_arg",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:7",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            7,
+            7
+          ],
+          "raw": "",
+          "dialect": "spice",
+          "cls": "blank",
+          "disposition": "comment",
+          "tokens": [],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:8",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            8,
+            8
+          ],
+          "raw": "// Library name: DC_converter",
+          "dialect": "spice",
+          "cls": "comment",
+          "disposition": "comment",
+          "tokens": [
+            {
+              "text": "// Library name: DC_converter",
+              "line": 8,
+              "col": 0,
+              "end": 29,
+              "role": "comment",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:9",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            9,
+            9
+          ],
+          "raw": "// Cell name: 23Dec_2017_comparator_symbol",
+          "dialect": "spice",
+          "cls": "comment",
+          "disposition": "comment",
+          "tokens": [
+            {
+              "text": "// Cell name: 23Dec_2017_comparator_symbol",
+              "line": 9,
+              "col": 0,
+              "end": 42,
+              "role": "comment",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:10",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            10,
+            10
+          ],
+          "raw": "// View name: schematic",
+          "dialect": "spice",
+          "cls": "comment",
+          "disposition": "comment",
+          "tokens": [
+            {
+              "text": "// View name: schematic",
+              "line": 10,
+              "col": 0,
+              "end": 23,
+              "role": "comment",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:11",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            11,
+            11
+          ],
+          "raw": "M21 (net44 cgnd Vdd Vdd) pmos l=1.32u w=120.0n m=1 nf=1 ",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M21",
+              "line": 11,
+              "col": 0,
+              "end": 3,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "(",
+              "line": 11,
+              "col": 4,
+              "end": 5,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "net44",
+              "line": 11,
+              "col": 5,
+              "end": 10,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "cgnd",
+              "line": 11,
+              "col": 11,
+              "end": 15,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "Vdd",
+              "line": 11,
+              "col": 16,
+              "end": 19,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "Vdd",
+              "line": 11,
+              "col": 20,
+              "end": 23,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": ")",
+              "line": 11,
+              "col": 23,
+              "end": 24,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "pmos",
+              "line": 11,
+              "col": 25,
+              "end": 29,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "l=1.32u",
+              "line": 11,
+              "col": 30,
+              "end": 37,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "w=120.0n",
+              "line": 11,
+              "col": 38,
+              "end": 46,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "m=1",
+              "line": 11,
+              "col": 47,
+              "end": 50,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "nf=1",
+              "line": 11,
+              "col": 51,
+              "end": 55,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M21",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:12",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            12,
+            12
+          ],
+          "raw": "M5 (net10 Vn net7 cgnd) nmos lr=120.0n wr=600n nr=1 ",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M5",
+              "line": 12,
+              "col": 0,
+              "end": 2,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "(",
+              "line": 12,
+              "col": 3,
+              "end": 4,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "net10",
+              "line": 12,
+              "col": 4,
+              "end": 9,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "Vn",
+              "line": 12,
+              "col": 10,
+              "end": 12,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "net7",
+              "line": 12,
+              "col": 13,
+              "end": 17,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "cgnd",
+              "line": 12,
+              "col": 18,
+              "end": 22,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": ")",
+              "line": 12,
+              "col": 22,
+              "end": 23,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "nmos",
+              "line": 12,
+              "col": 24,
+              "end": 28,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "lr=120.0n",
+              "line": 12,
+              "col": 29,
+              "end": 38,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "wr=600n",
+              "line": 12,
+              "col": 39,
+              "end": 46,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "nr=1",
+              "line": 12,
+              "col": 47,
+              "end": 51,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M5",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:13",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            13,
+            13
+          ],
+          "raw": "M0 (net5 Vp net7 cgnd) nmos lr=120.0n wr=600n nr=1 ",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M0",
+              "line": 13,
+              "col": 0,
+              "end": 2,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "(",
+              "line": 13,
+              "col": 3,
+              "end": 4,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "net5",
+              "line": 13,
+              "col": 4,
+              "end": 8,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "Vp",
+              "line": 13,
+              "col": 9,
+              "end": 11,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "net7",
+              "line": 13,
+              "col": 12,
+              "end": 16,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "cgnd",
+              "line": 13,
+              "col": 17,
+              "end": 21,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": ")",
+              "line": 13,
+              "col": 21,
+              "end": 22,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "nmos",
+              "line": 13,
+              "col": 23,
+              "end": 27,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "lr=120.0n",
+              "line": 13,
+              "col": 28,
+              "end": 37,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "wr=600n",
+              "line": 13,
+              "col": 38,
+              "end": 45,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "nr=1",
+              "line": 13,
+              "col": 46,
+              "end": 50,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M0",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:14",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            14,
+            14
+          ],
+          "raw": "M11 (net7 net44 cgnd cgnd) nmos lr=120.0n wr=1.2u nr=1 ",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M11",
+              "line": 14,
+              "col": 0,
+              "end": 3,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "(",
+              "line": 14,
+              "col": 4,
+              "end": 5,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "net7",
+              "line": 14,
+              "col": 5,
+              "end": 9,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "net44",
+              "line": 14,
+              "col": 10,
+              "end": 15,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "cgnd",
+              "line": 14,
+              "col": 16,
+              "end": 20,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "cgnd",
+              "line": 14,
+              "col": 21,
+              "end": 25,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": ")",
+              "line": 14,
+              "col": 25,
+              "end": 26,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "nmos",
+              "line": 14,
+              "col": 27,
+              "end": 31,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "lr=120.0n",
+              "line": 14,
+              "col": 32,
+              "end": 41,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "wr=1.2u",
+              "line": 14,
+              "col": 42,
+              "end": 49,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "nr=1",
+              "line": 14,
+              "col": 50,
+              "end": 54,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M11",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:15",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            15,
+            15
+          ],
+          "raw": "M9 (net44 net44 cgnd cgnd) nmos lr=120.0n wr=600n nr=1 ",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M9",
+              "line": 15,
+              "col": 0,
+              "end": 2,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "(",
+              "line": 15,
+              "col": 3,
+              "end": 4,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "net44",
+              "line": 15,
+              "col": 4,
+              "end": 9,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "net44",
+              "line": 15,
+              "col": 10,
+              "end": 15,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "cgnd",
+              "line": 15,
+              "col": 16,
+              "end": 20,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "cgnd",
+              "line": 15,
+              "col": 21,
+              "end": 25,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": ")",
+              "line": 15,
+              "col": 25,
+              "end": 26,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "nmos",
+              "line": 15,
+              "col": 27,
+              "end": 31,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "lr=120.0n",
+              "line": 15,
+              "col": 32,
+              "end": 41,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "wr=600n",
+              "line": 15,
+              "col": 42,
+              "end": 49,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "nr=1",
+              "line": 15,
+              "col": 50,
+              "end": 54,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M9",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:16",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            16,
+            16
+          ],
+          "raw": "M10 (Vop Von net18 cgnd) nmos lr=120.0n wr=600n nr=1 ",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M10",
+              "line": 16,
+              "col": 0,
+              "end": 3,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "(",
+              "line": 16,
+              "col": 4,
+              "end": 5,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "Vop",
+              "line": 16,
+              "col": 5,
+              "end": 8,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "Von",
+              "line": 16,
+              "col": 9,
+              "end": 12,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "net18",
+              "line": 16,
+              "col": 13,
+              "end": 18,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "cgnd",
+              "line": 16,
+              "col": 19,
+              "end": 23,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": ")",
+              "line": 16,
+              "col": 23,
+              "end": 24,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "nmos",
+              "line": 16,
+              "col": 25,
+              "end": 29,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "lr=120.0n",
+              "line": 16,
+              "col": 30,
+              "end": 39,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "wr=600n",
+              "line": 16,
+              "col": 40,
+              "end": 47,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "nr=1",
+              "line": 16,
+              "col": 48,
+              "end": 52,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M10",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:17",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            17,
+            17
+          ],
+          "raw": "M8 (Von Vop net18 cgnd) nmos lr=120.0n wr=600n nr=1 ",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M8",
+              "line": 17,
+              "col": 0,
+              "end": 2,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "(",
+              "line": 17,
+              "col": 3,
+              "end": 4,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "Von",
+              "line": 17,
+              "col": 4,
+              "end": 7,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "Vop",
+              "line": 17,
+              "col": 8,
+              "end": 11,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "net18",
+              "line": 17,
+              "col": 12,
+              "end": 17,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "cgnd",
+              "line": 17,
+              "col": 18,
+              "end": 22,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": ")",
+              "line": 17,
+              "col": 22,
+              "end": 23,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "nmos",
+              "line": 17,
+              "col": 24,
+              "end": 28,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "lr=120.0n",
+              "line": 17,
+              "col": 29,
+              "end": 38,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "wr=600n",
+              "line": 17,
+              "col": 39,
+              "end": 46,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "nr=1",
+              "line": 17,
+              "col": 47,
+              "end": 51,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M8",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:18",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            18,
+            18
+          ],
+          "raw": "M7 (Von Von net18 cgnd) nmos lr=120.0n wr=600n nr=1 ",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M7",
+              "line": 18,
+              "col": 0,
+              "end": 2,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "(",
+              "line": 18,
+              "col": 3,
+              "end": 4,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "Von",
+              "line": 18,
+              "col": 4,
+              "end": 7,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "Von",
+              "line": 18,
+              "col": 8,
+              "end": 11,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "net18",
+              "line": 18,
+              "col": 12,
+              "end": 17,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "cgnd",
+              "line": 18,
+              "col": 18,
+              "end": 22,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": ")",
+              "line": 18,
+              "col": 22,
+              "end": 23,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "nmos",
+              "line": 18,
+              "col": 24,
+              "end": 28,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "lr=120.0n",
+              "line": 18,
+              "col": 29,
+              "end": 38,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "wr=600n",
+              "line": 18,
+              "col": 39,
+              "end": 46,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "nr=1",
+              "line": 18,
+              "col": 47,
+              "end": 51,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M7",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:19",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            19,
+            19
+          ],
+          "raw": "M6 (Vop Vop net18 cgnd) nmos lr=120.0n wr=600n nr=1 ",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M6",
+              "line": 19,
+              "col": 0,
+              "end": 2,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "(",
+              "line": 19,
+              "col": 3,
+              "end": 4,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "Vop",
+              "line": 19,
+              "col": 4,
+              "end": 7,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "Vop",
+              "line": 19,
+              "col": 8,
+              "end": 11,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "net18",
+              "line": 19,
+              "col": 12,
+              "end": 17,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "cgnd",
+              "line": 19,
+              "col": 18,
+              "end": 22,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": ")",
+              "line": 19,
+              "col": 22,
+              "end": 23,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "nmos",
+              "line": 19,
+              "col": 24,
+              "end": 28,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "lr=120.0n",
+              "line": 19,
+              "col": 29,
+              "end": 38,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "wr=600n",
+              "line": 19,
+              "col": 39,
+              "end": 46,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "nr=1",
+              "line": 19,
+              "col": 47,
+              "end": 51,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M6",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:20",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            20,
+            20
+          ],
+          "raw": "M20 (net18 net18 cgnd cgnd) nmos lr=120.0n wr=6u nr=1 ",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M20",
+              "line": 20,
+              "col": 0,
+              "end": 3,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "(",
+              "line": 20,
+              "col": 4,
+              "end": 5,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "net18",
+              "line": 20,
+              "col": 5,
+              "end": 10,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "net18",
+              "line": 20,
+              "col": 11,
+              "end": 16,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "cgnd",
+              "line": 20,
+              "col": 17,
+              "end": 21,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "cgnd",
+              "line": 20,
+              "col": 22,
+              "end": 26,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": ")",
+              "line": 20,
+              "col": 26,
+              "end": 27,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "nmos",
+              "line": 20,
+              "col": 28,
+              "end": 32,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "lr=120.0n",
+              "line": 20,
+              "col": 33,
+              "end": 42,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "wr=6u",
+              "line": 20,
+              "col": 43,
+              "end": 48,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "nr=1",
+              "line": 20,
+              "col": 49,
+              "end": 53,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M20",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:21",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            21,
+            21
+          ],
+          "raw": "M18 (net17 net13 cgnd cgnd) nmos lr=120.0n wr=600n nr=1 ",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M18",
+              "line": 21,
+              "col": 0,
+              "end": 3,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "(",
+              "line": 21,
+              "col": 4,
+              "end": 5,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "net17",
+              "line": 21,
+              "col": 5,
+              "end": 10,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "net13",
+              "line": 21,
+              "col": 11,
+              "end": 16,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "cgnd",
+              "line": 21,
+              "col": 17,
+              "end": 21,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "cgnd",
+              "line": 21,
+              "col": 22,
+              "end": 26,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": ")",
+              "line": 21,
+              "col": 26,
+              "end": 27,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "nmos",
+              "line": 21,
+              "col": 28,
+              "end": 32,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "lr=120.0n",
+              "line": 21,
+              "col": 33,
+              "end": 42,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "wr=600n",
+              "line": 21,
+              "col": 43,
+              "end": 50,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "nr=1",
+              "line": 21,
+              "col": 51,
+              "end": 55,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M18",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:22",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            22,
+            22
+          ],
+          "raw": "M16 (Vout net23 cgnd cgnd) nmos lr=120.0n wr=600n nr=1 ",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M16",
+              "line": 22,
+              "col": 0,
+              "end": 3,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "(",
+              "line": 22,
+              "col": 4,
+              "end": 5,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "Vout",
+              "line": 22,
+              "col": 5,
+              "end": 9,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "net23",
+              "line": 22,
+              "col": 10,
+              "end": 15,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "cgnd",
+              "line": 22,
+              "col": 16,
+              "end": 20,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "cgnd",
+              "line": 22,
+              "col": 21,
+              "end": 25,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": ")",
+              "line": 22,
+              "col": 25,
+              "end": 26,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "nmos",
+              "line": 22,
+              "col": 27,
+              "end": 31,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "lr=120.0n",
+              "line": 22,
+              "col": 32,
+              "end": 41,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "wr=600n",
+              "line": 22,
+              "col": 42,
+              "end": 49,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "nr=1",
+              "line": 22,
+              "col": 50,
+              "end": 54,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M16",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:23",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            23,
+            23
+          ],
+          "raw": "M14 (net23 Vop net17 cgnd) nmos lr=120.0n wr=600n nr=1 ",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M14",
+              "line": 23,
+              "col": 0,
+              "end": 3,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "(",
+              "line": 23,
+              "col": 4,
+              "end": 5,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "net23",
+              "line": 23,
+              "col": 5,
+              "end": 10,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "Vop",
+              "line": 23,
+              "col": 11,
+              "end": 14,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "net17",
+              "line": 23,
+              "col": 15,
+              "end": 20,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "cgnd",
+              "line": 23,
+              "col": 21,
+              "end": 25,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": ")",
+              "line": 23,
+              "col": 25,
+              "end": 26,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "nmos",
+              "line": 23,
+              "col": 27,
+              "end": 31,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "lr=120.0n",
+              "line": 23,
+              "col": 32,
+              "end": 41,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "wr=600n",
+              "line": 23,
+              "col": 42,
+              "end": 49,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "nr=1",
+              "line": 23,
+              "col": 50,
+              "end": 54,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M14",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:24",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            24,
+            24
+          ],
+          "raw": "M12 (net13 Von net17 cgnd) nmos lr=120.0n wr=600n nr=1 ",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M12",
+              "line": 24,
+              "col": 0,
+              "end": 3,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "(",
+              "line": 24,
+              "col": 4,
+              "end": 5,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "net13",
+              "line": 24,
+              "col": 5,
+              "end": 10,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "Von",
+              "line": 24,
+              "col": 11,
+              "end": 14,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "net17",
+              "line": 24,
+              "col": 15,
+              "end": 20,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "cgnd",
+              "line": 24,
+              "col": 21,
+              "end": 25,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": ")",
+              "line": 24,
+              "col": 25,
+              "end": 26,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "nmos",
+              "line": 24,
+              "col": 27,
+              "end": 31,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "lr=120.0n",
+              "line": 24,
+              "col": 32,
+              "end": 41,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "wr=600n",
+              "line": 24,
+              "col": 42,
+              "end": 49,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "nr=1",
+              "line": 24,
+              "col": 50,
+              "end": 54,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M12",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:25",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            25,
+            25
+          ],
+          "raw": "M3 (Vop net5 Vdd Vdd) pmos lr=240.0n wr=1.8u nr=1 ",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M3",
+              "line": 25,
+              "col": 0,
+              "end": 2,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "(",
+              "line": 25,
+              "col": 3,
+              "end": 4,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "Vop",
+              "line": 25,
+              "col": 4,
+              "end": 7,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "net5",
+              "line": 25,
+              "col": 8,
+              "end": 12,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "Vdd",
+              "line": 25,
+              "col": 13,
+              "end": 16,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "Vdd",
+              "line": 25,
+              "col": 17,
+              "end": 20,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": ")",
+              "line": 25,
+              "col": 20,
+              "end": 21,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "pmos",
+              "line": 25,
+              "col": 22,
+              "end": 26,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "lr=240.0n",
+              "line": 25,
+              "col": 27,
+              "end": 36,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "wr=1.8u",
+              "line": 25,
+              "col": 37,
+              "end": 44,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "nr=1",
+              "line": 25,
+              "col": 45,
+              "end": 49,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M3",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:26",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            26,
+            26
+          ],
+          "raw": "M2 (net5 net5 Vdd Vdd) pmos lr=240.0n wr=1.8u nr=1 ",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M2",
+              "line": 26,
+              "col": 0,
+              "end": 2,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "(",
+              "line": 26,
+              "col": 3,
+              "end": 4,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "net5",
+              "line": 26,
+              "col": 4,
+              "end": 8,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "net5",
+              "line": 26,
+              "col": 9,
+              "end": 13,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "Vdd",
+              "line": 26,
+              "col": 14,
+              "end": 17,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "Vdd",
+              "line": 26,
+              "col": 18,
+              "end": 21,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": ")",
+              "line": 26,
+              "col": 21,
+              "end": 22,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "pmos",
+              "line": 26,
+              "col": 23,
+              "end": 27,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "lr=240.0n",
+              "line": 26,
+              "col": 28,
+              "end": 37,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "wr=1.8u",
+              "line": 26,
+              "col": 38,
+              "end": 45,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "nr=1",
+              "line": 26,
+              "col": 46,
+              "end": 50,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M2",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:27",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            27,
+            27
+          ],
+          "raw": "M4 (Von net10 Vdd Vdd) pmos lr=240.0n wr=1.8u nr=1 ",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M4",
+              "line": 27,
+              "col": 0,
+              "end": 2,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "(",
+              "line": 27,
+              "col": 3,
+              "end": 4,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "Von",
+              "line": 27,
+              "col": 4,
+              "end": 7,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "net10",
+              "line": 27,
+              "col": 8,
+              "end": 13,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "Vdd",
+              "line": 27,
+              "col": 14,
+              "end": 17,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "Vdd",
+              "line": 27,
+              "col": 18,
+              "end": 21,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": ")",
+              "line": 27,
+              "col": 21,
+              "end": 22,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "pmos",
+              "line": 27,
+              "col": 23,
+              "end": 27,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "lr=240.0n",
+              "line": 27,
+              "col": 28,
+              "end": 37,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "wr=1.8u",
+              "line": 27,
+              "col": 38,
+              "end": 45,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "nr=1",
+              "line": 27,
+              "col": 46,
+              "end": 50,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M4",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:28",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            28,
+            28
+          ],
+          "raw": "M1 (net10 net10 Vdd Vdd) pmos lr=240.0n wr=1.8u nr=1 ",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M1",
+              "line": 28,
+              "col": 0,
+              "end": 2,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "(",
+              "line": 28,
+              "col": 3,
+              "end": 4,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "net10",
+              "line": 28,
+              "col": 4,
+              "end": 9,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "net10",
+              "line": 28,
+              "col": 10,
+              "end": 15,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "Vdd",
+              "line": 28,
+              "col": 16,
+              "end": 19,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "Vdd",
+              "line": 28,
+              "col": 20,
+              "end": 23,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": ")",
+              "line": 28,
+              "col": 23,
+              "end": 24,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "pmos",
+              "line": 28,
+              "col": 25,
+              "end": 29,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "lr=240.0n",
+              "line": 28,
+              "col": 30,
+              "end": 39,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "wr=1.8u",
+              "line": 28,
+              "col": 40,
+              "end": 47,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "nr=1",
+              "line": 28,
+              "col": 48,
+              "end": 52,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M1",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:29",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            29,
+            29
+          ],
+          "raw": "M19 (net14 net13 Vdd Vdd) pmos lr=120.0n wr=900n nr=1 ",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M19",
+              "line": 29,
+              "col": 0,
+              "end": 3,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "(",
+              "line": 29,
+              "col": 4,
+              "end": 5,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "net14",
+              "line": 29,
+              "col": 5,
+              "end": 10,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "net13",
+              "line": 29,
+              "col": 11,
+              "end": 16,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "Vdd",
+              "line": 29,
+              "col": 17,
+              "end": 20,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "Vdd",
+              "line": 29,
+              "col": 21,
+              "end": 24,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": ")",
+              "line": 29,
+              "col": 24,
+              "end": 25,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "pmos",
+              "line": 29,
+              "col": 26,
+              "end": 30,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "lr=120.0n",
+              "line": 29,
+              "col": 31,
+              "end": 40,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "wr=900n",
+              "line": 29,
+              "col": 41,
+              "end": 48,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "nr=1",
+              "line": 29,
+              "col": 49,
+              "end": 53,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M19",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:30",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            30,
+            30
+          ],
+          "raw": "M17 (Vout net23 Vdd Vdd) pmos lr=120.0n wr=900n nr=1 ",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M17",
+              "line": 30,
+              "col": 0,
+              "end": 3,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "(",
+              "line": 30,
+              "col": 4,
+              "end": 5,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "Vout",
+              "line": 30,
+              "col": 5,
+              "end": 9,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "net23",
+              "line": 30,
+              "col": 10,
+              "end": 15,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "Vdd",
+              "line": 30,
+              "col": 16,
+              "end": 19,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "Vdd",
+              "line": 30,
+              "col": 20,
+              "end": 23,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": ")",
+              "line": 30,
+              "col": 23,
+              "end": 24,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "pmos",
+              "line": 30,
+              "col": 25,
+              "end": 29,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "lr=120.0n",
+              "line": 30,
+              "col": 30,
+              "end": 39,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "wr=900n",
+              "line": 30,
+              "col": 40,
+              "end": 47,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "nr=1",
+              "line": 30,
+              "col": 48,
+              "end": 52,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M17",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:31",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            31,
+            31
+          ],
+          "raw": "M15 (net23 Vop net14 net14) pmos lr=120.0n wr=900n nr=1 ",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M15",
+              "line": 31,
+              "col": 0,
+              "end": 3,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "(",
+              "line": 31,
+              "col": 4,
+              "end": 5,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "net23",
+              "line": 31,
+              "col": 5,
+              "end": 10,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "Vop",
+              "line": 31,
+              "col": 11,
+              "end": 14,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "net14",
+              "line": 31,
+              "col": 15,
+              "end": 20,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "net14",
+              "line": 31,
+              "col": 21,
+              "end": 26,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": ")",
+              "line": 31,
+              "col": 26,
+              "end": 27,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "pmos",
+              "line": 31,
+              "col": 28,
+              "end": 32,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "lr=120.0n",
+              "line": 31,
+              "col": 33,
+              "end": 42,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "wr=900n",
+              "line": 31,
+              "col": 43,
+              "end": 50,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "nr=1",
+              "line": 31,
+              "col": 51,
+              "end": 55,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M15",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:32",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            32,
+            32
+          ],
+          "raw": "M13 (net13 Von net14 net14) pmos lr=120.0n wr=900n nr=1 ",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "M13",
+              "line": 32,
+              "col": 0,
+              "end": 3,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "(",
+              "line": 32,
+              "col": 4,
+              "end": 5,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "net13",
+              "line": 32,
+              "col": 5,
+              "end": 10,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "Von",
+              "line": 32,
+              "col": 11,
+              "end": 14,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "net14",
+              "line": 32,
+              "col": 15,
+              "end": 20,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "net14",
+              "line": 32,
+              "col": 21,
+              "end": 26,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": ")",
+              "line": 32,
+              "col": 26,
+              "end": 27,
+              "role": "keyword",
+              "end_line": null
+            },
+            {
+              "text": "pmos",
+              "line": 32,
+              "col": 28,
+              "end": 32,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "lr=120.0n",
+              "line": 32,
+              "col": 33,
+              "end": 42,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "wr=900n",
+              "line": 32,
+              "col": 43,
+              "end": 50,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "nr=1",
+              "line": 32,
+              "col": 51,
+              "end": 55,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "M13",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:33",
+          "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+          "lines": [
+            33,
+            33
+          ],
+          "raw": "",
+          "dialect": "spice",
+          "cls": "blank",
+          "disposition": "comment",
+          "tokens": [],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        }
+      ],
+      "line_owner": {
+        "1": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:1",
+        "2": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:2",
+        "3": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:3",
+        "4": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:4",
+        "5": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:5",
+        "6": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:6",
+        "7": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:7",
+        "8": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:8",
+        "9": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:9",
+        "10": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:10",
+        "11": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:11",
+        "12": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:12",
+        "13": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:13",
+        "14": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:14",
+        "15": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:15",
+        "16": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:16",
+        "17": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:17",
+        "18": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:18",
+        "19": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:19",
+        "20": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:20",
+        "21": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:21",
+        "22": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:22",
+        "23": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:23",
+        "24": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:24",
+        "25": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:25",
+        "26": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:26",
+        "27": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:27",
+        "28": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:28",
+        "29": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:29",
+        "30": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:30",
+        "31": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:31",
+        "32": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:32",
+        "33": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp:33"
+      },
+      "title_policy": "false",
+      "dialect": "spice",
+      "complete": true,
+      "include_owner": {},
+      "file": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+      "n_lines": 33,
+      "coverage_errors": []
+    },
+    "dialect": "spice",
+    "name_map": null,
+    "legacy_names": {},
+    "requires": "set()",
+    "meta": {
+      "source": "results/align_review_20261104/cases/cdb_lfa_comparator_not_clocked/source/normalized.sp",
+      "value_types": "canon",
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": false
+      },
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "917e037c8c5f9f4ac7150ece0407b880836a2aeea03a73205fee0709f8adb93b",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spectre",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": false
+        }
+      },
+      "source_parse_policy_sha256": "f3bcc47e1791026e05f5f4a5eb0152b86026fc68cb0b2dc6491e06f008e72c45"
+    }
+  },
+  "report": {
+    "requested": true,
+    "applied": true,
+    "layout_only": true,
+    "decline_reason": null,
+    "output_candidates": [
+      {
+        "net": "Vout",
+        "incidences": [
+          {
+            "device": "M16",
+            "kind": "nmos",
+            "role": "d"
+          },
+          {
+            "device": "M17",
+            "kind": "pmos",
+            "role": "d"
+          }
+        ]
+      }
+    ],
+    "output": "Vout",
+    "output_gate": "net23",
+    "output_devices": {
+      "nmos": "M16",
+      "pmos": "M17"
+    },
+    "rails": {
+      "high": "Vdd",
+      "low": "cgnd"
+    },
+    "stages": {
+      "terminal": "S2",
+      "latch": "S1",
+      "driver": "S3"
+    },
+    "stage_devices": {
+      "S2": [
+        "M12",
+        "M13",
+        "M14",
+        "M15",
+        "M16",
+        "M17",
+        "M18",
+        "M19"
+      ],
+      "S1": [
+        "M10",
+        "M20",
+        "M3",
+        "M4",
+        "M6",
+        "M7",
+        "M8"
+      ],
+      "S3": [
+        "M0",
+        "M1",
+        "M11",
+        "M2",
+        "M5"
+      ]
+    },
+    "input_pairs": [
+      [
+        "M13",
+        "M15"
+      ],
+      [
+        "M12",
+        "M14"
+      ]
+    ],
+    "cuts": {
+      "Von": [
+        {
+          "device": "M10",
+          "kind": "nmos",
+          "role": "g"
+        },
+        {
+          "device": "M12",
+          "kind": "nmos",
+          "role": "g"
+        },
+        {
+          "device": "M13",
+          "kind": "pmos",
+          "role": "g"
+        },
+        {
+          "device": "M4",
+          "kind": "pmos",
+          "role": "d"
+        },
+        {
+          "device": "M7",
+          "kind": "nmos",
+          "role": "d"
+        },
+        {
+          "device": "M7",
+          "kind": "nmos",
+          "role": "g"
+        },
+        {
+          "device": "M8",
+          "kind": "nmos",
+          "role": "d"
+        }
+      ],
+      "Vop": [
+        {
+          "device": "M10",
+          "kind": "nmos",
+          "role": "d"
+        },
+        {
+          "device": "M14",
+          "kind": "nmos",
+          "role": "g"
+        },
+        {
+          "device": "M15",
+          "kind": "pmos",
+          "role": "g"
+        },
+        {
+          "device": "M3",
+          "kind": "pmos",
+          "role": "d"
+        },
+        {
+          "device": "M6",
+          "kind": "nmos",
+          "role": "d"
+        },
+        {
+          "device": "M6",
+          "kind": "nmos",
+          "role": "g"
+        },
+        {
+          "device": "M8",
+          "kind": "nmos",
+          "role": "g"
+        }
+      ]
+    },
+    "source_context": [
+      {
+        "device": "Cextra",
+        "kind": "cap",
+        "pins": {
+          "p": "net13",
+          "n": "net5"
+        },
+        "model": "None",
+        "params": {
+          "value": "1p"
+        }
+      },
+      {
+        "device": "M0",
+        "kind": "nmos",
+        "pins": {
+          "d": "net5",
+          "g": "Vp",
+          "s": "net7",
+          "b": "cgnd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M1",
+        "kind": "pmos",
+        "pins": {
+          "d": "net10",
+          "g": "net10",
+          "s": "Vdd",
+          "b": "Vdd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "240.0n",
+          "wr": "1.8u",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M10",
+        "kind": "nmos",
+        "pins": {
+          "d": "Vop",
+          "g": "Von",
+          "s": "net18",
+          "b": "cgnd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M11",
+        "kind": "nmos",
+        "pins": {
+          "d": "net7",
+          "g": "net44",
+          "s": "cgnd",
+          "b": "cgnd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "1.2u",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M12",
+        "kind": "nmos",
+        "pins": {
+          "d": "net13",
+          "g": "Von",
+          "s": "net17",
+          "b": "cgnd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M13",
+        "kind": "pmos",
+        "pins": {
+          "d": "net13",
+          "g": "Von",
+          "s": "net14",
+          "b": "net14"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "900n",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M14",
+        "kind": "nmos",
+        "pins": {
+          "d": "net23",
+          "g": "Vop",
+          "s": "net17",
+          "b": "cgnd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M15",
+        "kind": "pmos",
+        "pins": {
+          "d": "net23",
+          "g": "Vop",
+          "s": "net14",
+          "b": "net14"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "900n",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M16",
+        "kind": "nmos",
+        "pins": {
+          "d": "Vout",
+          "g": "net23",
+          "s": "cgnd",
+          "b": "cgnd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M17",
+        "kind": "pmos",
+        "pins": {
+          "d": "Vout",
+          "g": "net23",
+          "s": "Vdd",
+          "b": "Vdd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "900n",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M18",
+        "kind": "nmos",
+        "pins": {
+          "d": "net17",
+          "g": "net13",
+          "s": "cgnd",
+          "b": "cgnd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M19",
+        "kind": "pmos",
+        "pins": {
+          "d": "net14",
+          "g": "net13",
+          "s": "Vdd",
+          "b": "Vdd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "900n",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M2",
+        "kind": "pmos",
+        "pins": {
+          "d": "net5",
+          "g": "net5",
+          "s": "Vdd",
+          "b": "Vdd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "240.0n",
+          "wr": "1.8u",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M20",
+        "kind": "nmos",
+        "pins": {
+          "d": "net18",
+          "g": "net18",
+          "s": "cgnd",
+          "b": "cgnd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "6u",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M21",
+        "kind": "pmos",
+        "pins": {
+          "d": "net44",
+          "g": "cgnd",
+          "s": "Vdd",
+          "b": "Vdd"
+        },
+        "model": "None",
+        "params": {
+          "l": "1.32u",
+          "w": "120.0n",
+          "m": "1",
+          "nf": "1"
+        }
+      },
+      {
+        "device": "M3",
+        "kind": "pmos",
+        "pins": {
+          "d": "Vop",
+          "g": "net5",
+          "s": "Vdd",
+          "b": "Vdd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "240.0n",
+          "wr": "1.8u",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M4",
+        "kind": "pmos",
+        "pins": {
+          "d": "Von",
+          "g": "net10",
+          "s": "Vdd",
+          "b": "Vdd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "240.0n",
+          "wr": "1.8u",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M5",
+        "kind": "nmos",
+        "pins": {
+          "d": "net10",
+          "g": "Vn",
+          "s": "net7",
+          "b": "cgnd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M6",
+        "kind": "nmos",
+        "pins": {
+          "d": "Vop",
+          "g": "Vop",
+          "s": "net18",
+          "b": "cgnd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M7",
+        "kind": "nmos",
+        "pins": {
+          "d": "Von",
+          "g": "Von",
+          "s": "net18",
+          "b": "cgnd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M8",
+        "kind": "nmos",
+        "pins": {
+          "d": "Von",
+          "g": "Vop",
+          "s": "net18",
+          "b": "cgnd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        }
+      },
+      {
+        "device": "M9",
+        "kind": "nmos",
+        "pins": {
+          "d": "net44",
+          "g": "net44",
+          "s": "cgnd",
+          "b": "cgnd"
+        },
+        "model": "None",
+        "params": {
+          "lr": "120.0n",
+          "wr": "600n",
+          "nr": "1"
+        }
+      }
+    ]
+  },
+  "stages": {
+    "S1": {
+      "role": "gain",
+      "devices": [
+        "M3",
+        "M20",
+        "M4",
+        "M6",
+        "M7",
+        "M10",
+        "M8"
+      ]
+    },
+    "S2": {
+      "role": "gain",
+      "devices": [
+        "M13",
+        "M12",
+        "M16",
+        "M18",
+        "M19",
+        "M15",
+        "M14",
+        "M17"
+      ]
+    },
+    "S3": {
+      "role": "input",
+      "devices": [
+        "M5",
+        "M11",
+        "M0",
+        "M2",
+        "M1"
+      ]
+    },
+    "S4": {
+      "role": "bias",
+      "devices": [
+        "M21",
+        "M9"
+      ]
+    }
+  },
+  "relation_devices": [
+    "Cextra"
+  ],
+  "intent": {
+    "aspect_glyph": true,
+    "axis_groups": [
+      [
+        "S3"
+      ],
+      [
+        "S2"
+      ],
+      [
+        "S1"
+      ]
+    ],
+    "axis_per_pair": true,
+    "bias_nets": [],
+    "ends_free": false,
+    "flow_rtl": [],
+    "function": "",
+    "ground": [
+      "cgnd"
+    ],
+    "groups": [
+      {
+        "devices": [
+          "M3",
+          "M20",
+          "M4",
+          "M6",
+          "M7",
+          "M10",
+          "M8"
+        ],
+        "id": "S1",
+        "name": "gain"
+      },
+      {
+        "devices": [
+          "M13",
+          "M12",
+          "M16",
+          "M18",
+          "M19",
+          "M15",
+          "M14",
+          "M17"
+        ],
+        "id": "S2",
+        "name": "gain"
+      },
+      {
+        "devices": [
+          "M5",
+          "M11",
+          "M0",
+          "M2",
+          "M1"
+        ],
+        "id": "S3",
+        "name": "input"
+      },
+      {
+        "devices": [
+          "M21",
+          "M9"
+        ],
+        "id": "S4",
+        "name": "bias"
+      }
+    ],
+    "label_nets": [],
+    "pair_axis": "vertical",
+    "pairs": [
+      [
+        "M0",
+        "M5"
+      ],
+      [
+        "M1",
+        "M2"
+      ],
+      [
+        "M10",
+        "M8"
+      ],
+      [
+        "M12",
+        "M14"
+      ],
+      [
+        "M13",
+        "M15"
+      ],
+      [
+        "M6",
+        "M7"
+      ]
+    ],
+    "port_roles": {
+      "Vdd": "supply",
+      "Vn": "signal_in",
+      "Von": "signal_out",
+      "Vop": "signal_out",
+      "Vout": "signal_out",
+      "Vp": "signal_in",
+      "cgnd": "ground",
+      "net10": "other",
+      "net13": "other",
+      "net14": "other",
+      "net17": "other",
+      "net18": "other",
+      "net23": "other",
+      "net44": "other",
+      "net5": "other",
+      "net7": "other"
+    },
+    "port_sides": {
+      "Vn": "left",
+      "Von": "right",
+      "Vop": "right",
+      "Vout": "right",
+      "Vp": "right"
+    },
+    "quads": [],
+    "references": [],
+    "relations": [
+      [
+        "S1",
+        "right_of",
+        "S3"
+      ],
+      [
+        "S4",
+        "left_of",
+        "S1"
+      ],
+      [
+        "S2",
+        "right_of",
+        "S1"
+      ]
+    ],
+    "repairs": [
+      "r7: S1 (a latch fed through mirror copies of S3's diode loads) right of S3, own axis",
+      "r7: side-out stage joined to its driver by name: Von, Vop"
+    ],
+    "source": "rules",
+    "split_nets": [
+      "Von",
+      "Vop"
+    ],
+    "stacks": [
+      [
+        "M17",
+        "M16"
+      ],
+      [
+        "M1",
+        "M5"
+      ],
+      [
+        "M15",
+        "M14"
+      ],
+      [
+        "M21",
+        "M9"
+      ]
+    ],
+    "supply": [
+      "Vdd"
+    ]
+  },
+  "generation_performed": false
+}

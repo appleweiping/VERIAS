@@ -1,0 +1,250 @@
+{
+  "routing_performed": false,
+  "old_actual_placement_hashes": {
+    "cdb_tb_single_ended_ota_testbench_2s_ota:compiled_first": "5d079e40b0c779ce",
+    "cdb_tb_single_ended_ota_testbench_2s_ota:flat": "363fdf722f040ba6",
+    "cdb_tb_single_ended_ota_testbench_5t_ota:compiled_first": "fad467be0a49e859",
+    "cdb_tb_single_ended_ota_testbench_5t_ota:flat": "b853d595b409bf2b",
+    "cdb_lfa_comparator_not_clocked:compiled_first": "1733772785b8cf8b",
+    "cdb_lfa_comparator_not_clocked:flat": "0f40d16e2fd90289"
+  },
+  "source_sha256": {
+    "probe/m3/place.py": "2d23980802c58c7b41341510c61687310ce06dd4b97368a1a38bd0693f3cd6d9",
+    "scripts/r4_run_designer.py": "32cc0ff3894cc8329338e2fd5cd3c626cfaa2e93a3703b262f95e56f1b0aeb53",
+    "scripts/run_align_review.py": "03f9399e7b81c1b5ed7178eb741f20abd34c139e7fad896f5513d2a94668a78e",
+    "tests/round7/test_compensation_bridge.py": "15d5fba17e0000ee39ec2524b8ebc5bd692826fefd034467ba52cb2d40119b0d"
+  },
+  "tests": "128 passed in20.57s",
+  "prior_A106_partial_preserved": true,
+  "preserved_initial_preflight": "preflight01 incorrectly asserted every captured geometry must apply; actual firstcompiled placement conservatively declined due interposed bias reference, while flat applies; no production edit or oracle relaxation for final selected bridge.",
+  "real_RC_captured_geometry_controls": {
+    "compiled_first": {
+      "requested": true,
+      "applied": false,
+      "layout_only": true,
+      "decline_reason": "unexplained_active_region_between_stages"
+    },
+    "flat": {
+      "requested": true,
+      "applied": true,
+      "layout_only": true,
+      "decline_reason": null,
+      "source_sha256": "d34bbb7cd2135e94a121ac89bfaa2ce6aed5a060e57dbcdd73350b453b2d7dcb",
+      "path": [
+        "c0",
+        "r0"
+      ],
+      "source_directions": {
+        "c0": [
+          "net3",
+          "net2"
+        ],
+        "r0": [
+          "net2",
+          "vout"
+        ]
+      },
+      "source_proof": {
+        "output": "vout",
+        "output_incidences": [
+          {
+            "device": "m6",
+            "kind": "nmos",
+            "role": "d"
+          },
+          {
+            "device": "m7",
+            "kind": "pmos",
+            "role": "d"
+          },
+          {
+            "device": "r0",
+            "kind": "res",
+            "role": "n"
+          }
+        ],
+        "input_pair": [
+          "m0",
+          "m1"
+        ],
+        "inputs": [
+          "vn",
+          "vp"
+        ],
+        "gain": "m7",
+        "load": "m6",
+        "reference": "m4",
+        "driver_node": "net3",
+        "bias_node": "ibias",
+        "stages": {
+          "output": "S1",
+          "driver": "S2"
+        },
+        "stage_devices": {
+          "S1": [
+            "m6",
+            "m7",
+            "r0"
+          ],
+          "S2": [
+            "m0",
+            "m1",
+            "m2",
+            "m3",
+            "m5"
+          ]
+        },
+        "compensation": {
+          "devices": [
+            {
+              "device": "c0",
+              "kind": "cap",
+              "pins": {
+                "p": "net3",
+                "n": "net2"
+              },
+              "params": {
+                "value": "c0"
+              }
+            },
+            {
+              "device": "r0",
+              "kind": "res",
+              "pins": {
+                "p": "net2",
+                "n": "vout"
+              },
+              "params": {
+                "value": "r0"
+              }
+            }
+          ],
+          "intermediate": "net2"
+        },
+        "device_roles": {
+          "m7": {
+            "pins": {
+              "d": "vout",
+              "g": "net3",
+              "s": "vdd",
+              "b": "vdd"
+            },
+            "model": "pch_lvt",
+            "params": {
+              "l": "m7_l",
+              "w": "'m7_w*1'",
+              "m": "1",
+              "nf": "1"
+            }
+          },
+          "m6": {
+            "pins": {
+              "d": "vout",
+              "g": "ibias",
+              "s": "vss",
+              "b": "vss"
+            },
+            "model": "nch_lvt",
+            "params": {
+              "l": "m6_l",
+              "w": "'m6_w*1'",
+              "m": "1",
+              "nf": "1"
+            }
+          },
+          "m4": {
+            "pins": {
+              "d": "ibias",
+              "g": "ibias",
+              "s": "vss",
+              "b": "vss"
+            },
+            "model": "nch_lvt",
+            "params": {
+              "l": "m4_l",
+              "w": "'m4_w*1'",
+              "m": "1",
+              "nf": "1"
+            }
+          }
+        }
+      },
+      "driver_members": [
+        "m0",
+        "m1",
+        "m2",
+        "m3",
+        "m5"
+      ],
+      "output_members": [
+        "m6",
+        "m7"
+      ],
+      "insertion_boundary": 2,
+      "inserted_columns": 2,
+      "common_row": 0,
+      "median_target": 0.5,
+      "before": {
+        "row": {
+          "m4": 3,
+          "m6": 3,
+          "m3": 0,
+          "m5": 3,
+          "c0": 1,
+          "m7": 0,
+          "r0": 2,
+          "m1": 1,
+          "m0": 1,
+          "m2": 0
+        },
+        "col": {
+          "m4": 2,
+          "m6": 3,
+          "m3": 2,
+          "m5": 1,
+          "c0": 3,
+          "m7": 3,
+          "r0": 3,
+          "m1": 2,
+          "m0": 0,
+          "m2": 0
+        }
+      },
+      "after": {
+        "row": {
+          "m4": 3,
+          "m6": 3,
+          "m3": 0,
+          "m5": 3,
+          "c0": 0,
+          "m7": 0,
+          "r0": 0,
+          "m1": 1,
+          "m0": 1,
+          "m2": 0
+        },
+        "col": {
+          "m4": 2,
+          "m6": 5,
+          "m3": 2,
+          "m5": 1,
+          "c0": 3,
+          "m7": 5,
+          "r0": 4,
+          "m1": 2,
+          "m0": 0,
+          "m2": 0
+        }
+      },
+      "placement_override": true,
+      "source_hierarchy_changed": false
+    }
+  },
+  "dependencies_sha256": {
+    "src/n2s/intent.py": "a7e2cfe56a3465e6225cc0ddc672452150175a550bae2f1679018054c26a1e31",
+    "probe/m3/context.py": "1df2b88d5b69a37e5e5d144174c39e7d73f8d1e20f1a89d40ca3a5474c032d79",
+    "probe/m3/hierarchy.py": "f1bfd3ed352693ebc3ea2c09f946fb87be6a2cb4de2f8b80e2c8567411b79245",
+    "src/n2s/realize.py": "95e4e773800efba1b09b8a1caac23ce0025564f8dd998311d726ac081b3cd0a4",
+    "probe/m3/_vendor/common_I6r.py": "64b4a03890b0f73c331f5500ac4fccdb37e8caa88a1018b9888c0f24497d67b9"
+  }
+}

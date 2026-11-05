@@ -1,0 +1,81 @@
+{
+  "generated_at": "2026-11-05T00:16:08.338459+00:00",
+  "reviewer_backend": "codex_native",
+  "requested_reviewer_model": "gpt-6.1-sol",
+  "reported_actual_model": null,
+  "reported_actual_effort": null,
+  "agent_id": "/root/layout_review_resumed",
+  "review_independence": "same-family",
+  "acceptance_status": "provisional",
+  "future_implementation_inspected": false,
+  "future_actual_output_observed": false,
+  "actual_experiment_executed_by_reviewer": false,
+  "source_audit_and_root_explicit_GO_required_before_real_case_execution": true,
+  "stage": "A111 independent prereview freeze",
+  "approved_design": "/workspace/Netlist2Schematic/refine-logs/continuation-20261104/ACTUAL_ORIENTATION_SCORE_DESIGN.md",
+  "approved_design_sha256": "eb1f2495ac12b982508f189a9b22a4a672220906b58a864a811573094f9d3b71",
+  "preparation": "/workspace/n2s-cloud/continuation/layout-executor-A111-preparation-01/PREPARED_PLAN_v2.md",
+  "scope": "Correct measurement frame; do not change orientation preferences, weights or transform guards.",
+  "mode_contract": [
+    "default legacy_anticipated retains old API/serialized bytes/scores and R2 behavior",
+    "resolved_actual explicit supported EngineConfig instance and canonical R3 source; missing/R2/unsupported context rejected before ctx/cache/source/ev mutation, independent of ambient profile",
+    "One shared original normalization decision preserving template_cell/directionalglyph/r5/side_vote/cfg.direction branches; original vote and all weights unchanged"
+  ],
+  "accepted_view_contract": [
+    "Lazy actual normalized/declined view on deepcopied candidate; original ev.sch/ev.text/ev.m and shared ev objects unchanged.",
+    "Actual serialization/readback/evaluate/measure on the accepted view; geometry, text, labels, actual production verdict and config refer to one frame.",
+    "Key verified/hard/severe/floatrail/representation/S, DCO layout+schematic, _lay, stages_beside, replicas, template/replica/stage filters, base candidate filters, severe_step population and textline samples all consume same acceptedview.",
+    "Candidate invalidraw never upgraded by normalization; normalize/serialization/verify failure fail closed and unselectable, never hypothetical-mirror fallback.",
+    "Cache binds actual mutablepayload sch/text, metrics/provenance/rung/labels plus fixedcurrentintent/source/direction/config; changed geometry/text/intent/direction invalidates; idx alone insufficient. Shared ev candidates remain unpolluted.",
+    "Candidate0/1/2/3 acceptedview computed atmostonce in one authorized archivedpass; selection and DCO reuse same cachedview, no extra normalization pass.",
+    "Selected_normalized exact bytes/hash equal scoring view; selected_raw preserved; no doublemirror. Rejected or skipped transforms preserve actual rawgeometry with truthful requested/applied/reason.",
+    "Body_final stays subsequent separatelyguarded transform, never drawn for everycandidate. selection_DCO/hash and final_artifact_DCO/hash separate; ordinaryfinalmetrics and DCO bind exact same finalreadback. Do not rewrite rawcandidate metrics or reorder from finalbody score.",
+    "Externally caption/annotation-modifiedbytes must not inherit actual finalDCO unless fully recomputed; otherwise parent-frame labeling required.",
+    "Normalization costs count toward existing t0/wall/deadline; no newcandidate/route/seed/retry/budget."
+  ],
+  "unit_static_control_obligations": [
+    "real saved allowed mirror serializes/readbacks and passes actual electrical/visibility gate",
+    "real rejectedvisibility/electrical mutation retains original frame and reason; no stubbed fake rejection presented as evidence",
+    "template/directionalglyph/no-vote/zero-vote branches preserve original behavior",
+    "cache mutablegeometry/text/intent/direction; shared ev isolation",
+    "all selectionmetric/filter paths uniformlyaccepted frame; actualparser/render payload",
+    "defaultlegacy/R2 oldweight/representation/byte behavior",
+    "selectionexport hash=cache, no doublemirror, real bodyfinal accept/reject snapshot and scoreframes",
+    "exception/deadline failclosed without extraexecution"
+  ],
+  "archive_budget": {
+    "directory": "/workspace/n2s-cloud/continuation/layout-A105-pilot-01/output/cdb_lfa_comparator_not_clocked",
+    "candidate_indices": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "accepted_view_invocations_per_candidate": 1,
+    "passes": 1,
+    "generation": 0,
+    "routing": 0,
+    "body_redraw": 0,
+    "caption_changes": 0,
+    "before_firstcall": "durable STARTED receipt; interrupted/ambiguous status remainspartial, no silent replay",
+    "only_after": "\u5171\u540csourcefreeze+rootexplicitGO",
+    "reviewer_does_not_duplicate_archived_rescore": true
+  },
+  "actual_candidate2_obligations": {
+    "raw_sha256": "fa534ee4299665dbea77ffe9ad7144ba793e3d73d73f6f175a85361c87f52415",
+    "keep_real_mirror_rejection": "electricalpassed but6to12severe/newM16M18G4G5",
+    "actual_stage_relation_misses": 0,
+    "rightside_outputs_not_falseleft": [
+      "Von",
+      "Vop",
+      "Vout"
+    ],
+    "inputside": "Retain original intent Vnleft/Vpright penalty; official/current Vpleft/Vnright is not officiallayout error.",
+    "DCO": "compute by actual existing function andweights; no handwritten target or scoreoffset"
+  },
+  "limits": [
+    "A105 captionfailed actual artifact does not becomeaccepted through scoringfix.",
+    "Archived historical DCO, candidatebytes/order, checkpoints and rejectedmirrorreceipts immutable.",
+    "This is neither new productionsearch nor unseen generality nor numericalfoundry validation."
+  ]
+}

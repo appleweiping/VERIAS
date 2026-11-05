@@ -1,0 +1,37 @@
+{
+  "scope": "A105 default-false terminal-stage layout amendment through guard02 only; bounded source/assumption review, actual original pilot and one frozen synthetic transfer control.",
+  "undeclared": [],
+  "stale_rows": [],
+  "semantic_undeclared": 0,
+  "verdict": "clean",
+  "reported_actual_reviewer_model": null,
+  "requested_reviewer_model": "gpt-6.1-sol",
+  "requested_reviewer_effort": "xhigh",
+  "review_independence": "same-family",
+  "acceptance_status": "provisional",
+  "resolved_finding": {
+    "site": "src/n2s/intent.py:_undeclared_terminal_stage shared-net check",
+    "decision": "Original implementation ignored nonstage relation devices when recognizing terminal-stage interstage connections.",
+    "why_it_matters": "An actual added capacitor between terminal net13 and driver net5 was accepted despite the declared finite topology restriction.",
+    "class": "semantic",
+    "original_counterexample": "EXTRA_INTERSTAGE_PASSIVE.json",
+    "closure": "EXTRA_INTERSTAGE_PASSIVE_CLOSURE.json",
+    "resolution": "Guard02 recomputes all nonrail terminal-stage incidences and declines the same actual relation-capacitor counterexample. A105's existing complete-source-incidence ledger choice already covers this correction."
+  },
+  "actual_artifact_verdicts": {
+    "original_real_pilot": "Not adopted: actual source/saved/native22-device88-role and five observed typed/native boundary checks pass, but caption visibility fails for M8/M10. Physical stage order improves and crossings decrease32to22.",
+    "independent_actual_mutations": "One exact saved positive passes; seven actual saved/native negatives reject. Raw drawings/native text and reports preserved.",
+    "synthetic_transfer": "One frozen distinct-reference23-device88-role source, one first compiled intent_stack candidate, actual source/saved/native and pixel/group geometry gates pass. Bounded synthetic engineering evidence only."
+  },
+  "evidence": [
+    "A105_PIXEL_REVIEW.md",
+    "ACTUAL_GEOMETRY_EVIDENCE.json",
+    "real_mutations/SUMMARY.json",
+    "TRANSFER_FREEZE.json",
+    "TRANSFER_PREFLIGHT.json",
+    "TRANSFER_ORACLE_ADJUDICATION.md",
+    "TRANSFER_PREFLIGHT_v2.json",
+    "transfer_first_candidate/RESULT.json"
+  ],
+  "provenance_limitation": "Original executor PREFLIGHT.json and PATCH.diff were overwritten by its guard02 preflight rerun. Reviewer read the actual first raw diff in tool result chunk a005b7 but retained no independent disk copy/hash. Reconstructed source/diff cannot be called an original execution capture. Original pilot artifacts, independent counterexample, failed frozen synthetic preflight and mutation receipts remain genuine."
+}

@@ -1,0 +1,248 @@
+[
+  {
+    "name": "exact_final_positive",
+    "expected_native_pass": true,
+    "actual_native_pass": true,
+    "checks": {
+      "drawing": "passed",
+      "native": "passed",
+      "native_artifact": "passed",
+      "legacy_graph": "passed",
+      "structure": "passed",
+      "name_bound": "passed",
+      "pin_fidelity": "passed",
+      "ports": "passed"
+    }
+  },
+  {
+    "name": "wrong_middle_endpoint",
+    "expected_native_pass": false,
+    "actual_native_pass": false,
+    "actual_pin_nets": {
+      "m7": {
+        "d": "vout",
+        "g": "net3",
+        "s": "vdd",
+        "b": "vdd"
+      },
+      "c0": {
+        "p": "net3",
+        "n": "_u1"
+      },
+      "r0": {
+        "p": "vss",
+        "n": "vout"
+      }
+    },
+    "checks": {
+      "drawing": "failed",
+      "native": "passed",
+      "native_artifact": "passed",
+      "legacy_graph": "failed",
+      "structure": "failed",
+      "name_bound": "failed",
+      "pin_fidelity": "failed",
+      "ports": "passed"
+    },
+    "physical_wire_geometry_unchanged": false,
+    "sha256": "01715b67ec5701b9cd140d4c41baecc5816e2368b658541b9e8b07b54cbe45e2"
+  },
+  {
+    "name": "wrong_driver_endpoint",
+    "expected_native_pass": false,
+    "actual_native_pass": false,
+    "actual_pin_nets": {
+      "m7": {
+        "d": "vout",
+        "g": "net3",
+        "s": "vdd",
+        "b": "vdd"
+      },
+      "c0": {
+        "p": "vn",
+        "n": "net2"
+      },
+      "r0": {
+        "p": "net2",
+        "n": "vout"
+      }
+    },
+    "checks": {
+      "drawing": "failed",
+      "native": "passed",
+      "native_artifact": "passed",
+      "legacy_graph": "failed",
+      "structure": "failed",
+      "name_bound": "failed",
+      "pin_fidelity": "failed",
+      "ports": "passed"
+    },
+    "physical_wire_geometry_unchanged": false,
+    "sha256": "fd8473f6a720e7e53893858a21a07047a6af461838e4126fe7d1881b9f25babf"
+  },
+  {
+    "name": "wrong_output_endpoint",
+    "expected_native_pass": false,
+    "actual_native_pass": false,
+    "actual_pin_nets": {
+      "m7": {
+        "d": "vout",
+        "g": "net3",
+        "s": "vdd",
+        "b": "vdd"
+      },
+      "c0": {
+        "p": "net3",
+        "n": "net2"
+      },
+      "r0": {
+        "p": "net2",
+        "n": "vp"
+      }
+    },
+    "checks": {
+      "drawing": "failed",
+      "native": "passed",
+      "native_artifact": "passed",
+      "legacy_graph": "failed",
+      "structure": "failed",
+      "name_bound": "failed",
+      "pin_fidelity": "failed",
+      "ports": "passed"
+    },
+    "physical_wire_geometry_unchanged": false,
+    "sha256": "ce8338aef91e562f52f7168e904c3ce71932e8f87fb5a4d8af41d11a2a51eeae"
+  },
+  {
+    "name": "wrong_gain_gate",
+    "expected_native_pass": false,
+    "actual_native_pass": false,
+    "actual_pin_nets": {
+      "m7": {
+        "d": "vout",
+        "g": "vss",
+        "s": "vdd",
+        "b": "vdd"
+      },
+      "c0": {
+        "p": "net3",
+        "n": "net2"
+      },
+      "r0": {
+        "p": "net2",
+        "n": "vout"
+      }
+    },
+    "checks": {
+      "drawing": "failed",
+      "native": "passed",
+      "native_artifact": "passed",
+      "legacy_graph": "failed",
+      "structure": "failed",
+      "name_bound": "failed",
+      "pin_fidelity": "failed",
+      "ports": "passed"
+    },
+    "physical_wire_geometry_unchanged": false,
+    "sha256": "4d167e4b4b956560328680d52dba736ed91bcca0c8fadd09eb5d65166eaa7c72"
+  },
+  {
+    "name": "physical_pn_swap",
+    "expected_native_pass": false,
+    "actual_native_pass": false,
+    "actual_pin_nets": {
+      "m7": {
+        "d": "vout",
+        "g": "net3",
+        "s": "vdd",
+        "b": "vdd"
+      },
+      "c0": {
+        "p": "net2",
+        "n": "net3"
+      },
+      "r0": {
+        "p": "net2",
+        "n": "vout"
+      }
+    },
+    "checks": {
+      "drawing": "passed",
+      "native": "passed",
+      "native_artifact": "passed",
+      "legacy_graph": "passed",
+      "structure": "failed",
+      "name_bound": "failed",
+      "pin_fidelity": "failed",
+      "ports": "passed"
+    },
+    "physical_wire_geometry_unchanged": true,
+    "sha256": "e129dca85694e6402c2e68cd064ccff436ba7cdedc6fed26b520cd65d834be9f"
+  },
+  {
+    "name": "changed_value",
+    "expected_native_pass": false,
+    "actual_native_pass": false,
+    "actual_pin_nets": {
+      "m7": {
+        "d": "vout",
+        "g": "net3",
+        "s": "vdd",
+        "b": "vdd"
+      },
+      "c0": {
+        "p": "net3",
+        "n": "net2"
+      },
+      "r0": {
+        "p": "net2",
+        "n": "vout"
+      }
+    },
+    "checks": {
+      "drawing": "failed",
+      "native": "passed",
+      "native_artifact": "passed",
+      "legacy_graph": "failed",
+      "structure": "failed",
+      "name_bound": "passed",
+      "pin_fidelity": "failed",
+      "ports": "passed"
+    },
+    "physical_wire_geometry_unchanged": true,
+    "sha256": "b5e4294e337b4a9d8c0c50b24ec18d4050b2f85872ae9abbb79073457990a7a3"
+  },
+  {
+    "name": "changed_model",
+    "expected_native_pass": false,
+    "actual_native_pass": false,
+    "actual_pin_nets": {
+      "m7": {
+        "d": "vout",
+        "g": "net3",
+        "s": "vdd",
+        "b": "vdd"
+      },
+      "c0": {
+        "p": "net3",
+        "n": "net2"
+      },
+      "r0": {
+        "p": "net2",
+        "n": "vout"
+      }
+    },
+    "checks": {
+      "drawing": "failed",
+      "native": "passed",
+      "native_artifact": "passed",
+      "legacy_graph": "failed",
+      "structure": "failed",
+      "name_bound": "passed",
+      "pin_fidelity": "failed",
+      "ports": "passed"
+    },
+    "physical_wire_geometry_unchanged": true,
+    "sha256": "d822a9c8a66427122766401f8622f3daaf32926891af921907df3205b15886d4"
+  }
+]

@@ -486,7 +486,292 @@ def topology_supplies(c) -> list:
     return sorted(out)
 
 
-def rule_intent(ctx, conventions: str = "r4") -> Intent:
+def _undeclared_terminal_stage(ctx, rails, report):
+    """A105: infer only the demonstrated mirror-fed-latch terminal stage, for layout.
+
+    Every call reads current incidences and stage membership; this evidence is never
+    an interface declaration or a cached authorization to change another circuit.
+    """
+    c, h = ctx.c, ctx.h
+
+    def decline(reason):
+        report["decline_reason"] = reason
+        return None
+
+    interface = c.interface
+    if (c.dialect is None or interface.source != "inferred" or interface.ports or c.ports
+            or c.meta.get("value_types") != "canon"):
+        return decline("requires_r3_inferred_empty_interface")
+    on = {}
+    for d in c.devices:
+        for role, net in d.pins.items():
+            on.setdefault(net, []).append((d, role))
+
+    def incidences(net):
+        return [{"device": d.name, "kind": d.kind, "role": r}
+                for d, r in sorted(on[net], key=lambda x: (x[0].name, x[1]))]
+
+    candidates = []
+    for net, pins in sorted(on.items()):
+        if net in rails or len(pins) != 2 or {d.kind for d, _ in pins} != {"nmos", "pmos"}:
+            continue
+        if any(r != "d" or not {"d", "g", "s", "b"} <= set(d.pins) for d, r in pins):
+            continue
+        devs = {d.kind: d for d, _ in pins}
+        n, p = devs["nmos"], devs["pmos"]
+        if (not n.pins.get("g") or n.pins["g"] != p.pins["g"]
+                or n.pins["s"] not in ctx.rm.ground or p.pins["s"] not in ctx.rm.supply
+                or n.pins["s"] in ctx.rm.supply or p.pins["s"] in ctx.rm.ground
+                or n.pins["s"] == p.pins["s"]):
+            continue
+        candidates.append((net, n, p))
+    report["output_candidates"] = [{"net": net, "incidences": incidences(net)}
+                                   for net, _, _ in candidates]
+    if len(candidates) != 1:
+        return decline("requires_unique_terminal_cmos_output")
+    output, n, p = candidates[0]
+    stages = {h.stage_of.get(d.name) for d in (n, p)}
+    if len(stages) != 1 or None in stages:
+        return decline("output_devices_not_one_stage")
+    terminal = stages.pop()
+    if h.units[terminal].role in ("input", "bias", "reference", "aux"):
+        return decline("terminal_stage_is_not_downstream_core")
+    core = [s for s in h.stage_ids if h.units[s].role not in ("bias", "reference", "aux")]
+    evidence = {}
+    mos = [ctx.by[x] for x in h.units[terminal].devices if ctx.by[x].kind in ("nmos", "pmos")]
+    for i, a in enumerate(mos):
+        for b in mos[i + 1:]:
+            gates = {a.pins.get("g"), b.pins.get("g")}
+            if (a.kind != b.kind or a.pins.get("s") != b.pins.get("s")
+                    or a.pins.get("s") in rails or None in gates or len(gates) != 2):
+                continue
+            driven_by = [{h.stage_of.get(d.name) for d, r in on[g] if d.kind in ("nmos", "pmos")
+                          and r in ("d", "s")} for g in gates]
+            if any(len(ss) != 1 or None in ss or terminal in ss for ss in driven_by):
+                continue
+            if driven_by[0] != driven_by[1]:
+                continue
+            latch = next(iter(driven_by[0]))
+            drivers = [s for s in core if s not in (terminal, latch)
+                       and latch_fed_by_mirrors(ctx, latch, s, rails) == (latch, s)]
+            if len(drivers) == 1:
+                key = (latch, drivers[0], tuple(sorted(gates)))
+                evidence.setdefault(key, []).append(sorted([a.name, b.name]))
+    if len(evidence) != 1:
+        return decline("requires_unique_input_pair_from_mirror_fed_latch")
+    (latch, driver, cuts), input_pairs = next(iter(evidence.items()))
+    far = set(h.units[terminal].devices)
+    terminal_nets = {net for d in far for net in ctx.by[d].pins.values()} - rails
+    # Compensation passives can live in hierarchy relations rather than a stage.
+    # Their real incidences must not disappear through a stage_of lookup.
+    if any(d.name not in h.stage_of for net in terminal_nets for d, _ in on[net]):
+        return decline("unclassified_terminal_stage_incidence")
+    shared = {net for net, pins in on.items() if net not in rails
+              and any(d.name in far for d, _ in pins)
+              and any(h.stage_of.get(d.name) in core and d.name not in far for d, _ in pins)}
+    if shared != set(cuts):
+        return decline("additional_core_interstage_connection")
+    for net in cuts:
+        for d, role in on[net]:
+            # The receiving stage reads these nets; all other incidences belong
+            # to the proven latch. This also rejects reverse or unknown links.
+            if (d.kind not in ("nmos", "pmos") or
+                    (d.name in far and role != "g") or
+                    (d.name not in far and (h.stage_of.get(d.name) != latch or role not in ("d", "s", "g")))):
+                return decline("unsupported_or_reverse_cut_incidence")
+    report.update(output=output, output_gate=n.pins["g"],
+                  output_devices={"nmos": n.name, "pmos": p.name},
+                  rails={"high": p.pins["s"], "low": n.pins["s"]},
+                  stages={"terminal": terminal, "latch": latch, "driver": driver},
+                  stage_devices={s: sorted(h.units[s].devices) for s in (terminal, latch, driver)},
+                  input_pairs=input_pairs, cuts={net: incidences(net) for net in cuts},
+                  source_context=[{"device": d.name, "kind": d.kind, "pins": dict(d.pins),
+                                   "model": str(d.model), "params": {k: str(v) for k, v in d.params.items()}}
+                                  for d in sorted(c.devices, key=lambda d: d.name)])
+    return output, terminal, frozenset(cuts)
+
+
+def _single_ended_gain_stage(ctx, roles, rails, report, *, complete_core=False):
+    """A106: a declared, mirror-loaded common-source stage with explicit compensation."""
+    c, h = ctx.c, ctx.h
+
+    def decline(reason):
+        report["decline_reason"] = reason
+        return None
+
+    if (c.dialect is None or c.meta.get("value_types") != "canon"
+            or c.interface.source != "declared"):
+        return decline("requires_r3_declared_interface")
+    formal = {p.name for p in c.interface.ports}
+    outs = sorted(n for n in formal - rails if roles.get(n) == "signal_out")
+    if len(outs) != 1:
+        return decline("requires_one_declared_signal_output")
+    on = {}
+    for d in c.devices:
+        for role, net in d.pins.items():
+            on.setdefault(net, []).append((d, role))
+
+    def incidences(net):
+        return [{"device": d.name, "kind": d.kind, "role": r}
+                for d, r in sorted(on.get(net, []), key=lambda x: (x[0].name, x[1]))]
+
+    inputs = {n for n in formal - rails if on.get(n)
+              and all(d.kind in ("nmos", "pmos") and r == "g" for d, r in on[n])}
+    if len(inputs) != 2:
+        return decline("requires_two_read_only_formal_inputs")
+    pairs = []
+    mos = [d for d in c.devices if d.kind in ("nmos", "pmos")]
+    for i, a in enumerate(mos):
+        for b in mos[i + 1:]:
+            stage = h.stage_of.get(a.name)
+            if (stage is not None and stage == h.stage_of.get(b.name) and a.kind == b.kind
+                    and a.pins.get("s") is not None and a.pins["s"] == b.pins.get("s")
+                    and a.pins["s"] not in rails
+                    and {a.pins.get("g"), b.pins.get("g")} == inputs):
+                pairs.append((stage, a, b))
+    if len(pairs) != 1:
+        return decline("requires_unique_formal_input_pair")
+    driver, a, b = pairs[0]
+    output = outs[0]
+    active = [(d, r) for d, r in on.get(output, []) if d.kind not in ("cap", "res")]
+    if (len(active) != 2 or {d.kind for d, _ in active} != {"nmos", "pmos"}
+            or any(r != "d" or not {"d", "g", "s", "b"} <= set(d.pins) for d, r in active)):
+        return decline("requires_complementary_output_drains_only")
+    devices = {d.kind: d for d, _ in active}
+    n, p = devices["nmos"], devices["pmos"]
+    stage = h.stage_of.get(n.name)
+    if (stage is None or stage != h.stage_of.get(p.name) or stage == driver
+            or h.units[stage].role in ("input", "bias", "reference", "aux")
+            or n.pins["g"] == p.pins["g"]
+            or n.pins["s"] not in ctx.rm.ground or n.pins["s"] in ctx.rm.supply
+            or p.pins["s"] not in ctx.rm.supply or p.pins["s"] in ctx.rm.ground):
+        return decline("requires_distinct_gate_rail_fed_output_stage")
+    assignments = []
+    for load, gain in ((n, p), (p, n)):
+        refs = [d for d in mos if h.stage_of.get(d.name) != stage and d.kind == load.kind
+                and d.pins.get("d") == d.pins.get("g") == load.pins["g"]
+                and d.pins.get("s") == load.pins["s"] and d.pins.get("b") == load.pins["b"]]
+        driven = {h.stage_of.get(d.name) for d, r in on.get(gain.pins["g"], [])
+                  if d.kind in ("nmos", "pmos") and r in ("d", "s")}
+        if len(refs) == 1 and driven == {driver} and any(
+                r == "d" and h.stage_of.get(d.name) == driver for d, r in on[gain.pins["g"]]):
+            assignments.append((load, gain, refs[0]))
+    if len(assignments) != 1:
+        return decline("requires_unique_demonstrated_mirror_load_and_gain_driver")
+    load, gain, reference = assignments[0]
+    driver_net, bias_net = gain.pins["g"], load.pins["g"]
+    paths = []
+    passives = [d for d in c.devices if d.kind in ("cap", "res") and set(d.pins) == {"p", "n"}]
+    for first in passives:
+        ends = set(first.pins.values())
+        if driver_net not in ends or len(ends) != 2:
+            continue
+        middle = next(iter(ends - {driver_net}))
+        if middle == output and first.kind == "cap":
+            paths.append(([first], None))
+        elif middle not in formal | rails and len(on[middle]) == 2:
+            for second in passives:
+                if ({first.kind, second.kind} == {"cap", "res"}
+                        and set(second.pins.values()) == {middle, output}
+                        and {d.name for d, _ in on[middle]} == {first.name, second.name}):
+                    paths.append(([first, second], middle))
+    if len(paths) != 1:
+        return decline("requires_unique_explicit_compensation_path")
+    path, middle = paths[0]
+    path_names = {d.name for d in path}
+    if complete_core:
+        core = {name for name in h.units[stage].devices if ctx.by[name].kind != "cap"}
+        explained = {gain.name, load.name} | {d.name for d in path
+                                             if d.kind == "res" and h.stage_of.get(d.name) == stage}
+        if core != explained:
+            return decline("requires_complete_output_stage_core")
+    for net in {driver_net, output}:
+        for d, r in on[net]:
+            if d.name in path_names:
+                continue
+            if net == output and (d.name not in {n.name, p.name} or r != "d"):
+                return decline("extra_output_incidence")
+            if net == driver_net and not (
+                    (d.name == gain.name and r == "g") or
+                    (d.kind in ("nmos", "pmos") and h.stage_of.get(d.name) == driver and r in ("d", "g"))):
+                return decline("unsupported_driver_node_incidence")
+    for d, r in on[bias_net]:
+        if (d.kind != load.kind or d.pins.get("s") != load.pins["s"]
+                or d.pins.get("b") != load.pins["b"] or r not in ("g", "d")
+                or (r == "d" and d.name != reference.name)):
+            return decline("unsupported_mirror_bias_incidence")
+    far = set(h.units[stage].devices)
+    terminal_nets = {net for name in far for net in ctx.by[name].pins.values()} - rails
+    allowed = {driver_net, bias_net, output} | ({middle} if middle else set())
+    for net in terminal_nets:
+        if net not in allowed and any(d.name not in far for d, _ in on[net]):
+            return decline("unclassified_output_stage_connection")
+        for d, _ in on[net]:
+            if d.name not in h.stage_of and d.name not in path_names:
+                return decline("unclassified_output_stage_incidence")
+    report.update(output=output, output_incidences=incidences(output),
+                  input_pair=sorted([a.name, b.name]), inputs=sorted(inputs),
+                  gain=gain.name, load=load.name, reference=reference.name,
+                  driver_node=driver_net, bias_node=bias_net,
+                  stages={"output": stage, "driver": driver},
+                  stage_devices={s: sorted(h.units[s].devices) for s in (stage, driver)},
+                  compensation={"devices": [{"device": d.name, "kind": d.kind,
+                                            "pins": dict(d.pins), "params": {k: str(v) for k, v in d.params.items()}}
+                                           for d in path], "intermediate": middle},
+                  device_roles={d.name: {"pins": dict(d.pins), "model": str(d.model),
+                                         "params": {k: str(v) for k, v in d.params.items()}}
+                                for d in (gain, load, reference)})
+    return stage, driver
+
+
+def _rule_port_roles(c, rm):
+    """The same port-role view for final intent and the read-only raw-stage proof."""
+    from n2s.recognize_legacy import classify_port
+    roles = {}
+    for n in [p.name for p in c.interface.ports] or sorted(c.nets()):
+        if n in rm.supply:
+            roles[n] = "supply"
+        elif n in rm.ground:
+            roles[n] = "ground"
+        else:
+            roles[n] = {"clk": "clock", "out": "signal_out", "in": "signal_in", "bias": "bias"}.get(
+                classify_port(n), "other")
+    return roles
+
+
+def complete_gain_stage_keep(c, rm, report, *, glyph_out=False):
+    """A108: prove an existing raw block, without splitting or changing source stages."""
+    from types import SimpleNamespace
+    blocks = rm.res["stages"]["blocks"]
+    by = {d.name: d for d in c.devices}
+    units, stage_of = {}, {}
+    for i, block in enumerate(blocks):
+        sid = f"raw_{i}"
+        devices = tuple(sorted(block["devices"]))
+        if any(name not in by or name in stage_of for name in devices):
+            report["decline_reason"] = "invalid_or_overlapping_raw_stage_membership"
+            return ()
+        units[sid] = SimpleNamespace(devices=devices, role=block["role"])
+        stage_of.update({name: sid for name in devices})
+    raw = SimpleNamespace(c=c, rm=rm, by=by, h=SimpleNamespace(units=units, stage_of=stage_of))
+    rails = set(rm.supply) | set(rm.ground)
+    it = Intent(port_roles=_rule_port_roles(c, rm))
+    _refine_roles_r5(c, it, rails, glyph_out=glyph_out)
+    evidence = {}
+    anchor = _single_ended_gain_stage(raw, it.port_roles, rails, evidence, complete_core=True)
+    report["raw_blocks"] = [{"role": u.role, "devices": list(u.devices)} for u in units.values()]
+    report["proof"] = evidence
+    if not anchor:
+        report["decline_reason"] = evidence["decline_reason"]
+        return ()
+    stage, _ = anchor
+    core = frozenset(name for name in units[stage].devices if by[name].kind != "cap")
+    report.update(keep_core=sorted(core), raw_output_members=list(units[stage].devices))
+    return (core,)
+
+
+def rule_intent(ctx, conventions: str = "r4", *, infer_undeclared_terminal_stage=False,
+                single_ended_gain_stage=False) -> Intent:
     """LLM-free intent from the production analysis context (probe.m3.context.Ctx):
     rails = RoleMap; port roles from names (round-2 port regex); groups = I6 stages; pairs = the default PairSet;
     axis groups = stages holding pairs that share a non-rail net (union-find); vertical relations inside an axis group
@@ -497,14 +782,7 @@ def rule_intent(ctx, conventions: str = "r4") -> Intent:
     rails = set(ctx.rm.supply) | set(ctx.rm.ground)
     it = Intent(source="rules", supply=sorted(ctx.rm.supply), ground=sorted(ctx.rm.ground))
     ports = [p.name for p in getattr(c.interface, "ports", []) or []] or sorted(c.nets())
-    for n in ports:
-        if n in ctx.rm.supply:
-            it.port_roles[n] = "supply"
-        elif n in ctx.rm.ground:
-            it.port_roles[n] = "ground"
-        else:
-            k = classify_port(n)
-            it.port_roles[n] = {"clk": "clock", "out": "signal_out", "in": "signal_in", "bias": "bias"}.get(k, "other")
+    it.port_roles = _rule_port_roles(c, ctx.rm)
     for sid in h.stage_ids:
         u = h.units[sid]
         it.groups.append({"id": sid, "name": u.role, "devices": list(u.devices)})
@@ -569,11 +847,22 @@ def rule_intent(ctx, conventions: str = "r4") -> Intent:
             flow_up = pol == {"nmos"}
     rank = {"input": 0, "gain": 1, "output": 2}
     side_out = []
+    terminal_anchor = None
+    if infer_undeclared_terminal_stage:
+        report = {"requested": True, "applied": False, "layout_only": True, "decline_reason": None}
+        ctx._r7_terminal_stage_report = report
+        if (conventions == "r5" and getattr(ctx, "_r7_latchside", False)
+                and getattr(ctx, "_r7_sidesplit", False)):
+            terminal_anchor = _undeclared_terminal_stage(ctx, rails, report)
+        else:
+            report["decline_reason"] = "requires_r5_latchside_sidesplit"
     if conventions == "r5":
         # review 2 (official drawings): a stage that ends in the ONE single-ended output is drawn to the right of the
         # differential stages that drive it (two-stage amplifiers, the unclocked comparator), not stacked on their
         # axis; a stage with differential outputs (a latch) stays on the shared axis (DTSA, high-speed comparator)
         outs = [n for n in ports if classify_port(n) == "out" and n not in rails]
+        if terminal_anchor:
+            outs = [terminal_anchor[0]]
         if len(outs) == 1:
             drv = {h.stage_of.get(d.name) for d in c.devices if outs[0] in (d.pins.get("d"), d.pins.get("s"))} - {None}
             def own_input_pair(st, others):
@@ -594,6 +883,11 @@ def rule_intent(ctx, conventions: str = "r4") -> Intent:
                     ag.remove(so[0])
                     side_out.append(so[0])
             it.axis_groups = [ag for ag in it.axis_groups if ag] + [[x] for x in side_out]
+            if terminal_anchor and terminal_anchor[1] in side_out:
+                report["applied"] = True
+            elif terminal_anchor:
+                report["decline_reason"] = "terminal_stage_not_in_existing_side_out_axis"
+                terminal_anchor = None
     def buffer_stage(st):
         """round 5 (review 2): a stage made only of CMOS inverters (complementary MOS sharing gate and drain), two or
         more: per-half output buffers. The official drawings put each beside its half (left / right edge, at the
@@ -658,6 +952,30 @@ def rule_intent(ctx, conventions: str = "r4") -> Intent:
     sig_out = sorted(n for n, r in it.port_roles.items() if r == "signal_out")
     if conventions == "r5":
         _refine_roles_r5(c, it, rails, glyph_out=getattr(ctx, "_r7_glyphio", False))   # round 7 (flag glyphio)
+    if single_ended_gain_stage:
+        gain_report = {"requested": True, "applied": False, "layout_only": True, "decline_reason": None}
+        ctx._r7_gain_stage_report = gain_report
+        preservation = getattr(ctx, "_r7_complete_gain_stage_report", None)
+        gain_anchor = _single_ended_gain_stage(
+            ctx, it.port_roles, rails, gain_report,
+            complete_core=bool(preservation and preservation["applied"])) if conventions == "r5" else None
+        if gain_anchor and preservation and preservation["applied"]:
+            actual = sorted(h.units[gain_anchor[0]].devices)
+            if actual != preservation["raw_output_members"]:
+                gain_report["decline_reason"] = "preserved_output_members_changed"
+                gain_anchor = None
+        if conventions != "r5":
+            gain_report["decline_reason"] = "requires_r5"
+        if gain_anchor:
+            output_stage, driver_stage = gain_anchor
+            if not any(output_stage in ag for ag in it.axis_groups):
+                it.axis_groups.append([output_stage])
+            relation = [output_stage, "right_of", driver_stage]
+            if relation not in it.relations:
+                it.relations.append(relation)
+            ctx._r7_side_stages = list(dict.fromkeys(list(getattr(ctx, "_r7_side_stages", [])) + [gain_anchor]))
+            gain_report["applied"] = True
+            it.repairs.append(f"a106: compensated common-source stage {output_stage} right of {driver_stage}")
     r5 = _port_sides_r5(c, it, rails) if conventions == "r5" else None
     if r5:
         it.port_sides.update(r5)
@@ -701,7 +1019,8 @@ def rule_intent(ctx, conventions: str = "r4") -> Intent:
             for s in h.stage_ids:
                 if s != so and s in core:
                     for n in nets_so & {n for d in h.units[s].devices for n in ctx.by[d].pins.values()}:
-                        if n not in it.port_roles and n not in it.label_nets:
+                        inferred_cut = terminal_anchor and so == terminal_anchor[1] and n in terminal_anchor[2]
+                        if (n not in it.port_roles or inferred_cut) and n not in it.label_nets:
                             joins[n] = far
         if joins:
             it.split_nets = sorted(set(it.split_nets) | set(joins))

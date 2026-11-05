@@ -228,10 +228,12 @@ def _move_bias_copies(c, rm, blocks, kmax):
 
 
 def build_hierarchy(c, rm, rank, kmax=K_MAX, tmin=T_MIN, gate_nets=False, bias_chains=False,
-                    bias_copies=False) -> Hierarchy:
+                    bias_copies=False, complete_gain_keep=()) -> Hierarchy:
     from ._vendor.common_I6r import refine_blocks
     # round 7 (flag biaschain): bias diode chains are complete blocks (never merged into an amplifier stage)
     keep = bias_diode_chains(c, rm.res) if bias_chains else ()
+    if complete_gain_keep:
+        keep = tuple(keep) + tuple(complete_gain_keep)
     blocks, loose = refine_blocks(c, rm.res, kmax=kmax, tmin=tmin, keep=keep)
     if bias_copies:                           # round 7 (flag biascopy): a bias mirror's copy feeding a diode generator
         blocks = _move_bias_copies(c, rm, blocks, kmax)

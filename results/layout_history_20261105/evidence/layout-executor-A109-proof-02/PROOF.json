@@ -1,0 +1,259 @@
+{
+  "status": "qualified_development_result_pending_independent_review",
+  "artifact": "/workspace/n2s-cloud/continuation/layout-executor-A109-pilot-01/output/cdb_tb_single_ended_ota_testbench_2s_ota/schematic.drawio",
+  "artifact_sha256": "cf06a8449cc9fc156c868fbc5604d9091b382d954816f0c8b176494a4728a7ae",
+  "source_and_code_unchanged": true,
+  "device_count": 10,
+  "role_count": 36,
+  "formal_ports": [
+    "vp",
+    "vn",
+    "vout",
+    "vdd",
+    "vss",
+    "ibias"
+  ],
+  "native_required_gate": true,
+  "stage_regions": {
+    "driver": [
+      80.0,
+      80.0,
+      480.0,
+      500.0
+    ],
+    "output_active": [
+      880.0,
+      80.0,
+      920.0,
+      500.0
+    ]
+  },
+  "output_strictly_right": true,
+  "vertical_overlap": true,
+  "physical_compensation_devices": {
+    "c0": {
+      "symbol": "cap_h",
+      "bbox": [
+        570.0,
+        100.0,
+        630.0,
+        120.0
+      ],
+      "flipH": false,
+      "flipV": false,
+      "pins": {
+        "p": {
+          "xy": [
+            570.0,
+            110.0
+          ],
+          "source_role": "p",
+          "net": "net3"
+        },
+        "n": {
+          "xy": [
+            630.0,
+            110.0
+          ],
+          "source_role": "n",
+          "net": "net2"
+        }
+      }
+    },
+    "r0": {
+      "symbol": "res_h",
+      "bbox": [
+        730.0,
+        100.0,
+        790.0,
+        120.0
+      ],
+      "flipH": false,
+      "flipV": false,
+      "pins": {
+        "p": {
+          "xy": [
+            730.0,
+            110.0
+          ],
+          "source_role": "p",
+          "net": "net2"
+        },
+        "n": {
+          "xy": [
+            790.0,
+            110.0
+          ],
+          "source_role": "n",
+          "net": "vout"
+        }
+      }
+    }
+  },
+  "horizontal_source_order_and_direct_net2": true,
+  "actual_crossings": [
+    {
+      "point": [
+        850.0,
+        140.0
+      ],
+      "nets": [
+        "vout",
+        "net3"
+      ],
+      "junction_dot_present": false
+    }
+  ],
+  "crossing_breakdown": {
+    "crossings_diffnet": 1,
+    "crossings_same_net": 0,
+    "crossings_rail": 0,
+    "netless_wires": 0
+  },
+  "actual_metrics": {
+    "X": 1,
+    "Lw": 0,
+    "J": 1,
+    "Jp": 1,
+    "G_nr": 0,
+    "B": 16,
+    "WL": 4620.0,
+    "area": 940900,
+    "hard": 0,
+    "sym_overlap": 0,
+    "wire_through": 0,
+    "K": 1,
+    "S": 9.7609,
+    "verified": true,
+    "rung": 0,
+    "n_labels": 0,
+    "label_nets": [],
+    "label_rollbacks": [],
+    "visible_full": true,
+    "visual_severe": 0,
+    "visual_warnings": 0,
+    "draw_hash": "82ed09d69c2c9fac",
+    "requested_label_nets": [],
+    "realization_label_nets": [],
+    "realization_attempts": [
+      {
+        "attempt_index": 0,
+        "rung": 0,
+        "pitch": [
+          160,
+          140
+        ],
+        "rail_labels": false,
+        "verified": true,
+        "fallback_kind": "wire_routing",
+        "repair_kind": null,
+        "requested_label_nets": [],
+        "attempt_label_nets": [],
+        "realization_label_nets": [],
+        "singleton_named_nets": [],
+        "rejection_issues": [],
+        "route_failed_nets": [],
+        "route_stats": {
+          "n_nets": 8,
+          "initial_crossings": 1,
+          "initial_failed": 0,
+          "round_crossings": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "round_failed": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "best_round": 0,
+          "final_crossings": 1,
+          "final_failed": 0
+        }
+      }
+    ],
+    "selected_realization_attempt": 0,
+    "fallback_kind": "wire_routing",
+    "readback_emitted_label_counts": {},
+    "singleton_named_nets": [],
+    "float_rails": 0
+  },
+  "actual_readability": {
+    "crossings": 1,
+    "collinear_overlaps": 0,
+    "bends": 16,
+    "oblique_segments": 0,
+    "wirelength": 4620.0,
+    "wirelength_per_dev": 462.0,
+    "area_per_dev": 94090.0,
+    "aspect": 1.0,
+    "symbol_overlaps": 0,
+    "wire_through_symbol": 0,
+    "n_labels": 3,
+    "n_dots": 12,
+    "crossings_diffnet": 1,
+    "crossings_same_net": 0,
+    "crossings_rail": 0,
+    "netless_wires": 0
+  },
+  "body_bbox": [
+    80.0,
+    80.0,
+    920.0,
+    500.0
+  ],
+  "body_aspect": 2.0,
+  "full_bbox": [
+    0.0,
+    40.0,
+    970.0,
+    1010.0
+  ],
+  "full_aspect": 1.0,
+  "budget": {
+    "n_unique": 4,
+    "n_attempts": 25,
+    "wall": 6.96,
+    "budget_status": "target_reached",
+    "selected_idx": 3
+  },
+  "source_hash": "45f3d6619ba4d4349333b57a06e6f34aafef6d828684914e77e7833a842b0f31",
+  "normalized_sha256": "30e770b92c94630b25deead68d949994995bd8a4871777f5f82192c8ccde2007",
+  "presentation": {
+    "status": "passed",
+    "reverified": true,
+    "visible_full": true,
+    "node_names": {
+      "placed": {
+        "net2": "netname_0"
+      },
+      "unplaced": [],
+      "skipped_named": 9
+    },
+    "png_size": [
+      2200,
+      2155
+    ]
+  },
+  "receipt_correction": "proof01 assumed readback Inst.pin_map populated; canonical cap/res roles are identity when empty. Fresh proof02 uses actual saved symbol p/n pins and physical coordinates, no artifact or production edits.",
+  "audit_timing": "independent source audit finishing concurrently with registered pilot, not a completed pre-run audit",
+  "baseline_tradeoff": {
+    "A106": {
+      "X": 0,
+      "B": 27,
+      "WL": 4110,
+      "area": 782000
+    },
+    "A109": {
+      "X": 1,
+      "B": 16,
+      "WL": 4620.0,
+      "area": 940900
+    },
+    "qualification": "one new non-junction signal crossing and greater width/wire length; horizontal bridge and lower bends do not erase this tradeoff"
+  },
+  "historical_delivery_replaced": false
+}

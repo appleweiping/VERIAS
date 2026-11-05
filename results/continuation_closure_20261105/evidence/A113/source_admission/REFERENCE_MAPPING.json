@@ -1,0 +1,148 @@
+{
+  "created_utc": "2026-11-05T00:04:38.716387+00:00",
+  "actual_images_viewed": [
+    "AG01 Book/Cadence",
+    "AG02 Book/Cadence",
+    "SG01 PNG",
+    "SG09 PNG",
+    "CI2N01 PNG",
+    "CI2N08 PNG"
+  ],
+  "AG01": {
+    "primary": "Book847 six-BJT core",
+    "book_device_map": {
+      "Q0": "T1",
+      "Q1": "T2",
+      "Q4": "T3",
+      "Q5": "T4",
+      "Q2": "T5",
+      "Q3": "T6"
+    },
+    "cadence_device_map": "Q0..Q5 exact labels",
+    "source_only": [
+      "explicit fourth substrate 0 for every BJT; image does not separately show it"
+    ],
+    "image_only": [
+      "IBIAS current source in Book; absent source deck"
+    ],
+    "scope": "all six source devices match; Book is abstracted core with image-only bias excitation, no full seven-device Book/source equality",
+    "ports": "VDD~VCC,VSS~VEE,VIN1~vi1,VIN2~vi2,VOUT1~vo,IB1~T6 collector/base bias node",
+    "models": "npn/pnp tokens only; no model definitions/area values supplied"
+  },
+  "AG02": {
+    "primary": "Book1051 original comparator figure",
+    "book_device_map": {
+      "M0": "M8",
+      "M1": "M6",
+      "M2": "M7",
+      "M3": "M5",
+      "M4": "M4",
+      "M5": "M3",
+      "M6": "M1",
+      "M7": "M2",
+      "M8": "M17",
+      "M9": "M15",
+      "M10": "M16",
+      "M11": "M13",
+      "M12": "M14",
+      "M13": "M9",
+      "M14": "M10",
+      "M15": "M11",
+      "M16": "M12"
+    },
+    "cadence_device_map": "M0..M16 exact labels",
+    "ports": "VIN1=Vin+,VIN2=Vin-,VOUT2=Out-,VOUT1=Out+,VCLK1=clkb1,VCLK2=clk,VCLK3=clkb2,VSS=ground,VDD=Vdd",
+    "source_only": [
+      "explicit bulk pins present in source; not separately observable in Book"
+    ],
+    "image_only": [],
+    "scope": "all17MOS mapped in each view; numbering differs between Book and re-entry",
+    "publication_citation": "A. Khorami and M. Sharifkhani, \"A Low-Power High-Speed Comparator for Precise Applications,\" in IEEE Transactions on Very Large Scale Integration (VLSI) Systems, vol. 26, no. 10, pp. 2038-2049, Oct. 2018, doi: 10.1109/TVLSI.2018.2833037. keywords: {Latches;Delays;Power demand;Capacitors;MOSFET;Clocks;Dynamic comparator;high speed;low-offset comparator;low power;two-stage comparator},"
+  },
+  "SG01": {
+    "primary": "SGAnalog eeg_lna_top.png",
+    "top_map": {
+      "XCIN_P": "CIN_P",
+      "XCIN_N": "CIN_N",
+      "XCFB": "CFB",
+      "X_OTA": "x_ota",
+      "X_RPSEUDO_P": "x_rpseudo_p",
+      "X_RPSEUDO_FB": "x_rpseudo_fb",
+      "X_BIAS": "x_bias"
+    },
+    "flat_to_child_rule": "Named source suffix preserves child instance path; X_OTA=5 MOS, each X_RPSEUDO=2 MOS, X_BIAS=2 MOS; all three top capacitors literal",
+    "scope": "7 top displayed blocks/devices;14 flat leaves. Top image alone cannot prove child transistor placement/readability; original child SCH resources preserved",
+    "child_raster_at_exact_pinned_tree": "No matching child PNG/SVG/PDF/JPG in metadata tree; no synthetic replacement created",
+    "value_warning": "Displayed capacitor C labels are derived symbol estimates; preserve W/L/MF and explicit M tokens, do not replace with inferred scalar C"
+  },
+  "SG09": {
+    "primary": "SGAnalog tb_dac_drive.png",
+    "top_map": {
+      "V1": "V1",
+      "V2": "V2",
+      "V3": "V3",
+      "X1": "x1 dac_drive"
+    },
+    "flat_map": "XM8_X1/7/11/9/10/12/1/2/3/4 -> original dac_drive.sch same M labels; ten child MOS leaves",
+    "scope": "4 top displayed devices/blocks plus code annotations;13 flat leaves. Flat L requires original child SCH view, not top image alone",
+    "original_credit": "dac_drive.sch title literal author=\"Sylvain Munaut\"; do not claim new independent authorship from mirror repository",
+    "child_raster_at_exact_pinned_tree": "No matching child PNG/SVG/PDF/JPG found",
+    "native_pin_warning": "dac_drive.sym B5 declaration order VAPWR,VDPWR,ctrl,out,VGND; sim_pinnumber attrs 3/2/4/(absent)/1 also preserved. Do not silently renumber by sim_pinnumber or declare native equality without extraction."
+  },
+  "CI2N01": {
+    "primary": "validation/images/012.png",
+    "json_row_map": {
+      "0": "lower R2 from noninverting input to ground",
+      "1": "lower R1 from V2 to noninverting input",
+      "2": "upper feedback R2 from output to inverting input",
+      "3": "upper input R1 from V1 to inverting input",
+      "4": "single amplifier InN/InP/Out only"
+    },
+    "scope": "all5 JSON components and11 named ports match limited source; image amplifier supply rails ±Vsat not represented in JSON",
+    "unknown": [
+      "values",
+      "model identity",
+      "amplifier internal definition",
+      "supply pins/rails in oracle",
+      "numeric bench",
+      "original publication rights/provenance"
+    ]
+  },
+  "CI2N08": {
+    "primary": "validation/images/080.png",
+    "json_row_map": {
+      "0": "right PMOS M12",
+      "1": "PMOS M9",
+      "2": "PMOS M8",
+      "3": "PMOS M4",
+      "4": "PMOS M3",
+      "5": "top center NMOS M12",
+      "6": "NMOS M2",
+      "7": "NMOS M1",
+      "8": "NMOS Mc",
+      "9": "bottom right NMOS M13",
+      "10": "NMOS M11",
+      "11": "center NMOS M13",
+      "12": "NMOS M10",
+      "13": "NMOS M5",
+      "14": "NMOS MBias",
+      "15": "Cc",
+      "16": "CL"
+    },
+    "scope": "17 JSON components,49 named ports; repeated image M12/M13 labels disambiguated by connectivity; explicit named D/G/S only",
+    "unknown": [
+      "bulk",
+      "models",
+      "W/L/nf/m",
+      "capacitor values",
+      "numeric bench",
+      "original publication family"
+    ],
+    "bias_note": "Preserve JSON iref drain and net7 gate separately; do not add a diode tie or bias source from circuit expectation. Image alone cannot resolve invisible numerical/bulk facts."
+  },
+  "MICK": {
+    "primary": "Original author ASC native schematics; no separate raster in approved frame",
+    "device_map": "Same instance names in exact ASC; ordered static interface is separate official IV proof",
+    "scope": "All native symbols and bench text retained; no native renderer/extractor executed. Source-view identity is original ASC, future PPT official raster still needs honest rendering/inspection, not counted as delivered."
+  }
+}

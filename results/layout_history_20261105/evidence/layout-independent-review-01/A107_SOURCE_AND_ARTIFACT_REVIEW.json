@@ -1,0 +1,50 @@
+{
+  "scope": "A107 explicit obstacle-edge caption fallback and exact original A105 text-offset derivative only; excludes A108 intent/stage changes.",
+  "undeclared": [],
+  "stale_rows": [],
+  "semantic_undeclared": 0,
+  "source_sweep_verdict": "clean",
+  "artifact_verdict": "failed_pixel_clearance",
+  "review_positive": false,
+  "reported_actual_reviewer_model": null,
+  "requested_reviewer_model": "gpt-6.1-sol",
+  "requested_reviewer_effort": "xhigh",
+  "review_independence": "same-family",
+  "acceptance_status": "provisional",
+  "mechanical_checks": {
+    "independent_focused_tests": "16 passed in0.71s",
+    "parent_sha256": "4b9ff54b90f2c39cc164ecf14f536a0d39581ed77b5601fe21d1e16d0ce9d3bf",
+    "derivative_sha256": "1d59da39ef36553c0387474c6c12a3742e222391430d5cf635e6f6e55142df17",
+    "exact_xml_change": "Only dev_M8/dev_M10 n2s_label_dx/dy and their actual writer offset point x/y differ. Every other tree node/attribute/string/geometry/context is exact.",
+    "fresh_saved_and_native": "Passed22devices88orderedroles/fullattrs/actualphysicalinstances/namebound; source formal status remains not_declared; actual five typed/native terminals match.",
+    "automatic_scene": "Zero severe/zero warnings; saved certificate and public reverify pass.",
+    "actual_negative_controls": "A colliding caption offset fails ordinary visible checking. Changed source value, model and physical pin reject saved/native fidelity; an actual native iopin downgraded to a label fails independently observed typed/native boundary.",
+    "parent_and_derivative_bytes_unchanged": true
+  },
+  "independent_pixel_findings": [
+    {
+      "cell": "dev_M8",
+      "finding": "Rightmost ink of actual attribute lines touches the owner source/channel vertical stroke at worldx1240; the native-resolution and enlarged rasters show the contact.",
+      "severity": "blocking_for_registered_ink_clearance"
+    },
+    {
+      "cell": "dev_M10",
+      "finding": "Leftmost ink of actual attribute lines touches the owner source/channel vertical stroke at worldx1400; the native-resolution and enlarged rasters show the contact.",
+      "severity": "blocking_for_registered_ink_clearance"
+    }
+  ],
+  "images_opened_directly": [
+    "caption-executor-A107-artifact-01/dev_M8_native.png",
+    "caption-executor-A107-artifact-01/dev_M8_enlarged.png",
+    "caption-executor-A107-artifact-01/dev_M10_native.png",
+    "caption-executor-A107-artifact-01/dev_M10_enlarged.png",
+    "caption-executor-A107-artifact-01/schematic_review.png"
+  ],
+  "disposition": "Preserve as a failed derivative. Mechanical box/native passes do not satisfy registered actual-ink clearance. No delivery adoption, checker waiver, new search or extra unregistered artifact attempt.",
+  "evidence": [
+    "a107_actual_source_capture/CAPTURE.json",
+    "a107_actual_replay/REVIEW.json",
+    "a107_actual_replay/native/report.json",
+    "a107_actual_replay/electrical_mutations/SUMMARY.json"
+  ]
+}

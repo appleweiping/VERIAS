@@ -1,0 +1,4330 @@
+{
+  "source": {
+    "name": "cdb_tb_single_ended_ota_testbench_2s_ota",
+    "devices": [
+      {
+        "name": "m6",
+        "kind": "nmos",
+        "pins": {
+          "d": "vout",
+          "g": "ibias",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": {
+          "kind": "id",
+          "text": "nch_lvt",
+          "value": null,
+          "scope": null,
+          "dialect": "spice"
+        },
+        "params": {
+          "l": {
+            "kind": "expr",
+            "text": "m6_l",
+            "value": "1.80E-7",
+            "scope": "<top>",
+            "dialect": "spice"
+          },
+          "w": {
+            "kind": "expr",
+            "text": "'m6_w*1'",
+            "value": "0.000001",
+            "scope": "<top>",
+            "dialect": "spice"
+          },
+          "m": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": "<top>",
+            "dialect": "spice"
+          },
+          "nf": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "m6"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "l": "m6_l",
+          "w": "'m6_w*1'",
+          "m": "1",
+          "nf": "1"
+        },
+        "param_scope": {
+          "l": "m6_l@<top>",
+          "w": "'m6_w*1'@<top>"
+        },
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "heuristic",
+        "dialect": "spice",
+        "src": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:33",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "m4",
+        "kind": "nmos",
+        "pins": {
+          "d": "ibias",
+          "g": "ibias",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": {
+          "kind": "id",
+          "text": "nch_lvt",
+          "value": null,
+          "scope": null,
+          "dialect": "spice"
+        },
+        "params": {
+          "l": {
+            "kind": "expr",
+            "text": "m4_l",
+            "value": "3.6E-7",
+            "scope": "<top>",
+            "dialect": "spice"
+          },
+          "w": {
+            "kind": "expr",
+            "text": "'m4_w*1'",
+            "value": "0.000014",
+            "scope": "<top>",
+            "dialect": "spice"
+          },
+          "m": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": "<top>",
+            "dialect": "spice"
+          },
+          "nf": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "m4"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "l": "m4_l",
+          "w": "'m4_w*1'",
+          "m": "1",
+          "nf": "1"
+        },
+        "param_scope": {
+          "l": "m4_l@<top>",
+          "w": "'m4_w*1'@<top>"
+        },
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "heuristic",
+        "dialect": "spice",
+        "src": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:34",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "m5",
+        "kind": "nmos",
+        "pins": {
+          "d": "net4",
+          "g": "ibias",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": {
+          "kind": "id",
+          "text": "nch_lvt",
+          "value": null,
+          "scope": null,
+          "dialect": "spice"
+        },
+        "params": {
+          "l": {
+            "kind": "expr",
+            "text": "m5_l",
+            "value": "3.6E-7",
+            "scope": "<top>",
+            "dialect": "spice"
+          },
+          "w": {
+            "kind": "expr",
+            "text": "'m5_w*1'",
+            "value": "0.0000105",
+            "scope": "<top>",
+            "dialect": "spice"
+          },
+          "m": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": "<top>",
+            "dialect": "spice"
+          },
+          "nf": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "m5"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "l": "m5_l",
+          "w": "'m5_w*1'",
+          "m": "1",
+          "nf": "1"
+        },
+        "param_scope": {
+          "l": "m5_l@<top>",
+          "w": "'m5_w*1'@<top>"
+        },
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "heuristic",
+        "dialect": "spice",
+        "src": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:35",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "m1",
+        "kind": "nmos",
+        "pins": {
+          "d": "net3",
+          "g": "vp",
+          "s": "net4",
+          "b": "net4"
+        },
+        "model": {
+          "kind": "id",
+          "text": "nch_lvt",
+          "value": null,
+          "scope": null,
+          "dialect": "spice"
+        },
+        "params": {
+          "l": {
+            "kind": "expr",
+            "text": "m1_l",
+            "value": "3E-7",
+            "scope": "<top>",
+            "dialect": "spice"
+          },
+          "w": {
+            "kind": "expr",
+            "text": "'m1_w*1'",
+            "value": "0.0000105",
+            "scope": "<top>",
+            "dialect": "spice"
+          },
+          "m": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": "<top>",
+            "dialect": "spice"
+          },
+          "nf": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "m1"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "l": "m1_l",
+          "w": "'m1_w*1'",
+          "m": "1",
+          "nf": "1"
+        },
+        "param_scope": {
+          "l": "m1_l@<top>",
+          "w": "'m1_w*1'@<top>"
+        },
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "heuristic",
+        "dialect": "spice",
+        "src": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:36",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "m0",
+        "kind": "nmos",
+        "pins": {
+          "d": "net1",
+          "g": "vn",
+          "s": "net4",
+          "b": "net4"
+        },
+        "model": {
+          "kind": "id",
+          "text": "nch_lvt",
+          "value": null,
+          "scope": null,
+          "dialect": "spice"
+        },
+        "params": {
+          "l": {
+            "kind": "expr",
+            "text": "m0_l",
+            "value": "2.4E-7",
+            "scope": "<top>",
+            "dialect": "spice"
+          },
+          "w": {
+            "kind": "expr",
+            "text": "'m0_w*1'",
+            "value": "0.000008",
+            "scope": "<top>",
+            "dialect": "spice"
+          },
+          "m": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": "<top>",
+            "dialect": "spice"
+          },
+          "nf": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "m0"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "l": "m0_l",
+          "w": "'m0_w*1'",
+          "m": "1",
+          "nf": "1"
+        },
+        "param_scope": {
+          "l": "m0_l@<top>",
+          "w": "'m0_w*1'@<top>"
+        },
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "heuristic",
+        "dialect": "spice",
+        "src": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:37",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "m7",
+        "kind": "pmos",
+        "pins": {
+          "d": "vout",
+          "g": "net3",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": {
+          "kind": "id",
+          "text": "pch_lvt",
+          "value": null,
+          "scope": null,
+          "dialect": "spice"
+        },
+        "params": {
+          "l": {
+            "kind": "expr",
+            "text": "m7_l",
+            "value": "1.80E-7",
+            "scope": "<top>",
+            "dialect": "spice"
+          },
+          "w": {
+            "kind": "expr",
+            "text": "'m7_w*1'",
+            "value": "0.000001",
+            "scope": "<top>",
+            "dialect": "spice"
+          },
+          "m": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": "<top>",
+            "dialect": "spice"
+          },
+          "nf": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "m7"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "l": "m7_l",
+          "w": "'m7_w*1'",
+          "m": "1",
+          "nf": "1"
+        },
+        "param_scope": {
+          "l": "m7_l@<top>",
+          "w": "'m7_w*1'@<top>"
+        },
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "heuristic",
+        "dialect": "spice",
+        "src": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:38",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "m3",
+        "kind": "pmos",
+        "pins": {
+          "d": "net3",
+          "g": "net1",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": {
+          "kind": "id",
+          "text": "pch_lvt",
+          "value": null,
+          "scope": null,
+          "dialect": "spice"
+        },
+        "params": {
+          "l": {
+            "kind": "expr",
+            "text": "m3_l",
+            "value": "3E-7",
+            "scope": "<top>",
+            "dialect": "spice"
+          },
+          "w": {
+            "kind": "expr",
+            "text": "'m3_w*1'",
+            "value": "0.0000105",
+            "scope": "<top>",
+            "dialect": "spice"
+          },
+          "m": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": "<top>",
+            "dialect": "spice"
+          },
+          "nf": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "m3"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "l": "m3_l",
+          "w": "'m3_w*1'",
+          "m": "1",
+          "nf": "1"
+        },
+        "param_scope": {
+          "l": "m3_l@<top>",
+          "w": "'m3_w*1'@<top>"
+        },
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "heuristic",
+        "dialect": "spice",
+        "src": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:39",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "m2",
+        "kind": "pmos",
+        "pins": {
+          "d": "net1",
+          "g": "net1",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": {
+          "kind": "id",
+          "text": "pch_lvt",
+          "value": null,
+          "scope": null,
+          "dialect": "spice"
+        },
+        "params": {
+          "l": {
+            "kind": "expr",
+            "text": "m2_l",
+            "value": "2.4E-7",
+            "scope": "<top>",
+            "dialect": "spice"
+          },
+          "w": {
+            "kind": "expr",
+            "text": "'m2_w*1'",
+            "value": "0.000008",
+            "scope": "<top>",
+            "dialect": "spice"
+          },
+          "m": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": "<top>",
+            "dialect": "spice"
+          },
+          "nf": {
+            "kind": "num",
+            "text": "1",
+            "value": "1",
+            "scope": null,
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "m2"
+        ],
+        "letter": "M",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "l": "m2_l",
+          "w": "'m2_w*1'",
+          "m": "1",
+          "nf": "1"
+        },
+        "param_scope": {
+          "l": "m2_l@<top>",
+          "w": "'m2_w*1'@<top>"
+        },
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "heuristic",
+        "dialect": "spice",
+        "src": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:40",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "c0",
+        "kind": "cap",
+        "pins": {
+          "p": "net3",
+          "n": "net2"
+        },
+        "model": null,
+        "params": {
+          "value": {
+            "kind": "expr",
+            "text": "c0",
+            "value": "5E-13",
+            "scope": "<top>",
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "c0"
+        ],
+        "letter": "C",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "value": "c0"
+        },
+        "param_scope": {
+          "value": "c0@<top>"
+        },
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "keyword",
+        "dialect": "spice",
+        "src": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:41",
+        "blackbox": false,
+        "generic": false
+      },
+      {
+        "name": "r0",
+        "kind": "res",
+        "pins": {
+          "p": "net2",
+          "n": "vout"
+        },
+        "model": null,
+        "params": {
+          "value": {
+            "kind": "expr",
+            "text": "r0",
+            "value": "2.5E+3",
+            "scope": "<top>",
+            "dialect": "spice"
+          }
+        },
+        "path": [
+          "r0"
+        ],
+        "letter": "R",
+        "spiceprefix": "",
+        "pin_names": null,
+        "params_raw": {
+          "value": "r0"
+        },
+        "param_scope": {
+          "value": "r0@<top>"
+        },
+        "specialized_params": "set()",
+        "pin_params": {},
+        "mult": "1",
+        "refs": {},
+        "expr": null,
+        "oriented": false,
+        "kind_source": "keyword",
+        "dialect": "spice",
+        "src": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:42",
+        "blackbox": false,
+        "generic": false
+      }
+    ],
+    "ports": [
+      "vp",
+      "vn",
+      "vout",
+      "vdd",
+      "vss",
+      "ibias"
+    ],
+    "subckts": {
+      "DUT": {
+        "name": "DUT",
+        "devices": [
+          {
+            "name": "m6",
+            "kind": "nmos",
+            "pins": {
+              "d": "vout",
+              "g": "ibias",
+              "s": "vss",
+              "b": "vss"
+            },
+            "model": {
+              "kind": "id",
+              "text": "nch_lvt",
+              "value": null,
+              "scope": null,
+              "dialect": "spice"
+            },
+            "params": {
+              "l": {
+                "kind": "expr",
+                "text": "m6_l",
+                "value": "1.80E-7",
+                "scope": null,
+                "dialect": "spice"
+              },
+              "w": {
+                "kind": "expr",
+                "text": "'m6_w*1'",
+                "value": "0.000001",
+                "scope": null,
+                "dialect": "spice"
+              },
+              "m": {
+                "kind": "num",
+                "text": "1",
+                "value": "1",
+                "scope": null,
+                "dialect": "spice"
+              },
+              "nf": {
+                "kind": "num",
+                "text": "1",
+                "value": "1",
+                "scope": null,
+                "dialect": "spice"
+              }
+            },
+            "path": [
+              "m6"
+            ],
+            "letter": "M",
+            "spiceprefix": "",
+            "pin_names": null,
+            "params_raw": {
+              "l": "m6_l",
+              "w": "'m6_w*1'",
+              "m": "1",
+              "nf": "1"
+            },
+            "param_scope": {},
+            "specialized_params": "set()",
+            "pin_params": {},
+            "mult": "1",
+            "refs": {},
+            "expr": null,
+            "oriented": false,
+            "kind_source": "heuristic",
+            "dialect": "spice",
+            "src": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:33",
+            "blackbox": false,
+            "generic": false
+          },
+          {
+            "name": "m4",
+            "kind": "nmos",
+            "pins": {
+              "d": "ibias",
+              "g": "ibias",
+              "s": "vss",
+              "b": "vss"
+            },
+            "model": {
+              "kind": "id",
+              "text": "nch_lvt",
+              "value": null,
+              "scope": null,
+              "dialect": "spice"
+            },
+            "params": {
+              "l": {
+                "kind": "expr",
+                "text": "m4_l",
+                "value": "3.6E-7",
+                "scope": null,
+                "dialect": "spice"
+              },
+              "w": {
+                "kind": "expr",
+                "text": "'m4_w*1'",
+                "value": "0.000014",
+                "scope": null,
+                "dialect": "spice"
+              },
+              "m": {
+                "kind": "num",
+                "text": "1",
+                "value": "1",
+                "scope": null,
+                "dialect": "spice"
+              },
+              "nf": {
+                "kind": "num",
+                "text": "1",
+                "value": "1",
+                "scope": null,
+                "dialect": "spice"
+              }
+            },
+            "path": [
+              "m4"
+            ],
+            "letter": "M",
+            "spiceprefix": "",
+            "pin_names": null,
+            "params_raw": {
+              "l": "m4_l",
+              "w": "'m4_w*1'",
+              "m": "1",
+              "nf": "1"
+            },
+            "param_scope": {},
+            "specialized_params": "set()",
+            "pin_params": {},
+            "mult": "1",
+            "refs": {},
+            "expr": null,
+            "oriented": false,
+            "kind_source": "heuristic",
+            "dialect": "spice",
+            "src": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:34",
+            "blackbox": false,
+            "generic": false
+          },
+          {
+            "name": "m5",
+            "kind": "nmos",
+            "pins": {
+              "d": "net4",
+              "g": "ibias",
+              "s": "vss",
+              "b": "vss"
+            },
+            "model": {
+              "kind": "id",
+              "text": "nch_lvt",
+              "value": null,
+              "scope": null,
+              "dialect": "spice"
+            },
+            "params": {
+              "l": {
+                "kind": "expr",
+                "text": "m5_l",
+                "value": "3.6E-7",
+                "scope": null,
+                "dialect": "spice"
+              },
+              "w": {
+                "kind": "expr",
+                "text": "'m5_w*1'",
+                "value": "0.0000105",
+                "scope": null,
+                "dialect": "spice"
+              },
+              "m": {
+                "kind": "num",
+                "text": "1",
+                "value": "1",
+                "scope": null,
+                "dialect": "spice"
+              },
+              "nf": {
+                "kind": "num",
+                "text": "1",
+                "value": "1",
+                "scope": null,
+                "dialect": "spice"
+              }
+            },
+            "path": [
+              "m5"
+            ],
+            "letter": "M",
+            "spiceprefix": "",
+            "pin_names": null,
+            "params_raw": {
+              "l": "m5_l",
+              "w": "'m5_w*1'",
+              "m": "1",
+              "nf": "1"
+            },
+            "param_scope": {},
+            "specialized_params": "set()",
+            "pin_params": {},
+            "mult": "1",
+            "refs": {},
+            "expr": null,
+            "oriented": false,
+            "kind_source": "heuristic",
+            "dialect": "spice",
+            "src": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:35",
+            "blackbox": false,
+            "generic": false
+          },
+          {
+            "name": "m1",
+            "kind": "nmos",
+            "pins": {
+              "d": "net3",
+              "g": "vp",
+              "s": "net4",
+              "b": "net4"
+            },
+            "model": {
+              "kind": "id",
+              "text": "nch_lvt",
+              "value": null,
+              "scope": null,
+              "dialect": "spice"
+            },
+            "params": {
+              "l": {
+                "kind": "expr",
+                "text": "m1_l",
+                "value": "3E-7",
+                "scope": null,
+                "dialect": "spice"
+              },
+              "w": {
+                "kind": "expr",
+                "text": "'m1_w*1'",
+                "value": "0.0000105",
+                "scope": null,
+                "dialect": "spice"
+              },
+              "m": {
+                "kind": "num",
+                "text": "1",
+                "value": "1",
+                "scope": null,
+                "dialect": "spice"
+              },
+              "nf": {
+                "kind": "num",
+                "text": "1",
+                "value": "1",
+                "scope": null,
+                "dialect": "spice"
+              }
+            },
+            "path": [
+              "m1"
+            ],
+            "letter": "M",
+            "spiceprefix": "",
+            "pin_names": null,
+            "params_raw": {
+              "l": "m1_l",
+              "w": "'m1_w*1'",
+              "m": "1",
+              "nf": "1"
+            },
+            "param_scope": {},
+            "specialized_params": "set()",
+            "pin_params": {},
+            "mult": "1",
+            "refs": {},
+            "expr": null,
+            "oriented": false,
+            "kind_source": "heuristic",
+            "dialect": "spice",
+            "src": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:36",
+            "blackbox": false,
+            "generic": false
+          },
+          {
+            "name": "m0",
+            "kind": "nmos",
+            "pins": {
+              "d": "net1",
+              "g": "vn",
+              "s": "net4",
+              "b": "net4"
+            },
+            "model": {
+              "kind": "id",
+              "text": "nch_lvt",
+              "value": null,
+              "scope": null,
+              "dialect": "spice"
+            },
+            "params": {
+              "l": {
+                "kind": "expr",
+                "text": "m0_l",
+                "value": "2.4E-7",
+                "scope": null,
+                "dialect": "spice"
+              },
+              "w": {
+                "kind": "expr",
+                "text": "'m0_w*1'",
+                "value": "0.000008",
+                "scope": null,
+                "dialect": "spice"
+              },
+              "m": {
+                "kind": "num",
+                "text": "1",
+                "value": "1",
+                "scope": null,
+                "dialect": "spice"
+              },
+              "nf": {
+                "kind": "num",
+                "text": "1",
+                "value": "1",
+                "scope": null,
+                "dialect": "spice"
+              }
+            },
+            "path": [
+              "m0"
+            ],
+            "letter": "M",
+            "spiceprefix": "",
+            "pin_names": null,
+            "params_raw": {
+              "l": "m0_l",
+              "w": "'m0_w*1'",
+              "m": "1",
+              "nf": "1"
+            },
+            "param_scope": {},
+            "specialized_params": "set()",
+            "pin_params": {},
+            "mult": "1",
+            "refs": {},
+            "expr": null,
+            "oriented": false,
+            "kind_source": "heuristic",
+            "dialect": "spice",
+            "src": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:37",
+            "blackbox": false,
+            "generic": false
+          },
+          {
+            "name": "m7",
+            "kind": "pmos",
+            "pins": {
+              "d": "vout",
+              "g": "net3",
+              "s": "vdd",
+              "b": "vdd"
+            },
+            "model": {
+              "kind": "id",
+              "text": "pch_lvt",
+              "value": null,
+              "scope": null,
+              "dialect": "spice"
+            },
+            "params": {
+              "l": {
+                "kind": "expr",
+                "text": "m7_l",
+                "value": "1.80E-7",
+                "scope": null,
+                "dialect": "spice"
+              },
+              "w": {
+                "kind": "expr",
+                "text": "'m7_w*1'",
+                "value": "0.000001",
+                "scope": null,
+                "dialect": "spice"
+              },
+              "m": {
+                "kind": "num",
+                "text": "1",
+                "value": "1",
+                "scope": null,
+                "dialect": "spice"
+              },
+              "nf": {
+                "kind": "num",
+                "text": "1",
+                "value": "1",
+                "scope": null,
+                "dialect": "spice"
+              }
+            },
+            "path": [
+              "m7"
+            ],
+            "letter": "M",
+            "spiceprefix": "",
+            "pin_names": null,
+            "params_raw": {
+              "l": "m7_l",
+              "w": "'m7_w*1'",
+              "m": "1",
+              "nf": "1"
+            },
+            "param_scope": {},
+            "specialized_params": "set()",
+            "pin_params": {},
+            "mult": "1",
+            "refs": {},
+            "expr": null,
+            "oriented": false,
+            "kind_source": "heuristic",
+            "dialect": "spice",
+            "src": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:38",
+            "blackbox": false,
+            "generic": false
+          },
+          {
+            "name": "m3",
+            "kind": "pmos",
+            "pins": {
+              "d": "net3",
+              "g": "net1",
+              "s": "vdd",
+              "b": "vdd"
+            },
+            "model": {
+              "kind": "id",
+              "text": "pch_lvt",
+              "value": null,
+              "scope": null,
+              "dialect": "spice"
+            },
+            "params": {
+              "l": {
+                "kind": "expr",
+                "text": "m3_l",
+                "value": "3E-7",
+                "scope": null,
+                "dialect": "spice"
+              },
+              "w": {
+                "kind": "expr",
+                "text": "'m3_w*1'",
+                "value": "0.0000105",
+                "scope": null,
+                "dialect": "spice"
+              },
+              "m": {
+                "kind": "num",
+                "text": "1",
+                "value": "1",
+                "scope": null,
+                "dialect": "spice"
+              },
+              "nf": {
+                "kind": "num",
+                "text": "1",
+                "value": "1",
+                "scope": null,
+                "dialect": "spice"
+              }
+            },
+            "path": [
+              "m3"
+            ],
+            "letter": "M",
+            "spiceprefix": "",
+            "pin_names": null,
+            "params_raw": {
+              "l": "m3_l",
+              "w": "'m3_w*1'",
+              "m": "1",
+              "nf": "1"
+            },
+            "param_scope": {},
+            "specialized_params": "set()",
+            "pin_params": {},
+            "mult": "1",
+            "refs": {},
+            "expr": null,
+            "oriented": false,
+            "kind_source": "heuristic",
+            "dialect": "spice",
+            "src": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:39",
+            "blackbox": false,
+            "generic": false
+          },
+          {
+            "name": "m2",
+            "kind": "pmos",
+            "pins": {
+              "d": "net1",
+              "g": "net1",
+              "s": "vdd",
+              "b": "vdd"
+            },
+            "model": {
+              "kind": "id",
+              "text": "pch_lvt",
+              "value": null,
+              "scope": null,
+              "dialect": "spice"
+            },
+            "params": {
+              "l": {
+                "kind": "expr",
+                "text": "m2_l",
+                "value": "2.4E-7",
+                "scope": null,
+                "dialect": "spice"
+              },
+              "w": {
+                "kind": "expr",
+                "text": "'m2_w*1'",
+                "value": "0.000008",
+                "scope": null,
+                "dialect": "spice"
+              },
+              "m": {
+                "kind": "num",
+                "text": "1",
+                "value": "1",
+                "scope": null,
+                "dialect": "spice"
+              },
+              "nf": {
+                "kind": "num",
+                "text": "1",
+                "value": "1",
+                "scope": null,
+                "dialect": "spice"
+              }
+            },
+            "path": [
+              "m2"
+            ],
+            "letter": "M",
+            "spiceprefix": "",
+            "pin_names": null,
+            "params_raw": {
+              "l": "m2_l",
+              "w": "'m2_w*1'",
+              "m": "1",
+              "nf": "1"
+            },
+            "param_scope": {},
+            "specialized_params": "set()",
+            "pin_params": {},
+            "mult": "1",
+            "refs": {},
+            "expr": null,
+            "oriented": false,
+            "kind_source": "heuristic",
+            "dialect": "spice",
+            "src": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:40",
+            "blackbox": false,
+            "generic": false
+          },
+          {
+            "name": "c0",
+            "kind": "cap",
+            "pins": {
+              "p": "net3",
+              "n": "net2"
+            },
+            "model": null,
+            "params": {
+              "value": {
+                "kind": "expr",
+                "text": "c0",
+                "value": "5E-13",
+                "scope": null,
+                "dialect": "spice"
+              }
+            },
+            "path": [
+              "c0"
+            ],
+            "letter": "C",
+            "spiceprefix": "",
+            "pin_names": null,
+            "params_raw": {
+              "value": "c0"
+            },
+            "param_scope": {},
+            "specialized_params": "set()",
+            "pin_params": {},
+            "mult": "1",
+            "refs": {},
+            "expr": null,
+            "oriented": false,
+            "kind_source": "keyword",
+            "dialect": "spice",
+            "src": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:41",
+            "blackbox": false,
+            "generic": false
+          },
+          {
+            "name": "r0",
+            "kind": "res",
+            "pins": {
+              "p": "net2",
+              "n": "vout"
+            },
+            "model": null,
+            "params": {
+              "value": {
+                "kind": "expr",
+                "text": "r0",
+                "value": "2.5E+3",
+                "scope": null,
+                "dialect": "spice"
+              }
+            },
+            "path": [
+              "r0"
+            ],
+            "letter": "R",
+            "spiceprefix": "",
+            "pin_names": null,
+            "params_raw": {
+              "value": "r0"
+            },
+            "param_scope": {},
+            "specialized_params": "set()",
+            "pin_params": {},
+            "mult": "1",
+            "refs": {},
+            "expr": null,
+            "oriented": false,
+            "kind_source": "keyword",
+            "dialect": "spice",
+            "src": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:42",
+            "blackbox": false,
+            "generic": false
+          }
+        ],
+        "ports": [
+          "vp",
+          "vn",
+          "vout",
+          "vdd",
+          "vss",
+          "ibias"
+        ],
+        "subckts": {},
+        "title": null,
+        "interface": {
+          "ports": [],
+          "rails": {},
+          "ground": "0",
+          "aliases": {},
+          "ground_alias": null,
+          "supply_alias": null,
+          "dialect": "spice",
+          "source": "inferred"
+        },
+        "net_origin": {},
+        "models": {},
+        "params": {},
+        "globals": "{'0'}",
+        "options": {},
+        "sim_context": {},
+        "directives": [],
+        "hierarchy": {},
+        "ledger": null,
+        "dialect": "spice",
+        "name_map": null,
+        "legacy_names": {},
+        "requires": "set()",
+        "meta": {
+          "src": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:32"
+        },
+        "defaults": {},
+        "local_params": {},
+        "drawn": true
+      }
+    },
+    "title": null,
+    "interface": {
+      "ports": [
+        {
+          "name": "vp",
+          "index": 0,
+          "direction": null,
+          "role": "signal",
+          "source": "declared"
+        },
+        {
+          "name": "vn",
+          "index": 1,
+          "direction": null,
+          "role": "signal",
+          "source": "declared"
+        },
+        {
+          "name": "vout",
+          "index": 2,
+          "direction": null,
+          "role": "signal",
+          "source": "declared"
+        },
+        {
+          "name": "vdd",
+          "index": 3,
+          "direction": null,
+          "role": "supply",
+          "source": "declared"
+        },
+        {
+          "name": "vss",
+          "index": 4,
+          "direction": null,
+          "role": "ground",
+          "source": "declared"
+        },
+        {
+          "name": "ibias",
+          "index": 5,
+          "direction": null,
+          "role": "signal",
+          "source": "declared"
+        }
+      ],
+      "rails": {
+        "vdd": {
+          "net": "vdd",
+          "kind": "supply",
+          "source": "name_list",
+          "domain": "vdd"
+        },
+        "vss": {
+          "net": "vss",
+          "kind": "ground",
+          "source": "name_list",
+          "domain": null
+        }
+      },
+      "ground": "0",
+      "aliases": {},
+      "ground_alias": null,
+      "supply_alias": null,
+      "dialect": "spice",
+      "source": "declared"
+    },
+    "net_origin": {
+      "vout": "user",
+      "ibias": "user",
+      "vss": "user",
+      "net4": "user",
+      "net3": "user",
+      "vp": "user",
+      "net1": "user",
+      "vn": "user",
+      "vdd": "user",
+      "net2": "user"
+    },
+    "models": {},
+    "params": {
+      "c0": {
+        "kind": "num",
+        "text": "0.5p",
+        "value": "5E-13",
+        "scope": "<top>",
+        "dialect": "spice"
+      },
+      "cl": {
+        "kind": "num",
+        "text": "500f",
+        "value": "5.00E-13",
+        "scope": "<top>",
+        "dialect": "spice"
+      },
+      "dut_has_vb2": {
+        "kind": "num",
+        "text": "0",
+        "value": "0",
+        "scope": "<top>",
+        "dialect": "spice"
+      },
+      "ibias": {
+        "kind": "num",
+        "text": "5u",
+        "value": "0.000005",
+        "scope": "<top>",
+        "dialect": "spice"
+      },
+      "m0_l": {
+        "kind": "num",
+        "text": "2.4e-07",
+        "value": "2.4E-7",
+        "scope": "<top>",
+        "dialect": "spice"
+      },
+      "m0_w": {
+        "kind": "num",
+        "text": "8e-06",
+        "value": "0.000008",
+        "scope": "<top>",
+        "dialect": "spice"
+      },
+      "m10_l": {
+        "kind": "num",
+        "text": "180n",
+        "value": "1.80E-7",
+        "scope": "<top>",
+        "dialect": "spice"
+      },
+      "m10_w": {
+        "kind": "num",
+        "text": "1u",
+        "value": "0.000001",
+        "scope": "<top>",
+        "dialect": "spice"
+      },
+      "m1_l": {
+        "kind": "num",
+        "text": "3e-07",
+        "value": "3E-7",
+        "scope": "<top>",
+        "dialect": "spice"
+      },
+      "m1_w": {
+        "kind": "num",
+        "text": "1.05e-05",
+        "value": "0.0000105",
+        "scope": "<top>",
+        "dialect": "spice"
+      },
+      "m2_l": {
+        "kind": "num",
+        "text": "2.4e-07",
+        "value": "2.4E-7",
+        "scope": "<top>",
+        "dialect": "spice"
+      },
+      "m2_w": {
+        "kind": "num",
+        "text": "8e-06",
+        "value": "0.000008",
+        "scope": "<top>",
+        "dialect": "spice"
+      },
+      "m3_l": {
+        "kind": "num",
+        "text": "3e-07",
+        "value": "3E-7",
+        "scope": "<top>",
+        "dialect": "spice"
+      },
+      "m3_w": {
+        "kind": "num",
+        "text": "1.05e-05",
+        "value": "0.0000105",
+        "scope": "<top>",
+        "dialect": "spice"
+      },
+      "m4_l": {
+        "kind": "num",
+        "text": "3.6e-07",
+        "value": "3.6E-7",
+        "scope": "<top>",
+        "dialect": "spice"
+      },
+      "m4_w": {
+        "kind": "num",
+        "text": "1.4e-05",
+        "value": "0.000014",
+        "scope": "<top>",
+        "dialect": "spice"
+      },
+      "m5_l": {
+        "kind": "num",
+        "text": "3.6e-07",
+        "value": "3.6E-7",
+        "scope": "<top>",
+        "dialect": "spice"
+      },
+      "m5_w": {
+        "kind": "num",
+        "text": "1.05e-05",
+        "value": "0.0000105",
+        "scope": "<top>",
+        "dialect": "spice"
+      },
+      "m6_l": {
+        "kind": "num",
+        "text": "180n",
+        "value": "1.80E-7",
+        "scope": "<top>",
+        "dialect": "spice"
+      },
+      "m6_w": {
+        "kind": "num",
+        "text": "1u",
+        "value": "0.000001",
+        "scope": "<top>",
+        "dialect": "spice"
+      },
+      "m7_l": {
+        "kind": "num",
+        "text": "180n",
+        "value": "1.80E-7",
+        "scope": "<top>",
+        "dialect": "spice"
+      },
+      "m7_w": {
+        "kind": "num",
+        "text": "1u",
+        "value": "0.000001",
+        "scope": "<top>",
+        "dialect": "spice"
+      },
+      "m8_l": {
+        "kind": "num",
+        "text": "180n",
+        "value": "1.80E-7",
+        "scope": "<top>",
+        "dialect": "spice"
+      },
+      "m8_w": {
+        "kind": "num",
+        "text": "1u",
+        "value": "0.000001",
+        "scope": "<top>",
+        "dialect": "spice"
+      },
+      "m9_l": {
+        "kind": "num",
+        "text": "180n",
+        "value": "1.80E-7",
+        "scope": "<top>",
+        "dialect": "spice"
+      },
+      "m9_w": {
+        "kind": "num",
+        "text": "1u",
+        "value": "0.000001",
+        "scope": "<top>",
+        "dialect": "spice"
+      },
+      "r0": {
+        "kind": "num",
+        "text": "2.5k",
+        "value": "2.5E+3",
+        "scope": "<top>",
+        "dialect": "spice"
+      },
+      "rleak": {
+        "kind": "num",
+        "text": "100Meg",
+        "value": "1.00E+8",
+        "scope": "<top>",
+        "dialect": "spice"
+      },
+      "ugf_default": {
+        "kind": "num",
+        "text": "50Meg",
+        "value": "5.0E+7",
+        "scope": "<top>",
+        "dialect": "spice"
+      },
+      "vdd": {
+        "kind": "num",
+        "text": "1.0",
+        "value": "1.0",
+        "scope": "<top>",
+        "dialect": "spice"
+      },
+      "vss": {
+        "kind": "num",
+        "text": "0.0",
+        "value": "0.0",
+        "scope": "<top>",
+        "dialect": "spice"
+      }
+    },
+    "globals": "{'0'}",
+    "options": {},
+    "sim_context": {},
+    "directives": [],
+    "hierarchy": {},
+    "ledger": {
+      "statements": [
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:1",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            1,
+            1
+          ],
+          "raw": ".param VDD = 1.0",
+          "dialect": "spice",
+          "cls": "param",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".param",
+              "line": 1,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "VDD=1.0",
+              "line": 1,
+              "col": 7,
+              "end": 16,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:2",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            2,
+            2
+          ],
+          "raw": ".param VSS = 0.0",
+          "dialect": "spice",
+          "cls": "param",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".param",
+              "line": 2,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "VSS=0.0",
+              "line": 2,
+              "col": 7,
+              "end": 16,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:3",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            3,
+            3
+          ],
+          "raw": ".param IBIAS = 5u",
+          "dialect": "spice",
+          "cls": "param",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".param",
+              "line": 3,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "IBIAS=5u",
+              "line": 3,
+              "col": 7,
+              "end": 17,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:4",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            4,
+            4
+          ],
+          "raw": ".param DUT_HAS_VB2 = 0 ",
+          "dialect": "spice",
+          "cls": "param",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".param",
+              "line": 4,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "DUT_HAS_VB2=0",
+              "line": 4,
+              "col": 7,
+              "end": 22,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:5",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            5,
+            5
+          ],
+          "raw": ".param CL = 500f",
+          "dialect": "spice",
+          "cls": "param",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".param",
+              "line": 5,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "CL=500f",
+              "line": 5,
+              "col": 7,
+              "end": 16,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:6",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            6,
+            6
+          ],
+          "raw": ".param c0 = 0.5p",
+          "dialect": "spice",
+          "cls": "param",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".param",
+              "line": 6,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "c0=0.5p",
+              "line": 6,
+              "col": 7,
+              "end": 16,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:7",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            7,
+            7
+          ],
+          "raw": ".param r0 = 2.5k",
+          "dialect": "spice",
+          "cls": "param",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".param",
+              "line": 7,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "r0=2.5k",
+              "line": 7,
+              "col": 7,
+              "end": 16,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:8",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            8,
+            8
+          ],
+          "raw": ".param RLEAK = 100Meg",
+          "dialect": "spice",
+          "cls": "param",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".param",
+              "line": 8,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "RLEAK=100Meg",
+              "line": 8,
+              "col": 7,
+              "end": 21,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:9",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            9,
+            9
+          ],
+          "raw": ".param UGF_DEFAULT = 50Meg",
+          "dialect": "spice",
+          "cls": "param",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".param",
+              "line": 9,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "UGF_DEFAULT=50Meg",
+              "line": 9,
+              "col": 7,
+              "end": 26,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:10",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            10,
+            10
+          ],
+          "raw": ".param m0_w=8e-06",
+          "dialect": "spice",
+          "cls": "param",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".param",
+              "line": 10,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "m0_w=8e-06",
+              "line": 10,
+              "col": 7,
+              "end": 17,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:11",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            11,
+            11
+          ],
+          "raw": ".param m2_w=8e-06",
+          "dialect": "spice",
+          "cls": "param",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".param",
+              "line": 11,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "m2_w=8e-06",
+              "line": 11,
+              "col": 7,
+              "end": 17,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:12",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            12,
+            12
+          ],
+          "raw": ".param m0_l=2.4e-07",
+          "dialect": "spice",
+          "cls": "param",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".param",
+              "line": 12,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "m0_l=2.4e-07",
+              "line": 12,
+              "col": 7,
+              "end": 19,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:13",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            13,
+            13
+          ],
+          "raw": ".param m2_l=2.4e-07",
+          "dialect": "spice",
+          "cls": "param",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".param",
+              "line": 13,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "m2_l=2.4e-07",
+              "line": 13,
+              "col": 7,
+              "end": 19,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:14",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            14,
+            14
+          ],
+          "raw": ".param m1_w=1.05e-05",
+          "dialect": "spice",
+          "cls": "param",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".param",
+              "line": 14,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "m1_w=1.05e-05",
+              "line": 14,
+              "col": 7,
+              "end": 20,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:15",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            15,
+            15
+          ],
+          "raw": ".param m3_w=1.05e-05",
+          "dialect": "spice",
+          "cls": "param",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".param",
+              "line": 15,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "m3_w=1.05e-05",
+              "line": 15,
+              "col": 7,
+              "end": 20,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:16",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            16,
+            16
+          ],
+          "raw": ".param m1_l=3e-07",
+          "dialect": "spice",
+          "cls": "param",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".param",
+              "line": 16,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "m1_l=3e-07",
+              "line": 16,
+              "col": 7,
+              "end": 17,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:17",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            17,
+            17
+          ],
+          "raw": ".param m3_l=3e-07",
+          "dialect": "spice",
+          "cls": "param",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".param",
+              "line": 17,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "m3_l=3e-07",
+              "line": 17,
+              "col": 7,
+              "end": 17,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:18",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            18,
+            18
+          ],
+          "raw": ".param m4_w=1.4e-05",
+          "dialect": "spice",
+          "cls": "param",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".param",
+              "line": 18,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "m4_w=1.4e-05",
+              "line": 18,
+              "col": 7,
+              "end": 19,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:19",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            19,
+            19
+          ],
+          "raw": ".param m4_l=3.6e-07",
+          "dialect": "spice",
+          "cls": "param",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".param",
+              "line": 19,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "m4_l=3.6e-07",
+              "line": 19,
+              "col": 7,
+              "end": 19,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:20",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            20,
+            20
+          ],
+          "raw": ".param m5_w=1.05e-05",
+          "dialect": "spice",
+          "cls": "param",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".param",
+              "line": 20,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "m5_w=1.05e-05",
+              "line": 20,
+              "col": 7,
+              "end": 20,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:21",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            21,
+            21
+          ],
+          "raw": ".param m5_l=3.6e-07",
+          "dialect": "spice",
+          "cls": "param",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".param",
+              "line": 21,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "m5_l=3.6e-07",
+              "line": 21,
+              "col": 7,
+              "end": 19,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:22",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            22,
+            22
+          ],
+          "raw": ".param m6_l=180n",
+          "dialect": "spice",
+          "cls": "param",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".param",
+              "line": 22,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "m6_l=180n",
+              "line": 22,
+              "col": 7,
+              "end": 16,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:23",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            23,
+            23
+          ],
+          "raw": ".param m6_w=1u",
+          "dialect": "spice",
+          "cls": "param",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".param",
+              "line": 23,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "m6_w=1u",
+              "line": 23,
+              "col": 7,
+              "end": 14,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:24",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            24,
+            24
+          ],
+          "raw": ".param m7_l=180n",
+          "dialect": "spice",
+          "cls": "param",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".param",
+              "line": 24,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "m7_l=180n",
+              "line": 24,
+              "col": 7,
+              "end": 16,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:25",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            25,
+            25
+          ],
+          "raw": ".param m7_w=1u",
+          "dialect": "spice",
+          "cls": "param",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".param",
+              "line": 25,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "m7_w=1u",
+              "line": 25,
+              "col": 7,
+              "end": 14,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:26",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            26,
+            26
+          ],
+          "raw": ".param m8_l=180n",
+          "dialect": "spice",
+          "cls": "param",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".param",
+              "line": 26,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "m8_l=180n",
+              "line": 26,
+              "col": 7,
+              "end": 16,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:27",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            27,
+            27
+          ],
+          "raw": ".param m8_w=1u",
+          "dialect": "spice",
+          "cls": "param",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".param",
+              "line": 27,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "m8_w=1u",
+              "line": 27,
+              "col": 7,
+              "end": 14,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:28",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            28,
+            28
+          ],
+          "raw": ".param m9_l=180n",
+          "dialect": "spice",
+          "cls": "param",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".param",
+              "line": 28,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "m9_l=180n",
+              "line": 28,
+              "col": 7,
+              "end": 16,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:29",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            29,
+            29
+          ],
+          "raw": ".param m9_w=1u",
+          "dialect": "spice",
+          "cls": "param",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".param",
+              "line": 29,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "m9_w=1u",
+              "line": 29,
+              "col": 7,
+              "end": 14,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:30",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            30,
+            30
+          ],
+          "raw": ".param m10_l=180n",
+          "dialect": "spice",
+          "cls": "param",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".param",
+              "line": 30,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "m10_l=180n",
+              "line": 30,
+              "col": 7,
+              "end": 17,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:31",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            31,
+            31
+          ],
+          "raw": ".param m10_w=1u",
+          "dialect": "spice",
+          "cls": "param",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".param",
+              "line": 31,
+              "col": 0,
+              "end": 6,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "m10_w=1u",
+              "line": 31,
+              "col": 7,
+              "end": 15,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:32",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            32,
+            32
+          ],
+          "raw": ".subckt DUT vp vn vout vdd vss ibias",
+          "dialect": "spice",
+          "cls": "subckt",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".subckt",
+              "line": 32,
+              "col": 0,
+              "end": 7,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "DUT",
+              "line": 32,
+              "col": 8,
+              "end": 11,
+              "role": "directive_arg",
+              "end_line": null
+            },
+            {
+              "text": "vp",
+              "line": 32,
+              "col": 12,
+              "end": 14,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "vn",
+              "line": 32,
+              "col": 15,
+              "end": 17,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "vout",
+              "line": 32,
+              "col": 18,
+              "end": 22,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "vdd",
+              "line": 32,
+              "col": 23,
+              "end": 26,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "vss",
+              "line": 32,
+              "col": 27,
+              "end": 30,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "ibias",
+              "line": 32,
+              "col": 31,
+              "end": 36,
+              "role": "node",
+              "end_line": null
+            }
+          ],
+          "ref": "DUT",
+          "reason": null,
+          "sha256": null,
+          "scope": null
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:33",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            33,
+            33
+          ],
+          "raw": "m6 vout ibias vss vss nch_lvt l=m6_l w='m6_w*1' m=1 nf=1",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "m6",
+              "line": 33,
+              "col": 0,
+              "end": 2,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "vout",
+              "line": 33,
+              "col": 3,
+              "end": 7,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "ibias",
+              "line": 33,
+              "col": 8,
+              "end": 13,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "vss",
+              "line": 33,
+              "col": 14,
+              "end": 17,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "vss",
+              "line": 33,
+              "col": 18,
+              "end": 21,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "nch_lvt",
+              "line": 33,
+              "col": 22,
+              "end": 29,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "l=m6_l",
+              "line": 33,
+              "col": 30,
+              "end": 36,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "w='m6_w*1'",
+              "line": 33,
+              "col": 37,
+              "end": 47,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "m=1",
+              "line": 33,
+              "col": 48,
+              "end": 51,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "nf=1",
+              "line": 33,
+              "col": 52,
+              "end": 56,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "m6",
+          "reason": null,
+          "sha256": null,
+          "scope": "DUT"
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:34",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            34,
+            34
+          ],
+          "raw": "m4 ibias ibias vss vss nch_lvt l=m4_l w='m4_w*1' m=1 nf=1",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "m4",
+              "line": 34,
+              "col": 0,
+              "end": 2,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "ibias",
+              "line": 34,
+              "col": 3,
+              "end": 8,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "ibias",
+              "line": 34,
+              "col": 9,
+              "end": 14,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "vss",
+              "line": 34,
+              "col": 15,
+              "end": 18,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "vss",
+              "line": 34,
+              "col": 19,
+              "end": 22,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "nch_lvt",
+              "line": 34,
+              "col": 23,
+              "end": 30,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "l=m4_l",
+              "line": 34,
+              "col": 31,
+              "end": 37,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "w='m4_w*1'",
+              "line": 34,
+              "col": 38,
+              "end": 48,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "m=1",
+              "line": 34,
+              "col": 49,
+              "end": 52,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "nf=1",
+              "line": 34,
+              "col": 53,
+              "end": 57,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "m4",
+          "reason": null,
+          "sha256": null,
+          "scope": "DUT"
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:35",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            35,
+            35
+          ],
+          "raw": "m5 net4 ibias vss vss nch_lvt l=m5_l w='m5_w*1' m=1 nf=1",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "m5",
+              "line": 35,
+              "col": 0,
+              "end": 2,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "net4",
+              "line": 35,
+              "col": 3,
+              "end": 7,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "ibias",
+              "line": 35,
+              "col": 8,
+              "end": 13,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "vss",
+              "line": 35,
+              "col": 14,
+              "end": 17,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "vss",
+              "line": 35,
+              "col": 18,
+              "end": 21,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "nch_lvt",
+              "line": 35,
+              "col": 22,
+              "end": 29,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "l=m5_l",
+              "line": 35,
+              "col": 30,
+              "end": 36,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "w='m5_w*1'",
+              "line": 35,
+              "col": 37,
+              "end": 47,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "m=1",
+              "line": 35,
+              "col": 48,
+              "end": 51,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "nf=1",
+              "line": 35,
+              "col": 52,
+              "end": 56,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "m5",
+          "reason": null,
+          "sha256": null,
+          "scope": "DUT"
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:36",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            36,
+            36
+          ],
+          "raw": "m1 net3 vp net4 net4 nch_lvt l=m1_l w='m1_w*1' m=1 nf=1",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "m1",
+              "line": 36,
+              "col": 0,
+              "end": 2,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "net3",
+              "line": 36,
+              "col": 3,
+              "end": 7,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "vp",
+              "line": 36,
+              "col": 8,
+              "end": 10,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "net4",
+              "line": 36,
+              "col": 11,
+              "end": 15,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "net4",
+              "line": 36,
+              "col": 16,
+              "end": 20,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "nch_lvt",
+              "line": 36,
+              "col": 21,
+              "end": 28,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "l=m1_l",
+              "line": 36,
+              "col": 29,
+              "end": 35,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "w='m1_w*1'",
+              "line": 36,
+              "col": 36,
+              "end": 46,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "m=1",
+              "line": 36,
+              "col": 47,
+              "end": 50,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "nf=1",
+              "line": 36,
+              "col": 51,
+              "end": 55,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "m1",
+          "reason": null,
+          "sha256": null,
+          "scope": "DUT"
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:37",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            37,
+            37
+          ],
+          "raw": "m0 net1 vn net4 net4 nch_lvt l=m0_l w='m0_w*1' m=1 nf=1",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "m0",
+              "line": 37,
+              "col": 0,
+              "end": 2,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "net1",
+              "line": 37,
+              "col": 3,
+              "end": 7,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "vn",
+              "line": 37,
+              "col": 8,
+              "end": 10,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "net4",
+              "line": 37,
+              "col": 11,
+              "end": 15,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "net4",
+              "line": 37,
+              "col": 16,
+              "end": 20,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "nch_lvt",
+              "line": 37,
+              "col": 21,
+              "end": 28,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "l=m0_l",
+              "line": 37,
+              "col": 29,
+              "end": 35,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "w='m0_w*1'",
+              "line": 37,
+              "col": 36,
+              "end": 46,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "m=1",
+              "line": 37,
+              "col": 47,
+              "end": 50,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "nf=1",
+              "line": 37,
+              "col": 51,
+              "end": 55,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "m0",
+          "reason": null,
+          "sha256": null,
+          "scope": "DUT"
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:38",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            38,
+            38
+          ],
+          "raw": "m7 vout net3 vdd vdd pch_lvt l=m7_l w='m7_w*1' m=1 nf=1",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "m7",
+              "line": 38,
+              "col": 0,
+              "end": 2,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "vout",
+              "line": 38,
+              "col": 3,
+              "end": 7,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "net3",
+              "line": 38,
+              "col": 8,
+              "end": 12,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "vdd",
+              "line": 38,
+              "col": 13,
+              "end": 16,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "vdd",
+              "line": 38,
+              "col": 17,
+              "end": 20,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "pch_lvt",
+              "line": 38,
+              "col": 21,
+              "end": 28,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "l=m7_l",
+              "line": 38,
+              "col": 29,
+              "end": 35,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "w='m7_w*1'",
+              "line": 38,
+              "col": 36,
+              "end": 46,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "m=1",
+              "line": 38,
+              "col": 47,
+              "end": 50,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "nf=1",
+              "line": 38,
+              "col": 51,
+              "end": 55,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "m7",
+          "reason": null,
+          "sha256": null,
+          "scope": "DUT"
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:39",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            39,
+            39
+          ],
+          "raw": "m3 net3 net1 vdd vdd pch_lvt l=m3_l w='m3_w*1' m=1 nf=1",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "m3",
+              "line": 39,
+              "col": 0,
+              "end": 2,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "net3",
+              "line": 39,
+              "col": 3,
+              "end": 7,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "net1",
+              "line": 39,
+              "col": 8,
+              "end": 12,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "vdd",
+              "line": 39,
+              "col": 13,
+              "end": 16,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "vdd",
+              "line": 39,
+              "col": 17,
+              "end": 20,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "pch_lvt",
+              "line": 39,
+              "col": 21,
+              "end": 28,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "l=m3_l",
+              "line": 39,
+              "col": 29,
+              "end": 35,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "w='m3_w*1'",
+              "line": 39,
+              "col": 36,
+              "end": 46,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "m=1",
+              "line": 39,
+              "col": 47,
+              "end": 50,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "nf=1",
+              "line": 39,
+              "col": 51,
+              "end": 55,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "m3",
+          "reason": null,
+          "sha256": null,
+          "scope": "DUT"
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:40",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            40,
+            40
+          ],
+          "raw": "m2 net1 net1 vdd vdd pch_lvt l=m2_l w='m2_w*1' m=1 nf=1",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "m2",
+              "line": 40,
+              "col": 0,
+              "end": 2,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "net1",
+              "line": 40,
+              "col": 3,
+              "end": 7,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "net1",
+              "line": 40,
+              "col": 8,
+              "end": 12,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "vdd",
+              "line": 40,
+              "col": 13,
+              "end": 16,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "vdd",
+              "line": 40,
+              "col": 17,
+              "end": 20,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "pch_lvt",
+              "line": 40,
+              "col": 21,
+              "end": 28,
+              "role": "model",
+              "end_line": null
+            },
+            {
+              "text": "l=m2_l",
+              "line": 40,
+              "col": 29,
+              "end": 35,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "w='m2_w*1'",
+              "line": 40,
+              "col": 36,
+              "end": 46,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "m=1",
+              "line": 40,
+              "col": 47,
+              "end": 50,
+              "role": "param",
+              "end_line": null
+            },
+            {
+              "text": "nf=1",
+              "line": 40,
+              "col": 51,
+              "end": 55,
+              "role": "param",
+              "end_line": null
+            }
+          ],
+          "ref": "m2",
+          "reason": null,
+          "sha256": null,
+          "scope": "DUT"
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:41",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            41,
+            41
+          ],
+          "raw": "c0 net3 net2 c0",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "c0",
+              "line": 41,
+              "col": 0,
+              "end": 2,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "net3",
+              "line": 41,
+              "col": 3,
+              "end": 7,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "net2",
+              "line": 41,
+              "col": 8,
+              "end": 12,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "c0",
+              "line": 41,
+              "col": 13,
+              "end": 15,
+              "role": "value",
+              "end_line": null
+            }
+          ],
+          "ref": "c0",
+          "reason": null,
+          "sha256": null,
+          "scope": "DUT"
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:42",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            42,
+            42
+          ],
+          "raw": "r0 net2 vout r0",
+          "dialect": "spice",
+          "cls": "element",
+          "disposition": "device",
+          "tokens": [
+            {
+              "text": "r0",
+              "line": 42,
+              "col": 0,
+              "end": 2,
+              "role": "name",
+              "end_line": null
+            },
+            {
+              "text": "net2",
+              "line": 42,
+              "col": 3,
+              "end": 7,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "vout",
+              "line": 42,
+              "col": 8,
+              "end": 12,
+              "role": "node",
+              "end_line": null
+            },
+            {
+              "text": "r0",
+              "line": 42,
+              "col": 13,
+              "end": 15,
+              "role": "value",
+              "end_line": null
+            }
+          ],
+          "ref": "r0",
+          "reason": null,
+          "sha256": null,
+          "scope": "DUT"
+        },
+        {
+          "id": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:43",
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+          "lines": [
+            43,
+            43
+          ],
+          "raw": ".ends DUT",
+          "dialect": "spice",
+          "cls": "ends",
+          "disposition": "applied",
+          "tokens": [
+            {
+              "text": ".ends",
+              "line": 43,
+              "col": 0,
+              "end": 5,
+              "role": "directive",
+              "end_line": null
+            },
+            {
+              "text": "DUT",
+              "line": 43,
+              "col": 6,
+              "end": 9,
+              "role": "directive_arg",
+              "end_line": null
+            }
+          ],
+          "ref": null,
+          "reason": null,
+          "sha256": null,
+          "scope": "DUT"
+        }
+      ],
+      "line_owner": {
+        "1": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:1",
+        "2": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:2",
+        "3": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:3",
+        "4": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:4",
+        "5": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:5",
+        "6": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:6",
+        "7": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:7",
+        "8": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:8",
+        "9": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:9",
+        "10": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:10",
+        "11": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:11",
+        "12": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:12",
+        "13": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:13",
+        "14": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:14",
+        "15": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:15",
+        "16": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:16",
+        "17": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:17",
+        "18": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:18",
+        "19": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:19",
+        "20": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:20",
+        "21": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:21",
+        "22": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:22",
+        "23": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:23",
+        "24": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:24",
+        "25": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:25",
+        "26": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:26",
+        "27": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:27",
+        "28": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:28",
+        "29": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:29",
+        "30": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:30",
+        "31": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:31",
+        "32": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:32",
+        "33": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:33",
+        "34": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:34",
+        "35": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:35",
+        "36": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:36",
+        "37": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:37",
+        "38": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:38",
+        "39": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:39",
+        "40": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:40",
+        "41": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:41",
+        "42": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:42",
+        "43": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp:43"
+      },
+      "title_policy": "false",
+      "dialect": "spice",
+      "complete": true,
+      "include_owner": {},
+      "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+      "n_lines": 43,
+      "coverage_errors": []
+    },
+    "dialect": "spice",
+    "name_map": null,
+    "legacy_names": {
+      "devices": {
+        "m6": "m6",
+        "m4": "m4",
+        "m5": "m5",
+        "m1": "m1",
+        "m0": "m0",
+        "m7": "m7",
+        "m3": "m3",
+        "m2": "m2",
+        "c0": "c0",
+        "r0": "r0"
+      },
+      "nets": {}
+    },
+    "requires": "set()",
+    "meta": {
+      "source": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+      "value_types": "canon",
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "45f3d6619ba4d4349333b57a06e6f34aafef6d828684914e77e7833a842b0f31",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_policy_sha256": "31153ed5fb978441e64913ae7c9ba858e1574b3f1e4d3cb4b2d0781b7aa2a533"
+    }
+  },
+  "source_preparation": {
+    "schema": 1,
+    "id": "cdb_tb_single_ended_ota_testbench_2s_ota",
+    "source_file": "2s_ota.sp",
+    "top": "DUT",
+    "scope": "declared_dut",
+    "reference_image": "2s_ota.png",
+    "reference_page": 1,
+    "auxiliary_images": [],
+    "official_match_status": "unreviewed",
+    "official_match_notes": [
+      "Source-provided DUT/image same-stem association; electrical image matching still requires review."
+    ],
+    "source_path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_2s_ota/2s_ota.sp",
+    "source_sha256": "45f3d6619ba4d4349333b57a06e6f34aafef6d828684914e77e7833a842b0f31",
+    "source_relative_path": "cdb_tb_single_ended_ota_testbench_2s_ota/2s_ota.sp",
+    "normalized_path": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+    "trace_path": "/workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/cdb_tb_single_ended_ota_testbench_2s_ota.trace.json",
+    "registry": "align_bare_mos_4pin_v1",
+    "input_status": "parsed",
+    "blocked_reason": null,
+    "simulation_ready": false,
+    "simulation_limitation": "Official README calls these placeholder sizing parameters; replace before measured results. No PDK model validation.",
+    "parameter_authority": "upstream_placeholder_context",
+    "images": [
+      {
+        "file": "2s_ota.png",
+        "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/dut/2s_ota.png",
+        "blob": "b48c2edb38a3a506d69e345095d91af370824b30",
+        "sha256": "5d0a980f0429fc9c3be63819885f21865a7d17e611b5f9d3ee47ca61c7f8feb5"
+      }
+    ],
+    "path_portability": "source_relative_path is relative to the pair dataset; normalized_path/trace_path/source_path are runtime-local generated locations. Rerun prepare_align_review on each checkout/host.",
+    "primitive_canonicalization": "Existing strict parser canonicalizes bare Spectre nmos/pmos keyword masters into device kind; Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. Custom named models are never substituted by this adapter and must remain explicit or block parsing.",
+    "source_parse_policy": {
+      "policy_version": "original_source_ground_v1",
+      "source_sha256": "45f3d6619ba4d4349333b57a06e6f34aafef6d828684914e77e7833a842b0f31",
+      "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+      "original_language": "spice_or_derived_spice",
+      "parser_kwargs": {
+        "dialect": "spice",
+        "ground_aliases": true
+      }
+    },
+    "source_parse_policy_sha256": "31153ed5fb978441e64913ae7c9ba858e1574b3f1e4d3cb4b2d0781b7aa2a533",
+    "requires_registry": false,
+    "source_dialect": "spice_or_hspice",
+    "selected_definitions": [
+      "DUT"
+    ],
+    "excluded_statement_count": 2,
+    "parameter_context": [
+      {
+        "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+        "sha256": "937b26f2113d1d094a01ec597c60d5e900ba41ecf4c4c812eef7dfae2dfd5e22",
+        "commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18",
+        "file": "design_params.sp",
+        "url": "https://raw.githubusercontent.com/ALIGN-analoglayout/ALIGN-public/8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18/CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+        "authority": "upstream_placeholder_context",
+        "documentation_source": {
+          "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/README.md",
+          "sha256": "fe5ccae98240fc72e1089c6e38ba17e0b5c342c2d2a9c8bb015052e6bbf75ee0",
+          "commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18",
+          "file": "README.md",
+          "url": "https://raw.githubusercontent.com/ALIGN-analoglayout/ALIGN-public/8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18/CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/README.md"
+        },
+        "warning": "Official README: design_params.sp includes placeholder sizing parameters ... Replace these placeholders ... before using measured results."
+      }
+    ],
+    "n_devices": 10,
+    "kinds": {
+      "nmos": 5,
+      "pmos": 3,
+      "cap": 1,
+      "res": 1
+    },
+    "ports": [
+      "vp",
+      "vn",
+      "vout",
+      "vdd",
+      "vss",
+      "ibias"
+    ],
+    "name_map": {
+      "adapter_devices": [
+        {
+          "scope": "DUT",
+          "source_name": "m6",
+          "normalized_name": "m6"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "m4",
+          "normalized_name": "m4"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "m5",
+          "normalized_name": "m5"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "m1",
+          "normalized_name": "m1"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "m0",
+          "normalized_name": "m0"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "m7",
+          "normalized_name": "m7"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "m3",
+          "normalized_name": "m3"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "m2",
+          "normalized_name": "m2"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "c0",
+          "normalized_name": "c0"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "r0",
+          "normalized_name": "r0"
+        }
+      ],
+      "flattened_devices": [
+        {
+          "source_instance_path": [
+            "m6"
+          ],
+          "normalized_name": "m6",
+          "parsed_pins": {
+            "d": "vout",
+            "g": "ibias",
+            "s": "vss",
+            "b": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "m4"
+          ],
+          "normalized_name": "m4",
+          "parsed_pins": {
+            "d": "ibias",
+            "g": "ibias",
+            "s": "vss",
+            "b": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "m5"
+          ],
+          "normalized_name": "m5",
+          "parsed_pins": {
+            "d": "net4",
+            "g": "ibias",
+            "s": "vss",
+            "b": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "m1"
+          ],
+          "normalized_name": "m1",
+          "parsed_pins": {
+            "d": "net3",
+            "g": "vp",
+            "s": "net4",
+            "b": "net4"
+          }
+        },
+        {
+          "source_instance_path": [
+            "m0"
+          ],
+          "normalized_name": "m0",
+          "parsed_pins": {
+            "d": "net1",
+            "g": "vn",
+            "s": "net4",
+            "b": "net4"
+          }
+        },
+        {
+          "source_instance_path": [
+            "m7"
+          ],
+          "normalized_name": "m7",
+          "parsed_pins": {
+            "d": "vout",
+            "g": "net3",
+            "s": "vdd",
+            "b": "vdd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "m3"
+          ],
+          "normalized_name": "m3",
+          "parsed_pins": {
+            "d": "net3",
+            "g": "net1",
+            "s": "vdd",
+            "b": "vdd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "m2"
+          ],
+          "normalized_name": "m2",
+          "parsed_pins": {
+            "d": "net1",
+            "g": "net1",
+            "s": "vdd",
+            "b": "vdd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "c0"
+          ],
+          "normalized_name": "c0",
+          "parsed_pins": {
+            "p": "net3",
+            "n": "net2"
+          }
+        },
+        {
+          "source_instance_path": [
+            "r0"
+          ],
+          "normalized_name": "r0",
+          "parsed_pins": {
+            "p": "net2",
+            "n": "vout"
+          }
+        }
+      ],
+      "source_nets": [
+        {
+          "scope": "DUT",
+          "source_name": "vout",
+          "normalized_source_name": "vout"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "ibias",
+          "normalized_source_name": "ibias"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "ibias",
+          "normalized_source_name": "ibias"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "ibias",
+          "normalized_source_name": "ibias"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "net4",
+          "normalized_source_name": "net4"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "ibias",
+          "normalized_source_name": "ibias"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "net3",
+          "normalized_source_name": "net3"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vp",
+          "normalized_source_name": "vp"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "net4",
+          "normalized_source_name": "net4"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "net4",
+          "normalized_source_name": "net4"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "net1",
+          "normalized_source_name": "net1"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vn",
+          "normalized_source_name": "vn"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "net4",
+          "normalized_source_name": "net4"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "net4",
+          "normalized_source_name": "net4"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vout",
+          "normalized_source_name": "vout"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "net3",
+          "normalized_source_name": "net3"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vdd",
+          "normalized_source_name": "vdd"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vdd",
+          "normalized_source_name": "vdd"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "net3",
+          "normalized_source_name": "net3"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "net1",
+          "normalized_source_name": "net1"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vdd",
+          "normalized_source_name": "vdd"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vdd",
+          "normalized_source_name": "vdd"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "net1",
+          "normalized_source_name": "net1"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "net1",
+          "normalized_source_name": "net1"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vdd",
+          "normalized_source_name": "vdd"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vdd",
+          "normalized_source_name": "vdd"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "net3",
+          "normalized_source_name": "net3"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "net2",
+          "normalized_source_name": "net2"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "net2",
+          "normalized_source_name": "net2"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vout",
+          "normalized_source_name": "vout"
+        }
+      ],
+      "normalized_nets": [
+        "ibias",
+        "net1",
+        "net2",
+        "net3",
+        "net4",
+        "vdd",
+        "vn",
+        "vout",
+        "vp",
+        "vss"
+      ],
+      "note": "Adapter preserves source spelling in normalized text. Flattened instance paths, parsed pin nets and net-origin classification record parser canonicalization separately.",
+      "net_origin": {
+        "vout": "user",
+        "ibias": "user",
+        "vss": "user",
+        "net4": "user",
+        "net3": "user",
+        "vp": "user",
+        "net1": "user",
+        "vn": "user",
+        "vdd": "user",
+        "net2": "user"
+      }
+    }
+  },
+  "files": {
+    "approved_design": {
+      "path": "/workspace/Netlist2Schematic/refine-logs/continuation-20261104/COMPENSATION_BRIDGE_DESIGN.md",
+      "sha256": "160b8008d66b767018a591a07aa6bc4f26afbe02fc25ebcf65134afff28bf04b"
+    },
+    "prior_selected_drawio": {
+      "path": "/workspace/n2s-cloud/continuation/layout-executor-A106-pilot-01/output/cdb_tb_single_ended_ota_testbench_2s_ota/schematic.drawio",
+      "sha256": "cbf1bf0edb42e6fdb6cbebbdd95ecaf1c6ac67f477a06483573aa2eadf0e15cb"
+    },
+    "prior_search": {
+      "path": "/workspace/n2s-cloud/continuation/layout-executor-A106-pilot-01/output/cdb_tb_single_ended_ota_testbench_2s_ota/search.json",
+      "sha256": "51f1a15e71e3c5bb55a7c2bb6561857b8104013ef418e0146da72e9cf218ee54"
+    },
+    "prior_candidates": {
+      "path": "/workspace/n2s-cloud/continuation/layout-executor-A106-pilot-01/output/cdb_tb_single_ended_ota_testbench_2s_ota/candidates.json",
+      "sha256": "eefe0f779f83b7a84871f3b5156c61004870bccfc8e21b2246ca0292dd09b204"
+    },
+    "original_source": {
+      "path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_2s_ota/2s_ota.sp",
+      "sha256": "45f3d6619ba4d4349333b57a06e6f34aafef6d828684914e77e7833a842b0f31"
+    },
+    "normalized_source": {
+      "path": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+      "sha256": "30e770b92c94630b25deead68d949994995bd8a4871777f5f82192c8ccde2007"
+    },
+    "frozen_expectations": {
+      "path": "/workspace/n2s-cloud/continuation/layout-independent-review-A109-01/EXPECTATIONS.json",
+      "sha256": "b913b6376e16deebabaff6043f3d2fab72d4b78ebf99bd13e0d9e8166b09e3ca"
+    },
+    "prep": {
+      "path": "/workspace/n2s-cloud/continuation/layout-independent-review-A109-01/PREP.md",
+      "sha256": "052050b38ac889b73ea6ddf3e7dcda835f8963db51ac2534df306fce5d2e1b03"
+    }
+  }
+}

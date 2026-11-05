@@ -1,0 +1,89 @@
+--- a/probe/m3/designer_search.py
++++ b/probe/m3/designer_search.py
+@@ -59,6 +59,11 @@
+             "Explicit wire_routing at rungs 0..3/7..14 or historical rung 0..3: 0; all-signal-label modes/rung 4..5, "
+             "missing or conflicting provenance: 1. Verification and hard/severe defects precede this preference.")
+     return policy
++
++
++def _uses_actual_direction(pool):
++    """Keep legacy helper callers independent of the full DesignerPool API."""
++    return getattr(pool, "direction_frame", "legacy_anticipated") == "resolved_actual"
+ 
+ 
+ # ----------------------------------------------------------------------------------------------- intent compiler
+@@ -405,7 +410,7 @@
+                 self.nets.setdefault(n.lower(), set()).add(d.name.lower())
+ 
+     def uses_actual(self):
+-        return getattr(self, "direction_frame", "legacy_anticipated") == "resolved_actual"
++        return _uses_actual_direction(self)
+ 
+     def accepted_view(self, c):
+         """Resolve once per actual payload/config, leaving shared Eval objects untouched."""
+@@ -618,7 +623,7 @@
+         stages = {s for p in pairs for s in p}
+         if any(r[0] in stages or r[2] in stages for r in (d.get("details") or {}).get("relation_violations", [])):
+             return False
+-        lay = self.accepted_view(c).layout if self.uses_actual() else self.__dict__.get("_lay", {}).get(c.idx)
++        lay = self.accepted_view(c).layout if _uses_actual_direction(self) else self.__dict__.get("_lay", {}).get(c.idx)
+         if lay is None:
+             return False
+         h = self.ctx.h
+@@ -641,7 +646,7 @@
+         stages = set(getattr(self.ctx, "_r7_replicas", None) or ())
+         if any(r[0] in stages or r[2] in stages for r in (d.get("details") or {}).get("relation_violations", [])):
+             return False
+-        lay = self.accepted_view(c).layout if self.uses_actual() else self.__dict__.get("_lay", {}).get(c.idx)
++        lay = self.accepted_view(c).layout if _uses_actual_direction(self) else self.__dict__.get("_lay", {}).get(c.idx)
+         if lay is None:
+             return False
+         spans = []
+@@ -771,7 +776,7 @@
+     from n2s.logic_template import glyph_gates
+     if glyph_gates(ctx.c) is None:
+         return
+-    if pool.selection == "review_wired" or pool.uses_actual():
++    if pool.selection == "review_wired" or _uses_actual_direction(pool):
+         before = len(pool.cands)
+         if pool.can_attempt():
+             _block_attempts(pool, ctx, tag="final")
+@@ -779,7 +784,7 @@
+             "stage": "final_budget", "profile": pool.selection, "requested_target": pool.budget.target,
+             "effective_target": pool.budget.target, "added": len(pool.cands) - before,
+             "skip_reason": pool.stop_reason if len(pool.cands) == before else None,
+-            **({"direction_frame": pool.direction_frame} if pool.uses_actual() else {})})
++            **({"direction_frame": pool.direction_frame} if _uses_actual_direction(pool) else {})})
+         return
+     from dataclasses import replace as _replace
+     import time as _time
+--- a/scripts/run_align_review.py
++++ b/scripts/run_align_review.py
+@@ -72,13 +72,20 @@
+             raise ValueError("The strict review runner requires a rules-based arm")
+         if "jsel" in arm.split("+")[1:] and selection_profile != "j":
+             raise ValueError("arm jsel conflicts with the explicit selection profile")
+-        ctx, cfg, intent, options = build_arm(item, arm, seed,
+-                                            infer_undeclared_terminal_stage=infer_undeclared_terminal_stage,
+-                                            single_ended_gain_stage=single_ended_gain_stage,
+-                                            preserve_complete_gain_stage=preserve_complete_gain_stage,
+-                                            compensation_bridge=compensation_bridge,
+-                                            compensation_row_mode=compensation_row_mode,
+-                                            direction_frame=direction_frame, execution_config=execution_config)
++        # Preserve the existing three-argument builder interface for the default
++        # path; new opt-in controls are forwarded only when explicitly needed.
++        builder_options = {
++            key: value for key, value, default in (
++                ("infer_undeclared_terminal_stage", infer_undeclared_terminal_stage, False),
++                ("single_ended_gain_stage", single_ended_gain_stage, False),
++                ("preserve_complete_gain_stage", preserve_complete_gain_stage, False),
++                ("compensation_bridge", compensation_bridge, False),
++                ("compensation_row_mode", compensation_row_mode, "legacy_median"),
++                ("direction_frame", direction_frame, "legacy_anticipated"),
++                ("execution_config", execution_config, None),
++            ) if value != default
++        }
++        ctx, cfg, intent, options = build_arm(item, arm, seed, **builder_options)
+         cfg = replace(cfg, tree_heuristic=tree_heuristic)
+         options["selection"] = selection_profile
+         budget = UniqueBudget(target=target, max_attempts=max_attempts, max_seconds=max_seconds)

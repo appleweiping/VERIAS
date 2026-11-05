@@ -1,0 +1,68 @@
+{
+  "created_utc": "2026-11-05T01:05:33.713072+00:00",
+  "status": "completed_regression09_pass_archived",
+  "files": [
+    {
+      "path": "START_SNAPSHOT.json",
+      "source": "/workspace/n2s-cloud/continuation/final-regression-09/START_SNAPSHOT.json",
+      "bytes": 85596,
+      "sha256": "87c0d0d137ddfa2bac2e79488f5e96da68539070c793b48e638c8f1ebbde645f"
+    },
+    {
+      "path": "STAGES.json",
+      "source": "/workspace/n2s-cloud/continuation/final-regression-09/STAGES.json",
+      "bytes": 2337,
+      "sha256": "8d0ab2232a18a221ad26bc9c24d7f51ec314c329020e792e5985cb21a49bfd7d"
+    },
+    {
+      "path": "FINAL.json",
+      "source": "/workspace/n2s-cloud/continuation/final-regression-09/FINAL.json",
+      "bytes": 2631,
+      "sha256": "6b499bdbdeafaa4ac5b926f0c0f496e606524ee0c84fd3d4e5623e87557df1de"
+    },
+    {
+      "path": "core-process.log",
+      "source": "/workspace/n2s-cloud/continuation/final-regression-09/core-process.log",
+      "bytes": 1174,
+      "sha256": "2b8964ce04675f94fd7a3483724a2bf5bebfd516aa3230a7ca9e1d575b6eade2"
+    },
+    {
+      "path": "core/acceptance.log",
+      "source": "/workspace/n2s-cloud/continuation/final-regression-09/core/acceptance.log",
+      "bytes": 1174,
+      "sha256": "2b8964ce04675f94fd7a3483724a2bf5bebfd516aa3230a7ca9e1d575b6eade2"
+    },
+    {
+      "path": "core/acceptance.xml",
+      "source": "/workspace/n2s-cloud/continuation/final-regression-09/core/acceptance.xml",
+      "bytes": 138670,
+      "sha256": "86b0e9705cb12bfba59f71e01e6f09139f7f02fedb441ed850009b1b0feb7b48"
+    },
+    {
+      "path": "extended-process.log",
+      "source": "/workspace/n2s-cloud/continuation/final-regression-09/extended-process.log",
+      "bytes": 2445,
+      "sha256": "2e63bb49283c88344e566333c14fb3c92dd949f5a7a4a47ccd76f7f7c836bf95"
+    },
+    {
+      "path": "extended.xml",
+      "source": "/workspace/n2s-cloud/continuation/final-regression-09/extended.xml",
+      "bytes": 332537,
+      "sha256": "5472b112b8f4143000c50b6290ad06b6414b6a2f28afb4fe8fbeaef24c8807ca"
+    }
+  ],
+  "summaries": {
+    "core": {
+      "junit_cases": 1007,
+      "junit_skipped": 7,
+      "pytest_summary": "999 passed, 7 skipped, 1 xpassed in 349.54s (0:05:49)"
+    },
+    "extended": {
+      "junit_cases": 2159,
+      "junit_skipped": 30,
+      "pytest_summary": "2129 passed, 30 skipped in 445.33s (0:07:25)"
+    }
+  },
+  "scope": "Core acceptance plus rounds4-7 and explicitly listed active legacy contracts. Suites overlap; do not sum unique tests.",
+  "limits": "No new A114/A115/A116/A117 stage code is in this run. Historical skipped/XPASS cases remain visible. A test-suite pass is not full source/native/layout/numerical circuit acceptance. Temporary per-test directories are not included."
+}

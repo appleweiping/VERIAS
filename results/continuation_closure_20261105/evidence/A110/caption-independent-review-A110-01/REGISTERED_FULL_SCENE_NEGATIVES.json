@@ -1,0 +1,43 @@
+{
+  "generated_at": "2026-11-05T00:23:07.919938+00:00",
+  "base_expectations": "EXPECTATIONS.json",
+  "expectations_unchanged": true,
+  "kind": "independent registered negative controls for discovered full-scene contract gaps",
+  "source_under_review": {
+    "src/n2s/realize.py": "93d719039c82e8acbbeab410682c77ee12526d4ebeb54a32b82cbe9e4921bdf0",
+    "src/n2s/font_ink.py": "072bdb67edb6492bbf24810c9cd8ec2dfc958209c92c926cfb5d9316ffc68a7c"
+  },
+  "findings": [
+    {
+      "id": "A110-F1",
+      "evidence": "realize._line_gap_preflight invokes only regular font_provenance at function end; _caption_ink_obstacles subsequently needs italic font for annotated net labels and raises on unsupported glyph primitives. _refine_device_text already executed legacy passes by then.",
+      "expected_correction": "Preflight all actually needed fonts/primitive types and representation assumptions in whole input scene before legacy/target modifications.",
+      "negative_control": "Use supported synthetic saved-scene fixture with an actual italic annotation, make italic extent dependency unavailable, and require decline/error with exact full scene unchanged; repeat with unsupported full-scene primitive. Unknown input must not partly mutate."
+    },
+    {
+      "id": "A110-F2",
+      "evidence": "render.to_svg TEXT_ROLES branch draws enclosing rect with stroke-width0.8. _caption_ink_obstacles excludes neither its interior nor explicitly encloses its four border strokes.",
+      "expected_correction": "Enclose all four actual TEXT_ROLES border strokes with0.4px half-width, preserving empty interior as empty.",
+      "negative_control": "Synthetic text-role card border near target ink: a contact/less-than1px gap must reject, adequate positive gap can pass; do not convert whole card interior to opaque obstacle."
+    }
+  ],
+  "actual_parent_inventory_read_only": {
+    "devices": 22,
+    "netlabels": 12,
+    "ports": 5,
+    "vdd": 1,
+    "primitive_kinds": [
+      "line",
+      "fill",
+      "circle"
+    ],
+    "italic_annotations": 0,
+    "text_role_cards": 0
+  },
+  "actual_A105_solve_or_proposals": 0,
+  "no_changed_budget": true,
+  "source_review_verdict": "PENDING_CORRECTION",
+  "reported_actual_model": null,
+  "review_independence": "same-family",
+  "acceptance_status": "provisional"
+}

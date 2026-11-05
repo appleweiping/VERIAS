@@ -1,0 +1,242 @@
+{
+  "schema_version": "paper_reading_ledger_v1",
+  "reader_role": "sol routine literature reader; same-family semantic review provisional",
+  "reading_date_local": "2026-11-04",
+  "reading_timezone": "America/Chicago",
+  "audit_timestamp_utc": "2026-11-05T00:46:53Z",
+  "evidence_scope": "User-uploaded PDFs and local extracted text/rendered pages only. No external corpus fetch or link visit.",
+  "actions_not_performed": [
+    "benchmark source download",
+    "new case inspection beyond PDF examples",
+    "framework source/test edit",
+    "schematic generation",
+    "native execution",
+    "simulation",
+    "campaign",
+    "paper drafting"
+  ],
+  "task_truth_boundary": "Paper claims are attributed; dataset-provided labels, derived native reconstruction, original author engineering files, and original model/bench truth are separate. No paper alone proves complete ground truth.",
+  "benchmark_count_conclusion": "These four publications do not establish four independent official/top-conference benchmark corpora; source-family overlap, release authority and admissibility remain to be audited under the existing frozen protocol.",
+  "project_context": [
+    "/workspace/Netlist2Schematic/AGENTS.md",
+    "/workspace/Netlist2Schematic/implement-stage/BUILD_NOTE.md",
+    "/workspace/Netlist2Schematic/implement-stage/SPEC.md",
+    "/workspace/Netlist2Schematic/refine-logs/continuation-20261104/MULTI_BENCHMARK_PROTOCOL_v1.md",
+    "/workspace/Netlist2Schematic/refine-logs/continuation-20261104/SUPPORTED_V1_INTEGRATION_DESIGN.md"
+  ],
+  "aris_context": {
+    "pin": "f76ec8d6b77792e2242cca049e08d0cbb7d54e19",
+    "bounded_use": "literature claim extraction, provenance/novelty overlap and integrity boundaries; not a completed global novelty-check workflow",
+    "no_new_implementation_or_acceptance_claim": true
+  },
+  "notes_language": "zh-CN",
+  "title": "AMSNet: Netlist Dataset for AMS Circuits",
+  "arxiv_id": "2405.09045v2",
+  "pdf_filename": "2411.14299v3.pdf",
+  "publication_date_in_pdf": "2024-10-08",
+  "identity_warning": "Upload filename is incorrect; actual title/arXiv identifier read from first page.",
+  "publication_status": "Local PDF has IEEE 2024 footer; P04/P07 cite LAD 2024 pp.1–5. Not verified as a DAC/ICCAD/ML-main-conference corpus.",
+  "pages": [
+    {
+      "page": 1,
+      "sections": [
+        "Abstract",
+        "I Introduction",
+        "II Methods opening"
+      ],
+      "coverage": "full text",
+      "findings": [
+        "Actual identity 2405.09045v2",
+        "Preliminary GPT component/net accuracy about90/45; no sample denominator",
+        "Resource ams-net.github.io"
+      ]
+    },
+    {
+      "page": 2,
+      "sections": [
+        "II-A Component Detection",
+        "II-B Net Detection",
+        "II-C Netlist Generation opening"
+      ],
+      "coverage": "full text + rendered figures",
+      "figures": [
+        "Fig.1 pipeline",
+        "Fig.2 grouping",
+        "Fig.3 crossing handling"
+      ],
+      "findings": [
+        "50 manual pages; YOLOv8;97.1% manual detection accuracy",
+        "Fully-connected schematic and solid-line/dot assumptions; odd groups need manual repair"
+      ]
+    },
+    {
+      "page": 3,
+      "sections": [
+        "II-C continuation",
+        "III-A Expansion",
+        "III-B Macro Recognition",
+        "III-C Automatic Front-end",
+        "III-D Benchmark Construction",
+        "IV Conclusions"
+      ],
+      "coverage": "full text + rendered figures",
+      "figures": [
+        "Fig.4 terminal angle sectors",
+        "Fig.5 component-count histogram"
+      ],
+      "findings": [
+        "96.7% net labeling manual accuracy, errors manually fixed",
+        "Default SPICE parameters",
+        "Fig.5 caption894 versus bars summing992"
+      ]
+    },
+    {
+      "page": 4,
+      "sections": [
+        "MLLM use-case demonstrations"
+      ],
+      "coverage": "full text + rendered figure",
+      "figures": [
+        "Fig.6 macro identification/library/circuit design"
+      ],
+      "findings": [
+        "Direct GPT netlist judged wrong overall connectivity; block selection judged plausible; no numerical validation"
+      ]
+    },
+    {
+      "page": 5,
+      "sections": [
+        "References1–24"
+      ],
+      "coverage": "full text",
+      "findings": [
+        "Initial books Razavi[10], Sedra/Smith[11]"
+      ]
+    }
+  ],
+  "lineage": {
+    "sources": [
+      "Razavi Design of Analog CMOS Integrated Circuits[10]",
+      "Sedra/Smith Microelectronic Circuits[11]"
+    ],
+    "reference": "p2 II-A; p5 refs10–11",
+    "labels": "manual component/category/orientation boxes, algorithmic net extraction and manual correction",
+    "native_truth": "No original author native project demonstrated",
+    "numeric_truth": "Default parameters; original sizing/model/bench unavailable",
+    "overlap": "Same textbook roots as P03/P04; no per-figure release mapping proves independence"
+  },
+  "key_claims": [
+    {
+      "claim": "97.1% object detection accuracy",
+      "reference": "p2 II-A",
+      "attribution": "author manual evaluation; no heldout AP definition"
+    },
+    {
+      "claim": "96.7% net labeling accuracy",
+      "reference": "p3 II-C",
+      "attribution": "author manual verification followed by correction"
+    },
+    {
+      "claim": "894 schematics",
+      "reference": "p3 Fig.5 caption",
+      "attribution": "caption only; inconsistent with visible bars"
+    },
+    {
+      "claim": "Fig.5 bins 227,388,284,57,20,9,5,0,1,1 total992",
+      "reference": "p3 Fig.5 rendered",
+      "attribution": "reader transcription/arithmetic, not a new release census"
+    }
+  ],
+  "tables": [],
+  "figure_numeric_transcription": {
+    "figure": "Fig.5",
+    "page": 3,
+    "component_bins": [
+      "1–5",
+      "6–10",
+      "11–15",
+      "16–20",
+      "21–25",
+      "26–30",
+      "31–35",
+      "36–40",
+      "41–45",
+      "46–50"
+    ],
+    "counts": [
+      227,
+      388,
+      284,
+      57,
+      20,
+      9,
+      5,
+      0,
+      1,
+      1
+    ],
+    "sum": 992,
+    "caption_total": 894,
+    "resolved": false
+  },
+  "splits": "No circuit train/validation/test split reported",
+  "resources": [
+    {
+      "url": "https://ams-net.github.io/",
+      "pages": [
+        1,
+        3
+      ],
+      "kind": "paper-explicit project/data/tool site",
+      "visited": false,
+      "downloaded": false
+    }
+  ],
+  "exposure": {
+    "type": "paper_examples_only",
+    "pages": [
+      2,
+      3,
+      4
+    ],
+    "identifiers": [
+      "Fig.1 input schematic",
+      "Fig.2 grouping diagram",
+      "Fig.3 crossing diagram",
+      "Fig.4 MOS role example",
+      "Fig.6 common-source amplifier",
+      "Fig.6 cascode current mirror",
+      "Fig.6 opamp block-generation example"
+    ],
+    "policy": "Keep examples and same-DUT/page families out of new blind TEST; do not infer that full release has been read."
+  },
+  "benchmark_recommendation": "Conditional limited image/structure candidate after release/source audit; default dimensions exclude original-Q. Do not count independently from shared textbook families.",
+  "unresolved": [
+    "894/992 figure inconsistency;792 in later P04 and~800 in P03 are not reconciled",
+    "Exact release IDs/version/permission",
+    "Ordered hidden role and original model authority",
+    "Independent heldout/source-family split"
+  ],
+  "paper_id": "P01",
+  "artifacts": {
+    "pdf": "/workspace/n2s-cloud/research/paper_library/P01/2411.14299v3.pdf",
+    "pdf_sha256": "a97f5d8d8284756bac6b32ee5ed0a4c2bc7502ed1efd01c4d3f8f2decd94e3b6",
+    "notes": "/workspace/n2s-cloud/research/paper_library/P01/notes.md",
+    "notes_sha256": "e1e177b36e5a571e2e33a23a5f92cbb64a448fae6f550a1aa39e9e31067a916c",
+    "fulltext_layout": "/workspace/n2s-cloud/research/paper_library/P01/fulltext_layout.txt",
+    "fulltext_raw": "/workspace/n2s-cloud/research/paper_library/P01/fulltext_raw.txt",
+    "page_text_directory": "/workspace/n2s-cloud/research/paper_library/P01/pages",
+    "rendered_pages": [
+      "/workspace/n2s-cloud/research/paper_library/P01/rendered/page_002.png",
+      "/workspace/n2s-cloud/research/paper_library/P01/rendered/page_003.png",
+      "/workspace/n2s-cloud/research/paper_library/P01/rendered/page_004.png"
+    ]
+  },
+  "read_coverage": {
+    "pdf_page_count": 5,
+    "all_pages_text_read": true,
+    "all_references_read": true,
+    "important_figures_tables_visually_inspected": true,
+    "unread_pages": []
+  }
+}

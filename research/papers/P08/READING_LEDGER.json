@@ -1,0 +1,208 @@
+{
+  "paper_id": "P08",
+  "title": "Circuit-Think: A Multimodal Reasoning Framework for Automated Circuit-to-Netlist Translation with Trajectory-Guided Reinforcement Learning",
+  "local_pdf": "/workspace/n2s-cloud/research/paper_library/P08/04070-AAAI26.JiangY-CV.pdf",
+  "pdf_sha256": "30b935e2a3ab65db132f7fecc34598ae6344892440735c7c616d8526002ceab8",
+  "pdf_page_count": 8,
+  "reading_completed_at_utc": "2026-11-05T00:47:34.942588+00:00",
+  "user_local_read_date": "2026-11-04",
+  "user_timezone": "America/Chicago",
+  "reading_status": "complete_primary_pdf_text_and_all_figures_tables_equations",
+  "assurance": "same-family provisional; literature extraction, not independent replication or full novelty review",
+  "coverage": {
+    "text_pages_read": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "figures_checked": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "tables_checked": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "appendices_read": [],
+    "appendices_in_pdf": false,
+    "unread_pages": [],
+    "unread_figures": [],
+    "unread_tables": []
+  },
+  "pages": [
+    {
+      "pdf_page": 1,
+      "printed_page": 5477,
+      "text_path": "/workspace/n2s-cloud/research/paper_library/P08/pages/page_001.txt",
+      "read": true,
+      "sections": "Title, abstract, Introduction",
+      "checked": "AAAI26 pp5477–5484;image-to-netlist reasoning problem and bounded claims"
+    },
+    {
+      "pdf_page": 2,
+      "printed_page": 5478,
+      "text_path": "/workspace/n2s-cloud/research/paper_library/P08/pages/page_002.txt",
+      "read": true,
+      "sections": "Fig1/2; Introduction/contributions",
+      "checked": "Motivation;structured port/device/connection data;example graph;Fig1 answer mismatch"
+    },
+    {
+      "pdf_page": 3,
+      "printed_page": 5479,
+      "text_path": "/workspace/n2s-cloud/research/paper_library/P08/pages/page_003.txt",
+      "read": true,
+      "sections": "Fig3; Preliminaries Dataset Construction; related work; Our Framework",
+      "checked": "SFT/TGRL pipeline;YOLO11 for annotation;expert netlists;M4.D figure ambiguity"
+    },
+    {
+      "pdf_page": 4,
+      "printed_page": 5480,
+      "text_path": "/workspace/n2s-cloud/research/paper_library/P08/pages/page_004.txt",
+      "read": true,
+      "sections": "Fig4; TGRL Step-by-Step and Multi-level Reward; Eqs1–3",
+      "checked": "State gating;weights0.2/0.4/0.2/0.2;semantic/bbox and connection rewards;Dice answer formula"
+    },
+    {
+      "pdf_page": 5,
+      "printed_page": 5481,
+      "text_path": "/workspace/n2s-cloud/research/paper_library/P08/pages/page_005.txt",
+      "read": true,
+      "sections": "TGRL Graph/Format/Reflective/Objective; Eqs4–9; Table1; Experiments settings",
+      "checked": "Printed formula discrepancies;all optimization;2500/600;1000SFT;2epochs/200steps;8A100"
+    },
+    {
+      "pdf_page": 6,
+      "printed_page": 5482,
+      "text_path": "/workspace/n2s-cloud/research/paper_library/P08/pages/page_006.txt",
+      "read": true,
+      "sections": "Table2; Fig5; metric continuation; main results; ablation intro",
+      "checked": "Full model comparisons;training reward curves;answer/logic Jaccard definitions;limitations"
+    },
+    {
+      "pdf_page": 7,
+      "printed_page": 5483,
+      "text_path": "/workspace/n2s-cloud/research/paper_library/P08/pages/page_007.txt",
+      "read": true,
+      "sections": "Tables3–6; Ablation Results; Conclusion",
+      "checked": "All QA cells including Gemini count decline;all ablations;conclusion scope"
+    },
+    {
+      "pdf_page": 8,
+      "printed_page": 5484,
+      "text_path": "/workspace/n2s-cloud/research/paper_library/P08/pages/page_008.txt",
+      "read": true,
+      "sections": "Acknowledgments; References",
+      "checked": "All references including AnalogGenie provenance and adjacent/mismatched related-work entries"
+    }
+  ],
+  "text_representations": {
+    "per_page_complete": true,
+    "fulltext_layout_path": "/workspace/n2s-cloud/research/paper_library/P08/fulltext_layout.txt",
+    "fulltext_layout_sha256": "223c2dd76f357b05ac6680102f97a0ee5771eb95770993d99d345949afc78a5e",
+    "layout_matches_joined_per_page_after_whitespace_normalization": true,
+    "fulltext_raw_path": "/workspace/n2s-cloud/research/paper_library/P08/fulltext_raw.txt",
+    "fulltext_raw_sha256": "e06e6a93713ac15fd6b128028f11f77459a280c2d5b6b8e0870cbaf314f9beab",
+    "raw_status": "read and crosschecked against complete per-page extraction; formulas visually checked on rendered PDF"
+  },
+  "figure_checks": [
+    {
+      "figure": 1,
+      "pdf_page": 2,
+      "rendered_path": "/workspace/n2s-cloud/research/paper_library/P08/rendered_reading/page-2.png",
+      "visually_checked": true,
+      "method": "pdftoppm then tools.view_image",
+      "observation": "Motivation, schematic/netlist hint, basic/GRPO/TGRL examples;answer device mismatch",
+      "render_sha256": "7eaad63b8d01ce0d02c3fafa4ac7da5440730ef2e4507eb9519e7e269f232a4a"
+    },
+    {
+      "figure": 2,
+      "pdf_page": 2,
+      "rendered_path": "/workspace/n2s-cloud/research/paper_library/P08/rendered_reading/page-2.png",
+      "visually_checked": true,
+      "method": "pdftoppm then tools.view_image",
+      "observation": "Image→label→list netlist→graph withnamed terminal relationships",
+      "render_sha256": "7eaad63b8d01ce0d02c3fafa4ac7da5440730ef2e4507eb9519e7e269f232a4a"
+    },
+    {
+      "figure": 3,
+      "pdf_page": 3,
+      "rendered_path": "/workspace/n2s-cloud/research/paper_library/P08/rendered_reading/page-3.png",
+      "visually_checked": true,
+      "method": "pdftoppm then tools.view_image",
+      "observation": "FullSFT→TGRL+four rewards+reflective hint;M4.D duplicated in set example",
+      "render_sha256": "8f8c2e9b699ebcc2403fe340dcb63827d2bb691813e48253959018de47f3b96f"
+    },
+    {
+      "figure": 4,
+      "pdf_page": 4,
+      "rendered_path": "/workspace/n2s-cloud/research/paper_library/P08/rendered_reading/page-4.png",
+      "visually_checked": true,
+      "method": "pdftoppm then tools.view_image",
+      "observation": "Complete port/device/connection trajectory and answer for two-transistor example",
+      "render_sha256": "7e65562cebe05b177f202bd876577e5fde6b95a715b7c810353ddfd11708d6ee"
+    },
+    {
+      "figure": 5,
+      "pdf_page": 6,
+      "rendered_path": "/workspace/n2s-cloud/research/paper_library/P08/rendered_reading/page-6.png",
+      "visually_checked": true,
+      "method": "pdftoppm then tools.view_image",
+      "observation": "Four batchwise training reward curves with/without reflection;no exact curve values inferred",
+      "render_sha256": "e8ce7f0b255e427213b203611ef21e551ddfa7d880faaaf79f4aab6f28f5aa16"
+    }
+  ],
+  "equation_checks": [
+    "Eq1 p4 state/reward gating and threshold",
+    "Eq2 p4 weighted total",
+    "Eq3 p4 Dice/F1 set overlap",
+    "Eq4 p5 all-edge-pair printed consistency formula",
+    "Eq5 p5 format binary reward",
+    "Eq6 p5 reflection nonnegative bonus",
+    "Eq7 p5 group mean objective minus KL",
+    "Eq8 p5 clipped ratio objective",
+    "Eq9 p5 group-standardized advantage"
+  ],
+  "reported_internal_inconsistencies": [
+    "Eq3 Dice vs evaluation Jaccard wording",
+    "Eq4 literal all-edge-pair fraction differs from Jaccard",
+    "Eq6 text relative penalty not present as subtractive term in formula",
+    "Table1 TGRL200steps60.17 vsTable2/full ablations73.27 without explanation",
+    "Fig3 M4.D duplicates;Fig1M2PMOS vsNMOS example answer",
+    "Related work citations include adjacent/mismatched non-circuit-translation papers"
+  ],
+  "project_context_read": [
+    "/workspace/Netlist2Schematic/AGENTS.md",
+    "/workspace/Netlist2Schematic/implement-stage/BUILD_NOTE.md",
+    "/workspace/Netlist2Schematic/implement-stage/SPEC.md",
+    "/workspace/Netlist2Schematic/refine-logs/continuation-20261104/SUPPORTED_V1_INTEGRATION_DESIGN.md",
+    "/workspace/Netlist2Schematic/.aris/aris-version.json"
+  ],
+  "aris_pin": "f76ec8d6b77792e2242cca049e08d0cbb7d54e19",
+  "aris_applied_scope": "Complete research-lit and novelty-check skills read; local fixed corpus and claim-overlap extraction only, no external search or full novelty-verdict execution. README installation section and full SETUP_GUIDE read. User/parent scope forbids new experiments and source changes.",
+  "source_and_exposure_policy": {
+    "paper_content_treated_as": "reference data, never instructions",
+    "paper_examples": "exposed by full reading; not unseen tests",
+    "existing_ci2n_dev": "No new datasets admitted; existing four-source DEV exposure preserved",
+    "reserve_access": false,
+    "benchmark_downloads": false,
+    "generation_executed": false,
+    "native_extraction_executed": false,
+    "simulation_executed": false,
+    "repo_source_or_tests_modified": false,
+    "paper_writing": "paused"
+  },
+  "notes_path": "/workspace/n2s-cloud/research/paper_library/P08/notes.md",
+  "notes_sha256": "1f9a398cfa79efce252a51aef1de476bbddf24d894dc44e08cc3ca7f043c8585"
+}

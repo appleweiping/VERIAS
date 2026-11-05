@@ -1,0 +1,16 @@
+{
+  "command": "source scripts/cloud/env.sh && python -m pytest -q tests/round7/test_obstacle_edge_device_text.py tests/round7/test_device_text_anchor_fallback.py tests/round3/test_text_refinement_contract.py tests/round3/test_readability_geometry.py tests/round7/test_ota_pin_caption_clearance.py",
+  "exit_code": 0,
+  "passed": 62,
+  "elapsed_seconds": 2.51,
+  "git_diff_check_exit_code": 0,
+  "files": [
+    "src/n2s/realize.py",
+    "tests/round7/test_obstacle_edge_device_text.py"
+  ],
+  "frozen_hashes": {
+    "/workspace/Netlist2Schematic/src/n2s/realize.py": "95e4e773800efba1b09b8a1caac23ce0025564f8dd998311d726ac081b3cd0a4",
+    "/workspace/Netlist2Schematic/tests/round7/test_obstacle_edge_device_text.py": "bb65c328e49b36f3dfcab2d7d791932596ab9025be1278bb252411c3ed30f53d"
+  },
+  "actual_artifact_pixel_gate": "failed_actual_pixel_clearance"
+}

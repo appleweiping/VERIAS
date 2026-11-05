@@ -1,0 +1,373 @@
+--- before/src/n2s/intent.py
++++ after/src/n2s/intent.py
+@@ -591,7 +591,135 @@
+     return output, terminal, frozenset(cuts)
+ 
+ 
+-def rule_intent(ctx, conventions: str = "r4", *, infer_undeclared_terminal_stage=False) -> Intent:
++def _single_ended_gain_stage(ctx, roles, rails, report):
++    """A106: a declared, mirror-loaded common-source stage with explicit compensation."""
++    c, h = ctx.c, ctx.h
++
++    def decline(reason):
++        report["decline_reason"] = reason
++        return None
++
++    if (c.dialect is None or c.meta.get("value_types") != "canon"
++            or c.interface.source != "declared"):
++        return decline("requires_r3_declared_interface")
++    formal = {p.name for p in c.interface.ports}
++    outs = sorted(n for n in formal - rails if roles.get(n) == "signal_out")
++    if len(outs) != 1:
++        return decline("requires_one_declared_signal_output")
++    on = {}
++    for d in c.devices:
++        for role, net in d.pins.items():
++            on.setdefault(net, []).append((d, role))
++
++    def incidences(net):
++        return [{"device": d.name, "kind": d.kind, "role": r}
++                for d, r in sorted(on.get(net, []), key=lambda x: (x[0].name, x[1]))]
++
++    inputs = {n for n in formal - rails if on.get(n)
++              and all(d.kind in ("nmos", "pmos") and r == "g" for d, r in on[n])}
++    if len(inputs) != 2:
++        return decline("requires_two_read_only_formal_inputs")
++    pairs = []
++    mos = [d for d in c.devices if d.kind in ("nmos", "pmos")]
++    for i, a in enumerate(mos):
++        for b in mos[i + 1:]:
++            stage = h.stage_of.get(a.name)
++            if (stage is not None and stage == h.stage_of.get(b.name) and a.kind == b.kind
++                    and a.pins.get("s") is not None and a.pins["s"] == b.pins.get("s")
++                    and a.pins["s"] not in rails
++                    and {a.pins.get("g"), b.pins.get("g")} == inputs):
++                pairs.append((stage, a, b))
++    if len(pairs) != 1:
++        return decline("requires_unique_formal_input_pair")
++    driver, a, b = pairs[0]
++    output = outs[0]
++    active = [(d, r) for d, r in on.get(output, []) if d.kind not in ("cap", "res")]
++    if (len(active) != 2 or {d.kind for d, _ in active} != {"nmos", "pmos"}
++            or any(r != "d" or not {"d", "g", "s", "b"} <= set(d.pins) for d, r in active)):
++        return decline("requires_complementary_output_drains_only")
++    devices = {d.kind: d for d, _ in active}
++    n, p = devices["nmos"], devices["pmos"]
++    stage = h.stage_of.get(n.name)
++    if (stage is None or stage != h.stage_of.get(p.name) or stage == driver
++            or h.units[stage].role in ("input", "bias", "reference", "aux")
++            or n.pins["g"] == p.pins["g"]
++            or n.pins["s"] not in ctx.rm.ground or n.pins["s"] in ctx.rm.supply
++            or p.pins["s"] not in ctx.rm.supply or p.pins["s"] in ctx.rm.ground):
++        return decline("requires_distinct_gate_rail_fed_output_stage")
++    assignments = []
++    for load, gain in ((n, p), (p, n)):
++        refs = [d for d in mos if h.stage_of.get(d.name) != stage and d.kind == load.kind
++                and d.pins.get("d") == d.pins.get("g") == load.pins["g"]
++                and d.pins.get("s") == load.pins["s"] and d.pins.get("b") == load.pins["b"]]
++        driven = {h.stage_of.get(d.name) for d, r in on.get(gain.pins["g"], [])
++                  if d.kind in ("nmos", "pmos") and r in ("d", "s")}
++        if len(refs) == 1 and driven == {driver} and any(
++                r == "d" and h.stage_of.get(d.name) == driver for d, r in on[gain.pins["g"]]):
++            assignments.append((load, gain, refs[0]))
++    if len(assignments) != 1:
++        return decline("requires_unique_demonstrated_mirror_load_and_gain_driver")
++    load, gain, reference = assignments[0]
++    driver_net, bias_net = gain.pins["g"], load.pins["g"]
++    paths = []
++    passives = [d for d in c.devices if d.kind in ("cap", "res") and set(d.pins) == {"p", "n"}]
++    for first in passives:
++        ends = set(first.pins.values())
++        if driver_net not in ends or len(ends) != 2:
++            continue
++        middle = next(iter(ends - {driver_net}))
++        if middle == output and first.kind == "cap":
++            paths.append(([first], None))
++        elif middle not in formal | rails and len(on[middle]) == 2:
++            for second in passives:
++                if ({first.kind, second.kind} == {"cap", "res"}
++                        and set(second.pins.values()) == {middle, output}
++                        and {d.name for d, _ in on[middle]} == {first.name, second.name}):
++                    paths.append(([first, second], middle))
++    if len(paths) != 1:
++        return decline("requires_unique_explicit_compensation_path")
++    path, middle = paths[0]
++    path_names = {d.name for d in path}
++    for net in {driver_net, output}:
++        for d, r in on[net]:
++            if d.name in path_names:
++                continue
++            if net == output and (d.name not in {n.name, p.name} or r != "d"):
++                return decline("extra_output_incidence")
++            if net == driver_net and not (
++                    (d.name == gain.name and r == "g") or
++                    (d.kind in ("nmos", "pmos") and h.stage_of.get(d.name) == driver and r in ("d", "g"))):
++                return decline("unsupported_driver_node_incidence")
++    for d, r in on[bias_net]:
++        if (d.kind != load.kind or d.pins.get("s") != load.pins["s"]
++                or d.pins.get("b") != load.pins["b"] or r not in ("g", "d")
++                or (r == "d" and d.name != reference.name)):
++            return decline("unsupported_mirror_bias_incidence")
++    far = set(h.units[stage].devices)
++    terminal_nets = {net for name in far for net in ctx.by[name].pins.values()} - rails
++    allowed = {driver_net, bias_net, output} | ({middle} if middle else set())
++    for net in terminal_nets:
++        if net not in allowed and any(d.name not in far for d, _ in on[net]):
++            return decline("unclassified_output_stage_connection")
++        for d, _ in on[net]:
++            if d.name not in h.stage_of and d.name not in path_names:
++                return decline("unclassified_output_stage_incidence")
++    report.update(output=output, output_incidences=incidences(output),
++                  input_pair=sorted([a.name, b.name]), inputs=sorted(inputs),
++                  gain=gain.name, load=load.name, reference=reference.name,
++                  driver_node=driver_net, bias_node=bias_net,
++                  stages={"output": stage, "driver": driver},
++                  stage_devices={s: sorted(h.units[s].devices) for s in (stage, driver)},
++                  compensation={"devices": [{"device": d.name, "kind": d.kind,
++                                            "pins": dict(d.pins), "params": {k: str(v) for k, v in d.params.items()}}
++                                           for d in path], "intermediate": middle},
++                  device_roles={d.name: {"pins": dict(d.pins), "model": str(d.model),
++                                         "params": {k: str(v) for k, v in d.params.items()}}
++                                for d in (gain, load, reference)})
++    return stage, driver
++
++
++def rule_intent(ctx, conventions: str = "r4", *, infer_undeclared_terminal_stage=False,
++                single_ended_gain_stage=False) -> Intent:
+     """LLM-free intent from the production analysis context (probe.m3.context.Ctx):
+     rails = RoleMap; port roles from names (round-2 port regex); groups = I6 stages; pairs = the default PairSet;
+     axis groups = stages holding pairs that share a non-rail net (union-find); vertical relations inside an axis group
+@@ -779,6 +907,22 @@
+     sig_out = sorted(n for n, r in it.port_roles.items() if r == "signal_out")
+     if conventions == "r5":
+         _refine_roles_r5(c, it, rails, glyph_out=getattr(ctx, "_r7_glyphio", False))   # round 7 (flag glyphio)
++    if single_ended_gain_stage:
++        gain_report = {"requested": True, "applied": False, "layout_only": True, "decline_reason": None}
++        ctx._r7_gain_stage_report = gain_report
++        gain_anchor = _single_ended_gain_stage(ctx, it.port_roles, rails, gain_report) if conventions == "r5" else None
++        if conventions != "r5":
++            gain_report["decline_reason"] = "requires_r5"
++        if gain_anchor:
++            output_stage, driver_stage = gain_anchor
++            if not any(output_stage in ag for ag in it.axis_groups):
++                it.axis_groups.append([output_stage])
++            relation = [output_stage, "right_of", driver_stage]
++            if relation not in it.relations:
++                it.relations.append(relation)
++            ctx._r7_side_stages = list(dict.fromkeys(list(getattr(ctx, "_r7_side_stages", [])) + [gain_anchor]))
++            gain_report["applied"] = True
++            it.repairs.append(f"a106: compensated common-source stage {output_stage} right of {driver_stage}")
+     r5 = _port_sides_r5(c, it, rails) if conventions == "r5" else None
+     if r5:
+         it.port_sides.update(r5)
+--- before/scripts/r4_run_designer.py
++++ after/scripts/r4_run_designer.py
+@@ -157,7 +157,7 @@
+ 
+ 
+ def build_arm(item: dict, arm: str = "rules+r5+r7", seed: int = 0, *,
+-              infer_undeclared_terminal_stage=False):
++              infer_undeclared_terminal_stage=False, single_ended_gain_stage=False):
+     """Build the shared production context/config/intent, without loading a source or budget.
+ 
+     The caller owns the audited Circuit in item['circuit']; this helper never reparses it.
+@@ -221,7 +221,8 @@
+         ctx._r7_rung_report = apply_rungs(ctx, bridge_rungs(ctx))
+     if src == "rules":
+         it = rule_intent(ctx, "r5" if "r5" in flags else "r4",
+-                         infer_undeclared_terminal_stage=infer_undeclared_terminal_stage)
++                         infer_undeclared_terminal_stage=infer_undeclared_terminal_stage,
++                         single_ended_gain_stage=single_ended_gain_stage)
+         if "r5" in flags and "nounify" not in flags:   # review 2: one axis per differential signal path
+             from n2s.mirror_pairs import unify_axis_groups
+             unify_axis_groups(ctx, it.axis_groups)
+@@ -343,7 +344,8 @@
+                       "labels": sorted(c.labels), "sha256": hashlib.sha256(text.encode()).hexdigest(),
+                       "DCO": dco, **m})
+     for key, field in (("r7_replicas", "_r7_replica_report"), ("r7_rungs", "_r7_rung_report"),
+-                       ("undeclared_terminal_stage", "_r7_terminal_stage_report")):
++                       ("undeclared_terminal_stage", "_r7_terminal_stage_report"),
++                       ("single_ended_gain_stage", "_r7_gain_stage_report")):
+         if getattr(pool, "ctx", None) is not None and getattr(pool.ctx, field, None):
+             row[key] = getattr(pool.ctx, field)
+     keep = {k: v for k, v in row.items() if not k.startswith("_") and
+--- before/scripts/run_align_review.py
++++ after/scripts/run_align_review.py
+@@ -28,7 +28,7 @@
+ 
+ def generate_pair(meta, output, target=24, max_seconds=900, seed=0, tree_heuristic="bbox",
+                   selection_profile="review_wired", arm=DEFAULT_ARM, max_attempts=256,
+-                  infer_undeclared_terminal_stage=False):
++                  infer_undeclared_terminal_stage=False, single_ended_gain_stage=False):
+     from n2s.align_inputs import load_prepared, registry_for
+     from n2s.config import profile
+     from n2s.drawio import read_drawio
+@@ -70,7 +70,8 @@
+         if "jsel" in arm.split("+")[1:] and selection_profile != "j":
+             raise ValueError("arm jsel conflicts with the explicit selection profile")
+         ctx, cfg, intent, options = build_arm(item, arm, seed,
+-                                            infer_undeclared_terminal_stage=infer_undeclared_terminal_stage)
++                                            infer_undeclared_terminal_stage=infer_undeclared_terminal_stage,
++                                            single_ended_gain_stage=single_ended_gain_stage)
+         cfg = replace(cfg, tree_heuristic=tree_heuristic)
+         options["selection"] = selection_profile
+         budget = UniqueBudget(target=target, max_attempts=max_attempts, max_seconds=max_seconds)
+@@ -184,6 +185,8 @@
+                     help="review_wired prefers known normal realizations after verification and hard/severe defects")
+     ap.add_argument("--infer-undeclared-terminal-stage", action="store_true",
+                     help="opt-in layout-only inference for a terminal stage after a mirror-fed latch")
++    ap.add_argument("--single-ended-gain-stage", action="store_true",
++                    help="opt-in placement of a source-defined compensated common-source output stage")
+     args = ap.parse_args()
+     if args.workers < 1 or args.target < 1 or args.max_attempts < 1 or args.max_seconds <= 0:
+         ap.error("workers, target, max-attempts and max-seconds must be positive")
+@@ -201,7 +204,7 @@
+     with ProcessPoolExecutor(max_workers=args.workers) as ex:
+         futures = {ex.submit(generate_pair, p, str(args.out), args.target, args.max_seconds, args.seed,
+                              args.tree_heuristic, args.selection_profile, args.arm, args.max_attempts,
+-                             args.infer_undeclared_terminal_stage): p
++                             args.infer_undeclared_terminal_stage, args.single_ended_gain_stage): p
+                    for p in selected}
+         for future in as_completed(futures):
+             meta = futures[future]
+--- before/tests/round7/test_single_ended_gain_stage.py
++++ after/tests/round7/test_single_ended_gain_stage.py
+@@ -0,0 +1,138 @@
++"""A106 uses the actual declared OTA and preserves the source and old conventions."""
++from copy import deepcopy
++import json
++from pathlib import Path
++
++import pytest
++
++from n2s.align_inputs import load_prepared
++from n2s.intent import _single_ended_gain_stage, rule_intent
++from probe.m3.designer_search import compile_intent
++from r4_run_designer import build_arm
++
++
++ROOT = Path(__file__).resolve().parents[2]
++OTA = "cdb_tb_single_ended_ota_testbench_2s_ota"
++
++
++def circuit(cid=OTA):
++    source = ROOT / "results/align_review_20261104/cases" / cid / "source"
++    meta = json.loads((source / "prepared_metadata.original.json").read_text())
++    meta["normalized_path"] = str(source / "normalized.sp")
++    return load_prepared(meta)
++
++
++def arm(c, enabled=False, name="rules+r5+r7", **kwargs):
++    return build_arm({"id": "source-gain-stage-control", "circuit": c}, name,
++                     single_ended_gain_stage=enabled, **kwargs)
++
++
++def test_real_declared_source_adds_only_supported_stage_convention():
++    c = circuit(); before = deepcopy(c)
++    oldctx, _, old, _ = arm(c)
++    ctx, _, it, _ = arm(c, True)
++    assert c == before and [p.name for p in c.interface.ports] == ["vp", "vn", "vout", "vdd", "vss", "ibias"]
++    report = ctx._r7_gain_stage_report
++    assert report["applied"] and report["layout_only"]
++    assert (report["gain"], report["load"], report["reference"]) == ("m7", "m6", "m4")
++    assert report["compensation"]["intermediate"] == "net2"
++    assert [d["device"] for d in report["compensation"]["devices"]] == ["c0", "r0"]
++    assert it.relations == old.relations + [["S1", "right_of", "S2"]]
++    assert it.axis_groups == old.axis_groups + [["S1"]]
++    assert ctx._r7_side_stages == [("S1", "S2")] and not hasattr(oldctx, "_r7_side_stages")
++    assert it.groups == old.groups and it.pairs == old.pairs
++    assert it.port_roles == old.port_roles and it.port_sides == old.port_sides
++    assert it.split_nets == old.split_nets and it.label_nets == old.label_nets
++    assert ctx.h.stage_of["r0"] == "S1" and "c0" not in ctx.h.stage_of
++    comp = compile_intent(ctx, it)
++    assert comp["report"]["dropped_relations"] == []
++    assert comp["report"]["arrangements"] == ["intent_flat"]
++
++
++@pytest.mark.parametrize("cid", [OTA, "cdb_lfa_comparator_not_clocked",
++                                    "cdb_tb_single_ended_ota_testbench_5t_ota",
++                                    "cdb_wl_double_tail_sense_amplifier"])
++def test_default_false_and_other_actual_sources_are_unchanged(cid):
++    c = circuit(cid); before = deepcopy(c)
++    ctx, cfg, old, opts = arm(c)
++    ctx2, cfg2, explicit, opts2 = arm(c, False)
++    assert old.to_json() == explicit.to_json() and cfg == cfg2 and opts == opts2
++    assert not hasattr(ctx2, "_r7_gain_stage_report")
++    if cid != OTA:
++        newctx, _, new, _ = arm(c, True)
++        assert new.to_json() == old.to_json() and not newctx._r7_gain_stage_report["applied"]
++    assert c == before
++
++
++def test_a105_inferred_comparator_path_is_unchanged_when_both_options_requested():
++    c = circuit("cdb_lfa_comparator_not_clocked")
++    _, _, old, _ = arm(c, infer_undeclared_terminal_stage=True)
++    ctx, _, new, _ = arm(c, True, infer_undeclared_terminal_stage=True)
++    assert old.to_json() == new.to_json() and ctx._r7_terminal_stage_report["applied"]
++    assert not ctx._r7_gain_stage_report["applied"]
++
++
++@pytest.mark.parametrize("mode", ["r4", "r2", "inferred", "inverter", "multiout"])
++def test_unsupported_boundaries_decline(mode):
++    ctx, _, _, _ = arm(circuit())
++    if mode == "r2":
++        ctx.c.dialect = None
++    elif mode == "inferred":
++        ctx.c.interface.source = "inferred"
++    elif mode == "inverter":
++        ctx.by["m7"].pins["g"] = "ibias"
++    elif mode == "multiout":
++        from n2s.netlist import PortDecl
++        ctx.c.interface.ports.append(PortDecl("out2", 6, source="declared"))
++        ctx.c.ports.append("out2")
++    conv = "r4" if mode == "r4" else "r5"
++    old = rule_intent(ctx, conv)
++    before = deepcopy(ctx.c)
++    new = rule_intent(ctx, conv, single_ended_gain_stage=True)
++    assert old.to_json() == new.to_json() and ctx.c == before
++    assert not ctx._r7_gain_stage_report["applied"]
++
++
++@pytest.mark.parametrize("change", ["diode", "branch", "reader", "ambiguous_gain", "same_gate",
++                                    "extra_link", "unknown_link", "bulk", "wrong_rc_endpoint"])
++def test_complete_incidences_decline_ambiguities_without_source_edits(change):
++    from n2s.netlist import Device
++    ctx, _, it, _ = arm(circuit())
++    by, c = ctx.by, ctx.c
++    if change == "diode":
++        by["m4"].pins["g"] = "bad"
++    elif change == "branch":
++        c.devices.append(Device("extra", "res", {"p": "net2", "n": "vss"}))
++    elif change == "reader":
++        by["m0"].pins["g"] = "vout"
++    elif change == "ambiguous_gain":
++        d = deepcopy(by["m4"]); d.name = "other_reference"; d.pins["d"] = d.pins["g"] = "net3"
++        d.kind = "pmos"; d.pins["s"] = d.pins["b"] = "vdd"; c.devices.append(d)
++    elif change == "same_gate":
++        by["m7"].pins["g"] = "ibias"
++    elif change in ("extra_link", "unknown_link"):
++        c.devices.append(Device("extra", "cap" if change == "extra_link" else "subckt",
++                                {"p": "net1", "n": "net2"}))
++    elif change == "bulk":
++        by["m6"].pins["b"] = "net1"
++    else:
++        by["r0"].pins["n"] = "vss"
++    before = deepcopy(c); report = {}
++    assert _single_ended_gain_stage(ctx, it.port_roles, set(ctx.rm.supply) | set(ctx.rm.ground), report) is None
++    assert report["decline_reason"] and c == before
++
++
++def test_internal_names_order_and_passive_orientation_preserve_recognition():
++    c = circuit(); formal = {p.name for p in c.interface.ports}
++    rename = {n: f"internal_{i}" for i, n in enumerate(sorted(set(c.nets()) - formal))}
++    devices = {d.name: f"device_{i}" for i, d in enumerate(c.devices)}
++    for d in c.devices:
++        d.pins = {r: rename.get(n, n) for r, n in d.pins.items()}
++        if d.kind in ("cap", "res"):
++            d.pins["p"], d.pins["n"] = d.pins["n"], d.pins["p"]
++        d.name = devices[d.name]
++    c.devices.reverse(); before = deepcopy(c)
++    ctx, _, _, _ = arm(c, True)
++    report = ctx._r7_gain_stage_report
++    assert report["applied"] and report["gain"] == devices["m7"]
++    assert report["driver_node"] == rename["net3"] and c == before

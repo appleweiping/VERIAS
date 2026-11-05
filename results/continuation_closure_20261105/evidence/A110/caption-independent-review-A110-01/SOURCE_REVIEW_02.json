@@ -1,0 +1,53 @@
+{
+  "generated_at": "2026-11-05T00:24:30.805134+00:00",
+  "verdict": "PASS",
+  "scope": "A110 source and unit review only; common final source freeze/root actual-execution GO still required",
+  "actual_artifact_verdict": "NOT_RUN",
+  "review_independence": "same-family",
+  "acceptance_status": "provisional",
+  "requested_reviewer_model": "gpt-6.1-sol",
+  "reported_reviewer_model": null,
+  "reported_reviewer_effort": null,
+  "agent_id": "/root/layout_review_resumed",
+  "source_hashes": {
+    "/workspace/Netlist2Schematic/src/n2s/realize.py": "71c0c8995ab0a6d76aa170b352e1c8c747a698bf1d0694693325157bf8a83747",
+    "/workspace/Netlist2Schematic/src/n2s/font_ink.py": "072bdb67edb6492bbf24810c9cd8ec2dfc958209c92c926cfb5d9316ffc68a7c",
+    "/workspace/Netlist2Schematic/tests/round7/test_line_gap_device_text.py": "5994772c832f8362aea07ee6236ca274b1dc630e43cb0b5b6451b1f77873f46c"
+  },
+  "independent_tests": {
+    "passed": 44,
+    "skipped": 0,
+    "log": "/workspace/n2s-cloud/continuation/caption-independent-review-A110-01/UNIT_CORRECTED.log"
+  },
+  "legacy_R2_comparisons": {
+    "count": 4,
+    "exact_serialized_bytes_and_state": true
+  },
+  "reviewed_claims": [
+    "Explicit R3/source XML and raw rendering style preflight before mutations; mutual experimental flag exclusion.",
+    "Quote/bracket-aware optional reflow preserves raw visible token order and actual parser semantics; no value/font-size edits.",
+    "Two layouts x16 fixed x x2 analytic y max64 per caption, no adaptive extra attempts, final combined fullscene check.",
+    "Original estimated G1-G6 with full ownership competitors plus actual path/stroke ink including owner and dots.",
+    "CairoSVG matching paths at native1x and4x only; no arbitrary-scale/2200-width assurance.",
+    "Exact original-parent byte/hash requirement and target-only XML field patch; source/native attributes/geometry preserved.",
+    "After sourcereview found gaps, regular/italic/full-primitive validation moved before any legacy mutation; transparent TEXT_ROLES frames now four0.8px-stroke borders."
+  ],
+  "resolved_findings": [
+    "A110-F1",
+    "A110-F2"
+  ],
+  "remaining_obligations": [
+    "No actual A105 solve,proposal or derivative has been run by reviewer.",
+    "Root must freeze combined A110/A111 sources and authorize the one actual parent-derived run.",
+    "Then independently check mandatoryM8/M10 bothclean, actual1x/4xPNGink, exactXMLallowedchanges, 22devices/88roles/fiveobservedtypednativeboundaries with NOT_DECLARED source, allattrs/annotations/nativephysical.",
+    "Original A10522crossings and priorA107 failure remain; no new routing/search or budgetreset."
+  ],
+  "audited_input_hashes": {
+    "/workspace/n2s-cloud/continuation/caption-resume-prep-01/IMPLEMENTATION_SOURCE_HASHES_02.json": "ecc9337b399d3dad0602a02740734e689709a4f0a6628f64371b525f5ea3ae46",
+    "/workspace/n2s-cloud/continuation/caption-resume-prep-01/SOURCE_DELTA_01_TO_02.patch": "9d4dc6ea360811f7a9410bda464519c87819f3b70ea4eec6ab60b6ff2323da57",
+    "/workspace/n2s-cloud/continuation/caption-resume-prep-01/UNIT_FINAL_04.xml": "030efe4982bef5a162ca73090064a37836aabcd77ab3d5026a48472ad6328d7d",
+    "/workspace/n2s-cloud/continuation/caption-resume-prep-01/PREFLIGHT_FINAL_04.json": "2769b13492c57fa81d211b23efb67c66063c741d549dac6e06e0863a37ce3999",
+    "/workspace/n2s-cloud/continuation/caption-resume-prep-01/derive_a110.py": "f6724694f01851f4eff1ea7b0b8650d072c561ed53eb833c2a94ee9cd4191716"
+  },
+  "expectations_unchanged_sha256": "c244a29abd47cbc616dba402f42c4016469e2bd773d1c0fed02508e8457a9e8e"
+}

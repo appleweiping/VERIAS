@@ -1,0 +1,964 @@
+{
+  "routing_performed": false,
+  "cases": {
+    "cdb_tb_single_ended_ota_testbench_2s_ota": {
+      "intent": {
+        "aspect_glyph": true,
+        "axis_groups": [
+          [
+            "S2"
+          ],
+          [
+            "S1"
+          ]
+        ],
+        "axis_per_pair": true,
+        "bias_nets": [],
+        "ends_free": false,
+        "flow_rtl": [],
+        "function": "",
+        "ground": [
+          "vss"
+        ],
+        "groups": [
+          {
+            "devices": [
+              "m6",
+              "m7",
+              "r0"
+            ],
+            "id": "S1",
+            "name": "output"
+          },
+          {
+            "devices": [
+              "m3",
+              "m5",
+              "m1",
+              "m0",
+              "m2"
+            ],
+            "id": "S2",
+            "name": "input"
+          },
+          {
+            "devices": [
+              "m4"
+            ],
+            "id": "S3",
+            "name": "bias"
+          }
+        ],
+        "label_nets": [],
+        "pair_axis": "vertical",
+        "pairs": [
+          [
+            "m0",
+            "m1"
+          ],
+          [
+            "m2",
+            "m3"
+          ]
+        ],
+        "port_roles": {
+          "ibias": "bias",
+          "vdd": "supply",
+          "vn": "signal_in",
+          "vout": "signal_out",
+          "vp": "signal_in",
+          "vss": "ground"
+        },
+        "port_sides": {
+          "vn": "left",
+          "vout": "right",
+          "vp": "right"
+        },
+        "quads": [],
+        "references": [
+          [
+            "m4",
+            [
+              "m5",
+              "m6"
+            ]
+          ]
+        ],
+        "relations": [
+          [
+            "S3",
+            "left_of",
+            "S1"
+          ],
+          [
+            "S1",
+            "right_of",
+            "S2"
+          ]
+        ],
+        "repairs": [
+          "a106: compensated common-source stage S1 right of S2"
+        ],
+        "source": "rules",
+        "split_nets": [],
+        "stacks": [
+          [
+            "m2",
+            "m0"
+          ],
+          [
+            "m3",
+            "m1"
+          ],
+          [
+            "m7",
+            "m6"
+          ]
+        ],
+        "supply": [
+          "vdd"
+        ]
+      },
+      "compile_report": {
+        "n_blocks": 3,
+        "unclaimed_stages": [],
+        "dropped_relations": [],
+        "arrangements": [
+          "intent_flat"
+        ],
+        "pair_adds": [],
+        "labels": [],
+        "direction_source": "rules"
+      },
+      "placements": {
+        "compiled_first": {
+          "hash": "5d079e40b0c779ce",
+          "row": {
+            "m3": 0,
+            "m5": 2,
+            "m1": 1,
+            "m0": 1,
+            "m2": 0,
+            "m4": 2,
+            "m6": 2,
+            "m7": 0,
+            "r0": 1,
+            "c0": 1
+          },
+          "col": {
+            "m3": 0,
+            "m5": 1,
+            "m1": 0,
+            "m0": 2,
+            "m2": 2,
+            "m4": 4,
+            "m6": 6,
+            "m7": 6,
+            "r0": 6,
+            "c0": 3
+          },
+          "flipH": {
+            "m4": true,
+            "m6": false,
+            "m3": true,
+            "m5": true,
+            "m7": false,
+            "m1": false,
+            "m0": true,
+            "m2": false,
+            "c0": false,
+            "r0": false
+          },
+          "flipV": {
+            "m4": false,
+            "m6": false,
+            "m3": false,
+            "m5": false,
+            "m7": false,
+            "m1": false,
+            "m0": false,
+            "m2": false,
+            "c0": false,
+            "r0": false
+          },
+          "status": "M3_BLOCKWISE",
+          "geom": {
+            "1": [
+              0,
+              2
+            ],
+            "2": [
+              4,
+              4
+            ],
+            "0": [
+              6,
+              6
+            ]
+          },
+          "block_of": {
+            "m3": 1,
+            "m5": 1,
+            "m1": 1,
+            "m0": 1,
+            "m2": 1,
+            "m4": 2,
+            "m6": 0,
+            "m7": 0,
+            "r0": 0,
+            "c0": "rel"
+          }
+        },
+        "flat": {
+          "hash": "363fdf722f040ba6",
+          "row": {
+            "m4": 3,
+            "m6": 3,
+            "m3": 0,
+            "m5": 3,
+            "c0": 1,
+            "m7": 0,
+            "r0": 2,
+            "m1": 1,
+            "m0": 1,
+            "m2": 0
+          },
+          "col": {
+            "m4": 2,
+            "m6": 3,
+            "m3": 2,
+            "m5": 1,
+            "c0": 3,
+            "m7": 3,
+            "r0": 3,
+            "m1": 2,
+            "m0": 0,
+            "m2": 0
+          },
+          "flipH": {
+            "m4": false,
+            "m6": false,
+            "m3": false,
+            "m5": true,
+            "m7": false,
+            "m1": true,
+            "m0": false,
+            "m2": true,
+            "c0": false,
+            "r0": false
+          },
+          "flipV": {
+            "m4": false,
+            "m6": false,
+            "m3": false,
+            "m5": false,
+            "m7": false,
+            "m1": false,
+            "m0": false,
+            "m2": false,
+            "c0": false,
+            "r0": false
+          },
+          "status": "M3_FLAT",
+          "geom": {
+            "flat": [
+              0,
+              3
+            ]
+          },
+          "block_of": {
+            "m4": "flat",
+            "m6": "flat",
+            "m3": "flat",
+            "m5": "flat",
+            "c0": "flat",
+            "m7": "flat",
+            "r0": "flat",
+            "m1": "flat",
+            "m0": "flat",
+            "m2": "flat"
+          }
+        }
+      }
+    },
+    "cdb_tb_single_ended_ota_testbench_5t_ota": {
+      "intent": {
+        "aspect_glyph": true,
+        "axis_groups": [
+          [
+            "S1"
+          ]
+        ],
+        "axis_per_pair": true,
+        "bias_nets": [],
+        "ends_free": false,
+        "flow_rtl": [],
+        "function": "",
+        "ground": [
+          "vss"
+        ],
+        "groups": [
+          {
+            "devices": [
+              "m1",
+              "m4",
+              "m2",
+              "m0",
+              "m3"
+            ],
+            "id": "S1",
+            "name": "input"
+          },
+          {
+            "devices": [
+              "m5"
+            ],
+            "id": "S2",
+            "name": "bias"
+          }
+        ],
+        "label_nets": [],
+        "pair_axis": "vertical",
+        "pairs": [
+          [
+            "m0",
+            "m2"
+          ],
+          [
+            "m1",
+            "m3"
+          ]
+        ],
+        "port_roles": {
+          "ibias": "bias",
+          "vdd": "supply",
+          "vn": "signal_in",
+          "vout": "signal_out",
+          "vp": "signal_in",
+          "vss": "ground"
+        },
+        "port_sides": {
+          "vn": "right",
+          "vout": "right",
+          "vp": "left"
+        },
+        "quads": [],
+        "references": [
+          [
+            "m5",
+            [
+              "m4"
+            ]
+          ]
+        ],
+        "relations": [
+          [
+            "S2",
+            "left_of",
+            "S1"
+          ]
+        ],
+        "repairs": [],
+        "source": "rules",
+        "split_nets": [],
+        "stacks": [
+          [
+            "m1",
+            "m0"
+          ],
+          [
+            "m3",
+            "m2"
+          ]
+        ],
+        "supply": [
+          "vdd"
+        ]
+      },
+      "compile_report": {
+        "n_blocks": 2,
+        "unclaimed_stages": [],
+        "dropped_relations": [],
+        "arrangements": [
+          "intent_flat"
+        ],
+        "pair_adds": [],
+        "labels": [],
+        "direction_source": "rules"
+      },
+      "placements": {
+        "compiled_first": {
+          "hash": "fad467be0a49e859",
+          "row": {
+            "m5": 2,
+            "m1": 0,
+            "m4": 2,
+            "m2": 1,
+            "m0": 1,
+            "m3": 0
+          },
+          "col": {
+            "m5": 0,
+            "m1": 2,
+            "m4": 3,
+            "m2": 4,
+            "m0": 2,
+            "m3": 4
+          },
+          "flipH": {
+            "m1": true,
+            "m5": true,
+            "m4": false,
+            "m2": true,
+            "m0": false,
+            "m3": false
+          },
+          "flipV": {
+            "m1": false,
+            "m5": false,
+            "m4": false,
+            "m2": false,
+            "m0": false,
+            "m3": false
+          },
+          "status": "M3_BLOCKWISE",
+          "geom": {
+            "1": [
+              0,
+              0
+            ],
+            "0": [
+              2,
+              4
+            ]
+          },
+          "block_of": {
+            "m5": 1,
+            "m1": 0,
+            "m4": 0,
+            "m2": 0,
+            "m0": 0,
+            "m3": 0
+          }
+        },
+        "flat": {
+          "hash": "b853d595b409bf2b",
+          "row": {
+            "m1": 0,
+            "m5": 2,
+            "m4": 2,
+            "m2": 1,
+            "m0": 1,
+            "m3": 0
+          },
+          "col": {
+            "m1": 0,
+            "m5": 0,
+            "m4": 1,
+            "m2": 2,
+            "m0": 0,
+            "m3": 2
+          },
+          "flipH": {
+            "m1": true,
+            "m5": true,
+            "m4": false,
+            "m2": true,
+            "m0": false,
+            "m3": false
+          },
+          "flipV": {
+            "m1": false,
+            "m5": false,
+            "m4": false,
+            "m2": false,
+            "m0": false,
+            "m3": false
+          },
+          "status": "M3_FLAT",
+          "geom": {
+            "flat": [
+              0,
+              2
+            ]
+          },
+          "block_of": {
+            "m1": "flat",
+            "m5": "flat",
+            "m4": "flat",
+            "m2": "flat",
+            "m0": "flat",
+            "m3": "flat"
+          }
+        }
+      }
+    },
+    "cdb_lfa_comparator_not_clocked": {
+      "intent": {
+        "aspect_glyph": true,
+        "axis_groups": [
+          [
+            "S2"
+          ],
+          [
+            "S3"
+          ],
+          [
+            "S4"
+          ]
+        ],
+        "axis_per_pair": true,
+        "bias_nets": [],
+        "ends_free": false,
+        "flow_rtl": [],
+        "function": "",
+        "ground": [
+          "cgnd"
+        ],
+        "groups": [
+          {
+            "devices": [
+              "M21",
+              "M9"
+            ],
+            "id": "S1",
+            "name": "bias"
+          },
+          {
+            "devices": [
+              "M0",
+              "M5",
+              "M11",
+              "M1",
+              "M2"
+            ],
+            "id": "S2",
+            "name": "input"
+          },
+          {
+            "devices": [
+              "M16",
+              "M18",
+              "M19",
+              "M13",
+              "M15",
+              "M12",
+              "M14",
+              "M17"
+            ],
+            "id": "S3",
+            "name": "gain"
+          },
+          {
+            "devices": [
+              "M20",
+              "M3",
+              "M4",
+              "M6",
+              "M7",
+              "M10",
+              "M8"
+            ],
+            "id": "S4",
+            "name": "gain"
+          }
+        ],
+        "label_nets": [],
+        "pair_axis": "vertical",
+        "pairs": [
+          [
+            "M0",
+            "M5"
+          ],
+          [
+            "M1",
+            "M2"
+          ],
+          [
+            "M10",
+            "M8"
+          ],
+          [
+            "M12",
+            "M14"
+          ],
+          [
+            "M13",
+            "M15"
+          ],
+          [
+            "M6",
+            "M7"
+          ]
+        ],
+        "port_roles": {
+          "Vdd": "supply",
+          "Vn": "signal_in",
+          "Von": "signal_out",
+          "Vop": "signal_out",
+          "Vout": "signal_out",
+          "Vp": "signal_in",
+          "cgnd": "ground",
+          "net10": "other",
+          "net13": "other",
+          "net14": "other",
+          "net17": "other",
+          "net18": "other",
+          "net23": "other",
+          "net44": "other",
+          "net5": "other",
+          "net7": "other"
+        },
+        "port_sides": {
+          "Vn": "left",
+          "Von": "right",
+          "Vop": "right",
+          "Vout": "right",
+          "Vp": "right"
+        },
+        "quads": [],
+        "references": [],
+        "relations": [
+          [
+            "S4",
+            "right_of",
+            "S2"
+          ],
+          [
+            "S1",
+            "left_of",
+            "S2"
+          ],
+          [
+            "S3",
+            "right_of",
+            "S4"
+          ]
+        ],
+        "repairs": [
+          "r7: S4 (a latch fed through mirror copies of S2's diode loads) right of S2, own axis",
+          "r7: side-out stage joined to its driver by name: Von, Vop"
+        ],
+        "source": "rules",
+        "split_nets": [
+          "Von",
+          "Vop"
+        ],
+        "stacks": [
+          [
+            "M17",
+            "M16"
+          ],
+          [
+            "M1",
+            "M5"
+          ],
+          [
+            "M13",
+            "M12"
+          ],
+          [
+            "M15",
+            "M14"
+          ],
+          [
+            "M21",
+            "M9"
+          ],
+          [
+            "M2",
+            "M0"
+          ]
+        ],
+        "supply": [
+          "Vdd"
+        ]
+      },
+      "compile_report": {
+        "n_blocks": 4,
+        "unclaimed_stages": [],
+        "dropped_relations": [],
+        "arrangements": [
+          "intent_flat"
+        ],
+        "pair_adds": [],
+        "labels": [],
+        "direction_source": "rules"
+      },
+      "placements": {
+        "compiled_first": {
+          "hash": "1733772785b8cf8b",
+          "row": {
+            "M21": 0,
+            "M9": 3,
+            "M0": 1,
+            "M5": 1,
+            "M11": 3,
+            "M1": 0,
+            "M2": 0,
+            "M20": 3,
+            "M3": 0,
+            "M4": 0,
+            "M6": 1,
+            "M7": 1,
+            "M10": 1,
+            "M8": 1,
+            "M16": 3,
+            "M18": 3,
+            "M19": 0,
+            "M13": 1,
+            "M15": 1,
+            "M12": 2,
+            "M14": 2,
+            "M17": 0
+          },
+          "col": {
+            "M21": 0,
+            "M9": 0,
+            "M0": 2,
+            "M5": 4,
+            "M11": 3,
+            "M1": 4,
+            "M2": 2,
+            "M20": 6,
+            "M3": 9,
+            "M4": 8,
+            "M6": 9,
+            "M7": 6,
+            "M10": 8,
+            "M8": 7,
+            "M16": 13,
+            "M18": 12,
+            "M19": 12,
+            "M13": 11,
+            "M15": 13,
+            "M12": 11,
+            "M14": 13,
+            "M17": 13
+          },
+          "flipH": {
+            "M21": true,
+            "M9": true,
+            "M0": false,
+            "M5": true,
+            "M11": false,
+            "M16": false,
+            "M18": false,
+            "M20": true,
+            "M3": false,
+            "M4": false,
+            "M6": false,
+            "M7": true,
+            "M19": false,
+            "M10": false,
+            "M8": true,
+            "M13": false,
+            "M15": true,
+            "M1": true,
+            "M2": false,
+            "M12": false,
+            "M14": true,
+            "M17": false
+          },
+          "flipV": {
+            "M21": false,
+            "M9": false,
+            "M0": false,
+            "M5": false,
+            "M11": false,
+            "M16": false,
+            "M18": false,
+            "M20": false,
+            "M3": false,
+            "M4": false,
+            "M6": false,
+            "M7": false,
+            "M19": false,
+            "M10": false,
+            "M8": false,
+            "M13": false,
+            "M15": false,
+            "M1": false,
+            "M2": false,
+            "M12": false,
+            "M14": false,
+            "M17": false
+          },
+          "status": "M3_BLOCKWISE",
+          "geom": {
+            "0": [
+              0,
+              0
+            ],
+            "1": [
+              2,
+              4
+            ],
+            "3": [
+              6,
+              9
+            ],
+            "2": [
+              11,
+              13
+            ]
+          },
+          "block_of": {
+            "M21": 0,
+            "M9": 0,
+            "M0": 1,
+            "M5": 1,
+            "M11": 1,
+            "M1": 1,
+            "M2": 1,
+            "M20": 3,
+            "M3": 3,
+            "M4": 3,
+            "M6": 3,
+            "M7": 3,
+            "M10": 3,
+            "M8": 3,
+            "M16": 2,
+            "M18": 2,
+            "M19": 2,
+            "M13": 2,
+            "M15": 2,
+            "M12": 2,
+            "M14": 2,
+            "M17": 2
+          }
+        },
+        "flat": {
+          "hash": "0f40d16e2fd90289",
+          "row": {
+            "M21": 0,
+            "M9": 3,
+            "M0": 1,
+            "M5": 1,
+            "M11": 2,
+            "M16": 3,
+            "M18": 3,
+            "M20": 3,
+            "M3": 0,
+            "M4": 0,
+            "M6": 2,
+            "M7": 2,
+            "M19": 0,
+            "M10": 2,
+            "M8": 2,
+            "M13": 1,
+            "M15": 1,
+            "M1": 0,
+            "M2": 0,
+            "M12": 2,
+            "M14": 2,
+            "M17": 0
+          },
+          "col": {
+            "M21": 2,
+            "M9": 2,
+            "M0": 1,
+            "M5": 5,
+            "M11": 3,
+            "M16": 4,
+            "M18": 3,
+            "M20": 0,
+            "M3": 0,
+            "M4": 6,
+            "M6": 0,
+            "M7": 6,
+            "M19": 3,
+            "M10": 5,
+            "M8": 1,
+            "M13": 2,
+            "M15": 4,
+            "M1": 5,
+            "M2": 1,
+            "M12": 2,
+            "M14": 4,
+            "M17": 4
+          },
+          "flipH": {
+            "M21": true,
+            "M9": true,
+            "M0": false,
+            "M5": true,
+            "M11": false,
+            "M16": false,
+            "M18": false,
+            "M20": true,
+            "M3": true,
+            "M4": false,
+            "M6": true,
+            "M7": false,
+            "M19": false,
+            "M10": true,
+            "M8": false,
+            "M13": true,
+            "M15": false,
+            "M1": true,
+            "M2": false,
+            "M12": true,
+            "M14": false,
+            "M17": false
+          },
+          "flipV": {
+            "M21": false,
+            "M9": false,
+            "M0": false,
+            "M5": false,
+            "M11": false,
+            "M16": false,
+            "M18": false,
+            "M20": false,
+            "M3": false,
+            "M4": false,
+            "M6": false,
+            "M7": false,
+            "M19": false,
+            "M10": false,
+            "M8": false,
+            "M13": false,
+            "M15": false,
+            "M1": false,
+            "M2": false,
+            "M12": false,
+            "M14": false,
+            "M17": false
+          },
+          "status": "M3_FLAT",
+          "geom": {
+            "flat": [
+              0,
+              6
+            ]
+          },
+          "block_of": {
+            "M21": "flat",
+            "M9": "flat",
+            "M0": "flat",
+            "M5": "flat",
+            "M11": "flat",
+            "M16": "flat",
+            "M18": "flat",
+            "M20": "flat",
+            "M3": "flat",
+            "M4": "flat",
+            "M6": "flat",
+            "M7": "flat",
+            "M19": "flat",
+            "M10": "flat",
+            "M8": "flat",
+            "M13": "flat",
+            "M15": "flat",
+            "M1": "flat",
+            "M2": "flat",
+            "M12": "flat",
+            "M14": "flat",
+            "M17": "flat"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "created_at_utc": "2026-11-05T00:22:15.903421+00:00",
+  "eight_expected_goldens_unchanged": true,
+  "independent_readers_unchanged_since_preimplementation_freeze": true,
+  "source_files": {
+    "tests/round7/source_oracle/__init__.py": "a229d981eeaaef99b531079fc6484082dd99654e1b4fa3ee8d370ddde2ca3e39",
+    "tests/round7/source_oracle/asc.py": "fb82a352cd9a00bc01e9d085ef79ff73b49b8001e7d9d1245a196610ae0ceb3e",
+    "tests/round7/source_oracle/literal.py": "1ba8f923b29c8944767c9ea5fce20a17077645b4469ca933a9d71c0e7f8cabd6",
+    "tests/round7/source_oracle/test_a113_source_oracle.py": "f44afe27f4a6bd46a24baa4b28a7b9f8a7d37998f5bb906852d7f86c1e30b9f0"
+  },
+  "imports": {
+    "tests/round7/source_oracle/__init__.py": [],
+    "tests/round7/source_oracle/asc.py": [
+      "collections",
+      "hashlib",
+      "re"
+    ],
+    "tests/round7/source_oracle/literal.py": [
+      "hashlib",
+      "json",
+      "re"
+    ],
+    "tests/round7/source_oracle/test_a113_source_oracle.py": [
+      "asc",
+      "copy",
+      "dataclasses",
+      "hashlib",
+      "json",
+      "literal",
+      "n2s",
+      "n2s.source_adapters",
+      "n2s.source_contract",
+      "os",
+      "pathlib",
+      "pytest"
+    ]
+  },
+  "comparison_test_note": "Production adapters are imported only by comparison tests after independent golden freeze; literal.py/asc.py use standard library only.",
+  "current_status": "33 passed, two production issues pending; case-policy-02.log retained",
+  "prohibited_execution": {
+    "generation": 0,
+    "native": 0,
+    "simulation": 0,
+    "reserve_reads": 0
+  }
+}

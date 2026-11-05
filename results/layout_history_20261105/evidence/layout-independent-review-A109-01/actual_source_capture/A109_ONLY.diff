@@ -1,0 +1,442 @@
+--- before/probe/m3/place.py
++++ after/probe/m3/place.py
+@@ -1897,10 +1897,149 @@
+     return done
+ 
+ 
++def _compensation_geometry_signature(pl, geom, block_of):
++    return (tuple(sorted(pl.row.items())), tuple(sorted(pl.col.items())),
++            tuple(sorted(pl.flipH.items())), tuple(sorted(pl.flipV.items())),
++            tuple(sorted((d, i.upper, i.lower, i.vertical) for d, i in pl.info.items())),
++            tuple(sorted((getattr(pl, "rung_dirs", None) or {}).items())),
++            tuple(sorted(geom.items(), key=lambda x: str(x[0]))),
++            tuple(sorted(block_of.items())), pl.n_rows, pl.n_cols)
++
++
++def compensation_bridge(ctx, pl, geom, block_of, *, fixed=False):
++    """A109: place a proved C/RC chain between already separated source regions.
++
++    Called before every proxy/hash/cache/render path. Failed prerequisites retain
++    every placement fact; only the explicit request's diagnostic is attached.
++    """
++    if not getattr(ctx, "_r7_compensation_bridge_enabled", False):
++        return pl, geom, block_of
++    report = {"requested": True, "applied": False, "layout_only": True, "decline_reason": None}
++
++    def decline(reason):
++        report["decline_reason"] = reason
++        pl.compensation_bridge_report = report
++        return pl, geom, block_of
++
++    if fixed:
++        return decline("fixed_template_placement")
++    from n2s.intent import Intent, _refine_roles_r5, _rule_port_roles, _single_ended_gain_stage
++    armed = getattr(ctx, "_r7_gain_stage_report", None)
++    if not armed or not armed.get("applied"):
++        return decline("requires_applied_single_ended_gain_stage")
++    rails = set(ctx.rm.supply) | set(ctx.rm.ground)
++    ports = Intent(port_roles=_rule_port_roles(ctx.c, ctx.rm))
++    _refine_roles_r5(ctx.c, ports, rails, glyph_out=getattr(ctx, "_r7_glyphio", False))
++    proof = {}
++    preserved = getattr(ctx, "_r7_complete_gain_stage_report", None)
++    anchor = _single_ended_gain_stage(ctx, ports.port_roles, rails, proof,
++                                      complete_core=bool(preserved and preserved.get("applied")))
++    if not anchor:
++        return decline("source_proof:" + proof["decline_reason"])
++    # Bind all real source roles/attributes and the boundary, rather than stage IDs
++    # from a prior report or any official drawing coordinates.
++    source = (tuple(sorted((d.name, repr(d)) for d in ctx.c.devices)),
++              tuple((p.name, p.index, p.direction, p.role, p.source) for p in ctx.c.interface.ports),
++              tuple(sorted((k, str(v)) for k, v in ctx.c.params.items())),
++              tuple(sorted((k, repr(v)) for k, v in ctx.c.models.items())),
++              tuple(sorted(ctx.h.stage_of.items())), tuple(sorted(rails)))
++    source_hash = hashlib.sha256(repr(source).encode()).hexdigest()
++    signature = _compensation_geometry_signature(pl, geom, block_of)
++    previous = getattr(pl, "_compensation_bridge_binding", None)
++    if previous is not None:
++        if previous == (source_hash, signature):
++            return pl, geom, block_of
++        return decline("previously_processed_source_or_geometry_changed")
++    members = {d.name for d in ctx.c.devices}
++    if (set(pl.row) != members or set(pl.col) != members or not members <= set(pl.info)
++            or set(block_of) != members):
++        return decline("incomplete_placement_membership")
++    if (any(not isinstance(v, int) or not 0 <= v < pl.n_rows for v in pl.row.values())
++            or any(not isinstance(v, int) or not 0 <= v < pl.n_cols for v in pl.col.values())):
++        return decline("invalid_placement_grid")
++    if (getattr(pl, "align", None) or getattr(pl, "rung_dirs", None)
++            or getattr(pl, "rung_pin_side", None)):
++        return decline("existing_alignment_or_rung_conflict")
++    path = [d["device"] for d in proof["compensation"]["devices"]]
++    path_set = set(path)
++    if any(d in (getattr(pl, "toward", None) or {}) for d in path):
++        return decline("existing_path_alignment_conflict")
++    output_stage, driver_stage = anchor
++    driver = set(ctx.h.units[driver_stage].devices) - path_set
++    output = {proof["gain"], proof["load"]}
++    boundary, output_left = max(pl.col[d] for d in driver), min(pl.col[d] for d in output)
++    if boundary >= output_left:
++        return decline("source_regions_not_strictly_left_to_right")
++    lo = max(min(pl.row[d] for d in driver), min(pl.row[d] for d in output))
++    hi = min(max(pl.row[d] for d in driver), max(pl.row[d] for d in output))
++    if lo > hi:
++        return decline("source_regions_have_no_overlapping_rows")
++    if any(d.kind not in ("cap", "res", "ind") and d.name not in driver | output
++           and boundary < pl.col[d.name] < output_left for d in ctx.c.devices):
++        return decline("unexplained_active_region_between_stages")
++    nonpath = members - path_set
++    if len({(pl.row[d], pl.col[d]) for d in nonpath}) != len(nonpath):
++        return decline("overlapping_nonpath_grid_slots")
++    # The proof supplies traversal order, including R-before-C and either p/n
++    # orientation. Recheck each real two-terminal edge as it is traversed.
++    directions, net = {}, proof["driver_node"]
++    for name in path:
++        d = ctx.by[name]
++        if d.kind not in ("cap", "res") or set(d.pins) != {"p", "n"} or net not in d.pins.values():
++            return decline("invalid_source_path_traversal")
++        other = d.pins["n"] if d.pins["p"] == net else d.pins["p"]
++        directions[name] = (net, other)
++        net = other
++    if net != proof["output"]:
++        return decline("source_path_does_not_reach_output")
++    from statistics import median
++    neighbors = {d.name for d in ctx.c.devices if d.name not in path_set
++                 and {proof["driver_node"], proof["output"]} & set(d.pins.values())}
++    target = median(pl.row[d] for d in neighbors)
++    k = len(path)
++    shifted = {d: pl.col[d] + (k if pl.col[d] > boundary else 0) for d in nonpath}
++    occupied = {(pl.row[d], shifted[d]) for d in nonpath}
++    choices = sorted(range(lo, hi + 1), key=lambda row: (abs(row - target), row))
++    row = next((r for r in choices if all((r, boundary + i + 1) not in occupied for i in range(k))), None)
++    if row is None:
++        return decline("no_common_free_bridge_row")
++    out = copy.deepcopy(pl)
++    out.col.update(shifted)
++    for i, name in enumerate(path):
++        out.row[name], out.col[name] = row, boundary + i + 1
++        out.info[name].upper, out.info[name].lower = directions[name]
++        out.info[name].vertical = False
++    out.rung_dirs = {**(getattr(out, "rung_dirs", None) or {}), **directions}
++    orient_rungs(ctx, out)
++    out.n_cols = max(out.col.values()) + 1
++    bridge_group = "compensation_bridge"
++    if bridge_group in block_of.values():
++        return decline("existing_bridge_group_conflict")
++    groups = {**block_of, **{d: bridge_group for d in path}}
++    geometry = {b: (min(out.col[d] for d in groups if groups[d] == b),
++                    max(out.col[d] for d in groups if groups[d] == b)) for b in set(groups.values())}
++    if out.block_boxes:
++        out.block_boxes = {b: (*geometry[b], min(out.row[d] for d in groups if groups[d] == b),
++                               max(out.row[d] for d in groups if groups[d] == b)) for b in geometry}
++    if out.blocks:
++        out.blocks = [(b, sorted(d for d in groups if groups[d] == b)) for b in geometry]
++    report.update(applied=True, source_sha256=source_hash, path=path,
++                  source_directions={d: list(v) for d, v in directions.items()},
++                  source_proof=proof, driver_members=sorted(driver), output_members=sorted(output),
++                  insertion_boundary=boundary, inserted_columns=k, common_row=row, median_target=target,
++                  before={"row": dict(pl.row), "col": dict(pl.col)},
++                  after={"row": dict(out.row), "col": dict(out.col)},
++                  placement_override=True, source_hierarchy_changed=False)
++    out.compensation_bridge_report = report
++    out._compensation_bridge_binding = (source_hash, _compensation_geometry_signature(out, geometry, groups))
++    return out, geometry, groups
++
++
+ def placement(ctx, state: PState, cfg):
+     if state.fixed is not None:       # a template placement: rows, columns, orientations and alignment as given
+         pl = copy.deepcopy(state.fixed)
+-        return pl, {"template": (0, pl.n_cols - 1)}, {d: "template" for d in pl.row}
++        return compensation_bridge(ctx, pl, {"template": (0, pl.n_cols - 1)},
++                                   {d: "template" for d in pl.row}, fixed=True)
+     # round 7 (cmp-place B): the halves are kept in the composition of an intent proposal's state (conv)
+     pl, geom, block_of = compose(ctx, state, align_rows=cfg.align_rows, coaxial=getattr(cfg, "coaxial", False),
+                                  keep_halves=getattr(cfg, "keep_halves", False) and getattr(state, "conv", False),
+@@ -1938,7 +2077,7 @@
+         # round 7 (flag biasnames): bias voltages joined by name (n2s.intent.bias_split_nets) - realize draws the
+         # generator's piece and the other blocks' gate bars as two wired pieces, each named once
+         pl.split_named = {n: frozenset(devs) for n, devs in sorted(ctx._r7_bias_split.items())}
+-    return pl, geom, block_of
++    return compensation_bridge(ctx, pl, geom, block_of)
+ 
+ 
+ def placement_hash(pl) -> str:
+@@ -1950,6 +2089,11 @@
+                  sorted(getattr(pl, "split_nets", None) or {})]
+     if getattr(pl, "glyph_flips", None):          # round 7 (logicloop / converge): gate-glyph flips (incl. vertical)
+         items = [items, pl.glyph_flips]
++    bridge = getattr(pl, "_compensation_bridge_binding", None)
++    if bridge is not None:                       # A109 only: default hash bytes stay unchanged
++        items = [items, "compensation_bridge", bridge[0],
++                 sorted((d, pl.info[d].upper, pl.info[d].lower, pl.info[d].vertical,
++                         bool(pl.flipV.get(d)), nets) for d, nets in pl.rung_dirs.items())]
+     return hashlib.sha256(repr(items).encode()).hexdigest()[:16]
+ 
+ 
+--- before/scripts/r4_run_designer.py
++++ after/scripts/r4_run_designer.py
+@@ -158,7 +158,7 @@
+ 
+ def build_arm(item: dict, arm: str = "rules+r5+r7", seed: int = 0, *,
+               infer_undeclared_terminal_stage=False, single_ended_gain_stage=False,
+-              preserve_complete_gain_stage=False):
++              preserve_complete_gain_stage=False, compensation_bridge=False):
+     """Build the shared production context/config/intent, without loading a source or budget.
+ 
+     The caller owns the audited Circuit in item['circuit']; this helper never reparses it.
+@@ -314,6 +314,8 @@
+                "intent_labels": "nolabels" not in flags,
+                "selection": "j" if "jsel" in flags else "review_wired" if "review_wired" in flags else "designer",
+                "conventions": "r5" if "r5" in flags else "r4"}
++    if compensation_bridge:
++        ctx._r7_compensation_bridge_enabled = True
+     return ctx, cfg, it, options
+ 
+ 
+@@ -344,9 +346,17 @@
+         (directory / f"cand_{c.idx:03d}.drawio").write_text(text, encoding="utf-8")
+         m = {k: v for k, v in c.m.items() if isinstance(v, (int, float, str, bool, type(None), list, dict))}
+         dco = pool.dco(c) if c.m.get("verified") else None
++        bridge = getattr(c.ev.pl, "compensation_bridge_report", None)
++        if bridge is not None and c.idx == row["selected_idx"]:
++            row["compensation_bridge"] = bridge
++            row["selected_placement"] = {
++                "hash": c.ev.ph, "row": dict(c.ev.pl.row), "col": dict(c.ev.pl.col),
++                "flipH": dict(c.ev.pl.flipH), "flipV": dict(c.ev.pl.flipV),
++                "rung_dirs": dict(getattr(c.ev.pl, "rung_dirs", None) or {}),
++                "geom": dict(c.ev.geom), "block_of": dict(c.ev.block_of)}
+         cands.append({"idx": c.idx, "source": c.source, "stage": c.stage, "parent": c.parent,
+                       "labels": sorted(c.labels), "sha256": hashlib.sha256(text.encode()).hexdigest(),
+-                      "DCO": dco, **m})
++                      "DCO": dco, **m, **({"compensation_bridge": bridge} if bridge is not None else {})})
+     for key, field in (("r7_replicas", "_r7_replica_report"), ("r7_rungs", "_r7_rung_report"),
+                        ("undeclared_terminal_stage", "_r7_terminal_stage_report"),
+                        ("single_ended_gain_stage", "_r7_gain_stage_report"),
+--- before/scripts/run_align_review.py
++++ after/scripts/run_align_review.py
+@@ -29,7 +29,7 @@
+ def generate_pair(meta, output, target=24, max_seconds=900, seed=0, tree_heuristic="bbox",
+                   selection_profile="review_wired", arm=DEFAULT_ARM, max_attempts=256,
+                   infer_undeclared_terminal_stage=False, single_ended_gain_stage=False,
+-                  preserve_complete_gain_stage=False):
++                  preserve_complete_gain_stage=False, compensation_bridge=False):
+     from n2s.align_inputs import load_prepared, registry_for
+     from n2s.config import profile
+     from n2s.drawio import read_drawio
+@@ -73,7 +73,8 @@
+         ctx, cfg, intent, options = build_arm(item, arm, seed,
+                                             infer_undeclared_terminal_stage=infer_undeclared_terminal_stage,
+                                             single_ended_gain_stage=single_ended_gain_stage,
+-                                            preserve_complete_gain_stage=preserve_complete_gain_stage)
++                                            preserve_complete_gain_stage=preserve_complete_gain_stage,
++                                            compensation_bridge=compensation_bridge)
+         cfg = replace(cfg, tree_heuristic=tree_heuristic)
+         options["selection"] = selection_profile
+         budget = UniqueBudget(target=target, max_attempts=max_attempts, max_seconds=max_seconds)
+@@ -191,6 +192,8 @@
+                     help="opt-in placement of a source-defined compensated common-source output stage")
+     ap.add_argument("--preserve-complete-gain-stage", action="store_true",
+                     help="protect a fully proved existing raw output stage; requires --single-ended-gain-stage")
++    ap.add_argument("--compensation-bridge", action="store_true",
++                    help="place a source-proved compensation chain horizontally between separated stages")
+     args = ap.parse_args()
+     if args.workers < 1 or args.target < 1 or args.max_attempts < 1 or args.max_seconds <= 0:
+         ap.error("workers, target, max-attempts and max-seconds must be positive")
+@@ -209,7 +212,7 @@
+         futures = {ex.submit(generate_pair, p, str(args.out), args.target, args.max_seconds, args.seed,
+                              args.tree_heuristic, args.selection_profile, args.arm, args.max_attempts,
+                              args.infer_undeclared_terminal_stage, args.single_ended_gain_stage,
+-                             args.preserve_complete_gain_stage): p
++                             args.preserve_complete_gain_stage, args.compensation_bridge): p
+                    for p in selected}
+         for future in as_completed(futures):
+             meta = futures[future]
+--- before/tests/round7/test_compensation_bridge.py
++++ after/tests/round7/test_compensation_bridge.py
+@@ -0,0 +1,187 @@
++"""A109 source-defined placement controls; no official coordinates or routing oracle."""
++from copy import deepcopy
++from types import SimpleNamespace
++import hashlib
++
++import pytest
++
++from n2s.place import Placement
++from n2s.netlist import Device
++from probe.m3.place import compensation_bridge, placement, placement_hash
++from r4_run_designer import build_arm
++from test_single_ended_gain_stage import circuit
++from test_complete_gain_stage import dual
++
++
++def context(c=None, enabled=True, gain=True):
++    return build_arm({"id": "source-bridge-control", "circuit": c or circuit()},
++                     single_ended_gain_stage=gain, preserve_complete_gain_stage=True,
++                     compensation_bridge=enabled)
++
++
++def slots(ctx):
++    # A source-derived layout control with separated driver/output regions.
++    if "m7" in ctx.by:
++        row = {"m2": 0, "m3": 0, "m7": 0, "m0": 2, "m1": 2,
++               "m5": 4, "m4": 4, "m6": 4, "c0": 2, "r0": 3}
++        col = {"m2": 0, "m0": 0, "m3": 2, "m1": 2, "m5": 1,
++               "m4": 0, "m7": 4, "m6": 4, "c0": 4, "r0": 4}
++    else:
++        row = {"M401": 0, "M402": 0, "M403": 0, "M404": 2,
++               "M405": 2, "M406": 0, "M407": 2, "M408": 0, "C409": 1}
++        col = {"M401": 0, "M402": 2, "M403": 1, "M404": 0,
++               "M405": 2, "M406": 3, "M407": 5, "M408": 5, "C409": 4}
++        # Bias outside the interstage gap: it is not a third active region.
++        col["M406"] = 0; row["M406"] = 1
++    pl = Placement(row=row, col=col, info=deepcopy(ctx.infos), n_rows=max(row.values()) + 1,
++                   n_cols=max(col.values()) + 1, status="SOURCE_CONTROL")
++    pl.flipH = {d: False for d in row}; pl.flipV = {d: False for d in row}
++    return pl, {"flat": (0, pl.n_cols - 1)}, {d: "flat" for d in row}
++
++
++def facts(pl):
++    return {k: deepcopy(v) for k, v in pl.__dict__.items()
++            if k != "compensation_bridge_report"}
++
++
++@pytest.mark.parametrize("single", [False, True])
++def test_proved_chain_has_one_row_source_order_and_unchanged_nonpath_geometry(single):
++    ctx, _, _, _ = context(dual() if single else None)
++    old, geom, groups = slots(ctx); before = facts(old); source = deepcopy(ctx.c)
++    pl, geom2, groups2 = compensation_bridge(ctx, old, geom, groups)
++    r = pl.compensation_bridge_report
++    assert r["applied"] and ctx.c == source and facts(old) == before
++    path = r["path"]; boundary = r["insertion_boundary"]
++    assert len(path) == (1 if single else 2)
++    assert len({pl.row[d] for d in path}) == 1
++    assert [pl.col[d] for d in path] == list(range(boundary + 1, boundary + 1 + len(path)))
++    for d in set(old.row) - set(path):
++        assert pl.row[d] == old.row[d]
++        assert pl.col[d] == old.col[d] + (len(path) if old.col[d] > boundary else 0)
++        assert pl.flipH[d] == old.flipH[d] and pl.flipV[d] == old.flipV[d]
++        assert pl.info[d] == old.info[d]
++    assert len({(pl.row[d], pl.col[d]) for d in pl.row}) == len(pl.row)
++    for d in path:
++        assert not pl.info[d].vertical
++        left, right = pl.rung_dirs[d]
++        assert set(ctx.by[d].pins.values()) == {left, right}
++        assert pl.flipH[d] == (ctx.by[d].pins["p"] != left)
++        assert groups2[d] == "compensation_bridge"
++    assert geom2["flat"] == (min(pl.col[d] for d in groups2 if groups2[d] == "flat"),
++                              max(pl.col[d] for d in groups2 if groups2[d] == "flat"))
++    again = compensation_bridge(ctx, pl, geom2, groups2)
++    assert again == (pl, geom2, groups2) and placement_hash(again[0]) == placement_hash(pl)
++
++
++@pytest.mark.parametrize("change", ["diode", "middle_branch", "extra_pin", "formal_middle", "unknown", "same_gate"])
++def test_current_source_is_reproved_instead_of_trusting_old_success(change):
++    ctx, _, _, _ = context(); pl, geom, group = slots(ctx)
++    if change == "diode":
++        ctx.by["m4"].pins["g"] = "bad"
++    elif change == "middle_branch":
++        ctx.c.devices.append(Device("extra", "res", {"p": "net2", "n": "vss"}))
++    elif change == "extra_pin":
++        ctx.by["c0"].pins["extra"] = "vss"
++    elif change == "formal_middle":
++        from n2s.netlist import PortDecl
++        ctx.c.interface.ports.append(PortDecl("net2", 6, source="declared"))
++    elif change == "unknown":
++        ctx.c.devices.append(Device("extra", "subckt", {"p": "net3", "n": "vout"}))
++    else:
++        ctx.by["m7"].pins["g"] = "ibias"
++    before = facts(pl); source = deepcopy(ctx.c)
++    result = compensation_bridge(ctx, pl, geom, group)
++    assert result == (pl, geom, group) and facts(pl) == before and ctx.c == source
++    assert not pl.compensation_bridge_report["applied"]
++
++
++@pytest.mark.parametrize("change", ["fixed", "alignment", "rung", "missing", "reverse", "no_overlap", "third_active", "overlap"])
++def test_unproved_geometry_is_retained_without_partial_shift(change):
++    ctx, _, _, _ = context(); pl, geom, group = slots(ctx)
++    if change == "alignment":
++        pl.align = [("pin_to_pin", "c0", "p", "m7", "g")]
++    elif change == "rung":
++        pl.rung_dirs = {"c0": ("net3", "net2")}
++    elif change == "missing":
++        del pl.row["m7"]
++    elif change == "reverse":
++        pl.col["m7"] = pl.col["m6"] = 1
++    elif change == "no_overlap":
++        pl.row["m7"] = pl.row["m6"] = 5; pl.n_rows = 6
++    elif change == "third_active":
++        pl.col["m4"] = 3
++    elif change == "overlap":
++        pl.col["m4"] = pl.col["m5"]
++    before = facts(pl)
++    result = compensation_bridge(ctx, pl, geom, group, fixed=change == "fixed")
++    assert result == (pl, geom, group) and facts(pl) == before
++    assert not pl.compensation_bridge_report["applied"]
++
++
++@pytest.mark.parametrize("mode", ["off", "dependency", "r2", "a105"])
++def test_default_and_other_source_paths_keep_legacy_hash(mode):
++    c = circuit("cdb_lfa_comparator_not_clocked") if mode == "a105" else circuit()
++    if mode == "r2":
++        c.dialect = None
++    ctx, _, _, _ = context(c, enabled=mode != "off", gain=mode != "dependency")
++    if mode == "a105":
++        pl = Placement(row={d: i for i, d in enumerate(ctx.by)}, col={d: 0 for d in ctx.by},
++                       info=deepcopy(ctx.infos), n_rows=len(ctx.by), n_cols=1)
++        geom, group = {"flat": (0, 0)}, {d: "flat" for d in pl.row}
++    else:
++        pl, geom, group = slots(ctx)
++    oldhash = placement_hash(pl); before = facts(pl)
++    compensation_bridge(ctx, pl, geom, group)
++    assert facts(pl) == before and placement_hash(pl) == oldhash
++    if mode == "off":
++        assert not hasattr(pl, "compensation_bridge_report")
++
++
++def test_source_path_order_and_physical_reflection_do_not_exchange_source_roles():
++    c = circuit(); by = {d.name: d for d in c.devices}
++    by["r0"].pins = {"p": "net2", "n": "net3"}
++    by["c0"].pins = {"p": "vout", "n": "net2"}
++    ctx, _, _, _ = context(c); pl, geom, group = slots(ctx); before = deepcopy(ctx.c)
++    out, _, _ = compensation_bridge(ctx, pl, geom, group)
++    assert out.compensation_bridge_report["path"] == ["r0", "c0"]
++    assert out.rung_dirs == {"r0": ("net3", "net2"), "c0": ("net2", "vout")}
++    assert out.flipH["r0"] and out.flipH["c0"] and ctx.c == before
++
++
++def test_applied_hash_binds_horizontal_directions_and_refuses_repeated_width_change():
++    ctx, _, _, _ = context(); pl, geom, group = compensation_bridge(ctx, *slots(ctx))
++    original = placement_hash(pl)
++    changed = deepcopy(pl); changed.info["c0"].vertical = True
++    assert placement_hash(changed) != original
++    changed = deepcopy(pl); changed.rung_dirs["c0"] = tuple(reversed(changed.rung_dirs["c0"]))
++    assert placement_hash(changed) != original
++    pl.col["m7"] += 1; pl.n_cols += 1; before = facts(pl)
++    compensation_bridge(ctx, pl, geom, group)
++    assert facts(pl) == before and not pl.compensation_bridge_report["applied"]
++
++
++@pytest.mark.parametrize("kind", ["intent_flat", "proxy0", "flat"])
++def test_common_placement_and_evaluator_cache_use_same_processed_geometry(monkeypatch, kind):
++    import probe.m3.place as place
++    import probe.m3.search as search
++    ctx, cfg, _, _ = context(); original = slots(ctx)
++    monkeypatch.setattr(place, "compose", lambda *a, **kw: deepcopy(original))
++    monkeypatch.setattr(place, "orient", lambda *a, **kw: None)
++    state = SimpleNamespace(fixed=None, conv=True, flat=kind == "flat", arr=SimpleNamespace(source=kind))
++    pl, _, group = placement(ctx, state, cfg)
++    assert pl.compensation_bridge_report["applied"]
++    calls = []
++    monkeypatch.setattr(search, "draw", lambda ctx, pl, labels, cfg: (calls.append(placement_hash(pl)) or {}, 0, True, ""))
++    monkeypatch.setattr(search, "measure", lambda *args: {"verified": True})
++    monkeypatch.setattr(search, "crossing_nets", lambda *args: set())
++    evaluator = search.Evaluator()
++    first = evaluator(ctx, state, frozenset(), cfg)
++    second = evaluator(ctx, state, frozenset(), cfg)
++    assert first is second and first.ph == placement_hash(pl) and first.block_of == group
++    assert calls == [first.ph] and evaluator.n_computed == 1
++
++
++def test_default_hash_is_exact_legacy_payload():
++    ctx, _, _, _ = context(enabled=False); pl, _, _ = slots(ctx)
++    items = sorted((d, pl.row[d], pl.col[d], bool(pl.flipH.get(d))) for d in pl.row)
++    assert placement_hash(pl) == hashlib.sha256(repr(items).encode()).hexdigest()[:16]

@@ -1,0 +1,22 @@
+{
+  "initial_control_note": "The first altered wire retained its original source=dot2 endpoint binding. draw.io therefore kept its old net3 endpoint despite the replacement sourcePoint; actual saved validation rejected the name conflict but native gate remained electrically net3. Original corrupted file, report and failed SUMMARY remain intact.",
+  "correction": "Remove that actual source binding, retaining the explicit net1 sourcePoint and actual M7 gate target. This changes the intended physical gate connection rather than changing the oracle.",
+  "original_source_binding": "dot2",
+  "actual_extracted_m7_pins": {
+    "d": "vout",
+    "g": "net1",
+    "s": "vdd",
+    "b": "vdd"
+  },
+  "drawing_status": "failed",
+  "native_required_passed": false,
+  "native_checks": {
+    "native": "passed",
+    "legacy_graph": "failed",
+    "structure": "failed",
+    "pin_fidelity": "failed",
+    "name_bound": "failed",
+    "ports": "passed"
+  },
+  "expected_rejection": true
+}

@@ -1,0 +1,186 @@
+{
+  "changes": [],
+  "final_score": [
+    0,
+    0
+  ],
+  "wire_geometry_changed": false,
+  "local_max_shift": 12,
+  "body_relative_fallback": {
+    "mode": "finite_body_relative",
+    "max_proposals_per_cell": 24,
+    "cells": [
+      {
+        "cell": "dev_M10",
+        "proposals_checked": 24,
+        "accepted": false,
+        "before": [
+          6,
+          6
+        ],
+        "before_issues": [
+          {
+            "line": 0,
+            "reasons": [
+              "G4: nearer to another symbol (margin -2.0 px < 4)"
+            ]
+          },
+          {
+            "line": 1,
+            "reasons": [
+              "G4: nearer to another symbol (margin -2.0 px < 4)"
+            ]
+          },
+          {
+            "line": 2,
+            "reasons": [
+              "G4: nearer to another symbol (margin -2.0 px < 4)"
+            ]
+          }
+        ]
+      },
+      {
+        "cell": "dev_M8",
+        "proposals_checked": 24,
+        "accepted": false,
+        "before": [
+          6,
+          6
+        ],
+        "before_issues": [
+          {
+            "line": 0,
+            "reasons": [
+              "G4: nearer to another symbol (margin -2.0 px < 4)"
+            ]
+          },
+          {
+            "line": 1,
+            "reasons": [
+              "G4: nearer to another symbol (margin -2.0 px < 4)"
+            ]
+          },
+          {
+            "line": 2,
+            "reasons": [
+              "G4: nearer to another symbol (margin -2.0 px < 4)"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "obstacle_edge_fallback": {
+    "mode": "finite_obstacle_edges",
+    "max_blockers_per_cell": 4,
+    "max_proposals_per_cell": 32,
+    "cells": [
+      {
+        "cell": "dev_M10",
+        "blockers": [
+          {
+            "cell": "dot15",
+            "box": [
+              1397.0,
+              327.0,
+              1403.0,
+              333.0
+            ],
+            "distance": 0.0
+          }
+        ],
+        "considered_blockers": 1,
+        "blockers_capped": false,
+        "proposals_checked": 8,
+        "accepted": true,
+        "before": [
+          6,
+          6
+        ],
+        "before_issues": [
+          {
+            "line": 0,
+            "reasons": [
+              "G4: nearer to another symbol (margin -2.0 px < 4)"
+            ]
+          },
+          {
+            "line": 1,
+            "reasons": [
+              "G4: nearer to another symbol (margin -2.0 px < 4)"
+            ]
+          },
+          {
+            "line": 2,
+            "reasons": [
+              "G4: nearer to another symbol (margin -2.0 px < 4)"
+            ]
+          }
+        ],
+        "formula": "owner_right_blocker_above",
+        "blocker": "dot15",
+        "dx": -2.0,
+        "dy": -14.199999999999989,
+        "after": [
+          3,
+          3
+        ],
+        "after_issues": [],
+        "actual_serialized_scene_checked": true
+      },
+      {
+        "cell": "dev_M8",
+        "blockers": [
+          {
+            "cell": "dot16",
+            "box": [
+              1237.0,
+              327.0,
+              1243.0,
+              333.0
+            ],
+            "distance": 0.0
+          }
+        ],
+        "considered_blockers": 1,
+        "blockers_capped": false,
+        "proposals_checked": 1,
+        "accepted": true,
+        "before": [
+          3,
+          3
+        ],
+        "before_issues": [
+          {
+            "line": 0,
+            "reasons": [
+              "G4: nearer to another symbol (margin -2.0 px < 4)"
+            ]
+          },
+          {
+            "line": 1,
+            "reasons": [
+              "G4: nearer to another symbol (margin -2.0 px < 4)"
+            ]
+          },
+          {
+            "line": 2,
+            "reasons": [
+              "G4: nearer to another symbol (margin -2.0 px < 4)"
+            ]
+          }
+        ],
+        "formula": "owner_left_blocker_above",
+        "blocker": "dot16",
+        "dx": 2.0,
+        "dy": -14.199999999999989,
+        "after": [
+          0,
+          0
+        ],
+        "after_issues": [],
+        "actual_serialized_scene_checked": true
+      }
+    ]
+  }
+}

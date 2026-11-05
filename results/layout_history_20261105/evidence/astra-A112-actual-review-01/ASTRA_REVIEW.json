@@ -1,0 +1,105 @@
+{
+  "reviewed_utc": "2026-11-05T00:12:53.226139+00:00",
+  "reviewer": "Astra same-family/provisional",
+  "verdict": "A112_BOUNDED_LAYOUT_ACCEPTANCE_RECOMMENDED",
+  "scope": "Actual saved candidate03 of sole registered A112 pilot02; final adoption remains root decision and independent actual-native mutation gate",
+  "artifacts": {
+    "schematic.drawio": {
+      "path": "/workspace/n2s-cloud/continuation/layout-executor-A112-pilot-02/output/cdb_tb_single_ended_ota_testbench_2s_ota/schematic.drawio",
+      "sha256": "4cdc2086b33b005561333bab20068df31811774a04cd51f339d6f048bab20d6b"
+    },
+    "schematic.png": {
+      "path": "/workspace/n2s-cloud/continuation/layout-executor-A112-pilot-02/output/cdb_tb_single_ended_ota_testbench_2s_ota/schematic.png",
+      "sha256": "3f52053c8492c66e42a1ab9881d16ef2dfd464eda627d365d1cf1935eaa3c321"
+    },
+    "schematic.svg": {
+      "path": "/workspace/n2s-cloud/continuation/layout-executor-A112-pilot-02/output/cdb_tb_single_ended_ota_testbench_2s_ota/schematic.svg",
+      "sha256": "e55183cae870c51e9309c8fe0af8e6323e40d2bac961c9af358d5cdd133af59d"
+    },
+    "selected.drawio": {
+      "path": "/workspace/n2s-cloud/continuation/layout-executor-A112-pilot-02/output/cdb_tb_single_ended_ota_testbench_2s_ota/selected.drawio",
+      "sha256": "66c8bd81e092f7c7fafd8ee2b5d9e51ff4470fb52efe690d8cab65e122f270b1"
+    },
+    "native/xschem_actual.sp": {
+      "path": "/workspace/n2s-cloud/continuation/layout-executor-A112-pilot-02/output/cdb_tb_single_ended_ota_testbench_2s_ota/native/xschem_actual.sp",
+      "sha256": "930bb394a1b8a03939b574c59a0ef95fbd3de98cdfd08c390cb4586f94ec09a8"
+    },
+    "native/report.json": {
+      "path": "/workspace/n2s-cloud/continuation/layout-executor-A112-pilot-02/output/cdb_tb_single_ended_ota_testbench_2s_ota/native/report.json",
+      "sha256": "f6bb3312021e95009ec73dd98cf0771fda015a03482473af14420b91ec0e9da3"
+    }
+  },
+  "official": {
+    "path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_2s_ota/2s_ota.png",
+    "sha256": "5d0a980f0429fc9c3be63819885f21865a7d17e611b5f9d3ee47ca61c7f8feb5",
+    "actually_viewed": true
+  },
+  "actual_images_viewed": [
+    "schematic.png",
+    "left_caption_detail.png",
+    "bridge_detail.png",
+    "bottom_captions.png",
+    "m5_lastline_pixels.png"
+  ],
+  "checks": {
+    "horizontal_c_to_r_with_direct_net2": true,
+    "bridge_strictly_inside_actual_drain_span": true,
+    "gain_D_facing_from_G": true,
+    "actual_saved_zero_proper_crossings": true,
+    "actual_saved_zero_symbol_overlap": true,
+    "right_output_stage_separate_with_shared_vertical_span": true,
+    "actual_pixels_no_new_caption_wire_or_body_contact_found": true,
+    "m5_lastline_two_pure_white_pixel_columns": true
+  },
+  "geometry_receipt": "/workspace/n2s-cloud/continuation/astra-A112-actual-review-01/DIRECT_GEOMETRY_AND_INK.json",
+  "native_scope": "Read actual native deck and existing current report:10 devices/36 ordered roles/full attributes/six formals, physical native symbols; no new native run by this reviewer. Independent native mutation reviewer remains separate.",
+  "budget": {
+    "unique": 4,
+    "attempts": 25,
+    "wall_seconds": 6.233,
+    "selected_idx": 3,
+    "extra_candidates": 0
+  },
+  "metrics": {
+    "X": 0,
+    "B": 17,
+    "WL": 4690,
+    "area": 940900,
+    "hard": 0,
+    "visual_severe": 0,
+    "visual_warnings": 0,
+    "Lw": 0,
+    "rung": 0
+  },
+  "tradeoffs": {
+    "versus_A109": "X1\u21920; B16\u219217, WL4620\u21924690, same area940900",
+    "versus_A106": "Horizontal readable C/R replaces U-shaped organization; B27\u219217, WL4110\u21924690, area782000\u2192940900"
+  },
+  "remaining_layout_gaps": [
+    {
+      "item": "bias_reference_order",
+      "actual": "m5 left; m4 right within driver lower band",
+      "official": "m4 left of m5",
+      "conclusion": "Source faithful but remaining official functional-layout organization gap; no whole-case exact-layout claim"
+    },
+    {
+      "item": "presentation_scaling",
+      "actual": "Large complete parameter context card below circuit",
+      "conclusion": "Later PPT may use clearly labelled circuit viewport plus full artifact provenance; current artifact unchanged"
+    },
+    {
+      "item": "compactness",
+      "actual": "Expanded horizontal separation and wiring length versus A106",
+      "conclusion": "A112 objective passes but not shortest routing or optimal compactness"
+    }
+  ],
+  "limitations": [
+    "Original parameter context explicitly placeholder sizing; no measured-result claim",
+    "No original model/PDK closure or Q simulation established",
+    "A106/A109 failures and all prior budgets remain historical, not upgraded",
+    "Single exposed DEV case; no general or whole-framework perfection claim",
+    "A113 native identity integration and unified supported config remain separate future scope"
+  ],
+  "production_edits": 0,
+  "new_generation_native_or_simulation_runs": 0
+}

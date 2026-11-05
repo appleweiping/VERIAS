@@ -1,0 +1,357 @@
+{
+  "status": "failed_actual_pixel_clearance",
+  "scope": "One text-only derivative of exact prior presentation; no routing, layout search, reselection, mirror, glyph redraw or candidate-score change.",
+  "parent": "/workspace/n2s-cloud/continuation/layout-A105-pilot-01/output/cdb_lfa_comparator_not_clocked/schematic.drawio",
+  "parent_sha256": "4b9ff54b90f2c39cc164ecf14f536a0d39581ed77b5601fe21d1e16d0ce9d3bf",
+  "result": "/workspace/n2s-cloud/continuation/caption-executor-A107-artifact-01/schematic.drawio",
+  "result_sha256": "1d59da39ef36553c0387474c6c12a3742e222391430d5cf635e6f6e55142df17",
+  "source_hashes": {
+    "/workspace/Netlist2Schematic/src/n2s/realize.py": "95e4e773800efba1b09b8a1caac23ce0025564f8dd998311d726ac081b3cd0a4",
+    "/workspace/Netlist2Schematic/src/n2s/intent.py": "3fd32ea76049f7a7f9951a5a5bbef1e1407d38fe4ad01468aa2b16ba92cd259f",
+    "/workspace/Netlist2Schematic/scripts/run_align_review.py": "9a52f161f1bfe0898f8324ac578de12cbfe1618a16d854d8755db90ab21b20bc",
+    "/workspace/Netlist2Schematic/scripts/r4_run_designer.py": "1af7a738ded9796988574910756abddfea60ee336f21d11ca407b0a2d95e5560",
+    "/workspace/Netlist2Schematic/tests/round7/test_obstacle_edge_device_text.py": "bb65c328e49b36f3dfcab2d7d791932596ab9025be1278bb252411c3ed30f53d"
+  },
+  "selected_lineage": {
+    "file": "selected.drawio",
+    "candidate_idx": 2,
+    "candidate_file": "cand_002.drawio",
+    "direction_mirrored": false,
+    "normalized_file": "selected_normalized.drawio",
+    "normalized_sha256": "fa534ee4299665dbea77ffe9ad7144ba793e3d73d73f6f175a85361c87f52415"
+  },
+  "original_search_budget_unchanged": {
+    "target": 4,
+    "max_attempts": 64,
+    "max_seconds": 180.0
+  },
+  "historical_candidate_scores_unchanged": true,
+  "only_xml_offset_fields_changed": true,
+  "full_physical_and_nonoffset_attrs_unchanged": true,
+  "all_unknown_context_preserved": true,
+  "actual_result_scene_matches_checked_target_offsets_and_boxes": true,
+  "changes": [
+    {
+      "cell": "dev_M10",
+      "attrs": {
+        "n2s_label_dx": "-2.0",
+        "n2s_label_dy": "-14.199999999999989"
+      },
+      "writer_offset": {
+        "x": "-2",
+        "y": "27.8",
+        "as": "offset"
+      }
+    },
+    {
+      "cell": "dev_M8",
+      "attrs": {
+        "n2s_label_dx": "2.0",
+        "n2s_label_dy": "-14.199999999999989"
+      },
+      "writer_offset": {
+        "x": "2",
+        "y": "27.8",
+        "as": "offset"
+      }
+    }
+  ],
+  "before_visibility": {
+    "visual_severe": 6,
+    "visual_warnings": 0,
+    "visual_details": [
+      {
+        "cell": "dev_M8",
+        "line": 0,
+        "text": "M8",
+        "box": [
+          1223.6,
+          294.0,
+          1238.0,
+          308.4
+        ],
+        "severity": "severe",
+        "reasons": [
+          "G4: nearer to another symbol (margin -2.0 px < 4)"
+        ]
+      },
+      {
+        "cell": "dev_M8",
+        "line": 1,
+        "text": "lr=120n nr=1",
+        "box": [
+          1151.6,
+          308.4,
+          1238.0,
+          322.79999999999995
+        ],
+        "severity": "severe",
+        "reasons": [
+          "G4: nearer to another symbol (margin -2.0 px < 4)"
+        ]
+      },
+      {
+        "cell": "dev_M8",
+        "line": 2,
+        "text": "wr=600n",
+        "box": [
+          1187.6,
+          322.8,
+          1238.0,
+          337.2
+        ],
+        "severity": "severe",
+        "reasons": [
+          "G4: nearer to another symbol (margin -2.0 px < 4)"
+        ]
+      },
+      {
+        "cell": "dev_M10",
+        "line": 0,
+        "text": "M10",
+        "box": [
+          1402.0,
+          294.0,
+          1423.6,
+          308.4
+        ],
+        "severity": "severe",
+        "reasons": [
+          "G4: nearer to another symbol (margin -2.0 px < 4)"
+        ]
+      },
+      {
+        "cell": "dev_M10",
+        "line": 1,
+        "text": "lr=120n nr=1",
+        "box": [
+          1402.0,
+          308.4,
+          1488.4,
+          322.79999999999995
+        ],
+        "severity": "severe",
+        "reasons": [
+          "G4: nearer to another symbol (margin -2.0 px < 4)"
+        ]
+      },
+      {
+        "cell": "dev_M10",
+        "line": 2,
+        "text": "wr=600n",
+        "box": [
+          1402.0,
+          322.8,
+          1452.4,
+          337.2
+        ],
+        "severity": "severe",
+        "reasons": [
+          "G4: nearer to another symbol (margin -2.0 px < 4)"
+        ]
+      }
+    ]
+  },
+  "after_visibility": {
+    "visual_severe": 0,
+    "visual_warnings": 0,
+    "visual_details": []
+  },
+  "saved_structure_verified": true,
+  "visible_full": true,
+  "reverified": true,
+  "annotation_lint": null,
+  "native_required_passed": true,
+  "native": {
+    "native": {
+      "status": "passed",
+      "supported": true,
+      "blockers": [],
+      "bundle": "/workspace/n2s-cloud/continuation/caption-executor-A107-artifact-01/native/bundle",
+      "netlist": "/workspace/n2s-cloud/continuation/caption-executor-A107-artifact-01/native/xschem_actual.sp",
+      "provenance": "actual_xschem_netlister_from_saved_native_files",
+      "parser_context": {
+        "ground_aliases": false
+      },
+      "name_map": {
+        "fmt": "xschem",
+        "inst": {
+          "M0": "M0",
+          "M1": "M1",
+          "M10": "M10",
+          "M11": "M11",
+          "M12": "M12",
+          "M13": "M13",
+          "M14": "M14",
+          "M15": "M15",
+          "M16": "M16",
+          "M17": "M17",
+          "M18": "M18",
+          "M19": "M19",
+          "M2": "M2",
+          "M20": "M20",
+          "M21": "M21",
+          "M3": "M3",
+          "M4": "M4",
+          "M5": "M5",
+          "M6": "M6",
+          "M7": "M7",
+          "M8": "M8",
+          "M9": "M9"
+        },
+        "net": {
+          "0": "0",
+          "Vdd": "Vdd",
+          "Vn": "Vn",
+          "Von": "Von",
+          "Vop": "Vop",
+          "Vout": "Vout",
+          "Vp": "Vp",
+          "cgnd": "cgnd",
+          "net10": "net10",
+          "net13": "net13",
+          "net14": "net14",
+          "net17": "net17",
+          "net18": "net18",
+          "net23": "net23",
+          "net44": "net44",
+          "net5": "net5",
+          "net7": "net7"
+        }
+      }
+    },
+    "structure": {
+      "status": "passed",
+      "exact_attr": true,
+      "policy": "legacy_graph AND named ordered pin/complete attribute fidelity",
+      "issues": []
+    },
+    "name_bound": {
+      "ok": true,
+      "issues": [],
+      "n_devices": 22,
+      "unresolved_params": 4,
+      "n_named_in_xschem": 22,
+      "status": "passed"
+    },
+    "pin_fidelity": {
+      "status": "passed",
+      "pins_status": "passed",
+      "attributes_status": "passed",
+      "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+      "devices_compared": 22,
+      "pins_compared": 88,
+      "issues": []
+    },
+    "ports": {
+      "status": "not_declared",
+      "expected": null,
+      "actual": [
+        "Vn",
+        "Von",
+        "Vop",
+        "Vout",
+        "Vp"
+      ],
+      "policy": "source whole deck has no declared formal interface; N/A, not a pass"
+    },
+    "inferred_native_boundary": {
+      "status": "passed",
+      "expected": [
+        "Vn",
+        "Von",
+        "Vop",
+        "Vout",
+        "Vp"
+      ],
+      "actual": [
+        "Vn",
+        "Von",
+        "Vop",
+        "Vout",
+        "Vp"
+      ],
+      "unknown_source_nets": [],
+      "drawing": "/workspace/n2s-cloud/continuation/caption-executor-A107-artifact-01/schematic.drawio",
+      "provenance": "actual_saved_drawio_read_in_this_call",
+      "policy": "actual typed-terminal export boundary and order; every terminal names a source-existing net"
+    },
+    "simulation": {
+      "status": "not_simulatable",
+      "supported": false,
+      "blockers": [
+        "explicit_models_and_testbench_required"
+      ],
+      "analyses": [],
+      "pdk_signoff": false
+    }
+  },
+  "final_metrics": {
+    "crossings": 22,
+    "symbol_overlaps": 0,
+    "wire_through_symbol": 0,
+    "visual_severe": 0,
+    "visual_warnings": 0
+  },
+  "regions": [
+    {
+      "cell": "dev_M10",
+      "world_bbox": [
+        1340.0,
+        230.0,
+        1506.4,
+        353.0
+      ]
+    },
+    {
+      "cell": "dev_M8",
+      "world_bbox": [
+        1133.6,
+        230.0,
+        1300.0,
+        353.0
+      ]
+    }
+  ],
+  "pixel_review": {
+    "status": "failed",
+    "reviewer": "caption_executor",
+    "assurance": "same-family/provisional",
+    "images": [
+      "schematic_review.png",
+      "dev_M8_native.png",
+      "dev_M8_enlarged.png",
+      "dev_M10_native.png",
+      "dev_M10_enlarged.png"
+    ],
+    "findings": [
+      {
+        "cell": "dev_M8",
+        "finding": "Rightmost ink of attribute lines meets the owner channel/source vertical stroke at x=1240; body-box contact does not provide actual ink clearance."
+      },
+      {
+        "cell": "dev_M10",
+        "finding": "Leftmost ink of attribute lines meets the owner channel/source vertical stroke at x=1400; body-box contact does not provide actual ink clearance."
+      }
+    ],
+    "disposition": "Retain failed derivative and all mechanical passes; do not adopt as readable, no visibility waiver or extra artifact attempt."
+  },
+  "assurance": "same-family/provisional",
+  "render_hashes": {
+    "schematic_review.png": "4cb5b2848039377d616ebebea17ad950f94fce6065cb320dc4b5ee02f75ac25e",
+    "dev_M8_enlarged.png": "2c26c5adbf1569dcf33c065c65d3534b7302037e3f56377f1090dd82d7a1c886",
+    "dev_M10_native.png": "57a23f6aa21d657bc7f2c9614b1e4a94cdc6db1c10ca31076acc9592686219b1",
+    "dev_M10_enlarged.png": "e2963eed0a3acda87727e098bff0bd14222d6a4055420b5bc5543013fe7a19e9",
+    "schematic_native.png": "c6b773e763ae6e9ed9af71e743dfdb46a5d60711b263ed92b80338b04c7cbff5",
+    "dev_M8_native.png": "5882da695a5d89ba057671f64e2e8e6a5608768af3b629d911a4ae118e496e3e"
+  },
+  "input_lineage_hashes": {
+    "/workspace/n2s-cloud/continuation/layout-A105-pilot-01/output/cdb_lfa_comparator_not_clocked/schematic.drawio": "4b9ff54b90f2c39cc164ecf14f536a0d39581ed77b5601fe21d1e16d0ce9d3bf",
+    "/workspace/n2s-cloud/continuation/layout-A105-pilot-01/output/cdb_lfa_comparator_not_clocked/record.json": "b2a128ac9649e28a75af7a3c1931e1f198e26331ca954d98b313197e36f91f97",
+    "/workspace/n2s-cloud/continuation/layout-A105-pilot-01/output/cdb_lfa_comparator_not_clocked/selected.drawio": "fa534ee4299665dbea77ffe9ad7144ba793e3d73d73f6f175a85361c87f52415",
+    "/workspace/n2s-cloud/continuation/layout-A105-pilot-01/output/cdb_lfa_comparator_not_clocked/selected_normalized.drawio": "fa534ee4299665dbea77ffe9ad7144ba793e3d73d73f6f175a85361c87f52415",
+    "/workspace/n2s-cloud/continuation/layout-A105-pilot-01/output/cdb_lfa_comparator_not_clocked/cand_002.drawio": "fa534ee4299665dbea77ffe9ad7144ba793e3d73d73f6f175a85361c87f52415",
+    "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_not_clocked/Netlist": "917e037c8c5f9f4ac7150ece0407b880836a2aeea03a73205fee0709f8adb93b",
+    "/workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/cdb_lfa_comparator_not_clocked.sp": "7379ac1570e4680147be343e17eac11ecab7c319f0aa67160f5449c2b9adaec9"
+  }
+}

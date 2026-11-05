@@ -1,0 +1,559 @@
+{
+  "passed": true,
+  "checks": {
+    "source_unchanged": true,
+    "source_hash_unchanged": true,
+    "declared_ordered_six_ports": true,
+    "device_count": true,
+    "ordered_roles": true,
+    "raw_complete_proof_and_final_gain_applied": true,
+    "exact_raw_keep_core": true,
+    "raw_final_output_membership": true,
+    "driver_five": true,
+    "bias_one": true,
+    "all_members_once": true,
+    "single_C_parent_relation": true,
+    "exact_gain_load_reference": true,
+    "direct_single_C_source_endpoints": true,
+    "source_supported_side_relation": true,
+    "no_new_named_wire_cuts": true,
+    "no_dropped_relations": true,
+    "first_compiled_intent_available": true,
+    "all_z_stage_references_current": true,
+    "hierarchy_dependent_cache_unpopulated": true,
+    "prior_A106_decline_retained": true,
+    "real_RC_full_context_compiler_and_actual_leaf_specs_unchanged": true,
+    "independent_focused_tests_pass": true
+  },
+  "source_sha256": "21d476393e714ea96ed8cdfde82c2977aadfd053809e8399ccc7293d5b0af4d0",
+  "code_sha256": {
+    "src/n2s/intent.py": "a7e2cfe56a3465e6225cc0ddc672452150175a550bae2f1679018054c26a1e31",
+    "probe/m3/context.py": "1df2b88d5b69a37e5e5d144174c39e7d73f8d1e20f1a89d40ca3a5474c032d79",
+    "probe/m3/hierarchy.py": "f1bfd3ed352693ebc3ea2c09f946fb87be6a2cb4de2f8b80e2c8567411b79245",
+    "scripts/r4_run_designer.py": "4dbf1ce33c95b90564f7b57fc44a27c5c540f7d42dce3381c2779f43899fb18a",
+    "scripts/run_align_review.py": "29443d5a2c5c24d6ba4e2b3cb0407baa38b92d9718bf5c0dbbc872e6a44c0b5a",
+    "tests/round7/test_complete_gain_stage.py": "34cba6766857925086cea5361373b41825cce8b852c909fd23beea6812be8c82",
+    "tests/round7/fixtures/a108_exposed_dual.cir": "21d476393e714ea96ed8cdfde82c2977aadfd053809e8399ccc7293d5b0af4d0",
+    "src/n2s/realize.py": "95e4e773800efba1b09b8a1caac23ce0025564f8dd998311d726ac081b3cd0a4",
+    "probe/m3/_vendor/common_I6r.py": "64b4a03890b0f73c331f5500ac4fccdb37e8caa88a1018b9888c0f24497d67b9"
+  },
+  "exposure_status": "development follow-up on already exposed source, not independent heldout generality",
+  "source_expectations_unchanged": true,
+  "original_A106_failure_preserved": true,
+  "generation_performed": false,
+  "complete_stage_report": {
+    "requested": true,
+    "applied": true,
+    "layout_only": true,
+    "decline_reason": null,
+    "raw_blocks": [
+      {
+        "role": "bias",
+        "devices": [
+          "M406"
+        ]
+      },
+      {
+        "role": "output",
+        "devices": [
+          "M407",
+          "M408"
+        ]
+      },
+      {
+        "role": "input",
+        "devices": [
+          "M401",
+          "M402",
+          "M403",
+          "M404",
+          "M405"
+        ]
+      }
+    ],
+    "proof": {
+      "output": "vout",
+      "output_incidences": [
+        {
+          "device": "C409",
+          "kind": "cap",
+          "role": "n"
+        },
+        {
+          "device": "M407",
+          "kind": "nmos",
+          "role": "d"
+        },
+        {
+          "device": "M408",
+          "kind": "pmos",
+          "role": "d"
+        }
+      ],
+      "input_pair": [
+        "M401",
+        "M402"
+      ],
+      "inputs": [
+        "vinn",
+        "vinp"
+      ],
+      "gain": "M407",
+      "load": "M408",
+      "reference": "M406",
+      "driver_node": "n412",
+      "bias_node": "ibias",
+      "stages": {
+        "output": "raw_1",
+        "driver": "raw_2"
+      },
+      "stage_devices": {
+        "raw_1": [
+          "M407",
+          "M408"
+        ],
+        "raw_2": [
+          "M401",
+          "M402",
+          "M403",
+          "M404",
+          "M405"
+        ]
+      },
+      "compensation": {
+        "devices": [
+          {
+            "device": "C409",
+            "kind": "cap",
+            "pins": {
+              "p": "n412",
+              "n": "vout"
+            },
+            "params": {
+              "value": "0.8p"
+            }
+          }
+        ],
+        "intermediate": null
+      },
+      "device_roles": {
+        "M407": {
+          "pins": {
+            "d": "vout",
+            "g": "n412",
+            "s": "vss",
+            "b": "vss"
+          },
+          "model": "NDEV",
+          "params": {
+            "w": "8u",
+            "l": "1u"
+          }
+        },
+        "M408": {
+          "pins": {
+            "d": "vout",
+            "g": "ibias",
+            "s": "vdd",
+            "b": "vdd"
+          },
+          "model": "PDEV",
+          "params": {
+            "w": "6u",
+            "l": "1u"
+          }
+        },
+        "M406": {
+          "pins": {
+            "d": "ibias",
+            "g": "ibias",
+            "s": "vdd",
+            "b": "vdd"
+          },
+          "model": "PDEV",
+          "params": {
+            "w": "3u",
+            "l": "1u"
+          }
+        }
+      }
+    },
+    "keep_core": [
+      "M407",
+      "M408"
+    ],
+    "raw_output_members": [
+      "M407",
+      "M408"
+    ],
+    "before_members": [
+      [
+        "M406"
+      ],
+      [
+        "M401",
+        "M402",
+        "M403",
+        "M404",
+        "M405",
+        "M407",
+        "M408"
+      ]
+    ],
+    "final_proof": {
+      "output": "vout",
+      "output_incidences": [
+        {
+          "device": "C409",
+          "kind": "cap",
+          "role": "n"
+        },
+        {
+          "device": "M407",
+          "kind": "nmos",
+          "role": "d"
+        },
+        {
+          "device": "M408",
+          "kind": "pmos",
+          "role": "d"
+        }
+      ],
+      "input_pair": [
+        "M401",
+        "M402"
+      ],
+      "inputs": [
+        "vinn",
+        "vinp"
+      ],
+      "gain": "M407",
+      "load": "M408",
+      "reference": "M406",
+      "driver_node": "n412",
+      "bias_node": "ibias",
+      "stages": {
+        "output": "S3",
+        "driver": "S2"
+      },
+      "stage_devices": {
+        "S3": [
+          "M407",
+          "M408"
+        ],
+        "S2": [
+          "M401",
+          "M402",
+          "M403",
+          "M404",
+          "M405"
+        ]
+      },
+      "compensation": {
+        "devices": [
+          {
+            "device": "C409",
+            "kind": "cap",
+            "pins": {
+              "p": "n412",
+              "n": "vout"
+            },
+            "params": {
+              "value": "0.8p"
+            }
+          }
+        ],
+        "intermediate": null
+      },
+      "device_roles": {
+        "M407": {
+          "pins": {
+            "d": "vout",
+            "g": "n412",
+            "s": "vss",
+            "b": "vss"
+          },
+          "model": "NDEV",
+          "params": {
+            "w": "8u",
+            "l": "1u"
+          }
+        },
+        "M408": {
+          "pins": {
+            "d": "vout",
+            "g": "ibias",
+            "s": "vdd",
+            "b": "vdd"
+          },
+          "model": "PDEV",
+          "params": {
+            "w": "6u",
+            "l": "1u"
+          }
+        },
+        "M406": {
+          "pins": {
+            "d": "ibias",
+            "g": "ibias",
+            "s": "vdd",
+            "b": "vdd"
+          },
+          "model": "PDEV",
+          "params": {
+            "w": "3u",
+            "l": "1u"
+          }
+        }
+      }
+    },
+    "after_members": [
+      [
+        "M406"
+      ],
+      [
+        "M401",
+        "M402",
+        "M403",
+        "M404",
+        "M405"
+      ],
+      [
+        "M407",
+        "M408"
+      ]
+    ]
+  },
+  "gain_report": {
+    "requested": true,
+    "applied": true,
+    "layout_only": true,
+    "decline_reason": null,
+    "output": "vout",
+    "output_incidences": [
+      {
+        "device": "C409",
+        "kind": "cap",
+        "role": "n"
+      },
+      {
+        "device": "M407",
+        "kind": "nmos",
+        "role": "d"
+      },
+      {
+        "device": "M408",
+        "kind": "pmos",
+        "role": "d"
+      }
+    ],
+    "input_pair": [
+      "M401",
+      "M402"
+    ],
+    "inputs": [
+      "vinn",
+      "vinp"
+    ],
+    "gain": "M407",
+    "load": "M408",
+    "reference": "M406",
+    "driver_node": "n412",
+    "bias_node": "ibias",
+    "stages": {
+      "output": "S3",
+      "driver": "S2"
+    },
+    "stage_devices": {
+      "S3": [
+        "M407",
+        "M408"
+      ],
+      "S2": [
+        "M401",
+        "M402",
+        "M403",
+        "M404",
+        "M405"
+      ]
+    },
+    "compensation": {
+      "devices": [
+        {
+          "device": "C409",
+          "kind": "cap",
+          "pins": {
+            "p": "n412",
+            "n": "vout"
+          },
+          "params": {
+            "value": "0.8p"
+          }
+        }
+      ],
+      "intermediate": null
+    },
+    "device_roles": {
+      "M407": {
+        "pins": {
+          "d": "vout",
+          "g": "n412",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "NDEV",
+        "params": {
+          "w": "8u",
+          "l": "1u"
+        }
+      },
+      "M408": {
+        "pins": {
+          "d": "vout",
+          "g": "ibias",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "PDEV",
+        "params": {
+          "w": "6u",
+          "l": "1u"
+        }
+      },
+      "M406": {
+        "pins": {
+          "d": "ibias",
+          "g": "ibias",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "PDEV",
+        "params": {
+          "w": "3u",
+          "l": "1u"
+        }
+      }
+    }
+  },
+  "compile_report": {
+    "n_blocks": 3,
+    "unclaimed_stages": [],
+    "dropped_relations": [],
+    "arrangements": [
+      "intent_flat"
+    ],
+    "pair_adds": [],
+    "labels": [],
+    "direction_source": "rules"
+  },
+  "intent": {
+    "aspect_glyph": true,
+    "axis_groups": [
+      [
+        "S2"
+      ],
+      [
+        "S3"
+      ]
+    ],
+    "axis_per_pair": true,
+    "bias_nets": [],
+    "ends_free": false,
+    "flow_rtl": [],
+    "function": "",
+    "ground": [
+      "vss"
+    ],
+    "groups": [
+      {
+        "devices": [
+          "M406"
+        ],
+        "id": "S1",
+        "name": "bias"
+      },
+      {
+        "devices": [
+          "M403",
+          "M401",
+          "M405",
+          "M402",
+          "M404"
+        ],
+        "id": "S2",
+        "name": "input"
+      },
+      {
+        "devices": [
+          "M407",
+          "M408"
+        ],
+        "id": "S3",
+        "name": "output"
+      }
+    ],
+    "label_nets": [],
+    "pair_axis": "vertical",
+    "pairs": [
+      [
+        "M401",
+        "M402"
+      ],
+      [
+        "M404",
+        "M405"
+      ]
+    ],
+    "port_roles": {
+      "ibias": "bias",
+      "vdd": "supply",
+      "vinn": "signal_in",
+      "vinp": "signal_in",
+      "vout": "signal_out",
+      "vss": "ground"
+    },
+    "port_sides": {
+      "vinn": "right",
+      "vinp": "left",
+      "vout": "right"
+    },
+    "quads": [],
+    "references": [
+      [
+        "M406",
+        [
+          "M403",
+          "M408"
+        ]
+      ]
+    ],
+    "relations": [
+      [
+        "S1",
+        "left_of",
+        "S2"
+      ],
+      [
+        "S3",
+        "right_of",
+        "S2"
+      ]
+    ],
+    "repairs": [
+      "a106: compensated common-source stage S3 right of S2"
+    ],
+    "source": "rules",
+    "split_nets": [],
+    "stacks": [
+      [
+        "M401",
+        "M404"
+      ]
+    ],
+    "supply": [
+      "vdd"
+    ]
+  },
+  "focused_command": "python -m pytest -q tests/round7/test_complete_gain_stage.py",
+  "focused_output": "......................                                                   [100%]\n22 passed in 2.00s\n"
+}

@@ -1,0 +1,146 @@
+{
+  "id": "fixture",
+  "source_preparation": {
+    "schema": 1,
+    "id": "fixture",
+    "source_file": "fixture.sp",
+    "top": "CELL",
+    "scope": "declared_dut",
+    "official_match_status": "unreviewed",
+    "official_match_notes": [],
+    "source_path": "/workspace/n2s-cloud/continuation/final-regression-08/pytest-tmp/test_strict_runner_reuses_arm_0/source/fixture.sp",
+    "source_sha256": "93385b799323b545924be8dfb910e87bdf82e44c5f7c9b3d73504969e2049bde",
+    "source_relative_path": "fixture/fixture.sp",
+    "normalized_path": "/workspace/n2s-cloud/continuation/final-regression-08/pytest-tmp/test_strict_runner_reuses_arm_0/prepared/fixture.sp",
+    "trace_path": "/workspace/n2s-cloud/continuation/final-regression-08/pytest-tmp/test_strict_runner_reuses_arm_0/prepared/fixture.trace.json",
+    "registry": "align_bare_mos_4pin_v1",
+    "input_status": "parsed",
+    "blocked_reason": null,
+    "simulation_ready": false,
+    "simulation_limitation": "Structural preparation only; no model/testbench/numerical validation performed.",
+    "parameter_authority": "source_symbolic_or_literal",
+    "images": [],
+    "path_portability": "source_relative_path is relative to the pair dataset; normalized_path/trace_path/source_path are runtime-local generated locations. Rerun prepare_align_review on each checkout/host.",
+    "primitive_canonicalization": "Existing strict parser canonicalizes bare Spectre nmos/pmos keyword masters into device kind; Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. Custom named models are never substituted by this adapter and must remain explicit or block parsing.",
+    "source_parse_policy": {
+      "policy_version": "original_source_ground_v1",
+      "source_sha256": "93385b799323b545924be8dfb910e87bdf82e44c5f7c9b3d73504969e2049bde",
+      "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+      "original_language": "spice_or_derived_spice",
+      "parser_kwargs": {
+        "dialect": "spice",
+        "ground_aliases": true
+      }
+    },
+    "source_parse_policy_sha256": "a8cef5fd58be9136dbc8af09297c855ecf9fc04bf263ca19d7776926940c5b86",
+    "requires_registry": false,
+    "source_dialect": "spice_or_hspice",
+    "selected_definitions": [
+      "CELL"
+    ],
+    "excluded_statement_count": 0,
+    "n_devices": 2,
+    "kinds": {
+      "res": 2
+    },
+    "ports": [
+      "vin",
+      "vout"
+    ],
+    "name_map": {
+      "adapter_devices": [
+        {
+          "scope": "CELL",
+          "source_name": "R1",
+          "normalized_name": "R1"
+        },
+        {
+          "scope": "CELL",
+          "source_name": "R2",
+          "normalized_name": "R2"
+        }
+      ],
+      "flattened_devices": [
+        {
+          "source_instance_path": [
+            "R1"
+          ],
+          "normalized_name": "R1",
+          "parsed_pins": {
+            "p": "vin",
+            "n": "vout"
+          }
+        },
+        {
+          "source_instance_path": [
+            "R2"
+          ],
+          "normalized_name": "R2",
+          "parsed_pins": {
+            "p": "vout",
+            "n": "0"
+          }
+        }
+      ],
+      "source_nets": [
+        {
+          "scope": "CELL",
+          "source_name": "vin",
+          "normalized_source_name": "vin"
+        },
+        {
+          "scope": "CELL",
+          "source_name": "vout",
+          "normalized_source_name": "vout"
+        },
+        {
+          "scope": "CELL",
+          "source_name": "vout",
+          "normalized_source_name": "vout"
+        },
+        {
+          "scope": "CELL",
+          "source_name": "0",
+          "normalized_source_name": "0"
+        }
+      ],
+      "normalized_nets": [
+        "0",
+        "vin",
+        "vout"
+      ],
+      "note": "Adapter preserves source spelling in normalized text. Flattened instance paths, parsed pin nets and net-origin classification record parser canonicalization separately.",
+      "net_origin": {
+        "vin": "user",
+        "vout": "user",
+        "0": "user"
+      }
+    }
+  },
+  "required_profile": "saved_structure_and_native_fidelity",
+  "pipeline_status": "failed",
+  "generation": {
+    "status": "failed",
+    "selection_profile": "review_wired",
+    "arm": "rules",
+    "error": "TypeError: test_strict_runner_reuses_arm_builder_and_cli_budget_actual_saved_selection.<locals>.builder() got an unexpected keyword argument 'infer_undeclared_terminal_stage'"
+  },
+  "saved_structure": {
+    "status": "not_run"
+  },
+  "presentation": {
+    "status": "not_run"
+  },
+  "official_reference": {
+    "status": "unreviewed",
+    "notes": []
+  },
+  "native_extraction": {
+    "status": "not_run"
+  },
+  "simulation": {
+    "status": "not_run"
+  },
+  "artifacts": {},
+  "wall_seconds": 0.001
+}

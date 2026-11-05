@@ -1,0 +1,143 @@
+{
+  "verdict": "bounded_source_phase_pass",
+  "assurance": "same-family/provisional",
+  "reviewed_at_utc": "2026-11-05T00:24:48.882620+00:00",
+  "reviewed_preflight": "/workspace/n2s-cloud/continuation/source-adapter-A113-preflight-02/PREFLIGHT.json",
+  "reviewed_preflight_sha256": "5a01cd6fad3321ffdcd20af7e4d469b4908b20b9e6e146c9d65f9bc0e0f2e2df",
+  "reviewed_source_files": [
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/source_contract.py",
+      "sha256": "50987d31b8de85a0f4230cb4b56612b008f8d29b5705ce845fa5e4b564dae938",
+      "bytes": 5771
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/source_adapters.py",
+      "sha256": "12d68007717d7abb564ec9789631ff15b579188e3c0ca2de55d017785abead46",
+      "bytes": 26477
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/tests/round7/test_source_contract_a113.py",
+      "sha256": "cff39d46cceff60da555e39ee9a4e59d80cf4d7c3662ff01cb447f300f31627a",
+      "bytes": 1973
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/tests/round7/test_source_adapters_a113.py",
+      "sha256": "9cbb24c61b9075680d6f733ee07190f086d362d73dedc328bd171c7cb79944db",
+      "bytes": 14184
+    }
+  ],
+  "reviewed_dependencies": [
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/spice/grammar.py",
+      "sha256": "8ad17086cc32cef51a1a97c7218746f1be2c5dfe22df66d4ca1998f6d0b75bf4",
+      "bytes": 49188
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/spice/lexer.py",
+      "sha256": "6f7b9ffb7d800674abf4df9d8a2deb2bbc80b28b8ebd37c2390af6113dfed484",
+      "bytes": 17004
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/spice/ledger.py",
+      "sha256": "21a9b1738e6567ad6db03026556aeb6796b0ca6b2373d700a52a15690f5d6d3b",
+      "bytes": 6342
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/spice/params.py",
+      "sha256": "ded64d19569d94264db7c17c46a1ca2bdb5633aba4d4112589d12c9cd99fdd60",
+      "bytes": 22603
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/spice/numbers.py",
+      "sha256": "bfcbd0ebba35ddc97759d2102cad842550cf9dbd11c6b862777bce6649120c29",
+      "bytes": 11212
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/netlist.py",
+      "sha256": "7a63c566ee500258ec81666af02b3d67e457be96d5dd11c424c28b3f12dd7508",
+      "bytes": 116597
+    }
+  ],
+  "independent_expected_freeze": "/workspace/n2s-cloud/continuation/source-oracle-A113-01/EXPECTED_FREEZE.json",
+  "independent_expected_freeze_sha256": "6e5513b4ba4fbf6d933d14e68c2421122a63b3b9cf9701baa4957ea5e462a9a7",
+  "preimplementation_expected_timestamp": "2026-11-05T00:17:31.735208+00:00",
+  "eight_goldens_unchanged": true,
+  "readers_unchanged_since_freeze": true,
+  "positive_scope": {
+    "full_sources": 6,
+    "limited_sources": 2,
+    "full_devices": 78,
+    "full_ordered_terminals": 252,
+    "limited_components": 22,
+    "limited_ordered_terminals": 60,
+    "independent_original_ASC_ASY_contacts": 64,
+    "Mick_net_counts": [
+      17,
+      5
+    ]
+  },
+  "test_command": "pytest -q tests/round7/source_oracle",
+  "test_result": "41 passed in 0.38s",
+  "test_log": "/workspace/n2s-cloud/continuation/source-oracle-A113-01/FINAL_TEST.log",
+  "source_oracle_files": {
+    "tests/round7/source_oracle/README.md": "255b6a45f1ba1a93db5809348fe166cec225fdee453c1a64e325e8af8f7e3898",
+    "tests/round7/source_oracle/__init__.py": "a229d981eeaaef99b531079fc6484082dd99654e1b4fa3ee8d370ddde2ca3e39",
+    "tests/round7/source_oracle/asc.py": "fb82a352cd9a00bc01e9d085ef79ff73b49b8001e7d9d1245a196610ae0ceb3e",
+    "tests/round7/source_oracle/literal.py": "1ba8f923b29c8944767c9ea5fce20a17077645b4469ca933a9d71c0e7f8cabd6",
+    "tests/round7/source_oracle/test_a113_source_oracle.py": "3ff8cf5108148a456cb33d1c1ac0a73b1edeb0b67d9f07cc7439f82063f604a5"
+  },
+  "imports": {
+    "tests/round7/source_oracle/literal.py": [
+      "hashlib",
+      "json",
+      "re"
+    ],
+    "tests/round7/source_oracle/test_a113_source_oracle.py": [
+      "asc",
+      "copy",
+      "dataclasses",
+      "hashlib",
+      "json",
+      "literal",
+      "n2s",
+      "n2s.source_adapters",
+      "n2s.source_contract",
+      "os",
+      "pathlib",
+      "pytest"
+    ],
+    "tests/round7/source_oracle/__init__.py": [],
+    "tests/round7/source_oracle/asc.py": [
+      "collections",
+      "hashlib",
+      "re"
+    ]
+  },
+  "resolved_findings": [
+    "SG positional voltage roles P/N normalized to actual ordered +/\u2212 source convention",
+    "Spectre exact-case parameters and missing-field lookup; SPICE canonical duplicate formals/models",
+    "Unknown Spectre master no longer invents generic positional terminals",
+    "Unsupported native/hybrid declarations rejected by strict Spectre primitive fragment",
+    "Mick source Prefix override no longer retains stale stock QN invocation",
+    "SPICE sibling/global model scope and uppercase model-type keyword semantics preserved"
+  ],
+  "raw_failure_logs": [
+    "/workspace/n2s-cloud/continuation/source-oracle-A113-01/case-policy-initial.log",
+    "/workspace/n2s-cloud/continuation/source-oracle-A113-01/case-policy-02.log",
+    "/workspace/n2s-cloud/continuation/source-oracle-A113-01/hybrid-boundary-check.log"
+  ],
+  "control_corrections": "Initial oracle controls overrequired rejection of valid BJT3 observations and native Spectre model declarations. BJT deletion control now accepts truthful three-terminal observation only when it fails the immutable four-terminal golden; unsupported Spectre declarations explicitly decline. No eight-fixture expected data changed.",
+  "remaining_limits": [
+    "No Circuit/producer integration",
+    "No native execution or independent native equivalence",
+    "No numerical/simulation execution",
+    "No current-source language-general correctness claim beyond documented strict source subset",
+    "Original author model/library identity unresolved as in sealed source receipt"
+  ],
+  "activity_counts": {
+    "generation": 0,
+    "native": 0,
+    "simulation": 0,
+    "reserve_access": 0
+  }
+}

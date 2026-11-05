@@ -1,0 +1,50 @@
+{
+  "controls": [
+    {
+      "pythonhashseed": "0",
+      "result": {
+        "geom_keys": [
+          "compensation_bridge",
+          "flat"
+        ],
+        "blocks_order": [
+          "compensation_bridge",
+          "flat"
+        ],
+        "hash": "db97cba4ecf7d0d0"
+      }
+    },
+    {
+      "pythonhashseed": "1",
+      "result": {
+        "geom_keys": [
+          "flat",
+          "compensation_bridge"
+        ],
+        "blocks_order": [
+          "flat",
+          "compensation_bridge"
+        ],
+        "hash": "db97cba4ecf7d0d0"
+      }
+    },
+    {
+      "pythonhashseed": "2",
+      "result": {
+        "geom_keys": [
+          "flat",
+          "compensation_bridge"
+        ],
+        "blocks_order": [
+          "flat",
+          "compensation_bridge"
+        ],
+        "hash": "db97cba4ecf7d0d0"
+      }
+    }
+  ],
+  "same_placement_hash": true,
+  "ordered_metadata_differs": true,
+  "current_production_environment_seed": "0",
+  "note": "Applied geometry is rebuilt from a set of groups. Coordinate/hash semantics are canonicalized, but optional nonempty blocks metadata order can vary with Python hash seed. Normal production compose leaves Placement.blocks empty; this source-derived control exercises the existing optional metadata field without routing."
+}

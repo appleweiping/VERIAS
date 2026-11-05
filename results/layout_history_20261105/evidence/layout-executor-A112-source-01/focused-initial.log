@@ -1,0 +1,84 @@
+..............................F......F.....F............                 [100%]
+=================================== FAILURES ===================================
+______________ test_only_row_selection_changes_from_legacy_bridge ______________
+
+    def test_only_row_selection_changes_from_legacy_bridge():
+        oldctx, oldcfg, _, _ = legacy_context()
+        ctx, cfg, _, _ = context()
+        legacy, lg, lb = compensation_bridge(oldctx, *slots(oldctx))
+        current, cg, cb = compensation_bridge(ctx, *slots(ctx), cfg=cfg)
+        path = current.compensation_bridge_report["path"]
+        assert legacy.col == current.col and legacy.info == current.info
+        assert legacy.flipH == current.flipH and legacy.flipV == current.flipV
+        assert legacy.rung_dirs == current.rung_dirs and lg == cg and lb == cb
+        assert {d: r for d, r in legacy.row.items() if d not in path} == {
+            d: r for d, r in current.row.items() if d not in path}
+        assert current.compensation_bridge_report["median_target"] == legacy.compensation_bridge_report["median_target"]
+        # More than one legal interior row: retain the old median and lower-row tie.
+>       assert current.compensation_bridge_report["common_row"] == 2
+E       assert 1 == 2
+
+tests/round7/test_gain_drain_side_bridge.py:76: AssertionError
+_ test_unsupported_physical_profiles_decline_without_partial_changes[outward_load] _
+
+changed = 'outward_load'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fdc086f7e10>
+
+    @pytest.mark.parametrize("changed", ["no_cfg", "nonproduction", "strict_gate", "same_row", "no_interior",
+                                          "outward_gain", "outward_load", "horizontal", "bad_pin", "custom"])
+    def test_unsupported_physical_profiles_decline_without_partial_changes(changed, monkeypatch):
+        import n2s.realize as rz
+        ctx, cfg, _, _ = context()
+        pl, geom, groups = slots(ctx)
+        if changed == "no_cfg": cfg = None
+        elif changed == "nonproduction": cfg = replace(cfg, production=False)
+        elif changed == "strict_gate": cfg = replace(cfg, gate="strict")
+        elif changed == "same_row": pl.row["m6"] = pl.row["m7"]
+        elif changed == "no_interior": pl.row["m6"] = 1
+        elif changed == "outward_gain":
+            pl.info["m7"].upper, pl.info["m7"].lower = pl.info["m7"].lower, pl.info["m7"].upper
+        elif changed == "outward_load":
+            pl.info["m6"].upper, pl.info["m6"].lower = pl.info["m6"].lower, pl.info["m6"].upper
+        elif changed == "horizontal": pl.info["m7"].vertical = False
+        else:
+            original = rz.choose_symbol
+            def wrong(dev, *a, **kw):
+                sym, pm = original(dev, *a, **kw)
+                if dev.name == "m7":
+                    if changed == "bad_pin": pm["g"] = "b"
+                    else: sym = Symbol("custom", sym.w, sym.h, sym.pins, sym.prims)
+                return sym, pm
+            monkeypatch.setattr(rz, "choose_symbol", wrong)
+        before = facts(pl)
+        out = compensation_bridge(ctx, pl, geom, groups, cfg=cfg)
+>       assert out == (pl, geom, groups) and facts(pl) == before
+E       AssertionError: assert ((Placement(ro... 'flat', ...}) == (Placement(ro... 'flat', ...})
+E         
+E         At index 0 diff: Placement(row={'m2': 0, 'm3': 0, 'm7': 0, 'm0': 2, 'm1': 2, 'm5': 4, 'm4': 4, 'm6': 4, 'c0': 1, 'r0': 1}, col={'m2': 0, 'm0': 0, 'm3': 2, 'm1': 2, 'm5': 1, 'm4': 0, 'm7': 6, 'm6': 6, 'c0': 3, 'r0': 4}, flipH={'m2': False, 'm3': False, 'm7': False, 'm0': False, 'm1': False, 'm5': False, 'm4': False, 'm6': False, 'c0': False, 'r0': False}, flipV={'m2': False, 'm3': False, 'm7': False, 'm0': False, 'm1': False, 'm5': False, 'm4': False, 'm6': False, 'c0': False, 'r0': False}, info={'m4': DevInfo(name='m4', kind='nmos', upper='ibias', lower='vss', vertical=...
+E         
+E         ...Full output truncated (2 lines hidden), use '-vv' to show)
+
+tests/round7/test_gain_drain_side_bridge.py:107: AssertionError
+_____________ test_wrong_source_roles_and_stale_source_decline[b] ______________
+
+role = 'b'
+
+    @pytest.mark.parametrize("role", ["d", "g", "b"])
+    def test_wrong_source_roles_and_stale_source_decline(role):
+        ctx, cfg, _, _ = context()
+        pl, geom, groups = slots(ctx)
+        ctx.by["m7"].pins[role] = "changed"
+        before = facts(pl)
+>       assert compensation_bridge(ctx, pl, geom, groups, cfg=cfg) == (pl, geom, groups)
+E       AssertionError: assert (Placement(ro... 'flat', ...}) == (Placement(ro... 'flat', ...})
+E         
+E         At index 0 diff: Placement(row={'m2': 0, 'm3': 0, 'm7': 0, 'm0': 2, 'm1': 2, 'm5': 4, 'm4': 4, 'm6': 4, 'c0': 1, 'r0': 1}, col={'m2': 0, 'm0': 0, 'm3': 2, 'm1': 2, 'm5': 1, 'm4': 0, 'm7': 6, 'm6': 6, 'c0': 3, 'r0': 4}, flipH={'m2': False, 'm3': False, 'm7': False, 'm0': False, 'm1': False, 'm5': False, 'm4': False, 'm6': False, 'c0': False, 'r0': False}, flipV={'m2': False, 'm3': False, 'm7': False, 'm0': False, 'm1': False, 'm5': False, 'm4': False, 'm6': False, 'c0': False, 'r0': False}, info={'m4': DevInfo(name='m4', kind='nmos', upper='ibias', lower='vss', vertical=...
+E         
+E         ...Full output truncated (2 lines hidden), use '-vv' to show
+
+tests/round7/test_gain_drain_side_bridge.py:117: AssertionError
+=========================== short test summary info ============================
+FAILED tests/round7/test_gain_drain_side_bridge.py::test_only_row_selection_changes_from_legacy_bridge
+FAILED tests/round7/test_gain_drain_side_bridge.py::test_unsupported_physical_profiles_decline_without_partial_changes[outward_load]
+FAILED tests/round7/test_gain_drain_side_bridge.py::test_wrong_source_roles_and_stale_source_decline[b]
+3 failed, 53 passed in 6.81s

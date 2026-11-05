@@ -1,0 +1,340 @@
+{
+  "created_utc": "2026-11-05T00:09:41.262891+00:00",
+  "status": "READY_FOR_PARENT_GO_READ_ONLY",
+  "current_branch": "gpt/align-review-open-pdk-20261104",
+  "current_HEAD": "a0e93d9b0d3925ee3cbe84c8d2f69a0a6e959e72",
+  "ARIS_HEAD": "f76ec8d6b77792e2242cca049e08d0cbb7d54e19",
+  "live_read_hashes": [
+    {
+      "path": "/workspace/Netlist2Schematic/AGENTS.md",
+      "sha256": "ff6a640bb88dd2d6889d21ed414627bc58ce0c9c3c388b6e50e6391cb98bdef2"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/CLAUDE.md",
+      "sha256": "af040c4cb742a7f1f766f7b8738bc9de4637bf9df6c9c7ddd53be616fe2c3044"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/implement-stage/SPEC.md",
+      "sha256": "f9c29fdc4c0914586db907705dbc6678d361a7432ed41519599b0b07d926c92f"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/implement-stage/ASSUMPTIONS.md",
+      "sha256": "1cb4d7aeb332b2e5b59d3115094a099597be4bdf83cef2f0efc709f82acd301c"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/implement-stage/BUILD_NOTE.md",
+      "sha256": "e2343850264b0a43eeb394c40d0d086749d754fc227df0e239356d5ef2675a00"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/refine-logs/continuation-20261104/ACTUAL_ORIENTATION_SCORE_DESIGN.md",
+      "sha256": "eb1f2495ac12b982508f189a9b22a4a672220906b58a864a811573094f9d3b71"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/probe/m3/designer_search.py",
+      "sha256": "f2f60867b7ed00e4289a483f4adada48244fe9ba6e6744334fa254a1726b1869"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/probe/m3/drawing.py",
+      "sha256": "acb9de773350f0b30c9fcdca6b1ab39cc224211076427f4ad4a72db5fffa3d07"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/probe/m3/search.py",
+      "sha256": "addd73109af3d366fff0abe8710aeacdc5ec5cc35813fa932850ff1f4f13b065"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/scripts/r4_run_designer.py",
+      "sha256": "12f1efbabe644bf65dba9519f5df15d11cd84d3ff56b0a0ee6322875b969c527"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/scripts/run_align_review.py",
+      "sha256": "b1cc63f746830de5a4b65db23b03f7c0e2d4c35fef40f0b87824aaf22080f3fe"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/config.py",
+      "sha256": "f0e8622f60797081645b588a88ebf3d61ab1997435e84d272b45dc6aa35ad867"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/designer_objective.py",
+      "sha256": "0974648df67b47d63c385d1c52234f5b12f1b290b429cc894f36d21c1e692412"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/designer_fidelity.py",
+      "sha256": "da72cdf7b154d4eec0fbc1ae8030f795f29ec657203c55233bd2785b7ddd3d3c"
+    }
+  ],
+  "archived_candidates_verified_without_scoring": [
+    {
+      "idx": 0,
+      "path": "/workspace/n2s-cloud/continuation/layout-A105-pilot-01/output/cdb_lfa_comparator_not_clocked/cand_000.drawio",
+      "sha256": "187a03798760f198ecefd62b45b235f44b85b983f8d1d33ffab2315a0c568736",
+      "source": "zsrc",
+      "historical_DCO": {
+        "X": 26,
+        "Lw_sig": 0,
+        "pair_miss": 0,
+        "axis_excess": 0,
+        "side_miss": 3,
+        "rel_miss": 2,
+        "label_wired": 0,
+        "B": 99,
+        "aspect": 1.2592954990215266,
+        "flow_miss": 0,
+        "aspect_raw": 3.759,
+        "DCO": 39.2093,
+        "details": {
+          "signal_labels": [],
+          "wired_label_nets": [],
+          "unmirrored_pairs": [],
+          "split_axes": [],
+          "side_violations": [
+            {
+              "net": "Von",
+              "want": "right",
+              "drawn": [
+                "left"
+              ]
+            },
+            {
+              "net": "Vop",
+              "want": "right",
+              "drawn": [
+                "left"
+              ]
+            },
+            {
+              "net": "Vout",
+              "want": "right",
+              "drawn": [
+                "left"
+              ]
+            }
+          ],
+          "relation_violations": [
+            [
+              "S4",
+              "right_of",
+              "S2"
+            ],
+            [
+              "S3",
+              "right_of",
+              "S4"
+            ]
+          ],
+          "reference_violations": []
+        }
+      }
+    },
+    {
+      "idx": 1,
+      "path": "/workspace/n2s-cloud/continuation/layout-A105-pilot-01/output/cdb_lfa_comparator_not_clocked/cand_001.drawio",
+      "sha256": "6797d9b8c35948fc80eeb117c72a9a1148ad8179b4c23f6f46b76b6cad66dc55",
+      "source": "zsrc",
+      "historical_DCO": {
+        "X": 28,
+        "Lw_sig": 0,
+        "pair_miss": 0,
+        "axis_excess": 0,
+        "side_miss": 3,
+        "rel_miss": 2,
+        "label_wired": 0,
+        "B": 91,
+        "aspect": 1.2592954990215266,
+        "flow_miss": 0,
+        "aspect_raw": 3.759,
+        "DCO": 40.8093,
+        "details": {
+          "signal_labels": [],
+          "wired_label_nets": [],
+          "unmirrored_pairs": [],
+          "split_axes": [],
+          "side_violations": [
+            {
+              "net": "Von",
+              "want": "right",
+              "drawn": [
+                "left"
+              ]
+            },
+            {
+              "net": "Vop",
+              "want": "right",
+              "drawn": [
+                "left"
+              ]
+            },
+            {
+              "net": "Vout",
+              "want": "right",
+              "drawn": [
+                "left"
+              ]
+            }
+          ],
+          "relation_violations": [
+            [
+              "S4",
+              "right_of",
+              "S2"
+            ],
+            [
+              "S3",
+              "right_of",
+              "S4"
+            ]
+          ],
+          "reference_violations": []
+        }
+      }
+    },
+    {
+      "idx": 2,
+      "path": "/workspace/n2s-cloud/continuation/layout-A105-pilot-01/output/cdb_lfa_comparator_not_clocked/cand_002.drawio",
+      "sha256": "fa534ee4299665dbea77ffe9ad7144ba793e3d73d73f6f175a85361c87f52415",
+      "source": "intent_flat",
+      "historical_DCO": {
+        "X": 22,
+        "Lw_sig": 0,
+        "pair_miss": 0,
+        "axis_excess": 0,
+        "side_miss": 3,
+        "rel_miss": 3,
+        "label_wired": 0,
+        "B": 98,
+        "aspect": 1.5724070450097845,
+        "flow_miss": 0,
+        "aspect_raw": 4.072,
+        "DCO": 37.4724,
+        "details": {
+          "signal_labels": [],
+          "wired_label_nets": [],
+          "unmirrored_pairs": [],
+          "split_axes": [],
+          "side_violations": [
+            {
+              "net": "Von",
+              "want": "right",
+              "drawn": [
+                "left"
+              ]
+            },
+            {
+              "net": "Vop",
+              "want": "right",
+              "drawn": [
+                "left"
+              ]
+            },
+            {
+              "net": "Vout",
+              "want": "right",
+              "drawn": [
+                "left"
+              ]
+            }
+          ],
+          "relation_violations": [
+            [
+              "S4",
+              "right_of",
+              "S2"
+            ],
+            [
+              "S1",
+              "left_of",
+              "S2"
+            ],
+            [
+              "S3",
+              "right_of",
+              "S4"
+            ]
+          ],
+          "reference_violations": []
+        }
+      }
+    },
+    {
+      "idx": 3,
+      "path": "/workspace/n2s-cloud/continuation/layout-A105-pilot-01/output/cdb_lfa_comparator_not_clocked/cand_003.drawio",
+      "sha256": "84b6cd800f023dae56db0d21ce032047892df70399f772bcbb410a98e9dcc6d5",
+      "source": "intent_flat",
+      "historical_DCO": {
+        "X": 24,
+        "Lw_sig": 0,
+        "pair_miss": 0,
+        "axis_excess": 0,
+        "side_miss": 3,
+        "rel_miss": 3,
+        "label_wired": 0,
+        "B": 99,
+        "aspect": 1.5724070450097845,
+        "flow_miss": 0,
+        "aspect_raw": 4.072,
+        "DCO": 39.5224,
+        "details": {
+          "signal_labels": [],
+          "wired_label_nets": [],
+          "unmirrored_pairs": [],
+          "split_axes": [],
+          "side_violations": [
+            {
+              "net": "Von",
+              "want": "right",
+              "drawn": [
+                "left"
+              ]
+            },
+            {
+              "net": "Vop",
+              "want": "right",
+              "drawn": [
+                "left"
+              ]
+            },
+            {
+              "net": "Vout",
+              "want": "right",
+              "drawn": [
+                "left"
+              ]
+            }
+          ],
+          "relation_violations": [
+            [
+              "S4",
+              "right_of",
+              "S2"
+            ],
+            [
+              "S1",
+              "left_of",
+              "S2"
+            ],
+            [
+              "S3",
+              "right_of",
+              "S4"
+            ]
+          ],
+          "reference_violations": []
+        }
+      }
+    }
+  ],
+  "pending_once_only_rescore": {
+    "max_candidates": 4,
+    "per_candidate_accepted_view_invocations": 1,
+    "started": false,
+    "consumed": 0,
+    "generation": 0,
+    "routing": 0,
+    "native": 0
+  },
+  "work_performed": "Read-only source/document/JSON/XML-byte/hash inspection; wrote external preparation/coordinate-free curation artifacts only. No code import, test, normalizer, scorer, renderer, native or generator invocation.",
+  "hold": "A112 actual pilot/native window; separate root GO required",
+  "plan": {
+    "path": "/workspace/n2s-cloud/continuation/layout-executor-A111-preparation-01/PREPARED_PLAN.md",
+    "sha256": "c216027c262c55f871ccd410a7e25eff1d9f9effb132e70c91ddbe34fa785ef6"
+  }
+}

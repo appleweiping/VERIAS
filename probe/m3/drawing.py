@@ -44,15 +44,15 @@ def _patched(cfg):
         RZ._optimize_flips, RZ.choose_symbol = orig_flips, orig_choose
 
 
-def verify(ctx, sch, mode="strict"):
+def verify(ctx, sch, mode="strict", *, execution_config=None):
     from n2s.drawio import read_drawio, to_drawio
     from n2s.extract import extract
     from n2s.graph import equivalent
-    text = to_drawio(sch)
+    text = to_drawio(sch) if execution_config is None else to_drawio(sch, cfg=execution_config)
     if mode == "verified":
         from n2s.config import profile
         from n2s.pipeline import evaluate
-        ev = evaluate(ctx.c, sch, cfg=profile("r3"))
+        ev = evaluate(ctx.c, sch, cfg=profile("r3") if execution_config is None else execution_config)
         sch.meta["production_verdict"] = ev
         return bool(ev["verified"]), text
     ext, _ = extract(read_drawio(text))
@@ -375,7 +375,7 @@ def _visibility_regressions(before, after):
     return changes
 
 
-def normalize(ctx, sch, direction, cfg=None, force=None):
+def normalize(ctx, sch, direction, cfg=None, force=None, *, execution_config=None):
     """M16: mirror the routed drawing horizontally iff the mean x of the direction's seed devices exceeds that of its
     sinks; re-verified on the emitted file. Production also rejects any per-line
     visibility regression in the saved drawing. Returns (sch, text or None, mirrored, ok)."""
@@ -389,12 +389,15 @@ def normalize(ctx, sch, direction, cfg=None, force=None):
         return sch, None, False, True
     s2 = mirror_schematic(sch)
     with rail_context(ctx.rm.supply, ctx.rm.ground):
-        ok, text = verify(ctx, s2, getattr(cfg, "gate", "strict"))
+        if execution_config is None:
+            ok, text = verify(ctx, s2, getattr(cfg, "gate", "strict"))
+        else:
+            ok, text = verify(ctx, s2, getattr(cfg, "gate", "strict"), execution_config=execution_config)
     report = {"requested": True, "applied": False, "electrical_verified": bool(ok)}
     if production:
         from n2s.display import check_lines, scene_from_drawio, visual_diagnostics
         from n2s.drawio import to_drawio
-        before_text = to_drawio(sch)
+        before_text = to_drawio(sch) if execution_config is None else to_drawio(sch, cfg=execution_config)
         before = visual_diagnostics(check_lines(scene_from_drawio(before_text)))
         after = visual_diagnostics(check_lines(scene_from_drawio(text)))
         regressions = _visibility_regressions(before, after)
@@ -411,6 +414,33 @@ def normalize(ctx, sch, direction, cfg=None, force=None):
         report.update(applied=True, reason="accepted")
         s2.meta["direction_normalization_report"] = report
     return s2, text, True, True
+
+
+def resolve_direction(ctx, sch, direction, cfg, *, conventions="r4", source="",
+                      side_vote=0, directional_glyphs=False, execution_config=None, normalizer=None):
+    """The existing delivered-direction decision, shared by selection and export.
+
+    The caller owns copying and serialization. Legacy calls intentionally retain
+    the original normalization signature and mutation behavior.
+    """
+    def apply(direction, force=None):
+        call = normalize if normalizer is None else normalizer
+        if execution_config is None:
+            return call(ctx, sch, direction, cfg, force=force)
+        return call(ctx, sch, direction, cfg, force=force, execution_config=execution_config)
+
+    if conventions == "r5":
+        if source == "template_cell" or directional_glyphs:
+            sch.meta["direction_normalization_report"] = {
+                "requested": False, "applied": False,
+                "reason": "cell_template" if source == "template_cell" else "directional_glyphs"}
+        elif side_vote != 0:
+            return apply(None, force=side_vote > 0)
+        elif cfg.direction:
+            return apply(direction)
+    elif cfg.direction:
+        return apply(direction)
+    return sch, None, False, True
 
 
 def kendall_b(a, b):

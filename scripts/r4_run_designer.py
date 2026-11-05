@@ -156,7 +156,11 @@ R7_FLAGS = ("facelock", "portaxis", "refmirror", "pairsizes", "loadmirror", "flo
             "blockside", "railprune", "floatrail")
 
 
-def build_arm(item: dict, arm: str = "rules+r5+r7", seed: int = 0):
+def build_arm(item: dict, arm: str = "rules+r5+r7", seed: int = 0, *,
+              infer_undeclared_terminal_stage=False, single_ended_gain_stage=False,
+              preserve_complete_gain_stage=False, compensation_bridge=False,
+              compensation_row_mode="legacy_median", direction_frame="legacy_anticipated",
+              execution_config=None):
     """Build the shared production context/config/intent, without loading a source or budget.
 
     The caller owns the audited Circuit in item['circuit']; this helper never reparses it.
@@ -164,11 +168,20 @@ def build_arm(item: dict, arm: str = "rules+r5+r7", seed: int = 0):
     """
     from n2s.intent import apply_skills, rule_intent, validate
     from n2s.search import arrangement_context
+    from probe.m3.designer_search import validate_direction_context
+    validate_direction_context(item["circuit"], direction_frame, execution_config)
+    if compensation_row_mode not in ("legacy_median", "gain_drain_side"):
+        raise ValueError("unknown compensation_row_mode")
+    if compensation_row_mode != "legacy_median" and not compensation_bridge:
+        raise ValueError("gain_drain_side requires explicit compensation_bridge")
     item = dict(item)
     cid = item["id"]
     src, *flags = arm.split("+")
     if "r7" in flags:
         flags += [f for f in R7_FLAGS if f not in flags and "no" + f not in flags]
+    if preserve_complete_gain_stage:
+        item["preserve_complete_gain_stage"] = True
+        item["single_ended_gain_stage"] = bool(single_ended_gain_stage and src == "rules" and "r5" in flags)
     if "r5" in flags and "notoposupply" not in flags:   # review 2: supplies that no name declares (vps)
         from n2s.intent import topology_supplies
         item["declared_supply"] = topology_supplies(item["circuit"])
@@ -219,7 +232,9 @@ def build_arm(item: dict, arm: str = "rules+r5+r7", seed: int = 0):
         from n2s.mirror_pairs import apply_rungs, bridge_rungs
         ctx._r7_rung_report = apply_rungs(ctx, bridge_rungs(ctx))
     if src == "rules":
-        it = rule_intent(ctx, "r5" if "r5" in flags else "r4")
+        it = rule_intent(ctx, "r5" if "r5" in flags else "r4",
+                         infer_undeclared_terminal_stage=infer_undeclared_terminal_stage,
+                         single_ended_gain_stage=single_ended_gain_stage)
         if "r5" in flags and "nounify" not in flags:   # review 2: one axis per differential signal path
             from n2s.mirror_pairs import unify_axis_groups
             unify_axis_groups(ctx, it.axis_groups)
@@ -307,6 +322,15 @@ def build_arm(item: dict, arm: str = "rules+r5+r7", seed: int = 0):
                "intent_labels": "nolabels" not in flags,
                "selection": "j" if "jsel" in flags else "review_wired" if "review_wired" in flags else "designer",
                "conventions": "r5" if "r5" in flags else "r4"}
+    if direction_frame == "resolved_actual":
+        validate_direction_context(ctx.c, direction_frame, execution_config, cfg)
+        options.update(direction_frame=direction_frame, execution_config=execution_config)
+    if compensation_bridge:
+        ctx._r7_compensation_bridge_enabled = True
+        if compensation_row_mode != "legacy_median":
+            if not cfg.production or cfg.gate != "verified":
+                raise ValueError("gain_drain_side requires explicit canonical R3 production")
+            ctx._r7_compensation_row_mode = compensation_row_mode
     return ctx, cfg, it, options
 
 
@@ -323,24 +347,68 @@ def persist_selection(row: dict, directory: Path):
     selected = row.pop("_sch")
     if row.pop("_final_sch", selected) is not selected:
         raise ValueError("Process-local final schematic aliases disagree")
-    normalized_text = to_drawio(normalized)
+    resolved = row.get("direction_frame") == "resolved_actual"
+    writer_kw = {"cfg": pool.execution_config} if resolved else {}
+    normalized_text = to_drawio(normalized, **writer_kw)
+    final_text = to_drawio(selected, **writer_kw)
+    if resolved:
+        if hashlib.sha256(normalized_text.encode()).hexdigest() != row["selection_artifact_sha256"]:
+            raise ValueError("selected normalized bytes differ from the accepted scoring view")
+        if hashlib.sha256(final_text.encode()).hexdigest() != row["final_artifact_sha256"]:
+            raise ValueError("final saved bytes differ from final artifact scoring view")
+        raw_selected = to_drawio(next(c for c in pool.cands if c.idx == row["selected_idx"]).ev.sch, **writer_kw)
+        if hashlib.sha256(raw_selected.encode()).hexdigest() != row["raw_candidate_sha256"]:
+            raise ValueError("raw selected candidate changed after accepted-view selection")
     (directory / "selected_normalized.drawio").write_text(normalized_text, encoding="utf-8")
-    (directory / "selected.drawio").write_text(to_drawio(selected), encoding="utf-8")
+    (directory / "selected.drawio").write_text(final_text, encoding="utf-8")
     row["selected_artifact"] = {"file": "selected.drawio", "candidate_idx": row["selected_idx"],
                                 "candidate_file": f"cand_{row['selected_idx']:03d}.drawio",
                                 "direction_mirrored": row["dir_mirrored"],
                                 "normalized_file": "selected_normalized.drawio",
                                 "normalized_sha256": hashlib.sha256(normalized_text.encode()).hexdigest()}
+    if resolved:
+        row["selected_artifact"].update(direction_frame="resolved_actual",
+                                        final_sha256=hashlib.sha256(final_text.encode()).hexdigest(),
+                                        DCO_artifact_sha256=row["DCO_artifact_sha256"])
     cands = []
     for c in pool.cands:
-        text = to_drawio(c.ev.sch)
+        text = to_drawio(c.ev.sch, **writer_kw)
         (directory / f"cand_{c.idx:03d}.drawio").write_text(text, encoding="utf-8")
         m = {k: v for k, v in c.m.items() if isinstance(v, (int, float, str, bool, type(None), list, dict))}
-        dco = pool.dco(c) if c.m.get("verified") else None
+        metrics = pool.metrics(c) if resolved else c.m
+        dco = pool.dco(c) if metrics.get("verified") else None
+        bridge = getattr(getattr(c.ev, "pl", None), "compensation_bridge_report", None)
+        if bridge is not None and c.idx == row["selected_idx"]:
+            row["compensation_bridge"] = bridge
+            row["selected_placement"] = {
+                "hash": c.ev.ph, "row": dict(c.ev.pl.row), "col": dict(c.ev.pl.col),
+                "flipH": dict(c.ev.pl.flipH), "flipV": dict(c.ev.pl.flipV),
+                "rung_dirs": dict(getattr(c.ev.pl, "rung_dirs", None) or {}),
+                "geom": dict(c.ev.geom), "block_of": dict(c.ev.block_of)}
+            if bridge.get("applied") and bridge.get("row_mode") == "gain_drain_side":
+                from n2s.drawio import read_drawio
+                from probe.m3.place import compensation_drain_side_actual
+                actual = read_drawio((directory / "selected.drawio").read_text(), scene=True)
+                row["compensation_drain_side_actual"] = compensation_drain_side_actual(actual, bridge)
         cands.append({"idx": c.idx, "source": c.source, "stage": c.stage, "parent": c.parent,
                       "labels": sorted(c.labels), "sha256": hashlib.sha256(text.encode()).hexdigest(),
-                      "DCO": dco, **m})
-    for key, field in (("r7_replicas", "_r7_replica_report"), ("r7_rungs", "_r7_rung_report")):
+                      "DCO": dco, **m, **({"compensation_bridge": bridge} if bridge is not None else {})})
+        if resolved:
+            view = pool.accepted_view(c)
+            accepted_file = None
+            if not view.error:
+                accepted_file = f"cand_{c.idx:03d}.accepted.drawio"
+                (directory / accepted_file).write_text(view.text, encoding="utf-8")
+            cands[-1].update(direction_frame="resolved_actual", DCO_frame="selection_accepted",
+                             DCO_artifact_sha256=view.sha256, accepted_metrics=view.metrics,
+                             accepted_direction=view.decision, raw_sha256=view.raw_sha256,
+                             accepted_file=accepted_file)
+    if resolved:
+        row["direction_resolution"] = dict(pool.direction_stats)
+    for key, field in (("r7_replicas", "_r7_replica_report"), ("r7_rungs", "_r7_rung_report"),
+                       ("undeclared_terminal_stage", "_r7_terminal_stage_report"),
+                       ("single_ended_gain_stage", "_r7_gain_stage_report"),
+                       ("complete_gain_stage", "_r7_complete_gain_stage_report")):
         if getattr(pool, "ctx", None) is not None and getattr(pool.ctx, field, None):
             row[key] = getattr(pool.ctx, field)
     keep = {k: v for k, v in row.items() if not k.startswith("_") and
@@ -349,7 +417,8 @@ def persist_selection(row: dict, directory: Path):
     return keep, cands
 
 
-def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
+def job(cid: str, arm: str, seed: int, out: str, inputs: str = "", direction_frame="legacy_anticipated",
+        execution_config=None) -> dict:
     from probe.m3.designer_search import run_designer_method
     from probe.m3.unique_search import UniqueBudget
     from run_align_deepseek import load_item
@@ -358,7 +427,8 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
     d.mkdir(parents=True, exist_ok=True)
     try:
         item = load_item(Path(inputs or FV4 / "inputs") / (cid.removeprefix("al_") + ".sp"))
-        ctx, cfg, it, options = build_arm(item, arm, seed)
+        ctx, cfg, it, options = build_arm(item, arm, seed, direction_frame=direction_frame,
+                                        execution_config=execution_config)
         man = json.loads((FV4 / "manifest.json").read_text(encoding="utf-8"))
         row = run_designer_method(ctx, cfg, it, budget=UniqueBudget(**man["budget"]), tag=tag_of(arm), **options)
         keep, cands = persist_selection(row, d)
@@ -384,7 +454,14 @@ def main():
     ap.add_argument("--seeds", default="0,100")
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--inputs", default="", help="alternative input decks (e.g. anonymized copies)")
+    ap.add_argument("--direction-frame", choices=("legacy_anticipated", "resolved_actual"),
+                    default="legacy_anticipated")
+    ap.add_argument("--execution-profile", choices=("r2", "r3"), default=None)
     a = ap.parse_args()
+    if a.direction_frame == "resolved_actual" and a.execution_profile != "r3":
+        ap.error("resolved_actual requires explicit --execution-profile r3")
+    from n2s.config import profile
+    execution_config = profile(a.execution_profile) if a.execution_profile is not None else None
     man = json.loads((FV4 / "manifest.json").read_text(encoding="utf-8"))
     ids = [e["id"] for e in man["items"]]
     if a.ids:
@@ -394,7 +471,8 @@ def main():
     jobs = [(cid, arm, int(s)) for cid in ids for arm in a.arms.split(",") for s in a.seeds.split(",")]
     Path(a.out).mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(max_workers=a.workers) as ex:
-        futs = [ex.submit(job, cid, arm, s, a.out, a.inputs) for cid, arm, s in jobs]
+        futs = [ex.submit(job, cid, arm, s, a.out, a.inputs, a.direction_frame, execution_config)
+                for cid, arm, s in jobs]
         for f in as_completed(futs):
             r = f.result()
             with open(Path(a.out) / "jobs.jsonl", "a", encoding="utf-8") as fh:

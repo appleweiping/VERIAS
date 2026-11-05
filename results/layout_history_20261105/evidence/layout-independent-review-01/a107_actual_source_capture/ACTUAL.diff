@@ -1,0 +1,136 @@
+diff --git a/src/n2s/realize.py b/src/n2s/realize.py
+index d02ea312..7c3d321f 100644
+--- a/src/n2s/realize.py
++++ b/src/n2s/realize.py
+@@ -1695,17 +1695,22 @@ def _rail_text_clear(inst, sch):
+     return True
+ 
+ 
+-def _refine_device_text(sch):
++def _refine_device_text(sch, *, edge_fallback=False, profile=None):
+     """One bounded, geometry-checked text-only repair pass after routing.
+ 
+     Padding all wire obstacles also blocks legitimate MOS terminal escapes.
+     Instead, try vertical text offsets up to 12 px without moving any terminal,
+     wire, dot or device. Accept only a strict improvement under unchanged G1-G6,
+     counting all scene text so a repair cannot transfer a collision to a port.
++    The explicit R3-only edge_fallback adds finite obstacle-edge proposals after
++    the legacy passes; normal drawing/search callers keep their existing result.
+     """
+     from dataclasses import replace
+-    from .display import check_lines, scene_from_drawio, visual_diagnostics, text_box
++    from .display import (check_lines, scene_from_drawio, visual_diagnostics, text_box,
++                          rect_distance, OWN_MARGIN_PX)
+     from .drawio import to_drawio
++    if edge_fallback and (profile != "r3" or sch.meta.get("profile") == "r2"):
++        raise ValueError("edge_fallback requires an explicit R3 profile context")
+     scene = scene_from_drawio(to_drawio(sch, writer="object"))
+     checks = check_lines(scene)
+     def score(cs):
+@@ -1801,12 +1806,106 @@ def _refine_device_text(sch):
+             fallback.append(record)
+             if current == (0, 0):
+                 break
++    edges = []
++    if edge_fallback:
++        for iid in sorted(sch.insts):
++            inst = sch.insts[iid]
++            own = checks.get(iid, [])
++            if inst.role != "device" or "\n" not in inst.label or not any(
++                    reason.startswith("G4:") for line in own for reason in line.reasons):
++                continue
++            cell = next((t for t in scene.texts if t.id == iid), None)
++            body = scene.bodies.get(iid)
++            box = text_box(cell) if cell is not None else None
++            if body is None or box is None:
++                continue
++            own_distance = rect_distance(box, body)
++            blockers = sorted((rect_distance(box, b), b, bid) for bid, b in scene.bodies.items()
++                              if bid != iid and rect_distance(box, b) - own_distance < OWN_MARGIN_PX)
++            considered = blockers[:4]
++            original_attrs = dict(inst.attrs)
++            before = current
++            best = None
++            tried = 0
++
++            def edge_acceptable(cs, bound):
++                if not cs.get(iid) or any(line.reasons for line in cs[iid]) or score(cs) >= bound:
++                    return False
++                return all(cid in checks and line.index < len(checks[cid]) and
++                           set(line.reasons).issubset(checks[cid][line.index].reasons)
++                           for cid, lines in cs.items() if cid != iid for line in lines)
++
++            for formula, bid, dx, dy in _obstacle_edge_text_anchors(body, box, considered):
++                tried += 1
++                trial_cell = replace(cell, offset=(cell.offset[0] + dx, cell.offset[1] + dy))
++                trial = replace(scene, texts=[trial_cell if t.id == iid else t for t in scene.texts])
++                bound = best[0] if best is not None else current
++                if not edge_acceptable(check_lines(trial), bound):
++                    continue
++                if dx:
++                    inst.attrs["n2s_label_dx"] = str(float(original_attrs.get("n2s_label_dx", 0)) + dx)
++                if dy:
++                    inst.attrs["n2s_label_dy"] = str(float(original_attrs.get("n2s_label_dy", 0)) + dy)
++                try:
++                    actual_scene = scene_from_drawio(to_drawio(sch, writer="object"))
++                    actual_checks = check_lines(actual_scene)
++                    if edge_acceptable(actual_checks, bound):
++                        best = (score(actual_checks), formula, bid, dx, dy, actual_scene,
++                                actual_checks, dict(inst.attrs))
++                finally:
++                    inst.attrs.clear()
++                    inst.attrs.update(original_attrs)
++                if best is not None and best[0] == (0, 0):
++                    break
++            record = {"cell": iid, "blockers": [
++                {"cell": bid, "box": b, "distance": distance} for distance, b, bid in blockers],
++                "considered_blockers": len(considered), "blockers_capped": len(blockers) > 4,
++                "proposals_checked": tried, "accepted": best is not None, "before": before,
++                "before_issues": [{"line": line.index, "reasons": list(line.reasons)}
++                                  for line in own if line.reasons]}
++            if best is not None:
++                current, formula, bid, dx, dy, scene, checks, accepted_attrs = best
++                inst.attrs.clear()
++                inst.attrs.update(accepted_attrs)
++                record.update(formula=formula, blocker=bid, dx=dx, dy=dy, after=current,
++                              after_issues=[], actual_serialized_scene_checked=True)
++            else:
++                record["after_issues"] = record["before_issues"]
++            edges.append(record)
++            if current == (0, 0):
++                break
+     sch.meta["text_refinement"] = {"max_shift": 12, "changes": changes, "final_score": current,
+                                     "wire_geometry_changed": False}
+     if fallback:
+         sch.meta["text_refinement"]["local_max_shift"] = sch.meta["text_refinement"].pop("max_shift")
+         sch.meta["text_refinement"]["body_relative_fallback"] = {
+             "mode": "finite_body_relative", "max_proposals_per_cell": 24, "cells": fallback}
++    if edges:
++        sch.meta["text_refinement"]["obstacle_edge_fallback"] = {
++            "mode": "finite_obstacle_edges", "max_blockers_per_cell": 4,
++            "max_proposals_per_cell": 32, "cells": edges}
++
++
++def _obstacle_edge_text_anchors(body, box, blockers):
++    """Eight owner-contact/foreign-clearance placements per considered blocker."""
++    from .display import OWN_MARGIN_PX
++    x0, y0, x1, y1 = body
++    width, height = box[2] - box[0], box[3] - box[1]
++    seen = set()
++    for _, (bx0, by0, bx1, by1), bid in blockers:
++        proposals = []
++        for side, x in (("left", x0 - width), ("right", x1)):
++            for clearance, y in (("above", by0 - OWN_MARGIN_PX - height),
++                                 ("below", by1 + OWN_MARGIN_PX)):
++                proposals.append((f"owner_{side}_blocker_{clearance}", x, y))
++        for side, y in (("above", y0 - height), ("below", y1)):
++            for clearance, x in (("left", bx0 - OWN_MARGIN_PX - width),
++                                 ("right", bx1 + OWN_MARGIN_PX)):
++                proposals.append((f"owner_{side}_blocker_{clearance}", x, y))
++        for formula, x, y in proposals:
++            if (x, y) not in seen:
++                seen.add((x, y))
++                yield formula, bid, x - box[0], y - box[1]
+ 
+ 
+ def _body_text_anchors(body, box):

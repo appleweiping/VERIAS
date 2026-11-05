@@ -1,0 +1,57 @@
+{
+  "created_utc": "2026-11-05T00:23:48.138695+00:00",
+  "status": "SOURCE_AND_UNIT_PREFLIGHT_READY_FOR_INDEPENDENT_REVIEW",
+  "freeze": "freeze001",
+  "owned_files": [
+    {
+      "path": "/workspace/Netlist2Schematic/probe/m3/designer_search.py",
+      "sha256": "492ad338e8c9d3a8ea88988d30a42af072f8c683a55920a8fc1a0f9be979da3d",
+      "snapshot": "/workspace/n2s-cloud/continuation/layout-executor-A111-implementation-01/freeze001/probe/m3/designer_search.py"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/probe/m3/drawing.py",
+      "sha256": "31b58b101859e574ca3e6accca41cea0562f70092251a1c66b697f3fe0992656",
+      "snapshot": "/workspace/n2s-cloud/continuation/layout-executor-A111-implementation-01/freeze001/probe/m3/drawing.py"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/scripts/r4_run_designer.py",
+      "sha256": "9fd952c5a206b35412d0557cd702dce2b7f32b9e7f977b470f8ef08c34631591",
+      "snapshot": "/workspace/n2s-cloud/continuation/layout-executor-A111-implementation-01/freeze001/scripts/r4_run_designer.py"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/scripts/run_align_review.py",
+      "sha256": "459fc92e9c421fd802d9cdacfa1c52540a04d6c918fff37bb817311611a10d05",
+      "snapshot": "/workspace/n2s-cloud/continuation/layout-executor-A111-implementation-01/freeze001/scripts/run_align_review.py"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/tests/round7/test_actual_direction_score.py",
+      "sha256": "647522e73f7edca6ba887543760b7ee86403a69d1c792398509f71c64177ef93",
+      "snapshot": "/workspace/n2s-cloud/continuation/layout-executor-A111-implementation-01/freeze001/tests/round7/test_actual_direction_score.py"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/layout-executor-A111-implementation-01/rescore_archived_once.py",
+      "sha256": "290f6348d97993f7b19fa0f5100be2396ed2bdbb973f297e229575648e63d964",
+      "snapshot": "/workspace/n2s-cloud/continuation/layout-executor-A111-implementation-01/freeze001/rescore_archived_once.py"
+    }
+  ],
+  "tests": {
+    "path": "/workspace/n2s-cloud/continuation/layout-executor-A111-implementation-01/TESTS_FREEZE_01.txt",
+    "sha256": "a7cd951c91a73062987fd4cca19d688b3256d2a1401c34a0ea0c1333a34aee52",
+    "exit_code": 0,
+    "passed": 220,
+    "skipped": 1,
+    "skip": "Historical WP0 recognize.py byte test; replacement test_I6_final_contract.py::test_legacy_hint_text_frozen included and passed",
+    "production_files_unchanged_during_run": true,
+    "script_note": "Replay script was not imported by tests; diagram-name preservation subsequently corrected, py_compile passed and final script hash frozen here."
+  },
+  "checks": {
+    "git_diff_check": 0,
+    "py_compile": 0
+  },
+  "actual_A105_archive_rescore": {
+    "started": false,
+    "invocations": 0,
+    "hold": "Requires later explicit root GO plus independent review and common source freeze"
+  },
+  "scope": "No place/realize/intent edits; only assigned A111 modules and dedicated tests. Normal small unit fixtures exercised generation/body conversion; no benchmark/pilot campaign and no A105 archived scoring."
+}

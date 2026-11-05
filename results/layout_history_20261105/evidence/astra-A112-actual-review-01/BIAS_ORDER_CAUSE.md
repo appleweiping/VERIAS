@@ -1,0 +1,11 @@
+# Remaining m4/m5 order: read-only cause
+
+The source convention already exists. `row.json` contains `references=[[m4,[m5,m6]]]`, and archived selected candidate3 reports `ref_miss=1` / `[[m4,row/left,m5]]`. It is a known unsatisfied soft layout convention, not missing source identification.
+
+`rule_intent` in `src/n2s/intent.py:935` puts each bias stage left of `core[0]` in hierarchy order. Here output S1 precedes input S2, so the actual constraints are only S3 left_of S1 and S1 right_of S2. The reference can therefore sit to the right of m5 while remaining left of the output. A106 only adds the latter output relation. A112 changes the compensation row and deliberately preserves all nonpath placement.
+
+`reference_mirrors` already supplies the desired left-of-outputs convention, but its consumer in `src/n2s/designer_objective.py:226` is a soft penalty with weight1. `compile_intent` compiles group relations, not reference precedence. Proxy candidates are eligible alongside those intent proposals. `_face_mirrors` only orients the current left/right partners inward; it does not reorder them. Candidate3's DCO1.95 is lower than the other archived candidates6.6553/8.262/5.212 and it is the only one with X0; it wins despite the explicit residual reference-order penalty. These are archived pre-final-body candidate scores, not recomputed final-artifact scores.
+
+Thus the existing recognition/score is useful, but merely enabling refmirror cannot fix this case: it is already enabled. Changing which core receives the bias relation alone would not guarantee correct reference order for all proxy/flat paths. A future source-derived placement contract may reuse the existing recognized reference/outputs and row/column machinery, but requires a separate concrete design and registered validation. No position test, route, candidate, source change or new budget was performed or approved here.
+
+This remaining gap does not defer the completed bounded A112 review or the root's A110/A111 release decision. The eventual common supported configuration and consistent admitted-set regression/generation remain an explicit integration backlog, with historical budgets and the old143 deck preserved.
