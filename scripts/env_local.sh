@@ -11,3 +11,4 @@ export N2S_NETGEN_LVS=${N2S_NETGEN_LVS:-$_here/scripts/server/netgen_lvs.sh}
 export XSCHEM_SHAREDIR=${XSCHEM_SHAREDIR:-/usr/share/xschem}
 export PYTHON=${PYTHON:-$(command -v python3)}
 mkdir -p "$N2S_ROOT"
+export N2S_ELKJS=${N2S_ELKJS:-/home/user/tools/node_modules/elkjs/lib/elk.bundled.js}

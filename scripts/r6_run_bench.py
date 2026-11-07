@@ -1,0 +1,122 @@
+"""Round 6: run arms over the benchmark (data/r6_bench/manifest.json) - one process per (pair, arm) job, resumable.
+
+  python scripts/r6_run_bench.py --run runs/r6_main --arms rules,plan_loop --split test [--ids a,b] [--workers 4]
+         [--model claude-code-opus] [--datasets align,analoggenie] [--max-devices 80]
+Each job writes <run>/<pair>/<arm>/ (session.json for flat decks, design.json for hierarchical ones) and appends one
+line to <run>/jobs.jsonl. Model calls go through the configured profile with a shared replay cache and ledger, so an
+identical request (same prompt text and image bytes) is never paid twice (e.g. 'plan' = first step of 'plan_loop').
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+BENCH = ROOT / "data" / "r6_bench"
+
+JOB = r'''
+import json, sys, time, traceback
+from pathlib import Path
+deck, out, arm, cid, model, cache, ledger = sys.argv[1:8]
+t0 = time.time()
+try:
+    from n2s.engineer.design import run_design
+    from n2s.engineer.loop import ARMS
+    client = None
+    a = ARMS[arm]
+    if a.start == "model" or a.reviewer == "model":
+        from n2s.model import get_client
+        client = get_client(model, cache_dir=cache, ledger=ledger)
+    rec = run_design(deck, out, arm, client=client, cid=cid, log=lambda m: print(m, flush=True))
+    res = {k: rec.get(k) for k in ("electrical_ok", "score", "lvs", "model_cost_usd", "wall_s", "selected")}
+    res.update(ok=True)
+except Exception as e:
+    Path(out).mkdir(parents=True, exist_ok=True)
+    (Path(out) / "error.txt").write_text(traceback.format_exc())
+    res = {"ok": False, "error": f"{type(e).__name__}: {str(e)[:300]}"}
+res["job_s"] = round(time.time() - t0, 1)
+print("N2S_JOB_RESULT " + json.dumps(res, default=str), flush=True)
+'''
+
+
+def done(out: Path) -> bool:
+    return (out / "session.json").exists() or (out / "design.json").exists()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--run", required=True)
+    ap.add_argument("--arms", required=True)
+    ap.add_argument("--split", default="test")
+    ap.add_argument("--ids", default="")
+    ap.add_argument("--datasets", default="")
+    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--model", default="claude-code-opus")
+    ap.add_argument("--max-devices", type=int, default=10 ** 6)
+    ap.add_argument("--timeout", type=int, default=5400)
+    ap.add_argument("--bench", default=str(BENCH))
+    a = ap.parse_args()
+    bench = Path(a.bench)
+    man = json.loads((bench / "manifest.json").read_text(encoding="utf-8"))
+    pairs = man["pairs"] if isinstance(man, dict) else man
+    want = set(a.ids.split(",")) if a.ids else None
+    dsets = set(a.datasets.split(",")) if a.datasets else None
+    sel = []
+    for p in pairs:
+        pid = p["pair_id"]
+        if want is not None and pid not in want:
+            continue
+        if want is None and a.split != "all" and p.get("split") != a.split:
+            continue
+        if dsets and p.get("dataset") not in dsets:
+            continue
+        if not (p.get("parse_ok_flat") or p.get("parse_ok_hier")):
+            continue
+        if (p.get("n_devices_flat") or 0) > a.max_devices:
+            continue
+        sel.append(p)
+    run = Path(a.run)
+    run.mkdir(parents=True, exist_ok=True)
+    cache, ledger = run / "model_cache", run / "ledger.jsonl"
+    jobs = [(p, arm) for arm in a.arms.split(",") for p in sel if not done(run / p["pair_id"] / arm)]
+    print(f"{len(sel)} pairs, {len(jobs)} jobs to run", flush=True)
+    env = dict(os.environ)
+    env["PYTHONPATH"] = f"{ROOT / 'src'}:{ROOT}:{ROOT / 'scripts'}" + (":" + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+
+    def one(p, arm):
+        out = run / p["pair_id"] / arm
+        out.mkdir(parents=True, exist_ok=True)
+        deck = bench / p["pair_id"] / "input.sp"
+        t0 = time.time()
+        try:
+            r = subprocess.run([sys.executable, "-c", JOB, str(deck), str(out), arm, p["pair_id"], a.model, str(cache),
+                                str(ledger)], capture_output=True, text=True, timeout=a.timeout, env=env, cwd=str(ROOT))
+            log = r.stdout + r.stderr
+        except subprocess.TimeoutExpired as e:
+            log = f"TIMEOUT {a.timeout}s\n{e.stdout or ''}"
+        (out / "job.log").write_text(log, encoding="utf-8")
+        res = {"ok": False, "error": "no result line"}
+        for ln in log.splitlines():
+            if ln.startswith("N2S_JOB_RESULT "):
+                res = json.loads(ln[len("N2S_JOB_RESULT "):])
+        res.update(pair=p["pair_id"], arm=arm, wall=round(time.time() - t0, 1))
+        with open(run / "jobs.jsonl", "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(res, default=str) + "\n")
+        return res
+
+    with ThreadPoolExecutor(max_workers=a.workers) as ex:
+        futs = [ex.submit(one, p, arm) for p, arm in jobs]
+        for f in as_completed(futs):
+            r = f.result()
+            print(json.dumps({k: r.get(k) for k in ("pair", "arm", "ok", "electrical_ok", "score", "model_cost_usd",
+                                                     "wall", "error")}), flush=True)
+
+
+if __name__ == "__main__":
+    main()

@@ -140,6 +140,23 @@ def brief(eng, netlist_text: str | None = None, max_netlist_chars: int = 12000) 
     for d in devs:
         pins = " ".join(f"{r}={n}" for r, n in d["pins"].items())
         L.append(f"- {d['name']} {d['type']} {d['model']} | {pins} | {d['params']}")
+    subs = [d for d in c.devices if d.kind == "subckt"]
+    if subs:
+        from n2s.realize import CELL_SYMBOLS
+        L += ["", "### Subcircuit instances (preserved hierarchy: each is ONE symbol here; its cell is drawn separately)"]
+        for d in subs:
+            cell = str(getattr(d.model, "text", d.model))
+            sym = CELL_SYMBOLS.get(cell)
+            if sym is not None:
+                side = {}
+                for r, (x, y) in sym.pins.items():
+                    side.setdefault("left" if x == 0 else "right" if x == sym.w else "top" if y == 0 else "bottom",
+                                    []).append(f"{r}={d.pins.get(r)}")
+                desc = f"{getattr(sym, 'shape', 'box')} symbol {sym.w}x{sym.h}; pins " + \
+                    "; ".join(f"{k}: {', '.join(v)}" for k, v in side.items())
+            else:
+                desc = "box symbol; pins " + ", ".join(f"{r}={n}" for r, n in d.pins.items())
+            L.append(f"- {d.name}: instance of cell `{cell}` ({desc})")
     L += ["", "### Nets (non-rail): connections"]
     for n, v in sorted(nets.items()):
         if n in rails:

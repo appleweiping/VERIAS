@@ -46,7 +46,78 @@ ARMS = {
     "plan_loop_nobrief": Arm("plan_loop_nobrief", start="model", rounds=3, reviewer="model", brief=False),
     "plan_loop_last": Arm("plan_loop_last", start="model", rounds=3, reviewer="model", selection="last"),
     "plan_loop_tcl": Arm("plan_loop_tcl", start="model", rounds=3, reviewer="model", tcl=True),
+    # baselines: the model draws every coordinate and wire itself (editor scripting without our engine)
+    "direct": Arm("direct", start="direct"),
+    "direct_loop": Arm("direct_loop", start="direct", rounds=3, reviewer="model"),
+    # baseline: generic layered graph drawing (ELK layered + orthogonal routing; no analog conventions)
+    "elk": Arm("elk", start="elk"),
 }
+
+DIRECT_HELP = """## Drawing format (JSON object "drawing"): you place every symbol and draw every wire yourself
+{lib}
+Symbols are never rotated; flipH mirrors (x -> w - x), flipV mirrors (y -> h - y). Coordinates are pixels on a 10-px
+grid, y grows downward. nmos3/pmos3 imply the bulk on the ground/supply rail; use nmos4/pmos4 (pin b) otherwise.
+{{"components": [{{"name": "<device name, or an id for gnd/vdd/port>", "symbol": "<library name>", "x": int, "y": int,
+                  "flipH": bool, "flipV": bool, "net": "<for gnd/vdd/port: the net name>"}}],
+ "labels": [{{"net": "<net>", "x": int, "y": int}}],
+ "wires": [[[x, y], [x, y], ...]], "junctions": [[x, y]]}}
+Every device exactly once with its exact name; wires are axis-aligned polylines whose ends touch pins, junctions or
+other wires; crossing wires do not connect; equal labels connect; every port net needs a 'port' symbol."""
+
+
+def ensure_ports(sch, c, rails=()):
+    """Baselines that draw no I/O terminals: each missing interface port gets a net label ON one of its pins and a pin
+    glyph in a column at the left margin, joined by name (no new wire, so nothing can short). Same rule for every
+    such baseline, so the electrical check compares like with like."""
+    from ..realize import _netlabel_symbol
+    from ..schematic import Inst
+    from ..symbols import LIB
+    have = {i.net or i.label for i in sch.insts.values() if i.role == "port"}
+    rails = set(rails)
+    ports = [getattr(p, "name", p) for p in (getattr(getattr(c, "interface", None), "ports", None) or [])] or \
+        list(c.ports or [])
+    xs = [i.x for i in sch.insts.values()] or [0]
+    ys = [i.y for i in sch.insts.values()] or [0]
+    x0, y0 = min(xs) - 120, min(ys)
+    added = []
+    by = {d.name: d for d in c.devices}
+    for net in ports:
+        if net in have or net in rails:
+            continue
+        pin = None
+        for i in sch.insts.values():
+            if i.role != "device" or i.dev not in by:
+                continue
+            for sr in i.sym.pins:
+                if by[i.dev].pins.get(i.pin_map.get(sr, sr)) == net:
+                    pin = i.pin_xy(sr)
+                    break
+            if pin:
+                break
+        if pin is None:
+            continue
+        ls = _netlabel_symbol(net)
+        sch.add(Inst(id=f"plab_{net}", sym=ls, x=pin[0], y=pin[1] - ls.h, role="netlabel", net=net, label=net))
+        sym = LIB["port"]
+        y = y0 + 30 * len(added)
+        sch.add(Inst(id=f"port_{net}", sym=sym, x=x0 - sym.w, y=y - 5, role="port", net=net, label=net))
+        added.append(net)
+    return added
+
+
+def _direct_lib():
+    from ..baselines.llm_direct import _library_doc
+    return _library_doc()
+
+
+def _direct_draft(obj, c):
+    from ..baselines.llm_direct import to_schematic
+    from .engine import Draft
+    sch = to_schematic(obj or {}, c.name)
+    for i in sch.insts.values():
+        if i.role == "port" and not i.flipH:
+            pass
+    return Draft(sch=sch, pl=None, labels=frozenset(), port_sides={}, verified=True, rung=0, source="direct")
 
 
 def _budget(scale: float):
@@ -193,6 +264,51 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
                 v = s.from_draft(d, "plan", plan=cur_plan)
                 log(f"[{s.cid}/{a.name}] plan: ok={v.electrical_ok} score={v.score} repairs={len(cur_plan.repairs)} "
                     f"fidelity={d.fidelity.get('honoured')}")
+        if a.start == "elk":
+            from ..baselines import elk
+            from .engine import Draft
+            with s.eng.ctx.rails_ctx():
+                sch = elk.run(s.eng.c)
+            s.events.append({"ports_added": ensure_ports(sch, s.eng.c, s.eng.rails)})
+            v = s.from_draft(Draft(sch=sch, pl=None, labels=frozenset(), port_sides={}, verified=True, rung=0,
+                                   source="elk"), "elk", plan=None, present=False)
+            log(f"[{s.cid}/{a.name}] elk: ok={v.electrical_ok} score={v.score}")
+            return s.finalize(a.selection, extra={"arm_cfg": a.__dict__})
+        if a.start == "direct":
+            from .prompts import system_prompt as _sp
+            dsys = _sp(rules=a.rules, tcl=False).replace(
+                "You decide the FLOOR\nPLAN", "You decide the FLOOR PLAN") + "\n\n" + DIRECT_HELP.format(lib=_direct_lib())
+            dsys = dsys.replace("Always answer with ONE JSON object and nothing after it.", "") + \
+                "\nIn this configuration there is NO placement/routing engine: you draw the complete schematic " \
+                "yourself in the drawing format; the editor builds exactly what you give. Always answer with ONE JSON " \
+                "object and nothing after it."
+            sysp = dsys
+            txt = (f"# Task: draw the schematic of cell `{s.cid}`\n\n{s.brief_text if a.brief else s.netlist_text}\n\n"
+                   'Answer: {"understanding": {...}, "drawing": {...drawing format...}}')
+            req = ModelRequest(system=sysp, messages=[Message("user", txt)], tag=f"direct:{s.cid}:{a.name}")
+            r = _call(s, client, req, "direct")
+            obj = (r.data or {}).get("drawing") if r.ok else None
+            v = s.from_draft(_direct_draft(obj, s.eng.c), "direct", plan=None, present=False)
+            log(f"[{s.cid}/{a.name}] direct: ok={v.electrical_ok} score={v.score}")
+            cur = v
+            for k in range(1, a.rounds + 1):
+                from .checks import findings_text
+                issues = "; ".join(((cur.lvs or {}).get("name_bound") or {}).get("issues", [])[:15])
+                txt = (f"# Review round {k} of {a.rounds}: cell `{s.cid}`\nThe image is your drawing as saved by xschem."
+                       f"\n\n## Electrical check\n{cur.lvs.get('summary', cur.error)}\n{issues}\n\n## House-rule checks"
+                       f"\n{findings_text(cur.review) if cur.review else ''}\n\n## Your current drawing (JSON)\n```json\n"
+                       f"{json.dumps(obj)[:60000]}\n```\nFix every electrical error first, then readability. Answer: "
+                       '{"problems": [str], "action": "revise"|"accept", "drawing": {...} or null}')
+                req = ModelRequest(system=sysp, messages=[Message("user", txt, images=[str(cur.png)] if cur.png.exists()
+                                                                  else [])], tag=f"directrev{k}:{s.cid}:{a.name}")
+                r = _call(s, client, req, f"review{k}")
+                if not r.ok or (r.data or {}).get("action") == "accept" or not isinstance((r.data or {}).get("drawing"), dict):
+                    break
+                obj = r.data["drawing"]
+                cur = s.from_draft(_direct_draft(obj, s.eng.c), f"drev{k}", plan=None, present=False)
+                log(f"[{s.cid}/{a.name}] direct review {k}: ok={cur.electrical_ok} score={cur.score}")
+            rec = s.finalize(a.selection, extra={"arm_cfg": a.__dict__})
+            return rec
         cur = s.versions[-1]
         for k in range(1, a.rounds + 1):
             if a.reviewer == "autofix":

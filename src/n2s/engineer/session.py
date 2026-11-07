@@ -165,8 +165,6 @@ class Session:
         c = self._with_dirs(dirs)
         doc = house_doc(sch, c, cell=self.cell)
         b = self.ed.build(doc, tag=f"build_{tag}")
-        if not draft.verified:
-            b = dict(b)
         v = self._record(tag, "engine", plan=plan, fidelity=getattr(draft, "fidelity", {}), t0=t0, build=b,
                          error="" if draft.verified else "engine certificate failed for this draft")
         (v.dir / "build.tcl").write_text(Path(b["script"]).read_text(encoding="utf-8"), encoding="utf-8")
