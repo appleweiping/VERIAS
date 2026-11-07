@@ -1,0 +1,132 @@
+{
+ "pair_id": "i2n_077",
+ "dataset": "image2net",
+ "license": "Apache-2.0 (Image2Net / ci2n_datasets validation set)",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/image2net/converted_spice/077.sp",
+   "sha256": "3ca2313e9ffd1fd7179644317006089f2017e7f86abcee0635fa81b49465e92e"
+  },
+  {
+   "role": "original_golden_json",
+   "path": "/home/user/ext_data/image2net/validation/golden/077.json",
+   "sha256": "3ffb205ee9097c38b8c6c8625ee9433f3c1b5119a453c86916661bcb23735f23"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/image2net/validation/images/077.png",
+   "sha256": "81bc6c3c917817d396cb9613f47bcc2dbbd0ae4950269521956444f1856f60f8"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "93db897dc325b6c467b88248351ab5c60d2ef9be7e05e005aaacd5b53529305f",
+  "top_cell": "i2n_077",
+  "ports": [
+   "VEE",
+   "VCC",
+   "vin",
+   "vip"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "4a1f204647a850018253fd04118f8fa452a12d259bee60458bf99b42c64d91b6",
+   "width": 858,
+   "height": 564,
+   "scale": 1.0,
+   "bytes": 206111,
+   "source_size": [
+    858,
+    564
+   ]
+  }
+ },
+ "n_devices_flat": 32,
+ "n_devices_flat_by_kind": {
+  "bjt": 20,
+  "cap": 1,
+  "res": 11
+ },
+ "n_transistors_passives_flat": 32,
+ "complexity": "complex",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt i2n_077; ports = the labelled (non-auto, non-ground) nets in order of appearance; ground stays node 0",
+  "source is the SPICE converted from the Image2Net golden JSON by ext_data/_scripts/build_candidates.py (auto device names; MOS body = source when the golden has none)",
+  "dropped 3 comment line(s) (generator headers and commented-out lines)"
+ ],
+ "topo_hash": "c1b85b39800811e76ae078248180ca81",
+ "category": "amplifier",
+ "family_id": "fam01051",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "partial",
+ "names_match_note": "partial: device names are auto-generated (M1.., R1..); labelled nets keep the figure's names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: ok)",
+ "candidates_review": {
+  "verdict": "ok",
+  "note": "741-type opamp"
+ },
+ "candidates_tier": "B",
+ "source_ref": "ci2n_datasets/validation",
+ "subset": "recommended",
+ "parse_ok_flat": true,
+ "flat_device_count": 32,
+ "flat_kinds": {
+  "cap": 1,
+  "npn": 13,
+  "pnp": 7,
+  "res": 11
+ },
+ "flat_ports": [
+  "VEE",
+  "VCC",
+  "vin",
+  "vip"
+ ],
+ "flat_port_roles": {
+  "VEE": "negsupply",
+  "VCC": "supply",
+  "vin": "signal",
+  "vip": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "i2n_077",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VEE",
+   "VCC",
+   "vin",
+   "vip"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 32
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "i2n_077"
+ ],
+ "split": "test"
+}

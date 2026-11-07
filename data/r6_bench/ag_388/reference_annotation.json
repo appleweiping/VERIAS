@@ -1,0 +1,172 @@
+{
+ "circuit": "ag_388",
+ "image": "reference.png",
+ "image_px": [
+  632,
+  480
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    270,
+    243
+   ],
+   "bbox": [
+    245,
+    220,
+    295,
+    272
+   ],
+   "gate_side": "top",
+   "source_toward": "right"
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "M4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    457,
+    203
+   ],
+   "bbox": [
+    410,
+    180,
+    500,
+    250
+   ],
+   "gate_side": "top",
+   "source_toward": "right"
+  },
+  {
+   "drawn_name": "CH",
+   "netlist_name": "C0",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    360,
+    360
+   ],
+   "bbox": [
+    340,
+    345,
+    380,
+    375
+   ],
+   "gate_side": null,
+   "source_toward": null
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "VIN1",
+   "side": "left",
+   "anchor": [
+    140,
+    272
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VOUT1",
+   "side": "right",
+   "anchor": [
+    535,
+    272
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VCLK1",
+   "side": "top",
+   "anchor": [
+    270,
+    140
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VCLK2",
+   "side": "top",
+   "anchor": [
+    457,
+    140
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    360,
+    420
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VSS",
+   "summary": "bottom",
+   "drawn_as": "ground_symbol under CH"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VOUT1",
+   "style": "wire"
+  },
+  {
+   "net": "VSS",
+   "style": "wire",
+   "note": "only the CH bottom plate; M3/M4 bulks not drawn"
+  },
+  {
+   "net": "VCLK1",
+   "style": "wire_and_label",
+   "note": "gate terminal dot fed by a falling clock waveform labelled CK"
+  },
+  {
+   "net": "VCLK2",
+   "style": "wire_and_label",
+   "note": "gate terminal dot fed by a rising clock waveform labelled CKbar"
+  }
+ ],
+ "symmetry": [],
+ "rows": [
+  [
+   "M3",
+   "M4"
+  ]
+ ],
+ "columns": [
+  [
+   "M3"
+  ],
+  [
+   "C0"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "sampling switch + dummy (charge-injection cancellation)",
+   "devices": [
+    "M3",
+    "M4"
+   ]
+  }
+ ],
+ "signal_flow": "Left to right: Vin -> sampling switch M1(M3) -> output node with hold capacitor CH to ground -> half-size dummy M2(M4) shorted on the output -> Vout at the right.",
+ "topology_differences": "Drawn names M1/M2/CH vs netlist M3/M4/C0. Charge-injection arrows (dq1, dq2) and clock waveforms CK/CKbar are annotations; bulk terminals not drawn. No connectivity mismatch.",
+ "confidence_notes": "Mapping unambiguous: M3 connects VIN1-VOUT1 (drawn M1), M4 has drain=source=VOUT1 (drawn M2 dummy), C0 = CH."
+}

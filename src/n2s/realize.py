@@ -195,6 +195,13 @@ def choose_symbol(dev, info, rails, *, bulk_rule: str = "r2", planned=None, bulk
         return sym, {roles[0]: roles[0], roles[1]: roles[1]}
     if k in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
         return LIB[k], {r: r for r in LIB[k].pins}
+    cellname = _txt_model(dev)
+    if k in ("blackbox", "subckt") and cellname in CELL_SYMBOLS:        # round 6: registered cell / macro symbol
+        sym = CELL_SYMBOLS[cellname]
+        if all(r in sym.pins for r in dev.pins):
+            return sym, {r: r for r in dev.pins}
+        order = getattr(sym, "port_order", None) or list(sym.pins)
+        return sym, {sr: r for sr, r in zip(order, dev.pins)}
     if k in ("blackbox", "generic") or getattr(dev, "blackbox", False) or getattr(dev, "generic", False):
         roles = list(dev.pins)
         labels = list(dev.pin_names) if getattr(dev, "pin_names", None) and len(dev.pin_names) == len(roles) else roles

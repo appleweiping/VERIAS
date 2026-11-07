@@ -55,7 +55,8 @@ PDK_MAPS: dict = {
         DeviceRule(_SKY + r"diode\w*", "diode", ("a", "k"), ("area", "pj"), ("m",), symbol="diode.sym"),
         DeviceRule(_SKY + r"npn\w*", "npn", ("c", "b", "e", "s"), (), ("m",), min_pins=3, symbol="npn_05v5.sym"),
         DeviceRule(_SKY + r"pnp\w*", "pnp", ("c", "b", "e"), (), ("m",), symbol="pnp_05v5.sym"),
-        DeviceRule(_SKY + r"ind\w*", "ind", ("p", "n"), (), ("m",)),
+        # round 6: the prefix is required here - a bare 'ind' / 'inductor' X-call is a generic (often 3-pin) inductor
+        DeviceRule(r"sky130_fd_pr__ind\w*", "ind", ("p", "n"), (), ("m",)),
     ],
     "sg13g2": [
         DeviceRule(r"sg13_(?:lv|hv)(?:_rf)?_nmos", "nmos", ("d", "g", "s", "b"), ("w", "l", "ng", "m"), ("m",),

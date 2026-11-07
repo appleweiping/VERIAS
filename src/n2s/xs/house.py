@@ -252,7 +252,7 @@ class HouseWriter:
         self.doc.symbols.setdefault(fname, text)
 
     # ---------------------------------------------------------------- hierarchy
-    def subckt(self, inst, dev):
+    def subckt(self, inst, dev, primitive: bool = False):
         """A preserved subcircuit instance: symbol <cell>.sym (type=subcircuit) whose pins are the definition's ports
         in definition order; xschem descends into <cell>.sch (written by the cell's own drawing) when netlisting."""
         sym = inst.sym
@@ -263,23 +263,34 @@ class HouseWriter:
         missing = [r for r in dev.pins if r not in inv]
         if missing:
             self.doc.issues.append(f"{dev.name}: cell pins {missing} not drawn")
+        if primitive:                     # black box: no definition to descend into; the X line is written as is
+            fname = f"n2s_bb_{re.sub(r'[^A-Za-z0-9_]', '_', cell)}.sym"
         if fname not in self.doc.symbols:
-            out = [XSCHEM_HEADER, "G {}", 'K {type=subcircuit\nformat="@name @pinlist @symname"\ntemplate="name=x1"}',
-                   "V {}", "S {}", "E {}"]
+            head = ('K {type=primitive\nformat="@name @pinlist ' + cell + '"\ntemplate="name=x1"}') if primitive else \
+                'K {type=subcircuit\nformat="@name @pinlist @symname"\ntemplate="name=x1"}'
+            out = [XSCHEM_HEADER, "G {}", head, "V {}", "S {}", "E {}"]
             out += _prim_lines(sym.prims)
             for r in order:
                 px, py = sym.pins[inv[r]]
                 out.append(f"B 5 {_n(px - 2.5)} {_n(py - 2.5)} {_n(px + 2.5)} {_n(py + 2.5)} {{name={r} dir=inout}}")
                 lx = px + (4 if px <= 0 else -4 if px >= sym.w else 3)
                 al = 0 if px <= sym.w / 2 else 1
-                out.append(f"T {{{r}}} {_n(lx)} {_n(py - 12 if 0 < px < sym.w else py - 7)} 0 {al} 0.16 0.16 {{}}")
+                shown = (getattr(sym, "pin_labels", None) or {}).get(inv[r], inv[r])
+                out.append(f"T {{{shown}}} {_n(lx)} {_n(py - 12 if 0 < px < sym.w else py - 7)} 0 {al} 0.16 0.16 {{}}")
             out.append(f"T {{@name}} {_n(sym.w / 2)} {_n(-18)} 0 0 {NAME_SIZE} {NAME_SIZE} {{hcenter=true}}")
-            out.append(f"T {{@symname}} {_n(sym.w / 2)} {_n(sym.h + 4)} 0 0 0.2 0.2 {{hcenter=true}}")
+            out.append(f"T {{{cell}}} {_n(sym.w / 2)} {_n(sym.h + 4)} 0 0 0.2 0.2 {{hcenter=true}}")
             self.doc.symbols[fname] = "\n".join(out) + "\n"
         name = self.nm.inst.get(dev.name, N.emit_name(dev, "xschem"))
         props = {"name": name}
         keyed, tail = _desired_params(dev)
-        if keyed or tail:
+        if primitive:                     # pins in the DEVICE's order, whatever the symbol's pin names
+            fmt = "@name " + " ".join(f"@@{r}" for r in order) + f" {cell}"
+            for k, v in keyed.items():
+                an = _attr_name(k)
+                props[an] = v
+                fmt += f" {k}=@{an}"
+            props["format"] = fmt
+        elif keyed or tail:
             fmt = "@name @pinlist @symname"
             for k, v in keyed.items():
                 an = _attr_name(k)
@@ -295,8 +306,8 @@ class HouseWriter:
         if dev is None:
             self.doc.issues.append(f"device cell {inst.id} has no source device")
             return
-        if dev.kind == "subckt":
-            return self.subckt(inst, dev)
+        if dev.kind in ("subckt", "blackbox") and inst.sym.name.startswith("sub_"):
+            return self.subckt(inst, dev, primitive=dev.kind == "blackbox")
         sym = inst.sym
         kind = dev.kind
         fv = bool(inst.flipV)
@@ -339,6 +350,9 @@ class HouseWriter:
             if val:
                 props["value"] = val
                 head.append("@value")
+            elif getattr(dev, "bare_model", None):          # source token kept as written (n2s.engineer.loader)
+                props["model"] = dev.bare_model
+                head.append("@model")
         for k, v in keyed.items():
             an = _attr_name(k)
             props[an] = v
@@ -429,7 +443,16 @@ class HouseWriter:
             # 'directives' text cells are shown by the code block that also netlists the cards
         missing_ports = [p for p in self.port_order if p not in self.emitted_ports]
         if missing_ports:
-            self.doc.issues.append(f"ports without a terminal: {missing_ports}")
+            # safety net: a declared port that no drawn glyph could carry (e.g. a rail drawn only by labels) gets a
+            # pin glyph in a column at the left margin, joined to its net BY NAME (the net is named in the drawing)
+            xs = [i.x for i in sch.insts.values()] or [0]
+            ys = [i.y for i in sch.insts.values()] or [0]
+            x0, y0 = min(xs) - 120, min(ys)
+            self._need("n2s_iopin.sym", label_symbol_text("n2s_iopin.sym"))
+            for k, net in enumerate(missing_ports):
+                self._label(net, x0, y0 + 30 * k, "n2s_iopin.sym", prefix="p", role="port", port=True)
+                self.emitted_ports.add(net)
+            self.doc.issues.append(f"ports joined by name from a pin column: {missing_ports}")
         self._wires()
         self._cards()
         self.doc.sidecar = self.sidecar()

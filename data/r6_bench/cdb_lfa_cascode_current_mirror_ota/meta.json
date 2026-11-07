@@ -1,0 +1,140 @@
+{
+ "pair_id": "cdb_lfa_cascode_current_mirror_ota",
+ "dataset": "align",
+ "license": "BSD-3-Clause (ALIGN-public, commit 8d3cc2e)",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "data/align_pairs/cdb_lfa_cascode_current_mirror_ota/cascode_current_mirror_ota.sp",
+   "sha256": "f334b9f70f168950db2184cbf27ddde4a4ed58711826ef553fd63e78e4524aed",
+   "upstream": "CircuitsDatabase/Sized_Netlists/Low_frequency_analog/Cascode_current_mirror_OTA/cascode_current_mirror_ota.sp"
+  },
+  {
+   "role": "reference_image",
+   "path": "data/align_pairs/cdb_lfa_cascode_current_mirror_ota/schematic.jpg",
+   "sha256": "a53d4e481a849d3d76145345b8046d2651eafca6d66750b1479b154e565ea484",
+   "upstream": "CircuitsDatabase/Sized_Netlists/Low_frequency_analog/Cascode_current_mirror_OTA/schematic.jpg"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "d909f298c5b89669705a4fd0022cba048b014670d100a1be3c34e62e63b7d830",
+  "top_cell": "cascode_current_mirror_ota",
+  "ports": [
+   "vinn",
+   "vinp",
+   "voutp",
+   "net17",
+   "vbiasn",
+   "vbiasp"
+  ],
+  "globals": [
+   "vdd!"
+  ],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "231e00eed38a8fb292feca40934973bcabf367a2a70c73039d2c928fb9f984f1",
+   "width": 1888,
+   "height": 2864,
+   "scale": 1.0,
+   "bytes": 1028852,
+   "source_size": [
+    1888,
+    2864
+   ]
+  }
+ },
+ "n_devices_flat": 20,
+ "n_devices_flat_by_kind": {
+  "mos": 20
+ },
+ "n_transistors_passives_flat": 20,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [
+  "i4",
+  "c2",
+  "v0",
+  "i1",
+  "i2",
+  "v3",
+  "v4"
+ ],
+ "conversion_notes": [
+  "top-level DUT elements wrapped as .subckt cascode_current_mirror_ota (source design cell name, or the file stem when the header gives none; a leading digit gets the prefix c_) with ports vinn vinp voutp net17 vbiasn vbiasp",
+  "removed top-level testbench elements: i4 c2 v0 i1 i2 v3 v4",
+  "removed non-DUT statements (analyses/options/includes/measurements/simulator): .ac, .dc, .op, .option, .temp",
+  "dropped 10 comment line(s) (generator headers and commented-out lines)"
+ ],
+ "topo_hash": "10b9cf2342993021a19eb126c9a3e917",
+ "category": "amplifier",
+ "family_id": "align_ccm_ota",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "partial",
+ "names_match_note": "partial: M10-M27, M1nup/M1ndown/M1pup/M1pdown, vinn/vinp/voutp/vbiasn/vbiasnd/vbiasp match; net17 is labelled Id",
+ "drawing_mismatches": [
+  "hand-drawn scan; the drawing shows no bias current sources and no load capacitor (testbench i1/i2/i4/c2 removed)"
+ ],
+ "reference_shows_same_circuit": "yes",
+ "parse_ok_flat": true,
+ "flat_device_count": 20,
+ "flat_kinds": {
+  "nmos": 10,
+  "pmos": 10
+ },
+ "flat_ports": [
+  "vinn",
+  "vinp",
+  "voutp",
+  "net17",
+  "vbiasn",
+  "vbiasp"
+ ],
+ "flat_port_roles": {
+  "vinn": "signal",
+  "vinp": "signal",
+  "voutp": "signal",
+  "net17": "signal",
+  "vbiasn": "signal",
+  "vbiasp": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "cascode_current_mirror_ota",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "vinn",
+   "vinp",
+   "voutp",
+   "net17",
+   "vbiasn",
+   "vbiasp"
+  ],
+  "global_nets": [
+   "0",
+   "vdd!"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 20
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "cdb_lfa_cascode_current_mirror_ota"
+ ],
+ "split": "test"
+}

@@ -1,0 +1,299 @@
+{
+ "circuit": "cdb_tb_single_ended_ota_testbench_5t_ota",
+ "image": "reference.png",
+ "image_px": [
+  332,
+  364
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "m1",
+   "netlist_name": "m1",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    130,
+    78
+   ],
+   "bbox": [
+    100,
+    38,
+    155,
+    100
+   ],
+   "gate_side": "right",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "m3",
+   "netlist_name": "m3",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    215,
+    78
+   ],
+   "bbox": [
+    200,
+    38,
+    245,
+    100
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "m0",
+   "netlist_name": "m0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    108,
+    168
+   ],
+   "bbox": [
+    95,
+    148,
+    138,
+    200
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "m2",
+   "netlist_name": "m2",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    235,
+    168
+   ],
+   "bbox": [
+    208,
+    148,
+    250,
+    200
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "m5",
+   "netlist_name": "m5",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    48,
+    275
+   ],
+   "bbox": [
+    20,
+    250,
+    95,
+    310
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "m4",
+   "netlist_name": "m4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    162,
+    275
+   ],
+   "bbox": [
+    145,
+    250,
+    192,
+    310
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "vp",
+   "side": "left",
+   "anchor": [
+    60,
+    163
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vn",
+   "side": "right",
+   "anchor": [
+    285,
+    163
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vout",
+   "side": "right",
+   "anchor": [
+    312,
+    120
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "ibias",
+   "side": "top",
+   "anchor": [
+    38,
+    223
+   ],
+   "drawn_as": "pin_stub"
+  }
+ ],
+ "rails": [
+  {
+   "net": "vdd",
+   "drawn_as": "tee_symbol",
+   "positions": [
+    [
+     172,
+     18
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "vss",
+   "drawn_as": "ground_triangle",
+   "positions": [
+    [
+     105,
+     340
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "vp",
+   "style": "wire"
+  },
+  {
+   "net": "vn",
+   "style": "wire"
+  },
+  {
+   "net": "vout",
+   "style": "wire"
+  },
+  {
+   "net": "ibias",
+   "style": "wire"
+  },
+  {
+   "net": "net2",
+   "style": "wire"
+  },
+  {
+   "net": "net3",
+   "style": "wire"
+  },
+  {
+   "net": "vdd",
+   "style": "wire"
+  },
+  {
+   "net": "vss",
+   "style": "wire"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 172,
+   "pairs": [
+    [
+     "m1",
+     "m3"
+    ],
+    [
+     "m0",
+     "m2"
+    ]
+   ]
+  },
+  {
+   "axis": "vertical",
+   "coord": 105,
+   "pairs": [
+    [
+     "m5",
+     "m4"
+    ]
+   ]
+  }
+ ],
+ "rows": [
+  [
+   "m1",
+   "m3"
+  ],
+  [
+   "m0",
+   "m2"
+  ],
+  [
+   "m5",
+   "m4"
+  ]
+ ],
+ "columns": [
+  [
+   "m1",
+   "m0"
+  ],
+  [
+   "m3",
+   "m2"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "PMOS mirror load",
+   "devices": [
+    "m1",
+    "m3"
+   ]
+  },
+  {
+   "name": "input pair",
+   "devices": [
+    "m0",
+    "m2"
+   ]
+  },
+  {
+   "name": "bias mirror / tail",
+   "devices": [
+    "m5",
+    "m4"
+   ]
+  }
+ ],
+ "signal_flow": "Vp enters left and Vn right at the input-pair row; Vout exits right between the PMOS loads and the input pair; bias mirror (Ibias at left) at the bottom; Vdd on top, Vss at bottom.",
+ "topology_differences": "None (body terminals drawn tied to sources, matching the netlist).",
+ "confidence_notes": "Names printed in the drawing match the netlist (m0-m5). Unambiguous."
+}

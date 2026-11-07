@@ -289,7 +289,8 @@ def net_devices_from_netlist(path, vocab: set, merges: dict | None = None) -> di
     vocabulary keeps as one symbol map to that instance, devices merged into an abstract symbol map to it."""
     from .netlist import parse_top
     p = Path(path)
-    c = parse_top(p.read_text(encoding="utf-8"), p.stem, profile="r3", title=False, file=str(p), base_dir=p.parent)
+    c = parse_top(p.read_text(encoding="utf-8"), p.stem, profile="r3", title=False, file=str(p), base_dir=p.parent,
+                  allow_blackbox=True)
     inv = {d: v for v, ds in (merges or {}).items() for d in ds}
     out: dict = {}
     for d in c.devices:

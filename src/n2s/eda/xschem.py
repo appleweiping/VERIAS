@@ -882,7 +882,7 @@ def parse_xschem_netlist(text: str, sidecar: dict | None = None, name: str | Non
         deck += "\n.end"
     nm = N.NameMap.from_dict(side.get("name_map") or {"fmt": "xschem"})
     c = read_spice(deck, name or side.get("ir_name") or side.get("cell") or "xschem",
-                   dialect="ngspice", title=False, profile="r3")
+                   dialect="ngspice", title=False, profile="r3", allow_blackbox=True)
     # instances: emitted xschem spelling -> IR name (the PDK prefix letter is part of the netlisted name)
     N.restore(c, N.NameMap("xschem", nm.inst, {}), "xschem")
     # nets: labelled names by the map; xschem-named nets through the source incidences

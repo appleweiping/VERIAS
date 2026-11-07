@@ -1,0 +1,161 @@
+{
+ "pair_id": "ag_1060",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1060/1060.cir",
+   "sha256": "a06cca3bf2069b9a1bd32ea9f6531e5e4c233f1fbd43d35485d3ea2003aab405"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1060/Port1060.txt",
+   "sha256": "421c270450278fe3b2e8de5026d7bf76318e8646c9a7d0f7f35a50bd09c1471c"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1060/Book1060.png",
+   "sha256": "6fb118c12d46d41c86df623a3308167e59b63084047fe4b63d522b0fbc5b67c4"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1060/Cadence1060.png",
+   "sha256": "dfbf724ccfd012aa68ecade7c25e8b25d73ae177d8988f4cb770b77f985ed1ce"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "fae6104f1f47dc261c6b401989e151ed6f126dfbaab1ce40a42956517c2d53ce",
+  "top_cell": "ag_1060",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VIN3",
+   "VIN4",
+   "LOGICQ1",
+   "LOGICQ2"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "68dd8684b80081e5545df60f8128d9a6def5897d9d0cdb276ced1261b587f54b",
+   "width": 1208,
+   "height": 1382,
+   "scale": 1.0,
+   "bytes": 173892,
+   "source_size": [
+    1208,
+    1382
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "466467d563e2574f7f85c3d06813136d94fcacd387a82836de4908c557b0d5a8",
+   "width": 1502,
+   "height": 1710,
+   "scale": 1.0,
+   "bytes": 54150,
+   "source_size": [
+    1502,
+    1710
+   ]
+  }
+ },
+ "n_devices_flat": 27,
+ "n_devices_flat_by_kind": {
+  "bjt": 21,
+  "res": 6
+ },
+ "n_transistors_passives_flat": 27,
+ "complexity": "complex",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_1060 with the ports of Port1060.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "b8f7420aaf1bd121e5f98d269259c699",
+ "category": "comparator",
+ "family_id": "fam00032",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: ok)",
+ "candidates_review": {
+  "verdict": "ok",
+  "note": "ECL comparator, paper scan"
+ },
+ "candidates_tier": "A",
+ "source_ref": "C. E. Woodward, K. H. Konkle and M. L. Naiman, \"A monolithic voltage-comparator array for A/D converters,\" in IEEE Journal of Solid-State Circuits, vol. 10, no. 6, pp. 392-399, Dec. 1975, doi: 10.1109/JSSC.1975.1050632. keywords: {Voltage;Logic arrays;Logic circuits;Latches;Power system modeling;Encoding;History;Solid state circuits;Impedance;Sampling methods},",
+ "subset": "recommended",
+ "parse_ok_flat": true,
+ "flat_device_count": 27,
+ "flat_kinds": {
+  "npn": 21,
+  "res": 6
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VIN1",
+  "VIN2",
+  "VIN3",
+  "VIN4",
+  "LOGICQ1",
+  "LOGICQ2"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VIN1": "signal",
+  "VIN2": "signal",
+  "VIN3": "signal",
+  "VIN4": "signal",
+  "LOGICQ1": "signal",
+  "LOGICQ2": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1060",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VIN3",
+   "VIN4",
+   "LOGICQ1",
+   "LOGICQ2"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 27
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_1060"
+ ],
+ "split": "test"
+}

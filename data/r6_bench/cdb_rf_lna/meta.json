@@ -1,0 +1,209 @@
+{
+ "pair_id": "cdb_rf_lna",
+ "dataset": "align",
+ "license": "BSD-3-Clause (ALIGN-public, commit 8d3cc2e)",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "data/align_pairs/cdb_rf_lna/LNA_QM.sp",
+   "sha256": "e416b469b72ceebd0d1c605746f1330007e86731eadb5e8b67de725af8b0cf76",
+   "upstream": "CircuitsDatabase/Sized_Netlists/Wireless-Radio_frequency/LNA/LNA_QM.sp"
+  },
+  {
+   "role": "other_netlist_not_used",
+   "path": "data/align_pairs/cdb_rf_lna/LNA_TB.scs",
+   "sha256": "4076c64f585b7c2cca794193c7195fd8cd3f0f5ece6e57d1784de4a7b93395cb",
+   "upstream": "CircuitsDatabase/Sized_Netlists/Wireless-Radio_frequency/LNA/LNA_TB.scs"
+  },
+  {
+   "role": "reference_image",
+   "path": "data/align_pairs/cdb_rf_lna/Schematic.jpg",
+   "sha256": "fe270db71f505698fc0eb27dfaec1bd03a6d5f14c02af23216b456f18112a86d",
+   "upstream": "CircuitsDatabase/Sized_Netlists/Wireless-Radio_frequency/LNA/Schematic.jpg"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "3f9c6bc81d5def3d3dd3b6a3c72b19b69b6ba2ca83245302a91ed762f3fb9ff9",
+  "top_cell": "LNA_QM",
+  "ports": [
+   "in",
+   "voutp",
+   "voutn",
+   "outp",
+   "outn",
+   "vmain",
+   "vaux",
+   "sf_bias",
+   "vdd",
+   "vss"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "76cc60e9791de0989a1691c47f5428f2ed6181ef65cbb263b6bfc59e7626e1a6",
+   "width": 570,
+   "height": 324,
+   "scale": 1.0,
+   "bytes": 39377,
+   "source_size": [
+    570,
+    324
+   ]
+  }
+ },
+ "n_devices_flat": 30,
+ "n_devices_flat_by_kind": {
+  "mos": 4,
+  "pdk_passive": 26
+ },
+ "n_transistors_passives_flat": 30,
+ "complexity": "complex",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [
+  {
+   "statement": "xr5 net011 vaux vdd resistor l=6e-6 w=500e-9 m=1",
+   "reason": "X-called PDK passive with a body/centre-tap terminal; its model is neither a defined subckt nor in the PDK registry"
+  },
+  {
+   "statement": "xr4 net063 sf_bias vdd resistor l=6e-6 w=500e-9 m=1",
+   "reason": "X-called PDK passive with a body/centre-tap terminal; its model is neither a defined subckt nor in the PDK registry"
+  },
+  {
+   "statement": "xr10 net0252 vmain vdd resistor l=6e-6 w=500e-9 m=1",
+   "reason": "X-called PDK passive with a body/centre-tap terminal; its model is neither a defined subckt nor in the PDK registry"
+  },
+  {
+   "statement": "xr3 net033 sf_bias vdd resistor l=6e-6 w=500e-9 m=1",
+   "reason": "X-called PDK passive with a body/centre-tap terminal; its model is neither a defined subckt nor in the PDK registry"
+  },
+  {
+   "statement": "xc12 net0252 vss vss mimcap lt=16e-6 wt=16e-6 m=1",
+   "reason": "X-called PDK passive with a body/centre-tap terminal; its model is neither a defined subckt nor in the PDK registry"
+  },
+  {
+   "statement": "xc9 net0252 vss vss mimcap lt=16e-6 wt=16e-6 m=1",
+   "reason": "X-called PDK passive with a body/centre-tap terminal; its model is neither a defined subckt nor in the PDK registry"
+  },
+  {
+   "statement": "xc6 outn net063 vdd mimcap lt=20e-6 wt=20e-6 m=1",
+   "reason": "X-called PDK passive with a body/centre-tap terminal; its model is neither a defined subckt nor in the PDK registry"
+  },
+  {
+   "statement": "xc43 in_int net011 vdd mimcap lt=16e-6 wt=16e-6 m=1",
+   "reason": "X-called PDK passive with a body/centre-tap terminal; its model is neither a defined subckt nor in the PDK registry"
+  },
+  {
+   "statement": "xc5 outp net033 vdd mimcap lt=20e-6 wt=20e-6 m=1",
+   "reason": "X-called PDK passive with a body/centre-tap terminal; its model is neither a defined subckt nor in the PDK registry"
+  },
+  {
+   "statement": "xc11 net059 vdd vdd mimcap lt=100e-6 wt=50e-6 m=1",
+   "reason": "X-called PDK passive with a body/centre-tap terminal; its model is neither a defined subckt nor in the PDK registry"
+  },
+  {
+   "statement": "xc8 net047 vdd vdd mimcap lt=100e-6 wt=50e-6 m=1",
+   "reason": "X-called PDK passive with a body/centre-tap terminal; its model is neither a defined subckt nor in the PDK registry"
+  },
+  {
+   "statement": "xr38 net058 net057 vdd resistor l=24e-6 w=3e-6 m=1",
+   "reason": "X-called PDK passive with a body/centre-tap terminal; its model is neither a defined subckt nor in the PDK registry"
+  },
+  {
+   "statement": "xr0 voutp vss vdd resistor l=20e-6 w=1e-6 m=1",
+   "reason": "X-called PDK passive with a body/centre-tap terminal; its model is neither a defined subckt nor in the PDK registry"
+  },
+  {
+   "statement": "xr36 net042 net056 vdd resistor l=24e-6 w=3e-6 m=1",
+   "reason": "X-called PDK passive with a body/centre-tap terminal; its model is neither a defined subckt nor in the PDK registry"
+  },
+  {
+   "statement": "xr35 net056 net055 vdd resistor l=24e-6 w=3e-6 m=1",
+   "reason": "X-called PDK passive with a body/centre-tap terminal; its model is neither a defined subckt nor in the PDK registry"
+  },
+  {
+   "statement": "xr34 net055 net054 vdd resistor l=24e-6 w=3e-6 m=1",
+   "reason": "X-called PDK passive with a body/centre-tap terminal; its model is neither a defined subckt nor in the PDK registry"
+  },
+  {
+   "statement": "xr33 net054 net060 vdd resistor l=24e-6 w=3e-6 m=1",
+   "reason": "X-called PDK passive with a body/centre-tap terminal; its model is neither a defined subckt nor in the PDK registry"
+  },
+  {
+   "statement": "xr41 outn net032 vdd resistor l=24e-6 w=3e-6 m=1",
+   "reason": "X-called PDK passive with a body/centre-tap terminal; its model is neither a defined subckt nor in the PDK registry"
+  },
+  {
+   "statement": "xr32 net060 outp vdd resistor l=24e-6 w=3e-6 m=1",
+   "reason": "X-called PDK passive with a body/centre-tap terminal; its model is neither a defined subckt nor in the PDK registry"
+  },
+  {
+   "statement": "xr1 voutn vss vdd resistor l=20e-6 w=1e-6 m=1",
+   "reason": "X-called PDK passive with a body/centre-tap terminal; its model is neither a defined subckt nor in the PDK registry"
+  },
+  {
+   "statement": "xr40 net032 vdd vdd resistor l=24e-6 w=3e-6 m=1",
+   "reason": "X-called PDK passive with a body/centre-tap terminal; its model is neither a defined subckt nor in the PDK registry"
+  },
+  {
+   "statement": "xr37 net057 net042 vdd resistor l=24e-6 w=3e-6 m=1",
+   "reason": "X-called PDK passive with a body/centre-tap terminal; its model is neither a defined subckt nor in the PDK registry"
+  },
+  {
+   "statement": "xr39 vdd net058 vdd resistor l=24e-6 w=3e-6 m=1",
+   "reason": "X-called PDK passive with a body/centre-tap terminal; its model is neither a defined subckt nor in the PDK registry"
+  },
+  {
+   "statement": "xl8 net047 outp vss ind w=3e-6 rad=45.5e-6 nr=3.75",
+   "reason": "X-called PDK passive with a body/centre-tap terminal; its model is neither a defined subckt nor in the PDK registry"
+  },
+  {
+   "statement": "xl9 net059 outn vss ind w=3e-6 rad=42.4e-6 nr=3.75",
+   "reason": "X-called PDK passive with a body/centre-tap terminal; its model is neither a defined subckt nor in the PDK registry"
+  },
+  {
+   "statement": "xl7 in in_int vss ind w=3e-6 rad=30e-6 nr=3.5",
+   "reason": "X-called PDK passive with a body/centre-tap terminal; its model is neither a defined subckt nor in the PDK registry"
+  }
+ ],
+ "renames": {
+  "xm10": "Mxm10",
+  "xm12": "Mxm12",
+  "xm4": "Mxm4",
+  "xm13": "Mxm13"
+ },
+ "removed_elements": [],
+ "conversion_notes": [
+  "top-level DUT elements wrapped as .subckt LNA_QM (source design cell name, or the file stem when the header gives none; a leading digit gets the prefix c_) with ports in voutp voutn outp outn vmain vaux sf_bias vdd vss",
+  "removed non-DUT statements (analyses/options/includes/measurements/simulator): .option, .temp",
+  "dropped 8 comment line(s) (generator headers and commented-out lines)",
+  "instance renames required by SPICE element letters: xm10->Mxm10, xm12->Mxm12, xm4->Mxm4, xm13->Mxm13"
+ ],
+ "topo_hash": "496ad9b72aa7447927aa76dc2d58ec76",
+ "category": "rf",
+ "family_id": "align_rf_lna",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: conceptual figure (VIN, VOUT+/-, VBIAS only)",
+ "drawing_mismatches": [
+  "the drawing is a simplified conceptual core (two transistors, RL||L loads, bias RC); the netlist adds source-follower buffers (xm10/xm12), resistor ladders, decoupling capacitors and the input inductor"
+ ],
+ "reference_shows_same_circuit": "partial: simplified conceptual figure of the same circuit (see drawing_mismatches)",
+ "parse_ok_flat": false,
+ "flat_error": "UnsupportedNetlistError: 3 unsupported statement(s) in /home/user/Netlist2Schematic/data/r6_bench/cdb_rf_lna/input.sp:\n  /home/user/Netlist2Schematic/data/r6_bench/cdb_rf_lna/input.sp:30: xl8: 3 nodes for the PDK primitive ind (p n): xl8 net047 outp vss ind w=3e-6 rad=45.5e-6 nr=3.75\n  /home/user/Netlist2Schematic/data/r6_bench/cdb_rf_lna/input.sp:31: xl9: 3 nodes for the PDK primitive ind (p n): xl9 net059 outn vss ind w=3e-6 rad=42.4e-6 nr=3.75\n  /home/user/Netlist2Schematic/data/r6_bench/cdb_rf_lna/input.sp:32: xl7: 3 nodes for the PDK primitive ind (p n): xl7 in in_int vss ind w=3e-6 rad=30e-6 nr=3.5",
+ "parse_ok_flat_allow_blackbox": false,
+ "parse_ok_hier": false,
+ "hier_error": "UnsupportedNetlistError: 3 unsupported statement(s) in <input>:\n  <input>:30: xl8: 3 nodes for the PDK primitive ind (p n): xl8 net047 outp vss ind w=3e-6 rad=45.5e-6 nr=3.75\n  <input>:31: xl9: 3 nodes for the PDK primitive ind (p n): xl9 net059 outn vss ind w=3e-6 rad=42.4e-6 nr=3.75\n  <input>:32: xl7: 3 nodes for the PDK primitive ind (p n): xl7 in in_int vss ind w=3e-6 rad=30e-6 nr=3.5",
+ "family_members": [
+  "cdb_rf_lna"
+ ],
+ "split": "test"
+}

@@ -1,0 +1,183 @@
+{
+ "pair_id": "cdb_lfa_switched_capacitor_filter",
+ "dataset": "align",
+ "license": "BSD-3-Clause (ALIGN-public, commit 8d3cc2e)",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "data/align_pairs/cdb_lfa_switched_capacitor_filter/2019_06_19_SC_Filter_testbench.sp",
+   "sha256": "0260b9d045bf1e25774b6a4e6c4cfd87b047fae173238ec7a3cb660c28e451e8",
+   "upstream": "CircuitsDatabase/Sized_Netlists/Low_frequency_analog/Switched_capacitor_filter/2019_06_19_SC_Filter_testbench.sp"
+  },
+  {
+   "role": "reference_image",
+   "path": "data/align_pairs/cdb_lfa_switched_capacitor_filter/schematic.PNG",
+   "sha256": "95bf8ba795fa8887e29e8e980d1dbca5255d4ada4f576120f8f1d935300b3cd0",
+   "upstream": "CircuitsDatabase/Sized_Netlists/Low_frequency_analog/Switched_capacitor_filter/schematic.PNG"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "ad177af0699f96bc20d945131d3ac4ee853ad0d96a9c149bc74fcb7616f322a2",
+  "top_cell": "c_2018_11_09_SCFilter",
+  "ports": [
+   "vinp",
+   "vinn",
+   "voutp",
+   "voutn",
+   "phi1",
+   "phi2",
+   "agnd",
+   "id",
+   "vbiasn",
+   "vbiasp1",
+   "vbiasp2",
+   "vdd",
+   "vss"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "92f56d2e7da6629098e01b062bb5cba4c10214e2a35a548e4b9d71d476ba1f2b",
+   "width": 774,
+   "height": 754,
+   "scale": 1.0,
+   "bytes": 25775,
+   "source_size": [
+    774,
+    754
+   ]
+  }
+ },
+ "n_devices_flat": 32,
+ "n_devices_flat_by_kind": {
+  "cap": 10,
+  "mos": 22
+ },
+ "n_transistors_passives_flat": 32,
+ "complexity": "complex",
+ "hierarchical": true,
+ "cells": [
+  "telescopic_ota"
+ ],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [
+  "i5",
+  "xi3",
+  "v0",
+  "v11",
+  "v7",
+  "v6",
+  "v5",
+  "v2",
+  "v1",
+  "v3",
+  "v4",
+  "v10",
+  "v8",
+  "v9",
+  "xi13"
+ ],
+ "conversion_notes": [
+  "top-level DUT elements wrapped as .subckt c_2018_11_09_SCFilter (source design cell name, or the file stem when the header gives none; a leading digit gets the prefix c_) with ports vinp vinn voutp voutn phi1 phi2 agnd id vbiasn vbiasp1 vbiasp2 vdd vss",
+  "removed top-level testbench elements: i5 xi3 v0 v11 v7 v6 v5 v2 v1 v3 v4 v10 v8 v9 xi13",
+  "removed subckt definitions not used by the DUT: INVx1_75t_R INVx1_75t_R_21 DC_converter_2018_12_03_transmission_gate DC_converter_2018_11_09_NAND_gate_schematic DC_converter_2018_11_09_non_overlapping_clock_generator_schematic DC_converter_2018_11_09_cmfb_schematic",
+  "global declaration(s) dropped: vdd! (not used by the DUT or node 0)",
+  "removed non-DUT statements (analyses/options/includes/measurements/simulator): .ac, .op, .option, .probe, .temp, .tran",
+  "dropped 38 comment line(s) (generator headers and commented-out lines)"
+ ],
+ "topo_hash": "9d7b370b9334d30a8a0aceee7cfb9ff2",
+ "category": "switched_capacitor",
+ "family_id": "align_scf",
+ "drawing_abstractions": [
+  "opamp triangle (telescopic_ota instance xi0)",
+  "switch symbols (MOS switches)"
+ ],
+ "names_match_drawing": "partial",
+ "names_match_note": "partial: relabelled copy of the examples/ drawing (C1/C2/C3/CA/CL, phi1/phi2); no switch or net names",
+ "drawing_mismatches": [
+  "the clock generator (xi3), the SC common-mode feedback (xi13) and all sources are testbench parts not drawn; removed"
+ ],
+ "reference_shows_same_circuit": "yes, with drawing differences (see drawing_mismatches)",
+ "parse_ok_flat": true,
+ "flat_device_count": 32,
+ "flat_kinds": {
+  "cap": 10,
+  "nmos": 18,
+  "pmos": 4
+ },
+ "flat_ports": [
+  "vinp",
+  "vinn",
+  "voutp",
+  "voutn",
+  "phi1",
+  "phi2",
+  "agnd",
+  "id",
+  "vbiasn",
+  "vbiasp1",
+  "vbiasp2",
+  "vdd",
+  "vss"
+ ],
+ "flat_port_roles": {
+  "vinp": "signal",
+  "vinn": "signal",
+  "voutp": "signal",
+  "voutn": "signal",
+  "phi1": "signal",
+  "phi2": "signal",
+  "agnd": "ground",
+  "id": "signal",
+  "vbiasn": "signal",
+  "vbiasp1": "signal",
+  "vbiasp2": "signal",
+  "vdd": "supply",
+  "vss": "ground"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "c_2018_11_09_SCFilter",
+  "definition_count": 2,
+  "instance_count": 1,
+  "max_instance_depth": 1,
+  "ordered_ports": [
+   "vinp",
+   "vinn",
+   "voutp",
+   "voutn",
+   "phi1",
+   "phi2",
+   "agnd",
+   "id",
+   "vbiasn",
+   "vbiasp1",
+   "vbiasp2",
+   "vdd",
+   "vss"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {
+   "telescopic_ota": 1
+  },
+  "flat_device_count": 32
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "cdb_lfa_switched_capacitor_filter",
+  "ex_switched_capacitor_filter"
+ ],
+ "split": "dev"
+}

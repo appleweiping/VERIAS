@@ -13,7 +13,7 @@ from __future__ import annotations
 from pathlib import Path
 
 
-def layout_from_xsch(sch_path, c, rails=()):
+def layout_from_xsch(sch_path, c, rails=(), flat=None):
     from ..designer_fidelity import Layout, _is_rail_name, _k
     from ..xs.read import read_sch
     from .checks import DEVICE_TYPES, _wire_components
@@ -34,6 +34,15 @@ def layout_from_xsch(sch_path, c, rails=()):
             gs[n] = "left" if p["g"][0] < centers[n][0] else "right"
         elif "b" in p and names[n].kind in ("npn", "pnp"):
             gs[n] = "left" if p["b"][0] < centers[n][0] else "right"
+    if flat is not None:          # hierarchical drawing: an instance symbol also stands for its flattened children
+        for d in c.devices:
+            n = d.name.lower()
+            if d.kind in ("subckt", "blackbox") and n in centers:
+                for fd in flat.devices:
+                    fn = fd.name.lower()
+                    if fn.startswith(n + "/") or fn.startswith(n + "."):
+                        centers[fn] = centers[n]
+                        kinds[fn] = fd.kind
     ports = {}
     for i in doc.insts:
         if i.type in ("ipin", "opin", "iopin") and i.props.get("lab"):
@@ -50,10 +59,10 @@ def layout_from_xsch(sch_path, c, rails=()):
                   source=str(sch_path))
 
 
-def reference_score(sch_path, c, annotation, netlist=None, rails=()) -> dict:
+def reference_score(sch_path, c, annotation, netlist=None, rails=(), flat=None) -> dict:
     from ..designer_fidelity import load_reference, score
     ref = load_reference(annotation, netlist=netlist)
-    gen = layout_from_xsch(sch_path, c, rails)
+    gen = layout_from_xsch(sch_path, c, rails, flat=flat)
     return score(gen, ref)
 
 

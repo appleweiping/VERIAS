@@ -1,0 +1,150 @@
+{
+  "circuit": "double_tail_sense_amplifier",
+  "image": "E:\\DAC_ANCHOR\\Netlist2Schematic\\data\\raw\\align_reference_schematics\\images\\double_tail_sense_amplifier.png",
+  "image_px": [1303, 957],
+  "coordinate_convention": "pixels, origin top-left, y grows downward",
+  "devices": [
+    {"drawn_name": "MTAILP1", "netlist_name": "MTAIL_P_1", "netlist_kind": "pmos", "glyph": "mos_transistor", "absorbed_into": null, "center": [557, 96], "bbox": [534, 64, 597, 129], "gate_side": "left", "source_toward": "up", "label_side": "left"},
+    {"drawn_name": "MTAILP2", "netlist_name": "MTAIL_P_2", "netlist_kind": "pmos", "glyph": "mos_transistor", "absorbed_into": null, "center": [711, 96], "bbox": [672, 64, 736, 129], "gate_side": "right", "source_toward": "up", "label_side": "right"},
+    {"drawn_name": "MINVPP", "netlist_name": "MINV_P_P", "netlist_kind": "pmos", "glyph": "mos_transistor", "absorbed_into": null, "center": [557, 212], "bbox": [534, 180, 597, 245], "gate_side": "left", "source_toward": "up", "label_side": "left"},
+    {"drawn_name": "MINVPN", "netlist_name": "MINV_P_N", "netlist_kind": "pmos", "glyph": "mos_transistor", "absorbed_into": null, "center": [711, 212], "bbox": [672, 180, 736, 245], "gate_side": "right", "source_toward": "up", "label_side": "right"},
+    {"drawn_name": "MINVNP", "netlist_name": "MINV_N_P", "netlist_kind": "nmos", "glyph": "mos_transistor", "absorbed_into": null, "center": [557, 325], "bbox": [548, 293, 597, 358], "gate_side": "left", "source_toward": "down", "label_side": "left"},
+    {"drawn_name": "MINVNN", "netlist_name": "MINV_N_N", "netlist_kind": "nmos", "glyph": "mos_transistor", "absorbed_into": null, "center": [711, 326], "bbox": [672, 294, 721, 358], "gate_side": "right", "source_toward": "down", "label_side": "right"},
+    {"drawn_name": "MRESN", "netlist_name": "MRESET_N", "netlist_kind": "nmos", "glyph": "mos_transistor", "absorbed_into": null, "center": [464, 449], "bbox": [454, 417, 503, 482], "gate_side": "left", "source_toward": "down", "label_side": "right"},
+    {"drawn_name": "MRESP", "netlist_name": "MRESET_P", "netlist_kind": "nmos", "glyph": "mos_transistor", "absorbed_into": null, "center": [824, 449], "bbox": [785, 417, 833, 482], "gate_side": "right", "source_toward": "down", "label_side": "left"},
+    {"drawn_name": "MLOADN", "netlist_name": "MLOAD_N", "netlist_kind": "pmos", "glyph": "mos_transistor", "absorbed_into": null, "center": [186, 497], "bbox": [177, 465, 248, 529], "gate_side": "left", "source_toward": "up", "label_side": "left"},
+    {"drawn_name": "MLOADP", "netlist_name": "MLOAD_P", "netlist_kind": "pmos", "glyph": "mos_transistor", "absorbed_into": null, "center": [1063, 497], "bbox": [1025, 465, 1073, 529], "gate_side": "right", "source_toward": "up", "label_side": "right"},
+    {"drawn_name": "MINN", "netlist_name": "MIN_N", "netlist_kind": "nmos", "glyph": "mos_transistor", "absorbed_into": null, "center": [374, 651], "bbox": [364, 619, 413, 683], "gate_side": "left", "source_toward": "down", "label_side": "right"},
+    {"drawn_name": "MINP", "netlist_name": "MIN_P", "netlist_kind": "nmos", "glyph": "mos_transistor", "absorbed_into": null, "center": [914, 651], "bbox": [875, 619, 923, 683], "gate_side": "right", "source_toward": "down", "label_side": "left"},
+    {"drawn_name": "MTAIL1", "netlist_name": "MTAIL_1", "netlist_kind": "nmos", "glyph": "mos_transistor", "absorbed_into": null, "center": [497, 813], "bbox": [459, 781, 507, 845], "gate_side": "right", "source_toward": "down", "label_side": "left"},
+    {"drawn_name": "MTAIL2", "netlist_name": "MTAIL_2", "netlist_kind": "nmos", "glyph": "mos_transistor", "absorbed_into": null, "center": [797, 813], "bbox": [788, 781, 837, 845], "gate_side": "left", "source_toward": "down", "label_side": "right"}
+  ],
+  "abstract_symbols": [],
+  "external_elements": [],
+  "ports": [
+    {"net": "VIN", "side": "left", "anchor": [193, 651], "drawn_as": "pin_stub"},
+    {"net": "VIP", "side": "right", "anchor": [1146, 651], "drawn_as": "pin_stub"},
+    {"net": "CLK", "side": "interior", "anchor": [653, 771], "drawn_as": "text_label"},
+    {"net": "CLK", "side": "left", "anchor": [110, 497], "drawn_as": "pin_stub"},
+    {"net": "CLK", "side": "right", "anchor": [1124, 497], "drawn_as": "pin_stub"},
+    {"net": "CLK_B", "side": "top", "anchor": [478, 96], "drawn_as": "pin_stub"},
+    {"net": "CLK_B", "side": "top", "anchor": [779, 96], "drawn_as": "pin_stub"},
+    {"net": "DIP", "side": "interior", "anchor": [352, 532], "drawn_as": "text_label"},
+    {"net": "DIN", "side": "interior", "anchor": [922, 524], "drawn_as": "text_label"},
+    {"net": "VON", "side": "interior", "anchor": [445, 382], "drawn_as": "text_label"},
+    {"net": "VOP", "side": "interior", "anchor": [840, 382], "drawn_as": "text_label"},
+    {"net": "VDD", "side": "top", "anchor": [630, 44], "drawn_as": "text_label"},
+    {"net": "VDD", "side": "left", "anchor": [239, 382], "drawn_as": "text_label"},
+    {"net": "VDD", "side": "right", "anchor": [1058, 382], "drawn_as": "text_label"},
+    {"net": "VSS", "side": "bottom", "anchor": [652, 899], "drawn_as": "text_label"},
+    {"net": "VSS", "side": "interior", "anchor": [669, 551], "drawn_as": "text_label"}
+  ],
+  "rails": [
+    {"net": "VDD", "drawn_as": "text_label", "positions": [[630, 44], [239, 382], [1058, 382]], "summary": "distributed"},
+    {"net": "VSS", "drawn_as": "text_label", "positions": [[652, 899], [669, 551]], "summary": "distributed"}
+  ],
+  "net_presentation": [
+    {"net": "CLK", "style": "split_wire_and_labels", "note": "Lower-case 'clk' on three disjoint pieces that are not wired to each other: MLOAD_N gate stub (x 110-179, y~497) ending at text 'clk' (75,501) on the far left; MLOAD_P gate stub (x 1070-1124, y~497) ending at 'clk' (1155,501) on the far right; one wire y~813 (x 504-791) directly joining the inward-facing MTAIL_1/MTAIL_2 gates, with 'clk' text above it at (653,771)."},
+    {"net": "CLK_B", "style": "label_only", "note": "Two disjoint gate stubs, MTAIL_P_1 (x 478-536, y~96, gate bubble; text at (457,96)) and MTAIL_P_2 (x 733-779, y~96, gate bubble; text at (810,99)). Both texts read 'clk'; no clk_b/clkb text exists anywhere in the drawing. The identification as CLK_B is by netlist connectivity only (drawing error)."},
+    {"net": "DIP", "style": "wire_and_label", "note": "One connected left trunk: vertical x~411 from the MRESET_N gate branch (y~449) down to the MIN_N drain stub (y~621); MLOAD_N drain reaches it via x~224 down to y~587/588 then horizontally to x~411. Text 'DIP' at (352,532) left of the trunk. The drawing agrees with the netlist: MLOAD_N drain and MIN_N drain are both on DIP, which gates MRESET_N."},
+    {"net": "DIN", "style": "wire_and_label", "note": "Mirror of DIP: right trunk x~876 from the MRESET_P gate branch (y~449) to the MIN_P drain stub (y~621); MLOAD_P drain joins via x~1026 down to y~574 then horizontally to x~876. Text 'DIN' at (922,524) right of the trunk."},
+    {"net": "VDD", "style": "split_wire_and_labels", "note": "Three separate 'VDD' text labels, no supply glyph, not wired together: (630,44) above the wire y~66 (x 564-704) joining the MTAIL_P_1/MTAIL_P_2 sources; (239,382) above the open source stub x~246 (top y~414) of MLOAD_N; (1058,382) above the open source stub x~1026 (top y~431) of MLOAD_P."},
+    {"net": "VIN", "style": "wire_and_label", "note": "Long horizontal input stub y~651 from the open end x~193 to the MIN_N gate (x~367); text 'VIN' at (140,652) beyond the open left end."},
+    {"net": "VIP", "style": "wire_and_label", "note": "Long horizontal input stub y~651 from the MIN_P gate (x~920) to the open end x~1146; text 'VIP' at (1207,649) beyond the open right end."},
+    {"net": "VON", "style": "wire_and_label", "note": "One connected wire: right latch drain node (vertical x~674, y 242-297; MINV_P_N/MINV_N_N drains) -> horizontal y~265 leftwards to the gate line x~512, with a hop arc over the left drain node x~595 -> x~512 runs from the MINV_P_P gate (y~212) past the MINV_N_P gate (y~325) down to the MRESET_N drain stub (y~419). Text 'VON' at (445,382) left of x~512."},
+    {"net": "VOP", "style": "wire_and_label", "note": "Mirror of VON: left latch drain node (vertical x~595, y 242-296; MINV_P_P/MINV_N_P drains) -> horizontal y~280 rightwards to the gate line x~757, with a hop arc over the right drain node x~673 -> x~757 from the MINV_P_N gate (y~212) past the MINV_N_N gate (y~326) down to the MRESET_P drain stub (y~419). Text 'VOP' at (840,382) right of x~757."},
+    {"net": "VSS", "style": "split_wire_and_labels", "note": "Two 'VSS' text labels, no ground glyph: (652,899) under the wire y~875 (x 459-835) joining the MTAIL_1/MTAIL_2 sources; (669,551) under the wire y~501 (x 500-787) joining the MRESET_N/MRESET_P sources. A third piece, the wire y~378 (x 594-674) tying the MINV_N_P/MINV_N_N sources, carries no label and is not connected to either VSS piece (drawing omission; netlist VSS)."},
+    {"net": "REGEN_SOURCE", "style": "wire_and_label", "note": "Short horizontal wire y~148 (x 594-674) joining the MTAIL_P_1/MTAIL_P_2 drains and the MINV_P_P/MINV_P_N sources (verticals x~595 and x~674, y 125-183). Drawn text is the abbreviation 'REGEN' at (769,157), right of the stack."},
+    {"net": "PRE_AMP_SOURCE", "style": "wire_and_label", "note": "Horizontal wire y~731/732 (x 410-877) joining the MIN_N source (via x~411), the MIN_P source (via x~876) and the MTAIL_1/MTAIL_2 drains (via x~460 / x~835, down to y~783). Drawn text is the abbreviation 'PRE_AMP' at (653,712), centred above the wire."}
+  ],
+  "symmetry": [
+    {"axis": "vertical", "coord": 637, "pairs": [["MTAIL_P_1", "MTAIL_P_2"], ["MINV_P_P", "MINV_P_N"], ["MINV_N_P", "MINV_N_N"], ["MRESET_N", "MRESET_P"], ["MLOAD_N", "MLOAD_P"], ["MIN_N", "MIN_P"], ["MTAIL_1", "MTAIL_2"]], "self_symmetric": []}
+  ],
+  "rows": [
+    ["MTAIL_P_1", "MTAIL_P_2"],
+    ["MINV_P_P", "MINV_P_N"],
+    ["MINV_N_P", "MINV_N_N"],
+    ["MRESET_N", "MRESET_P"],
+    ["MLOAD_N", "MLOAD_P"],
+    ["MIN_N", "MIN_P"],
+    ["MTAIL_1", "MTAIL_2"]
+  ],
+  "columns": [
+    ["MTAIL_P_1", "MINV_P_P", "MINV_N_P"],
+    ["MTAIL_P_2", "MINV_P_N", "MINV_N_N"],
+    ["MRESET_N", "MTAIL_1"],
+    ["MRESET_P", "MTAIL_2"]
+  ],
+  "groups": [
+    {"name": "latch_tail", "function": "Second-stage (latch) clocked PMOS tail/header: two parallel devices from VDD to REGEN_SOURCE at the very top centre (netlist gate CLK_B, drawn 'clk')", "devices": ["MTAIL_P_1", "MTAIL_P_2"], "drawn_box": false},
+    {"name": "cross_coupled_latch", "function": "Second-stage regenerative latch: two cross-coupled CMOS inverters (left inverter MINV_P_P/MINV_N_P outputs VOP, right inverter MINV_P_N/MINV_N_N outputs VON), drawn as a 2x2 block directly below the latch tail", "devices": ["MINV_P_P", "MINV_P_N", "MINV_N_P", "MINV_N_N"], "drawn_box": false},
+    {"name": "reset_coupling", "function": "DIP/DIN-gated NMOS that pull VON/VOP to VSS (reset and first-to-second-stage coupling of the double-tail comparator); facing pair just below the latch with sources on a VSS wire", "devices": ["MRESET_N", "MRESET_P"], "drawn_box": false},
+    {"name": "preamp_loads", "function": "First-stage clocked PMOS precharge loads (VDD to DIP/DIN, gate CLK) at the far left and far right edges; drawn without the PMOS bubble", "devices": ["MLOAD_N", "MLOAD_P"], "drawn_box": false},
+    {"name": "input_pair", "function": "First-stage differential input pair (VIN->DIP, VIP->DIN) sharing PRE_AMP_SOURCE", "devices": ["MIN_N", "MIN_P"], "drawn_box": false},
+    {"name": "preamp_tail", "function": "First-stage clocked NMOS tail: two parallel devices from PRE_AMP_SOURCE to VSS, gates facing inward on one shared clk wire", "devices": ["MTAIL_1", "MTAIL_2"], "drawn_box": false}
+  ],
+  "signal_flow": {
+    "inputs_side": "left and right edges at lower-middle height: VIN enters from the left (text x~140) and VIP from the right (text x~1207), both at y~651 on the input-pair row",
+    "outputs_side": "interior centre: VON/VOP are text labels at y~382 on the latch gate lines x~512 / x~757, between the latch (above) and the reset pair (below); no output pins at the page edge",
+    "direction": "bottom-to-top",
+    "notes": "Two stacked stages on one vertical axis. First stage (lower half): clocked NMOS tail at the bottom (y~813), input pair above it (y~651), clocked PMOS loads at the outer edges (y~497). DIP/DIN rise on the outer trunks x~411 / x~876 to the gates of the reset/coupling NMOS (y~449), whose drains drive VON/VOP. Second stage: a narrow central stack with the PMOS tail at the very top (y~96, sources on a VDD wire), the cross-coupled PMOS (y~212) and NMOS (y~326) inverters below it, and the cross-coupling drawn as two horizontal wires (y~265, y~280) with one hop arc each. The left half carries VIN/DIP/VON, the right half VIP/DIN/VOP. VDD at the top and above the outer loads; VSS under MRESET_N/P and at the bottom."
+  },
+  "topology_differences": [
+    "MTAIL_P_1/MTAIL_P_2 gates are labelled 'clk' in the drawing, but the netlist connects them to CLK_B; no clk_b label exists anywhere in the drawing (drawing error 1).",
+    "MLOAD_N/MLOAD_P are drawn without the gate bubble that the drawing uses for every other PMOS (MTAILP1/2, MINVPP/PN); pixel-literally their glyph reads as NMOS, but the netlist type is pmos and the source (VDD) is drawn on top (drawing error 2).",
+    "MINV_N_P/MINV_N_N sources (netlist VSS) are joined by an isolated wire (y~378, x 594-674) with no VSS label and no connection to either VSS piece.",
+    "Drawn net names are abbreviated: 'REGEN' = REGEN_SOURCE, 'PRE_AMP' = PRE_AMP_SOURCE, lower-case 'clk' = CLK.",
+    "Drawn device names drop underscores and abbreviate (MTAILP1 = MTAIL_P_1, MINVPP = MINV_P_P, MRESN/MRESP = MRESET_N/MRESET_P, MLOADN = MLOAD_N, MINN = MIN_N, MTAIL1 = MTAIL_1, ...); every mapping is confirmed by connectivity.",
+    "All MOS are drawn as 3-terminal symbols; bulk connections (VDD for pmos, VSS for nmos) are not drawn.",
+    "No DIP/DIN mismatch: the drawing, like the netlist, puts the MLOAD_N drain and the MIN_N drain on DIP (left trunk, gating MRESET_N) and MLOAD_P/MIN_P on DIN (right trunk, gating MRESET_P)."
+  ],
+  "confidence_notes": [
+    "Coordinates come from pixel-run analysis of the 1303x957 PNG (page 1 of the PDF; page 2 is a fragment and was not used). Device centres are the midpoint between the gate plate and the channel line (+-1 px); text anchors are text-blob centres (+-3 px); pin_stub anchors are wire free ends.",
+    "Bboxes are the rounded element-wise mean of the two annotations (they differed by <= 2 px); they cover the gate plate/bubble, channel and S/D stubs up to the first bend (MLOAD_N includes its source stub to x~247).",
+    "Ports list every drawn occurrence of a subcircuit port net (16 entries for 10 nets); for a net drawn at several places the first entry is the occurrence annotator 2 chose as its single entry. Port-side scoring should group entries by net.",
+    "MRESET_N (y~449) and MLOAD_N (y~497) are 48 px apart (> 3% of height = 29 px), so they are separate rows.",
+    "Columns use the 3%-of-width rule (39 px); singleton columns (MLOAD_N, MIN_N, MIN_P, MLOAD_P) are omitted. [MRESET_N, MTAIL_1] (dx 33) and [MRESET_P, MTAIL_2] (dx 27) are loose alignments: their glyph boxes overlap in x but their gates face opposite ways.",
+    "Label sides for MTAIL_P_1 and MLOAD_N are upper-left (diagonal) and are recorded as 'left'; MTAIL_P_2 and MLOAD_P are upper-right and are recorded as 'right'.",
+    "The two crossover hop arcs (x~595, y~265 and x~673, y~280) are wire-crossing marks, not elements; there are no abstract symbols or non-netlist elements."
+  ],
+  "inter_annotator": {
+    "order_agreement_x": 1.0,
+    "order_agreement_y": 1.0,
+    "mapping_agreement": 1.0,
+    "pairs_compared_x": 84,
+    "pairs_compared_y": 84,
+    "pairs_total": 91,
+    "threshold_px_x": 26.06,
+    "threshold_px_y": 19.14,
+    "rule": "Device pairs are keyed by netlist_name. A pair is skipped when either annotator's centre separation on that axis is <= 2% of the image width (x) or height (y); agreement = same sign of the separation in both files. mapping_agreement = fraction of drawn devices that map to the identical netlist_name in both files."
+  },
+  "adjudication": {
+    "agreement_summary": "The annotators agree on the netlist mapping (14/14), kinds, glyphs, gate/source/label sides, the 7 rows, the 4 columns, the 7 mirror pairs, group membership, signal flow, and the net-presentation style of all 12 nets. Device centres differ by <= 1 px (5 devices) and bboxes by <= 2 px, so left/right and up/down order agree on every compared pair. They disagree on: the port-listing convention (per drawn occurrence vs one per net), CLK_B drawn_as (pin_stub vs text_label), the side of CLK, the symmetry-axis coordinate (638 vs 640), group names, and two text anchors. Annotator 1 missed the missing PMOS bubble on MLOADN/MLOADP. Both report the CLK_B-drawn-as-clk error and the unlabelled latch NMOS source wire.",
+    "decisions": [
+      "Mapping kept (identical in both): MTAILP1/2=MTAIL_P_1/2 (VDD->REGEN_SOURCE, bubble gate), MINVPP=MINV_P_P and MINVNP=MINV_N_P (gate on the x~512 VON line, drain node x~595 wired to the VOP line x~757), MINVPN=MINV_P_N and MINVNN=MINV_N_N (mirror), MRESN=MRESET_N (gate from the DIP trunk x~411, drain on VON x~512, source VSS), MRESP=MRESET_P (gate DIN, drain VOP), MLOADN=MLOAD_N and MINN=MIN_N (drains on the DIP trunk), MLOADP=MLOAD_P and MINP=MIN_P (drains on DIN), MTAIL1/2=MTAIL_1/2 (PRE_AMP_SOURCE->VSS, gate clk). MTAIL_1/2 and MTAIL_P_1/2 have identical connectivity, so they are assigned by drawn name.",
+      "Centres: where the annotators differed by 1 px, the pixel-measured gate-plate/channel midpoint is used: MTAIL_P_1 x=557 (549.5/565), MINV_P_P x=557, MINV_N_P (557,325), MRESET_N x=464 (456/471, tie rounded up), MRESET_P x=824 (816/831). All other centres are identical in both files and kept.",
+      "Bboxes: they differed by <= 2 px on all 14 devices; the rounded element-wise mean is used.",
+      "gate_side, source_toward, label_side, glyph, netlist_kind, absorbed_into: identical for all devices; kept.",
+      "Ports: annotator 1's per-occurrence listing (16 entries) is adopted over annotator 2's one-per-net listing (10 entries). CLK, CLK_B, VDD and VSS are really drawn at 3/2/3/2 disjoint places, both annotators' SCF files already repeat nets, and the extra entries only add information. Order within a net puts annotator 2's chosen occurrence first (CLK interior, CLK_B top-left, VDD top, VSS bottom).",
+      "CLK side: annotator 2's single 'interior' was explicitly a fallback for a net drawn in three places. The final file records all three: interior (tail-gate wire label), left (MLOAD_N gate stub) and right (MLOAD_P gate stub).",
+      "CLK_B drawn_as = pin_stub (annotator 1) rather than text_label (annotator 2): each MTAIL_P gate has a dangling wire stub that ends at a 'clk' text, the same construction both annotators call pin_stub for VIN/VIP. Anchors are the stub free ends (478,96) and (779,96).",
+      "Text anchors: the CLK_B left text centre is (457,96), measured (annotator 2; annotator 1 had y=99). The PRE_AMP text is at (653,712), measured (annotator 1; annotator 2 had y=715). The VIN stub free end is x=193, measured (annotator 2; annotator 1 had 194).",
+      "VDD side labels (239,382)/(1058,382) are kept as port occurrences with sides 'left'/'right' (annotator 1; annotator 2 listed them only under rails). They belong to the outermost devices on each side.",
+      "Symmetry axis: vertical at x=637, the mean of the seven pair midpoints from the adjudicated centres (634, 634, 634, 644, 624.5, 644, 647). It replaces 638 (annotator 1) and 640 (annotator 2). Pairs and the empty self_symmetric list are identical in both files and kept.",
+      "Rows (7) and columns (4) are identical in both files and kept. Annotator 2's remark that the MRESET/MTAIL bodies do not overlap in x is wrong: the glyph boxes are x 454-503 vs 459-507. The columns stay as loose alignments under the 39-px rule.",
+      "Groups: identical membership. Names chosen: latch_tail, cross_coupled_latch, reset_coupling, preamp_loads, input_pair, preamp_tail; function texts merged.",
+      "Topology differences: the union of both lists. Annotator 2's MLOAD missing-bubble finding was verified on a 3x zoom: there is no circle at the MLOADN/MLOADP gates, while MTAILP1/2 and MINVPP/PN have one. It is the second known drawing error (matches gt_local.md section C). The circuit-note check is recorded: the drawing shows MLOAD_N and MIN_N drains on DIP, exactly as in the netlist.",
+      "Latch cross-coupling was verified by pixel runs: the y~265 wire spans x 511-674 with a gap/hop at x~595 (VON: x~512 line to the right drain node x~674). The y~280 wire spans x 594-758 with a hop at x~673 (VOP: left drain node x~595 to the x~757 line). This agrees with both annotators.",
+      "Net presentation: the style is identical for all 12 nets in both files; the notes are merged and use the measured coordinates.",
+      "Validation passed: all 14 netlist devices appear exactly once, all 12 netlist nets (CLK, CLK_B, DIN, DIP, VDD, VIN, VIP, VON, VOP, VSS, REGEN_SOURCE, PRE_AMP_SOURCE) appear in net_presentation, and every device and net reference uses netlist names. Ports cover all 10 subcircuit port nets."
+    ],
+    "residual_uncertainty": [
+      "MTAIL_1 vs MTAIL_2 and MTAIL_P_1 vs MTAIL_P_2 are connectivity-identical and rest on the drawn names only. Swapping either pair changes no net.",
+      "One vertical axis is a compromise: pair midpoints range from 624.5 (MLOAD) to 647 (MTAIL), with the latch core at 634 and the lower stages at 644-647. Symmetry scoring needs a tolerance of about 13 px (1% of width) or more.",
+      "The columns [MRESET_N, MTAIL_1] and [MRESET_P, MTAIL_2] are loose (dx 33/27 px vs a 39 px threshold). MRESET_P/MTAIL_2 also sits at the 2% order threshold (26-27 px).",
+      "Split nets (CLK in 3 places, CLK_B 2, VDD 3, VSS 2) have no single port side. A per-net side metric must group the entries; the first entry is only a convention.",
+      "Curated vs pixel-literal: the GT keeps CLK_B (drawn 'clk') and pmos for MLOAD_N/P (drawn without a bubble). A detector reading the image literally would report CLK and nmos. The latch NMOS source wire (y~378) is netlist VSS but is drawn as an unlabelled, unconnected piece.",
+      "Side labels for the VDD texts at x 239/1058 ('left'/'right') could also be read as 'interior', since they sit 18%/81% across the width and mid-height."
+    ]
+  }
+}

@@ -20,7 +20,7 @@ for p in (ROOT, ROOT / "src", ROOT / "scripts"):
 
 def check(pair_dir: Path) -> dict:
     from PIL import Image
-    from run_align_deepseek import load_item
+    from n2s.engineer.loader import load_deck as load_item
     ann_p = pair_dir / "reference_annotation.json"
     out = {"pair": pair_dir.name, "errors": [], "warnings": []}
     if not ann_p.exists():
@@ -33,6 +33,13 @@ def check(pair_dir: Path) -> dict:
         return out
     c = load_item(pair_dir / "input.sp")["circuit"]
     names = {d.name.lower(): d for d in c.devices}
+    try:                                   # hierarchical decks: the top cell's instance names are valid too
+        from n2s.design_hierarchy import parse_design
+        top = parse_design((pair_dir / "input.sp").read_text(encoding="utf-8"), "top").view(()).circuit
+        for d in top.devices:
+            names.setdefault(d.name.lower(), d)
+    except Exception:  # noqa: BLE001
+        pass
     nets = {n.lower() for n in c.nets()}
     img = pair_dir / "reference.png"
     W, H = Image.open(img).size if img.exists() else (10 ** 6, 10 ** 6)
@@ -56,7 +63,9 @@ def check(pair_dir: Path) -> dict:
             if n not in names:
                 out["errors"].append(f"abstract {s.get('id')}: unknown device {n}")
             absorbed.add(n)
-    missing = sorted(set(names) - seen - absorbed)
+    covered = seen | absorbed
+    missing = sorted(n for n in names if n not in covered and not any(n.startswith(x + "/") for x in covered)
+                     and not any(x.startswith(n + "/") for x in covered))
     if missing:
         out["errors"].append(f"devices not annotated: {missing[:10]}")
     for s in a.get("symmetry", []) or []:

@@ -80,7 +80,7 @@ def compare(c_src, c_x, name_map=None) -> dict:
             issues.append(f"missing device {d.name}")
             continue
         counts["devices"] += 1
-        if x.kind != d.kind:
+        if x.kind != d.kind and {x.kind, d.kind} != {"subckt", "blackbox"}:
             issues.append(f"{d.name}: kind {d.kind} drawn as {x.kind}")
         ma, mb = (d.model or "").lower(), (x.model or "").lower()
         if ma and ma != mb:
@@ -174,6 +174,7 @@ def check(editor, c_src, deck_path=None, netgen: bool = True) -> dict:
     except Exception as e:  # noqa: BLE001
         rec.update(ok=False, stage="netlist", error=f"{type(e).__name__}: {str(e)[:400]}")
         return rec
+    text = re.sub(r"\n\+\s*", " ", text)         # xschem wraps long .subckt lines with '+' continuations
     (editor.dir / f"{editor.cell}.xschem.spice").write_text(text, encoding="utf-8")
     try:
         if len(re.findall(r"(?im)^\.subckt\s", text)) > 1:
@@ -181,7 +182,7 @@ def check(editor, c_src, deck_path=None, netgen: bool = True) -> dict:
             # instance paths of both sides are spelled alike (cells are also compared by Netgen, hierarchically)
             from ..netlist import parse_top, to_canon  # noqa: F401
             body = "\n".join(ln for ln in text.splitlines() if not ln.startswith("**"))
-            cx = parse_top(body, editor.cell, top=editor.cell, profile="r3", title=False)
+            cx = parse_top(body, editor.cell, top=editor.cell, profile="r3", title=False, allow_blackbox=True)
         else:
             cx = parse_xschem_netlist(text, editor.sidecar())
     except Exception as e:  # noqa: BLE001
@@ -192,15 +193,30 @@ def check(editor, c_src, deck_path=None, netgen: bool = True) -> dict:
     rec["netgen"] = netgen_check(text, c_src, deck_path, editor.dir, cell=editor.cell) if netgen else \
         {"verdict": "SKIPPED"}
     v = rec["netgen"].get("verdict")
-    rec["ok"] = bool(nb["ok"]) and v in ("MATCH", "UNAVAILABLE", "SKIPPED")
+    rec["ok"] = bool(nb["ok"]) and v in ("MATCH", "MATCH_EXPR", "UNAVAILABLE", "SKIPPED", "SKIPPED_BLACKBOX")
     rec["summary"] = ("OK" if rec["ok"] else "FAIL") + f": name-bound {'exact' if nb['ok'] else 'FAIL'}" \
                      f" ({nb['devices']} devices, {nb['params_checked']} parameters), Netgen {v}" \
                      f" vs {rec['netgen'].get('reference', '-')}"
     return rec
 
 
+def _undefined_cells(text: str) -> list:
+    defined = {m.lower() for m in re.findall(r"(?im)^\s*\.subckt\s+(\S+)", text)}
+    used = set()
+    for ln in text.splitlines():
+        t = ln.split()
+        if t and t[0][:1] in "Xx" and len(t) >= 2:
+            last = [x for x in t[1:] if "=" not in x]
+            if last:
+                used.add(last[-1].lower())
+    return sorted(used - defined)
+
+
 def netgen_check(xs_text: str, c_src, deck_path, workdir, cell: str = "cell") -> dict:
     from oracles.netgen_lvs import lvs, setup_file, write_lvs_spice
+    bb = _undefined_cells(xs_text)
+    if bb:      # Netgen 1.5.133 segfaults on black-box cells: the name-bound comparison is the check of record
+        return {"verdict": "SKIPPED_BLACKBOX", "reference": f"black boxes {bb}", "report": None}
     cell_x = _top_name(xs_text, cell)
     wd = Path(workdir) / "lvs"
     wd.mkdir(exist_ok=True)
@@ -231,9 +247,21 @@ def netgen_check(xs_text: str, c_src, deck_path, workdir, cell: str = "cell") ->
         ports = [getattr(p, "name", p) for p in (getattr(getattr(c_src, "interface", None), "ports", None) or [])]
         ref2.write_text(write_lvs_spice(c_src, cell_x, ports or None), encoding="utf-8")
         r2 = lvs(ref2, cell_x, xs, cell_x, setup=setup_file("bound"), prefix=wd / "report_norm")
-        return {"verdict": r2.get("verdict"), "reference": "normalized export (original deck: "
-                f"{r.get('verdict')})", "report": r2.get("report")}
-    return {"verdict": r.get("verdict"), "reference": reference, "report": r.get("report")}
+        return {"verdict": _expr_only(r2), "reference": "normalized export (original deck: "
+                f"{_expr_only(r)})", "report": r2.get("report")}
+    return {"verdict": _expr_only(r), "reference": reference, "report": r.get("report")}
+
+
+def _expr_only(r) -> str:
+    """MATCH_PROPERTY_ERRORS whose every property error is a 'property type mismatch' (an unevaluated .param
+    expression on one side, its value on the other) -> 'MATCH_EXPR' (topology matched; values compared textually by
+    the name-bound check)."""
+    v = r.get("verdict")
+    if v != "MATCH_PROPERTY_ERRORS" or not r.get("report") or not Path(r["report"]).exists():
+        return v
+    txt = Path(r["report"]).read_text(errors="replace")
+    errs = [ln for ln in txt.splitlines() if "circuit1:" in ln or "circuit2:" in ln]
+    return "MATCH_EXPR" if errs and all("property type mismatch" in ln for ln in errs) else v
 
 
 __all__ = ["check", "compare", "netgen_check"]

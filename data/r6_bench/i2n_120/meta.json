@@ -1,0 +1,96 @@
+{
+ "pair_id": "i2n_120",
+ "dataset": "image2net",
+ "license": "Apache-2.0 (Image2Net / ci2n_datasets validation set)",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/image2net/converted_spice/120.sp",
+   "sha256": "f39b158935a028408411280a2da2ff6579053014b2163c3ed675780c88bc47f3"
+  },
+  {
+   "role": "original_golden_json",
+   "path": "/home/user/ext_data/image2net/validation/golden/120.json",
+   "sha256": "6faba3cc511e9d85c07e8cf0285a54b8339a73c026c4b0c094317381ca253366"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/image2net/validation/images/120.png",
+   "sha256": "8a7666cafc4a2dd3536bef98082a8958f0cd5191fecae1d63d8aea1402041c4a"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "b35e305041ac670c5740f1ac12a2f9b0029aa39bfa8aec8ff332bf0898b65ebd",
+  "top_cell": "i2n_120",
+  "ports": [
+   "Vo",
+   "Vin"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "7af4697d8c6f0ddc7bd6f7b82235e366dbc9bc1dddb82ab034dafc9292670ab0",
+   "width": 832,
+   "height": 328,
+   "scale": 1.0,
+   "bytes": 67863,
+   "source_size": [
+    832,
+    328
+   ]
+  }
+ },
+ "n_devices_flat": 11,
+ "n_devices_flat_by_kind": {
+  "blackbox": 3,
+  "cap": 5,
+  "res": 3
+ },
+ "n_transistors_passives_flat": 8,
+ "complexity": "simple",
+ "hierarchical": true,
+ "cells": [],
+ "blackbox_cells": [
+  "AMP1"
+ ],
+ "needs_blackbox": true,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt i2n_120; ports = the labelled (non-auto, non-ground) nets in order of appearance; ground stays node 0",
+  "source is the SPICE converted from the Image2Net golden JSON by ext_data/_scripts/build_candidates.py (auto device names; MOS body = source when the golden has none)",
+  "dropped 3 comment line(s) (generator headers and commented-out lines)"
+ ],
+ "topo_hash": "e060b38884c9aad9d659ca139a276396",
+ "category": "filter",
+ "family_id": "fam01088",
+ "drawing_abstractions": [
+  "transconductor triangles +Gm1/+Gm2/-GmP (AMP1 black boxes)"
+ ],
+ "names_match_drawing": "partial",
+ "names_match_note": "partial: device names are auto-generated (M1.., R1..); labelled nets keep the figure's names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: ok)",
+ "candidates_review": {
+  "verdict": "ok",
+  "note": "Gm-C filter, Gm blocks as AMP1"
+ },
+ "candidates_tier": "B",
+ "source_ref": "ci2n_datasets/validation",
+ "subset": "recommended",
+ "parse_ok_flat": false,
+ "flat_error": "UnsupportedNetlistError: 3 problem(s) flattening input:\n  /home/user/Netlist2Schematic/data/r6_bench/i2n_120/input.sp:3: X1: subckt 'AMP1' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /home/user/Netlist2Schematic/data/r6_bench/i2n_120/input.sp:4: X2: subckt 'AMP1' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /home/user/Netlist2Schematic/data/r6_bench/i2n_120/input.sp:5: X3: subckt 'AMP1' is not defined (flatten; allow_blackbox=True keeps it as a black box)",
+ "parse_ok_flat_allow_blackbox": true,
+ "flat_device_count_allow_blackbox": 11,
+ "parse_ok_hier": false,
+ "hier_error": "ValueError: X1: undefined subcircuit 'AMP1'",
+ "family_members": [
+  "i2n_120"
+ ],
+ "split": "test"
+}

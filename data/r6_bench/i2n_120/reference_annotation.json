@@ -1,0 +1,400 @@
+{
+ "circuit": "i2n_120",
+ "image": "reference.png",
+ "image_px": [
+  832,
+  328
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "+Gm1",
+   "netlist_name": "X3",
+   "netlist_kind": "subckt",
+   "glyph": "transconductor_trapezoid",
+   "absorbed_into": "GM1_X3",
+   "center": [
+    145,
+    193
+   ],
+   "bbox": [
+    86,
+    157,
+    204,
+    229
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null
+  },
+  {
+   "drawn_name": "+Gm2",
+   "netlist_name": "X2",
+   "netlist_kind": "subckt",
+   "glyph": "transconductor_trapezoid",
+   "absorbed_into": "GM2_X2",
+   "center": [
+    387,
+    193
+   ],
+   "bbox": [
+    333,
+    157,
+    440,
+    229
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null
+  },
+  {
+   "drawn_name": "-GmP",
+   "netlist_name": "X1",
+   "netlist_kind": "subckt",
+   "glyph": "transconductor_trapezoid",
+   "absorbed_into": "GMP_X1",
+   "center": [
+    579,
+    193
+   ],
+   "bbox": [
+    527,
+    158,
+    631,
+    227
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null
+  },
+  {
+   "drawn_name": "R1",
+   "netlist_name": "R3",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    247,
+    242
+   ],
+   "bbox": [
+    239,
+    221,
+    256,
+    267
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null
+  },
+  {
+   "drawn_name": "C1",
+   "netlist_name": "C3",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    275,
+    242
+   ],
+   "bbox": [
+    263,
+    232,
+    287,
+    252
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null
+  },
+  {
+   "drawn_name": "R2",
+   "netlist_name": "R2",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    475,
+    246
+   ],
+   "bbox": [
+    467,
+    225,
+    483,
+    268
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null
+  },
+  {
+   "drawn_name": "C2",
+   "netlist_name": "C2",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    502,
+    246
+   ],
+   "bbox": [
+    490,
+    236,
+    515,
+    256
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null
+  },
+  {
+   "drawn_name": "RO",
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    744,
+    250
+   ],
+   "bbox": [
+    736,
+    228,
+    752,
+    272
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null
+  },
+  {
+   "drawn_name": "CO",
+   "netlist_name": "C1",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    775,
+    250
+   ],
+   "bbox": [
+    763,
+    240,
+    788,
+    260
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null
+  },
+  {
+   "drawn_name": "CC",
+   "netlist_name": "C4",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    571,
+    60
+   ],
+   "bbox": [
+    558,
+    45,
+    585,
+    75
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null
+  },
+  {
+   "drawn_name": "CP",
+   "netlist_name": "C5",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    571,
+    117
+   ],
+   "bbox": [
+    558,
+    103,
+    585,
+    132
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null
+  }
+ ],
+ "abstract_symbols": [
+  {
+   "id": "GM1_X3",
+   "kind": "opamp",
+   "netlist_devices": [
+    "X3"
+   ],
+   "center": [
+    145,
+    193
+   ],
+   "note": "+Gm1 transconductor trapezoid (AMP1 black box), Vin -> net1, pointing right"
+  },
+  {
+   "id": "GM2_X2",
+   "kind": "opamp",
+   "netlist_devices": [
+    "X2"
+   ],
+   "center": [
+    387,
+    193
+   ],
+   "note": "+Gm2 transconductor trapezoid, net1 -> net2, pointing right"
+  },
+  {
+   "id": "GMP_X1",
+   "kind": "opamp",
+   "netlist_devices": [
+    "X1"
+   ],
+   "center": [
+    579,
+    193
+   ],
+   "note": "-GmP transconductor trapezoid, net2 -> Vo, pointing right"
+  }
+ ],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "Vin",
+   "side": "left",
+   "anchor": [
+    23,
+    194
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "Vo",
+   "side": "right",
+   "anchor": [
+    821,
+    194
+   ],
+   "drawn_as": "pin_stub"
+  }
+ ],
+ "rails": [
+  {
+   "net": "0",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     247,
+     300
+    ],
+    [
+     475,
+     305
+    ],
+    [
+     744,
+     310
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "0",
+   "style": "split_wire_and_labels",
+   "note": "three ground symbols under the R1/C1, R2/C2 and RO/CO pairs; no text"
+  },
+  {
+   "net": "Vin",
+   "style": "wire_and_label"
+  },
+  {
+   "net": "Vo",
+   "style": "wire_and_label"
+  },
+  {
+   "net": "net1",
+   "style": "wire",
+   "note": "node between Gm1 and Gm2 (junctions x~247, 275, 300); riser x~300 to the CC top line y~60"
+  },
+  {
+   "net": "net2",
+   "style": "wire",
+   "note": "node between Gm2 and -GmP (junctions x~475, 502); riser x~475 to the CP line y~117"
+  }
+ ],
+ "symmetry": [],
+ "rows": [
+  [
+   "X3",
+   "X2",
+   "X1"
+  ],
+  [
+   "R3",
+   "C3",
+   "R2",
+   "C2",
+   "R1",
+   "C1"
+  ]
+ ],
+ "columns": [
+  [
+   "C4",
+   "C5",
+   "X1"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "three transconductor stages",
+   "devices": [
+    "X3",
+    "X2",
+    "X1"
+   ]
+  },
+  {
+   "name": "stage-1 load",
+   "devices": [
+    "R3",
+    "C3"
+   ]
+  },
+  {
+   "name": "stage-2 load",
+   "devices": [
+    "R2",
+    "C2"
+   ]
+  },
+  {
+   "name": "output load",
+   "devices": [
+    "R1",
+    "C1"
+   ]
+  },
+  {
+   "name": "nested Miller compensation",
+   "devices": [
+    "C4",
+    "C5"
+   ]
+  }
+ ],
+ "signal_flow": "Left-to-right three-stage Gm chain: Vin at the left through +Gm1, +Gm2 and -GmP to Vo at the right; each stage output has a parallel R||C to ground below the signal line; compensation caps CC (net1-Vo) and CP (net2-Vo) are drawn above, feeding back from the output.",
+ "topology_differences": "No connectivity mismatch. The transconductors are black-box AMP1 instances (no AMP1 definition in input.sp; names also checked manually against input.sp: X1-X3, R1-R3, C1-C5). Drawn labels differ from netlist names: R1/C1 (stage 1) = R3/C3, RO/CO = R1/C1, CC = C4, CP = C5; R2/C2 equal.",
+ "confidence_notes": "Mapping by connectivity: X3 = +Gm1 (Vin->net1), X2 = +Gm2 (net1->net2), X1 = -GmP (net2->Vo). AMP1 pin order assumed (input, output), consistent with the left-to-right chain. Transconductors recorded as subckt devices plus single-device abstract symbols of kind opamp (transconductor trapezoids)."
+}

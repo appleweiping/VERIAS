@@ -1,0 +1,327 @@
+{
+ "circuit": "amsb_medium_832",
+ "image": "reference.png",
+ "image_px": [
+  1416,
+  936
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "RL1",
+   "netlist_name": "RL1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    355,
+    245
+   ],
+   "bbox": [
+    340,
+    215,
+    375,
+    280
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "RL2",
+   "netlist_name": "RL2",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    540,
+    145
+   ],
+   "bbox": [
+    525,
+    110,
+    555,
+    180
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "RL5",
+   "netlist_name": "RL5",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    905,
+    145
+   ],
+   "bbox": [
+    890,
+    110,
+    920,
+    180
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "Q1",
+   "netlist_name": "Q1",
+   "netlist_kind": "npn",
+   "glyph": "bjt",
+   "absorbed_into": null,
+   "center": [
+    560,
+    340
+   ],
+   "bbox": [
+    536,
+    280,
+    590,
+    400
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "Q2",
+   "netlist_name": "Q2",
+   "netlist_kind": "npn",
+   "glyph": "bjt",
+   "absorbed_into": null,
+   "center": [
+    880,
+    490
+   ],
+   "bbox": [
+    856,
+    430,
+    908,
+    550
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "Q3",
+   "netlist_name": "Q3",
+   "netlist_kind": "npn",
+   "glyph": "bjt",
+   "absorbed_into": null,
+   "center": [
+    1118,
+    237
+   ],
+   "bbox": [
+    1092,
+    180,
+    1146,
+    295
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    322,
+    555
+   ],
+   "bbox": [
+    290,
+    500,
+    357,
+    600
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "M2",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    875,
+    686
+   ],
+   "bbox": [
+    843,
+    640,
+    908,
+    735
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "RL3",
+   "netlist_name": "RL3",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    1143,
+    655
+   ],
+   "bbox": [
+    1128,
+    620,
+    1160,
+    690
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "RL4",
+   "netlist_name": "RL4",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    590,
+    828
+   ],
+   "bbox": [
+    555,
+    815,
+    625,
+    842
+   ],
+   "gate_side": null,
+   "source_toward": null
+  }
+ ],
+ "abstract_symbols": [],
+ "ports": [
+  {
+   "net": "VIN",
+   "side": "left",
+   "anchor": [
+    125,
+    553
+   ],
+   "drawn_as": "pin_stub",
+   "drawn_label": "vi +",
+   "note": "open-circle '+' terminal; the '-' terminal below goes to a ground symbol"
+  },
+  {
+   "net": "VOUT",
+   "side": "right",
+   "anchor": [
+    1355,
+    553
+   ],
+   "drawn_as": "pin_stub",
+   "drawn_label": "vo +"
+  },
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    735,
+    30
+   ],
+   "drawn_as": "none",
+   "drawn_label": "5 V (top bar)"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    355,
+    655
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "drawn_as": "bar_with_text",
+   "positions": [
+    [
+     735,
+     60
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "VSS",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     355,
+     655
+    ],
+    [
+     905,
+     790
+    ],
+    [
+     1143,
+     750
+    ],
+    [
+     125,
+     775
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD",
+   "style": "wire",
+   "note": "one top bar y~60 labelled '5 V'"
+  },
+  {
+   "net": "VSS",
+   "style": "split_wire_and_labels",
+   "note": "separate ground symbols under M1, M2, RL3 and the vi- terminal"
+  },
+  {
+   "net": "VIN",
+   "style": "wire"
+  },
+  {
+   "net": "VOUT",
+   "style": "wire"
+  },
+  {
+   "net": "net7",
+   "style": "wire"
+  },
+  {
+   "net": "net8",
+   "style": "wire"
+  },
+  {
+   "net": "net16",
+   "style": "wire"
+  },
+  {
+   "net": "net17",
+   "style": "wire"
+  }
+ ],
+ "symmetry": [],
+ "groups": [],
+ "signal_flow": "BiCMOS amplifier: input vi enters from the left into M1 (common source) with cascode Q1 and load RL2; Q3 emitter follower on the right drives the output vo at the right edge; bias string RL5-Q2-M2 in the middle; feedback RL4 (30k) runs along the bottom from vo back to the input; 5 V rail on top, grounds at the bottom.",
+ "topology_differences": [
+  "Names match (AMSbench relabelled the netlist to the book figure).",
+  "The input is a terminal pair vi (+/-) with the '-' terminal on a ground symbol; no source device. Device size texts (300/1, 20/1) and resistor values are annotations.",
+  "Bulk terminals not drawn. No connectivity mismatch."
+ ],
+ "confidence_notes": [
+  "Centres estimated on a 50 px grid; accuracy about +/-5 px. No uncertain mapping."
+ ]
+}

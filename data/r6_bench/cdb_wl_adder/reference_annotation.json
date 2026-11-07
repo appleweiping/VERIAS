@@ -1,0 +1,369 @@
+{
+ "circuit": "cdb_wl_adder",
+ "image": "reference.png",
+ "image_px": [
+  912,
+  958
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "MP1",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    472,
+    365
+   ],
+   "bbox": [
+    454,
+    345,
+    490,
+    384
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MP0",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    472,
+    445
+   ],
+   "bbox": [
+    454,
+    426,
+    490,
+    465
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    472,
+    555
+   ],
+   "bbox": [
+    454,
+    538,
+    490,
+    576
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    472,
+    635
+   ],
+   "bbox": [
+    454,
+    618,
+    490,
+    657
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    414,
+    295
+   ],
+   "bbox": [
+    405,
+    265,
+    425,
+    325
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "C1",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    352,
+    445
+   ],
+   "bbox": [
+    325,
+    435,
+    385,
+    455
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "C0",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    352,
+    555
+   ],
+   "bbox": [
+    325,
+    545,
+    385,
+    565
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "R0",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    414,
+    693
+   ],
+   "bbox": [
+    405,
+    665,
+    425,
+    725
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "R2",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    595,
+    375
+   ],
+   "bbox": [
+    585,
+    345,
+    605,
+    405
+   ],
+   "gate_side": null,
+   "source_toward": null
+  }
+ ],
+ "abstract_symbols": [],
+ "ports": [
+  {
+   "net": "vbp",
+   "side": "top",
+   "anchor": [
+    415,
+    152
+   ],
+   "drawn_as": "pin_stub",
+   "drawn_label": "vb_pfet_adder"
+  },
+  {
+   "net": "vps",
+   "side": "top",
+   "anchor": [
+    484,
+    272
+   ],
+   "drawn_as": "pin_stub",
+   "drawn_label": "vps"
+  },
+  {
+   "net": "vin",
+   "side": "left",
+   "anchor": [
+    190,
+    506
+   ],
+   "drawn_as": "pin_stub",
+   "drawn_label": "vin_adder"
+  },
+  {
+   "net": "vout",
+   "side": "right",
+   "anchor": [
+    775,
+    506
+   ],
+   "drawn_as": "pin_stub",
+   "drawn_label": "vout_adder"
+  },
+  {
+   "net": "vout",
+   "side": "interior",
+   "anchor": [
+    515,
+    494
+   ],
+   "drawn_as": "text_label",
+   "drawn_label": "vout"
+  },
+  {
+   "net": "vgnd",
+   "side": "bottom",
+   "anchor": [
+    477,
+    740
+   ],
+   "drawn_as": "pin_stub",
+   "drawn_label": "vgnd",
+   "note": "pin glyph x~474-494 directly under the stack source lead (x~484); anchor taken on its left half so the side reads as below the stack"
+  },
+  {
+   "net": "vbn",
+   "side": "bottom",
+   "anchor": [
+    415,
+    818
+   ],
+   "drawn_as": "pin_stub",
+   "drawn_label": "vb_nfet_adder"
+  }
+ ],
+ "rails": [
+  {
+   "net": "vps",
+   "drawn_as": "pin",
+   "positions": [
+    [
+     484,
+     272
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "vgnd",
+   "drawn_as": "pin",
+   "positions": [
+    [
+     484,
+     738
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "vps",
+   "style": "wire"
+  },
+  {
+   "net": "vgnd",
+   "style": "wire"
+  },
+  {
+   "net": "vin",
+   "style": "wire"
+  },
+  {
+   "net": "vbn",
+   "style": "wire"
+  },
+  {
+   "net": "vbp",
+   "style": "wire"
+  },
+  {
+   "net": "n1",
+   "style": "wire"
+  },
+  {
+   "net": "n2",
+   "style": "wire"
+  },
+  {
+   "net": "n3",
+   "style": "wire"
+  },
+  {
+   "net": "n4",
+   "style": "wire"
+  },
+  {
+   "net": "vout",
+   "style": "wire_and_label",
+   "note": "horizontal wire y~506 from the stack midpoint to the right pin, text 'vout' on it"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "horizontal",
+   "coord": 500,
+   "pairs": [
+    [
+     "MP0",
+     "MN0"
+    ],
+    [
+     "MP1",
+     "MN1"
+    ],
+    [
+     "C1",
+     "C0"
+    ],
+    [
+     "R1",
+     "R0"
+    ]
+   ],
+   "self_symmetric": []
+  }
+ ],
+ "groups": [],
+ "signal_flow": "Cadence schematic of an inverter-based summing amplifier: vin enters on the left and splits into two AC coupling caps (upper to the PMOS gates, lower to the NMOS gates); the PMOS pair stacks above the output node and the NMOS pair below, drawn mirror-symmetric about the vout wire y~506; bias resistors run to vb_pfet_adder (top pin) and vb_nfet_adder (bottom pin); vps top, vgnd bottom; vout leaves to the right with R2 (vps-vout) on the right.",
+ "topology_differences": [
+  "A load capacitor between vout and vgnd is drawn at (595,593) on the right; it is not in the netlist (adder.sp).",
+  "Pin names differ: vin_adder/vout_adder/vb_nfet_adder/vb_pfet_adder = vin/vout/vbn/vbp; vps/vgnd match.",
+  "Bulk terminals not drawn (3-terminal symbols). Devices are unlabelled in the drawing."
+ ],
+ "confidence_notes": [
+  "Device mapping by topology: upper PMOS (source on vps) = MP1, lower PMOS (drain vout) = MP0, upper NMOS (drain vout) = MN0, lower NMOS (source vgnd) = MN1; upper cap = C1 (to n3, PMOS gates), lower cap = C0 (to n1, NMOS gates); top resistor = R1 (vbp), bottom resistor = R0 (vbn); right resistor = R2. Unambiguous."
+ ],
+ "external_elements": [
+  {
+   "kind": "capacitor",
+   "net": "vout-vgnd",
+   "center": [
+    595,
+    593
+   ],
+   "note": "drawn load cap, not in the netlist"
+  }
+ ]
+}

@@ -1,0 +1,123 @@
+{
+ "pair_id": "cdb_lfa_comparator_not_clocked",
+ "dataset": "align",
+ "license": "BSD-3-Clause (ALIGN-public, commit 8d3cc2e)",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "data/align_pairs/cdb_lfa_comparator_not_clocked/Netlist",
+   "sha256": "917e037c8c5f9f4ac7150ece0407b880836a2aeea03a73205fee0709f8adb93b",
+   "upstream": "CircuitsDatabase/Sized_Netlists/Low_frequency_analog/Comparator_not_clocked/Netlist"
+  },
+  {
+   "role": "reference_image",
+   "path": "data/align_pairs/cdb_lfa_comparator_not_clocked/Schematic.png",
+   "sha256": "b5b68ca138ba536bf5a0995ded21d11bd5ab40fe86ec0138c4b597164cd888d0",
+   "upstream": "CircuitsDatabase/Sized_Netlists/Low_frequency_analog/Comparator_not_clocked/Schematic.png"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "8efad4e8cd565b06c00dda4df0ac5b8c6a313fc112368792bbc3cbbca10e31e9",
+  "top_cell": "c_23Dec_2017_comparator_symbol",
+  "ports": [
+   "Vdd",
+   "cgnd",
+   "Vp",
+   "Vn",
+   "Vout"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "ecec601f6fe1715b56b63cbaf63497e0a77db2e58046d5f5a71e5fb4b4d5308f",
+   "width": 2346,
+   "height": 1296,
+   "scale": 1.0,
+   "bytes": 277150,
+   "source_size": [
+    2346,
+    1296
+   ]
+  }
+ },
+ "n_devices_flat": 22,
+ "n_devices_flat_by_kind": {
+  "mos": 22
+ },
+ "n_transistors_passives_flat": 22,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top-level DUT elements wrapped as .subckt c_23Dec_2017_comparator_symbol (source design cell name, or the file stem when the header gives none; a leading digit gets the prefix c_) with ports Vdd cgnd Vp Vn Vout",
+  "global declaration(s) dropped: 0 (node 0 is global in SPICE)",
+  "dropped 8 comment line(s) (generator headers and commented-out lines)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "5b1c4ff29c5548ef6144c07d7083005d",
+ "category": "comparator",
+ "family_id": "align_comp_nclk",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "partial",
+ "names_match_note": "partial: M0-M21, net names and Vp/Vn/Vout/cgnd match; the supply pin is drawn as cVdd (netlist Vdd); models drawn as nmos_rf/pmos_rf/pch",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes",
+ "parse_ok_flat": true,
+ "flat_device_count": 22,
+ "flat_kinds": {
+  "nmos": 13,
+  "pmos": 9
+ },
+ "flat_ports": [
+  "Vdd",
+  "cgnd",
+  "Vp",
+  "Vn",
+  "Vout"
+ ],
+ "flat_port_roles": {
+  "Vdd": "supply",
+  "cgnd": "signal",
+  "Vp": "signal",
+  "Vn": "signal",
+  "Vout": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "c_23Dec_2017_comparator_symbol",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "Vdd",
+   "cgnd",
+   "Vp",
+   "Vn",
+   "Vout"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 22
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "cdb_lfa_comparator_not_clocked"
+ ],
+ "split": "test"
+}

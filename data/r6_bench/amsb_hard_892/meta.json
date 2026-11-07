@@ -1,0 +1,153 @@
+{
+ "pair_id": "amsb_hard_892",
+ "dataset": "amsbench_topology",
+ "license": "none stated (AMSbench topology task; derived from AnalogGenie, MIT, figures research use only)",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/amsbench_topology/Topology Task/imgs/Hard/892.cir",
+   "sha256": "3caac2da9483a39e61f3f1fc5cdf2f76ea5257c11ba32b63fe9a9f5cf40eb911"
+  },
+  {
+   "role": "ports_via_analoggenie",
+   "path": "/home/user/ext_data/analoggenie/Dataset/892/Port892.txt",
+   "sha256": "03f28545edbdb1dcd9279276c15076aac726b0eafaf87e1a137691b27e9c9a2d"
+  },
+  {
+   "role": "analoggenie_netlist_for_port_map",
+   "path": "/home/user/ext_data/analoggenie/Dataset/892/892.cir",
+   "sha256": "b0b4883f8a232618c1496b1629ff251b7611f01935b27c45466b6cfe630a821e"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/amsbench_topology/Topology Task/imgs/Hard/Book892.png",
+   "sha256": "dec520a864d2aef91255b63e2278efd62b87b241e7c0221e52083379756f0370"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/892/Cadence892.png",
+   "sha256": "1f377c9fe7c3eec853e94b7064d2d384e8246794564f0ea6747351173e606328"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "6b022c4652bc7b156110737d3c6da8c68a8288fcd7a1acc70232cf77f56eab67",
+  "top_cell": "amsb_hard_892",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VB1",
+   "VB2"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "ed7b6cabc64385bcc0e60e0999a0154d75896d328f70d58e055d8301e2129627",
+   "width": 1058,
+   "height": 1006,
+   "scale": 1.0,
+   "bytes": 79877,
+   "source_size": [
+    1058,
+    1006
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "0521b9461a2d155aba68e5432153c3163800122cf8852b21813c887467806a21",
+   "width": 1335,
+   "height": 1711,
+   "scale": 1.0,
+   "bytes": 55532,
+   "source_size": [
+    1335,
+    1711
+   ]
+  }
+ },
+ "n_devices_flat": 22,
+ "n_devices_flat_by_kind": {
+  "bjt": 14,
+  "cap": 2,
+  "res": 6
+ },
+ "n_transistors_passives_flat": 22,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt amsb_hard_892; ports = AnalogGenie Port892.txt mapped to the AMSbench net names line by line (VDD->VDD, VSS->VSS, VB1->VB1, VB2->VB2)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "a0b6d37d858fdcbbc170157f9bb48c3b",
+ "category": "current_mirror",
+ "family_id": "fam00483",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "yes",
+ "names_match_note": "yes: AMSbench re-labelled the netlist to the Book figure (devices and pins)",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: ok)",
+ "candidates_review": {
+  "verdict": "ok",
+  "note": "NE5234 bias network"
+ },
+ "candidates_tier": "A",
+ "source_ref": "AnalogGenie id 892",
+ "subset": "recommended",
+ "parse_ok_flat": true,
+ "flat_device_count": 22,
+ "flat_kinds": {
+  "cap": 2,
+  "npn": 7,
+  "pnp": 7,
+  "res": 6
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VB1",
+  "VB2"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VB1": "signal",
+  "VB2": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "amsb_hard_892",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VB1",
+   "VB2"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 22
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "amsb_hard_892"
+ ],
+ "split": "test"
+}

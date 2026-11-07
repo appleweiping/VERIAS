@@ -1,0 +1,679 @@
+{
+ "circuit": "ag_642",
+ "image": "reference.png",
+ "image_px": [
+  1506,
+  1640
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "Q18",
+   "netlist_name": "M0",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    980.0,
+    173.0
+   ],
+   "bbox": [
+    954.0,
+    139.0,
+    1006.0,
+    207.0
+   ],
+   "gate_side": "right",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M3",
+   "netlist_name": "M2",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    402.0,
+    430.0
+   ],
+   "bbox": [
+    376.0,
+    396.0,
+    428.0,
+    464.0
+   ],
+   "gate_side": "right",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M4",
+   "netlist_name": "M1",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    560.0,
+    430.0
+   ],
+   "bbox": [
+    534.0,
+    396.0,
+    586.0,
+    464.0
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M9",
+   "netlist_name": "M3",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    798.0,
+    430.0
+   ],
+   "bbox": [
+    772.0,
+    396.0,
+    824.0,
+    464.0
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M11",
+   "netlist_name": "M4",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    933.0,
+    590.0
+   ],
+   "bbox": [
+    907.0,
+    556.0,
+    959.0,
+    624.0
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M9",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    356.0,
+    718.0
+   ],
+   "bbox": [
+    330.0,
+    684.0,
+    382.0,
+    752.0
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "M10",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    608.0,
+    718.0
+   ],
+   "bbox": [
+    582.0,
+    684.0,
+    634.0,
+    752.0
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M5",
+   "netlist_name": "M7",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    356.0,
+    1040.0
+   ],
+   "bbox": [
+    330.0,
+    1006.0,
+    382.0,
+    1074.0
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M6",
+   "netlist_name": "M8",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    608.0,
+    1040.0
+   ],
+   "bbox": [
+    582.0,
+    1006.0,
+    634.0,
+    1074.0
+   ],
+   "gate_side": "right",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M7",
+   "netlist_name": "M11",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    405.0,
+    1330.0
+   ],
+   "bbox": [
+    379.0,
+    1296.0,
+    431.0,
+    1364.0
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M8",
+   "netlist_name": "M12",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    558.0,
+    1330.0
+   ],
+   "bbox": [
+    532.0,
+    1296.0,
+    584.0,
+    1364.0
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M10",
+   "netlist_name": "M13",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    798.0,
+    1232.0
+   ],
+   "bbox": [
+    772.0,
+    1198.0,
+    824.0,
+    1266.0
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M12",
+   "netlist_name": "M5",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    933.0,
+    800.0
+   ],
+   "bbox": [
+    907.0,
+    766.0,
+    959.0,
+    834.0
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M13",
+   "netlist_name": "M14",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    933.0,
+    1232.0
+   ],
+   "bbox": [
+    907.0,
+    1198.0,
+    959.0,
+    1266.0
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M14",
+   "netlist_name": "M6",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    1100.0,
+    800.0
+   ],
+   "bbox": [
+    1074.0,
+    766.0,
+    1126.0,
+    834.0
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M15",
+   "netlist_name": "M15",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    1100.0,
+    1232.0
+   ],
+   "bbox": [
+    1074.0,
+    1198.0,
+    1126.0,
+    1266.0
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M16",
+   "netlist_name": "M17",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    1237.0,
+    910.0
+   ],
+   "bbox": [
+    1211.0,
+    876.0,
+    1263.0,
+    944.0
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M17",
+   "netlist_name": "M16",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    1237.0,
+    1200.0
+   ],
+   "bbox": [
+    1211.0,
+    1166.0,
+    1263.0,
+    1234.0
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "R4 130k",
+   "netlist_name": "R2",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    480.0,
+    892.0
+   ],
+   "bbox": [
+    471.0,
+    855.0,
+    490.0,
+    928.0
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "orientation": "vertical"
+  },
+  {
+   "drawn_name": "Rext 1Meg",
+   "netlist_name": "R0",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    108.0,
+    450.0
+   ],
+   "bbox": [
+    99.0,
+    405.0,
+    118.0,
+    495.0
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "orientation": "vertical"
+  },
+  {
+   "drawn_name": "R1 20k",
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    245.0,
+    1305.0
+   ],
+   "bbox": [
+    236.0,
+    1280.0,
+    254.0,
+    1345.0
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "orientation": "vertical"
+  },
+  {
+   "drawn_name": "Cext 330n",
+   "netlist_name": "C0",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    108.0,
+    1262.0
+   ],
+   "bbox": [
+    82.0,
+    1250.0,
+    134.0,
+    1275.0
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "orientation": "vertical"
+  },
+  {
+   "drawn_name": "LED",
+   "netlist_name": "D0",
+   "netlist_kind": "diode",
+   "glyph": "diode",
+   "absorbed_into": null,
+   "center": [
+    1262.0,
+    525.0
+   ],
+   "bbox": [
+    1237.0,
+    514.0,
+    1287.0,
+    538.0
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "orientation": "vertical",
+   "note": "LED, anode up to +3.3V, cathode down to the LED output node"
+  }
+ ],
+ "abstract_symbols": [],
+ "ports": [
+  {
+   "net": "VDD",
+   "side": "right",
+   "anchor": [
+    1380.0,
+    77.0
+   ],
+   "drawn_as": "pin_stub",
+   "label": "+3.3V"
+  },
+  {
+   "net": "VCONT1",
+   "side": "right",
+   "anchor": [
+    1110.0,
+    175.0
+   ],
+   "drawn_as": "pin_stub",
+   "label": "Enable"
+  },
+  {
+   "net": "VOUT1",
+   "side": "right",
+   "anchor": [
+    1312.0,
+    783.0
+   ],
+   "drawn_as": "pin_stub",
+   "label": "LED"
+  },
+  {
+   "net": "net3",
+   "side": "interior",
+   "anchor": [
+    177.0,
+    832.0
+   ],
+   "drawn_as": "text_label",
+   "label": "RC",
+   "drawn_terminal": true,
+   "note": "labelled pin box on the internal RC node (net3 is not a netlist port)"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    700.0,
+    1520.0
+   ],
+   "drawn_as": "none",
+   "note": "per-column ground symbols (9) along y~1520 plus one under R4"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "drawn_as": "rail_line+pin",
+   "positions": [
+    [
+     700,
+     77
+    ],
+    [
+     1380,
+     77
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "VSS",
+   "drawn_as": "ground_symbols",
+   "positions": [
+    [
+     108,
+     1520
+    ],
+    [
+     380,
+     1520
+    ],
+    [
+     583,
+     1520
+    ],
+    [
+     821,
+     1520
+    ],
+    [
+     957,
+     1520
+    ],
+    [
+     1125,
+     1520
+    ],
+    [
+     1262,
+     1520
+    ],
+    [
+     549,
+     945
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VSS",
+   "style": "label_only",
+   "note": "separate ground symbols, no common rail"
+  },
+  {
+   "net": "net54",
+   "style": "wire",
+   "note": "switched internal supply rail y~335 (x 380-1125) below Q18"
+  },
+  {
+   "net": "net3",
+   "style": "wire_and_label",
+   "note": "RC node: Rext/Cext column x~108 joined at y~880 to x~245 (M1/M5 gates, R1); pin 'RC'"
+  },
+  {
+   "net": "net19",
+   "style": "wire",
+   "note": "M17(book) drain -> x~1328 down to y~1615, left to x~245, up to R1"
+  },
+  {
+   "net": "net31",
+   "style": "wire",
+   "note": "x~888 / y~975 / x~1125 bus linking the latch and output-driver gates"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 482,
+   "pairs": [
+    [
+     "M9",
+     "M10"
+    ],
+    [
+     "M7",
+     "M8"
+    ],
+    [
+     "M2",
+     "M1"
+    ],
+    [
+     "M11",
+     "M12"
+    ]
+   ]
+  }
+ ],
+ "groups": [
+  {
+   "name": "enable switch",
+   "devices": [
+    "M0"
+   ]
+  },
+  {
+   "name": "PMOS mirror loads",
+   "devices": [
+    "M2",
+    "M1",
+    "M3",
+    "M4"
+   ]
+  },
+  {
+   "name": "comparator input pairs",
+   "devices": [
+    "M9",
+    "M10",
+    "R2",
+    "M7",
+    "M8"
+   ]
+  },
+  {
+   "name": "NMOS mirror",
+   "devices": [
+    "M11",
+    "M12",
+    "M13"
+   ]
+  },
+  {
+   "name": "latch",
+   "devices": [
+    "M5",
+    "M14",
+    "M6",
+    "M15"
+   ]
+  },
+  {
+   "name": "output drivers",
+   "devices": [
+    "M17",
+    "M16",
+    "D0"
+   ]
+  },
+  {
+   "name": "RC timing network",
+   "devices": [
+    "R0",
+    "C0",
+    "R1"
+   ]
+  }
+ ],
+ "signal_flow": "LTspice relaxation-oscillator LED driver: RC timing network in the left column, two mirrored comparator stages (NMOS pair top, PMOS pair bottom) with mirror loads in the centre, latch and NMOS mirror right-centre, output drivers and LED in the right column; +3.3V rail on top with Enable switch Q18, grounds at the bottom.",
+ "topology_differences": "None in connectivity. Bulk terminals drawn (LTspice 4-pin symbols; NMOS M1/M2 bulks joined to a ground under R4). The 'RC' pin labels the internal net net3.",
+ "confidence_notes": "Book -> netlist (from the Cadence redraw, verified by connectivity): Q18->M0, M3->M2, M4->M1, M9->M3, M11->M4, M1->M9, M2->M10, M5->M7, M6->M8, M7->M11, M8->M12, M10->M13, M12->M5, M13->M14, M14->M6, M15->M15, M16->M17 (drain = LED node VOUT1), M17->M16 (drain net19 -> R1), R4->R2, Rext->R0, R1->R1, Cext->C0, LED->D0. Note the book M16/M17 labels are swapped relative to the netlist indices."
+}

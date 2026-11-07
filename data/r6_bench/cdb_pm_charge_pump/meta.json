@@ -1,0 +1,119 @@
+{
+ "pair_id": "cdb_pm_charge_pump",
+ "dataset": "align",
+ "license": "BSD-3-Clause (ALIGN-public, commit 8d3cc2e)",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "data/align_pairs/cdb_pm_charge_pump/Netlist",
+   "sha256": "8320abfea2feb2574c29c19a07ddbf72083c73025f79c512ad67f5670bad0dc7",
+   "upstream": "CircuitsDatabase/Sized_Netlists/Power_management/Charge_pump/Netlist"
+  },
+  {
+   "role": "reference_image",
+   "path": "data/align_pairs/cdb_pm_charge_pump/Schematic.PNG",
+   "sha256": "b0f0abbfc19e65e0c20e51d62ce5aa04199f2b710513aff2a1866fbd8d00e132",
+   "upstream": "CircuitsDatabase/Sized_Netlists/Power_management/Charge_pump/Schematic.PNG"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "3b2d37f125a61e2e891b6d85f6b8d72ca37b408f14925329ffc631e344b0561e",
+  "top_cell": "ChargePump",
+  "ports": [
+   "VDD",
+   "GND",
+   "PU",
+   "PD",
+   "VCTL"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "82f70e37d0ba22a02525560d58455b1b36ae5f08e93139b3fbb649714312e803",
+   "width": 831,
+   "height": 420,
+   "scale": 1.0,
+   "bytes": 122524,
+   "source_size": [
+    831,
+    420
+   ]
+  }
+ },
+ "n_devices_flat": 35,
+ "n_devices_flat_by_kind": {
+  "mos": 30,
+  "rcl_model": 5
+ },
+ "n_transistors_passives_flat": 35,
+ "complexity": "complex",
+ "hierarchical": true,
+ "cells": [
+  "NAND",
+  "INV1x",
+  "NOR"
+ ],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [
+  {
+   "statement": "C3 VDD VSTEPD mimcap lt=5u wt=5u mimflag=3 mf=1 mismatchflag=0",
+   "reason": "R/C with a model name that has no .model card and no value parameter"
+  },
+  {
+   "statement": "C1 GND VSTEPU mimcap lt=5u wt=5u mimflag=3 mf=1 mismatchflag=0",
+   "reason": "R/C with a model name that has no .model card and no value parameter"
+  },
+  {
+   "statement": "C4 GND net058 mimcap lt=5u wt=5u mimflag=3 mf=1 mismatchflag=0",
+   "reason": "R/C with a model name that has no .model card and no value parameter"
+  },
+  {
+   "statement": "C5 VDD net027 mimcap lt=5u wt=5u mimflag=3 mf=1 mismatchflag=0",
+   "reason": "R/C with a model name that has no .model card and no value parameter"
+  },
+  {
+   "statement": "C0 GND VCTL mimcap lt=40u wt=40u mimflag=3 mf=1 mismatchflag=0",
+   "reason": "R/C with a model name that has no .model card and no value parameter"
+  }
+ ],
+ "renames": {
+  "I0": "XI0",
+  "I11": "XI11",
+  "I1": "XI1",
+  "I10": "XI10"
+ },
+ "removed_elements": [],
+ "conversion_notes": [
+  "top-level DUT elements wrapped as .subckt ChargePump (source design cell name, or the file stem when the header gives none; a leading digit gets the prefix c_) with ports VDD GND PU PD VCTL",
+  "global declaration(s) dropped: 0 (node 0 is global in SPICE)",
+  "dropped 20 comment line(s) (generator headers and commented-out lines)",
+  "Spectre syntax translated: subckt/ends -> .subckt/.ends; 'name (nodes) master params' -> 'name nodes master params'",
+  "instance renames required by SPICE element letters: I0->XI0, I11->XI11, I1->XI1, I10->XI10"
+ ],
+ "topo_hash": "ab615ca54028ae767e03c190b04a5891",
+ "category": "power_management",
+ "family_id": "align_cp",
+ "drawing_abstractions": [
+  "NAND gate symbol",
+  "NOR gate symbol",
+  "inverter symbols"
+ ],
+ "names_match_drawing": "yes",
+ "names_match_note": "yes: M0-M19, C0-C5, I0/I1/I10/I11, VSTEPU/VSTEPD/PUB/PDB/VPULSEU/VPULSED and pins match",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes",
+ "parse_ok_flat": false,
+ "flat_error": "UnsupportedNetlistError: 5 unsupported statement(s) in /home/user/Netlist2Schematic/data/r6_bench/cdb_pm_charge_pump/input.sp:\n  /home/user/Netlist2Schematic/data/r6_bench/cdb_pm_charge_pump/input.sp:35: C3: 'mimcap' is neither a value, a defined parameter nor a defined .model (n+ n- [value|mname] [params]): C3 VDD VSTEPD mimcap lt=5u wt=5u mimflag=3 mf=1 mismatchflag=0\n  /home/user/Netlist2Schematic/data/r6_bench/cdb_pm_charge_pump/input.sp:36: C1: 'mimcap' is neither a value, a defined parameter nor a defined .model (n+ n- [value|mname] [params]): C1 GND VSTEPU mimcap lt=5u wt=5u mimflag=3 mf=1 mismatchflag=0\n  /home/user/Netlist2Schematic/data/r6_bench/cdb_pm_charge_pump/input.sp:37: C4: 'mimcap' is neither a value, a defined parameter nor a defined .model (n+ n- [value|mname] [params]): C4 GND net058 mimcap lt=5u wt=5u mimflag=3 mf=1 mismatchflag=0\n  /home/user/Netlist2Schematic/data/r6_bench/cdb_pm_charge_pump/input.sp:38: C5: 'mimcap' is neither a value, a defined parameter nor a defined .model (n+ n- [value|mname] [params]): C5 VDD net027 mimcap lt=5u wt=5u mimflag=3 mf=1 mismatchflag=0\n  /home/user/Netlist2Schematic/data/r6_bench/cdb_pm_charge_pump/input.sp:39: C0: 'mimcap' is neither a value, a defined parameter nor a defined .model (n+ n- [value|mname] [params]): C0 GND VCTL mimcap lt=40u wt=40u mimflag=3 mf=1 mismatchflag=0",
+ "parse_ok_flat_allow_blackbox": false,
+ "parse_ok_hier": false,
+ "hier_error": "UnsupportedNetlistError: 5 unsupported statement(s) in <input>:\n  <input>:35: C3: 'mimcap' is neither a value, a defined parameter nor a defined .model (n+ n- [value|mname] [params]): C3 VDD VSTEPD mimcap lt=5u wt=5u mimflag=3 mf=1 mismatchflag=0\n  <input>:36: C1: 'mimcap' is neither a value, a defined parameter nor a defined .model (n+ n- [value|mname] [params]): C1 GND VSTEPU mimcap lt=5u wt=5u mimflag=3 mf=1 mismatchflag=0\n  <input>:37: C4: 'mimcap' is neither a value, a defined parameter nor a defined .model (n+ n- [value|mname] [params]): C4 GND net058 mimcap lt=5u wt=5u mimflag=3 mf=1 mismatchflag=0\n  <input>:38: C5: 'mimcap' is neither a value, a defined parameter nor a defined .model (n+ n- [value|mname] [params]): C5 VDD net027 mimcap lt=5u wt=5u mimflag=3 mf=1 mismatchflag=0\n  <input>:39: C0: 'mimcap' is neither a value, a defined parameter nor a defined .model (n+ n- [value|mname] [params]): C0 GND VCTL mimcap lt=40u wt=40u mimflag=3 mf=1 mismatchflag=0",
+ "family_members": [
+  "cdb_pm_charge_pump"
+ ],
+ "split": "test"
+}

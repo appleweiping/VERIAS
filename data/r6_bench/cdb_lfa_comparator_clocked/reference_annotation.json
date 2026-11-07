@@ -1,0 +1,530 @@
+{
+ "circuit": "cdb_lfa_comparator_clocked",
+ "image": "reference.png",
+ "image_px": [
+  957,
+  433
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "M3",
+   "netlist_name": "M3",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    318,
+    80
+   ],
+   "bbox": [
+    296,
+    56,
+    340,
+    104
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M0",
+   "netlist_name": "M0",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    232,
+    162
+   ],
+   "bbox": [
+    210,
+    138,
+    254,
+    186
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M1",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    442,
+    162
+   ],
+   "bbox": [
+    420,
+    138,
+    464,
+    186
+   ],
+   "gate_side": "right",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M10",
+   "netlist_name": "M10",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    333,
+    188
+   ],
+   "bbox": [
+    302,
+    160,
+    364,
+    205
+   ],
+   "gate_side": "top",
+   "source_toward": "right"
+  },
+  {
+   "drawn_name": "M11",
+   "netlist_name": "M11",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    122,
+    245
+   ],
+   "bbox": [
+    100,
+    221,
+    144,
+    269
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M4",
+   "netlist_name": "M4",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    269,
+    245
+   ],
+   "bbox": [
+    247,
+    221,
+    291,
+    269
+   ],
+   "gate_side": "right",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "M2",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    406,
+    245
+   ],
+   "bbox": [
+    384,
+    221,
+    428,
+    269
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M12",
+   "netlist_name": "M12",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    555,
+    245
+   ],
+   "bbox": [
+    533,
+    221,
+    577,
+    269
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M8",
+   "netlist_name": "M8",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    210,
+    350
+   ],
+   "bbox": [
+    188,
+    326,
+    232,
+    374
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M7",
+   "netlist_name": "M7",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    297,
+    350
+   ],
+   "bbox": [
+    275,
+    326,
+    319,
+    374
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M6",
+   "netlist_name": "M6",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    380,
+    350
+   ],
+   "bbox": [
+    358,
+    326,
+    402,
+    374
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M9",
+   "netlist_name": "M9",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    470,
+    350
+   ],
+   "bbox": [
+    448,
+    326,
+    492,
+    374
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  }
+ ],
+ "abstract_symbols": [
+  {
+   "id": "I0",
+   "kind": "nor",
+   "netlist_devices": [
+    "XI0/M0",
+    "XI0/M1",
+    "XI0/M2",
+    "XI0/M3"
+   ],
+   "center": [
+    707,
+    153
+   ],
+   "bbox": [
+    650,
+    110,
+    760,
+    195
+   ],
+   "note": "NOR XI0: VIN1=OUTP (top input), VIN2=QB, VOUT=Q"
+  },
+  {
+   "id": "I1",
+   "kind": "nor",
+   "netlist_devices": [
+    "XI1/M0",
+    "XI1/M1",
+    "XI1/M2",
+    "XI1/M3"
+   ],
+   "center": [
+    707,
+    307
+   ],
+   "bbox": [
+    650,
+    262,
+    760,
+    352
+   ],
+   "note": "NOR XI1: VIN1=OUT (bottom input), VIN2=Q, VOUT=QB"
+  }
+ ],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "VDD",
+   "side": "left",
+   "anchor": [
+    60,
+    32
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "0",
+   "side": "left",
+   "anchor": [
+    60,
+    78
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "CLK",
+   "side": "left",
+   "anchor": [
+    60,
+    180
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VINP",
+   "side": "left",
+   "anchor": [
+    60,
+    218
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VINN",
+   "side": "left",
+   "anchor": [
+    60,
+    255
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "Q",
+   "side": "right",
+   "anchor": [
+    890,
+    153
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "QB",
+   "side": "right",
+   "anchor": [
+    890,
+    310
+   ],
+   "drawn_as": "pin_stub"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "summary": "top",
+   "drawn_as": "net labels VDD on each PMOS source/bulk; M3 source at the top"
+  },
+  {
+   "net": "0",
+   "summary": "bottom",
+   "drawn_as": "GND wire under the bottom latch row plus GND labels on M11/M12/M10 bulk"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "CLK",
+   "style": "label_only",
+   "note": "CLK text labels on M3, M10, M11, M12, M8, M9 gates; isolated CLK pin at the left"
+  },
+  {
+   "net": "VINP",
+   "style": "label_only",
+   "note": "label at the M0 gate + isolated pin"
+  },
+  {
+   "net": "VINN",
+   "style": "label_only",
+   "note": "label at the M1 gate + isolated pin"
+  },
+  {
+   "net": "VDD",
+   "style": "label_only"
+  },
+  {
+   "net": "0",
+   "style": "split_wire_and_labels",
+   "note": "GND wire along the bottom row, GND labels elsewhere (pin named GND)"
+  },
+  {
+   "net": "OUT",
+   "style": "split_wire_and_labels",
+   "note": "cross-coupled latch wires; OUT label also on the XI1 input"
+  },
+  {
+   "net": "OUTP",
+   "style": "split_wire_and_labels",
+   "note": "cross-coupled latch wires; OUTP label also on the XI0 input"
+  },
+  {
+   "net": "Q",
+   "style": "wire_and_label",
+   "note": "NOR I0 output wired to pin Q and cross-wired to the I1 input"
+  },
+  {
+   "net": "QB",
+   "style": "wire_and_label",
+   "note": "NOR I1 output wired to pin QB and cross-wired to the I0 input"
+  },
+  {
+   "net": "net023",
+   "style": "wire"
+  },
+  {
+   "net": "net020",
+   "style": "wire"
+  },
+  {
+   "net": "net021",
+   "style": "wire"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 337,
+   "pairs": [
+    [
+     "M0",
+     "M1"
+    ],
+    [
+     "M4",
+     "M2"
+    ],
+    [
+     "M11",
+     "M12"
+    ],
+    [
+     "M8",
+     "M9"
+    ],
+    [
+     "M7",
+     "M6"
+    ]
+   ]
+  }
+ ],
+ "rows": [
+  [
+   "M3"
+  ],
+  [
+   "M0",
+   "M1"
+  ],
+  [
+   "M10"
+  ],
+  [
+   "M11",
+   "M4",
+   "M2",
+   "M12"
+  ],
+  [
+   "M8",
+   "M7",
+   "M6",
+   "M9"
+  ]
+ ],
+ "columns": [
+  [
+   "M3",
+   "M10"
+  ],
+  [
+   "M0",
+   "M4"
+  ],
+  [
+   "M1",
+   "M2"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "input pair + clocked tail",
+   "devices": [
+    "M3",
+    "M0",
+    "M1",
+    "M10"
+   ]
+  },
+  {
+   "name": "PMOS cross-coupled latch",
+   "devices": [
+    "M4",
+    "M2"
+   ]
+  },
+  {
+   "name": "NMOS latch + clock resets",
+   "devices": [
+    "M8",
+    "M7",
+    "M6",
+    "M9",
+    "M11",
+    "M12"
+   ]
+  },
+  {
+   "name": "NOR SR latch",
+   "devices": [
+    "XI0/M0",
+    "XI0/M1",
+    "XI0/M2",
+    "XI0/M3",
+    "XI1/M0",
+    "XI1/M1",
+    "XI1/M2",
+    "XI1/M3"
+   ]
+  }
+ ],
+ "signal_flow": "PMOS-input clocked comparator: clocked PMOS tail M3 at the top, input pair M0/M1 below it, PMOS latch M4/M2 and NMOS latch M7/M6 with clock reset switches in a symmetric stack; OUT/OUTP feed a NOR SR latch on the right whose outputs exit to pins Q/QB at the right edge. Pins VDD/GND/CLK/VINP/VINN sit unwired at the left edge.",
+ "topology_differences": "Names match (I0/I1 = XI0/XI1). NOR gates drawn as gate symbols (absorbed). Ground net GND is node 0 in the flattened deck. No connectivity mismatch found.",
+ "confidence_notes": "NOR gates I0 (upper) and I1 (lower) are drawn mirror-symmetric about y~230. Centres from a 3x zoom with grid; NOR centres are glyph centres. Port pins at the left are unwired (connections by name)."
+}

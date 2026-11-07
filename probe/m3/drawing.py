@@ -47,6 +47,13 @@ def verify(ctx, sch, mode="strict"):
     from n2s.extract import extract
     from n2s.graph import equivalent
     text = to_drawio(sch)
+    if mode == "bbstrict":   # round 6: designs with black boxes - a drawn box reads back as 'subckt'
+        ext, _ = extract(read_drawio(text))
+        kinds = {d.name: d.kind for d in ctx.c.devices}
+        for d in ext.devices:
+            if d.kind == "subckt" and kinds.get(d.name) == "blackbox":
+                d.kind, d.blackbox = "blackbox", True
+        return bool(equivalent(ctx.c, ext, "strict")), text
     if mode == "verified":
         from n2s.config import profile
         from n2s.pipeline import evaluate

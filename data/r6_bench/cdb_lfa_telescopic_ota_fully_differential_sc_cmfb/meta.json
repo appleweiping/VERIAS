@@ -1,0 +1,176 @@
+{
+ "pair_id": "cdb_lfa_telescopic_ota_fully_differential_sc_cmfb",
+ "dataset": "align",
+ "license": "BSD-3-Clause (ALIGN-public, commit 8d3cc2e)",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "data/align_pairs/cdb_lfa_telescopic_ota_fully_differential_sc_cmfb/2019_04_10_fully_differential_telescopic_OTA_single_devices_testbench.sp",
+   "sha256": "7b510b0deb49dbca476b851817423c5d55ec4c01f20191f8c4e5fcd9b028c39b",
+   "upstream": "CircuitsDatabase/Sized_Netlists/Low_frequency_analog/Telescopic_OTA_fully_differential_SC_cmfb/2019_04_10_fully_differential_telescopic_OTA_single_devices_testbench.sp"
+  },
+  {
+   "role": "reference_image",
+   "path": "data/align_pairs/cdb_lfa_telescopic_ota_fully_differential_sc_cmfb/schematic.PNG",
+   "sha256": "d21fe9360e470c36e5f603750267d242e8aab7303f56ce444499f7ca370bc895",
+   "upstream": "CircuitsDatabase/Sized_Netlists/Low_frequency_analog/Telescopic_OTA_fully_differential_SC_cmfb/schematic.PNG"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "19bc4d7551d1718dd0164fd189a8e5881482bba696d71167cbd69568368c07f1",
+  "top_cell": "DC_converter_2018_11_09_telescopic_ota_schematic",
+  "ports": [
+   "vbiasnd",
+   "vbiasn",
+   "vbiasp1",
+   "vbiasp2",
+   "vinn",
+   "vinp",
+   "voutn",
+   "voutp",
+   "D1",
+   "vdd",
+   "vss"
+  ],
+  "globals": [
+   "vdd!"
+  ],
+  "unused_ports": [
+   "vdd",
+   "vss"
+  ]
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "2ca93471b16db1389806796dee807d50e9b620eea85e9dabb0faef129aa395c9",
+   "width": 1334,
+   "height": 1043,
+   "scale": 1.0,
+   "bytes": 46532,
+   "source_size": [
+    1334,
+    1043
+   ]
+  }
+ },
+ "n_devices_flat": 10,
+ "n_devices_flat_by_kind": {
+  "mos": 10
+ },
+ "n_transistors_passives_flat": 10,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [
+  "i5",
+  "xi0",
+  "xi3",
+  "v0",
+  "v11",
+  "v6",
+  "v5",
+  "v2",
+  "v1",
+  "v3",
+  "v4",
+  "v7",
+  "v8",
+  "v9",
+  "xi13"
+ ],
+ "conversion_notes": [
+  "removed top-level testbench elements: i5 xi0 xi3 v0 v11 v6 v5 v2 v1 v3 v4 v7 v8 v9 xi13",
+  "removed subckt definitions not used by the DUT: INVx1_75t_R INVx1_75t_R_21 DC_converter_2018_12_03_transmission_gate DC_converter_2018_11_09_NAND_gate_schematic DC_converter_2018_11_09_non_overlapping_clock_generator_schematic DC_converter_2018_11_09_cmfb_schematic",
+  "removed non-DUT statements (analyses/options/includes/measurements/simulator): .op, .option, .probe, .temp, .tran",
+  "dropped 36 comment line(s) (generator headers and commented-out lines)"
+ ],
+ "topo_hash": "6820434e16fb77b8aeec4bcfcafe555d",
+ "category": "amplifier",
+ "family_id": "align_tel",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "partial",
+ "names_match_note": "partial: same drawing as ex_telescopic_ota (M1-M10); netlist m0-m9; bias and I/O names match",
+ "drawing_mismatches": [
+  "netlist m4 (tail) gate is the port vbiasnd (SC-CMFB output in the testbench) and m5 is a diode on D1 alone; the drawing shows a mirror sharing one gate",
+  "ports vdd and vss are unused inside the subckt (it uses the global vdd! and 0), kept as written"
+ ],
+ "reference_shows_same_circuit": "partial: same OTA, but the tail-bias wiring differs (see drawing_mismatches)",
+ "parse_ok_flat": true,
+ "flat_device_count": 10,
+ "flat_kinds": {
+  "nmos": 6,
+  "pmos": 4
+ },
+ "flat_ports": [
+  "vbiasnd",
+  "vbiasn",
+  "vbiasp1",
+  "vbiasp2",
+  "vinn",
+  "vinp",
+  "voutn",
+  "voutp",
+  "D1",
+  "vdd",
+  "vss"
+ ],
+ "flat_port_roles": {
+  "vbiasnd": "signal",
+  "vbiasn": "signal",
+  "vbiasp1": "signal",
+  "vbiasp2": "signal",
+  "vinn": "signal",
+  "vinp": "signal",
+  "voutn": "signal",
+  "voutp": "signal",
+  "D1": "signal",
+  "vdd": "supply",
+  "vss": "ground"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "DC_converter_2018_11_09_telescopic_ota_schematic",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "vbiasnd",
+   "vbiasn",
+   "vbiasp1",
+   "vbiasp2",
+   "vinn",
+   "vinp",
+   "voutn",
+   "voutp",
+   "D1",
+   "vdd",
+   "vss"
+  ],
+  "global_nets": [
+   "0",
+   "vdd!"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 10
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "cdb_lfa_fully_differential_telescopic_ota",
+  "cdb_lfa_telescopic_ota_fully_differential",
+  "cdb_lfa_telescopic_ota_fully_differential_sc_cmfb",
+  "ex_telescopic_ota",
+  "ex_telescopic_ota_guard_ring"
+ ],
+ "split": "dev"
+}

@@ -33,8 +33,8 @@ class Draft:
 
 
 def _load(deck):
-    from run_align_deepseek import load_item
-    return load_item(Path(deck))
+    from .loader import load_deck
+    return load_deck(Path(deck))
 
 
 class Engine:
@@ -47,7 +47,9 @@ class Engine:
         self.cid = self.item.get("id") or self.deck.stem
         self.c = self.item["circuit"]                 # the source circuit (verification reference)
         self.seed = seed
-        self.hier = any(d.kind == "subckt" for d in self.c.devices)
+        from .loader import register_blackbox_symbols
+        register_blackbox_symbols(self.c)
+        self.hier = any(d.kind in ("subckt", "blackbox") for d in self.c.devices)
         if self.hier:
             # preserved hierarchy: definitions instantiated here are drawn as their own cells, not as cards
             for d in self.c.devices:
@@ -57,14 +59,15 @@ class Engine:
                         sd.drawn = True
         self.ctx = arrangement_context(self.item, seed_block=seed)
         self.cfg = replace(self.ctx.cfg, coaxial=False, label_port="keep", port_bar=True)
+        self.blackbox = any(d.kind == "blackbox" for d in self.c.devices)
         if self.hier:
             for d in self.ctx.c.devices:                 # cell symbols keep their orientation (inputs left)
-                if d.kind == "subckt" and d.name in self.ctx.infos:
+                if d.kind in ("subckt", "blackbox") and d.name in self.ctx.infos:
                     self.ctx.infos[d.name].flippable = False
             # the draw.io certificate does not model cell symbols: the engine's inner gate is the structural
             # connectivity check; the saved xschem file is checked by xschem + Netgen as for every drawing
-            self.cfg = replace(self.cfg, gate="strict")
-        self.gate = "strict" if self.hier else "verified"
+            self.cfg = replace(self.cfg, gate="bbstrict" if self.blackbox else "strict")
+        self.gate = ("bbstrict" if self.blackbox else "strict") if self.hier else "verified"
 
     # ------------------------------------------------------------------------------------------ rule search
     @property

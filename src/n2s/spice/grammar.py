@@ -484,6 +484,10 @@ def _parse_rcl(name, letter, rest, ctx, scope, nd) -> Element:
                 model = t
             elif has_vparam and model is None:
                 model = t
+            elif kv and model is None:
+                # round 6: a PDK passive model whose definition lives in a library the deck does not include
+                # ('C0 a b mimcap lt=40u wt=40u'): kept as the element's model name, never guessed away
+                model = t
             else:
                 raise GrammarError(f"{name}: {t.text!r} is neither a value, a defined parameter nor a defined "
                                    f".model (n+ n- [value|mname] [params])")

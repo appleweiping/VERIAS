@@ -1,0 +1,635 @@
+{
+ "circuit": "cdb_wl_linear_equalizer_2_switches",
+ "image": "reference.png",
+ "image_px": [
+  974,
+  1012
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    403,
+    178
+   ],
+   "bbox": [
+    395,
+    150,
+    412,
+    205
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "R0",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    793,
+    178
+   ],
+   "bbox": [
+    785,
+    150,
+    802,
+    205
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN00",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    390,
+    300
+   ],
+   "bbox": [
+    370,
+    275,
+    410,
+    325
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN01",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    390,
+    380
+   ],
+   "bbox": [
+    370,
+    355,
+    410,
+    405
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN02",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    803,
+    300
+   ],
+   "bbox": [
+    783,
+    275,
+    823,
+    325
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN03",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    803,
+    380
+   ],
+   "bbox": [
+    783,
+    355,
+    823,
+    405
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "Rs1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    447,
+    443
+   ],
+   "bbox": [
+    425,
+    435,
+    470,
+    452
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "Rs2",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    745,
+    443
+   ],
+   "bbox": [
+    722,
+    435,
+    770,
+    452
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN10",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    582,
+    432
+   ],
+   "bbox": [
+    505,
+    415,
+    660,
+    450
+   ],
+   "gate_side": "top",
+   "source_toward": null,
+   "note": "drawn as two series NMOS (x~525 and x~640) with gates tied to s0"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "Cs1",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    455,
+    610
+   ],
+   "bbox": [
+    445,
+    597,
+    465,
+    623
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "Cs2",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    742,
+    610
+   ],
+   "bbox": [
+    732,
+    597,
+    752,
+    623
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN11",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    582,
+    600
+   ],
+   "bbox": [
+    505,
+    583,
+    660,
+    618
+   ],
+   "gate_side": "top",
+   "source_toward": null,
+   "note": "drawn as two series NMOS (x~525 and x~640) with gates tied to s1"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN08",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    168,
+    700
+   ],
+   "bbox": [
+    148,
+    675,
+    188,
+    725
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN09",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    168,
+    785
+   ],
+   "bbox": [
+    148,
+    760,
+    188,
+    810
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN04",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    392,
+    708
+   ],
+   "bbox": [
+    372,
+    683,
+    412,
+    733
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN05",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    392,
+    790
+   ],
+   "bbox": [
+    372,
+    765,
+    412,
+    815
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN06",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    780,
+    705
+   ],
+   "bbox": [
+    760,
+    680,
+    800,
+    730
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN07",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    780,
+    790
+   ],
+   "bbox": [
+    760,
+    765,
+    800,
+    815
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "vps",
+   "side": "top",
+   "anchor": [
+    527,
+    65
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vout1",
+   "side": "left",
+   "anchor": [
+    338,
+    240
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vout2",
+   "side": "right",
+   "anchor": [
+    858,
+    240
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vin1",
+   "side": "left",
+   "anchor": [
+    318,
+    300
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vin2",
+   "side": "right",
+   "anchor": [
+    885,
+    300
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "s0",
+   "side": "interior",
+   "anchor": [
+    505,
+    390
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "s1",
+   "side": "interior",
+   "anchor": [
+    505,
+    567
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vmirror",
+   "side": "left",
+   "anchor": [
+    157,
+    555
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vgnd",
+   "side": "bottom",
+   "anchor": [
+    307,
+    945
+   ],
+   "drawn_as": "pin_stub"
+  }
+ ],
+ "rails": [
+  {
+   "net": "vps",
+   "summary": "top",
+   "drawn_as": "top wire y~100 with pin vps"
+  },
+  {
+   "net": "vgnd",
+   "summary": "bottom",
+   "drawn_as": "bottom wire y~903 with pin vgnd"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "vps",
+   "style": "wire"
+  },
+  {
+   "net": "vgnd",
+   "style": "wire"
+  },
+  {
+   "net": "vmirror",
+   "style": "wire"
+  },
+  {
+   "net": "vin1",
+   "style": "wire"
+  },
+  {
+   "net": "vin2",
+   "style": "wire"
+  },
+  {
+   "net": "s0",
+   "style": "wire"
+  },
+  {
+   "net": "s1",
+   "style": "wire"
+  },
+  {
+   "net": "vout1",
+   "style": "wire"
+  },
+  {
+   "net": "vout2",
+   "style": "wire"
+  },
+  {
+   "net": "n2",
+   "style": "wire"
+  },
+  {
+   "net": "n3",
+   "style": "wire"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 597,
+   "pairs": [
+    [
+     "R1",
+     "R0"
+    ],
+    [
+     "MN00",
+     "MN02"
+    ],
+    [
+     "MN01",
+     "MN03"
+    ],
+    [
+     "Rs1",
+     "Rs2"
+    ],
+    [
+     "Cs1",
+     "Cs2"
+    ],
+    [
+     "MN04",
+     "MN06"
+    ],
+    [
+     "MN05",
+     "MN07"
+    ]
+   ]
+  }
+ ],
+ "rows": [
+  [
+   "R1",
+   "R0"
+  ],
+  [
+   "MN00",
+   "MN02"
+  ],
+  [
+   "MN01",
+   "MN03"
+  ],
+  [
+   "Rs1",
+   "MN10",
+   "Rs2"
+  ],
+  [
+   "Cs1",
+   "MN11",
+   "Cs2"
+  ],
+  [
+   "MN08",
+   "MN04",
+   "MN06"
+  ],
+  [
+   "MN09",
+   "MN05",
+   "MN07"
+  ]
+ ],
+ "columns": [
+  [
+   "R1",
+   "MN00",
+   "MN01",
+   "MN04",
+   "MN05"
+  ],
+  [
+   "R0",
+   "MN02",
+   "MN03",
+   "MN06",
+   "MN07"
+  ],
+  [
+   "MN08",
+   "MN09"
+  ],
+  [
+   "MN10",
+   "MN11"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "differential input stacks",
+   "devices": [
+    "MN00",
+    "MN01",
+    "MN02",
+    "MN03"
+   ]
+  },
+  {
+   "name": "load resistors",
+   "devices": [
+    "R1",
+    "R0"
+   ]
+  },
+  {
+   "name": "switchable source degeneration (R path s0, C path s1)",
+   "devices": [
+    "Rs1",
+    "MN10",
+    "Rs2",
+    "Cs1",
+    "MN11",
+    "Cs2"
+   ]
+  },
+  {
+   "name": "cascoded tail current mirror",
+   "devices": [
+    "MN08",
+    "MN09",
+    "MN04",
+    "MN05",
+    "MN06",
+    "MN07"
+   ]
+  }
+ ],
+ "signal_flow": "Symmetric CTLE: vps on top feeding load resistors, vout1/vout2 at the left/right, two stacked input devices per side (vin1 left, vin2 right), switchable R and C degeneration bridges between the two source nodes in the middle, cascoded current-mirror tails below with the diode mirror (vmirror pin) at the far left and vgnd on the bottom wire.",
+ "topology_differences": "Each switch (MN10, MN11) is drawn as two series transistors with a shared gate. The drawing is symmetric, but in the netlist the right degeneration node is n3 (MN02 source / MN03 drain): MN03 source n4 connects to nothing else, so MN03 dangles in the netlist while the drawing connects it like MN01. Device labels absent.",
+ "confidence_notes": "No device labels; mapping by connectivity (upper device of each stack = the one on vout, upper mirror device = the one with drain on the stack). MN10/MN11 centres are the midpoint of the two drawn transistors."
+}

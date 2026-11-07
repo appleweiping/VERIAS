@@ -32,7 +32,7 @@ def _sessions(arm_dir: Path):
 def evaluate_job(pair_dir: Path, arm_dir: Path, versions: bool = False) -> dict:
     from n2s.engineer.evaluate import layout_from_xsch  # noqa: F401
     from n2s.engineer.evaluate import reference_score
-    from run_align_deepseek import load_item
+    from n2s.engineer.loader import load_deck as load_item
     sess, design = _sessions(arm_dir)
     rec = {"pair": pair_dir.name, "arm": arm_dir.name, "hierarchical": design is not None}
     meta = {}
@@ -83,11 +83,12 @@ def evaluate_job(pair_dir: Path, arm_dir: Path, versions: bool = False) -> dict:
         cell = sess[-1][0]
         sch = next(top_final.glob("*.sch"), None) if cell is None else top_final / f"{cell}.sch"
         try:
+            flat = None
             if design is not None:
                 from n2s.design_hierarchy import parse_design
                 D = parse_design(deck.read_text(encoding="utf-8"), cell)
-                c = D.view(()).circuit
-            r = reference_score(sch, c, ann, netlist=deck)
+                flat, c = c, D.view(()).circuit
+            r = reference_score(sch, c, ann, netlist=deck, flat=flat)
             rec.update({k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()
                         if k in ("DF", "DF_pos", "tau_x_inv", "tau_y", "ari_row", "ari_col", "pair_recall",
                                  "port_side", "label_f1", "contiguity")})

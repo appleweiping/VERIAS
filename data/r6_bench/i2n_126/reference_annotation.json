@@ -1,0 +1,418 @@
+{
+ "circuit": "i2n_126",
+ "image": "reference.png",
+ "image_px": [
+  968,
+  597
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "I_BIAS",
+   "netlist_name": "I1",
+   "netlist_kind": "isrc",
+   "glyph": "source",
+   "absorbed_into": null,
+   "center": [
+    115,
+    118
+   ],
+   "bbox": [
+    92,
+    92,
+    140,
+    145
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "M3",
+   "netlist_name": "M8",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    385,
+    118
+   ],
+   "bbox": [
+    363,
+    88,
+    408,
+    148
+   ],
+   "gate_side": "right",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M6",
+   "netlist_name": "M10",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    468,
+    118
+   ],
+   "bbox": [
+    445,
+    88,
+    490,
+    148
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M7",
+   "netlist_name": "M9",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    638,
+    118
+   ],
+   "bbox": [
+    615,
+    88,
+    660,
+    148
+   ],
+   "gate_side": "right",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M4",
+   "netlist_name": "M12",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    718,
+    118
+   ],
+   "bbox": [
+    697,
+    88,
+    742,
+    148
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M9",
+   "netlist_name": "M7",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    262,
+    180
+   ],
+   "bbox": [
+    240,
+    150,
+    282,
+    208
+   ],
+   "gate_side": "right",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M8 (right)",
+   "netlist_name": "M11",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    842,
+    180
+   ],
+   "bbox": [
+    820,
+    150,
+    864,
+    208
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M6",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    342,
+    303
+   ],
+   "bbox": [
+    320,
+    272,
+    365,
+    335
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "M5",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    762,
+    303
+   ],
+   "bbox": [
+    740,
+    272,
+    785,
+    335
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M10",
+   "netlist_name": "M4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    262,
+    425
+   ],
+   "bbox": [
+    239,
+    398,
+    282,
+    455
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M11",
+   "netlist_name": "M2",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    842,
+    425
+   ],
+   "bbox": [
+    820,
+    398,
+    864,
+    455
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M8 (bottom-left)",
+   "netlist_name": "M1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    137,
+    493
+   ],
+   "bbox": [
+    115,
+    465,
+    158,
+    521
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M5",
+   "netlist_name": "M3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    532,
+    492
+   ],
+   "bbox": [
+    512,
+    462,
+    553,
+    521
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  }
+ ],
+ "abstract_symbols": [],
+ "ports": [
+  {
+   "net": "Vi1",
+   "side": "left",
+   "anchor": [
+    287,
+    303
+   ],
+   "drawn_as": "pin_stub",
+   "drawn_label": "v_i1 (open circle)"
+  },
+  {
+   "net": "Vi2",
+   "side": "right",
+   "anchor": [
+    816,
+    303
+   ],
+   "drawn_as": "pin_stub",
+   "drawn_label": "v_i2 (open circle)"
+  },
+  {
+   "net": "Vout",
+   "side": "right",
+   "anchor": [
+    903,
+    303
+   ],
+   "drawn_as": "pin_stub",
+   "drawn_label": "v_out (open circle)"
+  },
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    555,
+    30
+   ],
+   "drawn_as": "none",
+   "drawn_label": "V_DD (rail text)"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    530,
+    578
+   ],
+   "drawn_as": "none",
+   "drawn_label": "V_SS (rail text)"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "drawn_as": "top_rail_with_text",
+   "positions": [
+    [
+     555,
+     50
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "VSS",
+   "drawn_as": "bottom_rail_with_text",
+   "positions": [
+    [
+     530,
+     552
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD",
+   "style": "wire"
+  },
+  {
+   "net": "VSS",
+   "style": "wire"
+  },
+  {
+   "net": "net1",
+   "style": "wire"
+  },
+  {
+   "net": "net2",
+   "style": "wire"
+  },
+  {
+   "net": "net3",
+   "style": "wire"
+  },
+  {
+   "net": "net4",
+   "style": "wire"
+  },
+  {
+   "net": "net5",
+   "style": "wire"
+  },
+  {
+   "net": "Vout",
+   "style": "wire"
+  },
+  {
+   "net": "Vi1",
+   "style": "wire"
+  },
+  {
+   "net": "Vi2",
+   "style": "wire"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 552,
+   "pairs": [
+    [
+     "M8",
+     "M12"
+    ],
+    [
+     "M10",
+     "M9"
+    ],
+    [
+     "M6",
+     "M5"
+    ],
+    [
+     "M7",
+     "M11"
+    ],
+    [
+     "M4",
+     "M2"
+    ]
+   ],
+   "self_symmetric": [
+    "M3"
+   ]
+  }
+ ],
+ "groups": [],
+ "signal_flow": "Comparator with positive-feedback (cross-coupled) PMOS loads, drawn mirror-symmetric about x~552 between a V_DD rail (top) and V_SS rail (bottom): input pair M1 (v_i1, left) / M2 (v_i2, right) over tail M5; diode/cross-coupled PMOS quad M3/M6/M7/M4 at the top; output mirrors M9->M10 (left) and M8->M11 (right) form the output stage with v_out leaving right; I_BIAS and the bias diode at the far left/bottom-left.",
+ "topology_differences": [
+  "The drawing labels two devices 'M8' (right output PMOS = netlist M11, bottom-left bias diode NMOS = netlist M1).",
+  "Netlist device names are auto-generated (book M3->M8, M6->M10, M7->M9, M4->M12, M9->M7, M8(right)->M11, M1->M6, M2->M5, M10->M4, M11->M2, M8(bottom-left)->M1, M5->M3, I_BIAS->I1).",
+  "MOS bodies are drawn as 3-terminal symbols; the netlist ties body to source (converter convention). No connectivity mismatch."
+ ],
+ "confidence_notes": [
+  "Mapping by topology (diode connections, the M6/M7 crossing to the opposite drain node, mirror gates); unambiguous apart from the duplicated 'M8' label, resolved by position (drawn_name carries '(right)' / '(bottom-left)')."
+ ]
+}

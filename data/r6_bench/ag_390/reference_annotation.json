@@ -1,0 +1,344 @@
+{
+ "circuit": "ag_390",
+ "image": "reference.png",
+ "image_px": [
+  714,
+  736
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "M7",
+   "netlist_name": "M8",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    140,
+    123
+   ],
+   "bbox": [
+    110,
+    98,
+    162,
+    150
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M8",
+   "netlist_name": "M9",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    360,
+    123
+   ],
+   "bbox": [
+    335,
+    98,
+    382,
+    150
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M5",
+   "netlist_name": "M6",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    140,
+    255
+   ],
+   "bbox": [
+    110,
+    230,
+    162,
+    282
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M6",
+   "netlist_name": "M7",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    360,
+    255
+   ],
+   "bbox": [
+    335,
+    230,
+    382,
+    282
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M3",
+   "netlist_name": "M4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    140,
+    432
+   ],
+   "bbox": [
+    110,
+    405,
+    162,
+    460
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M4",
+   "netlist_name": "M5",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    360,
+    432
+   ],
+   "bbox": [
+    335,
+    405,
+    382,
+    460
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    140,
+    518
+   ],
+   "bbox": [
+    110,
+    492,
+    162,
+    545
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "M3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    400,
+    520
+   ],
+   "bbox": [
+    378,
+    495,
+    425,
+    548
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "CH",
+   "netlist_name": "C0",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    465,
+    450
+   ],
+   "bbox": [
+    450,
+    433,
+    482,
+    467
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "CL",
+   "netlist_name": "C1",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    575,
+    437
+   ],
+   "bbox": [
+    558,
+    420,
+    592,
+    455
+   ],
+   "gate_side": null,
+   "source_toward": null
+  }
+ ],
+ "abstract_symbols": [],
+ "ports": [
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    440,
+    58
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    268,
+    690
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VIN1",
+   "side": "left",
+   "anchor": [
+    72,
+    518
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VB1",
+   "side": "left",
+   "anchor": [
+    95,
+    432
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VOUT1",
+   "side": "right",
+   "anchor": [
+    620,
+    365
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VIN2",
+   "side": "right",
+   "anchor": [
+    490,
+    515
+   ],
+   "drawn_as": "text_label"
+  },
+  {
+   "net": "IB1",
+   "side": "bottom",
+   "anchor": [
+    268,
+    620
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "summary": "top"
+  },
+  {
+   "net": "VSS",
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD",
+   "style": "wire"
+  },
+  {
+   "net": "VSS",
+   "style": "wire",
+   "note": "two separate ground symbols (under ISS and under CL)"
+  },
+  {
+   "net": "VOUT1",
+   "style": "wire"
+  },
+  {
+   "net": "VIN2",
+   "style": "wire",
+   "note": "node 'X' (M2 gate + CH bottom plate)"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 270,
+   "pairs": [
+    [
+     "M1",
+     "M3"
+    ]
+   ]
+  }
+ ],
+ "groups": [
+  {
+   "name": "cascode PMOS current-mirror load",
+   "devices": [
+    "M8",
+    "M9",
+    "M6",
+    "M7"
+   ]
+  },
+  {
+   "name": "NMOS cascode",
+   "devices": [
+    "M4",
+    "M5"
+   ]
+  },
+  {
+   "name": "input pair",
+   "devices": [
+    "M1",
+    "M3"
+   ]
+  },
+  {
+   "name": "output capacitors",
+   "devices": [
+    "C0",
+    "C1"
+   ]
+  }
+ ],
+ "signal_flow": "Vb (VIN1) enters at the lower left into M1; the left column is the diode-connected cascode mirror reference, the right column drives Vout (VOUT1) to the right; the hold capacitor CH ties Vout to node X (VIN2, gate of the greyed-out M2); VDD at the top, ISS tail source and grounds at the bottom.",
+ "topology_differences": "Tail current source ISS is drawn as an ideal source to ground; in the netlist the tail node is the port IB1 (no source device). M2 (netlist M3) is greyed out and marked 'Off' but is a normal netlist device. The cascode gate wire (netlist VB1) is an unlabeled stub at the left (y~432). The left-column devices are diode-connected, the right column is a translated (not mirrored) copy, so only M1/M2 is a true mirror pair. 'X', 'V0', '+/-' and the ISS arrows are annotations.",
+ "confidence_notes": "Mapping by topology (drawing names are book names): drawn M1=M1 (gate Vb=VIN1), drawn M2=M3 (gate X=VIN2, CH bottom), drawn M3=M4, M4=M5 (VB1 cascode, drain VOUT1), M5=M6 (diode net07), M6=M7, M7=M8 (diode net019, VDD), M8=M9; CH=C0 (VOUT1-VIN2), CL=C1 (VOUT1-VSS). VB1 stub at the left has no name in the drawing; IB1 anchor placed at the drawn ISS source."
+}

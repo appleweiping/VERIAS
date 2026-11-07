@@ -1,0 +1,439 @@
+{
+ "circuit": "ag_142",
+ "image": "reference.png",
+ "image_px": [
+  830,
+  446
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "R(X)",
+   "netlist_name": "R0",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    112,
+    97
+   ],
+   "bbox": [
+    100,
+    65,
+    125,
+    125
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "R(Y)",
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    297,
+    97
+   ],
+   "bbox": [
+    285,
+    65,
+    310,
+    125
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "RD",
+   "netlist_name": "R3",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    527,
+    97
+   ],
+   "bbox": [
+    515,
+    65,
+    540,
+    125
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "RD",
+   "netlist_name": "R2",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    708,
+    97
+   ],
+   "bbox": [
+    695,
+    65,
+    720,
+    125
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "M4",
+   "netlist_name": "M0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    87,
+    237
+   ],
+   "bbox": [
+    65,
+    210,
+    115,
+    265
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M5",
+   "netlist_name": "M1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    328,
+    237
+   ],
+   "bbox": [
+    295,
+    210,
+    355,
+    265
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    497,
+    237
+   ],
+   "bbox": [
+    475,
+    210,
+    525,
+    265
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "M5",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    738,
+    237
+   ],
+   "bbox": [
+    705,
+    210,
+    760,
+    265
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M6",
+   "netlist_name": "M2",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    172,
+    358
+   ],
+   "bbox": [
+    150,
+    325,
+    205,
+    395
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M3",
+   "netlist_name": "M3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    589,
+    358
+   ],
+   "bbox": [
+    565,
+    325,
+    620,
+    395
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "VIN1",
+   "side": "left",
+   "anchor": [
+    20,
+    237
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VIN2",
+   "side": "left",
+   "anchor": [
+    20,
+    307
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VB1",
+   "side": "interior",
+   "anchor": [
+    112,
+    352
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VB2",
+   "side": "interior",
+   "anchor": [
+    527,
+    352
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VOUT1",
+   "side": "interior",
+   "anchor": [
+    572,
+    172
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VOUT2",
+   "side": "interior",
+   "anchor": [
+    663,
+    172
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    760,
+    30
+   ],
+   "drawn_as": "text_label"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    200,
+    410
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    617,
+    410
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "drawn_as": "rail_line",
+   "positions": [
+    [
+     420,
+     32
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "VSS",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     200,
+     410
+    ],
+    [
+     617,
+     410
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD",
+   "style": "wire",
+   "note": "thick top rail y~32 labelled VDD at right"
+  },
+  {
+   "net": "VSS",
+   "style": "split_wire_and_labels",
+   "note": "two separate ground symbols under the two tails"
+  },
+  {
+   "net": "net37",
+   "style": "wire_and_label",
+   "note": "node X: wire y~193 from M4(book) drain to M2(book) gate"
+  },
+  {
+   "net": "net39",
+   "style": "wire_and_label",
+   "note": "node Y: wire y~172 to M1(book) gate"
+  },
+  {
+   "net": "VOUT1",
+   "style": "wire",
+   "note": "left Vout open terminal"
+  },
+  {
+   "net": "VOUT2",
+   "style": "wire",
+   "note": "right Vout open terminal"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 207,
+   "pairs": [
+    [
+     "R0",
+     "R1"
+    ],
+    [
+     "M0",
+     "M1"
+    ]
+   ]
+  },
+  {
+   "axis": "vertical",
+   "coord": 617,
+   "pairs": [
+    [
+     "R3",
+     "R2"
+    ],
+    [
+     "M4",
+     "M5"
+    ]
+   ]
+  }
+ ],
+ "rows": [
+  [
+   "R0",
+   "R1",
+   "R3",
+   "R2"
+  ],
+  [
+   "M0",
+   "M1",
+   "M4",
+   "M5"
+  ],
+  [
+   "M2",
+   "M3"
+  ]
+ ],
+ "columns": [
+  [
+   "R0",
+   "M0"
+  ],
+  [
+   "R1",
+   "M1"
+  ],
+  [
+   "R3",
+   "M4"
+  ],
+  [
+   "R2",
+   "M5"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "first differential stage (X, Y)",
+   "devices": [
+    "R0",
+    "R1",
+    "M0",
+    "M1",
+    "M2"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "second differential stage (Vout)",
+   "devices": [
+    "R3",
+    "R2",
+    "M4",
+    "M5",
+    "M3"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": "Inputs enter on the left into the first pair (M4/M5 book), X/Y cross to the right pair (M1/M2 book) whose drains give Vout in the middle-right; VDD rail on top, two grounds at the bottom.",
+ "topology_differences": "Bias gates of the two tails are unlabelled dot terminals (netlist ports VB1/VB2); the input pins and Vout terminals carry no netlist names. Bulks not drawn. No connectivity mismatch.",
+ "confidence_notes": "Drawing names differ (book M1..M6). Mapping by topology and the Cadence redraw: book M4/M5 = M0/M1 (VIN1/VIN2 pair, X=net37, Y=net39), book M1 = M4 (gate Y=net39, drain VOUT1), book M2 = M5 (gate X=net37, drain VOUT2), book M6 = M2 (VB1 tail), book M3 = M3 (VB2 tail); resistors left to right R0, R1, R3, R2. VIN1/VIN2 (and hence VOUT1/VOUT2) assignment is a symmetric convention since the book does not name them; chosen to match the Cadence left-right order."
+}

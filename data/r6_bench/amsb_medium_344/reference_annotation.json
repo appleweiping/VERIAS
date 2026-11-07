@@ -1,0 +1,376 @@
+{
+ "circuit": "amsb_medium_344",
+ "image": "reference.png",
+ "image_px": [
+  806,
+  496
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "Mb3",
+   "netlist_name": "MB3",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    128,
+    192
+   ],
+   "bbox": [
+    97,
+    165,
+    145,
+    215
+   ],
+   "gate_side": "right",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "Mb4",
+   "netlist_name": "MB4",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    310,
+    192
+   ],
+   "bbox": [
+    290,
+    165,
+    345,
+    215
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "RS",
+   "netlist_name": "RS",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    340,
+    98
+   ],
+   "bbox": [
+    325,
+    75,
+    355,
+    122
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "Mb1",
+   "netlist_name": "MB1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    130,
+    392
+   ],
+   "bbox": [
+    97,
+    365,
+    165,
+    420
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "Mb2",
+   "netlist_name": "MB2",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    312,
+    392
+   ],
+   "bbox": [
+    290,
+    365,
+    345,
+    420
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M11",
+   "netlist_name": "M11",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    614,
+    392
+   ],
+   "bbox": [
+    598,
+    365,
+    645,
+    420
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M9",
+   "netlist_name": "M9",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    617,
+    145
+   ],
+   "bbox": [
+    600,
+    120,
+    647,
+    170
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "CE",
+   "netlist_name": "CE",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    470,
+    82
+   ],
+   "bbox": [
+    455,
+    65,
+    490,
+    100
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "RZ",
+   "netlist_name": "RZ",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    540,
+    237
+   ],
+   "bbox": [
+    515,
+    225,
+    560,
+    250
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "CC",
+   "netlist_name": "CC",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    595,
+    237
+   ],
+   "bbox": [
+    580,
+    220,
+    610,
+    255
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "CL",
+   "netlist_name": "CL",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    703,
+    300
+   ],
+   "bbox": [
+    685,
+    285,
+    720,
+    320
+   ],
+   "gate_side": null,
+   "source_toward": null
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "VIN",
+   "side": "interior",
+   "anchor": [
+    425,
+    145
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VOUT",
+   "side": "right",
+   "anchor": [
+    777,
+    233
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    705,
+    30
+   ],
+   "drawn_as": "text_label"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    97,
+    445
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "drawn_as": "rail_line",
+   "positions": [
+    [
+     400,
+     37
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "VSS",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     97,
+     445
+    ],
+    [
+     340,
+     440
+    ],
+    [
+     645,
+     440
+    ],
+    [
+     712,
+     370
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD",
+   "style": "wire",
+   "note": "thick top rail y~37 labelled VDD at the right"
+  },
+  {
+   "net": "VSS",
+   "style": "split_wire_and_labels",
+   "note": "four separate ground symbols (Mb1, Mb2, M11, CL)"
+  },
+  {
+   "net": "net02",
+   "style": "wire",
+   "note": "horizontal gate line y~392 from Mb1 to Mb2 and M11; also Mb3 drain"
+  },
+  {
+   "net": "net05",
+   "style": "wire",
+   "note": "Mb3/Mb4 gate line y~192 with Mb4 diode strap; Ib arrow on the Mb4-Mb2 wire"
+  }
+ ],
+ "symmetry": [],
+ "rows": [
+  [
+   "MB3",
+   "MB4"
+  ],
+  [
+   "MB1",
+   "MB2",
+   "M11"
+  ],
+  [
+   "RZ",
+   "CC"
+  ]
+ ],
+ "columns": [
+  [
+   "MB3",
+   "MB1"
+  ],
+  [
+   "MB4",
+   "MB2"
+  ],
+  [
+   "M9",
+   "M11"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "beta-multiplier bias (Mb1-Mb4, RS)",
+   "devices": [
+    "MB1",
+    "MB2",
+    "MB3",
+    "MB4",
+    "RS"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "common-source stage with compensation",
+   "devices": [
+    "M9",
+    "M11",
+    "CE",
+    "RZ",
+    "CC",
+    "CL"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": "Bias generator on the left (VDD rail on top, grounds below) feeds the M11 gate line; the input pin in the middle drives the PMOS M9 gate; the output leaves to the right through the M9/M11 drain node with RZ-CC compensation and load CL.",
+ "topology_differences": "An 'Ib' current-direction arrow on the Mb4-Mb2 wire is an annotation, not a device. Bulks not drawn. No connectivity mismatch; names match the drawing.",
+ "confidence_notes": "Names match the drawing (AMSbench relabel). Positions estimated from a 1.5x zoom, +/-5 px."
+}

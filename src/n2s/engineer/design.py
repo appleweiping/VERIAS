@@ -21,7 +21,10 @@ from pathlib import Path
 def cells_of(deck_text: str, name: str):
     """(design, [cell names children-first], {cell: instance path used for its view}) or (None, [], {}) if flat."""
     from ..design_hierarchy import parse_design
-    D = parse_design(deck_text, name)
+    try:
+        D = parse_design(deck_text, name)
+    except Exception:  # noqa: BLE001 - e.g. undefined macros: drawn flat, the macros as black-box symbols
+        return None, [], {}
     st = D.stats()
     if not st.get("instance_count"):
         return None, [], {}
@@ -44,7 +47,8 @@ def _load_cell(path, cell):
     """The source flattened from one definition (explicit top), like run_align_deepseek.load_item."""
     from ..netlist import parse_top
     text = Path(path).read_text(encoding="utf-8")
-    return parse_top(text, cell, top=cell, profile="r3", title=False, file=str(path), base_dir=Path(path).parent)
+    return parse_top(text, cell, top=cell, profile="r3", title=False, file=str(path), base_dir=Path(path).parent,
+                     allow_blackbox=True)
 
 
 def run_design(deck, out_dir, arm, client=None, cid: str | None = None, seed: int = 0, log=print) -> dict:
@@ -62,7 +66,7 @@ def run_design(deck, out_dir, arm, client=None, cid: str | None = None, seed: in
     work = out / "work"
     recs = {}
     top_cell = order[-1]
-    from run_align_deepseek import load_item
+    from n2s.engineer.loader import load_deck as load_item
     for cell in order:
         is_top = cell == top_cell
         view = D.view(first[cell]).circuit

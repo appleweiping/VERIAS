@@ -1,0 +1,589 @@
+{
+ "circuit": "cdb_wl_variable_gain_amplifier",
+ "image": "reference.png",
+ "image_px": [
+  1212,
+  980
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    518.5,
+    123.0
+   ],
+   "bbox": [
+    512.0,
+    106.0,
+    525.0,
+    140.0
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "orientation": "vertical",
+   "note": "left load resistor"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "R0",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    716.5,
+    123.0
+   ],
+   "bbox": [
+    710.0,
+    106.0,
+    723.0,
+    140.0
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "orientation": "vertical",
+   "note": "right load resistor"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN00",
+   "netlist_kind": "nmos",
+   "glyph": "mos_finger_array",
+   "absorbed_into": null,
+   "center": [
+    538.5,
+    232.0
+   ],
+   "bbox": [
+    492.0,
+    210.0,
+    585.0,
+    254.0
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "3 parallel finger symbols in one row (x 498-579); mixed finger orientations, so no gate side recorded"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN01",
+   "netlist_kind": "nmos",
+   "glyph": "mos_finger_array",
+   "absorbed_into": null,
+   "center": [
+    538.5,
+    325.0
+   ],
+   "bbox": [
+    492.0,
+    303.0,
+    585.0,
+    347.0
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "3 parallel finger symbols in one row (x 498-579); mixed finger orientations, so no gate side recorded"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN02",
+   "netlist_kind": "nmos",
+   "glyph": "mos_finger_array",
+   "absorbed_into": null,
+   "center": [
+    701.5,
+    232.0
+   ],
+   "bbox": [
+    654.0,
+    210.0,
+    749.0,
+    254.0
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "3 parallel finger symbols in one row (x 660-743); mixed finger orientations, so no gate side recorded"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN03",
+   "netlist_kind": "nmos",
+   "glyph": "mos_finger_array",
+   "absorbed_into": null,
+   "center": [
+    701.5,
+    325.0
+   ],
+   "bbox": [
+    654.0,
+    303.0,
+    749.0,
+    347.0
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "3 parallel finger symbols in one row (x 660-743); mixed finger orientations, so no gate side recorded"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN08",
+   "netlist_kind": "nmos",
+   "glyph": "mos_finger_array",
+   "absorbed_into": null,
+   "center": [
+    904.5,
+    232.0
+   ],
+   "bbox": [
+    858.0,
+    210.0,
+    951.0,
+    254.0
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "3 parallel finger symbols in one row (x 864-945); mixed finger orientations, so no gate side recorded"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN09",
+   "netlist_kind": "nmos",
+   "glyph": "mos_finger_array",
+   "absorbed_into": null,
+   "center": [
+    904.5,
+    325.0
+   ],
+   "bbox": [
+    858.0,
+    303.0,
+    951.0,
+    347.0
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "3 parallel finger symbols in one row (x 864-945); mixed finger orientations, so no gate side recorded"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN10",
+   "netlist_kind": "nmos",
+   "glyph": "mos_finger_array",
+   "absorbed_into": null,
+   "center": [
+    1072.5,
+    232.0
+   ],
+   "bbox": [
+    1026.0,
+    210.0,
+    1119.0,
+    254.0
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "3 parallel finger symbols in one row (x 1032-1113); mixed finger orientations, so no gate side recorded"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN11",
+   "netlist_kind": "nmos",
+   "glyph": "mos_finger_array",
+   "absorbed_into": null,
+   "center": [
+    1072.5,
+    325.0
+   ],
+   "bbox": [
+    1026.0,
+    303.0,
+    1119.0,
+    347.0
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "3 parallel finger symbols in one row (x 1032-1113); mixed finger orientations, so no gate side recorded"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN12",
+   "netlist_kind": "nmos",
+   "glyph": "mos_finger_array",
+   "absorbed_into": null,
+   "center": [
+    990.5,
+    484.0
+   ],
+   "bbox": [
+    944.0,
+    462.0,
+    1037.0,
+    506.0
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "3 parallel finger symbols in one row (x 950-1031); mixed finger orientations, so no gate side recorded"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN13",
+   "netlist_kind": "nmos",
+   "glyph": "mos_finger_array",
+   "absorbed_into": null,
+   "center": [
+    990.5,
+    577.0
+   ],
+   "bbox": [
+    944.0,
+    555.0,
+    1037.0,
+    599.0
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "3 parallel finger symbols in one row (x 950-1031); mixed finger orientations, so no gate side recorded"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN06",
+   "netlist_kind": "nmos",
+   "glyph": "mos_finger_array",
+   "absorbed_into": null,
+   "center": [
+    234.5,
+    679.0
+   ],
+   "bbox": [
+    104.0,
+    657.0,
+    365.0,
+    701.0
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "8 parallel finger symbols in one row (x 110-359); mixed finger orientations, so no gate side recorded"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN07",
+   "netlist_kind": "nmos",
+   "glyph": "mos_finger_array",
+   "absorbed_into": null,
+   "center": [
+    234.5,
+    772.0
+   ],
+   "bbox": [
+    104.0,
+    750.0,
+    365.0,
+    794.0
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "8 parallel finger symbols in one row (x 110-359); mixed finger orientations, so no gate side recorded"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN04",
+   "netlist_kind": "nmos",
+   "glyph": "mos_finger_array",
+   "absorbed_into": null,
+   "center": [
+    600.5,
+    679.0
+   ],
+   "bbox": [
+    470.0,
+    657.0,
+    731.0,
+    701.0
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "8 parallel finger symbols in one row (x 476-725); mixed finger orientations, so no gate side recorded"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN05",
+   "netlist_kind": "nmos",
+   "glyph": "mos_finger_array",
+   "absorbed_into": null,
+   "center": [
+    600.5,
+    772.0
+   ],
+   "bbox": [
+    470.0,
+    750.0,
+    731.0,
+    794.0
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "8 parallel finger symbols in one row (x 476-725); mixed finger orientations, so no gate side recorded"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN14",
+   "netlist_kind": "nmos",
+   "glyph": "mos_finger_array",
+   "absorbed_into": null,
+   "center": [
+    947.5,
+    679.0
+   ],
+   "bbox": [
+    816.0,
+    657.0,
+    1079.0,
+    701.0
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "8 parallel finger symbols in one row (x 822-1073); mixed finger orientations, so no gate side recorded"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN15",
+   "netlist_kind": "nmos",
+   "glyph": "mos_finger_array",
+   "absorbed_into": null,
+   "center": [
+    947.5,
+    772.0
+   ],
+   "bbox": [
+    816.0,
+    750.0,
+    1079.0,
+    794.0
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "8 parallel finger symbols in one row (x 822-1073); mixed finger orientations, so no gate side recorded"
+  }
+ ],
+ "abstract_symbols": [],
+ "ports": [
+  {
+   "net": "vps",
+   "side": "top",
+   "anchor": [
+    617.0,
+    30.5
+   ],
+   "drawn_as": "pin_stub",
+   "note": "unlabelled Virtuoso pin above the resistor tee"
+  },
+  {
+   "net": "vout1",
+   "side": "left",
+   "anchor": [
+    481.5,
+    177.0
+   ],
+   "drawn_as": "pin_stub",
+   "note": "unlabelled pin on the left resistor node"
+  },
+  {
+   "net": "vout2",
+   "side": "right",
+   "anchor": [
+    746.5,
+    177.0
+   ],
+   "drawn_as": "pin_stub",
+   "note": "unlabelled pin on the right resistor node"
+  },
+  {
+   "net": "vin1",
+   "side": "bottom",
+   "anchor": [
+    599.0,
+    406.0
+   ],
+   "drawn_as": "pin_stub",
+   "note": "unlabelled pin under the input arrays; feeds MN00/01 and (y~375) MN08/09"
+  },
+  {
+   "net": "vin2",
+   "side": "bottom",
+   "anchor": [
+    634.0,
+    406.0
+   ],
+   "drawn_as": "pin_stub",
+   "note": "feeds MN02/03 and (y~390) MN10/11"
+  },
+  {
+   "net": "vmirror",
+   "side": "top",
+   "anchor": [
+    229.0,
+    406.0
+   ],
+   "drawn_as": "pin_stub",
+   "note": "above the left bottom (diode) array"
+  },
+  {
+   "net": "s0",
+   "side": "left",
+   "anchor": [
+    903.5,
+    564.0
+   ],
+   "drawn_as": "pin_stub",
+   "note": "left of the switch array"
+  },
+  {
+   "net": "vgnd",
+   "side": "bottom",
+   "anchor": [
+    414.0,
+    939.0
+   ],
+   "drawn_as": "pin_stub",
+   "note": "bottom pin, wire y~913 to the three bottom arrays"
+  }
+ ],
+ "rails": [
+  {
+   "net": "vps",
+   "drawn_as": "pin",
+   "positions": [
+    [
+     617,
+     30.5
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "vgnd",
+   "drawn_as": "pin",
+   "positions": [
+    [
+     414,
+     939
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "vout1",
+   "style": "wire",
+   "note": "left resistor node y~148-177 -> MN00 array and, via y~158 to x~895, the MN08 array"
+  },
+  {
+   "net": "vout2",
+   "style": "wire",
+   "note": "right resistor node -> MN02 array and, via y~171 to x~1053, the MN10 array"
+  },
+  {
+   "net": "vcm",
+   "style": "wire",
+   "note": "MN01/MN03 sources y~420 -> x~571 down to the MN04 array"
+  },
+  {
+   "net": "n7",
+   "style": "wire",
+   "note": "MN09/MN11 sources y~426 -> switch array MN12"
+  },
+  {
+   "net": "vmirror",
+   "style": "wire",
+   "note": "pin -> left bottom array; gate bus y~705/720 to the middle and right bottom arrays"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 618,
+   "pairs": [
+    [
+     "R1",
+     "R0"
+    ],
+    [
+     "MN00",
+     "MN02"
+    ],
+    [
+     "MN01",
+     "MN03"
+    ]
+   ]
+  },
+  {
+   "axis": "vertical",
+   "coord": 988.5,
+   "pairs": [
+    [
+     "MN08",
+     "MN10"
+    ],
+    [
+     "MN09",
+     "MN11"
+    ]
+   ]
+  }
+ ],
+ "groups": [
+  {
+   "name": "loads",
+   "devices": [
+    "R1",
+    "R0"
+   ]
+  },
+  {
+   "name": "always-on input pairs (cascoded)",
+   "devices": [
+    "MN00",
+    "MN01",
+    "MN02",
+    "MN03"
+   ]
+  },
+  {
+   "name": "switched input pairs",
+   "devices": [
+    "MN08",
+    "MN09",
+    "MN10",
+    "MN11"
+   ]
+  },
+  {
+   "name": "gain-select switch (s0)",
+   "devices": [
+    "MN12",
+    "MN13"
+   ]
+  },
+  {
+   "name": "current mirror bank (bottom row)",
+   "devices": [
+    "MN06",
+    "MN07",
+    "MN04",
+    "MN05",
+    "MN14",
+    "MN15"
+   ]
+  }
+ ],
+ "signal_flow": "Virtuoso drawing: vps pin and two load resistors at the top centre, four input finger arrays below (main pair centre-left, switched pair right), s0 switch array right-middle, three 8-finger current-mirror arrays along the bottom (diode reference left, main tail centre, switched tail right), vgnd pin at the bottom.",
+ "topology_differences": "The drawing expands every nf=3 / nf=8 device into separate parallel finger symbols (3 or 8 per netlist device, two stacked devices per array). Each netlist device is annotated as the centroid of its finger row. No legible net or device labels.",
+ "confidence_notes": "No labels: mapping is by topology. Within each two-row array the top row is the drain-side device (MN00, MN02, MN08, MN10, MN12, MN04, MN06, MN14) and the bottom row the source-side device; bottom-array identity follows the vmirror pin (left = MN06/07), the vcm link from the centre input arrays (middle = MN04/05) and the s0 switch chain (right = MN14/15). Left-vs-right half (index 1 vs 2: R1/vout1/vin1/MN00-01/MN08-09 on the left resistor) is an arbitrary choice of a symmetric circuit; the internal consistency (left resistor feeds the MN00 and MN08 arrays, pin x~599 gates both) was traced. Top-row = drain-side is inferred from the wiring direction, not from legible terminals."
+}

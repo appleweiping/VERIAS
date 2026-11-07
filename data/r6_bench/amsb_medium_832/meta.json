@@ -1,0 +1,154 @@
+{
+ "pair_id": "amsb_medium_832",
+ "dataset": "amsbench_topology",
+ "license": "none stated (AMSbench topology task; derived from AnalogGenie, MIT, figures research use only)",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/amsbench_topology/Topology Task/imgs/Medium/832.cir",
+   "sha256": "aef83abe085462c00928077e9da793c330c7467bc73682ed44af77b63be9a1e6"
+  },
+  {
+   "role": "ports_via_analoggenie",
+   "path": "/home/user/ext_data/analoggenie/Dataset/832/Port832.txt",
+   "sha256": "2bac1e9882affd38760f2a3f22b6aa33781d3445dff80030309a2f3ad990c622"
+  },
+  {
+   "role": "analoggenie_netlist_for_port_map",
+   "path": "/home/user/ext_data/analoggenie/Dataset/832/832.cir",
+   "sha256": "cfc70529922d380f55ad3e2d1bc636576e2adc31e308fb5a1b3db942701c52e3"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/amsbench_topology/Topology Task/imgs/Medium/Book832.png",
+   "sha256": "12e71aa693dc8b64dee2ebf9787ff82a458717573f4679f35902d2a611d1eed4"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/832/Cadence832.png",
+   "sha256": "44ae3db2bb2708f3da9489bfb1ad52307cd2428c4d9e71856c8287868daf0fd8"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "ede2fb4ff2b7bcfa671d6310af56f1437df292e9ac5dff458860f0adf1e23f2d",
+  "top_cell": "amsb_medium_832",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VIN",
+   "VOUT"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "02f194eafdfc2b94003beea94ba65484da770caea55f0611e3c26b38a1632ed1",
+   "width": 1416,
+   "height": 936,
+   "scale": 1.0,
+   "bytes": 71682,
+   "source_size": [
+    1416,
+    936
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "279fe07a82f7d16a82e6a8a0cea6346e9a7a9b8240226aa9efe92548583f9f4e",
+   "width": 1666,
+   "height": 1711,
+   "scale": 1.0,
+   "bytes": 33454,
+   "source_size": [
+    1666,
+    1711
+   ]
+  }
+ },
+ "n_devices_flat": 10,
+ "n_devices_flat_by_kind": {
+  "bjt": 3,
+  "mos": 2,
+  "res": 5
+ },
+ "n_transistors_passives_flat": 10,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt amsb_medium_832; ports = AnalogGenie Port832.txt mapped to the AMSbench net names line by line (VDD->VDD, VSS->VSS, VIN1->VIN, VOUT1->VOUT)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "1a02b4eafd5cb8e55690e06c84fcbf5b",
+ "category": "amplifier",
+ "family_id": "fam00526",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "yes",
+ "names_match_note": "yes: AMSbench re-labelled the netlist to the Book figure (devices and pins)",
+ "drawing_mismatches": [
+  "the input is drawn as a terminal pair (vi), no source"
+ ],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: ok)",
+ "candidates_review": {
+  "verdict": "ok",
+  "note": "book shows test source"
+ },
+ "candidates_tier": "A",
+ "source_ref": "AnalogGenie id 832",
+ "subset": "recommended",
+ "parse_ok_flat": true,
+ "flat_device_count": 10,
+ "flat_kinds": {
+  "nmos": 2,
+  "npn": 3,
+  "res": 5
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VIN",
+  "VOUT"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VIN": "signal",
+  "VOUT": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "amsb_medium_832",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VIN",
+   "VOUT"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 10
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "amsb_medium_832"
+ ],
+ "split": "test"
+}

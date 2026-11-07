@@ -1,0 +1,8 @@
+* r6_bench generation input (provenance and conversion notes: meta.json)
+.subckt ag_389 VSS VIN1 VIN2 VOUT1 VOUT2 VCLK1
+M2 VIN2 VCLK1 VOUT2 VSS nmos4
+M1 VIN1 VCLK1 VOUT1 VSS nmos4
+C1 VOUT2 VSS capacitor
+C0 VOUT1 VSS capacitor
+.ends ag_389
+.end

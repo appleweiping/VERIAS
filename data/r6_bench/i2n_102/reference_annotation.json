@@ -1,0 +1,367 @@
+{
+ "circuit": "i2n_102",
+ "image": "reference.png",
+ "image_px": [
+  1736,
+  1032
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "X1",
+   "netlist_kind": "subckt",
+   "glyph": "opamp_symbol",
+   "absorbed_into": "opamp_x1",
+   "center": [
+    440,
+    448
+   ],
+   "bbox": [
+    330,
+    320,
+    550,
+    578
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "M1",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    880,
+    195
+   ],
+   "bbox": [
+    835,
+    140,
+    935,
+    250
+   ],
+   "gate_side": "right",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M3",
+   "netlist_name": "M2",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    1160,
+    195
+   ],
+   "bbox": [
+    1110,
+    140,
+    1205,
+    250
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "Mp",
+   "netlist_name": "M3",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    1370,
+    315
+   ],
+   "bbox": [
+    1315,
+    260,
+    1412,
+    365
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    800,
+    450
+   ],
+   "bbox": [
+    745,
+    395,
+    845,
+    505
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M4",
+   "netlist_name": "M5",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    1160,
+    450
+   ],
+   "bbox": [
+    1105,
+    395,
+    1205,
+    505
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "RF1",
+   "netlist_name": "R2",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    1410,
+    590
+   ],
+   "bbox": [
+    1375,
+    545,
+    1445,
+    635
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "RF2",
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    1410,
+    810
+   ],
+   "bbox": [
+    1375,
+    765,
+    1445,
+    855
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "ILoad",
+   "netlist_name": "I1",
+   "netlist_kind": "isrc",
+   "glyph": "source",
+   "absorbed_into": null,
+   "center": [
+    1545,
+    710
+   ],
+   "bbox": [
+    1490,
+    655,
+    1600,
+    770
+   ],
+   "gate_side": null,
+   "source_toward": null
+  }
+ ],
+ "abstract_symbols": [
+  {
+   "id": "opamp_x1",
+   "kind": "opamp",
+   "netlist_devices": [
+    "X1"
+   ],
+   "center": [
+    440,
+    448
+   ],
+   "note": "OPAMP_SE black box drawn as an op-amp triangle (- = VREF, + = net1/VFB, out = net3/V1)"
+  }
+ ],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "VREF",
+   "side": "left",
+   "anchor": [
+    245,
+    388
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VBIAS",
+   "side": "left",
+   "anchor": [
+    1060,
+    440
+   ],
+   "drawn_as": "pin_stub",
+   "note": "diagonal unterminated stub labelled VBias"
+  },
+  {
+   "net": "VOUT",
+   "side": "right",
+   "anchor": [
+    1565,
+    430
+   ],
+   "drawn_as": "text_label",
+   "note": "'Vout' written over the output wire near the node (1410,455)"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "drawn_as": "top_wire_with_text",
+   "positions": [
+    [
+     940,
+     80
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "0",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     840,
+     610
+    ],
+    [
+     1200,
+     605
+    ],
+    [
+     1410,
+     1015
+    ],
+    [
+     1545,
+     1015
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD",
+   "style": "wire_and_label"
+  },
+  {
+   "net": "VOUT",
+   "style": "wire_and_label"
+  },
+  {
+   "net": "net3",
+   "style": "wire_and_label",
+   "note": "labelled V1"
+  },
+  {
+   "net": "net1",
+   "style": "wire_and_label",
+   "note": "labelled VFB; long feedback wire along y~700"
+  },
+  {
+   "net": "net2",
+   "style": "wire"
+  },
+  {
+   "net": "net4",
+   "style": "wire"
+  },
+  {
+   "net": "VREF",
+   "style": "wire_and_label"
+  },
+  {
+   "net": "VBIAS",
+   "style": "wire_and_label"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 1020,
+   "pairs": [
+    [
+     "M1",
+     "M2"
+    ]
+   ]
+  }
+ ],
+ "rows": [
+  [
+   "M1",
+   "M2"
+  ],
+  [
+   "M4",
+   "M5"
+  ]
+ ],
+ "columns": [
+  [
+   "M1",
+   "M4"
+  ],
+  [
+   "M2",
+   "M5"
+  ],
+  [
+   "M3",
+   "R2",
+   "R1"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "First stage of error amplifier (caption)",
+   "devices": [
+    "X1"
+   ]
+  },
+  {
+   "name": "Two-stage error amplifier (brace)",
+   "devices": [
+    "X1",
+    "M4",
+    "M1",
+    "M2",
+    "M5"
+   ]
+  },
+  {
+   "name": "pass device + feedback divider + load",
+   "devices": [
+    "M3",
+    "R2",
+    "R1",
+    "I1"
+   ]
+  }
+ ],
+ "signal_flow": "Left to right: VREF into the op-amp (left), V1 to M1, PMOS mirror M2/M3, M4 load, gate of the pass device Mp at right; Vout on the right with divider RF1/RF2 below and the VFB feedback wire returning along the bottom to the op-amp + input; VDD wire on top, grounds at bottom.",
+ "topology_differences": "None in connectivity. The op-amp is an undefined OPAMP_SE black box (X1) drawn as a triangle; captions and a brace mark the error-amplifier stages.",
+ "confidence_notes": "Mapping by topology (auto names): book M1=M4, M2=M1 (diode), M3=M2, M4=M5, Mp=M3, RF1=R2, RF2=R1, ILoad=I1. X1 listed both as a subckt device and as an opamp abstract symbol."
+}

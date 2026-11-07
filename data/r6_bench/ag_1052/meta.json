@@ -1,0 +1,193 @@
+{
+ "pair_id": "ag_1052",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1052/1052.cir",
+   "sha256": "6a0c4cb11283eee4093638c7ec2de7c9a508c90b1bbd80a95c25e2c6b42c85e5"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1052/Port1052.txt",
+   "sha256": "08593df56acf1226aeb1dbd8ba70f6cab37b053d69924ec04a7e0c49fc64f7dc"
+  },
+  {
+   "role": "subckt_definitions",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1052/1052_full.cir",
+   "sha256": "4987589cc3d85c3cba6048bd5c9ac4a95ea8ee846439101116a41d3504ea1db7"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1052/Book1052.png",
+   "sha256": "6f29ad633da86426a92529fe37f529be32f08660510541a6ca008ce663550c1f"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1052/Cadence1052.png",
+   "sha256": "a5bbda7c7c06cd6315b4a965584a383529a4f7fdc79883318a6fd6ea57174a10"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "be9e7b9c5a72de70416b2fd06cc9ab3b89fd0e72572f4460fab70b3ecaf0052e",
+  "top_cell": "ag_1052",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VB1",
+   "VB2",
+   "VB3",
+   "VB4",
+   "VB5",
+   "VCM1",
+   "LOGICQ1",
+   "LOGICQ2"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "72d7a814af555a75da4972d416719266afbf26c3e8074207dec7e36b00bdfb63",
+   "width": 1634,
+   "height": 1316,
+   "scale": 1.0,
+   "bytes": 204089,
+   "source_size": [
+    1634,
+    1316
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "3dbd4429e7107f3aa12d50dcb0ec3f6c74e4d2eff4d2f389ea0a1210a38b8042",
+   "width": 3365,
+   "height": 839,
+   "scale": 1.0,
+   "bytes": 71061,
+   "source_size": [
+    3365,
+    839
+   ]
+  }
+ },
+ "n_devices_flat": 38,
+ "n_devices_flat_by_kind": {
+  "mos": 32,
+  "res": 6
+ },
+ "n_transistors_passives_flat": 38,
+ "complexity": "complex",
+ "hierarchical": true,
+ "cells": [
+  "INVERTER"
+ ],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {
+  "I1": "XI1",
+  "I0": "XI0"
+ },
+ "removed_elements": [],
+ "conversion_notes": [
+  "subckt definitions (INVERTER) taken from 1052_full.cir; top-level body from 1052.cir (identical to the top of 1052_full.cir)",
+  "top cell wrapped as .subckt ag_1052 with the ports of Port1052.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'",
+  "instance renames required by SPICE element letters: I1->XI1, I0->XI0"
+ ],
+ "topo_hash": "56787f65aacc515f7214b18937d2da08",
+ "category": "hierarchical",
+ "family_id": "fam00024",
+ "drawing_abstractions": [
+  "buffer triangles (INVERTER instances XI0/XI1)",
+  "stage brackets (annotation)"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: ok)",
+ "candidates_review": {
+  "verdict": "ok",
+  "note": "output buffers are INVERTER instances"
+ },
+ "candidates_tier": "A",
+ "source_ref": "J. K. Fiorenza, T. Sepke, P. Holloway, C. G. Sodini and H. -S. Lee, \"Comparator-Based Switched-Capacitor Circuits for Scaled CMOS Technologies,\" in IEEE Journal of Solid-State Circuits, vol. 41, no. 12, pp. 2658-2668, Dec. 2006, doi: 10.1109/JSSC.2006.884330. keywords: {CMOS technology;Switched capacitor circuits;CMOS analog integrated circuits;Operational amplifiers;Switching circuits;Charge transfer;Prototypes;Pipelines;Energy consumption;Analog circuits;A/D;ADC;analog-to-digital conversion;CBSC;comparator-based switched-capacitor circuits;pipeline;scaled CMOS;switched-capacitor circuits},",
+ "subset": "recommended",
+ "parse_ok_flat": true,
+ "flat_device_count": 38,
+ "flat_kinds": {
+  "nmos": 24,
+  "pmos": 8,
+  "res": 6
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VIN1",
+  "VIN2",
+  "VB1",
+  "VB2",
+  "VB3",
+  "VB4",
+  "VB5",
+  "VCM1",
+  "LOGICQ1",
+  "LOGICQ2"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VIN1": "signal",
+  "VIN2": "signal",
+  "VB1": "signal",
+  "VB2": "signal",
+  "VB3": "signal",
+  "VB4": "signal",
+  "VB5": "signal",
+  "VCM1": "signal",
+  "LOGICQ1": "signal",
+  "LOGICQ2": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1052",
+  "definition_count": 2,
+  "instance_count": 2,
+  "max_instance_depth": 1,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VB1",
+   "VB2",
+   "VB3",
+   "VB4",
+   "VB5",
+   "VCM1",
+   "LOGICQ1",
+   "LOGICQ2"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {
+   "INVERTER": 2
+  },
+  "flat_device_count": 38
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_1052"
+ ],
+ "split": "test"
+}
