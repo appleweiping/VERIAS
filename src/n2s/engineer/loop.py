@@ -152,7 +152,8 @@ def autofix(plan, v, facts, c):
 
 
 # ---------------------------------------------------------------------------------------------- the loop
-def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed: int = 0, log=print) -> dict:
+def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed: int = 0, log=print,
+        engine=None, workdir=None, c_ref=None, cell: str | None = None) -> dict:
     from ..model.base import Message, ModelRequest
     from .plan import grid_text, validate
     from .prompts import plan_request, review_request, system_prompt
@@ -160,7 +161,7 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
     a = ARMS[arm] if isinstance(arm, str) else arm
     if (a.start == "model" or a.reviewer == "model") and client is None:
         raise ValueError(f"arm {a.name} needs a model client")
-    s = Session(deck, out_dir, cid, a.name, seed=seed)
+    s = Session(deck, out_dir, cid, a.name, seed=seed, engine=engine, workdir=workdir, c_ref=c_ref, cell=cell)
     sysp = system_prompt(rules=a.rules, tcl=a.tcl)
     rails = s.facts.get("supply", []) + s.facts.get("ground", [])
     understanding = None

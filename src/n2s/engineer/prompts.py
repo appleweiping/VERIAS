@@ -13,6 +13,7 @@ PLAN_SCHEMA = """## Floor plan format (JSON object "plan")
   "port_dirs": {"<port net>": "in"|"out"|"inout", ...},
   "groups": [{"name": "<function>", "devices": ["<device>", ...]}, ...],
   "pairs": [["<device>", "<device>"], ...],
+  "spacing": "compact"|"normal"|"wide",
   "notes": "<one paragraph: the layout idea>"
 }
 - every device of the netlist exactly once in "devices"; col/row are small non-negative integers; one device per slot;
@@ -21,7 +22,8 @@ PLAN_SCHEMA = """## Floor plan format (JSON object "plan")
 - "ports": "left"/"right" puts the port's pin glyph on that OUTER EDGE of the drawing at the height of the pin it
   connects to (good for inputs/outputs); "auto" puts it beside its own net (good for a bias net that ends on a gate
   bar between two devices: the glyph sits just above the bar instead of a wire running around a device to the edge);
-  "port_dirs": in for inputs/bias/clock, out for outputs;
+  "port_dirs": in for inputs/bias/clock, out for outputs; "spacing": slot pitch the engine tries first (compact =
+  tighter rows/columns; the engine widens automatically when a plan cannot be routed at that pitch);
 - "groups"/"pairs": your functional groups and the matched pairs you intend to draw symmetric (they are checked)."""
 
 TCL_HELP = """## Editor script (optional, action "edit")

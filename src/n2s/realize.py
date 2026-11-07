@@ -198,8 +198,20 @@ def choose_symbol(dev, info, rails, *, bulk_rule: str = "r2", planned=None, bulk
         labels = list(dev.pin_names) if getattr(dev, "pin_names", None) and len(dev.pin_names) == len(roles) else roles
         sym = generic_symbol(re.sub(r"\W", "_", str(dev.model or getattr(dev, "letter", "") or k)), roles, labels)
         return sym, {r: r for r in roles}
-    sym = subckt_symbol(dev.model or "X", len(dev.pins))
-    return sym, {r: r for r in dev.pins}
+    cell = _txt_model(dev)
+    if cell in CELL_SYMBOLS:                       # round 6: registered cell symbol (preserved hierarchy)
+        sym = CELL_SYMBOLS[cell]
+        return sym, {r: r for r in dev.pins if r in sym.pins}
+    sym = subckt_symbol(cell or "X", len(dev.pins))
+    return sym, {f"p{i}": r for i, r in enumerate(dev.pins)}
+
+
+CELL_SYMBOLS = {}          # round 6: cell name -> Symbol (pins named by the definition's ports), see n2s.engineer.cells
+
+
+def _txt_model(dev) -> str:
+    m = getattr(dev, "model", None)
+    return str(getattr(m, "text", m) or "")
 
 
 def _escape(inst: Inst, role):

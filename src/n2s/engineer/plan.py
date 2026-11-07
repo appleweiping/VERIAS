@@ -39,12 +39,13 @@ class Plan:
     groups: list = field(default_factory=list)
     pairs: list = field(default_factory=list)
     notes: str = ""
+    spacing: str = "normal"          # compact | normal | wide (slot pitch the engine tries first)
     repairs: list = field(default_factory=list)
     source: str = ""
 
     def to_dict(self) -> dict:
         return {"devices": self.devices, "labels": self.labels, "ports": self.ports, "port_dirs": self.port_dirs,
-                "groups": self.groups, "pairs": self.pairs, "notes": self.notes}
+                "groups": self.groups, "pairs": self.pairs, "spacing": self.spacing, "notes": self.notes}
 
     def to_json(self, indent=1) -> str:
         return json.dumps(self.to_dict(), indent=indent)
@@ -69,6 +70,8 @@ def validate(raw: dict, c, rails=(), source: str = "model") -> Plan:
         or _lc(c.ports or [])
     rails = {r.lower() for r in rails}
     pl = Plan(source=source, notes=str(raw.get("notes", ""))[:4000])
+    sp = str(raw.get("spacing", "normal")).lower()
+    pl.spacing = sp if sp in ("compact", "normal", "wide") else "normal"
     rep = pl.repairs
     taken = {}
     for k, v in (raw.get("devices") or {}).items():
@@ -215,6 +218,8 @@ def compile_placement(pl: Plan, ctx):
         row[d], col[d] = rr[e["row"]], e["col"] - c0
         if "gate" in e:
             flipH[d] = e["gate"] == "right"
+        elif getattr(ctx.by.get(d), "kind", "") == "subckt":
+            flipH[d] = bool(e.get("flip", False))
         inf = infos[d]
         if e.get("orient") in ("v", "h"):
             inf.vertical = e["orient"] == "v"

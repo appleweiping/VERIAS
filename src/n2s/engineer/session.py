@@ -50,7 +50,8 @@ class Version:
 
 
 class Session:
-    def __init__(self, deck, out_dir, cid: str | None = None, arm: str = "", engine=None, seed: int = 0):
+    def __init__(self, deck, out_dir, cid: str | None = None, arm: str = "", engine=None, seed: int = 0,
+                 workdir=None, c_ref=None, cell: str | None = None):
         from ..xs.editor import Editor
         from .analysis import brief
         from .engine import Engine
@@ -60,9 +61,10 @@ class Session:
         (self.out / "steps").mkdir(exist_ok=True)
         self.eng = engine or Engine(self.deck, cid, seed=seed)
         self.cid = cid or self.eng.cid
-        self.cell = "".join(ch if ch.isalnum() or ch == "_" else "_" for ch in self.cid.removeprefix("al_"))
+        self.cell = cell or "".join(ch if ch.isalnum() or ch == "_" else "_" for ch in self.cid.removeprefix("al_"))
         self.arm = arm
-        self.ed = Editor(self.out / "work", cell=self.cell)
+        self.ed = Editor(Path(workdir) if workdir else self.out / "work", cell=self.cell)
+        self.c_ref = c_ref if c_ref is not None else self.eng.c      # what the saved drawing is checked against
         self.netlist_text = self.deck.read_text(encoding="utf-8", errors="replace")
         b = brief(self.eng, self.netlist_text)
         self.brief_text, self.facts = b["text"], b["data"]
@@ -73,6 +75,38 @@ class Session:
         self.events = []
         self.t0 = time.perf_counter()
         self.model_calls = []
+        meta = self.out / "session_meta.json"
+        if not meta.exists():
+            meta.write_text(json.dumps({"deck": str(self.deck.resolve()), "cid": self.cid, "arm": arm, "seed": seed},
+                                       indent=1), encoding="utf-8")
+
+    @classmethod
+    def load(cls, out_dir) -> "Session":
+        """Re-open a session directory (CLI use): engine re-parsed, versions read back from steps/*/version.json."""
+        from .plan import validate
+        out = Path(out_dir)
+        meta = json.loads((out / "session_meta.json").read_text(encoding="utf-8"))
+        s = cls(meta["deck"], out, meta["cid"], meta.get("arm", ""), seed=meta.get("seed", 0))
+        for vd in sorted((out / "steps").iterdir()):
+            vj = vd / "version.json"
+            if not vj.exists():
+                continue
+            d = json.loads(vj.read_text(encoding="utf-8"))
+            plan = None
+            if (vd / "plan.json").exists():
+                plan = validate(json.loads((vd / "plan.json").read_text(encoding="utf-8")), s.eng.c,
+                                rails=s.facts.get("supply", []) + s.facts.get("ground", []), source="saved")
+            s.versions.append(Version(d["idx"], d["tag"], vd, Path(d["sch"]), Path(d["png"]), d["sha256"],
+                                      d["electrical_ok"], d.get("lvs_detail") or {}, {"score": d["score"],
+                                      "metrics": d.get("metrics", {}), "findings": d.get("findings", [])},
+                                      plan, d.get("fidelity") or {}, d.get("origin", ""), d.get("parent"),
+                                      d.get("seconds", 0.0), d.get("error", "")))
+        if s.versions and s.versions[-1].sch.exists():
+            shutil.copy2(s.versions[-1].sch, s.ed.sch)
+        calls = out / "model_calls.json"
+        if calls.exists():
+            s.model_calls = json.loads(calls.read_text(encoding="utf-8"))
+        return s
 
     # ------------------------------------------------------------------------------------------ versions
     def _record(self, tag, origin, plan=None, fidelity=None, parent=None, t0=None, error="", build=None) -> Version:
@@ -89,11 +123,14 @@ class Session:
             self._save(v)
             return v
         reo = self.ed.reopen_check()
-        lvs = check(self.ed, self.eng.c, self.deck)
+        lvs = check(self.ed, self.c_ref, self.deck)
         lvs["reopen"] = reo
         rev = review(self.ed.sch, self.eng.c, self.facts, plan)
         sch = vd / f"{self.cell}.sch"
         shutil.copy2(self.ed.sch, sch)
+        for f in self.ed.dir.glob("*.sym"):            # self-contained snapshot: the file opens with its symbols
+            shutil.copy2(f, vd / f.name)
+        shutil.copy2(self.ed.dir / "xschemrc", vd / "xschemrc")
         pic = self.ed.render(png=vd / "drawing.png", svg=vd / "drawing.svg")
         sha = sha256_file(sch)
         assert sha == pic["sch_sha256"], "render was not made from the recorded file"
@@ -202,6 +239,7 @@ class Session:
             side = self.ed.dir / f"{self.cell}.n2s.json"
             if side.exists():
                 shutil.copy2(side, fin / side.name)
+            shutil.copy2(v.sch, self.ed.sch)       # the selected version is the cell's drawing for its parents
             rec.update(selected=v.idx, selected_tag=v.tag, electrical_ok=v.electrical_ok, score=v.score,
                        sha256=v.sha256, metrics=v.review.get("metrics", {}), lvs=v.lvs.get("summary"))
         cost = sum((m.get("cost_usd") or 0) for m in self.model_calls)

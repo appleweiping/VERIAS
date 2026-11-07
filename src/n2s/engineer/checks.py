@@ -86,6 +86,44 @@ def _bends(wires):
     return sum(1 for h, v in ends.values() if h == 1 and v == 1)
 
 
+def _wire_components(doc):
+    """Union-find over wire segments (shared end points, T junctions) and the instance pins lying on them; returns a
+    function point -> component id (a point on no wire is its own component)."""
+    parent = {}
+
+    def find(x):
+        parent.setdefault(x, x)
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(a, b):
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[ra] = rb
+    segs = [((w.x1, w.y1), (w.x2, w.y2)) for w in doc.wires]
+    pts = {p for s_ in segs for p in s_}
+    for i in doc.insts:
+        pts |= set(i.pins().values())
+    for k, (a, b) in enumerate(segs):
+        union(("w", k), a)
+        union(("w", k), b)
+        for p in pts:
+            if p != a and p != b and _on_seg(p, a, b):
+                union(("w", k), p)
+    return lambda p: find(p)
+
+
+def _on_seg(p, a, b):
+    (px, py), (ax, ay), (bx, by) = p, a, b
+    if abs(ax - bx) < 1e-9:
+        return abs(px - ax) < 1e-9 and min(ay, by) <= py <= max(ay, by)
+    if abs(ay - by) < 1e-9:
+        return abs(py - ay) < 1e-9 and min(ax, bx) <= px <= max(ax, bx)
+    return False
+
+
 def review(sch_path, c, facts: dict, plan=None) -> dict:
     doc = read_sch(sch_path)
     devnames = {d.name.lower(): d for d in c.devices}
@@ -156,9 +194,14 @@ def review(sch_path, c, facts: dict, plan=None) -> dict:
         xs1 = max(b[2] for b in body.values())
         ys0 = min(b[1] for b in body.values())
         ys1 = max(b[3] for b in body.values())
+        gate_only = {}
+        for d in c.devices:
+            for r, n in d.pins.items():
+                g = (d.kind in ("nmos", "pmos") and r == "g") or (d.kind in ("npn", "pnp") and r == "b")
+                gate_only[n] = gate_only.get(n, True) and g
         for p in port_i:
             net = p.props["lab"]
-            if net in rails:
+            if net in rails or gate_only.get(net):      # bias / clock nets that only drive gates may sit at their bar
                 continue
             px, py = p.x, p.y
             inside = xs0 + 20 < px < xs1 - 20 and ys0 + 20 < py < ys1 - 20
@@ -226,10 +269,15 @@ def review(sch_path, c, facts: dict, plan=None) -> dict:
         if len(ds) >= 2 and len(ys) > 1:
             add("R5", "warn", ds, f"current mirror {', '.join(ds)} not at one height")
     # ---------------------------------------------------------------- R6 labels on the forward path
-    lab_nets = defaultdict(int)
+    comp = _wire_components(doc)
+    lab_pts = defaultdict(list)
     for i in insts:
         if i.type == "label" and i.props.get("lab") and i.sym.startswith("n2s_lab"):
-            lab_nets[i.props["lab"]] += 1
+            pt = next(iter(i.pins().values()), (i.x, i.y))
+            lab_pts[i.props["lab"]].append(comp(pt))
+    # a net is CONNECTED BY LABELS when its labels sit on two or more separate wire components; labels that all hang
+    # on one wired component only name the node (junction / node-name tags) and are not counted
+    lab_nets = {n: len(cs) for n, cs in lab_pts.items() if len(set(cs)) >= 2}
     drive = facts.get("drives_gates_of", {})
     fwd_nets = set()
     by = {d.name: d for d in c.devices}

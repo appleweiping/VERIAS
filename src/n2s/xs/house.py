@@ -251,12 +251,52 @@ class HouseWriter:
     def _need(self, fname, text):
         self.doc.symbols.setdefault(fname, text)
 
+    # ---------------------------------------------------------------- hierarchy
+    def subckt(self, inst, dev):
+        """A preserved subcircuit instance: symbol <cell>.sym (type=subcircuit) whose pins are the definition's ports
+        in definition order; xschem descends into <cell>.sch (written by the cell's own drawing) when netlisting."""
+        sym = inst.sym
+        cell = str(getattr(dev.model, "text", dev.model) or sym.name)
+        fname = f"{cell}.sym"
+        inv = {inst.pin_map.get(sr, sr): sr for sr in sym.pins}
+        order = [r for r in dev.pins if r in inv]
+        missing = [r for r in dev.pins if r not in inv]
+        if missing:
+            self.doc.issues.append(f"{dev.name}: cell pins {missing} not drawn")
+        if fname not in self.doc.symbols:
+            out = [XSCHEM_HEADER, "G {}", 'K {type=subcircuit\nformat="@name @pinlist @symname"\ntemplate="name=x1"}',
+                   "V {}", "S {}", "E {}"]
+            out += _prim_lines(sym.prims)
+            for r in order:
+                px, py = sym.pins[inv[r]]
+                out.append(f"B 5 {_n(px - 2.5)} {_n(py - 2.5)} {_n(px + 2.5)} {_n(py + 2.5)} {{name={r} dir=inout}}")
+                lx = px + (4 if px <= 0 else -4 if px >= sym.w else 3)
+                al = 0 if px <= sym.w / 2 else 1
+                out.append(f"T {{{r}}} {_n(lx)} {_n(py - 12 if 0 < px < sym.w else py - 7)} 0 {al} 0.16 0.16 {{}}")
+            out.append(f"T {{@name}} {_n(sym.w / 2)} {_n(-18)} 0 0 {NAME_SIZE} {NAME_SIZE} {{hcenter=true}}")
+            out.append(f"T {{@symname}} {_n(sym.w / 2)} {_n(sym.h + 4)} 0 0 0.2 0.2 {{hcenter=true}}")
+            self.doc.symbols[fname] = "\n".join(out) + "\n"
+        name = self.nm.inst.get(dev.name, N.emit_name(dev, "xschem"))
+        props = {"name": name}
+        keyed, tail = _desired_params(dev)
+        if keyed or tail:
+            fmt = "@name @pinlist @symname"
+            for k, v in keyed.items():
+                an = _attr_name(k)
+                props[an] = v
+                fmt += f" {k}=@{an}"
+            props["format"] = fmt
+        x = inst.x + sym.w if inst.flipH else inst.x
+        self.doc.insts.append(XInst(fname, x, inst.y, 0, 1 if inst.flipH else 0, props, "device", inst.id))
+
     # ---------------------------------------------------------------- devices
     def device(self, inst):
         dev = self.devs.get(inst.dev or "")
         if dev is None:
             self.doc.issues.append(f"device cell {inst.id} has no source device")
             return
+        if dev.kind == "subckt":
+            return self.subckt(inst, dev)
         sym = inst.sym
         kind = dev.kind
         fv = bool(inst.flipV)

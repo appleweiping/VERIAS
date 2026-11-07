@@ -176,13 +176,21 @@ def check(editor, c_src, deck_path=None, netgen: bool = True) -> dict:
         return rec
     (editor.dir / f"{editor.cell}.xschem.spice").write_text(text, encoding="utf-8")
     try:
-        cx = parse_xschem_netlist(text, editor.sidecar())
+        if len(re.findall(r"(?im)^\.subckt\s", text)) > 1:
+            # hierarchical drawing: flatten xschem's netlist with the same parser that flattened the source, so the
+            # instance paths of both sides are spelled alike (cells are also compared by Netgen, hierarchically)
+            from ..netlist import parse_top, to_canon  # noqa: F401
+            body = "\n".join(ln for ln in text.splitlines() if not ln.startswith("**"))
+            cx = parse_top(body, editor.cell, top=editor.cell, profile="r3", title=False)
+        else:
+            cx = parse_xschem_netlist(text, editor.sidecar())
     except Exception as e:  # noqa: BLE001
         rec.update(ok=False, stage="parse", error=f"{type(e).__name__}: {str(e)[:400]}")
         return rec
     nb = compare(c_src, cx)
     rec["name_bound"] = nb
-    rec["netgen"] = netgen_check(text, c_src, deck_path, editor.dir) if netgen else {"verdict": "SKIPPED"}
+    rec["netgen"] = netgen_check(text, c_src, deck_path, editor.dir, cell=editor.cell) if netgen else \
+        {"verdict": "SKIPPED"}
     v = rec["netgen"].get("verdict")
     rec["ok"] = bool(nb["ok"]) and v in ("MATCH", "UNAVAILABLE", "SKIPPED")
     rec["summary"] = ("OK" if rec["ok"] else "FAIL") + f": name-bound {'exact' if nb['ok'] else 'FAIL'}" \
@@ -191,11 +199,9 @@ def check(editor, c_src, deck_path=None, netgen: bool = True) -> dict:
     return rec
 
 
-def netgen_check(xs_text: str, c_src, deck_path, workdir) -> dict:
-    import os
-
+def netgen_check(xs_text: str, c_src, deck_path, workdir, cell: str = "cell") -> dict:
     from oracles.netgen_lvs import lvs, setup_file, write_lvs_spice
-    cell_x = _top_name(xs_text, "cell")
+    cell_x = _top_name(xs_text, cell)
     wd = Path(workdir) / "lvs"
     wd.mkdir(exist_ok=True)
     xs = wd / "drawn.spice"

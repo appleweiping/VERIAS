@@ -47,8 +47,24 @@ class Engine:
         self.cid = self.item.get("id") or self.deck.stem
         self.c = self.item["circuit"]                 # the source circuit (verification reference)
         self.seed = seed
+        self.hier = any(d.kind == "subckt" for d in self.c.devices)
+        if self.hier:
+            # preserved hierarchy: definitions instantiated here are drawn as their own cells, not as cards
+            for d in self.c.devices:
+                if d.kind == "subckt":
+                    sd = (self.c.subckts or {}).get(str(getattr(d.model, "text", d.model)))
+                    if sd is not None:
+                        sd.drawn = True
         self.ctx = arrangement_context(self.item, seed_block=seed)
         self.cfg = replace(self.ctx.cfg, coaxial=False, label_port="keep", port_bar=True)
+        if self.hier:
+            for d in self.ctx.c.devices:                 # cell symbols keep their orientation (inputs left)
+                if d.kind == "subckt" and d.name in self.ctx.infos:
+                    self.ctx.infos[d.name].flippable = False
+            # the draw.io certificate does not model cell symbols: the engine's inner gate is the structural
+            # connectivity check; the saved xschem file is checked by xschem + Netgen as for every drawing
+            self.cfg = replace(self.cfg, gate="strict")
+        self.gate = "strict" if self.hier else "verified"
 
     # ------------------------------------------------------------------------------------------ rule search
     @property
@@ -112,12 +128,18 @@ class Engine:
         route_kw = {"rrr_iters": int(getattr(cfg, "rrr_iters", 4))}
         sch = text = None
         ok, rung = False, 0
+        ladder = list(PITCH_LADDER)
+        sp = getattr(plan, "spacing", "normal")
+        if sp == "compact":
+            ladder = [(140, 110), (150, 120)] + ladder
+        elif sp == "wide":
+            ladder = ladder[1:] + ladder[:1]
         with rail_context(ctx.rm.supply, ctx.rm.ground), _patched(cfg):
-            for k, pitch in enumerate(PITCH_LADDER):
+            for k, pitch in enumerate(ladder):
                 sch = realize(ctx.c, pl, ctx.st, label_nets=set(labels), pitch=pitch, route_kw=route_kw, cfg=ecfg,
                               port_sides=sides)
                 sch.meta.update(writer="object", profile="r3")
-                ok, text = verify(ctx, sch, "verified")
+                ok, text = verify(ctx, sch, self.gate)
                 rung = k
                 if ok:
                     break
@@ -127,9 +149,9 @@ class Engine:
                     sch2 = realize(ctx.c, pl, ctx.st, label_nets=all_nets, pitch=PITCH_LADDER[-1], rail_labels=rl,
                                    route_kw=route_kw, cfg=ecfg, port_sides=sides)
                     sch2.meta.update(writer="object", profile="r3")
-                    ok2, text2 = verify(ctx, sch2, "verified")
+                    ok2, text2 = verify(ctx, sch2, self.gate)
                     if ok2:
-                        sch, text, ok, rung = sch2, text2, True, len(PITCH_LADDER) + k
+                        sch, text, ok, rung = sch2, text2, True, 100 + k
                         break
         m = measure(ctx, sch, text, ok, rung, labels, cfg)
         d = Draft(sch=sch, pl=pl, labels=labels, port_sides=sides, verified=ok, rung=rung, source=plan.source or "plan",
@@ -192,8 +214,8 @@ def fidelity(plan, draft) -> dict:
     side_bad = [n for n, s in draft.port_sides.items() if n in seen and seen[n] != s]
     missing_ports = [n for n in draft.port_sides if n not in seen]
     return {"slots": "exact", "gate_mismatch": gates_bad, "label_rollbacks": rollbacks, "port_side_mismatch": side_bad,
-            "ports_not_drawn_as_terminal": missing_ports, "rung": draft.rung, "fallback_labels": draft.rung >= 4,
-            "honoured": not (gates_bad or rollbacks or side_bad) and draft.rung < 4}
+            "ports_not_drawn_as_terminal": missing_ports, "rung": draft.rung, "fallback_labels": draft.rung >= 100,
+            "honoured": not (gates_bad or rollbacks or side_bad) and draft.rung < 100}
 
 
 __all__ = ["Engine", "Draft", "fidelity", "observed_port_sides"]
