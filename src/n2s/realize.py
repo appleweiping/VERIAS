@@ -174,6 +174,8 @@ def choose_symbol(dev, info, rails, *, bulk_rule: str = "r2", planned=None, bulk
         else:
             raise ValueError(f"unknown bulk_rule {bulk_rule!r}")
         sym = LIB[f"{k}3"] if implied else LIB[f"{k}4"]
+        if SYMBOL_OVERRIDE.get(dev.name) == "switch":                 # round 6: plan asks for a switch glyph
+            sym = LIB[f"{k}_sw3"] if implied else LIB[f"{k}_sw4"]
         # drawn drain/source follow the (possibly swapped) orientation from place.analyze_devices;
         # MOS drain/source are interchangeable under our 'ds' role matching
         top_role = "d" if k == "nmos" else "s"
@@ -206,6 +208,7 @@ def choose_symbol(dev, info, rails, *, bulk_rule: str = "r2", planned=None, bulk
     return sym, {f"p{i}": r for i, r in enumerate(dev.pins)}
 
 
+SYMBOL_OVERRIDE = {}       # round 6: device -> 'switch' while one plan is drawn (n2s.engineer.engine.draw_plan)
 CELL_SYMBOLS = {}          # round 6: cell name -> Symbol (pins named by the definition's ports), see n2s.engineer.cells
 
 

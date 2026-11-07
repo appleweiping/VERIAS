@@ -119,7 +119,7 @@ def _text_anchor(sym, n_lines: int):
     """(x, y, hcenter) of the first device-text line in symbol coordinates (engine `_multiline_box`, unflipped)."""
     nm = sym.name
     if nm.startswith(MOS_LIKE):
-        return sym.w + 3, (22 + (22 if nm in ("nmos4", "pmos4") else 0)) - 9, False
+        return sym.w + 3, (22 + (22 if nm.endswith("4") else 0)) - 9, False
     if nm.endswith(("_v", "_v_k", "_v_plus")) or nm in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
         return sym.w + 3, sym.h / 2 - n_lines * LINE_H / 2 - 4, False
     return sym.w / 2, -4 - n_lines * LINE_H, True

@@ -128,6 +128,9 @@ class Engine:
         route_kw = {"rrr_iters": int(getattr(cfg, "rrr_iters", 4))}
         sch = text = None
         ok, rung = False, 0
+        import n2s.realize as RZ
+        RZ.SYMBOL_OVERRIDE.clear()
+        RZ.SYMBOL_OVERRIDE.update({d: "switch" for d, e in plan.devices.items() if e.get("symbol") == "switch"})
         ladder = list(PITCH_LADDER)
         sp = getattr(plan, "spacing", "normal")
         if sp == "compact":
@@ -153,6 +156,7 @@ class Engine:
                     if ok2:
                         sch, text, ok, rung = sch2, text2, True, 100 + k
                         break
+        RZ.SYMBOL_OVERRIDE.clear()
         m = measure(ctx, sch, text, ok, rung, labels, cfg)
         d = Draft(sch=sch, pl=pl, labels=labels, port_sides=sides, verified=ok, rung=rung, source=plan.source or "plan",
                   metrics={k: v for k, v in m.items() if isinstance(v, (int, float, str, bool, type(None)))})

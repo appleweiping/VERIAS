@@ -103,6 +103,9 @@ No test-set drawing was used to write them.
 - R8.3 Switches and capacitors of a switched-capacitor branch lie in the signal path, between the nodes they connect.
   The sampling capacitor is horizontal (`orient: "h"`) in the path. Switches to the common-mode/ground hang
   vertically from the path nodes.
+- R8.4 A MOS transistor used as a clocked switch is drawn as a switch glyph (`"symbol": "switch"`). This applies when
+  its gate is a clock or phase net and its channel joins two signal or common-mode nodes. Its phase name is the
+  label at its gate.
 
 ## Lessons from earlier reviews (c)
 

@@ -103,6 +103,12 @@ def validate(raw: dict, c, rails=(), source: str = "model") -> Plan:
                 e["orient"] = o[0]
             else:
                 rep.append(f"{d}: orient {o!r} ignored")
+        sy = str(v.get("symbol", "")).lower()
+        if sy:
+            if kind[d] in ("nmos", "pmos") and sy == "switch":
+                e["symbol"] = "switch"
+            else:
+                rep.append(f"{d}: symbol {sy!r} ignored")
         u = v.get("up")
         if u:
             dev = next(x for x in c.devices if x.name == d)

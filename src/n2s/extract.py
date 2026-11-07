@@ -89,7 +89,7 @@ def _near(p, q, tol=TOL):
     return abs(p[0] - q[0]) <= tol and abs(p[1] - q[1]) <= tol
 
 
-SYM_KIND = {"nmos3": "nmos", "nmos4": "nmos", "pmos3": "pmos", "pmos4": "pmos", "nmos_lt3": "nmos", "pmos_lt3": "pmos", "npn": "npn", "pnp": "pnp",
+SYM_KIND = {"nmos3": "nmos", "nmos4": "nmos", "pmos3": "pmos", "pmos4": "pmos", "nmos_sw3": "nmos", "pmos_sw3": "pmos", "nmos_sw4": "nmos", "pmos_sw4": "pmos", "nmos_lt3": "nmos", "pmos_lt3": "pmos", "npn": "npn", "pnp": "pnp",
             "res_v": "res", "res_h": "res", "cap_v": "cap", "cap_h": "cap", "ind_v": "ind", "ind_h": "ind",
             "diode_v": "diode", "diode_h": "diode", "vsrc": "vsrc", "isrc": "isrc", "vcvs": "vcvs", "vccs": "vccs",
             "cccs": "cccs", "ccvs": "ccvs",

@@ -209,7 +209,26 @@ def _build_library():
     return lib
 
 
+def _switch(kind: str) -> Symbol:
+    """Round 6: a MOS used as a clocked switch, drawn as a switch (pins of nmos3/pmos3: d/s on the right edge, gate on
+    the left), so placement, routing and netlisting are those of the transistor; only the glyph differs."""
+    top = "d" if kind == "nmos" else "s"
+    bot = "s" if kind == "nmos" else "d"
+    prims = [L((40, 0), (40, 18)), L((40, 42), (40, 60)), L((40, 42), (29, 20)), C(40, 18, 2, True),
+             C(40, 42, 2, True), L((0, 30), (14, 30)), L((18, 30), (22, 30)), L((26, 30), (31, 30))]
+    if kind == "pmos":
+        prims.append(C(16, 30, 3))
+    return Symbol(f"{kind}_sw3", 40, 60, {"g": (0, 30), top: (40, 0), bot: (40, 60)}, prims, label_xy=(-4, 6),
+                  label_align="right")
+
+
 LIB = _build_library()
+LIB["nmos_sw3"] = _switch("nmos")
+LIB["pmos_sw3"] = _switch("pmos")
+for _k in ("nmos", "pmos"):                       # 4-terminal switch: bulk pin as on nmos4/pmos4
+    _s = _switch(_k)
+    LIB[f"{_k}_sw4"] = Symbol(f"{_k}_sw4", 40, 60, {**_s.pins, "b": (40, 30)}, _s.prims + [L((33, 30), (40, 30))],
+                              label_xy=_s.label_xy, label_align=_s.label_align)
 
 
 def generic_symbol(tag: str, roles, labels=None) -> Symbol:

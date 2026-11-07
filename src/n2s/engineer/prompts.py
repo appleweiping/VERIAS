@@ -7,7 +7,8 @@ KNOW = Path(__file__).resolve().parent / "knowledge"
 
 PLAN_SCHEMA = """## Floor plan format (JSON object "plan")
 {
-  "devices": {"<device>": {"col": int, "row": int, "gate": "left"|"right", "orient": "v"|"h", "up": "<net>"}, ...},
+  "devices": {"<device>": {"col": int, "row": int, "gate": "left"|"right", "orient": "v"|"h", "up": "<net>",
+                           "symbol": "switch"}, ...},
   "labels": ["<net>", ...],
   "ports": {"<port net>": "left"|"right"|"auto", ...},
   "port_dirs": {"<port net>": "in"|"out"|"inout", ...},
@@ -18,6 +19,8 @@ PLAN_SCHEMA = """## Floor plan format (JSON object "plan")
 }
 - every device of the netlist exactly once in "devices"; col/row are small non-negative integers; one device per slot;
 - "gate" only for transistors (side the gate/base faces); "orient"/"up" only where you need them;
+- "symbol": "switch" draws a MOS used as a clocked switch (gate on a clock/phase net, channel between two signal
+  nodes) as a switch glyph, as designers draw switched-capacitor circuits; netlist and connections are unchanged;
 - "labels": only nets that should be drawn as name labels (clocks, far-travelling biases); never supply/ground rails;
 - "ports": "left"/"right" puts the port's pin glyph on that OUTER EDGE of the drawing at the height of the pin it
   connects to (good for inputs/outputs); "auto" puts it beside its own net (good for a bias net that ends on a gate
