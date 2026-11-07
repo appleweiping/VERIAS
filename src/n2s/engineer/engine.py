@@ -1,0 +1,199 @@
+"""Engine adapter (round 6): the one drawing engine both access modes and every arm share.
+
+    eng = Engine(deck_path, cid)            parse (strict r3 loader) + analysis context (probe.m3.context)
+    eng.rules_draft(budget)                 round-4 production: designer-aware search, rule intent, no model
+    eng.draw_plan(plan)                     a floor plan placed exactly, routed, named and certified
+Each returns a Draft: the engine Schematic, its Placement, label nets, port sides, the certificate verdict, the
+pitch rung (0-3 = plan realized with wires; >= 4 = fallback that turned signal nets into labels) and a fidelity
+report (what of the plan the engine did / did not honour).
+"""
+from __future__ import annotations
+
+import time
+from dataclasses import dataclass, field, replace
+from pathlib import Path
+
+
+# the frozen R3b / round-4 unique budget (results/round3b_final/formal_v4/manifest.json)
+R3B_BUDGET = {"target": 24, "max_attempts": 256, "max_seconds": 900, "proxy_candidates": 16}
+
+
+@dataclass
+class Draft:
+    sch: object
+    pl: object
+    labels: frozenset
+    port_sides: dict
+    verified: bool
+    rung: int
+    source: str
+    metrics: dict = field(default_factory=dict)
+    fidelity: dict = field(default_factory=dict)
+    info: dict = field(default_factory=dict)
+
+
+def _load(deck):
+    from run_align_deepseek import load_item
+    return load_item(Path(deck))
+
+
+class Engine:
+    def __init__(self, deck, cid: str | None = None, seed: int = 0, item=None):
+        from n2s.search import arrangement_context
+        self.deck = Path(deck)
+        self.item = item or _load(deck)
+        if cid:
+            self.item["id"] = cid
+        self.cid = self.item.get("id") or self.deck.stem
+        self.c = self.item["circuit"]                 # the source circuit (verification reference)
+        self.seed = seed
+        self.ctx = arrangement_context(self.item, seed_block=seed)
+        self.cfg = replace(self.ctx.cfg, coaxial=False, label_port="keep", port_bar=True)
+
+    # ------------------------------------------------------------------------------------------ rule search
+    @property
+    def rails(self) -> list:
+        return sorted(set(self.ctx.rm.supply) | set(self.ctx.rm.ground))
+
+    def rules_draft(self, budget=None, skills: bool = False, mirror: bool = True) -> Draft:
+        """Round-4 recommended configuration (`r4_run_designer.py --arms rules`): designer search under the rule
+        intent, designer-objective selection, R3b unique budget; the direction mirror is applied."""
+        from n2s.intent import apply_skills, rule_intent
+        from probe.m3.designer_search import compile_intent, run_designer_method
+        from probe.m3.drawing import normalize
+        from probe.m3.unique_search import UniqueBudget
+        t0 = time.perf_counter()
+        it = rule_intent(self.ctx)
+        if skills:
+            it = apply_skills(it, self.ctx.c)
+        b = budget if isinstance(budget, UniqueBudget) else UniqueBudget(**(budget or R3B_BUDGET))
+        row = run_designer_method(self.ctx, self.cfg, it, budget=b, tag="rules")
+        pool = row.pop("_pool")
+        chosen = next(c for c in pool.cands if c.idx == row["selected_idx"])
+        sch, pl = chosen.ev.sch, chosen.ev.pl
+        mirrored = False
+        if mirror and self.cfg.direction:
+            comp = compile_intent(self.ctx, it)
+            sch, _, mirrored, _ok = normalize(self.ctx, sch, comp["direction"], self.cfg)
+            if mirrored:
+                pl = _mirror_pl(pl)
+        d = Draft(sch=sch, pl=pl, labels=frozenset(chosen.labels), port_sides=observed_port_sides(sch),
+                  verified=bool(chosen.m.get("verified")), rung=int(chosen.m.get("rung", 0)), source="rules",
+                  metrics={k: v for k, v in chosen.m.items() if isinstance(v, (int, float, str, bool, type(None)))},
+                  info={"n_candidates": len(pool.cands), "selected_idx": chosen.idx, "mirrored": mirrored,
+                        "seconds": round(time.perf_counter() - t0, 2), "budget_status": row.get("budget_status"),
+                        "intent": {"groups": it.groups, "pairs": it.pairs, "label_nets": it.label_nets}})
+        d.info["pool"] = pool
+        return d
+
+    # ------------------------------------------------------------------------------------------ plan
+    def draw_plan(self, plan, heuristic_gates: bool = True) -> Draft:
+        """Place the plan exactly (n2s.engineer.plan.compile_placement), orient unspecified gates by the engine
+        heuristic, route with the plan's label nets and port sides, certify; pitch ladder then label fallback."""
+        import n2s.place as P
+        from n2s.netlist import is_ground, is_supply, rail_context
+        from n2s.realize import realize
+        from probe.m3.drawing import PITCH_LADDER, _patched, measure, verify
+
+        from .plan import compile_placement
+        t0 = time.perf_counter()
+        ctx, cfg = self.ctx, self.cfg
+        pl = compile_placement(plan, ctx)
+        if heuristic_gates:
+            fixed = dict(pl.flipH)
+            pairs = [[p] for p in plan.pairs if p[0] in pl.col and p[1] in pl.col]
+            with ctx.rails_ctx():
+                P._choose_orientations(ctx.c, pl, ctx.st, pairs)
+            pl.flipH.update(fixed)
+        sides = {n: ("L" if s == "left" else "R") for n, s in plan.ports.items() if s in ("left", "right")}
+        labels = frozenset(plan.labels)
+        from n2s.config import profile
+        ecfg = profile("r3").replace(containers="off", representation={"label_port": "keep", "port_bar": True})
+        route_kw = {"rrr_iters": int(getattr(cfg, "rrr_iters", 4))}
+        sch = text = None
+        ok, rung = False, 0
+        with rail_context(ctx.rm.supply, ctx.rm.ground), _patched(cfg):
+            for k, pitch in enumerate(PITCH_LADDER):
+                sch = realize(ctx.c, pl, ctx.st, label_nets=set(labels), pitch=pitch, route_kw=route_kw, cfg=ecfg,
+                              port_sides=sides)
+                sch.meta.update(writer="object", profile="r3")
+                ok, text = verify(ctx, sch, "verified")
+                rung = k
+                if ok:
+                    break
+            if not ok:
+                all_nets = {n for n in ctx.c.nets() if not (is_ground(n) or is_supply(n))}
+                for k, rl in enumerate((False, True)):
+                    sch2 = realize(ctx.c, pl, ctx.st, label_nets=all_nets, pitch=PITCH_LADDER[-1], rail_labels=rl,
+                                   route_kw=route_kw, cfg=ecfg, port_sides=sides)
+                    sch2.meta.update(writer="object", profile="r3")
+                    ok2, text2 = verify(ctx, sch2, "verified")
+                    if ok2:
+                        sch, text, ok, rung = sch2, text2, True, len(PITCH_LADDER) + k
+                        break
+        m = measure(ctx, sch, text, ok, rung, labels, cfg)
+        d = Draft(sch=sch, pl=pl, labels=labels, port_sides=sides, verified=ok, rung=rung, source=plan.source or "plan",
+                  metrics={k: v for k, v in m.items() if isinstance(v, (int, float, str, bool, type(None)))})
+        d.fidelity = fidelity(plan, d)
+        d.info["seconds"] = round(time.perf_counter() - t0, 2)
+        return d
+
+    # ------------------------------------------------------------------------------------------ presentation
+    def present(self, draft: Draft, names: bool = True):
+        """Production display copy (n2s.junctions.write_presentation): common-source bus cleanup, junction dots,
+        node names. Returns (schematic, report); on failure the routed drawing itself."""
+        import tempfile
+
+        from n2s.drawio import read_drawio
+        from n2s.junctions import write_presentation
+        try:
+            with tempfile.TemporaryDirectory() as td:
+                out = Path(td) / "p.drawio"
+                rep = write_presentation(self.c, draft.sch, out, names=names)
+                sch = read_drawio(out.read_text(encoding="utf-8"), self.cid)
+            return sch, {"ok": True, **{k: v for k, v in rep.items() if isinstance(v, (int, float, str, bool))}}
+        except Exception as e:  # noqa: BLE001 - recorded
+            return draft.sch, {"ok": False, "error": f"{type(e).__name__}: {e}"}
+
+
+def _mirror_pl(pl):
+    import copy
+    q = copy.copy(pl)
+    mx = max(pl.col.values()) if pl.col else 0
+    q.col = {d: mx - c for d, c in pl.col.items()}
+    q.flipH = {d: not pl.flipH.get(d, False) for d in pl.col}
+    return q
+
+
+def observed_port_sides(sch) -> dict:
+    """Side of each drawn port terminal relative to its own pin connection ('L' = terminal left of the wire)."""
+    out = {}
+    for i in sch.insts.values():
+        if i.role == "port" and (i.net or i.label):
+            out[i.net or i.label] = "R" if i.flipH else "L"
+    return out
+
+
+def fidelity(plan, draft) -> dict:
+    """What of the plan the drawing honours: slots (exact by construction), gate sides, label nets (rollbacks),
+    port sides, pitch rung (>= 4: the engine fell back to labelling every signal net)."""
+    sch = draft.sch
+    gates_req = {d: e["gate"] for d, e in plan.devices.items() if "gate" in e}
+    gates_bad = []
+    for d, g in gates_req.items():
+        inst = sch.insts.get(f"dev_{d}")
+        if inst is None:
+            continue
+        actual = "right" if inst.flipH else "left"
+        if actual != g:
+            gates_bad.append(d)
+    rollbacks = sorted(sch.meta.get("label_rollbacks", []))
+    seen = observed_port_sides(sch)
+    side_bad = [n for n, s in draft.port_sides.items() if n in seen and seen[n] != s]
+    missing_ports = [n for n in draft.port_sides if n not in seen]
+    return {"slots": "exact", "gate_mismatch": gates_bad, "label_rollbacks": rollbacks, "port_side_mismatch": side_bad,
+            "ports_not_drawn_as_terminal": missing_ports, "rung": draft.rung, "fallback_labels": draft.rung >= 4,
+            "honoured": not (gates_bad or rollbacks or side_bad) and draft.rung < 4}
+
+
+__all__ = ["Engine", "Draft", "fidelity", "observed_port_sides"]

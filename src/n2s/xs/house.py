@@ -1,0 +1,496 @@
+"""House-style xschem rendering of an engine drawing (round 6).
+
+The engine (`n2s.realize`) draws on a 10 px grid with its own symbol library (`n2s.symbols.LIB`): symbols are only
+mirrored (flipH / flipV), never rotated, and device text sits opposite the gate. This module turns such a drawing into
+xschem objects that look like the engine drawing and netlist exactly like the source deck:
+
+  * one generated xschem symbol per engine symbol and vertical orientation (`n2s_<sym>.sym`, `n2s_<sym>_fv.sym`):
+    same graphics and pin offsets, pins named by the ENGINE symbol role, origin at the symbol's top-left corner;
+    instances therefore use rot=0 and flip=flipH only, so text is never upside down;
+  * 3-terminal MOS symbols carry the implied bulk as the netlisted attribute `body` (format `@body`), as designers
+    draw them; 4-terminal symbols keep a drawn bulk pin;
+  * the instance format lists the pins in the DEVICE's netlist order through `@@<symbol role>` (the engine's pin_map),
+    so a mirrored or pin-swapped passive netlists exactly as the source statement;
+  * device text = the engine's visible text lines (name on @name, the rest on @n2s_t1..3) at the engine's text side;
+  * net labels / rail glyphs / ports become `n2s_lab*.sym`, `n2s_vdd.sym`, `n2s_gnd.sym` (type=label) and the stock
+    ipin/opin/iopin pins; text cells (legend, node names) become `n2s_note*.sym` instances (no pins, never netlisted).
+
+Everything is emitted as OBJECT RECORDS (instances and wires). `objects_to_tcl` turns them into an xschem script that
+creates the drawing inside xschem (`xschem instance` / `xschem wire` / `xschem saveas`), and `objects_to_sch` writes the
+equivalent .sch text directly (used only to cross-check the script path in tests).
+"""
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+
+from ..eda import names as N
+from ..eda.xschem import (XSCHEM_HEADER, _attr_name, _desired_params, _model_text, _n, _props, _raw_params,
+                          _value_text, SYMBOL_TYPE)
+from ..symbols import LIB
+
+TEXT_SIZE = 0.24          # device text lines (xschem text scale; ~12 px like the engine's DEVICE_FONT_PX)
+NAME_SIZE = 0.26
+LINE_H = 13               # text line pitch in schematic units
+MOS_LIKE = ("nmos", "pmos", "npn", "pnp")
+
+
+@dataclass
+class XInst:
+    sym: str                  # symbol file name (relative to the library path)
+    x: float
+    y: float
+    rot: int
+    flip: int
+    props: dict
+    role: str = "device"      # device | port | label | rail | note | code
+    ref: str = ""             # engine inst id
+
+
+@dataclass
+class XWire:
+    x1: float
+    y1: float
+    x2: float
+    y2: float
+    net: str = ""
+
+
+@dataclass
+class XDoc:
+    cell: str
+    insts: list = field(default_factory=list)
+    wires: list = field(default_factory=list)
+    symbols: dict = field(default_factory=dict)       # file name -> .sym text
+    sidecar: dict = field(default_factory=dict)
+    issues: list = field(default_factory=list)
+
+
+# ------------------------------------------------------------------------------------------------ symbols
+def _fv_prims(prims, h):
+    out = []
+    for kind, data in prims:
+        if kind in ("line", "fill"):
+            out.append((kind, tuple((x, h - y) for x, y in data)))
+        elif kind == "circle":
+            cx, cy, r, f = data
+            out.append((kind, (cx, h - cy, r, f)))
+        elif kind == "arcs":
+            out.append((kind, [((a[0], h - a[1]), (b[0], h - b[1])) for a, b in data]))
+        elif kind == "text":
+            x, y, s, size = data
+            out.append((kind, (x, h - y, s, size)))
+    return out
+
+
+def _prim_lines(prims) -> list:
+    out = []
+    for kind, data in prims:
+        if kind in ("line", "fill"):
+            pts = list(data)
+            if kind == "fill" and len(pts) >= 3:
+                pts2 = pts + [pts[0]]
+                out.append(f"P 4 {len(pts2)} " + " ".join(f"{_n(x)} {_n(y)}" for x, y in pts2) + " {fill=true}")
+            else:
+                for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+                    out.append(f"L 4 {_n(x1)} {_n(y1)} {_n(x2)} {_n(y2)} {{}}")
+        elif kind == "circle":
+            cx, cy, r, fill = data
+            out.append(f"A 4 {_n(cx)} {_n(cy)} {_n(r)} 0 360 " + ("{fill=true}" if fill else "{}"))
+        elif kind == "arcs":
+            for (x0, y0), (x1, y1) in data:
+                mx, my = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+                r = max(abs(x1 - x0), abs(y1 - y0)) / 2.0
+                if abs(x1 - x0) < abs(y1 - y0):            # vertical winding: bump bulges +x
+                    a0 = 270 if y1 > y0 else 90
+                    out.append(f"A 4 {_n(mx)} {_n(my)} {_n(r)} {a0} 180 {{}}")
+                else:
+                    a0 = 0 if x1 > x0 else 180
+                    out.append(f"A 4 {_n(mx)} {_n(my)} {_n(r)} {a0} 180 {{}}")
+        elif kind == "text":
+            x, y, s, size = data
+            s = s.replace("−", "-")
+            out.append(f"T {{{s}}} {_n(x - 3)} {_n(y - 7)} 0 0 0.18 0.18 {{}}")
+    return out
+
+
+def _text_anchor(sym, n_lines: int):
+    """(x, y, hcenter) of the first device-text line in symbol coordinates (engine `_multiline_box`, unflipped)."""
+    nm = sym.name
+    if nm.startswith(MOS_LIKE):
+        return sym.w + 3, (22 + (22 if nm in ("nmos4", "pmos4") else 0)) - 9, False
+    if nm.endswith(("_v", "_v_k", "_v_plus")) or nm in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
+        return sym.w + 3, sym.h / 2 - n_lines * LINE_H / 2 - 4, False
+    return sym.w / 2, -4 - n_lines * LINE_H, True
+
+
+def device_symbol_text(sym, fv: bool, stype: str) -> str:
+    """xschem .sym text for an engine symbol (fv: vertically mirrored variant)."""
+    prims = _fv_prims(sym.prims, sym.h) if fv else list(sym.prims)
+    k = ["K {type=" + stype, 'format="@name @pinlist @model"', 'template="name=X1 n2s_t1=\\"\\" n2s_t2=\\"\\" '
+         'n2s_t3=\\"\\""}']
+    out = [XSCHEM_HEADER, "G {}", "\n".join(k), "V {}", "S {}", "E {}"]
+    out += _prim_lines(prims)
+    for role, (px, py) in sym.pins.items():
+        py = sym.h - py if fv else py
+        out.append(f"B 5 {_n(px - 2.5)} {_n(py - 2.5)} {_n(px + 2.5)} {_n(py + 2.5)} {{name={role} dir=inout}}")
+    tx, ty, hc = _text_anchor(sym, 4)
+    extra = " hcenter=true" if hc else ""
+    out.append(f"T {{@name}} {_n(tx)} {_n(ty)} 0 0 {NAME_SIZE} {NAME_SIZE} {{{extra.strip()}}}")
+    for i in (1, 2, 3):
+        out.append(f"T {{@n2s_t{i}}} {_n(tx)} {_n(ty + i * LINE_H)} 0 0 {TEXT_SIZE} {TEXT_SIZE} {{{extra.strip()}}}")
+    return "\n".join(out) + "\n"
+
+
+LABEL_SYMS = {
+    # net label: pin at (0,0); text right of the pin, above the wire (engine netlabel unflipped)
+    "n2s_lab.sym": ("label", [], [("@lab", 3, -16, False)]),
+    # same, text below the wire (engine netlabel flipV)
+    "n2s_lab_below.sym": ("label", [], [("@lab", 3, 2, False)]),
+    # supply bar: pin at the bottom (0,0); bar 12 above; text above the bar, centred
+    "n2s_vdd.sym": ("label", ["L 4 0 0 0 -12 {}", "L 4 -10 -12 10 -12 {}"], [("@lab", 0, -30, True)]),
+    # ground: pin on top (0,0)
+    "n2s_gnd.sym": ("label", ["L 4 0 0 0 8 {}", "L 4 -10 8 10 8 {}", "L 4 -6 13 6 13 {}", "L 4 -2 18 2 18 {}"], []),
+    # named ground-class rail (not '0'): ground glyph with its name under it
+    "n2s_gnd_named.sym": ("label", ["L 4 0 0 0 8 {}", "L 4 -10 8 10 8 {}", "L 4 -6 13 6 13 {}", "L 4 -2 18 2 18 {}"],
+                          [("@lab", 0, 20, True)]),
+    # negative supply
+    "n2s_vneg.sym": ("label", ["L 4 0 0 0 10 {}", "L 4 -10 10 10 10 {}", "P 4 4 -5 12 5 12 0 19 -5 12 {fill=true}"],
+                     [("@lab", 0, 21, True)]),
+}
+_GND_G = ["L 4 0 0 0 8 {}", "L 4 -10 8 10 8 {}", "L 4 -6 13 6 13 {}", "L 4 -2 18 2 18 {}"]
+# rail glyphs that are ALSO subckt pins (declared port rails: drawn as rails, netlisted as pins)
+LABEL_SYMS.update({
+    "n2s_vdd_pin.sym": ("iopin", LABEL_SYMS["n2s_vdd.sym"][1], [("@lab", 0, -30, True)]),
+    "n2s_gnd_pin.sym": ("iopin", _GND_G, []),
+    "n2s_gnd_named_pin.sym": ("iopin", _GND_G, [("@lab", 0, 20, True)]),
+    "n2s_vneg_pin.sym": ("iopin", LABEL_SYMS["n2s_vneg.sym"][1], [("@lab", 0, 21, True)]),
+    # port pins: pin at (0,0), body to the LEFT (instance flip=1 puts it on the right); text right-aligned
+    "n2s_ipin.sym": ("ipin", ["P 4 6 -22 -5 -9 -5 -4 0 -9 5 -22 5 -22 -5 {}", "L 4 -4 0 0 0 {}"],
+                     [("@lab", -25, -7, "R")]),
+    "n2s_opin.sym": ("opin", ["P 4 6 -22 0 -17 -5 -4 -5 -4 5 -17 5 -22 0 {}", "L 4 -4 0 0 0 {}"],
+                     [("@lab", -25, -7, "R")]),
+    "n2s_iopin.sym": ("iopin", ["P 4 7 -22 0 -17 -5 -9 -5 -4 0 -9 5 -17 5 -22 0 {}", "L 4 -4 0 0 0 {}"],
+                      [("@lab", -25, -7, "R")]),
+})
+
+
+def label_symbol_text(name: str) -> str:
+    stype, graphics, texts = LABEL_SYMS[name]
+    tmpl = 'template="name=l1 lab=xxx"'
+    out = [XSCHEM_HEADER, "G {}", "K {type=" + stype + "\n" + tmpl + "}", "V {}", "S {}", "E {}"]
+    out += graphics
+    pdir = {"ipin": "in", "opin": "out"}.get(stype, "inout")
+    out.append(f"B 5 -1.25 -1.25 1.25 1.25 {{name=p dir={pdir}}}")
+    for t, x, y, al in texts:
+        flip = 1 if al == "R" else 0
+        prop = "hcenter=true" if al is True else ""
+        out.append(f"T {{{t}}} {_n(x)} {_n(y)} 0 {flip} 0.28 0.28 {{{prop}}}")
+    return "\n".join(out) + "\n"
+
+
+CODE_SYM = (XSCHEM_HEADER + "\nG {}\nK {type=netlist_commands\nformat=\"@value\"\ntemplate=\"name=s1 "
+            "only_toplevel=false value=\\\"\\\"\"}\nV {}\nS {}\nE {}\nT {@value} 0 0 0 0 0.24 0.24 {font=monospace}\n")
+
+NOTE_SYMS = {
+    "n2s_note.sym": "",                         # plain annotation text (legend, cards)
+    "n2s_note_net.sym": "slant=italic",         # node-name annotation (display only)
+}
+
+
+def note_symbol_text(name: str) -> str:
+    style = NOTE_SYMS[name]
+    size = 0.2 if name == "n2s_note_net.sym" else 0.24
+    out = [XSCHEM_HEADER, "G {}", 'K {type=annotation\nformat=""\ntemplate="name=t1 txt=note spice_ignore=true"}',
+           "V {}", "S {}", "E {}", f"T {{@txt}} 0 0 0 0 {size} {size} {{{style}}}"]
+    return "\n".join(out) + "\n"
+
+
+# ------------------------------------------------------------------------------------------------ the writer
+def _stype(kind: str) -> str:
+    return SYMBOL_TYPE.get(kind, "primitive")
+
+
+def _sym_file(sym, fv: bool) -> str:
+    safe = re.sub(r"[^A-Za-z0-9_]", "_", sym.name)
+    return f"n2s_{safe}{'_fv' if fv else ''}.sym"
+
+
+def _text_lines(inst) -> list:
+    return [ln for ln in (inst.label or "").split("\n") if ln.strip()]
+
+
+class HouseWriter:
+    """Engine Schematic + source Circuit -> XDoc (house-style xschem objects)."""
+
+    def __init__(self, sch, c, cell: str | None = None):
+        self.sch, self.c = sch, c
+        self.nm = N.build_map(c, "xschem")
+        self.devs = {d.name: d for d in c.devices}
+        self.doc = XDoc(cell=cell or re.sub(r"[^A-Za-z0-9_]", "_", str(c.name or sch.name or "cell")) or "cell")
+        self.k = 0
+        self.labels = set()
+        self.port_order = {}
+        self.port_dir = {}
+        for p in getattr(getattr(c, "interface", None), "ports", None) or []:
+            self.port_dir[p.name] = p.direction
+            self.port_order[p.name] = p.index
+        for i, name in enumerate(getattr(c, "ports", None) or []):
+            self.port_order.setdefault(name, i)
+        self.emitted_ports = set()
+        self.body_nets = set()
+
+    def net(self, n):
+        return self.nm.net.get(n, N.emit_name(n, "xschem"))
+
+    def _cname(self, p):
+        self.k += 1
+        return f"{p}{self.k}"
+
+    def _need(self, fname, text):
+        self.doc.symbols.setdefault(fname, text)
+
+    # ---------------------------------------------------------------- devices
+    def device(self, inst):
+        dev = self.devs.get(inst.dev or "")
+        if dev is None:
+            self.doc.issues.append(f"device cell {inst.id} has no source device")
+            return
+        sym = inst.sym
+        kind = dev.kind
+        fv = bool(inst.flipV)
+        fname = _sym_file(sym, fv)
+        self._need(fname, device_symbol_text(sym, fv, _stype(kind)))
+        inv = {}                                  # device role -> engine symbol role
+        for sr in sym.pins:
+            inv[inst.pin_map.get(sr, sr)] = sr
+        name = self.nm.inst.get(dev.name, N.emit_name(dev, "xschem"))
+        props = {"name": name}
+        keyed, tail = _desired_params(dev)
+        head = ["@name"]
+        missing = []
+        for role in dev.pins:
+            if role in inv:
+                head.append(f"@@{inv[role]}")
+            elif role == "b" and kind in ("nmos", "pmos"):
+                head.append("@body")
+                props["body"] = self.net(dev.pins["b"])
+                self.body_nets.add(dev.pins["b"])
+            else:
+                missing.append(role)
+        if missing:
+            self.doc.issues.append(f"{dev.name}: pins {missing} not drawn")
+        model = _model_text(dev)
+        if kind in ("nmos", "pmos", "npn", "pnp", "diode", "subckt", "blackbox") or getattr(dev, "generic", False):
+            props["model"] = model or {"nmos": "nmos", "pmos": "pmos", "npn": "npn", "pnp": "pnp", "diode": "D"}.get(kind, "")
+            if props["model"]:
+                head.append("@model")
+        val = _value_text(dev, _raw_params(dev))
+        if kind in ("res", "cap", "ind", "vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
+            if kind in ("cccs", "ccvs"):
+                ctrl = getattr(dev, "refs", None) or {}
+                from ..eda.spice_out import _ctrl_of
+                cn = _ctrl_of(dev)
+                if cn:
+                    cd = self.devs.get(cn)
+                    props["vnam"] = self.nm.inst.get(cd.name, cn) if cd is not None else cn
+                    head.append("@vnam")
+            if val:
+                props["value"] = val
+                head.append("@value")
+        for k, v in keyed.items():
+            an = _attr_name(k)
+            props[an] = v
+            head.append(f"{k}=@{an}")
+        if tail:
+            props["n2s_tail"] = tail
+            head.append("@n2s_tail")
+        props["format"] = " ".join(head)
+        lines = _text_lines(inst)
+        rest = lines[1:] if lines and lines[0].strip().lower() == dev.name.lower() else lines
+        for i in range(3):
+            props[f"n2s_t{i + 1}"] = rest[i] if i < len(rest) else ""
+        if len(rest) > 3:
+            props["n2s_t3"] = " ".join(rest[2:])
+        x = inst.x + sym.w if inst.flipH else inst.x
+        self.doc.insts.append(XInst(fname, x, inst.y, 0, 1 if inst.flipH else 0, props, "device", inst.id))
+
+    # ---------------------------------------------------------------- names
+    def _label(self, net, x, y, sym, flip=0, prefix="l", role="label", ref="", port=False):
+        lab = self.net(net)
+        self.labels.add(lab)
+        props = {"name": self._cname(prefix), "lab": lab}
+        if port:
+            props["sim_pinnumber"] = str(self.port_order.setdefault(net, len(self.port_order)) + 1)
+        self.doc.insts.append(XInst(sym, x, y, 0, flip, props, role, ref))
+
+    def rail(self, inst):
+        px, py = inst.pin_xy("t")
+        net = inst.net or inst.label or ("0" if inst.role in ("gnd", "vneg") else "VDD")
+        if inst.role == "vdd":
+            fname = "n2s_vdd.sym"
+        elif inst.role == "vneg":
+            fname = "n2s_vneg.sym"
+        else:
+            fname = "n2s_gnd.sym" if net == "0" else "n2s_gnd_named.sym"
+        if net in self.port_order and net not in self.emitted_ports:     # first glyph of a port rail is its pin
+            fname = fname.replace(".sym", "_pin.sym")
+            self._need(fname, label_symbol_text(fname))
+            self._label(net, px, py, fname, prefix="p", role="port", ref=inst.id, port=True)
+            self.emitted_ports.add(net)
+            return
+        self._need(fname, label_symbol_text(fname))
+        self._label(net, px, py, fname, prefix="r", role="rail", ref=inst.id)
+
+    def port(self, inst):
+        px, py = inst.pin_xy("t")
+        net = inst.net or inst.label
+        if net in self.emitted_ports:
+            self.netlabel(inst)
+            return
+        sym = {"in": "n2s_ipin.sym", "out": "n2s_opin.sym"}.get(self.port_dir.get(net), "n2s_iopin.sym")
+        self._need(sym, label_symbol_text(sym))
+        self._label(net, px, py, sym, flip=1 if inst.flipH else 0, prefix="p", role="port", ref=inst.id, port=True)
+        self.emitted_ports.add(net)
+
+    def netlabel(self, inst):
+        px, py = inst.pin_xy("t")
+        net = inst.net or inst.label
+        fname = "n2s_lab_below.sym" if inst.flipV else "n2s_lab.sym"
+        self._need(fname, label_symbol_text(fname))
+        self._label(net, px, py, fname, flip=1 if inst.flipH else 0, prefix="n", role="label", ref=inst.id)
+
+    def note(self, inst, fname="n2s_note.sym"):
+        self._need(fname, note_symbol_text(fname))
+        txt = "\n".join(_text_lines(inst))
+        if not txt:
+            return
+        self.doc.insts.append(XInst(fname, inst.x + 2, inst.y + 2, 0, 0,
+                                    {"name": self._cname("t"), "txt": txt}, "note", inst.id))
+
+    # ---------------------------------------------------------------- whole drawing
+    def run(self) -> XDoc:
+        sch = self.sch
+        for inst in sch.insts.values():
+            r = inst.role
+            if r == "device":
+                self.device(inst)
+            elif r in ("gnd", "vdd", "vneg", "body"):
+                self.rail(inst)
+            elif r == "port":
+                self.port(inst)
+            elif r == "netlabel":
+                self.netlabel(inst)
+            elif r == "annot":
+                self.note(inst, "n2s_note_net.sym")
+            elif r == "legend":
+                self.note(inst)
+            # 'directives' text cells are shown by the code block that also netlists the cards
+        missing_ports = [p for p in self.port_order if p not in self.emitted_ports]
+        if missing_ports:
+            self.doc.issues.append(f"ports without a terminal: {missing_ports}")
+        self._wires()
+        self._cards()
+        self.doc.sidecar = self.sidecar()
+        return self.doc
+
+    def _wires(self):
+        dots = [(x, y) for (x, y, _n2) in self.sch.dots.values()]
+        from ..eda.xschem import _interior
+        for w in self.sch.wires:
+            for a, b in zip(w.pts, w.pts[1:]):
+                if abs(a[0] - b[0]) < 1e-9 and abs(a[1] - b[1]) < 1e-9:
+                    continue
+                cuts = [a, b] + [d for d in dots if _interior(d, a, b)]
+                cuts.sort(key=lambda p: (p[0] - a[0]) ** 2 + (p[1] - a[1]) ** 2)
+                for p, q in zip(cuts, cuts[1:]):
+                    if abs(p[0] - q[0]) < 1e-9 and abs(p[1] - q[1]) < 1e-9:
+                        continue
+                    self.doc.wires.append(XWire(p[0], p[1], q[0], q[1], self.net(w.net) if w.net else ""))
+
+    def _cards(self):
+        from dataclasses import replace
+        from ..eda.spice_out import _card_lines, _directive_lines, _subckt_lines
+        nm_spice = N.NameMap("xschem", dict(self.nm.inst), dict(self.nm.net))
+        definitions = {name: sd for name, sd in (self.c.subckts or {}).items() if not getattr(sd, "drawn", False)}
+        card = _card_lines(self.c, nm_spice, "spice") + _subckt_lines(replace(self.c, subckts=definitions), nm_spice,
+                                                                        "spice")
+        tb = _directive_lines(self.c)
+        if not (card or tb):
+            return
+        x0, y0, x1, y1 = self.sch.bounds() if self.sch.insts else (0, 0, 0, 0)
+        legend_bottom = max([i.y + i.sym.h for i in self.sch.insts.values() if i.role in ("legend", "directives")]
+                            or [y1])
+        y = max(y1, legend_bottom) + 30
+        if card:
+            self._need("n2s_code.sym", CODE_SYM)
+            self.doc.insts.append(XInst("n2s_code.sym", x0, y, 0, 0,
+                                        {"name": "n2s_cards", "only_toplevel": "false", "value": "\n".join(card)},
+                                        "code"))
+            y += 40 + 20 * len(card)
+        if tb:
+            self._need("n2s_code.sym", CODE_SYM)
+            self.doc.insts.append(XInst("n2s_code.sym", x0, y, 0, 0,
+                                        {"name": "n2s_testbench", "only_toplevel": "false", "value": "\n".join(tb)},
+                                        "code"))
+
+    def sidecar(self) -> dict:
+        c = self.c
+        return {"n2s_xschem": 1, "style": "house", "cell": self.doc.cell, "ir_name": c.name,
+                "source_sha256": (getattr(c, "meta", None) or {}).get("source_sha256"),
+                "dialect": getattr(c, "dialect", None), "name_map": self.nm.to_dict(),
+                "labels": sorted(self.labels | {self.net(n) for n in self.body_nets}),
+                "pins": {d.name: dict(d.pins) for d in c.devices if d.kind != "coupling"},
+                "globals": sorted(g for g in (getattr(c, "globals", None) or set()) if g != "0"),
+                "ports": [{"name": p.name, "dir": p.direction} for p in
+                          (getattr(getattr(c, "interface", None), "ports", None) or [])] or
+                         [{"name": p, "dir": None} for p in (getattr(c, "ports", None) or [])],
+                "pdk": None, "issues": list(self.doc.issues)}
+
+
+def house_doc(sch, c, cell: str | None = None) -> XDoc:
+    return HouseWriter(sch, c, cell).run()
+
+
+# ------------------------------------------------------------------------------------------------ emission
+def _tcl_props(props: dict) -> str:
+    """Property string as one Tcl word: braces, with the .sch escaping of `_props` (balanced)."""
+    s = _props(props)
+    return s if s.startswith("{") else "{" + s + "}"
+
+
+def _ordered(doc: XDoc) -> list:
+    """Instances with ports in declared interface order first (xschem derives the subckt header from C order)."""
+    ports = [i for i in doc.insts if i.role == "port"]
+    ports.sort(key=lambda i: int(i.props.get("sim_pinnumber", 10 ** 6)))
+    return ports + [i for i in doc.insts if i.role != "port"]
+
+
+def objects_to_tcl(doc: XDoc, out_sch: str) -> str:
+    """xschem script that builds the drawing from an empty schematic and saves it to `out_sch`."""
+    lines = ["# n2s house-style build script (generated): every object is created by xschem itself",
+             "xschem clear force"]
+    for i in _ordered(doc):
+        lines.append(f"xschem instance {{{i.sym}}} {_n(i.x)} {_n(i.y)} {i.rot} {i.flip} {_tcl_props(i.props)}")
+    for w in doc.wires:
+        lines.append(f"xschem wire {_n(w.x1)} {_n(w.y1)} {_n(w.x2)} {_n(w.y2)} {{{('lab=' + w.net) if w.net else ''}}}")
+    lines.append(f"xschem saveas {{{out_sch}}}")
+    return "\n".join(lines) + "\n"
+
+
+def objects_to_sch(doc: XDoc) -> str:
+    out = [XSCHEM_HEADER, "G {}", "K {}", "V {}", "S {}", "E {}"]
+    for w in doc.wires:
+        out.append(f"N {_n(w.x1)} {_n(w.y1)} {_n(w.x2)} {_n(w.y2)} {{{('lab=' + w.net) if w.net else ''}}}")
+    for i in _ordered(doc):
+        out.append(f"C {{{i.sym}}} {_n(i.x)} {_n(i.y)} {i.rot} {i.flip} {_props(i.props)}")
+    return "\n".join(out) + "\n"
+
+
+def sidecar_json(doc: XDoc) -> str:
+    return json.dumps(doc.sidecar, indent=1, sort_keys=True)
+
+
+__all__ = ["XInst", "XWire", "XDoc", "HouseWriter", "house_doc", "objects_to_tcl", "objects_to_sch", "sidecar_json",
+           "device_symbol_text", "label_symbol_text", "note_symbol_text"]

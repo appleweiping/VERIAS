@@ -1,0 +1,129 @@
+"""Model access layer: provider-neutral request/response types (round 6).
+
+The framework (circuit analysis, editor operations, checks, records) never imports a provider. It builds a
+`ModelRequest` (system text, messages with text and image FILES, an output contract) and receives a `ModelResponse`
+(text, parsed JSON when requested, usage, cost, latency). Providers live in n2s.model.providers and are selected by
+configuration (n2s.model.config), so the same framework runs with Claude Code on a subscription, the Anthropic API,
+an OpenAI-compatible endpoint (DeepSeek, vLLM, a proxy) or a replay cache.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+
+@dataclass
+class Message:
+    role: str                         # 'user' | 'assistant'
+    text: str
+    images: list = field(default_factory=list)      # local PNG/JPEG paths shown with this message
+
+
+@dataclass
+class ModelRequest:
+    system: str
+    messages: list
+    max_tokens: int = 16000
+    temperature: float | None = None
+    json_output: bool = True          # the reply must contain one JSON object (parsed into ModelResponse.data)
+    tag: str = ""                     # caller label for the ledger, e.g. 'plan:telescopic_ota'
+    meta: dict = field(default_factory=dict)
+
+    def fingerprint(self) -> str:
+        """Content hash (text + image bytes) used by the replay cache."""
+        h = hashlib.sha256()
+        h.update(self.system.encode())
+        for m in self.messages:
+            h.update(f"\n<{m.role}>\n".encode())
+            h.update(m.text.encode())
+            for p in m.images:
+                try:
+                    h.update(hashlib.sha256(Path(p).read_bytes()).digest())
+                except OSError:
+                    h.update(str(p).encode())
+        h.update(json.dumps([self.max_tokens, self.temperature, self.json_output]).encode())
+        return h.hexdigest()
+
+
+@dataclass
+class ModelResponse:
+    text: str
+    provider: str
+    model: str
+    data: dict | None = None
+    usage: dict = field(default_factory=dict)        # input_tokens, output_tokens, cache_read, cache_write
+    cost_usd: float | None = None
+    latency_s: float = 0.0
+    cached: bool = False
+    error: str | None = None
+    raw: dict = field(default_factory=dict)
+
+    @property
+    def ok(self) -> bool:
+        return self.error is None
+
+    def to_dict(self) -> dict:
+        d = asdict(self)
+        d.pop("raw", None)
+        return d
+
+
+class ModelError(RuntimeError):
+    pass
+
+
+def extract_json(text: str):
+    """First complete JSON object in a reply (```json fences allowed); None if there is none."""
+    if not text:
+        return None
+    m = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", text, re.S)
+    cands = [m.group(1)] if m else []
+    start = text.find("{")
+    while start >= 0:
+        depth, in_str, esc = 0, False, False
+        for j in range(start, len(text)):
+            ch = text[j]
+            if in_str:
+                if esc:
+                    esc = False
+                elif ch == "\\":
+                    esc = True
+                elif ch == '"':
+                    in_str = False
+                continue
+            if ch == '"':
+                in_str = True
+            elif ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    cands.append(text[start:j + 1])
+                    break
+        start = text.find("{", start + 1) if not cands else -1
+    for c in cands:
+        try:
+            v = json.loads(c)
+            if isinstance(v, dict):
+                return v
+        except json.JSONDecodeError:
+            continue
+    return None
+
+
+class ModelClient:
+    """Interface every provider implements."""
+    provider = "base"
+    model = ""
+
+    def complete(self, req: ModelRequest) -> ModelResponse:  # pragma: no cover - interface
+        raise NotImplementedError
+
+    def describe(self) -> dict:
+        return {"provider": self.provider, "model": self.model}
+
+
+__all__ = ["Message", "ModelRequest", "ModelResponse", "ModelClient", "ModelError", "extract_json"]

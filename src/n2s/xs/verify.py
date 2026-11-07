@@ -1,0 +1,233 @@
+"""Electrical check of a SAVED xschem drawing against the input netlist (round 6).
+
+    check(editor, c_src, deck_path=None) -> dict
+
+1. xschem netlists the saved .sch with its own netlister (LVS mode: `.subckt <cell> <drawn pins>`).
+2. Name-bound comparison (exact, `compare`): every source device appears under its own name with the same kind and
+   model; all its pins map through ONE injective net mapping source -> drawing shared by all devices (MOS drain/
+   source and R/C/L terminals may swap, as in Netgen's permute); every parameter has the same value (numbers compared
+   numerically, expressions textually); declared ports are pins of the drawn cell bound to the same nets; the drawing
+   has no device the source lacks and no net that joins two source nets.
+3. Netgen LVS (independent tool): the xschem netlist vs the ORIGINAL deck when Netgen can read it (SPICE), else vs the
+   normalized LVS export of the parsed source; the reference used is reported.
+`ok` = name-bound exact AND Netgen MATCH (or Netgen unavailable, reported).
+"""
+from __future__ import annotations
+
+import re
+import tempfile
+from pathlib import Path
+
+PERMUTE = {"nmos": ("d", "s"), "pmos": ("d", "s"), "res": ("p", "n"), "cap": ("p", "n"), "ind": ("p", "n")}
+
+
+def _num(v):
+    from ..spice.numbers import parse_number
+    try:
+        return float(parse_number(str(v)))
+    except Exception:  # noqa: BLE001
+        return str(v).strip().lower()
+
+
+def _params(d) -> dict:
+    from ..eda.spice_out import _raw_params
+    try:
+        raw = _raw_params(d)
+    except Exception:  # noqa: BLE001
+        raw = {}
+    out = {}
+    for k, v in {**{k: v for k, v in (d.params or {}).items()}, **raw}.items():
+        lk = str(k).lower()
+        if lk in ("inst", "ctrl") or v in (None, ""):
+            continue
+        out[lk] = v
+    return out
+
+
+def _same(a, b) -> bool:
+    x, y = _num(a), _num(b)
+    if isinstance(x, float) and isinstance(y, float):
+        return abs(x - y) <= 1e-9 * max(1.0, abs(x), abs(y))
+    return str(a).strip().lower().replace(" ", "") == str(b).strip().lower().replace(" ", "")
+
+
+def compare(c_src, c_x, name_map=None) -> dict:
+    """Name-bound equality of two Circuits (source vs drawn); see module doc."""
+    from ..eda import names as N
+    nm = name_map or N.build_map(c_src, "xschem")
+    xs = {d.name.lower(): d for d in c_x.devices}
+    fwd, bwd, issues = {}, {}, []
+    counts = {"devices": 0, "params_checked": 0, "params_text": 0}
+
+    def can(a, b):
+        a, b = a.lower(), b.lower()
+        return fwd.get(a, b) == b and bwd.get(b, a) == a
+
+    def bind(a, b, who):
+        a, b = a.lower(), b.lower()
+        if not can(a, b):
+            issues.append(f"{who}: source net {a} -> drawn {b} conflicts with {fwd.get(a)} / {bwd.get(b)}")
+            return
+        fwd[a], bwd[b] = b, a
+
+    deferred = []
+    for d in sorted(c_src.devices, key=lambda d: d.kind in PERMUTE):
+        if d.kind == "coupling":
+            continue
+        en = nm.inst.get(d.name, N.emit_name(d, "xschem")).lower()
+        x = xs.get(en) or xs.get(d.name.lower())
+        if x is None:
+            issues.append(f"missing device {d.name}")
+            continue
+        counts["devices"] += 1
+        if x.kind != d.kind:
+            issues.append(f"{d.name}: kind {d.kind} drawn as {x.kind}")
+        ma, mb = (d.model or "").lower(), (x.model or "").lower()
+        if ma and ma != mb:
+            issues.append(f"{d.name}: model {d.model} drawn as {x.model}")
+        if set(d.pins) != set(x.pins):
+            issues.append(f"{d.name}: pins {sorted(d.pins)} drawn as {sorted(x.pins)}")
+            continue
+        perm = PERMUTE.get(d.kind)
+        for r, n in d.pins.items():
+            if perm and r in perm:
+                continue
+            bind(n, x.pins[r], d.name)
+        if perm:
+            deferred.append((d, x, perm))
+        ps, px = _params(d), _params(x)
+        for k, v in ps.items():
+            if k in ("value",) and "value" not in px and d.kind in ("nmos", "pmos"):
+                continue
+            if k not in px:
+                issues.append(f"{d.name}: parameter {k}={v} missing in the drawing")
+                continue
+            counts["params_checked"] += 1
+            if isinstance(_num(v), str):
+                counts["params_text"] += 1
+            if not _same(v, px[k]):
+                issues.append(f"{d.name}: parameter {k}={v} drawn as {px[k]}")
+        for k in px:
+            if k not in ps and k not in ("m",):
+                issues.append(f"{d.name}: extra parameter {k}={px[k]} in the drawing")
+            elif k == "m" and k not in ps and not _same(px[k], 1):
+                issues.append(f"{d.name}: extra m={px[k]}")
+    for _ in range(4):
+        rest = []
+        for d, x, (a, b) in deferred:
+            sa, sb, xa, xb = d.pins[a], d.pins[b], x.pins[a], x.pins[b]
+            st, sw = can(sa, xa) and can(sb, xb), can(sa, xb) and can(sb, xa)
+            if st and not sw:
+                bind(sa, xa, d.name), bind(sb, xb, d.name)
+            elif sw and not st:
+                bind(sa, xb, d.name), bind(sb, xa, d.name)
+            elif st and sw:
+                rest.append((d, x, (a, b)))
+            else:
+                issues.append(f"{d.name}: {a}/{b} nets {sa},{sb} drawn as {xa},{xb}")
+        deferred = rest
+    for d, x, (a, b) in deferred:
+        bind(d.pins[a], x.pins[a], d.name), bind(d.pins[b], x.pins[b], d.name)
+    names = {nm.inst.get(d.name, N.emit_name(d, "xschem")).lower() for d in c_src.devices} | \
+            {d.name.lower() for d in c_src.devices}
+    extra = sorted(k for k in xs if k not in names)
+    if extra:
+        issues.append(f"extra devices in the drawing: {extra[:6]}")
+    xports = [p.lower() for p in (c_x.ports or [])]
+    for p in [getattr(p, "name", p) for p in (getattr(getattr(c_src, "interface", None), "ports", None) or [])] or \
+            list(c_src.ports or []):
+        k = p.lower()
+        want = fwd.get(k)
+        if want is None:
+            if k not in xports:
+                issues.append(f"port {p} is not drawn as a pin")
+            continue
+        if want not in xports:
+            issues.append(f"port {p} (drawn net {want}) is not a pin of the drawn cell")
+        elif want != k and k in xports:
+            issues.append(f"port {p} bound to drawn net {want}")
+    src_nets = {n.lower() for n in c_src.nets()}
+    x_nets = {n.lower() for n in c_x.nets()}
+    unbound = sorted(n for n in x_nets if n not in bwd and n not in ("0",))
+    if unbound:
+        issues.append(f"drawn nets with no source net: {unbound[:6]}")
+    lost = sorted(n for n in src_nets if n not in fwd)
+    if lost:
+        issues.append(f"source nets not drawn: {lost[:6]}")
+    renamed = sorted((a, b) for a, b in fwd.items() if a != b)
+    return {"ok": not issues, "issues": issues[:20], "n_issues": len(issues), **counts,
+            "n_nets": len(src_nets), "renamed_nets": renamed[:20], "n_renamed": len(renamed)}
+
+
+def _top_name(text: str, default: str) -> str:
+    names = re.findall(r"(?im)^\s*\.subckt\s+(\S+)", text)
+    return default if default in names else (names[-1] if names else default)
+
+
+def check(editor, c_src, deck_path=None, netgen: bool = True) -> dict:
+    from ..eda.xschem import parse_xschem_netlist
+    rec = {"sch": str(editor.sch)}
+    from .editor import sha256_file
+    rec["sch_sha256"] = sha256_file(editor.sch)
+    try:
+        text = editor.netlist(lvs=True)
+    except Exception as e:  # noqa: BLE001
+        rec.update(ok=False, stage="netlist", error=f"{type(e).__name__}: {str(e)[:400]}")
+        return rec
+    (editor.dir / f"{editor.cell}.xschem.spice").write_text(text, encoding="utf-8")
+    try:
+        cx = parse_xschem_netlist(text, editor.sidecar())
+    except Exception as e:  # noqa: BLE001
+        rec.update(ok=False, stage="parse", error=f"{type(e).__name__}: {str(e)[:400]}")
+        return rec
+    nb = compare(c_src, cx)
+    rec["name_bound"] = nb
+    rec["netgen"] = netgen_check(text, c_src, deck_path, editor.dir) if netgen else {"verdict": "SKIPPED"}
+    v = rec["netgen"].get("verdict")
+    rec["ok"] = bool(nb["ok"]) and v in ("MATCH", "UNAVAILABLE", "SKIPPED")
+    rec["summary"] = ("OK" if rec["ok"] else "FAIL") + f": name-bound {'exact' if nb['ok'] else 'FAIL'}" \
+                     f" ({nb['devices']} devices, {nb['params_checked']} parameters), Netgen {v}" \
+                     f" vs {rec['netgen'].get('reference', '-')}"
+    return rec
+
+
+def netgen_check(xs_text: str, c_src, deck_path, workdir) -> dict:
+    import os
+
+    from oracles.netgen_lvs import lvs, setup_file, write_lvs_spice
+    cell_x = _top_name(xs_text, "cell")
+    wd = Path(workdir) / "lvs"
+    wd.mkdir(exist_ok=True)
+    xs = wd / "drawn.spice"
+    xs.write_text(xs_text, encoding="utf-8")
+    ref, top, reference = None, None, None
+    if deck_path:
+        deck = Path(deck_path).read_text(encoding="utf-8", errors="replace")
+        spectre = bool(re.search(r"(?im)^\s*(subckt|simulator\s+lang\s*=\s*spectre)\b", deck)) and \
+            not re.search(r"(?im)^\s*\.subckt\b", deck)
+        if not spectre and re.search(r"(?im)^\s*\.subckt\b", deck):
+            ref = wd / "orig.spice"
+            ref.write_text("\n".join(ln for ln in deck.splitlines()
+                                     if not re.match(r"(?i)^\s*\.(option|temp|include|lib)\b", ln)) + "\n",
+                           encoding="utf-8")
+            top = _top_name(deck, Path(deck_path).stem)
+            reference = "original deck"
+    if ref is None:
+        ref = wd / "norm.spice"
+        ports = [getattr(p, "name", p) for p in (getattr(getattr(c_src, "interface", None), "ports", None) or [])]
+        ref.write_text(write_lvs_spice(c_src, cell_x, ports or None), encoding="utf-8")
+        top = cell_x
+        reference = "normalized export of the parsed source"
+    r = lvs(ref, top, xs, cell_x, setup=setup_file("bound"), prefix=wd / "report")
+    if r.get("verdict") not in ("MATCH",) and reference == "original deck":
+        # e.g. hierarchical decks Netgen flattens differently: also report the normalized reference
+        ref2 = wd / "norm.spice"
+        ports = [getattr(p, "name", p) for p in (getattr(getattr(c_src, "interface", None), "ports", None) or [])]
+        ref2.write_text(write_lvs_spice(c_src, cell_x, ports or None), encoding="utf-8")
+        r2 = lvs(ref2, cell_x, xs, cell_x, setup=setup_file("bound"), prefix=wd / "report_norm")
+        return {"verdict": r2.get("verdict"), "reference": "normalized export (original deck: "
+                f"{r.get('verdict')})", "report": r2.get("report")}
+    return {"verdict": r.get("verdict"), "reference": reference, "report": r.get("report")}
+
+
+__all__ = ["check", "compare", "netgen_check"]

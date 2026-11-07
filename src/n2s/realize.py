@@ -306,11 +306,13 @@ def _interface_ports(c):
 # ============================================================================================ main entry
 def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=None, route_kw=None,
             port_classes=None, pitch=None, rail_labels=False, *, router=None, representation=None, cfg=None,
-            blocks=None, hierarchy=None, roles=None) -> Schematic:
+            blocks=None, hierarchy=None, roles=None, port_sides=None) -> Schematic:
     """rail_labels (last-resort fallback only): rail pins get rail-name labels first, and any rail symbol that is
     still needed carries the rail's name, so every rail connection is made by name.
     router / representation override cfg.router.name / cfg.representation; blocks = [{'id', 'role', 'label',
-    'devices'}] (or hierarchy=Hierarchy, its leaves) for containers; roles is reserved for the RoleMap (WP-H)."""
+    'devices'}] (or hierarchy=Hierarchy, its leaves) for containers; roles is reserved for the RoleMap (WP-H).
+    port_sides (round 6, plan-controlled): {net: 'L' | 'R'} puts that port's terminal on the given side of the net's
+    outermost pin on that side; other ports keep the class/escape heuristic."""
     from .config import EngineConfig
     from .routers import LEVEL, ROUTERS
     cfg = EngineConfig.active(cfg)
@@ -497,13 +499,17 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     def add_port(net):
         cls = (port_classes or {}).get(net) or classify_port(net)
         ts = terms[k_net(net)]
-        if cls == "out":
+        want = (port_sides or {}).get(net)
+        if want in ("L", "R"):              # round 6: the plan's side wins over the escape heuristic
+            anchor = (min if want == "L" else max)(ts, key=lambda t: (t.cell[0], t.cell[1]))
+            side = want
+        elif cls == "out":
             anchor = max(ts, key=lambda t: (t.escape == "R", t.cell[0]))
             side = "R"
         else:
             anchor = min(ts, key=lambda t: (t.escape != "L", t.cell[0]))
             side = "L"
-        if anchor.escape in ("L", "R"):
+        if want not in ("L", "R") and anchor.escape in ("L", "R"):
             side = anchor.escape
         if rep.ports == "label":
             if len(ts) == 1:
@@ -518,7 +524,11 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         psym = LIB[PORT_DIR.get(port_dir.get(net), "port")]
         bars = _bar_corridors(ts, blocked) if getattr(rep, "port_bar", False) else set()
         pinst = None
-        if bars:                                    # round 4: keep the net's gate bars free of its port terminal
+        if want in ("L", "R"):                      # round 6: plan port side = at the outer edge of the drawing
+            pinst = _place_port_edge(sch, anchor, net, side, blocked, avoid(net) | bars, sym=psym)
+            if pinst is None:
+                sch.meta.setdefault("port_edge_failed", []).append(net)
+        if pinst is None and bars:                                    # round 4: keep the net's gate bars free of its port terminal
             pinst = _place_port(sch, anchor, net, side, blocked, avoid(net) | bars, sym=psym)
             if pinst is None:                       # no room off the bar: a terminal on it beats losing the port pin
                 sch.meta.setdefault("port_on_bar", []).append(net)
@@ -559,11 +569,16 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         if keep_port:                       # round 4: one pin of a labelled port net takes the port terminal
             ts = terms[k_net(net)]
             cls = (port_classes or {}).get(net) or classify_port(net)
-            if cls == "out":
-                anchor = max(ts, key=lambda t: (t.escape == "R", t.cell[0]))
+            want = (port_sides or {}).get(net)
+            if want in ("L", "R"):
+                anchor = (min if want == "L" else max)(ts, key=lambda t: (t.cell[0], t.cell[1]))
+                side = want
             else:
-                anchor = min(ts, key=lambda t: (t.escape != "L", t.cell[0]))
-            side = anchor.escape if anchor.escape in ("L", "R") else ("R" if cls == "out" else "L")
+                if cls == "out":
+                    anchor = max(ts, key=lambda t: (t.escape == "R", t.cell[0]))
+                else:
+                    anchor = min(ts, key=lambda t: (t.escape != "L", t.cell[0]))
+                side = anchor.escape if anchor.escape in ("L", "R") else ("R" if cls == "out" else "L")
             pinst = _place_port(sch, anchor, net, side, blocked, avoid(net),
                                 sym=LIB[PORT_DIR.get(port_dir.get(net), "port")])
             if pinst is not None:
@@ -1082,6 +1097,37 @@ def _place_port(sch, anchor: Terminal, net, side, blocked, avoid, sym=None):
                 inst = Inst(id=f"port_{net}", sym=sym, x=px - dist - sym.w, y=py + dy - 5, role="port", net=net, label=net)
             else:
                 inst = Inst(id=f"port_{net}", sym=sym, x=px + dist, y=py + dy - 5, flipH=True, role="port", net=net, label=net)
+            if _free(inst.bbox(), avoid) and _free(_label_box(inst), avoid):
+                sch.add(inst)
+                _block_inst(inst, blocked)
+                _block_box(_label_box(inst), blocked)
+                blocked.discard(_cell(inst.pin_xy("t")))
+                return inst
+    return None
+
+
+def _place_port_edge(sch, anchor: Terminal, net, side, blocked, avoid, sym=None, gap=40):
+    """Round 6 (plan port sides): the port terminal at the drawing's outer edge on `side`, at the anchor's height
+    (nearest free height first), beyond every device body; the router joins it to the anchor."""
+    sym = sym or LIB["port"]
+    devs = [i for i in sch.insts.values() if i.role == "device"]
+    if not devs:
+        return None
+    x_min = min(i.x for i in devs)
+    x_max = max(i.x + i.sym.w for i in devs)
+    texts = [_label_box(i) for i in devs]
+    x_min = min([x_min] + [b[0] for b in texts if b])
+    x_max = max([x_max] + [b[2] for b in texts if b])
+    py = anchor.cell[1] * G
+    for extra in (0, 20, 40, 60, 80):
+        for dy in (0, -20, 20, -40, 40, -60, 60):
+            if side == "L":
+                x0 = (int(x_min) // G) * G - gap - extra - sym.w
+                inst = Inst(id=f"port_{net}", sym=sym, x=x0, y=py + dy - 5, role="port", net=net, label=net)
+            else:
+                x0 = -(-int(x_max) // G) * G + gap + extra
+                inst = Inst(id=f"port_{net}", sym=sym, x=x0, y=py + dy - 5, flipH=True, role="port", net=net,
+                            label=net)
             if _free(inst.bbox(), avoid) and _free(_label_box(inst), avoid):
                 sch.add(inst)
                 _block_inst(inst, blocked)

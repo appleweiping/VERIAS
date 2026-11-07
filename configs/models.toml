@@ -1,0 +1,34 @@
+# Model profiles for the n2s framework (round 6). Select with --model <profile> or N2S_MODEL=<profile>,
+# or pass an inline spec "<provider>:<model>[@<base_url>]". Never put keys here: name the environment variable.
+#
+# providers: claude_code (Claude Code CLI `claude -p`, uses your Claude subscription, no key),
+#            anthropic (Messages API), openai_compat (any /chat/completions endpoint), scripted (tests).
+
+[profiles.claude-code-opus]          # default for development and the round-6 experiments
+provider = "claude_code"
+model = "claude-opus-5-5"
+timeout = 900
+max_turns = 8
+
+[profiles.anthropic-opus]
+provider = "anthropic"
+model = "claude-opus-5-5"
+api_key_env = "ANTHROPIC_API_KEY"
+
+[profiles.anthropic-sonnet]
+provider = "anthropic"
+model = "claude-sonnet-5-5"
+api_key_env = "ANTHROPIC_API_KEY"
+
+[profiles.deepseek-chat]
+provider = "openai_compat"
+model = "deepseek-chat"
+base_url = "https://api.deepseek.com/v1"
+api_key_env = "DEEPSEEK_API_KEY"
+vision = false
+
+[profiles.openai-compat-proxy]       # e.g. an OpenAI-compatible proxy serving Claude / GPT / Grok
+provider = "openai_compat"
+model = "claude-opus-5-5"
+base_url = "https://YOUR-PROXY/v1"
+api_key_env = "N2S_PROXY_KEY"

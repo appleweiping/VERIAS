@@ -1,0 +1,118 @@
+# House rules for analog transistor-level schematics (n2s round 6)
+
+These are the drawing rules our framework applies. Each rule has an id. The ids R1–R8 are checked automatically on
+the saved drawing (`n2s.engineer.checks`), so you will see violations reported by id. Sources:
+
+- (a) textbook practice (Razavi; Johns & Martin; Gray–Hurst–Lewis–Meyer; Baker);
+- (b) conventions read off the **development** designer drawings of the ALIGN benchmark (telescopic OTA, StrongARM-type
+  high-speed comparator, double-tail sense amplifier, switched-capacitor filter);
+- (c) lessons from earlier review rounds of this project.
+
+No test-set drawing was used to write them.
+
+## How the plan maps to the drawing
+
+- You place devices on a slot grid: `col` grows left→right, `row` grows top→bottom. One device per slot.
+- Rows are spaced evenly; empty rows are removed; empty columns are kept and give wire room.
+- `gate`: the side a transistor's gate/base faces ("left"/"right").
+  - NMOS: drain on top, source at the bottom.
+  - PMOS: source on top, drain at the bottom (the engine orients the channel so the net nearer the supply is on top;
+    `up` overrides that).
+- Two-terminal devices are vertical by default; `orient: "h"` draws them horizontally.
+- Rails are local glyphs at each pin (no supply wires). Ports become pin glyphs on the side you request.
+- `labels` turns a net into name labels at every pin (no wire).
+
+## R1 Supply on top, ground at the bottom; current flows down
+
+- R1.1 Every current branch (supply → … → ground chain of channels) is drawn top to bottom. A device sits below every
+  device feeding it current from the supply side, so PMOS loads are above the NMOS devices they load.
+- R1.2 Give each current branch its own column (one current path per column). Cascoded devices of a branch share that
+  column.
+- R1.3 Rows encode the stacking level. Devices at the same stacking level of parallel branches share a row (e.g. all
+  PMOS loads in row 0, all cascodes in row 1, the input pair in row 2, the tail in row 3).
+
+## R2 Signal flow left to right; ports on the outer edge
+
+- R2.1 Single-ended: inputs enter at the left, the output leaves at the right.
+- R2.2 Fully differential: the two halves mirror each other, so `vinp` enters on one side and `vinn` on the other.
+  Each output leaves on the same side as the half it belongs to.
+- R2.3 Every port terminal is on the outer edge of the drawing, never inside it between devices.
+  - Bias and clock ports enter from the side of the device they drive, or become labels (R6).
+  - Choose `ports` sides so that the port's wire does not cross the drawing.
+- R2.4 Multi-stage circuits read left to right stage by stage; feedback (Miller capacitors, CMFB, resistive feedback)
+  returns above or below the forward path, not across it.
+
+## R3 Symmetry: one axis per differential core
+
+- R3.1 Matched pairs share one row and are mirror images, with the gates facing each other or both facing outward.
+  Matched pairs include differential pairs, load pairs, cascode pairs, cross-coupled pairs, and the reset/precharge
+  pairs of the two halves.
+- R3.2 All pairs of one differential core are symmetric about **one** vertical axis:
+  - use columns symmetric about a center column;
+  - put single devices of the core (tail, common-mode device) on the center column.
+- R3.3 Input-pair gates usually face OUTWARD, so the inputs enter from the two sides (ALIGN telescopic OTA, comparator,
+  double-tail). Cascode and load pairs biased by one net face INWARD, so one short horizontal gate wire joins them on
+  the axis.
+- R3.4 A cross-coupled pair is drawn as two mirrored devices whose gate wires cross between them (the "X") on the
+  axis. This one crossing is expected.
+
+## R4 Stacks
+
+- R4.1 A cascode device sits directly above (NMOS) or below (PMOS) the device it cascodes, in the same column.
+- R4.2 In a StrongARM / double-tail latch, the stack is drawn as follows:
+  - the clocked tail is at the bottom, on the axis;
+  - the input pair sits above it;
+  - the cross-coupled NMOS pair sits above that;
+  - the cross-coupled PMOS pair is at the top, in the same two columns.
+
+## R5 Mirrors and bias branches
+
+- R5.1 The devices of a current mirror share one row. The diode-connected reference device is at the outer (usually
+  left) end, and its gate wire joins the mirrored gates horizontally.
+- R5.2 A bias / reference branch that does not carry signal current is drawn in its own column, to the left of the core
+  it biases, or below it when it mirrors the tail. Example: the telescopic OTA's reference transistor m1 sits at the
+  bottom left, next to the tail m2.
+- R5.3 Precharge / reset devices (clocked PMOS to the supply) sit OUTBOARD of the node they reset (outside the two
+  core columns), at the height of that node, with gates facing outward.
+
+## R6 Wires versus labels
+
+- R6.1 Clock nets (clk, phi1, phi2, en) are drawn as name labels at each gate they drive.
+- R6.2 A bias net shared by the two gates of one pair is one short wire on the axis.
+  A bias net that travels far is drawn as labels.
+- R6.3 Nets of the forward signal path stay wires: input → internal stage nodes → output, and the drain → next-gate
+  connections. Never label them away.
+- R6.4 Supply/ground use rail glyphs at each pin (automatic). Do not request labels for rails.
+
+## R7 Legibility (checked as errors and warnings)
+
+- R7.1 No overlapping symbols, no text on wires or symbols, no wire through a symbol body, no two wires overlapping
+  on one line.
+- R7.2 Minimize crossings and bends.
+  - Leave an empty column between the two halves of a differential core, and next to a device whose gate wire must
+    pass.
+  - Keep devices that share a net adjacent.
+- R7.3 Keep the drawing compact: no empty rows or columns except deliberate routing gaps.
+
+## R8 Blocks and abstraction
+
+- R8.1 Inverters, buffers and output stages sit beside the core near the output they drive, at the outer sides of a
+  differential circuit (ALIGN comparator: one output inverter on each side).
+- R8.2 An op-amp / OTA instance inside a larger circuit (switched-capacitor filter, LDO) is one symbol in the
+  middle, with the switch/capacitor networks to its left (inputs) and feedback capacitors above/below it.
+- R8.3 Switches and capacitors of a switched-capacitor branch lie in the signal path, between the nodes they connect.
+  The sampling capacitor is horizontal (`orient: "h"`) in the path. Switches to the common-mode/ground hang
+  vertically from the path nodes.
+
+## Lessons from earlier reviews (c)
+
+- L1 A port terminal must not sit on a gate bar (the horizontal wire joining two gates); attach it at the end of the
+  bar.
+- L2 Every internal node is named in the drawing (node-name text). Port names and rail names must stay exactly the
+  netlist names.
+- L3 The engine falls back to labelling every signal net when a plan cannot be routed. That fallback is a failure of
+  the plan; give more room (an empty column/row) instead.
+- L4 A plan that puts a current branch's devices in different columns produces long horizontal jogs. Keep stacks
+  vertical.
+- L5 Do not rely on the recognizer's hints blindly. They miss cross-coupled latches and mislabel internal nodes as
+  ports. Verify each hint against the connections.

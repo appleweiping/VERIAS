@@ -1,0 +1,218 @@
+"""Engineering session (round 6): one circuit, one arm, a sequence of verified drawing VERSIONS.
+
+    s = Session(deck, out_dir, cid, arm)
+    v = s.from_draft(draft, tag, plan)       engine drawing -> xschem objects -> built by xschem -> saved
+    v = s.from_tcl(tcl, tag)                 editor script on the current saved drawing
+Every version goes through the same pipeline:
+    save (xschem) -> reopen check (load + save again = identical bytes) -> xschem netlist -> name-bound + Netgen check
+    against the input deck -> house-rule review -> render of the saved file
+and is recorded under <out>/steps/NNN_<tag>/ with the .sch, picture, netlist, checks and the plan, plus the .sch
+sha256 that ties the picture, the checked netlist and the file together. `select()` picks the delivered version:
+electrically exact versions only, lowest house score (ties: latest). `finalize()` copies it with its symbols.
+"""
+from __future__ import annotations
+
+import json
+import shutil
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+
+@dataclass
+class Version:
+    idx: int
+    tag: str
+    dir: Path
+    sch: Path
+    png: Path
+    sha256: str
+    electrical_ok: bool
+    lvs: dict
+    review: dict
+    plan: object = None
+    fidelity: dict = field(default_factory=dict)
+    origin: str = ""             # 'engine' | 'tcl'
+    parent: int | None = None
+    seconds: float = 0.0
+    error: str = ""
+
+    @property
+    def score(self) -> float:
+        return self.review.get("score", float("inf")) if self.review else float("inf")
+
+    def summary(self) -> dict:
+        return {"idx": self.idx, "tag": self.tag, "origin": self.origin, "parent": self.parent,
+                "electrical_ok": self.electrical_ok, "score": self.score, "sha256": self.sha256,
+                "metrics": (self.review or {}).get("metrics", {}), "lvs": (self.lvs or {}).get("summary"),
+                "fidelity": self.fidelity, "seconds": round(self.seconds, 2), "error": self.error,
+                "sch": str(self.sch), "png": str(self.png)}
+
+
+class Session:
+    def __init__(self, deck, out_dir, cid: str | None = None, arm: str = "", engine=None, seed: int = 0):
+        from ..xs.editor import Editor
+        from .analysis import brief
+        from .engine import Engine
+        self.deck = Path(deck)
+        self.out = Path(out_dir)
+        self.out.mkdir(parents=True, exist_ok=True)
+        (self.out / "steps").mkdir(exist_ok=True)
+        self.eng = engine or Engine(self.deck, cid, seed=seed)
+        self.cid = cid or self.eng.cid
+        self.cell = "".join(ch if ch.isalnum() or ch == "_" else "_" for ch in self.cid.removeprefix("al_"))
+        self.arm = arm
+        self.ed = Editor(self.out / "work", cell=self.cell)
+        self.netlist_text = self.deck.read_text(encoding="utf-8", errors="replace")
+        b = brief(self.eng, self.netlist_text)
+        self.brief_text, self.facts = b["text"], b["data"]
+        (self.out / "brief.md").write_text(self.brief_text, encoding="utf-8")
+        (self.out / "facts.json").write_text(json.dumps(self.facts, indent=1), encoding="utf-8")
+        shutil.copy2(self.deck, self.out / f"input{self.deck.suffix or '.sp'}")
+        self.versions = []
+        self.events = []
+        self.t0 = time.perf_counter()
+        self.model_calls = []
+
+    # ------------------------------------------------------------------------------------------ versions
+    def _record(self, tag, origin, plan=None, fidelity=None, parent=None, t0=None, error="", build=None) -> Version:
+        from ..xs.editor import sha256_file
+        from ..xs.verify import check
+        from .checks import review
+        idx = len(self.versions)
+        vd = self.out / "steps" / f"{idx:03d}_{tag}"
+        vd.mkdir(parents=True, exist_ok=True)
+        if build is not None and not build.get("ok"):
+            v = Version(idx, tag, vd, self.ed.sch, vd / "drawing.png", "", False, {"summary": "build failed"}, {},
+                        plan, fidelity or {}, origin, parent, time.perf_counter() - (t0 or time.perf_counter()),
+                        error=build.get("error", "xschem build failed"))
+            self._save(v)
+            return v
+        reo = self.ed.reopen_check()
+        lvs = check(self.ed, self.eng.c, self.deck)
+        lvs["reopen"] = reo
+        rev = review(self.ed.sch, self.eng.c, self.facts, plan)
+        sch = vd / f"{self.cell}.sch"
+        shutil.copy2(self.ed.sch, sch)
+        pic = self.ed.render(png=vd / "drawing.png", svg=vd / "drawing.svg")
+        sha = sha256_file(sch)
+        assert sha == pic["sch_sha256"], "render was not made from the recorded file"
+        xs_net = self.ed.dir / f"{self.cell}.xschem.spice"
+        if xs_net.exists():
+            shutil.copy2(xs_net, vd / "xschem_netlist.spice")
+        ok = bool(lvs.get("ok")) and reo.get("ok", False)
+        v = Version(idx, tag, vd, sch, vd / "drawing.png", sha, ok, lvs, rev, plan, fidelity or {}, origin, parent,
+                    time.perf_counter() - (t0 or time.perf_counter()), error=error)
+        self._save(v)
+        return v
+
+    def _save(self, v: Version):
+        if v.plan is not None:
+            (v.dir / "plan.json").write_text(v.plan.to_json(), encoding="utf-8")
+        (v.dir / "version.json").write_text(json.dumps({**v.summary(), "lvs_detail": v.lvs,
+                                                        "findings": (v.review or {}).get("findings", [])},
+                                                       indent=1, default=str), encoding="utf-8")
+        self.versions.append(v)
+        self.events.append({"t": round(time.perf_counter() - self.t0, 2), "version": v.idx, "tag": v.tag,
+                            "ok": v.electrical_ok, "score": v.score})
+
+    def from_draft(self, draft, tag: str, plan=None, present: bool = True) -> Version:
+        """Engine drawing -> house xschem objects -> built by xschem (tcl script) -> recorded version."""
+        from ..xs.house import house_doc
+        t0 = time.perf_counter()
+        sch = draft.sch
+        if present:
+            sch, prep = self.eng.present(draft)
+            self.events.append({"present": prep})
+        dirs = dict(getattr(plan, "port_dirs", {}) or {}) if plan is not None else {}
+        c = self._with_dirs(dirs)
+        doc = house_doc(sch, c, cell=self.cell)
+        b = self.ed.build(doc, tag=f"build_{tag}")
+        if not draft.verified:
+            b = dict(b)
+        v = self._record(tag, "engine", plan=plan, fidelity=getattr(draft, "fidelity", {}), t0=t0, build=b,
+                         error="" if draft.verified else "engine certificate failed for this draft")
+        (v.dir / "build.tcl").write_text(Path(b["script"]).read_text(encoding="utf-8"), encoding="utf-8")
+        (v.dir / "engine.json").write_text(json.dumps({"metrics": draft.metrics, "rung": draft.rung,
+                                                       "verified": draft.verified, "labels": sorted(draft.labels),
+                                                       "port_sides": draft.port_sides,
+                                                       "info": {k: x for k, x in draft.info.items() if k != "pool"}},
+                                                      indent=1, default=str), encoding="utf-8")
+        return v
+
+    def from_tcl(self, tcl: str, tag: str, base: Version | None = None) -> Version:
+        """Run an editor script on a version's saved drawing (default: the current one)."""
+        t0 = time.perf_counter()
+        if base is not None and base.sch.exists():
+            shutil.copy2(base.sch, self.ed.sch)
+        parent = base.idx if base is not None else (self.versions[-1].idx if self.versions else None)
+        r = self.ed.apply(tcl, tag=f"edit_{tag}")
+        v = self._record(tag, "tcl", plan=(base or (self.versions[-1] if self.versions else None)).plan
+                         if self.versions else None, parent=parent, t0=t0, build=r,
+                         error="" if r["ok"] else r["error"])
+        (v.dir / "edit.tcl").write_text(tcl, encoding="utf-8")
+        return v
+
+    def _with_dirs(self, dirs: dict):
+        if not dirs:
+            return self.eng.c
+        import copy
+        c = copy.copy(self.eng.c)
+        iface = copy.deepcopy(getattr(c, "interface", None))
+        if iface is not None:
+            from dataclasses import replace
+            iface.ports = [replace(p, direction=dirs[p.name]) if p.name in dirs else p for p in iface.ports]
+            c.interface = iface
+        return c
+
+    def restore(self, v: Version):
+        shutil.copy2(v.sch, self.ed.sch)
+
+    # ------------------------------------------------------------------------------------------ selection
+    def select(self, policy: str = "best") -> Version | None:
+        ok = [v for v in self.versions if v.electrical_ok]
+        if not ok:
+            return None
+        if policy == "last":
+            return ok[-1]
+        if policy == "first":
+            return ok[0]
+        return min(ok, key=lambda v: (v.score, -v.idx))
+
+    def finalize(self, policy: str = "best", extra: dict | None = None) -> dict:
+        v = self.select(policy)
+        fin = self.out / "final"
+        if fin.exists():
+            shutil.rmtree(fin)
+        fin.mkdir()
+        rec = {"cid": self.cid, "arm": self.arm, "deck": str(self.deck), "policy": policy,
+               "n_versions": len(self.versions), "versions": [x.summary() for x in self.versions],
+               "events": self.events, "model_calls": self.model_calls,
+               "wall_s": round(time.perf_counter() - self.t0, 2), **(extra or {})}
+        if v is None:
+            rec.update(selected=None, electrical_ok=False)
+        else:
+            for f in self.ed.dir.glob("*.sym"):
+                shutil.copy2(f, fin / f.name)
+            shutil.copy2(v.sch, fin / f"{self.cell}.sch")
+            for f in ("drawing.png", "drawing.svg", "xschem_netlist.spice", "plan.json", "version.json"):
+                if (v.dir / f).exists():
+                    shutil.copy2(v.dir / f, fin / f)
+            (fin / "xschemrc").write_text((self.ed.dir / "xschemrc").read_text(), encoding="utf-8")
+            side = self.ed.dir / f"{self.cell}.n2s.json"
+            if side.exists():
+                shutil.copy2(side, fin / side.name)
+            rec.update(selected=v.idx, selected_tag=v.tag, electrical_ok=v.electrical_ok, score=v.score,
+                       sha256=v.sha256, metrics=v.review.get("metrics", {}), lvs=v.lvs.get("summary"))
+        cost = sum((m.get("cost_usd") or 0) for m in self.model_calls)
+        rec["model_cost_usd"] = round(cost, 4)
+        rec["model_tokens"] = {k: sum((m.get("usage") or {}).get(k, 0) or 0 for m in self.model_calls)
+                               for k in ("input_tokens", "output_tokens", "cache_read", "cache_write")}
+        (self.out / "session.json").write_text(json.dumps(rec, indent=1, default=str), encoding="utf-8")
+        return rec
+
+    def close(self):
+        self.ed.close()
+
+
+__all__ = ["Session", "Version"]
