@@ -90,12 +90,8 @@ def _engine_draft(eng):
 
 
 def _elk(eng):
-    from n2s.baselines import elk
-    from n2s.engineer.loop import baseline_cfg, ensure_ports
-    with eng.ctx.rails_ctx():
-        sch = elk.run(eng.c, cfg=baseline_cfg(eng))
-    ensure_ports(sch, eng.c, eng.rails)              # as the loop's elk branch
-    return sch
+    from n2s.engineer.loop import elk_drawing
+    return elk_drawing(eng)[0]                      # the loop's elk branch
 
 
 def _certificate(eng, sch) -> dict:
@@ -184,6 +180,20 @@ def test_loop_elk_arm_draws_under_the_engine_config(tmp_path, monkeypatch):
         text = next((tmp_path / tag / "steps").glob("*_elk/*.sch")).read_text(encoding="utf-8")
         assert ("pnp4" in text) if off else ("pnp4" not in text and "{n2s_pnp_" in text), tag
     assert [c.representation.bjt_sub3 for c in seen] == [True, False]
+
+
+@pytest.mark.skipif(not HAS_XSCHEM, reason="xschem not installed")
+def test_elk_names_a_context_rail_port_it_routes_as_a_net(tmp_path):
+    """Double-tail sense amplifier: the rail context makes the port 'vps' a supply, but the engine (railspec) draws it
+    as a net, and so does ELK now. The loop's ELK drawing names it as a port (ensure_ports used to skip every
+    context rail, so the drawing had an unnamed vps net and a stray 'vps' pin: name-bound FAIL, Netgen
+    PIN_MISMATCH); the whole design is exact."""
+    from n2s.engineer.design import run_design
+    deck = BENCH / "cdb_wl_double_tail_sense_amplifier/input.sp"
+    r = run_design(deck, tmp_path / "out", "elk", log=lambda *a: None)
+    assert r["electrical_ok"], r["cell_records"]
+    for cell, cr in r["cell_records"].items():
+        assert "Netgen MATCH vs original deck" in str(cr["lvs"]), (cell, cr["lvs"])
 
 
 @pytest.mark.skipif(not HAS_XSCHEM, reason="xschem not installed")

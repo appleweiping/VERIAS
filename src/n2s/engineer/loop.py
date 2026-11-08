@@ -145,6 +145,20 @@ def baseline_cfg(eng):
     return profile("r3").replace(containers="off", representation=off)
 
 
+def elk_drawing(eng):
+    """The ELK arm's drawing (round 6b, review finding 26): baselines.elk.run of the engine's circuit under the
+    engine's configuration (baseline_cfg: its symbol rules and rail glyphs), then a pin glyph for every interface
+    port the drawing does not show (ensure_ports). The rails ELK drew as glyphs carry their names; a rail of the
+    engine's rail context that is not a railspec rail is routed as a net, as the engine draws it (e.g. the port 'vps'
+    of a sense-amplifier cell), and is a port like any other. Returns (sch, ports added)."""
+    from ..baselines import elk
+    from ..symbols import RAIL_GLYPHS
+    with eng.ctx.rails_ctx():
+        sch = elk.run(eng.c, cfg=baseline_cfg(eng))
+    drawn = {i.net for i in sch.insts.values() if i.role in RAIL_GLYPHS and i.net}
+    return sch, ensure_ports(sch, eng.c, drawn)
+
+
 def _direct_lib(c, cfg=None):
     """The {lib} section of DIRECT_HELP for circuit c. Round 6b fairness fix (changes the direct baseline after round
     6): no longer the fixed 21-symbol list of llm_direct._library_doc (no cell / black-box symbol, no npn4/pnp4, no
@@ -405,11 +419,9 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
                         vk = wb.draw_plan(pk, tag=f"plan_s{k}")
                         log(f"[{s.cid}/{a.name}] plan sample {k}: ok={vk.electrical_ok} score={vk.score}")
         if a.start == "elk":
-            from ..baselines import elk
             from .engine import Draft
-            with s.eng.ctx.rails_ctx():                 # round 6b: the engine's symbol rules and switches
-                sch = elk.run(s.eng.c, cfg=baseline_cfg(s.eng))
-            s.events.append({"ports_added": ensure_ports(sch, s.eng.c, s.eng.rails)})
+            sch, added = elk_drawing(s.eng)             # round 6b: the engine's symbol rules and switches
+            s.events.append({"ports_added": added})
             v = s.from_draft(Draft(sch=sch, pl=None, labels=frozenset(), port_sides={}, verified=True, rung=0,
                                    source="elk"), "elk", plan=None, present=False)
             log(f"[{s.cid}/{a.name}] elk: ok={v.electrical_ok} score={v.score}")

@@ -33,17 +33,22 @@ def run(c: Circuit, direction="RIGHT", timeout=300, fair=True, cfg=None):
     configuration the engine draws with, its round-6b switches included), so ELK is drawn and verified under the same
     symbol rules as our method: realize.bulk_policy (body-to-source strap symbols, a BJT substrate on node 0 drawn
     3-terminal, node 0 planned only when a drawn pin carries it, the declared bulk default with its visible
-    'nmos bulk = N' cell), the railspec rail glyphs and text, and the railspec alias cells. Each rule is gated by the
-    engine's switch (config.Repr bulk_strap / bjt_sub3 / bulk_default). A configuration with bulk_rule and rail_text
-    'r2' (profile 'r2') draws exactly the round-2 ELK baseline (reproduction)."""
+    'nmos bulk = N' cell) over the rails the engine draws as glyphs (railspec under rail_text 'railspec': the planned
+    rails of the rule ARE the drawn glyphs, so the 3-terminal symbols read back exactly). Each rule is gated by the
+    engine's switch (config.Repr bulk_strap / bjt_sub3 / bulk_default). The text of the gnd / vdd glyphs keeps the
+    round-2 rule of this baseline (vneg / body glyphs are named): the saved drawing shows every rail by its net name
+    (house writer), and the in-memory text decides only the draw.io reading and the cost of the fair-render label
+    check (annotate; with railspec text its name-bound search did not finish on cdb_rf_mixer). A configuration with
+    bulk_rule and rail_text 'r2' (profile 'r2') draws exactly the round-2 ELK baseline (reproduction)."""
+    from types import SimpleNamespace
+
     from ..config import EngineConfig
     from ..realize import _Rails, _text_blocks, bulk_policy
     cfg = EngineConfig.active(cfg)
     infos, _ = analyze_devices(c)
-    rsp = _Rails(c, cfg)                     # which nets are rail glyphs, with which glyph and text (as realize)
+    rsp = _Rails(c, cfg)                     # which nets are rail glyphs, with which glyph (as realize)
     rails = rsp.r2
     bp = bulk_policy(c, cfg, rsp.planned(c))
-    rsp.legend.extend(bp.legend)
     nodes, edges = [], []
     syms = {}
     net_ports = {}
@@ -98,10 +103,10 @@ def run(c: Circuit, direction="RIGHT", timeout=300, fair=True, cfg=None):
         if n["id"].startswith("rail"):
             net = n.get("labels", [{}])[0].get("text", "")
             role = rsp.glyph_of.get(net, "gnd")
-            if rsp.mode == "railspec":
-                text = rsp.text_of.get(net, "")
-            else:                           # round-2 rail text
+            if role in ("gnd", "vdd"):      # the round-2 rail text of this baseline
                 text = net if (role == "vdd" or len(rails["gnd"]) > 1) else ""
+            else:                           # railspec vneg / body glyphs: never text-less
+                text = net
             sch.add(Inst(id=n["id"], sym=LIB[role], x=n["x"], y=n["y"], role=role, net=net, label=text))
     netof = {e["id"]: e["net"] for e in edges}
     dk = 0
@@ -117,8 +122,8 @@ def run(c: Circuit, direction="RIGHT", timeout=300, fair=True, cfg=None):
     if fair:            # name the port nets like the other methods do (baselines/annotate.py)
         from .annotate import add_port_labels
         sch.meta["port_labels"] = add_port_labels(sch, c)
-    if rsp.legend:      # railspec alias cells and the declared bulk default, below the drawing as realize places them
-        _text_blocks(sch, c, cfg.replace(text_policy="topology"), rsp)
+    if bp.legend:       # the declared bulk default ('nmos bulk = N'), below the drawing as realize places it
+        _text_blocks(sch, c, cfg.replace(text_policy="topology"), SimpleNamespace(legend=bp.legend))
     return sch
 
 
