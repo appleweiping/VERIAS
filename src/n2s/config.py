@@ -91,6 +91,9 @@ class Repr:
     # round 6b: columns sized by their own symbols and text plus one wire channel (empty plan columns: a channel only),
     # gaps mirrored across matched pairs; False = the uniform slot pitch of rounds 2-6
     compact: bool = False
+    # round 6b: a ground pin whose stub glyph does not fit takes a text-less glyph nearby before a '0' name label
+    # (Engine.draw_plan tries it first at each rung and falls back to the round-6 rule)
+    rail_glyph_first: bool = False
     pitch_ladder: bool = True       # agent.PITCH_LADDER retries
     # Round 2 draws every signal net as labels in the last ladder rungs (agent._realize_intent); I5's factorial cells
     # switch it off explicitly to keep L controlled. Default True = round-2 behaviour (I5 §5.3 lists False as the

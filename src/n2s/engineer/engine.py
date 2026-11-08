@@ -130,7 +130,8 @@ class Engine:
                 rev, sc = {"error": f"{type(e).__name__}: {e}"}, float("inf")
             f = d.fidelity or {}
             probs = sum(len(f.get(k) or []) for k in ("gate_mismatch", "label_rollbacks", "port_side_mismatch",
-                                                         "ports_not_drawn_as_terminal"))
+                                                         "ports_not_drawn_as_terminal", "port_not_at_edge",
+                                                         "engine_labels"))
             rows.append(((not d.verified, d.rung >= 100, probs, sc), d,
                          {"compact": d.info.get("compact"), "rung": d.rung, "verified": d.verified,
                           "fidelity_problems": probs, "score": sc}))
@@ -160,8 +161,10 @@ class Engine:
         sides = {n: ("L" if s == "left" else "R") for n, s in plan.ports.items() if s in ("left", "right")}
         labels = frozenset(plan.labels)
         from n2s.config import profile
-        ecfg = profile("r3").replace(containers="off", representation={"label_port": "keep", "port_bar": True,
-                                                                        "compact": bool(compact)})
+        rep = {"label_port": "keep", "port_bar": True, "compact": bool(compact)}
+        ecfgs = [profile("r3").replace(containers="off", representation={**rep, "rail_glyph_first": True}),
+                 profile("r3").replace(containers="off", representation=rep)]
+        ecfg = ecfgs[1]
         route_kw = {"rrr_iters": int(getattr(cfg, "rrr_iters", 4))}
         sch = text = None
         ok, rung = False, 0
@@ -174,15 +177,36 @@ class Engine:
             ladder = [(140, 110), (150, 120)] + ladder
         elif sp == "wide":
             ladder = ladder[1:] + ladder[:1]
+        failures = []
         with rail_context(ctx.rm.supply, ctx.rm.ground), _patched(cfg):
             for k, pitch in enumerate(ladder):
-                sch = realize(ctx.c, pl, ctx.st, label_nets=set(labels), pitch=pitch, route_kw=route_kw, cfg=ecfg,
-                              port_sides=sides)
-                sch.meta.update(writer="object", profile="r3")
-                ok, text = verify(ctx, sch, self.gate)
-                rung = k
+                for ec in ecfgs:                   # round 6b: rail glyph first, then the round-6 rail rule
+                    sch = realize(ctx.c, pl, ctx.st, label_nets=set(labels), pitch=pitch, route_kw=route_kw, cfg=ec,
+                                  port_sides=sides)
+                    sch.meta.update(writer="object", profile="r3")
+                    ok, text = verify(ctx, sch, self.gate)
+                    rung = k
+                    if ok:
+                        break
+                    failures.append({**_rung_failure(k, pitch, sch),
+                                     "rail_glyph_first": ec.representation.rail_glyph_first})
                 if ok:
                     break
+            engine_labels = []
+            if not ok:
+                # round 6b: before labelling EVERY signal net, label only the nets the router could not complete at
+                # any rung (house rule L3: the all-label fallback is a failure of the plan, not a drawing)
+                failed = sorted({n for f in failures for n in f.get("route_failed", [])
+                                 if n in set(ctx.c.nets()) and not (is_ground(n) or is_supply(n))} - set(labels))
+                if failed:
+                    for k, pitch in enumerate((PITCH_LADDER[0], PITCH_LADDER[-1])):
+                        sch2 = realize(ctx.c, pl, ctx.st, label_nets=set(labels) | set(failed), pitch=pitch,
+                                       route_kw=route_kw, cfg=ecfg, port_sides=sides)
+                        sch2.meta.update(writer="object", profile="r3")
+                        ok2, text2 = verify(ctx, sch2, self.gate)
+                        if ok2:
+                            sch, text, ok, rung, engine_labels = sch2, text2, True, 50 + k, failed
+                            break
             if not ok:
                 all_nets = {n for n in ctx.c.nets() if not (is_ground(n) or is_supply(n))}
                 for k, rl in enumerate((False, True)):
@@ -194,11 +218,16 @@ class Engine:
                         sch, text, ok, rung = sch2, text2, True, 100 + k
                         break
         RZ.SYMBOL_OVERRIDE.clear()
+        labels = frozenset(set(labels) | set(engine_labels))
         m = measure(ctx, sch, text, ok, rung, labels, cfg)
         d = Draft(sch=sch, pl=pl, labels=labels, port_sides=sides, verified=ok, rung=rung, source=plan.source or "plan",
                   metrics={k: v for k, v in m.items() if isinstance(v, (int, float, str, bool, type(None)))})
         d.fidelity = fidelity(plan, d)
+        d.fidelity["engine_labels"] = engine_labels   # nets the engine drew as labels because they could not be routed
+        if engine_labels:
+            d.fidelity["honoured"] = False
         d.info["compact"] = bool(compact)
+        d.info["rung_failures"] = failures         # round 6b: why each smaller rung was not certified
         d.info["seconds"] = round(time.perf_counter() - t0, 2)
         return d
 
@@ -233,6 +262,19 @@ class Engine:
             return sch, {"ok": True, **{k: v for k, v in rep.items() if isinstance(v, (int, float, str, bool))}}
         except Exception as e:  # noqa: BLE001 - recorded
             return draft.sch, {"ok": False, "error": f"{type(e).__name__}: {e}"}
+
+
+def _rung_failure(k, pitch, sch) -> dict:
+    """Why a pitch rung was not certified (round 6b diagnostics): the certificate's issue codes and misbound names,
+    the engine's own routing leftovers."""
+    ev = (sch.meta or {}).get("production_verdict") or {}
+    out = {"rung": k, "pitch": list(pitch) if pitch else None,
+           "issues": [i.get("code") for i in (ev.get("issue_details") or [])][:8] if isinstance(ev, dict) else [],
+           "exact_topo": ev.get("exact_topo") if isinstance(ev, dict) else None,
+           "exact_bound": ev.get("exact_bound") if isinstance(ev, dict) else None,
+           "route_failed": sorted(map(str, (sch.meta or {}).get("route_failed_nets", []) or []))[:8],
+           "label_rollbacks": sorted((sch.meta or {}).get("label_rollbacks", []) or [])[:8]}
+    return out
 
 
 def _mirror_pl(pl):
@@ -270,9 +312,31 @@ def fidelity(plan, draft) -> dict:
     seen = observed_port_sides(sch)
     side_bad = [n for n, s in draft.port_sides.items() if n in seen and seen[n] != s]
     missing_ports = [n for n in draft.port_sides if n not in seen]
+    not_edge = ports_not_at_edge(sch, draft.port_sides)
     return {"slots": "exact", "gate_mismatch": gates_bad, "label_rollbacks": rollbacks, "port_side_mismatch": side_bad,
-            "ports_not_drawn_as_terminal": missing_ports, "rung": draft.rung, "fallback_labels": draft.rung >= 100,
-            "honoured": not (gates_bad or rollbacks or side_bad) and draft.rung < 100}
+            "ports_not_drawn_as_terminal": missing_ports, "port_not_at_edge": not_edge, "rung": draft.rung,
+            "fallback_labels": draft.rung >= 100,
+            "honoured": not (gates_bad or rollbacks or side_bad or not_edge) and draft.rung < 100}
+
+
+def ports_not_at_edge(sch, port_sides) -> list:
+    """Round 6b: ports the plan put on the left/right whose terminal is not beyond every device body and device text
+    on that side (the engine falls back to a terminal beside the net when the edge is blocked)."""
+    from n2s.realize import _label_box
+    devs = [i for i in sch.insts.values() if i.role == "device"]
+    if not devs:
+        return []
+    boxes = [(i.x, i.y, i.x + i.sym.w, i.y + i.sym.h) for i in devs] + [b for b in map(_label_box, devs) if b]
+    x_min, x_max = min(b[0] for b in boxes), max(b[2] for b in boxes)
+    out = []
+    for i in sch.insts.values():
+        net = i.net or i.label
+        if i.role != "port" or net not in port_sides:
+            continue
+        px = i.pin_xy("t")[0]
+        if (port_sides[net] == "L" and px > x_min + 1) or (port_sides[net] == "R" and px < x_max - 1):
+            out.append(net)
+    return sorted(set(out))
 
 
 __all__ = ["Engine", "Draft", "fidelity", "observed_port_sides"]

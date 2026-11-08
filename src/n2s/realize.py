@@ -505,6 +505,14 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         if rep.rails != "free":
             placed = _place_rail(sch, t, sym, net, nid, blocked, rails, avoid(net), ring=False, named=rail_labels,
                                  text=rail_text(net))
+            if placed is None and getattr(rep, "rail_glyph_first", False) and \
+                    _textless_rail(sym, net, rails, rail_labels, rail_text(net)):
+                # round 6b: a ground drawn by text-less glyphs takes a glyph nearby before a '0' name label - the
+                # certificate reads an explicit '0' beside text-less grounds as a second net of that name
+                # (binding._build: a conservative false alarm), which forced the all-label fallback (i2n_007: a
+                # dummy NMOS with drain and source on ground)
+                placed = _place_rail(sch, t, sym, net, nid, blocked, rails, avoid(net), ring=True, named=rail_labels,
+                                     text=rail_text(net), stub=False)
             if placed is None:
                 lab = _place_label(sch, t, net, blocked, avoid(net))
                 if lab is not None:
@@ -607,8 +615,14 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
                 else:
                     anchor = min(ts, key=lambda t: (t.escape != "L", t.cell[0]))
                 side = anchor.escape if anchor.escape in ("L", "R") else ("R" if cls == "out" else "L")
-            pinst = _place_port(sch, anchor, net, side, blocked, avoid(net),
-                                sym=LIB[PORT_DIR.get(port_dir.get(net), "port")])
+            psym_ = LIB[PORT_DIR.get(port_dir.get(net), "port")]
+            pinst = None
+            if want in ("L", "R"):          # round 6b: a labelled port net's terminal honours the plan's edge too
+                pinst = _place_port_edge(sch, anchor, net, side, blocked, avoid(net), sym=psym_)
+                if pinst is None:
+                    sch.meta.setdefault("port_edge_failed", []).append(net)
+            if pinst is None:
+                pinst = _place_port(sch, anchor, net, side, blocked, avoid(net), sym=psym_)
             if pinst is not None:
                 if port_dir.get(net):
                     pinst.attrs["n2s_dir"] = port_dir[net]
@@ -1104,6 +1118,14 @@ def _stub_free(t: Terminal, dist, avoid):
     return all((t.cell[0] + ex * k, t.cell[1] + ey * k) not in avoid for k in range(1, dist // G + 1))
 
 
+def _textless_rail(sym, net, rails, named, text) -> bool:
+    """Would _place_rail draw this rail's glyph without text (the default ground '0')?"""
+    from .netlist import is_ground_by_name
+    if text is not None:
+        return not (named and not text) and not text
+    return sym.name == "gnd" and not named and len(rails["gnd"]) <= 1 and is_ground_by_name(net)
+
+
 def _place_rail(sch, t: Terminal, sym: Symbol, net, nid, blocked, rails, avoid, ring=True, named=False, text=None,
                 stub=True):
     """Local rail glyph for terminal t. text=None: the round-2 text rule; else the railspec text (may be '').
@@ -1212,14 +1234,17 @@ def _place_port_edge(sch, anchor: Terminal, net, side, blocked, avoid, sym=None,
     devs = [i for i in sch.insts.values() if i.role == "device"]
     if not devs:
         return None
-    x_min = min(i.x for i in devs)
-    x_max = max(i.x + i.sym.w for i in devs)
-    texts = [_label_box(i) for i in devs]
+    # round 6b: the edge is beyond every drawn object (bodies, their text, rail glyphs, net labels), not only the
+    # device bodies; other port terminals do not move it (ports line up on one edge)
+    objs = devs + [i for i in sch.insts.values() if i.role in ("gnd", "vdd", "vneg", "body", "netlabel")]
+    x_min = min(i.x for i in objs)
+    x_max = max(i.x + i.sym.w for i in objs)
+    texts = [_label_box(i) for i in objs]
     x_min = min([x_min] + [b[0] for b in texts if b])
     x_max = max([x_max] + [b[2] for b in texts if b])
     py = anchor.cell[1] * G
-    for extra in (0, 20, 40, 60, 80):
-        for dy in (0, -20, 20, -40, 40, -60, 60):
+    for extra in (0, 20, 40, 60, 80, 120, 160, 200):
+        for dy in (0, -20, 20, -40, 40, -60, 60, -80, 80, -120, 120):
             if side == "L":
                 x0 = (int(x_min) // G) * G - gap - extra - sym.w
                 inst = Inst(id=f"port_{net}", sym=sym, x=x0, y=py + dy - 5, role="port", net=net, label=net)

@@ -238,7 +238,9 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
         add("R1", "warn", list(br), "current branch not drawn top (supply) to bottom (ground): " + " -> ".join(br))
 
     # ---------------------------------------------------------------- R2 ports on the outer edge, flow L -> R
-    port_i = [i for i in insts if i.type in ("ipin", "opin", "iopin") and i.props.get("lab")]
+    # port terminals (rail glyphs that are also subckt pins - n2s_vdd_pin.sym ... - are rails, drawn at each pin)
+    port_i = [i for i in insts if i.type in ("ipin", "opin", "iopin") and i.props.get("lab")
+              and not Path(i.sym).stem.startswith(RAIL_SYMS)]
     rails = set(facts.get("supply", [])) | set(facts.get("ground", []))
     if body:
         xs0 = min(b[0] for b in body.values())
@@ -276,12 +278,31 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
             hints.get("cross_coupled", []):
         pairs.append(tuple(sorted(x.lower() for x in p[:2])))
     if plan is not None:
-        pairs += [tuple(sorted(x.lower() for x in p)) for p in plan.pairs]
+        # round 6b: a pairing the plan states supersedes a recognizer hint that pairs one of its devices differently
+        # (house rule L5: hints are guesses; SC filters: switch pairs sharing a node are not differential pairs)
+        planned = [tuple(sorted(x.lower() for x in p)) for p in plan.pairs]
+        partner = {}
+        for a, b in planned:
+            partner.setdefault(a, set()).add(b)
+            partner.setdefault(b, set()).add(a)
+        pairs = [p for p in pairs if not ((p[0] in partner and p[1] not in partner[p[0]]) or
+                                          (p[1] in partner and p[0] not in partner[p[1]]))]
+        pairs += planned
     pairs = sorted(set(p for p in pairs if p[0] in dev_i and p[1] in dev_i and p[0] != p[1]))
+    def chan_or_center(n):
+        """x of a transistor's channel line (drain/source or collector/emitter pins; the same for both gate sides),
+        the body centre for anything else"""
+        i = dev_i[n]
+        if i.type in ("nmos", "pmos", "npn", "pnp"):
+            pins = i.pins()
+            for r in ("d", "s", "c", "e"):
+                if r in pins:
+                    return pins[r][0]
+        return centers[n][0]
     axes, haxes = [], []
     for a, b in pairs:
         ia, ib = dev_i[a], dev_i[b]
-        ca, cb = centers[a], centers[b]
+        ca, cb = (chan_or_center(a), centers[a][1]), (chan_or_center(b), centers[b][1])
         trans = ia.type in ("nmos", "pmos", "npn", "pnp")
         if abs(ca[1] - cb[1]) <= 1:                     # mirrored about a vertical axis
             if ia.flip == ib.flip and trans:

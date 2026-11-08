@@ -34,3 +34,22 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
   crossings 1.5 -> 1.45, median area/device 56k -> 46.6k (-17%). All 22 exact.
 - Regression check: tests/round3 + round4 give the identical 136 failing/erroring tests before and after (pre-existing,
   environmental); tests/round6 + round6b 33 passed.
+- Ports: a labelled port net's terminal now honours the plan's edge (`_place_port_edge` before the anchor-near
+  placement); the edge is beyond bodies, text, rail glyphs and labels; wider search; `fidelity.port_not_at_edge`
+  (honoured requires it). s4 vs s3: dev port-edge misses 9 -> 5 (comparators 4 -> 0), DF/warnings unchanged.
+- Checker R3 fix: transistor pairs are aligned on their channel line (pins d/s), not the body centre (gate-left vs
+  gate-right bodies differ by 38 px); a recognizer hint pairing a device the plan pairs differently is superseded by
+  the plan (L5). SC-filter R3 7.7 -> 6.3 (remaining: genuine placement asymmetry).
+- Cause 3 (i2n_007 all-label fallback, every rung): a dummy NMOS (d = s = b = 0) has an upward drain pin; its ground
+  stub cannot face it, so it took a '0' name label; the certificate reads an explicit '0' beside text-less ground
+  glyphs as a second net named '0' (binding._build, deliberately conservative) -> NoCorrespondence. Now
+  (Repr.rail_glyph_first) a text-less glyph nearby is tried first at each rung, the round-6 rule second. i2n_007:
+  rung 101 -> 0, warnings 8 -> 2 (crossings 0 -> 3: nets are wires again). Regression test with the pinned plan
+  (fails before, passes after).
+- Diagnostics: draft.info.rung_failures (certificate issues, route-failed nets, rollbacks per rung). New partial
+  fallback before the all-label one: label only the nets the router could not complete (rung 50/51,
+  fidelity.engine_labels). Remaining all-label case: cdb_lfa SC filter top cell - net vbiasp1 cannot reach its pin on
+  the OTA cell symbol even as a label (cell-symbol pin access; open).
+- s6 vs round-6 baseline (plan arm, 22 dev pairs, current checker): DF .729 = .729, warnings 7.73 -> 2.36,
+  R7 5.0 -> 0.09, port-edge misses 10 -> 5, all-label fallbacks 2 -> 1, median area/device 56k -> 45.5k,
+  crossings 1.50 -> 1.64 (i2n_007 un-labelled). 22/22 exact.

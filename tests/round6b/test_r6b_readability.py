@@ -149,3 +149,17 @@ def test_variant_choice_records_variants(eng, plan, tmp_path):
     assert d.info["compact"] == chosen["compact"]
     v = s.from_draft(d, "plan", plan=plan)
     assert v.electrical_ok
+
+
+def test_dummy_device_on_ground_does_not_force_the_label_fallback():
+    """i2n_007 (model plan pinned as a fixture): a dummy NMOS with drain and source on ground. Its upward drain pin
+    used to take a '0' name label next to text-less ground glyphs; the certificate reads that as a second net named
+    '0' and every pitch failed until the all-label fallback. Now a nearby text-less glyph is tried first per rung."""
+    import json
+    from n2s.engineer.engine import Engine
+    from n2s.engineer.plan import validate
+    eng = Engine(ROOT / "data/r6_bench/i2n_007/input.sp", "i2n_007")
+    raw = json.loads((Path(__file__).parent / "fixtures" / "i2n_007_plan.json").read_text())
+    p = validate(raw, eng.c, rails=eng.rails, source="saved")
+    d = eng._draw_variant(p, True, False)
+    assert d.verified and d.rung < 100
