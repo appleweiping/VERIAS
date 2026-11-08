@@ -154,9 +154,11 @@ def test_client_path_sends_the_chat_paths_prompts_with_image_files(tmp_path, mon
         imgs = [Path(p) for p in req.messages[0].images]
         assert all(p.exists() and p.read_bytes().startswith(b"\x89PNG") for p in imgs)
         assert req.json_output is False and req.system == ee.CLIENT_SYSTEM
-        assert req.sample == len(made)                         # the call index
-        assert req.tag.endswith(":ota:eeschematic") and req.meta["call"] == req.sample
-        made.append((step_of(req), req.messages[0].text, len(imgs), req.temperature, req.max_tokens, req.sample,
+        import zlib
+        # the call index, keyed by the circuit (circuit-independent requests are fresh calls for every circuit)
+        assert req.sample == (zlib.crc32(b"ota:eeschematic") % 1_000_000) * 1000 + len(made) + 1
+        assert req.tag.endswith(":ota:eeschematic") and req.meta["call"] == len(made)
+        made.append((step_of(req), req.messages[0].text, len(imgs), req.temperature, req.max_tokens, len(made),
                      [p.read_bytes() in assets for p in imgs]))
         return reply2(step_of(req))
     cl = ScriptedClient(fn=fn)

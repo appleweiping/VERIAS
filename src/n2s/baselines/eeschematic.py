@@ -1324,6 +1324,13 @@ class _EE:
             p.write_bytes(data)
         return str(p)
 
+    def _sample(self) -> int:
+        """Sample index of the current call: the call index within this circuit's run, keyed by the circuit (its tag),
+        so the circuit-independent requests (the example-image descriptions) are fresh calls for every circuit, as in
+        a run of the original pipeline, instead of one circuit's replies replayed for the next."""
+        import zlib  # noqa: PLC0415
+        return (zlib.crc32(str(self.tag).encode()) % 1_000_000) * 1000 + self.k + 1
+
     def _client_llm(self, prompt, images, what):
         """Client path (round 6b): the chat call as an n2s.model ModelRequest - the same single user message (text
         and the images, as PNG files), the call index as the sample index (fresh samples within a run, replayed by a
@@ -1334,7 +1341,7 @@ class _EE:
         paths = [self._png(b) for b in images if b] if images is not None else []
         temp, mt = (self.t_img, self.mt_img) if images is not None else (self.t_txt, self.mt_txt)
         req = ModelRequest(system=self.system, messages=[Message("user", prompt, images=paths)], max_tokens=mt,
-                           temperature=temp, json_output=False, tag=f"ee_{what}:{self.tag}", sample=self.k,
+                           temperature=temp, json_output=False, tag=f"ee_{what}:{self.tag}", sample=self._sample(),
                            meta={"baseline": "eeschematic", "step": what, "call": self.k})
         r = self.call(req, f"ee_{what}") if self.call is not None else _default_call(self.client, req, f"ee_{what}")
         if not r.ok:
