@@ -396,8 +396,9 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
         if a.start == "model":
             ex_text = ""
             if a.exemplars:                     # the circuit's pair id = its deck's directory (top cell / flat deck)
-                from .exemplars import exemplars_text
-                ex_text = exemplars_text(Path(s.deck).resolve().parent.name)
+                from .exemplars import exemplars_text, pair_of
+                pid, top = pair_of(s.deck)
+                ex_text = exemplars_text(pid, c=s.eng.c, st=s.eng.ctx.st, top=top)
                 s.events.append({"exemplars": bool(ex_text)})
             req = ModelRequest(system=sysp_plan, messages=[Message("user", plan_request(
                 s.cid, s.brief_text, draft_grid=grid_text(cur_plan, s.eng.c) if (a.draft_hint and cur_plan) else None,

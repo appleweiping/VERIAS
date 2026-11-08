@@ -36,6 +36,7 @@ def _clusters(vals, tol):
 
 def build(pair: str, meta: dict) -> dict | None:
     from n2s.engineer.engine import Engine
+    from n2s.engineer.exemplars import signature
     from n2s.engineer.plan import grid_text, validate
     deck = ROOT / "data/r6_bench" / pair / "input.sp"
     ann_p = ROOT / "data/r6_bench" / pair / "reference_annotation.json"
@@ -105,7 +106,8 @@ def build(pair: str, meta: dict) -> dict | None:
     netlist = "\n".join(ln for ln in deck.read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("*"))
     return {"pair": pair, "family_id": meta.get("family_id"), "category": meta.get("category"),
             "complexity": meta.get("complexity"), "n_devices": len(c.devices), "circuit": a.get("circuit"),
-            "netlist": netlist, "plan": p.to_dict(), "grid": grid_text(p, c), "repairs": p.repairs[:12]}
+            "netlist": netlist, "plan": p.to_dict(), "grid": grid_text(p, c), "repairs": p.repairs[:12],
+            "signature": signature(c, eng.ctx.st)}
 
 
 def main():
