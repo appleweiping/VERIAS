@@ -90,7 +90,7 @@ def main(argv=None):
         from .loop import ARMS
         arm = ARMS[x.arm]
         client = None
-        if x.driver == "agent" or arm.start in ("model", "direct") or arm.reviewer == "model":
+        if x.driver == "agent" or arm.needs_model:
             client = get_client(x.model, cache_dir=x.cache, ledger=x.ledger or str(Path(x.out) / "ledger.jsonl"))
         runner = None
         if x.driver == "agent":

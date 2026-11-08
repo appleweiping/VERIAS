@@ -10,6 +10,9 @@ where the first plan comes from and what the reviewer may see or do, so their di
 Ablations of plan_loop: plan_loop_noimg (no picture), plan_loop_norules (no house rules), plan_loop_nobrief (raw
 netlist only, no analysis brief), plan_loop_last (deliver the model's last version instead of the best-scored one),
 plan_loop_tcl (editor-script edits allowed besides plan revisions).
+Baselines: direct / direct_loop (the model draws every coordinate and wire), elk (generic layered drawing), eeschematic
+(round 6b: EEschematic, Liu & Chitnis arXiv 2510.17002 - its own VCoT placement/wiring pipeline,
+n2s.baselines.eeschematic, through the same model client; its drawing is checked and recorded like every other arm).
 """
 from __future__ import annotations
 
@@ -39,6 +42,11 @@ class Arm:
     judge: str = ""                   # round 6b: '' | 'image' | 'text' - the model picks among the sample drawings
     exemplars: bool = False           # round 6b: designers' arrangements of dev circuits of the same kind in the request
     engine: tuple = ()                # round 6b: engine switches of this arm ((ProbeConfig field, value), ...): ablations
+
+    @property
+    def needs_model(self) -> bool:
+        """Does this arm call the model (the runners create a client only then)?"""
+        return self.start in ("model", "direct", "eeschematic") or self.reviewer == "model"
 
 
 ARMS = {
@@ -86,7 +94,19 @@ ARMS = {
     "direct_loop": Arm("direct_loop", start="direct", rounds=3, reviewer="model"),
     # baseline: generic layered graph drawing (ELK layered + orthogonal routing; no analog conventions)
     "elk": Arm("elk", start="elk"),
+    # round 6b baseline: EEschematic (arXiv 2510.17002), its own MLLM pipeline (placement, optimisation, placement and
+    # wiring VCoT) through the arm's model client; budget EESCH_OPTS
+    "eeschematic": Arm("eeschematic", start="eeschematic"),
 }
+
+# Round 6b: the EEschematic arm's budget. The paper's caps (<= 10 placement VCoT rounds, <= 20 wiring rounds) are the
+# pipeline's; max_llm_calls (the round-2 benchmark's guard) and max_seconds (per cell; also cut to the job deadline
+# N2S_JOB_DEADLINE minus EESCH_FINISH_S, so a job is never killed before its drawing is checked) are our guards, and a
+# hit is recorded (eeschematic.budget_hit). extend_devices: the port's R/C/L/D/I/BJT extension (round-2 setting; the
+# record lists the devices drawn through it, i.e. the ones the strict release could not draw).
+EESCH_OPTS = {"max_place_iters": 10, "max_wire_iters": 20, "max_llm_calls": 150, "max_seconds": 3600,
+              "extend_devices": True}
+EESCH_FINISH_S = 300
 
 # {lib}: the circuit's symbol library and device table (_direct_lib; round 6b fairness fix, the rest is round 6)
 DIRECT_HELP = """## Drawing format (JSON object "drawing"): you place every symbol and draw every wire yourself
@@ -163,6 +183,84 @@ def elk_drawing(eng):
         sch = elk.run(eng.c, cfg=baseline_cfg(eng))
     drawn = {i.net for i in sch.insts.values() if i.role in RAIL_GLYPHS and i.net}
     return sch, ensure_ports(sch, eng.c, drawn)
+
+
+def _ee_budget(opts: dict) -> dict:
+    """EESCH_OPTS with max_seconds cut to the job deadline (N2S_JOB_DEADLINE, epoch seconds, set by the bench runner)
+    minus EESCH_FINISH_S for the deterministic finish and the checks."""
+    import os
+    o = dict(opts)
+    dl = os.environ.get("N2S_JOB_DEADLINE")
+    if dl:
+        try:
+            left = float(dl) - time.time() - EESCH_FINISH_S
+        except ValueError:
+            left = None
+        if left is not None:
+            o["max_seconds"] = round(max(0.0, min(float(o.get("max_seconds") or 1e12), left)), 1)
+    return o
+
+
+def _run_eeschematic(s, client, a, log) -> dict:
+    """The 'eeschematic' arm (round 6b). EEschematic's own pipeline (n2s.baselines.eeschematic.run: placement,
+    optimisation, ports, deterministic wiring, placement VCoT, wiring VCoT, junctions, source column) on the engine's
+    circuit, every model call a ModelRequest through the arm's client and recorded by _call like any arm's call; then
+    the drawing goes through the same path as ELK's: a pin glyph for every interface port it does not show
+    (ensure_ports), house xschem objects, xschem build, save, reopen, xschem netlist, name-bound compare, Netgen, house
+    review. Devices the pipeline has no model for are the baseline's failure (a failed version, no model call); a
+    device the model left out stays out (the electrical check fails). Returns the session record."""
+    from ..baselines import eeschematic as ee
+    from ..symbols import RAIL_GLYPHS
+    from .engine import Draft
+    opts = _ee_budget(EESCH_OPTS)
+    rec_ee = {"opts": opts}
+    extra = {"arm_cfg": a.__dict__, "eeschematic": rec_ee, "model_failed": None}
+    cannot = ee.cannot_express(s.eng.c, opts["extend_devices"])
+    if cannot:
+        rec_ee["cannot_express"] = cannot
+        extra["baseline_failed"] = "EEschematic cannot express: " + "; ".join(cannot)
+        s._record("eeschematic", "eeschematic", build={"ok": False, "error": extra["baseline_failed"][:800]})
+        log(f"[{s.cid}/{a.name}] eeschematic: cannot express {len(cannot)} device(s): {'; '.join(cannot)[:200]}")
+        return s.finalize(a.selection, extra=extra)
+    run_opts = {k: x for k, x in opts.items() if k not in ("max_place_iters", "max_wire_iters")}
+    t0 = time.perf_counter()
+    with s.eng.ctx.rails_ctx():                 # the engine's rails decide EEschematic's one VDD and one GND
+        sch, info = ee.run(s.eng.c, None, opts["max_place_iters"], opts["max_wire_iters"], tag=f"{s.cid}:{a.name}",
+                           client=client, call=lambda req, kind: _call(s, client, req, kind), **run_opts)
+    schema, netlist = info.pop("schema", None), info.pop("netlist", None)
+    (s.out / "eeschematic.json").write_text(json.dumps({"netlist": netlist, "schema": schema, "info": info}, indent=1,
+                                                       default=str), encoding="utf-8")
+    drawn_devs = {i.dev for i in sch.insts.values() if i.role == "device"}
+    rec_ee.update({k: info.get(k) for k in (
+        "llm_calls", "llm_cached", "llm_failed", "llm_in", "llm_out", "cost_usd", "calls_by_step", "budget_hit",
+        "place_iters", "place_modifications", "place_check_passed", "wire_iters", "wire_corrections_applied",
+        "wire_check_passed", "check_passed", "device_overlaps_initial", "json_fallbacks", "json_failures",
+        "render_errors", "extended_devices", "helper_supply", "extra_rails", "stage", "n_components", "n_wires")})
+    rec_ee["errors"] = (info.get("errors") or [])[:30]
+    rec_ee["pipeline_s"] = round(time.perf_counter() - t0, 1)
+    rec_ee["undrawn_devices"] = sorted(d.name for d in s.eng.c.devices if d.name not in drawn_devs)
+    rec_ee["unclassified_components"] = list(sch.meta.get("ee_unsupported", []))
+    rec_ee["unresolved_wires"] = sch.meta.get("ee_unresolved_wires", 0)
+    if info.get("llm_failed"):
+        extra["model_failed"] = f"{info['llm_failed']} EEschematic call(s) failed: " + \
+            next((e for e in rec_ee["errors"] if "model call failed" in e), "")[:300]
+    if not drawn_devs:
+        extra["baseline_failed"] = "EEschematic produced no placement: " + "; ".join(rec_ee["errors"][:3])[:600]
+        s._record("eeschematic", "eeschematic", build={"ok": False, "error": extra["baseline_failed"]})
+        log(f"[{s.cid}/{a.name}] eeschematic: no drawing ({extra['baseline_failed'][:200]})")
+        return s.finalize(a.selection, extra=extra)
+    drawn = {i.net for i in sch.insts.values() if i.role in RAIL_GLYPHS and i.net}
+    rec_ee["ports_added"] = ensure_ports(sch, s.eng.c, drawn)
+    s.events.append({"ports_added": rec_ee["ports_added"]})
+    try:
+        v = s.from_draft(Draft(sch=sch, pl=None, labels=frozenset(), port_sides={}, verified=True, rung=0,
+                               source="eeschematic"), "eeschematic", plan=None, present=False)
+    except Exception as e:  # noqa: BLE001 - a drawing the house writer / xschem cannot take is a failed version
+        v = s._record("eeschematic", "eeschematic", build={"ok": False, "error": f"unbuildable drawing: "
+                                                                                 f"{type(e).__name__}: {str(e)[:600]}"})
+    log(f"[{s.cid}/{a.name}] eeschematic: ok={v.electrical_ok} score={v.score} calls={info.get('llm_calls')} "
+        f"place_iters={info.get('place_iters')} wire_iters={info.get('wire_iters')} budget_hit={info.get('budget_hit')}")
+    return s.finalize(a.selection, extra=extra)
 
 
 def _direct_lib(c, cfg=None):
@@ -360,7 +458,7 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
     from .prompts import plan_request, review_request, system_prompt
     from .session import Session
     a = ARMS[arm] if isinstance(arm, str) else arm
-    if (a.start in ("model", "direct") or a.reviewer == "model") and client is None:
+    if a.needs_model and client is None:
         raise ValueError(f"arm {a.name} needs a model client")
     from .feedback import version_text
     from .workbench import Budget, Workbench
@@ -436,6 +534,8 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
                                    source="elk"), "elk", plan=None, present=False)
             log(f"[{s.cid}/{a.name}] elk: ok={v.electrical_ok} score={v.score}")
             return s.finalize(a.selection, extra={"arm_cfg": a.__dict__})
+        if a.start == "eeschematic":
+            return _run_eeschematic(s, client, a, log)
         if a.start == "direct":
             from .prompts import direct_system_prompt
             bcfg = baseline_cfg(s.eng)                  # round 6b: the engine's bulk policy and switches

@@ -74,11 +74,16 @@ class ModelRequest:
     tag: str = ""                     # caller label for the ledger, e.g. 'plan:telescopic_ota'
     meta: dict = field(default_factory=dict)
     tools: list = field(default_factory=list)       # ToolSpec offered to the model (round 6b)
+    # round 6b: index of an independent sample of an otherwise identical request (a baseline that repeats one prompt
+    # and expects a fresh reply each time, e.g. EEschematic's example-description calls); 0 = the request itself.
+    # Never sent to the provider; it only keeps the replay cache from answering sample k with sample j's reply.
+    sample: int = 0
 
     def fingerprint(self) -> str:
         """Content hash (text + image bytes) used by the replay cache. Tool calls, tool results (with their image
-        bytes) and offered tools are hashed only when present, so a plain request keeps its round-6 fingerprint and
-        existing replay caches keep hitting (round 6b); their sections start with a NUL byte that prompt text lacks."""
+        bytes), offered tools and a nonzero sample index are hashed only when present, so a plain request keeps its
+        round-6 fingerprint and existing replay caches keep hitting (round 6b); their sections start with a NUL byte
+        that prompt text lacks."""
         h = hashlib.sha256()
         h.update(self.system.encode())
         for m in self.messages:
@@ -95,6 +100,8 @@ class ModelRequest:
         h.update(json.dumps([self.max_tokens, self.temperature, self.json_output]).encode())
         if self.tools:
             h.update(b"\x00tools\x00" + _canon([[t.name, t.description, t.input_schema] for t in self.tools]))
+        if self.sample:
+            h.update(b"\x00sample\x00" + str(int(self.sample)).encode())
         return h.hexdigest()
 
 
