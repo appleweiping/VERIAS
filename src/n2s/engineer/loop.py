@@ -34,6 +34,7 @@ class Arm:
     draft_hint: bool = False          # model plan request also sees the engine draft
     ops: bool = False                 # round 6b: the reviewer may answer with edit operations (n2s.engineer.ops)
     samples: int = 1                  # round 6b: independent first plans (comparable-budget control, no feedback)
+    judge: str = ""                   # round 6b: '' | 'image' | 'text' - the model picks among the sample drawings
 
 
 ARMS = {
@@ -55,6 +56,10 @@ ARMS = {
     # round 6b: comparable-budget control of the loop: as many model calls (4) spent on independent first plans,
     # best house score delivered - separates "more model samples" from "feedback on the saved drawing"
     "plan_bo4": Arm("plan_bo4", start="model", samples=4, selection="best"),
+    # round 6b: the model as the designer who looks at the drawings - it chooses among the 4 sample drawings from
+    # their pictures (judge 'image') or from their plans and checks only (judge 'text', the picture ablation)
+    "plan_bo4_judge": Arm("plan_bo4_judge", start="model", samples=4, selection="best", judge="image"),
+    "plan_bo4_judge_noimg": Arm("plan_bo4_judge_noimg", start="model", samples=4, selection="best", judge="text"),
     # round 6b: w/o edit operations = the round-6 loop (whole-plan revisions only)
     "plan_loop_planonly": Arm("plan_loop_planonly", start="model", rounds=3, reviewer="model", selection="structure"),
     "plan_loop_tcl": Arm("plan_loop_tcl", start="model", rounds=3, reviewer="model", selection="structure", tcl=True,
@@ -265,6 +270,46 @@ def autofix(plan, v, facts, c):
     return q, acts
 
 
+# ---------------------------------------------------------------------------------------------- judge (round 6b)
+def _judge(s, client, a, sysp, log) -> dict:
+    """The model chooses among the electrically exact sample drawings, as a designer choosing the drawing to keep:
+    from their pictures (a.judge 'image') or from their plans and checks only ('text'). Returns
+    {'choice': version idx | None, 'why', 'candidates', 'ok'}."""
+    from ..model.base import Message, ModelRequest
+    from .checks import findings_text
+    from .plan import grid_text
+    cands = [v for v in s.versions if v.electrical_ok and v.png.exists() and v.tag.startswith("plan")]
+    if len(cands) < 2:
+        return {"choice": cands[0].idx if cands else None, "why": "fewer than two candidates", "candidates":
+                [v.idx for v in cands], "ok": True}
+    L = [f"# Choose the drawing to keep: cell `{s.cid}`", "", s.brief_text, "",
+         f"There are {len(cands)} candidate drawings of this circuit, each made from a different floor plan of yours "
+         "and saved by xschem; all are electrically identical to the netlist."]
+    if a.judge == "image":
+        L.append("The images are the candidates in this order: " + ", ".join(f"v{v.idx}" for v in cands) + ".")
+    for v in cands:
+        L += ["", f"## Candidate v{v.idx}", findings_text(v.review, limit=12) if v.review else ""]
+        if a.judge == "text" and v.plan is not None:
+            L += ["```", grid_text(v.plan, s.eng.c), "```"]
+    L += ["", "Choose the drawing a senior analog designer would keep with the least rework: functional grouping, "
+          "device directions, mirror and differential structure, bias branches, signal flow and feedback paths as "
+          "designers draw this circuit (house rules) first, readability second.",
+          'Answer: {"choice": <version index, e.g. ' + str(cands[0].idx) + '>, "why": str}']
+    req = ModelRequest(system=sysp, messages=[Message("user", "\n".join(L), images=[str(v.png) for v in cands]
+                                                      if a.judge == "image" else [])],
+                       tag=f"judge:{s.cid}:{a.name}")
+    r = _call(s, client, req, "judge")
+    out = {"candidates": [v.idx for v in cands], "ok": r.ok, "choice": None, "why": ""}
+    try:
+        ch = int(str((r.data or {}).get("choice", "")).lstrip("v"))
+    except ValueError:
+        ch = None
+    if r.ok and ch in out["candidates"]:
+        out.update(choice=ch, why=str((r.data or {}).get("why", ""))[:600])
+    log(f"[{s.cid}/{a.name}] judge: choice v{out['choice']} of {out['candidates']}")
+    return out
+
+
 # ---------------------------------------------------------------------------------------------- the loop
 def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed: int = 0, log=print,
         engine=None, workdir=None, c_ref=None, cell: str | None = None) -> dict:
@@ -408,6 +453,9 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
                 log(f"[{s.cid}/{a.name}] direct review {k}: ok={cur.electrical_ok} score={cur.score}")
             rec = s.finalize(a.selection, extra={"arm_cfg": a.__dict__, "model_failed": model_failed})
             return rec
+        judged = None
+        if a.judge and a.samples > 1:
+            judged = _judge(s, client, a, sysp_plan, log)
         cur = s.versions[-1]
         note = ""
         for k in range(1, a.rounds + 1):
@@ -466,8 +514,14 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
                 log(f"[{s.cid}/{a.name}] review {k}: unusable action {act!r}")
                 break
             log(f"[{s.cid}/{a.name}] review {k}: {act} ok={cur.electrical_ok} score={cur.score}")
-        rec = wb.finalize(a.selection, extra={"arm_cfg": a.__dict__, "understanding": understanding,
-                                              "model_failed": model_failed, "driver": "fixed"})
+        extra = {"arm_cfg": a.__dict__, "understanding": understanding, "model_failed": model_failed,
+                 "driver": "fixed"}
+        if judged is not None:
+            extra["judge"] = judged
+            rec = wb.finalize(version=judged["choice"], extra=extra) if judged.get("choice") is not None else \
+                wb.finalize(a.selection, extra=extra)
+        else:
+            rec = wb.finalize(a.selection, extra=extra)
     finally:
         s.close()
     return rec
