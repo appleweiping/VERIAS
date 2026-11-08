@@ -100,7 +100,11 @@ def cell_symbol(cell: str, ports, c_def=None, kind_hint: str = "") -> Symbol:
         n_side = max(len(ins), 2)
         h = max(60 if shape == "inv" else 100, 20 * (n_side + 1), 20 * (len(outs) + 1))
         h = _grid(h)
-        w = max(60 if shape == "inv" else 120, 20 * (max(len(top_pins), len(bot_pins)) + 1) * 2 + 40)
+        # round 6b: top / bottom pins 40 apart (20 left one grid column between a rail glyph, a pin's name label and
+        # the next pin's wire: dev cdb_lfa SC filter, vbiasp1 unroutable at every pitch); they stay in the left 45 %
+        # of the slanted edge, so the symbol widens with their number
+        n_tb = max(len(top_pins), len(bot_pins))
+        w = max(60 if shape == "inv" else 120, 20 * (n_tb + 1) * 2 + 40, (40 * n_tb + 30) / 0.45 + 20 if n_tb else 0)
         w = _grid(w)
         lx, tipx = 10, w - 10
         cy = h / 2
@@ -122,7 +126,7 @@ def cell_symbol(cell: str, ports, c_def=None, kind_hint: str = "") -> Symbol:
         # top / bottom pins on the slanted edges: x in the left half, edge y from the triangle equation
         for group, top in ((top_pins, True), (bot_pins, False)):
             for i, p in enumerate(group):
-                x = _grid(lx + (tipx - lx) * 0.45 * (i + 1) / (len(group) + 1) + 10)
+                x = _grid(lx + 30 + 40 * i)
                 ye = (x - lx) * cy / (tipx - lx)
                 if top:
                     pins[p] = (x, 0)
