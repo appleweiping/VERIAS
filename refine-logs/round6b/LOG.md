@@ -291,3 +291,10 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
   redraw certifies at rung 0. (b) fidelity 'honoured' in the s12-s15 engine.json records used the relaxed view
   (only clock rollbacks); it is restored to the round-6 meaning and recomputable offline from label_rollbacks;
   the relaxed view is now 'honoured_wires_ok'. (c) Profile r2 is byte-identical again (golden hashes of 43f81de).
+- s16 (everything incl. review fixes; replayed first plans; checker v3 final for both sides): plan DF .729 -> .754
+  (medium .774 -> .807, complex .454 -> .470, simple = .849), warnings 15.8 -> 1.1, R7 12.3 -> 0.2, bends 31.2 ->
+  23.5, area/device median 54.1k -> 47.9k, port-edge misses 1.5 -> 0.1, exact 22/22; crossings 1.68 -> 1.86. Rule
+  baseline (round-6 selection, current drawing): DF .597 -> .624, warnings 22.0 -> 2.0, all-label fallbacks 3 -> 0;
+  crossings 2.2 -> 3.6. ELK baseline (now the engine's symbol rules): exact 22/22, warnings 33.7 -> 23.9, crossings
+  38.1 -> 29.7, DF .217 -> .219. The ELK failure on cdb_rf_oscillator reported by the baseline agent does not
+  reproduce through the bench runner on the merged code (exact). r6b-fix2 merged into the branch; 163 tests pass.
