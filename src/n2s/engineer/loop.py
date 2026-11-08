@@ -268,7 +268,7 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
     s = Session(deck, out_dir, cid, a.name, seed=seed, engine=engine, workdir=workdir, c_ref=c_ref, cell=cell)
     # round 6b: every step goes through the workbench - the same tools, feedback and delivery rule as the agent
     # drivers and the command line; the fixed driver counts its own rounds, so the workbench budget is open
-    wb = Workbench(s, Budget(max_versions=10 ** 6, max_calls=10 ** 6), rules=a.rules, image=a.image, tcl=a.tcl)
+    wb = Workbench(s, Budget.open(), rules=a.rules, image=a.image, tcl=a.tcl)
     sysp = system_prompt(rules=a.rules, tcl=a.tcl, ops=a.ops)
     # the first plan never depends on the reviewer's options (editor scripts, operations): every arm that starts from
     # the model with the same rules/brief settings sends the SAME plan request and shares its reply

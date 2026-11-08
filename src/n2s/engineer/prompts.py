@@ -63,6 +63,33 @@ def house_conventions() -> str:
     return (text[:start] + text[end + 1:]).strip()
 
 
+ROLE = ("You are a senior analog IC designer. You turn a SPICE netlist into the transistor-level schematic an "
+        "experienced analog designer would draw by hand: electrically identical to the netlist, readable, and "
+        "organised by the usual conventions, so that a colleague recognises the circuit at a glance.")
+FRAMEWORK = ("You work through a framework. You decide the FLOOR PLAN: where each device sits on a slot grid, which way "
+             "it faces, which nets become name labels, which side each port is on. A placement/routing engine draws "
+             "the wires exactly for that plan, the xschem schematic editor builds and saves the drawing, and the "
+             "framework re-opens the saved file, re-netlists it with xschem and checks it against the input netlist "
+             "(devices, connections, models, parameters, ports). You then look at the actual saved drawing and "
+             "improve it.")
+UNDERSTAND = ("First understand the circuit as an analog engineer would: its function; the functional blocks and their "
+              "devices; the main signal path from the inputs to the outputs; the current branches; the matched pairs "
+              "and their common symmetry axis; bias/reference branches; clocks; feedback. Check every recognizer hint "
+              "against the connections. Then make the floor plan")
+REVIEW_GUIDE = ("Review the drawing as a senior designer reviewing a colleague's schematic. Compare it with how this "
+                "circuit is normally drawn (house rules). Name concrete problems with device and net names: wrong "
+                "grouping, wrong device direction, broken symmetry or mirror structure, misplaced bias branch, signal "
+                "path or feedback path that is hard to follow, a drawing much wider than tall or with large empty "
+                "areas, long wires across the drawing, crossings, text collisions, ports inside the drawing.")
+KEEP_STRUCTURE = ("The planned STRUCTURE (which block is above / left of which, stacks, the symmetry axis, where the "
+                  "bias branch sits) is how a designer organises this circuit: keep it. Fix readability with the "
+                  "smallest change (a gate side, a port side, a free column, a label, a device or block moved). "
+                  "Restructure only if the structure itself breaks a convention, and say which.")
+DELIVERY = ("A revision that rearranges the planned structure for a cosmetic gain (fewer bends or jogs) is not "
+            "delivered: the framework delivers the best-scored electrically exact version among those that keep the "
+            "plan's arrangement.")
+
+
 def direct_system_prompt(lib_help: str, rules: bool = True) -> str:
     """System text of the direct-drawing baseline: the same designer role, house conventions and checks as our loop,
     but the model writes every symbol position, wire, label and port itself (no floor plan, no engine)."""
@@ -83,16 +110,7 @@ def direct_system_prompt(lib_help: str, rules: bool = True) -> str:
 
 
 def system_prompt(rules: bool = True, tcl: bool = False, ops: bool = False) -> str:
-    s = ["You are a senior analog IC designer. You turn a SPICE netlist into the transistor-level schematic an "
-         "experienced analog designer would draw by hand: electrically identical to the netlist, readable, and "
-         "organised by the usual conventions, so that a colleague recognises the circuit at a glance.",
-         "",
-         "You work through a framework. You decide the FLOOR PLAN: where each device sits on a slot grid, which way it "
-         "faces, which nets become name labels, which side each port is on. A placement/routing engine draws the "
-         "wires exactly for that plan, the xschem schematic editor builds and saves the drawing, and the framework "
-         "re-opens the saved file, re-netlists it with xschem and checks it against the input netlist (devices, "
-         "connections, models, parameters, ports). You then look at the actual saved drawing and improve it.",
-         ""]
+    s = [ROLE, "", FRAMEWORK, ""]
     if rules:
         s += [house_rules(), ""]
     else:                                   # ablation 'w/o house rules': conventions removed, plan semantics kept
@@ -114,10 +132,7 @@ def plan_request(cell: str, brief_text: str, draft_grid: str | None = None, with
     if draft_grid:
         L += ["", "## Draft from the rule-based engine (you may start from it or plan from scratch)", "```",
               draft_grid, "```", "The image shows that draft as saved by xschem."]
-    L += ["", "First understand the circuit as an analog engineer would: its function; the functional blocks and their "
-          "devices; the main signal path from the inputs to the outputs; the current branches; the matched pairs and "
-          "their common symmetry axis; bias/reference branches; clocks; feedback. Check every recognizer hint against "
-          "the connections. Then make the floor plan" + (" following the house rules." if rules else "."),
+    L += ["", UNDERSTAND + (" following the house rules." if rules else "."),
           "",
           'Answer: {"understanding": {"function": str, "blocks": [{"name": str, "devices": [str], "role": str}], '
           '"signal_path": str, "pairs": [[str, str]], "bias": [str], "clocks": [str], "notes": str}, '
@@ -144,22 +159,13 @@ def review_request(cell: str, round_no: int, rounds: int, state_text: str, image
     if tcl and geometry:
         L += ["", "## Saved drawing geometry", "```", geometry, "```"]
     if rules:
-        L += ["", "Review the drawing as a senior designer reviewing a colleague's schematic. Compare it with how this "
-              "circuit is normally drawn (house rules). Name concrete problems with device and net names: wrong "
-              "grouping, wrong device direction, broken symmetry or mirror structure, misplaced bias branch, signal "
-              "path or feedback path that is hard to follow, a drawing much wider than tall or with large empty "
-              "areas, long wires across the drawing, crossings, text collisions, ports inside the drawing."]
+        L += ["", REVIEW_GUIDE]
     else:
         L += ["", "Review the drawing as a senior designer reviewing a colleague's schematic. Name concrete problems "
               "with device and net names."]
-    L += ["The planned STRUCTURE (which block is above / left of which, stacks, the symmetry axis, where the bias "
-          "branch sits) is how a designer organises this circuit: keep it. Fix readability with the smallest change "
-          "(a gate side, a port side, a free column, a label, a device or block moved). Restructure only if the "
-          "structure itself breaks a convention, and say which."]
+    L += [KEEP_STRUCTURE]
     if structure_rule:
-        L.append("A revision that rearranges the planned structure for a cosmetic gain (fewer bends or jogs) is not "
-                 "delivered: the framework delivers the best-scored electrically exact version among those that keep "
-                 "the plan's arrangement.")
+        L.append(DELIVERY)
     L += ["Then choose ONE action:"]
     if ops:
         L.append('- "ops": a list of edit operations (see "Edit operations") for local fixes: move/swap/shift devices, '
@@ -176,5 +182,45 @@ def review_request(cell: str, round_no: int, rounds: int, state_text: str, image
     return "\n".join(L)
 
 
+def skill_text() -> str:
+    """The Claude Code skill (.claude/skills/n2s-engineer/SKILL.md), generated from the SAME texts as the batch loop's
+    prompts (round 6b: one framework; the round-6 skill paraphrased them). `python -m n2s.engineer skill --write`."""
+    head = ("---\nname: n2s-engineer\ndescription: Draw a SPICE netlist as a readable, verified xschem schematic like "
+            "an analog engineer - understand the circuit, plan the floor plan, let the framework build it in xschem, "
+            "look at the saved drawing, fix it with edit operations or a revised plan, and re-verify. Use when asked "
+            "to draw / improve / review a schematic from a netlist with this repository.\n---\n")
+    L = [head, "# n2s engineer workflow (Claude Code operating the editor)", "",
+         "<!-- generated by `python -m n2s.engineer skill --write` from n2s/engineer/prompts.py; do not edit -->", "",
+         ROLE, "", FRAMEWORK, "",
+         "All commands run from the repository root after `source scripts/env_local.sh`. They are the framework's "
+         "tools - the same steps, checks, feedback text and delivery rule as the automated loop "
+         "(`python -m n2s.engineer run`), the API agent and the MCP server (`python -m n2s.engineer mcp DIR`, "
+         "registered in .mcp.json as server `n2s`). Every version is BUILT BY XSCHEM, saved, re-opened, "
+         "re-netlisted by xschem and checked against the input netlist (name-bound check and Netgen); the PNG you "
+         "look at is rendered from that saved file.", "",
+         "1. `python -m n2s.engineer start DECK --out runs/my/JOB` - a new job. A hierarchical deck is drawn cell by "
+         "cell, children first (`cells runs/my/JOB`); each delivered cell becomes a symbol of its parents.",
+         "2. `python -m n2s.engineer brief DECK` and `python -m n2s.engineer rules` - the analysis brief (exact "
+         "connections, current branches, drive graph, recognizer HINTS that may be wrong), the house rules, the "
+         "floor-plan format and the edit operations.",
+         "3. " + UNDERSTAND + " following the house rules. Write it as plan.json and draw it: "
+         "`python -m n2s.engineer plan runs/my/JOB plan.json`. The command prints the electrical check, what the "
+         "engine did not honour, the house-rule findings, the plan and the picture path.",
+         "4. LOOK at the picture (Read the PNG). " + REVIEW_GUIDE + " " + KEEP_STRUCTURE,
+         "   - local fixes: edit operations (ops.json, a list) -> `python -m n2s.engineer ops runs/my/JOB ops.json`;",
+         "   - larger changes: a revised plan -> step 3 again.",
+         "   Use at most three rounds of changes after the first plan (the budget of the automated loop).",
+         "5. `python -m n2s.engineer status runs/my/JOB` lists the versions and the one the delivery rule picks; "
+         "`show DIR N` re-prints one. " + DELIVERY + " `python -m n2s.engineer finalize runs/my/JOB` delivers it "
+         "(or `--version N`, refused if N is not electrically exact) into runs/my/JOB/final/ - open the .sch in "
+         "xschem to edit further. A version that fails the electrical check is never delivered.", "",
+         "Expert only: `python -m n2s.engineer edit DIR EDIT.tcl` runs a raw xschem editor script (helper procs "
+         "n2s_move / n2s_flip_at / n2s_setsym / n2s_wire / n2s_label ...) on a version, with the same checks.",
+         "Automated loop with any configured model (profiles in configs/models.toml): "
+         "`python -m n2s.engineer run DECK --out DIR --model PROFILE [--driver agent]`."]
+    return "\n".join(L) + "\n"
+
+
 __all__ = ["system_prompt", "direct_system_prompt", "plan_request", "review_request", "house_rules", "house_conventions",
-           "plan_semantics", "PLAN_SCHEMA", "TCL_HELP"]
+           "plan_semantics", "PLAN_SCHEMA", "TCL_HELP", "skill_text", "ROLE", "FRAMEWORK", "UNDERSTAND", "REVIEW_GUIDE",
+           "KEEP_STRUCTURE", "DELIVERY"]

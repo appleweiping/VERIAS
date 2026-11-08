@@ -83,3 +83,14 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
   Session.deliver refuses a non-exact named version (CLI bug). House rules: horizontal mirror axis (R3.2),
   in-line series switches (R8.3), 2-D tiling of multi-block circuits (R8.5); plan format documents orient h for
   switches. tests/round6b/test_workbench.py.
+- One framework, part 2: the command line is the workbench's tools as commands (`start`, `cells`, `plan`, `ops`,
+  expert `edit`, `show`, `status`, `finalize --policy/--version`, `run --driver fixed|agent`, `mcp`, `skill`);
+  `workbench.Job` keeps a job on disk (flat: one session; hierarchical: cells children-first, delivered children
+  registered as symbols for their parents) - the CLI no longer flattens hierarchical decks; `start --draft` exports
+  the rules draft's ports as 'auto' like the loop; Session.load restores events / model calls / elapsed time.
+  `design.prepare_cell` / `register_cell` are shared by run_design (fixed loop), the Job (CLI, MCP) and the agent
+  drivers (cell_runner). MCP server (`engineer/mcp_server.py`, stdio JSON-RPC written to the protocol; tools =
+  workbench tools + start + cells; results = shared feedback text + the picture as an image block) and `.mcp.json`
+  (server "n2s"). SKILL.md is generated from the prompt texts (`python -m n2s.engineer skill --write`; a test keeps
+  it in sync). Budget counts drawing actions (first plan + 3 rounds) for agent drivers; CLI/fixed loop unbudgeted
+  (the loop counts its rounds).

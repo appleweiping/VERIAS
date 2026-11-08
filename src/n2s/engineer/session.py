@@ -82,12 +82,18 @@ class Session:
                                        indent=1), encoding="utf-8")
 
     @classmethod
-    def load(cls, out_dir) -> "Session":
-        """Re-open a session directory (CLI use): engine re-parsed, versions read back from steps/*/version.json."""
+    def load(cls, out_dir, engine=None, workdir=None, c_ref=None, cell=None) -> "Session":
+        """Re-open a session directory (CLI use): engine re-parsed (or given: a cell of a hierarchical design),
+        versions read back from steps/*/version.json, events and model calls restored (round 6b)."""
         from .plan import validate
         out = Path(out_dir)
         meta = json.loads((out / "session_meta.json").read_text(encoding="utf-8"))
-        s = cls(meta["deck"], out, meta["cid"], meta.get("arm", ""), seed=meta.get("seed", 0))
+        s = cls(meta["deck"], out, meta["cid"], meta.get("arm", ""), seed=meta.get("seed", 0), engine=engine,
+                workdir=workdir, c_ref=c_ref, cell=cell)
+        ev = out / "events.json"
+        if ev.exists():
+            s.events = json.loads(ev.read_text(encoding="utf-8"))
+            s.t0 -= float(meta.get("elapsed_s", 0.0))
         for vd in sorted((out / "steps").iterdir()):
             vj = vd / "version.json"
             if not vj.exists():
@@ -108,6 +114,17 @@ class Session:
         if calls.exists():
             s.model_calls = json.loads(calls.read_text(encoding="utf-8"))
         return s
+
+    def persist(self):
+        """Keep what a later process needs (CLI): events, model calls and the elapsed time."""
+        (self.out / "events.json").write_text(json.dumps(self.events, indent=1, default=str), encoding="utf-8")
+        (self.out / "model_calls.json").write_text(json.dumps(self.model_calls, indent=1, default=str),
+                                                   encoding="utf-8")
+        mp = self.out / "session_meta.json"
+        if mp.exists():
+            meta = json.loads(mp.read_text(encoding="utf-8"))
+            meta["elapsed_s"] = round(time.perf_counter() - self.t0, 2)
+            mp.write_text(json.dumps(meta, indent=1), encoding="utf-8")
 
     # ------------------------------------------------------------------------------------------ versions
     def _record(self, tag, origin, plan=None, fidelity=None, parent=None, t0=None, error="", build=None,

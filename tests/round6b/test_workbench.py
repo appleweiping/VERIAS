@@ -64,7 +64,7 @@ def test_workbench_tools_draw_edit_and_deliver(eng, plan_dict, tmp_path):
     from n2s.engineer.session import Session
     from n2s.engineer.workbench import Budget, Workbench
     s = Session(DECK, tmp_path / "s", "telescopic", "test", engine=eng)
-    wb = Workbench(s, Budget(max_versions=4))
+    wb = Workbench(s, Budget(max_actions=4))
     out = wb.call("draw_plan", {"plan": plan_dict})
     assert not out.is_error and out.version == 0 and out.images
     assert "Electrical check" in out.text and "Plan (JSON)" in out.text
@@ -90,8 +90,8 @@ def test_workbench_tools_draw_edit_and_deliver(eng, plan_dict, tmp_path):
         assert not out.is_error and s.versions[-1].electrical_ok
     st = wb.call("status")
     assert "delivered now" in st.text
-    # budget: no fifth drawing
-    while len([v for v in s.versions]) < 4:
+    # budget: no fifth drawing action
+    while wb.actions < 4:
         wb.call("apply_ops", {"ops": [{"op": "spacing", "value": "wide"}]})
     assert wb.call("draw_plan", {"plan": plan_dict}).is_error
     # a named version that is not exact is refused; a good one is delivered

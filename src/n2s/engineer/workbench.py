@@ -11,7 +11,7 @@ step is a tool of the workbench, and every driver uses the same tools, the same 
                       n2s.engineer.mcp_server          Claude Code calls the tools over MCP (headless or interactive)
     command line      python -m n2s.engineer ...       a person or a Claude Code session calls them as commands
 
-    wb = Workbench(session, budget=Budget(max_versions=4))
+    wb = Workbench(session, budget=Budget(max_actions=4))
     wb.call("draw_plan", {"plan": {...}})      -> ToolOutput(text, images, version, is_error)
     wb.call("apply_ops", {"ops": [...]})
     wb.call("show"); wb.call("status"); wb.call("finalize", {"policy": "structure"})
@@ -28,8 +28,13 @@ DEFAULT_POLICY = "structure"     # the delivery rule of every driver (Session.se
 
 @dataclass
 class Budget:
-    max_versions: int = 4            # drawings a session may produce (first plan + 3 revisions, as the batch loop)
+    max_actions: int = 4             # drawing actions (draw_plan / apply_ops / edit_tcl): first plan + 3 rounds of
+    #                                  changes, as the batch loop (an ops action may record two versions: redraw + edit)
     max_calls: int = 60              # tool calls (agent drivers)
+
+    @classmethod
+    def open(cls) -> "Budget":
+        return cls(10 ** 6, 10 ** 6)
 
 
 @dataclass
@@ -60,6 +65,7 @@ class Workbench:
         self.budget = budget or Budget()
         self.rules, self.image, self.tcl = rules, image, tcl
         self.calls = 0
+        self.actions = 0
         self.finalized = None
         self.log_path = Path(session.out) / "tools.jsonl"
         self.tools = {}
@@ -136,8 +142,9 @@ class Workbench:
     def _check_budget(self):
         if self.finalized is not None:
             raise BudgetExceeded("the session is finalized")
-        if self._drawn() >= self.budget.max_versions:
-            raise BudgetExceeded(f"drawing budget exhausted ({self.budget.max_versions} versions); call finalize")
+        if self.actions >= self.budget.max_actions:
+            raise BudgetExceeded(f"drawing budget exhausted ({self.budget.max_actions} drawing actions); call finalize")
+        self.actions += 1
 
     def version_output(self, v, header: str = "") -> ToolOutput:
         from .feedback import version_text
@@ -249,8 +256,8 @@ class Workbench:
             L.append(f"delivered now ({DEFAULT_POLICY}): v{sel.idx}" if sel else "nothing deliverable yet")
         except Exception:  # noqa: BLE001
             pass
-        L.append(f"budget: {self._drawn()}/{self.budget.max_versions} drawings, {self.calls}/{self.budget.max_calls} "
-                 "tool calls")
+        L.append(f"budget: {self.actions}/{self.budget.max_actions} drawing actions, {self.calls}/{self.budget.max_calls}"
+                 " tool calls")
         return ToolOutput("\n".join(L))
 
     def finalize(self, policy: str | None = None, version: int | None = None, extra: dict | None = None) -> dict:
@@ -270,4 +277,116 @@ class Workbench:
                           f", score {rec.get('score')})", data=rec)
 
 
-__all__ = ["Workbench", "Budget", "ToolOutput", "Tool", "DEFAULT_POLICY", "BudgetExceeded"]
+class Job:
+    """A drawing job on disk, shared by the command line and the MCP server (round 6b): a flat deck is one session in
+    the job directory; a hierarchical deck is drawn cell by cell, children first, every cell its own session under
+    cells/<cell>, all cells sharing one xschem directory (as n2s.engineer.design.run_design). Delivering a cell
+    registers its symbol for its parents and moves on to the next cell; delivering the top cell writes the design.
+
+        job = Job.create(deck, out)  /  Job(out)
+        wb = job.workbench()             the current cell's workbench (loads or creates its session)
+        job.finalize(wb, policy=None, version=None)
+    """
+
+    def __init__(self, out):
+        self.out = Path(out)
+        self.state = json.loads((self.out / "job.json").read_text(encoding="utf-8"))
+
+    @classmethod
+    def create(cls, deck, out, cid: str | None = None, arm: str = "interactive", seed: int = 0) -> "Job":
+        from .design import cells_of
+        out = Path(out)
+        out.mkdir(parents=True, exist_ok=True)
+        deck = Path(deck).resolve()
+        D, order, _ = cells_of(deck.read_text(encoding="utf-8", errors="replace"), deck.stem)
+        st = {"deck": str(deck), "cid": cid, "arm": arm, "seed": seed, "cells": order if D is not None else None,
+              "done": []}
+        (out / "job.json").write_text(json.dumps(st, indent=1), encoding="utf-8")
+        return cls(out)
+
+    def _save(self):
+        (self.out / "job.json").write_text(json.dumps(self.state, indent=1), encoding="utf-8")
+
+    @property
+    def hierarchical(self) -> bool:
+        return bool(self.state.get("cells"))
+
+    def current_cell(self):
+        if not self.hierarchical:
+            return None
+        rest = [c for c in self.state["cells"] if c not in self.state["done"]]
+        return rest[0] if rest else None
+
+    def cells_text(self) -> str:
+        if not self.hierarchical:
+            return "flat deck: one cell"
+        cur = self.current_cell()
+        return "cells (children first): " + ", ".join(
+            f"{c}{' [delivered]' if c in self.state['done'] else ' [current]' if c == cur else ''}"
+            for c in self.state["cells"])
+
+    def workbench(self, cell: str | None = None, budget: Budget | None = None, **kw) -> Workbench:
+        budget = budget or Budget.open()                 # the command line is not budgeted (a person decides)
+        from .session import Session
+        deck = Path(self.state["deck"])
+        if not self.hierarchical:
+            meta = self.out / "session_meta.json"
+            s = Session.load(self.out) if meta.exists() and (self.out / "steps").exists() and \
+                any((self.out / "steps").iterdir()) else Session(deck, self.out, self.state.get("cid"),
+                                                                 self.state.get("arm", ""), seed=self.state["seed"])
+            return Workbench(s, budget, **kw)
+        from .design import cells_of, prepare_cell, register_cell
+        text = deck.read_text(encoding="utf-8", errors="replace")
+        D, order, first = cells_of(text, deck.stem)
+        for c in self.state["done"]:                     # delivered children: their symbols for the parents
+            register_cell(c, prepare_cell(D, first, text, deck, self.out, c, c == order[-1],
+                                          cid=self.state.get("cid"), seed=self.state["seed"])["view"])
+        cell = cell or self.current_cell()
+        if cell is None:
+            raise ValueError("every cell of the design is delivered")
+        cd = prepare_cell(D, first, text, deck, self.out, cell, cell == order[-1], cid=self.state.get("cid"),
+                          seed=self.state["seed"])
+        kws = {"engine": cd["engine"], "workdir": cd["workdir"], "c_ref": cd["flat"], "cell": cell}
+        if (cd["dir"] / "session_meta.json").exists() and (cd["dir"] / "steps").exists() and \
+                any((cd["dir"] / "steps").iterdir()):
+            s = Session.load(cd["dir"], **kws)
+        else:
+            s = Session(cd["deck"], cd["dir"], cd["cid"], self.state.get("arm", ""), seed=self.state["seed"], **kws)
+        wb = Workbench(s, budget, **kw)
+        wb.cell = cell
+        return wb
+
+    def finalize(self, wb: Workbench, policy: str | None = None, version: int | None = None,
+                 extra: dict | None = None) -> dict:
+        rec = wb.finalize(policy, version, extra=extra)
+        wb.s.persist()
+        if not self.hierarchical:
+            return rec
+        cell = getattr(wb, "cell", None)
+        if cell and cell not in self.state["done"]:
+            self.state["done"].append(cell)
+            self._save()
+        if self.current_cell() is None:                  # the top cell is delivered: the design
+            import shutil
+            work = self.out / "work"
+            fin = self.out / "final"
+            if fin.exists():
+                shutil.rmtree(fin)
+            shutil.copytree(work, fin, ignore=shutil.ignore_patterns("runs", "lvs", "*.png", "*.svg"))
+            recs = {}
+            for c in self.state["cells"]:
+                sj = self.out / "cells" / c / "session.json"
+                recs[c] = json.loads(sj.read_text(encoding="utf-8")) if sj.exists() else {}
+            top = recs.get(self.state["cells"][-1], {})
+            drec = {"cid": self.state.get("cid") or Path(self.state["deck"]).stem, "arm": self.state.get("arm"),
+                    "hierarchical": True, "cells": self.state["cells"], "top": self.state["cells"][-1],
+                    "electrical_ok": all(r.get("electrical_ok") for r in recs.values()),
+                    "lvs": top.get("lvs"), "selected": top.get("selected"),
+                    "cell_records": {k: {x: v.get(x) for x in ("selected", "electrical_ok", "score", "lvs")}
+                                     for k, v in recs.items()}}
+            (self.out / "design.json").write_text(json.dumps(drec, indent=1, default=str), encoding="utf-8")
+            rec = {**rec, "design": drec}
+        return rec
+
+
+__all__ = ["Workbench", "Budget", "ToolOutput", "Tool", "DEFAULT_POLICY", "BudgetExceeded", "Job"]
