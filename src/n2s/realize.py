@@ -927,8 +927,13 @@ def _multiline_box(inst: Inst, lines):
         if inst.flipH:
             return (inst.x - 2 - tw, top, inst.x - 2, top + th)
         return (inst.x + inst.sym.w + 2, top, inst.x + inst.sym.w + 2 + tw, top + th)
-    if nm.endswith(("_v", "_v_k", "_v_plus")) or nm in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs") or \
-            (nm.startswith("sub_") and nm in CELL_NAMES_SIDE):
+    if nm.startswith("sub_") and nm in CELL_NAMES_SIDE:
+        # round 6: outer top corner - no pin escapes there (top pins leave upwards inside the box width, side pins
+        # leave sideways below the top edge); centred beside the box the text blocked the output pin's escape
+        if inst.flipH:
+            return (inst.x - 2 - tw, inst.y - 2 - th, inst.x - 2, inst.y - 2)
+        return (inst.x + inst.sym.w + 2, inst.y - 2 - th, inst.x + inst.sym.w + 2 + tw, inst.y - 2)
+    if nm.endswith(("_v", "_v_k", "_v_plus")) or nm in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
         cy = inst.y + inst.sym.h / 2
         if inst.flipH:
             return (inst.x - 2 - tw, cy - th / 2, inst.x - 2, cy + th / 2)
@@ -948,8 +953,10 @@ def label_style(inst: Inst):
         side = "labelPosition=left;align=right;" if inst.flipH else "labelPosition=right;align=left;"
         dy = 20 + (LABEL_DY_4T if nm in ("nmos4", "pmos4") else 0)
         return side + "verticalLabelPosition=middle;verticalAlign=top;spacing=2;", (0, dy + float(inst.attrs.get("n2s_label_dy", 0)))
-    if nm.endswith(("_v", "_v_k", "_v_plus")) or nm in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs") or \
-            (nm.startswith("sub_") and nm in CELL_NAMES_SIDE):
+    if nm.startswith("sub_") and nm in CELL_NAMES_SIDE:          # outer top corner, see _multiline_box
+        side = "labelPosition=left;align=right;" if inst.flipH else "labelPosition=right;align=left;"
+        return side + "verticalLabelPosition=top;verticalAlign=bottom;spacing=2;", (0, float(inst.attrs.get("n2s_label_dy", 0)))
+    if nm.endswith(("_v", "_v_k", "_v_plus")) or nm in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
         side = "labelPosition=left;align=right;" if inst.flipH else "labelPosition=right;align=left;"
         return side + "verticalLabelPosition=middle;verticalAlign=middle;spacing=2;", (0, float(inst.attrs.get("n2s_label_dy", 0)))
     return "labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing=2;", (0, float(inst.attrs.get("n2s_label_dy", 0)))
@@ -1010,7 +1017,8 @@ def text_lines(inst: Inst):
     if lb is None:
         return []
     nm = inst.sym.name
-    if inst.role == "device" and (nm.endswith(("_h", "_h_k", "_h_plus")) or nm.startswith(("sub_", "gbox_"))):
+    if inst.role == "device" and (nm.endswith(("_h", "_h_k", "_h_plus")) or nm.startswith(("sub_", "gbox_"))) and \
+            nm not in CELL_NAMES_SIDE:
         anchor, tx = "middle", (lb[0] + lb[2]) / 2
     elif inst.role in ("vdd", "gnd", "vneg", "body"):
         anchor, tx = "middle", (lb[0] + lb[2]) / 2

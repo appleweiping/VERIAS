@@ -90,3 +90,15 @@ python scripts/r6_make_ppt.py --before runs/r6_main:rules --after runs/r6_main:p
   mean DF 0.454 -> 0.671 (ag_389 0.711, i2n_096 0.867), loop still improves on the plan where it is weak.
 - 2026-11-08: interactive-mode demo (results/r6/interactive_demo): Claude Code drew the double-tail amplifier with
   the CLI; an editor script exposed the wire-index bug (rejected by the check, never delivered).
+- 2026-11-08 (test run, freeze 1115606): two electrical failures in the first 35 test jobs, both in the framework
+  and both hitting the model-free rules arm as well, fixed by cause (not by tuning on test drawings):
+  (1) a PDK passive written with a model and no value (`C0 a b mimcap lt=5u wt=5u`, charge pump) lost the model in
+  the xschem netlist (house writer emitted `@model` for passives only from the bare source token); now the model
+  text is emitted for R/C/L after the value. Only this pair changes (checked over all 118 decks).
+  (2) the two-line text of a cell / black-box instance was centred beside the symbol, on the output pin's escape:
+  no cell output could be routed or labelled (non-overlapping clock generator: 10/10 outputs unattached on every
+  rung and in the all-label fallback). The text now sits in the outer top corner (engine box, draw.io style and the
+  xschem symbol text agree); the drawing then certifies on the first pitch rung. Affects the 9 hierarchical and 10
+  black-box test pairs: all their jobs (every arm) were deleted and re-run with the fix; running RF jobs were
+  stopped. Regression tests: tests/round6 `test_cell_text_leaves_every_pin_escape_free`,
+  `test_pdk_passive_model_is_drawn` (both fail on the freeze, pass now).

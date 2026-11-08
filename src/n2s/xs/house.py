@@ -277,8 +277,8 @@ class HouseWriter:
                 al = 0 if px <= sym.w / 2 else 1
                 shown = (getattr(sym, "pin_labels", None) or {}).get(inv[r], inv[r])
                 out.append(f"T {{{shown}}} {_n(lx)} {_n(py - 12 if 0 < px < sym.w else py - 7)} 0 {al} 0.16 0.16 {{}}")
-            out.append(f"T {{@name}} {_n(sym.w + 6)} {_n(-4)} 0 0 {NAME_SIZE} {NAME_SIZE} {{}}")
-            out.append(f"T {{{cell}}} {_n(sym.w + 6)} {_n(10)} 0 0 0.2 0.2 {{}}")
+            out.append(f"T {{@name}} {_n(sym.w + 4)} {_n(-30)} 0 0 {NAME_SIZE} {NAME_SIZE} {{}}")   # outer top corner
+            out.append(f"T {{{cell}}} {_n(sym.w + 4)} {_n(-16)} 0 0 0.2 0.2 {{}}")
             self.doc.symbols[fname] = "\n".join(out) + "\n"
         name = self.nm.inst.get(dev.name, N.emit_name(dev, "xschem"))
         props = {"name": name}
@@ -351,8 +351,10 @@ class HouseWriter:
             if val:
                 props["value"] = val
                 head.append("@value")
-            elif getattr(dev, "bare_model", None):          # source token kept as written (n2s.engineer.loader)
-                props["model"] = dev.bare_model
+            pm = (model or getattr(dev, "bare_model", None) or "") if kind in ("res", "cap", "ind") else \
+                (getattr(dev, "bare_model", None) if not val else "")
+            if pm:                                          # PDK passive model (`C0 a b mimcap lt=..`) or source token
+                props["model"] = pm
                 head.append("@model")
         for k, v in keyed.items():
             an = _attr_name(k)

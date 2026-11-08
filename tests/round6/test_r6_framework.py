@@ -110,3 +110,51 @@ def test_unwire_removes_the_named_wire_only(eng, tmp_path):
         after = [(w.x1, w.y1, w.x2, w.y2) for w in read_sch(ed2.sch).wires]
         assert len(after) == len(before) - 1 and target not in after
         assert sorted(after) == sorted(x for x in before if x != target)
+
+
+# ------------------------------------------------------------------------------------------- test-run regressions
+def test_cell_text_leaves_every_pin_escape_free():
+    """Found on the test split (non-overlapping clock generator): the two-line text of a cell instance, centred beside
+    the symbol, covered the output pin's escape, so no cell output could be routed or labelled."""
+    from n2s.engineer.cells import cell_symbol
+    from n2s.realize import CELL_NAMES_SIDE, _label_box
+    from n2s.schematic import Inst
+    for cell, ports in (("NOR", ["GND", "VDD", "VIN1", "VIN2", "VOUT"]), ("INV1x", ["GND", "VDD", "VIN", "VOUT"]),
+                        ("OTA", ["VDD", "GND", "INP", "INN", "OUT", "IBIAS"])):
+        sym = cell_symbol(cell, ports)
+        CELL_NAMES_SIDE.add(sym.name)
+        for flip in (False, True):
+            inst = Inst(id="dev_X1", sym=sym, x=200, y=200, flipH=flip, label=f"X1\n{cell}", role="device")
+            x0, y0, x1, y1 = _label_box(inst)
+            for role in sym.pins:
+                px, py = sym.pin(role, inst.x, inst.y, flipH=flip)
+                # escape segment: 30 px straight out of the box side the pin sits on
+                if px <= inst.x:
+                    seg = (px - 30, py, px, py)
+                elif px >= inst.x + sym.w:
+                    seg = (px, py, px + 30, py)
+                elif py <= inst.y:
+                    seg = (px, py - 30, px, py)
+                else:
+                    seg = (px, py, px, py + 30)
+                hit = seg[0] <= x1 and seg[2] >= x0 and seg[1] <= y1 and seg[3] >= y0
+                assert not hit, (cell, flip, role, (x0, y0, x1, y1), seg)
+
+
+@pytest.mark.skipif(not HAS_XSCHEM, reason="xschem not installed")
+def test_pdk_passive_model_is_drawn(tmp_path):
+    """Found on the test split (charge pump): `C0 a b mimcap lt=5u wt=5u` lost its model in the xschem netlist."""
+    from n2s.engineer.engine import Engine
+    from n2s.engineer.plan import validate
+    from n2s.engineer.session import Session
+    deck = tmp_path / "pdkcap.sp"
+    deck.write_text(".subckt pdkcap vin vout vdd\nM1 vout vin 0 0 nmos w=1u l=0.18u\nR1 vdd vout 10k\n"
+                    "C0 vout 0 mimcap lt=5u wt=5u mf=1\n.ends pdkcap\n", encoding="utf-8")
+    eng = Engine(deck, "pdkcap")
+    p = validate({}, eng.c, rails=eng.rails)
+    d = eng.draw_plan(p)
+    assert d.verified
+    s = Session(deck, tmp_path / "s", "pdkcap", "test", engine=eng)
+    v = s.from_draft(d, "plan", plan=p)
+    assert v.electrical_ok, v.lvs["name_bound"]["issues"]
+    s.close()
