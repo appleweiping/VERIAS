@@ -179,3 +179,16 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
   independent plans selected by the automatic house checks add +.04 DF and halve the warnings at the loop's budget;
   feedback on the saved drawing (loop, picture, judge) adds no measurable DF on dev. Next: visual audit of the dev
   drawings (what the metrics miss), then decide the method configuration (plan_bo4 as 'ours'?) before the test run.
+- M4 (exemplar arms, dev, live; src identical across the run - the HEAD moved only by result/script commits, so the
+  metrics script's "mixed code versions" warning is a false alarm of the HEAD-based stamp, fixed to tree hashes):
+  plan_bo4_ex DF .777 vs plan_bo4 .772: +.005 [-.026, +.041] 6/9/7, warnings_common 1.14 = 1.14; plan_loop_ex .757
+  vs plan_loop .743: +.014 [-.021, +.046] 11/7/4, warnings_common 1.45 vs 1.73 (n.s.). By group: no consistent
+  sign (comparators +.027 for the loop, 5/5 small gains; amplifiers -.034; complex -.005 / -.015). Reading:
+  designers' arrangements of OTHER dev families (leave-family-out, 22 dev pairs) do not transfer measurably; the
+  exemplar component is not part of the method; kept as an arm and reported. results/r6b/m4/.
+- Why the loop adds little (M2 transcripts): the model accepted at once in 9/19 cells and, when it named problems,
+  argued them away ("one crossing is hard to avoid without breaking the rows", "the empty column is the deliberate
+  gap", "cosmetic") - KEEP_STRUCTURE plus a picture it could not read: complex drawings are 4000-6500 px at scale 2
+  and reach the model at about 1568 px (a quarter), so text, jogs, junctions and crossings were invisible. Fix:
+  overview + readable tiles of the same saved file for every driver (n2s.xs.tiles). New arm plan_bo2_loop2 (two
+  plans, review of the better one, two rounds = the same four calls).
