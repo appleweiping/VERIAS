@@ -27,8 +27,10 @@ PLAN_SCHEMA = """## Floor plan format (JSON object "plan")
   horizontal capacitors of its row, phase gate below); without it, it hangs vertically (shunt switches);
 - "labels": only nets that should be drawn as name labels (clocks, far-travelling biases); never supply/ground rails;
 - "ports": "left"/"right" puts the port's pin glyph on that OUTER EDGE of the drawing at the height of the pin it
-  connects to (good for inputs/outputs); "auto" puts it beside its own net (good for a bias net that ends on a gate
-  bar between two devices: the glyph sits just above the bar instead of a wire running around a device to the edge);
+  connects to (good for inputs/outputs); "auto" lets the engine choose: the outer edge when a straight wire from the
+  net's outermost pin reaches it, otherwise the pin glyph stands at the edge and the net carries its name on its wire
+  (a bias bar between two devices is named at its middle, as designers do). A port net in "labels" gets a label at
+  every pin and its pin glyph alone at the edge;
   "port_dirs": in for inputs/bias/clock, out for outputs; "spacing": slot pitch the engine tries first (compact =
   tighter rows/columns; the engine widens automatically when a plan cannot be routed at that pitch);
 - "groups"/"pairs": your functional groups and the matched pairs you intend to draw symmetric (they are checked)."""

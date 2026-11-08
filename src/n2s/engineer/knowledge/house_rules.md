@@ -37,9 +37,13 @@ No test-set drawing was used to write them.
 - R2.1 Single-ended: inputs enter at the left, the output leaves at the right.
 - R2.2 Fully differential: the two halves mirror each other, so `vinp` enters on one side and `vinn` on the other.
   Each output leaves on the same side as the half it belongs to.
-- R2.3 Every port terminal is on the outer edge of the drawing, never inside it between devices.
-  - Bias and clock ports enter from the side of the device they drive, or become labels (R6).
-  - Choose `ports` sides so that the port's wire does not cross the drawing.
+- R2.3 Every port terminal is on the outer edge of the drawing, never inside it between devices or in a bay of the
+  contour, and nothing (device, text, label, another net's wire) lies between it and the edge (checked).
+  - A bias or clock net that cannot reach the edge with a straight wire is named on its wire (a gate bar at its
+    middle) and its pin stands at the edge; a clock drawn by labels gets a label at EVERY pin - never a port on one
+    switch and a label on its twin (checked).
+  - Choose `ports` sides so that the port's wire does not cross the drawing; keep a feedback or divider device on the
+    far side of, or under, the amplifier so that its net does not cross the input row.
 - R2.4 Multi-stage circuits read left to right stage by stage; feedback (Miller capacitors, CMFB, resistive feedback)
   returns above or below the forward path, not across it.
 

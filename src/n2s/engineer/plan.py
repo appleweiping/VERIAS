@@ -9,7 +9,8 @@ could ignore): every plan field reaches the drawing, and `fidelity()` reports an
                   "r1": {"col": 4, "row": 2, "orient": "h", "up": "vout"}},
       "labels":  ["clk", "vbiasn"],              # nets drawn by name labels instead of wires (never rails)
       "ports":   {"vinp": "left", "voutp": "right", "vbiasn": "auto"},  # left/right = pin glyph at that outer
-                                                 # edge of the drawing, at the pin's height; auto = beside its net
+                                                 # edge of the drawing, at the pin's height; auto = the outer edge
+                                                 # if a straight run reaches it, else an edge pin + a name on the net
       "port_dirs": {"vinp": "in", "voutp": "out"},     # pin glyph (in / out / inout); display only
       "groups":  [{"name": "input pair", "devices": ["m3", "m4"]}],     # functional groups (checked: contiguity)
       "pairs":   [["m3", "m4"]],                 # mirrored pairs (checked: same row, mirrored, common axis)
