@@ -33,6 +33,7 @@ class Arm:
     budget_scale: float = 1.0
     draft_hint: bool = False          # model plan request also sees the engine draft
     ops: bool = False                 # round 6b: the reviewer may answer with edit operations (n2s.engineer.ops)
+    samples: int = 1                  # round 6b: independent first plans (comparable-budget control, no feedback)
 
 
 ARMS = {
@@ -51,6 +52,9 @@ ARMS = {
     "plan_loop_nobrief": Arm("plan_loop_nobrief", start="model", rounds=3, reviewer="model", selection="structure",
                              brief=False, ops=True),
     "plan_loop_last": Arm("plan_loop_last", start="model", rounds=3, reviewer="model", selection="last", ops=True),
+    # round 6b: comparable-budget control of the loop: as many model calls (4) spent on independent first plans,
+    # best house score delivered - separates "more model samples" from "feedback on the saved drawing"
+    "plan_bo4": Arm("plan_bo4", start="model", samples=4, selection="best"),
     # round 6b: w/o edit operations = the round-6 loop (whole-plan revisions only)
     "plan_loop_planonly": Arm("plan_loop_planonly", start="model", rounds=3, reviewer="model", selection="structure"),
     "plan_loop_tcl": Arm("plan_loop_tcl", start="model", rounds=3, reviewer="model", selection="structure", tcl=True,
@@ -318,6 +322,15 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
                 v = wb.draw_plan(cur_plan, tag="plan")
                 log(f"[{s.cid}/{a.name}] plan: ok={v.electrical_ok} score={v.score} repairs={len(cur_plan.repairs)} "
                     f"fidelity={(v.fidelity or {}).get('honoured')}")
+                for k in range(2, a.samples + 1):     # independent samples: the same request + a sample marker
+                    reqk = ModelRequest(system=sysp_plan, messages=[Message("user", req.messages[0].text +
+                                        f"\n\n(Independent attempt {k} of {a.samples}: plan it afresh.)")],
+                                        tag=f"plan{k}:{s.cid}:{a.name}")
+                    rk = _call(s, client, reqk, f"plan{k}")
+                    if rk.ok and isinstance((rk.data or {}).get("plan"), dict):
+                        pk = validate(rk.data["plan"], s.eng.c, rails=rails, source="model")
+                        vk = wb.draw_plan(pk, tag=f"plan_s{k}")
+                        log(f"[{s.cid}/{a.name}] plan sample {k}: ok={vk.electrical_ok} score={vk.score}")
         if a.start == "elk":
             from ..baselines import elk
             from .engine import Draft

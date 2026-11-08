@@ -108,3 +108,10 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
   delivered file. CLI `run --driver agent`.
 - Provenance: every session.json carries code_version (git HEAD + hash of uncommitted src/probe changes); the
   runner draws plan_loop first per pair; r6b_metrics warns on mixed code versions.
+- Live smoke test of the Claude Code headless driver over MCP (ag_605, subscription): brief -> draw_plan -> looked at
+  the picture -> apply_ops shift [Q0, R1] one column left (drawing 460x230 -> 280x220, one bend fewer) -> finalize;
+  exact (name-bound + Netgen MATCH); 7 turns, list price $0.46, 28 s.
+- plan validation rejects 'up' the engine cannot honour (BJTs, cells/black boxes, horizontal two-terminals, MOS nets
+  other than drain/source) with a repair note (strict fidelity audit finding).
+- New arm plan_bo4 (comparable-budget control): 4 independent first plans (sample marker in the request), best house
+  score delivered; separates more model samples from feedback.

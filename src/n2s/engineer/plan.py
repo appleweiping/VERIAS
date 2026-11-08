@@ -114,10 +114,19 @@ def validate(raw: dict, c, rails=(), source: str = "model") -> Plan:
         if u:
             dev = next(x for x in c.devices if x.name == d)
             pins = {str(n).lower(): n for n in dev.pins.values()}
-            if str(u).lower() in pins:
-                e["up"] = pins[str(u).lower()]
-            else:
+            # round 6b: 'up' only where the engine can honour it (strict fidelity audit: 'up' on BJTs, cells /
+            # black boxes, horizontal two-terminals, or a MOS net that is not its drain/source was silently ignored)
+            chan = {str(dev.pins.get(r)).lower() for r in ("d", "s")} if kind[d] in ("nmos", "pmos") else None
+            if kind[d] in ("npn", "pnp", "subckt", "blackbox"):
+                rep.append(f"{d}: up ignored ({kind[d]} symbols are drawn in one fixed orientation)")
+            elif kind[d] in TWO_TERM and e.get("orient") == "h":
+                rep.append(f"{d}: up ignored for a horizontal {kind[d]}")
+            elif str(u).lower() not in pins:
                 rep.append(f"{d}: up net {u!r} is not one of its nets")
+            elif chan is not None and str(u).lower() not in chan:
+                rep.append(f"{d}: up {u!r} ignored (only its drain or source net can be drawn at the top)")
+            else:
+                e["up"] = pins[str(u).lower()]
         if (col, row) in taken:
             rep.append(f"{d}: slot ({col},{row}) already holds {taken[(col, row)]}; moved later")
             e["_conflict"] = True
