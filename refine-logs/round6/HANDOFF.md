@@ -133,3 +133,17 @@ python scripts/r6_make_ppt.py --before runs/r6_main:rules --after runs/r6_main:p
   failure asserted the old limitation (BJT substrate pins cannot be drawn); round 6 draws them (npn4/pnp4) and the
   round-3 binding layer now keeps the substrate pin as `extract` does, so that drawing verifies; the test states
   the new behaviour. The other changed test (PDK converter) now passes thanks to the passive-model grammar fix.
+- 2026-11-08 (test run, third round of by-cause fixes): (a) the strengthened name-bound check read drawn model
+  tokens by the source names, but xschem writes 'Mxm44<1>' as 'Mxm44_1_' and a flattened 'xi29/Rxr3' as
+  'R.xi29.Rxr3' -> false failures on the RF decks (ELK arm); tokens are now read by the emitted names (an
+  unresolvable lookup is counted as unchecked, never as a mismatch; 0 unresolved over all 382 saved flat versions).
+  (b) the strict Netgen verdict exposed a Netgen weakness: xschem names unlabelled nets net1..netN, which collided
+  with source names of other nets in a symmetric ring (ag_406, ELK arm, name-bound exact) and misled Netgen's
+  name-based symmetry resolution; automatic names that are not labels or ports are hidden from Netgen
+  ('n2s_auto_netK'). (c) the first plan of the SC DC-DC converter used 4-terminal switch glyphs; their text box
+  covered the bulk pin (the 4-terminal text shift applied to nmos4/pmos4 only), so no switch bulk reached its rail
+  and every rung failed; the shift now applies to every MOS symbol with a bulk pin (MOS_4T). Only that job drew a
+  4-terminal switch. Jobs re-run: ag_406, cdb_rf_bandpass_filter, cdb_rf_mixer, cdb_rf_oscillator (elk) and
+  cdb_pm_sc_dc_dc_converter_3_1 (plan_loop). Tests: `test_drawn_tokens_are_read_by_the_emitted_names`,
+  `test_xschem_auto_net_names_do_not_mislead_netgen`, `test_mos_text_leaves_every_pin_escape_free` (each fails
+  without its fix).

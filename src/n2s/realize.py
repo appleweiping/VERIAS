@@ -41,6 +41,7 @@ from .symbols import LIB, PORT_DIR, Symbol, generic_symbol, subckt_symbol
 
 PX, PY = 160, 140          # slot pitch (px)
 LABEL_DY_4T = 22           # 4-terminal MOS: label offset below the bulk pin
+MOS_4T = ("nmos4", "pmos4", "nmos_sw4", "pmos_sw4")    # symbols with a drawn bulk pin on the right edge (round 6: switches)
 OX, OY = 120, 80           # origin offset (px)
 LINE_H = 16                # round-2 one-line text box height (px)
 CHAR_W = 7                 # round-2 px per character of a one-line text box
@@ -923,7 +924,7 @@ def _multiline_box(inst: Inst, lines):
     th = len(lines) * lh * DEVICE_FONT_PX
     nm = inst.sym.name
     if nm.startswith(("nmos", "pmos", "npn", "pnp")):
-        top = inst.y + 22 + (LABEL_DY_4T if nm in ("nmos4", "pmos4") else 0)
+        top = inst.y + 22 + (LABEL_DY_4T if nm in MOS_4T else 0)
         if inst.flipH:
             return (inst.x - 2 - tw, top, inst.x - 2, top + th)
         return (inst.x + inst.sym.w + 2, top, inst.x + inst.sym.w + 2 + tw, top + th)
@@ -951,7 +952,7 @@ def label_style(inst: Inst):
     nm = inst.sym.name
     if nm.startswith(("nmos", "pmos", "npn", "pnp")):
         side = "labelPosition=left;align=right;" if inst.flipH else "labelPosition=right;align=left;"
-        dy = 20 + (LABEL_DY_4T if nm in ("nmos4", "pmos4") else 0)
+        dy = 20 + (LABEL_DY_4T if nm in MOS_4T else 0)
         return side + "verticalLabelPosition=middle;verticalAlign=top;spacing=2;", (0, dy + float(inst.attrs.get("n2s_label_dy", 0)))
     if nm.startswith("sub_") and nm in CELL_NAMES_SIDE:          # outer top corner, see _multiline_box
         side = "labelPosition=left;align=right;" if inst.flipH else "labelPosition=right;align=left;"
@@ -977,7 +978,7 @@ def _label_box(inst: Inst):
         nm = inst.sym.name
         if nm.startswith(("nmos", "pmos", "npn", "pnp")):
             # opposite the gate; 4-terminal MOS: below the bulk pin so the bulk exit stays free
-            dy = LABEL_DY_4T if nm in ("nmos4", "pmos4") else 0
+            dy = LABEL_DY_4T if nm in MOS_4T else 0
             if inst.flipH:
                 return (inst.x - 4 - tw, inst.y + 22 + dy, inst.x - 2, inst.y + 38 + dy)
             return (inst.x + inst.sym.w + 2, inst.y + 22 + dy, inst.x + inst.sym.w + 4 + tw, inst.y + 38 + dy)
@@ -1607,5 +1608,5 @@ def normalize(sch: Schematic, direction=None, *, seeds=None, sinks=None) -> Sche
     return sch
 
 
-__all__ = ["PX", "PY", "OX", "OY", "LABEL_DY_4T", "LINE_H", "realize", "choose_symbol", "three_terminal_ok",
+__all__ = ["PX", "PY", "OX", "OY", "LABEL_DY_4T", "MOS_4T", "LINE_H", "realize", "choose_symbol", "three_terminal_ok",
            "device_attrs", "normalize", "text_lines", "label_terminal"]

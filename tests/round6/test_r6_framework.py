@@ -258,3 +258,28 @@ def test_xschem_auto_net_names_do_not_mislead_netgen(tmp_path):
     if r["verdict"] in ("UNAVAILABLE", "SKIPPED"):
         pytest.skip("netgen not available")
     assert r["verdict"] == "MATCH", r
+
+
+def test_mos_text_leaves_every_pin_escape_free():
+    """Found on the test split (SC DC-DC converter): the text of a 4-terminal switch glyph covered its bulk pin
+    (the 4-terminal label shift applied to nmos4/pmos4 only), so no switch bulk could reach its rail."""
+    from n2s.realize import _label_box
+    from n2s.schematic import Inst
+    from n2s.symbols import LIB
+    for name in ("nmos3", "pmos3", "nmos4", "pmos4", "nmos_sw3", "pmos_sw3", "nmos_sw4", "pmos_sw4"):
+        sym = LIB[name]
+        for flip in (False, True):
+            inst = Inst(id="dev_M1", sym=sym, x=200, y=200, flipH=flip, label="M1\nw=1u l=1u\nnf=2", role="device")
+            x0, y0, x1, y1 = _label_box(inst)
+            for role in sym.pins:
+                px, py = sym.pin(role, inst.x, inst.y, flipH=flip)
+                if py <= inst.y:                              # drain / source corners leave vertically
+                    seg = (px, py - 30, px, py)
+                elif py >= inst.y + sym.h:
+                    seg = (px, py, px, py + 30)
+                elif px <= inst.x:
+                    seg = (px - 30, py, px, py)
+                else:
+                    seg = (px, py, px + 30, py)
+                hit = seg[0] <= x1 and seg[2] >= x0 and seg[1] <= y1 and seg[3] >= y0
+                assert not hit, (name, flip, role, (x0, y0, x1, y1), seg)

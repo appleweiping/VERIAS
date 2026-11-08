@@ -168,7 +168,7 @@ def _to_drawio_r2(sch: Schematic, page_name: str | None = None) -> str:
             style += "fontSize=12;"
         val = escape(inst.label or "")
         off = ""
-        if inst.role == "device" and sym.name in ("nmos4", "pmos4"):
+        if inst.role == "device" and sym.name in ("nmos4", "pmos4", "nmos_sw4", "pmos_sw4"):
             from .realize import LABEL_DY_4T
             off = f'<mxPoint x="0" y="{LABEL_DY_4T}" as="offset"/>'
         cells.append(f'<mxCell id="{escape(inst.id)}" value="{val}" style="{style}" vertex="1" parent="1">'
@@ -445,7 +445,7 @@ def _to_drawio_object(sch: Schematic, page_name: str | None = None) -> str:
             style += "flipV=1;"
         style += "fontSize=11;" if inst.role in ("vdd", "gnd", "vneg", "body") else "fontSize=12;"
         off = ""
-        if inst.role == "device" and sym.name in ("nmos4", "pmos4"):
+        if inst.role == "device" and sym.name in ("nmos4", "pmos4", "nmos_sw4", "pmos_sw4"):
             from .realize import LABEL_DY_4T
             off = f'<mxPoint x="0" y="{LABEL_DY_4T}" as="offset"/>'
         if planned_label is not None:
