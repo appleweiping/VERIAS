@@ -113,7 +113,7 @@ def test_batch_loop_drives_the_workbench_with_ops(tmp_path):
                    {"problems": ["output on the left"], "action": "ops", "ops": [{"op": "port", "net": "y",
                                                                                    "side": "right"}]},
                    {"problems": [], "action": "accept"}])
-    rec = run(deck, tmp_path / "pl", "plan_loop", client=c, cid="inv", log=lambda *a: None)
+    rec = run(deck, tmp_path / "pl", "plan_loop_ops", client=c, cid="inv", log=lambda *a: None)
     tags = [v["tag"] for v in rec["versions"]]
     assert tags == ["plan", "ops1"] and rec["electrical_ok"] and rec["driver"] == "fixed"
     review = c.calls[1].messages[-1].text

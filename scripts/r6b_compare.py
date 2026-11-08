@@ -14,7 +14,7 @@ from pathlib import Path
 
 PAIRS = [
     ("plan_loop", "plan", "the review loop (feedback on the saved drawing) over the first plan"),
-    ("plan_loop", "plan_loop_planonly", "edit operations (vs whole-plan revisions only = round-6 loop)"),
+    ("plan_loop_ops", "plan_loop", "edit operations offered in the loop (vs whole-plan revisions; M6 onward)"),
     ("plan_loop", "plan_bo4", "feedback vs the same number of independent model samples"),
     ("plan_bo4_ex", "plan_bo4", "exemplars (designers' arrangements of dev circuits of the same kind), four samples"),
     ("plan_loop_ex", "plan_loop", "exemplars, review loop"),

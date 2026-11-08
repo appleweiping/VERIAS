@@ -29,11 +29,11 @@ def test_fixed_loop_and_api_agent_give_the_same_drawings(tmp_path):
     fixed = ScriptedClient(replies=[json.dumps({"understanding": {}, "plan": PLAN}),
                                     json.dumps({"problems": ["output left"], "action": "ops", "ops": OPS}),
                                     json.dumps({"problems": [], "action": "accept"})])
-    ra = run(deck, tmp_path / "fixed", "plan_loop", client=fixed, cid="inv", log=lambda *a: None)
+    ra = run(deck, tmp_path / "fixed", "plan_loop_ops", client=fixed, cid="inv", log=lambda *a: None)
     agent = ScriptedClient(replies=[{"text": "plan", "tool_calls": [{"name": "draw_plan", "input": {"plan": PLAN}}]},
                                     {"text": "fix", "tool_calls": [{"name": "apply_ops", "input": {"ops": OPS}}]},
                                     {"text": "done", "tool_calls": [{"name": "finalize", "input": {}}]}])
-    rb = run_design(deck, tmp_path / "agent", "plan_loop", client=agent, cid="inv", cell_runner=cell_runner,
+    rb = run_design(deck, tmp_path / "agent", "plan_loop_ops", client=agent, cid="inv", cell_runner=cell_runner,
                     log=lambda *a: None)
     assert rb["driver"] == "agent_api" and ra["driver"] == "fixed"
     va, vb = ra["versions"], rb["versions"]

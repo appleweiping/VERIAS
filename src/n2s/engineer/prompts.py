@@ -193,7 +193,10 @@ def review_request(cell: str, round_no: int, rounds: int, state_text: str, image
 AGENT_TOOLS = ("You operate the framework through its tools: draw_plan (a complete floor plan -> a new version), "
                "apply_ops (edit operations on a version -> a new version), show, status, finalize. After every "
                "drawing you get the electrical check, what the engine did not honour, the house-rule findings, the "
-               "plan and the picture of the SAVED drawing. Budget: the first plan plus at most three changes "
+               "plan and the picture of the SAVED drawing. Fix what the checks and the picture show with a REVISED "
+               "complete plan (draw_plan): a revision may move blocks, re-pair devices, change labels, ports and gate "
+               "sides at once, and revisions improved drawings more than small edits on the development set; use "
+               "apply_ops only for a single local fix. Budget: the first plan plus at most three changes "
                "(draw_plan or apply_ops calls). Then call finalize (the delivery rule picks the version).")
 
 
@@ -208,7 +211,7 @@ def agent_task(cell: str, brief_text: str, rules: bool = True) -> str:
     return "\n".join([f"# Task: draw the schematic of cell `{cell}`", "", brief_text, "",
                        UNDERSTAND + (" following the house rules." if rules else ".") +
                        " Call draw_plan with it (put your understanding of the circuit in the plan's notes), look at "
-                       "the result, improve it with apply_ops or a revised plan, and finalize."])
+                       "the result, improve it with a revised plan (apply_ops for a single local fix), and finalize."])
 
 
 def skill_text() -> str:
@@ -236,8 +239,9 @@ def skill_text() -> str:
          "`python -m n2s.engineer plan runs/my/JOB plan.json`. The command prints the electrical check, what the "
          "engine did not honour, the house-rule findings, the plan and the picture path.",
          "4. LOOK at the picture (Read the PNG). " + REVIEW_GUIDE + " " + KEEP_STRUCTURE,
-         "   - local fixes: edit operations (ops.json, a list) -> `python -m n2s.engineer ops runs/my/JOB ops.json`;",
-         "   - larger changes: a revised plan -> step 3 again.",
+         "   - fix what you see with a revised complete plan -> step 3 again (on the development set, revisions improved "
+         "drawings more than small edits);",
+         "   - a single local fix: edit operations (ops.json, a list) -> `python -m n2s.engineer ops runs/my/JOB ops.json`.",
          "   Use at most three rounds of changes after the first plan (the budget of the automated loop).",
          "5. `python -m n2s.engineer status runs/my/JOB` lists the versions and the one the delivery rule picks; "
          "`show DIR N` re-prints one. " + DELIVERY + " `python -m n2s.engineer finalize runs/my/JOB` delivers it "

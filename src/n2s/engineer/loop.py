@@ -45,17 +45,16 @@ ARMS = {
     "rules_x2": Arm("rules_x2", budget_scale=2.0),
     "rules_fix": Arm("rules_fix", rounds=3, reviewer="autofix"),
     "plan": Arm("plan", start="model"),
-    "plan_loop": Arm("plan_loop", start="model", rounds=3, reviewer="model", selection="structure", ops=True),
-    "plan_loop_housesel": Arm("plan_loop_housesel", start="model", rounds=3, reviewer="model", selection="best",
-                              ops=True),
-    "review": Arm("review", start="rules", rounds=3, reviewer="model", ops=True),
+    "plan_loop": Arm("plan_loop", start="model", rounds=3, reviewer="model", selection="structure"),
+    "plan_loop_housesel": Arm("plan_loop_housesel", start="model", rounds=3, reviewer="model", selection="best"),
+    "review": Arm("review", start="rules", rounds=3, reviewer="model"),
     "plan_loop_noimg": Arm("plan_loop_noimg", start="model", rounds=3, reviewer="model", selection="structure",
-                           image=False, ops=True),
+                           image=False),
     "plan_loop_norules": Arm("plan_loop_norules", start="model", rounds=3, reviewer="model", selection="structure",
-                             rules=False, ops=True),
+                             rules=False),
     "plan_loop_nobrief": Arm("plan_loop_nobrief", start="model", rounds=3, reviewer="model", selection="structure",
-                             brief=False, ops=True),
-    "plan_loop_last": Arm("plan_loop_last", start="model", rounds=3, reviewer="model", selection="last", ops=True),
+                             brief=False),
+    "plan_loop_last": Arm("plan_loop_last", start="model", rounds=3, reviewer="model", selection="last"),
     # round 6b: comparable-budget control of the loop: as many model calls (4) spent on independent first plans,
     # best house score delivered - separates "more model samples" from "feedback on the saved drawing"
     "plan_bo4": Arm("plan_bo4", start="model", samples=4, selection="best"),
@@ -63,15 +62,18 @@ ARMS = {
     # their pictures (judge 'image') or from their plans and checks only (judge 'text', the picture ablation)
     # round 6b: with exemplars (designers' arrangements of dev circuits of the same kind, other families only)
     "plan_bo4_ex": Arm("plan_bo4_ex", start="model", samples=4, selection="best", exemplars=True),
-    "plan_loop_ex": Arm("plan_loop_ex", start="model", rounds=3, reviewer="model", selection="structure", ops=True,
+    "plan_loop_ex": Arm("plan_loop_ex", start="model", rounds=3, reviewer="model", selection="structure",
                         exemplars=True),
     # round 6b: samples then feedback at the same model budget (2 plans + 2 review rounds = 4 calls): the review
     # starts from the best-scored exact sample
-    "plan_bo2_loop2": Arm("plan_bo2_loop2", start="model", samples=2, rounds=2, reviewer="model", selection="best",
-                          ops=True),
+    "plan_bo2_loop2": Arm("plan_bo2_loop2", start="model", samples=2, rounds=2, reviewer="model", selection="best"),
     "plan_bo4_judge": Arm("plan_bo4_judge", start="model", samples=4, selection="best", judge="image"),
     "plan_bo4_judge_noimg": Arm("plan_bo4_judge_noimg", start="model", samples=4, selection="best", judge="text"),
-    # round 6b: w/o edit operations = the round-6 loop (whole-plan revisions only)
+    # round 6b (dev M5): offered edit operations, the model never revised its plan (26 ops actions, 0 revisions) and
+    # an operation gained less than a revision (house score -0.82 vs -1.38 per action; the revise-only loop ended
+    # with fewer warnings, -0.64 [-1.23, -0.18] vs its first plan). The method's loop therefore revises whole plans;
+    # the edit-operations loop is the ablation 'plan_loop_ops' (operations stay a tool of the CLI / MCP / agents).
+    "plan_loop_ops": Arm("plan_loop_ops", start="model", rounds=3, reviewer="model", selection="structure", ops=True),
     "plan_loop_planonly": Arm("plan_loop_planonly", start="model", rounds=3, reviewer="model", selection="structure"),
     "plan_loop_tcl": Arm("plan_loop_tcl", start="model", rounds=3, reviewer="model", selection="structure", tcl=True,
                          ops=True),

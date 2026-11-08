@@ -99,6 +99,69 @@ def drive_graph(c, rails) -> dict:
     return out
 
 
+_PAIR_SUFFIXES = (("p", "n"), ("p", "m"), ("+", "-"), ("P", "N"), ("P", "M"))
+
+
+def port_pairs(ports) -> list:
+    """Differential port pairs by name (vinp/vinn, outp/outm, in+/in-): the two names differ only in the final
+    p/n (or p/m, +/-) marker."""
+    S, out = set(ports), []
+    for a in sorted(ports):
+        for x, y in _PAIR_SUFFIXES:
+            if a.endswith(x) and len(a) > len(x):
+                b = a[: -len(x)] + y
+                if b in S and (a, b) not in out and (b, a) not in out:
+                    out.append((a, b))
+    return out
+
+
+def switch_devices(c) -> set:
+    """MOS transistors used as clocked switches: the gate is a clock / phase net (recognize.clock_like)."""
+    from n2s.recognize import clock_like
+    return {d.name for d in c.devices if d.kind in ("nmos", "pmos") and clock_like(str(d.pins.get("g", "")), c)}
+
+
+def port_symmetry(c, rails) -> tuple:
+    """Round 6b (dev M5: the brief's 'differential pairs' of an SC filter were a phi1 and a phi2 switch sharing a node,
+    and the model mirrored the wrong devices): the mirror symmetry of the circuit found from its differential port
+    pairs - start from the net map vinp<->vinn, voutp<->voutn, ... and pair devices of the same kind, model and sizes
+    whose pins map through it (an internal net may be paired on the way, as the recognizer's propagation does), until
+    nothing changes. Returns (device pairs, net pairs)."""
+    from n2s.recognize import _match
+    pp = port_pairs([n for n in c.nets()])
+    if not pp:
+        return [], {}
+    net_pair = {}
+    for a, b in pp:
+        net_pair[a], net_pair[b] = b, a
+
+    def sig(d):
+        return (d.kind, str(getattr(d.model, "text", d.model) or ""), tuple(sorted((k, str(v)) for k, v in
+                                                                                 (d.params or {}).items())))
+    devs = sorted(c.devices, key=lambda d: d.name)
+    used, pairs = set(), []
+    changed = True
+    while changed:
+        changed = False
+        for x in devs:
+            if x.name in used or not any(n in net_pair for n in x.pins.values()):
+                continue
+            for y in devs:
+                if y.name in used or y.name == x.name or sig(y) != sig(x):
+                    continue
+                ents = _match(x, y, net_pair, set(rails), True)
+                if ents is None:
+                    continue
+                for u, v in ents:
+                    net_pair.setdefault(u, v)
+                    net_pair.setdefault(v, u)
+                pairs.append(tuple(sorted((x.name, y.name))))
+                used.update((x.name, y.name))
+                changed = True
+                break
+    return sorted(pairs), net_pair
+
+
 def brief(eng, netlist_text: str | None = None, max_netlist_chars: int = 12000) -> dict:
     c, ctx = eng.ctx.c, eng.ctx
     supply, ground = sorted(ctx.rm.supply), sorted(ctx.rm.ground)
@@ -118,14 +181,26 @@ def brief(eng, netlist_text: str | None = None, max_netlist_chars: int = 12000) 
     diode = [d.name for d in c.devices if d.kind in ("nmos", "pmos") and d.pins.get("g") == d.pins.get("d")]
     gate_ports = sorted({d.name for d in c.devices if d.kind in ("nmos", "pmos") and d.pins.get("g") in ports})
     st = ctx.st
+    # round 6b (dev M5: wrong hints made the brief hurt SC filters): clocked switches are not differential pairs, and
+    # the symmetric pairs come from the circuit's mirror symmetry about its differential ports when it has one
+    sw = switch_devices(c)
+    sym_ports, _np = port_symmetry(c, rails)
+    in_ports = {d for p in sym_ports for d in p}
+    sym, seen = [], set()
+    for x in [tuple(p) for p in sym_ports] + [tuple(x) for x in st.sym_pairs
+                                              if not (set(x) & in_ports) and not (set(x) <= sw)]:
+        if frozenset(x) not in seen:
+            seen.add(frozenset(x))
+            sym.append(list(x))
     hints = {
-        "differential_pairs": [list(x[:2]) + [x[2]] for x in st.diff_pairs],
+        "differential_pairs": [list(x[:2]) + [x[2]] for x in st.diff_pairs if not (set(x[:2]) <= sw)],
+        "clocked_switches": sorted(sw),
         "current_mirrors": [{"devices": list(m[0]), "gate_net": m[1], "diode": m[2]} for m in st.mirrors],
         "cascodes(lower,upper)": [list(x) for x in st.cascodes],
         "cross_coupled": [list(x) for x in st.cross_coupled],
         "inverters(n,p)": [list(x) for x in st.inverters],
         "tail_devices": list(st.tails),
-        "symmetric_pairs": [list(x) for x in st.sym_pairs],
+        "symmetric_pairs": sym,
         "on_symmetry_axis": list(st.self_sym),
         "stages": [{"id": s, "role": getattr(ctx.h.units[s], "role", ""), "devices": list(ctx.h.units[s].devices)}
                    for s in ctx.h.stage_ids],

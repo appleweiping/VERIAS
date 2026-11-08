@@ -151,3 +151,19 @@ def test_rollback_feedback_separates_clocks_and_hides_advice_without_rules():
     assert "wires are preferred" not in clk_part and "not honoured" in clk_part
     assert "wires are preferred" in nb_part
     assert "wires are preferred" not in _fidelity_text({"label_rollbacks": ["nb1"]}, rules=False)
+
+
+def test_brief_hints_pair_the_halves_of_an_sc_filter_not_its_switches():
+    """dev M5: the recognizer called a phi1 and a phi2 switch sharing a node a 'differential pair' and the model
+    mirrored the wrong devices; the brief now drops switch-only pairs and pairs devices by the circuit's mirror
+    symmetry about its differential ports."""
+    from n2s.engineer.analysis import port_pairs, port_symmetry, switch_devices
+    from n2s.engineer.design import cell_views
+    views = {cell: v for cell, _t, v in cell_views(BENCH / "ex_switched_capacitor_filter/input.sp")}
+    c = views["switched_capacitor_filter"]
+    pp = {frozenset(x) for x in port_pairs(c.nets())}
+    assert {frozenset(("vinn", "vinp")), frozenset(("voutn", "voutp"))} <= pp
+    pairs, _ = port_symmetry(c, {"vdd", "vss", "agnd"})
+    assert {("m0", "m14"), ("m11", "m3"), ("m10", "m7"), ("m12", "m6"), ("c0", "c4")} <= set(pairs)
+    sw = switch_devices(c)
+    assert "m0" in sw and not any(set(p) == {"m0", "m3"} for p in pairs)
