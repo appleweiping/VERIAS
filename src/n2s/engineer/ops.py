@@ -36,8 +36,7 @@ PLAN_OPS = {
     "port": "port glyph side: {op, net, side: left|right|auto}",
     "pair": "declare a matched pair drawn symmetric: {op, a, b}",
     "unpair": "drop a declared pair: {op, a, b}",
-    "insert_col": "open an empty column (routing room) before column `at`: {op, at, n?}",
-    "insert_row": "open an empty row before row `at`: {op, at, n?}",
+    "insert_col": "open an empty column (routing room) before column `at` (devices left of it stay): {op, at, n?}",
     "spacing": "slot pitch the engine tries first: {op, value: compact|normal|wide}",
 }
 DRAWING_OPS = {
@@ -128,7 +127,7 @@ def apply_plan_ops(plan: dict, ops, c):
                 dc, dr = int(o.get("dcol", 0)), int(o.get("drow", 0))
                 new = {g: (slot_of(g)[0] + dc, slot_of(g)[1] + dr) for g in group}
                 if any(x < 0 or y < 0 for x, y in new.values()):
-                    raise ValueError("the shift moves a device to a negative column/row (insert_col/insert_row first)")
+                    raise ValueError("the shift moves a device to a negative column/row (insert_col first, or shift the other devices)")
                 occ = occupied(exclude=set(group))
                 clash = [f"{g}->{new[g]} ({occ[new[g]]})" for g in group if new[g] in occ]
                 if clash:
@@ -193,12 +192,15 @@ def apply_plan_ops(plan: dict, ops, c):
                 p["pairs"] = [x for x in p["pairs"] if sorted(x) != key]
                 if k == "pair":
                     p["pairs"].append([a, b])
-            elif k in ("insert_col", "insert_row"):
+            elif k == "insert_col":
+                # (no insert_row: empty rows are removed when a plan is drawn - use spacing for vertical room)
                 at, n = int(o.get("at", 0)), max(1, int(o.get("n", 1)))
-                field = "col" if k == "insert_col" else "row"
+                cols = [int(e["col"]) for e in p["devices"].values()]
+                if not any(cc < at for cc in cols) or not any(cc >= at for cc in cols):
+                    raise ValueError(f"column {at} has no devices on both sides: inserting there opens no room")
                 for d in p["devices"]:
-                    if int(p["devices"][d][field]) >= at:
-                        p["devices"][d][field] = int(p["devices"][d][field]) + n
+                    if int(p["devices"][d]["col"]) >= at:
+                        p["devices"][d]["col"] = int(p["devices"][d]["col"]) + n
             elif k == "spacing":
                 val = str(o.get("value", "")).lower()
                 if val not in ("compact", "normal", "wide"):

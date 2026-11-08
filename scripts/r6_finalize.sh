@@ -12,7 +12,7 @@ python3 scripts/r6_reselect.py --run $T --from rules_fix --arms rules_redraw
 python3 scripts/r6_reselect.py --run $D --from plan_loop --arms plan,plan_loop_housesel,plan_loop_last
 python3 scripts/r6_reverify.py --run $T --workers ${W:-3} --out $T/reverify.jsonl
 python3 scripts/r6_reverify.py --run $D --workers ${W:-3} --out $D/reverify.jsonl
-python3 scripts/r6_evaluate.py --run $T --versions --out $OUT/eval_test.jsonl
+python3 scripts/r6_evaluate.py --run $T --versions --out $OUT/eval_test.jsonl --subset refine-logs/round6/ablation_subset.txt
 python3 scripts/r6_evaluate.py --run $D --versions --out $OUT/eval_dev.jsonl
 python3 scripts/r6_fidelity_audit.py --run $T --out $OUT/fidelity_audit.json
 python3 scripts/r6_loop_stats.py --run $T --eval $OUT/eval_test.jsonl --out $OUT/loop_stats

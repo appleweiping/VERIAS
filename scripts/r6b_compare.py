@@ -33,6 +33,10 @@ PAIRS = [
 ]
 
 
+LOWER_BETTER = {"warnings", "warnings_common", "crossings", "errors", "bends", "labels", "area_per_device",
+                "model_cost_usd", "wall_s", "house_score", "n_port_edge_miss"}
+
+
 def load(path):
     out = {}
     for ln in Path(path).read_text(encoding="utf-8").splitlines():
@@ -70,10 +74,11 @@ def main():
         row = {"a": x, "b": y, "what": what, "n_pairs": len(have), "exact_a": ex[x], "exact_b": ex[y], "n": len(both)}
         if d:
             lo, hi = boot(d)
+            sign = -1 if a.metric in LOWER_BETTER else 1     # wins = A better than B (round-6b review: was inverted)
             row.update(mean_a=round(st.mean(R[(p, x)][a.metric] for p in both), 4),
                        mean_b=round(st.mean(R[(p, y)][a.metric] for p in both), 4), diff=round(st.mean(d), 4),
-                       ci=[round(lo, 4), round(hi, 4)], wins=sum(v > a.tie for v in d),
-                       ties=sum(abs(v) <= a.tie for v in d), losses=sum(v < -a.tie for v in d))
+                       ci=[round(lo, 4), round(hi, 4)], wins=sum(sign * v > a.tie for v in d),
+                       ties=sum(abs(v) <= a.tie for v in d), losses=sum(sign * v < -a.tie for v in d))
             for k in ("warnings", "crossings", "model_cost_usd"):
                 va = [R[(p, x)].get(k) for p in both if R[(p, x)].get(k) is not None]
                 vb = [R[(p, y)].get(k) for p in both if R[(p, y)].get(k) is not None]

@@ -40,21 +40,25 @@ def _port_edge_misses(plan: dict, sch_path: Path) -> list:
     want = {k: v for k, v in (plan.get("ports") or {}).items() if v in ("left", "right")}
     if not want:
         return []
+    from n2s.engineer.checks import DEVICE_TYPES
+    from n2s.xs.read import text_box, text_items
     doc = read_sch(sch_path)
-    xs = [x for i in doc.insts for x in (i.bbox()[0], i.bbox()[2])]
-    if not xs:
+    devs = [i for i in doc.insts if i.type in DEVICE_TYPES]
+    boxes = [i.bbox() for i in devs] + [text_box(ln, x, y, al, sz) for i in devs for ln, x, y, al, sz, _ in text_items(i)]
+    if not boxes:
         return []
-    lo, hi = min(xs), max(xs)
     miss = []
     for net, side in want.items():
         glyphs = [i for i in doc.insts if i.type in ("ipin", "opin", "iopin") and
-                  str(i.props.get("lab", "")).lower() == net.lower()]
+                  str(i.props.get("lab", "")).lower() == net.lower() and not Path(i.sym).stem.startswith(
+                      ("n2s_vdd", "n2s_gnd", "n2s_vneg"))]
         if not glyphs:
             miss.append(f"{net}: no pin glyph")
             continue
-        x0, _, x1, _ = glyphs[0].bbox()
-        at_edge = (x0 - lo <= 60) if side == "left" else (hi - x1 <= 60)
-        if not at_edge:
+        px, py = next(iter(glyphs[0].pins().values()), (glyphs[0].x, glyphs[0].y))
+        # round 6b: the planned side of the OUTER CONTOUR at the port's height (as the engine and the checker)
+        near = [b for b in boxes if b[1] < py + 60 and b[3] > py - 60]
+        if (side == "left" and any(b[0] < px - 1 for b in near)) or (side == "right" and any(b[2] > px + 1 for b in near)):
             miss.append(f"{net}: planned {side}, not on that edge")
     return miss
 

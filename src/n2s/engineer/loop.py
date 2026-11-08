@@ -343,7 +343,9 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
             return s.finalize(a.selection, extra={"arm_cfg": a.__dict__})
         if a.start == "direct":
             from .prompts import direct_system_prompt
-            sysp = direct_system_prompt(DIRECT_HELP.format(lib=_direct_lib(s.eng.c)), rules=a.rules)
+            with s.eng.ctx.rails_ctx():                 # the circuit's rails decide which 3-terminal glyphs are legal
+                lib_doc = _direct_lib(s.eng.c)
+            sysp = direct_system_prompt(DIRECT_HELP.format(lib=lib_doc), rules=a.rules)
             circuit = s.brief_text if a.brief else ("## Input netlist\n```\n" + s.netlist_text.strip() + "\n```")
             txt = (f"# Task: draw the schematic of cell `{s.cid}`\n\n{circuit}\n\n"
                    'Answer: {"understanding": {...}, "drawing": {...drawing format...}}')
@@ -355,7 +357,9 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
 
             def _draw(o, tag):
                 try:
-                    return s.from_draft(_direct_draft(o, s.eng.c), tag, plan=None, present=False)
+                    with s.eng.ctx.rails_ctx():
+                        dr = _direct_draft(o, s.eng.c)
+                    return s.from_draft(dr, tag, plan=None, present=False)
                 except Exception as e:  # noqa: BLE001 - a malformed drawing is a failed version, not a crashed job
                     # round 6b: room for the DirectDrawingError list (up to 8 problems: symbol / device / pins)
                     return s._record(tag, "direct", build={"ok": False, "error": f"malformed drawing: "

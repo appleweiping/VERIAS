@@ -100,8 +100,12 @@ def run_claude_code_job(deck, out, client, cid: str | None = None, max_turns: in
             + "For each cell: call brief, make the floor plan, draw_plan, look at the picture, improve, finalize. "
             + AGENT_TOOLS)
     t0 = time.perf_counter()
-    r = client.run_agent(task, agent_system_prompt(), cfg, ["mcp__n2s__*", f"Read({out}/**)"], cwd=out,
-                         max_turns=max_turns)
+    import tempfile
+    # cwd outside the repository: no project CLAUDE.md in the agent's context (round-6b review); the job's pictures
+    # are readable by absolute path; the whole run may take max_turns x 2 minutes
+    with tempfile.TemporaryDirectory(prefix="n2s_agent_") as cwd:
+        r = client.run_agent(task, agent_system_prompt(), cfg, ["mcp__n2s__*", f"Read({out}/**)"], cwd=cwd,
+                             max_turns=max_turns, timeout=max(900, 120 * max_turns))
     rec = {"driver": "agent_cc", "ok": r.ok, "error": r.error, "usage": r.usage, "cost_usd": r.cost_usd,
            "wall_s": round(time.perf_counter() - t0, 1), "result": (r.text or "")[:2000]}
     (out / "agent_run.json").write_text(json.dumps(rec, indent=1, default=str), encoding="utf-8")
@@ -122,8 +126,12 @@ def run_claude_code_job(deck, out, client, cid: str | None = None, max_turns: in
                 break
     d = out / ("design.json" if job.hierarchical else "session.json")
     if d.exists():
-        rec.update({k: v for k, v in json.loads(d.read_text(encoding="utf-8")).items()
-                    if k in ("electrical_ok", "selected", "lvs", "score", "cells")})
+        dd = json.loads(d.read_text(encoding="utf-8"))
+        # the agent's model cost belongs to the job (the MCP server's sessions make no model calls themselves)
+        dd["agent_run"] = {k: rec[k] for k in ("usage", "cost_usd", "wall_s", "ok", "error")}
+        dd["model_cost_usd"] = round((dd.get("model_cost_usd") or 0) + (r.cost_usd or 0), 4)
+        d.write_text(json.dumps(dd, indent=1, default=str), encoding="utf-8")
+        rec.update({k: v for k, v in dd.items() if k in ("electrical_ok", "selected", "lvs", "score", "cells")})
     return rec
 
 

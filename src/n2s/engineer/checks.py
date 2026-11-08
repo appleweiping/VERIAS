@@ -234,7 +234,25 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
 
     # ---------------------------------------------------------------- R1 current branches top -> bottom
     bad_r1 = set()
+    kinds_by = {d.name.lower(): d for d in c.devices}
+
+    def physical(br):
+        """A real current branch enters each transistor at the terminal nearer the supply: NMOS drain -> source, PMOS
+        source -> drain, NPN collector -> emitter, PNP emitter -> collector (round-6b review: paths that go down one
+        half, through a shared node and up the other half are not branches and raised false R1 warnings)."""
+        nets = br.get("nets") or []
+        for k, dn in enumerate(br["devices"]):
+            d = kinds_by.get(dn.lower())
+            if d is None or k + 1 >= len(nets):
+                continue
+            want = {"nmos": ("d", "s"), "pmos": ("s", "d"), "npn": ("c", "e"), "pnp": ("e", "c")}.get(d.kind)
+            if want and (d.pins.get(want[0]) != nets[k] or d.pins.get(want[1]) != nets[k + 1]):
+                if d.pins.get("d") != d.pins.get("s"):
+                    return False
+        return True
     for br in facts.get("current_branches", [])[:40]:
+        if not physical(br):
+            continue
         ys = [centers[d.lower()][1] for d in br["devices"] if d.lower() in centers]
         for a, b in zip(ys, ys[1:]):
             if b < a - 1:
@@ -258,9 +276,12 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
             for r, n in d.pins.items():
                 g = (d.kind in ("nmos", "pmos") and r == "g") or (d.kind in ("npn", "pnp") and r == "b")
                 gate_only[n] = gate_only.get(n, True) and g
+        roles_ = (facts.get("hints") or {}).get("port_roles_by_name", {})
         for p in port_i:
             net = p.props["lab"]
-            if net in rails or gate_only.get(net):      # bias / clock nets that only drive gates may sit at their bar
+            # bias / clock nets that only drive gates may sit at their bar (round-6b review: main inputs also drive
+            # only gates and were exempt too, so an input port inside the drawing was never flagged)
+            if net in rails or (gate_only.get(net) and roles_.get(net) in ("bias", "clk")):
                 continue
             px, py = p.x, p.y
             # round 6b: inside = between devices at its own height (device bodies on both sides within +-40), the
@@ -320,9 +341,9 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
                 add("R3", "warn", [a, b], f"matched pair {a}/{b} not drawn as mirror images (both face the same way)")
             axes.append(((ca[0] + cb[0]) / 2, a, b))
         elif abs(ca[0] - cb[0]) <= 1:                   # mirrored about a horizontal axis (round 6b: SC filter halves)
-            if trans and _vflipped(ia) == _vflipped(ib):
-                add("R3", "warn", [a, b], f"matched pair {a}/{b} stacked in one column but not drawn as mirror images "
-                    "about the horizontal axis")
+            # alignment only: the engine turns a transistor upside down by its terminal order ('up'), not by a
+            # mirrored symbol, so the drawing does not show which way it faces (round-6b review: every stacked pair
+            # was flagged)
             haxes.append(((ca[1] + cb[1]) / 2, a, b))
         else:
             add("R3", "warn", [a, b], f"matched pair {a}/{b} neither at the same height nor in the same column "
@@ -400,10 +421,16 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
                     f"{', '.join(sorted(gate_comp[comp(pt)])[:4])}; attach it at the end of the bar")
                 break
     # ---------------------------------------------------------------- L3 all-label fallback
-    rung = (engine_info or {}).get("rung")
-    if isinstance(rung, (int, float)) and rung >= 100:
-        add("L3", "warn", [], "the engine could not route this plan and fell back to drawing every signal net as "
-            "labels; give the plan more room (an empty column or row) or simplify the arrangement")
+    ei = engine_info or {}
+    rung = ei.get("rung")
+    fb = ei.get("fallback")
+    if fb is None:                                  # plan path encodes the all-label fallback as rung >= 100
+        fb = isinstance(rung, (int, float)) and rung >= 100
+    if fb:
+        nets_ = ", ".join(ei.get("route_failed") or [])
+        add("L3", "warn", [], "the engine could not route this arrangement and fell back to drawing every signal net "
+            "as labels" + (f" (the router could not complete: {nets_})" if nets_ else "") + "; give the plan more "
+            "room where those nets run (an empty column or row), move their devices closer, or label those nets")
     # ---------------------------------------------------------------- L4 series stacks kept vertical
     ch_deg = defaultdict(int)
     for d in c.devices:

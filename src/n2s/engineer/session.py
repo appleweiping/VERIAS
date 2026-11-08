@@ -72,6 +72,16 @@ class Version:
                 "engine_info": self.engine_info, "sch": str(self.sch), "png": str(self.png)}
 
 
+def _engine_info(draft) -> dict:
+    """How the engine drew a draft (for checks L3 and the feedback): rung, whether it is an all-label fallback (plan
+    path: rung >= 100; rule search: rung >= 4), the nets its router could not complete at the smaller rungs."""
+    src = getattr(draft, "source", "") or ""
+    fb = draft.rung >= (4 if src == "rules" else 100)
+    failed = sorted({n for f in (getattr(draft, "info", {}) or {}).get("rung_failures", [])
+                     for n in f.get("route_failed", [])})
+    return {"rung": draft.rung, "fallback": bool(fb), "route_failed": failed[:8]}
+
+
 class Session:
     def __init__(self, deck, out_dir, cid: str | None = None, arm: str = "", engine=None, seed: int = 0,
                  workdir=None, c_ref=None, cell: str | None = None):
@@ -96,6 +106,7 @@ class Session:
         shutil.copy2(self.deck, self.out / f"input{self.deck.suffix or '.sp'}")
         self.versions = []
         self.events = []
+        self.code_version = code_version()           # stamped when the session starts (round-6b review)
         self.t0 = time.perf_counter()
         self.model_calls = []
         meta = self.out / "session_meta.json"
@@ -125,13 +136,21 @@ class Session:
             if (vd / "plan.json").exists():
                 plan = validate(json.loads((vd / "plan.json").read_text(encoding="utf-8")), s.eng.c,
                                 rails=s.facts.get("supply", []) + s.facts.get("ground", []), source="saved")
-            s.versions.append(Version(d["idx"], d["tag"], vd, Path(d["sch"]), Path(d["png"]), d["sha256"],
+            s.versions.append(Version(d["idx"], d["tag"], vd, vd / Path(d["sch"]).name, vd / Path(d["png"]).name,
+                                      d["sha256"],
                                       d["electrical_ok"], d.get("lvs_detail") or {}, {"score": d["score"],
                                       "metrics": d.get("metrics", {}), "findings": d.get("findings", [])},
                                       plan, d.get("fidelity") or {}, d.get("origin", ""), d.get("parent"),
                                       d.get("seconds", 0.0), d.get("error", ""), d.get("engine_info") or {}))
-        if s.versions and s.versions[-1].sch.exists():
-            shutil.copy2(s.versions[-1].sch, s.ed.sch)
+        # the cell's drawing in the shared editor directory: the DELIVERED version if the session was finalized
+        # (round-6b review: re-opening a delivered child overwrote the drawing its parents use), else the latest
+        keep = s.versions[-1] if s.versions else None
+        sj = out / "session.json"
+        if sj.exists():
+            sel = json.loads(sj.read_text(encoding="utf-8")).get("selected")
+            keep = next((v for v in s.versions if v.idx == sel), keep)
+        if keep is not None and keep.sch.exists():
+            shutil.copy2(keep.sch, s.ed.sch)
         calls = out / "model_calls.json"
         if calls.exists():
             s.model_calls = json.loads(calls.read_text(encoding="utf-8"))
@@ -237,7 +256,7 @@ class Session:
         b = self.ed.build(doc, tag=f"build_{tag}")
         v = self._record(tag, "engine", plan=plan, fidelity=getattr(draft, "fidelity", {}), t0=t0, build=b, parent=parent,
                          error="" if draft.verified else "engine certificate failed for this draft",
-                         engine_info={"rung": draft.rung})
+                         engine_info=_engine_info(draft))
         (v.dir / "build.tcl").write_text(Path(b["script"]).read_text(encoding="utf-8"), encoding="utf-8")
         (v.dir / "engine.json").write_text(json.dumps({"metrics": draft.metrics, "rung": draft.rung,
                                                        "verified": draft.verified, "labels": sorted(draft.labels),
@@ -251,11 +270,16 @@ class Session:
         t0 = time.perf_counter()
         if base is not None and base.sch.exists() and base.sch.resolve() != self.ed.sch.resolve():
             shutil.copy2(base.sch, self.ed.sch)
+            side = base.dir / f"{self.cell}.n2s.json"        # round 6b: the base drawing's own sidecar (labels,
+            if side.exists():                                # name map), not the last build's
+                shutil.copy2(side, self.ed.dir / side.name)
         parent = base.idx if base is not None else (self.versions[-1].idx if self.versions else None)
         r = self.ed.apply(tcl, tag=f"edit_{tag}")
         src = base or (self.versions[-1] if self.versions else None)
+        ei = {k: x for k, x in (src.engine_info or {}).items() if k != "ops_rejected"} if src is not None else None
         v = self._record(tag, "tcl", plan=src.plan if src is not None else None, parent=parent, t0=t0, build=r,
-                         error="" if r["ok"] else r["error"], engine_info=src.engine_info if src is not None else None)
+                         error="" if r["ok"] else r["error"], engine_info=ei,
+                         fidelity=dict(src.fidelity or {}) if src is not None else None)
         (v.dir / "edit.tcl").write_text(tcl, encoding="utf-8")
         return v
 
@@ -293,7 +317,11 @@ class Session:
         """best: lowest house score; first / last; structure: lowest house score among the versions whose
         arrangement stays close (>= theta) to the model's plan (the first version), i.e. readability fixes inside
         the planned structure; the plan itself is always eligible."""
-        ok = [v for v in self.versions if v.electrical_ok]
+        if policy not in ("best", "first", "last", "structure"):
+            raise ValueError(f"unknown delivery policy {policy!r} (best | first | last | structure, or a version)")
+        # an operations action that redraws and then edits records the redraw as an intermediate step: only the
+        # result of the action is a candidate (round-6b review: otherwise ops arms get extra candidates)
+        ok = [v for v in self.versions if v.electrical_ok and not (v.engine_info or {}).get("intermediate")]
         if not ok:
             return None
         if policy == "last":
@@ -328,14 +356,18 @@ class Session:
 
     def finalize(self, policy: str = "best", extra: dict | None = None) -> dict:
         if policy.startswith("version:"):
-            v = {x.idx: x for x in self.versions}.get(int(policy.split(":", 1)[1]))
+            idx = int(policy.split(":", 1)[1])
+            v = {x.idx: x for x in self.versions}.get(idx)
+            if v is None or not v.electrical_ok or not v.sch.exists():      # the same refusal as deliver()
+                raise ValueError(f"version {idx} is not an electrically exact drawing and cannot be delivered")
         else:
             v = self.select(policy)
         fin = self.out / "final"
         if fin.exists():
             shutil.rmtree(fin)
         fin.mkdir()
-        rec = {"cid": self.cid, "arm": self.arm, "deck": str(self.deck), "policy": policy, "code_version": code_version(),
+        rec = {"cid": self.cid, "arm": self.arm, "deck": str(self.deck), "policy": policy,
+               "code_version": self.code_version,
                "n_versions": len(self.versions), "versions": [x.summary() for x in self.versions],
                "events": self.events, "model_calls": self.model_calls,
                "wall_s": round(time.perf_counter() - self.t0, 2), **(extra or {})}

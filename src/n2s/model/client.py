@@ -58,27 +58,43 @@ class CachedClient(ModelClient):
     reply with the same tag kind and circuit, e.g. 'plan:<cid>:*', whatever its text; the reply is marked pinned).
     Concurrent identical requests (parallel jobs) wait for one live call instead of paying twice (in-flight lock)."""
 
-    def __init__(self, inner: ModelClient, cache_dir, mode: str = "readwrite", lock_wait: float = 3600.0):
+    def __init__(self, inner: ModelClient, cache_dir, mode: str = "readwrite", lock_wait: float = 1800.0):
         self.inner, self.dir, self.mode = inner, Path(cache_dir), mode
         self.provider, self.model = inner.provider, inner.model
         self.dir.mkdir(parents=True, exist_ok=True)
         self.lock_wait = lock_wait
         self._tags = None
 
-    def _by_tag(self, tag: str):
+    def _by_tag(self, req: ModelRequest):
+        """Cached reply for a request by tag (kind:cid:arm). Candidates with the same kind and cid are disambiguated
+        (round-6b review): a cell name is not unique across circuits, so the reply whose plan names the most devices
+        that the request's own text mentions wins; then the exact arm, then plan_loop (the arm every loop ablation
+        shares its first plan with), then any."""
+        import re as _re
         if self._tags is None:
             self._tags = {}
             for f in sorted(self.dir.glob(f"{self.inner.provider}__{self.inner.model}__*.json")):
                 try:
-                    t = (json.loads(f.read_text(encoding="utf-8")).get("request") or {}).get("tag") or ""
+                    d = json.loads(f.read_text(encoding="utf-8"))
                 except (OSError, ValueError):
                     continue
+                t = (d.get("request") or {}).get("tag") or ""
                 parts = t.split(":")
-                self._tags.setdefault(t, f)
                 if len(parts) >= 2:
-                    self._tags.setdefault(":".join(parts[:2]) + ":*", f)
-        parts = (tag or "").split(":")
-        return self._tags.get(tag) or (self._tags.get(":".join(parts[:2]) + ":*") if len(parts) >= 2 else None)
+                    devs = set(((d.get("data") or {}).get("plan") or {}).get("devices") or {})
+                    self._tags.setdefault(":".join(parts[:2]), []).append((t, f, {x.lower() for x in devs}))
+        parts = (req.tag or "").split(":")
+        cands = self._tags.get(":".join(parts[:2]), []) if len(parts) >= 2 else []
+        if not cands:
+            return None
+        words = {w.lower() for m in req.messages for w in _re.findall(r"[A-Za-z_][\w.<>/]*", m.text or "")}
+
+        def key(c):
+            t, _f, devs = c
+            hit = len(devs & words) / max(1, len(devs)) if devs else 0.0
+            arm = t.split(":")[2] if len(t.split(":")) > 2 else ""
+            return (-round(hit, 3), t != req.tag, arm != "plan_loop", t)
+        return sorted(cands, key=key)[0][1]
 
     def complete(self, req: ModelRequest) -> ModelResponse:
         import os
@@ -86,7 +102,7 @@ class CachedClient(ModelClient):
         fp = req.fingerprint()
         p = self.dir / f"{self.inner.provider}__{self.inner.model}__{fp[:32]}.json"
         if self.mode == "replay_tag":
-            f = p if p.exists() else self._by_tag(req.tag)
+            f = p if p.exists() else self._by_tag(req)
             if f is None:
                 return ModelResponse("", self.provider, self.model, error=f"no pinned reply for tag {req.tag!r}")
             r = ModelResponse.from_dict(json.loads(f.read_text(encoding="utf-8")))
@@ -107,7 +123,9 @@ class CachedClient(ModelClient):
                 os.close(fd)
             except FileExistsError:
                 t0 = _t.time()
-                while lock.exists() and _t.time() - t0 < self.lock_wait and not p.exists():
+                # a lock older than lock_wait is stale (its holder was killed): do not wait on it (round-6b review)
+                stale = lambda: _t.time() - lock.stat().st_mtime > self.lock_wait if lock.exists() else False
+                while lock.exists() and not stale() and _t.time() - t0 < self.lock_wait and not p.exists():
                     _t.sleep(2)
                 if p.exists():
                     r = ModelResponse.from_dict(json.loads(p.read_text(encoding="utf-8")))

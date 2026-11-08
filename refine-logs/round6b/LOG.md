@@ -135,3 +135,29 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
   (complex .431 -> .445; ag_389 explained above), warnings 7.36 -> 2.18, R7 5.0 -> 0.09, port-edge misses 2 -> 0,
   all-label fallbacks 2 -> 1, median area/device 56.0k -> 43.1k (-23%), crossings 1.5 = 1.5.
 - Checker: compactness findings are R7.3 (info), consistent with the house rules (their R8 = blocks).
+- M2 (all arms, dev, live, code eaac935) finished: every arm 22/22 electrically exact except one-shot direct 17/22
+  (direct_loop 22/22).
+- Integrity review workflow of the round-6b code (5 reviewers + one skeptic per finding): 43 findings, 41 confirmed
+  (0 critical, 15 major); results/r6b/integrity_review.json. Fixed by cause (src + scripts):
+  direct baseline offered 3-terminal MOS glyphs for any bulk (writer filled the bulk in silently -> exactness
+  inflated; now only when binding.three_terminal_ok under the circuit's rails); checker R3 horizontal-axis pairs
+  needed a vertically flipped transistor symbol the engine never draws (alignment only now), R1 checked non-physical
+  paths (now only branches entered drain->source / source->drain / c->e / e->c), L3 missed rules-draft fallbacks
+  (engine_info.fallback: rules rung >= 4, plan >= 100; message names the unroutable nets), R2 exempted every
+  gate-only port incl. main inputs (now bias/clock roles only); replay_tag disambiguates same-named cells by the
+  devices the reply plans and prefers plan_loop's reply; stale cache locks are not waited on; finalize policies are
+  validated and 'version:N' refuses non-exact versions; tool budget never blocks finalize/show/status; Job marks a
+  cell done only when something was delivered; re-opening a delivered child restores ITS delivered drawing in the
+  shared editor dir; Session.load resolves files in the session dir; edit versions use their base's sidecar and
+  fidelity; an ops action's intermediate redraw is not a selection candidate; label-instance drawing ops after a
+  redraw in the same action are rejected; insert_row removed (empty rows are dropped by design), insert_col must
+  open room; code version stamped at session start; CLI `run --driver agent` uses the Claude Code MCP driver for
+  Claude Code profiles; the bound MCP server has no `start`; agent cwd outside the repo, timeout scaled, cost
+  recorded; review prompts no longer depend on the selection rule (derived housesel/last arms exact again);
+  r6_evaluate subset restriction only with --subset (round 6), r6_reselect keeps model_failed and treats a rules
+  fallback as no plan, r6b_compare wins/losses for lower-is-better metrics, r6b_metrics honours re-verification and
+  the version's engine_info and reports warnings_common (one pair set for every arm), the strict fidelity audit uses
+  the outer-contour edge. tests/round6b/test_review_fixes.py.
+- Consequence for M2: its drawings were made and selected with the pre-fix checker (spurious R3/R1 warnings in
+  feedback/selection on stacked pairs) and the direct arms with the over-permissive library. M2 stays a dev
+  milestone; its direct / direct_loop arms are re-run after the fix; the final test run uses the fixed code.

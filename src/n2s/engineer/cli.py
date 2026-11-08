@@ -94,6 +94,16 @@ def main(argv=None):
             client = get_client(x.model, cache_dir=x.cache, ledger=x.ledger or str(Path(x.out) / "ledger.jsonl"))
         runner = None
         if x.driver == "agent":
+            from ..model.providers import ClaudeCodeClient
+            inner = client
+            while hasattr(inner, "inner"):                  # cache / ledger wrappers
+                inner = inner.inner
+            if isinstance(inner, ClaudeCodeClient):          # Claude Code drives the tools itself, over MCP
+                from .agent import run_claude_code_job
+                rec = run_claude_code_job(x.deck, x.out, inner, cid=x.cid)
+                print(json.dumps({k: rec.get(k) for k in ("driver", "electrical_ok", "selected", "lvs", "cost_usd",
+                                                          "wall_s", "undrawn")}, indent=1))
+                return
             from .agent import cell_runner
             runner = cell_runner
         rec = run_design(x.deck, x.out, x.arm, client=client, cid=x.cid, cell_runner=runner)

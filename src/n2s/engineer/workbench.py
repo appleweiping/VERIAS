@@ -122,7 +122,7 @@ class Workbench:
         self.calls += 1
         if name not in self.tools:
             out = ToolOutput(f"unknown tool {name!r}; tools: {', '.join(self.tools)}", is_error=True)
-        elif self.calls > self.budget.max_calls:
+        elif self.calls > self.budget.max_calls and name not in ("finalize", "show", "status"):
             out = ToolOutput(f"tool-call budget exhausted ({self.budget.max_calls}); call finalize", is_error=True)
         else:
             try:
@@ -206,6 +206,16 @@ class Workbench:
                     p = validate(newd, self.s.eng.c, rails=rails, source="ops")
                     d = self.s.draw_plan(p)
                     cur = self.s.from_draft(d, tag, plan=p, parent=b.idx)
+        if dops and cur is not b:
+            # label instance names are renumbered by the redraw: only net names can address labels here
+            keep = []
+            for o in dops:
+                if str(o.get("label", "")).startswith("n2s_"):
+                    rejected.append((o, "label instance names change when the same action redraws the plan; "
+                                        "address the label by its net name, or send the drawing operation alone"))
+                else:
+                    keep.append(o)
+            dops = keep
         if dops:
             if not cur.sch.exists():
                 rejected += [(o, "the drawing to edit was not built") for o in dops]
@@ -213,8 +223,12 @@ class Workbench:
                 tcl, ok, rj = compile_drawing_ops(cur.sch, dops, self.s.ed.dir)
                 rejected += rj
                 if ok and tcl:
+                    redraw = cur if cur is not b else None
                     cur = self.s.from_tcl(tcl, tag if cur is b else f"{tag}_edit", base=cur)
                     cur.origin = "ops"
+                    if redraw is not None and cur.electrical_ok:      # the redraw is an intermediate step
+                        redraw.engine_info = {**(redraw.engine_info or {}), "intermediate": True}
+                        self.s._save_version_json(redraw)
         if cur is b:
             raise ValueError("no operation could be applied: " + "; ".join(f"{o}: {w}" for o, w in rejected[:8]))
         cur.engine_info = {**(cur.engine_info or {}), "ops_rejected": [(json.dumps(o), w) for o, w in rejected]}
@@ -371,6 +385,9 @@ class Job:
         if not self.hierarchical:
             return rec
         cell = getattr(wb, "cell", None)
+        if rec.get("selected") is None:                  # nothing deliverable: the cell stays current
+            rec["note"] = "nothing electrically exact to deliver: the cell is not done"
+            return rec
         if cell and cell not in self.state["done"]:
             self.state["done"].append(cell)
             self._save()

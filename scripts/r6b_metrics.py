@@ -61,27 +61,34 @@ def rescore_job(pair_dir: Path, arm_dir: Path, deck: Path) -> dict:
         if (vd / "plan.json").exists():
             plan = validate(json.loads((vd / "plan.json").read_text(encoding="utf-8")), c,
                             rails=facts.get("supply", []) + facts.get("ground", []), source="saved")
-        rung = None
-        if (vd / "engine.json").exists():
-            rung = json.loads((vd / "engine.json").read_text(encoding="utf-8")).get("rung")
-        elif v.get("parent") is not None:
-            pv = {x["idx"]: x for x in s.get("versions", [])}.get(v["parent"])
-            pj = sd / "steps" / Path(pv["sch"]).parent.name / "engine.json" if pv else None
-            if pj is not None and pj.exists():
-                rung = json.loads(pj.read_text(encoding="utf-8")).get("rung")
-        rev = review(sch, c, facts, plan, {"rung": rung})
+        # how the engine drew it: the version's own record (round 6b), else its engine.json, else up its parents
+        ei = dict(v.get("engine_info") or {})
+        if "rung" not in ei:
+            vs_ = {x["idx"]: x for x in s.get("versions", [])}
+            cur = v
+            while cur is not None and "rung" not in ei:
+                ej = sd / "steps" / Path(cur["sch"]).parent.name / "engine.json"
+                if ej.exists():
+                    ei["rung"] = json.loads(ej.read_text(encoding="utf-8")).get("rung")
+                cur = vs_.get(cur.get("parent")) if cur.get("parent") is not None else None
+        rung = ei.get("rung")
+        rev = review(sch, c, facts, plan, ei)
+        # the same drawing against one pair set for every arm (recognizer hints only): plan-based arms are otherwise
+        # checked against their own declared pairs, direct / ELK / rules drawings against the hints (round-6b review)
+        common = review(sch, c, facts, None, ei)["metrics"]
+        out["warnings_common"] = out.get("warnings_common", 0) + common["warnings"]
         m = rev["metrics"]
         for k in HOUSE:
             out[k] += m.get(k, 0) or 0
         by_rule.update({k: x for k, x in m["by_rule"].items() if x})
         kinds.update(m.get("r7_kinds") or {})
         edge += [f"{cell + ':' if cell else ''}{n}" for n in m.get("port_edge_miss", [])]
-        fallback += int(isinstance(rung, (int, float)) and rung >= 100)
+        fallback += int(bool(ei.get("fallback")) if "fallback" in ei else (isinstance(rung, (int, float)) and rung >= 100))
         area += (m.get("area_per_device") or 0) * max(1, m.get("n_devices") or 0)
         ndev += m.get("n_devices") or 0
         cells_ok += 1
-    cv = sorted({json.loads((sd / "session.json").read_text(encoding="utf-8")).get("code_version") or "?"
-                 for _c, sd in sess if (sd / "session.json").exists()})
+    cv = sorted({json.loads((sd / "session.json").read_text(encoding="utf-8")).get("code_version")
+                 for _c, sd in sess if (sd / "session.json").exists()} - {None, "?"})
     out["code_version"] = ",".join(cv)
     out.update(by_rule=dict(sorted(by_rule.items())), r7_kinds=dict(sorted(kinds.items())), port_edge_miss=edge,
                n_port_edge_miss=len(edge), fallback_cells=fallback, area_per_device=round(area / max(1, ndev)),
@@ -99,7 +106,8 @@ def summarize(recs: list) -> dict:
         ex = [r for r in rs if r.get("electrical_ok")]
         dfs = [r["DF"] for r in ex if r.get("DF") is not None]
         row = {"n": len(rs), "exact": len(ex), "DF": round(st.mean(dfs), 4) if dfs else None}
-        for k in ("warnings", "errors", "crossings", "bends", "labels", "n_port_edge_miss", "fallback_cells"):
+        for k in ("warnings", "warnings_common", "errors", "crossings", "bends", "labels", "n_port_edge_miss",
+                  "fallback_cells"):
             row[k] = round(st.mean(r.get(k, 0) or 0 for r in ex), 3) if ex else None
         row["R7"] = round(st.mean((r.get("by_rule") or {}).get("R7", 0) for r in ex), 3) if ex else None
         row["R3"] = round(st.mean((r.get("by_rule") or {}).get("R3", 0) for r in ex), 3) if ex else None
@@ -120,6 +128,12 @@ def main():
     a = ap.parse_args()
     from r6_evaluate import evaluate_job
     run, bench = Path(a.run), Path(a.bench)
+    rv = {}                                     # SHA-bound re-verification (scripts/r6_reverify.py), when present
+    if (run / "reverify.jsonl").exists():
+        for ln in (run / "reverify.jsonl").read_text(encoding="utf-8").splitlines():
+            if ln.strip():
+                x = json.loads(ln)
+                rv[(x["pair"], x["arm"])] = x
     man = json.loads((bench / "manifest.json").read_text(encoding="utf-8"))
     pairs = man["pairs"] if isinstance(man, dict) else man
     want = set(a.ids.split(",")) if a.ids else None
@@ -147,6 +161,10 @@ def main():
                                     else (ad / "design.json")).read_text(encoding="utf-8"))
                     rec["electrical_ok"] = bool(s.get("electrical_ok"))
                 rec.update(rescore_job(bench / pid, ad, bench / pid / "input.sp"))
+                x = rv.get((pid, arm))
+                if x is not None:                       # exact = the job's verdict AND the re-verification
+                    rec["reverify_ok"] = bool(x.get("ok"))
+                    rec["electrical_ok"] = bool(rec.get("electrical_ok")) and rec["reverify_ok"]
             except Exception as e:  # noqa: BLE001 - recorded
                 rec.update(electrical_ok=False, error=f"{type(e).__name__}: {str(e)[:300]}")
             recs.append(rec)

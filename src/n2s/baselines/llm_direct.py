@@ -104,16 +104,35 @@ class DirectLibrary:
         return "\n".join(lines)
 
 
-def _fits(dev, sym, pm) -> bool:
-    """The symbol draws every terminal of the device and no pin the device does not have (a 3-terminal MOS symbol
-    implies the bulk; the writer keeps the bulk net as the instance's body property)."""
+def _rails_of(c) -> dict:
+    """{rail net: 'low' | 'high'} of a circuit by the active rail rules (the rails a drawing shows as glyphs)."""
+    from ..netlist import is_ground, is_supply
+    out = {}
+    for n in c.nets():
+        if is_ground(n):
+            out[n] = "low"
+        elif is_supply(n):
+            out[n] = "high"
+    return out
+
+
+def _fits(dev, sym, pm, rails=None) -> bool:
+    """The symbol draws every terminal of the device and no pin the device does not have. A 3-terminal MOS symbol
+    implies its bulk, which is only correct when the bulk IS the implied rail (binding.three_terminal_ok, I2 §3.6;
+    round-6b integrity review: the writer used to fill any bulk in silently as a hidden body property, so a glyph
+    that reads 'bulk on ground' passed for a bulk on the source)."""
+    from ..binding import three_terminal_ok
     drawn = {pm.get(sr, sr) for sr in sym.pins}
     terms = set(dev.pins)
-    implied = {"b"} if dev.kind in MOS and "b" not in drawn else set()
+    implied = set()
+    if dev.kind in MOS and "b" not in drawn:
+        if rails is not None and not three_terminal_ok(dev, rails):
+            return False
+        implied = {"b"}
     return drawn <= terms and not (terms - drawn - implied)
 
 
-def direct_library(c) -> DirectLibrary:
+def direct_library(c, rails: dict | None = None) -> DirectLibrary:
     """Round 6b: the per-circuit symbol table of the direct baseline. Every LIB symbol that draws some device of the
     circuit (MOS 3/4-terminal and switch glyphs, BJT 3/4-terminal, passives v/h and their oriented variants, sources)
     plus the rail and port glyphs; for each cell / black-box / generic instance the symbol OUR engine draws it with
@@ -122,6 +141,7 @@ def direct_library(c) -> DirectLibrary:
     black boxes, n2s.engineer.design.run_design the child cells) - the same state the engine draws with."""
     from ..realize import choose_symbol
     lib = DirectLibrary()
+    rails = _rails_of(c) if rails is None else rails
     devs = [d for d in c.devices if d.pins]          # pin-less records (K couplings) are text, not symbols
     kinds = {d.kind for d in devs}
     cand = {}
@@ -136,7 +156,7 @@ def direct_library(c) -> DirectLibrary:
     groups = {}                                       # (kind, terminals, usable) -> [device names]
     for d in devs:
         if d.kind in KIND_SYMBOLS:
-            ok = [n for n in cand[d.kind] if _fits(d, LIB[n], {})]
+            ok = [n for n in cand[d.kind] if _fits(d, LIB[n], {}, rails)]
             key = (d.kind, tuple(d.pins), tuple(ok))
             if key not in groups:
                 rows.append(key)
@@ -151,7 +171,7 @@ def direct_library(c) -> DirectLibrary:
             continue
         cells.setdefault(sym.name, sym)
         lib.pin_maps[(d.name, sym.name)] = dict(pm)
-        lib.usable[d.name] = [sym.name] if _fits(d, sym, pm) else []
+        lib.usable[d.name] = [sym.name] if _fits(d, sym, pm, rails) else []
         model = str(getattr(d.model, "text", d.model) or "")
         what = (f"black box {model}" if d.kind == "blackbox" else f"instance of cell {model}" if d.kind == "subckt"
                 else f"{d.kind} {model}".strip())

@@ -126,6 +126,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
     ap.add_argument("--bench", default=str(ROOT / "data" / "r6_bench"))
+    ap.add_argument("--subset", default="", help="round 6: ablation subset file (pairs the subset arms ran on)")
     ap.add_argument("--out", default="")
     ap.add_argument("--versions", action="store_true")
     ap.add_argument("--split", default="", help="only pairs of this split (default: every pair of the manifest "
@@ -147,8 +148,10 @@ def main():
         m = man.get(pair, {})
         return {k: m.get(k) for k in ("dataset", "category", "complexity", "split", "family_id", "n_devices_flat")}
     # ablation arms run on the stratified subset only: their denominator is that subset, not the whole split
-    sub_file = ROOT / "refine-logs" / "round6" / "ablation_subset.txt"
-    subset = set(sub_file.read_text().strip().split(",")) if sub_file.exists() else set()
+    # round 6 ran some ablations on a subset of the test split only (--subset refine-logs/round6/ablation_subset.txt);
+    # round 6b runs every arm on every pair, so without --subset a missing job is always a failure (round-6b review)
+    sub_file = Path(a.subset) if a.subset else None
+    subset = set(sub_file.read_text().strip().split(",")) if sub_file is not None and sub_file.exists() else None
     SUBSET_ARMS = {"plan_loop_noimg", "plan_loop_norules", "plan_loop_nobrief", "plan_loop_tcl", "direct"}
     splits = {man[p.name].get("split") for p in run.iterdir() if p.is_dir() and p.name in man}
     for pid in sorted(p for p in man if man[p].get("split") in splits):
@@ -157,7 +160,7 @@ def main():
         for arm in arms:
             ad = run / pid / arm
             if not ((ad / "session.json").exists() or (ad / "design.json").exists()):
-                if arm in SUBSET_ARMS and pid not in subset:
+                if subset is not None and arm in SUBSET_ARMS and pid not in subset:
                     continue
                 # a job that never finished (crash, timeout, not run) stays in every denominator as a failure
                 recs.append({"pair": pid, "arm": arm, **meta_of(pid), "missing": True, "electrical_ok": False})

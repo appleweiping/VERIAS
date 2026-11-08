@@ -164,9 +164,9 @@ def review_request(cell: str, round_no: int, rounds: int, state_text: str, image
     else:
         L += ["", "Review the drawing as a senior designer reviewing a colleague's schematic. Name concrete problems "
               "with device and net names."]
+    # round-6b review: no sentence about the delivery rule here - the review prompt must not depend on an arm's
+    # selection policy, so that plan_loop_housesel / plan_loop_last are exact re-selections of plan_loop's versions
     L += [KEEP_STRUCTURE]
-    if structure_rule:
-        L.append(DELIVERY)
     L += ["Then choose ONE action:"]
     if ops:
         L.append('- "ops": a list of edit operations (see "Edit operations") for local fixes: move/swap/shift devices, '

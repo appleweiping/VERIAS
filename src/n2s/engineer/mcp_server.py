@@ -26,6 +26,7 @@ class JobServer:
     def __init__(self, job_dir=None, budget=None):
         from .workbench import Budget, Job
         self.job = Job(job_dir) if job_dir else None      # interactive use: a job is created / opened by 'start'
+        self.allow_start = job_dir is None                # a server bound to a job (headless agent) stays on it
         self.budget = budget or Budget()
         self.wb = None
 
@@ -47,7 +48,8 @@ class JobServer:
         wb = self._wb()
         out = [{"name": t.name, "description": t.description, "inputSchema": t.input_schema or
                 {"type": "object", "properties": {}}} for t in wb.tools.values()]
-        out.append(self.START)
+        if self.allow_start:
+            out.append(self.START)
         out.append({"name": "cells", "description": "The cells of a hierarchical design (children first) and which "
                     "one you are drawing now; finalize delivers the current cell and moves to the next.",
                     "inputSchema": {"type": "object", "properties": {}}})
@@ -55,7 +57,9 @@ class JobServer:
 
     def call(self, name: str, args: dict) -> dict:
         from .workbench import Job, ToolOutput
-        if name == "start":
+        if name == "start" and not self.allow_start:
+            o = ToolOutput("this server is bound to its job; start is not available", is_error=True)
+        elif name == "start":
             out = Path(args.get("out", ""))
             if (out / "job.json").exists():
                 self.job = Job(out)

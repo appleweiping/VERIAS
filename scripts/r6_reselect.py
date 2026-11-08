@@ -34,7 +34,8 @@ def choose(versions, policy):
         return min(ok, key=lambda v: (v.get("score") if v.get("score") is not None else 1e9, -v["idx"])), kept
     if policy == "plan":
         v0 = versions[:1]
-        return (v0[0] if v0 and v0[0].get("electrical_ok") else None), v0
+        ok = v0 and v0[0].get("electrical_ok") and v0[0].get("tag") == "plan"     # a rules fallback is no model plan
+        return (v0[0] if ok else None), v0
     ok = [v for v in versions if v.get("electrical_ok")]
     if not ok:
         return None, versions
@@ -69,7 +70,7 @@ def reselect_session(src: Path, dst: Path, arm: str, cell: str | None) -> dict:
     for f in ("brief.md", "facts.json", "input.sp", "understanding.json", "session_meta.json"):
         if (src / f).exists():
             shutil.copy2(src / f, dst / f)
-    rec = {k: s.get(k) for k in ("cid", "deck", "understanding", "arm_cfg")}
+    rec = {k: s.get(k) for k in ("cid", "deck", "understanding", "arm_cfg", "model_failed", "code_version")}
     rec.update(arm=arm, policy=policy, derived_from=str(src), derivation="reselect (scripts/r6_reselect.py)",
                n_versions=len(kept), versions=kept, events=[e for e in s.get("events", [])
                                                            if policy != "plan" or e.get("version") == 0],
