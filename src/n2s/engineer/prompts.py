@@ -145,7 +145,7 @@ def plan_request(cell: str, brief_text: str, draft_grid: str | None = None, with
 
 def review_request(cell: str, round_no: int, rounds: int, state_text: str, image: bool = True, ops: bool = True,
                    tcl: bool = False, geometry: str = "", brief_text: str = "", rules: bool = True, note: str = "",
-                   structure_rule: bool = True) -> str:
+                   structure_rule: bool = True, picture_text: str = "") -> str:
     """Round 6b: the state of the drawing is the shared feedback text (n2s.engineer.feedback.version_text: electrical
     check with its issues, what the engine did not honour, plan repairs, house findings, plan, history), the same
     text every driver shows."""
@@ -154,6 +154,8 @@ def review_request(cell: str, round_no: int, rounds: int, state_text: str, image
         L += [brief_text, ""]
     if image:
         L += ["The image is the CURRENT drawing exactly as saved by xschem (rendered from the saved file)."]
+        if picture_text:                    # round 6b: large drawings come with readable tiles (n2s.xs.tiles)
+            L += [picture_text]
     else:
         L += ["(No image in this configuration: judge the drawing from the plan grid and the checks below.)"]
     if note:                                # the last revision or edit could not be built (shown: last good drawing)

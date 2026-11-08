@@ -151,8 +151,12 @@ class Workbench:
 
     def version_output(self, v, header: str = "") -> ToolOutput:
         from .feedback import version_text
+        from ..xs.tiles import picture_set
+        pics = picture_set(v.png) if self.image and v.png.exists() else {"images": [], "text": ""}
         txt = (header + "\n\n" if header else "") + version_text(self.s, v, rules=self.rules)
-        imgs = [str(v.png)] if self.image and v.png.exists() else []
+        if pics["text"]:
+            txt += "\n\n" + pics["text"]
+        imgs = pics["images"]
         return ToolOutput(txt, imgs, v.idx, is_error=not v.png.exists(),
                           data={"electrical_ok": v.electrical_ok, "score": v.score})
 

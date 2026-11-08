@@ -18,6 +18,8 @@ import time
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+from ..xs.tiles import picture_set
+
 
 @dataclass
 class Arm:
@@ -444,7 +446,9 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
                 issues = "; ".join(((cur.lvs or {}).get("name_bound") or {}).get("issues", [])[:15])
                 ref = (("## Circuit (for reference)\n" + s.brief_text) if a.brief else
                        ("## Input netlist (for reference)\n```\n" + s.netlist_text.strip() + "\n```")) if k == 1 else ""
-                shown = "The image is your drawing as saved by xschem." if cur.png.exists() else ""
+                pics = picture_set(cur.png) if cur.png.exists() else {"images": [], "text": ""}
+                shown = ("The image is your drawing as saved by xschem." + ("\n" + pics["text"] if pics["text"] else "")
+                         if cur.png.exists() else "")
                 txt = (f"# Review round {k} of {a.rounds}: cell `{s.cid}`\n\n{ref}\n\n{shown}{note}\n\n"
                        f"## Electrical check\n{(cur.lvs or {}).get('summary', cur.error)}\n{issues}"
                        + (f"\n\n## House-rule checks\n{findings_text(cur.review) if cur.review else ''}" if a.rules
@@ -452,8 +456,8 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
                        f"\n\n## Your current drawing (JSON)\n```json\n{json.dumps(obj)[:60000]}\n```\nFix every "
                        "electrical error first, then readability. Answer: "
                        '{"problems": [str], "action": "revise"|"accept", "drawing": {...} or null}')
-                req = ModelRequest(system=sysp, messages=[Message("user", txt, images=[str(cur.png)] if cur.png.exists()
-                                                                  else [])], tag=f"directrev{k}:{s.cid}:{a.name}")
+                req = ModelRequest(system=sysp, messages=[Message("user", txt, images=pics["images"])],
+                                   tag=f"directrev{k}:{s.cid}:{a.name}")
                 r = _call(s, client, req, f"review{k}")
                 if not r.ok or (r.data or {}).get("action") == "accept" or not isinstance((r.data or {}).get("drawing"), dict):
                     break
@@ -490,12 +494,13 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
             if k == 1:                              # the circuit once, in the form this arm's plan request had it
                 ref = ("## Circuit (for reference)\n" + s.brief_text) if a.brief else \
                     ("## Input netlist (for reference)\n```\n" + s.netlist_text.strip() + "\n```")
+            pics = picture_set(cur.png) if a.image and cur.png.exists() else {"images": [], "text": ""}
             txt = review_request(s.cid, k, a.rounds, version_text(s, cur, rules=a.rules), image=a.image, ops=a.ops,
                                  tcl=a.tcl, geometry=geometry_text(cur.sch) if a.tcl else "", brief_text=ref,
-                                 rules=a.rules, note=note, structure_rule=a.selection == "structure")
+                                 rules=a.rules, note=note, structure_rule=a.selection == "structure",
+                                 picture_text=pics["text"])
             note = ""
-            req = ModelRequest(system=sysp, messages=[Message("user", txt, images=[str(cur.png)]
-                                                              if a.image and cur.png.exists() else [])],
+            req = ModelRequest(system=sysp, messages=[Message("user", txt, images=pics["images"])],
                                tag=f"review{k}:{s.cid}:{a.name}")
             r = _call(s, client, req, f"review{k}")
             if not r.ok:
