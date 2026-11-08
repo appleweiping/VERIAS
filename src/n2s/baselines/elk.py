@@ -7,7 +7,7 @@ import json
 import subprocess
 from pathlib import Path
 
-from ..netlist import Circuit, is_ground, is_supply
+from ..netlist import Circuit
 from ..place import analyze_devices
 from ..realize import choose_symbol
 from ..schematic import Inst, Schematic, Wire
@@ -26,15 +26,30 @@ def _side(sym, x, y):
     return "EAST"
 
 
-def run(c: Circuit, direction="RIGHT", timeout=300, fair=True):
+def run(c: Circuit, direction="RIGHT", timeout=300, fair=True, cfg=None):
+    """The ELK baseline arm (n2s.engineer.loop 'elk'): elkjs layered layout + orthogonal routing of the device-pin
+    hypergraph; every rail pin gets its own local rail glyph. Round 6b (fairness, review finding 26): the symbols and
+    rail glyphs follow the engine configuration `cfg` (default EngineConfig.active(); the engineer loop passes the r3
+    configuration the engine draws with, its round-6b switches included), so ELK is drawn and verified under the same
+    symbol rules as our method: realize.bulk_policy (body-to-source strap symbols, a BJT substrate on node 0 drawn
+    3-terminal, node 0 planned only when a drawn pin carries it, the declared bulk default with its visible
+    'nmos bulk = N' cell), the railspec rail glyphs and text, and the railspec alias cells. Each rule is gated by the
+    engine's switch (config.Repr bulk_strap / bjt_sub3 / bulk_default). A configuration with bulk_rule and rail_text
+    'r2' (profile 'r2') draws exactly the round-2 ELK baseline (reproduction)."""
+    from ..config import EngineConfig
+    from ..realize import _Rails, _text_blocks, bulk_policy
+    cfg = EngineConfig.active(cfg)
     infos, _ = analyze_devices(c)
-    rails = {"gnd": sorted({n for n in c.nets() if is_ground(n)}), "vdd": sorted({n for n in c.nets() if is_supply(n)})}
+    rsp = _Rails(c, cfg)                     # which nets are rail glyphs, with which glyph and text (as realize)
+    rails = rsp.r2
+    bp = bulk_policy(c, cfg, rsp.planned(c))
+    rsp.legend.extend(bp.legend)
     nodes, edges = [], []
     syms = {}
     net_ports = {}
     rail_k = 0
     for d in c.devices:
-        sym, pm = choose_symbol(d, infos[d.name], rails)
+        sym, pm = bp.choose(d, infos[d.name], rails)
         syms[d.name] = (sym, pm)
         ports = []
         for srole, drole in pm.items():
@@ -43,9 +58,9 @@ def run(c: Circuit, direction="RIGHT", timeout=300, fair=True):
             ports.append({"id": pid, "x": px, "y": py, "width": 0, "height": 0,
                           "layoutOptions": {"org.eclipse.elk.port.side": _side(sym, px, py)}})
             net = d.pins[drole]
-            if is_ground(net) or is_supply(net):
+            if rsp.is_rail(net):
                 rail_k += 1
-                rs = LIB["gnd"] if is_ground(net) else LIB["vdd"]
+                rs = LIB[rsp.glyph_of[net]]
                 rid = f"rail{rail_k}"
                 rx, ry = rs.pins["t"]
                 nodes.append({"id": rid, "width": rs.w, "height": rs.h, "labels": [{"text": net}],
@@ -81,12 +96,13 @@ def run(c: Circuit, direction="RIGHT", timeout=300, fair=True):
         sch.add(Inst(id=f"dev_{d.name}", sym=sym, x=x, y=y, role="device", dev=d.name, label=d.name, pin_map=pm))
     for n in out["children"]:
         if n["id"].startswith("rail"):
-            rs = LIB["gnd"] if n["width"] == LIB["gnd"].w and any(lbl.get("text") and is_ground(lbl["text"]) for lbl in n.get("labels", [])) else LIB["vdd"]
             net = n.get("labels", [{}])[0].get("text", "")
-            role = "gnd" if is_ground(net) else "vdd"
-            rs = LIB["gnd"] if role == "gnd" else LIB["vdd"]
-            sch.add(Inst(id=n["id"], sym=rs, x=n["x"], y=n["y"], role=role, net=net,
-                         label=net if (role == "vdd" or len(rails["gnd"]) > 1) else ""))
+            role = rsp.glyph_of.get(net, "gnd")
+            if rsp.mode == "railspec":
+                text = rsp.text_of.get(net, "")
+            else:                           # round-2 rail text
+                text = net if (role == "vdd" or len(rails["gnd"]) > 1) else ""
+            sch.add(Inst(id=n["id"], sym=LIB[role], x=n["x"], y=n["y"], role=role, net=net, label=text))
     netof = {e["id"]: e["net"] for e in edges}
     dk = 0
     for e in out.get("edges", []):
@@ -101,6 +117,8 @@ def run(c: Circuit, direction="RIGHT", timeout=300, fair=True):
     if fair:            # name the port nets like the other methods do (baselines/annotate.py)
         from .annotate import add_port_labels
         sch.meta["port_labels"] = add_port_labels(sch, c)
+    if rsp.legend:      # railspec alias cells and the declared bulk default, below the drawing as realize places them
+        _text_blocks(sch, c, cfg.replace(text_policy="topology"), rsp)
     return sch
 
 

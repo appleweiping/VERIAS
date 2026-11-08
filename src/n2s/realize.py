@@ -361,6 +361,57 @@ def _bulk_on_pins(c):
     return out
 
 
+class BulkPolicy:
+    """The bulk / substrate symbol policy of one drawing (bulk_policy): which rails are planned as glyphs, the round-6b
+    switches and the declared bulk defaults. choose(d, info, rails) = choose_symbol under it; legend = the visible
+    'nmos bulk = N' lines the drawing must show (alias cells, read back by railspec.parse_bulk_default)."""
+
+    def __init__(self, rule, planned=None, on_pins=None, strap=False, sub3=False, default=None, iface=None):
+        self.rule, self.planned, self.on_pins = rule, planned, on_pins
+        self.strap, self.sub3, self.default, self.iface = strap, sub3, dict(default or {}), iface
+
+    @property
+    def legend(self) -> list:
+        from .railspec import bulk_default_text
+        return [bulk_default_text(k, n) for k, n in self.default.items()]
+
+    def choose(self, d, info, rails):
+        if self.rule == "r2":
+            return choose_symbol(d, info, rails)
+        return choose_symbol(d, info, rails, bulk_rule=self.rule, planned=self.planned,
+                             bulk_on_pin=(d.pins.get("b") in self.on_pins) if self.on_pins is not None else True,
+                             bulk_strap=self.strap, bjt_sub3=self.sub3, iface=self.iface, bulk_default=self.default)
+
+
+BULK_POLICY_SWITCHES = ("bulk_strap", "bjt_sub3", "bulk_default")     # the config.Repr switches bulk_policy reads
+
+
+def bulk_policy(c, cfg, planned=None, rep=None) -> BulkPolicy:
+    """The ONE bulk policy of the engine (realize) and the baselines (baselines.elk.run, llm_direct.direct_library;
+    round-6b fairness: they draw under the same symbol rules, gated by the same switches). planned = {rail net: 'low' |
+    'high'} of the rails the drawing shows as glyphs (realize: _Rails.planned); used under bulk_rule 'implied_bulk'
+    only. rep = the representation (default cfg.representation). Round-6b switches (config.Repr; r3 profile only):
+    bulk_strap (body-to-source strap symbols), bjt_sub3 (a BJT substrate on node 0 is drawn 3-terminal; node 0 then
+    stays a planned rail only when a drawn pin carries it - a planned '0' that no glyph shows would make the implied
+    bulk of every NMOS ambiguous, ag_378: VSS and 0), bulk_default (railspec.declared_bulk_defaults)."""
+    rep = cfg.representation if rep is None else rep
+    implied = cfg.bulk_rule == "implied_bulk"
+    planned = (dict(planned) if planned is not None else {}) if implied else None
+    on_pins = _bulk_on_pins(c) if implied else None
+    r3 = cfg.profile == "r3"
+    strap = r3 and bool(getattr(rep, "bulk_strap", False))
+    sub3 = r3 and bool(getattr(rep, "bjt_sub3", False))
+    if sub3 and planned:
+        from .railspec import implicit_pin
+        carried = {n for d in c.devices for r, n in d.pins.items() if not implicit_pin(d, r, c.interface)}
+        planned = {n: k for n, k in planned.items() if n in carried}
+    default = {}
+    if r3 and getattr(rep, "bulk_default", False) and planned:
+        from .railspec import declared_bulk_defaults
+        default = declared_bulk_defaults(c, planned, on_pins)
+    return BulkPolicy(cfg.bulk_rule, planned, on_pins, strap, sub3, default, c.interface)
+
+
 def _g_nr(sch, c):
     """METHOD_V3 G_nr: rail glyphs on non-supply rail nets (e.g. a DC bias source net treated as a rail) drawn with
     >= 2 glyphs (J' = J + G_nr is a guard outcome)."""
@@ -451,33 +502,11 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     rs = _Rails(c, cfg)
     rails = rs.r2
     plan = text_plan(c, cfg)
-    planned = rs.planned(c, rail_labels) if cfg.bulk_rule == "implied_bulk" else None
-    on_pins = _bulk_on_pins(c) if cfg.bulk_rule == "implied_bulk" else None
-    r3 = cfg.profile == "r3"
-    strap = r3 and bool(getattr(rep, "bulk_strap", False))         # round 6b bulk / rail switches (config.Repr)
-    sub3 = r3 and bool(getattr(rep, "bjt_sub3", False))
-    if sub3 and planned:
-        # node 0 is a planned rail only when a drawn pin carries it: a default BJT substrate is not drawn, and a
-        # planned '0' that no glyph shows would make the implied bulk of every NMOS ambiguous (ag_378: VSS and 0)
-        from .railspec import implicit_pin
-        carried = {n for d in c.devices for r, n in d.pins.items() if not implicit_pin(d, r, c.interface)}
-        planned = {n: k for n, k in planned.items() if n in carried}
-    bulk_def = {}
-    if r3 and getattr(rep, "bulk_default", False) and planned:
-        # round 6b (bulk audit, SC filters: vss and agnd are both drawn ground rails, so no NMOS could imply its bulk
-        # and every switch carried a vss bulk stub): when several rails of a polarity's class are drawn and EVERY
-        # device of that polarity has its bulk on one of them, that rail is the polarity's declared bulk default -
-        # shown by a visible 'nmos bulk = N' cell that the verifier reads (railspec.parse_bulk_default)
-        from .binding import implied_bulk
-        for k_, want in (("nmos", "low"), ("pmos", "high")):
-            bs = {d.pins.get("b") for d in c.devices if d.kind == k_}
-            b_ = next(iter(bs)) if len(bs) == 1 else None
-            if b_ is None or implied_bulk(k_, planned) is not None or planned.get(b_) != want or \
-                    (on_pins is not None and b_ not in on_pins):
-                continue
-            bulk_def[k_] = b_
-            from .railspec import bulk_default_text
-            rs.legend.append(bulk_default_text(k_, b_))
+    # round 6b bulk / rail switches (config.Repr): the one bulk policy of the engine and the baselines (bulk_policy:
+    # planned rails with node 0 dropped when undrawn, strap, BJT substrate, declared bulk default + its visible line)
+    bp = bulk_policy(c, cfg, rs.planned(c, rail_labels), rep=rep)
+    planned, on_pins, strap, sub3, bulk_def = bp.planned, bp.on_pins, bp.strap, bp.sub3, bp.default
+    rs.legend.extend(bp.legend)
     texts = {d.name: _device_text(d, c, cfg, plan) for d in c.devices if d.pins}
     if cfg.text_policy == "dl":                     # pitch rung: the base pitch fits the device text (I1 §4.9)
         tpx, tpy = text_pitch(texts.values(), floor=(px_, py_))
