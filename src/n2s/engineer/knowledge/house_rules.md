@@ -103,10 +103,13 @@ No test-set drawing was used to write them.
 - R7.1 No overlapping symbols, no text on wires or symbols, no wire through a symbol body, no two wires overlapping
   on one line.
 - R7.2 Minimize crossings and bends.
-  - Leave an empty column between the two halves of a differential core, and next to a device whose gate wire must
-    pass.
+  - Leave an empty column between the two halves of a differential core only when cross-coupling or gate wires must
+    pass between the halves, and next to a device whose gate wire must pass. A simple mirror whose gates or bases
+    join on one bar has adjacent halves.
   - Keep devices that share a net adjacent.
-- R7.3 Keep the drawing compact: no empty rows or columns except deliberate routing gaps.
+- R7.3 Keep the drawing compact: no empty rows or columns except deliberate routing gaps, and no empty quadrant: a
+  block placed below another spans the same columns or sits beside it (checked: the largest empty region and the
+  aspect ratio). Prefer more rows over more than about 12 columns.
 
 ## R8 Blocks and abstraction
 
@@ -117,7 +120,8 @@ No test-set drawing was used to write them.
 - R8.3 Switches and capacitors of a switched-capacitor branch lie in the signal path, between the nodes they connect.
   The sampling capacitor is horizontal (`orient: "h"`) in the path, and so are the series switches
   (`"symbol": "switch", "orient": "h"`): input switch, capacitor, transfer switch on ONE row. Switches to the
-  common-mode/ground hang vertically from the path nodes (switch glyph without `orient`).
+  common-mode/ground hang vertically from the path nodes (switch glyph without `orient`), inward - into an existing
+  row on the side of the core - not into a new outermost row.
 - R8.4 A MOS transistor used as a clocked switch is drawn as a switch glyph (`"symbol": "switch"`). This applies when
   its gate is a clock or phase net and its channel joins two signal or common-mode nodes. Its phase name is the
   label at its gate.

@@ -268,6 +268,7 @@ def _text_lines(inst) -> list:
 CELL_PORT_SPELLING = {}     # cell -> {canonical port: source spelling} (n2s.engineer.design, children first)
 
 
+CODE_CHAR_W = 7.5           # xschem monospace code text (~6.9 units per character measured), with a margin
 PIN_NAME_SIZE = 0.2
 
 
@@ -646,21 +647,42 @@ class HouseWriter:
         tb = _directive_lines(self.c)
         if not (card or tb):
             return
-        x0, y0, x1, y1 = self.sch.bounds() if self.sch.insts else (0, 0, 0, 0)
-        legend_bottom = max([i.y + i.sym.h for i in self.sch.insts.values() if i.role in ("legend", "directives")]
-                            or [y1])
-        y = max(y1, legend_bottom) + 30
-        if card:
+        # round 6b (dev audit: an empty band under the telescopic OTAs held only the cards): the code blocks sit beside
+        # the visible legend, or right under it, measured without the hidden 'directives' cell they replace
+        xs, ys = [], []
+        for i in self.sch.insts.values():
+            if i.role == "directives":
+                continue
+            b = i.bbox()
+            xs += [b[0], b[2]]
+            ys += [b[1], b[3]]
+        for w in self.sch.wires:
+            for px, py in w.pts:
+                xs.append(px)
+                ys.append(py)
+        x0, x1, y1 = (min(xs), max(xs), max(ys)) if xs else (0, 0, 0)
+        legend = [i for i in self.sch.insts.values() if i.role == "legend"]
+        shown = {xi.ref for xi in self.doc.insts if xi.role == "note"}
+        lg = next((i for i in legend if i.id in shown), None)
+        blocks = [(nm_, ls) for nm_, ls in (("n2s_cards", card), ("n2s_testbench", tb)) if ls]
+        side = False
+        if lg is not None:
+            bx = lg.x + lg.sym.w + 40
+            need = sum(CODE_CHAR_W * max(len(t) for t in ls) + 40 for _, ls in blocks)
+            if bx + need <= max(x1, lg.x + lg.sym.w):
+                x, y, side = bx, lg.y, True
+            else:
+                x, y = x0, lg.y + lg.sym.h + 20
+        else:
+            x, y = x0, y1 + 30
+        for nm_, ls in blocks:
             self._need("n2s_code.sym", CODE_SYM)
-            self.doc.insts.append(XInst("n2s_code.sym", x0, y, 0, 0,
-                                        {"name": "n2s_cards", "only_toplevel": "false", "value": "\n".join(card)},
-                                        "code"))
-            y += 40 + 20 * len(card)
-        if tb:
-            self._need("n2s_code.sym", CODE_SYM)
-            self.doc.insts.append(XInst("n2s_code.sym", x0, y, 0, 0,
-                                        {"name": "n2s_testbench", "only_toplevel": "false", "value": "\n".join(tb)},
-                                        "code"))
+            self.doc.insts.append(XInst("n2s_code.sym", x, y, 0, 0,
+                                        {"name": nm_, "only_toplevel": "false", "value": "\n".join(ls)}, "code"))
+            if side:
+                x += CODE_CHAR_W * max(len(t) for t in ls) + 40
+            else:
+                y += 40 + 20 * len(ls)
 
     def sidecar(self) -> dict:
         c = self.c

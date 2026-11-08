@@ -40,6 +40,9 @@ def _seg_box_hit(a, b, box, pad=0.0):
     return False
 
 
+ASPECT_MAX = 2.5        # house rule R8.5
+EMPTY_MIN = (320.0, 280.0)   # R7.3: an empty region at least two slot pitches in both directions ...
+EMPTY_FRAC = 0.10            # ... and at least this share of the sheet
 NEAR_LABEL = 150.0      # R6.6: label pieces of one net on devices closer than this should be one wire
 TEXT_CLEAR = 3.0        # units of white between device text and any line (1 unit half-stroke + 2 of white)
 
@@ -72,6 +75,42 @@ def _seg_box_dist(a, b, box) -> float:
         t = 0.0 if L2 < 1e-12 else max(0.0, min(1.0, ((px - x1) * dx + (py - y1) * dy) / L2))
         return math.hypot(px - (x1 + t * dx), py - (y1 + t * dy))
     return min(pb(x1, y1), pb(x2, y2), ps(bx0, by0), ps(bx1, by0), ps(bx0, by1), ps(bx1, by1))
+
+
+def _largest_empty(boxes, cell=20.0, margin=10.0):
+    """(x, y, w, h) of the largest axis-aligned empty rectangle among the boxes (occupancy grid at `cell`, each box
+    grown by `margin`; histogram method)."""
+    X0, Y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
+    X1, Y1 = max(b[2] for b in boxes), max(b[3] for b in boxes)
+    nx, ny = int((X1 - X0) // cell) + 1, int((Y1 - Y0) // cell) + 1
+    if nx * ny > 400000:                    # a pathological extent: skip
+        return None
+    occ = [bytearray(nx) for _ in range(ny)]
+    for b in boxes:
+        cx0, cx1 = max(0, int((b[0] - margin - X0) // cell)), min(nx - 1, int((b[2] + margin - X0) // cell))
+        cy0, cy1 = max(0, int((b[1] - margin - Y0) // cell)), min(ny - 1, int((b[3] + margin - Y0) // cell))
+        for cy in range(cy0, cy1 + 1):
+            occ[cy][cx0:cx1 + 1] = b"\x01" * (cx1 - cx0 + 1)
+    h = [0] * nx
+    best = (0, None)
+    for y in range(ny):
+        row = occ[y]
+        for x in range(nx):
+            h[x] = 0 if row[x] else h[x] + 1
+        st = []
+        for x in range(nx + 1):
+            cur = h[x] if x < nx else 0
+            start = x
+            while st and st[-1][1] >= cur:
+                s0, hh = st.pop()
+                if hh * (x - s0) > best[0]:
+                    best = (hh * (x - s0), (s0, y - hh + 1, x - 1, y))
+                start = s0
+            st.append((start, cur))
+    if best[1] is None:
+        return None
+    s0, ys, xe, ye = best[1]
+    return (X0 + s0 * cell, Y0 + ys * cell, (xe - s0 + 1) * cell, (ye - ys + 1) * cell)
 
 
 def _box_overlap(a, b, pad=0.0):
@@ -161,7 +200,8 @@ def _on_seg(p, a, b):
 
 CHECKER_VERSION = "v3"          # round 6b: v2 = R7 once per (owner, other) pair, axis-aware R3, L1/L3/L4 checked;
                                 # v3 = R2 outer contour (blocked / bay / mixed / parked), device-text clearance,
-                                #      R6 label islands / needless labels, R6 forward nets driven by any channel pin
+                                #      R6 label islands / needless labels, R6 forward nets driven by any channel pin,
+                                #      R7.3 extent of everything visible, empty region, aspect > 2.5 (warn + cost)
 
 LABEL_SYMS = ("n2s_lab",)
 RAIL_SYMS = ("n2s_vdd", "n2s_gnd", "n2s_vneg")
@@ -642,19 +682,32 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
                     "keep the stack vertical")
 
     # ---------------------------------------------------------------- R8 compactness and metrics
-    allx, ally = [], []
-    for w in doc.wires:
-        allx += [w.x1, w.x2]
-        ally += [w.y1, w.y2]
-    for b in body.values():
-        allx += [b[0], b[2]]
-        ally += [b[1], b[3]]
+    # round 6b (checker v3, dev audit: footers, parked pins and texts cost nothing): the extent of EVERYTHING visible
+    vis = [(w.x1 if w.x1 < w.x2 else w.x2, min(w.y1, w.y2), max(w.x1, w.x2), max(w.y1, w.y2)) for w in doc.wires]
+    for i in insts:
+        try:
+            b = i.bbox()
+            if b and b[2] >= b[0]:
+                vis.append(b)
+        except Exception:  # noqa: BLE001 - an instance without geometry
+            pass
+        for lines, x, y, al, size, pr in text_items(i):
+            vis.append(text_box(lines, x, y, al, size))
+    allx = [v for b in vis for v in (b[0], b[2])]
+    ally = [v for b in vis for v in (b[1], b[3])]
     W = (max(allx) - min(allx)) if allx else 0
     H = (max(ally) - min(ally)) if ally else 0
     aspect = (max(W, H) / max(1.0, min(W, H))) if W and H else 1.0
-    # compactness is house rule R7.3 (the house rules' R8 is blocks and abstraction; round 6 reported it as 'R8')
-    if aspect > 3.2:
-        add("R7", "info", [], f"(R7.3/R8.5) drawing aspect ratio {aspect:.1f}:1 is unusually elongated")
+    # compactness is house rule R7.3 (the house rules' R8 is blocks and abstraction; round 6 reported it as 'R8');
+    # v3: the aspect above about 2.5:1 (R8.5) is a warning and costs, and the largest empty region is reported
+    if aspect > ASPECT_MAX:
+        add("R7", "warn", [], f"(R7.3/R8.5) drawing aspect ratio {aspect:.1f}:1 is elongated (keep it below about "
+            f"{ASPECT_MAX:g}:1: stack blocks instead of stringing them along one row)", kind="aspect")
+    er = _largest_empty(vis) if vis else None
+    if er and er[2] >= EMPTY_MIN[0] and er[3] >= EMPTY_MIN[1] and er[2] * er[3] >= EMPTY_FRAC * max(1.0, W * H):
+        add("R7", "warn", [], f"(R7.3) large empty region {er[2]:.0f}x{er[3]:.0f} at ({er[0]:.0f},{er[1]:.0f}), "
+            f"{100 * er[2] * er[3] / max(1.0, W * H):.0f}% of the sheet: move a block into it or close the gap",
+            kind="empty_region")
     area_per_dev = (W * H) / max(1, len(body))
     if area_per_dev > 60000:
         add("R7", "info", [], f"(R7.3) sparse drawing: {area_per_dev / 1000:.0f}k units^2 per device")
@@ -678,8 +731,9 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
                            for r in ("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "L1", "L3", "L4")}}
     # round 6b: sparseness costs (R8): 0.3 per 10k units^2 per device above 30k (a dense hand drawing is ~20-30k);
     # round 6 had only a 1e-6 tie-breaker, so a drawing twice as sparse scored the same
+    # v3: a small continuous area term below 30k as well (exact ties at small sizes are broken by area), and the aspect
     score = 10 * n_err + 2 * n_warn + len(X) + 0.05 * bends + 0.3 * sum(lab_nets.values()) + \
-        0.3 * max(0.0, area_per_dev / 10000 - 3)
+        0.05 * area_per_dev / 10000 + 0.3 * max(0.0, area_per_dev / 10000 - 3) + max(0.0, aspect - ASPECT_MAX)
     metrics["score"] = round(score, 3)
     return {"findings": F, "metrics": metrics, "score": round(score, 3)}
 
