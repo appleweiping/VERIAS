@@ -17,6 +17,8 @@ Round 3 (WP-F; I5 §5.4.7, I2 §3.3, I6 §4.13). Every addition is off unless th
     'x!'); `base_net` returns the net of either form, so a net named 'vdd!' or 'k#2' is never cut;
   * `regions` (I6 §4.13 region cost): {'cell_block': {cell: block}, 'net_block': {net: block}, 'weight': w} charges
     `w` per step through the interior of a container the net does not belong to.
+Round 6b: `hpen` {cell: {net | '*'}} charges `hpen_cost` per horizontal step of those nets through those cells (the
+bulk-exit lanes of realize: a bulk wire leaves its pin by a short stub and turns off the gate line); cost only.
 """
 from __future__ import annotations
 
@@ -67,7 +69,7 @@ def base_net(key) -> str:
 
 class Router:
     def __init__(self, bounds, blocked, bend_cost=4.0, cross_cost=10.0, near_cost=0.6, par_cost=0.8, reserved=None,
-                 junction_rules=True, regions=None):
+                 junction_rules=True, regions=None, hpen=None, hpen_cost=6.0):
         self.x0, self.y0, self.x1, self.y1 = bounds        # grid-unit bounds (inclusive)
         self.blocked = blocked                              # set of cells
         self.reserved = reserved or {}                      # cell -> base net allowed to use it (pin exits)
@@ -83,6 +85,10 @@ class Router:
         self.cell_block = regions.get("cell_block") or {}  # cell -> container (block) id
         self.net_block = regions.get("net_block") or {}    # base net -> block id (absent = root-level net)
         self.region_w = float(regions.get("weight", 0.0)) if self.cell_block else 0.0
+        # round 6b bulk exit (realize, representation.bulk_exit): cell -> nets ('*' = every net) that pay hpen_cost
+        # per HORIZONTAL step there - the lane continuing a 4-terminal MOS's gate line beyond its bulk pin's stub
+        self.hpen = hpen or {}
+        self.hpen_cost = float(hpen_cost)
         self.near = set()
         for (cx, cy) in blocked:
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
@@ -188,6 +194,10 @@ class Router:
                     step += self.par_cost
                 if self.hist:
                     step += self.hist.get(nxt, 0.0)
+                if self.hpen and AXIS[nd] == "H":
+                    who = self.hpen.get(nxt)
+                    if who and ("*" in who or base_net(net) in who):
+                        step += self.hpen_cost
                 if self.region_w:
                     blk = self.cell_block.get(nxt)
                     if blk is not None and blk != self.net_block.get(base_net(net)):

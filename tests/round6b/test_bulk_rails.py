@@ -236,3 +236,53 @@ def test_bulk_only_net_is_named_at_its_bulk_pins(tmp_path):
     finally:
         CK._bulk_only = orig
     assert charged["score"] - rev["score"] >= 0.3 * 2 - 1e-9        # two label pieces of nb were charged
+
+
+# ------------------------------------------------------------------------------------------------ 4 bulk exit
+BEXIT = ["VDD VSS INP INN OUTP OUTN BIAS", "R1 VDD OUTP resistor", "R2 VDD OUTN resistor",
+         "M1 OUTP INP t nb nmos4", "M2 OUTN INN t nb nmos4", "M3 t BIAS VSS VSS nmos4", "M4 nb BIAS VSS VSS nmos4"]
+BEXIT_PLAN = {"devices": {"R1": {"col": 0, "row": 0}, "R2": {"col": 3, "row": 0}, "M4": {"col": 1, "row": 0},
+                          "M1": {"col": 0, "row": 1, "gate": "left"}, "M2": {"col": 3, "row": 1, "gate": "right"},
+                          "M3": {"col": 1, "row": 2}},
+              "pairs": [["M1", "M2"], ["R1", "R2"]], "ports": {"INP": "left", "INN": "right"}}
+
+
+def _bulk_runs(sch, stub=20):
+    """Length of the horizontal wire chain leaving each drawn side bulk pin away from its gate (engine drawing)."""
+    hs = {}
+    for w in sch.wires:
+        for a, b in zip(w.pts, w.pts[1:]):
+            if abs(a[1] - b[1]) < 1e-9 and abs(a[0] - b[0]) > 1e-9:
+                hs.setdefault(a[1], []).append(tuple(sorted((a[0], b[0]))))
+    out = {}
+    for i in sch.insts.values():
+        if i.role != "device" or "b" not in i.sym.pins or "g" not in i.sym.pins:
+            continue
+        (bx, by), (gx, gy) = i.pin_xy("b"), i.pin_xy("g")
+        if abs(by - gy) > 1e-9:
+            continue
+        cur, grown, d = bx, True, 1 if bx > gx else -1
+        while grown:
+            grown = False
+            for a, b in hs.get(by, []):
+                if d > 0 and abs(a - cur) < 1e-6 and b > cur or d < 0 and abs(b - cur) < 1e-6 and a < cur:
+                    cur, grown = (b if d > 0 else a), True
+        out[i.dev] = abs(cur - bx)
+    return out
+
+
+def test_bulk_wire_turns_off_the_gate_line(tmp_path):
+    """ag_1049 net43 / ag_642 M5: a bulk on another internal net was routed straight between the two facing bulk pins
+    of a mirrored pair, on the gate row, so the input lines seemed to run through the pair. The router now pays for
+    horizontal steps beyond a 2-cell stub on the bulk side of the gate row (cost only), so the bulk wire turns off."""
+    deck = _deck(tmp_path, "be", BEXIT)
+    eng = _engine(deck, "be")
+    d = eng._draw_variant(_plan(eng, BEXIT_PLAN), True, False)
+    assert d.verified and d.rung < 100
+    assert _syms(d)["M1"] == "nmos4" and _syms(d)["M2"] == "nmos4"
+    runs = _bulk_runs(d.sch)
+    assert runs["M1"] <= 20 and runs["M2"] <= 20, runs
+    off = _engine(deck, "be", bulk_exit=False)
+    d0 = off._draw_variant(_plan(off, BEXIT_PLAN), True, False)
+    assert d0.verified
+    assert max(_bulk_runs(d0.sch).values()) > 20                 # the round-6 router ran it along the gate row

@@ -554,6 +554,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     bulk_only = (bulk_only_nets(c) - label_nets - port_nets - set(rs.glyph_of)) \
         if r3 and getattr(rep, "bulk_labels", False) else set()
     rail_jobs = []
+    bulk_terms = []        # round 6b: routed (non-rail) bulk pins on a side of a 4-terminal MOS (bulk exit lanes)
     reserved = {}          # pin exit cells (2 deep) -> owning net; keeps pins reachable
     for d in drawn:
         inst = sch.insts[f"dev_{d.name}"]
@@ -570,6 +571,8 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
                 rail_jobs.append((t, net))
             else:
                 terms.setdefault(k_net(net), []).append(t)
+                if drole == "b" and inst.sym.name in MOS_4T and t.escape in ("L", "R"):
+                    bulk_terms.append((t, net))
 
     def avoid(net):
         """cells a new symbol/label for `net` must not cover"""
@@ -850,6 +853,11 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     bounds = (min(xs) - 8, min(ys) - 8, max(xs) + 8, max(ys) + 8)
     if "norrr" in cfg.abl and route_kw and "rrr_iters" in route_kw:
         route_kw = dict(route_kw, rrr_iters=0)        # round 2: N2S_ABL=norrr overrode every rrr_iters
+    if r3 and getattr(rep, "bulk_exit", False) and bulk_terms and rname in ("anchor", "anchor_rrr0", "blind0"):
+        lanes = _bulk_exit_lanes(bulk_terms, blocked)
+        if lanes:
+            route_kw = dict(route_kw or {}, hpen=lanes, hpen_cost=BULK_EXIT_COST)
+            sch.meta["bulk_exit"] = len(bulk_terms)
     ctx = {"route_kw": route_kw, "regions": regions}
     if rname not in ("anchor", "anchor_rrr0", "blind0"):
         ctx["insts"] = sch.insts
@@ -954,6 +962,31 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     if cfg.profile == "r3":
         _refine_device_text(sch)
     return sch
+
+
+# ============================================================================================ bulk exit
+BULK_EXIT_STUB = 2         # free horizontal cells beyond a bulk pin before the lane cost starts
+BULK_EXIT_BAND = 2         # rows above / below the pin row where the bulk's OWN net also pays (no parallel jog)
+BULK_EXIT_COST = 6.0       # per horizontal step in the lane (cost only: never blocks)
+
+
+def _bulk_exit_lanes(bulk_terms, blocked) -> dict:
+    """Round 6b (bulk audit, ag_1049 net43 / ag_642 M5): the bulk pin of a 4-terminal MOS sits on its gate row, so a
+    bulk wire that keeps going sideways continues the gate line through the transistor (VIN1 -> M22 -> M23 -> VIN2).
+    Lane = the cells beyond a BULK_EXIT_STUB-cell stub on the bulk side, up to the first blocked cell: on the pin row
+    every net pays (a wire there reads as the gate line), on the BULK_EXIT_BAND rows around it the bulk's own net pays
+    (else it jogs one row and runs parallel). {cell: {net | '*'}} for route.Router(hpen=...)."""
+    lanes = {}
+    for t, net in bulk_terms:
+        dx = 1 if t.escape == "R" else -1
+        x, y = t.cell
+        for j in range(-BULK_EXIT_BAND, BULK_EXIT_BAND + 1):
+            for k in range(BULK_EXIT_STUB + 1, 80):
+                cc = (x + dx * k, y + j)
+                if cc in blocked:
+                    break
+                lanes.setdefault(cc, set()).add("*" if j == 0 else base_net(net))
+    return lanes
 
 
 # ============================================================================================ routed / free rails
