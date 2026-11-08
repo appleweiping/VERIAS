@@ -296,3 +296,20 @@ def test_device_tied_to_one_rail_at_both_ends_is_drawn(tmp_path):
     eng = Engine(deck, "rail2")
     d = eng.draw_plan(validate({}, eng.c, rails=eng.rails))
     assert d.verified and d.rung < 100, (d.verified, d.rung)
+
+
+def test_bus_indexed_device_names_survive_the_engine_certificate(tmp_path):
+    """Found on the test split (RF mixer: Mxm44<1> .. Mxm44<8>): the device name entered the HTML label through a
+    placeholder, '<1>' read back as a tag, the names no longer bound and no candidate could be certified."""
+    from n2s.drawio import read_drawio, to_drawio
+    from n2s.engineer.engine import Engine
+    from n2s.engineer.plan import validate
+    from n2s.extract import extract
+    deck = tmp_path / "br.sp"
+    deck.write_text(".subckt br vdd vss in out\nMa<1> out in vss vss nmos w=1u l=1u\n"
+                    "Ma<2> out in vss vss nmos w=1u l=1u\nR1 vdd out 1k\n.ends br\n")
+    eng = Engine(deck, "br")
+    d = eng.draw_plan(validate({}, eng.c, rails=eng.rails))
+    assert d.verified and d.rung == 0, (d.verified, d.rung)
+    ext, _ = extract(read_drawio(to_drawio(d.sch)))
+    assert {"Ma<1>", "Ma<2>"} <= {x.name for x in ext.devices}

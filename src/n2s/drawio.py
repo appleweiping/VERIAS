@@ -254,6 +254,10 @@ def _device_label(inst: Inst) -> tuple:
 
     def ph(key):
         nm = attr_name(key)
+        # round 6: a value with HTML-special characters ('Mxm44<1>', a bus-indexed name) is written literally (escaped):
+        # substituted into the HTML label, '<1>' would read back as a tag and the name would lose its index
+        if re.search(r"[<>&]", str(a.get(key, ""))):
+            return None
         return f"%{nm}%" if _PH_NAME_RE.match(nm) else None
 
     out = []

@@ -165,3 +165,11 @@ python scripts/r6_make_ppt.py --before runs/r6_main:rules --after runs/r6_main:p
   places its own rails. Those 4 test pairs are re-run in every engine arm; their CPU arms (rules, rules_fix,
   rules_x2) are run alone after the chain (they hit the time limit under contention). Test:
   `test_device_tied_to_one_rail_at_both_ends_is_drawn` (needed the all-label fallback before).
+- 2026-11-08 (test run, engine certificate): even with the same-rail fix the RF mixer did not certify. Its device
+  names are bus-indexed (Mxm44<1> .. Mxm44<8>, Rxr1<k>, Rxr5<k>); the draw.io writer put names into the HTML label
+  through a %n2s_name% placeholder, '<1>' read back as a tag, the names no longer bound in the name-bound
+  certificate and no candidate or rung could ever be certified (this also explains the rules search exhausting its
+  time on this pair). Fields with HTML-special characters are now written literally (escaped). Only this deck has
+  such names. Test: `test_bus_indexed_device_names_survive_the_engine_certificate`. (Debugging note: n2s.graph
+  `equivalent` switches to the round-2 anonymous isomorphism when called from `__main__`, so ad-hoc checks from a
+  script can disagree with the engine's certificate.)
