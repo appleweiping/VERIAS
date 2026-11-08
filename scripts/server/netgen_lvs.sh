@@ -19,7 +19,10 @@ FINAL=$(sed -n '/^Final result/,$p' "$R.txt")
 # netgen < 1.5.2xx (e.g. Ubuntu's 1.5.133) has no "Final result" block: use the top cell's comparison, which is the
 # last one in the report (from its last "Contents of circuit 1" header on)
 [ -n "$FINAL" ] || FINAL=$(awk '/^Contents of circuit 1/{buf=""} {buf=buf $0 "\n"} END{printf "%s", buf}' "$R.txt")
-if echo "$FINAL" | grep -q 'failed pin matching'; then echo PIN_MISMATCH; exit 1
+# round 6: Netgen 1.5.133 matches the circuits but only marks renamed / missing pins in the pin tables
+# ('**Mismatch**', '(no matching pin)'); any of them in the report is a pin mismatch
+if echo "$FINAL" | grep -q 'failed pin matching' || grep -q -E '\*\*Mismatch\*\*|\(no matching pin\)' "$R.txt"; then
+  echo PIN_MISMATCH; exit 1
 elif echo "$FINAL" | grep -q -E 'do not match|Netlists do not match|Circuits do not match'; then echo MISMATCH; exit 1
 elif echo "$FINAL" | grep -q -E 'Circuits match|Netlists match'; then
   if echo "$FINAL" | grep -q -E 'Property errors were found|property errors|Property error'; then echo MATCH_PROPERTY_ERRORS; exit 1; fi

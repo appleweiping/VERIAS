@@ -155,11 +155,28 @@ def geometry_text(sch_path, limit: int = 400) -> str:
     return "\n".join(L[:limit])
 
 
+RETRY_WAIT = (10, 40)          # seconds before the 2nd and 3rd attempt of a failed model call (transient errors)
+
+
 def _call(s, client, req, kind):
     t0 = time.perf_counter()
-    r = client.complete(req)
+    attempts = 0
+    for wait in (0,) + RETRY_WAIT:
+        if wait:
+            time.sleep(wait)
+        attempts += 1
+        try:
+            r = client.complete(req)
+        except Exception as e:  # noqa: BLE001 - a provider error is a failed call, never a crashed job
+            from ..model.base import ModelResponse
+            r = ModelResponse("", "?", getattr(req, "model", "") or "", error=f"{type(e).__name__}: {str(e)[:300]}")
+        if r.ok:
+            break
     rec = {"kind": kind, "tag": req.tag, "ok": r.ok, "error": r.error, "usage": r.usage, "cost_usd": r.cost_usd,
-           "latency_s": round(r.latency_s, 2), "cached": r.cached, "wall_s": round(time.perf_counter() - t0, 2)}
+           "latency_s": round(r.latency_s, 2), "cached": r.cached, "wall_s": round(time.perf_counter() - t0, 2),
+           "attempts": attempts,
+           "model_served": sorted(((r.raw or {}).get("modelUsage") or {}).keys()) or getattr(r, "model", None),
+           "permission_denials": len((r.raw or {}).get("permission_denials") or [])}
     s.model_calls.append(rec)
     k = len(s.model_calls)
     cd = s.out / "model"
@@ -235,8 +252,10 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
         raise ValueError(f"arm {a.name} needs a model client")
     s = Session(deck, out_dir, cid, a.name, seed=seed, engine=engine, workdir=workdir, c_ref=c_ref, cell=cell)
     sysp = system_prompt(rules=a.rules, tcl=a.tcl)
+    sysp_plan = system_prompt(rules=a.rules, tcl=False)     # the first plan never depends on the editor-script option
     rails = s.facts.get("supply", []) + s.facts.get("ground", [])
     understanding = None
+    model_failed = None
     cur_plan = None
     draft0 = None
     try:
@@ -247,13 +266,14 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
                 v = s.from_draft(draft0, "rules", plan=cur_plan)
                 log(f"[{s.cid}/{a.name}] rules: ok={v.electrical_ok} score={v.score}")
         if a.start == "model":
-            req = ModelRequest(system=sysp, messages=[Message("user", plan_request(
+            req = ModelRequest(system=sysp_plan, messages=[Message("user", plan_request(
                 s.cid, s.brief_text, draft_grid=grid_text(cur_plan, s.eng.c) if (a.draft_hint and cur_plan) else None,
-                with_brief=a.brief, netlist_text=s.netlist_text))], tag=f"plan:{s.cid}:{a.name}")
+                with_brief=a.brief, netlist_text=s.netlist_text, rules=a.rules))], tag=f"plan:{s.cid}:{a.name}")
             r = _call(s, client, req, "plan")
             if not r.ok or not isinstance((r.data or {}).get("plan"), dict):
                 log(f"[{s.cid}/{a.name}] plan call failed: {r.error}")
                 s.events.append({"plan_failed": r.error})
+                model_failed = f"plan call failed: {r.error or 'no plan in the reply'}"   # reported, never hidden
                 draft0 = draft0 or s.eng.rules_draft()
                 cur_plan = _plan_of_draft(draft0)
                 v = s.from_draft(draft0, "rules_fallback", plan=cur_plan)
@@ -276,29 +296,46 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
             log(f"[{s.cid}/{a.name}] elk: ok={v.electrical_ok} score={v.score}")
             return s.finalize(a.selection, extra={"arm_cfg": a.__dict__})
         if a.start == "direct":
-            from .prompts import system_prompt as _sp
-            dsys = _sp(rules=a.rules, tcl=False).replace(
-                "You decide the FLOOR\nPLAN", "You decide the FLOOR PLAN") + "\n\n" + DIRECT_HELP.format(lib=_direct_lib())
-            dsys = dsys.replace("Always answer with ONE JSON object and nothing after it.", "") + \
-                "\nIn this configuration there is NO placement/routing engine: you draw the complete schematic " \
-                "yourself in the drawing format; the editor builds exactly what you give. Always answer with ONE JSON " \
-                "object and nothing after it."
-            sysp = dsys
-            txt = (f"# Task: draw the schematic of cell `{s.cid}`\n\n{s.brief_text if a.brief else s.netlist_text}\n\n"
+            from .prompts import direct_system_prompt
+            sysp = direct_system_prompt(DIRECT_HELP.format(lib=_direct_lib()), rules=a.rules)
+            circuit = s.brief_text if a.brief else ("## Input netlist\n```\n" + s.netlist_text.strip() + "\n```")
+            txt = (f"# Task: draw the schematic of cell `{s.cid}`\n\n{circuit}\n\n"
                    'Answer: {"understanding": {...}, "drawing": {...drawing format...}}')
             req = ModelRequest(system=sysp, messages=[Message("user", txt)], tag=f"direct:{s.cid}:{a.name}")
             r = _call(s, client, req, "direct")
             obj = (r.data or {}).get("drawing") if r.ok else None
-            v = s.from_draft(_direct_draft(obj, s.eng.c), "direct", plan=None, present=False)
-            log(f"[{s.cid}/{a.name}] direct: ok={v.electrical_ok} score={v.score}")
-            cur = v
+            if not r.ok:
+                model_failed = f"direct call failed: {r.error}"
+
+            def _draw(o, tag):
+                try:
+                    return s.from_draft(_direct_draft(o, s.eng.c), tag, plan=None, present=False)
+                except Exception as e:  # noqa: BLE001 - a malformed drawing is a failed version, not a crashed job
+                    return s._record(tag, "direct", build={"ok": False, "error": f"malformed drawing: "
+                                                                                f"{type(e).__name__}: {str(e)[:300]}"})
+            cur = _draw(obj, "direct")
+            good_obj = obj if cur.png.exists() else None
+            log(f"[{s.cid}/{a.name}] direct: ok={cur.electrical_ok} score={cur.score}")
             for k in range(1, a.rounds + 1):
                 from .checks import findings_text
+                note = ""
+                if not cur.png.exists():
+                    good = [x for x in s.versions if x.png.exists()]
+                    if not good:
+                        break
+                    note = (f"\n\n## Note\nYour last drawing ({cur.tag}) could not be built: "
+                            f"{(cur.error or 'build failed')[:300]}. The drawing shown is the last one that was built "
+                            f"(v{good[-1].idx}).")
+                    cur, obj = good[-1], good_obj
                 issues = "; ".join(((cur.lvs or {}).get("name_bound") or {}).get("issues", [])[:15])
-                txt = (f"# Review round {k} of {a.rounds}: cell `{s.cid}`\nThe image is your drawing as saved by xschem."
-                       f"\n\n## Electrical check\n{cur.lvs.get('summary', cur.error)}\n{issues}\n\n## House-rule checks"
-                       f"\n{findings_text(cur.review) if cur.review else ''}\n\n## Your current drawing (JSON)\n```json\n"
-                       f"{json.dumps(obj)[:60000]}\n```\nFix every electrical error first, then readability. Answer: "
+                ref = (("## Circuit (for reference)\n" + s.brief_text) if a.brief else
+                       ("## Input netlist (for reference)\n```\n" + s.netlist_text.strip() + "\n```")) if k == 1 else ""
+                txt = (f"# Review round {k} of {a.rounds}: cell `{s.cid}`\n\n{ref}\n\nThe image is your drawing as "
+                       f"saved by xschem.{note}\n\n## Electrical check\n{cur.lvs.get('summary', cur.error)}\n{issues}"
+                       + (f"\n\n## House-rule checks\n{findings_text(cur.review) if cur.review else ''}" if a.rules
+                          else "") +
+                       f"\n\n## Your current drawing (JSON)\n```json\n{json.dumps(obj)[:60000]}\n```\nFix every "
+                       "electrical error first, then readability. Answer: "
                        '{"problems": [str], "action": "revise"|"accept", "drawing": {...} or null}')
                 req = ModelRequest(system=sysp, messages=[Message("user", txt, images=[str(cur.png)] if cur.png.exists()
                                                                   else [])], tag=f"directrev{k}:{s.cid}:{a.name}")
@@ -306,12 +343,22 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
                 if not r.ok or (r.data or {}).get("action") == "accept" or not isinstance((r.data or {}).get("drawing"), dict):
                     break
                 obj = r.data["drawing"]
-                cur = s.from_draft(_direct_draft(obj, s.eng.c), f"drev{k}", plan=None, present=False)
+                cur = _draw(obj, f"drev{k}")
+                if cur.png.exists():
+                    good_obj = obj
                 log(f"[{s.cid}/{a.name}] direct review {k}: ok={cur.electrical_ok} score={cur.score}")
-            rec = s.finalize(a.selection, extra={"arm_cfg": a.__dict__})
+            rec = s.finalize(a.selection, extra={"arm_cfg": a.__dict__, "model_failed": model_failed})
             return rec
         cur = s.versions[-1]
+        note = ""
         for k in range(1, a.rounds + 1):
+            if not cur.png.exists():                # the last revision / edit could not be built: continue from the
+                good = [x for x in s.versions if x.png.exists()]    # last drawing that was, and say so
+                if not good:
+                    break
+                note = (f"Your last action ({cur.tag}) could not be built: {(cur.error or 'build failed')[:300]}. "
+                        f"The drawing shown is the last one that was built (v{good[-1].idx}).")
+                cur = good[-1]
             if a.reviewer == "autofix":
                 newp, acts = autofix(cur.plan or cur_plan, cur, s.facts, s.eng.c)
                 if not acts:
@@ -326,12 +373,18 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
             hist = [f"v{x.idx} {x.tag}: score {x.score}, electrical {'exact' if x.electrical_ok else 'FAIL'}"
                     for x in s.versions]
             p = cur.plan or cur_plan
+            ref = ""
+            if k == 1:                              # the circuit once, in the form this arm's plan request had it
+                ref = ("## Circuit (for reference)\n" + s.brief_text) if a.brief else \
+                    ("## Input netlist (for reference)\n```\n" + s.netlist_text.strip() + "\n```")
             txt = review_request(s.cid, k, a.rounds, cur.lvs.get("summary", "?"), findings_text(cur.review)
                                  if cur.review else cur.error, grid_text(p, s.eng.c), p.to_json(), cur.fidelity,
                                  hist, image=a.image, tcl=a.tcl,
                                  geometry=geometry_text(cur.sch) if a.tcl else "",
-                                 brief_text=("## Circuit (for reference)\n" + s.brief_text) if k == 1 else "")
-            req = ModelRequest(system=sysp, messages=[Message("user", txt, images=[str(cur.png)] if a.image else [])],
+                                 brief_text=ref, rules=a.rules, note=note)
+            note = ""
+            req = ModelRequest(system=sysp, messages=[Message("user", txt, images=[str(cur.png)]
+                                                              if a.image and cur.png.exists() else [])],
                                tag=f"review{k}:{s.cid}:{a.name}")
             r = _call(s, client, req, f"review{k}")
             if not r.ok:
@@ -352,7 +405,8 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
                 log(f"[{s.cid}/{a.name}] review {k}: unusable action {act!r}")
                 break
             log(f"[{s.cid}/{a.name}] review {k}: {act} ok={cur.electrical_ok} score={cur.score}")
-        rec = s.finalize(a.selection, extra={"arm_cfg": a.__dict__, "understanding": understanding})
+        rec = s.finalize(a.selection, extra={"arm_cfg": a.__dict__, "understanding": understanding,
+                                             "model_failed": model_failed})
     finally:
         s.close()
     return rec

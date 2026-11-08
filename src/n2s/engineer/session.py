@@ -117,9 +117,17 @@ class Session:
         vd = self.out / "steps" / f"{idx:03d}_{tag}"
         vd.mkdir(parents=True, exist_ok=True)
         if build is not None and not build.get("ok"):
-            v = Version(idx, tag, vd, self.ed.sch, vd / "drawing.png", "", False, {"summary": "build failed"}, {},
-                        plan, fidelity or {}, origin, parent, time.perf_counter() - (t0 or time.perf_counter()),
-                        error=build.get("error", "xschem build failed"))
+            # nothing was saved: the version has no drawing (sch/png do not exist), and the editor file is put back
+            # to the last version that was built, so the next edit or review starts from a real drawing
+            good = [x for x in self.versions if x.sch.exists() and x.sch != self.ed.sch]
+            if good:
+                shutil.copy2(good[-1].sch, self.ed.sch)
+            for stale in (vd / f"{self.cell}.sch", vd / "drawing.png", vd / "drawing.svg", vd / "xschem_netlist.spice"):
+                if stale.exists():                 # left by an earlier attempt of the same job
+                    stale.unlink()
+            v = Version(idx, tag, vd, vd / f"{self.cell}.sch", vd / "drawing.png", "", False,
+                        {"summary": "build failed"}, {}, plan, fidelity or {}, origin, parent,
+                        time.perf_counter() - (t0 or time.perf_counter()), error=build.get("error", "xschem build failed"))
             self._save(v)
             return v
         reo = self.ed.reopen_check()
@@ -178,7 +186,7 @@ class Session:
     def from_tcl(self, tcl: str, tag: str, base: Version | None = None) -> Version:
         """Run an editor script on a version's saved drawing (default: the current one)."""
         t0 = time.perf_counter()
-        if base is not None and base.sch.exists():
+        if base is not None and base.sch.exists() and base.sch.resolve() != self.ed.sch.resolve():
             shutil.copy2(base.sch, self.ed.sch)
         parent = base.idx if base is not None else (self.versions[-1].idx if self.versions else None)
         r = self.ed.apply(tcl, tag=f"edit_{tag}")

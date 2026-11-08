@@ -26,7 +26,8 @@ PERMUTE = {"nmos": ("d", "s"), "pmos": ("d", "s"), "res": ("p", "n"), "cap": ("p
 def _num(v):
     from ..spice.numbers import parse_number
     try:
-        return float(parse_number(str(v)))
+        x = parse_number(str(v).strip(), "ngspice")
+        return float(x) if x is not None else str(v).strip().lower()
     except Exception:  # noqa: BLE001
         return str(v).strip().lower()
 
@@ -144,19 +145,37 @@ def compare(c_src, c_x, name_map=None) -> dict:
     extra = sorted(k for k in xs if k not in names)
     if extra:
         issues.append(f"extra devices in the drawing: {extra[:6]}")
-    xports = [p.lower() for p in (c_x.ports or [])]
-    for p in [getattr(p, "name", p) for p in (getattr(getattr(c_src, "interface", None), "ports", None) or [])] or \
-            list(c_src.ports or []):
+    from ..netlist import _GROUND_ALIASES
+    galias = {"0"} | {g for v in _GROUND_ALIASES.values() for g in v}
+    fold = (lambda x: "0" if x.lower() in galias else x.lower())     # pins folded as the parser folds their nets
+    xpins = {fold(p): p.lower() for p in (c_x.ports or [])}
+    xports = list(xpins)
+    sports = [getattr(p, "name", p) for p in (getattr(getattr(c_src, "interface", None), "ports", None) or [])] or \
+        list(c_src.ports or [])
+    spelled = {k.lower(): v for k, v in (getattr(c_src, "port_spelling", None) or {}).items()}
+    image = set()
+    for p in sports:
         k = p.lower()
         want = fwd.get(k)
+        # the drawn pin must carry the port's own name, or the writer's legal spelling of it (xschem: 'a<0>' ->
+        # 'a_0_'; a ground alias kept as written: '0' <- 'gnd')
+        ok_names = {k, N.emit_name(p, "xschem").lower(), str(nm.net.get(p, p)).lower()}
+        if k in spelled:
+            ok_names |= {spelled[k].lower(), N.emit_name(spelled[k], "xschem").lower()}
         if want is None:
-            if k not in xports:
+            hit = [x for x in xports if xpins[x] in ok_names]
+            if not hit:
                 issues.append(f"port {p} is not drawn as a pin")
+            image |= set(hit[:1])
             continue
-        if want not in xports:
+        image.add(want)
+        if want not in xpins:
             issues.append(f"port {p} (drawn net {want}) is not a pin of the drawn cell")
-        elif want != k and k in xports:
-            issues.append(f"port {p} bound to drawn net {want}")
+        elif xpins[want] not in ok_names:
+            issues.append(f"port {p} drawn as pin {xpins[want]}")
+    extra_pins = sorted(x for x in xports if x not in image)
+    if extra_pins:
+        issues.append(f"drawn pins that are not ports of the source: {extra_pins[:6]}")
     src_nets = {n.lower() for n in c_src.nets()}
     x_nets = {n.lower() for n in c_x.nets()}
     unbound = sorted(n for n in x_nets if n not in bwd and n not in ("0",))
@@ -268,7 +287,9 @@ def check(editor, c_src, deck_path=None, netgen: bool = True) -> dict:
     rec["netgen"] = netgen_check(text, c_src, deck_path, editor.dir, cell=editor.cell,
                                  labels=(editor.sidecar() or {}).get("labels") or ()) if netgen else {"verdict": "SKIPPED"}
     v = rec["netgen"].get("verdict")
-    rec["ok"] = bool(nb["ok"]) and v in ("MATCH", "MATCH_EXPR", "UNAVAILABLE", "SKIPPED", "SKIPPED_BLACKBOX")
+    # Netgen must have run and matched; the only exception is a design with undefined black-box macros (Netgen
+    # 1.5.133 aborts on them), where the name-bound comparison is the check of record. UNAVAILABLE fails closed.
+    rec["ok"] = bool(nb["ok"]) and (v in ("MATCH", "MATCH_EXPR", "SKIPPED_BLACKBOX") or (v == "SKIPPED" and not netgen))
     rec["summary"] = ("OK" if rec["ok"] else "FAIL") + f": name-bound {'exact' if nb['ok'] else 'FAIL'}" \
                      f" ({nb['devices']} devices, {nb['params_checked']} parameters), Netgen {v}" \
                      f" vs {rec['netgen'].get('reference', '-')}"

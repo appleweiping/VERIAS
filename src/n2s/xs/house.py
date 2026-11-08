@@ -227,6 +227,8 @@ class HouseWriter:
     def __init__(self, sch, c, cell: str | None = None):
         self.sch, self.c = sch, c
         self.nm = N.build_map(c, "xschem")
+        for canon, spelled in (getattr(c, "port_spelling", None) or {}).items():   # interface as written ('gnd')
+            self.nm.net[canon] = N.emit_name(spelled, "xschem")
         self.devs = {d.name: d for d in c.devices}
         self.doc = XDoc(cell=cell or re.sub(r"[^A-Za-z0-9_]", "_", str(c.name or sch.name or "cell")) or "cell")
         self.k = 0
@@ -245,8 +247,10 @@ class HouseWriter:
         return self.nm.net.get(n, N.emit_name(n, "xschem"))
 
     def _cname(self, p):
+        # names of labels / rails / ports never look like a SPICE element: xschem keeps instance names unique
+        # case-insensitively and would otherwise rename a device inserted later (rail 'r2' vs resistor 'R2')
         self.k += 1
-        return f"{p}{self.k}"
+        return f"n2s_{p}{self.k}"
 
     def _need(self, fname, text):
         self.doc.symbols.setdefault(fname, text)

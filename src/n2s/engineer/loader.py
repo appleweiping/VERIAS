@@ -21,6 +21,7 @@ def load_deck(path, cid: str | None = None, top: str | None = None) -> dict:
                   allow_blackbox=True)
     c.name = "cell_" + hashlib.sha256(path.stem.encode()).hexdigest()[:8]
     _keep_bare_models(c, text)
+    keep_port_spelling(c, text)
     bbs = [d.name for d in c.devices if d.kind == "blackbox"]
     return {"id": cid or path.stem, "source": "r6", "caption": None, "circuit": c, "path": str(path),
             "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "blackboxes": bbs}
@@ -70,6 +71,26 @@ def _keep_bare_models(c, text: str, cell: str | None = None):
             pos = next(iter(by_block.values())) if len(cands) == 1 else None
         if pos and len(pos) > len(d.pins):
             d.bare_model = pos[len(d.pins)]
+
+
+def keep_port_spelling(c, text: str, cell: str | None = None):
+    """The canonical form spells a ground alias port ('gnd', 'GND') as '0'. A drawing must keep the interface exactly
+    as written, so the source spelling of each port is kept as `c.port_spelling` {canonical: source} (used by the
+    xschem writer). The header is the `.subckt` line of `cell`, else the one whose ports align with c.ports."""
+    import re
+    from ..netlist import is_ground_by_name
+    ports = list(getattr(c, "ports", None) or [])
+    heads = []
+    for m in re.finditer(r"(?im)^\s*\.subckt\s+(\S+)([^\n]*)$", re.sub(r"\n\+\s*", " ", text)):
+        heads.append((m.group(1), [t for t in m.group(2).split() if "=" not in t]))
+    cands = [h for h in heads if cell is not None and h[0].lower() == cell.lower()] or heads
+    best = None
+    for name, hp in cands:
+        if len(hp) == len(ports) and all(a == b or (a == "0" and is_ground_by_name(b)) for a, b in zip(ports, hp)):
+            best = hp
+            break
+    c.port_spelling = {a: b for a, b in zip(ports, best or ports) if a != b}
+    return c.port_spelling
 
 
 def model_name(dev) -> str:

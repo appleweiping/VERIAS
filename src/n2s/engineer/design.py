@@ -71,8 +71,9 @@ def run_design(deck, out_dir, arm, client=None, cid: str | None = None, seed: in
         is_top = cell == top_cell
         view = D.view(first[cell]).circuit
         view.name = cell
-        from .loader import _keep_bare_models
+        from .loader import _keep_bare_models, keep_port_spelling
         _keep_bare_models(view, text, cell=cell)        # the cell's own source tokens ('nmos4', 'capacitor')
+        keep_port_spelling(view, text, cell=cell)       # its interface as written ('gnd', not the canonical '0')
         cdir = out / "cells" / cell
         cdir.mkdir(parents=True, exist_ok=True)
         cdeck = cdir / f"{cell}.sp"                      # the source deck, top = this cell (load_item picks it)

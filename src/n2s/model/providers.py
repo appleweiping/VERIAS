@@ -76,6 +76,8 @@ class ClaudeCodeClient(ModelClient):
                     names = []
                     for k, p in enumerate(m.images):
                         dst = wd / f"img_{len(imgs) + 1:02d}{Path(p).suffix or '.png'}"
+                        if not Path(p).exists():        # a failed call, never a crashed job
+                            return ModelResponse("", self.provider, self.model, error=f"image not found: {p}")
                         shutil.copy2(p, dst)
                         imgs.append(dst)
                         names.append(str(dst))
@@ -87,7 +89,10 @@ class ClaudeCodeClient(ModelClient):
                 prompt += "\n\nReturn your final answer as ONE JSON object (you may wrap it in ```json fences)."
             cmd = [self.cli, "-p", "--model", self.model, "--output-format", "json",
                    "--system-prompt", req.system, "--max-turns", str(self.max_turns),
-                   "--allowedTools", "Read", "--disallowedTools", "Bash,Edit,Write,WebFetch,WebSearch,Task,Agent",
+                   # the model may read the files of THIS request only (its working directory: the images);
+                   # benchmark references and everything else on the host are denied (round 6)
+                   "--allowedTools", "Read(./**)",
+                   "--disallowedTools", "Bash,Edit,Write,WebFetch,WebSearch,Task,Agent,Glob,Grep,NotebookEdit",
                    ] + self.extra_args
             env = dict(os.environ)
             if self.effort:
@@ -117,7 +122,7 @@ class ClaudeCodeClient(ModelClient):
             resp = ModelResponse(text, self.provider, self.model, usage=usage, cost_usd=out.get("total_cost_usd"),
                                  latency_s=dt, error=err,
                                  raw={k: out.get(k) for k in ("session_id", "num_turns", "duration_api_ms",
-                                                              "modelUsage", "stop_reason")})
+                                                              "modelUsage", "stop_reason", "permission_denials")})
             return _finish(resp, req)
         finally:
             shutil.rmtree(wd, ignore_errors=True)

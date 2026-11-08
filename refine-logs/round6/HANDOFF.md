@@ -173,3 +173,26 @@ python scripts/r6_make_ppt.py --before runs/r6_main:rules --after runs/r6_main:p
   such names. Test: `test_bus_indexed_device_names_survive_the_engine_certificate`. (Debugging note: n2s.graph
   `equivalent` switches to the round-2 anonymous isomorphism when called from `__main__`, so ad-hoc checks from a
   script can disagree with the engine's certificate.)
+- 2026-11-08: independent integrity review (workflow: 6 subsystem reviewers + 6 adversarial verifiers; 47 of 67
+  findings confirmed; /tmp review records summarised here). The runs were stopped and these were fixed before any
+  further job ran:
+  * verification: a renamed or extra drawn port passed the name-bound check, and Netgen 1.5.133 reports pin
+    renames only in its pin table ('**Mismatch**', '(no matching pin)') which the wrapper ignored -> both now fail
+    (drawn pins must equal the source ports, up to the writer's own legal spelling); ground-alias ports ('gnd',
+    'GND') were drawn as '0' (4 test pairs: Netgen pin tables showed it) -> the source spelling is kept
+    (`keep_port_spelling`); label/rail/port instance names could collide case-insensitively with device names
+    (xschem renames the later one) -> 'n2s_' prefix; numeric parameter comparison never ran (`_num` called
+    parse_number without dialect); Netgen UNAVAILABLE no longer counts as exact. Replays over all 961 saved
+    versions: no previously exact version changes verdict except the ground-spelling pairs (re-run).
+  * loop: a failed build / Tcl edit left a version without a drawing and the next review crashed the whole job
+    -> reviews continue from the last built drawing with a note; transient model errors are retried (2x), and a
+    failed plan call is recorded as `model_failed` (evaluated as a failure of the model arm, never as its result).
+  * ablations: plan_loop_nobrief got the brief in review round 1 (now: the netlist); plan_loop_norules also
+    dropped the floor-plan semantics and kept rule findings (now: conventions and findings removed, semantics kept);
+    plan_loop_tcl changed the first-plan prompt (now identical to plan_loop's, so its v0 is paired).
+  * direct baseline: clean system prompt (no plan/engine text), the same round-1 circuit information as our
+    loop, and a malformed drawing is a failed version instead of a crashed job.
+  * model layer: the claude_code provider may read only its request directory (`Read(./**)`; verified: outside
+    reads are denied); served model and permission denials are recorded. Audit of all 553 past model sessions
+    (scripts/r6_audit_model_reads.py): 410 reads, all of the request's own image; no reference was ever opened.
+  Tests: 5 new regression tests (ports, ground spelling + instance names, failed edit, ablation contents).

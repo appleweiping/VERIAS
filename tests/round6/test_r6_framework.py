@@ -313,3 +313,95 @@ def test_bus_indexed_device_names_survive_the_engine_certificate(tmp_path):
     assert d.verified and d.rung == 0, (d.verified, d.rung)
     ext, _ = extract(read_drawio(to_drawio(d.sch)))
     assert {"Ma<1>", "Ma<2>"} <= {x.name for x in ext.devices}
+
+
+# ------------------------------------------------------------------------------------------- integrity review fixes
+INV = ".subckt inv vdd gnd a y\nM1 y a gnd gnd nmos w=1u l=1u\nM2 y a vdd vdd pmos w=2u l=1u\n.ends inv\n"
+
+
+def test_renamed_or_extra_drawn_ports_fail_the_name_bound_check(tmp_path):
+    """Review finding: a port drawn under another name, or an extra drawn pin, passed compare()."""
+    from n2s.eda.xschem import parse_xschem_netlist
+    from n2s.engineer.loader import load_deck
+    from n2s.xs.verify import _attach_drawn_tokens, compare
+    deck = tmp_path / "inv.sp"
+    deck.write_text(INV)
+    c = load_deck(deck)["circuit"]
+
+    def cmp(text):
+        cx = parse_xschem_netlist(text, None)
+        _attach_drawn_tokens(cx, text, c, None)
+        return compare(c, cx)
+    good = ".subckt inv vdd gnd a y\nM1 y a 0 0 nmos w=1u l=1u\nM2 y a vdd vdd pmos w=2u l=1u\n.ends\n"
+    assert cmp(good)["ok"], cmp(good)
+    renamed = good.replace("vdd gnd a y", "vdd gnd a out").replace("M1 y", "M1 out").replace("M2 y", "M2 out")
+    extra = good.replace("vdd gnd a y", "vdd gnd a y n9")
+    for bad in (renamed, extra):
+        r = cmp(bad)
+        assert not r["ok"], r
+
+
+@pytest.mark.skipif(not HAS_XSCHEM, reason="xschem not installed")
+def test_ground_port_keeps_its_source_spelling(tmp_path):
+    """Review finding (Netgen pin tables): a port 'gnd' was drawn and netlisted as '0'."""
+    from n2s.engineer.engine import Engine
+    from n2s.engineer.plan import validate
+    from n2s.engineer.session import Session
+    deck = tmp_path / "inv.sp"
+    deck.write_text(INV)
+    eng = Engine(deck, "inv")
+    p = validate({}, eng.c, rails=eng.rails)
+    s = Session(deck, tmp_path / "s", "inv", "test", engine=eng)
+    v = s.from_draft(eng.draw_plan(p), "plan", plan=p)
+    head = [ln for ln in (v.dir / "xschem_netlist.spice").read_text().splitlines() if ln.lower().startswith(".subckt")]
+    assert v.electrical_ok and v.lvs["netgen"]["verdict"] == "MATCH", v.lvs["summary"]
+    assert head and "gnd" in head[0].split()[2:], head
+    import re
+    names = re.findall(r"name=(\S+)", v.sch.read_text())
+    assert all(n.startswith("n2s_") or n in ("M1", "M2") for n in names), names
+    s.close()
+
+
+def _scripted(replies):
+    from n2s.model import ScriptedClient
+    return ScriptedClient(replies=[r if isinstance(r, str) else __import__("json").dumps(r) for r in replies])
+
+
+@pytest.mark.skipif(not HAS_XSCHEM, reason="xschem not installed")
+def test_failed_editor_script_does_not_end_the_job(tmp_path):
+    """Review finding: a Tcl edit that fails left a version without a drawing; the next review sent a missing image
+    and the job crashed, losing the exact first plan."""
+    from n2s.engineer.loop import run
+    deck = tmp_path / "inv.sp"
+    deck.write_text(INV)
+    plan = {"devices": {"M2": {"col": 0, "row": 0}, "M1": {"col": 0, "row": 1}}, "labels": [], "ports": {}}
+    c = _scripted([{"understanding": {"function": "inverter"}, "plan": plan},
+                   {"problems": ["x"], "action": "edit", "tcl": "n2s_unwire 1 2 3 4\n", "plan": None},
+                   {"problems": [], "action": "accept", "plan": None}])
+    rec = run(deck, tmp_path / "o", "plan_loop_tcl", client=c, cid="inv", log=lambda *a: None)
+    assert rec["electrical_ok"] and rec["selected"] == 0, rec
+    third = c.calls[2]
+    assert "could not be built" in third.messages[-1].text
+    assert all(Path(i).exists() for i in third.messages[-1].images)
+
+
+@pytest.mark.skipif(not HAS_XSCHEM, reason="xschem not installed")
+def test_ablation_arms_remove_exactly_their_component(tmp_path):
+    """Review findings: plan_loop_nobrief received the brief in review round 1; plan_loop_norules dropped the plan
+    semantics and kept rule findings; plan_loop_tcl changed the first-plan prompt."""
+    from n2s.engineer.loop import run
+    from n2s.engineer.prompts import system_prompt
+    deck = tmp_path / "inv.sp"
+    deck.write_text(INV)
+    plan = {"devices": {"M2": {"col": 0, "row": 0}, "M1": {"col": 0, "row": 1}}, "labels": [], "ports": {}}
+    reqs = {}
+    for arm in ("plan_loop", "plan_loop_nobrief", "plan_loop_norules", "plan_loop_tcl"):
+        c = _scripted([{"understanding": {}, "plan": plan}, {"problems": [], "action": "accept", "plan": None}])
+        run(deck, tmp_path / arm, arm, client=c, cid="inv", log=lambda *a: None)
+        reqs[arm] = c.calls
+    brief_head = reqs["plan_loop"][0].messages[-1].text.split("\n")[2]
+    assert brief_head not in reqs["plan_loop_nobrief"][1].messages[-1].text           # no brief in review round 1
+    assert "House-rule checks" not in reqs["plan_loop_norules"][1].messages[-1].text
+    assert "drain on top" in reqs["plan_loop_norules"][0].system and "R3 Symmetry" not in reqs["plan_loop_norules"][0].system
+    assert reqs["plan_loop_tcl"][0].system == reqs["plan_loop"][0].system == system_prompt()
+    assert reqs["plan_loop_tcl"][0].messages[-1].text == reqs["plan_loop"][0].messages[-1].text

@@ -43,6 +43,42 @@ def house_rules() -> str:
     return (KNOW / "house_rules.md").read_text(encoding="utf-8")
 
 
+def plan_semantics() -> str:
+    """The part of house_rules.md that documents the floor-plan format (how a plan maps to the drawing): it is DSL
+    documentation, not a convention, so the 'w/o house rules' ablation keeps it."""
+    text = house_rules()
+    start = text.index("## How the plan maps to the drawing")
+    end = text.index("\n## ", start + 5)
+    return text[start:end].strip()
+
+
+def house_conventions() -> str:
+    """house_rules.md without the floor-plan section (for the direct-drawing baseline, which has no plan)."""
+    text = house_rules()
+    start = text.index("## How the plan maps to the drawing")
+    end = text.index("\n## ", start + 5)
+    return (text[:start] + text[end + 1:]).strip()
+
+
+def direct_system_prompt(lib_help: str, rules: bool = True) -> str:
+    """System text of the direct-drawing baseline: the same designer role, house conventions and checks as our loop,
+    but the model writes every symbol position, wire, label and port itself (no floor plan, no engine)."""
+    s = ["You are a senior analog IC designer. You turn a SPICE netlist into the transistor-level schematic an "
+         "experienced analog designer would draw by hand: electrically identical to the netlist, readable, and "
+         "organised by the usual conventions, so that a colleague recognises the circuit at a glance.",
+         "",
+         "You draw the complete schematic yourself: the position and orientation of every symbol, every wire, label "
+         "and port, in the drawing format below. There is no placement or routing engine. The xschem schematic "
+         "editor builds exactly what you give and saves it; the framework re-opens the saved file, re-netlists it "
+         "with xschem and checks it against the input netlist (devices, connections, models, parameters, ports). "
+         "You then look at the actual saved drawing and fix it.",
+         ""]
+    if rules:
+        s += [house_conventions(), ""]
+    s += [lib_help, "", "Always answer with ONE JSON object and nothing after it."]
+    return "\n".join(s)
+
+
 def system_prompt(rules: bool = True, tcl: bool = False) -> str:
     s = ["You are a senior analog IC designer. You turn a SPICE netlist into the transistor-level schematic an "
          "experienced analog designer would draw by hand: electrically identical to the netlist, readable, and "
@@ -56,6 +92,8 @@ def system_prompt(rules: bool = True, tcl: bool = False) -> str:
          ""]
     if rules:
         s += [house_rules(), ""]
+    else:                                   # ablation 'w/o house rules': conventions removed, plan semantics kept
+        s += [plan_semantics(), ""]
     s += [PLAN_SCHEMA, ""]
     if tcl:
         s += [TCL_HELP, ""]
@@ -64,7 +102,7 @@ def system_prompt(rules: bool = True, tcl: bool = False) -> str:
 
 
 def plan_request(cell: str, brief_text: str, draft_grid: str | None = None, with_brief: bool = True,
-                 netlist_text: str = "") -> str:
+                 netlist_text: str = "", rules: bool = True) -> str:
     L = [f"# Task: plan the schematic of cell `{cell}`", ""]
     L.append(brief_text if with_brief else "## Input netlist\n```\n" + netlist_text.strip() + "\n```")
     if draft_grid:
@@ -73,7 +111,7 @@ def plan_request(cell: str, brief_text: str, draft_grid: str | None = None, with
     L += ["", "First understand the circuit as an analog engineer would: its function; the functional blocks and their "
           "devices; the main signal path from the inputs to the outputs; the current branches; the matched pairs and "
           "their common symmetry axis; bias/reference branches; clocks; feedback. Check every recognizer hint against "
-          "the connections. Then make the floor plan following the house rules.",
+          "the connections. Then make the floor plan" + (" following the house rules." if rules else "."),
           "",
           'Answer: {"understanding": {"function": str, "blocks": [{"name": str, "devices": [str], "role": str}], '
           '"signal_path": str, "pairs": [[str, str]], "bias": [str], "clocks": [str], "notes": str}, '
@@ -83,7 +121,7 @@ def plan_request(cell: str, brief_text: str, draft_grid: str | None = None, with
 
 def review_request(cell: str, round_no: int, rounds: int, lvs_summary: str, findings: str, grid: str, plan_json: str,
                    fidelity: dict, history: list, image: bool = True, tcl: bool = False, geometry: str = "",
-                   brief_text: str = "") -> str:
+                   brief_text: str = "", rules: bool = True, note: str = "") -> str:
     L = [f"# Review round {round_no} of {rounds}: cell `{cell}`", ""]
     if brief_text:
         L += [brief_text, ""]
@@ -91,17 +129,25 @@ def review_request(cell: str, round_no: int, rounds: int, lvs_summary: str, find
         L += ["The image is the CURRENT drawing exactly as saved by xschem (rendered from the saved file)."]
     else:
         L += ["(No image in this configuration: judge the drawing from the plan grid and the checks below.)"]
-    L += ["", f"## Electrical check of the saved file\n{lvs_summary}", "", f"## House-rule checks (automatic)\n{findings}",
-          "", "## What the engine did not honour from the plan", str({k: v for k, v in fidelity.items() if v}) or "-",
+    if note:                                # the last revision or edit could not be built (shown: last good drawing)
+        L += ["", f"## Note\n{note}"]
+    L += ["", f"## Electrical check of the saved file\n{lvs_summary}"]
+    if rules:                               # ablation 'w/o house rules': no rule findings either
+        L += ["", f"## House-rule checks (automatic)\n{findings}"]
+    L += ["", "## What the engine did not honour from the plan", str({k: v for k, v in fidelity.items() if v}) or "-",
           "", "## Current plan (grid)", "```", grid, "```", "## Current plan (JSON)", "```json", plan_json, "```",
           "", "## Versions so far (index: house score, electrical)", "\n".join(history)]
     if tcl and geometry:
         L += ["", "## Saved drawing geometry", "```", geometry, "```"]
-    L += ["", "Review the drawing as a senior designer reviewing a colleague's schematic. Compare it with how this "
-          "circuit is normally drawn (house rules). Name concrete problems with device and net names: wrong "
-          "grouping, wrong device direction, broken symmetry or mirror structure, misplaced bias branch, signal path "
-          "or feedback path that is hard to follow, crossings, text collisions, ports inside the drawing.",
-          "The planned STRUCTURE (which block is above / left of which, stacks, the symmetry axis, where the bias "
+    if rules:
+        L += ["", "Review the drawing as a senior designer reviewing a colleague's schematic. Compare it with how this "
+              "circuit is normally drawn (house rules). Name concrete problems with device and net names: wrong "
+              "grouping, wrong device direction, broken symmetry or mirror structure, misplaced bias branch, signal "
+              "path or feedback path that is hard to follow, crossings, text collisions, ports inside the drawing."]
+    else:
+        L += ["", "Review the drawing as a senior designer reviewing a colleague's schematic. Name concrete problems "
+              "with device and net names."]
+    L += ["The planned STRUCTURE (which block is above / left of which, stacks, the symmetry axis, where the bias "
           "branch sits) is how a designer organises this circuit: keep it. Fix readability with the smallest change "
           "(a gate side, a port side, a free column, a label, a device moved within its block). Restructure only if "
           "the structure itself breaks a convention, and say which. A revision that rearranges the planned structure "
@@ -119,4 +165,5 @@ def review_request(cell: str, round_no: int, rounds: int, lvs_summary: str, find
     return "\n".join(L)
 
 
-__all__ = ["system_prompt", "plan_request", "review_request", "house_rules", "PLAN_SCHEMA", "TCL_HELP"]
+__all__ = ["system_prompt", "direct_system_prompt", "plan_request", "review_request", "house_rules", "house_conventions",
+           "plan_semantics", "PLAN_SCHEMA", "TCL_HELP"]
