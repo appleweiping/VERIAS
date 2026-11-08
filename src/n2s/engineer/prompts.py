@@ -127,9 +127,11 @@ def system_prompt(rules: bool = True, tcl: bool = False, ops: bool = False) -> s
 
 
 def plan_request(cell: str, brief_text: str, draft_grid: str | None = None, with_brief: bool = True,
-                 netlist_text: str = "", rules: bool = True) -> str:
+                 netlist_text: str = "", rules: bool = True, exemplars: str = "") -> str:
     L = [f"# Task: plan the schematic of cell `{cell}`", ""]
     L.append(brief_text if with_brief else "## Input netlist\n```\n" + netlist_text.strip() + "\n```")
+    if exemplars:                           # round 6b: designers' arrangements of dev circuits of the same kind
+        L += ["", exemplars]
     if draft_grid:
         L += ["", "## Draft from the rule-based engine (you may start from it or plan from scratch)", "```",
               draft_grid, "```", "The image shows that draft as saved by xschem."]

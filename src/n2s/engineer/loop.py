@@ -35,6 +35,7 @@ class Arm:
     ops: bool = False                 # round 6b: the reviewer may answer with edit operations (n2s.engineer.ops)
     samples: int = 1                  # round 6b: independent first plans (comparable-budget control, no feedback)
     judge: str = ""                   # round 6b: '' | 'image' | 'text' - the model picks among the sample drawings
+    exemplars: bool = False           # round 6b: designers' arrangements of dev circuits of the same kind in the request
 
 
 ARMS = {
@@ -58,6 +59,10 @@ ARMS = {
     "plan_bo4": Arm("plan_bo4", start="model", samples=4, selection="best"),
     # round 6b: the model as the designer who looks at the drawings - it chooses among the 4 sample drawings from
     # their pictures (judge 'image') or from their plans and checks only (judge 'text', the picture ablation)
+    # round 6b: with exemplars (designers' arrangements of dev circuits of the same kind, other families only)
+    "plan_bo4_ex": Arm("plan_bo4_ex", start="model", samples=4, selection="best", exemplars=True),
+    "plan_loop_ex": Arm("plan_loop_ex", start="model", rounds=3, reviewer="model", selection="structure", ops=True,
+                        exemplars=True),
     "plan_bo4_judge": Arm("plan_bo4_judge", start="model", samples=4, selection="best", judge="image"),
     "plan_bo4_judge_noimg": Arm("plan_bo4_judge_noimg", start="model", samples=4, selection="best", judge="text"),
     # round 6b: w/o edit operations = the round-6 loop (whole-plan revisions only)
@@ -349,9 +354,15 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
                     v = wb.draw_plan(cur_plan, tag="redraw")
                     log(f"[{s.cid}/{a.name}] redraw: ok={v.electrical_ok} score={v.score}")
         if a.start == "model":
+            ex_text = ""
+            if a.exemplars:                     # the circuit's pair id = its deck's directory (top cell / flat deck)
+                from .exemplars import exemplars_text
+                ex_text = exemplars_text(Path(s.deck).resolve().parent.name)
+                s.events.append({"exemplars": bool(ex_text)})
             req = ModelRequest(system=sysp_plan, messages=[Message("user", plan_request(
                 s.cid, s.brief_text, draft_grid=grid_text(cur_plan, s.eng.c) if (a.draft_hint and cur_plan) else None,
-                with_brief=a.brief, netlist_text=s.netlist_text, rules=a.rules))], tag=f"plan:{s.cid}:{a.name}")
+                with_brief=a.brief, netlist_text=s.netlist_text, rules=a.rules, exemplars=ex_text))],
+                tag=f"plan:{s.cid}:{a.name}")
             r = _call(s, client, req, "plan")
             if not r.ok or not isinstance((r.data or {}).get("plan"), dict):
                 log(f"[{s.cid}/{a.name}] plan call failed: {r.error}")

@@ -77,3 +77,14 @@ def test_finalize_version_policy_refuses_a_non_exact_version(tmp_path):
         s.finalize("version:0")
     with pytest.raises(ValueError):
         s.finalize("nonsense")
+
+
+def test_exemplars_never_show_the_target_family_or_test_pairs():
+    """Exemplars come from the DEV split only and never from the circuit's own family (leave-family-out)."""
+    import json as _j
+    from n2s.engineer.exemplars import _all, _manifest, select
+    man = _manifest()
+    assert all(man[e["pair"]]["split"] == "dev" for e in _all())
+    for pid, m in man.items():
+        for e in select(pid):
+            assert e["family_id"] != m["family_id"] and e["category"] == m["category"]
