@@ -266,3 +266,18 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
   arbitration): DF .597 -> .622, warnings 21.9 -> 2.1, all-label fallbacks 3 -> 0; crossings 2.2 -> 3.6 (power
   management 0.7 -> 2.8: label pieces wired without arbitration) - the same-engine comparison for the floor plan is
   plan vs rules_redraw (the rule arrangement through the plan path, with variants). results/r6b/s15.
+- Independent review of the whole defect-fix diff (43f81de..aa4b865; 5 reviewers - electrical soundness, selection
+  and scoring integrity, checker false positives, geometry robustness, prompts/protocol - and one skeptic per
+  finding): 39 findings, 32 confirmed after verification (none critical after verification; 2 major: the pitch-ladder
+  stop could skip the all-label fallback - three reviewers found it - and labels hung on a loop hid beyond_rails).
+  Main themes: (1) the rule search is not bit-exact round 6 in three corners (draw.io vertical text mirroring and the
+  middle-first label ordering ignore the round-6 context; the engine-drawn unconnected pins have no switch; cell views
+  let two hierarchical rule drafts certify - a verifier fix kept for every arm and documented); (2) checker false
+  positives (beyond_rails frame from an op-amp's mid-height supply glyph, clocks like VCLK1 outside the checker's clock
+  set, cell pin names written 2.98 units from the line, nets named by symbol role on reversed switches, empty-region
+  search returning a thin band); (3) fairness - ELK and the direct baseline lacked the new symbol rules (strap, 3T BJT,
+  declared bulk default) that the v3 checks reward; (4) model-facing texts contradicting each other or the engine
+  (R7.2 vs R3.2, R6.3, labels at every pin, the norules ablation receiving R6 conventions through PLAN_SCHEMA, wire
+  advice on clock rollbacks); (5) 'honoured' silently redefined; r2 profile not bit-identical; record metrics of the
+  rules redraw; selection-key drift between Session.select and r6_reselect. Fixes in four groups: text (done), engine,
+  checker/house writer, baselines (three agents in worktrees rvA/rvB/rvC). results/r6b/review_defect_fixes/.
