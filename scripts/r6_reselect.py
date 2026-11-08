@@ -22,26 +22,41 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(ROOT / "src"))
+from n2s.engineer.session import deliverable, selection_key  # noqa: E402  the live Session.select rule
+
 POLICY = {"plan": "plan", "plan_loop_housesel": "best", "plan_loop_last": "last", "rules_redraw": "redraw"}
 
 
+def _key(v):
+    """Session.select's 'best' key on a version summary (score, then the smaller drawing, then the latest)."""
+    return selection_key(v.get("score"), v.get("metrics"), v["idx"])
+
+
+def _ok(v) -> bool:
+    return deliverable(v.get("electrical_ok"), v.get("engine_info"))
+
+
 def choose(versions, policy):
+    """The delivered version under `policy`, with the live rule (n2s.engineer.session.selection_key / deliverable:
+    exact versions that are not an operations action's intermediate redraw)."""
     if policy == "redraw":                  # from rules_fix: best of the rules draft and its unmodified redraw
         kept = [v for v in versions if v.get("tag") in ("rules", "redraw")]
-        ok = [v for v in kept if v.get("electrical_ok")]
+        ok = [v for v in kept if _ok(v)]
         if not ok:
             return None, kept
-        return min(ok, key=lambda v: (v.get("score") if v.get("score") is not None else 1e9, -v["idx"])), kept
+        return min(ok, key=_key), kept
     if policy == "plan":
         v0 = versions[:1]
         ok = v0 and v0[0].get("electrical_ok") and v0[0].get("tag") == "plan"     # a rules fallback is no model plan
         return (v0[0] if ok else None), v0
-    ok = [v for v in versions if v.get("electrical_ok")]
+    ok = [v for v in versions if _ok(v)]
     if not ok:
         return None, versions
     if policy == "last":
         return ok[-1], versions
-    return min(ok, key=lambda v: (v.get("score") if v.get("score") is not None else 1e9, -v["idx"])), versions
+    return min(ok, key=_key), versions
 
 
 def reselect_session(src: Path, dst: Path, arm: str, cell: str | None) -> dict:

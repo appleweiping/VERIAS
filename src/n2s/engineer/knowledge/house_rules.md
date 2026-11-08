@@ -14,14 +14,21 @@ No test-set drawing was used to write them.
 ## How the plan maps to the drawing
 
 - You place devices on a slot grid: `col` grows left→right, `row` grows top→bottom. One device per slot.
-- Rows are spaced evenly; empty rows are removed; empty columns are kept and give wire room.
+- Empty rows are removed. The engine may size rows and columns to their contents (it draws uniform and compacted
+  variants and keeps the better one). An empty column is kept as a (narrower) wire channel.
 - `gate`: the side a transistor's gate/base faces ("left"/"right").
   - NMOS: drain on top, source at the bottom.
   - PMOS: source on top, drain at the bottom (the engine orients the channel so the net nearer the supply is on top;
     `up` overrides that).
 - Two-terminal devices are vertical by default; `orient: "h"` draws them horizontally.
 - Rails are local glyphs at each pin (no supply wires). Ports become pin glyphs on the side you request.
-- `labels` turns a net into name labels at every pin (no wire).
+- Bulks are drawn by the engine (automatic): a bulk on the implied ground/supply rail (or on the declared bulk
+  default 'nmos bulk = N') is not drawn; a bulk tied to its own source is drawn inside the symbol (body strapped to the
+  source); a BJT substrate on node 0 (the SPICE default) is not drawn; other bulks keep a bulk pin (R7.4).
+- `labels` draws a net by name labels: the engine wires its pins that sit on one device, in neighbouring slots or in
+  one branch column, and puts ONE label on each wired piece. A non-port net whose pins form one piece is drawn as a
+  plain wire. Clock nets keep a label at every pin. The engine also draws the label-at-every-pin form and keeps
+  whichever form the house review scores better.
 
 ## R1 Supply on top, ground at the bottom; current flows down
 
@@ -31,15 +38,26 @@ No test-set drawing was used to write them.
   column.
 - R1.3 Rows encode the stacking level. Devices at the same stacking level of parallel branches share a row (e.g. all
   PMOS loads in row 0, all cascodes in row 1, the input pair in row 2, the tail in row 3).
+- R1.4 In one column, a device whose source (emitter) goes to ground never sits directly above a device whose source
+  goes to the supply: that puts back-to-back ground and supply symbols between two rows in the middle of the drawing.
+  Give the supply-side device its own (outer) column or a higher row (e.g. double-tail loads outermost at mid-height;
+  checked).
+- R1.5 A rail glyph stands on the side of the pin it serves: ground below, supply above. A pin that faces away from
+  its rail (the drain of a MOS capacitor or dummy on ground) is strapped to the glyph of the same device's other pin
+  on that rail (automatic; checked).
 
 ## R2 Signal flow left to right; ports on the outer edge
 
 - R2.1 Single-ended: inputs enter at the left, the output leaves at the right.
 - R2.2 Fully differential: the two halves mirror each other, so `vinp` enters on one side and `vinn` on the other.
   Each output leaves on the same side as the half it belongs to.
-- R2.3 Every port terminal is on the outer edge of the drawing, never inside it between devices.
-  - Bias and clock ports enter from the side of the device they drive, or become labels (R6).
-  - Choose `ports` sides so that the port's wire does not cross the drawing.
+- R2.3 Every port terminal is on the outer edge of the drawing, never inside it between devices or in a bay of the
+  contour, and nothing (device, text, label, another net's wire) lies between it and the edge (checked).
+  - A bias or clock net that cannot reach the edge with a straight wire is named on its wire (a gate bar at its
+    middle) and its pin stands at the edge; a clock drawn by labels gets a label at EVERY pin - never a port on one
+    switch and a label on its twin (checked).
+  - Choose `ports` sides so that the port's wire does not cross the drawing; keep a feedback or divider device on the
+    far side of, or under, the amplifier so that its net does not cross the input row.
 - R2.4 Multi-stage circuits read left to right stage by stage; feedback (Miller capacitors, CMFB, resistive feedback)
   returns above or below the forward path, not across it.
 
@@ -50,16 +68,18 @@ No test-set drawing was used to write them.
   pairs of the two halves.
 - R3.2 All pairs of one differential core are symmetric about **one** vertical axis:
   - use columns symmetric about a center column;
-  - put single devices of the core (tail, common-mode device) on the center column.
+  - put single devices of the core (tail, common-mode device) on the center column (checked; parallel copies of one
+    device, e.g. two tails, may stand mirrored about it).
   - Exception: a fully differential circuit whose two halves are drawn one above the other (switched-capacitor
     filters: the + half above, the − half below the amplifier) mirrors them about **one horizontal axis** through
     the amplifier: each device of the upper half has its partner in the same column, at the mirrored row, drawn
-    upside down (`up` swapped).
+    upside down (`up` swapped). Identical channels stacked as translated copies (every pair offset by the same
+    distance, e.g. two sample-and-hold channels) are consistent too.
 - R3.3 Input-pair gates usually face OUTWARD, so the inputs enter from the two sides (ALIGN telescopic OTA, comparator,
   double-tail). Cascode and load pairs biased by one net face INWARD, so one short horizontal gate wire joins them on
   the axis.
 - R3.4 A cross-coupled pair is drawn as two mirrored devices whose gate wires cross between them (the "X") on the
-  axis. This one crossing is expected.
+  axis. This crossing is expected (when the latch is interleaved, the X has two crossings: one per output).
 
 ## R4 Stacks
 
@@ -82,22 +102,55 @@ No test-set drawing was used to write them.
 
 ## R6 Wires versus labels
 
-- R6.1 Clock nets (clk, phi1, phi2, en) are drawn as name labels at each gate they drive.
-- R6.2 A bias net shared by the two gates of one pair is one short wire on the axis.
-  A bias net that travels far is drawn as labels.
+- R6.1 Clock nets (clk, phi1, phi2, en, and any net that drives only gates of devices drawn as switches, e.g. VCLK1)
+  are drawn as name labels at each gate they drive.
+- R6.2 A bias net shared by the devices of one block is a wire (a short gate bar on the axis, the diode-to-mirror
+  wire). Only its connection to ANOTHER block may be a label. The engine wires the pins of a labelled net that sit on
+  one device or in neighbouring slots and puts ONE label on each wired piece. A mirror / bias line (a net with a
+  diode-connected device on it) that must travel far, or would wrap around devices that face one way, may be
+  labelled; it is not a forward signal net.
 - R6.3 Nets of the forward signal path stay wires: input → internal stage nodes → output, and the drain → next-gate
-  connections. Never label them away.
+  connections. Feedback and output nets (an amplifier output to the gates it controls, a compensation capacitor's
+  nodes, a divider tap) are wires too. A signal net whose pins are in one row is a gate bus and stays a wire even when
+  long; mirror / bias lines (a diode-connected device on the net) follow R6.2 instead. Never label signal nets away
+  (checked: a labelled net that a drain, collector, passive or cell pin drives onto another device's gate;
+  diode-connected lines and bias/clock nets are exempt).
 - R6.4 Supply/ground use rail glyphs at each pin (automatic). Do not request labels for rails.
+- R6.5 Never leave a device connected only by labels (an island; checked).
+- R6.6 Never put labels of one net on neighbouring pins; draw the short wire (checked; clocks, R6.1, and bulk-only
+  nets, R7.4, are exempt).
 
 ## R7 Legibility (checked as errors and warnings)
 
 - R7.1 No overlapping symbols, no text on wires or symbols, no wire through a symbol body, no two wires overlapping
   on one line.
 - R7.2 Minimize crossings and bends.
-  - Leave an empty column between the two halves of a differential core, and next to a device whose gate wire must
-    pass.
+  - Leave an empty column between the two halves of a differential core when cross-coupling or gate wires must pass
+    between them, or when the core has a single device (tail, common-mode device) that R3.2 puts on the centre
+    column; a simple mirror whose gates or bases join on one bar and that has no such device has adjacent halves.
+    Leave one next to a device whose gate wire must pass.
   - Keep devices that share a net adjacent.
-- R7.3 Keep the drawing compact: no empty rows or columns except deliberate routing gaps.
+  - Routing findings (checked; each named, each adds to the house score): every crossing names its two nets (the
+    cross-coupled X of R3.4 is marked expected); a jog (a run of 30 or less between two bends: a U or Z bump); two
+    junction dots of one net 20 or less apart on one wire (they read as one blob); a crossing within 20 of a junction
+    dot or 10 of a bend (it reads as a connection); a wire above every supply symbol and device body or below every
+    ground symbol and device body (a loop around the drawing); a wire much longer than its pins need (detour); the
+    port terminals of mirror nets (voutn / voutp) at different heights.
+  - A drafter's fixes: put a port level with the lead it joins (the engine does this); give a gate bar room or face
+    the gates toward each other instead of wrapping the bar around devices that face one way; draw a far-travelling
+    bias line as labels (R6.2) rather than over the supply symbols. Two crossings of a latch X are better than one
+    crossing plus a loop over the drawing.
+- R7.3 Keep the drawing compact: no empty rows or columns except deliberate routing gaps, and no empty quadrant: a
+  block placed below another spans the same columns or sits beside it (checked: the largest empty region and the
+  aspect ratio). Prefer more rows over more than about 12 columns.
+- R7.4 Bulks (automatic; checked): a bulk wire leaves its pin by a short stub and turns; it never runs along the gate
+  line, where it would read as the gate wire continuing through the transistor (and join the facing bulk of a
+  mirrored twin). A net that only ties bulks (a floating well) is named by labels at its bulk pins, not wired across
+  the drawing. When two rails of one class are drawn (e.g. vss and agnd) and every NMOS (PMOS) bulk is on one of
+  them, a visible line 'nmos bulk = vss' declares it and the transistors are drawn without bulk pins; bulk pins drawn
+  on every transistor of a polarity whose bulks are all one rail are reported (info).
+- R7.5 One ground style and no repeated text (checked): no unnamed node-0 grounds beside named grounds of another net;
+  the model name of a polarity with one model is stated once by the legend line, not written on every device.
 
 ## R8 Blocks and abstraction
 
@@ -108,7 +161,8 @@ No test-set drawing was used to write them.
 - R8.3 Switches and capacitors of a switched-capacitor branch lie in the signal path, between the nodes they connect.
   The sampling capacitor is horizontal (`orient: "h"`) in the path, and so are the series switches
   (`"symbol": "switch", "orient": "h"`): input switch, capacitor, transfer switch on ONE row. Switches to the
-  common-mode/ground hang vertically from the path nodes (switch glyph without `orient`).
+  common-mode/ground hang vertically from the path nodes (switch glyph without `orient`), inward - into an existing
+  row on the side of the core - not into a new outermost row.
 - R8.4 A MOS transistor used as a clocked switch is drawn as a switch glyph (`"symbol": "switch"`). This applies when
   its gate is a clock or phase net and its channel joins two signal or common-mode nodes. Its phase name is the
   label at its gate.

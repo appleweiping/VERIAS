@@ -50,6 +50,25 @@ class ProbeConfig:
     label_port: str = "drop"          # round 4 'keep': a port net drawn by labels keeps one port terminal
     port_bar: bool = False            # round 4 (mentor): port terminals stay off gate bars (realize._bar_corridors)
     compact: bool = False             # round 6b: realize._compact_columns (columns sized by their own extents)
+    # round 6b port policy (n2s.config.Repr): False restores the round-6 placement for that part
+    port_edge_auto: bool = True
+    label_port_edge: bool = True
+    port_band_pitch: bool = True
+    label_pieces: bool = True
+    # round 6b routing quality (n2s.config.Repr): False restores the round-6 behaviour for that part
+    port_anchor_mirror: bool = True
+    port_lead_level: bool = True
+    junction_gap: bool = True
+    rrr_variant: bool = True
+    passive_hang: bool = True
+    # round 6b bulk / rail policy (n2s.config.Repr): False restores the round-6 drawing for that part
+    bulk_strap: bool = True
+    bulk_labels: bool = True
+    bulk_exit: bool = True
+    bjt_sub3: bool = True
+    rail_pin_join: bool = True
+    bulk_default: bool = True
+    declared_pins: bool = True        # round 6b: unconnected declared pins drawn (n2s.config.Repr.declared_pins)
     bend_cap: int = 2
     # LLM components (§3.2): read by the ANCHOR arm only
     llm_dir: str = "llm"              # L2: 'llm' | 'zsrc'

@@ -182,6 +182,71 @@ def ltspice_flag(net: str, iface=None) -> str:
     return "0" if cls == "node0" else str(net)
 
 
+# ------------------------------------------------------------------------------------------------- BJT substrate
+def default_substrate(dev, iface=None) -> bool:
+    """A BJT whose substrate is node 0: SPICE's DEFAULT substrate (an omitted substrate node is ground), so
+    'Q1 c b e 0 npn' and 'Q1 c b e npn' are the same device. The ONE canonical rule of the generator (realize draws it
+    3-terminal, representation.bjt_sub3; the house writer netlists the 0 explicitly, so the xschem netlist line is the
+    source statement) and of every comparison (graph / binding / reverify drop that substrate pin on BOTH sides, so a
+    3- and a 4-terminal drawing of it are equivalent). A substrate on any other net is a real pin and stays drawn."""
+    pins = getattr(dev, "pins", None) or {}
+    return getattr(dev, "kind", None) in ("npn", "pnp") and "s" in pins and rail_class(pins["s"], iface) == "node0"
+
+
+def implicit_pin(dev, role, iface=None) -> bool:
+    """Is (dev, role) a pin the canonical comparison form drops (the default BJT substrate)?"""
+    return role == "s" and default_substrate(dev, iface)
+
+
+def canon_substrate(dev, iface=None):
+    """The device itself, or a shallow copy without its default substrate pin (comparison form)."""
+    if not default_substrate(dev, iface):
+        return dev
+    import copy
+    d = copy.copy(dev)
+    d.pins = {r: n for r, n in dev.pins.items() if r != "s"}
+    return d
+
+
+# ------------------------------------------------------------------------------------------------- bulk default
+def bulk_default_text(kind: str, net: str) -> str:
+    """Visible declaration of a polarity's bulk default (round 6b): 'nmos bulk = vss' - every 3-terminal MOS of that
+    polarity has its bulk on `net` when several rails of its class are drawn (binding.implied_bulk's default). Drawn
+    as an alias cell beside the legend; the readers parse it with parse_bulk_default."""
+    return f"{kind} bulk = {net}"
+
+
+def parse_bulk_default(text: str):
+    """('nmos' | 'pmos', net) for a visible 'nmos bulk = N' / 'pmos bulk = N' declaration, else None."""
+    import re
+    m = re.match(r"^\s*(nmos|pmos)\s+bulk\s*=\s*(\S+)\s*$", text or "", re.I)
+    if not m or not _nm.is_name_token(m.group(2)):
+        return None
+    return m.group(1).lower(), m.group(2)
+
+
+def declared_bulk_defaults(c, planned: dict, on_pins=None) -> dict:
+    """{kind: net} of the polarities whose bulk default a drawing declares (round 6b bulk audit, SC filters: vss and
+    agnd are both drawn ground rails, so no NMOS could imply its bulk and every switch carried a vss bulk stub). When
+    several planned rails of a polarity's class are drawn ('low' for nmos, 'high' for pmos) and EVERY device of that
+    polarity has its bulk on one of them, that rail is the polarity's declared bulk default: the drawing shows it by a
+    visible bulk_default_text cell, which the readers parse (parse_bulk_default). planned = {rail net: 'low' | 'high'}
+    of the rail glyphs the drawing shows; on_pins = the nets on a non-bulk pin of some device (None: no restriction).
+    The one rule of the engine and the baselines (realize.bulk_policy; ELK, the direct-drawing library)."""
+    from .binding import implied_bulk
+    out = {}
+    if not planned:
+        return out
+    for kind, want in (("nmos", "low"), ("pmos", "high")):
+        bs = {d.pins.get("b") for d in c.devices if d.kind == kind}
+        b = next(iter(bs)) if len(bs) == 1 else None
+        if b is None or implied_bulk(kind, planned) is not None or planned.get(b) != want or \
+                (on_pins is not None and b not in on_pins):
+            continue
+        out[kind] = b
+    return out
+
+
 # ------------------------------------------------------------------------------------------------- reader side
 def parse_alias_cell(text: str):
     """('ground' | 'supply', name) for a visible alias cell 'ground = G' / 'supply = S' (also 'gnd = G',
@@ -222,4 +287,6 @@ def resolve(glyph: str, text: str, iface=None, alias_cells: dict | None = None):
 
 
 __all__ = ["RAIL_CLASSES", "GLYPHS", "LOW_GLYPHS", "HIGH_GLYPHS", "NEG_SUPPLY", "RailRow", "RAILSPEC", "ROW", "key",
-           "rail_class", "legend_entry", "rail_text", "resolve", "parse_alias_cell", "xschem_rail", "ltspice_flag"]
+           "rail_class", "legend_entry", "rail_text", "resolve", "parse_alias_cell", "xschem_rail", "ltspice_flag",
+           "default_substrate", "implicit_pin", "canon_substrate", "bulk_default_text", "parse_bulk_default",
+           "declared_bulk_defaults"]

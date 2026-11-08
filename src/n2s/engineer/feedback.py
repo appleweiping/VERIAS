@@ -9,14 +9,32 @@ printed issues and repairs but not the plan, the history or the fidelity. Both d
 from __future__ import annotations
 
 
-def _fidelity_text(f: dict) -> str:
+def _fidelity_text(f: dict, rules: bool = True) -> str:
     if not f:
         return "-"
     parts = []
     if f.get("gate_mismatch"):
         parts.append("gate side not as planned: " + ", ".join(f["gate_mismatch"]))
     if f.get("label_rollbacks"):
-        parts.append("planned labels drawn as wires (no room for a label at every pin): " + ", ".join(f["label_rollbacks"]))
+        # round 6b review: a clock that lost its labels is a failure (R6.1; the engine ranks variants by it), any other
+        # rolled-back label net is a wire, which the house rules prefer (the advice only where the rules are shown)
+        from n2s.recognize import classify_port
+        rb = list(f["label_rollbacks"])
+        clk = [n for n in rb if n in (f.get("clock_rollbacks") or [])] if "clock_rollbacks" in f else \
+            [n for n in rb if classify_port(n) == "clk"]          # the engine's record (recognize.clock_like)
+        other = [n for n in rb if n not in clk]
+        if clk:
+            parts.append("clock nets that did not get a label at every gate they drive (not honoured): give those gates "
+                         "room - a free gate side or an empty row/column beside the switches: " + ", ".join(clk))
+        if other:
+            parts.append("planned label nets drawn as wires (no room for their labels" +
+                         ("; wires are preferred - keep them unless the run is long" if rules else "") + "): " +
+                         ", ".join(other))
+    if f.get("label_merged"):
+        parts.append("planned label nets drawn as ONE wire (their pins are neighbours): " + ", ".join(f["label_merged"]))
+    if f.get("label_pieces"):
+        parts.append("label nets wired locally, one label per piece: " +
+                     ", ".join(f"{n} ({len(v)} pieces)" for n, v in sorted(f["label_pieces"].items())))
     if f.get("port_side_mismatch"):
         parts.append("port on the other side: " + ", ".join(f["port_side_mismatch"]))
     if f.get("port_not_at_edge"):
@@ -52,7 +70,7 @@ def version_text(s, v, rules: bool = True, plan: bool = True, history: bool = Tr
     from .plan import grid_text
     L = [f"## Version v{v.idx} ({v.tag}{', from v' + str(v.parent) if v.parent is not None else ''})",
          "", "### Electrical check of the saved file", electrical_text(v),
-         "", "### What the engine did not honour from the plan", _fidelity_text(v.fidelity or {})]
+         "", "### What the engine did not honour from the plan", _fidelity_text(v.fidelity or {}, rules=rules)]
     rep = list(getattr(v.plan, "repairs", None) or []) if v.plan is not None else []
     if rep:
         L += ["", "### Plan repairs (parts of the requested plan that were invalid and how they were handled)"]

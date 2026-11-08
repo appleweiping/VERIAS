@@ -18,6 +18,8 @@ import time
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+from ..xs.tiles import picture_set
+
 
 @dataclass
 class Arm:
@@ -63,6 +65,10 @@ ARMS = {
     "plan_bo4_ex": Arm("plan_bo4_ex", start="model", samples=4, selection="best", exemplars=True),
     "plan_loop_ex": Arm("plan_loop_ex", start="model", rounds=3, reviewer="model", selection="structure", ops=True,
                         exemplars=True),
+    # round 6b: samples then feedback at the same model budget (2 plans + 2 review rounds = 4 calls): the review
+    # starts from the best-scored exact sample
+    "plan_bo2_loop2": Arm("plan_bo2_loop2", start="model", samples=2, rounds=2, reviewer="model", selection="best",
+                          ops=True),
     "plan_bo4_judge": Arm("plan_bo4_judge", start="model", samples=4, selection="best", judge="image"),
     "plan_bo4_judge_noimg": Arm("plan_bo4_judge_noimg", start="model", samples=4, selection="best", judge="text"),
     # round 6b: w/o edit operations = the round-6 loop (whole-plan revisions only)
@@ -129,22 +135,47 @@ def ensure_ports(sch, c, rails=()):
     return added
 
 
-def _direct_lib(c):
+def baseline_cfg(eng):
+    """Round 6b (fairness, review findings 26/27): the engine configuration the baselines (ELK, the direct library)
+    choose their symbols under - the r3 configuration Engine.draw_plan draws with, carrying the engine's round-6b bulk
+    switches (realize.BULK_POLICY_SWITCHES), so an ablation that switches a rule off removes it from the baselines too."""
+    from ..config import profile
+    from ..realize import BULK_POLICY_SWITCHES
+    off = {k: False for k in BULK_POLICY_SWITCHES if getattr(eng.cfg, k, True) is False}
+    return profile("r3").replace(containers="off", representation=off)
+
+
+def elk_drawing(eng):
+    """The ELK arm's drawing (round 6b, review finding 26): baselines.elk.run of the engine's circuit under the
+    engine's configuration (baseline_cfg: its symbol rules and rail glyphs), then a pin glyph for every interface
+    port the drawing does not show (ensure_ports). The rails ELK drew as glyphs carry their names; a rail of the
+    engine's rail context that is not a railspec rail is routed as a net, as the engine draws it (e.g. the port 'vps'
+    of a sense-amplifier cell), and is a port like any other. Returns (sch, ports added)."""
+    from ..baselines import elk
+    from ..symbols import RAIL_GLYPHS
+    with eng.ctx.rails_ctx():
+        sch = elk.run(eng.c, cfg=baseline_cfg(eng))
+    drawn = {i.net for i in sch.insts.values() if i.role in RAIL_GLYPHS and i.net}
+    return sch, ensure_ports(sch, eng.c, drawn)
+
+
+def _direct_lib(c, cfg=None):
     """The {lib} section of DIRECT_HELP for circuit c. Round 6b fairness fix (changes the direct baseline after round
     6): no longer the fixed 21-symbol list of llm_direct._library_doc (no cell / black-box symbol, no npn4/pnp4, no
     switch glyphs: every direct failure of round 6 was such a missing symbol) but llm_direct.direct_library(c): every
-    symbol the engine can draw the circuit's devices with, its pins, and the devices with the symbols that draw them."""
+    symbol the engine can draw the circuit's devices with (under the engine's bulk policy, cfg = baseline_cfg), its
+    pins, and the devices with the symbols that draw them."""
     from ..baselines.llm_direct import direct_library
-    return direct_library(c).doc()
+    return direct_library(c, cfg=cfg).doc()
 
 
-def _direct_draft(obj, c):
+def _direct_draft(obj, c, cfg=None):
     """Round 6b: the drawing is resolved against the circuit's library; an unknown symbol, a component that is no
     device, or a device drawn without all its terminals raises DirectDrawingError (recorded as a failed build of the
     version by run(); round 6 skipped such a component silently)."""
     from ..baselines.llm_direct import to_schematic
     from .engine import Draft
-    sch = to_schematic(obj or {}, c.name, c=c)
+    sch = to_schematic(obj or {}, c.name, c=c, cfg=cfg)
     for i in sch.insts.values():
         if i.role == "port" and not i.flipH:
             pass
@@ -388,19 +419,18 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
                         vk = wb.draw_plan(pk, tag=f"plan_s{k}")
                         log(f"[{s.cid}/{a.name}] plan sample {k}: ok={vk.electrical_ok} score={vk.score}")
         if a.start == "elk":
-            from ..baselines import elk
             from .engine import Draft
-            with s.eng.ctx.rails_ctx():
-                sch = elk.run(s.eng.c)
-            s.events.append({"ports_added": ensure_ports(sch, s.eng.c, s.eng.rails)})
+            sch, added = elk_drawing(s.eng)             # round 6b: the engine's symbol rules and switches
+            s.events.append({"ports_added": added})
             v = s.from_draft(Draft(sch=sch, pl=None, labels=frozenset(), port_sides={}, verified=True, rung=0,
                                    source="elk"), "elk", plan=None, present=False)
             log(f"[{s.cid}/{a.name}] elk: ok={v.electrical_ok} score={v.score}")
             return s.finalize(a.selection, extra={"arm_cfg": a.__dict__})
         if a.start == "direct":
             from .prompts import direct_system_prompt
+            bcfg = baseline_cfg(s.eng)                  # round 6b: the engine's bulk policy and switches
             with s.eng.ctx.rails_ctx():                 # the circuit's rails decide which 3-terminal glyphs are legal
-                lib_doc = _direct_lib(s.eng.c)
+                lib_doc = _direct_lib(s.eng.c, bcfg)
             sysp = direct_system_prompt(DIRECT_HELP.format(lib=lib_doc), rules=a.rules)
             circuit = s.brief_text if a.brief else ("## Input netlist\n```\n" + s.netlist_text.strip() + "\n```")
             txt = (f"# Task: draw the schematic of cell `{s.cid}`\n\n{circuit}\n\n"
@@ -414,7 +444,7 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
             def _draw(o, tag):
                 try:
                     with s.eng.ctx.rails_ctx():
-                        dr = _direct_draft(o, s.eng.c)
+                        dr = _direct_draft(o, s.eng.c, bcfg)
                     return s.from_draft(dr, tag, plan=None, present=False)
                 except Exception as e:  # noqa: BLE001 - a malformed drawing is a failed version, not a crashed job
                     # round 6b: room for the DirectDrawingError list (up to 8 problems: symbol / device / pins)
@@ -444,7 +474,9 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
                 issues = "; ".join(((cur.lvs or {}).get("name_bound") or {}).get("issues", [])[:15])
                 ref = (("## Circuit (for reference)\n" + s.brief_text) if a.brief else
                        ("## Input netlist (for reference)\n```\n" + s.netlist_text.strip() + "\n```")) if k == 1 else ""
-                shown = "The image is your drawing as saved by xschem." if cur.png.exists() else ""
+                pics = picture_set(cur.png) if cur.png.exists() else {"images": [], "text": ""}
+                shown = ("The image is your drawing as saved by xschem." + ("\n" + pics["text"] if pics["text"] else "")
+                         if cur.png.exists() else "")
                 txt = (f"# Review round {k} of {a.rounds}: cell `{s.cid}`\n\n{ref}\n\n{shown}{note}\n\n"
                        f"## Electrical check\n{(cur.lvs or {}).get('summary', cur.error)}\n{issues}"
                        + (f"\n\n## House-rule checks\n{findings_text(cur.review) if cur.review else ''}" if a.rules
@@ -452,8 +484,8 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
                        f"\n\n## Your current drawing (JSON)\n```json\n{json.dumps(obj)[:60000]}\n```\nFix every "
                        "electrical error first, then readability. Answer: "
                        '{"problems": [str], "action": "revise"|"accept", "drawing": {...} or null}')
-                req = ModelRequest(system=sysp, messages=[Message("user", txt, images=[str(cur.png)] if cur.png.exists()
-                                                                  else [])], tag=f"directrev{k}:{s.cid}:{a.name}")
+                req = ModelRequest(system=sysp, messages=[Message("user", txt, images=pics["images"])],
+                                   tag=f"directrev{k}:{s.cid}:{a.name}")
                 r = _call(s, client, req, f"review{k}")
                 if not r.ok or (r.data or {}).get("action") == "accept" or not isinstance((r.data or {}).get("drawing"), dict):
                     break
@@ -468,6 +500,10 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
         if a.judge and a.samples > 1:
             judged = _judge(s, client, a, sysp_plan, log)
         cur = s.versions[-1]
+        if a.samples > 1:                           # review the best exact sample (house score), not the last one
+            ok = [v for v in s.versions if v.electrical_ok and v.png.exists()]
+            if ok:
+                cur = min(ok, key=lambda v: (v.score if v.score is not None else 1e9, v.idx))
         note = ""
         for k in range(1, a.rounds + 1):
             if not cur.png.exists():                # the last revision / edit could not be built: continue from the
@@ -490,12 +526,13 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
             if k == 1:                              # the circuit once, in the form this arm's plan request had it
                 ref = ("## Circuit (for reference)\n" + s.brief_text) if a.brief else \
                     ("## Input netlist (for reference)\n```\n" + s.netlist_text.strip() + "\n```")
+            pics = picture_set(cur.png) if a.image and cur.png.exists() else {"images": [], "text": ""}
             txt = review_request(s.cid, k, a.rounds, version_text(s, cur, rules=a.rules), image=a.image, ops=a.ops,
                                  tcl=a.tcl, geometry=geometry_text(cur.sch) if a.tcl else "", brief_text=ref,
-                                 rules=a.rules, note=note, structure_rule=a.selection == "structure")
+                                 rules=a.rules, note=note, structure_rule=a.selection == "structure",
+                                 picture_text=pics["text"])
             note = ""
-            req = ModelRequest(system=sysp, messages=[Message("user", txt, images=[str(cur.png)]
-                                                              if a.image and cur.png.exists() else [])],
+            req = ModelRequest(system=sysp, messages=[Message("user", txt, images=pics["images"])],
                                tag=f"review{k}:{s.cid}:{a.name}")
             r = _call(s, client, req, f"review{k}")
             if not r.ok:

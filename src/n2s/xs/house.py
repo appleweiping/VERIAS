@@ -8,7 +8,9 @@ xschem objects that look like the engine drawing and netlist exactly like the so
     same graphics and pin offsets, pins named by the ENGINE symbol role, origin at the symbol's top-left corner;
     instances therefore use rot=0 and flip=flipH only, so text is never upside down;
   * 3-terminal MOS symbols carry the implied bulk as the netlisted attribute `body` (format `@body`), as designers
-    draw them; 4-terminal symbols keep a drawn bulk pin;
+    draw them; 4-terminal symbols keep a drawn bulk pin; the body-source strap symbols (`*_bs3`, round 6b) netlist
+    the bulk as their own source pin (`@@s`); a 3-terminal BJT whose source names the default substrate 0 netlists
+    that 0 (`@n2s_sub`), so the netlist line is the source statement;
   * the instance format lists the pins in the DEVICE's netlist order through `@@<symbol role>` (the engine's pin_map),
     so a mirrored or pin-swapped passive netlists exactly as the source statement;
   * device text = the engine's visible text lines (name on @name, the rest on @n2s_t1..3) at the engine's text side;
@@ -28,7 +30,9 @@ from dataclasses import dataclass, field
 from ..eda import names as N
 from ..eda.xschem import (XSCHEM_HEADER, _attr_name, _desired_params, _model_text, _n, _props, _raw_params,
                           _value_text, SYMBOL_TYPE)
+from .. import railspec
 from ..symbols import LIB
+from .read import CHAR_W
 
 TEXT_SIZE = 0.24          # device text lines (xschem text scale; ~12 px like the engine's DEVICE_FONT_PX)
 NAME_SIZE = 0.26
@@ -268,6 +272,133 @@ def _text_lines(inst) -> list:
 CELL_PORT_SPELLING = {}     # cell -> {canonical port: source spelling} (n2s.engineer.design, children first)
 
 
+CODE_CHAR_W = 7.5           # xschem monospace code text (~6.9 units per character measured), with a margin
+PIN_NAME_SIZE = 0.2
+
+
+def CELL_TEXT_XY(sym):
+    """Instance name and cell name of a cell / black-box symbol (round 6b): the engine's rule, which also reserves the
+    box (realize.cell_text_xy / _label_box)."""
+    from ..realize import cell_text_xy
+    return cell_text_xy(sym)
+
+
+# DejaVu Sans advance widths (em) of the characters pin names use (xschem's and the PNG renderer's font); any other
+# character counts as a wide capital. The 0.6-em estimate under-counted capitals ('VBIASN1' is 41.9 units at 0.2).
+_ADV = dict(zip("abcdefghijklmnopqrstuvwxyz",
+                (.613, .635, .550, .635, .615, .352, .635, .634, .278, .278, .579, .278, .974, .634, .612, .635, .635,
+                 .411, .521, .392, .634, .592, .818, .592, .592, .525)))
+_ADV.update(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+                (.684, .686, .698, .770, .632, .575, .775, .752, .295, .295, .656, .557, .863, .748, .787, .603, .787,
+                 .695, .635, .611, .732, .684, .989, .685, .611, .685)))
+_ADV.update({**dict.fromkeys("0123456789", .636), " ": .318, "_": .5, "-": .361, ".": .318, ",": .318, ":": .337,
+             "/": .337, "(": .39, ")": .39, "[": .39, "]": .39, "<": .838, ">": .838, "+": .838, "=": .838})
+PIN_NAME_MIN = 0.14         # a crowded pin name shrinks to fit its room, never below this
+PIN_GAP_EDGE = 2.0          # white between two names on one slanted edge (each also steps along the edge) ...
+PIN_GAP_ROW = 3.0           # ... and between a left and a right name on one row of a box cell (one baseline)
+
+
+def _name_w(s: str, size: float) -> float:
+    """Width of a text in schematic units at xschem text scale `size` (advance widths: not less than the ink)."""
+    return sum(_ADV.get(ch, 0.79) for ch in s) * size * 48
+
+
+def _pin_name_lines(sym, pins) -> list:
+    """Round 6b (dev audit: cell pin names at 0.16 printed ON the pin stubs, 'vbiasn' running into 'vbiasnd',
+    'inn-' into its +/- mark): readable pin names (0.2) inside the body, 3 units clear of the outline and the leads,
+    centred on their pin; on an amplifier / inverter triangle the inputs that carry a +/- mark and a single output at
+    the tip get no name (the mark and the tip identify them, as on a designer's op-amp symbol).
+    Round-6b review: (1) positions are written at 0.1 and rounded AWAY from the line a name clears (a name above its
+    lead at py - 14.52 was written at py - 14.5, 2.98 from the line), the clearance under a slanted edge is measured
+    perpendicular to it; (2) names on a triangle's slanted edges are placed left to right: right of their lead, else
+    left of it when that room is free, else shrunk to the room before the next name (not below PIN_NAME_MIN), so a
+    name never runs into the next one ('VBIASN1VBIASN2'); a left and a right name sharing a row of a box cell shrink
+    together when they would meet ('set_inq_out'). Widths are DejaVu advances (_name_w), not a 0.6-em guess."""
+    import math
+    shape = getattr(sym, "shape", "box")
+    signs = {round(d[1]) for k, d in sym.prims if k == "text" and len(d) > 2 and d[2] in ("+", "-", "\u2212")}
+    outs_tip = [r for r in sym.pins if sym.pins[r][0] >= sym.w]
+    h, w = sym.h, sym.w
+    lx, tipx, cy = 10, w - 10, h / 2
+    tri = shape in ("amp", "inv")
+    slope = cy / max(1e-6, tipx - lx)
+    clear = 3 * math.hypot(1.0, slope)            # 3 units perpendicular to a slanted edge
+
+    def edge_top(x):                              # the triangle's upper edge at x (y grows downwards)
+        return (x - lx) * slope
+
+    def lh(sz):
+        return 1.2 * sz * 48
+
+    def below(v):                                 # the name's box starts below a line: round down the page
+        return math.ceil(v * 10 - 1e-9) / 10
+
+    def above(v):                                 # the name's box ends above a line: round up the page
+        return math.floor(v * 10 + 1e-9) / 10
+    shown = {pr: str((getattr(sym, "pin_labels", None) or {}).get(pr, pr)) for pr in pins}
+    place = {}                                    # pin -> (x, y, align, size)
+    rows = {}                                     # box cell: row y -> {'L': pin, 'R': pin}
+    edges = {True: [], False: []}                 # triangle: top / bottom edge pins
+    for pr in pins:
+        px, py = sym.pins[pr]
+        sz = PIN_NAME_SIZE
+        tw, L = _name_w(shown[pr], sz), lh(sz)
+        if tri and ((px <= 0 and round(py) in signs) or (px >= w and len(outs_tip) == 1)):
+            continue
+        if px <= 0:
+            place[pr] = (lx + 3, round(py - L / 2, 1), 0, sz)
+            rows.setdefault(py, {})["L"] = pr
+        elif px >= w:
+            if tri:                                   # beside the lead's outer end, away from the body axis
+                place[pr] = (w, below(py + 3) if py > cy else above(py - 3 - L), 1, sz)
+            else:
+                place[pr] = (w - 10 - 3, round(py - L / 2, 1), 1, sz)
+                rows.setdefault(py, {})["R"] = pr
+        elif tri:
+            edges[py <= 0].append((px, pr))
+        elif py <= 0:                                 # top pin of a box
+            place[pr] = (round(px - tw / 2, 1), below(10 + 3), 0, sz)
+        else:                                         # bottom pin of a box
+            place[pr] = (round(px - tw / 2, 1), above(h - 10 - 3 - L), 0, sz)
+    for top, edge in edges.items():
+        edge.sort()
+        bound = lx + 3                                # where a name left of its lead may start
+        for k, (px, pr) in enumerate(edge):
+            sz = PIN_NAME_SIZE
+            tw = _name_w(shown[pr], sz)
+            room = (edge[k + 1][0] - px - PIN_GAP_EDGE) if k + 1 < len(edge) else math.inf
+            if tw <= room:
+                x, al = px + 3, 0
+            elif px - 3 - tw >= bound:
+                x, al = px - 3, 1
+            else:
+                sz = max(PIN_NAME_MIN, math.floor(PIN_NAME_SIZE * room / tw * 1000) / 1000)
+                tw = _name_w(shown[pr], sz)
+                x, al = px + 3, 0
+            # the edge is cleared at the far end of the name as wide as any reader takes it (the checker's
+            # CHAR_W box is wider than the ink for narrow letters: 'vbiasn')
+            right = px - 3 if al else px + 3 + max(tw, len(shown[pr]) * CHAR_W * sz * 48)
+            y = below(edge_top(right) + clear) if top else above(h - edge_top(right) - clear - lh(sz))
+            place[pr] = (x, y, al, sz)
+            bound = (px + 3 + tw + PIN_GAP_EDGE) if al == 0 else (px + 3)
+    for row in rows.values():                     # box cell: a left and a right name on one row must not meet
+        if "L" in row and "R" in row:
+            a, b = row["L"], row["R"]
+            ta, tb = _name_w(shown[a], PIN_NAME_SIZE), _name_w(shown[b], PIN_NAME_SIZE)
+            room = (w - 13) - (lx + 3) - PIN_GAP_ROW
+            if ta + tb > room:
+                sz = max(PIN_NAME_MIN, math.floor(PIN_NAME_SIZE * room / (ta + tb) * 1000) / 1000)
+                for pr in (a, b):
+                    x, _y, al, _s = place[pr]
+                    place[pr] = (x, round(sym.pins[pr][1] - lh(sz) / 2, 1), al, sz)
+    out = []
+    for pr in pins:
+        if pr in place:
+            x, y, al, sz = place[pr]
+            out.append(f"T {{{shown[pr]}}} {_n(round(x, 1))} {_n(y)} 0 {al} {_n(sz)} {_n(sz)} {{}}")
+    return out
+
+
 class HouseWriter:
     """Engine Schematic + source Circuit -> XDoc (house-style xschem objects)."""
 
@@ -277,6 +408,7 @@ class HouseWriter:
         for canon, spelled in (getattr(c, "port_spelling", None) or {}).items():   # interface as written ('gnd')
             self.nm.net[canon] = N.emit_name(spelled, "xschem")
         self.devs = {d.name: d for d in c.devices}
+        self.iface = getattr(c, "interface", None)
         self.doc = XDoc(cell=cell or re.sub(r"[^A-Za-z0-9_]", "_", str(c.name or sch.name or "cell")) or "cell")
         self.k = 0
         self.labels = set()
@@ -326,12 +458,10 @@ class HouseWriter:
                 px, py = sym.pins[inv[r]]
                 pn = N.emit_name(spell.get(r, r), "xschem")
                 out.append(f"B 5 {_n(px - 2.5)} {_n(py - 2.5)} {_n(px + 2.5)} {_n(py + 2.5)} {{name={pn} dir=inout}}")
-                lx = px + (4 if px <= 0 else -4 if px >= sym.w else 3)
-                al = 0 if px <= sym.w / 2 else 1
-                shown = (getattr(sym, "pin_labels", None) or {}).get(inv[r], inv[r])
-                out.append(f"T {{{shown}}} {_n(lx)} {_n(py - 12 if 0 < px < sym.w else py - 7)} 0 {al} 0.16 0.16 {{}}")
-            out.append(f"T {{@name}} {_n(sym.w + 4)} {_n(-30)} 0 0 {NAME_SIZE} {NAME_SIZE} {{}}")   # outer top corner
-            out.append(f"T {{{cell}}} {_n(sym.w + 4)} {_n(-16)} 0 0 0.2 0.2 {{}}")
+            out += _pin_name_lines(sym, [inv[r] for r in order])
+            (nx, ny), (cx_, cy_) = CELL_TEXT_XY(sym)        # the box the engine reserved (realize._label_box)
+            out.append(f"T {{@name}} {_n(nx)} {_n(ny)} 0 0 {NAME_SIZE} {NAME_SIZE} {{}}")
+            out.append(f"T {{{cell}}} {_n(cx_)} {_n(cy_)} 0 0 0.2 0.2 {{}}")
             self.doc.symbols[fname] = "\n".join(out) + "\n"
         name = self.nm.inst.get(dev.name, N.emit_name(dev, "xschem"))
         props = {"name": name}
@@ -386,6 +516,12 @@ class HouseWriter:
         for role in dev.pins:
             if role in inv:
                 head.append(f"@@{inv[role]}")
+            elif role == "b" and kind in ("nmos", "pmos") and sym.name.endswith("_bs3") and "s" in sym.pins:
+                head.append("@@s")                # round 6b: body strapped to the source lead inside the symbol -
+                #                                   the bulk IS the net at the symbol's source pin (exact by design)
+            elif role == "s" and kind in ("npn", "pnp") and railspec.default_substrate(dev, self.iface):
+                head.append("@n2s_sub")           # round 6b: a 3-terminal BJT whose source statement names the default
+                props["n2s_sub"] = self.net(dev.pins["s"])     # substrate 0: netlisted as written
             elif role == "b" and kind in ("nmos", "pmos"):
                 head.append("@body")
                 props["body"] = self.net(dev.pins["b"])
@@ -490,6 +626,28 @@ class HouseWriter:
         self.doc.insts.append(XInst(fname, inst.x + 2, inst.y + 2, 0, 0,
                                     {"name": self._cname("t"), "txt": txt}, "note", inst.id))
 
+    def legend(self, inst):
+        """Round 6b (dev audit: 'OPAMP_SE (blackbox): values: SPICE units ...' under a drawing that shows no value):
+        legend lines that carry no value are dropped (the cell name is on the symbol and in its netlist format), and
+        the units footer stays only when some value is shown. display.legend_lines is unchanged (the draw.io
+        re-verification reads the legend for models hidden on devices)."""
+        import copy
+        from ..display import LEGEND_FOOTER
+        lines = [ln for ln in (inst.label or "").split("\n") if ln.strip()]
+        keep = [ln for ln in lines if ln != LEGEND_FOOTER and not re.match(r"^\S+ \((subckt|blackbox)\):\s*$", ln)]
+        valued = any(":" in ln and ln.split(":", 1)[1].strip() for ln in keep)
+        dev_vals = any(re.search(r"\d", ln) for i in self.sch.insts.values() if i.role == "device"
+                       for ln in (i.label or "").split("\n")[1:])
+        if keep and (valued or dev_vals):
+            keep.append(LEGEND_FOOTER)
+        elif not keep and dev_vals and LEGEND_FOOTER in lines:
+            keep = [LEGEND_FOOTER]
+        if not keep:
+            return
+        q = copy.copy(inst)
+        q.label = "\n".join(keep)
+        self.note(q)
+
     # ---------------------------------------------------------------- whole drawing
     def run(self) -> XDoc:
         sch = self.sch
@@ -506,24 +664,69 @@ class HouseWriter:
             elif r == "annot":
                 self.note(inst, "n2s_note_net.sym")
             elif r == "legend":
-                self.note(inst)
+                self.legend(inst)
+            elif r == "alias" and railspec.parse_bulk_default(inst.label or ""):
+                self.note(inst)                   # round 6b: the declared bulk default ('nmos bulk = N') is shown
             # 'directives' text cells are shown by the code block that also netlists the cards
         missing_ports = [p for p in self.port_order if p not in self.emitted_ports]
         if missing_ports:
             # safety net: a declared port that no drawn glyph could carry (e.g. a rail drawn only by labels) gets a
             # pin glyph in a column at the left margin, joined to its net BY NAME (the net is named in the drawing)
-            xs = [i.x for i in sch.insts.values()] or [0]
-            ys = [i.y for i in sch.insts.values()] or [0]
-            x0, y0 = min(xs) - 120, min(ys)
+            # round 6b (dev audit: unused pins vdd/vss parked in the top-left corner, widening the drawing): they
+            # join the column of the left-edge port pins, on free rows below them, and pins whose net occurs
+            # nowhere in the drawing carry a note 'not connected: ...'
+            boxes = [(i.x, i.y, i.x + i.sym.w, i.y + i.sym.h) for i in sch.insts.values()]
+            for w in sch.wires:
+                for (ax, ay), (bx, by) in zip(w.pts, w.pts[1:]):
+                    boxes.append((min(ax, bx), min(ay, by), max(ax, bx), max(ay, by)))
+            left = [i for i in sch.insts.values() if i.role == "port" and not i.flipH]
+            if left:
+                x0 = min(i.pin_xy("t")[0] for i in left)
+                y = max(i.pin_xy("t")[1] for i in left) + 40
+            else:
+                x0 = min(b[0] for b in boxes) - 40 if boxes else 0
+                y = min(b[1] for b in boxes) if boxes else 0
+            drawn = set(self.labels) | {self.net(w.net) for w in sch.wires if getattr(w, "net", None)}
+            nc = [n for n in missing_ports if self.net(n) not in drawn]
             self._need("n2s_iopin.sym", label_symbol_text("n2s_iopin.sym"))
-            for k, net in enumerate(missing_ports):
-                self._label(net, x0, y0 + 30 * k, "n2s_iopin.sym", prefix="p", role="port", port=True)
+            for net in [n for n in missing_ports if n not in nc] + nc:
+                w_txt = 22 + 8 * (len(net) + 1)          # the glyph and its name text, left of the pin
+                while any(b[0] < x0 + 2 and b[2] > x0 - w_txt and b[1] < y + 12 and b[3] > y - 12 for b in boxes):
+                    y += 10
+                self._label(net, x0, y, "n2s_iopin.sym", prefix="p", role="port", port=True)
+                boxes.append((x0 - w_txt, y - 12, x0 + 2, y + 12))
                 self.emitted_ports.add(net)
-            self.doc.issues.append(f"ports joined by name from a pin column: {missing_ports}")
+                y += 30
+            if nc:                                   # the note under the column, on a free row
+                txt = "not connected: " + ", ".join(nc)
+                nx = x0 - 22 - 8 * (max(len(n) for n in nc) + 1)
+                while any(b[0] < nx + 7 * len(txt) and b[2] > nx and b[1] < y + 6 and b[3] > y - 10 for b in boxes):
+                    y += 10
+                self._need("n2s_note.sym", note_symbol_text("n2s_note.sym"))
+                self.doc.insts.append(XInst("n2s_note.sym", nx, y - 8, 0, 0, {"name": self._cname("t"), "txt": txt},
+                                            "note", ""))
+            self.doc.issues.append(f"ports joined by name from the interface column: {missing_ports}"
+                                   + (f"; not connected: {nc}" if nc else ""))
+        self._unconnected_note()
         self._wires()
         self._cards()
         self.doc.sidecar = self.sidecar()
         return self.doc
+
+    def _unconnected_note(self):
+        """Round 6b: declared pins whose net reaches no device pin (drawn by the engine in the interface column) carry
+        a note 'not connected: ...' under them, so a reader knows why they have no wire."""
+        used = {self.net(n) for d in self.c.devices for n in d.pins.values()}
+        pins = [xi for xi in self.doc.insts if xi.role == "port" and xi.props.get("lab") not in used]
+        if not pins or any(xi.role == "note" and str(xi.props.get("txt", "")).startswith("not connected:")
+                           for xi in self.doc.insts):
+            return
+        names = sorted({str(xi.props["lab"]) for xi in pins})
+        x = min(xi.x for xi in pins) - 22 - 8 * (max(len(n) for n in names) + 1)
+        y = max(xi.y for xi in pins) + 16
+        self._need("n2s_note.sym", note_symbol_text("n2s_note.sym"))
+        self.doc.insts.append(XInst("n2s_note.sym", x, y, 0, 0,
+                                    {"name": self._cname("t"), "txt": "not connected: " + ", ".join(names)}, "note", ""))
 
     def _wires(self):
         dots = [(x, y) for (x, y, _n2) in self.sch.dots.values()]
@@ -551,21 +754,45 @@ class HouseWriter:
         tb = _directive_lines(self.c)
         if not (card or tb):
             return
-        x0, y0, x1, y1 = self.sch.bounds() if self.sch.insts else (0, 0, 0, 0)
-        legend_bottom = max([i.y + i.sym.h for i in self.sch.insts.values() if i.role in ("legend", "directives")]
-                            or [y1])
-        y = max(y1, legend_bottom) + 30
-        if card:
+        # round 6b (dev audit: an empty band under the telescopic OTAs held only the cards): the code blocks sit beside
+        # the visible legend, or right under it, measured without the hidden 'directives' cell they replace
+        xs, ys = [], []
+        for i in self.sch.insts.values():
+            if i.role == "directives":
+                continue
+            b = i.bbox()
+            xs += [b[0], b[2]]
+            ys += [b[1], b[3]]
+        for w in self.sch.wires:
+            for px, py in w.pts:
+                xs.append(px)
+                ys.append(py)
+        x0, x1, y1 = (min(xs), max(xs), max(ys)) if xs else (0, 0, 0)
+        legend = [i for i in self.sch.insts.values() if i.role == "legend"]
+        shown = {xi.ref for xi in self.doc.insts if xi.role == "note"}
+        lg = next((i for i in legend if i.id in shown), None)
+        # round-6b review: the engine stacks the alias cells (the drawn bulk default 'nmos bulk = vss') under the
+        # legend; the code blocks clear that whole shown text stack, not only the legend
+        stack = [i for i in self.sch.insts.values() if i.role in ("legend", "alias") and i.id in shown]
+        blocks = [(nm_, ls) for nm_, ls in (("n2s_cards", card), ("n2s_testbench", tb)) if ls]
+        side = False
+        if lg is not None:
+            bx = max(i.x + i.sym.w for i in stack) + 40
+            need = sum(CODE_CHAR_W * max(len(t) for t in ls) + 40 for _, ls in blocks)
+            if bx + need <= max(x1, lg.x + lg.sym.w):
+                x, y, side = bx, lg.y, True
+            else:
+                x, y = x0, max(i.y + i.sym.h for i in stack) + 20
+        else:
+            x, y = x0, y1 + 30
+        for nm_, ls in blocks:
             self._need("n2s_code.sym", CODE_SYM)
-            self.doc.insts.append(XInst("n2s_code.sym", x0, y, 0, 0,
-                                        {"name": "n2s_cards", "only_toplevel": "false", "value": "\n".join(card)},
-                                        "code"))
-            y += 40 + 20 * len(card)
-        if tb:
-            self._need("n2s_code.sym", CODE_SYM)
-            self.doc.insts.append(XInst("n2s_code.sym", x0, y, 0, 0,
-                                        {"name": "n2s_testbench", "only_toplevel": "false", "value": "\n".join(tb)},
-                                        "code"))
+            self.doc.insts.append(XInst("n2s_code.sym", x, y, 0, 0,
+                                        {"name": nm_, "only_toplevel": "false", "value": "\n".join(ls)}, "code"))
+            if side:
+                x += CODE_CHAR_W * max(len(t) for t in ls) + 40
+            else:
+                y += 40 + 20 * len(ls)
 
     def sidecar(self) -> dict:
         c = self.c

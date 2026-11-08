@@ -255,6 +255,23 @@ def classify_port(net: str, c=None, cfg=None):
     return _classify_port_r3(net, c)
 
 
+def clock_like(net: str, c=None, port_classes=None, switch_devs=(), on=None) -> bool:
+    """Round 6b (review: the engine and the checker disagreed on VCLK1): THE clock predicate of house rule R6.1 (a
+    label at every pin), shared by the engine (realize._label_pieces) and the house checker (checks.review_doc: R6
+    label islands, needless labels, forward nets). A net is a clock when its port class says so (`port_classes`, e.g.
+    the facts' port_roles_by_name or the plan's classes; else the name, classify_port), or when it has at least one
+    device pin and every device on it is drawn as a switch (`switch_devs`: device names) whose gate is the net - a
+    phase net named VCLK1 / ph1 / s1 / en drives switch gates only. `on`: the device names to test (default: every
+    device of `c` with a pin on the net)."""
+    if (port_classes or {}).get(net) == "clk" or classify_port(net) == "clk":
+        return True
+    if c is None or not switch_devs:
+        return False
+    by = {d.name: d for d in c.devices}
+    names = list(on) if on is not None else [d.name for d in c.devices if net in d.pins.values()]
+    return bool(names) and all(n in switch_devs and n in by and by[n].pins.get("g") == net for n in names)
+
+
 # ----------------------------------------------------------------------------------------------- entry point
 def recognize(c: Circuit, roles=None, mode: str | None = None, extend: bool = False, cfg=None) -> Structures:
     """Structures of `c`. Without `roles`/`mode` the engine configuration decides (profile 'r2': round-2 rules;
@@ -873,5 +890,5 @@ def _recognize_r3(c: Circuit, roles=None, mode: str = "declared", extend: bool =
     return st
 
 
-__all__ = ["Structures", "Candidate", "recognize", "classify_port", "upper_lower", "tokens", "env_cfg",
-           "MOS", "BJT", "TR", "SYM2T"]
+__all__ = ["Structures", "Candidate", "recognize", "classify_port", "clock_like", "upper_lower", "tokens",
+           "env_cfg", "MOS", "BJT", "TR", "SYM2T"]

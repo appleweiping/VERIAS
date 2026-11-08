@@ -144,9 +144,12 @@ def test_variant_choice_records_variants(eng, plan, tmp_path):
     s = Session(DECK, tmp_path / "s", "telescopic", "test", engine=eng)
     d = s.draw_plan(plan)
     vs = d.info.get("variants")
-    assert vs and len(vs) == 2 and {v["compact"] for v in vs} == {False, True}
-    chosen = min(vs, key=lambda v: (not v["verified"], v["rung"] >= 100, v["fidelity_problems"], v["score"]))
-    assert d.info["compact"] == chosen["compact"]
+    # uniform, compact columns, compact columns + rows (round 6b); label-piece variants only for plans with labels
+    assert vs and len(vs) == 3 and {(v["compact"], v["rows"]) for v in vs} == {(False, False), (True, False),
+                                                                             (True, True)}
+    chosen = min(vs, key=lambda v: (not v["verified"], v["rung"] >= 100, v["fidelity_problems"], round(v["score"], 3),
+                                    v["area"]))
+    assert (d.info["compact"], d.info["rows"]) == (chosen["compact"], chosen["rows"])
     v = s.from_draft(d, "plan", plan=plan)
     assert v.electrical_ok
 

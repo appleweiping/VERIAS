@@ -91,9 +91,62 @@ class Repr:
     # round 6b: columns sized by their own symbols and text plus one wire channel (empty plan columns: a channel only),
     # gaps mirrored across matched pairs; False = the uniform slot pitch of rounds 2-6
     compact: bool = False
+    compact_rows: bool = False      # round 6b: with compact, rows sized by their own extents (realize._compact_rows)
     # round 6b: a ground pin whose stub glyph does not fit takes a text-less glyph nearby before a '0' name label
     # (Engine.draw_plan tries it first at each rung and falls back to the round-6 rule)
     rail_glyph_first: bool = False
+    # round 6b port policy (dev audit; realize.add_port): 'auto' ports at the outer edge when a straight run reaches
+    # it, else a standalone edge pin + the name on the net; a labelled port net: labels at every pin + a standalone
+    # edge pin; plan left/right ports: the contour band is one row pitch and straight taps into the anchor column come
+    # first (also with port_lead_level). False = the round-6 placement for that part; for a LABELLED port net with a
+    # plan side (left/right) label_port_edge=False gives the pre-audit round-6b form (an edge pin wired to the anchor
+    # pin, the other pins labelled; 43f81de), not round 6's terminal beside the anchor (round 6 had no plan edge form)
+    port_edge_auto: bool = True
+    label_port_edge: bool = True
+    port_band_pitch: bool = True
+    # round 6b label policy: a labelled net is wired inside each local piece and labelled once per piece
+    # (realize._label_pieces); False = a label stub at every pin (round 6)
+    label_pieces: bool = True
+    # round 6b routing quality (dev audit: port bumps, asymmetric taps, close junctions, latch loops, cap hangs):
+    # port_anchor_mirror - the anchor pin of a left/right port is the outermost pin, the TOPMOST on ties on both sides
+    #   (mirror nets voutn/voutp tap mirrored pins); False = round 6 (left: topmost, right: bottommost)
+    # port_lead_level - a port whose anchor pin leaves vertically (drain, collector, plate) stands on the first free
+    #   level along that lead, so one straight run ends in an L/T on the lead; False = at the pin's own height first
+    # junction_gap - the router keeps T-junctions of one net at least 3 cells apart (route_kw join_gap=2, retried
+    #   without the rule when a terminal would stay unconnected); False = any degree-2 cell may take a T
+    # rrr_variant - Engine.draw_plan also draws the rip-up-and-reroute TRADE-OFF pick (route_kw rrr_pick='tradeoff':
+    #   20 x crossings + wire cells + 4 x bends) when it differs from the fewest-crossings pick; the house checker
+    #   chooses. False = the fewest-crossings pick only (round 6)
+    # passive_hang - a vertical two-terminal in a row with a horizontal device on its upper pin's net hangs one cell
+    #   below that device's line (the line passes straight over it with a T); False = top-aligned in its row
+    port_anchor_mirror: bool = True
+    port_lead_level: bool = True
+    junction_gap: bool = True
+    rrr_variant: bool = True
+    passive_hang: bool = True
+    # round 6b bulk / rail policy (bulk audit; profile r3 with bulk_rule 'implied_bulk'). False = the round-6 drawing:
+    #   bulk_strap    a MOS whose bulk is its own (drawn) source net is drawn with the body strapped to the source
+    #                 inside the symbol (nmos_bs3 / pmos_bs3) instead of a 4-terminal bulk pin wired as a net
+    #   bulk_labels   a net whose every pin is a MOS bulk (a floating well / body tie) is named by labels at short
+    #                 stubs at its bulk pins instead of a wire between the devices (fidelity 'bulk_labels')
+    #   bulk_exit     the router pays for horizontal runs on a 4-terminal bulk pin's gate row beyond a short stub, so
+    #                 a bulk wire turns off the gate line instead of continuing it through the transistor (cost only)
+    #   bjt_sub3      a BJT whose substrate is node 0 (the SPICE default substrate) is drawn 3-terminal; node 0 is a
+    #                 planned rail only when some drawn pin carries it
+    #   rail_pin_join a rail pin that faces away from its glyph (ground pin escaping up, supply pin escaping down)
+    #                 joins the glyph of the same device's other pin on that rail (one glyph, a D-S strap)
+    #   bulk_default  several drawn rails of a polarity's class and every bulk of that polarity on one of them: that
+    #                 rail is declared by a visible 'nmos bulk = N' cell and the devices are drawn 3-terminal
+    bulk_strap: bool = True
+    bulk_labels: bool = True
+    bulk_exit: bool = True
+    bjt_sub3: bool = True
+    rail_pin_join: bool = True
+    bulk_default: bool = True
+    # round 6b (certificate false alarm RailMissing / PortMissing, dev audit: sc_cmfb vdd/vss): a declared interface
+    # pin whose net reaches no device pin is drawn as a standalone pin in the interface column (realize
+    # _place_free_port). False = round 6 (not drawn); the rule search selects with False (Engine.rules_draft)
+    declared_pins: bool = True
     pitch_ladder: bool = True       # agent.PITCH_LADDER retries
     # Round 2 draws every signal net as labels in the last ladder rungs (agent._realize_intent); I5's factorial cells
     # switch it off explicitly to keep L controlled. Default True = round-2 behaviour (I5 §5.3 lists False as the

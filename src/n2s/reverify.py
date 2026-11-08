@@ -301,8 +301,9 @@ def stored_device(cell: Cell, kind: str | None, name: str):
     d.refs = refs
     d.letter = a.get("n2s_letter", "")
     d.expr = a.get("n2s_expr") or None
-    if a.get("n2s_kind_source"):     # the display plan shows the model token on heuristic-kind devices (display.py);
-        d.kind_source = a["n2s_kind_source"]   # without it, every ALIGN 'n'/'p' device was a false VisibleTextMismatch
+    if a.get("n2s_kind_source"):     # the display plan of rounds 3-6 showed the model token on heuristic-kind devices
+        d.kind_source = a["n2s_kind_source"]   # (display.MODEL_ON_HEURISTIC); without it, every ALIGN 'n'/'p' device
+        #                                        was a false VisibleTextMismatch there
     return d
 
 
@@ -383,6 +384,7 @@ def _pinned_net_mapping(src, ren) -> dict | None:
     from networkx.algorithms import isomorphism as iso
 
     from .graph import _role_label
+    from .railspec import implicit_pin
 
     def graph(c):
         g = nx.Graph()
@@ -392,6 +394,8 @@ def _pinned_net_mapping(src, ren) -> dict | None:
             dnode = ("D", _fold(d.name))
             g.add_node(dnode, label=("D", d.kind, _fold(d.name)))
             for role, net in d.pins.items():
+                if implicit_pin(d, role, getattr(c, "interface", None)):    # the default BJT substrate (node 0)
+                    continue
                 nn = ("N", net)
                 if nn not in g:
                     g.add_node(nn, label=("N",))
@@ -642,10 +646,18 @@ def _reverify_drawio(text: str, src, policy: str | None) -> Report:
                                                   for i in dev_cells.values())) else "topology"
     lint["policy"] = policy
     try:
-        plan = DSP.display_plan(d_circ, policy)
+        plans = DSP.display_plans(d_circ, policy)
     except Exception as e:  # noqa: BLE001
-        plan = None
+        plans = [None]
         lint["display_error"] = str(e)
+    plan = plans[0]
+    if len(plans) > 1 and not _sd_clean(doc, dev_cells, stored, d_circ, policy, plan):
+        # round 6b: a drawing saved under the rounds 3-6 display rule (model token on heuristic-kind devices) is
+        # checked against that rule, throughout (device texts and legend)
+        alt = next((p_ for p_ in plans[1:] if _sd_clean(doc, dev_cells, stored, d_circ, policy, p_)), None)
+        if alt is not None:
+            plan = alt
+            lint["display_rule"] = "model_on_heuristic"
     for iid, info in dev_cells.items():
         d = stored.get(iid)
         if d is None:
@@ -659,7 +671,7 @@ def _reverify_drawio(text: str, src, policy: str | None) -> Report:
             _issue(issues, "VisibleTextMismatch", d.name, iid,
                    f"visible label {lines!r} != stored data rendered as {DSP.render_text(d, d_circ, policy, plan)!r}: "
                    f"{why}")
-    _check_legend_and_directives(doc, d_circ, src, policy, issues)
+    _check_legend_and_directives(doc, d_circ, src, policy, issues, plan)
 
     # ---- 4. re-netlist (geometry -> connectivity; device names = visible names) and attributes into the devices
     ren, stats = extract(sch, name=(src.name if src is not None else "reverify"))
@@ -803,19 +815,43 @@ def _card_text_lines(c) -> list:
     return sorted(S.norm_card_text(x) for x in lines if x.strip())
 
 
-def _check_legend_and_directives(doc, d_circ, src, policy, issues):
+def _legend_got_want(c, d_circ, plan=None):
+    from . import display as DSP
+    got = DSP.parse_legend(c.lines(), getattr(d_circ, "dialect", None) or "spice")
+    want = {(k, (m.lower() if m else None)): v for (k, m), v in DSP.legend(d_circ, plan=plan).items()}
+    got = {(k, (m.lower() if m else None)): v for (k, m), v in got.items()}
+    return got, want
+
+
+def _sd_clean(doc, dev_cells, stored, d_circ, policy, plan) -> bool:
+    """Does the drawing follow this display plan throughout (every device text and the legend)?"""
+    from . import display as DSP
+    try:
+        for iid, info in dev_cells.items():
+            d = stored.get(iid)
+            if d is not None and not DSP.text_matches(d, info["lines"], d_circ, policy, plan)[0]:
+                return False
+        if policy == "dl":
+            for c in doc.cells:
+                if c.page == 0 and c.role() == "legend":
+                    got, want = _legend_got_want(c, d_circ, plan)
+                    if got != want:
+                        return False
+    except Exception:  # noqa: BLE001 - reported by the full check
+        return False
+    return True
+
+
+def _check_legend_and_directives(doc, d_circ, src, policy, issues, plan=None):
     """S == D for the legend cell (I1 'distinguish + legend') and part C for the directives box (its statements
     against the source's cards and testbench, as normalized text)."""
-    from . import display as DSP
     from . import semantics as S
     for c in doc.cells:
         if c.page != 0:
             continue
         role = c.role()
         if role == "legend" and policy == "dl":
-            got = DSP.parse_legend(c.lines(), getattr(d_circ, "dialect", None) or "spice")
-            want = {(k, (m.lower() if m else None)): v for (k, m), v in DSP.legend(d_circ).items()}
-            got = {(k, (m.lower() if m else None)): v for (k, m), v in got.items()}
+            got, want = _legend_got_want(c, d_circ, plan)
             if got != want:
                 _issue(issues, "VisibleTextMismatch", "legend", c.id,
                        f"legend shows {sorted((k, m) for k, m in got)} with values that differ from the stored data "
@@ -852,6 +888,7 @@ def _name_pinned_verdict(src, ren, sch, issues, attrs: bool = True) -> bool:
 
     from . import semantics as S
     from .graph import _role_label
+    from .railspec import implicit_pin
     ok = True
     sn = {_fold(d.name): d for d in src.devices}
     dn = {}
@@ -887,6 +924,8 @@ def _name_pinned_verdict(src, ren, sch, issues, attrs: bool = True) -> bool:
             dnode = ("D", _fold(d.name))
             g.add_node(dnode, label=("D", d.kind, _fold(d.name)))
             for role, net in d.pins.items():
+                if implicit_pin(d, role, getattr(c, "interface", None)):    # the default BJT substrate (node 0)
+                    continue
                 nn = ("N", net)
                 if nn not in g:
                     g.add_node(nn, label=("N",))

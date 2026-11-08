@@ -73,6 +73,7 @@ except ImportError:  # pragma: no cover
 
 from .containers import quotient_check, view_check  # noqa: F401  (re-exported: I6 tests import them from here)
 from .schematic import RAIL_ROLES, TEXT_ROLES, Container, HPort, Inst, Schematic, Wire
+from .realize import TEXT_GAP  # noqa: E402  round 6b: side-text gap shared with the engine's text boxes
 from .spice.numbers import CASE_SENSITIVE
 from .symbols import LIB, Symbol, decode_stencil, stencil_style
 
@@ -94,6 +95,8 @@ def _sym_style(sym: Symbol):
 
 
 def _label_style(inst: Inst):
+    """Round-2 writer: byte-identical to round 2 (regression gate R-3) - literal 2-unit spacing, vertical two-terminal
+    text always on the right (the round-6b text geometry is an object-writer / profile r3 change)."""
     n = inst.sym.name
     if inst.role == "device":
         if n.startswith(("nmos", "pmos", "npn", "pnp")):
@@ -316,15 +319,16 @@ def _label_style_r3(inst: Inst, n_lines: int) -> str:
     above: upward from y-2), which is the box realize reserves (realize._label_box)."""
     if inst.role == "device":
         cls = _sym_class(inst.sym.name)
-        if cls == "side":
+        from . import realize as _rz        # read at call time: round6_text_geometry() sets it
+        if cls == "side" or (cls == "vert" and not _rz._GEOM_R6):  # round 6b: vertical two-terminals mirror too
             side = "labelPosition=left;align=right;" if inst.flipH else "labelPosition=right;align=left;"
-        elif cls == "vert":
+        elif cls == "vert":                 # round-6 geometry (rule search): the right side realize._label_box keeps
             side = "labelPosition=right;align=left;"
         else:
-            return "labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing=2;"
+            return f"labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing={TEXT_GAP};"
         if n_lines > 1:
-            return side + "verticalLabelPosition=middle;verticalAlign=top;spacing=2;spacingTop=20;"
-        return side + "verticalLabelPosition=middle;verticalAlign=middle;spacing=2;"
+            return side + f"verticalLabelPosition=middle;verticalAlign=top;spacing={TEXT_GAP};spacingTop=20;"
+        return side + f"verticalLabelPosition=middle;verticalAlign=middle;spacing={TEXT_GAP};"
     if inst.role == "vdd":
         return "labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing=-6;"
     if inst.role in ("gnd", "vneg", "body"):

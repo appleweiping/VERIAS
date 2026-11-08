@@ -82,11 +82,17 @@ def drive_graph(c, rails) -> dict:
             if r in d.pins and d.pins[r] not in rails:
                 gate_of[d.pins[r]].add(d.name)
     out = {}
+    from n2s.recognize import classify_port
     for d in c.devices:
         t = CHANNEL.get(d.kind)
-        if not t:
+        if d.kind in ("subckt", "blackbox"):
+            # round 6b (dev audit, i2n_016: the op-amp output closing a regulation loop drove nothing): a cell drives
+            # the gates on its pins that are not inputs by name
+            nets = {n for r, n in d.pins.items() if classify_port(str(r)) not in ("in", "clk", "bias")} - set(rails)
+        elif not t:
             continue
-        nets = {d.pins.get(t[0]), d.pins.get(t[1])} - set(rails) - {None}
+        else:
+            nets = {d.pins.get(t[0]), d.pins.get(t[1])} - set(rails) - {None}
         tgt = sorted({x for n in nets for x in gate_of.get(n, ()) if x != d.name})
         if tgt:
             out[d.name] = tgt

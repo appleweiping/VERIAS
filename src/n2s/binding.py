@@ -49,6 +49,7 @@ import xml.etree.ElementTree as _XET  # building / serializing our own normalize
 
 from . import names as _nm
 from . import railspec
+from .symbols import SOURCE_BULK_SUFFIXES
 from .verdict import Issue, Verdict, VerifyPolicy, issues_field, make_issue  # noqa: F401  (re-exported API)
 
 LOW, HIGH = "low", "high"
@@ -373,6 +374,14 @@ class _View:
 
 
 def _alias_cell(view_alias: dict, issues: list, cid: str, text: str):
+    bd = railspec.parse_bulk_default(text)          # round 6b: 'nmos bulk = N' (a polarity's declared bulk default)
+    if bd is not None:
+        word, name = f"{bd[0]} bulk", bd[1]
+        if view_alias.get(word) not in (None, name):
+            issues.append(make_issue("AliasConflict", cell=cid, detail=f"two bulk defaults for {bd[0]}: "
+                                     f"{view_alias[word]} / {name}"))
+        view_alias.setdefault(word, name)
+        return
     parsed = railspec.parse_alias_cell(text)
     if parsed is None:
         issues.append(make_issue("UntypedText", cell=cid, detail=f"alias cell is not 'ground = G' / 'supply = S': "
@@ -651,19 +660,24 @@ def _build(view: _View, keyfn, textless_name):
 
 
 # =================================================================================================== implied bulk
-def implied_bulk(kind: str, drawn_rails: dict) -> str | None:
+def implied_bulk(kind: str, drawn_rails: dict, default: str | None = None) -> str | None:
     """drawn_rails = {name: 'low'|'high'} for every NAMED drawn net that carries >= 1 rail glyph (class from the glyph
     shape: gnd/vneg -> 'low', vdd -> 'high'; a text-less ground glyph counts under its resolved name). Returns the
-    unique candidate of the MOS polarity class, else None (I2 §3.6)."""
+    unique candidate of the MOS polarity class, else None (I2 §3.6). Round 6b: with several candidates, the declared
+    bulk default of the polarity (a visible 'nmos bulk = N' cell, railspec.parse_bulk_default) when it is one of
+    them; `default` is given in the key form of drawn_rails."""
     want = LOW if kind == "nmos" else HIGH
     cand = sorted(n for n, k in (drawn_rails or {}).items() if k == want)
-    return cand[0] if len(cand) == 1 else None
+    if len(cand) == 1:
+        return cand[0]
+    return default if default is not None and default in cand else None
 
 
-def three_terminal_ok(dev, planned_rails: dict) -> bool:
-    """Generator side of the shared bulk rule: dev.kind in (nmos, pmos) and implied_bulk(dev.kind, planned_rails) ==
-    dev.pins['b'] (I2 §3.6)."""
-    return dev.kind in MOS and implied_bulk(dev.kind, planned_rails) == dev.pins.get("b")
+def three_terminal_ok(dev, planned_rails: dict, default: str | None = None) -> bool:
+    """Generator side of the shared bulk rule: dev.kind in (nmos, pmos) and implied_bulk(dev.kind, planned_rails,
+    default) == dev.pins['b'] (I2 §3.6)."""
+    ib = implied_bulk(dev.kind, planned_rails) if default is None else implied_bulk(dev.kind, planned_rails, default)
+    return dev.kind in MOS and ib == dev.pins.get("b")
 
 
 # =================================================================================================== reference helpers
@@ -676,8 +690,14 @@ def _drawable(d) -> bool:
     return bool(d.pins) and d.kind != "coupling"
 
 
-def _ref_devices(ref):
-    return [d for d in ref.devices if _drawable(d)]
+def _ref_devices(ref, raw: bool = False):
+    """Drawable reference devices in the comparison form: a BJT substrate on node 0 (the SPICE default substrate,
+    railspec.default_substrate) is dropped, as on the drawn side. raw=True: the devices as parsed."""
+    devs = [d for d in ref.devices if _drawable(d)]
+    if raw:
+        return devs
+    iface = getattr(ref, "interface", None)
+    return [railspec.canon_substrate(d, iface) for d in devs]
 
 
 def _ref_nets(devs):
@@ -719,10 +739,13 @@ def _swap_pair(kind, oriented):
 
 
 # =================================================================================================== devices
-def _drawn_devices(view, uf, nets, policy, dialect):
-    """The drawn devices (netlist.Device with drawn net ids '#k'), ename {net id: visible name}, issues and counts."""
+def _drawn_devices(view, uf, nets, policy, dialect, bulk_default=None):
+    """The drawn devices (netlist.Device with drawn net ids '#k'), ename {net id: visible name}, issues and counts.
+    bulk_default: {kind: key of the declared bulk default} (visible 'nmos bulk = N' cells, round 6b)."""
+    bulk_default = bulk_default or {}
     from .netlist import PIN_ROLES, Circuit, Device
     ids = {n.root: n.id for n in nets}
+    node_name = {n.id: n.name for n in nets}            # drawn net id -> comparison key of its visible name
     drawn_rails = {}
     for n in nets:
         if n.name and (n.glyphs.get("gnd") or n.glyphs.get("vneg") or n.glyphs.get("vdd")):
@@ -751,10 +774,11 @@ def _drawn_devices(view, uf, nets, policy, dialect):
             cnt["grammar"] += 1
         pins_d = {role: ids[uf.find(("pin", it.id, role))] for role in inst.sym.pins}
         if kind in MOS and "b" not in pins_d:
-            if sname.endswith("_lt3"):
-                pins_d["b"] = pins_d.get("s")          # LTspice 3-terminal shape: bulk = source (shape semantics)
+            if sname.endswith(SOURCE_BULK_SUFFIXES):   # LTspice 3-terminal shape / round-6b body-source strap:
+                pins_d["b"] = pins_d.get("s")          # bulk = source (shape semantics)
             else:
-                ib = implied_bulk(kind, drawn_rails)
+                bd = bulk_default.get(kind)
+                ib = implied_bulk(kind, drawn_rails) if bd is None else implied_bulk(kind, drawn_rails, bd)
                 if ib is not None:
                     pins_d["b"] = next(n.id for n in nets if n.name == ib)
                 else:
@@ -775,8 +799,8 @@ def _drawn_devices(view, uf, nets, policy, dialect):
                 continue
             sub = pins_d.get("s") if kind in ("npn", "pnp") else None
             pins_d = {r: pins_d[r] for r in order}
-            if sub is not None:                     # round 6: 4-terminal BJT symbol (substrate pin), as in extract
-                pins_d["s"] = sub
+            if sub is not None and node_name.get(sub) != "0":    # round 6: 4-terminal BJT symbol (substrate pin),
+                pins_d["s"] = sub                   # as in extract; on node 0 the SPICE default (dropped, as in the ref.)
         out.append(Device(name=devname, kind=kind, pins=pins_d, model=model, params={"inst": it.id}))
     ename = {n.id: n.name for n in nets}
     return Circuit(name="drawn", devices=out), ename, issues, cnt
@@ -1102,8 +1126,8 @@ def verify_file(ref, file_or_sch, policy: VerifyPolicy | None = None) -> Verdict
     ref_devs = _ref_devices(ref)
     ref_nets = _ref_nets(ref_devs)
     ref_keys = {}
-    for n in ref_nets:
-        ref_keys.setdefault(keyfn(n), n)
+    for n in ref_nets + [x for x in _ref_nets(_ref_devices(ref, raw=True)) if x not in ref_nets]:
+        ref_keys.setdefault(keyfn(n), n)        # (a default BJT substrate's node 0 stays a known name)
     for p in getattr(iface, "ports", None) or []:
         ref_keys.setdefault(keyfn(p.name), p.name)
     oriented_names = {_nm.canon(d.name, dialect) for d in ref_devs if _oriented(d)}
@@ -1173,7 +1197,8 @@ def verify_file(ref, file_or_sch, policy: VerifyPolicy | None = None) -> Verdict
         issues.append(make_issue("CaseCollision", ref=kk, detail="/".join(sp)))
 
     # ---- devices -------------------------------------------------------------------------------------------------
-    ext, ename, dev_issues, dcnt = _drawn_devices(view, uf, nets, policy, dialect)
+    bdef = {w.split()[0]: keyfn(n) for w, n in view.alias_cells.items() if w.endswith(" bulk")}
+    ext, ename, dev_issues, dcnt = _drawn_devices(view, uf, nets, policy, dialect, bdef)
     issues += dev_issues
     berr = _bijection(ref_devs, ext.devices, dialect)
     for code, lst in berr.items():

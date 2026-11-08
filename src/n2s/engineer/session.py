@@ -8,7 +8,7 @@ Every version goes through the same pipeline:
     against the input deck -> house-rule review -> render of the saved file
 and is recorded under <out>/steps/NNN_<tag>/ with the .sch, picture, netlist, checks and the plan, plus the .sch
 sha256 that ties the picture, the checked netlist and the file together. `select()` picks the delivered version:
-electrically exact versions only, lowest house score (ties: latest). `finalize()` copies it with its symbols.
+electrically exact versions only, lowest house score (ties: the smaller drawing, then the latest; selection_key). `finalize()` copies it with its symbols.
 """
 from __future__ import annotations
 
@@ -22,20 +22,42 @@ from pathlib import Path
 _CODE_VERSION = None
 
 
+def deliverable(electrical_ok, engine_info) -> bool:
+    """A version that may be delivered (Session.select and scripts/r6_reselect.py): electrically exact and not the
+    intermediate redraw of an operations action (workbench: only the result of the action is a candidate)."""
+    return bool(electrical_ok) and not (engine_info or {}).get("intermediate")
+
+
+def selection_key(score, metrics, idx) -> tuple:
+    """The ONE 'best' delivery key (Session.select and scripts/r6_reselect.py): lowest house score; exact score ties
+    -> the smaller drawing (review metrics width x height, round 6b); then the latest version."""
+    m = metrics or {}
+    return (float("inf") if score is None else score, float(m.get("width") or 0) * float(m.get("height") or 0), -idx)
+
+
 def code_version() -> str:
-    """git HEAD of the framework plus a hash of uncommitted changes under src/ and probe/ (round 6b: every run record
-    says which code drew it; round 6 mixed engine versions between arms on 13 pairs)."""
+    """Identity of the code that draws: the git tree hashes of src/ and probe/ at HEAD, plus a hash of uncommitted
+    changes (tracked and untracked files) under them (round 6b: every run record says which code drew it; round 6
+    mixed engine versions between arms on 13 pairs). Tree hashes, not the HEAD commit: a commit of results or
+    scripts during a run does not change the drawing code and must not look like a version change."""
     global _CODE_VERSION
     if _CODE_VERSION is None:
         import hashlib
         import subprocess
         root = Path(__file__).resolve().parents[3]
+
+        def git(*a, timeout=60):
+            return subprocess.run(["git", *a], cwd=root, capture_output=True, text=True, timeout=timeout).stdout
         try:
-            head = subprocess.run(["git", "rev-parse", "--short=12", "HEAD"], cwd=root, capture_output=True,
-                                  text=True, timeout=20).stdout.strip()
-            diff = subprocess.run(["git", "diff", "HEAD", "--", "src", "probe"], cwd=root, capture_output=True,
-                                  text=True, timeout=60).stdout
-            _CODE_VERSION = head + (f"+{hashlib.sha256(diff.encode()).hexdigest()[:10]}" if diff.strip() else "")
+            trees = git("rev-parse", "HEAD:src", "HEAD:probe", timeout=20).split()
+            if not trees:
+                raise RuntimeError("no git tree")
+            h = hashlib.sha256(" ".join(trees).encode()).hexdigest()[:12]
+            dirty = git("diff", "HEAD", "--", "src", "probe")
+            for f in sorted(git("ls-files", "--others", "--exclude-standard", "--", "src", "probe").split()):
+                if not f.endswith((".pyc",)):
+                    dirty += f + "\n" + (root / f).read_text(encoding="utf-8", errors="replace")
+            _CODE_VERSION = "t" + h + (f"+{hashlib.sha256(dirty.encode()).hexdigest()[:10]}" if dirty.strip() else "")
         except Exception:  # noqa: BLE001 - not a git checkout
             _CODE_VERSION = "unknown"
     return _CODE_VERSION
@@ -321,7 +343,7 @@ class Session:
             raise ValueError(f"unknown delivery policy {policy!r} (best | first | last | structure, or a version)")
         # an operations action that redraws and then edits records the redraw as an intermediate step: only the
         # result of the action is a candidate (round-6b review: otherwise ops arms get extra candidates)
-        ok = [v for v in self.versions if v.electrical_ok and not (v.engine_info or {}).get("intermediate")]
+        ok = [v for v in self.versions if deliverable(v.electrical_ok, v.engine_info)]
         if not ok:
             return None
         if policy == "last":
@@ -336,7 +358,7 @@ class Session:
             sims = {v.idx: (1.0 if v is anchor else self.structure_similarity(v, anchor)) for v in ok}
             self.events.append({"structure_similarity": sims, "theta": theta})
             ok = [v for v in ok if sims[v.idx] >= theta]
-        return min(ok, key=lambda v: (v.score, -v.idx))
+        return min(ok, key=lambda v: selection_key(v.score, (v.review or {}).get("metrics"), v.idx))
 
     def deliver(self, idx: int, extra: dict | None = None) -> dict:
         """Deliver one named version (round 6b; CLI `finalize N`, the workbench's finalize(version=N)). A version that

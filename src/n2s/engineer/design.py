@@ -57,6 +57,12 @@ def cell_view(D, first, text: str, cell: str):
     from .loader import _keep_bare_models, keep_port_spelling
     view = D.view(first[cell]).circuit
     view.name = cell
+    # round 6b (certificate false alarm, cdb_wl top cell: cards_ok False at every pitch): definitions of cells that
+    # are drawn as their own cells (grandchildren included) are drawn, not cards of this cell
+    drawn_cells = {str(k).lower() for k in first}
+    for name, sd in (getattr(view, "subckts", None) or {}).items():
+        if str(name).lower() in drawn_cells:
+            sd.drawn = True
     _keep_bare_models(view, text, cell=cell)        # the cell's own source tokens ('nmos4', 'capacitor')
     keep_port_spelling(view, text, cell=cell)       # its interface as written ('gnd', not the canonical '0')
     return view

@@ -25,10 +25,13 @@ PLAN_SCHEMA = """## Floor plan format (JSON object "plan")
   nodes) as a switch glyph, as designers draw switched-capacitor circuits; netlist and connections are unchanged;
   with "orient": "h" the switch lies horizontally IN the signal path (channel left-right on the line of the
   horizontal capacitors of its row, phase gate below); without it, it hangs vertically (shunt switches);
-- "labels": only nets that should be drawn as name labels (clocks, far-travelling biases); never supply/ground rails;
+- "labels": nets drawn by name labels instead of wires; the engine wires each local piece (pins of one device or
+  neighbouring slots) and labels each piece once; a clock net keeps a label at every pin; never supply/ground rails;
 - "ports": "left"/"right" puts the port's pin glyph on that OUTER EDGE of the drawing at the height of the pin it
-  connects to (good for inputs/outputs); "auto" puts it beside its own net (good for a bias net that ends on a gate
-  bar between two devices: the glyph sits just above the bar instead of a wire running around a device to the edge);
+  connects to (good for inputs/outputs); "auto" lets the engine choose: the outer edge when a straight wire from the
+  net's outermost pin reaches it, otherwise the pin glyph stands at the edge and the net carries its name on its wire
+  (a bias bar between two devices is named at its middle). A port net in "labels" is labelled once per local piece
+  (a clock at every pin) and its pin glyph stands alone at the edge;
   "port_dirs": in for inputs/bias/clock, out for outputs; "spacing": slot pitch the engine tries first (compact =
   tighter rows/columns; the engine widens automatically when a plan cannot be routed at that pitch);
 - "groups"/"pairs": your functional groups and the matched pairs you intend to draw symmetric (they are checked)."""
@@ -145,7 +148,7 @@ def plan_request(cell: str, brief_text: str, draft_grid: str | None = None, with
 
 def review_request(cell: str, round_no: int, rounds: int, state_text: str, image: bool = True, ops: bool = True,
                    tcl: bool = False, geometry: str = "", brief_text: str = "", rules: bool = True, note: str = "",
-                   structure_rule: bool = True) -> str:
+                   structure_rule: bool = True, picture_text: str = "") -> str:
     """Round 6b: the state of the drawing is the shared feedback text (n2s.engineer.feedback.version_text: electrical
     check with its issues, what the engine did not honour, plan repairs, house findings, plan, history), the same
     text every driver shows."""
@@ -154,6 +157,8 @@ def review_request(cell: str, round_no: int, rounds: int, state_text: str, image
         L += [brief_text, ""]
     if image:
         L += ["The image is the CURRENT drawing exactly as saved by xschem (rendered from the saved file)."]
+        if picture_text:                    # round 6b: large drawings come with readable tiles (n2s.xs.tiles)
+            L += [picture_text]
     else:
         L += ["(No image in this configuration: judge the drawing from the plan grid and the checks below.)"]
     if note:                                # the last revision or edit could not be built (shown: last good drawing)
