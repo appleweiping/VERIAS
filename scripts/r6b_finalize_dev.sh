@@ -12,9 +12,10 @@ python3 scripts/r6_reselect.py --run $R --from rules_fix --arms rules_redraw
 python3 scripts/r6_reverify.py --run $R --workers ${W:-3} --out $R/reverify.jsonl
 python3 scripts/r6_evaluate.py --run $R --versions --out $OUT/eval_$SPLIT.jsonl
 python3 scripts/r6b_metrics.py --run $R --split $SPLIT --out $OUT/metrics_$SPLIT.jsonl \
-  --arms rules,rules_x2,rules_fix,rules_redraw,review,plan,plan_loop,plan_loop_planonly,plan_loop_noimg,plan_loop_norules,plan_loop_nobrief,plan_loop_housesel,plan_loop_last,plan_bo4,direct,direct_loop,elk
+  --arms rules,rules_x2,rules_fix,rules_redraw,review,plan,plan_loop,plan_loop_ops,plan_loop_noimg,plan_loop_norules,plan_loop_nobrief,plan_loop_housesel,plan_loop_last,plan_bo4,direct,direct_loop,elk
 python3 scripts/r6b_compare.py --eval $OUT/metrics_$SPLIT.jsonl --out $OUT/compare_DF
-python3 scripts/r6b_compare.py --eval $OUT/metrics_$SPLIT.jsonl --out $OUT/compare_warnings --metric warnings --tie 0.5
+python3 scripts/r6b_compare.py --eval $OUT/metrics_$SPLIT.jsonl --out $OUT/compare_warnings --metric warnings_common --tie 0.5
+python3 scripts/r6b_compare.py --eval $OUT/metrics_$SPLIT.jsonl --out $OUT/compare_crossings --metric crossings --tie 0.5
 python3 scripts/r6_report.py --eval $OUT/eval_$SPLIT.jsonl --out $OUT/report_$SPLIT --split $SPLIT
 python3 scripts/r6_fidelity_audit.py --run $R --out $OUT/fidelity_audit.json
 python3 scripts/r6_loop_stats.py --run $R --eval $OUT/eval_$SPLIT.jsonl --out $OUT/loop_stats || true

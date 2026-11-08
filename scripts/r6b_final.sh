@@ -7,7 +7,7 @@ TAG=${TAG:?set TAG to the frozen git tag}
 RUN=${RUN:-runs/r6b_final}
 test -z "$(git status --porcelain -- src probe)" || { echo "uncommitted changes under src/probe: freeze first"; exit 1; }
 test "$(git rev-parse HEAD)" = "$(git rev-parse "$TAG^{commit}")" || { echo "HEAD is not $TAG"; exit 1; }
-MODEL_ARMS=plan_loop,plan_loop_planonly,plan_loop_noimg,plan_loop_norules,plan_loop_nobrief,plan_bo4,direct,direct_loop
+MODEL_ARMS=plan_loop,plan_loop_ops,plan_loop_noimg,plan_loop_norules,plan_loop_nobrief,plan_bo4,direct,direct_loop
 CPU_ARMS=rules,rules_fix,review,elk,rules_x2
 python scripts/r6_run_bench.py --run $RUN --split test --workers 2 --arms $MODEL_ARMS > $RUN.model1.log 2>&1 &
 sleep 60
