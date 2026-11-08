@@ -191,3 +191,18 @@ def test_switch_can_lie_horizontally_in_the_signal_path(tmp_path):
     assert len(ys) == 1                                    # channel horizontal
     v = s.from_draft(d, "plan", plan=p)
     assert v.electrical_ok, v.lvs.get("summary")
+
+
+def test_attach_points_come_back_on_whole_units():
+    """A pin at x = 40 of a 350-wide symbol was stored as exitX = 0.114286 and read back as 580.0001: xschem then
+    left the pin unconnected (exact coordinates). Read-back points within 1e-3 of a unit are snapped."""
+    from n2s.drawio import _snap
+    assert _snap(580.0001) == 580.0 and _snap(619.9999) == 620.0 and _snap(12.5) == 12.5
+
+
+def test_amplifier_cell_top_pins_have_room():
+    from n2s.engineer.cells import cell_symbol
+    ports = ["inp", "inn", "out", "vdd", "vss", "vb1", "vb2", "vb3", "vb4"]
+    sym = cell_symbol("ota", ports)
+    top = sorted(x for x, y in sym.pins.values() if y == 0)
+    assert len(top) >= 2 and all(b - a >= 40 for a, b in zip(top, top[1:]))
