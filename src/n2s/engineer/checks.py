@@ -124,8 +124,45 @@ def _on_seg(p, a, b):
     return False
 
 
-def review(sch_path, c, facts: dict, plan=None) -> dict:
-    doc = read_sch(sch_path)
+CHECKER_VERSION = "v2"          # round 6b: R7 counted once per (owner, other) pair, axis-aware R3, L1/L3/L4 checked
+
+LABEL_SYMS = ("n2s_lab",)
+RAIL_SYMS = ("n2s_vdd", "n2s_gnd", "n2s_vneg")
+
+
+def _owner_kind(i) -> str:
+    """What a text belongs to: 'device' | 'label' | 'port' | 'rail' | 'note' | 'other'."""
+    stem = Path(i.sym).stem
+    if i.type in DEVICE_TYPES:
+        return "device"
+    if i.type in ("ipin", "opin", "iopin"):
+        return "port"
+    if stem.startswith(RAIL_SYMS):
+        return "rail"
+    if stem.startswith(LABEL_SYMS):
+        return "label"
+    if i.type == "annotation":
+        return "note"
+    return "other"
+
+
+def _r(b):
+    return [round(v, 1) for v in b]
+
+
+def _vflipped(i) -> bool:
+    """Is this device drawn as the vertically mirrored variant (house symbol '<sym>_fv.sym') or rotated by 180?"""
+    stem = Path(i.sym).stem
+    return stem.endswith("_fv") or "_fv_" in stem or i.rot == 2
+
+
+def review(sch_path, c, facts: dict, plan=None, engine_info=None) -> dict:
+    return review_doc(read_sch(sch_path), c, facts, plan, engine_info)
+
+
+def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
+    """House review of a parsed drawing (n2s.xs.read.SDoc): the saved file (via `review`) or an in-memory candidate.
+    `engine_info` (the engine's record of how the version was drawn, e.g. {'rung': ...}) enables the L3 check."""
     from .evaluate import drawn_names
     devnames = {d.name.lower(): d for d in c.devices}
     insts = doc.insts
@@ -134,8 +171,8 @@ def review(sch_path, c, facts: dict, plan=None) -> dict:
              if spelled.get(i.name.lower(), i.name.lower()) in devnames and i.type in DEVICE_TYPES}
     F = []
 
-    def add(rule, sev, where, msg):
-        F.append({"rule": rule, "severity": sev, "where": sorted(set(where)) if where else [], "msg": msg})
+    def add(rule, sev, where, msg, **extra):
+        F.append({"rule": rule, "severity": sev, "where": sorted(set(where)) if where else [], "msg": msg, **extra})
 
     # ---------------------------------------------------------------- geometry basics
     body = {}
@@ -157,23 +194,34 @@ def review(sch_path, c, facts: dict, plan=None) -> dict:
     # R7: collinear overlapping wires (ambiguous connectivity)
     for k, s1, s2 in _collinear_overlaps(doc.wires):
         add("R7", "error", [], f"two wires overlap on the same line ({k[0]} at {k[1]:g}: {s1} and {s2})")
-    # R7: texts
+    # R7: texts -- one finding per (text owner, other object), however many text records the owner has (round 6b:
+    # a 4-line device text used to count up to 4 times against one neighbour)
     texts = []
     for i in insts:
+        kind = _owner_kind(i)
         for lines, x, y, al, size, pr in text_items(i):
-            texts.append((i.name, text_box(lines, x, y, al, size), " ".join(l for l in lines if l.strip())))
+            texts.append((i.name, kind, text_box(lines, x, y, al, size), " ".join(l for l in lines if l.strip())))
+    seen_tt, seen_tw, seen_ts = set(), {}, set()
     for k in range(len(texts)):
         for m in range(k + 1, len(texts)):
-            (na, ba, ta), (nb, bb, tb) = texts[k], texts[m]
-            if na != nb and _box_overlap(ba, bb, pad=1):
-                add("R7", "warn", [na, nb], f"text '{ta[:30]}' of {na} overlaps text '{tb[:30]}' of {nb}")
-    for nm, bx, tx in texts:
+            (na, ka, ba, ta), (nb, kb, bb, tb) = texts[k], texts[m]
+            key = tuple(sorted((na, nb)))
+            if na != nb and key not in seen_tt and _box_overlap(ba, bb, pad=1):
+                seen_tt.add(key)
+                add("R7", "warn", [na, nb], f"text '{ta[:30]}' of {na} overlaps text '{tb[:30]}' of {nb}",
+                    kind=f"{ka}_text_on_{kb}_text", boxes=[_r(ba), _r(bb)])
+    for nm, kind, bx, tx in texts:
         hits = [w for w in doc.wires if _seg_box_hit((w.x1, w.y1), (w.x2, w.y2), bx, pad=1.5)]
-        if hits:
-            add("R7", "warn", [nm], f"text '{tx[:30]}' of {nm} lies on {len(hits)} wire(s)")
+        if hits and nm not in seen_tw:
+            seen_tw[nm] = len(F)
+            add("R7", "warn", [nm], f"text '{tx[:30]}' of {nm} lies on {len(hits)} wire(s)",
+                kind=f"{kind}_text_on_wire", boxes=[_r(bx)],
+                wires=[[w.x1, w.y1, w.x2, w.y2] for w in hits[:4]])
         for n, b in body.items():
-            if n != nm.lower() and _box_overlap(bx, b, pad=2):
-                add("R7", "warn", [nm, n], f"text '{tx[:30]}' of {nm} overlaps the symbol of {n}")
+            if n != nm.lower() and (nm, n) not in seen_ts and _box_overlap(bx, b, pad=2):
+                seen_ts.add((nm, n))
+                add("R7", "warn", [nm, n], f"text '{tx[:30]}' of {nm} overlaps the symbol of {n}",
+                    kind=f"{kind}_text_on_symbol", boxes=[_r(bx), _r(b)])
     X = _crossings(doc.wires)
     if X:
         add("R7", "info", [], f"{len(X)} wire crossing(s) at " + ", ".join(f"({x:g},{y:g})" for x, y in X[:6]))
@@ -230,27 +278,34 @@ def review(sch_path, c, facts: dict, plan=None) -> dict:
     if plan is not None:
         pairs += [tuple(sorted(x.lower() for x in p)) for p in plan.pairs]
     pairs = sorted(set(p for p in pairs if p[0] in dev_i and p[1] in dev_i and p[0] != p[1]))
-    axes = []
+    axes, haxes = [], []
     for a, b in pairs:
         ia, ib = dev_i[a], dev_i[b]
         ca, cb = centers[a], centers[b]
-        if abs(ca[1] - cb[1]) > 1:
-            add("R3", "warn", [a, b], f"matched pair {a}/{b} not at the same height (dy={cb[1] - ca[1]:g})")
-            continue
-        if ia.flip == ib.flip and dev_i[a].type in ("nmos", "pmos", "npn", "pnp"):
-            add("R3", "warn", [a, b], f"matched pair {a}/{b} not drawn as mirror images (both face the same way)")
-        axes.append(((ca[0] + cb[0]) / 2, a, b))
-    if len(axes) >= 2:
+        trans = ia.type in ("nmos", "pmos", "npn", "pnp")
+        if abs(ca[1] - cb[1]) <= 1:                     # mirrored about a vertical axis
+            if ia.flip == ib.flip and trans:
+                add("R3", "warn", [a, b], f"matched pair {a}/{b} not drawn as mirror images (both face the same way)")
+            axes.append(((ca[0] + cb[0]) / 2, a, b))
+        elif abs(ca[0] - cb[0]) <= 1:                   # mirrored about a horizontal axis (round 6b: SC filter halves)
+            if trans and _vflipped(ia) == _vflipped(ib):
+                add("R3", "warn", [a, b], f"matched pair {a}/{b} stacked in one column but not drawn as mirror images "
+                    "about the horizontal axis")
+            haxes.append(((ca[1] + cb[1]) / 2, a, b))
+        else:
+            add("R3", "warn", [a, b], f"matched pair {a}/{b} neither at the same height nor in the same column "
+                f"(dx={cb[0] - ca[0]:g}, dy={cb[1] - ca[1]:g})")
+    nets_of = {d.name.lower(): set(d.pins.values()) - rails for d in c.devices}
+    for group, coord in ((axes, "x"), (haxes, "y")):
         # pairs that share nets belong to one core: their axes should coincide
-        nets_of = {d.name.lower(): set(d.pins.values()) - rails for d in c.devices}
-        for k in range(len(axes)):
-            for m in range(k + 1, len(axes)):
-                xa, a1, a2 = axes[k]
-                xb, b1, b2 = axes[m]
+        for k in range(len(group)):
+            for m in range(k + 1, len(group)):
+                xa, a1, a2 = group[k]
+                xb, b1, b2 = group[m]
                 linked = (nets_of.get(a1, set()) | nets_of.get(a2, set())) & (nets_of.get(b1, set()) | nets_of.get(b2, set()))
                 if linked and abs(xa - xb) > 5:
                     add("R3", "warn", [a1, a2, b1, b2], f"pairs {a1}/{a2} and {b1}/{b2} share nets but their symmetry "
-                        f"axes differ (x={xa:g} vs {xb:g}): one differential core should have one axis")
+                        f"axes differ ({coord}={xa:g} vs {xb:g}): one differential core should have one axis")
 
     # ---------------------------------------------------------------- R4 cascode stacks
     def chan_x(n):
@@ -297,6 +352,52 @@ def review(sch_path, c, facts: dict, plan=None) -> dict:
         if n in fwd_nets and n not in clkish:
             add("R6", "warn", [n], f"forward signal net {n} is drawn with {k} name label(s); draw it as a wire")
 
+    # ---------------------------------------------------------------- L1 port terminal on a gate bar
+    gate_comp = defaultdict(set)
+    for n, i in dev_i.items():
+        for r, pt in i.pins().items():
+            if r in ("g", "b") and i.type in ("nmos", "pmos", "npn", "pnp"):
+                gate_comp[comp(pt)].add(n)
+    for p in port_i:
+        pt = next(iter(p.pins().values()), (p.x, p.y))
+        for w in doc.wires:
+            a, b = (w.x1, w.y1), (w.x2, w.y2)
+            if abs(w.y1 - w.y2) < 1e-9 and pt != a and pt != b and _on_seg(pt, a, b) and \
+                    len(gate_comp.get(comp(pt), ())) >= 2:
+                add("L1", "warn", [p.props["lab"]], f"port {p.props['lab']} terminal sits on the gate bar joining "
+                    f"{', '.join(sorted(gate_comp[comp(pt)])[:4])}; attach it at the end of the bar")
+                break
+    # ---------------------------------------------------------------- L3 all-label fallback
+    rung = (engine_info or {}).get("rung")
+    if isinstance(rung, (int, float)) and rung >= 100:
+        add("L3", "warn", [], "the engine could not route this plan and fell back to drawing every signal net as "
+            "labels; give the plan more room (an empty column or row) or simplify the arrangement")
+    # ---------------------------------------------------------------- L4 series stacks kept vertical
+    ch_deg = defaultdict(int)
+    for d in c.devices:
+        for r in {"nmos": ("d", "s"), "pmos": ("d", "s"), "npn": ("c", "e"), "pnp": ("c", "e")}.get(d.kind, ()):
+            if r in d.pins:
+                ch_deg[d.pins[r]] += 1
+    kind_of = {d.name.lower(): d.kind for d in c.devices}
+    cas = {tuple(sorted((lo.lower(), up.lower()))) for lo, up in hints.get("cascodes(lower,upper)", [])}
+    seen_l4 = set()
+    for br in facts.get("current_branches", [])[:40]:
+        devs, nets = [d.lower() for d in br["devices"]], br["nets"]
+        for k in range(len(devs) - 1):
+            a, b, mid = devs[k], devs[k + 1], nets[k + 1] if k + 1 < len(nets) else None
+            key = tuple(sorted((a, b)))
+            if key in seen_l4 or key in cas or a not in body or b not in body or mid is None:
+                continue
+            if kind_of.get(a) not in ("nmos", "pmos", "npn", "pnp") or kind_of.get(b) not in ("nmos", "pmos", "npn", "pnp"):
+                continue
+            if ch_deg.get(mid, 0) != 2 or mid in rails:
+                continue
+            dx = abs(chan_x(a) - chan_x(b))
+            if dx > 25:
+                seen_l4.add(key)
+                add("L4", "warn", [a, b], f"series stack {a}-{b} (net {mid}) is split over two columns (dx={dx:g}); "
+                    "keep the stack vertical")
+
     # ---------------------------------------------------------------- R8 compactness and metrics
     allx, ally = [], []
     for w in doc.wires:
@@ -317,13 +418,36 @@ def review(sch_path, c, facts: dict, plan=None) -> dict:
     bends = _bends(doc.wires)
     n_err = sum(f["severity"] == "error" for f in F)
     n_warn = sum(f["severity"] == "warn" for f in F)
+    r7k = defaultdict(int)
+    for f in F:
+        if f["rule"] == "R7" and f["severity"] == "warn":
+            r7k[f.get("kind", "other")] += 1
+    edge_miss = []
+    if plan is not None and getattr(plan, "ports", None):
+        xs_all = [x for i in insts for x in (i.bbox()[0], i.bbox()[2])]
+        if xs_all:
+            lo, hi = min(xs_all), max(xs_all)
+            for net, side in plan.ports.items():
+                if side not in ("left", "right"):
+                    continue
+                gl = [p for p in port_i if str(p.props.get("lab", "")).lower() == str(net).lower()]
+                if not gl:
+                    continue                            # rail ports / missing glyphs are reported elsewhere
+                x0, _, x1, _ = gl[0].bbox()
+                if not ((x0 - lo <= 60) if side == "left" else (hi - x1 <= 60)):
+                    edge_miss.append(net)
+    fill = sum((b[2] - b[0]) * (b[3] - b[1]) for b in body.values()) / max(1.0, W * H)
     metrics = {"n_devices": len(body), "errors": n_err, "warnings": n_warn, "crossings": len(X), "bends": bends,
                "wirelength": round(wl), "width": round(W), "height": round(H), "aspect": round(aspect, 2),
                "labels": sum(lab_nets.values()), "label_nets": sorted(lab_nets), "wires": len(doc.wires),
+               "area_per_device": round(area_per_dev), "fill": round(fill, 4), "port_edge_miss": sorted(edge_miss),
+               "r7_kinds": dict(sorted(r7k.items())), "checker": CHECKER_VERSION,
                "by_rule": {r: sum(f["rule"] == r and f["severity"] != "info" for f in F)
-                           for r in ("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8")}}
+                           for r in ("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "L1", "L3", "L4")}}
+    # round 6b: sparseness costs (R8): 0.3 per 10k units^2 per device above 30k (a dense hand drawing is ~20-30k);
+    # round 6 had only a 1e-6 tie-breaker, so a drawing twice as sparse scored the same
     score = 10 * n_err + 2 * n_warn + len(X) + 0.05 * bends + 0.3 * sum(lab_nets.values()) + \
-        1e-6 * W * H / max(1, len(body))
+        0.3 * max(0.0, area_per_dev / 10000 - 3)
     metrics["score"] = round(score, 3)
     return {"findings": F, "metrics": metrics, "score": round(score, 3)}
 
@@ -340,4 +464,4 @@ def findings_text(rep: dict, limit: int = 40) -> str:
     return "\n".join(L)
 
 
-__all__ = ["review", "findings_text"]
+__all__ = ["review", "review_doc", "findings_text", "CHECKER_VERSION"]

@@ -36,6 +36,7 @@ class Version:
     parent: int | None = None
     seconds: float = 0.0
     error: str = ""
+    engine_info: dict = field(default_factory=dict)      # how the engine drew it (rung, ...): the L3 check
 
     @property
     def score(self) -> float:
@@ -46,7 +47,7 @@ class Version:
                 "electrical_ok": self.electrical_ok, "score": self.score, "sha256": self.sha256,
                 "metrics": (self.review or {}).get("metrics", {}), "lvs": (self.lvs or {}).get("summary"),
                 "fidelity": self.fidelity, "seconds": round(self.seconds, 2), "error": self.error,
-                "sch": str(self.sch), "png": str(self.png)}
+                "engine_info": self.engine_info, "sch": str(self.sch), "png": str(self.png)}
 
 
 class Session:
@@ -100,7 +101,7 @@ class Session:
                                       d["electrical_ok"], d.get("lvs_detail") or {}, {"score": d["score"],
                                       "metrics": d.get("metrics", {}), "findings": d.get("findings", [])},
                                       plan, d.get("fidelity") or {}, d.get("origin", ""), d.get("parent"),
-                                      d.get("seconds", 0.0), d.get("error", "")))
+                                      d.get("seconds", 0.0), d.get("error", ""), d.get("engine_info") or {}))
         if s.versions and s.versions[-1].sch.exists():
             shutil.copy2(s.versions[-1].sch, s.ed.sch)
         calls = out / "model_calls.json"
@@ -109,7 +110,8 @@ class Session:
         return s
 
     # ------------------------------------------------------------------------------------------ versions
-    def _record(self, tag, origin, plan=None, fidelity=None, parent=None, t0=None, error="", build=None) -> Version:
+    def _record(self, tag, origin, plan=None, fidelity=None, parent=None, t0=None, error="", build=None,
+                engine_info=None) -> Version:
         from ..xs.editor import sha256_file
         from ..xs.verify import check
         from .checks import review
@@ -133,7 +135,7 @@ class Session:
         reo = self.ed.reopen_check()
         lvs = check(self.ed, self.c_ref, self.deck)
         lvs["reopen"] = reo
-        rev = review(self.ed.sch, self.eng.c, self.facts, plan)
+        rev = review(self.ed.sch, self.eng.c, self.facts, plan, engine_info)
         sch = vd / f"{self.cell}.sch"
         shutil.copy2(self.ed.sch, sch)
         for f in self.ed.dir.glob("*.sym"):            # self-contained snapshot: the file opens with its symbols
@@ -150,7 +152,7 @@ class Session:
             shutil.copy2(xs_net, vd / "xschem_netlist.spice")
         ok = bool(lvs.get("ok")) and reo.get("ok", False)
         v = Version(idx, tag, vd, sch, vd / "drawing.png", sha, ok, lvs, rev, plan, fidelity or {}, origin, parent,
-                    time.perf_counter() - (t0 or time.perf_counter()), error=error)
+                    time.perf_counter() - (t0 or time.perf_counter()), error=error, engine_info=dict(engine_info or {}))
         self._save(v)
         return v
 
@@ -164,20 +166,39 @@ class Session:
         self.events.append({"t": round(time.perf_counter() - self.t0, 2), "version": v.idx, "tag": v.tag,
                             "ok": v.electrical_ok, "score": v.score})
 
+    def score_draft(self, draft, plan=None) -> dict:
+        """House review of an engine draft BEFORE it is built (round 6b: Engine.draw_plan compares variants of one
+        plan): the same presentation and house objects the build would use, parsed in memory, reviewed by the same
+        checks. The presented copy is kept on the draft, so building the chosen variant presents it only once."""
+        from ..xs.house import house_doc, objects_to_sch
+        from ..xs.read import parse_sch
+        from .checks import review_doc
+        sch, prep = self.eng.present(draft)
+        draft.presented = (sch, prep)
+        dirs = dict(getattr(plan, "port_dirs", {}) or {}) if plan is not None else {}
+        doc = house_doc(sch, self._with_dirs(dirs), cell=self.cell)
+        sdoc = parse_sch(objects_to_sch(doc), symbols=doc.symbols)
+        return review_doc(sdoc, self.eng.c, self.facts, plan, {"rung": draft.rung})
+
+    def draw_plan(self, plan):
+        """The engine's drawing of a plan, variant chosen by this session's house review (see score_draft)."""
+        return self.eng.draw_plan(plan, scorer=lambda d: self.score_draft(d, plan))
+
     def from_draft(self, draft, tag: str, plan=None, present: bool = True, parent: int | None = None) -> Version:
         """Engine drawing -> house xschem objects -> built by xschem (tcl script) -> recorded version."""
         from ..xs.house import house_doc
         t0 = time.perf_counter()
         sch = draft.sch
         if present:
-            sch, prep = self.eng.present(draft)
+            sch, prep = getattr(draft, "presented", None) or self.eng.present(draft)
             self.events.append({"present": prep})
         dirs = dict(getattr(plan, "port_dirs", {}) or {}) if plan is not None else {}
         c = self._with_dirs(dirs)
         doc = house_doc(sch, c, cell=self.cell)
         b = self.ed.build(doc, tag=f"build_{tag}")
         v = self._record(tag, "engine", plan=plan, fidelity=getattr(draft, "fidelity", {}), t0=t0, build=b, parent=parent,
-                         error="" if draft.verified else "engine certificate failed for this draft")
+                         error="" if draft.verified else "engine certificate failed for this draft",
+                         engine_info={"rung": draft.rung})
         (v.dir / "build.tcl").write_text(Path(b["script"]).read_text(encoding="utf-8"), encoding="utf-8")
         (v.dir / "engine.json").write_text(json.dumps({"metrics": draft.metrics, "rung": draft.rung,
                                                        "verified": draft.verified, "labels": sorted(draft.labels),
@@ -193,9 +214,9 @@ class Session:
             shutil.copy2(base.sch, self.ed.sch)
         parent = base.idx if base is not None else (self.versions[-1].idx if self.versions else None)
         r = self.ed.apply(tcl, tag=f"edit_{tag}")
-        v = self._record(tag, "tcl", plan=(base or (self.versions[-1] if self.versions else None)).plan
-                         if self.versions else None, parent=parent, t0=t0, build=r,
-                         error="" if r["ok"] else r["error"])
+        src = base or (self.versions[-1] if self.versions else None)
+        v = self._record(tag, "tcl", plan=src.plan if src is not None else None, parent=parent, t0=t0, build=r,
+                         error="" if r["ok"] else r["error"], engine_info=src.engine_info if src is not None else None)
         (v.dir / "edit.tcl").write_text(tcl, encoding="utf-8")
         return v
 

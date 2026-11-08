@@ -274,7 +274,7 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
                     # repair / review arms change the draft through the plan path: first the UNMODIFIED plan redrawn
                     # by that path (version 'redraw'), so a gain can be split into redraw / repair / review
                     # (scripts/r6_reselect.py derives 'rules_redraw' = best of the rules draft and its redraw)
-                    v = s.from_draft(s.eng.draw_plan(cur_plan), "redraw", plan=cur_plan)
+                    v = s.from_draft(s.draw_plan(cur_plan), "redraw", plan=cur_plan)
                     log(f"[{s.cid}/{a.name}] redraw: ok={v.electrical_ok} score={v.score}")
         if a.start == "model":
             req = ModelRequest(system=sysp_plan, messages=[Message("user", plan_request(
@@ -292,7 +292,7 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
                 understanding = r.data.get("understanding")
                 (s.out / "understanding.json").write_text(json.dumps(understanding, indent=1), encoding="utf-8")
                 cur_plan = validate(r.data["plan"], s.eng.c, rails=rails, source="model")
-                d = s.eng.draw_plan(cur_plan)
+                d = s.draw_plan(cur_plan)
                 v = s.from_draft(d, "plan", plan=cur_plan)
                 log(f"[{s.cid}/{a.name}] plan: ok={v.electrical_ok} score={v.score} repairs={len(cur_plan.repairs)} "
                     f"fidelity={d.fidelity.get('honoured')}")
@@ -375,7 +375,7 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
                 if not acts:
                     s.events.append({"autofix_round": k, "actions": []})
                     break
-                d = s.eng.draw_plan(newp)
+                d = s.draw_plan(newp)
                 cur = s.from_draft(d, f"fix{k}", plan=newp, parent=cur.idx)
                 s.events.append({"autofix_round": k, "actions": acts})
                 log(f"[{s.cid}/{a.name}] fix{k}: {len(acts)} actions ok={cur.electrical_ok} score={cur.score}")
@@ -410,7 +410,7 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
                 cur = s.from_tcl(r.data["tcl"], f"edit{k}", base=cur)
             elif act in ("revise", "edit") and isinstance((r.data or {}).get("plan"), dict):
                 newp = validate(r.data["plan"], s.eng.c, rails=rails, source="model")
-                d = s.eng.draw_plan(newp)
+                d = s.draw_plan(newp)
                 cur = s.from_draft(d, f"rev{k}", plan=newp, parent=cur.idx)
             else:
                 log(f"[{s.cid}/{a.name}] review {k}: unusable action {act!r}")

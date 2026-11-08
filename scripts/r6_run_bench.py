@@ -23,7 +23,7 @@ BENCH = ROOT / "data" / "r6_bench"
 JOB = r'''
 import json, sys, time, traceback
 from pathlib import Path
-deck, out, arm, cid, model, cache, ledger = sys.argv[1:8]
+deck, out, arm, cid, model, cache, ledger, cache_mode = sys.argv[1:9]
 t0 = time.time()
 try:
     from n2s.engineer.design import run_design
@@ -32,7 +32,7 @@ try:
     a = ARMS[arm]
     if a.start in ("model", "direct") or a.reviewer == "model":       # the direct-drawing arms need the model too
         from n2s.model import get_client
-        client = get_client(model, cache_dir=cache, ledger=ledger)
+        client = get_client(model, cache_dir=cache, ledger=ledger, cache_mode=cache_mode)
     rec = run_design(deck, out, arm, client=client, cid=cid, log=lambda m: print(m, flush=True))
     res = {k: rec.get(k) for k in ("electrical_ok", "score", "lvs", "model_cost_usd", "wall_s", "selected")}
     res.update(ok=True)
@@ -65,7 +65,15 @@ def main():
     ap.add_argument("--max-devices", type=int, default=10 ** 6)
     ap.add_argument("--timeout", type=int, default=5400)
     ap.add_argument("--bench", default=str(BENCH))
+    # round 6b: engine-only stages replay the model replies of an earlier run (read: a miss is an error, no call)
+    ap.add_argument("--cache", default="", help="model replay cache directory (default: <run>/model_cache)")
+    ap.add_argument("--cache-mode", default="readwrite", choices=("readwrite", "read", "write", "off"))
     a = ap.parse_args()
+    # round 6b: refuse to run without the tool environment (scripts/env_local.sh): without it Netgen is UNAVAILABLE,
+    # every check fails closed and the run is wasted (round-6 slip: an env-less runner)
+    ng = os.environ.get("N2S_NETGEN")
+    if not ng or not Path(ng).exists() or os.environ.get("PYTHONHASHSEED") != "0":
+        sys.exit("environment not set: run `source scripts/env_local.sh` first (N2S_NETGEN, PYTHONHASHSEED=0)")
     bench = Path(a.bench)
     man = json.loads((bench / "manifest.json").read_text(encoding="utf-8"))
     pairs = man["pairs"] if isinstance(man, dict) else man
@@ -85,7 +93,7 @@ def main():
         sel.append(p)
     run = Path(a.run)
     run.mkdir(parents=True, exist_ok=True)
-    cache, ledger = run / "model_cache", run / "ledger.jsonl"
+    cache, ledger = Path(a.cache) if a.cache else run / "model_cache", run / "ledger.jsonl"
     jobs = [(p, arm) for arm in a.arms.split(",") for p in sel if not done(run / p["pair_id"] / arm)]
     print(f"{len(sel)} pairs, {len(jobs)} jobs to run", flush=True)
     env = dict(os.environ)
@@ -102,7 +110,8 @@ def main():
         t0 = time.time()
         try:
             r = subprocess.run([sys.executable, "-c", JOB, str(deck), str(out), arm, p["pair_id"], a.model, str(cache),
-                                str(ledger)], capture_output=True, text=True, timeout=a.timeout, env=env, cwd=str(ROOT))
+                                str(ledger), a.cache_mode], capture_output=True, text=True, timeout=a.timeout, env=env,
+                               cwd=str(ROOT))
             log = r.stdout + r.stderr
         except subprocess.TimeoutExpired as e:
             log = f"TIMEOUT {a.timeout}s\n{e.stdout or ''}"

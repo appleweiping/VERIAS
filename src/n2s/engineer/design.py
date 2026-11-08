@@ -51,6 +51,26 @@ def _load_cell(path, cell):
                      allow_blackbox=True)
 
 
+def cell_view(D, first, text: str, cell: str):
+    """The circuit a cell is drawn from: the hierarchy view of that cell (its subcircuit instances are devices of kind
+    'subckt'), with the cell's own source tokens and interface spelling."""
+    from .loader import _keep_bare_models, keep_port_spelling
+    view = D.view(first[cell]).circuit
+    view.name = cell
+    _keep_bare_models(view, text, cell=cell)        # the cell's own source tokens ('nmos4', 'capacitor')
+    keep_port_spelling(view, text, cell=cell)       # its interface as written ('gnd', not the canonical '0')
+    return view
+
+
+def cell_views(deck) -> list:
+    """[(cell, is_top, view circuit)] of a hierarchical deck in drawing order (children first); [] for a flat deck."""
+    text = Path(deck).read_text(encoding="utf-8", errors="replace")
+    D, order, first = cells_of(text, Path(deck).stem)
+    if D is None:
+        return []
+    return [(cell, cell == order[-1], cell_view(D, first, text, cell)) for cell in order]
+
+
 def run_design(deck, out_dir, arm, client=None, cid: str | None = None, seed: int = 0, log=print) -> dict:
     from ..realize import CELL_SYMBOLS
     from .cells import cell_symbol
@@ -69,11 +89,8 @@ def run_design(deck, out_dir, arm, client=None, cid: str | None = None, seed: in
     from n2s.engineer.loader import load_deck as load_item
     for cell in order:
         is_top = cell == top_cell
-        view = D.view(first[cell]).circuit
-        view.name = cell
-        from .loader import _keep_bare_models, keep_port_spelling
-        _keep_bare_models(view, text, cell=cell)        # the cell's own source tokens ('nmos4', 'capacitor')
-        keep_port_spelling(view, text, cell=cell)       # its interface as written ('gnd', not the canonical '0')
+        view = cell_view(D, first, text, cell)
+        from .loader import keep_port_spelling
         cdir = out / "cells" / cell
         cdir.mkdir(parents=True, exist_ok=True)
         cdeck = cdir / f"{cell}.sp"                      # the source deck, top = this cell (load_item picks it)
@@ -115,4 +132,4 @@ def run_design(deck, out_dir, arm, client=None, cid: str | None = None, seed: in
     return rec
 
 
-__all__ = ["run_design", "cells_of"]
+__all__ = ["run_design", "cells_of", "cell_view", "cell_views"]

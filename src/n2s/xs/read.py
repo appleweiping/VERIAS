@@ -287,7 +287,14 @@ class SDoc:
         return {i.name: i for i in self.insts}
 
 
-def parse_sch(text: str, dirs=(), path: str = "") -> SDoc:
+@lru_cache(maxsize=1024)
+def _sym_from_text(name: str, text: str) -> SymDef:
+    return parse_sym(text, name)
+
+
+def parse_sch(text: str, dirs=(), path: str = "", symbols: dict | None = None) -> SDoc:
+    """Parse a .sch text. Symbols come from `symbols` ({file name: .sym text}, e.g. an in-memory house document,
+    round 6b) first, then from the directories."""
     doc = SDoc(path=path)
     dirs = lib_dirs(dirs)
     for tag, f in _records(text):
@@ -302,7 +309,8 @@ def parse_sch(text: str, dirs=(), path: str = "") -> SDoc:
                 x, y = float(toks[0]), float(toks[1])
                 rot, flip = int(float(toks[2])), int(float(toks[3]))
                 props = parse_props(braces[1]) if len(braces) > 1 else {}
-                doc.insts.append(SInst(sym, x, y, rot, flip, props, load_sym(sym, dirs)))
+                sd = _sym_from_text(sym, symbols[sym]) if symbols and sym in symbols else load_sym(sym, dirs)
+                doc.insts.append(SInst(sym, x, y, rot, flip, props, sd))
             elif tag == "T" and braces and len(toks) >= 6:
                 doc.texts.append((braces[0], float(toks[0]), float(toks[1]), int(float(toks[2])),
                                   int(float(toks[3])), float(toks[4]), float(toks[5]),

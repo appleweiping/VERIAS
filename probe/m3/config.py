@@ -49,6 +49,7 @@ class ProbeConfig:
     coaxial: bool = False             # round 4: band blocks with pairs share the host block's symmetry axis
     label_port: str = "drop"          # round 4 'keep': a port net drawn by labels keeps one port terminal
     port_bar: bool = False            # round 4 (mentor): port terminals stay off gate bars (realize._bar_corridors)
+    compact: bool = False             # round 6b: realize._compact_columns (columns sized by their own extents)
     bend_cap: int = 2
     # LLM components (§3.2): read by the ANCHOR arm only
     llm_dir: str = "llm"              # L2: 'llm' | 'zsrc'

@@ -106,9 +106,41 @@ class Engine:
         return d
 
     # ------------------------------------------------------------------------------------------ plan
-    def draw_plan(self, plan, heuristic_gates: bool = True) -> Draft:
+    def draw_plan(self, plan, heuristic_gates: bool = True, scorer=None, variants=None) -> Draft:
         """Place the plan exactly (n2s.engineer.plan.compile_placement), orient unspecified gates by the engine
-        heuristic, route with the plan's label nets and port sides, certify; pitch ladder then label fallback."""
+        heuristic, route with the plan's label nets and port sides, certify; pitch ladder then label fallback.
+
+        Round 6b: with a `scorer` (draft -> house review, Session.score_draft) the plan is realized in several
+        VARIANTS of the same slots - uniform pitch and compact columns (realize._compact_columns) - and the variant
+        kept is the one that honours the plan best (certified; no all-label fallback; fewest fidelity problems such
+        as label rollbacks) and then has the lowest house score. Without a scorer: the uniform variant (round 6)."""
+        t0 = time.perf_counter()
+        variants = list(variants) if variants is not None else ([False, True] if scorer is not None else [False])
+        drafts = [self._draw_variant(plan, heuristic_gates, compact) for compact in variants]
+        if scorer is None or len(drafts) == 1:
+            d = drafts[0]
+            d.info["seconds"] = round(time.perf_counter() - t0, 2)
+            return d
+        rows = []
+        for d in drafts:
+            try:
+                rev = scorer(d)
+                sc = rev["score"]
+            except Exception as e:  # noqa: BLE001 - a variant that cannot be scored is not chosen
+                rev, sc = {"error": f"{type(e).__name__}: {e}"}, float("inf")
+            f = d.fidelity or {}
+            probs = sum(len(f.get(k) or []) for k in ("gate_mismatch", "label_rollbacks", "port_side_mismatch",
+                                                         "ports_not_drawn_as_terminal"))
+            rows.append(((not d.verified, d.rung >= 100, probs, sc), d,
+                         {"compact": d.info.get("compact"), "rung": d.rung, "verified": d.verified,
+                          "fidelity_problems": probs, "score": sc}))
+        best = min(rows, key=lambda r: r[0])
+        d = best[1]
+        d.info["variants"] = [r[2] for r in rows]
+        d.info["seconds"] = round(time.perf_counter() - t0, 2)
+        return d
+
+    def _draw_variant(self, plan, heuristic_gates: bool, compact: bool) -> Draft:
         import n2s.place as P
         from n2s.netlist import is_ground, is_supply, rail_context
         from n2s.realize import realize
@@ -118,6 +150,7 @@ class Engine:
         t0 = time.perf_counter()
         ctx, cfg = self.ctx, self.cfg
         pl = compile_placement(plan, ctx)
+        pl.sym_pairs = [tuple(p) for p in plan.pairs if p[0] in pl.col and p[1] in pl.col]
         if heuristic_gates:
             fixed = dict(pl.flipH)
             pairs = [[p] for p in plan.pairs if p[0] in pl.col and p[1] in pl.col]
@@ -127,7 +160,8 @@ class Engine:
         sides = {n: ("L" if s == "left" else "R") for n, s in plan.ports.items() if s in ("left", "right")}
         labels = frozenset(plan.labels)
         from n2s.config import profile
-        ecfg = profile("r3").replace(containers="off", representation={"label_port": "keep", "port_bar": True})
+        ecfg = profile("r3").replace(containers="off", representation={"label_port": "keep", "port_bar": True,
+                                                                        "compact": bool(compact)})
         route_kw = {"rrr_iters": int(getattr(cfg, "rrr_iters", 4))}
         sch = text = None
         ok, rung = False, 0
@@ -164,6 +198,7 @@ class Engine:
         d = Draft(sch=sch, pl=pl, labels=labels, port_sides=sides, verified=ok, rung=rung, source=plan.source or "plan",
                   metrics={k: v for k, v in m.items() if isinstance(v, (int, float, str, bool, type(None)))})
         d.fidelity = fidelity(plan, d)
+        d.info["compact"] = bool(compact)
         d.info["seconds"] = round(time.perf_counter() - t0, 2)
         return d
 

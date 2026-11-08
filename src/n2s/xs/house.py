@@ -125,29 +125,69 @@ def _text_anchor(sym, n_lines: int):
     return sym.w / 2, -4 - n_lines * LINE_H, True
 
 
-def device_symbol_text(sym, fv: bool, stype: str) -> str:
-    """xschem .sym text for an engine symbol (fv: vertically mirrored variant)."""
+# round 6b: device text is placed in the box the engine reserved for it (n2s.realize._label_box), with one text
+# record per line at the engine's line pitch, so the router's free space and the saved drawing's text agree (the
+# round-6 symbols put every text block at a fixed 4-line anchor and merged lines beyond the third).
+TEXT_SIZE_6B = 0.25                     # 48 x 0.25 = 12 units: the engine's DEVICE_FONT_PX
+LINE_H_6B = 14.4                        # 1.2 x 12: the engine's (G3) line height
+
+
+def engine_text_anchor(inst, n_lines: int):
+    """(x, y, hcenter) of the first text line in symbol coordinates (unflipped), from the engine's reserved text box
+    of `inst` with `n_lines` lines (the instance's own `n2s_label_dy` included); None if the engine has no box."""
+    import copy
+    from ..realize import _label_box
+    q = copy.copy(inst)
+    q.x, q.y, q.flipH, q.flipV = 0, 0, False, False
+    lines = [ln for ln in (inst.label or "").split("\n") if ln.strip()] or [inst.dev or "X"]
+    while len(lines) < n_lines:
+        lines.append("x")
+    q.label = "\n".join(lines[:max(1, n_lines)])
+    b = _label_box(q)
+    if b is None:
+        return None
+    centred = abs((b[0] + b[2]) / 2 - inst.sym.w / 2) < 1 and b[2] - b[0] > 0 and not (b[0] >= inst.sym.w - 1)
+    if centred:
+        return (b[0] + b[2]) / 2, b[1], True
+    if b[2] <= 1:                                   # box left of the symbol (unflipped): right-aligned text
+        return b[2], b[1], "R"
+    return b[0], b[1], False
+
+
+def device_symbol_text(sym, fv: bool, stype: str, n_lines: int | None = None, anchor=None) -> str:
+    """xschem .sym text for an engine symbol (fv: vertically mirrored variant). With `anchor` (engine_text_anchor):
+    exactly `n_lines` text records (@name, @n2s_t1 ..) at the engine's text box; otherwise the round-6 layout."""
     prims = _fv_prims(sym.prims, sym.h) if fv else list(sym.prims)
-    k = ["K {type=" + stype, 'format="@name @pinlist @model"', 'template="name=X1 n2s_t1=\\"\\" n2s_t2=\\"\\" '
-         'n2s_t3=\\"\\""}']
+    n_extra = (n_lines - 1) if anchor is not None and n_lines else 3
+    tmpl = " ".join(f'n2s_t{i}=\\"\\"' for i in range(1, n_extra + 1))
+    k = ["K {type=" + stype, 'format="@name @pinlist @model"', f'template="name=X1 {tmpl}"' + "}"]
     out = [XSCHEM_HEADER, "G {}", "\n".join(k), "V {}", "S {}", "E {}"]
     out += _prim_lines(prims)
     for role, (px, py) in sym.pins.items():
         py = sym.h - py if fv else py
         out.append(f"B 5 {_n(px - 2.5)} {_n(py - 2.5)} {_n(px + 2.5)} {_n(py + 2.5)} {{name={role} dir=inout}}")
-    tx, ty, hc = _text_anchor(sym, 4)
-    extra = " hcenter=true" if hc else ""
-    out.append(f"T {{@name}} {_n(tx)} {_n(ty)} 0 0 {NAME_SIZE} {NAME_SIZE} {{{extra.strip()}}}")
-    for i in (1, 2, 3):
-        out.append(f"T {{@n2s_t{i}}} {_n(tx)} {_n(ty + i * LINE_H)} 0 0 {TEXT_SIZE} {TEXT_SIZE} {{{extra.strip()}}}")
+    if anchor is None:
+        tx, ty, hc = _text_anchor(sym, 4)
+        extra = " hcenter=true" if hc else ""
+        out.append(f"T {{@name}} {_n(tx)} {_n(ty)} 0 0 {NAME_SIZE} {NAME_SIZE} {{{extra.strip()}}}")
+        for i in (1, 2, 3):
+            out.append(f"T {{@n2s_t{i}}} {_n(tx)} {_n(ty + i * LINE_H)} 0 0 {TEXT_SIZE} {TEXT_SIZE} {{{extra.strip()}}}")
+        return "\n".join(out) + "\n"
+    tx, ty, hc = anchor
+    flip = 1 if hc == "R" else 0
+    extra = "hcenter=true" if hc is True else ""
+    sz = TEXT_SIZE_6B
+    out.append(f"T {{@name}} {_n(tx)} {_n(ty)} 0 {flip} {sz} {sz} {{{extra}}}")
+    for i in range(1, n_extra + 1):
+        out.append(f"T {{@n2s_t{i}}} {_n(tx)} {_n(ty + i * LINE_H_6B)} 0 {flip} {sz} {sz} {{{extra}}}")
     return "\n".join(out) + "\n"
 
 
 LABEL_SYMS = {
     # net label: pin at (0,0); text right of the pin, above the wire (engine netlabel unflipped)
-    "n2s_lab.sym": ("label", [], [("@lab", 3, -16, False)]),
+    "n2s_lab.sym": ("label", [], [("@lab", 3, -14.5, False)]),
     # same, text below the wire (engine netlabel flipV)
-    "n2s_lab_below.sym": ("label", [], [("@lab", 3, 2, False)]),
+    "n2s_lab_below.sym": ("label", [], [("@lab", 3, 0.5, False)]),
     # supply bar: pin at the bottom (0,0); bar 12 above; text above the bar, centred
     "n2s_vdd.sym": ("label", ["L 4 0 0 0 -12 {}", "L 4 -10 -12 10 -12 {}"], [("@lab", 0, -30, True)]),
     # ground: pin on top (0,0)
@@ -183,10 +223,13 @@ def label_symbol_text(name: str) -> str:
     out += graphics
     pdir = {"ipin": "in", "opin": "out"}.get(stype, "inout")
     out.append(f"B 5 -1.25 -1.25 1.25 1.25 {{name=p dir={pdir}}}")
+    # round 6b: net labels at the engine's label font (12 units: 7 units/char, 14.4 high, inside the box the engine
+    # reserves for them); ports and rails keep their round-6 size
+    size = 0.25 if name in ("n2s_lab.sym", "n2s_lab_below.sym") else 0.28
     for t, x, y, al in texts:
         flip = 1 if al == "R" else 0
         prop = "hcenter=true" if al is True else ""
-        out.append(f"T {{{t}}} {_n(x)} {_n(y)} 0 {flip} 0.28 0.28 {{{prop}}}")
+        out.append(f"T {{{t}}} {_n(x)} {_n(y)} 0 {flip} {size} {size} {{{prop}}}")
     return "\n".join(out) + "\n"
 
 
@@ -212,9 +255,10 @@ def _stype(kind: str) -> str:
     return SYMBOL_TYPE.get(kind, "primitive")
 
 
-def _sym_file(sym, fv: bool) -> str:
+def _sym_file(sym, fv: bool, n_lines: int | None = None, dy: float = 0.0) -> str:
     safe = re.sub(r"[^A-Za-z0-9_]", "_", sym.name)
-    return f"n2s_{safe}{'_fv' if fv else ''}.sym"
+    tail = "" if n_lines is None else f"__t{n_lines}" + (f"_d{int(round(dy))}".replace("-", "m") if dy else "")
+    return f"n2s_{safe}{'_fv' if fv else ''}{tail}.sym"
 
 
 def _text_lines(inst) -> list:
@@ -320,12 +364,21 @@ class HouseWriter:
         sym = inst.sym
         kind = dev.kind
         fv = bool(inst.flipV)
-        fname = _sym_file(sym, fv)
-        self._need(fname, device_symbol_text(sym, fv, _stype(kind)))
+        name = self.nm.inst.get(dev.name, N.emit_name(dev, "xschem"))
+        lines = _text_lines(inst)
+        rest = lines[1:] if lines and lines[0].strip().lower() == dev.name.lower() else lines
+        n_lines = 1 + len(rest)
+        anchor = engine_text_anchor(inst, n_lines)
+        if anchor is not None:
+            dy = float((inst.attrs or {}).get("n2s_label_dy", 0) or 0) if n_lines > 1 else 0.0
+            fname = _sym_file(sym, fv, n_lines, dy)
+            self._need(fname, device_symbol_text(sym, fv, _stype(kind), n_lines, anchor))
+        else:
+            fname = _sym_file(sym, fv)
+            self._need(fname, device_symbol_text(sym, fv, _stype(kind)))
         inv = {}                                  # device role -> engine symbol role
         for sr in sym.pins:
             inv[inst.pin_map.get(sr, sr)] = sr
-        name = self.nm.inst.get(dev.name, N.emit_name(dev, "xschem"))
         props = {"name": name}
         keyed, tail = _desired_params(dev)
         head = ["@name"]
@@ -373,12 +426,14 @@ class HouseWriter:
             props["n2s_tail"] = tail
             head.append("@n2s_tail")
         props["format"] = " ".join(head)
-        lines = _text_lines(inst)
-        rest = lines[1:] if lines and lines[0].strip().lower() == dev.name.lower() else lines
-        for i in range(3):
-            props[f"n2s_t{i + 1}"] = rest[i] if i < len(rest) else ""
-        if len(rest) > 3:
-            props["n2s_t3"] = " ".join(rest[2:])
+        if anchor is not None:
+            for i, ln in enumerate(rest):
+                props[f"n2s_t{i + 1}"] = ln
+        else:
+            for i in range(3):
+                props[f"n2s_t{i + 1}"] = rest[i] if i < len(rest) else ""
+            if len(rest) > 3:
+                props["n2s_t3"] = " ".join(rest[2:])
         x = inst.x + sym.w if inst.flipH else inst.x
         self.doc.insts.append(XInst(fname, x, inst.y, 0, 1 if inst.flipH else 0, props, "device", inst.id))
 

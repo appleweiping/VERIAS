@@ -98,7 +98,7 @@ def main(argv=None):
             p = validate(raw, s.eng.c, rails=s.facts.get("supply", []) + s.facts.get("ground", []), source="cli")
             if p.repairs:
                 print("plan repairs: " + "; ".join(p.repairs))
-            d = s.eng.draw_plan(p)
+            d = s.draw_plan(p)
             v = s.from_draft(d, x.tag, plan=p)
             _print_version(s, v)
         elif x.cmd == "edit":

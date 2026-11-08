@@ -1003,8 +1003,15 @@ def read_drawio(text: str, name="read", *, mode: str = "auto", scene: bool | Non
                 if m:
                     ax, ay = x + float(m[0][0]) * w, y + float(m[0][1]) * hh
             txt = val if (len(lines) <= 1 and "&" not in raw and "<" not in raw) else " ".join(lines)
-            sym = Symbol("netlabel", w, hh, {"t": (ax - x, ay - y)}, [])
-            sch.add(Inst(id=cid, sym=sym, x=x, y=y, role="netlabel", net=txt, label=txt, attrs=attrs))
+            # round 6b: the label's orientation travels in its text alignment (writer: align=right <=> flipH,
+            # verticalAlign=top <=> flipV); keep it, so that writers downstream (xschem house symbols) put the text
+            # on the side the engine reserved for it. The anchor point is unchanged: the symbol pin is stored
+            # unflipped and the instance flips map it back onto the same point.
+            fh, fv = sd.get("align") == "right", sd.get("verticalAlign") == "top"
+            tx, ty = ax - x, ay - y
+            sym = Symbol("netlabel", w, hh, {"t": (w - tx if fh else tx, hh - ty if fv else ty)}, [])
+            sch.add(Inst(id=cid, sym=sym, x=x, y=y, flipH=fh, flipV=fv, role="netlabel", net=txt, label=txt,
+                         attrs=attrs))
             if attrs.get("n2s_net") is not None:
                 name_checks.append((cid, "netlabel", txt, attrs.get("n2s_net")))
             continue

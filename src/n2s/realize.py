@@ -441,6 +441,8 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             if xs_other and sum(xs_other) / len(xs_other) > inst.x + inst.sym.w / 2:
                 inst.flipH = True
 
+    if cfg.profile == "r3" and getattr(rep, "compact", False):
+        _compact_columns(sch, pl, px_)
     if cfg.profile == "r3":
         _expand_for_text(sch, pl, px_, py_)
 
@@ -812,6 +814,59 @@ def _g3():
     """(char width, line height) factors of the verifier's text estimator (display.CHAR_W / LINE_H, x font size)."""
     from . import display
     return float(getattr(display, "CHAR_W", 0.6)), float(getattr(display, "LINE_H", 1.2))
+
+
+def _compact_columns(sch, pl, px):
+    """Round 6b: column centres from the columns' own extents instead of one uniform pitch.
+
+    The slot pitch is sized for the widest text of the circuit (text_pitch) and every column, and every empty column
+    of a plan, used it. Here each column's left/right extent around its centre line (symbol bodies and device text)
+    is measured; neighbouring columns are spaced extent + wire channel + extent, an empty column becomes a narrower
+    routing channel, and the spacing is made palindromic between the two devices of every same-row pair that the
+    placement mirrors (pl.sym_pairs / pl.symmetry_enforced), so mirror axes stay axes. Column order, rows and every
+    device's offset from its column centre are unchanged; larger ladder rungs (px) widen the channel."""
+    devs = [i for i in sch.insts.values() if i.role == "device" and i.dev in pl.col]
+    if not devs:
+        return
+    ncol = max(pl.col[i.dev] for i in devs) + 1
+    old_xc = [OX + k * px for k in range(ncol)]
+    L, R, occ = [0.0] * ncol, [0.0] * ncol, [False] * ncol
+    for i in devs:
+        k = pl.col[i.dev]
+        x0, x1 = i.x, i.x + i.sym.w
+        lb = _label_box(i)
+        if lb:
+            x0, x1 = min(x0, lb[0]), max(x1, lb[2])
+        L[k], R[k], occ[k] = max(L[k], old_xc[k] - x0), max(R[k], x1 - old_xc[k]), True
+    ch = max(40, px - 100)                         # one wire channel between two device columns (px 160 -> 60)
+    gap = []
+    for k in range(ncol - 1):
+        if occ[k] and occ[k + 1]:
+            d = R[k] + ch + L[k + 1]
+        else:                                      # an empty plan column: a routing channel, not a device slot
+            d = (R[k] if occ[k] else 0) + 0.75 * ch + (L[k + 1] if occ[k + 1] else 0)
+        gap.append(max(60, math.ceil(d / G) * G))
+    pairs = []
+    for a, b in list(getattr(pl, "sym_pairs", None) or []) + list(getattr(pl, "symmetry_enforced", None) or []):
+        if a in pl.col and b in pl.col and pl.row.get(a) == pl.row.get(b) and pl.col[a] != pl.col[b]:
+            pairs.append(tuple(sorted((pl.col[a], pl.col[b]))))
+    for _ in range(4):                             # palindromic gaps between mirrored columns (max-closure)
+        changed = False
+        for ca, cb in sorted(set(pairs)):
+            for j in range(ca, cb):
+                m = cb - 1 - (j - ca)
+                g = max(gap[j], gap[m])
+                if gap[j] != g or gap[m] != g:
+                    gap[j], gap[m], changed = g, g, True
+        if not changed:
+            break
+    new_xc = [OX]
+    for g in gap:
+        new_xc.append(new_xc[-1] + g)
+    for i in devs:
+        i.x += new_xc[pl.col[i.dev]] - old_xc[pl.col[i.dev]]
+    sch.meta["compact_columns"] = {"pitch": px, "channel": ch, "gaps": gap, "mirrored": sorted(set(pairs)),
+                                   "width_uniform": old_xc[-1] - OX, "width": new_xc[-1] - OX}
 
 
 def _expand_for_text(sch, pl, px, py):

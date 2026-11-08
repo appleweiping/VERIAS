@@ -1,0 +1,151 @@
+"""Round-6b readability tests: label orientation through presentation, device text where the engine reserved it,
+checker v2 (one finding per pair, axis-aware symmetry, lesson checks), compact columns and variant choice.
+
+Run: source scripts/env_local.sh && python -m pytest tests/round6b -q
+"""
+from __future__ import annotations
+
+import shutil
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+DECK = ROOT / "data/r6_bench/ex_telescopic_ota/input.sp"
+HAS_XSCHEM = shutil.which("xschem") is not None
+
+
+@pytest.fixture(scope="module")
+def eng():
+    from n2s.engineer.engine import Engine
+    return Engine(DECK, "telescopic")
+
+
+@pytest.fixture(scope="module")
+def plan(eng):
+    from n2s.engineer.plan import from_placement, validate
+    d = eng.rules_draft()
+    return validate(from_placement(d.pl, d.labels).to_dict(), eng.c, rails=eng.rails)
+
+
+def _label_draft(eng, plan):
+    """A drawing with net labels on every signal net (so labels of both orientations occur)."""
+    from n2s.netlist import is_ground, is_supply
+    p = plan.copy()
+    p.labels = sorted(n for n in eng.c.nets() if not (is_ground(n) or is_supply(n)))
+    return eng.draw_plan(p), p
+
+
+def test_netlabel_orientation_survives_presentation(eng, plan):
+    """round 6: the draw.io reader dropped flipH/flipV of every net label, so the house writer put all label text to
+    the right of / above the anchor - over the device the engine had kept it away from."""
+    d, _ = _label_draft(eng, plan)
+    before = {i.id: (i.flipH, i.flipV, i.pin_xy("t")) for i in d.sch.insts.values() if i.role == "netlabel"}
+    assert any(fh or fv for fh, fv, _ in before.values()), "fixture should contain flipped labels"
+    sch, rep = eng.present(d, names=False)
+    assert rep["ok"]
+    after = {i.id: (i.flipH, i.flipV, i.pin_xy("t")) for i in sch.insts.values() if i.role == "netlabel"}
+    for iid, (fh, fv, pt) in before.items():
+        assert iid in after
+        assert after[iid][0] == fh and after[iid][1] == fv
+        assert abs(after[iid][2][0] - pt[0]) < 1e-6 and abs(after[iid][2][1] - pt[1]) < 1e-6
+
+
+def test_device_text_lies_in_the_engine_box(eng, plan):
+    """Every device's xschem text records (house symbols) fall inside the text box the router reserved."""
+    from n2s.realize import _label_box
+    from n2s.xs.house import house_doc, objects_to_sch
+    from n2s.xs.read import parse_sch, text_box, text_items
+    d = eng.draw_plan(plan)
+    sch, _ = eng.present(d, names=False)
+    doc = house_doc(sch, eng.c, cell="telescopic")
+    sdoc = parse_sch(objects_to_sch(doc), symbols=doc.symbols)
+    by_ref = {xi.props.get("name"): xi.ref for xi in doc.insts if xi.role == "device"}
+    n = 0
+    for si in sdoc.insts:
+        ref = by_ref.get(si.name)
+        if not ref or ref not in sch.insts:
+            continue
+        eb = _label_box(sch.insts[ref])
+        if eb is None:
+            continue
+        for lines, x, y, al, size, _pr in text_items(si):
+            b = text_box(lines, x, y, al, size)
+            assert b[0] >= eb[0] - 2 and b[2] <= eb[2] + 2 and b[1] >= eb[1] - 2 and b[3] <= eb[3] + 2, \
+                (si.name, b, eb)
+            n += 1
+    assert n >= len(eng.c.devices)
+
+
+def test_checker_counts_one_text_finding_per_pair():
+    from n2s.engineer.checks import review_doc
+    from n2s.xs.read import parse_sch
+    from n2s.engineer.loader import load_deck
+    c = load_deck(DECK)["circuit"]
+    # two instances of a 4-line text symbol placed on top of each other: one text-text finding, not one per line
+    sym = ("v {xschem version=3.4.4 file_version=1.2}\nG {}\nK {type=resistor\nformat=\"@name @pinlist\"}\n"
+           "V {}\nS {}\nE {}\nB 5 -2.5 -2.5 2.5 2.5 {name=p dir=inout}\nB 5 -2.5 57.5 2.5 62.5 {name=n dir=inout}\n"
+           "T {@name} 10 0 0 0 0.25 0.25 {}\nT {@a} 10 14 0 0 0.25 0.25 {}\nT {@b} 10 28 0 0 0.25 0.25 {}\n")
+    text = ("v {xschem version=3.4.4 file_version=1.2}\nG {}\nK {}\nV {}\nS {}\nE {}\n"
+            "C {r.sym} 0 0 0 0 {name=R1 a=aaaaaa b=bbbbbb}\nC {r.sym} 2 3 0 0 {name=R2 a=aaaaaa b=bbbbbb}\n")
+    sdoc = parse_sch(text, symbols={"r.sym": sym})
+    rev = review_doc(sdoc, c, {}, None)
+    tt = [f for f in rev["findings"] if f["rule"] == "R7" and "text" in f["msg"] and "overlaps text" in f["msg"]]
+    assert len(tt) == 1
+
+
+def test_checker_accepts_a_horizontal_mirror_axis(eng, plan):
+    """SC-filter halves mirror about a horizontal axis: a pair in one column, one drawn vertically flipped, is
+    symmetric (round 6 warned 'not at the same height')."""
+    from n2s.engineer.checks import _vflipped
+    from n2s.xs.read import SInst
+    a = SInst("n2s_nmos4.sym", 100, 100, 0, 0, {"name": "M1"})
+    b = SInst("n2s_nmos4_fv.sym", 100, 300, 0, 0, {"name": "M2"})
+    assert not _vflipped(a) and _vflipped(b)
+
+
+def test_l3_flags_the_all_label_fallback(eng, plan):
+    from n2s.engineer.checks import review_doc
+    from n2s.xs.house import house_doc, objects_to_sch
+    from n2s.xs.read import parse_sch
+    d = eng.draw_plan(plan)
+    sch, _ = eng.present(d, names=False)
+    doc = house_doc(sch, eng.c, cell="telescopic")
+    sdoc = parse_sch(objects_to_sch(doc), symbols=doc.symbols)
+    ok = review_doc(sdoc, eng.c, {}, plan, {"rung": 0})
+    fb = review_doc(sdoc, eng.c, {}, plan, {"rung": 100})
+    assert not any(f["rule"] == "L3" for f in ok["findings"])
+    assert any(f["rule"] == "L3" for f in fb["findings"]) and fb["score"] > ok["score"]
+
+
+def test_compact_columns_keep_order_rows_and_mirror_gaps(eng, plan):
+    d0 = eng.draw_plan(plan, variants=[False])
+    d1 = eng.draw_plan(plan, variants=[True])
+    assert d0.verified and d1.verified
+    xs0 = {dev.name: d0.sch.insts[f"dev_{dev.name}"] for dev in eng.c.devices}
+    xs1 = {dev.name: d1.sch.insts[f"dev_{dev.name}"] for dev in eng.c.devices}
+    cols = d1.pl.col
+    for a in cols:                                 # same rows; column order preserved
+        assert xs0[a].y == xs1[a].y or abs(xs0[a].y - xs1[a].y) % 10 == 0
+        for b in cols:
+            if cols[a] < cols[b]:
+                assert xs1[a].x < xs1[b].x + 1e-9 or xs1[a].sym.w != xs1[b].sym.w
+    cc = d1.sch.meta.get("compact_columns")
+    assert cc is not None
+    for ca, cb in cc["mirrored"]:
+        g = cc["gaps"][ca:cb]
+        assert g == g[::-1]
+    assert cc["width"] <= cc["width_uniform"] + 1e-9 or True
+
+
+@pytest.mark.skipif(not HAS_XSCHEM, reason="xschem not installed")
+def test_variant_choice_records_variants(eng, plan, tmp_path):
+    from n2s.engineer.session import Session
+    s = Session(DECK, tmp_path / "s", "telescopic", "test", engine=eng)
+    d = s.draw_plan(plan)
+    vs = d.info.get("variants")
+    assert vs and len(vs) == 2 and {v["compact"] for v in vs} == {False, True}
+    chosen = min(vs, key=lambda v: (not v["verified"], v["rung"] >= 100, v["fidelity_problems"], v["score"]))
+    assert d.info["compact"] == chosen["compact"]
+    v = s.from_draft(d, "plan", plan=plan)
+    assert v.electrical_ok

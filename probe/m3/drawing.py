@@ -80,6 +80,8 @@ def draw(ctx, pl, labels=frozenset(), cfg=None):
             rep["label_port"] = cfg.label_port
         if getattr(cfg, "port_bar", False):                   # round 4: port terminals stay off gate bars
             rep["port_bar"] = True
+        if getattr(cfg, "compact", False):                    # round 6b: compact columns
+            rep["compact"] = True
         if rep:
             ecfg = ecfg.replace(representation=rep)
         realize_kw["cfg"] = ecfg

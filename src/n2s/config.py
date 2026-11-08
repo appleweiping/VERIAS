@@ -88,6 +88,9 @@ class Repr:
     # net's pins that face each other on one row (a gate bar), so that run stays one straight horizontal wire.
     # False = rounds 2/3 and the frozen round-4 run (the terminal may land on the bar and the wire detours around it).
     port_bar: bool = False
+    # round 6b: columns sized by their own symbols and text plus one wire channel (empty plan columns: a channel only),
+    # gaps mirrored across matched pairs; False = the uniform slot pitch of rounds 2-6
+    compact: bool = False
     pitch_ladder: bool = True       # agent.PITCH_LADDER retries
     # Round 2 draws every signal net as labels in the last ladder rungs (agent._realize_intent); I5's factorial cells
     # switch it off explicitly to keep L controlled. Default True = round-2 behaviour (I5 §5.3 lists False as the
