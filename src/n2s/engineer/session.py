@@ -139,6 +139,9 @@ class Session:
         for f in self.ed.dir.glob("*.sym"):            # self-contained snapshot: the file opens with its symbols
             shutil.copy2(f, vd / f.name)
         shutil.copy2(self.ed.dir / "xschemrc", vd / "xschemrc")
+        side = self.ed.dir / f"{self.cell}.n2s.json"
+        if side.exists():                               # this version's own sidecar (labels, name map)
+            shutil.copy2(side, vd / side.name)
         pic = self.ed.render(png=vd / "drawing.png", svg=vd / "drawing.svg")
         sha = sha256_file(sch)
         assert sha == pic["sch_sha256"], "render was not made from the recorded file"
@@ -264,7 +267,9 @@ class Session:
                 if (v.dir / f).exists():
                     shutil.copy2(v.dir / f, fin / f)
             (fin / "xschemrc").write_text((self.ed.dir / "xschemrc").read_text(), encoding="utf-8")
-            side = self.ed.dir / f"{self.cell}.n2s.json"
+            side = v.dir / f"{self.cell}.n2s.json"            # the SELECTED version's sidecar, not the last build's
+            if not side.exists():
+                side = self.ed.dir / f"{self.cell}.n2s.json"
             if side.exists():
                 shutil.copy2(side, fin / side.name)
             shutil.copy2(v.sch, self.ed.sch)       # the selected version is the cell's drawing for its parents
