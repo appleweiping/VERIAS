@@ -10,7 +10,8 @@ outputs are labelled HINTS because they can be wrong (round-4 diagnosis H3: rail
   * drive graph: which device's drain/source net drives which devices' gates (signal flow, feedback = cycles)
   * diode-connected devices (gate tied to drain), devices whose gate is a port, clocked devices
   * recognizer hints: differential pairs, current mirrors, cascodes, cross-coupled pairs, inverters, tails,
-    symmetric pairs, stages, name-based port roles
+    symmetric pairs, name-based port roles (round 6b: the stage hint is gone - wrong on 3 of 7 diagnosed dev
+    briefs and twice steering the plan)
 """
 from __future__ import annotations
 
@@ -234,8 +235,6 @@ def brief(eng, netlist_text: str | None = None, max_netlist_chars: int = 12000) 
         "tail_devices": list(st.tails),
         "symmetric_pairs": sym,
         "on_symmetry_axis": list(st.self_sym),
-        "stages": [{"id": s, "role": getattr(ctx.h.units[s], "role", ""), "devices": list(ctx.h.units[s].devices)}
-                   for s in ctx.h.stage_ids],
         "port_roles_by_name": {p: classify_port(p) for p in ports},
     }
     branches = current_branches(c, supply, ground)
