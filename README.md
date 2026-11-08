@@ -11,6 +11,19 @@ The task is the inverse of schematic-image-to-netlist extraction such as
 Masala-CHAI ([arXiv:2411.14299](https://arxiv.org/abs/2411.14299)). The work is being prepared for the DAC 2027 Research
 Track.
 
+> **Status (2026-11-08, round 6: engineer-in-the-loop on xschem).** The framework now has three separated layers:
+> a configurable **model access layer** (`src/n2s/model/`, `configs/models.toml`: Claude Code CLI on a subscription,
+> Anthropic API, any OpenAI-compatible endpoint, replay cache, cost ledger), an **xschem editor layer**
+> (`src/n2s/xs/`: every drawing is built by an xschem Tcl script, saved, re-opened, re-netlisted by xschem and
+> checked name-bound + Netgen against the input; edits are xschem scripts) and the **engineering layer**
+> (`src/n2s/engineer/`: analysis brief, house rules as text + executable checks, device-level floor plan compiled
+> exactly into the engine, review loop, structure-preserving selection, preserved hierarchy, black boxes). A coding
+> agent operates it through `python -m n2s.engineer ...` (skill: `.claude/skills/n2s-engineer/SKILL.md`); the same
+> loop runs with any configured model (`python -m n2s.engineer run DECK --arm plan_loop --model PROFILE`).
+> Benchmark: `data/r6_bench/` (118 netlist + official drawing pairs from ALIGN, AnalogGenie, Image2Net, AMSbench;
+> family split dev 22 / test 96; reference annotations). Records: [`refine-logs/round6/HANDOFF.md`](refine-logs/round6/HANDOFF.md);
+> results: `results/r6/`; paper draft: `paper/r6/`.
+>
 > **Status (2026-10-19, round 4).** Designer-referenced evaluation (ALIGN-Ref, designer fidelity DF) and a
 > designer-aware search: at equal budget, DF rises from 0.55 (R3b) to 0.63 with a rule intent, with every drawing
 > certified and independently re-netlisted; an LLM intent does not beat a rule intent on named ALIGN decks (a

@@ -1,0 +1,37 @@
+\section{Benchmark and Evaluation}
+\label{sec:bench}
+
+\paragraph{Pairs} We collect \BenchN{} netlist--drawing pairs in which a published netlist comes with an
+official drawing of the same circuit: \BenchAlign{} from ALIGN-public~\cite{align} (designer drawings), \BenchAG{}
+from AnalogGenie~\cite{analoggenie} (textbook and paper figures; the authors' CAD redraw, which uses the netlist's
+names, serves only to map names), \BenchIn{} from the Image2Net validation set~\cite{image2net} (human-verified
+connectivity, assorted figure styles) and \BenchAMS{} from AMSbench~\cite{amsbench}. They cover current mirrors,
+differential pairs, amplifiers, comparators, switched-capacitor circuits, power management, oscillators, RF circuits,
+filters, logic-like cells and hierarchical designs, at \BenchSimple{} simple ($\leq 8$ devices),
+\BenchMedium{} medium and \BenchComplex{} complex ($>25$) circuits. Generation inputs are faithful conversions of the
+published decks (device names, connections, models, parameters and hierarchy unchanged; testbench elements removed only
+where the drawing shows the bare circuit), rebuilt deterministically by a script that records every source hash.
+Pairs are split by \emph{family} (same name-free topology, same figure or same design): \BenchDev{} development pairs
+(the ALIGN example circuits used in earlier work and their duplicates, plus external alternates) and \BenchTest{} test
+pairs. House rules, prompts and every framework fix were developed on the development split only; the test split was
+run once, with the configuration frozen.
+
+\paragraph{Electrical fidelity} A drawing succeeds only if its saved file re-opens identically, xschem's netlist is
+name-bound identical to the input and Netgen reports a match. Two Netgen outcomes are reported separately: unevaluated
+parameter expressions on one side only, and designs with undefined black-box macros, on which Netgen~1.5.133 aborts
+(the name-bound check is then the check of record).
+
+\paragraph{Agreement with the official drawing} Each official drawing was annotated in netlist names (device centres,
+gate sides, abstract symbols such as inverter gates or op-amp triangles, port sides, nets joined by labels, mirror
+pairs, groups) by Claude agents viewing the image and the netlist, one batch per agent, with automatic validation of
+names, coverage and coordinates; six annotations are earlier adjudicated, human-audited ones. Designer fidelity
+DF~\cite{kendall45,hubert85} averages relational terms: Kendall~$\tau_b$ of the left-to-right order (mirror-invariant)
+and of the top-to-bottom order, adjusted Rand agreement of rows and of columns, the share of the designer's mirror pairs
+drawn mirrored, port-side agreement and label-net agreement. Being relational, it is insensitive to scale and to the
+designer's drawing tool; it cannot see wire geometry. The annotations come from a model of the same family as the
+generator, so DF is a measure of agreement with a model's reading of the official drawing; the review deck lets a
+reader check every pair directly.
+
+\paragraph{Readability and cost} On every delivered drawing the executable house rules count errors (overlapping
+symbols or wires, wires through bodies), warnings (text collisions, misplaced ports, broken pairs or stacks),
+crossings, bends and label-joined nets; we also report model calls, tokens, list-price cost and wall time.

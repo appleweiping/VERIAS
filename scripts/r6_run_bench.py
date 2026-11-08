@@ -46,7 +46,11 @@ print("N2S_JOB_RESULT " + json.dumps(res, default=str), flush=True)
 
 
 def done(out: Path) -> bool:
-    return (out / "session.json").exists() or (out / "design.json").exists()
+    """Finished, or being run right now by another runner (fresh job.lock)."""
+    if (out / "session.json").exists() or (out / "design.json").exists():
+        return True
+    lk = out / "job.lock"
+    return lk.exists() and time.time() - lk.stat().st_mtime < 3 * 3600
 
 
 def main():
@@ -90,6 +94,10 @@ def main():
     def one(p, arm):
         out = run / p["pair_id"] / arm
         out.mkdir(parents=True, exist_ok=True)
+        lk = out / "job.lock"
+        if done(out):
+            return {"pair": p["pair_id"], "arm": arm, "ok": True, "skipped": "done or locked by another runner"}
+        lk.write_text(str(os.getpid()))
         deck = bench / p["pair_id"] / "input.sp"
         t0 = time.time()
         try:
@@ -104,6 +112,8 @@ def main():
             if ln.startswith("N2S_JOB_RESULT "):
                 res = json.loads(ln[len("N2S_JOB_RESULT "):])
         res.update(pair=p["pair_id"], arm=arm, wall=round(time.time() - t0, 1))
+        if lk.exists():
+            lk.unlink()
         with open(run / "jobs.jsonl", "a", encoding="utf-8") as fh:
             fh.write(json.dumps(res, default=str) + "\n")
         return res
@@ -112,6 +122,8 @@ def main():
         futs = [ex.submit(one, p, arm) for p, arm in jobs]
         for f in as_completed(futs):
             r = f.result()
+            if r.get("skipped"):
+                continue
             print(json.dumps({k: r.get(k) for k in ("pair", "arm", "ok", "electrical_ok", "score", "model_cost_usd",
                                                      "wall", "error")}), flush=True)
 

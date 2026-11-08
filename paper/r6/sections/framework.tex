@@ -1,0 +1,68 @@
+\section{Framework}
+\label{sec:framework}
+\input{figs/flow}
+
+Figure~\ref{fig:flow} shows the flow. The framework has three layers that never import each other's internals:
+a \emph{model access layer}, an \emph{editor layer} built on the open-source schematic editor xschem~\cite{xschem},
+and the \emph{engineering layer} (circuit analysis, floor planning, checks, records). The same engineering layer runs
+whether the model is a coding agent that issues the framework's commands itself or any LLM served through an API.
+
+\subsection{Model access layer}
+A request carries a system text, messages with text and image \emph{files}, and an output contract (one JSON object);
+a response carries the text, the parsed object, token usage, cost and latency. Providers are interchangeable by
+configuration: a coding-agent CLI used through a subscription (our experiments; images are opened by the agent's
+file reader), the Anthropic API, and any OpenAI-compatible endpoint. A replay cache keyed by the request content (text
+and image bytes) makes identical requests free and runs reproducible, and a ledger records every call. No circuit or
+editor logic lives in this layer.
+
+\subsection{Editor layer: every version is built, saved and re-checked by the editor}
+The engine's drawing is converted into house-style xschem objects (symbols generated from the engine's own symbol
+geometry; three-terminal MOS symbols carry the bulk as a netlisted attribute, as designers draw them) and emitted as a
+Tcl script that \emph{xschem itself} executes to create every instance, wire and label and to save the file. Edits are
+further Tcl scripts on the saved file with helper procedures (move, flip, wire, unwire, label), so a model can
+operate the editor directly. After every build or edit, the framework (i)~re-opens the saved file and saves it again,
+requiring identical bytes; (ii)~netlists it with xschem's own netlister; (iii)~compares that netlist with the input:
+every device under its own name with the same kind, model and parameter values, all pins through one injective net
+mapping, all ports, nothing extra (\emph{name-bound} check); and (iv)~runs Netgen LVS~\cite{netgen} against the
+original deck as an independent second opinion. The picture shown to the model and the deck is rendered from the
+same saved file; its SHA-256 ties picture, checked netlist and delivered file together. Hierarchy is preserved: each
+definition is drawn as its own cell (children first), instances become symbols (an amplifier triangle, an inverter or
+a box with inputs left, outputs right and supplies on top), and xschem netlists the design hierarchically. Undefined
+macros (e.g.\ an op-amp model) stay one black-box symbol.
+
+\subsection{Engineering layer}
+\paragraph{Analysis brief} The model receives the netlist and exact facts derived from it: per-device terminals and
+sizes, per-net connections, every supply-to-ground current branch, the drive graph (which channel node drives which
+gates) and diode-connected devices. Outputs of the rule-based recognizer (pairs, mirrors, cascodes, stages, port roles
+from names) are labelled \emph{hints} that may be wrong.
+
+\paragraph{House rules} Drawing conventions are written once in two forms: as text for the model (supply on top,
+one current path per column, one symmetry axis per differential core, cascodes stacked, mirrors and bias branches,
+clocks as labels, legibility, block abstraction) and as executable checks on the saved drawing (R1--R8: branch order,
+ports on the outer edge, mirrored pairs at one height, stacked cascodes, mirror rows, forward signal nets as wires,
+overlaps, text collisions, crossings, bends, compactness). The text was distilled from textbooks and from the
+\emph{development} designer drawings only, plus lessons from earlier review rounds.
+
+\paragraph{Floor plan} The model decides, per device, a slot (column, row), the side its gate faces, the
+orientation of passives, which nets become name labels, the side of each port, the symmetry pairs and the functional
+groups. The plan is compiled \emph{exactly} into the engine's placement, so every decision reaches the drawing; the
+engine (CP-SAT-free in this path) only routes, places rail glyphs, names nodes and certifies. A fidelity report
+states what the engine could not honour (a label it had to roll back, a port side, a fallback to labels). Gaps found
+this way became engine capabilities: ports placed at the drawing edge, clocked MOS drawn as switch glyphs, cell
+symbols with free supply pins, four-terminal bipolar symbols.
+
+\paragraph{Review loop and selection} The model then looks at the rendered saved drawing together with the electrical
+verdict, the house-rule findings and its own plan, names concrete problems, and either revises the plan, edits the
+saved file with an editor script, or accepts. Every version is kept. On the development split, delivering the
+version with the best house score let cosmetic gains replace a correct structure (two identical channels moved side by
+side, a feedback divider rotated), so the delivered version is the best-scored electrically exact one \emph{among those
+whose device arrangement still agrees with the plan} (the position terms of the metric of
+Sec.~\ref{sec:bench}, with the plan as reference, $\geq\theta=0.6$; the plan itself is always eligible). The
+review prompt states this rule, so the model spends its edits on fixes inside the planned structure.
+
+\paragraph{Arms} One loop implements all compared configurations, differing only in where the first drawing comes
+from and what the reviewer may see or do: \textsc{Rules} (the earlier designer-aware search with a rule intent, no
+model), \textsc{Rules}$\times$2 (twice its candidate budget), \textsc{Rules+Fix} (deterministic house-rule repairs, no
+model), \textsc{Plan} (the model's first floor plan), \textsc{Plan+Loop} (ours), \textsc{Review} (model review of the
+\textsc{Rules} drawing), and \textsc{Direct}/\textsc{Direct+Loop}: the model writes every coordinate and wire itself
+and fixes its drawing from the same picture and checks (editor scripting without our engine).

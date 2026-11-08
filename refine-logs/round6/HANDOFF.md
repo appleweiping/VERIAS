@@ -58,7 +58,13 @@ python scripts/r6_make_ppt.py --before runs/r6_main:rules --after runs/r6_main:p
 
 - Framework, xschem layer, model layer, hierarchy, black boxes, baselines (direct, direct_loop, elk): done, committed.
 - Benchmark + annotations: done, committed (940f567).
-- Runs: `runs/r6_main` rules arm (all pairs) in progress; `runs/r6_dev` plan_loop on dev in progress.
+- Development runs (dev split only, mixed code versions while fixing): `runs/r6_main` (rules, stopped),
+  `runs/r6_dev` (plan_loop, first review prompt + house-score selection), `runs/r6_dev2` (6 pairs, frozen prompt +
+  structure selection). Not committed (runs/ is gitignored); findings in §6.
+- FROZEN for the test evaluation: commit 1115606 (2026-11-08). `scripts/r6_final.sh` -> `runs/r6_final`
+  (test split, 96 pairs; arms rules, elk, plan_loop, plan, plan_loop_housesel, plan_loop_last, review,
+  direct_loop, rules_fix, rules_x2; ablations noimg / norules / nobrief / tcl / direct on the 31-pair stratified
+  subset `refine-logs/round6/ablation_subset.txt`). Running.
 - Not available in this environment: Weave (executing the cloned repository was not permitted), Virtuoso.
 
 ## 6. Log (newest last)
@@ -69,3 +75,18 @@ python scripts/r6_make_ppt.py --before runs/r6_main:rules --after runs/r6_main:p
   and 0.848 -> 0.943 vs the rule engine.
 - 2026-11-07: hierarchy (cells children-first, cell symbols, hierarchical xschem netlist), switch glyphs, black boxes,
   PDK passive models; baselines direct / direct_loop / elk; benchmark (118 pairs) and annotations.
+- 2026-11-08 (dev): framework faults found by the rules arm and fixed by cause: xschem '+' continuation lines;
+  declared port rails without a pin glyph (pin column joined by name); 4-terminal BJTs lost their substrate pin
+  (new npn4/pnp4 symbols, substrate on the bottom edge); model tokens that the canonical form drops ('nmos4',
+  'cap', 'npn') were not written back (Netgen class mismatch; loader keeps `bare_model`); nested hierarchies
+  repeated grandchild definitions as cards; one-line cell labels blocked the top supply pin (unrouted VDD);
+  xschem wire helpers were off by one (`wire_coord` / `select wire` are 0-based; index 0 read from the file).
+- 2026-11-08 (dev, LLM loop): on 17 flat dev pairs with all versions scored, delivered DF by selection policy: first
+  plan 0.771, lowest house score 0.705, last 0.702, best available 0.792. The review rounds improved house-rule
+  readability but sometimes rearranged the planned structure (ag_389: two stacked S/H channels put side by side,
+  DF 0.71 -> 0.006; i2n_096 0.87 -> 0.20). Fix (dev-tuned, reference-free): review prompt keeps the planned
+  structure; selection = lowest house score among exact versions whose arrangement agrees with the plan
+  (position terms of DF with the plan as reference) >= 0.6. Offline on the 17 pairs: 0.786. Re-run of 6 dev pairs:
+  mean DF 0.454 -> 0.671 (ag_389 0.711, i2n_096 0.867), loop still improves on the plan where it is weak.
+- 2026-11-08: interactive-mode demo (results/r6/interactive_demo): Claude Code drew the double-tail amplifier with
+  the CLI; an editor script exposed the wire-index bug (rejected by the check, never delivered).

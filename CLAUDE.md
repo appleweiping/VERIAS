@@ -1,6 +1,13 @@
 # Project: Netlist2Schematic (SPICE netlist → analog schematic), target DAC
 
-## Current task (round 5, set 2026-10-31) — read `refine-logs/round5/HANDOFF.md` first
+## Current task (round 6, set 2026-11-07) - read `refine-logs/round6/HANDOFF.md` first
+
+Refactor into model access layer / xschem editor layer / engineering layer; Claude Code (Opus 5.5, subscription) as
+the development model, any API model through `configs/models.toml`; Claude operates xschem through the project's
+commands; multi-dataset benchmark (`data/r6_bench`), component ablations, baselines, review deck by dataset and type,
+DAC paper (`paper/r6`). The user's request is verbatim in the round-6 handoff §1. Round 5 (below) is superseded.
+
+## Previous task (round 5, set 2026-10-31) — read `refine-logs/round5/HANDOFF.md` first
 
 The user's current request (verbatim in the round-5 handoff) has three parts:
 - Use the ALIGN dataset only: 39 "netlist + official schematic" pairs in `data/align_pairs/`.
