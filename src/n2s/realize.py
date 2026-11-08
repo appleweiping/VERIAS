@@ -61,21 +61,26 @@ _GEOM_R6 = False           # round6_text_geometry(): the round-6 text boxes (rul
 
 class round6_text_geometry:
     """Context: the round-6 text geometry (2-unit side gap, no router halo, one-line cell box beside the body, one-line
-    vertical boxes on the right). The rule baseline's search SELECTS its arrangement under it, so the drawing fixes
-    of round 6b do not move which arrangement the rule search picks; the chosen arrangement is then drawn with the
-    current geometry (Engine.rules_draft)."""
+    vertical boxes on the right) and the round-6 display rule (the model token on every heuristic-kind device,
+    display.MODEL_ON_HEURISTIC: read by the generator AND the certificate's S==D check, so it is a context, not a
+    representation switch). The rule baseline's search SELECTS its arrangement under it, so the drawing fixes of
+    round 6b do not move which arrangement the rule search picks; the chosen arrangement is then drawn with the
+    current geometry and text (Engine.rules_draft)."""
     def __enter__(self):
         global TEXT_GAP, TEXT_CLEAR, _GEOM_R6
+        from . import display as _dp
         from . import drawio as _dw
-        self._old = (TEXT_GAP, TEXT_CLEAR, _GEOM_R6, _dw.TEXT_GAP)
+        self._old = (TEXT_GAP, TEXT_CLEAR, _GEOM_R6, _dw.TEXT_GAP, _dp.MODEL_ON_HEURISTIC)
         TEXT_GAP, TEXT_CLEAR, _GEOM_R6 = 2, 0, True
         _dw.TEXT_GAP = 2
+        _dp.MODEL_ON_HEURISTIC = True
         return self
 
     def __exit__(self, *exc):
         global TEXT_GAP, TEXT_CLEAR, _GEOM_R6
+        from . import display as _dp
         from . import drawio as _dw
-        TEXT_GAP, TEXT_CLEAR, _GEOM_R6, _dw.TEXT_GAP = self._old
+        TEXT_GAP, TEXT_CLEAR, _GEOM_R6, _dw.TEXT_GAP, _dp.MODEL_ON_HEURISTIC = self._old
         return False
 BLOCK_FONT_PX = 11.0       # legend / directives / alias blocks (fontSize=11)
 BLOCK_PAD = 4              # px padding inside a text block

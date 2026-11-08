@@ -13,8 +13,12 @@ device, used when no circuit context is given):
     per-kind default. Legend lines are grouped per (kind, model): '<model> (<kind>): k=v ...'.
     Refinement of I1 §4.7 (which groups by (kind, model) only), forced by test_I1_contract_r3.py E: in the ALIGN
     5T OTA, m (8/16/16 on nmos, 4/4 on pmos) must be on EVERY device, because it tells MOS apart across polarity.
-  * the model token is on the device iff the kind has more than one model in the drawing (absent counts as one) or
-    kind_source == 'heuristic'; otherwise it is the legend line's header. Footer line: LEGEND_FOOTER.
+  * the model token is on the device iff the kind has more than one model in the drawing (absent counts as one);
+    otherwise it is the legend line's header ('<model> (<kind>): ...', which also declares a heuristic kind's guessed
+    polarity once). Round 6b (bulk audit: every ALIGN transistor and every SC-filter switch repeated 'nmos_rvt'):
+    rounds 3-6 also put it on every device whose kind_source == 'heuristic'; MODEL_ON_HEURISTIC = True restores
+    that (realize.round6_text_geometry sets it for the rule search, generator and verifier alike, so S==D holds).
+    Footer line: LEGEND_FOOTER.
   * parse_text is the inverse (display grammar). S==D holds iff parse(visible) == parse(render(D)) - semantic, so a
     benign re-spelling ('1000' for '1k', <div>/&nbsp; wrapping) is accepted and a typed literal ('R2 5k' on one line,
     '3k' over stored 2k) is not.
@@ -55,6 +59,7 @@ from .spice.numbers import CASE_SENSITIVE, classify
 from .verdict import make_issue
 
 TEXT_POLICIES = ("topology", "dl", "all")   # round-2 labels | distinguish + legend | everything on the device
+MODEL_ON_HEURISTIC = False                  # rounds 3-6: model token on every heuristic-kind device (see above)
 CANONICAL_KEY_ORDER = ("model", "value", "w", "l", "nfin", "nf", "m", "mult")
 OWN_MAX_PX = 40.0                           # G4 (pre-registered)
 OWN_MARGIN_PX = 4.0
@@ -107,7 +112,10 @@ class Plan:
     legend_model: dict = field(default_factory=dict)  # (kind, model label | None) -> Canon | None
 
 
-def display_plan(c, policy: str = "dl", dialect: str | None = None) -> Plan:
+def display_plan(c, policy: str = "dl", dialect: str | None = None, model_on_heuristic: bool | None = None) -> Plan:
+    """model_on_heuristic: None = the module rule (MODEL_ON_HEURISTIC); True = the rounds 3-6 rule (model token on
+    every heuristic-kind device); False = the round-6b rule (the legend header states it)."""
+    heur_rule = MODEL_ON_HEURISTIC if model_on_heuristic is None else bool(model_on_heuristic)
     if policy not in TEXT_POLICIES:
         raise ValueError(f"unknown text policy {policy!r}; known {TEXT_POLICIES}")
     d0 = _dialect(c, dialect)
@@ -154,7 +162,7 @@ def display_plan(c, policy: str = "dl", dialect: str | None = None) -> Plan:
         in_legend = legend_keys.get(fam, {}) if (policy == "dl" and k not in VALUE_KINDS) else {}
         keys = [key for key in p.params[n] if key not in in_legend]
         show_model = p.model[n] is not None and (policy == "all" or k in VALUE_KINDS or len(models_per_kind[k]) > 1
-                                                 or n in heur)
+                                                 or (heur_rule and n in heur))
         p.shown[n] = _order((["model"] if show_model else []) + keys)
         if policy == "dl" and k not in VALUE_KINDS:
             g = p.group[n]
@@ -164,10 +172,22 @@ def display_plan(c, policy: str = "dl", dialect: str | None = None) -> Plan:
     return p
 
 
-def legend(c, dialect: str | None = None) -> dict:
+def display_plans(c, policy: str = "dl", dialect: str | None = None) -> list:
+    """The display plans a SAVED drawing may follow: the current rule first; for a circuit with heuristic-kind devices
+    under 'dl' also the rounds 3-6 rule (model token on each heuristic device), so drawings saved under it (frozen
+    round-3b / round-4 artifacts) stay valid. The verifiers accept a drawing that follows ONE plan throughout
+    (device texts and legend); generators render with display_plan (the current rule)."""
+    first = display_plan(c, policy, dialect)
+    if policy != "dl" or MODEL_ON_HEURISTIC or \
+            not any(getattr(dev, "kind_source", "") == "heuristic" for dev in c.devices):
+        return [first]
+    return [first, display_plan(c, policy, dialect, model_on_heuristic=True)]
+
+
+def legend(c, dialect: str | None = None, plan: Plan | None = None) -> dict:
     """{(kind, model text | None): {key: Canon}} - the legend lines of the drawing (family-constant keys; a line also
     exists, possibly empty, when the model is not shown on the device)."""
-    p = display_plan(c, "dl", dialect)
+    p = plan or display_plan(c, "dl", dialect)
     return {(g[0], p.legend_model[g].text if p.legend_model.get(g) is not None else None): dict(v)
             for g, v in p.legend.items()}
 
@@ -787,8 +807,19 @@ def visibility_report(c, scene: Scene, policy: str = "dl", dialect: str | None =
     whenever part A holds. Device cells are bound by TextCell.dev (case folded per dialect).
     Returns counters attr_total, attr_shown (text present and S==D), attr_visible (and G1-G6), text_collisions,
     own_violations, hidden_text, n_text_lines, legend_entries, text_block_area, sd_ok, visible_ok, plus 'issues'
-    (verdict.Issue: VisibleTextMismatch, NotVisible) and 'lines' ({cell: [LineCheck]})."""
-    p = display_plan(c, policy, dialect)
+    (verdict.Issue: VisibleTextMismatch, NotVisible) and 'lines' ({cell: [LineCheck]}).
+    Round 6b: the drawing may follow any one of display_plans (current rule first; the rounds 3-6 model rule)."""
+    plans = display_plans(c, policy, dialect)
+    first = None
+    for p in plans:
+        rep = _visibility_report(c, scene, policy, p)
+        if rep["sd_ok"]:
+            return rep
+        first = first or rep
+    return first
+
+
+def _visibility_report(c, scene: Scene, policy: str, p: Plan) -> dict:
     d = p.dialect
     checks = check_lines(scene)
     issues = []
@@ -1063,7 +1094,7 @@ def scene_from_drawio(text: str) -> Scene:
 
 __all__ = ["TEXT_POLICIES", "CANONICAL_KEY_ORDER", "OWN_MAX_PX", "OWN_MARGIN_PX", "MIN_FONT_PX", "MIN_CONTRAST",
            "MAX_LINE_CHARS", "DEFAULT_FONT_PX", "CHAR_W", "LINE_H", "COLLISION_TOL_PX", "LEGEND_FOOTER", "VALUE_KINDS",
-           "FAMILY", "Plan", "display_plan", "legend", "shown_keys", "render_text", "legend_lines", "parse_text",
+           "FAMILY", "Plan", "display_plan", "display_plans", "legend", "shown_keys", "render_text", "legend_lines", "parse_text",
            "parse_legend", "text_matches", "decode_label", "style_items", "style_dict", "parse_color",
            "contrast_ratio", "TextCell", "Scene", "text_box", "line_boxes", "rect_distance", "g1_hidden",
            "g2_illegible", "LineCheck", "check_lines", "visibility_report", "check_visible", "scene_from_drawio"]

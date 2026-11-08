@@ -152,3 +152,39 @@ def test_three_terminal_bjt_netlists_its_substrate_as_written(tmp_path):
                                                         ["Q1", "VSS", "VSS", "0", "pnp"]]   # (internal nets renamed)
     r = check(s.ed, load_deck(BJT)["circuit"], BJT)
     assert r["ok"], r.get("summary")
+
+
+# ------------------------------------------------------------------------------------------------ 2 model token
+TEL = ROOT / "data/r6_bench/ex_telescopic_ota/input.sp"
+
+
+def _device_lines(d):
+    return {i.dev: (i.label or "").split("\n") for i in d.sch.insts.values() if i.role == "device"}
+
+
+def test_model_token_is_stated_once_by_the_legend():
+    """ALIGN decks (bare n/p models, kind_source 'heuristic'): rounds 3-6 repeated the model on every transistor (76
+    devices over 6 dev pairs, every SC-filter switch) although the legend line '<model> (<kind>): ...' states it.
+    Now the legend header states it once. The round-6 rule stays available to the rule search (round6_text_geometry,
+    generator and verifier alike), and a drawing saved under it still verifies."""
+    from n2s.config import profile
+    from n2s.pipeline import evaluate
+    from n2s.realize import round6_text_geometry
+    eng = _engine(TEL, "tel")
+    heur = {d.name: str(getattr(d.model, "text", d.model)) for d in eng.c.devices
+            if getattr(d, "kind_source", "") == "heuristic"}
+    assert heur
+    raw = {"devices": {d.name: {"col": i % 4, "row": i // 4} for i, d in enumerate(eng.c.devices) if d.pins}}
+    p = _plan(eng, raw)
+    d = eng._draw_variant(p, True, False)
+    assert d.verified
+    lines = _device_lines(d)
+    assert not any(ln.strip() == heur[n] for n in heur for ln in lines[n][1:])
+    legend = next(i for i in d.sch.insts.values() if i.role == "legend").label
+    assert all(f"{m} (" in legend for m in set(heur.values()))
+    with round6_text_geometry():
+        d6 = eng._draw_variant(p, True, False)
+    assert d6.verified
+    assert all(any(ln.split()[0] == heur[n] for ln in _device_lines(d6)[n][1:] if ln.split()) for n in heur)
+    ev = evaluate(eng.ctx.c, d6.sch, cfg=profile("r3"))       # saved under the round-6 rule, checked now
+    assert ev["verified"] and ev["visible_consistent"], ev.get("issues")
