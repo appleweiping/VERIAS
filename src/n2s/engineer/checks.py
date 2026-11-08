@@ -4,17 +4,26 @@
     {'findings': [{'rule', 'severity', 'where', 'msg'}], 'metrics': {...}, 'score': float}
 Severities: 'error' (the drawing is ambiguous or unreadable: overlaps, wires through bodies, collinear overlapping
 wires), 'warn' (a house rule is broken), 'info'. `score` is the house cost used to compare versions of one circuit
-(lower is better): 10 per error + 2 per warning + crossings + 0.05 per bend + small area/label terms.
+(lower is better; checker v3 - CHECKER_VERSION - scores are not comparable with v2 ones):
+    10 per error + 2 per warning
+    + routing cost (_routing_findings, info findings with a `cost`): RT_CROSS per crossing, RT_JOG per jog, RT_JGAP
+      per close junction pair, RT_XNODE per crossing beside a node, RT_BEYOND per wire piece beyond the rails,
+      RT_DETOUR per unit of excess wire, RT_TAP per asymmetric port tap of a mirrored pair
+    + 0.05 per bend + 0.3 per net label (labels of bulk-only nets excluded: metric 'bulk_labels')
+    + 0.05 per 10k units^2 of area per device + 0.3 per 10k above 30k + (aspect - ASPECT_MAX) above ASPECT_MAX.
 
 Rules (ids match knowledge/house_rules.md):
   R1 supply above / ground below: along every current branch devices nearer the supply are drawn higher
   R2 signal flow: input ports on the left/outer edge, outputs on the right/outer edge; no port terminal inside
-  R3 symmetry: each matched pair at one height, mirrored, and pairs of one differential core share one axis
+  R3 symmetry: each matched pair at one height, mirrored, and pairs of one differential core share one axis; the
+     single device of a core (tail, common-mode device) on that axis
   R4 stacks: a cascode device sits directly above/below the device it cascodes (same column)
   R5 mirrors: devices of a current mirror at one height, gates joined
   R6 labels: clocks/biases may be labels; nets of the forward signal path are wires
   R7 legibility: no overlapping bodies/texts, no text on wires, no wire through a body, few crossings and bends
-  R7.3 compactness (info): reasonable aspect ratio and no large empty bands (round 6 called it R8)
+  R7.3 compactness: an aspect ratio above ASPECT_MAX and a large empty region are warnings (the aspect also costs
+     continuously); a sparse drawing is info (round 6 called it R8)
+  L1 / L3 / L4 lessons: no port terminal on a gate bar, no all-label fallback, series stacks kept vertical
 """
 from __future__ import annotations
 
@@ -45,6 +54,7 @@ EMPTY_MIN = (320.0, 280.0)   # R7.3: an empty region at least two slot pitches i
 EMPTY_FRAC = 0.10            # ... and at least this share of the sheet
 NEAR_LABEL = 150.0      # R6.6: label pieces of one net on devices closer than this should be one wire
 TEXT_CLEAR = 3.0        # units of white between device text and any line (1 unit half-stroke + 2 of white)
+TEXT_TOL = 0.05         # ... less the 0.1 write resolution of text positions (round-6b review: 2.98 is 3)
 
 
 def _seg_box_dist(a, b, box) -> float:
@@ -77,9 +87,11 @@ def _seg_box_dist(a, b, box) -> float:
     return min(pb(x1, y1), pb(x2, y2), ps(bx0, by0), ps(bx1, by0), ps(bx0, by1), ps(bx1, by1))
 
 
-def _largest_empty(boxes, cell=20.0, margin=10.0):
-    """(x, y, w, h) of the largest axis-aligned empty rectangle among the boxes (occupancy grid at `cell`, each box
-    grown by `margin`; histogram method)."""
+def _largest_empty(boxes, cell=20.0, margin=10.0, min_wh=(0.0, 0.0)):
+    """(x, y, w, h) of the largest axis-aligned empty rectangle among the boxes that is at least `min_wh` wide and
+    high (occupancy grid at `cell`, each box grown by `margin`; histogram method, which visits every maximal empty
+    rectangle, so the size test inside the search finds a qualifying quadrant that a larger thin band would hide -
+    round-6b review); None when none qualifies."""
     X0, Y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
     X1, Y1 = max(b[2] for b in boxes), max(b[3] for b in boxes)
     nx, ny = int((X1 - X0) // cell) + 1, int((Y1 - Y0) // cell) + 1
@@ -103,7 +115,7 @@ def _largest_empty(boxes, cell=20.0, margin=10.0):
             start = x
             while st and st[-1][1] >= cur:
                 s0, hh = st.pop()
-                if hh * (x - s0) > best[0]:
+                if hh * cell >= min_wh[1] and (x - s0) * cell >= min_wh[0] and hh * (x - s0) > best[0]:
                     best = (hh * (x - s0), (s0, y - hh + 1, x - 1, y))
                 start = s0
             st.append((start, cur))
@@ -209,6 +221,15 @@ CHECKER_VERSION = "v3"          # round 6b: v2 = R7 once per (owner, other) pair
                                 #      bulk audit (_bulk_findings): bulk wire on the gate row, bulk-only net as a
                                 #      wire, rail glyph on the wrong side, two ground styles, ground above supply,
                                 #      repeated model token, bulk pins on one rail (info); bulk-only labels cost 0
+                                #      round-6b review (kept 'v3'; rescore a baseline with this code before
+                                #      comparing): beyond_rails counts only device / port pins out there and frames
+                                #      the rails by the glyphs AND the device bodies (a pin on the frame is there);
+                                #      hung net labels are no detour terminals; wired pieces are named by labels /
+                                #      ports / rails, else the net all device pins agree on (MOS d/s either way);
+                                #      text clearance tolerates the 0.1 write resolution (TEXT_TOL); the empty region
+                                #      is the largest one of at least EMPTY_MIN; one clock predicate with the engine
+                                #      (recognize.clock_like: nets driving switch gates only); 'labels' = charged
+                                #      labels, 'bulk_labels' = bulk-only ties; R3 off_axis (tail off its pair's axis)
 
 def _bulk_only(c) -> set:
     """Bulk-only nets of the source (every pin a MOS bulk; realize.bulk_only_nets): the engine names them at each bulk
@@ -239,6 +260,16 @@ def _owner_kind(i) -> str:
 
 def _r(b):
     return [round(v, 1) for v in b]
+
+
+SWITCH_SYMS = ("nmos_sw3", "nmos_sw4", "pmos_sw3", "pmos_sw4", "sw_n3_h", "sw_n4_h", "sw_p3_h", "sw_p4_h")
+
+
+def _switch_sym(i) -> bool:
+    """Is this transistor drawn with a switch glyph (house symbol n2s_<switch>[_fv][__t<k>].sym; extract.SYM_KIND)?"""
+    stem = Path(i.sym).stem
+    stem = stem[4:] if stem.startswith("n2s_") else stem
+    return any(stem == s or stem.startswith((s + "_fv", s + "__")) for s in SWITCH_SYMS)
 
 
 def _horizontal(i) -> bool:
@@ -376,18 +407,49 @@ def _routing_findings(doc, insts, X=None, c=None, dev_i=None, facts=None, plan=N
         stat["cost"] += cost
     segs = [((w.x1, w.y1), (w.x2, w.y2), w) for w in doc.wires if (w.x1, w.y1) != (w.x2, w.y2)]
     comp = _wire_components(doc)
-    # ---- net name of each wired piece: the wire's own label (house writer), else a device pin on it
+    # ---- net name of each wired piece (round-6b review: saved files carry no wire labels, and a switch drawn with
+    # its channel reversed put the ground rail's name on net62): the wire's own label (in-memory house objects), else
+    # a net label / port / rail glyph on it, else the one net all its device pins agree on - a MOS d or s pin may
+    # carry either channel net (the engine reverses a channel by its pin map) - else the most frequent net of its
+    # unambiguous pins
     net_of = {}
     for a, b, w in segs:
         lab = (getattr(w, "props", None) or {}).get("lab")
         if lab:
             net_of.setdefault(comp(a), str(lab))
+    wired = {comp(a) for a, _b, _w in segs}
+    named = defaultdict(set)
+    for i in insts:
+        lab = i.props.get("lab")
+        if lab and (Path(i.sym).stem.startswith(LABEL_SYMS + RAIL_SYMS) or i.type in ("ipin", "opin", "iopin")):
+            for pt in i.pins().values():
+                if comp(pt) in wired:
+                    named[comp(pt)].add(str(lab))
     devs = {d.name.lower(): d for d in (c.devices if c is not None else [])}
+    cand = defaultdict(list)
     for n, i in (dev_i or {}).items():
         d = devs.get(n)
         for r, pt in i.pins().items():
             if d is not None and d.pins.get(r):
-                net_of.setdefault(comp(pt), d.pins[r])
+                both = d.kind in ("nmos", "pmos") and r in ("d", "s")
+                cand[comp(pt)].append({d.pins.get("d"), d.pins.get("s")} - {None} if both else {d.pins[r]})
+    for k in set(named) | set(cand):
+        if k in net_of:
+            continue
+        if named.get(k):
+            net_of[k] = min(named[k])
+            continue
+        sets = cand[k]
+        common = set.intersection(*sets)
+        if len(common) == 1:
+            net_of[k] = next(iter(common))
+            continue
+        fixed = defaultdict(int)
+        for s_ in sets:
+            if len(s_) == 1:
+                fixed[next(iter(s_))] += 1
+        pool = fixed or {n_: 0 for n_ in (common or set.union(*sets))}
+        net_of[k] = min(pool, key=lambda n_: (-pool[n_], n_))
 
     def name(p):
         return net_of.get(comp(p), "?")
@@ -495,21 +557,54 @@ def _routing_findings(doc, insts, X=None, c=None, dev_i=None, facts=None, plan=N
     stems = [(Path(i.sym).stem, i) for i in insts]
     tops = [i.bbox()[1] for st, i in stems if st.startswith("n2s_vdd")]
     bots = [i.bbox()[3] for st, i in stems if st.startswith(("n2s_gnd", "n2s_vneg"))]
-    ytop, ybot = (min(tops) if tops else None), (max(bots) if bots else None)
+    # round-6b review: the frame is the supply / ground glyphs AND the device bodies (an SC filter's only supply glyph
+    # is the op-amp's vdd pin at mid-height: every wire over the amplifier was 'above the supply symbols'); a pin ON
+    # the frame is there (the top device's own lead rising one grid step is no loop)
+    dv = [i.bbox() for i in insts if i.type in DEVICE_TYPES]
+    ytop = min(tops + [b[1] for b in dv]) if tops else None
+    ybot = max(bots + [b[3] for b in dv]) if bots else None
     for k, ss in cseg.items():
-        ys = [p[1] for _, p in cpins.get(k, [])]
+        # only device pins and port terminals keep a net 'out there': a net label hung on the loop (node-name tags,
+        # labels posted on the routed tree) or a rail glyph does not (round-6b review: they hid 5 of 44 loops)
+        ys = [p[1] for i_, p in cpins.get(k, []) if i_.type in DEVICE_TYPES or
+              (i_.type in ("ipin", "opin", "iopin") and not Path(i_.sym).stem.startswith(RAIL_SYMS))]
         side = None
-        if ytop is not None and any(max(a[1], b[1]) < ytop - 1e-9 for a, b in ss) and not any(y < ytop for y in ys):
-            side = "above the supply symbols"
-        elif ybot is not None and any(min(a[1], b[1]) > ybot + 1e-9 for a, b in ss) and not any(y > ybot for y in ys):
-            side = "below the ground symbols"
+        if ytop is not None and any(max(a[1], b[1]) < ytop - 1e-9 for a, b in ss) and \
+                not any(y <= ytop + 1e-9 for y in ys):
+            side = "above the drawing (supply symbols and device bodies)"
+        elif ybot is not None and any(min(a[1], b[1]) > ybot + 1e-9 for a, b in ss) and \
+                not any(y >= ybot - 1e-9 for y in ys):
+            side = "below the drawing (ground symbols and device bodies)"
         if side:
             n = name(ss[0][0])
             add("beyond_rails", RT_BEYOND, [n], f"{n} runs {side} although none of its pins is there: keep wires "
                 "between the rails (label a far-travelling bias net, R6.2, or face the gates the other way)")
+    # detour terminals: a net label HUNG on the tree (on a wire, a bend or a junction, or at the end of a stub that
+    # T-joins the tree) is no terminal, and its stub is no excess; a label ending a stub from a device pin (a net
+    # drawn in label pieces) stays a terminal (round-6b review: hung labels hid a 450-unit detour)
+    seg_at = defaultdict(list)
+    for a, b, _w in segs:
+        seg_at[a].append(b)
+        seg_at[b].append(a)
+    hang = defaultdict(float)
+    term = {}
+    for k, lst in cpins.items():
+        keep = []
+        for i_, p in lst:
+            if Path(i_.sym).stem.startswith(LABEL_SYMS):
+                e = ends.get(p, (0, 0))
+                deg = e[0] + e[1] + 2 * through(p)
+                if deg >= 2:
+                    continue
+                q = seg_at[p][0] if len(seg_at.get(p, ())) == 1 else None
+                if deg == 1 and q is not None and q in juncs and q not in pinpts:
+                    hang[k] += abs(p[0] - q[0]) + abs(p[1] - q[1])
+                    continue
+            keep.append((i_, p))
+        term[k] = keep
     excess_total = 0.0
     for k, ss in cseg.items():
-        pts = sorted({p for _, p in cpins.get(k, [])})
+        pts = sorted({p for _, p in term.get(k, [])})
         if len(pts) < 2:
             continue
         inside, rest, mst = {pts[0]}, set(pts[1:]), 0.0         # Prim, rectilinear
@@ -520,13 +615,14 @@ def _routing_findings(doc, insts, X=None, c=None, dev_i=None, facts=None, plan=N
             rest.discard(q)
             for p in rest:
                 dist[p] = min(dist[p], abs(p[0] - q[0]) + abs(p[1] - q[1]))
-        ex = clen[k] - mst
+        wl_k = clen[k] - hang[k]
+        ex = wl_k - mst
         if ex > 1e-6:
             excess_total += ex
             if ex > RT_DETOUR_REPORT:
                 n = name(ss[0][0])
                 F.append({"rule": "R7", "severity": "info", "where": [n], "kind": "detour",
-                          "cost": round(RT_DETOUR * ex, 3), "msg": f"{n}: {clen[k]:g} units of wire where its "
+                          "cost": round(RT_DETOUR * ex, 3), "msg": f"{n}: {wl_k:g} units of wire where its "
                           f"{len(pts)} pins need about {mst:g} (a {ex:g} detour)"})
                 stat["detour"] += 1
     stat["detour_px"] = excess_total
@@ -751,7 +847,7 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
         near = None
         for w in doc.wires:
             d = _seg_box_dist((w.x1, w.y1), (w.x2, w.y2), bx)
-            if d < TEXT_CLEAR:
+            if d < TEXT_CLEAR - TEXT_TOL:
                 near = (d, "a wire", [w.x1, w.y1, w.x2, w.y2])
                 break
         if near is None:
@@ -766,7 +862,7 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
                     seg_cache[id(i)] = segs
                 for a, b in seg_cache[id(i)]:
                     d = _seg_box_dist(a, b, bx)
-                    if d < TEXT_CLEAR:
+                    if d < TEXT_CLEAR - TEXT_TOL:
                         near = (d, "the symbol lines of " + (i.name or "?"), [a[0], a[1], b[0], b[1]])
                         break
                 if near is not None:
@@ -886,6 +982,33 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
                 if linked and abs(xa - xb) > 5:
                     add("R3", "warn", [a1, a2, b1, b2], f"pairs {a1}/{a2} and {b1}/{b2} share nets but their symmetry "
                         f"axes differ ({coord}={xa:g} vs {xb:g}): one differential core should have one axis")
+    # round-6b review (R3.2): a single device of a core (the tail / common-mode device the recognizer puts on the
+    # symmetry axis) sits on its pair's axis; parallel copies with identical nets (MTAIL_1 / MTAIL_2) form one group
+    # whose mean is on the axis (a mirrored pair about it is fine). The pair: a vertical axis whose two devices share a
+    # channel net of the group; a core drawn about a horizontal axis is skipped.
+    def chan_nets(n):
+        d = devnames.get(n)
+        if d is None:
+            return set()
+        rs = {"nmos": ("d", "s"), "pmos": ("d", "s"), "npn": ("c", "e"), "pnp": ("c", "e")}.get(d.kind, tuple(d.pins))
+        return {d.pins[r] for r in rs if d.pins.get(r)} - rails
+    groups = defaultdict(list)
+    for dn in hints.get("on_symmetry_axis", []):
+        n = str(dn).lower()
+        if n in dev_i:
+            groups[tuple(sorted(nets_of.get(n, set())))].append(n)
+    for _key, grp in sorted(groups.items()):
+        cn = set().union(*(chan_nets(n) for n in grp))
+        core = [(x, a, b) for x, a, b in axes if cn & nets_of.get(a, set()) & nets_of.get(b, set())]
+        if not core or any(cn & nets_of.get(a, set()) & nets_of.get(b, set()) for _y, a, b, _d in haxes):
+            continue
+        gx = sum(chan_or_center(n) for n in grp) / len(grp)
+        x, a, b = min(core, key=lambda t: abs(gx - t[0]))
+        if abs(gx - x) > 5:
+            what = f"single device {grp[0]} of the core of {a}/{b} sits" if len(grp) == 1 else \
+                f"parallel devices {'/'.join(grp)} of the core of {a}/{b} sit (mean x)"
+            add("R3", "warn", grp + [a, b], f"{what} {abs(gx - x):g} off the pair's axis (R3.2: the tail or "
+                "common-mode device stands on the centre column, the halves either side of it)", kind="off_axis")
 
     # ---------------------------------------------------------------- R4 cascode stacks
     def chan_x(n):
@@ -935,14 +1058,18 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
     # at neighbouring pins
     fwd_nets -= {d.pins.get("d") for d in c.devices if d.kind in ("nmos", "pmos") and d.pins.get("d") == d.pins.get("g")}
     fwd_nets -= {d.pins.get("c") for d in c.devices if d.kind in ("npn", "pnp") and d.pins.get("c") == d.pins.get("b")}
-    clkish = {n for n, r in roles.items() if r in ("clk", "bias")}
+    # round 6b (review): ONE clock predicate for the engine and the checker (recognize.clock_like): a clock by its
+    # port class or name, or a net that only drives the gates of devices drawn as switches (VCLK1, ph1, en ...)
+    from n2s.recognize import clock_like
+    switches = {devnames[n].name for n, i in dev_i.items() if _switch_sym(i)}
+    clocks = {n for n in lab_pts if clock_like(n, c, roles, switches)}
+    clkish = {n for n, r in roles.items() if r in ("clk", "bias")} | clocks
     for n, k in lab_nets.items():
         if n in fwd_nets and n not in clkish:
             add("R6", "warn", [n], f"forward signal net {n} is drawn with {k} name label(s); draw it as a wire")
     # round 6b (dev audit: label islands, labels on adjacent pins): R6.5 a device connected ONLY by labels (no wire to
     # another device or a port) is an island; R6.6 two label pieces of one net on the same device or on devices
     # less than NEAR_LABEL apart should be one short wire. Clocks are exempt (R6.1: a label at every pin).
-    from n2s.recognize import classify_port
     members = defaultdict(lambda: {"dev": set(), "lab": set(), "port": False})
     for i in insts:
         stem = Path(i.sym).stem
@@ -954,7 +1081,6 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
                 m["lab"].add(str(i.props.get("lab")))
             elif i.type in ("ipin", "opin", "iopin") and not stem.startswith(RAIL_SYMS):
                 m["port"] = True
-    clocks = {n for n in lab_pts if roles.get(n) == "clk" or classify_port(n) == "clk"}
     for i in insts:
         if i.type not in DEVICE_TYPES:
             continue
@@ -1065,7 +1191,7 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
     if aspect > ASPECT_MAX:
         add("R7", "warn", [], f"(R7.3/R8.5) drawing aspect ratio {aspect:.1f}:1 is elongated (keep it below about "
             f"{ASPECT_MAX:g}:1: stack blocks instead of stringing them along one row)", kind="aspect")
-    er = _largest_empty(vis) if vis else None
+    er = _largest_empty(vis, min_wh=EMPTY_MIN) if vis else None
     if er and er[2] >= EMPTY_MIN[0] and er[3] >= EMPTY_MIN[1] and er[2] * er[3] >= EMPTY_FRAC * max(1.0, W * H):
         add("R7", "warn", [], f"(R7.3) large empty region {er[2]:.0f}x{er[3]:.0f} at ({er[0]:.0f},{er[1]:.0f}), "
             f"{100 * er[2] * er[3] / max(1.0, W * H):.0f}% of the sheet: move a block into it or close the gap",
@@ -1084,9 +1210,14 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
     # round 6b: one definition of 'port on the outer contour' for the finding and the metric, for every port
     edge_miss = sorted({net for kind, net, sev, _ in port_issues if kind in ("blocked", "bay") and sev == "warn"})
     fill = sum((b[2] - b[0]) * (b[3] - b[1]) for b in body.values()) / max(1.0, W * H)
+    # round 6b (review): 'labels' counts what the score charges; the labels of bulk-only nets (named at each bulk
+    # pin, free) are 'bulk_labels'; 'label_nets' keeps every net connected by labels (diagnostics)
+    bo = _bulk_only(c)
+    n_labels = sum(k for n, k in lab_nets.items() if n not in bo)
     metrics = {"n_devices": len(body), "errors": n_err, "warnings": n_warn, "crossings": len(X), "bends": bends,
                "wirelength": round(wl), "width": round(W), "height": round(H), "aspect": round(aspect, 2),
-               "labels": sum(lab_nets.values()), "label_nets": sorted(lab_nets), "wires": len(doc.wires),
+               "labels": n_labels, "bulk_labels": sum(k for n, k in lab_nets.items() if n in bo),
+               "label_nets": sorted(lab_nets), "wires": len(doc.wires),
                "area_per_device": round(area_per_dev), "fill": round(fill, 4), "port_edge_miss": sorted(edge_miss),
                "r7_kinds": dict(sorted(r7k.items())), "checker": CHECKER_VERSION, "routing": r_metrics,
                "by_rule": {r: sum(f["rule"] == r and f["severity"] != "info" for f in F)
@@ -1096,8 +1227,7 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
     # v3: r_cost = +1 per crossing (as round 6) + the routing findings (_routing_findings); labels of bulk-only nets
     # (the engine names them at each bulk pin) cost nothing; a small continuous area term below 30k as well (exact ties
     # at small sizes are broken by area), and the aspect above 2.5:1
-    score = 10 * n_err + 2 * n_warn + r_cost + 0.05 * bends + \
-        0.3 * sum(k for n, k in lab_nets.items() if n not in _bulk_only(c)) + \
+    score = 10 * n_err + 2 * n_warn + r_cost + 0.05 * bends + 0.3 * n_labels + \
         0.05 * area_per_dev / 10000 + 0.3 * max(0.0, area_per_dev / 10000 - 3) + max(0.0, aspect - ASPECT_MAX)
     metrics["score"] = round(score, 3)
     return {"findings": F, "metrics": metrics, "score": round(score, 3)}
@@ -1106,8 +1236,10 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
 def findings_text(rep: dict, limit: int = 40) -> str:
     F = sorted(rep["findings"], key=lambda f: ({"error": 0, "warn": 1, "info": 2}[f["severity"]], f["rule"]))
     m = rep["metrics"]
+    bl = f" (+{m['bulk_labels']} bulk ties)" if m.get("bulk_labels") else ""
     L = [f"house-rule score {rep['score']} (lower is better): {m['errors']} errors, {m['warnings']} warnings, "
-         f"{m['crossings']} crossings, {m['bends']} bends, {m['labels']} net labels, size {m['width']}x{m['height']}"]
+         f"{m['crossings']} crossings, {m['bends']} bends, {m['labels']} net labels{bl}, "
+         f"size {m['width']}x{m['height']}"]
     for f in F[:limit]:
         L.append(f"- [{f['severity']}] {f['rule']}: {f['msg']}")
     if len(F) > limit:

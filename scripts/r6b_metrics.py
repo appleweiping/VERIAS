@@ -21,7 +21,9 @@ ROOT = Path(__file__).resolve().parents[1]
 for p in (ROOT, ROOT / "src", ROOT / "scripts"):
     sys.path.insert(0, str(p))
 
-HOUSE = ("errors", "warnings", "crossings", "bends", "labels", "wires")
+# 'labels' = the net labels the house score charges; the free labels of bulk-only nets are 'bulk_labels' (checker v3
+# after the round-6b review; a baseline jsonl written before that counted both as 'labels': rescore it)
+HOUSE = ("errors", "warnings", "crossings", "bends", "labels", "bulk_labels", "wires")
 
 
 def rescore_job(pair_dir: Path, arm_dir: Path, deck: Path) -> dict:
@@ -106,8 +108,8 @@ def summarize(recs: list) -> dict:
         ex = [r for r in rs if r.get("electrical_ok")]
         dfs = [r["DF"] for r in ex if r.get("DF") is not None]
         row = {"n": len(rs), "exact": len(ex), "DF": round(st.mean(dfs), 4) if dfs else None}
-        for k in ("warnings", "warnings_common", "errors", "crossings", "bends", "labels", "n_port_edge_miss",
-                  "fallback_cells"):
+        for k in ("warnings", "warnings_common", "errors", "crossings", "bends", "labels", "bulk_labels",
+                  "n_port_edge_miss", "fallback_cells"):
             row[k] = round(st.mean(r.get(k, 0) or 0 for r in ex), 3) if ex else None
         row["R7"] = round(st.mean((r.get("by_rule") or {}).get("R7", 0) for r in ex), 3) if ex else None
         row["R3"] = round(st.mean((r.get("by_rule") or {}).get("R3", 0) for r in ex), 3) if ex else None
