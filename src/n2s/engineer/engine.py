@@ -76,7 +76,16 @@ class Engine:
 
     def rules_draft(self, budget=None, skills: bool = False, mirror: bool = True) -> Draft:
         """Round-4 recommended configuration (`r4_run_designer.py --arms rules`): designer search under the rule
-        intent, designer-objective selection, R3b unique budget; the direction mirror is applied."""
+        intent, designer-objective selection, R3b unique budget; the direction mirror is applied.
+
+        Round 6b: the search SELECTS under the round-6 drawing (round6_text_geometry, every round-6b representation
+        switch off), so the rule baseline picks the round-6 arrangement; the chosen arrangement is then redrawn by the
+        current engine. One exception is deliberate: certificate false-alarm fixes on the VERIFIER side (a cell's view
+        marks every drawn cell definition as drawn, design.cell_view) apply to every arm, so where every round-6
+        candidate failed on that false alarm (round 6 then fell back to idx 0, uncertified) candidates now certify and
+        the designer objective selects among them (dev: the cdb_wl_double_tail_sense_amplifier top cell). Draft.metrics
+        describe the DELIVERED drawing (the redraw when it certified); the search's own metrics of the chosen candidate
+        are kept in info['search_metrics']."""
         from n2s.intent import apply_skills, rule_intent
         from probe.m3.designer_search import compile_intent, run_designer_method
         from probe.m3.drawing import normalize
@@ -91,7 +100,7 @@ class Engine:
         # arrangement is then drawn with the current port policy, like every other arm
         pol = ("port_edge_auto", "label_port_edge", "port_band_pitch", "label_pieces", "port_anchor_mirror",
                "port_lead_level", "junction_gap", "rrr_variant", "passive_hang", "bulk_strap", "bulk_labels",
-               "bulk_exit", "bjt_sub3", "rail_pin_join", "bulk_default")
+               "bulk_exit", "bjt_sub3", "rail_pin_join", "bulk_default", "declared_pins")
         cfg_search = replace(self.cfg, **{k: False for k in pol if hasattr(self.cfg, k)})
         from n2s.realize import round6_text_geometry
         with round6_text_geometry():
@@ -99,12 +108,18 @@ class Engine:
         pool = row.pop("_pool")
         chosen = next(c for c in pool.cands if c.idx == row["selected_idx"])
         sch, pl = chosen.ev.sch, chosen.ev.pl
-        redrawn = None
+
+        def scal(m):
+            return {k: v for k, v in (m or {}).items() if isinstance(v, (int, float, str, bool, type(None)))}
+        redrawn, metrics = None, scal(chosen.m)
         if True:                            # the chosen arrangement drawn by the current engine
-            from probe.m3.drawing import draw
-            sch2, rung2, ok2, _ = draw(self.ctx, pl, frozenset(chosen.labels), cfg=self.cfg)
+            from probe.m3.drawing import draw, measure
+            sch2, rung2, ok2, text2 = draw(self.ctx, pl, frozenset(chosen.labels), cfg=self.cfg)
             if ok2:                         # certified (possibly at a wider pitch: recorded)
                 sch, redrawn = sch2, rung2
+                # the record describes the delivered drawing (measured with the current geometry, before the
+                # direction mirror as in round 6); the search's metrics of the chosen candidate stay in info
+                metrics = scal(measure(self.ctx, sch2, text2, True, rung2, frozenset(chosen.labels), self.cfg))
         mirrored = False
         if mirror and self.cfg.direction:
             comp = compile_intent(self.ctx, it)
@@ -114,9 +129,9 @@ class Engine:
         d = Draft(sch=sch, pl=pl, labels=frozenset(chosen.labels), port_sides=observed_port_sides(sch),
                   verified=bool(chosen.m.get("verified")) or redrawn is not None,
                   rung=int(chosen.m.get("rung", 0)) if redrawn is None else int(redrawn), source="rules",
-                  metrics={k: v for k, v in chosen.m.items() if isinstance(v, (int, float, str, bool, type(None)))},
+                  metrics=metrics,
                   info={"n_candidates": len(pool.cands), "selected_idx": chosen.idx, "mirrored": mirrored,
-                        "port_policy_redraw": redrawn,
+                        "port_policy_redraw": redrawn, "search_metrics": scal(chosen.m),
                         "seconds": round(time.perf_counter() - t0, 2), "budget_status": row.get("budget_status"),
                         "intent": {"groups": it.groups, "pairs": it.pairs, "label_nets": it.label_nets}})
         d.info["pool"] = pool
@@ -129,8 +144,10 @@ class Engine:
 
         Round 6b: with a `scorer` (draft -> house review, Session.score_draft) the plan is realized in several
         VARIANTS of the same slots - uniform pitch and compact columns (realize._compact_columns) - and the variant
-        kept is the one that honours the plan best (certified; no all-label fallback; fewest fidelity problems such
-        as label rollbacks) and then has the lowest house score. Without a scorer: the uniform variant (round 6).
+        kept is the one that honours the plan best (certified; no all-label fallback; fewest fidelity problems: gate
+        / port side mismatches, ports off the edge, engine labels, and among label rollbacks only clocks - a planned
+        label drawn as a wire is not counted here, fidelity()['honoured_wires_ok']) and then has the lowest house
+        score. Without a scorer: the uniform variant (round 6).
 
         Round 6b (Repr.rrr_variant): with a scorer, a variant whose rip-up-and-reroute TRADE-OFF pick differs from its
         fewest-crossings pick (route stats 'picks_differ') is drawn a second time with that pick (rrr_pick
@@ -221,7 +238,7 @@ class Engine:
                **{k: False for k in ("port_edge_auto", "label_port_edge", "port_band_pitch", "label_pieces",
                                      "port_anchor_mirror", "port_lead_level", "junction_gap", "rrr_variant",
                                      "passive_hang", "bulk_strap", "bulk_labels", "bulk_exit", "bjt_sub3",
-                                     "rail_pin_join", "bulk_default")
+                                     "rail_pin_join", "bulk_default", "declared_pins")
                   if getattr(self.cfg, k, True) is False}}
         ecfgs = [profile("r3").replace(containers="off", representation={**rep, "rail_glyph_first": True}),
                  profile("r3").replace(containers="off", representation=rep)]
@@ -242,10 +259,10 @@ class Engine:
         elif sp == "wide":
             ladder = ladder[1:] + ladder[:1]
         failures = []
-        stopped = None                              # (sch, text, rung) of a pitch-independent failure
+        stopped = None              # (sch, text, rung) of the rung where the ladder stopped (pitch-independent)
         with rail_context(ctx.rm.supply, ctx.rm.ground), _patched(cfg):
             for k, pitch in enumerate(ladder):
-                geo = False
+                geo, rung_stop = False, None
                 for ec in ecfgs:                   # round 6b: rail glyph first, then the round-6 rail rule
                     sch = realize(ctx.c, pl, ctx.st, label_nets=set(labels), pitch=pitch, route_kw=route_kw, cfg=ec,
                                   port_sides=sides)
@@ -257,12 +274,14 @@ class Engine:
                     failures.append({**_rung_failure(k, pitch, sch),
                                      "rail_glyph_first": ec.representation.rail_glyph_first})
                     geo = geo or failures[-1]["geometric"]
-                    if not failures[-1]["geometric"] and stopped is None:
-                        stopped = (sch, text, k)
+                    if not failures[-1]["geometric"] and rung_stop is None:
+                        rung_stop = (sch, text, k)
                 if ok:
                     break
-                if not geo and stopped is not None:
-                    # a wider pitch cannot cure it: stop climbing (the issue is reported, the drawing stays small)
+                if not geo and rung_stop is not None:
+                    # every variant of THIS rung failed for a reason a wider pitch cannot cure: stop climbing (the
+                    # issue is reported; if nothing below certifies either, the drawing stays small)
+                    stopped = rung_stop
                     failures[-1]["pitch_independent"] = True
                     break
             engine_labels = []
@@ -280,11 +299,9 @@ class Engine:
                         if ok2:
                             sch, text, ok, rung, engine_labels = sch2, text2, True, 50 + k, failed
                             break
-            if not ok and stopped is not None:
-                # nothing certifies and the failure does not depend on the pitch: an all-label drawing would not
-                # cure it either - keep the smallest drawing (uncertified; the issue goes to the record)
-                sch, text, rung = stopped
-            elif not ok:
+            if not ok:
+                # the all-label fallback runs whenever nothing certified, also after a pitch-independent stop (a
+                # failure independent of the pitch is not independent of labels: rail labels can cure rail issues)
                 all_nets = {n for n in ctx.c.nets() if not (is_ground(n) or is_supply(n))}
                 # round 6b: a drawing whose signal nets are all labels needs no routing channels - smallest pitch first
                 for k, (rl, pitch) in enumerate(((False, PITCH_LADDER[0]), (False, PITCH_LADDER[-1]),
@@ -296,6 +313,10 @@ class Engine:
                     if ok2:
                         sch, text, ok, rung = sch2, text2, True, 100 + (1 if rl else 0)
                         break
+            if not ok and stopped is not None:
+                # nothing certifies and the ladder stopped on a pitch-independent rung: deliver that small drawing
+                # (uncertified; the issue goes to the record) instead of the widest all-label attempt
+                sch, text, rung = stopped
         RZ.SYMBOL_OVERRIDE.clear()
         labels = frozenset(set(labels) | set(engine_labels))
         m = measure(ctx, sch, text, ok, rung, labels, cfg)
@@ -304,7 +325,7 @@ class Engine:
         d.fidelity = fidelity(plan, d)
         d.fidelity["engine_labels"] = engine_labels   # nets the engine drew as labels because they could not be routed
         if engine_labels:
-            d.fidelity["honoured"] = False
+            d.fidelity["honoured"] = d.fidelity["honoured_wires_ok"] = False
         d.info["compact"] = bool(compact)
         d.info["pieces"] = bool(pieces)
         d.info["rows"] = bool(rows and compact)
@@ -346,6 +367,11 @@ class Engine:
             return draft.sch, {"ok": False, "error": f"{type(e).__name__}: {e}"}
 
 
+# certificate error codes a wider pitch cannot cure (the drawing's TEXT or its interface/rail names, not its geometry);
+# a rung stops the pitch ladder only when it failed with these alone (_rung_failure)
+PITCH_INDEPENDENT = frozenset({"RailMissing", "CardMismatch", "VisibleTextMismatch", "StaleValue"})
+
+
 def _rung_failure(k, pitch, sch) -> dict:
     """Why a pitch rung was not certified (round 6b diagnostics): the certificate's issue codes and misbound names,
     the engine's own routing leftovers."""
@@ -358,9 +384,17 @@ def _rung_failure(k, pitch, sch) -> dict:
            "label_rollbacks": sorted((sch.meta or {}).get("label_rollbacks", []) or [])[:8],
            "unresolved": sorted(map(str, (sch.meta or {}).get("unresolved", []) or []))[:8]}
     # round 6b (dev audit: sc_cmfb and the cdb_wl cell delivered at the widest pitch for a certificate issue a wider
-    # pitch cannot cure): a failure is GEOMETRIC when routing left something undone or the topology differs
-    out["geometric"] = bool(out["route_failed"] or out["label_rollbacks"] or out["unresolved"]
-                            or out["exact_topo"] is False or out["exact_bound"] is False)
+    # pitch cannot cure). Judged POSITIVELY (review round 6b): a failure is pitch-independent only when the verifier
+    # ran (a structural strict / bbstrict gate gives no verdict), topology and binding are exact, routing left nothing
+    # undone, every port got its name, and every error code is in PITCH_INDEPENDENT (all codes, not the capped list:
+    # a lint error such as UnattachedPin climbs). Anything else is GEOMETRIC and climbs the ladder as in round 6.
+    errs = {i.get("code") for i in (ev.get("issue_details") or []) if isinstance(i, dict)
+            and i.get("severity", "error") == "error"} if isinstance(ev, dict) else set()
+    indep = bool(isinstance(ev, dict) and ev and ev.get("exact_topo") is True and ev.get("exact_bound") is True
+                 and not (out["route_failed"] or out["label_rollbacks"] or out["unresolved"]
+                          or (sch.meta or {}).get("unnamed_ports"))
+                 and errs and errs <= PITCH_INDEPENDENT)
+    out["geometric"] = not indep
     return out
 
 
@@ -383,8 +417,9 @@ def observed_port_sides(sch) -> dict:
 
 
 def fidelity(plan, draft) -> dict:
-    """What of the plan the drawing honours: slots (exact by construction), gate sides, label nets (rollbacks),
-    port sides, pitch rung (>= 4: the engine fell back to labelling every signal net)."""
+    """What of the plan the drawing honours: slots (exact by construction), gate sides, label nets (rollbacks), port
+    sides, pitch rung (>= 100: the engine fell back to labelling every signal net). 'honoured' is the round-6 measure;
+    'honoured_wires_ok' (round 6b) counts only clock rollbacks (the variant ranking's view)."""
     sch = draft.sch
     gates_req = {d: e["gate"] for d, e in plan.devices.items() if "gate" in e}
     gates_bad = []
@@ -407,7 +442,12 @@ def fidelity(plan, draft) -> dict:
            "bulk_labels": sorted(sch.meta.get("bulk_labels", []) or []),
            "ports_not_drawn_as_terminal": missing_ports, "port_not_at_edge": not_edge, "rung": draft.rung,
            "fallback_labels": draft.rung >= 100}
-    out["honoured"] = not (gates_bad or _clock_rollbacks(out) or side_bad or not_edge) and draft.rung < 100
+    # the round-6 plan-fidelity measure: a planned label the engine rolled back to a wire counts (merged pieces are the
+    # documented plan-language rule R6.2 and never counted); the audit / tables read this key
+    out["honoured"] = not (gates_bad or rollbacks or side_bad or not_edge) and draft.rung < 100
+    # round 6b relaxed view (dev audit, i2n_039): only a clock that lost its labels counts among rollbacks - the
+    # variant ranking in draw_plan uses this view; it is recorded separately, never under 'honoured'
+    out["honoured_wires_ok"] = not (gates_bad or _clock_rollbacks(out) or side_bad or not_edge) and draft.rung < 100
     return out
 
 

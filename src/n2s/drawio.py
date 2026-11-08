@@ -95,15 +95,16 @@ def _sym_style(sym: Symbol):
 
 
 def _label_style(inst: Inst):
+    """Round-2 writer: byte-identical to round 2 (regression gate R-3) - literal 2-unit spacing, vertical two-terminal
+    text always on the right (the round-6b text geometry is an object-writer / profile r3 change)."""
     n = inst.sym.name
     if inst.role == "device":
         if n.startswith(("nmos", "pmos", "npn", "pnp")):
             return ("labelPosition=left;align=right;" if inst.flipH else "labelPosition=right;align=left;") + \
-                   f"verticalLabelPosition=middle;verticalAlign=middle;spacing={TEXT_GAP};"
+                   "verticalLabelPosition=middle;verticalAlign=middle;spacing=2;"
         if n.endswith("_v") or n in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
-            return ("labelPosition=left;align=right;" if inst.flipH else "labelPosition=right;align=left;") + \
-                f"verticalLabelPosition=middle;verticalAlign=middle;spacing={TEXT_GAP};"
-        return f"labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing={TEXT_GAP};"
+            return "labelPosition=right;align=left;verticalLabelPosition=middle;verticalAlign=middle;spacing=2;"
+        return "labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing=2;"
     if inst.role == "vdd":
         return "labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing=-6;"
     if inst.role == "gnd":
@@ -318,8 +319,11 @@ def _label_style_r3(inst: Inst, n_lines: int) -> str:
     above: upward from y-2), which is the box realize reserves (realize._label_box)."""
     if inst.role == "device":
         cls = _sym_class(inst.sym.name)
-        if cls in ("side", "vert"):         # round 6b: vertical two-terminals mirror with flipH too
+        from . import realize as _rz        # read at call time: round6_text_geometry() sets it
+        if cls == "side" or (cls == "vert" and not _rz._GEOM_R6):  # round 6b: vertical two-terminals mirror too
             side = "labelPosition=left;align=right;" if inst.flipH else "labelPosition=right;align=left;"
+        elif cls == "vert":                 # round-6 geometry (rule search): the right side realize._label_box keeps
+            side = "labelPosition=right;align=left;"
         else:
             return f"labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing={TEXT_GAP};"
         if n_lines > 1:

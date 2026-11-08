@@ -97,7 +97,10 @@ class Repr:
     rail_glyph_first: bool = False
     # round 6b port policy (dev audit; realize.add_port): 'auto' ports at the outer edge when a straight run reaches
     # it, else a standalone edge pin + the name on the net; a labelled port net: labels at every pin + a standalone
-    # edge pin; plan left/right ports: the contour band is one row pitch. False = the round-6 placement.
+    # edge pin; plan left/right ports: the contour band is one row pitch and straight taps into the anchor column come
+    # first (also with port_lead_level). False = the round-6 placement for that part; for a LABELLED port net with a
+    # plan side (left/right) label_port_edge=False gives the pre-audit round-6b form (an edge pin wired to the anchor
+    # pin, the other pins labelled; 43f81de), not round 6's terminal beside the anchor (round 6 had no plan edge form)
     port_edge_auto: bool = True
     label_port_edge: bool = True
     port_band_pitch: bool = True
@@ -140,6 +143,10 @@ class Repr:
     bjt_sub3: bool = True
     rail_pin_join: bool = True
     bulk_default: bool = True
+    # round 6b (certificate false alarm RailMissing / PortMissing, dev audit: sc_cmfb vdd/vss): a declared interface
+    # pin whose net reaches no device pin is drawn as a standalone pin in the interface column (realize
+    # _place_free_port). False = round 6 (not drawn); the rule search selects with False (Engine.rules_draft)
+    declared_pins: bool = True
     pitch_ladder: bool = True       # agent.PITCH_LADDER retries
     # Round 2 draws every signal net as labels in the last ladder rungs (agent._realize_intent); I5's factorial cells
     # switch it off explicitly to keep L controlled. Default True = round-2 behaviour (I5 §5.3 lists False as the
