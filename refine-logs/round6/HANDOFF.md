@@ -150,3 +150,8 @@ python scripts/r6_make_ppt.py --before runs/r6_main:rules --after runs/r6_main:p
 - 2026-11-08: full suites (round 3 + 4 + 6) after the fixes: 1420 passed, 134 failed, 78 skipped; versus the
   pre-round-6 code in the same container: no new failure, one fixed (PDK converter). The 134 remaining failures
   are pre-existing and environmental (original server data / tools).
+- 2026-11-08: rules-arm budget audit (engine.json budget_status): 94 cell searches reached the 24-candidate target,
+  16 stopped at the attempt limit (small circuits with few distinct candidates), 3 hit the time limit under CPU
+  contention (cdb_rf_mixer 4 candidates, cdb_rf_oscillator 8, cdb_rf_bandpass_filter 9; the mixer's draft was not
+  certified). These three rules jobs are re-run alone after the chain (same budget, no concurrent jobs), and the
+  re-run is the reported result.
