@@ -25,13 +25,13 @@ PLAN_SCHEMA = """## Floor plan format (JSON object "plan")
   nodes) as a switch glyph, as designers draw switched-capacitor circuits; netlist and connections are unchanged;
   with "orient": "h" the switch lies horizontally IN the signal path (channel left-right on the line of the
   horizontal capacitors of its row, phase gate below); without it, it hangs vertically (shunt switches);
-- "labels": clock nets, and bias nets whose devices lie in different blocks (the engine wires each local piece and
-  labels the pieces once); never a net inside one block, a feedback / output net, or supply/ground rails;
+- "labels": nets drawn by name labels instead of wires; the engine wires each local piece (pins of one device or
+  neighbouring slots) and labels each piece once; a clock net keeps a label at every pin; never supply/ground rails;
 - "ports": "left"/"right" puts the port's pin glyph on that OUTER EDGE of the drawing at the height of the pin it
   connects to (good for inputs/outputs); "auto" lets the engine choose: the outer edge when a straight wire from the
   net's outermost pin reaches it, otherwise the pin glyph stands at the edge and the net carries its name on its wire
-  (a bias bar between two devices is named at its middle, as designers do). A port net in "labels" gets a label at
-  every pin and its pin glyph alone at the edge;
+  (a bias bar between two devices is named at its middle). A port net in "labels" is labelled once per local piece
+  (a clock at every pin) and its pin glyph stands alone at the edge;
   "port_dirs": in for inputs/bias/clock, out for outputs; "spacing": slot pitch the engine tries first (compact =
   tighter rows/columns; the engine widens automatically when a plan cannot be routed at that pitch);
 - "groups"/"pairs": your functional groups and the matched pairs you intend to draw symmetric (they are checked)."""

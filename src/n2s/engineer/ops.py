@@ -31,7 +31,7 @@ PLAN_OPS = {
     "up": "the net drawn at the top terminal of a vertical device: {op, device, net}",
     "left": "the net at the LEFT end of a horizontal two-terminal device or horizontal switch: {op, device, net}",
     "switch": "draw a MOS as a switch glyph or back as a transistor: {op, device, on: true|false}",
-    "label": "draw a net as name labels at every pin: {op, net}",
+    "label": "draw a net as name labels (one per local piece; a clock at every pin): {op, net}",
     "wire": "draw a labelled net as a wire again: {op, net}",
     "port": "port glyph side: {op, net, side: left|right|auto}",
     "pair": "declare a matched pair drawn symmetric: {op, a, b}",

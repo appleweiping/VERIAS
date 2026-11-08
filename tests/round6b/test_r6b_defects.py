@@ -141,3 +141,13 @@ def test_checker_v3_sees_text_on_leads_under_the_round6_geometry():
     kinds = lambda r: [f.get("kind") for f in r["findings"] if f["rule"] == "R7"]   # noqa: E731
     assert "device_text_clearance" in kinds(rev_old)
     assert "device_text_clearance" not in kinds(rev_new)
+
+
+def test_rollback_feedback_separates_clocks_and_hides_advice_without_rules():
+    from n2s.engineer.feedback import _fidelity_text
+    t = _fidelity_text({"label_rollbacks": ["clk", "nb1"]})
+    clk_part = [p for p in t.split("; ") if "clk" in p][0]
+    nb_part = [p for p in t.split("; ") if "nb1" in p][0]
+    assert "wires are preferred" not in clk_part and "not honoured" in clk_part
+    assert "wires are preferred" in nb_part
+    assert "wires are preferred" not in _fidelity_text({"label_rollbacks": ["nb1"]}, rules=False)

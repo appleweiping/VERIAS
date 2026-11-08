@@ -403,6 +403,9 @@ def test_ablation_arms_remove_exactly_their_component(tmp_path):
     assert brief_head not in reqs["plan_loop_nobrief"][1].messages[-1].text           # no brief in review round 1
     assert "House-rule checks" not in reqs["plan_loop_norules"][1].messages[-1].text
     assert "drain on top" in reqs["plan_loop_norules"][0].system and "R3 Symmetry" not in reqs["plan_loop_norules"][0].system
+    # round 6b review: the plan language stays mechanical in the ablation (no R6 conventions through PLAN_SCHEMA)
+    for t in ("never a net inside one block", "feedback / output net"):
+        assert t not in reqs["plan_loop_norules"][0].system
     assert reqs["plan_loop_tcl"][0].system == reqs["plan_loop"][0].system == system_prompt()
     assert reqs["plan_loop_tcl"][0].messages[-1].text == reqs["plan_loop"][0].messages[-1].text
 

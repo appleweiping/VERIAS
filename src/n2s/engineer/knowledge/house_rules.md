@@ -14,7 +14,8 @@ No test-set drawing was used to write them.
 ## How the plan maps to the drawing
 
 - You place devices on a slot grid: `col` grows left→right, `row` grows top→bottom. One device per slot.
-- Rows are spaced evenly; empty rows are removed; empty columns are kept and give wire room.
+- Empty rows are removed. The engine may size rows and columns to their contents (it draws uniform and compacted
+  variants and keeps the better one). An empty column is kept as a (narrower) wire channel.
 - `gate`: the side a transistor's gate/base faces ("left"/"right").
   - NMOS: drain on top, source at the bottom.
   - PMOS: source on top, drain at the bottom (the engine orients the channel so the net nearer the supply is on top;
@@ -24,7 +25,10 @@ No test-set drawing was used to write them.
 - Bulks are drawn by the engine (automatic): a bulk on the implied ground/supply rail (or on the declared bulk
   default 'nmos bulk = N') is not drawn; a bulk tied to its own source is drawn inside the symbol (body strapped to the
   source); a BJT substrate on node 0 (the SPICE default) is not drawn; other bulks keep a bulk pin (R7.4).
-- `labels` turns a net into name labels at every pin (no wire).
+- `labels` draws a net by name labels: the engine wires its pins that sit on one device, in neighbouring slots or in
+  one branch column, and puts ONE label on each wired piece. A non-port net whose pins form one piece is drawn as a
+  plain wire. Clock nets keep a label at every pin. The engine also draws the label-at-every-pin form and keeps
+  whichever form the house review scores better.
 
 ## R1 Supply on top, ground at the bottom; current flows down
 
@@ -105,20 +109,24 @@ No test-set drawing was used to write them.
   labelled; it is not a forward signal net.
 - R6.3 Nets of the forward signal path stay wires: input → internal stage nodes → output, and the drain → next-gate
   connections. Feedback and output nets (an amplifier output to the gates it controls, a compensation capacitor's
-  nodes, a divider tap) are wires too; a net whose pins are in one row is a gate bus, even when long. Never label
-  them away (checked).
+  nodes, a divider tap) are wires too. A signal net whose pins are in one row is a gate bus and stays a wire even when
+  long; mirror / bias lines (a diode-connected device on the net) follow R6.2 instead. Never label signal nets away
+  (checked: a labelled net that a drain, collector, passive or cell pin drives onto another device's gate;
+  diode-connected lines and bias/clock nets are exempt).
 - R6.4 Supply/ground use rail glyphs at each pin (automatic). Do not request labels for rails.
 - R6.5 Never leave a device connected only by labels (an island; checked).
-- R6.6 Never put labels of one net on neighbouring pins; draw the short wire (checked).
+- R6.6 Never put labels of one net on neighbouring pins; draw the short wire (checked; clocks, R6.1, and bulk-only
+  nets, R7.4, are exempt).
 
 ## R7 Legibility (checked as errors and warnings)
 
 - R7.1 No overlapping symbols, no text on wires or symbols, no wire through a symbol body, no two wires overlapping
   on one line.
 - R7.2 Minimize crossings and bends.
-  - Leave an empty column between the two halves of a differential core only when cross-coupling or gate wires must
-    pass between the halves, and next to a device whose gate wire must pass. A simple mirror whose gates or bases
-    join on one bar has adjacent halves.
+  - Leave an empty column between the two halves of a differential core when cross-coupling or gate wires must pass
+    between them, or when the core has a single device (tail, common-mode device) that R3.2 puts on the centre
+    column; a simple mirror whose gates or bases join on one bar and that has no such device has adjacent halves.
+    Leave one next to a device whose gate wire must pass.
   - Keep devices that share a net adjacent.
   - Routing findings (checked; each named, each adds to the house score): every crossing names its two nets (the
     cross-coupled X of R3.4 is marked expected); a jog (a run of 30 or less between two bends: a U or Z bump); two
