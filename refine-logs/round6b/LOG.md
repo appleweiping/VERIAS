@@ -281,3 +281,13 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
   advice on clock rollbacks); (5) 'honoured' silently redefined; r2 profile not bit-identical; record metrics of the
   rules redraw; selection-key drift between Session.select and r6_reselect. Fixes in four groups: text (done), engine,
   checker/house writer, baselines (three agents in worktrees rvA/rvB/rvC). results/r6b/review_defect_fixes/.
+- Review fixes merged into r6b-fix2 (text group by me; engine group rvA; checker / house-writer group rvB; one clock
+  predicate recognize.clock_like now shared by realize._label_pieces, the checker, the variant ranking, fidelity and
+  the feedback): 150 tests pass. Corrections to earlier log lines: (a) "rule-search selection unchanged" holds for the
+  probe pairs and every flat pair, but NOT for hierarchical top cells whose round-6 candidates were all uncertified
+  because of the cards false alarm - the cell-view fix (kept: it fixes the verifier for every arm) lets the cdb_wl top
+  cell's rule search certify a different candidate (idx 0 -> 23); sc_cmfb is back to the round-6 selection (idx 0)
+  since the engine-drawn unconnected pins now have a switch (declared_pins) that the search turns off, and its
+  redraw certifies at rung 0. (b) fidelity 'honoured' in the s12-s15 engine.json records used the relaxed view
+  (only clock rollbacks); it is restored to the round-6 meaning and recomputable offline from label_rollbacks;
+  the relaxed view is now 'honoured_wires_ok'. (c) Profile r2 is byte-identical again (golden hashes of 43f81de).
