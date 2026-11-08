@@ -82,7 +82,7 @@ def draw(ctx, pl, labels=frozenset(), cfg=None):
             rep["port_bar"] = True
         if getattr(cfg, "compact", False):                    # round 6b: compact columns
             rep["compact"] = True
-        for k in ("port_edge_auto", "label_port_edge", "port_band_pitch"):   # round 6b port policy switches
+        for k in ("port_edge_auto", "label_port_edge", "port_band_pitch", "label_pieces"):   # round 6b port policy switches
             if getattr(cfg, k, True) is False:
                 rep[k] = False
         if rep:

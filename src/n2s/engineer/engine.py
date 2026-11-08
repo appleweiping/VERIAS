@@ -89,7 +89,7 @@ class Engine:
         # round 6b: the search SELECTS the arrangement with the round-6 port placement (its designer objective - port
         # sides, labels - was built on it; the dev-audit port policy moved its choice on comparators), and the chosen
         # arrangement is then drawn with the current port policy, like every other arm
-        pol = ("port_edge_auto", "label_port_edge", "port_band_pitch")
+        pol = ("port_edge_auto", "label_port_edge", "port_band_pitch", "label_pieces")
         cfg_search = replace(self.cfg, **{k: False for k in pol if hasattr(self.cfg, k)})
         from n2s.realize import round6_text_geometry
         with round6_text_geometry():
@@ -144,9 +144,11 @@ class Engine:
             except Exception as e:  # noqa: BLE001 - a variant that cannot be scored is not chosen
                 rev, sc = {"error": f"{type(e).__name__}: {e}"}, float("inf")
             f = d.fidelity or {}
-            probs = sum(len(f.get(k) or []) for k in ("gate_mismatch", "label_rollbacks", "port_side_mismatch",
+            # round 6b (dev audit, i2n_039): a planned label the router drew as a wire is not a failure (wires are
+            # preferred) - only a clock that lost its labels counts
+            probs = sum(len(f.get(k) or []) for k in ("gate_mismatch", "port_side_mismatch",
                                                          "ports_not_drawn_as_terminal", "port_not_at_edge",
-                                                         "engine_labels"))
+                                                         "engine_labels")) + len(_clock_rollbacks(f))
             rows.append(((not d.verified, d.rung >= 100, probs, sc), d,
                          {"compact": d.info.get("compact"), "rung": d.rung, "verified": d.verified,
                           "fidelity_problems": probs, "score": sc}))
@@ -177,7 +179,7 @@ class Engine:
         labels = frozenset(plan.labels)
         from n2s.config import profile
         rep = {"label_port": "keep", "port_bar": True, "compact": bool(compact),
-               **{k: False for k in ("port_edge_auto", "label_port_edge", "port_band_pitch")
+               **{k: False for k in ("port_edge_auto", "label_port_edge", "port_band_pitch", "label_pieces")
                   if getattr(self.cfg, k, True) is False}}
         ecfgs = [profile("r3").replace(containers="off", representation={**rep, "rail_glyph_first": True}),
                  profile("r3").replace(containers="off", representation=rep)]
@@ -327,14 +329,22 @@ def fidelity(plan, draft) -> dict:
         if actual != g:
             gates_bad.append(d)
     rollbacks = sorted(sch.meta.get("label_rollbacks", []))
+    merged = sorted(sch.meta.get("label_merged", []))
     seen = observed_port_sides(sch)
     side_bad = [n for n, s in draft.port_sides.items() if n in seen and seen[n] != s]
     missing_ports = [n for n in draft.port_sides if n not in seen]
     not_edge = ports_not_at_edge(sch, draft.port_sides)
-    return {"slots": "exact", "gate_mismatch": gates_bad, "label_rollbacks": rollbacks, "port_side_mismatch": side_bad,
-            "ports_not_drawn_as_terminal": missing_ports, "port_not_at_edge": not_edge, "rung": draft.rung,
-            "fallback_labels": draft.rung >= 100,
-            "honoured": not (gates_bad or rollbacks or side_bad or not_edge) and draft.rung < 100}
+    out = {"slots": "exact", "gate_mismatch": gates_bad, "label_rollbacks": rollbacks, "label_merged": merged,
+           "label_pieces": dict(sch.meta.get("label_pieces", {}) or {}), "port_side_mismatch": side_bad,
+           "ports_not_drawn_as_terminal": missing_ports, "port_not_at_edge": not_edge, "rung": draft.rung,
+           "fallback_labels": draft.rung >= 100}
+    out["honoured"] = not (gates_bad or _clock_rollbacks(out) or side_bad or not_edge) and draft.rung < 100
+    return out
+
+
+def _clock_rollbacks(f: dict) -> list:
+    from n2s.recognize import classify_port
+    return [n for n in (f.get("label_rollbacks") or []) if classify_port(n) == "clk"]
 
 
 def ports_not_at_edge(sch, port_sides) -> list:

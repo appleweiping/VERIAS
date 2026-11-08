@@ -681,6 +681,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         post_name.append(net)
 
     post_name = []
+    post_label = []                         # round 6b: wired label pieces named after routing
     standalone = {}
     for net in sorted(port_nets):
         if k_net(net) not in terms or net in label_nets:
@@ -732,14 +733,31 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
                     if port_dir.get(net):
                         pinst.attrs["n2s_dir"] = port_dir[net]
                     port_term = (anchor, pinst)
-        for t in terms[k_net(net)]:
-            if port_term is not None and t is port_term[0]:
+        # round 6b (dev audit: label islands, labels on adjacent pins): the net is wired inside each LOCAL piece
+        # (pins of one device, neighbouring slots, one branch column) and each piece gets ONE label; a non-port net
+        # whose pins form one piece is a wire. Clocks keep a label at every pin (R6.1).
+        ts_all = terms[k_net(net)]
+        pieces = _label_pieces(ts_all, net, pl, port_classes, c) if rep.label_pieces else [[t] for t in ts_all]
+        anchor_t = port_term[0] if port_term is not None else None
+        if len(pieces) == 1 and len(ts_all) > 1 and net not in port_nets:
+            blocked.clear()
+            blocked.update(snapshot)
+            sch.meta.setdefault("label_merged", []).append(net)
+            continue
+        groups, need = [], 0
+        for pc in pieces:
+            if anchor_t is not None and any(t is anchor_t for t in pc):
+                groups.append((pc, None, None))         # this piece is wired to the port terminal
                 continue
-            lab = _place_label(sch, t, net, blocked, avoid(net))
+            if len(pc) > 1:
+                groups.append((pc, None, "post"))       # wired piece: its label hangs off the routed tree
+                continue
+            need += 1
+            lab = _place_label(sch, pc[0], net, blocked, avoid(net))
             if lab is None:
                 break
-            new.append((t, lab))
-        need = len(terms[k_net(net)]) - (1 if port_term is not None and port_term[0] is not None else 0)
+            groups.append((pc, pc[0], lab))
+            new.append((pc[0], lab))
         if len(new) < need:
             for _, lab in new:
                 sch.insts.pop(lab.id, None)
@@ -752,14 +770,25 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
                 add_port(net)
             continue
         terms.pop(k_net(net))
-        for i, (t, lab) in enumerate(new):
-            terms[k_lab(net, i)] = [t, label_terminal(lab, t, k_lab(net, i))]
+        i = 0
+        for pc, t, lab in groups:
+            if lab is None:
+                continue
+            if lab == "post":
+                terms[k_lab(net, i)] = list(pc)
+                post_label.append(k_lab(net, i))
+            else:
+                terms[k_lab(net, i)] = list(pc) + [label_terminal(lab, t, k_lab(net, i))]
+            i += 1
+        if len(pieces) < len(ts_all):
+            sch.meta.setdefault("label_pieces", {})[net] = [len(pc) for pc in pieces]
         if port_term is not None and port_term[0] is None:      # standalone edge pin, joined by name
             sch.meta.setdefault("label_ports_edge", []).append(net)
         elif port_term is not None:         # the anchor pin is wired to the port terminal; labels join by name
             anchor, pinst = port_term
             pt = Terminal(net, _cell(pinst.pin_xy("t")), "L" if pinst.flipH else "R", ("pin", pinst.id, "t"))
-            terms[k_lab(net, len(new))] = [anchor, pt]
+            apc = next((pc for pc, _t, _l in groups if _l is None), [anchor])
+            terms[k_lab(net, i)] = list(apc) + [pt]
             sch.meta.setdefault("label_ports_kept", []).append(net)
 
     # ---------------------------------------------------------------- containers (boxes before routing)
@@ -832,6 +861,18 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
                 sch.meta.setdefault("auto_port_wired", []).append(net)
                 continue
         sch.meta.setdefault("unnamed_ports", []).append(net)
+    for key in post_label:                  # round 6b: one label per wired piece of a labelled net
+        if key in res.failed:
+            continue
+        net_ = base_net(key)
+        edges = res.net_edges.setdefault(key, set())
+        lab = _place_label_near(sch, terms[key], edges, net_, blocked, avoid(net_) | _wire_cells(res))
+        if lab is not None and connect_to_tree(rt, key, lab[0], edges, terms[key]):
+            continue
+        if lab is not None:
+            sch.insts.pop(lab[1].id, None)
+        sch.meta.setdefault("label_piece_unnamed", []).append(net_)
+        unresolved.append(net_)
     if unresolved:
         sch.meta["unresolved"] = sorted(set(unresolved))
 
@@ -1187,9 +1228,11 @@ def _label_box(inst: Inst):
             cw, _ = _g3()
             cell = str(getattr(inst.sym, "cell", "") or "")
             tw2 = max(len(lines[0]) * cw * 0.26 * 48, len(cell) * cw * 0.2 * 48) + 2
+            (_, ny), _ = cell_text_xy(inst.sym)
+            y0, y1 = inst.y + ny - 3, inst.y + ny + 29      # the drawn text spans 26 units; 3 units of white
             if inst.flipH:
-                return (inst.x - 4 - tw2, inst.y + 2, inst.x - 4, inst.y + 28)
-            return (inst.x + inst.sym.w + 4, inst.y + 2, inst.x + inst.sym.w + 4 + tw2, inst.y + 28)
+                return (inst.x - 4 - tw2, y0, inst.x - 4, y1)
+            return (inst.x + inst.sym.w + 4, y0, inst.x + inst.sym.w + 4 + tw2, y1)
         if nm.endswith(("_h", "_h_k", "_h_plus")) or nm.startswith(("sub_", "gbox_")):
             cx = inst.x + inst.sym.w / 2            # round 6b: TEXT_GAP above the plates / body (was 2)
             return (cx - tw / 2, inst.y - 14 - TEXT_GAP, cx + tw / 2, inst.y - TEXT_GAP)
@@ -1408,6 +1451,81 @@ def _place_port_edge(sch, anchor: Terminal, net, side, blocked, avoid, sym=None,
                 blocked.discard(_cell(inst.pin_xy("t")))
                 return inst
     return None
+
+
+def cell_text_xy(sym):
+    """Round 6b: where a cell / black-box symbol carries its instance name and cell name (symbol coordinates of the
+    two text lines): beside the body's upper part when no pin on that side lies in those rows (amplifiers: the output
+    is at mid-height), else above the outer corner (box cells: the first side pin at y=30 must keep its escape).
+    Shared by the engine's text box (_label_box) and the xschem house writer."""
+    w = sym.w
+    side_pins = [py for (px, py) in sym.pins.values() if px >= w - 1e-6]
+    if all(py > 36 for py in side_pins):
+        return (w + 4, 2), (w + 4, 16)
+    return (w + 4, -30), (w + 4, -16)
+
+
+def _label_pieces(ts, net, pl, port_classes, c=None):
+    """Round 6b: partition a labelled net's pin terminals into LOCAL pieces (union-find): pins of one device, devices
+    in neighbouring occupied slots (Chebyshev 1 in occupied-column / occupied-row ranks), a current-branch node in one
+    column with no device between, or one row with nothing between and at most one empty column. Clock nets (by name
+    or role, or nets that only drive switch gates) keep one piece per pin (house rule R6.1)."""
+    def dev(t):
+        o = t.owner
+        return o[1][4:] if o and o[0] == "pin" and str(o[1]).startswith("dev_") else None
+    by = {d.name: d for d in (c.devices if c is not None else [])}
+    gates_only_sw = bool(ts) and all(
+        dev(t) in SYMBOL_OVERRIDE and str(SYMBOL_OVERRIDE.get(dev(t), "")).startswith("switch")
+        and by.get(dev(t)) is not None and by[dev(t)].pins.get("g") == net for t in ts)
+    if (port_classes or {}).get(net) == "clk" or classify_port(net) == "clk" or gates_only_sw:
+        return [[t] for t in ts]
+    if pl is None or not getattr(pl, "col", None):
+        return [[t] for t in ts]
+    cols = sorted(set(pl.col.values()))
+    rows = sorted(set(pl.row.values()))
+    cr = {v: i for i, v in enumerate(cols)}
+    rr = {v: i for i, v in enumerate(rows)}
+
+    def chan(dn):
+        d = by.get(dn)
+        if d is None:
+            return False
+        gate = ("g", "b") if d.kind in ("nmos", "pmos", "npn", "pnp") else ()
+        return any(n == net for r, n in d.pins.items() if r not in gate)
+    occ = {}
+    for d in pl.col:
+        occ.setdefault((pl.col[d], pl.row[d]), d)
+
+    def near(a, b):
+        if a is None or b is None:
+            return False
+        if a == b:
+            return True
+        if a not in pl.col or b not in pl.col:
+            return False
+        ca, ra, cb, rb = pl.col[a], pl.row[a], pl.col[b], pl.row[b]
+        if max(abs(cr[ca] - cr[cb]), abs(rr[ra] - rr[rb])) <= 1:
+            return True
+        if ca == cb and chan(a) and chan(b):            # a current-branch node: straight vertical in its column
+            return not any((ca, r) in occ for r in range(min(ra, rb) + 1, max(ra, rb)))
+        if ra == rb and abs(cr[ca] - cr[cb]) <= 2:      # one row, nothing between, at most one empty column apart
+            return not any((x, ra) in occ for x in range(min(ca, cb) + 1, max(ca, cb)))
+        return False
+    par = list(range(len(ts)))
+
+    def f(i):
+        while par[i] != i:
+            par[i] = par[par[i]]
+            i = par[i]
+        return i
+    for i in range(len(ts)):
+        for j in range(i + 1, len(ts)):
+            if near(dev(ts[i]), dev(ts[j])):
+                par[f(i)] = f(j)
+    groups = {}
+    for i, t in enumerate(ts):
+        groups.setdefault(f(i), []).append(t)
+    return list(groups.values())
 
 
 def _col_span(ts, anchor):

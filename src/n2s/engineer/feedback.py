@@ -16,7 +16,13 @@ def _fidelity_text(f: dict) -> str:
     if f.get("gate_mismatch"):
         parts.append("gate side not as planned: " + ", ".join(f["gate_mismatch"]))
     if f.get("label_rollbacks"):
-        parts.append("planned labels drawn as wires (no room for a label at every pin): " + ", ".join(f["label_rollbacks"]))
+        parts.append("planned label nets drawn as wires (no room for their labels; wires are preferred - keep them "
+                     "unless the run is long): " + ", ".join(f["label_rollbacks"]))
+    if f.get("label_merged"):
+        parts.append("planned label nets drawn as ONE wire (their pins are neighbours): " + ", ".join(f["label_merged"]))
+    if f.get("label_pieces"):
+        parts.append("label nets wired locally, one label per piece: " +
+                     ", ".join(f"{n} ({len(v)} pieces)" for n, v in sorted(f["label_pieces"].items())))
     if f.get("port_side_mismatch"):
         parts.append("port on the other side: " + ", ".join(f["port_side_mismatch"]))
     if f.get("port_not_at_edge"):

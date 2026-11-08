@@ -25,7 +25,8 @@ PLAN_SCHEMA = """## Floor plan format (JSON object "plan")
   nodes) as a switch glyph, as designers draw switched-capacitor circuits; netlist and connections are unchanged;
   with "orient": "h" the switch lies horizontally IN the signal path (channel left-right on the line of the
   horizontal capacitors of its row, phase gate below); without it, it hangs vertically (shunt switches);
-- "labels": only nets that should be drawn as name labels (clocks, far-travelling biases); never supply/ground rails;
+- "labels": clock nets, and bias nets whose devices lie in different blocks (the engine wires each local piece and
+  labels the pieces once); never a net inside one block, a feedback / output net, or supply/ground rails;
 - "ports": "left"/"right" puts the port's pin glyph on that OUTER EDGE of the drawing at the height of the pin it
   connects to (good for inputs/outputs); "auto" lets the engine choose: the outer edge when a straight wire from the
   net's outermost pin reaches it, otherwise the pin glyph stands at the edge and the net carries its name on its wire

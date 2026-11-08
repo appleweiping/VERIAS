@@ -40,6 +40,7 @@ def _seg_box_hit(a, b, box, pad=0.0):
     return False
 
 
+NEAR_LABEL = 150.0      # R6.6: label pieces of one net on devices closer than this should be one wire
 TEXT_CLEAR = 3.0        # units of white between device text and any line (1 unit half-stroke + 2 of white)
 
 
@@ -159,7 +160,8 @@ def _on_seg(p, a, b):
 
 
 CHECKER_VERSION = "v3"          # round 6b: v2 = R7 once per (owner, other) pair, axis-aware R3, L1/L3/L4 checked;
-                                # v3 = R2 outer contour (blocked / bay / mixed / parked), device-text clearance
+                                # v3 = R2 outer contour (blocked / bay / mixed / parked), device-text clearance,
+                                #      R6 label islands / needless labels, R6 forward nets driven by any channel pin
 
 LABEL_SYMS = ("n2s_lab",)
 RAIL_SYMS = ("n2s_vdd", "n2s_gnd", "n2s_vneg")
@@ -525,14 +527,65 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
         d = by.get(a)
         if d is None:
             continue
-        for r in ("d", "c"):
-            n = d.pins.get(r)
+        gate_r = ("g", "b") if d.kind in ("nmos", "pmos", "npn", "pnp") else ()
+        for r, n in d.pins.items():         # round 6b: every channel pin (passives, cells), not only d / c
+            if r in gate_r or r in ("s", "e", "bulk"):
+                continue
             if n and n not in rails and any(by[t].pins.get("g") == n or by[t].pins.get("b") == n for t in tgts if t in by):
                 fwd_nets.add(n)
     clkish = {n for n, r in roles.items() if r in ("clk", "bias")}
     for n, k in lab_nets.items():
         if n in fwd_nets and n not in clkish:
             add("R6", "warn", [n], f"forward signal net {n} is drawn with {k} name label(s); draw it as a wire")
+    # round 6b (dev audit: label islands, labels on adjacent pins): R6.5 a device connected ONLY by labels (no wire to
+    # another device or a port) is an island; R6.6 two label pieces of one net on the same device or on devices
+    # less than NEAR_LABEL apart should be one short wire. Clocks are exempt (R6.1: a label at every pin).
+    from n2s.recognize import classify_port
+    members = defaultdict(lambda: {"dev": set(), "lab": set(), "port": False})
+    for i in insts:
+        stem = Path(i.sym).stem
+        for pt in i.pins().values():
+            m = members[comp(pt)]
+            if i.type in DEVICE_TYPES:
+                m["dev"].add(i.name)
+            elif i.type == "label" and stem.startswith(LABEL_SYMS):
+                m["lab"].add(str(i.props.get("lab")))
+            elif i.type in ("ipin", "opin", "iopin") and not stem.startswith(RAIL_SYMS):
+                m["port"] = True
+    clocks = {n for n in lab_pts if roles.get(n) == "clk" or classify_port(n) == "clk"}
+    for i in insts:
+        if i.type not in DEVICE_TYPES:
+            continue
+        cs = {comp(pt) for pt in i.pins().values()}
+        labs = set().union(*(members[x]["lab"] for x in cs)) - clocks
+        if labs and not any(members[x]["dev"] - {i.name} for x in cs) and not any(members[x]["port"] for x in cs):
+            add("R6", "warn", [i.name], f"{i.name} is an island: connected only by name labels "
+                f"({', '.join(sorted(labs)[:3])}); wire it to its neighbours", kind="label_island")
+    pieces = defaultdict(list)
+    for x, m in members.items():
+        for n in m["lab"]:
+            pieces[n].append(m["dev"])
+    boxes = {i.name: i.bbox() for i in insts if i.type in DEVICE_TYPES}
+
+    def gap(a, b):
+        return max(0.0, max(a[0], b[0]) - min(a[2], b[2])) + max(0.0, max(a[1], b[1]) - min(a[3], b[3]))
+    for n, ps in sorted(pieces.items()):
+        if n in clocks or n in rails or len(ps) < 2:
+            continue
+        hit = None
+        for a in range(len(ps)):
+            for b in range(a + 1, len(ps)):
+                same = ps[a] & ps[b]
+                g = 0.0 if same else min((gap(boxes[x], boxes[y]) for x in ps[a] for y in ps[b]
+                                          if x in boxes and y in boxes), default=1e9)
+                if g <= NEAR_LABEL:
+                    hit = (sorted(ps[a] | ps[b])[:4], g)
+                    break
+            if hit:
+                break
+        if hit:
+            add("R6", "warn", [n], f"net {n} has labels on neighbouring pins ({', '.join(hit[0])}, {hit[1]:g} apart): "
+                "draw a short wire there and keep a label only for the far connection", kind="needless_label")
 
     # ---------------------------------------------------------------- L1 port terminal on a gate bar
     gate_comp = defaultdict(set)

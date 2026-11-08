@@ -100,6 +100,9 @@ class Repr:
     port_edge_auto: bool = True
     label_port_edge: bool = True
     port_band_pitch: bool = True
+    # round 6b label policy: a labelled net is wired inside each local piece and labelled once per piece
+    # (realize._label_pieces); False = a label stub at every pin (round 6)
+    label_pieces: bool = True
     pitch_ladder: bool = True       # agent.PITCH_LADDER retries
     # Round 2 draws every signal net as labels in the last ladder rungs (agent._realize_intent); I5's factorial cells
     # switch it off explicitly to keep L controlled. Default True = round-2 behaviour (I5 §5.3 lists False as the

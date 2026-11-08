@@ -271,10 +271,11 @@ CELL_PORT_SPELLING = {}     # cell -> {canonical port: source spelling} (n2s.eng
 PIN_NAME_SIZE = 0.2
 
 
-def CELL_TEXT_XY(w):
-    """Instance name and cell name of a cell / black-box symbol: beside the body's upper part (round 6b; the engine
-    reserves this box, realize._label_box)."""
-    return (w + 4, 2), (w + 4, 16)
+def CELL_TEXT_XY(sym):
+    """Instance name and cell name of a cell / black-box symbol (round 6b): the engine's rule, which also reserves the
+    box (realize.cell_text_xy / _label_box)."""
+    from ..realize import cell_text_xy
+    return cell_text_xy(sym)
 
 
 def _pin_name_lines(sym, pins) -> list:
@@ -374,7 +375,7 @@ class HouseWriter:
                 pn = N.emit_name(spell.get(r, r), "xschem")
                 out.append(f"B 5 {_n(px - 2.5)} {_n(py - 2.5)} {_n(px + 2.5)} {_n(py + 2.5)} {{name={pn} dir=inout}}")
             out += _pin_name_lines(sym, [inv[r] for r in order])
-            (nx, ny), (cx_, cy_) = CELL_TEXT_XY(sym.w)      # beside the body's upper part = realize._label_box
+            (nx, ny), (cx_, cy_) = CELL_TEXT_XY(sym)        # the box the engine reserved (realize._label_box)
             out.append(f"T {{@name}} {_n(nx)} {_n(ny)} 0 0 {NAME_SIZE} {NAME_SIZE} {{}}")
             out.append(f"T {{{cell}}} {_n(cx_)} {_n(cy_)} 0 0 0.2 0.2 {{}}")
             self.doc.symbols[fname] = "\n".join(out) + "\n"

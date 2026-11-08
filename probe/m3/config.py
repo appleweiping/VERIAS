@@ -54,6 +54,7 @@ class ProbeConfig:
     port_edge_auto: bool = True
     label_port_edge: bool = True
     port_band_pitch: bool = True
+    label_pieces: bool = True
     bend_cap: int = 2
     # LLM components (§3.2): read by the ANCHOR arm only
     llm_dir: str = "llm"              # L2: 'llm' | 'zsrc'

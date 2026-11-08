@@ -87,11 +87,16 @@ No test-set drawing was used to write them.
 ## R6 Wires versus labels
 
 - R6.1 Clock nets (clk, phi1, phi2, en) are drawn as name labels at each gate they drive.
-- R6.2 A bias net shared by the two gates of one pair is one short wire on the axis.
-  A bias net that travels far is drawn as labels.
+- R6.2 A bias net shared by the devices of one block is a wire (a short gate bar on the axis, the diode-to-mirror
+  wire). Only its connection to ANOTHER block may be a label. The engine wires the pins of a labelled net that sit on
+  one device or in neighbouring slots and puts ONE label on each wired piece.
 - R6.3 Nets of the forward signal path stay wires: input → internal stage nodes → output, and the drain → next-gate
-  connections. Never label them away.
+  connections. Feedback and output nets (an amplifier output to the gates it controls, a compensation capacitor's
+  nodes, a divider tap) are wires too; a net whose pins are in one row is a gate bus, even when long. Never label
+  them away (checked).
 - R6.4 Supply/ground use rail glyphs at each pin (automatic). Do not request labels for rails.
+- R6.5 Never leave a device connected only by labels (an island; checked).
+- R6.6 Never put labels of one net on neighbouring pins; draw the short wire (checked).
 
 ## R7 Legibility (checked as errors and warnings)
 
