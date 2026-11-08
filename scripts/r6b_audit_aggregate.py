@@ -21,8 +21,26 @@ def main():
     res = json.loads(Path(a.result).read_text(encoding="utf-8"))
     meta = {x["pair"]: x for b in json.loads(Path(a.batches).read_text(encoding="utf-8")) for x in b}
     rows = []
+    import re
     for b in res:
-        ok = {(c["pair"], c["claim"]): c["holds"] for c in b.get("checks", [])}
+        # the claims as the workflow sent them (same order), matched to the re-check by their number ('k. ...'); a
+        # claim echoed verbatim also matches by text
+        sent = []
+        for p in b["audit"]["pairs"]:
+            sent += [(p["pair"], f"regression: {r}") for r in p.get("regressions") or []]
+            sent += [(p["pair"], f"defect in AFTER: {d}") for d in p.get("defects_after") or []]
+            if p.get("after_vs_before") == "worse":
+                sent.append((p["pair"], "AFTER is overall worse than BEFORE"))
+            if p.get("after_acceptable"):
+                sent.append((p["pair"], "AFTER is acceptable to a designer without rework"))
+            if p.get("after_vs_before") == "better":
+                sent.append((p["pair"], "AFTER is overall better than BEFORE"))
+        ok = {}
+        for c in b.get("checks", []):
+            m = re.match(r"\s*(\d+)\.\s", c.get("claim", ""))
+            if m and 1 <= int(m.group(1)) <= len(sent):
+                ok[sent[int(m.group(1)) - 1]] = c["holds"]
+            ok[(c["pair"], c["claim"])] = c["holds"]
         for p in b["audit"]["pairs"]:
             pid = p["pair"]
 
