@@ -102,3 +102,7 @@ python scripts/r6_make_ppt.py --before runs/r6_main:rules --after runs/r6_main:p
   black-box test pairs: all their jobs (every arm) were deleted and re-run with the fix; running RF jobs were
   stopped. Regression tests: tests/round6 `test_cell_text_leaves_every_pin_escape_free`,
   `test_pdk_passive_model_is_drawn` (both fail on the freeze, pass now).
+- 2026-11-08: `plan`, `plan_loop_housesel` and `plan_loop_last` are derived from plan_loop's kept versions
+  (scripts/r6_reselect.py; same loop, prompts and replay cache, so a separate run rebuilds identical versions and
+  only the delivered one differs). r6_final.sh step 3 now calls it; the chain was restarted (resumable) and the
+  frozen dev-split run (runs/r6_dev_final: rules, elk, plan_loop) is queued after it.
