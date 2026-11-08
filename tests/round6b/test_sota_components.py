@@ -82,3 +82,12 @@ def test_cell_rail_pins_by_connectivity():
     c2 = NS(devices=[mos("pmos", "out", "in", "vp", "vp"), mos("nmos", "out", "in", "vn", "vn")])
     cls2 = classify_ports(["in", "out", "vp", "vn"], c2)
     assert cls2["vp"] == "supply" and cls2["vn"] == "ground" and cls2["in"] == "in" and cls2["out"] == "out"
+
+
+def test_node_fed_through_a_resistor_from_an_internal_node_is_not_a_supply():
+    from pathlib import Path
+
+    from n2s.engineer.engine import Engine
+    root = Path(__file__).resolve().parents[2]
+    e = Engine(root / "data/r6_bench/ag_642/input.sp", "ag_642")
+    assert "net42" not in e.ctx.rm.supply and "VDD" in e.ctx.rm.supply

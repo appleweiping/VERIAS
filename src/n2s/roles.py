@@ -16,7 +16,8 @@ R (two-terminal element), X (subckt pin)):
             and dominant (>= 4 S-sources, odd terminals <= 1/4 of the own terminals)
   R2 source an ideal V source to an anchor rail with a parsed, pure DC value (no waveform, no AC spec), no gate, no
             S-drain, >= 2 other terminals. Disabled whenever the value is unavailable (empty)
-  R3 multi  no S-drain, no R/L/I element to a same-side anchor or a stronger R3 candidate, no gate and no opposite
+  R3 multi  no S-drain, no R/L/I element to a same-side anchor or a stronger R3 candidate, no R/L element to a non-rail
+            node (round 6b: fed from an internal node = internal), no gate and no opposite
             source/bulk unless dominant, an opposite-drain node with <= 3 S-devices is externally fed; and >= 2 devices
             with source and bulk on the net, or >= 3 devices with an S-source/bulk or an opposite drain
   R4 (passive hub) is removed.
@@ -305,10 +306,17 @@ def infer_roles(c, decl: DeclaredRails | None = None, mode: str = "declared") ->
         anc = anchors(side) | set(extra)
         return any(d.kind in ("res", "ind", "isrc") and _other_end(d, r) in anc for d, r in cn[n])
 
+    def fed_from_node(n):
+        # round 6b (dev ag_642: net42, the tied sources of M7/M8, fed through R2 from the internal node net8, was a
+        # supply and the brief called it a rail): a net fed through a resistor / inductor from a non-rail node is an
+        # internal node, not a separate supply domain
+        rails_now = supply | ground
+        return any(d.kind in ("res", "ind") and _other_end(d, r) not in rails_now for d, r in cn[n])
+
     def r3(n, side, extra=()):
         cnt = cnts[n]
         opp = "N" if side == "P" else "P"
-        if cnt[side + "d"] or tail_test(n, side, extra):
+        if cnt[side + "d"] or tail_test(n, side, extra) or fed_from_node(n):
             return 0
         if (cnt["g"] or excl(n, side)) and not dominant(n, side):
             return 0

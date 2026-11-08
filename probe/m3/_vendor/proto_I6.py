@@ -98,7 +98,8 @@ def infer_rails(c, named_ground=("0",), named_supply=()):
        R0 body   : a net that only ties bulks is a body/well net (not a rail; drawn as an ordinary named net)
        R1 well   : >=2 S-bulks of devices whose channel is elsewhere (or 1 + an S-source), no S-drain  -> rail (gates allowed)
        R2 source : ideal V source to a known rail, no gate                                               -> rail
-       R3 multi  : no gate, no S-drain, no opp source/bulk, no R/L/I element to a same-side rail (tail test),
+       R3 multi  : no gate, no S-drain, no opp source/bulk, no R/L/I element to a same-side rail (tail test), no R/L
+                   element to a non-rail node (round 6b),
                    >=2 distinct devices with an S-source/bulk (or >=3 incl. opp-drains: followers)      -> rail
        R4 hub    : (fallback, only if that side has no rail yet) >=3 R/L/I terminals and nothing else; side by
                    the far ends (Nd/Ps -> supply, Ns/Pd -> ground)                                       -> rail
@@ -148,10 +149,18 @@ def infer_rails(c, named_ground=("0",), named_supply=()):
     def tail_test(n, side, extra=()):
         return any(d.kind in ("res", "ind", "isrc") and other_end(d, r) in (anchors(side) | set(extra)) for d, r in cn[n])
 
+    def fed_from_node(n):
+        # round 6b (dev ag_642: net42, the tied sources of M7/M8 fed through R2 from the internal node net8, was a
+        # supply rail): a net fed through a resistor / inductor from a non-rail node is internal, not a supply domain
+        rails_now = info.supply | info.ground
+        return any(d.kind in ("res", "ind") and other_end(d, r) not in rails_now for d, r in cn[n])
+
     def r3(n, side, extra=()):
         cnt = cnts[n]
         opp = "N" if side == "P" else "P"
         if cnt[side + "d"] or tail_test(n, side, extra):        # a same-side drain/collector always means 'fed': tail
+            return 0
+        if fed_from_node(n):
             return 0
         if (cnt["g"] or excl(n, side)) and not dominant(n, side):
             return 0
