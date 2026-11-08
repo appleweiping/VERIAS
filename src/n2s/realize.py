@@ -52,7 +52,10 @@ DEVICE_FONT_PX = 12.0      # device text (drawio writer: fontSize=12)
 # transistors, vertical two-terminals and sources starts TEXT_GAP units beyond the symbol's outer edge (was 2: with
 # the 2-unit stroke about 1 unit of white remained); about half the text height leaves ~5 units of white
 TEXT_GAP = 6
-TEXT_CLEAR = 3             # the router keeps this much white around text boxes (lattice blocking alone left 1 unit)
+# router halo around text boxes (lattice blocking alone can leave a wire 1 unit from text). 0: with TEXT_GAP = 6 the
+# audited cases are clear without it, and a 3-unit halo split nets in dense rows (cdb_wl top cell, net8); the checker
+# (R7 device-text clearance, 3 units) reports any wire that still comes close
+TEXT_CLEAR = 0
 _GEOM_R6 = False           # round6_text_geometry(): the round-6 text boxes (rule search selection, see the engine)
 
 
@@ -630,7 +633,11 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
                     if pinst is not None:
                         sch.meta.setdefault("auto_port_edge", []).append(net)
                         break
-            if pinst is None:
+            # a single-pin net is named at its pin: only when that label fits (dry run), else the round-6 placement
+            # beside the pin (an edge pin wired across a dense row congests the routing)
+            named_ok = len(ts) > 1 or _place_label(Schematic(name="_dry"), ts[0], net, set(blocked),
+                                                   set(avoid(net))) is not None
+            if pinst is None and named_ok:
                 s_ = order[0]
                 a_ = (min if s_ == "L" else max)(ts, key=lambda t: (t.cell[0], t.cell[1]))
                 pinst = _place_port_edge(sch, a_, net, s_, blocked, avoid(net) | bars, sym=psym, band=10 ** 6)
