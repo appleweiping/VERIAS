@@ -162,6 +162,90 @@ def _vflipped(i) -> bool:
     return stem.endswith("_fv") or "_fv_" in stem or i.rot == 2
 
 
+PORT_HB, PORT_BAY, PORT_INSET = 12, 300, 120
+
+
+def _port_contour(doc, insts, port_i, rails) -> list:
+    """Round 6b (dev audit: 14 of 22 drawings had ports inside): R2 'port on the outer contour', one definition for
+    the finding, the metric and the model's feedback. For every port pin glyph (rail glyphs excluded), outward = the
+    side the glyph stands on relative to its pin:
+      blocked (warn) - a device body or text, a rail glyph, a net label or a wire of ANOTHER net lies between the
+                       glyph and the drawing's edge on that side, at the pin's height (+-12);
+      bay (warn/info) - nothing blocks, but the glyph is more than 120 inset and device bodies lie further out above
+                       AND below within 300 (warn: the port stands in a bay of the contour) or on one side (info);
+      mixed (warn)   - the glyph is wired to a pin while its net also has net labels (port on one device, label on
+                       its twin): one representation per net - labels at every pin and the pin at the edge;
+      parked (info)  - a pin glyph touching no wire whose net has no label (an unconnected subckt pin).
+    Returns [(kind, net, severity, message)]. Replaces the round-6b body-on-both-sides test and the exemption of
+    gate-only bias/clock ports, which hid every audited case."""
+    devs = [i for i in insts if i.type in DEVICE_TYPES]
+    others = [i for i in insts if Path(i.sym).stem.startswith(RAIL_SYMS + LABEL_SYMS)]
+    obj = []
+    for i in devs + others:
+        nm = ("device " if i in devs else "label " if Path(i.sym).stem.startswith(LABEL_SYMS) else "rail ") + \
+            (i.name if i in devs else str(i.props.get("lab", "")))
+        obj.append((nm, i.bbox(), i in devs))
+        for lines, x, y, al, size, pr in text_items(i):
+            obj.append(("text of " + nm, text_box(lines, x, y, al, size), False))
+    W_ = doc.wires
+    xs = [v for _, b, _ in obj for v in (b[0], b[2])] + [v for w in W_ for v in (w.x1, w.x2)]
+    if not xs:
+        return []
+    X0, X1 = min(xs), max(xs)
+    comp = _wire_components(doc)
+    lab_n = defaultdict(int)
+    for i in others:
+        if Path(i.sym).stem.startswith(LABEL_SYMS):
+            lab_n[str(i.props.get("lab", ""))] += 1
+    out = []
+    for p in port_i:
+        net = str(p.props["lab"])
+        if net in rails:
+            continue
+        pin = next(iter(p.pins().values()), (p.x, p.y))
+        wired = any(_on_seg(pin, (w.x1, w.y1), (w.x2, w.y2)) for w in W_)
+        if not wired and not lab_n.get(net):
+            out.append(("parked", net, "info", f"port {net} touches no wire and its net has no label "
+                        f"(an unconnected pin) at ({pin[0]:g},{pin[1]:g})"))
+            continue
+        own = comp(pin) if wired else None
+        gb = p.bbox()
+        allb = [gb] + [text_box(l, x, y, al, sz) for l, x, y, al, sz, _ in text_items(p)]
+        bx0, bx1 = min(b[0] for b in allb), max(b[2] for b in allb)
+        outward = "L" if pin[0] > (gb[0] + gb[2]) / 2 else "R"
+        lo, hi = (X0 - 1, bx0 - 0.5) if outward == "L" else (bx1 + 0.5, X1 + 1)
+        py = pin[1]
+        hits = [nm for nm, b, _ in obj if b[2] >= lo and b[0] <= hi and b[1] <= py + PORT_HB and b[3] >= py - PORT_HB]
+        for w in W_:
+            if own is not None and comp((w.x1, w.y1)) == own:
+                continue
+            if abs(w.x1 - w.x2) < 1e-9 and lo < w.x1 < hi and min(w.y1, w.y2) <= py + PORT_HB and \
+                    max(w.y1, w.y2) >= py - PORT_HB:
+                hits.append(f"a wire at x={w.x1:g}")
+            elif abs(w.y1 - w.y2) < 1e-9 and abs(w.y1 - py) <= PORT_HB and max(w.x1, w.x2) > lo and \
+                    min(w.x1, w.x2) < hi:
+                hits.append(f"a wire at y={w.y1:g}")
+        side = "left" if outward == "L" else "right"
+        if hits:
+            out.append(("blocked", net, "warn", f"port {net} terminal is not on the outer contour: "
+                        f"{', '.join(sorted(set(hits))[:4])} between it and the {side} edge; ports belong on the "
+                        "outer edge (inputs left, outputs right) - or label the net and let its pin stand at the edge"))
+        else:
+            inset = (bx0 - X0) if outward == "L" else (X1 - bx1)
+            further = [b for nm, b, isdev in obj if isdev and
+                       ((outward == "L" and b[2] < bx0) or (outward == "R" and b[0] > bx1))]
+            up = [b for b in further if b[3] <= py + PORT_HB and b[3] >= py - PORT_BAY]
+            dn = [b for b in further if b[1] >= py - PORT_HB and b[1] <= py + PORT_BAY]
+            if inset > PORT_INSET and (up or dn):
+                out.append(("bay", net, "warn" if (up and dn) else "info",
+                            f"port {net} sits {inset:g} inside the {side} edge in a bay of the contour (devices "
+                            f"further out {'above and below' if up and dn else 'on one side'})"))
+        if wired and lab_n.get(net):
+            out.append(("mixed", net, "warn", f"port net {net} is drawn by a port terminal wired to one pin AND by "
+                        f"{lab_n[net]} net label(s) at other pins: draw a label at every pin and the port at the edge"))
+    return out
+
+
 def review(sch_path, c, facts: dict, plan=None, engine_info=None) -> dict:
     return review_doc(read_sch(sch_path), c, facts, plan, engine_info)
 
@@ -266,33 +350,9 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
     port_i = [i for i in insts if i.type in ("ipin", "opin", "iopin") and i.props.get("lab")
               and not Path(i.sym).stem.startswith(RAIL_SYMS)]
     rails = set(facts.get("supply", [])) | set(facts.get("ground", []))
-    if body:
-        xs0 = min(b[0] for b in body.values())
-        xs1 = max(b[2] for b in body.values())
-        ys0 = min(b[1] for b in body.values())
-        ys1 = max(b[3] for b in body.values())
-        gate_only = {}
-        for d in c.devices:
-            for r, n in d.pins.items():
-                g = (d.kind in ("nmos", "pmos") and r == "g") or (d.kind in ("npn", "pnp") and r == "b")
-                gate_only[n] = gate_only.get(n, True) and g
-        roles_ = (facts.get("hints") or {}).get("port_roles_by_name", {})
-        for p in port_i:
-            net = p.props["lab"]
-            # bias / clock nets that only drive gates may sit at their bar (round-6b review: main inputs also drive
-            # only gates and were exempt too, so an input port inside the drawing was never flagged)
-            if net in rails or (gate_only.get(net) and roles_.get(net) in ("bias", "clk")):
-                continue
-            px, py = p.x, p.y
-            # round 6b: inside = between devices at its own height (device bodies on both sides within +-40), the
-            # outer contour of the drawing (round 6: the global box, which flagged a port standing just outside its
-            # own row and pushed ports to the far edge with long wires)
-            row = [b for b in body.values() if b[1] < py + 40 and b[3] > py - 40]
-            inside = any(b[2] < px for b in row) and any(b[0] > px for b in row)
-            if inside:
-                add("R2", "warn", [net], f"port {net} terminal sits inside the drawing at ({px:g},{py:g}), between "
-                    "devices; ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from "
-                    "the side)")
+    port_issues = _port_contour(doc, insts, port_i, rails) if body else []
+    for kind, net, sev, msg in port_issues:
+        add("R2", sev, [net], msg, kind=kind)
     roles = (facts.get("hints") or {}).get("port_roles_by_name", {})
     pdir = dict(roles)
     if plan is not None:
@@ -484,21 +544,8 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
     for f in F:
         if f["rule"] == "R7" and f["severity"] == "warn":
             r7k[f.get("kind", "other")] += 1
-    edge_miss = []
-    if plan is not None and getattr(plan, "ports", None):
-        tboxes = [t[2] for t in texts if t[1] == "device"]
-        for net, side in plan.ports.items():
-            if side not in ("left", "right"):
-                continue
-            gl = [p for p in port_i if str(p.props.get("lab", "")).lower() == str(net).lower()]
-            if not gl:
-                continue                                # rail ports / missing glyphs are reported elsewhere
-            px, py = next(iter(gl[0].pins().values()), (gl[0].x, gl[0].y))
-            # the planned side of the OUTER CONTOUR at the port's height: no device body or text further out
-            near = [b for b in list(body.values()) + tboxes if b[1] < py + 60 and b[3] > py - 60]
-            if (side == "left" and any(b[0] < px - 1 for b in near)) or \
-                    (side == "right" and any(b[2] > px + 1 for b in near)):
-                edge_miss.append(net)
+    # round 6b: one definition of 'port on the outer contour' for the finding and the metric, for every port
+    edge_miss = sorted({net for kind, net, sev, _ in port_issues if kind in ("blocked", "bay") and sev == "warn"})
     fill = sum((b[2] - b[0]) * (b[3] - b[1]) for b in body.values()) / max(1.0, W * H)
     metrics = {"n_devices": len(body), "errors": n_err, "warnings": n_warn, "crossings": len(X), "bends": bends,
                "wirelength": round(wl), "width": round(W), "height": round(H), "aspect": round(aspect, 2),

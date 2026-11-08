@@ -512,14 +512,41 @@ class HouseWriter:
         if missing_ports:
             # safety net: a declared port that no drawn glyph could carry (e.g. a rail drawn only by labels) gets a
             # pin glyph in a column at the left margin, joined to its net BY NAME (the net is named in the drawing)
-            xs = [i.x for i in sch.insts.values()] or [0]
-            ys = [i.y for i in sch.insts.values()] or [0]
-            x0, y0 = min(xs) - 120, min(ys)
+            # round 6b (dev audit: unused pins vdd/vss parked in the top-left corner, widening the drawing): they
+            # join the column of the left-edge port pins, on free rows below them, and pins whose net occurs
+            # nowhere in the drawing carry a note 'not connected: ...'
+            boxes = [(i.x, i.y, i.x + i.sym.w, i.y + i.sym.h) for i in sch.insts.values()]
+            for w in sch.wires:
+                for (ax, ay), (bx, by) in zip(w.pts, w.pts[1:]):
+                    boxes.append((min(ax, bx), min(ay, by), max(ax, bx), max(ay, by)))
+            left = [i for i in sch.insts.values() if i.role == "port" and not i.flipH]
+            if left:
+                x0 = min(i.pin_xy("t")[0] for i in left)
+                y = max(i.pin_xy("t")[1] for i in left) + 40
+            else:
+                x0 = min(b[0] for b in boxes) - 40 if boxes else 0
+                y = min(b[1] for b in boxes) if boxes else 0
+            drawn = set(self.labels) | {self.net(w.net) for w in sch.wires if getattr(w, "net", None)}
+            nc = [n for n in missing_ports if self.net(n) not in drawn]
             self._need("n2s_iopin.sym", label_symbol_text("n2s_iopin.sym"))
-            for k, net in enumerate(missing_ports):
-                self._label(net, x0, y0 + 30 * k, "n2s_iopin.sym", prefix="p", role="port", port=True)
+            for net in [n for n in missing_ports if n not in nc] + nc:
+                w_txt = 22 + 8 * (len(net) + 1)          # the glyph and its name text, left of the pin
+                while any(b[0] < x0 + 2 and b[2] > x0 - w_txt and b[1] < y + 12 and b[3] > y - 12 for b in boxes):
+                    y += 10
+                self._label(net, x0, y, "n2s_iopin.sym", prefix="p", role="port", port=True)
+                boxes.append((x0 - w_txt, y - 12, x0 + 2, y + 12))
                 self.emitted_ports.add(net)
-            self.doc.issues.append(f"ports joined by name from a pin column: {missing_ports}")
+                y += 30
+            if nc:                                   # the note under the column, on a free row
+                txt = "not connected: " + ", ".join(nc)
+                nx = x0 - 22 - 8 * (max(len(n) for n in nc) + 1)
+                while any(b[0] < nx + 7 * len(txt) and b[2] > nx and b[1] < y + 6 and b[3] > y - 10 for b in boxes):
+                    y += 10
+                self._need("n2s_note.sym", note_symbol_text("n2s_note.sym"))
+                self.doc.insts.append(XInst("n2s_note.sym", nx, y - 8, 0, 0, {"name": self._cname("t"), "txt": txt},
+                                            "note", ""))
+            self.doc.issues.append(f"ports joined by name from the interface column: {missing_ports}"
+                                   + (f"; not connected: {nc}" if nc else ""))
         self._wires()
         self._cards()
         self.doc.sidecar = self.sidecar()

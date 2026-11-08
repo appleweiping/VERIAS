@@ -382,6 +382,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         return RouteKey(base_net(key), "fix", (key[1], key[2], cell)) if tk else f"{key}!{cell}"
 
     px_, py_ = pitch or (PX, PY)
+    edge_band = max(60, py_)                # round 6b: a port's outer contour spans one row pitch
     sch = Schematic(name=c.name)
     if cfg.profile == "r3":
         # An explicit config must survive serialization outside its environment.
@@ -577,8 +578,40 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         psym = LIB[PORT_DIR.get(port_dir.get(net), "port")]
         bars = _bar_corridors(ts, blocked) if getattr(rep, "port_bar", False) else set()
         pinst = None
+        others = {k_net(n) for n in label_nets}
+        if want not in ("L", "R") and getattr(rep, "port_edge_auto", True):
+            # round 6b (dev audit: CLK/vbias/IB1 ports standing between columns or behind another net's trunk):
+            # an 'auto' port goes to the outer edge on a side whose straight run from the outermost pin facing it
+            # is clear; when no side is clear the pin stands at the edge (interface column) and the routed net
+            # carries its name (bias bar named at its middle), as in the designers' drawings
+            order = ["R", "L"] if cls == "out" else ["L", "R"]
+            for s_ in order:
+                cand = [t for t in ts if t.escape == s_]
+                if not cand:
+                    continue
+                a_ = (min if s_ == "L" else max)(cand, key=lambda t: t.cell[0])
+                if _run_clear(a_, s_, blocked, terms, k_net(net), others):
+                    pinst = _place_port_edge(sch, a_, net, s_, blocked, avoid(net) | bars, sym=psym, band=edge_band,
+                                             span=_col_span(ts, a_))
+                    if pinst is not None:
+                        sch.meta.setdefault("auto_port_edge", []).append(net)
+                        break
+            if pinst is None:
+                s_ = order[0]
+                a_ = (min if s_ == "L" else max)(ts, key=lambda t: (t.cell[0], t.cell[1]))
+                pinst = _place_port_edge(sch, a_, net, s_, blocked, avoid(net) | bars, sym=psym, band=10 ** 6)
+                if pinst is not None:               # standalone pin at the edge; the routed net is named by a label
+                    if port_dir.get(net):
+                        pinst.attrs["n2s_dir"] = port_dir[net]
+                    sch.meta.setdefault("auto_port_named", []).append(net)
+                    post_name.append(net)
+                    return
         if want in ("L", "R"):                      # round 6: plan port side = at the outer edge of the drawing
-            pinst = _place_port_edge(sch, anchor, net, side, blocked, avoid(net) | bars, sym=psym)
+            # round 6b: the outer contour within one row pitch (a port does not stand in the bay between two rows
+            # of an outer column), unless another net must cross the straight run anyway (then the local contour)
+            band = 60 if _crossed(anchor, side, blocked, terms, k_net(net), others) else edge_band
+            pinst = _place_port_edge(sch, anchor, net, side, blocked, avoid(net) | bars, sym=psym, band=band,
+                                     span=_col_span(ts, anchor))
             if pinst is None:
                 sch.meta.setdefault("port_edge_failed", []).append(net)
         if pinst is None and bars:                                    # round 4: keep the net's gate bars free of its port terminal
@@ -633,17 +666,23 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
                     anchor = min(ts, key=lambda t: (t.escape != "L", t.cell[0]))
                 side = anchor.escape if anchor.escape in ("L", "R") else ("R" if cls == "out" else "L")
             psym_ = LIB[PORT_DIR.get(port_dir.get(net), "port")]
-            pinst = None
-            if want in ("L", "R"):          # round 6b: a labelled port net's terminal honours the plan's edge too
-                pinst = _place_port_edge(sch, anchor, net, side, blocked, avoid(net), sym=psym_)
-                if pinst is None:
-                    sch.meta.setdefault("port_edge_failed", []).append(net)
-            if pinst is None:
-                pinst = _place_port(sch, anchor, net, side, blocked, avoid(net), sym=psym_)
+            # round 6b (dev audit: a clock drawn as a port on one switch and as a label on its twin, the port inside
+            # the drawing): every pin gets a label and the port pin stands alone at the edge, joined by name
+            if want not in ("L", "R"):
+                side = "R" if cls == "out" else "L"
+                anchor = (min if side == "L" else max)(ts, key=lambda t: (t.cell[0], t.cell[1]))
+            pinst = _place_port_edge(sch, anchor, net, side, blocked, avoid(net), sym=psym_, band=10 ** 6)
             if pinst is not None:
                 if port_dir.get(net):
                     pinst.attrs["n2s_dir"] = port_dir[net]
-                port_term = (anchor, pinst)
+                port_term = (None, pinst)
+            else:                           # no room at the edge: the round-4 form (port wired to one pin)
+                sch.meta.setdefault("port_edge_failed", []).append(net)
+                pinst = _place_port(sch, anchor, net, side, blocked, avoid(net), sym=psym_)
+                if pinst is not None:
+                    if port_dir.get(net):
+                        pinst.attrs["n2s_dir"] = port_dir[net]
+                    port_term = (anchor, pinst)
         for t in terms[k_net(net)]:
             if port_term is not None and t is port_term[0]:
                 continue
@@ -651,7 +690,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             if lab is None:
                 break
             new.append((t, lab))
-        need = len(terms[k_net(net)]) - (1 if port_term is not None else 0)
+        need = len(terms[k_net(net)]) - (1 if port_term is not None and port_term[0] is not None else 0)
         if len(new) < need:
             for _, lab in new:
                 sch.insts.pop(lab.id, None)
@@ -666,7 +705,9 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         terms.pop(k_net(net))
         for i, (t, lab) in enumerate(new):
             terms[k_lab(net, i)] = [t, label_terminal(lab, t, k_lab(net, i))]
-        if port_term is not None:           # the anchor pin is wired to the port terminal; labels join by name
+        if port_term is not None and port_term[0] is None:      # standalone edge pin, joined by name
+            sch.meta.setdefault("label_ports_edge", []).append(net)
+        elif port_term is not None:         # the anchor pin is wired to the port terminal; labels join by name
             anchor, pinst = port_term
             pt = Terminal(net, _cell(pinst.pin_xy("t")), "L" if pinst.flipH else "R", ("pin", pinst.id, "t"))
             terms[k_lab(net, len(new))] = [anchor, pt]
@@ -1246,7 +1287,7 @@ def _place_port(sch, anchor: Terminal, net, side, blocked, avoid, sym=None):
     return None
 
 
-def _place_port_edge(sch, anchor: Terminal, net, side, blocked, avoid, sym=None, gap=40, band=60):
+def _place_port_edge(sch, anchor: Terminal, net, side, blocked, avoid, sym=None, gap=40, band=60, span=None):
     """Round 6 (plan port sides): the port terminal at the drawing's outer edge on `side`, at the anchor's height
     (nearest free height first), beyond every device body; the router joins it to the anchor."""
     sym = sym or LIB["port"]
@@ -1264,8 +1305,22 @@ def _place_port_edge(sch, anchor: Terminal, net, side, blocked, avoid, sym=None,
     near = [b for b in boxes if b[1] < py + band and b[3] > py - band]
     use = near or boxes
     x_min, x_max = min(b[0] for b in use), max(b[2] for b in use)
+    dys = (0, -20, 20, -40, 40, -60, 60, -80, 80, -120, 120)
+    if span is not None:
+        # round 6b (dev audit: output ports reached by a bump): heights inside the span of the net's pins in the
+        # anchor's column whose straight run to that column is free come first - one straight tap, no jog
+        ax = anchor.cell[0]
+
+        def straight(dy):
+            r = (py + dy) // G
+            if not (span[0] <= r <= span[1]):
+                return False
+            xs_ = (range(int(x_min) // G - gap // G, ax) if side == "L"
+                   else range(ax + 1, -(-int(x_max) // G) + gap // G))
+            return not any((x, r) in avoid for x in xs_)
+        dys = tuple(d for d in dys if straight(d)) + tuple(d for d in dys if not straight(d))
     for extra in (0, 20, 40, 60, 80, 120, 160, 200):
-        for dy in (0, -20, 20, -40, 40, -60, 60, -80, 80, -120, 120):
+        for dy in dys:
             if side == "L":
                 x0 = (int(x_min) // G) * G - gap - extra - sym.w
                 inst = Inst(id=f"port_{net}", sym=sym, x=x0, y=py + dy - 5, role="port", net=net, label=net)
@@ -1280,6 +1335,43 @@ def _place_port_edge(sch, anchor: Terminal, net, side, blocked, avoid, sym=None,
                 blocked.discard(_cell(inst.pin_xy("t")))
                 return inst
     return None
+
+
+def _col_span(ts, anchor):
+    """grid rows spanned by the net's pins in the anchor's column (the trunk a port taps)"""
+    col = [t.cell[1] for t in ts if t.cell[0] == anchor.cell[0]]
+    return (min(col), max(col)) if col else None
+
+
+def _crossed(t, side, blocked, terms, own, skip=()):
+    """round 6b: another wired net must cross the port's row between the drawing's edge and the anchor pin t - it has
+    pins above and below the row and one of them lies outward of the anchor (label nets get no wires)"""
+    xs = [c[0] for c in blocked]
+    if not xs:
+        return False
+    y = t.cell[1]
+    lo, hi = (min(xs) - 1, t.cell[0]) if side == "L" else (t.cell[0], max(xs) + 1)
+    for key, ts in (terms or {}).items():
+        if key == own or key in skip or len(ts) < 2:
+            continue
+        up = [u for u in ts if u.cell[1] < y]
+        dn = [u for u in ts if u.cell[1] > y]
+        if up and dn and (any(lo < u.cell[0] < hi for u in up) or any(lo < u.cell[0] < hi for u in dn)):
+            return True
+    return False
+
+
+def _run_clear(t, side, blocked, terms=None, own=None, skip=()):
+    """round 6b: the straight run from pin t outward to the drawing's extent (grid cells at the pin's row) is free of
+    bodies, texts and glyphs, and no other net is predicted to cross it"""
+    xs = [c[0] for c in blocked]
+    if not xs:
+        return True
+    y = t.cell[1]
+    rng = range(min(xs) - 1, t.cell[0]) if side == "L" else range(t.cell[0] + 1, max(xs) + 2)
+    if any((x, y) in blocked for x in rng):
+        return False
+    return not _crossed(t, side, blocked, terms, own, skip)
 
 
 OPP = {"L": "R", "R": "L", "U": "D", "D": "U"}
@@ -1336,6 +1428,11 @@ def _place_label_near(sch, pins, edges, net, blocked, avoid):
                 cands += [Terminal(net, cc, "U", None), Terminal(net, cc, "D", None)]
     if not edges:
         cands = list(pins)
+    else:                               # round 6b: nearest the middle of the routed piece first (a bias bar is
+        cells = [c for e in edges for c in e]   # named at its middle, as designers do)
+        cx = (min(c[0] for c in cells) + max(c[0] for c in cells)) / 2
+        cy = (min(c[1] for c in cells) + max(c[1] for c in cells)) / 2
+        cands.sort(key=lambda t: (abs(t.cell[0] - cx) + abs(t.cell[1] - cy), t.escape != "U"))
     for t in cands:
         lab = _place_label(sch, t, net, blocked, avoid)
         if lab is not None:
