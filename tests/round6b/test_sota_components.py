@@ -114,3 +114,17 @@ def test_marked_picture_shares_ids_with_the_findings_list():
     import re
     xs = [float(x) for x in re.findall(r'<text x="([-\d.]+)"', out)]
     assert all(4 <= x <= 400 for x in xs)                  # tags stay inside the drawing
+
+
+def test_brief_branches_are_dc_paths_and_numbered_ports_pair():
+    from pathlib import Path
+
+    from n2s.engineer.analysis import brief, port_pairs
+    from n2s.engineer.engine import Engine
+    assert port_pairs(["in1", "in2", "out1", "out2", "net1", "net2", "VDD1", "VDD2", "a1", "a2", "a3"]) == \
+        [("in1", "in2"), ("out1", "out2")]
+    root = Path(__file__).resolve().parents[2]
+    b = brief(Engine(root / "data/r6_bench/i2n_039/input.sp", "i2n_039"))
+    assert not any("C1" in br["devices"] for br in b["data"]["current_branches"])    # no DC path through a capacitor
+    assert "C1" not in b["data"]["drives_gates_of"]
+    assert "not a placement" in b["text"]
