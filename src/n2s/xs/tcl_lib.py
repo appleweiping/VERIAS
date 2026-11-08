@@ -12,6 +12,7 @@ commands crash xschem 3.4.4 without a display, so a move is "delete + re-insert 
     n2s_unwire X1 Y1 X2 Y2       delete the wire segment with exactly these end points (either direction)
     n2s_label NET X Y ?FLIP? ?BELOW?   add a net label whose pin is at (X, Y)
     n2s_delete NAME              delete an instance (labels, ports, notes; deleting a device fails the check)
+    n2s_flip_at NAME             mirror about the instance origin (net labels: anchor unchanged; round 6b)
     n2s_setprop NAME KEY VALUE   set an instance property (e.g. move text: not for electrical properties)
     n2s_wires                    print all wires as "Wn x1 y1 x2 y2"
     n2s_insts                    print all instances as "NAME SYM X Y ROT FLIP"
@@ -53,6 +54,15 @@ proc n2s_flip {name} {
   if {$flip} { set nx [expr {$x - $w}] } else { set nx [expr {$x + $w}] }
   if {$w == 0} { set nx $x }
   xschem instance $sym $nx $y $rot [expr {1 - $flip}] $p
+}
+proc n2s_flip_at {name} {
+  # round 6b: mirror an instance about its own origin (a net label's anchor = its pin stays where it is)
+  set rec [n2s_inst_rec $name]
+  set p [xschem getprop instance $name]
+  xschem select instance $name
+  xschem delete
+  xschem unselect_all
+  xschem instance [lindex $rec 1] [lindex $rec 2] [lindex $rec 3] [lindex $rec 4] [expr {1 - [lindex $rec 5]}] $p
 }
 proc n2s_setsym {name sym} {
   set rec [n2s_inst_rec $name]

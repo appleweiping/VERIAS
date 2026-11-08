@@ -1,7 +1,8 @@
 # House rules for analog transistor-level schematics (n2s round 6)
 
-These are the drawing rules our framework applies. Each rule has an id. The ids R1–R8 are checked automatically on
-the saved drawing (`n2s.engineer.checks`), so you will see violations reported by id. Sources:
+These are the drawing rules our framework applies. Each rule has an id. The ids R1–R8 and the lessons L1, L3 and L4
+are checked automatically on the saved drawing (`n2s.engineer.checks`), so you will see violations reported by id.
+Sources:
 
 - (a) textbook practice (Razavi; Johns & Martin; Gray–Hurst–Lewis–Meyer; Baker);
 - (b) conventions read off the **development** designer drawings of the ALIGN benchmark (telescopic OTA, StrongARM-type
@@ -50,6 +51,10 @@ No test-set drawing was used to write them.
 - R3.2 All pairs of one differential core are symmetric about **one** vertical axis:
   - use columns symmetric about a center column;
   - put single devices of the core (tail, common-mode device) on the center column.
+  - Exception: a fully differential circuit whose two halves are drawn one above the other (switched-capacitor
+    filters: the + half above, the − half below the amplifier) mirrors them about **one horizontal axis** through
+    the amplifier: each device of the upper half has its partner in the same column, at the mirrored row, drawn
+    upside down (`up` swapped).
 - R3.3 Input-pair gates usually face OUTWARD, so the inputs enter from the two sides (ALIGN telescopic OTA, comparator,
   double-tail). Cascode and load pairs biased by one net face INWARD, so one short horizontal gate wire joins them on
   the axis.
@@ -101,11 +106,16 @@ No test-set drawing was used to write them.
 - R8.2 An op-amp / OTA instance inside a larger circuit (switched-capacitor filter, LDO) is one symbol in the
   middle, with the switch/capacitor networks to its left (inputs) and feedback capacitors above/below it.
 - R8.3 Switches and capacitors of a switched-capacitor branch lie in the signal path, between the nodes they connect.
-  The sampling capacitor is horizontal (`orient: "h"`) in the path. Switches to the common-mode/ground hang
-  vertically from the path nodes.
+  The sampling capacitor is horizontal (`orient: "h"`) in the path, and so are the series switches
+  (`"symbol": "switch", "orient": "h"`): input switch, capacitor, transfer switch on ONE row. Switches to the
+  common-mode/ground hang vertically from the path nodes (switch glyph without `orient`).
 - R8.4 A MOS transistor used as a clocked switch is drawn as a switch glyph (`"symbol": "switch"`). This applies when
   its gate is a clock or phase net and its channel joins two signal or common-mode nodes. Its phase name is the
   label at its gate.
+- R8.5 A circuit of several functional blocks (roughly 20 devices or more) is TILED in two dimensions, the way the
+  designer's figure groups it: blocks stacked or side by side (e.g. the second stage above the first, the bias /
+  control amplifier below the core it biases), each block compact, the whole drawing roughly as tall as it is wide.
+  Never string all blocks along one row of columns: that gives a very wide, sparse drawing with long wires.
 
 ## Lessons from earlier reviews (c)
 

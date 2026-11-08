@@ -18,9 +18,12 @@ PLAN_SCHEMA = """## Floor plan format (JSON object "plan")
   "notes": "<one paragraph: the layout idea>"
 }
 - every device of the netlist exactly once in "devices"; col/row are small non-negative integers; one device per slot;
-- "gate" only for transistors (side the gate/base faces); "orient"/"up" only where you need them;
+- "gate" only for transistors (side the gate/base faces); "orient" for two-terminal devices and switch-drawn MOS;
+  "up" only where you need it;
 - "symbol": "switch" draws a MOS used as a clocked switch (gate on a clock/phase net, channel between two signal
   nodes) as a switch glyph, as designers draw switched-capacitor circuits; netlist and connections are unchanged;
+  with "orient": "h" the switch lies horizontally IN the signal path (channel left-right on the line of the
+  horizontal capacitors of its row, phase gate below); without it, it hangs vertically (shunt switches);
 - "labels": only nets that should be drawn as name labels (clocks, far-travelling biases); never supply/ground rails;
 - "ports": "left"/"right" puts the port's pin glyph on that OUTER EDGE of the drawing at the height of the pin it
   connects to (good for inputs/outputs); "auto" puts it beside its own net (good for a bias net that ends on a gate
@@ -79,7 +82,7 @@ def direct_system_prompt(lib_help: str, rules: bool = True) -> str:
     return "\n".join(s)
 
 
-def system_prompt(rules: bool = True, tcl: bool = False) -> str:
+def system_prompt(rules: bool = True, tcl: bool = False, ops: bool = False) -> str:
     s = ["You are a senior analog IC designer. You turn a SPICE netlist into the transistor-level schematic an "
          "experienced analog designer would draw by hand: electrically identical to the netlist, readable, and "
          "organised by the usual conventions, so that a colleague recognises the circuit at a glance.",
@@ -95,6 +98,9 @@ def system_prompt(rules: bool = True, tcl: bool = False) -> str:
     else:                                   # ablation 'w/o house rules': conventions removed, plan semantics kept
         s += [plan_semantics(), ""]
     s += [PLAN_SCHEMA, ""]
+    if ops:                                 # round 6b: named edit operations (plan + saved drawing)
+        from .ops import ops_help
+        s += [ops_help(), ""]
     if tcl:
         s += [TCL_HELP, ""]
     s += ["Always answer with ONE JSON object and nothing after it."]
@@ -119,9 +125,12 @@ def plan_request(cell: str, brief_text: str, draft_grid: str | None = None, with
     return "\n".join(L)
 
 
-def review_request(cell: str, round_no: int, rounds: int, lvs_summary: str, findings: str, grid: str, plan_json: str,
-                   fidelity: dict, history: list, image: bool = True, tcl: bool = False, geometry: str = "",
-                   brief_text: str = "", rules: bool = True, note: str = "") -> str:
+def review_request(cell: str, round_no: int, rounds: int, state_text: str, image: bool = True, ops: bool = True,
+                   tcl: bool = False, geometry: str = "", brief_text: str = "", rules: bool = True, note: str = "",
+                   structure_rule: bool = True) -> str:
+    """Round 6b: the state of the drawing is the shared feedback text (n2s.engineer.feedback.version_text: electrical
+    check with its issues, what the engine did not honour, plan repairs, house findings, plan, history), the same
+    text every driver shows."""
     L = [f"# Review round {round_no} of {rounds}: cell `{cell}`", ""]
     if brief_text:
         L += [brief_text, ""]
@@ -131,37 +140,39 @@ def review_request(cell: str, round_no: int, rounds: int, lvs_summary: str, find
         L += ["(No image in this configuration: judge the drawing from the plan grid and the checks below.)"]
     if note:                                # the last revision or edit could not be built (shown: last good drawing)
         L += ["", f"## Note\n{note}"]
-    L += ["", f"## Electrical check of the saved file\n{lvs_summary}"]
-    if rules:                               # ablation 'w/o house rules': no rule findings either
-        L += ["", f"## House-rule checks (automatic)\n{findings}"]
-    L += ["", "## What the engine did not honour from the plan", str({k: v for k, v in fidelity.items() if v}) or "-",
-          "", "## Current plan (grid)", "```", grid, "```", "## Current plan (JSON)", "```json", plan_json, "```",
-          "", "## Versions so far (index: house score, electrical)", "\n".join(history)]
+    L += ["", state_text]
     if tcl and geometry:
         L += ["", "## Saved drawing geometry", "```", geometry, "```"]
     if rules:
         L += ["", "Review the drawing as a senior designer reviewing a colleague's schematic. Compare it with how this "
               "circuit is normally drawn (house rules). Name concrete problems with device and net names: wrong "
               "grouping, wrong device direction, broken symmetry or mirror structure, misplaced bias branch, signal "
-              "path or feedback path that is hard to follow, crossings, text collisions, ports inside the drawing."]
+              "path or feedback path that is hard to follow, a drawing much wider than tall or with large empty "
+              "areas, long wires across the drawing, crossings, text collisions, ports inside the drawing."]
     else:
         L += ["", "Review the drawing as a senior designer reviewing a colleague's schematic. Name concrete problems "
               "with device and net names."]
     L += ["The planned STRUCTURE (which block is above / left of which, stacks, the symmetry axis, where the bias "
           "branch sits) is how a designer organises this circuit: keep it. Fix readability with the smallest change "
-          "(a gate side, a port side, a free column, a label, a device moved within its block). Restructure only if "
-          "the structure itself breaks a convention, and say which. A revision that rearranges the planned structure "
-          "for a cosmetic gain (fewer bends or jogs) is not delivered: the framework delivers the best-scored "
-          "electrically exact version among those that keep the plan's arrangement.",
-          "Then choose ONE action:",
-          '- "revise": give a complete revised plan that fixes the problems;']
+          "(a gate side, a port side, a free column, a label, a device or block moved). Restructure only if the "
+          "structure itself breaks a convention, and say which."]
+    if structure_rule:
+        L.append("A revision that rearranges the planned structure for a cosmetic gain (fewer bends or jogs) is not "
+                 "delivered: the framework delivers the best-scored electrically exact version among those that keep "
+                 "the plan's arrangement.")
+    L += ["Then choose ONE action:"]
+    if ops:
+        L.append('- "ops": a list of edit operations (see "Edit operations") for local fixes: move/swap/shift devices, '
+                 'gate or port sides, labels, an empty column or row, label or text positions in the saved drawing;')
+    L.append('- "revise": give a complete revised plan (for larger changes);')
     if tcl:
         L.append('- "edit": give an editor script (Tcl, helper procs) for a local fix the plan cannot express;')
     L += ['- "accept": the drawing is as good as it gets; stop.',
-          "Every version is kept, so a revision that turns out worse is not lost.",
+          "Every version is kept, so a change that turns out worse is not lost.",
           "",
-          'Answer: {"problems": [str], "action": "revise"|' + ('"edit"|' if tcl else "") + '"accept", '
-          '"plan": {...} or null' + (', "tcl": str or null' if tcl else "") + ', "expected_effect": str}']
+          'Answer: {"problems": [str], "action": ' + ('"ops"|' if ops else "") + '"revise"|' + ('"edit"|' if tcl else "")
+          + '"accept", ' + ('"ops": [...] or null, ' if ops else "") + '"plan": {...} or null'
+          + (', "tcl": str or null' if tcl else "") + ', "expected_effect": str}']
     return "\n".join(L)
 
 

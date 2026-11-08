@@ -71,3 +71,15 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
   had asked for horizontal switches and clock labels, which round 6 silently ignored - now honoured, and the
   reference wires the clock); warnings 7.36 -> 2.18; R7 5.0 -> 0.09; port-edge misses 2 -> 0; all-label fallbacks
   2 -> 1; median area/device 56.0k -> 45.5k; crossings 1.5 -> 1.5. Gate G1 fails only on cx:simple (ag_389, above).
+- One framework, part 1 (W3.1/W2.3/W2.4/W2.5): `engineer/workbench.py` (tools brief, rules, draw_plan, apply_ops,
+  show, status, finalize, expert edit_tcl; budget; tools.jsonl), `engineer/ops.py` (plan operations move / swap /
+  shift / gate / orient / up / switch / label / wire / port / pair / insert_col / insert_row / spacing, re-drawn
+  exactly; drawing operations label_flip / label_below / text_shift compiled to xschem Tcl, connectivity-neutral
+  by construction, then the full check), `engineer/feedback.py` (one version text for every driver: electrical
+  check WITH the name-bound issues, honest fidelity, plan repairs, rejected operations, findings, plan, history).
+  The batch loop now drives the workbench; review action "ops" (arm flag ops; plan_loop_planonly = round-6 loop);
+  the first-plan prompt excludes tcl/ops so all loop arms share the first plan; the "not delivered" paragraph only
+  for arms that select by structure (integrity #32); structure anchor = the model's first plan (integrity #5/#31);
+  Session.deliver refuses a non-exact named version (CLI bug). House rules: horizontal mirror axis (R3.2),
+  in-line series switches (R8.3), 2-D tiling of multi-block circuits (R8.5); plan format documents orient h for
+  switches. tests/round6b/test_workbench.py.

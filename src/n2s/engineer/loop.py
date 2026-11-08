@@ -32,6 +32,7 @@ class Arm:
     selection: str = "best"
     budget_scale: float = 1.0
     draft_hint: bool = False          # model plan request also sees the engine draft
+    ops: bool = False                 # round 6b: the reviewer may answer with edit operations (n2s.engineer.ops)
 
 
 ARMS = {
@@ -39,14 +40,21 @@ ARMS = {
     "rules_x2": Arm("rules_x2", budget_scale=2.0),
     "rules_fix": Arm("rules_fix", rounds=3, reviewer="autofix"),
     "plan": Arm("plan", start="model"),
-    "plan_loop": Arm("plan_loop", start="model", rounds=3, reviewer="model", selection="structure"),
-    "plan_loop_housesel": Arm("plan_loop_housesel", start="model", rounds=3, reviewer="model", selection="best"),
-    "review": Arm("review", start="rules", rounds=3, reviewer="model"),
-    "plan_loop_noimg": Arm("plan_loop_noimg", start="model", rounds=3, reviewer="model", selection="structure", image=False),
-    "plan_loop_norules": Arm("plan_loop_norules", start="model", rounds=3, reviewer="model", selection="structure", rules=False),
-    "plan_loop_nobrief": Arm("plan_loop_nobrief", start="model", rounds=3, reviewer="model", selection="structure", brief=False),
-    "plan_loop_last": Arm("plan_loop_last", start="model", rounds=3, reviewer="model", selection="last"),
-    "plan_loop_tcl": Arm("plan_loop_tcl", start="model", rounds=3, reviewer="model", selection="structure", tcl=True),
+    "plan_loop": Arm("plan_loop", start="model", rounds=3, reviewer="model", selection="structure", ops=True),
+    "plan_loop_housesel": Arm("plan_loop_housesel", start="model", rounds=3, reviewer="model", selection="best",
+                              ops=True),
+    "review": Arm("review", start="rules", rounds=3, reviewer="model", ops=True),
+    "plan_loop_noimg": Arm("plan_loop_noimg", start="model", rounds=3, reviewer="model", selection="structure",
+                           image=False, ops=True),
+    "plan_loop_norules": Arm("plan_loop_norules", start="model", rounds=3, reviewer="model", selection="structure",
+                             rules=False, ops=True),
+    "plan_loop_nobrief": Arm("plan_loop_nobrief", start="model", rounds=3, reviewer="model", selection="structure",
+                             brief=False, ops=True),
+    "plan_loop_last": Arm("plan_loop_last", start="model", rounds=3, reviewer="model", selection="last", ops=True),
+    # round 6b: w/o edit operations = the round-6 loop (whole-plan revisions only)
+    "plan_loop_planonly": Arm("plan_loop_planonly", start="model", rounds=3, reviewer="model", selection="structure"),
+    "plan_loop_tcl": Arm("plan_loop_tcl", start="model", rounds=3, reviewer="model", selection="structure", tcl=True,
+                         ops=True),
     # baselines: the model draws every coordinate and wire itself (editor scripting without our engine)
     "direct": Arm("direct", start="direct"),
     "direct_loop": Arm("direct_loop", start="direct", rounds=3, reviewer="model"),
@@ -255,9 +263,16 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
     a = ARMS[arm] if isinstance(arm, str) else arm
     if (a.start in ("model", "direct") or a.reviewer == "model") and client is None:
         raise ValueError(f"arm {a.name} needs a model client")
+    from .feedback import version_text
+    from .workbench import Budget, Workbench
     s = Session(deck, out_dir, cid, a.name, seed=seed, engine=engine, workdir=workdir, c_ref=c_ref, cell=cell)
-    sysp = system_prompt(rules=a.rules, tcl=a.tcl)
-    sysp_plan = system_prompt(rules=a.rules, tcl=False)     # the first plan never depends on the editor-script option
+    # round 6b: every step goes through the workbench - the same tools, feedback and delivery rule as the agent
+    # drivers and the command line; the fixed driver counts its own rounds, so the workbench budget is open
+    wb = Workbench(s, Budget(max_versions=10 ** 6, max_calls=10 ** 6), rules=a.rules, image=a.image, tcl=a.tcl)
+    sysp = system_prompt(rules=a.rules, tcl=a.tcl, ops=a.ops)
+    # the first plan never depends on the reviewer's options (editor scripts, operations): every arm that starts from
+    # the model with the same rules/brief settings sends the SAME plan request and shares its reply
+    sysp_plan = system_prompt(rules=a.rules, tcl=False, ops=False)
     rails = s.facts.get("supply", []) + s.facts.get("ground", [])
     understanding = None
     model_failed = None
@@ -274,7 +289,7 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
                     # repair / review arms change the draft through the plan path: first the UNMODIFIED plan redrawn
                     # by that path (version 'redraw'), so a gain can be split into redraw / repair / review
                     # (scripts/r6_reselect.py derives 'rules_redraw' = best of the rules draft and its redraw)
-                    v = s.from_draft(s.draw_plan(cur_plan), "redraw", plan=cur_plan)
+                    v = wb.draw_plan(cur_plan, tag="redraw")
                     log(f"[{s.cid}/{a.name}] redraw: ok={v.electrical_ok} score={v.score}")
         if a.start == "model":
             req = ModelRequest(system=sysp_plan, messages=[Message("user", plan_request(
@@ -292,10 +307,9 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
                 understanding = r.data.get("understanding")
                 (s.out / "understanding.json").write_text(json.dumps(understanding, indent=1), encoding="utf-8")
                 cur_plan = validate(r.data["plan"], s.eng.c, rails=rails, source="model")
-                d = s.draw_plan(cur_plan)
-                v = s.from_draft(d, "plan", plan=cur_plan)
+                v = wb.draw_plan(cur_plan, tag="plan")
                 log(f"[{s.cid}/{a.name}] plan: ok={v.electrical_ok} score={v.score} repairs={len(cur_plan.repairs)} "
-                    f"fidelity={d.fidelity.get('honoured')}")
+                    f"fidelity={(v.fidelity or {}).get('honoured')}")
         if a.start == "elk":
             from ..baselines import elk
             from .engine import Draft
@@ -375,24 +389,17 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
                 if not acts:
                     s.events.append({"autofix_round": k, "actions": []})
                     break
-                d = s.draw_plan(newp)
-                cur = s.from_draft(d, f"fix{k}", plan=newp, parent=cur.idx)
+                cur = wb.draw_plan(newp, tag=f"fix{k}", parent=cur.idx)
                 s.events.append({"autofix_round": k, "actions": acts})
                 log(f"[{s.cid}/{a.name}] fix{k}: {len(acts)} actions ok={cur.electrical_ok} score={cur.score}")
                 continue
-            from .checks import findings_text
-            hist = [f"v{x.idx} {x.tag}: score {x.score}, electrical {'exact' if x.electrical_ok else 'FAIL'}"
-                    for x in s.versions]
-            p = cur.plan or cur_plan
             ref = ""
             if k == 1:                              # the circuit once, in the form this arm's plan request had it
                 ref = ("## Circuit (for reference)\n" + s.brief_text) if a.brief else \
                     ("## Input netlist (for reference)\n```\n" + s.netlist_text.strip() + "\n```")
-            txt = review_request(s.cid, k, a.rounds, cur.lvs.get("summary", "?"), findings_text(cur.review)
-                                 if cur.review else cur.error, grid_text(p, s.eng.c), p.to_json(), cur.fidelity,
-                                 hist, image=a.image, tcl=a.tcl,
-                                 geometry=geometry_text(cur.sch) if a.tcl else "",
-                                 brief_text=ref, rules=a.rules, note=note)
+            txt = review_request(s.cid, k, a.rounds, version_text(s, cur, rules=a.rules), image=a.image, ops=a.ops,
+                                 tcl=a.tcl, geometry=geometry_text(cur.sch) if a.tcl else "", brief_text=ref,
+                                 rules=a.rules, note=note, structure_rule=a.selection == "structure")
             note = ""
             req = ModelRequest(system=sysp, messages=[Message("user", txt, images=[str(cur.png)]
                                                               if a.image and cur.png.exists() else [])],
@@ -402,22 +409,31 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
                 log(f"[{s.cid}/{a.name}] review {k} failed: {r.error}")
                 break
             act = (r.data or {}).get("action")
-            s.events.append({"review_round": k, "action": act, "problems": (r.data or {}).get("problems", [])[:12]})
+            s.events.append({"review_round": k, "action": act, "problems": (r.data or {}).get("problems", [])[:12],
+                             "n_ops": len((r.data or {}).get("ops") or []) if isinstance((r.data or {}).get("ops"), list)
+                             else 0})
             if act == "accept":
                 log(f"[{s.cid}/{a.name}] review {k}: accept")
                 break
-            if act == "edit" and a.tcl and (r.data or {}).get("tcl"):
+            if act == "ops" and a.ops and isinstance((r.data or {}).get("ops"), list):
+                try:
+                    cur = wb.apply_ops(r.data["ops"], base=cur.idx, tag=f"ops{k}")
+                except ValueError as e:             # nothing applicable: say so next round, keep the drawing
+                    note = f"None of your operations could be applied: {str(e)[:600]}"
+                    s.events.append({"review_round": k, "ops_rejected": str(e)[:600]})
+                    log(f"[{s.cid}/{a.name}] review {k}: ops rejected")
+                    continue
+            elif act == "edit" and a.tcl and (r.data or {}).get("tcl"):
                 cur = s.from_tcl(r.data["tcl"], f"edit{k}", base=cur)
-            elif act in ("revise", "edit") and isinstance((r.data or {}).get("plan"), dict):
+            elif act in ("revise", "edit", "ops") and isinstance((r.data or {}).get("plan"), dict):
                 newp = validate(r.data["plan"], s.eng.c, rails=rails, source="model")
-                d = s.draw_plan(newp)
-                cur = s.from_draft(d, f"rev{k}", plan=newp, parent=cur.idx)
+                cur = wb.draw_plan(newp, tag=f"rev{k}", parent=cur.idx)
             else:
                 log(f"[{s.cid}/{a.name}] review {k}: unusable action {act!r}")
                 break
             log(f"[{s.cid}/{a.name}] review {k}: {act} ok={cur.electrical_ok} score={cur.score}")
-        rec = s.finalize(a.selection, extra={"arm_cfg": a.__dict__, "understanding": understanding,
-                                             "model_failed": model_failed})
+        rec = wb.finalize(a.selection, extra={"arm_cfg": a.__dict__, "understanding": understanding,
+                                              "model_failed": model_failed, "driver": "fixed"})
     finally:
         s.close()
     return rec

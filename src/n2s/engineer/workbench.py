@@ -1,0 +1,273 @@
+"""The workbench (round 6b): ONE set of tools over one drawing session, for every way of driving the framework.
+
+Round 6 had one engine and one model layer but two control paths: the batch loop (n2s.engineer.loop: the framework
+asks the model for a plan and for review actions) and an interactive Claude Code session that called the CLI
+(SKILL.md) - with different prompts, different feedback, a different selection default and no accounting. Here every
+step is a tool of the workbench, and every driver uses the same tools, the same feedback text
+(n2s.engineer.feedback) and the same delivery rule:
+
+    fixed driver      n2s.engineer.loop.run            the framework calls the model; arms and budgets fixed
+    agent drivers     n2s.engineer.agent.run_agent     an API model calls the tools (native tool calling)
+                      n2s.engineer.mcp_server          Claude Code calls the tools over MCP (headless or interactive)
+    command line      python -m n2s.engineer ...       a person or a Claude Code session calls them as commands
+
+    wb = Workbench(session, budget=Budget(max_versions=4))
+    wb.call("draw_plan", {"plan": {...}})      -> ToolOutput(text, images, version, is_error)
+    wb.call("apply_ops", {"ops": [...]})
+    wb.call("show"); wb.call("status"); wb.call("finalize", {"policy": "structure"})
+"""
+from __future__ import annotations
+
+import json
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+DEFAULT_POLICY = "structure"     # the delivery rule of every driver (Session.select)
+
+
+@dataclass
+class Budget:
+    max_versions: int = 4            # drawings a session may produce (first plan + 3 revisions, as the batch loop)
+    max_calls: int = 60              # tool calls (agent drivers)
+
+
+@dataclass
+class ToolOutput:
+    text: str
+    images: list = field(default_factory=list)
+    version: int | None = None
+    is_error: bool = False
+    data: dict = field(default_factory=dict)
+
+
+@dataclass
+class Tool:
+    name: str
+    description: str
+    input_schema: dict
+    fn: object
+
+
+class BudgetExceeded(RuntimeError):
+    pass
+
+
+class Workbench:
+    def __init__(self, session, budget: Budget | None = None, rules: bool = True, image: bool = True,
+                 tcl: bool = False):
+        self.s = session
+        self.budget = budget or Budget()
+        self.rules, self.image, self.tcl = rules, image, tcl
+        self.calls = 0
+        self.finalized = None
+        self.log_path = Path(session.out) / "tools.jsonl"
+        self.tools = {}
+        self._register()
+
+    # ------------------------------------------------------------------------------------------ registry
+    def _register(self):
+        from .ops import ops_help
+        from .prompts import PLAN_SCHEMA
+        T = self._tool
+        T("brief", "The analysis brief of the circuit: devices, nets, ports, rails, recognised structures (pairs, "
+          "mirrors, cascodes, current branches), the drive graph. Read it before planning.", {}, self._brief)
+        T("rules", "The house rules (drawing conventions with ids R1-R8, lessons L1-L5), the floor-plan format and "
+          "the edit operations.", {}, self._rules)
+        T("draw_plan", "Draw a complete floor plan as a new version: the engine places every device in its slot, "
+          "routes, the xschem editor builds and saves the drawing, the saved file is re-opened, re-netlisted and "
+          "checked against the netlist and the house rules. Returns the checks and the picture.\n" + PLAN_SCHEMA,
+          {"type": "object", "properties": {"plan": {"type": "object"}, "tag": {"type": "string"}},
+           "required": ["plan"]}, self._draw_plan)
+        T("apply_ops", "Apply edit operations to a version (default: the latest drawn one) and record the result as "
+          "a new version.\n" + ops_help(),
+          {"type": "object", "properties": {"ops": {"type": "array", "items": {"type": "object"}},
+                                            "base": {"type": "integer"}, "tag": {"type": "string"}},
+           "required": ["ops"]}, self._apply_ops)
+        T("show", "The checks, the plan and the picture of one version (default: the latest).",
+          {"type": "object", "properties": {"version": {"type": "integer"}}}, self._show)
+        T("status", "All versions so far with their house score and electrical verdict, and which one would be "
+          "delivered now.", {}, self._status)
+        T("finalize", "Deliver: the version chosen by the delivery rule (default: the best-scored electrically exact "
+          "version that keeps the first plan's structure), or the given version if it is electrically exact. Ends "
+          "the session.", {"type": "object", "properties": {"policy": {"type": "string"},
+                                                             "version": {"type": "integer"}}}, self._finalize)
+        if self.tcl:
+            from .prompts import TCL_HELP
+            T("edit_tcl", "Expert: run a raw xschem editor script on a version's saved drawing (" + TCL_HELP + ")",
+              {"type": "object", "properties": {"tcl": {"type": "string"}, "base": {"type": "integer"}},
+               "required": ["tcl"]}, self._edit_tcl)
+
+    def _tool(self, name, desc, schema, fn):
+        self.tools[name] = Tool(name, desc, schema or {"type": "object", "properties": {}}, fn)
+
+    def specs(self, names=None):
+        """Tool descriptions for a model (n2s.model ToolSpec) - the same for the MCP server and the API drivers."""
+        from ..model.base import ToolSpec
+        return [ToolSpec(t.name, t.description, t.input_schema) for n, t in self.tools.items()
+                if names is None or n in names]
+
+    def call(self, name: str, args: dict | None = None) -> ToolOutput:
+        args = dict(args or {})
+        t0 = time.perf_counter()
+        self.calls += 1
+        if name not in self.tools:
+            out = ToolOutput(f"unknown tool {name!r}; tools: {', '.join(self.tools)}", is_error=True)
+        elif self.calls > self.budget.max_calls:
+            out = ToolOutput(f"tool-call budget exhausted ({self.budget.max_calls}); call finalize", is_error=True)
+        else:
+            try:
+                out = self.tools[name].fn(**args)
+            except BudgetExceeded as e:
+                out = ToolOutput(str(e), is_error=True)
+            except TypeError as e:
+                out = ToolOutput(f"bad arguments for {name}: {e}", is_error=True)
+        with open(self.log_path, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps({"t": round(time.perf_counter() - self.s.t0, 2), "tool": name,
+                                 "args": {k: (v if k != "plan" else "<plan>") for k, v in args.items()},
+                                 "version": out.version, "error": out.is_error,
+                                 "s": round(time.perf_counter() - t0, 2)}, default=str) + "\n")
+        return out
+
+    # ------------------------------------------------------------------------------------------ helpers
+    def _drawn(self):
+        return len([v for v in self.s.versions if v.origin in ("engine", "tcl", "ops")])
+
+    def _check_budget(self):
+        if self.finalized is not None:
+            raise BudgetExceeded("the session is finalized")
+        if self._drawn() >= self.budget.max_versions:
+            raise BudgetExceeded(f"drawing budget exhausted ({self.budget.max_versions} versions); call finalize")
+
+    def version_output(self, v, header: str = "") -> ToolOutput:
+        from .feedback import version_text
+        txt = (header + "\n\n" if header else "") + version_text(self.s, v, rules=self.rules)
+        imgs = [str(v.png)] if self.image and v.png.exists() else []
+        return ToolOutput(txt, imgs, v.idx, is_error=not v.png.exists(),
+                          data={"electrical_ok": v.electrical_ok, "score": v.score})
+
+    def _base(self, base):
+        vs = {v.idx: v for v in self.s.versions}
+        if base is not None:
+            if base not in vs:
+                raise ValueError(f"no version {base}")
+            return vs[base]
+        good = [v for v in self.s.versions if v.png.exists()]
+        if not good:
+            raise ValueError("no drawn version yet: draw a plan first")
+        return good[-1]
+
+    # ------------------------------------------------------------------------------------------ tools
+    def _brief(self):
+        return ToolOutput(self.s.brief_text)
+
+    def _rules(self):
+        from .ops import ops_help
+        from .prompts import PLAN_SCHEMA, house_rules
+        return ToolOutput("\n\n".join([house_rules() if self.rules else "", PLAN_SCHEMA, ops_help()]).strip())
+
+    def draw_plan(self, plan, tag: str = "plan", parent=None, source: str = "model"):
+        """Validate + draw + record a plan (dict or Plan). The step every driver uses for a whole plan."""
+        from .plan import Plan, validate
+        self._check_budget()
+        rails = self.s.facts.get("supply", []) + self.s.facts.get("ground", [])
+        p = plan if isinstance(plan, Plan) else validate(plan, self.s.eng.c, rails=rails, source=source)
+        d = self.s.draw_plan(p)
+        return self.s.from_draft(d, tag, plan=p, parent=parent)
+
+    def apply_ops(self, ops, base=None, tag: str = "ops"):
+        """Plan operations -> one redraw of the patched plan; drawing operations -> an editor script on the result
+        (or on the base drawing when there are no plan operations). Returns the new version."""
+        from .ops import apply_plan_ops, compile_drawing_ops, split_ops
+        from .plan import validate
+        self._check_budget()
+        b = self._base(base)
+        pops, dops, unknown = split_ops(ops)
+        rejected = [(o, "unknown operation") for o in unknown]
+        cur = b
+        if pops:
+            if b.plan is None:
+                rejected += [(o, "this version has no plan (draw a plan first)") for o in pops]
+            else:
+                newd, ok, rj = apply_plan_ops(b.plan.to_dict(), pops, self.s.eng.c)
+                rejected += rj
+                if ok:
+                    rails = self.s.facts.get("supply", []) + self.s.facts.get("ground", [])
+                    p = validate(newd, self.s.eng.c, rails=rails, source="ops")
+                    d = self.s.draw_plan(p)
+                    cur = self.s.from_draft(d, tag, plan=p, parent=b.idx)
+        if dops:
+            if not cur.sch.exists():
+                rejected += [(o, "the drawing to edit was not built") for o in dops]
+            else:
+                tcl, ok, rj = compile_drawing_ops(cur.sch, dops, self.s.ed.dir)
+                rejected += rj
+                if ok and tcl:
+                    cur = self.s.from_tcl(tcl, tag if cur is b else f"{tag}_edit", base=cur)
+                    cur.origin = "ops"
+        if cur is b:
+            raise ValueError("no operation could be applied: " + "; ".join(f"{o}: {w}" for o, w in rejected[:8]))
+        cur.engine_info = {**(cur.engine_info or {}), "ops_rejected": [(json.dumps(o), w) for o, w in rejected]}
+        self.s._save_version_json(cur)
+        return cur
+
+    def _draw_plan(self, plan, tag: str = "plan"):
+        try:
+            v = self.draw_plan(plan, tag=tag)
+        except BudgetExceeded:
+            raise
+        except Exception as e:  # noqa: BLE001 - a bad plan is reported to the caller, never a crashed session
+            return ToolOutput(f"the plan could not be drawn: {type(e).__name__}: {e}", is_error=True)
+        return self.version_output(v)
+
+    def _apply_ops(self, ops, base=None, tag: str = "ops"):
+        try:
+            v = self.apply_ops(ops, base=base, tag=tag)
+        except BudgetExceeded:
+            raise
+        except Exception as e:  # noqa: BLE001
+            return ToolOutput(f"the operations could not be applied: {type(e).__name__}: {e}", is_error=True)
+        return self.version_output(v)
+
+    def _edit_tcl(self, tcl, base=None):
+        self._check_budget()
+        v = self.s.from_tcl(tcl, "edit", base=self._base(base))
+        return self.version_output(v)
+
+    def _show(self, version=None):
+        try:
+            v = self._base(version)
+        except ValueError as e:
+            return ToolOutput(str(e), is_error=True)
+        return self.version_output(v)
+
+    def _status(self):
+        L = [f"v{v.idx} {v.tag} (from v{v.parent}): score {v.score}, electrical "
+             f"{'exact' if v.electrical_ok else 'FAIL'}" for v in self.s.versions] or ["no versions yet"]
+        try:
+            sel = self.s.select(DEFAULT_POLICY)
+            L.append(f"delivered now ({DEFAULT_POLICY}): v{sel.idx}" if sel else "nothing deliverable yet")
+        except Exception:  # noqa: BLE001
+            pass
+        L.append(f"budget: {self._drawn()}/{self.budget.max_versions} drawings, {self.calls}/{self.budget.max_calls} "
+                 "tool calls")
+        return ToolOutput("\n".join(L))
+
+    def finalize(self, policy: str | None = None, version: int | None = None, extra: dict | None = None) -> dict:
+        if version is not None:
+            rec = self.s.deliver(int(version), extra=extra)
+        else:
+            rec = self.s.finalize(policy or DEFAULT_POLICY, extra=extra)
+        self.finalized = rec
+        return rec
+
+    def _finalize(self, policy=None, version=None):
+        try:
+            rec = self.finalize(policy, version)
+        except ValueError as e:
+            return ToolOutput(str(e), is_error=True)
+        return ToolOutput(f"delivered v{rec.get('selected')} (electrical {'exact' if rec.get('electrical_ok') else 'FAIL'}"
+                          f", score {rec.get('score')})", data=rec)
+
+
+__all__ = ["Workbench", "Budget", "ToolOutput", "Tool", "DEFAULT_POLICY", "BudgetExceeded"]

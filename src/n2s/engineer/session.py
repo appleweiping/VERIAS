@@ -262,14 +262,36 @@ class Session:
         if policy == "first":
             return ok[0]
         if policy == "structure":
-            anchor = ok[0]
+            # round 6b: the anchor is the MODEL's first plan when there is one (a rules draft or redraw recorded
+            # before it - CLI --draft, review arm - is not the planned structure); otherwise the first exact version
+            planned = [v for v in ok if v.tag == "plan" and v.origin == "engine"]
+            anchor = planned[0] if planned else ok[0]
             sims = {v.idx: (1.0 if v is anchor else self.structure_similarity(v, anchor)) for v in ok}
             self.events.append({"structure_similarity": sims, "theta": theta})
             ok = [v for v in ok if sims[v.idx] >= theta]
         return min(ok, key=lambda v: (v.score, -v.idx))
 
+    def deliver(self, idx: int, extra: dict | None = None) -> dict:
+        """Deliver one named version (round 6b; CLI `finalize N`, the workbench's finalize(version=N)). A version that
+        is not electrically exact is refused - round 6 silently delivered another version instead."""
+        vs = {v.idx: v for v in self.versions}
+        if idx not in vs:
+            raise ValueError(f"no version {idx}")
+        if not vs[idx].electrical_ok:
+            raise ValueError(f"version {idx} is not electrically exact and cannot be delivered")
+        return self.finalize(f"version:{idx}", extra=extra)
+
+    def _save_version_json(self, v):
+        """Rewrite a recorded version's version.json (after its record was amended, e.g. rejected operations)."""
+        (v.dir / "version.json").write_text(json.dumps({**v.summary(), "lvs_detail": v.lvs,
+                                                        "findings": (v.review or {}).get("findings", [])},
+                                                       indent=1, default=str), encoding="utf-8")
+
     def finalize(self, policy: str = "best", extra: dict | None = None) -> dict:
-        v = self.select(policy)
+        if policy.startswith("version:"):
+            v = {x.idx: x for x in self.versions}.get(int(policy.split(":", 1)[1]))
+        else:
+            v = self.select(policy)
         fin = self.out / "final"
         if fin.exists():
             shutil.rmtree(fin)
