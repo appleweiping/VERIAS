@@ -283,3 +283,16 @@ def test_mos_text_leaves_every_pin_escape_free():
                     seg = (px, py, px + 30, py)
                 hit = seg[0] <= x1 and seg[2] >= x0 and seg[1] <= y1 and seg[3] >= y0
                 assert not hit, (name, flip, role, (x0, y0, x1, y1), seg)
+
+
+def test_device_tied_to_one_rail_at_both_ends_is_drawn(tmp_path):
+    """Found on the test split (RF mixer, LNA, oscillator: dummies tied to vdd at both ends): the stub glyph for the
+    second terminal faced away from its pin, the wire could not wrap around it and no rung certified."""
+    from n2s.engineer.engine import Engine
+    from n2s.engineer.plan import validate
+    deck = tmp_path / "rail2.sp"
+    deck.write_text(".subckt rail2 vdd vss in out\nM1 out in vss vss nmos w=1u l=1u\nR1 vdd out 1k\n"
+                    "Mdum vdd in vdd vdd pmos w=1u l=1u\nRdum vdd vdd resistor l=6e-6 w=1e-6\n.ends rail2\n")
+    eng = Engine(deck, "rail2")
+    d = eng.draw_plan(validate({}, eng.c, rails=eng.rails))
+    assert d.verified and d.rung < 100, (d.verified, d.rung)

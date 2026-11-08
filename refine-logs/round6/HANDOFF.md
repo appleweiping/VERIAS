@@ -155,3 +155,13 @@ python scripts/r6_make_ppt.py --before runs/r6_main:rules --after runs/r6_main:p
   contention (cdb_rf_mixer 4 candidates, cdb_rf_oscillator 8, cdb_rf_bandpass_filter 9; the mixer's draft was not
   certified). These three rules jobs are re-run alone after the chain (same budget, no concurrent jobs), and the
   re-run is the reported result.
+- 2026-11-08 (test run, engine capability): the RF mixer could not be drawn by any arm using the engine (rules,
+  rules_fix: certificate failed; a default plan as well): devices tied to one rail at both ends (dummy MOS with
+  d=g=s=b=vdd, dummy resistors vdd-vdd). The stub glyph of the second terminal faced away from its pin (a vdd glyph
+  connects at its bottom; the pin pointed down), the wire could not wrap around it, and every rung failed. Such a
+  pin now gets no stub glyph: a rail label at the pin or a glyph nearby (existing fallbacks). Scope: the 4 test
+  pairs with same-rail devices (cdb_rf_lna, cdb_rf_mixer, cdb_rf_oscillator, amsb_easy_14) and 1 dev pair
+  (i2n_007); no saved version of any non-ELK arm contained such a glyph (detector over 410 saved versions), and ELK
+  places its own rails. Those 4 test pairs are re-run in every engine arm; their CPU arms (rules, rules_fix,
+  rules_x2) are run alone after the chain (they hit the time limit under contention). Test:
+  `test_device_tied_to_one_rail_at_both_ends_is_drawn` (needed the all-label fallback before).

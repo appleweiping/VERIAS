@@ -1061,7 +1061,11 @@ def _place_rail(sch, t: Terminal, sym: Symbol, net, nid, blocked, rails, avoid, 
         label = net if show_label else ""
     else:
         label = net if (named and not text) else text
-    for dist in ((10, 20, 30, 40, 60) if stub else ()):
+    # round 6: a supply glyph connects at its bottom and a ground glyph at its top; on a pin that points the other way
+    # (a vdd pin facing down, e.g. the second terminal of a dummy tied to vdd at both ends) the stub glyph would face
+    # away from its pin and the wire would have to wrap around it -> no stub; label at the pin or a glyph nearby
+    inverted = (sym.name == "vdd" and t.escape == "D") or (sym.name == "gnd" and t.escape == "U")
+    for dist in ((10, 20, 30, 40, 60) if stub and not inverted else ()):
         sx, sy = px + ex * dist, py + ey * dist          # where the stub ends
         if sym.name == "vdd":
             x0, y0 = sx - 10, sy - 20 - (0 if t.escape == "U" else 10)
