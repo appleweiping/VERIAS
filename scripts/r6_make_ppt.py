@@ -44,7 +44,30 @@ def _pic(slide, path, x, y, w, h):
     iw, ih = im.size
     s = min(w / iw, h / ih)
     pw, ph = int(iw * s), int(ih * s)
-    slide.shapes.add_picture(str(path), x + (w - pw) // 2, y + (h - ph) // 2, pw, ph)
+    slide.shapes.add_picture(_compact(path), x + (w - pw) // 2, y + (h - ph) // 2, pw, ph)
+
+
+_CACHE = {}
+
+
+def _compact(path, max_px: int = 2000):
+    """A size-bounded copy for the deck: at most max_px on the long side and a 64-colour palette (line drawings stay
+    sharp; the deck stays far below GitHub's file limit). Cached per source file."""
+    import hashlib
+    import tempfile
+    path = str(path)
+    if path in _CACHE:
+        return _CACHE[path]
+    im = Image.open(path).convert("RGB")
+    k = max_px / max(im.size)
+    if k < 1:
+        im = im.resize((max(1, int(im.width * k)), max(1, int(im.height * k))), Image.LANCZOS)
+    im = im.quantize(colors=64, method=Image.Quantize.MEDIANCUT)
+    out = Path(tempfile.gettempdir()) / "n2s_deck_img" / (hashlib.sha1(path.encode()).hexdigest()[:16] + ".png")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    im.save(out, optimize=True)
+    _CACHE[path] = str(out)
+    return str(out)
 
 
 def _text(slide, text, x, y, w, h, size=10, bold=False, mono=False, color=None):
