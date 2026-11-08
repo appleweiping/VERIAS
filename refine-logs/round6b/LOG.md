@@ -53,3 +53,13 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
 - s6 vs round-6 baseline (plan arm, 22 dev pairs, current checker): DF .729 = .729, warnings 7.73 -> 2.36,
   R7 5.0 -> 0.09, port-edge misses 10 -> 5, all-label fallbacks 2 -> 1, median area/device 56k -> 45.5k,
   crossings 1.50 -> 1.64 (i2n_007 un-labelled). 22/22 exact.
+- Visual look at the complex dev drawings (ag_1049, SC filter) against the official ones. Remaining issues are
+  mostly ARRANGEMENT (model plan): ag_1049 is one flat 21-column grid with label islands, where the designer stacks
+  three functional blocks; long input wire VIN1 (port at the global left edge, nothing at its height).
+- Capability gap found and closed ("a correct plan the engine cannot draw"): the SC-filter plan notes say series
+  switches lie in the path (designer convention, R8.3), but a switch-drawn MOS was always vertical and `orient` was
+  ignored for transistors. New glyphs sw_n3_h/sw_p3_h/sw_n4_h/sw_p4_h (channel horizontal on the passives' line,
+  gate below, 4-terminal bulk on the bottom edge), plan `orient: "h"` accepted for symbol "switch", extractor
+  kinds, checker treats them as centred bodies. Redrawing the SC filter's own plan with its six series switches
+  horizontal: certified at rung 0, exact (name-bound + Netgen MATCH); the lower half reads like the reference
+  (vinn -> m6 -> c0 -> m7 -> c3 in one line). The plan language/house rules must tell the model (prompt batch).

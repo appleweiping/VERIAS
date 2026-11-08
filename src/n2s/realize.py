@@ -175,8 +175,10 @@ def choose_symbol(dev, info, rails, *, bulk_rule: str = "r2", planned=None, bulk
         else:
             raise ValueError(f"unknown bulk_rule {bulk_rule!r}")
         sym = LIB[f"{k}3"] if implied else LIB[f"{k}4"]
-        if SYMBOL_OVERRIDE.get(dev.name) == "switch":                 # round 6: plan asks for a switch glyph
+        if SYMBOL_OVERRIDE.get(dev.name) in ("switch", "switch_h"):   # round 6: plan asks for a switch glyph
             sym = LIB[f"{k}_sw3"] if implied else LIB[f"{k}_sw4"]
+            if SYMBOL_OVERRIDE.get(dev.name) == "switch_h":             # round 6b: horizontal, in the path
+                sym = LIB[f"sw_{k[0]}3_h"] if implied else LIB[f"sw_{k[0]}4_h"]
         # drawn drain/source follow the (possibly swapped) orientation from place.analyze_devices;
         # MOS drain/source are interchangeable under our 'ds' role matching
         top_role = "d" if k == "nmos" else "s"
@@ -416,6 +418,8 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             first = list(pm)[0]
             if info.upper is not None and d.pins[first] != info.upper:
                 flipV = True
+        elif sym.name.startswith("sw_") and sym.name.endswith("_h"):    # round 6b: channel on the passives' line
+            x0, y0 = xc - sym.w // 2, top + 10
         elif sym.name.endswith("_h") or sym.name.endswith(("_h_k", "_h_plus")):
             x0, y0 = xc - sym.w // 2, top + 20
         elif sym.name.startswith(("sub_", "gbox_")):

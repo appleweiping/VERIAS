@@ -170,7 +170,8 @@ class Engine:
         ok, rung = False, 0
         import n2s.realize as RZ
         RZ.SYMBOL_OVERRIDE.clear()
-        RZ.SYMBOL_OVERRIDE.update({d: "switch" for d, e in plan.devices.items() if e.get("symbol") == "switch"})
+        RZ.SYMBOL_OVERRIDE.update({d: ("switch_h" if e.get("orient") == "h" else "switch")
+                                   for d, e in plan.devices.items() if e.get("symbol") == "switch"})
         ladder = list(PITCH_LADDER)
         sp = getattr(plan, "spacing", "normal")
         if sp == "compact":

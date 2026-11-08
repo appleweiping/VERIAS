@@ -98,17 +98,18 @@ def validate(raw: dict, c, rails=(), source: str = "model") -> Plan:
             else:
                 rep.append(f"{d}: gate {g!r} ignored")
         o = str(v.get("orient", "")).lower()
-        if o:
-            if kind[d] in TWO_TERM and o in ("v", "h", "vertical", "horizontal"):
-                e["orient"] = o[0]
-            else:
-                rep.append(f"{d}: orient {o!r} ignored")
         sy = str(v.get("symbol", "")).lower()
         if sy:
             if kind[d] in ("nmos", "pmos") and sy == "switch":
                 e["symbol"] = "switch"
             else:
                 rep.append(f"{d}: symbol {sy!r} ignored")
+        if o:
+            # round 6b: a MOS drawn as a switch may lie horizontally in a signal path (orient 'h')
+            if (kind[d] in TWO_TERM or e.get("symbol") == "switch") and o in ("v", "h", "vertical", "horizontal"):
+                e["orient"] = o[0]
+            else:
+                rep.append(f"{d}: orient {o!r} ignored (two-terminal devices and switch-drawn MOS only)")
         u = v.get("up")
         if u:
             dev = next(x for x in c.devices if x.name == d)
@@ -227,7 +228,7 @@ def compile_placement(pl: Plan, ctx):
         elif getattr(ctx.by.get(d), "kind", "") == "subckt":
             flipH[d] = bool(e.get("flip", False))
         inf = infos[d]
-        if e.get("orient") in ("v", "h"):
+        if e.get("orient") in ("v", "h") and e.get("symbol") != "switch":
             inf.vertical = e["orient"] == "v"
         if e.get("up"):
             dev = ctx.by[d]

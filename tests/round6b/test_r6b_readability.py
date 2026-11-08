@@ -163,3 +163,31 @@ def test_dummy_device_on_ground_does_not_force_the_label_fallback():
     p = validate(raw, eng.c, rails=eng.rails, source="saved")
     d = eng._draw_variant(p, True, False)
     assert d.verified and d.rung < 100
+
+
+@pytest.mark.skipif(not HAS_XSCHEM, reason="xschem not installed")
+def test_switch_can_lie_horizontally_in_the_signal_path(tmp_path):
+    """round 6: a switch-drawn MOS was always vertical and 'orient' was ignored for transistors, so a plan that put the
+    series switches of an SC path in line (the designer convention, house rule R8.3) could not be drawn. Now
+    orient 'h' with symbol 'switch' gives a horizontal switch whose channel lies on the passives' line."""
+    from n2s.engineer.engine import Engine
+    from n2s.engineer.plan import validate
+    from n2s.engineer.session import Session
+    deck = ROOT / "data/r6_bench/ag_389/input.sp"
+    eng = Engine(deck, "ag_389")
+    raw = {"devices": {"M1": {"col": 0, "row": 0, "symbol": "switch", "orient": "h"},
+                       "C0": {"col": 1, "row": 0, "orient": "h"},
+                       "M2": {"col": 0, "row": 1, "symbol": "switch", "orient": "h"},
+                       "C1": {"col": 1, "row": 1, "orient": "h"}},
+           "ports": {"VIN1": "left", "VIN2": "left", "VOUT1": "right", "VOUT2": "right"}}
+    p = validate(raw, eng.c, rails=eng.rails)
+    assert not [r for r in p.repairs if "orient" in r]
+    s = Session(deck, tmp_path / "s", "ag_389", "test", engine=eng)
+    d = s.draw_plan(p)
+    assert d.verified
+    m1 = d.sch.insts["dev_M1"]
+    assert m1.sym.name.startswith("sw_") and m1.sym.name.endswith("_h")
+    ys = {round(m1.pin_xy(r)[1]) for r in ("d", "s")}
+    assert len(ys) == 1                                    # channel horizontal
+    v = s.from_draft(d, "plan", plan=p)
+    assert v.electrical_ok, v.lvs.get("summary")

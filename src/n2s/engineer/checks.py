@@ -150,6 +150,12 @@ def _r(b):
     return [round(v, 1) for v in b]
 
 
+def _horizontal(i) -> bool:
+    """A transistor drawn with its channel horizontal (round-6b horizontal switch): d and s at one height."""
+    p = i.pins()
+    return "d" in p and "s" in p and abs(p["d"][1] - p["s"][1]) < 1e-6
+
+
 def _vflipped(i) -> bool:
     """Is this device drawn as the vertically mirrored variant (house symbol '<sym>_fv.sym') or rotated by 180?"""
     stem = Path(i.sym).stem
@@ -293,7 +299,7 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
         """x of a transistor's channel line (drain/source or collector/emitter pins; the same for both gate sides),
         the body centre for anything else"""
         i = dev_i[n]
-        if i.type in ("nmos", "pmos", "npn", "pnp"):
+        if i.type in ("nmos", "pmos", "npn", "pnp") and not _horizontal(i):
             pins = i.pins()
             for r in ("d", "s", "c", "e"):
                 if r in pins:
@@ -410,6 +416,8 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
             if key in seen_l4 or key in cas or a not in body or b not in body or mid is None:
                 continue
             if kind_of.get(a) not in ("nmos", "pmos", "npn", "pnp") or kind_of.get(b) not in ("nmos", "pmos", "npn", "pnp"):
+                continue
+            if _horizontal(dev_i[a]) or _horizontal(dev_i[b]):
                 continue
             if ch_deg.get(mid, 0) != 2 or mid in rails:
                 continue

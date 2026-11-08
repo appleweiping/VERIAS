@@ -235,6 +235,32 @@ for _k in ("nmos", "pmos"):                       # 4-terminal switch: bulk pin 
                               label_xy=_s.label_xy, label_align=_s.label_align)
 
 
+def _switch_h(kind: str) -> Symbol:
+    """Round 6b: a MOS clocked switch drawn HORIZONTALLY in a signal path (designer SC-filter convention: series
+    switches lie in the path, shunt switches hang vertically): channel pins on the left / right edges (drain left for
+    NMOS, source left for PMOS), gate (phase) at the bottom, text above like a horizontal two-terminal; the 4-terminal
+    variant (sw_x4_h) has its bulk pin on the bottom edge right of the gate."""
+    left = "d" if kind == "nmos" else "s"
+    right = "s" if kind == "nmos" else "d"
+    prims = [L((0, 20), (18, 20)), L((42, 20), (60, 20)), L((18, 20), (40, 9)), C(18, 20, 2, True), C(42, 20, 2, True),
+             L((30, 23), (30, 18))]
+    if kind == "pmos":
+        prims += [C(30, 34, 3), L((30, 40), (30, 37)), L((30, 30), (30, 26))]
+    else:
+        prims += [L((30, 40), (30, 33)), L((30, 30), (30, 26))]
+    return Symbol(f"sw_{kind[0]}3_h", 60, 40, {left: (0, 20), right: (60, 20), "g": (30, 40)}, prims,
+                  label_xy=(30, -4), label_align="center")
+
+
+LIB["sw_n3_h"] = _switch_h("nmos")                 # round 6b: horizontal switches (plan: symbol switch, orient h)
+LIB["sw_p3_h"] = _switch_h("pmos")
+for _k in ("nmos", "pmos"):                       # 4-terminal: bulk pin on the bottom edge right of the gate
+    _s = _switch_h(_k)
+    LIB[f"sw_{_k[0]}4_h"] = Symbol(f"sw_{_k[0]}4_h", 60, 40, {**_s.pins, "b": (50, 40)},
+                                   _s.prims + [L((50, 40), (50, 26))], label_xy=_s.label_xy,
+                                   label_align=_s.label_align)
+
+
 def generic_symbol(tag: str, roles, labels=None) -> Symbol:
     """Labelled N-pin box for generic / black-box elements (B S W J Z T, E/G VALUE, empty .subckt; plan §2.2 'opaque
     elements ... drawn as labelled N-pin boxes'). Pins keyed by the device's pin roles, in order, split left/right on
