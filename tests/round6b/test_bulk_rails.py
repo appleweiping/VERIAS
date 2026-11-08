@@ -188,3 +188,51 @@ def test_model_token_is_stated_once_by_the_legend():
     assert all(any(ln.split()[0] == heur[n] for ln in _device_lines(d6)[n][1:] if ln.split()) for n in heur)
     ev = evaluate(eng.ctx.c, d6.sch, cfg=profile("r3"))       # saved under the round-6 rule, checked now
     assert ev["verified"] and ev["visible_consistent"], ev.get("issues")
+
+
+# ------------------------------------------------------------------------------------------------ 3 bulk-only nets
+BONLY = ["VDD VSS A B", "R1 VDD A resistor", "R2 VDD B resistor", "M1 A B VSS nb nmos4", "M2 B A VSS nb nmos4"]
+BONLY_PLAN = {"devices": {"R1": {"col": 0, "row": 0}, "R2": {"col": 2, "row": 0},
+                          "M1": {"col": 0, "row": 1, "gate": "left"}, "M2": {"col": 2, "row": 1, "gate": "right"}},
+              "pairs": [["M1", "M2"]]}
+
+
+def _review(eng, d, facts=None):
+    """House review of a draft without xschem (the house objects parsed back, as the saved file would be)."""
+    from n2s.engineer.checks import review_doc
+    from n2s.xs.house import house_doc, objects_to_sch
+    from n2s.xs.read import parse_sch
+    doc = house_doc(d.sch, eng.c, cell="t")
+    sdoc = parse_sch(objects_to_sch(doc), symbols=doc.symbols)
+    return review_doc(sdoc, eng.c, facts or {"supply": ["VDD"], "ground": ["VSS"]}), sdoc
+
+
+def test_bulk_only_net_is_named_at_its_bulk_pins(tmp_path):
+    """ag_1049 net94: a net whose every pin is a MOS bulk was wired between the two facing bulk pins, on the row of the
+    two gate wires, so the latch inputs looked joined. Now each bulk pin gets a short stub and a label (fidelity
+    'bulk_labels', not a plan label or a rollback), and the checker charges no label cost for it."""
+    from n2s.realize import bulk_only_nets
+    deck = _deck(tmp_path, "bo", BONLY)
+    eng = _engine(deck, "bo")
+    assert bulk_only_nets(eng.c) == {"nb"}
+    d = eng._draw_variant(_plan(eng, BONLY_PLAN), True, False)
+    assert d.verified and d.rung < 100
+    assert d.fidelity["bulk_labels"] == ["nb"] and "nb" not in d.fidelity["label_rollbacks"]
+    assert "nb" not in d.labels and not d.fidelity["engine_labels"]
+    assert sum(i.role == "netlabel" and i.net == "nb" for i in d.sch.insts.values()) == 2
+    assert not any(w.net == "nb" and len(w.pts) > 1 and abs(w.pts[0][0] - w.pts[-1][0]) > 20 for w in d.sch.wires)
+    rev, _ = _review(eng, d)
+    assert "nb" in rev["metrics"]["label_nets"]
+    assert not any(f.get("kind") == "needless_label" for f in rev["findings"])
+    off = _engine(deck, "bo", bulk_labels=False)
+    d0 = off._draw_variant(_plan(off, BONLY_PLAN), True, False)
+    assert d0.verified and not d0.fidelity["bulk_labels"]
+    assert not any(i.role == "netlabel" and i.net == "nb" for i in d0.sch.insts.values())
+    import n2s.engineer.checks as CK
+    orig = CK._bulk_only
+    CK._bulk_only = lambda c: set()
+    try:                                        # the same drawing, as the checker scored bulk labels before
+        charged, _ = _review(eng, d)
+    finally:
+        CK._bulk_only = orig
+    assert charged["score"] - rev["score"] >= 0.3 * 2 - 1e-9        # two label pieces of nb were charged

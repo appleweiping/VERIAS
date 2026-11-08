@@ -163,6 +163,13 @@ CHECKER_VERSION = "v3"          # round 6b: v2 = R7 once per (owner, other) pair
                                 # v3 = R2 outer contour (blocked / bay / mixed / parked), device-text clearance,
                                 #      R6 label islands / needless labels, R6 forward nets driven by any channel pin
 
+def _bulk_only(c) -> set:
+    """Bulk-only nets of the source (every pin a MOS bulk; realize.bulk_only_nets): the engine names them at each bulk
+    pin (round 6b), so their labels are no R6 label cost and no needless label."""
+    from n2s.realize import bulk_only_nets
+    return bulk_only_nets(c)
+
+
 LABEL_SYMS = ("n2s_lab",)
 RAIL_SYMS = ("n2s_vdd", "n2s_gnd", "n2s_vneg")
 
@@ -570,7 +577,7 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
     def gap(a, b):
         return max(0.0, max(a[0], b[0]) - min(a[2], b[2])) + max(0.0, max(a[1], b[1]) - min(a[3], b[3]))
     for n, ps in sorted(pieces.items()):
-        if n in clocks or n in rails or len(ps) < 2:
+        if n in clocks or n in rails or len(ps) < 2 or n in _bulk_only(c):     # (bulk ties are named at each pin)
             continue
         hit = None
         for a in range(len(ps)):
@@ -678,7 +685,8 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
                            for r in ("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "L1", "L3", "L4")}}
     # round 6b: sparseness costs (R8): 0.3 per 10k units^2 per device above 30k (a dense hand drawing is ~20-30k);
     # round 6 had only a 1e-6 tie-breaker, so a drawing twice as sparse scored the same
-    score = 10 * n_err + 2 * n_warn + len(X) + 0.05 * bends + 0.3 * sum(lab_nets.values()) + \
+    score = 10 * n_err + 2 * n_warn + len(X) + 0.05 * bends + \
+        0.3 * sum(k for n, k in lab_nets.items() if n not in _bulk_only(c)) + \
         0.3 * max(0.0, area_per_dev / 10000 - 3)
     metrics["score"] = round(score, 3)
     return {"findings": F, "metrics": metrics, "score": round(score, 3)}

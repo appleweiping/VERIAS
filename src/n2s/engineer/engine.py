@@ -337,6 +337,8 @@ def fidelity(plan, draft) -> dict:
     not_edge = ports_not_at_edge(sch, draft.port_sides)
     out = {"slots": "exact", "gate_mismatch": gates_bad, "label_rollbacks": rollbacks, "label_merged": merged,
            "label_pieces": dict(sch.meta.get("label_pieces", {}) or {}), "port_side_mismatch": side_bad,
+           # round 6b: bulk-only nets the engine named at their bulk pins (its own rule, not a plan label / rollback)
+           "bulk_labels": sorted(sch.meta.get("bulk_labels", []) or []),
            "ports_not_drawn_as_terminal": missing_ports, "port_not_at_edge": not_edge, "rung": draft.rung,
            "fallback_labels": draft.rung >= 100}
     out["honoured"] = not (gates_bad or _clock_rollbacks(out) or side_bad or not_edge) and draft.rung < 100

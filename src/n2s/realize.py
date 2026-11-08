@@ -337,6 +337,18 @@ class _Rails:
         return {n: cls[g] for n, g in self.glyph_of.items() if g in cls}
 
 
+def bulk_only_nets(c, min_pins: int = 2) -> set:
+    """Round 6b (bulk audit, ag_1049 net94): nets whose EVERY pin is a MOS bulk (a floating well / body tie) with at
+    least `min_pins` pins. They carry no signal; wired between devices they ran along gate rows and read as joined
+    gates, so the engine names them at their bulk pins (representation.bulk_labels) and the house checker neither
+    charges their labels (R6 label cost) nor calls them needless."""
+    pins = {}
+    for d in c.devices:
+        for r, n in (d.pins or {}).items():
+            pins.setdefault(n, []).append(d.kind in ("nmos", "pmos") and r == "b")
+    return {n for n, ps in pins.items() if len(ps) >= min_pins and all(ps)}
+
+
 def _bulk_on_pins(c):
     """Nets that appear on a non-bulk pin of some device."""
     out = set()
@@ -538,6 +550,9 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             port_nets = {n for n in c.nets() if classify_port(n) in ("in", "out", "bias", "clk")}
     port_nets = set(port_nets)
     label_nets = set(label_nets)
+    # round 6b: bulk-only nets are named at their bulk pins (one label per pin, no wire; representation.bulk_labels)
+    bulk_only = (bulk_only_nets(c) - label_nets - port_nets - set(rs.glyph_of)) \
+        if r3 and getattr(rep, "bulk_labels", False) else set()
     rail_jobs = []
     reserved = {}          # pin exit cells (2 deep) -> owning net; keeps pins reachable
     for d in drawn:
@@ -714,7 +729,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
 
     # nets requested as labels: each pin gets its own label -- all-or-nothing, otherwise the
     # net stays a routed wire (a pin without its label would silently drop out of the net)
-    for net in sorted(label_nets):
+    for net in sorted(label_nets | bulk_only):
         if k_net(net) not in terms:
             continue
         snapshot = set(blocked)
@@ -761,7 +776,8 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         # (pins of one device, neighbouring slots, one branch column) and each piece gets ONE label; a non-port net
         # whose pins form one piece is a wire. Clocks keep a label at every pin (R6.1).
         ts_all = terms[k_net(net)]
-        pieces = _label_pieces(ts_all, net, pl, port_classes, c) if rep.label_pieces else [[t] for t in ts_all]
+        pieces = _label_pieces(ts_all, net, pl, port_classes, c) if rep.label_pieces and net not in bulk_only \
+            else [[t] for t in ts_all]
         anchor_t = port_term[0] if port_term is not None else None
         if len(pieces) == 1 and len(ts_all) > 1 and net not in port_nets:
             blocked.clear()
@@ -789,10 +805,12 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
                 sch.insts.pop(port_term[1].id, None)
             blocked.clear()
             blocked.update(snapshot)
-            sch.meta.setdefault("label_rollbacks", []).append(net)
+            sch.meta.setdefault("bulk_label_rollbacks" if net in bulk_only else "label_rollbacks", []).append(net)
             if net in port_nets:            # drawn as wire after all: it still needs its port terminal (name)
                 add_port(net)
             continue
+        if net in bulk_only:
+            sch.meta.setdefault("bulk_labels", []).append(net)
         terms.pop(k_net(net))
         i = 0
         for pc, t, lab in groups:
@@ -2026,4 +2044,5 @@ def normalize(sch: Schematic, direction=None, *, seeds=None, sinks=None) -> Sche
 
 
 __all__ = ["PX", "PY", "OX", "OY", "LABEL_DY_4T", "MOS_4T", "LINE_H", "realize", "choose_symbol", "three_terminal_ok",
+           "bulk_only_nets",
            "device_attrs", "normalize", "text_lines", "label_terminal"]
