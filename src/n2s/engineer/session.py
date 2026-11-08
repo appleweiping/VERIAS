@@ -22,6 +22,11 @@ from pathlib import Path
 _CODE_VERSION = None
 
 
+def _area(v) -> float:
+    m = (getattr(v, "review", None) or {}).get("metrics") or {}
+    return float(m.get("width") or 0) * float(m.get("height") or 0)
+
+
 def code_version() -> str:
     """Identity of the code that draws: the git tree hashes of src/ and probe/ at HEAD, plus a hash of uncommitted
     changes (tracked and untracked files) under them (round 6b: every run record says which code drew it; round 6
@@ -345,7 +350,7 @@ class Session:
             sims = {v.idx: (1.0 if v is anchor else self.structure_similarity(v, anchor)) for v in ok}
             self.events.append({"structure_similarity": sims, "theta": theta})
             ok = [v for v in ok if sims[v.idx] >= theta]
-        return min(ok, key=lambda v: (v.score, -v.idx))
+        return min(ok, key=lambda v: (v.score, _area(v), -v.idx))   # round 6b: exact ties -> the smaller drawing
 
     def deliver(self, idx: int, extra: dict | None = None) -> dict:
         """Deliver one named version (round 6b; CLI `finalize N`, the workbench's finalize(version=N)). A version that

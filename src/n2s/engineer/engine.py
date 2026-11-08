@@ -130,8 +130,15 @@ class Engine:
         kept is the one that honours the plan best (certified; no all-label fallback; fewest fidelity problems such
         as label rollbacks) and then has the lowest house score. Without a scorer: the uniform variant (round 6)."""
         t0 = time.perf_counter()
-        variants = list(variants) if variants is not None else ([False, True] if scorer is not None else [False])
-        drafts = [self._draw_variant(plan, heuristic_gates, compact) for compact in variants]
+        variants = list(variants) if variants is not None else ([False, True, "rows"] if scorer is not None
+                                                               else [False])
+        specs = [v if isinstance(v, dict) else {"compact": bool(v), "rows": v == "rows"} for v in variants]
+        if scorer is not None and getattr(self.cfg, "label_pieces", True) and _non_clock_labels(plan):
+            # round 6b: wiring a labelled net's local pieces removes islands and needless labels but can add
+            # crossings; both forms are drawn and the house review decides (islands/needless labels vs crossings)
+            specs += [{**sp, "pieces": False} for sp in specs]
+        drafts = [self._draw_variant(plan, heuristic_gates, sp.get("compact", False), pieces=sp.get("pieces", True),
+                                     rows=sp.get("rows", False)) for sp in specs]
         if scorer is None or len(drafts) == 1:
             d = drafts[0]
             d.info["seconds"] = round(time.perf_counter() - t0, 2)
@@ -149,16 +156,21 @@ class Engine:
             probs = sum(len(f.get(k) or []) for k in ("gate_mismatch", "port_side_mismatch",
                                                          "ports_not_drawn_as_terminal", "port_not_at_edge",
                                                          "engine_labels")) + len(_clock_rollbacks(f))
-            rows.append(((not d.verified, d.rung >= 100, probs, sc), d,
-                         {"compact": d.info.get("compact"), "rung": d.rung, "verified": d.verified,
-                          "fidelity_problems": probs, "score": sc}))
+            m_ = (rev.get("metrics") or {}) if isinstance(rev, dict) else {}
+            area = float(m_.get("width") or 0) * float(m_.get("height") or 0)
+            # exact score ties are broken by the smaller drawing (dev audit: ag_605 at 460x230 vs 300x230)
+            rows.append(((not d.verified, d.rung >= 100, probs, round(sc, 3), area), d,
+                         {"compact": d.info.get("compact"), "rows": d.info.get("rows", False),
+                          "pieces": d.info.get("pieces", True), "rung": d.rung,
+                          "verified": d.verified, "fidelity_problems": probs, "score": sc, "area": area}))
         best = min(rows, key=lambda r: r[0])
         d = best[1]
         d.info["variants"] = [r[2] for r in rows]
         d.info["seconds"] = round(time.perf_counter() - t0, 2)
         return d
 
-    def _draw_variant(self, plan, heuristic_gates: bool, compact: bool) -> Draft:
+    def _draw_variant(self, plan, heuristic_gates: bool, compact: bool, pieces: bool = True,
+                      rows: bool = False) -> Draft:
         import n2s.place as P
         from n2s.netlist import is_ground, is_supply, rail_context
         from n2s.realize import realize
@@ -179,6 +191,7 @@ class Engine:
         labels = frozenset(plan.labels)
         from n2s.config import profile
         rep = {"label_port": "keep", "port_bar": True, "compact": bool(compact),
+               **({} if pieces else {"label_pieces": False}), **({"compact_rows": True} if rows and compact else {}),
                **{k: False for k in ("port_edge_auto", "label_port_edge", "port_band_pitch", "label_pieces")
                   if getattr(self.cfg, k, True) is False}}
         ecfgs = [profile("r3").replace(containers="off", representation={**rep, "rail_glyph_first": True}),
@@ -198,8 +211,10 @@ class Engine:
         elif sp == "wide":
             ladder = ladder[1:] + ladder[:1]
         failures = []
+        stopped = None                              # (sch, text, rung) of a pitch-independent failure
         with rail_context(ctx.rm.supply, ctx.rm.ground), _patched(cfg):
             for k, pitch in enumerate(ladder):
+                geo = False
                 for ec in ecfgs:                   # round 6b: rail glyph first, then the round-6 rail rule
                     sch = realize(ctx.c, pl, ctx.st, label_nets=set(labels), pitch=pitch, route_kw=route_kw, cfg=ec,
                                   port_sides=sides)
@@ -210,7 +225,14 @@ class Engine:
                         break
                     failures.append({**_rung_failure(k, pitch, sch),
                                      "rail_glyph_first": ec.representation.rail_glyph_first})
+                    geo = geo or failures[-1]["geometric"]
+                    if not failures[-1]["geometric"] and stopped is None:
+                        stopped = (sch, text, k)
                 if ok:
+                    break
+                if not geo and stopped is not None:
+                    # a wider pitch cannot cure it: stop climbing (the issue is reported, the drawing stays small)
+                    failures[-1]["pitch_independent"] = True
                     break
             engine_labels = []
             if not ok:
@@ -227,15 +249,21 @@ class Engine:
                         if ok2:
                             sch, text, ok, rung, engine_labels = sch2, text2, True, 50 + k, failed
                             break
-            if not ok:
+            if not ok and stopped is not None:
+                # nothing certifies and the failure does not depend on the pitch: an all-label drawing would not
+                # cure it either - keep the smallest drawing (uncertified; the issue goes to the record)
+                sch, text, rung = stopped
+            elif not ok:
                 all_nets = {n for n in ctx.c.nets() if not (is_ground(n) or is_supply(n))}
-                for k, rl in enumerate((False, True)):
-                    sch2 = realize(ctx.c, pl, ctx.st, label_nets=all_nets, pitch=PITCH_LADDER[-1], rail_labels=rl,
+                # round 6b: a drawing whose signal nets are all labels needs no routing channels - smallest pitch first
+                for k, (rl, pitch) in enumerate(((False, PITCH_LADDER[0]), (False, PITCH_LADDER[-1]),
+                                                 (True, PITCH_LADDER[-1]))):
+                    sch2 = realize(ctx.c, pl, ctx.st, label_nets=all_nets, pitch=pitch, rail_labels=rl,
                                    route_kw=route_kw, cfg=ecfg, port_sides=sides)
                     sch2.meta.update(writer="object", profile="r3")
                     ok2, text2 = verify(ctx, sch2, self.gate)
                     if ok2:
-                        sch, text, ok, rung = sch2, text2, True, 100 + k
+                        sch, text, ok, rung = sch2, text2, True, 100 + (1 if rl else 0)
                         break
         RZ.SYMBOL_OVERRIDE.clear()
         labels = frozenset(set(labels) | set(engine_labels))
@@ -247,6 +275,8 @@ class Engine:
         if engine_labels:
             d.fidelity["honoured"] = False
         d.info["compact"] = bool(compact)
+        d.info["pieces"] = bool(pieces)
+        d.info["rows"] = bool(rows and compact)
         d.info["rung_failures"] = failures         # round 6b: why each smaller rung was not certified
         d.info["seconds"] = round(time.perf_counter() - t0, 2)
         return d
@@ -293,7 +323,12 @@ def _rung_failure(k, pitch, sch) -> dict:
            "exact_topo": ev.get("exact_topo") if isinstance(ev, dict) else None,
            "exact_bound": ev.get("exact_bound") if isinstance(ev, dict) else None,
            "route_failed": sorted(map(str, (sch.meta or {}).get("route_failed_nets", []) or []))[:8],
-           "label_rollbacks": sorted((sch.meta or {}).get("label_rollbacks", []) or [])[:8]}
+           "label_rollbacks": sorted((sch.meta or {}).get("label_rollbacks", []) or [])[:8],
+           "unresolved": sorted(map(str, (sch.meta or {}).get("unresolved", []) or []))[:8]}
+    # round 6b (dev audit: sc_cmfb and the cdb_wl cell delivered at the widest pitch for a certificate issue a wider
+    # pitch cannot cure): a failure is GEOMETRIC when routing left something undone or the topology differs
+    out["geometric"] = bool(out["route_failed"] or out["label_rollbacks"] or out["unresolved"]
+                            or out["exact_topo"] is False or out["exact_bound"] is False)
     return out
 
 
@@ -340,6 +375,11 @@ def fidelity(plan, draft) -> dict:
            "fallback_labels": draft.rung >= 100}
     out["honoured"] = not (gates_bad or _clock_rollbacks(out) or side_bad or not_edge) and draft.rung < 100
     return out
+
+
+def _non_clock_labels(plan) -> list:
+    from n2s.recognize import classify_port
+    return [n for n in (getattr(plan, "labels", None) or []) if classify_port(n) != "clk"]
 
 
 def _clock_rollbacks(f: dict) -> list:

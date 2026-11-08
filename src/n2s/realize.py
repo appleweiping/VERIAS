@@ -490,6 +490,8 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
 
     if cfg.profile == "r3" and getattr(rep, "compact", False):
         _compact_columns(sch, pl, px_)
+        if getattr(rep, "compact_rows", False):     # round 6b: rows sized by their own extents too
+            _compact_rows(sch, pl, py_, (pitch or (PX, PY))[1], c, set(label_nets or ()))
     if cfg.profile == "r3":
         _expand_for_text(sch, pl, px_, py_)
 
@@ -1038,6 +1040,76 @@ def _compact_columns(sch, pl, px):
         i.x += new_xc[pl.col[i.dev]] - old_xc[pl.col[i.dev]]
     sch.meta["compact_columns"] = {"pitch": px, "channel": ch, "gaps": gap, "mirrored": sorted(set(pairs)),
                                    "width_uniform": old_xc[-1] - OX, "width": new_xc[-1] - OX}
+
+
+RAIL_ROOM = 50          # rail / label stub below or above a pin: stub + glyph + glyph text + margin
+
+
+def _compact_rows(sch, pl, py, py_base, c, label_nets):
+    """Round 6b (dev audit: tall stacks, empty bands): row tops from the rows' own vertical extents instead of one
+    uniform pitch, as _compact_columns does for columns. Each row's extent below its top line (bodies, device text,
+    rail glyphs / label stubs on pins that escape down) and the next row's extent above its top line are spaced
+    extent + wire channel + extent (channel from the ladder rung, not from the text-inflated pitch); a rail glyph
+    only has to clear devices that overlap it in x; an empty plan row becomes a narrow channel. Gaps only shrink, and
+    they are palindromic across pairs drawn one above the other (the horizontal axis stays an axis)."""
+    devs = [i for i in sch.insts.values() if i.role == "device" and i.dev in pl.row]
+    if not devs:
+        return
+    pins = {d.name: d.pins for d in c.devices}
+    nrow = max(pl.row[i.dev] for i in devs) + 1
+    old_top = [OY + r * py for r in range(nrow)]
+    ext = []          # (row, x0, x1, up, down, up_rail, down_rail)
+    for i in devs:
+        r = pl.row[i.dev]
+        x0, y0, x1, y1 = i.x, i.y, i.x + i.sym.w, i.y + i.sym.h
+        lb = _label_box(i)
+        if lb:
+            x0, y0, x1, y1 = min(x0, lb[0]), min(y0, lb[1]), max(x1, lb[2]), max(y1, lb[3])
+        ry0, ry1 = y0, y1
+        for srole, drole in (i.pin_map or {}).items():
+            net = (pins.get(i.dev) or {}).get(drole)
+            if net is None or not (is_ground(net) or is_supply(net) or net in label_nets):
+                continue
+            e = _escape(i, srole)
+            pyy = i.pin_xy(srole)[1]
+            if e == "D":
+                ry1 = max(ry1, pyy + RAIL_ROOM)
+            elif e == "U":
+                ry0 = min(ry0, pyy - RAIL_ROOM)
+        t = old_top[r]
+        ext.append((r, x0, x1, t - y0, y1 - t, t - ry0, ry1 - t))
+    chy = max(40, py_base - 100)
+    gaps = []
+    for r in range(nrow - 1):
+        A = [e for e in ext if e[0] == r]
+        B = [e for e in ext if e[0] == r + 1]
+        need = max([e[4] for e in A], default=0) + chy + max([e[3] for e in B], default=0)
+        for a in A:
+            for b in B:
+                if a[1] < b[2] + 10 and b[1] < a[2] + 10:
+                    need = max(need, a[6] + b[3] + 10, a[4] + b[5] + 10)
+        gaps.append(min(py, max(60, math.ceil(need / G) * G)))
+    pairs = []
+    for a, b in list(getattr(pl, "sym_pairs", None) or []):
+        if a in pl.row and b in pl.row and pl.row[a] != pl.row[b]:
+            pairs.append(tuple(sorted((pl.row[a], pl.row[b]))))
+    for _ in range(6):
+        changed = False
+        for ra, rb in sorted(set(pairs)):
+            for j in range(ra, rb):
+                m = rb - 1 - (j - ra)
+                g = max(gaps[j], gaps[m])
+                if gaps[j] != g or gaps[m] != g:
+                    gaps[j], gaps[m], changed = g, g, True
+        if not changed:
+            break
+    new_top = [OY]
+    for g in gaps:
+        new_top.append(new_top[-1] + g)
+    for i in devs:
+        i.y += new_top[pl.row[i.dev]] - old_top[pl.row[i.dev]]
+    sch.meta["compact_rows"] = {"gaps": gaps, "channel": chy, "height_uniform": old_top[-1] - OY,
+                                "height": new_top[-1] - OY}
 
 
 def _expand_for_text(sch, pl, px, py):
