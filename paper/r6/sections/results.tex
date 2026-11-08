@@ -1,15 +1,81 @@
 \section{Experiments}
 \label{sec:results}
-DRAFT.
-\begin{table}[t]\centering\scriptsize\setlength{\tabcolsep}{3pt}
-\caption{Test split (\BenchTest{} pairs). DF on electrically exact drawings.}\label{tab:main}
+
+\paragraph{Setup} Every model arm uses Claude Opus~5.5 through the Claude Code CLI on a subscription (costs are API
+list prices of the same calls); one plan request and up to three review rounds per cell; a replay cache shares
+identical requests between arms. \textsc{Rules} uses the earlier search budget (24 certified candidates, 900\,s);
+the CPU arms of the four RF pairs, whose searches are time-bounded, were run alone. All arms share one xschem layer,
+one checker and one evaluator; the delivered files of every arm were re-verified with the final code.
+\textsc{Plan}, the two alternative selection policies and \textsc{Redraw} are derived exactly from the kept versions
+of \textsc{Plan+Loop} and \textsc{Rules+Fix} (same prompts and cache, only the delivered version differs).
+
+\begin{table}[t]\centering\scriptsize\setlength{\tabcolsep}{2.6pt}
+\caption{Test split (\BenchTest{} pairs; a failed or missing job counts as a failure). DF, port-side and mirror-pair
+agreement with the official drawing on electrically exact drawings; house-rule errors, warnings and crossings per
+drawing; list-price model cost per circuit.}\label{tab:main}
 \input{tables/main}
 \end{table}
+
+\paragraph{Exactness} Our loop delivers \SRplanloop{} electrically exact drawings and the rule engine \SRrules{}.
+Layered drawing (ELK) is exact by construction but not readable (\Errelk{} overlap errors per drawing); the model
+drawing every wire itself (\textsc{Direct+Loop}) is exact on only \SRdirectloop{} circuits, mostly small ones, even
+with three rounds of feedback from the same picture and checks. An exact engine is what makes the model's judgement
+usable at scale.
+
+\paragraph{Where the gain comes from} Table~\ref{tab:main} and the paired differences separate engineering, search
+and the model. Twice the search budget changes DF by \Drulestwovsrules{} (95\% CI \CIrulestwovsrules{}); redrawing
+the rule draft through the plan path by \Drulesredrawvsrules{}; deterministic house-rule repair on top of that by
+\Drulesfixvsrulesredraw{} \CIrulesfixvsrulesredraw{}. A model review of the same rule drawing, editing it through
+the plan interface, adds \Dreviewvsrulesredraw{} \CIreviewvsrulesredraw{}, and the model's own floor plan adds
+\Dplanvsrules{} \CIplanvsrules{} over \textsc{Rules} (\WTLplanvsrules{} wins/ties/losses; family-clustered
+\FDplanvsrules{} \FCIplanvsrules{}). The review loop on top of the plan changes DF by only \Dplanloopvsplan{}
+\CIplanloopvsplan{}; its effect is on readability (fewer house-rule warnings than the first plan). The earlier null
+result therefore came from the interface: once the model's structural decisions reach the drawing exactly, they
+carry most of the agreement with designers, and more search or rule repair does not substitute for them.
+
 \begin{table}[t]\centering\scriptsize\setlength{\tabcolsep}{3pt}
-\caption{By complexity, circuit type and source.}\label{tab:bytype}
+\caption{DF terms on the pairs every listed arm drew exactly ($n=\TermsN$).}\label{tab:terms}
+\input{tables/terms}
+\end{table}
+
+\paragraph{What the model fixes} Table~\ref{tab:terms}: the largest gains are in column structure and left-to-right
+order (which branch stands beside which), followed by mirror pairs, rows, top-to-bottom order and port sides: the
+functional grouping and symmetry that the rule recognizer could only propose. The engine honours the model's plan
+fully in \PlanHonouredEngine{} of first plans by its own report and in \PlanHonouredStrict{} by a stricter offline
+audit (\PlanEdgeMiss{} plans had a requested port edge the router could not keep).
+
+\begin{table}[t]\centering\scriptsize\setlength{\tabcolsep}{2.4pt}
+\caption{DF (exact/pairs) by complexity, circuit type and source.}\label{tab:bytype}
 \input{tables/bytype}
 \end{table}
+
+\paragraph{By type and complexity} Table~\ref{tab:bytype}: the gain holds for simple, medium and complex circuits
+and for every source; no type regresses on average. Complex circuits remain hardest.
+
 \begin{table}[t]\centering\scriptsize\setlength{\tabcolsep}{3pt}
-\caption{Component ablation (subset).}\label{tab:abl}
+\caption{Component ablations on a stratified subset of the test split.}\label{tab:abl}
 \input{tables/ablation}
 \end{table}
+
+\paragraph{Components} Table~\ref{tab:abl} removes one component at a time (ABLATION-TEXT).
+
+\paragraph{Selection} Over the kept versions, the delivered drawing has DF \SelDelivered{} against \SelOracle{} for the
+best available version and \SelFirst{} for the first plan; the best version is delivered in \SelAtOracle{} of
+circuits. On the test split the structure-preserving rule and plain house-score selection deliver almost the same
+drawings (\Dplanloopvsplanloophousesel{}).
+
+\paragraph{Readability and failures} The house checks count more text collisions on our drawings than on the rule
+engine's, which scores 24 candidates against them while the plan path realises one placement. A visual audit of 91
+test pairs by Claude agents, with every negative claim re-checked by a second agent, finds the new drawing better than
+the old on 72 pairs and worse on 4, but acceptable to a designer without rework on only 43 (none of the 15 complex
+ones): sparse layouts, long input wires where designers use local labels, text overlaps and port placement remain.
+Fig.~\ref{fig:example} shows an example where the plan recovers the designer's arrangement.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figs/example.png}
+\caption{A current-mirror OTA (test). (b) follows the official arrangement: mirror pairs side by side on top, the
+input pair below them, tail and output mirrors at the bottom; long wiring remains.}\label{fig:example}
+\end{figure}
+
+\paragraph{Cost} The loop costs \Costplanloop{} USD per circuit at list price and \Wallplanloop{}\,s of wall time
+(standalone-equivalent); the first plan alone costs \Costplan{} USD.
