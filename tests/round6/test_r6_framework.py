@@ -1,0 +1,112 @@
+"""Round-6 framework tests: model layer, floor plan, xschem editor layer and its checks, selection.
+
+Run: source scripts/env_local.sh && python -m pytest tests/round6 -q   (needs xschem + netgen for the editor tests)
+"""
+from __future__ import annotations
+
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+DECK = ROOT / "data/r6_bench/ex_telescopic_ota/input.sp"
+HAS_XSCHEM = shutil.which("xschem") is not None
+
+
+# ------------------------------------------------------------------------------------------- model layer
+def test_extract_json_fenced_and_plain():
+    from n2s.model import extract_json
+    assert extract_json('text ```json\n{"a": 1}\n``` more') == {"a": 1}
+    assert extract_json('prefix {"plan": {"x": [1, 2]}} suffix') == {"plan": {"x": [1, 2]}}
+    assert extract_json("no json here") is None
+
+
+def test_scripted_client_ledger_and_cache(tmp_path):
+    from n2s.model import CachedClient, LedgerClient, Message, ModelRequest, ScriptedClient
+    inner = ScriptedClient(replies=['{"ok": true}', '{"ok": false}'])
+    c = LedgerClient(CachedClient(inner, tmp_path / "cache"), tmp_path / "ledger.jsonl", "test")
+    req = ModelRequest(system="s", messages=[Message("user", "hello")], tag="t")
+    r1 = c.complete(req)
+    r2 = c.complete(req)                      # identical request: served from the cache, inner not called again
+    assert r1.data == {"ok": True} and r2.data == {"ok": True} and r2.cached
+    assert len(inner.calls) == 1
+    assert len((tmp_path / "ledger.jsonl").read_text().splitlines()) == 2
+
+
+def test_profiles_and_inline_specs():
+    from n2s.model import get_client
+    from n2s.model.providers import ClaudeCodeClient, OpenAICompatClient
+    assert isinstance(get_client("claude-code-opus"), ClaudeCodeClient)
+    c = get_client("openai_compat:deepseek-chat@https://api.deepseek.com/v1")
+    assert isinstance(c, OpenAICompatClient) and c.model == "deepseek-chat"
+
+
+# ------------------------------------------------------------------------------------------- floor plan
+@pytest.fixture(scope="module")
+def eng():
+    from n2s.engineer.engine import Engine
+    return Engine(DECK, "telescopic")
+
+
+def test_plan_validate_repairs_and_completes(eng):
+    from n2s.engineer.plan import validate
+    raw = {"devices": {"m3": {"col": 1, "row": 3, "gate": "left"}, "m4": {"col": 1, "row": 3, "gate": "up"},
+                       "zz9": {"col": 0, "row": 0}}, "labels": ["vdd", "nope"], "ports": {"vinp": "left"}}
+    p = validate(raw, eng.c, rails=eng.rails)
+    assert any("unknown device" in r for r in p.repairs)
+    assert any("rail" in r for r in p.repairs)
+    assert (p.devices["m3"]["col"], p.devices["m3"]["row"]) != (p.devices["m4"]["col"], p.devices["m4"]["row"])
+    assert set(p.devices) == {d.name for d in eng.c.devices}      # every device placed
+
+
+def test_plan_compiles_exactly(eng):
+    from n2s.engineer.plan import from_placement, validate
+    d = eng.rules_draft()
+    p = validate(from_placement(d.pl, d.labels).to_dict(), eng.c, rails=eng.rails)
+    d2 = eng.draw_plan(p)
+    assert d2.verified and d2.fidelity["honoured"]
+    for dev in eng.c.devices:
+        a, b = d.sch.insts[f"dev_{dev.name}"], d2.sch.insts[f"dev_{dev.name}"]
+        assert (a.x, a.y, a.flipH) == (b.x, b.y, b.flipH)
+
+
+# ------------------------------------------------------------------------------------------- editor layer
+@pytest.mark.skipif(not HAS_XSCHEM, reason="xschem not installed")
+def test_build_reopen_check_and_negative_edits(eng, tmp_path):
+    from n2s.engineer.plan import from_placement, validate
+    from n2s.engineer.session import Session
+    s = Session(DECK, tmp_path / "s", "telescopic", "test", engine=eng)
+    d = eng.rules_draft()
+    v = s.from_draft(d, "rules", plan=validate(from_placement(d.pl, d.labels).to_dict(), eng.c, rails=eng.rails))
+    assert v.electrical_ok and v.lvs["reopen"]["identical"]
+    assert v.lvs["netgen"]["verdict"] == "MATCH"
+    # a changed parameter and a moved device (wires left behind) must both be rejected
+    v1 = s.from_tcl("n2s_setprop m3 nf 7\n", "param", base=v)
+    assert not v1.electrical_ok and any("nf" in i for i in v1.lvs["name_bound"]["issues"])
+    v2 = s.from_tcl("n2s_move m9 0 -40\n", "move", base=v)
+    assert not v2.electrical_ok
+    assert s.select("best").idx == v.idx
+    s.close()
+
+
+@pytest.mark.skipif(not HAS_XSCHEM, reason="xschem not installed")
+def test_unwire_removes_the_named_wire_only(eng, tmp_path):
+    from n2s.xs.house import house_doc
+    from n2s.xs.editor import Editor
+    from n2s.xs.read import read_sch
+    d = eng.rules_draft()
+    doc = house_doc(d.sch, eng.c, cell="tel")
+    ed = Editor(tmp_path / "w", "tel")
+    assert ed.build(doc)["ok"]
+    before = [(w.x1, w.y1, w.x2, w.y2) for w in read_sch(ed.sch).wires]
+    for target in (before[0], before[len(before) // 2], before[-1]):     # wire 0 is the xschem special case
+        ed2 = Editor(tmp_path / f"w{before.index(target)}", "tel")
+        ed2.write_symbols(doc.symbols)
+        shutil.copy2(ed.sch, ed2.sch)
+        r = ed2.apply("n2s_unwire {} {} {} {}\n".format(*[int(v) for v in target]), "unwire")
+        assert r["ok"], r["error"]
+        after = [(w.x1, w.y1, w.x2, w.y2) for w in read_sch(ed2.sch).wires]
+        assert len(after) == len(before) - 1 and target not in after
+        assert sorted(after) == sorted(x for x in before if x != target)
