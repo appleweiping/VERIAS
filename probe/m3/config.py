@@ -68,6 +68,7 @@ class ProbeConfig:
     bjt_sub3: bool = True
     rail_pin_join: bool = True
     bulk_default: bool = True
+    declared_pins: bool = True        # round 6b: unconnected declared pins drawn (n2s.config.Repr.declared_pins)
     bend_cap: int = 2
     # LLM components (§3.2): read by the ANCHOR arm only
     llm_dir: str = "llm"              # L2: 'llm' | 'zsrc'

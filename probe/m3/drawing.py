@@ -84,7 +84,8 @@ def draw(ctx, pl, labels=frozenset(), cfg=None):
             rep["compact"] = True
         for k in ("port_edge_auto", "label_port_edge", "port_band_pitch", "label_pieces",    # round 6b port policy
                   "port_anchor_mirror", "port_lead_level", "junction_gap", "rrr_variant", "passive_hang",  # routing
-                  "bulk_strap", "bulk_labels", "bulk_exit", "bjt_sub3", "rail_pin_join", "bulk_default"):  # bulk/rail
+                  "bulk_strap", "bulk_labels", "bulk_exit", "bjt_sub3", "rail_pin_join", "bulk_default",  # bulk/rail
+                  "declared_pins"):                                                                    # certificate
             if getattr(cfg, k, True) is False:
                 rep[k] = False
         if rep:

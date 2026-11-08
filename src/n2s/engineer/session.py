@@ -8,7 +8,7 @@ Every version goes through the same pipeline:
     against the input deck -> house-rule review -> render of the saved file
 and is recorded under <out>/steps/NNN_<tag>/ with the .sch, picture, netlist, checks and the plan, plus the .sch
 sha256 that ties the picture, the checked netlist and the file together. `select()` picks the delivered version:
-electrically exact versions only, lowest house score (ties: latest). `finalize()` copies it with its symbols.
+electrically exact versions only, lowest house score (ties: the smaller drawing, then the latest; selection_key). `finalize()` copies it with its symbols.
 """
 from __future__ import annotations
 
@@ -22,9 +22,17 @@ from pathlib import Path
 _CODE_VERSION = None
 
 
-def _area(v) -> float:
-    m = (getattr(v, "review", None) or {}).get("metrics") or {}
-    return float(m.get("width") or 0) * float(m.get("height") or 0)
+def deliverable(electrical_ok, engine_info) -> bool:
+    """A version that may be delivered (Session.select and scripts/r6_reselect.py): electrically exact and not the
+    intermediate redraw of an operations action (workbench: only the result of the action is a candidate)."""
+    return bool(electrical_ok) and not (engine_info or {}).get("intermediate")
+
+
+def selection_key(score, metrics, idx) -> tuple:
+    """The ONE 'best' delivery key (Session.select and scripts/r6_reselect.py): lowest house score; exact score ties
+    -> the smaller drawing (review metrics width x height, round 6b); then the latest version."""
+    m = metrics or {}
+    return (float("inf") if score is None else score, float(m.get("width") or 0) * float(m.get("height") or 0), -idx)
 
 
 def code_version() -> str:
@@ -335,7 +343,7 @@ class Session:
             raise ValueError(f"unknown delivery policy {policy!r} (best | first | last | structure, or a version)")
         # an operations action that redraws and then edits records the redraw as an intermediate step: only the
         # result of the action is a candidate (round-6b review: otherwise ops arms get extra candidates)
-        ok = [v for v in self.versions if v.electrical_ok and not (v.engine_info or {}).get("intermediate")]
+        ok = [v for v in self.versions if deliverable(v.electrical_ok, v.engine_info)]
         if not ok:
             return None
         if policy == "last":
@@ -350,7 +358,7 @@ class Session:
             sims = {v.idx: (1.0 if v is anchor else self.structure_similarity(v, anchor)) for v in ok}
             self.events.append({"structure_similarity": sims, "theta": theta})
             ok = [v for v in ok if sims[v.idx] >= theta]
-        return min(ok, key=lambda v: (v.score, _area(v), -v.idx))   # round 6b: exact ties -> the smaller drawing
+        return min(ok, key=lambda v: selection_key(v.score, (v.review or {}).get("metrics"), v.idx))
 
     def deliver(self, idx: int, extra: dict | None = None) -> dict:
         """Deliver one named version (round 6b; CLI `finalize N`, the workbench's finalize(version=N)). A version that
