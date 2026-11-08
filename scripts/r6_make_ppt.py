@@ -143,9 +143,16 @@ NAMES = {"elk": "ELK layered drawing", "direct_loop": "Claude direct drawing + l
          "review": "Rules + Claude review", "plan": "Claude floor plan", "plan_loop": "Claude plan + loop (after)"}
 
 
-def _table(slide, rows, x, y, w, h, size=10):
+def _table(slide, rows, x, y, w, h, size=10, first_w=None):
     from pptx.util import Pt as _Pt
     t = slide.shapes.add_table(len(rows), len(rows[0]), x, y, w, h).table
+    if first_w is not None:                       # a wide first column keeps long labels on one line
+        rest = int((w - first_w) / max(1, len(rows[0]) - 1))
+        t.columns[0].width = first_w
+        for j in range(1, len(rows[0])):
+            t.columns[j].width = rest
+    for i in range(len(rows)):
+        t.rows[i].height = Inches(0.26)
     for i, r in enumerate(rows):
         for j, v in enumerate(r):
             cell = t.cell(i, j)
@@ -179,7 +186,7 @@ def _summary_slides(prs, blank, S):
             rows.append([f"{NAMES.get(a1, a1)}  vs  {NAMES.get(b1, b1)}", q["n"], f(q.get("mean"), 3),
                          f"[{f(q.get('lo'), 3)}, {f(q.get('hi'), 3)}]", f"{q['w']}/{q['t']}/{q['l']}",
                          q.get("n_fam"), f(q.get("fam_mean"), 3), f"[{f(q.get('fam_lo'), 3)}, {f(q.get('fam_hi'), 3)}]"])
-        _table(s, rows, Inches(0.4), Inches(1.0), Inches(12.5), Inches(0.33 * len(rows)), 10)
+        _table(s, rows, Inches(0.2), Inches(0.9), Inches(12.9), Inches(0.26 * len(rows)), 9, first_w=Inches(4.6))
     B = S.get("by") or {}
     if B:
         s = prs.slides.add_slide(blank)
@@ -268,12 +275,11 @@ def main():
         s = prs.slides.add_slide(blank)
         _text(s, "Failure and regression cases (AFTER not exact, or AFTER DF lower than BEFORE by > 0.05)",
               Inches(0.4), Inches(0.3), Inches(12.5), Inches(0.6), 20, True)
-        lines = []
-        for p in fails:
+        rows = [["pair", "dataset", "type", "complexity", "BEFORE (rules)", "AFTER (ours)"]]
+        for p in fails[:22]:
             rb, ra = ev.get((p["pair_id"], barm)) or {}, ev.get((p["pair_id"], aarm)) or {}
-            lines.append(f"{p['pair_id']:<48} {p['dataset']:<18} {p['category']:<20} {p['complexity']:<8} "
-                         f"BEFORE {_status(rb):<34} AFTER {_status(ra)}")
-        _text(s, "\n".join(lines[:40]), Inches(0.4), Inches(1.0), Inches(12.5), Inches(6.2), 9, mono=True)
+            rows.append([p["pair_id"], p["dataset"], p["category"], p["complexity"], _status(rb), _status(ra)])
+        _table(s, rows, Inches(0.2), Inches(0.9), Inches(12.9), Inches(0.26 * len(rows)), 9, first_w=Inches(4.0))
     cur = None
     for p in pairs:
         pid = p["pair_id"]
