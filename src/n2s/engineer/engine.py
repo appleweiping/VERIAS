@@ -89,7 +89,8 @@ class Engine:
         # round 6b: the search SELECTS the arrangement with the round-6 port placement (its designer objective - port
         # sides, labels - was built on it; the dev-audit port policy moved its choice on comparators), and the chosen
         # arrangement is then drawn with the current port policy, like every other arm
-        pol = ("port_edge_auto", "label_port_edge", "port_band_pitch", "label_pieces")
+        pol = ("port_edge_auto", "label_port_edge", "port_band_pitch", "label_pieces", "port_anchor_mirror",
+               "port_lead_level", "junction_gap", "rrr_variant", "passive_hang")
         cfg_search = replace(self.cfg, **{k: False for k in pol if hasattr(self.cfg, k)})
         from n2s.realize import round6_text_geometry
         with round6_text_geometry():
@@ -128,10 +129,23 @@ class Engine:
         Round 6b: with a `scorer` (draft -> house review, Session.score_draft) the plan is realized in several
         VARIANTS of the same slots - uniform pitch and compact columns (realize._compact_columns) - and the variant
         kept is the one that honours the plan best (certified; no all-label fallback; fewest fidelity problems such
-        as label rollbacks) and then has the lowest house score. Without a scorer: the uniform variant (round 6)."""
+        as label rollbacks) and then has the lowest house score. Without a scorer: the uniform variant (round 6).
+
+        Round 6b (Repr.rrr_variant): with a scorer, a variant whose rip-up-and-reroute TRADE-OFF pick differs from its
+        fewest-crossings pick (route stats 'picks_differ') is drawn a second time with that pick (rrr_pick
+        'tradeoff'; RRR_VARIANT_COMPACT only for the compact variant), and the house checker chooses among all.
+        A variant may be given as compact (bool) or as (compact, rrr_pick)."""
         t0 = time.perf_counter()
         variants = list(variants) if variants is not None else ([False, True] if scorer is not None else [False])
-        drafts = [self._draw_variant(plan, heuristic_gates, compact) for compact in variants]
+        variants = [v if isinstance(v, tuple) else (bool(v), "fewest") for v in variants]
+        drafts = [self._draw_variant(plan, heuristic_gates, compact, pick) for compact, pick in variants]
+        if scorer is not None and getattr(self.cfg, "rrr_variant", True):
+            for d in list(drafts):
+                rs = (getattr(d.sch, "meta", None) or {}).get("route_stats") or {}
+                want = d.info.get("compact") or not self.RRR_VARIANT_COMPACT
+                if want and d.info.get("rrr_pick") == "fewest" and rs.get("picks_differ") and \
+                        (d.info.get("compact"), "tradeoff") not in variants:
+                    drafts.append(self._draw_variant(plan, heuristic_gates, d.info.get("compact"), "tradeoff"))
         if scorer is None or len(drafts) == 1:
             d = drafts[0]
             d.info["seconds"] = round(time.perf_counter() - t0, 2)
@@ -150,15 +164,18 @@ class Engine:
                                                          "ports_not_drawn_as_terminal", "port_not_at_edge",
                                                          "engine_labels")) + len(_clock_rollbacks(f))
             rows.append(((not d.verified, d.rung >= 100, probs, sc), d,
-                         {"compact": d.info.get("compact"), "rung": d.rung, "verified": d.verified,
-                          "fidelity_problems": probs, "score": sc}))
+                         {"compact": d.info.get("compact"), "rrr_pick": d.info.get("rrr_pick"), "rung": d.rung,
+                          "verified": d.verified, "fidelity_problems": probs, "score": sc,
+                          "seconds": d.info.get("seconds")}))
         best = min(rows, key=lambda r: r[0])
         d = best[1]
         d.info["variants"] = [r[2] for r in rows]
         d.info["seconds"] = round(time.perf_counter() - t0, 2)
         return d
 
-    def _draw_variant(self, plan, heuristic_gates: bool, compact: bool) -> Draft:
+    RRR_VARIANT_COMPACT = True      # the trade-off pick is drawn for the compact variant only (runtime: dev set)
+
+    def _draw_variant(self, plan, heuristic_gates: bool, compact: bool, rrr_pick: str = "fewest") -> Draft:
         import n2s.place as P
         from n2s.netlist import is_ground, is_supply, rail_context
         from n2s.realize import realize
@@ -179,12 +196,16 @@ class Engine:
         labels = frozenset(plan.labels)
         from n2s.config import profile
         rep = {"label_port": "keep", "port_bar": True, "compact": bool(compact),
-               **{k: False for k in ("port_edge_auto", "label_port_edge", "port_band_pitch", "label_pieces")
+               **{k: False for k in ("port_edge_auto", "label_port_edge", "port_band_pitch", "label_pieces",
+                                     "port_anchor_mirror", "port_lead_level", "junction_gap", "rrr_variant",
+                                     "passive_hang")
                   if getattr(self.cfg, k, True) is False}}
         ecfgs = [profile("r3").replace(containers="off", representation={**rep, "rail_glyph_first": True}),
                  profile("r3").replace(containers="off", representation=rep)]
         ecfg = ecfgs[1]
         route_kw = {"rrr_iters": int(getattr(cfg, "rrr_iters", 4))}
+        if rrr_pick != "fewest":                   # round 6b: the rip-up round kept (route.route_all rrr_pick)
+            route_kw["rrr_pick"] = rrr_pick
         sch = text = None
         ok, rung = False, 0
         import n2s.realize as RZ
@@ -247,6 +268,7 @@ class Engine:
         if engine_labels:
             d.fidelity["honoured"] = False
         d.info["compact"] = bool(compact)
+        d.info["rrr_pick"] = rrr_pick
         d.info["rung_failures"] = failures         # round 6b: why each smaller rung was not certified
         d.info["seconds"] = round(time.perf_counter() - t0, 2)
         return d

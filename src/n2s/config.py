@@ -103,6 +103,23 @@ class Repr:
     # round 6b label policy: a labelled net is wired inside each local piece and labelled once per piece
     # (realize._label_pieces); False = a label stub at every pin (round 6)
     label_pieces: bool = True
+    # round 6b routing quality (dev audit: port bumps, asymmetric taps, close junctions, latch loops, cap hangs):
+    # port_anchor_mirror - the anchor pin of a left/right port is the outermost pin, the TOPMOST on ties on both sides
+    #   (mirror nets voutn/voutp tap mirrored pins); False = round 6 (left: topmost, right: bottommost)
+    # port_lead_level - a port whose anchor pin leaves vertically (drain, collector, plate) stands on the first free
+    #   level along that lead, so one straight run ends in an L/T on the lead; False = at the pin's own height first
+    # junction_gap - the router keeps T-junctions of one net at least 3 cells apart (route_kw join_gap=2, retried
+    #   without the rule when a terminal would stay unconnected); False = any degree-2 cell may take a T
+    # rrr_variant - Engine.draw_plan also draws the rip-up-and-reroute TRADE-OFF pick (route_kw rrr_pick='tradeoff':
+    #   20 x crossings + wire cells + 4 x bends) when it differs from the fewest-crossings pick; the house checker
+    #   chooses. False = the fewest-crossings pick only (round 6)
+    # passive_hang - a vertical two-terminal in a row with a horizontal device on its upper pin's net hangs one cell
+    #   below that device's line (the line passes straight over it with a T); False = top-aligned in its row
+    port_anchor_mirror: bool = True
+    port_lead_level: bool = True
+    junction_gap: bool = True
+    rrr_variant: bool = True
+    passive_hang: bool = True
     pitch_ladder: bool = True       # agent.PITCH_LADDER retries
     # Round 2 draws every signal net as labels in the last ladder rungs (agent._realize_intent); I5's factorial cells
     # switch it off explicitly to keep L controlled. Default True = round-2 behaviour (I5 §5.3 lists False as the

@@ -17,6 +17,16 @@ Round 3 (WP-F; I5 §5.4.7, I2 §3.3, I6 §4.13). Every addition is off unless th
     'x!'); `base_net` returns the net of either form, so a net named 'vdd!' or 'k#2' is never cut;
   * `regions` (I6 §4.13 region cost): {'cell_block': {cell: block}, 'net_block': {net: block}, 'weight': w} charges
     `w` per step through the interior of a container the net does not belong to.
+
+Round 6b (dev audit: close junction dots, latch loops over the supply). Both are off unless the caller asks:
+  * `join_gap=k`: a T-junction is never made within k cells (along the tree) of another junction of the same net, so
+    two dots of one net do not read as one blob or a 4-way joint; a net that would leave a terminal unconnected under
+    the rule is ripped and routed again without it (the rule never costs a connection; connect_to_tree likewise);
+  * `rrr_pick='tradeoff'`: rip-up and reroute keeps, besides the round with the fewest crossings (lexicographic
+    (failed, crossings, wire cells), the default 'fewest'), the round with the best TRADE-OFF (failed, 20 x crossings
+    + wire cells + 4 x bends) and returns that one. One crossing is then no longer bought at any wire cost (the
+    designers' 2-crossing latch X instead of a loop over the supply symbols). `stats` records both rounds and
+    `picks_differ`, so a caller can draw the second pick only when it differs.
 """
 from __future__ import annotations
 
@@ -79,6 +89,8 @@ class Router:
         self.term_cells = {} # cell -> net (pin cells)
         self.bend_cost, self.cross_cost, self.near_cost, self.par_cost = bend_cost, cross_cost, near_cost, par_cost
         self.junction_rules = junction_rules
+        self.join_gap = 0                                   # round 6b: min spacing (cells) between junctions of a net
+        self.gap_refused = 0                                # joins the spacing rule refused (retry only if > 0)
         regions = regions or {}
         self.cell_block = regions.get("cell_block") or {}  # cell -> container (block) id
         self.net_block = regions.get("net_block") or {}    # base net -> block id (absent = root-level net)
@@ -237,7 +249,24 @@ class Router:
             ex, ey = DIRS[esc]
             dx, dy = DIRS[d]
             return (dx, dy) == (-ex, -ey) and tree_deg.get(cell, 0) == 0
-        return tree_deg.get(cell, 0) <= 2
+        if tree_deg.get(cell, 0) > 2:
+            return False
+        if self.join_gap and tree_deg.get(cell, 0) == 2 and self._junction_near(cell, tree, tree_deg):
+            self.gap_refused += 1
+            return False
+        return True
+
+    def _junction_near(self, cell, tree, tree_deg):
+        """round 6b: a junction of the net within join_gap cells of `cell` along the net's own cells"""
+        x, y = cell
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            for k in range(1, self.join_gap + 1):
+                c = (x + dx * k, y + dy * k)
+                if c not in tree:
+                    break
+                if tree_deg.get(c, 0) >= 3:
+                    return True
+        return False
 
     def _parallel_neighbor(self, net, cell, d):
         x, y = cell
@@ -274,6 +303,22 @@ class Router:
 
 
 def _route_net(rt: Router, net, terms):
+    """Route one net as a tree (nearest terminal first). Round 6b: under a junction-spacing rule (rt.join_gap) a net
+    that leaves a terminal unconnected is ripped and routed again without the rule."""
+    gap = rt.join_gap
+    rt.gap_refused = 0
+    edges, deg, unconnected = _route_net_once(rt, net, terms)
+    if unconnected and gap and rt.gap_refused:      # no refused join: the search without the rule is the same
+        _rip(rt, net, edges)
+        rt.join_gap = 0
+        try:
+            edges, deg, unconnected = _route_net_once(rt, net, terms)
+        finally:
+            rt.join_gap = gap
+    return edges, deg, unconnected
+
+
+def _route_net_once(rt: Router, net, terms):
     edges, tree, deg = set(), set(), {}
     tree_terms = {}
     cx = sum(t.cell[0] for t in terms) / len(terms)
@@ -337,19 +382,50 @@ def _quality(rt, state):
     return (failed, len(_cross_cells(rt)), wl)
 
 
+TRADEOFF_C = 20.0          # round 6b: one crossing is worth 20 wire cells in the trade-off pick
+TRADEOFF_BEND = 4.0        # ... and one bend 4 (the A* bend cost)
+
+
+def _state_bends(state):
+    """corner cells of every net's edge set (a cell with exactly two edges on different axes)"""
+    n = 0
+    for e, _, _ in state.values():
+        adj = {}
+        for a, b in e:
+            adj.setdefault(a, []).append(b)
+            adj.setdefault(b, []).append(a)
+        for c, ns in adj.items():
+            if len(ns) == 2 and ns[0][0] != ns[1][0] and ns[0][1] != ns[1][1]:
+                n += 1
+    return n
+
+
+def _tradeoff(rt, state):
+    """round 6b: (failed, C x crossings + wire cells + 4 x bends, crossings) - the rip-up round a drafter would keep"""
+    failed = sum(len(u) for _, _, u in state.values())
+    wl = sum(len(e) for e, _, _ in state.values())
+    x = len(_cross_cells(rt))
+    return (failed, TRADEOFF_C * x + wl + TRADEOFF_BEND * _state_bends(state), x)
+
+
 def route_all(terminals_by_net: dict, blocked: set, bounds, net_order=None, router=None, rrr_iters=4, cfg=None,
-              regions=None, **kw) -> RouteResult:
+              regions=None, join_gap=0, rrr_pick="fewest", **kw) -> RouteResult:
     """Route all nets, then negotiated rip-up-and-reroute (PathFinder-style history costs on
     crossing cells) to cut crossings; the best routing seen is kept.
     Pass an existing `router` to keep occupancy from earlier passes.
     cfg (config.RouterConfig): A* costs and junction rules unless given explicitly in **kw; the caller passes the
-    configured rrr_iters itself. regions: I6 region cost (see the module docstring)."""
+    configured rrr_iters itself. regions: I6 region cost (see the module docstring).
+    join_gap / rrr_pick (round 6b): junction spacing and which rip-up round is kept ('fewest' | 'tradeoff'); see the
+    module docstring."""
+    if rrr_pick not in ("fewest", "tradeoff"):
+        raise ValueError(f"rrr_pick must be 'fewest' or 'tradeoff', not {rrr_pick!r}")
     if cfg is not None:
         for k in ("bend_cost", "cross_cost", "near_cost", "par_cost", "junction_rules"):
             kw.setdefault(k, getattr(cfg, k))
     if regions:
         kw["regions"] = regions
     rt = router or Router(bounds, blocked, **kw)
+    rt.join_gap = int(join_gap or 0)
     for net, terms in terminals_by_net.items():
         for t in terms:
             rt.term_cells[t.cell] = net
@@ -359,8 +435,9 @@ def route_all(terminals_by_net: dict, blocked: set, bounds, net_order=None, rout
     for net in order:
         state[net] = _route_net(rt, net, terminals_by_net[net])
     best_q, best = _quality(rt, state), _snapshot(rt, state)
+    best_t, best_ts = _tradeoff(rt, state), best          # round 6b: the trade-off pick (same snapshot until beaten)
     stats = {"n_nets": len(order), "initial_crossings": best_q[1], "initial_failed": best_q[0],
-             "round_crossings": [], "round_failed": [], "best_round": 0}
+             "round_crossings": [], "round_failed": [], "best_round": 0, "tradeoff_round": 0}
     if cfg is None:
         from .ablation import on as abl
         if abl("norrr"):
@@ -391,12 +468,23 @@ def route_all(terminals_by_net: dict, blocked: set, bounds, net_order=None, rout
         q = _quality(rt, state)
         stats["round_crossings"].append(q[1])
         stats["round_failed"].append(q[0])
+        snap = None
         if q < best_q:
-            best_q, best = q, _snapshot(rt, state)
+            best_q, best = q, (snap := _snapshot(rt, state))
             stats["best_round"] = it + 1
+        t = _tradeoff(rt, state)
+        if t < best_t:
+            best_t, best_ts = t, snap or _snapshot(rt, state)
+            stats["tradeoff_round"] = it + 1
     rt.cross_cost = base_cross
     rt.hist = {}
-    state = _restore(rt, best)
+    stats["picks_differ"] = stats["tradeoff_round"] != stats["best_round"]
+    stats["rrr_pick"] = rrr_pick
+    if rrr_pick == "tradeoff":
+        state = _restore(rt, best_ts)
+        best_q = (best_t[0], best_t[2])
+    else:
+        state = _restore(rt, best)
     stats["final_crossings"], stats["final_failed"] = best_q[1], best_q[0]
     res = RouteResult(stats=stats)
     for net, (edges, deg, unconnected) in state.items():
@@ -422,7 +510,14 @@ def connect_to_tree(rt: Router, net_key: str, term: Terminal, edges: set, pin_te
         tree.add(t.cell)
         tree_terms[t.cell] = t.escape
     rt.term_cells[term.cell] = net_key
+    rt.gap_refused = 0
     path = rt.search(net_key, term, tree, deg, tree_terms)
+    if path is None and rt.join_gap and rt.gap_refused:   # round 6b: the spacing rule never costs a connection
+        gap, rt.join_gap = rt.join_gap, 0
+        try:
+            path = rt.search(net_key, term, tree, deg, tree_terms)
+        finally:
+            rt.join_gap = gap
     if path is None:
         return False
     rt.commit(net_key, path, tree, deg, edges)

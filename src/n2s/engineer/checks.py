@@ -161,7 +161,11 @@ def _on_seg(p, a, b):
 
 CHECKER_VERSION = "v3"          # round 6b: v2 = R7 once per (owner, other) pair, axis-aware R3, L1/L3/L4 checked;
                                 # v3 = R2 outer contour (blocked / bay / mixed / parked), device-text clearance,
-                                #      R6 label islands / needless labels, R6 forward nets driven by any channel pin
+                                #      R6 label islands / needless labels, R6 forward nets driven by any channel pin,
+                                #      R7 routing findings (_routing_findings: named crossings / expected latch X,
+                                #      jogs, junction spacing, crossings beside a node, wires beyond the rails,
+                                #      detour cost, port tap symmetry), R6 diode-connected bias lines are not
+                                #      forward nets, R3 stacked halves may be mirrored OR translated
 
 LABEL_SYMS = ("n2s_lab",)
 RAIL_SYMS = ("n2s_vdd", "n2s_gnd", "n2s_vneg")
@@ -283,6 +287,232 @@ def _port_contour(doc, insts, port_i, rails) -> list:
     return out
 
 
+# round 6b (checker v3, house rule R7.2): routing findings and their score weights. Crossings keep +1 each (the round-6
+# term, now one named finding per crossing); the cross-coupled X of R3.4 is kind 'crossing_expected' at the same +1.
+RT_CROSS, RT_JOG, RT_JGAP, RT_XNODE, RT_BEYOND, RT_DETOUR, RT_TAP = 1.0, 0.5, 1.0, 1.0, 1.0, 0.002, 0.5
+RT_JOG_MAX = 30.0         # a segment this short between two corners is a jog (U / Z bump)
+RT_JGAP_MAX = 20.0        # two junctions of one net this close on one straight wire read as one blob
+RT_XNODE_MAX = 20.0       # a crossing this close to a junction dot of either wire reads as a connection
+RT_XBEND_MAX = 10.0       # ... or this close to a bend of either wire
+RT_DETOUR_REPORT = 60.0   # a wire this much longer than its pins need is reported by name (all excess is costed)
+RT_TAP_TOL = 5.0          # port terminals of a mirrored pair's nets at different heights (more than this)
+
+
+def _routing_findings(doc, insts, X=None, c=None, dev_i=None, facts=None, plan=None):
+    """Round 6b routing quality of a saved drawing (dev audit: crossings without names, U/Z bumps on port wires, two
+    junction dots one cell apart, crossings beside a dot, loops over the supply symbols, detours, asymmetric output
+    taps). Returns (findings, score_delta, metrics). Every finding is rule R7, severity 'info' (the warning count
+    keeps its meaning), with a `kind` and the `cost` it adds to the house score:
+      crossing / crossing_expected  one per crossing, naming both nets (+1 each, as round 6); expected = the two nets
+                                    are the drains (= gates) of a cross-coupled pair (house rule R3.4, the latch X)
+      jog                    a straight run of <= 30 between two corners (+0.5)
+      junction_spacing       two junctions of one net <= 20 apart on one straight wire (+1)
+      crossing_at_junction   a crossing within 20 of a junction (10 of a bend) of either wire, along that wire (+1)
+      beyond_rails           a wire entirely above the highest supply glyph / below the lowest ground glyph while no
+                             pin of its net is out there (+1 per net piece)
+      detour                 per wired piece: wire length minus the rectilinear MST of its pins (0.002 per unit;
+                             reported by name above 60)
+      tap_asymmetry          the two nets on one role of a matched pair drawn mirrored (d/s/c/e) are both ports and
+                             their terminals stand at different heights (+0.5)"""
+    from itertools import combinations
+    X = _crossings(doc.wires) if X is None else X
+    F = []
+    stat = defaultdict(float)
+
+    def add(kind, cost, where, msg, **extra):
+        F.append({"rule": "R7", "severity": "info", "where": sorted(set(where)) if where else [], "msg": msg,
+                  "kind": kind, "cost": round(cost, 3), **extra})
+        stat[kind] += 1
+        stat["cost"] += cost
+    segs = [((w.x1, w.y1), (w.x2, w.y2), w) for w in doc.wires if (w.x1, w.y1) != (w.x2, w.y2)]
+    comp = _wire_components(doc)
+    # ---- net name of each wired piece: the wire's own label (house writer), else a device pin on it
+    net_of = {}
+    for a, b, w in segs:
+        lab = (getattr(w, "props", None) or {}).get("lab")
+        if lab:
+            net_of.setdefault(comp(a), str(lab))
+    devs = {d.name.lower(): d for d in (c.devices if c is not None else [])}
+    for n, i in (dev_i or {}).items():
+        d = devs.get(n)
+        for r, pt in i.pins().items():
+            if d is not None and d.pins.get(r):
+                net_of.setdefault(comp(pt), d.pins[r])
+
+    def name(p):
+        return net_of.get(comp(p), "?")
+    # ---- lines, end points, corners, junctions
+    ends = defaultdict(lambda: [0, 0])
+    Hl, Vl = defaultdict(list), defaultdict(list)          # y -> [(x0, x1)], x -> [(y0, y1)]
+    for a, b, w in segs:
+        hor = abs(a[1] - b[1]) < 1e-9
+        if not hor and abs(a[0] - b[0]) > 1e-9:
+            continue
+        for p in (a, b):
+            ends[p][0 if hor else 1] += 1
+        if hor:
+            Hl[a[1]].append((min(a[0], b[0]), max(a[0], b[0])))
+        else:
+            Vl[a[0]].append((min(a[1], b[1]), max(a[1], b[1])))
+
+    def through(p):
+        return sum(1 for x0, x1 in Hl.get(p[1], ()) if x0 < p[0] < x1) + \
+            sum(1 for y0, y1 in Vl.get(p[0], ()) if y0 < p[1] < y1)
+
+    def on_wire(p):
+        return any(x0 <= p[0] <= x1 for x0, x1 in Hl.get(p[1], ())) or \
+            any(y0 <= p[1] <= y1 for y0, y1 in Vl.get(p[0], ()))
+    pins = [(i, p) for i in insts if i.type != "annotation" for p in i.pins().values()]
+    pinpts = {p for _, p in pins}
+    thr = {p: through(p) for p in ends}
+    corners = {p for p, e in ends.items() if e == [1, 1] and not thr[p] and p not in pinpts}
+    juncs = {p for p, e in ends.items() if e[0] + e[1] + 2 * thr[p] >= 3}
+    # ---- crossings, named
+    xc = set()
+    for d in (c.devices if c is not None else []):
+        if d.kind not in ("nmos", "pmos", "npn", "pnp"):
+            continue
+        dr, gr = ("d", "g") if d.kind in ("nmos", "pmos") else ("c", "b")
+        for e in (c.devices if c is not None else []):
+            if e is d or e.kind != d.kind:
+                continue
+            if d.pins.get(gr) == e.pins.get(dr) and e.pins.get(gr) == d.pins.get(dr) and d.pins.get(dr) != e.pins.get(dr):
+                xc.add(frozenset((d.pins.get(dr), e.pins.get(dr))))
+    hs = [(a, b) for a, b, _ in segs if abs(a[1] - b[1]) < 1e-9]
+    vs = [(a, b) for a, b, _ in segs if abs(a[0] - b[0]) < 1e-9]
+    nodes = corners | juncs
+    nodes_h, nodes_v = defaultdict(list), defaultdict(list)
+    for p in nodes:
+        nodes_h[p[1]].append(p)
+        nodes_v[p[0]].append(p)
+    for (x, y) in X:
+        h = next((s for s in hs if abs(s[0][1] - y) < 1e-9 and min(s[0][0], s[1][0]) < x < max(s[0][0], s[1][0])), None)
+        v = next((s for s in vs if abs(s[0][0] - x) < 1e-9 and min(s[0][1], s[1][1]) < y < max(s[0][1], s[1][1])), None)
+        hn, vn = (name(h[0]) if h else "?"), (name(v[0]) if v else "?")
+        exp = frozenset((hn, vn)) in xc
+        add("crossing_expected" if exp else "crossing", RT_CROSS, [hn, vn],
+            f"{hn} crosses {vn} at ({x:g},{y:g})" + (" (the cross-coupled X of R3.4, expected)" if exp else ""),
+            at=[x, y])
+        near = []
+
+        def close(p, dd):
+            return 0 < dd <= (RT_XNODE_MAX if p in juncs else RT_XBEND_MAX)
+        if h:
+            near += [(p, hn) for p in nodes_h.get(y, ()) if close(p, abs(p[0] - x)) and comp(p) == comp(h[0])]
+        if v:
+            near += [(p, vn) for p in nodes_v.get(x, ()) if close(p, abs(p[1] - y)) and comp(p) == comp(v[0])]
+        if near:
+            p, n = min(near, key=lambda t: abs(t[0][0] - x) + abs(t[0][1] - y))
+            what = "junction" if p in juncs else "bend"
+            add("crossing_at_junction", RT_XNODE, [hn, vn], f"the crossing of {hn} and {vn} at ({x:g},{y:g}) is "
+                f"{abs(p[0] - x) + abs(p[1] - y):g} from a {what} of {n} at ({p[0]:g},{p[1]:g}): it reads as a "
+                "connection; cross farther from the node", at=[x, y])
+    # ---- jogs: maximal straight runs (touching collinear pieces merged) of <= RT_JOG_MAX between two corners
+    for axis, lines in (("h", Hl), ("v", Vl)):
+        for k, iv in lines.items():
+            run = None
+            for lo, hi in sorted(iv) + [(None, None)]:
+                if run is not None and (lo is None or lo > run[1] + 1e-9):
+                    p, q = ((run[0], k), (run[1], k)) if axis == "h" else ((k, run[0]), (k, run[1]))
+                    if run[1] - run[0] <= RT_JOG_MAX and p in corners and q in corners:
+                        add("jog", RT_JOG, [name(p)], f"{name(p)} has a {run[1] - run[0]:g}-unit jog between the bends at "
+                            f"({p[0]:g},{p[1]:g}) and ({q[0]:g},{q[1]:g}): straighten it (a terminal or tap level with "
+                            "the lead it joins)", at=[p[0], p[1], q[0], q[1]])
+                    run = None
+                if lo is None:
+                    break
+                run = [lo, hi] if run is None else [run[0], max(run[1], hi)]
+    # ---- junction spacing
+    for p, q in combinations(sorted(juncs), 2):
+        if comp(p) != comp(q) or not (abs(p[0] - q[0]) < 1e-9 or abs(p[1] - q[1]) < 1e-9):
+            continue
+        dd = abs(p[0] - q[0]) + abs(p[1] - q[1])
+        mid = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+        if 0 < dd <= RT_JGAP_MAX and on_wire(mid):
+            add("junction_spacing", RT_JGAP, [name(p)], f"two junctions of {name(p)} only {dd:g} apart at "
+                f"({p[0]:g},{p[1]:g}) and ({q[0]:g},{q[1]:g}): they read as one blob; join the branch farther away",
+                at=[p[0], p[1], q[0], q[1]])
+    # ---- pins per wired piece; wires beyond the rails; detours
+    cpins = defaultdict(list)
+    for i, p in pins:
+        if on_wire(p):
+            cpins[comp(p)].append((i, p))
+    clen = defaultdict(float)
+    cseg = defaultdict(list)
+    for a, b, _w in segs:
+        clen[comp(a)] += abs(a[0] - b[0]) + abs(a[1] - b[1])
+        cseg[comp(a)].append((a, b))
+    stems = [(Path(i.sym).stem, i) for i in insts]
+    tops = [i.bbox()[1] for st, i in stems if st.startswith("n2s_vdd")]
+    bots = [i.bbox()[3] for st, i in stems if st.startswith(("n2s_gnd", "n2s_vneg"))]
+    ytop, ybot = (min(tops) if tops else None), (max(bots) if bots else None)
+    for k, ss in cseg.items():
+        ys = [p[1] for _, p in cpins.get(k, [])]
+        side = None
+        if ytop is not None and any(max(a[1], b[1]) < ytop - 1e-9 for a, b in ss) and not any(y < ytop for y in ys):
+            side = "above the supply symbols"
+        elif ybot is not None and any(min(a[1], b[1]) > ybot + 1e-9 for a, b in ss) and not any(y > ybot for y in ys):
+            side = "below the ground symbols"
+        if side:
+            n = name(ss[0][0])
+            add("beyond_rails", RT_BEYOND, [n], f"{n} runs {side} although none of its pins is there: keep wires "
+                "between the rails (label a far-travelling bias net, R6.2, or face the gates the other way)")
+    excess_total = 0.0
+    for k, ss in cseg.items():
+        pts = sorted({p for _, p in cpins.get(k, [])})
+        if len(pts) < 2:
+            continue
+        inside, rest, mst = {pts[0]}, set(pts[1:]), 0.0         # Prim, rectilinear
+        dist = {p: abs(p[0] - pts[0][0]) + abs(p[1] - pts[0][1]) for p in rest}
+        while rest:
+            q = min(rest, key=lambda p: dist[p])
+            mst += dist.pop(q)
+            rest.discard(q)
+            for p in rest:
+                dist[p] = min(dist[p], abs(p[0] - q[0]) + abs(p[1] - q[1]))
+        ex = clen[k] - mst
+        if ex > 1e-6:
+            excess_total += ex
+            if ex > RT_DETOUR_REPORT:
+                n = name(ss[0][0])
+                F.append({"rule": "R7", "severity": "info", "where": [n], "kind": "detour",
+                          "cost": round(RT_DETOUR * ex, 3), "msg": f"{n}: {clen[k]:g} units of wire where its "
+                          f"{len(pts)} pins need about {mst:g} (a {ex:g} detour)"})
+                stat["detour"] += 1
+    stat["detour_px"] = excess_total
+    stat["cost"] += RT_DETOUR * excess_total
+    # ---- tap symmetry of mirror nets (port terminals of a matched pair's nets)
+    hints = (facts or {}).get("hints") or {}
+    pairs = {tuple(sorted(x.lower() for x in p[:2])) for p in hints.get("symmetric_pairs", []) +
+             [x[:2] for x in hints.get("differential_pairs", [])]}
+    if plan is not None:
+        pairs |= {tuple(sorted(x.lower() for x in p)) for p in getattr(plan, "pairs", [])}
+    port_y = {}
+    for i in insts:
+        if i.type in ("ipin", "opin", "iopin") and i.props.get("lab") and \
+                not Path(i.sym).stem.startswith(RAIL_SYMS):
+            port_y.setdefault(str(i.props["lab"]), next(iter(i.pins().values()), (i.x, i.y))[1])
+    seen = set()
+    for a, b in sorted(pairs):
+        ia, ib, da, db = (dev_i or {}).get(a), (dev_i or {}).get(b), devs.get(a), devs.get(b)
+        if ia is None or ib is None or da is None or db is None:
+            continue
+        ba, bb = ia.bbox(), ib.bbox()
+        if abs((ba[1] + ba[3]) - (bb[1] + bb[3])) > 2:          # not mirrored about a vertical axis
+            continue
+        for r in ("d", "s", "c", "e"):
+            na, nb = da.pins.get(r), db.pins.get(r)
+            if not na or not nb or na == nb or na not in port_y or nb not in port_y or (na, nb) in seen:
+                continue
+            seen.add((na, nb))
+            if abs(port_y[na] - port_y[nb]) > RT_TAP_TOL:
+                add("tap_asymmetry", RT_TAP, [na, nb], f"mirror nets {na} and {nb} ({a}/{b}.{r}) have their port "
+                    f"terminals at different heights (y={port_y[na]:g} vs {port_y[nb]:g}): tap mirrored pins at one "
+                    "level")
+    m = {k: (round(v, 3) if isinstance(v, float) and k in ("cost", "detour_px") else int(v)) for k, v in stat.items()}
+    return F, stat["cost"], m
+
+
 def review(sch_path, c, facts: dict, plan=None, engine_info=None) -> dict:
     return review_doc(read_sch(sch_path), c, facts, plan, engine_info)
 
@@ -384,8 +614,8 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
             add("R7", "warn", [nm], f"text '{tx[:30]}' of {nm} touches {near[1]} ({near[0]:.1f} units; keep "
                 f"{TEXT_CLEAR:g})", kind="device_text_clearance", boxes=[_r(bx)], wires=[near[2]])
     X = _crossings(doc.wires)
-    if X:
-        add("R7", "info", [], f"{len(X)} wire crossing(s) at " + ", ".join(f"({x:g},{y:g})" for x, y in X[:6]))
+    RF, r_cost, r_metrics = _routing_findings(doc, insts, X, c=c, dev_i=dev_i, facts=facts, plan=plan)   # round 6b
+    F.extend(RF)
 
     # ---------------------------------------------------------------- R1 current branches top -> bottom
     bad_r1 = set()
@@ -475,7 +705,7 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
             # alignment only: the engine turns a transistor upside down by its terminal order ('up'), not by a
             # mirrored symbol, so the drawing does not show which way it faces (round-6b review: every stacked pair
             # was flagged)
-            haxes.append(((ca[1] + cb[1]) / 2, a, b))
+            haxes.append(((ca[1] + cb[1]) / 2, a, b, abs(cb[1] - ca[1])))
         else:
             add("R3", "warn", [a, b], f"matched pair {a}/{b} neither at the same height nor in the same column "
                 f"(dx={cb[0] - ca[0]:g}, dy={cb[1] - ca[1]:g})")
@@ -484,9 +714,13 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
         # pairs that share nets belong to one core: their axes should coincide
         for k in range(len(group)):
             for m in range(k + 1, len(group)):
-                xa, a1, a2 = group[k]
-                xb, b1, b2 = group[m]
+                xa, a1, a2 = group[k][:3]
+                xb, b1, b2 = group[m][:3]
                 linked = (nets_of.get(a1, set()) | nets_of.get(a2, set())) & (nets_of.get(b1, set()) | nets_of.get(b2, set()))
+                # round 6b (dev audit ag_389): stacked halves may also be TRANSLATED copies (same vertical offset in
+                # every pair, devices of different heights in a row): consistent unless neither axes nor offsets agree
+                if linked and coord == "y" and abs(group[k][3] - group[m][3]) <= 5:
+                    continue
                 if linked and abs(xa - xb) > 5:
                     add("R3", "warn", [a1, a2, b1, b2], f"pairs {a1}/{a2} and {b1}/{b2} share nets but their symmetry "
                         f"axes differ ({coord}={xa:g} vs {xb:g}): one differential core should have one axis")
@@ -533,6 +767,11 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
                 continue
             if n and n not in rails and any(by[t].pins.get("g") == n or by[t].pins.get("b") == n for t in tgts if t in by):
                 fwd_nets.add(n)
+    # round 6b (dev audit i2n_007): a net with a diode-connected device on it (MOS d = g, BJT c = b) is a mirror /
+    # bias line (R6.2: its far connections may be labels), not a forward signal net; R6.6 still flags labels on it
+    # at neighbouring pins
+    fwd_nets -= {d.pins.get("d") for d in c.devices if d.kind in ("nmos", "pmos") and d.pins.get("d") == d.pins.get("g")}
+    fwd_nets -= {d.pins.get("c") for d in c.devices if d.kind in ("npn", "pnp") and d.pins.get("c") == d.pins.get("b")}
     clkish = {n for n, r in roles.items() if r in ("clk", "bias")}
     for n, k in lab_nets.items():
         if n in fwd_nets and n not in clkish:
@@ -673,12 +912,13 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
                "wirelength": round(wl), "width": round(W), "height": round(H), "aspect": round(aspect, 2),
                "labels": sum(lab_nets.values()), "label_nets": sorted(lab_nets), "wires": len(doc.wires),
                "area_per_device": round(area_per_dev), "fill": round(fill, 4), "port_edge_miss": sorted(edge_miss),
-               "r7_kinds": dict(sorted(r7k.items())), "checker": CHECKER_VERSION,
+               "r7_kinds": dict(sorted(r7k.items())), "checker": CHECKER_VERSION, "routing": r_metrics,
                "by_rule": {r: sum(f["rule"] == r and f["severity"] != "info" for f in F)
                            for r in ("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "L1", "L3", "L4")}}
     # round 6b: sparseness costs (R8): 0.3 per 10k units^2 per device above 30k (a dense hand drawing is ~20-30k);
     # round 6 had only a 1e-6 tie-breaker, so a drawing twice as sparse scored the same
-    score = 10 * n_err + 2 * n_warn + len(X) + 0.05 * bends + 0.3 * sum(lab_nets.values()) + \
+    # round 6b: r_cost = +1 per crossing (as round 6) + the routing findings (_routing_findings)
+    score = 10 * n_err + 2 * n_warn + r_cost + 0.05 * bends + 0.3 * sum(lab_nets.values()) + \
         0.3 * max(0.0, area_per_dev / 10000 - 3)
     metrics["score"] = round(score, 3)
     return {"findings": F, "metrics": metrics, "score": round(score, 3)}
