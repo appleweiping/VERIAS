@@ -250,3 +250,8 @@ python scripts/r6_make_ppt.py --before runs/r6_main:rules --after runs/r6_main:p
   previously exact version changes. Affected jobs (some version falsely failing, so the loop saw a false 'FAIL'):
   ag_400 plan_loop (+ derived arms), plan_loop_noimg, review; ag_393 review; cdb_pm_sc_dc_dc_converter_3_1 review -
   re-run. Test: `test_ambiguous_drain_source_swaps_are_resolved_consistently` (fails on the previous code).
+- 2026-11-08: operational slip (no code change): one parallel ablation runner was started without
+  scripts/env_local.sh (shell grouping of `source ... && A & B`), so Netgen was 'unavailable' and the deterministic
+  settings were missing in its jobs. It had completed 2 plan_loop_tcl jobs and was running 2; all 4 were deleted and
+  re-run with the environment (every other running job was checked for the environment). Correctly, an unavailable
+  Netgen now fails the drawing instead of passing it.
