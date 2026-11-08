@@ -115,3 +115,23 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
   other than drain/source) with a repair note (strict fidelity audit finding).
 - New arm plan_bo4 (comparable-budget control): 4 independent first plans (sample marker in the request), best house
   score delivered; separates more model samples from feedback.
+- Live mini-run M1 (plan_loop, 4 dev pairs, new loop with ops; subscription): all exact; the model used "ops" in
+  round 1 on every pair (gate, spacing compact, wire/label a net, 'up' on horizontal caps) and accepted by round
+  2-3. vs round-6 plan_loop: ex_switched_capacitor_filter DF .342 -> .646 (W 12 -> 6, X 8 -> 5), ag_1049
+  .392 -> .559 (W 20 -> 7, area 69k -> 39k), ex_telescopic_ota .919 = .919, i2n_039 .569 -> .377 (the model split the
+  bandgap core around the op-amp and put start-up/bias below - following the new R8.5 wording "never string blocks
+  along one row", too absolute; the designer's figure reads core | start-up | error amp left to right). R8.5
+  reworded around both dev references (blocks together, in reading order, moderate aspect).
+- Found by M1: (1) plan spacing 'compact' did nothing (text_pitch floored at (160,140)) - the floor is now the
+  requested pitch; (2) the compact-column variant could be WIDER than the uniform pitch (extents + 60 px channel) -
+  gaps now only ever shrink (cap = pitch, channel 20 px); (3) the model wanted to choose which end of a horizontal
+  capacitor faces left ('up' on horizontal caps, dropped) - new plan field / operation `left` for horizontal
+  two-terminals and switches.
+- Cache: mode replay_tag (engine-only stages after a prompt change replay the first plan by tag kind + circuit,
+  marked pinned); in-flight lock (concurrent identical requests -> one live call). Operational slip: killing the
+  runner left a job subprocess that later overwrote one pair of the re-launched stage (ag_1049); re-run; kill
+  process groups in future.
+- s9 (pinned plans, all engine changes) vs round-6 baseline, plan arm, one checker: exact 22/22, DF .729 -> .728
+  (complex .431 -> .445; ag_389 explained above), warnings 7.36 -> 2.18, R7 5.0 -> 0.09, port-edge misses 2 -> 0,
+  all-label fallbacks 2 -> 1, median area/device 56.0k -> 43.1k (-23%), crossings 1.5 = 1.5.
+- Checker: compactness findings are R7.3 (info), consistent with the house rules (their R8 = blocks).

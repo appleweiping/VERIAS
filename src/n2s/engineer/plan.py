@@ -127,6 +127,19 @@ def validate(raw: dict, c, rails=(), source: str = "model") -> Plan:
                 rep.append(f"{d}: up {u!r} ignored (only its drain or source net can be drawn at the top)")
             else:
                 e["up"] = pins[str(u).lower()]
+        lf = v.get("left")
+        if lf:
+            # round 6b: which net a HORIZONTAL two-terminal / switch has on its left end (the engine otherwise turns
+            # it toward its connections); dev M1: the model asked for this through 'up' on horizontal capacitors
+            dev = next(x for x in c.devices if x.name == d)
+            ends = [dev.pins.get(r) for r in (("d", "s") if kind[d] in ("nmos", "pmos") else tuple(dev.pins)[:2])]
+            ends = {str(n).lower(): n for n in ends if n is not None}
+            if e.get("orient") != "h":
+                rep.append(f"{d}: left ignored (only for devices drawn horizontally, orient 'h')")
+            elif str(lf).lower() not in ends:
+                rep.append(f"{d}: left net {lf!r} is not one of its two ends")
+            else:
+                e["left"] = ends[str(lf).lower()]
         if (col, row) in taken:
             rep.append(f"{d}: slot ({col},{row}) already holds {taken[(col, row)]}; moved later")
             e["_conflict"] = True
@@ -248,6 +261,7 @@ def compile_placement(pl: Plan, ctx):
     pl_ = P.Placement(row=row, col=col, flipH=flipH, info=infos, n_rows=len(rows_used),
                       n_cols=(max(col.values()) + 1) if col else 0, status="PLAN")
     pl_.auto_labels = set()
+    pl_.left = {d: e["left"] for d, e in pl.devices.items() if e.get("left") and d in col}     # round 6b
     return pl_
 
 

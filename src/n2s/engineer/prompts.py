@@ -8,7 +8,7 @@ KNOW = Path(__file__).resolve().parent / "knowledge"
 PLAN_SCHEMA = """## Floor plan format (JSON object "plan")
 {
   "devices": {"<device>": {"col": int, "row": int, "gate": "left"|"right", "orient": "v"|"h", "up": "<net>",
-                           "symbol": "switch"}, ...},
+                           "left": "<net>", "symbol": "switch"}, ...},
   "labels": ["<net>", ...],
   "ports": {"<port net>": "left"|"right"|"auto", ...},
   "port_dirs": {"<port net>": "in"|"out"|"inout", ...},
@@ -19,7 +19,8 @@ PLAN_SCHEMA = """## Floor plan format (JSON object "plan")
 }
 - every device of the netlist exactly once in "devices"; col/row are small non-negative integers; one device per slot;
 - "gate" only for transistors (side the gate/base faces); "orient" for two-terminal devices and switch-drawn MOS;
-  "up" only where you need it;
+  "up" (the net at the top end of a vertical device) and "left" (the net at the left end of a horizontal one) only
+  where you need them;
 - "symbol": "switch" draws a MOS used as a clocked switch (gate on a clock/phase net, channel between two signal
   nodes) as a switch glyph, as designers draw switched-capacitor circuits; netlist and connections are unchanged;
   with "orient": "h" the switch lies horizontally IN the signal path (channel left-right on the line of the

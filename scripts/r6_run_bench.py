@@ -67,7 +67,7 @@ def main():
     ap.add_argument("--bench", default=str(BENCH))
     # round 6b: engine-only stages replay the model replies of an earlier run (read: a miss is an error, no call)
     ap.add_argument("--cache", default="", help="model replay cache directory (default: <run>/model_cache)")
-    ap.add_argument("--cache-mode", default="readwrite", choices=("readwrite", "read", "write", "off"))
+    ap.add_argument("--cache-mode", default="readwrite", choices=("readwrite", "read", "write", "off", "replay_tag"))
     a = ap.parse_args()
     # round 6b: refuse to run without the tool environment (scripts/env_local.sh): without it Netgen is UNAVAILABLE,
     # every check fails closed and the run is wasted (round-6 slip: an env-less runner)

@@ -296,3 +296,31 @@ def test_claude_code_complete_command_line_unchanged(monkeypatch, png):
     # tools go through run_agent (an MCP server): complete() refuses them instead of silently dropping them
     r2 = c.complete(ModelRequest(system="sys", messages=[Message("user", "x")], tools=TOOLS))
     assert not r2.ok and "run_agent" in r2.error
+
+
+def test_replay_tag_and_inflight_lock(tmp_path):
+    """round 6b: engine-only stages replay the same first plan after a prompt change (by tag kind + circuit); two
+    identical concurrent requests make one live call."""
+    import threading
+    import time as _t
+    from n2s.model import CachedClient, Message, ModelRequest, ScriptedClient
+    inner = ScriptedClient(replies=['{"plan": {"x": 1}}'])
+    c = CachedClient(inner, tmp_path / "c")
+    c.complete(ModelRequest(system="s1", messages=[Message("user", "old prompt")], tag="plan:cid1:plan_loop"))
+    rt = CachedClient(ScriptedClient(), tmp_path / "c", mode="replay_tag")
+    r = rt.complete(ModelRequest(system="s2", messages=[Message("user", "new prompt")], tag="plan:cid1:plan"))
+    assert r.ok and r.data == {"plan": {"x": 1}} and r.raw.get("pinned_from")
+    assert not rt.complete(ModelRequest(system="s2", messages=[Message("user", "x")], tag="plan:other:plan")).ok
+
+    class Slow(ScriptedClient):
+        def complete(self, req):
+            _t.sleep(0.5)
+            return super().complete(req)
+    slow = Slow(replies=['{"a": 1}', '{"a": 2}'])
+    cc = CachedClient(slow, tmp_path / "d")
+    req = ModelRequest(system="s", messages=[Message("user", "same")], tag="t")
+    out = []
+    ts = [threading.Thread(target=lambda: out.append(cc.complete(req))) for _ in range(2)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    assert len(slow.calls) == 1 and all(o.data == {"a": 1} for o in out)

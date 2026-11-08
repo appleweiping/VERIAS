@@ -14,7 +14,7 @@ Rules (ids match knowledge/house_rules.md):
   R5 mirrors: devices of a current mirror at one height, gates joined
   R6 labels: clocks/biases may be labels; nets of the forward signal path are wires
   R7 legibility: no overlapping bodies/texts, no text on wires, no wire through a body, few crossings and bends
-  R8 compactness: reasonable aspect ratio and no large empty bands
+  R7.3 compactness (info): reasonable aspect ratio and no large empty bands (round 6 called it R8)
 """
 from __future__ import annotations
 
@@ -443,11 +443,12 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
     W = (max(allx) - min(allx)) if allx else 0
     H = (max(ally) - min(ally)) if ally else 0
     aspect = (max(W, H) / max(1.0, min(W, H))) if W and H else 1.0
+    # compactness is house rule R7.3 (the house rules' R8 is blocks and abstraction; round 6 reported it as 'R8')
     if aspect > 3.2:
-        add("R8", "info", [], f"drawing aspect ratio {aspect:.1f}:1 is unusually elongated")
+        add("R7", "info", [], f"(R7.3/R8.5) drawing aspect ratio {aspect:.1f}:1 is unusually elongated")
     area_per_dev = (W * H) / max(1, len(body))
     if area_per_dev > 60000:
-        add("R8", "info", [], f"sparse drawing: {area_per_dev / 1000:.0f}k units^2 per device")
+        add("R7", "info", [], f"(R7.3) sparse drawing: {area_per_dev / 1000:.0f}k units^2 per device")
     wl = sum(abs(w.x2 - w.x1) + abs(w.y2 - w.y1) for w in doc.wires)
     bends = _bends(doc.wires)
     n_err = sum(f["severity"] == "error" for f in F)

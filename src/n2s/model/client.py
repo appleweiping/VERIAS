@@ -53,14 +53,46 @@ def make_provider(provider: str, model: str, **kw) -> ModelClient:
 
 
 class CachedClient(ModelClient):
-    def __init__(self, inner: ModelClient, cache_dir, mode: str = "readwrite"):
-        self.inner, self.dir, self.mode = inner, Path(cache_dir), mode      # readwrite | read | write | off
+    """Replay cache. Modes: readwrite | read (a miss is an error, no call) | write | off | replay_tag (round 6b:
+    engine-only experiments re-draw the SAME first plans after a prompt change - a request is answered by the cached
+    reply with the same tag kind and circuit, e.g. 'plan:<cid>:*', whatever its text; the reply is marked pinned).
+    Concurrent identical requests (parallel jobs) wait for one live call instead of paying twice (in-flight lock)."""
+
+    def __init__(self, inner: ModelClient, cache_dir, mode: str = "readwrite", lock_wait: float = 3600.0):
+        self.inner, self.dir, self.mode = inner, Path(cache_dir), mode
         self.provider, self.model = inner.provider, inner.model
         self.dir.mkdir(parents=True, exist_ok=True)
+        self.lock_wait = lock_wait
+        self._tags = None
+
+    def _by_tag(self, tag: str):
+        if self._tags is None:
+            self._tags = {}
+            for f in sorted(self.dir.glob(f"{self.inner.provider}__{self.inner.model}__*.json")):
+                try:
+                    t = (json.loads(f.read_text(encoding="utf-8")).get("request") or {}).get("tag") or ""
+                except (OSError, ValueError):
+                    continue
+                parts = t.split(":")
+                self._tags.setdefault(t, f)
+                if len(parts) >= 2:
+                    self._tags.setdefault(":".join(parts[:2]) + ":*", f)
+        parts = (tag or "").split(":")
+        return self._tags.get(tag) or (self._tags.get(":".join(parts[:2]) + ":*") if len(parts) >= 2 else None)
 
     def complete(self, req: ModelRequest) -> ModelResponse:
+        import os
+        import time as _t
         fp = req.fingerprint()
         p = self.dir / f"{self.inner.provider}__{self.inner.model}__{fp[:32]}.json"
+        if self.mode == "replay_tag":
+            f = p if p.exists() else self._by_tag(req.tag)
+            if f is None:
+                return ModelResponse("", self.provider, self.model, error=f"no pinned reply for tag {req.tag!r}")
+            r = ModelResponse.from_dict(json.loads(f.read_text(encoding="utf-8")))
+            r.cached = True
+            r.raw = {**(r.raw or {}), "pinned_from": f.name}
+            return r
         if self.mode in ("readwrite", "read") and p.exists():
             d = json.loads(p.read_text(encoding="utf-8"))
             r = ModelResponse.from_dict(d)          # tool calls come back as ToolCall (round 6b)
@@ -68,7 +100,30 @@ class CachedClient(ModelClient):
             return r
         if self.mode == "read":
             return ModelResponse("", self.provider, self.model, error="cache miss in read-only replay mode")
-        r = self.inner.complete(req)
+        lock = p.with_suffix(".lock")
+        if self.mode == "readwrite":                # round 6b: one live call per identical request across jobs
+            try:
+                fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+                os.close(fd)
+            except FileExistsError:
+                t0 = _t.time()
+                while lock.exists() and _t.time() - t0 < self.lock_wait and not p.exists():
+                    _t.sleep(2)
+                if p.exists():
+                    r = ModelResponse.from_dict(json.loads(p.read_text(encoding="utf-8")))
+                    r.cached = True
+                    return r
+                lock = None                         # the other call failed or timed out: call ourselves
+        try:
+            return self._store(req, self.inner.complete(req), fp, p)
+        finally:                                    # the lock goes only after the reply is written
+            if self.mode == "readwrite" and lock is not None:
+                try:
+                    lock.unlink()
+                except OSError:
+                    pass
+
+    def _store(self, req, r, fp, p):
         if r.ok and self.mode in ("readwrite", "write"):
             d = r.to_dict()
             d["request"] = {"tag": req.tag, "system_sha": __import__("hashlib").sha256(req.system.encode()).hexdigest(),

@@ -129,20 +129,23 @@ def text_plan(c, cfg):
     return fn(c, "dl") if fn is not None else None
 
 
-def text_pitch(texts):
+def text_pitch(texts, floor=(None, None)):
     """Pitch rung for multi-line device text (I1 §4.9): (max(160, 40 + 6 + text_w_p90 + 20),
-    140 + 12 x (lines_p90 - 1)), text width under the G3 estimator at DEVICE_FONT_PX, rounded up to the 10 px grid."""
+    140 + 12 x (lines_p90 - 1)), text width under the G3 estimator at DEVICE_FONT_PX, rounded up to the 10 px grid.
+    Round 6b: `floor` = the requested pitch when it is below (PX, PY) (a plan's 'compact' spacing), which then sets
+    the base instead of (160, 140) - round 6 silently drew 'compact' plans at the normal pitch."""
+    fx, fy = PX if floor[0] is None else min(PX, floor[0]), PY if floor[1] is None else min(PY, floor[1])
     texts = [t for t in texts if t]
     if not texts:
-        return PX, PY
+        return fx, fy
     cw, _ = _g3()
     widths = sorted(max(len(s) for s in t.split("\n")) * cw * DEVICE_FONT_PX for t in texts)
     lines = sorted(len(t.split("\n")) for t in texts)
 
     def p90(v):
         return v[min(len(v) - 1, int(math.ceil(0.9 * len(v))) - 1)]
-    px = max(PX, 40 + 6 + p90(widths) + 20)
-    py = PY + 12 * (p90(lines) - 1)
+    px = max(fx, 40 + 6 + p90(widths) + 20)
+    py = fy + 12 * (p90(lines) - 1)
     return int(math.ceil(px / G) * G), int(math.ceil(py / G) * G)
 
 
@@ -391,7 +394,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     on_pins = _bulk_on_pins(c) if cfg.bulk_rule == "implied_bulk" else None
     texts = {d.name: _device_text(d, c, cfg, plan) for d in c.devices if d.pins}
     if cfg.text_policy == "dl":                     # pitch rung: the base pitch fits the device text (I1 §4.9)
-        tpx, tpy = text_pitch(texts.values())
+        tpx, tpy = text_pitch(texts.values(), floor=(px_, py_))
         px_, py_ = max(px_, tpx), max(py_, tpy)
         sch.meta["text_pitch"] = (tpx, tpy)
 
@@ -444,6 +447,16 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             xs_other = [sch.insts[f"dev_{o.name}"].x for o in drawn if o.name != d.name and d.pins[roles_[0]] in o.pins.values()]
             if xs_other and sum(xs_other) / len(xs_other) > inst.x + inst.sym.w / 2:
                 inst.flipH = True
+
+    # round 6b: a plan's 'left' net of a horizontal device wins over the heuristic above
+    by_name = {d.name: d for d in drawn}
+    for dn, net in (getattr(pl, "left", None) or {}).items():
+        inst = sch.insts.get(f"dev_{dn}")
+        if inst is None or dn not in by_name or not inst.sym.name.endswith(("_h", "_h_k", "_h_plus")):
+            continue
+        at0 = [sr for sr, (x, _y) in inst.sym.pins.items() if x == 0]
+        if at0:
+            inst.flipH = by_name[dn].pins.get(inst.pin_map.get(at0[0], at0[0])) != net
 
     if cfg.profile == "r3" and getattr(rep, "compact", False):
         _compact_columns(sch, pl, px_)
@@ -856,14 +869,16 @@ def _compact_columns(sch, pl, px):
         if lb:
             x0, x1 = min(x0, lb[0]), max(x1, lb[2])
         L[k], R[k], occ[k] = max(L[k], old_xc[k] - x0), max(R[k], x1 - old_xc[k]), True
-    ch = max(40, px - 100)                         # one wire channel between two device columns (px 160 -> 60)
+    ch = max(20, px - 140)                         # wire room between two device columns (px 160 -> 20)
     gap = []
     for k in range(ncol - 1):
         if occ[k] and occ[k + 1]:
             d = R[k] + ch + L[k + 1]
         else:                                      # an empty plan column: a routing channel, not a device slot
-            d = (R[k] if occ[k] else 0) + 0.75 * ch + (L[k + 1] if occ[k + 1] else 0)
-        gap.append(max(60, math.ceil(d / G) * G))
+            d = (R[k] if occ[k] else 0) + max(40, ch) + (L[k + 1] if occ[k + 1] else 0)
+        # compaction only ever narrows a gap: the uniform pitch is what routes today (dev: extents + a channel
+        # were wider than the pitch for MOS columns with text on both sides)
+        gap.append(min(px, max(60, math.ceil(d / G) * G)))
     pairs = []
     for a, b in list(getattr(pl, "sym_pairs", None) or []) + list(getattr(pl, "symmetry_enforced", None) or []):
         if a in pl.col and b in pl.col and pl.row.get(a) == pl.row.get(b) and pl.col[a] != pl.col[b]:

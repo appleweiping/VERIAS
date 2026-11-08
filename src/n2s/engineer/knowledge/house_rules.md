@@ -112,10 +112,12 @@ No test-set drawing was used to write them.
 - R8.4 A MOS transistor used as a clocked switch is drawn as a switch glyph (`"symbol": "switch"`). This applies when
   its gate is a clock or phase net and its channel joins two signal or common-mode nodes. Its phase name is the
   label at its gate.
-- R8.5 A circuit of several functional blocks (roughly 20 devices or more) is TILED in two dimensions, the way the
-  designer's figure groups it: blocks stacked or side by side (e.g. the second stage above the first, the bias /
-  control amplifier below the core it biases), each block compact, the whole drawing roughly as tall as it is wide.
-  Never string all blocks along one row of columns: that gives a very wide, sparse drawing with long wires.
+- R8.5 Keep each functional block TOGETHER in one compact region (its devices in neighbouring columns and rows;
+  never one block split across the drawing), and arrange the blocks the way the circuit reads: stages left to right
+  in signal order; a bias / start-up / control block beside or below the core it serves (dev drawings: a bandgap
+  reads core | start-up | error amplifier from left to right; a three-stage comparator stacks its stages vertically).
+  Keep the drawing's aspect ratio moderate (not much beyond 2.5:1): many blocks on one long row of columns, with
+  their devices interleaved, give a very wide, sparse drawing with long wires.
 
 ## Lessons from earlier reviews (c)
 

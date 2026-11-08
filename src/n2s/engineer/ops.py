@@ -28,7 +28,8 @@ PLAN_OPS = {
              "free or inside the group",
     "gate": "side a transistor's gate/base faces: {op, device, side: left|right}",
     "orient": "two-terminal device or switch-drawn MOS: {op, device, orient: v|h}",
-    "up": "the net drawn at the top terminal of a device: {op, device, net}",
+    "up": "the net drawn at the top terminal of a vertical device: {op, device, net}",
+    "left": "the net at the LEFT end of a horizontal two-terminal device or horizontal switch: {op, device, net}",
     "switch": "draw a MOS as a switch glyph or back as a transistor: {op, device, on: true|false}",
     "label": "draw a net as name labels at every pin: {op, net}",
     "wire": "draw a labelled net as a wire again: {op, net}",
@@ -148,14 +149,19 @@ def apply_plan_ops(plan: dict, ops, c):
                 if kind.get(d.lower()) in ("nmos", "pmos") and p["devices"][d].get("symbol") != "switch":
                     raise ValueError(f"{d} is drawn as a transistor; only switch-drawn MOS can be oriented")
                 p["devices"][d]["orient"] = ori
-            elif k == "up":
+            elif k in ("up", "left"):
                 d, n = dev(o.get("device")), net(o.get("net"))
                 if d is None or n is None:
-                    raise ValueError("up needs a known device and net")
+                    raise ValueError(f"{k} needs a known device and net")
+                horiz = p["devices"][d].get("orient") == "h"
+                if k == "up" and horiz:
+                    raise ValueError(f"{d} is horizontal: use left (the net at its left end)")
+                if k == "left" and not horiz:
+                    raise ValueError(f"{d} is vertical: use up (the net at its top)")
                 cd = next(x for x in c.devices if x.name.lower() == d.lower())
                 if n not in cd.pins.values():
                     raise ValueError(f"{n} is not a terminal net of {d}")
-                p["devices"][d]["up"] = n
+                p["devices"][d][k] = n
             elif k == "switch":
                 d = dev(o.get("device"))
                 if d is None or kind.get(d.lower()) not in ("nmos", "pmos"):
