@@ -582,10 +582,34 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         return rs.text_of.get(net) if rs.mode == "railspec" else None
 
     # rails: a local power symbol per rail pin, along the pin's escape direction
+    # round 6b (bulk audit, i2n_007 M16: a MOS capacitor with drain and source on ground had its drain wire climb to a
+    # ground glyph above-right of the device): a rail pin facing away from its glyph (ground pin escaping up, supply
+    # pin escaping down) joins the glyph of the same device's other pin on that rail - one glyph, a D-S strap. The
+    # sibling glyph then stands on a stub of >= RAIL_JOIN_STUB, so the strap can T-join the stub (pin and glyph cells
+    # join only along their escape); without such a stub the inverted pin gets its own glyph as before.
+    sib = {}                                # (device inst id, rail net) -> sibling terminal (its glyph is shared)
+    join_key = {}                           # (device inst id, rail net) -> routing key of the sibling's glyph
+    if r3 and getattr(rep, "rail_pin_join", False) and not rail_labels and rep.rails != "free":
+        inv = [(t, net) for t, net in rail_jobs if _rail_inverted(rs.glyph_of[net], t)]
+        want = {(t.owner[1], net) for t, net in inv}
+        for t, net in rail_jobs:
+            k_ = (t.owner[1], net)
+            if k_ in want and not _rail_inverted(rs.glyph_of[net], t):
+                facing = t.escape == ("U" if rs.glyph_of[net] == "vdd" else "D")
+                if k_ not in sib or (facing and sib[k_].escape != t.escape):
+                    sib[k_] = t
+        if sib:                             # inverted pins after every other rail pin (their sibling goes first)
+            rail_jobs = [j for j in rail_jobs if not _rail_inverted(rs.glyph_of[j[1]], j[0])] + \
+                [j for j in rail_jobs if _rail_inverted(rs.glyph_of[j[1]], j[0])]
     nid = 0
     for t, net in rail_jobs:
         nid += 1
         sym = LIB[rs.glyph_of[net]]
+        k_ = (t.owner[1], net)
+        if k_ in join_key and _rail_inverted(rs.glyph_of[net], t):
+            terms[join_key[k_]].append(t)
+            sch.meta.setdefault("rail_pin_joined", []).append(sch.insts[t.owner[1]].dev)
+            continue
         if rail_labels:
             lab = _place_label(sch, t, net, blocked, avoid(net))
             if lab is not None:
@@ -593,9 +617,14 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
                 continue
         # 1) rail symbol on a straight stub, 2) rail-name label at the pin, 3) rail symbol nearby, 4) wire
         placed = None
+        joinable = False
         if rep.rails != "free":
-            placed = _place_rail(sch, t, sym, net, nid, blocked, rails, avoid(net), ring=False, named=rail_labels,
-                                 text=rail_text(net))
+            if sib.get(k_) is t:
+                placed = _place_rail(sch, t, sym, net, nid, blocked, rails, avoid(net), ring=False,
+                                     named=rail_labels, text=rail_text(net), min_dist=RAIL_JOIN_STUB)
+                joinable = placed is not None
+            placed = placed or _place_rail(sch, t, sym, net, nid, blocked, rails, avoid(net), ring=False,
+                                           named=rail_labels, text=rail_text(net))
             if placed is None and getattr(rep, "rail_glyph_first", False) and \
                     _textless_rail(sym, net, rails, rail_labels, rail_text(net)):
                 # round 6b: a ground drawn by text-less glyphs takes a glyph nearby before a '0' name label - the
@@ -617,6 +646,8 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         rinst, rterm = placed
         rterm.net = k_rail(net, nid)
         terms.setdefault(k_rail(net, nid), []).extend([t, rterm])
+        if joinable:
+            join_key[k_] = k_rail(net, nid)
 
     # routed rails: one labelled glyph per rail net, routed as an ordinary multi-pin net (I5 §5.4.6)
     if rep.rails == "routed":
@@ -1377,10 +1408,18 @@ def _textless_rail(sym, net, rails, named, text) -> bool:
     return sym.name == "gnd" and not named and len(rails["gnd"]) <= 1 and is_ground_by_name(net)
 
 
+RAIL_JOIN_STUB = 30        # round 6b: stub (units) of a glyph that an inverted sibling rail pin joins
+
+
+def _rail_inverted(glyph: str, t: Terminal) -> bool:
+    """A rail pin facing away from its glyph: a supply pin escaping down / a ground pin escaping up (_place_rail)."""
+    return (glyph == "vdd" and t.escape == "D") or (glyph == "gnd" and t.escape == "U")
+
+
 def _place_rail(sch, t: Terminal, sym: Symbol, net, nid, blocked, rails, avoid, ring=True, named=False, text=None,
-                stub=True):
+                stub=True, min_dist=0):
     """Local rail glyph for terminal t. text=None: the round-2 text rule; else the railspec text (may be '').
-    stub=False skips the straight-stub positions (representation 'free')."""
+    stub=False skips the straight-stub positions (representation 'free'); min_dist (round 6b) = shortest stub."""
     px, py = t.cell[0] * G, t.cell[1] * G
     ex, ey = DIRS[t.escape]
     if text is None:
@@ -1393,7 +1432,7 @@ def _place_rail(sch, t: Terminal, sym: Symbol, net, nid, blocked, rails, avoid, 
     # (a vdd pin facing down, e.g. the second terminal of a dummy tied to vdd at both ends) the stub glyph would face
     # away from its pin and the wire would have to wrap around it -> no stub; label at the pin or a glyph nearby
     inverted = (sym.name == "vdd" and t.escape == "D") or (sym.name == "gnd" and t.escape == "U")
-    for dist in ((10, 20, 30, 40, 60) if stub and not inverted else ()):
+    for dist in (tuple(x for x in (10, 20, 30, 40, 60) if x >= min_dist) if stub and not inverted else ()):
         sx, sy = px + ex * dist, py + ey * dist          # where the stub ends
         if sym.name == "vdd":
             x0, y0 = sx - 10, sy - 20 - (0 if t.escape == "U" else 10)

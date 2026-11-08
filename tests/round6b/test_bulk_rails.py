@@ -286,3 +286,35 @@ def test_bulk_wire_turns_off_the_gate_line(tmp_path):
     d0 = off._draw_variant(_plan(off, BEXIT_PLAN), True, False)
     assert d0.verified
     assert max(_bulk_runs(d0.sch).values()) > 20                 # the round-6 router ran it along the gate row
+
+
+# ------------------------------------------------------------------------------------------------ 6 inverted rail pin
+MOSCAP = ["VDD IN OUT", "R1 VDD OUT resistor", "M1 OUT IN 0 0 nmos4", "M2 0 OUT 0 0 nmos4"]   # ground = node 0
+MOSCAP_PLAN = {"devices": {"R1": {"col": 0, "row": 0}, "M1": {"col": 0, "row": 1, "gate": "left"},
+                           "M2": {"col": 1, "row": 1, "gate": "left"}}, "ports": {"IN": "left", "OUT": "right"}}
+
+
+def test_inverted_rail_pin_joins_its_siblings_glyph(tmp_path):
+    """i2n_007 M16 (a MOS capacitor, d = s = b = ground): the drain pin faces up, away from a ground glyph, and took a
+    glyph of its own above-right of the device. Now it is strapped to the source's ground stub (one glyph); the
+    sibling's glyph stands on a stub of >= 3 cells so the strap can T-join it."""
+    from n2s.realize import RAIL_JOIN_STUB
+    deck = _deck(tmp_path, "mc", MOSCAP)
+    eng = _engine(deck, "mc")
+    d = eng._draw_variant(_plan(eng, MOSCAP_PLAN), True, False)
+    assert d.verified and d.rung < 100
+    assert d.sch.meta.get("rail_pin_joined") == ["M2"]
+    gnd = [i for i in d.sch.insts.values() if i.role == "gnd"]
+
+    def ground_marks(s):                    # ground glyphs + ground-name labels
+        return sum(i.role == "gnd" or (i.role == "netlabel" and i.net == "0") for i in s.insts.values())
+    off = _engine(deck, "mc", rail_pin_join=False)
+    d0 = off._draw_variant(_plan(off, MOSCAP_PLAN), True, False)
+    assert d0.verified and not d0.sch.meta.get("rail_pin_joined")
+    assert ground_marks(d.sch) == ground_marks(d0.sch) - 1
+    m2 = d.sch.insts["dev_M2"]
+    src = m2.pin_xy(next(sr for sr, r in m2.pin_map.items() if r == "s"))
+    below = [i for i in gnd if abs(i.pin_xy("t")[0] - src[0]) < 1e-6 and i.pin_xy("t")[1] > src[1]]
+    assert below and below[0].pin_xy("t")[1] - src[1] >= RAIL_JOIN_STUB      # the source's glyph on a long stub
+    assert not any(i.pin_xy("t")[1] < m2.pin_xy(next(sr for sr, r in m2.pin_map.items() if r == "d"))[1]
+                   for i in gnd if abs(i.pin_xy("t")[0] - src[0]) < 60)     # no ground glyph above the drain
