@@ -383,6 +383,7 @@ def _pinned_net_mapping(src, ren) -> dict | None:
     from networkx.algorithms import isomorphism as iso
 
     from .graph import _role_label
+    from .railspec import implicit_pin
 
     def graph(c):
         g = nx.Graph()
@@ -392,6 +393,8 @@ def _pinned_net_mapping(src, ren) -> dict | None:
             dnode = ("D", _fold(d.name))
             g.add_node(dnode, label=("D", d.kind, _fold(d.name)))
             for role, net in d.pins.items():
+                if implicit_pin(d, role, getattr(c, "interface", None)):    # the default BJT substrate (node 0)
+                    continue
                 nn = ("N", net)
                 if nn not in g:
                     g.add_node(nn, label=("N",))
@@ -852,6 +855,7 @@ def _name_pinned_verdict(src, ren, sch, issues, attrs: bool = True) -> bool:
 
     from . import semantics as S
     from .graph import _role_label
+    from .railspec import implicit_pin
     ok = True
     sn = {_fold(d.name): d for d in src.devices}
     dn = {}
@@ -887,6 +891,8 @@ def _name_pinned_verdict(src, ren, sch, issues, attrs: bool = True) -> bool:
             dnode = ("D", _fold(d.name))
             g.add_node(dnode, label=("D", d.kind, _fold(d.name)))
             for role, net in d.pins.items():
+                if implicit_pin(d, role, getattr(c, "interface", None)):    # the default BJT substrate (node 0)
+                    continue
                 nn = ("N", net)
                 if nn not in g:
                     g.add_node(nn, label=("N",))

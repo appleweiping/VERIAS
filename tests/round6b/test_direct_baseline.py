@@ -119,8 +119,8 @@ def test_library_draws_every_device_with_all_its_terminals(deck):
         assert "p0 (inn) = net3, p1 (inp) = net2, p2 (out) = net7" in text
         assert names["X1"].kind == "blackbox"
     else:
-        assert all(lib.usable[q] == ["npn4"] for q in ("Q0", "Q1")) and "s=(20,60)" in text
-        assert "npn:" not in text.replace("npn4:", "")            # the 3-terminal BJT draws no device here
+        # round 6b: a substrate on node 0 is the SPICE default, so the 3-terminal BJT the engine draws is offered too
+        assert all(lib.usable[q] == ["npn", "npn4"] for q in ("Q0", "Q1")) and "s=(20,60)" in text
 
 
 def test_library_of_every_cell_of_a_hierarchical_design():
@@ -155,9 +155,11 @@ def test_scripted_direct_drawing_of_the_rules_draft_drops_nothing(deck):
     placed = [i.dev for i in sch.insts.values() if i.role == "device"]
     assert sorted(placed) == sorted(d.name for d in eng.c.devices if d.pins)   # every device, once
     assert got == want                                          # every terminal where the engine drew it
+    from n2s.railspec import implicit_pin
     for d in eng.c.devices:
-        missing = set(d.pins) - set(got[d.name])
-        assert missing <= ({"b"} if d.kind in ("nmos", "pmos") else set()), (d.name, missing)
+        missing = {r for r in set(d.pins) - set(got[d.name]) if not implicit_pin(d, r, eng.c.interface)}
+        assert missing <= ({"b"} if d.kind in ("nmos", "pmos") else set()), (d.name, missing)   # (implied bulk;
+        #                                                         round 6b: a BJT substrate on node 0 is the default)
     assert len(sch.wires) == len(draft.sch.wires) and not sch.meta.get("dropped")
     if deck == HIER:
         assert next(i for i in sch.insts.values() if i.dev == "xI2").sym.name == "sub_common_centroid_np_4"
@@ -170,14 +172,16 @@ def test_unknown_symbol_and_missing_pins_are_explicit_errors():
     base = {"components": [{"name": "Q0", "symbol": "npn4", "x": 0, "y": 0},
                            {"name": "R0", "symbol": "res_v", "x": 100, "y": 0}]}
     assert len(to_schematic(base, "t", c=eng.c).insts) == 2
-    bad = {"components": base["components"] + [{"name": "Q1", "symbol": "npn", "x": 200, "y": 0},
+    assert len(to_schematic({"components": [{"name": "Q1", "symbol": "npn", "x": 0, "y": 0}]}, "t",
+                            c=eng.c).insts) == 1           # round 6b: substrate on node 0 implied (SPICE default)
+    bad = {"components": base["components"] + [{"name": "Q1", "symbol": "res_v", "x": 200, "y": 0},
                                                 {"name": "R1", "symbol": "resistor", "x": 300, "y": 0},
                                                 {"name": "M9", "symbol": "res_v", "x": 400, "y": 0}]}
     with pytest.raises(DirectDrawingError) as ei:
         _direct_draft(bad, eng.c)                              # the loop's conversion: raises, never drops
     msg = str(ei.value)
     assert "R1: unknown symbol 'resistor'" in msg
-    assert "Q1 (npn; terminals c b e s) cannot be drawn with npn (no pin for s): use npn4" in msg
+    assert "Q1 (npn; terminals c b e s) cannot be drawn with res_v (no pin for c, b, e): use npn / npn4" in msg
     assert "M9: no device of the netlist has this name" in msg
     assert len(ei.value.problems) == 3
     # the round-2 reproduction path (llm_direct.run) keeps skipping, but records what it skipped

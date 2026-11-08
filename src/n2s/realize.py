@@ -190,10 +190,15 @@ def _device_text(d, c, cfg, plan=None) -> str:
 
 
 # ============================================================================================ symbols
-def choose_symbol(dev, info, rails, *, bulk_rule: str = "r2", planned=None, bulk_on_pin=True):
+def choose_symbol(dev, info, rails, *, bulk_rule: str = "r2", planned=None, bulk_on_pin=True, bulk_strap=False,
+                  bjt_sub3=False, iface=None):
     """(symbol, pin_map) of a device. bulk_rule 'r2' = round 2 (3-terminal iff the bulk is the only ground / supply
     rail of its polarity); 'implied_bulk' = I2 §3.6 (three_terminal_ok with the planned rail glyphs and the bulk on a
-    non-bulk pin); 'bulk4' = always 4-terminal."""
+    non-bulk pin); 'bulk4' = always 4-terminal.
+    Round 6b: bulk_strap (implied_bulk only; representation.bulk_strap) - a MOS whose bulk is not implied but is the
+    net drawn at its symbol's source lead gets the body-to-source strap symbol <kind>_bs3 (precedence: implied
+    3-terminal, then the strap, then 4-terminal; a switch glyph keeps its own rule); bjt_sub3 (representation.bjt_sub3)
+    - a BJT whose substrate is node 0, the SPICE default (railspec.default_substrate), is drawn 3-terminal."""
     k = dev.kind
     if k in ("nmos", "pmos"):
         b = dev.pins["b"]
@@ -217,10 +222,14 @@ def choose_symbol(dev, info, rails, *, bulk_rule: str = "r2", planned=None, bulk
         swap = (info is not None and info.upper is not None and dev.pins[top_role] != info.upper
                 and dev.pins["d"] != dev.pins["s"])
         dr, sr = ("s", "d") if swap else ("d", "s")
+        if (bulk_strap and bulk_rule == "implied_bulk" and not implied and sym.name == f"{k}4"
+                and b == dev.pins.get(sr)):         # round 6b: bulk tied to its own source -> strap in the symbol
+            return LIB[f"{k}_bs3"], {"d": dr, "g": "g", "s": sr}
         pm = {"d": dr, "g": "g", "s": sr} if implied else {"d": dr, "g": "g", "s": sr, "b": "b"}
         return sym, pm
     if k in ("npn", "pnp"):
-        if "s" in dev.pins:                       # round 6: substrate pin drawn (4-terminal symbol)
+        from .railspec import default_substrate
+        if "s" in dev.pins and not (bjt_sub3 and default_substrate(dev, iface)):   # round 6: substrate pin drawn
             return LIB[f"{k}4"], {"c": "c", "b": "b", "e": "e", "s": "s"}
         return LIB[k], {"c": "c", "b": "b", "e": "e"}
     if k in ("res", "cap", "ind", "diode"):
@@ -422,6 +431,15 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     plan = text_plan(c, cfg)
     planned = rs.planned(c, rail_labels) if cfg.bulk_rule == "implied_bulk" else None
     on_pins = _bulk_on_pins(c) if cfg.bulk_rule == "implied_bulk" else None
+    r3 = cfg.profile == "r3"
+    strap = r3 and bool(getattr(rep, "bulk_strap", False))         # round 6b bulk / rail switches (config.Repr)
+    sub3 = r3 and bool(getattr(rep, "bjt_sub3", False))
+    if sub3 and planned:
+        # node 0 is a planned rail only when a drawn pin carries it: a default BJT substrate is not drawn, and a
+        # planned '0' that no glyph shows would make the implied bulk of every NMOS ambiguous (ag_378: VSS and 0)
+        from .railspec import implicit_pin
+        carried = {n for d in c.devices for r, n in d.pins.items() if not implicit_pin(d, r, c.interface)}
+        planned = {n: k for n, k in planned.items() if n in carried}
     texts = {d.name: _device_text(d, c, cfg, plan) for d in c.devices if d.pins}
     if cfg.text_policy == "dl":                     # pitch rung: the base pitch fits the device text (I1 §4.9)
         tpx, tpy = text_pitch(texts.values(), floor=(px_, py_))
@@ -437,7 +455,8 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             sym, pm = choose_symbol(d, info, rails)
         else:
             sym, pm = choose_symbol(d, info, rails, bulk_rule=cfg.bulk_rule, planned=planned,
-                                    bulk_on_pin=(d.pins.get("b") in on_pins) if on_pins is not None else True)
+                                    bulk_on_pin=(d.pins.get("b") in on_pins) if on_pins is not None else True,
+                                    bulk_strap=strap, bjt_sub3=sub3, iface=c.interface)
         xc = OX + pl.col[d.name] * px_
         top = OY + pl.row[d.name] * py_
         flipH = bool(pl.flipH.get(d.name, False))

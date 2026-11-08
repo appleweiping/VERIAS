@@ -82,13 +82,17 @@ def net_class(net: str) -> str:
 
 def _topo_graph(c: Circuit, mode: str = "strict") -> nx.Graph:
     """The round-2 `circuit_graph` (strict / nobulk), unchanged."""
+    from .railspec import implicit_pin
     g = nx.Graph()
+    iface = getattr(c, "interface", None)
     for d in c.devices:
         dn = ("D", d.name)
         kind = d.kind if d.kind != "subckt" else f"sub:{d.model.lower()}"
         g.add_node(dn, label=kind, bip=0)
         for role, net in d.pins.items():
             if mode == "nobulk" and d.kind in ("nmos", "pmos") and role == "b":
+                continue
+            if implicit_pin(d, role, iface):      # round 6b: a BJT substrate on node 0 is the SPICE default
                 continue
             nn = ("N", net)
             if nn not in g:
@@ -406,9 +410,11 @@ def _build_side(c, *, key_of, net_label, bulk: bool, attrs: bool, named: bool, d
     """Labelled bipartite structure of `c`. key_of(device) -> device key (canonical reference name when name-pinned);
     net_label(net) -> 'net:<anchor>' | 'net'. attrs=False is the bound level (kind labels, round-2 roles, no
     relations); attrs=True the full level (signatures, oriented roles, pin records, pseudo-nets)."""
+    from .railspec import implicit_pin
     S = _sem() if attrs else None
     side = _Side()
     lookup = {}
+    iface = getattr(c, "interface", None)
     for d in c.devices:
         lookup.setdefault(canon_name(d.name, dialect), key_of(d))
     for d in c.devices:                  # a drawn reference may name its target by the reference name (bound key)
@@ -446,6 +452,8 @@ def _build_side(c, *, key_of, net_label, bulk: bool, attrs: bool, named: bool, d
         e, r = roles.setdefault(dk, {}), rawr.setdefault(dk, {})
         for role, net in d.pins.items():
             if not bulk and d.kind in _MOS and role == "b":
+                continue
+            if implicit_pin(d, role, iface):      # round 6b: a BJT substrate on node 0 is the SPICE default
                 continue
             nk = ("N", net)
             if nk not in side.nlab:

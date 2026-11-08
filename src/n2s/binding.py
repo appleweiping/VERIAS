@@ -49,6 +49,7 @@ import xml.etree.ElementTree as _XET  # building / serializing our own normalize
 
 from . import names as _nm
 from . import railspec
+from .symbols import SOURCE_BULK_SUFFIXES
 from .verdict import Issue, Verdict, VerifyPolicy, issues_field, make_issue  # noqa: F401  (re-exported API)
 
 LOW, HIGH = "low", "high"
@@ -676,8 +677,14 @@ def _drawable(d) -> bool:
     return bool(d.pins) and d.kind != "coupling"
 
 
-def _ref_devices(ref):
-    return [d for d in ref.devices if _drawable(d)]
+def _ref_devices(ref, raw: bool = False):
+    """Drawable reference devices in the comparison form: a BJT substrate on node 0 (the SPICE default substrate,
+    railspec.default_substrate) is dropped, as on the drawn side. raw=True: the devices as parsed."""
+    devs = [d for d in ref.devices if _drawable(d)]
+    if raw:
+        return devs
+    iface = getattr(ref, "interface", None)
+    return [railspec.canon_substrate(d, iface) for d in devs]
 
 
 def _ref_nets(devs):
@@ -723,6 +730,7 @@ def _drawn_devices(view, uf, nets, policy, dialect):
     """The drawn devices (netlist.Device with drawn net ids '#k'), ename {net id: visible name}, issues and counts."""
     from .netlist import PIN_ROLES, Circuit, Device
     ids = {n.root: n.id for n in nets}
+    node_name = {n.id: n.name for n in nets}            # drawn net id -> comparison key of its visible name
     drawn_rails = {}
     for n in nets:
         if n.name and (n.glyphs.get("gnd") or n.glyphs.get("vneg") or n.glyphs.get("vdd")):
@@ -751,8 +759,8 @@ def _drawn_devices(view, uf, nets, policy, dialect):
             cnt["grammar"] += 1
         pins_d = {role: ids[uf.find(("pin", it.id, role))] for role in inst.sym.pins}
         if kind in MOS and "b" not in pins_d:
-            if sname.endswith("_lt3"):
-                pins_d["b"] = pins_d.get("s")          # LTspice 3-terminal shape: bulk = source (shape semantics)
+            if sname.endswith(SOURCE_BULK_SUFFIXES):   # LTspice 3-terminal shape / round-6b body-source strap:
+                pins_d["b"] = pins_d.get("s")          # bulk = source (shape semantics)
             else:
                 ib = implied_bulk(kind, drawn_rails)
                 if ib is not None:
@@ -775,8 +783,8 @@ def _drawn_devices(view, uf, nets, policy, dialect):
                 continue
             sub = pins_d.get("s") if kind in ("npn", "pnp") else None
             pins_d = {r: pins_d[r] for r in order}
-            if sub is not None:                     # round 6: 4-terminal BJT symbol (substrate pin), as in extract
-                pins_d["s"] = sub
+            if sub is not None and node_name.get(sub) != "0":    # round 6: 4-terminal BJT symbol (substrate pin), as
+                pins_d["s"] = sub                   # in extract; on node 0 the SPICE default (dropped, as in the reference)
         out.append(Device(name=devname, kind=kind, pins=pins_d, model=model, params={"inst": it.id}))
     ename = {n.id: n.name for n in nets}
     return Circuit(name="drawn", devices=out), ename, issues, cnt
@@ -1102,8 +1110,8 @@ def verify_file(ref, file_or_sch, policy: VerifyPolicy | None = None) -> Verdict
     ref_devs = _ref_devices(ref)
     ref_nets = _ref_nets(ref_devs)
     ref_keys = {}
-    for n in ref_nets:
-        ref_keys.setdefault(keyfn(n), n)
+    for n in ref_nets + [x for x in _ref_nets(_ref_devices(ref, raw=True)) if x not in ref_nets]:
+        ref_keys.setdefault(keyfn(n), n)        # (a default BJT substrate's node 0 stays a known name)
     for p in getattr(iface, "ports", None) or []:
         ref_keys.setdefault(keyfn(p.name), p.name)
     oriented_names = {_nm.canon(d.name, dialect) for d in ref_devs if _oriented(d)}

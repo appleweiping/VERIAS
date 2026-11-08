@@ -8,7 +8,9 @@ xschem objects that look like the engine drawing and netlist exactly like the so
     same graphics and pin offsets, pins named by the ENGINE symbol role, origin at the symbol's top-left corner;
     instances therefore use rot=0 and flip=flipH only, so text is never upside down;
   * 3-terminal MOS symbols carry the implied bulk as the netlisted attribute `body` (format `@body`), as designers
-    draw them; 4-terminal symbols keep a drawn bulk pin;
+    draw them; 4-terminal symbols keep a drawn bulk pin; the body-source strap symbols (`*_bs3`, round 6b) netlist
+    the bulk as their own source pin (`@@s`); a 3-terminal BJT whose source names the default substrate 0 netlists
+    that 0 (`@n2s_sub`), so the netlist line is the source statement;
   * the instance format lists the pins in the DEVICE's netlist order through `@@<symbol role>` (the engine's pin_map),
     so a mirrored or pin-swapped passive netlists exactly as the source statement;
   * device text = the engine's visible text lines (name on @name, the rest on @n2s_t1..3) at the engine's text side;
@@ -28,6 +30,7 @@ from dataclasses import dataclass, field
 from ..eda import names as N
 from ..eda.xschem import (XSCHEM_HEADER, _attr_name, _desired_params, _model_text, _n, _props, _raw_params,
                           _value_text, SYMBOL_TYPE)
+from .. import railspec
 from ..symbols import LIB
 
 TEXT_SIZE = 0.24          # device text lines (xschem text scale; ~12 px like the engine's DEVICE_FONT_PX)
@@ -325,6 +328,7 @@ class HouseWriter:
         for canon, spelled in (getattr(c, "port_spelling", None) or {}).items():   # interface as written ('gnd')
             self.nm.net[canon] = N.emit_name(spelled, "xschem")
         self.devs = {d.name: d for d in c.devices}
+        self.iface = getattr(c, "interface", None)
         self.doc = XDoc(cell=cell or re.sub(r"[^A-Za-z0-9_]", "_", str(c.name or sch.name or "cell")) or "cell")
         self.k = 0
         self.labels = set()
@@ -432,6 +436,12 @@ class HouseWriter:
         for role in dev.pins:
             if role in inv:
                 head.append(f"@@{inv[role]}")
+            elif role == "b" and kind in ("nmos", "pmos") and sym.name.endswith("_bs3") and "s" in sym.pins:
+                head.append("@@s")                # round 6b: body strapped to the source lead inside the symbol -
+                #                                   the bulk IS the net at the symbol's source pin (exact by construction)
+            elif role == "s" and kind in ("npn", "pnp") and railspec.default_substrate(dev, self.iface):
+                head.append("@n2s_sub")           # round 6b: a 3-terminal BJT whose source statement names the default
+                props["n2s_sub"] = self.net(dev.pins["s"])     # substrate 0: netlisted as written
             elif role == "b" and kind in ("nmos", "pmos"):
                 head.append("@body")
                 props["body"] = self.net(dev.pins["b"])

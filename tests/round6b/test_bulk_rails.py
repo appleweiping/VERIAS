@@ -1,0 +1,154 @@
+"""Round-6b bulk and rail clutter (bulk audit): body-to-source strap symbols, the model token stated once by the legend,
+bulk-only nets named at their pins, the router's bulk exit, BJT substrates on node 0, inverted rail pins joined to their
+sibling's glyph, and the checker findings that see these defects.
+
+Every new realization behaviour has a switch in n2s.config.Repr (default True); each test also draws the round-6
+form with the switch off, and every drawing must pass the engine certificate (xschem + Netgen where installed).
+
+Run: source scripts/env_local.sh && python -m pytest tests/round6b/test_bulk_rails.py -q
+"""
+from __future__ import annotations
+
+import dataclasses
+import shutil
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+HAS_XSCHEM = shutil.which("xschem") is not None
+
+
+def _deck(tmp_path, name, body):
+    p = tmp_path / f"{name}.sp"
+    p.write_text(f".subckt {name} {body[0]}\n" + "\n".join(body[1:]) + f"\n.ends {name}\n.end\n", encoding="utf-8")
+    return p
+
+
+def _engine(deck, cid, **off):
+    from n2s.engineer.engine import Engine
+    eng = Engine(deck, cid)
+    if off:
+        eng.cfg = dataclasses.replace(eng.cfg, **off)
+    return eng
+
+
+def _plan(eng, raw):
+    from n2s.engineer.plan import validate
+    return validate(raw, eng.c, rails=eng.rails, source="saved")
+
+
+def _syms(d):
+    return {i.dev: i.sym.name for i in d.sch.insts.values() if i.role == "device"}
+
+
+# ------------------------------------------------------------------------------------------------ 1 strap symbol
+STRAP = ["VDD VSS IN BIAS OUT", "M3 OUT OUT VDD VDD pmos4", "M1 OUT IN n1 n1 nmos4", "M2 n1 BIAS VSS VSS nmos4"]
+STRAP_PLAN = {"devices": {"M3": {"col": 0, "row": 0}, "M1": {"col": 0, "row": 1, "gate": "left"},
+                          "M2": {"col": 0, "row": 2}}, "ports": {"IN": "left", "BIAS": "left", "OUT": "right"}}
+
+
+def test_source_tied_bulk_is_drawn_as_a_strap_symbol(tmp_path):
+    """ag_1049 / ag_642: a bulk tied to its own (non-rail) source was a 4-terminal pin routed as a net, which ran along
+    the gate row and joined the facing bulk of the mirrored twin. Now the body is strapped to the source inside the
+    symbol (nmos_bs3 / pmos_bs3); the certificate reads the bulk as the net at the symbol's source pin."""
+    deck = _deck(tmp_path, "bs", STRAP)
+    eng = _engine(deck, "bs")
+    d = eng._draw_variant(_plan(eng, STRAP_PLAN), True, False)
+    assert d.verified and d.rung < 100
+    assert _syms(d)["M1"] == "nmos_bs3"
+    assert _syms(d)["M2"] == "nmos3" and _syms(d)["M3"] == "pmos3"
+    m1 = d.sch.insts["dev_M1"]
+    assert "b" not in m1.pin_map and set(m1.sym.pins) == {"d", "g", "s"}
+    off = _engine(deck, "bs", bulk_strap=False)
+    d0 = off._draw_variant(_plan(off, STRAP_PLAN), True, False)
+    assert d0.verified and _syms(d0)["M1"] == "nmos4"
+
+
+def test_strap_symbol_reads_back_with_bulk_equal_source():
+    """Shape semantics shared with the LTspice '_lt3' shapes: extract and binding take the bulk from the source pin."""
+    from n2s.binding import shape_kind
+    from n2s.extract import SYM_KIND
+    from n2s.symbols import LIB, SOURCE_BULK_SUFFIXES
+    for k in ("nmos", "pmos"):
+        s = LIB[f"{k}_bs3"]
+        assert SYM_KIND[s.name] == k and shape_kind(s.name) == k
+        assert s.name.endswith(SOURCE_BULK_SUFFIXES) and set(s.pins) == {"d", "g", "s"}
+        assert s.pins == LIB[f"{k}3"].pins
+
+
+@pytest.mark.skipif(not HAS_XSCHEM, reason="xschem not installed")
+def test_strap_symbol_netlists_the_source_as_bulk(tmp_path):
+    """House writer: the strap symbol netlists its bulk as '@@s' (exact by construction); xschem + Netgen agree."""
+    from n2s.engineer.session import Session
+    deck = _deck(tmp_path, "bs", STRAP)
+    eng = _engine(deck, "bs")
+    s = Session(deck, tmp_path / "s", "bs", "test", engine=eng)
+    p = _plan(eng, STRAP_PLAN)
+    d = s.draw_plan(p)
+    v = s.from_draft(d, "plan", plan=p)
+    assert v.electrical_ok, v.lvs.get("summary")
+    net = (v.dir / "xschem_netlist.spice").read_text().lower().split("\n")
+    m1 = next(ln.split() for ln in net if ln.startswith("m1 "))
+    assert m1[3] == m1[4]                                   # bulk = source in the netlist line
+
+
+# ------------------------------------------------------------------------------------------------ 5 BJT substrate 0
+BJT = ROOT / "data/r6_bench/ag_378/input.sp"
+BJT_PLAN = {"devices": {"M9": {"col": 0, "row": 0}, "M8": {"col": 1, "row": 0}, "M7": {"col": 2, "row": 0},
+                        "M6": {"col": 3, "row": 0}, "M5": {"col": 0, "row": 1}, "M3": {"col": 1, "row": 1},
+                        "Q1": {"col": 2, "row": 1}, "R1": {"col": 3, "row": 1}, "R0": {"col": 2, "row": 2},
+                        "Q0": {"col": 3, "row": 2}, "R2": {"col": 4, "row": 1}}}
+
+
+def test_canonical_substrate_rule_on_both_sides():
+    """'Q0 c b e 0 npn' and 'Q0 c b e npn' are one device (SPICE default substrate): the comparisons drop a node-0
+    substrate on both sides; a substrate on another net stays a pin."""
+    from n2s.graph import equivalent
+    from n2s.netlist import Circuit, Device
+    from n2s.railspec import canon_substrate, default_substrate
+    q4 = Device(name="Q0", kind="npn", pins={"c": "a", "b": "b", "e": "VSS", "s": "0"})
+    q3 = Device(name="Q0", kind="npn", pins={"c": "a", "b": "b", "e": "VSS"})
+    qx = Device(name="Q0", kind="npn", pins={"c": "a", "b": "b", "e": "VSS", "s": "sub"})
+    r = Device(name="R1", kind="res", pins={"p": "a", "n": "b"})
+    assert default_substrate(q4) and not default_substrate(q3) and not default_substrate(qx)
+    assert "s" not in canon_substrate(q4).pins and "s" in q4.pins          # a copy; the reference is not modified
+    assert equivalent(Circuit("x", [q4, r]), Circuit("y", [q3, r]), "strict")
+    assert not equivalent(Circuit("x", [qx, r]), Circuit("y", [q3, r]), "strict")
+
+
+def test_bjt_on_node0_is_three_terminal_and_frees_the_nmos_bulk():
+    """ag_378: 'Q0 VSS VSS net028 0 pnp' was drawn 4-terminal with a text-less '0' ground beside the named VSS grounds,
+    and the planned '0' rail made every NMOS bulk ambiguous (4-terminal with VSS stubs). Now the BJTs are 3-terminal,
+    node 0 is not planned (no drawn pin carries it) and M3/M5 imply their VSS bulk. Both forms are certified."""
+    eng = _engine(BJT, "ag_378")
+    d = eng._draw_variant(_plan(eng, BJT_PLAN), True, False)
+    assert d.verified and d.rung < 100
+    s = _syms(d)
+    assert s["Q0"] == "pnp" and s["Q1"] == "pnp"
+    assert s["M3"] == "nmos3" and s["M5"] == "nmos3"
+    assert not any(i.role == "gnd" and (i.net or "") == "0" for i in d.sch.insts.values())
+    assert any(d_.pins.get("s") == "0" for d_ in eng.c.devices if d_.kind == "pnp")      # reference untouched
+    off = _engine(BJT, "ag_378", bjt_sub3=False)
+    d0 = off._draw_variant(_plan(off, BJT_PLAN), True, False)
+    assert d0.verified and _syms(d0)["Q0"] == "pnp4" and _syms(d0)["M3"] == "nmos4"
+
+
+@pytest.mark.skipif(not HAS_XSCHEM, reason="xschem not installed")
+def test_three_terminal_bjt_netlists_its_substrate_as_written(tmp_path):
+    """House writer: the 3-terminal BJT netlists the source's '0' (@n2s_sub), so the xschem line is the source statement;
+    re-checked against a freshly parsed, unmodified reference."""
+    from n2s.engineer.loader import load_deck
+    from n2s.engineer.session import Session
+    from n2s.xs.verify import check
+    eng = _engine(BJT, "ag_378")
+    s = Session(BJT, tmp_path / "s", "ag_378", "test", engine=eng)
+    p = _plan(eng, BJT_PLAN)
+    d = s.draw_plan(p)
+    v = s.from_draft(d, "plan", plan=p)
+    assert v.electrical_ok, v.lvs.get("summary")
+    lines = [ln.split() for ln in (v.dir / "xschem_netlist.spice").read_text().splitlines() if ln[:1] in "Qq"]
+    assert sorted(ln[:3] + ln[4:6] for ln in lines) == [["Q0", "VSS", "VSS", "0", "pnp"],
+                                                        ["Q1", "VSS", "VSS", "0", "pnp"]]   # (internal nets renamed)
+    r = check(s.ed, load_deck(BJT)["circuit"], BJT)
+    assert r["ok"], r.get("summary")
