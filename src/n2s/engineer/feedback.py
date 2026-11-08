@@ -32,6 +32,9 @@ def _fidelity_text(f: dict, rules: bool = True) -> str:
                          ", ".join(other))
     if f.get("label_merged"):
         parts.append("planned label nets drawn as ONE wire (their pins are neighbours): " + ", ".join(f["label_merged"]))
+    if f.get("label_policy_wired"):
+        parts.append("planned labels drawn as wires (designer convention: an anonymous internal node is a wire; labels "
+                     "are for clocks, ports and named reference/bias lines): " + ", ".join(f["label_policy_wired"]))
     if f.get("label_pieces"):
         parts.append("label nets wired locally, one label per piece: " +
                      ", ".join(f"{n} ({len(v)} pieces)" for n, v in sorted(f["label_pieces"].items())))

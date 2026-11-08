@@ -230,9 +230,10 @@ def brief(eng, netlist_text: str | None = None, max_netlist_chars: int = 12000) 
             sym = CELL_SYMBOLS.get(cell)
             if sym is not None:
                 side = {}
-                for r, (x, y) in sym.pins.items():
+                for r, (x, y) in sorted(sym.pins.items(), key=lambda kv: (kv[1][1], kv[1][0])):  # top to bottom
                     side.setdefault("left" if x == 0 else "right" if x == sym.w else "top" if y == 0 else "bottom",
-                                    []).append(f"{r}={d.pins.get(r)}")
+                                    []).append(f"{r}={d.pins.get(r)}" + (
+                                        f" ({sym.pin_signs[r]})" if r in (getattr(sym, "pin_signs", None) or {}) else ""))
                 desc = f"{getattr(sym, 'shape', 'box')} symbol {sym.w}x{sym.h}; pins " + \
                     "; ".join(f"{k}: {', '.join(v)}" for k, v in side.items())
             else:

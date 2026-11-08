@@ -38,6 +38,7 @@ class Arm:
     samples: int = 1                  # round 6b: independent first plans (comparable-budget control, no feedback)
     judge: str = ""                   # round 6b: '' | 'image' | 'text' - the model picks among the sample drawings
     exemplars: bool = False           # round 6b: designers' arrangements of dev circuits of the same kind in the request
+    engine: tuple = ()                # round 6b: engine switches of this arm ((ProbeConfig field, value), ...): ablations
 
 
 ARMS = {
@@ -74,6 +75,9 @@ ARMS = {
     # with fewer warnings, -0.64 [-1.23, -0.18] vs its first plan). The method's loop therefore revises whole plans;
     # the edit-operations loop is the ablation 'plan_loop_ops' (operations stay a tool of the CLI / MCP / agents).
     "plan_loop_ops": Arm("plan_loop_ops", start="model", rounds=3, reviewer="model", selection="structure", ops=True),
+    # round 6b ablation of the designer label convention (engine.policy_labels): the plan's labels drawn as asked
+    "plan_loop_nolabelpol": Arm("plan_loop_nolabelpol", start="model", rounds=3, reviewer="model",
+                                selection="structure", engine=(("label_policy", False),)),
     "plan_loop_planonly": Arm("plan_loop_planonly", start="model", rounds=3, reviewer="model", selection="structure"),
     "plan_loop_tcl": Arm("plan_loop_tcl", start="model", rounds=3, reviewer="model", selection="structure", tcl=True,
                          ops=True),
@@ -361,6 +365,9 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
     from .feedback import version_text
     from .workbench import Budget, Workbench
     s = Session(deck, out_dir, cid, a.name, seed=seed, engine=engine, workdir=workdir, c_ref=c_ref, cell=cell)
+    if a.engine:                                  # arm-level engine switches (ablations); recorded in the session
+        s.eng.cfg = replace(s.eng.cfg, **dict(a.engine))
+        s.events.append({"engine_switches": dict(a.engine)})
     # round 6b: every step goes through the workbench - the same tools, feedback and delivery rule as the agent
     # drivers and the command line; the fixed driver counts its own rounds, so the workbench budget is open
     wb = Workbench(s, Budget.open(), rules=a.rules, image=a.image, tcl=a.tcl)

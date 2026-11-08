@@ -106,9 +106,11 @@ No test-set drawing was used to write them.
   are drawn as name labels at each gate they drive.
 - R6.2 A bias net shared by the devices of one block is a wire (a short gate bar on the axis, the diode-to-mirror
   wire). Only its connection to ANOTHER block may be a label. The engine wires the pins of a labelled net that sit on
-  one device or in neighbouring slots and puts ONE label on each wired piece. A mirror / bias line (a net with a
-  diode-connected device on it) that must travel far, or would wrap around devices that face one way, may be
-  labelled; it is not a forward signal net.
+  one device or in neighbouring slots and puts ONE label on each wired piece. Designers label by NAME: clock / phase
+  nets (R6.1), a port that feeds two separated halves, and a named reference or bias line (vref2, vb1, vbiasn) that
+  must travel far. An anonymous internal node (net4, net90, n12) is drawn as a wire even when it is long or crosses
+  another wire - the designers' drawings never label one, and the engine wires it (a net the router cannot complete
+  is still labelled and reported).
 - R6.3 Nets of the forward signal path stay wires: input → internal stage nodes → output, and the drain → next-gate
   connections. Feedback and output nets (an amplifier output to the gates it controls, a compensation capacitor's
   nodes, a divider tap) are wires too. A signal net whose pins are in one row is a gate bus and stays a wire even when

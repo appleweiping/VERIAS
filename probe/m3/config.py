@@ -55,6 +55,7 @@ class ProbeConfig:
     label_port_edge: bool = True
     port_band_pitch: bool = True
     label_pieces: bool = True
+    label_policy: bool = True         # round 6b designer label convention (engine.policy_labels)
     # round 6b routing quality (n2s.config.Repr): False restores the round-6 behaviour for that part
     port_anchor_mirror: bool = True
     port_lead_level: bool = True
