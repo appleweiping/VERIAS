@@ -1,0 +1,193 @@
+{
+ "devices": {
+  "M0": {
+   "col": 2,
+   "row": 0,
+   "gate": "left"
+  },
+  "M1": {
+   "col": 1,
+   "row": 1,
+   "gate": "left"
+  },
+  "M10": {
+   "col": 10,
+   "row": 1,
+   "gate": "left"
+  },
+  "M11": {
+   "col": 8,
+   "row": 2,
+   "gate": "left"
+  },
+  "M12": {
+   "col": 10,
+   "row": 2,
+   "gate": "right"
+  },
+  "M13": {
+   "col": 7,
+   "row": 3,
+   "gate": "left"
+  },
+  "M14": {
+   "col": 8,
+   "row": 3,
+   "gate": "right"
+  },
+  "M15": {
+   "col": 10,
+   "row": 3,
+   "gate": "left"
+  },
+  "M16": {
+   "col": 11,
+   "row": 3,
+   "gate": "right"
+  },
+  "M2": {
+   "col": 3,
+   "row": 1,
+   "gate": "right"
+  },
+  "M3": {
+   "col": 3,
+   "row": 2,
+   "gate": "left"
+  },
+  "M4": {
+   "col": 1,
+   "row": 2,
+   "gate": "right"
+  },
+  "M5": {
+   "col": 2,
+   "row": 3,
+   "gate": "left"
+  },
+  "M6": {
+   "col": 0,
+   "row": 2,
+   "gate": "left"
+  },
+  "M7": {
+   "col": 4,
+   "row": 2,
+   "gate": "right"
+  },
+  "M8": {
+   "col": 9,
+   "row": 0,
+   "gate": "left"
+  },
+  "M9": {
+   "col": 8,
+   "row": 1,
+   "gate": "right"
+  }
+ },
+ "labels": [
+  "VCLK1",
+  "VCLK2",
+  "VCLK3"
+ ],
+ "ports": {
+  "VIN1": "left",
+  "VIN2": "auto",
+  "VOUT1": "right",
+  "VOUT2": "right",
+  "VCLK1": "auto",
+  "VCLK2": "left",
+  "VCLK3": "auto"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VIN2": "in",
+  "VOUT1": "out",
+  "VOUT2": "out",
+  "VCLK1": "in",
+  "VCLK2": "in",
+  "VCLK3": "in"
+ },
+ "groups": [
+  {
+   "name": "stage1_input_pair",
+   "devices": [
+    "M0",
+    "M1",
+    "M2"
+   ]
+  },
+  {
+   "name": "stage1_regen_load",
+   "devices": [
+    "M3",
+    "M4",
+    "M5"
+   ]
+  },
+  {
+   "name": "stage1_reset",
+   "devices": [
+    "M6",
+    "M7"
+   ]
+  },
+  {
+   "name": "stage2_latch_pmos",
+   "devices": [
+    "M8",
+    "M9",
+    "M10",
+    "M11",
+    "M12"
+   ]
+  },
+  {
+   "name": "stage2_latch_nmos",
+   "devices": [
+    "M14",
+    "M15"
+   ]
+  },
+  {
+   "name": "stage2_reset",
+   "devices": [
+    "M13",
+    "M16"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M1",
+   "M2"
+  ],
+  [
+   "M4",
+   "M3"
+  ],
+  [
+   "M6",
+   "M7"
+  ],
+  [
+   "M9",
+   "M10"
+  ],
+  [
+   "M11",
+   "M12"
+  ],
+  [
+   "M14",
+   "M15"
+  ],
+  [
+   "M13",
+   "M16"
+  ]
+ ],
+ "spacing": "wide",
+ "notes": "The structure is unchanged. Stage 1 is on the left (axis col 2) and stage 2 on the right (axis col 9), with the same stacking and with the reset devices outboard. Only two things change. The VCLK2 port now enters at the left edge at M6, and spacing is wide, so each gate has room for its VCLK2 label (M6, M7, M13, M16) instead of the long bottom clock wire. This removes the wire loops under both stages and their crossings."
+}

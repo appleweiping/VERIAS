@@ -1,0 +1,9 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_comparator_clocked/direct_loop/work/NOR.sch
+.subckt NOR GND VDD VIN1 VIN2 VOUT
+*.PININFO GND:B VDD:B VIN1:B VIN2:B VOUT:B
+M2 net14 VIN2 VDD VDD pmos l=60n w=600n m=1 nf=1
+M3 VOUT VIN1 net14 VDD pmos l=60n w=600n m=1 nf=1
+M0 VOUT VIN1 GND GND nmos l=60n w=150.0n m=1 nf=1
+M1 VOUT VIN2 GND GND nmos l=60n w=150.0n m=1 nf=1
+.ends
+.end

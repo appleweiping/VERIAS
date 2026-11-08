@@ -1,0 +1,132 @@
+{
+ "devices": {
+  "m0": {
+   "col": 1,
+   "row": 3,
+   "gate": "left"
+  },
+  "m1": {
+   "col": 1,
+   "row": 0,
+   "gate": "right"
+  },
+  "m2": {
+   "col": 3,
+   "row": 0,
+   "gate": "left"
+  },
+  "m3": {
+   "col": 3,
+   "row": 3,
+   "gate": "right"
+  },
+  "m4": {
+   "col": 2,
+   "row": 4,
+   "gate": "left"
+  },
+  "m5": {
+   "col": 0,
+   "row": 4,
+   "gate": "right"
+  },
+  "m6": {
+   "col": 1,
+   "row": 1,
+   "gate": "right"
+  },
+  "m7": {
+   "col": 3,
+   "row": 1,
+   "gate": "left"
+  },
+  "m8": {
+   "col": 3,
+   "row": 2,
+   "gate": "left"
+  },
+  "m9": {
+   "col": 1,
+   "row": 2,
+   "gate": "right"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "vinp": "left",
+  "vinn": "right",
+  "voutn": "left",
+  "voutp": "right",
+  "vbiasp1": "auto",
+  "vbiasp2": "auto",
+  "vbiasn": "auto",
+  "d1": "left"
+ },
+ "port_dirs": {
+  "vinp": "in",
+  "vinn": "in",
+  "voutn": "out",
+  "voutp": "out",
+  "vbiasp1": "in",
+  "vbiasp2": "in",
+  "vbiasn": "in",
+  "d1": "in"
+ },
+ "groups": [
+  {
+   "name": "pmos_current_source_load",
+   "devices": [
+    "m1",
+    "m2"
+   ]
+  },
+  {
+   "name": "pmos_cascode",
+   "devices": [
+    "m6",
+    "m7"
+   ]
+  },
+  {
+   "name": "nmos_cascode",
+   "devices": [
+    "m9",
+    "m8"
+   ]
+  },
+  {
+   "name": "input_pair",
+   "devices": [
+    "m0",
+    "m3"
+   ]
+  },
+  {
+   "name": "tail_mirror",
+   "devices": [
+    "m5",
+    "m4"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "m1",
+   "m2"
+  ],
+  [
+   "m6",
+   "m7"
+  ],
+  [
+   "m9",
+   "m8"
+  ],
+  [
+   "m0",
+   "m3"
+  ]
+ ],
+ "spacing": "compact",
+ "notes": "The structure is unchanged. There are two mirrored cascode stacks: column 1 carries vinp and voutn, column 3 carries vinn and voutp. The axis is column 2, with the tail m4 in row 4 and the diode reference m5 at the bottom left in column 0. The PMOS source, PMOS cascode and NMOS cascode pairs face inward on short bias bars across the axis. The input pair faces outward so each input enters from its own side. The only change is compact spacing, which shortens the long vertical runs and gate bars and makes the OTA read as one compact core."
+}

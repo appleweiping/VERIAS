@@ -1,0 +1,173 @@
+{
+ "cell": "cdb_lfa_telescopic_ota_fully_differential_sc_cmfb",
+ "dialect": "spice",
+ "globals": [
+  "vdd!"
+ ],
+ "ir_name": "cell_c96c6d5b",
+ "issues": [
+  "ports joined by name from a pin column: ['vdd', 'vss']"
+ ],
+ "labels": [
+  "0",
+  "D1",
+  "vbiasn",
+  "vbiasnd",
+  "vbiasp1",
+  "vbiasp2",
+  "vdd",
+  "vdd!",
+  "vinn",
+  "vinp",
+  "voutn",
+  "voutp",
+  "vss"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "m0": "m0",
+   "m1": "m1",
+   "m2": "m2",
+   "m3": "m3",
+   "m4": "m4",
+   "m5": "m5",
+   "m6": "m6",
+   "m7": "m7",
+   "m8": "m8",
+   "m9": "m9"
+  },
+  "net": {
+   "0": "0",
+   "D1": "D1",
+   "net012": "net012",
+   "net014": "net014",
+   "net06": "net06",
+   "net10": "net10",
+   "net8": "net8",
+   "vbiasn": "vbiasn",
+   "vbiasnd": "vbiasnd",
+   "vbiasp1": "vbiasp1",
+   "vbiasp2": "vbiasp2",
+   "vdd": "vdd",
+   "vdd!": "vdd!",
+   "vinn": "vinn",
+   "vinp": "vinp",
+   "voutn": "voutn",
+   "voutp": "voutp",
+   "vss": "vss"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "m0": {
+   "b": "0",
+   "d": "net8",
+   "g": "vinp",
+   "s": "net10"
+  },
+  "m1": {
+   "b": "vdd!",
+   "d": "net06",
+   "g": "vbiasp2",
+   "s": "vdd!"
+  },
+  "m2": {
+   "b": "vdd!",
+   "d": "net012",
+   "g": "vbiasp2",
+   "s": "vdd!"
+  },
+  "m3": {
+   "b": "0",
+   "d": "net014",
+   "g": "vinn",
+   "s": "net10"
+  },
+  "m4": {
+   "b": "0",
+   "d": "net10",
+   "g": "vbiasnd",
+   "s": "0"
+  },
+  "m5": {
+   "b": "0",
+   "d": "D1",
+   "g": "D1",
+   "s": "0"
+  },
+  "m6": {
+   "b": "net06",
+   "d": "voutn",
+   "g": "vbiasp1",
+   "s": "net06"
+  },
+  "m7": {
+   "b": "net012",
+   "d": "voutp",
+   "g": "vbiasp1",
+   "s": "net012"
+  },
+  "m8": {
+   "b": "0",
+   "d": "voutp",
+   "g": "vbiasn",
+   "s": "net014"
+  },
+  "m9": {
+   "b": "0",
+   "d": "voutn",
+   "g": "vbiasn",
+   "s": "net8"
+  }
+ },
+ "ports": [
+  {
+   "dir": null,
+   "name": "vbiasnd"
+  },
+  {
+   "dir": null,
+   "name": "vbiasn"
+  },
+  {
+   "dir": null,
+   "name": "vbiasp1"
+  },
+  {
+   "dir": null,
+   "name": "vbiasp2"
+  },
+  {
+   "dir": null,
+   "name": "vinn"
+  },
+  {
+   "dir": null,
+   "name": "vinp"
+  },
+  {
+   "dir": null,
+   "name": "voutn"
+  },
+  {
+   "dir": null,
+   "name": "voutp"
+  },
+  {
+   "dir": null,
+   "name": "D1"
+  },
+  {
+   "dir": null,
+   "name": "vdd"
+  },
+  {
+   "dir": null,
+   "name": "vss"
+  }
+ ],
+ "source_sha256": null,
+ "style": "house"
+}

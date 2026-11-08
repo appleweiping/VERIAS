@@ -1,0 +1,104 @@
+{
+ "idx": 3,
+ "tag": "rev3",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 4.58,
+ "sha256": "a43ea169b08706cc49582a28f5f3051a3c9834bbec1df10cc2fe6544a2e9b862",
+ "metrics": {
+  "n_devices": 7,
+  "errors": 0,
+  "warnings": 2,
+  "crossings": 0,
+  "bends": 10,
+  "wirelength": 2310,
+  "width": 1120,
+  "height": 500,
+  "aspect": 2.24,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 33,
+  "by_rule": {
+   "R1": 1,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 1,
+   "R8": 0
+  },
+  "score": 4.58
+ },
+ "lvs": "OK: name-bound exact (7 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "port_side_mismatch": [],
+  "ports_not_drawn_as_terminal": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "honoured": true
+ },
+ "seconds": 0.56,
+ "error": "",
+ "sch": "runs/r6_final/ag_749/plan_loop/steps/003_rev3/ag_749.sch",
+ "png": "runs/r6_final/ag_749/plan_loop/steps/003_rev3/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/ag_749/plan_loop/work/ag_749.sch",
+  "sch_sha256": "a43ea169b08706cc49582a28f5f3051a3c9834bbec1df10cc2fe6544a2e9b862",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 7,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 9,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/ag_749/plan_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (7 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m5",
+    "n10"
+   ],
+   "msg": "text 'net4' of n10 overlaps the symbol of m5"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "C1",
+    "M0",
+    "M2",
+    "M5"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): M5 -> M2 -> C1 -> M0"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "sparse drawing: 80k units^2 per device"
+  }
+ ]
+}

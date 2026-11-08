@@ -1,0 +1,14 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/cdb_wl_adder/rules/work/cdb_wl_adder.sch
+.subckt cdb_wl_adder vin vout vbn vbp vps vgnd
+*.PININFO vin:B vout:B vbn:B vbp:B vps:B vgnd:B
+R2 vps vout resistor r=500
+R1 vbp n3 resistor r=20000
+MP1 net1 n3 vps vps pmos l=0.014u nfin=12 nf=3
+C1 vin n3 capacitor c=48f
+MP0 vout n3 net1 vps pmos l=0.014u nfin=12 nf=3
+C0 vin n1 capacitor c=48f
+MN0 vout n1 net2 vgnd nmos l=0.014u nfin=12 nf=3
+R0 vbn n1 resistor r=20000
+MN1 net2 n1 vgnd vgnd nmos l=0.014u nfin=12 nf=3
+.ends
+.end

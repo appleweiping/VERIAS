@@ -1,0 +1,77 @@
+{
+ "idx": 0,
+ "tag": "plan",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 0.179,
+ "sha256": "802208b504cf33befbe67ba16c1193172fe60822cd2e4f59b508284079acbc7c",
+ "metrics": {
+  "n_devices": 2,
+  "errors": 0,
+  "warnings": 0,
+  "crossings": 0,
+  "bends": 3,
+  "wirelength": 380,
+  "width": 310,
+  "height": 187,
+  "aspect": 1.66,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 8,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 0.179
+ },
+ "lvs": "OK: name-bound exact (2 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "port_side_mismatch": [],
+  "ports_not_drawn_as_terminal": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "honoured": true
+ },
+ "seconds": 0.57,
+ "error": "",
+ "sch": "runs/r6_final/ag_651/plan_loop/steps/000_plan/ag_651.sch",
+ "png": "runs/r6_final/ag_651/plan_loop/steps/000_plan/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/ag_651/plan_loop/work/ag_651.sch",
+  "sch_sha256": "802208b504cf33befbe67ba16c1193172fe60822cd2e4f59b508284079acbc7c",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 2,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 3,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/ag_651/plan_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (2 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": []
+}

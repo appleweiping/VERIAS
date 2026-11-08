@@ -1,0 +1,70 @@
+{
+ "devices": {
+  "C0": {
+   "col": 1,
+   "row": 1
+  },
+  "C1": {
+   "col": 1,
+   "row": 3
+  },
+  "M1": {
+   "col": 0,
+   "row": 0,
+   "gate": "right",
+   "symbol": "switch"
+  },
+  "M2": {
+   "col": 0,
+   "row": 2,
+   "gate": "right",
+   "symbol": "switch"
+  }
+ },
+ "labels": [
+  "VCLK1"
+ ],
+ "ports": {
+  "VIN1": "left",
+  "VIN2": "left",
+  "VOUT1": "right",
+  "VOUT2": "right",
+  "VCLK1": "auto"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VIN2": "in",
+  "VOUT1": "out",
+  "VOUT2": "out",
+  "VCLK1": "in",
+  "VSS": "inout"
+ },
+ "groups": [
+  {
+   "name": "channel1_sample_hold",
+   "devices": [
+    "M1",
+    "C0"
+   ]
+  },
+  {
+   "name": "channel2_sample_hold",
+   "devices": [
+    "M2",
+    "C1"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M1",
+   "M2"
+  ],
+  [
+   "C0",
+   "C1"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "Same structure as before: two identical sample-and-hold channels stacked, channel 1 on top and channel 2 below. Each reads left to right: the VIN port on the left, the switch glyph in the path, then the hold node with its capacitor hanging to the VSS glyph, and the VOUT port on the right. The only change is that the switch gates now face right, into the empty slot between the switch column and the capacitor column. The VCLK1 label text then extends into free space instead of back over the switch glyph."
+}

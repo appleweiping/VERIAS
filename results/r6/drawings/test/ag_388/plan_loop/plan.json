@@ -1,0 +1,61 @@
+{
+ "devices": {
+  "C0": {
+   "col": 1,
+   "row": 1
+  },
+  "M3": {
+   "col": 0,
+   "row": 0,
+   "gate": "left",
+   "symbol": "switch"
+  },
+  "M4": {
+   "col": 2,
+   "row": 0,
+   "gate": "right",
+   "symbol": "switch"
+  }
+ },
+ "labels": [
+  "VCLK1",
+  "VCLK2"
+ ],
+ "ports": {
+  "VIN1": "left",
+  "VCLK1": "left",
+  "VCLK2": "right",
+  "VOUT1": "right",
+  "VSS": "auto"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VOUT1": "out",
+  "VCLK1": "in",
+  "VCLK2": "in",
+  "VSS": "inout"
+ },
+ "groups": [
+  {
+   "name": "sampling_switch",
+   "devices": [
+    "M3"
+   ]
+  },
+  {
+   "name": "dummy_switch",
+   "devices": [
+    "M4"
+   ]
+  },
+  {
+   "name": "hold_cap",
+   "devices": [
+    "C0"
+   ]
+  }
+ ],
+ "pairs": [],
+ "spacing": "normal",
+ "notes": "Same structure as before. VIN1 enters at the left through sampling switch M3, which is clocked by VCLK1 from the left edge. Hold capacitor C0 hangs from VOUT1 to VSS in the middle. Dummy switch M4, shorted onto VOUT1, sits at the right with its gate facing outward, so VCLK2 enters from the right edge instead of from inside the drawing. VOUT1 leaves at the right edge."
+}

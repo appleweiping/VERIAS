@@ -1,0 +1,108 @@
+{
+ "devices": {
+  "C2": {
+   "col": 1,
+   "row": 3
+  },
+  "C3": {
+   "col": 5,
+   "row": 3
+  },
+  "C4": {
+   "col": 2,
+   "row": 2,
+   "orient": "v",
+   "up": "net08"
+  },
+  "C5": {
+   "col": 4,
+   "row": 2,
+   "orient": "v",
+   "up": "net013"
+  },
+  "L1": {
+   "col": 2,
+   "row": 1,
+   "orient": "h"
+  },
+  "L3": {
+   "col": 4,
+   "row": 1,
+   "orient": "h"
+  },
+  "M0": {
+   "col": 5,
+   "row": 1,
+   "gate": "left"
+  },
+  "M3": {
+   "col": 1,
+   "row": 1,
+   "gate": "right"
+  },
+  "R1": {
+   "col": 3,
+   "row": 0
+  }
+ },
+ "labels": [],
+ "ports": {
+  "IB1": "left",
+  "IB2": "right"
+ },
+ "port_dirs": {
+  "IB1": "inout",
+  "IB2": "inout"
+ },
+ "groups": [
+  {
+   "name": "center-tap bias",
+   "devices": [
+    "R1"
+   ]
+  },
+  {
+   "name": "tank inductor",
+   "devices": [
+    "L1",
+    "L3"
+   ]
+  },
+  {
+   "name": "left Colpitts half",
+   "devices": [
+    "M3",
+    "C4",
+    "C2"
+   ]
+  },
+  {
+   "name": "right Colpitts half",
+   "devices": [
+    "M0",
+    "C5",
+    "C3"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M3",
+   "M0"
+  ],
+  [
+   "L1",
+   "L3"
+  ],
+  [
+   "C4",
+   "C5"
+  ],
+  [
+   "C2",
+   "C3"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "Same structure as v0, with one vertical axis on column 3. R1 hangs from VDD on the axis to the center tap net02, and L1 and L3 run horizontally from net02 to the inward-facing gates of M3 and M0. C4 and C5 are now explicitly vertical, with the gate node on top (up=net08 / net013). Each hangs straight down from its gate node, and its lower plate returns to the source node IB1 / IB2. C2 and C3 hang from the sources to VSS, so each half reads gate \u2192 Cgs \u2192 source \u2192 Cs \u2192 ground. IB1 and IB2 leave on the outer left and right edges."
+}

@@ -1,0 +1,37 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/i2n_077/rules/work/i2n_077.sch
+.subckt i2n_077 VEE VCC vin vip
+*.PININFO VEE:B VCC:B vin:B vip:B
+Q2 net32 net32 VCC pnp
+Q18 VCC net1 net2 npn
+Q6 net28 net32 VCC pnp
+Q17 net32 vip net8 npn
+Q15 net32 vin net6 npn
+Q4 net10 net28 net8 pnp
+Q7 net1 net28 net6 pnp
+Q16 net10 net2 net11 npn
+Q19 net1 net2 net4 npn
+R11 net11 VEE res
+R10 net2 VEE res
+Q13 net28 net7 net13 npn
+Q14 net10 net14 VEE npn
+R8 net4 VEE res
+R9 net13 VEE res
+C1 net17 net10 cap
+Q5 net9 net9 VCC pnp
+Q3 net17 net9 VCC pnp
+Q10 VCC net17 net18 npn
+R3 net9 net7 res
+R1 net17 net3 res
+Q9 net17 net18 net38 npn
+Q8 net17 net3 net31 npn
+R4 net18 net38 res
+R2 net31 net3 res
+R5 net38 net5 res
+Q20 net31 net10 net12 npn
+Q11 net31 net12 net14 npn
+Q1 VEE net31 net5 pnp
+Q12 net7 net7 VEE npn
+R7 net12 VEE res
+R6 net14 VEE res
+.ends
+.end

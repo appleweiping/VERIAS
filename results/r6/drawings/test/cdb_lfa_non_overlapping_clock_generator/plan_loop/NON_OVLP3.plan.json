@@ -1,0 +1,108 @@
+{
+ "devices": {
+  "XI1": {
+   "col": 2,
+   "row": 1
+  },
+  "XI36": {
+   "col": 2,
+   "row": 0
+  },
+  "XI37": {
+   "col": 0,
+   "row": 2
+  },
+  "XI38": {
+   "col": 4,
+   "row": 0
+  },
+  "XI39": {
+   "col": 5,
+   "row": 0
+  },
+  "XI40": {
+   "col": 4,
+   "row": 1
+  },
+  "XI41": {
+   "col": 5,
+   "row": 1
+  },
+  "XI43": {
+   "col": 1,
+   "row": 3
+  },
+  "XI44": {
+   "col": 2,
+   "row": 2
+  },
+  "XI45": {
+   "col": 2,
+   "row": 3
+  }
+ },
+ "labels": [],
+ "ports": {
+  "CLK": "left",
+  "A": "right",
+  "B": "right",
+  "C": "right",
+  "D": "right"
+ },
+ "port_dirs": {
+  "CLK": "in",
+  "A": "out",
+  "B": "out",
+  "C": "out",
+  "D": "out"
+ },
+ "groups": [
+  {
+   "name": "clock_input_inverters",
+   "devices": [
+    "XI37",
+    "XI43"
+   ]
+  },
+  {
+   "name": "nor_nonoverlap_core",
+   "devices": [
+    "XI36",
+    "XI1"
+   ]
+  },
+  {
+   "name": "delay_A",
+   "devices": [
+    "XI38",
+    "XI39"
+   ]
+  },
+  {
+   "name": "delay_B",
+   "devices": [
+    "XI40",
+    "XI41"
+   ]
+  },
+  {
+   "name": "nand_nonoverlap_latch",
+   "devices": [
+    "XI44",
+    "XI45"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "XI36",
+   "XI1"
+  ],
+  [
+   "XI44",
+   "XI45"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "Signals flow left to right. CLK enters at the left; the CLK inverter XI37 is in column 0 and the second inverter XI43 is in column 1, next to the NAND it drives. The four gates stack in column 2: NOR XI36 over NOR XI1 (the A/B generator), then NAND XI44 over NAND XI45 (the C/D latch). Each NOR's two-inverter delay chain sits in its own row, in columns 4 and 5. Their outputs net011 and net06 come back to the cross-coupled NOR partner, and column 3 is left empty as room for those feedback wires. The C/D feedback between the two NANDs is a short crossing beside column 2. All four outputs leave at the right edge."
+}

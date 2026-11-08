@@ -1,0 +1,98 @@
+{
+ "idx": 1,
+ "tag": "rev1",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 4.335,
+ "sha256": "c6b351d1802b5c02bb29c7bb75e73c764e476be3861974b19de283e40e4b2947",
+ "metrics": {
+  "n_devices": 5,
+  "errors": 0,
+  "warnings": 2,
+  "crossings": 0,
+  "bends": 6,
+  "wirelength": 1110,
+  "width": 480,
+  "height": 360,
+  "aspect": 1.33,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 19,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 2,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 4.335
+ },
+ "lvs": "OK: name-bound exact (5 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "port_side_mismatch": [],
+  "ports_not_drawn_as_terminal": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "honoured": true
+ },
+ "seconds": 0.33,
+ "error": "",
+ "sch": "runs/r6_final/ag_650/plan_loop/steps/001_rev1/ag_650.sch",
+ "png": "runs/r6_final/ag_650/plan_loop/steps/001_rev1/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/ag_650/plan_loop/work/ag_650.sch",
+  "sch_sha256": "c6b351d1802b5c02bb29c7bb75e73c764e476be3861974b19de283e40e4b2947",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 5,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 6,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/ag_650/plan_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (5 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m0",
+    "m13"
+   ],
+   "msg": "matched pair m0/m13 not drawn as mirror images (both face the same way)"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m0",
+    "m13",
+    "r0",
+    "r1"
+   ],
+   "msg": "pairs m0/m13 and r0/r1 share nets but their symmetry axes differ (x=260 vs 280): one differential core should have one axis"
+  }
+ ]
+}

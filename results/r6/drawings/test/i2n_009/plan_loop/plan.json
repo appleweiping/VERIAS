@@ -1,0 +1,164 @@
+{
+ "devices": {
+  "C1": {
+   "col": 7,
+   "row": 3
+  },
+  "C2": {
+   "col": 0,
+   "row": 1
+  },
+  "M1": {
+   "col": 3,
+   "row": 0,
+   "gate": "left"
+  },
+  "M10": {
+   "col": 10,
+   "row": 2,
+   "gate": "left"
+  },
+  "M11": {
+   "col": 8,
+   "row": 3,
+   "gate": "right"
+  },
+  "M12": {
+   "col": 2,
+   "row": 4,
+   "gate": "left"
+  },
+  "M13": {
+   "col": 2,
+   "row": 3,
+   "gate": "left"
+  },
+  "M14": {
+   "col": 2,
+   "row": 2,
+   "gate": "left"
+  },
+  "M15": {
+   "col": 2,
+   "row": 1,
+   "gate": "right"
+  },
+  "M2": {
+   "col": 0,
+   "row": 0,
+   "gate": "right"
+  },
+  "M3": {
+   "col": 8,
+   "row": 0,
+   "gate": "right"
+  },
+  "M4": {
+   "col": 10,
+   "row": 0,
+   "gate": "right"
+  },
+  "M5": {
+   "col": 6,
+   "row": 0,
+   "gate": "right"
+  },
+  "M6": {
+   "col": 4,
+   "row": 0,
+   "gate": "right"
+  },
+  "M7": {
+   "col": 2,
+   "row": 0,
+   "gate": "left"
+  },
+  "M8": {
+   "col": 8,
+   "row": 1,
+   "gate": "left"
+  },
+  "M9": {
+   "col": 8,
+   "row": 2,
+   "gate": "left"
+  },
+  "Q1": {
+   "col": 4,
+   "row": 1,
+   "gate": "left"
+  },
+  "R1": {
+   "col": 8,
+   "row": 4
+  },
+  "R2": {
+   "col": 6,
+   "row": 1
+  },
+  "X1": {
+   "col": 5,
+   "row": 2
+  }
+ },
+ "labels": [
+  "net2"
+ ],
+ "ports": {
+  "VDD": "left"
+ },
+ "port_dirs": {
+  "VDD": "inout"
+ },
+ "groups": [
+  {
+   "name": "loop amplifier",
+   "devices": [
+    "X1",
+    "C2"
+   ]
+  },
+  {
+   "name": "PMOS mirror bank",
+   "devices": [
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "M6",
+    "M7",
+    "M1"
+   ]
+  },
+  {
+   "name": "diode stack",
+   "devices": [
+    "M15",
+    "M14",
+    "M13",
+    "M12"
+   ]
+  },
+  {
+   "name": "sense branches",
+   "devices": [
+    "Q1",
+    "R2"
+   ]
+  },
+  {
+   "name": "NMOS bias core",
+   "devices": [
+    "M8",
+    "M9",
+    "M11",
+    "R1",
+    "C1",
+    "M10"
+   ]
+  }
+ ],
+ "pairs": [],
+ "spacing": "normal",
+ "notes": "This keeps the v1 structure: the PMOS sources in row 0 are gated by net2 labels, the diode stack is in column 2, Q1/R2 flank X1, and the NMOS bias column M3-M8-M9-M11-R1 has C1 to its left and M4/M10 to its right. The only change is that M2 now faces right into the empty column 1, so its net2 gate label has clear space and is off its own symbol."
+}

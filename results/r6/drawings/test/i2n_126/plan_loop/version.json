@@ -1,0 +1,143 @@
+{
+ "idx": 0,
+ "tag": "plan",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 16.146,
+ "sha256": "0a67169b532b0abae3ff98a1507255f4c83e2e424df90dd97019dc5f087a9346",
+ "metrics": {
+  "n_devices": 13,
+  "errors": 0,
+  "warnings": 5,
+  "crossings": 5,
+  "bends": 22,
+  "wirelength": 5850,
+  "width": 1420,
+  "height": 420,
+  "aspect": 3.38,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 73,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 5,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 16.146
+ },
+ "lvs": "OK: name-bound exact (13 devices, 1 parameters), Netgen MATCH vs original deck",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "port_side_mismatch": [],
+  "ports_not_drawn_as_terminal": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "honoured": true
+ },
+ "seconds": 1.42,
+ "error": "",
+ "sch": "runs/r6_final/i2n_126/plan_loop/steps/000_plan/i2n_126.sch",
+ "png": "runs/r6_final/i2n_126/plan_loop/steps/000_plan/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/i2n_126/plan_loop/work/i2n_126.sch",
+  "sch_sha256": "0a67169b532b0abae3ff98a1507255f4c83e2e424df90dd97019dc5f087a9346",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 13,
+   "params_checked": 1,
+   "params_text": 1,
+   "n_nets": 10,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/i2n_126/plan_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (13 devices, 1 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "5 wire crossing(s) at (710,160), (1240,170), (1240,250), (1400,250), (120,250)"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m11",
+    "m7"
+   ],
+   "msg": "matched pair m11/m7 not drawn as mirror images (both face the same way)"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m10",
+    "m11",
+    "m7",
+    "m9"
+   ],
+   "msg": "pairs m10/m9 and m11/m7 share nets but their symmetry axes differ (x=600 vs 1300): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m11",
+    "m12",
+    "m7",
+    "m8"
+   ],
+   "msg": "pairs m11/m7 and m12/m8 share nets but their symmetry axes differ (x=1300 vs 600): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m11",
+    "m2",
+    "m4",
+    "m7"
+   ],
+   "msg": "pairs m11/m7 and m2/m4 share nets but their symmetry axes differ (x=1300 vs 1320): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m11",
+    "m5",
+    "m6",
+    "m7"
+   ],
+   "msg": "pairs m11/m7 and m5/m6 share nets but their symmetry axes differ (x=1300 vs 600): one differential core should have one axis"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "drawing aspect ratio 3.4:1 is unusually elongated"
+  }
+ ]
+}

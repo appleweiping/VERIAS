@@ -1,0 +1,10 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/ag_622/rules/work/ag_622.sch
+.subckt ag_622 VDD VSS IOUT1
+*.PININFO VDD:B VSS:B IOUT1:B
+Q3 net1 net1 net2 0 npn
+R1 VDD net1 resistor
+Q2 IOUT1 net1 net3 0 npn
+Q0 net2 net2 VSS 0 npn
+R0 net3 VSS resistor
+.ends
+.end

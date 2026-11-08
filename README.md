@@ -23,6 +23,13 @@ Track.
 > Benchmark: `data/r6_bench/` (118 netlist + official drawing pairs from ALIGN, AnalogGenie, Image2Net, AMSbench;
 > family split dev 22 / test 96; reference annotations). Records: [`refine-logs/round6/HANDOFF.md`](refine-logs/round6/HANDOFF.md);
 > results: `results/r6/`; paper draft: `paper/r6/`.
+> **Results (test, 96 pairs; [`refine-logs/round6/RESULTS.md`](refine-logs/round6/RESULTS.md)):** Claude plan + review
+> loop delivers 96/96 electrically exact drawings and raises agreement with the official drawings (DF) from 0.54
+> (rule-based designer search) to 0.71 (+0.174, 95% CI [0.135, 0.213]); 2x search and rule-based repair change
+> nothing, a Claude review of the rule drawing gains +0.10; Claude drawing everything itself is exact on 65/96.
+> Review decks: `results/r6/review_deck_test.pptx`, `review_deck_dev.pptx`; editable xschem drawings:
+> `results/r6/drawings/`. Open problem: readability of complex circuits (0/15 acceptable without rework in a visual
+> audit).
 >
 > **Status (2026-10-19, round 4).** Designer-referenced evaluation (ALIGN-Ref, designer fidelity DF) and a
 > designer-aware search: at equal budget, DF rises from 0.55 (R3b) to 0.63 with a rule intent, with every drawing

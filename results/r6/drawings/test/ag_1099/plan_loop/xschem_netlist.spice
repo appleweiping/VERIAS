@@ -1,0 +1,26 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/ag_1099/plan_loop/work/ag_1099.sch
+.subckt ag_1099 VDD VSS VRF1 VLO1 VIF1 VIF2
+*.PININFO VDD:B VSS:B VRF1:I VLO1:I VIF1:O VIF2:O
+C0 VRF1 net3 capacitor
+R0 VDD net6 resistor
+R3 VDD VIF2 resistor
+R2 VDD VIF1 resistor
+L0 VRF1 net3 inductor
+Q0 net6 net3 VSS 0 npn
+C7 net4 net6 capacitor
+Q3 VIF2 net4 net5 0 npn
+Q2 VIF1 net1 net5 0 npn
+C2 net3 VSS capacitor
+R4 net5 VSS resistor
+L2 net3 net2 inductor
+R1 VDD net8 resistor
+L1 VLO1 net2 inductor
+L3 net2 net7 inductor
+Q1 net8 net7 VSS 0 npn
+C6 net1 net8 capacitor
+C1 VLO1 net2 capacitor
+C3 net2 VSS capacitor
+C4 net2 VSS capacitor
+C5 net7 VSS capacitor
+.ends
+.end

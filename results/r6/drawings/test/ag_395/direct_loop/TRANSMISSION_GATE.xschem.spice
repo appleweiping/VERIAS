@@ -1,0 +1,7 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/ag_395/direct_loop/work/TRANSMISSION_GATE.sch
+.subckt TRANSMISSION_GATE A B C VDD VSS
+*.PININFO A:B B:B C:B VDD:B VSS:B
+M13 A net1 B VDD pmos4
+M1 A C B VSS nmos4
+.ends
+.end

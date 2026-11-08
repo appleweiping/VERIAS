@@ -1,0 +1,21 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/ag_590/direct_loop/work/ag_590.sch
+.subckt ag_590 VDD VSS VIN1 VIN2 VOUT1 VOUT2 VB1 VB2 VB3
+*.PININFO VDD:B VSS:B VIN1:B VIN2:B VOUT1:B VOUT2:B VB1:B VB2:B VB3:B
+L0 VDD VOUT1 inductor
+L1 VDD VOUT2 inductor
+M2 VOUT1 VB3 net6 VSS nmos4
+M3 VOUT2 VB3 net3 VSS nmos4
+M4 net6 net4 VSS VSS nmos4
+M0 net6 net5 VSS VSS nmos4
+M5 net3 net1 VSS VSS nmos4
+M1 net3 net2 VSS VSS nmos4
+C1 VIN1 net5 capacitor
+C2 VIN1 net4 capacitor
+C0 net2 VIN2 capacitor
+C3 net1 VIN2 capacitor
+R2 net5 VB1 resistor
+R3 net2 VB2 resistor
+R1 net4 VSS resistor
+R0 net1 VSS resistor
+.ends
+.end

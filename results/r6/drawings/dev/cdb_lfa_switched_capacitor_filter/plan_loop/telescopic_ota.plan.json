@@ -1,0 +1,139 @@
+{
+ "devices": {
+  "m0": {
+   "col": 1,
+   "row": 3,
+   "gate": "left"
+  },
+  "m1": {
+   "col": 1,
+   "row": 0,
+   "gate": "right"
+  },
+  "m2": {
+   "col": 3,
+   "row": 0,
+   "gate": "left"
+  },
+  "m3": {
+   "col": 3,
+   "row": 3,
+   "gate": "right"
+  },
+  "m4": {
+   "col": 2,
+   "row": 4,
+   "gate": "left"
+  },
+  "m5": {
+   "col": 0,
+   "row": 4,
+   "gate": "right"
+  },
+  "m6": {
+   "col": 1,
+   "row": 1,
+   "gate": "right"
+  },
+  "m7": {
+   "col": 3,
+   "row": 1,
+   "gate": "left"
+  },
+  "m8": {
+   "col": 3,
+   "row": 2,
+   "gate": "left"
+  },
+  "m9": {
+   "col": 1,
+   "row": 2,
+   "gate": "right"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "vinp": "left",
+  "vinn": "right",
+  "voutn": "left",
+  "voutp": "right",
+  "vbiasp1": "auto",
+  "vbiasp2": "auto",
+  "vbiasn": "auto",
+  "vbiasnd": "auto",
+  "D1": "left"
+ },
+ "port_dirs": {
+  "vinp": "in",
+  "vinn": "in",
+  "voutn": "out",
+  "voutp": "out",
+  "vbiasp1": "in",
+  "vbiasp2": "in",
+  "vbiasn": "in",
+  "vbiasnd": "in",
+  "D1": "inout"
+ },
+ "groups": [
+  {
+   "name": "pmos_load",
+   "devices": [
+    "m1",
+    "m2"
+   ]
+  },
+  {
+   "name": "pmos_cascode",
+   "devices": [
+    "m6",
+    "m7"
+   ]
+  },
+  {
+   "name": "nmos_cascode",
+   "devices": [
+    "m9",
+    "m8"
+   ]
+  },
+  {
+   "name": "input_pair",
+   "devices": [
+    "m0",
+    "m3"
+   ]
+  },
+  {
+   "name": "tail",
+   "devices": [
+    "m4"
+   ]
+  },
+  {
+   "name": "bias_reference",
+   "devices": [
+    "m5"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "m1",
+   "m2"
+  ],
+  [
+   "m6",
+   "m7"
+  ],
+  [
+   "m9",
+   "m8"
+  ],
+  [
+   "m0",
+   "m3"
+  ]
+ ],
+ "spacing": "compact",
+ "notes": "Same structure as v0, made more compact. The voutn half (m1, m6, m9, m0) is in column 1 and the voutp half (m2, m7, m8, m3) is in column 3. They mirror about the axis in column 2, where the tail m4 sits at the bottom. Rows give the stacking level: row 0 PMOS loads, row 1 PMOS cascodes, row 2 NMOS cascodes, row 3 input pair, row 4 tail. The load and cascode pairs face their gates inward, so each bias net is one short bar on the axis. The input gates face outward, so vinp enters from the left and vinn from the right; voutn leaves on the left and voutp on the right. The diode reference m5 is at the bottom left in column 0, beside the tail, with D1 on the left edge. The empty column 1 of v0 is removed because nothing needs that routing room."
+}

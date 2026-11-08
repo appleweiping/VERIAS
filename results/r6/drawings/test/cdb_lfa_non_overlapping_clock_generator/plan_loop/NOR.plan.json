@@ -1,0 +1,54 @@
+{
+ "devices": {
+  "M0": {
+   "col": 0,
+   "row": 2,
+   "gate": "left"
+  },
+  "M1": {
+   "col": 3,
+   "row": 2,
+   "gate": "left"
+  },
+  "M2": {
+   "col": 1,
+   "row": 0,
+   "gate": "left"
+  },
+  "M3": {
+   "col": 1,
+   "row": 1,
+   "gate": "left"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VIN1": "left",
+  "VIN2": "left",
+  "VOUT": "right"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VIN2": "in",
+  "VOUT": "out"
+ },
+ "groups": [
+  {
+   "name": "pull-up series PMOS",
+   "devices": [
+    "M2",
+    "M3"
+   ]
+  },
+  {
+   "name": "pull-down parallel NMOS",
+   "devices": [
+    "M0",
+    "M1"
+   ]
+  }
+ ],
+ "pairs": [],
+ "spacing": "compact",
+ "notes": "Same structure as before. The series PMOS stack (M2 over M3, with net14 between them) is in col 1, and the parallel NMOS pull-downs are in row 2 below it, joined by the VOUT bar, which leaves at the right edge. Both NMOS gates now face left, like M2 and M3. M1 moves to col 3 so that col 2 is empty, which lets the VIN2 wire come down from M2's gate to M1's gate from the left instead of looping around the drawing. VOUT can then leave M1's drain straight to the right edge without a jog under its text."
+}

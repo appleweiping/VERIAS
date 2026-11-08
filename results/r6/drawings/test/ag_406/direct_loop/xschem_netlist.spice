@@ -1,0 +1,17 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/ag_406/direct_loop/work/ag_406.sch
+.subckt ag_406 VDD VSS IB1 IB2 IB3
+*.PININFO VDD:B VSS:B IB1:B IB2:B IB3:B
+M0 net6 net2 IB1 VSS nmos4
+M1 net5 net1 IB1 VSS nmos4
+R0 VDD net6 resistor
+R1 VDD net5 resistor
+M3 net4 net6 IB2 VSS nmos4
+M2 net3 net5 IB2 VSS nmos4
+R2 VDD net4 resistor
+R3 VDD net3 resistor
+M4 net2 net4 IB3 VSS nmos4
+M5 net1 net3 IB3 VSS nmos4
+R5 VDD net2 resistor
+R4 VDD net1 resistor
+.ends
+.end

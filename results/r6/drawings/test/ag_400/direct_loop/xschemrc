@@ -1,0 +1,10 @@
+# n2s session rc (generated)
+set XSCHEM_LIBRARY_PATH {}
+append XSCHEM_LIBRARY_PATH :[file dirname [file normalize [info script]]]
+append XSCHEM_LIBRARY_PATH :$env(XSCHEM_SHAREDIR)/xschem_library/devices
+append XSCHEM_LIBRARY_PATH :$env(XSCHEM_SHAREDIR)/xschem_library
+set bespice_listen_port {}
+set dark_colorscheme 0
+set color_ps 0
+set transparent_svg 0
+set netlist_dir [file dirname [file normalize [info script]]]

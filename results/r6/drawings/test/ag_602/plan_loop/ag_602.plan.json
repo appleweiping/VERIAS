@@ -1,0 +1,171 @@
+{
+ "devices": {
+  "M0": {
+   "col": 7,
+   "row": 0,
+   "gate": "left"
+  },
+  "M1": {
+   "col": 8,
+   "row": 1,
+   "gate": "right"
+  },
+  "M10": {
+   "col": 2,
+   "row": 2,
+   "gate": "left"
+  },
+  "M11": {
+   "col": 4,
+   "row": 2,
+   "gate": "left"
+  },
+  "M13": {
+   "col": 0,
+   "row": 1,
+   "gate": "left"
+  },
+  "M14": {
+   "col": 7,
+   "row": 4,
+   "gate": "left"
+  },
+  "M15": {
+   "col": 0,
+   "row": 0,
+   "gate": "left"
+  },
+  "M16": {
+   "col": 2,
+   "row": 0,
+   "gate": "left"
+  },
+  "M17": {
+   "col": 4,
+   "row": 0,
+   "gate": "left"
+  },
+  "M18": {
+   "col": 8,
+   "row": 0,
+   "gate": "right"
+  },
+  "M2": {
+   "col": 10,
+   "row": 0,
+   "gate": "left"
+  },
+  "M3": {
+   "col": 12,
+   "row": 0,
+   "gate": "left"
+  },
+  "M4": {
+   "col": 7,
+   "row": 2,
+   "gate": "left"
+  },
+  "M5": {
+   "col": 7,
+   "row": 3,
+   "gate": "left"
+  },
+  "M6": {
+   "col": 8,
+   "row": 4,
+   "gate": "right"
+  },
+  "M7": {
+   "col": 10,
+   "row": 2,
+   "gate": "left"
+  },
+  "M8": {
+   "col": 12,
+   "row": 2,
+   "gate": "left"
+  },
+  "M9": {
+   "col": 0,
+   "row": 2,
+   "gate": "left"
+  },
+  "XI4": {
+   "col": 5,
+   "row": 6
+  }
+ },
+ "labels": [
+  "VCLK1",
+  "VCONT1"
+ ],
+ "ports": {
+  "VOUT1": "right",
+  "VCLK1": "left",
+  "VCONT1": "left"
+ },
+ "port_dirs": {
+  "VOUT1": "out",
+  "VCLK1": "in",
+  "VCONT1": "in"
+ },
+ "groups": [
+  {
+   "name": "clocked_stage_net029",
+   "devices": [
+    "M15",
+    "M13",
+    "M9"
+   ]
+  },
+  {
+   "name": "dyn_stage_net030",
+   "devices": [
+    "M16",
+    "M10"
+   ]
+  },
+  {
+   "name": "dyn_stage_net09",
+   "devices": [
+    "M17",
+    "M11"
+   ]
+  },
+  {
+   "name": "controlled_stage_net041",
+   "devices": [
+    "M18",
+    "M1",
+    "M0",
+    "M4",
+    "M5",
+    "M6",
+    "M14"
+   ]
+  },
+  {
+   "name": "dyn_stage_net038",
+   "devices": [
+    "M2",
+    "M7"
+   ]
+  },
+  {
+   "name": "output_stage",
+   "devices": [
+    "M3",
+    "M8"
+   ]
+  },
+  {
+   "name": "feedback_inverter",
+   "devices": [
+    "XI4"
+   ]
+  }
+ ],
+ "pairs": [],
+ "spacing": "wide",
+ "notes": "This keeps the v1 structure unchanged: one column per stage in signal order, PMOS devices in row 0, NMOS evaluate devices in row 2, the net041 controlled stack in cols 7 and 8 with the free col 9 for the VOUT1 return, and the feedback inverter XI4 below the forward path. The only change is a wider slot pitch, so the clock labels and node names have room clear of the symbols and wires."
+}

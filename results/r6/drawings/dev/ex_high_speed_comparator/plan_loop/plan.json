@@ -1,0 +1,180 @@
+{
+ "devices": {
+  "mn0": {
+   "col": 4,
+   "row": 3,
+   "gate": "left"
+  },
+  "mn1": {
+   "col": 2,
+   "row": 2,
+   "gate": "left"
+  },
+  "mn13": {
+   "col": 8,
+   "row": 1,
+   "gate": "left"
+  },
+  "mn14": {
+   "col": 0,
+   "row": 1,
+   "gate": "right"
+  },
+  "mn2": {
+   "col": 6,
+   "row": 2,
+   "gate": "right"
+  },
+  "mn3": {
+   "col": 2,
+   "row": 1,
+   "gate": "right"
+  },
+  "mn4": {
+   "col": 6,
+   "row": 1,
+   "gate": "left"
+  },
+  "mp10": {
+   "col": 7,
+   "row": 0,
+   "gate": "right"
+  },
+  "mp11": {
+   "col": 8,
+   "row": 0,
+   "gate": "left"
+  },
+  "mp12": {
+   "col": 0,
+   "row": 0,
+   "gate": "right"
+  },
+  "mp5": {
+   "col": 2,
+   "row": 0,
+   "gate": "right"
+  },
+  "mp6": {
+   "col": 6,
+   "row": 0,
+   "gate": "left"
+  },
+  "mp7": {
+   "col": 1,
+   "row": 1,
+   "gate": "left"
+  },
+  "mp8": {
+   "col": 7,
+   "row": 1,
+   "gate": "right"
+  },
+  "mp9": {
+   "col": 1,
+   "row": 0,
+   "gate": "left"
+  }
+ },
+ "labels": [
+  "clk"
+ ],
+ "ports": {
+  "vin": "left",
+  "vip": "right",
+  "von": "left",
+  "vop": "right",
+  "clk": "left"
+ },
+ "port_dirs": {
+  "vin": "in",
+  "vip": "in",
+  "clk": "in",
+  "von": "out",
+  "vop": "out"
+ },
+ "groups": [
+  {
+   "name": "tail",
+   "devices": [
+    "mn0"
+   ]
+  },
+  {
+   "name": "input pair",
+   "devices": [
+    "mn1",
+    "mn2"
+   ]
+  },
+  {
+   "name": "nmos latch",
+   "devices": [
+    "mn3",
+    "mn4"
+   ]
+  },
+  {
+   "name": "pmos latch",
+   "devices": [
+    "mp5",
+    "mp6"
+   ]
+  },
+  {
+   "name": "precharge",
+   "devices": [
+    "mp7",
+    "mp8",
+    "mp9",
+    "mp10"
+   ]
+  },
+  {
+   "name": "inverter von",
+   "devices": [
+    "mp12",
+    "mn14"
+   ]
+  },
+  {
+   "name": "inverter vop",
+   "devices": [
+    "mp11",
+    "mn13"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "mn1",
+   "mn2"
+  ],
+  [
+   "mn3",
+   "mn4"
+  ],
+  [
+   "mp5",
+   "mp6"
+  ],
+  [
+   "mp9",
+   "mp10"
+  ],
+  [
+   "mp7",
+   "mp8"
+  ],
+  [
+   "mp12",
+   "mp11"
+  ],
+  [
+   "mn14",
+   "mn13"
+  ]
+ ],
+ "spacing": "wide",
+ "notes": "This keeps the same R4.2 StrongARM structure: PMOS latch on top, NMOS latch below it, input pair below that, and the clocked tail mn0 at the bottom on the axis. The precharge devices sit outboard and the output inverters are on the outer sides. The core columns move from 2/4 to 2/6, so the axis is now col 4 and cols 3 and 5 are empty. The four cross-coupled gate wires get room to form the X between the halves instead of looping over the top. Wide spacing gives the clk labels and node names room so they no longer overlap mp7, mn0 or mn3."
+}

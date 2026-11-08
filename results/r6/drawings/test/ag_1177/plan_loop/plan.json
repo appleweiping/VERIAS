@@ -1,0 +1,109 @@
+{
+ "devices": {
+  "L0": {
+   "col": 2,
+   "row": 0,
+   "orient": "v"
+  },
+  "L1": {
+   "col": 4,
+   "row": 0,
+   "orient": "v"
+  },
+  "L2": {
+   "col": 0,
+   "row": 1,
+   "orient": "v"
+  },
+  "L3": {
+   "col": 6,
+   "row": 1,
+   "orient": "v"
+  },
+  "M0": {
+   "col": 2,
+   "row": 2,
+   "gate": "right"
+  },
+  "M1": {
+   "col": 4,
+   "row": 2,
+   "gate": "left"
+  },
+  "M2": {
+   "col": 0,
+   "row": 2,
+   "gate": "right"
+  },
+  "M3": {
+   "col": 6,
+   "row": 2,
+   "gate": "left"
+  }
+ },
+ "labels": [
+  "VCONT1"
+ ],
+ "ports": {
+  "VOUT1": "left",
+  "VOUT2": "right",
+  "IB1": "auto",
+  "VCONT1": "auto"
+ },
+ "port_dirs": {
+  "VOUT1": "out",
+  "VOUT2": "out",
+  "IB1": "in",
+  "VCONT1": "in"
+ },
+ "groups": [
+  {
+   "name": "tank_inductors",
+   "devices": [
+    "L0",
+    "L1"
+   ]
+  },
+  {
+   "name": "cross_coupled_pair",
+   "devices": [
+    "M0",
+    "M1"
+   ]
+  },
+  {
+   "name": "varactor_left",
+   "devices": [
+    "L2",
+    "M2"
+   ]
+  },
+  {
+   "name": "varactor_right",
+   "devices": [
+    "L3",
+    "M3"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "L0",
+   "L1"
+  ],
+  [
+   "M0",
+   "M1"
+  ],
+  [
+   "L2",
+   "L3"
+  ],
+  [
+   "M2",
+   "M3"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "The structure is unchanged and symmetric about the empty column 3. L0 and L1 are now vertical tank inductors, with their tops joined by the IB1 center tap on the axis and their bottoms dropping straight onto the M0/M1 drains (VOUT1/VOUT2). M0/M1 form the cross-coupled pair below them, with gates facing inward to make the X on the axis. The outboard varactor branches are now vertical: L2 above M2 and L3 above M3, so net13 and net19 drop straight to the varactor gates. VOUT1 leaves on the left and VOUT2 on the right. VCONT1 is drawn as labels."
+}

@@ -1,0 +1,160 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 23.631,
+ "sha256": "5456f3b1ba97eaf7327821b22f0bd1e257c5dc79856b3f2ac9f0a6377c598a66",
+ "metrics": {
+  "n_devices": 15,
+  "errors": 0,
+  "warnings": 9,
+  "crossings": 3,
+  "bends": 28,
+  "wirelength": 5100,
+  "width": 840,
+  "height": 560,
+  "aspect": 1.5,
+  "labels": 4,
+  "label_nets": [
+   "clk"
+  ],
+  "wires": 83,
+  "by_rule": {
+   "R1": 0,
+   "R2": 1,
+   "R3": 3,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 5,
+   "R8": 0
+  },
+  "score": 23.631
+ },
+ "lvs": "OK: name-bound exact (15 devices, 60 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 2.84,
+ "error": "",
+ "sch": "runs/r6_dev_final/ex_high_speed_comparator/rules/steps/000_rules/ex_high_speed_comparator.sch",
+ "png": "runs/r6_dev_final/ex_high_speed_comparator/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_dev_final/ex_high_speed_comparator/rules/work/ex_high_speed_comparator.sch",
+  "sch_sha256": "5456f3b1ba97eaf7327821b22f0bd1e257c5dc79856b3f2ac9f0a6377c598a66",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 15,
+   "params_checked": 60,
+   "params_text": 0,
+   "n_nets": 12,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_dev_final/ex_high_speed_comparator/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (15 devices, 60 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_p12"
+   ],
+   "msg": "text 'vin' of n2s_p12 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "mp10",
+    "n2s_n17"
+   ],
+   "msg": "text 'clk' of n2s_n17 overlaps the symbol of mp10"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "mp8",
+    "n2s_n19"
+   ],
+   "msg": "text 'clk' of n2s_n19 overlaps the symbol of mp8"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n22"
+   ],
+   "msg": "text 'vin_o' of n2s_n22 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n23"
+   ],
+   "msg": "text 'vip_o' of n2s_n23 lies on 4 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "3 wire crossing(s) at (530,220), (510,210), (170,380)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "vop"
+   ],
+   "msg": "port vop terminal sits inside the drawing at (890,160); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "mn1",
+    "mn2",
+    "mn3",
+    "mn4"
+   ],
+   "msg": "pairs mn1/mn2 and mn3/mn4 share nets but their symmetry axes differ (x=450 vs 530): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "mn3",
+    "mn4",
+    "mp7",
+    "mp8"
+   ],
+   "msg": "pairs mn3/mn4 and mp7/mp8 share nets but their symmetry axes differ (x=530 vs 450): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "mp10",
+    "mp7",
+    "mp8",
+    "mp9"
+   ],
+   "msg": "pairs mp10/mp9 and mp7/mp8 share nets but their symmetry axes differ (x=530 vs 450): one differential core should have one axis"
+  }
+ ]
+}

@@ -1,0 +1,244 @@
+{
+ "idx": 2,
+ "tag": "rev2",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 49.36,
+ "sha256": "d233a23ab4eb4531f166be03a890eacb34e7f46b9998af6cd6269cae66de1f3e",
+ "metrics": {
+  "n_devices": 29,
+  "errors": 0,
+  "warnings": 17,
+  "crossings": 7,
+  "bends": 58,
+  "wirelength": 11970,
+  "width": 2160,
+  "height": 800,
+  "aspect": 2.7,
+  "labels": 18,
+  "label_nets": [
+   "net10",
+   "net23",
+   "net39"
+  ],
+  "wires": 164,
+  "by_rule": {
+   "R1": 2,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 2,
+   "R7": 13,
+   "R8": 0
+  },
+  "score": 49.36
+ },
+ "lvs": "OK: name-bound exact (29 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "port_side_mismatch": [],
+  "ports_not_drawn_as_terminal": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "honoured": true
+ },
+ "seconds": 3.02,
+ "error": "",
+ "sch": "runs/r6_final/i2n_087/plan_loop/steps/002_rev2/i2n_087.sch",
+ "png": "runs/r6_final/i2n_087/plan_loop/steps/002_rev2/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/i2n_087/plan_loop/work/i2n_087.sch",
+  "sch_sha256": "d233a23ab4eb4531f166be03a890eacb34e7f46b9998af6cd6269cae66de1f3e",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 29,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 28,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/i2n_087/plan_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (29 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m7",
+    "n27"
+   ],
+   "msg": "text 'net23' of n27 overlaps the symbol of m7"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m4",
+    "n30"
+   ],
+   "msg": "text 'net23' of n30 overlaps the symbol of m4"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m23",
+    "n33"
+   ],
+   "msg": "text 'net39' of n33 overlaps the symbol of m23"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m18",
+    "n34"
+   ],
+   "msg": "text 'net39' of n34 overlaps the symbol of m18"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n36"
+   ],
+   "msg": "text 'net19' of n36 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m22",
+    "n43"
+   ],
+   "msg": "text 'net16' of n43 overlaps the symbol of m22"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m12",
+    "n44"
+   ],
+   "msg": "text 'net35' of n44 overlaps the symbol of m12"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n45"
+   ],
+   "msg": "text 'net37' of n45 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m3",
+    "n46"
+   ],
+   "msg": "text 'net41' of n46 overlaps the symbol of m3"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n49"
+   ],
+   "msg": "text 'net44' of n49 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m9",
+    "n50"
+   ],
+   "msg": "text 'net45' of n50 overlaps the symbol of m9"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m16",
+    "n52"
+   ],
+   "msg": "text 'net47' of n52 overlaps the symbol of m16"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m14",
+    "n53"
+   ],
+   "msg": "text 'net48' of n53 overlaps the symbol of m14"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "7 wire crossing(s) at (1520,730), (720,510), (370,510), (1520,450), (1920,450), (2120,450)"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "M1",
+    "M10",
+    "M21",
+    "M24",
+    "M6",
+    "M7"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): M24 -> M10 -> M1 -> M21 -> M7 -> M6"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "M1",
+    "M10",
+    "M12",
+    "M23",
+    "M25",
+    "M5"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): M25 -> M1 -> M10 -> M23 -> M12 -> M5"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "net10"
+   ],
+   "msg": "forward signal net net10 is drawn with 5 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "net23"
+   ],
+   "msg": "forward signal net net23 is drawn with 9 name label(s); draw it as a wire"
+  }
+ ]
+}

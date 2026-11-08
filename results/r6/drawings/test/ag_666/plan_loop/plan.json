@@ -1,0 +1,41 @@
+{
+ "devices": {
+  "D0": {
+   "col": 1,
+   "row": 1,
+   "orient": "v",
+   "up": "VOUT1"
+  },
+  "R0": {
+   "col": 0,
+   "row": 0,
+   "orient": "h"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VIN1": "left",
+  "VOUT1": "right"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VOUT1": "out"
+ },
+ "groups": [
+  {
+   "name": "series_resistor",
+   "devices": [
+    "R0"
+   ]
+  },
+  {
+   "name": "clamp_diode",
+   "devices": [
+    "D0"
+   ]
+  }
+ ],
+ "pairs": [],
+ "spacing": "compact",
+ "notes": "Same structure as before: VIN1 enters at the left, R0 lies horizontally in the path, and VOUT1 leaves at the right. The only change is that D0 drops one row, so its cathode (top pin) lands at about R0's horizontal level. The VOUT1 node then runs as one straight horizontal wire from R0 to the right edge, with the clamp diode hanging down from it to a VSS glyph."
+}

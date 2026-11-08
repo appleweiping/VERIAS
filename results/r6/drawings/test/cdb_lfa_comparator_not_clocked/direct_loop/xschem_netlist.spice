@@ -1,0 +1,27 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_comparator_not_clocked/direct_loop/work/cdb_lfa_comparator_not_clocked.sch
+.subckt cdb_lfa_comparator_not_clocked Vdd cgnd Vp Vn Vout
+*.PININFO Vdd:B cgnd:B Vp:B Vn:B Vout:B
+M21 net8 cgnd Vdd Vdd pmos l=1.32u w=120.0n m=1 nf=1
+M9 net8 net8 cgnd cgnd nmos lr=120.0n wr=600n nr=1
+M2 net7 net7 Vdd Vdd pmos lr=240.0n wr=1.8u nr=1
+M3 Vop net7 Vdd Vdd pmos lr=240.0n wr=1.8u nr=1
+M4 Von net6 Vdd Vdd pmos lr=240.0n wr=1.8u nr=1
+M1 net6 net6 Vdd Vdd pmos lr=240.0n wr=1.8u nr=1
+M0 net7 Vp net4 cgnd nmos lr=120.0n wr=600n nr=1
+M5 net6 Vn net4 cgnd nmos lr=120.0n wr=600n nr=1
+M6 Vop Vop net5 cgnd nmos lr=120.0n wr=600n nr=1
+M10 Vop Von net5 cgnd nmos lr=120.0n wr=600n nr=1
+M8 Von Vop net5 cgnd nmos lr=120.0n wr=600n nr=1
+M7 Von Von net5 cgnd nmos lr=120.0n wr=600n nr=1
+M20 net5 net5 cgnd cgnd nmos lr=120.0n wr=6u nr=1
+M11 net4 net8 cgnd cgnd nmos lr=120.0n wr=1.2u nr=1
+M19 net3 net13 Vdd Vdd pmos lr=120.0n wr=900n nr=1
+M13 net13 Von net3 net3 pmos lr=120.0n wr=900n nr=1
+M15 net1 Vop net3 net3 pmos lr=120.0n wr=900n nr=1
+M12 net13 Von net2 cgnd nmos lr=120.0n wr=600n nr=1
+M14 net1 Vop net2 cgnd nmos lr=120.0n wr=600n nr=1
+M18 net2 net13 cgnd cgnd nmos lr=120.0n wr=600n nr=1
+M17 Vout net1 Vdd Vdd pmos lr=120.0n wr=900n nr=1
+M16 Vout net1 cgnd cgnd nmos lr=120.0n wr=600n nr=1
+.ends
+.end

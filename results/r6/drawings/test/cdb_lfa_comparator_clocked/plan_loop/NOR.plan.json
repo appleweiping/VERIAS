@@ -1,0 +1,54 @@
+{
+ "devices": {
+  "M0": {
+   "col": 0,
+   "row": 2,
+   "gate": "left"
+  },
+  "M1": {
+   "col": 2,
+   "row": 2,
+   "gate": "right"
+  },
+  "M2": {
+   "col": 0,
+   "row": 0,
+   "gate": "right"
+  },
+  "M3": {
+   "col": 0,
+   "row": 1,
+   "gate": "left"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VIN1": "left",
+  "VIN2": "right",
+  "VOUT": "right"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VIN2": "in",
+  "VOUT": "out"
+ },
+ "groups": [
+  {
+   "name": "pull-up series PMOS",
+   "devices": [
+    "M2",
+    "M3"
+   ]
+  },
+  {
+   "name": "pull-down parallel NMOS",
+   "devices": [
+    "M0",
+    "M1"
+   ]
+  }
+ ],
+ "pairs": [],
+ "spacing": "normal",
+ "notes": "The structure is unchanged. Column 0 holds M2, M3 and M0 from top to bottom, and M1 is the parallel pull-down in column 2 on M0's row. VIN1 enters at the left and feeds the M3 and M0 gates. M1 now faces right, so the VIN2 net runs from the M2 gate to the right, past M1, and drops straight onto the M1 gate from the right edge, where the VIN2 pin sits. The U-loop under M1 and the wire in column 1 are gone. VOUT joins the M0, M3 and M1 drains and leaves at the right."
+}

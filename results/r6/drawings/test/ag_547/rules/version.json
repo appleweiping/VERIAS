@@ -1,0 +1,91 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 6.643,
+ "sha256": "09f4e0d407a2e6f3dbd4d573a2686615a258e9fbd0de5b8c5da25d3995e52052",
+ "metrics": {
+  "n_devices": 9,
+  "errors": 0,
+  "warnings": 2,
+  "crossings": 1,
+  "bends": 32,
+  "wirelength": 3890,
+  "width": 610,
+  "height": 640,
+  "aspect": 1.05,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 69,
+  "by_rule": {
+   "R1": 0,
+   "R2": 2,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 6.643
+ },
+ "lvs": "OK: name-bound exact (9 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 1.95,
+ "error": "",
+ "sch": "runs/r6_final/ag_547/rules/steps/000_rules/ag_547.sch",
+ "png": "runs/r6_final/ag_547/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/ag_547/rules/work/ag_547.sch",
+  "sch_sha256": "09f4e0d407a2e6f3dbd4d573a2686615a258e9fbd0de5b8c5da25d3995e52052",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 9,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 7,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/ag_547/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (9 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "1 wire crossing(s) at (190,520)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "VOUT1"
+   ],
+   "msg": "port VOUT1 terminal sits inside the drawing at (200,210); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "VOUT2"
+   ],
+   "msg": "port VOUT2 terminal sits inside the drawing at (200,490); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  }
+ ]
+}

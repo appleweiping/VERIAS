@@ -1,0 +1,91 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 4.69,
+ "sha256": "e3db9da6e22408bf159256deb3263135a88fea4045a85c83c713f66b56666447",
+ "metrics": {
+  "n_devices": 14,
+  "errors": 0,
+  "warnings": 2,
+  "crossings": 0,
+  "bends": 13,
+  "wirelength": 4610,
+  "width": 634,
+  "height": 880,
+  "aspect": 1.39,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 57,
+  "by_rule": {
+   "R1": 1,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 1,
+   "R8": 0
+  },
+  "score": 4.69
+ },
+ "lvs": "OK: name-bound exact (14 devices, 38 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 1.12,
+ "error": "",
+ "sch": "runs/r6_final/cdb_lfa_five_transistor_ota_stacked_single_ended/rules/steps/000_rules/cdb_lfa_five_transistor_ota_stacked_single_ended.sch",
+ "png": "runs/r6_final/cdb_lfa_five_transistor_ota_stacked_single_ended/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_five_transistor_ota_stacked_single_ended/rules/work/cdb_lfa_five_transistor_ota_stacked_single_ended.sch",
+  "sch_sha256": "e3db9da6e22408bf159256deb3263135a88fea4045a85c83c713f66b56666447",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 14,
+   "params_checked": 38,
+   "params_text": 38,
+   "n_nets": 14,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_five_transistor_ota_stacked_single_ended/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (14 devices, 38 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "p7"
+   ],
+   "msg": "text 'net15' of p7 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "c1",
+    "m0",
+    "m0s",
+    "m1",
+    "m1s",
+    "m3",
+    "m3s"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): m1s -> m1 -> m0 -> m0s -> m3s -> m3 -> c1"
+  }
+ ]
+}

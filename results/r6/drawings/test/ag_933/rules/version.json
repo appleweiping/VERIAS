@@ -1,0 +1,77 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 2.363,
+ "sha256": "e77f5bd66a6a5f5a2d9e29cd85c359404ca8e0ec8ce1e14135343337c70327a1",
+ "metrics": {
+  "n_devices": 4,
+  "errors": 0,
+  "warnings": 1,
+  "crossings": 0,
+  "bends": 7,
+  "wirelength": 730,
+  "width": 200,
+  "height": 250,
+  "aspect": 1.25,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 22,
+  "by_rule": {
+   "R1": 0,
+   "R2": 1,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 2.363
+ },
+ "lvs": "OK: name-bound exact (4 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.47,
+ "error": "",
+ "sch": "runs/r6_final/ag_933/rules/steps/000_rules/ag_933.sch",
+ "png": "runs/r6_final/ag_933/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/ag_933/rules/work/ag_933.sch",
+  "sch_sha256": "e77f5bd66a6a5f5a2d9e29cd85c359404ca8e0ec8ce1e14135343337c70327a1",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 4,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 5,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/ag_933/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (4 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "IREF2"
+   ],
+   "msg": "port IREF2 terminal sits inside the drawing at (200,210); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  }
+ ]
+}

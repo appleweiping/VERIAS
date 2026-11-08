@@ -1,0 +1,366 @@
+{
+ "devices": {
+  "C0": {
+   "col": 10,
+   "row": 3
+  },
+  "C1": {
+   "col": 18,
+   "row": 3
+  },
+  "C2": {
+   "col": 4,
+   "row": 0
+  },
+  "M0": {
+   "col": 9,
+   "row": 0,
+   "gate": "right"
+  },
+  "M1": {
+   "col": 11,
+   "row": 0,
+   "gate": "left"
+  },
+  "M10": {
+   "col": 16,
+   "row": 1,
+   "gate": "right"
+  },
+  "M11": {
+   "col": 10,
+   "row": 2,
+   "gate": "right"
+  },
+  "M12": {
+   "col": 18,
+   "row": 2,
+   "gate": "left"
+  },
+  "M13": {
+   "col": 9,
+   "row": 1,
+   "gate": "left"
+  },
+  "M14": {
+   "col": 14,
+   "row": 2,
+   "gate": "left"
+  },
+  "M15": {
+   "col": 19,
+   "row": 1,
+   "gate": "right"
+  },
+  "M16": {
+   "col": 20,
+   "row": 1,
+   "gate": "left"
+  },
+  "M17": {
+   "col": 9,
+   "row": 3,
+   "gate": "left"
+  },
+  "M18": {
+   "col": 8,
+   "row": 3,
+   "gate": "right"
+  },
+  "M19": {
+   "col": 20,
+   "row": 3,
+   "gate": "left"
+  },
+  "M2": {
+   "col": 16,
+   "row": 0,
+   "gate": "left"
+  },
+  "M20": {
+   "col": 19,
+   "row": 3,
+   "gate": "right"
+  },
+  "M21": {
+   "col": 7,
+   "row": 0,
+   "gate": "right"
+  },
+  "M22": {
+   "col": 8,
+   "row": 4,
+   "gate": "left"
+  },
+  "M23": {
+   "col": 20,
+   "row": 4,
+   "gate": "right"
+  },
+  "M24": {
+   "col": 7,
+   "row": 1,
+   "gate": "left"
+  },
+  "M25": {
+   "col": 14,
+   "row": 5,
+   "gate": "left"
+  },
+  "M26": {
+   "col": 0,
+   "row": 0,
+   "gate": "right"
+  },
+  "M27": {
+   "col": 2,
+   "row": 0,
+   "gate": "left"
+  },
+  "M28": {
+   "col": 5,
+   "row": 0,
+   "gate": "left"
+  },
+  "M29": {
+   "col": 3,
+   "row": 0,
+   "gate": "left"
+  },
+  "M3": {
+   "col": 12,
+   "row": 0,
+   "gate": "right"
+  },
+  "M30": {
+   "col": 0,
+   "row": 1,
+   "gate": "left"
+  },
+  "M31": {
+   "col": 2,
+   "row": 1,
+   "gate": "right"
+  },
+  "M32": {
+   "col": 3,
+   "row": 1,
+   "gate": "left"
+  },
+  "M33": {
+   "col": 1,
+   "row": 2,
+   "gate": "left"
+  },
+  "M34": {
+   "col": 5,
+   "row": 2,
+   "gate": "left"
+  },
+  "M35": {
+   "col": 3,
+   "row": 2,
+   "gate": "right"
+  },
+  "M4": {
+   "col": 17,
+   "row": 0,
+   "gate": "right"
+  },
+  "M5": {
+   "col": 19,
+   "row": 0,
+   "gate": "left"
+  },
+  "M6": {
+   "col": 20,
+   "row": 0,
+   "gate": "right"
+  },
+  "M7": {
+   "col": 10,
+   "row": 1,
+   "gate": "right",
+   "symbol": "switch"
+  },
+  "M8": {
+   "col": 18,
+   "row": 1,
+   "gate": "left",
+   "symbol": "switch"
+  },
+  "M9": {
+   "col": 12,
+   "row": 1,
+   "gate": "left"
+  },
+  "R0": {
+   "col": 9,
+   "row": 4
+  },
+  "R1": {
+   "col": 19,
+   "row": 4
+  }
+ },
+ "labels": [
+  "VCLK1",
+  "VCLK2",
+  "VB1",
+  "net90",
+  "net43",
+  "net11",
+  "VREF2"
+ ],
+ "ports": {
+  "VIN1": "left",
+  "VIN2": "right",
+  "VOUT1": "right",
+  "VREF1": "left",
+  "VREF2": "right",
+  "VCLK1": "auto",
+  "VCLK2": "auto"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VIN2": "in",
+  "VOUT1": "out",
+  "VREF1": "in",
+  "VREF2": "in",
+  "VCLK1": "in",
+  "VCLK2": "in"
+ },
+ "groups": [
+  {
+   "name": "bias_loop",
+   "devices": [
+    "M26",
+    "M27",
+    "M30",
+    "M31",
+    "M33",
+    "C2",
+    "M28",
+    "M34",
+    "M35",
+    "M32",
+    "M29"
+   ]
+  },
+  {
+   "name": "bulk_bias",
+   "devices": [
+    "M21",
+    "M24"
+   ]
+  },
+  {
+   "name": "latch",
+   "devices": [
+    "M1",
+    "M3",
+    "M2",
+    "M4",
+    "M9",
+    "M10",
+    "M14"
+   ]
+  },
+  {
+   "name": "coupling_autozero",
+   "devices": [
+    "C0",
+    "C1",
+    "M7",
+    "M8",
+    "M11",
+    "M12"
+   ]
+  },
+  {
+   "name": "output",
+   "devices": [
+    "M0",
+    "M13",
+    "M5",
+    "M15",
+    "M6",
+    "M16"
+   ]
+  },
+  {
+   "name": "preamp",
+   "devices": [
+    "M18",
+    "M17",
+    "M22",
+    "R0",
+    "M25",
+    "M20",
+    "M19",
+    "R1",
+    "M23"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M22",
+   "M23"
+  ],
+  [
+   "M18",
+   "M19"
+  ],
+  [
+   "M17",
+   "M20"
+  ],
+  [
+   "R0",
+   "R1"
+  ],
+  [
+   "C0",
+   "C1"
+  ],
+  [
+   "M7",
+   "M8"
+  ],
+  [
+   "M11",
+   "M12"
+  ],
+  [
+   "M9",
+   "M10"
+  ],
+  [
+   "M1",
+   "M4"
+  ],
+  [
+   "M3",
+   "M2"
+  ],
+  [
+   "M0",
+   "M5"
+  ],
+  [
+   "M13",
+   "M15"
+  ],
+  [
+   "M30",
+   "M31"
+  ],
+  [
+   "M26",
+   "M27"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "Same structure as v1: one axis at col 14 with tails M14/M25 on it, the latch in rows 0-2, the preamp in rows 3-5, the bias-loop OTA on the left and the output mirrors outboard. The only change is that M34 moves down from row 1 to row 2, into the free slot in col 5. This puts the net90 mirror devices M34, M35 and M14 in one row (R5.1). Nothing else moves."
+}

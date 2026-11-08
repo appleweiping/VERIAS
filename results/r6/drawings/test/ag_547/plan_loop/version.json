@@ -1,0 +1,101 @@
+{
+ "idx": 3,
+ "tag": "rev3",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 5.51,
+ "sha256": "440a96af2ccb357b4675793e2f5cb30ee15f71063a65704c8912a445d0d3d17a",
+ "metrics": {
+  "n_devices": 9,
+  "errors": 0,
+  "warnings": 1,
+  "crossings": 1,
+  "bends": 18,
+  "wirelength": 4140,
+  "width": 1760,
+  "height": 560,
+  "aspect": 3.14,
+  "labels": 5,
+  "label_nets": [
+   "VCONT1"
+  ],
+  "wires": 50,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 1,
+   "R8": 0
+  },
+  "score": 5.51
+ },
+ "lvs": "OK: name-bound exact (9 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "port_side_mismatch": [],
+  "ports_not_drawn_as_terminal": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "honoured": true
+ },
+ "seconds": 0.96,
+ "error": "",
+ "sch": "runs/r6_final/ag_547/plan_loop/steps/003_rev3/ag_547.sch",
+ "png": "runs/r6_final/ag_547/plan_loop/steps/003_rev3/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/ag_547/plan_loop/work/ag_547.sch",
+  "sch_sha256": "440a96af2ccb357b4675793e2f5cb30ee15f71063a65704c8912a445d0d3d17a",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 9,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 7,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/ag_547/plan_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (9 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m4",
+    "n16"
+   ],
+   "msg": "text 'VCONT1' of n16 overlaps the symbol of m4"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "1 wire crossing(s) at (590,240)"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "sparse drawing: 110k units^2 per device"
+  }
+ ]
+}

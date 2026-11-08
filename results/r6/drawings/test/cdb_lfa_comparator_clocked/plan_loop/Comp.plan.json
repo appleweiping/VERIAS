@@ -1,0 +1,159 @@
+{
+ "devices": {
+  "M0": {
+   "col": 2,
+   "row": 1,
+   "gate": "left"
+  },
+  "M1": {
+   "col": 4,
+   "row": 1,
+   "gate": "right"
+  },
+  "M10": {
+   "col": 3,
+   "row": 2,
+   "gate": "right"
+  },
+  "M11": {
+   "col": 1,
+   "row": 2,
+   "gate": "left"
+  },
+  "M12": {
+   "col": 5,
+   "row": 2,
+   "gate": "right"
+  },
+  "M2": {
+   "col": 4,
+   "row": 2,
+   "gate": "left"
+  },
+  "M3": {
+   "col": 3,
+   "row": 0,
+   "gate": "right"
+  },
+  "M4": {
+   "col": 2,
+   "row": 2,
+   "gate": "right"
+  },
+  "M6": {
+   "col": 4,
+   "row": 3,
+   "gate": "left"
+  },
+  "M7": {
+   "col": 2,
+   "row": 3,
+   "gate": "right"
+  },
+  "M8": {
+   "col": 1,
+   "row": 3,
+   "gate": "left"
+  },
+  "M9": {
+   "col": 5,
+   "row": 3,
+   "gate": "right"
+  },
+  "XI0": {
+   "col": 7,
+   "row": 2
+  },
+  "XI1": {
+   "col": 7,
+   "row": 3
+  }
+ },
+ "labels": [
+  "CLK"
+ ],
+ "ports": {
+  "VINP": "left",
+  "VINN": "right",
+  "Q": "right",
+  "QB": "right",
+  "CLK": "auto"
+ },
+ "port_dirs": {
+  "VINP": "in",
+  "VINN": "in",
+  "CLK": "in",
+  "Q": "out",
+  "QB": "out"
+ },
+ "groups": [
+  {
+   "name": "tail",
+   "devices": [
+    "M3"
+   ]
+  },
+  {
+   "name": "input_pair",
+   "devices": [
+    "M0",
+    "M1"
+   ]
+  },
+  {
+   "name": "pmos_latch",
+   "devices": [
+    "M4",
+    "M2"
+   ]
+  },
+  {
+   "name": "nmos_latch",
+   "devices": [
+    "M7",
+    "M6"
+   ]
+  },
+  {
+   "name": "reset",
+   "devices": [
+    "M11",
+    "M12",
+    "M8",
+    "M9",
+    "M10"
+   ]
+  },
+  {
+   "name": "sr_latch",
+   "devices": [
+    "XI0",
+    "XI1"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M0",
+   "M1"
+  ],
+  [
+   "M4",
+   "M2"
+  ],
+  [
+   "M7",
+   "M6"
+  ],
+  [
+   "M11",
+   "M12"
+  ],
+  [
+   "M8",
+   "M9"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "Same structure as v0. The axis is on col 3: the clocked PMOS tail M3 at the top, then the input pair M0/M1 with gates facing out. Below them are the cross-coupled PMOS M4/M2 and the cross-coupled NMOS M7/M6, whose gate wires cross on the axis. M10 sits on the axis between net020 and net021. The resets M11/M12 and M8/M9 are outboard at the height of their nodes, gates facing out. Only change: the single devices M3 and M10 now have their gates facing right, so their CLK labels no longer sit on the symbol body. The NOR SR latch stays on the right after the routing column."
+}

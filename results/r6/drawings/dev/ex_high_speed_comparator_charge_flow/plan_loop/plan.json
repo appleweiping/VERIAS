@@ -1,0 +1,180 @@
+{
+ "devices": {
+  "mn0": {
+   "col": 4,
+   "row": 3,
+   "gate": "left"
+  },
+  "mn1": {
+   "col": 3,
+   "row": 2,
+   "gate": "left"
+  },
+  "mn13": {
+   "col": 8,
+   "row": 1,
+   "gate": "left"
+  },
+  "mn14": {
+   "col": 0,
+   "row": 1,
+   "gate": "right"
+  },
+  "mn2": {
+   "col": 5,
+   "row": 2,
+   "gate": "right"
+  },
+  "mn3": {
+   "col": 3,
+   "row": 1,
+   "gate": "right"
+  },
+  "mn4": {
+   "col": 5,
+   "row": 1,
+   "gate": "left"
+  },
+  "mp10": {
+   "col": 6,
+   "row": 0,
+   "gate": "right"
+  },
+  "mp11": {
+   "col": 8,
+   "row": 0,
+   "gate": "left"
+  },
+  "mp12": {
+   "col": 0,
+   "row": 0,
+   "gate": "right"
+  },
+  "mp5": {
+   "col": 3,
+   "row": 0,
+   "gate": "right"
+  },
+  "mp6": {
+   "col": 5,
+   "row": 0,
+   "gate": "left"
+  },
+  "mp7": {
+   "col": 2,
+   "row": 1,
+   "gate": "left"
+  },
+  "mp8": {
+   "col": 6,
+   "row": 1,
+   "gate": "right"
+  },
+  "mp9": {
+   "col": 2,
+   "row": 0,
+   "gate": "left"
+  }
+ },
+ "labels": [
+  "clk"
+ ],
+ "ports": {
+  "vin": "left",
+  "vip": "right",
+  "von": "left",
+  "vop": "right",
+  "clk": "left"
+ },
+ "port_dirs": {
+  "vin": "in",
+  "vip": "in",
+  "clk": "in",
+  "von": "out",
+  "vop": "out"
+ },
+ "groups": [
+  {
+   "name": "tail",
+   "devices": [
+    "mn0"
+   ]
+  },
+  {
+   "name": "input_pair",
+   "devices": [
+    "mn1",
+    "mn2"
+   ]
+  },
+  {
+   "name": "nmos_latch",
+   "devices": [
+    "mn3",
+    "mn4"
+   ]
+  },
+  {
+   "name": "pmos_latch",
+   "devices": [
+    "mp5",
+    "mp6"
+   ]
+  },
+  {
+   "name": "precharge",
+   "devices": [
+    "mp7",
+    "mp8",
+    "mp9",
+    "mp10"
+   ]
+  },
+  {
+   "name": "inv_von",
+   "devices": [
+    "mp12",
+    "mn14"
+   ]
+  },
+  {
+   "name": "inv_vop",
+   "devices": [
+    "mp11",
+    "mn13"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "mn1",
+   "mn2"
+  ],
+  [
+   "mn3",
+   "mn4"
+  ],
+  [
+   "mp5",
+   "mp6"
+  ],
+  [
+   "mp9",
+   "mp10"
+  ],
+  [
+   "mp7",
+   "mp8"
+  ],
+  [
+   "mp12",
+   "mp11"
+  ],
+  [
+   "mn14",
+   "mn13"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "StrongARM stack drawn about one axis at column 4. From top to bottom: the PMOS cross-coupled pair mp5/mp6 in row 0, the NMOS cross-coupled pair mn3/mn4 in row 1, the input pair mn1/mn2 in row 2, and the clocked tail mn0 on the axis in row 3. The latch gates face inward and cross in an X on the empty axis column. The input pair gates face outward, so vin enters from the left and vip from the right. The precharge PMOS devices sit outboard with gates facing outward: mp9/mp10 at the height of the out-nodes and mp7/mp8 at the height of the d-nodes. clk is drawn as labels. The output inverters sit at the outer sides, mp12/mn14 driving von on the left and mp11/mn13 driving vop on the right. Their gates face the core, and empty columns 1 and 7 leave room for the vin_o/vip_o wires."
+}

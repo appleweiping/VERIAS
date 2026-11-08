@@ -1,0 +1,84 @@
+{
+ "idx": 2,
+ "tag": "rev2",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 0.207,
+ "sha256": "674decf0238de96508b7afb035ffcfa8f0367b95f892eb1cac7049d3634c3e01",
+ "metrics": {
+  "n_devices": 3,
+  "errors": 0,
+  "warnings": 0,
+  "crossings": 0,
+  "bends": 4,
+  "wirelength": 380,
+  "width": 57,
+  "height": 360,
+  "aspect": 6.32,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 12,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 0.207
+ },
+ "lvs": "OK: name-bound exact (3 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "port_side_mismatch": [],
+  "ports_not_drawn_as_terminal": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "honoured": true
+ },
+ "seconds": 0.37,
+ "error": "",
+ "sch": "runs/r6_final/ag_736/plan_loop/steps/002_rev2/ag_736.sch",
+ "png": "runs/r6_final/ag_736/plan_loop/steps/002_rev2/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/ag_736/plan_loop/work/ag_736.sch",
+  "sch_sha256": "674decf0238de96508b7afb035ffcfa8f0367b95f892eb1cac7049d3634c3e01",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 3,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 4,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/ag_736/plan_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (3 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "drawing aspect ratio 6.3:1 is unusually elongated"
+  }
+ ]
+}

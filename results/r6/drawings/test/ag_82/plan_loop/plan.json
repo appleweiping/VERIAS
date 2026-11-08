@@ -1,0 +1,105 @@
+{
+ "devices": {
+  "M0": {
+   "col": 5,
+   "row": 2,
+   "gate": "right"
+  },
+  "M1": {
+   "col": 0,
+   "row": 1,
+   "gate": "left"
+  },
+  "M2": {
+   "col": 2,
+   "row": 1,
+   "gate": "right"
+  },
+  "M3": {
+   "col": 4,
+   "row": 1,
+   "gate": "left"
+  },
+  "M4": {
+   "col": 6,
+   "row": 1,
+   "gate": "right"
+  },
+  "M5": {
+   "col": 1,
+   "row": 2,
+   "gate": "left"
+  },
+  "R0": {
+   "col": 0,
+   "row": 0
+  },
+  "R1": {
+   "col": 3,
+   "row": 0
+  }
+ },
+ "labels": [
+  "VCONT1",
+  "VCONT2"
+ ],
+ "ports": {
+  "VIN1": "left",
+  "VIN2": "right",
+  "VOUT1": "left",
+  "VOUT2": "right",
+  "IB1": "auto",
+  "VCONT1": "auto",
+  "VCONT2": "auto"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VIN2": "in",
+  "VOUT1": "out",
+  "VOUT2": "out",
+  "IB1": "in",
+  "VCONT1": "in",
+  "VCONT2": "in"
+ },
+ "groups": [
+  {
+   "name": "loads",
+   "devices": [
+    "R0",
+    "R1"
+   ]
+  },
+  {
+   "name": "switching quad",
+   "devices": [
+    "M1",
+    "M2",
+    "M3",
+    "M4"
+   ]
+  },
+  {
+   "name": "input pair",
+   "devices": [
+    "M5",
+    "M0"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M5",
+   "M0"
+  ],
+  [
+   "M1",
+   "M4"
+  ],
+  [
+   "M2",
+   "M3"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "Classic Gilbert-cell floor plan with its symmetry axis on col 3. The switching quad M1, M2, M3, M4 sits in row 1 at cols 0, 2, 4, 6. The inner pair M2/M3 shares VOUT2 and is joined by a short drain wire under R1, which sits on the axis. The outer pair M1/M4 shares VOUT1, which runs from R0 at the left over to M4. The input pair M5/M0 sits in row 2 under the middle of each quad pair (cols 1 and 5), with gates facing outward: VIN1 enters from the left, VIN2 from the right. Their common source IB1 is joined on the axis at the bottom. VCONT1 and VCONT2 are drawn as gate labels so the quad gates do not need crossing wires."
+}

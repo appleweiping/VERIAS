@@ -1,0 +1,67 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/cdb_rf_bandpass_filter/rules/work/cdb_rf_bandpass_filter.sch
+.subckt cdb_rf_bandpass_filter inp inm outp outm vtune dig_bpf_3_ dig_bpf_2_ dig_bpf_1_ dig_bpf_0_ vddsw vdd_bpf0p5 vss
+*.PININFO inp:B inm:B outp:B outm:B vtune:B dig_bpf_3_:B dig_bpf_2_:B dig_bpf_1_:B dig_bpf_0_:B
+*+ vddsw:B vdd_bpf0p5:B vss:B
+M.xi5.m33 xi5/net0158 xi5/net0105 vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi5.m27 xi5/net0105 dig_bpf_1_ vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi5.m8 xi5/b1_inv dig_bpf_1_ vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+X.xi5.xi16.xr0 xi5/b1_inv xi5/xi16/net6 vss resistor l=8e-6 w=500e-9 m=1
+M.xi5.m10 xi5/b1_buf xi5/b1_inv vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi5.Mxm1 xi5/net1 xi5/b1_buf xi5/net3 vss nmos lr=60e-9 wr=2e-6 nr=20 sigma=1 m=2
+X.xi5.xi16.xr4 xi5/net3 xi5/xi16/net05 vss resistor l=8e-6 w=500e-9 m=1
+M.xi5.m36 xi5/net0158 xi5/net0105 vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi5.m30 xi5/net0105 dig_bpf_1_ vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi5.m9 xi5/b1_inv dig_bpf_1_ vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+X.xi5.xi17.xr0 xi5/b1_inv xi5/xi17/net6 vss resistor l=8e-6 w=500e-9 m=1
+M.xi5.m11 xi5/b1_buf xi5/b1_inv vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+X.xi5.xi17.xr4 xi5/net1 xi5/xi17/net05 vss resistor l=8e-6 w=500e-9 m=1
+X.xi5.xc0 outm xi5/net2 vss mimcap lt=9e-6 wt=9e-6 lay=7 m=1
+X.xi5.xc1 outp xi5/net4 vss mimcap lt=9e-6 wt=9e-6 lay=7 m=1
+xc0 outp vtune vss moscap wr=2e-6 lr=500e-9 br=4 gr=4 m=1
+xl4 outm outp vss vdd_bpf0p5 spiral_sym_ct_mu_z w=9e-6 nr=2 rad=35.5e-6
+xc4 outm vtune vss moscap wr=2e-6 lr=500e-9 br=4 gr=4 m=1
+M.xi5.m14 xi5/b2_buf xi5/b2_inv vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi5.m12 xi5/b2_inv dig_bpf_2_ vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi5.Mxm0 xi5/net2 xi5/b0_buf xi5/net4 vss nmos lr=60e-9 wr=2e-6 nr=20 sigma=1 m=1
+X.xi5.xi18.xr4 xi5/net2 xi5/xi18/net05 vss resistor l=8e-6 w=500e-9 m=1
+X.xi5.xi18.xr2 xi5/xi18/net06 xi5/xi18/net05 vss resistor l=8e-6 w=500e-9 m=1
+M.xi5.m42 xi5/net0155 xi5/net0120 vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi5.m38 xi5/net0120 dig_bpf_3_ vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi5.m19 xi5/b3_inv dig_bpf_3_ vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi5.m17 xi5/b3_buf xi5/b3_inv vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+X.xi5.xi17.xr1 xi5/xi17/net06 xi5/xi17/net6 vss resistor l=8e-6 w=500e-9 m=1
+X.xi5.xc2 outm xi5/net1 vss mimcap lt=9e-6 wt=9e-6 lay=7 m=2
+Mxm2 outp inm vss vss nmos lr=120e-9 wr=2.5e-6 nr=8 sigma=1 m=1
+Mxm20 outp outm vss vss nmos lr=120e-9 wr=2.5e-6 nr=10 sigma=1 m=1
+X.xi5.xc3 outp xi5/net3 vss mimcap lt=9e-6 wt=9e-6 lay=7 m=2
+Mxm19 outm outp vss vss nmos lr=120e-9 wr=2.5e-6 nr=10 sigma=1 m=1
+Mxm8 outm inp vss vss nmos lr=120e-9 wr=2.5e-6 nr=8 sigma=1 m=1
+M.xi5.m13 xi5/b2_buf xi5/b2_inv vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi5.m15 xi5/b2_inv dig_bpf_2_ vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+X.xi5.xi19.xr4 xi5/net4 xi5/xi19/net05 vss resistor l=8e-6 w=500e-9 m=1
+X.xi5.xi19.xr2 xi5/xi19/net06 xi5/xi19/net05 vss resistor l=8e-6 w=500e-9 m=1
+X.xi5.xi18.xr1 xi5/xi18/net06 xi5/xi18/net6 vss resistor l=8e-6 w=500e-9 m=1
+M.xi5.m44 xi5/net0155 xi5/net0120 vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi5.m40 xi5/net0120 dig_bpf_3_ vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi5.m16 xi5/b3_inv dig_bpf_3_ vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi5.m18 xi5/b3_buf xi5/b3_inv vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+X.xi5.xi17.xr2 xi5/xi17/net06 xi5/xi17/net05 vss resistor l=8e-6 w=500e-9 m=1
+X.xi5.xi16.xr1 xi5/xi16/net06 xi5/xi16/net6 vss resistor l=8e-6 w=500e-9 m=1
+M.xi5.m5 xi5/b0_inv dig_bpf_0_ vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi5.m6 xi5/b0_buf xi5/b0_inv vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+X.xi5.xi18.xr0 xi5/b0_inv xi5/xi18/net6 vss resistor l=8e-6 w=500e-9 m=1
+M.xi5.m34 xi5/net0159 xi5/net0104 vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi5.m28 xi5/net0104 dig_bpf_2_ vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi5.m26 xi5/net0106 dig_bpf_0_ vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi5.m32 xi5/net0157 xi5/net0106 vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+X.xi5.xi16.xr2 xi5/xi16/net06 xi5/xi16/net05 vss resistor l=8e-6 w=500e-9 m=1
+M.xi5.m4 xi5/b0_inv dig_bpf_0_ vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi5.m7 xi5/b0_buf xi5/b0_inv vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+X.xi5.xi19.xr0 xi5/b0_inv xi5/xi19/net6 vss resistor l=8e-6 w=500e-9 m=1
+X.xi5.xi19.xr1 xi5/xi19/net06 xi5/xi19/net6 vss resistor l=8e-6 w=500e-9 m=1
+M.xi5.m37 xi5/net0159 xi5/net0104 vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi5.m31 xi5/net0104 dig_bpf_2_ vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi5.m29 xi5/net0106 dig_bpf_0_ vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi5.m35 xi5/net0157 xi5/net0106 vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+.ends
+.end

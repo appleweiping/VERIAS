@@ -1,0 +1,78 @@
+{
+ "idx": 1,
+ "tag": "rev1",
+ "origin": "engine",
+ "parent": 0,
+ "electrical_ok": true,
+ "score": 0.586,
+ "sha256": "c4ad17e0311bbacabb1eff87f4f85639af3f6aafab4f9f6488784636ccdda7ed",
+ "metrics": {
+  "n_devices": 9,
+  "errors": 0,
+  "warnings": 0,
+  "crossings": 0,
+  "bends": 11,
+  "wirelength": 1860,
+  "width": 820,
+  "height": 400,
+  "aspect": 2.05,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 37,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 0.586
+ },
+ "lvs": "OK: name-bound exact (9 devices, 1 parameters), Netgen SKIPPED_BLACKBOX vs black boxes ['opamp_se']",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "port_side_mismatch": [],
+  "ports_not_drawn_as_terminal": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "honoured": true
+ },
+ "seconds": 0.59,
+ "error": "",
+ "sch": "runs/r6_final/i2n_102/plan_loop/steps/001_rev1/i2n_102.sch",
+ "png": "runs/r6_final/i2n_102/plan_loop/steps/001_rev1/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/i2n_102/plan_loop/work/i2n_102.sch",
+  "sch_sha256": "c4ad17e0311bbacabb1eff87f4f85639af3f6aafab4f9f6488784636ccdda7ed",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 9,
+   "params_checked": 1,
+   "params_text": 1,
+   "tokens_checked": 7,
+   "n_nets": 9,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "SKIPPED_BLACKBOX",
+   "reference": "black boxes ['opamp_se']",
+   "report": null
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (9 devices, 1 parameters), Netgen SKIPPED_BLACKBOX vs black boxes ['opamp_se']",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": []
+}

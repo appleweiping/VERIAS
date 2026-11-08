@@ -1,0 +1,79 @@
+{
+ "devices": {
+  "C0": {
+   "col": 1,
+   "row": 2,
+   "orient": "h"
+  },
+  "C1": {
+   "col": 2,
+   "row": 0
+  },
+  "M0": {
+   "col": 3,
+   "row": 0,
+   "gate": "left"
+  },
+  "M2": {
+   "col": 3,
+   "row": 2,
+   "gate": "left"
+  },
+  "M3": {
+   "col": 1,
+   "row": 3,
+   "gate": "right"
+  },
+  "R0": {
+   "col": 2,
+   "row": 3
+  },
+  "R1": {
+   "col": 2,
+   "row": 1
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VIN1": "left",
+  "IB1": "left",
+  "VOUT1": "right"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "IB1": "in",
+  "VOUT1": "out"
+ },
+ "groups": [
+  {
+   "name": "gain_stage",
+   "devices": [
+    "M0",
+    "M2"
+   ]
+  },
+  {
+   "name": "load_bias_feedback",
+   "devices": [
+    "R1",
+    "C1"
+   ]
+  },
+  {
+   "name": "input_coupling",
+   "devices": [
+    "C0"
+   ]
+  },
+  {
+   "name": "bias_reference",
+   "devices": [
+    "M3",
+    "R0"
+   ]
+  }
+ ],
+ "pairs": [],
+ "spacing": "normal",
+ "notes": "The main branch is in column 3: PMOS load M0 at the top and NMOS amplifier M2 below it, with VOUT1 taken from their shared drain to the right edge. The M0 gate bias network sits just left of M0 in column 2: C1 hangs from VDD down to net02, and R1 runs from net02 down to VOUT1, so the feedback stays above the input path. The input enters at the left: VIN1 goes through the horizontal C0 to net30, which wires straight into the M2 gate. The bias branch is at the bottom left: diode-connected M3 on IB1 (left port), with R0 running vertically from IB1 up to net30 in column 2."
+}

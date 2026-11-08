@@ -1,0 +1,103 @@
+{
+ "cell": "ag_1044",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "ag_1044",
+ "issues": [],
+ "labels": [
+  "VCLK1",
+  "VCLK2",
+  "VCLK3",
+  "VCLK4",
+  "VCONT1",
+  "VDD",
+  "VSS",
+  "net7"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "M0": "M0",
+   "M1": "M1",
+   "M2": "M2",
+   "M3": "M3",
+   "XI0": "XI0"
+  },
+  "net": {
+   "VCLK1": "VCLK1",
+   "VCLK2": "VCLK2",
+   "VCLK3": "VCLK3",
+   "VCLK4": "VCLK4",
+   "VCONT1": "VCONT1",
+   "VDD": "VDD",
+   "VSS": "VSS",
+   "net7": "net7"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "M0": {
+   "b": "VSS",
+   "d": "VCLK4",
+   "g": "net7",
+   "s": "VCLK1"
+  },
+  "M1": {
+   "b": "VSS",
+   "d": "VCLK3",
+   "g": "VCONT1",
+   "s": "VCLK1"
+  },
+  "M2": {
+   "b": "VSS",
+   "d": "VCLK4",
+   "g": "VCONT1",
+   "s": "VCLK2"
+  },
+  "M3": {
+   "b": "VSS",
+   "d": "VCLK3",
+   "g": "net7",
+   "s": "VCLK2"
+  },
+  "XI0": {
+   "A": "VCONT1",
+   "Q": "net7",
+   "VDD": "VDD",
+   "VSS": "VSS"
+  }
+ },
+ "ports": [
+  {
+   "dir": null,
+   "name": "VDD"
+  },
+  {
+   "dir": null,
+   "name": "VSS"
+  },
+  {
+   "dir": "in",
+   "name": "VCONT1"
+  },
+  {
+   "dir": "in",
+   "name": "VCLK1"
+  },
+  {
+   "dir": "in",
+   "name": "VCLK2"
+  },
+  {
+   "dir": "out",
+   "name": "VCLK3"
+  },
+  {
+   "dir": "out",
+   "name": "VCLK4"
+  }
+ ],
+ "source_sha256": null,
+ "style": "house"
+}

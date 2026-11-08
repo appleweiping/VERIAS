@@ -1,0 +1,121 @@
+{
+ "devices": {
+  "C0": {
+   "col": 4,
+   "row": 3,
+   "orient": "v"
+  },
+  "C1": {
+   "col": 5,
+   "row": 2,
+   "orient": "v"
+  },
+  "M1": {
+   "col": 1,
+   "row": 3,
+   "gate": "left"
+  },
+  "M3": {
+   "col": 3,
+   "row": 3,
+   "gate": "right"
+  },
+  "M4": {
+   "col": 1,
+   "row": 2,
+   "gate": "right"
+  },
+  "M5": {
+   "col": 3,
+   "row": 2,
+   "gate": "left"
+  },
+  "M6": {
+   "col": 1,
+   "row": 1,
+   "gate": "right"
+  },
+  "M7": {
+   "col": 3,
+   "row": 1,
+   "gate": "left"
+  },
+  "M8": {
+   "col": 1,
+   "row": 0,
+   "gate": "right"
+  },
+  "M9": {
+   "col": 3,
+   "row": 0,
+   "gate": "left"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VIN1": "left",
+  "VIN2": "right",
+  "VOUT1": "right",
+  "VB1": "auto",
+  "IB1": "auto"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VIN2": "in",
+  "VOUT1": "out",
+  "VB1": "in",
+  "IB1": "in"
+ },
+ "groups": [
+  {
+   "name": "input_pair",
+   "devices": [
+    "M1",
+    "M3"
+   ]
+  },
+  {
+   "name": "nmos_cascode",
+   "devices": [
+    "M4",
+    "M5"
+   ]
+  },
+  {
+   "name": "pmos_cascode_load",
+   "devices": [
+    "M6",
+    "M7",
+    "M8",
+    "M9"
+   ]
+  },
+  {
+   "name": "output_caps",
+   "devices": [
+    "C0",
+    "C1"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M1",
+   "M3"
+  ],
+  [
+   "M4",
+   "M5"
+  ],
+  [
+   "M6",
+   "M7"
+  ],
+  [
+   "M8",
+   "M9"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "Keep the telescopic structure. Column 1 is the reference branch (M8, M6, M4, M1) and column 3 is the output branch (M9, M7, M5, M3), with column 2 as the axis. Move C0 next to the output column as a vertical cap between the VOUT1 node (top) and the VIN2 gate wire of M3 (bottom), so that VIN2 runs straight right to its pin. C1 hangs from VOUT1 to VSS just right of it, and VOUT1 leaves to the right edge."
+}

@@ -1,0 +1,108 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 19.996,
+ "sha256": "c889cc142b3176046311485f1f1dc7be5bd4f88370cbebc94037a26576bdd09f",
+ "metrics": {
+  "n_devices": 22,
+  "errors": 0,
+  "warnings": 3,
+  "crossings": 11,
+  "bends": 44,
+  "wirelength": 20930,
+  "width": 2750,
+  "height": 1570,
+  "aspect": 1.75,
+  "labels": 2,
+  "label_nets": [
+   "0"
+  ],
+  "wires": 124,
+  "by_rule": {
+   "R1": 0,
+   "R2": 2,
+   "R3": 0,
+   "R4": 1,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 19.996
+ },
+ "lvs": "OK: name-bound exact (22 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 2.79,
+ "error": "engine certificate failed for this draft",
+ "sch": "runs/r6_final/amsb_hard_892/rules/steps/000_rules/amsb_hard_892.sch",
+ "png": "runs/r6_final/amsb_hard_892/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/amsb_hard_892/rules/work/amsb_hard_892.sch",
+  "sch_sha256": "c889cc142b3176046311485f1f1dc7be5bd4f88370cbebc94037a26576bdd09f",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 22,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 16,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/amsb_hard_892/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (22 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "11 wire crossing(s) at (1320,1490), (1480,380), (1250,480), (1320,480), (1090,830), (1420,940)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "VB1"
+   ],
+   "msg": "port VB1 terminal sits inside the drawing at (1540,350); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "VB2"
+   ],
+   "msg": "port VB2 terminal sits inside the drawing at (1240,590); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R4",
+   "severity": "warn",
+   "where": [
+    "q59",
+    "q60"
+   ],
+   "msg": "cascode q59 is not drawn directly above/below q60 (dx=40)"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "sparse drawing: 196k units^2 per device"
+  }
+ ]
+}

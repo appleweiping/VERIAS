@@ -1,0 +1,129 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 15.17,
+ "sha256": "43d2ab36c1a06437534ad3454bb152f73d421d1a9863e9ccfb5e30f2aee44220",
+ "metrics": {
+  "n_devices": 9,
+  "errors": 0,
+  "warnings": 7,
+  "crossings": 0,
+  "bends": 23,
+  "wirelength": 2170,
+  "width": 450,
+  "height": 400,
+  "aspect": 1.12,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 49,
+  "by_rule": {
+   "R1": 0,
+   "R2": 2,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 5,
+   "R8": 0
+  },
+  "score": 15.17
+ },
+ "lvs": "OK: name-bound exact (9 devices, 1 parameters), Netgen SKIPPED_BLACKBOX vs black boxes ['opamp_se']",
+ "fidelity": {},
+ "seconds": 1.08,
+ "error": "",
+ "sch": "runs/r6_final/i2n_102/rules/steps/000_rules/i2n_102.sch",
+ "png": "runs/r6_final/i2n_102/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/i2n_102/rules/work/i2n_102.sch",
+  "sch_sha256": "43d2ab36c1a06437534ad3454bb152f73d421d1a9863e9ccfb5e30f2aee44220",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 9,
+   "params_checked": 1,
+   "params_text": 1,
+   "tokens_checked": 7,
+   "n_nets": 9,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "SKIPPED_BLACKBOX",
+   "reference": "black boxes ['opamp_se']",
+   "report": null
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (9 devices, 1 parameters), Netgen SKIPPED_BLACKBOX vs black boxes ['opamp_se']",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M5",
+    "n2s_p10"
+   ],
+   "msg": "text 'VREF' of n2s_p10 overlaps text 'M5' of M5"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "R2"
+   ],
+   "msg": "text 'R2' of R2 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X1"
+   ],
+   "msg": "text 'OPAMP_SE' of X1 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m1",
+    "n2s_n12"
+   ],
+   "msg": "text 'net2' of n2s_n12 overlaps the symbol of m1"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m2",
+    "n2s_n14"
+   ],
+   "msg": "text 'net4' of n2s_n14 overlaps the symbol of m2"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "VREF"
+   ],
+   "msg": "port VREF terminal sits inside the drawing at (340,250); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "VOUT"
+   ],
+   "msg": "port VOUT terminal sits inside the drawing at (160,160); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  }
+ ]
+}

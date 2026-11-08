@@ -1,0 +1,234 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 54.753,
+ "sha256": "8a1b2dcde574822b42a502b3a97e0c7c50b740b4cc9d1ae941cf9d5fba8d50b8",
+ "metrics": {
+  "n_devices": 30,
+  "errors": 0,
+  "warnings": 18,
+  "crossings": 6,
+  "bends": 104,
+  "wirelength": 14150,
+  "width": 2190,
+  "height": 720,
+  "aspect": 3.04,
+  "labels": 25,
+  "label_nets": [
+   "net060",
+   "vdd"
+  ],
+  "wires": 201,
+  "by_rule": {
+   "R1": 0,
+   "R2": 5,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 13,
+   "R8": 0
+  },
+  "score": 54.753
+ },
+ "lvs": "OK: name-bound exact (30 devices, 102 parameters), Netgen SKIPPED_BLACKBOX vs black boxes ['ind', 'mimcap', 'resistor']",
+ "fidelity": {},
+ "seconds": 1.94,
+ "error": "",
+ "sch": "runs/r6_final/cdb_rf_lna/rules/steps/000_rules/cdb_rf_lna.sch",
+ "png": "runs/r6_final/cdb_rf_lna/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/cdb_rf_lna/rules/work/cdb_rf_lna.sch",
+  "sch_sha256": "8a1b2dcde574822b42a502b3a97e0c7c50b740b4cc9d1ae941cf9d5fba8d50b8",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 30,
+   "params_checked": 102,
+   "params_text": 0,
+   "tokens_checked": 4,
+   "n_nets": 25,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "SKIPPED_BLACKBOX",
+   "reference": "black boxes ['ind', 'mimcap', 'resistor']",
+   "report": null
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (30 devices, 102 parameters), Netgen SKIPPED_BLACKBOX vs black boxes ['ind', 'mimcap', 'resistor']",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n46",
+    "xr33"
+   ],
+   "msg": "text 'p1' of xr33 overlaps text 'net060' of n2s_n46"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n53",
+    "xr4"
+   ],
+   "msg": "text 'p0' of xr4 overlaps text 'net063' of n2s_n53"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n47",
+    "xr32"
+   ],
+   "msg": "text 'p0' of xr32 overlaps text 'net060' of n2s_n47"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n24",
+    "xr39"
+   ],
+   "msg": "text 'p0' of xr39 overlaps text 'vdd' of n2s_n24"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n35",
+    "xr40"
+   ],
+   "msg": "text 'p1' of xr40 overlaps text 'vdd' of n2s_n35"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "Mxm10"
+   ],
+   "msg": "text 'Mxm10' of Mxm10 lies on 2 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n24",
+    "xr39"
+   ],
+   "msg": "text 'vdd' of n2s_n24 overlaps the symbol of xr39"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n35",
+    "xr40"
+   ],
+   "msg": "text 'vdd' of n2s_n35 overlaps the symbol of xr40"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n46",
+    "xr33"
+   ],
+   "msg": "text 'net060' of n2s_n46 overlaps the symbol of xr33"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n47",
+    "xr32"
+   ],
+   "msg": "text 'net060' of n2s_n47 overlaps the symbol of xr32"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n50",
+    "xr10"
+   ],
+   "msg": "text 'net0252' of n2s_n50 overlaps the symbol of xr10"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n52"
+   ],
+   "msg": "text 'net033' of n2s_n52 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n53",
+    "xr4"
+   ],
+   "msg": "text 'net063' of n2s_n53 overlaps the symbol of xr4"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "6 wire crossing(s) at (1100,620), (1540,200), (1730,200), (1120,180), (890,280), (890,450)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "in"
+   ],
+   "msg": "port in terminal sits inside the drawing at (670,280); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "voutn"
+   ],
+   "msg": "port voutn terminal sits inside the drawing at (1630,160); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "outp"
+   ],
+   "msg": "port outp terminal sits inside the drawing at (1300,110); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "outn"
+   ],
+   "msg": "port outn terminal sits inside the drawing at (1930,450); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "sf_bias"
+   ],
+   "msg": "port sf_bias terminal sits inside the drawing at (1720,130); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  }
+ ]
+}

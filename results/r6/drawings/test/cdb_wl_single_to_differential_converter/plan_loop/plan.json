@@ -1,0 +1,73 @@
+{
+ "devices": {
+  "C0": {
+   "col": 0,
+   "row": 1,
+   "orient": "h"
+  },
+  "MN0": {
+   "col": 2,
+   "row": 1,
+   "gate": "left"
+  },
+  "MN1": {
+   "col": 2,
+   "row": 2,
+   "gate": "left"
+  },
+  "R0": {
+   "col": 1,
+   "row": 0,
+   "orient": "v",
+   "up": "vb"
+  },
+  "R1": {
+   "col": 2,
+   "row": 0,
+   "orient": "v",
+   "up": "vps"
+  },
+  "R2": {
+   "col": 2,
+   "row": 3,
+   "orient": "v",
+   "up": "vs"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "vin": "left",
+  "vb": "left",
+  "vps": "right",
+  "vd": "right",
+  "vs": "right"
+ },
+ "port_dirs": {
+  "vin": "in",
+  "vb": "in",
+  "vps": "inout",
+  "vd": "out",
+  "vs": "out"
+ },
+ "groups": [
+  {
+   "name": "input_coupling_bias",
+   "devices": [
+    "C0",
+    "R0"
+   ]
+  },
+  {
+   "name": "splitter_stack",
+   "devices": [
+    "R1",
+    "MN0",
+    "MN1",
+    "R2"
+   ]
+  }
+ ],
+ "pairs": [],
+ "spacing": "normal",
+ "notes": "The single current branch runs straight down column 2: R1 is vertical with vps on top, then MN0, MN1 (the cascode, directly below), and R2 is vertical to vgnd. Both gates face left and are joined by a short vertical wire on n1. R0 is vertical in column 1, with vb at its top and its lower end feeding n1. C0 is horizontal in column 0, with vin entering from the left. vd (R1/MN0 drain) and vs (MN1 source/R2) leave at the right edge at the heights of their nodes, and vps leaves at the right at the top of R1."
+}

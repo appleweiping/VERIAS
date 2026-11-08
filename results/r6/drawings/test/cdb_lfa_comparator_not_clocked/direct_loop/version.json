@@ -1,0 +1,148 @@
+{
+ "idx": 1,
+ "tag": "drev1",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 19.09,
+ "sha256": "a506e920296b6de626de92339d0604f50bce73ddb2e4d90b5388e50630353407",
+ "metrics": {
+  "n_devices": 22,
+  "errors": 0,
+  "warnings": 7,
+  "crossings": 1,
+  "bends": 27,
+  "wirelength": 6570,
+  "width": 1390,
+  "height": 640,
+  "aspect": 2.17,
+  "labels": 9,
+  "label_nets": [
+   "Von",
+   "Vop",
+   "net13"
+  ],
+  "wires": 116,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 4,
+   "R4": 0,
+   "R5": 0,
+   "R6": 3,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 19.09
+ },
+ "lvs": "OK: name-bound exact (22 devices, 67 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 1.16,
+ "error": "",
+ "sch": "runs/r6_final/cdb_lfa_comparator_not_clocked/direct_loop/steps/001_drev1/cdb_lfa_comparator_not_clocked.sch",
+ "png": "runs/r6_final/cdb_lfa_comparator_not_clocked/direct_loop/steps/001_drev1/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_comparator_not_clocked/direct_loop/work/cdb_lfa_comparator_not_clocked.sch",
+  "sch_sha256": "a506e920296b6de626de92339d0604f50bce73ddb2e4d90b5388e50630353407",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 22,
+   "params_checked": 67,
+   "params_text": 0,
+   "tokens_checked": 22,
+   "n_nets": 16,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_comparator_not_clocked/direct_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (22 devices, 67 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "1 wire crossing(s) at (480,240)"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m10",
+    "m12",
+    "m14",
+    "m8"
+   ],
+   "msg": "pairs m10/m8 and m12/m14 share nets but their symmetry axes differ (x=500 vs 1100): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m10",
+    "m13",
+    "m15",
+    "m8"
+   ],
+   "msg": "pairs m10/m8 and m13/m15 share nets but their symmetry axes differ (x=500 vs 1100): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m12",
+    "m14",
+    "m6",
+    "m7"
+   ],
+   "msg": "pairs m12/m14 and m6/m7 share nets but their symmetry axes differ (x=1100 vs 500): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m13",
+    "m15",
+    "m6",
+    "m7"
+   ],
+   "msg": "pairs m13/m15 and m6/m7 share nets but their symmetry axes differ (x=1100 vs 500): one differential core should have one axis"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "Vop"
+   ],
+   "msg": "forward signal net Vop is drawn with 3 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "Von"
+   ],
+   "msg": "forward signal net Von is drawn with 3 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "net13"
+   ],
+   "msg": "forward signal net net13 is drawn with 3 name label(s); draw it as a wire"
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/ag_476/rules/work/ag_476.sch
+.subckt ag_476 VDD VSS VIN1 VOUT1 IB1
+*.PININFO VDD:B VSS:B VIN1:B VOUT1:B IB1:B
+R0 VIN1 net1 resistor
+L0 VDD VOUT1 inductor
+R2 VDD VOUT1 resistor
+M2 VOUT1 VDD net4 VSS nmos4
+C3 VOUT1 VSS capacitor
+R1 net3 IB1 resistor
+M0 net4 net3 net02 VSS nmos4
+L2 net2 net02 inductor
+C1 IB1 VSS capacitor
+M1 IB1 IB1 VSS VSS nmos4
+C2 net02 VSS capacitor
+L1 net02 VSS inductor
+C0 net1 net2 capacitor
+.ends
+.end

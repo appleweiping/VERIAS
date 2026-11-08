@@ -1,0 +1,33 @@
+{
+ "devices": {
+  "M0": {
+   "col": 0,
+   "row": 0,
+   "gate": "right"
+  },
+  "M1": {
+   "col": 0,
+   "row": 1,
+   "gate": "right"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VREF1": "right"
+ },
+ "port_dirs": {
+  "VREF1": "out"
+ },
+ "groups": [
+  {
+   "name": "diode_stack_reference",
+   "devices": [
+    "M0",
+    "M1"
+   ]
+  }
+ ],
+ "pairs": [],
+ "spacing": "compact",
+ "notes": "A single current branch in one column: PMOS diode M0 on top at VDD and NMOS diode M1 below at VSS, so current flows down. Both gates face right, so the gate-drain straps and the shared VREF1 node sit on the right, and VREF1 leaves at the right edge as the output pin. Rails are local glyphs, and no labels are needed."
+}

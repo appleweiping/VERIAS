@@ -1,0 +1,20 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_current_mirror_ota/plan_loop/work/cdb_lfa_current_mirror_ota.sch
+.subckt cdb_lfa_current_mirror_ota vinn vinp voutp id
+*.PININFO vinn:I vinp:I voutp:O id:I
+m20 net1 net16 vdd! vdd! pmos w=27e-9 l=20e-9 nfin=240
+m21 net16 net16 vdd! vdd! pmos w=27e-9 l=20e-9 nfin=60
+m19 net27 net27 vdd! vdd! pmos w=27e-9 l=20e-9 nfin=60
+m18 net2 net27 vdd! vdd! pmos w=27e-9 l=20e-9 nfin=240
+m20s vbiasnd net16 net1 vdd! pmos w=27e-9 l=20e-9 nfin=240
+m18s voutp net27 net2 vdd! pmos w=27e-9 l=20e-9 nfin=240
+m17 net16 vinn net24 0 nmos w=27e-9 l=20e-9 nfin=28
+m15 net27 vinp net24 0 nmos w=27e-9 l=20e-9 nfin=28
+m11 vbiasnd vbiasnd 0 0 nmos w=27e-9 l=20e-9 nfin=24
+m14 id id 0 0 nmos w=27e-9 l=20e-9 nfin=10
+m16 net24 id 0 0 nmos w=27e-9 l=20e-9 nfin=10
+m10 voutp vbiasnd 0 0 nmos w=27e-9 l=20e-9 nfin=24
+**** begin user architecture code
+.global vdd!
+**** end user architecture code
+.ends
+.end

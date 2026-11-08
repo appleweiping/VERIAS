@@ -1,0 +1,12 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/i2n_110/rules/work/i2n_110.sch
+.subckt i2n_110 VDD vref
+*.PININFO VDD:B vref:B
+M2 VDD net1 net1 net1 nmos
+X1 net1 net5 net2 OPAMP_SE
+M3 vref net2 VDD VDD pmos
+R2 net4 net5 res
+Q1 net4 vref net4 npn
+M1 net1 net1 0 0 nmos
+R1 net5 0 res
+.ends
+.end

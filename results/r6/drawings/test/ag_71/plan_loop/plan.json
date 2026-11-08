@@ -1,0 +1,65 @@
+{
+ "devices": {
+  "M0": {
+   "col": 0,
+   "row": 1,
+   "gate": "left"
+  },
+  "M1": {
+   "col": 2,
+   "row": 1,
+   "gate": "right"
+  },
+  "R0": {
+   "col": 0,
+   "row": 0
+  },
+  "R1": {
+   "col": 2,
+   "row": 0
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VIN1": "left",
+  "VOUT1": "left",
+  "VIN2": "right",
+  "VOUT2": "right",
+  "IB1": "auto"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VIN2": "in",
+  "VOUT1": "out",
+  "VOUT2": "out",
+  "IB1": "in"
+ },
+ "groups": [
+  {
+   "name": "input_pair",
+   "devices": [
+    "M0",
+    "M1"
+   ]
+  },
+  {
+   "name": "resistor_loads",
+   "devices": [
+    "R0",
+    "R1"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M0",
+   "M1"
+  ],
+  [
+   "R0",
+   "R1"
+  ]
+ ],
+ "spacing": "compact",
+ "notes": "Same structure as before: R0 above M0 in column 0, R1 above M1 in column 2, and column 1 empty as the symmetry axis. The loads are in row 0 and the input pair in row 1. The input gates face outward, so VIN1 enters from the left and VIN2 from the right, and VOUT1 and VOUT2 leave on their own sides at drain height. The source wire for IB1 joins the two halves across the bottom. The only change is compact spacing. This narrows the gap between the halves and shortens the IB1 bar and the output taps."
+}

@@ -1,0 +1,113 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 12.191,
+ "sha256": "e9ed6cc06ab9641a17092233ca76c3faf1d94ab714674188072b950c2d1559d8",
+ "metrics": {
+  "n_devices": 10,
+  "errors": 0,
+  "warnings": 5,
+  "crossings": 0,
+  "bends": 19,
+  "wirelength": 3300,
+  "width": 500,
+  "height": 820,
+  "aspect": 1.64,
+  "labels": 4,
+  "label_nets": [
+   "net6"
+  ],
+  "wires": 62,
+  "by_rule": {
+   "R1": 0,
+   "R2": 1,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 1,
+   "R7": 3,
+   "R8": 0
+  },
+  "score": 12.191
+ },
+ "lvs": "OK: name-bound exact (10 devices, 40 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.75,
+ "error": "",
+ "sch": "runs/r6_final/cdb_tb_single_ended_ota_testbench_cascode_ota/rules/steps/000_rules/cdb_tb_single_ended_ota_testbench_cascode_ota.sch",
+ "png": "runs/r6_final/cdb_tb_single_ended_ota_testbench_cascode_ota/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/cdb_tb_single_ended_ota_testbench_cascode_ota/rules/work/cdb_tb_single_ended_ota_testbench_cascode_ota.sch",
+  "sch_sha256": "e9ed6cc06ab9641a17092233ca76c3faf1d94ab714674188072b950c2d1559d8",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 10,
+   "params_checked": 40,
+   "params_text": 40,
+   "n_nets": 13,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/cdb_tb_single_ended_ota_testbench_cascode_ota/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (10 devices, 40 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "p7"
+   ],
+   "msg": "text 'vout' of p7 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m5",
+    "n9"
+   ],
+   "msg": "text 'net6' of n9 overlaps the symbol of m5"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m6",
+    "n11"
+   ],
+   "msg": "text 'net6' of n11 overlaps the symbol of m6"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "ibias"
+   ],
+   "msg": "port ibias terminal sits inside the drawing at (200,790); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "net6"
+   ],
+   "msg": "forward signal net net6 is drawn with 4 name label(s); draw it as a wire"
+  }
+ ]
+}

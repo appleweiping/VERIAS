@@ -1,0 +1,90 @@
+{
+ "idx": 1,
+ "tag": "rev1",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 1.838,
+ "sha256": "44763634aa491666fbc6bb3318a984a74534c9b779351666ae346e7b6047d8c1",
+ "metrics": {
+  "n_devices": 13,
+  "errors": 0,
+  "warnings": 0,
+  "crossings": 1,
+  "bends": 15,
+  "wirelength": 6400,
+  "width": 700,
+  "height": 1630,
+  "aspect": 2.33,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 54,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 1.838
+ },
+ "lvs": "OK: name-bound exact (13 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "port_side_mismatch": [],
+  "ports_not_drawn_as_terminal": [],
+  "rung": 3,
+  "fallback_labels": false,
+  "honoured": true
+ },
+ "seconds": 1.65,
+ "error": "engine certificate failed for this draft",
+ "sch": "runs/r6_final/ag_381/plan_loop/steps/001_rev1/ag_381.sch",
+ "png": "runs/r6_final/ag_381/plan_loop/steps/001_rev1/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/ag_381/plan_loop/work/ag_381.sch",
+  "sch_sha256": "44763634aa491666fbc6bb3318a984a74534c9b779351666ae346e7b6047d8c1",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 13,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 14,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/ag_381/plan_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (13 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "1 wire crossing(s) at (180,780)"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "sparse drawing: 88k units^2 per device"
+  }
+ ]
+}

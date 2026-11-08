@@ -1,0 +1,23 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/cdb_wl_linear_equalizer_2_switches/direct_loop/work/cdb_wl_linear_equalizer_2_switches.sch
+.subckt cdb_wl_linear_equalizer_2_switches vmirror s0 s1 vin1 vin2 vout1 vout2 vps vgnd
+*.PININFO vmirror:B s0:B s1:B vin1:B vin2:B vout1:B vout2:B vps:B vgnd:B
+R1 vps vout1 resistor r=1200
+R0 vps vout2 resistor r=1200
+MN00 vout1 vin1 net10 vgnd nmos l=0.014u nfin=12 nf=2
+MN01 net10 vin1 net5 vgnd nmos l=0.014u nfin=12 nf=2
+MN04 net5 vmirror net9 vgnd nmos l=0.014u nfin=12 nf=8
+MN05 net9 vmirror vgnd vgnd nmos l=0.014u nfin=12 nf=8
+MN02 vout2 vin2 net2 vgnd nmos l=0.014u nfin=12 nf=2
+MN03 net2 vin2 n4 vgnd nmos l=0.014u nfin=12 nf=2
+MN06 net2 vmirror net8 vgnd nmos l=0.014u nfin=12 nf=8
+MN07 net8 vmirror vgnd vgnd nmos l=0.014u nfin=12 nf=8
+MN08 vmirror vmirror net1 vgnd nmos l=0.014u nfin=12 nf=8
+MN09 net1 vmirror vgnd vgnd nmos l=0.014u nfin=12 nf=8
+Rs1 net5 net7 resistor r=600
+MN10 net7 s0 net6 vgnd nmos l=0.014u nfin=12 nf=2
+Rs2 net6 net2 resistor r=600
+Cs1 net5 net4 capacitor c=1p
+MN11 net4 s1 net3 vgnd nmos l=0.014u nfin=12 nf=2
+Cs2 net3 net2 capacitor c=1p
+.ends
+.end

@@ -146,6 +146,10 @@ def main():
     def meta_of(pair):
         m = man.get(pair, {})
         return {k: m.get(k) for k in ("dataset", "category", "complexity", "split", "family_id", "n_devices_flat")}
+    # ablation arms run on the stratified subset only: their denominator is that subset, not the whole split
+    sub_file = ROOT / "refine-logs" / "round6" / "ablation_subset.txt"
+    subset = set(sub_file.read_text().strip().split(",")) if sub_file.exists() else set()
+    SUBSET_ARMS = {"plan_loop_noimg", "plan_loop_norules", "plan_loop_nobrief", "plan_loop_tcl", "direct"}
     splits = {man[p.name].get("split") for p in run.iterdir() if p.is_dir() and p.name in man}
     for pid in sorted(p for p in man if man[p].get("split") in splits):
         if a.split and man[pid].get("split") != a.split:
@@ -153,6 +157,8 @@ def main():
         for arm in arms:
             ad = run / pid / arm
             if not ((ad / "session.json").exists() or (ad / "design.json").exists()):
+                if arm in SUBSET_ARMS and pid not in subset:
+                    continue
                 # a job that never finished (crash, timeout, not run) stays in every denominator as a failure
                 recs.append({"pair": pid, "arm": arm, **meta_of(pid), "missing": True, "electrical_ok": False})
                 continue

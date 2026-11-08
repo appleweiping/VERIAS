@@ -1,0 +1,129 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 13.307,
+ "sha256": "c14be96a76dd6924afaf068aa6a580ea8c3442937fa31d4cdc6777a549f16bf2",
+ "metrics": {
+  "n_devices": 13,
+  "errors": 0,
+  "warnings": 6,
+  "crossings": 0,
+  "bends": 25,
+  "wirelength": 4250,
+  "width": 920,
+  "height": 810,
+  "aspect": 1.14,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 71,
+  "by_rule": {
+   "R1": 2,
+   "R2": 1,
+   "R3": 0,
+   "R4": 0,
+   "R5": 1,
+   "R6": 0,
+   "R7": 2,
+   "R8": 0
+  },
+  "score": 13.307
+ },
+ "lvs": "OK: name-bound exact (13 devices, 1 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.96,
+ "error": "",
+ "sch": "runs/r6_final/i2n_119/rules/steps/000_rules/i2n_119.sch",
+ "png": "runs/r6_final/i2n_119/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/i2n_119/rules/work/i2n_119.sch",
+  "sch_sha256": "c14be96a76dd6924afaf068aa6a580ea8c3442937fa31d4cdc6777a549f16bf2",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 13,
+   "params_checked": 1,
+   "params_text": 1,
+   "n_nets": 11,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/i2n_119/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (13 devices, 1 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "R1"
+   ],
+   "msg": "text 'R1' of R1 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m4",
+    "n15"
+   ],
+   "msg": "text 'net1' of n15 overlaps the symbol of m4"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "C1",
+    "M3",
+    "M6",
+    "M7",
+    "M8",
+    "R1"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): M8 -> R1 -> C1 -> M6 -> M7 -> M3"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "C1",
+    "M1",
+    "M6",
+    "M9",
+    "R1"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): M9 -> M6 -> C1 -> R1 -> M1"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "VOUT"
+   ],
+   "msg": "port VOUT terminal sits inside the drawing at (640,420); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R5",
+   "severity": "warn",
+   "where": [
+    "m10",
+    "m8",
+    "m9"
+   ],
+   "msg": "current mirror m10, m8, m9 not at one height"
+  }
+ ]
+}

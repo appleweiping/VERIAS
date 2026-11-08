@@ -1,0 +1,109 @@
+{
+ "devices": {
+  "M0": {
+   "col": 1,
+   "row": 1,
+   "gate": "left"
+  },
+  "M1": {
+   "col": 3,
+   "row": 1,
+   "gate": "right"
+  },
+  "M2": {
+   "col": 2,
+   "row": 2,
+   "gate": "left"
+  },
+  "M3": {
+   "col": 2,
+   "row": 5,
+   "gate": "left"
+  },
+  "M4": {
+   "col": 4,
+   "row": 4,
+   "gate": "left"
+  },
+  "M5": {
+   "col": 0,
+   "row": 4,
+   "gate": "right"
+  },
+  "R0": {
+   "col": 1,
+   "row": 0
+  },
+  "R1": {
+   "col": 3,
+   "row": 0
+  },
+  "R2": {
+   "col": 0,
+   "row": 3
+  },
+  "R3": {
+   "col": 4,
+   "row": 3
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VIN1": "left",
+  "VIN2": "right",
+  "VOUT2": "left",
+  "VOUT1": "right",
+  "VB1": "left",
+  "VB2": "left"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VIN2": "in",
+  "VB1": "in",
+  "VB2": "in",
+  "VOUT1": "out",
+  "VOUT2": "out"
+ },
+ "groups": [
+  {
+   "name": "stage1_input_diffamp",
+   "devices": [
+    "R0",
+    "R1",
+    "M0",
+    "M1",
+    "M2"
+   ]
+  },
+  {
+   "name": "stage2_output_diffamp",
+   "devices": [
+    "R2",
+    "R3",
+    "M4",
+    "M5",
+    "M3"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M0",
+   "M1"
+  ],
+  [
+   "R0",
+   "R1"
+  ],
+  [
+   "M5",
+   "M4"
+  ],
+  [
+   "R2",
+   "R3"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "Both stages are symmetric about one axis on column 2. Stage 1 is on top: R0/R1 in row 0, input pair M0/M1 in row 1 with gates facing outward so VIN1 enters on the left and VIN2 on the right, and tail M2 in row 2 on the axis. Stage 2 sits below in the wider outer columns 0 and 4: R2/R3 in row 3, M5/M4 in row 4 with gates facing inward, and tail M3 in row 5 on the axis. net37 runs down the left inner gap to the gate of M5, and net39 runs down the right gap to the gate of M4, both as wires. VOUT2 leaves on the left and VOUT1 on the right, each on the side of its own half. The bias ports VB1 and VB2 enter from the left at their tail gates, through empty slots."
+}

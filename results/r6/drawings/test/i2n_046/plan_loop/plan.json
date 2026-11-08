@@ -1,0 +1,136 @@
+{
+ "devices": {
+  "M1": {
+   "col": 0,
+   "row": 1,
+   "gate": "left"
+  },
+  "M10": {
+   "col": 4,
+   "row": 1,
+   "gate": "left"
+  },
+  "M11": {
+   "col": 2,
+   "row": 1,
+   "gate": "right"
+  },
+  "M2": {
+   "col": 1,
+   "row": 0,
+   "gate": "left"
+  },
+  "M3": {
+   "col": 5,
+   "row": 0,
+   "gate": "right"
+  },
+  "M4": {
+   "col": 6,
+   "row": 1,
+   "gate": "right"
+  },
+  "M5": {
+   "col": 2,
+   "row": 0,
+   "gate": "right"
+  },
+  "M6": {
+   "col": 4,
+   "row": 0,
+   "gate": "left"
+  },
+  "M7": {
+   "col": 4,
+   "row": 2,
+   "gate": "right"
+  },
+  "M8": {
+   "col": 3,
+   "row": 3,
+   "gate": "left"
+  },
+  "M9": {
+   "col": 2,
+   "row": 2,
+   "gate": "left"
+  }
+ },
+ "labels": [
+  "net1",
+  "net2"
+ ],
+ "ports": {
+  "VIN": "left",
+  "V1P": "right",
+  "latch": "left"
+ },
+ "port_dirs": {
+  "VIN": "in",
+  "V1P": "in",
+  "latch": "in",
+  "VDD": "inout"
+ },
+ "groups": [
+  {
+   "name": "tail",
+   "devices": [
+    "M8"
+   ]
+  },
+  {
+   "name": "input_pair",
+   "devices": [
+    "M9",
+    "M7"
+   ]
+  },
+  {
+   "name": "nmos_latch",
+   "devices": [
+    "M11",
+    "M10"
+   ]
+  },
+  {
+   "name": "pmos_latch",
+   "devices": [
+    "M5",
+    "M6"
+   ]
+  },
+  {
+   "name": "reset",
+   "devices": [
+    "M1",
+    "M2",
+    "M3",
+    "M4"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M9",
+   "M7"
+  ],
+  [
+   "M11",
+   "M10"
+  ],
+  [
+   "M5",
+   "M6"
+  ],
+  [
+   "M2",
+   "M3"
+  ],
+  [
+   "M1",
+   "M4"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "The StrongARM stack sits symmetric about the axis at column 3. The tail M8 is at the bottom center. The input pair (gates facing outward) is in row 2, the cross-coupled NMOS pair is in row 1 and the cross-coupled PMOS pair is in row 0, with both cross-coupled pairs drawn as an X in columns 2 and 4. The output reset PMOS devices M2 and M3 are just outboard at the output height. The internal-node reset devices M1 and M4 are further out at the height of net6 and net8. net1, net2 and latch act as reset/clock controls: net1 and net2 are drawn as labels, and latch is a port entering from the left."
+}

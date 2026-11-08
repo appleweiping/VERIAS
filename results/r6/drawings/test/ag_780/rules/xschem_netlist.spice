@@ -1,0 +1,17 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/ag_780/rules/work/ag_780.sch
+.subckt ag_780 VDD VSS VIN1 VIN2 IOUT1 IOUT2
+*.PININFO VDD:B VSS:B VIN1:B VIN2:B IOUT1:B IOUT2:B
+Q2 VDD VIN2 net6 0 npn
+Q0 net1 net1 net5 0 npn
+Q1 net2 net2 net5 0 npn
+Q3 VDD VIN1 net4 0 npn
+R4 IOUT2 VDD resistor
+R3 IOUT1 VDD resistor
+R1 net1 net6 resistor
+R2 VSS net5 resistor
+R0 net2 net4 resistor
+R5 VSS net3 resistor
+Q4 IOUT2 net1 net3 0 npn
+Q5 IOUT1 net2 net3 0 npn
+.ends
+.end

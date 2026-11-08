@@ -1,0 +1,232 @@
+{
+ "idx": 1,
+ "tag": "rev1",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 43.283,
+ "sha256": "74ebe2612d3babe2aea873a9522318bd2dbc70c9204fb25d3b407f9568e78f14",
+ "metrics": {
+  "n_devices": 26,
+  "errors": 0,
+  "warnings": 13,
+  "crossings": 13,
+  "bends": 36,
+  "wirelength": 13700,
+  "width": 2080,
+  "height": 1040,
+  "aspect": 2.0,
+  "labels": 8,
+  "label_nets": [
+   "vmirror"
+  ],
+  "wires": 115,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 12,
+   "R4": 0,
+   "R5": 0,
+   "R6": 1,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 43.283
+ },
+ "lvs": "OK: name-bound exact (26 devices, 74 parameters), Netgen MATCH vs original deck",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "port_side_mismatch": [],
+  "ports_not_drawn_as_terminal": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "honoured": true
+ },
+ "seconds": 1.64,
+ "error": "",
+ "sch": "runs/r6_final/cdb_wl_variable_gain_amplifier_4_level/plan_loop/steps/001_rev1/cdb_wl_variable_gain_amplifier_4_level.sch",
+ "png": "runs/r6_final/cdb_wl_variable_gain_amplifier_4_level/plan_loop/steps/001_rev1/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/cdb_wl_variable_gain_amplifier_4_level/plan_loop/work/cdb_wl_variable_gain_amplifier_4_level.sch",
+  "sch_sha256": "74ebe2612d3babe2aea873a9522318bd2dbc70c9204fb25d3b407f9568e78f14",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 26,
+   "params_checked": 74,
+   "params_text": 74,
+   "n_nets": 26,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/cdb_wl_variable_gain_amplifier_4_level/plan_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (26 devices, 74 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "13 wire crossing(s) at (420,150), (1080,190), (420,190), (1720,210), (1480,210), (1080,210)"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "mn00",
+    "mn02",
+    "mn08",
+    "mn10"
+   ],
+   "msg": "pairs mn00/mn02 and mn08/mn10 share nets but their symmetry axes differ (x=600 vs 1240): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "mn00",
+    "mn02",
+    "mn09",
+    "mn11"
+   ],
+   "msg": "pairs mn00/mn02 and mn09/mn11 share nets but their symmetry axes differ (x=600 vs 1240): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "mn00",
+    "mn02",
+    "mn16",
+    "mn18"
+   ],
+   "msg": "pairs mn00/mn02 and mn16/mn18 share nets but their symmetry axes differ (x=600 vs 1880): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "mn00",
+    "mn02",
+    "mn17",
+    "mn19"
+   ],
+   "msg": "pairs mn00/mn02 and mn17/mn19 share nets but their symmetry axes differ (x=600 vs 1880): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "mn01",
+    "mn03",
+    "mn08",
+    "mn10"
+   ],
+   "msg": "pairs mn01/mn03 and mn08/mn10 share nets but their symmetry axes differ (x=600 vs 1240): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "mn01",
+    "mn03",
+    "mn09",
+    "mn11"
+   ],
+   "msg": "pairs mn01/mn03 and mn09/mn11 share nets but their symmetry axes differ (x=600 vs 1240): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "mn01",
+    "mn03",
+    "mn16",
+    "mn18"
+   ],
+   "msg": "pairs mn01/mn03 and mn16/mn18 share nets but their symmetry axes differ (x=600 vs 1880): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "mn01",
+    "mn03",
+    "mn17",
+    "mn19"
+   ],
+   "msg": "pairs mn01/mn03 and mn17/mn19 share nets but their symmetry axes differ (x=600 vs 1880): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "mn08",
+    "mn10",
+    "mn16",
+    "mn18"
+   ],
+   "msg": "pairs mn08/mn10 and mn16/mn18 share nets but their symmetry axes differ (x=1240 vs 1880): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "mn08",
+    "mn10",
+    "mn17",
+    "mn19"
+   ],
+   "msg": "pairs mn08/mn10 and mn17/mn19 share nets but their symmetry axes differ (x=1240 vs 1880): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "mn09",
+    "mn11",
+    "mn16",
+    "mn18"
+   ],
+   "msg": "pairs mn09/mn11 and mn16/mn18 share nets but their symmetry axes differ (x=1240 vs 1880): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "mn09",
+    "mn11",
+    "mn17",
+    "mn19"
+   ],
+   "msg": "pairs mn09/mn11 and mn17/mn19 share nets but their symmetry axes differ (x=1240 vs 1880): one differential core should have one axis"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "vmirror"
+   ],
+   "msg": "forward signal net vmirror is drawn with 8 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "sparse drawing: 83k units^2 per device"
+  }
+ ]
+}

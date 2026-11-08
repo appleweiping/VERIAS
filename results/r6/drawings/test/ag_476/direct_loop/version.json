@@ -1,0 +1,69 @@
+{
+ "idx": 1,
+ "tag": "drev1",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 0.269,
+ "sha256": "901cc8a414768e9810302db4a0fb28b8f16cf46550708485f1da6fc1f487c41b",
+ "metrics": {
+  "n_devices": 13,
+  "errors": 0,
+  "warnings": 0,
+  "crossings": 0,
+  "bends": 5,
+  "wirelength": 1180,
+  "width": 530,
+  "height": 460,
+  "aspect": 1.15,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 30,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 0.269
+ },
+ "lvs": "OK: name-bound exact (13 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.35,
+ "error": "",
+ "sch": "runs/r6_final/ag_476/direct_loop/steps/001_drev1/ag_476.sch",
+ "png": "runs/r6_final/ag_476/direct_loop/steps/001_drev1/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/ag_476/direct_loop/work/ag_476.sch",
+  "sch_sha256": "901cc8a414768e9810302db4a0fb28b8f16cf46550708485f1da6fc1f487c41b",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 13,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 13,
+   "n_nets": 10,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/ag_476/direct_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (13 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": []
+}

@@ -1,0 +1,163 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 25.192,
+ "sha256": "2b9f892ea934c1348681ced0e455f8d4036545c1c28faf5e9c8018b2b43d4fc2",
+ "metrics": {
+  "n_devices": 20,
+  "errors": 0,
+  "warnings": 10,
+  "crossings": 3,
+  "bends": 43,
+  "wirelength": 7540,
+  "width": 1350,
+  "height": 620,
+  "aspect": 2.18,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 121,
+  "by_rule": {
+   "R1": 0,
+   "R2": 4,
+   "R3": 2,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 4,
+   "R8": 0
+  },
+  "score": 25.192
+ },
+ "lvs": "OK: name-bound exact (20 devices, 60 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 1.77,
+ "error": "",
+ "sch": "runs/r6_final/cdb_lfa_cascode_current_mirror_ota/rules/steps/000_rules/cdb_lfa_cascode_current_mirror_ota.sch",
+ "png": "runs/r6_final/cdb_lfa_cascode_current_mirror_ota/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_cascode_current_mirror_ota/rules/work/cdb_lfa_cascode_current_mirror_ota.sch",
+  "sch_sha256": "2b9f892ea934c1348681ced0e455f8d4036545c1c28faf5e9c8018b2b43d4fc2",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 20,
+   "params_checked": 60,
+   "params_text": 60,
+   "n_nets": 20,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_cascode_current_mirror_ota/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (20 devices, 60 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "p12"
+   ],
+   "msg": "text 'vbiasn' of p12 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m21",
+    "n18"
+   ],
+   "msg": "text 'net16' of n18 overlaps the symbol of m21"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m1pup",
+    "n20"
+   ],
+   "msg": "text 'net8b' of n20 overlaps the symbol of m1pup"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n24"
+   ],
+   "msg": "text 'net024' of n24 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "3 wire crossing(s) at (520,350), (920,210), (1120,370)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "voutp"
+   ],
+   "msg": "port voutp terminal sits inside the drawing at (880,320); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "net17"
+   ],
+   "msg": "port net17 terminal sits inside the drawing at (400,570); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "vbiasn"
+   ],
+   "msg": "port vbiasn terminal sits inside the drawing at (1200,410); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "vbiasp"
+   ],
+   "msg": "port vbiasp terminal sits inside the drawing at (400,250); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m15",
+    "m17",
+    "m18",
+    "m20"
+   ],
+   "msg": "pairs m15/m17 and m18/m20 share nets but their symmetry axes differ (x=320 vs 1020): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m18",
+    "m19",
+    "m20",
+    "m21"
+   ],
+   "msg": "pairs m18/m20 and m19/m21 share nets but their symmetry axes differ (x=1020 vs 320): one differential core should have one axis"
+  }
+ ]
+}

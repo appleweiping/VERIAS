@@ -1,0 +1,126 @@
+{
+ "devices": {
+  "M0": {
+   "col": 1,
+   "row": 1,
+   "gate": "left"
+  },
+  "M1": {
+   "col": 3,
+   "row": 1,
+   "gate": "right"
+  },
+  "M2": {
+   "col": 8,
+   "row": 1,
+   "gate": "right"
+  },
+  "M3": {
+   "col": 6,
+   "row": 1,
+   "gate": "left"
+  },
+  "M4": {
+   "col": 11,
+   "row": 1,
+   "gate": "left"
+  },
+  "M5": {
+   "col": 13,
+   "row": 1,
+   "gate": "right"
+  },
+  "R0": {
+   "col": 1,
+   "row": 0
+  },
+  "R1": {
+   "col": 3,
+   "row": 0
+  },
+  "R2": {
+   "col": 6,
+   "row": 0
+  },
+  "R3": {
+   "col": 8,
+   "row": 0
+  },
+  "R4": {
+   "col": 13,
+   "row": 0
+  },
+  "R5": {
+   "col": 11,
+   "row": 0
+  }
+ },
+ "labels": [],
+ "ports": {
+  "IB1": "auto",
+  "IB2": "auto",
+  "IB3": "auto"
+ },
+ "port_dirs": {
+  "IB1": "in",
+  "IB2": "in",
+  "IB3": "in"
+ },
+ "groups": [
+  {
+   "name": "stage1",
+   "devices": [
+    "M0",
+    "M1",
+    "R0",
+    "R1"
+   ]
+  },
+  {
+   "name": "stage2",
+   "devices": [
+    "M3",
+    "M2",
+    "R2",
+    "R3"
+   ]
+  },
+  {
+   "name": "stage3",
+   "devices": [
+    "M4",
+    "M5",
+    "R5",
+    "R4"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M0",
+   "M1"
+  ],
+  [
+   "M3",
+   "M2"
+  ],
+  [
+   "M4",
+   "M5"
+  ],
+  [
+   "R0",
+   "R1"
+  ],
+  [
+   "R2",
+   "R3"
+  ],
+  [
+   "R5",
+   "R4"
+  ]
+ ],
+ "spacing": "compact",
+ "notes": "Three-stage differential ring oscillator, drawn as a cascade read left to right: stage 1 (M0/M1, loads R0/R1, tail IB1), stage 2 (M3/M2, R2/R3, IB2), stage 3 (M4/M5, R5/R4, IB3). Each stage is a mirrored pair with its resistor loads directly above the drains and its gates facing outward, so the inputs come in from the sides. Each tail current port sits on its own pair's source bar. The structure is the same as before. The only changes: (1) the loop-closing nets net15/net16 are now wires instead of labels, so the feedback is visible and the label overlapping M0 is gone; the column-0 gap to the left of M0 gives net16 room to return to M0's gate. (2) Spacing is compact, to reduce the very long aspect ratio."
+}

@@ -1,0 +1,80 @@
+{
+ "idx": 1,
+ "tag": "drev1",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 3.177,
+ "sha256": "1097234367144a9d869ed24a86b58fcc1a8d92b66b230b8881328d718b26139f",
+ "metrics": {
+  "n_devices": 12,
+  "errors": 0,
+  "warnings": 1,
+  "crossings": 0,
+  "bends": 11,
+  "wirelength": 3200,
+  "width": 700,
+  "height": 460,
+  "aspect": 1.52,
+  "labels": 2,
+  "label_nets": [
+   "vbiasnd"
+  ],
+  "wires": 44,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 1,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 3.177
+ },
+ "lvs": "OK: name-bound exact (12 devices, 36 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.66,
+ "error": "",
+ "sch": "runs/r6_final/cdb_lfa_current_mirror_ota/direct_loop/steps/001_drev1/cdb_lfa_current_mirror_ota.sch",
+ "png": "runs/r6_final/cdb_lfa_current_mirror_ota/direct_loop/steps/001_drev1/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_current_mirror_ota/direct_loop/work/cdb_lfa_current_mirror_ota.sch",
+  "sch_sha256": "1097234367144a9d869ed24a86b58fcc1a8d92b66b230b8881328d718b26139f",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 12,
+   "params_checked": 36,
+   "params_text": 0,
+   "tokens_checked": 12,
+   "n_nets": 12,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_current_mirror_ota/direct_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (12 devices, 36 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "vbiasnd"
+   ],
+   "msg": "forward signal net vbiasnd is drawn with 2 name label(s); draw it as a wire"
+  }
+ ]
+}

@@ -1,0 +1,78 @@
+{
+ "devices": {
+  "M1": {
+   "col": 0,
+   "row": 1,
+   "gate": "left"
+  },
+  "M2": {
+   "col": 2,
+   "row": 1,
+   "gate": "right"
+  },
+  "M3": {
+   "col": 0,
+   "row": 0,
+   "gate": "right"
+  },
+  "M4": {
+   "col": 2,
+   "row": 0,
+   "gate": "left"
+  },
+  "M5": {
+   "col": 1,
+   "row": 2,
+   "gate": "left"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VIN1": "left",
+  "VIN2": "right",
+  "VOUT1": "left",
+  "VOUT2": "right",
+  "VB1": "left"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VIN2": "in",
+  "VOUT1": "out",
+  "VOUT2": "out",
+  "VB1": "in"
+ },
+ "groups": [
+  {
+   "name": "load_pair",
+   "devices": [
+    "M3",
+    "M4"
+   ]
+  },
+  {
+   "name": "input_pair",
+   "devices": [
+    "M1",
+    "M2"
+   ]
+  },
+  {
+   "name": "tail",
+   "devices": [
+    "M5"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M3",
+   "M4"
+  ],
+  [
+   "M1",
+   "M2"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "Three rows on one vertical axis at column 1. Row 0 holds the PMOS loads M3/M4, gates facing inward so one short net017 gate bar joins them on the axis. Row 1 holds the input pair M1/M2, gates facing outward so VIN1 enters at the left and VIN2 at the right. Row 2 holds tail M5 on the axis, with VB1 entering from the left. net017 runs as a wire up the empty center column, from M5's drain through the M1/M2 source junction to the load gate bar. VOUT1 leaves at the left edge and VOUT2 at the right edge, each on the side of its own half."
+}

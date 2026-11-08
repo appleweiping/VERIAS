@@ -1,0 +1,41 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_telescopic_ota_stacked_single_ended/direct_loop/work/cdb_lfa_telescopic_ota_stacked_single_ended.sch
+.subckt cdb_lfa_telescopic_ota_stacked_single_ended d1 vdd vinn vinp vss vout
+*.PININFO d1:B vdd:B vinn:B vinp:B vss:B vout:B
+m16s net27 net9 vdd vdd pmos w=270e-9 l=20e-9 nfin=10
+m16 net9 net9 net27 vdd pmos w=270e-9 l=20e-9 nfin=10
+m15 net9 d1 net26 vss nmos w=270e-9 l=20e-9 nfin=10
+m15s net26 d1 vss vss nmos w=270e-9 l=20e-9 nfin=10
+m14s net25 vbiasp vdd vdd pmos w=270e-9 l=20e-9 nfin=10
+m14 net24 vbiasp net25 vdd pmos w=270e-9 l=20e-9 nfin=10
+m13s net23 vbiasp net24 vdd pmos w=270e-9 l=20e-9 nfin=5
+m13 vbiasp vbiasp net23 vdd pmos w=270e-9 l=20e-9 nfin=5
+m12 vbiasp d1 net22 vss nmos w=270e-9 l=20e-9 nfin=10
+m12s net22 d1 vss vss nmos w=270e-9 l=20e-9 nfin=10
+m17s net21 net9 vdd vdd pmos w=270e-9 l=20e-9 nfin=10
+m17 vbiasn net9 net21 vdd pmos w=270e-9 l=20e-9 nfin=10
+m10 vbiasn vbiasn net20 vss nmos w=270e-9 l=20e-9 nfin=5
+m10s net20 vbiasn net19 vss nmos w=270e-9 l=20e-9 nfin=5
+m11 net19 vbiasn net18 vss nmos w=270e-9 l=20e-9 nfin=10
+m11s net18 vbiasn net10 vss nmos w=270e-9 l=20e-9 nfin=10
+m1s net17 net3 vdd vdd pmos w=270e-9 l=20e-9 nfin=45
+m1 net16 net3 net17 vdd pmos w=270e-9 l=20e-9 nfin=45
+m6s net15 vbiasp net16 vdd pmos w=270e-9 l=20e-9 nfin=110
+m6 net3 vbiasp net15 vdd pmos w=270e-9 l=20e-9 nfin=110
+m9 net3 vbiasn net14 vss nmos w=270e-9 l=20e-9 nfin=70
+m9s net14 vbiasn net13 vss nmos w=270e-9 l=20e-9 nfin=70
+m0 net13 vinp net12 vss nmos w=270e-9 l=20e-9 nfin=140
+m0s net12 vinp net10 vss nmos w=270e-9 l=20e-9 nfin=140
+m2s net11 net3 vdd vdd pmos w=270e-9 l=20e-9 nfin=45
+m2 net8 net3 net11 vdd pmos w=270e-9 l=20e-9 nfin=45
+m7s net7 vbiasp net8 vdd pmos w=270e-9 l=20e-9 nfin=110
+m7 vout vbiasp net7 vdd pmos w=270e-9 l=20e-9 nfin=110
+m8 vout vbiasn net6 vss nmos w=270e-9 l=20e-9 nfin=70
+m8s net6 vbiasn net5 vss nmos w=270e-9 l=20e-9 nfin=70
+m3 net5 vinn net4 vss nmos w=270e-9 l=20e-9 nfin=140
+m3s net4 vinn net10 vss nmos w=270e-9 l=20e-9 nfin=140
+m4 net10 d1 net2 vss nmos w=270e-9 l=20e-9 nfin=100
+m4s net2 d1 vss vss nmos w=270e-9 l=20e-9 nfin=100
+m5 d1 d1 net1 vss nmos w=270e-9 l=20e-9 nfin=20
+m5s net1 d1 vss vss nmos w=270e-9 l=20e-9 nfin=20
+.ends
+.end

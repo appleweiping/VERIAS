@@ -1,0 +1,122 @@
+{
+ "idx": 0,
+ "tag": "plan",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 9.403,
+ "sha256": "da00ee491cf40038d981d034c924346c8f2ca0abd46ca4837a2fcff9d5e0d13a",
+ "metrics": {
+  "n_devices": 13,
+  "errors": 0,
+  "warnings": 4,
+  "crossings": 0,
+  "bends": 27,
+  "wirelength": 5860,
+  "width": 1310,
+  "height": 530,
+  "aspect": 2.47,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 73,
+  "by_rule": {
+   "R1": 3,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 1,
+   "R8": 0
+  },
+  "score": 9.403
+ },
+ "lvs": "OK: name-bound exact (13 devices, 1 parameters), Netgen MATCH vs original deck",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "port_side_mismatch": [],
+  "ports_not_drawn_as_terminal": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "honoured": true
+ },
+ "seconds": 0.87,
+ "error": "",
+ "sch": "runs/r6_final/i2n_119/plan_loop/steps/000_plan/i2n_119.sch",
+ "png": "runs/r6_final/i2n_119/plan_loop/steps/000_plan/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/i2n_119/plan_loop/work/i2n_119.sch",
+  "sch_sha256": "da00ee491cf40038d981d034c924346c8f2ca0abd46ca4837a2fcff9d5e0d13a",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 13,
+   "params_checked": 1,
+   "params_text": 1,
+   "n_nets": 11,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/i2n_119/plan_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (13 devices, 1 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "p11"
+   ],
+   "msg": "text 'VINP' of p11 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "C1",
+    "M2",
+    "M8",
+    "R1"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): M8 -> R1 -> C1 -> M2"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "C1",
+    "M3",
+    "M6",
+    "M7",
+    "M8",
+    "R1"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): M8 -> R1 -> C1 -> M6 -> M7 -> M3"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "C1",
+    "M1",
+    "M6",
+    "M9",
+    "R1"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): M9 -> M6 -> C1 -> R1 -> M1"
+  }
+ ]
+}

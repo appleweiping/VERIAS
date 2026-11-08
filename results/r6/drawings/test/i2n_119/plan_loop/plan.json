@@ -1,0 +1,126 @@
+{
+ "devices": {
+  "C1": {
+   "col": 5,
+   "row": 3,
+   "orient": "h"
+  },
+  "I1": {
+   "col": 0,
+   "row": 0
+  },
+  "M1": {
+   "col": 7,
+   "row": 2,
+   "gate": "left"
+  },
+  "M10": {
+   "col": 1,
+   "row": 0,
+   "gate": "right"
+  },
+  "M2": {
+   "col": 4,
+   "row": 2,
+   "gate": "left"
+  },
+  "M3": {
+   "col": 2,
+   "row": 2,
+   "gate": "right"
+  },
+  "M4": {
+   "col": 0,
+   "row": 2,
+   "gate": "right"
+  },
+  "M5": {
+   "col": 1,
+   "row": 2,
+   "gate": "left"
+  },
+  "M6": {
+   "col": 4,
+   "row": 1,
+   "gate": "right"
+  },
+  "M7": {
+   "col": 2,
+   "row": 1,
+   "gate": "left"
+  },
+  "M8": {
+   "col": 7,
+   "row": 0,
+   "gate": "left"
+  },
+  "M9": {
+   "col": 3,
+   "row": 0,
+   "gate": "left"
+  },
+  "R1": {
+   "col": 6,
+   "row": 3,
+   "orient": "h"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VINN": "left",
+  "VINP": "right",
+  "VOUT": "right"
+ },
+ "port_dirs": {
+  "VINN": "in",
+  "VINP": "in",
+  "VOUT": "out"
+ },
+ "groups": [
+  {
+   "name": "bias",
+   "devices": [
+    "I1",
+    "M4",
+    "M5",
+    "M10"
+   ]
+  },
+  {
+   "name": "input_stage",
+   "devices": [
+    "M9",
+    "M6",
+    "M7",
+    "M3",
+    "M2"
+   ]
+  },
+  {
+   "name": "output_stage",
+   "devices": [
+    "M8",
+    "M1"
+   ]
+  },
+  {
+   "name": "compensation",
+   "devices": [
+    "C1",
+    "R1"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M7",
+   "M6"
+  ],
+  [
+   "M3",
+   "M2"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "Row 0 holds the PMOS devices on the supply: I1, the bias diode M10, the tail M9 on the axis (col 3) and the load M8. One net2 gate wire runs along row 0. Row 1 is the input pair M7/M6, mirrored about col 3 with the gates facing outward: VINN enters from the left, VINP from the right. Row 2 holds the NMOS devices: the M4/M5 bias mirror on the left, the M3/M2 load mirror with gates facing inward to the axis, and the second-stage M1 on the right under M8 in col 7. The Miller network C1-R1 lies horizontally in row 3, below the forward path, joining net4 to VOUT."
+}

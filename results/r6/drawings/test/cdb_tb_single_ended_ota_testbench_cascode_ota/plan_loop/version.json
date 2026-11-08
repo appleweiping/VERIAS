@@ -1,0 +1,87 @@
+{
+ "idx": 0,
+ "tag": "plan",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 3.06,
+ "sha256": "51b555c38313d06228f703cbc77fbea9b489749fd8ce26278cc33f45adcd57de",
+ "metrics": {
+  "n_devices": 10,
+  "errors": 0,
+  "warnings": 1,
+  "crossings": 0,
+  "bends": 20,
+  "wirelength": 4370,
+  "width": 730,
+  "height": 820,
+  "aspect": 1.12,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 65,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 1,
+   "R8": 0
+  },
+  "score": 3.06
+ },
+ "lvs": "OK: name-bound exact (10 devices, 40 parameters), Netgen MATCH vs original deck",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "port_side_mismatch": [],
+  "ports_not_drawn_as_terminal": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "honoured": true
+ },
+ "seconds": 1.4,
+ "error": "",
+ "sch": "runs/r6_final/cdb_tb_single_ended_ota_testbench_cascode_ota/plan_loop/steps/000_plan/cdb_tb_single_ended_ota_testbench_cascode_ota.sch",
+ "png": "runs/r6_final/cdb_tb_single_ended_ota_testbench_cascode_ota/plan_loop/steps/000_plan/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/cdb_tb_single_ended_ota_testbench_cascode_ota/plan_loop/work/cdb_tb_single_ended_ota_testbench_cascode_ota.sch",
+  "sch_sha256": "51b555c38313d06228f703cbc77fbea9b489749fd8ce26278cc33f45adcd57de",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 10,
+   "params_checked": 40,
+   "params_text": 40,
+   "n_nets": 13,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/cdb_tb_single_ended_ota_testbench_cascode_ota/plan_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (10 devices, 40 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m5",
+    "n12"
+   ],
+   "msg": "text 'net6' of n12 overlaps the symbol of m5"
+  }
+ ]
+}

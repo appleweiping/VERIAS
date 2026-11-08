@@ -1,0 +1,189 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 36.778,
+ "sha256": "90f39dddf62b45cd7d7aeb46635d62b6c3a788954b02a8dd4b35ba3d2c1bd250",
+ "metrics": {
+  "n_devices": 35,
+  "errors": 0,
+  "warnings": 9,
+  "crossings": 14,
+  "bends": 92,
+  "wirelength": 20960,
+  "width": 3947,
+  "height": 1580,
+  "aspect": 2.5,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 171,
+  "by_rule": {
+   "R1": 6,
+   "R2": 1,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 2,
+   "R8": 0
+  },
+  "score": 36.778
+ },
+ "lvs": "OK: name-bound exact (35 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 2.1,
+ "error": "engine certificate failed for this draft",
+ "sch": "runs/r6_final/ag_1135/rules/steps/000_rules/ag_1135.sch",
+ "png": "runs/r6_final/ag_1135/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/ag_1135/rules/work/ag_1135.sch",
+  "sch_sha256": "90f39dddf62b45cd7d7aeb46635d62b6c3a788954b02a8dd4b35ba3d2c1bd250",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 35,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 25,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/ag_1135/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (35 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "R11"
+   ],
+   "msg": "text 'R11' of R11 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "L7"
+   ],
+   "msg": "text 'L7' of L7 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "14 wire crossing(s) at (2250,500), (1270,540), (720,610), (1360,290), (3050,550), (2570,530)"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "C0",
+    "C2",
+    "L6",
+    "Q0",
+    "Q2",
+    "R12"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): R12 -> C2 -> L6 -> Q2 -> Q0 -> C0"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "C2",
+    "L0",
+    "L6",
+    "Q0",
+    "Q2",
+    "R12"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): R12 -> C2 -> L6 -> Q2 -> Q0 -> L0"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "C1",
+    "C2",
+    "L2",
+    "L3",
+    "L6",
+    "Q0",
+    "Q2",
+    "R12"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): R12 -> C2 -> L6 -> Q2 -> Q0 -> L2 -> L3 -> C1"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "C2",
+    "L1",
+    "L2",
+    "L3",
+    "L6",
+    "Q0",
+    "Q2",
+    "R12"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): R12 -> C2 -> L6 -> Q2 -> Q0 -> L2 -> L3 -> L1"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "C2",
+    "L2",
+    "L6",
+    "Q0",
+    "Q2",
+    "R0",
+    "R12"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): R12 -> C2 -> L6 -> Q2 -> Q0 -> L2 -> R0"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "C2",
+    "L2",
+    "L6",
+    "Q0",
+    "Q2",
+    "R1",
+    "R12"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): R12 -> C2 -> L6 -> Q2 -> Q0 -> L2 -> R1"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "VB1"
+   ],
+   "msg": "port VB1 terminal sits inside the drawing at (650,350); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "sparse drawing: 178k units^2 per device"
+  }
+ ]
+}

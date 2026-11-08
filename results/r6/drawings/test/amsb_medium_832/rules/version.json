@@ -1,0 +1,103 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 8.021,
+ "sha256": "c2efb710f43814ff92cbfa0208cfc2cdc2795e9bd08fe8889a91654c445220ce",
+ "metrics": {
+  "n_devices": 10,
+  "errors": 0,
+  "warnings": 3,
+  "crossings": 1,
+  "bends": 18,
+  "wirelength": 4370,
+  "width": 947,
+  "height": 1280,
+  "aspect": 1.35,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 52,
+  "by_rule": {
+   "R1": 0,
+   "R2": 3,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 8.021
+ },
+ "lvs": "OK: name-bound exact (10 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.86,
+ "error": "engine certificate failed for this draft",
+ "sch": "runs/r6_final/amsb_medium_832/rules/steps/000_rules/amsb_medium_832.sch",
+ "png": "runs/r6_final/amsb_medium_832/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/amsb_medium_832/rules/work/amsb_medium_832.sch",
+  "sch_sha256": "c2efb710f43814ff92cbfa0208cfc2cdc2795e9bd08fe8889a91654c445220ce",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 10,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 9,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/amsb_medium_832/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (10 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "1 wire crossing(s) at (590,550)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "VIN"
+   ],
+   "msg": "port VIN terminal sits inside the drawing at (640,590); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "VOUT"
+   ],
+   "msg": "port VOUT terminal sits inside the drawing at (160,160); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [],
+   "msg": "the input port is right of the output port: signal should flow left to right"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "sparse drawing: 121k units^2 per device"
+  }
+ ]
+}

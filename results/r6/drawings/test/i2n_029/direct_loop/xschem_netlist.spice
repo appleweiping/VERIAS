@@ -1,0 +1,34 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/i2n_029/direct_loop/work/i2n_029.sch
+.subckt i2n_029 vdd! Vref
+*.PININFO vdd!:B Vref:B
+M13 net19 0 vdd! vdd! pmos
+M12 net18 0 net19 net19 pmos
+M21 net18 net1 0 0 nmos
+M22 net4 net18 0 0 nmos
+M9 net4 net4 vdd! vdd! pmos
+M19 net4 net16 0 0 nmos
+M7 net17 net2 vdd! vdd! pmos
+M8 net16 net4 net17 net17 pmos
+M18 net16 net16 0 0 nmos
+M23 net2 net18 0 0 nmos
+M4 net15 net2 vdd! vdd! pmos
+M3 net2 net4 net15 net15 pmos
+M15 net2 net13 net14 net14 nmos
+M14 net14 net1 net12 net12 nmos
+R1 net12 net11 res
+Q3 0 0 net11 pnp
+M5 net10 net2 vdd! vdd! pmos
+M6 net1 net4 net10 net10 pmos
+M17 net1 net13 net9 net9 nmos
+M16 net9 net1 net8 net8 nmos
+Q2 0 0 net8 pnp
+M11 net7 net2 vdd! vdd! pmos
+M10 net13 net4 net7 net7 pmos
+M20 net13 net13 net6 net6 nmos
+Q1 0 0 net6 pnp
+M1 net5 net2 vdd! vdd! pmos
+M2 Vref net4 net5 net5 pmos
+R2 Vref net3 res
+Q4 0 0 net3 pnp
+.ends
+.end

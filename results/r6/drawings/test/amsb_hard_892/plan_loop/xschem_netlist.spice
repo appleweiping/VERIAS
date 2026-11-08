@@ -1,0 +1,27 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/amsb_hard_892/plan_loop/work/amsb_hard_892.sch
+.subckt amsb_hard_892 VDD VSS VB1 VB2
+*.PININFO VDD:B VSS:B VB1:O VB2:O
+R54 VDD net6 resistor
+R47 VDD net5 resistor
+R50 VDD net8 resistor
+R58 VDD net7 resistor
+Q54 VB1 VB1 net6 0 pnp
+Q47 net9 VB1 net5 0 pnp
+Q50 net2 VB1 net8 0 pnp
+Q58 net4 VB1 net7 0 pnp
+C58 VDD net4 capacitor
+Q55 VSS net1 VB1 0 pnp
+Q48 net3 net1 net9 0 pnp
+Q51 VSS net3 net2 0 pnp
+Q59 net4 net2 net10 0 npn
+Q56 VDD net4 net1 0 npn
+Q52 VDD net2 VB2 0 npn
+Q49 net3 VB2 VSS 0 npn
+C49 net3 VSS capacitor
+Q60 net10 VB2 net11 0 npn
+Q57 net1 VB2 VSS 0 npn
+R57 net1 VSS resistor
+Q53 VB2 VB2 VSS 0 npn
+R60 net11 VSS resistor
+.ends
+.end

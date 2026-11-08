@@ -1,0 +1,299 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 64.206,
+ "sha256": "f08cb393d64083cbbc091ea584840159ce18f0540ae30f1ce12e61e82a942bda",
+ "metrics": {
+  "n_devices": 66,
+  "errors": 0,
+  "warnings": 21,
+  "crossings": 11,
+  "bends": 150,
+  "wirelength": 23690,
+  "width": 3464,
+  "height": 2020,
+  "aspect": 1.71,
+  "labels": 12,
+  "label_nets": [
+   "vdd",
+   "vss"
+  ],
+  "wires": 305,
+  "by_rule": {
+   "R1": 6,
+   "R2": 6,
+   "R3": 0,
+   "R4": 0,
+   "R5": 2,
+   "R6": 0,
+   "R7": 7,
+   "R8": 0
+  },
+  "score": 64.206
+ },
+ "lvs": "OK: name-bound exact (66 devices, 279 parameters), Netgen SKIPPED_BLACKBOX vs black boxes ['mimcap']",
+ "fidelity": {},
+ "seconds": 33.84,
+ "error": "",
+ "sch": "runs/r6_final/cdb_rf_mixer/rules/steps/000_rules/cdb_rf_mixer.sch",
+ "png": "runs/r6_final/cdb_rf_mixer/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/cdb_rf_mixer/rules/work/cdb_rf_mixer.sch",
+  "sch_sha256": "f08cb393d64083cbbc091ea584840159ce18f0540ae30f1ce12e61e82a942bda",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 66,
+   "params_checked": 279,
+   "params_text": 0,
+   "tokens_checked": 63,
+   "n_nets": 47,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "SKIPPED_BLACKBOX",
+   "reference": "black boxes ['mimcap']",
+   "report": null
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (66 devices, 279 parameters), Netgen SKIPPED_BLACKBOX vs black boxes ['mimcap']",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "R.xi21.Rxr5",
+    "n2s_p51"
+   ],
+   "msg": "text 'lom' of n2s_p51 overlaps text 'w=1u l=4u mf=1' of R.xi21.Rxr5"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n64",
+    "n2s_r4"
+   ],
+   "msg": "text 'vdd' of n2s_r4 overlaps text 'pbias' of n2s_n64"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "Rxr2"
+   ],
+   "msg": "text 'Rxr2' of Rxr2 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n58"
+   ],
+   "msg": "text 'ifm' of n2s_n58 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n61"
+   ],
+   "msg": "text 'net051' of n2s_n61 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n63"
+   ],
+   "msg": "text 'oscp' of n2s_n63 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n65"
+   ],
+   "msg": "text 'tailp' of n2s_n65 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "11 wire crossing(s) at (1450,1260), (1450,850), (2030,280), (2090,370), (2590,370), (2190,850)"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "Mxm11",
+    "Mxm12",
+    "Mxm13",
+    "Mxm23",
+    "Mxm34"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): Mxm23 -> Mxm12 -> Mxm13 -> Mxm11 -> Mxm34"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "Mxm12",
+    "Mxm13",
+    "Mxm24",
+    "Mxm34",
+    "Mxm7"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): Mxm24 -> Mxm13 -> Mxm12 -> Mxm7 -> Mxm34"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "xi12/Rxr0",
+    "xi12/Rxr1",
+    "xi12/Rxr2",
+    "xi12/Rxr3",
+    "xi12/Rxr4",
+    "xi12/Rxr5",
+    "xi12/Rxr6",
+    "xi12/Rxr7",
+    "xi12/Rxr8",
+    "xi12/Rxr9"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): xi12/Rxr5 -> xi12/Rxr6 -> xi12/Rxr7 -> xi12/Rxr8 -> xi12/Rxr9 -> xi12/Rxr4 -> xi12/Rxr3 -> xi12/Rxr2 -> xi12/Rxr1 -> xi12/Rxr0"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "Mxm11",
+    "Mxm12",
+    "Mxm13",
+    "Mxm34",
+    "xi17/Rxr0",
+    "xi17/Rxr1",
+    "xi17/Rxr3"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): xi17/Rxr3 -> xi17/Rxr1 -> xi17/Rxr0 -> Mxm12 -> Mxm13 -> Mxm11 -> Mxm34"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "Mxm11",
+    "Mxm13",
+    "Mxm35",
+    "Mxm7",
+    "xi17/Rxr0",
+    "xi17/Rxr1",
+    "xi17/Rxr3"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): xi17/Rxr3 -> xi17/Rxr1 -> xi17/Rxr0 -> Mxm7 -> Mxm11 -> Mxm13 -> Mxm35"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "Mxm34",
+    "Mxm7",
+    "xi17/Rxr0",
+    "xi17/Rxr1",
+    "xi17/Rxr3"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): xi17/Rxr3 -> xi17/Rxr1 -> xi17/Rxr0 -> Mxm7 -> Mxm34"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "rfp"
+   ],
+   "msg": "port rfp terminal sits inside the drawing at (730,790); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "lop"
+   ],
+   "msg": "port lop terminal sits inside the drawing at (2800,450); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "lom"
+   ],
+   "msg": "port lom terminal sits inside the drawing at (1190,1450); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "outp"
+   ],
+   "msg": "port outp terminal sits inside the drawing at (1800,110); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "outm"
+   ],
+   "msg": "port outm terminal sits inside the drawing at (1660,280); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "mixer_tail_iin"
+   ],
+   "msg": "port mixer_tail_iin terminal sits inside the drawing at (1650,1260); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R5",
+   "severity": "warn",
+   "where": [
+    "mxm16",
+    "mxm23",
+    "mxm24"
+   ],
+   "msg": "current mirror mxm16, mxm23, mxm24 not at one height"
+  },
+  {
+   "rule": "R5",
+   "severity": "warn",
+   "where": [
+    "mxm38",
+    "mxm39",
+    "mxm44<1>",
+    "mxm44<2>",
+    "mxm44<3>",
+    "mxm44<4>",
+    "mxm44<5>",
+    "mxm44<6>",
+    "mxm44<7>",
+    "mxm44<8>"
+   ],
+   "msg": "current mirror mxm38, mxm39, mxm44<1>, mxm44<2>, mxm44<3>, mxm44<4>, mxm44<5>, mxm44<6>, mxm44<7>, mxm44<8> not at one height"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "sparse drawing: 106k units^2 per device"
+  }
+ ]
+}

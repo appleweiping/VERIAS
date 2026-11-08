@@ -1,0 +1,199 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 32.488,
+ "sha256": "224d5eb45a20846cbb3c569305f64cd267fe7fad5d85cb4a54b19d5087063d5c",
+ "metrics": {
+  "n_devices": 32,
+  "errors": 0,
+  "warnings": 11,
+  "crossings": 6,
+  "bends": 89,
+  "wirelength": 13490,
+  "width": 650,
+  "height": 1870,
+  "aspect": 2.88,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 180,
+  "by_rule": {
+   "R1": 6,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 5,
+   "R8": 0
+  },
+  "score": 32.488
+ },
+ "lvs": "OK: name-bound exact (32 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 2.86,
+ "error": "",
+ "sch": "runs/r6_final/i2n_077/rules/steps/000_rules/i2n_077.sch",
+ "png": "runs/r6_final/i2n_077/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/i2n_077/rules/work/i2n_077.sch",
+  "sch_sha256": "224d5eb45a20846cbb3c569305f64cd267fe7fad5d85cb4a54b19d5087063d5c",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 32,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 24,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/i2n_077/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (32 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "R2"
+   ],
+   "msg": "text 'R2' of R2 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n25"
+   ],
+   "msg": "text 'net9' of n25 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n26",
+    "q7"
+   ],
+   "msg": "text 'net1' of n26 overlaps the symbol of q7"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n27"
+   ],
+   "msg": "text 'net12' of n27 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n29",
+    "q9"
+   ],
+   "msg": "text 'net18' of n29 overlaps the symbol of q9"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "6 wire crossing(s) at (350,890), (280,450), (300,1140), (550,1180), (120,470), (200,170)"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "C1",
+    "Q10",
+    "Q14",
+    "Q9",
+    "R4"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): Q10 -> R4 -> Q9 -> C1 -> Q14"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "C1",
+    "Q10",
+    "Q16",
+    "Q9",
+    "R11",
+    "R4"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): Q10 -> R4 -> Q9 -> C1 -> Q16 -> R11"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "C1",
+    "Q10",
+    "Q15",
+    "Q17",
+    "Q19",
+    "Q4",
+    "Q7",
+    "Q9",
+    "R4",
+    "R8"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): Q10 -> R4 -> Q9 -> C1 -> Q4 -> Q17 -> Q15 -> Q7 -> Q19 -> R8"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "Q10",
+    "Q11",
+    "Q8",
+    "Q9",
+    "R4",
+    "R6"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): Q10 -> R4 -> Q9 -> Q8 -> Q11 -> R6"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "Q10",
+    "Q20",
+    "Q8",
+    "Q9",
+    "R4",
+    "R7"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): Q10 -> R4 -> Q9 -> Q8 -> Q20 -> R7"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "Q10",
+    "Q11",
+    "Q9",
+    "R1",
+    "R2",
+    "R4",
+    "R6"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): Q10 -> R4 -> Q9 -> R1 -> R2 -> Q11 -> R6"
+  }
+ ]
+}

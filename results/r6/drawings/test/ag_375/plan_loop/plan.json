@@ -1,0 +1,62 @@
+{
+ "devices": {
+  "M0": {
+   "col": 0,
+   "row": 0,
+   "gate": "right"
+  },
+  "M1": {
+   "col": 1,
+   "row": 0,
+   "gate": "left"
+  },
+  "Q0": {
+   "col": 0,
+   "row": 1,
+   "gate": "left"
+  },
+  "Q1": {
+   "col": 1,
+   "row": 1,
+   "gate": "left"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VB1": "auto",
+  "VOUT1": "right"
+ },
+ "port_dirs": {
+  "VB1": "in",
+  "VOUT1": "out"
+ },
+ "groups": [
+  {
+   "name": "current_sources",
+   "devices": [
+    "M0",
+    "M1"
+   ]
+  },
+  {
+   "name": "vbe_diode",
+   "devices": [
+    "Q0"
+   ]
+  },
+  {
+   "name": "emitter_follower",
+   "devices": [
+    "Q1"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M0",
+   "M1"
+  ]
+ ],
+ "spacing": "compact",
+ "notes": "Same structure as before: two current branches, each in its own column, with the PMOS current sources M0 and M1 in row 0 above the PNPs Q0 and Q1 in row 1. The only change is removing the empty gap column, so the branches sit in adjacent columns 0 and 1. M0 and M1 still face each other, so VB1 becomes one short gate bar on the axis with its port glyph just above it. net02 runs a short distance from the M0/Q0 node to Q1's base on its left, and VOUT1 leaves at the right edge."
+}

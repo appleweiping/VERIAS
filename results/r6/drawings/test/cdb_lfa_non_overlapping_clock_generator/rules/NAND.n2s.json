@@ -1,0 +1,83 @@
+{
+ "cell": "NAND",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "NAND",
+ "issues": [],
+ "labels": [
+  "GND",
+  "VDD",
+  "VIN1",
+  "VIN2",
+  "VOUT"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "M0": "M0",
+   "M1": "M1",
+   "M2": "M2",
+   "M3": "M3"
+  },
+  "net": {
+   "0": "GND",
+   "VDD": "VDD",
+   "VIN1": "VIN1",
+   "VIN2": "VIN2",
+   "VOUT": "VOUT",
+   "net16": "net16"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "M0": {
+   "b": "VDD",
+   "d": "VOUT",
+   "g": "VIN1",
+   "s": "VDD"
+  },
+  "M1": {
+   "b": "VDD",
+   "d": "VOUT",
+   "g": "VIN2",
+   "s": "VDD"
+  },
+  "M2": {
+   "b": "0",
+   "d": "VOUT",
+   "g": "VIN1",
+   "s": "net16"
+  },
+  "M3": {
+   "b": "0",
+   "d": "net16",
+   "g": "VIN2",
+   "s": "0"
+  }
+ },
+ "ports": [
+  {
+   "dir": null,
+   "name": "0"
+  },
+  {
+   "dir": null,
+   "name": "VDD"
+  },
+  {
+   "dir": null,
+   "name": "VIN1"
+  },
+  {
+   "dir": null,
+   "name": "VIN2"
+  },
+  {
+   "dir": null,
+   "name": "VOUT"
+  }
+ ],
+ "source_sha256": null,
+ "style": "house"
+}

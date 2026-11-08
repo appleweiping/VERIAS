@@ -1,0 +1,76 @@
+{
+ "cell": "TRANSMISSION_GATE",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "TRANSMISSION_GATE",
+ "issues": [],
+ "labels": [
+  "A",
+  "B",
+  "C",
+  "VDD",
+  "VSS"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "M1": "M1",
+   "M13": "M13",
+   "XI0": "XI0"
+  },
+  "net": {
+   "A": "A",
+   "B": "B",
+   "C": "C",
+   "VDD": "VDD",
+   "VSS": "VSS",
+   "net9": "net9"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "M1": {
+   "b": "VSS",
+   "d": "A",
+   "g": "C",
+   "s": "B"
+  },
+  "M13": {
+   "b": "VDD",
+   "d": "A",
+   "g": "net9",
+   "s": "B"
+  },
+  "XI0": {
+   "A": "C",
+   "Q": "net9",
+   "VDD": "VDD",
+   "VSS": "VSS"
+  }
+ },
+ "ports": [
+  {
+   "dir": null,
+   "name": "A"
+  },
+  {
+   "dir": null,
+   "name": "B"
+  },
+  {
+   "dir": null,
+   "name": "C"
+  },
+  {
+   "dir": null,
+   "name": "VDD"
+  },
+  {
+   "dir": null,
+   "name": "VSS"
+  }
+ ],
+ "source_sha256": null,
+ "style": "house"
+}

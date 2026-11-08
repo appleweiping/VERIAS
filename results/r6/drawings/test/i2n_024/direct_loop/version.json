@@ -1,0 +1,148 @@
+{
+ "idx": 2,
+ "tag": "drev2",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 22.37,
+ "sha256": "32acc2dcb4688950766e3e4ed557f0041f285c2c0887944b37771faafae4e62b",
+ "metrics": {
+  "n_devices": 38,
+  "errors": 0,
+  "warnings": 7,
+  "crossings": 0,
+  "bends": 29,
+  "wirelength": 5190,
+  "width": 2100,
+  "height": 360,
+  "aspect": 5.83,
+  "labels": 23,
+  "label_nets": [
+   "net1",
+   "net10",
+   "net19",
+   "net21",
+   "net6",
+   "net8",
+   "net9"
+  ],
+  "wires": 135,
+  "by_rule": {
+   "R1": 1,
+   "R2": 0,
+   "R3": 1,
+   "R4": 0,
+   "R5": 0,
+   "R6": 5,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 22.37
+ },
+ "lvs": "OK: name-bound exact (38 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 1.13,
+ "error": "",
+ "sch": "runs/r6_final/i2n_024/direct_loop/steps/002_drev2/i2n_024.sch",
+ "png": "runs/r6_final/i2n_024/direct_loop/steps/002_drev2/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/i2n_024/direct_loop/work/i2n_024.sch",
+  "sch_sha256": "32acc2dcb4688950766e3e4ed557f0041f285c2c0887944b37771faafae4e62b",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 38,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 38,
+   "n_nets": 24,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/i2n_024/direct_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (38 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "C1",
+    "M17",
+    "M19",
+    "M20",
+    "M8",
+    "R1"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): M17 -> C1 -> R1 -> M19 -> M20 -> M8"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m19",
+    "m20",
+    "r3",
+    "r5"
+   ],
+   "msg": "pairs m19/m20 and r3/r5 share nets but their symmetry axes differ (x=450 vs 1180): one differential core should have one axis"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "net6"
+   ],
+   "msg": "forward signal net net6 is drawn with 3 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "net1"
+   ],
+   "msg": "forward signal net net1 is drawn with 6 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "net9"
+   ],
+   "msg": "forward signal net net9 is drawn with 6 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "net10"
+   ],
+   "msg": "forward signal net net10 is drawn with 2 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "net8"
+   ],
+   "msg": "forward signal net net8 is drawn with 2 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "drawing aspect ratio 5.8:1 is unusually elongated"
+  }
+ ]
+}

@@ -1,0 +1,95 @@
+{
+ "devices": {
+  "C1": {
+   "col": 8,
+   "row": 3
+  },
+  "C2": {
+   "col": 5,
+   "row": 3
+  },
+  "C3": {
+   "col": 2,
+   "row": 3
+  },
+  "C4": {
+   "col": 4,
+   "row": 0,
+   "orient": "h"
+  },
+  "C5": {
+   "col": 6,
+   "row": 1,
+   "orient": "h"
+  },
+  "R1": {
+   "col": 7,
+   "row": 3
+  },
+  "R2": {
+   "col": 4,
+   "row": 3
+  },
+  "R3": {
+   "col": 1,
+   "row": 3
+  },
+  "X1": {
+   "col": 6,
+   "row": 2
+  },
+  "X2": {
+   "col": 3,
+   "row": 2
+  },
+  "X3": {
+   "col": 0,
+   "row": 2
+  }
+ },
+ "labels": [],
+ "ports": {
+  "Vin": "left",
+  "Vo": "right"
+ },
+ "port_dirs": {
+  "Vin": "in",
+  "Vo": "out"
+ },
+ "groups": [
+  {
+   "name": "stage1",
+   "devices": [
+    "X3",
+    "R3",
+    "C3"
+   ]
+  },
+  {
+   "name": "stage2",
+   "devices": [
+    "X2",
+    "R2",
+    "C2"
+   ]
+  },
+  {
+   "name": "stage3",
+   "devices": [
+    "X1",
+    "R1",
+    "C1"
+   ]
+  },
+  {
+   "name": "miller_compensation",
+   "devices": [
+    "C4",
+    "C5"
+   ]
+  }
+ ],
+ "pairs": [],
+ "spacing": "compact",
+ "notes": "The three amplifier stages sit in one row and read left to right: Vin enters at the left edge and Vo leaves at the right edge. Each stage's R and C to ground hang vertically below its output node. The nested Miller capacitors are horizontal and above the forward path: C5 (net2 to Vo) is one row above the stages, and C4 (net1 to Vo) is on the top row. Only the spacing changes (compact), to tighten a drawing that is too sparse."
+}

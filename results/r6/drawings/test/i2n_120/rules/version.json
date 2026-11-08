@@ -1,0 +1,107 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 7.72,
+ "sha256": "3e3513d5a6f26a9680b8c6c36c85f15621883b0f7dac5c69ac296905d2779bde",
+ "metrics": {
+  "n_devices": 11,
+  "errors": 0,
+  "warnings": 3,
+  "crossings": 1,
+  "bends": 14,
+  "wirelength": 2460,
+  "width": 950,
+  "height": 230,
+  "aspect": 4.13,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 44,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 3,
+   "R8": 0
+  },
+  "score": 7.72
+ },
+ "lvs": "OK: name-bound exact (11 devices, 0 parameters), Netgen SKIPPED_BLACKBOX vs black boxes ['amp1']",
+ "fidelity": {},
+ "seconds": 0.52,
+ "error": "",
+ "sch": "runs/r6_final/i2n_120/rules/steps/000_rules/i2n_120.sch",
+ "png": "runs/r6_final/i2n_120/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/i2n_120/rules/work/i2n_120.sch",
+  "sch_sha256": "3e3513d5a6f26a9680b8c6c36c85f15621883b0f7dac5c69ac296905d2779bde",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 11,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 8,
+   "n_nets": 5,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "SKIPPED_BLACKBOX",
+   "reference": "black boxes ['amp1']",
+   "report": null
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (11 devices, 0 parameters), Netgen SKIPPED_BLACKBOX vs black boxes ['amp1']",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X2"
+   ],
+   "msg": "text 'X2' of X2 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X1"
+   ],
+   "msg": "text 'X1' of X1 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "c5",
+    "n2s_n11"
+   ],
+   "msg": "text 'net2' of n2s_n11 overlaps the symbol of c5"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "1 wire crossing(s) at (640,140)"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "drawing aspect ratio 4.1:1 is unusually elongated"
+  }
+ ]
+}

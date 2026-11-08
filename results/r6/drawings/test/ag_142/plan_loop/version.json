@@ -1,0 +1,90 @@
+{
+ "idx": 0,
+ "tag": "plan",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 1.766,
+ "sha256": "703809c04aec07fdf9467ffdfc9e29397e87c88a3d3f1d9ed92ccdccb9520d0c",
+ "metrics": {
+  "n_devices": 10,
+  "errors": 0,
+  "warnings": 0,
+  "crossings": 1,
+  "bends": 14,
+  "wirelength": 4440,
+  "width": 850,
+  "height": 780,
+  "aspect": 1.09,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 42,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 1.766
+ },
+ "lvs": "OK: name-bound exact (10 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "port_side_mismatch": [],
+  "ports_not_drawn_as_terminal": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "honoured": true
+ },
+ "seconds": 0.64,
+ "error": "",
+ "sch": "runs/r6_final/ag_142/plan_loop/steps/000_plan/ag_142.sch",
+ "png": "runs/r6_final/ag_142/plan_loop/steps/000_plan/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/ag_142/plan_loop/work/ag_142.sch",
+  "sch_sha256": "703809c04aec07fdf9467ffdfc9e29397e87c88a3d3f1d9ed92ccdccb9520d0c",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 10,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 12,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/ag_142/plan_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (10 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "1 wire crossing(s) at (670,250)"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "sparse drawing: 66k units^2 per device"
+  }
+ ]
+}

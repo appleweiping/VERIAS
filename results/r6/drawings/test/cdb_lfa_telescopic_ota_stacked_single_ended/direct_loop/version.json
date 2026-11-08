@@ -1,0 +1,108 @@
+{
+ "idx": 2,
+ "tag": "drev2",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 11.978,
+ "sha256": "7c6e79f25689d6986ce33d8e1fb58c9caf66d7d668e807f0b48c169be154202f",
+ "metrics": {
+  "n_devices": 36,
+  "errors": 0,
+  "warnings": 4,
+  "crossings": 0,
+  "bends": 19,
+  "wirelength": 7590,
+  "width": 950,
+  "height": 1080,
+  "aspect": 1.14,
+  "labels": 10,
+  "label_nets": [
+   "d1",
+   "net10",
+   "net9",
+   "vbiasn",
+   "vbiasp"
+  ],
+  "wires": 133,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 4,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 11.978
+ },
+ "lvs": "OK: name-bound exact (36 devices, 108 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.83,
+ "error": "",
+ "sch": "runs/r6_final/cdb_lfa_telescopic_ota_stacked_single_ended/direct_loop/steps/002_drev2/cdb_lfa_telescopic_ota_stacked_single_ended.sch",
+ "png": "runs/r6_final/cdb_lfa_telescopic_ota_stacked_single_ended/direct_loop/steps/002_drev2/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_telescopic_ota_stacked_single_ended/direct_loop/work/cdb_lfa_telescopic_ota_stacked_single_ended.sch",
+  "sch_sha256": "7c6e79f25689d6986ce33d8e1fb58c9caf66d7d668e807f0b48c169be154202f",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 36,
+   "params_checked": 108,
+   "params_text": 0,
+   "tokens_checked": 36,
+   "n_nets": 35,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_telescopic_ota_stacked_single_ended/direct_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (36 devices, 108 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "net9"
+   ],
+   "msg": "forward signal net net9 is drawn with 2 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "d1"
+   ],
+   "msg": "forward signal net d1 is drawn with 2 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "vbiasp"
+   ],
+   "msg": "forward signal net vbiasp is drawn with 2 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "vbiasn"
+   ],
+   "msg": "forward signal net vbiasn is drawn with 2 name label(s); draw it as a wire"
+  }
+ ]
+}

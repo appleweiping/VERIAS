@@ -1,0 +1,213 @@
+{
+ "idx": 1,
+ "tag": "rev1",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 34.494,
+ "sha256": "1596d54ddcc37bf5ddcf6f70f0c5650012373b55e8a8f8870378757c0fe553ba",
+ "metrics": {
+  "n_devices": 38,
+  "errors": 0,
+  "warnings": 12,
+  "crossings": 1,
+  "bends": 63,
+  "wirelength": 10260,
+  "width": 2780,
+  "height": 600,
+  "aspect": 4.63,
+  "labels": 21,
+  "label_nets": [
+   "net1",
+   "net19",
+   "net9"
+  ],
+  "wires": 184,
+  "by_rule": {
+   "R1": 3,
+   "R2": 0,
+   "R3": 1,
+   "R4": 0,
+   "R5": 0,
+   "R6": 2,
+   "R7": 6,
+   "R8": 0
+  },
+  "score": 34.494
+ },
+ "lvs": "OK: name-bound exact (38 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [
+   "net21",
+   "net6"
+  ],
+  "port_side_mismatch": [],
+  "ports_not_drawn_as_terminal": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "honoured": false
+ },
+ "seconds": 4.01,
+ "error": "",
+ "sch": "runs/r6_final/i2n_024/plan_loop/steps/001_rev1/i2n_024.sch",
+ "png": "runs/r6_final/i2n_024/plan_loop/steps/001_rev1/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/i2n_024/plan_loop/work/i2n_024.sch",
+  "sch_sha256": "1596d54ddcc37bf5ddcf6f70f0c5650012373b55e8a8f8870378757c0fe553ba",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 38,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 24,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/i2n_024/plan_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (38 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "R2"
+   ],
+   "msg": "text 'R2' of R2 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "R6"
+   ],
+   "msg": "text 'R6' of R6 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n40",
+    "r6"
+   ],
+   "msg": "text 'net19' of n40 overlaps the symbol of r6"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m26",
+    "n42"
+   ],
+   "msg": "text 'net9' of n42 overlaps the symbol of m26"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m5",
+    "n53"
+   ],
+   "msg": "text 'net8' of n53 overlaps the symbol of m5"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m8",
+    "n56"
+   ],
+   "msg": "text 'net5' of n56 overlaps the symbol of m8"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "1 wire crossing(s) at (1510,310)"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "C1",
+    "M17",
+    "M19",
+    "M20",
+    "M8",
+    "R1"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): M17 -> C1 -> R1 -> M19 -> M20 -> M8"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "C1",
+    "M1",
+    "M18",
+    "M19",
+    "R1"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): M18 -> M19 -> R1 -> C1 -> M1"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "C1",
+    "M10",
+    "M18",
+    "M19",
+    "R1"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): M18 -> M19 -> R1 -> C1 -> M10"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m19",
+    "m20",
+    "r3",
+    "r5"
+   ],
+   "msg": "pairs m19/m20 and r3/r5 share nets but their symmetry axes differ (x=1720 vs 2360): one differential core should have one axis"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "net1"
+   ],
+   "msg": "forward signal net net1 is drawn with 9 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "net9"
+   ],
+   "msg": "forward signal net net9 is drawn with 9 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "drawing aspect ratio 4.6:1 is unusually elongated"
+  }
+ ]
+}

@@ -1,0 +1,247 @@
+{
+ "devices": {
+  "C1": {
+   "col": 6,
+   "row": 1
+  },
+  "Q1": {
+   "col": 10,
+   "row": 3,
+   "gate": "left"
+  },
+  "Q10": {
+   "col": 10,
+   "row": 0,
+   "gate": "left"
+  },
+  "Q11": {
+   "col": 8,
+   "row": 3,
+   "gate": "left"
+  },
+  "Q12": {
+   "col": 0,
+   "row": 3,
+   "gate": "right"
+  },
+  "Q13": {
+   "col": 1,
+   "row": 3,
+   "gate": "left"
+  },
+  "Q14": {
+   "col": 6,
+   "row": 4,
+   "gate": "right"
+  },
+  "Q15": {
+   "col": 2,
+   "row": 1,
+   "gate": "left"
+  },
+  "Q16": {
+   "col": 4,
+   "row": 3,
+   "gate": "left"
+  },
+  "Q17": {
+   "col": 4,
+   "row": 1,
+   "gate": "right"
+  },
+  "Q18": {
+   "col": 3,
+   "row": 2,
+   "gate": "left"
+  },
+  "Q19": {
+   "col": 2,
+   "row": 3,
+   "gate": "right"
+  },
+  "Q2": {
+   "col": 3,
+   "row": 0,
+   "gate": "left"
+  },
+  "Q20": {
+   "col": 7,
+   "row": 2,
+   "gate": "left"
+  },
+  "Q3": {
+   "col": 7,
+   "row": 0,
+   "gate": "right"
+  },
+  "Q4": {
+   "col": 4,
+   "row": 2,
+   "gate": "right"
+  },
+  "Q5": {
+   "col": 0,
+   "row": 0,
+   "gate": "right"
+  },
+  "Q6": {
+   "col": 1,
+   "row": 0,
+   "gate": "right"
+  },
+  "Q7": {
+   "col": 2,
+   "row": 2,
+   "gate": "left"
+  },
+  "Q8": {
+   "col": 7,
+   "row": 1,
+   "gate": "right"
+  },
+  "Q9": {
+   "col": 9,
+   "row": 1,
+   "gate": "right"
+  },
+  "R1": {
+   "col": 8,
+   "row": 1
+  },
+  "R10": {
+   "col": 3,
+   "row": 4
+  },
+  "R11": {
+   "col": 4,
+   "row": 4
+  },
+  "R2": {
+   "col": 8,
+   "row": 2
+  },
+  "R3": {
+   "col": 0,
+   "row": 1
+  },
+  "R4": {
+   "col": 10,
+   "row": 1
+  },
+  "R5": {
+   "col": 10,
+   "row": 2
+  },
+  "R6": {
+   "col": 8,
+   "row": 4
+  },
+  "R7": {
+   "col": 7,
+   "row": 3
+  },
+  "R8": {
+   "col": 2,
+   "row": 4
+  },
+  "R9": {
+   "col": 1,
+   "row": 4
+  }
+ },
+ "labels": [
+  "net9"
+ ],
+ "ports": {
+  "vin": "left",
+  "vip": "right"
+ },
+ "port_dirs": {
+  "vin": "in",
+  "vip": "in"
+ },
+ "groups": [
+  {
+   "name": "bias_reference",
+   "devices": [
+    "Q5",
+    "R3",
+    "Q12"
+   ]
+  },
+  {
+   "name": "input_stage_bias",
+   "devices": [
+    "Q2",
+    "Q6",
+    "Q13",
+    "R9"
+   ]
+  },
+  {
+   "name": "input_stage",
+   "devices": [
+    "Q15",
+    "Q17",
+    "Q7",
+    "Q4"
+   ]
+  },
+  {
+   "name": "active_load",
+   "devices": [
+    "Q19",
+    "Q16",
+    "R8",
+    "R11",
+    "Q18",
+    "R10"
+   ]
+  },
+  {
+   "name": "gain_stage",
+   "devices": [
+    "Q20",
+    "Q11",
+    "R7",
+    "R6",
+    "Q14",
+    "C1",
+    "Q3"
+   ]
+  },
+  {
+   "name": "output_stage",
+   "devices": [
+    "Q8",
+    "R1",
+    "R2",
+    "Q10",
+    "Q9",
+    "R4",
+    "R5",
+    "Q1"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "Q15",
+   "Q17"
+  ],
+  [
+   "Q7",
+   "Q4"
+  ],
+  [
+   "Q19",
+   "Q16"
+  ],
+  [
+   "Q12",
+   "Q13"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "The structure is the same as v1. The only change is that Q5 now faces right, so its diode-connected base and net9 label sit in the gap toward Q6 instead of overlapping Q5's own symbol on the left edge. The bias reference stays at the far left, the input stage stays symmetric about column 3, column 5 stays the routing gap for net10, and the gain and output stages stay at the right."
+}

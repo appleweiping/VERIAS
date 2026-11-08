@@ -1,0 +1,77 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 2.285,
+ "sha256": "b71dbe82b357ebc2390709b6f15a67c5894ee4f35f61310945a2e30088b9f0d0",
+ "metrics": {
+  "n_devices": 5,
+  "errors": 0,
+  "warnings": 1,
+  "crossings": 0,
+  "bends": 5,
+  "wirelength": 1340,
+  "width": 480,
+  "height": 360,
+  "aspect": 1.33,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 24,
+  "by_rule": {
+   "R1": 0,
+   "R2": 1,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 2.285
+ },
+ "lvs": "OK: name-bound exact (5 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.47,
+ "error": "",
+ "sch": "runs/r6_final/amsb_easy_96/rules/steps/000_rules/amsb_easy_96.sch",
+ "png": "runs/r6_final/amsb_easy_96/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/amsb_easy_96/rules/work/amsb_easy_96.sch",
+  "sch_sha256": "b71dbe82b357ebc2390709b6f15a67c5894ee4f35f61310945a2e30088b9f0d0",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 5,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 8,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/amsb_easy_96/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (5 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "VOUT1"
+   ],
+   "msg": "port VOUT1 terminal sits inside the drawing at (160,160); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  }
+ ]
+}

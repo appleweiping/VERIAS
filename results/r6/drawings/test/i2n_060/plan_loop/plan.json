@@ -1,0 +1,108 @@
+{
+ "devices": {
+  "Q1": {
+   "col": 6,
+   "row": 0,
+   "gate": "left"
+  },
+  "Q2": {
+   "col": 3,
+   "row": 1,
+   "gate": "left"
+  },
+  "Q3": {
+   "col": 4,
+   "row": 0,
+   "gate": "left"
+  },
+  "Q4": {
+   "col": 2,
+   "row": 0,
+   "gate": "right"
+  },
+  "Q5": {
+   "col": 6,
+   "row": 3,
+   "gate": "left"
+  },
+  "Q6": {
+   "col": 0,
+   "row": 3,
+   "gate": "right"
+  },
+  "Q7": {
+   "col": 3,
+   "row": 3,
+   "gate": "left"
+  },
+  "Q8": {
+   "col": 4,
+   "row": 2,
+   "gate": "right"
+  },
+  "Q9": {
+   "col": 2,
+   "row": 2,
+   "gate": "left"
+  },
+  "R1": {
+   "col": 0,
+   "row": 2
+  }
+ },
+ "labels": [],
+ "ports": {
+  "V_m": "left",
+  "V_p": "auto",
+  "Vout": "right"
+ },
+ "port_dirs": {
+  "V_m": "in",
+  "V_p": "in",
+  "Vout": "out"
+ },
+ "groups": [
+  {
+   "name": "bias reference",
+   "devices": [
+    "R1",
+    "Q6"
+   ]
+  },
+  {
+   "name": "input pair + tail",
+   "devices": [
+    "Q9",
+    "Q8",
+    "Q7"
+   ]
+  },
+  {
+   "name": "active load",
+   "devices": [
+    "Q4",
+    "Q3",
+    "Q2"
+   ]
+  },
+  {
+   "name": "second stage",
+   "devices": [
+    "Q1",
+    "Q5"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "Q9",
+   "Q8"
+  ],
+  [
+   "Q4",
+   "Q3"
+  ]
+ ],
+ "spacing": "wide",
+ "notes": "Same floor plan as before. The only change is that net5 is drawn as a wire instead of labels. Q6, Q7 and Q5 share row 3, so their bases join on one horizontal mirror line along the bottom, with the diode-connected reference Q6 at the left end and R1 feeding it from directly above in column 0. The first stage stays symmetric about column 3 and the output stage stays at the right."
+}

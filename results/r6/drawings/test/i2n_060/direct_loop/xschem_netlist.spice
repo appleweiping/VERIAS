@@ -1,0 +1,15 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/i2n_060/direct_loop/work/i2n_060.sch
+.subckt i2n_060 Vout _5V _m5V V_p V_m
+*.PININFO Vout:B _5V:B _m5V:B V_p:B V_m:B
+Q4 net4 net5 _5V pnp
+Q3 net3 net5 _5V pnp
+Q2 0 net4 net5 pnp
+Q9 net4 V_m net2 npn
+Q8 net3 V_p net2 npn
+Q7 net2 net1 _m5V npn
+Q6 net1 net1 _m5V npn
+R1 0 net1 res
+Q1 Vout net3 _5V pnp
+Q5 Vout net1 _m5V npn
+.ends
+.end

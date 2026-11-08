@@ -1,0 +1,580 @@
+{
+ "idx": 1,
+ "tag": "rev1",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 124.609,
+ "sha256": "006a00126cd16e63c7ed06a66c5d0243c3e8d1b4cc1b83db866192df5d63678b",
+ "metrics": {
+  "n_devices": 26,
+  "errors": 0,
+  "warnings": 52,
+  "crossings": 0,
+  "bends": 26,
+  "wirelength": 9690,
+  "width": 4650,
+  "height": 610,
+  "aspect": 7.62,
+  "labels": 64,
+  "label_nets": [
+   "0",
+   "IB1",
+   "IB2",
+   "VLO1",
+   "VLO2",
+   "VSS",
+   "net25",
+   "net29",
+   "net35",
+   "net39",
+   "net54",
+   "net55",
+   "net56",
+   "net57",
+   "net58",
+   "net59",
+   "net60",
+   "net61"
+  ],
+  "wires": 112,
+  "by_rule": {
+   "R1": 0,
+   "R2": 2,
+   "R3": 6,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 44,
+   "R8": 0
+  },
+  "score": 124.609
+ },
+ "lvs": "OK: name-bound exact (26 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "port_side_mismatch": [],
+  "ports_not_drawn_as_terminal": [],
+  "rung": 101,
+  "fallback_labels": true,
+  "honoured": false
+ },
+ "seconds": 2.04,
+ "error": "",
+ "sch": "runs/r6_final/ag_1096/plan_loop/steps/001_rev1/ag_1096.sch",
+ "png": "runs/r6_final/ag_1096/plan_loop/steps/001_rev1/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/ag_1096/plan_loop/work/ag_1096.sch",
+  "sch_sha256": "006a00126cd16e63c7ed06a66c5d0243c3e8d1b4cc1b83db866192df5d63678b",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 26,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 22,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/ag_1096/plan_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (26 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2",
+    "n69"
+   ],
+   "msg": "text '0' of n2 overlaps text 'net59' of n69"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n4",
+    "n59"
+   ],
+   "msg": "text '0' of n4 overlaps text 'net54' of n59"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n6",
+    "n63"
+   ],
+   "msg": "text '0' of n6 overlaps text 'net56' of n63"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n73",
+    "n8"
+   ],
+   "msg": "text '0' of n8 overlaps text 'net61' of n73"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n10",
+    "n9"
+   ],
+   "msg": "text 'VSS' of n9 overlaps text '0' of n10"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n11",
+    "n12"
+   ],
+   "msg": "text 'VSS' of n11 overlaps text '0' of n12"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n13",
+    "n14"
+   ],
+   "msg": "text 'VSS' of n13 overlaps text '0' of n14"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n1",
+    "q1"
+   ],
+   "msg": "text '0' of n1 overlaps the symbol of q1"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2",
+    "q0"
+   ],
+   "msg": "text '0' of n2 overlaps the symbol of q0"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n3",
+    "q11"
+   ],
+   "msg": "text '0' of n3 overlaps the symbol of q11"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n4",
+    "q12"
+   ],
+   "msg": "text '0' of n4 overlaps the symbol of q12"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n5",
+    "q13"
+   ],
+   "msg": "text '0' of n5 overlaps the symbol of q13"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n6",
+    "q10"
+   ],
+   "msg": "text '0' of n6 overlaps the symbol of q10"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n7",
+    "q3"
+   ],
+   "msg": "text '0' of n7 overlaps the symbol of q3"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n8",
+    "q2"
+   ],
+   "msg": "text '0' of n8 overlaps the symbol of q2"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n9"
+   ],
+   "msg": "text 'VSS' of n9 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n9",
+    "q6"
+   ],
+   "msg": "text 'VSS' of n9 overlaps the symbol of q6"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n10",
+    "q6"
+   ],
+   "msg": "text '0' of n10 overlaps the symbol of q6"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n11"
+   ],
+   "msg": "text 'VSS' of n11 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n11",
+    "q4"
+   ],
+   "msg": "text 'VSS' of n11 overlaps the symbol of q4"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n12",
+    "q4"
+   ],
+   "msg": "text '0' of n12 overlaps the symbol of q4"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n13"
+   ],
+   "msg": "text 'VSS' of n13 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n13",
+    "q8"
+   ],
+   "msg": "text 'VSS' of n13 overlaps the symbol of q8"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n14",
+    "q8"
+   ],
+   "msg": "text '0' of n14 overlaps the symbol of q8"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n16",
+    "q9"
+   ],
+   "msg": "text '0' of n16 overlaps the symbol of q9"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n18",
+    "q7"
+   ],
+   "msg": "text '0' of n18 overlaps the symbol of q7"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n20",
+    "q5"
+   ],
+   "msg": "text '0' of n20 overlaps the symbol of q5"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n26",
+    "q7"
+   ],
+   "msg": "text 'IB1' of n26 overlaps the symbol of q7"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n30",
+    "q5"
+   ],
+   "msg": "text 'IB2' of n30 overlaps the symbol of q5"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n33",
+    "q13"
+   ],
+   "msg": "text 'VLO1' of n33 overlaps the symbol of q13"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n34",
+    "q3"
+   ],
+   "msg": "text 'VLO1' of n34 overlaps the symbol of q3"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n36",
+    "q1"
+   ],
+   "msg": "text 'VLO2' of n36 overlaps the symbol of q1"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n37",
+    "q11"
+   ],
+   "msg": "text 'VLO2' of n37 overlaps the symbol of q11"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "c3",
+    "n40"
+   ],
+   "msg": "text 'VRF1' of n40 overlaps the symbol of c3"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "c2",
+    "n50"
+   ],
+   "msg": "text 'net29' of n50 overlaps the symbol of c2"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "c1",
+    "n58"
+   ],
+   "msg": "text 'net39' of n58 overlaps the symbol of c1"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n59"
+   ],
+   "msg": "text 'net54' of n59 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n59",
+    "q12"
+   ],
+   "msg": "text 'net54' of n59 overlaps the symbol of q12"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n63"
+   ],
+   "msg": "text 'net56' of n63 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n63",
+    "q10"
+   ],
+   "msg": "text 'net56' of n63 overlaps the symbol of q10"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n69"
+   ],
+   "msg": "text 'net59' of n69 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n69",
+    "q0"
+   ],
+   "msg": "text 'net59' of n69 overlaps the symbol of q0"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n73"
+   ],
+   "msg": "text 'net61' of n73 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n73",
+    "q2"
+   ],
+   "msg": "text 'net61' of n73 overlaps the symbol of q2"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "IB1"
+   ],
+   "msg": "port IB1 terminal sits inside the drawing at (2440,590); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "VRF1"
+   ],
+   "msg": "port VRF1 terminal sits inside the drawing at (350,590); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "q0",
+    "q1",
+    "q10",
+    "q13"
+   ],
+   "msg": "pairs q0/q1 and q10/q13 share nets but their symmetry axes differ (x=720 vs 3120): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "q0",
+    "q1",
+    "q11",
+    "q12"
+   ],
+   "msg": "pairs q0/q1 and q11/q12 share nets but their symmetry axes differ (x=720 vs 1920): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "q0",
+    "q1",
+    "q2",
+    "q3"
+   ],
+   "msg": "pairs q0/q1 and q2/q3 share nets but their symmetry axes differ (x=720 vs 4320): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "q10",
+    "q11",
+    "q12",
+    "q13"
+   ],
+   "msg": "pairs q10/q13 and q11/q12 share nets but their symmetry axes differ (x=3120 vs 1920): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "q10",
+    "q13",
+    "q2",
+    "q3"
+   ],
+   "msg": "pairs q10/q13 and q2/q3 share nets but their symmetry axes differ (x=3120 vs 4320): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "q11",
+    "q12",
+    "q2",
+    "q3"
+   ],
+   "msg": "pairs q11/q12 and q2/q3 share nets but their symmetry axes differ (x=1920 vs 4320): one differential core should have one axis"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "drawing aspect ratio 7.6:1 is unusually elongated"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "sparse drawing: 109k units^2 per device"
+  }
+ ]
+}

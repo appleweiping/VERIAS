@@ -1,0 +1,107 @@
+{
+ "idx": 2,
+ "tag": "drev2",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 15.978,
+ "sha256": "a46519f2cd48e5473b14dae484822eb226e4a76fb2031c3307910d4a9ae9be68",
+ "metrics": {
+  "n_devices": 29,
+  "errors": 0,
+  "warnings": 4,
+  "crossings": 0,
+  "bends": 45,
+  "wirelength": 6240,
+  "width": 1290,
+  "height": 640,
+  "aspect": 2.02,
+  "labels": 19,
+  "label_nets": [
+   "net1",
+   "net13",
+   "net2",
+   "net4"
+  ],
+  "wires": 135,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 4,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 15.978
+ },
+ "lvs": "OK: name-bound exact (29 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.91,
+ "error": "",
+ "sch": "runs/r6_final/i2n_029/direct_loop/steps/002_drev2/i2n_029.sch",
+ "png": "runs/r6_final/i2n_029/direct_loop/steps/002_drev2/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/i2n_029/direct_loop/work/i2n_029.sch",
+  "sch_sha256": "a46519f2cd48e5473b14dae484822eb226e4a76fb2031c3307910d4a9ae9be68",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 29,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 29,
+   "n_nets": 22,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/i2n_029/direct_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (29 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "net1"
+   ],
+   "msg": "forward signal net net1 is drawn with 4 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "net4"
+   ],
+   "msg": "forward signal net net4 is drawn with 6 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "net2"
+   ],
+   "msg": "forward signal net net2 is drawn with 6 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "net13"
+   ],
+   "msg": "forward signal net net13 is drawn with 3 name label(s); draw it as a wire"
+  }
+ ]
+}

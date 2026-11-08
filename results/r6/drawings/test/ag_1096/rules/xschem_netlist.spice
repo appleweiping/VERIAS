@@ -1,0 +1,31 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/ag_1096/rules/work/ag_1096.sch
+.subckt ag_1096 VSS IOUT1 IOUT2 IB1 IB2 VRF1 VRF2 VLO1 VLO2
+*.PININFO VSS:B IOUT1:B IOUT2:B IB1:B IB2:B VRF1:B VRF2:B VLO1:B VLO2:B
+Q2 IOUT2 VLO2 net5 0 npn
+Q3 IOUT1 VLO1 net6 0 npn
+Q10 IOUT2 VLO2 net10 0 npn
+Q13 IOUT1 VLO1 net9 0 npn
+Q11 IOUT1 VLO2 net11 0 npn
+Q12 IOUT2 VLO1 net12 0 npn
+Q0 IOUT2 VLO1 net7 0 npn
+Q1 IOUT1 VLO2 net8 0 npn
+R2 net1 net5 resistor
+R3 net1 net6 resistor
+R5 net3 net10 resistor
+R4 net3 net9 resistor
+R6 net4 net11 resistor
+R7 net4 net12 resistor
+R0 net2 net7 resistor
+R1 net2 net8 resistor
+C1 net1 VRF2 capacitor
+Q5 net1 IB2 VSS 0 npn
+C2 net3 VRF2 capacitor
+Q7 net3 IB1 VSS 0 npn
+C3 net4 VRF1 capacitor
+Q8 net4 IB1 VSS 0 npn
+Q9 IB1 IB1 VSS 0 npn
+Q6 IB2 IB2 VSS 0 npn
+Q4 net2 IB2 VSS 0 npn
+C0 net2 VRF1 capacitor
+.ends
+.end

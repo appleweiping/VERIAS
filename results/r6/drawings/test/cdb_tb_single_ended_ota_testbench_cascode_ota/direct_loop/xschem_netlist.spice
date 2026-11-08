@@ -1,0 +1,15 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/cdb_tb_single_ended_ota_testbench_cascode_ota/direct_loop/work/cdb_tb_single_ended_ota_testbench_cascode_ota.sch
+.subckt cdb_tb_single_ended_ota_testbench_cascode_ota vp vn vout vdd vss ibias vb2
+*.PININFO vp:B vn:B vout:B vdd:B vss:B ibias:B vb2:B
+m7 net6 net6 vdd vdd pch_lvt l=m7_l w='m7_w*1' m=1 nf=1
+m8 net5 net6 vdd vdd pch_lvt l=m8_l w='m8_w*1' m=1 nf=1
+m5 net4 net4 net6 net6 pch_lvt l=m5_l w='m5_w*1' m=1 nf=1
+m6 vout net4 net5 net5 pch_lvt l=m6_l w='m6_w*1' m=1 nf=1
+m3 net4 vb2 net3 net3 nch_lvt l=m3_l w='m3_w*1' m=1 nf=1
+m4 vout vb2 net2 net2 nch_lvt l=m4_l w='m4_w*1' m=1 nf=1
+m1 net3 vn net1 net1 nch_lvt l=m1_l w='m1_w*1' m=1 nf=1
+m2 net2 vp net1 net1 nch_lvt l=m2_l w='m2_w*1' m=1 nf=1
+m9 net1 ibias vss vss nch_lvt l=m9_l w='m9_w*1' m=1 nf=1
+m10 ibias ibias vss vss nch_lvt l=m10_l w='m10_w*1' m=1 nf=1
+.ends
+.end

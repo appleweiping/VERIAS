@@ -1,0 +1,71 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/cdb_rf_mixer/plan_loop/work/cdb_rf_mixer.sch
+.subckt cdb_rf_mixer rfp lop lom outp outm mixer_tail_iin vdd vss
+*.PININFO rfp:I lop:I lom:I outp:O outm:O mixer_tail_iin:I vdd:B vss:B
+R.xi17.Rxr3 net9 vdd resistor l=13e-6 w=1e-6 m=1 mf=1
+R.xi33.Rxr3 net7 vdd resistor l=13e-6 w=1e-6 m=1 mf=1
+R.xi17.Rxr1 net8 net9 resistor l=13e-6 w=1e-6 m=1 mf=1
+R.xi33.Rxr1 net1 net7 resistor l=13e-6 w=1e-6 m=1 mf=1
+Rxr0 outm ifm resistor l=6e-6 w=1e-6 m=1 mf=1
+Mxm23 ifm pbias vdd vdd pmos lr=240e-9 wr=2.05e-6 nr=24 sigma=1 m=2
+R.xi17.Rxr0 ifm net8 resistor l=13e-6 w=1e-6 m=1 mf=1
+R.xi33.Rxr0 ifp net1 resistor l=13e-6 w=1e-6 m=1 mf=1
+Mxm24 ifp pbias vdd vdd pmos lr=240e-9 wr=2.05e-6 nr=24 sigma=1 m=2
+Rxr2 ifp outp resistor l=6e-6 w=1e-6 m=1 mf=1
+Mxm7 ifm oscp net039 net039 nmos lr=60e-9 wr=2e-6 nr=4 sigma=1 m=1
+Mxm11 ifp oscm net039 net039 nmos lr=60e-9 wr=2e-6 nr=4 sigma=1 m=1
+Mxm12 ifm oscm net051 net051 nmos lr=60e-9 wr=2e-6 nr=4 sigma=1 m=1
+Mxm13 ifp oscp net051 net051 nmos lr=60e-9 wr=2e-6 nr=4 sigma=1 m=1
+xc7 rfp tailp vss mimcap lt=22e-6 wt=22e-6
+Mxm34 net039 tailp vss vss nmos lr=240e-9 wr=3.6e-6 nr=12 sigma=1 m=1
+Mxm35 net051 net6 vss vss nmos lr=240e-9 wr=3.6e-6 nr=12 sigma=1 m=1
+Mxm16 pbias pbias vdd vdd pmos lr=240e-9 wr=2.05e-6 nr=8 sigma=1 m=2
+R.xi29.Rxr3 tailp net10 resistor l=6e-6 w=1e-6 m=1 mf=1
+R.xi29.Rxr0 net10 mixer_tail_iin resistor l=6e-6 w=1e-6 m=1 mf=1
+R.xi29.Rxr1 mixer_tail_iin net11 resistor l=6e-6 w=1e-6 m=1 mf=1
+R.xi29.Rxr2 net11 net6 resistor l=6e-6 w=1e-6 m=1 mf=1
+Mxm38 mixer_tail_iin mixer_tail_iin vss vss nmos lr=240e-9 wr=3.6e-6 nr=2 sigma=1 m=1
+Mxm39 pbias mixer_tail_iin vss vss nmos lr=240e-9 wr=3.6e-6 nr=2 sigma=1 m=1
+Mxm44_1_ vss mixer_tail_iin vss vss nmos lr=240e-9 wr=3.6e-6 nr=2 sigma=1 m=1
+Mxm44_2_ vss mixer_tail_iin vss vss nmos lr=240e-9 wr=3.6e-6 nr=2 sigma=1 m=1
+Mxm44_3_ vss mixer_tail_iin vss vss nmos lr=240e-9 wr=3.6e-6 nr=2 sigma=1 m=1
+Mxm44_4_ vss mixer_tail_iin vss vss nmos lr=240e-9 wr=3.6e-6 nr=2 sigma=1 m=1
+Mxm44_5_ vss mixer_tail_iin vss vss nmos lr=240e-9 wr=3.6e-6 nr=2 sigma=1 m=1
+Mxm44_6_ vss mixer_tail_iin vss vss nmos lr=240e-9 wr=3.6e-6 nr=2 sigma=1 m=1
+Mxm44_7_ vss mixer_tail_iin vss vss nmos lr=240e-9 wr=3.6e-6 nr=2 sigma=1 m=1
+Mxm44_8_ vss mixer_tail_iin vss vss nmos lr=240e-9 wr=3.6e-6 nr=2 sigma=1 m=1
+Mxm43 vss vss vss vss nmos lr=60e-9 wr=2e-6 nr=4 sigma=1 m=2
+Mxm29 vdd vdd vdd vdd pmos lr=240e-9 wr=2.05e-6 nr=8 sigma=1 m=2
+xc15 lop oscp vss mimcap lt=32e-6 wt=16e-6
+R.xi12.Rxr5 vdd net4 resistor l=4e-6 w=1e-6 m=1 mf=1
+R.xi12.Rxr6 net4 net18 resistor l=4e-6 w=1e-6 m=1 mf=1
+R.xi12.Rxr7 net18 oscp resistor l=4e-6 w=1e-6 m=1 mf=1
+R.xi12.Rxr8 oscp net5 resistor l=4e-6 w=1e-6 m=1 mf=1
+R.xi12.Rxr9 net5 net23 resistor l=4e-6 w=1e-6 m=1 mf=1
+R.xi12.Rxr4 net23 net21 resistor l=4e-6 w=1e-6 m=1 mf=1
+R.xi12.Rxr3 net21 net20 resistor l=4e-6 w=1e-6 m=1 mf=1
+R.xi12.Rxr2 net20 net22 resistor l=4e-6 w=1e-6 m=1 mf=1
+R.xi12.Rxr1 net22 net19 resistor l=4e-6 w=1e-6 m=1 mf=1
+R.xi12.Rxr0 net19 vss resistor l=4e-6 w=1e-6 m=1 mf=1
+xc14 lom oscm vss mimcap lt=32e-6 wt=16e-6
+R.xi21.Rxr5 vdd net2 resistor l=4e-6 w=1e-6 m=1 mf=1
+R.xi21.Rxr6 net2 net12 resistor l=4e-6 w=1e-6 m=1 mf=1
+R.xi21.Rxr7 net12 oscm resistor l=4e-6 w=1e-6 m=1 mf=1
+R.xi21.Rxr8 oscm net3 resistor l=4e-6 w=1e-6 m=1 mf=1
+R.xi21.Rxr9 net3 net17 resistor l=4e-6 w=1e-6 m=1 mf=1
+R.xi21.Rxr4 net17 net15 resistor l=4e-6 w=1e-6 m=1 mf=1
+R.xi21.Rxr3 net15 net14 resistor l=4e-6 w=1e-6 m=1 mf=1
+R.xi21.Rxr2 net14 net16 resistor l=4e-6 w=1e-6 m=1 mf=1
+R.xi21.Rxr1 net16 net13 resistor l=4e-6 w=1e-6 m=1 mf=1
+R.xi21.Rxr0 net13 vss resistor l=4e-6 w=1e-6 m=1 mf=1
+Rxr1_1_ vss net24 resistor l=13e-6 w=1e-6 m=1 mf=1
+Rxr1_2_ vss net25 resistor l=13e-6 w=1e-6 m=1 mf=1
+Rxr1_3_ vss net26 resistor l=13e-6 w=1e-6 m=1 mf=1
+Rxr1_4_ vss net27 resistor l=13e-6 w=1e-6 m=1 mf=1
+Rxr5_1_ vss net28 resistor l=6e-6 w=1e-6 m=1 mf=1
+Rxr5_2_ vss net29 resistor l=6e-6 w=1e-6 m=1 mf=1
+Rxr5_3_ vss net30 resistor l=6e-6 w=1e-6 m=1 mf=1
+Rxr5_4_ vss net31 resistor l=6e-6 w=1e-6 m=1 mf=1
+R.xi17.Rxr4 vdd vdd resistor l=13e-6 w=1e-6 m=1 mf=1
+R.xi33.Rxr4 vdd vdd resistor l=13e-6 w=1e-6 m=1 mf=1
+.ends
+.end

@@ -1,0 +1,61 @@
+{
+ "devices": {
+  "M0": {
+   "col": 2,
+   "row": 1,
+   "gate": "left"
+  },
+  "M1": {
+   "col": 2,
+   "row": 0,
+   "gate": "left"
+  },
+  "M2": {
+   "col": 0,
+   "row": 1,
+   "gate": "right"
+  },
+  "M3": {
+   "col": 0,
+   "row": 0,
+   "gate": "right"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "IIN1": "left",
+  "IOUT1": "right"
+ },
+ "port_dirs": {
+  "IIN1": "in",
+  "IOUT1": "out"
+ },
+ "groups": [
+  {
+   "name": "reference_branch",
+   "devices": [
+    "M3",
+    "M2"
+   ]
+  },
+  {
+   "name": "output_branch",
+   "devices": [
+    "M1",
+    "M0"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M3",
+   "M1"
+  ],
+  [
+   "M2",
+   "M0"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "This is a classic cascode mirror. The diode-connected reference stack M3 over M2 is in the left column, and the output stack M1 over M0 is in the right column, with one empty column between them for the gate wires. Mirror devices share rows: the cascodes M3 and M1 are in row 0, and the mirror devices M2 and M0 are in row 1. Gates face each other, so the IIN1 and net6 gate bars run horizontally from the diodes to the output devices. IIN1 enters at the left edge at the M3 drain. IOUT1 leaves at the right edge from the M1 drain. VSS is drawn as rail glyphs."
+}

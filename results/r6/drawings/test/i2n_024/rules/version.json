@@ -1,0 +1,158 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 33.688,
+ "sha256": "40645eac803ef04413e4bfbb51189a85ad051a0fc72774217313d3ccf874baf3",
+ "metrics": {
+  "n_devices": 38,
+  "errors": 0,
+  "warnings": 8,
+  "crossings": 11,
+  "bends": 103,
+  "wirelength": 17530,
+  "width": 920,
+  "height": 1560,
+  "aspect": 1.7,
+  "labels": 5,
+  "label_nets": [
+   "vdd!"
+  ],
+  "wires": 236,
+  "by_rule": {
+   "R1": 3,
+   "R2": 0,
+   "R3": 1,
+   "R4": 0,
+   "R5": 2,
+   "R6": 0,
+   "R7": 2,
+   "R8": 0
+  },
+  "score": 33.688
+ },
+ "lvs": "OK: name-bound exact (38 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 4.86,
+ "error": "",
+ "sch": "runs/r6_final/i2n_024/rules/steps/000_rules/i2n_024.sch",
+ "png": "runs/r6_final/i2n_024/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/i2n_024/rules/work/i2n_024.sch",
+  "sch_sha256": "40645eac803ef04413e4bfbb51189a85ad051a0fc72774217313d3ccf874baf3",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 38,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 24,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/i2n_024/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (38 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "R1"
+   ],
+   "msg": "text 'R1' of R1 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n45",
+    "r2"
+   ],
+   "msg": "text 'net25' of n45 overlaps the symbol of r2"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "11 wire crossing(s) at (360,300), (690,570), (680,110), (650,310), (600,310), (650,1170)"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "C1",
+    "M1",
+    "M18",
+    "M19",
+    "R1"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): M18 -> M19 -> R1 -> C1 -> M1"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "C1",
+    "M10",
+    "M18",
+    "M19",
+    "R1"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): M18 -> M19 -> R1 -> C1 -> M10"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "M21",
+    "M7"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): M21 -> M7"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m19",
+    "m20",
+    "r3",
+    "r5"
+   ],
+   "msg": "pairs m19/m20 and r3/r5 share nets but their symmetry axes differ (x=600 vs 440): one differential core should have one axis"
+  },
+  {
+   "rule": "R5",
+   "severity": "warn",
+   "where": [
+    "m3",
+    "m4",
+    "m5"
+   ],
+   "msg": "current mirror m3, m4, m5 not at one height"
+  },
+  {
+   "rule": "R5",
+   "severity": "warn",
+   "where": [
+    "m17",
+    "m18",
+    "m21"
+   ],
+   "msg": "current mirror m17, m18, m21 not at one height"
+  }
+ ]
+}

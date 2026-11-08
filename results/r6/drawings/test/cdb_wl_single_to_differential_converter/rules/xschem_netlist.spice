@@ -1,0 +1,11 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/cdb_wl_single_to_differential_converter/rules/work/cdb_wl_single_to_differential_converter.sch
+.subckt cdb_wl_single_to_differential_converter vin vb vd vs vps vgnd
+*.PININFO vin:B vb:B vd:B vs:B vps:B vgnd:B
+R1 vps vd resistor r=900
+R0 vb n1 resistor r=20000
+MN0 vd n1 net1 vgnd nmos l=0.014u nfin=12 nf=3
+C0 vin n1 capacitor c=50f
+MN1 net1 n1 vs vgnd nmos l=0.014u nfin=12 nf=3
+R2 vs vgnd resistor r=900
+.ends
+.end

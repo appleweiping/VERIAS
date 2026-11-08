@@ -1,0 +1,249 @@
+{
+ "devices": {
+  "Q0": {
+   "col": 8,
+   "row": 1,
+   "gate": "left"
+  },
+  "Q1": {
+   "col": 2,
+   "row": 1,
+   "gate": "right"
+  },
+  "Q10": {
+   "col": 4,
+   "row": 2,
+   "gate": "right"
+  },
+  "Q11": {
+   "col": 6,
+   "row": 2,
+   "gate": "left"
+  },
+  "Q12": {
+   "col": 1,
+   "row": 1,
+   "gate": "left"
+  },
+  "Q13": {
+   "col": 9,
+   "row": 1,
+   "gate": "right"
+  },
+  "Q14": {
+   "col": 1,
+   "row": 2,
+   "gate": "left"
+  },
+  "Q15": {
+   "col": 9,
+   "row": 2,
+   "gate": "right"
+  },
+  "Q16": {
+   "col": 3,
+   "row": 3,
+   "gate": "left"
+  },
+  "Q17": {
+   "col": 7,
+   "row": 3,
+   "gate": "right"
+  },
+  "Q18": {
+   "col": 5,
+   "row": 5,
+   "gate": "left"
+  },
+  "Q19": {
+   "col": 1,
+   "row": 3,
+   "gate": "left"
+  },
+  "Q20": {
+   "col": 9,
+   "row": 3,
+   "gate": "right"
+  },
+  "Q21": {
+   "col": 0,
+   "row": 0,
+   "gate": "right"
+  },
+  "Q22": {
+   "col": 0,
+   "row": 1,
+   "gate": "right"
+  },
+  "Q23": {
+   "col": 0,
+   "row": 2,
+   "gate": "right"
+  },
+  "Q24": {
+   "col": 0,
+   "row": 5,
+   "gate": "right"
+  },
+  "Q4": {
+   "col": 7,
+   "row": 2,
+   "gate": "right"
+  },
+  "Q5": {
+   "col": 3,
+   "row": 2,
+   "gate": "left"
+  },
+  "Q8": {
+   "col": 4,
+   "row": 1,
+   "gate": "right"
+  },
+  "Q9": {
+   "col": 6,
+   "row": 1,
+   "gate": "left"
+  },
+  "R0": {
+   "col": 3,
+   "row": 0
+  },
+  "R1": {
+   "col": 7,
+   "row": 0
+  },
+  "R2": {
+   "col": 9,
+   "row": 4
+  },
+  "R3": {
+   "col": 1,
+   "row": 4
+  },
+  "R4": {
+   "col": 0,
+   "row": 3
+  },
+  "R5": {
+   "col": 0,
+   "row": 4
+  }
+ },
+ "labels": [
+  "net26",
+  "net32",
+  "net39",
+  "net11",
+  "VIN4"
+ ],
+ "ports": {
+  "VIN1": "left",
+  "VIN2": "right",
+  "VIN3": "auto",
+  "VIN4": "auto",
+  "LOGICQ2": "left",
+  "LOGICQ1": "right"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VIN2": "in",
+  "VIN3": "in",
+  "VIN4": "in",
+  "LOGICQ1": "out",
+  "LOGICQ2": "out"
+ },
+ "groups": [
+  {
+   "name": "bias stack",
+   "devices": [
+    "Q21",
+    "Q22",
+    "Q23",
+    "R4",
+    "R5",
+    "Q24"
+   ]
+  },
+  {
+   "name": "ECL core",
+   "devices": [
+    "R0",
+    "R1",
+    "Q8",
+    "Q9",
+    "Q5",
+    "Q10",
+    "Q11",
+    "Q4",
+    "Q16",
+    "Q17",
+    "Q18"
+   ]
+  },
+  {
+   "name": "output followers",
+   "devices": [
+    "Q0",
+    "Q1"
+   ]
+  },
+  {
+   "name": "input level shifters",
+   "devices": [
+    "Q12",
+    "Q14",
+    "Q19",
+    "R3",
+    "Q13",
+    "Q15",
+    "Q20",
+    "R2"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "R0",
+   "R1"
+  ],
+  [
+   "Q8",
+   "Q9"
+  ],
+  [
+   "Q5",
+   "Q4"
+  ],
+  [
+   "Q10",
+   "Q11"
+  ],
+  [
+   "Q16",
+   "Q17"
+  ],
+  [
+   "Q1",
+   "Q0"
+  ],
+  [
+   "Q12",
+   "Q13"
+  ],
+  [
+   "Q14",
+   "Q15"
+  ],
+  [
+   "Q19",
+   "Q20"
+  ],
+  [
+   "R3",
+   "R2"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "The ECL core is mirrored about column 5. The loads sit on top, then the regenerative pair Q8/Q9 (gates inward, crossing on the axis), the VIN4/VIN3 switches, the bottom pair Q16/Q17, and the tail Q18 on the axis at the bottom. The emitter followers sit outboard at row 1, and the level-shifter columns sit on the outer edges, with VIN1 on the left and VIN2 on the right. The bias stack is one vertical column at the far left, and its far-travelling outputs (net26, net32, net39) are drawn as labels. Q24 shares the bottom row with Q18."
+}

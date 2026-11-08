@@ -1,0 +1,52 @@
+{
+ "devices": {
+  "M1": {
+   "col": 0,
+   "row": 0,
+   "gate": "left"
+  },
+  "M2": {
+   "col": 0,
+   "row": 1,
+   "gate": "left"
+  },
+  "RL": {
+   "col": 1,
+   "row": 1
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VIN": "left",
+  "VB": "left",
+  "VOUT": "right"
+ },
+ "port_dirs": {
+  "VIN": "in",
+  "VB": "in",
+  "VOUT": "out"
+ },
+ "groups": [
+  {
+   "name": "follower",
+   "devices": [
+    "M1"
+   ]
+  },
+  {
+   "name": "current_sink",
+   "devices": [
+    "M2"
+   ]
+  },
+  {
+   "name": "load",
+   "devices": [
+    "RL"
+   ]
+  }
+ ],
+ "pairs": [],
+ "spacing": "compact",
+ "notes": "The source follower M1 is at the top of column 0 and the current sink M2 is directly below it, so current flows down one column. Both gates face left, and the VIN and VB ports enter from the left edge. The VOUT node runs right from the M1 source / M2 drain junction to RL, which hangs vertically to ground in column 1 on the same row as M2, and on to the VOUT port at the right edge."
+}

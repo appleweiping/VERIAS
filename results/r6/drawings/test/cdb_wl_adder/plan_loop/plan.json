@@ -1,0 +1,94 @@
+{
+ "devices": {
+  "C0": {
+   "col": 1,
+   "row": 2,
+   "orient": "h"
+  },
+  "C1": {
+   "col": 1,
+   "row": 1,
+   "orient": "h"
+  },
+  "MN0": {
+   "col": 3,
+   "row": 2,
+   "gate": "left"
+  },
+  "MN1": {
+   "col": 3,
+   "row": 3,
+   "gate": "left"
+  },
+  "MP0": {
+   "col": 3,
+   "row": 1,
+   "gate": "left"
+  },
+  "MP1": {
+   "col": 3,
+   "row": 0,
+   "gate": "left"
+  },
+  "R0": {
+   "col": 2,
+   "row": 3,
+   "up": "n1"
+  },
+  "R1": {
+   "col": 2,
+   "row": 0
+  },
+  "R2": {
+   "col": 4,
+   "row": 1
+  }
+ },
+ "labels": [],
+ "ports": {
+  "vin": "left",
+  "vout": "right",
+  "vbn": "left",
+  "vbp": "left"
+ },
+ "port_dirs": {
+  "vin": "in",
+  "vout": "out",
+  "vbn": "in",
+  "vbp": "in"
+ },
+ "groups": [
+  {
+   "name": "nmos_input_coupling",
+   "devices": [
+    "C0",
+    "R0"
+   ]
+  },
+  {
+   "name": "pmos_input_coupling",
+   "devices": [
+    "C1",
+    "R1"
+   ]
+  },
+  {
+   "name": "output_stack",
+   "devices": [
+    "MP1",
+    "MP0",
+    "MN0",
+    "MN1"
+   ]
+  },
+  {
+   "name": "load",
+   "devices": [
+    "R2"
+   ]
+  }
+ ],
+ "pairs": [],
+ "spacing": "normal",
+ "notes": "One vertical current stack sits in column 3: MP1 at the top, then MP0, MN0 and MN1, with all gates facing left toward the input network. The PMOS coupling cap C1 (horizontal, row 1) and the bias resistor R1 (above it, from vbp) drive gate node n3 at the PMOS height. The NMOS coupling cap C0 (horizontal, row 2) and R0 (below it, vbn at the bottom) drive n1 at the NMOS height. vin enters at the left and joins both caps. The load R2 hangs from vps beside the stack in column 4 and lands on vout, and vout leaves at the right."
+}

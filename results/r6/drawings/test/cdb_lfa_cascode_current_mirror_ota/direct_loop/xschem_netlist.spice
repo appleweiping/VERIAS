@@ -1,0 +1,28 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_cascode_current_mirror_ota/direct_loop/work/cdb_lfa_cascode_current_mirror_ota.sch
+.subckt cdb_lfa_cascode_current_mirror_ota vinn vinp voutp net17 vbiasn vbiasp
+*.PININFO vinn:B vinp:B voutp:B net17:B vbiasn:B vbiasp:B
+m20 net11 net8 vdd! vdd! pmos w=27e-9 l=20e-9 nfin=10
+m22 vbiasnd vbiasp net11 net11 pmos w=27e-9 l=20e-9 nfin=120
+m24 vbiasnd vbiasn net10 0 nmos w=27e-9 l=20e-9 nfin=24
+m11 net10 vbiasnd 0 0 nmos w=27e-9 l=20e-9 nfin=30
+m21 net9 net8 vdd! vdd! pmos w=27e-9 l=20e-9 nfin=5
+m26 net8 vbiasp net9 net9 pmos w=27e-9 l=20e-9 nfin=60
+m17 net8 vinn net5 0 nmos w=27e-9 l=20e-9 nfin=30
+m16 net5 net17 0 0 nmos w=27e-9 l=20e-9 nfin=15
+m19 net7 net6 vdd! vdd! pmos w=27e-9 l=20e-9 nfin=5
+m27 net6 vbiasp net7 net7 pmos w=27e-9 l=20e-9 nfin=60
+m15 net6 vinp net5 0 nmos w=27e-9 l=20e-9 nfin=30
+m18 net4 net6 vdd! vdd! pmos w=27e-9 l=20e-9 nfin=10
+m23 voutp vbiasp net4 net4 pmos w=27e-9 l=20e-9 nfin=120
+m25 voutp vbiasn net3 0 nmos w=27e-9 l=20e-9 nfin=24
+m10 net3 vbiasnd 0 0 nmos w=27e-9 l=20e-9 nfin=30
+m1pup net2 net2 vdd! vdd! pmos w=270e-9 l=20e-9 nfin=5
+m1pdown vbiasp vbiasp net2 net2 pmos w=270e-9 l=20e-9 nfin=5
+m14 net17 net17 0 0 nmos w=27e-9 l=20e-9 nfin=15
+m1nup vbiasn vbiasn net1 0 nmos w=270e-9 l=20e-9 nfin=3
+m1ndown net1 net1 0 0 nmos w=270e-9 l=20e-9 nfin=5
+**** begin user architecture code
+.global vdd!
+**** end user architecture code
+.ends
+.end

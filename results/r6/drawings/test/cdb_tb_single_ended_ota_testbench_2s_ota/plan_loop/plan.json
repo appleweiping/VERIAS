@@ -1,0 +1,111 @@
+{
+ "devices": {
+  "c0": {
+   "col": 5,
+   "row": 1,
+   "orient": "h"
+  },
+  "m0": {
+   "col": 1,
+   "row": 1,
+   "gate": "left"
+  },
+  "m1": {
+   "col": 3,
+   "row": 1,
+   "gate": "right"
+  },
+  "m2": {
+   "col": 1,
+   "row": 0,
+   "gate": "right"
+  },
+  "m3": {
+   "col": 3,
+   "row": 0,
+   "gate": "left"
+  },
+  "m4": {
+   "col": 0,
+   "row": 2,
+   "gate": "right"
+  },
+  "m5": {
+   "col": 2,
+   "row": 2,
+   "gate": "left"
+  },
+  "m6": {
+   "col": 7,
+   "row": 2,
+   "gate": "left"
+  },
+  "m7": {
+   "col": 7,
+   "row": 0,
+   "gate": "left"
+  },
+  "r0": {
+   "col": 6,
+   "row": 1,
+   "orient": "h"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "vn": "left",
+  "vp": "auto",
+  "ibias": "left",
+  "vout": "right"
+ },
+ "port_dirs": {
+  "vn": "in",
+  "vp": "in",
+  "ibias": "in",
+  "vout": "out"
+ },
+ "groups": [
+  {
+   "name": "bias_reference",
+   "devices": [
+    "m4"
+   ]
+  },
+  {
+   "name": "first_stage",
+   "devices": [
+    "m0",
+    "m1",
+    "m2",
+    "m3",
+    "m5"
+   ]
+  },
+  {
+   "name": "miller_comp",
+   "devices": [
+    "c0",
+    "r0"
+   ]
+  },
+  {
+   "name": "second_stage",
+   "devices": [
+    "m7",
+    "m6"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "m0",
+   "m1"
+  ],
+  [
+   "m2",
+   "m3"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "Same structure as before. m4 is the bias reference at the bottom left. The first stage is symmetric about column 2: m2/m3 form the PMOS mirror in row 0, m0/m1 the input pair in row 1 with gates facing outward, and m5 the tail in row 2 on the axis. The c0/r0 compensation lies horizontally between net3 and vout. The second stage is m7 over m6 in column 7. The only change: ibias is now a real wire instead of labels. That gives a horizontal gate line from m4 through m5 to m6, as a current mirror is normally drawn, and it removes the label text that overlapped m5 and m6."
+}

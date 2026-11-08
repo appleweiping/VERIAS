@@ -1,0 +1,176 @@
+{
+ "cell": "Comp",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "Comp",
+ "issues": [],
+ "labels": [
+  "CLK",
+  "GND",
+  "OUT",
+  "OUTP",
+  "Q",
+  "QB",
+  "VDD",
+  "VINN",
+  "VINP",
+  "net020",
+  "net021",
+  "net023"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "M0": "M0",
+   "M1": "M1",
+   "M10": "M10",
+   "M11": "M11",
+   "M12": "M12",
+   "M2": "M2",
+   "M3": "M3",
+   "M4": "M4",
+   "M6": "M6",
+   "M7": "M7",
+   "M8": "M8",
+   "M9": "M9",
+   "XI0": "XI0",
+   "XI1": "XI1"
+  },
+  "net": {
+   "0": "GND",
+   "CLK": "CLK",
+   "OUT": "OUT",
+   "OUTP": "OUTP",
+   "Q": "Q",
+   "QB": "QB",
+   "VDD": "VDD",
+   "VINN": "VINN",
+   "VINP": "VINP",
+   "net020": "net020",
+   "net021": "net021",
+   "net023": "net023"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "M0": {
+   "b": "VDD",
+   "d": "net020",
+   "g": "VINP",
+   "s": "net023"
+  },
+  "M1": {
+   "b": "VDD",
+   "d": "net021",
+   "g": "VINN",
+   "s": "net023"
+  },
+  "M10": {
+   "b": "0",
+   "d": "net020",
+   "g": "CLK",
+   "s": "net021"
+  },
+  "M11": {
+   "b": "0",
+   "d": "net020",
+   "g": "CLK",
+   "s": "0"
+  },
+  "M12": {
+   "b": "0",
+   "d": "net021",
+   "g": "CLK",
+   "s": "0"
+  },
+  "M2": {
+   "b": "VDD",
+   "d": "OUT",
+   "g": "OUTP",
+   "s": "net021"
+  },
+  "M3": {
+   "b": "VDD",
+   "d": "net023",
+   "g": "CLK",
+   "s": "VDD"
+  },
+  "M4": {
+   "b": "VDD",
+   "d": "OUTP",
+   "g": "OUT",
+   "s": "net020"
+  },
+  "M6": {
+   "b": "0",
+   "d": "OUT",
+   "g": "OUTP",
+   "s": "0"
+  },
+  "M7": {
+   "b": "0",
+   "d": "OUTP",
+   "g": "OUT",
+   "s": "0"
+  },
+  "M8": {
+   "b": "0",
+   "d": "OUTP",
+   "g": "CLK",
+   "s": "0"
+  },
+  "M9": {
+   "b": "0",
+   "d": "OUT",
+   "g": "CLK",
+   "s": "0"
+  },
+  "XI0": {
+   "0": "0",
+   "VDD": "VDD",
+   "VIN1": "OUTP",
+   "VIN2": "QB",
+   "VOUT": "Q"
+  },
+  "XI1": {
+   "0": "0",
+   "VDD": "VDD",
+   "VIN1": "OUT",
+   "VIN2": "Q",
+   "VOUT": "QB"
+  }
+ },
+ "ports": [
+  {
+   "dir": null,
+   "name": "VDD"
+  },
+  {
+   "dir": null,
+   "name": "0"
+  },
+  {
+   "dir": null,
+   "name": "CLK"
+  },
+  {
+   "dir": null,
+   "name": "VINP"
+  },
+  {
+   "dir": null,
+   "name": "VINN"
+  },
+  {
+   "dir": null,
+   "name": "Q"
+  },
+  {
+   "dir": null,
+   "name": "QB"
+  }
+ ],
+ "source_sha256": null,
+ "style": "house"
+}

@@ -1,0 +1,139 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 15.019,
+ "sha256": "c0b486727447be46a6c1f12c9b598c5ef6bcb4c045b147df8dcf304bc2ee05ff",
+ "metrics": {
+  "n_devices": 36,
+  "errors": 0,
+  "warnings": 6,
+  "crossings": 1,
+  "bends": 39,
+  "wirelength": 15110,
+  "width": 1120,
+  "height": 2220,
+  "aspect": 1.98,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 154,
+  "by_rule": {
+   "R1": 0,
+   "R2": 2,
+   "R3": 3,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 1,
+   "R8": 0
+  },
+  "score": 15.019
+ },
+ "lvs": "OK: name-bound exact (36 devices, 108 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 1.87,
+ "error": "",
+ "sch": "runs/r6_final/cdb_lfa_telescopic_ota_stacked_single_ended/rules/steps/000_rules/cdb_lfa_telescopic_ota_stacked_single_ended.sch",
+ "png": "runs/r6_final/cdb_lfa_telescopic_ota_stacked_single_ended/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_telescopic_ota_stacked_single_ended/rules/work/cdb_lfa_telescopic_ota_stacked_single_ended.sch",
+  "sch_sha256": "c0b486727447be46a6c1f12c9b598c5ef6bcb4c045b147df8dcf304bc2ee05ff",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 36,
+   "params_checked": 108,
+   "params_text": 108,
+   "n_nets": 35,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_telescopic_ota_stacked_single_ended/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (36 devices, 108 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m7",
+    "n14"
+   ],
+   "msg": "text 'vout' of n14 overlaps the symbol of m7"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "1 wire crossing(s) at (920,330)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "d1"
+   ],
+   "msg": "port d1 terminal sits inside the drawing at (360,1030); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "vout"
+   ],
+   "msg": "port vout terminal sits inside the drawing at (1120,1360); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m1",
+    "m2",
+    "m8",
+    "m9"
+   ],
+   "msg": "pairs m1/m2 and m8/m9 share nets but their symmetry axes differ (x=840 vs 920): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m1s",
+    "m2s",
+    "m8",
+    "m9"
+   ],
+   "msg": "pairs m1s/m2s and m8/m9 share nets but their symmetry axes differ (x=840 vs 920): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m6",
+    "m7",
+    "m8",
+    "m9"
+   ],
+   "msg": "pairs m6/m7 and m8/m9 share nets but their symmetry axes differ (x=840 vs 920): one differential core should have one axis"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "sparse drawing: 69k units^2 per device"
+  }
+ ]
+}

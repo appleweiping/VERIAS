@@ -1,0 +1,40 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/ag_1135/plan_loop/work/ag_1135.sch
+.subckt ag_1135 VDD VSS VB1
+*.PININFO VDD:B VSS:B VB1:I
+R7 VSS net13 resistor
+C0 VSS net3 capacitor
+L0 VSS net3 inductor
+R0 VSS net4 resistor
+R1 VSS net4 resistor
+L1 VSS net2 inductor
+C1 VSS net2 capacitor
+R5 VSS net15 resistor
+R8 net13 net10 resistor
+L2 net3 net4 inductor
+L3 net4 net2 inductor
+R6 net15 net19 resistor
+R9 net10 VDD resistor
+Q0 net3 net13 net21 0 npn
+Q1 net2 net13 net20 0 npn
+D0 net19 net18 diode
+Q2 net21 net9 net11 0 npn
+Q3 net20 net8 net12 0 npn
+D1 net18 VDD diode
+R10 VSS VB1 resistor
+L4 net9 net15 inductor
+L6 net11 net7 inductor
+L7 net12 net6 inductor
+L5 net15 net8 inductor
+R11 VB1 net14 resistor
+C2 net14 net7 capacitor
+L8 net7 net5 inductor
+L9 net5 net6 inductor
+C3 net14 net6 capacitor
+R4 VSS net1 resistor
+R12 net14 VDD resistor
+Q4 net5 net1 net16 0 npn
+Q5 net1 net1 net17 0 npn
+R2 net16 VDD resistor
+R3 net17 VDD resistor
+.ends
+.end

@@ -253,7 +253,7 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
     from .prompts import plan_request, review_request, system_prompt
     from .session import Session
     a = ARMS[arm] if isinstance(arm, str) else arm
-    if (a.start == "model" or a.reviewer == "model") and client is None:
+    if (a.start in ("model", "direct") or a.reviewer == "model") and client is None:
         raise ValueError(f"arm {a.name} needs a model client")
     s = Session(deck, out_dir, cid, a.name, seed=seed, engine=engine, workdir=workdir, c_ref=c_ref, cell=cell)
     sysp = system_prompt(rules=a.rules, tcl=a.tcl)

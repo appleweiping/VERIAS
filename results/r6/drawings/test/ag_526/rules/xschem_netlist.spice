@@ -1,0 +1,14 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/ag_526/rules/work/ag_526.sch
+.subckt ag_526 VDD VSS IB1 IB2
+*.PININFO VDD:B VSS:B IB1:B IB2:B
+M0 VDD net013 IB2 VSS nmos4
+R1 VDD net1 resistor
+M3 VDD net08 IB1 VSS nmos4
+C5 IB2 net013 capacitor
+L1 net1 net08 inductor
+C4 net08 IB1 capacitor
+C3 IB2 VSS capacitor
+L3 net013 net1 inductor
+C2 IB1 VSS capacitor
+.ends
+.end

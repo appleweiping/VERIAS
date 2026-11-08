@@ -1,0 +1,12 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/ag_391/rules/work/ag_391.sch
+.subckt ag_391 VDD VSS VIN1 VIN2 VB1
+*.PININFO VDD:B VSS:B VIN1:B VIN2:B VB1:B
+C0 VOUT1 net013 capacitor
+C1 net013 VOUT2 capacitor
+M8 VOUT1 VB1 VDD VDD pmos4
+M9 VOUT2 VB1 VDD VDD pmos4
+M3 VOUT1 VIN1 net012 VSS nmos4
+M5 VOUT2 VIN2 net012 VSS nmos4
+M0 net012 net013 VSS VSS nmos4
+.ends
+.end

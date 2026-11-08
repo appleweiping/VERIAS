@@ -1,0 +1,59 @@
+{
+ "devices": {
+  "Q0": {
+   "col": 1,
+   "row": 0,
+   "gate": "left"
+  },
+  "Q1": {
+   "col": 0,
+   "row": 0,
+   "gate": "right"
+  },
+  "R0": {
+   "col": 0,
+   "row": 1
+  },
+  "R1": {
+   "col": 1,
+   "row": 1
+  }
+ },
+ "labels": [],
+ "ports": {
+  "IB1": "left",
+  "IOUT1": "right"
+ },
+ "port_dirs": {
+  "IB1": "in",
+  "IOUT1": "out"
+ },
+ "groups": [
+  {
+   "name": "mirror_reference",
+   "devices": [
+    "Q1",
+    "R0"
+   ]
+  },
+  {
+   "name": "mirror_output",
+   "devices": [
+    "Q0",
+    "R1"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "Q1",
+   "Q0"
+  ],
+  [
+   "R0",
+   "R1"
+  ]
+ ],
+ "spacing": "compact",
+ "notes": "This is the classic mirror drawing. The diode-connected reference Q1 is on the left and the output Q0 on the right, in the same row, with their bases facing each other so one short horizontal base wire joins them. Each emitter resistor sits directly below its transistor, so each branch is one vertical column ending on a VSS rail glyph. IB1 enters from the left at Q1's collector, which ties to the base bar at its left end, not in the middle of the bar. IOUT1 leaves on the right from Q0's collector."
+}

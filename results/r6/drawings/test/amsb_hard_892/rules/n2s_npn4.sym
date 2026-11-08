@@ -1,0 +1,24 @@
+v {xschem version=3.4.4 file_version=1.2}
+G {}
+K {type=npn
+format="@name @pinlist @model"
+template="name=X1 n2s_t1=\"\" n2s_t2=\"\" n2s_t3=\"\""}
+V {}
+S {}
+E {}
+L 4 0 30 18 30 {}
+L 4 18 14 18 46 {}
+L 4 18 24 40 10 {}
+L 4 40 10 40 0 {}
+L 4 18 36 40 50 {}
+L 4 40 50 40 60 {}
+P 4 4 38 49 29 47 33 41 38 49 {fill=true}
+L 4 20 48 20 60 {}
+B 5 -2.5 27.5 2.5 32.5 {name=b dir=inout}
+B 5 37.5 -2.5 42.5 2.5 {name=c dir=inout}
+B 5 37.5 57.5 42.5 62.5 {name=e dir=inout}
+B 5 17.5 57.5 22.5 62.5 {name=s dir=inout}
+T {@name} 43 35 0 0 0.26 0.26 {}
+T {@n2s_t1} 43 48 0 0 0.24 0.24 {}
+T {@n2s_t2} 43 61 0 0 0.24 0.24 {}
+T {@n2s_t3} 43 74 0 0 0.24 0.24 {}

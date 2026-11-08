@@ -1,0 +1,112 @@
+{
+ "devices": {
+  "MN1": {
+   "col": 0,
+   "row": 1,
+   "gate": "right"
+  },
+  "MN2": {
+   "col": 6,
+   "row": 1,
+   "gate": "left"
+  },
+  "MN3": {
+   "col": 2,
+   "row": 2,
+   "gate": "left"
+  },
+  "MN4": {
+   "col": 4,
+   "row": 2,
+   "gate": "right"
+  },
+  "MN5": {
+   "col": 3,
+   "row": 3,
+   "gate": "right"
+  },
+  "MP1": {
+   "col": 5,
+   "row": 0,
+   "gate": "right"
+  },
+  "MP2": {
+   "col": 2,
+   "row": 1,
+   "gate": "left"
+  },
+  "MP3": {
+   "col": 4,
+   "row": 1,
+   "gate": "right"
+  },
+  "xI2": {
+   "col": 3,
+   "row": 0
+  }
+ },
+ "labels": [
+  "clk",
+  "clkb"
+ ],
+ "ports": {
+  "in1": "left",
+  "in2": "right",
+  "out1": "left",
+  "out2": "right",
+  "clk": "auto",
+  "clkb": "auto",
+  "vps": "auto"
+ },
+ "port_dirs": {
+  "in1": "in",
+  "in2": "in",
+  "clk": "in",
+  "clkb": "in",
+  "out1": "out",
+  "out2": "out",
+  "vps": "inout"
+ },
+ "groups": [
+  {
+   "name": "preamp",
+   "devices": [
+    "MP2",
+    "MP3",
+    "MN3",
+    "MN4",
+    "MN5"
+   ]
+  },
+  {
+   "name": "coupling",
+   "devices": [
+    "MN1",
+    "MN2"
+   ]
+  },
+  {
+   "name": "latch",
+   "devices": [
+    "xI2",
+    "MP1"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "MP2",
+   "MP3"
+  ],
+  [
+   "MN3",
+   "MN4"
+  ],
+  [
+   "MN1",
+   "MN2"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "The structure is unchanged. The first stage is centred on column 3: the clocked pair MP2/MP3 is in row 1, the input pair MN3/MN4 is in row 2 with gates facing outward, and the tail MN5 is on the axis. The coupling devices MN1/MN2 are at the outer columns, with out1 on the left and out2 on the right. The latch block xI2 is on the axis at the top. The only change is that MP1 (the clkb header feeding xI2's vps pin) moves one column right, into the free column 5. That gives the clkb label free space on its right. The vps source wire can drop straight down to the MP2/MP3 source bar instead of looping around MP1, and the vps port glyph goes beside its own net."
+}

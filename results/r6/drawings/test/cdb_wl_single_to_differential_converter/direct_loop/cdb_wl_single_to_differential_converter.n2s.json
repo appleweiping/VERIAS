@@ -1,0 +1,98 @@
+{
+ "cell": "cdb_wl_single_to_differential_converter",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "cell_c96c6d5b",
+ "issues": [],
+ "labels": [
+  "n1",
+  "n2",
+  "vb",
+  "vd",
+  "vgnd",
+  "vin",
+  "vps",
+  "vs"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "C0": "C0",
+   "MN0": "MN0",
+   "MN1": "MN1",
+   "R0": "R0",
+   "R1": "R1",
+   "R2": "R2"
+  },
+  "net": {
+   "n1": "n1",
+   "n2": "n2",
+   "vb": "vb",
+   "vd": "vd",
+   "vgnd": "vgnd",
+   "vin": "vin",
+   "vps": "vps",
+   "vs": "vs"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "C0": {
+   "n": "n1",
+   "p": "vin"
+  },
+  "MN0": {
+   "b": "vgnd",
+   "d": "vd",
+   "g": "n1",
+   "s": "n2"
+  },
+  "MN1": {
+   "b": "vgnd",
+   "d": "n2",
+   "g": "n1",
+   "s": "vs"
+  },
+  "R0": {
+   "n": "n1",
+   "p": "vb"
+  },
+  "R1": {
+   "n": "vd",
+   "p": "vps"
+  },
+  "R2": {
+   "n": "vgnd",
+   "p": "vs"
+  }
+ },
+ "ports": [
+  {
+   "dir": null,
+   "name": "vin"
+  },
+  {
+   "dir": null,
+   "name": "vb"
+  },
+  {
+   "dir": null,
+   "name": "vd"
+  },
+  {
+   "dir": null,
+   "name": "vs"
+  },
+  {
+   "dir": null,
+   "name": "vps"
+  },
+  {
+   "dir": null,
+   "name": "vgnd"
+  }
+ ],
+ "source_sha256": null,
+ "style": "house"
+}

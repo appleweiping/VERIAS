@@ -1,0 +1,15 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/ag_142/direct_loop/work/ag_142.sch
+.subckt ag_142 VDD VSS VIN1 VIN2 VOUT1 VOUT2 VB1 VB2
+*.PININFO VDD:B VSS:B VIN1:B VIN2:B VOUT1:B VOUT2:B VB1:B VB2:B
+R2 VDD VOUT2 resistor
+R0 VDD net4 resistor
+R1 VDD net3 resistor
+R3 VDD VOUT1 resistor
+M5 VOUT2 net4 net1 VSS nmos4
+M4 VOUT1 net3 net1 VSS nmos4
+M0 net4 VIN1 net2 VSS nmos4
+M1 net3 VIN2 net2 VSS nmos4
+M2 net2 VB1 VSS VSS nmos4
+M3 net1 VB2 VSS VSS nmos4
+.ends
+.end

@@ -1,0 +1,145 @@
+{
+ "devices": {
+  "c1": {
+   "col": 5,
+   "row": 2
+  },
+  "i5": {
+   "col": 0,
+   "row": 3
+  },
+  "m0": {
+   "col": 2,
+   "row": 2,
+   "gate": "left"
+  },
+  "m0s": {
+   "col": 2,
+   "row": 3,
+   "gate": "left"
+  },
+  "m1": {
+   "col": 2,
+   "row": 1,
+   "gate": "right"
+  },
+  "m1s": {
+   "col": 2,
+   "row": 0,
+   "gate": "right"
+  },
+  "m2": {
+   "col": 4,
+   "row": 1,
+   "gate": "left"
+  },
+  "m2s": {
+   "col": 4,
+   "row": 0,
+   "gate": "left"
+  },
+  "m3": {
+   "col": 4,
+   "row": 2,
+   "gate": "right"
+  },
+  "m3s": {
+   "col": 4,
+   "row": 3,
+   "gate": "right"
+  },
+  "m4": {
+   "col": 3,
+   "row": 4,
+   "gate": "left"
+  },
+  "m4s": {
+   "col": 3,
+   "row": 5,
+   "gate": "left"
+  },
+  "m5": {
+   "col": 0,
+   "row": 4,
+   "gate": "right"
+  },
+  "m5s": {
+   "col": 0,
+   "row": 5,
+   "gate": "right"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "net17": "left",
+  "net15": "right",
+  "vout": "right"
+ },
+ "port_dirs": {
+  "net17": "in",
+  "net15": "in",
+  "vout": "out",
+  "vdd": "inout"
+ },
+ "groups": [
+  {
+   "name": "bias_reference",
+   "devices": [
+    "i5",
+    "m5",
+    "m5s"
+   ]
+  },
+  {
+   "name": "tail",
+   "devices": [
+    "m4",
+    "m4s"
+   ]
+  },
+  {
+   "name": "input_pair",
+   "devices": [
+    "m0",
+    "m0s",
+    "m3",
+    "m3s"
+   ]
+  },
+  {
+   "name": "load_mirror",
+   "devices": [
+    "m1",
+    "m1s",
+    "m2",
+    "m2s"
+   ]
+  },
+  {
+   "name": "load_cap",
+   "devices": [
+    "c1"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "m0",
+   "m3"
+  ],
+  [
+   "m0s",
+   "m3s"
+  ],
+  [
+   "m1",
+   "m2"
+  ],
+  [
+   "m1s",
+   "m2s"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "The structure is unchanged. Two stacked branches sit in columns 2 and 4, mirrored about the axis at column 3. The PMOS cascoded mirror is in rows 0-1, with gates facing inward on the net8 bar. The stacked input pair is in rows 2-3, with gates facing outward: net17 enters from the left and net15 from the right. The tail m4/m4s is on the axis in rows 4-5. The bias branch i5/m5/m5s is in column 0, level with the tail. The only change is that the load capacitor c1 moves from column 6, row 1 to column 5, row 2. It now hangs from vout at the output-node height, just right of m3, so vout runs straight from the m2/m3 drain node past c1 to the right-edge pin. c1's ground is at the bottom, above the net15 input wire."
+}

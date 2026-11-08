@@ -1,0 +1,103 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 9.072,
+ "sha256": "7f9b48e987ed3cf7328ad8cc48fe0a4c5a0cc74fc5229f5059d149c811207cf9",
+ "metrics": {
+  "n_devices": 11,
+  "errors": 0,
+  "warnings": 4,
+  "crossings": 0,
+  "bends": 21,
+  "wirelength": 2640,
+  "width": 590,
+  "height": 410,
+  "aspect": 1.44,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 55,
+  "by_rule": {
+   "R1": 0,
+   "R2": 1,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 3,
+   "R8": 0
+  },
+  "score": 9.072
+ },
+ "lvs": "OK: name-bound exact (11 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.67,
+ "error": "",
+ "sch": "runs/r6_final/amsb_medium_344/rules/steps/000_rules/amsb_medium_344.sch",
+ "png": "runs/r6_final/amsb_medium_344/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/amsb_medium_344/rules/work/amsb_medium_344.sch",
+  "sch_sha256": "7f9b48e987ed3cf7328ad8cc48fe0a4c5a0cc74fc5229f5059d149c811207cf9",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 11,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 8,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/amsb_medium_344/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (11 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "CC"
+   ],
+   "msg": "text 'CC' of CC lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "mb1",
+    "n11"
+   ],
+   "msg": "text 'net02' of n11 overlaps the symbol of mb1"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "mb4",
+    "n12"
+   ],
+   "msg": "text 'net05' of n12 overlaps the symbol of mb4"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "VIN"
+   ],
+   "msg": "port VIN terminal sits inside the drawing at (370,250); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  }
+ ]
+}

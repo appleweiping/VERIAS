@@ -1,0 +1,149 @@
+{
+ "idx": 0,
+ "tag": "plan",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 20.697,
+ "sha256": "db9457da6b789484457d892ea0b92f0a3f1e1dd1441f1f41d57e09ece04a8ece",
+ "metrics": {
+  "n_devices": 20,
+  "errors": 0,
+  "warnings": 7,
+  "crossings": 2,
+  "bends": 45,
+  "wirelength": 7240,
+  "width": 1560,
+  "height": 600,
+  "aspect": 2.6,
+  "labels": 8,
+  "label_nets": [
+   "vbiasn",
+   "vbiasp"
+  ],
+  "wires": 115,
+  "by_rule": {
+   "R1": 0,
+   "R2": 1,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 6,
+   "R8": 0
+  },
+  "score": 20.697
+ },
+ "lvs": "OK: name-bound exact (20 devices, 60 parameters), Netgen MATCH vs original deck",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [
+   "vbiasnd"
+  ],
+  "port_side_mismatch": [],
+  "ports_not_drawn_as_terminal": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "honoured": false
+ },
+ "seconds": 2.26,
+ "error": "",
+ "sch": "runs/r6_final/cdb_lfa_cascode_current_mirror_ota/plan_loop/steps/000_plan/cdb_lfa_cascode_current_mirror_ota.sch",
+ "png": "runs/r6_final/cdb_lfa_cascode_current_mirror_ota/plan_loop/steps/000_plan/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_cascode_current_mirror_ota/plan_loop/work/cdb_lfa_cascode_current_mirror_ota.sch",
+  "sch_sha256": "db9457da6b789484457d892ea0b92f0a3f1e1dd1441f1f41d57e09ece04a8ece",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 20,
+   "params_checked": 60,
+   "params_text": 60,
+   "n_nets": 20,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_cascode_current_mirror_ota/plan_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (20 devices, 60 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "p19"
+   ],
+   "msg": "text 'vbiasp' of p19 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m1pdown"
+   ],
+   "msg": "text 'm1pdown' of m1pdown lies on 2 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m24",
+    "n17"
+   ],
+   "msg": "text 'vbiasn' of n17 overlaps the symbol of m24"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m22",
+    "n21"
+   ],
+   "msg": "text 'vbiasp' of n21 overlaps the symbol of m22"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m27",
+    "n23"
+   ],
+   "msg": "text 'vbiasp' of n23 overlaps the symbol of m27"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m1pup",
+    "n28"
+   ],
+   "msg": "text 'net8b' of n28 overlaps the symbol of m1pup"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "2 wire crossing(s) at (440,370), (1400,490)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "net17"
+   ],
+   "msg": "port net17 terminal sits inside the drawing at (840,570); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  }
+ ]
+}

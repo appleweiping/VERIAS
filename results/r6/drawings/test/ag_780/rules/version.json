@@ -1,0 +1,122 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 9.68,
+ "sha256": "00f3c295f352b9c5fe39626f4c61e6f17b459edbbcb321a6d4b489762458f9ae",
+ "metrics": {
+  "n_devices": 12,
+  "errors": 0,
+  "warnings": 4,
+  "crossings": 0,
+  "bends": 32,
+  "wirelength": 7470,
+  "width": 2230,
+  "height": 430,
+  "aspect": 5.19,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 70,
+  "by_rule": {
+   "R1": 2,
+   "R2": 1,
+   "R3": 1,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 9.68
+ },
+ "lvs": "OK: name-bound exact (12 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.87,
+ "error": "engine certificate failed for this draft",
+ "sch": "runs/r6_final/ag_780/rules/steps/000_rules/ag_780.sch",
+ "png": "runs/r6_final/ag_780/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/ag_780/rules/work/ag_780.sch",
+  "sch_sha256": "00f3c295f352b9c5fe39626f4c61e6f17b459edbbcb321a6d4b489762458f9ae",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 12,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 13,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/ag_780/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (12 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "Q0",
+    "Q2",
+    "R1",
+    "R2"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): Q2 -> R1 -> Q0 -> R2"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "Q1",
+    "Q3",
+    "R0",
+    "R2"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): Q3 -> R0 -> Q1 -> R2"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "IOUT2"
+   ],
+   "msg": "port IOUT2 terminal sits inside the drawing at (1960,140); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "q0",
+    "q1",
+    "q4",
+    "q5"
+   ],
+   "msg": "pairs q0/q1 and q4/q5 share nets but their symmetry axes differ (x=570 vs 2070): one differential core should have one axis"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "drawing aspect ratio 5.2:1 is unusually elongated"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "sparse drawing: 80k units^2 per device"
+  }
+ ]
+}

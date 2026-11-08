@@ -1,0 +1,100 @@
+{
+ "idx": 2,
+ "tag": "rev2",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 7.283,
+ "sha256": "b4f289e64e60ff41ede9632fa05cf454eed3380c89dd0e09d81aaf60f217f084",
+ "metrics": {
+  "n_devices": 18,
+  "errors": 0,
+  "warnings": 1,
+  "crossings": 2,
+  "bends": 27,
+  "wirelength": 8890,
+  "width": 1760,
+  "height": 1360,
+  "aspect": 1.29,
+  "labels": 6,
+  "label_nets": [
+   "vmirror"
+  ],
+  "wires": 81,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 1,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 7.283
+ },
+ "lvs": "OK: name-bound exact (18 devices, 50 parameters), Netgen MATCH vs original deck",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "port_side_mismatch": [],
+  "ports_not_drawn_as_terminal": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "honoured": true
+ },
+ "seconds": 1.66,
+ "error": "",
+ "sch": "runs/r6_final/cdb_wl_variable_gain_amplifier/plan_loop/steps/002_rev2/cdb_wl_variable_gain_amplifier.sch",
+ "png": "runs/r6_final/cdb_wl_variable_gain_amplifier/plan_loop/steps/002_rev2/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/cdb_wl_variable_gain_amplifier/plan_loop/work/cdb_wl_variable_gain_amplifier.sch",
+  "sch_sha256": "b4f289e64e60ff41ede9632fa05cf454eed3380c89dd0e09d81aaf60f217f084",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 18,
+   "params_checked": 50,
+   "params_text": 50,
+   "n_nets": 19,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/cdb_wl_variable_gain_amplifier/plan_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (18 devices, 50 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "2 wire crossing(s) at (440,330), (1720,370)"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "vmirror"
+   ],
+   "msg": "forward signal net vmirror is drawn with 6 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "sparse drawing: 133k units^2 per device"
+  }
+ ]
+}

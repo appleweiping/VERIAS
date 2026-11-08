@@ -1,0 +1,23 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/cdb_wl_variable_gain_amplifier/plan_loop/work/cdb_wl_variable_gain_amplifier.sch
+.subckt cdb_wl_variable_gain_amplifier vmirror s0 vin1 vin2 vout1 vout2 vps vgnd
+*.PININFO vmirror:I s0:I vin1:I vin2:I vout1:O vout2:O vps:B vgnd:B
+R1 vps vout1 resistor r=318
+R0 vps vout2 resistor r=318
+MN08 vout1 vin1 net4 vgnd nmos l=0.014u nfin=12 nf=3
+MN00 vout1 vin1 net9 vgnd nmos l=0.014u nfin=12 nf=3
+MN02 vout2 vin2 net7 vgnd nmos l=0.014u nfin=12 nf=3
+MN10 vout2 vin2 net3 vgnd nmos l=0.014u nfin=12 nf=3
+MN09 net4 vin1 n7 vgnd nmos l=0.014u nfin=12 nf=3
+MN01 net9 vin1 vcm vgnd nmos l=0.014u nfin=12 nf=3
+MN03 net7 vin2 vcm vgnd nmos l=0.014u nfin=12 nf=3
+MN11 net3 vin2 n7 vgnd nmos l=0.014u nfin=12 nf=3
+MN04 vcm vmirror net6 vgnd nmos l=0.014u nfin=12 nf=8
+MN05 net6 vmirror vgnd vgnd nmos l=0.014u nfin=12 nf=8
+MN12 n7 s0 net2 vgnd nmos l=0.014u nfin=12 nf=3
+MN13 net2 s0 net1 vgnd nmos l=0.014u nfin=12 nf=3
+MN06 vmirror vmirror net5 vgnd nmos l=0.014u nfin=12 nf=8
+MN14 net1 vmirror net8 vgnd nmos l=0.014u nfin=12 nf=8
+MN07 net5 vmirror vgnd vgnd nmos l=0.014u nfin=12 nf=8
+MN15 net8 vmirror vgnd vgnd nmos l=0.014u nfin=12 nf=8
+.ends
+.end

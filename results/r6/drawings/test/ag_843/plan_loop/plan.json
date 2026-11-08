@@ -1,0 +1,48 @@
+{
+ "devices": {
+  "M0": {
+   "col": 1,
+   "row": 0,
+   "gate": "left"
+  },
+  "M1": {
+   "col": 0,
+   "row": 0,
+   "gate": "right"
+  },
+  "M2": {
+   "col": 1,
+   "row": 1,
+   "gate": "left"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VIN1": "left",
+  "VOUT1": "right",
+  "IREF1": "left"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VOUT1": "out",
+  "IREF1": "in"
+ },
+ "groups": [
+  {
+   "name": "pmos_current_mirror",
+   "devices": [
+    "M1",
+    "M0"
+   ]
+  },
+  {
+   "name": "common_source_branch",
+   "devices": [
+    "M2"
+   ]
+  }
+ ],
+ "pairs": [],
+ "spacing": "compact",
+ "notes": "The PMOS mirror sits in row 0. Reference diode M1 is at the outer left end, and its gate faces right so one short horizontal wire joins it to M0's gate. The signal branch is one vertical column (col 1): load M0 on top, input M2 below it, so current flows down. VIN1 enters from the left edge through the empty slot below M1 and reaches M2's gate. VOUT1 is taken from the M0/M2 drain node out to the right edge. The IREF1 pin is on the left edge, attached at M1's drain/gate node at the left end of the gate bar."
+}

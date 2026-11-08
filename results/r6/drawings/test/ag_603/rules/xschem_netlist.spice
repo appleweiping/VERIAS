@@ -1,0 +1,15 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/ag_603/rules/work/ag_603.sch
+.subckt ag_603 VDD VSS IB1 IB2 VCONT1 VCONT2 VCONT3 VCONT4
+*.PININFO VDD:B VSS:B IB1:B IB2:B VCONT1:B VCONT2:B VCONT3:B VCONT4:B
+M1 net1 net10 VDD VDD pmos4
+C0 VDD IB2 capacitor
+M0 IB2 IB2 VDD VDD pmos4
+M2 net10 VCONT2 VDD VDD pmos4
+M6 IB1 VCONT3 net12 VSS nmos4
+C1 IB1 VSS capacitor
+M3 net10 VCONT1 IB2 VDD pmos4
+M5 net1 net12 VSS VSS nmos4
+M7 net12 VCONT4 VSS VSS nmos4
+M4 IB1 IB1 VSS VSS nmos4
+.ends
+.end

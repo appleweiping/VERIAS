@@ -1,0 +1,80 @@
+{
+ "devices": {
+  "M0": {
+   "col": 2,
+   "row": 1,
+   "gate": "right"
+  },
+  "M1": {
+   "col": 1,
+   "row": 1,
+   "gate": "left"
+  },
+  "M2": {
+   "col": 5,
+   "row": 1,
+   "gate": "right"
+  },
+  "M3": {
+   "col": 4,
+   "row": 1,
+   "gate": "left"
+  },
+  "XI0": {
+   "col": 0,
+   "row": 0
+  }
+ },
+ "labels": [
+  "VCONT1",
+  "net7"
+ ],
+ "ports": {
+  "VCONT1": "left",
+  "VCLK1": "left",
+  "VCLK2": "right",
+  "VCLK3": "auto",
+  "VCLK4": "auto"
+ },
+ "port_dirs": {
+  "VCONT1": "in",
+  "VCLK1": "in",
+  "VCLK2": "in",
+  "VCLK3": "out",
+  "VCLK4": "out"
+ },
+ "groups": [
+  {
+   "name": "control_inverter",
+   "devices": [
+    "XI0"
+   ]
+  },
+  {
+   "name": "switch_VCLK1",
+   "devices": [
+    "M1",
+    "M0"
+   ]
+  },
+  {
+   "name": "switch_VCLK2",
+   "devices": [
+    "M3",
+    "M2"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M1",
+   "M0"
+  ],
+  [
+   "M3",
+   "M2"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "The control inverter XI0 sits at the top left, where VCONT1 enters. All four NMOS pass switches share one row. Each pair that shares a source (M1/M0 on VCLK1, M3/M2 on VCLK2) sits in adjacent columns, mirrored with gates facing outward, so each source net is one short bottom wire. VCLK1 leaves left and VCLK2 leaves right. Column 3 is left empty as routing room for the VCLK3/VCLK4 drain wires, which must cross once because of the swap. VCONT1 and net7 are control nets and are drawn as labels at each gate."
+}

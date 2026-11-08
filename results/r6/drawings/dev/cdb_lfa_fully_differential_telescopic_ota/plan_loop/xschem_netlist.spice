@@ -1,0 +1,20 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_dev_final/cdb_lfa_fully_differential_telescopic_ota/plan_loop/work/cdb_lfa_fully_differential_telescopic_ota.sch
+.subckt cdb_lfa_fully_differential_telescopic_ota vbiasnd vinn vinp voutn voutp D1
+*.PININFO vbiasnd:I vinn:I vinp:I voutn:O voutp:O D1:B
+m1 net06 net1 vdd! vdd! pmos w=270e-9 l=20e-9 nfin=10
+m2 net012 net1 vdd! vdd! pmos w=270e-9 l=20e-9 nfin=10
+m6 voutn net2 net06 net06 pmos w=270e-9 l=20e-9 nfin=15
+m7 voutp net2 net012 net012 pmos w=270e-9 l=20e-9 nfin=15
+c3 voutn 0 60e-15
+m9 voutn net3 net4 0 nmos w=270e-9 l=20e-9 nfin=25
+m8 voutp net3 net5 0 nmos w=270e-9 l=20e-9 nfin=25
+c2 voutp 0 60e-15
+m0 net4 vinp net10 0 nmos w=270e-9 l=20e-9 nfin=70
+m3 net5 vinn net10 0 nmos w=270e-9 l=20e-9 nfin=70
+m5 D1 D1 0 0 nmos w=270e-9 l=20e-9 nfin=10
+m4 net10 vbiasnd 0 0 nmos w=270e-9 l=20e-9 nfin=50
+**** begin user architecture code
+.global vdd!
+**** end user architecture code
+.ends
+.end

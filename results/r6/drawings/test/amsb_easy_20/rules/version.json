@@ -1,0 +1,68 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 0.121,
+ "sha256": "7b8bf160d7f3abfe6c47ec66c5c3bf61136a6d49de21a61b02ecf3b5f21d4d54",
+ "metrics": {
+  "n_devices": 3,
+  "errors": 0,
+  "warnings": 0,
+  "crossings": 0,
+  "bends": 2,
+  "wirelength": 410,
+  "width": 280,
+  "height": 220,
+  "aspect": 1.27,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 12,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 0.121
+ },
+ "lvs": "OK: name-bound exact (3 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.43,
+ "error": "",
+ "sch": "runs/r6_final/amsb_easy_20/rules/steps/000_rules/amsb_easy_20.sch",
+ "png": "runs/r6_final/amsb_easy_20/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/amsb_easy_20/rules/work/amsb_easy_20.sch",
+  "sch_sha256": "7b8bf160d7f3abfe6c47ec66c5c3bf61136a6d49de21a61b02ecf3b5f21d4d54",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 3,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 5,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/amsb_easy_20/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (3 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": []
+}

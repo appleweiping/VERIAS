@@ -1,0 +1,15 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_dev_final/cdb_lfa_switched_capacitor_filter/rules/work/telescopic_ota.sch
+.subckt telescopic_ota D1 vdd vinn vinp vss vbiasn vbiasnd vbiasp1 vbiasp2 voutn voutp
+*.PININFO D1:B vdd:B vinn:B vinp:B vss:B vbiasn:B vbiasnd:B vbiasp1:B vbiasp2:B voutn:B voutp:B
+m2 net012 vbiasp1 vdd vdd pmos w=270e-9 l=20e-9 nfin=10
+m1 net06 vbiasp1 vdd vdd pmos w=270e-9 l=20e-9 nfin=10
+m7 voutp vbiasp2 net012 net012 pmos w=270e-9 l=20e-9 nfin=15
+m6 voutn vbiasp2 net06 net06 pmos w=270e-9 l=20e-9 nfin=15
+m8 voutp vbiasn net2 vss nmos w=270e-9 l=20e-9 nfin=25
+m9 voutn vbiasn net1 vss nmos w=270e-9 l=20e-9 nfin=25
+m3 net2 vinn net10 vss nmos w=270e-9 l=20e-9 nfin=70
+m0 net1 vinp net10 vss nmos w=270e-9 l=20e-9 nfin=70
+m5 D1 D1 vss vss nmos w=270e-9 l=20e-9 nfin=10
+m4 net10 vbiasnd vss vss nmos w=270e-9 l=20e-9 nfin=50
+.ends
+.end

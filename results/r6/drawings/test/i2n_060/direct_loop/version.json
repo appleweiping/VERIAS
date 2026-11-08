@@ -1,0 +1,76 @@
+{
+ "idx": 3,
+ "tag": "drev3",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 1.38,
+ "sha256": "a914cd4bb29cf711a6e820abbac1b25cff2d7aa675979326ff62cdf1b5be4525",
+ "metrics": {
+  "n_devices": 10,
+  "errors": 0,
+  "warnings": 0,
+  "crossings": 1,
+  "bends": 7,
+  "wirelength": 2390,
+  "width": 570,
+  "height": 520,
+  "aspect": 1.1,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 33,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 1.38
+ },
+ "lvs": "OK: name-bound exact (10 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.32,
+ "error": "",
+ "sch": "runs/r6_final/i2n_060/direct_loop/steps/003_drev3/i2n_060.sch",
+ "png": "runs/r6_final/i2n_060/direct_loop/steps/003_drev3/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/i2n_060/direct_loop/work/i2n_060.sch",
+  "sch_sha256": "a914cd4bb29cf711a6e820abbac1b25cff2d7aa675979326ff62cdf1b5be4525",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 10,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 10,
+   "n_nets": 11,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/i2n_060/direct_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (10 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "1 wire crossing(s) at (520,310)"
+  }
+ ]
+}

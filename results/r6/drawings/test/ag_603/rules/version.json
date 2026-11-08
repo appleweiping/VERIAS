@@ -1,0 +1,103 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 8.939,
+ "sha256": "3b46ea9c9fb28ffa0820bf4fc0600eae20033f5896170e0d24b4f430845c5bf7",
+ "metrics": {
+  "n_devices": 10,
+  "errors": 0,
+  "warnings": 4,
+  "crossings": 0,
+  "bends": 18,
+  "wirelength": 3100,
+  "width": 960,
+  "height": 410,
+  "aspect": 2.34,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 51,
+  "by_rule": {
+   "R1": 0,
+   "R2": 2,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 2,
+   "R8": 0
+  },
+  "score": 8.939
+ },
+ "lvs": "OK: name-bound exact (10 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 1.18,
+ "error": "",
+ "sch": "runs/r6_final/ag_603/rules/steps/000_rules/ag_603.sch",
+ "png": "runs/r6_final/ag_603/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/ag_603/rules/work/ag_603.sch",
+  "sch_sha256": "3b46ea9c9fb28ffa0820bf4fc0600eae20033f5896170e0d24b4f430845c5bf7",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 10,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 11,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/ag_603/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (10 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M0",
+    "p12"
+   ],
+   "msg": "text 'VCONT2' of p12 overlaps text 'M0' of M0"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m3",
+    "n15"
+   ],
+   "msg": "text 'net10' of n15 overlaps the symbol of m3"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "IB1"
+   ],
+   "msg": "port IB1 terminal sits inside the drawing at (840,390); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "IB2"
+   ],
+   "msg": "port IB2 terminal sits inside the drawing at (360,110); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/ag_381/plan_loop/work/ag_381.sch
+.subckt ag_381 VDD VSS
+*.PININFO VDD:B VSS:B
+M13 net8 net4 VDD VDD pmos4
+M1 net9 net4 VDD VDD pmos4
+M6 net3 net2 net8 VDD pmos4
+M7 net4 net2 net9 VDD pmos4
+R1 net3 net1 resistor
+R2 net4 net2 resistor
+M3 net1 net3 net7 VSS nmos4
+M5 net2 net3 net6 VSS nmos4
+M4 net7 net1 net5 VSS nmos4
+M8 net6 net1 net10 VSS nmos4
+R0 net10 net11 resistor
+Q1 VSS VSS net5 0 pnp
+Q0 VSS VSS net11 0 pnp
+.ends
+.end

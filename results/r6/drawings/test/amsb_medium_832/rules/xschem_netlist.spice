@@ -1,0 +1,15 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/amsb_medium_832/rules/work/amsb_medium_832.sch
+.subckt amsb_medium_832 VDD VSS VIN VOUT
+*.PININFO VDD:B VSS:B VIN:B VOUT:B
+Q3 VDD net1 VOUT 0 npn
+RL2 VDD net1 resistor
+RL1 VDD net3 resistor
+RL4 VIN VOUT resistor
+Q1 net1 net2 net3 0 npn
+RL3 VOUT VSS resistor
+M1 net3 VIN VSS VSS nmos
+RL5 VDD net2 resistor
+Q2 net2 net2 net4 0 npn
+M2 net4 net4 VSS VSS nmos
+.ends
+.end

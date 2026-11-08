@@ -1,0 +1,54 @@
+{
+ "devices": {
+  "M0": {
+   "col": 0,
+   "row": 0,
+   "gate": "left"
+  },
+  "M1": {
+   "col": 2,
+   "row": 0,
+   "gate": "left"
+  },
+  "M2": {
+   "col": 0,
+   "row": 1,
+   "gate": "left"
+  },
+  "M3": {
+   "col": 0,
+   "row": 2,
+   "gate": "right"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VIN1": "left",
+  "VIN2": "auto",
+  "VOUT": "right"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VIN2": "in",
+  "VOUT": "out"
+ },
+ "groups": [
+  {
+   "name": "pull-up (parallel PMOS)",
+   "devices": [
+    "M0",
+    "M1"
+   ]
+  },
+  {
+   "name": "pull-down (series NMOS)",
+   "devices": [
+    "M2",
+    "M3"
+   ]
+  }
+ ],
+ "pairs": [],
+ "spacing": "normal",
+ "notes": "Same textbook NAND structure. The parallel PMOS pull-ups M0 and M1 share row 0. The series NMOS stack M2 over M3 sits under M0 in column 0, and VIN1 is one vertical gate wire on the left joining M0 and M2. VIN2 runs as a single vertical wire in the empty column 1, from M1's left-facing gate down to M3's right-facing gate. Its port is 'auto', so the pin glyph sits at the top end of that wire instead of looping around M1 and the whole drawing. VOUT joins the drains of M0, M1 and M2 and leaves cleanly on the right at M1's drain, with no other wire nearby."
+}

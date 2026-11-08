@@ -1,0 +1,110 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 13.237,
+ "sha256": "0256aae4aba93991527723ae7d27e624e6488b48c32dab0e87c9fe3699dce436",
+ "metrics": {
+  "n_devices": 18,
+  "errors": 0,
+  "warnings": 4,
+  "crossings": 3,
+  "bends": 32,
+  "wirelength": 6550,
+  "width": 560,
+  "height": 1200,
+  "aspect": 2.14,
+  "labels": 2,
+  "label_nets": [
+   "n9"
+  ],
+  "wires": 94,
+  "by_rule": {
+   "R1": 0,
+   "R2": 2,
+   "R3": 0,
+   "R4": 1,
+   "R5": 0,
+   "R6": 0,
+   "R7": 1,
+   "R8": 0
+  },
+  "score": 13.237
+ },
+ "lvs": "OK: name-bound exact (18 devices, 50 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 1.31,
+ "error": "",
+ "sch": "runs/r6_final/cdb_wl_variable_gain_amplifier/rules/steps/000_rules/cdb_wl_variable_gain_amplifier.sch",
+ "png": "runs/r6_final/cdb_wl_variable_gain_amplifier/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/cdb_wl_variable_gain_amplifier/rules/work/cdb_wl_variable_gain_amplifier.sch",
+  "sch_sha256": "0256aae4aba93991527723ae7d27e624e6488b48c32dab0e87c9fe3699dce436",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 18,
+   "params_checked": 50,
+   "params_text": 50,
+   "n_nets": 19,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/cdb_wl_variable_gain_amplifier/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (18 devices, 50 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n14"
+   ],
+   "msg": "text 'n7' of n14 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "3 wire crossing(s) at (650,690), (600,490), (340,670)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "vmirror"
+   ],
+   "msg": "port vmirror terminal sits inside the drawing at (200,1030); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "vps"
+   ],
+   "msg": "port vps terminal sits inside the drawing at (400,140); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R4",
+   "severity": "warn",
+   "where": [
+    "mn13",
+    "mn14"
+   ],
+   "msg": "cascode mn13 is not drawn directly above/below mn14 (dx=160)"
+  }
+ ]
+}

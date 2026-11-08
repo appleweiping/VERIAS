@@ -1,0 +1,217 @@
+{
+ "idx": 2,
+ "tag": "rev2",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 43.297,
+ "sha256": "5cbde6a9ba4e3339b6b993897bb66b40357c1bf9b23ca2ecb18f5b104a47bafb",
+ "metrics": {
+  "n_devices": 22,
+  "errors": 0,
+  "warnings": 12,
+  "crossings": 15,
+  "bends": 84,
+  "wirelength": 22190,
+  "width": 3130,
+  "height": 680,
+  "aspect": 4.6,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 202,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 8,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 4,
+   "R8": 0
+  },
+  "score": 43.297
+ },
+ "lvs": "OK: name-bound exact (22 devices, 67 parameters), Netgen MATCH vs original deck",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "port_side_mismatch": [],
+  "ports_not_drawn_as_terminal": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "honoured": true
+ },
+ "seconds": 3.68,
+ "error": "",
+ "sch": "runs/r6_final/cdb_lfa_comparator_not_clocked/plan_loop/steps/002_rev2/cdb_lfa_comparator_not_clocked.sch",
+ "png": "runs/r6_final/cdb_lfa_comparator_not_clocked/plan_loop/steps/002_rev2/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_comparator_not_clocked/plan_loop/work/cdb_lfa_comparator_not_clocked.sch",
+  "sch_sha256": "5cbde6a9ba4e3339b6b993897bb66b40357c1bf9b23ca2ecb18f5b104a47bafb",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 22,
+   "params_checked": 67,
+   "params_text": 67,
+   "n_nets": 16,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_comparator_not_clocked/plan_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (22 devices, 67 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n12"
+   ],
+   "msg": "text 'Von' of n12 lies on 2 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m2",
+    "n20"
+   ],
+   "msg": "text 'net5' of n20 overlaps the symbol of m2"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n21"
+   ],
+   "msg": "text 'net17' of n21 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n22"
+   ],
+   "msg": "text 'net7' of n22 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "15 wire crossing(s) at (1570,670), (690,380), (2640,670), (2210,550), (310,370), (2660,300)"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m0",
+    "m3",
+    "m4",
+    "m5"
+   ],
+   "msg": "pairs m0/m5 and m3/m4 share nets but their symmetry axes differ (x=500 vs 1450): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m1",
+    "m2",
+    "m3",
+    "m4"
+   ],
+   "msg": "pairs m1/m2 and m3/m4 share nets but their symmetry axes differ (x=500 vs 1450): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m10",
+    "m12",
+    "m14",
+    "m8"
+   ],
+   "msg": "pairs m10/m8 and m12/m14 share nets but their symmetry axes differ (x=1450 vs 2400): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m10",
+    "m13",
+    "m15",
+    "m8"
+   ],
+   "msg": "pairs m10/m8 and m13/m15 share nets but their symmetry axes differ (x=1450 vs 2400): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m12",
+    "m14",
+    "m3",
+    "m4"
+   ],
+   "msg": "pairs m12/m14 and m3/m4 share nets but their symmetry axes differ (x=2400 vs 1450): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m12",
+    "m14",
+    "m6",
+    "m7"
+   ],
+   "msg": "pairs m12/m14 and m6/m7 share nets but their symmetry axes differ (x=2400 vs 1450): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m13",
+    "m15",
+    "m3",
+    "m4"
+   ],
+   "msg": "pairs m13/m15 and m3/m4 share nets but their symmetry axes differ (x=2400 vs 1450): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m13",
+    "m15",
+    "m6",
+    "m7"
+   ],
+   "msg": "pairs m13/m15 and m6/m7 share nets but their symmetry axes differ (x=2400 vs 1450): one differential core should have one axis"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "drawing aspect ratio 4.6:1 is unusually elongated"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "sparse drawing: 97k units^2 per device"
+  }
+ ]
+}

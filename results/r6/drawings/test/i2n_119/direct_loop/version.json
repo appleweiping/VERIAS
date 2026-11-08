@@ -1,0 +1,101 @@
+{
+ "idx": 2,
+ "tag": "drev2",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 5.872,
+ "sha256": "3581bb02f0b7f3006afe50ca58a400257c70b0150a709f7d00869959043e484c",
+ "metrics": {
+  "n_devices": 13,
+  "errors": 0,
+  "warnings": 2,
+  "crossings": 1,
+  "bends": 17,
+  "wirelength": 2960,
+  "width": 730,
+  "height": 400,
+  "aspect": 1.82,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 53,
+  "by_rule": {
+   "R1": 2,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 5.872
+ },
+ "lvs": "OK: name-bound exact (13 devices, 1 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.41,
+ "error": "",
+ "sch": "runs/r6_final/i2n_119/direct_loop/steps/002_drev2/i2n_119.sch",
+ "png": "runs/r6_final/i2n_119/direct_loop/steps/002_drev2/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/i2n_119/direct_loop/work/i2n_119.sch",
+  "sch_sha256": "3581bb02f0b7f3006afe50ca58a400257c70b0150a709f7d00869959043e484c",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 13,
+   "params_checked": 1,
+   "params_text": 1,
+   "tokens_checked": 12,
+   "n_nets": 11,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/i2n_119/direct_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (13 devices, 1 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "1 wire crossing(s) at (520,310)"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "C1",
+    "M3",
+    "M6",
+    "M7",
+    "M8",
+    "R1"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): M8 -> R1 -> C1 -> M6 -> M7 -> M3"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "C1",
+    "M1",
+    "M6",
+    "M9",
+    "R1"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): M9 -> M6 -> C1 -> R1 -> M1"
+  }
+ ]
+}

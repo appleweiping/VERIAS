@@ -1,0 +1,277 @@
+{
+ "devices": {
+  "C1": {
+   "col": 8,
+   "row": 1
+  },
+  "M1": {
+   "col": 6,
+   "row": 3,
+   "gate": "left"
+  },
+  "M10": {
+   "col": 7,
+   "row": 3,
+   "gate": "right"
+  },
+  "M11": {
+   "col": 17,
+   "row": 1,
+   "gate": "right"
+  },
+  "M12": {
+   "col": 17,
+   "row": 0,
+   "gate": "right"
+  },
+  "M13": {
+   "col": 15,
+   "row": 0,
+   "gate": "right"
+  },
+  "M14": {
+   "col": 15,
+   "row": 1,
+   "gate": "right"
+  },
+  "M15": {
+   "col": 13,
+   "row": 1,
+   "gate": "right"
+  },
+  "M16": {
+   "col": 13,
+   "row": 0,
+   "gate": "right"
+  },
+  "M17": {
+   "col": 7,
+   "row": 0,
+   "gate": "left"
+  },
+  "M18": {
+   "col": 10,
+   "row": 0,
+   "gate": "left"
+  },
+  "M19": {
+   "col": 9,
+   "row": 1,
+   "gate": "left"
+  },
+  "M2": {
+   "col": 2,
+   "row": 3,
+   "gate": "right"
+  },
+  "M20": {
+   "col": 11,
+   "row": 1,
+   "gate": "right"
+  },
+  "M21": {
+   "col": 1,
+   "row": 0,
+   "gate": "left"
+  },
+  "M22": {
+   "col": 0,
+   "row": 1,
+   "gate": "right"
+  },
+  "M23": {
+   "col": 0,
+   "row": 0,
+   "gate": "right"
+  },
+  "M24": {
+   "col": 4,
+   "row": 0,
+   "gate": "right"
+  },
+  "M25": {
+   "col": 4,
+   "row": 1,
+   "gate": "right"
+  },
+  "M26": {
+   "col": 2,
+   "row": 0,
+   "gate": "right"
+  },
+  "M27": {
+   "col": 5,
+   "row": 0,
+   "gate": "right"
+  },
+  "M28": {
+   "col": 5,
+   "row": 1,
+   "gate": "right"
+  },
+  "M3": {
+   "col": 5,
+   "row": 3,
+   "gate": "left"
+  },
+  "M4": {
+   "col": 3,
+   "row": 3,
+   "gate": "right"
+  },
+  "M5": {
+   "col": 4,
+   "row": 3,
+   "gate": "left"
+  },
+  "M6": {
+   "col": 0,
+   "row": 3,
+   "gate": "right"
+  },
+  "M7": {
+   "col": 1,
+   "row": 3,
+   "gate": "left"
+  },
+  "M8": {
+   "col": 11,
+   "row": 3,
+   "gate": "left"
+  },
+  "M9": {
+   "col": 9,
+   "row": 3,
+   "gate": "right"
+  },
+  "Q1": {
+   "col": 14,
+   "row": 3,
+   "gate": "right"
+  },
+  "Q2": {
+   "col": 16,
+   "row": 3,
+   "gate": "right"
+  },
+  "R1": {
+   "col": 8,
+   "row": 2
+  },
+  "R2": {
+   "col": 13,
+   "row": 2
+  },
+  "R3": {
+   "col": 13,
+   "row": 3
+  },
+  "R4": {
+   "col": 14,
+   "row": 2
+  },
+  "R5": {
+   "col": 15,
+   "row": 3
+  },
+  "R6": {
+   "col": 15,
+   "row": 2
+  },
+  "R7": {
+   "col": 17,
+   "row": 3
+  }
+ },
+ "labels": [
+  "net1",
+  "net9",
+  "net6",
+  "net21",
+  "net19"
+ ],
+ "ports": {},
+ "port_dirs": {},
+ "groups": [
+  {
+   "name": "op-amp bias",
+   "devices": [
+    "M23",
+    "M22",
+    "M6",
+    "M7",
+    "M21"
+   ]
+  },
+  {
+   "name": "cascode bias",
+   "devices": [
+    "M24",
+    "M25",
+    "M5",
+    "M4",
+    "M26",
+    "M2"
+   ]
+  },
+  {
+   "name": "start-up",
+   "devices": [
+    "M27",
+    "M28",
+    "M3",
+    "M1"
+   ]
+  },
+  {
+   "name": "error amp",
+   "devices": [
+    "M18",
+    "M19",
+    "M20",
+    "M9",
+    "M8",
+    "M17",
+    "M10",
+    "R1",
+    "C1"
+   ]
+  },
+  {
+   "name": "bandgap core",
+   "devices": [
+    "M16",
+    "M15",
+    "R2",
+    "R3",
+    "R4",
+    "Q1",
+    "M13",
+    "M14",
+    "R6",
+    "R5",
+    "Q2"
+   ]
+  },
+  {
+   "name": "output",
+   "devices": [
+    "M12",
+    "M11",
+    "R7"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M19",
+   "M20"
+  ],
+  [
+   "M9",
+   "M8"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "The structure is unchanged from v0. Rows: 0 is the vdd PMOS, 1 the PMOS cascodes and the input pair, 2 the upper resistors and R1, 3 the NMOS, BJTs and resistors to ground. Each branch is one vertical column. Left to right: the bias mirrors, then start-up, then the second stage with R1-C1 compensation, then the op-amp first stage (symmetric about M18), then the bandgap core, then the output branch. The only change is that every PMOS current-source/cascode column outside the op-amp (M24/M25, M16/M15, M12/M11) now faces its gate right, like M13/M14. Their net1/net9 gate labels then sit in the free space to the right of each device instead of on the device's own symbol and name."
+}

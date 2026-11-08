@@ -1,0 +1,35 @@
+{
+ "devices": {
+  "C0": {
+   "col": 1,
+   "row": 1,
+   "orient": "v"
+  },
+  "R0": {
+   "col": 0,
+   "row": 0,
+   "orient": "h"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VIN1": "left",
+  "VOUT1": "right"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VOUT1": "out"
+ },
+ "groups": [
+  {
+   "name": "rc_lowpass",
+   "devices": [
+    "R0",
+    "C0"
+   ]
+  }
+ ],
+ "pairs": [],
+ "spacing": "compact",
+ "notes": "This is the textbook RC low-pass drawing. The input enters at the left, and R0 lies horizontally in the forward path. The VOUT1 node continues to the output pin on the right. C0 sits vertically below that node, with its bottom pin on a VSS ground glyph, so it hangs from the path and current flows down to ground."
+}

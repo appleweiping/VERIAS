@@ -1,0 +1,152 @@
+{
+ "devices": {
+  "c2": {
+   "col": 4,
+   "row": 2
+  },
+  "c3": {
+   "col": 0,
+   "row": 2
+  },
+  "m0": {
+   "col": 1,
+   "row": 3,
+   "gate": "left"
+  },
+  "m1": {
+   "col": 1,
+   "row": 0,
+   "gate": "right"
+  },
+  "m2": {
+   "col": 3,
+   "row": 0,
+   "gate": "left"
+  },
+  "m3": {
+   "col": 3,
+   "row": 3,
+   "gate": "right"
+  },
+  "m4": {
+   "col": 2,
+   "row": 4,
+   "gate": "right"
+  },
+  "m5": {
+   "col": 0,
+   "row": 4,
+   "gate": "right"
+  },
+  "m6": {
+   "col": 1,
+   "row": 1,
+   "gate": "right"
+  },
+  "m7": {
+   "col": 3,
+   "row": 1,
+   "gate": "left"
+  },
+  "m8": {
+   "col": 3,
+   "row": 2,
+   "gate": "left"
+  },
+  "m9": {
+   "col": 1,
+   "row": 2,
+   "gate": "right"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "vinp": "left",
+  "vinn": "right",
+  "voutn": "left",
+  "voutp": "right",
+  "vbiasnd": "right",
+  "D1": "left"
+ },
+ "port_dirs": {
+  "vinp": "in",
+  "vinn": "in",
+  "voutn": "out",
+  "voutp": "out",
+  "vbiasnd": "in",
+  "D1": "inout"
+ },
+ "groups": [
+  {
+   "name": "input_pair",
+   "devices": [
+    "m0",
+    "m3"
+   ]
+  },
+  {
+   "name": "tail",
+   "devices": [
+    "m4"
+   ]
+  },
+  {
+   "name": "nmos_cascode",
+   "devices": [
+    "m9",
+    "m8"
+   ]
+  },
+  {
+   "name": "pmos_cascode_load",
+   "devices": [
+    "m6",
+    "m7"
+   ]
+  },
+  {
+   "name": "pmos_current_source",
+   "devices": [
+    "m1",
+    "m2"
+   ]
+  },
+  {
+   "name": "load_caps",
+   "devices": [
+    "c3",
+    "c2"
+   ]
+  },
+  {
+   "name": "bias_ref",
+   "devices": [
+    "m5"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "m0",
+   "m3"
+  ],
+  [
+   "m9",
+   "m8"
+  ],
+  [
+   "m6",
+   "m7"
+  ],
+  [
+   "m1",
+   "m2"
+  ],
+  [
+   "c3",
+   "c2"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "The structure is unchanged: two mirrored four-device stacks in col 1 and col 3, symmetric about the empty center column 2. The tail m4 sits on the axis at the bottom. The bias bars vbiasp1, vbiasp and vbiasn face inward, the input gates face outward, the outputs leave on their own sides, the load caps sit outboard, and the reference diode m5 is at the bottom left with D1 on the left edge. One change: the tail gate m4 now faces right, so the vbiasnd port enters from the free bottom-right corner on the outer edge instead of sitting between m5 and m4."
+}

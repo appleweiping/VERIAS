@@ -1,0 +1,114 @@
+{
+ "idx": 1,
+ "tag": "rev1",
+ "origin": "engine",
+ "parent": 0,
+ "electrical_ok": true,
+ "score": 8.293,
+ "sha256": "8ca64a347395fcdcf766b024b015dab53ca2cfa535ab43a4fe346422b83d7a46",
+ "metrics": {
+  "n_devices": 3,
+  "errors": 0,
+  "warnings": 4,
+  "crossings": 0,
+  "bends": 5,
+  "wirelength": 1040,
+  "width": 390,
+  "height": 327,
+  "aspect": 1.19,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 13,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 4,
+   "R8": 0
+  },
+  "score": 8.293
+ },
+ "lvs": "OK: name-bound exact (3 devices, 0 parameters), Netgen SKIPPED_BLACKBOX vs black boxes ['opamp_se']",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "port_side_mismatch": [],
+  "ports_not_drawn_as_terminal": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "honoured": true
+ },
+ "seconds": 0.2,
+ "error": "",
+ "sch": "runs/r6_dev_final/i2n_096/plan_loop/steps/001_rev1/i2n_096.sch",
+ "png": "runs/r6_dev_final/i2n_096/plan_loop/steps/001_rev1/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_dev_final/i2n_096/plan_loop/work/i2n_096.sch",
+  "sch_sha256": "8ca64a347395fcdcf766b024b015dab53ca2cfa535ab43a4fe346422b83d7a46",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 3,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 2,
+   "n_nets": 4,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "SKIPPED_BLACKBOX",
+   "reference": "black boxes ['opamp_se']",
+   "report": null
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (3 devices, 0 parameters), Netgen SKIPPED_BLACKBOX vs black boxes ['opamp_se']",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X1",
+    "n2s_n5"
+   ],
+   "msg": "text '-' of X1 overlaps text 'net5' of n2s_n5"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X1",
+    "n2s_n5"
+   ],
+   "msg": "text 'inn' of X1 overlaps text 'net5' of n2s_n5"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X1"
+   ],
+   "msg": "text 'OPAMP_SE' of X1 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n5",
+    "x1"
+   ],
+   "msg": "text 'net5' of n2s_n5 overlaps the symbol of x1"
+  }
+ ]
+}

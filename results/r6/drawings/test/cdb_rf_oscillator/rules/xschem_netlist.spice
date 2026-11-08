@@ -1,0 +1,77 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/cdb_rf_oscillator/rules/work/cdb_rf_oscillator.sch
+.subckt cdb_rf_oscillator inp inm outp outm vtune dig_vco_3_ dig_vco_2_ dig_vco_1_ dig_vco_0_ vddsw vdd_vco0p5 vss
+*.PININFO inp:B inm:B outp:B outm:B vtune:B dig_vco_3_:B dig_vco_2_:B dig_vco_1_:B dig_vco_0_:B
+*+ vddsw:B vdd_vco0p5:B vss:B
+X.xi12.xr2 xi12/net3 vddsw vss resistor l=12e-6 w=1e-6 m=1
+X.xi12.xr3 vss xi12/net3 vss resistor l=12e-6 w=1e-6 m=1
+M.xi11.xi10.m27 xi11/xi10/net0105 dig_vco_1_ vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi11.xi10.m33 xi11/xi10/net0158 xi11/xi10/net0105 vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+X.xi11.xi10.xc3 outp xi11/xi10/net3 vss mimcap lt=9e-6 wt=9e-6
+M.xi12.Mxm0 outp xi12/net3 xi12/net08 xi12/net08 nmos lr=60e-9 wr=2e-6 nr=18 sigma=1 m=1
+X.xi11.xc0 outp vtune vss moscap_rf_nw wr=2e-6 lr=500e-9 br=4 gr=4 m=1
+X.xi11.xc4 outm vtune vss moscap_rf_nw wr=2e-6 lr=500e-9 br=4 gr=4 m=1
+X.xi11.xl0 outp outm vss vdd_vco0p5 ind w=9e-6 nr=2 rad=35.5e-6
+X.xi11.xi10.xc2 outm xi11/xi10/net1 vss mimcap lt=9e-6 wt=9e-6
+M.xi11.xi10.m42 xi11/xi10/net0155 xi11/xi10/net0120 vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi11.xi10.m38 xi11/xi10/net0120 dig_vco_3_ vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi11.xi10.m34 xi11/xi10/net0159 xi11/xi10/net0104 vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi11.xi10.m28 xi11/xi10/net0104 dig_vco_2_ vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+X.xi13.xr2 xi13/net3 vddsw vss resistor l=12e-6 w=1e-6 m=1
+X.xi13.xc2 inm xi13/net3 vss mimcap lt=20e-6 wt=20e-6
+M.xi11.xi10.m26 xi11/xi10/net0106 dig_vco_0_ vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi11.xi10.m32 xi11/xi10/net0157 xi11/xi10/net0106 vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+X.xi12.xc2 inp xi12/net3 vss mimcap lt=20e-6 wt=20e-6
+M.xi11.xi10.m30 xi11/xi10/net0105 dig_vco_1_ vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi11.xi10.m36 xi11/xi10/net0158 xi11/xi10/net0105 vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+X.xi11.xi10.xc1 outp xi11/xi10/net4 vss mimcap lt=9e-6 wt=9e-6
+M.xi12.Mxm3 outm xi12/net3 vss vss nmos lr=60e-9 wr=2e-6 nr=20 sigma=1 m=1
+M.xi11.Mxm0 outp outm vss vss nmos lr=60e-9 wr=1e-6 nr=25 sigma=1 m=2
+M.xi11.Mxm1 outm outp vss vss nmos lr=60e-9 wr=1e-6 nr=25 sigma=1 m=2
+M.xi13.Mxm3 outp xi13/net3 vss vss nmos lr=60e-9 wr=2e-6 nr=20 sigma=1 m=1
+M.xi13.Mxm0 outm xi13/net3 xi13/net08 xi13/net08 nmos lr=60e-9 wr=2e-6 nr=18 sigma=1 m=1
+M.xi11.xi10.m44 xi11/xi10/net0155 xi11/xi10/net0120 vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi11.xi10.m40 xi11/xi10/net0120 dig_vco_3_ vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi11.xi10.m37 xi11/xi10/net0159 xi11/xi10/net0104 vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi11.xi10.m31 xi11/xi10/net0104 dig_vco_2_ vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+X.xi13.xr3 vss xi13/net3 vss resistor l=12e-6 w=1e-6 m=1
+M.xi11.xi10.m29 xi11/xi10/net0106 dig_vco_0_ vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi11.xi10.m35 xi11/xi10/net0157 xi11/xi10/net0106 vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+X.xi13.xr4 vss xi13/net08 vss resistor l=6e-6 w=1e-6 m=1
+X.xi11.xi10.xi19.xr4 xi11/xi10/net4 xi11/xi10/xi19/net05 vss resistor l=8e-6 w=500e-9 m=1
+M.xi11.xi10.m10 xi11/xi10/b1_buf xi11/xi10/b1_inv vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi11.xi10.m8 xi11/xi10/b1_inv dig_vco_1_ vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+X.xi11.xi10.xi16.xr0 xi11/xi10/b1_inv xi11/xi10/xi16/net6 vss resistor l=8e-6 w=500e-9 m=1
+X.xi11.xi10.xi17.xr2 xi11/xi10/xi17/net06 xi11/xi10/xi17/net05 vss resistor l=8e-6 w=500e-9 m=1
+X.xi11.xi10.xi17.xr4 xi11/xi10/net1 xi11/xi10/xi17/net05 vss resistor l=8e-6 w=500e-9 m=1
+X.xi12.xr4 vss xi12/net08 vss resistor l=6e-6 w=1e-6 m=1
+X.xi11.xi10.xi16.xr1 xi11/xi10/xi16/net06 xi11/xi10/xi16/net6 vss resistor l=8e-6 w=500e-9 m=1
+X.xi11.xi10.xi18.xr1 xi11/xi10/xi18/net06 xi11/xi10/xi18/net6 vss resistor l=8e-6 w=500e-9 m=1
+X.xi11.xi10.xc0 outm xi11/xi10/net2 vss mimcap lt=9e-6 wt=9e-6
+X.xi11.xi10.xi18.xr4 xi11/xi10/net2 xi11/xi10/xi18/net05 vss resistor l=8e-6 w=500e-9 m=1
+M.xi11.xi10.Mxm0 xi11/xi10/net2 xi11/xi10/b0_buf xi11/xi10/net4 vss nmos lr=60e-9 wr=2e-6 nr=20 sigma=1 m=1
+M.xi11.xi10.m6 xi11/xi10/b0_buf xi11/xi10/b0_inv vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi11.xi10.m5 xi11/xi10/b0_inv dig_vco_0_ vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi11.xi10.m17 xi11/xi10/b3_buf xi11/xi10/b3_inv vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi11.xi10.m19 xi11/xi10/b3_inv dig_vco_3_ vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi11.xi10.m14 xi11/xi10/b2_buf xi11/xi10/b2_inv vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi11.xi10.m12 xi11/xi10/b2_inv dig_vco_2_ vddsw vddsw pmos l=60e-9 w=1e-6 m=1 nf=1
+X.xi11.xi10.xi19.xr1 xi11/xi10/xi19/net06 xi11/xi10/xi19/net6 vss resistor l=8e-6 w=500e-9 m=1
+X.xi11.xi10.xi19.xr2 xi11/xi10/xi19/net06 xi11/xi10/xi19/net05 vss resistor l=8e-6 w=500e-9 m=1
+M.xi11.xi10.m11 xi11/xi10/b1_buf xi11/xi10/b1_inv vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi11.xi10.m9 xi11/xi10/b1_inv dig_vco_1_ vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+X.xi11.xi10.xi17.xr0 xi11/xi10/b1_inv xi11/xi10/xi17/net6 vss resistor l=8e-6 w=500e-9 m=1
+X.xi11.xi10.xi17.xr1 xi11/xi10/xi17/net06 xi11/xi10/xi17/net6 vss resistor l=8e-6 w=500e-9 m=1
+M.xi11.xi10.Mxm1 xi11/xi10/net1 xi11/xi10/b1_buf xi11/xi10/net3 vss nmos lr=60e-9 wr=2e-6 nr=20 sigma=1 m=2
+X.xi11.xi10.xi16.xr4 xi11/xi10/net3 net1 vss resistor l=8e-6 w=500e-9 m=1
+X.xi11.xi10.xi16.xr2 xi11/xi10/xi16/net06 net1 vss resistor l=8e-6 w=500e-9 m=1
+X.xi11.xi10.xi18.xr2 xi11/xi10/xi18/net06 xi11/xi10/xi18/net05 vss resistor l=8e-6 w=500e-9 m=1
+X.xi11.xi10.xi19.xr0 xi11/xi10/b0_inv xi11/xi10/xi19/net6 vss resistor l=8e-6 w=500e-9 m=1
+X.xi11.xi10.xi18.xr0 xi11/xi10/b0_inv xi11/xi10/xi18/net6 vss resistor l=8e-6 w=500e-9 m=1
+M.xi11.xi10.m7 xi11/xi10/b0_buf xi11/xi10/b0_inv vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi11.xi10.m4 xi11/xi10/b0_inv dig_vco_0_ vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi11.xi10.m18 xi11/xi10/b3_buf xi11/xi10/b3_inv vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi11.xi10.m16 xi11/xi10/b3_inv dig_vco_3_ vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi11.xi10.m13 xi11/xi10/b2_buf xi11/xi10/b2_inv vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+M.xi11.xi10.m15 xi11/xi10/b2_inv dig_vco_2_ vss vss nmos l=60e-9 w=1e-6 m=1 nf=1
+.ends
+.end

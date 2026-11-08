@@ -1,0 +1,175 @@
+{
+ "devices": {
+  "C49": {
+   "col": 3,
+   "row": 3
+  },
+  "C58": {
+   "col": 6,
+   "row": 1
+  },
+  "Q47": {
+   "col": 2,
+   "row": 1,
+   "gate": "right"
+  },
+  "Q48": {
+   "col": 2,
+   "row": 2,
+   "gate": "right"
+  },
+  "Q49": {
+   "col": 2,
+   "row": 3,
+   "gate": "left"
+  },
+  "Q50": {
+   "col": 4,
+   "row": 1,
+   "gate": "left"
+  },
+  "Q51": {
+   "col": 4,
+   "row": 2,
+   "gate": "left"
+  },
+  "Q52": {
+   "col": 0,
+   "row": 3,
+   "gate": "right"
+  },
+  "Q53": {
+   "col": 0,
+   "row": 4,
+   "gate": "right"
+  },
+  "Q54": {
+   "col": 0,
+   "row": 1,
+   "gate": "right"
+  },
+  "Q55": {
+   "col": 0,
+   "row": 2,
+   "gate": "right"
+  },
+  "Q56": {
+   "col": 7,
+   "row": 2,
+   "gate": "left"
+  },
+  "Q57": {
+   "col": 7,
+   "row": 3,
+   "gate": "left"
+  },
+  "Q58": {
+   "col": 5,
+   "row": 1,
+   "gate": "left"
+  },
+  "Q59": {
+   "col": 5,
+   "row": 2,
+   "gate": "left"
+  },
+  "Q60": {
+   "col": 5,
+   "row": 3,
+   "gate": "left"
+  },
+  "R47": {
+   "col": 2,
+   "row": 0
+  },
+  "R50": {
+   "col": 4,
+   "row": 0
+  },
+  "R54": {
+   "col": 0,
+   "row": 0
+  },
+  "R57": {
+   "col": 8,
+   "row": 3
+  },
+  "R58": {
+   "col": 5,
+   "row": 0
+  },
+  "R60": {
+   "col": 5,
+   "row": 4
+  }
+ },
+ "labels": [
+  "VB1",
+  "VB2"
+ ],
+ "ports": {
+  "VB1": "left",
+  "VB2": "left"
+ },
+ "port_dirs": {
+  "VB1": "out",
+  "VB2": "out"
+ },
+ "groups": [
+  {
+   "name": "VB1 reference",
+   "devices": [
+    "R54",
+    "Q54",
+    "Q55"
+   ]
+  },
+  {
+   "name": "VB2 reference",
+   "devices": [
+    "Q52",
+    "Q53"
+   ]
+  },
+  {
+   "name": "gain stage 1",
+   "devices": [
+    "R47",
+    "Q47",
+    "Q48",
+    "Q49",
+    "C49"
+   ]
+  },
+  {
+   "name": "level shift",
+   "devices": [
+    "R50",
+    "Q50",
+    "Q51"
+   ]
+  },
+  {
+   "name": "gain stage 2",
+   "devices": [
+    "R58",
+    "Q58",
+    "Q59",
+    "Q60",
+    "R60",
+    "C58"
+   ]
+  },
+  {
+   "name": "output follower",
+   "devices": [
+    "Q56",
+    "Q57",
+    "R57"
+   ]
+  }
+ ],
+ "pairs": [],
+ "spacing": "normal",
+ "notes": "Same structure as v0. The bias references are on the far left and the loop reads left to right: gain stage 1 (net15), level shift (net7), cascode gain stage 2 (net14), output follower (net16). The VB2 reference (Q52 follower over Q53 diode) now sits in the outer left column below the VB1 reference, so both bias ports enter from the left edge. Col 1 is left empty as wire room for the net16 and net7 wires. Q47 now faces right like Q48, so the cascode stack is straight. VB1 and VB2 stay as labels; net7, net14, net15 and net16 stay as wires."
+}

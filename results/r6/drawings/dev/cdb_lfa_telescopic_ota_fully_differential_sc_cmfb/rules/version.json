@@ -1,0 +1,100 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 6.9,
+ "sha256": "dae824102ad7f69c615be01dfd97158b30abc9e2726ddd393c8125ff62ccbb09",
+ "metrics": {
+  "n_devices": 10,
+  "errors": 0,
+  "warnings": 3,
+  "crossings": 0,
+  "bends": 16,
+  "wirelength": 4460,
+  "width": 780,
+  "height": 1280,
+  "aspect": 1.64,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 52,
+  "by_rule": {
+   "R1": 0,
+   "R2": 2,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 1,
+   "R8": 0
+  },
+  "score": 6.9
+ },
+ "lvs": "OK: name-bound exact (10 devices, 30 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 2.09,
+ "error": "engine certificate failed for this draft",
+ "sch": "runs/r6_dev_final/cdb_lfa_telescopic_ota_fully_differential_sc_cmfb/rules/steps/000_rules/cdb_lfa_telescopic_ota_fully_differential_sc_cmfb.sch",
+ "png": "runs/r6_dev_final/cdb_lfa_telescopic_ota_fully_differential_sc_cmfb/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_dev_final/cdb_lfa_telescopic_ota_fully_differential_sc_cmfb/rules/work/cdb_lfa_telescopic_ota_fully_differential_sc_cmfb.sch",
+  "sch_sha256": "dae824102ad7f69c615be01dfd97158b30abc9e2726ddd393c8125ff62ccbb09",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 10,
+   "params_checked": 30,
+   "params_text": 0,
+   "tokens_checked": 10,
+   "n_nets": 16,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_dev_final/cdb_lfa_telescopic_ota_fully_differential_sc_cmfb/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (10 devices, 30 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_p13"
+   ],
+   "msg": "text 'voutp' of n2s_p13 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "voutn"
+   ],
+   "msg": "port voutn terminal sits inside the drawing at (160,400); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "D1"
+   ],
+   "msg": "port D1 terminal sits inside the drawing at (340,1310); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "sparse drawing: 100k units^2 per device"
+  }
+ ]
+}

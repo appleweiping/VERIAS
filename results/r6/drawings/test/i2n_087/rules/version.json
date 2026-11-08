@@ -1,0 +1,219 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 45.019,
+ "sha256": "f499f116fde591aeef6ad9c72c2b05e86d22a6c8cd3f2551d7faf25a845a49ad",
+ "metrics": {
+  "n_devices": 29,
+  "errors": 0,
+  "warnings": 16,
+  "crossings": 7,
+  "bends": 65,
+  "wirelength": 11270,
+  "width": 1880,
+  "height": 1060,
+  "aspect": 1.77,
+  "labels": 9,
+  "label_nets": [
+   "net23"
+  ],
+  "wires": 173,
+  "by_rule": {
+   "R1": 0,
+   "R2": 1,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 1,
+   "R7": 14,
+   "R8": 0
+  },
+  "score": 45.019
+ },
+ "lvs": "OK: name-bound exact (29 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 2.17,
+ "error": "",
+ "sch": "runs/r6_final/i2n_087/rules/steps/000_rules/i2n_087.sch",
+ "png": "runs/r6_final/i2n_087/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/i2n_087/rules/work/i2n_087.sch",
+  "sch_sha256": "f499f116fde591aeef6ad9c72c2b05e86d22a6c8cd3f2551d7faf25a845a49ad",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 29,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 28,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/i2n_087/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (29 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m3",
+    "n22"
+   ],
+   "msg": "text 'net23' of n22 overlaps the symbol of m3"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m4",
+    "n23"
+   ],
+   "msg": "text 'net23' of n23 overlaps the symbol of m4"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m16",
+    "n24"
+   ],
+   "msg": "text 'net23' of n24 overlaps the symbol of m16"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m14",
+    "n27"
+   ],
+   "msg": "text 'net23' of n27 overlaps the symbol of m14"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n28"
+   ],
+   "msg": "text 'net10' of n28 lies on 2 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m20",
+    "n32"
+   ],
+   "msg": "text 'net28' of n32 overlaps the symbol of m20"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n33"
+   ],
+   "msg": "text 'net30' of n33 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m12",
+    "n38"
+   ],
+   "msg": "text 'net35' of n38 overlaps the symbol of m12"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n39"
+   ],
+   "msg": "text 'net37' of n39 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n40"
+   ],
+   "msg": "text 'net41' of n40 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m7",
+    "n43"
+   ],
+   "msg": "text 'net44' of n43 overlaps the symbol of m7"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m9",
+    "n44"
+   ],
+   "msg": "text 'net45' of n44 overlaps the symbol of m9"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n46"
+   ],
+   "msg": "text 'net47' of n46 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n47"
+   ],
+   "msg": "text 'net48' of n47 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "7 wire crossing(s) at (560,600), (600,180), (1330,250), (280,320), (600,310), (1830,290)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "OUT"
+   ],
+   "msg": "port OUT terminal sits inside the drawing at (1120,280); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "net23"
+   ],
+   "msg": "forward signal net net23 is drawn with 9 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "sparse drawing: 69k units^2 per device"
+  }
+ ]
+}

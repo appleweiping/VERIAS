@@ -1,0 +1,7 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_dev_final/cdb_wl_double_tail_sense_amplifier/plan_loop/work/common_centroid_p.sch
+.subckt common_centroid_p d1 d2 s
+*.PININFO d1:B d2:B s:B
+MP1 d1 d2 s s pmos l=14e-9 nfin=12
+MP0 d2 d1 s s pmos l=14e-9 nfin=12
+.ends
+.end

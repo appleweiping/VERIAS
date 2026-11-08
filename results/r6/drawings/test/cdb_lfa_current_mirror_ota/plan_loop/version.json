@@ -1,0 +1,92 @@
+{
+ "idx": 0,
+ "tag": "plan",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 4.858,
+ "sha256": "34306713c91130a1dec40fbc5f16970b49b3702bf7d50a789dbf5d585192f62e",
+ "metrics": {
+  "n_devices": 12,
+  "errors": 0,
+  "warnings": 1,
+  "crossings": 2,
+  "bends": 16,
+  "wirelength": 5270,
+  "width": 1160,
+  "height": 600,
+  "aspect": 1.93,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 58,
+  "by_rule": {
+   "R1": 0,
+   "R2": 1,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 4.858
+ },
+ "lvs": "OK: name-bound exact (12 devices, 36 parameters), Netgen MATCH vs original deck",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "port_side_mismatch": [],
+  "ports_not_drawn_as_terminal": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "honoured": true
+ },
+ "seconds": 1.41,
+ "error": "",
+ "sch": "runs/r6_final/cdb_lfa_current_mirror_ota/plan_loop/steps/000_plan/cdb_lfa_current_mirror_ota.sch",
+ "png": "runs/r6_final/cdb_lfa_current_mirror_ota/plan_loop/steps/000_plan/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_current_mirror_ota/plan_loop/work/cdb_lfa_current_mirror_ota.sch",
+  "sch_sha256": "34306713c91130a1dec40fbc5f16970b49b3702bf7d50a789dbf5d585192f62e",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 12,
+   "params_checked": 36,
+   "params_text": 36,
+   "n_nets": 12,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_current_mirror_ota/plan_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (12 devices, 36 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "2 wire crossing(s) at (1080,430), (120,430)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "id"
+   ],
+   "msg": "port id terminal sits inside the drawing at (520,570); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  }
+ ]
+}

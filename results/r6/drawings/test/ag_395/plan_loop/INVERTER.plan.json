@@ -1,0 +1,35 @@
+{
+ "devices": {
+  "M0": {
+   "col": 0,
+   "row": 0,
+   "gate": "left"
+  },
+  "M1": {
+   "col": 0,
+   "row": 1,
+   "gate": "left"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "A": "left",
+  "Q": "right"
+ },
+ "port_dirs": {
+  "A": "in",
+  "Q": "out"
+ },
+ "groups": [
+  {
+   "name": "inverter",
+   "devices": [
+    "M0",
+    "M1"
+   ]
+  }
+ ],
+ "pairs": [],
+ "spacing": "compact",
+ "notes": "This is the classic inverter drawing. PMOS M0 is on top with its source on the VDD rail glyph, and NMOS M1 is below it with its source on the VSS glyph, both in column 0. The two gates face left and are joined by one vertical wire, with input A on the left edge. The joined drains form Q, which runs to the right edge."
+}

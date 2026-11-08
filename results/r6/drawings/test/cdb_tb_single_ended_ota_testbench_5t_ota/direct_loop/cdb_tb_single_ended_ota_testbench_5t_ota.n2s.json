@@ -1,0 +1,106 @@
+{
+ "cell": "cdb_tb_single_ended_ota_testbench_5t_ota",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "cell_c96c6d5b",
+ "issues": [],
+ "labels": [
+  "ibias",
+  "net2",
+  "net3",
+  "vdd",
+  "vn",
+  "vout",
+  "vp",
+  "vss"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "m0": "m0",
+   "m1": "m1",
+   "m2": "m2",
+   "m3": "m3",
+   "m4": "m4",
+   "m5": "m5"
+  },
+  "net": {
+   "ibias": "ibias",
+   "net2": "net2",
+   "net3": "net3",
+   "vdd": "vdd",
+   "vn": "vn",
+   "vout": "vout",
+   "vp": "vp",
+   "vss": "vss"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "m0": {
+   "b": "net2",
+   "d": "net3",
+   "g": "vp",
+   "s": "net2"
+  },
+  "m1": {
+   "b": "vdd",
+   "d": "net3",
+   "g": "net3",
+   "s": "vdd"
+  },
+  "m2": {
+   "b": "net2",
+   "d": "vout",
+   "g": "vn",
+   "s": "net2"
+  },
+  "m3": {
+   "b": "vdd",
+   "d": "vout",
+   "g": "net3",
+   "s": "vdd"
+  },
+  "m4": {
+   "b": "vss",
+   "d": "net2",
+   "g": "ibias",
+   "s": "vss"
+  },
+  "m5": {
+   "b": "vss",
+   "d": "ibias",
+   "g": "ibias",
+   "s": "vss"
+  }
+ },
+ "ports": [
+  {
+   "dir": null,
+   "name": "vp"
+  },
+  {
+   "dir": null,
+   "name": "vn"
+  },
+  {
+   "dir": null,
+   "name": "vout"
+  },
+  {
+   "dir": null,
+   "name": "vdd"
+  },
+  {
+   "dir": null,
+   "name": "vss"
+  },
+  {
+   "dir": null,
+   "name": "ibias"
+  }
+ ],
+ "source_sha256": null,
+ "style": "house"
+}

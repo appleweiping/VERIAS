@@ -1,0 +1,131 @@
+{
+ "cell": "cdb_pm_sc_dc_dc_converter_3_1",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "cell_c96c6d5b",
+ "issues": [],
+ "labels": [
+  "0",
+  "phi1",
+  "phi2",
+  "phi2_bar",
+  "vdd",
+  "vin",
+  "vout",
+  "vss"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "Mxn0": "Mxn0",
+   "Mxp0": "Mxp0",
+   "Mxp1": "Mxp1",
+   "Mxp2": "Mxp2",
+   "Mxp3": "Mxp3",
+   "Mxp4": "Mxp4",
+   "Mxp5": "Mxp5",
+   "c0": "c0",
+   "c1": "c1"
+  },
+  "net": {
+   "0": "0",
+   "net03": "net03",
+   "net1": "net1",
+   "net2": "net2",
+   "net4": "net4",
+   "phi1": "phi1",
+   "phi2": "phi2",
+   "phi2_bar": "phi2_bar",
+   "vdd": "vdd",
+   "vin": "vin",
+   "vout": "vout",
+   "vss": "vss"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "Mxn0": {
+   "b": "vss",
+   "d": "net1",
+   "g": "phi2_bar",
+   "s": "0"
+  },
+  "Mxp0": {
+   "b": "vdd",
+   "d": "vin",
+   "g": "phi1",
+   "s": "net4"
+  },
+  "Mxp1": {
+   "b": "vdd",
+   "d": "net2",
+   "g": "phi1",
+   "s": "net03"
+  },
+  "Mxp2": {
+   "b": "vdd",
+   "d": "net1",
+   "g": "phi1",
+   "s": "vout"
+  },
+  "Mxp3": {
+   "b": "vdd",
+   "d": "net4",
+   "g": "phi2",
+   "s": "vout"
+  },
+  "Mxp4": {
+   "b": "vss",
+   "d": "net03",
+   "g": "phi2_bar",
+   "s": "0"
+  },
+  "Mxp5": {
+   "b": "vdd",
+   "d": "net2",
+   "g": "phi2",
+   "s": "vout"
+  },
+  "c0": {
+   "n": "net03",
+   "p": "net4"
+  },
+  "c1": {
+   "n": "net1",
+   "p": "net2"
+  }
+ },
+ "ports": [
+  {
+   "dir": null,
+   "name": "phi1"
+  },
+  {
+   "dir": null,
+   "name": "phi2"
+  },
+  {
+   "dir": null,
+   "name": "phi2_bar"
+  },
+  {
+   "dir": null,
+   "name": "vout"
+  },
+  {
+   "dir": null,
+   "name": "vin"
+  },
+  {
+   "dir": null,
+   "name": "vss"
+  },
+  {
+   "dir": null,
+   "name": "vdd"
+  }
+ ],
+ "source_sha256": null,
+ "style": "house"
+}

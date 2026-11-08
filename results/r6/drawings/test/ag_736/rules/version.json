@@ -1,0 +1,86 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 4.419,
+ "sha256": "da96623bb6db0a6b6b23a6cd1519bba1a0b795686ef5987f8eddb9ee3b450087",
+ "metrics": {
+  "n_devices": 3,
+  "errors": 0,
+  "warnings": 2,
+  "crossings": 0,
+  "bends": 8,
+  "wirelength": 590,
+  "width": 260,
+  "height": 220,
+  "aspect": 1.18,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 16,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 2,
+   "R8": 0
+  },
+  "score": 4.419
+ },
+ "lvs": "OK: name-bound exact (3 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.82,
+ "error": "",
+ "sch": "runs/r6_final/ag_736/rules/steps/000_rules/ag_736.sch",
+ "png": "runs/r6_final/ag_736/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/ag_736/rules/work/ag_736.sch",
+  "sch_sha256": "da96623bb6db0a6b6b23a6cd1519bba1a0b795686ef5987f8eddb9ee3b450087",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 3,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 4,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/ag_736/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (3 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n4"
+   ],
+   "msg": "text 'net6' of n4 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m1",
+    "n4"
+   ],
+   "msg": "text 'net6' of n4 overlaps the symbol of m1"
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/cdb_pm_sc_dc_dc_converter_3_1/plan_loop/work/cdb_pm_sc_dc_dc_converter_3_1.sch
+.subckt cdb_pm_sc_dc_dc_converter_3_1 phi1 phi2 phi2_bar vout vin vss vdd
+*.PININFO phi1:I phi2:I phi2_bar:I vout:O vin:I vss:B vdd:B
+Mxp3 net4 phi2 vout vdd pmos m=1 l=14e-9 nfin=40 nf=10
+Mxp5 net2 phi2 vout vdd pmos m=1 l=14e-9 nfin=40 nf=10
+Mxp0 vin phi1 net4 vdd pmos m=1 l=14e-9 nfin=40 nf=10
+c0 net4 net03 200e-12
+Mxp1 net2 phi1 net03 vdd pmos m=1 l=14e-9 nfin=40 nf=10
+c1 net2 net1 200e-12
+Mxp2 net1 phi1 vout vdd pmos m=1 l=14e-9 nfin=40 nf=10
+Mxp4 net03 phi2_bar 0 vss nmos m=1 l=14e-9 nfin=40 nf=10
+Mxn0 net1 phi2_bar 0 vss nmos m=1 l=14e-9 nfin=40 nf=10
+.ends
+.end

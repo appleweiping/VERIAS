@@ -1,0 +1,9 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_dev_final/ag_389/plan_loop/work/ag_389.sch
+.subckt ag_389 VSS VIN1 VIN2 VOUT1 VOUT2 VCLK1
+*.PININFO VSS:B VIN1:I VIN2:I VOUT1:O VOUT2:O VCLK1:I
+M1 VIN1 VCLK1 VOUT1 VSS nmos4
+C0 VOUT1 VSS capacitor
+M2 VIN2 VCLK1 VOUT2 VSS nmos4
+C1 VOUT2 VSS capacitor
+.ends
+.end

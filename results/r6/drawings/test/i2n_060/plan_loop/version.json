@@ -1,0 +1,98 @@
+{
+ "idx": 2,
+ "tag": "rev2",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 5.434,
+ "sha256": "6ad1f071d678517ab77258b901f88a5bde8781c64398798f99dd8c4216995ba3",
+ "metrics": {
+  "n_devices": 10,
+  "errors": 0,
+  "warnings": 1,
+  "crossings": 2,
+  "bends": 27,
+  "wirelength": 7130,
+  "width": 1340,
+  "height": 630,
+  "aspect": 2.13,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 63,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 1,
+   "R8": 0
+  },
+  "score": 5.434
+ },
+ "lvs": "OK: name-bound exact (10 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "port_side_mismatch": [],
+  "ports_not_drawn_as_terminal": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "honoured": true
+ },
+ "seconds": 0.78,
+ "error": "",
+ "sch": "runs/r6_final/i2n_060/plan_loop/steps/002_rev2/i2n_060.sch",
+ "png": "runs/r6_final/i2n_060/plan_loop/steps/002_rev2/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/i2n_060/plan_loop/work/i2n_060.sch",
+  "sch_sha256": "6ad1f071d678517ab77258b901f88a5bde8781c64398798f99dd8c4216995ba3",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 10,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 11,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/i2n_060/plan_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (10 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n11"
+   ],
+   "msg": "text 'net3' of n11 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "2 wire crossing(s) at (670,670), (770,660)"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "sparse drawing: 84k units^2 per device"
+  }
+ ]
+}

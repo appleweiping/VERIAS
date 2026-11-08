@@ -1,0 +1,8 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/amsb_easy_14/rules/work/amsb_easy_14.sch
+.subckt amsb_easy_14 VDD VSS VIN VOUT
+*.PININFO VDD:B VSS:B VIN:B VOUT:B
+M1 VOUT VIN net1 VSS nmos
+R0 VDD VOUT resistor
+M2 VSS VSS net1 VDD pmos
+.ends
+.end

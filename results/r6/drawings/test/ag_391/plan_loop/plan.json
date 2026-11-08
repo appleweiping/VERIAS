@@ -1,0 +1,95 @@
+{
+ "devices": {
+  "C0": {
+   "col": 1,
+   "row": 1,
+   "orient": "h"
+  },
+  "C1": {
+   "col": 3,
+   "row": 1,
+   "orient": "h"
+  },
+  "M0": {
+   "col": 2,
+   "row": 3,
+   "gate": "left"
+  },
+  "M3": {
+   "col": 0,
+   "row": 2,
+   "gate": "left"
+  },
+  "M5": {
+   "col": 4,
+   "row": 2,
+   "gate": "right"
+  },
+  "M8": {
+   "col": 0,
+   "row": 0,
+   "gate": "right"
+  },
+  "M9": {
+   "col": 4,
+   "row": 0,
+   "gate": "left"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VIN1": "left",
+  "VIN2": "right",
+  "VB1": "auto"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VIN2": "in",
+  "VB1": "in"
+ },
+ "groups": [
+  {
+   "name": "loads",
+   "devices": [
+    "M8",
+    "M9"
+   ]
+  },
+  {
+   "name": "input_pair",
+   "devices": [
+    "M3",
+    "M5"
+   ]
+  },
+  {
+   "name": "cmfb",
+   "devices": [
+    "C0",
+    "C1"
+   ]
+  },
+  {
+   "name": "tail",
+   "devices": [
+    "M0"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M8",
+   "M9"
+  ],
+  [
+   "M3",
+   "M5"
+  ],
+  [
+   "C0",
+   "C1"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "Each half has its own column, mirrored about center column 2: M8 over M3 on the left and M9 over M5 on the right. The PMOS loads in row 0 face inward, so one short VB1 gate bar joins them on the axis, with the VB1 port beside the bar. The input pair in row 2 faces outward, so VIN1 enters from the left and VIN2 from the right. The CMFB caps are horizontal in row 1, at the height of the output nodes. They run from VOUT1 and VOUT2 inward to net013 on the axis, which drops straight down to the gate of tail M0 at the bottom center. The loop stays between the two halves and does not cross the forward path."
+}

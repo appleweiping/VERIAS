@@ -1,0 +1,62 @@
+{
+ "cell": "INVERTER",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "INVERTER",
+ "issues": [],
+ "labels": [
+  "A",
+  "Q",
+  "VDD",
+  "VSS"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "M0": "M0",
+   "M1": "M1"
+  },
+  "net": {
+   "A": "A",
+   "Q": "Q",
+   "VDD": "VDD",
+   "VSS": "VSS"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "M0": {
+   "b": "VDD",
+   "d": "Q",
+   "g": "A",
+   "s": "VDD"
+  },
+  "M1": {
+   "b": "VSS",
+   "d": "Q",
+   "g": "A",
+   "s": "VSS"
+  }
+ },
+ "ports": [
+  {
+   "dir": "in",
+   "name": "A"
+  },
+  {
+   "dir": "out",
+   "name": "Q"
+  },
+  {
+   "dir": null,
+   "name": "VDD"
+  },
+  {
+   "dir": null,
+   "name": "VSS"
+  }
+ ],
+ "source_sha256": null,
+ "style": "house"
+}

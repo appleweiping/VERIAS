@@ -1,0 +1,60 @@
+{
+ "devices": {
+  "M0": {
+   "col": 2,
+   "row": 1,
+   "gate": "left"
+  },
+  "M13": {
+   "col": 0,
+   "row": 1,
+   "gate": "left"
+  },
+  "R0": {
+   "col": 0,
+   "row": 0
+  },
+  "R1": {
+   "col": 2,
+   "row": 0
+  },
+  "R6": {
+   "col": 1,
+   "row": 2
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VIN1": "left",
+  "VOUT1": "right"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VOUT1": "out"
+ },
+ "groups": [
+  {
+   "name": "input_branch",
+   "devices": [
+    "R0",
+    "M13"
+   ]
+  },
+  {
+   "name": "output_branch",
+   "devices": [
+    "R1",
+    "M0"
+   ]
+  },
+  {
+   "name": "shared_source_resistor",
+   "devices": [
+    "R6"
+   ]
+  }
+ ],
+ "pairs": [],
+ "spacing": "normal",
+ "notes": "This is a source-coupled Schmitt trigger, not a differential pair: M13's drain net5 drives M0's gate, and the two share the source resistor R6 at net7. It is drawn as single-ended left-to-right flow. Column 0 is the input branch (R0 over M13), column 2 is the output branch (R1 over M0), and R6 is centered below on column 1 at the net7 T-junction. VIN1 enters on the left. net5 runs through the empty column 1 to M0's left-facing gate, and VOUT1 leaves on the right. No matched pairs are declared because M13 and M0 are cascaded stages, not mirror halves."
+}

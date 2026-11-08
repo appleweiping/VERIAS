@@ -1,0 +1,160 @@
+{
+ "idx": 2,
+ "tag": "rev2",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 28.14,
+ "sha256": "77f66e1ed2051ace1edcc186da29d8b555d5e56b576296db9d24396eb14ad8e2",
+ "metrics": {
+  "n_devices": 29,
+  "errors": 0,
+  "warnings": 9,
+  "crossings": 7,
+  "bends": 62,
+  "wirelength": 10860,
+  "width": 1370,
+  "height": 840,
+  "aspect": 1.63,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 174,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 9,
+   "R8": 0
+  },
+  "score": 28.14
+ },
+ "lvs": "OK: name-bound exact (29 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "port_side_mismatch": [],
+  "ports_not_drawn_as_terminal": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "honoured": true
+ },
+ "seconds": 2.97,
+ "error": "",
+ "sch": "runs/r6_final/i2n_029/plan_loop/steps/002_rev2/i2n_029.sch",
+ "png": "runs/r6_final/i2n_029/plan_loop/steps/002_rev2/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/i2n_029/plan_loop/work/i2n_029.sch",
+  "sch_sha256": "77f66e1ed2051ace1edcc186da29d8b555d5e56b576296db9d24396eb14ad8e2",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 29,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 22,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/i2n_029/plan_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (29 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m7",
+    "n25"
+   ],
+   "msg": "text 'net2' of n25 overlaps the symbol of m7"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m18",
+    "n29"
+   ],
+   "msg": "text 'net17' of n29 overlaps the symbol of m18"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n30"
+   ],
+   "msg": "text 'net10' of n30 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n31"
+   ],
+   "msg": "text 'net11' of n31 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n33"
+   ],
+   "msg": "text 'net16' of n33 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n35"
+   ],
+   "msg": "text 'net20' of n35 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m16",
+    "n36"
+   ],
+   "msg": "text 'net5' of n36 overlaps the symbol of m16"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m17",
+    "n37"
+   ],
+   "msg": "text 'net6' of n37 overlaps the symbol of m17"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n39"
+   ],
+   "msg": "text 'net8' of n39 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "7 wire crossing(s) at (1240,190), (600,190), (920,190), (850,190), (760,190), (920,330)"
+  }
+ ]
+}

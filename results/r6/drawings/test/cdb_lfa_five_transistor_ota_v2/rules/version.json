@@ -1,0 +1,75 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 1.437,
+ "sha256": "28204675c8bc36a9e3544451c02d774671476f81a9024c92869292a175b34328",
+ "metrics": {
+  "n_devices": 8,
+  "errors": 0,
+  "warnings": 0,
+  "crossings": 1,
+  "bends": 8,
+  "wirelength": 2280,
+  "width": 734,
+  "height": 400,
+  "aspect": 1.83,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 34,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 1.437
+ },
+ "lvs": "OK: name-bound exact (8 devices, 20 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.97,
+ "error": "",
+ "sch": "runs/r6_final/cdb_lfa_five_transistor_ota_v2/rules/steps/000_rules/cdb_lfa_five_transistor_ota_v2.sch",
+ "png": "runs/r6_final/cdb_lfa_five_transistor_ota_v2/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_five_transistor_ota_v2/rules/work/cdb_lfa_five_transistor_ota_v2.sch",
+  "sch_sha256": "28204675c8bc36a9e3544451c02d774671476f81a9024c92869292a175b34328",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 8,
+   "params_checked": 20,
+   "params_text": 20,
+   "n_nets": 8,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_five_transistor_ota_v2/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (8 devices, 20 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "1 wire crossing(s) at (700,310)"
+  }
+ ]
+}

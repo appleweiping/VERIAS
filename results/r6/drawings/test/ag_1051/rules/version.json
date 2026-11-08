@@ -1,0 +1,141 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 20.79,
+ "sha256": "c0a04c9e095513ccc3d012b2b00c936c1f0f25759f53598f3d2f8e83c4c59b38",
+ "metrics": {
+  "n_devices": 17,
+  "errors": 0,
+  "warnings": 8,
+  "crossings": 0,
+  "bends": 23,
+  "wirelength": 4670,
+  "width": 640,
+  "height": 1060,
+  "aspect": 1.66,
+  "labels": 12,
+  "label_nets": [
+   "VCLK2",
+   "VOUT2",
+   "net41"
+  ],
+  "wires": 78,
+  "by_rule": {
+   "R1": 0,
+   "R2": 2,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 2,
+   "R7": 4,
+   "R8": 0
+  },
+  "score": 20.79
+ },
+ "lvs": "OK: name-bound exact (17 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 2.38,
+ "error": "",
+ "sch": "runs/r6_final/ag_1051/rules/steps/000_rules/ag_1051.sch",
+ "png": "runs/r6_final/ag_1051/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/ag_1051/rules/work/ag_1051.sch",
+  "sch_sha256": "c0a04c9e095513ccc3d012b2b00c936c1f0f25759f53598f3d2f8e83c4c59b38",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 17,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 16,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/ag_1051/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (17 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M13",
+    "p15"
+   ],
+   "msg": "text 'VOUT1' of p15 overlaps text 'M13' of M13"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m13",
+    "n19"
+   ],
+   "msg": "text 'VCLK2' of n19 overlaps the symbol of m13"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m2",
+    "n25"
+   ],
+   "msg": "text 'net41' of n25 overlaps the symbol of m2"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m4",
+    "n27"
+   ],
+   "msg": "text 'net41' of n27 overlaps the symbol of m4"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "VOUT1"
+   ],
+   "msg": "port VOUT1 terminal sits inside the drawing at (680,1070); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "VOUT2"
+   ],
+   "msg": "port VOUT2 terminal sits inside the drawing at (360,810); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "VOUT2"
+   ],
+   "msg": "forward signal net VOUT2 is drawn with 4 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "net41"
+   ],
+   "msg": "forward signal net net41 is drawn with 5 name label(s); draw it as a wire"
+  }
+ ]
+}

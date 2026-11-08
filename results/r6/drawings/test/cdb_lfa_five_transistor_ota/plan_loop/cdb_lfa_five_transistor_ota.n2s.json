@@ -1,0 +1,106 @@
+{
+ "cell": "cdb_lfa_five_transistor_ota",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "cell_c96c6d5b",
+ "issues": [],
+ "labels": [
+  "id_ota",
+  "net017",
+  "net19",
+  "vdd_ota",
+  "vinn_ota",
+  "vinp_ota",
+  "vout_ota",
+  "vss_ota"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "Mxn0": "Mxn0",
+   "Mxn1": "Mxn1",
+   "Mxn2": "Mxn2",
+   "Mxn3": "Mxn3",
+   "Mxp0": "Mxp0",
+   "Mxp1": "Mxp1"
+  },
+  "net": {
+   "id_ota": "id_ota",
+   "net017": "net017",
+   "net19": "net19",
+   "vdd_ota": "vdd_ota",
+   "vinn_ota": "vinn_ota",
+   "vinp_ota": "vinp_ota",
+   "vout_ota": "vout_ota",
+   "vss_ota": "vss_ota"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "Mxn0": {
+   "b": "vss_ota",
+   "d": "net19",
+   "g": "vinp_ota",
+   "s": "net017"
+  },
+  "Mxn1": {
+   "b": "vss_ota",
+   "d": "vout_ota",
+   "g": "vinn_ota",
+   "s": "net017"
+  },
+  "Mxn2": {
+   "b": "vss_ota",
+   "d": "net017",
+   "g": "id_ota",
+   "s": "vss_ota"
+  },
+  "Mxn3": {
+   "b": "vss_ota",
+   "d": "id_ota",
+   "g": "id_ota",
+   "s": "vss_ota"
+  },
+  "Mxp0": {
+   "b": "vdd_ota",
+   "d": "net19",
+   "g": "net19",
+   "s": "vdd_ota"
+  },
+  "Mxp1": {
+   "b": "vdd_ota",
+   "d": "vout_ota",
+   "g": "net19",
+   "s": "vdd_ota"
+  }
+ },
+ "ports": [
+  {
+   "dir": "in",
+   "name": "vinn_ota"
+  },
+  {
+   "dir": "in",
+   "name": "vinp_ota"
+  },
+  {
+   "dir": "out",
+   "name": "vout_ota"
+  },
+  {
+   "dir": "in",
+   "name": "id_ota"
+  },
+  {
+   "dir": null,
+   "name": "vdd_ota"
+  },
+  {
+   "dir": "inout",
+   "name": "vss_ota"
+  }
+ ],
+ "source_sha256": null,
+ "style": "house"
+}

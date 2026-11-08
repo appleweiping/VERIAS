@@ -1,0 +1,2093 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 505.416,
+ "sha256": "8a10b22bde2e8a0bfc3b84fb48b9011dc2c445a316195b2014f8f44c246e1f2c",
+ "metrics": {
+  "n_devices": 61,
+  "errors": 0,
+  "warnings": 221,
+  "crossings": 0,
+  "bends": 0,
+  "wirelength": 2490,
+  "width": 5540,
+  "height": 1280,
+  "aspect": 4.33,
+  "labels": 211,
+  "label_nets": [
+   "dig_bpf_0_",
+   "dig_bpf_1_",
+   "dig_bpf_2_",
+   "dig_bpf_3_",
+   "outm",
+   "outp",
+   "vddsw",
+   "vss",
+   "xi5/b0_buf",
+   "xi5/b0_inv",
+   "xi5/b1_buf",
+   "xi5/b1_inv",
+   "xi5/b2_buf",
+   "xi5/b2_inv",
+   "xi5/b3_buf",
+   "xi5/b3_inv",
+   "xi5/net0104",
+   "xi5/net0105",
+   "xi5/net0106",
+   "xi5/net0120",
+   "xi5/net0155",
+   "xi5/net0157",
+   "xi5/net0158",
+   "xi5/net0159",
+   "xi5/net1",
+   "xi5/net2",
+   "xi5/net3",
+   "xi5/net4",
+   "xi5/xi16/net05",
+   "xi5/xi16/net06",
+   "xi5/xi16/net6",
+   "xi5/xi17/net05",
+   "xi5/xi17/net06",
+   "xi5/xi17/net6",
+   "xi5/xi18/net05",
+   "xi5/xi18/net06",
+   "xi5/xi18/net6",
+   "xi5/xi19/net05",
+   "xi5/xi19/net06",
+   "xi5/xi19/net6"
+  ],
+  "wires": 222,
+  "by_rule": {
+   "R1": 0,
+   "R2": 7,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 12,
+   "R7": 202,
+   "R8": 0
+  },
+  "score": 505.416
+ },
+ "lvs": "OK: name-bound exact (61 devices, 235 parameters), Netgen SKIPPED_BLACKBOX vs black boxes ['mimcap', 'moscap', 'resistor', 'spiral_sym_ct_mu_z']",
+ "fidelity": {},
+ "seconds": 3.78,
+ "error": "",
+ "sch": "runs/r6_final/cdb_rf_bandpass_filter/rules/steps/000_rules/cdb_rf_bandpass_filter.sch",
+ "png": "runs/r6_final/cdb_rf_bandpass_filter/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/cdb_rf_bandpass_filter/rules/work/cdb_rf_bandpass_filter.sch",
+  "sch_sha256": "8a10b22bde2e8a0bfc3b84fb48b9011dc2c445a316195b2014f8f44c246e1f2c",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 61,
+   "params_checked": 235,
+   "params_text": 0,
+   "tokens_checked": 38,
+   "n_nets": 44,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "SKIPPED_BLACKBOX",
+   "reference": "black boxes ['mimcap', 'moscap', 'resistor', 'spiral_sym_ct_mu_z']",
+   "report": null
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (61 devices, 235 parameters), Netgen SKIPPED_BLACKBOX vs black boxes ['mimcap', 'moscap', 'resistor', 'spiral_sym_ct_mu_z']",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M.xi5.m33",
+    "n2s_n183"
+   ],
+   "msg": "text 'w=1u l=60n' of M.xi5.m33 overlaps text 'xi5/net0158' of n2s_n183"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M.xi5.m27",
+    "n2s_n168"
+   ],
+   "msg": "text 'w=1u l=60n' of M.xi5.m27 overlaps text 'xi5/net0105' of n2s_n168"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi16.xr0",
+    "n2s_n7"
+   ],
+   "msg": "text 'p2' of X.xi5.xi16.xr0 overlaps text 'vss' of n2s_n7"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi16.xr4",
+    "n2s_n11"
+   ],
+   "msg": "text 'p2' of X.xi5.xi16.xr4 overlaps text 'vss' of n2s_n11"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M.xi5.m36",
+    "n2s_n12"
+   ],
+   "msg": "text 'w=1u l=60n' of M.xi5.m36 overlaps text 'vss' of n2s_n12"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M.xi5.m30",
+    "n2s_n14"
+   ],
+   "msg": "text 'w=1u l=60n' of M.xi5.m30 overlaps text 'vss' of n2s_n14"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi17.xr0",
+    "n2s_n18"
+   ],
+   "msg": "text 'p2' of X.xi5.xi17.xr0 overlaps text 'vss' of n2s_n18"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi17.xr4",
+    "n2s_n21"
+   ],
+   "msg": "text 'p2' of X.xi5.xi17.xr4 overlaps text 'vss' of n2s_n21"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xc0",
+    "n2s_n22"
+   ],
+   "msg": "text 'p2' of X.xi5.xc0 overlaps text 'vss' of n2s_n22"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xc1",
+    "n2s_n23"
+   ],
+   "msg": "text 'p2' of X.xi5.xc1 overlaps text 'vss' of n2s_n23"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n24",
+    "xc0"
+   ],
+   "msg": "text 'p2' of xc0 overlaps text 'vss' of n2s_n24"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n26",
+    "xl4"
+   ],
+   "msg": "text 'p1' of xl4 overlaps text 'vdd_bpf0p5' of n2s_n26"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n25",
+    "xl4"
+   ],
+   "msg": "text 'p2' of xl4 overlaps text 'vss' of n2s_n25"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n26",
+    "xl4"
+   ],
+   "msg": "text 'p3' of xl4 overlaps text 'vdd_bpf0p5' of n2s_n26"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n132",
+    "xc4"
+   ],
+   "msg": "text 'p1' of xc4 overlaps text 'vtune' of n2s_n132"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M.xi5.m14",
+    "n2s_n151"
+   ],
+   "msg": "text 'w=1u l=60n' of M.xi5.m14 overlaps text 'xi5/b2_buf' of n2s_n151"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M.xi5.m12",
+    "n2s_n154"
+   ],
+   "msg": "text 'w=1u l=60n' of M.xi5.m12 overlaps text 'xi5/b2_inv' of n2s_n154"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi18.xr4",
+    "n2s_n33"
+   ],
+   "msg": "text 'p2' of X.xi5.xi18.xr4 overlaps text 'vss' of n2s_n33"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi18.xr2",
+    "n2s_n34"
+   ],
+   "msg": "text 'p2' of X.xi5.xi18.xr2 overlaps text 'vss' of n2s_n34"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M.xi5.m42",
+    "n2s_n179"
+   ],
+   "msg": "text 'w=1u l=60n' of M.xi5.m42 overlaps text 'xi5/net0155' of n2s_n179"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M.xi5.m38",
+    "n2s_n176"
+   ],
+   "msg": "text 'w=1u l=60n' of M.xi5.m38 overlaps text 'xi5/net0120' of n2s_n176"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi17.xr1",
+    "n2s_n43"
+   ],
+   "msg": "text 'p2' of X.xi5.xi17.xr1 overlaps text 'vss' of n2s_n43"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xc2",
+    "n2s_n44"
+   ],
+   "msg": "text 'p2' of X.xi5.xc2 overlaps text 'vss' of n2s_n44"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "Mxm20",
+    "n2s_n47"
+   ],
+   "msg": "text 'lr=120n nr=10' of Mxm20 overlaps text 'vss' of n2s_n47"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "Mxm20",
+    "n2s_n47"
+   ],
+   "msg": "text 'sigma=1 wr=2.5u' of Mxm20 overlaps text 'vss' of n2s_n47"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xc3",
+    "n2s_n49"
+   ],
+   "msg": "text 'p2' of X.xi5.xc3 overlaps text 'vss' of n2s_n49"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "Mxm8",
+    "n2s_n52"
+   ],
+   "msg": "text 'lr=120n nr=8' of Mxm8 overlaps text 'vss' of n2s_n52"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "Mxm8",
+    "n2s_n52"
+   ],
+   "msg": "text 'sigma=1 wr=2.5u' of Mxm8 overlaps text 'vss' of n2s_n52"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M.xi5.m13",
+    "n2s_n54"
+   ],
+   "msg": "text 'w=1u l=60n' of M.xi5.m13 overlaps text 'vss' of n2s_n54"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M.xi5.m15",
+    "n2s_n56"
+   ],
+   "msg": "text 'w=1u l=60n' of M.xi5.m15 overlaps text 'vss' of n2s_n56"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi19.xr4",
+    "n2s_n58"
+   ],
+   "msg": "text 'p2' of X.xi5.xi19.xr4 overlaps text 'vss' of n2s_n58"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi19.xr2",
+    "n2s_n59"
+   ],
+   "msg": "text 'p2' of X.xi5.xi19.xr2 overlaps text 'vss' of n2s_n59"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi18.xr1",
+    "n2s_n60"
+   ],
+   "msg": "text 'p2' of X.xi5.xi18.xr1 overlaps text 'vss' of n2s_n60"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M.xi5.m44",
+    "n2s_n61"
+   ],
+   "msg": "text 'w=1u l=60n' of M.xi5.m44 overlaps text 'vss' of n2s_n61"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M.xi5.m40",
+    "n2s_n63"
+   ],
+   "msg": "text 'w=1u l=60n' of M.xi5.m40 overlaps text 'vss' of n2s_n63"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi17.xr2",
+    "n2s_n69"
+   ],
+   "msg": "text 'p2' of X.xi5.xi17.xr2 overlaps text 'vss' of n2s_n69"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi16.xr1",
+    "n2s_n70"
+   ],
+   "msg": "text 'p2' of X.xi5.xi16.xr1 overlaps text 'vss' of n2s_n70"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M.xi5.m5",
+    "n2s_n136"
+   ],
+   "msg": "text 'w=1u l=60n' of M.xi5.m5 overlaps text 'xi5/b0_inv' of n2s_n136"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi18.xr0",
+    "n2s_n75"
+   ],
+   "msg": "text 'p2' of X.xi5.xi18.xr0 overlaps text 'vss' of n2s_n75"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M.xi5.m34",
+    "n2s_n185"
+   ],
+   "msg": "text 'w=1u l=60n' of M.xi5.m34 overlaps text 'xi5/net0159' of n2s_n185"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi16.xr2",
+    "n2s_n84"
+   ],
+   "msg": "text 'p2' of X.xi5.xi16.xr2 overlaps text 'vss' of n2s_n84"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M.xi5.m4",
+    "n2s_n85"
+   ],
+   "msg": "text 'w=1u l=60n' of M.xi5.m4 overlaps text 'vss' of n2s_n85"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi19.xr0",
+    "n2s_n89"
+   ],
+   "msg": "text 'p2' of X.xi5.xi19.xr0 overlaps text 'vss' of n2s_n89"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi19.xr1",
+    "n2s_n90"
+   ],
+   "msg": "text 'p2' of X.xi5.xi19.xr1 overlaps text 'vss' of n2s_n90"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M.xi5.m37",
+    "n2s_n91"
+   ],
+   "msg": "text 'w=1u l=60n' of M.xi5.m37 overlaps text 'vss' of n2s_n91"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n167",
+    "n2s_n2"
+   ],
+   "msg": "text 'vddsw' of n2s_n2 overlaps text 'xi5/net0105' of n2s_n167"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n104",
+    "n2s_n4"
+   ],
+   "msg": "text 'vddsw' of n2s_n4 overlaps text 'dig_bpf_1_' of n2s_n104"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n13",
+    "n2s_n169"
+   ],
+   "msg": "text 'vss' of n2s_n13 overlaps text 'xi5/net0105' of n2s_n169"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n105",
+    "n2s_n15"
+   ],
+   "msg": "text 'vss' of n2s_n15 overlaps text 'dig_bpf_1_' of n2s_n105"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n153",
+    "n2s_n29"
+   ],
+   "msg": "text 'vddsw' of n2s_n29 overlaps text 'xi5/b2_inv' of n2s_n153"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n108",
+    "n2s_n31"
+   ],
+   "msg": "text 'vddsw' of n2s_n31 overlaps text 'dig_bpf_2_' of n2s_n108"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n175",
+    "n2s_n36"
+   ],
+   "msg": "text 'vddsw' of n2s_n36 overlaps text 'xi5/net0120' of n2s_n175"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n112",
+    "n2s_n38"
+   ],
+   "msg": "text 'vddsw' of n2s_n38 overlaps text 'dig_bpf_3_' of n2s_n112"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n155",
+    "n2s_n55"
+   ],
+   "msg": "text 'vss' of n2s_n55 overlaps text 'xi5/b2_inv' of n2s_n155"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n109",
+    "n2s_n57"
+   ],
+   "msg": "text 'vss' of n2s_n57 overlaps text 'dig_bpf_2_' of n2s_n109"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n177",
+    "n2s_n62"
+   ],
+   "msg": "text 'vss' of n2s_n62 overlaps text 'xi5/net0120' of n2s_n177"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n113",
+    "n2s_n64"
+   ],
+   "msg": "text 'vss' of n2s_n64 overlaps text 'dig_bpf_3_' of n2s_n113"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n100",
+    "n2s_n72"
+   ],
+   "msg": "text 'vddsw' of n2s_n72 overlaps text 'dig_bpf_0_' of n2s_n100"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n163",
+    "n2s_n77"
+   ],
+   "msg": "text 'vddsw' of n2s_n77 overlaps text 'xi5/net0104' of n2s_n163"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n101",
+    "n2s_n86"
+   ],
+   "msg": "text 'vss' of n2s_n86 overlaps text 'dig_bpf_0_' of n2s_n101"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n165",
+    "n2s_n92"
+   ],
+   "msg": "text 'vss' of n2s_n92 overlaps text 'xi5/net0104' of n2s_n165"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi16.xr0",
+    "xi5/xi16/xr0"
+   ],
+   "msg": "text 'p0' of X.xi5.xi16.xr0 overlaps the symbol of xi5/xi16/xr0"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi16.xr0",
+    "xi5/xi16/xr0"
+   ],
+   "msg": "text 'p1' of X.xi5.xi16.xr0 overlaps the symbol of xi5/xi16/xr0"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi16.xr0",
+    "xi5/xi16/xr0"
+   ],
+   "msg": "text 'p2' of X.xi5.xi16.xr0 overlaps the symbol of xi5/xi16/xr0"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi16.xr4",
+    "xi5/xi16/xr4"
+   ],
+   "msg": "text 'p0' of X.xi5.xi16.xr4 overlaps the symbol of xi5/xi16/xr4"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi16.xr4",
+    "xi5/xi16/xr4"
+   ],
+   "msg": "text 'p1' of X.xi5.xi16.xr4 overlaps the symbol of xi5/xi16/xr4"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi16.xr4",
+    "xi5/xi16/xr4"
+   ],
+   "msg": "text 'p2' of X.xi5.xi16.xr4 overlaps the symbol of xi5/xi16/xr4"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi17.xr0",
+    "xi5/xi17/xr0"
+   ],
+   "msg": "text 'p0' of X.xi5.xi17.xr0 overlaps the symbol of xi5/xi17/xr0"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi17.xr0",
+    "xi5/xi17/xr0"
+   ],
+   "msg": "text 'p1' of X.xi5.xi17.xr0 overlaps the symbol of xi5/xi17/xr0"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi17.xr0",
+    "xi5/xi17/xr0"
+   ],
+   "msg": "text 'p2' of X.xi5.xi17.xr0 overlaps the symbol of xi5/xi17/xr0"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi17.xr4",
+    "xi5/xi17/xr4"
+   ],
+   "msg": "text 'p0' of X.xi5.xi17.xr4 overlaps the symbol of xi5/xi17/xr4"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi17.xr4",
+    "xi5/xi17/xr4"
+   ],
+   "msg": "text 'p1' of X.xi5.xi17.xr4 overlaps the symbol of xi5/xi17/xr4"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi17.xr4",
+    "xi5/xi17/xr4"
+   ],
+   "msg": "text 'p2' of X.xi5.xi17.xr4 overlaps the symbol of xi5/xi17/xr4"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xc0",
+    "xi5/xc0"
+   ],
+   "msg": "text 'p0' of X.xi5.xc0 overlaps the symbol of xi5/xc0"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xc0",
+    "xi5/xc0"
+   ],
+   "msg": "text 'p1' of X.xi5.xc0 overlaps the symbol of xi5/xc0"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xc0",
+    "xi5/xc0"
+   ],
+   "msg": "text 'p2' of X.xi5.xc0 overlaps the symbol of xi5/xc0"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xc1",
+    "xi5/xc1"
+   ],
+   "msg": "text 'p0' of X.xi5.xc1 overlaps the symbol of xi5/xc1"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xc1",
+    "xi5/xc1"
+   ],
+   "msg": "text 'p1' of X.xi5.xc1 overlaps the symbol of xi5/xc1"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xc1",
+    "xi5/xc1"
+   ],
+   "msg": "text 'p2' of X.xi5.xc1 overlaps the symbol of xi5/xc1"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi18.xr4",
+    "xi5/xi18/xr4"
+   ],
+   "msg": "text 'p0' of X.xi5.xi18.xr4 overlaps the symbol of xi5/xi18/xr4"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi18.xr4",
+    "xi5/xi18/xr4"
+   ],
+   "msg": "text 'p1' of X.xi5.xi18.xr4 overlaps the symbol of xi5/xi18/xr4"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi18.xr4",
+    "xi5/xi18/xr4"
+   ],
+   "msg": "text 'p2' of X.xi5.xi18.xr4 overlaps the symbol of xi5/xi18/xr4"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi18.xr2",
+    "xi5/xi18/xr2"
+   ],
+   "msg": "text 'p0' of X.xi5.xi18.xr2 overlaps the symbol of xi5/xi18/xr2"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi18.xr2",
+    "xi5/xi18/xr2"
+   ],
+   "msg": "text 'p1' of X.xi5.xi18.xr2 overlaps the symbol of xi5/xi18/xr2"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi18.xr2",
+    "xi5/xi18/xr2"
+   ],
+   "msg": "text 'p2' of X.xi5.xi18.xr2 overlaps the symbol of xi5/xi18/xr2"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi17.xr1",
+    "xi5/xi17/xr1"
+   ],
+   "msg": "text 'p0' of X.xi5.xi17.xr1 overlaps the symbol of xi5/xi17/xr1"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi17.xr1",
+    "xi5/xi17/xr1"
+   ],
+   "msg": "text 'p1' of X.xi5.xi17.xr1 overlaps the symbol of xi5/xi17/xr1"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi17.xr1",
+    "xi5/xi17/xr1"
+   ],
+   "msg": "text 'p2' of X.xi5.xi17.xr1 overlaps the symbol of xi5/xi17/xr1"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xc2",
+    "xi5/xc2"
+   ],
+   "msg": "text 'p0' of X.xi5.xc2 overlaps the symbol of xi5/xc2"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xc2",
+    "xi5/xc2"
+   ],
+   "msg": "text 'p1' of X.xi5.xc2 overlaps the symbol of xi5/xc2"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xc2",
+    "xi5/xc2"
+   ],
+   "msg": "text 'p2' of X.xi5.xc2 overlaps the symbol of xi5/xc2"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xc3",
+    "xi5/xc3"
+   ],
+   "msg": "text 'p0' of X.xi5.xc3 overlaps the symbol of xi5/xc3"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xc3",
+    "xi5/xc3"
+   ],
+   "msg": "text 'p1' of X.xi5.xc3 overlaps the symbol of xi5/xc3"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xc3",
+    "xi5/xc3"
+   ],
+   "msg": "text 'p2' of X.xi5.xc3 overlaps the symbol of xi5/xc3"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi19.xr4",
+    "xi5/xi19/xr4"
+   ],
+   "msg": "text 'p0' of X.xi5.xi19.xr4 overlaps the symbol of xi5/xi19/xr4"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi19.xr4",
+    "xi5/xi19/xr4"
+   ],
+   "msg": "text 'p1' of X.xi5.xi19.xr4 overlaps the symbol of xi5/xi19/xr4"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi19.xr4",
+    "xi5/xi19/xr4"
+   ],
+   "msg": "text 'p2' of X.xi5.xi19.xr4 overlaps the symbol of xi5/xi19/xr4"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi19.xr2",
+    "xi5/xi19/xr2"
+   ],
+   "msg": "text 'p0' of X.xi5.xi19.xr2 overlaps the symbol of xi5/xi19/xr2"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi19.xr2",
+    "xi5/xi19/xr2"
+   ],
+   "msg": "text 'p1' of X.xi5.xi19.xr2 overlaps the symbol of xi5/xi19/xr2"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi19.xr2",
+    "xi5/xi19/xr2"
+   ],
+   "msg": "text 'p2' of X.xi5.xi19.xr2 overlaps the symbol of xi5/xi19/xr2"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi18.xr1",
+    "xi5/xi18/xr1"
+   ],
+   "msg": "text 'p0' of X.xi5.xi18.xr1 overlaps the symbol of xi5/xi18/xr1"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi18.xr1",
+    "xi5/xi18/xr1"
+   ],
+   "msg": "text 'p1' of X.xi5.xi18.xr1 overlaps the symbol of xi5/xi18/xr1"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi18.xr1",
+    "xi5/xi18/xr1"
+   ],
+   "msg": "text 'p2' of X.xi5.xi18.xr1 overlaps the symbol of xi5/xi18/xr1"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi17.xr2",
+    "xi5/xi17/xr2"
+   ],
+   "msg": "text 'p0' of X.xi5.xi17.xr2 overlaps the symbol of xi5/xi17/xr2"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi17.xr2",
+    "xi5/xi17/xr2"
+   ],
+   "msg": "text 'p1' of X.xi5.xi17.xr2 overlaps the symbol of xi5/xi17/xr2"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi17.xr2",
+    "xi5/xi17/xr2"
+   ],
+   "msg": "text 'p2' of X.xi5.xi17.xr2 overlaps the symbol of xi5/xi17/xr2"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi16.xr1",
+    "xi5/xi16/xr1"
+   ],
+   "msg": "text 'p0' of X.xi5.xi16.xr1 overlaps the symbol of xi5/xi16/xr1"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi16.xr1",
+    "xi5/xi16/xr1"
+   ],
+   "msg": "text 'p1' of X.xi5.xi16.xr1 overlaps the symbol of xi5/xi16/xr1"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi16.xr1",
+    "xi5/xi16/xr1"
+   ],
+   "msg": "text 'p2' of X.xi5.xi16.xr1 overlaps the symbol of xi5/xi16/xr1"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi18.xr0",
+    "xi5/xi18/xr0"
+   ],
+   "msg": "text 'p0' of X.xi5.xi18.xr0 overlaps the symbol of xi5/xi18/xr0"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi18.xr0",
+    "xi5/xi18/xr0"
+   ],
+   "msg": "text 'p1' of X.xi5.xi18.xr0 overlaps the symbol of xi5/xi18/xr0"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi18.xr0",
+    "xi5/xi18/xr0"
+   ],
+   "msg": "text 'p2' of X.xi5.xi18.xr0 overlaps the symbol of xi5/xi18/xr0"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi16.xr2",
+    "xi5/xi16/xr2"
+   ],
+   "msg": "text 'p0' of X.xi5.xi16.xr2 overlaps the symbol of xi5/xi16/xr2"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi16.xr2",
+    "xi5/xi16/xr2"
+   ],
+   "msg": "text 'p1' of X.xi5.xi16.xr2 overlaps the symbol of xi5/xi16/xr2"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi16.xr2",
+    "xi5/xi16/xr2"
+   ],
+   "msg": "text 'p2' of X.xi5.xi16.xr2 overlaps the symbol of xi5/xi16/xr2"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi19.xr0",
+    "xi5/xi19/xr0"
+   ],
+   "msg": "text 'p0' of X.xi5.xi19.xr0 overlaps the symbol of xi5/xi19/xr0"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi19.xr0",
+    "xi5/xi19/xr0"
+   ],
+   "msg": "text 'p1' of X.xi5.xi19.xr0 overlaps the symbol of xi5/xi19/xr0"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi19.xr0",
+    "xi5/xi19/xr0"
+   ],
+   "msg": "text 'p2' of X.xi5.xi19.xr0 overlaps the symbol of xi5/xi19/xr0"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi19.xr1",
+    "xi5/xi19/xr1"
+   ],
+   "msg": "text 'p0' of X.xi5.xi19.xr1 overlaps the symbol of xi5/xi19/xr1"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi19.xr1",
+    "xi5/xi19/xr1"
+   ],
+   "msg": "text 'p1' of X.xi5.xi19.xr1 overlaps the symbol of xi5/xi19/xr1"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X.xi5.xi19.xr1",
+    "xi5/xi19/xr1"
+   ],
+   "msg": "text 'p2' of X.xi5.xi19.xr1 overlaps the symbol of xi5/xi19/xr1"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n6",
+    "xi5/m8"
+   ],
+   "msg": "text 'vddsw' of n2s_n6 overlaps the symbol of xi5/m8"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n7",
+    "xi5/xi16/xr0"
+   ],
+   "msg": "text 'vss' of n2s_n7 overlaps the symbol of xi5/xi16/xr0"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n9",
+    "xi5/m10"
+   ],
+   "msg": "text 'vddsw' of n2s_n9 overlaps the symbol of xi5/m10"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n10",
+    "xi5/mxm1"
+   ],
+   "msg": "text 'vss' of n2s_n10 overlaps the symbol of xi5/mxm1"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n11",
+    "xi5/xi16/xr4"
+   ],
+   "msg": "text 'vss' of n2s_n11 overlaps the symbol of xi5/xi16/xr4"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n16",
+    "xi5/m9"
+   ],
+   "msg": "text 'vss' of n2s_n16 overlaps the symbol of xi5/m9"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n17",
+    "xi5/m9"
+   ],
+   "msg": "text 'vss' of n2s_n17 overlaps the symbol of xi5/m9"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n18",
+    "xi5/xi17/xr0"
+   ],
+   "msg": "text 'vss' of n2s_n18 overlaps the symbol of xi5/xi17/xr0"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n19",
+    "xi5/m11"
+   ],
+   "msg": "text 'vss' of n2s_n19 overlaps the symbol of xi5/m11"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n20",
+    "xi5/m11"
+   ],
+   "msg": "text 'vss' of n2s_n20 overlaps the symbol of xi5/m11"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n21",
+    "xi5/xi17/xr4"
+   ],
+   "msg": "text 'vss' of n2s_n21 overlaps the symbol of xi5/xi17/xr4"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n22",
+    "xi5/xc0"
+   ],
+   "msg": "text 'vss' of n2s_n22 overlaps the symbol of xi5/xc0"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n23",
+    "xi5/xc1"
+   ],
+   "msg": "text 'vss' of n2s_n23 overlaps the symbol of xi5/xc1"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n24",
+    "xc0"
+   ],
+   "msg": "text 'vss' of n2s_n24 overlaps the symbol of xc0"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n25",
+    "xl4"
+   ],
+   "msg": "text 'vss' of n2s_n25 overlaps the symbol of xl4"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n26",
+    "xl4"
+   ],
+   "msg": "text 'vdd_bpf0p5' of n2s_n26 overlaps the symbol of xl4"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n32",
+    "xi5/mxm0"
+   ],
+   "msg": "text 'vss' of n2s_n32 overlaps the symbol of xi5/mxm0"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n33",
+    "xi5/xi18/xr4"
+   ],
+   "msg": "text 'vss' of n2s_n33 overlaps the symbol of xi5/xi18/xr4"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n34",
+    "xi5/xi18/xr2"
+   ],
+   "msg": "text 'vss' of n2s_n34 overlaps the symbol of xi5/xi18/xr2"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n40",
+    "xi5/m19"
+   ],
+   "msg": "text 'vddsw' of n2s_n40 overlaps the symbol of xi5/m19"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n42",
+    "xi5/m17"
+   ],
+   "msg": "text 'vddsw' of n2s_n42 overlaps the symbol of xi5/m17"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n43",
+    "xi5/xi17/xr1"
+   ],
+   "msg": "text 'vss' of n2s_n43 overlaps the symbol of xi5/xi17/xr1"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n44",
+    "xi5/xc2"
+   ],
+   "msg": "text 'vss' of n2s_n44 overlaps the symbol of xi5/xc2"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "mxm2",
+    "n2s_n45"
+   ],
+   "msg": "text 'vss' of n2s_n45 overlaps the symbol of mxm2"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "mxm2",
+    "n2s_n46"
+   ],
+   "msg": "text 'vss' of n2s_n46 overlaps the symbol of mxm2"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n49",
+    "xi5/xc3"
+   ],
+   "msg": "text 'vss' of n2s_n49 overlaps the symbol of xi5/xc3"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "mxm19",
+    "n2s_n50"
+   ],
+   "msg": "text 'vss' of n2s_n50 overlaps the symbol of mxm19"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "mxm19",
+    "n2s_n51"
+   ],
+   "msg": "text 'vss' of n2s_n51 overlaps the symbol of mxm19"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n58",
+    "xi5/xi19/xr4"
+   ],
+   "msg": "text 'vss' of n2s_n58 overlaps the symbol of xi5/xi19/xr4"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n59",
+    "xi5/xi19/xr2"
+   ],
+   "msg": "text 'vss' of n2s_n59 overlaps the symbol of xi5/xi19/xr2"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n60",
+    "xi5/xi18/xr1"
+   ],
+   "msg": "text 'vss' of n2s_n60 overlaps the symbol of xi5/xi18/xr1"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n65",
+    "xi5/m16"
+   ],
+   "msg": "text 'vss' of n2s_n65 overlaps the symbol of xi5/m16"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n66",
+    "xi5/m16"
+   ],
+   "msg": "text 'vss' of n2s_n66 overlaps the symbol of xi5/m16"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n67",
+    "xi5/m18"
+   ],
+   "msg": "text 'vss' of n2s_n67 overlaps the symbol of xi5/m18"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n68",
+    "xi5/m18"
+   ],
+   "msg": "text 'vss' of n2s_n68 overlaps the symbol of xi5/m18"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n69",
+    "xi5/xi17/xr2"
+   ],
+   "msg": "text 'vss' of n2s_n69 overlaps the symbol of xi5/xi17/xr2"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n70",
+    "xi5/xi16/xr1"
+   ],
+   "msg": "text 'vss' of n2s_n70 overlaps the symbol of xi5/xi16/xr1"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n74",
+    "xi5/m6"
+   ],
+   "msg": "text 'vddsw' of n2s_n74 overlaps the symbol of xi5/m6"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n75",
+    "xi5/xi18/xr0"
+   ],
+   "msg": "text 'vss' of n2s_n75 overlaps the symbol of xi5/xi18/xr0"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n79",
+    "xi5/m28"
+   ],
+   "msg": "text 'vddsw' of n2s_n79 overlaps the symbol of xi5/m28"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n81",
+    "xi5/m26"
+   ],
+   "msg": "text 'vddsw' of n2s_n81 overlaps the symbol of xi5/m26"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n83",
+    "xi5/m32"
+   ],
+   "msg": "text 'vddsw' of n2s_n83 overlaps the symbol of xi5/m32"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n84",
+    "xi5/xi16/xr2"
+   ],
+   "msg": "text 'vss' of n2s_n84 overlaps the symbol of xi5/xi16/xr2"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n87",
+    "xi5/m7"
+   ],
+   "msg": "text 'vss' of n2s_n87 overlaps the symbol of xi5/m7"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n88",
+    "xi5/m7"
+   ],
+   "msg": "text 'vss' of n2s_n88 overlaps the symbol of xi5/m7"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n89",
+    "xi5/xi19/xr0"
+   ],
+   "msg": "text 'vss' of n2s_n89 overlaps the symbol of xi5/xi19/xr0"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n90",
+    "xi5/xi19/xr1"
+   ],
+   "msg": "text 'vss' of n2s_n90 overlaps the symbol of xi5/xi19/xr1"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n93",
+    "xi5/m31"
+   ],
+   "msg": "text 'vss' of n2s_n93 overlaps the symbol of xi5/m31"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n94",
+    "xi5/m31"
+   ],
+   "msg": "text 'vss' of n2s_n94 overlaps the symbol of xi5/m31"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n95",
+    "xi5/m29"
+   ],
+   "msg": "text 'vss' of n2s_n95 overlaps the symbol of xi5/m29"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n96",
+    "xi5/m29"
+   ],
+   "msg": "text 'vss' of n2s_n96 overlaps the symbol of xi5/m29"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n97",
+    "xi5/m35"
+   ],
+   "msg": "text 'vss' of n2s_n97 overlaps the symbol of xi5/m35"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n98",
+    "xi5/m35"
+   ],
+   "msg": "text 'vss' of n2s_n98 overlaps the symbol of xi5/m35"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n100",
+    "xi5/m5"
+   ],
+   "msg": "text 'dig_bpf_0_' of n2s_n100 overlaps the symbol of xi5/m5"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n101",
+    "xi5/m4"
+   ],
+   "msg": "text 'dig_bpf_0_' of n2s_n101 overlaps the symbol of xi5/m4"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n104",
+    "xi5/m27"
+   ],
+   "msg": "text 'dig_bpf_1_' of n2s_n104 overlaps the symbol of xi5/m27"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n105",
+    "xi5/m30"
+   ],
+   "msg": "text 'dig_bpf_1_' of n2s_n105 overlaps the symbol of xi5/m30"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n108",
+    "xi5/m12"
+   ],
+   "msg": "text 'dig_bpf_2_' of n2s_n108 overlaps the symbol of xi5/m12"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n109",
+    "xi5/m15"
+   ],
+   "msg": "text 'dig_bpf_2_' of n2s_n109 overlaps the symbol of xi5/m15"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n112",
+    "xi5/m38"
+   ],
+   "msg": "text 'dig_bpf_3_' of n2s_n112 overlaps the symbol of xi5/m38"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n113",
+    "xi5/m40"
+   ],
+   "msg": "text 'dig_bpf_3_' of n2s_n113 overlaps the symbol of xi5/m40"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "mxm20",
+    "n2s_n121"
+   ],
+   "msg": "text 'outm' of n2s_n121 overlaps the symbol of mxm20"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n132",
+    "xc4"
+   ],
+   "msg": "text 'vtune' of n2s_n132 overlaps the symbol of xc4"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n134",
+    "xi5/m6"
+   ],
+   "msg": "text 'xi5/b0_buf' of n2s_n134 overlaps the symbol of xi5/m6"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n142",
+    "xi5/m10"
+   ],
+   "msg": "text 'xi5/b1_buf' of n2s_n142 overlaps the symbol of xi5/m10"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n145",
+    "xi5/m8"
+   ],
+   "msg": "text 'xi5/b1_inv' of n2s_n145 overlaps the symbol of xi5/m8"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n153",
+    "xi5/m14"
+   ],
+   "msg": "text 'xi5/b2_inv' of n2s_n153 overlaps the symbol of xi5/m14"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n155",
+    "xi5/m13"
+   ],
+   "msg": "text 'xi5/b2_inv' of n2s_n155 overlaps the symbol of xi5/m13"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n157",
+    "xi5/m17"
+   ],
+   "msg": "text 'xi5/b3_buf' of n2s_n157 overlaps the symbol of xi5/m17"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n159",
+    "xi5/m19"
+   ],
+   "msg": "text 'xi5/b3_inv' of n2s_n159 overlaps the symbol of xi5/m19"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n163",
+    "xi5/m34"
+   ],
+   "msg": "text 'xi5/net0104' of n2s_n163 overlaps the symbol of xi5/m34"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n164",
+    "xi5/m28"
+   ],
+   "msg": "text 'xi5/net0104' of n2s_n164 overlaps the symbol of xi5/m28"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n165",
+    "xi5/m37"
+   ],
+   "msg": "text 'xi5/net0104' of n2s_n165 overlaps the symbol of xi5/m37"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n167",
+    "xi5/m33"
+   ],
+   "msg": "text 'xi5/net0105' of n2s_n167 overlaps the symbol of xi5/m33"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n169",
+    "xi5/m36"
+   ],
+   "msg": "text 'xi5/net0105' of n2s_n169 overlaps the symbol of xi5/m36"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n171",
+    "xi5/m26"
+   ],
+   "msg": "text 'xi5/net0106' of n2s_n171 overlaps the symbol of xi5/m26"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n175",
+    "xi5/m42"
+   ],
+   "msg": "text 'xi5/net0120' of n2s_n175 overlaps the symbol of xi5/m42"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n177",
+    "xi5/m44"
+   ],
+   "msg": "text 'xi5/net0120' of n2s_n177 overlaps the symbol of xi5/m44"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n181",
+    "xi5/m32"
+   ],
+   "msg": "text 'xi5/net0157' of n2s_n181 overlaps the symbol of xi5/m32"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n193",
+    "xi5/mxm1"
+   ],
+   "msg": "text 'xi5/net3' of n2s_n193 overlaps the symbol of xi5/mxm1"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n197",
+    "xi5/mxm0"
+   ],
+   "msg": "text 'xi5/net4' of n2s_n197 overlaps the symbol of xi5/mxm0"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "outp"
+   ],
+   "msg": "port outp terminal sits inside the drawing at (4250,830); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "outm"
+   ],
+   "msg": "port outm terminal sits inside the drawing at (4090,590); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "vtune"
+   ],
+   "msg": "port vtune terminal sits inside the drawing at (4930,610); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "dig_bpf_3_"
+   ],
+   "msg": "port dig_bpf_3_ terminal sits inside the drawing at (850,590); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "dig_bpf_2_"
+   ],
+   "msg": "port dig_bpf_2_ terminal sits inside the drawing at (1190,1070); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "dig_bpf_1_"
+   ],
+   "msg": "port dig_bpf_1_ terminal sits inside the drawing at (3230,110); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "dig_bpf_0_"
+   ],
+   "msg": "port dig_bpf_0_ terminal sits inside the drawing at (510,1070); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "outm"
+   ],
+   "msg": "forward signal net outm is drawn with 6 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "outp"
+   ],
+   "msg": "forward signal net outp is drawn with 6 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "xi5/b0_buf"
+   ],
+   "msg": "forward signal net xi5/b0_buf is drawn with 3 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "xi5/b0_inv"
+   ],
+   "msg": "forward signal net xi5/b0_inv is drawn with 6 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "xi5/b1_buf"
+   ],
+   "msg": "forward signal net xi5/b1_buf is drawn with 3 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "xi5/b1_inv"
+   ],
+   "msg": "forward signal net xi5/b1_inv is drawn with 6 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "xi5/b2_inv"
+   ],
+   "msg": "forward signal net xi5/b2_inv is drawn with 4 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "xi5/b3_inv"
+   ],
+   "msg": "forward signal net xi5/b3_inv is drawn with 4 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "xi5/net0104"
+   ],
+   "msg": "forward signal net xi5/net0104 is drawn with 4 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "xi5/net0105"
+   ],
+   "msg": "forward signal net xi5/net0105 is drawn with 4 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "xi5/net0106"
+   ],
+   "msg": "forward signal net xi5/net0106 is drawn with 4 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "xi5/net0120"
+   ],
+   "msg": "forward signal net xi5/net0120 is drawn with 4 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "drawing aspect ratio 4.3:1 is unusually elongated"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "sparse drawing: 116k units^2 per device"
+  }
+ ]
+}

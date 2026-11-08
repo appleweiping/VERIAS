@@ -1,0 +1,9 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/ag_511/rules/work/ag_511.sch
+.subckt ag_511 VSS VOUT1 VOUT2 VLO1 VLO2 VBB1 VBB2
+*.PININFO VSS:B VOUT1:B VOUT2:B VLO1:B VLO2:B VBB1:B VBB2:B
+M7 VOUT1 VLO2 VBB1 VSS nmos4
+M8 VOUT2 VLO1 VBB1 VSS nmos4
+M9 VOUT2 VLO2 VBB2 VSS nmos4
+M6 VOUT1 VLO1 VBB2 VSS nmos4
+.ends
+.end

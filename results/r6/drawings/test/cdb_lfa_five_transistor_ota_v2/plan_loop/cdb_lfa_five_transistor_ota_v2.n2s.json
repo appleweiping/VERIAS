@@ -1,0 +1,108 @@
+{
+ "cell": "cdb_lfa_five_transistor_ota_v2",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "cell_c96c6d5b",
+ "issues": [],
+ "labels": [
+  "0",
+  "net10",
+  "net15",
+  "net17",
+  "net2",
+  "net8",
+  "vdd",
+  "vout"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "c1": "c1",
+   "i5": "i5",
+   "m0": "m0",
+   "m1": "m1",
+   "m2": "m2",
+   "m3": "m3",
+   "m4": "m4",
+   "m5": "m5"
+  },
+  "net": {
+   "0": "0",
+   "net10": "net10",
+   "net15": "net15",
+   "net17": "net17",
+   "net2": "net2",
+   "net8": "net8",
+   "vdd": "vdd",
+   "vout": "vout"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "c1": {
+   "n": "0",
+   "p": "vout"
+  },
+  "i5": {
+   "n": "net2",
+   "p": "vdd"
+  },
+  "m0": {
+   "b": "0",
+   "d": "net8",
+   "g": "net17",
+   "s": "net10"
+  },
+  "m1": {
+   "b": "vdd",
+   "d": "net8",
+   "g": "net8",
+   "s": "vdd"
+  },
+  "m2": {
+   "b": "vdd",
+   "d": "vout",
+   "g": "net8",
+   "s": "vdd"
+  },
+  "m3": {
+   "b": "0",
+   "d": "vout",
+   "g": "net15",
+   "s": "net10"
+  },
+  "m4": {
+   "b": "0",
+   "d": "net10",
+   "g": "net2",
+   "s": "0"
+  },
+  "m5": {
+   "b": "0",
+   "d": "net2",
+   "g": "net2",
+   "s": "0"
+  }
+ },
+ "ports": [
+  {
+   "dir": "in",
+   "name": "net17"
+  },
+  {
+   "dir": "in",
+   "name": "net15"
+  },
+  {
+   "dir": "out",
+   "name": "vout"
+  },
+  {
+   "dir": null,
+   "name": "vdd"
+  }
+ ],
+ "source_sha256": null,
+ "style": "house"
+}

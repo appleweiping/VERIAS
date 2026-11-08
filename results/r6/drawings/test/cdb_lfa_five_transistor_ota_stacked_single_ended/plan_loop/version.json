@@ -1,0 +1,98 @@
+{
+ "idx": 1,
+ "tag": "rev1",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 2.712,
+ "sha256": "3bc54a6f4fdfe28bfbfa7e011387ac6e6f312c8759e654dc9458f89f0034b442",
+ "metrics": {
+  "n_devices": 14,
+  "errors": 0,
+  "warnings": 1,
+  "crossings": 0,
+  "bends": 13,
+  "wirelength": 4220,
+  "width": 980,
+  "height": 880,
+  "aspect": 1.11,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 57,
+  "by_rule": {
+   "R1": 1,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 2.712
+ },
+ "lvs": "OK: name-bound exact (14 devices, 38 parameters), Netgen MATCH vs original deck",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "port_side_mismatch": [],
+  "ports_not_drawn_as_terminal": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "honoured": true
+ },
+ "seconds": 1.41,
+ "error": "",
+ "sch": "runs/r6_final/cdb_lfa_five_transistor_ota_stacked_single_ended/plan_loop/steps/001_rev1/cdb_lfa_five_transistor_ota_stacked_single_ended.sch",
+ "png": "runs/r6_final/cdb_lfa_five_transistor_ota_stacked_single_ended/plan_loop/steps/001_rev1/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_five_transistor_ota_stacked_single_ended/plan_loop/work/cdb_lfa_five_transistor_ota_stacked_single_ended.sch",
+  "sch_sha256": "3bc54a6f4fdfe28bfbfa7e011387ac6e6f312c8759e654dc9458f89f0034b442",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 14,
+   "params_checked": 38,
+   "params_text": 38,
+   "n_nets": 14,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_five_transistor_ota_stacked_single_ended/plan_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (14 devices, 38 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "c1",
+    "m0",
+    "m0s",
+    "m1",
+    "m1s",
+    "m3",
+    "m3s"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): m1s -> m1 -> m0 -> m0s -> m3s -> m3 -> c1"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "sparse drawing: 62k units^2 per device"
+  }
+ ]
+}

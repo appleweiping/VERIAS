@@ -1,0 +1,91 @@
+{
+ "cell": "i2n_057",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "cell_c96c6d5b",
+ "issues": [],
+ "labels": [
+  "0",
+  "Vin_n",
+  "Vin_p",
+  "Vout_n",
+  "Vout_p",
+  "net1",
+  "net2"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "C1": "C1",
+   "C2": "C2",
+   "C3": "C3",
+   "C4": "C4",
+   "C5": "C5",
+   "C6": "C6",
+   "X1": "X1"
+  },
+  "net": {
+   "0": "0",
+   "Vin_n": "Vin_n",
+   "Vin_p": "Vin_p",
+   "Vout_n": "Vout_n",
+   "Vout_p": "Vout_p",
+   "net1": "net1",
+   "net2": "net2"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "C1": {
+   "n": "Vout_n",
+   "p": "0"
+  },
+  "C2": {
+   "n": "Vout_p",
+   "p": "0"
+  },
+  "C3": {
+   "n": "Vout_p",
+   "p": "net1"
+  },
+  "C4": {
+   "n": "Vout_n",
+   "p": "net2"
+  },
+  "C5": {
+   "n": "Vin_p",
+   "p": "net2"
+  },
+  "C6": {
+   "n": "Vin_n",
+   "p": "net1"
+  },
+  "X1": {
+   "p0": "net1",
+   "p1": "net2",
+   "p2": "Vout_n",
+   "p3": "Vout_p"
+  }
+ },
+ "ports": [
+  {
+   "dir": "out",
+   "name": "Vout_n"
+  },
+  {
+   "dir": "out",
+   "name": "Vout_p"
+  },
+  {
+   "dir": "in",
+   "name": "Vin_p"
+  },
+  {
+   "dir": "in",
+   "name": "Vin_n"
+  }
+ ],
+ "source_sha256": null,
+ "style": "house"
+}

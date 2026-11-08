@@ -1,0 +1,42 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/ag_395/rules/work/ag_395.sch
+.subckt ag_395 VDD VSS VIN1 VIN2 VOUT1 VOUT2 VB1 VCM1 IB1 VCLK1 VCLK2
+*.PININFO VDD:B VSS:B VIN1:B VIN2:B VOUT1:B VOUT2:B VB1:B VCM1:B IB1:B VCLK1:B VCLK2:B
+M8 VOUT1 VB1 VDD VDD pmos4
+M9 VOUT2 VB1 VDD VDD pmos4
+XI8 VIN1 net3 VCLK2 VDD VSS TRANSMISSION_GATE
+XI10 VCM1 net3 VCLK1 VDD VSS TRANSMISSION_GATE
+M1 net2 VCLK1 VOUT2 VDD pmos4
+M4 net1 VCLK2 VOUT1 VSS nmos4
+M2 VOUT2 VCLK2 net2 VSS nmos4
+C3 net2 net4 capacitor
+XI9 VIN2 net4 VCLK2 VDD VSS TRANSMISSION_GATE
+XI11 VCM1 net4 VCLK1 VDD VSS TRANSMISSION_GATE
+M7 VOUT1 VCLK1 net1 VDD pmos4
+C0 VOUT1 net1 capacitor
+C1 net2 VOUT2 capacitor
+C2 net1 net3 capacitor
+M3 VOUT1 net1 IB1 VSS nmos4
+M5 VOUT2 net2 IB1 VSS nmos4
+.ends
+
+* expanding   symbol:  TRANSMISSION_GATE.sym # of pins=5
+** sym_path: /home/user/Netlist2Schematic/runs/r6_final/ag_395/rules/work/TRANSMISSION_GATE.sym
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/ag_395/rules/work/TRANSMISSION_GATE.sch
+.subckt TRANSMISSION_GATE A B C VDD VSS
+*.PININFO A:B B:B C:B VDD:B VSS:B
+XI0 C net1 VDD VSS INVERTER
+M1 A C B VSS nmos4
+M13 A net1 B VDD pmos4
+.ends
+
+
+* expanding   symbol:  INVERTER.sym # of pins=4
+** sym_path: /home/user/Netlist2Schematic/runs/r6_final/ag_395/rules/work/INVERTER.sym
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/ag_395/rules/work/INVERTER.sch
+.subckt INVERTER A Q VDD VSS
+*.PININFO A:B Q:B VDD:B VSS:B
+M0 Q A VDD VDD pmos4
+M1 Q A VSS VSS nmos4
+.ends
+
+.end

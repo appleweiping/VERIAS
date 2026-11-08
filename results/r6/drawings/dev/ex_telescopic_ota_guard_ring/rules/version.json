@@ -1,0 +1,91 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 6.202,
+ "sha256": "6feb3917f308ec35ffb7e796af2c52182fbaa0a93939c2f1f0c3b9c690a2d03b",
+ "metrics": {
+  "n_devices": 10,
+  "errors": 0,
+  "warnings": 2,
+  "crossings": 0,
+  "bends": 7,
+  "wirelength": 2980,
+  "width": 660,
+  "height": 790,
+  "aspect": 1.2,
+  "labels": 6,
+  "label_nets": [
+   "0",
+   "vss"
+  ],
+  "wires": 44,
+  "by_rule": {
+   "R1": 0,
+   "R2": 1,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 1,
+   "R8": 0
+  },
+  "score": 6.202
+ },
+ "lvs": "OK: name-bound exact (10 devices, 40 parameters), Netgen MATCH_EXPR vs original deck",
+ "fidelity": {},
+ "seconds": 1.61,
+ "error": "",
+ "sch": "runs/r6_dev_final/ex_telescopic_ota_guard_ring/rules/steps/000_rules/ex_telescopic_ota_guard_ring.sch",
+ "png": "runs/r6_dev_final/ex_telescopic_ota_guard_ring/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_dev_final/ex_telescopic_ota_guard_ring/rules/work/ex_telescopic_ota_guard_ring.sch",
+  "sch_sha256": "6feb3917f308ec35ffb7e796af2c52182fbaa0a93939c2f1f0c3b9c690a2d03b",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 10,
+   "params_checked": 40,
+   "params_text": 0,
+   "n_nets": 16,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH_EXPR",
+   "reference": "original deck",
+   "normalized_export": "MATCH_EXPR",
+   "report": "/home/user/Netlist2Schematic/runs/r6_dev_final/ex_telescopic_ota_guard_ring/rules/work/lvs/report.txt",
+   "report_norm": "/home/user/Netlist2Schematic/runs/r6_dev_final/ex_telescopic_ota_guard_ring/rules/work/lvs/report_norm.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (10 devices, 40 parameters), Netgen MATCH_EXPR vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m1",
+    "n2s_n8"
+   ],
+   "msg": "text 'vss' of n2s_n8 overlaps the symbol of m1"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "voutp"
+   ],
+   "msg": "port voutp terminal sits inside the drawing at (350,330); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  }
+ ]
+}

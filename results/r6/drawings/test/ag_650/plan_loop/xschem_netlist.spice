@@ -1,0 +1,10 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/ag_650/plan_loop/work/ag_650.sch
+.subckt ag_650 VDD VSS VIN1 VOUT1
+*.PININFO VDD:B VSS:B VIN1:I VOUT1:O
+R0 VDD net5 resistor
+R1 VDD VOUT1 resistor
+M13 net5 VIN1 net7 VSS nmos4
+M0 VOUT1 net5 net7 VSS nmos4
+R6 net7 VSS resistor
+.ends
+.end

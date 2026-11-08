@@ -19,7 +19,11 @@ drawing; list-price model cost per circuit.}\label{tab:main}
 \paragraph{Exactness} Our loop delivers \SRplanloop{} electrically exact drawings and the rule engine \SRrules{}.
 Layered drawing (ELK) is exact by construction but not readable (\Errelk{} overlap errors per drawing); the model
 drawing every wire itself (\textsc{Direct+Loop}) is exact on \SRdirectloop{} circuits with three rounds of feedback
-from the same picture and checks (DIRECT-TEXT).
+from the same picture and checks, and on only a third of the complex ones and none of the hierarchical designs
+(Table~\ref{tab:bytype}). Where it is exact, its arrangement agrees with the official drawings as well as ours
+(\Dplanloopvsdirectloop{}, \CIplanloopvsdirectloop{}) and its drawings carry far fewer house-rule warnings
+(\Warndirectloop{} vs.\ \Warnplanloop{}): the model's judgement is the same either way, and the exact engine is what
+carries it to every circuit.
 
 \paragraph{Where the gain comes from} Table~\ref{tab:main} and the paired differences separate engineering, search
 and the model. Twice the search budget changes DF by \Drulestwovsrules{} (95\% CI \CIrulestwovsrules{}); redrawing
@@ -56,19 +60,25 @@ and for every source; no type regresses on average. Complex circuits remain hard
 \input{tables/ablation}
 \end{table}
 
-\paragraph{Components} Table~\ref{tab:abl} removes one component at a time (ABLATION-TEXT).
+\paragraph{Components} Table~\ref{tab:abl} removes one component at a time. DF barely moves: it is set by the first
+plan. The review loop's contribution is readability (fewer warnings than the first plan), and it depends on the
+picture and on the house rules: without either, the loop ends with more warnings than it started with. The analysis
+brief adds a little DF and removes crossings. Two components show no gain on the test split: structure-preserving
+selection delivers the same drawings as plain house-score selection (it prevented two structural collapses on the
+development split), and allowing editor scripts adds cost and warnings; both need redesign.
 
 \paragraph{Selection} Over the kept versions, the delivered drawing has DF \SelDelivered{} against \SelOracle{} for the
 best available version and \SelFirst{} for the first plan; the best version is delivered in \SelAtOracle{} of
 circuits. On the test split the structure-preserving rule and plain house-score selection deliver almost the same
 drawings (\Dplanloopvsplanloophousesel{}).
 
-\paragraph{Readability and failures} The house checks count more text collisions on our drawings than on the rule
-engine's, which scores 24 candidates against them while the plan path realises one placement. A visual audit of 91
+\paragraph{Readability and failures} Our drawings carry about as many house-rule warnings as the rule engine's, mostly
+text collisions: the rule search scores 24 candidates against them, the plan path realises one placement, and the
+model's own drawings, when exact, avoid them. A visual audit of 91
 test pairs by Claude agents, with every negative claim re-checked by a second agent, finds the new drawing better than
 the old on 72 pairs and worse on 4, but acceptable to a designer without rework on only 43 (none of the 15 complex
 ones): sparse layouts, long input wires where designers use local labels, text overlaps and port placement remain.
-Fig.~\ref{fig:example} shows an example where the plan recovers the designer's arrangement.
+Fig.~\ref{fig:example} shows a case where the plan recovers the designer's arrangement; the review decks show every pair.
 
 \begin{figure}[t]\centering
 \includegraphics[width=\columnwidth]{figs/example.png}

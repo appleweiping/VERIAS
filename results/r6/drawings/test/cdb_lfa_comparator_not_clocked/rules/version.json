@@ -1,0 +1,209 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 50.455,
+ "sha256": "696d12302797eea37ae886a597fdc76b0c9e2764e4f0ec6e55680cf75dae2df2",
+ "metrics": {
+  "n_devices": 22,
+  "errors": 0,
+  "warnings": 14,
+  "crossings": 17,
+  "bends": 90,
+  "wirelength": 15850,
+  "width": 1780,
+  "height": 680,
+  "aspect": 2.62,
+  "labels": 3,
+  "label_nets": [
+   "net17"
+  ],
+  "wires": 208,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 4,
+   "R4": 0,
+   "R5": 3,
+   "R6": 0,
+   "R7": 7,
+   "R8": 0
+  },
+  "score": 50.455
+ },
+ "lvs": "OK: name-bound exact (22 devices, 67 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 1.66,
+ "error": "",
+ "sch": "runs/r6_final/cdb_lfa_comparator_not_clocked/rules/steps/000_rules/cdb_lfa_comparator_not_clocked.sch",
+ "png": "runs/r6_final/cdb_lfa_comparator_not_clocked/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_comparator_not_clocked/rules/work/cdb_lfa_comparator_not_clocked.sch",
+  "sch_sha256": "696d12302797eea37ae886a597fdc76b0c9e2764e4f0ec6e55680cf75dae2df2",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 22,
+   "params_checked": 67,
+   "params_text": 67,
+   "n_nets": 16,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_comparator_not_clocked/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (22 devices, 67 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n22",
+    "p8"
+   ],
+   "msg": "text 'Vn' of p8 overlaps text 'net44' of n22"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M12",
+    "n12"
+   ],
+   "msg": "text 'lr=120n nr=1' of M12 overlaps text 'net17' of n12"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M12",
+    "n12"
+   ],
+   "msg": "text 'wr=600n' of M12 overlaps text 'net17' of n12"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M11"
+   ],
+   "msg": "text 'M11' of M11 lies on 2 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m14",
+    "n13"
+   ],
+   "msg": "text 'net17' of n13 overlaps the symbol of m14"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m2",
+    "n23"
+   ],
+   "msg": "text 'net5' of n23 overlaps the symbol of m2"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n24"
+   ],
+   "msg": "text 'net7' of n24 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "17 wire crossing(s) at (830,280), (600,190), (440,190), (1620,450), (1500,510), (830,360)"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m10",
+    "m12",
+    "m14",
+    "m8"
+   ],
+   "msg": "pairs m10/m8 and m12/m14 share nets but their symmetry axes differ (x=1000 vs 1560): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m10",
+    "m13",
+    "m15",
+    "m8"
+   ],
+   "msg": "pairs m10/m8 and m13/m15 share nets but their symmetry axes differ (x=1000 vs 1560): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m12",
+    "m14",
+    "m6",
+    "m7"
+   ],
+   "msg": "pairs m12/m14 and m6/m7 share nets but their symmetry axes differ (x=1560 vs 1000): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m13",
+    "m15",
+    "m6",
+    "m7"
+   ],
+   "msg": "pairs m13/m15 and m6/m7 share nets but their symmetry axes differ (x=1560 vs 1000): one differential core should have one axis"
+  },
+  {
+   "rule": "R5",
+   "severity": "warn",
+   "where": [
+    "m11",
+    "m9"
+   ],
+   "msg": "current mirror m11, m9 not at one height"
+  },
+  {
+   "rule": "R5",
+   "severity": "warn",
+   "where": [
+    "m6",
+    "m8"
+   ],
+   "msg": "current mirror m6, m8 not at one height"
+  },
+  {
+   "rule": "R5",
+   "severity": "warn",
+   "where": [
+    "m10",
+    "m7"
+   ],
+   "msg": "current mirror m10, m7 not at one height"
+  }
+ ]
+}

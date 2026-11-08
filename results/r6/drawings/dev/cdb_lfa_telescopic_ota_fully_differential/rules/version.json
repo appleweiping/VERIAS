@@ -1,0 +1,78 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 2.546,
+ "sha256": "766a86f7313973b01e7570deacf3dd86a6fa4e2c74afcaee13d273fa6688a18e",
+ "metrics": {
+  "n_devices": 10,
+  "errors": 0,
+  "warnings": 1,
+  "crossings": 0,
+  "bends": 10,
+  "wirelength": 2230,
+  "width": 640,
+  "height": 720,
+  "aspect": 1.12,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 45,
+  "by_rule": {
+   "R1": 0,
+   "R2": 1,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 2.546
+ },
+ "lvs": "OK: name-bound exact (10 devices, 30 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 2.58,
+ "error": "",
+ "sch": "runs/r6_dev_final/cdb_lfa_telescopic_ota_fully_differential/rules/steps/000_rules/cdb_lfa_telescopic_ota_fully_differential.sch",
+ "png": "runs/r6_dev_final/cdb_lfa_telescopic_ota_fully_differential/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_dev_final/cdb_lfa_telescopic_ota_fully_differential/rules/work/cdb_lfa_telescopic_ota_fully_differential.sch",
+  "sch_sha256": "766a86f7313973b01e7570deacf3dd86a6fa4e2c74afcaee13d273fa6688a18e",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 10,
+   "params_checked": 30,
+   "params_text": 0,
+   "tokens_checked": 10,
+   "n_nets": 16,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_dev_final/cdb_lfa_telescopic_ota_fully_differential/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (10 devices, 30 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "voutp"
+   ],
+   "msg": "port voutp terminal sits inside the drawing at (320,320); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  }
+ ]
+}

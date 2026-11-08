@@ -1,0 +1,85 @@
+{
+ "devices": {
+  "C0": {
+   "col": 6,
+   "row": 2
+  },
+  "C1": {
+   "col": 2,
+   "row": 2,
+   "orient": "h"
+  },
+  "M0": {
+   "col": 1,
+   "row": 3,
+   "symbol": "switch"
+  },
+  "M1": {
+   "col": 4,
+   "row": 2,
+   "gate": "left"
+  },
+  "M2": {
+   "col": 3,
+   "row": 0,
+   "symbol": "switch"
+  },
+  "M3": {
+   "col": 0,
+   "row": 2,
+   "symbol": "switch"
+  },
+  "M5": {
+   "col": 4,
+   "row": 1,
+   "gate": "left"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VIN1": "left",
+  "VOUT1": "right",
+  "VCONT1": "auto",
+  "VCONT2": "auto",
+  "VCONT3": "auto"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VOUT1": "out",
+  "VCONT1": "in",
+  "VCONT2": "in",
+  "VCONT3": "in"
+ },
+ "groups": [
+  {
+   "name": "input sampling",
+   "devices": [
+    "M3",
+    "M0",
+    "C1"
+   ]
+  },
+  {
+   "name": "inverter amplifier",
+   "devices": [
+    "M5",
+    "M1"
+   ]
+  },
+  {
+   "name": "auto-zero feedback",
+   "devices": [
+    "M2"
+   ]
+  },
+  {
+   "name": "output load",
+   "devices": [
+    "C0"
+   ]
+  }
+ ],
+ "pairs": [],
+ "spacing": "normal",
+ "notes": "Same floor plan as v2. The forward path runs along row 2: VIN1 -> M3 -> net3 (M0 to VSS) -> C1 -> net4 -> the M5/M1 inverter in col 4 -> VOUT1/C0. The auto-zero switch M2 sits above in col 3, so the feedback returns over the top. The only change is normal spacing, which gives the net4 gate wire and its name text room beside M5."
+}

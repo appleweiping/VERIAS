@@ -1,0 +1,267 @@
+{
+ "cell": "ag_1060",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "cell_c96c6d5b",
+ "issues": [],
+ "labels": [
+  "0",
+  "LOGICQ1",
+  "LOGICQ2",
+  "VDD",
+  "VIN1",
+  "VIN2",
+  "VIN3",
+  "VIN4",
+  "VSS"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "Q0": "Q0",
+   "Q1": "Q1",
+   "Q10": "Q10",
+   "Q11": "Q11",
+   "Q12": "Q12",
+   "Q13": "Q13",
+   "Q14": "Q14",
+   "Q15": "Q15",
+   "Q16": "Q16",
+   "Q17": "Q17",
+   "Q18": "Q18",
+   "Q19": "Q19",
+   "Q20": "Q20",
+   "Q21": "Q21",
+   "Q22": "Q22",
+   "Q23": "Q23",
+   "Q24": "Q24",
+   "Q4": "Q4",
+   "Q5": "Q5",
+   "Q8": "Q8",
+   "Q9": "Q9",
+   "R0": "R0",
+   "R1": "R1",
+   "R2": "R2",
+   "R3": "R3",
+   "R4": "R4",
+   "R5": "R5"
+  },
+  "net": {
+   "0": "0",
+   "LOGICQ1": "LOGICQ1",
+   "LOGICQ2": "LOGICQ2",
+   "VDD": "VDD",
+   "VIN1": "VIN1",
+   "VIN2": "VIN2",
+   "VIN3": "VIN3",
+   "VIN4": "VIN4",
+   "VSS": "VSS",
+   "net11": "net11",
+   "net14": "net14",
+   "net15": "net15",
+   "net17": "net17",
+   "net19": "net19",
+   "net21": "net21",
+   "net22": "net22",
+   "net26": "net26",
+   "net32": "net32",
+   "net37": "net37",
+   "net39": "net39",
+   "net42": "net42",
+   "net44": "net44",
+   "net45": "net45",
+   "net46": "net46",
+   "net9": "net9"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "Q0": {
+   "b": "net37",
+   "c": "VDD",
+   "e": "LOGICQ1",
+   "s": "0"
+  },
+  "Q1": {
+   "b": "net15",
+   "c": "VDD",
+   "e": "LOGICQ2",
+   "s": "0"
+  },
+  "Q10": {
+   "b": "VIN3",
+   "c": "net21",
+   "e": "net17",
+   "s": "0"
+  },
+  "Q11": {
+   "b": "VIN3",
+   "c": "net21",
+   "e": "net22",
+   "s": "0"
+  },
+  "Q12": {
+   "b": "net26",
+   "c": "LOGICQ2",
+   "e": "net11",
+   "s": "0"
+  },
+  "Q13": {
+   "b": "net26",
+   "c": "LOGICQ1",
+   "e": "net11",
+   "s": "0"
+  },
+  "Q14": {
+   "b": "VIN1",
+   "c": "net11",
+   "e": "net14",
+   "s": "0"
+  },
+  "Q15": {
+   "b": "VIN2",
+   "c": "net11",
+   "e": "net9",
+   "s": "0"
+  },
+  "Q16": {
+   "b": "net14",
+   "c": "net17",
+   "e": "net19",
+   "s": "0"
+  },
+  "Q17": {
+   "b": "net9",
+   "c": "net22",
+   "e": "net19",
+   "s": "0"
+  },
+  "Q18": {
+   "b": "net39",
+   "c": "net19",
+   "e": "VSS",
+   "s": "0"
+  },
+  "Q19": {
+   "b": "net32",
+   "c": "net14",
+   "e": "net46",
+   "s": "0"
+  },
+  "Q20": {
+   "b": "net32",
+   "c": "net9",
+   "e": "net45",
+   "s": "0"
+  },
+  "Q21": {
+   "b": "VDD",
+   "c": "VDD",
+   "e": "net42",
+   "s": "0"
+  },
+  "Q22": {
+   "b": "net42",
+   "c": "net42",
+   "e": "net26",
+   "s": "0"
+  },
+  "Q23": {
+   "b": "net26",
+   "c": "net26",
+   "e": "net44",
+   "s": "0"
+  },
+  "Q24": {
+   "b": "net39",
+   "c": "net39",
+   "e": "VSS",
+   "s": "0"
+  },
+  "Q4": {
+   "b": "VIN4",
+   "c": "net37",
+   "e": "net22",
+   "s": "0"
+  },
+  "Q5": {
+   "b": "VIN4",
+   "c": "net15",
+   "e": "net17",
+   "s": "0"
+  },
+  "Q8": {
+   "b": "LOGICQ1",
+   "c": "net15",
+   "e": "net21",
+   "s": "0"
+  },
+  "Q9": {
+   "b": "LOGICQ2",
+   "c": "net37",
+   "e": "net21",
+   "s": "0"
+  },
+  "R0": {
+   "n": "net15",
+   "p": "VDD"
+  },
+  "R1": {
+   "n": "net37",
+   "p": "VDD"
+  },
+  "R2": {
+   "n": "VSS",
+   "p": "net45"
+  },
+  "R3": {
+   "n": "VSS",
+   "p": "net46"
+  },
+  "R4": {
+   "n": "net32",
+   "p": "net44"
+  },
+  "R5": {
+   "n": "net39",
+   "p": "net32"
+  }
+ },
+ "ports": [
+  {
+   "dir": null,
+   "name": "VDD"
+  },
+  {
+   "dir": null,
+   "name": "VSS"
+  },
+  {
+   "dir": null,
+   "name": "VIN1"
+  },
+  {
+   "dir": null,
+   "name": "VIN2"
+  },
+  {
+   "dir": null,
+   "name": "VIN3"
+  },
+  {
+   "dir": null,
+   "name": "VIN4"
+  },
+  {
+   "dir": null,
+   "name": "LOGICQ1"
+  },
+  {
+   "dir": null,
+   "name": "LOGICQ2"
+  }
+ ],
+ "source_sha256": null,
+ "style": "house"
+}

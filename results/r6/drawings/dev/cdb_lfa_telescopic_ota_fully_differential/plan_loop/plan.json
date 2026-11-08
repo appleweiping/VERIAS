@@ -1,0 +1,139 @@
+{
+ "devices": {
+  "m0": {
+   "col": 1,
+   "row": 3,
+   "gate": "left"
+  },
+  "m1": {
+   "col": 1,
+   "row": 0,
+   "gate": "right"
+  },
+  "m2": {
+   "col": 3,
+   "row": 0,
+   "gate": "left"
+  },
+  "m3": {
+   "col": 3,
+   "row": 3,
+   "gate": "right"
+  },
+  "m4": {
+   "col": 2,
+   "row": 4,
+   "gate": "right"
+  },
+  "m5": {
+   "col": 0,
+   "row": 4,
+   "gate": "right"
+  },
+  "m6": {
+   "col": 1,
+   "row": 1,
+   "gate": "right"
+  },
+  "m7": {
+   "col": 3,
+   "row": 1,
+   "gate": "left"
+  },
+  "m8": {
+   "col": 3,
+   "row": 2,
+   "gate": "left"
+  },
+  "m9": {
+   "col": 1,
+   "row": 2,
+   "gate": "right"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "vinp": "left",
+  "vinn": "right",
+  "voutn": "left",
+  "voutp": "right",
+  "vbiasp1": "auto",
+  "vbiasp2": "auto",
+  "vbiasn": "auto",
+  "vbiasnd": "right",
+  "D1": "left"
+ },
+ "port_dirs": {
+  "vinp": "in",
+  "vinn": "in",
+  "voutn": "out",
+  "voutp": "out",
+  "vbiasp1": "in",
+  "vbiasp2": "in",
+  "vbiasn": "in",
+  "vbiasnd": "in",
+  "D1": "inout"
+ },
+ "groups": [
+  {
+   "name": "pmos_loads",
+   "devices": [
+    "m1",
+    "m2"
+   ]
+  },
+  {
+   "name": "pmos_cascodes",
+   "devices": [
+    "m6",
+    "m7"
+   ]
+  },
+  {
+   "name": "nmos_cascodes",
+   "devices": [
+    "m9",
+    "m8"
+   ]
+  },
+  {
+   "name": "input_pair",
+   "devices": [
+    "m0",
+    "m3"
+   ]
+  },
+  {
+   "name": "tail",
+   "devices": [
+    "m4"
+   ]
+  },
+  {
+   "name": "bias_reference",
+   "devices": [
+    "m5"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "m1",
+   "m2"
+  ],
+  [
+   "m6",
+   "m7"
+  ],
+  [
+   "m9",
+   "m8"
+  ],
+  [
+   "m0",
+   "m3"
+  ]
+ ],
+ "spacing": "compact",
+ "notes": "The structure is unchanged: two vertical cascode stacks (m1/m6/m9/m0 on the left, m2/m7/m8/m3 on the right) mirrored about the axis column 2, with the tail m4 on the axis at the bottom and the bias diode m5 at the bottom left. The halves are now one empty axis column apart instead of three, and the pitch is compact. This shortens the inward-facing bias gate bars and the net10 tail bar, and brings their auto port glyphs close to the axis. The input gates face outward (vinp left, vinn right), each output leaves on its own side, and vbiasnd goes from m4 to the right edge along the bottom row."
+}

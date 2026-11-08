@@ -1,0 +1,35 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/cdb_rf_lna/plan_loop/work/cdb_rf_lna.sch
+.subckt cdb_rf_lna in voutp voutn outp outn vmain vaux sf_bias vdd vss
+*.PININFO in:I voutp:O voutn:O outp:O outn:O vmain:I vaux:I sf_bias:I vdd:B vss:B
+xr39 vdd net5 vdd resistor l=24e-6 w=3e-6 m=1
+xr38 net5 net6 vdd resistor l=24e-6 w=3e-6 m=1
+xr37 net6 net10 vdd resistor l=24e-6 w=3e-6 m=1
+xr36 net10 net7 vdd resistor l=24e-6 w=3e-6 m=1
+xr35 net7 net8 vdd resistor l=24e-6 w=3e-6 m=1
+xr3 net033 sf_bias vdd resistor l=6e-6 w=500e-9 m=1
+xr34 net8 net9 vdd resistor l=24e-6 w=3e-6 m=1
+xr4 net063 sf_bias vdd resistor l=6e-6 w=500e-9 m=1
+Mxm10 vdd net033 voutp voutp nmos lr=120e-9 wr=2e-6 nr=32 sigma=1 m=1 mismatchflag=0
+xc5 outp net033 vdd mimcap lt=20e-6 wt=20e-6 m=1
+xr33 net9 net4 vdd resistor l=24e-6 w=3e-6 m=1
+xc8 net3 vdd vdd mimcap lt=100e-6 wt=50e-6 m=1
+xc11 net1 vdd vdd mimcap lt=100e-6 wt=50e-6 m=1
+xr40 net2 vdd vdd resistor l=24e-6 w=3e-6 m=1
+xc6 outn net063 vdd mimcap lt=20e-6 wt=20e-6 m=1
+Mxm12 vdd net063 voutn voutn nmos lr=120e-9 wr=2e-6 nr=32 sigma=1 m=1 mismatchflag=0
+xr0 voutp vss vdd resistor l=20e-6 w=1e-6 m=1
+xr32 net4 outp vdd resistor l=24e-6 w=3e-6 m=1
+xl8 net3 outp vss ind w=3e-6 rad=45.5e-6 nr=3.75
+xl9 net1 outn vss ind w=3e-6 rad=42.4e-6 nr=3.75
+xr41 outn net2 vdd resistor l=24e-6 w=3e-6 m=1
+xr1 voutn vss vdd resistor l=20e-6 w=1e-6 m=1
+xr10 net0252 vmain vdd resistor l=6e-6 w=500e-9 m=1
+Mxm13 outp net0252 in_int in_int nmos lr=60e-9 wr=1e-6 nr=10 sigma=1 m=1 mismatchflag=0
+Mxm4 outn net011 vss vss nmos lr=60e-9 wr=1e-6 nr=10 sigma=1 m=4 mismatchflag=0
+xc9 net0252 vss vss mimcap lt=16e-6 wt=16e-6 m=1
+xc12 net0252 vss vss mimcap lt=16e-6 wt=16e-6 m=1
+xl7 in in_int vss ind w=3e-6 rad=30e-6 nr=3.5
+xc43 in_int net011 vdd mimcap lt=16e-6 wt=16e-6 m=1
+xr5 net011 vaux vdd resistor l=6e-6 w=500e-9 m=1
+.ends
+.end

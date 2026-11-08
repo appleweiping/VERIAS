@@ -1,0 +1,153 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 18.385,
+ "sha256": "a3dd1cbbcc0a0b2dc55ab80c04f5489ae603ea0c01566a80e8a123d8e43f4575",
+ "metrics": {
+  "n_devices": 13,
+  "errors": 0,
+  "warnings": 8,
+  "crossings": 1,
+  "bends": 27,
+  "wirelength": 4670,
+  "width": 654,
+  "height": 700,
+  "aspect": 1.07,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 78,
+  "by_rule": {
+   "R1": 0,
+   "R2": 1,
+   "R3": 3,
+   "R4": 0,
+   "R5": 3,
+   "R6": 0,
+   "R7": 1,
+   "R8": 0
+  },
+  "score": 18.385
+ },
+ "lvs": "OK: name-bound exact (13 devices, 1 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.77,
+ "error": "",
+ "sch": "runs/r6_final/i2n_126/rules/steps/000_rules/i2n_126.sch",
+ "png": "runs/r6_final/i2n_126/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/i2n_126/rules/work/i2n_126.sch",
+  "sch_sha256": "a3dd1cbbcc0a0b2dc55ab80c04f5489ae603ea0c01566a80e8a123d8e43f4575",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 13,
+   "params_checked": 1,
+   "params_text": 1,
+   "n_nets": 10,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/i2n_126/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (13 devices, 1 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "p12"
+   ],
+   "msg": "text 'Vi1' of p12 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "1 wire crossing(s) at (380,530)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "Vout"
+   ],
+   "msg": "port Vout terminal sits inside the drawing at (570,560); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m10",
+    "m11",
+    "m7",
+    "m9"
+   ],
+   "msg": "pairs m10/m9 and m11/m7 share nets but their symmetry axes differ (x=450 vs 530): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m11",
+    "m12",
+    "m7",
+    "m8"
+   ],
+   "msg": "pairs m11/m7 and m12/m8 share nets but their symmetry axes differ (x=530 vs 450): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m11",
+    "m5",
+    "m6",
+    "m7"
+   ],
+   "msg": "pairs m11/m7 and m5/m6 share nets but their symmetry axes differ (x=530 vs 450): one differential core should have one axis"
+  },
+  {
+   "rule": "R5",
+   "severity": "warn",
+   "where": [
+    "m1",
+    "m3"
+   ],
+   "msg": "current mirror m1, m3 not at one height"
+  },
+  {
+   "rule": "R5",
+   "severity": "warn",
+   "where": [
+    "m10",
+    "m7",
+    "m8"
+   ],
+   "msg": "current mirror m10, m7, m8 not at one height"
+  },
+  {
+   "rule": "R5",
+   "severity": "warn",
+   "where": [
+    "m11",
+    "m12",
+    "m9"
+   ],
+   "msg": "current mirror m11, m12, m9 not at one height"
+  }
+ ]
+}

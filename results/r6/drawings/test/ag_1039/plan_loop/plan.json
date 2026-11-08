@@ -1,0 +1,182 @@
+{
+ "devices": {
+  "C0": {
+   "col": 0,
+   "row": 2,
+   "orient": "h"
+  },
+  "C1": {
+   "col": 8,
+   "row": 2,
+   "orient": "h",
+   "up": "VIN2"
+  },
+  "M0": {
+   "col": 3,
+   "row": 0,
+   "gate": "left"
+  },
+  "M1": {
+   "col": 5,
+   "row": 0,
+   "gate": "right"
+  },
+  "M10": {
+   "col": 4,
+   "row": 4,
+   "gate": "left"
+  },
+  "M11": {
+   "col": 2,
+   "row": 2,
+   "gate": "left"
+  },
+  "M2": {
+   "col": 1,
+   "row": 1,
+   "symbol": "switch"
+  },
+  "M3": {
+   "col": 4,
+   "row": 1,
+   "symbol": "switch"
+  },
+  "M4": {
+   "col": 7,
+   "row": 1,
+   "symbol": "switch"
+  },
+  "M5": {
+   "col": 6,
+   "row": 2,
+   "gate": "right"
+  },
+  "M6": {
+   "col": 5,
+   "row": 2,
+   "gate": "left"
+  },
+  "M7": {
+   "col": 3,
+   "row": 2,
+   "gate": "right"
+  },
+  "M8": {
+   "col": 3,
+   "row": 3,
+   "gate": "left"
+  },
+  "M9": {
+   "col": 5,
+   "row": 3,
+   "gate": "right"
+  }
+ },
+ "labels": [
+  "VCLK1",
+  "VCLK2",
+  "VCLK3",
+  "VCLK4"
+ ],
+ "ports": {
+  "VIN1": "left",
+  "VIN2": "right",
+  "LOGICQ1": "left",
+  "LOGICQ2": "right",
+  "VB1": "left",
+  "VCLK1": "auto",
+  "VCLK2": "auto",
+  "VCLK3": "auto",
+  "VCLK4": "auto"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VIN2": "in",
+  "VB1": "in",
+  "VCLK1": "in",
+  "VCLK2": "in",
+  "VCLK3": "in",
+  "VCLK4": "in",
+  "LOGICQ1": "out",
+  "LOGICQ2": "out"
+ },
+ "groups": [
+  {
+   "name": "loads",
+   "devices": [
+    "M0",
+    "M1"
+   ]
+  },
+  {
+   "name": "input_pair",
+   "devices": [
+    "M11",
+    "M5"
+   ]
+  },
+  {
+   "name": "latch",
+   "devices": [
+    "M7",
+    "M6"
+   ]
+  },
+  {
+   "name": "tail_switches",
+   "devices": [
+    "M8",
+    "M9"
+   ]
+  },
+  {
+   "name": "current_source",
+   "devices": [
+    "M10"
+   ]
+  },
+  {
+   "name": "autozero",
+   "devices": [
+    "M2",
+    "M4",
+    "C0",
+    "C1"
+   ]
+  },
+  {
+   "name": "equalizer",
+   "devices": [
+    "M3"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M0",
+   "M1"
+  ],
+  [
+   "M11",
+   "M5"
+  ],
+  [
+   "M7",
+   "M6"
+  ],
+  [
+   "M2",
+   "M4"
+  ],
+  [
+   "C0",
+   "C1"
+  ],
+  [
+   "M8",
+   "M9"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "Same floor plan as v0/v1, mirrored about column 4. PMOS diode loads M0/M1 are in row 0. The auto-zero switches M2/M4 are outboard in row 1, with the equalizer M3 on the axis. The input pair M11/M5 is outboard in row 2 with gates facing out, and the cross-coupled pair M7/M6 is inboard. The clocked tails M8/M9 are in row 3, and the VB1 current source M10 is on the axis in row 4. The only change is C1's terminal order: VIN2 now goes on the first terminal, the opposite of v1's 'up: net5', so that net5 faces inward toward M5 and VIN2 faces the right edge, mirroring C0."
+}

@@ -1,0 +1,243 @@
+{
+ "devices": {
+  "MN00": {
+   "col": 2,
+   "row": 1,
+   "gate": "left"
+  },
+  "MN01": {
+   "col": 2,
+   "row": 2,
+   "gate": "left"
+  },
+  "MN02": {
+   "col": 4,
+   "row": 1,
+   "gate": "right"
+  },
+  "MN03": {
+   "col": 4,
+   "row": 2,
+   "gate": "right"
+  },
+  "MN04": {
+   "col": 3,
+   "row": 5,
+   "gate": "right"
+  },
+  "MN05": {
+   "col": 3,
+   "row": 6,
+   "gate": "right"
+  },
+  "MN06": {
+   "col": 0,
+   "row": 5,
+   "gate": "right"
+  },
+  "MN07": {
+   "col": 0,
+   "row": 6,
+   "gate": "right"
+  },
+  "MN08": {
+   "col": 6,
+   "row": 1,
+   "gate": "left"
+  },
+  "MN09": {
+   "col": 6,
+   "row": 2,
+   "gate": "left"
+  },
+  "MN10": {
+   "col": 8,
+   "row": 1,
+   "gate": "right"
+  },
+  "MN11": {
+   "col": 8,
+   "row": 2,
+   "gate": "right"
+  },
+  "MN12": {
+   "col": 7,
+   "row": 3,
+   "gate": "right"
+  },
+  "MN13": {
+   "col": 7,
+   "row": 4,
+   "gate": "right"
+  },
+  "MN14": {
+   "col": 7,
+   "row": 5,
+   "gate": "right"
+  },
+  "MN15": {
+   "col": 7,
+   "row": 6,
+   "gate": "right"
+  },
+  "MN16": {
+   "col": 10,
+   "row": 1,
+   "gate": "left"
+  },
+  "MN17": {
+   "col": 10,
+   "row": 2,
+   "gate": "left"
+  },
+  "MN18": {
+   "col": 12,
+   "row": 1,
+   "gate": "right"
+  },
+  "MN19": {
+   "col": 12,
+   "row": 2,
+   "gate": "right"
+  },
+  "MN20": {
+   "col": 11,
+   "row": 3,
+   "gate": "right"
+  },
+  "MN21": {
+   "col": 11,
+   "row": 4,
+   "gate": "right"
+  },
+  "MN22": {
+   "col": 11,
+   "row": 5,
+   "gate": "right"
+  },
+  "MN23": {
+   "col": 11,
+   "row": 6,
+   "gate": "right"
+  },
+  "R0": {
+   "col": 12,
+   "row": 0
+  },
+  "R1": {
+   "col": 2,
+   "row": 0
+  }
+ },
+ "labels": [
+  "vmirror",
+  "s0",
+  "s1"
+ ],
+ "ports": {
+  "vin1": "left",
+  "vin2": "right",
+  "vout1": "left",
+  "vout2": "right",
+  "vps": "left",
+  "vmirror": "left",
+  "s0": "auto",
+  "s1": "auto"
+ },
+ "port_dirs": {
+  "vin1": "in",
+  "vin2": "in",
+  "vout1": "out",
+  "vout2": "out",
+  "vps": "inout",
+  "vmirror": "in",
+  "s0": "in",
+  "s1": "in",
+  "vgnd": "inout"
+ },
+ "groups": [
+  {
+   "name": "loads",
+   "devices": [
+    "R1",
+    "R0"
+   ]
+  },
+  {
+   "name": "cell0",
+   "devices": [
+    "MN00",
+    "MN01",
+    "MN02",
+    "MN03",
+    "MN04",
+    "MN05"
+   ]
+  },
+  {
+   "name": "cell1",
+   "devices": [
+    "MN08",
+    "MN09",
+    "MN10",
+    "MN11",
+    "MN12",
+    "MN13",
+    "MN14",
+    "MN15"
+   ]
+  },
+  {
+   "name": "cell2",
+   "devices": [
+    "MN16",
+    "MN17",
+    "MN18",
+    "MN19",
+    "MN20",
+    "MN21",
+    "MN22",
+    "MN23"
+   ]
+  },
+  {
+   "name": "bias_ref",
+   "devices": [
+    "MN06",
+    "MN07"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "MN00",
+   "MN02"
+  ],
+  [
+   "MN01",
+   "MN03"
+  ],
+  [
+   "MN08",
+   "MN10"
+  ],
+  [
+   "MN09",
+   "MN11"
+  ],
+  [
+   "MN16",
+   "MN18"
+  ],
+  [
+   "MN17",
+   "MN19"
+  ],
+  [
+   "R1",
+   "R0"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "The structure is unchanged. Loads R1/R0 are on top. The three differential cells sit side by side with empty routing columns between them, each with its vin1 stack on the left, its vin2 stack on the right and its tail stack in the centre. The tail switches are in rows 3\u20134. All mirror sinks share rows 5\u20136 with the diode reference MN06/MN07 at the far left. Every tail-column device (MN04/05, MN12\u201315, MN20\u201323) now has its gate facing right, like the reference MN06/MN07. Their vmirror, s0 and s1 labels then land on the side away from the instance text, which removes the label/text/symbol collisions, and the mirror row reads uniformly."
+}

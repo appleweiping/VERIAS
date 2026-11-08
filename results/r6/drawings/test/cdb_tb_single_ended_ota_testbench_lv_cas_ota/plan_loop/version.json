@@ -1,0 +1,84 @@
+{
+ "idx": 1,
+ "tag": "rev1",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 1.608,
+ "sha256": "a77e4cee812872a2caf893a00c264a6a57583f70fdf7ec9309f4418b6270028d",
+ "metrics": {
+  "n_devices": 8,
+  "errors": 0,
+  "warnings": 0,
+  "crossings": 1,
+  "bends": 11,
+  "wirelength": 3330,
+  "width": 720,
+  "height": 640,
+  "aspect": 1.12,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 42,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 1.608
+ },
+ "lvs": "OK: name-bound exact (8 devices, 32 parameters), Netgen MATCH vs original deck",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "port_side_mismatch": [],
+  "ports_not_drawn_as_terminal": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "honoured": true
+ },
+ "seconds": 0.98,
+ "error": "",
+ "sch": "runs/r6_final/cdb_tb_single_ended_ota_testbench_lv_cas_ota/plan_loop/steps/001_rev1/cdb_tb_single_ended_ota_testbench_lv_cas_ota.sch",
+ "png": "runs/r6_final/cdb_tb_single_ended_ota_testbench_lv_cas_ota/plan_loop/steps/001_rev1/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/cdb_tb_single_ended_ota_testbench_lv_cas_ota/plan_loop/work/cdb_tb_single_ended_ota_testbench_lv_cas_ota.sch",
+  "sch_sha256": "a77e4cee812872a2caf893a00c264a6a57583f70fdf7ec9309f4418b6270028d",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 8,
+   "params_checked": 32,
+   "params_text": 32,
+   "n_nets": 11,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/cdb_tb_single_ended_ota_testbench_lv_cas_ota/plan_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (8 devices, 32 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "1 wire crossing(s) at (350,290)"
+  }
+ ]
+}

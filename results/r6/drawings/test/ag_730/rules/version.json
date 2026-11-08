@@ -1,0 +1,95 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 4.126,
+ "sha256": "f2f3e66b3c81d8cc4463a8b08d4fc09749305e6587edbb84cdd399aa06f38982",
+ "metrics": {
+  "n_devices": 10,
+  "errors": 0,
+  "warnings": 1,
+  "crossings": 1,
+  "bends": 21,
+  "wirelength": 6240,
+  "width": 430,
+  "height": 1760,
+  "aspect": 4.09,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 52,
+  "by_rule": {
+   "R1": 0,
+   "R2": 1,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 4.126
+ },
+ "lvs": "OK: name-bound exact (10 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.73,
+ "error": "engine certificate failed for this draft",
+ "sch": "runs/r6_final/ag_730/rules/steps/000_rules/ag_730.sch",
+ "png": "runs/r6_final/ag_730/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/ag_730/rules/work/ag_730.sch",
+  "sch_sha256": "f2f3e66b3c81d8cc4463a8b08d4fc09749305e6587edbb84cdd399aa06f38982",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 10,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 10,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/ag_730/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (10 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "1 wire crossing(s) at (460,1340)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "VOUT1"
+   ],
+   "msg": "port VOUT1 terminal sits inside the drawing at (160,160); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "drawing aspect ratio 4.1:1 is unusually elongated"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "sparse drawing: 76k units^2 per device"
+  }
+ ]
+}

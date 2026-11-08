@@ -1,0 +1,35 @@
+{
+ "devices": {
+  "M0": {
+   "col": 0,
+   "row": 0,
+   "gate": "left"
+  },
+  "M1": {
+   "col": 0,
+   "row": 1,
+   "gate": "left"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "A": "left",
+  "Q": "right"
+ },
+ "port_dirs": {
+  "A": "in",
+  "Q": "out"
+ },
+ "groups": [
+  {
+   "name": "inverter",
+   "devices": [
+    "M0",
+    "M1"
+   ]
+  }
+ ],
+ "pairs": [],
+ "spacing": "compact",
+ "notes": "The textbook inverter is one vertical stack: PMOS M0 on top with its source on VDD, and NMOS M1 below with its source on VSS. Both gates face left, so one short vertical wire ties them together and the input port A enters at the left edge, at the end of that wire. The shared drain node Q leaves to the output port at the right edge. Supplies are drawn as local rail glyphs."
+}

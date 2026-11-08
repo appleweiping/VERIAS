@@ -1,0 +1,85 @@
+{
+ "idx": 1,
+ "tag": "rev1",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 0.453,
+ "sha256": "4feac3b8f99988abe71086dd498cb859ebc6e67e85fb31bad83675bb7762233c",
+ "metrics": {
+  "n_devices": 10,
+  "errors": 0,
+  "warnings": 0,
+  "crossings": 0,
+  "bends": 7,
+  "wirelength": 4340,
+  "width": 1350,
+  "height": 760,
+  "aspect": 1.78,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 39,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 0.453
+ },
+ "lvs": "OK: name-bound exact (10 devices, 38 parameters), Netgen MATCH vs original deck",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "port_side_mismatch": [],
+  "ports_not_drawn_as_terminal": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "honoured": true
+ },
+ "seconds": 1.21,
+ "error": "",
+ "sch": "runs/r6_final/cdb_pm_gate_driver_dldo/plan_loop/steps/001_rev1/cdb_pm_gate_driver_dldo.sch",
+ "png": "runs/r6_final/cdb_pm_gate_driver_dldo/plan_loop/steps/001_rev1/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/cdb_pm_gate_driver_dldo/plan_loop/work/cdb_pm_gate_driver_dldo.sch",
+  "sch_sha256": "4feac3b8f99988abe71086dd498cb859ebc6e67e85fb31bad83675bb7762233c",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 10,
+   "params_checked": 38,
+   "params_text": 0,
+   "tokens_checked": 9,
+   "n_nets": 16,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/cdb_pm_gate_driver_dldo/plan_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (10 devices, 38 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "sparse drawing: 103k units^2 per device"
+  }
+ ]
+}

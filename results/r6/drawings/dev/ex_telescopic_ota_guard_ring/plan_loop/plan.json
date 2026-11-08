@@ -1,0 +1,135 @@
+{
+ "devices": {
+  "m1": {
+   "col": 0,
+   "row": 4,
+   "gate": "right"
+  },
+  "m10": {
+   "col": 3,
+   "row": 0,
+   "gate": "left"
+  },
+  "m2": {
+   "col": 2,
+   "row": 4,
+   "gate": "left"
+  },
+  "m3": {
+   "col": 1,
+   "row": 3,
+   "gate": "left"
+  },
+  "m4": {
+   "col": 3,
+   "row": 3,
+   "gate": "right"
+  },
+  "m5": {
+   "col": 1,
+   "row": 2,
+   "gate": "right"
+  },
+  "m6": {
+   "col": 3,
+   "row": 2,
+   "gate": "left"
+  },
+  "m7": {
+   "col": 1,
+   "row": 1,
+   "gate": "right"
+  },
+  "m8": {
+   "col": 3,
+   "row": 1,
+   "gate": "left"
+  },
+  "m9": {
+   "col": 1,
+   "row": 0,
+   "gate": "right"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "vinp": "left",
+  "vinn": "right",
+  "voutn": "left",
+  "voutp": "right",
+  "vbiasn": "auto",
+  "vbiasp1": "auto",
+  "vbiasp2": "auto"
+ },
+ "port_dirs": {
+  "vinp": "in",
+  "vinn": "in",
+  "voutn": "out",
+  "voutp": "out",
+  "vbiasn": "in",
+  "vbiasp1": "in",
+  "vbiasp2": "in"
+ },
+ "groups": [
+  {
+   "name": "input pair",
+   "devices": [
+    "m3",
+    "m4"
+   ]
+  },
+  {
+   "name": "nmos cascodes",
+   "devices": [
+    "m5",
+    "m6"
+   ]
+  },
+  {
+   "name": "pmos cascodes",
+   "devices": [
+    "m7",
+    "m8"
+   ]
+  },
+  {
+   "name": "pmos current sources",
+   "devices": [
+    "m9",
+    "m10"
+   ]
+  },
+  {
+   "name": "tail",
+   "devices": [
+    "m2"
+   ]
+  },
+  {
+   "name": "bias reference",
+   "devices": [
+    "m1"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "m3",
+   "m4"
+  ],
+  [
+   "m5",
+   "m6"
+  ],
+  [
+   "m7",
+   "m8"
+  ],
+  [
+   "m9",
+   "m10"
+  ]
+ ],
+ "spacing": "compact",
+ "notes": "Same structure as v0. Each cascode branch has its own column (col 1 for the voutn half, col 3 for the voutp half). The rows from top to bottom are PMOS sources, PMOS cascodes, NMOS cascodes, input pair and tail. Column 2 is the symmetry axis; the bias bars join there and the tail m2 sits on it. The input gates face outward. The reference diode m1 is at the bottom left and its id wire runs straight to m2. The only change is compact spacing, to tighten the sparse drawing and shorten the long vertical internal nets."
+}

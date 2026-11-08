@@ -1,0 +1,89 @@
+{
+ "idx": 1,
+ "tag": "rev1",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 4.507,
+ "sha256": "f2499a081b10752abbe1a6e3fba5c85db2ab9cedb6703efd4bc4aab1d4b645cb",
+ "metrics": {
+  "n_devices": 8,
+  "errors": 0,
+  "warnings": 1,
+  "crossings": 0,
+  "bends": 19,
+  "wirelength": 3040,
+  "width": 1110,
+  "height": 410,
+  "aspect": 2.71,
+  "labels": 5,
+  "label_nets": [
+   "VCONT1"
+  ],
+  "wires": 46,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 1,
+   "R8": 0
+  },
+  "score": 4.507
+ },
+ "lvs": "OK: name-bound exact (8 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "port_side_mismatch": [],
+  "ports_not_drawn_as_terminal": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "honoured": true
+ },
+ "seconds": 0.87,
+ "error": "",
+ "sch": "runs/r6_final/ag_1177/plan_loop/steps/001_rev1/ag_1177.sch",
+ "png": "runs/r6_final/ag_1177/plan_loop/steps/001_rev1/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/ag_1177/plan_loop/work/ag_1177.sch",
+  "sch_sha256": "f2499a081b10752abbe1a6e3fba5c85db2ab9cedb6703efd4bc4aab1d4b645cb",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 8,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 7,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/ag_1177/plan_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (8 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m2",
+    "n7"
+   ],
+   "msg": "text 'VCONT1' of n7 overlaps the symbol of m2"
+  }
+ ]
+}

@@ -61,16 +61,16 @@ python scripts/r6_make_ppt.py --before runs/r6_main:rules --after runs/r6_main:p
 - Development runs (dev split only, mixed code versions while fixing): `runs/r6_main` (rules, stopped),
   `runs/r6_dev` (plan_loop, first review prompt + house-score selection), `runs/r6_dev2` (6 pairs, frozen prompt +
   structure selection). Not committed (runs/ is gitignored); findings in §6.
-- FROZEN for the test evaluation: commit 1115606 (2026-11-08). `scripts/r6_final.sh` -> `runs/r6_final`
-  (test split, 96 pairs; arms rules, elk, plan_loop, review, direct_loop, rules_fix, rules_x2; plan,
-  plan_loop_housesel and plan_loop_last derived from plan_loop's versions by `scripts/r6_reselect.py`; ablations
-  noimg / norules / nobrief / tcl / direct on the 31-pair stratified subset `refine-logs/round6/ablation_subset.txt`).
-  Three electrical framework faults found during the test run and fixed by cause (§6: PDK passive models, cell text
-  on the output pin escape, cell model tokens + Netgen fallback); affected pairs re-run in every arm
-  (`requeue_testfix1.txt`, `requeue_testfix2.txt`). The chain is resumable; rules_fix/rules_x2 run in parallel with
-  the model arms (`/tmp/claude-0/r6/cpu_arms.sh`); the frozen dev-split run `runs/r6_dev_final` (rules, elk,
-  plan_loop) is queued after it. After the run: `scripts/r6_reverify.py` (final-code verdict of every delivered
-  drawing), `r6_evaluate.py --versions`, `r6_report.py`, `r6_make_tables.py`, `r6_make_ppt.py`, `r6_export.py`.
+- DONE (2026-11-08): test split, all arms (rules, elk, plan_loop, review, direct_loop, rules_fix, rules_x2; derived
+  plan / plan_loop_housesel / plan_loop_last / rules_redraw; ablations noimg / norules / nobrief / tcl / direct on
+  the 31-pair stratified subset) in `runs/r6_final`; dev split (rules, elk, plan_loop + derived) in
+  `runs/r6_dev_final`. `scripts/r6_finalize.sh` produced `results/r6/` (evaluation, reports, tables, decks, export,
+  audits); every delivered drawing re-verified with the final code. Results and component verdicts:
+  `refine-logs/round6/RESULTS.md`. Raw runs (1 GB) are not in git; `results/r6/run_records.tar.xz` holds every
+  session / version record / plan / model request and reply plus the replay cache and ledger (re-running the frozen
+  configuration with that cache replays every model call).
+- Next round (dev split first): readability of the plan path (text-aware spacing, compaction, local input labels),
+  redesign of editor scripts and of the structure-preserving selection, hybrid engine + model coordinates.
 - Not available in this environment: Weave (executing the cloned repository was not permitted), Virtuoso.
 
 ## 6. Log (newest last)

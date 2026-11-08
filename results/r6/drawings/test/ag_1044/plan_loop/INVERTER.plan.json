@@ -1,0 +1,35 @@
+{
+ "devices": {
+  "M0": {
+   "col": 0,
+   "row": 0,
+   "gate": "left"
+  },
+  "M1": {
+   "col": 0,
+   "row": 1,
+   "gate": "left"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "A": "left",
+  "Q": "right"
+ },
+ "port_dirs": {
+  "A": "in",
+  "Q": "out"
+ },
+ "groups": [
+  {
+   "name": "inverter",
+   "devices": [
+    "M0",
+    "M1"
+   ]
+  }
+ ],
+ "pairs": [],
+ "spacing": "compact",
+ "notes": "This is the textbook inverter. The PMOS M0 is in row 0 with its source on the VDD rail glyph, and the NMOS M1 is directly below it in row 1 with its source on the VSS glyph. Both are in one column so the branch reads top to bottom. Both gates face left and are joined by one vertical gate wire. Input A enters at the left edge, at the midpoint of that wire rather than on a gate bar. The drains meet in the middle at node Q, which runs straight right to the output pin. Nothing is labelled, there are no crossings, and the drawing is as small as it can be."
+}

@@ -1,0 +1,169 @@
+{
+ "idx": 0,
+ "tag": "plan",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 18.556,
+ "sha256": "32a7ad95802b13a30037dc11f77a16ee3f371fff435b58e90c86400a9417e407",
+ "metrics": {
+  "n_devices": 35,
+  "errors": 0,
+  "warnings": 6,
+  "crossings": 0,
+  "bends": 56,
+  "wirelength": 11170,
+  "width": 3110,
+  "height": 1760,
+  "aspect": 1.77,
+  "labels": 12,
+  "label_nets": [
+   "net13",
+   "net14",
+   "net15"
+  ],
+  "wires": 132,
+  "by_rule": {
+   "R1": 6,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 18.556
+ },
+ "lvs": "OK: name-bound exact (35 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "port_side_mismatch": [],
+  "ports_not_drawn_as_terminal": [],
+  "rung": 3,
+  "fallback_labels": false,
+  "honoured": true
+ },
+ "seconds": 2.96,
+ "error": "engine certificate failed for this draft",
+ "sch": "runs/r6_final/ag_1135/plan_loop/steps/000_plan/ag_1135.sch",
+ "png": "runs/r6_final/ag_1135/plan_loop/steps/000_plan/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/ag_1135/plan_loop/work/ag_1135.sch",
+  "sch_sha256": "32a7ad95802b13a30037dc11f77a16ee3f371fff435b58e90c86400a9417e407",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 35,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 25,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/ag_1135/plan_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (35 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "D0",
+    "D1",
+    "R5",
+    "R6"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): D1 -> D0 -> R6 -> R5"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "C0",
+    "C2",
+    "L6",
+    "Q0",
+    "Q2",
+    "R12"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): R12 -> C2 -> L6 -> Q2 -> Q0 -> C0"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "C2",
+    "L0",
+    "L6",
+    "Q0",
+    "Q2",
+    "R12"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): R12 -> C2 -> L6 -> Q2 -> Q0 -> L0"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "C1",
+    "C2",
+    "L2",
+    "L3",
+    "L6",
+    "Q0",
+    "Q2",
+    "R12"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): R12 -> C2 -> L6 -> Q2 -> Q0 -> L2 -> L3 -> C1"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "C2",
+    "L1",
+    "L2",
+    "L3",
+    "L6",
+    "Q0",
+    "Q2",
+    "R12"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): R12 -> C2 -> L6 -> Q2 -> Q0 -> L2 -> L3 -> L1"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "C2",
+    "L2",
+    "L6",
+    "Q0",
+    "Q2",
+    "R0",
+    "R12"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): R12 -> C2 -> L6 -> Q2 -> Q0 -> L2 -> R0"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "sparse drawing: 156k units^2 per device"
+  }
+ ]
+}

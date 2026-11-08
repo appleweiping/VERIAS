@@ -1,0 +1,35 @@
+{
+ "devices": {
+  "M0": {
+   "col": 0,
+   "row": 1,
+   "gate": "left"
+  },
+  "M1": {
+   "col": 0,
+   "row": 0,
+   "gate": "left"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VIN": "left",
+  "VOUT": "right"
+ },
+ "port_dirs": {
+  "VIN": "in",
+  "VOUT": "out"
+ },
+ "groups": [
+  {
+   "name": "inverter",
+   "devices": [
+    "M1",
+    "M0"
+   ]
+  }
+ ],
+ "pairs": [],
+ "spacing": "compact",
+ "notes": "Standard inverter drawing: PMOS M1 on top in col 0 row 0, NMOS M0 below it in row 1, so current flows down one column. Both gates face left and share one vertical VIN wire fed from the left port. The joined drains form VOUT, which goes out to the right port."
+}

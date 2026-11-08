@@ -1,0 +1,16 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/amsb_medium_344/rules/work/amsb_medium_344.sch
+.subckt amsb_medium_344 VDD VSS VIN VOUT
+*.PININFO VDD:B VSS:B VIN:B VOUT:B
+MB3 net02 net05 VDD VDD pmos
+RS VDD net2 resistor
+CE VDD VIN capacitor
+M9 VOUT VIN VDD VDD pmos
+MB4 net05 net05 net2 VDD pmos
+RZ net1 VIN resistor
+CC VOUT net1 capacitor
+MB1 net02 net02 VSS VSS nmos
+MB2 net05 net02 VSS VSS nmos
+M11 VOUT net02 VSS VSS nmos
+CL VOUT VSS capacitor
+.ends
+.end

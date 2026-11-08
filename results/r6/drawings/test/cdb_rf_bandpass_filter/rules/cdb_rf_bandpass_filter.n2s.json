@@ -1,0 +1,567 @@
+{
+ "cell": "cdb_rf_bandpass_filter",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "cell_c96c6d5b",
+ "issues": [
+  "ports joined by name from a pin column: ['vddsw', 'vdd_bpf0p5', 'vss']"
+ ],
+ "labels": [
+  "dig_bpf_0_",
+  "dig_bpf_1_",
+  "dig_bpf_2_",
+  "dig_bpf_3_",
+  "inm",
+  "inp",
+  "outm",
+  "outp",
+  "vdd_bpf0p5",
+  "vddsw",
+  "vss",
+  "vtune",
+  "xi5/b0_buf",
+  "xi5/b0_inv",
+  "xi5/b1_buf",
+  "xi5/b1_inv",
+  "xi5/b2_buf",
+  "xi5/b2_inv",
+  "xi5/b3_buf",
+  "xi5/b3_inv",
+  "xi5/net0104",
+  "xi5/net0105",
+  "xi5/net0106",
+  "xi5/net0120",
+  "xi5/net0155",
+  "xi5/net0157",
+  "xi5/net0158",
+  "xi5/net0159",
+  "xi5/net1",
+  "xi5/net2",
+  "xi5/net3",
+  "xi5/net4",
+  "xi5/xi16/net05",
+  "xi5/xi16/net06",
+  "xi5/xi16/net6",
+  "xi5/xi17/net05",
+  "xi5/xi17/net06",
+  "xi5/xi17/net6",
+  "xi5/xi18/net05",
+  "xi5/xi18/net06",
+  "xi5/xi18/net6",
+  "xi5/xi19/net05",
+  "xi5/xi19/net06",
+  "xi5/xi19/net6"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "Mxm19": "Mxm19",
+   "Mxm2": "Mxm2",
+   "Mxm20": "Mxm20",
+   "Mxm8": "Mxm8",
+   "xc0": "xc0",
+   "xc4": "xc4",
+   "xi5/Mxm0": "M.xi5.Mxm0",
+   "xi5/Mxm1": "M.xi5.Mxm1",
+   "xi5/m10": "M.xi5.m10",
+   "xi5/m11": "M.xi5.m11",
+   "xi5/m12": "M.xi5.m12",
+   "xi5/m13": "M.xi5.m13",
+   "xi5/m14": "M.xi5.m14",
+   "xi5/m15": "M.xi5.m15",
+   "xi5/m16": "M.xi5.m16",
+   "xi5/m17": "M.xi5.m17",
+   "xi5/m18": "M.xi5.m18",
+   "xi5/m19": "M.xi5.m19",
+   "xi5/m26": "M.xi5.m26",
+   "xi5/m27": "M.xi5.m27",
+   "xi5/m28": "M.xi5.m28",
+   "xi5/m29": "M.xi5.m29",
+   "xi5/m30": "M.xi5.m30",
+   "xi5/m31": "M.xi5.m31",
+   "xi5/m32": "M.xi5.m32",
+   "xi5/m33": "M.xi5.m33",
+   "xi5/m34": "M.xi5.m34",
+   "xi5/m35": "M.xi5.m35",
+   "xi5/m36": "M.xi5.m36",
+   "xi5/m37": "M.xi5.m37",
+   "xi5/m38": "M.xi5.m38",
+   "xi5/m4": "M.xi5.m4",
+   "xi5/m40": "M.xi5.m40",
+   "xi5/m42": "M.xi5.m42",
+   "xi5/m44": "M.xi5.m44",
+   "xi5/m5": "M.xi5.m5",
+   "xi5/m6": "M.xi5.m6",
+   "xi5/m7": "M.xi5.m7",
+   "xi5/m8": "M.xi5.m8",
+   "xi5/m9": "M.xi5.m9",
+   "xi5/xc0": "X.xi5.xc0",
+   "xi5/xc1": "X.xi5.xc1",
+   "xi5/xc2": "X.xi5.xc2",
+   "xi5/xc3": "X.xi5.xc3",
+   "xi5/xi16/xr0": "X.xi5.xi16.xr0",
+   "xi5/xi16/xr1": "X.xi5.xi16.xr1",
+   "xi5/xi16/xr2": "X.xi5.xi16.xr2",
+   "xi5/xi16/xr4": "X.xi5.xi16.xr4",
+   "xi5/xi17/xr0": "X.xi5.xi17.xr0",
+   "xi5/xi17/xr1": "X.xi5.xi17.xr1",
+   "xi5/xi17/xr2": "X.xi5.xi17.xr2",
+   "xi5/xi17/xr4": "X.xi5.xi17.xr4",
+   "xi5/xi18/xr0": "X.xi5.xi18.xr0",
+   "xi5/xi18/xr1": "X.xi5.xi18.xr1",
+   "xi5/xi18/xr2": "X.xi5.xi18.xr2",
+   "xi5/xi18/xr4": "X.xi5.xi18.xr4",
+   "xi5/xi19/xr0": "X.xi5.xi19.xr0",
+   "xi5/xi19/xr1": "X.xi5.xi19.xr1",
+   "xi5/xi19/xr2": "X.xi5.xi19.xr2",
+   "xi5/xi19/xr4": "X.xi5.xi19.xr4",
+   "xl4": "xl4"
+  },
+  "net": {
+   "dig_bpf<0>": "dig_bpf_0_",
+   "dig_bpf<1>": "dig_bpf_1_",
+   "dig_bpf<2>": "dig_bpf_2_",
+   "dig_bpf<3>": "dig_bpf_3_",
+   "inm": "inm",
+   "inp": "inp",
+   "outm": "outm",
+   "outp": "outp",
+   "vdd_bpf0p5": "vdd_bpf0p5",
+   "vddsw": "vddsw",
+   "vss": "vss",
+   "vtune": "vtune",
+   "xi5/b0_buf": "xi5/b0_buf",
+   "xi5/b0_inv": "xi5/b0_inv",
+   "xi5/b1_buf": "xi5/b1_buf",
+   "xi5/b1_inv": "xi5/b1_inv",
+   "xi5/b2_buf": "xi5/b2_buf",
+   "xi5/b2_inv": "xi5/b2_inv",
+   "xi5/b3_buf": "xi5/b3_buf",
+   "xi5/b3_inv": "xi5/b3_inv",
+   "xi5/net0104": "xi5/net0104",
+   "xi5/net0105": "xi5/net0105",
+   "xi5/net0106": "xi5/net0106",
+   "xi5/net0120": "xi5/net0120",
+   "xi5/net0155": "xi5/net0155",
+   "xi5/net0157": "xi5/net0157",
+   "xi5/net0158": "xi5/net0158",
+   "xi5/net0159": "xi5/net0159",
+   "xi5/net1": "xi5/net1",
+   "xi5/net2": "xi5/net2",
+   "xi5/net3": "xi5/net3",
+   "xi5/net4": "xi5/net4",
+   "xi5/xi16/net05": "xi5/xi16/net05",
+   "xi5/xi16/net06": "xi5/xi16/net06",
+   "xi5/xi16/net6": "xi5/xi16/net6",
+   "xi5/xi17/net05": "xi5/xi17/net05",
+   "xi5/xi17/net06": "xi5/xi17/net06",
+   "xi5/xi17/net6": "xi5/xi17/net6",
+   "xi5/xi18/net05": "xi5/xi18/net05",
+   "xi5/xi18/net06": "xi5/xi18/net06",
+   "xi5/xi18/net6": "xi5/xi18/net6",
+   "xi5/xi19/net05": "xi5/xi19/net05",
+   "xi5/xi19/net06": "xi5/xi19/net06",
+   "xi5/xi19/net6": "xi5/xi19/net6"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "Mxm19": {
+   "b": "vss",
+   "d": "outm",
+   "g": "outp",
+   "s": "vss"
+  },
+  "Mxm2": {
+   "b": "vss",
+   "d": "outp",
+   "g": "inm",
+   "s": "vss"
+  },
+  "Mxm20": {
+   "b": "vss",
+   "d": "outp",
+   "g": "outm",
+   "s": "vss"
+  },
+  "Mxm8": {
+   "b": "vss",
+   "d": "outm",
+   "g": "inp",
+   "s": "vss"
+  },
+  "xc0": {
+   "p0": "outp",
+   "p1": "vtune",
+   "p2": "vss"
+  },
+  "xc4": {
+   "p0": "outm",
+   "p1": "vtune",
+   "p2": "vss"
+  },
+  "xi5/Mxm0": {
+   "b": "vss",
+   "d": "xi5/net2",
+   "g": "xi5/b0_buf",
+   "s": "xi5/net4"
+  },
+  "xi5/Mxm1": {
+   "b": "vss",
+   "d": "xi5/net1",
+   "g": "xi5/b1_buf",
+   "s": "xi5/net3"
+  },
+  "xi5/m10": {
+   "b": "vddsw",
+   "d": "xi5/b1_buf",
+   "g": "xi5/b1_inv",
+   "s": "vddsw"
+  },
+  "xi5/m11": {
+   "b": "vss",
+   "d": "xi5/b1_buf",
+   "g": "xi5/b1_inv",
+   "s": "vss"
+  },
+  "xi5/m12": {
+   "b": "vddsw",
+   "d": "xi5/b2_inv",
+   "g": "dig_bpf<2>",
+   "s": "vddsw"
+  },
+  "xi5/m13": {
+   "b": "vss",
+   "d": "xi5/b2_buf",
+   "g": "xi5/b2_inv",
+   "s": "vss"
+  },
+  "xi5/m14": {
+   "b": "vddsw",
+   "d": "xi5/b2_buf",
+   "g": "xi5/b2_inv",
+   "s": "vddsw"
+  },
+  "xi5/m15": {
+   "b": "vss",
+   "d": "xi5/b2_inv",
+   "g": "dig_bpf<2>",
+   "s": "vss"
+  },
+  "xi5/m16": {
+   "b": "vss",
+   "d": "xi5/b3_inv",
+   "g": "dig_bpf<3>",
+   "s": "vss"
+  },
+  "xi5/m17": {
+   "b": "vddsw",
+   "d": "xi5/b3_buf",
+   "g": "xi5/b3_inv",
+   "s": "vddsw"
+  },
+  "xi5/m18": {
+   "b": "vss",
+   "d": "xi5/b3_buf",
+   "g": "xi5/b3_inv",
+   "s": "vss"
+  },
+  "xi5/m19": {
+   "b": "vddsw",
+   "d": "xi5/b3_inv",
+   "g": "dig_bpf<3>",
+   "s": "vddsw"
+  },
+  "xi5/m26": {
+   "b": "vddsw",
+   "d": "xi5/net0106",
+   "g": "dig_bpf<0>",
+   "s": "vddsw"
+  },
+  "xi5/m27": {
+   "b": "vddsw",
+   "d": "xi5/net0105",
+   "g": "dig_bpf<1>",
+   "s": "vddsw"
+  },
+  "xi5/m28": {
+   "b": "vddsw",
+   "d": "xi5/net0104",
+   "g": "dig_bpf<2>",
+   "s": "vddsw"
+  },
+  "xi5/m29": {
+   "b": "vss",
+   "d": "xi5/net0106",
+   "g": "dig_bpf<0>",
+   "s": "vss"
+  },
+  "xi5/m30": {
+   "b": "vss",
+   "d": "xi5/net0105",
+   "g": "dig_bpf<1>",
+   "s": "vss"
+  },
+  "xi5/m31": {
+   "b": "vss",
+   "d": "xi5/net0104",
+   "g": "dig_bpf<2>",
+   "s": "vss"
+  },
+  "xi5/m32": {
+   "b": "vddsw",
+   "d": "xi5/net0157",
+   "g": "xi5/net0106",
+   "s": "vddsw"
+  },
+  "xi5/m33": {
+   "b": "vddsw",
+   "d": "xi5/net0158",
+   "g": "xi5/net0105",
+   "s": "vddsw"
+  },
+  "xi5/m34": {
+   "b": "vddsw",
+   "d": "xi5/net0159",
+   "g": "xi5/net0104",
+   "s": "vddsw"
+  },
+  "xi5/m35": {
+   "b": "vss",
+   "d": "xi5/net0157",
+   "g": "xi5/net0106",
+   "s": "vss"
+  },
+  "xi5/m36": {
+   "b": "vss",
+   "d": "xi5/net0158",
+   "g": "xi5/net0105",
+   "s": "vss"
+  },
+  "xi5/m37": {
+   "b": "vss",
+   "d": "xi5/net0159",
+   "g": "xi5/net0104",
+   "s": "vss"
+  },
+  "xi5/m38": {
+   "b": "vddsw",
+   "d": "xi5/net0120",
+   "g": "dig_bpf<3>",
+   "s": "vddsw"
+  },
+  "xi5/m4": {
+   "b": "vss",
+   "d": "xi5/b0_inv",
+   "g": "dig_bpf<0>",
+   "s": "vss"
+  },
+  "xi5/m40": {
+   "b": "vss",
+   "d": "xi5/net0120",
+   "g": "dig_bpf<3>",
+   "s": "vss"
+  },
+  "xi5/m42": {
+   "b": "vddsw",
+   "d": "xi5/net0155",
+   "g": "xi5/net0120",
+   "s": "vddsw"
+  },
+  "xi5/m44": {
+   "b": "vss",
+   "d": "xi5/net0155",
+   "g": "xi5/net0120",
+   "s": "vss"
+  },
+  "xi5/m5": {
+   "b": "vddsw",
+   "d": "xi5/b0_inv",
+   "g": "dig_bpf<0>",
+   "s": "vddsw"
+  },
+  "xi5/m6": {
+   "b": "vddsw",
+   "d": "xi5/b0_buf",
+   "g": "xi5/b0_inv",
+   "s": "vddsw"
+  },
+  "xi5/m7": {
+   "b": "vss",
+   "d": "xi5/b0_buf",
+   "g": "xi5/b0_inv",
+   "s": "vss"
+  },
+  "xi5/m8": {
+   "b": "vddsw",
+   "d": "xi5/b1_inv",
+   "g": "dig_bpf<1>",
+   "s": "vddsw"
+  },
+  "xi5/m9": {
+   "b": "vss",
+   "d": "xi5/b1_inv",
+   "g": "dig_bpf<1>",
+   "s": "vss"
+  },
+  "xi5/xc0": {
+   "p0": "outm",
+   "p1": "xi5/net2",
+   "p2": "vss"
+  },
+  "xi5/xc1": {
+   "p0": "outp",
+   "p1": "xi5/net4",
+   "p2": "vss"
+  },
+  "xi5/xc2": {
+   "p0": "outm",
+   "p1": "xi5/net1",
+   "p2": "vss"
+  },
+  "xi5/xc3": {
+   "p0": "outp",
+   "p1": "xi5/net3",
+   "p2": "vss"
+  },
+  "xi5/xi16/xr0": {
+   "p0": "xi5/b1_inv",
+   "p1": "xi5/xi16/net6",
+   "p2": "vss"
+  },
+  "xi5/xi16/xr1": {
+   "p0": "xi5/xi16/net06",
+   "p1": "xi5/xi16/net6",
+   "p2": "vss"
+  },
+  "xi5/xi16/xr2": {
+   "p0": "xi5/xi16/net06",
+   "p1": "xi5/xi16/net05",
+   "p2": "vss"
+  },
+  "xi5/xi16/xr4": {
+   "p0": "xi5/net3",
+   "p1": "xi5/xi16/net05",
+   "p2": "vss"
+  },
+  "xi5/xi17/xr0": {
+   "p0": "xi5/b1_inv",
+   "p1": "xi5/xi17/net6",
+   "p2": "vss"
+  },
+  "xi5/xi17/xr1": {
+   "p0": "xi5/xi17/net06",
+   "p1": "xi5/xi17/net6",
+   "p2": "vss"
+  },
+  "xi5/xi17/xr2": {
+   "p0": "xi5/xi17/net06",
+   "p1": "xi5/xi17/net05",
+   "p2": "vss"
+  },
+  "xi5/xi17/xr4": {
+   "p0": "xi5/net1",
+   "p1": "xi5/xi17/net05",
+   "p2": "vss"
+  },
+  "xi5/xi18/xr0": {
+   "p0": "xi5/b0_inv",
+   "p1": "xi5/xi18/net6",
+   "p2": "vss"
+  },
+  "xi5/xi18/xr1": {
+   "p0": "xi5/xi18/net06",
+   "p1": "xi5/xi18/net6",
+   "p2": "vss"
+  },
+  "xi5/xi18/xr2": {
+   "p0": "xi5/xi18/net06",
+   "p1": "xi5/xi18/net05",
+   "p2": "vss"
+  },
+  "xi5/xi18/xr4": {
+   "p0": "xi5/net2",
+   "p1": "xi5/xi18/net05",
+   "p2": "vss"
+  },
+  "xi5/xi19/xr0": {
+   "p0": "xi5/b0_inv",
+   "p1": "xi5/xi19/net6",
+   "p2": "vss"
+  },
+  "xi5/xi19/xr1": {
+   "p0": "xi5/xi19/net06",
+   "p1": "xi5/xi19/net6",
+   "p2": "vss"
+  },
+  "xi5/xi19/xr2": {
+   "p0": "xi5/xi19/net06",
+   "p1": "xi5/xi19/net05",
+   "p2": "vss"
+  },
+  "xi5/xi19/xr4": {
+   "p0": "xi5/net4",
+   "p1": "xi5/xi19/net05",
+   "p2": "vss"
+  },
+  "xl4": {
+   "p0": "outm",
+   "p1": "outp",
+   "p2": "vss",
+   "p3": "vdd_bpf0p5"
+  }
+ },
+ "ports": [
+  {
+   "dir": null,
+   "name": "inp"
+  },
+  {
+   "dir": null,
+   "name": "inm"
+  },
+  {
+   "dir": null,
+   "name": "outp"
+  },
+  {
+   "dir": null,
+   "name": "outm"
+  },
+  {
+   "dir": null,
+   "name": "vtune"
+  },
+  {
+   "dir": null,
+   "name": "dig_bpf<3>"
+  },
+  {
+   "dir": null,
+   "name": "dig_bpf<2>"
+  },
+  {
+   "dir": null,
+   "name": "dig_bpf<1>"
+  },
+  {
+   "dir": null,
+   "name": "dig_bpf<0>"
+  },
+  {
+   "dir": null,
+   "name": "vddsw"
+  },
+  {
+   "dir": null,
+   "name": "vdd_bpf0p5"
+  },
+  {
+   "dir": null,
+   "name": "vss"
+  }
+ ],
+ "source_sha256": null,
+ "style": "house"
+}

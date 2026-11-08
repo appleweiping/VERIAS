@@ -1,0 +1,238 @@
+{
+ "devices": {
+  "c0": {
+   "col": 1,
+   "row": 7,
+   "orient": "h"
+  },
+  "c1": {
+   "col": 2,
+   "row": 9,
+   "orient": "h"
+  },
+  "c2": {
+   "col": 3,
+   "row": 5
+  },
+  "c3": {
+   "col": 4,
+   "row": 7,
+   "orient": "h"
+  },
+  "c4": {
+   "col": 1,
+   "row": 2,
+   "orient": "h"
+  },
+  "c5": {
+   "col": 3,
+   "row": 3
+  },
+  "c6": {
+   "col": 4,
+   "row": 1,
+   "orient": "h"
+  },
+  "c7": {
+   "col": 2,
+   "row": 0,
+   "orient": "h"
+  },
+  "c8": {
+   "col": 5,
+   "row": 5
+  },
+  "c9": {
+   "col": 5,
+   "row": 3
+  },
+  "m0": {
+   "col": 3,
+   "row": 9,
+   "symbol": "switch"
+  },
+  "m10": {
+   "col": 2,
+   "row": 2,
+   "symbol": "switch"
+  },
+  "m11": {
+   "col": 2,
+   "row": 1,
+   "symbol": "switch"
+  },
+  "m12": {
+   "col": 0,
+   "row": 2,
+   "symbol": "switch"
+  },
+  "m14": {
+   "col": 3,
+   "row": 0,
+   "symbol": "switch"
+  },
+  "m3": {
+   "col": 2,
+   "row": 8,
+   "symbol": "switch"
+  },
+  "m4": {
+   "col": 0,
+   "row": 6,
+   "symbol": "switch"
+  },
+  "m5": {
+   "col": 1,
+   "row": 6,
+   "symbol": "switch"
+  },
+  "m6": {
+   "col": 0,
+   "row": 7,
+   "symbol": "switch"
+  },
+  "m7": {
+   "col": 2,
+   "row": 7,
+   "symbol": "switch"
+  },
+  "m8": {
+   "col": 0,
+   "row": 3,
+   "symbol": "switch"
+  },
+  "m9": {
+   "col": 1,
+   "row": 3,
+   "symbol": "switch"
+  },
+  "xi0": {
+   "col": 4,
+   "row": 4
+  }
+ },
+ "labels": [
+  "phi1",
+  "phi2",
+  "vbiasn",
+  "vbiasp1",
+  "vbiasp2"
+ ],
+ "ports": {
+  "vinp": "left",
+  "vinn": "left",
+  "id": "left",
+  "voutp": "right",
+  "voutn": "right"
+ },
+ "port_dirs": {
+  "vinp": "in",
+  "vinn": "in",
+  "id": "in",
+  "voutp": "out",
+  "voutn": "out"
+ },
+ "groups": [
+  {
+   "name": "ota",
+   "devices": [
+    "xi0"
+   ]
+  },
+  {
+   "name": "halfA_input",
+   "devices": [
+    "m12",
+    "m8",
+    "c4",
+    "m9",
+    "m10",
+    "c5"
+   ]
+  },
+  {
+   "name": "halfA_feedback",
+   "devices": [
+    "c7",
+    "m11",
+    "m14",
+    "c6"
+   ]
+  },
+  {
+   "name": "halfB_input",
+   "devices": [
+    "m6",
+    "m4",
+    "c0",
+    "m5",
+    "m7",
+    "c2"
+   ]
+  },
+  {
+   "name": "halfB_feedback",
+   "devices": [
+    "c1",
+    "m3",
+    "m0",
+    "c3"
+   ]
+  },
+  {
+   "name": "load",
+   "devices": [
+    "c9",
+    "c8"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "m12",
+   "m6"
+  ],
+  [
+   "c4",
+   "c0"
+  ],
+  [
+   "m10",
+   "m7"
+  ],
+  [
+   "m8",
+   "m4"
+  ],
+  [
+   "m9",
+   "m5"
+  ],
+  [
+   "c7",
+   "c1"
+  ],
+  [
+   "m14",
+   "m0"
+  ],
+  [
+   "m11",
+   "m3"
+  ],
+  [
+   "c6",
+   "c3"
+  ],
+  [
+   "c5",
+   "c2"
+  ],
+  [
+   "c9",
+   "c8"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "The OTA sits in the middle (col 4, row 4), with the load caps c9/c8 to its right next to the output ports. Half A (into net64, output voutp) is drawn above the OTA and half B (into net66, output voutn) below it, as mirror images about the OTA's horizontal axis. In each half the input path runs left to right: input switch, sampling cap (horizontal), transfer switch, then the virtual ground. The phi2 reset switches hang vertically from the path nodes. The switched-cap feedback branch (c7/m14/m11 above, c1/m0/m3 below) runs on the outermost rows. The integrating caps c6/c3 sit horizontally just above and below the OTA. The cross-coupling caps c5/c2 stand vertically in col 3 next to the OTA inputs, where the one unavoidable crossing between the halves happens. Clocks and the OTA bias nets are drawn as labels."
+}

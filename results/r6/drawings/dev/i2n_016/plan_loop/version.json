@@ -1,0 +1,93 @@
+{
+ "idx": 1,
+ "tag": "rev1",
+ "origin": "engine",
+ "parent": 0,
+ "electrical_ok": true,
+ "score": 2.825,
+ "sha256": "b061f07a5d7442927247c5f2c0f303476839a202890d48e865cb8d415ffe0129",
+ "metrics": {
+  "n_devices": 11,
+  "errors": 0,
+  "warnings": 1,
+  "crossings": 0,
+  "bends": 15,
+  "wirelength": 4550,
+  "width": 1267,
+  "height": 650,
+  "aspect": 1.95,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 44,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 1,
+   "R8": 0
+  },
+  "score": 2.825
+ },
+ "lvs": "OK: name-bound exact (11 devices, 0 parameters), Netgen SKIPPED_BLACKBOX vs black boxes ['opamp_se']",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "port_side_mismatch": [],
+  "ports_not_drawn_as_terminal": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "honoured": true
+ },
+ "seconds": 0.58,
+ "error": "",
+ "sch": "runs/r6_dev_final/i2n_016/plan_loop/steps/001_rev1/i2n_016.sch",
+ "png": "runs/r6_dev_final/i2n_016/plan_loop/steps/001_rev1/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_dev_final/i2n_016/plan_loop/work/i2n_016.sch",
+  "sch_sha256": "b061f07a5d7442927247c5f2c0f303476839a202890d48e865cb8d415ffe0129",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 11,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 10,
+   "n_nets": 8,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "SKIPPED_BLACKBOX",
+   "reference": "black boxes ['opamp_se']",
+   "report": null
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (11 devices, 0 parameters), Netgen SKIPPED_BLACKBOX vs black boxes ['opamp_se']",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X1"
+   ],
+   "msg": "text 'OPAMP_SE' of X1 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "sparse drawing: 75k units^2 per device"
+  }
+ ]
+}

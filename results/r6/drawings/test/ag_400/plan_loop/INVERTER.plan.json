@@ -1,0 +1,35 @@
+{
+ "devices": {
+  "M0": {
+   "col": 0,
+   "row": 0,
+   "gate": "left"
+  },
+  "M1": {
+   "col": 0,
+   "row": 1,
+   "gate": "left"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "A": "left",
+  "Q": "right"
+ },
+ "port_dirs": {
+  "A": "in",
+  "Q": "out"
+ },
+ "groups": [
+  {
+   "name": "inverter",
+   "devices": [
+    "M0",
+    "M1"
+   ]
+  }
+ ],
+ "pairs": [],
+ "spacing": "compact",
+ "notes": "Standard inverter drawing: PMOS M0 on top and NMOS M1 below it in one column, gates facing left and tied together. Input A enters from the left and output Q leaves to the right from the common drain node. Rails are drawn as local glyphs."
+}

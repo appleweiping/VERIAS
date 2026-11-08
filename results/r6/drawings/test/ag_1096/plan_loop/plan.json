@@ -1,0 +1,251 @@
+{
+ "devices": {
+  "C0": {
+   "col": 1,
+   "row": 3,
+   "up": "net35"
+  },
+  "C1": {
+   "col": 15,
+   "row": 3,
+   "up": "net39"
+  },
+  "C2": {
+   "col": 11,
+   "row": 3,
+   "up": "net29"
+  },
+  "C3": {
+   "col": 5,
+   "row": 3,
+   "up": "net25"
+  },
+  "Q0": {
+   "col": 3,
+   "row": 0,
+   "gate": "right"
+  },
+  "Q1": {
+   "col": 1,
+   "row": 0,
+   "gate": "left"
+  },
+  "Q10": {
+   "col": 11,
+   "row": 0,
+   "gate": "right"
+  },
+  "Q11": {
+   "col": 5,
+   "row": 0,
+   "gate": "left"
+  },
+  "Q12": {
+   "col": 7,
+   "row": 0,
+   "gate": "right"
+  },
+  "Q13": {
+   "col": 9,
+   "row": 0,
+   "gate": "left"
+  },
+  "Q2": {
+   "col": 15,
+   "row": 0,
+   "gate": "right"
+  },
+  "Q3": {
+   "col": 13,
+   "row": 0,
+   "gate": "left"
+  },
+  "Q4": {
+   "col": 2,
+   "row": 3,
+   "gate": "right"
+  },
+  "Q5": {
+   "col": 14,
+   "row": 3,
+   "gate": "left"
+  },
+  "Q6": {
+   "col": 0,
+   "row": 3,
+   "gate": "right"
+  },
+  "Q7": {
+   "col": 10,
+   "row": 3,
+   "gate": "left"
+  },
+  "Q8": {
+   "col": 6,
+   "row": 3,
+   "gate": "right"
+  },
+  "Q9": {
+   "col": 8,
+   "row": 3,
+   "gate": "left"
+  },
+  "R0": {
+   "col": 3,
+   "row": 1,
+   "up": "net59"
+  },
+  "R1": {
+   "col": 1,
+   "row": 1,
+   "up": "net58"
+  },
+  "R2": {
+   "col": 15,
+   "row": 1,
+   "up": "net61"
+  },
+  "R3": {
+   "col": 13,
+   "row": 1,
+   "up": "net60"
+  },
+  "R4": {
+   "col": 9,
+   "row": 1,
+   "up": "net57"
+  },
+  "R5": {
+   "col": 11,
+   "row": 1,
+   "up": "net56"
+  },
+  "R6": {
+   "col": 5,
+   "row": 1,
+   "up": "net55"
+  },
+  "R7": {
+   "col": 7,
+   "row": 1,
+   "up": "net54"
+  }
+ },
+ "labels": [
+  "VLO1",
+  "VLO2",
+  "IB1",
+  "IB2",
+  "VRF1",
+  "VRF2"
+ ],
+ "ports": {
+  "IB2": "left",
+  "IB1": "auto",
+  "VRF1": "left",
+  "VRF2": "right",
+  "VLO1": "left",
+  "VLO2": "right",
+  "IOUT1": "left",
+  "IOUT2": "right"
+ },
+ "port_dirs": {
+  "IB1": "in",
+  "IB2": "in",
+  "VRF1": "in",
+  "VRF2": "in",
+  "VLO1": "in",
+  "VLO2": "in",
+  "IOUT1": "out",
+  "IOUT2": "out"
+ },
+ "groups": [
+  {
+   "name": "cell_A",
+   "devices": [
+    "Q1",
+    "Q0",
+    "R1",
+    "R0",
+    "C0",
+    "Q4"
+   ]
+  },
+  {
+   "name": "cell_B",
+   "devices": [
+    "Q11",
+    "Q12",
+    "R6",
+    "R7",
+    "C3",
+    "Q8"
+   ]
+  },
+  {
+   "name": "cell_C",
+   "devices": [
+    "Q13",
+    "Q10",
+    "R4",
+    "R5",
+    "C2",
+    "Q7"
+   ]
+  },
+  {
+   "name": "cell_D",
+   "devices": [
+    "Q3",
+    "Q2",
+    "R3",
+    "R2",
+    "C1",
+    "Q5"
+   ]
+  },
+  {
+   "name": "bias",
+   "devices": [
+    "Q6",
+    "Q9"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "Q1",
+   "Q0"
+  ],
+  [
+   "Q11",
+   "Q12"
+  ],
+  [
+   "Q13",
+   "Q10"
+  ],
+  [
+   "Q3",
+   "Q2"
+  ],
+  [
+   "R1",
+   "R0"
+  ],
+  [
+   "R6",
+   "R7"
+  ],
+  [
+   "R4",
+   "R5"
+  ],
+  [
+   "R3",
+   "R2"
+  ]
+ ],
+ "spacing": "wide",
+ "notes": "The structure is unchanged: four switching cells side by side. In each cell the LO switch pair is in row 0, the degeneration resistors are directly below in row 1, and the tail NPN with its RF coupling cap is in row 3. Bias references Q6 (left) and Q9 (center) are in the tail row. The collector buses IOUT1/IOUT2 run across all four cells and were what blocked routing, so they now become labels like the LO, RF and bias nets. That leaves only the short local stack wires (emitter\u2192resistor\u2192tail node\u2192tail/cap) as wires, so routing completes without the label fallback. Wide spacing gives the rail texts room."
+}

@@ -1,0 +1,9 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/ag_774/plan_loop/work/ag_774.sch
+.subckt ag_774 VDD VSS VIN1 VIN2 IOUT1 IOUT2
+*.PININFO VDD:B VSS:B VIN1:I VIN2:I IOUT1:O IOUT2:O
+M0 IOUT1 VIN1 net2 VSS nmos4
+M3 VDD VIN2 net2 VSS nmos4
+M1 VDD VIN1 net1 VSS nmos4
+M2 IOUT2 VIN2 net1 VSS nmos4
+.ends
+.end

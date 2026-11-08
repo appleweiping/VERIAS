@@ -30,7 +30,7 @@ try:
     from n2s.engineer.loop import ARMS
     client = None
     a = ARMS[arm]
-    if a.start == "model" or a.reviewer == "model":
+    if a.start in ("model", "direct") or a.reviewer == "model":       # the direct-drawing arms need the model too
         from n2s.model import get_client
         client = get_client(model, cache_dir=cache, ledger=ledger)
     rec = run_design(deck, out, arm, client=client, cid=cid, log=lambda m: print(m, flush=True))

@@ -1,0 +1,238 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 45.026,
+ "sha256": "2245b85f375794f56c7903251d9de981506f7837779057793ccf3a968d12d895",
+ "metrics": {
+  "n_devices": 27,
+  "errors": 0,
+  "warnings": 14,
+  "crossings": 14,
+  "bends": 57,
+  "wirelength": 22530,
+  "width": 1710,
+  "height": 2780,
+  "aspect": 1.63,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 164,
+  "by_rule": {
+   "R1": 3,
+   "R2": 1,
+   "R3": 9,
+   "R4": 0,
+   "R5": 1,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0
+  },
+  "score": 45.026
+ },
+ "lvs": "OK: name-bound exact (27 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 5.93,
+ "error": "engine certificate failed for this draft",
+ "sch": "runs/r6_final/ag_1060/rules/steps/000_rules/ag_1060.sch",
+ "png": "runs/r6_final/ag_1060/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/ag_1060/rules/work/ag_1060.sch",
+  "sch_sha256": "2245b85f375794f56c7903251d9de981506f7837779057793ccf3a968d12d895",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 27,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 25,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/ag_1060/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (27 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "14 wire crossing(s) at (1320,420), (60,670), (1320,1140), (120,250), (720,250), (1060,970)"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "Q10",
+    "Q11",
+    "Q17",
+    "Q18",
+    "Q5",
+    "R0"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): R0 -> Q5 -> Q10 -> Q11 -> Q17 -> Q18"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "Q10",
+    "Q17",
+    "Q18",
+    "Q4",
+    "Q5",
+    "Q9",
+    "R0"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): R0 -> Q5 -> Q10 -> Q9 -> Q4 -> Q17 -> Q18"
+  },
+  {
+   "rule": "R1",
+   "severity": "warn",
+   "where": [
+    "Q11",
+    "Q16",
+    "Q18",
+    "Q4",
+    "Q5",
+    "Q8",
+    "R1"
+   ],
+   "msg": "current branch not drawn top (supply) to bottom (ground): R1 -> Q4 -> Q11 -> Q8 -> Q5 -> Q16 -> Q18"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "LOGICQ2"
+   ],
+   "msg": "port LOGICQ2 terminal sits inside the drawing at (800,350); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "q0",
+    "q1",
+    "q10",
+    "q5"
+   ],
+   "msg": "pairs q0/q1 and q10/q5 share nets but their symmetry axes differ (x=1470 vs 270): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "q0",
+    "q1",
+    "q11",
+    "q4"
+   ],
+   "msg": "pairs q0/q1 and q11/q4 share nets but their symmetry axes differ (x=1470 vs 270): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "q0",
+    "q1",
+    "q8",
+    "q9"
+   ],
+   "msg": "pairs q0/q1 and q8/q9 share nets but their symmetry axes differ (x=1470 vs 420): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "q0",
+    "q1",
+    "r0",
+    "r1"
+   ],
+   "msg": "pairs q0/q1 and r0/r1 share nets but their symmetry axes differ (x=1470 vs 420): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "q10",
+    "q5",
+    "q8",
+    "q9"
+   ],
+   "msg": "pairs q10/q5 and q8/q9 share nets but their symmetry axes differ (x=270 vs 420): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "q10",
+    "q5",
+    "r0",
+    "r1"
+   ],
+   "msg": "pairs q10/q5 and r0/r1 share nets but their symmetry axes differ (x=270 vs 420): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "q11",
+    "q4",
+    "q8",
+    "q9"
+   ],
+   "msg": "pairs q11/q4 and q8/q9 share nets but their symmetry axes differ (x=270 vs 420): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "q11",
+    "q4",
+    "r0",
+    "r1"
+   ],
+   "msg": "pairs q11/q4 and r0/r1 share nets but their symmetry axes differ (x=270 vs 420): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "q12",
+    "q13",
+    "q8",
+    "q9"
+   ],
+   "msg": "pairs q12/q13 and q8/q9 share nets but their symmetry axes differ (x=1470 vs 420): one differential core should have one axis"
+  },
+  {
+   "rule": "R5",
+   "severity": "warn",
+   "where": [
+    "q18",
+    "q24"
+   ],
+   "msg": "current mirror q18, q24 not at one height"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "sparse drawing: 176k units^2 per device"
+  }
+ ]
+}

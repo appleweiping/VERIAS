@@ -1,0 +1,121 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 31.551,
+ "sha256": "f1db4c81f93d873251b789b78b513bd6ed47d0390bdb0460c94594cf4d5520b1",
+ "metrics": {
+  "n_devices": 26,
+  "errors": 0,
+  "warnings": 4,
+  "crossings": 17,
+  "bends": 111,
+  "wirelength": 29580,
+  "width": 3710,
+  "height": 710,
+  "aspect": 5.23,
+  "labels": 3,
+  "label_nets": [
+   "0"
+  ],
+  "wires": 207,
+  "by_rule": {
+   "R1": 0,
+   "R2": 3,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 1,
+   "R8": 0
+  },
+  "score": 31.551
+ },
+ "lvs": "OK: name-bound exact (26 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 3.66,
+ "error": "engine certificate failed for this draft",
+ "sch": "runs/r6_final/ag_1096/rules/steps/000_rules/ag_1096.sch",
+ "png": "runs/r6_final/ag_1096/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/ag_1096/rules/work/ag_1096.sch",
+  "sch_sha256": "f1db4c81f93d873251b789b78b513bd6ed47d0390bdb0460c94594cf4d5520b1",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 26,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 22,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/ag_1096/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (26 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "C3"
+   ],
+   "msg": "text 'C3' of C3 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "17 wire crossing(s) at (390,190), (990,190), (1290,190), (3460,190), (1960,190), (2260,190)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "IB1"
+   ],
+   "msg": "port IB1 terminal sits inside the drawing at (2440,570); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "IB2"
+   ],
+   "msg": "port IB2 terminal sits inside the drawing at (3040,590); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "VRF1"
+   ],
+   "msg": "port VRF1 terminal sits inside the drawing at (1850,590); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "drawing aspect ratio 5.2:1 is unusually elongated"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "sparse drawing: 101k units^2 per device"
+  }
+ ]
+}

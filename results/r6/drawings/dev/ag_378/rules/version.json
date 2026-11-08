@@ -1,0 +1,125 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 13.822,
+ "sha256": "5d559a2d5bb07d55648d2630eac608b46f95f4c4a8dbbf0bdb42209a8392cb63",
+ "metrics": {
+  "n_devices": 11,
+  "errors": 0,
+  "warnings": 6,
+  "crossings": 0,
+  "bends": 24,
+  "wirelength": 2930,
+  "width": 580,
+  "height": 420,
+  "aspect": 1.38,
+  "labels": 2,
+  "label_nets": [
+   "0"
+  ],
+  "wires": 62,
+  "by_rule": {
+   "R1": 0,
+   "R2": 1,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 5,
+   "R8": 0
+  },
+  "score": 13.822
+ },
+ "lvs": "OK: name-bound exact (11 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 1.61,
+ "error": "",
+ "sch": "runs/r6_dev_final/ag_378/rules/steps/000_rules/ag_378.sch",
+ "png": "runs/r6_dev_final/ag_378/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_dev_final/ag_378/rules/work/ag_378.sch",
+  "sch_sha256": "5d559a2d5bb07d55648d2630eac608b46f95f4c4a8dbbf0bdb42209a8392cb63",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 11,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 11,
+   "n_nets": 9,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_dev_final/ag_378/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (11 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M8",
+    "n2s_n17"
+   ],
+   "msg": "text 'M8' of M8 overlaps text 'net019' of n2s_n17"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n9",
+    "q1"
+   ],
+   "msg": "text '0' of n2s_n9 overlaps the symbol of q1"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n14",
+    "q0"
+   ],
+   "msg": "text '0' of n2s_n14 overlaps the symbol of q0"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m8",
+    "n2s_n17"
+   ],
+   "msg": "text 'net019' of n2s_n17 overlaps the symbol of m8"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m9",
+    "n2s_n18"
+   ],
+   "msg": "text 'net021' of n2s_n18 overlaps the symbol of m9"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "IB1"
+   ],
+   "msg": "port IB1 terminal sits inside the drawing at (240,300); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  }
+ ]
+}

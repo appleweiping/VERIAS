@@ -1,0 +1,91 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 4.826,
+ "sha256": "710c95c00f1d82c0864c9aae6ef61a52268159b596ebb21dfccd354ccf6ad062",
+ "metrics": {
+  "n_devices": 6,
+  "errors": 0,
+  "warnings": 2,
+  "crossings": 0,
+  "bends": 16,
+  "wirelength": 2490,
+  "width": 830,
+  "height": 190,
+  "aspect": 4.37,
+  "labels": 0,
+  "label_nets": [],
+  "wires": 36,
+  "by_rule": {
+   "R1": 0,
+   "R2": 1,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 1,
+   "R8": 0
+  },
+  "score": 4.826
+ },
+ "lvs": "OK: name-bound exact (6 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 1.37,
+ "error": "",
+ "sch": "runs/r6_final/ag_821/rules/steps/000_rules/ag_821.sch",
+ "png": "runs/r6_final/ag_821/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/ag_821/rules/work/ag_821.sch",
+  "sch_sha256": "710c95c00f1d82c0864c9aae6ef61a52268159b596ebb21dfccd354ccf6ad062",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 6,
+   "params_checked": 0,
+   "params_text": 0,
+   "n_nets": 4,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/ag_821/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (6 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "p8"
+   ],
+   "msg": "text 'VOUT2' of p8 lies on 1 wire(s)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "VOUT2"
+   ],
+   "msg": "port VOUT2 terminal sits inside the drawing at (200,110); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "drawing aspect ratio 4.4:1 is unusually elongated"
+  }
+ ]
+}

@@ -1,0 +1,141 @@
+{
+ "idx": 1,
+ "tag": "rev1",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 21.249,
+ "sha256": "d7401e0d0dbc123e205e291fcb63daa67a2fedd79a87399b4a37eb52f625c670",
+ "metrics": {
+  "n_devices": 36,
+  "errors": 0,
+  "warnings": 6,
+  "crossings": 3,
+  "bends": 16,
+  "wirelength": 8540,
+  "width": 1160,
+  "height": 1520,
+  "aspect": 1.31,
+  "labels": 18,
+  "label_nets": [
+   "d1",
+   "vbiasp"
+  ],
+  "wires": 117,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 2,
+   "R7": 4,
+   "R8": 0
+  },
+  "score": 21.249
+ },
+ "lvs": "OK: name-bound exact (36 devices, 108 parameters), Netgen MATCH vs original deck",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [
+   "vbiasn"
+  ],
+  "port_side_mismatch": [],
+  "ports_not_drawn_as_terminal": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "honoured": false
+ },
+ "seconds": 1.48,
+ "error": "",
+ "sch": "runs/r6_final/cdb_lfa_telescopic_ota_stacked_single_ended/plan_loop/steps/001_rev1/cdb_lfa_telescopic_ota_stacked_single_ended.sch",
+ "png": "runs/r6_final/cdb_lfa_telescopic_ota_stacked_single_ended/plan_loop/steps/001_rev1/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_telescopic_ota_stacked_single_ended/plan_loop/work/cdb_lfa_telescopic_ota_stacked_single_ended.sch",
+  "sch_sha256": "d7401e0d0dbc123e205e291fcb63daa67a2fedd79a87399b4a37eb52f625c670",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 36,
+   "params_checked": 108,
+   "params_text": 108,
+   "n_nets": 35,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_telescopic_ota_stacked_single_ended/plan_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (36 devices, 108 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m6s",
+    "n25"
+   ],
+   "msg": "text 'vbiasp' of n25 overlaps the symbol of m6s"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m13",
+    "n27"
+   ],
+   "msg": "text 'vbiasp' of n27 overlaps the symbol of m13"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m6",
+    "n29"
+   ],
+   "msg": "text 'vbiasp' of n29 overlaps the symbol of m6"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "m11",
+    "n33"
+   ],
+   "msg": "text 'vbiasn' of n33 overlaps the symbol of m11"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "3 wire crossing(s) at (440,810), (760,810), (440,1070)"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "d1"
+   ],
+   "msg": "forward signal net d1 is drawn with 8 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "vbiasp"
+   ],
+   "msg": "forward signal net vbiasp is drawn with 10 name label(s); draw it as a wire"
+  }
+ ]
+}

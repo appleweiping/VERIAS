@@ -1,0 +1,181 @@
+{
+ "cell": "ex_high_speed_comparator",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "cell_c96c6d5b",
+ "issues": [],
+ "labels": [
+  "clk",
+  "vcc",
+  "vcom",
+  "vin",
+  "vin_d",
+  "vin_o",
+  "vip",
+  "vip_d",
+  "vip_o",
+  "von",
+  "vop",
+  "vss"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "mn0": "mn0",
+   "mn1": "mn1",
+   "mn13": "mn13",
+   "mn14": "mn14",
+   "mn2": "mn2",
+   "mn3": "mn3",
+   "mn4": "mn4",
+   "mp10": "mp10",
+   "mp11": "mp11",
+   "mp12": "mp12",
+   "mp5": "mp5",
+   "mp6": "mp6",
+   "mp7": "mp7",
+   "mp8": "mp8",
+   "mp9": "mp9"
+  },
+  "net": {
+   "clk": "clk",
+   "vcc": "vcc",
+   "vcom": "vcom",
+   "vin": "vin",
+   "vin_d": "vin_d",
+   "vin_o": "vin_o",
+   "vip": "vip",
+   "vip_d": "vip_d",
+   "vip_o": "vip_o",
+   "von": "von",
+   "vop": "vop",
+   "vss": "vss"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "mn0": {
+   "b": "vss",
+   "d": "vcom",
+   "g": "clk",
+   "s": "vss"
+  },
+  "mn1": {
+   "b": "vss",
+   "d": "vin_d",
+   "g": "vin",
+   "s": "vcom"
+  },
+  "mn13": {
+   "b": "vss",
+   "d": "vop",
+   "g": "vip_o",
+   "s": "vss"
+  },
+  "mn14": {
+   "b": "vss",
+   "d": "von",
+   "g": "vin_o",
+   "s": "vss"
+  },
+  "mn2": {
+   "b": "vss",
+   "d": "vip_d",
+   "g": "vip",
+   "s": "vcom"
+  },
+  "mn3": {
+   "b": "vss",
+   "d": "vin_o",
+   "g": "vip_o",
+   "s": "vin_d"
+  },
+  "mn4": {
+   "b": "vss",
+   "d": "vip_o",
+   "g": "vin_o",
+   "s": "vip_d"
+  },
+  "mp10": {
+   "b": "vcc",
+   "d": "vip_o",
+   "g": "clk",
+   "s": "vcc"
+  },
+  "mp11": {
+   "b": "vcc",
+   "d": "vop",
+   "g": "vip_o",
+   "s": "vcc"
+  },
+  "mp12": {
+   "b": "vcc",
+   "d": "von",
+   "g": "vin_o",
+   "s": "vcc"
+  },
+  "mp5": {
+   "b": "vcc",
+   "d": "vin_o",
+   "g": "vip_o",
+   "s": "vcc"
+  },
+  "mp6": {
+   "b": "vcc",
+   "d": "vip_o",
+   "g": "vin_o",
+   "s": "vcc"
+  },
+  "mp7": {
+   "b": "vcc",
+   "d": "vin_d",
+   "g": "clk",
+   "s": "vcc"
+  },
+  "mp8": {
+   "b": "vcc",
+   "d": "vip_d",
+   "g": "clk",
+   "s": "vcc"
+  },
+  "mp9": {
+   "b": "vcc",
+   "d": "vin_o",
+   "g": "clk",
+   "s": "vcc"
+  }
+ },
+ "ports": [
+  {
+   "dir": "in",
+   "name": "clk"
+  },
+  {
+   "dir": null,
+   "name": "vcc"
+  },
+  {
+   "dir": "in",
+   "name": "vin"
+  },
+  {
+   "dir": "in",
+   "name": "vip"
+  },
+  {
+   "dir": "out",
+   "name": "von"
+  },
+  {
+   "dir": "out",
+   "name": "vop"
+  },
+  {
+   "dir": null,
+   "name": "vss"
+  }
+ ],
+ "source_sha256": null,
+ "style": "house"
+}

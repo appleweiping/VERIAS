@@ -1,0 +1,111 @@
+{
+ "devices": {
+  "M1": {
+   "col": 0,
+   "row": 0,
+   "gate": "right"
+  },
+  "M2": {
+   "col": 6,
+   "row": 0,
+   "gate": "left"
+  },
+  "M3": {
+   "col": 4,
+   "row": 0,
+   "gate": "left"
+  },
+  "Q1": {
+   "col": 0,
+   "row": 3
+  },
+  "Q2": {
+   "col": 4,
+   "row": 3
+  },
+  "R1": {
+   "col": 6,
+   "row": 1
+  },
+  "R2": {
+   "col": 1,
+   "row": 2,
+   "orient": "h"
+  },
+  "R3": {
+   "col": 3,
+   "row": 2,
+   "orient": "h"
+  },
+  "R4": {
+   "col": 4,
+   "row": 2,
+   "up": "net2"
+  },
+  "R5": {
+   "col": 2,
+   "row": 3
+  },
+  "X1": {
+   "col": 2,
+   "row": 1
+  }
+ },
+ "labels": [],
+ "ports": {},
+ "port_dirs": {},
+ "groups": [
+  {
+   "name": "pmos_mirror",
+   "devices": [
+    "M1",
+    "M3",
+    "M2"
+   ]
+  },
+  {
+   "name": "error_amp",
+   "devices": [
+    "X1"
+   ]
+  },
+  {
+   "name": "bjt_core",
+   "devices": [
+    "Q1",
+    "Q2",
+    "R4"
+   ]
+  },
+  {
+   "name": "ctat_network",
+   "devices": [
+    "R2",
+    "R3",
+    "R5"
+   ]
+  },
+  {
+   "name": "output_branch",
+   "devices": [
+    "R1"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M1",
+   "M3"
+  ],
+  [
+   "Q1",
+   "Q2"
+  ],
+  [
+   "R2",
+   "R3"
+  ]
+ ],
+ "spacing": "wide",
+ "notes": "The structure is unchanged. The PMOS mirror is in row 0, and X1 sits under the M1/M3 net7 bar. The core columns are M1 over Q1 and M3 over R4 over Q2. R2 and R3 lie horizontally across net3, net1 and net2, and R5 hangs from net1. The output branch M2/R1 is at the far right. R4 now has net2 on top, so the M3 \u2192 R4 \u2192 Q2 branch runs straight down. Wider spacing gives room for the net7 run to M2 and for the node texts near the net2 tap."
+}

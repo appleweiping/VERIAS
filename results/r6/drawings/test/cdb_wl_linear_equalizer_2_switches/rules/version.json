@@ -1,0 +1,254 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 47.369,
+ "sha256": "f8a2f2f176ee0d40b540c55e4641e863c28b7a3123d643ac494f34c14a19c6b1",
+ "metrics": {
+  "n_devices": 18,
+  "errors": 0,
+  "warnings": 19,
+  "crossings": 0,
+  "bends": 0,
+  "wirelength": 720,
+  "width": 970,
+  "height": 1280,
+  "aspect": 1.32,
+  "labels": 31,
+  "label_nets": [
+   "n1",
+   "n2",
+   "n21",
+   "n22",
+   "n3",
+   "n31",
+   "n32",
+   "n5",
+   "n6",
+   "n7",
+   "vmirror"
+  ],
+  "wires": 48,
+  "by_rule": {
+   "R1": 0,
+   "R2": 3,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 1,
+   "R7": 15,
+   "R8": 0
+  },
+  "score": 47.369
+ },
+ "lvs": "OK: name-bound exact (18 devices, 42 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 1.03,
+ "error": "",
+ "sch": "runs/r6_final/cdb_wl_linear_equalizer_2_switches/rules/steps/000_rules/cdb_wl_linear_equalizer_2_switches.sch",
+ "png": "runs/r6_final/cdb_wl_linear_equalizer_2_switches/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_final/cdb_wl_linear_equalizer_2_switches/rules/work/cdb_wl_linear_equalizer_2_switches.sch",
+  "sch_sha256": "f8a2f2f176ee0d40b540c55e4641e863c28b7a3123d643ac494f34c14a19c6b1",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 18,
+   "params_checked": 42,
+   "params_text": 42,
+   "n_nets": 20,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_final/cdb_wl_linear_equalizer_2_switches/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (18 devices, 42 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "MN06",
+    "n39"
+   ],
+   "msg": "text 'MN06' of MN06 overlaps text 'vmirror' of n39"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "MN06",
+    "n39"
+   ],
+   "msg": "text 'nf=8' of MN06 overlaps text 'vmirror' of n39"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "MN05",
+    "n41"
+   ],
+   "msg": "text 'MN05' of MN05 overlaps text 'vmirror' of n41"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "MN05",
+    "n41"
+   ],
+   "msg": "text 'nf=8' of MN05 overlaps text 'vmirror' of n41"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "MN07",
+    "n42"
+   ],
+   "msg": "text 'MN07' of MN07 overlaps text 'vmirror' of n42"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "MN07",
+    "n42"
+   ],
+   "msg": "text 'nf=8' of MN07 overlaps text 'vmirror' of n42"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "cs1",
+    "n9"
+   ],
+   "msg": "text 'n2' of n9 overlaps the symbol of cs1"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n19",
+    "rs2"
+   ],
+   "msg": "text 'n31' of n19 overlaps the symbol of rs2"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "cs2",
+    "n22"
+   ],
+   "msg": "text 'n32' of n22 overlaps the symbol of cs2"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "mn08",
+    "n28"
+   ],
+   "msg": "text 'n7' of n28 overlaps the symbol of mn08"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "mn01",
+    "n33"
+   ],
+   "msg": "text 'vin1' of n33 overlaps the symbol of mn01"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "mn03",
+    "n35"
+   ],
+   "msg": "text 'vin2' of n35 overlaps the symbol of mn03"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "mn06",
+    "n39"
+   ],
+   "msg": "text 'vmirror' of n39 overlaps the symbol of mn06"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "mn05",
+    "n41"
+   ],
+   "msg": "text 'vmirror' of n41 overlaps the symbol of mn05"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "mn07",
+    "n42"
+   ],
+   "msg": "text 'vmirror' of n42 overlaps the symbol of mn07"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "vmirror"
+   ],
+   "msg": "port vmirror terminal sits inside the drawing at (340,1070); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "vout1"
+   ],
+   "msg": "port vout1 terminal sits inside the drawing at (650,350); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "vps"
+   ],
+   "msg": "port vps terminal sits inside the drawing at (950,350); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "vmirror"
+   ],
+   "msg": "forward signal net vmirror is drawn with 6 name label(s); draw it as a wire"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "sparse drawing: 69k units^2 per device"
+  }
+ ]
+}

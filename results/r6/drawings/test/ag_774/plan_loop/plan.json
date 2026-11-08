@@ -1,0 +1,65 @@
+{
+ "devices": {
+  "M0": {
+   "col": 0,
+   "row": 0,
+   "gate": "left"
+  },
+  "M1": {
+   "col": 3,
+   "row": 0,
+   "gate": "left"
+  },
+  "M2": {
+   "col": 4,
+   "row": 0,
+   "gate": "right"
+  },
+  "M3": {
+   "col": 1,
+   "row": 0,
+   "gate": "right"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VIN1": "left",
+  "IOUT1": "left",
+  "VIN2": "right",
+  "IOUT2": "right"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VIN2": "in",
+  "IOUT1": "out",
+  "IOUT2": "out"
+ },
+ "groups": [
+  {
+   "name": "pair_A_IB1",
+   "devices": [
+    "M0",
+    "M3"
+   ]
+  },
+  {
+   "name": "pair_B_IB2",
+   "devices": [
+    "M1",
+    "M2"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M0",
+   "M2"
+  ],
+  [
+   "M3",
+   "M1"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "Keep the floor plan: all four NMOS in one row, with the symmetry axis on the empty column 2. Pair A (M0, M3, sources on IB1) is on the left and mirrored by pair B (M2, M1, sources on IB2) on the right. The output devices M0 and M2 are outermost with gates facing outward, so VIN1/IOUT1 are at the left edge and VIN2/IOUT2 at the right edge. M3 and M1 face the axis gap, where the VIN1/VIN2 crossovers pass, one over the top and one under the bottom. The only change is a normal pitch, which gives the router room to run the VIN2 return outside the IOUT2 port text instead of through it."
+}

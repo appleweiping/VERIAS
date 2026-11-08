@@ -1,0 +1,28 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6_final/cdb_pm_charge_pump/direct_loop/work/ChargePump.sch
+.subckt ChargePump VDD GND PU PD VCTL
+*.PININFO VDD:B GND:B PU:B PD:B VCTL:B
+M2 net17 net17 VDD VDD pmos l=200n w=400n m=1 nf=1
+M1 net15 net16 net17 VDD pmos l=60n w=200n m=1 nf=1
+M0 net15 net16 GND GND nmos l=60n w=200n m=1 nf=1
+C1 GND net15 mimcap lt=5u wt=5u mimflag=3 mf=1 mismatchflag=0
+M5 net14 PU VDD VDD pmos l=60n w=200n m=1 nf=1
+M6 net12 net15 net14 VDD pmos l=60n w=200n m=1
+M7 net12 net15 net13 GND nmos l=60n w=120.0n m=1 nf=1
+M8 net13 PU GND GND nmos l=60n w=120.0n m=1 nf=1
+C4 GND net12 mimcap lt=5u wt=5u mimflag=3 mf=1 mismatchflag=0
+M3 net9 net17 VDD VDD pmos l=200n w=400n m=1 nf=1
+M4 VCTL net11 net9 VDD pch_hvt l=60n w=400n m=1 nf=1
+M9 VCTL net1 net8 GND nch_hvt l=60n w=200n m=1 nf=1
+M12 net8 net6 GND GND nmos l=200n w=200n m=1 nf=1
+C0 GND VCTL mimcap lt=40u wt=40u mimflag=3 mf=1 mismatchflag=0
+M15 net7 PD VDD VDD pmos l=60n w=200n m=1 nf=1
+M14 net7 PD net6 GND nmos l=60n w=200n m=1 nf=1
+M13 net6 net6 GND GND nmos l=200n w=200n m=1 nf=1
+C3 VDD net7 mimcap lt=5u wt=5u mimflag=3 mf=1 mismatchflag=0
+M19 net5 PDB VDD VDD pmos l=60n w=200n m=1 nf=1
+M18 net3 net7 net5 VDD pmos l=60n w=200n m=1 nf=1
+M17 net3 net7 net4 GND nmos l=60n w=120.0n m=1 nf=1
+M16 net4 PDB GND GND nmos l=60n w=120.0n m=1 nf=1
+C5 VDD net3 mimcap lt=5u wt=5u mimflag=3 mf=1 mismatchflag=0
+.ends
+.end

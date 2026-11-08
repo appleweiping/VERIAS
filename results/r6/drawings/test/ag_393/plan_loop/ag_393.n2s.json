@@ -1,0 +1,177 @@
+{
+ "cell": "ag_393",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "ag_393",
+ "issues": [],
+ "labels": [
+  "IREF1",
+  "VB1",
+  "VCLK1",
+  "VCLK2",
+  "VCM1",
+  "VDD",
+  "VIN1",
+  "VIN2",
+  "VSS"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "C0": "C0",
+   "C1": "C1",
+   "M1": "M1",
+   "M3": "M3",
+   "M5": "M5",
+   "M7": "M7",
+   "M8": "M8",
+   "M9": "M9",
+   "XI5": "XI5",
+   "XI6": "XI6",
+   "XI7": "XI7",
+   "XI8": "XI8",
+   "XI9": "XI9"
+  },
+  "net": {
+   "IREF1": "IREF1",
+   "VB1": "VB1",
+   "VCLK1": "VCLK1",
+   "VCLK2": "VCLK2",
+   "VCM1": "VCM1",
+   "VDD": "VDD",
+   "VIN1": "VIN1",
+   "VIN2": "VIN2",
+   "VSS": "VSS",
+   "net011": "net011",
+   "net013": "net013",
+   "net025": "net025",
+   "net026": "net026",
+   "net027": "net027",
+   "net028": "net028",
+   "net029": "net029"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "C0": {
+   "n": "net027",
+   "p": "net011"
+  },
+  "C1": {
+   "n": "net013",
+   "p": "net027"
+  },
+  "M1": {
+   "b": "net029",
+   "d": "net026",
+   "g": "net027",
+   "s": "net029"
+  },
+  "M3": {
+   "b": "VSS",
+   "d": "net025",
+   "g": "VIN1",
+   "s": "net026"
+  },
+  "M5": {
+   "b": "VSS",
+   "d": "net028",
+   "g": "VIN2",
+   "s": "net026"
+  },
+  "M7": {
+   "b": "net029",
+   "d": "IREF1",
+   "g": "IREF1",
+   "s": "net029"
+  },
+  "M8": {
+   "b": "VDD",
+   "d": "net025",
+   "g": "VB1",
+   "s": "VDD"
+  },
+  "M9": {
+   "b": "VDD",
+   "d": "net028",
+   "g": "VB1",
+   "s": "VDD"
+  },
+  "XI5": {
+   "A": "VCM1",
+   "B": "net013",
+   "C": "VCLK1",
+   "VDD": "VDD",
+   "VSS": "VSS"
+  },
+  "XI6": {
+   "A": "net025",
+   "B": "net011",
+   "C": "VCLK2",
+   "VDD": "VDD",
+   "VSS": "VSS"
+  },
+  "XI7": {
+   "A": "VCM1",
+   "B": "net011",
+   "C": "VCLK1",
+   "VDD": "VDD",
+   "VSS": "VSS"
+  },
+  "XI8": {
+   "A": "net028",
+   "B": "net013",
+   "C": "VCLK2",
+   "VDD": "VDD",
+   "VSS": "VSS"
+  },
+  "XI9": {
+   "A": "IREF1",
+   "B": "net027",
+   "C": "VCLK1",
+   "VDD": "VDD",
+   "VSS": "VSS"
+  }
+ },
+ "ports": [
+  {
+   "dir": null,
+   "name": "VDD"
+  },
+  {
+   "dir": null,
+   "name": "VSS"
+  },
+  {
+   "dir": "in",
+   "name": "VIN1"
+  },
+  {
+   "dir": "in",
+   "name": "VIN2"
+  },
+  {
+   "dir": "in",
+   "name": "VB1"
+  },
+  {
+   "dir": "in",
+   "name": "VCLK1"
+  },
+  {
+   "dir": "in",
+   "name": "VCLK2"
+  },
+  {
+   "dir": "in",
+   "name": "VCM1"
+  },
+  {
+   "dir": "in",
+   "name": "IREF1"
+  }
+ ],
+ "source_sha256": null,
+ "style": "house"
+}

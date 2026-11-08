@@ -1,0 +1,118 @@
+{
+ "idx": 0,
+ "tag": "rules",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 14.65,
+ "sha256": "60b0ee5b52d0313f7207e01afb773cfe1fd4926ecfeb95c104e026d59b5585eb",
+ "metrics": {
+  "n_devices": 14,
+  "errors": 0,
+  "warnings": 5,
+  "crossings": 3,
+  "bends": 14,
+  "wirelength": 5660,
+  "width": 760,
+  "height": 930,
+  "aspect": 1.22,
+  "labels": 3,
+  "label_nets": [
+   "CLK"
+  ],
+  "wires": 71,
+  "by_rule": {
+   "R1": 0,
+   "R2": 4,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 1,
+   "R8": 0
+  },
+  "score": 14.65
+ },
+ "lvs": "OK: name-bound exact (14 devices, 56 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 1.92,
+ "error": "",
+ "sch": "runs/r6_dev_final/ex_double_tail_sense_amplifier/rules/steps/000_rules/ex_double_tail_sense_amplifier.sch",
+ "png": "runs/r6_dev_final/ex_double_tail_sense_amplifier/rules/steps/000_rules/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6_dev_final/ex_double_tail_sense_amplifier/rules/work/ex_double_tail_sense_amplifier.sch",
+  "sch_sha256": "60b0ee5b52d0313f7207e01afb773cfe1fd4926ecfeb95c104e026d59b5585eb",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 14,
+   "params_checked": 56,
+   "params_text": 0,
+   "n_nets": 12,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6_dev_final/ex_double_tail_sense_amplifier/rules/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (14 devices, 56 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "mtail_2",
+    "n2s_n20"
+   ],
+   "msg": "text 'CLK' of n2s_n20 overlaps the symbol of mtail_2"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "3 wire crossing(s) at (340,200), (710,810), (620,790)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "DIN"
+   ],
+   "msg": "port DIN terminal sits inside the drawing at (200,910); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "DIP"
+   ],
+   "msg": "port DIP terminal sits inside the drawing at (260,890); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "VON"
+   ],
+   "msg": "port VON terminal sits inside the drawing at (700,750); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  },
+  {
+   "rule": "R2",
+   "severity": "warn",
+   "where": [
+    "VOP"
+   ],
+   "msg": "port VOP terminal sits inside the drawing at (640,730); ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)"
+  }
+ ]
+}

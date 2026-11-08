@@ -1,0 +1,72 @@
+{
+ "devices": {
+  "M6": {
+   "col": 0,
+   "row": 0,
+   "gate": "left"
+  },
+  "M7": {
+   "col": 1,
+   "row": 0,
+   "gate": "left"
+  },
+  "M8": {
+   "col": 3,
+   "row": 0,
+   "gate": "right"
+  },
+  "M9": {
+   "col": 4,
+   "row": 0,
+   "gate": "right"
+  }
+ },
+ "labels": [
+  "VLO1",
+  "VLO2"
+ ],
+ "ports": {
+  "VOUT1": "left",
+  "VOUT2": "right",
+  "VLO1": "left",
+  "VLO2": "right",
+  "VBB1": "auto",
+  "VBB2": "left"
+ },
+ "port_dirs": {
+  "VOUT1": "out",
+  "VOUT2": "out",
+  "VLO1": "in",
+  "VLO2": "in",
+  "VBB1": "inout",
+  "VBB2": "inout"
+ },
+ "groups": [
+  {
+   "name": "switches_VOUT1",
+   "devices": [
+    "M6",
+    "M7"
+   ]
+  },
+  {
+   "name": "switches_VOUT2",
+   "devices": [
+    "M8",
+    "M9"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M6",
+   "M9"
+  ],
+  [
+   "M7",
+   "M8"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "Keep the symmetric single-row quad about the empty centre column 2. The outer pair M6/M9 shares VBB2 and the inner pair M7/M8 shares VBB1. All gates now face outward, so the channels of M7 and M8 face the centre. VBB1 then becomes a short source wire straight across the centre column, with its port glyph placed beside it, and no longer loops over M7 or crosses VOUT1. The VOUT1 drains join on the left and leave left; the VOUT2 drains join on the right and leave right. VBB2 runs under the row to the left edge. VLO1 and VLO2 stay as gate labels, like clocks; with the inner gates facing outward, those labels are clear of the M8 body."
+}

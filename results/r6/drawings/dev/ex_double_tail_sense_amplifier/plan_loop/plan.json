@@ -1,0 +1,152 @@
+{
+ "devices": {
+  "MINV_N_N": {
+   "col": 4,
+   "row": 2,
+   "gate": "left"
+  },
+  "MINV_N_P": {
+   "col": 2,
+   "row": 2,
+   "gate": "right"
+  },
+  "MINV_P_N": {
+   "col": 4,
+   "row": 1,
+   "gate": "left"
+  },
+  "MINV_P_P": {
+   "col": 2,
+   "row": 1,
+   "gate": "right"
+  },
+  "MIN_N": {
+   "col": 4,
+   "row": 4,
+   "gate": "right"
+  },
+  "MIN_P": {
+   "col": 2,
+   "row": 4,
+   "gate": "left"
+  },
+  "MLOAD_N": {
+   "col": 4,
+   "row": 3,
+   "gate": "right"
+  },
+  "MLOAD_P": {
+   "col": 2,
+   "row": 3,
+   "gate": "left"
+  },
+  "MRESET_N": {
+   "col": 6,
+   "row": 2,
+   "gate": "right"
+  },
+  "MRESET_P": {
+   "col": 0,
+   "row": 2,
+   "gate": "left"
+  },
+  "MTAIL_1": {
+   "col": 2,
+   "row": 5,
+   "gate": "right"
+  },
+  "MTAIL_2": {
+   "col": 4,
+   "row": 5,
+   "gate": "right"
+  },
+  "MTAIL_P_1": {
+   "col": 2,
+   "row": 0,
+   "gate": "left"
+  },
+  "MTAIL_P_2": {
+   "col": 4,
+   "row": 0,
+   "gate": "right"
+  }
+ },
+ "labels": [
+  "CLK",
+  "CLK_B"
+ ],
+ "ports": {
+  "VIP": "left",
+  "VIN": "right",
+  "DIN": "left",
+  "DIP": "right",
+  "VOP": "left",
+  "VON": "right",
+  "CLK": "left",
+  "CLK_B": "left"
+ },
+ "port_dirs": {
+  "VIP": "in",
+  "VIN": "in",
+  "CLK": "in",
+  "CLK_B": "in",
+  "DIN": "out",
+  "DIP": "out",
+  "VOP": "out",
+  "VON": "out"
+ },
+ "groups": [
+  {
+   "name": "preamp",
+   "devices": [
+    "MLOAD_P",
+    "MLOAD_N",
+    "MIN_P",
+    "MIN_N",
+    "MTAIL_1",
+    "MTAIL_2"
+   ]
+  },
+  {
+   "name": "latch",
+   "devices": [
+    "MTAIL_P_1",
+    "MTAIL_P_2",
+    "MINV_P_P",
+    "MINV_P_N",
+    "MINV_N_P",
+    "MINV_N_N",
+    "MRESET_P",
+    "MRESET_N"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "MLOAD_P",
+   "MLOAD_N"
+  ],
+  [
+   "MIN_P",
+   "MIN_N"
+  ],
+  [
+   "MTAIL_P_1",
+   "MTAIL_P_2"
+  ],
+  [
+   "MINV_P_P",
+   "MINV_P_N"
+  ],
+  [
+   "MINV_N_P",
+   "MINV_N_N"
+  ],
+  [
+   "MRESET_P",
+   "MRESET_N"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "The structure is the same as v2, with the axis at col 3. The latch is on top: the clocked PMOS tails, then the cross-coupled PMOS and NMOS pairs. The preamp is below: the clocked loads, the input pair with gates outward, and the parallel clocked tails. The only change is that the outboard MRESET_P and MRESET_N now face outward (R5.3). Their gate nets DIN and DIP then meet the DIN/DIP edge ports directly on the outer side, and the drains (VOP/VON) stay inboard toward the latch outputs. This should remove the two crossings beside the reset devices."
+}
