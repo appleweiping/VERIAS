@@ -793,6 +793,18 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             terms[k_lab(net, i)] = list(apc) + [pt]
             sch.meta.setdefault("label_ports_kept", []).append(net)
 
+    # round 6b (certificate false alarm RailMissing / PortMissing, dev audit: sc_cmfb vdd/vss): a declared interface
+    # pin whose net reaches no device pin (the deck uses vdd! and 0) is drawn as a standalone pin in the interface
+    # column at the left edge, so the drawing shows every declared pin by name (the house writer notes them)
+    declared = [p.name for p in (getattr(getattr(c, "interface", None), "ports", None) or [])]
+    if not declared:
+        declared = list(getattr(c, "ports", None) or [])
+    used = {n for d in c.devices for n in d.pins.values()}
+    for net in declared:
+        if net in used or any(i.role == "port" and (i.net or i.label) == net for i in sch.insts.values()):
+            continue
+        _place_free_port(sch, net, blocked, LIB[PORT_DIR.get(port_dir.get(net), "port")])
+
     # ---------------------------------------------------------------- containers (boxes before routing)
     conts, regions = None, None
     if cfg.containers != "off" and (blocks or hierarchy is not None):
@@ -1598,6 +1610,26 @@ def _label_pieces(ts, net, pl, port_classes, c=None):
     for i, t in enumerate(ts):
         groups.setdefault(f(i), []).append(t)
     return list(groups.values())
+
+
+def _place_free_port(sch, net, blocked, sym):
+    """A standalone pin glyph for a declared port with no device pin: in the column of the left-edge port pins (or left
+    of everything), on the first free row below them."""
+    objs = [i for i in sch.insts.values() if i.role != "port"]
+    if not objs:
+        return None
+    left = [i for i in sch.insts.values() if i.role == "port" and not i.flipH]
+    x0 = (min(i.x for i in left) if left else (min(i.x for i in objs) // G) * G - 40 - sym.w)
+    y = (max(i.y for i in left) + 40) if left else (min(i.y for i in objs) // G) * G
+    for k in range(60):
+        inst = Inst(id=f"port_{net}", sym=sym, x=x0, y=y + 20 * k - 5, role="port", net=net, label=net)
+        if _free(inst.bbox(), blocked) and _free(_label_box(inst), blocked):
+            sch.add(inst)
+            _block_inst(inst, blocked)
+            _block_box(_label_box(inst), blocked)
+            sch.meta.setdefault("unconnected_ports", []).append(net)
+            return inst
+    return None
 
 
 def _col_span(ts, anchor):

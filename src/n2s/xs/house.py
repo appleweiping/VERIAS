@@ -616,10 +616,26 @@ class HouseWriter:
                                             "note", ""))
             self.doc.issues.append(f"ports joined by name from the interface column: {missing_ports}"
                                    + (f"; not connected: {nc}" if nc else ""))
+        self._unconnected_note()
         self._wires()
         self._cards()
         self.doc.sidecar = self.sidecar()
         return self.doc
+
+    def _unconnected_note(self):
+        """Round 6b: declared pins whose net reaches no device pin (drawn by the engine in the interface column) carry
+        a note 'not connected: ...' under them, so a reader knows why they have no wire."""
+        used = {self.net(n) for d in self.c.devices for n in d.pins.values()}
+        pins = [xi for xi in self.doc.insts if xi.role == "port" and xi.props.get("lab") not in used]
+        if not pins or any(xi.role == "note" and str(xi.props.get("txt", "")).startswith("not connected:")
+                           for xi in self.doc.insts):
+            return
+        names = sorted({str(xi.props["lab"]) for xi in pins})
+        x = min(xi.x for xi in pins) - 22 - 8 * (max(len(n) for n in names) + 1)
+        y = max(xi.y for xi in pins) + 16
+        self._need("n2s_note.sym", note_symbol_text("n2s_note.sym"))
+        self.doc.insts.append(XInst("n2s_note.sym", x, y, 0, 0,
+                                    {"name": self._cname("t"), "txt": "not connected: " + ", ".join(names)}, "note", ""))
 
     def _wires(self):
         dots = [(x, y) for (x, y, _n2) in self.sch.dots.values()]
