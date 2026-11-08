@@ -773,7 +773,10 @@ def _drawn_devices(view, uf, nets, policy, dialect):
                                          detail=f"{sname} lacks pins {[r for r in order if r not in pins_d]}"))
                 cnt["pin_mismatch"] += 1
                 continue
+            sub = pins_d.get("s") if kind in ("npn", "pnp") else None
             pins_d = {r: pins_d[r] for r in order}
+            if sub is not None:                     # round 6: 4-terminal BJT symbol (substrate pin), as in extract
+                pins_d["s"] = sub
         out.append(Device(name=devname, kind=kind, pins=pins_d, model=model, params={"inst": it.id}))
     ename = {n.id: n.name for n in nets}
     return Circuit(name="drawn", devices=out), ename, issues, cnt

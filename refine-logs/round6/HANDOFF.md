@@ -128,3 +128,8 @@ python scripts/r6_make_ppt.py --before runs/r6_main:rules --after runs/r6_main:p
   Replayed over the 121 delivered flat drawings so far: no verdict changes. scripts/r6_reverify.py re-checks every
   delivered drawing with the final code (reopen, xschem netlist, name-bound, Netgen vs the original deck);
   r6_evaluate counts a drawing as exact only if it also passes this re-verification.
+- 2026-11-08: older suites vs the pre-round-6 code (3e9bdd5, same environment): round 3 has 135 failures on both
+  (environment: data and tools of the original server), the same set except one test in each direction. The new
+  failure asserted the old limitation (BJT substrate pins cannot be drawn); round 6 draws them (npn4/pnp4) and the
+  round-3 binding layer now keeps the substrate pin as `extract` does, so that drawing verifies; the test states
+  the new behaviour. The other changed test (PDK converter) now passes thanks to the passive-model grammar fix.

@@ -72,13 +72,14 @@ def test_port_binding_read_as_schema3(name, schema3_reading, tmp_path):
     if name == "test_negative_rail_keeps_its_name_in_the_drawing":
         c, text = PB._drawing(PB.ONLY_VEE, "vee")
         ev = PB._evaluate_file(c, text)
-        # This fixture's BJTs have explicit substrate pins. The available symbol has only c/b/e; the full gate
-        # must reject that unsupported output instead of claiming a faithful four-terminal schematic.
-        assert ev["verified"] is False and "NoCorrespondence" in ev["issues"]
+        # This fixture's BJTs have explicit substrate pins. Up to round 5 the only symbol had c/b/e and the full gate
+        # rejected the drawing (NoCorrespondence). Round 6 draws them with four-terminal symbols (npn4/pnp4), and
+        # the drawing must then verify with the substrate on the negative rail.
+        assert ev["verified"] is True, ev["issues"]
         ext, _ = PB.extract(PB.read_drawio(text))
         assert "vee" in {n.lower() for n in ext.nets()}
         assert all("s" in d.pins for d in c.devices if d.kind == "npn")
-        assert all("s" not in d.pins for d in ext.devices if d.kind == "npn")
+        assert all(d.pins.get("s", "").lower() == "vee" for d in ext.devices if d.kind == "npn")
     elif name == "test_renamed_internal_label_nets_are_not_verified":
         c, text = PB._drawing(PB.OTA, "ota", label_nets=("n1", "ntail"))
         root = ET.fromstring(text)
