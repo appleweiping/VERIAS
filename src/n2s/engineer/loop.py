@@ -215,7 +215,10 @@ def autofix(plan, v, facts, c):
                     p.devices[x]["row"] = r
                 acts.append(f"put {a},{b} in row {r}")
         elif f["rule"] == "R4" and len(f["where"]) == 2:
-            lo, up = f["where"]
+            # 'where' is sorted alphabetically; the roles are in the message ("cascode UP ... above/below LO")
+            import re as _re
+            m = _re.search(r"cascode (\S+) is not drawn directly above/below (\S+)", f["msg"])
+            up, lo = (m.group(1), m.group(2)) if m else (f["where"][1], f["where"][0])
             lo, up = by.get(lo, lo), by.get(up, up)
             if lo in p.devices and up in p.devices:
                 col = p.devices[lo]["col"]
