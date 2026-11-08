@@ -21,6 +21,9 @@ No test-set drawing was used to write them.
     `up` overrides that).
 - Two-terminal devices are vertical by default; `orient: "h"` draws them horizontally.
 - Rails are local glyphs at each pin (no supply wires). Ports become pin glyphs on the side you request.
+- Bulks are drawn by the engine (automatic): a bulk on the implied ground/supply rail is not drawn; a bulk tied to
+  its own source is drawn inside the symbol (body strapped to the source); a BJT substrate on node 0 (the SPICE
+  default) is not drawn; other bulks keep a bulk pin (R7.4).
 - `labels` turns a net into name labels at every pin (no wire).
 
 ## R1 Supply on top, ground at the bottom; current flows down
@@ -31,6 +34,13 @@ No test-set drawing was used to write them.
   column.
 - R1.3 Rows encode the stacking level. Devices at the same stacking level of parallel branches share a row (e.g. all
   PMOS loads in row 0, all cascodes in row 1, the input pair in row 2, the tail in row 3).
+- R1.4 In one column, a device whose source (emitter) goes to ground never sits directly above a device whose source
+  goes to the supply: that puts back-to-back ground and supply symbols between two rows in the middle of the drawing.
+  Give the supply-side device its own (outer) column or a higher row (e.g. double-tail loads outermost at mid-height;
+  checked).
+- R1.5 A rail glyph stands on the side of the pin it serves: ground below, supply above. A pin that faces away from
+  its rail (the drain of a MOS capacitor or dummy on ground) is strapped to the glyph of the same device's other pin
+  on that rail (automatic; checked).
 
 ## R2 Signal flow left to right; ports on the outer edge
 
@@ -107,6 +117,12 @@ No test-set drawing was used to write them.
     pass.
   - Keep devices that share a net adjacent.
 - R7.3 Keep the drawing compact: no empty rows or columns except deliberate routing gaps.
+- R7.4 Bulks (automatic; checked): a bulk wire leaves its pin by a short stub and turns; it never runs along the gate
+  line, where it would read as the gate wire continuing through the transistor (and join the facing bulk of a
+  mirrored twin). A net that only ties bulks (a floating well) is named by labels at its bulk pins, not wired across
+  the drawing. Bulk pins drawn on every transistor of a polarity whose bulks are all one rail are reported (info).
+- R7.5 One ground style and no repeated text (checked): no unnamed node-0 grounds beside named grounds of another net;
+  the model name of a polarity with one model is stated once by the legend line, not written on every device.
 
 ## R8 Blocks and abstraction
 

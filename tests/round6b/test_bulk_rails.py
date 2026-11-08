@@ -318,3 +318,83 @@ def test_inverted_rail_pin_joins_its_siblings_glyph(tmp_path):
     assert below and below[0].pin_xy("t")[1] - src[1] >= RAIL_JOIN_STUB      # the source's glyph on a long stub
     assert not any(i.pin_xy("t")[1] < m2.pin_xy(next(sr for sr, r in m2.pin_map.items() if r == "d"))[1]
                    for i in gnd if abs(i.pin_xy("t")[0] - src[0]) < 60)     # no ground glyph above the drain
+
+
+# ------------------------------------------------------------------------------------------------ 7 checker findings
+def _kinds(rev, sev=("warn",)):
+    out = {}
+    for f in rev["findings"]:
+        if f["severity"] in sev and f.get("kind"):
+            out[f["kind"]] = out.get(f["kind"], 0) + 1
+    return out
+
+
+def test_checker_sees_bulk_wires_on_the_gate_row_and_bulk_only_wires(tmp_path):
+    """B1 / B2: the round-6 drawings (switches off) are reported; the round-6b drawings are clean."""
+    for body, plan, sw, kind in ((BEXIT, BEXIT_PLAN, "bulk_exit", "bulk_on_gate_row"),
+                                 (BONLY, BONLY_PLAN, "bulk_labels", "bulk_only_wire")):
+        deck = _deck(tmp_path, "k", body)
+        for on in (False, True):
+            eng = _engine(deck, "k", **({} if on else {sw: False}))
+            d = eng._draw_variant(_plan(eng, plan), True, False)
+            assert d.verified
+            rev, _ = _review(eng, d)
+            assert (kind in _kinds(rev)) is (not on), (kind, on, _kinds(rev))
+            if kind in _kinds(rev):
+                f = next(f for f in rev["findings"] if f.get("kind") == kind)
+                assert f["rule"] in ("R6", "R7") and f["severity"] == "warn"
+
+
+def test_checker_sees_a_rail_glyph_on_the_wrong_side_and_two_ground_styles(tmp_path):
+    """B3 (i2n_007 M16: a ground glyph above the drain it serves) and B4 (ag_378: unnamed node-0 grounds of the BJT
+    substrates beside the named VSS grounds) on the round-6 drawings; clean with the round-6b rules."""
+    deck = _deck(tmp_path, "mc", MOSCAP)
+    for on in (False, True):
+        eng = _engine(deck, "mc", **({} if on else {"rail_pin_join": False}))
+        d = eng._draw_variant(_plan(eng, MOSCAP_PLAN), True, False)
+        rev, _ = _review(eng, d, {"supply": ["VDD"], "ground": ["0"]})
+        assert ("rail_glyph_side" in _kinds(rev)) is (not on), _kinds(rev)
+    for on in (False, True):
+        eng = _engine(BJT, "ag_378", **({} if on else {"bjt_sub3": False}))
+        d = eng._draw_variant(_plan(eng, BJT_PLAN), True, False)
+        rev, _ = _review(eng, d)
+        assert ("ground_styles" in _kinds(rev)) is (not on), _kinds(rev)
+
+
+def test_checker_sees_ground_above_supply_in_one_column(tmp_path):
+    """B5 / R1.4 (ex_double_tail: the reset NMOS to VSS stacked over the load PMOS to VDD in one column)."""
+    body = ["VDD VSS IN A B", "R1 VDD A resistor", "R2 B VSS resistor", "M1 A IN VSS VSS nmos4",
+            "M2 B IN VDD VDD pmos4"]
+    deck = _deck(tmp_path, "gs", body)
+    eng = _engine(deck, "gs")
+    bad = {"devices": {"R1": {"col": 0, "row": 0}, "M1": {"col": 0, "row": 1}, "M2": {"col": 0, "row": 2},
+                       "R2": {"col": 0, "row": 3}}, "spacing": "wide"}       # (room for both glyphs between rows)
+    good = {"devices": {"R1": {"col": 0, "row": 0}, "M1": {"col": 0, "row": 1}, "M2": {"col": 1, "row": 0},
+                        "R2": {"col": 1, "row": 1}}, "spacing": "wide"}
+    rb, _ = _review(eng, eng._draw_variant(_plan(eng, bad), True, False))
+    rg, _ = _review(eng, eng._draw_variant(_plan(eng, good), True, False))
+    assert _kinds(rb).get("ground_above_supply") == 1 and "ground_above_supply" not in _kinds(rg)
+    assert next(f for f in rb["findings"] if f.get("kind") == "ground_above_supply")["rule"] == "R1"
+
+
+def test_checker_sees_the_repeated_model_token_and_bulk_pins_on_one_rail(tmp_path):
+    """B6 (the model of a one-model polarity written on every device) on a round-6-rule drawing; B7 (info) when every
+    NMOS bulk is one rail but a second ground-class rail makes the implied bulk ambiguous."""
+    from n2s.realize import round6_text_geometry
+    eng = _engine(TEL, "tel")
+    p = _plan(eng, {"devices": {d.name: {"col": i % 4, "row": i // 4} for i, d in enumerate(eng.c.devices)}})
+    with round6_text_geometry():
+        d6 = eng._draw_variant(p, True, False)
+    rev6, _ = _review(eng, d6, {"supply": ["vdd"], "ground": ["0"]})
+    rev, _ = _review(eng, eng._draw_variant(p, True, False), {"supply": ["vdd"], "ground": ["0"]})
+    assert _kinds(rev6).get("model_repeated") == 2 and "model_repeated" not in _kinds(rev)
+    body = ["VDD VSS AGND IN OUT", "R1 VDD OUT resistor", "M1 OUT IN x VSS nmos4", "M2 x IN y VSS nmos4",
+            "M3 y IN AGND VSS nmos4"]
+    deck = _deck(tmp_path, "b7", body)
+    eng = _engine(deck, "b7")
+    d = eng._draw_variant(_plan(eng, {"devices": {"R1": {"col": 0, "row": 0}, "M1": {"col": 0, "row": 1},
+                                                  "M2": {"col": 0, "row": 2}, "M3": {"col": 0, "row": 3}}}),
+                          True, False)
+    assert d.verified and all(_syms(d)[m] == "nmos4" for m in ("M1", "M2", "M3"))
+    rev, _ = _review(eng, d, {"supply": ["VDD"], "ground": ["VSS", "AGND"]})
+    assert _kinds(rev, ("info",)).get("bulk_pins_drawn") == 1
