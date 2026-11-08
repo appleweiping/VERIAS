@@ -1,0 +1,208 @@
+{
+ "devices": {
+  "C1": {
+   "col": 13,
+   "row": 2,
+   "up": "net7"
+  },
+  "M1": {
+   "col": 6,
+   "row": 0,
+   "gate": "right"
+  },
+  "M10": {
+   "col": 2,
+   "row": 0,
+   "gate": "left"
+  },
+  "M11": {
+   "col": 4,
+   "row": 0,
+   "gate": "left"
+  },
+  "M12": {
+   "col": 0,
+   "row": 0,
+   "gate": "left"
+  },
+  "M13": {
+   "col": 8,
+   "row": 3,
+   "gate": "right"
+  },
+  "M14": {
+   "col": 9,
+   "row": 3,
+   "gate": "left"
+  },
+  "M15": {
+   "col": 11,
+   "row": 3,
+   "gate": "right"
+  },
+  "M16": {
+   "col": 12,
+   "row": 3,
+   "gate": "left"
+  },
+  "M17": {
+   "col": 7,
+   "row": 3,
+   "gate": "left"
+  },
+  "M18": {
+   "col": 6,
+   "row": 3,
+   "gate": "right"
+  },
+  "M19": {
+   "col": 4,
+   "row": 3,
+   "gate": "left"
+  },
+  "M2": {
+   "col": 5,
+   "row": 0,
+   "gate": "left"
+  },
+  "M3": {
+   "col": 3,
+   "row": 0,
+   "gate": "right"
+  },
+  "M4": {
+   "col": 7,
+   "row": 1,
+   "gate": "right"
+  },
+  "M5": {
+   "col": 9,
+   "row": 2,
+   "gate": "left"
+  },
+  "M6": {
+   "col": 11,
+   "row": 2,
+   "gate": "right"
+  },
+  "M7": {
+   "col": 8,
+   "row": 0,
+   "gate": "right"
+  },
+  "M8": {
+   "col": 12,
+   "row": 0,
+   "gate": "left"
+  },
+  "M9": {
+   "col": 10,
+   "row": 1,
+   "gate": "left"
+  },
+  "Q1": {
+   "col": 2,
+   "row": 3,
+   "gate": "left"
+  },
+  "Q2": {
+   "col": 0,
+   "row": 3,
+   "gate": "left"
+  },
+  "R1": {
+   "col": 0,
+   "row": 2
+  },
+  "R2": {
+   "col": 2,
+   "row": 1
+  },
+  "R3": {
+   "col": 2,
+   "row": 2
+  },
+  "R4": {
+   "col": 0,
+   "row": 1
+  }
+ },
+ "labels": [
+  "net7",
+  "net6"
+ ],
+ "ports": {
+  "VDD1": "auto"
+ },
+ "port_dirs": {
+  "VDD1": "in"
+ },
+ "groups": [
+  {
+   "name": "bandgap_core",
+   "devices": [
+    "M12",
+    "R4",
+    "R1",
+    "Q2",
+    "M10",
+    "R2",
+    "R3",
+    "Q1"
+   ]
+  },
+  {
+   "name": "startup",
+   "devices": [
+    "M3",
+    "M11",
+    "M19",
+    "M2"
+   ]
+  },
+  {
+   "name": "amp_bias",
+   "devices": [
+    "M1",
+    "M18",
+    "M17",
+    "M4"
+   ]
+  },
+  {
+   "name": "error_amp",
+   "devices": [
+    "M7",
+    "M13",
+    "M5",
+    "M14",
+    "M9",
+    "M6",
+    "M15",
+    "M8",
+    "M16",
+    "C1"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M5",
+   "M6"
+  ],
+  [
+   "M14",
+   "M15"
+  ],
+  [
+   "M13",
+   "M16"
+  ],
+  [
+   "M7",
+   "M8"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "Blocks read left to right as bandgap core | start-up | amplifier bias | error amplifier. Each current branch has its own column, with PMOS sources on row 0 and the PNPs and NMOS mirrors on row 3. The error amplifier is symmetric about column 10, where the tail M9 sits; the M4\u2192M9 mirror wire runs along row 1. net5 stays a wire from the core to M5's gate. net7 (the feedback to the PMOS source gates) and net6 travel far, so they are drawn as labels. VDD1 enables the start-up and enters at M19's gate."
+}
