@@ -42,6 +42,7 @@ class Arm:
     judge: str = ""                   # round 6b: '' | 'image' | 'text' - the model picks among the sample drawings
     exemplars: bool = False           # round 6b: designers' arrangements of dev circuits of the same kind in the request
     engine: tuple = ()                # round 6b: engine switches of this arm ((ProbeConfig field, value), ...): ablations
+    marks: bool = True                # round 6b: the picture marks the located findings with their ids (tiles.marked_svg)
 
     @property
     def needs_model(self) -> bool:
@@ -86,6 +87,9 @@ ARMS = {
     # round 6b ablation of the designer label convention (engine.policy_labels): the plan's labels drawn as asked
     "plan_loop_nolabelpol": Arm("plan_loop_nolabelpol", start="model", rounds=3, reviewer="model",
                                 selection="structure", engine=(("label_policy", False),)),
+    # round 6b ablation of the marked picture: the picture without the findings drawn on it
+    "plan_loop_plainimg": Arm("plan_loop_plainimg", start="model", rounds=3, reviewer="model", selection="structure",
+                              marks=False),
     "plan_loop_planonly": Arm("plan_loop_planonly", start="model", rounds=3, reviewer="model", selection="structure"),
     "plan_loop_tcl": Arm("plan_loop_tcl", start="model", rounds=3, reviewer="model", selection="structure", tcl=True,
                          ops=True),
@@ -119,6 +123,15 @@ grid, y grows downward. nmos3/pmos3 imply the bulk on the ground/supply rail; us
  "wires": [[[x, y], [x, y], ...]], "junctions": [[x, y]]}}
 Every device exactly once with its exact name; wires are axis-aligned polylines whose ends touch pins, junctions or
 other wires; crossing wires do not connect; equal labels connect; every port net needs a 'port' symbol."""
+
+
+def _marks(a, v):
+    """The findings to mark on version v's picture (checks.ordered_findings ids), or None: only when the arm shows
+    the house-rule checks (rules) and marks them."""
+    if not (a.marks and a.rules and getattr(v, "review", None)):
+        return None
+    from .checks import ordered_findings
+    return ordered_findings(v.review)
 
 
 def ensure_ports(sch, c, rails=()):
@@ -468,7 +481,7 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
         s.events.append({"engine_switches": dict(a.engine)})
     # round 6b: every step goes through the workbench - the same tools, feedback and delivery rule as the agent
     # drivers and the command line; the fixed driver counts its own rounds, so the workbench budget is open
-    wb = Workbench(s, Budget.open(), rules=a.rules, image=a.image, tcl=a.tcl)
+    wb = Workbench(s, Budget.open(), rules=a.rules, image=a.image, tcl=a.tcl, marks=a.marks)
     sysp = system_prompt(rules=a.rules, tcl=a.tcl, ops=a.ops)
     # the first plan never depends on the reviewer's options (editor scripts, operations): every arm that starts from
     # the model with the same rules/brief settings sends the SAME plan request and shares its reply
@@ -584,7 +597,8 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
                 issues = "; ".join(((cur.lvs or {}).get("name_bound") or {}).get("issues", [])[:15])
                 ref = (("## Circuit (for reference)\n" + s.brief_text) if a.brief else
                        ("## Input netlist (for reference)\n```\n" + s.netlist_text.strip() + "\n```")) if k == 1 else ""
-                pics = picture_set(cur.png) if cur.png.exists() else {"images": [], "text": ""}
+                pics = picture_set(cur.png, findings=_marks(a, cur)) if cur.png.exists() else \
+                    {"images": [], "text": ""}
                 shown = ("The image is your drawing as saved by xschem." + ("\n" + pics["text"] if pics["text"] else "")
                          if cur.png.exists() else "")
                 txt = (f"# Review round {k} of {a.rounds}: cell `{s.cid}`\n\n{ref}\n\n{shown}{note}\n\n"
@@ -636,7 +650,8 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
             if k == 1:                              # the circuit once, in the form this arm's plan request had it
                 ref = ("## Circuit (for reference)\n" + s.brief_text) if a.brief else \
                     ("## Input netlist (for reference)\n```\n" + s.netlist_text.strip() + "\n```")
-            pics = picture_set(cur.png) if a.image and cur.png.exists() else {"images": [], "text": ""}
+            pics = picture_set(cur.png, findings=_marks(a, cur)) if a.image and cur.png.exists() else \
+                {"images": [], "text": ""}
             txt = review_request(s.cid, k, a.rounds, version_text(s, cur, rules=a.rules), image=a.image, ops=a.ops,
                                  tcl=a.tcl, geometry=geometry_text(cur.sch) if a.tcl else "", brief_text=ref,
                                  rules=a.rules, note=note, structure_rule=a.selection == "structure",

@@ -60,10 +60,11 @@ class BudgetExceeded(RuntimeError):
 
 class Workbench:
     def __init__(self, session, budget: Budget | None = None, rules: bool = True, image: bool = True,
-                 tcl: bool = False):
+                 tcl: bool = False, marks: bool = True):
         self.s = session
         self.budget = budget or Budget()
         self.rules, self.image, self.tcl = rules, image, tcl
+        self.marks = marks                         # round 6b: findings marked on the picture (tiles.marked_svg)
         self.calls = 0
         # drawing actions already taken (a session re-opened by the command line continues its count)
         import re as _re
@@ -152,7 +153,11 @@ class Workbench:
     def version_output(self, v, header: str = "") -> ToolOutput:
         from .feedback import version_text
         from ..xs.tiles import picture_set
-        pics = picture_set(v.png) if self.image and v.png.exists() else {"images": [], "text": ""}
+        marks = None
+        if self.marks and self.rules and getattr(v, "review", None):
+            from .checks import ordered_findings
+            marks = ordered_findings(v.review)
+        pics = picture_set(v.png, findings=marks) if self.image and v.png.exists() else {"images": [], "text": ""}
         txt = (header + "\n\n" if header else "") + version_text(self.s, v, rules=self.rules)
         if pics["text"]:
             txt += "\n\n" + pics["text"]

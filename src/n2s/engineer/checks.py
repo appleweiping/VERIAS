@@ -1195,7 +1195,7 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
     if er and er[2] >= EMPTY_MIN[0] and er[3] >= EMPTY_MIN[1] and er[2] * er[3] >= EMPTY_FRAC * max(1.0, W * H):
         add("R7", "warn", [], f"(R7.3) large empty region {er[2]:.0f}x{er[3]:.0f} at ({er[0]:.0f},{er[1]:.0f}), "
             f"{100 * er[2] * er[3] / max(1.0, W * H):.0f}% of the sheet: move a block into it or close the gap",
-            kind="empty_region")
+            kind="empty_region", at=[float(er[0]), float(er[1]), float(er[0] + er[2]), float(er[1] + er[3])])
     area_per_dev = (W * H) / max(1, len(body))
     if area_per_dev > 60000:
         add("R7", "info", [], f"(R7.3) sparse drawing: {area_per_dev / 1000:.0f}k units^2 per device")
@@ -1230,7 +1230,40 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
     score = 10 * n_err + 2 * n_warn + r_cost + 0.05 * bends + 0.3 * n_labels + \
         0.05 * area_per_dev / 10000 + 0.3 * max(0.0, area_per_dev / 10000 - 3) + max(0.0, aspect - ASPECT_MAX)
     metrics["score"] = round(score, 3)
+    _locate(F, body, port_i, W * H)
     return {"findings": F, "metrics": metrics, "score": round(score, 3)}
+
+
+def _locate(F, body, port_i, sheet_area):
+    """Round 6b (the picture marks the findings): a finding without coordinates gets the box of the objects it names -
+    device bodies, port terminals - unless they span most of the sheet; net-only findings stay unlocated."""
+    ports = defaultdict(list)
+    for p in port_i:
+        x0, y0, x1, y1 = p.bbox()
+        ports[p.props.get("lab")].append((x0, y0, x1, y1))
+    for f in F:
+        if f.get("at") is not None:
+            continue
+        boxes = []
+        for w in f.get("where") or []:
+            if w in body:
+                boxes.append(body[w])
+            boxes += ports.get(w, [])
+        if not boxes:
+            continue
+        x0, y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
+        x1, y1 = max(b[2] for b in boxes), max(b[3] for b in boxes)
+        if (x1 - x0) * (y1 - y0) > 0.5 * max(1.0, sheet_area):
+            continue
+        f["at"] = [float(x0), float(y0), float(x1), float(y1)]
+
+
+def ordered_findings(rep: dict, limit: int = 40) -> list:
+    """[(id, finding)] in the order the feedback lists them (errors, warnings, infos; by rule): F1, F2, ... - the ids
+    the text and the marked picture share (n2s.xs.tiles.picture_set)."""
+    F = sorted((rep or {}).get("findings") or [],
+               key=lambda f: ({"error": 0, "warn": 1, "info": 2}[f["severity"]], f["rule"]))
+    return [(f"F{i + 1}", f) for i, f in enumerate(F[:limit])]
 
 
 def findings_text(rep: dict, limit: int = 40) -> str:
@@ -1240,11 +1273,11 @@ def findings_text(rep: dict, limit: int = 40) -> str:
     L = [f"house-rule score {rep['score']} (lower is better): {m['errors']} errors, {m['warnings']} warnings, "
          f"{m['crossings']} crossings, {m['bends']} bends, {m['labels']} net labels{bl}, "
          f"size {m['width']}x{m['height']}"]
-    for f in F[:limit]:
-        L.append(f"- [{f['severity']}] {f['rule']}: {f['msg']}")
+    for i, f in enumerate(F[:limit]):              # round 6b: ids shared with the marks on the picture
+        L.append(f"- F{i + 1} [{f['severity']}] {f['rule']}: {f['msg']}")
     if len(F) > limit:
         L.append(f"- ... {len(F) - limit} more")
     return "\n".join(L)
 
 
-__all__ = ["review", "review_doc", "findings_text", "CHECKER_VERSION"]
+__all__ = ["review", "review_doc", "findings_text", "ordered_findings", "CHECKER_VERSION"]

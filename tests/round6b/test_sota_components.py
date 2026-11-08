@@ -91,3 +91,26 @@ def test_node_fed_through_a_resistor_from_an_internal_node_is_not_a_supply():
     root = Path(__file__).resolve().parents[2]
     e = Engine(root / "data/r6_bench/ag_642/input.sp", "ag_642")
     assert "net42" not in e.ctx.rm.supply and "VDD" in e.ctx.rm.supply
+
+
+def test_marked_picture_shares_ids_with_the_findings_list():
+    from n2s.engineer.checks import findings_text, ordered_findings
+    from n2s.xs.tiles import marked_svg
+    rep = {"score": 3.0, "metrics": {"errors": 0, "warnings": 1, "crossings": 0, "bends": 0, "labels": 0,
+                                    "width": 400, "height": 300},
+           "findings": [{"rule": "R7", "severity": "info", "where": [], "msg": "jog", "kind": "jog", "cost": 0.5,
+                         "at": [10.0, 20.0, 30.0, 20.0]},
+                        {"rule": "R2", "severity": "warn", "where": ["vin"], "msg": "port off the edge",
+                         "at": [390.0, 100.0, 400.0, 110.0]},
+                        {"rule": "R7", "severity": "info", "where": [], "msg": "X", "kind": "crossing_expected",
+                         "cost": 1.0, "at": [50.0, 50.0]}]}
+    of = ordered_findings(rep)
+    assert [i for i, _ in of] == ["F1", "F2", "F3"] and of[0][1]["severity"] == "warn"
+    txt = findings_text(rep)
+    assert "- F1 [warn] R2: port off the edge" in txt and "- F2 [info] R7: jog" in txt
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"></svg>'
+    out, n = marked_svg(svg, of)
+    assert n == 2 and ">F1<" in out and ">F2<" in out and ">F3<" not in out   # the expected latch X is not marked
+    import re
+    xs = [float(x) for x in re.findall(r'<text x="([-\d.]+)"', out)]
+    assert all(4 <= x <= 400 for x in xs)                  # tags stay inside the drawing
