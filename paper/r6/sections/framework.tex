@@ -11,7 +11,7 @@ whether the model is a coding agent that issues the framework's commands itself 
 A request carries a system text, messages with text and image \emph{files}, and an output contract (one JSON object);
 a response carries the text, the parsed object, token usage, cost and latency. Providers are interchangeable by
 configuration: a coding-agent CLI used through a subscription (our experiments; images are opened by the agent's
-file reader), the Anthropic API, and any OpenAI-compatible endpoint. A replay cache keyed by the request content (text
+file reader, restricted to the request's own files), the Anthropic API, and any OpenAI-compatible endpoint. A replay cache keyed by the request content (text
 and image bytes) makes identical requests free and runs reproducible, and a ledger records every call. No circuit or
 editor logic lives in this layer.
 
@@ -22,9 +22,10 @@ Tcl script that \emph{xschem itself} executes to create every instance, wire and
 further Tcl scripts on the saved file with helper procedures (move, flip, wire, unwire, label), so a model can
 operate the editor directly. After every build or edit, the framework (i)~re-opens the saved file and saves it again,
 requiring identical bytes; (ii)~netlists it with xschem's own netlister; (iii)~compares that netlist with the input:
-every device under its own name with the same kind, model and parameter values, all pins through one injective net
-mapping, all ports, nothing extra (\emph{name-bound} check); and (iv)~runs Netgen LVS~\cite{netgen} against the
-original deck as an independent second opinion. The picture shown to the model and the deck is rendered from the
+every device under its own name with the same kind, model word and parameter values, all pins through one
+injective net mapping, the interface pins as written and no other pin, nothing extra (\emph{name-bound} check); and
+(iv)~runs Netgen LVS~\cite{netgen} against the original deck as an independent second opinion (pin names included).
+A build or edit that fails leaves no version: the next review sees the last drawing that was built, with a note. The picture shown to the model and the deck is rendered from the
 same saved file; its SHA-256 ties picture, checked netlist and delivered file together. Hierarchy is preserved: each
 definition is drawn as its own cell (children first), instances become symbols (an amplifier triangle, an inverter or
 a box with inputs left, outputs right and supplies on top), and xschem netlists the design hierarchically. Undefined
@@ -65,4 +66,6 @@ from and what the reviewer may see or do: \textsc{Rules} (the earlier designer-a
 model), \textsc{Rules}$\times$2 (twice its candidate budget), \textsc{Rules+Fix} (deterministic house-rule repairs, no
 model), \textsc{Plan} (the model's first floor plan), \textsc{Plan+Loop} (ours), \textsc{Review} (model review of the
 \textsc{Rules} drawing), and \textsc{Direct}/\textsc{Direct+Loop}: the model writes every coordinate and wire itself
-and fixes its drawing from the same picture and checks (editor scripting without our engine).
+and fixes its drawing from the same picture and checks (editor scripting without our engine). Repairs and reviews of
+the \textsc{Rules} drawing go through the plan path, so those arms first record its unmodified redraw
+(\textsc{Redraw}); a gain then splits into redraw, repair and review.

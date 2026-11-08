@@ -13,13 +13,22 @@ published decks (device names, connections, models, parameters and hierarchy unc
 where the drawing shows the bare circuit), rebuilt deterministically by a script that records every source hash.
 Pairs are split by \emph{family} (same name-free topology, same figure or same design): \BenchDev{} development pairs
 (the ALIGN example circuits used in earlier work and their duplicates, plus external alternates) and \BenchTest{} test
-pairs. House rules, prompts and every framework fix were developed on the development split only; the test split was
-run once, with the configuration frozen.
+pairs; the test split still holds a few same-circuit pairs (one family drawn by two sources), so we also report
+statistics with families averaged first. House rules, prompts, the selection rule and every readability or layout
+decision were fixed on the development split. Running the frozen configuration on the test split exposed framework
+faults that broke electrical exactness or its checking (lost model tokens, a text box covering pins, ground ports
+renamed, port and pin checks that were too weak); we fixed each by its cause, for all methods alike, and re-ran every
+affected job of every method. No prompt, house rule or selection parameter was changed after the test run started.
+The test split contains the ALIGN circuits that were the test set of our earlier work, whose drawings informed two
+engine fixes then (gate bars kept free of port glyphs, one lesson in the house rules).
 
 \paragraph{Electrical fidelity} A drawing succeeds only if its saved file re-opens identically, xschem's netlist is
-name-bound identical to the input and Netgen reports a match. Two Netgen outcomes are reported separately: unevaluated
-parameter expressions on one side only, and designs with undefined black-box macros, on which Netgen~1.5.133 aborts
-(the name-bound check is then the check of record).
+name-bound identical to the input (including model words the canonical form drops, such as \texttt{nmos4}, and the
+interface pins as written) and Netgen matches it against the original deck, pin names included. Two Netgen outcomes
+are reported separately: unevaluated parameter expressions on one side only, and designs with undefined black-box
+macros, on which Netgen~1.5.133 aborts (the name-bound check is then the check of record). After all runs, every
+delivered file is re-verified with the final code and the verdict is bound to its SHA-256; a job that crashed or
+was not delivered counts as a failure.
 
 \paragraph{Agreement with the official drawing} Each official drawing was annotated in netlist names (device centres,
 gate sides, abstract symbols such as inverter gates or op-amp triangles, port sides, nets joined by labels, mirror
