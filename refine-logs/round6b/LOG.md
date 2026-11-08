@@ -320,3 +320,37 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
       devices): the SC filter now reads m0<->m14, m3<->m11, m7<->m10, m6<->m12, m4<->m8, m5<->m9 and the capacitor
       pairs. i2n_096's gap is sampling variance (its hints were empty; the revise-only loop reached the nobrief DF).
   Next: M6 = the redesigned loop and its ablations on dev, live (plan_loop, noimg, nobrief, norules, ops, bo4).
+- 2026-11-08 (user direction: reproduce the official drawing, SOTA against external frameworks only). DF loss on
+  M5 by term (plan_loop, 22 pairs): position terms .17 (tau_y .046, ari_col .049, ari_row .040, tau_x .036), label_f1
+  .035, pair_recall .024, port_side .012. Findings and components (worktree branch r6b-sota, not yet merged; M6 runs
+  from the main checkout):
+  (1) Fully differential amplifier polarity (cells._fd_polarity_order): both dev SC filters were drawn upside down
+      (tau_y -0.85..-0.89 in every plan arm; +0.82/+0.89 without the brief). Cause: the OTA cell symbol listed vinn
+      above vinp (declared order) with voutn above voutp, so the input half on top was the net64 half while its
+      feedback capacitor ended at the bottom output; the brief told the model that order and it followed. The
+      designer's symbol has + input and - output on top (the top path inverts). Now: + input above -, - output
+      above +, for fully differential amplifiers only; the named pair keeps +/- marks beside a bias input.
+  (2) Designer label convention (engine.policy_labels, Repr/ProbeConfig.label_policy, ablation arm
+      plan_loop_nolabelpol): the 22 dev references label clocks/phases (5 pairs), one named reference (vref2) and
+      split input ports, never an anonymous internal node; our plans labelled net4/net9 (i2n_007), net1/net8/net9
+      (i2n_039), net11/net43/net90 (ag_1049) -> label_f1 = 0 on pairs whose reference has no label net. Anonymous
+      planned labels are now wired (the router still labels a net it cannot complete); house rule R6.2 and the plan
+      schema say so. Engine replay of the M5 first plans (stage s17): DF i2n_039 .600 -> .720, i2n_007 (bo4) .573 ->
+      .655, ag_1049 .531 -> .555; crossings rise on those pairs (ag_1049 2 -> 9 for the replayed plan, which was
+      made for labels); a live run decides the trade-off.
+  (3) Convention-score selection (PMOS above NMOS, supply side up, inputs left of outputs, mirrored recognised
+      pairs, no anonymous labels) tested offline on the M5 version pools: bo4 .829 vs house .829, 7-plan pool .804 vs
+      .808 (oracle .857/.870): no gain, not adopted. Medoid selection earlier: +.008 on the 7-plan pool, not adopted.
+  (4) Structure-aware exemplar retrieval (exemplars.signature/similarity/pair_of): by category alone 29 of 96 test
+      pairs (kinds absent from dev), the dev current mirror and oscillator and every hierarchical cell got none.
+      Now: the pair's category first, ranked by structure x size, the rest by structure; cells by structure.
+  (5) Cell rail pins by connectivity (cells.classify_ports): the cdb_wl latch cell drew vps on the right edge as an
+      output; PMOS / NMOS well ties and children's rail pins now classify supply / ground.
+  (6) Rail inference R3 (vendored I6 + n2s.roles): ag_642's net42 (fed through R2 from net8) was a supply rail and
+      the brief said so; a net with a resistor / inductor to a non-rail node is internal. Dev: only ag_642 changes.
+  (7) EEschematic merged as arm 'eeschematic' (agent branch r6b-eesch): dev live check ex_telescopic_ota exact, DF
+      .836; ag_605 exact, DF 1.0. Calls are now keyed by circuit (no reply shared across circuits).
+  Partial M6 (15 common pairs): plan_loop .799, nobrief .828, noimg .796, norules .734, ops .802, bo4 .800, direct_loop
+  .752, rules .629, review .726, elk .201. The brief still loses on cdb_wl (stage framing: preamp beside the latch;
+  the designer stacks the latch above it), cdb SC (polarity, fixed) and ag_642 (net42, fixed); a diagnosis workflow
+  on the remaining cases runs.
