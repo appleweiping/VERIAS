@@ -164,7 +164,7 @@ class Engine:
                 specs.append({"compact": bool(v[0]), "pick": v[1]})
             else:
                 specs.append({"compact": bool(v), "rows": v == "rows"})
-        if scorer is not None and getattr(self.cfg, "label_pieces", True) and _non_clock_labels(plan):
+        if scorer is not None and getattr(self.cfg, "label_pieces", True) and _non_clock_labels(plan, self.ctx.c):
             # round 6b: wiring a labelled net's local pieces removes islands and needless labels but can add
             # crossings; both forms are drawn and the house review decides (islands/needless labels vs crossings)
             specs += [{**sp, "pieces": False} for sp in specs]
@@ -322,7 +322,7 @@ class Engine:
         m = measure(ctx, sch, text, ok, rung, labels, cfg)
         d = Draft(sch=sch, pl=pl, labels=labels, port_sides=sides, verified=ok, rung=rung, source=plan.source or "plan",
                   metrics={k: v for k, v in m.items() if isinstance(v, (int, float, str, bool, type(None)))})
-        d.fidelity = fidelity(plan, d)
+        d.fidelity = fidelity(plan, d, ctx.c)
         d.fidelity["engine_labels"] = engine_labels   # nets the engine drew as labels because they could not be routed
         if engine_labels:
             d.fidelity["honoured"] = d.fidelity["honoured_wires_ok"] = False
@@ -416,7 +416,7 @@ def observed_port_sides(sch) -> dict:
     return out
 
 
-def fidelity(plan, draft) -> dict:
+def fidelity(plan, draft, c=None) -> dict:
     """What of the plan the drawing honours: slots (exact by construction), gate sides, label nets (rollbacks), port
     sides, pitch rung (>= 100: the engine fell back to labelling every signal net). 'honoured' is the round-6 measure;
     'honoured_wires_ok' (round 6b) counts only clock rollbacks (the variant ranking's view)."""
@@ -442,23 +442,36 @@ def fidelity(plan, draft) -> dict:
            "bulk_labels": sorted(sch.meta.get("bulk_labels", []) or []),
            "ports_not_drawn_as_terminal": missing_ports, "port_not_at_edge": not_edge, "rung": draft.rung,
            "fallback_labels": draft.rung >= 100}
+    # round 6b review: the clocks among the rollbacks, by THE clock predicate (recognize.clock_like: name / role, or a
+    # net that only drives switch gates) - recorded once, read by the variant ranking and the feedback text
+    out["clock_rollbacks"] = _clock_rollbacks(out, plan, c)
     # the round-6 plan-fidelity measure: a planned label the engine rolled back to a wire counts (merged pieces are the
     # documented plan-language rule R6.2 and never counted); the audit / tables read this key
     out["honoured"] = not (gates_bad or rollbacks or side_bad or not_edge) and draft.rung < 100
     # round 6b relaxed view (dev audit, i2n_039): only a clock that lost its labels counts among rollbacks - the
     # variant ranking in draw_plan uses this view; it is recorded separately, never under 'honoured'
-    out["honoured_wires_ok"] = not (gates_bad or _clock_rollbacks(out) or side_bad or not_edge) and draft.rung < 100
+    out["honoured_wires_ok"] = not (gates_bad or out["clock_rollbacks"] or side_bad or not_edge) and draft.rung < 100
     return out
 
 
-def _non_clock_labels(plan) -> list:
-    from n2s.recognize import classify_port
-    return [n for n in (getattr(plan, "labels", None) or []) if classify_port(n) != "clk"]
+def _switch_devs(plan) -> set:
+    return {d for d, e in (getattr(plan, "devices", None) or {}).items() if e.get("symbol") == "switch"}
 
 
-def _clock_rollbacks(f: dict) -> list:
-    from n2s.recognize import classify_port
-    return [n for n in (f.get("label_rollbacks") or []) if classify_port(n) == "clk"]
+def _non_clock_labels(plan, c=None) -> list:
+    from n2s.recognize import clock_like
+    sw = _switch_devs(plan)
+    return [n for n in (getattr(plan, "labels", None) or []) if not clock_like(n, c, None, sw)]
+
+
+def _clock_rollbacks(f: dict, plan=None, c=None) -> list:
+    """Clocks among a fidelity record's label rollbacks (recognize.clock_like, the engine's and checker's predicate);
+    a record that already carries 'clock_rollbacks' is read as is."""
+    if "clock_rollbacks" in f:
+        return list(f["clock_rollbacks"])
+    from n2s.recognize import clock_like
+    sw = _switch_devs(plan) if plan is not None else set()
+    return [n for n in (f.get("label_rollbacks") or []) if clock_like(n, c, None, sw)]
 
 
 def ports_not_at_edge(sch, port_sides) -> list:

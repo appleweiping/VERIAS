@@ -20,7 +20,8 @@ def _fidelity_text(f: dict, rules: bool = True) -> str:
         # rolled-back label net is a wire, which the house rules prefer (the advice only where the rules are shown)
         from n2s.recognize import classify_port
         rb = list(f["label_rollbacks"])
-        clk = [n for n in rb if classify_port(n) == "clk"]
+        clk = [n for n in rb if n in (f.get("clock_rollbacks") or [])] if "clock_rollbacks" in f else \
+            [n for n in rb if classify_port(n) == "clk"]          # the engine's record (recognize.clock_like)
         other = [n for n in rb if n not in clk]
         if clk:
             parts.append("clock nets that did not get a label at every gate they drive (not honoured): give those gates "
