@@ -373,7 +373,7 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
                     s.events.append({"autofix_round": k, "actions": []})
                     break
                 d = s.eng.draw_plan(newp)
-                cur = s.from_draft(d, f"fix{k}", plan=newp)
+                cur = s.from_draft(d, f"fix{k}", plan=newp, parent=cur.idx)
                 s.events.append({"autofix_round": k, "actions": acts})
                 log(f"[{s.cid}/{a.name}] fix{k}: {len(acts)} actions ok={cur.electrical_ok} score={cur.score}")
                 continue
@@ -408,7 +408,7 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
             elif act in ("revise", "edit") and isinstance((r.data or {}).get("plan"), dict):
                 newp = validate(r.data["plan"], s.eng.c, rails=rails, source="model")
                 d = s.eng.draw_plan(newp)
-                cur = s.from_draft(d, f"rev{k}", plan=newp)
+                cur = s.from_draft(d, f"rev{k}", plan=newp, parent=cur.idx)
             else:
                 log(f"[{s.cid}/{a.name}] review {k}: unusable action {act!r}")
                 break

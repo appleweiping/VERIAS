@@ -161,7 +161,7 @@ class Session:
         self.events.append({"t": round(time.perf_counter() - self.t0, 2), "version": v.idx, "tag": v.tag,
                             "ok": v.electrical_ok, "score": v.score})
 
-    def from_draft(self, draft, tag: str, plan=None, present: bool = True) -> Version:
+    def from_draft(self, draft, tag: str, plan=None, present: bool = True, parent: int | None = None) -> Version:
         """Engine drawing -> house xschem objects -> built by xschem (tcl script) -> recorded version."""
         from ..xs.house import house_doc
         t0 = time.perf_counter()
@@ -173,7 +173,7 @@ class Session:
         c = self._with_dirs(dirs)
         doc = house_doc(sch, c, cell=self.cell)
         b = self.ed.build(doc, tag=f"build_{tag}")
-        v = self._record(tag, "engine", plan=plan, fidelity=getattr(draft, "fidelity", {}), t0=t0, build=b,
+        v = self._record(tag, "engine", plan=plan, fidelity=getattr(draft, "fidelity", {}), t0=t0, build=b, parent=parent,
                          error="" if draft.verified else "engine certificate failed for this draft")
         (v.dir / "build.tcl").write_text(Path(b["script"]).read_text(encoding="utf-8"), encoding="utf-8")
         (v.dir / "engine.json").write_text(json.dumps({"metrics": draft.metrics, "rung": draft.rung,

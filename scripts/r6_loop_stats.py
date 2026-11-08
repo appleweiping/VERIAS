@@ -71,8 +71,14 @@ def main():
                         acts["plan_failed"] += 1
                 byidx = {v["idx"]: v for v in vs}
                 dfs = vdf.get((pd.name, arm), {}) if cell is None else {}
-                for v in vs[1:]:
-                    par = byidx.get(v.get("parent"), vs[0]) if v.get("parent") is not None else vs[0]
+                for j, v in enumerate(vs[1:], start=1):
+                    # the version this one revised: recorded parent, else the latest earlier version that was built
+                    # (a review revises the drawing it was shown; older records have no parent field)
+                    if v.get("parent") is not None and v.get("parent") in byidx:
+                        par = byidx[v["parent"]]
+                    else:
+                        built = [x for x in vs[:j] if x.get("electrical_ok") is not None and x.get("sha256")]
+                        par = built[-1] if built else vs[0]
                     st["rev_exact"].append(bool(v.get("electrical_ok")))
                     if v.get("electrical_ok") and par.get("electrical_ok"):
                         st["rev_better_house"].append((v.get("score") or 0) < (par.get("score") or 0) - 1e-9)

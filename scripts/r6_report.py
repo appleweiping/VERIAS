@@ -57,7 +57,7 @@ def wilcoxon_p(diffs):
         return None
     try:
         from scipy.stats import wilcoxon
-        return float(wilcoxon(d, alternative="two-sided", method="exact" if len(d) <= 25 else "approx").pvalue)
+        return float(wilcoxon(d).pvalue)     # scipy's default (handles ties), the same test as r6_make_tables
     except Exception:  # noqa: BLE001
         return None
 

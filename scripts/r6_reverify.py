@@ -44,6 +44,8 @@ def reverify(job: str) -> dict:
         if sch is None:
             return {**rec, "ok": False, "error": "no delivered schematic"}
         cell = sch.stem
+    from n2s.xs.editor import sha256_file
+    rec["sch_sha256"] = sha256_file(src / f"{cell}.sch")      # the delivered file this verdict belongs to
     with tempfile.TemporaryDirectory(prefix="n2s_rev_") as td:
         wd = Path(td) / "w"
         shutil.copytree(src, wd, ignore=shutil.ignore_patterns("*.png", "*.svg", "runs", "lvs"))

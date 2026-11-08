@@ -16,13 +16,14 @@ from pathlib import Path
 NAMES = {"elk": "ELK layered drawing", "direct": "Claude direct (one shot)", "direct_loop": "Claude direct + loop",
          "rules": "Rules: designer search (R4)", "rules_x2": "Rules, $2\\times$ search budget",
          "rules_fix": "Rules + rule-based repair", "review": "Rules + Claude review",
+         "rules_redraw": "Rules, redrawn via plan path",
          "plan": "Claude floor plan", "plan_loop": "Claude plan + loop (ours)",
          "plan_loop_housesel": "\\quad house-score selection", "plan_loop_last": "\\quad last version",
          "plan_loop_noimg": "\\quad w/o picture", "plan_loop_norules": "\\quad w/o house rules",
          "plan_loop_nobrief": "\\quad w/o analysis brief", "plan_loop_tcl": "\\quad + editor scripts"}
 SHORT = {"elk": "ELK", "rules": "Rules", "rules_fix": "+Fix", "review": "+Rev.", "plan": "Plan", "plan_loop": "Ours",
          "direct_loop": "Direct"}
-MAIN = ["elk", "direct_loop", "rules", "rules_x2", "rules_fix", "review", "plan", "plan_loop"]
+MAIN = ["elk", "direct_loop", "rules", "rules_x2", "rules_redraw", "rules_fix", "review", "plan", "plan_loop"]
 ABL = ["plan_loop", "plan", "plan_loop_housesel", "plan_loop_last", "plan_loop_noimg", "plan_loop_norules",
        "plan_loop_nobrief", "plan_loop_tcl", "direct", "direct_loop"]
 
@@ -69,19 +70,30 @@ def summ(rows):
             "err": mean([r.get("errors") for r in ok]), "warn": mean([r.get("warnings") for r in ok]),
             "X": mean([r.get("crossings") for r in ok]), "B": mean([r.get("bends") for r in ok]),
             "lab": mean([r.get("labels") for r in ok]), "cost": mean([r.get("model_cost_usd") for r in rows]),
-            "calls": mean([r.get("model_calls") for r in rows]), "wall": mean([r.get("wall_s") for r in rows]),
+            "calls": mean([r.get("model_calls") for r in rows]),
+            # standalone-equivalent wall time (a replayed model call counts with its original latency)
+            "wall": mean([r.get("wall_equiv_s", r.get("wall_s")) for r in rows if not r.get("missing")]),
+            "missing": sum(bool(r.get("missing")) for r in rows),
             "nDF": sum(r.get("DF") is not None for r in ok)}
 
 
+FAMILY = {}          # pair -> family id (set in main from the manifest)
+
+
 def paired(one, a, b, key="DF"):
-    d = []
+    d, fam = [], {}
     for p, r in one.get(a, {}).items():
         s = one.get(b, {}).get(p)
         if s and r.get("electrical_ok") and s.get("electrical_ok") and r.get(key) is not None and s.get(key) is not None:
             d.append(r[key] - s[key])
+            fam.setdefault(FAMILY.get(p, p), []).append(r[key] - s[key])
     lo, hi = boot(d)
+    # family-clustered view: same-circuit pairs (one family) are averaged first, then families are the samples
+    fd = [sum(v) / len(v) for v in fam.values()]
+    flo, fhi = boot(fd)
     return {"n": len(d), "mean": mean(d), "lo": lo, "hi": hi, "p": wil(d), "w": sum(x > 0.01 for x in d),
-            "t": sum(abs(x) <= 0.01 for x in d), "l": sum(x < -0.01 for x in d)}
+            "t": sum(abs(x) <= 0.01 for x in d), "l": sum(x < -0.01 for x in d),
+            "n_fam": len(fd), "fam_mean": mean(fd), "fam_lo": flo, "fam_hi": fhi, "fam_p": wil(fd)}
 
 
 def main():
@@ -91,10 +103,12 @@ def main():
     ap.add_argument("--out", default="paper/r6/tables")
     ap.add_argument("--subset", default="refine-logs/round6/ablation_subset.txt")
     ap.add_argument("--summary", default="results/r6/summary.json")
+    ap.add_argument("--fidelity", default="results/r6/fidelity_audit.json", help="scripts/r6_fidelity_audit.py")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     man = json.loads((Path(a.bench) / "manifest.json").read_text())
+    FAMILY.update({p["pair_id"]: p.get("family_id") or p["pair_id"] for p in man["pairs"]})
     recs = [json.loads(l) for fn in a.eval for l in Path(fn).read_text().splitlines() if l.strip()]
     recs = [r for r in recs if r.get("split") == "test"]
     one = defaultdict(dict)
@@ -127,7 +141,7 @@ def main():
         if bold:
             cells = [f"\\textbf{{{c}}}" for c in cells]
         rows.append(" & ".join(cells) + " \\\\")
-        if arm in ("elk", "direct_loop", "rules_fix", "review"):
+        if arm in ("elk", "direct_loop", "review"):
             rows.append("\\addlinespace[1pt]")
     rows += ["\\bottomrule", "\\end{tabular}"]
     (out / "main.tex").write_text("\n".join(rows) + "\n")
@@ -144,12 +158,13 @@ def main():
               macro(f"Calls{tag}", f(s["calls"], 1))]
     # ---- paired comparisons
     P = {}
-    for a1, b1 in [("plan_loop", "rules"), ("plan", "rules"), ("plan_loop", "plan"), ("rules_x2", "rules"),
+    for a1, b1 in [("rules_redraw", "rules"), ("rules_fix", "rules_redraw"), ("review", "rules_redraw"),
+                   ("plan_loop", "rules"), ("plan", "rules"), ("plan_loop", "plan"), ("rules_x2", "rules"),
                    ("rules_fix", "rules"), ("review", "rules"), ("plan_loop", "direct_loop"), ("direct_loop", "rules"),
                    ("plan_loop", "plan_loop_housesel"), ("plan_loop", "elk")]:
         if not (a1 in one and b1 in one):
             tag = (a1 + "vs" + b1).replace("_", "").replace("x2", "two")
-            M += [macro(f"{k}{tag}", "--") for k in ("D", "CI", "P", "WTL", "N")]
+            M += [macro(f"{k}{tag}", "--") for k in ("D", "CI", "P", "WTL", "N", "FD", "FCI", "FP", "FN")]
             continue
         if True:
             P[f"{a1}-{b1}"] = paired(one, a1, b1)
@@ -157,7 +172,9 @@ def main():
             tag = (a1 + "vs" + b1).replace("_", "").replace("x2", "two")
             M += [macro(f"D{tag}", f(q["mean"], 3)), macro(f"CI{tag}", f"[{f(q['lo'], 3)}, {f(q['hi'], 3)}]"),
                   macro(f"P{tag}", f(q["p"], 3) if q["p"] is not None else "--"),
-                  macro(f"WTL{tag}", f"{q['w']}/{q['t']}/{q['l']}"), macro(f"N{tag}", q["n"])]
+                  macro(f"WTL{tag}", f"{q['w']}/{q['t']}/{q['l']}"), macro(f"N{tag}", q["n"]),
+                  macro(f"FD{tag}", f(q["fam_mean"], 3)), macro(f"FCI{tag}", f"[{f(q['fam_lo'], 3)}, {f(q['fam_hi'], 3)}]"),
+                  macro(f"FP{tag}", f(q["fam_p"], 3) if q["fam_p"] is not None else "--"), macro(f"FN{tag}", q["n_fam"])]
     # ---- ablations on the subset
     rows = ["\\begin{tabular}{lrrrrr}", "\\toprule", "Configuration (subset) & succ. & DF & warn. & cross. & "
             "\\$/circ. \\\\", "\\midrule"]
@@ -235,6 +252,13 @@ def main():
     if not SEL:
         M += [macro(k, "--") for k in ("SelN", "SelDelivered", "SelFirst", "SelOracle", "SelAtOracle", "SelVersions",
                                          "SelChanged")]
+    if Path(a.fidelity).exists():          # stricter offline audit of plan fidelity (first plan / delivered)
+        fa = json.loads(Path(a.fidelity).read_text())["summary"]
+        M += [macro("PlanHonouredStrict", f(fa["first_plan"]["strict_honoured"], pct=True)),
+              macro("PlanHonouredEngine", f(fa["first_plan"]["engine_honoured"], pct=True)),
+              macro("PlanEdgeMiss", fa["first_plan"]["with_port_edge_miss"]), macro("PlanAuditN", fa["first_plan"]["n"])]
+    else:
+        M += [macro(k, "--") for k in ("PlanHonouredStrict", "PlanHonouredEngine", "PlanEdgeMiss", "PlanAuditN")]
     hon = [r.get("fidelity_honoured") for r in pl if r.get("fidelity_honoured") is not None]
     if hon:
         M.append(macro("PlanHonoured", f(sum(bool(x) for x in hon) / len(hon), pct=True)))

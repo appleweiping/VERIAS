@@ -68,12 +68,25 @@ def evaluate_job(pair_dir: Path, arm_dir: Path, versions: bool = False) -> dict:
             rec["fidelity_honoured" if cell is None else f"fidelity_honoured:{cell}"] = \
                 (vs[sel].get("fidelity") or {}).get("honoured")
         cost += s.get("model_cost_usd") or 0
-        calls += len(s.get("model_calls") or [])
+        mc = s.get("model_calls") or []
+        calls += len(mc)
+        cached = [m for m in mc if m.get("cached")]
+        rec["model_calls_cached"] = rec.get("model_calls_cached", 0) + len(cached)
+        rec["model_cost_live_usd"] = round(rec.get("model_cost_live_usd", 0) +
+                                           sum((m.get("cost_usd") or 0) for m in mc if not m.get("cached")), 4)
+        # standalone-equivalent wall time: a replayed (cached) call counts with its original latency
+        wall_equiv = (s.get("wall_s") or 0) - sum((m.get("wall_s") or 0) for m in cached) + \
+            sum((m.get("latency_s") or 0) for m in cached)
+        rec["wall_equiv_s"] = round(rec.get("wall_equiv_s", 0) + wall_equiv, 1)
+        if s.get("model_failed"):
+            rec["model_failed"] = s["model_failed"]
         for k in toks:
             toks[k] += (s.get("model_tokens") or {}).get(k, 0) or 0
         wall += s.get("wall_s") or 0
         rec["n_versions" if cell is None else f"n_versions:{cell}"] = s.get("n_versions")
         rec["lvs"] = s.get("lvs")
+    if rec.get("model_failed"):           # a model arm whose model call failed delivered no model drawing
+        ok_all = False
     rec.update(electrical_ok=ok_all, reopen_identical=reo_all, house_score=round(score_sum, 3), **agg,
                model_cost_usd=round(cost, 4), model_calls=calls, **{f"tok_{k}": v for k, v in toks.items()},
                wall_s=round(wall, 1))
@@ -92,7 +105,7 @@ def evaluate_job(pair_dir: Path, arm_dir: Path, versions: bool = False) -> dict:
             r = reference_score(sch, c, ann, netlist=deck, flat=flat)
             rec.update({k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()
                         if k in ("DF", "DF_pos", "tau_x_inv", "tau_y", "ari_row", "ari_col", "pair_recall",
-                                 "port_side", "label_f1", "contiguity")})
+                                 "port_side", "label_f1", "group_contiguity", "n_ref", "n_common", "coverage")})
             if versions and design is None:
                 s = json.loads((sess[0][1] / "session.json").read_text(encoding="utf-8"))
                 dfs = {}
@@ -115,6 +128,8 @@ def main():
     ap.add_argument("--bench", default=str(ROOT / "data" / "r6_bench"))
     ap.add_argument("--out", default="")
     ap.add_argument("--versions", action="store_true")
+    ap.add_argument("--split", default="", help="only pairs of this split (default: every pair of the manifest "
+                                                "that has a directory in the run)")
     a = ap.parse_args()
     run, bench = Path(a.run), Path(a.bench)
     out = Path(a.out) if a.out else run / "eval.jsonl"
@@ -125,19 +140,40 @@ def main():
             if ln.strip():
                 x = json.loads(ln)
                 rv[(x["pair"], x["arm"])] = x
-    for pd in sorted(p for p in run.iterdir() if p.is_dir() and (bench / p.name).exists()):
-        for ad in sorted(x for x in pd.iterdir() if x.is_dir()):
+    man = {p["pair_id"]: p for p in json.loads((bench / "manifest.json").read_text())["pairs"]}
+    arms = sorted({ad.name for pd in run.iterdir() if pd.is_dir() for ad in pd.iterdir() if ad.is_dir()})
+
+    def meta_of(pair):
+        m = man.get(pair, {})
+        return {k: m.get(k) for k in ("dataset", "category", "complexity", "split", "family_id", "n_devices_flat")}
+    splits = {man[p.name].get("split") for p in run.iterdir() if p.is_dir() and p.name in man}
+    for pid in sorted(p for p in man if man[p].get("split") in splits):
+        if a.split and man[pid].get("split") != a.split:
+            continue
+        for arm in arms:
+            ad = run / pid / arm
             if not ((ad / "session.json").exists() or (ad / "design.json").exists()):
+                # a job that never finished (crash, timeout, not run) stays in every denominator as a failure
+                recs.append({"pair": pid, "arm": arm, **meta_of(pid), "missing": True, "electrical_ok": False})
                 continue
             try:
-                r = evaluate_job(bench / pd.name, ad, a.versions)
-                x = rv.get((pd.name, ad.name))
+                r = evaluate_job(bench / pid, ad, a.versions)
+                x = rv.get((pid, arm))
                 if x is not None:
-                    r["reverify_ok"] = bool(x.get("ok"))
+                    from n2s.xs.editor import sha256_file
+                    fin = ad / "final"
+                    top = (json.loads((ad / "design.json").read_text()).get("top") + ".sch") \
+                        if (ad / "design.json").exists() else next((f.name for f in fin.glob("*.sch")), "")
+                    same = bool(top) and (fin / top).exists() and x.get("sch_sha256") == sha256_file(fin / top)
+                    r["reverify_ok"] = bool(x.get("ok")) and same
                     r["reverify_netgen"] = x.get("netgen")
-                    r["electrical_ok"] = bool(r.get("electrical_ok")) and bool(x.get("ok"))
+                    r["electrical_ok"] = bool(r.get("electrical_ok")) and r["reverify_ok"]
+                elif rv:                       # re-verification ran but has no verdict for this delivered file
+                    r["reverify_ok"] = False
+                    r["electrical_ok"] = False
             except Exception as e:  # noqa: BLE001
-                r = {"pair": pd.name, "arm": ad.name, "eval_error": f"{type(e).__name__}: {str(e)[:300]}"}
+                r = {"pair": pid, "arm": arm, **meta_of(pid), "eval_error": f"{type(e).__name__}: {str(e)[:300]}",
+                     "electrical_ok": False}
             recs.append(r)
             print(json.dumps({k: r.get(k) for k in ("pair", "arm", "electrical_ok", "house_score", "DF", "eval_error")}),
                   flush=True)
