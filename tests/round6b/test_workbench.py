@@ -123,3 +123,20 @@ def test_batch_loop_drives_the_workbench_with_ops(tmp_path):
     run(deck, tmp_path / "po", "plan_loop_planonly", client=c2, cid="inv", log=lambda *a: None)
     assert c2.calls[0].fingerprint() == c.calls[0].fingerprint()
     assert '"ops"' not in c2.calls[1].messages[-1].text
+
+
+@pytest.mark.skipif(not HAS_XSCHEM, reason="xschem not installed")
+def test_judge_arm_delivers_the_drawing_the_model_chose(tmp_path):
+    """plan_bo4_judge: four sample drawings, the model looks at their pictures and picks one; that one is delivered
+    (judge 'text' gets the same request without pictures, with the plan grids)."""
+    from n2s.engineer.loop import run
+    deck = tmp_path / "inv.sp"
+    deck.write_text(INV)
+    p1 = {"devices": {"M2": {"col": 0, "row": 0}, "M1": {"col": 0, "row": 1}}, "ports": {"a": "left", "y": "right"}}
+    p2 = {"devices": {"M2": {"col": 0, "row": 0, "gate": "right"}, "M1": {"col": 0, "row": 1, "gate": "right"}}}
+    for arm, n_img in (("plan_bo4_judge", 4), ("plan_bo4_judge_noimg", 0)):
+        c = _scripted([{"understanding": {}, "plan": p1}] + [{"plan": p2}] * 3 + [{"choice": 1, "why": "x"}])
+        rec = run(deck, tmp_path / arm, arm, client=c, cid="inv", log=lambda *a: None)
+        assert rec["selected"] == 1 and rec["judge"]["choice"] == 1
+        assert len(c.calls[-1].messages[-1].images) == n_img
+        assert ("```" in c.calls[-1].messages[-1].text) == (n_img == 0)
