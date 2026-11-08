@@ -18,9 +18,8 @@ drawing; list-price model cost per circuit.}\label{tab:main}
 
 \paragraph{Exactness} Our loop delivers \SRplanloop{} electrically exact drawings and the rule engine \SRrules{}.
 Layered drawing (ELK) is exact by construction but not readable (\Errelk{} overlap errors per drawing); the model
-drawing every wire itself (\textsc{Direct+Loop}) is exact on only \SRdirectloop{} circuits, mostly small ones, even
-with three rounds of feedback from the same picture and checks. An exact engine is what makes the model's judgement
-usable at scale.
+drawing every wire itself (\textsc{Direct+Loop}) is exact on \SRdirectloop{} circuits with three rounds of feedback
+from the same picture and checks (DIRECT-TEXT).
 
 \paragraph{Where the gain comes from} Table~\ref{tab:main} and the paired differences separate engineering, search
 and the model. Twice the search budget changes DF by \Drulestwovsrules{} (95\% CI \CIrulestwovsrules{}); redrawing

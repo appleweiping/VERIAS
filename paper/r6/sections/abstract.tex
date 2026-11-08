@@ -1,3 +1,13 @@
 \begin{abstract}
-DRAFT abstract (filled in after the frozen test run).
+Schematics generated from analog netlists must be exactly the netlist and drawn the way a designer would draw them.
+In earlier work, an LLM's design intent gave no measurable gain over rule intent; we show the cause was the
+interface, not the model. We let the LLM act as the engineer: it reads the netlist and exact derived facts,
+decides a device-level floor plan that the engine realises exactly, inspects the actual saved drawing and revises
+it, while the schematic editor (xschem) builds, saves, re-opens and re-netlists every version and two independent
+checks compare it with the input. The framework is model-agnostic (a coding-agent CLI or any API model). On
+\BenchTest{} test circuits from four public sources, split by circuit family, our loop delivers \SRplanloop{}
+electrically exact drawings and raises agreement with the official drawings from \DFrules{} (rule-based search) to
+\DFplanloop{}; doubling the search budget or adding rule-based repairs changes nothing measurable, while a model
+review of the rule drawing already gains \Dreviewvsrulesredraw{}. A visual audit and component ablations show what
+the model contributes and what remains: readable layout of complex circuits.
 \end{abstract}
