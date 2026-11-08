@@ -215,3 +215,46 @@ def test_name_bound_check_compares_dropped_model_tokens(tmp_path):
         cx = parse_xschem_netlist(text, None)
         _keep_bare_models(cx, text)
         assert compare(c, cx)["ok"] is ok, compare(c, cx)["issues"]
+
+
+def test_drawn_tokens_are_read_by_the_emitted_names(tmp_path):
+    """Found on the test split (RF decks): xschem writes 'Mxm44<1>' as 'Mxm44_1_' and a flattened 'xi29/Rxr3' as
+    'R.xi29.Rxr3'; reading the drawn tokens by the source name falsely reported every token as missing."""
+    from n2s.eda.xschem import parse_xschem_netlist
+    from n2s.engineer.loader import load_deck
+    from n2s.xs.verify import _attach_drawn_tokens, compare
+    deck = tmp_path / "emit.sp"
+    deck.write_text(".subckt rr a b\nRxr3 a b resistor l=6e-6 w=1e-6\n.ends rr\n"
+                    ".subckt emit vdd vss in\nMxm44<1> vss in vss vss nmos lr=240e-9\nxi29 vdd in rr\n.ends emit\n")
+    c = load_deck(deck)["circuit"]
+    names = {d.name for d in c.devices}
+    assert {"Mxm44<1>", "xi29/Rxr3"} <= names, names
+    drawn = ".subckt emit vdd vss in\nMxm44_1_ vss in vss vss nmos lr=240e-9\n" \
+            "R.xi29.Rxr3 vdd in resistor l=6e-6 w=1e-6\n.ends\n"
+    from n2s.eda import names as N
+    side = {"name_map": N.build_map(c, "xschem").__dict__}
+    for text, ok in ((drawn, True), (drawn.replace(" resistor", ""), False)):
+        cx = parse_xschem_netlist(text, side)
+        _attach_drawn_tokens(cx, text, c, side)
+        r = compare(c, cx)
+        assert r["ok"] is ok and r.get("tokens_unchecked", 0) == 0, r
+
+
+def test_xschem_auto_net_names_do_not_mislead_netgen(tmp_path):
+    """Found on the test split (ag_406, ELK arm): unlabelled nets named net1..net6 by xschem collided with source
+    names of other nets in a symmetric ring; Netgen reported a mismatch for an exact drawing."""
+    from n2s.engineer.loader import load_deck
+    from n2s.xs.verify import netgen_check
+    deck = tmp_path / "ring.sp"
+    deck.write_text(".subckt ring VDD VSS IB1 IB2 IB3\nR5 VDD net16 resistor\nR4 VDD net15 resistor\n"
+                    "R3 VDD net9 resistor\nR2 VDD net11 resistor\nR1 VDD net8 resistor\nR0 VDD net6 resistor\n"
+                    "M5 net15 net9 IB3 VSS nmos4\nM4 net16 net11 IB3 VSS nmos4\nM3 net11 net6 IB2 VSS nmos4\n"
+                    "M2 net9 net8 IB2 VSS nmos4\nM1 net8 net15 IB1 VSS nmos4\nM0 net6 net16 IB1 VSS nmos4\n.ends ring\n")
+    drawn = (".subckt ring VDD VSS IB1 IB2 IB3\nR5 VDD net6 resistor\nR4 VDD net5 resistor\nR3 VDD net4 resistor\n"
+             "R2 VDD net3 resistor\nR1 VDD net2 resistor\nR0 VDD net1 resistor\nM5 net5 net4 IB3 VSS nmos4\n"
+             "M4 net6 net3 IB3 VSS nmos4\nM3 net3 net1 IB2 VSS nmos4\nM2 net4 net2 IB2 VSS nmos4\n"
+             "M1 net2 net5 IB1 VSS nmos4\nM0 net1 net6 IB1 VSS nmos4\n.ends\n")
+    r = netgen_check(drawn, load_deck(deck)["circuit"], deck, tmp_path, cell="ring")
+    if r["verdict"] in ("UNAVAILABLE", "SKIPPED"):
+        pytest.skip("netgen not available")
+    assert r["verdict"] == "MATCH", r

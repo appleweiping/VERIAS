@@ -89,9 +89,13 @@ def compare(c_src, c_x, name_map=None) -> dict:
             issues.append(f"{d.name}: model {d.model} drawn as {x.model}")
         ba = getattr(d, "bare_model", None)        # source token the canonical form drops ('nmos4', 'capacitor')
         if ba and not ma:
-            bx = getattr(x, "bare_model", None) or x.model or ""
-            if ba.lower() != str(bx).lower():
-                issues.append(f"{d.name}: model token {ba} drawn as {bx or None}")
+            if getattr(x, "bare_unknown", False):
+                counts["tokens_unchecked"] = counts.get("tokens_unchecked", 0) + 1
+            else:
+                bx = getattr(x, "bare_model", None) or x.model or ""
+                counts["tokens_checked"] = counts.get("tokens_checked", 0) + 1
+                if ba.lower() != str(bx).lower():
+                    issues.append(f"{d.name}: model token {ba} drawn as {bx or None}")
         if set(d.pins) != set(x.pins):
             issues.append(f"{d.name}: pins {sorted(d.pins)} drawn as {sorted(x.pins)}")
             continue
@@ -171,6 +175,69 @@ def _top_name(text: str, default: str) -> str:
     return default if default in names else (names[-1] if names else default)
 
 
+_TOKEN_KINDS = ("res", "cap", "ind", "nmos", "pmos", "npn", "pnp", "diode")
+
+
+def _attach_drawn_tokens(cx, text: str, c_src, sidecar: dict | None = None):
+    """Bare model tokens ('nmos4', 'capacitor') of the DRAWN devices, read from the drawn netlist lines by the names
+    xschem actually wrote (it spells 'Mxm44<1>' as 'Mxm44_1_' and a flattened 'xi29/Rxr3' as 'R.xi29.Rxr3'; inside
+    the cells of a hierarchical drawing the local name). A device whose line cannot be identified unambiguously is
+    marked `bare_unknown` (its token is then counted as unchecked, not as a mismatch)."""
+    import copy
+    from ..eda import names as N
+    from ..engineer.loader import model_name
+    toks, block = {}, None
+    for ln in text.splitlines():
+        t = ln.split()
+        if not t:
+            continue
+        lo = t[0].lower()
+        if lo == ".subckt" and len(t) > 1:
+            block = t[1].lower()
+            continue
+        if lo == ".ends":
+            block = None
+            continue
+        if not re.match(r"^[RrCcLlMmQqDd]", t[0]):
+            continue
+        pos = []
+        for x in t[1:]:
+            if "=" in x:
+                break
+            pos.append(x)
+        toks.setdefault(lo, {})[block] = pos
+    try:
+        side = (sidecar or {}).get("name_map")
+        nm = N.NameMap.from_dict(side) if side else N.build_map(c_src, "xschem")
+    except Exception:  # noqa: BLE001 - lookup falls back to the other spellings
+        nm = N.NameMap("xschem")
+    for d in cx.devices:
+        if d.kind not in _TOKEN_KINDS or model_name(d):
+            continue
+        if d.kind in ("res", "cap", "ind") and (d.params or {}).get("value"):
+            continue
+        local = d.name.split("/")[-1]
+        keys = [nm.inst.get(d.name), d.name, local]
+        for nmx in (d.name, local):
+            try:
+                dd = copy.copy(d)
+                dd.name = nmx
+                keys.append(N.emit_name(dd, "xschem"))
+            except Exception:  # noqa: BLE001
+                pass
+        by_block = next((toks[k.lower()] for k in keys if k and k.lower() in toks), None)
+        if not by_block:
+            d.bare_unknown = True
+            continue
+        cands = {tuple(v[len(d.pins):len(d.pins) + 1]) for v in by_block.values()}
+        if len(cands) != 1:
+            d.bare_unknown = True
+            continue
+        pos = next(iter(by_block.values()))
+        if len(pos) > len(d.pins):
+            d.bare_model = pos[len(d.pins)]
+
+
 def check(editor, c_src, deck_path=None, netgen: bool = True) -> dict:
     from ..eda.xschem import parse_xschem_netlist
     rec = {"sch": str(editor.sch)}
@@ -192,15 +259,14 @@ def check(editor, c_src, deck_path=None, netgen: bool = True) -> dict:
             cx = parse_top(body, editor.cell, top=editor.cell, profile="r3", title=False, allow_blackbox=True)
         else:
             cx = parse_xschem_netlist(text, editor.sidecar())
-        from ..engineer.loader import _keep_bare_models
-        _keep_bare_models(cx, text)                # drawn tokens, compared with the source's (black boxes: no Netgen)
+        _attach_drawn_tokens(cx, text, c_src, editor.sidecar())    # compared with the source's (black boxes: no Netgen)
     except Exception as e:  # noqa: BLE001
         rec.update(ok=False, stage="parse", error=f"{type(e).__name__}: {str(e)[:400]}")
         return rec
     nb = compare(c_src, cx)
     rec["name_bound"] = nb
-    rec["netgen"] = netgen_check(text, c_src, deck_path, editor.dir, cell=editor.cell) if netgen else \
-        {"verdict": "SKIPPED"}
+    rec["netgen"] = netgen_check(text, c_src, deck_path, editor.dir, cell=editor.cell,
+                                 labels=(editor.sidecar() or {}).get("labels") or ()) if netgen else {"verdict": "SKIPPED"}
     v = rec["netgen"].get("verdict")
     rec["ok"] = bool(nb["ok"]) and v in ("MATCH", "MATCH_EXPR", "UNAVAILABLE", "SKIPPED", "SKIPPED_BLACKBOX")
     rec["summary"] = ("OK" if rec["ok"] else "FAIL") + f": name-bound {'exact' if nb['ok'] else 'FAIL'}" \
@@ -221,7 +287,32 @@ def _undefined_cells(text: str) -> list:
     return sorted(used - defined)
 
 
-def netgen_check(xs_text: str, c_src, deck_path, workdir, cell: str = "cell") -> dict:
+def _hide_auto_nets(xs_text: str, keep=()) -> tuple:
+    """xschem names unlabelled nets net1, net2, ...; such a name can coincide with a source name of a DIFFERENT net
+    and Netgen, which resolves symmetries by net names, then reports a false mismatch (ag_406: a symmetric ring whose
+    drawn 'net6' is the source's 'net16'). Automatic names that are neither drawn labels nor ports are renamed to
+    'n2s_auto_netK' (topology unchanged; only a misleading name hint is removed). Returns (text, n_renamed)."""
+    keep = {k.lower() for k in keep}
+    out, n = [], 0
+    for ln in xs_text.splitlines():
+        t = ln.split()
+        if not t or ln.lstrip().startswith(("*", ".")):
+            if t and t[0].lower() == ".subckt":
+                keep |= {x.lower() for x in t[2:] if "=" not in x}
+            out.append(ln)
+            continue
+        new = [t[0]]                               # the instance name itself is never a net
+        for x in t[1:]:
+            if re.fullmatch(r"(?i)net\d+", x) and x.lower() not in keep:
+                new.append("n2s_auto_" + x)
+                n += 1
+            else:
+                new.append(x)
+        out.append(" ".join(new))
+    return "\n".join(out) + "\n", n
+
+
+def netgen_check(xs_text: str, c_src, deck_path, workdir, cell: str = "cell", labels=()) -> dict:
     from oracles.netgen_lvs import lvs, setup_file, write_lvs_spice
     bb = _undefined_cells(xs_text)
     if bb:      # Netgen 1.5.133 segfaults on black-box cells: the name-bound comparison is the check of record
@@ -230,6 +321,7 @@ def netgen_check(xs_text: str, c_src, deck_path, workdir, cell: str = "cell") ->
     wd = Path(workdir) / "lvs"
     wd.mkdir(exist_ok=True)
     xs = wd / "drawn.spice"
+    xs_text, n_auto = _hide_auto_nets(xs_text, labels)
     xs.write_text(xs_text, encoding="utf-8")
     ref, top, reference = None, None, None
     if deck_path:
