@@ -30,7 +30,7 @@ try:
     from n2s.engineer.loop import ARMS
     client = None
     a = ARMS[arm]
-    if a.start in ("model", "direct") or a.reviewer == "model":       # the direct-drawing arms need the model too
+    if a.needs_model:                       # model-started, direct-drawing and EEschematic arms, model reviewers
         from n2s.model import get_client
         client = get_client(model, cache_dir=cache, ledger=ledger, cache_mode=cache_mode)
     rec = run_design(deck, out, arm, client=client, cid=cid, log=lambda m: print(m, flush=True))
@@ -111,9 +111,12 @@ def main():
         lk.write_text(str(os.getpid()))
         deck = bench / p["pair_id"] / "input.sp"
         t0 = time.time()
+        # round 6b: the job's deadline, so an arm with its own time guard (eeschematic) stops calling the model and
+        # still checks and records its drawing before the timeout kills the job
+        jenv = dict(env, N2S_JOB_DEADLINE=str(round(t0 + a.timeout, 1)))
         try:
             r = subprocess.run([sys.executable, "-c", JOB, str(deck), str(out), arm, p["pair_id"], a.model, str(cache),
-                                str(ledger), a.cache_mode], capture_output=True, text=True, timeout=a.timeout, env=env,
+                                str(ledger), a.cache_mode], capture_output=True, text=True, timeout=a.timeout, env=jenv,
                                cwd=str(ROOT))
             log = r.stdout + r.stderr
         except subprocess.TimeoutExpired as e:

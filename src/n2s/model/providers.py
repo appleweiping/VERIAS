@@ -100,8 +100,12 @@ class ClaudeCodeClient(ModelClient):
             prompt = "\n\n".join(parts)
             if req.json_output:
                 prompt += "\n\nReturn your final answer as ONE JSON object (you may wrap it in ```json fences)."
+            # round 6b: the model opens the images one Read per turn (2 images took 3 turns), so a request with n
+            # images gets at least n + 2 turns (every Read, the answer, one spare): EEschematic's wiring calls carry
+            # up to 7 renders, which fill the profile's 8 turns with no spare; requests with <= 6 images are unchanged
+            turns = max(int(self.max_turns), len(imgs) + 2)
             cmd = [self.cli, "-p", "--model", self.model, "--output-format", "json",
-                   "--system-prompt", req.system, "--max-turns", str(self.max_turns),
+                   "--system-prompt", req.system, "--max-turns", str(turns),
                    # the model may read the files of THIS request only (its working directory: the images);
                    # benchmark references and everything else on the host are denied (round 6)
                    "--allowedTools", "Read(./**)",
