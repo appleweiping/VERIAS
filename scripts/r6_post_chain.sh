@@ -9,10 +9,12 @@ RUN=${RUN:-runs/r6_final}
 wait_for() { for p in "$@"; do while kill -0 "$p" 2>/dev/null; do sleep 30; done; done; }
 wait_for ${WAIT_PIDS:-}
 while pgrep -f "^python3 scripts/r6_run_bench.py --run $RUN " > /dev/null; do sleep 30; done
-python3 scripts/r6_run_bench.py --run $RUN --arms rules,elk,plan_loop,review,direct_loop,rules_fix,rules_x2 --split test --workers 3
+SOLO=$(cat refine-logs/round6/solo_cpu_rerun.txt)
+NONSOLO=$(python3 -c "import json,sys; s=set(sys.argv[1].strip().split(',')); print(','.join(p['pair_id'] for p in json.load(open('data/r6_bench/manifest.json'))['pairs'] if p['split']=='test' and p['pair_id'] not in s))" "$SOLO")
+python3 scripts/r6_run_bench.py --run $RUN --arms elk,plan_loop,review,direct_loop --split test --workers 3
+python3 scripts/r6_run_bench.py --run $RUN --arms rules,rules_fix,rules_x2 --ids "$NONSOLO" --workers 3
 SUB=$(cat refine-logs/round6/ablation_subset.txt)
 python3 scripts/r6_run_bench.py --run $RUN --arms plan_loop_noimg,plan_loop_norules,plan_loop_nobrief,plan_loop_tcl,direct --ids $SUB --workers 3
-SOLO=$(cat refine-logs/round6/solo_cpu_rerun.txt)
 python3 - "$RUN" "$SOLO" <<'PY'
 import shutil, sys
 from pathlib import Path
