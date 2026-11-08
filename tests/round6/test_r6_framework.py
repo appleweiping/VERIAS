@@ -446,3 +446,17 @@ def test_rules_draft_exports_its_ports_as_auto():
         assert '"auto"' in src and '"left"' not in src
         return
     assert set(p.ports.values()) == {"auto"}
+
+
+@pytest.mark.skipif(not HAS_XSCHEM, reason="xschem not installed")
+def test_hierarchical_ground_ports_keep_their_spelling(tmp_path):
+    """Found after the Netgen pin-table fix (non-overlapping clock generator): child cells with a port 'GND' were
+    netlisted as '.subckt NOR 0 ...' (cell symbol pins from canonical names); every cell must keep 'GND'."""
+    from n2s.engineer.design import run_design
+    deck = tmp_path / "gh.sp"
+    deck.write_text(".subckt INV GND VDD A Y\nM1 Y A GND GND nmos w=1u l=1u\nM2 Y A VDD VDD pmos w=2u l=1u\n"
+                    ".ends INV\n.subckt gh VDD GND IN OUT\nXI0 GND VDD IN n1 INV\nXI1 GND VDD n1 OUT INV\n.ends gh\n")
+    r = run_design(deck, tmp_path / "o", "rules", log=lambda *a: None)
+    assert r["electrical_ok"], r["cell_records"]
+    for cell, cr in r["cell_records"].items():
+        assert "Netgen MATCH vs original deck" in str(cr["lvs"]), (cell, cr["lvs"])

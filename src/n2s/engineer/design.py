@@ -81,6 +81,8 @@ def run_design(deck, out_dir, arm, client=None, cid: str | None = None, seed: in
         c_ref = deck if is_top else cdeck
         try:
             flat = load_item(c_ref)["circuit"] if is_top else _load_cell(cdeck, cell)
+            if not is_top:                              # the reference keeps the cell's interface as written
+                keep_port_spelling(flat, text, cell=cell)
         except Exception as e:  # noqa: BLE001
             log(f"[{cell}] cannot flatten the source cell: {e}")
             recs[cell] = {"error": str(e)}
@@ -92,6 +94,8 @@ def run_design(deck, out_dir, arm, client=None, cid: str | None = None, seed: in
         recs[cell] = rec
         ports = [p.name for p in (view.interface.ports if getattr(view, "interface", None) else [])] or list(view.ports)
         CELL_SYMBOLS[cell] = cell_symbol(cell, ports, view)
+        from ..xs.house import CELL_PORT_SPELLING
+        CELL_PORT_SPELLING[cell] = dict(getattr(view, "port_spelling", None) or {})
         from ..realize import CELL_NAMES_SIDE
         CELL_NAMES_SIDE.add(CELL_SYMBOLS[cell].name)
     top = recs.get(top_cell, {})

@@ -221,6 +221,9 @@ def _text_lines(inst) -> list:
     return [ln for ln in (inst.label or "").split("\n") if ln.strip()]
 
 
+CELL_PORT_SPELLING = {}     # cell -> {canonical port: source spelling} (n2s.engineer.design, children first)
+
+
 class HouseWriter:
     """Engine Schematic + source Circuit -> XDoc (house-style xschem objects)."""
 
@@ -274,9 +277,11 @@ class HouseWriter:
                 'K {type=subcircuit\nformat="@name @pinlist @symname"\ntemplate="name=x1"}'
             out = [XSCHEM_HEADER, "G {}", head, "V {}", "S {}", "E {}"]
             out += _prim_lines(sym.prims)
+            spell = CELL_PORT_SPELLING.get(cell, {})      # the child's interface as written ('GND', not '0')
             for r in order:
                 px, py = sym.pins[inv[r]]
-                out.append(f"B 5 {_n(px - 2.5)} {_n(py - 2.5)} {_n(px + 2.5)} {_n(py + 2.5)} {{name={r} dir=inout}}")
+                pn = N.emit_name(spell.get(r, r), "xschem")
+                out.append(f"B 5 {_n(px - 2.5)} {_n(py - 2.5)} {_n(px + 2.5)} {_n(py + 2.5)} {{name={pn} dir=inout}}")
                 lx = px + (4 if px <= 0 else -4 if px >= sym.w else 3)
                 al = 0 if px <= sym.w / 2 else 1
                 shown = (getattr(sym, "pin_labels", None) or {}).get(inv[r], inv[r])
