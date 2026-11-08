@@ -71,10 +71,13 @@ No test-set drawing was used to write them.
   - put single devices of the core (tail, common-mode device) on the center column (checked; parallel copies of one
     device, e.g. two tails, may stand mirrored about it).
   - Exception: a fully differential circuit whose two halves are drawn one above the other (switched-capacitor
-    filters: the + half above, the − half below the amplifier) mirrors them about **one horizontal axis** through
-    the amplifier: each device of the upper half has its partner in the same column, at the mirrored row, drawn
-    upside down (`up` swapped). Identical channels stacked as translated copies (every pair offset by the same
-    distance, e.g. two sample-and-hold channels) are consistent too.
+    filters) mirrors them about **one horizontal axis** through the amplifier: the half that drives the
+    amplifier's + input is above (the amplifier symbol has its + input and its − output on top, so the top
+    input-to-output path is the inverting one and each feedback capacitor stays in its own half), the other half
+    below; each device of the upper half has its partner in the same column, at the mirrored row, drawn upside
+    down (`up` swapped). Designers draw two identical channels stacked one above the other (e.g. two
+    sample-and-hold channels) the same way, mirrored about the horizontal axis between them (the upper capacitor
+    hangs above its node to an inverted ground); translated copies are accepted but are not the designers' form.
 - R3.3 Input-pair gates usually face OUTWARD, so the inputs enter from the two sides (ALIGN telescopic OTA, comparator,
   double-tail). Cascode and load pairs biased by one net face INWARD, so one short horizontal gate wire joins them on
   the axis.
