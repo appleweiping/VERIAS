@@ -19,6 +19,28 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 
+_CODE_VERSION = None
+
+
+def code_version() -> str:
+    """git HEAD of the framework plus a hash of uncommitted changes under src/ and probe/ (round 6b: every run record
+    says which code drew it; round 6 mixed engine versions between arms on 13 pairs)."""
+    global _CODE_VERSION
+    if _CODE_VERSION is None:
+        import hashlib
+        import subprocess
+        root = Path(__file__).resolve().parents[3]
+        try:
+            head = subprocess.run(["git", "rev-parse", "--short=12", "HEAD"], cwd=root, capture_output=True,
+                                  text=True, timeout=20).stdout.strip()
+            diff = subprocess.run(["git", "diff", "HEAD", "--", "src", "probe"], cwd=root, capture_output=True,
+                                  text=True, timeout=60).stdout
+            _CODE_VERSION = head + (f"+{hashlib.sha256(diff.encode()).hexdigest()[:10]}" if diff.strip() else "")
+        except Exception:  # noqa: BLE001 - not a git checkout
+            _CODE_VERSION = "unknown"
+    return _CODE_VERSION
+
+
 @dataclass
 class Version:
     idx: int
@@ -313,7 +335,7 @@ class Session:
         if fin.exists():
             shutil.rmtree(fin)
         fin.mkdir()
-        rec = {"cid": self.cid, "arm": self.arm, "deck": str(self.deck), "policy": policy,
+        rec = {"cid": self.cid, "arm": self.arm, "deck": str(self.deck), "policy": policy, "code_version": code_version(),
                "n_versions": len(self.versions), "versions": [x.summary() for x in self.versions],
                "events": self.events, "model_calls": self.model_calls,
                "wall_s": round(time.perf_counter() - self.t0, 2), **(extra or {})}

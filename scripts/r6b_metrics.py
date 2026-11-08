@@ -80,6 +80,9 @@ def rescore_job(pair_dir: Path, arm_dir: Path, deck: Path) -> dict:
         area += (m.get("area_per_device") or 0) * max(1, m.get("n_devices") or 0)
         ndev += m.get("n_devices") or 0
         cells_ok += 1
+    cv = sorted({json.loads((sd / "session.json").read_text(encoding="utf-8")).get("code_version") or "?"
+                 for _c, sd in sess if (sd / "session.json").exists()})
+    out["code_version"] = ",".join(cv)
     out.update(by_rule=dict(sorted(by_rule.items())), r7_kinds=dict(sorted(kinds.items())), port_edge_miss=edge,
                n_port_edge_miss=len(edge), fallback_cells=fallback, area_per_device=round(area / max(1, ndev)),
                checker=CHECKER_VERSION, rescored_cells=cells_ok)
@@ -152,6 +155,9 @@ def main():
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(json.dumps(r, default=str) for r in recs) + "\n", encoding="utf-8")
+    versions = sorted({r.get("code_version") for r in recs if r.get("code_version")})
+    if len(versions) > 1:
+        print(f"WARNING: the run mixes code versions: {versions}", flush=True)
     summ = summarize(recs)
     out.with_suffix(".summary.json").write_text(json.dumps(summ, indent=1), encoding="utf-8")
     for arm, gs in summ.items():
