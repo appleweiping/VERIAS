@@ -62,9 +62,15 @@ python scripts/r6_make_ppt.py --before runs/r6_main:rules --after runs/r6_main:p
   `runs/r6_dev` (plan_loop, first review prompt + house-score selection), `runs/r6_dev2` (6 pairs, frozen prompt +
   structure selection). Not committed (runs/ is gitignored); findings in §6.
 - FROZEN for the test evaluation: commit 1115606 (2026-11-08). `scripts/r6_final.sh` -> `runs/r6_final`
-  (test split, 96 pairs; arms rules, elk, plan_loop, plan, plan_loop_housesel, plan_loop_last, review,
-  direct_loop, rules_fix, rules_x2; ablations noimg / norules / nobrief / tcl / direct on the 31-pair stratified
-  subset `refine-logs/round6/ablation_subset.txt`). Running.
+  (test split, 96 pairs; arms rules, elk, plan_loop, review, direct_loop, rules_fix, rules_x2; plan,
+  plan_loop_housesel and plan_loop_last derived from plan_loop's versions by `scripts/r6_reselect.py`; ablations
+  noimg / norules / nobrief / tcl / direct on the 31-pair stratified subset `refine-logs/round6/ablation_subset.txt`).
+  Three electrical framework faults found during the test run and fixed by cause (§6: PDK passive models, cell text
+  on the output pin escape, cell model tokens + Netgen fallback); affected pairs re-run in every arm
+  (`requeue_testfix1.txt`, `requeue_testfix2.txt`). The chain is resumable; rules_fix/rules_x2 run in parallel with
+  the model arms (`/tmp/claude-0/r6/cpu_arms.sh`); the frozen dev-split run `runs/r6_dev_final` (rules, elk,
+  plan_loop) is queued after it. After the run: `scripts/r6_reverify.py` (final-code verdict of every delivered
+  drawing), `r6_evaluate.py --versions`, `r6_report.py`, `r6_make_tables.py`, `r6_make_ppt.py`, `r6_export.py`.
 - Not available in this environment: Weave (executing the cloned repository was not permitted), Virtuoso.
 
 ## 6. Log (newest last)
