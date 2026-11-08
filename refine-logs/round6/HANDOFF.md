@@ -147,3 +147,6 @@ python scripts/r6_make_ppt.py --before runs/r6_main:rules --after runs/r6_main:p
   cdb_pm_sc_dc_dc_converter_3_1 (plan_loop). Tests: `test_drawn_tokens_are_read_by_the_emitted_names`,
   `test_xschem_auto_net_names_do_not_mislead_netgen`, `test_mos_text_leaves_every_pin_escape_free` (each fails
   without its fix).
+- 2026-11-08: full suites (round 3 + 4 + 6) after the fixes: 1420 passed, 134 failed, 78 skipped; versus the
+  pre-round-6 code in the same container: no new failure, one fixed (PDK converter). The 134 remaining failures
+  are pre-existing and environmental (original server data / tools).
