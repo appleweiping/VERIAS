@@ -50,6 +50,10 @@ class ProbeConfig:
     label_port: str = "drop"          # round 4 'keep': a port net drawn by labels keeps one port terminal
     port_bar: bool = False            # round 4 (mentor): port terminals stay off gate bars (realize._bar_corridors)
     compact: bool = False             # round 6b: realize._compact_columns (columns sized by their own extents)
+    # round 6b port policy (n2s.config.Repr): False restores the round-6 placement for that part
+    port_edge_auto: bool = True
+    label_port_edge: bool = True
+    port_band_pitch: bool = True
     bend_cap: int = 2
     # LLM components (§3.2): read by the ANCHOR arm only
     llm_dir: str = "llm"              # L2: 'llm' | 'zsrc'

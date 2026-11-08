@@ -86,10 +86,23 @@ class Engine:
         if skills:
             it = apply_skills(it, self.ctx.c)
         b = budget if isinstance(budget, UniqueBudget) else UniqueBudget(**(budget or R3B_BUDGET))
-        row = run_designer_method(self.ctx, self.cfg, it, budget=b, tag="rules")
+        # round 6b: the search SELECTS the arrangement with the round-6 port placement (its designer objective - port
+        # sides, labels - was built on it; the dev-audit port policy moved its choice on comparators), and the chosen
+        # arrangement is then drawn with the current port policy, like every other arm
+        pol = ("port_edge_auto", "label_port_edge", "port_band_pitch")
+        cfg_search = replace(self.cfg, **{k: False for k in pol if hasattr(self.cfg, k)})
+        from n2s.realize import round6_text_geometry
+        with round6_text_geometry():
+            row = run_designer_method(self.ctx, cfg_search, it, budget=b, tag="rules")
         pool = row.pop("_pool")
         chosen = next(c for c in pool.cands if c.idx == row["selected_idx"])
         sch, pl = chosen.ev.sch, chosen.ev.pl
+        redrawn = None
+        if True:                            # the chosen arrangement drawn by the current engine
+            from probe.m3.drawing import draw
+            sch2, rung2, ok2, _ = draw(self.ctx, pl, frozenset(chosen.labels), cfg=self.cfg)
+            if ok2:                         # certified (possibly at a wider pitch: recorded)
+                sch, redrawn = sch2, rung2
         mirrored = False
         if mirror and self.cfg.direction:
             comp = compile_intent(self.ctx, it)
@@ -97,9 +110,11 @@ class Engine:
             if mirrored:
                 pl = _mirror_pl(pl)
         d = Draft(sch=sch, pl=pl, labels=frozenset(chosen.labels), port_sides=observed_port_sides(sch),
-                  verified=bool(chosen.m.get("verified")), rung=int(chosen.m.get("rung", 0)), source="rules",
+                  verified=bool(chosen.m.get("verified")) or redrawn is not None,
+                  rung=int(chosen.m.get("rung", 0)) if redrawn is None else int(redrawn), source="rules",
                   metrics={k: v for k, v in chosen.m.items() if isinstance(v, (int, float, str, bool, type(None)))},
                   info={"n_candidates": len(pool.cands), "selected_idx": chosen.idx, "mirrored": mirrored,
+                        "port_policy_redraw": redrawn,
                         "seconds": round(time.perf_counter() - t0, 2), "budget_status": row.get("budget_status"),
                         "intent": {"groups": it.groups, "pairs": it.pairs, "label_nets": it.label_nets}})
         d.info["pool"] = pool
@@ -161,7 +176,9 @@ class Engine:
         sides = {n: ("L" if s == "left" else "R") for n, s in plan.ports.items() if s in ("left", "right")}
         labels = frozenset(plan.labels)
         from n2s.config import profile
-        rep = {"label_port": "keep", "port_bar": True, "compact": bool(compact)}
+        rep = {"label_port": "keep", "port_bar": True, "compact": bool(compact),
+               **{k: False for k in ("port_edge_auto", "label_port_edge", "port_band_pitch")
+                  if getattr(self.cfg, k, True) is False}}
         ecfgs = [profile("r3").replace(containers="off", representation={**rep, "rail_glyph_first": True}),
                  profile("r3").replace(containers="off", representation=rep)]
         ecfg = ecfgs[1]

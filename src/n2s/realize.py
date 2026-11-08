@@ -53,6 +53,27 @@ DEVICE_FONT_PX = 12.0      # device text (drawio writer: fontSize=12)
 # the 2-unit stroke about 1 unit of white remained); about half the text height leaves ~5 units of white
 TEXT_GAP = 6
 TEXT_CLEAR = 3             # the router keeps this much white around text boxes (lattice blocking alone left 1 unit)
+_GEOM_R6 = False           # round6_text_geometry(): the round-6 text boxes (rule search selection, see the engine)
+
+
+class round6_text_geometry:
+    """Context: the round-6 text geometry (2-unit side gap, no router halo, one-line cell box beside the body, one-line
+    vertical boxes on the right). The rule baseline's search SELECTS its arrangement under it, so the drawing fixes
+    of round 6b do not move which arrangement the rule search picks; the chosen arrangement is then drawn with the
+    current geometry (Engine.rules_draft)."""
+    def __enter__(self):
+        global TEXT_GAP, TEXT_CLEAR, _GEOM_R6
+        from . import drawio as _dw
+        self._old = (TEXT_GAP, TEXT_CLEAR, _GEOM_R6, _dw.TEXT_GAP)
+        TEXT_GAP, TEXT_CLEAR, _GEOM_R6 = 2, 0, True
+        _dw.TEXT_GAP = 2
+        return self
+
+    def __exit__(self, *exc):
+        global TEXT_GAP, TEXT_CLEAR, _GEOM_R6
+        from . import drawio as _dw
+        TEXT_GAP, TEXT_CLEAR, _GEOM_R6, _dw.TEXT_GAP = self._old
+        return False
 BLOCK_FONT_PX = 11.0       # legend / directives / alias blocks (fontSize=11)
 BLOCK_PAD = 4              # px padding inside a text block
 BLOCK_GAP = 30             # px between the drawing and the text blocks (legend, directives, alias cells)
@@ -475,7 +496,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         _block_inst(inst, blocked)
         lb = _label_box(inst)
         if lb:
-            if cfg.profile == "r3":         # round 6b: a halo of TEXT_CLEAR, so no wire runs on the next lattice
+            if cfg.profile == "r3" and TEXT_CLEAR:  # round 6b: a halo of TEXT_CLEAR, so no wire runs on the next lattice
                 lb = (lb[0] - TEXT_CLEAR, lb[1] - TEXT_CLEAR, lb[2] + TEXT_CLEAR, lb[3] + TEXT_CLEAR)   # line, 1 unit away
             _block_box(lb, blocked, lattice=cfg.profile == "r3")
 
@@ -586,12 +607,18 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         bars = _bar_corridors(ts, blocked) if getattr(rep, "port_bar", False) else set()
         pinst = None
         others = {k_net(n) for n in label_nets}
-        if want not in ("L", "R") and getattr(rep, "port_edge_auto", True):
+        if want not in ("L", "R") and rep.port_edge_auto:
             # round 6b (dev audit: CLK/vbias/IB1 ports standing between columns or behind another net's trunk):
             # an 'auto' port goes to the outer edge on a side whose straight run from the outermost pin facing it
             # is clear; when no side is clear the pin stands at the edge (interface column) and the routed net
             # carries its name (bias bar named at its middle), as in the designers' drawings
             order = ["R", "L"] if cls == "out" else ["L", "R"]
+            xs_all = [c_[0] for c_ in blocked]
+            if xs_all:                      # the edge nearest the net first (a differential pair's outputs leave on
+                mid = (min(xs_all) + max(xs_all)) / 2       # their own half's side, R2.2); its class breaks ties
+                mx = sum(t.cell[0] for t in ts) / len(ts)
+                if abs(mx - mid) > 2:
+                    order = ["L", "R"] if mx < mid else ["R", "L"]
             for s_ in order:
                 cand = [t for t in ts if t.escape == s_]
                 if not cand:
@@ -617,7 +644,8 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         if want in ("L", "R"):                      # round 6: plan port side = at the outer edge of the drawing
             # round 6b: the outer contour within one row pitch (a port does not stand in the bay between two rows
             # of an outer column), unless another net must cross the straight run anyway (then the local contour)
-            band = 60 if _crossed(anchor, side, blocked, terms, k_net(net), others) else edge_band
+            band = 60 if (not rep.port_band_pitch or _crossed(anchor, side, blocked, terms, k_net(net), others)) \
+                else edge_band
             pinst = _place_port_edge(sch, anchor, net, side, blocked, avoid(net) | bars, sym=psym, band=band,
                                      span=_col_span(ts, anchor))
             if pinst is None:
@@ -677,16 +705,21 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             psym_ = LIB[PORT_DIR.get(port_dir.get(net), "port")]
             # round 6b (dev audit: a clock drawn as a port on one switch and as a label on its twin, the port inside
             # the drawing): every pin gets a label and the port pin stands alone at the edge, joined by name
-            if want not in ("L", "R"):
+            if want not in ("L", "R") and rep.label_port_edge:
                 side = "R" if cls == "out" else "L"
                 anchor = (min if side == "L" else max)(ts, key=lambda t: (t.cell[0], t.cell[1]))
-            pinst = _place_port_edge(sch, anchor, net, side, blocked, avoid(net), sym=psym_, band=10 ** 6)
+            pinst = None
+            if rep.label_port_edge:
+                pinst = _place_port_edge(sch, anchor, net, side, blocked, avoid(net), sym=psym_, band=10 ** 6)
+            elif want in ("L", "R"):        # round 6b (before the dev audit): the plan's edge, wired to one pin
+                pinst = _place_port_edge(sch, anchor, net, side, blocked, avoid(net), sym=psym_)
             if pinst is not None:
                 if port_dir.get(net):
                     pinst.attrs["n2s_dir"] = port_dir[net]
                 port_term = (None, pinst)
             else:                           # no room at the edge: the round-4 form (port wired to one pin)
-                sch.meta.setdefault("port_edge_failed", []).append(net)
+                if rep.label_port_edge or want in ("L", "R"):
+                    sch.meta.setdefault("port_edge_failed", []).append(net)
                 pinst = _place_port(sch, anchor, net, side, blocked, avoid(net), sym=psym_)
                 if pinst is not None:
                     if port_dir.get(net):
@@ -1132,19 +1165,24 @@ def _label_box(inst: Inst):
             # round 6b: mirrored with flipH like the multi-line box (the house writer draws the text of a flipped
             # instance on the left; the router had kept the right side free and ran wires through the text)
             g = TEXT_GAP
-            if inst.flipH:
+            if inst.flipH and not _GEOM_R6:
                 return (inst.x - g - 2 - tw, inst.y + 22, inst.x - g, inst.y + 38)
             return (inst.x + inst.sym.w + g, inst.y + 22, inst.x + inst.sym.w + g + 2 + tw, inst.y + 38)
+        if nm in CELL_NAMES_SIDE and _GEOM_R6:
+            if inst.flipH:
+                return (inst.x - 4 - tw, inst.y + 2, inst.x - 2, inst.y + 18)
+            return (inst.x + inst.sym.w + 2, inst.y + 2, inst.x + inst.sym.w + 4 + tw, inst.y + 18)
         if nm in CELL_NAMES_SIDE:
-            # round 6b: where the xschem house writer draws a cell / black-box instance's text - the instance name
-            # (size 0.26) over the cell name (0.2) at the outer top corner (house.HouseWriter.subckt, (w+4, -30) and
-            # (w+4, -16)); the round-6 box beside the body was never drawn in, so wires ran through 'OPAMP_SE'
+            # round 6b: the instance name (size 0.26) over the cell name (0.2) beside the body's upper part, where the
+            # xschem house writer draws them (house.CELL_TEXT_XY); round 6 reserved one line here while the writer
+            # drew both above the corner, so wires ran through 'OPAMP_SE'. Beside the body (not above the corner)
+            # keeps the channel above the symbol free for its top pins and the routes around it.
             cw, _ = _g3()
             cell = str(getattr(inst.sym, "cell", "") or "")
             tw2 = max(len(lines[0]) * cw * 0.26 * 48, len(cell) * cw * 0.2 * 48) + 2
             if inst.flipH:
-                return (inst.x - 4 - tw2, inst.y - 30, inst.x - 4, inst.y - 4)
-            return (inst.x + inst.sym.w + 4, inst.y - 30, inst.x + inst.sym.w + 4 + tw2, inst.y - 4)
+                return (inst.x - 4 - tw2, inst.y + 2, inst.x - 4, inst.y + 28)
+            return (inst.x + inst.sym.w + 4, inst.y + 2, inst.x + inst.sym.w + 4 + tw2, inst.y + 28)
         if nm.endswith(("_h", "_h_k", "_h_plus")) or nm.startswith(("sub_", "gbox_")):
             cx = inst.x + inst.sym.w / 2            # round 6b: TEXT_GAP above the plates / body (was 2)
             return (cx - tw / 2, inst.y - 14 - TEXT_GAP, cx + tw / 2, inst.y - TEXT_GAP)
