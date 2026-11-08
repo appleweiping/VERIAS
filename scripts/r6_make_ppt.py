@@ -198,6 +198,7 @@ def main():
     ap.add_argument("--ids", default="")
     ap.add_argument("--title", default="Netlist to schematic - round 6 review deck")
     ap.add_argument("--summary", default="", help="results/r6/summary.json (r6_make_tables): summary slides")
+    ap.add_argument("--audit", default="", help="results/r6/visual_audit.json: per-pair notes under the drawings")
     a = ap.parse_args()
     bench = Path(a.bench)
     man = json.loads((bench / "manifest.json").read_text())
@@ -230,6 +231,9 @@ def main():
              "pairs, port sides, label nets).", Inches(0.6), Inches(3.4), Inches(12), Inches(2), 14)
     tmp = Path(a.out).parent / "_ppt_tmp"
     tmp.mkdir(parents=True, exist_ok=True)
+    audit = {}
+    if a.audit and Path(a.audit).exists():
+        audit = {q["pair"]: q for q in json.loads(Path(a.audit).read_text()).get("pairs", [])}
     if a.summary and Path(a.summary).exists():
         _summary_slides(prs, blank, json.loads(Path(a.summary).read_text()))
     # failure / regression cases first, so averages cannot hide them
@@ -265,6 +269,15 @@ def main():
         txt, size = _netlist_text(bench / pid / "input.sp")
         cw = Emu(int((W - Inches(0.4)) / 4))
         y0, ph = Inches(0.75), H - Inches(1.0)
+        note = audit.get(pid)
+        if note:                        # visual audit: what improved, what still differs (confirmed claims only)
+            ph = ph - Inches(0.85)
+            imp = "; ".join(note.get("improvements", [])[:2])
+            rem = "; ".join((note.get("defects_after", []) + note.get("deviations_from_official", []))[:3])
+            _text(s, f"Visual audit: AFTER vs BEFORE = {note['after_vs_before']}"
+                     f"{'' if note.get('after_acceptable') else ' (not yet acceptable without rework)'}.\n"
+                     f"Improved: {imp[:330]}\nStill open: {rem[:330]}", Inches(0.2) + cw, H - Inches(1.05), cw * 3,
+                  Inches(0.95), 7, color=(40, 40, 120))
         _text(s, "Netlist (generation input)", Inches(0.2), Inches(0.42), cw, Inches(0.3), 10, True)
         _text(s, txt, Inches(0.2), y0, cw, ph, size, mono=True)
         for k, (lab, img, rr) in enumerate((("BEFORE: rule engine", before, rb), ("AFTER: Claude + framework", after, ra),
@@ -287,9 +300,16 @@ def main():
                 _text(s2, kp.parent.parent.name, Inches(0.2) + ww * k, Inches(0.45), ww, Inches(0.3), 10, True)
                 _pic(s2, kp, Inches(0.2) + ww * k, Inches(0.8), ww - Inches(0.1), H - Inches(1.0))
         und = _understanding(Path(arun), pid, aarm)
-        if und:
+        if und and not note:            # with an audit note, the reading goes into the notes pane (below)
             _text(s, "Claude's reading: " + und, Inches(0.2) + cw * 2, H - Inches(1.25), cw * 2, Inches(0.9), 7,
                   color=(60, 60, 60))
+        notes = s.notes_slide.notes_text_frame          # full text for the presenter view
+        notes.text = "\n".join(x for x in (
+            f"Claude's reading: {und}" if und else "",
+            ("Visual audit improvements: " + "; ".join(note.get("improvements", []))) if note else "",
+            ("Regressions: " + "; ".join(note.get("regressions", []))) if note else "",
+            ("Defects in AFTER: " + "; ".join(note.get("defects_after", []))) if note else "",
+            ("Deviations from official: " + "; ".join(note.get("deviations_from_official", []))) if note else "") if x)
         if p.get("complexity") in ("medium", "complex"):
             s4 = prs.slides.add_slide(blank)
             _text(s4, f"{pid}: BEFORE | AFTER | OFFICIAL at full height", Inches(0.2), Inches(0.05), Inches(13),

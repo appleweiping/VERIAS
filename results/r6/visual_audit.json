@@ -1,0 +1,2739 @@
+{
+ "method": "Claude agents viewed BEFORE (rules), AFTER (plan_loop) and OFFICIAL drawings per test pair (10 batches); a second agent re-examined every regression / defect / 'worse' claim (claims it could not confirm are removed here and listed per pair).",
+ "n_pairs": 91,
+ "recheck_claims": 531,
+ "recheck_held": 508,
+ "pairs": [
+  {
+   "pair": "cdb_lfa_cascode_current_mirror_ota",
+   "circuit_reading": "Single-ended cascode current-mirror OTA. NMOS input pair m17/m15 has its tail m16 mirrored from diode m14 (net17). The PMOS cascode loads m21/m26 and m19/m27 (gates tied at net16 and net27) are mirrored by m20/m22 and m18/m23. These feed the NMOS cascode mirror m24/m11 (vbiasnd) into m25/m10 (voutp). Two diode stacks, m1pup/m1pdown and m1nup/m1ndown, generate vbiasp and vbiasn.",
+   "after_vs_before": "better",
+   "improvements": [
+    "Column order now follows the official drawing from left to right: m20/m22/m24/m11, then m21/m26/m17, then m19/m27/m15, then m18/m23/m25/m10. In BEFORE the m20 branch sat right of the m18 branch, and the m1pup/m1pdown bias stack sat between the two input halves.",
+    "The mirror pairs m20|m21 and m19|m18 face each other with short gate lines. BEFORE ran net16 in a wire about 1500 px long across the top of the sheet, from m21 to m20.",
+    "The net16 and net27 cascode-gate ties (m26 drain to the m20/m21 gates, m27 drain to the m19/m18 gates) are drawn locally, as in the official drawing.",
+    "voutp is now on the right edge, vinn on the left edge and vinp on the right edge. In BEFORE, voutp, vinp and vbiasn were ports inside the drawing.",
+    "The bias generators are moved out of the signal core."
+   ],
+   "regressions": [
+    "The vbiasp port is drawn inside a closed rectangular wire loop next to m1pdown, and the 'vbiasp' port text overlaps the 'm1pdown' instance name.",
+    "The gate labels 'vbiasp' on m22 and m27 and 'vbiasn' on m24 are printed over the device symbols, covering the source arrows.",
+    "The vinn wire runs about 800 px from the left edge and crosses the m22/m24 column (net06/vbiasnd).",
+    "The vinp wire crosses the net034 wire between m25 and m10."
+   ],
+   "deviations_from_official": [
+    "The official drawing places the bias stacks M1nup/M1ndown and M1pup/M1pdown as separate stacks at the bottom of the sheet. AFTER puts them in a column at the far left.",
+    "The official drawing uses short local Vinn/Vinp labels at the M17/M15 gates instead of edge ports with long wires.",
+    "The official drawing runs vbiasn and vbiasnd as two straight horizontal wires from M24/M11 across to M25/M10. AFTER uses labels for vbiasn and a long detour below the ground symbols for vbiasnd."
+   ],
+   "defects_after": [
+    "The 'vbiasp' port text overlaps the 'm1pdown' instance name, and the port sits inside a wire loop.",
+    "The labels 'vbiasp' (m22, m27) and 'vbiasn' (m24) overlap the transistor symbols.",
+    "Unmarked crossings: vinn crosses the net06/vbiasnd column, and vinp crosses the net034 wire.",
+    "The vbiasnd wire detours below the m14/m16 ground symbols and passes right next to the m14 parameter text.",
+    "The area around m1pup at the top left is empty."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [
+    "2. regression: gate labels 'vbiasp' (m22, m27) and 'vbiasn' (m24) printed over symbols, covering the source arrows",
+    "9. defect: area around m1pup at top left is empty"
+   ],
+   "dataset": "align",
+   "category": "amplifier",
+   "complexity": "medium"
+  },
+  {
+   "pair": "cdb_lfa_current_mirror_ota",
+   "circuit_reading": "Current-mirror OTA. NMOS pair m17/m15 has its tail m16 mirrored from diode m14 (id). PMOS diode loads m21 (net16) and m19 (net27) are mirrored by the stacked PMOS m20/m20s and m18/m18s. The m20 branch drives the NMOS mirror m11 (diode, vbiasnd) into m10, which forms voutp together with the m18 branch.",
+   "after_vs_before": "mixed",
+   "improvements": [
+    "The 'net16' label is no longer overlapped by the m21 gate stub, as it was in BEFORE.",
+    "The vinn and vinp wires no longer weave through the net16 and net27 diode ties. In BEFORE, vinn crossed the m20s-to-net16 strap and vinp crossed the m18s strap.",
+    "Inputs are on the drawing edges (vinn left, vinp right) and voutp is on the right edge.",
+    "The m20s and m18s gate ties are clean vertical straps to the net16 and net27 gate lines."
+   ],
+   "regressions": [
+    "The vinn wire now crosses the m20s-to-m11 (vbiasnd) column, and the vinp wire crosses the m18s-to-m10 (voutp) column. Both crossings are long and unmarked.",
+    "The canvas is about 55% wider, with a large empty area between the top mirrors and the input pair (m17/m15 sit far below m21/m19)."
+   ],
+   "deviations_from_official": [
+    "The official drawing labels Vinn/Vinp locally at the M17/M15 gates instead of running wires from edge ports.",
+    "The official drawing joins the M11 and M10 gates (vbiasnd) with a horizontal wire above the grounds. AFTER detours below the ground symbols.",
+    "The official drawing is vertically compact. AFTER stretches the m21-to-m17 and m19-to-m15 columns."
+   ],
+   "defects_after": [
+    "Two unmarked crossings: vinn crosses the vbiasnd column, and vinp crosses the voutp column.",
+    "There is a large empty area in the middle of the drawing.",
+    "The vbiasnd return wire runs below the ground symbols.",
+    "voutp leaves the node through a small jog."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [
+    "10. regression: vinn crosses the m20s-to-m11 (vbiasnd) column, vinp crosses the m18s-to-m10 (voutp) column; long, unmarked"
+   ],
+   "dataset": "align",
+   "category": "amplifier",
+   "complexity": "medium"
+  },
+  {
+   "pair": "cdb_lfa_five_transistor_ota",
+   "circuit_reading": "5-transistor OTA. NMOS pair Mxn0/Mxn1 has its tail Mxn2 mirrored from diode Mxn3 (id_ota). The PMOS mirror load Mxp0 (diode, net19) and Mxp1 drives vout_ota. vss_ota is an explicit port, and the bulks of the input pair tie to it.",
+   "after_vs_before": "mixed",
+   "improvements": [
+    "id_ota moved from inside the drawing (on the Mxn3\u2013Mxn2 gate line, between the two devices) to the left edge, where it feeds the Mxn3 drain. This matches the official current source into M1.",
+    "vinp_ota is now at the left edge.",
+    "The vss_ota wire no longer runs along the top of the 'Mxn3' label, and the bulk vertical no longer cuts through the 'net017' text, as both did in BEFORE."
+   ],
+   "regressions": [
+    "The vss_ota port moved from the lower left, near Mxn3, to the right edge next to vinn_ota and vout_ota. A supply now sits among the signal ports, with a long wire back to the bulk node.",
+    "vout_ota now leaves through a jog, and the canvas is wider."
+   ],
+   "deviations_from_official": [
+    "The official drawing shows no bulk wires and uses a ground symbol. AFTER draws the Mxn0/Mxn1 bulk tie as a horizontal wire through the pair at gate height, which reads like a gate connection.",
+    "The official drawing has local input labels and no vss port on the signal side."
+   ],
+   "defects_after": [
+    "The bulk wire between Mxn0 and Mxn1 runs through the pair at gate height.",
+    "The bulk vertical crosses the net017 wire without a junction mark.",
+    "The net017 wire runs across the top of its own 'net017' label.",
+    "The vss_ota port is placed on the right among the signal ports.",
+    "The vout_ota port is offset by a jog."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "align",
+   "category": "amplifier",
+   "complexity": "simple"
+  },
+  {
+   "pair": "cdb_lfa_five_transistor_ota_stacked_single_ended",
+   "circuit_reading": "5-transistor OTA with every device split into a two-transistor series stack. The NMOS input stacks are m0/m0s and m3/m3s. The PMOS mirror stacks are m1/m1s (diode, net8) and m2/m2s. The tail stack m4/m4s is mirrored from the diode stack m5/m5s, which is fed by i5 (10u from vdd). c1 (175f) loads vout.",
+   "after_vs_before": "better",
+   "improvements": [
+    "c1 now sits beside the output node, with vout just after it on the right edge. BEFORE routed vout down the right edge and back in a loop of about 1300 px to c1 at the bottom.",
+    "The net17 input moved from inside the drawing to the left edge.",
+    "There are no detour loops and no crossings."
+   ],
+   "regressions": [
+    "i5 moved down to the middle left with its own vdd symbol, leaving the top-left quadrant empty.",
+    "The inputs now sit at different heights: net17 on m0 (top of the stack) and net15 on m3s (bottom of the stack). In BEFORE both were at the top-device level.",
+    "The net17 wire is about 700 px long."
+   ],
+   "deviations_from_official": [
+    "In the official drawing the current source hangs from the top vdd rail at the far left.",
+    "The official drawing places both input labels symmetrically, at the lower device of each stack (M0s/M3s).",
+    "The official drawing ties the cascode gates locally, and AFTER does the same, so this matches."
+   ],
+   "defects_after": [
+    "Large empty area at the top left.",
+    "Asymmetric input heights (net17 versus net15).",
+    "Long net17 wire.",
+    "Small jog on the vout port wire."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "align",
+   "category": "amplifier",
+   "complexity": "medium"
+  },
+  {
+   "pair": "cdb_lfa_five_transistor_ota_v2",
+   "circuit_reading": "5-transistor OTA. NMOS pair m0/m3 has a PMOS mirror load m1 (diode, net8) and m2. The tail m4 is mirrored from diode m5, which is fed by i5 (10u). c1 (175f) loads vout.",
+   "after_vs_before": "better",
+   "improvements": [
+    "The c1 wire no longer loops around m3's source or crosses the net10 wire. In BEFORE it did both, and c1 sat directly under m3, so it read as if it were in series with m3.",
+    "c1 is now to the right of the output node, as in the official drawing, and vout is on the right edge.",
+    "net17 is now on the left edge."
+   ],
+   "regressions": [
+    "The tail net10 is drawn as a horizontal wire just under the pair, then a long vertical drop (about 480 px) from m0's source down to m4. This makes the tail asymmetric.",
+    "i5 moved down with its own vdd symbol, leaving large empty areas at the top left and bottom right.",
+    "The net17 wire is long."
+   ],
+   "deviations_from_official": [
+    "In the official drawing the current source hangs from the top vdd rail.",
+    "In the official drawing the tail transistor sits directly under the pair junction with a short wire.",
+    "The official drawing uses local input labels."
+   ],
+   "defects_after": [
+    "Empty areas at the top left and bottom right.",
+    "Long vertical tail wire on the m0 side.",
+    "Jog on the vout port wire."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [
+    "30. regression: tail net10 horizontal under pair then ~480 px drop from m0 source to m4, making tail asymmetric"
+   ],
+   "dataset": "align",
+   "category": "amplifier",
+   "complexity": "simple"
+  },
+  {
+   "pair": "cdb_lfa_telescopic_ota_stacked_single_ended",
+   "circuit_reading": "Telescopic-cascode single-ended OTA with every device stacked. The core is: input pair m0/m0s and m3/m3s; tail m4/m4s; NMOS cascodes m9/m9s and m8/m8s on vbiasn; PMOS cascodes m6/m6s and m7/m7s on vbiasp; PMOS mirror m1/m1s and m2/m2s gated by vpgate. The bias network is the d1-gated sinks (m5/m5s, m12/m12s, m15/m15s), the PMOS diode stack m14s/m14/m13s/m13 for vbiasp, and the m16/m17 mirror with the m10/m10s/m11/m11s diode stack for vbiasn.",
+   "after_vs_before": "better",
+   "improvements": [
+    "The OTA core is now one compact symmetric block. From top to bottom: m1s/m1|m2s/m2, m6s/m6|m7s/m7, m9/m9s|m8/m8s, m0/m0s|m3/m3s, with m4/m4s centred under net10. BEFORE separated the PMOS and NMOS halves by roughly 1500 px and stranded the m10/m11 stack at the far right.",
+    "vout is on the right edge, and the vpgate tie is local.",
+    "The m16s/m16 and m17s/m17 mirror sits at the top, as in the official drawing.",
+    "Drawing height drops from 4786 px to 3446 px.",
+    "The d1 and vbiasp distribution uses labels instead of the many long cross-sheet wires and crossings in BEFORE."
+   ],
+   "regressions": [
+    "The diode connections of m5 (drain and gate both labelled d1) and m13 (drain and gate both labelled vbiasp) are shown only through labels, with no drawn strap.",
+    "The bias stacks m12/m12s and m5/m5s float as isolated islands, connected only by labels.",
+    "The 'vbiasp' gate labels on m6s and m6 and the 'vbiasn' label at the m11 gate overlap the device symbols."
+   ],
+   "deviations_from_official": [
+    "The official drawing puts all the d1-gated sinks (M5/M5s, M12/M12s, M15/M15s, M4/M4s) in one bottom row on a shared gate line, with the current source feeding M5. AFTER scatters them: m5 at bottom left, m12 at middle left, m15 under m16, and m4 under the core.",
+    "The official drawing places the m10/m10s/m11/m11s vbiasn stack between the M9 and M8 cascode columns. AFTER puts it in a separate column left of the core.",
+    "The official drawing has both input labels at the lower device of each stack. AFTER puts vinp at m0 (top) with a wire of about 1500 px from the left edge, and vinn at m3s (bottom)."
+   ],
+   "defects_after": [
+    "Text overlaps: 'vbiasp' over the m6s and m6 symbols, and 'vbiasn' over the m11 symbol.",
+    "The vinp wire crosses the m11s-to-net10 vertical without a junction mark.",
+    "The input heights are asymmetric.",
+    "Dangling 'vbiasp' label stubs on the m13 and m12 drains.",
+    "Large empty areas at the bottom left and in the middle left."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "align",
+   "category": "amplifier",
+   "complexity": "complex"
+  },
+  {
+   "pair": "cdb_tb_single_ended_ota_testbench_2s_ota",
+   "circuit_reading": "Two-stage Miller OTA. NMOS pair m0/m1 (bulks tied to net4) has a PMOS mirror load m2 (diode, net1) and m3, and its tail m5 is mirrored from diode m4 (ibias). The second stage is the PMOS common-source m7 (gate net3) with the sink m6. Miller compensation is c0 in series with r0, from net3 to vout.",
+   "after_vs_before": "better",
+   "improvements": [
+    "c0 and r0 now form one horizontal series branch from the net3 node to the vout column, as in the official drawing (Cc then Rc). BEFORE had c0 and r0 in a folded loop with collinear wire segments on one vertical, the c0 name printed on the m7 drain wire, and value labels far from their symbols.",
+    "The output stage, m7 over m6, is stacked at the right with vout on the right edge.",
+    "The vp port is no longer jammed against the RC wire.",
+    "ibias is at the left edge on the m4 drain, and the m4/m5 bias sits at the bottom left, as in the official drawing."
+   ],
+   "regressions": [
+    "The m0 and m1 bulk ties are merged into one horizontal wire through the pair at gate height, where BEFORE drew a separate loop for each device. The merged wire reads like a gate connection.",
+    "The m5-to-m6 gate wire detours down below m5's ground and back up.",
+    "The canvas is very wide (3080x1200), with an empty band between the RC branch and m6."
+   ],
+   "deviations_from_official": [
+    "The official drawing runs the m4/m5 gate line straight to m6 under the pair, with a hop.",
+    "The official drawing ties bulks locally on each device.",
+    "The official drawing uses local Vn/Vp labels."
+   ],
+   "defects_after": [
+    "Bulk wire through the input pair at gate height.",
+    "Detour loop on the m6 gate wire.",
+    "Escaped value text '\\{c0\\}' and '\\{r0\\}' (also present in BEFORE).",
+    "Jog on the vout port wire.",
+    "Large white space."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "align",
+   "category": "amplifier",
+   "complexity": "medium"
+  },
+  {
+   "pair": "cdb_tb_single_ended_ota_testbench_5t_ota",
+   "circuit_reading": "5-transistor OTA. NMOS pair m0/m2 (bulks tied to net2) has a PMOS mirror m1 (diode, net3) and m3. The tail m4 is mirrored from diode m5 (ibias). vout is at the m3/m2 drain.",
+   "after_vs_before": "better",
+   "improvements": [
+    "The vout port moved from inside the drawing (left of the m3 drain, between the columns) to the right edge.",
+    "The ibias port moved from inside the drawing to the left edge on the m5 drain, as in the official drawing.",
+    "The tail net2 is now one horizontal wire joining the m0 and m2 sources to a centred m4. BEFORE used two levels with extra jogs."
+   ],
+   "regressions": [
+    "The m0 and m2 bulk ties are merged into one horizontal wire between the pair at gate height, where BEFORE drew a separate loop for each device.",
+    "The canvas is wider, and vout leaves through a jog."
+   ],
+   "deviations_from_official": [
+    "The official drawing ties bulks locally on each device. Otherwise the arrangement matches: m1/m3 on top, m0/m2 with gates facing outward, m5/m4 at the bottom, Ibias at the top left, Vout at the right."
+   ],
+   "defects_after": [
+    "Bulk wire through the pair at gate height.",
+    "Small jog on the vout wire.",
+    "Some empty space."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "align",
+   "category": "amplifier",
+   "complexity": "simple"
+  },
+  {
+   "pair": "cdb_tb_single_ended_ota_testbench_cascode_ota",
+   "circuit_reading": "Telescopic cascode OTA. NMOS pair m1/m2 (bulks tied to net10) has its tail m9 mirrored from m10 (ibias). The NMOS cascodes m3/m4 sit on vb2 with bulk tied to source. The PMOS cascode mirror is m7 with m5 (diodes on net2 and net6) and m8 with m6. vout is at m6/m4.",
+   "after_vs_before": "better",
+   "improvements": [
+    "m5 is now wired to m3 and to the m6 gate through a drawn net6 gate line, replacing BEFORE's four 'net6' labels, which split the left branch into two disconnected pieces.",
+    "m3 and m4 are now mirrored on a shared vb2 gate line. In BEFORE both gates faced right, with vb2 drawn as a port on one device and a label on the other.",
+    "vout leaves the m6/m4 node to the right edge. In BEFORE, the vout port sat inside a box-shaped wire loop next to m6.",
+    "The 'net6' label that overlapped the m6 symbol is gone.",
+    "ibias is at the left edge, and the layout now matches the official m7/m5/m3/m1 and m8/m6/m4/m2 columns."
+   ],
+   "regressions": [
+    "The m1 and m2 bulk ties are merged into one horizontal wire between the pair at gate height, where BEFORE drew a loop per device.",
+    "The vb2 port now sits inside the drawing, between the two columns."
+   ],
+   "deviations_from_official": [
+    "In the official drawing Vb2 enters from the left edge.",
+    "The official drawing ties bulks locally on each device. Otherwise the arrangement is nearly identical."
+   ],
+   "defects_after": [
+    "vb2 port inside the drawing.",
+    "Bulk wire through the input pair at gate height.",
+    "Small jog on the vout wire."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [
+    "58. regression: vb2 port now sits inside the drawing between the two columns"
+   ],
+   "dataset": "align",
+   "category": "amplifier",
+   "complexity": "medium"
+  },
+  {
+   "pair": "cdb_tb_single_ended_ota_testbench_cm_ota",
+   "circuit_reading": "Symmetric current-mirror OTA. NMOS pair m0/m1 (bulks tied to net4) has its tail m2 mirrored from m3 (ibias). The PMOS diode loads m4 (net1) and m8 (net3) are mirrored to m5 and m7. The NMOS mirror m10 (diode, net2) and m6 turns m5's current around. vout is at m7/m6.",
+   "after_vs_before": "better",
+   "improvements": [
+    "The top row m5|m4|m8|m7, with m10 under m5 and m6 under m7, matches the official arrangement exactly. BEFORE stacked the whole output stage below the input stage and routed net1 and net3 around the left and right edges in wires of about 1000 px.",
+    "vout is on the right edge between m7 and m6, and the m10-to-m6 gate line is direct.",
+    "vdd symbols appear only on the top row; BEFORE placed vdd symbols mid-drawing for m5 and m7.",
+    "The 'vp' text is no longer cut by a wire, as it was in BEFORE."
+   ],
+   "regressions": [
+    "The 'net1' label overlaps the m4 gate stub.",
+    "The vp input wire crosses the m7-to-m6 output column.",
+    "net2, from the m5 drain to the m10 drain, detours to the far left past the vn and ibias ports, so those ports are no longer at the outer edge."
+   ],
+   "deviations_from_official": [
+    "The official drawing uses local Vn/Vp labels and a straight vertical from the m5 drain to m10.",
+    "Like the official drawing, AFTER places the m3/m2 bias under the pair."
+   ],
+   "defects_after": [
+    "The 'net1' text overlaps the m4 gate.",
+    "Unmarked crossing of the vp wire with the vout column.",
+    "The net2 detour runs outside the input ports.",
+    "Empty space at the bottom middle and right."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [
+    "64. regression: net2 (m5 drain to m10 drain) detours far left past vn/ibias, so those ports are no longer at the outer edge"
+   ],
+   "dataset": "align",
+   "category": "amplifier",
+   "complexity": "medium"
+  },
+  {
+   "pair": "cdb_tb_single_ended_ota_testbench_lv_cas_ota",
+   "circuit_reading": "Single-ended OTA: NMOS input pair m1/m2 (vn/vp) with tail m7 mirrored from diode m8 (ibias), and a PMOS low-voltage cascode mirror load m5/m6 (gates on net2) with cascodes m3/m4 on vb2; output vout at the m2/m4 drain.",
+   "after_vs_before": "better",
+   "improvements": [
+    "m3 now faces the same way as m5, with its gate toward m4. m3 and m4 share one vb2 gate bar with a single vb2 port between them, which matches the official arrangement. BEFORE had m3 mirrored, with a vb2 net label on its gate stub and a separate vb2 port on m4.",
+    "vout leaves on the right edge at the m2/m4 drain. In BEFORE the vout port sat inside the drawing, between the two columns.",
+    "ibias enters from the left edge. In BEFORE the ibias port was inside the drawing, between m8 and m7.",
+    "vn and vp are at the far left and far right edges, so the input pair reads as a mirrored pair with inputs outside."
+   ],
+   "regressions": [
+    "The net2 tie (m3 drain up to the m5/m6 gate bar, the vertical at x~888) now crosses the vb2 bar, a plain crossing with no hop. The official figure has the same crossing, drawn with a hop.",
+    "A small jog in the ibias wire next to m8, and staircase tail wiring (two close parallel horizontals at y~1180/1200 under m7)."
+   ],
+   "deviations_from_official": [
+    "Official has one Vdd rail joining m5/m6 and one Vss rail under m7/m8. AFTER uses a separate vdd/vss symbol for each device.",
+    "Official places the vb2 port above the m3/m4 gate bar at top centre and Vout at the mid-height right of the m2 drain. AFTER puts vb2 to the left on the bar and vout lower, with a jog.",
+    "The official body ties are short local stubs. AFTER draws the m1/m2 body (net5) as a long wire between the two devices."
+   ],
+   "defects_after": [
+    "The m1-to-m2 body wire (net5) runs at exactly the gate height (y~920), from the m1 channel to the m2 channel. Together with the vn and vp gate wires it reads as one straight line from vn to vp through both transistors. The net5 label sits on this line.",
+    "A large empty area in the middle between the two branches (x 900-1300, y 250-850).",
+    "A needless jog in the vout wire (y 820 to 860) and in the ibias wire."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [
+    "2. regression: small jog in the ibias wire next to m8, and staircase tail wiring (y~1180/1200 under m7)"
+   ],
+   "dataset": "align",
+   "category": "amplifier",
+   "complexity": "simple"
+  },
+  {
+   "pair": "cdb_wl_adder",
+   "circuit_reading": "Inverter-type adder/amplifier: a stack of MP1-MP0-MN0-MN1 from vps to vgnd. The PMOS gates (n3) are AC-coupled from vin via C1 and biased from vbp via R1. The NMOS gates (n1) are coupled via C0 and biased from vbn via R0. R2 is a load from vps to vout.",
+   "after_vs_before": "better",
+   "improvements": [
+    "All four stacked devices now have their gates facing left toward the input network, like the official figure. In BEFORE MN1 was mirrored, with its n1 gate wire looping under the stack (the vbn-R0 node goes down to y~1600 and back up on the right).",
+    "R1 sits at MP1 height at the top and R0 at MN1 height at the bottom. C1 and C0 are at MP0 and MN0 heights, and vin feeds both caps from the left, which is close to the official placement.",
+    "vout leaves on the right at the MP0/MN0 drain height. In BEFORE vout was a port at the top right, reached through a loop around R2.",
+    "The vps port is at the top of the stack. In BEFORE it was a port on the left side, wired across to R2."
+   ],
+   "regressions": [
+    "R2's top terminal is fed from the MP0/MP1 body-tie wire (the vertical at x~997), so the load resistor appears to hang from the PMOS bulk loop instead of from vps. In BEFORE, R2 hung directly from the vps node."
+   ],
+   "deviations_from_official": [
+    "Official draws R1 vertically above n3, with the vb_pfet port at the very top, and R0 vertically below n1, with vb_nfet at the bottom. AFTER draws R1/R0 horizontally, with vbp/vbn ports on the left edge.",
+    "Official draws R2 from the vps rail straight down to vout on the right, with no body wiring. The official figure also shows a capacitor on vout that is not in this netlist."
+   ],
+   "defects_after": [
+    "Long horizontal bias wires (vbp-R1-n3, vbn-R0-n1) leave the left half of the sheet mostly empty.",
+    "R2 is supplied through the bulk wire instead of the vps node.",
+    "A small needless jog in the vout wire just before the port."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "align",
+   "category": "amplifier",
+   "complexity": "medium"
+  },
+  {
+   "pair": "cdb_wl_linear_equalizer_2_switches",
+   "circuit_reading": "Differential CTLE: resistive loads R1/R0 from vps, stacked input devices MN00/MN01 (vin1) and MN02/MN03 (vin2), and cascoded mirror tails MN04/05 and MN06/07 biased from diode reference MN08/MN09 (vmirror). Two switchable degeneration branches between n2 and n3: Rs1-MN10(s0)-Rs2 and Cs1-MN11(s1)-Cs2.",
+   "after_vs_before": "better",
+   "improvements": [
+    "The devices are now grouped like the official figure: two mirrored half-stacks (load, input pair, tail; left column MN00/01/04/05 and R1, right column MN02/03/06/07 and R0), the reference MN08/MN09 at the bottom left, and the degeneration network as two horizontal rows (Rs1-MN10-Rs2, Cs1-MN11-Cs2) between the halves. BEFORE was an unstructured grid, with MN11 at the top, R1/R0 beside MN00 and Cs1 at the bottom right.",
+    "MN10/MN11 use a switch glyph, so their role is readable.",
+    "The input gates face outward, with vin1 on the left and vin2 on the right."
+   ],
+   "regressions": [
+    "The canvas is much wider (5432x2452 against 2264x2912). When fitted to a slide the devices and text become very small, and most of the area is empty."
+   ],
+   "deviations_from_official": [
+    "Official draws everything with real wires: a vps rail across the top, vgnd across the bottom, the n2 and n3 nodes as vertical buses tied to the degeneration rows, and the vmirror bias wired to all tail gates. AFTER has no device-to-device wire at all. Every net is a name stub, despite the plan note that n2/n3 would be real wires.",
+    "Official places vout1/vout2 at the load/drain node on the outer sides. AFTER puts the vout1 port on R1's left end at the top left, far from the MN00 drain, and gives vout2 a port at MN02 and only a label at R0.",
+    "On the right side, Rs2 and Cs2 are drawn reversed: n3 is at their inner end facing the switch, and n31/n32 at their outer end. Wired up, the chain would need a crossing."
+   ],
+   "defects_after": [
+    "Label-only drawing: connectivity cannot be read without matching names.",
+    "Text on wires and symbols: vout2 lies over the R0 stub and zigzag, vmirror over the MN04/MN05 gate stubs, and vin1 over the MN01 gate stub.",
+    "Huge empty areas (most of the 5432-px-wide canvas), with tiny text at slide scale.",
+    "Inconsistent ports and labels: vin1/vin2 and vout1/vout2 appear as a port on one device and a label on the other. vps is a port glyph at R1 and a label at R0."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "align",
+   "category": "amplifier",
+   "complexity": "medium"
+  },
+  {
+   "pair": "cdb_wl_linear_equalizer_4_switches",
+   "circuit_reading": "Same differential CTLE as the 2-switch version (R1/R0 loads, input stacks MN00/01 and MN02/03, mirror tails MN04-07 from reference MN08/09), with four switchable degeneration branches between n2 and n3: Rs1-MN10-Rs2, Cs1-MN11-Cs2, Rs3-MN12-Rs4 and Cs3-MN13-Cs4.",
+   "after_vs_before": "better",
+   "improvements": [
+    "The structure now follows the official figure: two mirrored half-stacks on the outside (columns 2 and 6), four degeneration rows (R/C, switch, R/C) stacked between them on the axis, and the reference MN08/MN09 at the bottom left. BEFORE scattered the parts on a grid (MN11/MN13 at the top, R1/R0 on the right, Cs2 alone at the bottom, Rs3 next to MN01).",
+    "MN10-MN13 use switch glyphs, and their s0..s3 control ports line up in one column.",
+    "vin1 is on the left and vin2 on the right, with the input gates facing outward."
+   ],
+   "regressions": [
+    "The canvas is wider and sparser (4232x2872), with small text when fitted."
+   ],
+   "deviations_from_official": [
+    "Official is fully wired: vps rail, vgnd rail, n2/n3 vertical buses feeding the four degeneration rows, vmirror wired to all tails. AFTER has no device-to-device wires. Everything is a name stub.",
+    "On the right side, Rs2, Cs2, Rs4 and Cs4 are reversed: n3 is at their inner end facing the switch, and n31-n34 at their outer end.",
+    "vout1 is a port on R1's left end at the top left instead of at the MN00 drain on the outer side. vout2 is a port at MN02 and a label overlapping R0."
+   ],
+   "defects_after": [
+    "Label-only drawing with no visible signal path.",
+    "Overlapping text: vout2 over the R0 stub, vmirror over the MN04/MN05 gate stubs, vin1 over the MN01 gate stub.",
+    "Large empty regions (the whole band between the left stack and the switch column, and the area above the switches).",
+    "Inconsistent port and label use for vin2 (label at MN02, port at MN03) and vps (port at R1, label at R0)."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "align",
+   "category": "amplifier",
+   "complexity": "medium"
+  },
+  {
+   "pair": "cdb_wl_single_to_differential_converter",
+   "circuit_reading": "Single-to-differential splitter: cascode stack MN0/MN1 with both gates on n1 (bias vb through R0, AC input vin through C0), drain load R1 to vps giving vd, and source load R2 to vgnd giving vs.",
+   "after_vs_before": "better",
+   "improvements": [
+    "R0 is vertical, with vb at the top, dropping into the n1 node. One n1 bar feeds both MN0 and MN1 gates, exactly as in the official figure.",
+    "R1 is vertical from vps at the top into vd, so the column reads vps-R1-MN0-MN1-R2-vgnd. BEFORE had R1 horizontal at the top, with the vps port wired in from the left.",
+    "vd and vs leave on the right edge at their node heights. In BEFORE the vd and vs ports were inside the drawing, left of the stack."
+   ],
+   "regressions": [
+    "None significant."
+   ],
+   "deviations_from_official": [
+    "Official has vb and vps as ports straight above R0 and R1. AFTER brings vb in from the left edge across the top, and vps from the right with a jog.",
+    "Official has a ground port at the bottom of R2. AFTER uses a ground symbol, which is equivalent."
+   ],
+   "defects_after": [
+    "Needless small jogs in the vb, vps, vd and vs port wires.",
+    "A large empty area in the lower left, below the vin/C0 row."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "align",
+   "category": "amplifier",
+   "complexity": "simple"
+  },
+  {
+   "pair": "cdb_wl_transimpedance_amplifier",
+   "circuit_reading": "Inverter TIA: a stack of MP1/MP0/MN0/MN1, all gated by vin, with the output at the MP0/MN0 drain (vout) and feedback resistor R0 from vout back to vin.",
+   "after_vs_before": "better",
+   "improvements": [
+    "All four devices now have their gates facing left onto one vin bus, as in the official figure. In BEFORE MN0/MN1 were mirrored (gates right), with crossing vin and vout wires around R0 (the vertical at x~316 crossed the horizontal at y~913).",
+    "No wire crossings. BEFORE's R0 value text sat on the MP0 drain wire.",
+    "The feedback loop is drawn as one clear path (vin, R0 at the top, vout, down to the drain junction)."
+   ],
+   "regressions": [
+    "R0 moved from mid-height, between the input and output nodes (BEFORE and official), to above the whole stack. The feedback loop now wraps around the PMOS devices.",
+    "vout leaves at the top right, at the R0 node, instead of at the drain-junction height. The vps port now sits mid-left, between the feedback wire and MP1, instead of at the top."
+   ],
+   "deviations_from_official": [
+    "Official places R0 horizontally at the output-node height between the vin bus and vout, with vin and vout both at mid-height. AFTER places R0 above the stack, with vout at the top right and vin at MP1 height.",
+    "Official shows Vdd/Vss as top and bottom rails. AFTER uses a vps side port and a ground symbol."
+   ],
+   "defects_after": [
+    "A long vertical vout return wire (x~416) parallel to the PMOS body loop.",
+    "The vin gate bus has a small offset jog between the MP0 tap (x~216) and the NMOS gate bus (x~196).",
+    "The drawing is tall and narrow, with empty space on the right."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "align",
+   "category": "amplifier",
+   "complexity": "simple"
+  },
+  {
+   "pair": "cdb_wl_variable_gain_amplifier",
+   "circuit_reading": "Two-level VGA: loads R1/R0 from vps to vout1/vout2. Differential cell A (MN00/01, MN02/03 stacks) has tail MN04/05 on vcm. Cell B (MN08/09, MN10/11) has a tail on n7 switched by MN12/MN13 (s0) over mirror MN14/15. Both tails are mirrored from diode reference MN06/MN07 (vmirror).",
+   "after_vs_before": "better",
+   "improvements": [
+    "Symmetric floor plan about one centre axis. The loads R1/R0 sit on top on a vps bus, and the four input stacks (MN08/09, MN00/01, MN02/03, MN10/11) are mirrored, with vin1 entering at the left and vin2 at the right.",
+    "Both tails stack on the axis under their common nodes: vcm over MN04/05, and n7 over MN12/13/14/15. The reference MN06/MN07 is at the bottom left. BEFORE stacked the cells vertically, with R0 above R1, vout2 at the top, vps between the resistors, and MN03/MN11 mirrored but MN02/MN10 not.",
+    "vout1 leaves on the left and vout2 on the right, at the load nodes, with far fewer crossings than BEFORE."
+   ],
+   "regressions": [
+    "The canvas is large (3896x3040). The bottom-left and bottom-right quadrants are almost empty, so text is small at slide scale."
+   ],
+   "deviations_from_official": [
+    "Official places the loads at the top left over the left cells, puts the s0 switch block on the right at mid-height, and puts the three mirror sinks (reference, vcm tail, n7 tail) side by side in a bottom row. AFTER stacks all the tail devices in one central column and leaves MN06/MN07 alone at the bottom left.",
+    "Official wires vmirror to every sink gate. AFTER uses vmirror labels on the MN04/05/14/15 gates and on the MN06/MN07 diode."
+   ],
+   "defects_after": [
+    "Avoidable crossings: the vin1 jog wire from the MN08/MN09 gates to the MN00 gate crosses the n5 column, and the vin2 jog from the MN03 gate to the MN10/MN11 gates crosses the n6 column.",
+    "The s0 port sits inside the drawing next to MN12, while MN13's gate gets only an s0 label.",
+    "vin1 enters at the MN08 height but vin2 at the MN11 height, an asymmetric input placement.",
+    "Staircase vout1/vout2 node wiring: three close parallel segments with jogs near R1 and R0."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "align",
+   "category": "amplifier",
+   "complexity": "medium"
+  },
+  {
+   "pair": "cdb_wl_variable_gain_amplifier_4_level",
+   "circuit_reading": "Three-level VGA: shared loads R1/R0 from vps to vout1/vout2 feed three differential cells. Cell A (MN00-03) has tail MN04/05 on vcm. Cell B (MN08-11) has a tail on n7 switched by MN12/13 (s0) over MN14/15. Cell C (MN16-19) has a tail on n12 switched by MN20/21 (s1) over MN22/23. All are mirrored from diode reference MN06/MN07 (vmirror).",
+   "after_vs_before": "better",
+   "improvements": [
+    "The three cells now sit side by side, each with its vin1 stack left, vin2 stack right and tail on its own axis, and all mirror sinks share one bottom row with the reference MN06/MN07 at the far left. This matches the official arrangement. BEFORE stacked the cells vertically in a tall 2392x5360 sheet, with the reference and R0/R1 at the top right and vps between the two resistors.",
+    "vin1 and vout1 are on the left edge, and vin2 and vout2 on the right edge.",
+    "Gate orientation is consistent: each cell's pair is mirrored about its tail, and every tail-column gate faces right."
+   ],
+   "regressions": [
+    "None vs BEFORE in arrangement. The new top bus area brings its own crossings (listed under defects)."
+   ],
+   "deviations_from_official": [
+    "Official draws R1/R0 with vps at the top (supply above the load). AFTER draws R1 and R0 upside down: vps reaches their bottom terminals and the outputs come from their tops (vout1 at the R1 top, vout2 at the R0 top). R1 is at the far left and R0 at the far right instead of together.",
+    "Official wires vmirror to the sink gates. AFTER labels them."
+   ],
+   "defects_after": [
+    "Many crossings in the top bus region. Four parallel horizontal buses (vps, vout1, vin1, vout2) run over all cells, and the vertical drops cross them: vout1 to MN08 and MN16, vin1 to MN16, the vout1 node vertical crossing vps next to R1.",
+    "The vin2 distribution wires (y~282/291 in the display) cross the n5, n6, n11 and n13 columns and the MN17 gate bus.",
+    "The load resistors are inverted, with supply at the bottom.",
+    "The vcm tail MN04/MN05 hangs far below vcm on a long wire. The bottom-left and middle areas are largely empty, and the very wide 4536x2400 sheet makes the text small."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [
+    "33. regression: none vs BEFORE in arrangement; the new top bus area brings its own crossings"
+   ],
+   "dataset": "align",
+   "category": "amplifier",
+   "complexity": "complex"
+  },
+  {
+   "pair": "cdb_lfa_comparator_clocked",
+   "circuit_reading": "Clocked StrongARM-style comparator: CLK PMOS tail M3, PMOS input pair M0/M1 (VINP/VINN), cross-coupled PMOS M4/M2 and NMOS M7/M6 latch on OUTP/OUT, M10 equaliser between net020/net021, and reset devices M11/M12 and M8/M9 on CLK. Two NOR gates (XI0/XI1) form the SR output latch for Q/QB.",
+   "after_vs_before": "better",
+   "improvements": [
+    "Symmetric axis layout matching the official figure: M3 at the top centre over net023, M0/M1 mirrored with VINP on the left and VINN on the right, the cross-coupled M4/M2 and M7/M6 below, M10 on the axis between net020 and net021, and the resets M11/M12 and M8/M9 outboard at their node heights. BEFORE swapped the inputs (VINN left), put M10 under M0 and scattered M2/M4 and M6-M9 with many crossings.",
+    "The NOR SR latch sits on the right, with VIN pins on the left, VOUT on the right and Q/QB on the right edge. BEFORE drew the NOR blocks with VOUT on the left, with QB/Q text overlapping the pins.",
+    "The signal flow reads left to right, from the inputs through the latch to Q/QB."
+   ],
+   "regressions": [
+    "None significant."
+   ],
+   "deviations_from_official": [
+    "Official places M10 in the middle row between M0 and M1. AFTER places it between M4 and M2 at the net020/net021 level, which is the same topology one row lower.",
+    "Official stacks XI0 above XI1, with cross-coupled feedback drawn as a compact loop between them. AFTER's feedback loops wrap around the blocks, above XI0 and below XI1."
+   ],
+   "defects_after": [
+    "The CLK label at the M8 gate overlaps the gate stub (text on wire).",
+    "Crossings beyond the inherent cross-coupling: the OUTP-to-XI0 wire crosses the M2/M6 OUT column. The OUT-to-XI1 wire crosses both NOR feedback verticals. The OUTP-to-XI0 VIN1 wire crosses the Q feedback loop.",
+    "Doubled junction dots with close parallel wires at net020, net021 and OUT (two taps about 20 px apart)."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "align",
+   "category": "comparator",
+   "complexity": "medium"
+  },
+  {
+   "pair": "cdb_lfa_comparator_not_clocked",
+   "circuit_reading": "Three-stage continuous-time comparator: bias M21/M9/M11, a stage-1 NMOS pair M0/M5 (Vp/Vn) with diode PMOS loads M2/M1 mirrored to M3/M4, a stage-2 hysteresis latch M6/M7/M8/M10 on Vop/Von over diode M20, a stage-3 self-biased differential amplifier M13/M15/M12/M14 between M19 and M18, and an output inverter M17/M16 driving Vout.",
+   "after_vs_before": "better",
+   "improvements": [
+    "Functional grouping left to right by stage: the bias column (M21, M9) at the far left, stage 1 (M2, M1, M4, M3 loads over the M0/M5 pair and tail M11), the latch row M7-M8-M10-M6 over M20, stage 3 (M19 at the top, M15/M13, M14/M12, M18 at the bottom), and the inverter M17/M16 at the right edge with Vout. This matches the official stage order. BEFORE put M21 and M9 among the stage-1 loads, and the latch in a 2x2 block.",
+    "Vp and Vn both enter at the left edge. In BEFORE the Vn port was inside the drawing, between M5 and M9.",
+    "The stage-3 block and the output inverter are clearly separated, with Vout on the right."
+   ],
+   "regressions": [
+    "The sheet is much wider (6574x1480, about 4.4:1, against 3762x1480 BEFORE), so text is tiny at slide scale.",
+    "The Vn wire now loops from the left port down and under the whole bias/stage-1 block (bottom y~1290) to reach M5's right-facing gate.",
+    "The net5 wire still spans the top of the sheet, now over about 3100 px, from M2 to M3."
+   ],
+   "deviations_from_official": [
+    "Official uses Vdd/cgnd rails (top rail over stage 1, cgnd rail under it, separate rails for stage 3). AFTER uses a Vdd symbol for each device and routes cgnd from a port at the bottom left by long wires across the sheet.",
+    "Official places M1/M4 one row below M2/M3, with M21 at the top left and M9/M11 at the bottom left. AFTER puts all four PMOS loads in one row.",
+    "Official's latch row order is M6 M10 | M8 M7. AFTER uses M7 M8 | M10 M6, which is equivalent mirrored."
+   ],
+   "defects_after": [
+    "The 4-terminal body wires run at gate height through several devices: M0 body to M5 body (y~854), M7/M8 and M10/M6 (y~854), and M14 to M12 (stage 3). Long horizontal lines pass straight through two to four transistors and read like continuous gate wires.",
+    "Many crossings: the net44 vertical crosses the Vp wire, net5 crosses the cgnd route next to M0, Von/Vop jogs cross in the latch, net18 crosses the cgnd vertical, and in stage 3 the M19 gate (net13) wire crosses net14 and net23 crosses the net13 column, among others.",
+    "Text overlaps: the net5 label is partly hidden behind the M2 gate plate, and the Von label sits on the M4 drain jog.",
+    "Long global wires (net5 over the top, Vn under the bottom, cgnd along the bottom) and a large empty band above the latch and stage 1."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "align",
+   "category": "comparator",
+   "complexity": "medium"
+  },
+  {
+   "pair": "cdb_lfa_non_overlapping_clock_generator",
+   "circuit_reading": "Two-phase non-overlapping clock generator (NON_OVLP3): CLK and inverter XI37 drive a cross-coupled NOR pair (XI36 -> A, XI1 -> B) with two-inverter delay chains (XI38/XI39 -> net011, XI40/XI41 -> net06) in the feedback paths, plus a NAND SR latch (XI44 -> C, XI45 -> D) driven by net010 and net012 (via XI43).",
+   "after_vs_before": "better",
+   "improvements": [
+    "Folds BEFORE's single 3786x580 strip of all 10 gates into a 2D floor plan: NORs XI36/XI1 stacked in one column, NANDs XI44/XI45 stacked below them, delay chains to the right. This matches the official grouping.",
+    "CLK port is on the left edge and outputs A, B, C, D are all on the right edge. In BEFORE, A/B/C/D sat to the left of their gates inside the drawing and CLK was mid-drawing.",
+    "The NAND latch (XI44/XI45) is drawn as a compact cross-coupled pair with one short crossing. BEFORE had long top and bottom loops spanning the whole strip.",
+    "XI37 (CLK -> net010) and XI43 (net010 -> net012) sit at the left and feed the latch directly, so the signal flow reads left to right."
+   ],
+   "regressions": [
+    "The cross-coupling between the two NOR/delay rows is now two nested wrap-around loops. net06 runs from XI41 up the far right edge (x~1948 in the display) and over the top to XI36 VIN1; net011 runs from XI39 over the top to XI1 VIN1. The canvas grows to 2602x1502 with a large empty lower-right area.",
+    "The net06 vertical on the right edge runs straight through the port label 'A'."
+   ],
+   "deviations_from_official": [
+    "The official puts the two delay chains between the two NORs, running right to left, so feedback is local. AFTER puts them to the right of each NOR running forward, which forces long loops over the top.",
+    "Outputs A and B are tapped from the chain inputs through U-shaped detours under XI38/XI39 and XI40/XI41, not straight off the NOR outputs.",
+    "CLK and XI37 sit low, level with the XI44 row. The official has CLK at the top, level with XI36, with XI37 hanging below it.",
+    "Gates are generic boxes with VIN1/VIN2/VOUT pins and per-gate VDD/GND stubs (a style difference)."
+   ],
+   "defects_after": [
+    "net06 vertical wire passes through the 'A' port label.",
+    "The net011 vertical (x~1226) crosses the XI36 output wire (A) with no junction, and the net06/D loop in the latch crosses the C output wire.",
+    "'VOUT' pin text overlaps the output bubble of every inverter (XI37, XI38, XI39, XI40, XI41, XI43).",
+    "Large empty region in the lower right (right of XI44/XI45). C and D reach the right edge through long bare wires.",
+    "Four nested loop wires around the delay chains (net06, net011, A detour, B detour) make the right half hard to trace."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "align",
+   "category": "digital_logic_like",
+   "complexity": "complex"
+  },
+  {
+   "pair": "cdb_pm_gate_driver_dldo",
+   "circuit_reading": "DLDO gate driver: a main inverter (M5 PMOS / M14 NMOS, gate Din, output Dout) plus switchable pull-up branches (M17 weak lres_pmos; M15+M6 stack) and pull-down branches from net32 (M13 weak lres_nmos; M11+M9 Vb-biased; M4+M12 stack).",
+   "after_vs_before": "better",
+   "improvements": [
+    "Removes BEFORE's text collisions: the 'sres_pmos' and 'lres_pmos' port labels running into the 'M5'/'M15' device text, and 'ss_bar_sres_pmos' sitting on M5's drain jog wire.",
+    "M14 now has its gate on the left like M5, and Din is one port with a junction feeding both gates. In BEFORE, M14's gate faced right and carried a separate 'Din' label.",
+    "Clean functional banding: all pull-up devices (M5, M17, M15/M6) in a top row under Vdd, all pull-down branches (M13, M11/M9, M4/M12) in a bottom row on gnd, each series pair stacked in its own column.",
+    "Removes the odd jog in M5's drain wire seen in BEFORE."
+   ],
+   "regressions": [
+    "Canvas nearly doubles in width (3030x1736 vs 1580x1736). A large empty band is left between the Dout wire (y~420) and net32 (y~740), and the right third is almost empty.",
+    "Dout goes to the far right edge on a long wire with a step at x~1345. BEFORE had Dout next to M17's drain.",
+    "net32 is drawn at two nearly coincident heights (y~740 and y~752) with a step at M11's drain."
+   ],
+   "deviations_from_official": [
+    "The official puts the M5/M14 inverter in a central column with pull-ups up-right and pull-downs around it (M13 left, M11/M9 below, M4/M12 right), and is compact. AFTER pushes the inverter to the far left and spreads the three pull-down branches to the right along a long net32 bus.",
+    "M17 sits right next to M5 in the top row. The official has it at the far right.",
+    "Each control input has a port next to its gate instead of a plain stub wire (a style difference)."
+   ],
+   "defects_after": [
+    "Large empty areas: middle band and right third.",
+    "Dout wire has a needless step and runs about 550 px to a port on the far edge.",
+    "net32 double horizontal with a small step near M11 (almost parallel overlapping wires)."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [
+    "13. defect: net32 double horizontal with a small step near M11 (almost parallel overlapping wires)."
+   ],
+   "dataset": "align",
+   "category": "power_management",
+   "complexity": "medium"
+  },
+  {
+   "pair": "cdb_pm_sc_dc_dc_converter_3_1",
+   "circuit_reading": "3:1 series-parallel switched-capacitor DC-DC converter. The phi1 switches Mxp0, Mxp1, Mxp2 chain vin -> c0 -> c1 -> vout in series. The phi2 switches Mxp3/Mxp5 tie the top plates (net4, net2) to vout, and the phi2_bar NMOS Mxp4/Mxn0 tie the bottom plates (net03, net1) to ground.",
+   "after_vs_before": "better",
+   "improvements": [
+    "Reads as a charge-flow chain from left to right: vin port at the left -> Mxp0 -> net4 -> c0 -> net03 -> Mxp1 -> net2 -> c1 -> net1 -> Mxp2 -> vout port at the right.",
+    "Puts the phi2 switches (Mxp3, Mxp5) on a vout rail along the top and the phi2_bar switches (Mxp4, Mxn0) to ground at the bottom. This matches the official's rail idea (vout on top, ground at the bottom).",
+    "Transistors are drawn as switch symbols, which suits this circuit and matches the switch-level official drawing.",
+    "No crossings that I can see. BEFORE had several: the net4 wire crossing the net2 and net03 loops, a c1 loop around the bottom, and the phi2_bar wire crossing the Mxp4 loop.",
+    "vin and vout are real ends of the chain. BEFORE had floating vout/vin ports at the upper left, a duplicate 'vin'/'vout' net label, and c1 lying sideways at the bottom on a perimeter loop."
+   ],
+   "regressions": [
+    "Very wide, flat canvas (3850x1166, about 3.3:1) with small symbols and text, leaving the lower corners empty."
+   ],
+   "deviations_from_official": [
+    "Flying caps c0/c1 are horizontal inside the series chain. The official draws them vertical between a top (vin/vout) rail and a bottom (vss) rail.",
+    "There is no vss rail on the left. Ground is reached through individual phi2_bar switches at the bottom.",
+    "Bulk ties (vdd for the PMOS switches, vss for the NMOS) are drawn at every switch. The official omits them."
+   ],
+   "defects_after": [
+    "The bulk (vdd/vss) tie enters each switch on the same horizontal line as the dashed gate control line, so the body connection could be misread as part of the gate drive.",
+    "The vout rail runs at two heights, with a step above Mxp5. The vin and vout port wires each have small jogs.",
+    "Gate nets are a mix of ports and plain labels: phi1 is a port at Mxp1 but a label at Mxp0/Mxp2; phi2 is a port at Mxp5 but a label at Mxp3; phi2_bar is a port at Mxn0 but a label at Mxp4.",
+    "Large empty areas in the lower-left and lower-right quadrants; small text relative to the canvas."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "align",
+   "category": "power_management",
+   "complexity": "medium"
+  },
+  {
+   "pair": "amsb_easy_14",
+   "circuit_reading": "Common-source stage: resistor R0 load from VDD to VOUT, NMOS M1 (gate VIN) with source degeneration by M2, a PMOS whose gate and drain are tied to VSS (acting as a source device to ground).",
+   "after_vs_before": "better",
+   "improvements": [
+    "A single vertical stack VDD -> R0 -> VOUT -> M1 -> net2 -> M2 -> VSS, exactly as in the official.",
+    "VOUT is taken straight off the R0/M1 drain node to a port on the right. BEFORE put R0 in a separate column and routed M1's drain up and over to the R0 node."
+   ],
+   "regressions": [],
+   "deviations_from_official": [
+    "M2 is drawn with its gate on the right, opposite M1, and the gate goes to its own VSS ground. In the official, M2's gate is on the left (same side as M1) and grounded."
+   ],
+   "defects_after": [
+    "Small jog in the VOUT tap wire just right of the drain junction."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "amsbench_topology",
+   "category": "amplifier",
+   "complexity": "simple"
+  },
+  {
+   "pair": "amsb_easy_20",
+   "circuit_reading": "Source follower: NMOS M1 (gate VIN, drain VDD) over current-source NMOS M2 (gate VB), with load RL from VOUT to VSS.",
+   "after_vs_before": "same",
+   "improvements": [],
+   "regressions": [],
+   "deviations_from_official": [
+    "VOUT is taken from the RL top node through a small jog. The official draws a straight wire from the M1/M2 node through the RL node to Vout.",
+    "Each device has its own VDD/VSS symbol rather than shared rails (a style difference)."
+   ],
+   "defects_after": [
+    "VOUT wire has a small step at RL's top node, and the 'RL' label sits just under that step."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "amsbench_topology",
+   "category": "amplifier",
+   "complexity": "simple"
+  },
+  {
+   "pair": "amsb_easy_274",
+   "circuit_reading": "Two-stage amplifier with shunt-series feedback: M1 (gate VIN) with PMOS current-source load M2 (gate VB) and source resistor RS1 drives PMOS M3. M3 drives the VOUT node, loaded by RD2, and RF feeds VOUT back to M1's source (net1).",
+   "after_vs_before": "mixed",
+   "improvements": [
+    "Feedback resistor RF is horizontal between net1 and the VOUT node, as in the official, so the feedback path reads as a bridge across the bottom.",
+    "Removes BEFORE's loop, in which the VOUT node wired around RF (out to x~717 and back) to reach RD2. RD2 now hangs straight below M3's drain."
+   ],
+   "regressions": [
+    "M3 moves far right (x~957 vs ~637 in BEFORE), leaving a large empty centre and a long net5 gate wire across the top.",
+    "RF is drawn in a U-shaped dip below the net1/VOUT level (down to y~760 and back up), and its 'RF' label floats about 115 px above it in empty space.",
+    "The VOUT node now has two adjacent junction dots (x~957 and ~977), a small jog from M3's drain, and another jog on the VOUT port wire."
+   ],
+   "deviations_from_official": [
+    "The official places M3 close to the M2/M1 column with node X between them, and RF sits on the same level as net1 and Vout. AFTER spreads the two columns far apart and puts RF in a dip."
+   ],
+   "defects_after": [
+    "'RF' label detached from its resistor.",
+    "Two junction dots side by side at the VOUT node, plus jogs.",
+    "Large empty middle area."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "amsbench_topology",
+   "category": "amplifier",
+   "complexity": "simple"
+  },
+  {
+   "pair": "amsb_medium_344",
+   "circuit_reading": "Class-A output stage with a beta-multiplier bias cell. The bias cell has PMOS MB3/MB4 (RS in MB4's source) over NMOS MB1 (diode, net02) and MB2. The output stage is PMOS M9 (gate VIN) over NMOS M11 (gate net02). CE goes from VDD to VIN, the RZ+CC compensation goes from VIN to VOUT, and CL loads VOUT.",
+   "after_vs_before": "better",
+   "improvements": [
+    "The bias cell becomes a proper 2x2 mirror: MB4/MB3 gates face each other on the net05 line, MB2/MB1 gates face each other on the net02 line, and RS sits above MB4. In BEFORE, MB2 faced right, M11 faced left, and the cell was spread out with a loop around MB1.",
+    "The output stage M9 over M11 is a clean column with VOUT and CL at the right edge.",
+    "The VIN port is no longer inside the drawing; BEFORE had it mid-drawing at x~630.",
+    "Fixes BEFORE's 'net05' text written over MB4's gate and the 'CC' label sitting on the VOUT wire.",
+    "net02 now reaches M11's gate along one horizontal at the gate level. BEFORE looped it around the bottom of the drawing."
+   ],
+   "regressions": [
+    "Canvas about twice as wide (2870x1252 vs 1372x1000), with large empty areas: upper left between the VIN wire and RS, and the centre between MB3 and M9.",
+    "VIN now enters from the top-left corner on an ~830 px wire with two jogs at the CE node, then drops a long vertical to M9's gate."
+   ],
+   "deviations_from_official": [
+    "Bias cell mirrored left to right: MB4/RS/MB2 on the left and MB3/MB1 on the right, the reverse of the official.",
+    "CE, RZ and CC sit in a row along the top above everything. The official puts them beside M9 at mid-height, with the VIN node at M9's gate level and RZ-CC running straight to VOUT.",
+    "There is a wide gap between the bias cell and the output stage. The official keeps them adjacent."
+   ],
+   "defects_after": [
+    "'net02' label overlaps MB1's gate lead.",
+    "CC is wired backwards: net011 goes up and over to CC's right plate and comes back from its left plate down to VOUT. That is a needless U-loop.",
+    "Two junction dots almost on top of each other at MB1's drain, with a jog in the net02 route to M11.",
+    "'RZ' and 'CC' labels float about 80 px above their symbols.",
+    "Large empty regions."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "amsbench_topology",
+   "category": "amplifier",
+   "complexity": "medium"
+  },
+  {
+   "pair": "amsb_medium_832",
+   "circuit_reading": "BiCMOS amplifier: NMOS M1 (gate VIN) with RL1 drives the emitter of common-base Q1 (load RL2). Q1's base is biased by diode-connected Q2 over diode M2 with RL5. Emitter follower Q3 drives VOUT into RL3, and RL4 feeds VOUT back to VIN.",
+   "after_vs_before": "better",
+   "improvements": [
+    "Replaces BEFORE's very tall, scattered layout (2070x2812) with three readable columns: Q2/M2 bias stack, Q1/M1 main stack, Q3/RL3 output. Supplies are at the top and VSS at the bottom.",
+    "The Q2 -> Q1 base bias is one straight horizontal. In BEFORE, a long vertical from the RL5 node crossed the RL4/VIN wiring.",
+    "RL4 feedback runs along the bottom from the VIN node to VOUT, as in the official, and VOUT is on the right edge.",
+    "Removes BEFORE's odd VOUT port parked beside Q3's substrate ground at the top left and its duplicate 'VOUT' label."
+   ],
+   "regressions": [],
+   "deviations_from_official": [
+    "The Q2/M2 bias stack is moved to the far left. The official puts it between Q1 and Q3. As a result, VIN starts at the left edge and runs under M2 to reach M1's gate, where the official has Vin right at M1.",
+    "RL1 hangs from its own VDD to the right of Q1 and connects sideways to net7. In the official, RL1 sits above M1 in the M1 column.",
+    "Every BJT shows a substrate pin to ground, and M1/M2 show bulk VSS ties (not in the official)."
+   ],
+   "defects_after": [
+    "VOUT node has two adjacent junction dots with a jog, and the 'RL3' label is wedged against the jog and the RL4 riser.",
+    "M2 is drawn with its gate on the right. Its bulk-to-VSS wire crosses the source/drain side, and the 'M2' label is squeezed between two VSS grounds.",
+    "'RL4' label about 75 px above its resistor; VIN port wire has a small jog.",
+    "Large empty areas in the centre-bottom and right-middle."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [
+    "35. defect: M2 drawn with gate on right; its bulk-to-VSS wire crosses the source/drain side; 'M2' label squeezed between two VSS grounds."
+   ],
+   "dataset": "amsbench_topology",
+   "category": "amplifier",
+   "complexity": "medium"
+  },
+  {
+   "pair": "amsb_hard_892",
+   "circuit_reading": "NE5234 bias circuit. There is a PNP mirror row on VB1 (Q47, Q50, Q58 with emitter resistors R47/R50/R58, and diode Q54 with R54) and an NPN mirror row on VB2 (Q49, Q57, Q60 with R60, and diode Q53). Cascode/level-shift devices Q48, Q51, Q55, Q52, Q56 and Q59 link them, with compensation caps C49 and C58 and R57.",
+   "after_vs_before": "better",
+   "improvements": [
+    "Replaces BEFORE's scattered placement (devices spread over 5650x3356, Q54/Q55 stranded at the bottom, dozens of long crossing wires) with columns: R47/Q47/Q48/Q49, R50/Q50/Q51, R58/Q58/Q59/Q60/R60, Q56/Q57/R57.",
+    "Devices sit in three rows aligned with the official's rows (Q47/Q50/Q58; Q48/Q51/Q59/Q56; Q49/Q60/Q57).",
+    "PNP emitters face up toward their emitter resistors and VDD, and NPN emitters face down toward VSS.",
+    "Far fewer and shorter crossing wires than BEFORE."
+   ],
+   "regressions": [],
+   "deviations_from_official": [
+    "The bias generators Q54, Q55, Q52 and Q53 are pulled into a separate column on the far left and joined only through VB1/VB2 net labels. The official gives them their own columns inside the mirror rows.",
+    "VB1 and VB2 are labels at each base, not the continuous horizontal bias rails the official uses.",
+    "C58 and Q56 sit at the right; R57 hangs to the far right of Q57."
+   ],
+   "defects_after": [
+    "The net16 wire from Q55's base dips in a U under Q48 to reach its right-facing base. In doing so it crosses Q48's collector lead and also crosses the net7 riser at x~1167 (original scale).",
+    "Unmarked crossings: net7 (y~402) crosses the Q47-Q48 column, net16 (y~519) crosses the C49 riser and the Q59-Q60 column.",
+    "Q53 sits isolated at the bottom left with only label stubs.",
+    "Substrate pins are inconsistent: some go to ground symbols, others (Q49, Q51, Q57) carry a bare '0' label.",
+    "Large empty regions (bottom centre, upper right) and very small text on a 5166x2396 canvas."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "amsbench_topology",
+   "category": "current_mirror",
+   "complexity": "medium"
+  },
+  {
+   "pair": "amsb_easy_96",
+   "circuit_reading": "Differential pair M1/M2 (gates VIN1/VIN2) with PMOS loads M3/M4 whose gates tie to the tail node net017. M5 (gate VB1) is the tail current source, and outputs VOUT1/VOUT2 are taken at the drains.",
+   "after_vs_before": "better",
+   "improvements": [
+    "VOUT1 port moves outside the drawing to the left edge. In BEFORE it sat between the columns and its 'VOUT1' text touched the net017 vertical wire.",
+    "The pair stays mirrored: M1's gate faces left to VIN1 and M2's gate faces right to VIN2, M3/M4 gates face inward on net017, and M5 is centred under the pair.",
+    "Inputs and outputs are on the outer edges, as in the official (Vout1/Vin1 on the left, Vout2/Vin2 on the right)."
+   ],
+   "regressions": [
+    "VB1 now comes from the far left on a long ~430 px wire. In BEFORE the VB1 port was next to M5."
+   ],
+   "deviations_from_official": [
+    "Output taps are not mirrored: VOUT1 is taken just under M3 (y~280) and VOUT2 just above M2 (y~380). The official taps both at the same height between load and input device.",
+    "The net017 gate/tail vertical is off-centre (x~468) instead of on the symmetry axis above M5, and M1/M2 sources join the tail at different heights (y~680 vs ~660)."
+   ],
+   "defects_after": [
+    "Both output port wires have small jogs.",
+    "Tail asymmetric: M2's source joins about 20 px higher than M1's."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "amsbench_topology",
+   "category": "differential_pair",
+   "complexity": "simple"
+  },
+  {
+   "pair": "amsb_medium_568",
+   "circuit_reading": "Clocked (dynamic) CMOS logic stage: first stage with parallel PMOS pull-ups M10(A)/M1(B) on net32, clocked NMOS M2(CK) and series pull-down M3(B)/M9(A); second clocked stage M4(net32)/M5(CK, PMOS)/M6(net20) on net30/net29; output inverter M7/M8 driving Q.",
+   "after_vs_before": "better",
+   "improvements": [
+    "Output inverter M7/M8 is a compact stack with Q taken from the shared drain to a port on the right edge. BEFORE put M7 at the top and M8 at the bottom with a full-height drain wire, and the Q port sat left of that wire pointing inward.",
+    "M4/M5/M6 are stacked in one column, and net29 reaches the M8 gate by a short horizontal. The columns M1 | M10-M2-M3-M9 | M4-M5-M6 | M7-M8 follow the official four-column, left-to-right structure.",
+    "A and B are each one wired net from a single port. BEFORE duplicated them as port symbols at M1/M10 plus stub labels at the M3/M9 gates."
+   ],
+   "regressions": [
+    "Net A leaves its port to the left, climbs over the whole top of the drawing (y~47) and comes back down to the M10 gate, which is a large needless loop.",
+    "The A and B ports are stacked about 40 px apart at the top-left next to M1. Their hooked stubs (A hooks down past B's junction at the M1 gate) are cramped.",
+    "Width roughly doubles (2506 px vs 1340 px), with large empty gaps between the M10 column and the M4 column and between the M4 and M7 columns.",
+    "VSS terminals sit at three different heights (M8 mid-height, M6 lower, M9 at the bottom). BEFORE had all grounds on one bottom row."
+   ],
+   "deviations_from_official": [
+    "The official enters A and B from the left at the M3/M9 level (bottom-left) with vertical feeds up to the PMOS gates. AFTER puts both ports at the top-left and loops A over the top.",
+    "The official has M10 (gate A) as the outer left PMOS and M1 (gate B) in the M2/M3/M9 column. AFTER swaps them; the two pull-ups are parallel, so this is equivalent but different.",
+    "The official puts M6 and M8 on the same row with grounds at the bottom. AFTER raises M8 to the M5 row.",
+    "The official shows CK as a pin at both M2 and M5. AFTER has a CK port at M2 and only a dangling CK stub label at M5."
+   ],
+   "defects_after": [
+    "Net A is routed around the top border of the drawing.",
+    "The A/B port stubs are crowded at the top-left.",
+    "The net32, net30 and net29 label texts touch the vertical jog wires just to their right.",
+    "The CK stub label at M5 is inconsistent with the CK port at M2.",
+    "The layout is wide and sparse."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "amsbench_topology",
+   "category": "digital_logic_like",
+   "complexity": "medium"
+  },
+  {
+   "pair": "ag_1008",
+   "circuit_reading": "Class-AB fully differential op amp with cross-coupled input stage. NMOS followers M10/M11 with diode PMOS M12/M15 and VB1 sinks M20/M21 level-shift the inputs. Cross-coupled input devices are M8/M14 and M9/M13. PMOS mirror loads are M1/M0 and M2/M3, NMOS mirrors are M25->M26 and M24->M27, and the cascoded outputs are M7/M16 (VOUT1) and M18/M19 (VOUT2). Bias generators are M4/M5/M6/R0/M22 (net38) and R1/M17/M23 (net46).",
+   "after_vs_before": "mixed",
+   "improvements": [
+    "The core is mirror-symmetric about a vertical axis: M1/M0 vs M3/M2, M8/M14/M25 vs M9/M13/M24, M7/M16/M27 vs M18/M19/M26, M10/M12 vs M11/M15, M20 vs M21.",
+    "VIN1 is at the left edge and VIN2 at the right edge, with VOUT1 left and VOUT2 right. BEFORE had the VIN1/VIN2/VOUT1/VOUT2 ports in the middle of the drawing.",
+    "BEFORE's two long loops over the top (to the M10 and M3 gates) are gone, and so is its tangled right-hand region around R0/R1/M4/M5/M6 with many crossings."
+   ],
+   "regressions": [
+    "The bias generators (M4/M5/M6/R0, R1/M17/M23, M22) are moved to a disconnected island at the lower-left and connected only by net38/net46 stub labels. About half of the canvas (lower right) is empty.",
+    "M20/M21 are detached below M12/M15 and joined by net19/net33 labels. The diode connections of M12 and M15 are shown as gate and drain labels instead of a wire.",
+    "Labels overlap symbols: net33 on the M14 gate, net38 on the M18 gate, net46 on the M19 gate, net33 on the M15 gate, net34 on the M2 gate, and VB1 on the M22 gate.",
+    "Several crossings have no junction dot. The VOUT1 return wire crosses the M14/net28 column, the VOUT2 wire crosses the M13 column, the net18 run to the M27 gate crosses the M26/M19 column, and the net28 loop to the M26 gate runs under several columns."
+   ],
+   "deviations_from_official": [
+    "The official puts the output stages on the outer left/right columns next to vo1/vo2. AFTER puts the output cascodes M7/M16 and M18/M19 in the centre and routes VOUT1/VOUT2 to the edges with long wires.",
+    "The official keeps every device wired between a VDD rail at the top and a VSS rail at the bottom, with the R1/R2 bias networks next to the stages they serve. AFTER isolates the bias networks as a label-linked island.",
+    "The official has the cross-coupled input quad in the centre with the inputs entering at mid-height. AFTER puts the followers M10/M11 at the outer edges and the input devices inside."
+   ],
+   "defects_after": [
+    "Multiple net-label texts overlap MOSFET gate leads (M14, M18, M19, M15, M2, M22).",
+    "The isolated bias island and the large empty region at the lower right.",
+    "Crossings of VOUT1/VOUT2 and net18/net28 wires with device columns.",
+    "M5's VDD is a text label with no supply bar, placed directly under M20's VSS text.",
+    "Dangling stub labels (net19, net33, net38, net46) used for short local connections."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [
+    "13. regression: Several crossings without junction dot: VOUT1 return crosses M14/net28 column, VOUT2 crosses M13 column, net18 run to M27 gate crosses M26/M19 column, net28 loop to M26 gate runs under several columns."
+   ],
+   "dataset": "analoggenie",
+   "category": "amplifier",
+   "complexity": "complex"
+  },
+  {
+   "pair": "ag_129",
+   "circuit_reading": "Common-source amplifier: NMOS M2 is driven from VIN1 through coupling cap C0 and biased via R0 from diode-connected M3 (IB1). PMOS load M0 is self-biased through R1 (VOUT1 to net02), with C1 from VDD to net02.",
+   "after_vs_before": "mixed",
+   "improvements": [
+    "M0 and M2 form one straight vertical column, with VOUT1 taken from the shared drain to a port on the right.",
+    "VIN1 -> C0 -> net30 -> M2 gate is a single straight horizontal path. BEFORE detoured the C0 output up and around to net30.",
+    "C1 sits left of M0 between VDD and net02, as in the official."
+   ],
+   "regressions": [
+    "R0 is drawn in a loop, so the net30 vertical crosses the IB1 horizontal without a dot. It reads like a 4-way junction.",
+    "R1 is drawn as a U-shaped hook extending left of net02 and returning under it, instead of BEFORE's direct horizontal between net02 and the output node.",
+    "The canvas is larger (1280x1252 vs 1062x972) and has more empty area."
+   ],
+   "deviations_from_official": [
+    "The official draws RG as a short horizontal resistor directly from the gate node to the drain node beside M2(M0 here). It also stacks CB -> R -> MB vertically below the M1 gate node, with the current source IB1 explicit. AFTER places R0 horizontally at the bottom with M3 at the bottom-left.",
+    "The official's MB (M3) sits under the bias resistor. AFTER's M3 is offset to the far left, with IB1 entering from the left port."
+   ],
+   "defects_after": [
+    "Crossing without a dot between the net30 vertical and the IB1 wire to R0.",
+    "The R1, R0 and C0 reference labels float about 100 px away from their symbols.",
+    "The R1 feedback is drawn as a U-turn loop.",
+    "Small jogs on the VOUT1 and IB1 port stubs."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "amplifier",
+   "complexity": "simple"
+  },
+  {
+   "pair": "ag_653",
+   "circuit_reading": "Bipolar class-AB amplifier. Q9/Q10 NPN diff pair (tail IB1) with Q1/Q0 PNP mirror load; Q2 PNP VAS with Miller cap C0 to IB2; Q5/R1/R2 VBE multiplier with Q3 bias. Upper output is Q6/Q7/Q8, lower output Q4/Q11/Q12/R5/Q13, load R4 on VOUT1, and the R3/R0 feedback divider returns to the Q10 base (net8).",
+   "after_vs_before": "better",
+   "improvements": [
+    "Three functional blocks now run left to right: input stage (Q9/Q10 with the Q1/Q0 mirror above), VAS/bias (Q2, Q5 with R1/R2, Q3), and output stage (Q6/Q7/Q8 over Q4/Q11/Q12/Q13), with VOUT1 at the far right.",
+    "Most of BEFORE's full-width crossing wires are gone, such as the long horizontal at y~260 crossing many columns and the net13/net15 runs over the top.",
+    "The output devices are grouped: Q8 above and Q13 below the shared VOUT1 node, with R4 to VSS beside it."
+   ],
+   "regressions": [
+    "The feedback divider R3/R0 is an isolated pair at the far right with net8 stub labels, and the Q10 base is also only a net8 stub. The feedback loop is no longer visible as a wire.",
+    "The drawing is even wider (6680x2396, aspect about 2.8:1), so the text is tiny relative to the page."
+   ],
+   "deviations_from_official": [
+    "The official is compact. The Q1/Q2 diff pair sits low on the left with the Q3/Q4 mirror at the top-left, and the VAS Q5 is at the top centre feeding down through the Q6 VBE multiplier to Q7. The complementary output Q8/Q10 is above and Q11-Q14 below the Speaker node on the right, between the +12V and -12V rails.",
+    "The official draws the feedback R1 as a horizontal wire from the output back to the Q2 base, with R2 to ground beside it. AFTER uses net8 labels.",
+    "The official uses explicit current sources I1/I2 and supply rails. AFTER uses per-device VDD/VSS symbols, and every BJT carries a substrate ground symbol."
+   ],
+   "defects_after": [
+    "Huge empty areas: between the input block and the VAS block, and the whole lower-left and lower-middle.",
+    "The IB1 port is a dangling stub placed right next to Q9's substrate ground symbol, so it reads as if tied to ground. The tail node is labelled IB1 separately on the emitter wire.",
+    "The net7 vertical (Q9 collector to C0/Q2 base) crosses the IB1 tail wire without a dot.",
+    "The R1/R2 VBE-multiplier resistors are drawn as U-shaped hooks right of Q5. The R1, R2, R5, R3 and C0 labels float far from their symbols.",
+    "The Q3 diode connection is shown by two IB2 labels (base and collector). IB2 appears as a far-left port plus stub labels at Q3 and Q4.",
+    "Q12 shows an extra ground symbol below its VSS text, and Q13 has a stray '0' substrate text."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "amplifier",
+   "complexity": "medium"
+  },
+  {
+   "pair": "ag_1039",
+   "circuit_reading": "Clocked comparator. Capacitively coupled inputs (C0 to net1, C1 to net5) feed the NMOS input pair M11/M5 with diode PMOS loads M0/M1 (LOGICQ1/LOGICQ2). M7/M6 is a cross-coupled latch on net18. Preamp enable M8 (VCLK3) and latch enable M9 (VCLK4) share tail M10 (VB1). M2/M4 are feedback switches and M3 is the LOGICQ1-LOGICQ2 reset switch.",
+   "after_vs_before": "better",
+   "improvements": [
+    "The drawing is mirror-symmetric about the centre: M0 vs M1, M2 vs M4, M11 vs M5, M7 vs M6, M8 vs M9, VIN1/C0 vs VIN2/C1, LOGICQ1 vs LOGICQ2.",
+    "Diode loads are at the top under VDD, and tail M10 is centred at the bottom under the M8/M9 enables.",
+    "There are far fewer crossings than BEFORE, which had the M6/M7 cross-coupled gate wires and net4/net18 wires tangled through the middle and a full-width LOGICQ2 wire."
+   ],
+   "regressions": [
+    "The clocked NMOS devices M2, M3 and M4 are drawn as switch symbols, which hides their device type.",
+    "The VB1 port is wired to the M10 gate by a ~900 px horizontal from the far left."
+   ],
+   "deviations_from_official": [
+    "The official places the preamplifier block (M1/M2 inputs, M3/M4 loads) and the latch block (M5/M6) side by side. AFTER interleaves the latch pair M7/M6 between the input devices M11 and M5.",
+    "The official draws the FB and Reset devices as transistors inside the preamp. AFTER uses switch symbols.",
+    "The official takes both outputs Q and Qbar to the right edge. AFTER puts LOGICQ1 at the left edge and LOGICQ2 at the right."
+   ],
+   "defects_after": [
+    "Crossing without a dot: the M3-top-to-M6-gate wire (LOGICQ1) crosses the M3-bottom-to-LOGICQ2 horizontal.",
+    "Crossing without a dot: the net4 horizontal (M11/M5 sources) crosses the net18/M9 vertical in the M6 column.",
+    "C1 is wired with a wrap-around loop: the VIN2 wire passes under C1 into its left plate while net5 wraps to the right plate. It is not a mirror of the straight VIN1-C0 path.",
+    "The C0/C1 labels float far above their capacitors."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "comparator",
+   "complexity": "medium"
+  },
+  {
+   "pair": "ag_1051",
+   "circuit_reading": "Two-stage dynamic comparator. The preamp is PMOS M1/M2 (VIN1/VIN2) with clocked tail M0, cross-coupled NMOS M4/M3 with tail M5, and reset M6/M7 (VCLK2) on net38/net41. The latch is tail M8 (VCLK3), PMOS M9/M10 (gates VOUT1/VOUT2), cascodes M11/M12 (gates net38/net41), cross-coupled NMOS M14/M15 and reset M13/M16 on VOUT2/VOUT1.",
+   "after_vs_before": "mixed",
+   "improvements": [
+    "Every net is wired with no stub labels. BEFORE used net41 stubs at M2, M3, M4, M7 and M12 and VOUT2 stubs at M11, M13, M14 and M15, and placed the VOUT1/VOUT2 ports inside the drawing.",
+    "No label/symbol overlaps. BEFORE had net41 over the M4 gate, VCLK2 over M5 and M13, and the VOUT1 port over M13/M14.",
+    "Each block is mirror-symmetric internally (M1/M2, M4/M3, M6/M7; M9/M10, M11/M12, M13-M14 vs M15-M16), and both outputs leave at the right edge."
+   ],
+   "regressions": [
+    "Preamp and latch are placed side by side, giving a 5096x1560 drawing with a ~1300 px empty gap. BEFORE stacked the preamp above the latch, as the official does.",
+    "Very long routes: net41 to the M12 gate goes over the top of the whole drawing, net38 to the M11 gate crosses the empty gap, and VCLK2 loops under the preamp to M7 and then under the latch to M13/M16.",
+    "More crossings. The net41-to-M4-gate wire crosses net38, and the net38-to-latch wire crosses the net41 vertical at M3. Under the latch, the VOUT1/VOUT2/VCLK2 return loops cross the M10-gate vertical and the M16 gate wire."
+   ],
+   "deviations_from_official": [
+    "The official stacks the Pre_Amplifier above the Dynamic Latch, with O1-/O1+ running down the outer sides into the latch gates. AFTER uses a horizontal block arrangement.",
+    "The official puts the clocked reset pair M1/M2 at the bottom of the preamp under the cross-coupled pair. AFTER puts M6/M7 on the outer sides at the cross-coupled row.",
+    "The official keeps the latch compact, with the M9-M12 reset/cross devices in one row under M13-M16. AFTER spreads them across a wide bottom row."
+   ],
+   "defects_after": [
+    "The net41 loop runs around the top border of the drawing.",
+    "Several crossings without dots in both blocks.",
+    "The VIN2 port sits between the two blocks, inside the drawing.",
+    "Large empty areas between and above the blocks."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "comparator",
+   "complexity": "medium"
+  },
+  {
+   "pair": "ag_1060",
+   "circuit_reading": "Bipolar ECL latched comparator. Input followers Q14/Q15 (VIN1/VIN2) with current sources Q19/Q20 and R3/R2; diff pair Q16/Q17 with tail Q18; steering pairs Q5/Q10 and Q11/Q4 (VIN4/VIN3); cross-coupled latch Q8/Q9; loads R0/R1; output followers Q1/Q0 (LOGICQ2/LOGICQ1); Q12/Q13 on net26. A reference chain Q21-Q22-Q23-R4-R5-Q24 generates net26/net32/net39.",
+   "after_vs_before": "better",
+   "improvements": [
+    "The core is mirror-symmetric: R0 vs R1, Q1/Q8 vs Q9/Q0, Q5/Q10 vs Q11/Q4, Q16 vs Q17, Q14/Q19/R3 vs Q15/Q20/R2, Q12 vs Q13, with tail Q18 centred at the bottom.",
+    "VIN1/VIN2 are at the left/right edges and LOGICQ2/LOGICQ1 at the left/right top edges.",
+    "BEFORE's ~1800 px vertical runs from the core down to the reference chain (Q18 base, net26, net44) are gone, along with the tangle around Q12/Q13/Q19/Q20."
+   ],
+   "regressions": [
+    "The reference chain is broken into label-linked islands. R4 (net32) and R5 (net39/net32) float alone, Q24 is an isolated diode with net39 labels, Q23 has net26 labels, and Q12/Q13 use net26/net11 stubs.",
+    "Q5 gets VIN4 as a port while Q4 gets a VIN4 stub label. The VIN3 and VIN4 ports sit inside the drawing rather than on an edge."
+   ],
+   "deviations_from_official": [
+    "The official is a vertical arrangement: VCC rail and loads/output followers T9/T10 at the top, latch T7/T8 and T5/T6 below, latch inputs U/L entering from the left, analog inputs T1-T4 near the bottom, and current sources T14/T15/T11 in a box above VEE. AFTER is a wide horizontal arrangement.",
+    "The official keeps the voltage-reference chain T101-T104 as one wired vertical stack in a dashed box on the right. AFTER scatters it on the left as label-linked pieces.",
+    "The official uses VCC/VEE rails. AFTER uses per-device symbols plus a substrate ground on every BJT."
+   ],
+   "defects_after": [
+    "The canvas is 6138x2876 with very small text and a large empty region in the centre-bottom and right.",
+    "The Q23 emitter wire (net44 down to R4) is nearly collinear with the VIN1 wire on the same x, so it reads as if VIN1 continued down to R4.",
+    "Several crossings without dots among the parallel jogged wires in the Q1/Q8/Q9/Q0 row (LOGICQ2/LOGICQ1 runs crossing the net21 and net15 verticals).",
+    "Double ground symbols at Q24 (VSS plus substrate) and a stray '0' text at Q18."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "comparator",
+   "complexity": "complex"
+  },
+  {
+   "pair": "ag_749",
+   "circuit_reading": "Auto-zeroed inverter comparator. Input sampling switch M3 (VCONT2) runs from VIN1 to net3, with reset switch M0 (VCONT1) to VSS. Coupling cap C1 feeds net4, CMOS inverter M5/M1 drives VOUT1, auto-zero switch M2 (VCONT3) connects net4 to VOUT1, and C0 is the load.",
+   "after_vs_before": "better",
+   "improvements": [
+    "Inverter M5/M1 is a clean stack with tied gates (net4), and VOUT1 runs from the drain node right to C0 and the port, as in the official.",
+    "Signal flow is strictly left to right: VIN1 -> M3 -> net3 -> C1 (horizontal) -> net4 -> inverter -> VOUT1/C0.",
+    "BEFORE inserted M2 into the inverter column between M5 and M1, with a looping wire crossing net4. AFTER removes this."
+   ],
+   "regressions": [
+    "M0, M2 and M3 are drawn as switch symbols, which hides that they are NMOS devices.",
+    "M2 sits above and to the left of the inverter, with a wire looping over the top to VOUT1.",
+    "The canvas is wider (2632 vs 1592 px), with long empty runs between C1 and M1 and between the output node and C0."
+   ],
+   "deviations_from_official": [
+    "The official places the auto-zero device Q1 inline and horizontal between the inverter input node and Vout, with the Q5/Q4 gate connection forming a rectangle around it. AFTER moves M2 above the inverter.",
+    "The official uses transistor symbols with phase pins phi1, phi2, phi1a. AFTER uses switch symbols.",
+    "The official draws Q3 inline from Vin with Q2 hanging below the net3 node. In AFTER, VIN1 enters M3 from below via a jog and leaves over the top to net3."
+   ],
+   "defects_after": [
+    "The net4 label text overlaps the M5 gate lead and channel.",
+    "The M2 wire loops over the top, and the M3 input/output wiring has jogs and a loop.",
+    "The C1 label floats about 90 px above the capacitor.",
+    "Small jog on the VOUT1 port stub."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "comparator",
+   "complexity": "simple"
+  },
+  {
+   "pair": "ag_622",
+   "circuit_reading": "Bipolar current reference/mirror: R1 from VDD feeds stacked diode-connected NPNs Q3 (net5) and Q0 (net4), and Q2 mirrors the Q3 base voltage with emitter degeneration R0 to produce IOUT1.",
+   "after_vs_before": "better",
+   "improvements": [
+    "R1 -> Q3 -> Q0 form one column from VDD to VSS, matching the official left column. BEFORE had Q3 at the top-left, R1 in the middle with a base-wire jog through its node, and Q0 at the bottom-left.",
+    "Q2 sits right of Q3 on a straight shared base wire, with R0 below its emitter to VSS and IOUT1 leaving to the right.",
+    "Much less empty area than BEFORE's wide layout with an empty centre."
+   ],
+   "regressions": [],
+   "deviations_from_official": [
+    "The official shows the output current I1 entering Q1's collector from the top. AFTER routes IOUT1 to a right-pointing port.",
+    "The official is compact. AFTER has long vertical stretches between R1 and Q3 and between the Q2 emitter and R0."
+   ],
+   "defects_after": [
+    "Small up-jog on the Q2 collector stub to IOUT1.",
+    "Q0's substrate ground symbol is drawn below the VSS text, giving two stacked grounds, and every BJT carries a substrate ground symbol."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "current_mirror",
+   "complexity": "simple"
+  },
+  {
+   "pair": "ag_672",
+   "circuit_reading": "NMOS cascode current mirror: diode-connected M2 (net6) under diode-connected cascode M3 (IIN1), mirrored to M0/M1 driving IOUT1.",
+   "after_vs_before": "better",
+   "improvements": [
+    "The M3/M2 left column and M1/M0 right column have their gates tied by two straight horizontals, exactly the official arrangement.",
+    "M1 now faces M3 with its gate on the left. This removes BEFORE's loop over the top from the IIN1 node to M1's right-side gate.",
+    "IIN1 enters at the left and IOUT1 leaves at the right."
+   ],
+   "regressions": [
+    "The columns are about 640 px apart, so the gate wires are longer than needed."
+   ],
+   "deviations_from_official": [
+    "The official draws the input current source Iin explicitly above Q3 and the output current as an arrow above Q4. AFTER uses IIN1/IOUT1 ports.",
+    "The official columns are close together. AFTER spaces them widely."
+   ],
+   "defects_after": [
+    "Small jogs on the IIN1 and IOUT1 port stubs.",
+    "Wide spacing between the mirror columns."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "current_mirror",
+   "complexity": "simple"
+  },
+  {
+   "pair": "ag_843",
+   "circuit_reading": "PMOS current mirror (M1 diode on IREF1, M0 output) used as the active load of a common-source NMOS amplifier M2 (VIN1 gate, VOUT1 at the M0/M2 drains).",
+   "after_vs_before": "better",
+   "improvements": [
+    "All ports now sit on the outer edge: IREF1 and VIN1 come in from the left and VOUT1 leaves on the right. BEFORE had IREF1 at the top between M0 and M1, and the VOUT1 port inside the drawing between the two branches.",
+    "The VOUT1 text no longer touches the M1 diode-loop wire. In BEFORE the 'VOUT1' label ran into the corner of M1's drain-gate loop.",
+    "Signal flow now reads left to right: the IREF1 reference branch is on the left, and VIN1 drives M2 into the output on the right."
+   ],
+   "regressions": [
+    "Small doglegs were added to the IREF1 wire near M1's drain and to the VOUT1 wire after the M0/M2 node. BEFORE's VOUT1 wire was straight.",
+    "The drawing is somewhat wider (about 960 px against 750 px), and the lower-left area beside M1 is empty."
+   ],
+   "deviations_from_official": [
+    "Mirrored left to right: the official drawing has the output stack T2/T1 (M0/M2) on the left and the diode T3 (M1) with the IREF source on the right. AFTER puts the diode M1 on the left and the output stack on the right.",
+    "IREF is drawn as an input port, not as a current source to ground.",
+    "Separate VDD symbols are used instead of one VDD rail across the top."
+   ],
+   "defects_after": [
+    "Unneeded jogs in the IREF1 and VOUT1 wires.",
+    "Minor: the empty space below M1 is unused."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "current_mirror",
+   "complexity": "simple"
+  },
+  {
+   "pair": "ag_933",
+   "circuit_reading": "NMOS cascode current mirror: diode M0 (IREF1) biases cascode M1 and diode M3 (IREF2) biases bottom device M2, giving the output stack M1 over M2 to IOUT1.",
+   "after_vs_before": "mixed",
+   "improvements": [
+    "IREF1 and IOUT1 ports are on the outer edge with clear labels. In BEFORE, the IREF1 and IREF2 ports and their labels sat inside the regions closed off by the M0 and M3 diode loops.",
+    "The output cascode M1 over M2 is still stacked, with net13 between them, and M3 is mirrored so that its gate faces M2."
+   ],
+   "regressions": [
+    "The compact two-row arrangement, which nearly matched the official one (diodes on the left, output stack on the right), became a diagonal staircase. M0 is top-left, M1/M2 in the middle and M3 bottom-right, which leaves the bottom-left and top-right quadrants empty.",
+    "The IREF2 bias branch moved to the far right, so the reference current IREF2 enters from the right edge, against the inputs-on-the-left convention.",
+    "The drawing is almost twice as wide (1296x652 against 682x692) for 4 devices.",
+    "Extra doglegs on the IREF1, IOUT1 (at M1's drain) and IREF2 wires."
+   ],
+   "deviations_from_official": [
+    "The official drawing places both reference diodes (M4=M0 and M3=M3) on the left/middle, with IREF currents entering from the top. AFTER puts the M3 diode to the right of M2, with IREF2 coming from the right.",
+    "The official drawing has the output terminal at the top right, above the stack. AFTER runs IOUT1 along a long horizontal wire at the top right, which is close to that.",
+    "Separate VSS symbols per device instead of one ground rail."
+   ],
+   "defects_after": [
+    "IREF2 is an input but enters from the right edge.",
+    "Large empty areas at the bottom left and top right.",
+    "Jogs in the IREF1, IOUT1 and IREF2 wires."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [
+    "8. regression: extra doglegs on IREF1, IOUT1 (at M1's drain) and IREF2"
+   ],
+   "dataset": "analoggenie",
+   "category": "current_mirror",
+   "complexity": "simple"
+  },
+  {
+   "pair": "ag_142",
+   "circuit_reading": "Two cascaded resistively loaded differential stages: input pair M0/M1 (VIN1/VIN2) with loads R0/R1 and tail M2 (VB1) drives, through net37/net39, a second pair M5/M4 with loads R2/R3 (VOUT2/VOUT1) and tail M3 (VB2).",
+   "after_vs_before": "mixed",
+   "improvements": [
+    "Stage order now follows the signal: the input pair M0/M1 with M2 tail is on top and the second stage M5/M4 with M3 tail is below. BEFORE had the second stage on top and the input stage at the bottom, so signal flowed upward.",
+    "Both tails, M2 and M3, now sit on the symmetry axis with normal orientation. BEFORE drew M2 mirrored, with its gate to the right and the VB1 port inside the drawing.",
+    "The VB1, VB2 and VOUT ports moved to the edges. In BEFORE, VB2, VB1 and VOUT2 were inside the drawing.",
+    "The net41 and net39 labels no longer sit right on wire segments the way they did in BEFORE (net39 text overlapped its wire there)."
+   ],
+   "regressions": [
+    "The drawing grew to about 1956x1812 with a large empty centre (between M5 and M4, below M2), and the second-stage pair M5/M4 is spread across the full width.",
+    "net37 is routed in a large loop from R0/M0 out to the far left edge (x\u224868), down, and back to M5's gate, so the VIN1 and VB1 ports end up enclosed by that wire.",
+    "net39 runs from R1/M1 right and down to M4's gate and crosses the VIN2 wire with no junction, a crossing BEFORE did not have.",
+    "The outputs split to opposite sides at different heights: VOUT2 is on the left edge at y\u22481100 and VOUT1 on the right at y\u22481260. VIN2 also enters from the right."
+   ],
+   "deviations_from_official": [
+    "The official drawing places the two stages side by side (first stage M4/M5/M6 on the left, second stage M1/M2/M3 on the right) under one VDD rail. AFTER stacks them vertically.",
+    "The official drawing takes the inputs from the left and the differential output Vout between the two loads in the middle. AFTER puts VIN2 and VOUT1 on the right and VOUT2 on the left.",
+    "Each resistor has its own VDD symbol instead of one shared rail."
+   ],
+   "defects_after": [
+    "Wire crossing: net39 crosses the VIN2 wire next to M1.",
+    "The net37 wire wraps around the VIN1/VB1 ports along the left border.",
+    "Huge empty middle region; the layout is far larger than 10 devices need.",
+    "Labels net37, net39, net38 and net41 sit flush on their wires.",
+    "A jog in the VOUT2 and VOUT1 tap wires, and the two output taps are at asymmetric heights."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "differential_pair",
+   "complexity": "medium"
+  },
+  {
+   "pair": "ag_650",
+   "circuit_reading": "Two-transistor resistively loaded stage: M13 (VIN1, load R0) drives M0's gate through net5, the two sources share degeneration resistor R6 to VSS at net7, and M0 (load R1) gives VOUT1.",
+   "after_vs_before": "better",
+   "improvements": [
+    "M13 now faces its input: the gate is on the left and VIN1 is a port on the left edge. In BEFORE, M13 was mirrored and the VIN1 port sat inside the drawing between M13 and M0.",
+    "The net5-to-VIN1 wire crossing that BEFORE had (net5 vertical at x\u2248543 through the VIN1 wire) is gone.",
+    "R6 sits on the centre line under the shared source node net7, going to VSS. BEFORE parked R6 at the far left with a long detour wire.",
+    "VOUT1 is a port on the right edge, giving clean left-to-right flow that matches the official drawing."
+   ],
+   "regressions": [
+    "The drawing is wider and taller (about 1336x960 against 990x680), with a large empty band between M13 and M0."
+   ],
+   "deviations_from_official": [
+    "Nearly the official arrangement (M1=M13 left, M2=M0 right, R3=R6 centred under the sources). The only differences are separate VDD symbols instead of one rail, and the official's extra bulk wiring to ground."
+   ],
+   "defects_after": [
+    "Small jog in the VOUT1 tap wire.",
+    "The net5 label sits on its jog wire.",
+    "Generous empty space between the two columns."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "differential_pair",
+   "complexity": "simple"
+  },
+  {
+   "pair": "ag_71",
+   "circuit_reading": "Resistively loaded NMOS differential pair M0/M1 (VIN1/VIN2), loads R0/R1 to VDD, outputs VOUT1/VOUT2, and the common source node brought out as port IB1.",
+   "after_vs_before": "mixed",
+   "improvements": [
+    "The outputs now sit on the outside like the official drawing: VOUT1 at the left edge and VOUT2 at the right edge. In BEFORE, both pointed right and the VOUT1 port sat inside the drawing between the branches.",
+    "The pair stays mirrored, with VIN1 on the left and VIN2 on the right."
+   ],
+   "regressions": [
+    "Symmetry is broken at the outputs: VOUT1 taps just below R0 (y\u2248280), while VOUT2 taps much lower on M1's drain (y\u2248380), with a jog down to y\u2248420.",
+    "The drawing is wider (1336 against 990 px), with a large empty centre between the two halves."
+   ],
+   "deviations_from_official": [
+    "The official drawing has the tail node P on the centre axis, with the current source ISS below it. Both generated drawings put IB1 on the left, at M0's source corner.",
+    "The official drawing has one VDD rail. Bulk ties are drawn as separate VSS ground symbols in the middle of the drawing, which the official one does not show."
+   ],
+   "defects_after": [
+    "VOUT1 and VOUT2 taps are at different heights, with jogs on both wires.",
+    "The IB1 port is off-centre (left), not at the symmetric tail node.",
+    "Empty centre."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "differential_pair",
+   "complexity": "simple"
+  },
+  {
+   "pair": "ag_82",
+   "circuit_reading": "Gilbert-type variable-gain differential amplifier: input pair M5/M0 (VIN1/VIN2) with common source IB1 feeds two steering pairs, M1/M2 on net28 and M3/M4 on net34 (gates VCONT1/VCONT2), cross-coupled into loads R0 (VOUT1) and R1 (VOUT2).",
+   "after_vs_before": "better",
+   "improvements": [
+    "Clear vertical hierarchy: load resistors on top, the four steering devices in one row, and the input pair M5/M0 below them with IB1 at the bottom.",
+    "Far fewer text collisions. In BEFORE, VOUT2 overlapped the VCONT2 wire, VCONT2 text touched M1's drain, the VCONT1 and net28 labels were stacked on M2's source wire, and net34 overlapped a wire.",
+    "VIN1, VCONT1 and VOUT1 ports are on the left edge and VIN2 and VOUT2 on the right. BEFORE had the VOUT2, VCONT1 and VCONT2 ports inside the drawing.",
+    "Fewer crossings than BEFORE, which had several around the VCONT2 and VOUT1 wires."
+   ],
+   "regressions": [
+    "Very wide drawing (2632x1000) with a large empty centre between M2 and M3.",
+    "VOUT1 is routed over the top of the whole drawing, from M4's drain at the far right to R0 at the far left."
+   ],
+   "deviations_from_official": [
+    "Steering-row order is M1, M2, M3, M4. The official order is M1, M3, M4, M2 in its numbering, which is M1, M2, M4, M3 here: outer devices on VCONT1 and inner devices on VCONT2. In AFTER, M3 and M4 are swapped, so the quad is not mirror-symmetric and the VOUT1 wire must cross the whole drawing.",
+    "The official drawing puts the two loads RD symmetrically above the outer devices, with Vout between them. AFTER puts R0 at the far left and R1 in the centre.",
+    "The official drawing takes Vin and Vcont as differential inputs from the left. AFTER puts VIN2 on the right, and VCONT2 is a port in the middle of the drawing."
+   ],
+   "defects_after": [
+    "Wire crossing: the VOUT2 wire, from M3's drain to the right edge, crosses the vertical VOUT1 wire at M4's drain with no junction.",
+    "The net label 'VCONT1' on M3's gate overlaps M3's gate and drain lead.",
+    "The VCONT2 port for M2 sits inside the drawing, between M2 and M3.",
+    "Long VOUT1 wire over the top of the drawing, and an extra dogleg plus junction at the VOUT1 port next to R0.",
+    "Six separate bulk VSS symbols clutter the steering row and the input row."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "differential_pair",
+   "complexity": "simple"
+  },
+  {
+   "pair": "ag_602",
+   "circuit_reading": "TSPC divide-by-2/3 prescaler: flip-flop 1 (M15/M13/M9, M16/M10, M17/M11, output net09) and flip-flop 2 with modulus control (M0, M18/M1, M4/M5/M6/M14, M2/M7, M3/M8 to VOUT1), clocked by VCLK1, with inverter XI4 feeding VOUT1 back as net028.",
+   "after_vs_before": "mixed",
+   "improvements": [
+    "Functional grouping follows the official drawing: flip-flop 1's three stages run left to right (M15/M13/M9, then M16/M10, then M17/M11), followed by flip-flop 2 (M0/M4/M5/M14 with M18/M1/M6, then M2/M7, then M3/M8) with VOUT1 at the right edge. BEFORE split flip-flop 1, with stage 1 (M15/M13/M9) at the far right and stages 2-3 at the far left.",
+    "PMOS devices are consistently on the top row and NMOS below, each stage a vertical column.",
+    "Fewer crossings. BEFORE had several, around VOUT1/net041 and the net038 loop near the inverter. AFTER has about one."
+   ],
+   "regressions": [
+    "The canvas grew to 5488x2260 (BEFORE 2560x1720), so at page scale the devices and text are tiny, with large empty areas between columns and in the bottom-left and bottom-right.",
+    "The inverter XI4 is placed alone at the bottom middle, far from both its input (VOUT1, at the right) and its output (net028, at the far left), so it needs two long loops along the bottom.",
+    "More clock labels overlap symbols. 'VCLK1' labels sit on top of M17, M10, M4, M7 and M3. In BEFORE, only M13 and M7 had this."
+   ],
+   "deviations_from_official": [
+    "The official drawing puts the inverter at the far left, ahead of flip-flop 1, with the output-to-inverter feedback running across the top. AFTER puts XI4 below the circuit, with the feedback along the bottom.",
+    "The official drawing groups each flip-flop in a box with a shared VDD rail and a shared ground. AFTER has separate VDD/VSS symbols per column.",
+    "The official drawing places the modulus-control devices (M18 and M14) on one vertical line at the right of flip-flop 2's first stage, with Modulus Control coming from below. AFTER has VCONT1 as a port at the bottom centre for M14 and as a label on M18's gate."
+   ],
+   "defects_after": [
+    "Unreadably small at page scale because of the 5488x2260 canvas.",
+    "'VCLK1' net labels overlap the gate/source of M17, M10, M4, M7 and M3, and the 'net028' label is struck through by M9's gate wire.",
+    "Wire crossing: M1's gate wire drops vertically through the net041 horizontal wire with no junction.",
+    "The VCONT1 port is inside the drawing, at the bottom centre.",
+    "Long feedback loops around the isolated inverter XI4.",
+    "Jogs at net029, net09, net030 and net038."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "digital_logic_like",
+   "complexity": "medium"
+  },
+  {
+   "pair": "ag_651",
+   "circuit_reading": "First-order RC low-pass filter: R0 in series from VIN1 to VOUT1 and C0 from VOUT1 to VSS.",
+   "after_vs_before": "worse",
+   "improvements": [],
+   "regressions": [
+    "BEFORE drew the textbook arrangement (VIN1, then R0, then the node, then VOUT1 on one straight line, with C0 hanging down to VSS). AFTER bends the signal path: after R0 the wire turns down about 200 px to the C0 node, and VOUT1 leaves from that lower node with an extra jog, so input and output are at different heights.",
+    "The 'C0' label now sits right under the VOUT1 jog wire and is crowded."
+   ],
+   "deviations_from_official": [
+    "The official drawing has R1 and the output on one horizontal line, with C1 dropping from the junction to ground. AFTER moves the output node down to the capacitor top, which makes an L-shaped path."
+   ],
+   "defects_after": [
+    "Needless L-bend and jog in a 2-element circuit.",
+    "The C0 label is crowded against the VOUT1 wire.",
+    "The R0 label floats far above the resistor body, at y\u224877 against the resistor at y\u2248192. BEFORE has the same problem."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "filter",
+   "complexity": "simple"
+  },
+  {
+   "pair": "ag_774",
+   "circuit_reading": "Four-NMOS cross-coupled linearized transconductor: M0/M1 take VIN1 and M3/M2 take VIN2; sources of M0+M3 tie at IB1 and of M1+M2 at IB2; M1/M3 drains go to VDD; outputs IOUT1 (M0) and IOUT2 (M2).",
+   "after_vs_before": "mixed",
+   "improvements": [
+    "All four devices are now in one mirror-symmetric row, like the official quad (M0 outer left, M2 outer right, gates of the outer devices facing their inputs). BEFORE used two separate rows grouped by source node.",
+    "VIN1 and VIN2 are wired as real connections from ports on the outer edges. BEFORE fed M1 and M2 through floating net labels, and its 'VIN1' label overlapped M1's gate.",
+    "IOUT1 is a port on the left edge, no longer inside the drawing."
+   ],
+   "regressions": [
+    "The inner order is M3 then M1. The official order has M1 (VIN1) next to M0 and M3 (VIN2) next to M2. So both inputs need long detours: VIN1 loops under the IB1 tail to reach M1, and VIN2 goes over the entire top of the drawing to reach M3.",
+    "The VIN2 detour drops vertically through the 'IOUT2' label text and wraps around the VIN2 port label.",
+    "The VIN1 and VIN2 detour wires run side by side about 20 px apart near x\u2248790-810.",
+    "Very wide (1976x500), with an empty gap between M3 and M1."
+   ],
+   "deviations_from_official": [
+    "The official drawing crosses the source (tail) connections under the row and keeps gate wiring local (M1 next to M0 on v1, M3 next to M2 on v2). AFTER swaps the inner devices and crosses the gate nets instead.",
+    "The official drawing brings the outputs iD1 and iD2 out at the top of the outer drains, with VDD between them. AFTER puts IOUT1 and IOUT2 at the side edges next to the inputs.",
+    "The official drawing has tail current sources to VSS. The netlist has none, so IB1 and IB2 are just labelled internal nodes."
+   ],
+   "defects_after": [
+    "A wire runs through the 'IOUT2' label text.",
+    "Long over-the-top and under-the-bottom gate detours.",
+    "The VIN2 port and label are enclosed by the detour wire.",
+    "Four separate bulk VSS symbols inside the row."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [
+    "54. regression: VIN1 and VIN2 detour wires run side by side ~20 px apart near x~790-810"
+   ],
+   "dataset": "analoggenie",
+   "category": "filter",
+   "complexity": "simple"
+  },
+  {
+   "pair": "ag_780",
+   "circuit_reading": "Bipolar linearized transconductor (Gm cell): emitter followers Q3/Q2 (VIN1/VIN2) with degeneration R0/R1 into diodes Q1/Q0 (common emitter net02, R2 to VSS), whose bases drive output pair Q5/Q4 (common emitter net033, R5 tail) with loads R3/R4 giving IOUT1/IOUT2.",
+   "after_vs_before": "better",
+   "improvements": [
+    "BEFORE was a 4800x980 single-row strip with tiny symbols, R1 and R0 drawn as hairpin U-turns, and long loops along the top and bottom to reach Q4/Q5 at the far right. AFTER is a compact, fully mirror-symmetric drawing.",
+    "Each half stacks correctly from VDD down: Q3, net013, R0, then diode Q1. Q5 sits beside Q1 with bases facing each other (mirror-like), and R3 is the load above Q5.",
+    "Both tail resistors, R2 (net02) and R5 (net033), are centred on the symmetry axis going down to VSS.",
+    "VIN1 on the left and VIN2 on the right as edge ports, and the diode loops of Q1 and Q0 are mirrored."
+   ],
+   "regressions": [],
+   "deviations_from_official": [
+    "The official drawing flows left to right: input stage Q1-Q4 on the left and output pair Q5/Q6 with the I2 loads and outputs on the right. AFTER is centre-symmetric, with the output devices at the outer edges and IOUT1 leaving on the left and IOUT2 on the right.",
+    "The official drawing uses one VCC rail and draws the 2I1 and 2I2 tails and I2 loads as current sources. Here they are resistors R2/R5 and R3/R4, as the netlist defines them.",
+    "The substrate ground symbols on every BJT are not in the official drawing."
+   ],
+   "defects_after": [
+    "The 'net030' label is struck through by Q1's base lead.",
+    "The 'net02' and 'net033' labels overlap their wires, where the left and right branches meet the tail node at heights about 20 px apart (a stepped junction).",
+    "IOUT1 taps at y\u2248560 and IOUT2 at y\u2248680 (with jogs), which breaks the otherwise exact mirror symmetry.",
+    "Long vertical emitter wires from Q5 and Q4 down to the net033 bus along the outer edges."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "filter",
+   "complexity": "medium"
+  },
+  {
+   "pair": "ag_1044",
+   "circuit_reading": "Clock-swap switch matrix: inverter XI0 makes net7 = NOT VCONT1, and four NMOS pass switches (M1/M0 from VCLK1, M3/M2 from VCLK2) send VCLK1/VCLK2 to the outputs VCLK3/VCLK4 according to VCONT1.",
+   "after_vs_before": "worse",
+   "improvements": [
+    "XI0 now sits at the left with the VCONT1 port on the left edge driving its input, so the inverter reads left to right. BEFORE put XI0 on the right and ran net7 back across the drawing in a long loop.",
+    "Every clock net appears once as a wired port. BEFORE drew a port symbol plus a duplicate text label for each of VCLK1, VCLK2, VCLK3 and VCLK4.",
+    "Switches that share an input are wired together: M1 and M0 share one VCLK1 source wire, and M3 and M2 share VCLK2."
+   ],
+   "regressions": [
+    "The four switches sit in one horizontal row 2352 px wide (about 3.6:1), with a large empty gap between M0 and M3. BEFORE was a compact 2x2 grid (M3/M2 above M1/M0).",
+    "Gate labels collide with symbols: 'VCONT1' is written over M1's gate and runs into the name 'M1', and 'net7' is drawn over M3's gate.",
+    "The VCLK3 and VCLK4 output trunks run as two long parallel wires above the row and cross each other near M0: the VCLK3 jog crosses the VCLK4 riser at about x=887.",
+    "The VCLK4 port sits inside the drawing between M1 and M0. The outputs VCLK3/VCLK4 are on the left while the input VCLK2 is on the right edge, so signal flow is reversed.",
+    "The inverter output is not wired to the switch gates; net7 and VCONT1 reach M0/M3 and M1/M2 only through gate text labels."
+   ],
+   "deviations_from_official": [
+    "The official drawing stacks the four switches in one vertical column, with phi1/phi2 (VCLK1/VCLK2) as vertical buses from the top and the two outputs (VCLK3 = phi_x, VCLK4 = phi_y) leaving on the right. AFTER uses one horizontal row.",
+    "The official drawing groups switches by output (two per output). AFTER groups them by input (M1/M0 on VCLK1, M3/M2 on VCLK2).",
+    "In the official drawing the inverter at the left is wired to all four gates. In AFTER the gates are joined only by labels."
+   ],
+   "defects_after": [
+    "Text overlap: 'VCONT1' over M1's gate and name; 'net7' over M3's gate.",
+    "Crossing of the VCLK3 and VCLK4 trunks above M0.",
+    "The VCLK4 port is inside the drawing.",
+    "Huge empty area between M0 and M3 and below the inverter; very wide aspect ratio.",
+    "Inputs and outputs are on the wrong sides (VCLK3/VCLK4 outputs on the left, VCLK2 input on the right)."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "hierarchical",
+   "complexity": "simple"
+  },
+  {
+   "pair": "ag_1052",
+   "circuit_reading": "Limiting amplifier chain to logic. It has five parts: (1) a band-limiting differential amplifier with input pair M11/M12, tail M14 on VCM1, PMOS loads M7/M8 on VB5 and diode cross load M9/M10; (2) two resistor-loaded low-swing gain stages, M16/M17 (R0/R1, diode M15, tail M18) and M1/M2 (R2/R3, M3, tail M0); (3) a resistor-loaded gain stage M5/M6 (R4/R5, tail M4); (4) a level converter (followers M23/M13, diodes M24/M19, VB4 sinks M25/M20, push-pull M26/M27 and M21/M22); (5) output inverters XI1/XI0 to LOGICQ1/LOGICQ2.",
+   "after_vs_before": "better",
+   "improvements": [
+    "The first stage is now drawn conventionally: M7/M8 at VDD on top with the VB5 gate line, the M10/M9 load below them, input pair M11/M12 with VIN1 left and VIN2 right, and tail M14 at VSS. BEFORE put this stage below the second stage, with the VDD symbols of M8/M7 in the middle of the left column and tangled wires up to M16/M17.",
+    "The whole chain reads left to right in signal order: stage 1, M16/M17, M1/M2, M5/M6, level converter, then XI1/XI0, with LOGICQ1/LOGICQ2 ports at the right edge.",
+    "Each differential pair is mirrored, with gates facing outward (M16|M17, M1|M2, M5|M6) and the tail centred under it; the diode loads M15/M3 are centred between their resistor pairs.",
+    "BEFORE's label collisions are gone: 'net104' over XI0's input pin, the LOGICQ2 port over 'net122', and the VB4 port over 'net100'."
+   ],
+   "regressions": [
+    "The drawing is a single 10412x1460 strip (about 7:1), against BEFORE's 2.4:1, so text is unreadably small when fitted to a page.",
+    "The level converter is less compact than in BEFORE. net99 from R5 climbs to the top margin and runs across to the M21/M13 gates. net112 (M26/M27 output) crosses the M21/M22 column. net104 is routed under M22/M20 in a bottom loop to XI0.",
+    "VB4 is now split into a port at M25 and a loose label at M20's gate."
+   ],
+   "deviations_from_official": [
+    "The official drawing uses two rows: the band-limiting amplifier and low-swing stages on top, and the gain stage, level converter and buffer on the bottom. AFTER is one row.",
+    "The official level converter interleaves follower/diode/sink columns with the output devices so both outputs run straight to the buffers. AFTER groups [M23/M24/M25 | M26/M27] and a mirrored [M21/M22 | M13/M19/M20], which forces crossings.",
+    "Official interstage wires use a few clean crossings. AFTER has many near-parallel horizontal wires between stages."
+   ],
+   "defects_after": [
+    "Extreme 7:1 aspect ratio.",
+    "Bundle of near-parallel interstage wires around net86, net90, net91 and net95, with small step jogs, for example next to M2's gate and to the right of net91.",
+    "Crossing in stage 1: the wire from M9's source to M16's gate crosses the net83 riser at M12's drain.",
+    "net112 crosses the M21/M22 column; net99 makes a long detour over the top; net104 loops under M22/M20.",
+    "The VB5 port sits inside the drawing between M7 and M8, and the VIN2 port sits between M12 and M16."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "hierarchical",
+   "complexity": "complex"
+  },
+  {
+   "pair": "ag_400",
+   "circuit_reading": "Switched Gm-R-C stage (Razavi). Input switches XI11/XI10 (VIN1/VIN2, VCLK1) and VCM switches XI12/XI13 (VCLK2) drive the Gm1 pair M9/M10 (tail IB4). The centre R block is PMOS M0/M2 (VB1) over NMOS cascodes M4/M1 (VB2) and M5/M3 (VB3). Switches XI15/XI14 (VCLK2) sample net033/net035 onto C0/C2, which drive the Gm2 pair M11/M8 (tail IB3). Outputs IB2/IB1 are cross-connected.",
+   "after_vs_before": "better",
+   "improvements": [
+    "The R block is now two mirrored cascode columns, M0/M4/M5 and M2/M1/M3, with shared straight bias lines VB1/VB2/VB3 between them. BEFORE scattered these devices and ran VB3 in a long loop under the whole drawing.",
+    "The whole drawing is mirror-symmetric about a vertical axis (switch pair, Gm half and S/C on each side), with C0/C2 at the bottom to VSS and IB2/IB1 as top buses.",
+    "There are fewer crossings in the middle, and the transmission-gate blocks are no longer wedged between transistors as in BEFORE (XI12/XI11 between M4/M5 and M9)."
+   ],
+   "regressions": [
+    "The Gm1 pair M9/M10 is now split to the far left and far right corners, with the shared tail shown only by an IB4 port and an IB4 label. In BEFORE, M9 and M10 were near each other and joined by a wire.",
+    "Long nested loops over the top at both outer ends: IB2 and net52 on the left, IB1 and VIN2 on the right."
+   ],
+   "deviations_from_official": [
+    "The official drawing flows left to right: input/VCM switches, then the Gm1 pair (M9/M10 together over one current source), the R block, switches S3/S4, C1/C2, and finally the Gm2 pair (M11/M8 together) at the right.",
+    "AFTER uses symmetric left/right halves instead. It splits both differential pairs, places the input switches on both outer edges, and puts the Gm2 halves next to the R block."
+   ],
+   "defects_after": [
+    "Wires run through instance text: the net52 riser goes through the 'TRANSMISSION_GATE' label of XI11, and the IB1/VIN2 risers go through XI10's label.",
+    "The IB2 wire and the net52 wire cross at the top left.",
+    "The VB1/VB2/VB3 ports sit between the two cascode columns, inside the drawing.",
+    "The net52/net55 vertical buses run outside the column of VIN/VCM ports, so those ports are not at the drawing edge.",
+    "Large empty areas below the cascode and around XI15/XI14."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [
+    "25. defect: net52/net55 buses run outside VIN/VCM port column so those ports are not at the edge"
+   ],
+   "dataset": "analoggenie",
+   "category": "hierarchical",
+   "complexity": "complex"
+  },
+  {
+   "pair": "ag_1135",
+   "circuit_reading": "Bipolar differential LC oscillator with a cascode output buffer, drawn upside-down in supply naming: VSS is the top ground rail and VDD is the negative V0 rail at the bottom. Q2/Q3 form the oscillator core (bases via L4/L5 to bias net15, emitters via L6/L7, C2/C3 to net14, L8/L9 to the tail). Q0/Q1 are the buffer, with bases at net13 and loads L0/L1, C0/C1, R0/R1 and L2/L3. Q4/Q5 form the mirror tail with R2/R3/R4, and resistor/diode dividers R7-R12 and R5/R6/D0/D1 provide bias.",
+   "after_vs_before": "better",
+   "improvements": [
+    "The core is drawn as two mirrored columns, Q0 over Q2 on the left and Q1 over Q3 on the right, with the cascode properly stacked.",
+    "The tank loads C0/L0/R0 and R1/L1/C1 are mirrored along the top with L2/L3 joining them, as in the official drawing; L4/L5, L6/L7, C2/C3 and L8/L9 are mirrored too.",
+    "BEFORE was a sprawling 8054x3352 tangle: Q5 isolated at the lower right, L6-L9 and Q0-Q3 interleaved with many crossings, and long wires across the top. AFTER has very few crossings."
+   ],
+   "regressions": [
+    "The bias networks (R7/R8/R9 for net13, R10/R11/R12/VB1 for net14, R5/R6/D0/D1 for net15) are now isolated fragments in the left and right margins, connected only by net13/net14/net15 labels. In BEFORE they were wired, though messily."
+   ],
+   "deviations_from_official": [
+    "The official drawing has a ground rail on top with all loads hanging from it, and a V0 rail at the bottom. The bias resistor/diode ladders are vertical columns between the rails on the right, with the VB port on the right.",
+    "In the official drawing the Q4/Q5 mirror sits directly under the core at bottom left. In AFTER, Q5 is far to the right, about 2400 px from Q4.",
+    "AFTER has no rails: each part has its own VSS or VDD symbol. Emitter resistors R2/R3 are drawn with an up-pointing VDD symbol and a wire looping back to the emitter."
+   ],
+   "defects_after": [
+    "Huge empty centre between the two columns, from L2/L3 down to L8/L9; the sparse 6440x3672 canvas makes text tiny.",
+    "Disconnected-looking bias fragments in the margins.",
+    "Loop-back wiring at R2, R3, R4 and around R8/R9; the L3 U-turn.",
+    "The Q4-Q5 base wire spans almost the full width."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [
+    "31. defect: Q4-Q5 base wire spans almost full width"
+   ],
+   "dataset": "analoggenie",
+   "category": "oscillator",
+   "complexity": "complex"
+  },
+  {
+   "pair": "ag_1177",
+   "circuit_reading": "NMOS cross-coupled LC VCO: cross pair M0/M1, tank inductors L0/L1 fed from IB1 at the top, and PMOS varactors M2/M3 (D=S=B=VCONT1) coupled to VOUT1/VOUT2 through L2/L3.",
+   "after_vs_before": "better",
+   "improvements": [
+    "Matches the official arrangement: IB1 at the top, L0/L1 hanging down to the VOUT1/VOUT2 nodes, and M0/M1 below with mirrored, inward-facing gates and VSS at the bottom.",
+    "The L2/M2 and L3/M3 varactor branches are mirrored on the outer sides. The VOUT1 port is on the left edge and VOUT2 on the right edge.",
+    "BEFORE stacked both varactors at the left, laid the inductors out in a horizontal row with their names floating far from the symbols (L3), and put the IB1 and VOUT1 ports inside the drawing."
+   ],
+   "regressions": [
+    "The varactor source, drain and bulk now carry VCONT1 text labels (three per device) instead of a wired Vctrl node. The only VCONT1 port is on M2's bulk."
+   ],
+   "deviations_from_official": [
+    "The official drawing ties both varactors with a wired Vctrl bus at the bottom; AFTER uses labels.",
+    "The official cross-coupling is an X between drains and gates; AFTER uses one wire looping over and one under.",
+    "The varactors sit lower than the tank, below the output nodes rather than directly under them."
+   ],
+   "defects_after": [
+    "The M0 and M1 gate wires lie on the same horizontal line at gate height, separated by a gap of only about 20 px (M0's stub turns down at x\u2248868 and M1's wire starts at x\u2248884). They can be misread as a gate-to-gate tie.",
+    "The name 'M2' is crowded against the VCONT1 port text; the 'VCONT1' bulk label of M3 is close to the name 'M3'.",
+    "Empty centre between L0 and L1."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [
+    "34. defect: 'M2' crowded against VCONT1 port text; M3's VCONT1 bulk label close to 'M3'"
+   ],
+   "dataset": "analoggenie",
+   "category": "oscillator",
+   "complexity": "simple"
+  },
+  {
+   "pair": "ag_406",
+   "circuit_reading": "Three-stage differential ring oscillator: resistor-loaded differential pairs M0/M1 (R0/R1, tail IB1), M3/M2 (R2/R3, tail IB2) and M4/M5 (R5/R4, tail IB3), with inverting feedback from stage 3 (net16/net15) back to stage 1.",
+   "after_vs_before": "better",
+   "improvements": [
+    "The three stages sit in one row in ring order, as in the official drawing. Each pair is mirrored (gates outward), with its resistor loads on top to VDD and its tail port centred below.",
+    "BEFORE split stage 1 (M0 at the far left, M1 at the far right, joined by a long IB1 loop under everything) and placed stage 3 (M4/M5) in a second row."
+   ],
+   "regressions": [
+    "4236x800 strip (5.3:1) with small text, against BEFORE's nearly square layout.",
+    "More wire crossings around stage 2 than in BEFORE."
+   ],
+   "deviations_from_official": [
+    "The official drawing has one VDD rail and drawn current sources; AFTER has a VDD symbol per resistor and IB ports.",
+    "The official feedback is two nested rectangles around the whole drawing. AFTER sends net16 over the top, net15 under the bottom, and the forward net9 (stage 2 to M5's gate) over the top to the far right edge.",
+    "Each transistor has a bulk stub to its own VSS symbol."
+   ],
+   "defects_after": [
+    "Around M2: the net8 wire crosses the R2/net11 drop, and the net11 wire crosses the net9 drain jog and the net8 drop.",
+    "The net9 riser and the net8 drop to M2's gate lie on the same vertical line (x\u2248975 in the crop) with only a small gap. They read like one wire.",
+    "The net9 riser crosses the net16 top wire.",
+    "Wide empty gaps inside and between stages; tiny text at page scale."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "oscillator",
+   "complexity": "medium"
+  },
+  {
+   "pair": "ag_526",
+   "circuit_reading": "Differential Colpitts-type LC oscillator (Razavi). Source-follower NMOS M3/M0 have their gates on the L1-net02-L3 chain, with centre net02 biased from VDD by R1. Feedback capacitors C4/C5 connect gate to source, and load capacitors C2/C3 plus current ports IB1/IB2 sit at the sources.",
+   "after_vs_before": "better",
+   "improvements": [
+    "M3 is on the left and M0 on the right, both gates facing inward to the horizontal L1-net02-L3 chain. R1 is centred above net02 to VDD, C4/C5 are mirrored from the gate nodes down to the source nodes, and C2/C3 sit at the bottom to VSS. This matches the official arrangement.",
+    "BEFORE routed M0's gate down to a bottom L3 loop, placed the C5/C4/L1 names on top of wires, and put the IB1 port inside the drawing; all of this is fixed."
+   ],
+   "regressions": [
+    "Minor: the IB2 port joins low, near C3, while IB1 joins high, near M3's source, which breaks the otherwise exact mirror."
+   ],
+   "deviations_from_official": [
+    "The official drawing has current sources I1/I2 directly under the source nodes, with the load caps outboard. AFTER uses IB ports, with C2/C3 directly under the sources.",
+    "The official feedback caps are horizontal at source level; AFTER draws C4/C5 vertically, hanging from the gate nodes."
+   ],
+   "defects_after": [
+    "The 'net08' label overlaps the L1 coil.",
+    "The L1/L3 names float about 110 px above their inductors.",
+    "Asymmetric IB1/IB2 tap heights; an empty band below the inductor chain."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [
+    "42. regression (minor): IB2 joins low near C3, IB1 high near M3 source, breaking mirror"
+   ],
+   "dataset": "analoggenie",
+   "category": "oscillator",
+   "complexity": "medium"
+  },
+  {
+   "pair": "ag_547",
+   "circuit_reading": "NMOS cross-coupled LC VCO: L0/L1 to VDD, cross pair M3/M0 with tail port IB1, NMOS varactors M1/M4 (D=S=VCONT1, gates on VOUT1/VOUT2), and a loop filter of R0-C1 plus C0 on VCONT1.",
+   "after_vs_before": "better",
+   "improvements": [
+    "L0/L1 hang from VDD at the top down to the cross-coupled pair M3/M0 (mirrored, gates inward). Varactors M1 and M4 flank the pair on the outer sides, with the VOUT1 port at the left edge and VOUT2 at the right edge. This matches the official core.",
+    "BEFORE drew the varactors M1/M4 above the inductors, so VDD symbols sat mid-drawing; it also placed the VOUT1/VOUT2/IB1 ports inside the drawing and wrapped net038 around the bottom and right side."
+   ],
+   "regressions": [
+    "The loop filter (R0, C1 and C0) is now a set of detached fragments in the bottom-right corner, connected only through VCONT1 labels and a port.",
+    "The 'VCONT1' drain/source label of M1 overlaps the 'VSS' text of its bulk ground.",
+    "About half the canvas (the lower left) is empty, and the width is now about 3:1."
+   ],
+   "deviations_from_official": [
+    "The official drawing places the loop filter (R1-C1 and C2) on the left between the VDD rail and a wired Vcont bus, which also ties both varactors' D/S and runs to the charge pump. AFTER uses VCONT1 labels and puts the filter at the bottom right.",
+    "The official tail current source sits under the pair. AFTER brings the IB1 port wire in from the left under M1."
+   ],
+   "defects_after": [
+    "Text overlap 'VCONT1'/'VSS' at M1.",
+    "Isolated filter fragments; C0 and C1 drawn horizontally, with C0 on a VDD stub.",
+    "Large empty area; small text at page scale."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "oscillator",
+   "complexity": "medium"
+  },
+  {
+   "pair": "ag_821",
+   "circuit_reading": "Basic NMOS cross-coupled LC oscillator: L0/L1 from VDD, cross pair M0/M1 with sources at VSS, and tank caps C0/C1 to VSS on the outputs VOUT1/VOUT2.",
+   "after_vs_before": "better",
+   "improvements": [
+    "Nearly identical to the official arrangement: L0/L1 on top, M0/M1 mirrored in the centre with gates inward, C0/C1 outboard to VSS, and the VOUT1/VOUT2 ports on the left and right edges.",
+    "BEFORE put M0 and M1 at opposite ends of the drawing with the inductors and caps between them, VOUT1/VOUT2 ports inside, and long cross-coupling loops above and below everything."
+   ],
+   "regressions": [],
+   "deviations_from_official": [
+    "The official drawing cross-couples with an X. AFTER uses one wire jogging over (M0's drain to M1's gate) and one loop under (M1's drain to M0's gate)."
+   ],
+   "defects_after": [
+    "The M0 and M1 gate wires lie on the same horizontal line, separated by only about 20 px (M0's gate stub turns down at x\u2248748, M1's gate wire comes down at x\u2248768). They can be misread as the gates being tied together.",
+    "Two junction dots are stacked on the VOUT1 riser at M0's drain."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "oscillator",
+   "complexity": "simple"
+  },
+  {
+   "pair": "ag_603",
+   "circuit_reading": "Charge pump (Razavi). PMOS bias diode M0 with C0 on IB2, and NMOS bias diode M4 with C1 on IB1. Up switches M2 (VCONT2) and M3 (VCONT1) set net10, which drives PMOS output M1. Down switches M7 (VCONT4) and M6 (VCONT3) set net12, which drives NMOS output M5. The output net20 lies between M1 and M5.",
+   "after_vs_before": "better",
+   "improvements": [
+    "The drawing is mirrored top to bottom: the PMOS half (C0, M0, M3, M2, M1) on top at VDD and the NMOS half (C1, M4, M6, M7, M5) on the bottom at VSS, with the output stack M1 over M5 on the right and net20 between them, as in the official drawing.",
+    "The IB2/IB1 bias ports are at the left edge, and each switch gate has its VCONT port right next to it.",
+    "BEFORE had the PMOS devices at the top left and an NMOS cluster at the bottom right, a long net10 wire, an empty lower-left quadrant, and text collisions ('VCONT2' against 'M0'; 'VCONT3'/'VCONT4' running into the net20 wire). All of these are fixed."
+   ],
+   "regressions": [],
+   "deviations_from_official": [
+    "The official drawing places the series switches M3/M6 sideways, directly in line between the bias node and the output gate node. AFTER draws them vertically in a middle row, with jogs.",
+    "The official drawing shows the bias currents as current sources on the left; AFTER uses IB ports."
+   ],
+   "defects_after": [
+    "The last character of 'net10' touches the vertical jog to M1's gate; 'net12' sits similarly tight near the jog to M5's gate.",
+    "The VCONT2/VCONT4 ports sit between M0/M4 and M2/M7, inside the drawing.",
+    "Empty band between the top and bottom halves."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "other",
+   "complexity": "medium"
+  },
+  {
+   "pair": "ag_666",
+   "circuit_reading": "Two-element diode clamp/limiter: R0 in series from VIN1 to VOUT1, D0 from VOUT1 to VSS (anode at VSS).",
+   "after_vs_before": "worse",
+   "improvements": [
+    "Ports use direction-specific shapes (input/output arrows) instead of the generic hexagon; otherwise nothing is better than BEFORE"
+   ],
+   "regressions": [
+    "VOUT1 no longer sits on the VIN1-R0 line: R0 runs into a long wire to a corner at the far right, drops to the D0 junction, and VOUT1 leaves from there with a small step in the wire. BEFORE had VIN1-R0-junction-VOUT1 in one straight row with D0 hanging below, which is the official arrangement",
+    "The canvas is wider (980 vs 640 px) only because of that long detour wire",
+    "The D0 label now sits right under the step in the VOUT1 wire"
+   ],
+   "deviations_from_official": [
+    "In the official drawing Vout is at the same height as Vin, the junction is right after R, and D drops straight down from it. In AFTER, VOUT1 comes off at the lower diode junction, about 200 px below VIN1",
+    "The R0 label floats about 115 px above the resistor (the official puts R just above and the value below)"
+   ],
+   "defects_after": [
+    "Needless step in the VOUT1 wire next to the D0 label",
+    "Long empty wire from R0 to the corner at x\u2248632",
+    "The R0 label floats far above its symbol"
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "other",
+   "complexity": "simple"
+  },
+  {
+   "pair": "ag_375",
+   "circuit_reading": "2\u00b7VBE generator: PMOS current sources M0/M1 (gates on VB1) bias a diode-connected PNP Q0 (net02) and a PNP follower Q1 whose emitter is VOUT1.",
+   "after_vs_before": "same",
+   "improvements": [
+    "VOUT1 is now tapped at the Q1 emitter/M1 drain node right above Q1, close to where the official taps 2VBE at the Q2 emitter. BEFORE tapped it just under M1, which is equally valid. This is the only difference"
+   ],
+   "regressions": [],
+   "deviations_from_official": [
+    "Q1 (follower) sits on the bottom row next to Q0 rather than raised to mid-height directly under M1 as in the official drawing (Q2 sits under the right PMOS with its emitter up)",
+    "M0/M1 are about 600 px apart with a long gate line, and VB1 enters between them in the middle of the drawing. The official has a compact pair with Vb coming in from the right edge",
+    "The official has a single VDD rail; ours uses two VDD symbols and three VSS ground symbols plus BJT substrate stubs labelled '0'"
+   ],
+   "defects_after": [
+    "Large empty area in the middle (roughly 550\u00d7350 px) between the PMOS row and the BJT row",
+    "Substrate pins of Q0/Q1 drawn as dangling stubs with '0' text, which is clutter",
+    "The VB1 port is inside the drawing, between M0 and M1"
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "power_management",
+   "complexity": "simple"
+  },
+  {
+   "pair": "ag_381",
+   "circuit_reading": "Self-biased bandgap/PTAT core: PMOS cascode mirror M13/M6 (left) and M1/M7 (right) on top, resistors R1/R2 between the PMOS and NMOS stacks, NMOS cascode mirror M3/M4 (left) and M5/M8 (right), with R0 + Q0 and Q1 as the PNP emitter loads.",
+   "after_vs_before": "better",
+   "improvements": [
+    "Two clean vertical branches like the official: left M13-M6-R1-M3-M4-Q1, right M1-M7-R2-M5-M8-R0-Q0. BEFORE scattered them (NMOS M3/M4 at top-left on the PMOS row, M5/M8 on different rows, PMOS on the far right)",
+    "Each mirror pair now shares one horizontal gate line at matching heights (M13/M1, M6/M7, M3/M5, M4/M8)",
+    "PMOS on top, NMOS in the middle, PNPs at the bottom, so supply is on top and ground at the bottom. BEFORE had NMOS M3 drawn at VDD level",
+    "Far fewer crossings and no long U-loops like BEFORE's R2 return loop to the far right (x\u22481955) or the R0 run across the bottom"
+   ],
+   "regressions": [],
+   "deviations_from_official": [
+    "The two columns are about 700 px apart; in the official they sit side by side",
+    "Long empty vertical runs: M7 to R2, M8 to R0 to Q0, and especially M4 to Q1 (about 550 px)",
+    "Q1 is mirrored, with its base facing right, while Q0's base faces left; in the official both bases face left",
+    "The net024 gate feedback (M7 drain to the M1/M13 gates) is routed as a loop over the top of the M1 VDD symbol instead of a short local tap"
+   ],
+   "defects_after": [
+    "net024 wire loops above the VDD supply symbol of M1 and around the whole M1/M7 column",
+    "Next to M3, the net08 tap (R1 bottom/M3 drain to the M4/M8 gates, x\u2248177 displayed) crosses the net025 tap (R1 top to the M3/M5 gates, x\u2248165) with no junction, about 20 px from a real junction dot. This is confusing",
+    "Huge empty vertical space; the drawing is very tall and thin",
+    "The Q1 substrate pin goes to an unlabeled ground symbol, while Q0 shows a '0' stub. This is inconsistent"
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [
+    "regression: Extreme aspect ratio: 1566\u00d73416, versus BEFORE's 2744\u00d71372"
+   ],
+   "dataset": "analoggenie",
+   "category": "power_management",
+   "complexity": "medium"
+  },
+  {
+   "pair": "ag_553",
+   "circuit_reading": "PLL charge pump: NMOS bias mirror M6 (diode, IB1) to M5/M1, PMOS mirror M4 (diode) to M3, switch stack M3-M2(VCONT1)-M0(VCONT2)-M1, and a loop filter (C0 shunt; R0+C1 series) on the output VCONT3.",
+   "after_vs_before": "better",
+   "improvements": [
+    "Arrangement now matches the official: diode PMOS M4 to the left of M3, bias M6/M5 at bottom-left with IB1 entering from the left edge, the M3/M2/M0/M1 stack as the central column, and the loop filter plus VCONT3 output on the right",
+    "The VCONT1/VCONT2 (Up/Down) inputs drive the M2/M0 gates from the left. BEFORE had the gates facing right with ports placed among devices",
+    "Text overlaps gone: BEFORE had the 'net04' label over the M4 gate/symbol, the M5 drain wire through 'VCONT1', and 'VCONT2' running into the 'M5' label",
+    "The VCONT3 port moved from the middle of BEFORE's drawing to the right edge"
+   ],
+   "regressions": [
+    "The loop filter is still convoluted, in a different way: R0 is drawn upside down with nested wire loops (see defects)"
+   ],
+   "deviations_from_official": [
+    "The official hangs the series R and C straight down from the Vcont node, with the shunt C beside them. In AFTER, R0 sits with its bottom on the VCONT3 node and its top (net025) wraps around to C1, and the VCONT3 port is reached by a second loop over R0",
+    "The bias gate line from M5 to M1 dips in a U below M5's VSS symbol instead of running straight",
+    "Wide empty band between the M4/M5 column and the center column (about 450 px)"
+   ],
+   "defects_after": [
+    "Nested U-loops around R0 (net025 loop inside the VCONT3 loop)",
+    "The gate line to M1 detours below M5's ground symbol and VSS label",
+    "Blue internal-net labels net026/net027/net025 add some clutter (project convention)"
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "power_management",
+   "complexity": "medium"
+  },
+  {
+   "pair": "ag_730",
+   "circuit_reading": "Brokaw bandgap reference: PNP mirror Q0 (diode)/Q1 on top, NPN core Q3/Q4 with R4 between the bases, emitter resistors R2/R3, NPN follower Q2 driving VOUT1 and the divider R0/R1 that feeds back to the Q4 base (net14).",
+   "after_vs_before": "better",
+   "improvements": [
+    "The core structure now reads like the official: Q0/Q1 mirror on top with bases facing each other, Q3 directly under the diode Q0 and Q4 under Q1, and R4 drawn horizontally between the Q3/Q4 bases (official R3)",
+    "Follower Q2 sits on the top row to the right with VOUT1 at the right edge. BEFORE put Q2 at the top of a 980\u00d73772 single column with VOUT1 inside the drawing and duplicated as a net label",
+    "Collectors up and emitters down; supply on top, ground at the bottom",
+    "No more full-height wire loops: BEFORE's R4/R2 nets wrapped the entire 3772 px height"
+   ],
+   "regressions": [],
+   "deviations_from_official": [
+    "Q2 (official Q7) is about 830 px right of Q1 instead of right next to the mirror",
+    "The divider is not a vertical stack under the Q2 emitter: R0 is horizontal with jogs (left end through a step at x\u22481703, right end dropping to net14), and only R1 is vertical",
+    "The R2/R3 emitter network is not stacked under Q3. R2 is horizontal at the bottom-left, and R3 hangs under the Q4 column about 300 px below",
+    "No supply/ground rails, and every BJT shows a substrate ground symbol, including Q0/Q1 next to VDD"
+   ],
+   "defects_after": [
+    "The net14 feedback wire (y\u2248567, from the Q4 base to the R0/R1 node) crosses the Q4 emitter/R3 vertical (x\u2248928) with no junction",
+    "Large empty areas: the middle-right between Q1 and Q2, and the whole lower half except R3/R1",
+    "Device labels R4, R2 and R0 float about 80 px above their symbols",
+    "Unlabeled substrate ground symbols under all five BJTs add clutter"
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "power_management",
+   "complexity": "medium"
+  },
+  {
+   "pair": "ag_736",
+   "circuit_reading": "Bias string of a diode-connected PMOS M1 from VDD, resistor R0, and a diode-connected NMOS M0 to VSS.",
+   "after_vs_before": "better",
+   "improvements": [
+    "A single straight vertical stack M1-R0-M0 from VDD to VSS, identical to the official arrangement",
+    "Both diode connections are drawn as local gate-drain loops on the left",
+    "BEFORE placed M0 off to the right at a different height, flipped R0 with a U-loop from net6 around to its bottom, and ran net5 across horizontally"
+   ],
+   "regressions": [],
+   "deviations_from_official": [
+    "Net names net6/net5 are shown (project convention); the official has none",
+    "Slightly longer wires above and below R0"
+   ],
+   "defects_after": [],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "power_management",
+   "complexity": "simple"
+  },
+  {
+   "pair": "ag_1096",
+   "circuit_reading": "Feedforward-linearized double-balanced mixer pair (mixers A and B): eight LO switching NPNs (Q0-Q3, Q10-Q13) on VLO1/VLO2 with outputs IOUT1/IOUT2, eight emitter resistors R0-R7 down to four tail nodes (net25/29/35/39), tail current-source NPNs Q4/Q5/Q7/Q8 mirrored from diodes Q6 (IB2) and Q9 (IB1), and RF coupling caps C0-C3 from VRF1/VRF2.",
+   "after_vs_before": "worse",
+   "improvements": [
+    "Fewer long crossing bus wires than BEFORE",
+    "Each switching transistor still sits directly above its own emitter resistor (Q1/R1, Q0/R0, Q11/R6, \u2026), as in BEFORE"
+   ],
+   "regressions": [
+    "Almost all connectivity is now through net-name labels instead of wires. Resistors R0-R7 float, with labels at both ends (for example net58/net35), and the whole bottom row (Q4-Q9, C0-C3) is separate symbols with pin labels. BEFORE drew every connection as a wire",
+    "Overlapping text everywhere: 'VSS' over '0' at Q6/Q4/Q8, 'net59' over '0' at Q0, the same at Q12 (net54), Q10 (net56) and Q2 (net61), 'VLO2'/'VLO1' printed on the base wires of Q1/Q11/Q13/Q3, 'VRF1' on the C3 lead, and 'net39'/'net29' on the C1/C2 plates",
+    "A stray VSS port floats at the top-left corner, apparently attached to nothing",
+    "Even wider canvas: 9904\u00d71340 (7.4:1), versus BEFORE's 7652\u00d71540; at fit-to-page the text is unreadable"
+   ],
+   "deviations_from_official": [
+    "The official draws two mirrored mixers (B on the left, A on the right), each a quad over four resistors over the tail transistors and caps, with VLO in the center, IOUT at the top center and the bias diodes at the outer edges. AFTER has no per-mixer grouping: the quad order Q1, Q0, Q11, Q12, Q13, Q10, Q3, Q2 is spread over about 9000 px",
+    "There is no differential symmetry about a center axis",
+    "VLO1 enters inside the drawing next to Q0, and VRF1/IB1/IB2 sit along the bottom row among the devices"
+   ],
+   "defects_after": [
+    "Label-based connectivity hides the circuit; the resistors and bias devices look disconnected",
+    "Many overlapping text pairs (listed above)",
+    "Floating unconnected-looking VSS port at the top-left",
+    "Ports inside the drawing (VLO1, VRF1, IB1)",
+    "Huge empty areas between the three device rows and across the width"
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "rf",
+   "complexity": "complex"
+  },
+  {
+   "pair": "ag_1099",
+   "circuit_reading": "Sub-harmonic balanced mixer: RF tank L0||C0 on VRF1 and LO tank L1||C1 on VLO1, quarter-wave networks L2 (with C2/C3/C4 shunts) and L3 (with C5), core NPNs Q0 (base net14) and Q1 (base net15) with loads R0/R1, coupling caps C7/C6 into the IF differential pair Q3/Q2 with tail R4 and loads R3/R2 driving VIF2/VIF1.",
+   "after_vs_before": "better",
+   "improvements": [
+    "Signal flow now runs left to right as in the official: RF tank top-left, LO tank bottom-left, the L2 quarter-wave branch vertical between them, core transistors in the middle, and the IF pair plus VIF outputs on the right. BEFORE put VRF1 and VLO1 inside the drawing on the right half, flowing right to left, with VIF1/VIF2 among the devices at the upper left",
+    "The IF pair Q3/Q2 is mirrored with the R4 tail centered between them, and the Q2 base is fed by a long wire around the right edge, as in the official",
+    "Tank capacitors and inductors are drawn as clear parallel boxes. BEFORE had odd box loops around C6/C7 and one long wire under everything to the Q1 base"
+   ],
+   "regressions": [
+    "Canvas grew to 6044\u00d72812 (BEFORE 5080\u00d71460), with large empty regions"
+   ],
+   "deviations_from_official": [
+    "The core pair Q0/Q1 are not side by side with joined emitters; Q0 is on the top row and Q1 in the lower half under its own mid-drawing VDD symbol",
+    "The VIF1/VIF2 outputs leave at the right edge as two closely stacked ports, not as a differential port between the R3/R2 loads",
+    "The L3 network runs along the bottom row, away from the Q1 base region",
+    "The C7 Cblock sits in the middle of an about 1000 px wire from Q0 to Q3"
+   ],
+   "defects_after": [
+    "The VIF2 wire from the Q3 collector crosses the R2-Q2 collector vertical with no junction, about 40 px above the VIF1 junction dot",
+    "Very large empty areas (center and lower right), so the text is tiny at fit-to-page",
+    "Small jogs at C3 (net11) and at the R4 tail join",
+    "Inconsistent substrate display: Q0/Q1 show '0' text, Q2/Q3 show bare ground symbols"
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "rf",
+   "complexity": "medium"
+  },
+  {
+   "pair": "ag_455",
+   "circuit_reading": "Common-source NMOS amplifier M1 with resistive load R0 and a PMOS feedback device M0 (gate VB1) from VOUT1 to VIN1.",
+   "after_vs_before": "better",
+   "improvements": [
+    "The M1 gate faces left and is wired directly to the VIN1/M0-drain node, as in the official. BEFORE had the M1 gate facing right with a separate 'VIN1' net label, so VIN1 appeared twice",
+    "VB1 and VIN1 both enter from the left edge one above the other, and VOUT1 leaves at the right, matching the official Vb/Vin/Vout placement",
+    "M0 sits above-left of M1 with its drain dropping to the Vin node, close to the official M2 placement"
+   ],
+   "regressions": [],
+   "deviations_from_official": [
+    "The M0 source (VOUT1) wire loops up over M0 (y\u2248120) and comes back down to the R0 node; the official connects the M2 source horizontally to the Vout node",
+    "VOUT1 is tapped lower, between R0 and M1, so the output net has two junction dots on the same vertical"
+   ],
+   "defects_after": [
+    "Needless loop above M0 for the source connection",
+    "Small step in the VIN1 port wire"
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "rf",
+   "complexity": "simple"
+  },
+  {
+   "pair": "ag_476",
+   "circuit_reading": "Cascode LNA: input chain VIN1-R0-C0-L2 into the M0 source node net02 (degeneration L1, C2), M0/M2 cascode (M2 gate to VDD), load L0||R2 to VDD with C3 on VOUT1, and bias diode M1 (IB1, C1) feeding the M0 gate through R1.",
+   "after_vs_before": "better",
+   "improvements": [
+    "Input chain R0-C0-L2 now runs left to right along the bottom into the M0 source node. BEFORE started VIN1 at the top and wrapped net1 down the full right edge to C0 below the ground symbols, then looped back to L2",
+    "M0/M2 cascode stacked in the center with the L0/R2 load on top and VOUT1 + C3 at the right edge, similar to the official cascode/inductor-model column",
+    "Bias M1 + C1 + IB1 grouped on the left with R1 running horizontally into the M0 gate",
+    "Text collisions gone: BEFORE had 'C0' under 'VSS' (L1) and 'L2' under 'VSS' (C3), and the net1 wire ran through the 'VOUT1' text"
+   ],
+   "regressions": [],
+   "deviations_from_official": [
+    "The bias block is on the left and VOUT1 on the right, while the official has bias on the right and Vout on the left. AFTER follows the inputs-left/output-right convention instead",
+    "VOUT1 is tapped about 300 px away from the L0/R2 load node, through a jog and a long horizontal",
+    "The input chain enters at the M0 source node (this follows the netlist), with L1 and C2 both on net02"
+   ],
+   "defects_after": [
+    "Labels R0, C0, L2 and R1 float about 85 px above their symbols",
+    "Two junction dots almost on top of each other on net02 (y\u2248842 and y\u2248857 displayed), caused by the L2 jog",
+    "Large empty area in the upper-left quadrant"
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "rf",
+   "complexity": "medium"
+  },
+  {
+   "pair": "ag_511",
+   "circuit_reading": "A four-switch passive mixer core. M6/M7 drive VOUT1 and M8/M9 drive VOUT2; the gates are VLO1/VLO2, and the sources are cross-connected to the baseband/bias nodes VBB1/VBB2.",
+   "after_vs_before": "mixed",
+   "improvements": [
+    "The devices are grouped by output node: M6+M7 share the VOUT1 drain wire, M8+M9 share VOUT2. The two halves mirror each other about the vertical centre axis.",
+    "VBB1 (M7-M8 sources) and VBB2 (M6-M9 sources) are drawn as real wires. BEFORE mixed wires with stray text labels (VBB2 as a bare label on M6, VLO2 as a bare label on M9).",
+    "There is no duplicate VOUT1 any more. BEFORE showed VOUT1 both as a text label on M7 and as a port on M6."
+   ],
+   "regressions": [
+    "The layout is a 5:1 strip (1976x400) with a large empty gap between the M7 and M8 halves. BEFORE was a compact 2x2.",
+    "VOUT1 is now a port on the far left, so the outputs are split across both edges and one output sits on the input side.",
+    "The VBB1 port sits inside the drawing between M7 and M8, not on an edge.",
+    "VBB2 is a long wire that runs the full width under the drawing."
+   ],
+   "deviations_from_official": [
+    "The official figure stacks the four switches in one vertical column: the LO pair on top, the LO-bar pair at the bottom, with a crossover in the middle. AFTER puts them in one horizontal row grouped by output, not by LO phase.",
+    "The official figure has the baseband/VBB inputs on the left and both outputs X/Y on the right. AFTER puts VOUT1, VLO1 and VBB2 on the left and VOUT2, VLO2 on the right.",
+    "Each NMOS gets its own VSS body-tie ground symbol (4 grounds). The official figure omits the bodies."
+   ],
+   "defects_after": [
+    "The floating gate label 'VLO2' on M7 is written over the M7 gate plate and channel (text overlapping the symbol).",
+    "Large empty centre area; very wide, flat aspect ratio.",
+    "The VBB1 port is inside the drawing.",
+    "Output VOUT1 is on the left edge."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [
+    "3. regression: The VBB1 port sits inside the drawing between M7 and M8, not on an edge."
+   ],
+   "dataset": "analoggenie",
+   "category": "rf",
+   "complexity": "simple"
+  },
+  {
+   "pair": "ag_590",
+   "circuit_reading": "A differential RF LNA/driver with inductor loads. L0/L1 load the M2/M3 cascodes (gate VB3). Under each cascode are a class-A device (M0, biased from VB1 through R2; M1, biased from VB2 through R3) and a class-B device (M4/M5, biased to VSS through R1/R0). Each side is AC-coupled from VIN1/VIN2 through C1/C2 and C0/C3.",
+   "after_vs_before": "better",
+   "improvements": [
+    "The core is mirrored about the centre. The L0-M2-M0 stack (left) and the L1-M3-M1 stack (right) form vertical cascode columns with VDD on top. The class-B devices sit outside them (M4 far left, M5 far right), the same mirror order as the official class A/B split.",
+    "VB3 drives both cascode gates M2/M3 on one horizontal line across the centre, as in the official figure.",
+    "The input networks are on their own sides: VIN1 with C1/C2/R1/R2 on the left, VIN2 with C0/C3/R0/R3 on the right. BEFORE scattered C0/C3/R3 at the top-left far from M1/M5, used VIN1 twice, and drew a long loop under M0.",
+    "The stray floating component labels of BEFORE (C0, C3, R3, C1, R2 text far from their symbols in empty space) are gone."
+   ],
+   "regressions": [
+    "The drawing is much wider (3856x1280) with long empty wire runs. VOUT1 goes from the L0/M2 node to a port at the far left edge.",
+    "There are new crossings in the bias wiring: R2/net8 down to M0's gate crosses the net10 wire, and R3/net14 down to M1's gate crosses the net21 wire."
+   ],
+   "deviations_from_official": [
+    "The official figure takes Vout differentially between the two drains, near the centre. AFTER sends VOUT1 to the far-left edge and VOUT2 to the far-right edge.",
+    "The official figure groups the class-A pair (M1/M2) and the class-B pair (M5/M6) in rows below the cascodes. AFTER puts M4/M0 and M1/M5 in one row, with the class-B devices outermost.",
+    "The official figure has a single Vb drawn at the left cascode gate. AFTER puts the VB3 port in the middle of the drawing."
+   ],
+   "defects_after": [
+    "C2 and C3 are drawn with a U-turn loop: the VIN wire wraps around to the far terminal of the capacitor.",
+    "R3 has a detour loop: its VB2 terminal wire goes up and over the resistor body.",
+    "The 'net8' label overlaps the M0 gate stub and gate plate.",
+    "The labels R2, C1, C0 and R3 sit well away from their symbols. The R3 label is separated from R3 by the VOUT2 wire.",
+    "Wire crossings: net8 x net10, and net14 x net21.",
+    "Large empty areas in the top-middle and centre."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "rf",
+   "complexity": "medium"
+  },
+  {
+   "pair": "ag_388",
+   "circuit_reading": "A sample-and-hold switch with a dummy switch for charge-injection cancellation. M3 (gate VCLK1) passes VIN1 to the hold node VOUT1 with hold cap C0 to VSS; M4 (gate VCLK2) has drain and source both shorted to VOUT1 (the dummy).",
+   "after_vs_before": "mixed",
+   "improvements": [
+    "The signal path now reads horizontally, VIN1 -> M3 -> hold node -> VOUT1 to the right, with C0 hanging below the node. This matches the official Vin -> M1 -> node -> Vout line with C_H below. BEFORE took VOUT1 off the top of M4's drain.",
+    "Inputs (VIN1, VCLK1) are on the left; VOUT1 and VCLK2 are on the right."
+   ],
+   "regressions": [
+    "M3 and M4 are drawn as ideal switch symbols, not NMOS transistors. The device type is lost, and the dummy M4 reads as a switch shorted by a rectangular wire loop, which is less clear than BEFORE's transistor with a shorted drain/source.",
+    "The new wiring has small jogs: VIN1 steps up to the M3 top terminal; the M3 bottom at y=220 and the node at y=240 are offset; VOUT1 jogs up to its port."
+   ],
+   "deviations_from_official": [
+    "The official figure draws M1/M2 as transistors with CK/CK-bar gates on top; AFTER uses switch symbols with the clocks entering from the sides.",
+    "In the official figure M1 is horizontal (Vin directly to its source). In AFTER M3 is vertical, with VIN1 coming in at its top terminal.",
+    "The official dummy M2 sits above the node with drain and source tied together underneath; AFTER draws M4's short as a loop to the left of the switch."
+   ],
+   "defects_after": [
+    "Several small wire jogs at the VIN1 entry, the hold node and the VOUT1 exit.",
+    "The labels M3 and M4 sit very close to the switch terminal dots.",
+    "The ideal-switch rendering hides that M4 is a dummy transistor."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "switched_capacitor",
+   "complexity": "simple"
+  },
+  {
+   "pair": "ag_390",
+   "circuit_reading": "A telescopic-cascode OTA used as a track-and-hold amplifier. M8/M9 are the PMOS mirror and M6/M7 the PMOS cascodes (diode connections on net019/net07), M4/M5 the NMOS cascodes (gate VB1), and M1/M3 the input pair (VIN1/VIN2) with tail node IB1. C0 runs from VOUT1 to VIN2 (hold cap) and C1 from VOUT1 to VSS (load).",
+   "after_vs_before": "better",
+   "improvements": [
+    "The tail node is wired: the M1 and M3 sources join on one horizontal line with the IB1 port. BEFORE left M3's source as a bare 'IB1' label.",
+    "The output is taken at the M5/M7 node and runs right to C1 (to VSS) and the VOUT1 port, matching the official C_L-at-Vout arrangement.",
+    "C0 hangs from the output node down to M3's gate and VIN2, as the official C_H runs from Vout to node X at M2's gate. BEFORE hung C0 and C1 in a long vertical chain below M3, with a long detour from VOUT1.",
+    "VIN2 now appears once. BEFORE showed it as both a gate label and a port."
+   ],
+   "regressions": [
+    "The mirror columns are 640 px apart, leaving a large empty band between them and an empty upper-right area. The drawing is wider than BEFORE (but far less tall)."
+   ],
+   "deviations_from_official": [
+    "The official figure puts the M5-M8 diode-connected cascode mirror on the left with the gate line running right. AFTER matches, but the VB1 port sits in the middle of the M4-M5 gate line rather than at the left edge.",
+    "The official figure shows the tail current source ISS below the pair; AFTER uses an IB1 port at the bottom-left.",
+    "VIN2 enters from the bottom-right edge (the official X node is also on the right, so this is close)."
+   ],
+   "defects_after": [
+    "The 'net019' and 'net07' labels touch the diode-connection wires of M8/M6.",
+    "The VB1 port sits inside the drawing between the stacks.",
+    "Small jogs in the VIN2 wire near C0.",
+    "Large empty space between and to the right of the stacks."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [
+    "23. defect: The 'net019' and 'net07' labels touch the diode-connection wires of M8/M6."
+   ],
+   "dataset": "analoggenie",
+   "category": "switched_capacitor",
+   "complexity": "medium"
+  },
+  {
+   "pair": "ag_391",
+   "circuit_reading": "A differential pair M3/M5 (VIN1/VIN2) with PMOS current-source loads M8/M9 (gate VB1) and tail M0. A capacitive CMFB divider (C0 from VOUT1 to net013, C1 from net013 to VOUT2) drives the tail gate net013.",
+   "after_vs_before": "better",
+   "improvements": [
+    "C0/C1 now sit between the output nodes VOUT1 and VOUT2, with the midpoint net013 running down to M0's gate, as in the official C1-X-C2 arrangement. BEFORE put both capacitors above the VDD symbols and wrapped net013 around the right edge to M0.",
+    "VB1 now enters at the right near M9, like the official Vb, and no longer sits mid-drawing.",
+    "The supplies, PMOS loads, NMOS pair and tail are stacked top to bottom, with the pair mirrored."
+   ],
+   "regressions": [
+    "The output nodes are at different heights (VOUT1 at y~480, VOUT2 at y~400), which breaks the mirror symmetry.",
+    "The net013 vertical crosses the net012 tail wire with no junction.",
+    "The tail wire is uneven: the left branch is at y=900, the right at y=880 with a jog.",
+    "The drawing is wider (1940 px), with a large empty interior."
+   ],
+   "deviations_from_official": [
+    "The official figure draws C1/C2 on one horizontal line at the output level, with X in the middle. AFTER puts C0 and C1 at different heights, with C1 folded.",
+    "The official figure has Vb on the right connected to both gates (same idea here). The official M5 tail is fed from X by a wire routed around the right side, while AFTER drops net013 straight down through the tail wire."
+   ],
+   "defects_after": [
+    "C1 is drawn reversed with a U-loop: its left terminal goes up to VOUT2 and its right terminal comes back under to net013.",
+    "Crossing: net013 x net012.",
+    "Asymmetric output-node heights.",
+    "Large empty areas between the columns."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "switched_capacitor",
+   "complexity": "simple"
+  },
+  {
+   "pair": "ag_393",
+   "circuit_reading": "A switched-capacitor CMFB around a differential pair. M3/M5 (VIN1/VIN2) have PMOS loads M8/M9 (VB1) and tail M1. Transmission gates XI6/XI8 connect the outputs (net025/net028) to C0/C1, and XI7/XI5 connect them to VCM1. The C0-C1 midpoint net027 drives the tail M1. M7 is a diode-connected IREF1 reference, connected to M1's gate through switch XI9.",
+   "after_vs_before": "better",
+   "improvements": [
+    "The core is mirrored: M8/M9 loads on top with the shared VB1 line, M3 (VIN1, left) and M5 (VIN2, right), the tail node net026 joined at the centre to M1 below. BEFORE had M9/M5 on the left, M8/M3 on the right, with VIN2 on the left and VIN1 on the right.",
+    "The switch blocks are grouped by side: XI6/XI7 (with VCM1, VCLK1, VCLK2 ports) on the left and XI8/XI5 on the right, with C0 and C1 between them and XI9 at the centre feeding M1.",
+    "Fewer overlaps. BEFORE had 'C0' printed over the XI6 'VSS' text, the XI7 'TRANSMISSION_GATE' text crossed by the XI5 B-pin wire, and stacked 'net011'/'VCLK1' labels.",
+    "The ports are on the left and right edges."
+   ],
+   "regressions": [
+    "The drawing is larger and wider (3312x2020 vs 1700x1720), with big empty areas at the bottom-centre and between the halves."
+   ],
+   "deviations_from_official": [
+    "The official figure puts the switches and C1/C2 on one row between the PMOS loads and the input pair, at output level. AFTER puts every transmission gate and both capacitors in the lower half, below the pair.",
+    "The official reference M6 with IREF and switch S1 is at the bottom-right. AFTER puts M7 (its equivalent) at the left middle, wired to M1's source by a long horizontal line.",
+    "The official figure draws the switches as switch symbols; AFTER uses TRANSMISSION_GATE hierarchy boxes with tiny A/B/C pin letters."
+   ],
+   "defects_after": [
+    "The M5 drain wire (net028, down to XI8 A) crosses the net026 tail wire.",
+    "C1 is drawn reversed with a U-loop around its own body.",
+    "M7's diode connection is shown only by the label 'IREF1' on its drain stub matching the gate port, not by a wire.",
+    "The clock pins of XI9, XI8 and XI5 are bare labels (VCLK1/VCLK2), not wires.",
+    "Large empty areas; long wires from the M3/M5 drains out to the edge switches."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "switched_capacitor",
+   "complexity": "complex"
+  },
+  {
+   "pair": "ag_395",
+   "circuit_reading": "A switched-capacitor amplifier. The input pair M3/M5 has PMOS loads M8/M9 (VB1) and tail IB1. On each side, input transmission gates (XI8/XI10 left, XI9/XI11 right) sample VIN or VCM onto C2/C3. Feedback caps C0/C1 run from each output to its gate node, and each is reset by a complementary switch pair (M4||M7 on the left, M2||M1 on the right).",
+   "after_vs_before": "better",
+   "improvements": [
+    "The amplifier core is centred and mirrored: M8/M9 on top with the VB1 line, M3/M5 below, the tail joined between them. Each side's reset switches, feedback cap and input sampling cap are mirrored left and right, as in the official C3/C4 layout.",
+    "The input sampling path reads left to right: VIN1/VCM1 through the XI8/XI10 gates, C2, then M3's gate. It mirrors on the right: VIN2 through XI9/XI11, C3, then M5's gate.",
+    "BEFORE had all four transmission gates stacked top-left away from their capacitors, VOUT1/VOUT2/VB1 ports inside the drawing, a wire frame round the top of the whole circuit, and switches M2/M4 placed like cascodes under the loads. AFTER removes these."
+   ],
+   "regressions": [
+    "The drawing is wider (3336x1480).",
+    "VOUT2 now reaches its port by a long detour: from the M1/M2 node down under XI11 and back up to the right edge.",
+    "The reset-switch areas next to C0 and C1 are drawn as tight wire loops with several crossings."
+   ],
+   "deviations_from_official": [
+    "The official figure takes Vout between the two drains at the centre. AFTER sends VOUT1 to the far-left edge and VOUT2 to the far-right edge.",
+    "The official figure has one reset switch per side across C3/C4 above the cap. AFTER draws the parallel M7 (PMOS) and M4 (NMOS) as two separate switch symbols, one above and one below C0 (same on the right with M1/M2).",
+    "The official figure shows the tail current source ISS. AFTER puts the IB1 port inside the drawing next to M3's source.",
+    "The official figure feeds the second input through C2 by a long wire under the pair. AFTER mirrors it as a fully differential VIN2 on the right edge."
+   ],
+   "defects_after": [
+    "Wire crossings in the switch areas. On the left, the x~1048 loop wire crosses the M8-drain/VOUT1 wire and the C2-to-M3-gate wire. On the right, the verticals near M1/M2 and C3 cross the horizontal at y~840.",
+    "C3 is drawn with a U-loop back to its own terminal.",
+    "Long VOUT2 detour around XI11.",
+    "The IB1 port is inside the drawing.",
+    "The outputs are split to the extreme left and right edges."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "analoggenie",
+   "category": "switched_capacitor",
+   "complexity": "complex"
+  },
+  {
+   "pair": "i2n_060",
+   "circuit_reading": "A bipolar op amp. Q8/Q9 are the NPN differential pair (V_p/V_m) with tail Q7. Q4/Q3 form the PNP mirror load, with beta helper Q2. Q6 is diode-connected with R1 as the bias. Q1 is the PNP output device and Q5 the NPN output sink to Vout.",
+   "after_vs_before": "better",
+   "improvements": [
+    "The arrangement follows the official figure closely. The Q4/Q3 PNP mirror is on top with the net1 base line. The beta helper Q2 hangs between them (official Q9). The Q9/Q8 pair sits in the middle with V_m on the left and V_p on the right. The tail Q7 is at the bottom centre; the Q6 diode and R1 are bottom-left (official Q8 and 22k). Q1 is top-right and Q5 bottom-right, with Vout on the right edge.",
+    "The tail net3 is wired. BEFORE showed it only as repeated 'net3' stub labels on Q9, Q8 and Q7.",
+    "Vout appears once, as a port on the right. BEFORE drew Vout both as a port inside the drawing, with its text over the net4 wire, and as a label on Q5.",
+    "The supply _5V is a rail at the top-left, _m5V is at the bottom-left, and ground is drawn with ground symbols."
+   ],
+   "regressions": [
+    "The drawing is much larger (3010x1380) with small symbols, and the space between the pair and the output column is very empty."
+   ],
+   "deviations_from_official": [
+    "The official figure keeps Q9 (our Q2) tucked between the Q4/Q5 mirror. AFTER drops Q2 well below the mirror, in the centre.",
+    "The official figure runs the -5V rail along the bottom and the bias line Q8-Q6-Q7 straight across. AFTER routes the net5 bias with a detour under Q7."
+   ],
+   "defects_after": [
+    "The net5 bias wire to Q5's base detours below Q7 and crosses the _m5V wires twice with no junction.",
+    "The 'net3' label touches the jog of the net3 wire from Q8's emitter (the tail wire jogs from y~717 to y~704).",
+    "Small jog in the net4-to-Q1 base wire.",
+    "Large empty regions."
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "image2net",
+   "category": "amplifier",
+   "complexity": "medium"
+  },
+  {
+   "pair": "i2n_077",
+   "circuit_reading": "A 741-class bipolar op amp. The input stage is Q15/Q17 (vin/vip) with lateral PNPs Q7/Q4, the Q19/Q16 mirror load with R8/R11/R10, and Q18 as helper. Biasing uses the Q2/Q6 PNP mirror and the Q12/Q13 Widlar source with R9. The Q20/Q11 Darlington gain stage has C1 compensation and Q3 as its current source. Q8 with R1/R2 is the VBE multiplier, Q10/Q1 the class-AB output with R4/R5, and Q9/Q14 the protection devices.",
+   "after_vs_before": "better",
+   "improvements": [
+    "Signal flow now runs left to right: input stage and bias on the left, gain stage with C1 in the middle-right, output stage Q10/Q9/R4/R5/Q1 on the far right. BEFORE was a single narrow tower (1504x3860) with the stages tangled together.",
+    "The input stage is mirrored like the official Q1/Q2, Q3/Q4, Q5/Q6 block: Q15/Q17, Q7/Q4 and Q19/Q16 are mirror pairs, with Q18 and R10 on the centre line and the emitter resistors R9/R8/R10/R11 in one row on VEE.",
+    "VCC symbols are on top and VEE on the bottom row throughout. The Q12/Q13 Widlar source sits next to the input stage. BEFORE had Q12 isolated at the very bottom.",
+    "Far fewer long loops. BEFORE had a wire frame around the top-left and long verticals running the full height."
+   ],
+   "regressions": [
+    "The vip input now enters from the far-right edge, next to the output stage, and runs over the top of the whole drawing to Q17's base."
+   ],
+   "deviations_from_official": [
+    "The official figure has both inputs on the left at the pair. AFTER puts vin on the left and vip on the far right.",
+    "The official Q12/Q13 bias mirror (our Q5/Q3) is wired with R5 39K to Q11. AFTER leaves Q5 as an isolated symbol whose base and collector are only 'net9' stub labels; Q3's base and R3's lower end are also 'net9' labels.",
+    "The official figure joins the Q3/Q4 bases (our Q7/Q4) with one straight line. AFTER uses a loop over the top of Q7 and Q4.",
+    "The official figure has an OUTPUT pin; the netlist has none, so the output node net38 is unmarked apart from its label."
+   ],
+   "defects_after": [
+    "The vip wire runs across the full width at the top of the drawing.",
+    "The vin wire crosses Q6's collector vertical (net28).",
+    "The net28 loop joining the Q7/Q4 bases crosses the net30 and net29 emitter wires.",
+    "R5 is drawn with a wrap-around loop between net38 and net22.",
+    "Q5 and the net9 node are shown only by labels, with no wire to R3 or Q3.",
+    "The labels R1 and R2 are separated from their symbols by the net17 and net31 wires.",
+    "Very wide layout (3814x1594) with small text."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [
+    "55. defect: The vip wire runs across the full width at the top of the drawing.",
+    "60. defect: Labels R1 and R2 are separated from their symbols by the net17 and net31 wires."
+   ],
+   "dataset": "image2net",
+   "category": "amplifier",
+   "complexity": "complex"
+  },
+  {
+   "pair": "i2n_087",
+   "circuit_reading": "A folded-cascode op amp with an output stage. M1/M10 are the NMOS input pair (Vin_p/Vin_n) with cascoded tail M9/M11. M25/M24 are the PMOS sources (net40) and M21/M23 the PMOS cascodes (net39). M7/M6 and M12/M5 are the NMOS cascode mirrors. The output branch is the M20/M19 PMOS mirror, M18/M17 cascodes and M4/M13 plus M3/M2 NMOS, giving OUT. The bias block is M27 (VB), R1, M14/M8, M16/M15, M22/M26 and R2.",
+   "after_vs_before": "better",
+   "improvements": [
+    "The functional blocks follow the official Bias | OP-AMP | output order. The bias devices are on the left, the folded-cascode core in the centre, the output branch on the far right with OUT on the right edge. BEFORE put the bias devices M27, R1, M14/M8 at the bottom centre and R2/M22/M26 on the far right.",
+    "The core is mirrored about the centre: M25/M24 joined by the net40 line, M21/M23, then the M1/M10 pair (gates facing outward) with the M9/M11 tail on the axis, then M7/M6 and M12/M5.",
+    "The output branch stacks the M20/M19 mirror, the M18/M17 cascodes, and M4/M13 and M3/M2 in clean columns, with VDD on top and ground at the bottom.",
+    "BEFORE had an OUT port inside the drawing plus a second OUT label; AFTER has a single OUT port on the right edge."
+   ],
+   "regressions": [
+    "Both inputs now enter from the outer edges. Vin_p comes from the left edge and crosses two columns (the net15 vertical and the M21/M7 column). Vin_n comes from the right edge, next to OUT, and crosses three columns (M23/M5, M18/M4, M17/M3) on its way to M10."
+   ],
+   "deviations_from_official": [
+    "The official figure puts Vin- and Vin+ right beside the input pair, in the middle. AFTER brings them in from the far left and far right edges.",
+    "The official figure draws the BN/BNcas/BP/BPcas bias lines as horizontal wires across the whole drawing. AFTER connects net23 and net10 by many gate stub labels, and draws M27, R1 and the M14/M8 branch as label-connected fragments with no wires between them.",
+    "The official figure has the bias resistors R_B1/R_B2 in series inside the bias branches. AFTER draws R2 with a loop beside M22, and R1 as an isolated symbol."
+   ],
+   "defects_after": [
+    "Vin_n crosses 3 vertical columns and Vin_p crosses 2.",
+    "The M26 gate loop (net16) crosses the net15 vertical.",
+    "Gate labels on the left of mirrored devices overlap the symbols or drain wires: 'net39' on M23 and M18, 'net23' on M7 and M4.",
+    "The bias block is fragmented into label-only pieces (M27 and R1 isolated).",
+    "Very wide layout (4696x1780) with small text and empty space below the input pair."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "image2net",
+   "category": "amplifier",
+   "complexity": "complex"
+  },
+  {
+   "pair": "i2n_057",
+   "circuit_reading": "Fully differential switched-capacitor gain stage. The fully differential op-amp X1 (OPAMP_FD) has input caps C6 (Vin_n to net1) and C5 (Vin_p to net2), feedback caps C3 (net1 to Vout_p) and C4 (net2 to Vout_n), and grounded load caps C2 (on Vout_p) and C1 (on Vout_n).",
+   "after_vs_before": "better",
+   "improvements": [
+    "Inputs are now on the left edge as input pins: Vin_n on top and Vin_p below. Each feeds a horizontal series input cap (C6 and C5) into net1 and net2. This matches the official Vin- and Vin+ with their C1 caps. In BEFORE, Vin_p sat above the op-amp near the middle and Vin_n was in the lower middle.",
+    "Outputs are now on the right edge as output pins: Vout_p on top and Vout_n below. This matches the official Vout+ and Vout-. In BEFORE, a Vout_n port sat inside the drawing next to the op-amp outputs, and a second Vout_n label sat on the top wire.",
+    "The load caps C2 and C1 are vertical to ground on the right, one per output, like the official CL pair. In BEFORE, C2 sat at the lower left, far from Vout_p and Vout_n, and C1 hung off a long loop on the right.",
+    "The feedback caps are placed as in the official: C3 above X1 and C4 below it, wrapping around the forward path. In BEFORE, C4 was at the far top-left and C3 was in series-looking on the right, so neither read as a feedback cap.",
+    "Left-to-right signal flow (input caps, op-amp, load caps and outputs) is now readable at a glance.",
+    "The overlapping text in BEFORE is gone: there, 'C2' and 'Vin_n' collided, and a wire ran through the 'X1 OPAMP_FD' label. AFTER also has far fewer wire crossings than BEFORE's tangle."
+   ],
+   "regressions": [
+    "The layout is much larger and sparser (2612x1512 against 1444x832). The op-amp is small in the middle, with long empty runs on the right: Vout_p and Vout_n travel about 600 px to the load caps at x\u22481720 (display scale)."
+   ],
+   "deviations_from_official": [
+    "The official is mirror-symmetric about the op-amp's horizontal axis. AFTER is not. C3 sits far above X1, about 380 px above the op-amp top, while C4 sits about 320 px below it. The net1 tee is at x\u22481047 but the net2 tee at x\u2248878. The output risers at x\u22481124 and x\u22481139 sit at different places.",
+    "In the official, each op-amp output runs straight right to its output pin, with the feedback cap tapping straight down from the C2 wire above or below. In AFTER, outp climbs to a top wire at y\u2248100 and runs right before dropping to C2 and Vout_p. outn tees right at the op-amp to Vout_n, so Vout_p and Vout_n sit well above and below the op-amp outputs, not level with them.",
+    "The official op-amp symbol shows the - input on top with the + output on top, so the feedback loops never cross. The AFTER symbol puts outn on top and outp on the bottom while Vout_p is placed on top, so the two outputs cross right next to X1.",
+    "In the official, the input nodes join the op-amp inputs directly in line with Vin-/C1 and Vin+/C1. In AFTER, Vin_n/C6 sits well above the op-amp (y\u2248361 against the inn- pin at y\u2248575), so net1 detours right to x\u22481047, down, left to x\u2248878 and into inn-. Vin_p/C5 sits below the op-amp, so net2 runs up into inp+.",
+    "The official places one ground symbol above the upper CL (inverted) and one below the lower CL. AFTER puts ground below both load caps. That is acceptable, and only a style difference."
+   ],
+   "defects_after": [
+    "The outputs cross beside a junction dot. The outp riser at x\u22481124 crosses the outn horizontal at y\u2248606 about 15 px from the Vout_n junction dot at x\u22481139. That makes it look as if outp might join the Vout_n node.",
+    "The outp riser at x\u22481124 runs straight through the 'OPAMP_FD' instance text under 'X1' (text on wire).",
+    "C3 is drawn folded back on itself (a hairpin). Its Vout_p terminal is on the left (x\u2248925) and runs up to the y\u2248100 wire, which then goes back right over the cap. Its net1 terminal is on the right (x\u22481047). That makes a U-loop around the feedback cap where a straight bridge was needed.",
+    "Large empty areas, especially the right half between x\u22481170 and x\u22481700 and the region above the inputs. The drawing is stretched and the op-amp looks tiny.",
+    "Small jogs at both output pins: the C2/Vout_p tee at y\u2248300 steps to y\u2248316, and the C1/Vout_n tee at y\u2248729 steps to y\u2248745. The 'C2' label is squeezed between that jog and the cap.",
+    "Device labels sit on inconsistent sides: C2 to the right of its cap, C1 to the left. 'C3' sits above the y\u2248100 wire, separated from its cap by that wire.",
+    "The op-amp pin names (inn-, inp+, outn, outp) are tiny, and the pin stubs run into the text.",
+    "The footnote 'values: SPICE units (m = 1e-3, Meg = 1e6)' is needless here, since no values are shown."
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "image2net",
+   "category": "switched_capacitor",
+   "complexity": "simple"
+  },
+  {
+   "pair": "i2n_119",
+   "circuit_reading": "Two-stage Miller op-amp. The PMOS input pair M7 (VINN) / M6 (VINP) sits under the PMOS tail M9, with the NMOS mirror load M3/M2. The bias path is I1 -> M4/M5 NMOS mirror -> M10 PMOS diode (net2), which also gates M9 and M8. The output stage is M8 (PMOS) / M1 (NMOS) to VOUT, and C1-R1 compensation runs net4 -> net6 -> VOUT.",
+   "after_vs_before": "better",
+   "improvements": [
+    "Blocks now run left to right as in the official: bias (I1, M4/M5, M10) on the left, input pair M7/M6 with mirror M3/M2 in the middle, output stage M8/M1 on the right with VOUT on the right edge",
+    "All PMOS (M10, M9, M8) share the top row under VDD and all NMOS (M4, M5, M3, M2, M1) share one ground row. BEFORE had M5/M4 ground symbols in the middle of the sheet and the input pair at the very bottom, far from tail M9",
+    "Tail M9 sits directly above M7/M6 and net5 splits to both sources; M7 and M6 are mirrored with gates facing outward; M3/M2 are aligned under the pair",
+    "C1-R1 is drawn as a series path from net4 to VOUT under the output stage. BEFORE had C1 in the far bottom-right corner and a wire looping under M1"
+   ],
+   "regressions": [
+    "VINN no longer enters M7's gate directly: it detours down under the M4/M5 ground symbols and back up (long U-shaped wire)",
+    "VINP moved from beside M6 to the far right edge, so the two inputs are on opposite sides of the sheet"
+   ],
+   "deviations_from_official": [
+    "Official puts both VINN and VINP on the left next to the pair",
+    "Official's net2 gate bus runs straight through M3 (our M9) to M4 (our M8). AFTER loops net2 over the top of M9's VDD symbol",
+    "Official M4/M5 (our M8/M1) share one vertical with VOUT taken between them. AFTER's M8 drain detours right around the VINP port before reaching VOUT",
+    "Official places C1/R1 at mid-height between the stages. AFTER places them below the ground row"
+   ],
+   "defects_after": [
+    "The M8-drain-to-VOUT wire (vertical at x~2790 px original) runs through the 'P' of the VINP port label",
+    "VINN wire is a long U detour under the M4/M5 ground symbols",
+    "net2 loop drawn above M9's VDD symbol",
+    "M9 drain split uses two horizontals at slightly different heights (small jog); M1 drain has a jog just before the VOUT junction",
+    "C1 and R1 labels float ~80 px above their symbols",
+    "Empty band between M6 and M8"
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "image2net",
+   "category": "amplifier",
+   "complexity": "medium"
+  },
+  {
+   "pair": "i2n_046",
+   "circuit_reading": "Dynamic latched (StrongARM-type) comparator. Clocked tail M8 (latch) feeds the NMOS input pair M9 (VIN) / M7 (V1P). Cross-coupled NMOS M11/M10 and PMOS M5/M6 form the latch on outputs net4/net3. PMOS reset switches are M2/M3 on the outputs and M1/M4 on the internal nodes net6/net8; their gates are the floating nets net2/net1.",
+   "after_vs_before": "better",
+   "improvements": [
+    "Each latch half is now one stacked column: M5 over M11 over M9 (net4 side) and M6 over M10 over M7 (net3 side). BEFORE put M6 (net3) above M11 (net4), so the inverters were not stacked and needed crossing wires",
+    "The whole circuit is mirrored about the vertical axis through tail M8: M2/M3, M1/M4, M5/M6, M11/M10 and M9/M7 are mirror pairs. BEFORE drew M11 and M10 both with gates on the right",
+    "Reset-gate nets net2/net1 are short labelled stubs, and BEFORE's net4 frame wire around the whole top of the sheet is gone",
+    "VIN on the left, V1P on the right, tail centred at the bottom, as in the official"
+   ],
+   "regressions": [
+    "The latch input moved from right next to M8 to the far left edge, with a ~1200 px wire across the empty lower-left"
+   ],
+   "deviations_from_official": [
+    "Official keeps all four reset PMOS (M4a/M5a, M4b/M5b) in the top row flanking the PMOS latch. AFTER puts M1/M4 lower, at mid-height on the far left and right",
+    "Official draws the cross-coupling as a compact X between the two inverters. AFTER routes net4 in a loop over the top of the sheet (above the M5/M6 VDD symbols) to the M6/M10 gates",
+    "Official brings the latch clock in right at the tail device"
+   ],
+   "defects_after": [
+    "'net2' labels overlap the gate leads of M2 and M1",
+    "'net6' and 'net8' labels are overlapped by the M11/M10 body-tie wires",
+    "Left of M6's gate, the net3 and net4 wires come within ~20 px and are collinear at y~260 (original px), so net3 appears to continue into M6's gate",
+    "Long latch wire; empty lower-left and lower-right corners"
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "image2net",
+   "category": "comparator",
+   "complexity": "medium"
+  },
+  {
+   "pair": "i2n_126",
+   "circuit_reading": "Comparator with a positive-feedback load. NMOS pair M6 (Vi1) / M5 (Vi2) sits on tail M3, biased by I1 -> M1 diode. The PMOS loads are diodes M8/M12 with cross-coupled M9/M10. Output stage: M7 -> M4 diode -> M2 mirror, with PMOS M11 driving Vout.",
+   "after_vs_before": "better",
+   "improvements": [
+    "All PMOS (M8, M9, M10, M12, M7, M11) now share one top row under VDD and all NMOS share one ground row. BEFORE put M7/M11 and their VDD symbols in the bottom half",
+    "Bias I1/M1 left, input pair with tail in the centre, output branches M7/M4 and M11/M2 on the right with Vout on the right edge. BEFORE's Vout port pointed left, into the drawing",
+    "M6/M5 mirrored with tail M3 centred under them; loads mirrored (M8|M9 ... M10|M12, gates facing consistently)"
+   ],
+   "regressions": [
+    "More crossings than BEFORE: the Vi2 wire runs in from the right edge across the M7/net4 and M11/Vout verticals; Vi1 crosses the I1/net5 vertical; the net3 wire to M11's gate crosses the M7 drain vertical"
+   ],
+   "deviations_from_official": [
+    "Official puts the vi2 terminal right beside the input device inside the drawing, not at the far edge behind the output stage",
+    "Official splits the second-stage branches (M9/M10 on the left, M8/M11 on the right). AFTER groups both on the right",
+    "Official draws the cross-coupled loads as a compact X. AFTER loops net1 over the top of the M10/M12 VDD symbols to reach M7's gate",
+    "Official bias mirror (M8/M5) runs along the bottom under the pair"
+   ],
+   "defects_after": [
+    "Vi2 wire is ~1300 px long and crosses two verticals in the output stage",
+    "Vi1 crosses the net5 vertical of the bias branch",
+    "The net3 wire to M11's gate crosses the net4 vertical",
+    "net1 loop drawn above the VDD symbols",
+    "Large empty area between M5 and M7",
+    "Staggered double junction dots on the M9 and M10 drain verticals"
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "image2net",
+   "category": "comparator",
+   "complexity": "medium"
+  },
+  {
+   "pair": "i2n_120",
+   "circuit_reading": "Three-stage amplifier macro-model with nested Miller compensation. Gm stages X3 (Vin->net1), X2 (net1->net2) and X1 (net2->Vo) each drive a node with a shunt R/C pair (R3/C3, R2/C2, R1/C1). The outer Miller cap C4 runs net1->Vo and the inner one C5 runs net2->Vo.",
+   "after_vs_before": "better",
+   "improvements": [
+    "C4 and C5 are now drawn as bridging feedback caps above the chain (C4 outer from net1, C5 inner across X1), which is how nested Miller compensation is read. BEFORE drew C5 and C4 inline on the signal path, where they look like series coupling caps",
+    "BEFORE hung C1 (the Vo shunt) under X1; AFTER puts R1/C1 at Vo",
+    "No crossings. BEFORE had a crossing at X1's input wiring and the X1 label sitting on the C4 wire",
+    "Each node's R/C pair is grouped right after its driving stage, and Vo is at the right end"
+   ],
+   "regressions": [
+    "The signal chain is no longer one straight line: each stage output steps down to a lower node row and back up to the next input (zigzag)",
+    "Taller sheet because of the high C4 loop"
+   ],
+   "deviations_from_official": [
+    "Official keeps all nodes on one horizontal signal line with the shunts hanging below. AFTER drops the nodes ~125 px below the amplifier axis",
+    "Official C4 (Cc) loop sits just above the chain. AFTER's is ~350 px tall",
+    "Vo port is offset below the chain line"
+   ],
+   "defects_after": [
+    "C4 and C5 labels float far above their symbols",
+    "Tall C4 loop leaves empty top-left and top-right areas",
+    "Small jogs at the output: R1 and C1 node horizontals at different heights, and a step into the Vo port",
+    "X1's 'AMP1' text touches the C5/Vo vertical wire",
+    "Tiny in/out pin text on the amplifier symbols"
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "image2net",
+   "category": "filter",
+   "complexity": "simple"
+  },
+  {
+   "pair": "i2n_009",
+   "circuit_reading": "Bandgap reference. PMOS mirror devices M2-M7 share gate net2, driven by opamp X1 (inn = net4 on the Q1 branch, inp = net5 on the R2 branch) with C2 compensation. Start-up is M7/M15 with diode stack M14/M13/M12, plus M1 injecting into net4. The output generator is M3/M4 feeding M8/M9/M10/M11/R1, with C1 at net9. M2's drain is left unconnected.",
+   "after_vs_before": "better",
+   "improvements": [
+    "Blocks are separated left to right like the official: start-up stack M7/M15/M14/M13/M12 on the left, core M1/M6/Q1/X1/M5/R2 in the centre, output generator M3/M8/M9/M11/R1 plus M4/M10 and C1 on the right",
+    "Start-up diode stack is one straight vertical",
+    "Q1 sits under M6 at net4 and R2 under M5 at net5, with X1 between them",
+    "Crossings drop from several in BEFORE (net5 over net4 at X1; X1 output over the M1 drain wire, with the X1 label on a wire) to one"
+   ],
+   "regressions": [
+    "The net2 gate bus is replaced by about nine 'net2' labels (M2, M7, M15, M6, M5, M3, M4, C2, X1 out). The shared-gate PMOS mirror row and the opamp-to-gate feedback are no longer visible",
+    "M2 and C2 are orphaned in the top-left corner",
+    "Much sparser (3544x1620)"
+   ],
+   "deviations_from_official": [
+    "Official draws all PMOS (M1-M4, MS1, M5) in one top row on a continuous gate bus C, with Cc hanging from that bus",
+    "Official places the output-generator PMOS M3/M4 in the same top row as the core mirrors",
+    "Official draws the start-up in a dashed box beside the core, with its PMOS on the shared bus"
+   ],
+   "defects_after": [
+    "'net2' label overlaps M7's gate lead",
+    "'net7' label overlaps M8's gate line",
+    "net8/net9/net11/net12 labels are touched by body-tie stubs",
+    "M2 and C2 are isolated fragments",
+    "C1 wire crosses the net7 vertical",
+    "Two adjacent junction dots on net6 at M10",
+    "Large empty regions between X1 and the output generator and in the lower centre"
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "image2net",
+   "category": "hierarchical",
+   "complexity": "medium"
+  },
+  {
+   "pair": "i2n_090",
+   "circuit_reading": "Regulated (gain-boosted) cascode. Input M1 (IN) sits under cascode M2. Auxiliary amp X1 drives M2's gate (Vref on inp, feedback from M2's source net11 on inn). I1 from VDD is the load and C1 is the load cap at OUT.",
+   "after_vs_before": "better",
+   "improvements": [
+    "I1, M2 and M1 now form one vertical stack under VDD. BEFORE had I1/OUT/C1 in a separate column joined to M2's drain by a horizontal",
+    "X1 sits left of M2 and its output drives M2's gate directly. BEFORE placed the amp above M2, with the output looping back down-left",
+    "OUT is taken at M2's drain, with C1 and the OUT port to the right; IN is on the left at M1's gate. This matches the official arrangement"
+   ],
+   "regressions": [],
+   "deviations_from_official": [
+    "Official puts Vref on the top (+) input and the feedback on the bottom (-) input. AFTER has inn on top, so the feedback loop wraps around the left of the amp",
+    "Official runs C_LOAD down to the bottom ground level"
+   ],
+   "defects_after": [
+    "Vref port sits inside the feedback-loop enclosure",
+    "'net11' label is overlapped by M2's body-tie wire",
+    "Redundant second junction dot on net11",
+    "Small jog on the OUT wire"
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [
+    "40. defect in AFTER: Redundant second junction dot on net11"
+   ],
+   "dataset": "image2net",
+   "category": "hierarchical",
+   "complexity": "simple"
+  },
+  {
+   "pair": "i2n_102",
+   "circuit_reading": "LDO. Error amp X1 (VREF on inn, feedback net1 on inp) drives NMOS M4. PMOS mirror M1 (diode) / M2 with M5 (VBIAS current source) forms the second stage. PMOS pass device M3 drives VOUT, with divider R2/R1 and load I1.",
+   "after_vs_before": "better",
+   "improvements": [
+    "Nearly one-to-one with the official: X1 on the left with VREF on (-), and feedback from the R2/R1 tap net1 to (+) along the bottom",
+    "M4 under M1 and M5 under M2 form the two-stage error amp, with the M1/M2 gates tied at the top",
+    "M3 pass device on the right with VOUT, divider and I1 to its right and below",
+    "BEFORE had M3 at top-left, VOUT on the left, the opamp on the right, M4 bottom-right, long loops, and the 'VREF' port text colliding with M5's label"
+   ],
+   "regressions": [],
+   "deviations_from_official": [
+    "Official runs M3's drain straight across to Mp's gate; AFTER's net4 wire steps up",
+    "VOUT port is offset from the output node with a jog"
+   ],
+   "defects_after": [
+    "'VBIAS' port label overlaps the 'M4' device label",
+    "VBIAS port sits inside the drawing between M4 and M5 (the official also has it there)",
+    "Small jog on the VOUT wire"
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "image2net",
+   "category": "hierarchical",
+   "complexity": "simple"
+  },
+  {
+   "pair": "i2n_024",
+   "circuit_reading": "Bandgap with cascoded PMOS mirrors: top gates net1, cascode gates net9 set by the M26 diode. Three core branches: M16/M15 -> R4/Q1 with the R2/R3 divider; M13/M14 -> Q2 with the R6/R5 divider; M12/M11 -> R7. A PMOS-input error amp M19/M20 with tail M18 and mirror loads M9/M8 feeds second stage M10 (Miller R1/C1, load M17) that drives net1. Bias is M21/M6/M7/M22/M23; cascode bias and start-up are M24/M25/M5/M4 and M27/M28/M3/M2/M1.",
+   "after_vs_before": "better",
+   "improvements": [
+    "Each current branch is now a straight vertical column under its own VDD (PMOS, then cascode, then load)",
+    "The error amp is recognizable: pair M19/M20 under tail M18 with mirror M9/M8 below",
+    "Bandgap branches with Q1, Q2 and R7 are grouped on the right",
+    "BEFORE's full-sheet wires (net1 loop over the whole top, verticals at x~268/x~1172 spanning the whole height, the net28 loop) and most of its crossings are gone; AFTER has about one crossing (M19 gate wire over net3)"
+   ],
+   "regressions": [
+    "The net1 and net9 gate buses become labels (net1 x9, net9 x9, net19 x3), so the mirror relationships are invisible",
+    "M26's diode connection is shown only through matching labels on its gate and drain",
+    "The R6/R5 divider is split by a 'net19' label",
+    "Sheet is 5778x1320 (4.4:1) with small text at slide scale"
+   ],
+   "deviations_from_official": [
+    "Official order is core left, bias middle, start-up right, with continuous gate buses (M3-M2-M1 and M6-M5-M4 rows) spanning every branch. AFTER puts bias/start-up on the left, the error amp in the centre and the core on the right, linked mainly by labels",
+    "Official wires the error-amp inputs straight to the divider taps. AFTER routes M19's gate (net21) ~1300 px along the bottom edge"
+   ],
+   "defects_after": [
+    "'net19' label overlaps the R6 resistor symbol",
+    "R2 and R6 labels sit on the vertical drain wires, far from their horizontal resistors",
+    "'net8' overlaps M5's gate lead and 'net5' overlaps M8's gate lead",
+    "Two close junction dots with a tiny jog at the M25/M5 node",
+    "Long bottom-edge wires for the M19 and M2 gates",
+    "Large empty regions (between the M21 and M24 columns, and a central band)",
+    "C1 label floats above its symbol",
+    "M19's gate wire crosses net3"
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "image2net",
+   "category": "power_management",
+   "complexity": "complex"
+  },
+  {
+   "pair": "i2n_029",
+   "circuit_reading": "Bandgap with a cascoded PMOS mirror: top gates net2, cascode gates net4 from the M9 diode. Core branches: M5/M6 -> M17/M16 -> Q2; M4/M3 -> M15/M14 -> R1 -> Q3 (delta-VBE); M1/M2 -> Vref -> R2 -> Q4. Bias branches: M7/M8 -> M18/M19, and M11/M10 -> M20 -> Q1 (cascode bias net13). Start-up: M13/M12 with grounded gates -> M21 -> M22/M23.",
+   "after_vs_before": "better",
+   "improvements": [
+    "PMOS devices are in two aligned rows (M7, M5, M4, M11, M1 over M8, M6, M3, M10, M2) with horizontal gate buses net2 and net4, as in the official",
+    "Start-up block on the left, bias in the centre-left, core on the right; BJTs Q2/Q3/Q1/Q4 share a bottom row and the Vref port is on the right edge",
+    "NMOS cascode core M17/M16 and M15/M14 are mirrored side by side",
+    "BEFORE had M11 at the top with its cascode M10 at the bottom, a separate right column M1/M2/R2/Q4 with Vref pointing inward, and many sheet-height wires"
+   ],
+   "regressions": [
+    "M23 hangs alone at mid-height on the left with a long vertical drain wire"
+   ],
+   "deviations_from_official": [
+    "Official puts the M10/M11/M18/Q4 bias branch inside the bias section. AFTER puts M11/M10/M20/Q1 inside the core, between the R1 branch and the Vref branch",
+    "Official gate buses are straight lines across the rows. AFTER's net2 bus loops over the top of the sheet above the VDD symbols, and loops up again between M11 and M1"
+   ],
+   "defects_after": [
+    "Crossings: M4's gate-drain wire crosses the net4 bus; the net13 bus crosses the M3/M15 vertical; the net1 drop to the M16/M14 gates crosses the M17-M15 gate wire",
+    "'net2' label overlaps M7's gate lead; 'net17' overlaps M18's gate lead",
+    "Two adjacent junction dots on net1",
+    "M21's gate wire takes a ~1000 px route along the bottom",
+    "Empty lower-left and centre areas"
+   ],
+   "after_acceptable": false,
+   "refuted_claims": [],
+   "dataset": "image2net",
+   "category": "power_management",
+   "complexity": "complex"
+  },
+  {
+   "pair": "i2n_110",
+   "circuit_reading": "Bandgap-style reference. NMOS M2 (gate tied to source net1) is stacked over diode M1 to make net1. Opamp X1 (inn = net1, inp = net5) drives PMOS M3 to vref. Diode-connected NPN Q1 runs from vref to net4, then R2 from net4 to net5 and R1 from net5 to ground.",
+   "after_vs_before": "better",
+   "improvements": [
+    "The right branch is one vertical column, M3 -> vref -> Q1 -> R2 -> net5 -> R1 -> ground. BEFORE drew R2 horizontally and Q1 sideways, with the 'Q1' and 'net4' labels overlapping",
+    "X1 sits in the centre with feedback from net5 to inp along the bottom",
+    "vref port is on the right edge (BEFORE's pointed into the drawing)",
+    "M2 sits above M1 on the left, with net1 going to inn; no label collisions"
+   ],
+   "regressions": [
+    "Larger sheet (1732x1340) with more empty space"
+   ],
+   "deviations_from_official": [
+    "Official draws the opamp vertically, with its output going up to M3's gate between the two columns. AFTER uses a horizontal opamp and a long net3 wire",
+    "The left column (M2/M1) ends at y~580, so its ground sits far above the right-hand ground; the official has both at the bottom",
+    "Official draws the BJT horizontally with its base toward VREF. AFTER's M3 drain detours around Q1 to reach the base node on the right"
+   ],
+   "defects_after": [
+    "Two adjacent junction dots at net1, with a tiny jog in M1's drain wire",
+    "Left and right grounds are not aligned",
+    "Large empty lower-left quadrant",
+    "X1 label floats above the amp",
+    "Q1 label is squeezed inside the collector-emitter tie loop"
+   ],
+   "after_acceptable": true,
+   "refuted_claims": [],
+   "dataset": "image2net",
+   "category": "power_management",
+   "complexity": "simple"
+  }
+ ]
+}

@@ -233,3 +233,13 @@ python scripts/r6_make_ppt.py --before runs/r6_main:rules --after runs/r6_main:p
   drawings informed the port_bar fix and lesson L1 (paper: disclosed); fixes were made after test drawings were
   seen (paper: stated, every fix is an electrical-correctness fix applied to all arms and all affected jobs re-run).
   Rejected by the verifiers (not real): 8 findings, listed in the review record.
+- 2026-11-08 (visual audit, test split; scripts/workflows/r6_visual_audit.js, results/r6/visual_audit.{json,md}):
+  Claude agents compared BEFORE (rules) / AFTER (plan_loop) / OFFICIAL for 91 test pairs (the 5 re-run later were
+  not yet available); a second agent re-checked every regression / defect / 'worse' claim (508 of 531 held).
+  AFTER better than BEFORE on 72, mixed 13, same 2, worse 4. Acceptable to a designer without rework: 43 of 91
+  (simple 26/36, medium 17/40, complex 0/15). Remaining defects (pairs): sparse / over-wide layouts 66, labels 56,
+  jogs 52, long wires / detours 46, port placement 44, crossings 41, text overlaps 30, bulk wires 19, symmetry 14.
+  Most are engine readability limits, not misreadings of the circuit: next-round work (on the dev split):
+  compaction, local input labels instead of long edge wires, text-collision avoidance for gate labels and port
+  text, bulk ties kept off gate height, supply ports out of the signal-port side. Not changed in this round
+  (test drawings must not tune readability).
