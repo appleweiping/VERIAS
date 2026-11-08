@@ -258,3 +258,11 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
   rise is ex_double_tail's new R1.4 'ground above supply' finding, a plan cause). 116 tests pass; rule-search
   selection unchanged. Stage s15 (everything) running; an independent review workflow (5 dimensions, a skeptic per
   finding) runs over the whole defect-fix diff before anything is merged into the branch.
+- s15 (all defect fixes incl. bulk and routing; engine-only, replayed first plans; same checker v3 for baseline and
+  fix): plan DF .729 -> .754 (amplifier .905 -> .972, comparator .692 -> .717, medium .774 -> .807, complex .454 ->
+  .470; no type down), warnings 15.8 -> 1.3, R7 12.3 -> 0.3, bends 31.2 -> 23.6, area/device median 54.1k -> 47.9k,
+  port-edge misses 1.5 -> 0.1, exact 22/22; crossings 1.68 -> 1.86 (loops and detours traded for crossings where the
+  checker's routing findings prefer it). Rule baseline (round-6 selection, drawn by the current engine without variant
+  arbitration): DF .597 -> .622, warnings 21.9 -> 2.1, all-label fallbacks 3 -> 0; crossings 2.2 -> 3.6 (power
+  management 0.7 -> 2.8: label pieces wired without arbitration) - the same-engine comparison for the floor plan is
+  plan vs rules_redraw (the rule arrangement through the plan path, with variants). results/r6b/s15.
