@@ -73,6 +73,7 @@ except ImportError:  # pragma: no cover
 
 from .containers import quotient_check, view_check  # noqa: F401  (re-exported: I6 tests import them from here)
 from .schematic import RAIL_ROLES, TEXT_ROLES, Container, HPort, Inst, Schematic, Wire
+from .realize import TEXT_GAP  # noqa: E402  round 6b: side-text gap shared with the engine's text boxes
 from .spice.numbers import CASE_SENSITIVE
 from .symbols import LIB, Symbol, decode_stencil, stencil_style
 
@@ -98,10 +99,11 @@ def _label_style(inst: Inst):
     if inst.role == "device":
         if n.startswith(("nmos", "pmos", "npn", "pnp")):
             return ("labelPosition=left;align=right;" if inst.flipH else "labelPosition=right;align=left;") + \
-                   "verticalLabelPosition=middle;verticalAlign=middle;spacing=2;"
+                   f"verticalLabelPosition=middle;verticalAlign=middle;spacing={TEXT_GAP};"
         if n.endswith("_v") or n in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
-            return "labelPosition=right;align=left;verticalLabelPosition=middle;verticalAlign=middle;spacing=2;"
-        return "labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing=2;"
+            return ("labelPosition=left;align=right;" if inst.flipH else "labelPosition=right;align=left;") + \
+                f"verticalLabelPosition=middle;verticalAlign=middle;spacing={TEXT_GAP};"
+        return f"labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing={TEXT_GAP};"
     if inst.role == "vdd":
         return "labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing=-6;"
     if inst.role == "gnd":
@@ -316,15 +318,13 @@ def _label_style_r3(inst: Inst, n_lines: int) -> str:
     above: upward from y-2), which is the box realize reserves (realize._label_box)."""
     if inst.role == "device":
         cls = _sym_class(inst.sym.name)
-        if cls == "side":
+        if cls in ("side", "vert"):         # round 6b: vertical two-terminals mirror with flipH too
             side = "labelPosition=left;align=right;" if inst.flipH else "labelPosition=right;align=left;"
-        elif cls == "vert":
-            side = "labelPosition=right;align=left;"
         else:
-            return "labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing=2;"
+            return f"labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing={TEXT_GAP};"
         if n_lines > 1:
-            return side + "verticalLabelPosition=middle;verticalAlign=top;spacing=2;spacingTop=20;"
-        return side + "verticalLabelPosition=middle;verticalAlign=middle;spacing=2;"
+            return side + f"verticalLabelPosition=middle;verticalAlign=top;spacing={TEXT_GAP};spacingTop=20;"
+        return side + f"verticalLabelPosition=middle;verticalAlign=middle;spacing={TEXT_GAP};"
     if inst.role == "vdd":
         return "labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing=-6;"
     if inst.role in ("gnd", "vneg", "body"):

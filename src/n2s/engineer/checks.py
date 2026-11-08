@@ -18,6 +18,7 @@ Rules (ids match knowledge/house_rules.md):
 """
 from __future__ import annotations
 
+import math
 from collections import defaultdict
 from pathlib import Path
 
@@ -37,6 +38,39 @@ def _seg_box_hit(a, b, box, pad=0.0):
     if abs(x1 - x2) < 1e-9:
         return bx0 < x1 < bx1 and max(min(y1, y2), by0) < min(max(y1, y2), by1)
     return False
+
+
+TEXT_CLEAR = 3.0        # units of white between device text and any line (1 unit half-stroke + 2 of white)
+
+
+def _seg_box_dist(a, b, box) -> float:
+    """Distance between segment a-b and an axis-aligned box (0 when they meet). Both are convex, so the minimum is
+    reached at an end point of the segment or a corner of the box."""
+    (x1, y1), (x2, y2) = a, b
+    bx0, by0, bx1, by1 = box
+    t0, t1, dx, dy = 0.0, 1.0, x2 - x1, y2 - y1             # Liang-Barsky clip: does the segment enter the box?
+    for p_, q_ in ((-dx, x1 - bx0), (dx, bx1 - x1), (-dy, y1 - by0), (dy, by1 - y1)):
+        if abs(p_) < 1e-12:
+            if q_ < 0:
+                break
+        else:
+            r_ = q_ / p_
+            if p_ < 0:
+                t0 = max(t0, r_)
+            else:
+                t1 = min(t1, r_)
+    else:
+        if t0 <= t1:
+            return 0.0
+
+    def pb(px, py):
+        return math.hypot(max(bx0 - px, 0.0, px - bx1), max(by0 - py, 0.0, py - by1))
+
+    def ps(px, py):
+        L2 = dx * dx + dy * dy
+        t = 0.0 if L2 < 1e-12 else max(0.0, min(1.0, ((px - x1) * dx + (py - y1) * dy) / L2))
+        return math.hypot(px - (x1 + t * dx), py - (y1 + t * dy))
+    return min(pb(x1, y1), pb(x2, y2), ps(bx0, by0), ps(bx1, by0), ps(bx0, by1), ps(bx1, by1))
 
 
 def _box_overlap(a, b, pad=0.0):
@@ -124,7 +158,8 @@ def _on_seg(p, a, b):
     return False
 
 
-CHECKER_VERSION = "v2"          # round 6b: R7 counted once per (owner, other) pair, axis-aware R3, L1/L3/L4 checked
+CHECKER_VERSION = "v3"          # round 6b: v2 = R7 once per (owner, other) pair, axis-aware R3, L1/L3/L4 checked;
+                                # v3 = R2 outer contour (blocked / bay / mixed / parked), device-text clearance
 
 LABEL_SYMS = ("n2s_lab",)
 RAIL_SYMS = ("n2s_vdd", "n2s_gnd", "n2s_vneg")
@@ -312,6 +347,40 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
                 seen_ts.add((nm, n))
                 add("R7", "warn", [nm, n], f"text '{tx[:30]}' of {nm} overlaps the symbol of {n}",
                     kind=f"{kind}_text_on_symbol", boxes=[_r(bx), _r(b)])
+    # round 6b (checker v3; dev audit: parameter text touching the drain/source lead, names against a wire jog, cell
+    # pin names printed on their stubs): device text keeps TEXT_CLEAR units of white from every wire and from the
+    # lines of every symbol, its own included (the test above shrinks the box and skips the owner's symbol)
+    seg_cache = {}
+    for nm, kind, bx, tx in texts:
+        if kind != "device" or nm in seen_tw:
+            continue
+        near = None
+        for w in doc.wires:
+            d = _seg_box_dist((w.x1, w.y1), (w.x2, w.y2), bx)
+            if d < TEXT_CLEAR:
+                near = (d, "a wire", [w.x1, w.y1, w.x2, w.y2])
+                break
+        if near is None:
+            for i in insts:
+                if not i.sd or not _box_overlap(i.bbox(), (bx[0] - TEXT_CLEAR, bx[1] - TEXT_CLEAR, bx[2] + TEXT_CLEAR,
+                                                            bx[3] + TEXT_CLEAR)):
+                    continue
+                if id(i) not in seg_cache:
+                    segs = [(i.t((x1, y1)), i.t((x2, y2))) for x1, y1, x2, y2, _ in i.sd.lines]
+                    for pts, _ in i.sd.polys:
+                        segs += [(i.t(a), i.t(b)) for a, b in zip(pts, pts[1:] + pts[:1])]
+                    seg_cache[id(i)] = segs
+                for a, b in seg_cache[id(i)]:
+                    d = _seg_box_dist(a, b, bx)
+                    if d < TEXT_CLEAR:
+                        near = (d, "the symbol lines of " + (i.name or "?"), [a[0], a[1], b[0], b[1]])
+                        break
+                if near is not None:
+                    break
+        if near is not None:
+            seen_tw[nm] = len(F)
+            add("R7", "warn", [nm], f"text '{tx[:30]}' of {nm} touches {near[1]} ({near[0]:.1f} units; keep "
+                f"{TEXT_CLEAR:g})", kind="device_text_clearance", boxes=[_r(bx)], wires=[near[2]])
     X = _crossings(doc.wires)
     if X:
         add("R7", "info", [], f"{len(X)} wire crossing(s) at " + ", ".join(f"({x:g},{y:g})" for x, y in X[:6]))

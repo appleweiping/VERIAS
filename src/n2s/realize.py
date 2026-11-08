@@ -48,6 +48,11 @@ CHAR_W = 7                 # round-2 px per character of a one-line text box
 # multi-line text (round 3) is sized with the verifier's G3 estimator (display.CHAR_W x font, display.LINE_H x font per
 # line; FE1 request to WP-G) at the writer's font sizes, so G4 / G5 judge the same boxes the router avoided
 DEVICE_FONT_PX = 12.0      # device text (drawio writer: fontSize=12)
+# round 6b (dev audit: parameter text touching the drain/source lead and the capacitor plates): side text of
+# transistors, vertical two-terminals and sources starts TEXT_GAP units beyond the symbol's outer edge (was 2: with
+# the 2-unit stroke about 1 unit of white remained); about half the text height leaves ~5 units of white
+TEXT_GAP = 6
+TEXT_CLEAR = 3             # the router keeps this much white around text boxes (lattice blocking alone left 1 unit)
 BLOCK_FONT_PX = 11.0       # legend / directives / alias blocks (fontSize=11)
 BLOCK_PAD = 4              # px padding inside a text block
 BLOCK_GAP = 30             # px between the drawing and the text blocks (legend, directives, alias cells)
@@ -470,6 +475,8 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         _block_inst(inst, blocked)
         lb = _label_box(inst)
         if lb:
+            if cfg.profile == "r3":         # round 6b: a halo of TEXT_CLEAR, so no wire runs on the next lattice
+                lb = (lb[0] - TEXT_CLEAR, lb[1] - TEXT_CLEAR, lb[2] + TEXT_CLEAR, lb[3] + TEXT_CLEAR)   # line, 1 unit away
             _block_box(lb, blocked, lattice=cfg.profile == "r3")
 
     # ---------------------------------------------------------------- terminals per net
@@ -604,6 +611,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
                     if port_dir.get(net):
                         pinst.attrs["n2s_dir"] = port_dir[net]
                     sch.meta.setdefault("auto_port_named", []).append(net)
+                    standalone[net] = pinst         # no room for the name after routing: the pin is wired instead
                     post_name.append(net)
                     return
         if want in ("L", "R"):                      # round 6: plan port side = at the outer edge of the drawing
@@ -638,6 +646,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         post_name.append(net)
 
     post_name = []
+    standalone = {}
     for net in sorted(port_nets):
         if k_net(net) not in terms or net in label_nets:
             continue
@@ -775,6 +784,13 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             if connect_to_tree(rt, k_net(net), lt0, edges, terms[k_net(net)]):
                 continue
             sch.insts.pop(lab_inst.id, None)
+        if net in standalone:               # round 6b: the edge pin itself joins the routed tree by a wire
+            pinst = standalone[net]
+            pt = Terminal(k_net(net), _cell(pinst.pin_xy("t")), "L" if pinst.flipH else "R", ("pin", pinst.id, "t"))
+            if connect_to_tree(rt, k_net(net), pt, edges, terms[k_net(net)]):
+                terms[k_net(net)].append(pt)
+                sch.meta.setdefault("auto_port_wired", []).append(net)
+                continue
         sch.meta.setdefault("unnamed_ports", []).append(net)
     if unresolved:
         sch.meta["unresolved"] = sorted(set(unresolved))
@@ -1055,8 +1071,8 @@ def _multiline_box(inst: Inst, lines):
     if nm.startswith(("nmos", "pmos", "npn", "pnp")):
         top = inst.y + 22 + (LABEL_DY_4T if nm in MOS_4T else 0)
         if inst.flipH:
-            return (inst.x - 2 - tw, top, inst.x - 2, top + th)
-        return (inst.x + inst.sym.w + 2, top, inst.x + inst.sym.w + 2 + tw, top + th)
+            return (inst.x - TEXT_GAP - tw, top, inst.x - TEXT_GAP, top + th)
+        return (inst.x + inst.sym.w + TEXT_GAP, top, inst.x + inst.sym.w + TEXT_GAP + tw, top + th)
     if nm.startswith("sub_") and nm in CELL_NAMES_SIDE:
         # round 6: outer top corner - no pin escapes there (top pins leave upwards inside the box width, side pins
         # leave sideways below the top edge); centred beside the box the text blocked the output pin's escape
@@ -1066,10 +1082,10 @@ def _multiline_box(inst: Inst, lines):
     if nm.endswith(("_v", "_v_k", "_v_plus")) or nm in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
         cy = inst.y + inst.sym.h / 2
         if inst.flipH:
-            return (inst.x - 2 - tw, cy - th / 2, inst.x - 2, cy + th / 2)
-        return (inst.x + inst.sym.w + 2, cy - th / 2, inst.x + inst.sym.w + 2 + tw, cy + th / 2)
+            return (inst.x - TEXT_GAP - tw, cy - th / 2, inst.x - TEXT_GAP, cy + th / 2)
+        return (inst.x + inst.sym.w + TEXT_GAP, cy - th / 2, inst.x + inst.sym.w + TEXT_GAP + tw, cy + th / 2)
     cx = inst.x + inst.sym.w / 2
-    return (cx - tw / 2, inst.y - 2 - th, cx + tw / 2, inst.y - 2)
+    return (cx - tw / 2, inst.y - TEXT_GAP - th, cx + tw / 2, inst.y - TEXT_GAP)
 
 
 def label_style(inst: Inst):
@@ -1082,14 +1098,14 @@ def label_style(inst: Inst):
     if nm.startswith(("nmos", "pmos", "npn", "pnp")):
         side = "labelPosition=left;align=right;" if inst.flipH else "labelPosition=right;align=left;"
         dy = 20 + (LABEL_DY_4T if nm in MOS_4T else 0)
-        return side + "verticalLabelPosition=middle;verticalAlign=top;spacing=2;", (0, dy + float(inst.attrs.get("n2s_label_dy", 0)))
+        return side + f"verticalLabelPosition=middle;verticalAlign=top;spacing={TEXT_GAP};", (0, dy + float(inst.attrs.get("n2s_label_dy", 0)))
     if nm.startswith("sub_") and nm in CELL_NAMES_SIDE:          # outer top corner, see _multiline_box
         side = "labelPosition=left;align=right;" if inst.flipH else "labelPosition=right;align=left;"
         return side + "verticalLabelPosition=top;verticalAlign=bottom;spacing=2;", (0, float(inst.attrs.get("n2s_label_dy", 0)))
     if nm.endswith(("_v", "_v_k", "_v_plus")) or nm in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
         side = "labelPosition=left;align=right;" if inst.flipH else "labelPosition=right;align=left;"
-        return side + "verticalLabelPosition=middle;verticalAlign=middle;spacing=2;", (0, float(inst.attrs.get("n2s_label_dy", 0)))
-    return "labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing=2;", (0, float(inst.attrs.get("n2s_label_dy", 0)))
+        return side + f"verticalLabelPosition=middle;verticalAlign=middle;spacing={TEXT_GAP};", (0, float(inst.attrs.get("n2s_label_dy", 0)))
+    return f"labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing={TEXT_GAP};", (0, float(inst.attrs.get("n2s_label_dy", 0)))
 
 
 def _label_box(inst: Inst):
@@ -1108,18 +1124,30 @@ def _label_box(inst: Inst):
         if nm.startswith(("nmos", "pmos", "npn", "pnp")):
             # opposite the gate; 4-terminal MOS: below the bulk pin so the bulk exit stays free
             dy = LABEL_DY_4T if nm in MOS_4T else 0
+            g = TEXT_GAP
             if inst.flipH:
-                return (inst.x - 4 - tw, inst.y + 22 + dy, inst.x - 2, inst.y + 38 + dy)
-            return (inst.x + inst.sym.w + 2, inst.y + 22 + dy, inst.x + inst.sym.w + 4 + tw, inst.y + 38 + dy)
+                return (inst.x - g - 2 - tw, inst.y + 22 + dy, inst.x - g, inst.y + 38 + dy)
+            return (inst.x + inst.sym.w + g, inst.y + 22 + dy, inst.x + inst.sym.w + g + 2 + tw, inst.y + 38 + dy)
         if nm.endswith(("_v", "_v_k", "_v_plus")) or nm in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
-            return (inst.x + inst.sym.w + 2, inst.y + 22, inst.x + inst.sym.w + 4 + tw, inst.y + 38)
-        if nm in CELL_NAMES_SIDE:                # round 6: cell symbols keep their top/bottom pins free
+            # round 6b: mirrored with flipH like the multi-line box (the house writer draws the text of a flipped
+            # instance on the left; the router had kept the right side free and ran wires through the text)
+            g = TEXT_GAP
             if inst.flipH:
-                return (inst.x - 4 - tw, inst.y + 2, inst.x - 2, inst.y + 18)
-            return (inst.x + inst.sym.w + 2, inst.y + 2, inst.x + inst.sym.w + 4 + tw, inst.y + 18)
+                return (inst.x - g - 2 - tw, inst.y + 22, inst.x - g, inst.y + 38)
+            return (inst.x + inst.sym.w + g, inst.y + 22, inst.x + inst.sym.w + g + 2 + tw, inst.y + 38)
+        if nm in CELL_NAMES_SIDE:
+            # round 6b: where the xschem house writer draws a cell / black-box instance's text - the instance name
+            # (size 0.26) over the cell name (0.2) at the outer top corner (house.HouseWriter.subckt, (w+4, -30) and
+            # (w+4, -16)); the round-6 box beside the body was never drawn in, so wires ran through 'OPAMP_SE'
+            cw, _ = _g3()
+            cell = str(getattr(inst.sym, "cell", "") or "")
+            tw2 = max(len(lines[0]) * cw * 0.26 * 48, len(cell) * cw * 0.2 * 48) + 2
+            if inst.flipH:
+                return (inst.x - 4 - tw2, inst.y - 30, inst.x - 4, inst.y - 4)
+            return (inst.x + inst.sym.w + 4, inst.y - 30, inst.x + inst.sym.w + 4 + tw2, inst.y - 4)
         if nm.endswith(("_h", "_h_k", "_h_plus")) or nm.startswith(("sub_", "gbox_")):
-            cx = inst.x + inst.sym.w / 2
-            return (cx - tw / 2, inst.y - 16, cx + tw / 2, inst.y - 2)
+            cx = inst.x + inst.sym.w / 2            # round 6b: TEXT_GAP above the plates / body (was 2)
+            return (cx - tw / 2, inst.y - 14 - TEXT_GAP, cx + tw / 2, inst.y - TEXT_GAP)
     if inst.role == "vdd":
         cx = inst.x + inst.sym.w / 2
         return (cx - tw / 2, inst.y - 14, cx + tw / 2, inst.y + 2)

@@ -268,6 +268,47 @@ def _text_lines(inst) -> list:
 CELL_PORT_SPELLING = {}     # cell -> {canonical port: source spelling} (n2s.engineer.design, children first)
 
 
+PIN_NAME_SIZE = 0.2
+
+
+def _pin_name_lines(sym, pins) -> list:
+    """Round 6b (dev audit: cell pin names at 0.16 printed ON the pin stubs, 'vbiasn' running into 'vbiasnd',
+    'inn-' into its +/- mark): readable pin names (0.2) inside the body, 3 units clear of the outline and the leads,
+    centred on their pin; on an amplifier / inverter triangle the inputs that carry a +/- mark and a single output at
+    the tip get no name (the mark and the tip identify them, as on a designer's op-amp symbol)."""
+    F = PIN_NAME_SIZE * 48
+    CW, LH = 0.6 * F, 1.2 * F
+    shape = getattr(sym, "shape", "box")
+    signs = {round(d[1]) for k, d in sym.prims if k == "text" and len(d) > 2 and d[2] in ("+", "-", "\u2212")}
+    outs_tip = [r for r in sym.pins if sym.pins[r][0] >= sym.w]
+    h, w = sym.h, sym.w
+    lx, tipx, cy = 10, w - 10, h / 2
+
+    def edge_top(x):                              # the triangle's upper edge at x (y grows downwards)
+        return (x - lx) * cy / max(1e-6, tipx - lx)
+    out = []
+    for pr in pins:
+        px, py = sym.pins[pr]
+        shown = str((getattr(sym, "pin_labels", None) or {}).get(pr, pr))
+        tw = len(shown) * CW
+        tri = shape in ("amp", "inv")
+        if tri and ((px <= 0 and round(py) in signs) or (px >= w and len(outs_tip) == 1)):
+            continue
+        if px <= 0:
+            x, y, al = lx + 3, py - LH / 2, 0
+        elif px >= w:
+            if tri:                                   # beside the lead's outer end, away from the body axis
+                x, y, al = w, (py + 3) if py > cy else (py - 3 - LH), 1
+            else:
+                x, y, al = w - 10 - 3, py - LH / 2, 1
+        elif py <= 0:                                 # top pin
+            x, y, al = (px + 3, edge_top(px + 3 + tw) + 3, 0) if tri else (px - tw / 2, 10 + 3, 0)
+        else:                                         # bottom pin
+            x, y, al = (px + 3, h - edge_top(px + 3 + tw) - 3 - LH, 0) if tri else (px - tw / 2, h - 10 - 3 - LH, 0)
+        out.append(f"T {{{shown}}} {_n(round(x, 1))} {_n(round(y, 1))} 0 {al} {PIN_NAME_SIZE} {PIN_NAME_SIZE} {{}}")
+    return out
+
+
 class HouseWriter:
     """Engine Schematic + source Circuit -> XDoc (house-style xschem objects)."""
 
@@ -326,10 +367,7 @@ class HouseWriter:
                 px, py = sym.pins[inv[r]]
                 pn = N.emit_name(spell.get(r, r), "xschem")
                 out.append(f"B 5 {_n(px - 2.5)} {_n(py - 2.5)} {_n(px + 2.5)} {_n(py + 2.5)} {{name={pn} dir=inout}}")
-                lx = px + (4 if px <= 0 else -4 if px >= sym.w else 3)
-                al = 0 if px <= sym.w / 2 else 1
-                shown = (getattr(sym, "pin_labels", None) or {}).get(inv[r], inv[r])
-                out.append(f"T {{{shown}}} {_n(lx)} {_n(py - 12 if 0 < px < sym.w else py - 7)} 0 {al} 0.16 0.16 {{}}")
+            out += _pin_name_lines(sym, [inv[r] for r in order])
             out.append(f"T {{@name}} {_n(sym.w + 4)} {_n(-30)} 0 0 {NAME_SIZE} {NAME_SIZE} {{}}")   # outer top corner
             out.append(f"T {{{cell}}} {_n(sym.w + 4)} {_n(-16)} 0 0 0.2 0.2 {{}}")
             self.doc.symbols[fname] = "\n".join(out) + "\n"
@@ -490,6 +528,28 @@ class HouseWriter:
         self.doc.insts.append(XInst(fname, inst.x + 2, inst.y + 2, 0, 0,
                                     {"name": self._cname("t"), "txt": txt}, "note", inst.id))
 
+    def legend(self, inst):
+        """Round 6b (dev audit: 'OPAMP_SE (blackbox): values: SPICE units ...' under a drawing that shows no value):
+        legend lines that carry no value are dropped (the cell name is on the symbol and in its netlist format), and
+        the units footer stays only when some value is shown. display.legend_lines is unchanged (the draw.io
+        re-verification reads the legend for models hidden on devices)."""
+        import copy
+        from ..display import LEGEND_FOOTER
+        lines = [ln for ln in (inst.label or "").split("\n") if ln.strip()]
+        keep = [ln for ln in lines if ln != LEGEND_FOOTER and not re.match(r"^\S+ \((subckt|blackbox)\):\s*$", ln)]
+        valued = any(":" in ln and ln.split(":", 1)[1].strip() for ln in keep)
+        dev_vals = any(re.search(r"\d", ln) for i in self.sch.insts.values() if i.role == "device"
+                       for ln in (i.label or "").split("\n")[1:])
+        if keep and (valued or dev_vals):
+            keep.append(LEGEND_FOOTER)
+        elif not keep and dev_vals and LEGEND_FOOTER in lines:
+            keep = [LEGEND_FOOTER]
+        if not keep:
+            return
+        q = copy.copy(inst)
+        q.label = "\n".join(keep)
+        self.note(q)
+
     # ---------------------------------------------------------------- whole drawing
     def run(self) -> XDoc:
         sch = self.sch
@@ -506,7 +566,7 @@ class HouseWriter:
             elif r == "annot":
                 self.note(inst, "n2s_note_net.sym")
             elif r == "legend":
-                self.note(inst)
+                self.legend(inst)
             # 'directives' text cells are shown by the code block that also netlists the cards
         missing_ports = [p for p in self.port_order if p not in self.emitted_ports]
         if missing_ports:
