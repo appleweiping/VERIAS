@@ -54,6 +54,7 @@ ARMS = {
     "elk": Arm("elk", start="elk"),
 }
 
+# {lib}: the circuit's symbol library and device table (_direct_lib; round 6b fairness fix, the rest is round 6)
 DIRECT_HELP = """## Drawing format (JSON object "drawing"): you place every symbol and draw every wire yourself
 {lib}
 Symbols are never rotated; flipH mirrors (x -> w - x), flipV mirrors (y -> h - y). Coordinates are pixels on a 10-px
@@ -106,15 +107,22 @@ def ensure_ports(sch, c, rails=()):
     return added
 
 
-def _direct_lib():
-    from ..baselines.llm_direct import _library_doc
-    return _library_doc()
+def _direct_lib(c):
+    """The {lib} section of DIRECT_HELP for circuit c. Round 6b fairness fix (changes the direct baseline after round
+    6): no longer the fixed 21-symbol list of llm_direct._library_doc (no cell / black-box symbol, no npn4/pnp4, no
+    switch glyphs: every direct failure of round 6 was such a missing symbol) but llm_direct.direct_library(c): every
+    symbol the engine can draw the circuit's devices with, its pins, and the devices with the symbols that draw them."""
+    from ..baselines.llm_direct import direct_library
+    return direct_library(c).doc()
 
 
 def _direct_draft(obj, c):
+    """Round 6b: the drawing is resolved against the circuit's library; an unknown symbol, a component that is no
+    device, or a device drawn without all its terminals raises DirectDrawingError (recorded as a failed build of the
+    version by run(); round 6 skipped such a component silently)."""
     from ..baselines.llm_direct import to_schematic
     from .engine import Draft
-    sch = to_schematic(obj or {}, c.name)
+    sch = to_schematic(obj or {}, c.name, c=c)
     for i in sch.insts.values():
         if i.role == "port" and not i.flipH:
             pass
@@ -308,7 +316,7 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
             return s.finalize(a.selection, extra={"arm_cfg": a.__dict__})
         if a.start == "direct":
             from .prompts import direct_system_prompt
-            sysp = direct_system_prompt(DIRECT_HELP.format(lib=_direct_lib()), rules=a.rules)
+            sysp = direct_system_prompt(DIRECT_HELP.format(lib=_direct_lib(s.eng.c)), rules=a.rules)
             circuit = s.brief_text if a.brief else ("## Input netlist\n```\n" + s.netlist_text.strip() + "\n```")
             txt = (f"# Task: draw the schematic of cell `{s.cid}`\n\n{circuit}\n\n"
                    'Answer: {"understanding": {...}, "drawing": {...drawing format...}}')
@@ -322,8 +330,9 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
                 try:
                     return s.from_draft(_direct_draft(o, s.eng.c), tag, plan=None, present=False)
                 except Exception as e:  # noqa: BLE001 - a malformed drawing is a failed version, not a crashed job
+                    # round 6b: room for the DirectDrawingError list (up to 8 problems: symbol / device / pins)
                     return s._record(tag, "direct", build={"ok": False, "error": f"malformed drawing: "
-                                                                                f"{type(e).__name__}: {str(e)[:300]}"})
+                                                                                f"{type(e).__name__}: {str(e)[:800]}"})
             cur = _draw(obj, "direct")
             good_obj = obj if cur.png.exists() else None
             log(f"[{s.cid}/{a.name}] direct: ok={cur.electrical_ok} score={cur.score}")
@@ -335,7 +344,7 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
                     if not good:
                         break
                     note = (f"\n\n## Note\nYour last drawing ({cur.tag}) could not be built: "
-                            f"{(cur.error or 'build failed')[:300]}. The drawing shown is the last one that was built "
+                            f"{(cur.error or 'build failed')[:800]}. The drawing shown is the last one that was built "
                             f"(v{good[-1].idx}).")
                     cur, obj = good[-1], good_obj
                 issues = "; ".join(((cur.lvs or {}).get("name_bound") or {}).get("issues", [])[:15])

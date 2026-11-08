@@ -1,9 +1,19 @@
 """Baseline: the LLM draws the whole schematic directly (coordinates + wires) in a JSON format
 over the SAME symbol library; we convert it to the shared IR and score it with the same LVS + metrics.
-(Representative of end-to-end LLM drawing, e.g. Schemato-style / zero-shot frontier LLMs.)"""
+(Representative of end-to-end LLM drawing, e.g. Schemato-style / zero-shot frontier LLMs.)
+
+Round 6b (fairness fix; this CHANGES the direct baseline after the round-6 runs): the round-6 direct arms
+(n2s.engineer.loop 'direct' / 'direct_loop') were offered a fixed list of 21 symbols, so a cell or black-box instance,
+a 4-terminal BJT or a switch glyph could not be drawn at all, and `to_schematic` silently skipped a component whose
+symbol was unknown. Every one of the 31 direct test failures came from such a missing symbol, not from a model error.
+`direct_library(c)` now offers, per circuit, every symbol our engine can use for the circuit's devices (the engine's
+own cell / black-box symbol for each X instance), and `to_schematic(obj, name, c=c)` raises DirectDrawingError for a
+drawing it cannot build exactly: never a silent drop. The round-2 path (`messages`, `run`) keeps its prompt and its
+skipping of unknown symbols (reproduction), but now reports what it skipped (info['dropped'])."""
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass, field
 
 from ..llm import chat, extract_json
 from ..netlist import Circuit
@@ -25,6 +35,160 @@ def _library_doc():
         pins = ", ".join(f"{r}=({x},{y})" for r, (x, y) in s.pins.items())
         lines.append(f"- {name}: size {s.w}x{s.h}; pins (relative to top-left, unflipped): {pins}")
     return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------------------------- round 6b: library
+# LIB symbols per device kind, in the order offered (the symbols n2s.realize.choose_symbol draws these kinds with)
+KIND_SYMBOLS = {
+    "nmos": ("nmos3", "nmos4", "nmos_sw3", "nmos_sw4", "sw_n3_h", "sw_n4_h"),
+    "pmos": ("pmos3", "pmos4", "pmos_sw3", "pmos_sw4", "sw_p3_h", "sw_p4_h"),
+    "npn": ("npn", "npn4"), "pnp": ("pnp", "pnp4"),
+    "res": ("res_v", "res_h"), "cap": ("cap_v", "cap_h"), "ind": ("ind_v", "ind_h"), "diode": ("diode_v", "diode_h"),
+    "vsrc": ("vsrc",), "isrc": ("isrc",), "vcvs": ("vcvs",), "vccs": ("vccs",), "cccs": ("cccs",), "ccvs": ("ccvs",),
+}
+ORIENTED_SYMBOLS = {"res": ("res_v_plus", "res_h_plus"), "cap": ("cap_v_plus", "cap_h_plus"),
+                    "ind": ("ind_v_k", "ind_h_k")}           # oriented two-terminals (K member, ic=, ...)
+GLYPHS = ("gnd", "vdd", "port")
+MOS = ("nmos", "pmos")
+SYMBOL_NOTES = {
+    "nmos_sw3": "NMOS drawn as a clocked switch, pins as nmos3 (bulk implied)",
+    "nmos_sw4": "NMOS drawn as a clocked switch, pins as nmos4",
+    "pmos_sw3": "PMOS drawn as a clocked switch, pins as pmos3 (bulk implied)",
+    "pmos_sw4": "PMOS drawn as a clocked switch, pins as pmos4",
+    "sw_n3_h": "NMOS switch lying horizontally in a signal path, gate (phase) at the bottom, bulk implied",
+    "sw_n4_h": "NMOS switch lying horizontally in a signal path, gate (phase) at the bottom, bulk pin b",
+    "sw_p3_h": "PMOS switch lying horizontally in a signal path, gate (phase) at the bottom, bulk implied",
+    "sw_p4_h": "PMOS switch lying horizontally in a signal path, gate (phase) at the bottom, bulk pin b",
+    "npn4": "4-terminal NPN, substrate pin s", "pnp4": "4-terminal PNP, substrate pin s",
+    "res_v_plus": "'+' mark on pin p", "res_h_plus": "'+' mark on pin p", "cap_v_plus": "'+' mark on pin p",
+    "cap_h_plus": "'+' mark on pin p", "ind_v_k": "dot on pin p (coupled winding)",
+    "ind_h_k": "dot on pin p (coupled winding)",
+}
+
+
+class DirectDrawingError(ValueError):
+    """A direct drawing that cannot be built exactly (unknown symbol, a component that is no device of the netlist,
+    a symbol that does not draw all of a device's terminals). Lists every problem; the loop records it on the
+    version as a failed build (n2s.engineer.loop)."""
+
+    def __init__(self, problems):
+        self.problems = list(problems)
+        more = len(self.problems) - 8
+        super().__init__("; ".join(self.problems[:8]) + (f"; ... and {more} more" if more > 0 else ""))
+
+
+@dataclass
+class DirectLibrary:
+    """The symbols offered to the direct model for ONE circuit (round 6b)."""
+    symbols: dict = field(default_factory=dict)      # name -> Symbol, in the order offered
+    usable: dict = field(default_factory=dict)       # device -> [symbol names that draw it with all its terminals]
+    pin_maps: dict = field(default_factory=dict)     # (device, symbol) -> {symbol pin: device terminal} (cells)
+    notes: dict = field(default_factory=dict)        # cell / black-box symbol -> what it draws
+    rows: list = field(default_factory=list)         # device table of the prompt (netlist order)
+
+    def pin_map(self, dev: str, sname: str) -> dict:
+        return dict(self.pin_maps.get((dev, sname)) or {})
+
+    def doc(self) -> str:
+        """The library section of the direct prompt: one line per symbol (pins relative to the top-left corner,
+        unflipped; the round-6 line format), then the circuit's devices with the symbols that draw them."""
+        lines = []
+        for name, s in self.symbols.items():
+            pins = ", ".join(f"{r}=({x},{y})" for r, (x, y) in s.pins.items())
+            note = SYMBOL_NOTES.get(name) or self.notes.get(name, "")
+            lines.append(f"- {name}: size {s.w}x{s.h}; pins (relative to top-left, unflipped): {pins}"
+                         + (f"; {note}" if note else ""))
+        lines.append("Devices of this circuit and the symbols that draw each with ALL its terminals (a component with "
+                     "a symbol not listed here, or a device drawn with a symbol not listed for it, is a build error):")
+        lines += self.rows
+        return "\n".join(lines)
+
+
+def _fits(dev, sym, pm) -> bool:
+    """The symbol draws every terminal of the device and no pin the device does not have (a 3-terminal MOS symbol
+    implies the bulk; the writer keeps the bulk net as the instance's body property)."""
+    drawn = {pm.get(sr, sr) for sr in sym.pins}
+    terms = set(dev.pins)
+    implied = {"b"} if dev.kind in MOS and "b" not in drawn else set()
+    return drawn <= terms and not (terms - drawn - implied)
+
+
+def direct_library(c) -> DirectLibrary:
+    """Round 6b: the per-circuit symbol table of the direct baseline. Every LIB symbol that draws some device of the
+    circuit (MOS 3/4-terminal and switch glyphs, BJT 3/4-terminal, passives v/h and their oriented variants, sources)
+    plus the rail and port glyphs; for each cell / black-box / generic instance the symbol OUR engine draws it with
+    (n2s.realize.choose_symbol: the registered cell symbol of a preserved subcircuit, the registered black-box symbol,
+    or the generic box), under the engine's symbol name. Cell symbols must be registered first (the engine registers
+    black boxes, n2s.engineer.design.run_design the child cells) - the same state the engine draws with."""
+    from ..realize import choose_symbol
+    lib = DirectLibrary()
+    devs = [d for d in c.devices if d.pins]          # pin-less records (K couplings) are text, not symbols
+    kinds = {d.kind for d in devs}
+    cand = {}
+    for k in KIND_SYMBOLS:
+        if k in kinds:
+            names = list(KIND_SYMBOLS[k])
+            if k in ORIENTED_SYMBOLS and any(getattr(d, "oriented", False) for d in devs if d.kind == k):
+                names += list(ORIENTED_SYMBOLS[k])
+            cand[k] = names
+    cells = {}
+    rows = []                                         # str (one cell instance) | key of a group of primitives
+    groups = {}                                       # (kind, terminals, usable) -> [device names]
+    for d in devs:
+        if d.kind in KIND_SYMBOLS:
+            ok = [n for n in cand[d.kind] if _fits(d, LIB[n], {})]
+            key = (d.kind, tuple(d.pins), tuple(ok))
+            if key not in groups:
+                rows.append(key)
+            groups.setdefault(key, []).append(d.name)
+            lib.usable[d.name] = ok
+            continue
+        try:
+            sym, pm = choose_symbol(d, None, None)
+        except Exception as e:  # noqa: BLE001 - no engine symbol: listed as such, the device cannot be drawn
+            lib.usable[d.name] = []
+            rows.append(f"- {d.name} ({d.kind}; terminals {' '.join(d.pins)}): no symbol ({type(e).__name__})")
+            continue
+        cells.setdefault(sym.name, sym)
+        lib.pin_maps[(d.name, sym.name)] = dict(pm)
+        lib.usable[d.name] = [sym.name] if _fits(d, sym, pm) else []
+        model = str(getattr(d.model, "text", d.model) or "")
+        what = (f"black box {model}" if d.kind == "blackbox" else f"instance of cell {model}" if d.kind == "subckt"
+                else f"{d.kind} {model}".strip())
+        lib.notes.setdefault(sym.name, f"black box {model} (no definition): pin pK = the (K+1)-th terminal of the "
+                                       f"X line" if d.kind == "blackbox" else
+                             f"cell {model}: pins named by its .subckt ports" if d.kind == "subckt" else what)
+        shown = getattr(sym, "pin_labels", None) or {}
+        conn = ", ".join(f"{sr}{f' ({shown[sr]})' if shown.get(sr, sr) != sr else ''} = {d.pins[r]}"
+                         for sr, r in ((sr, pm.get(sr, sr)) for sr in sym.pins) if r in d.pins)
+        if not lib.usable[d.name]:                    # e.g. a cell symbol registered with other pins: said, not hidden
+            conn += f" (no symbol draws all its terminals: {sym.name} lacks some)"
+        rows.append(f"- {d.name} ({what}; terminals {' '.join(d.pins)}): {sym.name}, pin {conn}")
+    for r in rows:
+        if isinstance(r, str):
+            lib.rows.append(r)
+        else:
+            k, terms, ok = r
+            lib.rows.append(f"- {', '.join(groups[r])} ({k}; terminals {' '.join(terms)}): "
+                            f"{', '.join(ok) or 'no symbol'}")
+    used = {n for ok in lib.usable.values() for n in ok}
+    for k, names in cand.items():
+        for n in names:
+            if n in used:
+                lib.symbols[n] = LIB[n]
+    lib.symbols.update(cells)
+    for g in GLYPHS:
+        lib.symbols[g] = LIB[g]
+    return lib
+
+
+def _misfit(d, sname, lib) -> str:
+    sym = lib.symbols.get(sname) or LIB[sname]      # a LIB symbol not offered: no device of the circuit fits it
+    drawn = {lib.pin_map(d.name, sname).get(sr, sr) for sr in sym.pins}
+    missing = [r for r in d.pins if r not in drawn and not (r == "b" and d.kind in MOS)]
+    ok = lib.usable.get(d.name) or []
+    return (f"{d.name} ({d.kind}; terminals {' '.join(d.pins)}) cannot be drawn with {sname}"
+            + (f" (no pin for {', '.join(missing)})" if missing else "") + (f": use {' / '.join(ok)}" if ok else ""))
 
 
 PROMPT = """Draw a clean, textbook-style schematic for the SPICE netlist below.
@@ -56,21 +220,50 @@ def messages(c: Circuit):
     return [{"role": "user", "content": PROMPT.format(lib=_library_doc(), netlist=c.to_spice())}]
 
 
-def to_schematic(obj: dict, name="llm_direct") -> Schematic:
+def to_schematic(obj: dict, name="llm_direct", c=None, lib: DirectLibrary | None = None,
+                 strict: bool = True) -> Schematic:
+    """The model's JSON drawing -> engine Schematic. Round 6b: with the circuit `c`, symbols resolve in the circuit's
+    library (direct_library) and every device component is checked; an unknown symbol, a component that is no device
+    of the netlist, or a device drawn with a symbol that lacks one of its terminals (or is not a symbol for its
+    kind) raises DirectDrawingError listing every problem - never a silent drop. strict=False is only the round-2
+    reproduction path (`run`): such components are skipped as in round 2 and listed in sch.meta['dropped']."""
+    if c is not None and lib is None:
+        lib = direct_library(c)
+    table = lib.symbols if lib is not None else LIB
+    devs = {d.name: d for d in c.devices} if c is not None else {}
     sch = Schematic(name=name)
+    problems = []
     for k, comp in enumerate(obj.get("components") or []):
         sname = str(comp.get("symbol", ""))
-        if sname not in LIB:
-            continue
-        sym = LIB[sname]
-        role = sname if sname in ("gnd", "vdd", "port") else "device"
         nm = str(comp.get("name", f"c{k}"))
+        if sname not in table:
+            if c is not None and nm in devs and sname in LIB and sname not in GLYPHS:
+                problems.append(_misfit(devs[nm], sname, lib))         # a real symbol, but not one for this device
+            else:
+                problems.append(f"{nm}: unknown symbol {sname!r} (not in the library offered for this circuit)")
+            continue
+        sym = table[sname]
+        role = sname if sname in ("gnd", "vdd", "port") else "device"
+        pm = {}
+        if role == "device" and c is not None:
+            d = devs.get(nm)
+            if d is None:
+                problems.append(f"{nm}: no device of the netlist has this name (symbol {sname})")
+                continue
+            if sname not in (lib.usable.get(nm) or []):
+                problems.append(_misfit(d, sname, lib))
+                continue
+            pm = lib.pin_map(nm, sname)                 # cell / black-box symbol: the engine's pin map
         net = comp.get("net")
         inst = Inst(id=f"c{k}", sym=sym, x=int(comp.get("x", 0)), y=int(comp.get("y", 0)),
                     flipH=bool(comp.get("flipH")), flipV=bool(comp.get("flipV")), role=role,
                     label=(net or "") if role in ("vdd", "port") else ("" if role == "gnd" else nm),
-                    net=net, dev=nm if role == "device" else None)
+                    net=net, dev=nm if role == "device" else None, pin_map=pm)
         sch.add(inst)
+    if problems and strict:
+        raise DirectDrawingError(problems)
+    if problems:
+        sch.meta["dropped"] = problems
     from ..realize import _netlabel_symbol
     for k, lab in enumerate(obj.get("labels") or []):
         net = str(lab.get("net", ""))
@@ -97,8 +290,10 @@ def run(c: Circuit, model: str, sample_id: int = 0, temperature: float = 0.0, ta
     info = {"usage": r["usage"], "latency": r["latency"], "cached": r["cached"]}
     try:
         obj = extract_json(r["text"])
-        sch = to_schematic(obj, c.name)
+        sch = to_schematic(obj, c.name, strict=False)   # round-2 reproduction: skipped components are recorded
         info["parse_ok"] = True
+        if sch.meta.get("dropped"):
+            info["dropped"] = sch.meta["dropped"]
     except Exception as e:  # noqa: BLE001
         sch = Schematic(name=c.name)
         info["parse_ok"] = False
