@@ -13,16 +13,31 @@ from __future__ import annotations
 from pathlib import Path
 
 
+def drawn_names(c) -> dict:
+    """{name as written in the xschem file (lower case): IR device name (lower case)}. The writer spells a flattened
+    path 'xi11/Mxm0' as 'M.xi11.Mxm0' and a bus name 'Mxm44<1>' as 'Mxm44_1_' (n2s.eda.names); matching drawn
+    instances by the IR name alone loses those devices (integrity review: DF on a subset for flat RF decks)."""
+    from ..eda import names as N
+    out = {d.name.lower(): d.name.lower() for d in c.devices}
+    try:
+        nm = N.build_map(c, "xschem")
+        out.update({str(e).lower(): ir.lower() for ir, e in nm.inst.items()})
+    except ValueError:                                  # a name collision in xschem spelling: IR names only
+        pass
+    return out
+
+
 def layout_from_xsch(sch_path, c, rails=(), flat=None):
     from ..designer_fidelity import Layout, _is_rail_name, _k
     from ..xs.read import read_sch
     from .checks import DEVICE_TYPES, _wire_components
     doc = read_sch(sch_path)
     names = {d.name.lower(): d for d in c.devices}
+    spelled = drawn_names(c)
     rails = {_k(r) for r in rails}
     centers, kinds, pins, gs = {}, {}, {}, {}
     for i in doc.insts:
-        n = i.name.lower()
+        n = spelled.get(i.name.lower(), i.name.lower())
         if n not in names or i.type not in DEVICE_TYPES:
             continue
         x0, y0, x1, y1 = i.bbox()

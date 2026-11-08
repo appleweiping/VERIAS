@@ -126,9 +126,12 @@ def _on_seg(p, a, b):
 
 def review(sch_path, c, facts: dict, plan=None) -> dict:
     doc = read_sch(sch_path)
+    from .evaluate import drawn_names
     devnames = {d.name.lower(): d for d in c.devices}
     insts = doc.insts
-    dev_i = {i.name.lower(): i for i in insts if i.name.lower() in devnames and i.type in DEVICE_TYPES}
+    spelled = drawn_names(c)                            # 'M.xi11.Mxm0' / 'Mxm44_1_' as written -> IR names
+    dev_i = {spelled.get(i.name.lower(), i.name.lower()): i for i in insts
+             if spelled.get(i.name.lower(), i.name.lower()) in devnames and i.type in DEVICE_TYPES}
     F = []
 
     def add(rule, sev, where, msg):
