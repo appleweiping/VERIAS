@@ -1,6 +1,13 @@
 # Project: Netlist2Schematic (SPICE netlist → analog schematic), target DAC
 
-## Current task (round 6, set 2026-11-07) - read `refine-logs/round6/HANDOFF.md` first
+## Current task (round 6b, set 2026-11-08) - read `refine-logs/round6b/HANDOFF.md` first
+
+Dev-only readability of complex drawings and the known defects first; PPT and paper only after framework and
+experiments are complete; no subscription-vs-API comparison; the batch loop and the interactive Claude Code path are
+ONE framework (workbench tools shared by the fixed loop, the API agent, the MCP server and the CLI). The request is
+verbatim in the round-6b handoff §1; round 6 below still describes the overall goal.
+
+## Previous task (round 6, set 2026-11-07) - read `refine-logs/round6/HANDOFF.md` first
 
 Refactor into model access layer / xschem editor layer / engineering layer; Claude Code (Opus 5.5, subscription) as
 the development model, any API model through `configs/models.toml`; Claude operates xschem through the project's
