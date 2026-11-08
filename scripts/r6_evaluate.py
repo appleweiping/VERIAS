@@ -6,7 +6,8 @@ Per record: electrical (exact name-bound + Netgen MATCH, re-open identical), rea
 delivered drawing: errors, warnings, crossings, bends, labels, size), reference consistency (designer fidelity DF and
 its terms vs data/r6_bench/<pair>/reference_annotation.json when present), cost (model calls, tokens, list-price USD,
 wall seconds), the plan fidelity, and with --versions the DF of EVERY version (selection analysis: was the best
-drawing delivered?). Hierarchical designs are scored on the top cell (reference consistency) and on all cells
+drawing delivered?). With RUN/reverify.jsonl (scripts/r6_reverify.py) a drawing counts as exact only if it also passes
+the re-verification with the final code. Hierarchical designs are scored on the top cell (reference consistency) and on all cells
 (electrical, readability summed).
 """
 from __future__ import annotations
@@ -118,12 +119,23 @@ def main():
     run, bench = Path(a.run), Path(a.bench)
     out = Path(a.out) if a.out else run / "eval.jsonl"
     recs = []
+    rv = {}                                    # scripts/r6_reverify.py: final-code verdict of every delivered drawing
+    if (run / "reverify.jsonl").exists():
+        for ln in (run / "reverify.jsonl").read_text(encoding="utf-8").splitlines():
+            if ln.strip():
+                x = json.loads(ln)
+                rv[(x["pair"], x["arm"])] = x
     for pd in sorted(p for p in run.iterdir() if p.is_dir() and (bench / p.name).exists()):
         for ad in sorted(x for x in pd.iterdir() if x.is_dir()):
             if not ((ad / "session.json").exists() or (ad / "design.json").exists()):
                 continue
             try:
                 r = evaluate_job(bench / pd.name, ad, a.versions)
+                x = rv.get((pd.name, ad.name))
+                if x is not None:
+                    r["reverify_ok"] = bool(x.get("ok"))
+                    r["reverify_netgen"] = x.get("netgen")
+                    r["electrical_ok"] = bool(r.get("electrical_ok")) and bool(x.get("ok"))
             except Exception as e:  # noqa: BLE001
                 r = {"pair": pd.name, "arm": ad.name, "eval_error": f"{type(e).__name__}: {str(e)[:300]}"}
             recs.append(r)

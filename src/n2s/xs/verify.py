@@ -4,10 +4,11 @@
 
 1. xschem netlists the saved .sch with its own netlister (LVS mode: `.subckt <cell> <drawn pins>`).
 2. Name-bound comparison (exact, `compare`): every source device appears under its own name with the same kind and
-   model; all its pins map through ONE injective net mapping source -> drawing shared by all devices (MOS drain/
-   source and R/C/L terminals may swap, as in Netgen's permute); every parameter has the same value (numbers compared
-   numerically, expressions textually); declared ports are pins of the drawn cell bound to the same nets; the drawing
-   has no device the source lacks and no net that joins two source nets.
+   model (including a model token the canonical form drops, e.g. 'nmos4', 'capacitor'); all its pins map through
+   ONE injective net mapping source -> drawing shared by all devices (MOS drain/source and R/C/L terminals may swap,
+   as in Netgen's permute); every parameter has the same value (numbers compared numerically, expressions
+   textually); declared ports are pins of the drawn cell bound to the same nets; the drawing has no device the
+   source lacks and no net that joins two source nets.
 3. Netgen LVS (independent tool): the xschem netlist vs the ORIGINAL deck when Netgen can read it (SPICE), else vs the
    normalized LVS export of the parsed source; the reference used is reported. A mismatch against a readable original
    deck is a failure (the normalized export is then compared too, for diagnosis only).
@@ -86,6 +87,11 @@ def compare(c_src, c_x, name_map=None) -> dict:
         ma, mb = (d.model or "").lower(), (x.model or "").lower()
         if ma and ma != mb:
             issues.append(f"{d.name}: model {d.model} drawn as {x.model}")
+        ba = getattr(d, "bare_model", None)        # source token the canonical form drops ('nmos4', 'capacitor')
+        if ba and not ma:
+            bx = getattr(x, "bare_model", None) or x.model or ""
+            if ba.lower() != str(bx).lower():
+                issues.append(f"{d.name}: model token {ba} drawn as {bx or None}")
         if set(d.pins) != set(x.pins):
             issues.append(f"{d.name}: pins {sorted(d.pins)} drawn as {sorted(x.pins)}")
             continue
@@ -186,6 +192,8 @@ def check(editor, c_src, deck_path=None, netgen: bool = True) -> dict:
             cx = parse_top(body, editor.cell, top=editor.cell, profile="r3", title=False, allow_blackbox=True)
         else:
             cx = parse_xschem_netlist(text, editor.sidecar())
+        from ..engineer.loader import _keep_bare_models
+        _keep_bare_models(cx, text)                # drawn tokens, compared with the source's (black boxes: no Netgen)
     except Exception as e:  # noqa: BLE001
         rec.update(ok=False, stage="parse", error=f"{type(e).__name__}: {str(e)[:400]}")
         return rec

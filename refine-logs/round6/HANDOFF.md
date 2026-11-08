@@ -117,3 +117,8 @@ python scripts/r6_make_ppt.py --before runs/r6_main:rules --after runs/r6_main:p
   changes only for the 6 AnalogGenie hierarchical test pairs (ag_393, ag_395, ag_602, ag_1044, ag_400, ag_1052),
   whose jobs were deleted and re-run in every arm. Tests: `test_hierarchical_cells_keep_source_model_tokens`,
   `test_netgen_mismatch_against_the_original_deck_is_not_overruled` (fail before, pass now).
+- 2026-11-08: the name-bound check now also compares model tokens the canonical form drops ('nmos4', 'capacitor'),
+  on both flat and hierarchical drawings (black-box designs have no Netgen verdict, so it must see them itself).
+  Replayed over the 121 delivered flat drawings so far: no verdict changes. scripts/r6_reverify.py re-checks every
+  delivered drawing with the final code (reopen, xschem netlist, name-bound, Netgen vs the original deck);
+  r6_evaluate counts a drawing as exact only if it also passes this re-verification.

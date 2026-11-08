@@ -199,3 +199,19 @@ def test_netgen_mismatch_against_the_original_deck_is_not_overruled(tmp_path):
     if r["verdict"] in ("UNAVAILABLE", "SKIPPED"):
         pytest.skip("netgen not available")
     assert r["verdict"] != "MATCH" and r["reference"] == "original deck"
+
+
+def test_name_bound_check_compares_dropped_model_tokens(tmp_path):
+    """Black-box designs have no Netgen verdict: the name-bound check itself must see 'nmos4' written as 'nmos'."""
+    from n2s.eda.xschem import parse_xschem_netlist
+    from n2s.engineer.loader import _keep_bare_models, load_deck
+    from n2s.xs.verify import compare
+    deck = tmp_path / "tok.sp"
+    deck.write_text(".subckt tok a q vdd vss\nM0 q a vdd vdd pmos4\nM1 q a vss vss nmos4\nC0 q vss capacitor\n"
+                    ".ends tok\n")
+    c = load_deck(deck)["circuit"]
+    good = ".subckt tok a q vdd vss\nM0 q a vdd vdd pmos4\nM1 q a vss vss nmos4\nC0 q vss capacitor\n.ends\n"
+    for text, ok in ((good, True), (good.replace("nmos4", "nmos"), False), (good.replace(" capacitor", ""), False)):
+        cx = parse_xschem_netlist(text, None)
+        _keep_bare_models(cx, text)
+        assert compare(c, cx)["ok"] is ok, compare(c, cx)["issues"]
