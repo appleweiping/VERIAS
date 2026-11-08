@@ -354,3 +354,16 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
   .752, rules .629, review .726, elk .201. The brief still loses on cdb_wl (stage framing: preamp beside the latch;
   the designer stacks the latch above it), cdb SC (polarity, fixed) and ag_642 (net42, fixed); a diagnosis workflow
   on the remaining cases runs.
+- Brief diagnosis workflow (wf_09bf7ec4-0f8; 7 dev pairs, one diagnosing and one refuting agent each):
+  misleads - i2n_007 (hint pairs in name order read as left/right: 7 of 8 with-brief first plans put the net17 half
+  left, the designer the mirror's diode half; adversarial check: holds), cdb_wl (box latch, missing latch branch,
+  no port twins in1/in2 - out1/out2, stage hint + drive graph -> stages left to right; the designer stacks them),
+  ag_642 (only the false net42 rail and what was derived from it); helps - ag_378 (branches, drive graph and
+  symmetric pairs bring the first plan to the designer's arrangement: .876 vs .592); variance - ex_double_tail
+  (identical first plans, the loop diverges), ex_SC (which half on top; R3.2 '+ half above' was undefined).
+  i2n_039: the brief hurts there beyond variance (first-plan column-order tau .07-.58 with the brief over 9 plans,
+  higher without), but the attribution to capacitor paths in the branches is NOT supported by the check; the
+  capacitor exclusion stays as a correctness fix (no DC path through a capacitor), not as the explanation.
+  Changes: DC branches, capacitors no drivers, numbered port twins, cell supply-to-ground channel, diode-first
+  mirrors, a note that hint order is not a placement, stage hint removed, R3.2 polarity wording. Direct test: s18
+  (plan_bo4, four first plans with the new brief, on i2n_007, i2n_039, cdb_wl, ag_642 and both SC filters).
