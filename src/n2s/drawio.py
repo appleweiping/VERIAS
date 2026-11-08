@@ -186,10 +186,10 @@ def _to_drawio_r2(sch: Schematic, page_name: str | None = None) -> str:
         sa, ta = pin_attach.get(a), pin_attach.get(b)
         if sa:
             attrs.append(f'source="{escape(sa[0])}"')
-            style += f"exitX={sa[1]:.6g};exitY={sa[2]:.6g};exitDx=0;exitDy=0;exitPerimeter=0;"
+            style += f"exitX={sa[1]:.12g};exitY={sa[2]:.12g};exitDx=0;exitDy=0;exitPerimeter=0;"
         if ta:
             attrs.append(f'target="{escape(ta[0])}"')
-            style += f"entryX={ta[1]:.6g};entryY={ta[2]:.6g};entryDx=0;entryDy=0;entryPerimeter=0;"
+            style += f"entryX={ta[1]:.12g};entryY={ta[2]:.12g};entryDx=0;entryDy=0;entryPerimeter=0;"
         mids = "".join(f'<mxPoint x="{x}" y="{y}"/>' for x, y in w.pts[1:-1])
         geo = (f'<mxGeometry relative="1" as="geometry"><mxPoint x="{a[0]}" y="{a[1]}" as="sourcePoint"/>'
                f'<mxPoint x="{b[0]}" y="{b[1]}" as="targetPoint"/>' + (f'<Array as="points">{mids}</Array>' if mids else "") +
@@ -502,10 +502,10 @@ def _to_drawio_object(sch: Schematic, page_name: str | None = None) -> str:
         sa, ta = pin_attach.get(a), pin_attach.get(b)
         if sa:
             attrs.append(f'source="{_q(sa[0])}"')
-            style += f"exitX={sa[1]:.6g};exitY={sa[2]:.6g};exitDx=0;exitDy=0;exitPerimeter=0;"
+            style += f"exitX={sa[1]:.12g};exitY={sa[2]:.12g};exitDx=0;exitDy=0;exitPerimeter=0;"
         if ta:
             attrs.append(f'target="{_q(ta[0])}"')
-            style += f"entryX={ta[1]:.6g};entryY={ta[2]:.6g};entryDx=0;entryDy=0;entryPerimeter=0;"
+            style += f"entryX={ta[1]:.12g};entryY={ta[2]:.12g};entryDx=0;entryDy=0;entryPerimeter=0;"
         mids = "".join(f'<mxPoint x="{_n(x - ox)}" y="{_n(y - oy)}"/>' for x, y in w.pts[1:-1])
         geo = (f'<mxGeometry relative="1" as="geometry"><mxPoint x="{_n(a[0] - ox)}" y="{_n(a[1] - oy)}" '
                f'as="sourcePoint"/><mxPoint x="{_n(b[0] - ox)}" y="{_n(b[1] - oy)}" as="targetPoint"/>' +
@@ -1180,7 +1180,16 @@ def _terminal_point(geo, sd, prefix, inst, dot, hport=None):
         fx = 1 - fx
     if vs.get("flipV") == "1":
         fy = 1 - fy
-    return (x + fx * w, y + fy * h)
+    return (_snap(x + fx * w), _snap(y + fy * h))
+
+
+def _snap(v: float) -> float:
+    """Round-6b: an attach point is stored as a fraction of the symbol size (exitX = 40/350 = 0.114286 at 6 digits);
+    x + fx * w then misses the pin by ~1e-4 (580.0001), which the certificate tolerates but xschem does not (its pins
+    connect only at identical coordinates: a 350-wide cell symbol left four pins unconnected). Values within 1e-3 of
+    a whole unit are snapped to it."""
+    r = round(v)
+    return float(r) if abs(v - r) < 1e-3 else v
 
 
 __all__ = ["BASE", "BUILTIN_MAP", "N2S_FILE_VERSION", "NAME_CELL_ROLES", "ELECTRICAL_ROLES", "to_drawio", "read_drawio",
