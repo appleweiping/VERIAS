@@ -55,6 +55,12 @@ class ProbeConfig:
     label_port_edge: bool = True
     port_band_pitch: bool = True
     label_pieces: bool = True
+    # round 6b routing quality (n2s.config.Repr): False restores the round-6 behaviour for that part
+    port_anchor_mirror: bool = True
+    port_lead_level: bool = True
+    junction_gap: bool = True
+    rrr_variant: bool = True
+    passive_hang: bool = True
     bend_cap: int = 2
     # LLM components (§3.2): read by the ANCHOR arm only
     llm_dir: str = "llm"              # L2: 'llm' | 'zsrc'

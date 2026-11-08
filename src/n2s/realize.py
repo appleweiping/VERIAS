@@ -412,6 +412,9 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
 
     px_, py_ = pitch or (PX, PY)
     edge_band = max(60, py_)                # round 6b: a port's outer contour spans one row pitch
+    r3 = cfg.profile == "r3"                # round 6b routing-quality switches (n2s.config.Repr; r3 profile only)
+    mirror_anchor = r3 and getattr(rep, "port_anchor_mirror", False)
+    lead = r3 and getattr(rep, "port_lead_level", False)
     sch = Schematic(name=c.name)
     if cfg.profile == "r3":
         # An explicit config must survive serialization outside its environment.
@@ -488,6 +491,8 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         if at0:
             inst.flipH = by_name[dn].pins.get(inst.pin_map.get(at0[0], at0[0])) != net
 
+    if r3 and getattr(rep, "passive_hang", False):
+        _hang_passives(sch, pl, by_name)
     if cfg.profile == "r3" and getattr(rep, "compact", False):
         _compact_columns(sch, pl, px_)
         if getattr(rep, "compact_rows", False):     # round 6b: rows sized by their own extents too
@@ -588,7 +593,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         ts = terms[k_net(net)]
         want = (port_sides or {}).get(net)
         if want in ("L", "R"):              # round 6: the plan's side wins over the escape heuristic
-            anchor = (min if want == "L" else max)(ts, key=lambda t: (t.cell[0], t.cell[1]))
+            anchor = _outer_pin(ts, want, mirror_anchor)
             side = want
         elif cls == "out":
             anchor = max(ts, key=lambda t: (t.escape == "R", t.cell[0]))
@@ -628,10 +633,10 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
                 cand = [t for t in ts if t.escape == s_]
                 if not cand:
                     continue
-                a_ = (min if s_ == "L" else max)(cand, key=lambda t: t.cell[0])
+                a_ = _outer_pin(cand, s_) if mirror_anchor else (min if s_ == "L" else max)(cand, key=lambda t: t.cell[0])
                 if _run_clear(a_, s_, blocked, terms, k_net(net), others):
                     pinst = _place_port_edge(sch, a_, net, s_, blocked, avoid(net) | bars, sym=psym, band=edge_band,
-                                             span=_col_span(ts, a_))
+                                             span=_col_span(ts, a_), lead=lead)
                     if pinst is not None:
                         sch.meta.setdefault("auto_port_edge", []).append(net)
                         break
@@ -641,8 +646,9 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
                                                    set(avoid(net))) is not None
             if pinst is None and named_ok:
                 s_ = order[0]
-                a_ = (min if s_ == "L" else max)(ts, key=lambda t: (t.cell[0], t.cell[1]))
-                pinst = _place_port_edge(sch, a_, net, s_, blocked, avoid(net) | bars, sym=psym, band=10 ** 6)
+                a_ = _outer_pin(ts, s_, mirror_anchor)
+                pinst = _place_port_edge(sch, a_, net, s_, blocked, avoid(net) | bars, sym=psym, band=10 ** 6,
+                                         lead=lead)
                 if pinst is not None:               # standalone pin at the edge; the routed net is named by a label
                     if port_dir.get(net):
                         pinst.attrs["n2s_dir"] = port_dir[net]
@@ -656,15 +662,15 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             band = 60 if (not rep.port_band_pitch or _crossed(anchor, side, blocked, terms, k_net(net), others)) \
                 else edge_band
             pinst = _place_port_edge(sch, anchor, net, side, blocked, avoid(net) | bars, sym=psym, band=band,
-                                     span=_col_span(ts, anchor))
+                                     span=_col_span(ts, anchor), lead=lead)
             if pinst is None:
                 sch.meta.setdefault("port_edge_failed", []).append(net)
         if pinst is None and bars:                                    # round 4: keep the net's gate bars free of its port terminal
-            pinst = _place_port(sch, anchor, net, side, blocked, avoid(net) | bars, sym=psym)
+            pinst = _place_port(sch, anchor, net, side, blocked, avoid(net) | bars, sym=psym, lead=lead)
             if pinst is None:                       # no room off the bar: a terminal on it beats losing the port pin
                 sch.meta.setdefault("port_on_bar", []).append(net)
         if pinst is None:
-            pinst = _place_port(sch, anchor, net, side, blocked, avoid(net), sym=psym)
+            pinst = _place_port(sch, anchor, net, side, blocked, avoid(net), sym=psym, lead=lead)
         if pinst is not None:
             if port_dir.get(net):
                 pinst.attrs["n2s_dir"] = port_dir[net]
@@ -704,7 +710,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             cls = (port_classes or {}).get(net) or classify_port(net)
             want = (port_sides or {}).get(net)
             if want in ("L", "R"):
-                anchor = (min if want == "L" else max)(ts, key=lambda t: (t.cell[0], t.cell[1]))
+                anchor = _outer_pin(ts, want, mirror_anchor)
                 side = want
             else:
                 if cls == "out":
@@ -717,7 +723,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             # the drawing): every pin gets a label and the port pin stands alone at the edge, joined by name
             if want not in ("L", "R") and rep.label_port_edge:
                 side = "R" if cls == "out" else "L"
-                anchor = (min if side == "L" else max)(ts, key=lambda t: (t.cell[0], t.cell[1]))
+                anchor = _outer_pin(ts, side, mirror_anchor)
             pinst = None
             if rep.label_port_edge:
                 pinst = _place_port_edge(sch, anchor, net, side, blocked, avoid(net), sym=psym_, band=10 ** 6)
@@ -730,7 +736,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             else:                           # no room at the edge: the round-4 form (port wired to one pin)
                 if rep.label_port_edge or want in ("L", "R"):
                     sch.meta.setdefault("port_edge_failed", []).append(net)
-                pinst = _place_port(sch, anchor, net, side, blocked, avoid(net), sym=psym_)
+                pinst = _place_port(sch, anchor, net, side, blocked, avoid(net), sym=psym_, lead=lead)
                 if pinst is not None:
                     if port_dir.get(net):
                         pinst.attrs["n2s_dir"] = port_dir[net]
@@ -822,6 +828,10 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     bounds = (min(xs) - 8, min(ys) - 8, max(xs) + 8, max(ys) + 8)
     if "norrr" in cfg.abl and route_kw and "rrr_iters" in route_kw:
         route_kw = dict(route_kw, rrr_iters=0)        # round 2: N2S_ABL=norrr overrode every rrr_iters
+    if r3 and rname in ("anchor", "anchor_rrr0", "blind0") and getattr(rep, "junction_gap", False):
+        route_kw = {"join_gap": 2, **(route_kw or {})}  # round 6b: junction spacing (an explicit route_kw wins)
+    if route_kw and rname not in ("anchor", "anchor_rrr0", "blind0"):
+        route_kw = {k: v for k, v in route_kw.items() if k not in ("join_gap", "rrr_pick")}
     ctx = {"route_kw": route_kw, "regions": regions}
     if rname not in ("anchor", "anchor_rrr0", "blind0"):
         ctx["insts"] = sch.insts
@@ -997,6 +1007,35 @@ def _g3():
     """(char width, line height) factors of the verifier's text estimator (display.CHAR_W / LINE_H, x font size)."""
     from . import display
     return float(getattr(display, "CHAR_W", 0.6)), float(getattr(display, "LINE_H", 1.2))
+
+
+def _hang_passives(sch, pl, by_name):
+    """Round 6b (Repr.passive_hang; dev audit ag_389: a sampling cap top-aligned in its row while the switch's line is
+    30 px lower, so the signal line climbs to the cap and drops again): a vertical two-terminal whose UPPER pin's net
+    is on a horizontal-escape pin of a horizontal device ('_h' symbols: switches, passives) in the same plan row hangs
+    one grid cell below that line; the line then passes straight over it and joins it with a T."""
+    insts = [i for i in sch.insts.values() if i.role == "device" and i.dev in by_name]
+    lines = {}                              # (row, net) -> [(x, y)] of horizontal-escape pins of '_h' devices
+    for i in insts:
+        if not i.sym.name.endswith(("_h", "_h_k", "_h_plus")):
+            continue
+        for sr, dr in i.pin_map.items():
+            if _escape(i, sr) in ("L", "R"):
+                lines.setdefault((pl.row.get(i.dev), by_name[i.dev].pins.get(dr)), []).append(i.pin_xy(sr))
+    for i in insts:
+        if not i.sym.name.endswith(("_v", "_v_k", "_v_plus")) or len(i.sym.pins) != 2:
+            continue
+        pins = {sr: i.pin_xy(sr) for sr in i.pin_map}
+        up = min(pins, key=lambda sr: pins[sr][1])
+        net = by_name[i.dev].pins.get(i.pin_map[up])
+        cand = lines.get((pl.row.get(i.dev), net))
+        if not cand:
+            continue
+        ux = pins[up][0]
+        ly = min(cand, key=lambda p: (abs(p[0] - ux), p[1]))[1]
+        if pins[up][1] < ly + G:
+            i.y += ly + G - pins[up][1]
+            sch.meta.setdefault("hung_passives", []).append(i.dev)
 
 
 def _compact_columns(sch, pl, px):
@@ -1469,11 +1508,47 @@ def _bar_corridors(ts, blocked) -> set:
     return cells
 
 
-def _place_port(sch, anchor: Terminal, net, side, blocked, avoid, sym=None):
+def _outer_pin(ts, side, mirror=True):
+    """The anchor pin of a port on `side`: the outermost pin; on ties the topmost on BOTH sides (round 6b,
+    Repr.port_anchor_mirror: mirror nets such as voutn / voutp tap mirrored pins). mirror=False = round 6 (left:
+    topmost, right: bottommost)."""
+    if side == "L":
+        return min(ts, key=lambda t: (t.cell[0], t.cell[1]))
+    return max(ts, key=lambda t: (t.cell[0], -t.cell[1]) if mirror else (t.cell[0], t.cell[1]))
+
+
+def _lead_dy(anchor: Terminal, pin_col, avoid, kmax=5):
+    """Round 6b (Repr.port_lead_level; dev audit: U / Z bumps on port wires): for an anchor pin that leaves
+    vertically (drain, collector, capacitor plate), the port height dy (px from the pin) of the first level along the
+    pin's lead, 1..kmax cells out, whose straight horizontal run from the port pin (column pin_col, exclusive) to the
+    lead (inclusive) and the lead itself up to that level are free: the router then draws one straight run ending in
+    an L or a T on the lead. None for a horizontal escape (the pin's own height is straight) or no free level."""
+    ex, ey = DIRS[anchor.escape]
+    if ey == 0:
+        return None
+    ax, ay = anchor.cell
+    run = range(pin_col + 1, ax + 1) if pin_col < ax else range(ax, pin_col)
+    for k in range(1, kmax + 1):
+        yy = ay + ey * k
+        if (ax, yy) in avoid:                       # the lead itself is cut here: no straight level further out
+            return None
+        if all((x, yy) not in avoid for x in run):
+            return ey * k * G
+    return None
+
+
+def _place_port(sch, anchor: Terminal, net, side, blocked, avoid, sym=None, lead=False):
     sym = sym or LIB["port"]
     px, py = anchor.cell[0] * G, anchor.cell[1] * G
+    base = (0, -20, 20, -40, 40, -60, 60)
     for dist in (40, 60, 80, 100, 140, 180):
-        for dy in (0, -20, 20, -40, 40, -60, 60):
+        dys = base
+        if lead:                            # round 6b: the anchor's lead level first
+            pcol = (px - dist) // G if side == "L" else (px + dist) // G
+            d0 = _lead_dy(anchor, pcol, avoid)
+            if d0 is not None:
+                dys = (d0,) + tuple(d for d in base if d != d0)
+        for dy in dys:
             if side == "L":
                 inst = Inst(id=f"port_{net}", sym=sym, x=px - dist - sym.w, y=py + dy - 5, role="port", net=net, label=net)
             else:
@@ -1487,9 +1562,12 @@ def _place_port(sch, anchor: Terminal, net, side, blocked, avoid, sym=None):
     return None
 
 
-def _place_port_edge(sch, anchor: Terminal, net, side, blocked, avoid, sym=None, gap=40, band=60, span=None):
+def _place_port_edge(sch, anchor: Terminal, net, side, blocked, avoid, sym=None, gap=40, band=60, span=None,
+                     lead=False):
     """Round 6 (plan port sides): the port terminal at the drawing's outer edge on `side`, at the anchor's height
-    (nearest free height first), beyond every device body; the router joins it to the anchor."""
+    (nearest free height first), beyond every device body; the router joins it to the anchor. Round 6b: `span` puts
+    straight taps into the trunk first; `lead` (Repr.port_lead_level) puts the anchor's lead level (_lead_dy) before
+    them when the anchor leaves vertically - its own height is no straight tap then."""
     sym = sym or LIB["port"]
     devs = [i for i in sch.insts.values() if i.role == "device"]
     if not devs:
@@ -1518,9 +1596,18 @@ def _place_port_edge(sch, anchor: Terminal, net, side, blocked, avoid, sym=None,
             xs_ = (range(int(x_min) // G - gap // G, ax) if side == "L"
                    else range(ax + 1, -(-int(x_max) // G) + gap // G))
             return not any((x, r) in avoid for x in xs_)
-        dys = tuple(d for d in dys if straight(d)) + tuple(d for d in dys if not straight(d))
+        vert = lead and DIRS[anchor.escape][1] != 0
+        dys = tuple(d for d in dys if straight(d) and not (vert and d == 0)) + \
+            tuple(d for d in dys if not straight(d) or (vert and d == 0))
     for extra in (0, 20, 40, 60, 80, 120, 160, 200):
-        for dy in dys:
+        order = dys
+        if lead:
+            pcol = ((int(x_min) // G) * G - gap - extra) // G if side == "L" else \
+                (-(-int(x_max) // G) * G + gap + extra) // G
+            d0 = _lead_dy(anchor, pcol, avoid)
+            if d0 is not None:
+                order = (d0,) + tuple(d for d in dys if d != d0)
+        for dy in order:
             if side == "L":
                 x0 = (int(x_min) // G) * G - gap - extra - sym.w
                 inst = Inst(id=f"port_{net}", sym=sym, x=x0, y=py + dy - 5, role="port", net=net, label=net)

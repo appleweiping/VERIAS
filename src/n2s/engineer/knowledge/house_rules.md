@@ -58,12 +58,13 @@ No test-set drawing was used to write them.
   - Exception: a fully differential circuit whose two halves are drawn one above the other (switched-capacitor
     filters: the + half above, the − half below the amplifier) mirrors them about **one horizontal axis** through
     the amplifier: each device of the upper half has its partner in the same column, at the mirrored row, drawn
-    upside down (`up` swapped).
+    upside down (`up` swapped). Identical channels stacked as translated copies (every pair offset by the same
+    distance, e.g. two sample-and-hold channels) are consistent too.
 - R3.3 Input-pair gates usually face OUTWARD, so the inputs enter from the two sides (ALIGN telescopic OTA, comparator,
   double-tail). Cascode and load pairs biased by one net face INWARD, so one short horizontal gate wire joins them on
   the axis.
 - R3.4 A cross-coupled pair is drawn as two mirrored devices whose gate wires cross between them (the "X") on the
-  axis. This one crossing is expected.
+  axis. This crossing is expected (when the latch is interleaved, the X has two crossings: one per output).
 
 ## R4 Stacks
 
@@ -89,7 +90,9 @@ No test-set drawing was used to write them.
 - R6.1 Clock nets (clk, phi1, phi2, en) are drawn as name labels at each gate they drive.
 - R6.2 A bias net shared by the devices of one block is a wire (a short gate bar on the axis, the diode-to-mirror
   wire). Only its connection to ANOTHER block may be a label. The engine wires the pins of a labelled net that sit on
-  one device or in neighbouring slots and puts ONE label on each wired piece.
+  one device or in neighbouring slots and puts ONE label on each wired piece. A mirror / bias line (a net with a
+  diode-connected device on it) that must travel far, or would wrap around devices that face one way, may be
+  labelled; it is not a forward signal net.
 - R6.3 Nets of the forward signal path stay wires: input → internal stage nodes → output, and the drain → next-gate
   connections. Feedback and output nets (an amplifier output to the gates it controls, a compensation capacitor's
   nodes, a divider tap) are wires too; a net whose pins are in one row is a gate bus, even when long. Never label
@@ -107,6 +110,16 @@ No test-set drawing was used to write them.
     pass between the halves, and next to a device whose gate wire must pass. A simple mirror whose gates or bases
     join on one bar has adjacent halves.
   - Keep devices that share a net adjacent.
+  - Routing findings (checked; each named, each adds to the house score): every crossing names its two nets (the
+    cross-coupled X of R3.4 is marked expected); a jog (a run of 30 or less between two bends: a U or Z bump); two
+    junction dots of one net 20 or less apart on one wire (they read as one blob); a crossing within 20 of a junction
+    dot or 10 of a bend (it reads as a connection); a wire above the highest supply symbol or below the lowest ground
+    symbol (a loop around the drawing); a wire much longer than its pins need (detour); the port terminals of mirror
+    nets (voutn / voutp) at different heights.
+  - A drafter's fixes: put a port level with the lead it joins (the engine does this); give a gate bar room or face
+    the gates toward each other instead of wrapping the bar around devices that face one way; draw a far-travelling
+    bias line as labels (R6.2) rather than over the supply symbols. Two crossings of a latch X are better than one
+    crossing plus a loop over the drawing.
 - R7.3 Keep the drawing compact: no empty rows or columns except deliberate routing gaps, and no empty quadrant: a
   block placed below another spans the same columns or sits beside it (checked: the largest empty region and the
   aspect ratio). Prefer more rows over more than about 12 columns.
