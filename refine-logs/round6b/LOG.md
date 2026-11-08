@@ -214,3 +214,27 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
     TEXT_GAP 6 for side and above text (engine boxes, drawio styles), mirrored one-line boxes, cell text box where it
     is drawn, a 3-unit router halo, pin names 0.2 inside the body (none on +/- inputs and the tip output), value-less
     legend lines dropped; checker v3 adds device-text clearance (3 units from any wire or symbol line).
+- Defect fixes, engine-only dev stages (replayed round-6 first plans; metrics with the CURRENT checker v3 for both;
+  baseline runs/r6b_dev/s10_base = r6b-dev code):
+  - Regressions found and fixed on the way: (1) the rule baseline's search re-selected worse arrangements once the
+    port policy changed (designer objective 18.5 -> 23.5 on ex_high_speed_comparator; DF .848 -> .513) and once the
+    cell-name box moved (i2n_016). Fix: Engine.rules_draft selects under realize.round6_text_geometry() with every
+    round-6b switch off (port_edge_auto, label_port_edge, port_band_pitch, label_pieces), then redraws the chosen
+    arrangement with the current engine - the baseline's selection is exactly round 6 (idx/objective identical on the
+    three probe pairs). (2) Standalone edge pins whose post-route name could not be placed were disconnected (CLI
+    hierarchical test): the pin is then wired into the tree; single-pin nets get the edge pin only when their name
+    fits (dry run). (3) A 3-unit router halo around text split nets in dense rows: removed (the 6-unit gap suffices;
+    the checker still flags wires within 3 units). (4) A two-line cell-name box beside box cells blocked the first
+    side pin's escape: names beside the body only when no pin on that side lies in those rows, else above the corner.
+    (5) Two runners wrote to s11 (a launch I took for failed was running): s11 discarded, s12 run cleanly.
+  - s12 (ports + text + labels + checker v3): plan DF .729 -> .736, warnings 13.1 -> 1.1, port-edge misses
+    1.5 -> 0.1, all exact; crossings 1.68 -> 2.05 (label pieces add wires; SC filters).
+  - s13 (+ rows variant, label-piece variants arbitrated by the house review, area tie-break, pitch ladder stops on
+    pitch-independent failures, all-label fallback at the small pitch first): plan DF .729 -> .759 (medium .774 ->
+    .816), warnings 13.5 -> 1.5, area/device median -10% (extent of everything visible), exact 22/22; crossings
+    1.68 -> 1.96 (open; routing work in progress). Rule baseline (same selection as round 6, drawn by the current
+    engine): DF .597 -> .619, warnings 19.5 -> 4.5; crossings 2.2 -> 3.0 and area +13% (no variants on that path).
+  - Certificate false alarms fixed: declared pins with no device pin (sc_cmfb vdd/vss) are drawn by the engine in
+    the interface column (was RailMissing at every pitch -> uncertified at the widest pitch; now certified at rung 0,
+    exact); a cell's view marks every drawn cell's definition as drawn (cdb_wl top cell: cards mismatch at every pitch
+    -> certified at rung 0; all four cells exact through xschem + Netgen).
