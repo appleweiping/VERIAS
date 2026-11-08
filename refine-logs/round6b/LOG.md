@@ -192,3 +192,25 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
   and reach the model at about 1568 px (a quarter), so text, jogs, junctions and crossings were invisible. Fix:
   overview + readable tiles of the same saved file for every driver (n2s.xs.tiles). New arm plan_bo2_loop2 (two
   plans, review of the better one, two rounds = the same four calls).
+- Defect diagnosis workflow (6 themes from the confirmed M2 audit defects; one agent per theme, read-only, with
+  in-process redraws of the saved plans to test each hypothesis; scratch prototypes). Results so far:
+  - Ports (14/22 audited drawings): the R2 checker exempted gate-only bias/clock ports, its "inside" test needed
+    device bodies on both sides within +-40, port_edge_miss only covered plan left/right ports with the placer's own
+    +-60 band, nothing looked at wires; a labelled port net was drawn as a port wired to ONE pin and labels at the
+    others (port on one switch, label on its twin); 'auto' ports stood beside their anchor pin between columns;
+    unused subckt pins were parked in the top-left corner. Fixes: labelled port nets get a label at every pin and a
+    standalone pin at the edge; 'auto' ports go to the edge on a side with a clear straight run (no other net
+    predicted to cross), else a standalone edge pin + the name on the routed net (bar midpoint), and if no name fits,
+    the edge pin is wired into the tree (found by the hierarchical CLI test: cdb_wl top cell lost three pins);
+    L/R ports use a contour band of one row pitch unless a crossing is predicted; straight taps into the trunk first;
+    unused pins in the interface column with a 'not connected' note; checker R2 = outer contour (blocked / bay /
+    mixed / parked) for every port, the same definition for the metric. Prototype over 19 flat dev pairs: blocked
+    21 -> 1 (i2n_096, a plan cause), mixed 8 -> 0, bay 9 -> 0, exact 19/19.
+  - Text (5 pairs with parameter text on leads, names against jogs, cell pin names on stubs): the reserved box IS
+    what xschem draws, but it sat 2 units from the drain/source line (1 unit of white after the stroke); lattice
+    blocking let wires run 1 unit from text; one-line vertical passives reserved the right side while the writer
+    mirrored the text left; cell instance text was reserved beside the body but drawn above the corner (wires through
+    'OPAMP_SE'); pin names at 0.16 on the stubs; R7 shrank text boxes and skipped the owner's own symbol. Fixes:
+    TEXT_GAP 6 for side and above text (engine boxes, drawio styles), mirrored one-line boxes, cell text box where it
+    is drawn, a 3-unit router halo, pin names 0.2 inside the body (none on +/- inputs and the tip output), value-less
+    legend lines dropped; checker v3 adds device-text clearance (3 units from any wire or symbol line).
