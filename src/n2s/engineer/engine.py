@@ -328,14 +328,16 @@ def ports_not_at_edge(sch, port_sides) -> list:
     if not devs:
         return []
     boxes = [(i.x, i.y, i.x + i.sym.w, i.y + i.sym.h) for i in devs] + [b for b in map(_label_box, devs) if b]
-    x_min, x_max = min(b[0] for b in boxes), max(b[2] for b in boxes)
     out = []
     for i in sch.insts.values():
         net = i.net or i.label
         if i.role != "port" or net not in port_sides:
             continue
-        px = i.pin_xy("t")[0]
-        if (port_sides[net] == "L" and px > x_min + 1) or (port_sides[net] == "R" and px < x_max - 1):
+        px, py = i.pin_xy("t")
+        # the outer contour at the port's height (as realize._place_port_edge): nothing further out within +-60
+        near = [b for b in boxes if b[1] < py + 60 and b[3] > py - 60]
+        if (port_sides[net] == "L" and any(b[0] < px - 1 for b in near)) or \
+                (port_sides[net] == "R" and any(b[2] > px + 1 for b in near)):
             out.append(net)
     return sorted(set(out))
 

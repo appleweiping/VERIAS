@@ -63,3 +63,11 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
   kinds, checker treats them as centred bodies. Redrawing the SC filter's own plan with its six series switches
   horizontal: certified at rung 0, exact (name-bound + Netgen MATCH); the lower half reads like the reference
   (vinn -> m6 -> c0 -> m7 -> c3 in one line). The plan language/house rules must tell the model (prompt batch).
+- Ports on the OUTER CONTOUR at their own height (realize._place_port_edge band +-60; engine.ports_not_at_edge and
+  checks R2/port_edge_miss use the same definition; R2 'inside' = device bodies on both sides in its row). ag_1049
+  VIN1 now beside M22 instead of a ~750 px wire from the global left edge.
+- s8 (engine-only, all of the above incl. horizontal switches) vs round-6 baseline, plan arm, 22 dev pairs, one
+  checker: exact 22/22; DF .729 -> .728 (complex .431 -> .445; ag_389 .619 -> .530 because the cached model plan
+  had asked for horizontal switches and clock labels, which round 6 silently ignored - now honoured, and the
+  reference wires the clock); warnings 7.36 -> 2.18; R7 5.0 -> 0.09; port-edge misses 2 -> 0; all-label fallbacks
+  2 -> 1; median area/device 56.0k -> 45.5k; crossings 1.5 -> 1.5. Gate G1 fails only on cx:simple (ag_389, above).

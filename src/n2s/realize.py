@@ -1231,7 +1231,7 @@ def _place_port(sch, anchor: Terminal, net, side, blocked, avoid, sym=None):
     return None
 
 
-def _place_port_edge(sch, anchor: Terminal, net, side, blocked, avoid, sym=None, gap=40):
+def _place_port_edge(sch, anchor: Terminal, net, side, blocked, avoid, sym=None, gap=40, band=60):
     """Round 6 (plan port sides): the port terminal at the drawing's outer edge on `side`, at the anchor's height
     (nearest free height first), beyond every device body; the router joins it to the anchor."""
     sym = sym or LIB["port"]
@@ -1241,12 +1241,14 @@ def _place_port_edge(sch, anchor: Terminal, net, side, blocked, avoid, sym=None,
     # round 6b: the edge is beyond every drawn object (bodies, their text, rail glyphs, net labels), not only the
     # device bodies; other port terminals do not move it (ports line up on one edge)
     objs = devs + [i for i in sch.insts.values() if i.role in ("gnd", "vdd", "vneg", "body", "netlabel")]
-    x_min = min(i.x for i in objs)
-    x_max = max(i.x + i.sym.w for i in objs)
-    texts = [_label_box(i) for i in objs]
-    x_min = min([x_min] + [b[0] for b in texts if b])
-    x_max = max([x_max] + [b[2] for b in texts if b])
     py = anchor.cell[1] * G
+    boxes = [(i.x, i.y, i.x + i.sym.w, i.y + i.sym.h) for i in objs] + [b for b in map(_label_box, objs) if b]
+    # round 6b: the OUTER CONTOUR at the port's height (objects within +-band of it), not the global extent: a port
+    # whose row has nothing further out stands right beside its row instead of pulling a long wire across empty space
+    # (designers' 'local' inputs); with nothing at that height the global extent is used
+    near = [b for b in boxes if b[1] < py + band and b[3] > py - band]
+    use = near or boxes
+    x_min, x_max = min(b[0] for b in use), max(b[2] for b in use)
     for extra in (0, 20, 40, 60, 80, 120, 160, 200):
         for dy in (0, -20, 20, -40, 40, -60, 60, -80, 80, -120, 120):
             if side == "L":

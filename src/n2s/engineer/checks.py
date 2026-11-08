@@ -263,10 +263,15 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
             if net in rails or gate_only.get(net):      # bias / clock nets that only drive gates may sit at their bar
                 continue
             px, py = p.x, p.y
-            inside = xs0 + 20 < px < xs1 - 20 and ys0 + 20 < py < ys1 - 20
+            # round 6b: inside = between devices at its own height (device bodies on both sides within +-40), the
+            # outer contour of the drawing (round 6: the global box, which flagged a port standing just outside its
+            # own row and pushed ports to the far edge with long wires)
+            row = [b for b in body.values() if b[1] < py + 40 and b[3] > py - 40]
+            inside = any(b[2] < px for b in row) and any(b[0] > px for b in row)
             if inside:
-                add("R2", "warn", [net], f"port {net} terminal sits inside the drawing at ({px:g},{py:g}); "
-                    "ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from the side)")
+                add("R2", "warn", [net], f"port {net} terminal sits inside the drawing at ({px:g},{py:g}), between "
+                    "devices; ports belong on the outer edge (inputs left, outputs right; bias/clock may enter from "
+                    "the side)")
     roles = (facts.get("hints") or {}).get("port_roles_by_name", {})
     pdir = dict(roles)
     if plan is not None:
@@ -453,18 +458,19 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
             r7k[f.get("kind", "other")] += 1
     edge_miss = []
     if plan is not None and getattr(plan, "ports", None):
-        xs_all = [x for i in insts for x in (i.bbox()[0], i.bbox()[2])]
-        if xs_all:
-            lo, hi = min(xs_all), max(xs_all)
-            for net, side in plan.ports.items():
-                if side not in ("left", "right"):
-                    continue
-                gl = [p for p in port_i if str(p.props.get("lab", "")).lower() == str(net).lower()]
-                if not gl:
-                    continue                            # rail ports / missing glyphs are reported elsewhere
-                x0, _, x1, _ = gl[0].bbox()
-                if not ((x0 - lo <= 60) if side == "left" else (hi - x1 <= 60)):
-                    edge_miss.append(net)
+        tboxes = [t[2] for t in texts if t[1] == "device"]
+        for net, side in plan.ports.items():
+            if side not in ("left", "right"):
+                continue
+            gl = [p for p in port_i if str(p.props.get("lab", "")).lower() == str(net).lower()]
+            if not gl:
+                continue                                # rail ports / missing glyphs are reported elsewhere
+            px, py = next(iter(gl[0].pins().values()), (gl[0].x, gl[0].y))
+            # the planned side of the OUTER CONTOUR at the port's height: no device body or text further out
+            near = [b for b in list(body.values()) + tboxes if b[1] < py + 60 and b[3] > py - 60]
+            if (side == "left" and any(b[0] < px - 1 for b in near)) or \
+                    (side == "right" and any(b[2] > px + 1 for b in near)):
+                edge_miss.append(net)
     fill = sum((b[2] - b[0]) * (b[3] - b[1]) for b in body.values()) / max(1.0, W * H)
     metrics = {"n_devices": len(body), "errors": n_err, "warnings": n_warn, "crossings": len(X), "bends": bends,
                "wirelength": round(wl), "width": round(W), "height": round(H), "aspect": round(aspect, 2),
