@@ -53,30 +53,30 @@ The overall goal of round 6 (verbatim in round-6 handoff §1) still governs.
   versions (`tests/round6b/test_agent_parity.py`).
 
 ## 4. Status (see LOG.md for numbers)
-- **Done (merged on the branch):** engine readability s1-s9, one framework, fair direct baseline, provenance, arms
-  plan_bo4 / plan_loop_planonly / judge / exemplars (M2, M3, M4 on dev: the floor plan +.14 DF over the rule search;
-  four plans + house selection +.03-.04 over the loop; loop, picture, brief, ops, structure selection, judge and
-  exemplars: no measurable effect on dev).
-- **Dev visual audit of M2** (results/r6b/audit/m2): better 12 / mixed 7 / same 2 / worse 1; acceptable 2/22.
-- **In progress (worktrees, not yet merged):**
-  - `.claude/worktrees/dev` (r6b-dev): picture tiles for large drawings (all drivers), arm plan_bo2_loop2, code
-    version from src/probe tree hashes.
-  - `.claude/worktrees/fix2` (r6b-fix2; `fix` = r6b-fix fast-forwarded to it for stage runs): fixes of the defect
-    diagnosis workflow (scratchpad diag_*.json): ports (outer-contour rule, labelled port nets, auto ports, interface
-    column), text (TEXT_GAP 6, mirrored boxes, cell names by pin rows, pin names, legend trim), checker v3 (R2 contour,
-    device-text clearance, R6 islands / needless labels), label pieces, rollback-neutral variant ranking, rule search
-    selecting under round6_text_geometry() with the round-6b switches off (then redrawn by the current engine).
-  - `.claude/worktrees/bulk` (r6b-bulk) and `.claude/worktrees/route` (r6b-route): two implementation agents
-    (bulk/rail clutter; routing quality), branched from r6b-fix2 831069c.
-  - Dev stage s12 (`runs/r6b_dev/s12_fix`, engine-only replay, arms plan,rules) on r6b-fix 831069c; baseline
-    `runs/r6b_dev/s10_base` (r6b-dev code). Compare with scripts/r6b_metrics.py + r6b_gate.py using fix2's checker.
+- **Merged on the branch (270dc22):** engine readability s1-s9; one framework; fair direct baseline; provenance; the
+  dev-audit defect fixes (diagnosis workflow: ports, text, labels, bulk/rails, routing, space), checker v3, certificate
+  false-alarm fixes, baselines (ELK, direct) under the engine's symbol rules, the 32 confirmed findings of the
+  independent review, picture tiles for large drawings (all drivers), arm plan_bo2_loop2, code version from tree hashes.
+  163 tests (tests/round6b + tests/round6).
+- **Dev evidence so far:** M2/M3/M4 (live, older code): the floor plan +.14 DF over the rule search; four plans + house
+  selection +.03-.04 over the loop; loop, picture, brief, ops, selection, judge, exemplars: no measurable effect.
+  Engine-only stage s16 (replayed first plans, final checker on both sides): plan DF .729 -> .754, warnings 15.8 -> 1.1,
+  bends -25%, area -11%, exact 22/22.
+- **Running:** M5 = all arms on dev, live, one committed code version (`runs/r6b_dev/m5.sh`, logs m5_model.log /
+  m5_cpu.log; M5_DONE marks the end).
 - **Next:**
-  1. Merge bulk + route branches into fix2, space fixes (diagnosis pending), stage + gate vs s10_base.
-  2. Merge dev + fix2 into the branch; live M5 on dev: plan_loop (with tiles), plan_bo2_loop2, plan_bo4, noimg; then
-     the dev visual audit again.
-  3. Decide the method configuration from dev evidence; freeze; one test run of all arms; then PPT and paper.
+  1. After M5: `scripts/r6_reselect.py` for the derived arms (plan, plan_loop_housesel, plan_loop_last,
+     rules_redraw); `scripts/r6b_metrics.py --run runs/r6b_dev/m5 ...`; `scripts/r6b_compare.py` (DF,
+     warnings_common, crossings) by category and complexity; component verdicts (loop with tiles, picture, brief,
+     house rules, edit ops, samples, samples+review).
+  2. Dev visual audit (M2 plan_bo4 vs M5 best arm vs reference) with scripts/workflows/r6b_visual_audit.js.
+  3. Decide the method configuration from dev; freeze at a tag; one test run of all arms (`scripts/r6b_final.sh`);
+     evaluate; then the PPT and the paper.
 - **Open:**
-  - The loop's feedback adds no measurable DF; transcripts show the model accepting or arguing defects away
-    (KEEP_STRUCTURE) and an unreadable downscaled picture (now tiled). If M5 still shows no effect, the method of
-    record is the sampled plans with house selection and the loop is reported as such.
-  - Black-box pin sides (RF); comparators gain little DF; annotations from the same model family.
+  - Crossings rose slightly (1.7 -> 1.9 on dev) where loops/detours were traded for crossings by the routing
+    findings; the visual audit decides.
+  - ex_double_tail plans put a ground-terminated device above a supply-terminated one (R1.4, plan cause).
+  - Black-box pin sides (RF); comparators gain little DF; annotations come from the same model family (a human-audited
+    subset is needed for the paper).
+  - house.objects_to_tcl passes lab= as xschem's 'pos' argument (saved wires carry no lab); cosmetic, needs its own
+    re-verification if changed.
