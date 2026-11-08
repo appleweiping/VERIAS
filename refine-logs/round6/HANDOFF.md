@@ -196,3 +196,16 @@ python scripts/r6_make_ppt.py --before runs/r6_main:rules --after runs/r6_main:p
     reads are denied); served model and permission denials are recorded. Audit of all 553 past model sessions
     (scripts/r6_audit_model_reads.py): 410 reads, all of the request's own image; no reference was ever opened.
   Tests: 5 new regression tests (ports, ground spelling + instance names, failed edit, ablation contents).
+- 2026-11-08 (integrity review, engine and deliverables): (1) draw.io stores a symbol by name only, so the
+  presentation round trip returned cell / black-box symbols without body and pin map; hierarchical drawings were
+  built and reviewed with bodiless cell symbols -> restored from the drawing they were written from. (2) the
+  presentation (node names, junctions, bus cleanup) required the r3 certificate, which does not model black boxes,
+  so every black-box design was delivered without it -> it uses the engine's own 'bbstrict' gate before and after.
+  (3) amplifier symbols marked both inputs '+' for ports ordered (inn, inp) -> sign by name, always opposite.
+  (4) the rules draft was exported with every port 'left'/'right' (= outer edge), so each repair / review redraw
+  moved all ports -> exported as 'auto'; the repair and review arms now also record the UNMODIFIED redraw of the
+  draft ('redraw' version; the derived arm rules_redraw = best of draft and redraw), so their gains split into
+  redraw / repair / review. Not changed in the frozen loop: the plan fidelity report (it is shown to the model);
+  its overstatement (unhonourable 'up', port edge fallbacks) is measured offline for the paper instead.
+  Re-run: review, rules_fix, rules_x2, direct_loop (all pairs); rules, elk, plan_loop for the 9 hierarchical, 10
+  black-box and ground-spelling pairs (requeue_testfix5.txt).

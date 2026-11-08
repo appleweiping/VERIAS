@@ -133,9 +133,11 @@ def _budget(scale: float):
 
 
 def _plan_of_draft(d):
+    """The rules draft as a plan. Its ports were placed by the engine's own heuristic (beside their nets), so they
+    are exported as 'auto': 'left'/'right' would move every port to the drawing's outer edge on the first redraw and
+    the repair / review arms would start from a different drawing than the rules draft (integrity review)."""
     from .plan import from_placement
-    return from_placement(d.pl, d.labels, {n: ("left" if s == "L" else "right") for n, s in d.port_sides.items()},
-                          source="rules")
+    return from_placement(d.pl, d.labels, {n: "auto" for n in d.port_sides}, source="rules")
 
 
 def geometry_text(sch_path, limit: int = 400) -> str:
@@ -265,6 +267,12 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
             if a.start == "rules":
                 v = s.from_draft(draft0, "rules", plan=cur_plan)
                 log(f"[{s.cid}/{a.name}] rules: ok={v.electrical_ok} score={v.score}")
+                if a.rounds > 0:
+                    # repair / review arms change the draft through the plan path: first the UNMODIFIED plan redrawn
+                    # by that path (version 'redraw'), so a gain can be split into redraw / repair / review
+                    # (scripts/r6_reselect.py derives 'rules_redraw' = best of the rules draft and its redraw)
+                    v = s.from_draft(s.eng.draw_plan(cur_plan), "redraw", plan=cur_plan)
+                    log(f"[{s.cid}/{a.name}] redraw: ok={v.electrical_ok} score={v.score}")
         if a.start == "model":
             req = ModelRequest(system=sysp_plan, messages=[Message("user", plan_request(
                 s.cid, s.brief_text, draft_grid=grid_text(cur_plan, s.eng.c) if (a.draft_hint and cur_plan) else None,

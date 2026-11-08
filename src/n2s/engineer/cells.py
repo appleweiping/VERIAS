@@ -57,6 +57,27 @@ def _grid(v):
     return int(round(v / 10.0)) * 10
 
 
+def _input_signs(ins) -> dict:
+    """'+' / '-' marks of a two-input amplifier: by name first (..p / plus / + -> '+', ..n / ..m / minus / - -> '-'),
+    the other input gets the opposite sign; by position (first '+') only when no name decides. Never two equal
+    marks (the old rule gave 'inn, inp' two '+')."""
+    def by_name(p):
+        if re.search(r"(p|plus|\+|pos)$", p, re.I):
+            return "+"
+        if re.search(r"(n|m|minus|-|neg)$", p, re.I):
+            return "-"
+        return None
+    a, b = ins
+    sa, sb = by_name(a), by_name(b)
+    if sa and sb and sa != sb:
+        return {a: sa, b: sb}
+    if sa and not sb:
+        return {a: sa, b: "-" if sa == "+" else "+"}
+    if sb and not sa:
+        return {b: sb, a: "-" if sb == "+" else "+"}
+    return {a: "+", b: "-"}
+
+
 def cell_symbol(cell: str, ports, c_def=None, kind_hint: str = "") -> Symbol:
     cls = classify_ports(ports, c_def)
     ins = [p for p in ports if cls[p] == "in"]
@@ -84,12 +105,13 @@ def cell_symbol(cell: str, ports, c_def=None, kind_hint: str = "") -> Symbol:
         lx, tipx = 10, w - 10
         cy = h / 2
         prims.append(L((lx, 0), (tipx, cy), (lx, h), (lx, 0)))
+        signs = _input_signs(ins) if shape == "amp" and len(ins) == 2 else {}
         for i, p in enumerate(ins):
             y = _grid(h * (i + 1) / (len(ins) + 1))
             pins[p] = (0, y)
             prims.append(L((0, y), (lx, y)))
-            if shape == "amp" and len(ins) == 2:
-                prims.append(T(lx + 8, y, "+" if re.search(r"p$|plus|\+", p, re.I) or i == 0 else "-", 10))
+            if p in signs:
+                prims.append(T(lx + 8, y, signs[p], 10))
         for i, p in enumerate(outs):
             y = _grid(cy + (i - (len(outs) - 1) / 2) * 20)
             pins[p] = (w, y)

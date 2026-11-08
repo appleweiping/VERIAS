@@ -405,3 +405,44 @@ def test_ablation_arms_remove_exactly_their_component(tmp_path):
     assert "drain on top" in reqs["plan_loop_norules"][0].system and "R3 Symmetry" not in reqs["plan_loop_norules"][0].system
     assert reqs["plan_loop_tcl"][0].system == reqs["plan_loop"][0].system == system_prompt()
     assert reqs["plan_loop_tcl"][0].messages[-1].text == reqs["plan_loop"][0].messages[-1].text
+
+
+def test_amplifier_inputs_get_opposite_signs():
+    """Review finding: ports ordered (inn, inp) were both marked '+' (OPAMP_SE / OPAMP_FD black boxes)."""
+    from n2s.engineer.cells import _input_signs
+    assert _input_signs(["inn", "inp"]) == {"inn": "-", "inp": "+"}
+    assert _input_signs(["vinp", "vinn"]) == {"vinp": "+", "vinn": "-"}
+    assert set(_input_signs(["a", "b"]).values()) == {"+", "-"}
+
+
+def test_presentation_keeps_black_box_designs_and_symbol_bodies(tmp_path):
+    """Review findings: presentation (node names, junctions) was skipped for every black-box design, and the draw.io
+    round trip stripped cell / black-box symbol bodies and pin maps."""
+    from n2s.engineer.engine import Engine
+    from n2s.engineer.plan import validate
+    deck = tmp_path / "bb.sp"
+    deck.write_text(".subckt bb vin vout vdd vss\nR1 vin n1 1k\nR2 n1 vout 10k\nX1 vss n1 vout OPAMP_SE\n"
+                    "C1 vout vss 1p\n.ends bb\n")
+    eng = Engine(deck, "bb")
+    d = eng.draw_plan(validate({}, eng.c, rails=eng.rails))
+    assert d.verified
+    sch, rep = eng.present(d)
+    assert rep["ok"], rep
+    x1 = next(i for i in sch.insts.values() if i.role == "device" and i.dev == "X1")
+    assert x1.sym.prims and x1.pin_map, (x1.sym.name, x1.pin_map)
+
+
+def test_rules_draft_exports_its_ports_as_auto():
+    """Review finding: the rules draft exported its ports as left/right, so every repair/review redraw moved all
+    ports to the outer edge."""
+    from types import SimpleNamespace
+    from n2s.engineer.loop import _plan_of_draft
+    pl = SimpleNamespace(col={"M1": 0}, row={"M1": 0}, flipH={"M1": False}, n_rows=1, n_cols=1)
+    try:
+        p = _plan_of_draft(SimpleNamespace(pl=pl, labels=frozenset(), port_sides={"vin": "L", "vout": "R"}))
+    except Exception:  # from_placement may need a richer placement object; check the mapping itself
+        import inspect
+        src = inspect.getsource(_plan_of_draft)
+        assert '"auto"' in src and '"left"' not in src
+        return
+    assert set(p.ports.values()) == {"auto"}

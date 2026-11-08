@@ -134,7 +134,7 @@ def annotate_junctions(c, sch, *, names=True):
                  'policy': 'one existing-name label per unnamed source node with >=3 pins; wires unchanged'}
 
 
-def write_presentation(c, sch, output, *, straighten=True, names=True):
+def write_presentation(c, sch, output, *, straighten=True, names=True, check=None):
     """Production display sidecar, independently checked from its saved bytes.
 
     Search scores and the selected raw file are not rewritten by this operation.
@@ -152,7 +152,9 @@ def write_presentation(c, sch, output, *, straighten=True, names=True):
     from .render import to_svg
 
     cfg = profile('r3')
-    before = evaluate(c, sch, cfg=cfg)
+    # check: the caller's own equivalence gate (round 6: designs with black boxes, which the r3 certificate does not
+    # model, use the engine's 'bbstrict' check before and after the presentation edits)
+    before = evaluate(c, sch, cfg=cfg) if check is None else {'verified': bool(check(sch)), 'visible_full': None}
     if not before['verified']:
         raise ValueError('Source drawing is unverified; presentation cannot repair its circuit contract')
     if straighten:
@@ -169,7 +171,8 @@ def write_presentation(c, sch, output, *, straighten=True, names=True):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(to_drawio(out, cfg=cfg), encoding='utf-8')
     saved = read_drawio(path.read_text(encoding='utf-8'), scene=True)
-    after = evaluate(c, saved, via_drawio=False, cfg=cfg)
+    after = evaluate(c, saved, via_drawio=False, cfg=cfg) if check is None else \
+        {'verified': bool(check(saved)), 'visible_full': None}
     audit = junction_report(saved)
     if names and node_names.get('placed'):
         from .reverify import reverify

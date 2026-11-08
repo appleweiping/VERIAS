@@ -9,6 +9,7 @@ version differs. Policies:
   plan                the first version only (the model's first floor plan; no review round), failed if not exact
   plan_loop_housesel  lowest house score among the electrically exact versions (the pre-fix dev selection)
   plan_loop_last      the last electrically exact version
+  rules_redraw        (--from rules_fix) the better of the rules draft and its unmodified redraw through the plan path
 Hierarchical designs: every cell is re-selected with the same policy (a child's drawing does not change its symbol
 or its parent's versions). Cost / wall time of `plan`: the plan call and the first version only.
 """
@@ -21,10 +22,16 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-POLICY = {"plan": "plan", "plan_loop_housesel": "best", "plan_loop_last": "last"}
+POLICY = {"plan": "plan", "plan_loop_housesel": "best", "plan_loop_last": "last", "rules_redraw": "redraw"}
 
 
 def choose(versions, policy):
+    if policy == "redraw":                  # from rules_fix: best of the rules draft and its unmodified redraw
+        kept = [v for v in versions if v.get("tag") in ("rules", "redraw")]
+        ok = [v for v in kept if v.get("electrical_ok")]
+        if not ok:
+            return None, kept
+        return min(ok, key=lambda v: (v.get("score") if v.get("score") is not None else 1e9, -v["idx"])), kept
     if policy == "plan":
         v0 = versions[:1]
         return (v0[0] if v0 and v0[0].get("electrical_ok") else None), v0
@@ -41,10 +48,16 @@ def reselect_session(src: Path, dst: Path, arm: str, cell: str | None) -> dict:
     policy = POLICY[arm]
     v, kept = choose(s.get("versions", []), policy)
     calls = s.get("model_calls") or []
+    if policy == "redraw":
+        calls = []
+        idx = max((v["idx"] for v in kept), default=0)
+        t1 = next((e.get("t") for e in s.get("events", []) if e.get("version") == idx and "t" in e), None)
     if policy == "plan":
         calls = [m for m in calls if str(m.get("tag", "")).startswith("plan:")]
         t0 = next((e.get("t") for e in s.get("events", []) if e.get("version") == 0 and "t" in e), None)
         wall = t0 if t0 is not None else s.get("wall_s")
+    elif policy == "redraw":
+        wall = t1 if t1 is not None else s.get("wall_s")
     else:
         wall = s.get("wall_s")
     if dst.exists():

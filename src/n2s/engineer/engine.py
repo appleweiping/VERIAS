@@ -175,11 +175,26 @@ class Engine:
 
         from n2s.drawio import read_drawio
         from n2s.junctions import write_presentation
+        check = None
+        if self.gate == "bbstrict":                 # black boxes: the engine's own gate, before and after
+            from n2s.netlist import rail_context
+            from probe.m3.drawing import _patched, verify
+
+            def check(s):
+                with rail_context(self.ctx.rm.supply, self.ctx.rm.ground), _patched(self.cfg):
+                    return verify(self.ctx, s, "bbstrict")[0]
         try:
             with tempfile.TemporaryDirectory() as td:
                 out = Path(td) / "p.drawio"
-                rep = write_presentation(self.c, draft.sch, out, names=names)
+                rep = write_presentation(self.c, draft.sch, out, names=names, check=check)
                 sch = read_drawio(out.read_text(encoding="utf-8"), self.cid)
+            # draw.io stores a symbol by name only: cell / black-box symbols (not in LIB) come back without their
+            # body and pin map -> restore them from the drawing they were written from (same instance ids)
+            from n2s.symbols import LIB
+            for iid, inst in sch.insts.items():
+                orig = draft.sch.insts.get(iid)
+                if orig is not None and inst.sym.name == orig.sym.name and orig.sym.name not in LIB:
+                    inst.sym, inst.pin_map = orig.sym, dict(orig.pin_map)
             return sch, {"ok": True, **{k: v for k, v in rep.items() if isinstance(v, (int, float, str, bool))}}
         except Exception as e:  # noqa: BLE001 - recorded
             return draft.sch, {"ok": False, "error": f"{type(e).__name__}: {e}"}
