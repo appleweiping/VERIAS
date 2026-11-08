@@ -90,7 +90,8 @@ class Engine:
         # sides, labels - was built on it; the dev-audit port policy moved its choice on comparators), and the chosen
         # arrangement is then drawn with the current port policy, like every other arm
         pol = ("port_edge_auto", "label_port_edge", "port_band_pitch", "label_pieces", "port_anchor_mirror",
-               "port_lead_level", "junction_gap", "rrr_variant", "passive_hang")
+               "port_lead_level", "junction_gap", "rrr_variant", "passive_hang", "bulk_strap", "bulk_labels",
+               "bulk_exit", "bjt_sub3", "rail_pin_join", "bulk_default")
         cfg_search = replace(self.cfg, **{k: False for k in pol if hasattr(self.cfg, k)})
         from n2s.realize import round6_text_geometry
         with round6_text_geometry():
@@ -219,7 +220,8 @@ class Engine:
                **({} if pieces else {"label_pieces": False}), **({"compact_rows": True} if rows and compact else {}),
                **{k: False for k in ("port_edge_auto", "label_port_edge", "port_band_pitch", "label_pieces",
                                      "port_anchor_mirror", "port_lead_level", "junction_gap", "rrr_variant",
-                                     "passive_hang")
+                                     "passive_hang", "bulk_strap", "bulk_labels", "bulk_exit", "bjt_sub3",
+                                     "rail_pin_join", "bulk_default")
                   if getattr(self.cfg, k, True) is False}}
         ecfgs = [profile("r3").replace(containers="off", representation={**rep, "rail_glyph_first": True}),
                  profile("r3").replace(containers="off", representation=rep)]
@@ -401,6 +403,8 @@ def fidelity(plan, draft) -> dict:
     not_edge = ports_not_at_edge(sch, draft.port_sides)
     out = {"slots": "exact", "gate_mismatch": gates_bad, "label_rollbacks": rollbacks, "label_merged": merged,
            "label_pieces": dict(sch.meta.get("label_pieces", {}) or {}), "port_side_mismatch": side_bad,
+           # round 6b: bulk-only nets the engine named at their bulk pins (its own rule, not a plan label / rollback)
+           "bulk_labels": sorted(sch.meta.get("bulk_labels", []) or []),
            "ports_not_drawn_as_terminal": missing_ports, "port_not_at_edge": not_edge, "rung": draft.rung,
            "fallback_labels": draft.rung >= 100}
     out["honoured"] = not (gates_bad or _clock_rollbacks(out) or side_bad or not_edge) and draft.rung < 100

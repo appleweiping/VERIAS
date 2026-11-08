@@ -61,6 +61,13 @@ class ProbeConfig:
     junction_gap: bool = True
     rrr_variant: bool = True
     passive_hang: bool = True
+    # round 6b bulk / rail policy (n2s.config.Repr): False restores the round-6 drawing for that part
+    bulk_strap: bool = True
+    bulk_labels: bool = True
+    bulk_exit: bool = True
+    bjt_sub3: bool = True
+    rail_pin_join: bool = True
+    bulk_default: bool = True
     bend_cap: int = 2
     # LLM components (§3.2): read by the ANCHOR arm only
     llm_dir: str = "llm"              # L2: 'llm' | 'zsrc'

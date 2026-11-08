@@ -121,6 +121,25 @@ class Repr:
     junction_gap: bool = True
     rrr_variant: bool = True
     passive_hang: bool = True
+    # round 6b bulk / rail policy (bulk audit; profile r3 with bulk_rule 'implied_bulk'). False = the round-6 drawing:
+    #   bulk_strap    a MOS whose bulk is its own (drawn) source net is drawn with the body strapped to the source
+    #                 inside the symbol (nmos_bs3 / pmos_bs3) instead of a 4-terminal bulk pin wired as a net
+    #   bulk_labels   a net whose every pin is a MOS bulk (a floating well / body tie) is named by labels at short
+    #                 stubs at its bulk pins instead of a wire between the devices (fidelity 'bulk_labels')
+    #   bulk_exit     the router pays for horizontal runs on a 4-terminal bulk pin's gate row beyond a short stub, so
+    #                 a bulk wire turns off the gate line instead of continuing it through the transistor (cost only)
+    #   bjt_sub3      a BJT whose substrate is node 0 (the SPICE default substrate) is drawn 3-terminal; node 0 is a
+    #                 planned rail only when some drawn pin carries it
+    #   rail_pin_join a rail pin that faces away from its glyph (ground pin escaping up, supply pin escaping down)
+    #                 joins the glyph of the same device's other pin on that rail (one glyph, a D-S strap)
+    #   bulk_default  several drawn rails of a polarity's class and every bulk of that polarity on one of them: that
+    #                 rail is declared by a visible 'nmos bulk = N' cell and the devices are drawn 3-terminal
+    bulk_strap: bool = True
+    bulk_labels: bool = True
+    bulk_exit: bool = True
+    bjt_sub3: bool = True
+    rail_pin_join: bool = True
+    bulk_default: bool = True
     pitch_ladder: bool = True       # agent.PITCH_LADDER retries
     # Round 2 draws every signal net as labels in the last ladder rungs (agent._realize_intent); I5's factorial cells
     # switch it off explicitly to keep L controlled. Default True = round-2 behaviour (I5 §5.3 lists False as the

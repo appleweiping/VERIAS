@@ -22,7 +22,7 @@ Round 3 (WP-D; ROUND3_PLAN.md §2.3-2.4, I7 §4.3/§4.6, I1 §4.10, I2 §4.4, I5
         (files with the provenance header; HiddenMismatchLegacy otherwise);
       - devices: name = visible line 1 (identity; n2s_name is cross-checked only); kind from the symbol (n2s_kind
         cross-checked, KindSymbolMismatch); a 3-terminal MOS takes its bulk from the shared implied-bulk rule over the
-        drawn rails (binding.implied_bulk, I2 §3.6) or its `*_lt3` shape (bulk = source); unresolved ->
+        drawn rails (binding.implied_bulk, I2 §3.6) or its `*_lt3` / `*_bs3` shape (bulk = source); unresolved ->
         ImpliedBulkUnresolved and the bulk is NEVER invented (round-2 filling only in 'foreign' mode, reported);
         n2s_bulk is cross-checked only;
       - attributes carried through: n2s_model, n2s_p_<k> (raw text, authoritative) evaluated in the header scope
@@ -49,6 +49,8 @@ from dataclasses import dataclass, field
 from .netlist import Circuit, Device, PIN_ROLES
 from .schematic import HIGH_RAIL_ROLES, LOW_RAIL_ROLES, RAIL_ROLES, Schematic
 from .spice.numbers import CASE_SENSITIVE
+from .railspec import parse_bulk_default
+from .symbols import SOURCE_BULK_SUFFIXES
 
 TOL = 1.5
 GRID = 32.0                     # spatial-hash cell (px); must be >= 2 * TOL
@@ -89,7 +91,7 @@ def _near(p, q, tol=TOL):
     return abs(p[0] - q[0]) <= tol and abs(p[1] - q[1]) <= tol
 
 
-SYM_KIND = {"nmos3": "nmos", "nmos4": "nmos", "pmos3": "pmos", "pmos4": "pmos", "nmos_sw3": "nmos", "pmos_sw3": "pmos", "nmos_sw4": "nmos", "pmos_sw4": "pmos", "sw_n3_h": "nmos", "sw_p3_h": "pmos", "sw_n4_h": "nmos", "sw_p4_h": "pmos", "npn4": "npn", "pnp4": "pnp", "nmos_lt3": "nmos", "pmos_lt3": "pmos", "npn": "npn", "pnp": "pnp",
+SYM_KIND = {"nmos3": "nmos", "nmos4": "nmos", "pmos3": "pmos", "pmos4": "pmos", "nmos_sw3": "nmos", "pmos_sw3": "pmos", "nmos_sw4": "nmos", "pmos_sw4": "pmos", "sw_n3_h": "nmos", "sw_p3_h": "pmos", "sw_n4_h": "nmos", "sw_p4_h": "pmos", "npn4": "npn", "pnp4": "pnp", "nmos_lt3": "nmos", "pmos_lt3": "pmos", "nmos_bs3": "nmos", "pmos_bs3": "pmos", "npn": "npn", "pnp": "pnp",
             "res_v": "res", "res_h": "res", "cap_v": "cap", "cap_h": "cap", "ind_v": "ind", "ind_h": "ind",
             "diode_v": "diode", "diode_h": "diode", "vsrc": "vsrc", "isrc": "isrc", "vcvs": "vcvs", "vccs": "vccs",
             "cccs": "cccs", "ccvs": "ccvs",
@@ -239,6 +241,13 @@ def _extract_r2(sch: Schematic, name="extracted"):
     vdd_roots |= {uf.find(k) for k in rail_keys["vdd"]} - gnd_roots
     gnd_roots = sorted(gnd_roots, key=str)
     vdd_roots = sorted(vdd_roots, key=str)
+    bulk_def = {}                       # round 6b: visible 'nmos bulk = N' declarations (alias cells), names lowered
+    for inst in sch.insts.values():
+        if inst.role == "alias":
+            for ln in (inst.label or "").split("\n"):
+                bd = parse_bulk_default(ln)
+                if bd is not None:
+                    bulk_def[bd[0]] = bd[1].strip().lower()
 
     # name components (the unions are final here: members per root are computed once, same sets as round 2)
     names = {}
@@ -291,10 +300,12 @@ def _extract_r2(sch: Schematic, name="extracted"):
             if len(groups[root]) <= 1:
                 stats["unattached_pins"] += 1
             pins_d[role] = comp_name(root)
-        if kind in ("nmos", "pmos") and "b" not in pins_d and sname.endswith("_lt3"):
-            pins_d["b"] = pins_d["s"]          # LTspice 3-terminal MOS: bulk tied to source
+        if kind in ("nmos", "pmos") and "b" not in pins_d and sname.endswith(SOURCE_BULK_SUFFIXES):
+            pins_d["b"] = pins_d["s"]          # LTspice 3-terminal MOS / body-source strap: bulk tied to source
         if kind in ("nmos", "pmos") and "b" not in pins_d:
             roots = gnd_roots if kind == "nmos" else vdd_roots
+            if kind in bulk_def:                # round 6b: a declared bulk default ('nmos bulk = N' cell) among them
+                roots = [r for r in roots if comp_name(r) == bulk_def[kind]] or roots
             pins_d["b"] = comp_name(roots[0]) if roots else ("0" if kind == "nmos" else "VDD")
         if kind in PIN_ROLES:
             order = PIN_ROLES[kind]
@@ -367,12 +378,13 @@ def _issue(code, **kw):
     return make_issue(code, **kw)
 
 
-def _implied_bulk(kind: str, drawn_rails: dict):
+def _implied_bulk(kind: str, drawn_rails: dict, default: str | None = None):
     """binding.implied_bulk (WP-C, the one shared rule); until it lands, the same rule (I2 §3.6): the unique drawn
-    rail of the MOS polarity class (nmos -> 'low', pmos -> 'high'), else None."""
+    rail of the MOS polarity class (nmos -> 'low', pmos -> 'high'), else None. default: the declared bulk default of
+    the polarity (round 6b), in the key form of drawn_rails."""
     try:
         from .binding import implied_bulk
-        return implied_bulk(kind, drawn_rails)
+        return implied_bulk(kind, drawn_rails) if default is None else implied_bulk(kind, drawn_rails, default)
     except NotImplementedError:
         want = "low" if kind == "nmos" else "high" if kind == "pmos" else None
         cands = sorted(n for n, c in drawn_rails.items() if c == want)
@@ -399,6 +411,9 @@ def extract_drawn(sch: Schematic, dialect: str | None = None, mode: str | None =
             m = _ALIAS_RE.match(ln)
             if m:
                 dc.alias_cells[m.group(1).lower()] = m.group(2)
+            bd = parse_bulk_default(ln)             # round 6b: 'nmos bulk = N'
+            if bd is not None:
+                dc.alias_cells[f"{bd[0]} bulk"] = bd[1]
         a = inst.attrs or {}
         if a.get("n2s_alias") and a.get("n2s_net") and dc.alias_cells.get(a["n2s_alias"]) not in (None, a["n2s_net"]):
             issues.append(_issue(hid_code, cell=inst.id, detail=f"alias cell shows {inst.label!r}, data "
@@ -616,12 +631,15 @@ def extract_drawn(sch: Schematic, dialect: str | None = None, mode: str | None =
         dd = DrawnDevice(cell=inst.id, name=nm, kind=kind, text_lines=lines, pins=pins_d, hidden=a, model=model,
                          symbol=sname)
         if kind in ("nmos", "pmos") and "b" not in pins_d:
-            if sname.endswith("_lt3"):
+            if sname.endswith(SOURCE_BULK_SUFFIXES):       # '_lt3' / round-6b '_bs3': bulk = source pin
                 pins_d["b"] = pins_d.get("s")
                 dd.shape_semantics = "lt3"
             else:
                 dd.implied_bulk, dd.shape_semantics = True, "implied_bulk"
-                b = _implied_bulk(kind, dc.drawn_rails)
+                bd = dc.alias_cells.get(f"{kind} bulk")
+                bd = next((n for n in dc.drawn_rails if bd is not None and _fold(n, dialect) == _fold(bd, dialect)),
+                          None)
+                b = _implied_bulk(kind, dc.drawn_rails, bd)
                 if b is None and mode == "foreign":
                     lows = sorted(n for n, c in dc.drawn_rails.items() if c == ("low" if kind == "nmos" else "high"))
                     b = lows[0] if lows else None

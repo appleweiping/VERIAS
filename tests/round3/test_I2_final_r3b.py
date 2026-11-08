@@ -182,7 +182,11 @@ def test_three_terminal_mos_without_a_drawn_bulk_rail_is_not_verified(force_thre
 
 def test_three_terminal_nmos_with_two_drawn_low_rails_is_not_verified(force_three_terminal):
     c, sch, txt = drawing(TWO_LOW)
-    ev = ev_file(c, txt)
+    # round 6b: the generator declares the bulk default ('nmos bulk = 0', a visible alias cell the verifier reads);
+    # without that declaration the bulk of a 3-terminal NMOS is ambiguous
+    for iid in [i.id for i in sch.insts.values() if i.role == "alias" and "bulk" in (i.label or "")]:
+        sch.insts.pop(iid)
+    ev = ev_file(c, to_drawio(sch))
     assert verified(ev) is False and "ImpliedBulkUnresolved" in codes(ev), "0 and vee are both drawn: the bulk is ambiguous"
 
 

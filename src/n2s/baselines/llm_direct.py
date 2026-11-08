@@ -40,8 +40,8 @@ def _library_doc():
 # ---------------------------------------------------------------------------------------------- round 6b: library
 # LIB symbols per device kind, in the order offered (the symbols n2s.realize.choose_symbol draws these kinds with)
 KIND_SYMBOLS = {
-    "nmos": ("nmos3", "nmos4", "nmos_sw3", "nmos_sw4", "sw_n3_h", "sw_n4_h"),
-    "pmos": ("pmos3", "pmos4", "pmos_sw3", "pmos_sw4", "sw_p3_h", "sw_p4_h"),
+    "nmos": ("nmos3", "nmos4", "nmos_bs3", "nmos_sw3", "nmos_sw4", "sw_n3_h", "sw_n4_h"),
+    "pmos": ("pmos3", "pmos4", "pmos_bs3", "pmos_sw3", "pmos_sw4", "sw_p3_h", "sw_p4_h"),
     "npn": ("npn", "npn4"), "pnp": ("pnp", "pnp4"),
     "res": ("res_v", "res_h"), "cap": ("cap_v", "cap_h"), "ind": ("ind_v", "ind_h"), "diode": ("diode_v", "diode_h"),
     "vsrc": ("vsrc",), "isrc": ("isrc",), "vcvs": ("vcvs",), "vccs": ("vccs",), "cccs": ("cccs",), "ccvs": ("ccvs",),
@@ -59,7 +59,11 @@ SYMBOL_NOTES = {
     "sw_n4_h": "NMOS switch lying horizontally in a signal path, gate (phase) at the bottom, bulk pin b",
     "sw_p3_h": "PMOS switch lying horizontally in a signal path, gate (phase) at the bottom, bulk implied",
     "sw_p4_h": "PMOS switch lying horizontally in a signal path, gate (phase) at the bottom, bulk pin b",
+    "nmos_bs3": "NMOS with its body strapped to its source inside the symbol (bulk = the net at pin s)",
+    "pmos_bs3": "PMOS with its body strapped to its source inside the symbol (bulk = the net at pin s)",
     "npn4": "4-terminal NPN, substrate pin s", "pnp4": "4-terminal PNP, substrate pin s",
+    "npn": "3-terminal NPN (a substrate on node 0, the SPICE default, is implied)",
+    "pnp": "3-terminal PNP (a substrate on node 0, the SPICE default, is implied)",
     "res_v_plus": "'+' mark on pin p", "res_h_plus": "'+' mark on pin p", "cap_v_plus": "'+' mark on pin p",
     "cap_h_plus": "'+' mark on pin p", "ind_v_k": "dot on pin p (coupled winding)",
     "ind_h_k": "dot on pin p (coupled winding)",
@@ -116,19 +120,26 @@ def _rails_of(c) -> dict:
     return out
 
 
-def _fits(dev, sym, pm, rails=None) -> bool:
+def _fits(dev, sym, pm, rails=None, iface=None) -> bool:
     """The symbol draws every terminal of the device and no pin the device does not have. A 3-terminal MOS symbol
     implies its bulk, which is only correct when the bulk IS the implied rail (binding.three_terminal_ok, I2 §3.6;
     round-6b integrity review: the writer used to fill any bulk in silently as a hidden body property, so a glyph
     that reads 'bulk on ground' passed for a bulk on the source)."""
     from ..binding import three_terminal_ok
+    from ..railspec import default_substrate
+    from ..symbols import SOURCE_BULK_SUFFIXES
     drawn = {pm.get(sr, sr) for sr in sym.pins}
     terms = set(dev.pins)
     implied = set()
     if dev.kind in MOS and "b" not in drawn:
-        if rails is not None and not three_terminal_ok(dev, rails):
+        if sym.name.endswith(SOURCE_BULK_SUFFIXES):     # round 6b strap symbol: the bulk is the net at its pin s
+            if dev.pins.get("b") != dev.pins.get(pm.get("s", "s")):
+                return False
+        elif rails is not None and not three_terminal_ok(dev, rails):
             return False
         implied = {"b"}
+    if dev.kind in ("npn", "pnp") and "s" not in drawn and default_substrate(dev, iface):
+        implied |= {"s"}                                 # round 6b: substrate on node 0 = the SPICE default
     return drawn <= terms and not (terms - drawn - implied)
 
 
@@ -156,7 +167,7 @@ def direct_library(c, rails: dict | None = None) -> DirectLibrary:
     groups = {}                                       # (kind, terminals, usable) -> [device names]
     for d in devs:
         if d.kind in KIND_SYMBOLS:
-            ok = [n for n in cand[d.kind] if _fits(d, LIB[n], {}, rails)]
+            ok = [n for n in cand[d.kind] if _fits(d, LIB[n], {}, rails, c.interface)]
             key = (d.kind, tuple(d.pins), tuple(ok))
             if key not in groups:
                 rows.append(key)
@@ -171,7 +182,7 @@ def direct_library(c, rails: dict | None = None) -> DirectLibrary:
             continue
         cells.setdefault(sym.name, sym)
         lib.pin_maps[(d.name, sym.name)] = dict(pm)
-        lib.usable[d.name] = [sym.name] if _fits(d, sym, pm, rails) else []
+        lib.usable[d.name] = [sym.name] if _fits(d, sym, pm, rails, c.interface) else []
         model = str(getattr(d.model, "text", d.model) or "")
         what = (f"black box {model}" if d.kind == "blackbox" else f"instance of cell {model}" if d.kind == "subckt"
                 else f"{d.kind} {model}".strip())
@@ -205,7 +216,8 @@ def direct_library(c, rails: dict | None = None) -> DirectLibrary:
 def _misfit(d, sname, lib) -> str:
     sym = lib.symbols.get(sname) or LIB[sname]      # a LIB symbol not offered: no device of the circuit fits it
     drawn = {lib.pin_map(d.name, sname).get(sr, sr) for sr in sym.pins}
-    missing = [r for r in d.pins if r not in drawn and not (r == "b" and d.kind in MOS)]
+    from ..railspec import implicit_pin
+    missing = [r for r in d.pins if r not in drawn and not (r == "b" and d.kind in MOS) and not implicit_pin(d, r)]
     ok = lib.usable.get(d.name) or []
     return (f"{d.name} ({d.kind}; terminals {' '.join(d.pins)}) cannot be drawn with {sname}"
             + (f" (no pin for {', '.join(missing)})" if missing else "") + (f": use {' / '.join(ok)}" if ok else ""))

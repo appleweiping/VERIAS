@@ -206,6 +206,16 @@ CHECKER_VERSION = "v3"          # round 6b: v2 = R7 once per (owner, other) pair
                                 #      jogs, junction spacing, crossings beside a node, wires beyond the rails,
                                 #      detour cost, port tap symmetry), R6 diode-connected bias lines are not
                                 #      forward nets, R3 stacked halves may be mirrored OR translated
+                                #      bulk audit (_bulk_findings): bulk wire on the gate row, bulk-only net as a
+                                #      wire, rail glyph on the wrong side, two ground styles, ground above supply,
+                                #      repeated model token, bulk pins on one rail (info); bulk-only labels cost 0
+
+def _bulk_only(c) -> set:
+    """Bulk-only nets of the source (every pin a MOS bulk; realize.bulk_only_nets): the engine names them at each bulk
+    pin (round 6b), so their labels are no R6 label cost and no needless label."""
+    from n2s.realize import bulk_only_nets
+    return bulk_only_nets(c)
+
 
 LABEL_SYMS = ("n2s_lab",)
 RAIL_SYMS = ("n2s_vdd", "n2s_gnd", "n2s_vneg")
@@ -551,6 +561,118 @@ def _routing_findings(doc, insts, X=None, c=None, dev_i=None, facts=None, plan=N
                     "level")
     m = {k: (round(v, 3) if isinstance(v, float) and k in ("cost", "detour_px") else int(v)) for k, v in stat.items()}
     return F, stat["cost"], m
+BULK_STUB = 20.0        # a bulk wire may leave its pin along the gate row this far, then it turns
+GND_ABOVE_VDD = (30.0, 120.0)   # R1.4: a ground glyph pin within 30 in x and up to 120 above a supply glyph pin
+
+
+def _bulk_findings(doc, insts, c, facts, rails) -> list:
+    """Round 6b (bulk audit): bulk and rail clutter on the saved drawing, as (rule, severity, where, msg, kind):
+      R7 bulk_on_gate_row     a wire leaving a drawn bulk pin runs more than BULK_STUB along its gate row, away from
+                              the gate: it continues the gate line through the transistor (house rule R7.4)
+      R6 bulk_only_wire       a net whose every pin is a MOS bulk is drawn as a wire, not named at its pins (R7.4)
+      R1 rail_glyph_side      a rail glyph serving one device pin stands on the wrong side of it: ground above /
+                              supply below the pin (R1.5)
+      R7 ground_styles        unnamed node-0 grounds beside ground glyphs of another net (R7.5); info when the source
+                              itself uses node 0 on a drawn pin
+      R1 ground_above_supply  a ground glyph directly above a supply glyph in one column: back-to-back rails between
+                              rows, a ground-terminated device over a supply-terminated one (R1.4)
+      R7 model_repeated       a polarity's only model written on >= 3 devices while the legend states it (R7.5)
+      R7 bulk_pins_drawn      (info) >= 3 MOS of one polarity drawn with a bulk pin although every bulk of that
+                              polarity is one rail"""
+    from n2s.railspec import implicit_pin
+    from n2s.realize import bulk_only_nets
+    out = []
+    mos = [i for i in insts if i.type in ("nmos", "pmos")]
+    # ---- bulk wire along the gate row
+    hseg = defaultdict(list)
+    for w in doc.wires:
+        if abs(w.y1 - w.y2) < 1e-9 and abs(w.x1 - w.x2) > 1e-9:
+            hseg[w.y1].append(tuple(sorted((w.x1, w.x2))))
+    for i in mos:
+        p = i.pins()
+        if "b" not in p or "g" not in p or abs(p["b"][1] - p["g"][1]) > 1e-6 or _horizontal(i):
+            continue
+        d = 1 if p["b"][0] > p["g"][0] else -1
+        cur, grown = p["b"][0], True
+        while grown:
+            grown = False
+            for a, b in hseg.get(p["b"][1], ()):
+                if (d > 0 and abs(a - cur) < 1e-6 and b > cur) or (d < 0 and abs(b - cur) < 1e-6 and a < cur):
+                    cur, grown = (b if d > 0 else a), True
+        run = abs(cur - p["b"][0])
+        if run > BULK_STUB:
+            out.append(("R7", "warn", [i.name], f"the bulk wire of {i.name} runs {run:g} along its gate line (the gate "
+                        "line seems to continue through the transistor); leave the bulk pin by a short stub and turn",
+                        "bulk_on_gate_row"))
+    # ---- bulk-only nets drawn as wires (a net drawn by rail glyphs is a rail, whatever the facts call it)
+    glyphs = []
+    for i in insts:
+        stem = Path(i.sym).stem
+        if stem.startswith(RAIL_SYMS):
+            pt = next(iter(i.pins().values()), (i.x, i.y))
+            glyphs.append(("vdd" if stem.startswith("n2s_vdd") else "gnd", str(i.props.get("lab", "")), pt, i.name))
+    drawn_rails = {lab for _, lab, _, _ in glyphs}
+    labs = {str(i.props.get("lab")) for i in insts if Path(i.sym).stem.startswith(LABEL_SYMS)}
+    for n in sorted(bulk_only_nets(c) - labs - drawn_rails):
+        out.append(("R6", "warn", [n], f"net {n} only ties bulks but is drawn as a wire between the devices; name it "
+                    "at each bulk pin", "bulk_only_wire"))
+    # ---- rail glyphs: wrong side, two ground styles, ground above supply
+    if glyphs:
+        comp = _wire_components(doc)
+        served = defaultdict(list)
+        for i in insts:
+            if i.type in DEVICE_TYPES:
+                for pt in i.pins().values():
+                    served[comp(pt)].append((pt, i.name))
+        for kind, lab, (x, y), nm in glyphs:
+            pins_ = served.get(comp((x, y)), [])
+            if len(pins_) == 1:
+                (px, py), dn = pins_[0]
+                if (kind == "gnd" and py > y + 1e-6) or (kind == "vdd" and py < y - 1e-6):
+                    out.append(("R1", "warn", [dn], f"the {lab or 'ground'} glyph at ({x:g},{y:g}) stands "
+                                f"{'above' if kind == 'gnd' else 'below'} the pin of {dn} it serves ({px:g},{py:g}); "
+                                f"{'ground' if kind == 'gnd' else 'a supply'} belongs on the "
+                                f"{'lower' if kind == 'gnd' else 'upper'} side", "rail_glyph_side"))
+        gn = defaultdict(int)
+        for kind, lab, _, _ in glyphs:
+            if kind == "gnd":
+                gn[lab] += 1
+        if "0" in gn and len(gn) >= 2:
+            real0 = any(n == "0" and not implicit_pin(d, r, getattr(c, "interface", None))
+                        for d in c.devices for r, n in d.pins.items())
+            out.append(("R7", "info" if real0 else "warn", ["0"], f"{gn['0']} unnamed ground glyph(s) (node 0) beside "
+                        f"named grounds {sorted(k for k in gn if k != '0')}: two ground styles", "ground_styles"))
+        dx_max, dy_max = GND_ABOVE_VDD
+        for k1, l1, (x1, y1), n1 in glyphs:
+            if k1 != "gnd":
+                continue
+            for k2, l2, (x2, y2), n2 in glyphs:
+                if k2 == "vdd" and abs(x1 - x2) <= dx_max and 0 < y2 - y1 <= dy_max:
+                    out.append(("R1", "warn", [], f"ground {l1 or '0'} at ({x1:g},{y1:g}) stands directly above supply "
+                                f"{l2} at ({x2:g},{y2:g}): a ground-terminated device sits over a supply-terminated "
+                                "one in this column; give the supply-side device its own column or a higher row",
+                                "ground_above_supply"))
+    # ---- the model name repeated on devices / bulk pins drawn although every bulk is one rail
+    models = defaultdict(set)
+    for d in c.devices:
+        models[d.kind].add(str(getattr(d.model, "text", d.model) or ""))
+    rep = defaultdict(list)
+    for i in insts:
+        m = str(i.props.get("model", "") or "")
+        if i.type in ("nmos", "pmos", "npn", "pnp") and m and models.get(i.type) == {m} and any(
+                k.startswith("n2s_t") and str(v).split()[:1] == [m] for k, v in i.props.items()):
+            rep[m].append(i.name)
+    for m, names in sorted(rep.items()):
+        if len(names) >= 3:
+            out.append(("R7", "warn", names[:6], f"the model name {m} is written on {len(names)} devices although it "
+                        "is the only model of its kind (the legend states it once)", "model_repeated"))
+    for k in ("nmos", "pmos"):
+        bulks = {d.pins.get("b") for d in c.devices if d.kind == k}
+        drawn = [i.name for i in mos if i.type == k and "b" in i.pins()]
+        if len(drawn) >= 3 and len(bulks) == 1 and next(iter(bulks)) in drawn_rails | set(rails):
+            out.append(("R7", "info", drawn[:6], f"{len(drawn)} {k} are drawn with a bulk pin to "
+                        f"{next(iter(bulks))}, the bulk of every {k}", "bulk_pins_drawn"))
+    return out
 
 
 def review(sch_path, c, facts: dict, plan=None, engine_info=None) -> dict:
@@ -784,6 +906,7 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
         ys = {round(centers[d][1]) for d in ds}
         if len(ds) >= 2 and len(ys) > 1:
             add("R5", "warn", ds, f"current mirror {', '.join(ds)} not at one height")
+    for r_, s_, w_, m_, k_ in _bulk_findings(doc, insts, c, facts, rails): add(r_, s_, w_, m_, kind=k_)  # 6b bulks
     # ---------------------------------------------------------------- R6 labels on the forward path
     comp = _wire_components(doc)
     lab_pts = defaultdict(list)
@@ -849,7 +972,7 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
     def gap(a, b):
         return max(0.0, max(a[0], b[0]) - min(a[2], b[2])) + max(0.0, max(a[1], b[1]) - min(a[3], b[3]))
     for n, ps in sorted(pieces.items()):
-        if n in clocks or n in rails or len(ps) < 2:
+        if n in clocks or n in rails or len(ps) < 2 or n in _bulk_only(c):     # (bulk ties are named at each pin)
             continue
         hit = None
         for a in range(len(ps)):
@@ -970,9 +1093,11 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
                            for r in ("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "L1", "L3", "L4")}}
     # round 6b: sparseness costs (R8): 0.3 per 10k units^2 per device above 30k (a dense hand drawing is ~20-30k);
     # round 6 had only a 1e-6 tie-breaker, so a drawing twice as sparse scored the same
-    # v3: r_cost = +1 per crossing (as round 6) + the routing findings (_routing_findings); a small continuous area
-    # term below 30k as well (exact ties at small sizes are broken by area), and the aspect above 2.5:1
-    score = 10 * n_err + 2 * n_warn + r_cost + 0.05 * bends + 0.3 * sum(lab_nets.values()) + \
+    # v3: r_cost = +1 per crossing (as round 6) + the routing findings (_routing_findings); labels of bulk-only nets
+    # (the engine names them at each bulk pin) cost nothing; a small continuous area term below 30k as well (exact ties
+    # at small sizes are broken by area), and the aspect above 2.5:1
+    score = 10 * n_err + 2 * n_warn + r_cost + 0.05 * bends + \
+        0.3 * sum(k for n, k in lab_nets.items() if n not in _bulk_only(c)) + \
         0.05 * area_per_dev / 10000 + 0.3 * max(0.0, area_per_dev / 10000 - 3) + max(0.0, aspect - ASPECT_MAX)
     metrics["score"] = round(score, 3)
     return {"findings": F, "metrics": metrics, "score": round(score, 3)}

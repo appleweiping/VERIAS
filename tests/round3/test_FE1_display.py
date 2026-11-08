@@ -70,8 +70,16 @@ def test_distinguishing_attributes_on_the_device_constants_in_the_legend():
                            ("pmos", "p"): {"w": S.canon_value("270n"), "l": S.canon_value("20n"),
                                            "nfin": S.canon_value("4"), "nf": S.canon_value("2")}}
     assert V.legend_lines(c)[-1] == V.LEGEND_FOOTER
-    # The strict parser marks bare n/p model polarity as heuristic, so the original model token is shown beside m.
-    assert V.shown_keys(c)["mn1"] == ["model", "m"]
+    # The strict parser marks bare n/p model polarity as heuristic. Rounds 3-6 showed the model token beside m on
+    # every such device; round 6b states it once, as the legend line's header '<model> (<kind>): ...'.
+    assert V.shown_keys(c)["mn1"] == ["m"]
+    assert any(ln.startswith("n (nmos):") for ln in V.legend_lines(c))
+    import n2s.display as DSP
+    DSP.MODEL_ON_HEURISTIC = True
+    try:
+        assert V.shown_keys(c)["mn1"] == ["model", "m"]          # the round-6 rule (rule search context)
+    finally:
+        DSP.MODEL_ON_HEURISTIC = False
 
 
 def test_single_valued_kinds_show_their_value_bare():
@@ -298,7 +306,8 @@ def test_legend_must_be_drawn_and_correct():
     ok = V.visibility_report(c, V.Scene(texts=devs + [leg_cell], bodies=bodies))
     assert ok["visible_ok"] and ok["attr_visible"] == ok["attr_total"] == 30, ok["issues"]
     no_leg = V.visibility_report(c, V.Scene(texts=devs, bodies=bodies))
-    assert not no_leg["visible_ok"] and no_leg["attr_visible"] == 10            # model and m on each device
+    assert not no_leg["visible_ok"] and no_leg["attr_visible"] == 5             # m on each device (round 6b: the
+    #                                                                             model is the legend line's header)
     wrong = V.TextCell("legend", "legend", lines=[ln.replace("nfin=4", "nfin=8") for ln in leg_cell.lines],
                        style="text;html=1;align=left;", geom=(0, 400, 300, 60))
     bad = V.visibility_report(c, V.Scene(texts=devs + [wrong], bodies=bodies))

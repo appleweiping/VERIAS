@@ -233,6 +233,16 @@ for _k in ("nmos", "pmos"):                       # 4-terminal switch: bulk pin 
     _s = _switch(_k)
     LIB[f"{_k}_sw4"] = Symbol(f"{_k}_sw4", 40, 60, {**_s.pins, "b": (40, 30)}, _s.prims + [L((33, 30), (40, 30))],
                               label_xy=_s.label_xy, label_align=_s.label_align)
+for _k in ("nmos", "pmos"):
+    # round 6b (bulk audit: source-tied bulks wired as 4-terminal pins ran along the gate row and joined the facing
+    # bulk pin of the mirrored twin): the body tied to its own source INSIDE the symbol - the textbook 'B tied to S'
+    # picture. Pins of the 3-terminal MOS; the body lead turns into the source lead. The netlisted bulk is the net at
+    # the symbol's source pin (extract / binding: '_bs3' shape semantics, house writer '@@s').
+    _b = _mos(_k, False)
+    _tie = L((22, 30), (40, 30), (40, 42)) if _k == "nmos" else L((22, 30), (40, 30), (40, 18))
+    LIB[f"{_k}_bs3"] = Symbol(f"{_k}_bs3", 40, 60, dict(_b.pins), _b.prims + [_tie], label_xy=_b.label_xy,
+                              label_align=_b.label_align)
+SOURCE_BULK_SUFFIXES = ("_lt3", "_bs3")           # 3-pin MOS shapes whose bulk is the net at their source pin
 
 
 def _switch_h(kind: str) -> Symbol:
