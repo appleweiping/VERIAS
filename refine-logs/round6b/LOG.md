@@ -250,3 +250,11 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
   54.1k -> 48.0k (-11%), exact 22/22; crossings 1.68 -> 2.09 (complex 3.3 -> 6.0: i2n_039 4 -> 8 where the trade-off
   pick runs net5 straight across instead of looping it under the ground symbols, cdb_lfa SC filter 4 -> 8 with label
   pieces). G5's raw crossing count is too crude once loops and detours are scored; the visual audit arbitrates.
+- Bulk branch merged (agent report: strap symbols nmos_bs3/pmos_bs3 for source-tied bulks with the bulk netlisted as
+  the source by construction, BJT substrate on node 0 drawn 3-terminal under one canon on generator and verifier,
+  model token stated once by the legend, bulk-only nets named at their bulk pins, bulk exit lanes, rail pin join,
+  declared bulk default 'nmos bulk = N' with its reader, bulk findings B1-B7; on its branch all 22 dev drawings exact,
+  bulk wires on gate rows 37 -> 0, rail glyphs e.g. i2n_039 32 -> 22, SC filters 22 -> 10 / 17 -> 11; the one score
+  rise is ex_double_tail's new R1.4 'ground above supply' finding, a plan cause). 116 tests pass; rule-search
+  selection unchanged. Stage s15 (everything) running; an independent review workflow (5 dimensions, a skeptic per
+  finding) runs over the whole defect-fix diff before anything is merged into the branch.
