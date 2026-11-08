@@ -76,8 +76,6 @@ def main():
             continue
         if dsets and p.get("dataset") not in dsets:
             continue
-        if not (p.get("parse_ok_flat") or p.get("parse_ok_hier")):
-            continue
         if (p.get("n_devices_flat") or 0) > a.max_devices:
             continue
         sel.append(p)

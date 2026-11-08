@@ -66,11 +66,23 @@ proc n2s_wire {x1 y1 x2 y2} {
   if {$x1 != $x2 && $y1 != $y2} { error "wire not axis-aligned: $x1 $y1 $x2 $y2" }
   xschem wire $x1 $y1 $x2 $y2 {}
 }
+proc n2s_first_file_wire {} {
+  # xschem 3.4.4: `wire_coord 0` returns nothing; xschem keeps file order on load, so wire 0 is the first N record
+  # of the saved file as long as this script has not deleted wire 0 itself (additions are appended at the end)
+  if {!$::n2s_w0_ok} { return {} }
+  set f [open [xschem get schname] r]; set data [read $f]; close $f
+  foreach line [split $data "\n"] { if {[string match "N *" $line]} { return [lrange [split $line] 1 4] } }
+  return {}
+}
+set ::n2s_w0_ok 1
 proc n2s_wirelist {} {
+  # `wire_coord N` and `select wire N` are 0-based, in file order
   set out {}
   set n [xschem get wires]
-  # xschem 3.4.4: `wire_coord N` is 1-based while `select wire N` is 0-based
-  for {set i 0} {$i < $n} {incr i} { lappend out [list $i {*}[xschem wire_coord [expr {$i + 1}]]] }
+  for {set i 0} {$i < $n} {incr i} {
+    if {$i == 0} { set c [n2s_first_file_wire] } else { set c [xschem wire_coord $i] }
+    if {[llength $c] >= 4} { lappend out [list $i {*}$c] }
+  }
   return $out
 }
 proc n2s_unwire {x1 y1 x2 y2} {
@@ -81,6 +93,7 @@ proc n2s_unwire {x1 y1 x2 y2} {
       xschem select wire $i
       xschem delete
       xschem unselect_all
+      if {$i == 0} { set ::n2s_w0_ok 0 }
       return
     }
   }

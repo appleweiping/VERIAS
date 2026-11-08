@@ -133,7 +133,7 @@ def cell_symbol(cell: str, ports, c_def=None, kind_hint: str = "") -> Symbol:
             pins[p] = (x, h)
             prims.append(L((x, h - 10), (x, h)))
     sym = Symbol(f"sub_{re.sub(r'[^A-Za-z0-9_]', '_', cell)}_{len(ports)}", int(w), int(h), pins, prims,
-                 label_xy=(int(w // 2), -4), label_align="center")
+                 label_xy=(int(w) + 6, 6), label_align="left")      # text beside the box: top/bottom pins stay free
     sym.cell = cell
     sym.shape = shape
     sym.port_class = cls

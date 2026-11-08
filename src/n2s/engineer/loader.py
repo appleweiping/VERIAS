@@ -27,22 +27,32 @@ def load_deck(path, cid: str | None = None, top: str | None = None) -> dict:
 
 
 def _keep_bare_models(c, text: str):
-    """A passive written 'C1 a b cap' carries a bare kind word that the canonical form drops (it adds no meaning);
-    keep the source token (attribute `bare_model`) so the drawing netlists the same text as the input."""
+    """The canonical form drops a model token that only restates the device kind ('C1 a b cap', 'M0 d g s b nmos4',
+    'Q0 c b e 0 npn'): it adds no meaning, but a drawing must netlist the same text as the input (Netgen compares
+    device classes by that word). The source token is kept as the attribute `bare_model`."""
     import re
+    joined = re.sub(r"\n\+\s*", " ", text)
     toks = {}
-    for ln in text.splitlines():
+    for ln in joined.splitlines():
         t = ln.split()
-        if len(t) >= 4 and re.match(r"^[RrCcLl]", t[0]) and "=" not in t[3]:
-            toks[t[0].lower()] = t[3]
+        if not t or not re.match(r"^[RrCcLlMmQqDd]", t[0]):
+            continue
+        pos = []
+        for x in t[1:]:
+            if "=" in x:
+                break
+            pos.append(x)
+        toks[t[0].lower()] = pos
     for d in c.devices:
-        if d.kind not in ("res", "cap", "ind"):
+        if d.kind not in ("res", "cap", "ind", "nmos", "pmos", "npn", "pnp", "diode"):
             continue
-        if (d.params or {}).get("value") or getattr(d, "model", None):
+        if d.kind in ("res", "cap", "ind") and (d.params or {}).get("value"):
             continue
-        tok = toks.get(d.name.split("/")[-1].lower())
-        if tok:
-            d.bare_model = tok
+        if model_name(d):
+            continue
+        pos = toks.get(d.name.split("/")[-1].lower())
+        if pos and len(pos) > len(d.pins):
+            d.bare_model = pos[len(d.pins)]
 
 
 def model_name(dev) -> str:
@@ -72,6 +82,8 @@ def register_blackbox_symbols(c):
         sym.port_order = roles
         sym.blackbox = True
         CELL_SYMBOLS[m] = sym
+        from ..realize import CELL_NAMES_SIDE
+        CELL_NAMES_SIDE.add(sym.name)
 
 
 __all__ = ["load_deck", "register_blackbox_symbols", "MACRO_PORTS", "model_name"]

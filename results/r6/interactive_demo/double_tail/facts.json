@@ -1,0 +1,566 @@
+{
+ "cell": "double_tail",
+ "n_devices": 14,
+ "supply": [
+  "VDD"
+ ],
+ "ground": [
+  "VSS"
+ ],
+ "ports": [
+  "CLK",
+  "CLK_B",
+  "DIN",
+  "DIP",
+  "VDD",
+  "VIN",
+  "VIP",
+  "VON",
+  "VOP",
+  "VSS"
+ ],
+ "devices": [
+  {
+   "name": "MINV_P_N",
+   "type": "pmos",
+   "model": "pmos_rvt",
+   "pins": {
+    "d": "VON",
+    "g": "VOP",
+    "s": "REGEN_SOURCE",
+    "b": "VDD"
+   },
+   "params": "w=200e-9 nfin=2 l=60e-9 nf=12"
+  },
+  {
+   "name": "MINV_P_P",
+   "type": "pmos",
+   "model": "pmos_rvt",
+   "pins": {
+    "d": "VOP",
+    "g": "VON",
+    "s": "REGEN_SOURCE",
+    "b": "VDD"
+   },
+   "params": "w=200e-9 nfin=2 l=60e-9 nf=12"
+  },
+  {
+   "name": "MTAIL_1",
+   "type": "nmos",
+   "model": "nmos_rvt",
+   "pins": {
+    "d": "PRE_AMP_SOURCE",
+    "g": "CLK",
+    "s": "VSS",
+    "b": "VSS"
+   },
+   "params": "w=200e-9 nfin=2 l=60e-9 nf=8"
+  },
+  {
+   "name": "MTAIL_2",
+   "type": "nmos",
+   "model": "nmos_rvt",
+   "pins": {
+    "d": "PRE_AMP_SOURCE",
+    "g": "CLK",
+    "s": "VSS",
+    "b": "VSS"
+   },
+   "params": "w=200e-9 nfin=2 l=60e-9 nf=8"
+  },
+  {
+   "name": "MIN_N",
+   "type": "nmos",
+   "model": "nmos_rvt",
+   "pins": {
+    "d": "DIP",
+    "g": "VIN",
+    "s": "PRE_AMP_SOURCE",
+    "b": "VSS"
+   },
+   "params": "w=200e-9 nfin=2 l=60e-9 nf=12"
+  },
+  {
+   "name": "MIN_P",
+   "type": "nmos",
+   "model": "nmos_rvt",
+   "pins": {
+    "d": "DIN",
+    "g": "VIP",
+    "s": "PRE_AMP_SOURCE",
+    "b": "VSS"
+   },
+   "params": "w=200e-9 nfin=2 l=60e-9 nf=12"
+  },
+  {
+   "name": "MLOAD_N",
+   "type": "pmos",
+   "model": "pmos_rvt",
+   "pins": {
+    "d": "DIP",
+    "g": "CLK",
+    "s": "VDD",
+    "b": "VDD"
+   },
+   "params": "w=200e-9 nfin=2 l=60e-9 nf=16"
+  },
+  {
+   "name": "MLOAD_P",
+   "type": "pmos",
+   "model": "pmos_rvt",
+   "pins": {
+    "d": "DIN",
+    "g": "CLK",
+    "s": "VDD",
+    "b": "VDD"
+   },
+   "params": "w=200e-9 nfin=2 l=60e-9 nf=16"
+  },
+  {
+   "name": "MINV_N_N",
+   "type": "nmos",
+   "model": "nmos_rvt",
+   "pins": {
+    "d": "VON",
+    "g": "VOP",
+    "s": "VSS",
+    "b": "VSS"
+   },
+   "params": "w=200e-9 nfin=2 l=60e-9 nf=8"
+  },
+  {
+   "name": "MINV_N_P",
+   "type": "nmos",
+   "model": "nmos_rvt",
+   "pins": {
+    "d": "VOP",
+    "g": "VON",
+    "s": "VSS",
+    "b": "VSS"
+   },
+   "params": "w=200e-9 nfin=2 l=60e-9 nf=8"
+  },
+  {
+   "name": "MRESET_N",
+   "type": "nmos",
+   "model": "nmos_rvt",
+   "pins": {
+    "d": "VON",
+    "g": "DIP",
+    "s": "VSS",
+    "b": "VSS"
+   },
+   "params": "w=200e-9 nfin=2 l=60e-9 nf=8"
+  },
+  {
+   "name": "MRESET_P",
+   "type": "nmos",
+   "model": "nmos_rvt",
+   "pins": {
+    "d": "VOP",
+    "g": "DIN",
+    "s": "VSS",
+    "b": "VSS"
+   },
+   "params": "w=200e-9 nfin=2 l=60e-9 nf=8"
+  },
+  {
+   "name": "MTAIL_P_1",
+   "type": "pmos",
+   "model": "pmos_rvt",
+   "pins": {
+    "d": "REGEN_SOURCE",
+    "g": "CLK_B",
+    "s": "VDD",
+    "b": "VDD"
+   },
+   "params": "w=200e-9 nfin=2 l=60e-9 nf=12"
+  },
+  {
+   "name": "MTAIL_P_2",
+   "type": "pmos",
+   "model": "pmos_rvt",
+   "pins": {
+    "d": "REGEN_SOURCE",
+    "g": "CLK_B",
+    "s": "VDD",
+    "b": "VDD"
+   },
+   "params": "w=200e-9 nfin=2 l=60e-9 nf=12"
+  }
+ ],
+ "nets": {
+  "CLK": [
+   "MTAIL_1.g",
+   "MTAIL_2.g",
+   "MLOAD_N.g",
+   "MLOAD_P.g"
+  ],
+  "CLK_B": [
+   "MTAIL_P_1.g",
+   "MTAIL_P_2.g"
+  ],
+  "DIN": [
+   "MIN_P.d",
+   "MLOAD_P.d",
+   "MRESET_P.g"
+  ],
+  "DIP": [
+   "MIN_N.d",
+   "MLOAD_N.d",
+   "MRESET_N.g"
+  ],
+  "PRE_AMP_SOURCE": [
+   "MTAIL_1.d",
+   "MTAIL_2.d",
+   "MIN_N.s",
+   "MIN_P.s"
+  ],
+  "REGEN_SOURCE": [
+   "MINV_P_N.s",
+   "MINV_P_P.s",
+   "MTAIL_P_1.d",
+   "MTAIL_P_2.d"
+  ],
+  "VDD": [
+   "MINV_P_N.b",
+   "MINV_P_P.b",
+   "MLOAD_N.s",
+   "MLOAD_N.b",
+   "MLOAD_P.s",
+   "MLOAD_P.b",
+   "MTAIL_P_1.s",
+   "MTAIL_P_1.b",
+   "MTAIL_P_2.s",
+   "MTAIL_P_2.b"
+  ],
+  "VIN": [
+   "MIN_N.g"
+  ],
+  "VIP": [
+   "MIN_P.g"
+  ],
+  "VON": [
+   "MINV_P_N.d",
+   "MINV_P_P.g",
+   "MINV_N_N.d",
+   "MINV_N_P.g",
+   "MRESET_N.d"
+  ],
+  "VOP": [
+   "MINV_P_N.g",
+   "MINV_P_P.d",
+   "MINV_N_N.g",
+   "MINV_N_P.d",
+   "MRESET_P.d"
+  ],
+  "VSS": [
+   "MTAIL_1.s",
+   "MTAIL_1.b",
+   "MTAIL_2.s",
+   "MTAIL_2.b",
+   "MIN_N.b",
+   "MIN_P.b",
+   "MINV_N_N.s",
+   "MINV_N_N.b",
+   "MINV_N_P.s",
+   "MINV_N_P.b",
+   "MRESET_N.s",
+   "MRESET_N.b",
+   "MRESET_P.s",
+   "MRESET_P.b"
+  ]
+ },
+ "current_branches": [
+  {
+   "devices": [
+    "MLOAD_N",
+    "MIN_N",
+    "MTAIL_1"
+   ],
+   "nets": [
+    "VDD",
+    "DIP",
+    "PRE_AMP_SOURCE",
+    "VSS"
+   ]
+  },
+  {
+   "devices": [
+    "MLOAD_N",
+    "MIN_N",
+    "MTAIL_2"
+   ],
+   "nets": [
+    "VDD",
+    "DIP",
+    "PRE_AMP_SOURCE",
+    "VSS"
+   ]
+  },
+  {
+   "devices": [
+    "MLOAD_P",
+    "MIN_P",
+    "MTAIL_1"
+   ],
+   "nets": [
+    "VDD",
+    "DIN",
+    "PRE_AMP_SOURCE",
+    "VSS"
+   ]
+  },
+  {
+   "devices": [
+    "MLOAD_P",
+    "MIN_P",
+    "MTAIL_2"
+   ],
+   "nets": [
+    "VDD",
+    "DIN",
+    "PRE_AMP_SOURCE",
+    "VSS"
+   ]
+  },
+  {
+   "devices": [
+    "MTAIL_P_1",
+    "MINV_P_N",
+    "MINV_N_N"
+   ],
+   "nets": [
+    "VDD",
+    "REGEN_SOURCE",
+    "VON",
+    "VSS"
+   ]
+  },
+  {
+   "devices": [
+    "MTAIL_P_1",
+    "MINV_P_N",
+    "MRESET_N"
+   ],
+   "nets": [
+    "VDD",
+    "REGEN_SOURCE",
+    "VON",
+    "VSS"
+   ]
+  },
+  {
+   "devices": [
+    "MTAIL_P_1",
+    "MINV_P_P",
+    "MINV_N_P"
+   ],
+   "nets": [
+    "VDD",
+    "REGEN_SOURCE",
+    "VOP",
+    "VSS"
+   ]
+  },
+  {
+   "devices": [
+    "MTAIL_P_1",
+    "MINV_P_P",
+    "MRESET_P"
+   ],
+   "nets": [
+    "VDD",
+    "REGEN_SOURCE",
+    "VOP",
+    "VSS"
+   ]
+  },
+  {
+   "devices": [
+    "MTAIL_P_2",
+    "MINV_P_N",
+    "MINV_N_N"
+   ],
+   "nets": [
+    "VDD",
+    "REGEN_SOURCE",
+    "VON",
+    "VSS"
+   ]
+  },
+  {
+   "devices": [
+    "MTAIL_P_2",
+    "MINV_P_N",
+    "MRESET_N"
+   ],
+   "nets": [
+    "VDD",
+    "REGEN_SOURCE",
+    "VON",
+    "VSS"
+   ]
+  },
+  {
+   "devices": [
+    "MTAIL_P_2",
+    "MINV_P_P",
+    "MINV_N_P"
+   ],
+   "nets": [
+    "VDD",
+    "REGEN_SOURCE",
+    "VOP",
+    "VSS"
+   ]
+  },
+  {
+   "devices": [
+    "MTAIL_P_2",
+    "MINV_P_P",
+    "MRESET_P"
+   ],
+   "nets": [
+    "VDD",
+    "REGEN_SOURCE",
+    "VOP",
+    "VSS"
+   ]
+  }
+ ],
+ "drives_gates_of": {
+  "MINV_P_N": [
+   "MINV_N_P",
+   "MINV_P_P"
+  ],
+  "MINV_P_P": [
+   "MINV_N_N",
+   "MINV_P_N"
+  ],
+  "MIN_N": [
+   "MRESET_N"
+  ],
+  "MIN_P": [
+   "MRESET_P"
+  ],
+  "MLOAD_N": [
+   "MRESET_N"
+  ],
+  "MLOAD_P": [
+   "MRESET_P"
+  ],
+  "MINV_N_N": [
+   "MINV_N_P",
+   "MINV_P_P"
+  ],
+  "MINV_N_P": [
+   "MINV_N_N",
+   "MINV_P_N"
+  ],
+  "MRESET_N": [
+   "MINV_N_P",
+   "MINV_P_P"
+  ],
+  "MRESET_P": [
+   "MINV_N_N",
+   "MINV_P_N"
+  ]
+ },
+ "diode_connected": [],
+ "gate_is_port": [
+  "MINV_N_N",
+  "MINV_N_P",
+  "MINV_P_N",
+  "MINV_P_P",
+  "MIN_N",
+  "MIN_P",
+  "MLOAD_N",
+  "MLOAD_P",
+  "MRESET_N",
+  "MRESET_P",
+  "MTAIL_1",
+  "MTAIL_2",
+  "MTAIL_P_1",
+  "MTAIL_P_2"
+ ],
+ "hints": {
+  "differential_pairs": [
+   [
+    "MIN_N",
+    "MIN_P",
+    "PRE_AMP_SOURCE"
+   ]
+  ],
+  "current_mirrors": [],
+  "cascodes(lower,upper)": [],
+  "cross_coupled": [],
+  "inverters(n,p)": [],
+  "tail_devices": [
+   "MTAIL_1",
+   "MTAIL_2"
+  ],
+  "symmetric_pairs": [
+   [
+    "MINV_N_N",
+    "MINV_N_P"
+   ],
+   [
+    "MINV_P_N",
+    "MINV_P_P"
+   ],
+   [
+    "MIN_N",
+    "MIN_P"
+   ],
+   [
+    "MLOAD_N",
+    "MLOAD_P"
+   ]
+  ],
+  "on_symmetry_axis": [
+   "MTAIL_1",
+   "MTAIL_2"
+  ],
+  "stages": [
+   {
+    "id": "S1",
+    "role": "input",
+    "devices": [
+     "MTAIL_1",
+     "MTAIL_2",
+     "MIN_N",
+     "MIN_P",
+     "MLOAD_N",
+     "MLOAD_P"
+    ]
+   },
+   {
+    "id": "S2",
+    "role": "output",
+    "devices": [
+     "MINV_P_N",
+     "MINV_P_P",
+     "MINV_N_N",
+     "MINV_N_P",
+     "MRESET_N",
+     "MRESET_P",
+     "MTAIL_P_1",
+     "MTAIL_P_2"
+    ]
+   }
+  ],
+  "port_roles_by_name": {
+   "CLK": "clk",
+   "CLK_B": "clk",
+   "DIN": "other",
+   "DIP": "other",
+   "VDD": "rail",
+   "VIN": "in",
+   "VIP": "in",
+   "VON": "out",
+   "VOP": "out",
+   "VSS": "rail"
+  }
+ }
+}

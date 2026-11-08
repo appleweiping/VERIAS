@@ -89,6 +89,8 @@ def run_design(deck, out_dir, arm, client=None, cid: str | None = None, seed: in
         recs[cell] = rec
         ports = [p.name for p in (view.interface.ports if getattr(view, "interface", None) else [])] or list(view.ports)
         CELL_SYMBOLS[cell] = cell_symbol(cell, ports, view)
+        from ..realize import CELL_NAMES_SIDE
+        CELL_NAMES_SIDE.add(CELL_SYMBOLS[cell].name)
     top = recs.get(top_cell, {})
     fin = out / "final"
     if fin.exists():

@@ -101,13 +101,18 @@ def review_request(cell: str, round_no: int, rounds: int, lvs_summary: str, find
           "circuit is normally drawn (house rules). Name concrete problems with device and net names: wrong "
           "grouping, wrong device direction, broken symmetry or mirror structure, misplaced bias branch, signal path "
           "or feedback path that is hard to follow, crossings, text collisions, ports inside the drawing.",
+          "The planned STRUCTURE (which block is above / left of which, stacks, the symmetry axis, where the bias "
+          "branch sits) is how a designer organises this circuit: keep it. Fix readability with the smallest change "
+          "(a gate side, a port side, a free column, a label, a device moved within its block). Restructure only if "
+          "the structure itself breaks a convention, and say which. A revision that rearranges the planned structure "
+          "for a cosmetic gain (fewer bends or jogs) is not delivered: the framework delivers the best-scored "
+          "electrically exact version among those that keep the plan's arrangement.",
           "Then choose ONE action:",
           '- "revise": give a complete revised plan that fixes the problems;']
     if tcl:
         L.append('- "edit": give an editor script (Tcl, helper procs) for a local fix the plan cannot express;')
     L += ['- "accept": the drawing is as good as it gets; stop.',
-          "The framework keeps every version and delivers the electrically exact one with the best house score, so "
-          "a revision that turns out worse is not lost.",
+          "Every version is kept, so a revision that turns out worse is not lost.",
           "",
           'Answer: {"problems": [str], "action": "revise"|' + ('"edit"|' if tcl else "") + '"accept", '
           '"plan": {...} or null' + (', "tcl": str or null' if tcl else "") + ', "expected_effect": str}']

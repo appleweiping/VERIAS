@@ -1,0 +1,101 @@
+{
+ "idx": 0,
+ "tag": "plan_v1",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 5.014,
+ "sha256": "9002d9d6246a4543ac6e063f00d665c77f43951429a6280ca76768aeec7d8ce4",
+ "metrics": {
+  "n_devices": 14,
+  "errors": 0,
+  "warnings": 1,
+  "crossings": 1,
+  "bends": 21,
+  "wirelength": 5580,
+  "width": 1020,
+  "height": 880,
+  "aspect": 1.16,
+  "labels": 3,
+  "label_nets": [
+   "CLK"
+  ],
+  "wires": 77,
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 1,
+   "R8": 0
+  },
+  "score": 5.014
+ },
+ "lvs": "OK: name-bound exact (14 devices, 56 parameters), Netgen MATCH vs original deck",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "port_side_mismatch": [],
+  "ports_not_drawn_as_terminal": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "honoured": true
+ },
+ "seconds": 1.21,
+ "error": "",
+ "sch": "results/r6/interactive_demo/double_tail/steps/000_plan_v1/double_tail.sch",
+ "png": "results/r6/interactive_demo/double_tail/steps/000_plan_v1/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/results/r6/interactive_demo/double_tail/work/double_tail.sch",
+  "sch_sha256": "9002d9d6246a4543ac6e063f00d665c77f43951429a6280ca76768aeec7d8ce4",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 14,
+   "params_checked": 56,
+   "params_text": 56,
+   "n_nets": 12,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/results/r6/interactive_demo/double_tail/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (14 devices, 56 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "mtail_2",
+    "n20"
+   ],
+   "msg": "text 'CLK' of n20 overlaps the symbol of mtail_2"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "1 wire crossing(s) at (370,370)"
+  },
+  {
+   "rule": "R8",
+   "severity": "info",
+   "where": [],
+   "msg": "sparse drawing: 64k units^2 per device"
+  }
+ ]
+}

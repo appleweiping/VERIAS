@@ -225,6 +225,10 @@ def _switch(kind: str) -> Symbol:
 LIB = _build_library()
 LIB["nmos_sw3"] = _switch("nmos")
 LIB["pmos_sw3"] = _switch("pmos")
+for _k in ("npn", "pnp"):                         # round 6: 4-terminal BJT (substrate pin s, bottom edge)
+    _b = _bjt(_k)
+    LIB[f"{_k}4"] = Symbol(f"{_k}4", 40, 60, {**_b.pins, "s": (20, 60)}, _b.prims + [L((20, 48), (20, 60))],
+                           label_xy=_b.label_xy, label_align=_b.label_align)
 for _k in ("nmos", "pmos"):                       # 4-terminal switch: bulk pin as on nmos4/pmos4
     _s = _switch(_k)
     LIB[f"{_k}_sw4"] = Symbol(f"{_k}_sw4", 40, 60, {**_s.pins, "b": (40, 30)}, _s.prims + [L((33, 30), (40, 30))],

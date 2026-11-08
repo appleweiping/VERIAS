@@ -204,7 +204,24 @@ class Session:
         shutil.copy2(v.sch, self.ed.sch)
 
     # ------------------------------------------------------------------------------------------ selection
-    def select(self, policy: str = "best") -> Version | None:
+    def structure_similarity(self, v: Version, anchor: Version) -> float:
+        """Reference-free agreement of v's device arrangement with anchor's (designer-fidelity position terms with
+        anchor as the 'reference': order in x (mirror-invariant) and y, rows and columns)."""
+        from ..designer_fidelity import Reference, score
+        from .evaluate import layout_from_xsch
+        try:
+            la = layout_from_xsch(anchor.sch, self.eng.c)
+            lv = layout_from_xsch(v.sch, self.eng.c)
+            ref = Reference(circuit=self.cid, layout=la, pairs=[], groups=[], merges={}, subckts=set(), rails=set(),
+                            port_sides={}, abstract_kinds={})
+            return float(score(lv, ref).get("DF_pos") or 0.0)
+        except Exception:  # noqa: BLE001 - no similarity = not eligible
+            return -1.0
+
+    def select(self, policy: str = "best", theta: float = 0.6) -> Version | None:
+        """best: lowest house score; first / last; structure: lowest house score among the versions whose
+        arrangement stays close (>= theta) to the model's plan (the first version), i.e. readability fixes inside
+        the planned structure; the plan itself is always eligible."""
         ok = [v for v in self.versions if v.electrical_ok]
         if not ok:
             return None
@@ -212,6 +229,11 @@ class Session:
             return ok[-1]
         if policy == "first":
             return ok[0]
+        if policy == "structure":
+            anchor = ok[0]
+            sims = {v.idx: (1.0 if v is anchor else self.structure_similarity(v, anchor)) for v in ok}
+            self.events.append({"structure_similarity": sims, "theta": theta})
+            ok = [v for v in ok if sims[v.idx] >= theta]
         return min(ok, key=lambda v: (v.score, -v.idx))
 
     def finalize(self, policy: str = "best", extra: dict | None = None) -> dict:

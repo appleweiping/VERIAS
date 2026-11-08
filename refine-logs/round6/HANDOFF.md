@@ -1,0 +1,71 @@
+# Round 6 handoff: engineer-in-the-loop framework on xschem (read this first)
+
+Started 2026-11-07 in a cloud Claude Code session (container with apt xschem 3.4.4, Netgen 1.5.133, ngspice 42).
+The user's request is verbatim in §1. Keep §5 and §6 current after every step; dated facts go in §6.
+
+## 1. The user's request (verbatim, 2026-11-07)
+
+> 我们的idea design schematic generation from netlist ... 我们现在要对这个framework进行重构，模型接入要支持独立、可配置的API接口
+> ... 我们自己开发和做实验时，先使用现有Claude订阅中的Claude Code，统一用opus5.5 ... 把模型接入与framework中的电路分析、编辑器操作、
+> 检查修改和结果记录分开，两种接入方式共用同一套framework ... 使用Xschem作为原理图编辑器，让Claude Code通过项目的命令和工具生成并执行
+> 编辑器脚本 ... 把开发数据中的高质量原图、对应网表和修复经验里的专业制图习惯整理出来 ... 每次修改后保存并重新打开实际原理图，通过Xschem
+> 重新导出网表，核对与输入是否一致 ... 你现在设计的几个component，取消掉看看效果 ... 分清工程修复、增加搜索和llm各自带来的提升。使用多个
+> 顶会论文采用或发布的数据集和benchmark来做验证 ... 开发集和测试集分开 ... 按数据集、电路类型和复杂度分别报告电气保真、原图结构一致性、
+> 专业可读性、成功率和运行成本 ... 选取相关且有竞争力的方法做baseline ... 投DAC ... 最后把网表、改进前后的生成图、对应官方原图按数据集和
+> 电路类型整理成PPT，复杂图放大细节 ... 本地、github（记得commit push）
+
+(full text: the session's /goal; also quoted in CLAUDE.md "Current task".)
+
+## 2. Architecture (what is where)
+
+| Layer | Package | Role |
+|---|---|---|
+| Model access (independent) | `src/n2s/model/` | `ModelRequest`/`ModelResponse`; providers: `claude_code` (`claude -p`, subscription, Opus 5.5), `anthropic`, `openai_compat` (DeepSeek, proxies), `scripted`; replay cache + JSONL ledger; profiles in `configs/models.toml` |
+| Editor (xschem) | `src/n2s/xs/` | `house.py` engine drawing -> house-style xschem objects + Tcl build script; `editor.py` headless sessions (build / apply edit script / save / reopen check / netlist); `tcl_lib.py` edit helpers; `read.py` .sch/.sym reader; `render.py` picture of the saved file; `verify.py` xschem netlist vs input (name-bound exact + Netgen) |
+| Framework | `src/n2s/engineer/` | `analysis.py` brief; `knowledge/house_rules.md`; `plan.py` floor plan DSL -> engine placement; `engine.py` adapter (rule search, plan drawing, fidelity); `checks.py` executable house rules; `session.py` hash-tied versions; `prompts.py`; `loop.py` arms; `design.py` hierarchy; `cells.py` cell symbols; `loader.py` black boxes; `evaluate.py` reference consistency; `cli.py` commands |
+| Engine (round 4, reused) | `src/n2s/realize.py`, `probe/m3/*` | placement search, routing, certificate; round 6 adds plan port sides, edge ports, cell-symbol registry, switch glyphs |
+
+Two access modes, one framework:
+- **Claude Code operating the editor** (interactive): `.claude/skills/n2s-engineer/SKILL.md`; commands
+  `python -m n2s.engineer brief|rules|start|plan|edit|show|status|finalize`.
+- **Automated loop with any model** (experiments): `python -m n2s.engineer run DECK --arm ARM --model PROFILE --out DIR`
+  or `scripts/r6_run_bench.py`. Default profile `claude-code-opus` (Claude Code CLI, subscription; no API key).
+
+## 3. How to run
+
+```bash
+source scripts/env_local.sh                    # PYTHONPATH, deterministic settings, xschem/netgen paths
+python scripts/r6_run_bench.py --run runs/r6_main --arms rules,plan_loop --split test --workers 4
+python scripts/r6_evaluate.py --run runs/r6_main --versions
+python scripts/r6_report.py --eval runs/r6_main/eval.jsonl --out results/r6/report --base rules --split test
+python scripts/r6_make_ppt.py --before runs/r6_main:rules --after runs/r6_main:plan_loop --eval runs/r6_main/eval.jsonl --out results/r6/review_deck.pptx
+```
+
+## 4. Benchmark and conventions
+
+- `data/r6_bench/` (118 pairs; README, manifest, ANNOTATION_SPEC). Split by family: dev 22 (ALIGN ex_* families +
+  11 external alternates), test 96. Rules, prompts and fixes are developed on dev only; test is run once per
+  frozen configuration.
+- Electrical success = the delivered saved file is name-bound exact (devices, kinds, models, all parameters, pin
+  nets through one injective mapping, ports) AND Netgen MATCH (MATCH_EXPR = unevaluated .param expressions only;
+  SKIPPED_BLACKBOX = undefined macros, Netgen 1.5.133 segfaults on black boxes - those pairs are listed separately)
+  AND the file re-opens to identical bytes.
+- Reference consistency = designer fidelity DF (`n2s.designer_fidelity`) vs `reference_annotation.json`
+  (Claude Opus 5.5 annotators, one per batch, validated by `scripts/r6_annotation_check.py`; 6 pairs reuse round-4
+  adjudicated, human-audited annotations). Not human ground truth: report as such.
+
+## 5. State (update after every step)
+
+- Framework, xschem layer, model layer, hierarchy, black boxes, baselines (direct, direct_loop, elk): done, committed.
+- Benchmark + annotations: done, committed (940f567).
+- Runs: `runs/r6_main` rules arm (all pairs) in progress; `runs/r6_dev` plan_loop on dev in progress.
+- Not available in this environment: Weave (executing the cloned repository was not permitted), Virtuoso.
+
+## 6. Log (newest last)
+
+- 2026-11-07: environment (apt xschem/netgen/ngspice, pip ortools); Claude Code CLI `claude -p` works with Opus 5.5.
+- 2026-11-07: model layer, xschem house style + Tcl build + reopen check + name-bound/Netgen check, floor plan,
+  analysis, checks, loop, CLI. First Claude loop runs on the telescopic OTA and the comparator (dev): DF 0.794 -> 0.919
+  and 0.848 -> 0.943 vs the rule engine.
+- 2026-11-07: hierarchy (cells children-first, cell symbols, hierarchical xschem netlist), switch glyphs, black boxes,
+  PDK passive models; baselines direct / direct_loop / elk; benchmark (118 pairs) and annotations.

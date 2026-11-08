@@ -185,6 +185,8 @@ def choose_symbol(dev, info, rails, *, bulk_rule: str = "r2", planned=None, bulk
         pm = {"d": dr, "g": "g", "s": sr} if implied else {"d": dr, "g": "g", "s": sr, "b": "b"}
         return sym, pm
     if k in ("npn", "pnp"):
+        if "s" in dev.pins:                       # round 6: substrate pin drawn (4-terminal symbol)
+            return LIB[f"{k}4"], {"c": "c", "b": "b", "e": "e", "s": "s"}
         return LIB[k], {"c": "c", "b": "b", "e": "e"}
     if k in ("res", "cap", "ind", "diode"):
         name = f"{k}_{'v' if info.vertical else 'h'}"
@@ -216,6 +218,7 @@ def choose_symbol(dev, info, rails, *, bulk_rule: str = "r2", planned=None, bulk
 
 
 SYMBOL_OVERRIDE = {}       # round 6: device -> 'switch' while one plan is drawn (n2s.engineer.engine.draw_plan)
+CELL_NAMES_SIDE = set()    # round 6: symbol names of registered cells (their text sits beside the symbol)
 CELL_SYMBOLS = {}          # round 6: cell name -> Symbol (pins named by the definition's ports), see n2s.engineer.cells
 
 
@@ -924,7 +927,8 @@ def _multiline_box(inst: Inst, lines):
         if inst.flipH:
             return (inst.x - 2 - tw, top, inst.x - 2, top + th)
         return (inst.x + inst.sym.w + 2, top, inst.x + inst.sym.w + 2 + tw, top + th)
-    if nm.endswith(("_v", "_v_k", "_v_plus")) or nm in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
+    if nm.endswith(("_v", "_v_k", "_v_plus")) or nm in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs") or \
+            (nm.startswith("sub_") and nm in CELL_NAMES_SIDE):
         cy = inst.y + inst.sym.h / 2
         if inst.flipH:
             return (inst.x - 2 - tw, cy - th / 2, inst.x - 2, cy + th / 2)
@@ -944,7 +948,8 @@ def label_style(inst: Inst):
         side = "labelPosition=left;align=right;" if inst.flipH else "labelPosition=right;align=left;"
         dy = 20 + (LABEL_DY_4T if nm in ("nmos4", "pmos4") else 0)
         return side + "verticalLabelPosition=middle;verticalAlign=top;spacing=2;", (0, dy + float(inst.attrs.get("n2s_label_dy", 0)))
-    if nm.endswith(("_v", "_v_k", "_v_plus")) or nm in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
+    if nm.endswith(("_v", "_v_k", "_v_plus")) or nm in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs") or \
+            (nm.startswith("sub_") and nm in CELL_NAMES_SIDE):
         side = "labelPosition=left;align=right;" if inst.flipH else "labelPosition=right;align=left;"
         return side + "verticalLabelPosition=middle;verticalAlign=middle;spacing=2;", (0, float(inst.attrs.get("n2s_label_dy", 0)))
     return "labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing=2;", (0, float(inst.attrs.get("n2s_label_dy", 0)))
@@ -971,6 +976,10 @@ def _label_box(inst: Inst):
             return (inst.x + inst.sym.w + 2, inst.y + 22 + dy, inst.x + inst.sym.w + 4 + tw, inst.y + 38 + dy)
         if nm.endswith(("_v", "_v_k", "_v_plus")) or nm in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
             return (inst.x + inst.sym.w + 2, inst.y + 22, inst.x + inst.sym.w + 4 + tw, inst.y + 38)
+        if nm in CELL_NAMES_SIDE:                # round 6: cell symbols keep their top/bottom pins free
+            if inst.flipH:
+                return (inst.x - 4 - tw, inst.y + 2, inst.x - 2, inst.y + 18)
+            return (inst.x + inst.sym.w + 2, inst.y + 2, inst.x + inst.sym.w + 4 + tw, inst.y + 18)
         if nm.endswith(("_h", "_h_k", "_h_plus")) or nm.startswith(("sub_", "gbox_")):
             cx = inst.x + inst.sym.w / 2
             return (cx - tw / 2, inst.y - 16, cx + tw / 2, inst.y - 2)

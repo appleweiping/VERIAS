@@ -277,8 +277,8 @@ class HouseWriter:
                 al = 0 if px <= sym.w / 2 else 1
                 shown = (getattr(sym, "pin_labels", None) or {}).get(inv[r], inv[r])
                 out.append(f"T {{{shown}}} {_n(lx)} {_n(py - 12 if 0 < px < sym.w else py - 7)} 0 {al} 0.16 0.16 {{}}")
-            out.append(f"T {{@name}} {_n(sym.w / 2)} {_n(-18)} 0 0 {NAME_SIZE} {NAME_SIZE} {{hcenter=true}}")
-            out.append(f"T {{{cell}}} {_n(sym.w / 2)} {_n(sym.h + 4)} 0 0 0.2 0.2 {{hcenter=true}}")
+            out.append(f"T {{@name}} {_n(sym.w + 6)} {_n(-4)} 0 0 {NAME_SIZE} {NAME_SIZE} {{}}")
+            out.append(f"T {{{cell}}} {_n(sym.w + 6)} {_n(10)} 0 0 0.2 0.2 {{}}")
             self.doc.symbols[fname] = "\n".join(out) + "\n"
         name = self.nm.inst.get(dev.name, N.emit_name(dev, "xschem"))
         props = {"name": name}
@@ -334,7 +334,8 @@ class HouseWriter:
             self.doc.issues.append(f"{dev.name}: pins {missing} not drawn")
         model = _model_text(dev)
         if kind in ("nmos", "pmos", "npn", "pnp", "diode", "subckt", "blackbox") or getattr(dev, "generic", False):
-            props["model"] = model or {"nmos": "nmos", "pmos": "pmos", "npn": "npn", "pnp": "pnp", "diode": "D"}.get(kind, "")
+            props["model"] = model or getattr(dev, "bare_model", None) or \
+                {"nmos": "nmos", "pmos": "pmos", "npn": "npn", "pnp": "pnp", "diode": "D"}.get(kind, "")
             if props["model"]:
                 head.append("@model")
         val = _value_text(dev, _raw_params(dev))
@@ -476,7 +477,9 @@ class HouseWriter:
         from dataclasses import replace
         from ..eda.spice_out import _card_lines, _directive_lines, _subckt_lines
         nm_spice = N.NameMap("xschem", dict(self.nm.inst), dict(self.nm.net))
-        definitions = {name: sd for name, sd in (self.c.subckts or {}).items() if not getattr(sd, "drawn", False)}
+        from ..realize import CELL_SYMBOLS
+        definitions = {name: sd for name, sd in (self.c.subckts or {}).items()
+                       if not getattr(sd, "drawn", False) and name not in CELL_SYMBOLS}
         card = _card_lines(self.c, nm_spice, "spice") + _subckt_lines(replace(self.c, subckts=definitions), nm_spice,
                                                                         "spice")
         tb = _directive_lines(self.c)
