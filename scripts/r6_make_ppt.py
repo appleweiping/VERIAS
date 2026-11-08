@@ -115,6 +115,78 @@ def _halves(png: Path, tmp: Path, tag: str = ""):
     return out
 
 
+NAMES = {"elk": "ELK layered drawing", "direct_loop": "Claude direct drawing + loop", "rules": "Rule engine (before)",
+         "rules_x2": "Rule engine, 2x search", "rules_redraw": "Rule draft redrawn", "rules_fix": "Rules + rule repair",
+         "review": "Rules + Claude review", "plan": "Claude floor plan", "plan_loop": "Claude plan + loop (after)"}
+
+
+def _table(slide, rows, x, y, w, h, size=10):
+    from pptx.util import Pt as _Pt
+    t = slide.shapes.add_table(len(rows), len(rows[0]), x, y, w, h).table
+    for i, r in enumerate(rows):
+        for j, v in enumerate(r):
+            cell = t.cell(i, j)
+            cell.text = str(v)
+            for par in cell.text_frame.paragraphs:
+                for run in par.runs:
+                    run.font.size = _Pt(size)
+                    run.font.bold = i == 0
+    return t
+
+
+def _summary_slides(prs, blank, S):
+    f = lambda v, d=2: "--" if v is None else (f"{v:.{d}f}" if isinstance(v, float) else str(v))  # noqa: E731
+    s = prs.slides.add_slide(blank)
+    _text(s, "Test split: all methods (DF = agreement with the official drawing; exact = electrically exact)",
+          Inches(0.4), Inches(0.3), Inches(12.5), Inches(0.6), 18, True)
+    rows = [["method", "exact / pairs", "DF", "port sides", "mirror pairs", "warnings", "crossings", "$/circuit",
+             "wall s"]]
+    for arm, m in (S.get("main") or {}).items():
+        rows.append([NAMES.get(arm, arm), f"{m['ok']}/{m['n']}", f(m.get("DF")), f(m.get("port")), f(m.get("pair")),
+                     f(m.get("warn"), 1), f(m.get("X"), 1), f(m.get("cost")), f(m.get("wall"), 0)])
+    _table(s, rows, Inches(0.4), Inches(1.0), Inches(12.5), Inches(0.35 * len(rows)), 11)
+    P = S.get("paired") or {}
+    if P:
+        s = prs.slides.add_slide(blank)
+        _text(s, "Where the gain comes from (paired DF differences; family-clustered CI)", Inches(0.4), Inches(0.3),
+              Inches(12.5), Inches(0.6), 18, True)
+        rows = [["comparison", "pairs", "mean dDF", "95% CI", "win/tie/loss", "families", "family mean", "family CI"]]
+        for k, q in P.items():
+            a1, b1 = k.split("-")
+            rows.append([f"{NAMES.get(a1, a1)}  vs  {NAMES.get(b1, b1)}", q["n"], f(q.get("mean"), 3),
+                         f"[{f(q.get('lo'), 3)}, {f(q.get('hi'), 3)}]", f"{q['w']}/{q['t']}/{q['l']}",
+                         q.get("n_fam"), f(q.get("fam_mean"), 3), f"[{f(q.get('fam_lo'), 3)}, {f(q.get('fam_hi'), 3)}]"])
+        _table(s, rows, Inches(0.4), Inches(1.0), Inches(12.5), Inches(0.33 * len(rows)), 10)
+    B = S.get("by") or {}
+    if B:
+        s = prs.slides.add_slide(blank)
+        _text(s, "By complexity, circuit type and source: DF (exact/pairs)", Inches(0.4), Inches(0.3), Inches(12.5),
+              Inches(0.6), 18, True)
+        rows = [["group", "rule engine (before)", "Claude direct + loop", "Claude plan + loop (after)"]]
+        for g, d in B.items():
+            cells = [g.replace("_", " ")]
+            for arm in ("rules", "direct_loop", "plan_loop"):
+                m = d.get(arm)
+                cells.append(f"{f(m.get('DF'))} ({m['ok']}/{m['n']})" if m else "--")
+            rows.append(cells)
+        _table(s, rows, Inches(0.4), Inches(0.9), Inches(12.5), Inches(0.24 * len(rows)), 8)
+    A = S.get("ablation") or {}
+    if A:
+        s = prs.slides.add_slide(blank)
+        _text(s, "Component ablations (stratified subset): remove one component at a time", Inches(0.4), Inches(0.3),
+              Inches(12.5), Inches(0.6), 18, True)
+        abl = {"plan_loop": "full loop (ours)", "plan": "w/o review loop (first plan)",
+               "plan_loop_housesel": "w/o structure-preserving selection", "plan_loop_last": "deliver last version",
+               "plan_loop_noimg": "w/o picture", "plan_loop_norules": "w/o house rules",
+               "plan_loop_nobrief": "w/o analysis brief", "plan_loop_tcl": "+ editor scripts",
+               "direct": "w/o engine (direct, one shot)", "direct_loop": "w/o engine (direct + loop)"}
+        rows = [["configuration", "exact / pairs", "DF", "warnings", "crossings", "$/circuit"]]
+        for arm, m in A.items():
+            rows.append([abl.get(arm, arm), f"{m['ok']}/{m['n']}", f(m.get("DF")), f(m.get("warn"), 1), f(m.get("X"), 1),
+                         f(m.get("cost"))])
+        _table(s, rows, Inches(0.4), Inches(1.0), Inches(12.5), Inches(0.35 * len(rows)), 11)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--bench", default="data/r6_bench")
@@ -125,6 +197,7 @@ def main():
     ap.add_argument("--split", default="")
     ap.add_argument("--ids", default="")
     ap.add_argument("--title", default="Netlist to schematic - round 6 review deck")
+    ap.add_argument("--summary", default="", help="results/r6/summary.json (r6_make_tables): summary slides")
     a = ap.parse_args()
     bench = Path(a.bench)
     man = json.loads((bench / "manifest.json").read_text())
@@ -157,6 +230,23 @@ def main():
              "pairs, port sides, label nets).", Inches(0.6), Inches(3.4), Inches(12), Inches(2), 14)
     tmp = Path(a.out).parent / "_ppt_tmp"
     tmp.mkdir(parents=True, exist_ok=True)
+    if a.summary and Path(a.summary).exists():
+        _summary_slides(prs, blank, json.loads(Path(a.summary).read_text()))
+    # failure / regression cases first, so averages cannot hide them
+    fails = [p for p in pairs if ev.get((p["pair_id"], aarm)) is not None and
+             (not ev[(p["pair_id"], aarm)].get("electrical_ok") or
+              (ev.get((p["pair_id"], barm)) or {}).get("DF") is not None and ev[(p["pair_id"], aarm)].get("DF") is not None
+              and ev[(p["pair_id"], aarm)]["DF"] < ev[(p["pair_id"], barm)]["DF"] - 0.05)]
+    if fails:
+        s = prs.slides.add_slide(blank)
+        _text(s, "Failure and regression cases (AFTER not exact, or AFTER DF lower than BEFORE by > 0.05)",
+              Inches(0.4), Inches(0.3), Inches(12.5), Inches(0.6), 20, True)
+        lines = []
+        for p in fails:
+            rb, ra = ev.get((p["pair_id"], barm)) or {}, ev.get((p["pair_id"], aarm)) or {}
+            lines.append(f"{p['pair_id']:<48} {p['dataset']:<18} {p['category']:<20} {p['complexity']:<8} "
+                         f"BEFORE {_status(rb):<34} AFTER {_status(ra)}")
+        _text(s, "\n".join(lines[:40]), Inches(0.4), Inches(1.0), Inches(12.5), Inches(6.2), 9, mono=True)
     cur = None
     for p in pairs:
         pid = p["pair_id"]
