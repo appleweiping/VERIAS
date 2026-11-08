@@ -161,3 +161,21 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
 - Consequence for M2: its drawings were made and selected with the pre-fix checker (spurious R3/R1 warnings in
   feedback/selection on stacked pairs) and the direct arms with the over-permissive library. M2 stays a dev
   milestone; its direct / direct_loop arms are re-run after the fix; the final test run uses the fixed code.
+- M2 results (dev, 22 pairs, all arms exact except one-shot direct; re-scored with the fixed checker;
+  results/r6b/m2/metrics_pre.jsonl, compare_*_pre.md). DF: rules .593, rules_x2 .583, rules_fix .599,
+  rules_redraw .599, review .649, plan .733, plan_loop .743, planonly .744, noimg .741, norules .719, nobrief .745,
+  housesel .743, last .742, plan_bo4 .772, elk .217. Warnings (one pair set): rules 3.5, plan 1.9, plan_loop 1.7,
+  plan_bo4 1.1, elk 24. Paired (95% CI): plan - rules +.141 [.082, .205] 16/2/4; review - rules_redraw +.050
+  [.016, .089]; plan_loop - plan +.010 [-.000, .022]; plan_bo4 - plan_loop +.029 [.006, .054]; rules_x2 - rules
+  -.010 (n.s.); fix - redraw 0 DF (warnings -0.8); norules -.024 DF (n.s.), +0.5 warnings; picture, brief, edit
+  operations, structure-preserving delivery: no measurable effect.
+- Direct baseline re-run with the fixed library (bulk rule): direct 16/22 exact (DF .760 on its exact ones),
+  direct_loop 22/22 (DF .700, warnings 4.8, area/device 25k vs ours 38k: denser). plan_loop - direct_loop +.043
+  (n.s.), warnings 1.7 vs 4.8 (-3.0 [-6.6, -0.1]); plan_bo4 - direct_loop +.072 [.027, .127].
+- M3 (judge arms, code r6b-dev 73c8f6a; the 4 samples replayed from M2's cache): plan_bo4_judge (model picks among
+  the 4 sample drawings from their pictures) DF .762 vs plan_bo4 (house-score pick) .772: -.010 [-.046, .022];
+  judge with vs without pictures: -.001. The picture adds nothing measurable even as a judge of whole drawings.
+- Reading: the model's contribution is the floor plan (+.14 DF over the rule search at no loss of exactness); several
+  independent plans selected by the automatic house checks add +.04 DF and halve the warnings at the loop's budget;
+  feedback on the saved drawing (loop, picture, judge) adds no measurable DF on dev. Next: visual audit of the dev
+  drawings (what the metrics miss), then decide the method configuration (plan_bo4 as 'ours'?) before the test run.
