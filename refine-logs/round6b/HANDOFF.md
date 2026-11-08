@@ -53,31 +53,30 @@ The overall goal of round 6 (verbatim in round-6 handoff §1) still governs.
   versions (`tests/round6b/test_agent_parity.py`).
 
 ## 4. Status (see LOG.md for numbers)
-- **Done:**
-  - **Engine readability** (dev, plan arm, vs round 6, same checker):
-    - warnings 7.4 -> 2.2;
-    - text collisions 5.0 -> 0.09;
-    - area per device -19%;
-    - port-edge misses -> 0;
-    - all-label fallbacks 2 -> 1;
-    - DF and exactness unchanged.
-  - **Capability:** horizontal switches.
-  - **One framework:** workbench, ops, feedback, CLI, MCP, agents, generated skill.
-  - **Fair direct baseline.**
-  - **Provenance:** code_version stamped on every record; plan_loop drawn first per pair (shared first plan).
-  - **Arms:** plan_bo4 control; plan_loop_planonly ablation (the round-6 loop).
-- **Running:** live mini-run M1 (plan_loop, 4 dev pairs, `runs/r6b_dev/m1`).
+- **Done (merged on the branch):** engine readability s1-s9, one framework, fair direct baseline, provenance, arms
+  plan_bo4 / plan_loop_planonly / judge / exemplars (M2, M3, M4 on dev: the floor plan +.14 DF over the rule search;
+  four plans + house selection +.03-.04 over the loop; loop, picture, brief, ops, structure selection, judge and
+  exemplars: no measurable effect on dev).
+- **Dev visual audit of M2** (results/r6b/audit/m2): better 12 / mixed 7 / same 2 / worse 1; acceptable 2/22.
+- **In progress (worktrees, not yet merged):**
+  - `.claude/worktrees/dev` (r6b-dev): picture tiles for large drawings (all drivers), arm plan_bo2_loop2, code
+    version from src/probe tree hashes.
+  - `.claude/worktrees/fix2` (r6b-fix2; `fix` = r6b-fix fast-forwarded to it for stage runs): fixes of the defect
+    diagnosis workflow (scratchpad diag_*.json): ports (outer-contour rule, labelled port nets, auto ports, interface
+    column), text (TEXT_GAP 6, mirrored boxes, cell names by pin rows, pin names, legend trim), checker v3 (R2 contour,
+    device-text clearance, R6 islands / needless labels), label pieces, rollback-neutral variant ranking, rule search
+    selecting under round6_text_geometry() with the round-6b switches off (then redrawn by the current engine).
+  - `.claude/worktrees/bulk` (r6b-bulk) and `.claude/worktrees/route` (r6b-route): two implementation agents
+    (bulk/rail clutter; routing quality), branched from r6b-fix2 831069c.
+  - Dev stage s12 (`runs/r6b_dev/s12_fix`, engine-only replay, arms plan,rules) on r6b-fix 831069c; baseline
+    `runs/r6b_dev/s10_base` (r6b-dev code). Compare with scripts/r6b_metrics.py + r6b_gate.py using fix2's checker.
 - **Next:**
-  1. Inspect M1: how the model uses ops; fix by cause.
-  2. M2 = all arms on dev, live (rules, rules_x2, rules_fix, review, plan_loop, plan_loop_planonly, noimg,
-     norules, nobrief, plan_bo4, direct, direct_loop, elk; plan / last / housesel / rules_redraw derived by
-     `scripts/r6_reselect.py`).
-  3. Then evaluate, gate, dev visual audit and fixes.
-  4. Freeze; one test run of all arms under one code version.
-  5. Then the PPT and the paper.
+  1. Merge bulk + route branches into fix2, space fixes (diagnosis pending), stage + gate vs s10_base.
+  2. Merge dev + fix2 into the branch; live M5 on dev: plan_loop (with tiles), plan_bo2_loop2, plan_bo4, noimg; then
+     the dev visual audit again.
+  3. Decide the method configuration from dev evidence; freeze; one test run of all arms; then PPT and paper.
 - **Open:**
-  - The cdb_lfa SC filter top cell: net vbiasp1 cannot reach its pin on the OTA cell symbol, so the cell falls back
-    to all labels.
-  - Black-box pin sides (RF).
-  - Comparators gain little DF.
-  - Annotations come from the same model family (human-audited subset needed for the paper).
+  - The loop's feedback adds no measurable DF; transcripts show the model accepting or arguing defects away
+    (KEEP_STRUCTURE) and an unreadable downscaled picture (now tiled). If M5 still shows no effect, the method of
+    record is the sampled plans with house selection and the loop is reported as such.
+  - Black-box pin sides (RF); comparators gain little DF; annotations from the same model family.
