@@ -1,0 +1,102 @@
+"""Round 6b: paired comparisons of named arm pairs (attribution): wins/ties/losses on a metric (tie band), mean
+difference with a circuit bootstrap 95% CI, on the pairs both arms delivered electrically exact; exactness counted on
+all pairs. Input: scripts/r6_evaluate.py records (or r6b_metrics records).
+
+  python scripts/r6b_compare.py --eval results/r6b/m2/eval_dev.jsonl --out results/r6b/m2/compare [--metric DF]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import random
+import statistics as st
+from pathlib import Path
+
+PAIRS = [
+    ("plan_loop", "plan", "the review loop (feedback on the saved drawing) over the first plan"),
+    ("plan_loop", "plan_loop_planonly", "edit operations (vs whole-plan revisions only = round-6 loop)"),
+    ("plan_loop", "plan_bo4", "feedback vs the same number of independent model samples"),
+    ("plan_loop", "plan_loop_noimg", "the picture of the saved drawing"),
+    ("plan_loop", "plan_loop_norules", "the house rules"),
+    ("plan_loop", "plan_loop_nobrief", "the analysis brief"),
+    ("plan_loop", "plan_loop_housesel", "structure-preserving delivery vs house score"),
+    ("plan_loop", "plan_loop_last", "delivery rule vs the last version"),
+    ("plan", "rules", "the model's floor plan vs the rule-based search"),
+    ("rules_x2", "rules", "twice the search budget"),
+    ("rules_redraw", "rules", "redrawing the rule draft through the plan path"),
+    ("rules_fix", "rules_redraw", "deterministic house-rule repair"),
+    ("review", "rules_redraw", "model review of the rule drawing"),
+    ("plan_loop", "rules", "ours vs the rule-based engine"),
+    ("plan_loop", "direct_loop", "ours vs the model drawing every wire itself (with loop)"),
+    ("direct_loop", "direct", "the loop for the direct-drawing baseline"),
+    ("plan_loop", "elk", "ours vs generic layered drawing"),
+]
+
+
+def load(path):
+    out = {}
+    for ln in Path(path).read_text(encoding="utf-8").splitlines():
+        if ln.strip():
+            r = json.loads(ln)
+            out[(r["pair"], r["arm"])] = r
+    return out
+
+
+def boot(d, n=4000, seed=6):
+    rnd = random.Random(seed)
+    m = [st.mean(rnd.choices(d, k=len(d))) for _ in range(n)]
+    m.sort()
+    return m[int(0.025 * n)], m[int(0.975 * n) - 1]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--eval", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--metric", default="DF")
+    ap.add_argument("--tie", type=float, default=0.01)
+    a = ap.parse_args()
+    R = load(a.eval)
+    pairs = sorted({p for p, _ in R})
+    rows = []
+    for x, y, what in PAIRS:
+        have = [p for p in pairs if (p, x) in R and (p, y) in R]
+        if not have:
+            continue
+        ex = {arm: sum(bool(R[(p, arm)].get("electrical_ok")) for p in have) for arm in (x, y)}
+        both = [p for p in have if R[(p, x)].get("electrical_ok") and R[(p, y)].get("electrical_ok")
+                and R[(p, x)].get(a.metric) is not None and R[(p, y)].get(a.metric) is not None]
+        d = [R[(p, x)][a.metric] - R[(p, y)][a.metric] for p in both]
+        row = {"a": x, "b": y, "what": what, "n_pairs": len(have), "exact_a": ex[x], "exact_b": ex[y], "n": len(both)}
+        if d:
+            lo, hi = boot(d)
+            row.update(mean_a=round(st.mean(R[(p, x)][a.metric] for p in both), 4),
+                       mean_b=round(st.mean(R[(p, y)][a.metric] for p in both), 4), diff=round(st.mean(d), 4),
+                       ci=[round(lo, 4), round(hi, 4)], wins=sum(v > a.tie for v in d),
+                       ties=sum(abs(v) <= a.tie for v in d), losses=sum(v < -a.tie for v in d))
+            for k in ("warnings", "crossings", "model_cost_usd"):
+                va = [R[(p, x)].get(k) for p in both if R[(p, x)].get(k) is not None]
+                vb = [R[(p, y)].get(k) for p in both if R[(p, y)].get(k) is not None]
+                if va and vb:
+                    row[f"{k}_a"], row[f"{k}_b"] = round(st.mean(va), 3), round(st.mean(vb), 3)
+        rows.append(row)
+    out = Path(a.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.with_suffix(".json").write_text(json.dumps(rows, indent=1), encoding="utf-8")
+    L = [f"# Paired comparisons ({a.metric}; exact on both; tie band {a.tie})", "",
+         "| A vs B | what | exact A/B (of n) | n | mean A | mean B | diff [95% CI] | W/T/L | warnings A/B | crossings A/B |",
+         "|---|---|---|---|---|---|---|---|---|---|"]
+    for r in rows:
+        if "diff" not in r:
+            L.append(f"| {r['a']} vs {r['b']} | {r['what']} | {r['exact_a']}/{r['exact_b']} ({r['n_pairs']}) | 0 | | | | | | |")
+            continue
+        L.append(f"| {r['a']} vs {r['b']} | {r['what']} | {r['exact_a']}/{r['exact_b']} ({r['n_pairs']}) | {r['n']} | "
+                 f"{r['mean_a']} | {r['mean_b']} | {r['diff']:+} [{r['ci'][0]:+}, {r['ci'][1]:+}] | "
+                 f"{r['wins']}/{r['ties']}/{r['losses']} | {r.get('warnings_a', '')}/{r.get('warnings_b', '')} | "
+                 f"{r.get('crossings_a', '')}/{r.get('crossings_b', '')} |")
+    out.with_suffix(".md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    print("\n".join(L))
+
+
+if __name__ == "__main__":
+    main()
