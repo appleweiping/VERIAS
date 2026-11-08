@@ -1494,7 +1494,8 @@ def label_style(inst: Inst):
         return side + "verticalLabelPosition=middle;verticalAlign=top;spacing=4;", (0, ny - 4)
     if nm.startswith(("nmos", "pmos", "npn", "pnp")):
         side = "labelPosition=left;align=right;" if inst.flipH else "labelPosition=right;align=left;"
-        dy = 20 + (LABEL_DY_4T if nm in MOS_4T else 0)
+        # the text block starts at y+22 (_multiline_box): draw.io adds `spacing` above a top-aligned label
+        dy = 22 - TEXT_GAP + (LABEL_DY_4T if nm in MOS_4T else 0)
         return side + f"verticalLabelPosition=middle;verticalAlign=top;spacing={TEXT_GAP};", (0, dy + float(inst.attrs.get("n2s_label_dy", 0)))
     if nm.startswith("sub_") and nm in CELL_NAMES_SIDE:          # outer top corner, see _multiline_box
         side = "labelPosition=left;align=right;" if inst.flipH else "labelPosition=right;align=left;"
