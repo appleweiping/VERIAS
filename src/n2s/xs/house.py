@@ -32,6 +32,7 @@ from ..eda.xschem import (XSCHEM_HEADER, _attr_name, _desired_params, _model_tex
                           _value_text, SYMBOL_TYPE)
 from .. import railspec
 from ..symbols import LIB
+from .read import CHAR_W
 
 TEXT_SIZE = 0.24          # device text lines (xschem text scale; ~12 px like the engine's DEVICE_FONT_PX)
 NAME_SIZE = 0.26
@@ -282,41 +283,119 @@ def CELL_TEXT_XY(sym):
     return cell_text_xy(sym)
 
 
+# DejaVu Sans advance widths (em) of the characters pin names use (xschem's and the PNG renderer's font); any other
+# character counts as a wide capital. The 0.6-em estimate under-counted capitals ('VBIASN1' is 41.9 units at 0.2).
+_ADV = dict(zip("abcdefghijklmnopqrstuvwxyz",
+                (.613, .635, .550, .635, .615, .352, .635, .634, .278, .278, .579, .278, .974, .634, .612, .635, .635,
+                 .411, .521, .392, .634, .592, .818, .592, .592, .525)))
+_ADV.update(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+                (.684, .686, .698, .770, .632, .575, .775, .752, .295, .295, .656, .557, .863, .748, .787, .603, .787,
+                 .695, .635, .611, .732, .684, .989, .685, .611, .685)))
+_ADV.update({**dict.fromkeys("0123456789", .636), " ": .318, "_": .5, "-": .361, ".": .318, ",": .318, ":": .337,
+             "/": .337, "(": .39, ")": .39, "[": .39, "]": .39, "<": .838, ">": .838, "+": .838, "=": .838})
+PIN_NAME_MIN = 0.14         # a crowded pin name shrinks to fit its room, never below this
+PIN_GAP_EDGE = 2.0          # white between two names on one slanted edge (each also steps along the edge) ...
+PIN_GAP_ROW = 3.0           # ... and between a left and a right name on one row of a box cell (one baseline)
+
+
+def _name_w(s: str, size: float) -> float:
+    """Width of a text in schematic units at xschem text scale `size` (advance widths: not less than the ink)."""
+    return sum(_ADV.get(ch, 0.79) for ch in s) * size * 48
+
+
 def _pin_name_lines(sym, pins) -> list:
     """Round 6b (dev audit: cell pin names at 0.16 printed ON the pin stubs, 'vbiasn' running into 'vbiasnd',
     'inn-' into its +/- mark): readable pin names (0.2) inside the body, 3 units clear of the outline and the leads,
     centred on their pin; on an amplifier / inverter triangle the inputs that carry a +/- mark and a single output at
-    the tip get no name (the mark and the tip identify them, as on a designer's op-amp symbol)."""
-    F = PIN_NAME_SIZE * 48
-    CW, LH = 0.6 * F, 1.2 * F
+    the tip get no name (the mark and the tip identify them, as on a designer's op-amp symbol).
+    Round-6b review: (1) positions are written at 0.1 and rounded AWAY from the line a name clears (a name above its
+    lead at py - 14.52 was written at py - 14.5, 2.98 from the line), the clearance under a slanted edge is measured
+    perpendicular to it; (2) names on a triangle's slanted edges are placed left to right: right of their lead, else
+    left of it when that room is free, else shrunk to the room before the next name (not below PIN_NAME_MIN), so a
+    name never runs into the next one ('VBIASN1VBIASN2'); a left and a right name sharing a row of a box cell shrink
+    together when they would meet ('set_inq_out'). Widths are DejaVu advances (_name_w), not a 0.6-em guess."""
+    import math
     shape = getattr(sym, "shape", "box")
     signs = {round(d[1]) for k, d in sym.prims if k == "text" and len(d) > 2 and d[2] in ("+", "-", "\u2212")}
     outs_tip = [r for r in sym.pins if sym.pins[r][0] >= sym.w]
     h, w = sym.h, sym.w
     lx, tipx, cy = 10, w - 10, h / 2
+    tri = shape in ("amp", "inv")
+    slope = cy / max(1e-6, tipx - lx)
+    clear = 3 * math.hypot(1.0, slope)            # 3 units perpendicular to a slanted edge
 
     def edge_top(x):                              # the triangle's upper edge at x (y grows downwards)
-        return (x - lx) * cy / max(1e-6, tipx - lx)
-    out = []
+        return (x - lx) * slope
+
+    def lh(sz):
+        return 1.2 * sz * 48
+
+    def below(v):                                 # the name's box starts below a line: round down the page
+        return math.ceil(v * 10 - 1e-9) / 10
+
+    def above(v):                                 # the name's box ends above a line: round up the page
+        return math.floor(v * 10 + 1e-9) / 10
+    shown = {pr: str((getattr(sym, "pin_labels", None) or {}).get(pr, pr)) for pr in pins}
+    place = {}                                    # pin -> (x, y, align, size)
+    rows = {}                                     # box cell: row y -> {'L': pin, 'R': pin}
+    edges = {True: [], False: []}                 # triangle: top / bottom edge pins
     for pr in pins:
         px, py = sym.pins[pr]
-        shown = str((getattr(sym, "pin_labels", None) or {}).get(pr, pr))
-        tw = len(shown) * CW
-        tri = shape in ("amp", "inv")
+        sz = PIN_NAME_SIZE
+        tw, L = _name_w(shown[pr], sz), lh(sz)
         if tri and ((px <= 0 and round(py) in signs) or (px >= w and len(outs_tip) == 1)):
             continue
         if px <= 0:
-            x, y, al = lx + 3, py - LH / 2, 0
+            place[pr] = (lx + 3, round(py - L / 2, 1), 0, sz)
+            rows.setdefault(py, {})["L"] = pr
         elif px >= w:
             if tri:                                   # beside the lead's outer end, away from the body axis
-                x, y, al = w, (py + 3) if py > cy else (py - 3 - LH), 1
+                place[pr] = (w, below(py + 3) if py > cy else above(py - 3 - L), 1, sz)
             else:
-                x, y, al = w - 10 - 3, py - LH / 2, 1
-        elif py <= 0:                                 # top pin
-            x, y, al = (px + 3, edge_top(px + 3 + tw) + 3, 0) if tri else (px - tw / 2, 10 + 3, 0)
-        else:                                         # bottom pin
-            x, y, al = (px + 3, h - edge_top(px + 3 + tw) - 3 - LH, 0) if tri else (px - tw / 2, h - 10 - 3 - LH, 0)
-        out.append(f"T {{{shown}}} {_n(round(x, 1))} {_n(round(y, 1))} 0 {al} {PIN_NAME_SIZE} {PIN_NAME_SIZE} {{}}")
+                place[pr] = (w - 10 - 3, round(py - L / 2, 1), 1, sz)
+                rows.setdefault(py, {})["R"] = pr
+        elif tri:
+            edges[py <= 0].append((px, pr))
+        elif py <= 0:                                 # top pin of a box
+            place[pr] = (round(px - tw / 2, 1), below(10 + 3), 0, sz)
+        else:                                         # bottom pin of a box
+            place[pr] = (round(px - tw / 2, 1), above(h - 10 - 3 - L), 0, sz)
+    for top, edge in edges.items():
+        edge.sort()
+        bound = lx + 3                                # where a name left of its lead may start
+        for k, (px, pr) in enumerate(edge):
+            sz = PIN_NAME_SIZE
+            tw = _name_w(shown[pr], sz)
+            room = (edge[k + 1][0] - px - PIN_GAP_EDGE) if k + 1 < len(edge) else math.inf
+            if tw <= room:
+                x, al = px + 3, 0
+            elif px - 3 - tw >= bound:
+                x, al = px - 3, 1
+            else:
+                sz = max(PIN_NAME_MIN, math.floor(PIN_NAME_SIZE * room / tw * 1000) / 1000)
+                tw = _name_w(shown[pr], sz)
+                x, al = px + 3, 0
+            # the edge is cleared at the far end of the name as wide as any reader takes it (the checker's
+            # CHAR_W box is wider than the ink for narrow letters: 'vbiasn')
+            right = px - 3 if al else px + 3 + max(tw, len(shown[pr]) * CHAR_W * sz * 48)
+            y = below(edge_top(right) + clear) if top else above(h - edge_top(right) - clear - lh(sz))
+            place[pr] = (x, y, al, sz)
+            bound = (px + 3 + tw + PIN_GAP_EDGE) if al == 0 else (px + 3)
+    for row in rows.values():                     # box cell: a left and a right name on one row must not meet
+        if "L" in row and "R" in row:
+            a, b = row["L"], row["R"]
+            ta, tb = _name_w(shown[a], PIN_NAME_SIZE), _name_w(shown[b], PIN_NAME_SIZE)
+            room = (w - 13) - (lx + 3) - PIN_GAP_ROW
+            if ta + tb > room:
+                sz = max(PIN_NAME_MIN, math.floor(PIN_NAME_SIZE * room / (ta + tb) * 1000) / 1000)
+                for pr in (a, b):
+                    x, _y, al, _s = place[pr]
+                    place[pr] = (x, round(sym.pins[pr][1] - lh(sz) / 2, 1), al, sz)
+    out = []
+    for pr in pins:
+        if pr in place:
+            x, y, al, sz = place[pr]
+            out.append(f"T {{{shown[pr]}}} {_n(round(x, 1))} {_n(y)} 0 {al} {_n(sz)} {_n(sz)} {{}}")
     return out
 
 
@@ -692,15 +771,18 @@ class HouseWriter:
         legend = [i for i in self.sch.insts.values() if i.role == "legend"]
         shown = {xi.ref for xi in self.doc.insts if xi.role == "note"}
         lg = next((i for i in legend if i.id in shown), None)
+        # round-6b review: the engine stacks the alias cells (the drawn bulk default 'nmos bulk = vss') under the
+        # legend; the code blocks clear that whole shown text stack, not only the legend
+        stack = [i for i in self.sch.insts.values() if i.role in ("legend", "alias") and i.id in shown]
         blocks = [(nm_, ls) for nm_, ls in (("n2s_cards", card), ("n2s_testbench", tb)) if ls]
         side = False
         if lg is not None:
-            bx = lg.x + lg.sym.w + 40
+            bx = max(i.x + i.sym.w for i in stack) + 40
             need = sum(CODE_CHAR_W * max(len(t) for t in ls) + 40 for _, ls in blocks)
             if bx + need <= max(x1, lg.x + lg.sym.w):
                 x, y, side = bx, lg.y, True
             else:
-                x, y = x0, lg.y + lg.sym.h + 20
+                x, y = x0, max(i.y + i.sym.h for i in stack) + 20
         else:
             x, y = x0, y1 + 30
         for nm_, ls in blocks:

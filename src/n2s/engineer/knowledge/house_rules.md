@@ -68,7 +68,8 @@ No test-set drawing was used to write them.
   pairs of the two halves.
 - R3.2 All pairs of one differential core are symmetric about **one** vertical axis:
   - use columns symmetric about a center column;
-  - put single devices of the core (tail, common-mode device) on the center column.
+  - put single devices of the core (tail, common-mode device) on the center column (checked; parallel copies of one
+    device, e.g. two tails, may stand mirrored about it).
   - Exception: a fully differential circuit whose two halves are drawn one above the other (switched-capacitor
     filters: the + half above, the − half below the amplifier) mirrors them about **one horizontal axis** through
     the amplifier: each device of the upper half has its partner in the same column, at the mirrored row, drawn
@@ -101,7 +102,8 @@ No test-set drawing was used to write them.
 
 ## R6 Wires versus labels
 
-- R6.1 Clock nets (clk, phi1, phi2, en) are drawn as name labels at each gate they drive.
+- R6.1 Clock nets (clk, phi1, phi2, en, and any net that drives only gates of devices drawn as switches, e.g. VCLK1)
+  are drawn as name labels at each gate they drive.
 - R6.2 A bias net shared by the devices of one block is a wire (a short gate bar on the axis, the diode-to-mirror
   wire). Only its connection to ANOTHER block may be a label. The engine wires the pins of a labelled net that sit on
   one device or in neighbouring slots and puts ONE label on each wired piece. A mirror / bias line (a net with a
@@ -131,9 +133,9 @@ No test-set drawing was used to write them.
   - Routing findings (checked; each named, each adds to the house score): every crossing names its two nets (the
     cross-coupled X of R3.4 is marked expected); a jog (a run of 30 or less between two bends: a U or Z bump); two
     junction dots of one net 20 or less apart on one wire (they read as one blob); a crossing within 20 of a junction
-    dot or 10 of a bend (it reads as a connection); a wire above the highest supply symbol or below the lowest ground
-    symbol (a loop around the drawing); a wire much longer than its pins need (detour); the port terminals of mirror
-    nets (voutn / voutp) at different heights.
+    dot or 10 of a bend (it reads as a connection); a wire above every supply symbol and device body or below every
+    ground symbol and device body (a loop around the drawing); a wire much longer than its pins need (detour); the
+    port terminals of mirror nets (voutn / voutp) at different heights.
   - A drafter's fixes: put a port level with the lead it joins (the engine does this); give a gate bar room or face
     the gates toward each other instead of wrapping the bar around devices that face one way; draw a far-travelling
     bias line as labels (R6.2) rather than over the supply symbols. Two crossings of a latch X are better than one

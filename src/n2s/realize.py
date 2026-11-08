@@ -1772,15 +1772,16 @@ def _label_pieces(ts, net, pl, port_classes, c=None):
     """Round 6b: partition a labelled net's pin terminals into LOCAL pieces (union-find): pins of one device, devices
     in neighbouring occupied slots (Chebyshev 1 in occupied-column / occupied-row ranks), a current-branch node in one
     column with no device between, or one row with nothing between and at most one empty column. Clock nets (by name
-    or role, or nets that only drive switch gates) keep one piece per pin (house rule R6.1)."""
+    or role, or nets that only drive switch gates: recognize.clock_like, the predicate the house checker uses too)
+    keep one piece per pin (house rule R6.1)."""
+    from .recognize import clock_like
+
     def dev(t):
         o = t.owner
         return o[1][4:] if o and o[0] == "pin" and str(o[1]).startswith("dev_") else None
     by = {d.name: d for d in (c.devices if c is not None else [])}
-    gates_only_sw = bool(ts) and all(
-        dev(t) in SYMBOL_OVERRIDE and str(SYMBOL_OVERRIDE.get(dev(t), "")).startswith("switch")
-        and by.get(dev(t)) is not None and by[dev(t)].pins.get("g") == net for t in ts)
-    if (port_classes or {}).get(net) == "clk" or classify_port(net) == "clk" or gates_only_sw:
+    switches = {d for d, v in SYMBOL_OVERRIDE.items() if str(v).startswith("switch")}
+    if clock_like(net, c, port_classes, switches, on=[dev(t) for t in ts]):
         return [[t] for t in ts]
     if pl is None or not getattr(pl, "col", None):
         return [[t] for t in ts]
