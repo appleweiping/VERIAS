@@ -9,7 +9,8 @@
    numerically, expressions textually); declared ports are pins of the drawn cell bound to the same nets; the drawing
    has no device the source lacks and no net that joins two source nets.
 3. Netgen LVS (independent tool): the xschem netlist vs the ORIGINAL deck when Netgen can read it (SPICE), else vs the
-   normalized LVS export of the parsed source; the reference used is reported.
+   normalized LVS export of the parsed source; the reference used is reported. A mismatch against a readable original
+   deck is a failure (the normalized export is then compared too, for diagnosis only).
 `ok` = name-bound exact AND Netgen MATCH (or Netgen unavailable, reported).
 """
 from __future__ import annotations
@@ -242,13 +243,14 @@ def netgen_check(xs_text: str, c_src, deck_path, workdir, cell: str = "cell") ->
         reference = "normalized export of the parsed source"
     r = lvs(ref, top, xs, cell_x, setup=setup_file("bound"), prefix=wd / "report")
     if r.get("verdict") not in ("MATCH",) and reference == "original deck":
-        # e.g. hierarchical decks Netgen flattens differently: also report the normalized reference
+        # diagnosis only: the normalized export of the parsed source shares the parser's view of the deck, so it
+        # cannot overrule the original deck (a dropped model token would pass it); the verdict stays the original's
         ref2 = wd / "norm.spice"
         ports = [getattr(p, "name", p) for p in (getattr(getattr(c_src, "interface", None), "ports", None) or [])]
         ref2.write_text(write_lvs_spice(c_src, cell_x, ports or None), encoding="utf-8")
         r2 = lvs(ref2, cell_x, xs, cell_x, setup=setup_file("bound"), prefix=wd / "report_norm")
-        return {"verdict": _expr_only(r2), "reference": "normalized export (original deck: "
-                f"{_expr_only(r)})", "report": r2.get("report")}
+        return {"verdict": _expr_only(r), "reference": "original deck", "normalized_export": _expr_only(r2),
+                "report": r.get("report"), "report_norm": r2.get("report")}
     return {"verdict": _expr_only(r), "reference": reference, "report": r.get("report")}
 
 

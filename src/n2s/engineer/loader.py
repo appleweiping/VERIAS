@@ -26,23 +26,35 @@ def load_deck(path, cid: str | None = None, top: str | None = None) -> dict:
             "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "blackboxes": bbs}
 
 
-def _keep_bare_models(c, text: str):
+def _keep_bare_models(c, text: str, cell: str | None = None):
     """The canonical form drops a model token that only restates the device kind ('C1 a b cap', 'M0 d g s b nmos4',
     'Q0 c b e 0 npn'): it adds no meaning, but a drawing must netlist the same text as the input (Netgen compares
-    device classes by that word). The source token is kept as the attribute `bare_model`."""
+    device classes by that word). The source token is kept as the attribute `bare_model`.
+    Tokens are read per definition block (`.subckt NAME` ... `.ends`, top level = None): with `cell` (one cell of a
+    hierarchical design, n2s.engineer.design) the device is looked up in that block only; otherwise a device name that
+    occurs in several blocks is used only if every block writes the same tokens."""
     import re
     joined = re.sub(r"\n\+\s*", " ", text)
-    toks = {}
+    toks = {}                                   # local device name -> {block: positional tokens}
+    block = None
     for ln in joined.splitlines():
         t = ln.split()
-        if not t or not re.match(r"^[RrCcLlMmQqDd]", t[0]):
+        if not t:
+            continue
+        if t[0].lower() == ".subckt" and len(t) > 1:
+            block = t[1].lower()
+            continue
+        if t[0].lower() == ".ends":
+            block = None
+            continue
+        if not re.match(r"^[RrCcLlMmQqDd]", t[0]):
             continue
         pos = []
         for x in t[1:]:
             if "=" in x:
                 break
             pos.append(x)
-        toks[t[0].lower()] = pos
+        toks.setdefault(t[0].lower(), {})[block] = pos
     for d in c.devices:
         if d.kind not in ("res", "cap", "ind", "nmos", "pmos", "npn", "pnp", "diode"):
             continue
@@ -50,7 +62,12 @@ def _keep_bare_models(c, text: str):
             continue
         if model_name(d):
             continue
-        pos = toks.get(d.name.split("/")[-1].lower())
+        by_block = toks.get(d.name.split("/")[-1].lower()) or {}
+        if cell is not None:
+            pos = by_block.get(cell.lower())
+        else:
+            cands = {tuple(v[len(d.pins):len(d.pins) + 1]) for v in by_block.values()}
+            pos = next(iter(by_block.values())) if len(cands) == 1 else None
         if pos and len(pos) > len(d.pins):
             d.bare_model = pos[len(d.pins)]
 

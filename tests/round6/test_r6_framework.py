@@ -158,3 +158,44 @@ def test_pdk_passive_model_is_drawn(tmp_path):
     v = s.from_draft(d, "plan", plan=p)
     assert v.electrical_ok, v.lvs["name_bound"]["issues"]
     s.close()
+
+
+HIER_DECK = """.subckt INVERTER A Q VDD VSS
+M0 Q A VDD VDD pmos4
+M1 Q A VSS VSS nmos4
+.ends INVERTER
+.subckt hiertok VDD VSS VIN VOUT
+XI0 VIN n1 VDD VSS INVERTER
+XI1 n1 VOUT VDD VSS INVERTER
+C0 VOUT VSS capacitor
+.ends hiertok
+"""
+
+
+@pytest.mark.skipif(not HAS_XSCHEM, reason="xschem not installed")
+def test_hierarchical_cells_keep_source_model_tokens(tmp_path):
+    """Found on the test split (ag_393): cells of a hierarchical design are drawn from the hierarchy view, which lost
+    the bare source tokens ('nmos4', 'capacitor'); Netgen against the original deck then mismatched."""
+    from n2s.engineer.design import run_design
+    deck = tmp_path / "hiertok.sp"
+    deck.write_text(HIER_DECK, encoding="utf-8")
+    r = run_design(deck, tmp_path / "out", "rules", log=lambda *a: None)
+    assert r["electrical_ok"], r["cell_records"]
+    for cell, cr in r["cell_records"].items():
+        assert "Netgen MATCH vs original deck" in str(cr["lvs"]), (cell, cr["lvs"])
+    net = (tmp_path / "out/cells/INVERTER/final/xschem_netlist.spice").read_text()
+    assert "nmos4" in net and "pmos4" in net
+
+
+def test_netgen_mismatch_against_the_original_deck_is_not_overruled(tmp_path):
+    """The normalized export shares the parser's view of the deck (a dropped token passes it): diagnosis only."""
+    from n2s.engineer.loader import load_deck
+    from n2s.xs.verify import netgen_check
+    deck = tmp_path / "inv.sp"
+    deck.write_text(".subckt inv a q vdd vss\nM0 q a vdd vdd pmos4\nM1 q a vss vss nmos4\n.ends inv\n")
+    c = load_deck(deck)["circuit"]
+    drawn = ".subckt inv a q vdd vss\nM0 q a vdd vdd pmos\nM1 q a vss vss nmos\n.ends\n"
+    r = netgen_check(drawn, c, deck, tmp_path, cell="inv")
+    if r["verdict"] in ("UNAVAILABLE", "SKIPPED"):
+        pytest.skip("netgen not available")
+    assert r["verdict"] != "MATCH" and r["reference"] == "original deck"

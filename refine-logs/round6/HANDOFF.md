@@ -106,3 +106,14 @@ python scripts/r6_make_ppt.py --before runs/r6_main:rules --after runs/r6_main:p
   (scripts/r6_reselect.py; same loop, prompts and replay cache, so a separate run rebuilds identical versions and
   only the delivered one differs). r6_final.sh step 3 now calls it; the chain was restarted (resumable) and the
   frozen dev-split run (runs/r6_dev_final: rules, elk, plan_loop) is queued after it.
+- 2026-11-08 (test run, second by-cause fix): the re-run of ag_393 (rules) failed Netgen. Cause: cells of a
+  hierarchical design are drawn from the hierarchy view, whose devices never received the bare source tokens the
+  flat loader keeps ('nmos4', 'pmos4', 'capacitor', 'resistor' in AnalogGenie decks), so xschem wrote `nmos` / no
+  model. Child cells had still passed because a Netgen MISMATCH against the original deck fell back to our own
+  normalized export, which drops the same token. Fixes: tokens are read per definition block and attached to each
+  cell view (`_keep_bare_models(view, text, cell=...)`); a mismatch against a readable original deck is now a
+  failure (normalized export kept as a diagnostic field). Before the fix, 4 of 108 delivered cell drawings relied
+  on the fallback (all ag_393 / ag_395 child cells); every other one matched the original deck. Drawn output
+  changes only for the 6 AnalogGenie hierarchical test pairs (ag_393, ag_395, ag_602, ag_1044, ag_400, ag_1052),
+  whose jobs were deleted and re-run in every arm. Tests: `test_hierarchical_cells_keep_source_model_tokens`,
+  `test_netgen_mismatch_against_the_original_deck_is_not_overruled` (fail before, pass now).
