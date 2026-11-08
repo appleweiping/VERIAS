@@ -460,3 +460,23 @@ def test_hierarchical_ground_ports_keep_their_spelling(tmp_path):
     assert r["electrical_ok"], r["cell_records"]
     for cell, cr in r["cell_records"].items():
         assert "Netgen MATCH vs original deck" in str(cr["lvs"]), (cell, cr["lvs"])
+
+
+def test_ambiguous_drain_source_swaps_are_resolved_consistently(tmp_path):
+    """Found in the final run (ag_400 transmission gate): parallel NMOS/PMOS between the same two nets, both drawn with
+    drain and source swapped, failed the name-bound check (ambiguous devices were all bound 'straight' at once)."""
+    from n2s.eda.xschem import parse_xschem_netlist
+    from n2s.engineer.loader import load_deck
+    from n2s.xs.verify import _attach_drawn_tokens, compare
+    deck = tmp_path / "tg.sp"
+    deck.write_text(".subckt tg A B C CB VDD VSS\nM1 A C B VSS nmos4\nM13 A CB B VDD pmos4\n.ends tg\n")
+    c = load_deck(deck)["circuit"]
+
+    def cmp(text):
+        cx = parse_xschem_netlist(text, None)
+        _attach_drawn_tokens(cx, text, c, None)
+        return compare(c, cx)
+    swapped = ".subckt tg A B C CB VDD VSS\nM1 A C B VSS nmos4\nM13 B CB A VDD pmos4\n.ends\n"
+    assert cmp(swapped)["ok"], cmp(swapped)
+    wrong = ".subckt tg A B C CB VDD VSS\nM1 A C B VSS nmos4\nM13 A CB C VDD pmos4\n.ends\n"
+    assert not cmp(wrong)["ok"]

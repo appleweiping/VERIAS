@@ -124,22 +124,64 @@ def compare(c_src, c_x, name_map=None) -> dict:
                 issues.append(f"{d.name}: extra parameter {k}={px[k]} in the drawing")
             elif k == "m" and k not in ps and not _same(px[k], 1):
                 issues.append(f"{d.name}: extra m={px[k]}")
-    for _ in range(4):
-        rest = []
+    # permutable pins (MOS d/s, R/C/L ends): find ONE orientation per device that is consistent with the injective
+    # net mapping. Forced orientations are propagated; when only ambiguous devices remain (e.g. the parallel NMOS /
+    # PMOS of a transmission gate), branch on one and propagate again (backtracking). Binding all ambiguous devices
+    # 'straight' at once could contradict itself and fail an exact drawing (integrity: ag_400 transmission gate).
+    def _pairs(item, orient):
+        d, x, (a, b) = item
+        sa, sb, xa, xb = d.pins[a].lower(), d.pins[b].lower(), x.pins[a].lower(), x.pins[b].lower()
+        return ((sa, xa), (sb, xb)) if orient == 0 else ((sa, xb), (sb, xa))
+
+    def _ok(f, g, prs):
+        f2, g2 = dict(f), dict(g)
+        for s_, x_ in prs:
+            if f2.get(s_, x_) != x_ or g2.get(x_, s_) != s_:
+                return None
+            f2[s_], g2[x_] = x_, s_
+        return f2, g2
+
+    budget = [20000]
+
+    def _solve(items, f, g):
+        while True:
+            rest, progressed = [], False
+            for it in items:
+                o0, o1 = _ok(f, g, _pairs(it, 0)), _ok(f, g, _pairs(it, 1))
+                if o0 is None and o1 is None:
+                    return None
+                if o0 is not None and o1 is not None:
+                    rest.append(it)
+                    continue
+                f, g = o0 if o0 is not None else o1
+                progressed = True
+            items = rest
+            if not items:
+                return f, g
+            if not progressed:
+                break
+        budget[0] -= 1
+        if budget[0] < 0:
+            return None
+        for orient in (0, 1):
+            o = _ok(f, g, _pairs(items[0], orient))
+            r = _solve(items[1:], *o) if o is not None else None
+            if r is not None:
+                return r
+        return None
+    sol = _solve(list(deferred), dict(fwd), dict(bwd))
+    if sol is not None:
+        fwd.clear(), fwd.update(sol[0]), bwd.clear(), bwd.update(sol[1])
+    else:                                   # no consistent orientation exists: report as before
         for d, x, (a, b) in deferred:
             sa, sb, xa, xb = d.pins[a], d.pins[b], x.pins[a], x.pins[b]
             st, sw = can(sa, xa) and can(sb, xb), can(sa, xb) and can(sb, xa)
-            if st and not sw:
+            if st:
                 bind(sa, xa, d.name), bind(sb, xb, d.name)
-            elif sw and not st:
+            elif sw:
                 bind(sa, xb, d.name), bind(sb, xa, d.name)
-            elif st and sw:
-                rest.append((d, x, (a, b)))
             else:
                 issues.append(f"{d.name}: {a}/{b} nets {sa},{sb} drawn as {xa},{xb}")
-        deferred = rest
-    for d, x, (a, b) in deferred:
-        bind(d.pins[a], x.pins[a], d.name), bind(d.pins[b], x.pins[b], d.name)
     names = {nm.inst.get(d.name, N.emit_name(d, "xschem")).lower() for d in c_src.devices} | \
             {d.name.lower() for d in c_src.devices}
     extra = sorted(k for k in xs if k not in names)

@@ -243,3 +243,10 @@ python scripts/r6_make_ppt.py --before runs/r6_main:rules --after runs/r6_main:p
   compaction, local input labels instead of long edge wires, text-collision avoidance for gate labels and port
   text, bulk ties kept off gate height, supply ports out of the signal-port side. Not changed in this round
   (test drawings must not tune readability).
+- 2026-11-08 (final run, verification): a transmission gate (parallel NMOS/PMOS between the same two nets) drawn
+  with drain and source swapped on both devices failed the name-bound check although Netgen matched: devices whose
+  d/s orientation was still ambiguous were all bound 'straight' at once and contradicted each other. Now: forced
+  orientations are propagated and ambiguous ones resolved by backtracking. Replay over 1919 saved versions: no
+  previously exact version changes. Affected jobs (some version falsely failing, so the loop saw a false 'FAIL'):
+  ag_400 plan_loop (+ derived arms), plan_loop_noimg, review; ag_393 review; cdb_pm_sc_dc_dc_converter_3_1 review -
+  re-run. Test: `test_ambiguous_drain_source_swaps_are_resolved_consistently` (fails on the previous code).
