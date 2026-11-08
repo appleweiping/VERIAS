@@ -47,7 +47,8 @@ def main(argv=None):
     a.add_argument("--cid"); a.add_argument("--draft", action="store_true")
     a = sub.add_parser("cells"); a.add_argument("dir")
     for name in ("plan", "ops", "edit"):
-        a = sub.add_parser(name); a.add_argument("dir"); a.add_argument("file"); a.add_argument("--tag", default=name)
+        a = sub.add_parser(name); a.add_argument("dir"); a.add_argument("file")
+        a.add_argument("--tag", default=None if name != "edit" else "edit")
         a.add_argument("--base", type=int); a.add_argument("--cell")
     a = sub.add_parser("show"); a.add_argument("dir"); a.add_argument("n", nargs="?", type=int); a.add_argument("--cell")
     a = sub.add_parser("status"); a.add_argument("dir"); a.add_argument("--cell")

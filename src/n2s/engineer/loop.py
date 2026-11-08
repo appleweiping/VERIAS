@@ -356,16 +356,24 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
                 if not cur.png.exists():
                     good = [x for x in s.versions if x.png.exists()]
                     if not good:
-                        break
-                    note = (f"\n\n## Note\nYour last drawing ({cur.tag}) could not be built: "
-                            f"{(cur.error or 'build failed')[:800]}. The drawing shown is the last one that was built "
-                            f"(v{good[-1].idx}).")
-                    cur, obj = good[-1], good_obj
+                        # round 6b (fairness): nothing built yet - the model still sees why and may fix its drawing,
+                        # as our own loop sees a failed build (round 6 stopped here; it then also dropped unknown
+                        # symbols silently, so this case rarely arose)
+                        if obj is None:
+                            break
+                        note = (f"\n\n## Note\nYour drawing ({cur.tag}) could not be built: "
+                                f"{(cur.error or 'build failed')[:800]}. There is no picture yet.")
+                    else:
+                        note = (f"\n\n## Note\nYour last drawing ({cur.tag}) could not be built: "
+                                f"{(cur.error or 'build failed')[:800]}. The drawing shown is the last one that was "
+                                f"built (v{good[-1].idx}).")
+                        cur, obj = good[-1], good_obj
                 issues = "; ".join(((cur.lvs or {}).get("name_bound") or {}).get("issues", [])[:15])
                 ref = (("## Circuit (for reference)\n" + s.brief_text) if a.brief else
                        ("## Input netlist (for reference)\n```\n" + s.netlist_text.strip() + "\n```")) if k == 1 else ""
-                txt = (f"# Review round {k} of {a.rounds}: cell `{s.cid}`\n\n{ref}\n\nThe image is your drawing as "
-                       f"saved by xschem.{note}\n\n## Electrical check\n{cur.lvs.get('summary', cur.error)}\n{issues}"
+                shown = "The image is your drawing as saved by xschem." if cur.png.exists() else ""
+                txt = (f"# Review round {k} of {a.rounds}: cell `{s.cid}`\n\n{ref}\n\n{shown}{note}\n\n"
+                       f"## Electrical check\n{(cur.lvs or {}).get('summary', cur.error)}\n{issues}"
                        + (f"\n\n## House-rule checks\n{findings_text(cur.review) if cur.review else ''}" if a.rules
                           else "") +
                        f"\n\n## Your current drawing (JSON)\n```json\n{json.dumps(obj)[:60000]}\n```\nFix every "

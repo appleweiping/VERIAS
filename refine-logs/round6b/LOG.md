@@ -94,3 +94,17 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
   (server "n2s"). SKILL.md is generated from the prompt texts (`python -m n2s.engineer skill --write`; a test keeps
   it in sync). Budget counts drawing actions (first plan + 3 rounds) for agent drivers; CLI/fixed loop unbudgeted
   (the loop counts its rounds).
+- Parallel work merged (worktree agents): (A) native tool calling in the model layer (ToolSpec/ToolCall/ToolResult;
+  Anthropic tool_use/tool_result with images; OpenAI-compatible function tools with tool messages and images in a
+  following user turn; ScriptedClient tool replies; cache/ledger carry tool calls; plain-request fingerprints
+  unchanged, pinned by a test; ClaudeCodeClient.run_agent = headless `claude -p` with an MCP config and only the
+  allowed tools). (B) fair direct baseline: per-circuit symbol library (cells, black boxes, npn4/pnp4, switches)
+  and explicit DirectDrawingError instead of silent drops; plus (here) the direct loop now shows the model why a
+  first drawing did not build and lets it fix it.
+- Agent drivers (`engineer/agent.py`): run_api_agent (tool loop over the workbench; only the latest picture is
+  sent), cell_runner for run_design (API agent per cell), run_claude_code_job (Claude Code headless over the MCP
+  server for a whole job). Workbench default tags = the fixed loop's round tags. Parity test: the fixed loop and the
+  API agent, given the same plan and operations, produce identical versions (sha256), plans, scores, selection and
+  delivered file. CLI `run --driver agent`.
+- Provenance: every session.json carries code_version (git HEAD + hash of uncommitted src/probe changes); the
+  runner draws plan_loop first per pair; r6b_metrics warns on mixed code versions.

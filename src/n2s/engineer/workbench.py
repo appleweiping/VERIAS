@@ -65,7 +65,10 @@ class Workbench:
         self.budget = budget or Budget()
         self.rules, self.image, self.tcl = rules, image, tcl
         self.calls = 0
-        self.actions = 0
+        # drawing actions already taken (a session re-opened by the command line continues its count)
+        import re as _re
+        self.actions = sum(1 for v in session.versions
+                           if _re.fullmatch(r"(plan|rev\d+|ops\d+|fix\d+|edit\d*)", v.tag or ""))
         self.finalized = None
         self.log_path = Path(session.out) / "tools.jsonl"
         self.tools = {}
@@ -218,18 +221,23 @@ class Workbench:
         self.s._save_version_json(cur)
         return cur
 
-    def _draw_plan(self, plan, tag: str = "plan"):
+    def _auto_tag(self, kind: str) -> str:
+        """Version tags of every driver: the first drawing action 'plan', then '<kind><n>' for the n-th change - the
+        fixed loop's round-n tags (rev<n>, ops<n>)."""
+        return "plan" if self.actions == 0 and kind == "rev" else f"{kind}{self.actions}"
+
+    def _draw_plan(self, plan, tag: str | None = None):
         try:
-            v = self.draw_plan(plan, tag=tag)
+            v = self.draw_plan(plan, tag=tag or self._auto_tag("rev"))
         except BudgetExceeded:
             raise
         except Exception as e:  # noqa: BLE001 - a bad plan is reported to the caller, never a crashed session
             return ToolOutput(f"the plan could not be drawn: {type(e).__name__}: {e}", is_error=True)
         return self.version_output(v)
 
-    def _apply_ops(self, ops, base=None, tag: str = "ops"):
+    def _apply_ops(self, ops, base=None, tag: str | None = None):
         try:
-            v = self.apply_ops(ops, base=base, tag=tag)
+            v = self.apply_ops(ops, base=base, tag=tag or self._auto_tag("ops"))
         except BudgetExceeded:
             raise
         except Exception as e:  # noqa: BLE001

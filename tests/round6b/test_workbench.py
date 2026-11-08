@@ -79,7 +79,7 @@ def test_workbench_tools_draw_edit_and_deliver(eng, plan_dict, tmp_path):
                                         {"op": "move", "device": "no_such_device", "col": 0, "row": 0}]})
     assert not out.is_error, out.text
     tags = [v.tag for v in s.versions]
-    assert tags == ["plan", "ops", "ops_edit"]
+    assert tags == ["plan", "ops1", "ops1_edit"]
     assert all(v.electrical_ok for v in s.versions)
     assert "could not be applied" in out.text and "no_such_device" in out.text
     # a drawing operation alone edits the saved file; the label anchor never moves

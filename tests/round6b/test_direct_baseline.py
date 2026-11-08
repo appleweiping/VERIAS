@@ -238,3 +238,23 @@ def test_hierarchical_design_through_the_direct_arm(tmp_path):
     assert r["electrical_ok"], r["cell_records"]
     for cell, cr in r["cell_records"].items():
         assert "Netgen MATCH vs original deck" in str(cr["lvs"]), (cell, cr["lvs"])
+
+
+@pytest.mark.skipif(not HAS_XSCHEM, reason="xschem not installed")
+def test_direct_loop_sees_why_its_first_drawing_did_not_build(tmp_path):
+    """Fairness (round 6b): a first direct drawing that cannot be built is shown to the model with the build error
+    (no picture yet), and its corrected drawing is built - as our own loop sees a failed build."""
+    from n2s.baselines.llm_direct import direct_library
+    from n2s.engineer.loop import run
+    from n2s.model import ScriptedClient
+    eng = _engine(BJT4)
+    good = _direct_json(eng.rules_draft(budget=SMALL).sch, direct_library(eng.c))
+    bad = json.loads(json.dumps(good))
+    bad["components"][0]["symbol"] = "no_such_symbol"
+    client = ScriptedClient(replies=[json.dumps({"understanding": {}, "drawing": bad}),
+                                     json.dumps({"problems": ["unknown symbol"], "action": "revise", "drawing": good}),
+                                     json.dumps({"problems": [], "action": "accept", "drawing": None})])
+    rec = run(BJT4, tmp_path / "dl", "direct_loop", client=client, log=lambda *a: None)
+    assert [v["tag"] for v in rec["versions"]][:2] == ["direct", "drev1"]
+    assert "could not be built" in client.calls[1].messages[-1].text and not client.calls[1].messages[-1].images
+    assert rec["electrical_ok"]

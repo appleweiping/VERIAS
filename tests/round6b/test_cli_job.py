@@ -51,7 +51,7 @@ def test_cli_flat_job(tmp_path):
     assert "Electrical check of the saved file" in r.stdout and "OK" in r.stdout
     (tmp_path / "ops.json").write_text(json.dumps([{"op": "gate", "device": "M1", "side": "right"}]))
     r = cli("ops", job, tmp_path / "ops.json")
-    assert "v2 (ops, from v1)" in r.stdout
+    assert "v2 (ops1, from v1)" in r.stdout
     r = cli("status", job)
     assert "delivered now (structure): v" in r.stdout
     r = cli("finalize", job, "--version", 7, ok=False)

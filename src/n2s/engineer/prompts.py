@@ -182,6 +182,27 @@ def review_request(cell: str, round_no: int, rounds: int, state_text: str, image
     return "\n".join(L)
 
 
+AGENT_TOOLS = ("You operate the framework through its tools: draw_plan (a complete floor plan -> a new version), "
+               "apply_ops (edit operations on a version -> a new version), show, status, finalize. After every "
+               "drawing you get the electrical check, what the engine did not honour, the house-rule findings, the "
+               "plan and the picture of the SAVED drawing. Budget: the first plan plus at most three changes "
+               "(draw_plan or apply_ops calls). Then call finalize (the delivery rule picks the version).")
+
+
+def agent_system_prompt(rules: bool = True) -> str:
+    """System text of the agent drivers (API tool calling, Claude Code over MCP): the loop's system prompt with the
+    edit operations, plus how the tools are used."""
+    return system_prompt(rules=rules, ops=True).replace("Always answer with ONE JSON object and nothing after it.",
+                                                        AGENT_TOOLS)
+
+
+def agent_task(cell: str, brief_text: str, rules: bool = True) -> str:
+    return "\n".join([f"# Task: draw the schematic of cell `{cell}`", "", brief_text, "",
+                       UNDERSTAND + (" following the house rules." if rules else ".") +
+                       " Call draw_plan with it (put your understanding of the circuit in the plan's notes), look at "
+                       "the result, improve it with apply_ops or a revised plan, and finalize."])
+
+
 def skill_text() -> str:
     """The Claude Code skill (.claude/skills/n2s-engineer/SKILL.md), generated from the SAME texts as the batch loop's
     prompts (round 6b: one framework; the round-6 skill paraphrased them). `python -m n2s.engineer skill --write`."""
@@ -222,5 +243,5 @@ def skill_text() -> str:
 
 
 __all__ = ["system_prompt", "direct_system_prompt", "plan_request", "review_request", "house_rules", "house_conventions",
-           "plan_semantics", "PLAN_SCHEMA", "TCL_HELP", "skill_text", "ROLE", "FRAMEWORK", "UNDERSTAND", "REVIEW_GUIDE",
+           "plan_semantics", "PLAN_SCHEMA", "TCL_HELP", "skill_text", "agent_system_prompt", "agent_task", "AGENT_TOOLS", "ROLE", "FRAMEWORK", "UNDERSTAND", "REVIEW_GUIDE",
            "KEEP_STRUCTURE", "DELIVERY"]
