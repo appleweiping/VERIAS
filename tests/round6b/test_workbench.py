@@ -139,4 +139,4 @@ def test_judge_arm_delivers_the_drawing_the_model_chose(tmp_path):
         rec = run(deck, tmp_path / arm, arm, client=c, cid="inv", log=lambda *a: None)
         assert rec["selected"] == 1 and rec["judge"]["choice"] == 1
         assert len(c.calls[-1].messages[-1].images) == n_img
-        assert ("```" in c.calls[-1].messages[-1].text) == (n_img == 0)
+        assert ("row\\col" in c.calls[-1].messages[-1].text) == (n_img == 0)       # plan grids only without pictures
