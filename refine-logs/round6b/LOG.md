@@ -238,3 +238,15 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
     the interface column (was RailMissing at every pitch -> uncertified at the widest pitch; now certified at rung 0,
     exact); a cell's view marks every drawn cell's definition as drawn (cdb_wl top cell: cards mismatch at every pitch
     -> certified at rung 0; all four cells exact through xschem + Netgen).
+- Routing branch merged (agent report: port taps on the lead level + mirror-consistent anchors, junction spacing with
+  a fallback, rip-up trade-off pick drawn as a variant for the compact layouts, vertical passives hanging below their
+  switch line, checker routing findings as cost-bearing info findings: named crossings / expected latch X, jogs,
+  junction spacing, crossing beside a node, wires beyond the rails, detour, tap symmetry; R6/R3 false positives;
+  on its own branch: all 22 dev drawings exact, jogs 48 -> 12, close junctions 10 -> 1, tap asymmetries 8 -> 0, bends
+  511 -> 429). Merge conflicts resolved: variants = uniform / compact / compact rows x label pieces + the trade-off
+  pick on compact; score = errors, warnings, routing cost, bends, labels, area, aspect. Rule search still selects as
+  round 6 (probe idx/objective identical).
+- s14 (all fixes except bulk): plan DF .729 -> .754, warnings 13.3 -> 1.3, bends 31.2 -> 27.0, area/device median
+  54.1k -> 48.0k (-11%), exact 22/22; crossings 1.68 -> 2.09 (complex 3.3 -> 6.0: i2n_039 4 -> 8 where the trade-off
+  pick runs net5 straight across instead of looping it under the ground symbols, cdb_lfa SC filter 4 -> 8 with label
+  pieces). G5's raw crossing count is too crude once loops and detours are scored; the visual audit arbitrates.
