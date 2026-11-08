@@ -16,6 +16,21 @@ Reading:
 
 The overall goal of round 6 (verbatim in round-6 handoff §1) still governs.
 
+### 1b. The user's direction of 2026-11-08 (later the same day, verbatim)
+"我要交代的还有一点就是，如果说你跑出来比方说在多个benchmark都不是sota，就需要升级我们的framework，你可以多弄几个component，然后也不是说
+component效果在一个数据集或者一类电路上差了就要删去了，总体performance设计出来超过其他顶会baseline就行，尽量sota。继续推进目标。然后你别在论文里写
+跟我们原来设计的版本比了，不要有内部的baseline，baseline就是performance我们的framework对比用的就是外部基线，外部的这些framework，那几个近期顶会的
+framework。继续推进目标，你最要保证的就是你的framework能直接画出netlist背后所对应的官方图，这个是最实际的价值。"
+
+Reading:
+- The primary target is reproducing the official drawing behind each netlist (structure agreement with the reference:
+  DF and its terms, plus exactness and readability).
+- If not SOTA across benchmarks, strengthen the framework with more components; a component weak on one dataset or
+  circuit class may stay if the overall result beats the external baselines.
+- The paper compares only against EXTERNAL published frameworks (EEschematic 2025, Weave 2026 / ELK layered, LLM
+  direct editor scripting, ...); no internal versions or internal baselines in the paper (ablations of our own
+  components may still be reported as ablations, not as baselines).
+
 ## 2. Environment
 - Run `source scripts/env_local.sh` in the same shell before any python. It sets xschem/netgen/PYTHONHASHSEED; the
   bench runner refuses to start without it.

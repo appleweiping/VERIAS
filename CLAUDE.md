@@ -6,6 +6,9 @@ Dev-only readability of complex drawings and the known defects first; PPT and pa
 experiments are complete; no subscription-vs-API comparison; the batch loop and the interactive Claude Code path are
 ONE framework (workbench tools shared by the fixed loop, the API agent, the MCP server and the CLI). The request is
 verbatim in the round-6b handoff §1; round 6 below still describes the overall goal.
+Later direction (verbatim in the round-6b handoff §1b): the primary target is reproducing the OFFICIAL drawing behind
+each netlist; be SOTA against EXTERNAL published frameworks (no internal baselines in the paper); add components when
+not SOTA (a component weak on one class may stay if the overall result wins).
 
 ## Previous task (round 6, set 2026-11-07) - read `refine-logs/round6/HANDOFF.md` first
 
