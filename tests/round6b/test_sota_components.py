@@ -66,3 +66,19 @@ def test_exemplar_retrieval_by_structure_fills_kinds_without_dev_families(tmp_pa
     cell_deck.write_text("* x\n")
     assert pair_of(cell_deck) == (pid, False)
     assert pair_of(root / "data/r6_bench" / pid / "input.sp") == (pid, True)
+
+
+def test_cell_rail_pins_by_connectivity():
+    from types import SimpleNamespace as NS
+
+    from n2s.engineer.cells import classify_ports
+
+    def mos(kind, d, g, s, b):
+        return NS(kind=kind, pins={"d": d, "g": g, "s": s, "b": b}, model="m")
+    c = NS(devices=[mos("pmos", "d1", "d2", "vps", "vps"), mos("pmos", "d2", "d1", "vps", "vps"),
+                    mos("nmos", "d1", "d2", "vgnd", "vgnd"), mos("nmos", "d2", "d1", "vgnd", "vgnd")])
+    cls = classify_ports(["d1", "d2", "vps", "vgnd"], c)
+    assert cls["vps"] == "supply" and cls["vgnd"] == "ground"
+    c2 = NS(devices=[mos("pmos", "out", "in", "vp", "vp"), mos("nmos", "out", "in", "vn", "vn")])
+    cls2 = classify_ports(["in", "out", "vp", "vn"], c2)
+    assert cls2["vp"] == "supply" and cls2["vn"] == "ground" and cls2["in"] == "in" and cls2["out"] == "out"

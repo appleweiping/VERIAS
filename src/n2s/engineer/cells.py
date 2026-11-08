@@ -17,7 +17,7 @@ import re
 
 from ..symbols import C, L, Symbol, T
 
-SUPPLY = re.compile(r"^(vdd|vcc|avdd|dvdd|vdda|vddd|vpwr|vdd!|vpp|vs\+|supply)", re.I)
+SUPPLY = re.compile(r"^(vdd|vcc|avdd|dvdd|vdda|vddd|vpwr|vdd!|vpp|vs\+|supply|vps$|vpos$)", re.I)
 GROUND = re.compile(r"^(vss|gnd|0|agnd|dgnd|vssa|vgnd|vss!|gnd!|vee)$", re.I)
 OUT = re.compile(r"^(v?out|vo|o|y|q|z|outp|outn|vop|von|voutp|voutn|output)", re.I)
 INP = re.compile(r"^(v?in|vi|a|b|c|d|inp|inn|vip|vin|vinp|vinn|input|in\d)", re.I)
@@ -28,17 +28,33 @@ def classify_ports(ports, c_def=None) -> dict:
     (a port driving only gates = input; a port on channel terminals and on no gate = output)."""
     out = {}
     gate, chan = set(), set()
+    sup_c, gnd_c = set(), set()                      # round 6b: rails by connectivity (dev cdb_wl: 'vps' was an output)
     if c_def is not None:
+        from ..realize import CELL_SYMBOLS
         for d in c_def.devices:
             for r, n in d.pins.items():
                 if (d.kind in ("nmos", "pmos") and r == "g") or (d.kind in ("npn", "pnp") and r == "b"):
                     gate.add(n)
                 elif r != "b":
                     chan.add(n)
+            if d.kind == "pmos" and d.pins.get("b"):         # a well tie: the supply
+                sup_c.add(d.pins["b"])
+            elif d.kind == "nmos" and d.pins.get("b"):
+                gnd_c.add(d.pins["b"])
+            elif d.kind in ("subckt", "blackbox"):           # a child cell's supply / ground pin (children first)
+                sym = CELL_SYMBOLS.get(str(getattr(d.model, "text", d.model)))
+                pc = getattr(sym, "port_class", None) or {}
+                for r, n in d.pins.items():
+                    (sup_c if pc.get(r) == "supply" else gnd_c if pc.get(r) == "ground" else set()).add(n)
+    io = re.compile(r"^(v?in|v?out|vi|vo|inp|inn|outp|outn|clk|phi|en|vb|vbias|ib|bias|id|iref|ibias)", re.I)
     for p in ports:
         if SUPPLY.match(p):
             out[p] = "supply"
         elif GROUND.match(p):
+            out[p] = "ground"
+        elif p in sup_c and p not in gnd_c and p not in gate and not io.match(p):
+            out[p] = "supply"
+        elif p in gnd_c and p not in sup_c and p not in gate and not io.match(p):
             out[p] = "ground"
         elif OUT.match(p):
             out[p] = "out"
