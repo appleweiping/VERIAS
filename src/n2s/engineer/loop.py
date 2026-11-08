@@ -65,6 +65,10 @@ ARMS = {
     "plan_bo4_ex": Arm("plan_bo4_ex", start="model", samples=4, selection="best", exemplars=True),
     "plan_loop_ex": Arm("plan_loop_ex", start="model", rounds=3, reviewer="model", selection="structure", ops=True,
                         exemplars=True),
+    # round 6b: samples then feedback at the same model budget (2 plans + 2 review rounds = 4 calls): the review
+    # starts from the best-scored exact sample
+    "plan_bo2_loop2": Arm("plan_bo2_loop2", start="model", samples=2, rounds=2, reviewer="model", selection="best",
+                          ops=True),
     "plan_bo4_judge": Arm("plan_bo4_judge", start="model", samples=4, selection="best", judge="image"),
     "plan_bo4_judge_noimg": Arm("plan_bo4_judge_noimg", start="model", samples=4, selection="best", judge="text"),
     # round 6b: w/o edit operations = the round-6 loop (whole-plan revisions only)
@@ -472,6 +476,10 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
         if a.judge and a.samples > 1:
             judged = _judge(s, client, a, sysp_plan, log)
         cur = s.versions[-1]
+        if a.samples > 1:                           # review the best exact sample (house score), not the last one
+            ok = [v for v in s.versions if v.electrical_ok and v.png.exists()]
+            if ok:
+                cur = min(ok, key=lambda v: (v.score if v.score is not None else 1e9, v.idx))
         note = ""
         for k in range(1, a.rounds + 1):
             if not cur.png.exists():                # the last revision / edit could not be built: continue from the

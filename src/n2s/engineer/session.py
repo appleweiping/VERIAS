@@ -23,19 +23,28 @@ _CODE_VERSION = None
 
 
 def code_version() -> str:
-    """git HEAD of the framework plus a hash of uncommitted changes under src/ and probe/ (round 6b: every run record
-    says which code drew it; round 6 mixed engine versions between arms on 13 pairs)."""
+    """Identity of the code that draws: the git tree hashes of src/ and probe/ at HEAD, plus a hash of uncommitted
+    changes (tracked and untracked files) under them (round 6b: every run record says which code drew it; round 6
+    mixed engine versions between arms on 13 pairs). Tree hashes, not the HEAD commit: a commit of results or
+    scripts during a run does not change the drawing code and must not look like a version change."""
     global _CODE_VERSION
     if _CODE_VERSION is None:
         import hashlib
         import subprocess
         root = Path(__file__).resolve().parents[3]
+
+        def git(*a, timeout=60):
+            return subprocess.run(["git", *a], cwd=root, capture_output=True, text=True, timeout=timeout).stdout
         try:
-            head = subprocess.run(["git", "rev-parse", "--short=12", "HEAD"], cwd=root, capture_output=True,
-                                  text=True, timeout=20).stdout.strip()
-            diff = subprocess.run(["git", "diff", "HEAD", "--", "src", "probe"], cwd=root, capture_output=True,
-                                  text=True, timeout=60).stdout
-            _CODE_VERSION = head + (f"+{hashlib.sha256(diff.encode()).hexdigest()[:10]}" if diff.strip() else "")
+            trees = git("rev-parse", "HEAD:src", "HEAD:probe", timeout=20).split()
+            if not trees:
+                raise RuntimeError("no git tree")
+            h = hashlib.sha256(" ".join(trees).encode()).hexdigest()[:12]
+            dirty = git("diff", "HEAD", "--", "src", "probe")
+            for f in sorted(git("ls-files", "--others", "--exclude-standard", "--", "src", "probe").split()):
+                if not f.endswith((".pyc",)):
+                    dirty += f + "\n" + (root / f).read_text(encoding="utf-8", errors="replace")
+            _CODE_VERSION = "t" + h + (f"+{hashlib.sha256(dirty.encode()).hexdigest()[:10]}" if dirty.strip() else "")
         except Exception:  # noqa: BLE001 - not a git checkout
             _CODE_VERSION = "unknown"
     return _CODE_VERSION
