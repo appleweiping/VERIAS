@@ -225,6 +225,28 @@ def parse_bulk_default(text: str):
     return m.group(1).lower(), m.group(2)
 
 
+def declared_bulk_defaults(c, planned: dict, on_pins=None) -> dict:
+    """{kind: net} of the polarities whose bulk default a drawing declares (round 6b bulk audit, SC filters: vss and
+    agnd are both drawn ground rails, so no NMOS could imply its bulk and every switch carried a vss bulk stub). When
+    several planned rails of a polarity's class are drawn ('low' for nmos, 'high' for pmos) and EVERY device of that
+    polarity has its bulk on one of them, that rail is the polarity's declared bulk default: the drawing shows it by a
+    visible bulk_default_text cell, which the readers parse (parse_bulk_default). planned = {rail net: 'low' | 'high'}
+    of the rail glyphs the drawing shows; on_pins = the nets on a non-bulk pin of some device (None: no restriction).
+    The one rule of the engine and the baselines (realize.bulk_policy; ELK, the direct-drawing library)."""
+    from .binding import implied_bulk
+    out = {}
+    if not planned:
+        return out
+    for kind, want in (("nmos", "low"), ("pmos", "high")):
+        bs = {d.pins.get("b") for d in c.devices if d.kind == kind}
+        b = next(iter(bs)) if len(bs) == 1 else None
+        if b is None or implied_bulk(kind, planned) is not None or planned.get(b) != want or \
+                (on_pins is not None and b not in on_pins):
+            continue
+        out[kind] = b
+    return out
+
+
 # ------------------------------------------------------------------------------------------------- reader side
 def parse_alias_cell(text: str):
     """('ground' | 'supply', name) for a visible alias cell 'ground = G' / 'supply = S' (also 'gnd = G',
@@ -266,4 +288,5 @@ def resolve(glyph: str, text: str, iface=None, alias_cells: dict | None = None):
 
 __all__ = ["RAIL_CLASSES", "GLYPHS", "LOW_GLYPHS", "HIGH_GLYPHS", "NEG_SUPPLY", "RailRow", "RAILSPEC", "ROW", "key",
            "rail_class", "legend_entry", "rail_text", "resolve", "parse_alias_cell", "xschem_rail", "ltspice_flag",
-           "default_substrate", "implicit_pin", "canon_substrate", "bulk_default_text", "parse_bulk_default"]
+           "default_substrate", "implicit_pin", "canon_substrate", "bulk_default_text", "parse_bulk_default",
+           "declared_bulk_defaults"]

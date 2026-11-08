@@ -135,22 +135,47 @@ def ensure_ports(sch, c, rails=()):
     return added
 
 
-def _direct_lib(c):
+def baseline_cfg(eng):
+    """Round 6b (fairness, review findings 26/27): the engine configuration the baselines (ELK, the direct library)
+    choose their symbols under - the r3 configuration Engine.draw_plan draws with, carrying the engine's round-6b bulk
+    switches (realize.BULK_POLICY_SWITCHES), so an ablation that switches a rule off removes it from the baselines too."""
+    from ..config import profile
+    from ..realize import BULK_POLICY_SWITCHES
+    off = {k: False for k in BULK_POLICY_SWITCHES if getattr(eng.cfg, k, True) is False}
+    return profile("r3").replace(containers="off", representation=off)
+
+
+def elk_drawing(eng):
+    """The ELK arm's drawing (round 6b, review finding 26): baselines.elk.run of the engine's circuit under the
+    engine's configuration (baseline_cfg: its symbol rules and rail glyphs), then a pin glyph for every interface
+    port the drawing does not show (ensure_ports). The rails ELK drew as glyphs carry their names; a rail of the
+    engine's rail context that is not a railspec rail is routed as a net, as the engine draws it (e.g. the port 'vps'
+    of a sense-amplifier cell), and is a port like any other. Returns (sch, ports added)."""
+    from ..baselines import elk
+    from ..symbols import RAIL_GLYPHS
+    with eng.ctx.rails_ctx():
+        sch = elk.run(eng.c, cfg=baseline_cfg(eng))
+    drawn = {i.net for i in sch.insts.values() if i.role in RAIL_GLYPHS and i.net}
+    return sch, ensure_ports(sch, eng.c, drawn)
+
+
+def _direct_lib(c, cfg=None):
     """The {lib} section of DIRECT_HELP for circuit c. Round 6b fairness fix (changes the direct baseline after round
     6): no longer the fixed 21-symbol list of llm_direct._library_doc (no cell / black-box symbol, no npn4/pnp4, no
     switch glyphs: every direct failure of round 6 was such a missing symbol) but llm_direct.direct_library(c): every
-    symbol the engine can draw the circuit's devices with, its pins, and the devices with the symbols that draw them."""
+    symbol the engine can draw the circuit's devices with (under the engine's bulk policy, cfg = baseline_cfg), its
+    pins, and the devices with the symbols that draw them."""
     from ..baselines.llm_direct import direct_library
-    return direct_library(c).doc()
+    return direct_library(c, cfg=cfg).doc()
 
 
-def _direct_draft(obj, c):
+def _direct_draft(obj, c, cfg=None):
     """Round 6b: the drawing is resolved against the circuit's library; an unknown symbol, a component that is no
     device, or a device drawn without all its terminals raises DirectDrawingError (recorded as a failed build of the
     version by run(); round 6 skipped such a component silently)."""
     from ..baselines.llm_direct import to_schematic
     from .engine import Draft
-    sch = to_schematic(obj or {}, c.name, c=c)
+    sch = to_schematic(obj or {}, c.name, c=c, cfg=cfg)
     for i in sch.insts.values():
         if i.role == "port" and not i.flipH:
             pass
@@ -394,19 +419,18 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
                         vk = wb.draw_plan(pk, tag=f"plan_s{k}")
                         log(f"[{s.cid}/{a.name}] plan sample {k}: ok={vk.electrical_ok} score={vk.score}")
         if a.start == "elk":
-            from ..baselines import elk
             from .engine import Draft
-            with s.eng.ctx.rails_ctx():
-                sch = elk.run(s.eng.c)
-            s.events.append({"ports_added": ensure_ports(sch, s.eng.c, s.eng.rails)})
+            sch, added = elk_drawing(s.eng)             # round 6b: the engine's symbol rules and switches
+            s.events.append({"ports_added": added})
             v = s.from_draft(Draft(sch=sch, pl=None, labels=frozenset(), port_sides={}, verified=True, rung=0,
                                    source="elk"), "elk", plan=None, present=False)
             log(f"[{s.cid}/{a.name}] elk: ok={v.electrical_ok} score={v.score}")
             return s.finalize(a.selection, extra={"arm_cfg": a.__dict__})
         if a.start == "direct":
             from .prompts import direct_system_prompt
+            bcfg = baseline_cfg(s.eng)                  # round 6b: the engine's bulk policy and switches
             with s.eng.ctx.rails_ctx():                 # the circuit's rails decide which 3-terminal glyphs are legal
-                lib_doc = _direct_lib(s.eng.c)
+                lib_doc = _direct_lib(s.eng.c, bcfg)
             sysp = direct_system_prompt(DIRECT_HELP.format(lib=lib_doc), rules=a.rules)
             circuit = s.brief_text if a.brief else ("## Input netlist\n```\n" + s.netlist_text.strip() + "\n```")
             txt = (f"# Task: draw the schematic of cell `{s.cid}`\n\n{circuit}\n\n"
@@ -420,7 +444,7 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
             def _draw(o, tag):
                 try:
                     with s.eng.ctx.rails_ctx():
-                        dr = _direct_draft(o, s.eng.c)
+                        dr = _direct_draft(o, s.eng.c, bcfg)
                     return s.from_draft(dr, tag, plan=None, present=False)
                 except Exception as e:  # noqa: BLE001 - a malformed drawing is a failed version, not a crashed job
                     # round 6b: room for the DirectDrawingError list (up to 8 problems: symbol / device / pins)
