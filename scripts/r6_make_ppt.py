@@ -1,6 +1,8 @@
 """Round 6: the review deck - one plain slide per pair (netlist | before | after | official drawing), grouped by
-dataset and circuit type; complex circuits get an extra slide with enlarged halves of the 'after' drawing. Every
-picture is read from the files (no typed numbers); verification status and DF come from eval.jsonl.
+dataset and circuit type. Medium and complex pairs get a full-height BEFORE | AFTER | OFFICIAL slide; complex pairs
+also get enlarged halves of BEFORE and of AFTER; hierarchical pairs a slide with the child cells. Claude's reading of
+the circuit (understanding.json) is printed under the AFTER drawing. Every picture is read from the files (no typed
+numbers); verification status and DF come from eval.jsonl.
 
   python scripts/r6_make_ppt.py --bench data/r6_bench --before RUN:rules --after RUN:plan_loop --eval E1 [E2 ...]
          --out results/r6/review_deck.pptx [--split test] [--ids a,b]
@@ -82,7 +84,23 @@ def _status(r):
     return s
 
 
-def _halves(png: Path, tmp: Path):
+def _understanding(run: Path, pair: str, arm: str, n: int = 420) -> str:
+    d = run / pair / arm
+    if (d / "design.json").exists():
+        top = json.loads((d / "design.json").read_text()).get("top")
+        d = d / "cells" / top
+    f = d / "understanding.json"
+    if not f.exists():
+        return ""
+    try:
+        u = json.loads(f.read_text())
+    except ValueError:
+        return ""
+    t = " ".join(str(u.get(k, "")) for k in ("function", "signal_path") if u.get(k))
+    return t if len(t) <= n else t[: n - 3].rsplit(" ", 1)[0] + " ..."
+
+
+def _halves(png: Path, tmp: Path, tag: str = ""):
     im = Image.open(png)
     w, h = im.size
     if w >= h:
@@ -91,7 +109,7 @@ def _halves(png: Path, tmp: Path):
         boxes = [(0, 0, w, h // 2 + h // 20), (0, h // 2 - h // 20, w, h)]
     out = []
     for k, b in enumerate(boxes):
-        p = tmp / f"{png.parent.parent.parent.name}_{png.parent.parent.name}_half{k}.png"
+        p = tmp / f"{png.parent.parent.parent.name}_{png.parent.parent.name}_{tag}_half{k}.png"
         im.crop(b).save(p)
         out.append(p)
     return out
@@ -178,14 +196,31 @@ def main():
                 ww = Emu(int((W - Inches(0.4)) / max(1, n)))
                 _text(s2, kp.parent.parent.name, Inches(0.2) + ww * k, Inches(0.45), ww, Inches(0.3), 10, True)
                 _pic(s2, kp, Inches(0.2) + ww * k, Inches(0.8), ww - Inches(0.1), H - Inches(1.0))
-        if after and (p.get("n_devices_flat") or 0) > 25:
-            halves = _halves(after, tmp)
-            s3 = prs.slides.add_slide(blank)
-            _text(s3, f"{pid}: AFTER drawing enlarged (two overlapping halves) and the official drawing",
-                  Inches(0.2), Inches(0.05), Inches(13), Inches(0.4), 14, True)
+        und = _understanding(Path(arun), pid, aarm)
+        if und:
+            _text(s, "Claude's reading: " + und, Inches(0.2) + cw * 2, H - Inches(1.25), cw * 2, Inches(0.9), 7,
+                  color=(60, 60, 60))
+        if p.get("complexity") in ("medium", "complex"):
+            s4 = prs.slides.add_slide(blank)
+            _text(s4, f"{pid}: BEFORE | AFTER | OFFICIAL at full height", Inches(0.2), Inches(0.05), Inches(13),
+                  Inches(0.4), 14, True)
             cw3 = Emu(int((W - Inches(0.4)) / 3))
-            for k, img in enumerate(halves + [ref]):
-                _pic(s3, img, Inches(0.2) + cw3 * k, Inches(0.5), cw3 - Inches(0.1), H - Inches(0.7))
+            for k, (lab, img, rr) in enumerate((("BEFORE: rule engine", before, rb),
+                                                ("AFTER: Claude + framework", after, ra), ("OFFICIAL", ref, None))):
+                x = Inches(0.2) + cw3 * k
+                _text(s4, lab + ("" if rr is None and k == 2 else "   (" + _status(rr) + ")"), x, Inches(0.42), cw3,
+                      Inches(0.3), 10, True)
+                _pic(s4, img, x + Inches(0.03), Inches(0.75), cw3 - Inches(0.06), H - Inches(0.85))
+        if p.get("complexity") == "complex" or (p.get("n_devices_flat") or 0) > 25:
+            for lab, img in (("BEFORE (rule engine)", before), ("AFTER (Claude + framework)", after)):
+                if not img:
+                    continue
+                s3 = prs.slides.add_slide(blank)
+                _text(s3, f"{pid}: {lab} enlarged - two overlapping halves", Inches(0.2), Inches(0.05), Inches(13),
+                      Inches(0.4), 14, True)
+                cw2 = Emu(int((W - Inches(0.4)) / 2))
+                for k, half in enumerate(_halves(img, tmp, lab.split()[0].lower())):
+                    _pic(s3, half, Inches(0.2) + cw2 * k, Inches(0.5), cw2 - Inches(0.1), H - Inches(0.6))
     prs.save(a.out)
     print(f"{len(prs.slides._sldIdLst)} slides -> {a.out}")
 
