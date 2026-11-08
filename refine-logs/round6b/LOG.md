@@ -298,3 +298,25 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
   crossings 2.2 -> 3.6. ELK baseline (now the engine's symbol rules): exact 22/22, warnings 33.7 -> 23.9, crossings
   38.1 -> 29.7, DF .217 -> .219. The ELK failure on cdb_rf_oscillator reported by the baseline agent does not
   reproduce through the bench runner on the merged code (exact). r6b-fix2 merged into the branch; 163 tests pass.
+- M5 (all arms, dev, live, one code version 270dc22 + scripts; results/r6b/m5): every arm 22/22 exact except
+  direct 20/22 and direct_loop 21/22. DF: rules .624, rules_redraw .624, review .704, plan .757, plan_loop (ops)
+  .757, planonly .773, noimg .759, norules .722, nobrief .803, housesel .756, last .756, plan_bo4 .770,
+  plan_bo2_loop2 .751, direct .722, direct_loop .722, elk .219. Paired (95% CI): plan - rules_redraw +.133 [.062,
+  .200] (the model's floor plan, same drawing path), crossings -1.6; review - rules_redraw +.080 [.041, .122];
+  plan_loop - plan: DF +.000, crossings -0.45 [-0.91, -0.05]; planonly - plan: warnings -0.64 [-1.23, -0.18];
+  bo4 - plan: warnings -0.41 [-0.77, -0.09]; planonly - bo4: DF +.003, warnings -0.23, crossings -0.18 (n.s.);
+  norules: warnings +0.68 [+0.18, +1.27] (house rules useful); noimg: no consistent effect; housesel / last: none;
+  plan_loop - direct_loop: DF +.031 (n.s.), warnings -0.95 [-1.76, -0.24].
+  Two components were harmful and are redesigned by cause:
+  (1) Edit operations: offered ops, the model never revised (26 ops actions, 0 revisions); a revision gained more
+      (house score -1.38 vs -0.82 per action) and the revise-only loop ended with fewer warnings than the ops loop
+      (+0.41 [+0.09, +0.91] for ops). The method's loop now revises whole plans; the ops loop is the ablation
+      plan_loop_ops; ops stay a tool of the CLI / MCP / agents, whose texts now steer structural fixes to revisions.
+  (2) The brief: nobrief - plan_loop DF +.046 [-.001, +.103], concentrated in both SC filters (.465 -> .732, .454 ->
+      .707), where the recognizer hints were wrong (a phi1 and a phi2 switch sharing a node as 'differential pair'
+      and 'symmetric pair'). Fix in the analysis layer (the rule search's recognizer is untouched): clocked switches
+      (recognize.clock_like on the gate) are never differential pairs, and symmetric pairs come from the mirror
+      symmetry about the differential ports (vinp<->vinn, voutp<->voutn propagated through same-kind/model/size
+      devices): the SC filter now reads m0<->m14, m3<->m11, m7<->m10, m6<->m12, m4<->m8, m5<->m9 and the capacitor
+      pairs. i2n_096's gap is sampling variance (its hints were empty; the revise-only loop reached the nobrief DF).
+  Next: M6 = the redesigned loop and its ablations on dev, live (plan_loop, noimg, nobrief, norules, ops, bo4).
