@@ -129,15 +129,16 @@ def test_bjt_on_node0_is_three_terminal_and_frees_the_nmos_bulk():
     assert s["M3"] == "nmos3" and s["M5"] == "nmos3"
     assert not any(i.role == "gnd" and (i.net or "") == "0" for i in d.sch.insts.values())
     assert any(d_.pins.get("s") == "0" for d_ in eng.c.devices if d_.kind == "pnp")      # reference untouched
-    off = _engine(BJT, "ag_378", bjt_sub3=False)
+    off = _engine(BJT, "ag_378", bjt_sub3=False, bulk_default=False)
     d0 = off._draw_variant(_plan(off, BJT_PLAN), True, False)
     assert d0.verified and _syms(d0)["Q0"] == "pnp4" and _syms(d0)["M3"] == "nmos4"
+    # (with the substrate still drawn, the declared bulk default 'nmos bulk = VSS' would make M3/M5 3-terminal too)
 
 
 @pytest.mark.skipif(not HAS_XSCHEM, reason="xschem not installed")
 def test_three_terminal_bjt_netlists_its_substrate_as_written(tmp_path):
-    """House writer: the 3-terminal BJT netlists the source's '0' (@n2s_sub), so the xschem line is the source statement;
-    re-checked against a freshly parsed, unmodified reference."""
+    """House writer: the 3-terminal BJT netlists the source's '0' (@n2s_sub), so the xschem line is the source
+    statement; re-checked against a freshly parsed, unmodified reference."""
     from n2s.engineer.loader import load_deck
     from n2s.engineer.session import Session
     from n2s.xs.verify import check
@@ -355,7 +356,7 @@ def test_checker_sees_a_rail_glyph_on_the_wrong_side_and_two_ground_styles(tmp_p
         rev, _ = _review(eng, d, {"supply": ["VDD"], "ground": ["0"]})
         assert ("rail_glyph_side" in _kinds(rev)) is (not on), _kinds(rev)
     for on in (False, True):
-        eng = _engine(BJT, "ag_378", **({} if on else {"bjt_sub3": False}))
+        eng = _engine(BJT, "ag_378", **({} if on else {"bjt_sub3": False, "bulk_default": False}))
         d = eng._draw_variant(_plan(eng, BJT_PLAN), True, False)
         rev, _ = _review(eng, d)
         assert ("ground_styles" in _kinds(rev)) is (not on), _kinds(rev)
@@ -388,13 +389,54 @@ def test_checker_sees_the_repeated_model_token_and_bulk_pins_on_one_rail(tmp_pat
     rev6, _ = _review(eng, d6, {"supply": ["vdd"], "ground": ["0"]})
     rev, _ = _review(eng, eng._draw_variant(p, True, False), {"supply": ["vdd"], "ground": ["0"]})
     assert _kinds(rev6).get("model_repeated") == 2 and "model_repeated" not in _kinds(rev)
-    body = ["VDD VSS AGND IN OUT", "R1 VDD OUT resistor", "M1 OUT IN x VSS nmos4", "M2 x IN y VSS nmos4",
-            "M3 y IN AGND VSS nmos4"]
-    deck = _deck(tmp_path, "b7", body)
+    deck = _deck(tmp_path, "b7", B7)
+    for on in (False, True):
+        eng = _engine(deck, "b7", **({} if on else {"bulk_default": False, "bulk_strap": False}))
+        d = eng._draw_variant(_plan(eng, B7_PLAN), True, False)
+        assert d.verified and all(_syms(d)[m] == ("nmos3" if on else "nmos4") for m in ("M1", "M2", "M3"))
+        rev, _ = _review(eng, d, {"supply": ["VDD"], "ground": ["VSS", "AGND"]})
+        assert ("bulk_pins_drawn" in _kinds(rev, ("info",))) is (not on)
+
+
+# ------------------------------------------------------------------------------------------------ 8 bulk default
+B7 = ["VDD VSS AGND IN OUT", "R1 VDD OUT resistor", "M1 OUT IN x VSS nmos4", "M2 x IN y VSS nmos4",
+      "M3 y IN VSS VSS nmos4", "C1 OUT AGND capacitor"]       # two ground rails; every NMOS bulk on VSS
+B7_PLAN = {"devices": {"R1": {"col": 0, "row": 0}, "M1": {"col": 0, "row": 1}, "M2": {"col": 0, "row": 2},
+                       "M3": {"col": 0, "row": 3}, "C1": {"col": 1, "row": 1}}}
+
+
+def test_declared_bulk_default_with_two_ground_rails(tmp_path):
+    """SC filters: vss and agnd are both drawn ground rails, so no NMOS could imply its bulk and every switch carried a
+    vss bulk stub. When every NMOS bulk is one of those rails, that rail is the declared bulk default: a visible
+    'nmos bulk = VSS' cell (drawn next to the legend, read by the verifier) and 3-terminal devices. The declaration is
+    what the verifier reads: a wrong one, or none, fails the certificate."""
+    from n2s.config import profile
+    from n2s.pipeline import evaluate
+    from n2s.railspec import parse_bulk_default
+    deck = _deck(tmp_path, "b7", B7)
     eng = _engine(deck, "b7")
-    d = eng._draw_variant(_plan(eng, {"devices": {"R1": {"col": 0, "row": 0}, "M1": {"col": 0, "row": 1},
-                                                  "M2": {"col": 0, "row": 2}, "M3": {"col": 0, "row": 3}}}),
-                          True, False)
-    assert d.verified and all(_syms(d)[m] == "nmos4" for m in ("M1", "M2", "M3"))
-    rev, _ = _review(eng, d, {"supply": ["VDD"], "ground": ["VSS", "AGND"]})
-    assert _kinds(rev, ("info",)).get("bulk_pins_drawn") == 1
+    d = eng._draw_variant(_plan(eng, B7_PLAN), True, False)
+    assert d.verified and all(_syms(d)[m] == "nmos3" for m in ("M1", "M2", "M3"))
+    alias = [i for i in d.sch.insts.values() if i.role == "alias"]
+    assert [parse_bulk_default(i.label) for i in alias] == [("nmos", "VSS")]
+    ok = evaluate(eng.ctx.c, d.sch, cfg=profile("r3"))
+    assert ok["verified"], ok.get("issues")
+    alias[0].label = "nmos bulk = AGND"                     # a wrong declaration: the bulks read back as AGND
+    bad = evaluate(eng.ctx.c, d.sch, cfg=profile("r3"))
+    assert not bad["verified"]
+    d.sch.insts.pop(alias[0].id)                            # no declaration: the bulk is ambiguous again
+    none = evaluate(eng.ctx.c, d.sch, cfg=profile("r3"))
+    assert not none["verified"] and "ImpliedBulkUnresolved" in str(none.get("issues"))
+
+
+@pytest.mark.skipif(not HAS_XSCHEM, reason="xschem not installed")
+def test_declared_bulk_default_is_exact_in_xschem(tmp_path):
+    from n2s.engineer.session import Session
+    deck = _deck(tmp_path, "b7", B7)
+    eng = _engine(deck, "b7")
+    s = Session(deck, tmp_path / "s", "b7", "test", engine=eng)
+    p = _plan(eng, B7_PLAN)
+    d = s.draw_plan(p)
+    v = s.from_draft(d, "plan", plan=p)
+    assert v.electrical_ok, v.lvs.get("summary")
+    assert "nmos bulk = VSS" in v.sch.read_text()

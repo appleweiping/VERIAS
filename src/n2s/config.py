@@ -114,11 +114,14 @@ class Repr:
     #                 planned rail only when some drawn pin carries it
     #   rail_pin_join a rail pin that faces away from its glyph (ground pin escaping up, supply pin escaping down)
     #                 joins the glyph of the same device's other pin on that rail (one glyph, a D-S strap)
+    #   bulk_default  several drawn rails of a polarity's class and every bulk of that polarity on one of them: that
+    #                 rail is declared by a visible 'nmos bulk = N' cell and the devices are drawn 3-terminal
     bulk_strap: bool = True
     bulk_labels: bool = True
     bulk_exit: bool = True
     bjt_sub3: bool = True
     rail_pin_join: bool = True
+    bulk_default: bool = True
     pitch_ladder: bool = True       # agent.PITCH_LADDER retries
     # Round 2 draws every signal net as labels in the last ladder rungs (agent._realize_intent); I5's factorial cells
     # switch it off explicitly to keep L controlled. Default True = round-2 behaviour (I5 §5.3 lists False as the

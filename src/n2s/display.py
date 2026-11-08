@@ -1094,7 +1094,8 @@ def scene_from_drawio(text: str) -> Scene:
 
 __all__ = ["TEXT_POLICIES", "CANONICAL_KEY_ORDER", "OWN_MAX_PX", "OWN_MARGIN_PX", "MIN_FONT_PX", "MIN_CONTRAST",
            "MAX_LINE_CHARS", "DEFAULT_FONT_PX", "CHAR_W", "LINE_H", "COLLISION_TOL_PX", "LEGEND_FOOTER", "VALUE_KINDS",
-           "FAMILY", "Plan", "display_plan", "display_plans", "legend", "shown_keys", "render_text", "legend_lines", "parse_text",
+           "FAMILY", "Plan", "display_plan", "display_plans", "legend", "shown_keys", "render_text", "legend_lines",
+           "parse_text",
            "parse_legend", "text_matches", "decode_label", "style_items", "style_dict", "parse_color",
            "contrast_ratio", "TextCell", "Scene", "text_box", "line_boxes", "rect_distance", "g1_hidden",
            "g2_illegible", "LineCheck", "check_lines", "visibility_report", "check_visible", "scene_from_drawio"]

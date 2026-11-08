@@ -89,7 +89,8 @@ class Engine:
         # round 6b: the search SELECTS the arrangement with the round-6 port placement (its designer objective - port
         # sides, labels - was built on it; the dev-audit port policy moved its choice on comparators), and the chosen
         # arrangement is then drawn with the current port policy, like every other arm
-        pol = ("port_edge_auto", "label_port_edge", "port_band_pitch", "label_pieces", "bulk_strap", "bulk_labels", "bulk_exit", "bjt_sub3", "rail_pin_join")
+        pol = ("port_edge_auto", "label_port_edge", "port_band_pitch", "label_pieces",
+               "bulk_strap", "bulk_labels", "bulk_exit", "bjt_sub3", "rail_pin_join", "bulk_default")
         cfg_search = replace(self.cfg, **{k: False for k in pol if hasattr(self.cfg, k)})
         from n2s.realize import round6_text_geometry
         with round6_text_geometry():
@@ -180,7 +181,8 @@ class Engine:
         from n2s.config import profile
         rep = {"label_port": "keep", "port_bar": True, "compact": bool(compact),
                **{k: False for k in ("port_edge_auto", "label_port_edge", "port_band_pitch", "label_pieces",
-                                    "bulk_strap", "bulk_labels", "bulk_exit", "bjt_sub3", "rail_pin_join")
+                                    "bulk_strap", "bulk_labels", "bulk_exit", "bjt_sub3", "rail_pin_join",
+                                    "bulk_default")
                   if getattr(self.cfg, k, True) is False}}
         ecfgs = [profile("r3").replace(containers="off", representation={**rep, "rail_glyph_first": True}),
                  profile("r3").replace(containers="off", representation=rep)]

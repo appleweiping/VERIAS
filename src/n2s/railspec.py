@@ -208,6 +208,23 @@ def canon_substrate(dev, iface=None):
     return d
 
 
+# ------------------------------------------------------------------------------------------------- bulk default
+def bulk_default_text(kind: str, net: str) -> str:
+    """Visible declaration of a polarity's bulk default (round 6b): 'nmos bulk = vss' - every 3-terminal MOS of that
+    polarity has its bulk on `net` when several rails of its class are drawn (binding.implied_bulk's default). Drawn
+    as an alias cell beside the legend; the readers parse it with parse_bulk_default."""
+    return f"{kind} bulk = {net}"
+
+
+def parse_bulk_default(text: str):
+    """('nmos' | 'pmos', net) for a visible 'nmos bulk = N' / 'pmos bulk = N' declaration, else None."""
+    import re
+    m = re.match(r"^\s*(nmos|pmos)\s+bulk\s*=\s*(\S+)\s*$", text or "", re.I)
+    if not m or not _nm.is_name_token(m.group(2)):
+        return None
+    return m.group(1).lower(), m.group(2)
+
+
 # ------------------------------------------------------------------------------------------------- reader side
 def parse_alias_cell(text: str):
     """('ground' | 'supply', name) for a visible alias cell 'ground = G' / 'supply = S' (also 'gnd = G',
@@ -249,4 +266,4 @@ def resolve(glyph: str, text: str, iface=None, alias_cells: dict | None = None):
 
 __all__ = ["RAIL_CLASSES", "GLYPHS", "LOW_GLYPHS", "HIGH_GLYPHS", "NEG_SUPPLY", "RailRow", "RAILSPEC", "ROW", "key",
            "rail_class", "legend_entry", "rail_text", "resolve", "parse_alias_cell", "xschem_rail", "ltspice_flag",
-           "default_substrate", "implicit_pin", "canon_substrate"]
+           "default_substrate", "implicit_pin", "canon_substrate", "bulk_default_text", "parse_bulk_default"]

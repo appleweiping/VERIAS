@@ -21,9 +21,9 @@ No test-set drawing was used to write them.
     `up` overrides that).
 - Two-terminal devices are vertical by default; `orient: "h"` draws them horizontally.
 - Rails are local glyphs at each pin (no supply wires). Ports become pin glyphs on the side you request.
-- Bulks are drawn by the engine (automatic): a bulk on the implied ground/supply rail is not drawn; a bulk tied to
-  its own source is drawn inside the symbol (body strapped to the source); a BJT substrate on node 0 (the SPICE
-  default) is not drawn; other bulks keep a bulk pin (R7.4).
+- Bulks are drawn by the engine (automatic): a bulk on the implied ground/supply rail (or on the declared bulk
+  default 'nmos bulk = N') is not drawn; a bulk tied to its own source is drawn inside the symbol (body strapped to the
+  source); a BJT substrate on node 0 (the SPICE default) is not drawn; other bulks keep a bulk pin (R7.4).
 - `labels` turns a net into name labels at every pin (no wire).
 
 ## R1 Supply on top, ground at the bottom; current flows down
@@ -120,7 +120,9 @@ No test-set drawing was used to write them.
 - R7.4 Bulks (automatic; checked): a bulk wire leaves its pin by a short stub and turns; it never runs along the gate
   line, where it would read as the gate wire continuing through the transistor (and join the facing bulk of a
   mirrored twin). A net that only ties bulks (a floating well) is named by labels at its bulk pins, not wired across
-  the drawing. Bulk pins drawn on every transistor of a polarity whose bulks are all one rail are reported (info).
+  the drawing. When two rails of one class are drawn (e.g. vss and agnd) and every NMOS (PMOS) bulk is on one of
+  them, a visible line 'nmos bulk = vss' declares it and the transistors are drawn without bulk pins; bulk pins drawn
+  on every transistor of a polarity whose bulks are all one rail are reported (info).
 - R7.5 One ground style and no repeated text (checked): no unnamed node-0 grounds beside named grounds of another net;
   the model name of a polarity with one model is stated once by the legend line, not written on every device.
 

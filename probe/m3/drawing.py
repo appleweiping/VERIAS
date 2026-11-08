@@ -83,7 +83,8 @@ def draw(ctx, pl, labels=frozenset(), cfg=None):
         if getattr(cfg, "compact", False):                    # round 6b: compact columns
             rep["compact"] = True
         for k in ("port_edge_auto", "label_port_edge", "port_band_pitch", "label_pieces",   # round 6b port policy
-                  "bulk_strap", "bulk_labels", "bulk_exit", "bjt_sub3", "rail_pin_join"):     # and bulk/rail switches
+                  "bulk_strap", "bulk_labels", "bulk_exit", "bjt_sub3", "rail_pin_join",      # and bulk/rail
+                  "bulk_default"):                                                            # switches
             if getattr(cfg, k, True) is False:
                 rep[k] = False
         if rep:

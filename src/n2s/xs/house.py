@@ -438,7 +438,7 @@ class HouseWriter:
                 head.append(f"@@{inv[role]}")
             elif role == "b" and kind in ("nmos", "pmos") and sym.name.endswith("_bs3") and "s" in sym.pins:
                 head.append("@@s")                # round 6b: body strapped to the source lead inside the symbol -
-                #                                   the bulk IS the net at the symbol's source pin (exact by construction)
+                #                                   the bulk IS the net at the symbol's source pin (exact by design)
             elif role == "s" and kind in ("npn", "pnp") and railspec.default_substrate(dev, self.iface):
                 head.append("@n2s_sub")           # round 6b: a 3-terminal BJT whose source statement names the default
                 props["n2s_sub"] = self.net(dev.pins["s"])     # substrate 0: netlisted as written
@@ -585,6 +585,8 @@ class HouseWriter:
                 self.note(inst, "n2s_note_net.sym")
             elif r == "legend":
                 self.legend(inst)
+            elif r == "alias" and railspec.parse_bulk_default(inst.label or ""):
+                self.note(inst)                   # round 6b: the declared bulk default ('nmos bulk = N') is shown
             # 'directives' text cells are shown by the code block that also netlists the cards
         missing_ports = [p for p in self.port_order if p not in self.emitted_ports]
         if missing_ports:

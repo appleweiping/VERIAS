@@ -97,12 +97,13 @@ def _netlabel_symbol(text: str) -> Symbol:
 
 
 # ============================================================================================ shared rules and records
-def three_terminal_ok(dev, planned_rails) -> bool:
+def three_terminal_ok(dev, planned_rails, default=None) -> bool:
     """Generator side of the ONE implied-bulk rule (I2 §3.6): the MOS may be drawn 3-terminal iff
-    binding.implied_bulk(kind, planned_rails) names its bulk net. planned_rails = {name: 'low' | 'high'} for the rail
-    nets the realization draws as rail glyphs."""
+    binding.implied_bulk(kind, planned_rails, default) names its bulk net. planned_rails = {name: 'low' | 'high'} for
+    the rail nets the realization draws as rail glyphs; default = the polarity's declared bulk default (round 6b)."""
     from .binding import implied_bulk
-    return dev.kind in ("nmos", "pmos") and implied_bulk(dev.kind, planned_rails) == dev.pins.get("b")
+    ib = implied_bulk(dev.kind, planned_rails) if default is None else implied_bulk(dev.kind, planned_rails, default)
+    return dev.kind in ("nmos", "pmos") and ib == dev.pins.get("b")
 
 
 def _ctext(v):
@@ -196,14 +197,15 @@ def _device_text(d, c, cfg, plan=None) -> str:
 
 # ============================================================================================ symbols
 def choose_symbol(dev, info, rails, *, bulk_rule: str = "r2", planned=None, bulk_on_pin=True, bulk_strap=False,
-                  bjt_sub3=False, iface=None):
+                  bjt_sub3=False, iface=None, bulk_default=None):
     """(symbol, pin_map) of a device. bulk_rule 'r2' = round 2 (3-terminal iff the bulk is the only ground / supply
     rail of its polarity); 'implied_bulk' = I2 §3.6 (three_terminal_ok with the planned rail glyphs and the bulk on a
     non-bulk pin); 'bulk4' = always 4-terminal.
     Round 6b: bulk_strap (implied_bulk only; representation.bulk_strap) - a MOS whose bulk is not implied but is the
     net drawn at its symbol's source lead gets the body-to-source strap symbol <kind>_bs3 (precedence: implied
     3-terminal, then the strap, then 4-terminal; a switch glyph keeps its own rule); bjt_sub3 (representation.bjt_sub3)
-    - a BJT whose substrate is node 0, the SPICE default (railspec.default_substrate), is drawn 3-terminal."""
+    - a BJT whose substrate is node 0, the SPICE default (railspec.default_substrate), is drawn 3-terminal;
+    bulk_default {kind: net} (representation.bulk_default) - the declared bulk default of a polarity."""
     k = dev.kind
     if k in ("nmos", "pmos"):
         b = dev.pins["b"]
@@ -211,7 +213,7 @@ def choose_symbol(dev, info, rails, *, bulk_rule: str = "r2", planned=None, bulk
             implied = (k == "nmos" and is_ground(b) and len(rails["gnd"]) == 1) or \
                       (k == "pmos" and is_supply(b) and len(rails["vdd"]) == 1)
         elif bulk_rule == "implied_bulk":
-            implied = bool(bulk_on_pin) and three_terminal_ok(dev, planned or {})
+            implied = bool(bulk_on_pin) and three_terminal_ok(dev, planned or {}, (bulk_default or {}).get(k))
         elif bulk_rule == "bulk4":
             implied = False
         else:
@@ -457,6 +459,22 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         from .railspec import implicit_pin
         carried = {n for d in c.devices for r, n in d.pins.items() if not implicit_pin(d, r, c.interface)}
         planned = {n: k for n, k in planned.items() if n in carried}
+    bulk_def = {}
+    if r3 and getattr(rep, "bulk_default", False) and planned:
+        # round 6b (bulk audit, SC filters: vss and agnd are both drawn ground rails, so no NMOS could imply its bulk
+        # and every switch carried a vss bulk stub): when several rails of a polarity's class are drawn and EVERY
+        # device of that polarity has its bulk on one of them, that rail is the polarity's declared bulk default -
+        # shown by a visible 'nmos bulk = N' cell that the verifier reads (railspec.parse_bulk_default)
+        from .binding import implied_bulk
+        for k_, want in (("nmos", "low"), ("pmos", "high")):
+            bs = {d.pins.get("b") for d in c.devices if d.kind == k_}
+            b_ = next(iter(bs)) if len(bs) == 1 else None
+            if b_ is None or implied_bulk(k_, planned) is not None or planned.get(b_) != want or \
+                    (on_pins is not None and b_ not in on_pins):
+                continue
+            bulk_def[k_] = b_
+            from .railspec import bulk_default_text
+            rs.legend.append(bulk_default_text(k_, b_))
     texts = {d.name: _device_text(d, c, cfg, plan) for d in c.devices if d.pins}
     if cfg.text_policy == "dl":                     # pitch rung: the base pitch fits the device text (I1 §4.9)
         tpx, tpy = text_pitch(texts.values(), floor=(px_, py_))
@@ -473,7 +491,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         else:
             sym, pm = choose_symbol(d, info, rails, bulk_rule=cfg.bulk_rule, planned=planned,
                                     bulk_on_pin=(d.pins.get("b") in on_pins) if on_pins is not None else True,
-                                    bulk_strap=strap, bjt_sub3=sub3, iface=c.interface)
+                                    bulk_strap=strap, bjt_sub3=sub3, iface=c.interface, bulk_default=bulk_def)
         xc = OX + pl.col[d.name] * px_
         top = OY + pl.row[d.name] * py_
         flipH = bool(pl.flipH.get(d.name, False))
