@@ -7,7 +7,9 @@ Selecting a model (`get_client(spec)`):
   * $N2S_MODEL is used when spec is None.
 Keys are never stored in configuration: a profile names the ENVIRONMENT VARIABLE that holds its key.
 Every call can be cached (replay by request fingerprint: identical prompt text + image bytes -> stored reply) and is
-appended to a JSONL ledger (time, profile, provider, model, tag, tokens, cost, latency, ok, fingerprint).
+appended to a JSONL ledger (time, profile, provider, model, tag, tokens, cost, latency, ok, fingerprint). Tool-using
+requests (round 6b) pass through both: the fingerprint covers tools, tool calls and tool results, the cache restores
+the reply's tool calls and stop reason, and the ledger counts tools offered and tool calls returned.
 """
 from __future__ import annotations
 
@@ -61,7 +63,7 @@ class CachedClient(ModelClient):
         p = self.dir / f"{self.inner.provider}__{self.inner.model}__{fp[:32]}.json"
         if self.mode in ("readwrite", "read") and p.exists():
             d = json.loads(p.read_text(encoding="utf-8"))
-            r = ModelResponse(**{k: v for k, v in d.items() if k in ModelResponse.__dataclass_fields__})
+            r = ModelResponse.from_dict(d)          # tool calls come back as ToolCall (round 6b)
             r.cached = True
             return r
         if self.mode == "read":
@@ -71,6 +73,8 @@ class CachedClient(ModelClient):
             d = r.to_dict()
             d["request"] = {"tag": req.tag, "system_sha": __import__("hashlib").sha256(req.system.encode()).hexdigest(),
                             "fingerprint": fp}
+            if req.tools:
+                d["request"]["tools"] = [t.name for t in req.tools]
             p.write_text(json.dumps(d, indent=1), encoding="utf-8")
         return r
 
@@ -86,7 +90,9 @@ class LedgerClient(ModelClient):
         rec = {"time": time.strftime("%Y-%m-%dT%H:%M:%S"), "profile": self.profile, "provider": r.provider,
                "model": r.model, "tag": req.tag, "usage": r.usage, "cost_usd": r.cost_usd,
                "latency_s": round(r.latency_s, 2), "cached": r.cached, "ok": r.ok, "error": r.error,
-               "fingerprint": req.fingerprint()[:16], "n_images": sum(len(m.images) for m in req.messages),
+               "fingerprint": req.fingerprint()[:16],
+               "n_images": sum(len(m.images) + sum(len(t.images) for t in m.tool_results) for m in req.messages),
+               "n_tools": len(req.tools), "n_tool_calls": len(r.tool_calls),     # round 6b
                "meta": req.meta}
         with open(self.ledger, "a", encoding="utf-8") as fh:
             fh.write(json.dumps(rec) + "\n")

@@ -5,6 +5,10 @@ The framework (circuit analysis, editor operations, checks, records) never impor
 (text, parsed JSON when requested, usage, cost, latency). Providers live in n2s.model.providers and are selected by
 configuration (n2s.model.config), so the same framework runs with Claude Code on a subscription, the Anthropic API,
 an OpenAI-compatible endpoint (DeepSeek, vLLM, a proxy) or a replay cache.
+
+Tool calling (round 6b): a request may offer tools (`ToolSpec`: name, description, JSON-schema input); the reply then
+carries `ToolCall`s, the caller runs them and answers in the next user turn with `ToolResult`s (text and image files).
+The model layer only carries these; the engineering layer registers and executes the tools.
 """
 from __future__ import annotations
 
@@ -16,10 +20,48 @@ from pathlib import Path
 
 
 @dataclass
+class ToolSpec:
+    """A tool the model may call (round 6b): `input_schema` is a JSON schema of the call's input object."""
+    name: str
+    description: str
+    input_schema: dict = field(default_factory=lambda: {"type": "object", "properties": {}})
+
+
+@dataclass
+class ToolCall:
+    """One tool call in an assistant turn (round 6b); `id` links it to its ToolResult."""
+    id: str
+    name: str
+    input: dict = field(default_factory=dict)
+
+
+@dataclass
+class ToolResult:
+    """The outcome of one ToolCall, sent back in the next user turn (round 6b); `images` are local PNG/JPEG paths."""
+    call_id: str
+    content: str
+    images: list = field(default_factory=list)
+    is_error: bool = False
+
+
+@dataclass
 class Message:
     role: str                         # 'user' | 'assistant'
-    text: str
+    text: str = ""
     images: list = field(default_factory=list)      # local PNG/JPEG paths shown with this message
+    tool_calls: list = field(default_factory=list)    # ToolCall, assistant turns (round 6b)
+    tool_results: list = field(default_factory=list)  # ToolResult, user turns (round 6b)
+
+
+def _hash_image(h, p) -> None:
+    try:
+        h.update(hashlib.sha256(Path(p).read_bytes()).digest())
+    except OSError:
+        h.update(str(p).encode())
+
+
+def _canon(v) -> bytes:
+    return json.dumps(v, sort_keys=True, ensure_ascii=False, default=str).encode()
 
 
 @dataclass
@@ -31,20 +73,28 @@ class ModelRequest:
     json_output: bool = True          # the reply must contain one JSON object (parsed into ModelResponse.data)
     tag: str = ""                     # caller label for the ledger, e.g. 'plan:telescopic_ota'
     meta: dict = field(default_factory=dict)
+    tools: list = field(default_factory=list)       # ToolSpec offered to the model (round 6b)
 
     def fingerprint(self) -> str:
-        """Content hash (text + image bytes) used by the replay cache."""
+        """Content hash (text + image bytes) used by the replay cache. Tool calls, tool results (with their image
+        bytes) and offered tools are hashed only when present, so a plain request keeps its round-6 fingerprint and
+        existing replay caches keep hitting (round 6b); their sections start with a NUL byte that prompt text lacks."""
         h = hashlib.sha256()
         h.update(self.system.encode())
         for m in self.messages:
             h.update(f"\n<{m.role}>\n".encode())
             h.update(m.text.encode())
             for p in m.images:
-                try:
-                    h.update(hashlib.sha256(Path(p).read_bytes()).digest())
-                except OSError:
-                    h.update(str(p).encode())
+                _hash_image(h, p)
+            if m.tool_calls:
+                h.update(b"\x00tool_calls\x00" + _canon([[c.id, c.name, c.input] for c in m.tool_calls]))
+            for r in m.tool_results:
+                h.update(b"\x00tool_result\x00" + _canon([r.call_id, r.content, bool(r.is_error), len(r.images)]))
+                for p in r.images:
+                    _hash_image(h, p)
         h.update(json.dumps([self.max_tokens, self.temperature, self.json_output]).encode())
+        if self.tools:
+            h.update(b"\x00tools\x00" + _canon([[t.name, t.description, t.input_schema] for t in self.tools]))
         return h.hexdigest()
 
 
@@ -60,6 +110,8 @@ class ModelResponse:
     cached: bool = False
     error: str | None = None
     raw: dict = field(default_factory=dict)
+    tool_calls: list = field(default_factory=list)  # ToolCall requested by the model (round 6b)
+    stop_reason: str = ""                           # the provider's stop/finish reason, e.g. 'tool_use', 'end_turn'
 
     @property
     def ok(self) -> bool:
@@ -69,6 +121,13 @@ class ModelResponse:
         d = asdict(self)
         d.pop("raw", None)
         return d
+
+    @classmethod
+    def from_dict(cls, d: dict) -> ModelResponse:
+        """Inverse of to_dict (replay cache): unknown keys are ignored, tool calls become ToolCall again."""
+        r = cls(**{k: v for k, v in d.items() if k in cls.__dataclass_fields__})
+        r.tool_calls = [c if isinstance(c, ToolCall) else ToolCall(**c) for c in (r.tool_calls or [])]
+        return r
 
 
 class ModelError(RuntimeError):
@@ -126,4 +185,5 @@ class ModelClient:
         return {"provider": self.provider, "model": self.model}
 
 
-__all__ = ["Message", "ModelRequest", "ModelResponse", "ModelClient", "ModelError", "extract_json"]
+__all__ = ["Message", "ModelRequest", "ModelResponse", "ModelClient", "ModelError", "extract_json",
+           "ToolSpec", "ToolCall", "ToolResult"]
