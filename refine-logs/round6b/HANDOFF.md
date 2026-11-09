@@ -68,6 +68,27 @@ Reading:
   versions (`tests/round6b/test_agent_parity.py`).
 
 ## 4. Status (see LOG.md for numbers)
+- **Merged on the branch (4ab1cc5, 184 tests):** everything of §4 below plus the components toward the official
+  drawing (worktree branch r6b-sota): fully differential amplifier polarity (+ input / - output on top), designer
+  label convention (anonymous internal nodes wired; ablation arm plan_loop_nolabelpol), structure-aware exemplar
+  retrieval, cell rail pins by connectivity, rail rule R3 (no supply domain fed through a resistor from a node),
+  brief fixes from the diagnosis workflow (DC branches, numbered port twins, cell channel, diode-first mirrors, hint
+  order is no placement, stage hint removed), house rule R3.2 polarity wording, findings marked on the picture
+  (ids shared with the list; ablation plan_loop_plainimg), EEschematic arm (agent branch r6b-eesch; calls keyed per
+  circuit).
+- **M6 (dev, live, code 270dc22+, results/r6b/m6):** plan_loop .750, plan .756, ops .754, bo4 .761, noimg .746,
+  norules .725, nobrief .799, direct_loop .722, rules .624, review .710, elk .219; brief -.049 [-.107, +.005]
+  (redesigned), picture +.005 DF but warnings 1.18 vs .86 (redesigned: marks), house rules +.025 DF and warnings
+  -1.2, loop: readability (warnings 1.18 vs 1.59), bo4 best warnings (.41).
+- **s18 (live, merged code, 4 first plans):** both SC filters now upright in every sample (tau_y +.71..+.94, was
+  -.85..-.89), DF .68-.72 / .62-.71 (was .41-.50).
+- **Running:** M7 = runs/r6b_dev/m7.sh (method candidates plan_loop / plan_loop_ex / plan_bo4_ex, ablations
+  nolabelpol / plainimg / noimg / nobrief / norules; EXTERNAL baselines eeschematic, direct, direct_loop, elk; rules);
+  M7_DONE in m7_model.log. Then: R=runs/r6b_dev/m7 OUT=results/r6b/m7 bash scripts/r6b_finalize_dev.sh (add the new
+  arms to its --arms list and to r6b_compare PAIRS), decide the method, freeze, test run (scripts/r6b_final.sh with
+  the external baselines), PPT and paper (external baselines only).
+
+### Earlier status
 - **Merged on the branch (270dc22):** engine readability s1-s9; one framework; fair direct baseline; provenance; the
   dev-audit defect fixes (diagnosis workflow: ports, text, labels, bulk/rails, routing, space), checker v3, certificate
   false-alarm fixes, baselines (ELK, direct) under the engine's symbol rules, the 32 confirmed findings of the
