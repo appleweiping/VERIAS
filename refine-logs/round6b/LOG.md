@@ -384,3 +384,9 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
   1.18 vs .86), norules .725 (+.025, warnings 1.18 vs 2.36), plan .756 (loop -.006, warnings 1.18 vs 1.59), ops
   .754, bo4 .761 (warnings .41), direct_loop .722 (+.029 [-.026, +.080]), review .710, rules .624, elk .219.
 - M7 launched (merged code 4ab1cc5): runs/r6b_dev/m7.sh.
+- s18 complete (merged code, plan_bo4 = four independent first plans with the new brief, live), mean first-plan DF
+  per pair, new brief / M6 old brief / M5 old brief / M5+M6 no brief: i2n_007 .692/.681/.607/.750, i2n_039
+  .665/.532/.545/.637, cdb_wl .425/.366/.268/.540, ag_642 .591/.545/.549/.617, ex_SC .705/.580/.509/.580, cdb SC
+  .680/.515/.463/.704; mean .626 vs .537 (old brief) vs .638 (no brief, old code): on the six pairs where the brief
+  had hurt most, the gap to no brief shrinks from -.10 to -.01. cdb_wl stays the exception (samples .472/.379:
+  the preamp beside the latch box). M7 measures brief vs no brief on the same new code over all 22 pairs.
