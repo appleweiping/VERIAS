@@ -27,6 +27,7 @@ PLAN_SCHEMA = """## Floor plan format (JSON object "plan")
   horizontal capacitors of its row, phase gate below); without it, it hangs vertically (shunt switches);
 - "labels": nets drawn by name labels instead of wires; the engine wires each local piece (pins of one device or
   neighbouring slots) and labels each piece once; a clock net keeps a label at every pin; never supply/ground rails;
+  only named nets (clocks, ports, named reference/bias lines) - an anonymous internal node (net4) is always wired;
 - "ports": "left"/"right" puts the port's pin glyph on that OUTER EDGE of the drawing at the height of the pin it
   connects to (good for inputs/outputs); "auto" lets the engine choose: the outer edge when a straight wire from the
   net's outermost pin reaches it, otherwise the pin glyph stands at the edge and the net carries its name on its wire

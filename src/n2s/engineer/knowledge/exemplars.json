@@ -184,7 +184,25 @@
    "notes": "designer's drawing: inputs left and right edges at lower-middle height: VIN enters from the left (text x~140) and VIP from the right (text x~1207), both at y~651 on the input-pair row, outputs interior centre: VON/VOP are text labels at y~382 on the latch gate lines x~512 / x~757, between the latch (above) and the reset pair (below); no output pins at the page edge, flow bottom-to-top. Two stacked stages on one vertical axis. First stage (lower half): clocked NMOS tail at the bottom (y~813), input pair above it (y~651), clocked PMOS loads at the outer edges (y~497). DIP/DIN rise on the outer trunks x~411 / x~876 to the gates of the reset/coupling NMOS (y~449), whose drains drive V"
   },
   "grid": "row\\col        0              1              2              3              4              5              6              7              8              9       \n0              .              .              .              .        <MTAIL_P_1(p)  >MTAIL_P_2(p)        .              .              .              .       \n1              .              .              .              .         <MINV_P_P(p)   >MINV_P_N(p)        .              .              .              .       \n2              .              .              .              .         <MINV_N_P(n)   >MINV_N_N(n)        .              .              .              .       \n3              .              .         <MRESET_N(n)        .              .              .              .         >MRESET_P(n)        .              .       \n4         <MLOAD_N(p)         .              .              .              .              .              .              .              .         >MLOAD_P(p)  \n5              .          <MIN_N(n)          .              .              .              .              .              .          >MIN_P(n)          .       \n6              .              .              .         >MTAIL_1(n)         .              .         <MTAIL_2(n)         .              .              .       \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
-  "repairs": []
+  "repairs": [],
+  "signature": {
+   "nmos": 8,
+   "pmos": 6,
+   "bjt": 0,
+   "res": 0,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 6,
+   "clk": 2,
+   "dports": 3,
+   "diff": 1,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
  },
  {
   "pair": "ex_high_speed_comparator",
@@ -385,7 +403,25 @@
    "rail 'vss' is never a label net",
    "mn13: moved from (10,1) to free slot (11, 1)",
    "mn14: moved from (0,1) to free slot (1, 1)"
-  ]
+  ],
+  "signature": {
+   "nmos": 7,
+   "pmos": 8,
+   "bjt": 0,
+   "res": 0,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 5,
+   "clk": 1,
+   "dports": 2,
+   "diff": 1,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
  },
  {
   "pair": "ex_high_speed_comparator_charge_flow",
@@ -586,7 +622,25 @@
    "rail 'vss' is never a label net",
    "mn13: moved from (10,1) to free slot (11, 1)",
    "mn14: moved from (0,1) to free slot (1, 1)"
-  ]
+  ],
+  "signature": {
+   "nmos": 7,
+   "pmos": 8,
+   "bjt": 0,
+   "res": 0,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 5,
+   "clk": 1,
+   "dports": 2,
+   "diff": 1,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
  },
  {
   "pair": "ex_switched_capacitor_filter",
@@ -863,7 +917,25 @@
    "rail 'vss' is never a label net",
    "pair ['m4', 'm5'] ignored",
    "pair ['m8', 'm9'] ignored"
-  ]
+  ],
+  "signature": {
+   "nmos": 12,
+   "pmos": 0,
+   "bjt": 0,
+   "res": 0,
+   "cap": 10,
+   "ind": 0,
+   "diode": 0,
+   "cell": 1,
+   "switch": 12,
+   "clk": 0,
+   "dports": 2,
+   "diff": 4,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
  },
  {
   "pair": "ex_telescopic_ota",
@@ -1008,7 +1080,25 @@
    "notes": "designer's drawing: inputs left and right: vinp enters from the left (stub y~620 into M3) and vinn from the right (into M4), mirror-symmetric, at the input-pair row in the lower part of the stack, outputs left and right: voutn exits left and voutp exits right at y~395, between the PMOS cascode row (M7/M8) and the NMOS cascode row (M5/M6), flow bottom-to-top within each half (input pair y~620 -> NMOS cascode -> output node y~395); vdd at top, ground at bottom; differential halves mirrored about x~555.4. Classic fully differential telescopic cascode drawn as two vertical four-high stacks (PMOS current source, PMOS cascode, NMOS cascode, NMOS input) on lead lines x~386 and x~724; the input devices face outward so their bodies sit ~94 px outside the cascode column centres. Bias gates are shared interi"
   },
   "grid": "row\\col     0        1        2        3        4        5    \n0           .        .      >m9(p)     .     <m10(p)     .    \n1           .        .      >m7(p)     .      <m8(p)     .    \n2           .        .      >m5(n)     .      <m6(n)     .    \n3           .      <m3(n)     .        .        .      >m4(n) \n4         >m1(n)     .        .      <m2(n)     .        .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
-  "repairs": []
+  "repairs": [],
+  "signature": {
+   "nmos": 6,
+   "pmos": 4,
+   "bjt": 0,
+   "res": 0,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 2,
+   "diff": 1,
+   "mirror": 1,
+   "xc": 0,
+   "cascode": 4,
+   "inv": 0
+  }
  },
  {
   "pair": "ex_telescopic_ota_guard_ring",
@@ -1152,7 +1242,25 @@
    "notes": "designer's drawing: inputs left and right: vinp enters from the left (stub y~620 into M3) and vinn from the right (into M4), mirror-symmetric, at the input-pair row in the lower part of the stack, outputs left and right: voutn exits left and voutp exits right at y~395, between the PMOS cascode row (M7/M8) and the NMOS cascode row (M5/M6), flow bottom-to-top within each half (input pair y~620 -> NMOS cascode -> output node y~395); vdd at top, ground at bottom; differential halves mirrored about x~555.4. Classic fully differential telescopic cascode drawn as two vertical four-high stacks (PMOS current source, PMOS cascode, NMOS cascode, NMOS input) on lead lines x~386 and x~724; the input devices face outward so their bodies sit ~94 px outside the cascode column centres. Bias gates are shared interi"
   },
   "grid": "row\\col     0        1        2        3        4        5    \n0           .        .      >m9(p)     .     <m10(p)     .    \n1           .        .      >m7(p)     .      <m8(p)     .    \n2           .        .      >m5(n)     .      <m6(n)     .    \n3           .      <m3(n)     .        .        .      >m4(n) \n4         >m1(n)     .        .      <m2(n)     .        .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
-  "repairs": []
+  "repairs": [],
+  "signature": {
+   "nmos": 6,
+   "pmos": 4,
+   "bjt": 0,
+   "res": 0,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 2,
+   "diff": 1,
+   "mirror": 1,
+   "xc": 0,
+   "cascode": 4,
+   "inv": 0
+  }
  },
  {
   "pair": "cdb_lfa_fully_differential_telescopic_ota",
@@ -1272,7 +1380,25 @@
   "repairs": [
    "c2: not in the plan; placed at (6,2)",
    "c3: not in the plan; placed at (7,2)"
-  ]
+  ],
+  "signature": {
+   "nmos": 6,
+   "pmos": 4,
+   "bjt": 0,
+   "res": 0,
+   "cap": 2,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 2,
+   "diff": 1,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 2,
+   "inv": 0
+  }
  },
  {
   "pair": "cdb_lfa_switched_capacitor_filter",
@@ -1549,7 +1675,25 @@
    "rail 'vss' is never a label net",
    "pair ['m4', 'm5'] ignored",
    "pair ['m8', 'm9'] ignored"
-  ]
+  ],
+  "signature": {
+   "nmos": 12,
+   "pmos": 0,
+   "bjt": 0,
+   "res": 0,
+   "cap": 10,
+   "ind": 0,
+   "diode": 0,
+   "cell": 1,
+   "switch": 12,
+   "clk": 2,
+   "dports": 2,
+   "diff": 4,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
  },
  {
   "pair": "cdb_lfa_telescopic_ota_fully_differential",
@@ -1694,7 +1838,25 @@
    "notes": "designer's drawing: Fully differential telescopic cascode drawn as two mirrored vertical stacks: vinp enters from the left and vinn from the right at the input-pair row; voutn exits left and voutp right between the PMOS and NMOS cascodes; vdd tee at the top, Id source at the far left, tail mirror and ground at the bottom."
   },
   "grid": "row\\col    0       1       2       3       4       5    \n0          .       .     >m1(p)    .     <m2(p)    .    \n1          .       .     >m6(p)    .     <m7(p)    .    \n2          .       .     >m9(n)    .     <m8(n)    .    \n3          .     <m0(n)    .       .       .     >m3(n) \n4        >m5(n)    .       .     <m4(n)    .       .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
-  "repairs": []
+  "repairs": [],
+  "signature": {
+   "nmos": 6,
+   "pmos": 4,
+   "bjt": 0,
+   "res": 0,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 2,
+   "diff": 1,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 2,
+   "inv": 0
+  }
  },
  {
   "pair": "cdb_lfa_telescopic_ota_fully_differential_sc_cmfb",
@@ -1839,7 +2001,25 @@
    "notes": "designer's drawing: Fully differential telescopic cascode OTA drawn as two mirrored four-high stacks (PMOS source M9/M10, PMOS cascode M7/M8, NMOS cascode M5/M6, NMOS input M3/M4) about x~555; Vinp enters left / Vinn right at the input row, Voutn exits left / Voutp right at y~395; bias gates are labelled interior wires; tail mirror M1/M2 with the Id reference source at the lower left; supply tee on top, ground at the"
   },
   "grid": "row\\col    0       1       2       3       4       5    \n0          .       .     >m1(p)    .     <m2(p)    .    \n1          .       .     >m6(p)    .     <m7(p)    .    \n2          .       .     >m9(n)    .     <m8(n)    .    \n3          .     <m0(n)    .       .       .     >m3(n) \n4        >m5(n)    .       .     <m4(n)    .       .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
-  "repairs": []
+  "repairs": [],
+  "signature": {
+   "nmos": 6,
+   "pmos": 4,
+   "bjt": 0,
+   "res": 0,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 2,
+   "diff": 1,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 2,
+   "inv": 0
+  }
  },
  {
   "pair": "cdb_wl_double_tail_sense_amplifier",
@@ -1956,7 +2136,25 @@
    "pair ['xI2/xI1/MP1', 'xI2/xI1/MP0'] ignored",
    "pair ['xI2/xI0/MN1', 'xI2/xI0/MN0'] ignored",
    "xI2: not in the plan; placed at (7,1)"
-  ]
+  ],
+  "signature": {
+   "nmos": 5,
+   "pmos": 3,
+   "bjt": 0,
+   "res": 0,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 1,
+   "switch": 4,
+   "clk": 2,
+   "dports": 2,
+   "diff": 1,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
  },
  {
   "pair": "ag_605",
@@ -2017,7 +2215,25 @@
    "notes": "designer's drawing: Reference current I1 flows down from +V into the diode-connected Q1 on the left; the mirrored current I2 is drawn as a dashed branch from +V into the Q2 collector on the right; emitter resistors R1/R2 go to ground at the bottom."
   },
   "grid": "row\\col    0       1       2       3    \n0          .     >Q1(Q)  <Q0(Q)    .    \n1        R0(R)     .       .     R1(R)  \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
-  "repairs": []
+  "repairs": [],
+  "signature": {
+   "nmos": 0,
+   "pmos": 0,
+   "bjt": 2,
+   "res": 2,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 0,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
  },
  {
   "pair": "ag_389",
@@ -2082,7 +2298,25 @@
    "notes": "designer's drawing: Two sample-and-hold channels stacked vertically: inputs Vin1/Vin2 from the left, NMOS switches with horizontal channels and gates up (shared CK line from a top terminal), outputs Vout1/Vout2 to the right with the hold capacitors (upper one above its output, lower one below)."
   },
   "grid": "row\\col    0       1    \n0          .     ~C0(C) \n1        M1(n)     .    \n2        M2(n)     .    \n3          .     ~C1(C) \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
-  "repairs": []
+  "repairs": [],
+  "signature": {
+   "nmos": 2,
+   "pmos": 0,
+   "bjt": 0,
+   "res": 0,
+   "cap": 2,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 2,
+   "diff": 0,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
  },
  {
   "pair": "ag_378",
@@ -2200,7 +2434,25 @@
    "notes": "designer's drawing: Bandgap core: VDD rail at the top feeds the PMOS sources M3/M4 driving nodes X (left) and Y (right); X goes down to Q1 and R3, Y through R1 to Q2 and to R2; the amplifier Ma/Mb in the middle senses X and Y and drives the M3/M4 gate line through its Mc/Md mirror load; tail source ISS and grounds at the bottom."
   },
   "grid": "row\\col    0       1       2       3       4       5       6       7       8    \n0          .       .     >M7(p)    .       .       .       .     <M6(p)    .    \n1          .       .       .       .     >M8(p)  <M9(p)    .       .       .    \n2          .       .       .     <M3(n)    .       .     >M5(n)    .       .    \n3        R0(R)     .       .       .       .       .       .     R1(R)   R2(R)  \n4          .     <Q1(Q)    .       .       .       .       .     <Q0(Q)    .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
-  "repairs": []
+  "repairs": [],
+  "signature": {
+   "nmos": 2,
+   "pmos": 4,
+   "bjt": 2,
+   "res": 3,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 1,
+   "mirror": 1,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
  },
  {
   "pair": "ag_642",
@@ -2437,7 +2689,25 @@
   "grid": "row\\col     0        1        2        3        4        5        6        7        8        9        10       11   \n0           .        .        .        .        .        .        .        .        .      >M0(p)     .        .    \n1         R0(R)      .        .      >M2(p)     .      <M1(p)     .      <M3(p)     .        .        .        .    \n2           .        .        .        .        .        .        .        .        .        .        .      ~D0(D) \n3           .        .        .        .        .        .        .        .      <M4(p)     .        .        .    \n4           .        .      <M9(n)     .        .        .     >M10(n)     .        .        .        .        .    \n5           .        .        .        .        .        .        .        .      <M5(p)     .      <M6(p)     .    \n6           .        .        .        .      R2(R)      .        .        .        .        .        .     <M17(n) \n7           .        .      <M7(p)     .        .        .      >M8(p)     .        .        .        .        .    \n8         ~C0(C)     .        .        .        .        .        .     <M13(n)  <M14(n)     .     <M15(n)  <M16(n) \n9           .      R1(R)      .     >M11(n)     .     <M12(n)     .        .        .        .        .        .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
   "repairs": [
    "rail 'VSS' is never a label net"
-  ]
+  ],
+  "signature": {
+   "nmos": 9,
+   "pmos": 9,
+   "bjt": 0,
+   "res": 3,
+   "cap": 1,
+   "ind": 0,
+   "diode": 1,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 2,
+   "mirror": 3,
+   "xc": 0,
+   "cascode": 1,
+   "inv": 0
+  }
  },
  {
   "pair": "ag_1049",
@@ -2813,7 +3083,25 @@
   "grid": "row\\col     0        1        2        3        4        5        6        7        8        9        10       11       12       13       14       15       16   \n0         >M0(p)     .        .        .      >M1(p)   <M2(p)     .        .        .        .      >M3(p)   <M4(p)     .        .        .      <M5(p)   <M6(p) \n1           .        .        .      M7(p)      .        .        .        .        .        .        .        .        .      M8(p)      .        .        .    \n2           .        .        .      <M9(n)     .        .        .        .        .        .        .        .        .     >M10(n)     .        .        .    \n3           .        .        .      M11(p)     .        .        .        .        .        .        .        .        .      M12(p)     .        .     <M16(n) \n4        >M13(n)     .        .        .        .        .        .        .        .     >M14(n)     .        .        .        .        .     <M15(n)     .    \n5           .      C0(C)      .     >M17(p)  <M18(p)     .        .        .        .     >M21(n)     .     >M19(p)     .     <M20(p)   C1(C)      .        .    \n6           .        .        .        .     <M22(n)     .        .        .        .        .        .     >M23(n)     .        .        .        .        .    \n7           .        .        .      R0(R)      .        .        .        .        .        .        .        .        .      R1(R)      .        .        .    \n8           .        .        .        .     <M25(n)     .        .     <M24(n)     .        .        .        .        .        .        .        .        .    \n9           .        .        .     >M26(p)  <M27(p)     .        .        .      C2(C)      .        .        .        .     <M29(p)     .        .        .    \n10          .        .        .        .        .        .        .        .        .        .     <M28(p)     .        .        .        .        .        .    \n11          .        .     <M30(n)     .        .        .     >M31(n)     .        .        .        .        .        .     <M32(n)     .        .        .    \n12          .        .        .     <M33(n)     .        .        .        .        .        .        .        .     >M34(n)  <M35(n)     .        .        .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
   "repairs": [
    "port side for non-port 'VB1' ignored"
-  ]
+  ],
+  "signature": {
+   "nmos": 17,
+   "pmos": 19,
+   "bjt": 0,
+   "res": 2,
+   "cap": 3,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 1,
+   "diff": 3,
+   "mirror": 7,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
  },
  {
   "pair": "i2n_007",
@@ -3020,7 +3308,25 @@
    "notes": "designer's drawing: Supply rail on top, ground rail at the bottom; a row of cascoded PMOS current sources spans the top, the error-amplifier pair in the centre, the bandgap branches (Q1 with R2A on the left, R1+Q2 and R2B on the right) below it; the OPO feedback loop sits at the far left and the V_REF output leaves at the right edge."
   },
   "grid": "row\\col     0        1        2        3        4        5        6        7        8        9        10       11       12       13   \n0           .        .        .     >M13(p)     .     <M12(p)     .        .     <M11(p)     .        .     <M10(p)     .      <M9(p) \n1         >M3(p)     .      <M4(p)     .        .      <M8(p)     .        .      <M7(p)     .        .      <M6(p)     .      <M5(p) \n2           .        .        .        .        .        .      <M2(p)     .        .        .      >M1(p)     .        .        .    \n3           .        .        .        .        .        .        .        .        .        .        .      R2(R)    R3(R)    R1(R)  \n4        >M18(n)     .     <M17(n)     .      R4(R)      .        .     >M15(n)     .     <M14(n)     .        .        .        .    \n5           .      M16(n)     .        .        .      <Q2(Q)     .        .        .        .        .      <Q1(Q)     .        .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
-  "repairs": []
+  "repairs": [],
+  "signature": {
+   "nmos": 5,
+   "pmos": 13,
+   "bjt": 2,
+   "res": 4,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 1,
+   "mirror": 1,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
  },
  {
   "pair": "i2n_039",
@@ -3261,7 +3567,25 @@
    "notes": "designer's drawing: Left to right: Bandgap Core box (M01/M02 PMOS over R4/R1 and R3/R2 resistor columns and Q1(N)/Q2(1)), Startup box (M03, M05/M06, M04), an unboxed middle column (M07, M10, Cm, M08/M09 mirror) and the Error Amplifier box (M11 tail, M12/M13 PMOS pair, M18/M19, NMOS loads M16/M14/M15/M17); n1/n2 run right on long horizontal wires to the error-amp inputs; VDD rail on top, ground rail at the bottom."
   },
   "grid": "row\\col     0        1        2        3        4        5        6        7        8        9        10       11       12       13       14       15       16   \n0           .     >M12(p)  <M10(p)     .     <M11(p)     .        .      <M1(p)     .        .        .      >M4(p)     .        .      <M9(p)     .        .    \n1         R4(R)      .        .      R2(R)      .      <M3(p)   <M2(p)     .        .        .        .        .      >M8(p)     .        .        .      <M7(p) \n2           .        .        .      R3(R)      .        .        .        .        .      C1(C)      .        .        .      <M6(p)     .      >M5(p)     .    \n3         R1(R)      .        .        .        .        .        .        .        .        .        .        .        .        .        .        .        .    \n4           .      >Q2(Q)   <Q1(Q)     .        .     >M19(n)     .        .     >M18(n)     .     <M17(n)     .     >M16(n)  <M15(n)     .     >M14(n)  <M13(n) \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
-  "repairs": []
+  "repairs": [],
+  "signature": {
+   "nmos": 7,
+   "pmos": 12,
+   "bjt": 2,
+   "res": 4,
+   "cap": 1,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 1,
+   "mirror": 5,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
  },
  {
   "pair": "i2n_016",
@@ -3382,7 +3706,25 @@
   "grid": "row\\col    0       1       2       3       4       5       6    \n0        >M1(p)    .       .       .     <M3(p)  <M2(p)    .    \n1          .       .       X1      .       .       .       .    \n2          .     ~R2(R)    .     ~R3(R)    .       .       .    \n3          .       .     R5(R)     .     R4(R)     .     R1(R)  \n4        >Q1(Q)    .       .       .     <Q2(Q)    .       .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
   "repairs": [
    "port side for non-port 'net6' ignored"
-  ]
+  ],
+  "signature": {
+   "nmos": 0,
+   "pmos": 3,
+   "bjt": 2,
+   "res": 5,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 1,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 0,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
  },
  {
   "pair": "i2n_025",
@@ -3526,7 +3868,25 @@
   "grid": "row\\col    0       1       2       3       4       5       6       7       8    \n0          .       .     >M4(p)    .     <M3(p)  <M2(p)  C1(C)     .     <M1(p) \n1          .       .       .       .       .       .       .     >M5(n)    .    \n2          .     R4(R)     .       X1    R3(R)     .       .       .     <M6(n) \n3          .     R2(R)     .       .       .     R1(R)     .       .       .    \n4        <Q3(Q)    .       .       .     <Q2(Q)  <Q1(Q)    .       .       .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
   "repairs": [
    "port side for non-port 'net2' ignored"
-  ]
+  ],
+  "signature": {
+   "nmos": 2,
+   "pmos": 4,
+   "bjt": 3,
+   "res": 4,
+   "cap": 1,
+   "ind": 0,
+   "diode": 0,
+   "cell": 1,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 0,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
  },
  {
   "pair": "i2n_096",
@@ -3565,7 +3925,25 @@
    "notes": "designer's drawing: Non-inverting amplifier: input viD enters on the left into the op-amp '+' input, output voD leaves on the right; the R2 feedback and R1/2 divider to ground hang below the op-amp."
   },
   "grid": "row\\col    0       1    \n0          .       X1   \n1          .     ~R2(R) \n2        R1(R)     .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
-  "repairs": []
+  "repairs": [],
+  "signature": {
+   "nmos": 0,
+   "pmos": 0,
+   "bjt": 0,
+   "res": 2,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 1,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 0,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
  },
  {
   "pair": "ag_937",
@@ -3609,6 +3987,24 @@
    "notes": "designer's drawing: Vertical stack: VDD bar on top, PMOS M2 (diode), NMOS M1 (diode), ground at bottom; VREF taken to the right between the '+' (midpoint) and '-' (ground) terminals."
   },
   "grid": "row\\col    0    \n0        <M0(p) \n1        <M1(n) \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
-  "repairs": []
+  "repairs": [],
+  "signature": {
+   "nmos": 1,
+   "pmos": 1,
+   "bjt": 0,
+   "res": 0,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 0,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
  }
 ]

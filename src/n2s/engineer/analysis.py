@@ -10,7 +10,8 @@ outputs are labelled HINTS because they can be wrong (round-4 diagnosis H3: rail
   * drive graph: which device's drain/source net drives which devices' gates (signal flow, feedback = cycles)
   * diode-connected devices (gate tied to drain), devices whose gate is a port, clocked devices
   * recognizer hints: differential pairs, current mirrors, cascodes, cross-coupled pairs, inverters, tails,
-    symmetric pairs, stages, name-based port roles
+    symmetric pairs, name-based port roles (round 6b: the stage hint is gone - wrong on 3 of 7 diagnosed dev
+    briefs and twice steering the plan)
 """
 from __future__ import annotations
 
@@ -32,11 +33,31 @@ def _fmt_params(d) -> str:
     return " ".join(f"{k}={raw[k]}" for k in keys[:8])
 
 
+def _cell_channel(d):
+    """(supply pin net, ground pin net) of a cell instance whose symbol classifies them (realize.CELL_SYMBOLS), or
+    None: the cell's own current path from its supply to its ground pin (round 6b, dev cdb_wl: the latch stack
+    vps -> MP1 -> net8 -> xI2 -> vgnd was missing from the branches)."""
+    from n2s.realize import CELL_SYMBOLS
+    sym = CELL_SYMBOLS.get(str(getattr(d.model, "text", d.model)))
+    pc = getattr(sym, "port_class", None) or {}
+    sp = [d.pins[r] for r, k in pc.items() if k == "supply" and r in d.pins]
+    gp = [d.pins[r] for r, k in pc.items() if k == "ground" and r in d.pins]
+    return (sp[0], gp[0]) if sp and gp else None
+
+
 def current_branches(c, supply, ground, limit: int = 40, max_len: int = 12) -> list:
-    """Simple channel paths from a supply net to a ground net (device chains), shortest first, at most `limit`."""
+    """Simple channel paths from a supply net to a ground net (device chains), shortest first, at most `limit`.
+    Round 6b (dev i2n_039: 'VDD -> M12 -> net13 -> R4 -> net6 -> C1 -> net7 -> M16 -> 0' steered the plan): DC paths
+    only - a capacitor carries no branch current; a cell instance conducts from its supply pin to its ground pin."""
     adj = defaultdict(list)
     for d in c.devices:
-        t = CHANNEL.get(d.kind)
+        if d.kind in ("subckt", "blackbox"):
+            cc = _cell_channel(d)
+            if cc and cc[0] != cc[1]:
+                adj[cc[0]].append((d.name, cc[1]))
+                adj[cc[1]].append((d.name, cc[0]))
+            continue
+        t = CHANNEL.get(d.kind) if d.kind != "cap" else None
         if not t or t[0] not in d.pins or t[1] not in d.pins:
             continue
         a, b = d.pins[t[0]], d.pins[t[1]]
@@ -89,7 +110,7 @@ def drive_graph(c, rails) -> dict:
             # round 6b (dev audit, i2n_016: the op-amp output closing a regulation loop drove nothing): a cell drives
             # the gates on its pins that are not inputs by name
             nets = {n for r, n in d.pins.items() if classify_port(str(r)) not in ("in", "clk", "bias")} - set(rails)
-        elif not t:
+        elif not t or d.kind == "cap":           # round 6b: a capacitor couples, it does not drive (dev i2n_039)
             continue
         else:
             nets = {d.pins.get(t[0]), d.pins.get(t[1])} - set(rails) - {None}
@@ -104,7 +125,11 @@ _PAIR_SUFFIXES = (("p", "n"), ("p", "m"), ("+", "-"), ("P", "N"), ("P", "M"))
 
 def port_pairs(ports) -> list:
     """Differential port pairs by name (vinp/vinn, outp/outm, in+/in-): the two names differ only in the final
-    p/n (or p/m, +/-) marker."""
+    p/n (or p/m, +/-) marker. Round 6b (dev cdb_wl: in1/in2, out1/out2 gave no symmetry axis): numbered twins
+    x1/x2 of the same input or output class (by name) with no third member."""
+    import re
+
+    from n2s.recognize import classify_port
     S, out = set(ports), []
     for a in sorted(ports):
         for x, y in _PAIR_SUFFIXES:
@@ -112,6 +137,12 @@ def port_pairs(ports) -> list:
                 b = a[: -len(x)] + y
                 if b in S and (a, b) not in out and (b, a) not in out:
                     out.append((a, b))
+        m = re.match(r"^(.+?)(_?)1$", a)
+        if m:
+            b, third = m.group(1) + m.group(2) + "2", m.group(1) + m.group(2) + "3"
+            ka = classify_port(a)
+            if b in S and third not in S and ka in ("in", "out") and classify_port(b) == ka and (a, b) not in out:
+                out.append((a, b))
     return out
 
 
@@ -195,15 +226,15 @@ def brief(eng, netlist_text: str | None = None, max_netlist_chars: int = 12000) 
     hints = {
         "differential_pairs": [list(x[:2]) + [x[2]] for x in st.diff_pairs if not (set(x[:2]) <= sw)],
         "clocked_switches": sorted(sw),
-        "current_mirrors": [{"devices": list(m[0]), "gate_net": m[1], "diode": m[2]} for m in st.mirrors],
+        # round 6b (dev i2n_007): the diode (the mirror's reference) first
+        "current_mirrors": [{"devices": sorted(m[0], key=lambda x: (x != m[2], x)), "gate_net": m[1], "diode": m[2]}
+                            for m in st.mirrors],
         "cascodes(lower,upper)": [list(x) for x in st.cascodes],
         "cross_coupled": [list(x) for x in st.cross_coupled],
         "inverters(n,p)": [list(x) for x in st.inverters],
         "tail_devices": list(st.tails),
         "symmetric_pairs": sym,
         "on_symmetry_axis": list(st.self_sym),
-        "stages": [{"id": s, "role": getattr(ctx.h.units[s], "role", ""), "devices": list(ctx.h.units[s].devices)}
-                   for s in ctx.h.stage_ids],
         "port_roles_by_name": {p: classify_port(p) for p in ports},
     }
     branches = current_branches(c, supply, ground)
@@ -230,9 +261,10 @@ def brief(eng, netlist_text: str | None = None, max_netlist_chars: int = 12000) 
             sym = CELL_SYMBOLS.get(cell)
             if sym is not None:
                 side = {}
-                for r, (x, y) in sym.pins.items():
+                for r, (x, y) in sorted(sym.pins.items(), key=lambda kv: (kv[1][1], kv[1][0])):  # top to bottom
                     side.setdefault("left" if x == 0 else "right" if x == sym.w else "top" if y == 0 else "bottom",
-                                    []).append(f"{r}={d.pins.get(r)}")
+                                    []).append(f"{r}={d.pins.get(r)}" + (
+                                        f" ({sym.pin_signs[r]})" if r in (getattr(sym, "pin_signs", None) or {}) else ""))
                 desc = f"{getattr(sym, 'shape', 'box')} symbol {sym.w}x{sym.h}; pins " + \
                     "; ".join(f"{k}: {', '.join(v)}" for k, v in side.items())
             else:
@@ -254,7 +286,9 @@ def brief(eng, netlist_text: str | None = None, max_netlist_chars: int = 12000) 
     for a, bs in sorted(drive.items()):
         L.append(f"- {a} -> {', '.join(bs)}")
     L += ["", f"diode-connected (gate = drain): {diode}", f"gate driven directly by a port: {gate_ports}", "",
-          "## Recognizer HINTS (automatic; may be wrong or incomplete - check them against the facts)"]
+          "## Recognizer HINTS (automatic; may be wrong or incomplete - check them against the facts)",
+          "(The order of names inside a hint is alphabetical, not a placement: it says nothing about left / right or "
+          "top / bottom.)"]
     for k, v in hints.items():
         L.append(f"- {k}: {v}")
     return {"text": "\n".join(L), "data": data}

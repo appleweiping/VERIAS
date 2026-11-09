@@ -9,6 +9,7 @@ report (what of the plan the engine did / did not honour).
 """
 from __future__ import annotations
 
+import re
 import time
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -154,6 +155,13 @@ class Engine:
         'tradeoff'; RRR_VARIANT_COMPACT only for the compact variant), and the house checker chooses among all.
         A variant may be given as compact (bool) or as (compact, rrr_pick)."""
         t0 = time.perf_counter()
+        wired = []
+        if getattr(self.cfg, "label_policy", True):
+            # round 6b designer label convention: anonymous internal nodes the plan asked to label are wired (the
+            # router still labels a net it cannot complete: engine_labels); recorded for the feedback and the audit
+            kept, wired = policy_labels(plan, self.ctx.c)
+            if wired:
+                plan = replace(plan, labels=kept)
         variants = list(variants) if variants is not None else ([False, True, "rows"] if scorer is not None
                                                                else [False])
         specs = []
@@ -179,6 +187,9 @@ class Engine:
                 want = d.info.get("compact") or not self.RRR_VARIANT_COMPACT
                 if want and d.info.get("rrr_pick") == "fewest" and rs.get("picks_differ"):
                     drafts.append(draw({**sp, "pick": "tradeoff"}))
+        for d in drafts:
+            if d.fidelity is not None:
+                d.fidelity["label_policy_wired"] = list(wired)
         if scorer is None or len(drafts) == 1:
             d = drafts[0]
             d.info["seconds"] = round(time.perf_counter() - t0, 2)
@@ -456,6 +467,33 @@ def fidelity(plan, draft, c=None) -> dict:
 
 def _switch_devs(plan) -> set:
     return {d for d, e in (getattr(plan, "devices", None) or {}).items() if e.get("symbol") == "switch"}
+
+
+# round 6b (designer label convention, dev official drawings): the 22 dev references label clock / phase nets (VCLK1,
+# clk, phi1), a named reference (vref2) and input ports split over two halves - never an anonymous internal node
+# (net4, net90, n12). An anonymous name is a generated one: net / n / node / x / nd + digits, '#'-prefixed or
+# netlister-mangled names.
+_ANON_NET = re.compile(r"^(?:net|n|node|nd|x|int|_net|nt)?[_#]?\d+[a-z]?$|^#|^_", re.I)
+
+
+def designer_label_ok(net: str, c=None, plan=None) -> bool:
+    """A net a designer would draw by name labels (round 6b label convention): a clock / phase net (recognize.clock_like
+    with the plan's switch-drawn devices), a declared port of the cell (split port stubs), or a NAMED internal net
+    (a reference / bias line such as vref2, vb1); an anonymous internal node stays a wire."""
+    from n2s.recognize import clock_like
+    if clock_like(net, c, None, _switch_devs(plan) if plan is not None else set()):
+        return True
+    if c is not None and net in set(getattr(c, "ports", None) or []):
+        return True
+    return not _ANON_NET.match(str(net))
+
+
+def policy_labels(plan, c=None) -> tuple:
+    """(kept, wired): the plan's label nets split by the designer label convention (designer_label_ok)."""
+    kept, wired = [], []
+    for n in (getattr(plan, "labels", None) or []):
+        (kept if designer_label_ok(n, c, plan) else wired).append(n)
+    return kept, wired
 
 
 def _non_clock_labels(plan, c=None) -> list:

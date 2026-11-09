@@ -17,7 +17,7 @@ import re
 
 from ..symbols import C, L, Symbol, T
 
-SUPPLY = re.compile(r"^(vdd|vcc|avdd|dvdd|vdda|vddd|vpwr|vdd!|vpp|vs\+|supply)", re.I)
+SUPPLY = re.compile(r"^(vdd|vcc|avdd|dvdd|vdda|vddd|vpwr|vdd!|vpp|vs\+|supply|vps$|vpos$)", re.I)
 GROUND = re.compile(r"^(vss|gnd|0|agnd|dgnd|vssa|vgnd|vss!|gnd!|vee)$", re.I)
 OUT = re.compile(r"^(v?out|vo|o|y|q|z|outp|outn|vop|von|voutp|voutn|output)", re.I)
 INP = re.compile(r"^(v?in|vi|a|b|c|d|inp|inn|vip|vin|vinp|vinn|input|in\d)", re.I)
@@ -28,17 +28,33 @@ def classify_ports(ports, c_def=None) -> dict:
     (a port driving only gates = input; a port on channel terminals and on no gate = output)."""
     out = {}
     gate, chan = set(), set()
+    sup_c, gnd_c = set(), set()                      # round 6b: rails by connectivity (dev cdb_wl: 'vps' was an output)
     if c_def is not None:
+        from ..realize import CELL_SYMBOLS
         for d in c_def.devices:
             for r, n in d.pins.items():
                 if (d.kind in ("nmos", "pmos") and r == "g") or (d.kind in ("npn", "pnp") and r == "b"):
                     gate.add(n)
                 elif r != "b":
                     chan.add(n)
+            if d.kind == "pmos" and d.pins.get("b"):         # a well tie: the supply
+                sup_c.add(d.pins["b"])
+            elif d.kind == "nmos" and d.pins.get("b"):
+                gnd_c.add(d.pins["b"])
+            elif d.kind in ("subckt", "blackbox"):           # a child cell's supply / ground pin (children first)
+                sym = CELL_SYMBOLS.get(str(getattr(d.model, "text", d.model)))
+                pc = getattr(sym, "port_class", None) or {}
+                for r, n in d.pins.items():
+                    (sup_c if pc.get(r) == "supply" else gnd_c if pc.get(r) == "ground" else set()).add(n)
+    io = re.compile(r"^(v?in|v?out|vi|vo|inp|inn|outp|outn|clk|phi|en|vb|vbias|ib|bias|id|iref|ibias)", re.I)
     for p in ports:
         if SUPPLY.match(p):
             out[p] = "supply"
         elif GROUND.match(p):
+            out[p] = "ground"
+        elif p in sup_c and p not in gnd_c and p not in gate and not io.match(p):
+            out[p] = "supply"
+        elif p in gnd_c and p not in sup_c and p not in gate and not io.match(p):
             out[p] = "ground"
         elif OUT.match(p):
             out[p] = "out"
@@ -57,16 +73,49 @@ def _grid(v):
     return int(round(v / 10.0)) * 10
 
 
+def _sign_by_name(p):
+    if re.search(r"(p|plus|\+|pos)$", p, re.I):
+        return "+"
+    if re.search(r"(n|m|minus|-|neg)$", p, re.I):
+        return "-"
+    return None
+
+
+def _diff_pair(names):
+    """(plus, minus) when exactly one pin of `names` is named positive and one negative (vinp/vinn, outp/outn)."""
+    plus = [p for p in names if _sign_by_name(p) == "+"]
+    minus = [p for p in names if _sign_by_name(p) == "-"]
+    return (plus[0], minus[0]) if len(plus) == 1 and len(minus) == 1 else None
+
+
+def _fd_polarity_order(ins: list, outs: list) -> tuple:
+    """Round 6b (official-drawing convention, dev ALIGN SC filters): a fully differential amplifier symbol has the
+    '+' input above the '-' input and the '-' output above the '+' output, so the top input-to-output path is the
+    inverting one and each half of a mirrored circuit (input network, feedback capacitor, output load) stays on its
+    own side of the horizontal axis. The declared order (vinn before vinp, voutn before voutp) put net64 on top at
+    the input but voutp at the bottom of the output, so the feedback capacitors had to cross and the plan drew the
+    halves upside down against the designer's drawing. Single-output amplifiers keep the declared order."""
+    dpi, dpo = _diff_pair(ins), _diff_pair(outs) if len(outs) == 2 else None
+    if not (dpi and dpo):
+        return ins, outs
+    ins, outs = list(ins), list(outs)
+    i, j = ins.index(dpi[0]), ins.index(dpi[1])
+    if i > j:
+        ins[i], ins[j] = ins[j], ins[i]
+    if outs.index(dpo[0]) < outs.index(dpo[1]):
+        outs.reverse()
+    return ins, outs
+
+
 def _input_signs(ins) -> dict:
     """'+' / '-' marks of a two-input amplifier: by name first (..p / plus / + -> '+', ..n / ..m / minus / - -> '-'),
     the other input gets the opposite sign; by position (first '+') only when no name decides. Never two equal
-    marks (the old rule gave 'inn, inp' two '+')."""
-    def by_name(p):
-        if re.search(r"(p|plus|\+|pos)$", p, re.I):
-            return "+"
-        if re.search(r"(n|m|minus|-|neg)$", p, re.I):
-            return "-"
-        return None
+    marks (the old rule gave 'inn, inp' two '+'). With more inputs (a bias input beside the pair) the named pair
+    alone gets its marks."""
+    by_name = _sign_by_name
+    if len(ins) != 2:
+        dp = _diff_pair(ins)
+        return {dp[0]: "+", dp[1]: "-"} if dp else {}
     a, b = ins
     sa, sb = by_name(a), by_name(b)
     if sa and sb and sa != sb:
@@ -93,7 +142,9 @@ def cell_symbol(cell: str, ports, c_def=None, kind_hint: str = "") -> Symbol:
         shape = "amp"
     if re.search(r"nor|nand|and|or|xor|latch|dff", cell, re.I) and shape != "inv":
         shape = "box"
-    pins, prims = {}, []
+    pins, prims, signs = {}, [], {}
+    if shape == "amp":
+        ins, outs = _fd_polarity_order(ins, outs)
     if shape in ("amp", "inv"):
         top_pins = sup + oth[: (len(oth) + 1) // 2]
         bot_pins = gnd + oth[(len(oth) + 1) // 2:]
@@ -109,7 +160,7 @@ def cell_symbol(cell: str, ports, c_def=None, kind_hint: str = "") -> Symbol:
         lx, tipx = 10, w - 10
         cy = h / 2
         prims.append(L((lx, 0), (tipx, cy), (lx, h), (lx, 0)))
-        signs = _input_signs(ins) if shape == "amp" and len(ins) == 2 else {}
+        signs = _input_signs(ins) if shape == "amp" else {}
         for i, p in enumerate(ins):
             y = _grid(h * (i + 1) / (len(ins) + 1))
             pins[p] = (0, y)
@@ -162,6 +213,7 @@ def cell_symbol(cell: str, ports, c_def=None, kind_hint: str = "") -> Symbol:
                  label_xy=(int(w) + 6, 6), label_align="left")      # text beside the box: top/bottom pins stay free
     sym.cell = cell
     sym.shape = shape
+    sym.pin_signs = signs if shape == "amp" else {}
     sym.port_class = cls
     return sym
 

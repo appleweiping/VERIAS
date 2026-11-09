@@ -71,10 +71,13 @@ No test-set drawing was used to write them.
   - put single devices of the core (tail, common-mode device) on the center column (checked; parallel copies of one
     device, e.g. two tails, may stand mirrored about it).
   - Exception: a fully differential circuit whose two halves are drawn one above the other (switched-capacitor
-    filters: the + half above, the − half below the amplifier) mirrors them about **one horizontal axis** through
-    the amplifier: each device of the upper half has its partner in the same column, at the mirrored row, drawn
-    upside down (`up` swapped). Identical channels stacked as translated copies (every pair offset by the same
-    distance, e.g. two sample-and-hold channels) are consistent too.
+    filters) mirrors them about **one horizontal axis** through the amplifier: the half that drives the
+    amplifier's + input is above (the amplifier symbol has its + input and its − output on top, so the top
+    input-to-output path is the inverting one and each feedback capacitor stays in its own half), the other half
+    below; each device of the upper half has its partner in the same column, at the mirrored row, drawn upside
+    down (`up` swapped). Designers draw two identical channels stacked one above the other (e.g. two
+    sample-and-hold channels) the same way, mirrored about the horizontal axis between them (the upper capacitor
+    hangs above its node to an inverted ground); translated copies are accepted but are not the designers' form.
 - R3.3 Input-pair gates usually face OUTWARD, so the inputs enter from the two sides (ALIGN telescopic OTA, comparator,
   double-tail). Cascode and load pairs biased by one net face INWARD, so one short horizontal gate wire joins them on
   the axis.
@@ -106,9 +109,11 @@ No test-set drawing was used to write them.
   are drawn as name labels at each gate they drive.
 - R6.2 A bias net shared by the devices of one block is a wire (a short gate bar on the axis, the diode-to-mirror
   wire). Only its connection to ANOTHER block may be a label. The engine wires the pins of a labelled net that sit on
-  one device or in neighbouring slots and puts ONE label on each wired piece. A mirror / bias line (a net with a
-  diode-connected device on it) that must travel far, or would wrap around devices that face one way, may be
-  labelled; it is not a forward signal net.
+  one device or in neighbouring slots and puts ONE label on each wired piece. Designers label by NAME: clock / phase
+  nets (R6.1), a port that feeds two separated halves, and a named reference or bias line (vref2, vb1, vbiasn) that
+  must travel far. An anonymous internal node (net4, net90, n12) is drawn as a wire even when it is long or crosses
+  another wire - the designers' drawings never label one, and the engine wires it (a net the router cannot complete
+  is still labelled and reported).
 - R6.3 Nets of the forward signal path stay wires: input → internal stage nodes → output, and the drain → next-gate
   connections. Feedback and output nets (an amplifier output to the gates it controls, a compensation capacitor's
   nodes, a divider tap) are wires too. A signal net whose pins are in one row is a gate bus and stays a wire even when
