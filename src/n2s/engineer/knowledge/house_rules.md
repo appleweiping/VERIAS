@@ -92,6 +92,12 @@ No test-set drawing was used to write them.
   - the input pair sits above it;
   - the cross-coupled NMOS pair sits above that;
   - the cross-coupled PMOS pair is at the top, in the same two columns.
+- R4.3 A double-tail sense amplifier (a clocked preamplifier whose outputs drive a separate latch) is drawn as two
+  STACKED stages on one vertical axis, the latch on top: its clkb PMOS tail at the very top on the axis, the
+  cross-coupled pair below it, the latch's NMOS pull-down / input devices outermost at the latch's NMOS row; the
+  preamplifier below the latch: its precharge PMOS loads outermost at mid-height (R1.4), the input pair below them,
+  the clk tail at the bottom on the axis. The preamplifier's PMOS do not go up into the latch's top row - each stage
+  has its own supply and ground glyphs (both designers' drawings of this circuit in the development data).
 
 ## R5 Mirrors and bias branches
 
