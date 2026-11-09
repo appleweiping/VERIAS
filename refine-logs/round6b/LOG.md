@@ -367,3 +367,20 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
   Changes: DC branches, capacitors no drivers, numbered port twins, cell supply-to-ground channel, diode-first
   mirrors, a note that hint order is not a placement, stage hint removed, R3.2 polarity wording. Direct test: s18
   (plan_bo4, four first plans with the new brief, on i2n_007, i2n_039, cdb_wl, ag_642 and both SC filters).
+- Brief diagnosis, adversarial checks (one refuting agent per diagnosis): confirmed - ex_double_tail (variance),
+  ex_SC (variance in which half is on top; settled by the polarity convention), ag_642 (net42 rail; a redraw with
+  only M7/M8/M11/M12 under M9/M10 gives DF .627), i2n_007 (the brief flips which half goes left: 13 of 14 with-brief
+  first plans put M1 left vs 3 of 3 without; but across the dev set the first-listed pair member lands left equally
+  often with and without the brief, 114/186 vs 110/183, so hint order is NOT a general cause); not confirmed -
+  i2n_039 (systematic harm, first-plan column-order tau .07-.58 with vs .60-.70 without, but not the capacitor
+  lines), cdb_wl (not systematic: 2 of 4 m6 bo4 samples with the brief drew the designer's stacked arrangement),
+  ag_378 (the brief's help is real at the arm level, the attribution to particular sections is not isolated).
+  Reading: the brief's net DF effect is partly sampling variance and partly content not isolated by whole-brief
+  ablation; the changes made are correctness fixes (false rail, no-DC branches, missed port twins, cell channel,
+  hint order note, wrong stage hint), and M7's nobrief arm measures their net effect live.
+- s18 (merged code, plan_bo4, live): every SC-filter sample upright (tau_y +.71..+.94; was -.85..-.89 with the
+  brief), DF ex_SC .683/.712/.724/.699 (M5 .454, M6 .502), cdb SC .615/.702/.714/.691 (M5 .465, M6 .414).
+- M6 final (results/r6b/m6): plan_loop .750 vs nobrief .799 (-.049 [-.107, +.005]), noimg .746 (+.005, warnings
+  1.18 vs .86), norules .725 (+.025, warnings 1.18 vs 2.36), plan .756 (loop -.006, warnings 1.18 vs 1.59), ops
+  .754, bo4 .761 (warnings .41), direct_loop .722 (+.029 [-.026, +.080]), review .710, rules .624, elk .219.
+- M7 launched (merged code 4ab1cc5): runs/r6b_dev/m7.sh.

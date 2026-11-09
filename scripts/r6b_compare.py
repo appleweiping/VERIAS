@@ -37,6 +37,18 @@ PAIRS = [
     ("plan_loop", "direct_loop", "ours vs the model drawing every wire itself (with loop)"),
     ("direct_loop", "direct", "the loop for the direct-drawing baseline"),
     ("plan_loop", "elk", "ours vs generic layered drawing"),
+    # round 6b (M7): the components toward the official drawing and the external baselines
+    ("plan_loop", "plan_loop_nolabelpol", "the designer label convention (anonymous internal nodes wired)"),
+    ("plan_loop", "plan_loop_plainimg", "findings marked on the picture vs the plain picture"),
+    ("plan_loop_plainimg", "plan_loop_noimg", "the plain picture vs no picture"),
+    ("plan_loop_ex", "plan_bo4_ex", "review loop vs four samples, both with exemplars"),
+    ("plan_loop", "eeschematic", "ours vs EEschematic (ISCAS 2026)"),
+    ("plan_loop_ex", "eeschematic", "ours (exemplars, loop) vs EEschematic"),
+    ("plan_bo4_ex", "eeschematic", "ours (exemplars, four samples) vs EEschematic"),
+    ("plan_loop_ex", "direct_loop", "ours (exemplars, loop) vs the model drawing every wire itself (loop)"),
+    ("plan_bo4_ex", "direct_loop", "ours (exemplars, four samples) vs direct drawing with loop"),
+    ("plan_loop_ex", "elk", "ours (exemplars, loop) vs generic layered drawing"),
+    ("eeschematic", "direct_loop", "EEschematic vs direct drawing with loop"),
 ]
 
 
