@@ -1,0 +1,163 @@
+{
+ "pair_id": "ag_1169",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1169/1169.cir",
+   "sha256": "4d5d630a7563ee05b41ba554ad72429f97658015c9c7375fad79297252b092d4"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1169/Port1169.txt",
+   "sha256": "c99b111b8bc8977d29d9232235ff68a5ea2f9e8380829f9cc2683df33bc7e1ba"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1169/Book1169.png",
+   "sha256": "52e01bebe759e632a85616bb7a407a922ab78f390804131c3ba7779747cec683"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1169/Cadence1169.png",
+   "sha256": "3de4c772b15675e3d23e0e0bc5115394014bd2eef85577094a19912b79ded47f"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "f273c80f3aac573ddf3ff3fa0a988d59cc21847fd8a2b5cf7f4403423afc0db9",
+  "top_cell": "ag_1169",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VOUT1",
+   "VOUT2",
+   "VB1",
+   "VB2",
+   "VB3",
+   "VB4"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "7752e5829356f6cf41b02f9a39f2e066dfc6f04a200f56922581d7d7805a3389",
+   "width": 1076,
+   "height": 1382,
+   "scale": 1.0,
+   "bytes": 507900,
+   "source_size": [
+    1076,
+    1382
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "2cee6ce53c8ef7a248d63d606e40e2c123cea4c5c293c48b173a2b97ccf1918f",
+   "width": 1428,
+   "height": 1708,
+   "scale": 1.0,
+   "bytes": 45182,
+   "source_size": [
+    1428,
+    1708
+   ]
+  }
+ },
+ "n_devices_flat": 43,
+ "n_devices_flat_by_kind": {
+  "cap": 15,
+  "ind": 6,
+  "mos": 8,
+  "res": 14
+ },
+ "n_transistors_passives_flat": 43,
+ "complexity": "complex",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_1169 with the ports of Port1169.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "39b45ba576286ffab1e87c56c4546d14",
+ "category": "oscillator",
+ "family_id": "fam00120",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "T. -P. Wang and Y. -M. Yan, \"A Low-Voltage Low-Power Wide-Tuning-Range Hybrid Class-AB/Class-B VCO With Robust Start-Up and High-Performance ${\\rm FOM}_{ T}$,\" in IEEE Transactions on Microwave Theory and Techniques, vol. 62, no. 3, pp. 521-531, March 2014, doi: 10.1109/TMTT.2014.2300443. keywords: {Voltage-controlled oscillators;Phase noise;Tuning;Logic gates;MOSFET;Threshold voltage;Class-AB/class-B;start-up;voltage-controlled oscillator (VCO)},",
+ "subset": "test2",
+ "parse_ok_flat": true,
+ "flat_device_count": 43,
+ "flat_kinds": {
+  "cap": 15,
+  "ind": 6,
+  "nmos": 7,
+  "pmos": 1,
+  "res": 14
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VOUT1",
+  "VOUT2",
+  "VB1",
+  "VB2",
+  "VB3",
+  "VB4"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VOUT1": "signal",
+  "VOUT2": "signal",
+  "VB1": "signal",
+  "VB2": "signal",
+  "VB3": "signal",
+  "VB4": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1169",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VOUT1",
+   "VOUT2",
+   "VB1",
+   "VB2",
+   "VB3",
+   "VB4"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 43
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_1169"
+ ],
+ "split": "test2"
+}

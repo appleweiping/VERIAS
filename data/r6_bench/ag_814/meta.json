@@ -1,0 +1,179 @@
+{
+ "pair_id": "ag_814",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/814/814.cir",
+   "sha256": "3e85c873caeffac0c478f1a59281875378559a1c5cde2f29f6823bd73c2b4637"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/814/Port814.txt",
+   "sha256": "cb2e32dc29d050753e89e76e986a22b9fccd5f2e9cad122606fddad5379e7f45"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/814/Book814.png",
+   "sha256": "242b64fafc421c7ea5cf2ff645a2e183a8f921754f7cd42123682b76858fbdfc"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/814/Cadence814.png",
+   "sha256": "d2a5702a7c476d7e9824c7589aea592d7eae305b92547fdff6bf3e48f14239e2"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "0a52eb02b4991f093d58e5b701818482e2fb48eedd1a5c4229d379d5fe53d242",
+  "top_cell": "ag_814",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VOUT1",
+   "VB1",
+   "VB2",
+   "VB3",
+   "VB4",
+   "VB5",
+   "VB6",
+   "IB1",
+   "VCLK1",
+   "VCLK2",
+   "VREF1"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "0064fb5d59979eeecf868673ecf3ce886becf3141f638eec340e9cc550923654",
+   "width": 1560,
+   "height": 722,
+   "scale": 1.0,
+   "bytes": 30507,
+   "source_size": [
+    1560,
+    722
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "643b259474ecabc96c3e1171939d6aa158f4c227e7245ba575f9710b954823d0",
+   "width": 3387,
+   "height": 977,
+   "scale": 1.0,
+   "bytes": 57816,
+   "source_size": [
+    3387,
+    977
+   ]
+  }
+ },
+ "n_devices_flat": 20,
+ "n_devices_flat_by_kind": {
+  "mos": 18,
+  "res": 2
+ },
+ "n_transistors_passives_flat": 20,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_814 with the ports of Port814.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "96415d28f1f1b2083fa059b9ca54dd8f",
+ "category": "amplifier",
+ "family_id": "fam00517",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "638",
+ "subset": "test2",
+ "parse_ok_flat": true,
+ "flat_device_count": 20,
+ "flat_kinds": {
+  "nmos": 6,
+  "pmos": 12,
+  "res": 2
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VOUT1",
+  "VB1",
+  "VB2",
+  "VB3",
+  "VB4",
+  "VB5",
+  "VB6",
+  "IB1",
+  "VCLK1",
+  "VCLK2",
+  "VREF1"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VOUT1": "signal",
+  "VB1": "signal",
+  "VB2": "signal",
+  "VB3": "signal",
+  "VB4": "signal",
+  "VB5": "signal",
+  "VB6": "signal",
+  "IB1": "signal",
+  "VCLK1": "signal",
+  "VCLK2": "signal",
+  "VREF1": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_814",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VOUT1",
+   "VB1",
+   "VB2",
+   "VB3",
+   "VB4",
+   "VB5",
+   "VB6",
+   "IB1",
+   "VCLK1",
+   "VCLK2",
+   "VREF1"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 20
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_814"
+ ],
+ "split": "test2"
+}

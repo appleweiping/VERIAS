@@ -1,0 +1,135 @@
+{
+ "pair_id": "ag_867",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/867/867.cir",
+   "sha256": "ca15f44e86743a118f340c53c4ce2a387d8a00158d5ad420852152a3f5e2090b"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/867/Port867.txt",
+   "sha256": "8e23dcc0ef067fe3232c496604f53bbf1b3cf7f7ca52170ff24a88a32c921304"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/867/Book867.png",
+   "sha256": "3e8d1f27cf285941481856a58b0f2dbcd77e195960190702c8e6901d01dfee1a"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/867/Cadence867.png",
+   "sha256": "47d7cd735913611382aad050f8680453f57620fb757f047b121583cca748e362"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "2f7bb9c57acc556c48d13171fffffca9a089807d65964b4dc2d284d1f05803f4",
+  "top_cell": "ag_867",
+  "ports": [
+   "VDD",
+   "VSS"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "548c08e0e29f96b6a74ba878a6fca07cc1c79b4348195fa50410746698c00a5f",
+   "width": 556,
+   "height": 808,
+   "scale": 1.0,
+   "bytes": 39115,
+   "source_size": [
+    556,
+    808
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "62da13774e207c8fd03d4ef9972c37cd95b74790b454b84ed951be711307a549",
+   "width": 604,
+   "height": 910,
+   "scale": 1.0,
+   "bytes": 5942,
+   "source_size": [
+    604,
+    910
+   ]
+  }
+ },
+ "n_devices_flat": 6,
+ "n_devices_flat_by_kind": {
+  "bjt": 2,
+  "mos": 4
+ },
+ "n_transistors_passives_flat": 6,
+ "complexity": "simple",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_867 with the ports of Port867.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "9e6c61e49f3e86ccf224c178cb60bfc0",
+ "category": "current_mirror",
+ "family_id": "fam00196",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "339",
+ "subset": "test2",
+ "parse_ok_flat": true,
+ "flat_device_count": 6,
+ "flat_kinds": {
+  "nmos": 2,
+  "pmos": 2,
+  "pnp": 2
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_867",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 6
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_867"
+ ],
+ "split": "test2"
+}

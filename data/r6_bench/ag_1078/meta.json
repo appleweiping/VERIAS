@@ -1,0 +1,165 @@
+{
+ "pair_id": "ag_1078",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1078/1078.cir",
+   "sha256": "c9386371cd9037c6eef89f4013ce94c334c0c2053d64e12c4fc7cf7e74d758e2"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1078/Port1078.txt",
+   "sha256": "3bcfd2a256a4a50c796e9c6fda6edefe90eecfa278072dc2afc8e44f9e4f7d3b"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1078/Book1078.png",
+   "sha256": "564816dc1266b6e25e0cf6b8d780d11b14c28cd9f6c7fee3375684a5d0365f8f"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1078/Cadence1078.png",
+   "sha256": "32b9bf7c26123d07bbbc00e354fb26d366ffe023436e9cfd482854f541cb1a19"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "1887b428d4dd712623d9ac921a9ad2b2bec817766074ddf27179df1177c4448d",
+  "top_cell": "ag_1078",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VIN3",
+   "VIN4",
+   "VOUT1",
+   "VOUT2",
+   "VCLK1",
+   "VCLK2"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "f9b7e0276a2ad71e5e509f80609459872805c155302ec4410d3bf9fb885aa9b0",
+   "width": 1028,
+   "height": 794,
+   "scale": 1.0,
+   "bytes": 64992,
+   "source_size": [
+    1028,
+    794
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "4ad96c2fe27f662e0c7477aa201e78270e80afb080d610c9e09475c00e8a558d",
+   "width": 2370,
+   "height": 1688,
+   "scale": 1.0,
+   "bytes": 75734,
+   "source_size": [
+    2370,
+    1688
+   ]
+  }
+ },
+ "n_devices_flat": 19,
+ "n_devices_flat_by_kind": {
+  "mos": 19
+ },
+ "n_transistors_passives_flat": 19,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_1078 with the ports of Port1078.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "3fe37f05c54b477092306e15518145c7",
+ "category": "comparator",
+ "family_id": "fam00048",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "G. Wang, K. Sun, Q. Zhang, S. Elahmadi and P. Gui, \"A 43.6-dB SNDR 1-GS/s 3.2-mW SAR ADC With Background-Calibrated Fine and Coarse Comparators in 28-nm CMOS,\" in IEEE Transactions on Very Large Scale Integration (VLSI) Systems, vol. 27, no. 9, pp. 1998-2007, Sept. 2019, doi: 10.1109/TVLSI.2019.2912887. keywords: {Calibration;Power demand;Redundancy;Timing;Very large scale integration;Registers;Thermal noise;Analog-to-digital converter (ADC);asynchronous;offset calibration;reference comparator;successive approximation register (SAR) comparator offset},",
+ "subset": "test2",
+ "parse_ok_flat": true,
+ "flat_device_count": 19,
+ "flat_kinds": {
+  "nmos": 12,
+  "pmos": 7
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VIN1",
+  "VIN2",
+  "VIN3",
+  "VIN4",
+  "VOUT1",
+  "VOUT2",
+  "VCLK1",
+  "VCLK2"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VIN1": "signal",
+  "VIN2": "signal",
+  "VIN3": "signal",
+  "VIN4": "signal",
+  "VOUT1": "signal",
+  "VOUT2": "signal",
+  "VCLK1": "signal",
+  "VCLK2": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1078",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VIN3",
+   "VIN4",
+   "VOUT1",
+   "VOUT2",
+   "VCLK1",
+   "VCLK2"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 19
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_1078"
+ ],
+ "split": "test2"
+}

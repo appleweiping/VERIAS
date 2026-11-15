@@ -979,15 +979,34 @@ def align_pairs():
                    license=LICENSES["align"])
 
 
+# round 6b: the fresh locked test set (split 'test2'): scripts/r6b_test2_select.py chose the pairs (TEST2_SELECTION
+# 'final' when the drawing review has run, else 'selected'); the review of each reference next to its netlist
+# (same circuit? names, abstractions, mismatches) is TEST2_REVIEW.json, written by the review/annotation workflow
+TEST2_SELECTION = ROOT / "data" / "r6_bench" / "TEST2_SELECTION.json"
+TEST2_REVIEW = ROOT / "data" / "r6_bench" / "TEST2_REVIEW.json"
+
+
+def test2_ids() -> list:
+    if not TEST2_SELECTION.exists():
+        return []
+    s = json.loads(TEST2_SELECTION.read_text())
+    return list(s.get("final") or [x["pair_id"] for x in s["selected"]])
+
+
+def test2_review() -> dict:
+    return json.loads(TEST2_REVIEW.read_text()) if TEST2_REVIEW.exists() else {}
+
+
 def ext_pairs(ext: Path):
     cand = json.loads((ext / "CANDIDATES.json").read_text())
     byid = {c["pair_id"]: c for c in cand["candidates"]}
     rec = {r["pair_id"]: r for r in cand["recommended_subset"]}
-    for pid in list(rec) + ALTERNATES:
+    t2 = test2_ids()
+    for pid in list(rec) + ALTERNATES + t2:
         c = byid[pid]
         r = rec.get(pid)
         yield dict(pair_id=pid, dataset=c["dataset"], cand=c, rec=r, alternate=pid in ALTERNATES,
-                   license=LICENSES[c["dataset"]])
+                   test2=pid in t2 and pid not in rec and pid not in ALTERNATES, license=LICENSES[c["dataset"]])
 
 
 def ext_deck(ext: Path, pr):
@@ -1163,7 +1182,7 @@ def main():
         if alt is not None:
             srcs.append(dict(role="reference_alt_image", path=str(alt), sha256=sha256(alt)))
         cat = (pr["rec"] or {}).get("category") or c.get("category_final") or c["category"]
-        rv = EXT_REVIEW.get(pid, {})
+        rv = EXT_REVIEW.get(pid, {}) if not pr.get("test2") else test2_review().get(pid, {})
         cat = CAT_MAP.get(rv.get("category", cat), rv.get("category", cat))
         names = rv.get("names", EXT_DEFAULT_NAMES[pr["dataset"]])
         extra = dict(license=pr["license"], category=cat, family_id=fam_ext[pid],
@@ -1175,7 +1194,7 @@ def main():
                                                           + ")"),
                      candidates_review=c.get("manual_review"), candidates_tier=c.get("tier"),
                      source_ref=c.get("source_ref") or c.get("source_section"),
-                     subset="recommended" if pr["rec"] else "alternate")
+                     subset="test2" if pr.get("test2") else "recommended" if pr["rec"] else "alternate")
         finish(pid, pr["dataset"], deck, "wrap", top, ports, (), notes, srcs, ref, None, alt, extra)
 
     if only:
@@ -1253,8 +1272,23 @@ def assign_splits(metas, hashes):
             by[p]["family_members"] = sorted(mem)
     rec_fams = {by[p]["family_id"] for p in by if by[p]["dataset"] != "align" and by[p].get("subset") == "recommended"}
     dev_fams = {by[p]["family_id"] for p in DEV_ALIGN}
+    t2_groups = {}
+    for root, mem in groups.items():
+        if any(by[p].get("subset") == "test2" for p in mem) and any(by[p].get("subset") != "test2" for p in mem):
+            t2_groups.update({p: [q for q in mem if by[q].get("subset") != "test2"] for p in mem})
     for m in metas:
         pid = m["pair_id"]
+        if m.get("subset") == "test2":
+            # round 6b: a fresh test pair whose family (or topology) meets any earlier pair is not fresh: dropped
+            if pid in t2_groups:
+                m["split"] = "dropped"
+                SPLIT_LOG.append(f"test2 {pid} dropped: its family meets {t2_groups[pid]}")
+            elif (test2_review().get(pid) or {}).get("verdict") == "reject":
+                m["split"] = "dropped"
+                SPLIT_LOG.append(f"test2 {pid} dropped by the drawing review: {test2_review()[pid].get('reason')}")
+            else:
+                m["split"] = "test2"
+            continue
         if m["dataset"] == "align":
             m["split"] = "dev" if m["family_id"] in dev_fams else "test"
         elif m.get("subset") == "alternate":
@@ -1287,8 +1321,8 @@ def write_manifest(out: Path, metas, ext: Path):
         n_pairs=len(kept), n_dropped=len(metas) - len(kept),
         by_dataset=cnt("dataset", lambda m: m in kept), by_category=cnt("category", lambda m: m in kept),
         by_complexity=cnt("complexity", lambda m: m in kept), by_split=cnt("split"),
-        by_split_dataset={s: cnt("dataset", lambda m, s=s: m["split"] == s) for s in ("dev", "test")},
-        by_split_complexity={s: cnt("complexity", lambda m, s=s: m["split"] == s) for s in ("dev", "test")},
+        by_split_dataset={s: cnt("dataset", lambda m, s=s: m["split"] == s) for s in ("dev", "test", "test2")},
+        by_split_complexity={s: cnt("complexity", lambda m, s=s: m["split"] == s) for s in ("dev", "test", "test2")},
         parse_ok_flat=sum(1 for m in kept if m.get("parse_ok_flat")),
         parse_ok_hier=sum(1 for m in kept if m.get("parse_ok_hier")),
         count_matches_source=sum(1 for m in kept if m.get("count_matches_source")),
@@ -1305,7 +1339,9 @@ def write_manifest(out: Path, metas, ext: Path):
                                           recommended_subset=68, alternates=ALTERNATES)),
                rules=dict(complexity="transistors+diodes+passives of the flattened DUT: simple <=8, medium 9-25, "
                                      "complex >25", split="by family; dev = ALIGN ex_* families + alternates whose "
-                                                          "family no recommended pair shares; test = the rest"),
+                                                          "family no recommended pair shares; test = the rest; "
+                                                          "test2 = the fresh locked set of TEST2_SELECTION.json "
+                                                          "(families disjoint from every other pair)"),
                summary=summary, pairs=metas)
     (out / "manifest.json").write_text(json.dumps(man, indent=1) + "\n")
     (out / "README.md").write_text(readme(summary, metas))

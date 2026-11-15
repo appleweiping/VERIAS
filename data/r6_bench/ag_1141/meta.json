@@ -1,0 +1,138 @@
+{
+ "pair_id": "ag_1141",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1141/1141.cir",
+   "sha256": "570d419f617eb51893b1e209a7be301149d8895019fd81e23ebf33609f3c07e0"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1141/Port1141.txt",
+   "sha256": "8e23dcc0ef067fe3232c496604f53bbf1b3cf7f7ca52170ff24a88a32c921304"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1141/Book1141.png",
+   "sha256": "77f738e17decefd54bc781cd06bf2104d45fabf93b5dcc27e941f1cf37b19644"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1141/Cadence1141.png",
+   "sha256": "21c59cb925988cc64331b07c8f53436770476d1e92ba710af4b4402d6b1c284d"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "7d5ffc51890bd0ad879739a1fb46b16ee9fad4c1af86c00545d74bb2e638caea",
+  "top_cell": "ag_1141",
+  "ports": [
+   "VDD",
+   "VSS"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "1af1501cd33af202215593fc7befb482965a13e59712307a63c890115cccf91b",
+   "width": 774,
+   "height": 532,
+   "scale": 1.0,
+   "bytes": 38699,
+   "source_size": [
+    774,
+    532
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "338593ed4725604f45ce1f819b792295937ad66237315a0c01a620645156e21d",
+   "width": 2423,
+   "height": 1746,
+   "scale": 1.0,
+   "bytes": 55247,
+   "source_size": [
+    2423,
+    1746
+   ]
+  }
+ },
+ "n_devices_flat": 12,
+ "n_devices_flat_by_kind": {
+  "bjt": 2,
+  "cap": 2,
+  "ind": 6,
+  "res": 2
+ },
+ "n_transistors_passives_flat": 12,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_1141 with the ports of Port1141.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "b18bcf90fcf94b5c3a994a789486a4f2",
+ "category": "oscillator",
+ "family_id": "fam00096",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "R. Kananizadeh and O. Momeni, \"A 190-GHz VCO With 20.7% Tuning Range Employing an Active Mode Switching Block in a 130 nm SiGe BiCMOS,\" in IEEE Journal of Solid-State Circuits, vol. 52, no. 8, pp. 2094-2104, Aug. 2017, doi: 10.1109/JSSC.2017.2689031. keywords: {Tuning;Varactors;Heterojunction bipolar transistors;Voltage-controlled oscillators;BiCMOS integrated circuits;millimeter-wave (mm-wave) integrated circuits;varactors;voltage-controlled oscillators},",
+ "subset": "test2",
+ "parse_ok_flat": true,
+ "flat_device_count": 12,
+ "flat_kinds": {
+  "cap": 2,
+  "ind": 6,
+  "npn": 2,
+  "res": 2
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1141",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 12
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_1141"
+ ],
+ "split": "test2"
+}
