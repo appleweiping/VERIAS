@@ -406,3 +406,11 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
   C9 10/5, ...) or single-drawing support (C5, C7, C8, C14, C20, C21, C31, C32, C49, C50, C51). These rules come
   from the dev drawings, so a dev run with them is an in-sample sanity / regression check; the test split measures
   them.
+- M7 final (results/r6b/m7): plan_loop .822 vs direct_loop .775 (+.047 [+.018, +.077], W/T/L 13/4/5), EEschematic
+  exact 8/22 (+.198 on those 8), ELK +.604; house rules +.074 [+.025, +.125], brief +.019, marks +.017 over the plain
+  picture, loop +.014 (crossings 1.32 vs 2.0, warnings .73 vs 1.0), exemplars -.018 (left out of the method), the
+  label-convention engine guard idle (rule text already prevents anonymous labels).
+- M8 (post-M7 house rules with the mined conventions, in-sample on dev): plan .835, plan_loop .833 (warnings .77,
+  crossings 1.45), norules .734 (house rules +.099), plan_bo4 .839 (warnings .68); 22/22 exact everywhere. Method
+  for the test run: plan_loop (Claude plans, reviews the saved drawing, revises, re-verifies); plan_bo4 is the
+  comparable-budget control. Frozen at tag r6b-final.
