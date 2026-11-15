@@ -222,14 +222,16 @@ def _summary_slides_r6b(prs, blank, S):
     f = lambda v, d=2: "--" if v is None else (f"{v:.{d}f}" if isinstance(v, float) else str(v))  # noqa: E731
     nm = {"elk": "ELK layered drawing", "eeschematic": "EEschematic (ISCAS 2026, re-implemented)",
           "direct": "LLM editor scripting (one shot)", "direct_loop": "LLM editor scripting + check-and-fix loop",
-          "plan_loop": "ours: plan + editor-verified review loop"}
+          "plan_loop": "ours: plan + editor-verified review loop",
+          "v2": "ours: 4 plans + exemplars, consensus, review loop"}
     A = S["arms"]
+    ours = "v2" if "v2" in A else "plan_loop"               # round 6b v2 (test2) or the frozen first version
     s = prs.slides.add_slide(blank)
     _text(s, f"{S['split']} split, {S['n_pairs']} circuits: external methods vs ours (same netlists, checks, metrics)",
           Inches(0.4), Inches(0.3), Inches(12.5), Inches(0.6), 18, True)
     rows = [["method", "exact / pairs", "DF (exact)", "DF all (fail=0)", "errors", "warnings", "crossings",
              "$/circuit", "wall s"]]
-    for arm in ("elk", "eeschematic", "direct", "direct_loop", "plan_loop"):
+    for arm in ("elk", "eeschematic", "direct", "direct_loop", ours):
         if arm in A:
             m = A[arm]
             rows.append([nm[arm], f"{m['exact']}/{m['n']}", f(m["DF"]), f(m["DF_all"]), f(m["errors"], 1),
@@ -250,7 +252,7 @@ def _summary_slides_r6b(prs, blank, S):
         s = prs.slides.add_slide(blank)
         _text(s, "Component ablations: change one component of ours at a time (paired, failure = 0)", Inches(0.4),
               Inches(0.3), Inches(12.5), Inches(0.6), 18, True)
-        o = A["plan_loop"]
+        o = A[ours]
         rows = [["variant", "exact / pairs", "DF all", "ours minus variant", "95% CI", "W/T/L", "warnings", "$/circuit"],
                 ["ours (full)", f"{o['exact']}/{o['n']}", f(o["DF_all"], 3), "", "", "", f(o["warnings"], 1),
                  f(o["cost"])]]
@@ -262,9 +264,9 @@ def _summary_slides_r6b(prs, blank, S):
         _table(s, rows, Inches(0.4), Inches(1.0), Inches(12.5), Inches(0.32 * len(rows)), 10, first_w=Inches(4.0))
     G = S.get("groups") or {}
     if G:
-        cols = [c for c in ("elk", "eeschematic", "direct", "direct_loop", "plan_loop") if c in A]
+        cols = [c for c in ("elk", "eeschematic", "direct", "direct_loop", ours) if c in A]
         short = {"elk": "ELK", "eeschematic": "EEschematic", "direct": "script", "direct_loop": "script+loop",
-                 "plan_loop": "ours"}
+                 "plan_loop": "ours", "v2": "ours"}
         keys = list(G)
         for part in range(0, len(keys), 14):
             s = prs.slides.add_slide(blank)
