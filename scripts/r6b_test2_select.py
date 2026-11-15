@@ -39,11 +39,26 @@ STRATA = {
     ("switched_capacitor", "complex"): 1, ("switched_capacitor", "medium"): 3,
     ("hierarchical", "medium"): 4,
 }
+# test3 (round 6b v3: the second fresh split): the candidates left after test2 hold almost no complex circuits (3
+# complex oscillators) and no filters; the strata follow what is available, 48 pairs
+STRATA_TEST3 = {
+    ("amplifier/OTA", "medium"): 10, ("amplifier/OTA", "simple"): 4,
+    ("comparator", "medium"): 6,
+    ("oscillator", "complex"): 3, ("oscillator", "medium"): 5,
+    ("RF", "medium"): 5, ("RF", "simple"): 2,
+    ("power_management", "medium"): 4, ("power_management", "simple"): 2,
+    ("current_mirror", "simple"): 2,
+    ("hierarchical", "medium"): 3, ("hierarchical", "simple"): 1,
+    ("switched_capacitor", "simple"): 1,
+}
 BAD_FLAGS = ("FAMILY_MEMBER_USED_IN_REPO", "USED_IN_REPO", "SAME_TOPOLOGY_AS_ALIGN", "no_cadence_image")
 
 
+TAG = "test2"
+
+
 def rank(pid: str) -> str:
-    return hashlib.sha256(("n2s-test2:" + pid).encode()).hexdigest()
+    return hashlib.sha256((f"n2s-{TAG}:" + pid).encode()).hexdigest()
 
 
 def main():
@@ -52,12 +67,21 @@ def main():
     ap.add_argument("--bench", default=str(ROOT / "data" / "r6_bench"))
     ap.add_argument("--replacements", type=int, default=4, help="replacements kept per stratum")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--tag", default="test2", help="split name and ranking seed (test3: a second fresh split)")
+    ap.add_argument("--exclude", nargs="*", default=[], help="earlier selection files whose pairs (selected, "
+                    "replacements, rejected) are excluded with their families")
     a = ap.parse_args()
+    global TAG
+    TAG = a.tag
     cand = json.loads((Path(a.ext) / "CANDIDATES.json").read_text())
     byid = {c["pair_id"]: c for c in cand["candidates"]}
     man = json.loads((Path(a.bench) / "manifest.json").read_text())
     pairs = man["pairs"] if isinstance(man, dict) else man
-    used = {p["pair_id"] for p in pairs if p.get("split") in ("dev", "test", "dropped")}
+    used = {p["pair_id"] for p in pairs if p.get("split") in ("dev", "test", "dropped", "test2", "test3")}
+    for f in a.exclude:                       # round 6b: a later fresh split also avoids every earlier candidate
+        e = json.loads(Path(f).read_text())
+        used |= {x["pair_id"] for x in e.get("selected", [])} | set(e.get("final", []))
+        used |= {x for v in (e.get("replacements") or {}).values() for x in v} | set(e.get("rejected", {}))
     used_fam = {p.get("family_id") for p in pairs} | {byid[p]["family_id"] for p in used if p in byid}
     used_hash = {byid[p]["topo_hash"] for p in used if p in byid}
     el = [c for c in cand["candidates"]
@@ -75,7 +99,7 @@ def main():
         by_stratum[(c["category"], c["complexity"])].append(c)
     out = {"strata": [], "selected": [], "replacements": {}, "n_eligible_pairs": len(el),
            "n_eligible_families": len(fam)}
-    for (cat, cx), n in STRATA.items():
+    for (cat, cx), n in (STRATA_TEST3 if TAG == "test3" else STRATA).items():
         lst = sorted(by_stratum.get((cat, cx), []), key=lambda c: rank(c["pair_id"]))
         if len(lst) < n:
             raise SystemExit(f"stratum {cat}/{cx}: {len(lst)} < {n}")

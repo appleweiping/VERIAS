@@ -1,0 +1,140 @@
+{
+ "pair_id": "ag_1181",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1181/1181.cir",
+   "sha256": "085d5ab614a925708c4e31241b9a56243ba9b8cff5b90946d32aca22087bf557"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1181/Port1181.txt",
+   "sha256": "06a49342fc3b194986c280aebf0b282a8728bd97fff2d99eb420615aa99ab27e"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1181/Book1181.png",
+   "sha256": "339f08bf4d7715daff685ff2285b0c7a2966e431d334953840b52cb3b958a96b"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1181/Cadence1181.png",
+   "sha256": "e2aea79b89cf7f63ec74a83cc941a71645ac15517543b0980e4914136f2c2f94"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "c4288ed063253c30b03e4fced0efc827a32f85509a238339ec925ba02b6553e5",
+  "top_cell": "ag_1181",
+  "ports": [
+   "VSS",
+   "VB1",
+   "VCONT1"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "00fbab12aa0832a36e4f7bb0c5151f682d2ba1be29b1f94368a4afedb4961f8c",
+   "width": 994,
+   "height": 728,
+   "scale": 1.0,
+   "bytes": 62023,
+   "source_size": [
+    994,
+    728
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "7dfbaa0ed00f9faa26b1c274a56c3db947c94ac770214f0cc21aed7bd073adbe",
+   "width": 1577,
+   "height": 1660,
+   "scale": 1.0,
+   "bytes": 35205,
+   "source_size": [
+    1577,
+    1660
+   ]
+  }
+ },
+ "n_devices_flat": 9,
+ "n_devices_flat_by_kind": {
+  "cap": 4,
+  "ind": 1,
+  "mos": 4
+ },
+ "n_transistors_passives_flat": 9,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_1181 with the ports of Port1181.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "e0265d22eca669884c79de03c35de6c4",
+ "category": "oscillator",
+ "family_id": "fam00130",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "D. Park and S. Cho, \"Design Techniques for a Low-Voltage VCO With Wide Tuning Range and Low Sensitivity to Environmental Variations,\" in IEEE Transactions on Microwave Theory and Techniques, vol. 57, no. 4, pp. 767-774, April 2009, doi: 10.1109/TMTT.2009.2015112. keywords: {Voltage-controlled oscillators;Tuning;CMOS technology;Temperature distribution;Temperature sensors;Voltage;Q factor;Capacitors;Noise robustness;Phase noise;Adaptive body biasing;low power;low voltage;process, voltage, and temperature (PVT) variation;switched tuning;voltage boosting;voltage-controlled oscillator (VCO)},",
+ "subset": "test3",
+ "parse_ok_flat": true,
+ "flat_device_count": 9,
+ "flat_kinds": {
+  "cap": 4,
+  "ind": 1,
+  "nmos": 4
+ },
+ "flat_ports": [
+  "VSS",
+  "VB1",
+  "VCONT1"
+ ],
+ "flat_port_roles": {
+  "VSS": "ground",
+  "VB1": "signal",
+  "VCONT1": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1181",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VSS",
+   "VB1",
+   "VCONT1"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 9
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_1181"
+ ],
+ "split": "test3"
+}

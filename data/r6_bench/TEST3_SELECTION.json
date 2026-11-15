@@ -1,0 +1,634 @@
+{
+ "strata": [
+  {
+   "category": "amplifier/OTA",
+   "complexity": "medium",
+   "n": 10,
+   "available": 111
+  },
+  {
+   "category": "amplifier/OTA",
+   "complexity": "simple",
+   "n": 4,
+   "available": 79
+  },
+  {
+   "category": "comparator",
+   "complexity": "medium",
+   "n": 6,
+   "available": 27
+  },
+  {
+   "category": "oscillator",
+   "complexity": "complex",
+   "n": 3,
+   "available": 4
+  },
+  {
+   "category": "oscillator",
+   "complexity": "medium",
+   "n": 5,
+   "available": 48
+  },
+  {
+   "category": "RF",
+   "complexity": "medium",
+   "n": 5,
+   "available": 13
+  },
+  {
+   "category": "RF",
+   "complexity": "simple",
+   "n": 2,
+   "available": 21
+  },
+  {
+   "category": "power_management",
+   "complexity": "medium",
+   "n": 4,
+   "available": 5
+  },
+  {
+   "category": "power_management",
+   "complexity": "simple",
+   "n": 2,
+   "available": 7
+  },
+  {
+   "category": "current_mirror",
+   "complexity": "simple",
+   "n": 2,
+   "available": 4
+  },
+  {
+   "category": "hierarchical",
+   "complexity": "medium",
+   "n": 3,
+   "available": 5
+  },
+  {
+   "category": "hierarchical",
+   "complexity": "simple",
+   "n": 1,
+   "available": 10
+  },
+  {
+   "category": "switched_capacitor",
+   "complexity": "simple",
+   "n": 1,
+   "available": 3
+  }
+ ],
+ "selected": [
+  {
+   "pair_id": "i2n_022",
+   "dataset": "image2net",
+   "category": "amplifier/OTA",
+   "complexity": "medium",
+   "family_id": "fam01005",
+   "tier": "B",
+   "device_count": 13,
+   "source": ""
+  },
+  {
+   "pair_id": "i2n_093",
+   "dataset": "image2net",
+   "category": "amplifier/OTA",
+   "complexity": "medium",
+   "family_id": "fam01063",
+   "tier": "B",
+   "device_count": 11,
+   "source": ""
+  },
+  {
+   "pair_id": "ag_636",
+   "dataset": "analoggenie",
+   "category": "amplifier/OTA",
+   "complexity": "medium",
+   "family_id": "fam00421",
+   "tier": "A",
+   "device_count": 13,
+   "source": "Camenzind: transconductance amplifiers"
+  },
+  {
+   "pair_id": "ag_977",
+   "dataset": "analoggenie",
+   "category": "amplifier/OTA",
+   "complexity": "medium",
+   "family_id": "fam00580",
+   "tier": "A",
+   "device_count": 12,
+   "source": "Allen-Holberg: CMOS amplifiers"
+  },
+  {
+   "pair_id": "ag_923",
+   "dataset": "analoggenie",
+   "category": "amplifier/OTA",
+   "complexity": "medium",
+   "family_id": "fam00387",
+   "tier": "A",
+   "device_count": 10,
+   "source": "Gray-Meyer: fully differential opamps"
+  },
+  {
+   "pair_id": "i2n_042",
+   "dataset": "image2net",
+   "category": "amplifier/OTA",
+   "complexity": "medium",
+   "family_id": "fam01022",
+   "tier": "B",
+   "device_count": 17,
+   "source": ""
+  },
+  {
+   "pair_id": "ag_1024",
+   "dataset": "analoggenie",
+   "category": "amplifier/OTA",
+   "complexity": "medium",
+   "family_id": "fam00238",
+   "tier": "A",
+   "device_count": 13,
+   "source": "Allen-Holberg: CMOS opamps / high-performance opamps"
+  },
+  {
+   "pair_id": "i2n_031",
+   "dataset": "image2net",
+   "category": "amplifier/OTA",
+   "complexity": "medium",
+   "family_id": "fam01013",
+   "tier": "B",
+   "device_count": 12,
+   "source": ""
+  },
+  {
+   "pair_id": "i2n_076",
+   "dataset": "image2net",
+   "category": "amplifier/OTA",
+   "complexity": "medium",
+   "family_id": "fam01044",
+   "tier": "B",
+   "device_count": 9,
+   "source": ""
+  },
+  {
+   "pair_id": "ag_941",
+   "dataset": "analoggenie",
+   "category": "amplifier/OTA",
+   "complexity": "medium",
+   "family_id": "fam00565",
+   "tier": "A",
+   "device_count": 10,
+   "source": "Allen-Holberg: analog CMOS subcircuits"
+  },
+  {
+   "pair_id": "ag_303",
+   "dataset": "analoggenie",
+   "category": "amplifier/OTA",
+   "complexity": "simple",
+   "family_id": "fam00210",
+   "tier": "A",
+   "device_count": 5,
+   "source": "Razavi ACMOS: operational amplifiers"
+  },
+  {
+   "pair_id": "ag_183",
+   "dataset": "analoggenie",
+   "category": "amplifier/OTA",
+   "complexity": "simple",
+   "family_id": "fam00161",
+   "tier": "A",
+   "device_count": 8,
+   "source": "Razavi ACMOS: frequency response"
+  },
+  {
+   "pair_id": "ag_854",
+   "dataset": "analoggenie",
+   "category": "amplifier/OTA",
+   "complexity": "simple",
+   "family_id": "fam00530",
+   "tier": "A",
+   "device_count": 7,
+   "source": "Gray-Meyer: current mirrors, active loads, references"
+  },
+  {
+   "pair_id": "ag_954",
+   "dataset": "analoggenie",
+   "category": "amplifier/OTA",
+   "complexity": "simple",
+   "family_id": "fam00157",
+   "tier": "A",
+   "device_count": 8,
+   "source": "Allen-Holberg: CMOS amplifiers"
+  },
+  {
+   "pair_id": "ag_633",
+   "dataset": "analoggenie",
+   "category": "comparator",
+   "complexity": "medium",
+   "family_id": "fam00418",
+   "tier": "A",
+   "device_count": 14,
+   "source": "Camenzind: comparators"
+  },
+  {
+   "pair_id": "ag_1057",
+   "dataset": "analoggenie",
+   "category": "comparator",
+   "complexity": "medium",
+   "family_id": "fam00029",
+   "tier": "A",
+   "device_count": 16,
+   "source": "papers: comparators"
+  },
+  {
+   "pair_id": "ag_1076",
+   "dataset": "analoggenie",
+   "category": "comparator",
+   "complexity": "medium",
+   "family_id": "fam00046",
+   "tier": "A",
+   "device_count": 13,
+   "source": "papers: comparators"
+  },
+  {
+   "pair_id": "i2n_038",
+   "dataset": "image2net",
+   "category": "comparator",
+   "complexity": "medium",
+   "family_id": "fam01018",
+   "tier": "B",
+   "device_count": 13,
+   "source": ""
+  },
+  {
+   "pair_id": "ag_577",
+   "dataset": "analoggenie",
+   "category": "comparator",
+   "complexity": "medium",
+   "family_id": "fam00376",
+   "tier": "A",
+   "device_count": 24,
+   "source": "Razavi RF: frequency synthesizers"
+  },
+  {
+   "pair_id": "ag_1070",
+   "dataset": "analoggenie",
+   "category": "comparator",
+   "complexity": "medium",
+   "family_id": "fam00040",
+   "tier": "A",
+   "device_count": 17,
+   "source": "papers: comparators"
+  },
+  {
+   "pair_id": "ag_1153",
+   "dataset": "analoggenie",
+   "category": "oscillator",
+   "complexity": "complex",
+   "family_id": "fam00107",
+   "tier": "A",
+   "device_count": 26,
+   "source": "papers: VCO"
+  },
+  {
+   "pair_id": "ag_1152",
+   "dataset": "analoggenie",
+   "category": "oscillator",
+   "complexity": "complex",
+   "family_id": "fam00106",
+   "tier": "A",
+   "device_count": 40,
+   "source": "papers: VCO"
+  },
+  {
+   "pair_id": "ag_1167",
+   "dataset": "analoggenie",
+   "category": "oscillator",
+   "complexity": "complex",
+   "family_id": "fam00118",
+   "tier": "A",
+   "device_count": 39,
+   "source": "papers: VCO"
+  },
+  {
+   "pair_id": "ag_1179",
+   "dataset": "analoggenie",
+   "category": "oscillator",
+   "complexity": "medium",
+   "family_id": "fam00128",
+   "tier": "A",
+   "device_count": 16,
+   "source": "papers: VCO"
+  },
+  {
+   "pair_id": "ag_1180",
+   "dataset": "analoggenie",
+   "category": "oscillator",
+   "complexity": "medium",
+   "family_id": "fam00129",
+   "tier": "A",
+   "device_count": 20,
+   "source": "papers: VCO"
+  },
+  {
+   "pair_id": "ag_407",
+   "dataset": "analoggenie",
+   "category": "oscillator",
+   "complexity": "medium",
+   "family_id": "fam00289",
+   "tier": "A",
+   "device_count": 10,
+   "source": "Razavi ACMOS: oscillators"
+  },
+  {
+   "pair_id": "ag_1181",
+   "dataset": "analoggenie",
+   "category": "oscillator",
+   "complexity": "medium",
+   "family_id": "fam00130",
+   "tier": "A",
+   "device_count": 9,
+   "source": "papers: VCO"
+  },
+  {
+   "pair_id": "ag_1183",
+   "dataset": "analoggenie",
+   "category": "oscillator",
+   "complexity": "medium",
+   "family_id": "fam00132",
+   "tier": "A",
+   "device_count": 14,
+   "source": "papers: VCO"
+  },
+  {
+   "pair_id": "ag_584",
+   "dataset": "analoggenie",
+   "category": "RF",
+   "complexity": "medium",
+   "family_id": "fam00383",
+   "tier": "A",
+   "device_count": 14,
+   "source": "Razavi RF: power amplifiers"
+  },
+  {
+   "pair_id": "ag_591",
+   "dataset": "analoggenie",
+   "category": "RF",
+   "complexity": "medium",
+   "family_id": "fam00389",
+   "tier": "A",
+   "device_count": 15,
+   "source": "Razavi RF: power amplifiers"
+  },
+  {
+   "pair_id": "ag_1097",
+   "dataset": "analoggenie",
+   "category": "RF",
+   "complexity": "medium",
+   "family_id": "fam00059",
+   "tier": "A",
+   "device_count": 21,
+   "source": "papers: mixer"
+  },
+  {
+   "pair_id": "ag_1100",
+   "dataset": "analoggenie",
+   "category": "RF",
+   "complexity": "medium",
+   "family_id": "fam00063",
+   "tier": "A",
+   "device_count": 20,
+   "source": "papers: PA"
+  },
+  {
+   "pair_id": "ag_1103",
+   "dataset": "analoggenie",
+   "category": "RF",
+   "complexity": "medium",
+   "family_id": "fam00066",
+   "tier": "A",
+   "device_count": 14,
+   "source": "papers: PA"
+  },
+  {
+   "pair_id": "ag_578",
+   "dataset": "analoggenie",
+   "category": "RF",
+   "complexity": "simple",
+   "family_id": "fam00377",
+   "tier": "A",
+   "device_count": 4,
+   "source": "Razavi RF: power amplifiers"
+  },
+  {
+   "pair_id": "ag_514",
+   "dataset": "analoggenie",
+   "category": "RF",
+   "complexity": "simple",
+   "family_id": "fam00340",
+   "tier": "A",
+   "device_count": 8,
+   "source": "Razavi RF: mixer"
+  },
+  {
+   "pair_id": "i2n_017",
+   "dataset": "image2net",
+   "category": "power_management",
+   "complexity": "medium",
+   "family_id": "fam01000",
+   "tier": "B",
+   "device_count": 12,
+   "source": ""
+  },
+  {
+   "pair_id": "ag_658",
+   "dataset": "analoggenie",
+   "category": "power_management",
+   "complexity": "medium",
+   "family_id": "fam00439",
+   "tier": "A",
+   "device_count": 14,
+   "source": "Camenzind: odds and ends"
+  },
+  {
+   "pair_id": "i2n_006",
+   "dataset": "image2net",
+   "category": "power_management",
+   "complexity": "medium",
+   "family_id": "fam00990",
+   "tier": "B",
+   "device_count": 10,
+   "source": ""
+  },
+  {
+   "pair_id": "ag_664",
+   "dataset": "analoggenie",
+   "category": "power_management",
+   "complexity": "medium",
+   "family_id": "fam00443",
+   "tier": "A",
+   "device_count": 14,
+   "source": "Camenzind: odds and ends"
+  },
+  {
+   "pair_id": "i2n_014",
+   "dataset": "image2net",
+   "category": "power_management",
+   "complexity": "simple",
+   "family_id": "fam00997",
+   "tier": "B",
+   "device_count": 6,
+   "source": ""
+  },
+  {
+   "pair_id": "i2n_041",
+   "dataset": "image2net",
+   "category": "power_management",
+   "complexity": "simple",
+   "family_id": "fam01021",
+   "tier": "B",
+   "device_count": 8,
+   "source": ""
+  },
+  {
+   "pair_id": "ag_132",
+   "dataset": "analoggenie",
+   "category": "current_mirror",
+   "complexity": "simple",
+   "family_id": "fam00140",
+   "tier": "A",
+   "device_count": 4,
+   "source": "Razavi ACMOS: current mirror and bias"
+  },
+  {
+   "pair_id": "ag_936",
+   "dataset": "analoggenie",
+   "category": "current_mirror",
+   "complexity": "simple",
+   "family_id": "fam00562",
+   "tier": "A",
+   "device_count": 4,
+   "source": "Allen-Holberg: analog CMOS subcircuits"
+  },
+  {
+   "pair_id": "ag_1001",
+   "dataset": "analoggenie",
+   "category": "hierarchical",
+   "complexity": "medium",
+   "family_id": "fam00000",
+   "tier": "A",
+   "device_count": 24,
+   "source": "Allen-Holberg: CMOS opamps / high-performance opamps"
+  },
+  {
+   "pair_id": "ag_440",
+   "dataset": "analoggenie",
+   "category": "hierarchical",
+   "complexity": "medium",
+   "family_id": "fam00309",
+   "tier": "A",
+   "device_count": 9,
+   "source": "Razavi ACMOS: PLL"
+  },
+  {
+   "pair_id": "ag_805",
+   "dataset": "analoggenie",
+   "category": "hierarchical",
+   "complexity": "medium",
+   "family_id": "fam00513",
+   "tier": "A",
+   "device_count": 25,
+   "source": "Johns-Martin: switched-capacitor circuits"
+  },
+  {
+   "pair_id": "i2n_002",
+   "dataset": "image2net",
+   "category": "hierarchical",
+   "complexity": "simple",
+   "family_id": "fam00988",
+   "tier": "B",
+   "device_count": 5,
+   "source": ""
+  },
+  {
+   "pair_id": "ag_394",
+   "dataset": "analoggenie",
+   "category": "switched_capacitor",
+   "complexity": "simple",
+   "family_id": "fam00277",
+   "tier": "A",
+   "device_count": 4,
+   "source": "Razavi ACMOS: switched-capacitor circuits"
+  }
+ ],
+ "replacements": {
+  "amplifier/OTA|medium": [
+   "ag_959",
+   "ag_1026",
+   "ag_980",
+   "ag_308"
+  ],
+  "amplifier/OTA|simple": [
+   "ag_41",
+   "ag_655",
+   "ag_162",
+   "ag_284"
+  ],
+  "comparator|medium": [
+   "i2n_118",
+   "ag_1053",
+   "i2n_127",
+   "ag_1047"
+  ],
+  "oscillator|complex": [
+   "ag_1143"
+  ],
+  "oscillator|medium": [
+   "ag_1131",
+   "ag_1186",
+   "ag_1158",
+   "ag_1170"
+  ],
+  "RF|medium": [
+   "ag_1091",
+   "ag_599",
+   "ag_1106",
+   "ag_1098"
+  ],
+  "RF|simple": [
+   "ag_509",
+   "ag_513",
+   "ag_492",
+   "ag_470"
+  ],
+  "power_management|medium": [
+   "ag_442"
+  ],
+  "power_management|simple": [
+   "ag_382",
+   "i2n_028",
+   "ag_766",
+   "i2n_100"
+  ],
+  "current_mirror|simple": [
+   "ag_623",
+   "ag_116"
+  ],
+  "hierarchical|medium": [
+   "i2n_104",
+   "i2n_061"
+  ],
+  "hierarchical|simple": [
+   "ag_576",
+   "i2n_058",
+   "i2n_107",
+   "i2n_101"
+  ],
+  "switched_capacitor|simple": [
+   "ag_752",
+   "ag_386"
+  ]
+ },
+ "n_eligible_pairs": 497,
+ "n_eligible_families": 363
+}

@@ -1,0 +1,159 @@
+{
+ "pair_id": "ag_1100",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1100/1100.cir",
+   "sha256": "cc6d7bdfa11fffebe09df2fbdb6c7bec3e9ed86acee4647d1d2878a23a7eac63"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1100/Port1100.txt",
+   "sha256": "c6add6416c9a680ffe2e52a34929feef0b0213c42a7a1a98b599cd9102ceffd8"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1100/Book1100.png",
+   "sha256": "38f2dd80449543ba3714d36eea5a8601c085dea8c8edcc13907bbe1f72a02183"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1100/Cadence1100.png",
+   "sha256": "3349e8edf7c6872c79b072455165da59f51e425933c2f5b89f38f46b11523dc0"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "2c880dcff91f3b2810eac524c89889266be923f6e1f099f517d373fca90a38ae",
+  "top_cell": "ag_1100",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VOUT1",
+   "VB1",
+   "VB2",
+   "VCONT1"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "2102fc2896c69b9dc1d87514c9134b6d40218184f2bd2940830c73e563cf14f2",
+   "width": 2074,
+   "height": 734,
+   "scale": 1.0,
+   "bytes": 80515,
+   "source_size": [
+    2074,
+    734
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "f1de9c5f9e6c77d25caa4d0545c69a1129d1f04372752a8ea3babf2e61839297",
+   "width": 3324,
+   "height": 1620,
+   "scale": 1.0,
+   "bytes": 73624,
+   "source_size": [
+    3324,
+    1620
+   ]
+  }
+ },
+ "n_devices_flat": 20,
+ "n_devices_flat_by_kind": {
+  "cap": 7,
+  "ind": 8,
+  "mos": 3,
+  "res": 2
+ },
+ "n_transistors_passives_flat": 20,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_1100 with the ports of Port1100.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "27b586307df93bfbafe5dfb87b609e34",
+ "category": "rf",
+ "family_id": "fam00063",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "A. Shirvani, D. K. Su and B. A. Wooley, \"A CMOS RF power amplifier with parallel amplification for efficient power control,\" in IEEE Journal of Solid-State Circuits, vol. 37, no. 6, pp. 684-693, June 2002, doi: 10.1109/JSSC.2002.1004572. keywords: {Radio frequency;Power amplifiers;Radiofrequency amplifiers;Power generation;Switches;CMOS technology;High power amplifiers;Digital-analog conversion;RF signals;Power transmission lines},",
+ "subset": "test3",
+ "parse_ok_flat": true,
+ "flat_device_count": 20,
+ "flat_kinds": {
+  "cap": 7,
+  "ind": 8,
+  "nmos": 2,
+  "pmos": 1,
+  "res": 2
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VIN1",
+  "VOUT1",
+  "VB1",
+  "VB2",
+  "VCONT1"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VIN1": "signal",
+  "VOUT1": "signal",
+  "VB1": "signal",
+  "VB2": "signal",
+  "VCONT1": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1100",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VOUT1",
+   "VB1",
+   "VB2",
+   "VCONT1"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 20
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_1100"
+ ],
+ "split": "test3"
+}

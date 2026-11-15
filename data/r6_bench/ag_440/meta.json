@@ -1,0 +1,185 @@
+{
+ "pair_id": "ag_440",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/440/440.cir",
+   "sha256": "d7359da441fcf1e05498d2c88d60b6b281685a4f8e9ba2ca2b0e280db0d14fdb"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/440/Port440.txt",
+   "sha256": "dcd45bab31b4726f0fd07ab867e51c6acd4d827ac39fc06c02b49eaaa8de2e08"
+  },
+  {
+   "role": "subckt_definitions",
+   "path": "/home/user/ext_data/analoggenie/Dataset/440/440_full.cir",
+   "sha256": "c7eea0417a40c9f621e50d3108c6ea5bab09e4215208e8a7ea6a77de0cc03196"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/440/Book440.png",
+   "sha256": "f12959d2f0b46143c528f9c23ad8e55641289f6dc461b9816725fb64791740a8"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/440/Cadence440.png",
+   "sha256": "1002c19365f2cb7c6aa0e6a789b306d2497cb6ad3da793f571973968e147026c"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "d18125842ab05f3ce15704abe4f625df1b84465018afc6eee6353df4db442908",
+  "top_cell": "ag_440",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VB1",
+   "VB2",
+   "VCONT1",
+   "LOGICA1",
+   "LOGICB1"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "0108162527c97ac7cbd628d4c703befdcc0a7049f4d7cb311be970517c1337e7",
+   "width": 516,
+   "height": 376,
+   "scale": 1.0,
+   "bytes": 21115,
+   "source_size": [
+    516,
+    376
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "2576c363851e2ef4acd2e44f79a0bdac147fbc7473bd15a72bf5b03048e4c81a",
+   "width": 2862,
+   "height": 1685,
+   "scale": 1.0,
+   "bytes": 65394,
+   "source_size": [
+    2862,
+    1685
+   ]
+  }
+ },
+ "n_devices_flat": 47,
+ "n_devices_flat_by_kind": {
+  "cap": 1,
+  "mos": 46
+ },
+ "n_transistors_passives_flat": 47,
+ "complexity": "complex",
+ "hierarchical": true,
+ "cells": [
+  "INVERTER",
+  "NAND",
+  "NOR",
+  "PFD"
+ ],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {
+  "PFD/I0": "XI0",
+  "PFD/I1": "XI1",
+  "PFD/I9": "XI9",
+  "PFD/I8": "XI8",
+  "PFD/I7": "XI7",
+  "PFD/I6": "XI6",
+  "PFD/I5": "XI5",
+  "PFD/I4": "XI4",
+  "PFD/I3": "XI3",
+  "PFD/I2": "XI2",
+  "I1": "XI1",
+  "I0": "XI0"
+ },
+ "removed_elements": [],
+ "conversion_notes": [
+  "subckt definitions (INVERTER, NAND, NOR, PFD) taken from 440_full.cir; top-level body from 440.cir (identical to the top of 440_full.cir)",
+  "top cell wrapped as .subckt ag_440 with the ports of Port440.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'",
+  "instance renames required by SPICE element letters: PFD/I0->XI0, PFD/I1->XI1, PFD/I9->XI9, PFD/I8->XI8, PFD/I7->XI7, PFD/I6->XI6, PFD/I5->XI5, PFD/I4->XI4, PFD/I3->XI3, PFD/I2->XI2, I1->XI1, I0->XI0"
+ ],
+ "topo_hash": "c5d3fe309162bea0d1b9f480e19e9b32",
+ "category": "hierarchical",
+ "family_id": "fam00309",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "680",
+ "subset": "test3",
+ "parse_ok_flat": true,
+ "flat_device_count": 47,
+ "flat_kinds": {
+  "cap": 1,
+  "nmos": 23,
+  "pmos": 23
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VB1",
+  "VB2",
+  "VCONT1",
+  "LOGICA1",
+  "LOGICB1"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VB1": "signal",
+  "VB2": "signal",
+  "VCONT1": "signal",
+  "LOGICA1": "signal",
+  "LOGICB1": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_440",
+  "definition_count": 5,
+  "instance_count": 12,
+  "max_instance_depth": 2,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VB1",
+   "VB2",
+   "VCONT1",
+   "LOGICA1",
+   "LOGICB1"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {
+   "INVERTER": 2,
+   "NAND": 1,
+   "NOR": 8,
+   "PFD": 1
+  },
+  "flat_device_count": 47
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_440"
+ ],
+ "split": "test3"
+}

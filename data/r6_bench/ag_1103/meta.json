@@ -1,0 +1,148 @@
+{
+ "pair_id": "ag_1103",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1103/1103.cir",
+   "sha256": "e1711c8ed26c274377523333dd085f3d4df65f359392eba833041e678e0bf365"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1103/Port1103.txt",
+   "sha256": "6ee6fee2910f800d78b40602c69d8d5fbc492ad3a69df0dc1cc0cda0ceac4371"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1103/Book1103.png",
+   "sha256": "6a41021e90e94fe083298c80e071397ee1ab4c2e395b965010d784a56e7bd09f"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1103/Cadence1103.png",
+   "sha256": "b80e9046e790baa03b50dabb9822ef82082cfce82cadc4d2299640b0a30be34b"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "92056f1d196573480d81cc46ed74431d6070a1729764f667169511b60c753b38",
+  "top_cell": "ag_1103",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VB1"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "2cb240ba47c00b9bcff7ac71734becaabd5a65ea943a915a88a194404fbaa39e",
+   "width": 2326,
+   "height": 1196,
+   "scale": 1.0,
+   "bytes": 416626,
+   "source_size": [
+    2326,
+    1196
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "f4396a9397271689ea881562c8313e6265f0c8cdadab42ee62b550904835cd15",
+   "width": 3427,
+   "height": 1343,
+   "scale": 1.0,
+   "bytes": 68615,
+   "source_size": [
+    3427,
+    1343
+   ]
+  }
+ },
+ "n_devices_flat": 14,
+ "n_devices_flat_by_kind": {
+  "cap": 5,
+  "mos": 4,
+  "res": 5
+ },
+ "n_transistors_passives_flat": 14,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_1103 with the ports of Port1103.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "93f75f58ecf86594fb6aba028cf8ea1a",
+ "category": "rf",
+ "family_id": "fam00066",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "J. Kim et al., \"A Linear Multi-Mode CMOS Power Amplifier With Discrete Resizing and Concurrent Power Combining Structure,\" in IEEE Journal of Solid-State Circuits, vol. 46, no. 5, pp. 1034-1048, May 2011, doi: 10.1109/JSSC.2011.2118010. keywords: {Windings;CMOS integrated circuits;Power generation;Inductance;Couplings;Semiconductor device modeling;Degradation;CMOS;discrete;efficiency enhancement;multi-mode;power amplifier;power combining;power control;resizing;transformer},",
+ "subset": "test3",
+ "parse_ok_flat": true,
+ "flat_device_count": 14,
+ "flat_kinds": {
+  "cap": 5,
+  "nmos": 4,
+  "res": 5
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VIN1",
+  "VIN2",
+  "VB1"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VIN1": "signal",
+  "VIN2": "signal",
+  "VB1": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1103",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VB1"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 14
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_1103"
+ ],
+ "split": "test3"
+}

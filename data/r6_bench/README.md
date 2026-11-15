@@ -59,12 +59,12 @@ and device kinds are compared with this script's own expansion of the source (`c
 
 ## Counts
 
-- pairs: 166 (dropped alternates: 0)
-- by dataset: align 39 | amsbench_topology 8 | analoggenie 93 | image2net 26
-- by category: amplifier 48 | comparator 18 | current_mirror 9 | differential_pair 7 | digital_logic_like 3 | filter 7 | hierarchical 10 | oscillator 13 | other 2 | power_management 22 | rf 14 | switched_capacitor 13
-- by complexity (transistors+diodes+passives, flattened; simple <= 8, medium 9-25, complex > 25): complex 34 | medium 80 | simple 52
-- by split: dev 22 | test 96 | test2 48; dev by dataset: align 11 | analoggenie 6 | image2net 5; test by dataset: align 28 | amsbench_topology 8 | analoggenie 46 | image2net 14
-- parse OK (flat / hierarchical): 149 / 149; device count equal to the source: 149
+- pairs: 214 (dropped alternates: 0)
+- by dataset: align 39 | amsbench_topology 8 | analoggenie 130 | image2net 37
+- by category: amplifier 62 | comparator 24 | current_mirror 11 | differential_pair 7 | digital_logic_like 3 | filter 7 | hierarchical 14 | oscillator 21 | other 2 | power_management 28 | rf 21 | switched_capacitor 14
+- by complexity (transistors+diodes+passives, flattened; simple <= 8, medium 9-25, complex > 25): complex 40 | medium 110 | simple 64
+- by split: dev 22 | test 96 | test2 48 | test3 48; dev by dataset: align 11 | analoggenie 6 | image2net 5; test by dataset: align 28 | amsbench_topology 8 | analoggenie 46 | image2net 14
+- parse OK (flat / hierarchical): 193 / 193; device count equal to the source: 193
 
 ## Split
 
@@ -75,7 +75,7 @@ pairs. A family with members in both splits moves to dev (`manifest.summary.spli
 
 ## Pairs the current parser cannot load
 
-Black-box opamp/Gm macros without a definition (`needs_blackbox`; input.sp keeps the `X` instance): i2n_057, i2n_110, i2n_120, i2n_090, i2n_102, i2n_009, i2n_016, i2n_025, i2n_096, i2n_114, i2n_043, i2n_105, i2n_092.
+Black-box opamp/Gm macros without a definition (`needs_blackbox`; input.sp keeps the `X` instance): i2n_057, i2n_110, i2n_120, i2n_090, i2n_102, i2n_009, i2n_016, i2n_025, i2n_096, i2n_114, i2n_043, i2n_105, i2n_092, i2n_017, i2n_006, i2n_041, i2n_002.
 
 Statements the strict parser rejects (`needs_parser_support`; input.sp keeps the faithful form):
 

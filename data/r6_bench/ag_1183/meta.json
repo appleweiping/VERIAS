@@ -1,0 +1,158 @@
+{
+ "pair_id": "ag_1183",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1183/1183.cir",
+   "sha256": "33d79cdefc194ad64cd94716cbbdd1c7fd0c4e1efa706de262af796d2c8b9044"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1183/Port1183.txt",
+   "sha256": "bfd1764719c376c13002e46deba9e1710a336aa181bf08813c661fd141ebb387"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1183/Book1183.png",
+   "sha256": "fc1652174312c5dbf372a0519c3167e44d272e32c7b3c2ee7b3cbfb39dadfd09"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1183/Cadence1183.png",
+   "sha256": "6e1002671f7414017417dd49d90f1b824bc47a39f13279afdc0fc654308ffc63"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "9a84f6d45f6de6930aa4aad7b2339bcbff3a8ae1ead45739811bf1ead5cd4c29",
+  "top_cell": "ag_1183",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VB1",
+   "IB1",
+   "VCONT1",
+   "VCONT2",
+   "VCONT3"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "e6cae79e43e4f357ce123c657f477ccf493da29de6faf9351e128f82c1cadb4e",
+   "width": 966,
+   "height": 968,
+   "scale": 1.0,
+   "bytes": 171574,
+   "source_size": [
+    966,
+    968
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "f6b79a3c0abae53cb8373daed581009a98ff0f7819e99f46b810cf82d7f8a4da",
+   "width": 1507,
+   "height": 1757,
+   "scale": 1.0,
+   "bytes": 44855,
+   "source_size": [
+    1507,
+    1757
+   ]
+  }
+ },
+ "n_devices_flat": 14,
+ "n_devices_flat_by_kind": {
+  "cap": 3,
+  "ind": 2,
+  "mos": 7,
+  "res": 2
+ },
+ "n_transistors_passives_flat": 14,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_1183 with the ports of Port1183.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "b349e7b4b527470b6b7a4fe6d105d951",
+ "category": "oscillator",
+ "family_id": "fam00132",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "C. -H. Heng, A. Bansal and Y. Zheng, \"Design of 1.94-GHz CMOS Noise-Cancellation VCO,\" in IEEE Transactions on Microwave Theory and Techniques, vol. 59, no. 2, pp. 368-374, Feb. 2011, doi: 10.1109/TMTT.2010.2097715. keywords: {Voltage-controlled oscillators;Phase noise;Transistors;CMOS integrated circuits;Logic gates;Resistors;Noise cancellation;phase noise;RF CMOS;voltage-controlled oscillator (VCO)},",
+ "subset": "test3",
+ "parse_ok_flat": true,
+ "flat_device_count": 14,
+ "flat_kinds": {
+  "cap": 3,
+  "ind": 2,
+  "nmos": 7,
+  "res": 2
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VB1",
+  "IB1",
+  "VCONT1",
+  "VCONT2",
+  "VCONT3"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VB1": "signal",
+  "IB1": "signal",
+  "VCONT1": "signal",
+  "VCONT2": "signal",
+  "VCONT3": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1183",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VB1",
+   "IB1",
+   "VCONT1",
+   "VCONT2",
+   "VCONT3"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 14
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_1183"
+ ],
+ "split": "test3"
+}

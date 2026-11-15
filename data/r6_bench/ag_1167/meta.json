@@ -1,0 +1,162 @@
+{
+ "pair_id": "ag_1167",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1167/1167.cir",
+   "sha256": "8d485396089194d602c9bfc4990aad18b5aa60007834e4a5b042479c2affd530"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1167/Port1167.txt",
+   "sha256": "bb20081545533488e227cbfd732f73fab2ce95948d4241f1036311adf9d515b2"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1167/Book1167.png",
+   "sha256": "92c158462e426a945efd4e3d2b35694c0451e02789b13b92bd7addab5a1cc27d"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1167/Cadence1167.png",
+   "sha256": "a11cd8ce3df7466bc8b125558b87e9a23f61ddfaa7e1f8a94f809da9baa889ae"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "2d35fc99f78854a7a8b0c040f4c45d6af116d6967ca67e699b7b87c154a32bae",
+  "top_cell": "ag_1167",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VOUT1",
+   "VOUT2",
+   "VB1",
+   "VB2",
+   "VCONT1",
+   "VCONT2"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "ffc1a9a4cf64b59ebc145d1e289150c572fa1b9143f2cf2ded025c97288684e5",
+   "width": 1204,
+   "height": 1488,
+   "scale": 1.0,
+   "bytes": 944579,
+   "source_size": [
+    1204,
+    1488
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "de9164de177dd844a7ed5c43cf5a00ba542504a9c99d1baa60c043e3bff8c5a7",
+   "width": 1339,
+   "height": 1741,
+   "scale": 1.0,
+   "bytes": 47866,
+   "source_size": [
+    1339,
+    1741
+   ]
+  }
+ },
+ "n_devices_flat": 39,
+ "n_devices_flat_by_kind": {
+  "cap": 15,
+  "ind": 6,
+  "mos": 6,
+  "res": 12
+ },
+ "n_transistors_passives_flat": 39,
+ "complexity": "complex",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_1167 with the ports of Port1167.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "ba0febd17a3372b1663f11d5ac82b113",
+ "category": "oscillator",
+ "family_id": "fam00118",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "T. -P. Wang and S. -Y. Wang, \"Frequency-Tuning Negative-Conductance Boosted Structure and Applications for Low-Voltage Low-Power Wide-Tuning-Range VCO,\" in IEEE Transactions on Very Large Scale Integration (VLSI) Systems, vol. 23, no. 6, pp. 1137-1144, June 2015, doi: 10.1109/TVLSI.2014.2333692. keywords: {Voltage-controlled oscillators;Tuning;Phase noise;CMOS integrated circuits;Varactors;Voltage control;Figure-of-merit (FOM);frequency-tuning negative conductance (Gm);phase noise;voltage-controlled oscillator (VCO);wide tuning range.;Figure-of-merit (FOM);frequency-tuning negative conductance (  \u2212Gm  );phase noise;voltage-controlled oscillator (VCO);wide tuning range},",
+ "subset": "test3",
+ "parse_ok_flat": true,
+ "flat_device_count": 39,
+ "flat_kinds": {
+  "cap": 15,
+  "ind": 6,
+  "nmos": 6,
+  "res": 12
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VOUT1",
+  "VOUT2",
+  "VB1",
+  "VB2",
+  "VCONT1",
+  "VCONT2"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VOUT1": "signal",
+  "VOUT2": "signal",
+  "VB1": "signal",
+  "VB2": "signal",
+  "VCONT1": "signal",
+  "VCONT2": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1167",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VOUT1",
+   "VOUT2",
+   "VB1",
+   "VB2",
+   "VCONT1",
+   "VCONT2"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 39
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_1167"
+ ],
+ "split": "test3"
+}

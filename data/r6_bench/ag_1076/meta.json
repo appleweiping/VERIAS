@@ -1,0 +1,163 @@
+{
+ "pair_id": "ag_1076",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1076/1076.cir",
+   "sha256": "f1d0aab02ab3636babf6851720c915d04b172aff5963fece3e0e839b358f93dd"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1076/Port1076.txt",
+   "sha256": "abe6e06f73cdbaf341081bb49d1c2e175821e2ae248f745518681ed5ce999c84"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1076/Book1076.png",
+   "sha256": "9ee7b183d97d3af3fd2302e27b38a90234066d655f37ee55f8cb892601bbebbb"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1076/Cadence1076.png",
+   "sha256": "124f773d379ff6d2b2c858439ff94414d3482fff45f29c2cc74c92b776db97d2"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "5e127a9d940d860cabbb01d5fac786bb5cf1804db89f77cf7ac68bed3e5747c0",
+  "top_cell": "ag_1076",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VOUT1",
+   "VOUT2",
+   "VCLK1",
+   "VCKL2",
+   "VCLK3"
+  ],
+  "globals": [],
+  "unused_ports": [
+   "VCKL2"
+  ]
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "1b867f17ef43575bd312aaf89c119a9ea12f0841d670199cf9f071643cba973b",
+   "width": 1154,
+   "height": 604,
+   "scale": 1.0,
+   "bytes": 91994,
+   "source_size": [
+    1154,
+    604
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "90d289db5a8ddbc522a54a1cf4424fea54cf1db09c43aa2cdeff04ec2e4f92da",
+   "width": 1971,
+   "height": 1693,
+   "scale": 1.0,
+   "bytes": 58741,
+   "source_size": [
+    1971,
+    1693
+   ]
+  }
+ },
+ "n_devices_flat": 13,
+ "n_devices_flat_by_kind": {
+  "mos": 13
+ },
+ "n_transistors_passives_flat": 13,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_1076 with the ports of Port1076.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "c52e02b44c8d4a2fc80c10f4d63659ed",
+ "category": "comparator",
+ "family_id": "fam00046",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "D. Xu et al., \"A Linearity-Enhanced 10-Bit 160-MS/s SAR ADC With Low-Noise Comparator Technique,\" in IEEE Transactions on Very Large Scale Integration (VLSI) Systems, vol. 27, no. 9, pp. 1990-1997, Sept. 2019, doi: 10.1109/TVLSI.2019.2912504. keywords: {Switches;Parasitic capacitance;Linearity;Substrates;Capacitors;Junctions;Analog-to-digital converter (ADC);asynchronous successive approximation register (SAR);high-speed and low-noise comparator;linearity enhanced;parallel SAR logic},",
+ "subset": "test3",
+ "parse_ok_flat": true,
+ "flat_device_count": 13,
+ "flat_kinds": {
+  "nmos": 6,
+  "pmos": 7
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VIN1",
+  "VIN2",
+  "VOUT1",
+  "VOUT2",
+  "VCLK1",
+  "VCKL2",
+  "VCLK3"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VIN1": "signal",
+  "VIN2": "signal",
+  "VOUT1": "signal",
+  "VOUT2": "signal",
+  "VCLK1": "signal",
+  "VCKL2": "signal",
+  "VCLK3": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1076",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VOUT1",
+   "VOUT2",
+   "VCLK1",
+   "VCKL2",
+   "VCLK3"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 13
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_1076"
+ ],
+ "split": "test3"
+}
