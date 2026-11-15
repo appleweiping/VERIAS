@@ -702,13 +702,14 @@
   "ag_731": "broken source netlist: the bandgap BJTs are NPN with base = emitter = VSS (reverse-biased junctions), the figure draws diode-connected PNPs",
   "ag_1078": "broken source netlist: two gate groups the figure ties to clk / VDD are floating nets",
   "ag_629": "broken source netlist: the In- device's drain is on the bias diode net IB1 instead of the folding node",
-  "i2n_108": "broken source netlist: one PMOS gate the figure ties to the VC line is floating; a body is on that floating net"
+  "i2n_108": "broken source netlist: one PMOS gate the figure ties to the VC line is floating; a body is on that floating net",
+  "ag_649": "broken source netlist: the PMOS bias node is merged into VDD (current sources off, a stack shorted); the drawn C1 is missing"
  },
  "final": [
   "ag_996",
   "ag_630",
   "i2n_051",
-  "ag_649",
+  "ag_986",
   "ag_306",
   "i2n_049",
   "ag_865",
@@ -763,9 +764,13 @@
   "ag_1078": "i2n_123",
   "ag_731": "i2n_108",
   "ag_629": "ag_649",
-  "i2n_108": "i2n_114"
+  "i2n_108": "i2n_114",
+  "ag_649": "ag_986"
  },
  "stratum_notes": {
   "power_management|complex": "the only eligible pair (ag_731) was rejected by the drawing review; its slot went to the next power_management|medium pair"
- }
+ },
+ "spare_built": [
+  "ag_903"
+ ]
 }
