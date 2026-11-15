@@ -645,7 +645,9 @@
   "ag_514": "One capacitor is on the wrong node pair. In the figure, CGD1 and CGD3 both couple an LO gate (M1, M3: opposite phases) to output X, which is the feedthrough cancellation the figure shows. In the netlist, C3 (VLO2-VOUT1) and C2 (VLO2-VOUT2) run from the same LO phase to different outputs, so under every device mapping one of them is the gate-drain cap of M2 or M4 rather than CGD1/CGD3. Separately, the figure labels the M4 gate V-bar-LO, while the netlist (a correct double-balanced mixer) gives that position the phase opposite to M2.",
   "i2n_002": "Floating gate. M1's gate is net5, which connects to nothing else and is not a port, while the figure drives it from the Vi input terminal. The rest matches: M2 cascode gain-boosted by the op amp 'a' = X1 (InN = M1 drain/M2 source, InP = VBIAS = V1), R = R1 to VDD. The output Vo (net4) is not a port either.",
   "ag_183": "Broken source netlist. R2 (the figure's R2) has one terminal on a stray one-pin net 'VOUT' instead of VOUT2. The right-half self-bias network (net42 = M3 gate, C1) is therefore cut off from the output; the figure ties R2 to the M2/M4 drain (right V_out node).",
-  "ag_591": "Broken source netlist. Second-stage device M2 (the figure's M3: gate on the first-stage node net17, drain net27) has its source on the input port VIN2 instead of ground. The figure grounds it like its twin M0 (fig M1). reference_alt repeats the error: its M2 source is labelled VIN2."
+  "ag_591": "Broken source netlist. Second-stage device M2 (the figure's M3: gate on the first-stage node net17, drain net27) has its source on the input port VIN2 instead of ground. The figure grounds it like its twin M0 (fig M1). reference_alt repeats the error: its M2 source is labelled VIN2.",
+  "ag_509": "The netlist is ill-formed relative to the figure. The figure grounds the source of the RF transistor M1. In the netlist, M1's source and bulk sit on net06, an isolated node that connects to nothing else (M1 net09 VRF1 net06 net06), so M1 has no path to VSS/ground and cannot work as drawn. reference_alt repeats the mistake (its source-bulk loop is not tied to VSS).",
+  "ag_576": "The netlist is miswired relative to the figure. The figure is a binary-weighted current-steering DAC: each of the three mirror outputs (4W, 2W, W) has its own switch to Iout. In the netlist, M1's drain net11 is dangling, and two transmission gates (XI13 with VCONT1 and XI12 with VCONT2) both sit on M2's drain net028. So one mirror branch is open and two switches share a branch, which is a device terminal on the wrong node."
  },
  "replaced": {
   "ag_577": "i2n_118",
@@ -661,7 +663,9 @@
   "ag_514": "ag_509",
   "i2n_002": "ag_576",
   "ag_183": "ag_41",
-  "ag_591": "ag_599"
+  "ag_591": "ag_599",
+  "ag_509": "ag_513",
+  "ag_576": "i2n_058"
  },
  "final": [
   "i2n_022",
@@ -697,7 +701,7 @@
   "ag_1100",
   "ag_1091",
   "ag_578",
-  "ag_509",
+  "ag_513",
   "i2n_017",
   "ag_658",
   "i2n_006",
@@ -709,7 +713,7 @@
   "i2n_104",
   "ag_440",
   "i2n_061",
-  "ag_576",
+  "i2n_058",
   "ag_394"
  ]
 }
