@@ -424,3 +424,14 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
 - Router outer-band cost (wires beyond the rails pay per step) as an extra variant: every band variant scored worse
   by the house checker on the 4 complex dev pairs (loops traded for crossings); dropped.
 - Protocol change (HANDOFF section 4): original test split -> development data; fresh locked test2 (48 pairs).
+- E1 (runs/r6b_v2dev/e1, v2 code; first plans only, 102 development pairs = 19 dev + 83 original-test; exemplar pool =
+  117 development drawings, leave-family-out): full prompt (rules, no exemplars; frozen-run first plans) .748,
+  no rules .732, rules + exemplars (plan_ex) .751, exemplars without rules .745. Original-test pairs: .722 / .728 /
+  .728 / .730 (all within .01); dev pairs: .858 / .753 / .849 / .812 (rules in-sample). Paired: plan_ex - full
+  +.003 [-.015, +.023] (W/T/L 32/46/24), plan_ex - norules +.018 [-.007, +.044]. Single first plans are noisy
+  (per-pair spread up to .2); v2 keeps rules + exemplars and reduces variance with 4 samples + consensus.
+- test2 locked: 48 pairs (amplifier 12, comparator 5, oscillator 5, rf 5, power 5, SC 4, hierarchical 4, mirror 3,
+  filter 3, diff pair 2; complex 10 / medium 26 / simple 12; AnalogGenie 41 / Image2Net 7); 10 candidates rejected
+  by the drawing review (broken source netlists, reasons in TEST2_SELECTION.json); every annotation checked by a
+  second Claude verifier (6 pairs with small fixes, no name-mapping error; TEST2_VERIFICATION.json).
+- M9 (runs/r6b_v2dev/m9): v2 end-to-end check on 12 varied development pairs (complex, hierarchical, black box).
