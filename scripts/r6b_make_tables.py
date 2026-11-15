@@ -55,6 +55,11 @@ ABLATIONS_V2 = [
     ("v2_nobrief", "w/o analysis brief", "the analysis brief"),
     ("rules", "w/o LLM (engine alone)", "the model (rule-based engine alone)"),
 ]
+# within-method contrasts of v2 that isolate one component between two derived / ablation arms
+CONTRASTS_V2 = [("v2_noloop", "v2_house", "Consensus", "consensus vs the best house score among the same samples"),
+                ("v2_noloop", "v2_first", "Sampling", "4 samples + consensus vs the first sample"),
+                ("v2", "v2_noloop", "Loop", "the review loop on the consensus sample"),
+                ("v2_first", "rules", "Plan", "one model plan vs the rule-based engine")]
 MAC.update({"v2": "Ours", "v2_noloop": "NoLoop", "v2_house": "HouseSel", "v2_first": "First", "v2_noimg": "NoImg",
             "v2_noex": "NoEx", "v2_norules": "NoRules", "v2_nobrief": "NoBrief"})
 NAME["v2"] = "\\textbf{\\sys{} (ours)}"
@@ -191,6 +196,9 @@ def main():
         if arm in arms and OURS in arms:
             S["ablations"][arm] = {"label": lab, "what": what, "all": paired(OURS, arm, ids_all),
                                    "both_exact": paired(OURS, arm, ids_all, "x")}
+    if OURS == "v2":
+        S["contrasts"] = {name: dict(paired(x, y, ids_all), a=x, b=y, what=what)
+                          for x, y, name, what in CONTRASTS_V2 if x in arms and y in arms}
     groups = []
     for key, order, names in (("dataset", DS_ORDER, DS_NAME), ("category", CAT_ORDER, CAT_NAME),
                               ("complexity", CX_ORDER, CX_NAME)):
@@ -266,6 +274,11 @@ def main():
         m = MAC[arm]
         mac(f"Dab{m}", sgn(v["all"]["diff"], 3))
         mac(f"CIab{m}", f"[{sgn(v['all']['ci'][0], 3)}, {sgn(v['all']['ci'][1], 3)}]")
+        mac(f"WTLab{m}", f"{v['all']['wins']}/{v['all']['ties']}/{v['all']['losses']}")
+    for name, v in S.get("contrasts", {}).items():
+        mac(f"Dcmp{name}", sgn(v["diff"], 3))
+        mac(f"CIcmp{name}", f"[{sgn(v['ci'][0], 3)}, {sgn(v['ci'][1], 3)}]")
+        mac(f"WTLcmp{name}", f"{v['wins']}/{v['ties']}/{v['losses']}")
     (out / "numbers.tex").write_text("\n".join(L) + "\n", encoding="utf-8")
 
     # ---- main table: external methods and ours
