@@ -138,7 +138,19 @@ def main():
         lk = out / "job.lock"
         if done(out):
             return {"pair": p["pair_id"], "arm": arm, "ok": True, "skipped": "done or locked by another runner"}
-        lk.write_text(str(os.getpid()))
+        # round 6b: take the lock atomically (two runners that both saw the job free must not both run it - test2
+        # restart: ag_867/v2_noex ran twice in one directory); a stale lock (> 3 h, dead runner) is replaced
+        try:
+            fd = os.open(lk, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, str(os.getpid()).encode())
+            os.close(fd)
+        except FileExistsError:
+            if time.time() - lk.stat().st_mtime < 3 * 3600:
+                return {"pair": p["pair_id"], "arm": arm, "ok": True, "skipped": "locked by another runner"}
+            lk.write_text(str(os.getpid()))
+        if (out / "session.json").exists() or (out / "design.json").exists():
+            lk.unlink()
+            return {"pair": p["pair_id"], "arm": arm, "ok": True, "skipped": "done by another runner"}
         deck = bench / p["pair_id"] / "input.sp"
         t0 = time.time()
         # round 6b: the job's deadline, so an arm with its own time guard (eeschematic) stops calling the model and
