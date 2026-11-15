@@ -54,7 +54,8 @@ Reading:
 - **Editor layer** `n2s.xs`: house writer (device text at the engine's box, label font), Tcl build and helpers
   (`n2s_flip_at`), verify, render, read (in-memory symbols).
 - **Engineering layer** `n2s.engineer`:
-  - `workbench.py`: the tools (brief, rules, draw_plan, apply_ops, show, status, finalize, expert edit_tcl), the
+  - `workbench.py`: the tools (brief, rules, draw_plan, apply_ops, show, status, finalize, get_drawing / set_drawing
+    for script finishing (v4), expert edit_tcl), the
     budget, `tools.jsonl`, and `Job` (an on-disk job; hierarchical decks are drawn cell by cell).
   - `ops.py`: plan operations and saved-drawing operations.
   - `feedback.py`: one version text shared by every driver.
@@ -68,6 +69,31 @@ Reading:
   versions (`tests/round6b/test_agent_parity.py`).
 
 ## 4. Status (see LOG.md for numbers)
+- **2026-11-16 (night): v3 + v4 on development data; test3 ready.**
+  - **v3 presentation (merged):** ports wired to their nets (no standalone edge pins joined by labels), outer-band
+    routing variants (no wire loops around the drawing), house checks v4 (floating port = warning, wired interior
+    port = info) steering the choice among the engine's variants (so the house-rules ablation also removes that
+    choice). Dev check on the same pinned first plans (results/r6b/v3dev): DF .730 vs .729, warnings 3.61 -> 2.08;
+    blind audit v3 vs v2 17-3-4 on both criteria (24 pairs, judges agree 88-100 %); but v3 (one plan, no loop) vs
+    direct_loop still 8-2-14 (official) / 5-3-16 (readable), mostly medium circuits.
+  - **v4 = v3 + script finishing (merged, commit 3f01034; run snapshot .claude/worktrees/v4run):** the delivered
+    engine drawing is written in the editor drawing format (llm_direct.from_schematic: pin-exact mirroring, glyphs
+    by pin point, labels by connection point, wires with their nets), the model revises it like a designer finishing
+    a drawing by hand (up to 2 rounds, picture + electrical + house checks each time), every revision is built,
+    re-opened, re-netlisted and verified; the last exact one is delivered (origin 'finish', delivered by name only).
+    Workbench tools get_drawing / set_drawing = CLI `drawing` / `setdrawing` = MCP tools = the loop's step. Round
+    trip of the 24 audit pairs' engine drawings: all exact. Dev check running: runs/r6b_v4dev/f (arm plan_ex_p3f,
+    cache runs/r6b_v4dev/cache in mode replay_plan), then blind audits vs direct_loop and vs p3.
+  - **test3 (fresh split, final test):** 47 pairs (scripts/r6b_test2_select.py --tag test3; AnalogGenie 33,
+    Image2Net 14; amplifier 14, oscillator 7, RF 7, comparator 6, power 6, hierarchical 4, mirror 2, SC 1; medium
+    31 / simple 13 / complex 3 - few complex candidates were left after test2). 18 candidates rejected by the drawing
+    review as broken or mismatched source netlists (reasons in TEST3_SELECTION.json), replaced in rank order; the
+    complex-oscillator stratum ran out (47, not 48). Every annotation re-checked by an independent verifier
+    (TEST3_VERIFICATION.json: 11 fixes in 8 pairs, no name swap). test2 is now validation data (its audit drove v3)
+    and joins the exemplar pool (164 drawings).
+  - **Next:** decide v4 on the dev audits; freeze; `bash scripts/r6b_test3.sh` (edit the arm list to v4 if adopted);
+    `M=v4 R=runs/r6b_test3 OUT=results/r6b/test3 SPLIT=test3 bash scripts/r6b_finalize_v2.sh`; tables with
+    `--method v4`; blind audit vs the strongest external; test3 deck; paper (test2 = validation, test3 = final).
 - **2026-11-15 evening: v2 frozen (commit be248da, local tag r6b-v2-final, code t10d5a770ec1d) and run once on
   test2 (runs/r6b_test2; results/r6b/test2; paper tables paper/r6b/tables).** Ours (v2) 48/48 exact, DF_all .682;
   direct_loop .652 (+.031 [+.001, +.060]); direct .624 (+.058 [+.003, +.124]); EEschematic 4/48 (.065); ELK .187;

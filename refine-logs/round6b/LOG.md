@@ -438,3 +438,17 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
 - M9 (12 hard development pairs, v2 end to end): all 24 jobs exact; v2 .635 vs frozen v1 .619 (n small).
 - v2 frozen at be248da; test2 run 16:08-21:00 UTC (usage limit 18:32-19:00: 14 jobs moved to _ratelimited and
   re-run; one job raced by two restarted runners re-run alone; runner lock made atomic). Final numbers: HANDOFF s.4.
+
+## 2026-11-16 (v3 / v4 development checks, test3)
+- v3 dev replay (runs/r6b_v3dev/p; 118 development pairs, pinned plan_ex first plans; plan_ex_p2 = v2 engine,
+  plan_ex_p3 = v3 engine): all exact; DF .7303 / .7294; warnings 3.61 / 2.08; labels 1.87 / 1.12; crossings
+  2.48 / 2.91; bends 22.7 / 24.1. Blind audits on 24 of them (results/r6b/v3dev): v3 vs v2 official 17/3/4,
+  readable 17/3/4, acceptable 17 vs 8 (complex 6/1/1); v3 vs direct_loop official 8/2/14, readable 5/3/16,
+  acceptable 8 vs 15 (complex official 5/0/3, readable 2/0/6; medium 3/2/11, 3/3/10).
+- v4 component (script finishing) implemented: llm_direct.from_schematic / restore_text / finish_annotate,
+  Workbench get_drawing / set_drawing, loop Arm.finish, CLI drawing / setdrawing, cache mode replay_plan; round trip
+  of the 24 audit pairs' engine drawings exact (scratchpad check); i2n_016 live: 2 revisions, both exact, house score
+  6.3 -> 1.8, the op-amp moved between the PMOS row and the resistor bridge as in the official figure.
+- test3 complete: 47 pairs; 18 rejections (broken source netlists: missing supply / centre taps, merged nodes,
+  floating gates, shorted devices, different circuits); 11 annotation fixes by the verifier in 8 pairs.
+- v3 branch merged into the session branch (9fe4ba1).
