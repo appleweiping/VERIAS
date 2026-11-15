@@ -76,7 +76,12 @@ Reading:
   (each within its CI); LLM vs engine +.167 [+.113, +.227]. Groups: ahead on complex (+.08), medium (+.03),
   comparators, SC, oscillators, RF, hierarchical; behind on current mirrors, power, filters (3-5 circuits each).
   Decks: results/r6b/deck/review_deck_test2.pptx, review_deck_origtest_before_after.pptx. Paper paper/r6b (6 pages).
-  Blind pairwise audit (ours vs direct_loop): scripts/workflows/r6b_pref_audit.js -> results/r6b/test2/pref.
+  Blind pairwise audit (ours vs direct_loop; results/r6b/test2/pref/summary.json; key verified against the image
+  hashes): closer to the official drawing ours 12 / tie 6 / baseline 30, more readable 10 / 5 / 33, accepted by both
+  judges 17 vs 33; judges agree 85-90 %. Their reasons: our ports as separate edge pins joined by labels ("floating
+  ports"), nets looped around the drawing, sparse spacing. DF (arrangement) and the audit (presentation) disagree;
+  the engine's presentation is the main open problem (next round: wire ports directly, no loops beyond the rails,
+  compact spacing - developed on development data, measured on a NEW untouched split; test2 is now used).
 - **Open:** house-rule TEXT has no measurable effect on new sources (redesign: rules derived from many more
   drawings, or folded into exemplars); readability of large circuits (1.6x the bends of scripted drawings);
   external arms on the retired split partly rate-limited and not re-run (results/r6b/final/README.md).

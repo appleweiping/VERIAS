@@ -24,11 +24,17 @@ ELK is exact by construction but unreadable (\ErrELK{} overlap errors per drawin
 faster than \textsc{Script+L} (\$\CostOurs{} vs.\ \$\CostDirectLoop{}, \WallOurs{}\,s vs.\ \WallDirectLoop{}\,s per
 circuit): four short plans are cheaper than one long script whose every coordinate the model must write.
 
-\paragraph{Blind pairwise audit} For each test circuit, two Claude judges saw our drawing and \textsc{Script+L}'s as
-anonymous X and Y, in swapped order, next to the official drawing. Summed over both judges, our drawing is closer
-to the official one on \PrefOffW{} circuits, tied on \PrefOffT{} and further on \PrefOffL{}; it is the more readable
-one on \PrefReadW{}, tied on \PrefReadT{} and less on \PrefReadL{}. Both judges accept our drawing without rework on
-\PrefAccOurs{} of \PrefN{} circuits and the baseline's on \PrefAccExt{}.
+\paragraph{Blind pairwise audit} DF compares where devices, pairs and ports are; a reader also sees wires, labels
+and space. For each test circuit, two Claude judges saw our drawing and \textsc{Script+L}'s as anonymous X and Y, in
+swapped order, next to the official drawing. Summed over both judges, our drawing is closer to the official one on
+\PrefOffW{} circuits, tied on \PrefOffT{} and further on \PrefOffL{}; it is the more readable one on \PrefReadW{},
+tied on \PrefReadT{} and less on \PrefReadL{}; both judges accept ours without rework on \PrefAccOurs{} circuits and
+the baseline's on \PrefAccExt{}. The judges agree after un-swapping (\PrefOffAgree{} and \PrefReadAgree{}), and their
+reasons are consistent: our engine places interface ports as separate pins at the drawing edge joined to the circuit
+by name labels, routes some nets around the whole drawing, and spreads blocks over empty space, while the scripted
+drawings are compact and wire every port. The judges thus prefer the scripted \emph{presentation} by a wide margin
+although the arrangement of our drawings agrees better with the official one (DF) and carries fewer rule
+violations. The presentation choices are the engine's, not the model's, and are the main open problem.
 
 \input{tables/groups}
 
@@ -57,7 +63,7 @@ why the method was revised toward samples, consensus and exemplars before the te
 the components other than the model are each within their confidence intervals; together, samples, consensus and
 exemplars are what lifts \sys{} above the best external method.
 
-\paragraph{Failures and remaining problems} The lowest agreement is on circuits whose official figure is a textbook
+\paragraph{Failures and remaining problems} Beyond the presentation gap above, the lowest agreement is on circuits whose official figure is a textbook
 abstraction (a continuous-time filter drawn as a symmetric switch lattice, DF 0.10; RF mixers and LNAs drawn as
 signal-flow sketches, 0.28--0.37) and on large op-amps (0.41 for a 40-device gain-boosted amplifier), where every
 method scores below 0.5. Readability of the largest circuits remains the open problem: \sys{}'s drawings are exact and carry

@@ -37,7 +37,11 @@ Track.
 > scripting with the same check-and-fix loop 48/48, 0.652 (ours +0.031, 95% CI [+0.001, +0.060]); one-shot editor
 > scripting 45/48, 0.624 (+0.058 [+0.003, +0.124]); EEschematic (ISCAS 2026, re-implemented) 4/48, 0.065; ELK
 > layered drawing 0.187; our engine without the LLM 0.515 (the LLM adds +0.167 [+0.113, +0.227]). The margin grows
-> with complexity (complex 0.62 vs 0.54 for the best external method). Components: samples + consensus +0.021,
+> with complexity (complex 0.62 vs 0.54 for the best external method). **But a blind pairwise audit (two Claude judges per
+> circuit, X/Y swapped, `results/r6b/test2/pref/`) prefers the scripted drawings with the loop: closer to the official
+> drawing 30 vs 12 (6 ties), more readable 33 vs 10, accepted without rework 33 vs 17** - the judges object to our
+> engine's presentation (ports as separate edge pins joined by labels, nets looped around the drawing, sparse
+> spacing), not to the arrangement; this is the main open problem. Components: samples + consensus +0.021,
 > exemplars +0.018, brief +0.023 (each within its CI), review loop -30% warnings at equal DF, house-rule text no
 > measurable effect on the new sources. Review decks: `results/r6b/deck/review_deck_test2.pptx` (netlist | external
 > baseline | ours | official, complex circuits enlarged) and `review_deck_origtest_before_after.pptx` (round-6 vs
