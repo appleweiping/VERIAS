@@ -390,3 +390,19 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
   .680/.515/.463/.704; mean .626 vs .537 (old brief) vs .638 (no brief, old code): on the six pairs where the brief
   had hurt most, the gap to no brief shrinks from -.10 to -.01. cdb_wl stays the exception (samples .472/.379:
   the preamp beside the latch box). M7 measures brief vs no brief on the same new code over all 22 pairs.
+- Convention mining workflow (wf_71a54399-6b7; 13 mining agents on the dev pairs below DF .95, one synthesis, 51
+  candidates, one adversarial check per candidate against ALL 22 dev drawings): adopted into the house rules (post-M7
+  branch) - C27 anonymous / forward / stage-output nets are wires (16 support / 0 contra; R6.2, R6.3), C10 a
+  differential signal keeps its side through every block (13/1; R2.5), C18 single devices of a core inside it on the
+  axis (13/1; R3.2), C1 stacking level from the branch's own rail, one ground baseline per block (12/2; R1.3), C11
+  separately drawn port nets named at every piece (11/2; R2.3, kept consistent with the engine's one pin glyph per
+  port), C46 input and feedback networks of an amplifier share rows (9/0; R8.2), C35 output / conversion branches
+  beside the core in its band (8/0; R8.1), C2 pair / mirror row sharing over stacking level (8/1; R1.3), C25 bias leg
+  directly left of the block it biases (8/1; R5.1, R5.2), C28 named nets at each use, no wire fallback across the
+  drawing (7/1; R6.1), C6 series passives vertical in their branch (8/2; R1.6), C38 bandgap output branch and start-up
+  block (4/0; R8.6), C48 series switches horizontal, phase above (4/0; R8.7), C40 feedback elements over the
+  amplifier (3/0; R8.2), C16 stacked-channel ports in one column (3/0; R3.2), C22 double-tail second-stage pair
+  outboard (2/0; R4.3). Not adopted: candidates with many contradictions (C19 12/5, C13 5/8, C30 11/7, C33 14/7,
+  C9 10/5, ...) or single-drawing support (C5, C7, C8, C14, C20, C21, C31, C32, C49, C50, C51). These rules come
+  from the dev drawings, so a dev run with them is an in-sample sanity / regression check; the test split measures
+  them.
