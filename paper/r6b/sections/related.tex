@@ -4,19 +4,20 @@
 \paragraph{Netlist-to-schematic generation} Rule-based generators date back to the 1980s~\cite{arya85,stok89,spar93}
 and include aesthetic routing of transistor schematics~\cite{leeschem}. Hsu and Lin~\cite{hsulin} classify analog
 building blocks and place symbols by reinforcement learning. Schemato~\cite{schemato} fine-tunes an LLM to emit LTspice
-files, and EEschematic~\cite{eeschematic} lets a multimodal LLM write device coordinates guided by sub-structure
-templates and visual feedback. Weave~\cite{weave} combines layered layout~\cite{elk} with placement patterns and checks
-its output by round trip. Our earlier designer-aware search compiled a designer intent into solver proposals and
-selection; there, LLM intent added no measurable agreement with designer drawings over rule intent. We trace that null
-to the interface: the model's decisions reached the drawing only as proposals that a search could discard.
+files. EEschematic~\cite{eeschematic} lets a multimodal LLM place devices and correct wires guided by sub-structure
+examples and visual feedback (visual chain of thought). Weave~\cite{weave} combines layered layout~\cite{elk} with
+placement patterns and checks its output by round trip. Coding agents can also script a schematic editor directly,
+writing every coordinate and wire and correcting the drawing from renders and checks; we evaluate this practice as a
+baseline. In all LLM approaches so far, the model's output is the drawing itself, and exactness is checked, if at
+all, after the fact. In ours the model decides the structure, an exact engine realises it, and the editor's own netlist
+is checked on every version.
 
 \paragraph{LLMs with tools and verifiers} Language models generate analog netlists and
 topologies~\cite{analogcoder,analogcoderpro,analoggenie,analogxpert} and guide sizing~\cite{adollm,toposizing}; in
 several of these systems deterministic checkers carry much of the gain~\cite{analogxpert,toposizing}. Self-critique
 alone does not improve LLM planning, while sound external verifiers do~\cite{selfcorrect,stechly25,llmmodulo}. We
-follow that split: the model proposes and reviews, while the editor, the netlister and LVS decide correctness. We also
-compare against the most direct form of LLM editor scripting, a model that writes every coordinate itself and
-corrects its drawing from the same picture and checks.
+follow that split: the model plans and reviews, while the editor, its netlister and LVS decide correctness and
+executable house rules locate drawing faults for the model.
 
 \paragraph{Data with reference drawings} Image-to-netlist readers (AMSNet~\cite{amsnet,amsnet2},
 Masala-CHAI~\cite{masalachai}, Image2Net~\cite{image2net}, Netlistify~\cite{netlistify}) and benchmarks such as

@@ -217,6 +217,68 @@ def _summary_slides(prs, blank, S):
         _table(s, rows, Inches(0.4), Inches(1.0), Inches(12.5), Inches(0.35 * len(rows)), 11)
 
 
+def _summary_slides_r6b(prs, blank, S):
+    """Round 6b summary (scripts/r6b_make_tables.py): external methods vs ours, component ablations, groups."""
+    f = lambda v, d=2: "--" if v is None else (f"{v:.{d}f}" if isinstance(v, float) else str(v))  # noqa: E731
+    nm = {"elk": "ELK layered drawing", "eeschematic": "EEschematic (ISCAS 2026, re-implemented)",
+          "direct": "LLM editor scripting (one shot)", "direct_loop": "LLM editor scripting + check-and-fix loop",
+          "plan_loop": "ours: plan + editor-verified review loop"}
+    A = S["arms"]
+    s = prs.slides.add_slide(blank)
+    _text(s, f"{S['split']} split, {S['n_pairs']} circuits: external methods vs ours (same netlists, checks, metrics)",
+          Inches(0.4), Inches(0.3), Inches(12.5), Inches(0.6), 18, True)
+    rows = [["method", "exact / pairs", "DF (exact)", "DF all (fail=0)", "errors", "warnings", "crossings",
+             "$/circuit", "wall s"]]
+    for arm in ("elk", "eeschematic", "direct", "direct_loop", "plan_loop"):
+        if arm in A:
+            m = A[arm]
+            rows.append([nm[arm], f"{m['exact']}/{m['n']}", f(m["DF"]), f(m["DF_all"]), f(m["errors"], 1),
+                         f(m["warnings"], 1), f(m["crossings"], 1), f(m["cost"]), f(m["wall"], 0)])
+    _table(s, rows, Inches(0.4), Inches(1.0), Inches(12.5), Inches(0.35 * len(rows)), 11, first_w=Inches(4.2))
+    V = S.get("vs_external") or {}
+    if V:
+        rows = [["ours vs", "pairs", "dDF all", "95% CI", "W/T/L", "both exact", "dDF (both exact)", "95% CI"]]
+        for e, v in V.items():
+            q, x = v["all"], v["both_exact"]
+            rows.append([nm.get(e, e), q["n"], f(q["diff"], 3), f"[{f(q['ci'][0], 3)}, {f(q['ci'][1], 3)}]",
+                         f"{q['wins']}/{q['ties']}/{q['losses']}", x["n"], f(x["diff"], 3),
+                         f"[{f(x['ci'][0], 3)}, {f(x['ci'][1], 3)}]"])
+        _table(s, rows, Inches(0.4), Inches(1.3 + 0.35 * 6), Inches(12.5), Inches(0.3 * len(rows)), 10,
+               first_w=Inches(4.2))
+    AB = S.get("ablations") or {}
+    if AB:
+        s = prs.slides.add_slide(blank)
+        _text(s, "Component ablations: change one component of ours at a time (paired, failure = 0)", Inches(0.4),
+              Inches(0.3), Inches(12.5), Inches(0.6), 18, True)
+        o = A["plan_loop"]
+        rows = [["variant", "exact / pairs", "DF all", "ours minus variant", "95% CI", "W/T/L", "warnings", "$/circuit"],
+                ["ours (full)", f"{o['exact']}/{o['n']}", f(o["DF_all"], 3), "", "", "", f(o["warnings"], 1),
+                 f(o["cost"])]]
+        for arm, v in AB.items():
+            m, q = A[arm], v["all"]
+            rows.append([v["label"].replace("$\\to$", "->").replace("$\to$", "->"), f"{m['exact']}/{m['n']}",
+                         f(m["DF_all"], 3), f(q["diff"], 3), f"[{f(q['ci'][0], 3)}, {f(q['ci'][1], 3)}]",
+                         f"{q['wins']}/{q['ties']}/{q['losses']}", f(m["warnings"], 1), f(m["cost"])])
+        _table(s, rows, Inches(0.4), Inches(1.0), Inches(12.5), Inches(0.32 * len(rows)), 10, first_w=Inches(4.0))
+    G = S.get("groups") or {}
+    if G:
+        cols = [c for c in ("elk", "eeschematic", "direct", "direct_loop", "plan_loop") if c in A]
+        short = {"elk": "ELK", "eeschematic": "EEschematic", "direct": "script", "direct_loop": "script+loop",
+                 "plan_loop": "ours"}
+        keys = list(G)
+        for part in range(0, len(keys), 14):
+            s = prs.slides.add_slide(blank)
+            _text(s, "By dataset, circuit type and complexity: DF all (exact/pairs)", Inches(0.4), Inches(0.3),
+                  Inches(12.5), Inches(0.6), 18, True)
+            rows = [["group", "n"] + [short[c] for c in cols]]
+            for g in keys[part:part + 14]:
+                d = G[g]
+                n = d[cols[-1]]["n"]
+                rows.append([g.replace("_", " ").replace(":", ": "), n] +
+                            [f"{f(d[c]['DF_all'])} ({d[c]['exact']}/{d[c]['n']})" for c in cols])
+            _table(s, rows, Inches(0.4), Inches(0.9), Inches(12.5), Inches(0.3 * len(rows)), 10, first_w=Inches(3.4))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--bench", default="data/r6_bench")
@@ -229,6 +291,12 @@ def main():
     ap.add_argument("--title", default="Netlist to schematic - round 6 review deck")
     ap.add_argument("--summary", default="", help="results/r6/summary.json (r6_make_tables): summary slides")
     ap.add_argument("--audit", default="", help="results/r6/visual_audit.json: per-pair notes under the drawings")
+    # round 6b: BEFORE and AFTER may be the same arm of two runs (round-6 vs round-6b framework): separate records
+    ap.add_argument("--before-eval", nargs="*", default=[], help="eval/metrics records of the BEFORE run")
+    ap.add_argument("--after-eval", nargs="*", default=[], help="eval/metrics records of the AFTER run")
+    ap.add_argument("--before-label", default="BEFORE: rule engine")
+    ap.add_argument("--after-label", default="AFTER: Claude + framework")
+    ap.add_argument("--intro", default="")
     a = ap.parse_args()
     bench = Path(a.bench)
     man = json.loads((bench / "manifest.json").read_text())
@@ -240,12 +308,17 @@ def main():
         pairs = [p for p in pairs if p["pair_id"] in want]
     brun, barm = a.before.split(":")
     arun, aarm = a.after.split(":")
-    ev = {}
-    for f in a.eval:
-        for ln in Path(f).read_text().splitlines():
-            if ln.strip():
-                r = json.loads(ln)
-                ev[(r["pair"], r["arm"])] = r
+    def _load(files):
+        d = {}
+        for f in files:
+            for ln in Path(f).read_text().splitlines():
+                if ln.strip():
+                    r = json.loads(ln)
+                    d[(r["pair"], r["arm"])] = r
+        return d
+    ev = _load(a.eval)
+    evb = _load(a.before_eval) if a.before_eval else ev
+    eva = _load(a.after_eval) if a.after_eval else ev
     pairs.sort(key=lambda p: (ORDER.index(p["dataset"]) if p["dataset"] in ORDER else 9,
                               CAT_ORDER.index(p["category"]) if p["category"] in CAT_ORDER else 99,
                               p.get("n_devices_flat") or 0, p["pair_id"]))
@@ -254,8 +327,8 @@ def main():
     blank = prs.slide_layouts[6]
     s = prs.slides.add_slide(blank)
     _text(s, a.title, Inches(0.6), Inches(2.2), Inches(12), Inches(1), 30, True)
-    _text(s, "One slide per pair: input netlist | BEFORE (rule engine, round-4 production) | AFTER (Claude + framework, "
-             "xschem drawing) | OFFICIAL drawing.\nEvery generated drawing is the saved xschem file re-netlisted by "
+    _text(s, (a.intro + "\n" if a.intro else "") +
+          f"One slide per pair: input netlist | {a.before_label} | {a.after_label} | OFFICIAL drawing.\nEvery generated drawing is the saved xschem file re-netlisted by "
              "xschem and checked against the netlist (names, connections, models, parameters, ports) and by Netgen.\n"
              "DF = agreement with the official drawing (device order left/right and up/down, rows/columns, mirror "
              "pairs, port sides, label nets).", Inches(0.6), Inches(3.4), Inches(12), Inches(2), 14)
@@ -265,19 +338,21 @@ def main():
     if a.audit and Path(a.audit).exists():
         audit = {q["pair"]: q for q in json.loads(Path(a.audit).read_text()).get("pairs", [])}
     if a.summary and Path(a.summary).exists():
-        _summary_slides(prs, blank, json.loads(Path(a.summary).read_text()))
+        S = json.loads(Path(a.summary).read_text())
+        (_summary_slides_r6b if "vs_external" in S else _summary_slides)(prs, blank, S)
     # failure / regression cases first, so averages cannot hide them
-    fails = [p for p in pairs if ev.get((p["pair_id"], aarm)) is not None and
-             (not ev[(p["pair_id"], aarm)].get("electrical_ok") or
-              (ev.get((p["pair_id"], barm)) or {}).get("DF") is not None and ev[(p["pair_id"], aarm)].get("DF") is not None
-              and ev[(p["pair_id"], aarm)]["DF"] < ev[(p["pair_id"], barm)]["DF"] - 0.05)]
+    fails = [p for p in pairs if eva.get((p["pair_id"], aarm)) is not None and
+             (not eva[(p["pair_id"], aarm)].get("electrical_ok") or
+              (evb.get((p["pair_id"], barm)) or {}).get("DF") is not None and
+              eva[(p["pair_id"], aarm)].get("DF") is not None
+              and eva[(p["pair_id"], aarm)]["DF"] < evb[(p["pair_id"], barm)]["DF"] - 0.05)]
     if fails:
         s = prs.slides.add_slide(blank)
         _text(s, "Failure and regression cases (AFTER not exact, or AFTER DF lower than BEFORE by > 0.05)",
               Inches(0.4), Inches(0.3), Inches(12.5), Inches(0.6), 20, True)
-        rows = [["pair", "dataset", "type", "complexity", "BEFORE (rules)", "AFTER (ours)"]]
+        rows = [["pair", "dataset", "type", "complexity", "BEFORE", "AFTER"]]
         for p in fails[:22]:
-            rb, ra = ev.get((p["pair_id"], barm)) or {}, ev.get((p["pair_id"], aarm)) or {}
+            rb, ra = evb.get((p["pair_id"], barm)) or {}, eva.get((p["pair_id"], aarm)) or {}
             rows.append([p["pair_id"], p["dataset"], p["category"], p["complexity"], _status(rb), _status(ra)])
         _table(s, rows, Inches(0.2), Inches(0.9), Inches(12.9), Inches(0.26 * len(rows)), 9, first_w=Inches(4.0))
     cur = None
@@ -291,7 +366,7 @@ def main():
         before, _ = _final_png(Path(brun), pid, barm)
         after, kids = _final_png(Path(arun), pid, aarm)
         ref = bench / pid / "reference.png"
-        rb, ra = ev.get((pid, barm)), ev.get((pid, aarm))
+        rb, ra = evb.get((pid, barm)), eva.get((pid, aarm))
         s = prs.slides.add_slide(blank)
         _text(s, f"{pid}   [{p['dataset']} | {p['category']} | {p['complexity']} | {p.get('n_devices_flat')} devices | "
                  f"{p.get('split')}]", Inches(0.2), Inches(0.05), Inches(13), Inches(0.4), 14, True)
@@ -309,7 +384,7 @@ def main():
                   Inches(0.95), 7, color=(40, 40, 120))
         _text(s, "Netlist (generation input)", Inches(0.2), Inches(0.42), cw, Inches(0.3), 10, True)
         _text(s, txt, Inches(0.2), y0, cw, ph, size, mono=True)
-        for k, (lab, img, rr) in enumerate((("BEFORE: rule engine", before, rb), ("AFTER: Claude + framework", after, ra),
+        for k, (lab, img, rr) in enumerate(((a.before_label, before, rb), (a.after_label, after, ra),
                                             ("OFFICIAL drawing", ref, None))):
             x = Inches(0.2) + cw * (k + 1)
             _text(s, lab, x, Inches(0.42), cw, Inches(0.3), 10, True)
@@ -344,21 +419,21 @@ def main():
             _text(s4, f"{pid}: BEFORE | AFTER | OFFICIAL at full height", Inches(0.2), Inches(0.05), Inches(13),
                   Inches(0.4), 14, True)
             cw3 = Emu(int((W - Inches(0.4)) / 3))
-            for k, (lab, img, rr) in enumerate((("BEFORE: rule engine", before, rb),
-                                                ("AFTER: Claude + framework", after, ra), ("OFFICIAL", ref, None))):
+            for k, (lab, img, rr) in enumerate(((a.before_label, before, rb),
+                                                (a.after_label, after, ra), ("OFFICIAL", ref, None))):
                 x = Inches(0.2) + cw3 * k
                 _text(s4, lab + ("" if rr is None and k == 2 else "   (" + _status(rr) + ")"), x, Inches(0.42), cw3,
                       Inches(0.3), 10, True)
                 _pic(s4, img, x + Inches(0.03), Inches(0.75), cw3 - Inches(0.06), H - Inches(0.85))
         if p.get("complexity") == "complex" or (p.get("n_devices_flat") or 0) > 25:
-            for lab, img in (("BEFORE (rule engine)", before), ("AFTER (Claude + framework)", after)):
+            for lab, img in ((a.before_label, before), (a.after_label, after)):
                 if not img:
                     continue
                 s3 = prs.slides.add_slide(blank)
                 _text(s3, f"{pid}: {lab} enlarged - two overlapping halves", Inches(0.2), Inches(0.05), Inches(13),
                       Inches(0.4), 14, True)
                 cw2 = Emu(int((W - Inches(0.4)) / 2))
-                for k, half in enumerate(_halves(img, tmp, lab.split()[0].lower())):
+                for k, half in enumerate(_halves(img, tmp, lab.split()[0].strip(":").lower())):
                     _pic(s3, half, Inches(0.2) + cw2 * k, Inches(0.5), cw2 - Inches(0.1), H - Inches(0.6))
     prs.save(a.out)
     print(f"{len(prs.slides._sldIdLst)} slides -> {a.out}")

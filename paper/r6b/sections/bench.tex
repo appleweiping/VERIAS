@@ -12,15 +12,13 @@ filters, logic-like cells and hierarchical designs, at \BenchSimple{} simple ($\
 published decks (device names, connections, models, parameters and hierarchy unchanged; testbench elements removed only
 where the drawing shows the bare circuit), rebuilt deterministically by a script that records every source hash.
 Pairs are split by \emph{family} (same name-free topology, same figure or same design): \BenchDev{} development pairs
-(the ALIGN example circuits used in earlier work and their duplicates, plus external alternates) and \BenchTest{} test
-pairs; the test split still holds a few same-circuit pairs (one family drawn by two sources), so we also report
-statistics with families averaged first. House rules, prompts, the selection rule and every readability or layout
-decision were fixed on the development split. Running the frozen configuration on the test split exposed framework
-faults that broke electrical exactness or its checking (lost model tokens, a text box covering pins, ground ports
-renamed, port and pin checks that were too weak); we fixed each by its cause, for all methods alike, and re-ran every
-affected job of every method. No prompt, house rule or selection parameter was changed after the test run started.
-The test split contains the ALIGN circuits that were the test set of our earlier work, whose drawings informed two
-engine fixes then (gate bars kept free of port glyphs, one lesson in the house rules).
+(the ALIGN example circuits and their duplicates, plus external alternates) and \BenchTest{} test pairs in
+\TestFamilies{} families; a family never spans both splits, and we also report statistics with families averaged
+first. House rules, prompts, the delivery rule and every readability or layout decision were developed on the
+development split only; the drawing conventions added to the house rules were read off development drawings only.
+The method was then frozen at one code version and every method was run once on the test split under that version.
+Disclosure: drawings of the ALIGN test circuits were seen while an earlier version of the rule engine was developed
+(two fixes: gate bars kept free of port glyphs, one house-rule lesson).
 
 \paragraph{Electrical fidelity} A drawing succeeds only if its saved file re-opens identically, xschem's netlist is
 name-bound identical to the input (including model words the canonical form drops, such as \texttt{nmos4}, and the
@@ -41,6 +39,9 @@ designer's drawing tool; it cannot see wire geometry. The annotations come from 
 generator, so DF is a measure of agreement with a model's reading of the official drawing; the review deck lets a
 reader check every pair directly.
 
-\paragraph{Readability and cost} On every delivered drawing the executable house rules count errors (overlapping
-symbols or wires, wires through bodies), warnings (text collisions, misplaced ports, broken pairs or stacks),
-crossings, bends and label-joined nets; we also report model calls, tokens, list-price cost and wall time.
+\paragraph{Readability and cost} On every delivered drawing the executable house rules, re-run with one checker
+version for all methods, count errors (overlapping symbols or wires, wires through bodies), warnings (text
+collisions, misplaced ports, broken pairs or stacks) and wire crossings. A visual audit complements them: Claude
+agents compare each drawing with the official one and the previous framework version, and a second agent re-checks
+every negative or positive verdict before it is counted. We also report model calls, tokens, list-price cost and wall
+time.
