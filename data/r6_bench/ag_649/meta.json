@@ -1,39 +1,40 @@
 {
- "pair_id": "ag_629",
+ "pair_id": "ag_649",
  "dataset": "analoggenie",
  "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
  "sources": [
   {
    "role": "netlist",
-   "path": "/home/user/ext_data/analoggenie/Dataset/629/629.cir",
-   "sha256": "5589079af5fe562de878d24083381d939eaf26018827f0d2d34fa10bd834b4fd"
+   "path": "/home/user/ext_data/analoggenie/Dataset/649/649.cir",
+   "sha256": "19b2c7fe926dccea401e04c66a11229a01dedd4c0317c2b3e3b297c199d57bcd"
   },
   {
    "role": "ports",
-   "path": "/home/user/ext_data/analoggenie/Dataset/629/Port629.txt",
-   "sha256": "2d17beb68acc218f72c41cceaac7cd051f41eff87c0bf70453553697f08f4a6e"
+   "path": "/home/user/ext_data/analoggenie/Dataset/649/Port649.txt",
+   "sha256": "b0f8b0d062f28c818ad9c190f91670c9540ebb0557ee18c31e8c339a1dd6b679"
   },
   {
    "role": "reference_image",
-   "path": "/home/user/ext_data/analoggenie/Dataset/629/Book629.png",
-   "sha256": "b8400f3aa8a0f6d127a76c99871601d7513e9894ce932cc64129a3dee478954d"
+   "path": "/home/user/ext_data/analoggenie/Dataset/649/Book649.png",
+   "sha256": "3bfb1ef5e865fab67c0c8609d5e434ed37ebb90f48f086ccc7ad763b363621ca"
   },
   {
    "role": "reference_alt_image",
-   "path": "/home/user/ext_data/analoggenie/Dataset/629/Cadence629.png",
-   "sha256": "0e947959677486fdcaddaf473bee0a6d53fd1a05aeb8ef7d279621a945e3688f"
+   "path": "/home/user/ext_data/analoggenie/Dataset/649/Cadence649.png",
+   "sha256": "a78c865f4a8a4f2e0846d2bd504cc1680998607991c26054b659d46cbee3ddcb"
   }
  ],
  "input": {
   "file": "input.sp",
-  "sha256": "4b4db45f02fc035e4152071f43fa5247cb1363db2fa09383a6437a4c361afddb",
-  "top_cell": "ag_629",
+  "sha256": "04df421d3acb2e69306c887bce2ae338520e342457ecf259c9118f1cd9fe76f9",
+  "top_cell": "ag_649",
   "ports": [
    "VDD",
    "VSS",
    "VIN1",
    "VIN2",
    "VOUT1",
+   "VOUT2",
    "IB1"
   ],
   "globals": [],
@@ -42,36 +43,35 @@
  "images": {
   "reference": {
    "file": "reference.png",
-   "sha256": "de77a28532932f75877abc763c83d2224cea00ef39f50bf553d0a0f0c5a6110b",
-   "width": 1826,
-   "height": 1546,
+   "sha256": "c7ebfaf526a1926d0179da6639a9822dfb533adafef2dafde1250773bb511858",
+   "width": 2268,
+   "height": 1528,
    "scale": 1.0,
-   "bytes": 116592,
+   "bytes": 138760,
    "source_size": [
-    1826,
-    1546
+    2268,
+    1528
    ]
   },
   "reference_alt": {
    "file": "reference_alt.png",
-   "sha256": "09c51d7558aa038711b340b3742c1d5c271456218d4e0b30656b535f6b2b064c",
-   "width": 1566,
-   "height": 778,
+   "sha256": "405b354719e5682e75dac84145466d698adb2442fe349d8401f85aace89121a1",
+   "width": 1596,
+   "height": 625,
    "scale": 1.0,
-   "bytes": 18442,
+   "bytes": 18307,
    "source_size": [
-    1566,
-    778
+    1596,
+    625
    ]
   }
  },
- "n_devices_flat": 31,
+ "n_devices_flat": 36,
  "n_devices_flat_by_kind": {
-  "cap": 2,
-  "mos": 28,
-  "res": 1
+  "mos": 29,
+  "res": 7
  },
- "n_transistors_passives_flat": 31,
+ "n_transistors_passives_flat": 36,
  "complexity": "complex",
  "hierarchical": false,
  "cells": [],
@@ -81,12 +81,12 @@
  "renames": {},
  "removed_elements": [],
  "conversion_notes": [
-  "top cell wrapped as .subckt ag_629 with the ports of Port629.txt (ground VSS is a port, as in AnalogGenie)",
+  "top cell wrapped as .subckt ag_649 with the ports of Port649.txt (ground VSS is a port, as in AnalogGenie)",
   "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
  ],
- "topo_hash": "360a3c70c078a65c8fe9cba008f637d9",
+ "topo_hash": "8a0d85e231d1dab17fff2f97ab0850ca",
  "category": "amplifier",
- "family_id": "fam00415",
+ "family_id": "fam00432",
  "drawing_abstractions": [
   "none"
  ],
@@ -96,15 +96,14 @@
  "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
  "candidates_review": null,
  "candidates_tier": "A",
- "source_ref": "8-11",
+ "source_ref": "12-6",
  "subset": "test2",
  "parse_ok_flat": true,
- "flat_device_count": 31,
+ "flat_device_count": 36,
  "flat_kinds": {
-  "cap": 2,
-  "nmos": 15,
+  "nmos": 16,
   "pmos": 13,
-  "res": 1
+  "res": 7
  },
  "flat_ports": [
   "VDD",
@@ -112,6 +111,7 @@
   "VIN1",
   "VIN2",
   "VOUT1",
+  "VOUT2",
   "IB1"
  ],
  "flat_port_roles": {
@@ -120,12 +120,13 @@
   "VIN1": "signal",
   "VIN2": "signal",
   "VOUT1": "signal",
+  "VOUT2": "signal",
   "IB1": "signal"
  },
  "count_matches_source": true,
  "parse_ok_hier": true,
  "hier_stats": {
-  "root_cell": "ag_629",
+  "root_cell": "ag_649",
   "definition_count": 1,
   "instance_count": 0,
   "max_instance_depth": 0,
@@ -135,19 +136,20 @@
    "VIN1",
    "VIN2",
    "VOUT1",
+   "VOUT2",
    "IB1"
   ],
   "global_nets": [
    "0"
   ],
   "instances_per_definition": {},
-  "flat_device_count": 31
+  "flat_device_count": 36
  },
  "count_matches_source_hier": true,
  "kinds_match_source": true,
  "mos_polarity_match_source": true,
  "family_members": [
-  "ag_629"
+  "ag_649"
  ],
  "split": "test2"
 }

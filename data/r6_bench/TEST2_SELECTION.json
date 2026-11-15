@@ -700,13 +700,15 @@
   "ag_648": "broken source netlist: the five diode straps of the PMOS loads are missing (floating gate nets) and one stage-5 gate is wired to the wrong node",
   "ag_1062": "the netlist is a simplified variant: four drawn capacitors are missing and the preamp outputs are merged with the latch outputs",
   "ag_731": "broken source netlist: the bandgap BJTs are NPN with base = emitter = VSS (reverse-biased junctions), the figure draws diode-connected PNPs",
-  "ag_1078": "broken source netlist: two gate groups the figure ties to clk / VDD are floating nets"
+  "ag_1078": "broken source netlist: two gate groups the figure ties to clk / VDD are floating nets",
+  "ag_629": "broken source netlist: the In- device's drain is on the bias diode net IB1 instead of the folding node",
+  "i2n_108": "broken source netlist: one PMOS gate the figure ties to the VC line is floating; a body is on that floating net"
  },
  "final": [
   "ag_996",
   "ag_630",
   "i2n_051",
-  "ag_629",
+  "ag_649",
   "ag_306",
   "i2n_049",
   "ag_865",
@@ -730,7 +732,7 @@
   "ag_598",
   "ag_1093",
   "ag_519",
-  "i2n_108",
+  "i2n_114",
   "ag_652",
   "ag_855",
   "i2n_043",
@@ -759,7 +761,9 @@
   "ag_648": "ag_629",
   "ag_1062": "ag_1063",
   "ag_1078": "i2n_123",
-  "ag_731": "i2n_108"
+  "ag_731": "i2n_108",
+  "ag_629": "ag_649",
+  "i2n_108": "i2n_114"
  },
  "stratum_notes": {
   "power_management|complex": "the only eligible pair (ag_731) was rejected by the drawing review; its slot went to the next power_management|medium pair"
