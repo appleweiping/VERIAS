@@ -200,7 +200,8 @@ def test_checker_and_engine_agree_on_a_switch_clock():
     plan = validate(AG389, eng.c, rails=eng.rails)
     d = eng._draw_variant(plan, True, False)
     assert d.verified
-    assert sum(i.role == "netlabel" and i.net == "VCLK1" for i in d.sch.insts.values()) >= 2   # a label per gate
+    # a label per separate piece; round 6b v3: a piece wired to the port pin needs none
+    assert sum(i.role == "netlabel" and i.net == "VCLK1" for i in d.sch.insts.values()) >= 1
     facts = brief(eng, eng.deck.read_text(encoding="utf-8"))["data"]
     sch, _ = eng.present(d)
     doc = house_doc(sch, eng.c, cell=eng.cid)
@@ -354,4 +355,4 @@ def test_checker_docstring_states_the_v3_score():
                  "bulk_labels"):
         assert name in doc and (name == "bulk_labels" or hasattr(CK, name))
     assert "R7.3 compactness (info)" not in doc and "are warnings" in doc
-    assert CK.CHECKER_VERSION == "v3"
+    assert CK.CHECKER_VERSION == "v4"

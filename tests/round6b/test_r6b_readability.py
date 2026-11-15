@@ -33,7 +33,13 @@ def _label_draft(eng, plan):
     from n2s.netlist import is_ground, is_supply
     p = plan.copy()
     p.labels = sorted(n for n in eng.c.nets() if not (is_ground(n) or is_supply(n)))
-    return eng.draw_plan(p), p
+    from dataclasses import replace
+    old = eng.cfg                           # the v2 port presentation: labelled port nets keep labels at every pin
+    eng.cfg = replace(old, label_port_edge=True, port_standalone=True)
+    try:
+        return eng.draw_plan(p), p
+    finally:
+        eng.cfg = old
 
 
 def test_netlabel_orientation_survives_presentation(eng, plan):

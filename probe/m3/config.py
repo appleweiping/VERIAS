@@ -52,7 +52,9 @@ class ProbeConfig:
     compact: bool = False             # round 6b: realize._compact_columns (columns sized by their own extents)
     # round 6b port policy (n2s.config.Repr): False restores the round-6 placement for that part
     port_edge_auto: bool = True
-    label_port_edge: bool = True
+    label_port_edge: bool = False     # round 6b v3: a labelled port net's pin is wired to one anchor pin (no floating pin)
+    port_standalone: bool = False     # round 6b v3: no standalone edge pins joined by labels (n2s.config.Repr)
+    outer_band: bool = True           # round 6b v3: loop-avoiding routing variant (n2s.config.Repr.outer_band)
     port_band_pitch: bool = True
     label_pieces: bool = True
     label_policy: bool = True         # round 6b designer label convention (engine.policy_labels)

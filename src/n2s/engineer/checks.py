@@ -210,7 +210,7 @@ def _on_seg(p, a, b):
     return False
 
 
-CHECKER_VERSION = "v3"          # round 6b: v2 = R7 once per (owner, other) pair, axis-aware R3, L1/L3/L4 checked;
+CHECKER_VERSION = "v4"          # round 6b v3: beyond-rails weight 4; earlier: v2 = R7 once per (owner, other) pair, axis-aware R3, L1/L3/L4 checked;
                                 # v3 = R2 outer contour (blocked / bay / mixed / parked), device-text clearance,
                                 #      R6 label islands / needless labels, R6 forward nets driven by any channel pin,
                                 #      R7.3 extent of everything visible, empty region, aspect > 2.5 (warn + cost),
@@ -298,6 +298,8 @@ def _port_contour(doc, insts, port_i, rails) -> list:
       mixed (warn)   - the glyph is wired to a pin while its net also has net labels (port on one device, label on
                        its twin): one representation per net - labels at every pin and the pin at the edge;
       parked (info)  - a pin glyph touching no wire whose net has no label (an unconnected subckt pin).
+      floating (warn) - round 6b v4: a pin glyph touching no wire whose net has labels (joined only by name).
+    Round 6b v4 (blind audit on test2): 'blocked' and 'mixed' are information for a port wired to its pin.
     Returns [(kind, net, severity, message)]. Replaces the round-6b body-on-both-sides test and the exemption of
     gate-only bias/clock ports, which hid every audited case."""
     devs = [i for i in insts if i.type in DEVICE_TYPES]
@@ -330,6 +332,12 @@ def _port_contour(doc, insts, port_i, rails) -> list:
             out.append(("parked", net, "info", f"port {net} touches no wire and its net has no label "
                         f"(an unconnected pin) at ({pin[0]:g},{pin[1]:g})"))
             continue
+        if not wired:
+            # round 6b v4 (blind audit: readers object to "floating" port pins joined only by a name label): a port
+            # that stands alone and reaches its net only through labels is a warning wherever it stands
+            out.append(("floating", net, "warn", f"port {net} stands alone and reaches its net only through a name "
+                        "label: wire it to its pin (on a straight run to the edge, else beside the pin)"))
+            continue
         own = comp(pin) if wired else None
         gb = p.bbox()
         allb = [gb] + [text_box(l, x, y, al, sz) for l, x, y, al, sz, _ in text_items(p)]
@@ -349,9 +357,11 @@ def _port_contour(doc, insts, port_i, rails) -> list:
                 hits.append(f"a wire at y={w.y1:g}")
         side = "left" if outward == "L" else "right"
         if hits:
-            out.append(("blocked", net, "warn", f"port {net} terminal is not on the outer contour: "
-                        f"{', '.join(sorted(set(hits))[:4])} between it and the {side} edge; ports belong on the "
-                        "outer edge (inputs left, outputs right) - or label the net and let its pin stand at the edge"))
+            # round 6b v4: a port WIRED to its pin is drawn the way readers prefer even when another net's wire passes
+            # between it and the edge (information only; v3 warned and pushed ports to stand alone at the edge)
+            out.append(("blocked", net, "info", f"port {net} terminal is not on the outer contour: "
+                        f"{', '.join(sorted(set(hits))[:4])} between it and the {side} edge; it is wired to its pin "
+                        "(an edge position on a straight run reads best when one is free)"))
         else:
             inset = (bx0 - X0) if outward == "L" else (X1 - bx1)
             further = [b for nm, b, isdev in obj if isdev and
@@ -363,14 +373,16 @@ def _port_contour(doc, insts, port_i, rails) -> list:
                             f"port {net} sits {inset:g} inside the {side} edge in a bay of the contour (devices "
                             f"further out {'above and below' if up and dn else 'on one side'})"))
         if wired and lab_n.get(net):
-            out.append(("mixed", net, "warn", f"port net {net} is drawn by a port terminal wired to one pin AND by "
-                        f"{lab_n[net]} net label(s) at other pins: draw a label at every pin and the port at the edge"))
+            out.append(("mixed", net, "info", f"port net {net} is drawn by a port terminal wired to one pin and by "
+                        f"{lab_n[net]} net label(s) at other pins"))
     return out
 
 
 # round 6b (checker v3, house rule R7.2): routing findings and their score weights. Crossings keep +1 each (the round-6
 # term, now one named finding per crossing); the cross-coupled X of R3.4 is kind 'crossing_expected' at the same +1.
-RT_CROSS, RT_JOG, RT_JGAP, RT_XNODE, RT_BEYOND, RT_DETOUR, RT_TAP = 1.0, 0.5, 1.0, 1.0, 1.0, 0.002, 0.5
+# round 6b v3 (blind audit: readers object to nets looped around the drawing far more than to a crossing): a wire
+# piece beyond the rails costs 4 (v2: 1)
+RT_CROSS, RT_JOG, RT_JGAP, RT_XNODE, RT_BEYOND, RT_DETOUR, RT_TAP = 1.0, 0.5, 1.0, 1.0, 4.0, 0.002, 0.5
 RT_JOG_MAX = 30.0         # a segment this short between two corners is a jog (U / Z bump)
 RT_JGAP_MAX = 20.0        # two junctions of one net this close on one straight wire read as one blob
 RT_XNODE_MAX = 20.0       # a crossing this close to a junction dot of either wire reads as a connection
@@ -1209,6 +1221,7 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
             r7k[f.get("kind", "other")] += 1
     # round 6b: one definition of 'port on the outer contour' for the finding and the metric, for every port
     edge_miss = sorted({net for kind, net, sev, _ in port_issues if kind in ("blocked", "bay") and sev == "warn"})
+    floating_ports = sorted({net for kind, net, sev, _ in port_issues if kind == "floating"})
     fill = sum((b[2] - b[0]) * (b[3] - b[1]) for b in body.values()) / max(1.0, W * H)
     # round 6b (review): 'labels' counts what the score charges; the labels of bulk-only nets (named at each bulk
     # pin, free) are 'bulk_labels'; 'label_nets' keeps every net connected by labels (diagnostics)
@@ -1219,6 +1232,7 @@ def review_doc(doc, c, facts: dict, plan=None, engine_info=None) -> dict:
                "labels": n_labels, "bulk_labels": sum(k for n, k in lab_nets.items() if n in bo),
                "label_nets": sorted(lab_nets), "wires": len(doc.wires),
                "area_per_device": round(area_per_dev), "fill": round(fill, 4), "port_edge_miss": sorted(edge_miss),
+               "floating_ports": floating_ports,
                "r7_kinds": dict(sorted(r7k.items())), "checker": CHECKER_VERSION, "routing": r_metrics,
                "by_rule": {r: sum(f["rule"] == r and f["severity"] != "info" for f in F)
                            for r in ("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "L1", "L3", "L4")}}

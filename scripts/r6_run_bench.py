@@ -90,7 +90,8 @@ def main():
     ap.add_argument("--bench", default=str(BENCH))
     # round 6b: engine-only stages replay the model replies of an earlier run (read: a miss is an error, no call)
     ap.add_argument("--cache", default="", help="model replay cache directory (default: <run>/model_cache)")
-    ap.add_argument("--cache-mode", default="readwrite", choices=("readwrite", "read", "write", "off", "replay_tag"))
+    ap.add_argument("--cache-mode", default="readwrite", choices=("readwrite", "read", "write", "off", "replay_tag",
+                                                                     "replay_plan"))
     a = ap.parse_args()
     # round 6b: refuse to run without the tool environment (scripts/env_local.sh): without it Netgen is UNAVAILABLE,
     # every check fails closed and the run is wasted (round-6 slip: an env-less runner)
@@ -120,7 +121,7 @@ def main():
     # round 6b: pair-major, plan_loop first: the loop ablations (same first-plan request) then replay its cached
     # first plan instead of racing it with a second live call (round 6: ag_1060's ablations had another first plan)
     # round 6b v2: the same for the sampled method 'v2' (its picture ablation replays v2's cached samples)
-    arms = sorted(a.arms.split(","), key=lambda x: (x not in ("plan_loop", "v2"), a.arms.split(",").index(x)))
+    arms = sorted(a.arms.split(","), key=lambda x: (x not in ("plan_loop", "v2", "v3", "v4"), a.arms.split(",").index(x)))
     jobs = [(p, arm) for p in sel for arm in arms if not done(run / p["pair_id"] / arm)]
     print(f"{len(sel)} pairs, {len(jobs)} jobs to run", flush=True)
     env = dict(os.environ)

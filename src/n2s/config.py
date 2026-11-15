@@ -102,6 +102,10 @@ class Repr:
     # plan side (left/right) label_port_edge=False gives the pre-audit round-6b form (an edge pin wired to the anchor
     # pin, the other pins labelled; 43f81de), not round 6's terminal beside the anchor (round 6 had no plan edge form)
     port_edge_auto: bool = True
+    # round 6b v3 (blind audit on test2: readers object to "floating" port pins joined only by labels): with
+    # port_standalone False an 'auto' port whose straight run to the edge is blocked stands BESIDE its pin, wired
+    # (realize._place_port), instead of a standalone edge pin joined by a name label. True = v2.
+    port_standalone: bool = True
     label_port_edge: bool = True
     port_band_pitch: bool = True
     # round 6b label policy: a labelled net is wired inside each local piece and labelled once per piece
@@ -143,6 +147,9 @@ class Repr:
     bjt_sub3: bool = True
     rail_pin_join: bool = True
     bulk_default: bool = True
+    # round 6b v3: the router pays per step for a wire beyond the rails (realize._outer_band); Engine.draw_plan routes
+    # an extra 'band' variant when a variant runs wires around the drawing (the house review chooses)
+    outer_band: bool = False
     # round 6b (certificate false alarm RailMissing / PortMissing, dev audit: sc_cmfb vdd/vss): a declared interface
     # pin whose net reaches no device pin is drawn as a standalone pin in the interface column (realize
     # _place_free_port). False = round 6 (not drawn); the rule search selects with False (Engine.rules_draft)

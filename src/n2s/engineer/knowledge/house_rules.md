@@ -30,8 +30,8 @@ No test-set drawing was used to write them.
   source); a BJT substrate on node 0 (the SPICE default) is not drawn; other bulks keep a bulk pin (R7.4).
 - `labels` draws a net by name labels: the engine wires its pins that sit on one device, in neighbouring slots or in
   one branch column, and puts ONE label on each wired piece. A non-port net whose pins form one piece is drawn as a
-  plain wire. Clock nets keep a label at every separate piece; a labelled port net keeps ONE pin glyph at the edge
-  (the cell's port for the netlist) beside one of its pieces (R2.3). The engine also draws the label-at-every-pin form and keeps
+  plain wire. Clock nets keep a label at every separate piece; a labelled port net keeps ONE pin glyph wired to one
+  of its pieces (R2.3). The engine also draws the label-at-every-pin form and keeps
   whichever form the house review scores better.
 
 ## R1 Supply on top, ground at the bottom; current flows down
@@ -73,8 +73,10 @@ No test-set drawing was used to write them.
 - R2.1 Single-ended: inputs enter at the left, the output leaves at the right.
 - R2.2 Fully differential: the two halves mirror each other, so `vinp` enters on one side and `vinn` on the other.
   Each output leaves on the same side as the half it belongs to - across all stages (R2.5).
-- R2.3 Every port terminal is on the outer edge of the drawing, never inside it between devices or in a bay of the
-  contour, and nothing (device, text, label, another net's wire) lies between it and the edge (checked).
+- R2.3 Every port terminal is WIRED to its net: at the outer edge of the drawing on a straight run when one is free,
+  otherwise beside the pin it feeds, joined by a short wire - never a pin standing alone and reaching its net only
+  through a name label (a "floating" port: checked, warning). Prefer the edge; a wired port inside the drawing beats
+  a floating one at the edge.
   - A port net drawn in separate pieces is named at EVERY piece; its one pin glyph (the cell's port) stands at the
     edge beside one piece, not as an extra standalone terminal far from all of them. A clock / phase on switches on both sides, or a reference used in two blocks, gets a pin stub or
     label beside each pin it drives, in the same form at every use (never a pin on one switch and a label on its

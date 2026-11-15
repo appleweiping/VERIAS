@@ -101,23 +101,29 @@ class CachedClient(ModelClient):
         import time as _t
         fp = req.fingerprint()
         p = self.dir / f"{self.inner.provider}__{self.inner.model}__{fp[:32]}.json"
-        if self.mode == "replay_tag":
+        # round 6b v4: replay_plan - the first plans are pinned by tag (as replay_tag) and every other request is a
+        # readwrite request (e.g. a component added after the plans: script finishing on the same pinned plans)
+        pin = self.mode == "replay_tag" or (self.mode == "replay_plan"
+                                            and str(req.tag or "").split(":")[0].startswith("plan"))
+        if pin:
             f = p if p.exists() else self._by_tag(req)
-            if f is None:
+            if f is None and self.mode == "replay_tag":
                 return ModelResponse("", self.provider, self.model, error=f"no pinned reply for tag {req.tag!r}")
-            r = ModelResponse.from_dict(json.loads(f.read_text(encoding="utf-8")))
-            r.cached = True
-            r.raw = {**(r.raw or {}), "pinned_from": f.name}
-            return r
-        if self.mode in ("readwrite", "read") and p.exists():
+            if f is not None:
+                r = ModelResponse.from_dict(json.loads(f.read_text(encoding="utf-8")))
+                r.cached = True
+                r.raw = {**(r.raw or {}), "pinned_from": f.name}
+                return r
+        mode = "readwrite" if self.mode == "replay_plan" else self.mode
+        if mode in ("readwrite", "read") and p.exists():
             d = json.loads(p.read_text(encoding="utf-8"))
             r = ModelResponse.from_dict(d)          # tool calls come back as ToolCall (round 6b)
             r.cached = True
             return r
-        if self.mode == "read":
+        if mode == "read":
             return ModelResponse("", self.provider, self.model, error="cache miss in read-only replay mode")
         lock = p.with_suffix(".lock")
-        if self.mode == "readwrite":                # round 6b: one live call per identical request across jobs
+        if mode == "readwrite":                # round 6b: one live call per identical request across jobs
             try:
                 fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
                 os.close(fd)
@@ -133,16 +139,16 @@ class CachedClient(ModelClient):
                     return r
                 lock = None                         # the other call failed or timed out: call ourselves
         try:
-            return self._store(req, self.inner.complete(req), fp, p)
+            return self._store(req, self.inner.complete(req), fp, p, mode)
         finally:                                    # the lock goes only after the reply is written
-            if self.mode == "readwrite" and lock is not None:
+            if mode == "readwrite" and lock is not None:
                 try:
                     lock.unlink()
                 except OSError:
                     pass
 
-    def _store(self, req, r, fp, p):
-        if r.ok and self.mode in ("readwrite", "write"):
+    def _store(self, req, r, fp, p, mode=None):
+        if r.ok and (mode or self.mode) in ("readwrite", "write"):
             d = r.to_dict()
             d["request"] = {"tag": req.tag, "system_sha": __import__("hashlib").sha256(req.system.encode()).hexdigest(),
                             "fingerprint": fp}
