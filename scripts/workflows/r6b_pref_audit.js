@@ -38,8 +38,11 @@ const PREF = {
   required: ['pairs'],
 }
 
+// args.batches: inline batches (as above); or args.files: [{file, batch, judge, n}] - one text file per judge listing
+// its circuits (pair, netlist, OFFICIAL, X, Y), written by the caller from the batch file
 const batches = (args && args.batches) || []
-log(`${batches.length} batches, ${batches.reduce((s, b) => s + b.length, 0)} pairs, 2 orientations each`)
+const files = (args && args.files) || []
+log(`${batches.length || files.length / 2} batches, 2 orientations each`)
 phase('Judge')
 const jobs = []
 batches.forEach((b, bi) => {
@@ -49,6 +52,11 @@ batches.forEach((b, bi) => {
       { label: `b${bi + 1}:${j}`, phase: 'Judge', schema: PREF })
       .then(r => ({ batch: bi, judge: j, pairs: (r && r.pairs) || [] })))
   }
+})
+files.forEach(f => {
+  jobs.push(() => agent(`${CONTEXT}\n\nThe ${f.n} circuits to judge are listed in the text file ${f.file} (read it first with the Read tool: for each circuit its pair id, netlist path, OFFICIAL drawing path and the two drawings X and Y).\n\nReturn one entry per circuit with the pair id exactly as given.`,
+    { label: `b${f.batch + 1}:${f.judge}`, phase: 'Judge', schema: PREF })
+    .then(r => ({ batch: f.batch, judge: f.judge, pairs: (r && r.pairs) || [] })))
 })
 const res = (await parallel(jobs)).filter(Boolean)
 const n = res.reduce((s, r) => s + r.pairs.length, 0)
