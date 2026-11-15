@@ -1,0 +1,153 @@
+{
+ "pair_id": "ag_1053",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1053/1053.cir",
+   "sha256": "0c9add8399e64b92d4f57418730bd0e34fc5eabe7196947d55ce9dbce0563b06"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1053/Port1053.txt",
+   "sha256": "32f757e872b88816f5434eaddaacf0965ec7dff01b3adbbfb80e2dea841bac2a"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1053/Book1053.png",
+   "sha256": "6901a2f25360042294c680462ead2cb35867d0d15ab818537a7c73bdc40d896a"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1053/Cadence1053.png",
+   "sha256": "62a18261da05801e03210be342b038583c3dfd8eb0edc712f3adfbbc7070e93c"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "c48dba158cbac37e053cac050d71eee3ae9f1c1963a2d16f7363e9fedc31d63f",
+  "top_cell": "ag_1053",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VOUT1",
+   "VOUT2",
+   "VCLK1",
+   "VCLK2"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "5753913b37ed6eb720c41a49f90872c23f7f70aab0c7f61ff85f53e1ec202859",
+   "width": 1116,
+   "height": 954,
+   "scale": 1.0,
+   "bytes": 71391,
+   "source_size": [
+    1116,
+    954
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "b526f0f9b420cbe67e568385046f4f3b95636f93e60b892736ab1bda582067d7",
+   "width": 1393,
+   "height": 1665,
+   "scale": 1.0,
+   "bytes": 47697,
+   "source_size": [
+    1393,
+    1665
+   ]
+  }
+ },
+ "n_devices_flat": 13,
+ "n_devices_flat_by_kind": {
+  "mos": 13
+ },
+ "n_transistors_passives_flat": 13,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_1053 with the ports of Port1053.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "865c705cc888ed77b9da566eb2f1ab7d",
+ "category": "comparator",
+ "family_id": "fam00025",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "B. Goll and H. Zimmermann, \"A Comparator With Reduced Delay Time in 65-nm CMOS for Supply Voltages Down to 0.65 V,\" in IEEE Transactions on Circuits and Systems II: Express Briefs, vol. 56, no. 11, pp. 810-814, Nov. 2009, doi: 10.1109/TCSII.2009.2030357. keywords: {Delay effects;Threshold voltage;Circuits;Energy consumption;CMOS process;Inverters;Low voltage;Rail to rail outputs;Robustness;Bit error rate;Comparator;complementary metal\u2013oxide\u2013semiconductor (CMOS) analog circuits;low supply voltage;modified latch;ultradeep submicrometer (UDSM) CMOS},",
+ "subset": "test3",
+ "parse_ok_flat": true,
+ "flat_device_count": 13,
+ "flat_kinds": {
+  "nmos": 7,
+  "pmos": 6
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VIN1",
+  "VIN2",
+  "VOUT1",
+  "VOUT2",
+  "VCLK1",
+  "VCLK2"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VIN1": "signal",
+  "VIN2": "signal",
+  "VOUT1": "signal",
+  "VOUT2": "signal",
+  "VCLK1": "signal",
+  "VCLK2": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1053",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VOUT1",
+   "VOUT2",
+   "VCLK1",
+   "VCLK2"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 13
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true
+}

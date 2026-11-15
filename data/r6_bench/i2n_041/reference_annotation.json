@@ -1,0 +1,301 @@
+{
+ "circuit": "i2n_041",
+ "image": "reference.png",
+ "image_px": [
+  490,
+  344
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "R1",
+   "netlist_name": "R4",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    77,
+    64
+   ],
+   "bbox": [
+    70,
+    38,
+    86,
+    92
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "R2",
+   "netlist_name": "R3",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    175,
+    64
+   ],
+   "bbox": [
+    168,
+    38,
+    184,
+    92
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "R0",
+   "netlist_name": "R2",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    77,
+    161
+   ],
+   "bbox": [
+    70,
+    135,
+    86,
+    187
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "RO",
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    396,
+    224
+   ],
+   "bbox": [
+    388,
+    198,
+    404,
+    250
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "Q1",
+   "netlist_name": "Q1",
+   "netlist_kind": "pnp",
+   "glyph": "bjt",
+   "absorbed_into": null,
+   "center": [
+    63,
+    263
+   ],
+   "bbox": [
+    20,
+    236,
+    80,
+    285
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": "right",
+   "note": "base bar x~50; emitter (arrow) up to nA/R0 at x~77; collector down to a ground at (77,322); base lead left to x~23 and down to a ground"
+  },
+  {
+   "drawn_name": "Q2",
+   "netlist_name": "Q2",
+   "netlist_kind": "pnp",
+   "glyph": "bjt",
+   "absorbed_into": null,
+   "center": [
+    162,
+    263
+   ],
+   "bbox": [
+    118,
+    236,
+    178,
+    285
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": "right",
+   "note": "base bar x~149; emitter up to node A / X (x~175); collector and base to grounds"
+  },
+  {
+   "drawn_name": "VOS",
+   "netlist_name": "V1",
+   "netlist_kind": "vsrc",
+   "glyph": "source",
+   "absorbed_into": null,
+   "center": [
+    223,
+    158
+   ],
+   "bbox": [
+    208,
+    144,
+    238,
+    172
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": "bottom",
+   "note": "horizontal voltage source between X (left, '+') and the op-amp '+' input (right, '-')"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "X1",
+   "netlist_kind": "subckt",
+   "glyph": "opamp_symbol",
+   "absorbed_into": "opamp_X1",
+   "center": [
+    322,
+    138
+   ],
+   "bbox": [
+    284,
+    100,
+    364,
+    177
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": "top",
+   "note": "OPAMP_SE black box (pins InN InP Out) drawn as a right-pointing triangle labelled 'AV': '-' input (InN = net1 = Y) at y~119, '+' input (InP = net4, from VOS) at y~159, output (VOUT) at the apex (364,138); a supply tee (322,92) and a ground (322,195) on its top and bottom are not netlist elements"
+  }
+ ],
+ "abstract_symbols": [
+  {
+   "id": "opamp_X1",
+   "kind": "opamp",
+   "netlist_devices": [
+    "X1"
+   ],
+   "center": [
+    322,
+    138
+   ],
+   "note": "OPAMP_SE black box drawn as an op-amp triangle 'AV', inputs left ('-' upper = InN = net1, '+' lower = InP = net4), output right = VOUT"
+  }
+ ],
+ "ports": [
+  {
+   "net": "VOUT",
+   "side": "right",
+   "anchor": [
+    445,
+    138
+   ],
+   "drawn_as": "pin_stub",
+   "note": "open-circle terminal at the end of a stub y~138 from the output node (dot (396,138)); '+' below it, text 'VOUT' at (440,225) and '-' with a ground symbol (445,322) below: the output is drawn as a port voltage"
+  }
+ ],
+ "rails": [
+  {
+   "net": "0",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     23,
+     322
+    ],
+    [
+     77,
+     322
+    ],
+    [
+     122,
+     322
+    ],
+    [
+     175,
+     322
+    ],
+    [
+     396,
+     322
+    ],
+    [
+     445,
+     322
+    ],
+    [
+     322,
+     195
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "0",
+   "style": "split_wire_and_labels",
+   "note": "Seven separate ground symbols: Q1 base and collector, Q2 base and collector, under RO, under the VOUT '-' sign, and on the op-amp's lower supply pin."
+  },
+  {
+   "net": "VOUT",
+   "style": "wire_and_label",
+   "note": "Output node dot (396,138) at the op-amp apex: stub right to the VOUT terminal; vertical x~396 up to the top wire y~15 which runs left (dot (175,15)) to the tops of R1 and R2; down through RO to ground."
+  },
+  {
+   "net": "net1",
+   "style": "wire_and_label",
+   "note": "'Y': dot (77,119) between R1 and R0; horizontal wire y~119 right (hop over the X column x~175) into the op-amp '-' input."
+  },
+  {
+   "net": "net3",
+   "style": "wire_and_label",
+   "note": "'nA': R0 bottom down x~77 to the Q1 emitter."
+  },
+  {
+   "net": "net2",
+   "style": "wire_and_label",
+   "note": "R2 bottom down x~175 through the dot 'X' (175,158) to the Q2 emitter, labelled 'A' near the emitter; branch y~158 right to the VOS '+' terminal."
+  },
+  {
+   "net": "net4",
+   "style": "wire",
+   "note": "VOS '-' terminal right along y~158 to the op-amp '+' input. Unlabelled."
+  }
+ ],
+ "symmetry": [],
+ "groups": [
+  {
+   "name": "Bandgap core",
+   "function": "PNP pair Q1 (via R0) and Q2 with the R1/R2 feedback resistors from the output; not boxed.",
+   "devices": [
+    "Q1",
+    "Q2",
+    "R2",
+    "R3",
+    "R4"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "none (no input port)",
+  "outputs_side": "right: VOUT terminal at the op-amp output (y~138)",
+  "direction": "two resistor-transistor columns on the left (VOUT feedback rail on top, grounds at the bottom) feed X and Y rightward into the op-amp, whose output loops back over the top",
+  "notes": "Bandgap reference with an explicit input offset source VOS in series with the '+' input."
+ },
+ "topology_differences": [
+  "The op amp AV is the OPAMP_SE black box X1 (InN InP Out); its drawn supply tee and ground are not netlist connections.",
+  "Drawn names R1, R2, R0, RO, VOS are netlist R4, R3, R2, R1, V1 (Image2Net auto names); Q1/Q2 match.",
+  "The VOUT '+'/'-' signs and the ground under '-' only describe the output port; no element.",
+  "No connectivity mismatch: R4 VOUT-Y, R2 Y-nA, R3 VOUT-X, Q1 emitter nA, Q2 emitter X/A, V1 + at X, - to the op-amp '+' input, Y to the '-' input."
+ ],
+ "confidence_notes": [
+  "Resistor mapping by topology (Image2Net renamed the devices): R1 (top-left, VOUT-Y) = R4; R0 (Y-nA) = R2; R2 (top-right, VOUT-X) = R3; RO (output to ground) = R1. Unambiguous.",
+  "Centres from 2.2x zoomed crops (+/-2 px). BJT centre between the base bar and the emitter/collector ends; gate_side = base side, source_toward = emitter direction."
+ ]
+}

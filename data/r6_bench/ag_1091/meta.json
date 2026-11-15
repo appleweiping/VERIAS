@@ -1,0 +1,161 @@
+{
+ "pair_id": "ag_1091",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1091/1091.cir",
+   "sha256": "affb14b1a874caf061a2e18d6936ed4de5017fe59803d95fdc081d30dc0ef1ac"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1091/Port1091.txt",
+   "sha256": "3ffb83cbc8d49419de1072d31356148e7d7441b58e95ee2388839097e8ecbbeb"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1091/Book1091.png",
+   "sha256": "d6e9ecf93819883682525ef68498531fa0cb9497352cb8f76dc094b665b844fa"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1091/Cadence1091.png",
+   "sha256": "2d8ab504e2362b1abb305926bc5636573ff511cae3c6d311ee3dfc6ad84f94b7"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "8279f6cf51237a44e6f11a7097043d6e1d0434420557d403f169c4b788f95546",
+  "top_cell": "ag_1091",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VOUT1",
+   "VOUT2",
+   "IB1",
+   "VRF1",
+   "VRF2",
+   "VLO1",
+   "VLO2"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "bf97295a3eddf272d2a36b92973b8c7d91fa0f26f501eac4d7f8aa731a598062",
+   "width": 1030,
+   "height": 806,
+   "scale": 1.0,
+   "bytes": 56918,
+   "source_size": [
+    1030,
+    806
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "954f3583889e544d44d1e200f1e548bf63ba2a7860036abe61b72e6ff0a78846",
+   "width": 1640,
+   "height": 1737,
+   "scale": 1.0,
+   "bytes": 55691,
+   "source_size": [
+    1640,
+    1737
+   ]
+  }
+ },
+ "n_devices_flat": 14,
+ "n_devices_flat_by_kind": {
+  "cap": 2,
+  "mos": 10,
+  "res": 2
+ },
+ "n_transistors_passives_flat": 14,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_1091 with the ports of Port1091.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "abf872907ac4353bfad18f072f9b3108",
+ "category": "rf",
+ "family_id": "fam00055",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "E. A. M. Klumperink, S. M. Louwsma, G. J. M. Wienk and B. Nauta, \"A CMOS switched transconductor mixer,\" in IEEE Journal of Solid-State Circuits, vol. 39, no. 8, pp. 1231-1240, Aug. 2004, doi: 10.1109/JSSC.2004.831797. keywords: {Transconductors;Switches;Voltage;Mixers;Integrated circuit noise;Transconductance;Performance analysis;CMOS analog integrated circuits;Radio frequency;CMOS technology},",
+ "subset": "test3",
+ "parse_ok_flat": true,
+ "flat_device_count": 14,
+ "flat_kinds": {
+  "cap": 2,
+  "nmos": 6,
+  "pmos": 4,
+  "res": 2
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VOUT1",
+  "VOUT2",
+  "IB1",
+  "VRF1",
+  "VRF2",
+  "VLO1",
+  "VLO2"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VOUT1": "signal",
+  "VOUT2": "signal",
+  "IB1": "signal",
+  "VRF1": "signal",
+  "VRF2": "signal",
+  "VLO1": "signal",
+  "VLO2": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1091",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VOUT1",
+   "VOUT2",
+   "IB1",
+   "VRF1",
+   "VRF2",
+   "VLO1",
+   "VLO2"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 14
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true
+}

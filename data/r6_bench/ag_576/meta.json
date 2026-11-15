@@ -1,0 +1,167 @@
+{
+ "pair_id": "ag_576",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/576/576.cir",
+   "sha256": "3b18d6a5d25cb209766311054ab0030539666b62f4266c6079778ac6fdc66c13"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/576/Port576.txt",
+   "sha256": "c62e6e64442253dc85cd615911f99b79b5f78ac405ec553017e33c786e5f0976"
+  },
+  {
+   "role": "subckt_definitions",
+   "path": "/home/user/ext_data/analoggenie/Dataset/576/576_full.cir",
+   "sha256": "7e162c27b739e46412b1e0035197dce9787be85c23bf6818fec213ce9bfdfe04"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/576/Book576.png",
+   "sha256": "f391f86dafa637ca27bce87486a4fe644ca71b7f0782ea03a5ff49283a74d7e7"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/576/Cadence576.png",
+   "sha256": "754479b49924afeaebb3bc293ea9f0cb63f2661cc08d5af728991e41c79f3121"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "7561c7aaecb8e48ab2d30fa3326a6ef18c90dc0e7f6bd2f9448966470b16a334",
+  "top_cell": "ag_576",
+  "ports": [
+   "VDD",
+   "VSS",
+   "IOUT1",
+   "VCONT1",
+   "VCONT2",
+   "VCONT3",
+   "IREF1"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "7de7d8be5628e4ee0e251c13f4c7150cc1b8bd6f180e22aacff6250382564b84",
+   "width": 1146,
+   "height": 596,
+   "scale": 1.0,
+   "bytes": 24463,
+   "source_size": [
+    1146,
+    596
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "6781a9df45b8e1f3a06011d3be1dea906cfc321a337ef31112d97d40fdfb60f0",
+   "width": 2882,
+   "height": 1330,
+   "scale": 1.0,
+   "bytes": 511210,
+   "source_size": [
+    2882,
+    1330
+   ]
+  }
+ },
+ "n_devices_flat": 16,
+ "n_devices_flat_by_kind": {
+  "mos": 16
+ },
+ "n_transistors_passives_flat": 16,
+ "complexity": "medium",
+ "hierarchical": true,
+ "cells": [
+  "INVERTER",
+  "TRANSMISSION_GATE"
+ ],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {
+  "TRANSMISSION_GATE/I1": "XI1",
+  "I13": "XI13",
+  "I12": "XI12",
+  "I11": "XI11"
+ },
+ "removed_elements": [],
+ "conversion_notes": [
+  "subckt definitions (INVERTER, TRANSMISSION_GATE) taken from 576_full.cir; top-level body from 576.cir (identical to the top of 576_full.cir)",
+  "top cell wrapped as .subckt ag_576 with the ports of Port576.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'",
+  "instance renames required by SPICE element letters: TRANSMISSION_GATE/I1->XI1, I13->XI13, I12->XI12, I11->XI11"
+ ],
+ "topo_hash": "01c8ff7d64a2da8679a5052694ad2e2f",
+ "category": "hierarchical",
+ "family_id": "fam00375",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "741",
+ "subset": "test3",
+ "parse_ok_flat": true,
+ "flat_device_count": 16,
+ "flat_kinds": {
+  "nmos": 10,
+  "pmos": 6
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "IOUT1",
+  "VCONT1",
+  "VCONT2",
+  "VCONT3",
+  "IREF1"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "IOUT1": "signal",
+  "VCONT1": "signal",
+  "VCONT2": "signal",
+  "VCONT3": "signal",
+  "IREF1": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_576",
+  "definition_count": 3,
+  "instance_count": 6,
+  "max_instance_depth": 2,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "IOUT1",
+   "VCONT1",
+   "VCONT2",
+   "VCONT3",
+   "IREF1"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {
+   "INVERTER": 3,
+   "TRANSMISSION_GATE": 3
+  },
+  "flat_device_count": 16
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true
+}

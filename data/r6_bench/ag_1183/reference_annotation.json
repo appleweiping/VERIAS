@@ -1,0 +1,564 @@
+{
+ "circuit": "ag_1183",
+ "image": "reference.png",
+ "image_px": [
+  966,
+  968
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "M2",
+   "netlist_name": "M0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    339.5,
+    229
+   ],
+   "bbox": [
+    271,
+    200,
+    351,
+    258
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "S1",
+   "netlist_name": "M1",
+   "netlist_kind": "nmos",
+   "glyph": "switch",
+   "absorbed_into": null,
+   "center": [
+    406,
+    265
+   ],
+   "bbox": [
+    393,
+    245,
+    420,
+    285
+   ],
+   "gate_side": null,
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "S2",
+   "netlist_name": "M2",
+   "netlist_kind": "nmos",
+   "glyph": "switch",
+   "absorbed_into": null,
+   "center": [
+    480,
+    222
+   ],
+   "bbox": [
+    455,
+    205,
+    515,
+    234
+   ],
+   "gate_side": null,
+   "source_toward": "right"
+  },
+  {
+   "drawn_name": "R_AC",
+   "netlist_name": "R0",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    408,
+    163
+   ],
+   "bbox": [
+    390,
+    118,
+    428,
+    212
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "R1",
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    902,
+    128
+   ],
+   "bbox": [
+    880,
+    89,
+    926,
+    168
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "C_AC",
+   "netlist_name": "C0",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    577.5,
+    229
+   ],
+   "bbox": [
+    560,
+    205,
+    595,
+    252
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "L (left)",
+   "netlist_name": "L0",
+   "netlist_kind": "ind",
+   "glyph": "inductor",
+   "absorbed_into": null,
+   "center": [
+    378,
+    430
+   ],
+   "bbox": [
+    368,
+    392,
+    392,
+    468
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "L (right)",
+   "netlist_name": "L1",
+   "netlist_kind": "ind",
+   "glyph": "inductor",
+   "absorbed_into": null,
+   "center": [
+    797,
+    430
+   ],
+   "bbox": [
+    785,
+    390,
+    810,
+    468
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "C (left varactor)",
+   "netlist_name": "C1",
+   "netlist_kind": "cap",
+   "glyph": "variable_capacitor",
+   "absorbed_into": null,
+   "center": [
+    453,
+    505
+   ],
+   "bbox": [
+    420,
+    485,
+    485,
+    525
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "C (right varactor)",
+   "netlist_name": "C2",
+   "netlist_kind": "cap",
+   "glyph": "variable_capacitor",
+   "absorbed_into": null,
+   "center": [
+    729,
+    505
+   ],
+   "bbox": [
+    697,
+    485,
+    762,
+    525
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "M4",
+   "netlist_name": "M4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    462.5,
+    614.5
+   ],
+   "bbox": [
+    393,
+    586,
+    475,
+    644
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M5",
+   "netlist_name": "M3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    720.5,
+    615
+   ],
+   "bbox": [
+    709,
+    586,
+    797,
+    644
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M5",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    513,
+    731.5
+   ],
+   "bbox": [
+    503,
+    703,
+    580,
+    760
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M3",
+   "netlist_name": "M6",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    139,
+    731.5
+   ],
+   "bbox": [
+    72,
+    703,
+    151,
+    760
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [
+  {
+   "kind": "variable_current_source",
+   "net": "IB1",
+   "center": [
+    72,
+    190
+   ],
+   "note": "Circle with downward arrow and tuning arrow on the left wire x~72 between the VDD rail and node IB1; it is the netlist port IB1, not a device."
+  }
+ ],
+ "ports": [
+  {
+   "net": "VB1",
+   "side": "top",
+   "anchor": [
+    408,
+    107
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VCONT1",
+   "side": "top",
+   "anchor": [
+    578,
+    466
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "IB1",
+   "side": "left",
+   "anchor": [
+    72,
+    190
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VCONT2",
+   "side": "interior",
+   "anchor": [
+    406,
+    265
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VCONT3",
+   "side": "interior",
+   "anchor": [
+    480,
+    222
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    608,
+    85
+   ],
+   "drawn_as": "text_label"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    355,
+    852
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "drawn_as": "labelled_rails",
+   "positions": [
+    [
+     608,
+     49
+    ],
+    [
+     640,
+     347
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "VSS",
+   "drawn_as": "ground_symbols",
+   "positions": [
+    [
+     408,
+     318
+    ],
+    [
+     355,
+     852
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD",
+   "style": "split_wire_and_labels",
+   "note": "Two separate VDD wires, each with text 'V_DD': the outer top rail y~49 (x 71-903) feeding the variable current source, M2 drain (dot x~271) and R1; and the VCO-core rail y~347 (x 394-788) feeding both inductors, labelled 'V_DD' at ~(640,380). Not joined by a wire."
+  },
+  {
+   "net": "VSS",
+   "style": "split_wire_and_labels",
+   "note": "Two ground triangles: under switch S1 (408,318) and under the M3/M1 source rail y~806 (x 70-581) at (355,852). No text."
+  },
+  {
+   "net": "IB1",
+   "style": "wire",
+   "note": "Left vertical x~72 from the variable current source (circle centre ~(72,190)) down to the M3 drain lead; M2 source joins at y~313 (dot), M3 diode strap from the dot (72,649) to the gate line y~732 (dot x~190). No label: the current source is the port."
+  },
+  {
+   "net": "VB1",
+   "style": "wire_and_label",
+   "note": "Dot terminal at (408,107) labelled 'V_Bias' above R_AC."
+  },
+  {
+   "net": "VCONT1",
+   "style": "wire_and_label",
+   "note": "Dot terminal at (578,466) labelled 'V_C', stub down to the varactor midpoint wire y~505."
+  },
+  {
+   "net": "VCONT2",
+   "style": "not_drawn",
+   "note": "Not drawn: the control of switch S1 is implicit (no gate wire or label)."
+  },
+  {
+   "net": "VCONT3",
+   "style": "not_drawn",
+   "note": "Not drawn: the control of switch S2 is implicit (no gate wire or label)."
+  },
+  {
+   "net": "net13",
+   "style": "wire",
+   "note": "Node (408,230) with a dot: R_AC bottom, S1 top, S2 left; gate wire y~230 left to the M2 gate plate (x~349)."
+  },
+  {
+   "net": "net25",
+   "style": "wire",
+   "note": "S2 right contact to the C_AC left plate, y~229 (x ~492-566)."
+  },
+  {
+   "net": "net18",
+   "style": "wire",
+   "note": "Tail: line y~669 (x 394-903) joining the M4/M5 sources (dot x~795), the M1 drain (dot x~581) and the R1 lead x~902, which also carries the C_AC right plate wire y~229 (dot (902,228))."
+  },
+  {
+   "net": "net12",
+   "style": "wire",
+   "note": "Left tank node x~395: left L bottom, left varactor (dot y~505), cross wire (dot y~550) to the M5 gate, M4 drain stub y~588."
+  },
+  {
+   "net": "net21",
+   "style": "wire",
+   "note": "Right tank node x~795: right L bottom, right varactor (dot y~505), cross wire (dot y~550) to the M4 gate, M5 drain stub y~588."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 590,
+   "pairs": [
+    [
+     "M4",
+     "M3"
+    ],
+    [
+     "L0",
+     "L1"
+    ],
+    [
+     "C1",
+     "C2"
+    ]
+   ],
+   "self_symmetric": []
+  }
+ ],
+ "rows": [
+  [
+   "M0",
+   "R0",
+   "C0",
+   "R1"
+  ],
+  [
+   "L0",
+   "L1"
+  ],
+  [
+   "C1",
+   "C2"
+  ],
+  [
+   "M4",
+   "M3"
+  ],
+  [
+   "M6",
+   "M5"
+  ]
+ ],
+ "columns": [
+  [
+   "R0",
+   "M1"
+  ],
+  [
+   "L0",
+   "M4"
+  ],
+  [
+   "L1",
+   "M3"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "Noise-cancellation feedback (top)",
+   "function": "R_AC/V_Bias bias, switches S1/S2, C_AC from the tail-sensing resistor R1 to the gate of M2, which feeds the M3/M1 tail mirror; captioned 'Noise from feedback'.",
+   "devices": [
+    "M0",
+    "M1",
+    "M2",
+    "R0",
+    "C0",
+    "R1"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "LC VCO core",
+   "function": "Inductors L, varactors C with control V_C, cross-coupled NMOS M4/M5 on the tail net18.",
+   "devices": [
+    "L0",
+    "L1",
+    "C1",
+    "C2",
+    "M4",
+    "M3"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "Tail current mirror",
+   "function": "Diode M3 (IB1) mirrored to the tail device M1; caption 'Initial noise' between them.",
+   "devices": [
+    "M6",
+    "M5"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "top: V_Bias and V_C are dot terminals above their elements; the reference current enters from the variable source on the far-left wire",
+  "outputs_side": "none drawn (the oscillator tank nodes are not brought out to pins)",
+  "direction": "feedback loop: tail node -> R1 (right edge) -> C_AC/S2 (top, right-to-left) -> M2 -> IB1 node (left edge) -> M3/M1 mirror (bottom) -> tail",
+  "notes": "Paper Fig. 1 (noise-cancellation VCO): core centred in the lower right, bias/feedback across the top, mirror along the bottom; equations, noise waveforms and captions are annotations."
+ },
+ "topology_differences": [
+  "Switches S1 and S2 are drawn as ideal switch glyphs; in the netlist they are NMOS M1 (net13 to VSS, gate VCONT2) and M2 (net13 to net25, gate VCONT3). Their control nets VCONT2/VCONT3 are not drawn.",
+  "The variable current source on the left (VDD -> IB1) is the port IB1, not a device.",
+  "Varactors C are plain capacitors C1/C2 in the netlist; V_Bias = VB1, V_C = VCONT1.",
+  "Book labels: M2 = M0, M1 = M5, M3 = M6, M4 = M4, M5 = M3, R_AC = R0, C_AC = C0.",
+  "MOS bulks not drawn (3-terminal symbols); netlist bulks all VSS (M4/M3/M2 bodies on VSS while their sources are not).",
+  "No connectivity mismatch for the drawn terminals."
+ ],
+ "confidence_notes": [
+  "Left/right tank mapping (L0/C1/M4 left, L1/C2/M3 right) follows the Cadence redraw (reference_alt.png); the circuit is symmetric so the other assignment is equally consistent with the connectivity.",
+  "Switch centres are the centre of the blade gap; their gate_side is null because no control terminal is drawn. source_toward follows the netlist source terminal (S1 source VSS below, S2 source net25 to the right).",
+  "VCONT2/VCONT3 have no drawn presentation; listed as ports with drawn_as 'none' anchored on their switches and net style 'not_drawn'.",
+  "Centres measured from dark-pixel runs (+/-3 px)."
+ ]
+}

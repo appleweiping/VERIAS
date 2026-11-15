@@ -1,0 +1,138 @@
+{
+ "pair_id": "ag_1131",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1131/1131.cir",
+   "sha256": "2f9a9fa3efa2f6a9a7a724412fbe0c2fc8e292e0c8e97a75452d4a2c1ed3ec9c"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1131/Port1131.txt",
+   "sha256": "0d377871b98d169ca8f3b1cb2661637a0a2994d9e38892b486afdcc3d0dd8a47"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1131/Book1131.png",
+   "sha256": "9dbf9635b591b4f2a23272c789ceecbbf214f2e7b347784f57715e8841c262a1"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1131/Cadence1131.png",
+   "sha256": "b8c2bfdb404d87ce5db8c7a780977ec47b6011b9e9090a9e15f88773c673b922"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "01de57e67c5cc4a6d4e29d358eb58090f9bf71d22907f235391251555cc3caae",
+  "top_cell": "ag_1131",
+  "ports": [
+   "VSS",
+   "VB1",
+   "IB1"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "2c9a56c33c96743bfe7fd7bf2a17d83902f7d06bdf606b0cefbb1b2d4fed13f3",
+   "width": 450,
+   "height": 742,
+   "scale": 1.0,
+   "bytes": 38496,
+   "source_size": [
+    450,
+    742
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "fd58c85c52f32763f2456eeef1e117000c58a4afbddbdf18c30b57881cb5e568",
+   "width": 1313,
+   "height": 1631,
+   "scale": 1.0,
+   "bytes": 42302,
+   "source_size": [
+    1313,
+    1631
+   ]
+  }
+ },
+ "n_devices_flat": 10,
+ "n_devices_flat_by_kind": {
+  "cap": 5,
+  "ind": 1,
+  "mos": 2,
+  "res": 2
+ },
+ "n_transistors_passives_flat": 10,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_1131 with the ports of Port1131.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "b66c539a8269536b73a74c37f99eeb34",
+ "category": "oscillator",
+ "family_id": "fam00088",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "W. Deng, K. Okada and A. Matsuzawa, \"Class-C VCO With Amplitude Feedback Loop for Robust Start-Up and Enhanced Oscillation Swing,\" in IEEE Journal of Solid-State Circuits, vol. 48, no. 2, pp. 429-440, Feb. 2013, doi: 10.1109/JSSC.2012.2227603. keywords: {Voltage-controlled oscillators;Logic gates;Robustness;Transistors;Feedback loop;Phase noise;Class-C;CMOS;feedback;PVT;start-up;VCO},",
+ "subset": "test3",
+ "parse_ok_flat": true,
+ "flat_device_count": 10,
+ "flat_kinds": {
+  "cap": 5,
+  "ind": 1,
+  "nmos": 2,
+  "res": 2
+ },
+ "flat_ports": [
+  "VSS",
+  "VB1",
+  "IB1"
+ ],
+ "flat_port_roles": {
+  "VSS": "ground",
+  "VB1": "signal",
+  "IB1": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1131",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VSS",
+   "VB1",
+   "IB1"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 10
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true
+}

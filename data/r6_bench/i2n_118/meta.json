@@ -1,0 +1,141 @@
+{
+ "pair_id": "i2n_118",
+ "dataset": "image2net",
+ "license": "Apache-2.0 (Image2Net / ci2n_datasets validation set)",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/image2net/converted_spice/118.sp",
+   "sha256": "2c2da2f6c3383bdeea83110740aa6947f906a5f75d72abc15b0fe96ca06f8d57"
+  },
+  {
+   "role": "original_golden_json",
+   "path": "/home/user/ext_data/image2net/validation/golden/118.json",
+   "sha256": "9beea424f96790e652989f9d40a45a32a977ca75b43bfa24acecc42c7787eb27"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/image2net/validation/images/118.png",
+   "sha256": "d55aa3ed2de5dbcaa90b7ed178b799e20aba42829fc3cbdbee28ef9d7ff90d1b"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "59275308b2b1eb6a19bb4cca4ebf4480ca2cd5a8233535c9917d8debd6597ce5",
+  "top_cell": "i2n_118",
+  "ports": [
+   "CLK_2",
+   "VDD1",
+   "VOUT1",
+   "VOUT2",
+   "CLK_3_",
+   "VDD2",
+   "CLK_1",
+   "VIN1",
+   "VIN2"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "1ac5302174fdcb4f358e11089c53a3707c0f8bb4c705f04db7fecdf3f251c980",
+   "width": 1516,
+   "height": 2598,
+   "scale": 1.0,
+   "bytes": 39765,
+   "source_size": [
+    1516,
+    2598
+   ]
+  }
+ },
+ "n_devices_flat": 12,
+ "n_devices_flat_by_kind": {
+  "mos": 12
+ },
+ "n_transistors_passives_flat": 12,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt i2n_118; ports = the labelled (non-auto, non-ground) nets in order of appearance; ground stays node 0",
+  "source is the SPICE converted from the Image2Net golden JSON by ext_data/_scripts/build_candidates.py (auto device names; MOS body = source when the golden has none)",
+  "dropped 3 comment line(s) (generator headers and commented-out lines)"
+ ],
+ "topo_hash": "a092fcd6b6989da71fc97fa2192b42f1",
+ "category": "comparator",
+ "family_id": "fam01086",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "partial",
+ "names_match_note": "partial: device names are auto-generated (M1.., R1..); labelled nets keep the figure's names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "candidates_review": null,
+ "candidates_tier": "B",
+ "source_ref": "ci2n_datasets/validation",
+ "subset": "test3",
+ "parse_ok_flat": true,
+ "flat_device_count": 12,
+ "flat_kinds": {
+  "nmos": 7,
+  "pmos": 5
+ },
+ "flat_ports": [
+  "CLK_2",
+  "VDD1",
+  "VOUT1",
+  "VOUT2",
+  "CLK_3_",
+  "VDD2",
+  "CLK_1",
+  "VIN1",
+  "VIN2"
+ ],
+ "flat_port_roles": {
+  "CLK_2": "signal",
+  "VDD1": "supply",
+  "VOUT1": "signal",
+  "VOUT2": "signal",
+  "CLK_3_": "signal",
+  "VDD2": "supply",
+  "CLK_1": "signal",
+  "VIN1": "signal",
+  "VIN2": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "i2n_118",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "CLK_2",
+   "VDD1",
+   "VOUT1",
+   "VOUT2",
+   "CLK_3_",
+   "VDD2",
+   "CLK_1",
+   "VIN1",
+   "VIN2"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 12
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true
+}
