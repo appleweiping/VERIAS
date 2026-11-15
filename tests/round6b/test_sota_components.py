@@ -53,13 +53,14 @@ def test_exemplar_retrieval_by_structure_fills_kinds_without_dev_families(tmp_pa
     from n2s.engineer.exemplars import _manifest, pair_of, select
     root = Path(__file__).resolve().parents[2]
     man = _manifest()
-    pid = "ag_605"                                       # the only dev current mirror (one family)
+    pid = "ag_605"                                       # the only dev-split current mirror (one family)
     assert man[pid]["split"] == "dev"
-    assert select(pid) == []                             # category rule: no other family of its kind
+    # category rule: only current mirrors of OTHER families (v2: the original test split is development data too)
+    assert all(e["category"] == "current_mirror" and e["family_id"] != man[pid]["family_id"] for e in select(pid))
     eng = Engine(root / "data/r6_bench" / pid / "input.sp", pid)
     ex = select(pid, c=eng.c, st=eng.ctx.st)
     assert len(ex) == 2 and all(e["family_id"] != man[pid]["family_id"] for e in ex)
-    assert all(man[e["pair"]]["split"] == "dev" for e in ex)
+    assert all(man[e["pair"]]["split"] in ("dev", "test") for e in ex)
     # a cell of a hierarchical design resolves to its pair (family exclusion) and is not the pair's own deck
     cell_deck = tmp_path / pid / "plan_loop_ex" / "cells" / "cellx" / "cellx.sp"
     cell_deck.parent.mkdir(parents=True)
