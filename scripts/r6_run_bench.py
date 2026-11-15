@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -43,6 +44,28 @@ except Exception as e:
 res["job_s"] = round(time.time() - t0, 1)
 print("N2S_JOB_RESULT " + json.dumps(res, default=str), flush=True)
 '''
+
+
+LIMIT_MARKERS = ("hit your 5-hour limit", "hit your usage limit", "you've hit your", "weekly limit")
+
+
+def limit_hit(out: Path, log: str = "") -> bool:
+    """Round 6b: did the subscription's usage limit stop a model call of this job? (the call returns the limit
+    message instead of an answer; the job then records a model failure). Such a job is not a result: the runner
+    moves it to <run>/_ratelimited/ and stops scheduling, so a restart after the reset re-runs it."""
+    low = log.lower()
+    if any(m in low for m in LIMIT_MARKERS):
+        return True
+    for f in list(out.glob("session.json")) + list(out.glob("cells/*/session.json")) + list(out.glob("design.json")):
+        try:
+            s = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        txt = json.dumps({"mf": s.get("model_failed"), "e": [m.get("error") for m in (s.get("model_calls") or [])
+                                                              if m.get("error")]}).lower()
+        if any(m in txt for m in LIMIT_MARKERS):
+            return True
+    return False
 
 
 def done(out: Path) -> bool:
@@ -103,8 +126,14 @@ def main():
     env = dict(os.environ)
     env["PYTHONPATH"] = f"{ROOT / 'src'}:{ROOT}:{ROOT / 'scripts'}" + (":" + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
 
+    import threading
+    stop = threading.Event()
+
     def one(p, arm):
         out = run / p["pair_id"] / arm
+        if stop.is_set() or (run / "STOPPED_USAGE_LIMIT").exists():
+            stop.set()
+            return {"pair": p["pair_id"], "arm": arm, "ok": False, "skipped": "stopped: usage limit"}
         out.mkdir(parents=True, exist_ok=True)
         lk = out / "job.lock"
         if done(out):
@@ -128,6 +157,18 @@ def main():
             if ln.startswith("N2S_JOB_RESULT "):
                 res = json.loads(ln[len("N2S_JOB_RESULT "):])
         res.update(pair=p["pair_id"], arm=arm, wall=round(time.time() - t0, 1))
+        if limit_hit(out, log):
+            stop.set()
+            (run / "STOPPED_USAGE_LIMIT").write_text(time.strftime("%Y-%m-%dT%H:%M:%S") + f" {p['pair_id']}/{arm}\n")
+            dst = run / "_ratelimited" / p["pair_id"] / arm
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            if dst.exists():
+                shutil.rmtree(dst)
+            shutil.move(str(out), str(dst))
+            res.update(ok=False, error="usage limit: job moved to _ratelimited, re-run after the reset")
+            with open(run / "jobs.jsonl", "a", encoding="utf-8") as fh:
+                fh.write(json.dumps(res, default=str) + "\n")
+            return res
         if lk.exists():
             lk.unlink()
         with open(run / "jobs.jsonl", "a", encoding="utf-8") as fh:
