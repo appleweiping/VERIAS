@@ -1,13 +1,15 @@
 \begin{abstract}
-Schematics generated from analog netlists must be exactly the netlist and drawn the way a designer would draw them.
-In earlier work, an LLM's design intent gave no measurable gain over rule intent; we show the cause was the
-interface, not the model. We let the LLM act as the engineer: it reads the netlist and exact derived facts,
-decides a device-level floor plan that the engine realises exactly, inspects the actual saved drawing and revises
-it, while the schematic editor (xschem) builds, saves, re-opens and re-netlists every version and two independent
-checks compare it with the input. The framework is model-agnostic (a coding-agent CLI or any API model). On
-\BenchTest{} test circuits from four public sources, split by circuit family, our loop delivers \SRplanloop{}
-electrically exact drawings and raises agreement with the official drawings from \DFrules{} (rule-based search) to
-\DFplanloop{}; doubling the search budget or adding rule-based repairs changes nothing measurable, while a model
-review of the rule drawing already gains \Dreviewvsrulesredraw{}. A visual audit and component ablations show what
-the model contributes and what remains: readable layout of complex circuits.
+A schematic generated from an analog netlist must be exactly that netlist and must be drawn the way an analog
+designer draws it. We present \sys{}, a framework in which a large language model acts as the analog engineer while
+an exact engine and the schematic editor guarantee correctness. The model reads the netlist with exact derived
+facts, house rules and the official drawings of related circuits retrieved from a development library, and plans
+the device-level floor plan several times independently; each plan is realised exactly in the open-source editor
+xschem, which saves, re-opens and re-netlists every version for name-bound and LVS checks. A reference-free
+consensus keeps the plan the samples agree on, and the model then reviews the saved drawing and revises it. Model
+access (a coding-agent CLI or any API model) is separated from the editor and engineering layers, so one framework
+serves every driver. On \BenchTest{} fresh test circuits from AnalogGenie and Image2Net, split off by circuit family
+and opened once, \sys{} draws \SROurs{} circuits exactly and agrees best with the official drawings
+(DF \DFallOurs{}), ahead of a model that scripts the editor itself with the same check-and-fix loop
+(\DallDirectLoop{}, 95\% CI \CIallDirectLoop{}), EEschematic and layered graph drawing, with the fewest house-rule
+violations; the margin grows with circuit complexity.
 \end{abstract}
