@@ -98,6 +98,19 @@ ARMS = {
     "plan_ex": Arm("plan_ex", start="model", exemplars=True),
     "plan_norules": Arm("plan_norules", start="model", rules=False),
     "plan_norules_ex": Arm("plan_norules_ex", start="model", rules=False, exemplars=True),
+    # round 6b v2 (the revised method, development decisions in refine-logs/round6b/LOG.md): the model plans the
+    # circuit SAMPLES times independently with the brief, the house rules and the designers' arrangements of similar
+    # development circuits (exemplars); the sample the others agree with most (consensus) is drawn, reviewed on the
+    # saved drawing and revised; delivery stays inside the consensus sample's structure. Ablations remove one part
+    # each; v2_noloop / v2_house / v2_first are derived from v2's own versions (scripts/r6_reselect.py)
+    "v2": Arm("v2", start="model", samples=4, exemplars=True, selection="consensus", rounds=3, reviewer="model"),
+    "v2_noex": Arm("v2_noex", start="model", samples=4, selection="consensus", rounds=3, reviewer="model"),
+    "v2_nobrief": Arm("v2_nobrief", start="model", samples=4, exemplars=True, brief=False, selection="consensus",
+                      rounds=3, reviewer="model"),
+    "v2_norules": Arm("v2_norules", start="model", samples=4, exemplars=True, rules=False, selection="consensus",
+                      rounds=3, reviewer="model"),
+    "v2_noimg": Arm("v2_noimg", start="model", samples=4, exemplars=True, selection="consensus", rounds=3,
+                    reviewer="model", image=False),
     # baselines: the model draws every coordinate and wire itself (editor scripting without our engine)
     "direct": Arm("direct", start="direct"),
     "direct_loop": Arm("direct_loop", start="direct", rounds=3, reviewer="model"),
