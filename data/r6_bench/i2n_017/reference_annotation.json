@@ -408,17 +408,6 @@
     ]
    ],
    "self_symmetric": []
-  },
-  {
-   "axis": "vertical",
-   "coord": 306.5,
-   "pairs": [
-    [
-     "Q2",
-     "Q1"
-    ]
-   ],
-   "self_symmetric": []
   }
  ],
  "rows": [
@@ -507,6 +496,7 @@
  "confidence_notes": [
   "Mapping is unique by connectivity (Q2 emitter directly on a mirror drain; Q1 behind R1; R3 alone on the third drain).",
   "MOS centres follow the worked-example convention (midpoint between the channel bar and the gate plate, channel mid-height); resistor centres at the zigzag midpoint; measured from dark-pixel runs (+/-2 px).",
-  "Ground (net 0) is drawn as seven separate symbols, recorded as split_wire_and_labels; its port anchor is a representative symbol."
+  "Ground (net 0) is drawn as seven separate symbols, recorded as split_wire_and_labels; its port anchor is a representative symbol.",
+  "Q2(1) and Q1(N) are drawn in the same orientation (base left, emitter up-right on both), i.e. translated, not mirrored; they are not a symmetry pair."
  ]
 }

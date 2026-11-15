@@ -647,7 +647,9 @@
   "ag_183": "Broken source netlist. R2 (the figure's R2) has one terminal on a stray one-pin net 'VOUT' instead of VOUT2. The right-half self-bias network (net42 = M3 gate, C1) is therefore cut off from the output; the figure ties R2 to the M2/M4 drain (right V_out node).",
   "ag_591": "Broken source netlist. Second-stage device M2 (the figure's M3: gate on the first-stage node net17, drain net27) has its source on the input port VIN2 instead of ground. The figure grounds it like its twin M0 (fig M1). reference_alt repeats the error: its M2 source is labelled VIN2.",
   "ag_509": "The netlist is ill-formed relative to the figure. The figure grounds the source of the RF transistor M1. In the netlist, M1's source and bulk sit on net06, an isolated node that connects to nothing else (M1 net09 VRF1 net06 net06), so M1 has no path to VSS/ground and cannot work as drawn. reference_alt repeats the mistake (its source-bulk loop is not tied to VSS).",
-  "ag_576": "The netlist is miswired relative to the figure. The figure is a binary-weighted current-steering DAC: each of the three mirror outputs (4W, 2W, W) has its own switch to Iout. In the netlist, M1's drain net11 is dangling, and two transmission gates (XI13 with VCONT1 and XI12 with VCONT2) both sit on M2's drain net028. So one mirror branch is open and two switches share a branch, which is a device terminal on the wrong node."
+  "ag_576": "The netlist is miswired relative to the figure. The figure is a binary-weighted current-steering DAC: each of the three mirror outputs (4W, 2W, W) has its own switch to Iout. In the netlist, M1's drain net11 is dangling, and two transmission gates (XI13 with VCONT1 and XI12 with VCONT2) both sit on M2's drain net028. So one mirror branch is open and two switches share a branch, which is a device terminal on the wrong node.",
+  "ag_1131": "Broken netlist: it has no supply net. In the figure the tank inductor is centre-tapped, with the tap tied to the supply tee. The netlist has only a two-terminal L0 between the drains (net4-net9) and no VDD port, so the cross-coupled pair M0/M1 has no DC supply path and cannot work as drawn. Earlier reviews rejected ag_1180/ag_1181 for the same defect. Everything else matches: M0/M1 cross-coupled through C2/C3, R0/R1 from Vgbias (VB1), series tank caps C0/C1, tail cap C4, and the tail current source as port IB1.",
+  "ag_1158": "The netlist is ill-formed relative to the figure. In the figure, each core device (M1/M2, gate on VG) has its drain on Vo+ and its source on a separate node B. B carries the bottom of C1, the C2 series pair and the drain of the M0 tail source. The netlist merges B into the output net. As a result, netlist M0 and M1 have drain = source (M0 VOUT1 net13 VOUT1, M1 VOUT2 net13 VOUT2), so the active devices are shorted and work only as MOS caps. The Colpitts C1/C2 feedback divider is lost: the figure's C1 pair is missing and C2/C3 and the tail drains of M2/M3 sit directly on VOUT1/VOUT2. The circuit cannot oscillate as drawn. The Cadence redraw (reference_alt.png) repeats this error: its source leads go back to the VOUT lines. No annotation was written."
  },
  "replaced": {
   "ag_577": "i2n_118",
@@ -665,7 +667,9 @@
   "ag_183": "ag_41",
   "ag_591": "ag_599",
   "ag_509": "ag_513",
-  "ag_576": "i2n_058"
+  "ag_576": "i2n_058",
+  "ag_1131": "ag_1158",
+  "ag_1158": "ag_1170"
  },
  "final": [
   "i2n_022",
@@ -691,7 +695,7 @@
   "ag_1143",
   "ag_1167",
   "ag_1179",
-  "ag_1131",
+  "ag_1170",
   "ag_407",
   "ag_1186",
   "ag_1183",
