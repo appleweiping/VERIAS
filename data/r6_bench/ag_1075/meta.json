@@ -1,0 +1,166 @@
+{
+ "pair_id": "ag_1075",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1075/1075.cir",
+   "sha256": "5e45af89e6544b7c0a0988988d607454bf167eabcb0f7cb68170d3ad3504dc7c"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1075/Port1075.txt",
+   "sha256": "63e9d5d0ff6a140af8cede5b17a3a935e6d75c2c2608673b3863797aeb42c790"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1075/Book1075.png",
+   "sha256": "9a10c2584fc835f44c7c45402482683e4a869d173adc5d5607ad65f9484b4702"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1075/Cadence1075.png",
+   "sha256": "a1cfeb8a5e5501f7c4579ba084289103d2284e7b0baba8c1e1d88e122b1032bd"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "9a2fe115eb95a3f5704b98782b8d2b3684b18e70b8084a7b954dbdac5a915782",
+  "top_cell": "ag_1075",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VOUT1",
+   "VOUT2",
+   "VOUT3",
+   "VOUT4",
+   "VCLK1"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "69713b98b62614f922af6749e14960a5fce6d6075e143bc28b87eab468a831ab",
+   "width": 1806,
+   "height": 760,
+   "scale": 1.0,
+   "bytes": 122603,
+   "source_size": [
+    1806,
+    760
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "8cdefc1468d7ce71b3dcb523333f1ef7340c8a5be1b517c593ad8ed74b82c64c",
+   "width": 1393,
+   "height": 1714,
+   "scale": 1.0,
+   "bytes": 59859,
+   "source_size": [
+    1393,
+    1714
+   ]
+  }
+ },
+ "n_devices_flat": 19,
+ "n_devices_flat_by_kind": {
+  "mos": 19
+ },
+ "n_transistors_passives_flat": 19,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_1075 with the ports of Port1075.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "001841804848ced8972bfdab34d4d95f",
+ "category": "comparator",
+ "family_id": "fam00045",
+ "drawing_abstractions": [
+  "top block diagram (pre-amplifier and latch triangles)",
+  "self-regulated CMFB drawn as a box (not in the netlist)"
+ ],
+ "names_match_drawing": "partial",
+ "names_match_note": "partial: DIA M1-M8 = netlist M11/M14/M15/M18 and M12/M13/M16/M17; latch mapped by topology; Vin,p/n=VIN1/2, Vout,p/n=VOUT3/4, Dout,p/n=VOUT1/2, CKlatch=VCLK1, Vcmfb=VCM1",
+ "drawing_mismatches": [
+  "CMFB block missing from the netlist: VCM1 is undriven and only connects gates of M12/M13/M16/M17",
+  "Vcm,ref is not in the netlist",
+  "M2/M3 bulks are tied to net81 (tail node), not visible in the drawing"
+ ],
+ "reference_shows_same_circuit": "yes (block diagram above repeats the circuit; the CMFB box is an external element)",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "L. Qiu, T. Meng, B. Yao, Z. Du and X. Yuan, \"A High-Speed Low-Noise Comparator With Auxiliary-Inverter-Based Common Mode-Self-Regulation for Low-Supply-Voltage SAR ADCs,\" in IEEE Transactions on Very Large Scale Integration (VLSI) Systems, vol. 31, no. 1, pp. 152-156, Jan. 2023, doi: 10.1109/TVLSI.2022.3224237. keywords: {Latches;Voltage;Transistors;Analog-digital conversion;Voltage control;Bandwidth;Registers;Analog-to-digital converter (ADC);common-mode feedback (CMFB);inverter amplifier;latch-type comparator;low supply voltage},",
+ "subset": "test2",
+ "parse_ok_flat": true,
+ "flat_device_count": 19,
+ "flat_kinds": {
+  "nmos": 10,
+  "pmos": 9
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VIN1",
+  "VIN2",
+  "VOUT1",
+  "VOUT2",
+  "VOUT3",
+  "VOUT4",
+  "VCLK1"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VIN1": "signal",
+  "VIN2": "signal",
+  "VOUT1": "signal",
+  "VOUT2": "signal",
+  "VOUT3": "signal",
+  "VOUT4": "signal",
+  "VCLK1": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1075",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VOUT1",
+   "VOUT2",
+   "VOUT3",
+   "VOUT4",
+   "VCLK1"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 19
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_1075"
+ ],
+ "split": "test2"
+}

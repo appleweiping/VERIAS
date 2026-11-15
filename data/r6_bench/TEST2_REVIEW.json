@@ -1,0 +1,855 @@
+{
+ "ag_996": {
+  "verdict": "accept",
+  "reason": "Allen-Holberg Fig. 7.1-8 shows the same 40-device circuit (37 MOS + 3 caps); every device maps one-to-one by topology. The input op-amp triangle is not a netlist element: its output is port VIN1.",
+  "same": "yes",
+  "names": "no: textbook labels (M16, MP3A, M3HA, ...) mapped by topology",
+  "abstractions": [
+   "input op-amp triangle with differential vin terminals (external element, not in the netlist)",
+   "VBIASN/VBIASP drawn as +/- bias-voltage terminal pairs"
+  ],
+  "mismatches": [
+   "the figure's input amplifier triangle has no netlist counterpart: the netlist port VIN1 is its output (the M16 gate)",
+   "MR1/MR2 are drawn with gate and bulk wires (gate to VSS/VDD), the other MOS as 3-terminal symbols"
+  ],
+  "checker": "ok"
+ },
+ "ag_865": {
+  "verdict": "accept",
+  "reason": "Same 11-transistor current-distribution circuit (input mirror, two PMOS mirrors, two NMOS output mirrors). The I_IN source is the port IB1.",
+  "same": "yes",
+  "names": "no: book M1..M11 vs netlist; M1=M8, M2=M7, M3=M6, M4=M10, M5=M9, M6=M12, M7=M11, M8=M14, M9=M13, M10=M15, M11=M16",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [
+   "the figure's ideal current source I_IN (VDD->IB1) is the port IB1",
+   "I_OUT1/I_OUT2 current arrows annotate the ports IOUT1/IOUT2",
+   "'Current routing bus' dashed box is an annotation (no devices inside)"
+  ],
+  "checker": "ok"
+ },
+ "ag_1078": {
+  "verdict": "reject",
+  "reason": "broken source netlist: two gate groups the figure ties to clk / VDD are floating nets",
+  "same": "partial: the figure ties the M9-M12 gates to 'clk' and the M7/M8 gates to 'VDD' by name, the netlist has nets net40 and net49",
+  "names": "no: paper M1..M19 mapped by topology",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [
+   "the figure's 'clk' on the M9-M12 gates is the netlist net net40, not tied to VCLK1",
+   "the figure's 'VDD' on the M7/M8 gates is the netlist net net49, not VDD",
+   "VMN/VMP join the two stages by name labels only (net14/net22)",
+   "INP/INN/CALP/CALN/clk/clk-bar/OUTP/OUTN = VIN1/VIN2/VIN3/VIN4/VCLK1/VCLK2/VOUT1/VOUT2"
+  ],
+  "checker": "ok"
+ },
+ "ag_1169": {
+  "verdict": "accept",
+  "reason": "Same hybrid class-AB/class-B VCO: resonator with LD1, switched Cbank, varactors; buffers M5/M6; two cross-coupled cores; minor capacitor and VBuf differences recorded.",
+  "same": "partial: the figure's separate 'VBuf' supply is the netlist net net101; one extra netlist decap C8 has no glyph; each Cbank glyph is two parallel netlist caps",
+  "names": "no: paper labels mapped by topology",
+  "abstractions": [
+   "Cbank glyphs = C4||C5 and C6||C7 (abstract symbols CBANK_L/CBANK_R)",
+   "varactors drawn as Cvar = plain netlist caps C10/C12"
+  ],
+  "mismatches": [
+   "VBuf terminals are net101 in the netlist, not a separate port",
+   "C8 (net101-VSS) not drawn; merged with the right VBuf Cbypass C16 (abstract CBYP_R)",
+   "Vbank/Vctrl/Vbias/Vg/Vo-/Vo+ = VB1/VB2/VB3/VB4/VOUT1/VOUT2"
+  ],
+  "checker": "ok"
+ },
+ "ag_598": {
+  "verdict": "accept",
+  "reason": "Same passive-mixer front end: LO switches M1/M2, programmable shunt transistors MG1-MG3 between A and B, PMOS pair with 200-ohm loads. The 5 mA source is the port IB1.",
+  "same": "yes",
+  "names": "no: M1=M0, M2=M1, MG1-MG3=M4-M6, M3=M2, M4=M3, 200-ohm=R0 (left)/R1 (right)",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [
+   "the 5 mA ideal current source and VDD=1.2 V are drawn but are not in the netlist (the source output is the port IB1)",
+   "Vin/VLO/VLO-bar/D1-D3 = VIN1/VLO1/VLO2/VCONT1-3; upper Vout terminal = VOUT1, lower = VOUT2",
+   "M3/M4 body ties drawn dashed to the sources (netlist bulk IB1, consistent)"
+  ],
+  "checker": "ok"
+ },
+ "i2n_043": {
+  "verdict": "accept",
+  "reason": "Same bandgap reference: PMOS mirror, op-amp, R1-R4 and two PNPs; connectivity matches exactly, including the op-amp input polarity.",
+  "same": "yes",
+  "names": "partial: R1-R4 match; M01=M2, M02=M1, Q1(N)=Q2, Q2(1)=Q1 (auto netlist names, swapped); n1/n2 = net4/net3",
+  "abstractions": [
+   "opamp triangle (OPAMP_SE black box X1, annotated as one subckt device)"
+  ],
+  "mismatches": [
+   "Vref double arrow, current arrow 'I' and HpolyR/PdiffR material captions are annotations only"
+  ],
+  "checker": "ok"
+ },
+ "ag_92": {
+  "verdict": "accept",
+  "reason": "Same degenerated differential pair: diode PMOS loads, NMOS cascodes, R1 between X and Y, tail M7. All 8 devices map.",
+  "same": "yes",
+  "names": "no: M1=M0, M2=M2, M3=M5, M4=M6, M5=M3, M6=M4, M7=M1, R1=R0; figure 'Vb' = VB1 (tail), figure 'Vb1' = VB2 (cascodes)",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [
+   "X/Y labels = net014/net017; the two Vout terminals = VOUT1 (left) / VOUT2 (right)"
+  ],
+  "checker": "ok"
+ },
+ "ag_811": {
+  "verdict": "accept",
+  "reason": "Same switched-capacitor integrator: 8 clocked switches, C1/C2/C3/CA, op-amp with '+' grounded; the op-amp triangle stands for the netlist's 10-transistor folded-cascode OTA (M0-M9).",
+  "same": "yes",
+  "names": "no: caps C1=C2, C2=C5, C3=C1, CA=C4; switches mapped by topology; phi1=VCLK1, phi2=VCLK2, Vi(z)=VIN1, Vo(z)=VOUT1",
+  "abstractions": [
+   "opamp triangle (absorbs M0-M9; abstract symbol OTA)",
+   "clocks drawn only as phase labels on each switch"
+  ],
+  "mismatches": [
+   "OTA bias/supply ports VB1, VB2, VB3, IB1, VDD and internal nets net117-net121 are hidden inside the triangle",
+   "a legend switch symbol (phi1) at the lower right and a page number '14' are not devices"
+  ],
+  "checker": "ok"
+ },
+ "ag_630": {
+  "verdict": "accept",
+  "reason": "Same two-stage folded-cascode class-AB op-amp. All 31 netlist devices map one-to-one by topology and every drain/gate/source connection matches.",
+  "same": "yes",
+  "names": "no: the book numbers devices fig M1..M28 in a different order; mapped by topology (reference_alt agrees)",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [
+   "the figure's I1 (5u) current source is the port IB1",
+   "4-terminal MOS symbols with drawn body ties to the rails (netlist bulks VDD/VSS)",
+   "the figure's V+/V-/In+/In-/Out are VDD/VSS/VIN1/VIN2/VOUT1"
+  ],
+  "checker": "ok"
+ },
+ "ag_700": {
+  "verdict": "accept",
+  "reason": "Same source-degenerated-gate cascode differential pair with RD/CL loads. All 10 devices map by topology.",
+  "same": "yes",
+  "names": "no: the figure labels only RD/RS/CL/Vb, not the transistors. Mapping: left branch R2/M1/M0/R0/C0 (VIN1 = v_in+, VOUT1 = v_out-), right branch R3/M2/M5/R1/C1",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [
+   "the figure's Ibias tail source is the port IB1",
+   "both cascode gates are labelled 'Vb', but the netlist has two separate ports VB1 (M0) and VB2 (M5)",
+   "VSS is drawn as inverted ground symbols above the CL capacitors; VDD as up-arrows"
+  ],
+  "checker": "ok"
+ },
+ "ag_745": {
+  "verdict": "reject",
+  "reason": "Broken source netlist: the D0/D1 cathodes (the figure's V-out/V+out nodes with their pull-down sources) are tied to VDD, the circuit has no outputs, and the figure's top supply is netlist VSS - not the drawn circuit",
+  "same": "partial: core devices match, outputs missing, supplies swapped",
+  "names": "no",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [
+   "output nodes and their current sources missing in the netlist (cathodes to VDD)",
+   "supply names swapped relative to the figure"
+  ],
+  "checker": "ok (annotation written but the pair is rejected)"
+ },
+ "ag_1134": {
+  "verdict": "accept",
+  "reason": "Same quadrature LC VCO: two cross-coupled cores with series coupling devices, centre-tapped inductors, split tank capacitors and a shared tail. All 17 devices map by topology.",
+  "same": "yes",
+  "names": "partial: the figure names only one representative of each kind (Msw = M0, Mcpl = M1, Msrc = M8, L = L1, C = C1). I+/I-/Q+/Q- = VOUT3/VOUT4/VOUT1/VOUT2",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [],
+  "checker": "ok"
+ },
+ "ag_1093": {
+  "verdict": "accept",
+  "reason": "Same AC-coupled folded-switching mixer (transconductor plus diamond switching quad). All 19 devices map by topology with no connectivity mismatch.",
+  "same": "yes",
+  "names": "partial: transistor numbers differ; terminal names Vrfdcp/Vrfdcn/Vlodc = VB1/VB2/VB3, Vrf/Vrf-bar = VRF1/VRF2, Vlo/Vlo-bar = VLO1/VLO2, Vout/Vout-bar = VOUT1/VOUT2",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [
+   "Vdd is drawn as three separate terminals (not a connectivity mismatch)"
+  ],
+  "checker": "ok"
+ },
+ "ag_374": {
+  "verdict": "accept",
+  "reason": "Same delta-VBE cell: two diode-connected BJTs (area A and nA) fed from VDD, with R in the second branch; the two ideal current sources are resistors in the netlist.",
+  "same": "partial: the figure's two ideal current sources 'I' are netlist resistors R0 (VDD-VOUT1) and R3 (VDD-VOUT2)",
+  "names": "partial: figure Q1/Q2 = netlist Q0/Q1, R = R2, the two I sources = R0 (left) and R3 (right), VO1/VO2 = VOUT1/VOUT2",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [
+   "the ideal current sources 'I' are resistors R0/R3 in the netlist",
+   "the two branches are drawn as translated copies, not mirror images, so no symmetry pair is recorded"
+  ],
+  "checker": "ok"
+ },
+ "ag_786": {
+  "verdict": "accept",
+  "reason": "Same chopper/commutating-switch integrator: the 4-switch column with an X crossing, two CI feedback capacitors and a fully differential op-amp drawn as a triangle that absorbs the netlist's Q0-Q3 and R0/R1.",
+  "same": "partial: the switch network and capacitors match exactly; the op-amp triangle is realised in the netlist as two NPN pairs with resistor loads (VDD/IB1/IB2 ports hidden)",
+  "names": "no: Qp1 = M1, Qn2 = M2, Qp2 = M3, Qn1 = M4, top CI = C0, bottom CI = C1, vpi = VIN2, vni = VIN1, VC1 = VCONT1, VC2 = VCONT2, vno = VOUT1, vpo = VOUT2",
+  "abstractions": [
+   "opamp triangle (Q0, Q1, Q2, Q3, R0, R1)"
+  ],
+  "mismatches": [
+   "op-amp supply/bias ports VDD, IB1 and IB2 are hidden in the triangle; VSS (switch bulks only) is not drawn",
+   "the switches are labelled Qp/Qn but are all nmos4 in the netlist"
+  ],
+  "checker": "ok"
+ },
+ "ag_801": {
+  "verdict": "reject",
+  "reason": "Broken source netlist: the op-amp inverting input is merged with VOUT1 and C4 is shorted (both terminals on VOUT1) - not the drawn circuit",
+  "same": "partial: devices correspond, two figure nodes merged in the netlist",
+  "names": "partial",
+  "abstractions": [
+   "opamp triangle (M0-M9)"
+  ],
+  "mismatches": [
+   "op-amp '-' input merged with VOUT1",
+   "C4 shorted (VOUT1-VOUT1)"
+  ],
+  "checker": "ok (annotation written but the pair is rejected)"
+ },
+ "i2n_051": {
+  "verdict": "accept",
+  "reason": "Same two-stage folded-cascode class-AB amplifier: all 23 MOS, 4 resistors and 4 current sources match one-to-one by connectivity",
+  "same": "yes",
+  "names": "partial: the net labels match, but repeated drawn labels are split in the netlist ('Vbp' on Mp1 = Vbp_1, 'Vbp' on Mp11 = Vbp; 'Vbn' on Mn9 = Vbn_1). Device names are auto-generated and differ (Mp1=M13, Mp13=M1, drawn R1=R4, R2=R1, R4=R2, Ib1=I3, Ib2=I4, Ib3=I2, Ib4=I1)",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [
+   "the figure names every supply VDD; the netlist splits them into VDD_x (main top rail) and VDD (the two short bars above Ib3/Ib4)",
+   "the second 'Vbp' and 'Vbn' labels are the separate netlist ports Vbp_1/Vbn_1",
+   "the output pin 'Vout' is the internal net net1, not a netlist port",
+   "the texts 'I11' and 'I9' are branch-current annotations, not devices"
+  ],
+  "checker": "ok"
+ },
+ "ag_328": {
+  "verdict": "accept",
+  "reason": "Same circuit (PMOS input pair with NMOS loads, then a mirrored second stage with X/Y cross-coupling and two CL caps); all 14 devices map by topology",
+  "same": "yes",
+  "names": "no: book labels differ (drawn M9=M8, M10=M9, M11=M12, M12=M13, M7=M10, M2=M11, M4=M7, M8=M6, M1=M4, M6=M1, M5=M5, M3=M3, left CL=C2, right CL=C0)",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [
+   "the figure's I_SS current source (VDD to tail) is the port IB1 on the tail node",
+   "the 'Vb' terminal is the internal net VB1, not a netlist port",
+   "the bracket marks beside Vin1/Vin2 are page artifacts"
+  ],
+  "checker": "ok"
+ },
+ "ag_1045": {
+  "verdict": "accept",
+  "reason": "Same CMOS comparator (input stage, flip-flops, S-R latch drawn at transistor level); all 21 MOS map by topology",
+  "same": "yes",
+  "names": "no: book labels differ (M13=M0, M3=M1, M1=M8, M2=M9, M10=M2, M6=M3, M7=M4, M11=M5, M8=M10, M9=M11, M12=M16, M4=M17, M5=M18); the latch devices are unnamed in the figure and were mapped by connectivity; nodes a=net51, b=net26, c=net21, d=net33, Q=LOGICQ1, Q-bar=LOGICQ2",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [
+   "the figure's IB current sink is the port IB1 on the M13 diode node",
+   "the S-R latch is drawn at transistor level without device names"
+  ],
+  "checker": "ok"
+ },
+ "ag_1156": {
+  "verdict": "accept",
+  "reason": "Same cross-coupled NMOS LC VCO with PMOS tail mirror, varactors, open-drain buffers and bias-T/analyzer loads; all 16 devices drawn",
+  "same": "yes",
+  "names": "no: drawn M5=M0, unlabelled bias diode=M1, M3=M4, M4=M5, M1=M2, M2=M3, L1=L0, L2=L1, D1=C0, D2=C1; the bias-T and analyzer elements are unnamed (L2/C2/R0 left, L3/C3/R1 right). Left/right follows the Cadence redraw because the core is symmetric",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [
+   "the varactor diodes D1/D2 are capacitors C0/C1 in the netlist",
+   "the I_BIAS ideal current sink is the port IB1",
+   "supplies are drawn as values '3.3' (=VDD) and '2.7' (=VB1)",
+   "the bias-T and 50-ohm analyzer are drawn as external test boxes but are netlist devices"
+  ],
+  "checker": "ok"
+ },
+ "ag_519": {
+  "verdict": "accept",
+  "reason": "Same single-balanced mixer (M1 RF device, M2/M3 LO pair, L1/L2 loads)",
+  "same": "yes",
+  "names": "no: drawn M1=M0, M2=M5, M3=M4, L1=L0, L2=L2; which side is VLO1/VIF1 follows the Cadence redraw (the pair is symmetric)",
+  "abstractions": [
+   "LNA triangle (not a netlist device)"
+  ],
+  "mismatches": [
+   "the antenna '1.8 GHz' and the LNA block are not in the netlist; the netlist starts at the M1 gate (port VRF1)",
+   "VIF and VLO are each drawn as a differential pair of circles with one shared label; the netlist has VIF1/VIF2 and VLO1/VLO2"
+  ],
+  "checker": "ok"
+ },
+ "ag_114": {
+  "verdict": "accept",
+  "reason": "Same low-voltage cascode current mirror with an Rb bias generator; the connectivity matches, with one element kind replaced",
+  "same": "partial: the figure's ideal current source I1 (VDD to top of Rb) is the resistor R1 in the netlist; everything else is identical",
+  "names": "no: drawn M0=M2, M1=M1, M6=M4, M5=M0, Rb=R0, I1=R1; nodes Vb=net07, A=net016, X=IOUT1",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [
+   "the figure's current source I1 is the resistor R1 (VDD-net09) in the netlist"
+  ],
+  "checker": "ok"
+ },
+ "ag_773": {
+  "verdict": "accept",
+  "reason": "Same four-transistor stack (NMOS Q1b, PMOS Q1a, NMOS Q2a, PMOS Q2b); polarity and connectivity match",
+  "same": "yes",
+  "names": "no: Q1b=M0, Q1a=M2, Q2a=M1, Q2b=M3; VC1=VCONT1, VC2=VCONT2, vin=VIN1, the unlabelled output circle=VOUT1",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [
+   "VGS-eq/+-/i1/i2 texts and arrows are annotations",
+   "supplies are drawn as arrows, with VSS='-VDD' and VC2='-VC1' not encoded in the netlist"
+  ],
+  "checker": "ok"
+ },
+ "ag_1061": {
+  "verdict": "accept",
+  "reason": "Same stacked-PMOS comparator (clock PMOS, 2+3+3 parallel input stack, 3-device reference stack, cross-coupled latch, 4 dummy devices with 4 inverters); the devices and nets match, but the inverter direction does not",
+  "same": "partial: the inverters are drawn with their input on the stack node and their output on the dummy device's shorted D/S, but the netlist INVERTER instances have A = dummy node and Q = stack node (reversed direction)",
+  "names": "partial: only the latch is named (drawn M1=M9, M2=M10, M3=M19, M4=M15); the others were mapped by connectivity",
+  "abstractions": [
+   "inverter gates (XI0-XI3, as abstract_symbols)"
+  ],
+  "mismatches": [
+   "the inverter input/output orientation is reversed relative to the netlist (XI0: A=net032, Q=net8 in the netlist; the drawing drives the dummy from the stack node)",
+   "dotted lines in the drawing denote a variable number of parallel devices and stages"
+  ],
+  "checker": "ok"
+ },
+ "ag_648": {
+  "verdict": "reject",
+  "reason": "broken source netlist: the five diode straps of the PMOS loads are missing (floating gate nets) and one stage-5 gate is wired to the wrong node",
+  "same": "partial",
+  "names": "no",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [
+   "load gates floating",
+   "stage-5 gate miswired"
+  ],
+  "checker": "ok (annotation written but the pair is rejected)"
+ },
+ "ag_814": {
+  "verdict": "accept",
+  "reason": "Current-steering DAC: regulated reference (op-amp, Q4, Vbias cascode, Rref) plus two steering cells and a 50 Ohm load; the op-amp triangle stands for the netlist's 10-transistor folded-cascode op-amp M0-M9.",
+  "same": "yes",
+  "names": "partial: Q1-Q4 = M13, M14, M12, M10; Rref = R0; 50 Ohm = R1; M11/M15/M16/M17 mapped by topology",
+  "abstractions": [
+   "opamp triangle (M0-M9)"
+  ],
+  "mismatches": [
+   "op-amp internal ports VB1, VB2, VB3, IB1 are hidden in the triangle",
+   "all three 'Vbias' pins are distinct ports VB4/VB5/VB6",
+   "d1/d2 = VCLK1/VCLK2",
+   "dashes at the right show further cells not in the netlist",
+   "VDD is 3 separate arrows, VSS is 4 separate grounds"
+  ],
+  "checker": "ok"
+ },
+ "ag_1062": {
+  "verdict": "reject",
+  "reason": "the netlist is a simplified variant: four drawn capacitors are missing and the preamp outputs are merged with the latch outputs",
+  "same": "partial",
+  "names": "no",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [
+   "4 caps missing",
+   "Di+/Di- merged with OUT+/OUT-",
+   "M3b source differs"
+  ],
+  "checker": "ok (annotation written but the pair is rejected)"
+ },
+ "ag_1141": {
+  "verdict": "accept",
+  "reason": "Differential Colpitts oscillator: T1/T2 with Lc, Lb, chokes, Cdeg and two bias resistors; all 12 elements map 1:1 and the drawing is mirror-symmetric.",
+  "same": "yes",
+  "names": "partial: T1=Q0, T2=Q1, Lc=L0, Lb=L2, choke=L4, Cdeg=C0; right twins L1/L3/L5/C1; resistors R0 (top), R1 (bottom)",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [
+   "'Cin' with arrows is an annotation, not a component",
+   "the R0 tee and R1 bar are unlabeled bias bars that the netlist ties to VDD",
+   "the BJT substrate (node 0) is not drawn"
+  ],
+  "checker": "ok"
+ },
+ "ag_731": {
+  "verdict": "reject",
+  "reason": "broken source netlist: the bandgap BJTs are NPN with base = emitter = VSS (reverse-biased junctions), the figure draws diode-connected PNPs",
+  "same": "partial",
+  "names": "no",
+  "abstractions": [
+   "opamp triangle"
+  ],
+  "mismatches": [
+   "Q1/Q2 kind and connection differ"
+  ],
+  "checker": "ok (annotation written but the pair is rejected)"
+ },
+ "ag_867": {
+  "verdict": "accept",
+  "reason": "Self-biased PTAT reference: PMOS mirror, NMOS mirror and two grounded-base PNPs (1x/10x); all 6 devices map 1:1 with no connectivity mismatch.",
+  "same": "yes",
+  "names": "partial: book M3=M1, M4=M0, M1=M5, M2=M3, Q2=Q0; only Q1 keeps its name",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [
+   "the supply is labelled '+3V' (netlist VDD)",
+   "W/L, area ratios and the I_BIAS arrow are annotations only"
+  ],
+  "checker": "ok"
+ },
+ "ag_776": {
+  "verdict": "accept",
+  "reason": "Cross-coupled quad with level shifters (Q1-Q8) matches all 8 NMOS; the ISS tail source is the port IB1 at node Vx.",
+  "same": "yes",
+  "names": "no: book Q1..Q8 vs netlist M0..M7 (Q5=M0, Q1=M1, Q3=M2, Q7=M3, Q6=M4, Q8=M5, Q2=M6, Q4=M7)",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [
+   "the ideal current source ISS is the port IB1 (Vx)",
+   "'VSS + VB' pin = VB1",
+   "i1/i2 = IOUT1/IOUT2",
+   "'+ VB -' marks are annotations"
+  ],
+  "checker": "ok"
+ },
+ "i2n_105": {
+  "verdict": "accept",
+  "reason": "Gain-boosted folded-cascode amplifier: PMOS input pair + tail, folded cascode columns, and the A_P/A_N boost amplifiers (OPAMP_FD instances X2/X1 annotated as subckt devices); all 13 instances map by topology.",
+  "same": "yes",
+  "names": "partial: device names are auto-generated; A_P=X2, A_N=X1; net names (Vin+/-, V1, V2, Vout+/-, VCMFB) match",
+  "abstractions": [
+   "opamp triangles (A_P=X2, A_N=X1, black-box subckt instances)"
+  ],
+  "mismatches": [
+   "node labels A/B (net1/net2) are drawing annotations",
+   "bulks are not drawn (the converter set bulk=source)",
+   "ground 0 is two separate down-arrows"
+  ],
+  "checker": "ok"
+ },
+ "ag_306": {
+  "verdict": "accept",
+  "reason": "Razavi fully differential telescopic-cascode core with output CM sensing: source followers book M7/M8 and an R1/R2 divider to Vout,CM. All 12 devices match the netlist by topology.",
+  "same": "yes",
+  "names": "no: the book labels only M3-M8 and R1/R2, and the top PMOS pairs are unlabeled. Mapping from topology and reference_alt: book M7->M2, M8->M0, M3->M4, M4->M5, M5->M1, M6->M3, R1->R0, R2->R1, top PMOS->M8/M9, PMOS cascodes->M6/M7",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [
+   "the figure's ideal current sources I1/I2 are the ports IB1/IB2",
+   "bias gates VB1-VB4 are drawn as unlabeled open stubs",
+   "MOS bulks not drawn",
+   "the core pairs are drawn as translated copies, not mirrored; only M2/M0 are listed as a mirror pair"
+  ],
+  "checker": "ok"
+ },
+ "ag_833": {
+  "verdict": "accept",
+  "reason": "BJT differential pair with RC loads, RL between the collectors, RE between the emitters and IEE tails. Connectivity is identical. The two IEE tails are resistors in the netlist.",
+  "same": "partial: the same topology, but the figure's two IEE ideal current sources are resistors R4/R5 (emitter node to VSS) in the netlist",
+  "names": "no: book Q1/Q2, RC, RL, RE, IEE. Mapping follows reference_alt: left Q1->Q0 (VIN1), right Q2->Q1, left RC->R0, right RC->R2, RL->R1, RE->R3, IEE->R4/R5. Output names are crossed: the book's vo1 is netlist VOUT2",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [
+   "the figure's IEE current sources are netlist resistors R4/R5",
+   "the book's vo1/vo2 are netlist VOUT2/VOUT1 (vi1 = VIN1)",
+   "each port is drawn as a terminal pair with a ground reference (4 ground symbols, not netlist elements)",
+   "+VCC/-VEE are VDD/VSS",
+   "BJT substrate (node 0) not drawn"
+  ],
+  "checker": "ok"
+ },
+ "ag_1071": {
+  "verdict": "accept",
+  "reason": "Two-stage dynamic comparator: a clocked PMOS preamp (First Stage) and a latch (Second Stage). All 13 transistors match by topology.",
+  "same": "yes",
+  "names": "partial: devices are unlabeled; net labels map Vin+=VIN1, Vin-=VIN2, Vf-=net30, Vf+=net17, Vo-=VOUT2, Vo+=VOUT1, Clk=VCLK1",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [
+   "Clk reaches the M3/M4 reset gates only as a text label, not wired to the M0 Clk pin (VCLK1 is split by labels)",
+   "Vdd and ground are drawn as two separate symbols each (one per stage)",
+   "MOS bulks not drawn"
+  ],
+  "checker": "ok"
+ },
+ "ag_1108": {
+  "verdict": "accept",
+  "reason": "Differential 3-stack PA: RC feedback, cross-coupled neutralization caps, and gate bias R/C networks on both sides. All 26 devices map one to one.",
+  "same": "yes",
+  "names": "no: the book labels MP1-MP3 (left stack only), Cp,neu/Cneu,P, RF/CF, Rg/Cg, RCS,P. Mapping by topology: left stack M0/M2/M4, right M1/M3/M5, top caps C10/C11, middle caps C6/C7, bottom caps C4/C5, RF/CF R6/C8 (left) and R7/C9 (right), left bias R3/C1/R2/C0/R0, right bias R5/C2/R4/C3/R1",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [
+   "the bias ports VB1/VB2/VB3 are each drawn as two separate Vg,k pins (left and right), joined only by name",
+   "Vd,1-3 labels name the right-column nodes (net21, net22, VOUT2)",
+   "the 'MP' labels suggest PMOS but the symbols and netlist are NMOS",
+   "MOS bulks not drawn"
+  ],
+  "checker": "ok"
+ },
+ "ag_652": {
+  "verdict": "accept",
+  "reason": "LTspice LDO: error amp, bias mirror, second stage with Miller C1, pass PMOS, R1/R2 divider and Cext/Rext load. All 14 devices match by topology.",
+  "same": "yes",
+  "names": "no: book M1-M9, C1, R1, R2, Cext, Rext. Mapping: M1->M6, M2->M5, M3->M7, M4->M4, M5->M3, M6->M0, M7->M1, M8->M8, M9->M2, C1->C2, R1->R0, R2->R1, Cext->C0, Rext->R2",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [
+   "the figure's I1 (20u) current source is the port IB1",
+   "the figure's Vref (1.2 V) source is the port VB1",
+   "4-terminal MOS with explicit bulk ties (these agree with the netlist)",
+   "W/L and R/C values are printed in the drawing but absent from the netlist",
+   "Vreg = VOUT1"
+  ],
+  "checker": "ok"
+ },
+ "ag_106": {
+  "verdict": "accept",
+  "reason": "Razavi current mirror: MREF, two parallel W0 devices (2IREF) and two series W0 devices (IREF/2). The connectivity matches, except that the reference current source is a resistor in the netlist.",
+  "same": "partial: the figure's IREF ideal current source (VDD to the MREF drain) is resistor R0 (VDD-net07) in the netlist",
+  "names": "no: book MREF/W0 labels. Mapping: MREF->M2, parallel pair->M1 (left)/M3 (right) (interchangeable), series top->M4, bottom->M5",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [
+   "the figure's IREF current source is netlist resistor R0",
+   "outputs are drawn as current arrows '2IREF'/'IREF/2' = ports IOUT1/IOUT2",
+   "MOS bulks not drawn"
+  ],
+  "checker": "ok"
+ },
+ "ag_803": {
+  "verdict": "accept",
+  "reason": "SC stage with two sampling paths (C1/C2 and C1'/C2'), 11 clocked switches and an op-amp drawn as a triangle. All 15 drawn devices map one to one. The netlist differs in two places: C4 is not drawn, and the bottom-path grounds are a floating net.",
+  "same": "partial: the same switches and caps, but netlist C4 (net84-net92, summing node to op-amp output) is not drawn, and the ground symbols under the three bottom phi1 switches (M15/M17/M19) are a separate floating net net05 in the netlist, not VSS",
+  "names": "partial: caps are labelled C1, C1', C2, C2' (= netlist C2, C0, C1, C3) and switches only by phase (phi1 = VCLK1, phi2 = VCLK2); switch names were mapped by topology",
+  "abstractions": [
+   "opamp triangle (M0-M9 folded cascode; C4 listed inside it)"
+  ],
+  "mismatches": [
+   "op-amp drawn as a triangle (M0-M9) with hidden ports VDD/VB1/VB2/VB3/IB1",
+   "C4 (net84-net92) not drawn",
+   "the bottom-path ground symbols are netlist net05, not VSS",
+   "VCLK1/VCLK2 drawn only as phi1/phi2 gate text labels",
+   "switch bulks not drawn"
+  ],
+  "checker": "ok"
+ },
+ "i2n_092": {
+  "verdict": "accept",
+  "reason": "Gain-boosted telescopic OTA with fully differential boosters AP (X2) and AN (X1). All 9 MOS and both OPAMP_FD blocks match by topology.",
+  "same": "yes",
+  "names": "partial: net names match (Vin+/-, Vout+/-, VCMFB, VDD); device names are auto-generated (netlist M1-M9 vs figure M0-M8). Mapping: M7->M4, M8->M3, M5->M1, M6->M2, M3->M9, M4->M8, M1->M7, M2->M6, M0->M5, AP->X2, AN->X1",
+  "abstractions": [
+   "opamp triangles (fully differential AP/AN, black-box OPAMP_FD X2/X1)"
+  ],
+  "mismatches": [
+   "the figure's bias label V1 is the undriven internal net net22 (not a port)",
+   "OPAMP_FD is an undefined black box, so its pin order and polarity marks cannot be verified",
+   "MOS bulks not drawn"
+  ],
+  "checker": "ok"
+ },
+ "i2n_049": {
+  "verdict": "accept",
+  "reason": "Same 12-device circuit: an enable-gated (ENB) PMOS-input OTA with two NMOS mirrors, a PMOS mirror, and a PMOS common-source output with RL. Every connection matches; IB = I1 and RL = R1 are netlist devices.",
+  "same": "yes",
+  "names": "partial: device names are auto-generated in the netlist and mapped by topology (drawn M1/M2/M3/M4/M5/M6 = netlist M4/M3/M1/M2/M6/M5; the ENB switch and the VN/VP input pair are unnamed = M8/M10/M9). Net labels match up to case (VN/VP/ENB vs vn/vp/enb).",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [],
+  "checker": "ok"
+ },
+ "ag_688": {
+  "verdict": "accept",
+  "reason": "Same RC network: R1||C1 from Vin to Vout, and R2||C2 from Vout to ground.",
+  "same": "yes",
+  "names": "partial: R1 and C1 match; figure R2/C2 = netlist R0/C0",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [
+   "VSS is drawn only as two unlabeled ground symbols"
+  ],
+  "checker": "ok"
+ },
+ "ag_1154": {
+  "verdict": "accept",
+  "reason": "Same four-stage dual-delay-path differential ring. Part (a) draws one 8-MOS four-input delay cell. Part (b) draws the ring as four trapezoid blocks. I traced the thick main ring (straight between stages, crossed return DC4->DC1) and the thin skip paths (stage i fed from stage i-2); both match the flat 32-MOS netlist. The annotation records 4 abstract 'block' symbols DC1-DC4, each holding its 8 transistors. The cell-(a) transistor positions and the per-stage name mapping are in a cell_view field.",
+  "same": "yes (hierarchical drawing of the flat netlist)",
+  "names": "no: book labels (Vin1+/Vin2-, Vcont, Vout-) vs netlist M0-M31; mapped by topology per stage (DC1 = VCONT1 stage M0-M7, ... DC4 = VCONT4 stage M24-M31). Within a cell, which side is Vout- is a convention, noted in confidence_notes.",
+  "abstractions": [
+   "delay-cell blocks (trapezoids) in part (b)",
+   "one generic transistor-level cell in part (a)"
+  ],
+  "mismatches": [
+   "the figure shows one generic 'Vcont' pin, but the netlist has four separate ports VCONT1-VCONT4",
+   "VOUT1/VOUT2 are unlabeled; VDD/VSS appear only as tee/ground symbols in part (a)"
+  ],
+  "checker": "ok"
+ },
+ "ag_472": {
+  "verdict": "accept",
+  "reason": "Same cascode LNA: input M1 with the source fed through RS and LB, cascode M2 with its gate at VDD, bias from a diode-connected MB with CB, and an L1||C1||R1 tank load.",
+  "same": "yes",
+  "names": "partial: M2 and R1 match; figure M1/MB/L1/C1/CB/RS/LB = netlist M0/M1/L0/C0/C1/R0/L1",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [
+   "the figure's IREF source (VDD->IB1) is the port IB1",
+   "the figure's Vin source is the port VIN1",
+   "VSS is shown as four separate ground symbols"
+  ],
+  "checker": "ok"
+ },
+ "ag_855": {
+  "verdict": "accept",
+  "reason": "Same VBE-referenced self-biased current source with a diode-string start-up: all 14 devices and their connections match.",
+  "same": "yes",
+  "names": "no: book labels T1-T6, D1-D5, Rs/Rx/R vs netlist (T1=Q5, T2=Q3, T3=Q4, T4=Q1, T5=Q0, T6=Q2, D1=D4, D2-D5=D0-D3, Rs=R2, Rx=R1, R=R0)",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [
+   "VCC = VDD; I_BIAS1/I_BIAS2 are the open collector stubs IB1/IB2",
+   "BJT substrate (node 0) not drawn"
+  ],
+  "checker": "ok"
+ },
+ "ag_617": {
+  "verdict": "accept",
+  "reason": "Same emitter-degenerated BJT differential pair with R1/R2 loads, drawn as a PSpice test bench.",
+  "same": "partial: the tail element is drawn as an ideal 100uA current source I1, but the netlist has resistor R4 between the same nodes (net1 -> VSS)",
+  "names": "partial: R1/R2 match; figure Q1/Q2/R3/R4/I1 = netlist Q0/Q1/R0/R3/R4",
+  "abstractions": [
+   "none"
+  ],
+  "mismatches": [
+   "the figure's tail current source I1 is netlist resistor R4",
+   "test sources Vin/Vbias/Vcc are the ports VIN1/VIN2 and the free net VDD (not a netlist port)",
+   "the 'SUB' terminal stands for the BJT substrate node 0"
+  ],
+  "checker": "ok"
+ },
+ "ag_799": {
+  "verdict": "accept",
+  "reason": "Same switched-capacitor gain stage: KC1, C1, the KC2 switch bridge and the switched C2 branch around an op-amp. All capacitors and all switch drain/source connections match. The op-amp triangle stands for the netlist's 10-transistor folded-cascode OTA (recorded as abstract opamp OA1 holding M0-M9).",
+  "same": "partial: same devices and drain/source wiring, but the clock phases are swapped on four switches",
+  "names": "partial: figure KC1/C1/KC2/C2 = netlist C0/C4/C2/C1; the switches are unnamed (mapped by node); phi1/phi2 = VCLK1/VCLK2",
+  "abstractions": [
+   "opamp triangle"
+  ],
+  "mismatches": [
+   "the figure labels all series switches phi1 and all shunt switches phi2, but the netlist has M17 (node B -> - input) and M18 (node C -> vout) on VCLK2, and M13/M15 (shunts) on VCLK1; only M16/M12 match",
+   "bias/supply ports VDD, VB1, VB2, VB3, IB1 are hidden inside the op-amp symbol"
+  ],
+  "checker": "ok"
+ },
+ "ag_1068": {
+  "verdict": "reject",
+  "reason": "The figure draws an XOR pull-down (series wires crossed in every bit cell); the netlist wires each top NMOS straight to the device gated by its own inverse - not the drawn circuit (likely a source-netlist error).",
+  "same": "no: series wiring differs in all four cells",
+  "names": "no",
+  "abstractions": [
+   "inverter gates"
+  ],
+  "mismatches": [
+   "8 series nodes wired straight in the netlist but crossed in the figure"
+  ],
+  "checker": "ok (annotation written but the pair is rejected)"
+ },
+ "ag_1066": {
+  "verdict": "accept",
+  "reason": "Palmisano-Palumbo fully differential current comparator (uncompensated core plus a sample-and-hold compensation loop); all 18 MOS, 2 capacitors and 2 transmission gates map one-to-one by topology (reference_alt confirms).",
+  "same": "yes (ideal current sources and input-current arrows are ports; the figure's separate ground at node A and under CH1/CH2 is VSS in the netlist)",
+  "names": "no: paper labels mapped by topology (M8B=M0, M8A=M1, ..., CH1=C0, CH2=C1, SA1=XI2, SA2=XI3); the figure's IB1/IB2 captions are swapped relative to the netlist nets",
+  "abstractions": [
+   "TRANSMISSION_GATE instances XI2/XI3 drawn as plain switches SA1/SA2, clock controls VCLK1/VCLK2 not drawn",
+   "ideal current sources IB1/IB2/IB3 and input-current arrows ii1/ii2 stand for the netlist ports",
+   "bulk terminals not drawn"
+  ],
+  "mismatches": [
+   "figure has a separate analog ground (node A, CH1/CH2 grounds) which the netlist ties to VSS",
+   "figure caption 'IB2' feeds netlist net IB1 and caption 'IB1' loads netlist net IB2"
+  ],
+  "checker": "ok"
+ },
+ "ag_1075": {
+  "verdict": "accept",
+  "reason": "All 19 transistors drawn at transistor level and every drawn connection matches (dual-inverter amplifier M11-M18, PMOS-input StrongARM latch M10, M0-M9); the self-regulated CMFB is a box in the figure and absent from the netlist (VCM1 is the box's output terminal, undriven in the netlist).",
+  "same": "yes (block diagram above repeats the circuit; the CMFB box is an external element)",
+  "names": "partial: DIA M1-M8 = netlist M11/M14/M15/M18 and M12/M13/M16/M17; latch mapped by topology; Vin,p/n=VIN1/2, Vout,p/n=VOUT3/4, Dout,p/n=VOUT1/2, CKlatch=VCLK1, Vcmfb=VCM1",
+  "abstractions": [
+   "top block diagram (pre-amplifier and latch triangles)",
+   "self-regulated CMFB drawn as a box (not in the netlist)"
+  ],
+  "mismatches": [
+   "CMFB block missing from the netlist: VCM1 is undriven and only connects gates of M12/M13/M16/M17",
+   "Vcm,ref is not in the netlist",
+   "M2/M3 bulks are tied to net81 (tail node), not visible in the drawing"
+  ],
+  "checker": "ok"
+ },
+ "ag_791": {
+  "verdict": "accept",
+  "reason": "Three-input switched-capacitor integrator: C1 (=C0) direct, two 4-switch branches, CA (=C4) feedback, op-amp triangle for the 10-transistor OTA (M0-M9); all devices and drain/source/plate connections match.",
+  "same": "yes, except the clock phases of two switches in the V3 branch",
+  "names": "no: C1=C0, C2=C3, C3=C2, CA=C4; switches mapped by topology; V1/V2/V3(z)=VIN1/2/3, Vo(z)=VOUT1, phi1/phi2=VCLK1/VCLK2",
+  "abstractions": [
+   "op-amp triangle for M0-M9 (abstract symbol OA1); hidden ports VDD, VB1, VB2, VB3, IB1",
+   "clocks drawn as phase text labels only"
+  ],
+  "mismatches": [
+   "V3 branch clock phases swapped on two switches (M13, M21)"
+  ],
+  "checker": "ok"
+ },
+ "ag_629": {
+  "verdict": "reject",
+  "reason": "broken source netlist: the In- device (M13, gate VIN2) has its drain on IB1 (the bias diode net) instead of the folding node net085 - the folded-cascode op-amp cannot work as drawn",
+  "same": "no",
+  "names": "no",
+  "abstractions": [],
+  "mismatches": [
+   "M13 drain on IB1 instead of net085"
+  ],
+  "checker": "no annotation (rejected)"
+ },
+ "ag_1063": {
+  "verdict": "accept",
+  "reason": "Same comparator: charge pump (4 switches + Ccal) driving an auxiliary NMOS pair whose drains join the main pair at the bottom nodes of a StrongARM latch with 4 precharge PMOS; all 19 devices map by topology; differences limited to clock phases and parasitics.",
+  "same": "yes",
+  "names": "no (ports Vcp=VIN1, Vcn=VIN2, Vcm=VCM1, CLKc2=VCLK3, CLKs-bar=VCLK1, CLKs.Dcal=VCLK2)",
+  "abstractions": [
+   "the four charge-pump MOS switches drawn as ideal switch symbols with clock text"
+  ],
+  "mismatches": [
+   "two parasitic Cp capacitors drawn but not in the netlist",
+   "the top and bottom CLKs-bar switches are PMOS M10 / NMOS M17 on one net VCLK1",
+   "CLKs.Dcal and its complement merged into VCLK2",
+   "calibration node net13 not named in the figure"
+  ],
+  "checker": "ok"
+ },
+ "i2n_123": {
+  "verdict": "accept",
+  "reason": "Same clocked latch comparator: VREG/VREF NMOS pair with clocked tail, cross-coupled latch, clocked top row, horizontal FCLK device bridging the pair drains; connectivity and polarities match.",
+  "same": "yes",
+  "names": "partial (auto-generated device names mapped by topology; VREG, VREF, COMP match)",
+  "abstractions": [],
+  "mismatches": [
+   "the four 'FCLK' pins are four separate netlist ports FCLK_1..FCLK_4",
+   "mirror-placed halves are electrically asymmetric (as in the netlist)"
+  ],
+  "checker": "ok"
+ },
+ "i2n_108": {
+  "verdict": "reject",
+  "reason": "broken source netlist: the gate of the figure's M4 (netlist M1) is on net22, which only reaches the body of netlist M2 (floating gate where the figure connects the VC line); M2's body is on net22 instead of VCC",
+  "same": "no",
+  "names": "partial",
+  "abstractions": [
+   "op-amp triangle",
+   "start-up block (not in the netlist)"
+  ],
+  "mismatches": [
+   "netlist M1 gate floating",
+   "netlist M2 body on net22"
+  ],
+  "checker": "no annotation (rejected)"
+ },
+ "ag_649": {
+  "verdict": "reject",
+  "reason": "broken source netlist: the PMOS bias node (diode stack drain, follower drain, gates of the current sources) is merged into VDD - every PMOS current source is off and a stack is shorted; the drawn C1 is missing",
+  "same": "no",
+  "names": "no",
+  "abstractions": [],
+  "mismatches": [
+   "PMOS bias node merged into VDD",
+   "C1 missing"
+  ],
+  "checker": "no annotation (rejected)"
+ },
+ "i2n_114": {
+  "verdict": "accept",
+  "reason": "Current-mode (Banba-type) bandgap: three PMOS share the op-amp output gate, diode BJTs, R1/R2 to ground, R3 output resistor; op-amp polarity matches the golden JSON.",
+  "same": "yes",
+  "names": "partial: auto names mapped by topology (drawn M1 = M2, M2 = M1, M3 = M3, Q0 = Q1, Q1 = Q2, R0 = R2, R1 = R3, R2 = R1, R3 = R4, op-amp = X1; V_A = net1, V_B = net3, V_REF = vref)",
+  "abstractions": [
+   "OPAMP_SE black box X1 drawn as an op-amp triangle (abstract symbol opamp_X1)"
+  ],
+  "mismatches": [
+   "current arrows and emitter-ratio texts are annotations",
+   "MOS bodies not drawn",
+   "VDD shown only as a tee symbol with text"
+  ],
+  "checker": "ok"
+ },
+ "ag_986": {
+  "verdict": "accept",
+  "reason": "Allen-Holberg enhanced-gain folded-cascode op amp: all 35 transistors traced terminal by terminal; bias nodes, input-pair drains, folding/cascode nodes and the three gain-boosting amplifiers match.",
+  "same": "yes",
+  "names": "no: the book restarts numbering per block; mapped by topology and cross-checked with the Cadence redraw; VPB1=VB1, VPB2=VB2, VNB2=VB3, VNB1=VB4, vIN +/- = VIN1/VIN2, vOUT=VOUT1",
+  "abstractions": [],
+  "mismatches": [
+   "bias and input names differ from the netlist",
+   "MOS bulks not drawn",
+   "the lower amplifiers' input devices are drawn with an NMOS-style arrow (PMOS by the netlist and the surrounding devices)",
+   "in the right lower amplifier the book's M3/M6 roles are swapped relative to the left copy (mapped by wiring)"
+  ],
+  "checker": "ok"
+ },
+ "ag_903": {
+  "verdict": "reject",
+  "reason": "spare (not needed: ag_986 accepted); also a broken source netlist: the input PNP collectors are on the cascode NPNs' collectors instead of their emitters, bypassing the folded cascode",
+  "same": "no",
+  "names": "no",
+  "abstractions": [],
+  "mismatches": [
+   "input collectors on the wrong node"
+  ],
+  "checker": "no annotation (rejected)"
+ }
+}

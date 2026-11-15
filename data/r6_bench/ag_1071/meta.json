@@ -1,0 +1,157 @@
+{
+ "pair_id": "ag_1071",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1071/1071.cir",
+   "sha256": "9221acd9eb7d5b5111f48929231c9dfc76191fddf46cf62b59b6c0a2faf66a07"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1071/Port1071.txt",
+   "sha256": "8921c41d9bc028a1405bb338be5ac52e57df09538e622391e50dcee9a7b1f837"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1071/Book1071.png",
+   "sha256": "f5d93d49403af82a1004f43f3130785ca03a0e60406766c07bf9f9a748ce0d09"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1071/Cadence1071.png",
+   "sha256": "b68c07203078972d4cbfb7e12c8988f22959dfa4c38eedc12aa5b0a556d5459f"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "3c04f6c89e80606204cf0b2d397535e7ec0df3e3a523933ba1e7600787769ece",
+  "top_cell": "ag_1071",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VOUT1",
+   "VOUT2",
+   "VCLK1"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "59403b1c275e6e519b1d1e150e51f24bebeefe7cc891ec28b3e65013e70bf7e7",
+   "width": 782,
+   "height": 578,
+   "scale": 1.0,
+   "bytes": 61522,
+   "source_size": [
+    782,
+    578
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "eae42f3d4645deb137241448070b8736546fbc4663765d3cadfed8e5f1cebb1b",
+   "width": 3342,
+   "height": 1427,
+   "scale": 1.0,
+   "bytes": 58145,
+   "source_size": [
+    3342,
+    1427
+   ]
+  }
+ },
+ "n_devices_flat": 13,
+ "n_devices_flat_by_kind": {
+  "mos": 13
+ },
+ "n_transistors_passives_flat": 13,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_1071 with the ports of Port1071.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "41b736db1ed061c59ebf17230cbe60f3",
+ "category": "comparator",
+ "family_id": "fam00041",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "partial",
+ "names_match_note": "partial: devices are unlabeled; net labels map Vin+=VIN1, Vin-=VIN2, Vf-=net30, Vf+=net17, Vo-=VOUT2, Vo+=VOUT1, Clk=VCLK1",
+ "drawing_mismatches": [
+  "Clk reaches the M3/M4 reset gates only as a text label, not wired to the M0 Clk pin (VCLK1 is split by labels)",
+  "Vdd and ground are drawn as two separate symbols each (one per stage)",
+  "MOS bulks not drawn"
+ ],
+ "reference_shows_same_circuit": "yes",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "J. Lu and J. Holleman, \"A Low-Power High-Precision Comparator With Time-Domain Bulk-Tuned Offset Cancellation,\" in IEEE Transactions on Circuits and Systems I: Regular Papers, vol. 60, no. 5, pp. 1158-1167, May 2013, doi: 10.1109/TCSI.2013.2239175. keywords: {Analog-digital conversion;CMOS analog integrated circuits;Noise;Time-domain analysis;Convergence;Analog-digital conversion;bulk-tuned;CMOS analog integrated circuits;comparators;noise;offset cancellation;time-domain},",
+ "subset": "test2",
+ "parse_ok_flat": true,
+ "flat_device_count": 13,
+ "flat_kinds": {
+  "nmos": 6,
+  "pmos": 7
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VIN1",
+  "VIN2",
+  "VOUT1",
+  "VOUT2",
+  "VCLK1"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VIN1": "signal",
+  "VIN2": "signal",
+  "VOUT1": "signal",
+  "VOUT2": "signal",
+  "VCLK1": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1071",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VOUT1",
+   "VOUT2",
+   "VCLK1"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 13
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_1071"
+ ],
+ "split": "test2"
+}

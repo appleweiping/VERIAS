@@ -1,0 +1,172 @@
+{
+ "pair_id": "ag_1061",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1061/1061.cir",
+   "sha256": "060b1aa3ef29674269531ea81e7fad221fbfbfd80315c1c8218168bb42408c01"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1061/Port1061.txt",
+   "sha256": "9e4234e624d1cfa85a8e5701a163b6466158e26ebfa2dfeed3551675ad0eb575"
+  },
+  {
+   "role": "subckt_definitions",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1061/1061_full.cir",
+   "sha256": "5b59085c9d9811a55f508831ced8f066b5739e54e021770e0396af5733de497b"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1061/Book1061.png",
+   "sha256": "7c080d77980e66368b6a25e316ab85dd343358d48a46da67f9e85a89f4e62c6b"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1061/Cadence1061.png",
+   "sha256": "27f6670d5f44d8ee578ea6d472ee0ee0ab359fd773d97bd4edc883d2d54f1af5"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "decf27ee3a7d22c814717d7cbc304b8008f5852d4a8757ac33567555e2940020",
+  "top_cell": "ag_1061",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VOUT1",
+   "VOUT2",
+   "VCLK1",
+   "VREF1"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "1404c3834c238ce03a6c29420db70f6ec2fc1123efa53b67b10ef8d14aa4b991",
+   "width": 1188,
+   "height": 1016,
+   "scale": 1.0,
+   "bytes": 149755,
+   "source_size": [
+    1188,
+    1016
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "92d1cca60b807a531a493b2fc422330041372e7eb4808edea93f1ae8aa99a357",
+   "width": 1655,
+   "height": 1714,
+   "scale": 1.0,
+   "bytes": 53521,
+   "source_size": [
+    1655,
+    1714
+   ]
+  }
+ },
+ "n_devices_flat": 28,
+ "n_devices_flat_by_kind": {
+  "mos": 28
+ },
+ "n_transistors_passives_flat": 28,
+ "complexity": "complex",
+ "hierarchical": true,
+ "cells": [
+  "INVERTER"
+ ],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {
+  "I3": "XI3",
+  "I2": "XI2",
+  "I1": "XI1",
+  "I0": "XI0"
+ },
+ "removed_elements": [],
+ "conversion_notes": [
+  "subckt definitions (INVERTER) taken from 1061_full.cir; top-level body from 1061.cir (identical to the top of 1061_full.cir)",
+  "top cell wrapped as .subckt ag_1061 with the ports of Port1061.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'",
+  "instance renames required by SPICE element letters: I3->XI3, I2->XI2, I1->XI1, I0->XI0"
+ ],
+ "topo_hash": "9debfa6228690ede102b98b78982c37d",
+ "category": "hierarchical",
+ "family_id": "fam00033",
+ "drawing_abstractions": [
+  "inverter gates (XI0-XI3, as abstract_symbols)"
+ ],
+ "names_match_drawing": "partial",
+ "names_match_note": "partial: only the latch is named (drawn M1=M9, M2=M10, M3=M19, M4=M15); the others were mapped by connectivity",
+ "drawing_mismatches": [
+  "the inverter input/output orientation is reversed relative to the netlist (XI0: A=net032, Q=net8 in the netlist; the drawing drives the dummy from the stack node)",
+  "dotted lines in the drawing denote a variable number of parallel devices and stages"
+ ],
+ "reference_shows_same_circuit": "partial: the inverters are drawn with their input on the stack node and their output on the dummy device's shorted D/S, but the netlist INVERTER instances have A = dummy node and Q = stack node (reversed direction)",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "D. C. Daly and A. P. Chandrakasan, \"A 6-bit, 0.2 V to 0.9 V Highly Digital Flash ADC With Comparator Redundancy,\" in IEEE Journal of Solid-State Circuits, vol. 44, no. 11, pp. 3030-3038, Nov. 2009, doi: 10.1109/JSSC.2009.2032699. keywords: {Stacking;Switches;CMOS process;Linearity;Sampling methods;Voltage;Boosting;Feedback;IIR filters;Clocks;ADC;analog-digital conversion;calibration;comparators (circuits);low-power electronics;reassignment;redundancy;ultra-low-voltage operation},",
+ "subset": "test2",
+ "parse_ok_flat": true,
+ "flat_device_count": 28,
+ "flat_kinds": {
+  "nmos": 6,
+  "pmos": 22
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VIN1",
+  "VOUT1",
+  "VOUT2",
+  "VCLK1",
+  "VREF1"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VIN1": "signal",
+  "VOUT1": "signal",
+  "VOUT2": "signal",
+  "VCLK1": "signal",
+  "VREF1": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1061",
+  "definition_count": 2,
+  "instance_count": 4,
+  "max_instance_depth": 1,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VOUT1",
+   "VOUT2",
+   "VCLK1",
+   "VREF1"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {
+   "INVERTER": 4
+  },
+  "flat_device_count": 28
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_1061"
+ ],
+ "split": "test2"
+}

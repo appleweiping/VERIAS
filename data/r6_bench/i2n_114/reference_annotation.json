@@ -1,0 +1,388 @@
+{
+ "circuit": "i2n_114",
+ "image": "reference.png",
+ "image_px": [
+  710,
+  505
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "X1",
+   "netlist_kind": "subckt",
+   "glyph": "opamp_symbol",
+   "absorbed_into": "opamp_X1",
+   "center": [
+    291,
+    163
+   ],
+   "bbox": [
+    232,
+    118,
+    350,
+    208
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "OPAMP_SE black box (pins InN InP Out) drawn as an apex-up triangle: output at the apex (292,~120) up to the PMOS gate line y~91; '+' input (left, x~264) down to V_A (net1), '-' input (right, x~320) down to V_B (net3)"
+  },
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M2",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    226.5,
+    91
+   ],
+   "bbox": [
+    188,
+    54,
+    237,
+    122
+   ],
+   "gate_side": "right",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "M1",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    356.5,
+    91
+   ],
+   "bbox": [
+    346,
+    54,
+    395,
+    122
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M3",
+   "netlist_name": "M3",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    559,
+    91
+   ],
+   "bbox": [
+    549,
+    54,
+    598,
+    122
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "Q0",
+   "netlist_name": "Q1",
+   "netlist_kind": "npn",
+   "glyph": "bjt",
+   "absorbed_into": null,
+   "center": [
+    205,
+    409
+   ],
+   "bbox": [
+    189,
+    378,
+    221,
+    441
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "note": "diode-connected: base wire y~410 runs right to x~249, up to y~352 and back left to the collector dot (191,352); emitter area 'N'"
+  },
+  {
+   "drawn_name": "Q1",
+   "netlist_name": "Q2",
+   "netlist_kind": "npn",
+   "glyph": "bjt",
+   "absorbed_into": null,
+   "center": [
+    378,
+    409
+   ],
+   "bbox": [
+    362,
+    378,
+    394,
+    441
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "note": "diode-connected: base wire y~410 runs left to x~335, up to y~352 and back right to the collector dot (393,352); emitter area '1'"
+  },
+  {
+   "drawn_name": "R0",
+   "netlist_name": "R2",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    191,
+    290.5
+   ],
+   "bbox": [
+    180,
+    266,
+    202,
+    315
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "R1",
+   "netlist_name": "R3",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    90,
+    381
+   ],
+   "bbox": [
+    78,
+    354,
+    102,
+    408
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "R2",
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    493,
+    382
+   ],
+   "bbox": [
+    481,
+    355,
+    505,
+    409
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "R3",
+   "netlist_name": "R4",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    596,
+    337
+   ],
+   "bbox": [
+    584,
+    309,
+    608,
+    365
+   ],
+   "gate_side": null,
+   "source_toward": null
+  }
+ ],
+ "abstract_symbols": [
+  {
+   "id": "opamp_X1",
+   "kind": "opamp",
+   "netlist_devices": [
+    "X1"
+   ],
+   "center": [
+    291,
+    163
+   ],
+   "note": "OPAMP_SE black box drawn as an op-amp triangle, apex up (+ = net1/V_A, - = net3/V_B, out = net2 = common PMOS gate)"
+  }
+ ],
+ "ports": [
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    292,
+    4
+   ],
+   "drawn_as": "none",
+   "label": "VDD",
+   "note": "tee supply symbol (bar y~4, stem x~292 down to the rail y~32) with the text 'VDD' to its right"
+  },
+  {
+   "net": "vref",
+   "side": "right",
+   "anchor": [
+    683,
+    221
+   ],
+   "drawn_as": "pin_stub",
+   "label": "V_REF",
+   "note": "stub y~221 from the M3/R3 node (596,221) to an open-circle terminal at the right edge; text 'V_REF' below it at ~(671,253)"
+  },
+  {
+   "net": "net1",
+   "side": "interior",
+   "anchor": [
+    155,
+    212
+   ],
+   "drawn_as": "text_label",
+   "label": "V_A",
+   "note": "node name written above-left of the V_A dot (191,236); net1 is not a netlist port"
+  },
+  {
+   "net": "net3",
+   "side": "interior",
+   "anchor": [
+    435,
+    216
+   ],
+   "drawn_as": "text_label",
+   "label": "V_B",
+   "note": "node name written above-right of the V_B dot (393,236); net3 is not a netlist port"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "drawn_as": "tee_with_text",
+   "positions": [
+    [
+     292,
+     4
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "0",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     292,
+     488
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD",
+   "style": "wire",
+   "note": "one top rail y~32 (x 17-696) with dots at the M1 (x~191), M2 (x~393) and M3 (x~597) source leads and at the tee stem x~292"
+  },
+  {
+   "net": "0",
+   "style": "wire",
+   "note": "one bottom rail y~467 (x 17-696) with dots at R1 (x~90), Q0 emitter (x~191), the ground stem (x~292), Q1 emitter (x~393), R2 (x~493) and R3 (x~597); ground symbol below x~292"
+  },
+  {
+   "net": "net2",
+   "style": "wire",
+   "note": "op-amp output from the apex (292,~120) up to the dot (292,91) on the M1-M2 gate line y~91; continues up to y~48, right to x~522 and down to the M3 gate stub y~91 (crosses the M2 source lead x~392 at y~48 without a dot). Unlabeled."
+  },
+  {
+   "net": "net1",
+   "style": "wire_and_label",
+   "note": "V_A: M1 drain lead x~191 down to the dot (191,236); horizontal y~236 left to R1 (x~90) and right to the op-amp '+' input (x~264); R0 hangs below the dot. Text 'V_A'."
+  },
+  {
+   "net": "net3",
+   "style": "wire_and_label",
+   "note": "V_B: M2 drain lead x~393 down to the dot (393,236) and on to the Q1 collector dot (393,352); horizontal y~236 left to the op-amp '-' input (x~320) and right to R2 (x~493). Text 'V_B'."
+  },
+  {
+   "net": "net4",
+   "style": "wire",
+   "note": "R0 bottom (x~191) to the Q0 collector dot (191,352), with the base strap to x~249. Unlabeled."
+  },
+  {
+   "net": "vref",
+   "style": "wire_and_label",
+   "note": "M3 drain lead x~596 down to the dot (596,221), continuing down to R3; output stub right to the terminal (683,221) labelled 'V_REF'"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 291.5,
+   "pairs": [
+    [
+     "M2",
+     "M1"
+    ],
+    [
+     "Q1",
+     "Q2"
+    ],
+    [
+     "R3",
+     "R1"
+    ]
+   ],
+   "self_symmetric": [
+    "X1"
+   ]
+  }
+ ],
+ "groups": [
+  {
+   "name": "PMOS current sources (common gate line)",
+   "devices": [
+    "M2",
+    "M1",
+    "M3"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "error amplifier",
+   "devices": [
+    "X1"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "bandgap core (BJTs, PTAT resistor R0, CTAT resistors R1/R2)",
+   "devices": [
+    "Q1",
+    "Q2",
+    "R2",
+    "R3",
+    "R1"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "reference output branch",
+   "devices": [
+    "M3",
+    "R4"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": "Current-mode (Banba-type) bandgap drawn between a top VDD rail and a bottom ground rail: the op-amp in the centre (apex up) senses V_A (left) and V_B (right) and drives the common gate line of the three PMOS current sources in the top row; the left/right core branches are mirror-symmetric about x~291.5, and the third PMOS copies the current into the output branch at the far right, where V_REF leaves on a stub to the right edge.",
+ "topology_differences": "None in connectivity. The op-amp is the undefined OPAMP_SE black box X1 (InN = net3 = V_B, InP = net1 = V_A, Out = net2), consistent with the drawn +/- inputs. Drawn annotations that are not devices: current arrows I1, I2, I3, I_BE, I_PTAT and the emitter-area ratio texts 'N' (Q0) and '1' (Q1). MOS bodies are not drawn (3-terminal symbols); the netlist ties each PMOS body to its source (VDD). Ground is node 0 (not a port); VDD is shown only as a tee symbol with text.",
+ "confidence_notes": "Mapping by topology (auto names in the netlist): drawn M1 = M2 (drain net1 = V_A), drawn M2 = M1 (drain net3 = V_B), M3 = M3, drawn Q0 (area N, below R0) = Q1 (net4), drawn Q1 = Q2 (net3), drawn R0 = R2 (net1-net4), drawn R1 = R3 (net1-0), drawn R2 = R1 (net3-0), drawn R3 = R4 (vref-0); the op-amp triangle = X1. All mappings are unambiguous from the nets. Op-amp pin order (InN InP Out) taken from the Image2Net conversion script and the golden JSON (InN net3, InP net1). Coordinates measured from dark-pixel runs, about +/-2 px; MOS centre = midpoint between channel bar and gate plate, BJT centre = midpoint between base bar and collector/emitter leads. X1 is listed both as a subckt device and as the abstract symbol opamp_X1. The V_A/V_B label anchors are approximate text centres."
+}

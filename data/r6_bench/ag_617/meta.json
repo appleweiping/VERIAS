@@ -1,0 +1,150 @@
+{
+ "pair_id": "ag_617",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/617/617.cir",
+   "sha256": "c33579ad875aba6ecabb9340a32d3df443580a390651d3b7f8bbb84bb341b38a"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/617/Port617.txt",
+   "sha256": "047594a6e096cd5488f03bdf038ebcbab6a365a6853cde1de63c1e060eb7362b"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/617/Book617.png",
+   "sha256": "87b4091c8809b70518f9da79279986be361dc4a466a3a4edbd967b70b2856c5e"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/617/Cadence617.png",
+   "sha256": "d351e5c13fd9054c3a4b188aebd610e908abc8b0b90b9986e24ef3b6ff48ced4"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "935f48e44b7fa0a1dfa87f8b9c1602808a02fee7ce3a904453ec54ebe1d25a49",
+  "top_cell": "ag_617",
+  "ports": [
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VOUT1",
+   "VOUT2"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "f08e7ab9f279a05a7ab4beb54bdb795f78a929fce7875ecbcea046296f41f7cf",
+   "width": 788,
+   "height": 710,
+   "scale": 1.0,
+   "bytes": 35647,
+   "source_size": [
+    788,
+    710
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "0171a42f583968c65da980380bd7a9175fe87ed4af435c8fa70f4806180f6524",
+   "width": 860,
+   "height": 812,
+   "scale": 1.0,
+   "bytes": 9561,
+   "source_size": [
+    860,
+    812
+   ]
+  }
+ },
+ "n_devices_flat": 7,
+ "n_devices_flat_by_kind": {
+  "bjt": 2,
+  "res": 5
+ },
+ "n_transistors_passives_flat": 7,
+ "complexity": "simple",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_617 with the ports of Port617.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "5f89ad5551f43ff462c3cd9c320848c8",
+ "category": "differential_pair",
+ "family_id": "fam00406",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "partial",
+ "names_match_note": "partial: R1/R2 match; figure Q1/Q2/R3/R4/I1 = netlist Q0/Q1/R0/R3/R4",
+ "drawing_mismatches": [
+  "the figure's tail current source I1 is netlist resistor R4",
+  "test sources Vin/Vbias/Vcc are the ports VIN1/VIN2 and the free net VDD (not a netlist port)",
+  "the 'SUB' terminal stands for the BJT substrate node 0"
+ ],
+ "reference_shows_same_circuit": "partial: the tail element is drawn as an ideal 100uA current source I1, but the netlist has resistor R4 between the same nodes (net1 -> VSS)",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "4-4",
+ "subset": "test2",
+ "parse_ok_flat": true,
+ "flat_device_count": 7,
+ "flat_kinds": {
+  "npn": 2,
+  "res": 5
+ },
+ "flat_ports": [
+  "VSS",
+  "VIN1",
+  "VIN2",
+  "VOUT1",
+  "VOUT2"
+ ],
+ "flat_port_roles": {
+  "VSS": "ground",
+  "VIN1": "signal",
+  "VIN2": "signal",
+  "VOUT1": "signal",
+  "VOUT2": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_617",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VOUT1",
+   "VOUT2"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 7
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_617"
+ ],
+ "split": "test2"
+}

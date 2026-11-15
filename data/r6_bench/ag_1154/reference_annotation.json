@@ -1,0 +1,733 @@
+{
+ "circuit": "ag_1154",
+ "image": "reference.png",
+ "image_px": [
+  2318,
+  678
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [],
+ "abstract_symbols": [
+  {
+   "id": "DC1",
+   "kind": "block",
+   "netlist_devices": [
+    "M0",
+    "M1",
+    "M3",
+    "M2",
+    "M4",
+    "M5",
+    "M6",
+    "M7"
+   ],
+   "center": [
+    1015,
+    295
+   ],
+   "bbox": [
+    917,
+    168,
+    1113,
+    423
+   ],
+   "note": "Shaded trapezoid delay cell 1 of 4 in part (b) (stage on VCONT1). Outputs: upper '-' = net11 (Vout-), lower '+' = net64 (Vout+). Inputs: thick upper '+' (Vin1+) = VOUT2 (DC4 lower out, crossed return); thick lower '-' (Vin1-) = VOUT1 (DC4 upper out, crossed return); thin top '+' (Vin2+) = net79 (DC3 lower out); thin bottom '-' (Vin2-) = net59 (DC3 upper out)."
+  },
+  {
+   "id": "DC2",
+   "kind": "block",
+   "netlist_devices": [
+    "M15",
+    "M8",
+    "M10",
+    "M9",
+    "M11",
+    "M12",
+    "M13",
+    "M14"
+   ],
+   "center": [
+    1310,
+    295
+   ],
+   "bbox": [
+    1212,
+    168,
+    1407,
+    423
+   ],
+   "note": "Shaded trapezoid delay cell 2 of 4 in part (b) (stage on VCONT2). Outputs: upper '-' = net24 (Vout-), lower '+' = net72 (Vout+). Inputs: thick upper '+' (Vin1+) = net11 (DC1 upper out); thick lower '-' (Vin1-) = net64 (DC1 lower out); thin top '+' (Vin2+) = VOUT2 (DC4 lower out); thin bottom '-' (Vin2-) = VOUT1 (DC4 upper out)."
+  },
+  {
+   "id": "DC3",
+   "kind": "block",
+   "netlist_devices": [
+    "M16",
+    "M23",
+    "M21",
+    "M22",
+    "M20",
+    "M19",
+    "M18",
+    "M17"
+   ],
+   "center": [
+    1604,
+    295
+   ],
+   "bbox": [
+    1506,
+    168,
+    1703,
+    423
+   ],
+   "note": "Shaded trapezoid delay cell 3 of 4 in part (b) (stage on VCONT3). Outputs: upper '-' = net59 (Vout-), lower '+' = net79 (Vout+). Inputs: thick upper '+' (Vin1+) = net24 (DC2 upper out); thick lower '-' (Vin1-) = net72 (DC2 lower out); thin top '+' (Vin2+) = net11 (DC1 upper out); thin bottom '-' (Vin2-) = net64 (DC1 lower out)."
+  },
+  {
+   "id": "DC4",
+   "kind": "block",
+   "netlist_devices": [
+    "M31",
+    "M24",
+    "M26",
+    "M25",
+    "M27",
+    "M28",
+    "M29",
+    "M30"
+   ],
+   "center": [
+    1900,
+    295
+   ],
+   "bbox": [
+    1802,
+    168,
+    1998,
+    423
+   ],
+   "note": "Shaded trapezoid delay cell 4 of 4 in part (b) (stage on VCONT4). Outputs: upper '-' = VOUT1 (Vout-), lower '+' = VOUT2 (Vout+). Inputs: thick upper '+' (Vin1+) = net59 (DC3 upper out); thick lower '-' (Vin1-) = net79 (DC3 lower out); thin top '+' (Vin2+) = net24 (DC2 upper out); thin bottom '-' (Vin2-) = net72 (DC2 lower out)."
+  }
+ ],
+ "cell_view": {
+  "region": [
+   120,
+   40,
+   700,
+   530
+  ],
+  "caption": "(a) Four-input differential delay cell",
+  "note": "Part (a) draws ONE generic cell at transistor level; every stage DCk of part (b) is this cell. Positions below are on reference.png inside part (a); netlist names per stage are listed in DC1..DC4 order. Cell mirror axis x~400.",
+  "roles": [
+   {
+    "role": "Vin2- PMOS (left outer, drain to Vout-)",
+    "netlist_kind": "pmos",
+    "center": [
+     208,
+     143
+    ],
+    "bbox": [
+     195,
+     120,
+     252,
+     166
+    ],
+    "gate_side": "left",
+    "source_toward": "up",
+    "netlist_names_DC1_to_DC4": [
+     "M0",
+     "M15",
+     "M16",
+     "M31"
+    ]
+   },
+   {
+    "role": "cross-coupled PMOS left (drain Vout-, gate via right Vcont NMOS from Vout+)",
+    "netlist_kind": "pmos",
+    "center": [
+     345,
+     143
+    ],
+    "bbox": [
+     330,
+     120,
+     372,
+     166
+    ],
+    "gate_side": "right",
+    "source_toward": "up",
+    "netlist_names_DC1_to_DC4": [
+     "M1",
+     "M8",
+     "M23",
+     "M24"
+    ]
+   },
+   {
+    "role": "cross-coupled PMOS right (drain Vout+, gate via left Vcont NMOS from Vout-)",
+    "netlist_kind": "pmos",
+    "center": [
+     455,
+     143
+    ],
+    "bbox": [
+     428,
+     120,
+     470,
+     166
+    ],
+    "gate_side": "left",
+    "source_toward": "up",
+    "netlist_names_DC1_to_DC4": [
+     "M3",
+     "M10",
+     "M21",
+     "M26"
+    ]
+   },
+   {
+    "role": "Vin2+ PMOS (right outer, drain to Vout+)",
+    "netlist_kind": "pmos",
+    "center": [
+     591,
+     143
+    ],
+    "bbox": [
+     548,
+     120,
+     605,
+     166
+    ],
+    "gate_side": "right",
+    "source_toward": "up",
+    "netlist_names_DC1_to_DC4": [
+     "M2",
+     "M9",
+     "M22",
+     "M25"
+    ]
+   },
+   {
+    "role": "Vcont NMOS left (drain to right cross PMOS gate, source Vout-)",
+    "netlist_kind": "nmos",
+    "center": [
+     331,
+     293
+    ],
+    "bbox": [
+     322,
+     271,
+     378,
+     316
+    ],
+    "gate_side": "left",
+    "source_toward": "down",
+    "netlist_names_DC1_to_DC4": [
+     "M4",
+     "M11",
+     "M20",
+     "M27"
+    ]
+   },
+   {
+    "role": "Vcont NMOS right (drain to left cross PMOS gate, source Vout+)",
+    "netlist_kind": "nmos",
+    "center": [
+     467,
+     293
+    ],
+    "bbox": [
+     422,
+     271,
+     478,
+     316
+    ],
+    "gate_side": "right",
+    "source_toward": "down",
+    "netlist_names_DC1_to_DC4": [
+     "M5",
+     "M12",
+     "M19",
+     "M28"
+    ]
+   },
+   {
+    "role": "Vin1+ NMOS (drain Vout-)",
+    "netlist_kind": "nmos",
+    "center": [
+     236,
+     438
+    ],
+    "bbox": [
+     226,
+     415,
+     276,
+     462
+    ],
+    "gate_side": "left",
+    "source_toward": "down",
+    "netlist_names_DC1_to_DC4": [
+     "M6",
+     "M13",
+     "M18",
+     "M29"
+    ]
+   },
+   {
+    "role": "Vin1- NMOS (drain Vout+)",
+    "netlist_kind": "nmos",
+    "center": [
+     566,
+     438
+    ],
+    "bbox": [
+     524,
+     415,
+     575,
+     462
+    ],
+    "gate_side": "right",
+    "source_toward": "down",
+    "netlist_names_DC1_to_DC4": [
+     "M7",
+     "M14",
+     "M17",
+     "M30"
+    ]
+   }
+  ],
+  "pins": {
+   "Vin2-": [
+    179,
+    143
+   ],
+   "Vin2+": [
+    620,
+    143
+   ],
+   "Vin1+": [
+    201,
+    438
+   ],
+   "Vin1-": [
+    598,
+    438
+   ],
+   "Vcont": [
+    598,
+    291
+   ],
+   "Vout- (text)": [
+    214,
+    331
+   ],
+   "Vout+ (text)": [
+    586,
+    331
+   ],
+   "VDD tee bars": [
+    [
+     276,
+     59
+    ],
+    [
+     523,
+     59
+    ]
+   ],
+   "ground symbols": [
+    [
+     279,
+     518
+    ],
+    [
+     523,
+     518
+    ]
+   ]
+  }
+ },
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "VOUT1",
+   "side": "right",
+   "anchor": [
+    2035,
+    252
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VOUT2",
+   "side": "right",
+   "anchor": [
+    2035,
+    336
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VCONT1",
+   "side": "interior",
+   "anchor": [
+    1015,
+    423
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VCONT2",
+   "side": "interior",
+   "anchor": [
+    1310,
+    423
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VCONT3",
+   "side": "interior",
+   "anchor": [
+    1604,
+    423
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VCONT4",
+   "side": "interior",
+   "anchor": [
+    1900,
+    423
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    276,
+    59
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    279,
+    518
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "drawn_as": "tee_symbol",
+   "positions": [
+    [
+     276,
+     59
+    ],
+    [
+     523,
+     59
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "VSS",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     279,
+     518
+    ],
+    [
+     523,
+     518
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "net11",
+   "style": "wire",
+   "note": "Part (b): DC1 upper out (Vout-) -> DC2 thick upper input; thin branch x~1137 up to y~148 -> DC3 thin top input."
+  },
+  {
+   "net": "net64",
+   "style": "wire",
+   "note": "Part (b): DC1 lower out (Vout+) -> DC2 thick lower input; thin branch down to y~443 -> DC3 thin bottom input."
+  },
+  {
+   "net": "net24",
+   "style": "wire",
+   "note": "Part (b): DC2 upper out -> DC3 thick upper input; thin branch x~1432 up to y~124 -> DC4 thin top input."
+  },
+  {
+   "net": "net72",
+   "style": "wire",
+   "note": "Part (b): DC2 lower out -> DC3 thick lower input; thin branch down -> DC4 thin bottom input."
+  },
+  {
+   "net": "net59",
+   "style": "wire",
+   "note": "Part (b): DC3 upper out -> DC4 thick upper input; thin branch x~1727 up to y~148, right to x~2147, crossing X down to the outer y~525 loop -> DC1 thin bottom input (Vin2-)."
+  },
+  {
+   "net": "net79",
+   "style": "wire",
+   "note": "Part (b): DC3 lower out -> DC4 thick lower input; thin branch down to y~443, right to x~2147, crossing X up to the outer y~62 loop -> DC1 thin top input (Vin2+)."
+  },
+  {
+   "net": "VOUT1",
+   "style": "wire",
+   "note": "Part (b): DC4 upper out (y~252) -> thick X at x~2070-2120 -> bottom thick return y~486 -> DC1 thick lower input; branch x~843 down -> DC2 thin bottom input; no name label."
+  },
+  {
+   "net": "VOUT2",
+   "style": "wire",
+   "note": "Part (b): DC4 lower out (y~336) -> thick X -> top thick return y~103 -> DC1 thick upper input; branch x~843 up to y~124 -> DC2 thin top input; no name label."
+  },
+  {
+   "net": "net61",
+   "style": "wire",
+   "note": "Internal to DC1: one of the two diagonal cross wires of part (a) (Vcont NMOS drain to the opposite cross-coupled PMOS gate); hidden inside the block in part (b)."
+  },
+  {
+   "net": "net62",
+   "style": "wire",
+   "note": "Internal to DC1: one of the two diagonal cross wires of part (a) (Vcont NMOS drain to the opposite cross-coupled PMOS gate); hidden inside the block in part (b)."
+  },
+  {
+   "net": "net69",
+   "style": "wire",
+   "note": "Internal to DC2: one of the two diagonal cross wires of part (a) (Vcont NMOS drain to the opposite cross-coupled PMOS gate); hidden inside the block in part (b)."
+  },
+  {
+   "net": "net70",
+   "style": "wire",
+   "note": "Internal to DC2: one of the two diagonal cross wires of part (a) (Vcont NMOS drain to the opposite cross-coupled PMOS gate); hidden inside the block in part (b)."
+  },
+  {
+   "net": "net76",
+   "style": "wire",
+   "note": "Internal to DC3: one of the two diagonal cross wires of part (a) (Vcont NMOS drain to the opposite cross-coupled PMOS gate); hidden inside the block in part (b)."
+  },
+  {
+   "net": "net77",
+   "style": "wire",
+   "note": "Internal to DC3: one of the two diagonal cross wires of part (a) (Vcont NMOS drain to the opposite cross-coupled PMOS gate); hidden inside the block in part (b)."
+  },
+  {
+   "net": "net83",
+   "style": "wire",
+   "note": "Internal to DC4: one of the two diagonal cross wires of part (a) (Vcont NMOS drain to the opposite cross-coupled PMOS gate); hidden inside the block in part (b)."
+  },
+  {
+   "net": "net84",
+   "style": "wire",
+   "note": "Internal to DC4: one of the two diagonal cross wires of part (a) (Vcont NMOS drain to the opposite cross-coupled PMOS gate); hidden inside the block in part (b)."
+  },
+  {
+   "net": "VCONT1",
+   "style": "wire_and_label",
+   "note": "Hidden in part (b) (no control input drawn on block DC1); part (a) draws it as the horizontal gate wire y~291 through both Vcont NMOS gates to an open-circle pin labelled 'Vcont' at (598,291) (one generic name for all four stages)."
+  },
+  {
+   "net": "VCONT2",
+   "style": "wire_and_label",
+   "note": "Hidden in part (b) (no control input drawn on block DC2); part (a) draws it as the horizontal gate wire y~291 through both Vcont NMOS gates to an open-circle pin labelled 'Vcont' at (598,291) (one generic name for all four stages)."
+  },
+  {
+   "net": "VCONT3",
+   "style": "wire_and_label",
+   "note": "Hidden in part (b) (no control input drawn on block DC3); part (a) draws it as the horizontal gate wire y~291 through both Vcont NMOS gates to an open-circle pin labelled 'Vcont' at (598,291) (one generic name for all four stages)."
+  },
+  {
+   "net": "VCONT4",
+   "style": "wire_and_label",
+   "note": "Hidden in part (b) (no control input drawn on block DC4); part (a) draws it as the horizontal gate wire y~291 through both Vcont NMOS gates to an open-circle pin labelled 'Vcont' at (598,291) (one generic name for all four stages)."
+  },
+  {
+   "net": "VDD",
+   "style": "split_wire_and_labels",
+   "note": "Only in part (a): two unlabeled tee supply symbols at (276,59) and (523,59) feeding the two PMOS halves; not drawn in part (b)."
+  },
+  {
+   "net": "VSS",
+   "style": "split_wire_and_labels",
+   "note": "Only in part (a): two unlabeled ground symbols at (279,518) and (523,518) under the Vin1 NMOS devices; not drawn in part (b)."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 400,
+   "pairs": [
+    [
+     "M0",
+     "M2"
+    ],
+    [
+     "M15",
+     "M9"
+    ],
+    [
+     "M16",
+     "M22"
+    ],
+    [
+     "M31",
+     "M25"
+    ],
+    [
+     "M1",
+     "M3"
+    ],
+    [
+     "M8",
+     "M10"
+    ],
+    [
+     "M23",
+     "M21"
+    ],
+    [
+     "M24",
+     "M26"
+    ],
+    [
+     "M4",
+     "M5"
+    ],
+    [
+     "M11",
+     "M12"
+    ],
+    [
+     "M20",
+     "M19"
+    ],
+    [
+     "M27",
+     "M28"
+    ],
+    [
+     "M6",
+     "M7"
+    ],
+    [
+     "M13",
+     "M14"
+    ],
+    [
+     "M18",
+     "M17"
+    ],
+    [
+     "M29",
+     "M30"
+    ]
+   ],
+   "self_symmetric": [],
+   "note": "Cell-level mirror symmetry of part (a) (axis x~400), which applies to every stage; all these devices are merged into DC1..DC4 at the ring level."
+  }
+ ],
+ "rows": [
+  [
+   "@DC1",
+   "@DC2",
+   "@DC3",
+   "@DC4"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "delay cell 1 (VCONT1)",
+   "function": "four-input differential delay cell of part (a), drawn as one trapezoid in part (b)",
+   "devices": [
+    "M0",
+    "M1",
+    "M3",
+    "M2",
+    "M4",
+    "M5",
+    "M6",
+    "M7"
+   ],
+   "drawn_box": true
+  },
+  {
+   "name": "delay cell 2 (VCONT2)",
+   "function": "four-input differential delay cell of part (a), drawn as one trapezoid in part (b)",
+   "devices": [
+    "M15",
+    "M8",
+    "M10",
+    "M9",
+    "M11",
+    "M12",
+    "M13",
+    "M14"
+   ],
+   "drawn_box": true
+  },
+  {
+   "name": "delay cell 3 (VCONT3)",
+   "function": "four-input differential delay cell of part (a), drawn as one trapezoid in part (b)",
+   "devices": [
+    "M16",
+    "M23",
+    "M21",
+    "M22",
+    "M20",
+    "M19",
+    "M18",
+    "M17"
+   ],
+   "drawn_box": true
+  },
+  {
+   "name": "delay cell 4 (VCONT4)",
+   "function": "four-input differential delay cell of part (a), drawn as one trapezoid in part (b)",
+   "devices": [
+    "M31",
+    "M24",
+    "M26",
+    "M25",
+    "M27",
+    "M28",
+    "M29",
+    "M30"
+   ],
+   "drawn_box": true
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "none at the top level: the ring has no signal input; VCONT1..4 are not drawn in part (b)",
+  "outputs_side": "right: VOUT1/VOUT2 are the outputs of the rightmost cell DC4 (unlabeled)",
+  "direction": "left-to-right ring DC1 -> DC2 -> DC3 -> DC4 on two thick differential rails (upper y~252, lower y~336), with a crossed thick return (X at x~2070-2120) from DC4 back to DC1 over the top (y~103) and bottom (y~486) edges; thin skip wires feed each cell from the cell two stages earlier",
+  "notes": "Hierarchical figure: (a) one transistor-level four-input delay cell (8 MOS), (b) the ring of four cells as shaded trapezoid blocks with +/- pin marks. The netlist is the flat 32-transistor ring."
+ },
+ "topology_differences": [
+  "The drawing is hierarchical (one generic cell + a block-level ring) while the netlist is flat; each block of part (b) is recorded as an abstract symbol of kind 'block' holding its 8 netlist transistors.",
+  "VCONT1..VCONT4 are four separate netlist ports; the figure shows a single generic 'Vcont' pin on the cell and no control input on the ring blocks.",
+  "VOUT1/VOUT2 and VDD/VSS are not labelled in part (b); VDD/VSS appear only as tee/ground symbols in part (a).",
+  "Cell (a) uses 3-terminal MOS symbols; netlist bulks are VDD (PMOS) and VSS (NMOS), so the Vcont NMOS body ties (source != VSS) are not visible.",
+  "No connectivity mismatch found: main ring straight DC1->DC2->DC3->DC4 with the crossed DC4->DC1 return; skip inputs DC1<-DC3 (crossed through the right-hand thin X), DC2<-DC4, DC3<-DC1, DC4<-DC2, all matching the netlist gate nets of M0/M2, M15/M9, M16/M22, M31/M25."
+ ],
+ "confidence_notes": [
+  "Stage identity follows the ring: the block whose outputs are the netlist ports VOUT1/VOUT2 is the rightmost (DC4) because the crossed return starts there; then DC1 = VCONT1 stage (M0-M7), DC2 = VCONT2 stage (M8-M15), DC3 = VCONT3 stage (M16-M23), DC4 = VCONT4 stage (M24-M31).",
+  "Inside a cell the left/right (Vout-/Vout+) assignment is a convention: I took the output driven by the Vin1+ NMOS whose gate is the previous cell's upper output as Vout- (upper block output). With this choice every thick and thin wire of part (b) that I traced (DC1/DC2/DC3/DC4 thin inputs and the crossed return) agrees with the netlist; the opposite choice would mirror every cell.",
+  "The block '+' inputs (top) are Vin1+ (thick) and Vin2+ (thin); the '-' inputs (bottom) are Vin1- and Vin2-; upper output '-', lower output '+'.",
+  "Block centres are the trapezoid bbox centres (+/-3 px). Port anchors for VOUT1/2 are points on the DC4 output wires; VCONTk anchors are the bottoms of the blocks (nothing is drawn there).",
+  "Positions of the eight cell transistors in part (a) are given in cell_view (not in devices) because part (a) is generic for all four stages."
+ ]
+}

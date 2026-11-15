@@ -1,0 +1,142 @@
+{
+ "pair_id": "i2n_123",
+ "dataset": "image2net",
+ "license": "Apache-2.0 (Image2Net / ci2n_datasets validation set)",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/image2net/converted_spice/123.sp",
+   "sha256": "c135145afa72498af3ee74db09a2c96589a4591315830ab314ad64154a47a8e6"
+  },
+  {
+   "role": "original_golden_json",
+   "path": "/home/user/ext_data/image2net/validation/golden/123.json",
+   "sha256": "214c9331f28d32d7079de20eb6dc6fccc4166cccdc08957953563fcf41f47ea5"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/image2net/validation/images/123.png",
+   "sha256": "3adad21f5b789b29af2a31d9ae0da694475704b7f5463a36259243547ecd281b"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "47f1bd315d92fbf8e94986caa9d74d0a083d7fabc9fcc11e2a0e251aa1f707c8",
+  "top_cell": "i2n_123",
+  "ports": [
+   "FCLK_2",
+   "COMP",
+   "FCLK_4",
+   "VDD",
+   "FCLK_3",
+   "FCLK_1",
+   "VREG",
+   "VREF"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "0b5556ae7180ae7370a12f280dd6f9b45aa9f9ca75624f946e629f5a56b2c7c9",
+   "width": 609,
+   "height": 514,
+   "scale": 1.0,
+   "bytes": 56109,
+   "source_size": [
+    609,
+    514
+   ]
+  }
+ },
+ "n_devices_flat": 12,
+ "n_devices_flat_by_kind": {
+  "mos": 12
+ },
+ "n_transistors_passives_flat": 12,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt i2n_123; ports = the labelled (non-auto, non-ground) nets in order of appearance; ground stays node 0",
+  "source is the SPICE converted from the Image2Net golden JSON by ext_data/_scripts/build_candidates.py (auto device names; MOS body = source when the golden has none)",
+  "dropped 3 comment line(s) (generator headers and commented-out lines)"
+ ],
+ "topo_hash": "75f1b765d8d661ce2b03936a5566dc0c",
+ "category": "comparator",
+ "family_id": "fam01091",
+ "drawing_abstractions": [],
+ "names_match_drawing": "partial (auto-generated device names mapped by topology; VREG, VREF, COMP match)",
+ "names_match_note": "partial (auto-generated device names mapped by topology; VREG, VREF, COMP match)",
+ "drawing_mismatches": [
+  "the four 'FCLK' pins are four separate netlist ports FCLK_1..FCLK_4",
+  "mirror-placed halves are electrically asymmetric (as in the netlist)"
+ ],
+ "reference_shows_same_circuit": "yes",
+ "candidates_review": null,
+ "candidates_tier": "B",
+ "source_ref": "ci2n_datasets/validation",
+ "subset": "test2",
+ "parse_ok_flat": true,
+ "flat_device_count": 12,
+ "flat_kinds": {
+  "nmos": 5,
+  "pmos": 7
+ },
+ "flat_ports": [
+  "FCLK_2",
+  "COMP",
+  "FCLK_4",
+  "VDD",
+  "FCLK_3",
+  "FCLK_1",
+  "VREG",
+  "VREF"
+ ],
+ "flat_port_roles": {
+  "FCLK_2": "signal",
+  "COMP": "signal",
+  "FCLK_4": "signal",
+  "VDD": "supply",
+  "FCLK_3": "signal",
+  "FCLK_1": "signal",
+  "VREG": "signal",
+  "VREF": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "i2n_123",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "FCLK_2",
+   "COMP",
+   "FCLK_4",
+   "VDD",
+   "FCLK_3",
+   "FCLK_1",
+   "VREG",
+   "VREF"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 12
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "i2n_123"
+ ],
+ "split": "test2"
+}

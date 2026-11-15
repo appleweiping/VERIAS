@@ -1,0 +1,433 @@
+{
+ "circuit": "ag_776",
+ "image": "reference.png",
+ "image_px": [
+  1146,
+  866
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "Q5",
+   "netlist_name": "M0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    305,
+    301
+   ],
+   "bbox": [
+    290,
+    272,
+    340,
+    330
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "Q1",
+   "netlist_name": "M1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    511,
+    301
+   ],
+   "bbox": [
+    500,
+    272,
+    546,
+    330
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "Q2",
+   "netlist_name": "M6",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    731,
+    301
+   ],
+   "bbox": [
+    696,
+    272,
+    742,
+    330
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "Q6",
+   "netlist_name": "M4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    937,
+    301
+   ],
+   "bbox": [
+    902,
+    272,
+    948,
+    330
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "Q3",
+   "netlist_name": "M2",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    408,
+    405
+   ],
+   "bbox": [
+    397,
+    378,
+    443,
+    433
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "Q4",
+   "netlist_name": "M7",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    834,
+    405
+   ],
+   "bbox": [
+    799,
+    378,
+    845,
+    433
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "Q7",
+   "netlist_name": "M3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    305,
+    611.5
+   ],
+   "bbox": [
+    290,
+    582,
+    340,
+    641
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "Q8",
+   "netlist_name": "M5",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    873,
+    611.5
+   ],
+   "bbox": [
+    862,
+    582,
+    908,
+    641
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [
+  {
+   "kind": "ideal_current_source",
+   "drawn_name": "ISS",
+   "net": "IB1",
+   "center": [
+    621,
+    522
+   ],
+   "note": "circle with a down arrow on x~621 (y~495-550) from the Vx node (621,457) to the VSS rail node (621,700); not a netlist device: IB1 is a port"
+  },
+  {
+   "kind": "annotation",
+   "drawn_name": "+ VB -",
+   "center": [
+    260,
+    360
+   ],
+   "note": "voltage annotations '+ VB -' across the Q5 and Q7 (left) / Q6 (right) gate-source paths; also the current arrows i1/i2 at the top"
+  }
+ ],
+ "ports": [
+  {
+   "net": "VIN1",
+   "side": "left",
+   "anchor": [
+    233,
+    301
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VIN2",
+   "side": "right",
+   "anchor": [
+    1010,
+    301
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VB1",
+   "side": "left",
+   "anchor": [
+    233,
+    611
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "IOUT1",
+   "side": "top",
+   "anchor": [
+    543,
+    95
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "IOUT2",
+   "side": "top",
+   "anchor": [
+    699,
+    95
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "IB1",
+   "side": "interior",
+   "anchor": [
+    620,
+    432
+   ],
+   "drawn_as": "text_label"
+  },
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    337,
+    185
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    621,
+    765
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "drawn_as": "supply_arrow_with_text",
+   "positions": [
+    [
+     337,
+     185
+    ],
+    [
+     905,
+     185
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "VSS",
+   "drawn_as": "rail_with_arrow_and_text",
+   "positions": [
+    [
+     621,
+     765
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD",
+   "style": "split_wire_and_labels",
+   "note": "two separate up-arrows labelled 'VDD' on the Q5 drain (x~337) and the Q6 drain (x~905)"
+  },
+  {
+   "net": "VSS",
+   "style": "wire_and_label",
+   "note": "bottom rail y~700 (x 335-907) joining the Q7 and Q8 sources and the ISS bottom at the node (621,700); a down-arrow from there to the text 'VSS' (621,820)"
+  },
+  {
+   "net": "VIN1",
+   "style": "wire_and_label",
+   "note": "'v1' dot (233,301); line y~300 through the Q5 gate to the Q1 gate (x~505)"
+  },
+  {
+   "net": "VIN2",
+   "style": "wire_and_label",
+   "note": "'v2' dot (1010,301); line y~300 through the Q6 gate to the Q2 gate (x~737)"
+  },
+  {
+   "net": "VB1",
+   "style": "wire_and_label",
+   "note": "'VSS + VB' dot (233,611); line y~610 through the Q7 gate to the Q8 gate (x~866)"
+  },
+  {
+   "net": "IOUT1",
+   "style": "wire_and_label",
+   "note": "'i1' terminal dot (543,95) down x~543 to the node (543,225): line y~225 right to x~802 and down to the Q4 drain; x~543 continues down to the Q1 drain"
+  },
+  {
+   "net": "IOUT2",
+   "style": "wire_and_label",
+   "note": "'i2' terminal dot (699,95) down x~699 to the node (699,197): line y~197 left to x~440 and down to the Q3 drain; x~699 continues down to the Q2 drain (crosses the y~225 wire without a dot)"
+  },
+  {
+   "net": "IB1",
+   "style": "wire_and_label",
+   "note": "common-source line y~457 (x 438-804) joining the Q3, Q1, Q2, Q4 sources with the node (621,457) labelled 'Vx', down into the ISS source"
+  },
+  {
+   "net": "net3",
+   "style": "wire",
+   "note": "Q5 source down x~337 to the node (337,405) (wire y~405 to the Q3 gate) and on to the Q7 drain (~y 590)"
+  },
+  {
+   "net": "net9",
+   "style": "wire",
+   "note": "Q6 source down x~905 to the node (905,405) (wire to the Q4 gate) and on to the Q8 drain"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 621,
+   "pairs": [
+    [
+     "M0",
+     "M4"
+    ],
+    [
+     "M1",
+     "M6"
+    ],
+    [
+     "M2",
+     "M7"
+    ]
+   ],
+   "self_symmetric": []
+  }
+ ],
+ "rows": [
+  [
+   "M0",
+   "M1",
+   "M6",
+   "M4"
+  ],
+  [
+   "M2",
+   "M7"
+  ],
+  [
+   "M3",
+   "M5"
+  ]
+ ],
+ "columns": [
+  [
+   "M0",
+   "M3"
+  ],
+  [
+   "M4",
+   "M5"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "Cross-coupled quad",
+   "function": "Q1/Q2 driven by v1/v2 and Q3/Q4 driven by the level-shifted inputs, all sources on Vx, drains cross-connected to i1/i2",
+   "devices": [
+    "M1",
+    "M6",
+    "M2",
+    "M7"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "Left level shifter",
+   "function": "source follower Q5 with current sink Q7 (VB shift from v1)",
+   "devices": [
+    "M0",
+    "M3"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "Right level shifter",
+   "function": "source follower Q6 with current sink Q8",
+   "devices": [
+    "M4",
+    "M5"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "left and right: v1 from the left and v2 from the right at y~300; 'VSS + VB' bias from the left at y~610",
+  "outputs_side": "top: current outputs i1 and i2 at (543,95) / (699,95)",
+  "direction": "outside-in and bottom-to-top: inputs enter at the sides, level shifters at the outer columns (x~337 / x~905), the quad in the centre feeds the two output columns up to the top terminals; ISS and VSS at the bottom centre",
+  "notes": "Quad and followers mirrored about x~621; the two sink transistors Q7/Q8 are drawn with the same orientation (not mirrored) on the shared bias line."
+ },
+ "topology_differences": [
+  "The tail current source ISS (Vx to VSS) is drawn but is not a netlist device; Vx is the netlist port IB1.",
+  "MOS bulks are not drawn (netlist bulks VSS); '+ VB -' and the i1/i2 arrows are annotations.",
+  "No connectivity mismatch for the eight transistors."
+ ],
+ "confidence_notes": [
+  "Book Q-labels map by topology (and reference_alt): Q5 = M0 (VDD, v1, net3), Q7 = M3, Q3 = M2 (gate net3, drain i2), Q1 = M1 (v1, i1), Q2 = M6 (v2, i2), Q4 = M7 (gate net9, drain i1), Q6 = M4, Q8 = M5.",
+  "IB1 port anchor is the 'Vx' text (drawn_as text_label); the ISS source sits below it.",
+  "Centres = midpoint of gate plate and channel bar from pixel runs (+/-2 px); the v1/v2 and VB lines are drawn straight through the Q5/Q6/Q7 symbols."
+ ]
+}

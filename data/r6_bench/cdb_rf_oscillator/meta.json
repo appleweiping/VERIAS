@@ -165,10 +165,11 @@
  ],
  "reference_shows_same_circuit": "partial: simplified conceptual figure of the same circuit (see drawing_mismatches)",
  "parse_ok_flat": false,
- "flat_error": "UnsupportedNetlistError: 1 unsupported statement(s) in /home/user/Netlist2Schematic/data/r6_bench/cdb_rf_oscillator/input.sp:\n  /home/user/Netlist2Schematic/data/r6_bench/cdb_rf_oscillator/input.sp:58: xl0: 4 nodes for the PDK primitive ind (p n): xl0 outp outm vss vdd_vco0p5 ind w=9e-6 nr=2 rad=35.5e-6",
- "parse_ok_flat_allow_blackbox": false,
+ "flat_error": "UnsupportedNetlistError: 31 problem(s) flattening input:\n  /tmp/claude-0/-home-user-Netlist2Schematic/79ea34ed-bc07-53d1-bb6e-d92aa9db32d6/scratchpad/bench_fin/cdb_rf_oscillator/input.sp:53: xi11/xc4: subckt 'moscap_rf_nw' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /tmp/claude-0/-home-user-Netlist2Schematic/79ea34ed-bc07-53d1-bb6e-d92aa9db32d6/scratchpad/bench_fin/cdb_rf_oscillator/input.sp:54: xi11/xc0: subckt 'moscap_rf_nw' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /tmp/claude-0/-home-user-Netlist2Schematic/79ea34ed-bc07-53d1-bb6e-d92aa9db32d6/scratchpad/bench_fin/cdb_rf_oscillator/input.sp:9: xi11/xi10/xc3: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /tmp/claude-0/-home-user-Netlist2Schematic/79ea34ed-bc07-53d1-bb6e-d92aa9db32d6/scratchpad/bench_fin/cdb_rf_oscillator/input.sp:10: xi11/xi10/xc2: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /tmp/claude-0/-home-user-Netlist2Schematic/79ea34ed-bc07-53d1-bb6e-d92aa9db32d6/scratchpad/bench_fin/cdb_rf_oscillator/input.sp:11: xi11/xi10/xc1: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /tmp/claude-0/-home-user-Netlist2Schematic/79ea34ed-bc07-53d1-bb6e-d92aa9db32d6/scratchpad/bench_fin/cdb_rf_oscillator/input.sp:12: xi11/xi10/xc0: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /tmp/claude-0/-home-user-Netlist2Schematic/79ea34ed-bc0",
+ "parse_ok_flat_allow_blackbox": true,
+ "flat_device_count_allow_blackbox": 71,
  "parse_ok_hier": false,
- "hier_error": "UnsupportedNetlistError: 1 unsupported statement(s) in <input>:\n  <input>:58: xl0: 4 nodes for the PDK primitive ind (p n): xl0 outp outm vss vdd_vco0p5 ind w=9e-6 nr=2 rad=35.5e-6",
+ "hier_error": "ValueError: xi11/xc4: undefined subcircuit 'moscap_rf_nw'",
  "family_members": [
   "cdb_rf_oscillator"
  ],

@@ -107,11 +107,54 @@
  "names_match_note": "yes: M0-M19, C0-C5, I0/I1/I10/I11, VSTEPU/VSTEPD/PUB/PDB/VPULSEU/VPULSED and pins match",
  "drawing_mismatches": [],
  "reference_shows_same_circuit": "yes",
- "parse_ok_flat": false,
- "flat_error": "UnsupportedNetlistError: 5 unsupported statement(s) in /home/user/Netlist2Schematic/data/r6_bench/cdb_pm_charge_pump/input.sp:\n  /home/user/Netlist2Schematic/data/r6_bench/cdb_pm_charge_pump/input.sp:35: C3: 'mimcap' is neither a value, a defined parameter nor a defined .model (n+ n- [value|mname] [params]): C3 VDD VSTEPD mimcap lt=5u wt=5u mimflag=3 mf=1 mismatchflag=0\n  /home/user/Netlist2Schematic/data/r6_bench/cdb_pm_charge_pump/input.sp:36: C1: 'mimcap' is neither a value, a defined parameter nor a defined .model (n+ n- [value|mname] [params]): C1 GND VSTEPU mimcap lt=5u wt=5u mimflag=3 mf=1 mismatchflag=0\n  /home/user/Netlist2Schematic/data/r6_bench/cdb_pm_charge_pump/input.sp:37: C4: 'mimcap' is neither a value, a defined parameter nor a defined .model (n+ n- [value|mname] [params]): C4 GND net058 mimcap lt=5u wt=5u mimflag=3 mf=1 mismatchflag=0\n  /home/user/Netlist2Schematic/data/r6_bench/cdb_pm_charge_pump/input.sp:38: C5: 'mimcap' is neither a value, a defined parameter nor a defined .model (n+ n- [value|mname] [params]): C5 VDD net027 mimcap lt=5u wt=5u mimflag=3 mf=1 mismatchflag=0\n  /home/user/Netlist2Schematic/data/r6_bench/cdb_pm_charge_pump/input.sp:39: C0: 'mimcap' is neither a value, a defined parameter nor a defined .model (n+ n- [value|mname] [params]): C0 GND VCTL mimcap lt=40u wt=40u mimflag=3 mf=1 mismatchflag=0",
- "parse_ok_flat_allow_blackbox": false,
- "parse_ok_hier": false,
- "hier_error": "UnsupportedNetlistError: 5 unsupported statement(s) in <input>:\n  <input>:35: C3: 'mimcap' is neither a value, a defined parameter nor a defined .model (n+ n- [value|mname] [params]): C3 VDD VSTEPD mimcap lt=5u wt=5u mimflag=3 mf=1 mismatchflag=0\n  <input>:36: C1: 'mimcap' is neither a value, a defined parameter nor a defined .model (n+ n- [value|mname] [params]): C1 GND VSTEPU mimcap lt=5u wt=5u mimflag=3 mf=1 mismatchflag=0\n  <input>:37: C4: 'mimcap' is neither a value, a defined parameter nor a defined .model (n+ n- [value|mname] [params]): C4 GND net058 mimcap lt=5u wt=5u mimflag=3 mf=1 mismatchflag=0\n  <input>:38: C5: 'mimcap' is neither a value, a defined parameter nor a defined .model (n+ n- [value|mname] [params]): C5 VDD net027 mimcap lt=5u wt=5u mimflag=3 mf=1 mismatchflag=0\n  <input>:39: C0: 'mimcap' is neither a value, a defined parameter nor a defined .model (n+ n- [value|mname] [params]): C0 GND VCTL mimcap lt=40u wt=40u mimflag=3 mf=1 mismatchflag=0",
+ "parse_ok_flat": true,
+ "flat_device_count": 35,
+ "flat_kinds": {
+  "cap": 5,
+  "nmos": 15,
+  "pmos": 15
+ },
+ "flat_ports": [
+  "VDD",
+  "0",
+  "PU",
+  "PD",
+  "VCTL"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "0": "ground",
+  "PU": "signal",
+  "PD": "signal",
+  "VCTL": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ChargePump",
+  "definition_count": 4,
+  "instance_count": 4,
+  "max_instance_depth": 1,
+  "ordered_ports": [
+   "VDD",
+   "0",
+   "PU",
+   "PD",
+   "VCTL"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {
+   "INV1x": 2,
+   "NAND": 1,
+   "NOR": 1
+  },
+  "flat_device_count": 35
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
  "family_members": [
   "cdb_pm_charge_pump"
  ],

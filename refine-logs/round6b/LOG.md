@@ -414,3 +414,13 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
   crossings 1.45), norules .734 (house rules +.099), plan_bo4 .839 (warnings .68); 22/22 exact everywhere. Method
   for the test run: plan_loop (Claude plans, reviews the saved drawing, revises, re-verifies); plan_bo4 is the
   comparable-budget control. Frozen at tag r6b-final.
+- 2026-11-15 frozen test run (runs/r6b_final), interim on 48 complete pairs (scripts/r6b_metrics.py): plan_loop DF .699
+  (48/48 exact), direct .731 (45/48), direct_loop .723 (47/48), plan_bo4 .724, plan_loop_ex .725, norules .725,
+  noimg .713, plainimg .714, nobrief .713, rules .618, elk .226, EEschematic 9/48 exact. First plans (44 flat
+  pairs): full .725, norules .746, nobrief .732, ex .745, bo4 samples 2-4 ~.748, direct_loop .748; loop: marked
+  -.011, plain +.005, noimg +.001 (warnings 2.36 -> ~1.55). Structure-selection theta sweep: no effect.
+- Offline consensus (MBR) among bo4 samples: dev m8 .866 vs house .864 (oracle .883); frozen-test bo4 .748 vs .738
+  (oracle .782).
+- Router outer-band cost (wires beyond the rails pay per step) as an extra variant: every band variant scored worse
+  by the house checker on the 4 complex dev pairs (loops traded for crossings); dropped.
+- Protocol change (HANDOFF section 4): original test split -> development data; fresh locked test2 (48 pairs).
