@@ -1,0 +1,601 @@
+{
+ "circuit": "ag_652",
+ "image": "reference.png",
+ "image_px": [
+  1438,
+  1252
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M6",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    147,
+    1015
+   ],
+   "bbox": [
+    97,
+    965,
+    165,
+    1065
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M3",
+   "netlist_name": "M7",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    528,
+    1015
+   ],
+   "bbox": [
+    510,
+    965,
+    578,
+    1065
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "M5",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    440,
+    688
+   ],
+   "bbox": [
+    425,
+    640,
+    490,
+    735
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M4",
+   "netlist_name": "M4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    750,
+    688
+   ],
+   "bbox": [
+    705,
+    640,
+    765,
+    735
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M5",
+   "netlist_name": "M3",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    537,
+    194
+   ],
+   "bbox": [
+    488,
+    150,
+    575,
+    240
+   ],
+   "gate_side": "right",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M6",
+   "netlist_name": "M0",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    657,
+    194
+   ],
+   "bbox": [
+    640,
+    150,
+    705,
+    240
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M7",
+   "netlist_name": "M1",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    917,
+    238
+   ],
+   "bbox": [
+    900,
+    192,
+    966,
+    284
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M9",
+   "netlist_name": "M2",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    1090,
+    280
+   ],
+   "bbox": [
+    1075,
+    232,
+    1140,
+    325
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M8",
+   "netlist_name": "M8",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    916,
+    890
+   ],
+   "bbox": [
+    902,
+    840,
+    968,
+    940
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "C1",
+   "netlist_name": "C2",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    833,
+    484
+   ],
+   "bbox": [
+    795,
+    455,
+    875,
+    512
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "R1",
+   "netlist_name": "R0",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    1137,
+    585
+   ],
+   "bbox": [
+    1125,
+    525,
+    1150,
+    645
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "R2",
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    1137,
+    912
+   ],
+   "bbox": [
+    1125,
+    855,
+    1150,
+    970
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "Cext",
+   "netlist_name": "C0",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    1310,
+    727
+   ],
+   "bbox": [
+    1278,
+    705,
+    1342,
+    748
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "Rext",
+   "netlist_name": "R2",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    1310,
+    952
+   ],
+   "bbox": [
+    1297,
+    895,
+    1322,
+    1010
+   ],
+   "gate_side": null,
+   "source_toward": null
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [
+  {
+   "kind": "ideal_current_source",
+   "net": "IB1",
+   "center": [
+    100,
+    355
+   ],
+   "note": "'I1 20u' current source (double-circle symbol, arrow down) on the far-left column x~100 from the Vdd rail down to the M1(book)=M6 diode node (100,892). Not a netlist device: IB1 is a subckt port."
+  },
+  {
+   "kind": "ideal_voltage_source",
+   "net": "VB1",
+   "center": [
+    315,
+    850
+   ],
+   "note": "'Vref 1.2' voltage source (circle with '+'), + terminal up x~315 to y~687 and right into the M2(book)=M5 gate; - terminal down to its own ground symbol (315,1180). Not a netlist device: VB1 is a subckt port."
+  }
+ ],
+ "ports": [
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    1203,
+    73
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VOUT1",
+   "side": "right",
+   "anchor": [
+    1310,
+    423
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "IB1",
+   "side": "left",
+   "anchor": [
+    100,
+    700
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VB1",
+   "side": "left",
+   "anchor": [
+    315,
+    740
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    662,
+    1185
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "drawn_as": "rail_with_pin",
+   "positions": [
+    [
+     640,
+     75
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "VSS",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     100,
+     1185
+    ],
+    [
+     315,
+     1185
+    ],
+    [
+     575,
+     1185
+    ],
+    [
+     662,
+     1185
+    ],
+    [
+     965,
+     1185
+    ],
+    [
+     1137,
+     1185
+    ],
+    [
+     1310,
+     1185
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD",
+   "style": "wire_and_label",
+   "note": "top rail y~75 from x~100 (I1 top) to x~1180, ending in the square pin 'Vdd' (1203,73); drops to the PMOS sources and bulks at x 488/705/965/1137"
+  },
+  {
+   "net": "VSS",
+   "style": "split_wire_and_labels",
+   "note": "seven separate ground symbols along y~1185 (x 100 M6, 315 Vref, 575 M7, 662 M4/M5 bulk line, 965 M8, 1137 R1, 1310 Rext); no text"
+  },
+  {
+   "net": "VB1",
+   "style": "wire",
+   "note": "from the Vref '+' terminal up x~315 to y~687 and right into the M5 gate plate (x~428); the source is captioned 'Vref'/'1.2' but the net carries no label"
+  },
+  {
+   "net": "IB1",
+   "style": "wire",
+   "note": "x~100 from the I1 source down to dot (100,892) = M6 drain; diode strap y~892 to x~185, down to the gate line y~1016 (M6 gate, crosses x~315 without a dot, dot (445,1016) = M7 gate), up x~445 to y~892 and right to the M8 gate"
+  },
+  {
+   "net": "VOUT1",
+   "style": "wire_and_label",
+   "note": "M2 drain x~1137 down to dot (1137,484); wire y~484 right to dot (1310,484), up to the square pin 'Vreg' (1310,423) and down to Cext; R1(book)=R0 below"
+  },
+  {
+   "net": "net9",
+   "style": "wire",
+   "note": "tail wire y~728 from the M5 source to the M4 source with dot (575,728) dropping to the M7 drain"
+  },
+  {
+   "net": "net10",
+   "style": "wire",
+   "note": "x~488 from the M5 drain up to dot (488,362), right to (575,362), up to dot (575,196) on the M3/M0 gate line; M3 drain also on x~488"
+  },
+  {
+   "net": "net11",
+   "style": "wire",
+   "note": "x~705 from the M0 drain dot (705,238) (gate wire y~238 to M1) through dot (705,484) (C1 left) down to the M4 drain"
+  },
+  {
+   "net": "net13",
+   "style": "wire",
+   "note": "x~965 from the M1 drain dot (965,280) (gate wire y~280 to M2) through dot (965,484) (C1 right) down to the M8 drain"
+  },
+  {
+   "net": "net15",
+   "style": "wire",
+   "note": "dot (1137,687) between R1(book)=R0 and R2(book)=R1; gate wire y~687 left into the M4 gate plate (x~762), crossing x~965 without a dot"
+  },
+  {
+   "net": "net24",
+   "style": "wire",
+   "note": "x~1310 between Cext (C0) and Rext (R2)"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 596,
+   "pairs": [
+    [
+     "M5",
+     "M4"
+    ],
+    [
+     "M3",
+     "M0"
+    ]
+   ],
+   "self_symmetric": []
+  },
+  {
+   "axis": "vertical",
+   "coord": 337,
+   "pairs": [
+    [
+     "M6",
+     "M7"
+    ]
+   ],
+   "self_symmetric": []
+  }
+ ],
+ "rows": [
+  [
+   "M3",
+   "M0"
+  ],
+  [
+   "M1"
+  ],
+  [
+   "M2"
+  ],
+  [
+   "C2"
+  ],
+  [
+   "R0"
+  ],
+  [
+   "M5",
+   "M4"
+  ],
+  [
+   "M8"
+  ],
+  [
+   "R1"
+  ],
+  [
+   "M6",
+   "M7"
+  ]
+ ],
+ "columns": [
+  [
+   "M6"
+  ],
+  [
+   "M5",
+   "M3"
+  ],
+  [
+   "M4",
+   "M0"
+  ],
+  [
+   "M1",
+   "M8"
+  ],
+  [
+   "M2",
+   "R0",
+   "R1"
+  ],
+  [
+   "C0",
+   "R2"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "Error amplifier",
+   "function": "PMOS mirror load M3(diode)/M0 over NMOS input pair M5 (Vref) / M4 (feedback), tail M7",
+   "devices": [
+    "M3",
+    "M0",
+    "M5",
+    "M4",
+    "M7"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "Bias mirror",
+   "function": "diode M6 fed by I1, mirrored to M7 (tail) and M8 (second-stage sink)",
+   "devices": [
+    "M6",
+    "M7",
+    "M8"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "Second stage with Miller cap",
+   "function": "M1 with sink M8 and compensation C1(book)=C2",
+   "devices": [
+    "M1",
+    "M8",
+    "C2"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "Pass device and feedback divider",
+   "function": "M9(book)=M2 pass PMOS, R1/R2(book)=R0/R1 divider",
+   "devices": [
+    "M2",
+    "R0",
+    "R1"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "Output load",
+   "function": "Cext/Rext (C0/R2) on Vreg",
+   "devices": [
+    "C0",
+    "R2"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": "LDO drawn left-to-right: bias current I1 and the mirror at the bottom-left, the error amplifier (input pair mid-height, PMOS mirror on top) in the middle, the second stage M7(book) and pass device M9(book) at the top-right, Vreg pin and the divider/load columns at the far right; Vdd rail on top, separate ground symbols along the bottom; feedback from the R1/R2 node runs left on y~687 to M4.",
+ "topology_differences": [
+  "I1 (20u, Vdd -> IB1 node) and Vref (1.2 V, ground -> VB1) are drawn but are not netlist devices; IB1 and VB1 are subckt ports (recorded under external_elements).",
+  "MOS are drawn as 4-terminal LTspice symbols with explicit bulk ties (PMOS bulks to Vdd, NMOS bulks to ground; the M5/M4 bulks share a line y~687 to a ground symbol at x~662); the netlist bulks agree (VDD/VSS).",
+  "Device sizes (W/L, M=20) and values (C1 0.1p, R1 10k, R2 20k, Cext 10u, Rext 1, I1 20u) are printed in the drawing; the netlist carries no values.",
+  "No connectivity mismatch: all 14 devices map by topology."
+ ],
+ "confidence_notes": [
+  "Book->netlist mapping by topology (cross-checked with reference_alt): M1->M6 (IB1 diode), M3->M7 (tail), M8->M8, M2->M5 (gate VB1), M4->M4 (gate net15), M5->M3 (diode PMOS), M6->M0, M7->M1, M9->M2 (pass), C1->C2, R1->R0, R2->R1, Cext->C0, Rext->R2.",
+  "For the LTspice symbols the arrowed outer lead is read as the source and the middle lead as the bulk; gate side = side of the separate gate plate.",
+  "IB1/VB1 port anchors are points on the wires next to the I1/Vref sources (no pin). Centres +/-4 px."
+ ]
+}

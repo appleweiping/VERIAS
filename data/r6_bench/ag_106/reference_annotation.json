@@ -1,0 +1,316 @@
+{
+ "circuit": "ag_106",
+ "image": "reference.png",
+ "image_px": [
+  432,
+  266
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "IREF",
+   "netlist_name": "R0",
+   "netlist_kind": "res",
+   "glyph": "source",
+   "absorbed_into": null,
+   "center": [
+    83,
+    75
+   ],
+   "bbox": [
+    67,
+    60,
+    98,
+    90
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "drawn as the ideal current source 'IREF' (circle, downward arrow) from the VDD tee to the MREF drain; the netlist element in this position (VDD to net07) is resistor R0"
+  },
+  {
+   "drawn_name": "MREF",
+   "netlist_name": "M2",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    106,
+    149
+   ],
+   "bbox": [
+    80,
+    133,
+    128,
+    165
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "W0",
+   "netlist_name": "M1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    160,
+    149
+   ],
+   "bbox": [
+    153,
+    133,
+    187,
+    165
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "W0",
+   "netlist_name": "M3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    237,
+    149
+   ],
+   "bbox": [
+    229,
+    133,
+    262,
+    165
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "W0",
+   "netlist_name": "M4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    339,
+    149
+   ],
+   "bbox": [
+    331,
+    133,
+    362,
+    165
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "W0",
+   "netlist_name": "M5",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    339,
+    208
+   ],
+   "bbox": [
+    331,
+    193,
+    362,
+    222
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "IOUT1",
+   "side": "top",
+   "anchor": [
+    213,
+    48
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "IOUT2",
+   "side": "top",
+   "anchor": [
+    360,
+    48
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    128,
+    30
+   ],
+   "drawn_as": "text_label"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    82,
+    188
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "drawn_as": "tee_symbol_with_text",
+   "positions": [
+    [
+     82,
+     32
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "VSS",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     82,
+     188
+    ],
+    [
+     185,
+     188
+    ],
+    [
+     258,
+     188
+    ],
+    [
+     362,
+     248
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD",
+   "style": "wire_and_label",
+   "note": "one tee symbol (82,32) with text 'VDD' (128,30), stem into the IREF source"
+  },
+  {
+   "net": "VSS",
+   "style": "split_wire_and_labels",
+   "note": "four separate ground symbols under MREF (82), the two parallel W0 devices (185, 258) and the bottom series device (362); no text"
+  },
+  {
+   "net": "net07",
+   "style": "wire",
+   "note": "dot (82,118) under IREF: MREF drain; diode strap y~121 to x~127 and down to dot (127,149) on the common gate line y~149 that runs right through M1, M3 to dot (303,149) and the M4 gate; from (303,149) down x~303 to y~208 into the M5 gate"
+  },
+  {
+   "net": "IOUT1",
+   "style": "wire",
+   "note": "arrow terminal x~213 from the top (y~48) down to dot (213,118) joining the M1 and M3 drains (y~122 strap x 185-260); the arrow is captioned '2IREF' (a current, not a net name)"
+  },
+  {
+   "net": "IOUT2",
+   "style": "wire",
+   "note": "arrow terminal x~360 from the top (y~48) down to the M4 drain; captioned 'IREF/2'"
+  },
+  {
+   "net": "net19",
+   "style": "wire",
+   "note": "x~362 from the M4 source (y~158) down to the M5 drain (y~200)"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 133,
+   "pairs": [
+    [
+     "M2",
+     "M1"
+    ]
+   ],
+   "self_symmetric": [],
+   "note": "MREF and the first W0 device face each other (gate right / gate left) across the diode strap; M3 is a translated copy of M1, M4/M5 a vertical stack with the same orientation"
+  }
+ ],
+ "rows": [
+  [
+   "M2",
+   "M1",
+   "M3",
+   "M4"
+  ],
+  [
+   "M5"
+  ]
+ ],
+ "columns": [
+  [
+   "R0",
+   "M2"
+  ],
+  [
+   "M1"
+  ],
+  [
+   "M3"
+  ],
+  [
+   "M4",
+   "M5"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "Reference branch",
+   "function": "IREF (netlist R0) into diode-connected MREF (M2)",
+   "devices": [
+    "R0",
+    "M2"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "2IREF output (two parallel W0)",
+   "function": "M1 and M3 in parallel, drains joined to the 2IREF terminal",
+   "devices": [
+    "M1",
+    "M3"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "Series Transistors",
+   "function": "M4 over M5 in series (IREF/2 output); caption 'Series Transistors' (~(175,230)) with two arrows pointing at M4 and M5",
+   "devices": [
+    "M4",
+    "M5"
+   ],
+   "drawn_box": false,
+   "drawn_caption": true
+  }
+ ],
+ "signal_flow": "Left-to-right current mirror: reference IREF/MREF at the left, the common gate line y~149 runs right to the 2IREF (parallel pair) and IREF/2 (series pair) outputs, whose current arrows enter from the top; separate ground symbols below each branch.",
+ "topology_differences": [
+  "The reference 'IREF' ideal current source (VDD -> MREF drain) is resistor R0 (VDD-net07) in the netlist; annotated as R0 with glyph 'source'.",
+  "Outputs are drawn as current arrows captioned '2IREF' and 'IREF/2' (no net names); netlist ports IOUT1/IOUT2.",
+  "MOS bulks are not drawn (netlist bulks VSS; M4 bulk VSS with source net19).",
+  "Otherwise no connectivity mismatch: M2 diode on net07, M1/M3 drains on IOUT1, M4 over M5 to IOUT2, all gates on net07."
+ ],
+ "confidence_notes": [
+  "Mapping by topology and reference_alt: MREF=M2; the two parallel W0 devices are interchangeable (both IOUT1/net07/VSS) and were assigned M1 (left) and M3 (right) as in reference_alt; top series device = M4 (drain IOUT2), bottom = M5.",
+  "Small image (432x266): centres +/-2 px."
+ ]
+}

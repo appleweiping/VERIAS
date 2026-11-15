@@ -1,0 +1,261 @@
+{
+ "circuit": "ag_114",
+ "image": "reference.png",
+ "image_px": [
+  324,
+  368
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "I1",
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "source",
+   "absorbed_into": null,
+   "center": [
+    98,
+    90
+   ],
+   "bbox": [
+    82,
+    74,
+    114,
+    105
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "Rb",
+   "netlist_name": "R0",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    98,
+    154
+   ],
+   "bbox": [
+    90,
+    138,
+    106,
+    170
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "M6",
+   "netlist_name": "M4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    85,
+    229
+   ],
+   "bbox": [
+    52,
+    212,
+    100,
+    246
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M5",
+   "netlist_name": "M0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    85,
+    306
+   ],
+   "bbox": [
+    50,
+    272,
+    100,
+    322
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M0",
+   "netlist_name": "M2",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    254,
+    200
+   ],
+   "bbox": [
+    237,
+    182,
+    268,
+    218
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    254,
+    289
+   ],
+   "bbox": [
+    237,
+    272,
+    268,
+    308
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  }
+ ],
+ "abstract_symbols": [],
+ "ports": [
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    140,
+    46
+   ],
+   "drawn_as": "text_label",
+   "note": "Short supply bar y~46 above I1 with text 'VDD'."
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    98,
+    346
+   ],
+   "drawn_as": "none",
+   "note": "Two ground symbols (under M5 and under M1); no text."
+  },
+  {
+   "net": "IOUT1",
+   "side": "top",
+   "anchor": [
+    266,
+    124
+   ],
+   "drawn_as": "pin_stub",
+   "note": "Node X: the M0 drain lead continues up past the dot (267,153) to a free end at y~124; text 'X' right of the dot."
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "drawn_as": "supply_bar_with_text",
+   "positions": [
+    [
+     98,
+     46
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "VSS",
+   "drawn_as": "ground_symbols",
+   "positions": [
+    [
+     98,
+     346
+    ],
+    [
+     267,
+     334
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD",
+   "style": "wire_and_label",
+   "note": "Supply bar 'VDD' directly above I1 (netlist R1)."
+  },
+  {
+   "net": "VSS",
+   "style": "split_wire_and_labels",
+   "note": "Two separate ground symbols (M5 source, M1 source)."
+  },
+  {
+   "net": "IOUT1",
+   "style": "wire_and_label",
+   "note": "Node X: M0 drain, dot (267,153), stub up to y~124; gate loop left to x~190, down to y~292, into the M1 gate. Text 'X'."
+  },
+  {
+   "net": "net09",
+   "style": "wire",
+   "note": "Top node dot (98,122) between I1 and Rb; strap left to x~52, down to y~229, into the M6 gate."
+  },
+  {
+   "net": "net07",
+   "style": "wire_and_label",
+   "note": "Node Vb: dot (98,199) between Rb and the M6 drain; horizontal y~199 right to the M0 gate (crossing the x~190 X loop without a dot); text 'Vb' below the wire."
+  },
+  {
+   "net": "net010",
+   "style": "wire",
+   "note": "Dot (98,275): M6 source to the diode-connected M5 drain/gate loop."
+  },
+  {
+   "net": "net016",
+   "style": "wire_and_label",
+   "note": "Node A: x~266 from the M0 source to the M1 drain; text 'A' beside the wire."
+  }
+ ],
+ "symmetry": [],
+ "groups": [
+  {
+   "name": "Bias generator",
+   "function": "I1 + Rb + M6 + diode M5 column producing Vb (left column)",
+   "devices": [
+    "R1",
+    "R0",
+    "M4",
+    "M0"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "Cascode current-mirror output",
+   "function": "M0 (cascode, gate Vb) over M1 (gate X), output node X (right column)",
+   "devices": [
+    "M2",
+    "M1"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "top: the bias current enters from VDD through I1 at the top of the left column",
+  "outputs_side": "top-right: node X (IOUT1) is the drain of M0, with a stub going up",
+  "direction": "two vertical columns: bias generator on the left (VDD at top, ground at bottom), output stack on the right; Vb links them horizontally",
+  "notes": "Low-voltage cascode bias (Rb sets Vb above M6's gate). The X -> M1 gate loop is drawn around the left of the output stack."
+ },
+ "topology_differences": [
+  "The drawing's ideal current source I1 (VDD -> top of Rb) is the resistor R1 (VDD - net09) in the netlist: same connectivity, different element kind.",
+  "Ground is the netlist port VSS (ground symbols only); MOS bulks are not drawn (all NMOS bulks at VSS).",
+  "Device names differ: drawn M0=M2, M1=M1, M6=M4, M5=M0, Rb=R0, I1=R1; drawn node names Vb=net07, A=net016, X=IOUT1."
+ ],
+ "confidence_notes": [
+  "Mapping unique by connectivity: the diode-connected device at the bottom-left is M0 (net010), the device with drain Vb and gate on the top node is M4, the cascode with gate Vb is M2, the bottom-right device with gate X is M1.",
+  "Coordinates from a 2.5x grid crop of the small (324x368) figure, about +/-3 px."
+ ]
+}

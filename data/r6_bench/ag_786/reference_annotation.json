@@ -1,0 +1,412 @@
+{
+ "circuit": "ag_786",
+ "netlist_cell": "ag_786",
+ "image": "reference.png",
+ "image_px": [
+  670,
+  394
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "Qp1",
+   "netlist_name": "M1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    280,
+    93
+   ],
+   "bbox": [
+    258,
+    75,
+    300,
+    118
+   ],
+   "gate_side": "top",
+   "source_toward": "right",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "Qn2",
+   "netlist_name": "M2",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    280,
+    183
+   ],
+   "bbox": [
+    258,
+    157,
+    300,
+    210
+   ],
+   "gate_side": "top",
+   "source_toward": "right",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "Qp2",
+   "netlist_name": "M3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    280,
+    238
+   ],
+   "bbox": [
+    258,
+    230,
+    300,
+    265
+   ],
+   "gate_side": "top",
+   "source_toward": "right",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "Qn1",
+   "netlist_name": "M4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    280,
+    337
+   ],
+   "bbox": [
+    258,
+    318,
+    300,
+    362
+   ],
+   "gate_side": "top",
+   "source_toward": "right",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "CI (top)",
+   "netlist_name": "C0",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    458,
+    152
+   ],
+   "bbox": [
+    450,
+    140,
+    466,
+    164
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": "top"
+  },
+  {
+   "drawn_name": "CI (bottom)",
+   "netlist_name": "C1",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    458,
+    316
+   ],
+   "bbox": [
+    450,
+    304,
+    466,
+    328
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": "bottom"
+  }
+ ],
+ "abstract_symbols": [
+  {
+   "id": "OPAMP",
+   "kind": "opamp",
+   "drawn_name": null,
+   "netlist_devices": [
+    "Q0",
+    "Q1",
+    "Q2",
+    "Q3",
+    "R0",
+    "R1"
+   ],
+   "center": [
+    462,
+    234
+   ],
+   "bbox": [
+    431,
+    187,
+    505,
+    280
+   ],
+   "note": "Fully differential op-amp triangle (left edge x~431, y 187-280; apex (505,234)); '-' input top (y~207) = net031, '+' input bottom (y~261) = net039; top output (y~207) = VOUT1 (vno), bottom output (y~261) = VOUT2 (vpo). In the netlist it is two parallel NPN differential pairs Q1/Q2 (emitters IB1) and Q0/Q3 (emitters IB2), bases net031 (Q0,Q1) / net039 (Q2,Q3), collectors VOUT1 / VOUT2 with resistor loads R0/R1 from VDD; ports VDD, IB1, IB2 are hidden in the symbol."
+  }
+ ],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "VIN2",
+   "side": "left",
+   "anchor": [
+    207,
+    116
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VIN1",
+   "side": "left",
+   "anchor": [
+    207,
+    359
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VOUT1",
+   "side": "right",
+   "anchor": [
+    594,
+    207
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VOUT2",
+   "side": "right",
+   "anchor": [
+    594,
+    261
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VCONT1",
+   "side": "top",
+   "anchor": [
+    280,
+    79
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VCONT1",
+   "side": "interior",
+   "anchor": [
+    280,
+    322
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VCONT2",
+   "side": "interior",
+   "anchor": [
+    280,
+    161
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VDD",
+   "side": "interior",
+   "anchor": [
+    462,
+    234
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "IB1",
+   "side": "interior",
+   "anchor": [
+    462,
+    234
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "IB2",
+   "side": "interior",
+   "anchor": [
+    462,
+    234
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VSS",
+   "side": "interior",
+   "anchor": [
+    462,
+    234
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [],
+ "net_presentation": [
+  {
+   "net": "VIN2",
+   "style": "wire_and_label",
+   "note": "open-circle terminal 'vpi' (207,116); junction (225,116) to Qp1's left terminal and down x~225 through the X crossing to Qp2's left terminal (y~262)"
+  },
+  {
+   "net": "VIN1",
+   "style": "wire_and_label",
+   "note": "open-circle terminal 'vni' (207,359); junction (225,359) to Qn1 and up through the X crossing to Qn2's left terminal (y~207)"
+  },
+  {
+   "net": "VCONT1",
+   "style": "split_wire_and_labels",
+   "note": "two separate gate terminals labelled 'VC1' (Qp1 at (280,79), Qn1 at (280,322)); joined only by name"
+  },
+  {
+   "net": "VCONT2",
+   "style": "wire_and_label",
+   "note": "one gate terminal 'VC2' (280,161) on Qn2; a vertical wire x~280 continues from the Qn2 gate down to the Qp2 gate plate (y~234)"
+  },
+  {
+   "net": "net031",
+   "style": "wire",
+   "note": "top op-amp input wire y~207: Qp1 right terminal down x~352, Qn2 right terminal, junction (395,207) up to the top CI; unlabeled"
+  },
+  {
+   "net": "net039",
+   "style": "wire",
+   "note": "bottom op-amp input wire y~261: Qp2 right terminal, Qn1 right terminal up x~352, junction (395,261) down to the bottom CI; unlabeled"
+  },
+  {
+   "net": "VOUT1",
+   "style": "wire_and_label",
+   "note": "top output y~207 from the op-amp to the open-circle terminal 'vno' (594,207); junction (540,207) up to the top CI"
+  },
+  {
+   "net": "VOUT2",
+   "style": "wire_and_label",
+   "note": "bottom output y~261 to 'vpo' (594,261); junction (540,261) down to the bottom CI"
+  },
+  {
+   "net": "VDD",
+   "style": "not_drawn",
+   "note": "op-amp supply (R0/R1 loads), hidden inside the op-amp triangle"
+  },
+  {
+   "net": "VSS",
+   "style": "not_drawn",
+   "note": "only the switch bulks; not drawn"
+  },
+  {
+   "net": "IB1",
+   "style": "not_drawn",
+   "note": "op-amp tail of Q1/Q2, hidden inside the op-amp triangle"
+  },
+  {
+   "net": "IB2",
+   "style": "not_drawn",
+   "note": "op-amp tail of Q0/Q3, hidden inside the op-amp triangle"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "horizontal",
+   "coord": 234,
+   "pairs": [
+    [
+     "C0",
+     "C1"
+    ]
+   ],
+   "self_symmetric": [
+    "OPAMP"
+   ]
+  },
+  {
+   "axis": "horizontal",
+   "coord": 213,
+   "pairs": [
+    [
+     "M1",
+     "M4"
+    ],
+    [
+     "M2",
+     "M3"
+    ]
+   ],
+   "self_symmetric": [],
+   "note": "the four switches form a vertical stack with vpi at the top and vni at the bottom; the glyphs are not mirrored (all gate-up, source arrow on the right)"
+  }
+ ],
+ "rows": [
+  [
+   "M2",
+   "C0"
+  ],
+  [
+   "M3",
+   "C1"
+  ]
+ ],
+ "columns": [
+  [
+   "M1",
+   "M2",
+   "M3",
+   "M4"
+  ],
+  [
+   "C0",
+   "C1"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "input chopper / commutating switches ('All transistors matched')",
+   "devices": [
+    "M1",
+    "M2",
+    "M3",
+    "M4"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "integrating capacitors CI",
+   "devices": [
+    "C0",
+    "C1"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "left: vpi (VIN2) top-left and vni (VIN1) bottom-left",
+  "outputs_side": "right: vno (VOUT1) and vpo (VOUT2) at y~207 / y~261",
+  "direction": "left-to-right: input terminals -> 4-switch commutating column with an X crossing -> differential op-amp with CI feedback above and below -> outputs"
+ },
+ "topology_differences": [
+  "The op-amp is drawn as a fully differential triangle; in the netlist it is the flattened devices Q0-Q3 (two parallel NPN pairs) with resistor loads R0/R1; its supply VDD and bias ports IB1/IB2 are not drawn (abstract symbol OPAMP).",
+  "The switches are labelled Qp1/Qn2/Qp2/Qn1 but are nmos4 in the netlist; no supply or ground is drawn (VSS appears only as switch bulks).",
+  "No connectivity mismatch in the drawn part: top node (net031) = Qp1 (vpi, VC1) + Qn2 (vni, VC2) + top CI to vno; bottom node (net039) = Qp2 (vpi, VC2) + Qn1 (vni, VC1) + bottom CI to vpo."
+ ],
+ "confidence_notes": [
+  "Mapping by topology and reference_alt.png: vpi = VIN2, vni = VIN1, VC1 = VCONT1, VC2 = VCONT2, vno = VOUT1, vpo = VOUT2; Qp1 = M1, Qn2 = M2, Qp2 = M3, Qn1 = M4; top CI = C0, bottom CI = C1. The circuit is invariant under swapping (VIN1<->VIN2, VCONT1<->VCONT2), so the VIN/VCONT assignment is fixed by the name correspondence VC1 = VCONT1 and the reference_alt stacking order (M1 top ... M4 bottom), not by topology alone.",
+  "Switches drawn with the gate on top and the source arrow on the right terminal; the netlist sources (net031/net039) are indeed the right (op-amp side) terminals, so source_toward is 'right'.",
+  "Hidden ports VDD/VSS/IB1/IB2 are given the op-amp centre as a nominal anchor with drawn_as 'none'.",
+  "Coordinates measured on a 10-px grid at 2x, +/-2 px."
+ ]
+}

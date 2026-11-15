@@ -1,0 +1,757 @@
+{
+ "circuit": "ag_799",
+ "image": "reference.png",
+ "image_px": [
+  1300,
+  648
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "M16",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    285,
+    177
+   ],
+   "bbox": [
+    252,
+    150,
+    315,
+    208
+   ],
+   "gate_side": "top",
+   "source_toward": "right",
+   "note": "Left series switch, gate label phi1 (netlist VCLK1): vin wire (x~207 up to y~208) to node A (net92). Plain switch symbol without arrow; source_toward follows the netlist source net (net92 on the right)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M12",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    315,
+    260
+   ],
+   "bbox": [
+    282,
+    229,
+    340,
+    288
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "note": "Left shunt switch, gate label phi2 (netlist VCLK2): node A (net92) at the top to a ground symbol at (336,320)."
+  },
+  {
+   "drawn_name": "KC2",
+   "netlist_name": "C2",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    375,
+    208
+   ],
+   "bbox": [
+    366,
+    195,
+    384,
+    222
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "Horizontal capacitor on y~208 between node A (net92) and node B (net105)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M17",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    465,
+    177
+   ],
+   "bbox": [
+    436,
+    150,
+    500,
+    208
+   ],
+   "gate_side": "top",
+   "source_toward": "right",
+   "note": "Middle series switch from node B (net105) to the wire x~553 down to the op-amp - input (net101). Drawn gate label phi1, but netlist gate is VCLK2 (see topology_differences)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M13",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    440,
+    262
+   ],
+   "bbox": [
+    407,
+    233,
+    461,
+    288
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "note": "Middle shunt switch from node B (net105) to ground (413,320). Drawn gate label phi2, but netlist gate is VCLK1."
+  },
+  {
+   "drawn_name": "C2",
+   "netlist_name": "C1",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    594,
+    104
+   ],
+   "bbox": [
+    585,
+    92,
+    603,
+    116
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "Horizontal capacitor on y~104 from node B (riser x~413) to node C (net94) at (685,104)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M18",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    737,
+    73
+   ],
+   "bbox": [
+    705,
+    50,
+    768,
+    104
+   ],
+   "gate_side": "top",
+   "source_toward": "right",
+   "note": "Top-right series switch from node C (net94) to the vout riser x~815. Drawn gate label phi1, but netlist gate is VCLK2."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M15",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    712,
+    155
+   ],
+   "bbox": [
+    682,
+    121,
+    732,
+    188
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "note": "Shunt switch from node C (net94) to ground (686,225). Drawn gate label phi2, but netlist gate is VCLK1."
+  },
+  {
+   "drawn_name": "KC1",
+   "netlist_name": "C0",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    373,
+    467
+   ],
+   "bbox": [
+    364,
+    454,
+    382,
+    480
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "Horizontal input capacitor on y~467 from the vin junction (207,467) to the - input junction (553,467)."
+  },
+  {
+   "drawn_name": "C1",
+   "netlist_name": "C4",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    698,
+    363
+   ],
+   "bbox": [
+    689,
+    350,
+    707,
+    376
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "Horizontal feedback capacitor on y~363 from the - input riser (553,363) to the vout riser (815,363)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M0",
+   "netlist_kind": "pmos",
+   "glyph": "box",
+   "absorbed_into": "OA1",
+   "center": [
+    684,
+    494
+   ],
+   "bbox": [
+    632,
+    429,
+    736,
+    558
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "Transistor of the folded-cascode op-amp; drawn only as the op-amp triangle."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M1",
+   "netlist_kind": "pmos",
+   "glyph": "box",
+   "absorbed_into": "OA1",
+   "center": [
+    684,
+    494
+   ],
+   "bbox": [
+    632,
+    429,
+    736,
+    558
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "Transistor of the folded-cascode op-amp; drawn only as the op-amp triangle."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M2",
+   "netlist_kind": "pmos",
+   "glyph": "box",
+   "absorbed_into": "OA1",
+   "center": [
+    684,
+    494
+   ],
+   "bbox": [
+    632,
+    429,
+    736,
+    558
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "Transistor of the folded-cascode op-amp; drawn only as the op-amp triangle."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M3",
+   "netlist_kind": "pmos",
+   "glyph": "box",
+   "absorbed_into": "OA1",
+   "center": [
+    684,
+    494
+   ],
+   "bbox": [
+    632,
+    429,
+    736,
+    558
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "Transistor of the folded-cascode op-amp; drawn only as the op-amp triangle."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M4",
+   "netlist_kind": "nmos",
+   "glyph": "box",
+   "absorbed_into": "OA1",
+   "center": [
+    684,
+    494
+   ],
+   "bbox": [
+    632,
+    429,
+    736,
+    558
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "Transistor of the folded-cascode op-amp; drawn only as the op-amp triangle."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M5",
+   "netlist_kind": "nmos",
+   "glyph": "box",
+   "absorbed_into": "OA1",
+   "center": [
+    684,
+    494
+   ],
+   "bbox": [
+    632,
+    429,
+    736,
+    558
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "Transistor of the folded-cascode op-amp; drawn only as the op-amp triangle."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M6",
+   "netlist_kind": "nmos",
+   "glyph": "box",
+   "absorbed_into": "OA1",
+   "center": [
+    684,
+    494
+   ],
+   "bbox": [
+    632,
+    429,
+    736,
+    558
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "Transistor of the folded-cascode op-amp; drawn only as the op-amp triangle."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M7",
+   "netlist_kind": "nmos",
+   "glyph": "box",
+   "absorbed_into": "OA1",
+   "center": [
+    684,
+    494
+   ],
+   "bbox": [
+    632,
+    429,
+    736,
+    558
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "Transistor of the folded-cascode op-amp; drawn only as the op-amp triangle."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M8",
+   "netlist_kind": "nmos",
+   "glyph": "box",
+   "absorbed_into": "OA1",
+   "center": [
+    684,
+    494
+   ],
+   "bbox": [
+    632,
+    429,
+    736,
+    558
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "Transistor of the folded-cascode op-amp; drawn only as the op-amp triangle."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M9",
+   "netlist_kind": "nmos",
+   "glyph": "box",
+   "absorbed_into": "OA1",
+   "center": [
+    684,
+    494
+   ],
+   "bbox": [
+    632,
+    429,
+    736,
+    558
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "Transistor of the folded-cascode op-amp; drawn only as the op-amp triangle."
+  }
+ ],
+ "abstract_symbols": [
+  {
+   "id": "OA1",
+   "kind": "opamp",
+   "netlist_devices": [
+    "M0",
+    "M1",
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "M6",
+    "M7",
+    "M8",
+    "M9"
+   ],
+   "center": [
+    684,
+    494
+   ],
+   "bbox": [
+    632,
+    429,
+    736,
+    558
+   ],
+   "note": "Op-amp triangle: '-' input at y~467 (net101 = M9 gate), '+' input at y~527 to ground (M8 gate = VSS), output (736,492) = VOUT1. The netlist realises it as an NMOS-input folded cascode (M8/M9 pair with tail port IB1, PMOS sources M0/M1 on VB3, PMOS cascodes M2/M3 on VB1, NMOS cascodes M4/M5 on VB2, mirror M6/M7)."
+  }
+ ],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "VIN1",
+   "side": "left",
+   "anchor": [
+    152,
+    467
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VOUT1",
+   "side": "right",
+   "anchor": [
+    905,
+    492
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VCLK1",
+   "side": "interior",
+   "anchor": [
+    283,
+    125
+   ],
+   "drawn_as": "text_label"
+  },
+  {
+   "net": "VCLK2",
+   "side": "interior",
+   "anchor": [
+    255,
+    262
+   ],
+   "drawn_as": "text_label"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    553,
+    570
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VDD",
+   "side": "interior",
+   "anchor": [
+    684,
+    494
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VB1",
+   "side": "interior",
+   "anchor": [
+    684,
+    494
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VB2",
+   "side": "interior",
+   "anchor": [
+    684,
+    494
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VB3",
+   "side": "interior",
+   "anchor": [
+    684,
+    494
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "IB1",
+   "side": "interior",
+   "anchor": [
+    684,
+    494
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VSS",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     336,
+     320
+    ],
+    [
+     413,
+     320
+    ],
+    [
+     686,
+     225
+    ],
+    [
+     553,
+     570
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VIN1",
+   "style": "wire_and_label",
+   "note": "Open-circle pin (152,467) labelled 'vin(n)'; wire y~467 to the junction dot (207,467): right through KC1, up x~207 to y~208 into the left series switch."
+  },
+  {
+   "net": "net92",
+   "style": "wire",
+   "note": "Node A: junction dot (336,208) joining the left series switch, the left shunt switch drain and KC2."
+  },
+  {
+   "net": "net105",
+   "style": "wire",
+   "note": "Node B: junction dot (413,208) joining KC2, the middle series switch, the middle shunt switch drain and the riser x~413 up to y~104 into C2."
+  },
+  {
+   "net": "net94",
+   "style": "wire",
+   "note": "Node C: junction dot (685,104) joining C2, the top-right series switch and the shunt switch drain."
+  },
+  {
+   "net": "net101",
+   "style": "wire",
+   "note": "Op-amp - input: series switch right lead along y~208 to x~553, down x~553 through dots (553,363) (C1) and (553,467) (KC1) into the '-' input at y~467."
+  },
+  {
+   "net": "VOUT1",
+   "style": "wire_and_label",
+   "note": "Op-amp output y~492 to the dot (815,492) and the open-circle pin (905,492) labelled 'vout(n) = -Kvin(n)'; riser x~815 up through (815,363) (C1) to y~104 (top-right switch)."
+  },
+  {
+   "net": "VCLK1",
+   "style": "label_only",
+   "note": "Phase label 'phi1' written at gates; drawn at the three series switches (M16, M17, M18), whereas the netlist puts VCLK1 on M16, M13, M15."
+  },
+  {
+   "net": "VCLK2",
+   "style": "label_only",
+   "note": "Phase label 'phi2' written at gates; drawn at the three shunt switches (M12, M13, M15), whereas the netlist puts VCLK2 on M12, M17, M18."
+  },
+  {
+   "net": "VSS",
+   "style": "split_wire_and_labels",
+   "note": "Four separate unlabeled ground symbols: under the left and middle shunt switches (336,320)/(413,320), under the top-right shunt switch (686,225), and on the op-amp '+' input (553,570). Netlist: + input of the op-amp is the M8 gate = VSS."
+  },
+  {
+   "net": "VDD",
+   "style": "wire",
+   "note": "Not drawn: internal to the op-amp triangle (op-amp supply)."
+  },
+  {
+   "net": "VB1",
+   "style": "wire",
+   "note": "Not drawn: internal to the op-amp triangle (PMOS cascode bias (M2/M3 gates))."
+  },
+  {
+   "net": "VB2",
+   "style": "wire",
+   "note": "Not drawn: internal to the op-amp triangle (NMOS cascode bias (M4/M5 gates))."
+  },
+  {
+   "net": "VB3",
+   "style": "wire",
+   "note": "Not drawn: internal to the op-amp triangle (PMOS current-source bias (M0/M1 gates))."
+  },
+  {
+   "net": "IB1",
+   "style": "wire",
+   "note": "Not drawn: internal to the op-amp triangle (input-pair tail node (M8/M9 sources; external tail current))."
+  },
+  {
+   "net": "net99",
+   "style": "wire",
+   "note": "Not drawn: internal to the op-amp triangle (M9 drain / M1 drain / M3 source)."
+  },
+  {
+   "net": "net107",
+   "style": "wire",
+   "note": "Not drawn: internal to the op-amp triangle (M8 drain / M0 drain / M2 source)."
+  },
+  {
+   "net": "net95",
+   "style": "wire",
+   "note": "Not drawn: internal to the op-amp triangle (mirror gate node (M2/M4 drains, M6/M7 gates))."
+  },
+  {
+   "net": "net110",
+   "style": "wire",
+   "note": "Not drawn: internal to the op-amp triangle (M5 source / M7 drain)."
+  },
+  {
+   "net": "net111",
+   "style": "wire",
+   "note": "Not drawn: internal to the op-amp triangle (M4 source / M6 drain)."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 376,
+   "pairs": [
+    [
+     "M16",
+     "M17"
+    ],
+    [
+     "M12",
+     "M13"
+    ]
+   ],
+   "self_symmetric": [
+    "C2"
+   ],
+   "note": "The KC2 switch bridge is drawn mirror-symmetric about the KC2 capacitor (x~376)."
+  }
+ ],
+ "rows": [
+  [
+   "M16",
+   "M17"
+  ],
+  [
+   "M12",
+   "M13"
+  ],
+  [
+   "C0",
+   "@OA1"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "KC2 switched-capacitor branch",
+   "function": "KC2 with two series and two shunt switches between vin and the op-amp - input",
+   "devices": [
+    "M16",
+    "M12",
+    "C2",
+    "M17",
+    "M13"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "C2 switched feedback branch",
+   "function": "C2 from node B to node C with series switch to vout and shunt switch to ground",
+   "devices": [
+    "C1",
+    "M18",
+    "M15"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "continuous-time path",
+   "function": "input capacitor KC1 and feedback capacitor C1 around the op-amp",
+   "devices": [
+    "C0",
+    "C4"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "op-amp",
+   "function": "folded-cascode OTA drawn as one triangle",
+   "devices": [
+    "M0",
+    "M1",
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "M6",
+    "M7",
+    "M8",
+    "M9"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "left: vin(n) pin at (152,467)",
+  "outputs_side": "right: vout(n) pin at (905,492)",
+  "direction": "left-to-right: vin -> KC1 (bottom) and the KC2 switch bridge (top left) -> op-amp - input -> output; feedback C1 and the switched C2 branch return over the top to vout",
+  "notes": "Switched-capacitor gain stage (figure (b)): op-amp triangle bottom right, switches with phi1/phi2 gate labels, grounds as local symbols."
+ },
+ "topology_differences": [
+  "Clock phases differ on four switches: the figure labels all series switches phi1 and all shunt switches phi2, but the netlist has M17 (node B -> - input) and M18 (node C -> vout) on VCLK2 and M13/M15 (nodes B/C -> ground) on VCLK1. The left pair (M16 vin -> A on VCLK1, M12 A -> ground on VCLK2) matches phi1 = VCLK1. Device set and all drain/source connections match; only these four gate nets are swapped.",
+  "The op-amp is drawn as a triangle; the netlist realises it with 10 transistors (M0-M9) and bias/supply ports VDD, VB1, VB2, VB3, IB1 that are not drawn (recorded as abstract symbol OA1).",
+  "Figure capacitor names KC1/KC2/C1/C2 correspond to netlist C0/C2/C4/C1; the switches are unnamed.",
+  "Switch bodies (VSS) are not drawn."
+ ],
+ "confidence_notes": [
+  "Capacitor and switch mapping is by drain/source connectivity and agrees with reference_alt.png: KC1=C0 (VIN1-net101), C1=C4 (net101-VOUT1), KC2=C2 (net92-net105), C2=C1 (net105-net94); switches M16/M12 at node A, M17/M13 at node B, M18/M15 at node C.",
+  "Because of the phase swap, the phi1/phi2 labels at M17, M13, M18 and M15 do not match their netlist gate nets; the VCLK1/VCLK2 port anchors are placed on labels that do match (phi1 at M16, phi2 at M12).",
+  "source_toward for the series switches (no arrow drawn) follows the side on which the netlist source net leaves the symbol.",
+  "Coordinates from a 20 px grid at 1.2x, about +/-3 px. All ten op-amp transistors carry the triangle centre and absorbed_into OA1."
+ ]
+}
