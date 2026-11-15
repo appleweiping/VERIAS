@@ -68,6 +68,20 @@ Reading:
   versions (`tests/round6b/test_agent_parity.py`).
 
 ## 4. Status (see LOG.md for numbers)
+- **Frozen at commit 1d01510 (local tag r6b-final; the remote refused the tag push).** Test run running:
+  `TAG=r6b-final bash scripts/r6b_final.sh` -> runs/r6b_final (logs runs/r6b_final.{model,ext,cpu}.log; end marker
+  R6B_FINAL_RUN_DONE in runs/r6b_final.launch.log). Arms: plan_loop (method; derived plan), plan_loop_noimg,
+  plan_loop_plainimg, plan_loop_norules, plan_loop_nobrief, plan_loop_ex, plan_bo4; external eeschematic, direct,
+  direct_loop, elk; rules (no model).
+- **After the run:** `R=runs/r6b_final OUT=results/r6b/final SPLIT=test W=3
+  ARMS=rules,plan,plan_loop,plan_loop_housesel,plan_loop_last,plan_loop_noimg,plan_loop_plainimg,plan_loop_norules,plan_loop_nobrief,plan_loop_ex,plan_bo4,eeschematic,direct,direct_loop,elk
+  bash scripts/r6b_finalize_dev.sh` (reverify, eval with versions, metrics, paired comparisons, per-group report);
+  then the deck (`scripts/r6_make_ppt.py --before runs/r6_final:plan_loop --after runs/r6b_final:plan_loop`, by
+  dataset and type, complex pairs enlarged) and the paper (paper/r6b: method rewritten; results, abstract,
+  conclusion to write from results/r6b/final; external baselines only).
+- **Dev evidence (M7/M8):** see LOG.md; method plan_loop .833 (M8), vs direct_loop +.047 [+.018, +.077] (M7).
+
+### Earlier status
 - **Merged on the branch (4ab1cc5, 184 tests):** everything of §4 below plus the components toward the official
   drawing (worktree branch r6b-sota): fully differential amplifier polarity (+ input / - output on top), designer
   label convention (anonymous internal nodes wired; ablation arm plan_loop_nolabelpol), structure-aware exemplar
