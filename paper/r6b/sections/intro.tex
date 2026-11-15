@@ -1,0 +1,35 @@
+\section{Introduction}
+
+A growing share of analog design data exists only as SPICE netlists: LLM-based generators emit
+them~\cite{analogcoder,analoggenie}, layout flows consume them~\cite{align}, and image readers extract them from
+figures~\cite{masalachai,amsnet,image2net}. Designers review, debug and hand over circuits as schematics. A generator
+of schematics from netlists must therefore meet two requirements. The drawing must be \emph{exactly} the netlist
+(devices, connections, models, parameters, hierarchy), and it must be organised the way an analog designer organises
+it (supply on top, one symmetry axis per differential core, stacked cascodes, bias branches aside, inputs left and
+outputs right), because that is what makes it reviewable.
+
+Graph-layout tools are exact but ignore analog conventions~\cite{elk,weave}; LLM drawing follows conventions loosely and
+is unverified~\cite{eeschematic,schemato}. In our earlier work, a designer-aware search with a rule-based intent raised
+agreement with designer drawings, but an LLM intent added nothing measurable. Was the LLM's judgement weak, or did it
+never reach the drawing? There, the model's decisions entered only as proposals that a search could outvote, and its
+structural reading of the circuit could not override the rule recognizer.
+
+This paper builds the opposite interface. The LLM acts as the engineer: it reads the netlist and exact derived facts,
+decides a device-level floor plan that the engine realizes \emph{exactly}, looks at the actual saved drawing and fixes
+it by plan revisions or by scripts that operate the schematic editor, while the editor itself (xschem) builds, saves,
+re-opens and re-netlists every version and two independent checks compare it with the input. We make three
+contributions:
+\begin{itemize}
+\item \textbf{A model-agnostic, editor-verified framework} (\S\ref{sec:framework}): a provider-neutral model access layer
+(a coding-agent CLI or any API model), an xschem editor layer in which every drawing is built and edited by editor
+scripts and re-checked on the saved bytes, house rules that exist both as text for the model and as executable checks,
+preserved hierarchy and black boxes, and a structure-preserving selection that stops cosmetic revisions from
+replacing a correct structure.
+\item \textbf{A multi-source benchmark} (\S\ref{sec:bench}) of \BenchN{} netlists with their official drawings from
+ALIGN, AnalogGenie, Image2Net and AMSbench, split by circuit family, with relational agreement to the official drawing,
+electrical fidelity, readability and cost.
+\item \textbf{An attribution study} (\S\ref{sec:results}) that separates engineering repair, more search and the LLM,
+removes each component of the loop, and compares with layered drawing and with an LLM that scripts the drawing
+itself: on the \BenchTest{} test circuits our loop reaches DF \DFplanloop{} versus \DFrules{} for the rule-based search
+and \DFdirectloop{} for direct LLM drawing, with \SRplanloop{} electrically exact drawings.
+\end{itemize}

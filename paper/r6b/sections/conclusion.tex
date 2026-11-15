@@ -1,0 +1,11 @@
+\section{Conclusion}
+The LLM's judgement about how an analog circuit should be drawn is real and large, but only when its decisions reach
+the drawing: compiled exactly into the placement, or applied as edits to the actual saved drawing. More search and
+deterministic repairs of a rule-based drawing do not substitute for it. Exactness comes from the engine and the editor-based checks: a model drawing every wire itself reaches the same
+arrangement where it succeeds, but fails on a third of the circuits and on most complex ones.
+The remaining gap is readability at scale: sparse layouts, text collisions and long wiring on complex circuits,
+which the plan path realises without the search's selection. Limitations: the official drawings were annotated by
+agents of the same model family (the review deck lets readers check every pair); Netgen cannot check designs with
+undefined macros; Weave could not be run in our environment; no Cadence Virtuoso environment was available, so the
+native export targets xschem only. Framework, benchmark, every run and the review deck are released.
+

@@ -1,0 +1,74 @@
+\section{Framework}
+\label{sec:framework}
+\input{figs/flow}
+
+Figure~\ref{fig:flow} shows the flow. Three layers never import each other's internals: a \emph{model access layer},
+an \emph{editor layer} built on the open-source schematic editor xschem~\cite{xschem}, and an \emph{engineering
+layer} (circuit analysis, floor planning, checks, records). One engineering layer serves every way a model can drive
+it, so a result obtained with one model access path carries over to the others.
+
+\subsection{Model access layer and one framework for every driver}
+A request carries a system text, messages with text and image \emph{files}, an output contract (one JSON object) and,
+optionally, tool definitions; a response carries the text, the parsed object or tool calls, token usage, cost and
+latency. Providers are interchangeable by configuration: a coding-agent CLI used through a subscription (our
+experiments), the Anthropic API and any OpenAI-compatible endpoint. A replay cache keyed by the request content (text
+and image bytes) makes runs reproducible, and a ledger records every call. The engineering layer exposes one tool
+registry (brief, rules, draw\_plan, apply\_ops, show, status, finalize, cells) behind four drivers that share it: the
+fixed-step loop used for the experiments, a tool-calling agent for API models, an MCP server through which a coding
+agent operates the framework interactively, and a command line. Scripted-model tests check that the fixed loop and
+the agent produce identical versions.
+
+\subsection{Editor layer: every version is built, saved and re-checked by the editor}
+The engine's drawing is emitted as a Tcl script that \emph{xschem itself} executes to create every instance, wire and
+label and to save the file; edits are further scripts on the saved file. After every build or edit the framework
+(i)~re-opens the saved file and saves it again, requiring identical bytes; (ii)~netlists it with xschem's netlister;
+(iii)~compares that netlist with the input: every device under its own name with the same kind, model word and
+parameter values, all pins through one injective net mapping, the interface pins as written (\emph{name-bound}
+check); and (iv)~runs Netgen LVS~\cite{netgen} against the original deck. A failed build leaves no version. The
+picture the model sees is rendered from the same saved file, and its SHA-256 ties picture, checked netlist and
+delivered file together. Hierarchy is preserved: each definition is drawn as its own cell, children first, and its
+instances become symbols. A fully differential amplifier symbol has its $+$ input and $-$ output on top, so the top
+input-to-output path is the inverting one and each half of a mirrored circuit stays on its own side; cell supply and
+ground pins are recognized from well ties, not only from names.
+
+\subsection{Engineering layer}
+\paragraph{Analysis brief} The model receives the netlist and exact facts: per-device terminals and sizes, per-net
+connections, DC supply-to-ground branches (through channels and resistors, never capacitors; a cell conducts from its
+supply pin to its ground pin), the drive graph, diode-connected devices, and the circuit's mirror symmetry found from
+its differential ports ($p/n$ and numbered twins such as in1/in2). Recognizer outputs are labelled \emph{hints}, and
+the brief states that the order inside a hint is not a placement. A component-removal study on the development split
+(Sec.~\ref{sec:results}) first showed the brief \emph{hurting}; a diagnosis of the affected circuits traced it to a
+false supply rail, capacitor branches, missed port twins and a wrong stage hint, and the redesigned brief helps.
+
+\paragraph{House rules distilled from designers' drawings} Drawing conventions are written once as text for the model
+and as executable checks on the saved drawing (R1--R8: branch order, ports on the outer edge, mirrored pairs,
+stacks, mirror and bias rows, wires versus labels, legibility, block abstraction). Besides textbook practice, they
+encode conventions read off the \emph{development} designer drawings: we compared our drawings with the official ones
+wherever they still differed, proposed general conventions, and kept only those supported by several of the 22
+development drawings and contradicted by none or with a stated exception (e.g.\ a differential signal keeps its side
+through every block; a core's single devices stand inside it on its axis; stacking levels are counted from the rail a
+branch ends on; anonymous internal nodes are wires, named clocks and references are labels at each use). No test
+drawing was read.
+
+\paragraph{Floor plan compiled exactly} The model decides, per device, a slot (column, row), the side its gate faces,
+the orientation of passives, which nets become name labels, the side of each port, the symmetry pairs and the
+functional groups. The plan is compiled \emph{exactly} into the engine's placement, so every decision reaches the
+drawing; the engine routes, places rail glyphs and bulk ties, names nodes and certifies, drawing compact, uniform and
+row-compacted variants of the same slots and keeping the one the house checker scores best. A fidelity report states
+what the engine could not honour. Where a correct plan could not be drawn, the engine gained the capability (ports on
+the drawing edge, switch glyphs for clocked MOS, cell symbols with free supply pins, label pieces).
+
+\paragraph{Review loop on the saved drawing} The model looks at the rendered saved drawing together with the
+electrical verdict, the house-rule findings and its own plan, names concrete problems and returns a revised plan or
+accepts. Each finding is numbered in the list and marked on the picture with the same number (a circle at a point, a
+box around a segment or object), so the model can find on the drawing what the checker reports; large drawings come
+with readable tiles carrying the same marks. Every version is kept; the delivered version is the best-scored
+electrically exact one whose device arrangement still agrees with the model's plan.
+
+\paragraph{Configurations} One loop implements all compared configurations. \textsc{Ours} is the review loop above;
+\textsc{Plan} is its first drawing (the model plans, no review). Ablations remove one component each: the picture, its
+marks, the house rules, the brief, the review loop (four independent plans instead), or the model altogether (the
+rule-based engine alone). External baselines run on the same netlists, checks and metrics: EEschematic~\cite{eeschematic},
+LLM editor scripting in which the model writes every coordinate and wire itself, with and without the same review
+loop (\textsc{Direct}, \textsc{Direct+Loop}; the approach of LLM-driven schematic scripting), and generic layered
+graph drawing (ELK~\cite{elk}).
