@@ -44,6 +44,32 @@ MAC = {"plan_loop": "Ours", "plan": "Plan", "plan_bo4": "BoFour", "plan_loop_noi
        "plan_loop_plainimg": "PlainImg", "plan_loop_norules": "NoRules", "plan_loop_nobrief": "NoBrief",
        "plan_loop_housesel": "HouseSel", "plan_loop_last": "Last", "plan_loop_ex": "Ex", "rules": "NoLLM",
        "eeschematic": "EESch", "direct": "Direct", "direct_loop": "DirectLoop", "elk": "ELK"}
+# round 6b v2 (the revised method, measured on the fresh locked split test2): its components, one removed each
+ABLATIONS_V2 = [
+    ("v2_noloop", "w/o review loop", "the review loop on the saved drawing"),
+    ("v2_house", "w/o consensus, w/o loop (house-score sample)", "consensus selection among the samples (+ loop)"),
+    ("v2_first", "one plan only (no samples, no loop)", "sampling, consensus and the loop together"),
+    ("v2_noimg", "w/o picture of the drawing", "the rendered picture in the review"),
+    ("v2_noex", "w/o designer exemplars", "the retrieved designer arrangements"),
+    ("v2_norules", "w/o house rules", "the house rules (text and checks)"),
+    ("v2_nobrief", "w/o analysis brief", "the analysis brief"),
+    ("rules", "w/o LLM (engine alone)", "the model (rule-based engine alone)"),
+]
+MAC.update({"v2": "Ours", "v2_noloop": "NoLoop", "v2_house": "HouseSel", "v2_first": "First", "v2_noimg": "NoImg",
+            "v2_noex": "NoEx", "v2_norules": "NoRules", "v2_nobrief": "NoBrief"})
+NAME["v2"] = "\\textbf{\\sys{} (ours)}"
+SHORT["v2"] = "Ours"
+
+
+def use_method(method: str):
+    """Select the method whose tables are written: 'v2' (default; test2) or 'plan_loop' (the frozen round-6b run)."""
+    global OURS, ABLATIONS
+    if method == "v2":
+        OURS, ABLATIONS = "v2", ABLATIONS_V2
+    else:
+        OURS = "plan_loop"
+
+
 DS_NAME = {"align": "ALIGN", "analoggenie": "AnalogGenie", "image2net": "Image2Net", "amsbench_topology": "AMSbench"}
 DS_ORDER = ["align", "analoggenie", "image2net", "amsbench_topology"]
 CAT_NAME = {"current_mirror": "Current mirror", "differential_pair": "Differential pair", "amplifier": "Amplifier",
@@ -90,7 +116,9 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--summary", required=True)
     ap.add_argument("--audit", default="", help="visual-audit aggregate JSON (optional)")
+    ap.add_argument("--method", default="v2", choices=("v2", "plan_loop"))
     a = ap.parse_args()
+    use_method(a.method)
 
     man = json.loads((Path(a.bench) / "manifest.json").read_text(encoding="utf-8"))
     pairs = man["pairs"] if isinstance(man, dict) else man
@@ -202,8 +230,12 @@ def main():
     for cx, m in (("simple", "Simple"), ("medium", "Medium"), ("complex", "Complex")):
         mac(f"Bench{m}", sum(p.get("complexity") == cx for p in allp))
         mac(f"Test{m}", sum(p.get("complexity") == cx for p in split))
-    mac("BenchDev", sum(p.get("split") == "dev" for p in allp))
-    mac("BenchTest", sum(p.get("split") == "test" for p in allp))
+    # round 6b v2: development data = the dev split and the original test split; the test is the evaluated split
+    dev_splits = ("dev", "test") if a.split == "test2" else ("dev",)
+    mac("BenchDev", sum(p.get("split") in dev_splits for p in allp))
+    mac("BenchDevOrig", sum(p.get("split") == "dev" for p in allp))
+    mac("BenchTest", sum(p.get("split") == a.split for p in allp))
+    mac("BenchRetired", sum(p.get("split") == "test" for p in allp))
     mac("TestFamilies", len({pid[p].get("family_id") or p for p in ids_all}))
     mac("TestCategories", len({pid[p].get("category") for p in ids_all}))
     for arm, s in S["arms"].items():
