@@ -1,0 +1,396 @@
+{
+ "circuit": "i2n_093",
+ "image": "reference.png",
+ "image_px": [
+  766,
+  530
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "MO1",
+   "netlist_name": "M5",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    105,
+    107
+   ],
+   "bbox": [
+    85,
+    80,
+    120,
+    132
+   ],
+   "gate_side": "right",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "RO1",
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    89,
+    263
+   ],
+   "bbox": [
+    80,
+    226,
+    98,
+    300
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "MO2",
+   "netlist_name": "M8",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    104,
+    416
+   ],
+   "bbox": [
+    85,
+    390,
+    120,
+    440
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "MO3",
+   "netlist_name": "M4",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    358,
+    107
+   ],
+   "bbox": [
+    339,
+    80,
+    374,
+    132
+   ],
+   "gate_side": "right",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "MO4",
+   "netlist_name": "M6",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    232,
+    271
+   ],
+   "bbox": [
+    215,
+    245,
+    250,
+    297
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "MO5",
+   "netlist_name": "M1",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    467,
+    271
+   ],
+   "bbox": [
+    451,
+    245,
+    486,
+    297
+   ],
+   "gate_side": "right",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "MO6",
+   "netlist_name": "M7",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    264,
+    416
+   ],
+   "bbox": [
+    246,
+    390,
+    278,
+    440
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "MO7",
+   "netlist_name": "M9",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    437,
+    416
+   ],
+   "bbox": [
+    420,
+    390,
+    455,
+    440
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "MO8",
+   "netlist_name": "M3",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    625,
+    106
+   ],
+   "bbox": [
+    605,
+    80,
+    641,
+    132
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "MO9",
+   "netlist_name": "M2",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    625,
+    356
+   ],
+   "bbox": [
+    605,
+    328,
+    641,
+    382
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "CC",
+   "netlist_name": "C1",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    546,
+    320
+   ],
+   "bbox": [
+    527,
+    310,
+    567,
+    331
+   ],
+   "gate_side": null,
+   "source_toward": null
+  }
+ ],
+ "abstract_symbols": [],
+ "ports": [
+  {
+   "net": "INN",
+   "side": "left",
+   "anchor": [
+    200,
+    270
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "INP",
+   "side": "right",
+   "anchor": [
+    503,
+    270
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "OUT",
+   "side": "right",
+   "anchor": [
+    680,
+    205
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VCC",
+   "side": "top",
+   "anchor": [
+    381,
+    23
+   ],
+   "drawn_as": "text_label"
+  },
+  {
+   "net": "0",
+   "side": "bottom",
+   "anchor": [
+    369,
+    504
+   ],
+   "drawn_as": "text_label"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VCC",
+   "summary": "top"
+  },
+  {
+   "net": "0",
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VCC",
+   "style": "wire_and_label",
+   "note": "one top rail y~48 (x 30-748) with the text 'VCC' above it at (381,23); feeds the sources of MO1, MO3, MO8"
+  },
+  {
+   "net": "0",
+   "style": "wire_and_label",
+   "note": "one bottom rail y~474 (x 25-748) with the text 'GND' below it at (369,504); sources of MO2, MO6, MO7 and the drain of MO9"
+  },
+  {
+   "net": "INN",
+   "style": "wire_and_label",
+   "note": "short stub y~270 from x~200 into the MO4 gate; text 'VIN-' below-left at ~(180,285)"
+  },
+  {
+   "net": "INP",
+   "style": "wire_and_label",
+   "note": "short stub y~270 from the MO5 gate out to x~503; text 'VIN+' above-right at ~(530,260)"
+  },
+  {
+   "net": "OUT",
+   "style": "wire_and_label",
+   "note": "vertical wire x~639 from the MO8 drain down to the MO9 source; dot (639,205) with a stub right to x~680 and text 'VOUT'; Cc's top wire joins it at the dot (639,285)"
+  },
+  {
+   "net": "net9",
+   "style": "wire",
+   "note": "bias line y~109 from the MO1 gate dot (160,109) through the MO3 gate to the MO8 gate; MO1 diode strap down x~160 to the node dot (88,175); continues down x~88 to the top of RO1"
+  },
+  {
+   "net": "net7",
+   "style": "wire",
+   "note": "from the bottom of RO1 to the dot (88,348): MO2 drain, with a loop right to x~170 down to the MO2 gate (diode)"
+  },
+  {
+   "net": "net12",
+   "style": "wire",
+   "note": "tail node: MO3 drain down to the dot (341,163); horizontal wire y~163 from x~248 to x~453 joining the MO4 and MO5 sources"
+  },
+  {
+   "net": "net11",
+   "style": "wire",
+   "note": "MO4 drain / MO6 drain at the dot (248,357); strap right along y~357 to x~352 and down to the MO6-MO7 gate line y~416 (dot at (352,416))"
+  },
+  {
+   "net": "net22",
+   "style": "wire",
+   "note": "MO5 drain / MO7 drain at the dot (453,357); horizontal wire y~357 to the Cc bottom dot (546,357) and on to the MO9 gate"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 350,
+   "pairs": [
+    [
+     "M6",
+     "M1"
+    ],
+    [
+     "M7",
+     "M9"
+    ]
+   ]
+  }
+ ],
+ "rows": [
+  [
+   "M5",
+   "M4",
+   "M3"
+  ],
+  [
+   "M6",
+   "M1"
+  ],
+  [
+   "M8",
+   "M7",
+   "M9"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "bias branch (MO1 diode, RO1, MO2 diode) at the left",
+   "devices": [
+    "M5",
+    "R1",
+    "M8"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "input stage: MO3 tail, MO4/MO5 PMOS pair, MO6/MO7 NMOS mirror load (centre)",
+   "devices": [
+    "M4",
+    "M6",
+    "M1",
+    "M7",
+    "M9"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "output stage: MO8 current source, MO9 PMOS follower, Cc (right)",
+   "devices": [
+    "M3",
+    "M2",
+    "C1"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": "VCC rail on top and GND rail at the bottom; inputs VIN-/VIN+ enter the centre PMOS pair from the left and right, the first-stage output (MO5/MO7 drain) runs right along y~357 to the MO9 gate, and VOUT leaves at the right edge from the MO8/MO9 column; the bias branch sits at the far left.",
+ "topology_differences": "No connectivity mismatch. MO9 is drawn as a PMOS with its source (arrow) at the top on VOUT and its drain on GND, matching netlist M2 (drain 0, gate net22, source OUT). Cc ties the MO9 gate (net22) to VOUT, matching C1 net22-OUT. MOS bulks are not drawn (netlist ties body to source). Ground is node 0 in the netlist and the labelled GND rail in the drawing.",
+ "confidence_notes": "Device names are auto-generated; mapping by topology (unambiguous): MO1=M5 (PMOS diode on net9), RO1=R1, MO2=M8 (NMOS diode on net7), MO3=M4 (tail), MO4=M6 (gate INN=VIN-, drain net11, diode side of the mirror), MO5=M1 (gate INP=VIN+, drain net22), MO6=M7 (diode), MO7=M9, MO8=M3 (drain OUT), MO9=M2, Cc=C1. MO3's gate plate is on the right of its channel, but the bias line from the left also runs up to it; recorded gate_side 'right'. Coordinates measured on 2.2x zoomed grids, about +/-3 px."
+}

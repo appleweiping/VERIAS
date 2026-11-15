@@ -1,0 +1,599 @@
+{
+ "circuit": "i2n_038",
+ "image": "reference.png",
+ "image_px": [
+  566,
+  370
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "M8",
+   "netlist_name": "M6",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    109.75,
+    83.5
+   ],
+   "bbox": [
+    104,
+    65,
+    134,
+    102
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "note": "Left outer reset PMOS: gate from the left 'latch' pin (latch1), drain lead x~133 down to y~187 (net1)."
+  },
+  {
+   "drawn_name": "M9",
+   "netlist_name": "M5",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    159,
+    83.5
+   ],
+   "bbox": [
+    154,
+    65,
+    184,
+    102
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "note": "Left inner reset PMOS: gate on the latch1 gate line y~84 from M8, drain x~183 down to the Vout- line y~122."
+  },
+  {
+   "drawn_name": "M10",
+   "netlist_name": "M4",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    231.5,
+    83.5
+   ],
+   "bbox": [
+    207,
+    65,
+    237,
+    102
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "note": "Left cross-coupled PMOS: gate column x~257 (to Vout+ via y~137), drain x~207 to Vout-."
+  },
+  {
+   "drawn_name": "M6",
+   "netlist_name": "M13",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    231.5,
+    161.5
+   ],
+   "bbox": [
+    207,
+    143,
+    237,
+    180
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "note": "Left cross-coupled NMOS: gate column x~257 (Vout+), drain x~207 up to Vout-, source down to net1 (207,187)."
+  },
+  {
+   "drawn_name": "M11",
+   "netlist_name": "M3",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    331,
+    83.5
+   ],
+   "bbox": [
+    326,
+    65,
+    356,
+    102
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "note": "Right cross-coupled PMOS: gate column x~306 (Vout- via y~112), drain x~355 to Vout+."
+  },
+  {
+   "drawn_name": "M7",
+   "netlist_name": "M12",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    331,
+    161.5
+   ],
+   "bbox": [
+    326,
+    143,
+    356,
+    180
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "note": "Right cross-coupled NMOS: gate column x~306 (Vout-), drain up to Vout+, source down to net2 (355,187)."
+  },
+  {
+   "drawn_name": "M12",
+   "netlist_name": "M2",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    403.5,
+    83.5
+   ],
+   "bbox": [
+    379,
+    65,
+    409,
+    102
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "note": "Right inner reset PMOS: gate on the latch2 line y~84 from M13, drain x~380 down to the Vout+ line y~122."
+  },
+  {
+   "drawn_name": "M13",
+   "netlist_name": "M1",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    453,
+    83.5
+   ],
+   "bbox": [
+    428,
+    65,
+    459,
+    102
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "note": "Right outer reset PMOS: gate from the right 'latch' pin (latch2), drain x~428 down to y~187 and left to net2."
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "M9",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    147,
+    245
+   ],
+   "bbox": [
+    142,
+    226,
+    172,
+    264
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "note": "Input device, gate pin 'Vinp'; drain x~171 up to the net1 strap y~200; source down to the tail y~283."
+  },
+  {
+   "drawn_name": "M3",
+   "netlist_name": "M10",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    231.5,
+    244.5
+   ],
+   "bbox": [
+    207,
+    226,
+    237,
+    263
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "note": "Reference device, gate pin 'Vrefn'; drain x~207 up to net1; source to the tail."
+  },
+  {
+   "drawn_name": "M4",
+   "netlist_name": "M11",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    331,
+    244.5
+   ],
+   "bbox": [
+    326,
+    226,
+    356,
+    263
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "note": "Reference device, gate pin 'Vrefp'; drain x~355 up to net2; source to the tail."
+  },
+  {
+   "drawn_name": "M5",
+   "netlist_name": "M8",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    416,
+    245
+   ],
+   "bbox": [
+    391,
+    226,
+    421,
+    264
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "note": "Input device, gate pin 'Vinn'; drain x~392 up to the net2 strap y~200; source to the tail."
+  },
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M7",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    257.5,
+    317
+   ],
+   "bbox": [
+    253,
+    298,
+    283,
+    336
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "note": "Tail NMOS, gate pin 'latch' (latch3) from the left; drain x~282 up to the tail wire y~283; source to the ground symbol."
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "vdd!",
+   "side": "top",
+   "anchor": [
+    281,
+    30
+   ],
+   "drawn_as": "pin_stub",
+   "note": "Tee supply bar at (281,30) with text 'Vdd' above at (281,12); stem down to the top rail y~45."
+  },
+  {
+   "net": "latch1",
+   "side": "left",
+   "anchor": [
+    65,
+    84
+   ],
+   "drawn_as": "pin_stub",
+   "note": "Left pin glyph x 65-85 on y~84 with text 'latch' at (37,82) into the M8/M9 gate line."
+  },
+  {
+   "net": "latch2",
+   "side": "right",
+   "anchor": [
+    500,
+    84
+   ],
+   "drawn_as": "pin_stub",
+   "note": "Right pin glyph x 480-500 on y~84 with text 'latch' at (530,82) into the M13/M12 gate line."
+  },
+  {
+   "net": "latch3",
+   "side": "bottom",
+   "anchor": [
+    212,
+    316
+   ],
+   "drawn_as": "pin_stub",
+   "note": "Pin glyph x 212-232 on y~316 with text 'latch' at (185,320) into the tail M1 gate (bottom row)."
+  },
+  {
+   "net": "vout_m",
+   "side": "left",
+   "anchor": [
+    52,
+    122
+   ],
+   "drawn_as": "pin_stub",
+   "note": "Left output pin glyph x 52-74 on y~122, text 'Vout-' at (25,125)."
+  },
+  {
+   "net": "vout_p",
+   "side": "right",
+   "anchor": [
+    511,
+    122
+   ],
+   "drawn_as": "pin_stub",
+   "note": "Right output pin glyph x 490-511 on y~122, text 'Vout+' at (530,125)."
+  },
+  {
+   "net": "vinp",
+   "side": "left",
+   "anchor": [
+    113,
+    245
+   ],
+   "drawn_as": "pin_stub",
+   "note": "Pin glyph x 113-132 on y~245 into the M2 gate, text 'Vinp' at (95,243)."
+  },
+  {
+   "net": "vinn",
+   "side": "right",
+   "anchor": [
+    450,
+    245
+   ],
+   "drawn_as": "pin_stub",
+   "note": "Pin glyph x 430-450 on y~245 into the M5 gate, text 'Vinn' at (470,243)."
+  },
+  {
+   "net": "vrefn",
+   "side": "interior",
+   "anchor": [
+    265,
+    245
+   ],
+   "drawn_as": "pin_stub",
+   "note": "Pin glyph x 247-265 on y~245 from the M3 gate, text 'Vrefn' above-right at (265,233)."
+  },
+  {
+   "net": "vrefp",
+   "side": "interior",
+   "anchor": [
+    298,
+    245
+   ],
+   "drawn_as": "pin_stub",
+   "note": "Pin glyph x 298-318 on y~245 into the M4 gate, text 'Vrefp' above-left at (305,233)."
+  },
+  {
+   "net": "0",
+   "side": "bottom",
+   "anchor": [
+    282,
+    350
+   ],
+   "drawn_as": "none",
+   "note": "Ground symbol under the M1 source (no text)."
+  }
+ ],
+ "rails": [
+  {
+   "net": "vdd!",
+   "drawn_as": "tee_symbol_with_text",
+   "positions": [
+    [
+     281,
+     30
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "0",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     282,
+     350
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "vdd!",
+   "style": "wire_and_label",
+   "note": "Top rail y~45 (x 133-429) fed by the 'Vdd' tee at x~281; every PMOS source rises to it (x 133, 183, 208, 355, 380, 428)."
+  },
+  {
+   "net": "0",
+   "style": "wire",
+   "note": "Only the M1 source stub down to the ground symbol at (282,350)."
+  },
+  {
+   "net": "latch1",
+   "style": "wire_and_label",
+   "note": "Left pin 'latch' into the shared gate line y~84 of M8 and M9. The drawing writes the same name 'latch' on all three latch pins; the netlist keeps them as separate ports latch1/latch2/latch3."
+  },
+  {
+   "net": "latch2",
+   "style": "wire_and_label",
+   "note": "Right pin 'latch' into the shared gate line y~84 of M13 and M12 (same drawn name as latch1/latch3)."
+  },
+  {
+   "net": "latch3",
+   "style": "wire_and_label",
+   "note": "Bottom pin 'latch' into the tail M1 gate (same drawn name as latch1/latch2)."
+  },
+  {
+   "net": "vout_m",
+   "style": "wire_and_label",
+   "note": "Output line y~122 from the 'Vout-' pin to x~207 (M9 drain joins at (183,122)); column x~207 from the M10 drain to the M6 drain; cross strap y~112 from (207,112) to (306,112) and the gate column x~306 of M11/M7."
+  },
+  {
+   "net": "vout_p",
+   "style": "wire_and_label",
+   "note": "Output line y~122 from x~355 to the 'Vout+' pin (M12 drain joins at (380,122)); column x~355 from the M11 drain to the M7 drain; cross strap y~137 from (355,137) to (257,137) and the gate column x~257 of M10/M6."
+  },
+  {
+   "net": "net1",
+   "style": "wire",
+   "note": "Left internal node: M8 drain lead x~133 down to y~187, strap to (207,187) (M6 source), down x~207 to the M3 drain, strap y~200 to x~171 and down to the M2 drain."
+  },
+  {
+   "net": "net2",
+   "style": "wire",
+   "note": "Right internal node: M13 drain lead x~428 down to y~187, strap to (355,187) (M7 source), down x~355 to the M4 drain, strap y~200 to x~392 and down to the M5 drain."
+  },
+  {
+   "net": "net4",
+   "style": "wire",
+   "note": "Tail wire y~283 (x 171-392) joining the M2/M3/M4/M5 sources, with the M1 drain at (282,283)."
+  },
+  {
+   "net": "vinp",
+   "style": "wire_and_label",
+   "note": "Pin 'Vinp' into the M2 gate."
+  },
+  {
+   "net": "vinn",
+   "style": "wire_and_label",
+   "note": "Pin 'Vinn' into the M5 gate."
+  },
+  {
+   "net": "vrefn",
+   "style": "wire_and_label",
+   "note": "Pin 'Vrefn' at the M3 gate."
+  },
+  {
+   "net": "vrefp",
+   "style": "wire_and_label",
+   "note": "Pin 'Vrefp' at the M4 gate."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 281.3,
+   "pairs": [
+    [
+     "M6",
+     "M1"
+    ],
+    [
+     "M5",
+     "M2"
+    ],
+    [
+     "M4",
+     "M3"
+    ],
+    [
+     "M13",
+     "M12"
+    ],
+    [
+     "M9",
+     "M8"
+    ],
+    [
+     "M10",
+     "M11"
+    ]
+   ],
+   "self_symmetric": [
+    "M7"
+   ]
+  }
+ ],
+ "rows": [
+  [
+   "M6",
+   "M5",
+   "M4",
+   "M3",
+   "M2",
+   "M1"
+  ],
+  [
+   "M13",
+   "M12"
+  ],
+  [
+   "M9",
+   "M10",
+   "M11",
+   "M8"
+  ],
+  [
+   "M7"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "reset switches",
+   "function": "latch-gated PMOS precharge devices on net1/vout_m (left, latch1) and vout_p/net2 (right, latch2)",
+   "devices": [
+    "M6",
+    "M5",
+    "M2",
+    "M1"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "cross-coupled latch",
+   "function": "two cross-coupled inverters M4/M13 and M3/M12 between vout_m and vout_p",
+   "devices": [
+    "M4",
+    "M13",
+    "M3",
+    "M12"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "input and reference pairs",
+   "function": "Vinp/Vrefn devices on net1, Vrefp/Vinn devices on net2, common tail net4",
+   "devices": [
+    "M9",
+    "M10",
+    "M11",
+    "M8"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "tail",
+   "function": "latch-clocked tail switch to ground",
+   "devices": [
+    "M7"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "left and right at the bottom row: Vinp at the left edge, Vinn at the right edge (y~245); the references Vrefn/Vrefp point inward in the middle",
+  "outputs_side": "left and right: Vout- left edge, Vout+ right edge at y~122 between the PMOS row and the NMOS latch row",
+  "direction": "bottom-to-top: tail (bottom) -> input/reference pairs -> cross-coupled NMOS -> PMOS row (top); mirror-symmetric about x~281; Vdd top, ground bottom",
+  "notes": "Dynamic latched comparator with reference subtraction; the three 'latch' pins share one drawn name."
+ },
+ "topology_differences": [
+  "The drawing writes 'latch' on three separate pins (left PMOS gates, right PMOS gates, tail gate); the netlist keeps them as three separate ports latch1 (left), latch2 (right), latch3 (tail), i.e. the shared name is not one net in the netlist.",
+  "Device names are auto-generated in the netlist: fig M1..M13 = netlist M7, M9, M10, M11, M8, M13, M12, M6, M5, M4, M3, M2, M1.",
+  "Net names: Vout-/Vout+/Vinp/Vinn/Vrefn/Vrefp/Vdd = vout_m/vout_p/vinp/vinn/vrefn/vrefp/vdd!.",
+  "3-terminal MOS symbols; netlist bodies are tied to the sources. No connectivity mismatch."
+ ],
+ "confidence_notes": [
+  "Mapping is unique by connectivity (cross-coupling, net1/net2 nodes, latch gate lines).",
+  "Centres follow the worked-example convention (midpoint between the channel bar and the gate plate, channel mid-height); bboxes span from the gate plate to the drain/source lead line, measured from dark-pixel runs (+/-1 px).",
+  "latch3 pin is on the bottom row left of the tail device; recorded as side 'bottom'. Vrefn/Vrefp pins point inward between the two halves (side 'interior')."
+ ]
+}

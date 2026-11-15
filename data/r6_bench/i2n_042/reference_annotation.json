@@ -1,0 +1,605 @@
+{
+ "circuit": "i2n_042",
+ "image": "reference.png",
+ "image_px": [
+  589,
+  389
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "M5",
+   "netlist_name": "M3",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    132.75,
+    84
+   ],
+   "bbox": [
+    115,
+    74,
+    136,
+    94
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "note": "Top of the left diode-connected PMOS stack; source on the VDD rail via x~115, gate strapped (x~155) to its drain net6 at y~123."
+  },
+  {
+   "drawn_name": "M6",
+   "netlist_name": "M2",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    132.75,
+    164
+   ],
+   "bbox": [
+    115,
+    154,
+    136,
+    174
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "note": "Middle diode PMOS; source net6 (y~123), drain=gate net2 at y~203."
+  },
+  {
+   "drawn_name": "M7",
+   "netlist_name": "M1",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    132.75,
+    235
+   ],
+   "bbox": [
+    115,
+    225,
+    136,
+    245
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "note": "Bottom diode PMOS; source net2, drain=gate net1 at y~267, which drops on x~115 to the net1 gate line y~307."
+  },
+  {
+   "drawn_name": "4.2µA",
+   "netlist_name": "V1",
+   "netlist_kind": "vsrc",
+   "glyph": "source",
+   "absorbed_into": null,
+   "center": [
+    58.5,
+    175.5
+   ],
+   "bbox": [
+    46,
+    156,
+    71,
+    195
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "Circle with a '+' mark at the top on the far-left wire x~59, labelled '4.2µA' (a current value) but drawn with a voltage-source polarity mark; top terminal to the VDD rail corner (59,43), bottom terminal to net1 at (59,258). Netlist V1 VDD net1 DC 0 (plus terminal on VDD, matching the '+')."
+  },
+  {
+   "drawn_name": "M8",
+   "netlist_name": "M8",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    76.75,
+    299
+   ],
+   "bbox": [
+    59,
+    289,
+    80,
+    309
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "note": "Diode NMOS: drain up x~59 to the net1 node (59,258), strap y~258 to x~99 and down to the gate line y~307; source down x~59 to the ground rail y~347."
+  },
+  {
+   "drawn_name": "M9",
+   "netlist_name": "M10",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    152.75,
+    299
+   ],
+   "bbox": [
+    151,
+    289,
+    172,
+    309
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "note": "Second diode NMOS on net1: drain x~171 up to y~267 (net1 node of M7/fig-M7 drain), gate on the net1 gate line y~307; source to the ground rail."
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "M11",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    200.75,
+    195.5
+   ],
+   "bbox": [
+    199,
+    186,
+    220,
+    205
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "note": "Input device with gate stub labelled V_in^- (Vin_m); drain up x~219 to net4 (y~140), source down to the tail wire y~235."
+  },
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M15",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    331.75,
+    195.5
+   ],
+   "bbox": [
+    314,
+    186,
+    335,
+    205
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "note": "Input device with gate stub labelled V_in^+ (Vin_p); drain up x~313 to net7 (y~140), source down to the tail wire y~235."
+  },
+  {
+   "drawn_name": "M10",
+   "netlist_name": "M14",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    256.75,
+    299
+   ],
+   "bbox": [
+    255,
+    289,
+    276,
+    309
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "note": "Tail current source: drain x~275 up to the tail wire y~235 (net8), gate on the net1 line y~307, source to the ground rail; sits under the input pair axis."
+  },
+  {
+   "drawn_name": "M4",
+   "netlist_name": "M7",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    236.75,
+    100
+   ],
+   "bbox": [
+    219,
+    90,
+    240,
+    110
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "note": "Diode PMOS mirror reference: gate lead y~92 to (259,92), strap down x~259 to its drain node net4 (219,140)."
+  },
+  {
+   "drawn_name": "M3",
+   "netlist_name": "M5",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    296.75,
+    100
+   ],
+   "bbox": [
+    295,
+    90,
+    315,
+    110
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "note": "PMOS mirror output: gate on the net4 line y~92, drain x~313 to net7 (y~140)."
+  },
+  {
+   "drawn_name": "M11",
+   "netlist_name": "M6",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    383.75,
+    100
+   ],
+   "bbox": [
+    382,
+    90,
+    403,
+    110
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "note": "PMOS current source on the net4 gate line y~92 (extends from x~259 to x~383); drain x~400 down to net3."
+  },
+  {
+   "drawn_name": "M12",
+   "netlist_name": "M13",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    383.75,
+    299
+   ],
+   "bbox": [
+    382,
+    289,
+    403,
+    309
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "note": "NMOS current sink, gate on the net1 line y~307, drain x~400 up to net3, source to the ground rail."
+  },
+  {
+   "drawn_name": "M13",
+   "netlist_name": "M9",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    442,
+    229.5
+   ],
+   "bbox": [
+    433,
+    211,
+    451,
+    233
+   ],
+   "gate_side": "bottom",
+   "source_toward": "right",
+   "note": "Drawn horizontally: left terminal (drain) up to y~211 and left to the net3 lead x~400; right terminal (source, with the body stub) to net5 at y~211 -> Cc; gate plate below (y~232) with a lead down x~450 to the long net2 wire y~250."
+  },
+  {
+   "drawn_name": "Cc",
+   "netlist_name": "C1",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    494,
+    211
+   ],
+   "bbox": [
+    489,
+    203,
+    499,
+    219
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "Horizontal capacitor on y~211 between net5 (left, M13 source) and the Vo node (538,211)."
+  },
+  {
+   "drawn_name": "M14",
+   "netlist_name": "M4",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    519.75,
+    100
+   ],
+   "bbox": [
+    518,
+    90,
+    539,
+    110
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "note": "Output PMOS: gate lead y~92 from (498,92), fed by the net7 wire y~140 -> x~498; drain x~538 down to Vo."
+  },
+  {
+   "drawn_name": "M15",
+   "netlist_name": "M12",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    519.75,
+    299
+   ],
+   "bbox": [
+    518,
+    289,
+    539,
+    309
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "note": "Output NMOS sink: gate on the net1 line y~307, drain x~538 up to Vo, source to the ground rail."
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    313,
+    18
+   ],
+   "drawn_as": "pin_stub",
+   "note": "Upward arrow at the top end of the stem x~313 with text 'V_DD' at (338,15); stem joins the top rail y~43."
+  },
+  {
+   "net": "Vo",
+   "side": "right",
+   "anchor": [
+    555,
+    211
+   ],
+   "drawn_as": "pin_stub",
+   "note": "Open-circle terminal at the end of the stub y~211 from the output node (538,211); text 'V_O' at (575,205)."
+  },
+  {
+   "net": "Vin_m",
+   "side": "interior",
+   "anchor": [
+    172,
+    203
+   ],
+   "drawn_as": "pin_stub",
+   "note": "Wire stub y~203 (x 172-200) into the fig-M2 gate; text 'V_in^-' above-left at (186,192)."
+  },
+  {
+   "net": "Vin_p",
+   "side": "interior",
+   "anchor": [
+    360,
+    203
+   ],
+   "drawn_as": "pin_stub",
+   "note": "Wire stub y~203 (x 333-360) from the fig-M1 gate; text 'V_in^+' at (380,193)."
+  },
+  {
+   "net": "0",
+   "side": "bottom",
+   "anchor": [
+    275,
+    367
+   ],
+   "drawn_as": "none",
+   "note": "Ground symbol below the bottom rail on the stem x~275 (no text)."
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "drawn_as": "rail_with_arrow_label",
+   "positions": [
+    [
+     313,
+     18
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "0",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     275,
+     367
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD",
+   "style": "wire_and_label",
+   "note": "Top rail y~43 from x~59 to x~538 with one arrow stem at x~313 labelled V_DD; feeds the V1 source (x~59), the PMOS diode stack (x~115), fig M4/M3/M11/M14 sources."
+  },
+  {
+   "net": "0",
+   "style": "wire",
+   "note": "Bottom rail y~347 from x~59 to x~538 joining all NMOS sources (M8, fig M9, M10, M12, M15); ground symbol on stem x~275."
+  },
+  {
+   "net": "net1",
+   "style": "wire",
+   "note": "Bias node: V1 bottom (59,258), strap y~258 to x~99 and down to the long NMOS gate line y~307 (x 80-523) joining fig M8, M9, M10, M12, M15 gates; fig-M7 drain/gate node y~267 (x 115-171) drops at x~115 to the same gate line; fig-M9 drain at x~171."
+  },
+  {
+   "net": "net2",
+   "style": "wire",
+   "note": "Node y~203 between fig M6 (drain/gate) and fig M7 (source); tap right to x~163, down to the long wire y~250 that runs right to x~450 and up into the M13 gate."
+  },
+  {
+   "net": "net6",
+   "style": "wire",
+   "note": "Node y~123 (x 115-155): fig M5 drain/gate strap and fig M6 source."
+  },
+  {
+   "net": "net4",
+   "style": "wire",
+   "note": "Fig M4 drain node (219,140) strapped to its gate via x~259; gate line y~92 (x 237-383) to fig M3 and M11 gates; down x~219 to the fig-M2 drain."
+  },
+  {
+   "net": "net7",
+   "style": "wire",
+   "note": "Fig M3 drain node (313,140): down to the fig-M1 drain, right along y~140 to x~498 and up to the M14 gate line y~92."
+  },
+  {
+   "net": "net8",
+   "style": "wire",
+   "note": "Tail wire y~235 from the fig-M2 source (x~219) to the fig-M1 source (x~313), with the fig-M10 drain dropping at x~275."
+  },
+  {
+   "net": "net3",
+   "style": "wire",
+   "note": "Vertical x~400 from the fig-M11 drain to the fig-M12 drain; branch y~211 right to the M13 left terminal (an isolated junction dot at (400,235) has no wire)."
+  },
+  {
+   "net": "net5",
+   "style": "wire",
+   "note": "Short wire y~211 from the M13 right (source) terminal to the left plate of Cc."
+  },
+  {
+   "net": "Vo",
+   "style": "wire_and_label",
+   "note": "Right column x~538 from the fig-M14 drain to the fig-M15 drain; junction (538,211) with Cc and the output stub to the open-circle pin 'V_O'."
+  },
+  {
+   "net": "Vin_m",
+   "style": "wire_and_label",
+   "note": "Short gate stub with text V_in^- (fig M2)."
+  },
+  {
+   "net": "Vin_p",
+   "style": "wire_and_label",
+   "note": "Short gate stub with text V_in^+ (fig M1)."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 266.5,
+   "pairs": [
+    [
+     "M11",
+     "M15"
+    ],
+    [
+     "M7",
+     "M5"
+    ]
+   ],
+   "self_symmetric": [
+    "M14"
+   ]
+  }
+ ],
+ "rows": [
+  [
+   "M7",
+   "M5",
+   "M6",
+   "M4"
+  ],
+  [
+   "M11",
+   "M15"
+  ],
+  [
+   "M8",
+   "M10",
+   "M14",
+   "M13",
+   "M12"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "bias generator",
+   "function": "4.2uA reference (V1) into the net1 diodes M8/M10 and the three-high diode-connected PMOS stack M3/M2/M1 (taps net6, net2)",
+   "devices": [
+    "V1",
+    "M8",
+    "M10",
+    "M3",
+    "M2",
+    "M1"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "input differential pair with tail",
+   "function": "NMOS pair fig M2/M1 (Vin_m/Vin_p) on tail net8, fig M10 tail sink",
+   "devices": [
+    "M11",
+    "M15",
+    "M14"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "PMOS mirror load",
+   "function": "diode fig M4 -> fig M3, single-ended first-stage output net7",
+   "devices": [
+    "M7",
+    "M5"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "compensation branch",
+   "function": "PMOS source fig M11, NMOS sink fig M12, common-gate fig M13 (gate net2) and Cc to Vo",
+   "devices": [
+    "M6",
+    "M13",
+    "M9",
+    "C1"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "output stage",
+   "function": "PMOS common-source fig M14 with NMOS current sink fig M15",
+   "devices": [
+    "M4",
+    "M12"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "interior: Vin_m on the left of the input pair (x~172) and Vin_p on its right (x~360), both at y~203 in the middle of the drawing",
+  "outputs_side": "right: Vo open-circle pin at (555,211)",
+  "direction": "left-to-right: bias stack (far left) -> differential pair with PMOS mirror (centre-left) -> compensation branch (centre-right) -> output stage column x~538 (right); VDD rail top, ground rail bottom",
+  "notes": "Two-stage Miller-type op-amp with a common-gate (M13) compensation branch; the NMOS bias line net1 runs along y~307 under every NMOS, the PMOS mirror gate line net4 along y~92."
+ },
+ "topology_differences": [
+  "The reference current source labelled '4.2µA' is drawn as a circle with a '+' polarity mark; the netlist models it as a voltage source V1 VDD net1 DC 0 (same terminals and orientation, different source kind/value).",
+  "Device names are auto-generated in the netlist and differ from the drawing: fig M1/M2/M3/M4/M5/M6/M7/M8/M9/M10/M11/M12/M13/M14/M15 = netlist M15/M11/M5/M7/M3/M2/M1/M8/M10/M14/M6/M13/M9/M4/M12; Cc = C1.",
+  "4-terminal symbols with body stubs tied to the sources, consistent with the netlist (body = source).",
+  "Rendering overlaps: the net4 gate line y~92 runs over the fig-M3 top stub and the net1 gate line y~307 runs over the bottom stubs of fig M10/M12 without junction dots; a stray junction dot sits at (400,235) on net3. No connectivity mismatch with the netlist."
+ ],
+ "confidence_notes": [
+  "Fig M8 and fig M9 are both diode-connected NMOS between net1 and ground (identical topology); they are mapped to netlist M8 and M10 respectively by label order only and could be swapped.",
+  "Centres follow the worked-example convention (midpoint between the channel bar and the gate plate, at the channel mid-height); bboxes span from the gate plate to the drain/source lead line over the channel height, measured from dark-pixel runs (about +/-1 px). For the horizontal M13 (netlist M9) the bbox spans its two leads and the gate plate below.",
+  "Vin_m/Vin_p pins are gate stubs inside the frame, recorded as side 'interior'."
+ ]
+}

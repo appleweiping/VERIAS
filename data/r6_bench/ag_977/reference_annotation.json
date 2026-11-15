@@ -1,0 +1,612 @@
+{
+ "circuit": "ag_977",
+ "image": "reference.png",
+ "image_px": [
+  1264,
+  458
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "M1 (Circuit 1)",
+   "netlist_name": "M0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    93,
+    146.5
+   ],
+   "bbox": [
+    88,
+    121,
+    132,
+    172
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M2 (Circuit 1)",
+   "netlist_name": "M1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    93,
+    249.5
+   ],
+   "bbox": [
+    88,
+    224,
+    132,
+    275
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M2 (Circuit 2)",
+   "netlist_name": "M2",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    288,
+    143.5
+   ],
+   "bbox": [
+    283,
+    118,
+    327,
+    169
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M1 (Circuit 2)",
+   "netlist_name": "M3",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    288,
+    246.5
+   ],
+   "bbox": [
+    283,
+    221,
+    327,
+    272
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M1 (Circuit 3)",
+   "netlist_name": "M5",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    474,
+    146.5
+   ],
+   "bbox": [
+    469,
+    121,
+    513,
+    172
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M2 (Circuit 3)",
+   "netlist_name": "M4",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    474,
+    249.5
+   ],
+   "bbox": [
+    469,
+    224,
+    513,
+    275
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M2 (Circuit 4)",
+   "netlist_name": "M6",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    664,
+    143.5
+   ],
+   "bbox": [
+    659,
+    118,
+    703,
+    169
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M1 (Circuit 4)",
+   "netlist_name": "M7",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    664,
+    246.5
+   ],
+   "bbox": [
+    659,
+    221,
+    703,
+    272
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M1 (Circuit 5)",
+   "netlist_name": "M8",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    868,
+    146.5
+   ],
+   "bbox": [
+    862,
+    121,
+    906,
+    172
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M2 (Circuit 5)",
+   "netlist_name": "M9",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    868,
+    249.5
+   ],
+   "bbox": [
+    862,
+    224,
+    906,
+    275
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M1 (Circuit 6)",
+   "netlist_name": "M10",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    1077,
+    146.5
+   ],
+   "bbox": [
+    1072,
+    121,
+    1115,
+    172
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M2 (Circuit 6)",
+   "netlist_name": "M11",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    1077,
+    249.5
+   ],
+   "bbox": [
+    1072,
+    224,
+    1115,
+    275
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "VIN1",
+   "side": "left",
+   "anchor": [
+    65,
+    149.5
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VOUT1",
+   "side": "right",
+   "anchor": [
+    169,
+    200
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VIN2",
+   "side": "left",
+   "anchor": [
+    260,
+    249
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VOUT2",
+   "side": "right",
+   "anchor": [
+    361,
+    197
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VIN3",
+   "side": "left",
+   "anchor": [
+    440,
+    149
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VOUT3",
+   "side": "right",
+   "anchor": [
+    550,
+    200
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VIN4",
+   "side": "left",
+   "anchor": [
+    627,
+    249
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VOUT4",
+   "side": "right",
+   "anchor": [
+    740,
+    197
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VIN5",
+   "side": "left",
+   "anchor": [
+    830,
+    149
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VB1",
+   "side": "left",
+   "anchor": [
+    832,
+    252
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VOUT5",
+   "side": "right",
+   "anchor": [
+    938,
+    200
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VB2",
+   "side": "left",
+   "anchor": [
+    1042,
+    149
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VIN6",
+   "side": "left",
+   "anchor": [
+    1042,
+    252
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VOUT6",
+   "side": "right",
+   "anchor": [
+    1148,
+    200
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    626,
+    44
+   ],
+   "drawn_as": "text_label"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    609,
+    366
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "drawn_as": "labelled_rail",
+   "positions": [
+    [
+     626,
+     74
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "VSS",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     609,
+     366
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD",
+   "style": "wire_and_label",
+   "note": "One horizontal top rail y~74 (x 54-1196) shared by all six circuits; text 'VDD' above it at ~(626,44)."
+  },
+  {
+   "net": "VSS",
+   "style": "wire",
+   "note": "One horizontal bottom rail y~323 (x 54-1196) shared by all six circuits; one ground symbol below it at x~609 (y 325-377). No text."
+  },
+  {
+   "net": "VIN1",
+   "style": "wire_and_label",
+   "note": "Gate stub ending in an open-circle terminal at x~65, text 'vin' beside it (Circuit 1); every circuit reuses the generic name 'vin'."
+  },
+  {
+   "net": "VOUT1",
+   "style": "wire_and_label",
+   "note": "Output stub from the middle node to an open-circle terminal at x~169, y~199, text 'vout' to its right (Circuit 1); generic name repeated in every circuit."
+  },
+  {
+   "net": "VIN2",
+   "style": "wire_and_label",
+   "note": "Gate stub ending in an open-circle terminal at x~260, text 'vin' beside it (Circuit 2); every circuit reuses the generic name 'vin'."
+  },
+  {
+   "net": "VOUT2",
+   "style": "wire_and_label",
+   "note": "Output stub from the middle node to an open-circle terminal at x~361, y~199, text 'vout' to its right (Circuit 2); generic name repeated in every circuit."
+  },
+  {
+   "net": "VIN3",
+   "style": "wire_and_label",
+   "note": "Gate stub ending in an open-circle terminal at x~440, text 'vin' beside it (Circuit 3); every circuit reuses the generic name 'vin'."
+  },
+  {
+   "net": "VOUT3",
+   "style": "wire_and_label",
+   "note": "Output stub from the middle node to an open-circle terminal at x~550, y~199, text 'vout' to its right (Circuit 3); generic name repeated in every circuit."
+  },
+  {
+   "net": "VIN4",
+   "style": "wire_and_label",
+   "note": "Gate stub ending in an open-circle terminal at x~627, text 'vin' beside it (Circuit 4); every circuit reuses the generic name 'vin'."
+  },
+  {
+   "net": "VOUT4",
+   "style": "wire_and_label",
+   "note": "Output stub from the middle node to an open-circle terminal at x~740, y~199, text 'vout' to its right (Circuit 4); generic name repeated in every circuit."
+  },
+  {
+   "net": "VIN5",
+   "style": "wire_and_label",
+   "note": "Gate stub ending in an open-circle terminal at x~830, text 'vin' beside it (Circuit 5); every circuit reuses the generic name 'vin'."
+  },
+  {
+   "net": "VOUT5",
+   "style": "wire_and_label",
+   "note": "Output stub from the middle node to an open-circle terminal at x~938, y~199, text 'vout' to its right (Circuit 5); generic name repeated in every circuit."
+  },
+  {
+   "net": "VIN6",
+   "style": "wire_and_label",
+   "note": "Gate stub ending in an open-circle terminal at x~1042, text 'vin' beside it (Circuit 6); every circuit reuses the generic name 'vin'."
+  },
+  {
+   "net": "VOUT6",
+   "style": "wire_and_label",
+   "note": "Output stub from the middle node to an open-circle terminal at x~1148, y~199, text 'vout' to its right (Circuit 6); generic name repeated in every circuit."
+  },
+  {
+   "net": "VB1",
+   "style": "wire_and_label",
+   "note": "Gate stub of Circuit 5 lower NMOS to an open circle at (832,252), text 'V_BN' below-left."
+  },
+  {
+   "net": "VB2",
+   "style": "wire_and_label",
+   "note": "Gate stub of Circuit 6 upper PMOS to an open circle at (1042,149), text 'V_BP' below-left."
+  }
+ ],
+ "symmetry": [],
+ "rows": [
+  [
+   "M0",
+   "M2",
+   "M5",
+   "M6",
+   "M8",
+   "M10"
+  ],
+  [
+   "M1",
+   "M3",
+   "M4",
+   "M7",
+   "M9",
+   "M11"
+  ]
+ ],
+ "columns": [
+  [
+   "M0",
+   "M1"
+  ],
+  [
+   "M2",
+   "M3"
+  ],
+  [
+   "M5",
+   "M4"
+  ],
+  [
+   "M6",
+   "M7"
+  ],
+  [
+   "M8",
+   "M9"
+  ],
+  [
+   "M10",
+   "M11"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "Circuit 1",
+   "function": "NMOS source follower (M0) with diode-connected NMOS load (M1); caption 'Circuit 1' at ~(135,350).",
+   "devices": [
+    "M0",
+    "M1"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "Circuit 2",
+   "function": "PMOS source follower (M3) with diode-connected PMOS load (M2) on top; caption at ~(321,350).",
+   "devices": [
+    "M2",
+    "M3"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "Circuit 3",
+   "function": "NMOS follower (M5) over a PMOS load with gate and drain at ground (M4); caption at ~(509,350).",
+   "devices": [
+    "M5",
+    "M4"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "Circuit 4",
+   "function": "NMOS with gate at VDD (M6) over a PMOS follower (M7); caption at ~(705,350).",
+   "devices": [
+    "M6",
+    "M7"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "Circuit 5",
+   "function": "NMOS follower (M8) with NMOS current-sink load biased by VB1/V_BN (M9); caption at ~(902,350).",
+   "devices": [
+    "M8",
+    "M9"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "Circuit 6",
+   "function": "PMOS current source biased by VB2/V_BP (M10) over a PMOS follower (M11); caption at ~(1110,350).",
+   "devices": [
+    "M10",
+    "M11"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "left of each circuit: every vin/V_B terminal is an open circle on a gate stub to the left of its device",
+  "outputs_side": "right of each circuit: every vout terminal leaves the middle node of its two-transistor stack to the right at y~199",
+  "direction": "six independent two-transistor columns side by side between one shared VDD rail (top) and one shared ground rail (bottom), left to right Circuit 1..6",
+  "notes": "Textbook problem figure (Figure P5.5-9): six single-stage follower/load variants, each a vertical stack of two transistors with all gates facing left; device labels are local to each circuit (M1/M2 repeated)."
+ },
+ "topology_differences": [
+  "Each circuit is drawn with generic local names (M1, M2, vin, vout); the netlist numbers them globally (M0..M11, VIN1..VIN6, VOUT1..VOUT6). Mapping by circuit order and topology.",
+  "V_BN (Circuit 5) = VB1 and V_BP (Circuit 6) = VB2.",
+  "Bulk terminals are not drawn (3-terminal symbols with source arrows); netlist bulks: NMOS to VSS, PMOS to VDD.",
+  "No connectivity mismatch: every drain/gate/source of the 12 transistors matches the netlist."
+ ],
+ "confidence_notes": [
+  "Name mapping is unambiguous (each circuit is a separate column whose devices match one VINk/VOUTk pair); Cadence redraw (reference_alt.png) confirms the circuit order M0/M1, M2/M3, M5/M4, M6/M7, M8/M9, M10/M11.",
+  "Centres = midpoint between gate-plate centre and channel-bar centre, at the channel midpoint, measured from dark-pixel runs (+/-2 px). Circuits 2 and 4 sit 3 px higher than the others.",
+  "Port anchors are the centres of the open-circle terminals. Port 'side' is relative to the circuit the net belongs to (the inputs enter from the left of their own column, outputs leave right); most terminals are interior to the whole figure.",
+  "VDD is a labelled rail (text 'VDD' over the top line), recorded as drawn_as text_label; VSS is shown only by a ground symbol (drawn_as none)."
+ ]
+}

@@ -1,0 +1,365 @@
+{
+ "circuit": "ag_954",
+ "image": "reference.png",
+ "image_px": [
+  574,
+  508
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "M3",
+   "netlist_name": "M0",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    222,
+    136
+   ],
+   "bbox": [
+    200,
+    112,
+    238,
+    160
+   ],
+   "gate_side": "right",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M4",
+   "netlist_name": "M1",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    338,
+    136
+   ],
+   "bbox": [
+    322,
+    112,
+    361,
+    160
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M2",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    184,
+    242
+   ],
+   "bbox": [
+    166,
+    220,
+    205,
+    262
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "M3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    373,
+    242
+   ],
+   "bbox": [
+    355,
+    220,
+    396,
+    262
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M6",
+   "netlist_name": "M4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    280,
+    279
+   ],
+   "bbox": [
+    262,
+    258,
+    300,
+    294
+   ],
+   "gate_side": "top",
+   "source_toward": "right"
+  },
+  {
+   "drawn_name": "M7",
+   "netlist_name": "M5",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    280,
+    310
+   ],
+   "bbox": [
+    262,
+    294,
+    300,
+    330
+   ],
+   "gate_side": "bottom",
+   "source_toward": "right"
+  },
+  {
+   "drawn_name": "M5 x 1/2",
+   "netlist_name": "M6",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    184,
+    400
+   ],
+   "bbox": [
+    165,
+    378,
+    205,
+    420
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M5 x 1/2",
+   "netlist_name": "M7",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    341,
+    400
+   ],
+   "bbox": [
+    320,
+    378,
+    360,
+    420
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [
+  {
+   "kind": "voltage_source_load",
+   "net": "IOUT1",
+   "center": [
+    462,
+    245
+   ],
+   "note": "dashed connection from the iOUT terminal (392,189) to a battery labelled VDD/2 (x~460, y 215-275) and a dashed ground symbol (~(462,295)): the measurement load, not a netlist device"
+  }
+ ],
+ "ports": [
+  {
+   "net": "VIN1",
+   "side": "left",
+   "anchor": [
+    116,
+    240
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VIN2",
+   "side": "left",
+   "anchor": [
+    116,
+    346
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "IOUT1",
+   "side": "right",
+   "anchor": [
+    392,
+    189
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VB1",
+   "side": "left",
+   "anchor": [
+    130,
+    400
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    288,
+    62
+   ],
+   "drawn_as": "text_label"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    279,
+    458
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "summary": "top"
+  },
+  {
+   "net": "VSS",
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD",
+   "style": "wire_and_label",
+   "note": "top bar y~83 (x 202-359) of a rectangle whose sides run down to the M3/M4 sources; text 'VDD' above at (288,62)"
+  },
+  {
+   "net": "VSS",
+   "style": "split_wire_and_labels",
+   "note": "two separate unlabelled ground symbols under the two 'M5 x 1/2' sources at (201,458) and (357,458); no wire between them, no text"
+  },
+  {
+   "net": "VIN1",
+   "style": "wire_and_label",
+   "note": "'+' open-circle terminal (116,240); wire y~240 to the book-M1 gate and on to x~280, down to the book-M6 gate bar (y~262); text '+' left of the circle and 'vIN' between the two inputs"
+  },
+  {
+   "net": "VIN2",
+   "style": "wire_and_label",
+   "note": "'-' open-circle terminal (116,346); wire y~346 (hops over the x~201 and x~357 source columns) to x~409, up to the book-M2 gate (y~240); the book-M7 gate bar drops to it at x~280"
+  },
+  {
+   "net": "IOUT1",
+   "style": "wire_and_label",
+   "note": "book-M4 drain / book-M2 drain column x~359; node (359,189) with a stub right to the open circle (392,189); arrow and text 'iOUT' above"
+  },
+  {
+   "net": "VB1",
+   "style": "wire_and_label",
+   "note": "gate line y~400 from the left arrow (130,400) through the left 'M5 x 1/2' gate to the right one; text 'VNBias1' left of the arrow"
+  },
+  {
+   "net": "net14",
+   "style": "wire",
+   "note": "book-M3 diode: gate line y~136 between the M3/M4 gates, drop at x~281 to y~189 and left to the book-M3/M1 drain column x~202"
+  },
+  {
+   "net": "net9",
+   "style": "wire",
+   "note": "left source node: book-M1 source column x~201 from y~257 down (hop over the '-' line) to the left 'M5 x 1/2' drain (y~384); branch y~294 right to the left terminals of book M6/M7 (x~265)"
+  },
+  {
+   "net": "net15",
+   "style": "wire",
+   "note": "right source node: book-M2 source column x~357 down to the right 'M5 x 1/2' drain; branch y~294 left to the right terminals (sources, arrows) of book M6/M7 (x~296)"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 280,
+   "pairs": [
+    [
+     "M0",
+     "M1"
+    ],
+    [
+     "M2",
+     "M3"
+    ]
+   ]
+  },
+  {
+   "axis": "horizontal",
+   "coord": 294,
+   "pairs": [
+    [
+     "M4",
+     "M5"
+    ]
+   ]
+  }
+ ],
+ "rows": [
+  [
+   "M0",
+   "M1"
+  ],
+  [
+   "M2",
+   "M3"
+  ],
+  [
+   "M6",
+   "M7"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "PMOS mirror load (book M3/M4)",
+   "devices": [
+    "M0",
+    "M1"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "input pair (book M1/M2) with separate source nodes",
+   "devices": [
+    "M2",
+    "M3"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "triode source-degeneration devices M6/M7 between the two source nodes",
+   "devices": [
+    "M4",
+    "M5"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "tail current sources 'M5 x 1/2' on VNBias1",
+   "devices": [
+    "M6",
+    "M7"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": "Both inputs (+ and -) enter from the left edge; the '-' line runs under the circuit to the right-hand device's gate; the output current iOUT leaves to the right at the PMOS mirror output; VDD on top, two ground symbols at the bottom, the bias VNBias1 enters at the lower left.",
+ "topology_differences": "No connectivity mismatch. Drawn but not in the netlist: the dashed VDD/2 battery load on iOUT with its ground. The two tail devices are labelled 'M5 x 1/2' (half of a book device M5); in the netlist they are M6 and M7. MOS bulks are not drawn (netlist: NMOS bulks VSS, PMOS bulks VDD), so the body ties of the input and degeneration devices (source != VSS) are invisible. VSS is drawn only as ground symbols.",
+ "confidence_notes": "Book names differ; mapping by topology and confirmed on reference_alt: book M3=M0 (diode), M4=M1, M1=M2 (gate VIN1='+', source net9), M2=M3 (gate VIN2='-', drain IOUT1, source net15), M6=M4 (gate VIN1, top), M7=M5 (gate VIN2, bottom), left 'M5 x 1/2'=M6 (drain net9), right 'M5 x 1/2'=M7 (drain net15). The '+'/'-' terminals map to VIN1/VIN2 through the gates of book M1/M2. Book M6/M7 are drawn as horizontal-channel NMOS (gates up/down) whose source arrows sit on the right terminal (net15), as in the netlist. Coordinates measured on 1.8x-2.6x zoomed grids, about +/-3 px."
+}

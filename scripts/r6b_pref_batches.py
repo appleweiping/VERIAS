@@ -50,6 +50,11 @@ def main():
     ap.add_argument("--bench", default=str(ROOT / "data" / "r6_bench"))
     ap.add_argument("--img", required=True, help="directory for the anonymous PNG copies (outside the run tree)")
     ap.add_argument("--per-batch", type=int, default=6)
+    ap.add_argument("--b-runs", default="", help="comma list of runs searched in order for arm b (default: --run)")
+    ap.add_argument("--a-label", default="", help="name of a in the key (default: arm a)")
+    ap.add_argument("--b-label", default="", help="name of b in the key (default: arm b)")
+    ap.add_argument("--ids", default="", help="only these pairs (comma list)")
+    ap.add_argument("--splits", default="", help="comma list of splits (default: --split)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--key", required=True)
     a = ap.parse_args()
@@ -57,13 +62,21 @@ def main():
     man = json.loads((bench / "manifest.json").read_text(encoding="utf-8"))
     pairs = man["pairs"] if isinstance(man, dict) else man
     items, key, skipped = [], {}, []
+    splits = set(a.splits.split(",")) if a.splits else {a.split}
+    ids = set(a.ids.split(",")) if a.ids else None
+    b_runs = [Path(x) for x in a.b_runs.split(",") if x] or [run]
+    la, lb = a.a_label or a.a, a.b_label or a.b
     for p in pairs:
         pid = p["pair_id"]
-        if p.get("split") != a.split:
+        if p.get("split") not in splits or (ids is not None and pid not in ids):
             continue
         ref = bench / pid / "reference.png"
         pa, oka = _delivered(run / pid / a.a)
-        pb, okb = _delivered(run / pid / a.b)
+        pb, okb = None, False
+        for br in b_runs:
+            pb, okb = _delivered(br / pid / a.b)
+            if pb is not None:
+                break
         if not (ref.exists() and pa and pb and oka and okb):
             skipped.append({"pair": pid, "a_exact": bool(oka), "b_exact": bool(okb)})
             continue
@@ -72,16 +85,16 @@ def main():
         d = img / pid
         d.mkdir(parents=True, exist_ok=True)
         # file names that do not say which method drew them (a hash of pair and method)
-        fa = d / (hashlib.sha256(f"n2s-pref:{pid}:{a.a}".encode()).hexdigest()[:10] + ".png")
-        fb = d / (hashlib.sha256(f"n2s-pref:{pid}:{a.b}".encode()).hexdigest()[:10] + ".png")
+        fa = d / (hashlib.sha256(f"n2s-pref:{pid}:{la}".encode()).hexdigest()[:10] + ".png")
+        fb = d / (hashlib.sha256(f"n2s-pref:{pid}:{lb}".encode()).hexdigest()[:10] + ".png")
         shutil.copy(pa, fa)
         shutil.copy(pb, fb)
         x1, y1 = (fa, fb) if a_is_x else (fb, fa)
         items.append({"pair": pid, "netlist": str(bench / pid / "input.sp"), "official": str(ref),
                       "judge1": {"X": str(x1), "Y": str(y1)}, "judge2": {"X": str(y1), "Y": str(x1)},
                       "category": p.get("category"), "complexity": p.get("complexity"), "dataset": p.get("dataset")})
-        key[pid] = {"judge1": {"X": a.a if a_is_x else a.b, "Y": a.b if a_is_x else a.a},
-                    "judge2": {"X": a.b if a_is_x else a.a, "Y": a.a if a_is_x else a.b}}
+        key[pid] = {"judge1": {"X": la if a_is_x else lb, "Y": lb if a_is_x else la},
+                    "judge2": {"X": lb if a_is_x else la, "Y": la if a_is_x else lb}}
     n = a.per_batch
     batches = [items[i:i + n] for i in range(0, len(items), n)]
     # the judge-facing batches carry no method names and no orientation key
@@ -90,7 +103,7 @@ def main():
                        for b in batches]}
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(out, indent=1), encoding="utf-8")
-    Path(a.key).write_text(json.dumps({"a": a.a, "b": a.b, "run": str(run), "key": key, "skipped": skipped,
+    Path(a.key).write_text(json.dumps({"a": la, "b": lb, "run": str(run), "key": key, "skipped": skipped,
                                        "meta": {it["pair"]: {k: it[k] for k in ("category", "complexity", "dataset")}
                                                 for it in items}}, indent=1), encoding="utf-8")
     print(f"{len(items)} pairs in {len(batches)} batches; {len(skipped)} skipped (a drawing not exact or missing)")

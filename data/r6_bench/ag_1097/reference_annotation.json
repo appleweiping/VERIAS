@@ -1,0 +1,719 @@
+{
+ "circuit": "ag_1097",
+ "image": "reference.png",
+ "image_px": [
+  1196,
+  866
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "Ls (left)",
+   "netlist_name": "L0",
+   "netlist_kind": "ind",
+   "glyph": "inductor",
+   "absorbed_into": null,
+   "center": [
+    355,
+    160
+   ],
+   "bbox": [
+    342,
+    125,
+    371,
+    197
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "Ls (right)",
+   "netlist_name": "L3",
+   "netlist_kind": "ind",
+   "glyph": "inductor",
+   "absorbed_into": null,
+   "center": [
+    958,
+    160
+   ],
+   "bbox": [
+    943,
+    125,
+    973,
+    198
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "Ch (left)",
+   "netlist_name": "C0",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    531,
+    157
+   ],
+   "bbox": [
+    505,
+    145,
+    558,
+    170
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "Ch (right)",
+   "netlist_name": "C2",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    782,
+    157
+   ],
+   "bbox": [
+    756,
+    145,
+    811,
+    170
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "TG left, NMOS half (gate Clk)",
+   "netlist_name": "M2",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    444,
+    240
+   ],
+   "bbox": [
+    392,
+    228,
+    495,
+    296
+   ],
+   "gate_side": "top",
+   "source_toward": null
+  },
+  {
+   "drawn_name": "TG left, PMOS half (gate Clk-bar)",
+   "netlist_name": "M1",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    444,
+    350
+   ],
+   "bbox": [
+    392,
+    295,
+    495,
+    365
+   ],
+   "gate_side": "bottom",
+   "source_toward": null
+  },
+  {
+   "drawn_name": "TG right, NMOS half (gate Clk)",
+   "netlist_name": "M4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    871,
+    240
+   ],
+   "bbox": [
+    819,
+    228,
+    921,
+    296
+   ],
+   "gate_side": "top",
+   "source_toward": null
+  },
+  {
+   "drawn_name": "TG right, PMOS half (gate Clk-bar)",
+   "netlist_name": "M5",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    871,
+    348
+   ],
+   "bbox": [
+    819,
+    295,
+    921,
+    365
+   ],
+   "gate_side": "bottom",
+   "source_toward": null
+  },
+  {
+   "drawn_name": "Buffer left source follower",
+   "netlist_name": "M3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    590,
+    295
+   ],
+   "bbox": [
+    583,
+    270,
+    621,
+    320
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "Buffer right source follower",
+   "netlist_name": "M6",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    725,
+    295
+   ],
+   "bbox": [
+    692,
+    270,
+    733,
+    320
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "Rbuf (left)",
+   "netlist_name": "R0",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    620,
+    381
+   ],
+   "bbox": [
+    606,
+    345,
+    636,
+    416
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "Rbuf (right)",
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    695,
+    381
+   ],
+   "bbox": [
+    681,
+    345,
+    711,
+    416
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "left input NMOS",
+   "netlist_name": "M0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    326,
+    460
+   ],
+   "bbox": [
+    320,
+    432,
+    355,
+    486
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "right input NMOS",
+   "netlist_name": "M7",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    988,
+    460
+   ],
+   "bbox": [
+    955,
+    432,
+    994,
+    486
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "Lm (left)",
+   "netlist_name": "L1",
+   "netlist_kind": "ind",
+   "glyph": "inductor",
+   "absorbed_into": null,
+   "center": [
+    196,
+    460
+   ],
+   "bbox": [
+    160,
+    447,
+    231,
+    476
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "Lm (right)",
+   "netlist_name": "L4",
+   "netlist_kind": "ind",
+   "glyph": "inductor",
+   "absorbed_into": null,
+   "center": [
+    1116,
+    460
+   ],
+   "bbox": [
+    1082,
+    447,
+    1151,
+    476
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "Cgs (left)",
+   "netlist_name": "C1",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    268,
+    511
+   ],
+   "bbox": [
+    240,
+    500,
+    295,
+    522
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "Cgs (right)",
+   "netlist_name": "C3",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    1046,
+    511
+   ],
+   "bbox": [
+    1020,
+    500,
+    1073,
+    522
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "Le (left)",
+   "netlist_name": "L2",
+   "netlist_kind": "ind",
+   "glyph": "inductor",
+   "absorbed_into": null,
+   "center": [
+    510,
+    586
+   ],
+   "bbox": [
+    476,
+    572,
+    545,
+    601
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "Le (right)",
+   "netlist_name": "L5",
+   "netlist_kind": "ind",
+   "glyph": "inductor",
+   "absorbed_into": null,
+   "center": [
+    800,
+    586
+   ],
+   "bbox": [
+    765,
+    572,
+    834,
+    601
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "tail NMOS (VBias)",
+   "netlist_name": "M8",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    626,
+    661
+   ],
+   "bbox": [
+    619,
+    632,
+    656,
+    690
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  }
+ ],
+ "abstract_symbols": [],
+ "ports": [
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    657,
+    42
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    656,
+    716
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VIN1",
+   "side": "left",
+   "anchor": [
+    130,
+    460
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VIN2",
+   "side": "right",
+   "anchor": [
+    1158,
+    460
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VOUT1",
+   "side": "interior",
+   "anchor": [
+    530,
+    345
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VOUT2",
+   "side": "interior",
+   "anchor": [
+    783,
+    346
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VB1",
+   "side": "bottom",
+   "anchor": [
+    580,
+    662
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VCLK1",
+   "side": "interior",
+   "anchor": [
+    427,
+    172
+   ],
+   "drawn_as": "text_label"
+  },
+  {
+   "net": "VCLK1",
+   "side": "interior",
+   "anchor": [
+    880,
+    172
+   ],
+   "drawn_as": "text_label"
+  },
+  {
+   "net": "VCLK2",
+   "side": "interior",
+   "anchor": [
+    438,
+    437
+   ],
+   "drawn_as": "text_label"
+  },
+  {
+   "net": "VCLK2",
+   "side": "interior",
+   "anchor": [
+    870,
+    437
+   ],
+   "drawn_as": "text_label"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "summary": "top"
+  },
+  {
+   "net": "VSS",
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD",
+   "style": "wire",
+   "note": "one top rail y~95 from x~355 (left Ls) to x~958 (right Ls) with a tee supply symbol at (657,42) above the Buffer box; Ch tops and the buffer drains (x~619, 694) hang from it; no text name."
+  },
+  {
+   "net": "VSS",
+   "style": "split_wire_and_labels",
+   "note": "three separate ground symbols: under the tail NMOS M8 (656,716) and under each Rbuf (620,439), (695,439); no rail, no text."
+  },
+  {
+   "net": "VCLK1",
+   "style": "label_only",
+   "note": "'Clk' text over a short gate stub above each TG (NMOS halves M2 and M4) at (427,172) and (880,172); no wire joins them."
+  },
+  {
+   "net": "VCLK2",
+   "style": "label_only",
+   "note": "'Clk-bar' (overlined Clk) text under a gate stub with bubble below each TG (PMOS halves M1 and M5) at (438,437) and (870,437); no wire."
+  },
+  {
+   "net": "net12",
+   "style": "wire",
+   "note": "left drain column x~355 from the left Ls (y~195) down to the M0 drain (y~437); junction (355,295) to the left TG terminal."
+  },
+  {
+   "net": "net24",
+   "style": "wire",
+   "note": "right drain column x~957 from the right Ls down to the M7 drain; junction (957,296) to the right TG terminal."
+  },
+  {
+   "net": "VOUT1",
+   "style": "wire_and_label",
+   "note": "wire y~295 from the left TG (x~495) through the junction (530,295) (left Ch below) to the M3 gate (x~585); drop to the terminal dot (530,345) labelled 'Vout+'."
+  },
+  {
+   "net": "VOUT2",
+   "style": "wire_and_label",
+   "note": "wire y~296 from the right TG (x~819) through the junction (783,296) (right Ch) to the M6 gate (x~733); drop to the terminal dot (783,346) labelled 'Vout-'."
+  },
+  {
+   "net": "net37",
+   "style": "wire_and_label",
+   "note": "M3 source dot (619,318) to the top of the left Rbuf; '+' of the 'V_outbuf' label at (657,290)."
+  },
+  {
+   "net": "net36",
+   "style": "wire_and_label",
+   "note": "M6 source dot (694,318) to the top of the right Rbuf; '-' of the 'V_outbuf' label."
+  },
+  {
+   "net": "net10",
+   "style": "wire",
+   "note": "left gate node: wire y~459 from the left Lm (x~231) through the junction (267,460) (Cgs top) to the M0 gate."
+  },
+  {
+   "net": "net27",
+   "style": "wire",
+   "note": "right gate node: wire y~460 from the right Lm through the junction (1046,460) (Cgs top) to the M7 gate."
+  },
+  {
+   "net": "net39",
+   "style": "wire",
+   "note": "M0 source column x~353 down to the junction (353,557) where the left Cgs bottom joins, then to the left Le at y~584."
+  },
+  {
+   "net": "net38",
+   "style": "wire",
+   "note": "M7 source column x~957 down to the junction (957,557) (right Cgs bottom), then to the right Le at y~584."
+  },
+  {
+   "net": "net19",
+   "style": "wire",
+   "note": "tail junction (656,584) joining both Le and the M8 drain."
+  },
+  {
+   "net": "VIN1",
+   "style": "wire",
+   "note": "outer end of the left Lm (x~161) to x~130, down into the drawn source box (R_src + v_in)."
+  },
+  {
+   "net": "VIN2",
+   "style": "wire",
+   "note": "outer end of the right Lm to x~1158, down to y~736 and left along the bottom wire to the v_in source."
+  },
+  {
+   "net": "VB1",
+   "style": "wire_and_label",
+   "note": "terminal dot (580,662) labelled 'VBias' with a short stub into the M8 gate."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 657,
+   "pairs": [
+    [
+     "M0",
+     "M7"
+    ],
+    [
+     "L0",
+     "L3"
+    ],
+    [
+     "M2",
+     "M4"
+    ],
+    [
+     "M1",
+     "M5"
+    ],
+    [
+     "C0",
+     "C2"
+    ],
+    [
+     "M3",
+     "M6"
+    ],
+    [
+     "R0",
+     "R1"
+    ],
+    [
+     "L1",
+     "L4"
+    ],
+    [
+     "C1",
+     "C3"
+    ],
+    [
+     "L2",
+     "L5"
+    ]
+   ]
+  }
+ ],
+ "groups": [
+  {
+   "name": "Buffer (drawn box, source followers with Rbuf)",
+   "devices": [
+    "M3",
+    "M6",
+    "R0",
+    "R1"
+   ],
+   "drawn_box": true
+  },
+  {
+   "name": "left sampling transmission gate (Clk / Clk-bar)",
+   "devices": [
+    "M2",
+    "M1"
+   ]
+  },
+  {
+   "name": "right sampling transmission gate (Clk / Clk-bar)",
+   "devices": [
+    "M4",
+    "M5"
+   ]
+  },
+  {
+   "name": "hold capacitors Ch",
+   "devices": [
+    "C0",
+    "C2"
+   ]
+  },
+  {
+   "name": "inductively degenerated differential input stage (Lm, Cgs, Ls, Le)",
+   "devices": [
+    "M0",
+    "M7",
+    "L1",
+    "L4",
+    "C1",
+    "C3",
+    "L0",
+    "L3",
+    "L2",
+    "L5"
+   ]
+  },
+  {
+   "name": "tail current source (VBias)",
+   "devices": [
+    "M8"
+   ]
+  }
+ ],
+ "signal_flow": "Differential sub-sampling mixer drawn mirror-symmetric about x~657: the RF source enters at the outer left/right through Lm into the inductively degenerated input pair, the drain nodes (Ls loads to the top VDD rail) are sampled by the clocked transmission gates onto the hold capacitors Ch (Vout+/Vout-), which drive the boxed source-follower Buffer in the centre; tail NMOS (VBias) and ground at the bottom centre.",
+ "topology_differences": "No connectivity mismatch for the 21 netlist elements. Drawn but not in the netlist: the differential source v_in with R_src (box at the far left) between the Lm outer ends - in the netlist VIN1/VIN2 are ports; the 'Buffer' box and 'V_outbuf +/-' labels (buffer outputs net37/net36 are internal nets, not ports). Clk/Clk-bar are netlist ports VCLK1 (NMOS gates) / VCLK2 (PMOS gates). MOS bulks are not drawn (netlist: M0/M7 body = source, M1/M5 body VDD, other NMOS body VSS).",
+ "confidence_notes": "Paper labels are generic (Ls, Lm, Cgs, Le, Ch, Rbuf, Clk); mapping by topology and reference_alt: left side = VIN1/VOUT1 (L1 Lm, C1 Cgs, L0 Ls, L2 Le, M0, TG M2/M1, C0 Ch, buffer M3/R0), right side = VIN2/VOUT2 (L4, C3, L3, L5, M7, TG M4/M5, C2, M6/R1), tail = M8. Each transmission gate is one composite glyph; its NMOS half (gate stub up to 'Clk') is annotated at the upper channel and its PMOS half (bubble gate down to 'Clk-bar') at the lower channel; source_toward is not defined for these pass devices. VIN1/VIN2 have no pin: anchors are the Lm outer ends where the drawn source connects. Coordinates from zoomed grid crops, about +/-3 px."
+}

@@ -1,0 +1,95 @@
+{
+  "circuit": "ag_633",
+  "image": "reference.png",
+  "image_px": [1840, 930],
+  "coordinate_convention": "pixels, origin top-left, y grows downward",
+  "devices": [
+    {"drawn_name": "M1", "netlist_name": "M7", "netlist_kind": "nmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [346, 455], "bbox": [330, 408, 392, 500], "gate_side": "left", "source_toward": "down", "label_side": "top"},
+    {"drawn_name": "M2", "netlist_name": "M8", "netlist_kind": "nmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [1052, 455], "bbox": [1013, 408, 1068, 500], "gate_side": "right", "source_toward": "down", "label_side": "top"},
+    {"drawn_name": "M3", "netlist_name": "M0", "netlist_kind": "pmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [424, 162], "bbox": [391, 114, 472, 206], "gate_side": "left", "source_toward": "up", "label_side": "top"},
+    {"drawn_name": "M4", "netlist_name": "M1", "netlist_kind": "pmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [579.5, 162], "bbox": [547, 114, 627, 206], "gate_side": "left", "source_toward": "up", "label_side": "top"},
+    {"drawn_name": "M5", "netlist_name": "M3", "netlist_kind": "pmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [819, 162], "bbox": [778, 114, 859, 206], "gate_side": "right", "source_toward": "up", "label_side": "top"},
+    {"drawn_name": "M6", "netlist_name": "M2", "netlist_kind": "pmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [975, 162], "bbox": [935, 114, 1017, 206], "gate_side": "right", "source_toward": "up", "label_side": "top"},
+    {"drawn_name": "M7", "netlist_name": "M4", "netlist_kind": "pmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [1084.5, 162], "bbox": [1052, 114, 1132, 206], "gate_side": "left", "source_toward": "up", "label_side": "top"},
+    {"drawn_name": "M8", "netlist_name": "M5", "netlist_kind": "pmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [1434, 308], "bbox": [1405, 260, 1480, 355], "gate_side": "left", "source_toward": "up", "label_side": "top"},
+    {"drawn_name": "M9", "netlist_name": "M6", "netlist_kind": "pmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [1628.5, 345], "bbox": [1598, 297, 1674, 392], "gate_side": "left", "source_toward": "up", "label_side": "top"},
+    {"drawn_name": "M10", "netlist_name": "M12", "netlist_kind": "nmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [1628.5, 565], "bbox": [1598, 518, 1674, 612], "gate_side": "left", "source_toward": "down", "label_side": "top"},
+    {"drawn_name": "M11", "netlist_name": "M10", "netlist_kind": "nmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [119.5, 712], "bbox": [80, 665, 155, 758], "gate_side": "right", "source_toward": "down", "label_side": "top"},
+    {"drawn_name": "M12", "netlist_name": "M9", "netlist_kind": "nmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [696, 712], "bbox": [665, 665, 743, 758], "gate_side": "left", "source_toward": "down", "label_side": "top"},
+    {"drawn_name": "M13", "netlist_name": "M11", "netlist_kind": "nmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [1434, 712], "bbox": [1405, 665, 1480, 758], "gate_side": "left", "source_toward": "down", "label_side": "top"},
+    {"drawn_name": "R1", "netlist_name": "R0", "netlist_kind": "res", "glyph": "resistor", "absorbed_into": null,
+     "center": [1183, 458], "bbox": [1138, 446, 1228, 470], "gate_side": null, "source_toward": null, "label_side": "top"}
+  ],
+  "abstract_symbols": [],
+  "external_elements": [
+    {"kind": "ideal_current_source", "net": "IB1", "center": [78, 272],
+     "note": "Double-circle current source 'Ibias 20u' (arrow down) on the far-left wire x~80 from the Vcc rail (y~53) to the M11 (netlist M10) drain node (82,605). Not a netlist device: IB1 is a port."}
+  ],
+  "ports": [
+    {"net": "VIN1", "side": "left", "anchor": [254, 456], "drawn_as": "pin_stub", "note": "box pin 'In' into the M1 (netlist M7) gate"},
+    {"net": "VB1", "side": "interior", "anchor": [1303, 456], "drawn_as": "pin_stub", "note": "box pin 'Ref' at the far end of R1, mid-right of the drawing"},
+    {"net": "VOUT1", "side": "right", "anchor": [1730, 456], "drawn_as": "pin_stub", "note": "box pin 'Out' at the inverter output"},
+    {"net": "VDD", "side": "top", "anchor": [1730, 52], "drawn_as": "pin_stub", "note": "box pin 'Vcc' at the right end of the top rail"},
+    {"net": "VSS", "side": "bottom", "anchor": [740, 900], "drawn_as": "none", "note": "five separate ground symbols at y~900"},
+    {"net": "IB1", "side": "left", "anchor": [80, 450], "drawn_as": "none", "note": "no pin: the far-left wire carries the drawn Ibias source current into the M11 diode"}
+  ],
+  "rails": [
+    {"net": "VDD", "drawn_as": "wire_with_pin", "positions": [[880, 53], [1730, 52]], "summary": "top"},
+    {"net": "VSS", "drawn_as": "ground_symbol", "positions": [[78, 900], [507, 900], [740, 900], [1478, 900], [1672, 900]], "summary": "bottom"}
+  ],
+  "net_presentation": [
+    {"net": "VDD", "style": "wire", "note": "Top rail y~53 from x~78 to the Vcc pin; drops to every PMOS source and to the Ibias source. PMOS bodies tied to their sources (middle lead)."},
+    {"net": "VSS", "style": "split_wire_and_labels", "note": "Five unconnected ground symbols (under M11, the M1/M2 body line x~507, M12, M13 and M10). The M1/M2 body lead line y~455 drops at x~507 to its own ground."},
+    {"net": "VIN1", "style": "wire_and_label", "note": "Pin 'In' with a stub into the M1 (netlist M7) gate."},
+    {"net": "VB1", "style": "wire_and_label", "note": "Pin 'Ref' at the right end of R1 (netlist R0)."},
+    {"net": "VOUT1", "style": "wire_and_label", "note": "Inverter column x~1672 between the M9 and M10 drains (netlist M6/M12), 'Out' pin at y~456."},
+    {"net": "IB1", "style": "wire", "note": "Ibias wire x~80 to the M11 (netlist M10) diode node (82,605), strap to x~198 and the bias gate line y~714 through M12 (netlist M9) gate (625,714), detour y~604 x 625-857, to the M13 (netlist M11) gate."},
+    {"net": "net13", "style": "wire", "note": "Tail line y~493 joining the M1/M2 sources, drop at x~741 to the M12 (netlist M9) drain; crosses the y~604 bias detour without a dot."},
+    {"net": "net10", "style": "wire", "note": "Left segment of the y~310 line (x 393-662): M1 (netlist M7) drain via x~390, M3 (netlist M0) drain and gate (diode), M4 (netlist M1) gate via x~547, and the crossed diagonal from (662,310) up to the M5 (netlist M3) drain lead y~200."},
+    {"net": "net18", "style": "wire", "note": "Right segment of the y~310 line (x ~741-1410): M4 (netlist M1) drain via the crossed diagonal from y~200, M5 (netlist M3) gate via x~857, M6 (netlist M2) drain and gate (diode, gate node (1015,162) shared with M7), M2 (netlist M8) drain via x~1015 and the M8 (netlist M5) gate."},
+    {"net": "net19", "style": "wire", "note": "M7 (netlist M4) drain column x~1130 down to (1130,458): the M2 (netlist M8) gate and the left end of R1."},
+    {"net": "net21", "style": "wire", "note": "Column x~1478 from the M8 (netlist M5) drain to the M13 (netlist M11) drain, tap at y~458 to x~1557 joining the M9/M10 (netlist M6/M12) gates."}
+  ],
+  "symmetry": [
+    {"axis": "vertical", "coord": 699, "pairs": [["M7", "M8"], ["M0", "M2"], ["M1", "M3"]], "self_symmetric": []}
+  ],
+  "rows": [["M0", "M1", "M3", "M2", "M4"], ["M7", "M8"], ["M10", "M9", "M11"]],
+  "columns": [["M6", "M12"], ["M5", "M11"]],
+  "groups": [
+    {"name": "Input differential pair", "function": "M1/M2 (netlist M7/M8), In vs the R1/Ref node, tail M12 (netlist M9)", "devices": ["M7", "M8", "M9"], "drawn_box": false},
+    {"name": "PMOS load with positive feedback", "function": "diodes M3/M6 (netlist M0/M2) and cross-coupled M4/M5 (netlist M1/M3) drawn with an X crossing", "devices": ["M0", "M1", "M3", "M2"], "drawn_box": false},
+    {"name": "Hysteresis feedback", "function": "M7 (netlist M4) mirrors the right branch into R1 (netlist R0) to shift the M2 gate from Ref", "devices": ["M4", "R0"], "drawn_box": false},
+    {"name": "Bias mirror", "function": "M11 diode (netlist M10) fed by Ibias, sinks M12 and M13 (netlist M9, M11)", "devices": ["M10", "M9", "M11"], "drawn_box": false},
+    {"name": "Output stage and inverter", "function": "M8/M13 (netlist M5/M11) gain stage, M9/M10 (netlist M6/M12) output inverter", "devices": ["M5", "M11", "M6", "M12"], "drawn_box": false}
+  ],
+  "signal_flow": {
+    "inputs_side": "left: 'In' pin at mid height on the left; 'Ref' pin mid-right after R1",
+    "outputs_side": "right: 'Out' pin at the right edge, mid height",
+    "direction": "left to right: input pair and PMOS load in the left/centre, then the M8/M13 stage column x~1478 and the inverter column x~1672; Vcc rail on top, separate ground symbols at the bottom",
+    "notes": "Book comparator with internal hysteresis. The PMOS load row is symmetric about x~699 (input-pair axis) and the cross-coupled pair is drawn with an X of crossing wires; the bias mirror runs along the bottom."
+  },
+  "topology_differences": [
+    "Ideal current source 'Ibias 20u' from Vcc into the M11 diode is drawn; IB1 is a netlist port.",
+    "Device names differ (book M1..M13 vs netlist M0..M12); mapping by topology: M1->M7, M2->M8, M3->M0, M4->M1, M5->M3, M6->M2, M7->M4, M8->M5, M9->M6, M10->M12, M11->M10, M12->M9, M13->M11, R1->R0.",
+    "Ground is drawn as five ground symbols; the netlist names it VSS. MOS bodies are drawn (NMOS bodies to ground, PMOS bodies to their sources) and match the netlist bulks.",
+    "No connectivity mismatch found."
+  ],
+  "confidence_notes": [
+    "Mapping is by connectivity and agrees with reference_alt.png: the M4/M5 crossing (book) is netlist M1 (gate net10, drain net18) and M3 (gate net18, drain net10).",
+    "Centres are midpoints between the measured gate plate and channel bar (red vertical runs), +/-2 px; bboxes include the source/drain/body leads.",
+    "VB1 (Ref) port side 'interior' because its pin sits mid-right of the drawing between the comparator core and the output stage."
+  ]
+}

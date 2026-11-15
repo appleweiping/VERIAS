@@ -1,0 +1,78 @@
+{
+  "circuit": "i2n_076",
+  "image": "reference.png",
+  "image_px": [744, 467],
+  "coordinate_convention": "pixels, origin top-left, y grows downward",
+  "devices": [
+    {"drawn_name": "M3", "netlist_name": "M3", "netlist_kind": "pmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [164, 92], "bbox": [145, 72, 185, 112], "gate_side": "right", "source_toward": "up", "label_side": "left"},
+    {"drawn_name": "M4", "netlist_name": "M2", "netlist_kind": "pmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [302, 89], "bbox": [281, 69, 319, 109], "gate_side": "left", "source_toward": "up", "label_side": "right"},
+    {"drawn_name": "M1", "netlist_name": "M4", "netlist_kind": "nmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [133, 268], "bbox": [112, 249, 151, 287], "gate_side": "left", "source_toward": "down", "label_side": "right"},
+    {"drawn_name": "M2", "netlist_name": "M7", "netlist_kind": "nmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [331, 267], "bbox": [313, 247, 353, 286], "gate_side": "right", "source_toward": "down", "label_side": "left"},
+    {"drawn_name": "M5", "netlist_name": "M6", "netlist_kind": "nmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [208, 383], "bbox": [188, 363, 227, 402], "gate_side": "left", "source_toward": "down", "label_side": "right"},
+    {"drawn_name": "M6", "netlist_name": "M1", "netlist_kind": "pmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [579, 107], "bbox": [559, 86, 597, 127], "gate_side": "left", "source_toward": "up", "label_side": "right"},
+    {"drawn_name": "M7", "netlist_name": "M5", "netlist_kind": "nmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [579, 383], "bbox": [559, 361, 598, 403], "gate_side": "left", "source_toward": "down", "label_side": "right"},
+    {"drawn_name": "Cc", "netlist_name": "C2", "netlist_kind": "cap", "glyph": "capacitor", "absorbed_into": null,
+     "center": [494, 204], "bbox": [482, 186, 505, 222], "gate_side": null, "source_toward": null, "label_side": "top"},
+    {"drawn_name": "CL", "netlist_name": "C1", "netlist_kind": "cap", "glyph": "capacitor", "absorbed_into": null,
+     "center": [638, 274], "bbox": [620, 264, 657, 286], "gate_side": null, "source_toward": null, "label_side": "right"}
+  ],
+  "abstract_symbols": [],
+  "ports": [
+    {"net": "vinn", "side": "left", "anchor": [52, 270], "drawn_as": "pin_stub", "note": "open-circle terminal marked '-' (Vin) into the M1 (netlist M4) gate"},
+    {"net": "vinp", "side": "left", "anchor": [52, 348], "drawn_as": "pin_stub", "note": "open-circle terminal marked '+' (Vin); wire hops over the tail drop and climbs to the M2 (netlist M7) gate"},
+    {"net": "vbias", "side": "left", "anchor": [132, 384], "drawn_as": "pin_stub", "note": "wire end marked '+' of 'Vbias'; one horizontal line feeds the M5 and M7 (netlist M6, M5) gates"},
+    {"net": "VSS", "side": "bottom", "anchor": [355, 452], "drawn_as": "text_label", "note": "bottom rail y~429 named 'Vss' below it; its left end is the '-' of Vbias"},
+    {"net": "VDD", "side": "top", "anchor": [370, 20], "drawn_as": "text_label", "note": "top rail y~43 named 'VDD' above it"}
+  ],
+  "rails": [
+    {"net": "VDD", "drawn_as": "labelled_wire", "positions": [[370, 43]], "summary": "top"},
+    {"net": "VSS", "drawn_as": "labelled_wire", "positions": [[355, 429]], "summary": "bottom"},
+    {"net": "0", "drawn_as": "ground_symbol", "positions": [[638, 335]], "summary": "bottom"}
+  ],
+  "net_presentation": [
+    {"net": "VDD", "style": "wire_and_label", "note": "Top rail y~43 (x 148-594) joining the M3, M4, M6 (netlist M3, M2, M1) sources; text 'VDD' above."},
+    {"net": "VSS", "style": "wire_and_label", "note": "Bottom rail y~429 (x 132-596) joining the M5/M7 (netlist M6/M5) sources; text 'Vss' below, '-' of Vbias at its left end."},
+    {"net": "0", "style": "wire", "note": "Ground symbol under CL (x~638, y~335); separate from the Vss rail."},
+    {"net": "vinn", "style": "wire_and_label", "note": "Terminal '-' at (52,270) with a stub into the M1 (netlist M4) gate; shared caption 'Vin' at (30,300)."},
+    {"net": "vinp", "style": "wire_and_label", "note": "Terminal '+' at (52,348), wire y~348 hopping over the tail drop at x~224, up x~393 to the M2 (netlist M7) gate."},
+    {"net": "vbias", "style": "wire_and_label", "note": "Horizontal y~384 from the '+' end at x~132 through the M5 gate to the M7 gate (x~563)."},
+    {"net": "net9", "style": "wire", "note": "M3 (netlist M3) diode: left column x~148 from the M3 drain to the M1 (netlist M4) drain, strap y~155 to x~224 and up to the M3/M4 gate line y~90."},
+    {"net": "net14", "style": "wire", "note": "Right column x~316 (M4/M2 drains, netlist M2/M7), strap y~155 to x~408, up to the M6 (netlist M1) gate line y~108 and down to the Cc plate at y~204."},
+    {"net": "net8", "style": "wire", "note": "Tail wire y~316 joining the M1/M2 sources, drop at x~224 to the M5 (netlist M6) drain."},
+    {"net": "net17", "style": "wire_and_label", "note": "Output column x~594 (M6/M7 drains, netlist M1/M5) and horizontal y~204 from Cc to the 'Vout' terminal (x~688) with the CL tap at x~638. The crossing of x~594 and y~204 has no dot."}
+  ],
+  "symmetry": [
+    {"axis": "vertical", "coord": 232, "pairs": [["M3", "M2"], ["M4", "M7"]], "self_symmetric": ["M6"]}
+  ],
+  "rows": [["M3", "M2", "M1"], ["M4", "M7"], ["M6", "M5"]],
+  "columns": [["M3", "M4"], ["M2", "M7"], ["M1", "M5"]],
+  "groups": [
+    {"name": "First stage (differential pair with mirror load)", "function": "M1/M2 (netlist M4/M7) NMOS input pair, M3/M4 (netlist M3/M2) PMOS mirror, M5 (netlist M6) tail", "devices": ["M4", "M7", "M3", "M2", "M6"], "drawn_box": false},
+    {"name": "Second stage", "function": "M6 (netlist M1) common-source PMOS with M7 (netlist M5) current-source load, Miller cap Cc (C2), load CL (C1)", "devices": ["M1", "M5", "C2", "C1"], "drawn_box": false}
+  ],
+  "signal_flow": {
+    "inputs_side": "left: Vin '-' and '+' terminals and Vbias '+' all enter from the left edge",
+    "outputs_side": "right: Vout terminal at the right edge (y~204)",
+    "direction": "left to right: first stage on the left half, second stage column x~594 on the right; VDD on top, Vss at the bottom",
+    "notes": "Textbook two-stage Miller op-amp. The first stage is symmetric about x~232 (tail drop on the axis); the second stage is a single column on the right."
+  },
+  "topology_differences": [
+    "Device names differ (auto names in the netlist); mapping by topology: M1->M4, M2->M7, M3->M3, M4->M2, M5->M6, M6->M1, M7->M5, Cc->C2, CL->C1.",
+    "The drawn 'Vout' terminal (net17) is not a port of the netlist subckt (only labelled nets became ports); otherwise every connection matches.",
+    "'Vbias -' is the Vss rail in both the figure and the netlist (vbias is a port, VSS is a port).",
+    "MOS bodies are not drawn; the netlist ties body = source."
+  ],
+  "confidence_notes": [
+    "Mapping is unambiguous by connectivity (diode-connected M3, mirror M4 on the output node, tail M5 drain on the source node, M6 gate on the first-stage output).",
+    "The output column x~594 crosses the Vout wire y~204 with no junction dot; the netlist (and the circuit function) connect them, so it is read as a connection.",
+    "Centres are midpoints between the gate plate and the drain/source lead column, measured from dark pixel runs (+/-2 px).",
+    "Symmetry axis 232 is the midpoint of the first-stage columns (148 and 316); the M1/M2 gate plates are at x 115/350."
+  ]
+}
