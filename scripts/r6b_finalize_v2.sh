@@ -3,13 +3,15 @@
 # loop, best-house sample, first sample) -> re-verification (SHA-bound) -> evaluation (every version) -> re-scored
 # metrics -> paired comparisons (DF, warnings, crossings) -> per-group report -> fidelity audit -> loop stats.
 #   R=runs/r6b_test2 OUT=results/r6b/test2 SPLIT=test2 bash scripts/r6b_finalize_v2.sh  (after source scripts/env_local.sh)
+#   v3 on test3: M=v3 R=runs/r6b_test3 OUT=results/r6b/test3 SPLIT=test3 bash scripts/r6b_finalize_v2.sh
 set -eu
 R=${R:-runs/r6b_test2}
 OUT=${OUT:-results/r6b/test2}
 SPLIT=${SPLIT:-test2}
-ARMS=${ARMS:-v2,v2_noloop,v2_house,v2_first,v2_noex,v2_nobrief,v2_norules,v2_noimg,rules,eeschematic,direct,direct_loop,elk}
+M=${M:-v2}
+ARMS=${ARMS:-$M,${M}_noloop,${M}_house,${M}_first,${M}_noex,${M}_nobrief,${M}_norules,${M}_noimg,rules,eeschematic,direct,direct_loop,elk}
 mkdir -p "$OUT"
-python3 scripts/r6_reselect.py --run $R --from v2 --arms v2_noloop,v2_house,v2_first
+python3 scripts/r6_reselect.py --run $R --from $M --arms ${M}_noloop,${M}_house,${M}_first
 python3 scripts/r6_reverify.py --run $R --workers ${W:-3} --out $R/reverify.jsonl
 python3 scripts/r6_evaluate.py --run $R --versions --split $SPLIT --out $OUT/eval_$SPLIT.jsonl
 python3 scripts/r6b_metrics.py --run $R --split $SPLIT --out $OUT/metrics_$SPLIT.jsonl --arms $ARMS

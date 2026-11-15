@@ -29,7 +29,9 @@ from n2s.engineer.session import deliverable, selection_key  # noqa: E402  the l
 POLICY = {"plan": "plan", "plan_loop_housesel": "best", "plan_loop_last": "last", "rules_redraw": "redraw",
           # round 6b (v2): the method's samples without the review loop - the consensus sample (the anchor the loop
           # reviews), the best house score among the samples (the plan_bo4 rule), the first sample alone
-          "v2_noloop": "anchor", "v2_house": "house_sample", "v2_first": "plan"}
+          "v2_noloop": "anchor", "v2_house": "house_sample", "v2_first": "plan",
+          # round 6b (v3): the same derivations of the v3 method
+          "v3_noloop": "anchor", "v3_house": "house_sample", "v3_first": "plan"}
 SAMPLE_TAGS = ("plan", "plan_s")
 
 

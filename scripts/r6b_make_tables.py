@@ -64,6 +64,14 @@ MAC.update({"v2": "Ours", "v2_noloop": "NoLoop", "v2_house": "HouseSel", "v2_fir
             "v2_noex": "NoEx", "v2_norules": "NoRules", "v2_nobrief": "NoBrief"})
 NAME["v2"] = "\\textbf{\\sys{} (ours)}"
 SHORT["v2"] = "Ours"
+# round 6b v3 (presentation revision after the test2 audit; measured on the fresh split test3): the same components
+ABLATIONS_V3 = [(a.replace("v2_", "v3_"), lab, what) for a, lab, what in ABLATIONS_V2]
+ABLATIONS_V3[5] = ("v3_norules", "w/o house rules", "the house rules (text, checks and the house choice among the "
+                   "engine's drawing variants)")
+CONTRASTS_V3 = [(x.replace("v2", "v3"), y.replace("v2", "v3"), n, w) for x, y, n, w in CONTRASTS_V2]
+MAC.update({k.replace("v2", "v3"): v for k, v in list(MAC.items()) if k.startswith("v2")})
+NAME["v3"] = NAME["v2"]
+SHORT["v3"] = "Ours"
 
 
 def use_method(method: str):
@@ -71,6 +79,8 @@ def use_method(method: str):
     global OURS, ABLATIONS
     if method == "v2":
         OURS, ABLATIONS = "v2", ABLATIONS_V2
+    elif method == "v3":
+        OURS, ABLATIONS = "v3", ABLATIONS_V3
     else:
         OURS = "plan_loop"
 
@@ -121,7 +131,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--summary", required=True)
     ap.add_argument("--audit", default="", help="visual-audit aggregate JSON (optional)")
-    ap.add_argument("--method", default="v2", choices=("v2", "plan_loop"))
+    ap.add_argument("--method", default="v2", choices=("v3", "v2", "plan_loop"))
     ap.add_argument("--pref", default="", help="blind pairwise audit summary (scripts/r6b_pref_aggregate.py)")
     a = ap.parse_args()
     use_method(a.method)
@@ -197,9 +207,10 @@ def main():
         if arm in arms and OURS in arms:
             S["ablations"][arm] = {"label": lab, "what": what, "all": paired(OURS, arm, ids_all),
                                    "both_exact": paired(OURS, arm, ids_all, "x")}
-    if OURS == "v2":
+    if OURS in ("v2", "v3"):
         S["contrasts"] = {name: dict(paired(x, y, ids_all), a=x, b=y, what=what)
-                          for x, y, name, what in CONTRASTS_V2 if x in arms and y in arms}
+                          for x, y, name, what in (CONTRASTS_V3 if OURS == "v3" else CONTRASTS_V2)
+                          if x in arms and y in arms}
     groups = []
     for key, order, names in (("dataset", DS_ORDER, DS_NAME), ("category", CAT_ORDER, CAT_NAME),
                               ("complexity", CX_ORDER, CX_NAME)):
@@ -240,11 +251,13 @@ def main():
         mac(f"Bench{m}", sum(p.get("complexity") == cx for p in allp))
         mac(f"Test{m}", sum(p.get("complexity") == cx for p in split))
     # round 6b v2: development data = the dev split and the original test split; the test is the evaluated split
-    dev_splits = ("dev", "test") if a.split == "test2" else ("dev",)
+    # (v3: test2 has been seen as well - its audit drove the v3 revision - so it is validation data for test3)
+    dev_splits = ("dev", "test") if a.split in ("test2", "test3") else ("dev",)
     mac("BenchDev", sum(p.get("split") in dev_splits for p in allp))
     mac("BenchDevOrig", sum(p.get("split") == "dev" for p in allp))
     mac("BenchTest", sum(p.get("split") == a.split for p in allp))
     mac("BenchRetired", sum(p.get("split") == "test" for p in allp))
+    mac("BenchValidation", sum(p.get("split") == "test2" for p in allp))
     mac("TestFamilies", len({pid[p].get("family_id") or p for p in ids_all}))
     mac("TestCategories", len({pid[p].get("category") for p in ids_all}))
     for arm, s in S["arms"].items():
