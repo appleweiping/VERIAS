@@ -73,18 +73,22 @@
  "category": "hierarchical",
  "family_id": "fam01062",
  "drawing_abstractions": [
-  "none"
+  "opamp triangles (fully differential AP/AN, black-box OPAMP_FD X2/X1)"
  ],
  "names_match_drawing": "partial",
- "names_match_note": "partial: device names are auto-generated (M1.., R1..); labelled nets keep the figure's names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "partial: net names match (Vin+/-, Vout+/-, VCMFB, VDD); device names are auto-generated (netlist M1-M9 vs figure M0-M8). Mapping: M7->M4, M8->M3, M5->M1, M6->M2, M3->M9, M4->M8, M1->M7, M2->M6, M0->M5, AP->X2, AN->X1",
+ "drawing_mismatches": [
+  "the figure's bias label V1 is the undriven internal net net22 (not a port)",
+  "OPAMP_FD is an undefined black box, so its pin order and polarity marks cannot be verified",
+  "MOS bulks not drawn"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "B",
  "source_ref": "ci2n_datasets/validation",
  "subset": "test2",
  "parse_ok_flat": false,
- "flat_error": "UnsupportedNetlistError: 2 problem(s) flattening input:\n  /tmp/claude-0/-home-user-Netlist2Schematic/79ea34ed-bc07-53d1-bb6e-d92aa9db32d6/scratchpad/bench_t2/i2n_092/input.sp:3: X1: subckt 'OPAMP_FD' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /tmp/claude-0/-home-user-Netlist2Schematic/79ea34ed-bc07-53d1-bb6e-d92aa9db32d6/scratchpad/bench_t2/i2n_092/input.sp:4: X2: subckt 'OPAMP_FD' is not defined (flatten; allow_blackbox=True keeps it as a black box)",
+ "flat_error": "UnsupportedNetlistError: 2 problem(s) flattening input:\n  /tmp/claude-0/-home-user-Netlist2Schematic/79ea34ed-bc07-53d1-bb6e-d92aa9db32d6/scratchpad/bench_fin/i2n_092/input.sp:3: X1: subckt 'OPAMP_FD' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /tmp/claude-0/-home-user-Netlist2Schematic/79ea34ed-bc07-53d1-bb6e-d92aa9db32d6/scratchpad/bench_fin/i2n_092/input.sp:4: X2: subckt 'OPAMP_FD' is not defined (flatten; allow_blackbox=True keeps it as a black box)",
  "parse_ok_flat_allow_blackbox": true,
  "flat_device_count_allow_blackbox": 11,
  "parse_ok_hier": false,

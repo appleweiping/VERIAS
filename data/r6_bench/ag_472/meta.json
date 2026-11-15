@@ -89,10 +89,14 @@
  "drawing_abstractions": [
   "none"
  ],
- "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_drawing": "partial",
+ "names_match_note": "partial: M2 and R1 match; figure M1/MB/L1/C1/CB/RS/LB = netlist M0/M1/L0/C0/C1/R0/L1",
+ "drawing_mismatches": [
+  "the figure's IREF source (VDD->IB1) is the port IB1",
+  "the figure's Vin source is the port VIN1",
+  "VSS is shown as four separate ground symbols"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "280",

@@ -87,10 +87,13 @@
  "drawing_abstractions": [
   "none"
  ],
- "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_drawing": "partial",
+ "names_match_note": "partial: figure Q1/Q2 = netlist Q0/Q1, R = R2, the two I sources = R0 (left) and R3 (right), VO1/VO2 = VOUT1/VOUT2",
+ "drawing_mismatches": [
+  "the ideal current sources 'I' are resistors R0/R3 in the netlist",
+  "the two branches are drawn as translated copies, not mirror images, so no symmetry pair is recorded"
+ ],
+ "reference_shows_same_circuit": "partial: the figure's two ideal current sources 'I' are netlist resistors R0 (VDD-VOUT1) and R3 (VDD-VOUT2)",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "516",

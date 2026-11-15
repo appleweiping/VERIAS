@@ -94,9 +94,13 @@
   "none"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: M1=M0, M2=M1, MG1-MG3=M4-M6, M3=M2, M4=M3, 200-ohm=R0 (left)/R1 (right)",
+ "drawing_mismatches": [
+  "the 5 mA ideal current source and VDD=1.2 V are drawn but are not in the netlist (the source output is the port IB1)",
+  "Vin/VLO/VLO-bar/D1-D3 = VIN1/VLO1/VLO2/VCONT1-3; upper Vout terminal = VOUT1, lower = VOUT2",
+  "M3/M4 body ties drawn dashed to the sources (netlist bulk IB1, consistent)"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "857",

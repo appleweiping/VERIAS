@@ -91,12 +91,18 @@
  "category": "switched_capacitor",
  "family_id": "fam00512",
  "drawing_abstractions": [
-  "none"
+  "opamp triangle (M0-M9 folded cascode; C4 listed inside it)"
  ],
- "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_drawing": "partial",
+ "names_match_note": "partial: caps are labelled C1, C1', C2, C2' (= netlist C2, C0, C1, C3) and switches only by phase (phi1 = VCLK1, phi2 = VCLK2); switch names were mapped by topology",
+ "drawing_mismatches": [
+  "op-amp drawn as a triangle (M0-M9) with hidden ports VDD/VB1/VB2/VB3/IB1",
+  "C4 (net84-net92) not drawn",
+  "the bottom-path ground symbols are netlist net05, not VSS",
+  "VCLK1/VCLK2 drawn only as phi1/phi2 gate text labels",
+  "switch bulks not drawn"
+ ],
+ "reference_shows_same_circuit": "partial: the same switches and caps, but netlist C4 (net84-net92, summing node to op-amp output) is not drawn, and the ground symbols under the three bottom phi1 switches (M15/M17/M19) are a separate floating net net05 in the netlist, not VSS",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "594",

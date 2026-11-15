@@ -91,9 +91,14 @@
   "none"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: drawn M5=M0, unlabelled bias diode=M1, M3=M4, M4=M5, M1=M2, M2=M3, L1=L0, L2=L1, D1=C0, D2=C1; the bias-T and analyzer elements are unnamed (L2/C2/R0 left, L3/C3/R1 right). Left/right follows the Cadence redraw because the core is symmetric",
+ "drawing_mismatches": [
+  "the varactor diodes D1/D2 are capacitors C0/C1 in the netlist",
+  "the I_BIAS ideal current sink is the port IB1",
+  "supplies are drawn as values '3.3' (=VDD) and '2.7' (=VB1)",
+  "the bias-T and 50-ohm analyzer are drawn as external test boxes but are netlist devices"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "P. Kinget, \"A fully integrated 2.7 V 0.35 /spl mu/m CMOS VCO for 5 GHz wireless applications,\" 1998 IEEE International Solid-State Circuits Conference. Digest of Technical Papers, ISSCC. First Edition (Cat. No.98CH36156), San Francisco, CA, USA, 1998, pp. 226-227, doi: 10.1109/ISSCC.1998.672446.\nkeywords: {Voltage-controlled oscillators;Q factor;Capacitors;CMOS technology;Inductors;Frequency estimation;Resistors;Voltage;Integrated circuit technology;Phase noise},",

@@ -85,10 +85,13 @@
  "drawing_abstractions": [
   "none"
  ],
- "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_drawing": "partial",
+ "names_match_note": "partial: book M3=M1, M4=M0, M1=M5, M2=M3, Q2=Q0; only Q1 keeps its name",
+ "drawing_mismatches": [
+  "the supply is labelled '+3V' (netlist VDD)",
+  "W/L, area ratios and the I_BIAS arrow are annotations only"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "339",

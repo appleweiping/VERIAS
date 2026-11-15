@@ -88,12 +88,16 @@
  "category": "oscillator",
  "family_id": "fam00108",
  "drawing_abstractions": [
-  "none"
+  "delay-cell blocks (trapezoids) in part (b)",
+  "one generic transistor-level cell in part (a)"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: book labels (Vin1+/Vin2-, Vcont, Vout-) vs netlist M0-M31; mapped by topology per stage (DC1 = VCONT1 stage M0-M7, ... DC4 = VCONT4 stage M24-M31). Within a cell, which side is Vout- is a convention, noted in confidence_notes.",
+ "drawing_mismatches": [
+  "the figure shows one generic 'Vcont' pin, but the netlist has four separate ports VCONT1-VCONT4",
+  "VOUT1/VOUT2 are unlabeled; VDD/VSS appear only as tee/ground symbols in part (a)"
+ ],
+ "reference_shows_same_circuit": "yes (hierarchical drawing of the flat netlist)",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "Chan-Hong Park and Beomsup Kim, \"A low-noise, 900-MHz VCO in 0.6-/spl mu/m CMOS,\" in IEEE Journal of Solid-State Circuits, vol. 34, no. 5, pp. 586-591, May 1999, doi: 10.1109/4.760367. keywords: {Voltage-controlled oscillators;CMOS technology;Tuning;Frequency measurement;Noise measurement;Phase measurement;Phase noise;Delay;Power supplies;Prototypes},",

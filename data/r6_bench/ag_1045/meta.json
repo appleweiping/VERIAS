@@ -92,9 +92,12 @@
   "none"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: book labels differ (M13=M0, M3=M1, M1=M8, M2=M9, M10=M2, M6=M3, M7=M4, M11=M5, M8=M10, M9=M11, M12=M16, M4=M17, M5=M18); the latch devices are unnamed in the figure and were mapped by connectivity; nodes a=net51, b=net26, c=net21, d=net33, Q=LOGICQ1, Q-bar=LOGICQ2",
+ "drawing_mismatches": [
+  "the figure's IB current sink is the port IB1 on the M13 diode node",
+  "the S-R latch is drawn at transistor level without device names"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "G. M. Yin, F. O. Eynde and W. Sansen, \"A high-speed CMOS comparator with 8-b resolution,\" in IEEE Journal of Solid-State Circuits, vol. 27, no. 2, pp. 208-211, Feb. 1992, doi: 10.1109/4.127344. keywords: {Flip-flops;Latches;Circuits;Switches;Voltage;Energy consumption;Clocks;Power supplies;CMOS technology;Dynamic range},",

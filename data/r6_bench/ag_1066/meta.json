@@ -106,12 +106,17 @@
  "category": "hierarchical",
  "family_id": "fam00038",
  "drawing_abstractions": [
-  "none"
+  "TRANSMISSION_GATE instances XI2/XI3 drawn as plain switches SA1/SA2, clock controls VCLK1/VCLK2 not drawn",
+  "ideal current sources IB1/IB2/IB3 and input-current arrows ii1/ii2 stand for the netlist ports",
+  "bulk terminals not drawn"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: paper labels mapped by topology (M8B=M0, M8A=M1, ..., CH1=C0, CH2=C1, SA1=XI2, SA2=XI3); the figure's IB1/IB2 captions are swapped relative to the netlist nets",
+ "drawing_mismatches": [
+  "figure has a separate analog ground (node A, CH1/CH2 grounds) which the netlist ties to VSS",
+  "figure caption 'IB2' feeds netlist net IB1 and caption 'IB1' loads netlist net IB2"
+ ],
+ "reference_shows_same_circuit": "yes (ideal current sources and input-current arrows are ports; the figure's separate ground at node A and under CH1/CH2 is VSS in the netlist)",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "G. Palmisano and G. Palumbo, \"High performance CMOS current comparator design,\" in IEEE Transactions on Circuits and Systems II: Analog and Digital Signal Processing, vol. 43, no. 12, pp. 785-790, Dec. 1996, doi: 10.1109/82.553392. keywords: {Voltage control;Time factors;Feedback;Signal processing;Power dissipation;Mirrors;Circuits;Switches;Topology;SPICE},",

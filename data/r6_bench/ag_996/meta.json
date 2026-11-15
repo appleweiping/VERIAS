@@ -87,12 +87,16 @@
  "category": "amplifier",
  "family_id": "fam00208",
  "drawing_abstractions": [
-  "none"
+  "input op-amp triangle with differential vin terminals (external element, not in the netlist)",
+  "VBIASN/VBIASP drawn as +/- bias-voltage terminal pairs"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: textbook labels (M16, MP3A, M3HA, ...) mapped by topology",
+ "drawing_mismatches": [
+  "the figure's input amplifier triangle has no netlist counterpart: the netlist port VIN1 is its output (the M16 gate)",
+  "MR1/MR2 are drawn with gate and bulk wires (gate to VSS/VDD), the other MOS as 3-terminal symbols"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "360",

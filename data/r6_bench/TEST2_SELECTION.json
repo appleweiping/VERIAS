@@ -703,7 +703,8 @@
   "ag_1078": "broken source netlist: two gate groups the figure ties to clk / VDD are floating nets",
   "ag_629": "broken source netlist: the In- device's drain is on the bias diode net IB1 instead of the folding node",
   "i2n_108": "broken source netlist: one PMOS gate the figure ties to the VC line is floating; a body is on that floating net",
-  "ag_649": "broken source netlist: the PMOS bias node is merged into VDD (current sources off, a stack shorted); the drawn C1 is missing"
+  "ag_649": "broken source netlist: the PMOS bias node is merged into VDD (current sources off, a stack shorted); the drawn C1 is missing",
+  "ag_903": "spare built in case ag_986 was rejected; itself rejected: the input PNP collectors are on the cascode NPNs' collectors instead of their emitters"
  },
  "final": [
   "ag_996",
@@ -769,8 +770,5 @@
  },
  "stratum_notes": {
   "power_management|complex": "the only eligible pair (ag_731) was rejected by the drawing review; its slot went to the next power_management|medium pair"
- },
- "spare_built": [
-  "ag_903"
- ]
+ }
 }

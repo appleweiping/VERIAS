@@ -89,10 +89,14 @@
  "drawing_abstractions": [
   "none"
  ],
- "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_drawing": "partial",
+ "names_match_note": "partial: devices are unlabeled; net labels map Vin+=VIN1, Vin-=VIN2, Vf-=net30, Vf+=net17, Vo-=VOUT2, Vo+=VOUT1, Clk=VCLK1",
+ "drawing_mismatches": [
+  "Clk reaches the M3/M4 reset gates only as a text label, not wired to the M0 Clk pin (VCLK1 is split by labels)",
+  "Vdd and ground are drawn as two separate symbols each (one per stage)",
+  "MOS bulks not drawn"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "J. Lu and J. Holleman, \"A Low-Power High-Precision Comparator With Time-Domain Bulk-Tuned Offset Cancellation,\" in IEEE Transactions on Circuits and Systems I: Regular Papers, vol. 60, no. 5, pp. 1158-1167, May 2013, doi: 10.1109/TCSI.2013.2239175. keywords: {Analog-digital conversion;CMOS analog integrated circuits;Noise;Time-domain analysis;Convergence;Analog-digital conversion;bulk-tuned;CMOS analog integrated circuits;comparators;noise;offset cancellation;time-domain},",

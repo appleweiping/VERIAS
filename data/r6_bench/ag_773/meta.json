@@ -89,9 +89,12 @@
   "none"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: Q1b=M0, Q1a=M2, Q2a=M1, Q2b=M3; VC1=VCONT1, VC2=VCONT2, vin=VIN1, the unlabelled output circle=VOUT1",
+ "drawing_mismatches": [
+  "VGS-eq/+-/i1/i2 texts and arrows are annotations",
+  "supplies are drawn as arrows, with VSS='-VDD' and VC2='-VC1' not encoded in the netlist"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "496",

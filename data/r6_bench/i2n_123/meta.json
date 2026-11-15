@@ -71,13 +71,14 @@
  "topo_hash": "75f1b765d8d661ce2b03936a5566dc0c",
  "category": "comparator",
  "family_id": "fam01091",
- "drawing_abstractions": [
-  "none"
+ "drawing_abstractions": [],
+ "names_match_drawing": "partial (auto-generated device names mapped by topology; VREG, VREF, COMP match)",
+ "names_match_note": "partial (auto-generated device names mapped by topology; VREG, VREF, COMP match)",
+ "drawing_mismatches": [
+  "the four 'FCLK' pins are four separate netlist ports FCLK_1..FCLK_4",
+  "mirror-placed halves are electrically asymmetric (as in the netlist)"
  ],
- "names_match_drawing": "partial",
- "names_match_note": "partial: device names are auto-generated (M1.., R1..); labelled nets keep the figure's names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "B",
  "source_ref": "ci2n_datasets/validation",

@@ -77,9 +77,14 @@
   "none"
  ],
  "names_match_drawing": "partial",
- "names_match_note": "partial: device names are auto-generated (M1.., R1..); labelled nets keep the figure's names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "partial: the net labels match, but repeated drawn labels are split in the netlist ('Vbp' on Mp1 = Vbp_1, 'Vbp' on Mp11 = Vbp; 'Vbn' on Mn9 = Vbn_1). Device names are auto-generated and differ (Mp1=M13, Mp13=M1, drawn R1=R4, R2=R1, R4=R2, Ib1=I3, Ib2=I4, Ib3=I2, Ib4=I1)",
+ "drawing_mismatches": [
+  "the figure names every supply VDD; the netlist splits them into VDD_x (main top rail) and VDD (the two short bars above Ib3/Ib4)",
+  "the second 'Vbp' and 'Vbn' labels are the separate netlist ports Vbp_1/Vbn_1",
+  "the output pin 'Vout' is the internal net net1, not a netlist port",
+  "the texts 'I11' and 'I9' are branch-current annotations, not devices"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "B",
  "source_ref": "ci2n_datasets/validation",

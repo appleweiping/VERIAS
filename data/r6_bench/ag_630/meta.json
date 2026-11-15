@@ -91,9 +91,13 @@
   "none"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: the book numbers devices fig M1..M28 in a different order; mapped by topology (reference_alt agrees)",
+ "drawing_mismatches": [
+  "the figure's I1 (5u) current source is the port IB1",
+  "4-terminal MOS symbols with drawn body ties to the rails (netlist bulks VDD/VSS)",
+  "the figure's V+/V-/In+/In-/Out are VDD/VSS/VIN1/VIN2/VOUT1"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "8-13",

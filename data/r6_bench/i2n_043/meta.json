@@ -71,18 +71,20 @@
  "category": "power_management",
  "family_id": "fam01023",
  "drawing_abstractions": [
-  "none"
+  "opamp triangle (OPAMP_SE black box X1, annotated as one subckt device)"
  ],
  "names_match_drawing": "partial",
- "names_match_note": "partial: device names are auto-generated (M1.., R1..); labelled nets keep the figure's names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "partial: R1-R4 match; M01=M2, M02=M1, Q1(N)=Q2, Q2(1)=Q1 (auto netlist names, swapped); n1/n2 = net4/net3",
+ "drawing_mismatches": [
+  "Vref double arrow, current arrow 'I' and HpolyR/PdiffR material captions are annotations only"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "B",
  "source_ref": "ci2n_datasets/validation",
  "subset": "test2",
  "parse_ok_flat": false,
- "flat_error": "UnsupportedNetlistError: 1 problem(s) flattening input:\n  /tmp/claude-0/-home-user-Netlist2Schematic/79ea34ed-bc07-53d1-bb6e-d92aa9db32d6/scratchpad/bench_t2/i2n_043/input.sp:7: X1: subckt 'OPAMP_SE' is not defined (flatten; allow_blackbox=True keeps it as a black box)",
+ "flat_error": "UnsupportedNetlistError: 1 problem(s) flattening input:\n  /tmp/claude-0/-home-user-Netlist2Schematic/79ea34ed-bc07-53d1-bb6e-d92aa9db32d6/scratchpad/bench_fin/i2n_043/input.sp:7: X1: subckt 'OPAMP_SE' is not defined (flatten; allow_blackbox=True keeps it as a black box)",
  "parse_ok_flat_allow_blackbox": true,
  "flat_device_count_allow_blackbox": 9,
  "parse_ok_hier": false,

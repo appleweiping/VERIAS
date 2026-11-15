@@ -88,9 +88,13 @@
   "none"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: book MREF/W0 labels. Mapping: MREF->M2, parallel pair->M1 (left)/M3 (right) (interchangeable), series top->M4, bottom->M5",
+ "drawing_mismatches": [
+  "the figure's IREF current source is netlist resistor R0",
+  "outputs are drawn as current arrows '2IREF'/'IREF/2' = ports IOUT1/IOUT2",
+  "MOS bulks not drawn"
+ ],
+ "reference_shows_same_circuit": "partial: the figure's IREF ideal current source (VDD to the MREF drain) is resistor R0 (VDD-net07) in the netlist",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "138",

@@ -90,9 +90,15 @@
   "none"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: book M1-M9, C1, R1, R2, Cext, Rext. Mapping: M1->M6, M2->M5, M3->M7, M4->M4, M5->M3, M6->M0, M7->M1, M8->M8, M9->M2, C1->C2, R1->R0, R2->R1, Cext->C0, Rext->R2",
+ "drawing_mismatches": [
+  "the figure's I1 (20u) current source is the port IB1",
+  "the figure's Vref (1.2 V) source is the port VB1",
+  "4-terminal MOS with explicit bulk ties (these agree with the netlist)",
+  "W/L and R/C values are printed in the drawing but absent from the netlist",
+  "Vreg = VOUT1"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "14-6",

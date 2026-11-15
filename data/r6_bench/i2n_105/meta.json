@@ -75,18 +75,22 @@
  "category": "hierarchical",
  "family_id": "fam01073",
  "drawing_abstractions": [
-  "none"
+  "opamp triangles (A_P=X2, A_N=X1, black-box subckt instances)"
  ],
  "names_match_drawing": "partial",
- "names_match_note": "partial: device names are auto-generated (M1.., R1..); labelled nets keep the figure's names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "partial: device names are auto-generated; A_P=X2, A_N=X1; net names (Vin+/-, V1, V2, Vout+/-, VCMFB) match",
+ "drawing_mismatches": [
+  "node labels A/B (net1/net2) are drawing annotations",
+  "bulks are not drawn (the converter set bulk=source)",
+  "ground 0 is two separate down-arrows"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "B",
  "source_ref": "ci2n_datasets/validation",
  "subset": "test2",
  "parse_ok_flat": false,
- "flat_error": "UnsupportedNetlistError: 2 problem(s) flattening input:\n  /tmp/claude-0/-home-user-Netlist2Schematic/79ea34ed-bc07-53d1-bb6e-d92aa9db32d6/scratchpad/bench_t2/i2n_105/input.sp:14: X1: subckt 'OPAMP_FD' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /tmp/claude-0/-home-user-Netlist2Schematic/79ea34ed-bc07-53d1-bb6e-d92aa9db32d6/scratchpad/bench_t2/i2n_105/input.sp:15: X2: subckt 'OPAMP_FD' is not defined (flatten; allow_blackbox=True keeps it as a black box)",
+ "flat_error": "UnsupportedNetlistError: 2 problem(s) flattening input:\n  /tmp/claude-0/-home-user-Netlist2Schematic/79ea34ed-bc07-53d1-bb6e-d92aa9db32d6/scratchpad/bench_fin/i2n_105/input.sp:14: X1: subckt 'OPAMP_FD' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /tmp/claude-0/-home-user-Netlist2Schematic/79ea34ed-bc07-53d1-bb6e-d92aa9db32d6/scratchpad/bench_fin/i2n_105/input.sp:15: X2: subckt 'OPAMP_FD' is not defined (flatten; allow_blackbox=True keeps it as a black box)",
  "parse_ok_flat_allow_blackbox": true,
  "flat_device_count_allow_blackbox": 13,
  "parse_ok_hier": false,

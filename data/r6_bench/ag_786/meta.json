@@ -93,12 +93,15 @@
  "category": "filter",
  "family_id": "fam00260",
  "drawing_abstractions": [
-  "none"
+  "opamp triangle (Q0, Q1, Q2, Q3, R0, R1)"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: Qp1 = M1, Qn2 = M2, Qp2 = M3, Qn1 = M4, top CI = C0, bottom CI = C1, vpi = VIN2, vni = VIN1, VC1 = VCONT1, VC2 = VCONT2, vno = VOUT1, vpo = VOUT2",
+ "drawing_mismatches": [
+  "op-amp supply/bias ports VDD, IB1 and IB2 are hidden in the triangle; VSS (switch bulks only) is not drawn",
+  "the switches are labelled Qp/Qn but are all nmos4 in the netlist"
+ ],
+ "reference_shows_same_circuit": "partial: the switch network and capacitors match exactly; the op-amp triangle is realised in the netlist as two NPN pairs with resistor loads (VDD/IB1/IB2 ports hidden)",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "515",

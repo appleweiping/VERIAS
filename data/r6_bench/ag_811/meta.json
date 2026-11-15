@@ -91,12 +91,16 @@
  "category": "switched_capacitor",
  "family_id": "fam00516",
  "drawing_abstractions": [
-  "none"
+  "opamp triangle (absorbs M0-M9; abstract symbol OTA)",
+  "clocks drawn only as phase labels on each switch"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: caps C1=C2, C2=C5, C3=C1, CA=C4; switches mapped by topology; phi1=VCLK1, phi2=VCLK2, Vi(z)=VIN1, Vo(z)=VOUT1",
+ "drawing_mismatches": [
+  "OTA bias/supply ports VB1, VB2, VB3, IB1, VDD and internal nets net117-net121 are hidden inside the triangle",
+  "a legend switch symbol (phi1) at the lower right and a page number '14' are not devices"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "604",

@@ -101,12 +101,15 @@
  "category": "hierarchical",
  "family_id": "fam00033",
  "drawing_abstractions": [
-  "none"
+  "inverter gates (XI0-XI3, as abstract_symbols)"
  ],
- "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_drawing": "partial",
+ "names_match_note": "partial: only the latch is named (drawn M1=M9, M2=M10, M3=M19, M4=M15); the others were mapped by connectivity",
+ "drawing_mismatches": [
+  "the inverter input/output orientation is reversed relative to the netlist (XI0: A=net032, Q=net8 in the netlist; the drawing drives the dummy from the stack node)",
+  "dotted lines in the drawing denote a variable number of parallel devices and stages"
+ ],
+ "reference_shows_same_circuit": "partial: the inverters are drawn with their input on the stack node and their output on the dummy device's shorted D/S, but the netlist INVERTER instances have A = dummy node and Q = stack node (reversed direction)",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "D. C. Daly and A. P. Chandrakasan, \"A 6-bit, 0.2 V to 0.9 V Highly Digital Flash ADC With Comparator Redundancy,\" in IEEE Journal of Solid-State Circuits, vol. 44, no. 11, pp. 3030-3038, Nov. 2009, doi: 10.1109/JSSC.2009.2032699. keywords: {Stacking;Switches;CMOS process;Linearity;Sampling methods;Voltage;Boosting;Feedback;IIR filters;Clocks;ADC;analog-digital conversion;calibration;comparators (circuits);low-power electronics;reassignment;redundancy;ultra-low-voltage operation},",

@@ -88,12 +88,15 @@
  "category": "rf",
  "family_id": "fam00236",
  "drawing_abstractions": [
-  "none"
+  "LNA triangle (not a netlist device)"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: drawn M1=M0, M2=M5, M3=M4, L1=L0, L2=L2; which side is VLO1/VIF1 follows the Cadence redraw (the pair is symmetric)",
+ "drawing_mismatches": [
+  "the antenna '1.8 GHz' and the LNA block are not in the netlist; the netlist starts at the M1 gate (port VRF1)",
+  "VIF and VLO are each drawn as a differential pair of circles with one shared label; the netlist has VIF1/VIF2 and VLO1/VLO2"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "426",

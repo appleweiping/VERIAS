@@ -94,9 +94,13 @@
   "none"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: the figure labels only RD/RS/CL/Vb, not the transistors. Mapping: left branch R2/M1/M0/R0/C0 (VIN1 = v_in+, VOUT1 = v_out-), right branch R3/M2/M5/R1/C1",
+ "drawing_mismatches": [
+  "the figure's Ibias tail source is the port IB1",
+  "both cascode gates are labelled 'Vb', but the netlist has two separate ports VB1 (M0) and VB2 (M5)",
+  "VSS is drawn as inverted ground symbols above the CL capacitors; VDD as up-arrows"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "203",

@@ -95,10 +95,12 @@
  "drawing_abstractions": [
   "none"
  ],
- "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_drawing": "partial",
+ "names_match_note": "partial: transistor numbers differ; terminal names Vrfdcp/Vrfdcn/Vlodc = VB1/VB2/VB3, Vrf/Vrf-bar = VRF1/VRF2, Vlo/Vlo-bar = VLO1/VLO2, Vout/Vout-bar = VOUT1/VOUT2",
+ "drawing_mismatches": [
+  "Vdd is drawn as three separate terminals (not a connectivity mismatch)"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "V. Vidojkovic, J. van der Tang, A. Leeuwenburgh and A. H. M. van Roermund, \"A low-voltage folded-switching mixer in 0.18-/spl mu/m CMOS,\" in IEEE Journal of Solid-State Circuits, vol. 40, no. 6, pp. 1259-1264, June 2005, doi: 10.1109/JSSC.2005.848034. keywords: {CMOS technology;Noise figure;Noise measurement;Low voltage;Linearity;Amplitude modulation;Power measurement;Gain measurement;Energy consumption;Topology;CMOS mixers;switching mixers;folded mixers;current-reuse;low voltage;low power},",

@@ -91,9 +91,14 @@
   "none"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: book Q1..Q8 vs netlist M0..M7 (Q5=M0, Q1=M1, Q3=M2, Q7=M3, Q6=M4, Q8=M5, Q2=M6, Q4=M7)",
+ "drawing_mismatches": [
+  "the ideal current source ISS is the port IB1 (Vx)",
+  "'VSS + VB' pin = VB1",
+  "i1/i2 = IOUT1/IOUT2",
+  "'+ VB -' marks are annotations"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "499",

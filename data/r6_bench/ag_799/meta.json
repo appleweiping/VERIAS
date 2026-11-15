@@ -91,12 +91,15 @@
  "category": "switched_capacitor",
  "family_id": "fam00280",
  "drawing_abstractions": [
-  "none"
+  "opamp triangle"
  ],
- "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_drawing": "partial",
+ "names_match_note": "partial: figure KC1/C1/KC2/C2 = netlist C0/C4/C2/C1; the switches are unnamed (mapped by node); phi1/phi2 = VCLK1/VCLK2",
+ "drawing_mismatches": [
+  "the figure labels all series switches phi1 and all shunt switches phi2, but the netlist has M17 (node B -> - input) and M18 (node C -> vout) on VCLK2, and M13/M15 (shunts) on VCLK1; only M16/M12 match",
+  "bias/supply ports VDD, VB1, VB2, VB3, IB1 are hidden inside the op-amp symbol"
+ ],
+ "reference_shows_same_circuit": "partial: same devices and drain/source wiring, but the clock phases are swapped on four switches",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "589",

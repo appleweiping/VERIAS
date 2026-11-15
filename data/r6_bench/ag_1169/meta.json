@@ -91,12 +91,17 @@
  "category": "oscillator",
  "family_id": "fam00120",
  "drawing_abstractions": [
-  "none"
+  "Cbank glyphs = C4||C5 and C6||C7 (abstract symbols CBANK_L/CBANK_R)",
+  "varactors drawn as Cvar = plain netlist caps C10/C12"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: paper labels mapped by topology",
+ "drawing_mismatches": [
+  "VBuf terminals are net101 in the netlist, not a separate port",
+  "C8 (net101-VSS) not drawn; merged with the right VBuf Cbypass C16 (abstract CBYP_R)",
+  "Vbank/Vctrl/Vbias/Vg/Vo-/Vo+ = VB1/VB2/VB3/VB4/VOUT1/VOUT2"
+ ],
+ "reference_shows_same_circuit": "partial: the figure's separate 'VBuf' supply is the netlist net net101; one extra netlist decap C8 has no glyph; each Cbank glyph is two parallel netlist caps",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "T. -P. Wang and Y. -M. Yan, \"A Low-Voltage Low-Power Wide-Tuning-Range Hybrid Class-AB/Class-B VCO With Robust Start-Up and High-Performance ${\\rm FOM}_{ T}$,\" in IEEE Transactions on Microwave Theory and Techniques, vol. 62, no. 3, pp. 521-531, March 2014, doi: 10.1109/TMTT.2014.2300443. keywords: {Voltage-controlled oscillators;Phase noise;Tuning;Logic gates;MOSFET;Threshold voltage;Class-AB/class-B;start-up;voltage-controlled oscillator (VCO)},",

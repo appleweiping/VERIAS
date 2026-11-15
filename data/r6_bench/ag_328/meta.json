@@ -89,9 +89,13 @@
   "none"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: book labels differ (drawn M9=M8, M10=M9, M11=M12, M12=M13, M7=M10, M2=M11, M4=M7, M8=M6, M1=M4, M6=M1, M5=M5, M3=M3, left CL=C2, right CL=C0)",
+ "drawing_mismatches": [
+  "the figure's I_SS current source (VDD to tail) is the port IB1 on the tail node",
+  "the 'Vb' terminal is the internal net VB1, not a netlist port",
+  "the bracket marks beside Vin1/Vin2 are page artifacts"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "400",

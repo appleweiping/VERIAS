@@ -89,12 +89,17 @@
  "category": "comparator",
  "family_id": "fam00035",
  "drawing_abstractions": [
-  "none"
+  "the four charge-pump MOS switches drawn as ideal switch symbols with clock text"
  ],
- "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_drawing": "no (ports Vcp=VIN1, Vcn=VIN2, Vcm=VCM1, CLKc2=VCLK3, CLKs-bar=VCLK1, CLKs.Dcal=VCLK2)",
+ "names_match_note": "no (ports Vcp=VIN1, Vcn=VIN2, Vcm=VCM1, CLKc2=VCLK3, CLKs-bar=VCLK1, CLKs.Dcal=VCLK2)",
+ "drawing_mismatches": [
+  "two parasitic Cp capacitors drawn but not in the netlist",
+  "the top and bottom CLKs-bar switches are PMOS M10 / NMOS M17 on one net VCLK1",
+  "CLKs.Dcal and its complement merged into VCLK2",
+  "calibration node net13 not named in the figure"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "Y. Tao, M. Gu, B. Chi, Y. Zhong, L. Jie and N. Sun, \"22.4 A 4.8GS/s 7-ENoB Time-Interleaved SAR ADC with Dither-Based Background Timing-Skew Calibration and Bit-Distribution-Based Background Ping-Pong Comparator Offset Calibration,\" 2024 IEEE International Solid-State Circuits Conference (ISSCC), San Francisco, CA, USA, 2024, pp. 394-396, doi: 10.1109/ISSCC49657.2024.10454299.\nkeywords: {Image edge detection;Switches;Routing;Calibration;Solid state circuits;Impedance;High frequency},",

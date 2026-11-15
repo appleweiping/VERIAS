@@ -88,10 +88,14 @@
  "drawing_abstractions": [
   "none"
  ],
- "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_drawing": "partial",
+ "names_match_note": "partial: R1/R2 match; figure Q1/Q2/R3/R4/I1 = netlist Q0/Q1/R0/R3/R4",
+ "drawing_mismatches": [
+  "the figure's tail current source I1 is netlist resistor R4",
+  "test sources Vin/Vbias/Vcc are the ports VIN1/VIN2 and the free net VDD (not a netlist port)",
+  "the 'SUB' terminal stands for the BJT substrate node 0"
+ ],
+ "reference_shows_same_circuit": "partial: the tail element is drawn as an ideal 100uA current source I1, but the netlist has resistor R4 between the same nodes (net1 -> VSS)",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "4-4",

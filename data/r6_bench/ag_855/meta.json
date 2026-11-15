@@ -89,9 +89,12 @@
   "none"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: book labels T1-T6, D1-D5, Rs/Rx/R vs netlist (T1=Q5, T2=Q3, T3=Q4, T4=Q1, T5=Q0, T6=Q2, D1=D4, D2-D5=D0-D3, Rs=R2, Rx=R1, R=R0)",
+ "drawing_mismatches": [
+  "VCC = VDD; I_BIAS1/I_BIAS2 are the open collector stubs IB1/IB2",
+  "BJT substrate (node 0) not drawn"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "310",

@@ -93,12 +93,15 @@
  "category": "switched_capacitor",
  "family_id": "fam00505",
  "drawing_abstractions": [
-  "none"
+  "op-amp triangle for M0-M9 (abstract symbol OA1); hidden ports VDD, VB1, VB2, VB3, IB1",
+  "clocks drawn as phase text labels only"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: C1=C0, C2=C3, C3=C2, CA=C4; switches mapped by topology; V1/V2/V3(z)=VIN1/2/3, Vo(z)=VOUT1, phi1/phi2=VCLK1/VCLK2",
+ "drawing_mismatches": [
+  "V3 branch clock phases swapped on two switches (M13, M21)"
+ ],
+ "reference_shows_same_circuit": "yes, except the clock phases of two switches in the V3 branch",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "569",

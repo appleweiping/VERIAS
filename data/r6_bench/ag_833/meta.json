@@ -90,9 +90,15 @@
   "none"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: book Q1/Q2, RC, RL, RE, IEE. Mapping follows reference_alt: left Q1->Q0 (VIN1), right Q2->Q1, left RC->R0, right RC->R2, RL->R1, RE->R3, IEE->R4/R5. Output names are crossed: the book's vo1 is netlist VOUT2",
+ "drawing_mismatches": [
+  "the figure's IEE current sources are netlist resistors R4/R5",
+  "the book's vo1/vo2 are netlist VOUT2/VOUT1 (vi1 = VIN1)",
+  "each port is drawn as a terminal pair with a ground reference (4 ground symbols, not netlist elements)",
+  "+VCC/-VEE are VDD/VSS",
+  "BJT substrate (node 0) not drawn"
+ ],
+ "reference_shows_same_circuit": "partial: the same topology, but the figure's two IEE ideal current sources are resistors R4/R5 (emitter node to VSS) in the netlist",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "250",

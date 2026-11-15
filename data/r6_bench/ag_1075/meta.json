@@ -89,12 +89,17 @@
  "category": "comparator",
  "family_id": "fam00045",
  "drawing_abstractions": [
-  "none"
+  "top block diagram (pre-amplifier and latch triangles)",
+  "self-regulated CMFB drawn as a box (not in the netlist)"
  ],
- "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_drawing": "partial",
+ "names_match_note": "partial: DIA M1-M8 = netlist M11/M14/M15/M18 and M12/M13/M16/M17; latch mapped by topology; Vin,p/n=VIN1/2, Vout,p/n=VOUT3/4, Dout,p/n=VOUT1/2, CKlatch=VCLK1, Vcmfb=VCM1",
+ "drawing_mismatches": [
+  "CMFB block missing from the netlist: VCM1 is undriven and only connects gates of M12/M13/M16/M17",
+  "Vcm,ref is not in the netlist",
+  "M2/M3 bulks are tied to net81 (tail node), not visible in the drawing"
+ ],
+ "reference_shows_same_circuit": "yes (block diagram above repeats the circuit; the CMFB box is an external element)",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "L. Qiu, T. Meng, B. Yao, Z. Du and X. Yuan, \"A High-Speed Low-Noise Comparator With Auxiliary-Inverter-Based Common Mode-Self-Regulation for Low-Supply-Voltage SAR ADCs,\" in IEEE Transactions on Very Large Scale Integration (VLSI) Systems, vol. 31, no. 1, pp. 152-156, Jan. 2023, doi: 10.1109/TVLSI.2022.3224237. keywords: {Latches;Voltage;Transistors;Analog-digital conversion;Voltage control;Bandwidth;Registers;Analog-to-digital converter (ADC);common-mode feedback (CMFB);inverter amplifier;latch-type comparator;low supply voltage},",

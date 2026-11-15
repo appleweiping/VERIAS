@@ -88,13 +88,16 @@
  "topo_hash": "4174c1350dbf5c501c5adcf969c080c9",
  "category": "amplifier",
  "family_id": "fam00582",
- "drawing_abstractions": [
-  "none"
- ],
+ "drawing_abstractions": [],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: the book restarts numbering per block; mapped by topology and cross-checked with the Cadence redraw; VPB1=VB1, VPB2=VB2, VNB2=VB3, VNB1=VB4, vIN +/- = VIN1/VIN2, vOUT=VOUT1",
+ "drawing_mismatches": [
+  "bias and input names differ from the netlist",
+  "MOS bulks not drawn",
+  "the lower amplifiers' input devices are drawn with an NMOS-style arrow (PMOS by the netlist and the surrounding devices)",
+  "in the right lower amplifier the book's M3/M6 roles are swapped relative to the left copy (mapped by wiring)"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "327",

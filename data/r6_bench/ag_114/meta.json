@@ -87,9 +87,11 @@
   "none"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: drawn M0=M2, M1=M1, M6=M4, M5=M0, Rb=R0, I1=R1; nodes Vb=net07, A=net016, X=IOUT1",
+ "drawing_mismatches": [
+  "the figure's current source I1 is the resistor R1 (VDD-net09) in the netlist"
+ ],
+ "reference_shows_same_circuit": "partial: the figure's ideal current source I1 (VDD to top of Rb) is the resistor R1 in the netlist; everything else is identical",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "145",
