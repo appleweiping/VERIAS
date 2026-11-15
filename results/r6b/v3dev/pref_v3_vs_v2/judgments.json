@@ -1,0 +1,460 @@
+{
+ "judgments": [
+  {
+   "batch": 0,
+   "judge": "judge1",
+   "pairs": [
+    {
+     "pair": "ex_double_tail_sense_amplifier",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "Placement is the same in both and follows the official drawing: the MTAIL_P_1/2 and MINV latch stack at the top, MRESET and MLOAD on the sides, the MIN_P/MIN_N pair and MTAIL_1/2 at the bottom. Like the official figure, X shows CLK at the MTAIL_1/2 and MLOAD gates as labels and wires CLK_B to MTAIL_P_2. Y routes CLK as a large loop from the MLOAD_P and MLOAD_N gates down both sides of the page and across the bottom to MTAIL_1/2, and leaves the CLK_B port unconnected in the top-left corner."
+    },
+    {
+     "pair": "ex_high_speed_comparator",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Both keep the official block layout: output inverters mp12/mn14 and mp11/mn13 at the far left and right, the precharge devices mp9/mp10 and mp7/mp8, the mp5/mn3 and mp6/mn4 latch in the centre, the mn1/mn2 pair and the mn0 tail at the bottom. The difference is the latch cross-coupling. Y draws vip_o as a short horizontal wire between the stacks, close to the official figure's crossing wires. X loops vip_o from the mp5/mn3 gate up over the vcc rails and back down, and leaves the clk port dangling, while Y wires the clk port to mp7."
+    },
+    {
+     "pair": "ex_high_speed_comparator_charge_flow",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "This is the same netlist and the same official figure as the previous pair, and both drawings keep the official inverter, precharge, latch, input-pair and tail placement. X routes the vip_o feedback from the mp5/mn3 gate in a loop above the vcc symbols to the mp6 drain, and leaves the clk port floating at the top left. Y keeps the vip_o and vin_o cross-coupling as compact horizontal wires inside the latch, as the official figure does, wires clk to mp9, and is more compact."
+    },
+    {
+     "pair": "ex_switched_capacitor_filter",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Both share the official arrangement: the vinn branch (m6, c0, m7) above and the vinp branch (m12, c4, m10) below, the c1/m0/m3 and c7/m14/m11 feedback paths at the top and bottom edges, c3/c6 feedback, and the OTA in the middle with voutn/voutp on the right. In the official figure the c2 and c5 inputs enter from the left as separate lines. Y does the same with vinp and vinn labels and puts the id port right next to the OTA. X runs two long verticals at x around 118 and 140 from the vinn and vinp ports up to c5 and c2; these cross each other and the long id wire."
+    }
+   ]
+  },
+  {
+   "batch": 0,
+   "judge": "judge2",
+   "pairs": [
+    {
+     "pair": "ex_double_tail_sense_amplifier",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": true,
+     "reason": "Device placement is the same in both: MTAIL_P_1/2 on top, MINV latch in the middle, MRESET and MLOAD on the outside, MIN_P/N and MTAIL_1/2 below. X wires CLK from the MLOAD_P gate down the left edge, along the bottom to the MTAIL_1 gate, and from MTAIL_2 around the right edge to MLOAD_N, and it leaves the CLK_B port floating in a corner. Y uses CLK labels on the tail and load gates, as the official drawing does, and wires CLK_B straight to MTAIL_P_2."
+    },
+    {
+     "pair": "ex_high_speed_comparator",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "Both follow the official layout: output inverters mp12/mn14 and mp11/mn13 outside with von left and vop right, clk precharge PMOS beside the latch, mp5/mp6 over mn3/mn4, then mn1/mn2 and the tail mn0. X draws the vin_o/vip_o cross-coupling as a compact crossing in the center like the official figure. Y routes the mp5-gate-to-vip_o connection in a loop over the top of the VCC rails and leaves the clk port unconnected."
+    },
+    {
+     "pair": "ex_high_speed_comparator_charge_flow",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "Same netlist and arrangement as the official figure in both: inverters outside, precharge mp7/mp8/mp9/mp10 beside the latch, input pair and tail mn0 below. X keeps the vin_o/vip_o cross-coupling between mp5/mn3 and mp6/mn4 as a central crossing like the official, and wires the clk port to mp9. Y sends vip_o in a big detour over the top of the drawing to the mp5 gate and leaves the clk port floating. Y's only advantage is a straighter vin_o run on the left."
+    },
+    {
+     "pair": "ex_switched_capacitor_filter",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "Placement is identical in both: the m6/c0/m7 and m12/c4/m10 branches on the left, c1/m0/m3 and c7/m14/m11 on top and bottom, the OTA xi0 in the center with outputs and c8/c9 on the right. The official figure feeds c2 and c5 from separate left-edge input stubs, and X matches this with vinp/vinn labels and puts the id port right at d1. Y wires vinn down and vinp up the left margin to c5 and c2, so they cross each other, and its id wire runs across both trunks."
+    }
+   ]
+  },
+  {
+   "batch": 1,
+   "judge": "judge1",
+   "pairs": [
+    {
+     "pair": "ex_telescopic_ota_guard_ring",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Both use the official floor plan: m9/m10, m7/m8 and m5/m6 stacked as mirrored cascode pairs, m3 (vinp) left and m4 (vinn) right, voutn/voutp taken off the left and right sides, and the m1/m2 mirror at the bottom. They differ only in the bias inputs. Y wires the vbiasp2, vbiasp1 and vbiasn ports straight onto the shared gate buses, which matches the official drawing, where each bias name sits on its bus. X joins those buses to floating ports by name only, with vbiasp1 alone at the far left and vbiasp2/vbiasn at the far right, so the bias inputs look scattered and disconnected."
+    },
+    {
+     "pair": "cdb_tb_single_ended_ota_testbench_cascode_ota",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Both drawings are otherwise identical and follow the official stack: the m7/m8 and m5/m6 diode-connected PMOS loads on top, the m3/m4 cascodes, the m1 (vn, left) / m2 (vp, right) input pair, the m10/m9 ibias mirror at the bottom, and vout on the right of the m6/m4 column. In X the vb2 port is wired straight into the m3/m4 gate bus, as Vb2 is wired in the official drawing. In Y vb2 is a floating port at the right edge that reaches the bus only through a name label."
+    },
+    {
+     "pair": "cdb_lfa_comparator_not_clocked",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": false,
+     "y_acceptable": false,
+     "reason": "Both share one placement that mirrors the official drawing (M1/M4 and Vn-input M5 on the left, M3/M2 and Vp-input M0 on the right). It also scatters the M7/M8 and M10/M6 latch loads to opposite sides, where the official drawing keeps them in one bottom row, and both have long Vop/Von/net7/cgnd wires crossing the whole page plus a cgnd bus wrapping around M20. The only difference is the cgnd port. X puts it at the left edge and ties it in by a cgnd name label, like the official pin list. Y wires it in but buries it between M7 and M8, inside the latch area. That gives X a slight edge; neither is usable without rework."
+    },
+    {
+     "pair": "cdb_lfa_non_overlapping_clock_generator",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": true,
+     "reason": "Both use the same block placement: the XI36/XI1 NORs with the XI38/XI39 and XI40/XI41 delay chains to the right, the XI37 and XI43 inverters, and the XI44/XI45 NAND latch with C and D on the right. In Y the outputs A and B are wired right at the XI36/XI1 outputs, which is closer to the official drawing (outputs wired off the NORs toward the right) and easy to read; Y's only shortcut is a CLK name label on XI36's VIN2. X wires CLK up to XI36 as the official drawing does. But it puts the output ports A and B, connected only by name label, at the left edge next to the CLK input, so outputs appear on the input side, which is a real misreading risk."
+    }
+   ]
+  },
+  {
+   "batch": 1,
+   "judge": "judge2",
+   "pairs": [
+    {
+     "pair": "ex_telescopic_ota_guard_ring",
+     "official": "tie",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Placement is identical in both and matches the official stack (m9/m10 over m7/m8 over m5/m6 over m3/m4, m1-m2 mirror at the bottom, voutn/voutp at the sides), so neither is closer to the official. X wires the vbiasp2/vbiasp1/vbiasn ports straight onto the shared gate lines between each pair. Y labels the gate lines and puts the ports far away (vbiasp1 alone at the far left, vbiasp2 and vbiasn at the right margin), so the reader has to match names."
+    },
+    {
+     "pair": "cdb_tb_single_ended_ota_testbench_cascode_ota",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Same device placement in both: the m7/m8 and m5/m6 PMOS stacks, the m3/m4 cascodes, the m1/m2 input pair and the m10/m9 bias mirror, all as in the official. Y wires the vb2 port onto the m3/m4 gate line, close to how the official drives Vb2 by a wire. X labels that gate line and leaves a separate vb2 port floating at the right margin next to vout."
+    },
+    {
+     "pair": "cdb_lfa_comparator_not_clocked",
+     "official": "tie",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": false,
+     "reason": "Placement and routing are almost the same, and both differ from the official: the latch M6/M7/M8/M10 is split into far-left and far-right groups instead of sitting in the bottom center. Both have long crossing Von/Vop/net18/cgnd wires. The only difference is the cgnd port: X buries it between M7 and M8 inside the wiring. Y puts it on the left edge with a cgnd label at M20, which is slightly cleaner. Neither is acceptable without rework because of the crossings."
+    },
+    {
+     "pair": "cdb_lfa_non_overlapping_clock_generator",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "Both keep the official rows: NOR XI36/XI1 with the XI38-XI41 inverter chains and the net06/net011 cross-feedback, and the XI44/XI45 NAND latch with C/D at the right. Only Y wires CLK to both XI37 and XI36 VIN2 as the official does. But Y puts outputs A and B on the left edge, joined by labels, with the B port right beside the CLK input of XI37, so B reads like an input. X wires A and B to the NOR outputs, on the output side, and only labels CLK at XI36."
+    }
+   ]
+  },
+  {
+   "batch": 2,
+   "judge": "judge1",
+   "pairs": [
+    {
+     "pair": "cdb_lfa_telescopic_ota_fully_differential",
+     "official": "Y",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Placement is identical in X and Y and follows the official telescopic stack: the m1/m2 and m6/m7 PMOS rows above, voutn/voutp at the side edges, m9/m8 cascodes, the m0/m3 input pair with vinp left and vinn right, and m4 as the tail. The only difference is the bias nets. Y puts vbiasp1/vbiasp2/vbiasn as name labels at the middle of each gate bus, like the official 'Vbiasp2/Vbiasp1/Vbiasn' text, so it is slightly closer to the official. But Y also repeats them as unwired ports at the far right edge, so each name appears twice and the drawing gets wider. X wires each bias port straight into its gate bus, which is more compact and easier to read."
+    },
+    {
+     "pair": "cdb_lfa_telescopic_ota_fully_differential_sc_cmfb",
+     "official": "Y",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "This is the same layout as the plain telescopic OTA: the m1/m2, m6/m7, m9/m8 and m0/m3 columns mirrored about the centre, with the m4 tail, the side outputs and the m5/D1 diode are placed the same way, and the unused vdd/vss pins are identical. Y's centred vbiasp2/vbiasp1/vbiasn labels on the gate buses match the official name-label style more closely. X's ports are wired directly into the gate buses, which reads more cleanly than Y's duplicate unwired ports at the right edge."
+    },
+    {
+     "pair": "cdb_rf_mixer",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": false,
+     "reason": "Placement is the same in both: the Mxm7/11/12/13 quad in one row, Mxm34/Mxm35 below it, the xi29 resistor string, the Mxm44 dummy row, and the xi12/xi21 ladders as tall columns at the edges. Neither resembles the official Gilbert-cell figure. X wires outm, lop, rfp and mixer_tail_iin from the left edge, and outp and lom from the right edge, with long wires that cross the xi12/xi21 ladder columns. X's oscp also takes a detour (right, down to y~730, then back up to the Mxm7 gate). Y labels lop/rfp/lom at the caps, outm/outp at Rxr0/Rxr2 and mixer_tail_iin at Mxm38, and runs oscp straight to the Mxm7 gate, which is closer to the official short inputs and VLO labels. However, Y's edge ports sit at the height of the ladder resistors (outm by Rxr6, lop by Rxr9), so they look attached to the ladder, and the quad wiring is still sprawling."
+    },
+    {
+     "pair": "cdb_wl_double_tail_sense_amplifier",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "Device placement is the same in X and Y: MP1 above xI2, MN1/MN2 beside xI2 with the out1/out2 ports, MP2/MP3 at the sides, the MN3/MN4 input pair with in1 left and in2 right, and the MN5 tail at the bottom. X wires clkb into the MP1 gate from the left, as the official figure does, wires vps to the rail, and uses short clk labels at the MP3 and MN5 gates. Y leaves the clkb and vps ports unwired in the top-left corner. Y also runs clk on two large loops around the whole drawing (from MP2 down the left side, and from MP3 down the right side and across the bottom to MN5), and the right-hand loop's wire runs through the 'in2' port text."
+    }
+   ]
+  },
+  {
+   "batch": 2,
+   "judge": "judge2",
+   "pairs": [
+    {
+     "pair": "cdb_lfa_telescopic_ota_fully_differential",
+     "official": "X",
+     "readable": "Y",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "X and Y place the devices the same way, and both match the official drawing: m1/m2 and m6/m7 PMOS cascodes on top, voutn/voutp leaving left/right, m9/m8 cascodes, the m0/m3 input pair with vinp/vinn at the sides, and the m4 tail at the bottom. The only difference is the bias nets vbiasp1/vbiasp2/vbiasn. X puts each name centred on its gate-tie line, as the official drawing does, so it is slightly closer to the official arrangement, but it repeats them as unwired ports in a column at the right. Y wires each bias port straight onto its gate bus, so it has no dangling pins and is the cleaner of the two to read."
+    },
+    {
+     "pair": "cdb_lfa_telescopic_ota_fully_differential_sc_cmfb",
+     "official": "X",
+     "readable": "Y",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Placement is identical in X and Y and follows the official stack (m1/m2 on vbiasp2, m6/m7 on vbiasp1, outputs, m9/m8 on vbiasn, m0/m3 pair, m4 tail). X labels vbiasp2/vbiasp1/vbiasn in the middle of each gate bus, the way the official figure writes them, so it is closer to the official, but it repeats those nets as dangling ports at the far right. Y wires the bias ports directly into the m1/m2, m6/m7 and m9/m8 gate buses. Both draw the m5/D1 diode and the unconnected vdd/vss ports the same way."
+    },
+    {
+     "pair": "cdb_rf_mixer",
+     "official": "tie",
+     "readable": "X",
+     "x_acceptable": false,
+     "y_acceptable": false,
+     "reason": "X and Y place the devices the same way. Neither reproduces the official layout of two mirrored halves, each with an LO pair over its RF transistor, crossed outputs and loads on top: both put the Mxm7/11/12/13 quad in one row, the xi29 ladder in the middle and the Mxm44 dummies spread along the bottom. X leaves outm/lop/rfp/mixer_tail_iin/outp/lom as edge ports joined by name, which keeps oscp a straight wire into the Mxm7 gate. Y wires every port with long detours: outm runs over the xi12 ladder to Rxr0, rfp crosses the ladder to xc7, outp loops from Rxr2 across the xi21 ladder, lom crosses the ladder to xc14, oscp detours down and around xc15, and mixer_tail_iin runs a long bus under the Mxm44 row. Y therefore has many more crossings and long wires."
+    },
+    {
+     "pair": "cdb_wl_double_tail_sense_amplifier",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": true,
+     "reason": "X and Y share the same layout, which follows the official order: MP1 (clkb) on top, the xI2 latch with MN1/MN2 and out1/out2 at the sides, the MP2/MP3 loads, the MN3/MN4 pair with in1/in2 left/right, and the MN5 tail at the bottom. Y wires clkb into MP1 from the left and vps into the rail, like the official pins, and names clk at the MN5 and MP3 gates. X leaves the clkb and vps ports floating at the left edge and runs clk in a long loop down the left side, along the bottom and up the right edge to MP3, a wire that wraps the whole drawing."
+    }
+   ]
+  },
+  {
+   "batch": 3,
+   "judge": "judge1",
+   "pairs": [
+    {
+     "pair": "cdb_wl_linear_equalizer_2_switches",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "The device placement is the same in both: the MN00/MN01 and MN02/MN03 input stacks with R1/R0 above, the MN10/MN11 switch branches (Rs1/Rs2, Cs1/Cs2) between n2 and n3, and the MN08/MN09 mirror at bottom left feeding MN04/MN05 and MN06/MN07. Y wires its ports where the official drawing has them: vps to R1, vout1/vout2 at the output nodes, vin1/vin2 at the gates, s0/s1 at the switch gates and vmirror into the MN08 diode. X puts the ports in a separate column on the far left and repeats each name as a label, which is less faithful and harder to read."
+    },
+    {
+     "pair": "cdb_wl_linear_equalizer_4_switches",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Both draw the official ladder of four switch branches (MN10-MN13 with Rs1-Rs4/Cs1-Cs4) between vertical n2 and n3 rails. In Y, MN01 drops straight onto the n2 rail and s0-s3, vin1/vin2, vout1/vout2 and vmirror are wired ports at their devices, as in the official drawing. X has a detached port column with gate labels, offsets the n2 rail from MN01 and leaves a large empty strip on the left. Y's only flaw is a small crossing where the vmirror wire passes the MN08 source (n7)."
+    },
+    {
+     "pair": "amsb_hard_892",
+     "official": "tie",
+     "readable": "tie",
+     "x_acceptable": false,
+     "y_acceptable": false,
+     "reason": "X and Y are pixel-identical (same MD5). Both keep the official top row of R54/R47/R50/R58 over Q54/Q47/Q50/Q58 with the VB1 bias line, but they move Q55 to the bottom left. Both route net16 (Q55 base) and VB2 (to the Q60/Q57 bases) in long loops under the whole drawing, which differs from the official horizontal VB1/VB2 bias rows and would need rework."
+    },
+    {
+     "pair": "ag_1008",
+     "official": "X",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": false,
+     "reason": "The device grid is the same in both and neither shows the official structure: VDD/VSS rails, the cross-coupled M1/M2 input pair in the centre and output stacks at the sides. X is marginally closer to the official all-wire style because VIN1 runs to M8, VIN2 to M9 and VB1 to M21/M22 as wires. Those wires and the mid-drawing net46 wire cross net83, net57, net81 and R0. Y uses labels for VIN1/VIN2/VB1, so its middle is cleaner, but it loops net38 over the top of the drawing to M18 and has three loops under the bottom (net46, net18, net28)."
+    }
+   ]
+  },
+  {
+   "batch": 3,
+   "judge": "judge2",
+   "pairs": [
+    {
+     "pair": "cdb_wl_linear_equalizer_2_switches",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Device placement is the same in both: R1/MN00/MN01 on the left and R0/MN02/MN03 on the right, the Rs1-MN10-Rs2 and Cs1-MN11-Cs2 switch rows between n2 and n3, and the MN08/MN09 mirror at bottom left. X wires vps, vout1, vin1, vin2, vout2, s0, s1 and vmirror straight to their devices, as the official drawing does. Y puts every port in a column at the far edges and connects them only through name labels, which adds a lookup step and leaves a large empty strip on the left."
+    },
+    {
+     "pair": "cdb_wl_linear_equalizer_4_switches",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Both reproduce the official four-row ladder (Rs1/MN10/Rs2, Cs1/MN11/Cs2, Rs3/MN12/Rs4, Cs3/MN13/Cs4) between vertical n2 and n3 rails. X also matches the official port placement: s0-s3 are wired to the switch gates from inside the ladder, vin1/vout1 sit at the left stack, vin2/vout2 at the right stack, and vmirror is wired into MN08. Y uses a detached port column and gate labels, and its n2 rail is offset from the MN01/MN04 column by horizontal jogs. X has one blemish: the vmirror wire to the MN09/MN05 gates crosses n7."
+    },
+    {
+     "pair": "amsb_hard_892",
+     "official": "tie",
+     "readable": "tie",
+     "x_acceptable": false,
+     "y_acceptable": false,
+     "reason": "X and Y are pixel-identical (same md5), so neither can be preferred. Both differ from the NE5234 figure: Q54 is pushed to the far left instead of the middle, Q56 is moved to the far right, and the VB2 net (to the Q60/Q57 bases) and the net16 net (to the Q55 base) loop around the bottom of the drawing, with several crossings near net7/net15."
+    },
+    {
+     "pair": "ag_1008",
+     "official": "Y",
+     "readable": "X",
+     "x_acceptable": false,
+     "y_acceptable": false,
+     "reason": "Device placement is identical: output stacks M0/M7/M16/M27 on the left and M3/M18/M19/M26 on the right, with VOUT1/VOUT2 at the edges as in the official figure. Y wires VIN1, VIN2 and VB1 to their gates as the textbook figure does, while X leaves them as floating ports with labels, so Y is slightly closer to the official drawing. For reading, Y is worse: net38 to the M18 gate and net46 to the M16 gate snake through the middle and cross about ten columns, the VIN1 wire loops over M7, and the VB1 wire crosses net78, net28 and net33. X keeps the interior cleaner but routes net38 in a loop over the top of the whole drawing. Both route net18 and net28 around the bottom, so both need rework."
+    }
+   ]
+  },
+  {
+   "batch": 4,
+   "judge": "judge1",
+   "pairs": [
+    {
+     "pair": "i2n_077",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "Device placement is identical: Q15/Q17 input pair under the Q2/Q6 PNP mirror, Q7/Q4 below, Q8/Q11/Q20 gain stage and the Q10/Q9/R4/R5 output column. The only difference is the vip port. X wires it straight to Q17's base on the right, so the inputs enter from opposite sides as in the official figure. Y drops the vip port as a loose stub at the far-left edge, reached only through a label, which leaves an empty strip and a port cut off from its device."
+    },
+    {
+     "pair": "i2n_126",
+     "official": "tie",
+     "readable": "tie",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "X and Y are pixel-identical (same file hash). Both place I1 and the M1/M3 tail mirror bottom-left, the M5/M6 pair in the centre under the cross-coupled M10/M9 and diode M12/M8 loads, and the M7/M11 and M4/M2 output path on the right with Vout wired. Two departures from the official: Vi2 is on the left where the official has vi1, and net3 runs across the top to M11."
+    },
+    {
+     "pair": "ag_1039",
+     "official": "X",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": true,
+     "reason": "Core placement is the same: M0/M1 diode loads on top, M11/M7/M6/M5 in one row, M8/M9 tails and M10 at the bottom. X wires the VCLK3/VCLK4 ports into the M8/M9 gates, closer to the official's terminals at each gate. But X's VCLK1 port text sits on M0's source wire, and its VCLK2 wire loops above M1's VDD and crosses the LOGICQ2 wire to reach M4. Y uses gate labels, has no loop or overlap and is more compact; it only parks unwired VCLK1-4 port stubs in a left column."
+    },
+    {
+     "pair": "ag_395",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "Placement is identical: M8/M9 loads on top, C0/M7/M4 and C1/M1/M2 feedback stacks beside the M3/M5 pair, and the XI8/XI10 and XI9/XI11 transmission gates on the sides. X wires the VB1 port to the M8/M9 gate bus (like the official Vb at the load gates), IB1 at the M3/M5 tail, and VIN1/VCLK2/VCM1/VCLK1 straight to the TG pins. Y moves VB1 to a floating top-left stub and drops IB1 among the XI8 pins, far from the tail. Y's VIN1 port text also overlaps the net44 wire, and its VCLK2/VCM1/VCLK1 ports float apart from the labelled pins."
+    }
+   ]
+  },
+  {
+   "batch": 4,
+   "judge": "judge2",
+   "pairs": [
+    {
+     "pair": "i2n_077",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": true,
+     "reason": "Both place the devices the same way: the Q15/Q17 input pair under the Q2/Q6 mirror, Q7/Q4 below them, the bias/emitter-resistor row at the bottom and the Q10/Q9/Q1 output stage on the right. Y brings vin in from the left at Q15 and vip from the right at Q17, like the official non-inverting and inverting inputs on either side of the pair. X leaves a disconnected vip port stub alone at the far left edge, joined to Q17's base only by a name label, and has an empty gap before vin."
+    },
+    {
+     "pair": "i2n_126",
+     "official": "tie",
+     "readable": "tie",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "X and Y are pixel-identical images (same md5). Both have the M1/M3 bias on the bottom left, the M4/M2 mirror on the bottom right, the M5/M6 input pair over the M3 tail, the M12/M10 and M9/M8 cross-coupled PMOS loads and Vout on the right. Their only shared blemish is the net3 bus to the M9 and M11 gates, routed above the VDD stubs."
+    },
+    {
+     "pair": "ag_1039",
+     "official": "Y",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "Both use the same symmetric placement: M0/M1 diode loads with the M3 reset switch between them, M11/M5 inputs fed by C0/C1, the M7/M6 latch pair in the middle and M8/M9 over the M10 tail. Y wires VCLK3/VCLK4 straight to the M8/M9 gates, like the official Enable/Latch ports, so it is closer to the official. But Y's VCLK1 port text overlaps M0's VDD lead, and its VCLK2 wire loops over M1's VDD and crosses the LOGICQ2 wire to reach M4. X stays clean, with only unconnected VCLK1-4 port stubs parked at the left edge and gate labels."
+    },
+    {
+     "pair": "ag_395",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": false,
+     "reason": "Both use the same layout: M8/M9 loads at the top, VOUT1/VOUT2 at the sides, M7/M4 and M1/M2 switches with C0/C1, M3/M5 pair, TGs on the outer sides. Y wires VB1 to the M8/M9 gate line (like the official Vb), IB1 to the M3/M5 tail and VCLK2/VCM1/VCLK1 into the XI8/XI10 pins. X leaves VB1 floating at the top left, buries IB1 among the net44 wires and has VIN1 text sitting on the net44 wire. Both still loop net44/net54 over the XI8/XI9 blocks to reach C2/C3 and leave a hollow center."
+    }
+   ]
+  },
+  {
+   "batch": 5,
+   "judge": "judge1",
+   "pairs": [
+    {
+     "pair": "ag_1049",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "X and Y place everything the same way. Both put the input stage (M22/M23, R0/R1, C0/C1) on top, the latch and switches (M0-M5, M7-M12) in the middle and the bias amp (M26-M35) at the bottom, so both reverse the official order, which has the second stage on top. Y wires VREF2 to M21's gate and VCLK1/VCLK2 to M7/M11, as the official draws Vref and S2 at their devices; X leaves those ports unconnected at the left edge. Y is also more compact. X routes M0's drain straight to net11 where Y loops it out to the left edge, but X sends net44 on a long detour across M14's drain and close beside net11 to reach C2/M28."
+    },
+    {
+     "pair": "i2n_039",
+     "official": "tie",
+     "readable": "tie",
+     "x_acceptable": false,
+     "y_acceptable": false,
+     "reason": "The X and Y images are byte-identical (same md5). Both differ from the official drawing: they split the bandgap core so Q1/R2/R3 sit in the middle and Q2/R4/R1 at the far right, and there is no clear Bandgap Core / Startup / Error Amplifier grouping. Both also run the net9 wire (M17 drain to M9 gate) along the bottom of the drawing and the net7 wire along the top."
+    },
+    {
+     "pair": "i2n_016",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "Both use the same placement as the official: M1/M3/M2 on top, the R2-R3 row with R5 hanging from net1, Q1/Q2 below, and M2 with R1 on the right. The op-amp (X1) sits below the resistor row instead of between the PMOS pair and Vx/Vy. X reaches M2's gate (net7) with a short jog under the PMOS row, close to the official's straight gate bus, and is more compact. Y loops net7 up over M3's VDD supply to reach M2, leaves more empty space, and has the same R5/net3 crossing as X."
+    },
+    {
+     "pair": "i2n_025",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": true,
+     "reason": "The two use the same placement: the M3 and M4 columns are swapped relative to the official, C1 sits between them, and M2/Q1 and M1/M6/M5 are on the right. Only the net8 gate bus differs. X takes net8 from M4's gate up over all the vdd! supplies and across the whole top of the drawing to M2's gate and down to M5's drain, a loop the official never draws. Y routes net8 under the PMOS row, like the official's route to C1/M5. That costs crossings over net7, net2 and net1 and a small jog near the op-amp output, but keeps the bus inside the drawing."
+    }
+   ]
+  },
+  {
+   "batch": 5,
+   "judge": "judge2",
+   "pairs": [
+    {
+     "pair": "ag_1049",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "Placement is nearly the same in both: the M17-M25 input stage is on top, the M0-M16 latch is in the middle and the M26-M35 bias amplifier is at the bottom. That keeps the official's bias block at the bottom but swaps its first and second stages. X wires VREF2 straight to the M21 gate and VCLK1/VCLK2 to M7/M11, close to where the official puts its Vref and S2 pins. Y leaves the VREF2, VCLK1 and VCLK2 ports dangling in an empty left margin, runs net43 (M22/M23 bulk) in a loop over the top of the input stage, and detours net44 and net11 through crossing parallel runs near M14. X's M0 drain detour to net11 is a smaller fault."
+    },
+    {
+     "pair": "i2n_039",
+     "official": "tie",
+     "readable": "tie",
+     "x_acceptable": false,
+     "y_acceptable": false,
+     "reason": "The two images are pixel-identical (same MD5). Both split the official bandgap core: Q1 with R2/R3 sits mid-sheet, Q2 with R4/R1 sits at the far right, and the error amplifier (M5/M6/M13-M16) is not grouped as a block. net7 runs above the supply row across the whole width, and net9 loops under the drawing from M17 to the M9 gate."
+    },
+    {
+     "pair": "i2n_016",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": true,
+     "reason": "Both use the official's M1/M3/M2 column order and the R2-R3 ladder, but both put X1 below the ladder instead of between the PMOS row and the resistors. Y sends the X1 output up into a net7 gate bus just below the PMOS row, like the official's OUT node, and is compact. Its cost is net7 crossing the M3 drain and the X1 output running close beside the net2 '+' input wire. X routes the M2 gate in a loop above the VDD symbols, leaves a tall empty area above Q1/Q2, and the net3 '-' input wire crosses the R5 drop."
+    },
+    {
+     "pair": "i2n_025",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Placement is identical: the M3/R3/Q2 branch, C1, X1, the M4/R4/R2/Q3 branch, M2/R1/Q1, then the M1/M6/M5 startup at the right; only the net8 routing differs. X feeds the M2 gate at gate level and runs the M5 drain on a horizontal under the PMOS row, as the official does (its M5 line also crosses the M3 drain). The cost is three crossings: over net7, the M2 drain and net1. Y has no crossings, but net8 leaves the M4 gate, loops over the top of all the vdd symbols and comes down the far right edge to M5, a wire around the drawing."
+    }
+   ]
+  }
+ ]
+}
