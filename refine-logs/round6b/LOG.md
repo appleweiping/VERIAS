@@ -435,3 +435,6 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
   by the drawing review (broken source netlists, reasons in TEST2_SELECTION.json); every annotation checked by a
   second Claude verifier (6 pairs with small fixes, no name-mapping error; TEST2_VERIFICATION.json).
 - M9 (runs/r6b_v2dev/m9): v2 end-to-end check on 12 varied development pairs (complex, hierarchical, black box).
+- M9 (12 hard development pairs, v2 end to end): all 24 jobs exact; v2 .635 vs frozen v1 .619 (n small).
+- v2 frozen at be248da; test2 run 16:08-21:00 UTC (usage limit 18:32-19:00: 14 jobs moved to _ratelimited and
+  re-run; one job raced by two restarted runners re-run alone; runner lock made atomic). Final numbers: HANDOFF s.4.

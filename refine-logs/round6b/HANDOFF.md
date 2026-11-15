@@ -68,6 +68,18 @@ Reading:
   versions (`tests/round6b/test_agent_parity.py`).
 
 ## 4. Status (see LOG.md for numbers)
+- **2026-11-15 evening: v2 frozen (commit be248da, local tag r6b-v2-final, code t10d5a770ec1d) and run once on
+  test2 (runs/r6b_test2; results/r6b/test2; paper tables paper/r6b/tables).** Ours (v2) 48/48 exact, DF_all .682;
+  direct_loop .652 (+.031 [+.001, +.060]); direct .624 (+.058 [+.003, +.124]); EEschematic 4/48 (.065); ELK .187;
+  engine alone .515. Ablations (ours minus variant): loop -.003 (warnings 2.8 -> 1.9), consensus vs house pick
+  +.012, samples+consensus vs first plan +.021, exemplars +.018, brief +.023, picture +.003, house rules -.001
+  (each within its CI); LLM vs engine +.167 [+.113, +.227]. Groups: ahead on complex (+.08), medium (+.03),
+  comparators, SC, oscillators, RF, hierarchical; behind on current mirrors, power, filters (3-5 circuits each).
+  Decks: results/r6b/deck/review_deck_test2.pptx, review_deck_origtest_before_after.pptx. Paper paper/r6b (6 pages).
+  Blind pairwise audit (ours vs direct_loop): scripts/workflows/r6b_pref_audit.js -> results/r6b/test2/pref.
+- **Open:** house-rule TEXT has no measurable effect on new sources (redesign: rules derived from many more
+  drawings, or folded into exemplars); readability of large circuits (1.6x the bends of scripted drawings);
+  external arms on the retired split partly rate-limited and not re-run (results/r6b/final/README.md).
 - **2026-11-15: protocol change - the original test split is development data from now on; a fresh locked split
   `test2` measures the revised framework (v2) once.** Why: the frozen run (runs/r6b_final, code r6b-final) showed,
   on the first 48 complete test pairs, plan_loop DF .699 vs direct_loop .723 (exact pairs) and EVERY own ablation
