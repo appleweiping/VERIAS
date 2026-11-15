@@ -783,7 +783,7 @@ def _realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets
             # beside the pin (an edge pin wired across a dense row congests the routing)
             named_ok = len(ts) > 1 or _place_label(Schematic(name="_dry"), ts[0], net, set(blocked),
                                                    set(avoid(net))) is not None
-            if pinst is None and named_ok:
+            if pinst is None and named_ok and getattr(rep, "port_standalone", True):
                 s_ = order[0]
                 a_ = _outer_pin(ts, s_, mirror_anchor)
                 pinst = _place_port_edge(sch, a_, net, s_, blocked, avoid(net) | bars, sym=psym, band=10 ** 6,
@@ -991,6 +991,11 @@ def _realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets
         if lanes:
             route_kw = dict(route_kw or {}, hpen=lanes, hpen_cost=BULK_EXIT_COST)
             sch.meta["bulk_exit"] = len(bulk_terms)
+    if r3 and getattr(rep, "outer_band", False) and rname in ("anchor", "anchor_rrr0", "blind0"):
+        band = _outer_band(sch)
+        if band is not None:
+            route_kw = dict(route_kw or {}, band=band, band_cost=OUTER_BAND_COST)
+            sch.meta["outer_band"] = list(band)
     ctx = {"route_kw": route_kw, "regions": regions}
     if rname not in ("anchor", "anchor_rrr0", "blind0"):
         ctx["insts"] = sch.insts
@@ -1101,6 +1106,25 @@ def _realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets
 BULK_EXIT_STUB = 2         # free horizontal cells beyond a bulk pin before the lane cost starts
 BULK_EXIT_BAND = 2         # rows above / below the pin row where the bulk's OWN net also pays (no parallel jog)
 BULK_EXIT_COST = 6.0       # per horizontal step in the lane (cost only: never blocks)
+
+
+OUTER_BAND_COST = 2.0       # per routing step beyond the rails (cost only: never blocks)
+
+
+def _outer_band(sch):
+    """Round 6b v3: (top, bottom) grid rows of the drawing's frame - the highest supply glyph or device body and the
+    lowest ground glyph or device body, the frame of the checker's 'beyond_rails' finding. Rows strictly outside it
+    cost every routed net per step. None without a device or a rail glyph."""
+    dev = [i for i in sch.insts.values() if i.role == "device"]
+    if not dev:
+        return None
+    tops = [i.y for i in sch.insts.values() if str(i.role).startswith("vdd")]
+    bots = [i.y + i.sym.h for i in sch.insts.values() if str(i.role).startswith(("gnd", "vneg"))]
+    ytop = min(tops + [i.y for i in dev]) if tops else None
+    ybot = max(bots + [i.y + i.sym.h for i in dev]) if bots else None
+    if ytop is None and ybot is None:
+        return None
+    return (int(ytop // G) if ytop is not None else None, int(-(-ybot // G)) if ybot is not None else None)
 
 
 def _bulk_exit_lanes(bulk_terms, blocked) -> dict:

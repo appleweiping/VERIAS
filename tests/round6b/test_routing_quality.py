@@ -267,7 +267,8 @@ def test_checker_names_routing_defects():
     assert all(f["severity"] == "info" for fs in k.values() for f in fs)       # the warning count keeps its meaning
     m = rev["metrics"]
     assert m["crossings"] == 2 and m["warnings"] == 0
-    assert m["routing"]["cost"] == pytest.approx(2 * 1.0 + 0.5 + 1.0 + 1.0 + 1.0)
+    from n2s.engineer import checks as CK
+    assert m["routing"]["cost"] == pytest.approx(2 * 1.0 + 0.5 + 1.0 + 1.0 + CK.RT_BEYOND)   # v4: beyond = 4
     sparse = 0.05 * m["area_per_device"] / 10000 + 0.3 * max(0.0, m["area_per_device"] / 10000 - 3) + \
         max(0.0, m["aspect"] - 2.5)
     assert rev["score"] == pytest.approx(m["routing"]["cost"] + 0.05 * m["bends"] + sparse, abs=0.02)

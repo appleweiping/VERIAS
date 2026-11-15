@@ -101,7 +101,7 @@ class Engine:
         # arrangement is then drawn with the current port policy, like every other arm
         pol = ("port_edge_auto", "label_port_edge", "port_band_pitch", "label_pieces", "port_anchor_mirror",
                "port_lead_level", "junction_gap", "rrr_variant", "passive_hang", "bulk_strap", "bulk_labels",
-               "bulk_exit", "bjt_sub3", "rail_pin_join", "bulk_default", "declared_pins")
+               "bulk_exit", "bjt_sub3", "rail_pin_join", "bulk_default", "declared_pins", "port_standalone", "outer_band")
         cfg_search = replace(self.cfg, **{k: False for k in pol if hasattr(self.cfg, k)})
         from n2s.realize import round6_text_geometry
         with round6_text_geometry():
@@ -179,7 +179,8 @@ class Engine:
 
         def draw(sp):
             return self._draw_variant(plan, heuristic_gates, sp.get("compact", False), pieces=sp.get("pieces", True),
-                                      rows=sp.get("rows", False), rrr_pick=sp.get("pick", "fewest"))
+                                      rows=sp.get("rows", False), rrr_pick=sp.get("pick", "fewest"),
+                                      band=sp.get("band", False))
         drafts = [draw(sp) for sp in specs]
         if scorer is not None and getattr(self.cfg, "rrr_variant", True):
             for sp, d in list(zip(specs, drafts)):
@@ -194,8 +195,7 @@ class Engine:
             d = drafts[0]
             d.info["seconds"] = round(time.perf_counter() - t0, 2)
             return d
-        rows = []
-        for d in drafts:
+        def score_row(d):
             try:
                 rev = scorer(d)
                 sc = rev["score"]
@@ -210,11 +210,18 @@ class Engine:
             m_ = (rev.get("metrics") or {}) if isinstance(rev, dict) else {}
             area = float(m_.get("width") or 0) * float(m_.get("height") or 0)
             # exact score ties are broken by the smaller drawing (dev audit: ag_605 at 460x230 vs 300x230)
-            rows.append(((not d.verified, d.rung >= 100, probs, round(sc, 3), area), d,
-                         {"compact": d.info.get("compact"), "rows": d.info.get("rows", False),
-                          "pieces": d.info.get("pieces", True), "rrr_pick": d.info.get("rrr_pick"), "rung": d.rung,
-                          "verified": d.verified, "fidelity_problems": probs, "score": sc, "area": area,
-                          "seconds": d.info.get("seconds")}))
+            beyond = int(((m_.get("routing") or {}).get("beyond_rails") or 0)) if isinstance(m_, dict) else 0
+            return ((not d.verified, d.rung >= 100, probs, round(sc, 3), area), d,
+                    {"compact": d.info.get("compact"), "rows": d.info.get("rows", False),
+                     "pieces": d.info.get("pieces", True), "rrr_pick": d.info.get("rrr_pick"), "rung": d.rung,
+                     "band": d.info.get("band", False), "beyond_rails": beyond,
+                     "verified": d.verified, "fidelity_problems": probs, "score": sc, "area": area,
+                     "seconds": d.info.get("seconds")})
+        rows = [score_row(d) for d in drafts]
+        # round 6b v3 (blind audit: wires looped around the drawing): when a variant runs wires beyond the rails, the
+        # same specs are routed again with the outer-band cost (realize._outer_band) and the house review chooses
+        if getattr(self.cfg, "outer_band", True) and any(r[2]["beyond_rails"] for r in rows):
+            rows += [score_row(draw({**sp, "band": True})) for sp in specs]
         best = min(rows, key=lambda r: r[0])
         d = best[1]
         d.info["variants"] = [r[2] for r in rows]
@@ -224,7 +231,7 @@ class Engine:
     RRR_VARIANT_COMPACT = True      # the trade-off pick is drawn for the compact variant only (runtime: dev set)
 
     def _draw_variant(self, plan, heuristic_gates: bool, compact: bool, pieces: bool = True,
-                      rows: bool = False, rrr_pick: str = "fewest") -> Draft:
+                      rows: bool = False, rrr_pick: str = "fewest", band: bool = False) -> Draft:
         import n2s.place as P
         from n2s.netlist import is_ground, is_supply, rail_context
         from n2s.realize import realize
@@ -246,10 +253,11 @@ class Engine:
         from n2s.config import profile
         rep = {"label_port": "keep", "port_bar": True, "compact": bool(compact),
                **({} if pieces else {"label_pieces": False}), **({"compact_rows": True} if rows and compact else {}),
+               **({"outer_band": True} if band else {}),
                **{k: False for k in ("port_edge_auto", "label_port_edge", "port_band_pitch", "label_pieces",
                                      "port_anchor_mirror", "port_lead_level", "junction_gap", "rrr_variant",
                                      "passive_hang", "bulk_strap", "bulk_labels", "bulk_exit", "bjt_sub3",
-                                     "rail_pin_join", "bulk_default", "declared_pins")
+                                     "rail_pin_join", "bulk_default", "declared_pins", "port_standalone", "outer_band")
                   if getattr(self.cfg, k, True) is False}}
         ecfgs = [profile("r3").replace(containers="off", representation={**rep, "rail_glyph_first": True}),
                  profile("r3").replace(containers="off", representation=rep)]
@@ -341,6 +349,7 @@ class Engine:
         d.info["pieces"] = bool(pieces)
         d.info["rows"] = bool(rows and compact)
         d.info["rrr_pick"] = rrr_pick
+        d.info["band"] = bool(band)
         d.info["rung_failures"] = failures         # round 6b: why each smaller rung was not certified
         d.info["seconds"] = round(time.perf_counter() - t0, 2)
         return d

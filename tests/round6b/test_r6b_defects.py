@@ -59,15 +59,26 @@ def dtail():
     return Engine(BENCH / "ex_double_tail_sense_amplifier/input.sp")
 
 
-def test_labelled_port_net_gets_labels_at_every_pin_and_an_edge_pin(dtail):
-    """A clock drawn by labels: a label at EVERY pin and its port pin alone at the edge (round 6b before the audit: a
-    port wired to one switch and a label on its twin, the port inside the drawing)."""
+def test_labelled_port_net_gets_labels_at_every_pin_and_a_wired_pin(dtail):
+    """A clock drawn by labels: a label at every pin; round 6b v3 (blind audit: readers object to port pins that
+    stand alone and reach the net only by name) - the port pin is WIRED to one of the pieces (v2: alone at the
+    edge, 'label_ports_edge'; still drawn with label_port_edge=True)."""
+    from dataclasses import replace
     d = dtail.draw_plan(_plan(dtail, "ex_double_tail_plan.json"))
     assert d.verified
-    assert "CLK" in d.sch.meta.get("label_ports_edge", [])
+    assert "CLK" not in d.sch.meta.get("label_ports_edge", [])
+    assert "CLK" in d.sch.meta.get("label_ports_kept", []) + d.sch.meta.get("label_merged", []) or \
+        any(i.role == "port" and (i.net or i.label) == "CLK" for i in d.sch.insts.values())
+    old = dtail.cfg
+    try:
+        dtail.cfg = replace(old, label_port_edge=True, port_standalone=True)
+        d2 = dtail.draw_plan(_plan(dtail, "ex_double_tail_plan.json"))
+        assert "CLK" in d2.sch.meta.get("label_ports_edge", [])
+    finally:
+        dtail.cfg = old
     pins = sum(1 for dev in dtail.c.devices for n in dev.pins.values() if n == "CLK")
     labs = [i for i in d.sch.insts.values() if i.role == "netlabel" and (i.net or i.label) == "CLK"]
-    assert len(labs) == pins
+    assert 1 <= len(labs) <= pins          # v3: the piece wired to the port pin needs no label
 
 
 def test_label_pieces_wire_neighbouring_pins():

@@ -260,8 +260,13 @@ class Session:
         sdoc = parse_sch(objects_to_sch(doc), symbols=doc.symbols)
         return review_doc(sdoc, self.eng.c, self.facts, plan, {"rung": draft.rung})
 
+    house_select = True     # round 6b v3: False (the house-rules ablation) - the engine's default variant, no house choice
+
     def draw_plan(self, plan):
-        """The engine's drawing of a plan, variant chosen by this session's house review (see score_draft)."""
+        """The engine's drawing of a plan, variant chosen by this session's house review (see score_draft); without
+        the house rules (house_select False) the engine's default (uniform) variant."""
+        if not self.house_select:
+            return self.eng.draw_plan(plan, scorer=None)
         return self.eng.draw_plan(plan, scorer=lambda d: self.score_draft(d, plan))
 
     def from_draft(self, draft, tag: str, plan=None, present: bool = True, parent: int | None = None) -> Version:

@@ -79,7 +79,7 @@ def base_net(key) -> str:
 
 class Router:
     def __init__(self, bounds, blocked, bend_cost=4.0, cross_cost=10.0, near_cost=0.6, par_cost=0.8, reserved=None,
-                 junction_rules=True, regions=None, hpen=None, hpen_cost=6.0):
+                 junction_rules=True, regions=None, hpen=None, hpen_cost=6.0, band=None, band_cost=0.0):
         self.x0, self.y0, self.x1, self.y1 = bounds        # grid-unit bounds (inclusive)
         self.blocked = blocked                              # set of cells
         self.reserved = reserved or {}                      # cell -> base net allowed to use it (pin exits)
@@ -101,6 +101,11 @@ class Router:
         # per HORIZONTAL step there - the lane continuing a 4-terminal MOS's gate line beyond its bulk pin's stub
         self.hpen = hpen or {}
         self.hpen_cost = float(hpen_cost)
+        # round 6b v3 outer band (realize._outer_band): rows above the highest supply glyph / device body (y < band[0])
+        # and below the lowest ground glyph / device body (y > band[1]) cost band_cost per step, so a wire takes the
+        # channels between the rails instead of looping around the drawing (house rule R7.2 'beyond_rails')
+        self.band = band
+        self.band_cost = float(band_cost)
         self.near = set()
         for (cx, cy) in blocked:
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
@@ -210,6 +215,10 @@ class Router:
                     who = self.hpen.get(nxt)
                     if who and ("*" in who or base_net(net) in who):
                         step += self.hpen_cost
+                if self.band is not None:
+                    bt, bb = self.band
+                    if (bt is not None and nxt[1] < bt) or (bb is not None and nxt[1] > bb):
+                        step += self.band_cost
                 if self.region_w:
                     blk = self.cell_block.get(nxt)
                     if blk is not None and blk != self.net_block.get(base_net(net)):

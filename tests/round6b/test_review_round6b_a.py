@@ -251,13 +251,18 @@ def test_label_port_edge_off_wires_the_plan_edge_pin(dtail):
     pins labelled (label_ports_kept); on: labels at every pin and a standalone edge pin."""
     plan = _plan(dtail, "ex_double_tail_plan.json", CLK="left")
     pins = sum(1 for dev in dtail.c.devices for n in dev.pins.values() if n == "CLK")
-    on = dtail._draw_variant(plan, True, False)
+    old = dtail.cfg                         # round 6b v3: label_port_edge is off by default (no floating pins)
+    dtail.cfg = replace(old, label_port_edge=True)
+    try:
+        on = dtail._draw_variant(plan, True, False)
+    finally:
+        dtail.cfg = old
     assert on.verified and "CLK" in on.sch.meta.get("label_ports_edge", [])
-    dtail.cfg = replace(dtail.cfg, label_port_edge=False)
+    dtail.cfg = replace(old, label_port_edge=False)
     try:
         off = dtail._draw_variant(plan, True, False)
     finally:
-        dtail.cfg = replace(dtail.cfg, label_port_edge=True)
+        dtail.cfg = old
     assert off.verified and "CLK" in off.sch.meta.get("label_ports_kept", [])
     labs = [i for i in off.sch.insts.values() if i.role == "netlabel" and (i.net or i.label) == "CLK"]
     assert len(labs) == pins - 1

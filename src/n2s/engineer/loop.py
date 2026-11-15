@@ -111,6 +111,21 @@ ARMS = {
                       rounds=3, reviewer="model"),
     "v2_noimg": Arm("v2_noimg", start="model", samples=4, exemplars=True, selection="consensus", rounds=3,
                     reviewer="model", image=False),
+    # round 6b v3 (presentation revised after the test2 blind audit, developed on development data): v2 with ports
+    # wired (no standalone edge pins), loop-avoiding routing variants, a heavier beyond-rails weight; the house rules
+    # now also choose among the engine's variants (their ablation removes that choice). v3_present2 draws the same
+    # plans with the v2 presentation (dev comparison only).
+    "v3": Arm("v3", start="model", samples=4, exemplars=True, selection="consensus", rounds=3, reviewer="model"),
+    "v3_noex": Arm("v3_noex", start="model", samples=4, selection="consensus", rounds=3, reviewer="model"),
+    "v3_nobrief": Arm("v3_nobrief", start="model", samples=4, exemplars=True, brief=False, selection="consensus",
+                      rounds=3, reviewer="model"),
+    "v3_norules": Arm("v3_norules", start="model", samples=4, exemplars=True, rules=False, selection="consensus",
+                      rounds=3, reviewer="model"),
+    "v3_noimg": Arm("v3_noimg", start="model", samples=4, exemplars=True, selection="consensus", rounds=3,
+                    reviewer="model", image=False),
+    "plan_ex_p3": Arm("plan_ex_p3", start="model", exemplars=True),
+    "plan_ex_p2": Arm("plan_ex_p2", start="model", exemplars=True,
+                      engine=(("port_standalone", True), ("label_port_edge", True), ("outer_band", False))),
     # baselines: the model draws every coordinate and wire itself (editor scripting without our engine)
     "direct": Arm("direct", start="direct"),
     "direct_loop": Arm("direct_loop", start="direct", rounds=3, reviewer="model"),
@@ -494,6 +509,7 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
     from .feedback import version_text
     from .workbench import Budget, Workbench
     s = Session(deck, out_dir, cid, a.name, seed=seed, engine=engine, workdir=workdir, c_ref=c_ref, cell=cell)
+    s.house_select = a.rules              # round 6b v3: the house rules also choose among the engine's variants
     if a.engine:                                  # arm-level engine switches (ablations); recorded in the session
         s.eng.cfg = replace(s.eng.cfg, **dict(a.engine))
         s.events.append({"engine_switches": dict(a.engine)})
