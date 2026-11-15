@@ -26,7 +26,62 @@ if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 from n2s.engineer.session import deliverable, selection_key  # noqa: E402  the live Session.select rule
 
-POLICY = {"plan": "plan", "plan_loop_housesel": "best", "plan_loop_last": "last", "rules_redraw": "redraw"}
+POLICY = {"plan": "plan", "plan_loop_housesel": "best", "plan_loop_last": "last", "rules_redraw": "redraw",
+          # round 6b (v2): the method's samples without the review loop - the consensus sample (the anchor the loop
+          # reviews), the best house score among the samples (the plan_bo4 rule), the first sample alone
+          "v2_noloop": "anchor", "v2_house": "house_sample", "v2_first": "plan"}
+SAMPLE_TAGS = ("plan", "plan_s")
+
+
+def _is_sample(v) -> bool:
+    t = str(v.get("tag", ""))
+    return v.get("origin", "engine") == "engine" and (t == "plan" or t.startswith("plan_s"))
+
+
+def _resolve(p, src: Path) -> Path:
+    """A path recorded in a session: absolute, or relative to the repository the run was made from (the run
+    directory's ancestors, then this checkout)."""
+    p = Path(p)
+    if p.is_absolute():
+        return p
+    for base in [*src.resolve().parents, ROOT]:
+        if (base / p).exists():
+            return base / p
+    return ROOT / p
+
+
+def _circuit(s: dict, cell, src: Path):
+    from n2s.engineer.loader import load_deck
+    deck = _resolve(s.get("deck") or "", src)
+    if cell is None:
+        return load_deck(deck)["circuit"]
+    from n2s.engineer.design import cell_views
+    return {c: v for c, _top, v in cell_views(deck)}[cell]
+
+
+def anchor_choice(s: dict, cell, src: Path):
+    """The consensus sample (n2s.engineer.consensus, the live Session.consensus_anchor rule) among the exact sample
+    drawings of a session record; one sample -> it."""
+    from n2s.engineer.consensus import consensus_pick, net_devices_of
+    from n2s.engineer.evaluate import layout_from_xsch
+    smp = [v for v in s.get("versions", []) if _is_sample(v) and _ok(v)]
+    if len(smp) <= 1:
+        return (smp[0] if smp else None)
+    c = _circuit(s, cell, src)
+    lays = {}
+    for v in smp:
+        pth = src / "steps" / Path(v["sch"]).parent.name / Path(v["sch"]).name    # the session's own step files
+        if not pth.exists():
+            pth = _resolve(v["sch"], src)
+        try:
+            lays[v["idx"]] = layout_from_xsch(pth, c)
+        except Exception:  # noqa: BLE001 - as live: a sample whose layout cannot be read does not vote
+            continue
+    if not lays:
+        return None
+    best, _ = consensus_pick(lays, net_devices_of(c),
+                             tiebreak={v["idx"]: (v.get("score") if v.get("score") is not None else 1e9) for v in smp})
+    return next(v for v in smp if v["idx"] == best)
 
 
 def _key(v):
@@ -62,8 +117,16 @@ def choose(versions, policy):
 def reselect_session(src: Path, dst: Path, arm: str, cell: str | None) -> dict:
     s = json.loads((src / "session.json").read_text(encoding="utf-8"))
     policy = POLICY[arm]
-    v, kept = choose(s.get("versions", []), policy)
     calls = s.get("model_calls") or []
+    if policy in ("anchor", "house_sample"):
+        kept = [v for v in s.get("versions", []) if _is_sample(v)]
+        ok = [v for v in kept if _ok(v)]
+        v = anchor_choice(s, cell, src) if policy == "anchor" else (min(ok, key=_key) if ok else None)
+        calls = [m for m in calls if str(m.get("tag", "")).split(":")[0].rstrip("0123456789") == "plan"]
+        last = max((x["idx"] for x in kept), default=0)
+        t1 = next((e.get("t") for e in s.get("events", []) if e.get("version") == last and "t" in e), None)
+    else:
+        v, kept = choose(s.get("versions", []), policy)
     if policy == "redraw":
         calls = []
         idx = max((v["idx"] for v in kept), default=0)
@@ -72,7 +135,7 @@ def reselect_session(src: Path, dst: Path, arm: str, cell: str | None) -> dict:
         calls = [m for m in calls if str(m.get("tag", "")).startswith("plan:")]
         t0 = next((e.get("t") for e in s.get("events", []) if e.get("version") == 0 and "t" in e), None)
         wall = t0 if t0 is not None else s.get("wall_s")
-    elif policy == "redraw":
+    elif policy in ("redraw", "anchor", "house_sample"):
         wall = t1 if t1 is not None else s.get("wall_s")
     else:
         wall = s.get("wall_s")
@@ -91,7 +154,9 @@ def reselect_session(src: Path, dst: Path, arm: str, cell: str | None) -> dict:
                                                            if policy != "plan" or e.get("version") == 0],
                model_calls=calls, wall_s=wall)
     rec["arm_cfg"] = dict(rec.get("arm_cfg") or {}, name=arm, selection=policy,
-                          rounds=0 if policy == "plan" else (rec.get("arm_cfg") or {}).get("rounds"))
+                          rounds=0 if policy in ("plan", "anchor", "house_sample") else
+                          (rec.get("arm_cfg") or {}).get("rounds"),
+                          **({"samples": 1} if policy == "plan" else {}))
     fin = dst / "final"
     fin.mkdir()
     if v is None:
