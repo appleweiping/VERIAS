@@ -124,20 +124,22 @@ ARMS = {
                       rounds=3, reviewer="model"),
     "v3_noimg": Arm("v3_noimg", start="model", samples=4, exemplars=True, selection="consensus", rounds=3,
                     reviewer="model", image=False),
-    # round 6b v4 (after the dev audit of v3: presentation still behind editor scripting): v3 + two rounds of script
+    # round 6b v4 (after the dev audit of v3: presentation still behind editor scripting): v3 + up to three rounds of script
     # finishing on the delivered drawing; the ablations keep finishing, 'w/o finishing' is derived (r6_reselect)
     "v4": Arm("v4", start="model", samples=4, exemplars=True, selection="consensus", rounds=3, reviewer="model",
-              finish=2),
-    "v4_noex": Arm("v4_noex", start="model", samples=4, selection="consensus", rounds=3, reviewer="model", finish=2),
+              finish=3),
+    "v4_noex": Arm("v4_noex", start="model", samples=4, selection="consensus", rounds=3, reviewer="model", finish=3),
     "v4_nobrief": Arm("v4_nobrief", start="model", samples=4, exemplars=True, brief=False, selection="consensus",
-                      rounds=3, reviewer="model", finish=2),
+                      rounds=3, reviewer="model", finish=3),
     "v4_norules": Arm("v4_norules", start="model", samples=4, exemplars=True, rules=False, selection="consensus",
-                      rounds=3, reviewer="model", finish=2),
+                      rounds=3, reviewer="model", finish=3),
     "v4_noimg": Arm("v4_noimg", start="model", samples=4, exemplars=True, selection="consensus", rounds=3,
-                    reviewer="model", image=False, finish=2),
+                    reviewer="model", image=False, finish=3),
     "plan_ex_p3": Arm("plan_ex_p3", start="model", exemplars=True),
     # round 6b v4 (dev): the same first plan (pinned), then two rounds of script finishing on its drawing
     "plan_ex_p3f": Arm("plan_ex_p3f", start="model", exemplars=True, finish=2),
+    # the same with the designer checklist in the finishing prompt and up to three rounds (the v4 setting)
+    "plan_ex_p3f3": Arm("plan_ex_p3f3", start="model", exemplars=True, finish=3),
     "plan_ex_p2": Arm("plan_ex_p2", start="model", exemplars=True,
                       engine=(("port_standalone", True), ("label_port_edge", True), ("outer_band", False))),
     # baselines: the model draws every coordinate and wire itself (editor scripting without our engine)

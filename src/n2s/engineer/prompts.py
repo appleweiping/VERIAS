@@ -127,8 +127,19 @@ def finish_system_prompt(lib_help: str, rules: bool = True) -> str:
          "exact. You now edit it directly, as an editor script in the drawing format below: move or mirror any "
          "symbol, redraw any wire, add, move or remove name labels, move ports. Keep the planned arrangement (which "
          "block and device sits above / left of which, mirrored pairs about their axis, rails, signal flow) unless "
-         "it is clearly wrong; improve what a designer would rework by hand: spacing and compactness, wire detours "
-         "and loops, crossings, ports placed where the signal enters or leaves, text that collides, bias lines. "
+         "it is clearly wrong; improve what a designer would rework by hand. Check the picture against this list "
+         "and fix every item that applies:",
+         "- no wire runs around or under the whole drawing or above the supply / below the ground symbols: route it "
+         "in the channel between the rows, or join a long net by two name labels;",
+         "- cross-coupled, differential and gate-bus nets are straight lines between the devices they join, not "
+         "stair-steps or detours; no avoidable crossing;",
+         "- compact: no large empty band or column - move whole groups together, keeping their order; a sensible "
+         "aspect ratio, not a long strip;",
+         "- every port sits at the edge where its signal enters or leaves (inputs left, outputs right, supplies top, "
+         "ground bottom, bias at the side of the devices it biases), with a short wire - never inside the drawing;",
+         "- no name or label touching a wire, a symbol or another text;",
+         "- mirrored halves drawn about one axis, rails as straight rows.",
+         "Revise unless nothing on the list is left; then accept. "
          "The xschem schematic editor builds exactly what you give and saves it; the framework re-opens the saved "
          "file, re-netlists it with xschem and checks it against the input netlist (devices, connections, models, "
          "parameters, ports). A revision that is not exact is discarded and the last exact drawing is kept.",
