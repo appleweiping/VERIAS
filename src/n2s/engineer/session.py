@@ -81,6 +81,7 @@ class Version:
     seconds: float = 0.0
     error: str = ""
     engine_info: dict = field(default_factory=dict)      # how the engine drew it (rung, ...): the L3 check
+    ir: object = field(default=None, repr=False, compare=False)   # round 6b v4: the drawn Schematic (in memory only)
 
     @property
     def score(self) -> float:
@@ -269,7 +270,8 @@ class Session:
             return self.eng.draw_plan(plan, scorer=None)
         return self.eng.draw_plan(plan, scorer=lambda d: self.score_draft(d, plan))
 
-    def from_draft(self, draft, tag: str, plan=None, present: bool = True, parent: int | None = None) -> Version:
+    def from_draft(self, draft, tag: str, plan=None, present: bool = True, parent: int | None = None,
+                   origin: str = "engine") -> Version:
         """Engine drawing -> house xschem objects -> built by xschem (tcl script) -> recorded version."""
         from ..xs.house import house_doc
         t0 = time.perf_counter()
@@ -281,9 +283,11 @@ class Session:
         c = self._with_dirs(dirs)
         doc = house_doc(sch, c, cell=self.cell)
         b = self.ed.build(doc, tag=f"build_{tag}")
-        v = self._record(tag, "engine", plan=plan, fidelity=getattr(draft, "fidelity", {}), t0=t0, build=b, parent=parent,
+        v = self._record(tag, origin, plan=plan, fidelity=getattr(draft, "fidelity", {}), t0=t0, build=b, parent=parent,
                          error="" if draft.verified else "engine certificate failed for this draft",
                          engine_info=_engine_info(draft))
+        v.ir = sch
+        self._save_drawing(v)
         (v.dir / "build.tcl").write_text(Path(b["script"]).read_text(encoding="utf-8"), encoding="utf-8")
         (v.dir / "engine.json").write_text(json.dumps({"metrics": draft.metrics, "rung": draft.rung,
                                                        "verified": draft.verified, "labels": sorted(draft.labels),
@@ -291,6 +295,22 @@ class Session:
                                                        "info": {k: x for k, x in draft.info.items() if k != "pool"}},
                                                       indent=1, default=str), encoding="utf-8")
         return v
+
+    def _save_drawing(self, v):
+        """Round 6b v4: the version's drawing in the editor drawing format (drawing.json, with the engine-generated
+        text cells), so script finishing (Workbench get_drawing / set_drawing) also works in a later process (CLI).
+        Best effort: a drawing the format cannot express has no drawing.json."""
+        try:
+            from ..baselines.llm_direct import direct_library, from_schematic, generated_text
+            from .loop import baseline_cfg
+            cfg = baseline_cfg(self.eng)
+            with self.eng.ctx.rails_ctx():
+                lib = direct_library(self.eng.c, cfg=cfg)
+                obj = from_schematic(v.ir, self.eng.c, cfg=cfg, lib=lib)
+            (v.dir / "drawing.json").write_text(json.dumps({"drawing": obj, "generated_text": generated_text(v.ir)}),
+                                                encoding="utf-8")
+        except Exception:  # noqa: BLE001 - optional: finishing then needs the drawing in memory
+            pass
 
     def from_tcl(self, tcl: str, tag: str, base: Version | None = None) -> Version:
         """Run an editor script on a version's saved drawing (default: the current one)."""
@@ -378,6 +398,9 @@ class Session:
         # an operations action that redraws and then edits records the redraw as an intermediate step: only the
         # result of the action is a candidate (round-6b review: otherwise ops arms get extra candidates)
         ok = [v for v in self.versions if deliverable(v.electrical_ok, v.engine_info)]
+        # round 6b v4: a finished version (script finishing) is delivered by name only (loop 'finish'), never by a
+        # policy, so every policy - and every derived arm - sees exactly the versions it saw before finishing
+        ok = [v for v in ok if v.origin != "finish"]
         if not ok:
             return None
         if policy == "last":

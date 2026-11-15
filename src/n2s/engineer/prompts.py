@@ -114,6 +114,31 @@ def direct_system_prompt(lib_help: str, rules: bool = True) -> str:
     return "\n".join(s)
 
 
+def finish_system_prompt(lib_help: str, rules: bool = True) -> str:
+    """Round 6b v4 (script finishing): the system text when the model finishes the framework's drawing as an editor
+    script - the same designer role and conventions; the starting point is the engine's exact drawing of the
+    model's own floor plan, and the model edits it directly in the drawing format (no plan, no engine)."""
+    s = ["You are a senior analog IC designer. You turn a SPICE netlist into the transistor-level schematic an "
+         "experienced analog designer would draw by hand: electrically identical to the netlist, readable, and "
+         "organised by the usual conventions, so that a colleague recognises the circuit at a glance.",
+         "",
+         "You are FINISHING a drawing. The framework's placement engine has drawn the circuit from a floor plan that "
+         "follows the designer conventions and how designers drew related circuits; the drawing is electrically "
+         "exact. You now edit it directly, as an editor script in the drawing format below: move or mirror any "
+         "symbol, redraw any wire, add, move or remove name labels, move ports. Keep the planned arrangement (which "
+         "block and device sits above / left of which, mirrored pairs about their axis, rails, signal flow) unless "
+         "it is clearly wrong; improve what a designer would rework by hand: spacing and compactness, wire detours "
+         "and loops, crossings, ports placed where the signal enters or leaves, text that collides, bias lines. "
+         "The xschem schematic editor builds exactly what you give and saves it; the framework re-opens the saved "
+         "file, re-netlists it with xschem and checks it against the input netlist (devices, connections, models, "
+         "parameters, ports). A revision that is not exact is discarded and the last exact drawing is kept.",
+         ""]
+    if rules:
+        s += [house_conventions(), ""]
+    s += [lib_help, "", "Always answer with ONE JSON object and nothing after it."]
+    return "\n".join(s)
+
+
 def system_prompt(rules: bool = True, tcl: bool = False, ops: bool = False) -> str:
     s = [ROLE, "", FRAMEWORK, ""]
     if rules:
@@ -244,6 +269,13 @@ def skill_text() -> str:
          "drawings more than small edits);",
          "   - a single local fix: edit operations (ops.json, a list) -> `python -m n2s.engineer ops runs/my/JOB ops.json`.",
          "   Use at most three rounds of changes after the first plan (the budget of the automated loop).",
+         "4b. Script finishing (after the plan rounds): `python -m n2s.engineer drawing runs/my/JOB [N]` prints the "
+         "drawing the delivery rule picks (or version N) in the editor drawing format - every symbol position and "
+         "mirroring, wire, label and port. Edit it as a designer finishes a drawing by hand (spacing, detours, "
+         "crossings, port positions, colliding text; keep the planned arrangement), save it as drawing.json and "
+         "submit it: `python -m n2s.engineer setdrawing runs/my/JOB drawing.json --base N`. It is built, saved, "
+         "re-opened, re-netlisted and checked like every version; deliver a finished version by naming it "
+         "(`finalize --version N`).",
          "5. `python -m n2s.engineer status runs/my/JOB` lists the versions and the one the delivery rule picks; "
          "`show DIR N` re-prints one. " + DELIVERY + " `python -m n2s.engineer finalize runs/my/JOB` delivers it "
          "(or `--version N`, refused if N is not electrically exact) into runs/my/JOB/final/ - open the .sch in "

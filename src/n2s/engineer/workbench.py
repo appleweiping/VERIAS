@@ -102,6 +102,18 @@ class Workbench:
           "version that keeps the first plan's structure), or the given version if it is electrically exact. Ends "
           "the session.", {"type": "object", "properties": {"policy": {"type": "string"},
                                                              "version": {"type": "integer"}}}, self._finalize)
+        T("get_drawing", "Script finishing: one version's drawing (default: the one the delivery rule picks) in the "
+          "editor drawing format - every symbol with its position and mirroring, every wire, label, port and "
+          "junction - to edit directly and submit with set_drawing. The format and the circuit's symbol library are "
+          "part of the answer.", {"type": "object", "properties": {"version": {"type": "integer"}}},
+          self._get_drawing)
+        T("set_drawing", "Script finishing: submit a complete drawing in the editor drawing format (get_drawing) as a "
+          "new version: xschem builds exactly this drawing and saves it, the saved file is re-opened, re-netlisted "
+          "and checked against the netlist and the house rules. A finished version is delivered only by naming it "
+          "(finalize with version).", {"type": "object", "properties": {"drawing": {"type": "object"},
+                                                                       "base": {"type": "integer"},
+                                                                       "tag": {"type": "string"}},
+                                        "required": ["drawing"]}, self._set_drawing)
         if self.tcl:
             from .prompts import TCL_HELP
             T("edit_tcl", "Expert: run a raw xschem editor script on a version's saved drawing (" + TCL_HELP + ")",
@@ -265,6 +277,72 @@ class Workbench:
             raise
         except Exception as e:  # noqa: BLE001
             return ToolOutput(f"the operations could not be applied: {type(e).__name__}: {e}", is_error=True)
+        return self.version_output(v)
+
+    # ------------------------------------------------------------------ round 6b v4: script finishing (one format)
+    def _direct_ctx(self):
+        from .loop import baseline_cfg
+        return baseline_cfg(self.s.eng)
+
+    def drawing_json(self, v) -> tuple:
+        """(drawing JSON, library text, generated text) of an engine-drawn or finished version: from the drawing in
+        memory (llm_direct.from_schematic) or the version's drawing.json (a later process); raises ValueError when
+        neither exists (e.g. a raw-Tcl edit) or the drawing holds something the format cannot express."""
+        from ..baselines.llm_direct import direct_library, from_schematic, generated_text
+        bcfg = self._direct_ctx()
+        with self.s.eng.ctx.rails_ctx():
+            lib = direct_library(self.s.eng.c, cfg=bcfg)
+            if getattr(v, "ir", None) is not None:
+                return from_schematic(v.ir, self.s.eng.c, cfg=bcfg, lib=lib), lib.doc(), generated_text(v.ir)
+        f = v.dir / "drawing.json"
+        if not f.exists():
+            raise ValueError(f"v{v.idx} has no drawing in the editor format (only versions drawn by the engine or "
+                             "submitted with set_drawing have one)")
+        d = json.loads(f.read_text(encoding="utf-8"))
+        return d["drawing"], lib.doc(), d.get("generated_text") or {}
+
+    def set_drawing(self, drawing: dict, base=None, tag: str = "fin"):
+        """A complete drawing in the direct format -> a new version (origin 'finish'), built and verified; the base
+        version's generated text cells (legend, bulk-default declaration) are re-added below it."""
+        from ..baselines.llm_direct import finish_annotate, restore_text
+        from .loop import _direct_draft
+        self._check_budget()
+        b = self._base(base) if base is not None else None
+        bcfg = self._direct_ctx()
+        try:
+            gen = self.drawing_json(b)[2] if b is not None else {}
+        except ValueError:
+            gen = {}
+        try:
+            with self.s.eng.ctx.rails_ctx():
+                dr = _direct_draft(drawing, self.s.eng.c, bcfg)
+            restore_text(dr.sch, gen, self.s.eng.c, bcfg)
+            finish_annotate(dr.sch, self.s.eng.c)
+            v = self.s.from_draft(dr, tag, plan=getattr(b, "plan", None), present=False,
+                                  parent=b.idx if b is not None else None, origin="finish")
+        except Exception as e:  # noqa: BLE001 - a malformed drawing is a failed version, not a crashed session
+            v = self.s._record(tag, "finish", build={"ok": False, "error": f"malformed drawing: "
+                                                                         f"{type(e).__name__}: {str(e)[:800]}"})
+        return v
+
+    def _get_drawing(self, version=None):
+        try:
+            v = self._base(version) if version is not None else self.s.select(DEFAULT_POLICY)
+            if v is None:
+                return ToolOutput("nothing deliverable yet: draw a plan first", is_error=True)
+            obj, lib_doc, _gen = self.drawing_json(v)
+        except Exception as e:  # noqa: BLE001
+            return ToolOutput(f"the drawing cannot be given in the editor format: {type(e).__name__}: {e}",
+                              is_error=True)
+        from .loop import DIRECT_HELP, FINISH_FORMAT
+        return ToolOutput(f"Drawing of v{v.idx} ({v.tag}).\n\n{DIRECT_HELP.format(lib=lib_doc)}\n{FINISH_FORMAT}\n\n"
+                          f"```json\n{json.dumps(obj)}\n```", version=v.idx)
+
+    def _set_drawing(self, drawing, base=None, tag: str | None = None):
+        try:
+            v = self.set_drawing(drawing, base=base, tag=tag or self._auto_tag("fin"))
+        except BudgetExceeded:
+            raise
         return self.version_output(v)
 
     def _edit_tcl(self, tcl, base=None):

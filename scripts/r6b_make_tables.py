@@ -72,6 +72,19 @@ CONTRASTS_V3 = [(x.replace("v2", "v3"), y.replace("v2", "v3"), n, w) for x, y, n
 MAC.update({k.replace("v2", "v3"): v for k, v in list(MAC.items()) if k.startswith("v2")})
 NAME["v3"] = NAME["v2"]
 SHORT["v3"] = "Ours"
+# round 6b v4 (v3 + script finishing; measured on test3): the finishing step is one more component
+ABLATIONS_V4 = [("v4_nofinish", "w/o script finishing", "the model finishing the drawing as an editor script")] + \
+    [(a.replace("v3_", "v4_"), lab + (", no finishing" if a in ("v3_noloop", "v3_house", "v3_first") else ""), what)
+     for a, lab, what in ABLATIONS_V3]
+CONTRASTS_V4 = [("v4", "v4_nofinish", "Finishing", "script finishing on the delivered drawing"),
+                ("v4_nofinish", "v4_noloop", "Loop", "the review loop on the consensus sample"),
+                ("v4_noloop", "v4_house", "Consensus", "consensus vs the best house score among the same samples"),
+                ("v4_noloop", "v4_first", "Sampling", "4 samples + consensus vs the first sample"),
+                ("v4_first", "rules", "Plan", "one model plan vs the rule-based engine")]
+MAC.update({k.replace("v2", "v4"): v for k, v in list(MAC.items()) if k.startswith("v2")})
+MAC["v4_nofinish"] = "NoFinish"
+NAME["v4"] = NAME["v2"]
+SHORT["v4"] = "Ours"
 
 
 def use_method(method: str):
@@ -81,6 +94,8 @@ def use_method(method: str):
         OURS, ABLATIONS = "v2", ABLATIONS_V2
     elif method == "v3":
         OURS, ABLATIONS = "v3", ABLATIONS_V3
+    elif method == "v4":
+        OURS, ABLATIONS = "v4", ABLATIONS_V4
     else:
         OURS = "plan_loop"
 
@@ -131,7 +146,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--summary", required=True)
     ap.add_argument("--audit", default="", help="visual-audit aggregate JSON (optional)")
-    ap.add_argument("--method", default="v2", choices=("v3", "v2", "plan_loop"))
+    ap.add_argument("--method", default="v2", choices=("v4", "v3", "v2", "plan_loop"))
     ap.add_argument("--pref", default="", help="blind pairwise audit summary (scripts/r6b_pref_aggregate.py)")
     a = ap.parse_args()
     use_method(a.method)
@@ -207,9 +222,9 @@ def main():
         if arm in arms and OURS in arms:
             S["ablations"][arm] = {"label": lab, "what": what, "all": paired(OURS, arm, ids_all),
                                    "both_exact": paired(OURS, arm, ids_all, "x")}
-    if OURS in ("v2", "v3"):
+    if OURS in ("v2", "v3", "v4"):
         S["contrasts"] = {name: dict(paired(x, y, ids_all), a=x, b=y, what=what)
-                          for x, y, name, what in (CONTRASTS_V3 if OURS == "v3" else CONTRASTS_V2)
+                          for x, y, name, what in {"v2": CONTRASTS_V2, "v3": CONTRASTS_V3, "v4": CONTRASTS_V4}[OURS]
                           if x in arms and y in arms}
     groups = []
     for key, order, names in (("dataset", DS_ORDER, DS_NAME), ("category", CAT_ORDER, CAT_NAME),

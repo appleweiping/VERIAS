@@ -51,6 +51,10 @@ def main(argv=None):
         a.add_argument("--tag", default=None if name != "edit" else "edit")
         a.add_argument("--base", type=int); a.add_argument("--cell")
     a = sub.add_parser("show"); a.add_argument("dir"); a.add_argument("n", nargs="?", type=int); a.add_argument("--cell")
+    # round 6b v4: script finishing (the workbench tools get_drawing / set_drawing)
+    a = sub.add_parser("drawing"); a.add_argument("dir"); a.add_argument("n", nargs="?", type=int); a.add_argument("--cell")
+    a = sub.add_parser("setdrawing"); a.add_argument("dir"); a.add_argument("file"); a.add_argument("--base", type=int)
+    a.add_argument("--tag", default=None); a.add_argument("--cell")
     a = sub.add_parser("status"); a.add_argument("dir"); a.add_argument("--cell")
     a = sub.add_parser("finalize"); a.add_argument("dir"); a.add_argument("--policy"); a.add_argument("--version", type=int)
     a.add_argument("--cell")
@@ -149,6 +153,11 @@ def main(argv=None):
                 o.is_error = True
         elif x.cmd == "show":
             o = wb.call("show", {"version": x.n})
+        elif x.cmd == "drawing":
+            o = wb.call("get_drawing", {"version": x.n})
+        elif x.cmd == "setdrawing":
+            raw = _load_json(x.file)
+            o = wb.call("set_drawing", {"drawing": raw.get("drawing", raw), "base": x.base, "tag": x.tag})
         elif x.cmd == "status":
             o = wb.call("status")
         elif x.cmd == "finalize":

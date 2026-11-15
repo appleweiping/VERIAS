@@ -327,6 +327,8 @@ def to_schematic(obj: dict, name="llm_direct", c=None, lib: DirectLibrary | None
                     flipH=bool(comp.get("flipH")), flipV=bool(comp.get("flipV")), role=role,
                     label=(net or "") if role in ("vdd", "port") else ("" if role == "gnd" else nm),
                     net=net, dev=nm if role == "device" else None, pin_map=pm)
+        if role == "device" and isinstance(comp.get("attrs"), dict):      # round 6b v4 (finish): engine text hints
+            inst.attrs = {str(k2): v2 for k2, v2 in comp["attrs"].items() if isinstance(v2, (str, int, float, bool))}
         sch.add(inst)
     if problems and strict:
         raise DirectDrawingError(problems)
@@ -337,14 +339,22 @@ def to_schematic(obj: dict, name="llm_direct", c=None, lib: DirectLibrary | None
         net = str(lab.get("net", ""))
         s = _netlabel_symbol(net)
         x, y = int(lab.get("x", 0)), int(lab.get("y", 0))
-        sch.add(Inst(id=f"l{k}", sym=s, x=x, y=y - s.h, role="netlabel", net=net, label=net))
+        # (x, y) is the label's connection point. Round 6b v4 (finish): a label may be mirrored as the engine draws
+        # it (optional; unflipped by default, which places it exactly as before)
+        fh, fv = bool(lab.get("flipH")), bool(lab.get("flipV"))
+        ox, oy = s.pin("t", 0, 0, fh, fv)
+        sch.add(Inst(id=f"l{k}", sym=s, x=int(x - ox), y=int(y - oy), role="netlabel", net=net, label=net,
+                     flipH=fh, flipV=fv))
     for w in obj.get("wires") or []:
+        wnet = ""
+        if isinstance(w, dict):                     # round 6b v4 (finish): {"net": name, "pts": [...]} (net: a hint)
+            wnet, w = str(w.get("net") or ""), w.get("pts") or []
         try:
             pts = [(float(p[0]), float(p[1])) for p in w]
         except (TypeError, ValueError, IndexError):
             continue
         if len(pts) >= 2:
-            sch.wires.append(Wire(net="", pts=pts))
+            sch.wires.append(Wire(net=wnet, pts=pts))
     for k, j in enumerate(obj.get("junctions") or []):
         try:
             sch.dots[f"j{k}"] = (float(j[0]), float(j[1]), None)
@@ -353,6 +363,126 @@ def to_schematic(obj: dict, name="llm_direct", c=None, lib: DirectLibrary | None
     if lib is not None and lib.bulk_default and c is not None:
         _declare_bulk_default(sch, c, lib, cfg)
     return sch
+
+
+# ---------------------------------------------------------------------------------- round 6b v4: script finishing
+# The engine's drawing in the drawing format above, so the model can finish it as an editor script (move / flip any
+# symbol, redraw wires, labels and ports); n2s.engineer.loop 'finish' builds every revision with to_schematic and
+# verifies it like every other version. Text the engine generates (net-name annotations, the bulk-default legend) is
+# not part of the format: house_doc writes the code blocks from the circuit (the 'directives' cell is a placeholder),
+# restore_text re-stacks the base drawing's legend / alias cells and finish_annotate re-places the net names.
+GENERATED_TEXT_ROLES = ("annot", "legend", "directives", "alias", "header")
+
+
+def from_schematic(sch: Schematic, c: Circuit, cfg=None, lib: DirectLibrary | None = None) -> dict:
+    """Engine Schematic -> drawing JSON (components, labels, wires with their nets, junctions) that to_schematic
+    builds back with every terminal where the engine drew it: a device keeps the engine's symbol and the mirroring
+    that puts each terminal on the engine's point (the format has no pin map); a rail or port glyph is placed by its
+    pin point; a label is given by its connection point. Raises DirectDrawingError when the drawing holds something
+    the format cannot express (a symbol outside the circuit's library, an unknown role): finishing is then skipped,
+    never approximated."""
+    lib = lib or direct_library(c, cfg=cfg)
+    comps, labels, problems = [], [], []
+    for inst in sch.insts.values():
+        r = inst.role
+        if r == "device":
+            sname = inst.sym.name
+            if sname not in lib.symbols or sname not in (lib.usable.get(inst.dev) or []):
+                problems.append(f"{inst.dev}: symbol {sname!r} is not in the circuit's drawing library")
+                continue
+            sym, pm = lib.symbols[sname], lib.pin_map(inst.dev, sname)
+            want = {inst.pin_map.get(sr, sr): inst.pin_xy(sr) for sr in inst.sym.pins}
+            fl = next(((fh, fv) for fh, fv in ((inst.flipH, inst.flipV), (inst.flipH, not inst.flipV),
+                                               (not inst.flipH, inst.flipV), (not inst.flipH, not inst.flipV))
+                       if all(sym.pin(sr, inst.x, inst.y, fh, fv) == want.get(pm.get(sr, sr)) for sr in sym.pins)),
+                      None)
+            if fl is None:
+                problems.append(f"{inst.dev}: no mirroring of {sname!r} puts its terminals where the engine drew them")
+                continue
+            comp = {"name": inst.dev, "symbol": sname, "x": int(inst.x), "y": int(inst.y),
+                    "flipH": bool(fl[0]), "flipV": bool(fl[1])}
+            hints = {k: v for k, v in (inst.attrs or {}).items() if isinstance(v, (str, int, float, bool))}
+            if hints:
+                comp["attrs"] = hints
+            comps.append(comp)
+        elif r in ("gnd", "vdd", "vneg", "body", "port"):
+            g = LIB["vdd" if r == "vdd" else "port" if r == "port" else "gnd"]
+            (px, py), (tx, ty) = inst.pin_xy("t"), g.pins["t"]
+            comps.append({"name": inst.id, "symbol": g.name, "x": int(px - (g.w - tx if inst.flipH else tx)),
+                          "y": int(py - ty), "flipH": bool(inst.flipH), "flipV": False,
+                          "net": inst.net or inst.label or "0"})
+        elif r == "netlabel":
+            px, py = inst.pin_xy("t")
+            labels.append({"net": inst.net or inst.label, "x": int(px), "y": int(py),
+                           "flipH": bool(inst.flipH), "flipV": bool(inst.flipV)})
+        elif r in GENERATED_TEXT_ROLES:
+            continue
+        else:
+            problems.append(f"{inst.id}: role {r!r} cannot be written in the drawing format")
+    if problems:
+        raise DirectDrawingError(problems)
+    wires = [{"net": w.net or "", "pts": [[_num(x), _num(y)] for x, y in w.pts]} for w in sch.wires]
+    junctions = [[_num(v[0]), _num(v[1])] for v in sch.dots.values()]
+    return {"components": comps, "labels": labels, "wires": wires, "junctions": junctions}
+
+
+def _num(v):
+    return int(v) if float(v).is_integer() else float(v)
+
+
+def generated_text(sch: Schematic) -> dict:
+    """The engine-generated legend and alias cells of a drawing (e.g. the bulk-default declaration the readers
+    parse): {'legend': [label], 'alias': [label]} - kept beside the drawing JSON, re-added by restore_text."""
+    return {"legend": [i.label for i in sch.insts.values() if i.role == "legend" and i.lines()],
+            "alias": [i.label for i in sch.insts.values() if i.role == "alias" and i.label]}
+
+
+def restore_text(sch: Schematic, gen: dict, c: Circuit, cfg=None) -> list:
+    """The base drawing's legend and alias cells (generated_text) that the finished drawing lacks, stacked below it as
+    the engine stacks them. Returns the restored texts."""
+    from types import SimpleNamespace
+
+    from ..config import EngineConfig
+    from ..realize import BLOCK_GAP, G, _text_blocks, _text_box_inst
+    have = {i.label for i in sch.insts.values() if i.role in ("alias", "legend")}
+    legend = [x for x in (gen or {}).get("legend", []) if x not in have]
+    alias = [x for x in (gen or {}).get("alias", []) if x not in have]
+    for k, label in enumerate(legend):
+        x0, _y0, _x1, y1 = sch.bounds()
+        x, y = int(x0) - int(x0) % G, int(y1) + BLOCK_GAP
+        y += (-y) % G
+        sch.add(_text_box_inst(f"legend_r{k}", "legend", [ln for ln in label.split("\n") if ln.strip()], x, y))
+    if alias:
+        _text_blocks(sch, c, EngineConfig.active(cfg).replace(text_policy="topology"), SimpleNamespace(legend=alias))
+    return legend + alias
+
+
+def finish_annotate(sch: Schematic, c: Circuit) -> dict:
+    """Name the internal nodes of a finished drawing as the engine does (n2s.net_annotations): each wire's net is
+    derived from the drawing itself (the drawn net of the device pins it reaches, mapped to the netlist's net), never
+    taken from the model's hints; a drawn net that reaches no device pin, or two netlist nets, keeps no name."""
+    from ..extract import extract_drawn
+    from ..net_annotations import annotate_net_names
+    by = {d.name: d for d in c.devices}
+    dc = extract_drawn(sch)
+    src: dict = {}
+    for dd in dc.devices:
+        d = by.get(dd.name)
+        if d is None:
+            continue
+        for role, nid in dd.pins.items():
+            n = d.pins.get(role)
+            if n is not None:
+                src.setdefault(nid, set()).add(n)
+    for w in sch.wires:
+        w.net = ""
+    for dn in dc.nets.values():
+        names = src.get(dn.id) or set()
+        if len(names) == 1:
+            n = next(iter(names))
+            for k in dn.wires:
+                sch.wires[k].net = n
+    return annotate_net_names(sch)
 
 
 def _declare_bulk_default(sch, c, lib, cfg=None):

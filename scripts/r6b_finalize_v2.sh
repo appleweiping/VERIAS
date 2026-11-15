@@ -10,8 +10,11 @@ OUT=${OUT:-results/r6b/test2}
 SPLIT=${SPLIT:-test2}
 M=${M:-v2}
 ARMS=${ARMS:-$M,${M}_noloop,${M}_house,${M}_first,${M}_noex,${M}_nobrief,${M}_norules,${M}_noimg,rules,eeschematic,direct,direct_loop,elk}
+[ "$M" = "v4" ] && ARMS=$ARMS,v4_nofinish
 mkdir -p "$OUT"
-python3 scripts/r6_reselect.py --run $R --from $M --arms ${M}_noloop,${M}_house,${M}_first
+DER=${M}_noloop,${M}_house,${M}_first
+[ "$M" = "v4" ] && DER=$DER,v4_nofinish
+python3 scripts/r6_reselect.py --run $R --from $M --arms $DER
 python3 scripts/r6_reverify.py --run $R --workers ${W:-3} --out $R/reverify.jsonl
 python3 scripts/r6_evaluate.py --run $R --versions --split $SPLIT --out $OUT/eval_$SPLIT.jsonl
 python3 scripts/r6b_metrics.py --run $R --split $SPLIT --out $OUT/metrics_$SPLIT.jsonl --arms $ARMS

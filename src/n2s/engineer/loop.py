@@ -43,6 +43,7 @@ class Arm:
     exemplars: bool = False           # round 6b: designers' arrangements of dev circuits of the same kind in the request
     engine: tuple = ()                # round 6b: engine switches of this arm ((ProbeConfig field, value), ...): ablations
     marks: bool = True                # round 6b: the picture marks the located findings with their ids (tiles.marked_svg)
+    finish: int = 0                   # round 6b v4: rounds of script finishing on the selected drawing (0: none)
 
     @property
     def needs_model(self) -> bool:
@@ -123,7 +124,20 @@ ARMS = {
                       rounds=3, reviewer="model"),
     "v3_noimg": Arm("v3_noimg", start="model", samples=4, exemplars=True, selection="consensus", rounds=3,
                     reviewer="model", image=False),
+    # round 6b v4 (after the dev audit of v3: presentation still behind editor scripting): v3 + two rounds of script
+    # finishing on the delivered drawing; the ablations keep finishing, 'w/o finishing' is derived (r6_reselect)
+    "v4": Arm("v4", start="model", samples=4, exemplars=True, selection="consensus", rounds=3, reviewer="model",
+              finish=2),
+    "v4_noex": Arm("v4_noex", start="model", samples=4, selection="consensus", rounds=3, reviewer="model", finish=2),
+    "v4_nobrief": Arm("v4_nobrief", start="model", samples=4, exemplars=True, brief=False, selection="consensus",
+                      rounds=3, reviewer="model", finish=2),
+    "v4_norules": Arm("v4_norules", start="model", samples=4, exemplars=True, rules=False, selection="consensus",
+                      rounds=3, reviewer="model", finish=2),
+    "v4_noimg": Arm("v4_noimg", start="model", samples=4, exemplars=True, selection="consensus", rounds=3,
+                    reviewer="model", image=False, finish=2),
     "plan_ex_p3": Arm("plan_ex_p3", start="model", exemplars=True),
+    # round 6b v4 (dev): the same first plan (pinned), then two rounds of script finishing on its drawing
+    "plan_ex_p3f": Arm("plan_ex_p3f", start="model", exemplars=True, finish=2),
     "plan_ex_p2": Arm("plan_ex_p2", start="model", exemplars=True,
                       engine=(("port_standalone", True), ("label_port_edge", True), ("outer_band", False))),
     # baselines: the model draws every coordinate and wire itself (editor scripting without our engine)
@@ -156,6 +170,74 @@ grid, y grows downward. nmos3/pmos3 imply the bulk on the ground/supply rail; us
  "wires": [[[x, y], [x, y], ...]], "junctions": [[x, y]]}}
 Every device exactly once with its exact name; wires are axis-aligned polylines whose ends touch pins, junctions or
 other wires; crossing wires do not connect; equal labels connect; every port net needs a 'port' symbol."""
+
+
+FINISH_FORMAT = """Finishing: the current drawing is given in this format. A label may carry "flipH"/"flipV" (mirrored as
+drawn). A wire may be written {"net": "<net>", "pts": [[x, y], ...]}: the net is a hint for you, connectivity comes
+from geometry only. A device's "attrs" are the engine's text-placement hints: keep them unless you move its text.
+Net-name notes and the bulk-default legend are generated text, not part of the format; they are re-added
+automatically. Answer {"problems": [str], "action": "revise"|"accept", "drawing": {...the complete drawing...} or
+null}: "accept" when nothing a designer would rework is left."""
+
+
+def _finish(s, wb, client, a, log):
+    """Round 6b v4: script finishing. The drawing the arm's policy selects is written in the direct drawing format
+    (Workbench.get_drawing / llm_direct.from_schematic) and the model revises it for up to a.finish rounds, seeing the
+    saved drawing, the electrical check and the house checks each time; every revision is submitted like the
+    interactive tool set_drawing (built by xschem, verified, origin 'finish'). Returns the last exact finished
+    version, or None (nothing revised / not exact / the drawing holds something the format cannot express)."""
+    from ..model.base import Message, ModelRequest
+    from .checks import findings_text
+    from .prompts import finish_system_prompt
+    base = s.select(a.selection)
+    if base is None:
+        s.events.append({"finish_skipped": "nothing deliverable"})
+        return None
+    try:
+        obj, lib_doc, _gen = wb.drawing_json(base)
+    except Exception as e:  # noqa: BLE001 - finishing is skipped, never approximated
+        s.events.append({"finish_skipped": f"{type(e).__name__}: {str(e)[:400]}"})
+        return None
+    sysp = finish_system_prompt(DIRECT_HELP.format(lib=lib_doc) + "\n" + FINISH_FORMAT, rules=a.rules)
+    s.events.append({"finish_base": base.idx, "t": round(time.perf_counter() - s.t0, 2)})
+    log(f"[{s.cid}/{a.name}] finishing v{base.idx}")
+    cur, cur_obj, out, note = base, obj, None, ""
+    for k in range(1, a.finish + 1):
+        ref = ""
+        if k == 1:
+            ref = ("## Circuit (for reference)\n" + s.brief_text) if a.brief else \
+                ("## Input netlist (for reference)\n```\n" + s.netlist_text.strip() + "\n```")
+        pics = picture_set(cur.png, findings=_marks(a, cur)) if a.image and cur.png.exists() else \
+            {"images": [], "text": ""}
+        shown = ("The image is the current drawing as saved by xschem." + ("\n" + pics["text"] if pics["text"] else "")
+                 if pics["images"] else "")
+        txt = (f"# Finishing round {k} of {a.finish}: cell `{s.cid}`\n\n{ref}\n\n{shown}{note}\n\n"
+               f"## Electrical check\n{(cur.lvs or {}).get('summary', '')}"
+               + (f"\n\n## House-rule checks\n{findings_text(cur.review) if cur.review else ''}" if a.rules else "")
+               + f"\n\n## Current drawing (JSON)\n```json\n{json.dumps(cur_obj)[:120000]}\n```\n"
+               "Finish the drawing as a designer would. Answer: "
+               '{"problems": [str], "action": "revise"|"accept", "drawing": {...} or null}')
+        req = ModelRequest(system=sysp, messages=[Message("user", txt, images=pics["images"])],
+                           tag=f"finish{k}:{s.cid}:{a.name}")
+        r = _call(s, client, req, f"finish{k}")
+        if not r.ok:
+            log(f"[{s.cid}/{a.name}] finish {k} failed: {r.error}")
+            break
+        act = (r.data or {}).get("action")
+        drawing = (r.data or {}).get("drawing")
+        s.events.append({"finish_round": k, "action": act, "problems": (r.data or {}).get("problems", [])[:12]})
+        if act != "revise" or not isinstance(drawing, dict):
+            log(f"[{s.cid}/{a.name}] finish {k}: {act}")
+            break
+        v = wb.set_drawing(drawing, base=cur.idx, tag=f"fin{k}")
+        log(f"[{s.cid}/{a.name}] finish {k}: ok={v.electrical_ok} score={v.score}")
+        if v.electrical_ok and v.png.exists():
+            cur, cur_obj, out, note = v, drawing, v, ""
+        else:
+            why = v.error or (v.lvs or {}).get("summary") or "not electrically exact"
+            note = (f"\n\nYour last revision (fin{k}) was discarded: {str(why)[:800]}. The drawing shown is the last "
+                    "exact one.")
+    return out
 
 
 def _marks(a, v):
@@ -728,7 +810,10 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
             log(f"[{s.cid}/{a.name}] review {k}: {act} ok={cur.electrical_ok} score={cur.score}")
         extra = {"arm_cfg": a.__dict__, "understanding": understanding, "model_failed": model_failed,
                  "driver": "fixed"}
-        if judged is not None:
+        fin = _finish(s, wb, client, a, log) if a.finish else None
+        if fin is not None:
+            rec = wb.finalize(version=fin.idx, extra=extra)
+        elif judged is not None:
             extra["judge"] = judged
             rec = wb.finalize(version=judged["choice"], extra=extra) if judged.get("choice") is not None else \
                 wb.finalize(a.selection, extra=extra)

@@ -31,7 +31,9 @@ POLICY = {"plan": "plan", "plan_loop_housesel": "best", "plan_loop_last": "last"
           # reviews), the best house score among the samples (the plan_bo4 rule), the first sample alone
           "v2_noloop": "anchor", "v2_house": "house_sample", "v2_first": "plan",
           # round 6b (v3): the same derivations of the v3 method
-          "v3_noloop": "anchor", "v3_house": "house_sample", "v3_first": "plan"}
+          "v3_noloop": "anchor", "v3_house": "house_sample", "v3_first": "plan",
+          # round 6b (v4): the same, plus the method without script finishing (the drawing finishing started from)
+          "v4_noloop": "anchor", "v4_house": "house_sample", "v4_first": "plan", "v4_nofinish": "nofinish"}
 SAMPLE_TAGS = ("plan", "plan_s")
 
 
@@ -92,7 +94,8 @@ def _key(v):
 
 
 def _ok(v) -> bool:
-    return deliverable(v.get("electrical_ok"), v.get("engine_info"))
+    # round 6b v4: a finished version is delivered by name only (Session.select excludes it from every policy)
+    return deliverable(v.get("electrical_ok"), v.get("engine_info")) and v.get("origin") != "finish"
 
 
 def choose(versions, policy):
@@ -127,6 +130,17 @@ def reselect_session(src: Path, dst: Path, arm: str, cell: str | None) -> dict:
         calls = [m for m in calls if str(m.get("tag", "")).split(":")[0].rstrip("0123456789") == "plan"]
         last = max((x["idx"] for x in kept), default=0)
         t1 = next((e.get("t") for e in s.get("events", []) if e.get("version") == last and "t" in e), None)
+    elif policy == "nofinish":
+        # the drawing script finishing started from (event finish_base; the live rule chose it); without a finishing
+        # step the session's own delivery is kept
+        kept = [x for x in s.get("versions", []) if x.get("origin") != "finish"]
+        base = next((e["finish_base"] for e in s.get("events", []) if "finish_base" in e), None)
+        if base is None:
+            v = next((x for x in kept if x["idx"] == s.get("selected")), None)
+        else:
+            v = next((x for x in kept if x["idx"] == base and _ok(x)), None)
+        calls = [m for m in calls if not str(m.get("tag", "")).startswith("finish")]
+        t1 = next((e.get("t") for e in s.get("events", []) if "finish_base" in e), None)
     else:
         v, kept = choose(s.get("versions", []), policy)
     if policy == "redraw":
@@ -137,7 +151,7 @@ def reselect_session(src: Path, dst: Path, arm: str, cell: str | None) -> dict:
         calls = [m for m in calls if str(m.get("tag", "")).startswith("plan:")]
         t0 = next((e.get("t") for e in s.get("events", []) if e.get("version") == 0 and "t" in e), None)
         wall = t0 if t0 is not None else s.get("wall_s")
-    elif policy in ("redraw", "anchor", "house_sample"):
+    elif policy in ("redraw", "anchor", "house_sample", "nofinish"):
         wall = t1 if t1 is not None else s.get("wall_s")
     else:
         wall = s.get("wall_s")
