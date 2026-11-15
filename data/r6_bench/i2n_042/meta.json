@@ -73,9 +73,13 @@
   "none"
  ],
  "names_match_drawing": "partial",
- "names_match_note": "partial: device names are auto-generated (M1.., R1..); labelled nets keep the figure's names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "partial: device names are auto-generated and mapped by topology. Fig M1..M15 = M15, M11, M5, M7, M3, M2, M1, M8, M10, M14, M6, M13, M9, M4, M12; Cc = C1; 4.2uA = V1. Net labels match (V_DD, V_in-/V_in+ = Vin_m/Vin_p, V_O = Vo)",
+ "drawing_mismatches": [
+  "the '4.2uA' reference current source (circle with a '+' mark) is the voltage source V1 VDD net1 DC 0 in the netlist",
+  "fig M8 and fig M9 are identical diode NMOS on net1, so the M8/M10 mapping could be swapped",
+  "rendering overlaps: gate lines cross the fig-M3/M10/M12 source stubs without dots; a stray junction dot sits on net3"
+ ],
+ "reference_shows_same_circuit": "yes (connectivity identical; source kind differs for the 4.2uA reference)",
  "candidates_review": null,
  "candidates_tier": "B",
  "source_ref": "ci2n_datasets/validation",

@@ -73,12 +73,16 @@
  "category": "hierarchical",
  "family_id": "fam01040",
  "drawing_abstractions": [
-  "none"
+  "OPAMP_SE black box X1 drawn as an op-amp triangle (abstract symbol opamp_X1, supply pins not drawn)"
  ],
  "names_match_drawing": "partial",
- "names_match_note": "partial: device names are auto-generated (M1.., R1..); labelled nets keep the figure's names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "partial: M1/M2 match; passives and diodes map by topology (drawn R1=R3, D1=D2, R3=R2, D2=D1, R2=R1); Vo=V1",
+ "drawing_mismatches": [
+  "x8/x1 area labels are annotations only",
+  "MOS bulks not drawn",
+  "ground is drawn as a 'GND' wire (node 0)"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "B",
  "source_ref": "ci2n_datasets/validation",
@@ -88,5 +92,9 @@
  "parse_ok_flat_allow_blackbox": true,
  "flat_device_count_allow_blackbox": 9,
  "parse_ok_hier": false,
- "hier_error": "ValueError: X1: undefined subcircuit 'OPAMP_SE'"
+ "hier_error": "ValueError: X1: undefined subcircuit 'OPAMP_SE'",
+ "family_members": [
+  "i2n_061"
+ ],
+ "split": "test3"
 }

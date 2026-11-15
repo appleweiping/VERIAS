@@ -73,12 +73,17 @@
  "category": "hierarchical",
  "family_id": "fam01037",
  "drawing_abstractions": [
-  "none"
+  "OPAMP_SE black box X1 drawn as an op-amp triangle (annotated as one subckt device X1)"
  ],
  "names_match_drawing": "partial",
- "names_match_note": "partial: device names are auto-generated (M1.., R1..); labelled nets keep the figure's names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "partial: M1 matches. Auto names are swapped for the resistors: drawn R1 (Vout-Vfb) = netlist R2 and drawn R2 (Vfb-ground) = netlist R1. Co = C1, I_load = I1, Error Amplifier = X1, Vfb = net2, figure 'Vin' supply = port VDD",
+ "drawing_mismatches": [
+  "supply labelled 'Vin' is the netlist port VDD",
+  "the op-amp output net1 is unlabeled",
+  "M1 bulk and the op-amp supply pins are not drawn",
+  "ground drawn as three separate symbols"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "B",
  "source_ref": "ci2n_datasets/validation",
@@ -88,5 +93,9 @@
  "parse_ok_flat_allow_blackbox": true,
  "flat_device_count_allow_blackbox": 6,
  "parse_ok_hier": false,
- "hier_error": "ValueError: X1: undefined subcircuit 'OPAMP_SE'"
+ "hier_error": "ValueError: X1: undefined subcircuit 'OPAMP_SE'",
+ "family_members": [
+  "i2n_058"
+ ],
+ "split": "test3"
 }

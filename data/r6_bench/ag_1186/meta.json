@@ -90,12 +90,17 @@
  "category": "oscillator",
  "family_id": "fam00133",
  "drawing_abstractions": [
-  "none"
+  "tail current source I_EE drawn as an ideal source; it is netlist resistor R0 (annotated with glyph 'source')"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: the figure's labels are generic and repeated (Q1-Q4, L_C, L_B, C_1, L_E2, C_2, L_E1); left/right mapped with reference_alt (fig Q3->Q2, Q4->Q3, Q1->Q0, Q2->Q1)",
+ "drawing_mismatches": [
+  "I_EE is resistor R0 (net19-VSS) in the netlist",
+  "bias names are shifted: the figure's V_B1 (cascode bases) is netlist VB2 and the figure's V_B (L_B centre) is netlist VB1; V_tune = VCONT1, V_CC = VDD",
+  "varactors are plain capacitors C2/C3",
+  "npn substrates sit on global node 0 (not drawn)"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "G. Sapone, E. Ragonese, A. Italia and G. Palmisano, \"A 0.13- \u03bcm  SiGe BiCMOS Colpitts-Based VCO for  W -Band Radar Transmitters,\" in IEEE Transactions on Microwave Theory and Techniques, vol. 61, no. 1, pp. 185-194, Jan. 2013, doi: 10.1109/TMTT.2012.2226053. keywords: {Voltage-controlled oscillators;Topology;Capacitance;Millimeter wave transistors;BiCMOS integrated circuits;interleaved transformer;millimeter-wave circuits;voltage-controlled oscillator;  W -band},",
@@ -150,5 +155,9 @@
  },
  "count_matches_source_hier": true,
  "kinds_match_source": true,
- "mos_polarity_match_source": true
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_1186"
+ ],
+ "split": "test3"
 }

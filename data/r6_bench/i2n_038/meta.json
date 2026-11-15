@@ -77,9 +77,11 @@
   "none"
  ],
  "names_match_drawing": "partial",
- "names_match_note": "partial: device names are auto-generated (M1.., R1..); labelled nets keep the figure's names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "partial: device names are auto-generated. Fig M1..M13 = M7, M9, M10, M11, M8, M13, M12, M6, M5, M4, M3, M2, M1. Net labels match (Vout-/Vout+ = vout_m/vout_p, Vdd = vdd!, Vinp/Vinn/Vrefn/Vrefp)",
+ "drawing_mismatches": [
+  "the three pins all drawn 'latch' are separate netlist ports: latch1 (left PMOS gates), latch2 (right PMOS gates), latch3 (tail gate)"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "B",
  "source_ref": "ci2n_datasets/validation",

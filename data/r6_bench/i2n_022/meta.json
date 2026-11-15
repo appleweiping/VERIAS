@@ -65,12 +65,15 @@
  "category": "amplifier",
  "family_id": "fam01005",
  "drawing_abstractions": [
-  "none"
+  "V_BP and V_BN drawn as labelled bias voltages"
  ],
  "names_match_drawing": "partial",
- "names_match_note": "partial: device names are auto-generated (M1.., R1..); labelled nets keep the figure's names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "partial: auto names mapped by topology",
+ "drawing_mismatches": [
+  "the netlist has no subckt ports (every net auto-named); the drawn terminals are recorded as ports by net name",
+  "MOS bodies tied to source in the netlist; 3-terminal symbols in the drawing"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "B",
  "source_ref": "ci2n_datasets/validation",

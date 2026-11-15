@@ -77,12 +77,16 @@
  "category": "hierarchical",
  "family_id": "fam01072",
  "drawing_abstractions": [
-  "none"
+  "A_P triangle = OPAMP_FD X2 (abstract symbol opamp_X2)",
+  "A_N triangle = OPAMP_FD X1 (abstract symbol opamp_X1)"
  ],
  "names_match_drawing": "partial",
- "names_match_note": "partial: device names are auto-generated (M1.., R1..); labelled nets keep the figure's names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "partial: the figure's M0-M13 map to auto names M7,M8,M9,M10,M14,M13,M12,M11,M2,M1,M6,M5,M3,M4; pin names V1-V4, VIN_p/VIN_n, VOUT_p/VOUT_m, VCMFB, VDD match; node letters A-H = net4, net16, net14, net15, net8, net11, net12, net13",
+ "drawing_mismatches": [
+  "booster supply pins are not drawn (black boxes)",
+  "bulks not drawn (netlist body = source)"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "B",
  "source_ref": "ci2n_datasets/validation",
@@ -92,5 +96,9 @@
  "parse_ok_flat_allow_blackbox": true,
  "flat_device_count_allow_blackbox": 16,
  "parse_ok_hier": false,
- "hier_error": "ValueError: X1: undefined subcircuit 'OPAMP_FD'"
+ "hier_error": "ValueError: X1: undefined subcircuit 'OPAMP_FD'",
+ "family_members": [
+  "i2n_104"
+ ],
+ "split": "test3"
 }

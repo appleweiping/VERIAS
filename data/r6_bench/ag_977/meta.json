@@ -99,9 +99,13 @@
   "none"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: each circuit reuses its own M1/M2, vin and vout labels. Mapping: Circuit 1 M1/M2=M0/M1, Circuit 2 M2/M1=M2/M3, Circuit 3 M1/M2=M5/M4, Circuit 4 M2/M1=M6/M7, Circuit 5 M1/M2=M8/M9, Circuit 6 M1/M2=M10/M11. The Cadence redraw confirms it.",
+ "drawing_mismatches": [
+  "the generic labels vin/vout repeated in every circuit are VIN1..VIN6/VOUT1..VOUT6",
+  "V_BN=VB1, V_BP=VB2",
+  "bulks are not drawn (3-terminal symbols)"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "258",

@@ -89,9 +89,12 @@
   "none"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: M1=M0, L1=L0, C1=C0, R_L=R0",
+ "drawing_mismatches": [
+  "X=net4, V_in=VIN1",
+  "M1 bulk is not drawn"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "752",

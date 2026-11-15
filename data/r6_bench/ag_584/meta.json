@@ -91,12 +91,17 @@
  "category": "rf",
  "family_id": "fam00383",
  "drawing_abstractions": [
-  "none"
+  "ideal tail current sources = ports IB1/IB2 (external elements)"
  ],
- "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_drawing": "no labels in the figure; mapped by topology (agrees with reference_alt)",
+ "names_match_note": "no labels in the figure; mapped by topology (agrees with reference_alt): quad left-to-right M2, M4, M5, M3; lower pair M0 (left), M1 (right); limiter M6 (Vin+), M7 (Vin-); limiter loads R1/R0",
+ "drawing_mismatches": [
+  "the output loads are drawn as resistors but are inductors L0/L1 in the netlist (DC output pinned at VDD, so the figure's baseband envelope output is not reproduced)",
+  "single shared labels 'Vin'/'Venv' for the differential ports VIN1/VIN2 and VOUT1/VOUT2",
+  "the limiter has a separate unlabelled VDD rail",
+  "MOS bulks not drawn"
+ ],
+ "reference_shows_same_circuit": "yes (connectivity): Vin into the quad and the limiter, limiter outputs drive the lower pair, outputs Venv at the top",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "789",

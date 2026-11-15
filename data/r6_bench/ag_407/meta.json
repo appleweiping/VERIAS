@@ -89,9 +89,13 @@
   "none"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: only book M1/M2 labelled; by topology left pair=M0 (VIN1)/M1 (VIN2), left tail=M4, book M1=M2, book M2=M3, right tail=M5, RP left to right=R0,R1,R3,R2; Vb=VB1",
+ "drawing_mismatches": [
+  "first-pair gate inputs VIN1/VIN2 are unlabelled open stubs",
+  "ISS arrows are current annotations",
+  "MOS bulks not drawn"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "Razavi ACMOS: oscillators",

@@ -90,12 +90,19 @@
  "category": "oscillator",
  "family_id": "fam00132",
  "drawing_abstractions": [
-  "none"
+  "S1/S2 are drawn as ideal switch glyphs; in the netlist they are NMOS M1/M2",
+  "the variable current source is the port IB1",
+  "the varactors are plain capacitors C1/C2"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: M2=M0, S1=M1, S2=M2, M5=M3, M4=M4, M1=M5, M3=M6, R_AC=R0, R1=R1, C_AC=C0. Left L/C=L0/C1 and right L/C=L1/C2 follow the Cadence redraw (symmetric).",
+ "drawing_mismatches": [
+  "switch controls VCONT2/VCONT3 are not drawn",
+  "V_Bias=VB1, V_C=VCONT1",
+  "VDD is drawn as two separate labelled rails",
+  "bulks are not drawn"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "C. -H. Heng, A. Bansal and Y. Zheng, \"Design of 1.94-GHz CMOS Noise-Cancellation VCO,\" in IEEE Transactions on Microwave Theory and Techniques, vol. 59, no. 2, pp. 368-374, Feb. 2011, doi: 10.1109/TMTT.2010.2097715. keywords: {Voltage-controlled oscillators;Phase noise;Transistors;CMOS integrated circuits;Logic gates;Resistors;Noise cancellation;phase noise;RF CMOS;voltage-controlled oscillator (VCO)},",

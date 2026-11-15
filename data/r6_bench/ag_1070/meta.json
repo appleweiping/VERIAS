@@ -91,12 +91,18 @@
  "category": "comparator",
  "family_id": "fam00040",
  "drawing_abstractions": [
-  "none"
+  "charge pumps driving the Ncp/Ncm gates drawn as pulse-source boxes (netlist: ports VCLK2/VCLK3)",
+  "output buffers and the NAND 'valid' gate are external symbols"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: paper labels mapped by topology and checked on reference_alt (P3p=M0, P2p=M1, P1p=M3, N1p=M2, P1m=M4, N1m=M7, P2m=M5, P3m=M6, Ncp=M9, Nip=M8, Nim=M10, Ncm=M11, P4=M12, Nt=M13, Ns=M14, Ccal,p=C0, Ccal,n=C1); clk=VCLK1, cal=VCLK4, Vip=VIN1, Vim=VIN2, out=VOUT1, out-bar=VOUT2",
+ "drawing_mismatches": [
+  "output buffers, charge pumps, NAND gate and part (b) are not in the netlist",
+  "VCLK2/VCLK3 have no drawn name (driven by the charge pumps)",
+  "clk drawn as three separate labels",
+  "MOS bulks not drawn"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "S. Liu, T. Rabuske, J. Paramesh, L. Pileggi and J. Fernandes, \"Analysis and Background Self-Calibration of Comparator Offset in Loop-Unrolled SAR ADCs,\" in IEEE Transactions on Circuits and Systems I: Regular Papers, vol. 65, no. 2, pp. 458-470, Feb. 2018, doi: 10.1109/TCSI.2017.2723799. keywords: {Calibration;Linearity;Computer architecture;Voltage measurement;Pipelines;Clocks;Distortion;SAR;ADC;loop-unrolled;linearity;multi-comparator;comparator offset;charge redistribution;high-speed;calibration;low-power},",

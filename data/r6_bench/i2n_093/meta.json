@@ -73,9 +73,12 @@
   "none"
  ],
  "names_match_drawing": "partial",
- "names_match_note": "partial: device names are auto-generated (M1.., R1..); labelled nets keep the figure's names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "partial: device names are auto-generated, mapped by topology (MO1=M5, RO1=R1, MO2=M8, MO3=M4, MO4=M6, MO5=M1, MO6=M7, MO7=M9, MO8=M3, MO9=M2, Cc=C1). Nets: VIN-=INN, VIN+=INP, VOUT=OUT",
+ "drawing_mismatches": [
+  "MOS bulks not drawn (netlist body = source)",
+  "ground is node 0, drawn as the labelled GND rail"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "B",
  "source_ref": "ci2n_datasets/validation",

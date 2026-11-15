@@ -89,12 +89,16 @@
  "category": "power_management",
  "family_id": "fam00439",
  "drawing_abstractions": [
-  "none"
+  "ideal current source I1 (port IB1)",
+  "2.5V bias drawn as a pin box (port VB1)"
  ],
- "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_drawing": "no (figure labels); mapped by topology",
+ "names_match_note": "no (figure labels); mapped by topology",
+ "drawing_mismatches": [
+  "the '-V' supply is not in the netlist",
+  "BJT substrate on node 0"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "16-3",

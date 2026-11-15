@@ -92,13 +92,16 @@
  "topo_hash": "8ba372d0e0e389120bfd1ad20e84f37b",
  "category": "rf",
  "family_id": "fam00394",
- "drawing_abstractions": [
-  "none"
- ],
+ "drawing_abstractions": [],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: the book labels only M1/M2 and values; mapped by topology, with the row-to-VCONT order taken from the index correspondence and reference_alt",
+ "drawing_mismatches": [
+  "ideal current sources I1/I2 = ports IB1/IB2",
+  "netlist VDD only on the switch bulks (switch bodies not drawn)",
+  "single 'Vin'/'Vout' labels cover two terminals each",
+  "R1-R4 captions name branch totals, not single resistors"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "860",
@@ -166,5 +169,9 @@
  },
  "count_matches_source_hier": true,
  "kinds_match_source": true,
- "mos_polarity_match_source": true
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_599"
+ ],
+ "split": "test3"
 }

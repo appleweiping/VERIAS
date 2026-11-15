@@ -91,12 +91,18 @@
  "category": "oscillator",
  "family_id": "fam00118",
  "drawing_abstractions": [
-  "none"
+  "varactor diodes drawn for the netlist capacitors C0-C3",
+  "buffer supply 'VBuf' tees = VDD"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: book M1,M2,M3,M4,M6(Vb),M5(Va) -> M1,M0,M4,M5,M2,M3; LD1/LD3/LD2 -> L0-L1/L2-L3/L4-L5; upper RB,RG,RS,RD -> R0-R3, lower -> R4-R7; Cvar2/Cvar1 -> C0/C1 (left), C2/C3 (right); Cbank -> C4-C7, C10, C12; Cout -> C13/C15; buffer Cbypass -> C14/C16; top Cbypass -> C8",
+ "drawing_mismatches": [
+  "VBuf (buffer supply) is VDD in the netlist",
+  "varactors are plain capacitors in the netlist",
+  "both control terminals are drawn as 'Vctrl'; the netlist has separate ports VCONT1/VCONT2",
+  "C4/C5 and C6/C7 are parallel pairs; their top/bottom assignment follows reference_alt"
+ ],
+ "reference_shows_same_circuit": "yes: tank columns net26/net45 between LD1 and LD3 carry both bank units and the buffer gates; the cross-coupled pair M1/M0 with body resistors R8/R9 and the varactors sit on net41/net43",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "T. -P. Wang and S. -Y. Wang, \"Frequency-Tuning Negative-Conductance Boosted Structure and Applications for Low-Voltage Low-Power Wide-Tuning-Range VCO,\" in IEEE Transactions on Very Large Scale Integration (VLSI) Systems, vol. 23, no. 6, pp. 1137-1144, June 2015, doi: 10.1109/TVLSI.2014.2333692. keywords: {Voltage-controlled oscillators;Tuning;Phase noise;CMOS integrated circuits;Varactors;Voltage control;Figure-of-merit (FOM);frequency-tuning negative conductance (Gm);phase noise;voltage-controlled oscillator (VCO);wide tuning range.;Figure-of-merit (FOM);frequency-tuning negative conductance (  \u2212Gm  );phase noise;voltage-controlled oscillator (VCO);wide tuning range},",

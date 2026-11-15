@@ -88,12 +88,16 @@
  "category": "oscillator",
  "family_id": "fam00121",
  "drawing_abstractions": [
-  "none"
+  "none (3-terminal MOS symbols with no bodies drawn; bulk equals source in the netlist)"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: the figure names no transistors (only 'L', 'C' and the net names I+/-, Q+/-). I mapped the devices by topology, and the mapping agrees exactly with reference_alt.png (the Cadence redraw with netlist names and the same placement). Left to right: PMOS M0,M1,M2,M3 | M15,M8,M9,M10; NMOS M5,M4,M6,M7 | M12,M11,M13,M14.",
+ "drawing_mismatches": [
+  "VOUT1..VOUT4 have no output pins in the figure: they appear as the tank-node names Q+/Q-/I+/I-, and the two cores connect only through these name labels",
+  "VSS is drawn as an unnamed ground symbol; VDD as a labelled top rail",
+  "one 'L'/'C' caption per core; no transistor names"
+ ],
+ "reference_shows_same_circuit": "yes: identical topology. The left core is Q (M0-M7, L0, C0) and the right core is I (M8-M15, L1, C1). The coupling gates carry I-/I+ in the Q core and Q+/Q- in the I core, exactly as in the netlist.",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "A. Buonomo and A. Lo Schiavo, \"On the Theory of Quadrature Oscillations Obtained Through Parallel $LC$ VCOs,\" in IEEE Transactions on Circuits and Systems I: Regular Papers, vol. 57, no. 9, pp. 2509-2519, Sept. 2010, doi: 10.1109/TCSI.2010.2043166. keywords: {Voltage-controlled oscillators;Circuit stability;Frequency synchronization;Stability analysis;Signal generators;Closed-form solution;Eigenvalues and eigenfunctions;Coupling circuits;Nonlinear equations;Voltage;CMOS radio frequency integrated circuits;nonlinear oscillators;perturbation methods;quadrature oscillators;stability;synchronization},",
@@ -145,5 +149,9 @@
  },
  "count_matches_source_hier": true,
  "kinds_match_source": true,
- "mos_polarity_match_source": true
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_1170"
+ ],
+ "split": "test3"
 }

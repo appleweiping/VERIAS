@@ -86,13 +86,15 @@
  "topo_hash": "16c55e5d95c765310d8457f2da8cfe58",
  "category": "amplifier",
  "family_id": "fam00421",
- "drawing_abstractions": [
-  "none"
- ],
+ "drawing_abstractions": [],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: book Q1..Q12 vs netlist Q0..Q11; mapped by topology (agrees with reference_alt)",
+ "drawing_mismatches": [
+  "the figure's ideal current source Igain is the port IB1",
+  "Rload returns to 0 V in the figure but to VSS in the netlist",
+  "the figure ties the substrate to -5V; the netlist puts substrates on node 0"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "10-1",

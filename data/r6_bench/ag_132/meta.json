@@ -90,9 +90,12 @@
   "none"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: book M1/M2/R_F/C_1 = netlist M1/M0/R0/C0 (unique by topology)",
+ "drawing_mismatches": [
+  "ideal current source I_1 (V_DD -> IB1) is the port IB1",
+  "the node label 'X' names the input net VIN1"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "164",

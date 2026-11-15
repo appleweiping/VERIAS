@@ -91,12 +91,16 @@
  "category": "rf",
  "family_id": "fam00055",
  "drawing_abstractions": [
-  "none"
+  "ideal I_b current source drawn (netlist port IB1)"
  ],
- "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_drawing": "partial",
+ "names_match_note": "partial: transconductors and inverters are labelled differently (M1a->M2, M1b->M3, M2a->M4, M2b->M5, fig M4->M6, M3->M8, M6->M7, M5->M9); the PMOS loads are unlabelled (M0/M1); R_o1/R_o2 -> R0/R1, C_o1/C_o2 -> C0/C1; RF+/RF-/LO+/LO-/V_o1/V_o2 = VRF1/VRF2/VLO1/VLO2/VOUT1/VOUT2",
+ "drawing_mismatches": [
+  "the inverter PMOS supply is drawn as a separate 'Vdd,sw'; the netlist ties it to VDD",
+  "RF+ and RF- each appear at two separate terminals, joined by label",
+  "bulks not drawn"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "E. A. M. Klumperink, S. M. Louwsma, G. J. M. Wienk and B. Nauta, \"A CMOS switched transconductor mixer,\" in IEEE Journal of Solid-State Circuits, vol. 39, no. 8, pp. 1231-1240, Aug. 2004, doi: 10.1109/JSSC.2004.831797. keywords: {Transconductors;Switches;Voltage;Mixers;Integrated circuit noise;Transconductance;Performance analysis;CMOS analog integrated circuits;Radio frequency;CMOS technology},",
@@ -157,5 +161,9 @@
  },
  "count_matches_source_hier": true,
  "kinds_match_source": true,
- "mos_polarity_match_source": true
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_1091"
+ ],
+ "split": "test3"
 }

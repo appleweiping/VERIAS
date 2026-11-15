@@ -113,12 +113,16 @@
  "category": "hierarchical",
  "family_id": "fam00309",
  "drawing_abstractions": [
-  "none"
+  "pfd_XI0 (PFD box)",
+  "inverter_XI1 (gate symbol)"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: book M1..M4 = netlist M3/M0/M2/M1; TG devices mapped by polarity; C->C0, PFD->XI0, inverter->XI1",
+ "drawing_mismatches": [
+  "the PFD's internal transistors are hidden inside the block",
+  "MOS bodies not drawn"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "680",

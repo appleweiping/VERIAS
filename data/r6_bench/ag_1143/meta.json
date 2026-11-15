@@ -87,12 +87,16 @@
  "category": "oscillator",
  "family_id": "fam00098",
  "drawing_abstractions": [
-  "none"
+  "ideal I_bias current source drawn as an arrow (netlist port IB1)",
+  "varactors drawn as variable capacitors (netlist plain caps C2/C3 to VB1 = V_tune)"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: the figure shows only sizes and values (W/L, pH, fF, R, C_load); mapped by topology with reference_alt",
+ "drawing_mismatches": [
+  "ground is an unnamed bottom rail with no symbol (netlist VSS)",
+  "bulks not drawn"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "A. P. van der Wel, S. L. J. Gierkink, R. C. Frye, V. Boccuzzi and B. Nauta, \"A robust 43-GHz VCO in CMOS for OC-768 SONET applications,\" in IEEE Journal of Solid-State Circuits, vol. 39, no. 7, pp. 1159-1163, July 2004, doi: 10.1109/JSSC.2004.829970. keywords: {Robustness;Voltage-controlled oscillators;SONET;Inductors;Optical fiber networks;Optical buffering;Clocks;Tuned circuits;Phase noise;Jitter},",
@@ -139,5 +143,9 @@
  },
  "count_matches_source_hier": true,
  "kinds_match_source": true,
- "mos_polarity_match_source": true
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_1143"
+ ],
+ "split": "test3"
 }

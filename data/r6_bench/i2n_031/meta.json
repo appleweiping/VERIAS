@@ -70,12 +70,15 @@
  "category": "amplifier",
  "family_id": "fam01013",
  "drawing_abstractions": [
-  "none"
+  "red dashed 'Bias Current Reference Circuit' box (annotation)"
  ],
  "names_match_drawing": "partial",
- "names_match_note": "partial: device names are auto-generated (M1.., R1..); labelled nets keep the figure's names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "partial: auto-generated names, mapped by topology (MP20=M4, Rx=R1, MN24=M9, MP21=M5, MP22=M2, MP23=M1, MN25=M8, MN26=M7, MP24=M3, MN27=M6, Cc=C2, CL=C1). Nets Vin1/Vin2/Vout keep their names, VDD=vdd!",
+ "drawing_mismatches": [
+  "MOS bulks not drawn (netlist body = source)",
+  "ground is node 0 (separate ground symbols)"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "B",
  "source_ref": "ci2n_datasets/validation",

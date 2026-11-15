@@ -90,12 +90,20 @@
  "category": "rf",
  "family_id": "fam00339",
  "drawing_abstractions": [
-  "none"
+  "DAC block = external source standing for port VBB1",
+  "gray buffer triangles with 'C_in' arrows = external loads on VOUT1/VOUT2 (not in the netlist)",
+  "NOT_DRAWN (M1, C0): the second mixer path is omitted in the figure"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: book M5 = M2, book M1 = M5, book M2 = M4; the unlabeled capacitor = C1 and the unlabeled inductors are left = L0 and right = L2; V_BB = VBB1, LO = VLO1; the unlabeled upper/lower outputs = VOUT1/VOUT2 (the path choice is symmetric in the netlist and was fixed with reference_alt: VOUT1 = L0 node = upper output)",
+ "drawing_mismatches": [
+  "netlist M1 (second passive mixer, VLO2/VBB2) and C0 (net9-net10) not drawn; the book M2 (= M4) gate is drawn as an open stub",
+  "ports VLO2 and VBB2 not drawn",
+  "single drawn V_BB/LO = VBB1/VLO1",
+  "MOS bulks not drawn (all VSS in the netlist)",
+  "VSS drawn as two separate unlabeled ground symbols"
+ ],
+ "reference_shows_same_circuit": "partial: the drawn part is identical (M2 mixer d=net12/g=VLO1/s=VBB1, C1 net12-net11, M5 d=VOUT1 g=net11 s=VSS, M4 d=VOUT2 s=VSS, L0 VOUT1-VDD, L2 VOUT2-VDD), but the second mixer path M1+C0 (and ports VLO2/VBB2) is not drawn and the M4 gate is an open stub",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "412",
@@ -152,5 +160,9 @@
  },
  "count_matches_source_hier": true,
  "kinds_match_source": true,
- "mos_polarity_match_source": true
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_513"
+ ],
+ "split": "test3"
 }

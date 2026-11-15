@@ -88,9 +88,13 @@
   "none"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: book M3/M4/M5=M0/M1/M2, M1/M2=M6/M3, Q1=Q0, R=R0, startup M7=M4, startup M6=M7, unlabeled startup resistor=R1",
+ "drawing_mismatches": [
+  "the I1/I2/I5 current arrows and the V_EB1/V_R +/- marks are annotations, not elements",
+  "IOUT1 is the open-ended M5 drain lead marked I5",
+  "bulks are not drawn"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "152",

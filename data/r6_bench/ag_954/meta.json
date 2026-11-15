@@ -89,9 +89,13 @@
   "none"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: book labels mapped by topology and checked on reference_alt (M3=M0, M4=M1, M1=M2, M2=M3, M6=M4, M7=M5, left M5x1/2=M6, right M5x1/2=M7); '+'=VIN1, '-'=VIN2, iOUT=IOUT1, VNBias1=VB1",
+ "drawing_mismatches": [
+  "dashed VDD/2 battery load on iOUT is not in the netlist (external element)",
+  "MOS bulks not drawn (NMOS bulks VSS)",
+  "VSS drawn only as two ground symbols"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "215",

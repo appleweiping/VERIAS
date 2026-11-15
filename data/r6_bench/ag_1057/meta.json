@@ -94,9 +94,14 @@
   "none"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: mapped by topology. P4=M7, P5=M8, N3=M9, N4=M10, P0=M11, P2=M13, P3=M14, P1=M15, N0=M0, N1=M1, N2=M2, N5=M4, N6=M3, N7=M6, N8=M5, N9=M12. The circuit is symmetric, so which side is OUT (VOUT1) comes from the Cadence redraw.",
+ "drawing_mismatches": [
+  "the figure states CLK=CLKA=CLKL but draws three separate pins; they are VCLK1/VCLK4/VCLK3, and CLK-bar=VCLK2",
+  "V_Co=VDD is drawn as two separate supply arrows; VSS appears as several tee symbols",
+  "PWELL=VIN3, CINP/CINN=VIN1/VIN2, OUT/OUT-bar=VOUT1/VOUT2, FB/FB-bar=net21/net35",
+  "the V_i-/V_i+ arrows and the waveform plot in the upper left are annotations"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "B. Goll and H. Zimmermann, \"A 65nm CMOS comparator with modified latch to achieve 7GHz/1.3mW at 1.2V and 700MHz/47\u00b5W at 0.6V,\" 2009 IEEE International Solid-State Circuits Conference - Digest of Technical Papers, San Francisco, CA, USA, 2009, pp. 328-329,329a, doi: 10.1109/ISSCC.2009.4977441.\nkeywords: {Voltage;Variable structure systems;Delay effects;Clocks;Bit error rate;Latches;Semiconductor device measurement;Inverters;Time measurement;Circuits},",

@@ -90,12 +90,16 @@
  "category": "rf",
  "family_id": "fam00063",
  "drawing_abstractions": [
-  "none"
+  "'Z0, lambda/4' transmission line symbol = netlist 3-section LC ladder L4,L5,L6,C2,C3,C4 (abstract symbol TL_Z0_lambda4)"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: paper labels mapped by topology and checked on reference_alt (M1=M0, M2=M1, M3=M2, Rb=R0, Cg2=C1, Lg2=L1, Cg3=C0, Lg3=L0, Lg1=L2, Ld=L3, C=C5, tank L=L7, tank C=C6, RL=R1); VBias=VB1, VDriver=VB2, Vctrl=VCONT1",
+ "drawing_mismatches": [
+  "TL drawn as a line symbol; the netlist uses a lumped LC ladder with internal nets net18/net19",
+  "MOS bulks not drawn",
+  "VSS drawn as four ground symbols"
+ ],
+ "reference_shows_same_circuit": "yes (transmission line abstracted)",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "A. Shirvani, D. K. Su and B. A. Wooley, \"A CMOS RF power amplifier with parallel amplification for efficient power control,\" in IEEE Journal of Solid-State Circuits, vol. 37, no. 6, pp. 684-693, June 2002, doi: 10.1109/JSSC.2002.1004572. keywords: {Radio frequency;Power amplifiers;Radiofrequency amplifiers;Power generation;Switches;CMOS technology;High power amplifiers;Digital-analog conversion;RF signals;Power transmission lines},",

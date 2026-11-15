@@ -87,13 +87,14 @@
  "topo_hash": "865c705cc888ed77b9da566eb2f1ab7d",
  "category": "comparator",
  "family_id": "fam00025",
- "drawing_abstractions": [
-  "none"
- ],
+ "drawing_abstractions": [],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: book labels P0-P5/N0-N6 and CINN/CINP/OUT/CLK differ; mapped by topology",
+ "drawing_mismatches": [
+  "supply drawn as 'VCo' (netlist VDD)",
+  "VDD and VSS each drawn as two separate supply symbols"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "B. Goll and H. Zimmermann, \"A Comparator With Reduced Delay Time in 65-nm CMOS for Supply Voltages Down to 0.65 V,\" in IEEE Transactions on Circuits and Systems II: Express Briefs, vol. 56, no. 11, pp. 810-814, Nov. 2009, doi: 10.1109/TCSII.2009.2030357. keywords: {Delay effects;Threshold voltage;Circuits;Energy consumption;CMOS process;Inverters;Low voltage;Rail to rail outputs;Robustness;Bit error rate;Comparator;complementary metal\u2013oxide\u2013semiconductor (CMOS) analog circuits;low supply voltage;modified latch;ultradeep submicrometer (UDSM) CMOS},",
@@ -149,5 +150,9 @@
  },
  "count_matches_source_hier": true,
  "kinds_match_source": true,
- "mos_polarity_match_source": true
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_1053"
+ ],
+ "split": "test3"
 }

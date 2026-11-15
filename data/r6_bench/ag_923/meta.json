@@ -91,12 +91,18 @@
  "category": "amplifier",
  "family_id": "fam00387",
  "drawing_abstractions": [
-  "none"
+  "CM Detect block = R0+R1 (abstract symbol CM_Detect, kind block)",
+  "ideal current source I26 = port IB1 (external element)"
  ],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: book M3,M4,M1,M2,M5,M21A,M21B,M22 = netlist M0,M1,M2,M3,M4,M5,M6,M7 (confirmed with reference_alt)",
+ "drawing_mismatches": [
+  "I26 is drawn as a source; IB1 is a netlist port",
+  "VDD and -VSS are each drawn as two separate rail segments (op amp / CM sense)",
+  "drawn labels VBIAS, Vi1/Vi2, Vo1/Vo2, VCM, -VSS = VB1, VIN1/VIN2, VOUT1/VOUT2, VCM1, VSS",
+  "MOS bulks not drawn"
+ ],
+ "reference_shows_same_circuit": "yes: M3/M4 PMOS loads on VBIAS, M1/M2 input pair, M5 tail, M21A/M21B/M22 CM-sense pair with drains feeding Vo2/Vo1, all as in the netlist",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "816",

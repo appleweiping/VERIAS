@@ -84,13 +84,16 @@
  "topo_hash": "b3dab42aac843f57dfadd063a261833d",
  "category": "power_management",
  "family_id": "fam00311",
- "drawing_abstractions": [
-  "none"
- ],
+ "drawing_abstractions": [],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: the book's M1-M5/Q1-Q3/R1-R2 map to netlist M6,M3,M5,M4,M7 / Q0,Q1,Q2 / R0,R1",
+ "drawing_mismatches": [
+  "ground is drawn as six separate ground symbols (no wire)",
+  "pnp substrates sit on global node 0 (not drawn)",
+  "emitter area ratio A/nA is not in the netlist",
+  "bulks not drawn"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "747",
@@ -133,5 +136,9 @@
  },
  "count_matches_source_hier": true,
  "kinds_match_source": true,
- "mos_polarity_match_source": true
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_442"
+ ],
+ "split": "test3"
 }

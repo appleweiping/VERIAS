@@ -72,13 +72,16 @@
  "topo_hash": "a092fcd6b6989da71fc97fa2192b42f1",
  "category": "comparator",
  "family_id": "fam01086",
- "drawing_abstractions": [
-  "none"
- ],
+ "drawing_abstractions": [],
  "names_match_drawing": "partial",
- "names_match_note": "partial: device names are auto-generated (M1.., R1..); labelled nets keep the figure's names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "partial: the figure's M1-M12 labels differ from the auto names (fig M7/M8->M1/M2, M2->M3, M4->M4, M12->M5, M9->M6, M5->M7, M6->M8, M10->M9, M11->M10, M1->M11, M3->M12); VIN1/VIN2/VOUT1/VOUT2 keep the figure's names; CLK' = CLK_3_",
+ "drawing_mismatches": [
+  "the figure writes 'CLK' at two terminals (the M7/M8 gate line and the M9 tail-switch gate); the netlist keeps them as separate ports CLK_2 and CLK_1",
+  "the figure writes 'V_DD' on two supplies; the netlist splits them into VDD2 (latch head switch M5) and VDD1 (preamp loads M1/M2)",
+  "stray unconnected line segment beside fig M6 (drawing artefact)",
+  "bulks not drawn (netlist body = source)"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "B",
  "source_ref": "ci2n_datasets/validation",
@@ -137,5 +140,9 @@
  },
  "count_matches_source_hier": true,
  "kinds_match_source": true,
- "mos_polarity_match_source": true
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "i2n_118"
+ ],
+ "split": "test3"
 }

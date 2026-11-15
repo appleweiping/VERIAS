@@ -86,13 +86,14 @@
  "topo_hash": "67af79ffc2e74a8932503b3729ea7946",
  "category": "comparator",
  "family_id": "fam00418",
- "drawing_abstractions": [
-  "none"
- ],
+ "drawing_abstractions": [],
  "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "no: book M1..M13 vs netlist M0..M12; mapped by topology",
+ "drawing_mismatches": [
+  "the figure's Ibias source is the port IB1",
+  "ground drawn as five separate symbols (netlist VSS)"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "9-3",

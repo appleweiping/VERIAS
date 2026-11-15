@@ -70,18 +70,22 @@
  "category": "power_management",
  "family_id": "fam01021",
  "drawing_abstractions": [
-  "none"
+  "op-amp triangle 'AV' = OPAMP_SE black box X1 (device + abstract symbol opamp_X1)"
  ],
  "names_match_drawing": "partial",
- "names_match_note": "partial: device names are auto-generated (M1.., R1..); labelled nets keep the figure's names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "names_match_note": "partial: Q1/Q2 match; drawn R1, R2, R0, RO, VOS, AV = netlist R4, R3, R2, R1, V1, X1",
+ "drawing_mismatches": [
+  "the op-amp supply tee and ground are drawn but are not netlist pins",
+  "the output is drawn with +/- signs and a ground under '-'",
+  "net2 carries two drawn names (X and A)"
+ ],
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "B",
  "source_ref": "ci2n_datasets/validation",
  "subset": "test3",
  "parse_ok_flat": false,
- "flat_error": "UnsupportedNetlistError: 1 problem(s) flattening input:\n  /tmp/claude-0/-home-user-Netlist2Schematic/79ea34ed-bc07-53d1-bb6e-d92aa9db32d6/scratchpad/bench_t3/i2n_041/input.sp:10: X1: subckt 'OPAMP_SE' is not defined (flatten; allow_blackbox=True keeps it as a black box)",
+ "flat_error": "UnsupportedNetlistError: 1 problem(s) flattening input:\n  /home/user/Netlist2Schematic/data/r6_bench/i2n_041/input.sp:10: X1: subckt 'OPAMP_SE' is not defined (flatten; allow_blackbox=True keeps it as a black box)",
  "parse_ok_flat_allow_blackbox": true,
  "flat_device_count_allow_blackbox": 8,
  "parse_ok_hier": false,

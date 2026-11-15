@@ -87,13 +87,15 @@
  "topo_hash": "85252b40724947fb2f9df86d65015071",
  "category": "amplifier",
  "family_id": "fam00290",
- "drawing_abstractions": [
-  "none"
+ "drawing_abstractions": [],
+ "names_match_drawing": "yes",
+ "names_match_note": "yes: M1, M2, M4, M5 match the netlist; nets map Vin/Vout/Vb/Vb2/Vb3 to VIN1/VOUT1/VB1/VB2/VB3",
+ "drawing_mismatches": [
+  "ideal current source I1 drawn; its node is the netlist port IB1 and its ground is VSS",
+  "VSS in the netlist is only the M2 bulk; bulks not drawn",
+  "VDD drawn as two supply bars"
  ],
- "names_match_drawing": "no",
- "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
- "drawing_mismatches": [],
- "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "reference_shows_same_circuit": "yes",
  "candidates_review": null,
  "candidates_tier": "A",
  "source_ref": "92",
@@ -149,5 +151,9 @@
  },
  "count_matches_source_hier": true,
  "kinds_match_source": true,
- "mos_polarity_match_source": true
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_41"
+ ],
+ "split": "test3"
 }
