@@ -11,6 +11,39 @@ The task is the inverse of schematic-image-to-netlist extraction such as
 Masala-CHAI ([arXiv:2411.14299](https://arxiv.org/abs/2411.14299)). The work is being prepared for the DAC 2027 Research
 Track.
 
+> **Status (2026-11-15, round 6b: one framework, revised method v2, fresh test split).**
+> *One framework, any model.* The model access layer (`src/n2s/model/`, profiles in `configs/models.toml`: Claude
+> Code CLI on a subscription - used for every experiment, Opus 5.5 -, the Anthropic API, any OpenAI-compatible
+> endpoint such as DeepSeek or a proxy; replay cache, cost ledger) is separate from the xschem editor layer
+> (`src/n2s/xs/`) and the engineering layer (`src/n2s/engineer/`). One tool registry (`engineer/workbench.py`:
+> brief, rules, draw_plan, apply_ops, show, status, finalize, cells) serves four drivers: the fixed loop used for the
+> experiments (`python -m n2s.engineer run DECK --arm v2 --model PROFILE`), a tool-calling agent for API models
+> (`engineer/agent.py`), an MCP server through which Claude Code operates xschem interactively (`.mcp.json`,
+> `engineer/mcp_server.py`; skill `.claude/skills/n2s-engineer/SKILL.md`) and the CLI. To run with your own API, add a
+> profile to `configs/models.toml` with your key in `.env` and pass `--model <profile>`.
+> *Method v2.* Claude reads the netlist with an exact analysis brief, the house rules and two retrieved designer
+> exemplars (official drawings of the most similar development circuits, other families only, in the plan
+> language), plans the floor plan 4 times independently; each plan is realised exactly by the engine in xschem
+> (saved, re-opened, re-netlisted, name-bound + Netgen check); a reference-free consensus keeps the plan the samples
+> agree on; Claude reviews the saved drawing and revises it (arm `v2`, `src/n2s/engineer/loop.py`,
+> `consensus.py`, `exemplars.py`).
+> *Protocol.* The first frozen version (round 6b v1) was run on the original 96-pair test split; it showed its
+> dev-mined house rules and marked review picture not carrying over, so that split became development data and
+> the framework was revised; v2 was frozen (commit be248da) and run once on **test2**, 48 fresh pairs from families
+> disjoint from every other pair (`data/r6_bench/TEST2_*.json`: seeded stratified selection, drawing review with 10
+> rejected broken source netlists, annotations verified by a second agent).
+> **Results (test2, 48 pairs; `results/r6b/test2/`, paper tables `paper/r6b/tables/`):** ours 48/48 electrically
+> exact, agreement with the official drawings DF 0.682 (failure = 0), house-rule warnings 1.9 per drawing; LLM editor
+> scripting with the same check-and-fix loop 48/48, 0.652 (ours +0.031, 95% CI [+0.001, +0.060]); one-shot editor
+> scripting 45/48, 0.624 (+0.058 [+0.003, +0.124]); EEschematic (ISCAS 2026, re-implemented) 4/48, 0.065; ELK
+> layered drawing 0.187; our engine without the LLM 0.515 (the LLM adds +0.167 [+0.113, +0.227]). The margin grows
+> with complexity (complex 0.62 vs 0.54 for the best external method). Components: samples + consensus +0.021,
+> exemplars +0.018, brief +0.023 (each within its CI), review loop -30% warnings at equal DF, house-rule text no
+> measurable effect on the new sources. Review decks: `results/r6b/deck/review_deck_test2.pptx` (netlist | external
+> baseline | ours | official, complex circuits enlarged) and `review_deck_origtest_before_after.pptx` (round-6 vs
+> round-6b framework on the original split); paper: `paper/r6b/main.pdf`; records:
+> [`refine-logs/round6b/HANDOFF.md`](refine-logs/round6b/HANDOFF.md), `refine-logs/round6b/LOG.md`.
+>
 > **Status (2026-11-08, round 6: engineer-in-the-loop on xschem).** The framework now has three separated layers:
 > a configurable **model access layer** (`src/n2s/model/`, `configs/models.toml`: Claude Code CLI on a subscription,
 > Anthropic API, any OpenAI-compatible endpoint, replay cache, cost ledger), an **xschem editor layer**
