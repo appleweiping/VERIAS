@@ -68,6 +68,25 @@ Reading:
   versions (`tests/round6b/test_agent_parity.py`).
 
 ## 4. Status (see LOG.md for numbers)
+- **2026-11-15: protocol change - the original test split is development data from now on; a fresh locked split
+  `test2` measures the revised framework (v2) once.** Why: the frozen run (runs/r6b_final, code r6b-final) showed,
+  on the first 48 complete test pairs, plan_loop DF .699 vs direct_loop .723 (exact pairs) and EVERY own ablation
+  above the full method; first plans: house rules -.021 (dev-mined conventions did not carry over), marked review
+  picture -.011, exemplars +.020; bo4 oracle .787 vs house-selected .743. That split was then used to diagnose and
+  revise the framework, so it cannot also be the test. test2 = 48 pairs (scripts/r6b_test2_select.py,
+  data/r6_bench/TEST2_SELECTION.json: AnalogGenie tier A + Image2Net, families and topologies disjoint from all
+  118 pairs and from every earlier round; strata by category x complexity; 7 pairs rejected by the drawing review
+  because the source netlist is broken or not the drawn circuit, replaced in rank order). Annotations by Claude
+  annotators (spec data/r6_bench/ANNOTATION_SPEC.md) + an independent verification pass; nobody looks at test2
+  drawings for design.
+- **v2 work (branch r6b-v2, worktree .claude/worktrees/v2):** consensus (MBR) selection among independent plan
+  samples (n2s/engineer/consensus.py, Session policy 'consensus'; offline on dev2 bo4: .748 vs house .738); exemplar
+  pool from all 117 development drawings (dev + original test; leave-family-out); plan-only knowledge arms
+  plan_ex / plan_norules_ex (E1: runs/r6b_v2dev/e1); derived arms v2_noloop / v2_house / v2_first
+  (scripts/r6_reselect.py); PNG side cap (a 38000-px one-row drawing crashed cairo in the frozen run).
+- **Rate limit (2026-11-15 12:15-14:00 UTC):** the subscription's 5-hour limit stopped every call; 155 frozen-run
+  jobs and 47 E1 jobs that recorded the limit message were moved to runs/_ratelimited/ and re-run (failed replies
+  are never cached). cdb_rf_oscillator / plan_loop_nobrief fails deterministically (cairo, see above): reported.
 - **Frozen at commit 1d01510 (local tag r6b-final; the remote refused the tag push).** Test run running:
   `TAG=r6b-final bash scripts/r6b_final.sh` -> runs/r6b_final (logs runs/r6b_final.{model,ext,cpu}.log; end marker
   R6B_FINAL_RUN_DONE in runs/r6b_final.launch.log). Arms: plan_loop (method; derived plan), plan_loop_noimg,

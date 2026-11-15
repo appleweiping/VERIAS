@@ -183,7 +183,7 @@
    "netlist_name": "X2",
    "netlist_kind": "subckt",
    "glyph": "opamp_symbol",
-   "absorbed_into": "opamp_AP",
+   "absorbed_into": "opamp_AP_X2",
    "center": [
     251,
     195
@@ -202,7 +202,7 @@
    "netlist_name": "X1",
    "netlist_kind": "subckt",
    "glyph": "opamp_symbol",
-   "absorbed_into": "opamp_AN",
+   "absorbed_into": "opamp_AN_X1",
    "center": [
     251,
     400
@@ -219,7 +219,7 @@
  ],
  "abstract_symbols": [
   {
-   "id": "opamp_AP",
+   "id": "opamp_AP_X2",
    "kind": "opamp",
    "drawn_name": "AP",
    "netlist_devices": [
@@ -232,7 +232,7 @@
    "note": "OPAMP_FD black box drawn as an inverted (downward-pointing) fully differential amplifier triangle AP: inputs on the top edge from the PMOS cascode source nodes net7 (left, via (136,136)) and net18 (right, via (362,134)); outputs on the bottom edge to the M1 gate (net15, left) and the M2 gate (net17, right) on y~240"
   },
   {
-   "id": "opamp_AN",
+   "id": "opamp_AN_X1",
    "kind": "opamp",
    "drawn_name": "AN",
    "netlist_devices": [
