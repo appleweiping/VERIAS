@@ -11,14 +11,20 @@ filters, logic-like cells and hierarchical designs, at \BenchSimple{} simple ($\
 \BenchMedium{} medium and \BenchComplex{} complex ($>25$) circuits. Generation inputs are faithful conversions of the
 published decks (device names, connections, models, parameters and hierarchy unchanged; testbench elements removed only
 where the drawing shows the bare circuit), rebuilt deterministically by a script that records every source hash.
-Pairs are split by \emph{family} (same name-free topology, same figure or same design): \BenchDev{} development pairs
-(the ALIGN example circuits and their duplicates, plus external alternates) and \BenchTest{} test pairs in
-\TestFamilies{} families; a family never spans both splits, and we also report statistics with families averaged
-first. House rules, prompts, the delivery rule and every readability or layout decision were developed on the
-development split only; the drawing conventions added to the house rules were read off development drawings only.
-The method was then frozen at one code version and every method was run once on the test split under that version.
-Disclosure: drawings of the ALIGN test circuits were seen while an earlier version of the rule engine was developed
-(two fixes: gate bars kept free of port glyphs, one house-rule lesson).
+Pairs are split by \emph{family} (same name-free topology, same figure or same design); a family never spans two
+splits. \emph{Development} data are \BenchDev{} pairs: \BenchDevOrig{} pairs (the ALIGN example circuits and their
+duplicates, plus external alternates) and \BenchRetired{} pairs that served as the test split of a first frozen
+version of the framework. That run showed the first version's dev-derived drawing conventions and its marked
+review picture not carrying over (its ablations scored at or above the full method); because those pairs were then
+used to diagnose and revise the framework, they are development data from then on and appear in no reported test
+number. The \emph{test} split is \BenchTest{} fresh pairs in \TestFamilies{} families, selected afterwards by a
+fixed, seeded rule from AnalogGenie and Image2Net candidates whose families and topologies differ from every other
+pair and from every earlier use, stratified by circuit type and complexity. A drawing review rejected ten
+candidates whose source netlist is broken or is not the drawn circuit (e.g.\ a bias node merged into the supply, a
+floating gate) and replaced each by the next candidate of its stratum; nobody involved in the method looked at a
+test drawing. House rules, prompts, exemplars, the delivery rule and every layout decision come from development
+data only. The revised framework was frozen at one code version and every method (ours, its ablations and the
+external baselines) was run once on the test split under that version.
 
 \paragraph{Electrical fidelity} A drawing succeeds only if its saved file re-opens identically, xschem's netlist is
 name-bound identical to the input (including model words the canonical form drops, such as \texttt{nmos4}, and the
@@ -31,7 +37,9 @@ was not delivered counts as a failure.
 \paragraph{Agreement with the official drawing} Each official drawing was annotated in netlist names (device centres,
 gate sides, abstract symbols such as inverter gates or op-amp triangles, port sides, nets joined by labels, mirror
 pairs, groups) by Claude agents viewing the image and the netlist, one batch per agent, with automatic validation of
-names, coverage and coordinates; six annotations are earlier adjudicated, human-audited ones. Designer fidelity
+names, coverage and coordinates; every test annotation was then re-checked by a second agent against an overlay of
+the annotation on the official drawing and the authors' CAD redraw (6 of \BenchTest{} pairs needed small fixes, no
+name mapping was wrong); six development annotations are earlier adjudicated, human-audited ones. Designer fidelity
 DF~\cite{kendall45,hubert85} averages relational terms: Kendall~$\tau_b$ of the left-to-right order (mirror-invariant)
 and of the top-to-bottom order, adjusted Rand agreement of rows and of columns, the share of the designer's mirror pairs
 drawn mirrored, port-side agreement and label-net agreement. Being relational, it is insensitive to scale and to the
@@ -41,7 +49,7 @@ reader check every pair directly.
 
 \paragraph{Readability and cost} On every delivered drawing the executable house rules, re-run with one checker
 version for all methods, count errors (overlapping symbols or wires, wires through bodies), warnings (text
-collisions, misplaced ports, broken pairs or stacks) and wire crossings. A visual audit complements them: Claude
-agents compare each drawing with the official one and the previous framework version, and a second agent re-checks
-every negative or positive verdict before it is counted. We also report model calls, tokens, list-price cost and wall
+collisions, misplaced ports, broken pairs or stacks) and wire crossings. A blind pairwise audit complements them: for every test pair, two
+Claude judges see our drawing and the strongest external baseline's as anonymous X and Y (order swapped between the
+judges) next to the official drawing and decide which is closer to it and which is more readable. We also report model calls, tokens, list-price cost and wall
 time.
