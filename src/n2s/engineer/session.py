@@ -335,12 +335,41 @@ class Session:
         except Exception:  # noqa: BLE001 - no similarity = not eligible
             return -1.0
 
+    def _samples(self, ok: list) -> list:
+        """The model's independent first plans among `ok` (tags 'plan', 'plan_s2', ...; engine drawings)."""
+        return [v for v in ok if v.origin == "engine" and (v.tag == "plan" or v.tag.startswith("plan_s"))]
+
+    def consensus_anchor(self) -> Version | None:
+        """Round 6b (v2): the sample plan drawing the other samples agree with most (engineer.consensus; no
+        reference is read); None without two exact samples."""
+        from .consensus import consensus_pick, net_devices_of
+        from .evaluate import layout_from_xsch
+        ok = [v for v in self.versions if deliverable(v.electrical_ok, v.engine_info)]
+        smp = self._samples(ok)
+        if len(smp) < 2:
+            return None
+        lays = {}
+        for v in smp:
+            try:
+                lays[v.idx] = layout_from_xsch(v.sch, self.eng.c)
+            except Exception:  # noqa: BLE001 - a sample whose layout cannot be read does not vote
+                continue
+        if not lays:
+            return None
+        best, util = consensus_pick(lays, net_devices_of(self.eng.c),
+                                    tiebreak={v.idx: (v.score if v.score is not None else 1e9) for v in smp})
+        self.events.append({"consensus": {str(k): u for k, u in util.items()}, "consensus_pick": best})
+        return next(v for v in smp if v.idx == best)
+
     def select(self, policy: str = "best", theta: float = 0.6) -> Version | None:
         """best: lowest house score; first / last; structure: lowest house score among the versions whose
         arrangement stays close (>= theta) to the model's plan (the first version), i.e. readability fixes inside
-        the planned structure; the plan itself is always eligible."""
-        if policy not in ("best", "first", "last", "structure"):
-            raise ValueError(f"unknown delivery policy {policy!r} (best | first | last | structure, or a version)")
+        the planned structure; the plan itself is always eligible. consensus (round 6b, v2): the anchor is the
+        consensus sample (consensus_anchor; the first plan without two samples) and the other samples are not
+        eligible - then as structure: the lowest house score among the anchor and the revisions close to it."""
+        if policy not in ("best", "first", "last", "structure", "consensus"):
+            raise ValueError(f"unknown delivery policy {policy!r} (best | first | last | structure | consensus, "
+                             "or a version)")
         # an operations action that redraws and then edits records the redraw as an intermediate step: only the
         # result of the action is a candidate (round-6b review: otherwise ops arms get extra candidates)
         ok = [v for v in self.versions if deliverable(v.electrical_ok, v.engine_info)]
@@ -350,11 +379,19 @@ class Session:
             return ok[-1]
         if policy == "first":
             return ok[0]
+        if policy == "consensus":
+            anchor = self.consensus_anchor()
+            if anchor is not None:
+                others = {v.idx for v in self._samples(ok)} - {anchor.idx}
+                ok = [v for v in ok if v.idx not in others]
+            policy = "structure"
+        else:
+            anchor = None
         if policy == "structure":
             # round 6b: the anchor is the MODEL's first plan when there is one (a rules draft or redraw recorded
             # before it - CLI --draft, review arm - is not the planned structure); otherwise the first exact version
             planned = [v for v in ok if v.tag == "plan" and v.origin == "engine"]
-            anchor = planned[0] if planned else ok[0]
+            anchor = anchor or (planned[0] if planned else ok[0])
             sims = {v.idx: (1.0 if v is anchor else self.structure_similarity(v, anchor)) for v in ok}
             self.events.append({"structure_similarity": sims, "theta": theta})
             ok = [v for v in ok if sims[v.idx] >= theta]

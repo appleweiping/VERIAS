@@ -93,6 +93,24 @@ ARMS = {
     "plan_loop_planonly": Arm("plan_loop_planonly", start="model", rounds=3, reviewer="model", selection="structure"),
     "plan_loop_tcl": Arm("plan_loop_tcl", start="model", rounds=3, reviewer="model", selection="structure", tcl=True,
                          ops=True),
+    # round 6b (v2 development): first plans only, by knowledge source - exemplars (designers' arrangements of
+    # development circuits, other families only) with / without the house-rule text
+    "plan_ex": Arm("plan_ex", start="model", exemplars=True),
+    "plan_norules": Arm("plan_norules", start="model", rules=False),
+    "plan_norules_ex": Arm("plan_norules_ex", start="model", rules=False, exemplars=True),
+    # round 6b v2 (the revised method, development decisions in refine-logs/round6b/LOG.md): the model plans the
+    # circuit SAMPLES times independently with the brief, the house rules and the designers' arrangements of similar
+    # development circuits (exemplars); the sample the others agree with most (consensus) is drawn, reviewed on the
+    # saved drawing and revised; delivery stays inside the consensus sample's structure. Ablations remove one part
+    # each; v2_noloop / v2_house / v2_first are derived from v2's own versions (scripts/r6_reselect.py)
+    "v2": Arm("v2", start="model", samples=4, exemplars=True, selection="consensus", rounds=3, reviewer="model"),
+    "v2_noex": Arm("v2_noex", start="model", samples=4, selection="consensus", rounds=3, reviewer="model"),
+    "v2_nobrief": Arm("v2_nobrief", start="model", samples=4, exemplars=True, brief=False, selection="consensus",
+                      rounds=3, reviewer="model"),
+    "v2_norules": Arm("v2_norules", start="model", samples=4, exemplars=True, rules=False, selection="consensus",
+                      rounds=3, reviewer="model"),
+    "v2_noimg": Arm("v2_noimg", start="model", samples=4, exemplars=True, selection="consensus", rounds=3,
+                    reviewer="model", image=False),
     # baselines: the model draws every coordinate and wire itself (editor scripting without our engine)
     "direct": Arm("direct", start="direct"),
     "direct_loop": Arm("direct_loop", start="direct", rounds=3, reviewer="model"),
@@ -628,6 +646,11 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
             ok = [v for v in s.versions if v.electrical_ok and v.png.exists()]
             if ok:
                 cur = min(ok, key=lambda v: (v.score if v.score is not None else 1e9, v.idx))
+            if a.selection == "consensus":          # round 6b (v2): the sample the others agree with most
+                anc = s.consensus_anchor()
+                if anc is not None and anc.png.exists():
+                    cur = anc
+                    log(f"[{s.cid}/{a.name}] consensus sample: v{anc.idx} ({anc.tag})")
         note = ""
         for k in range(1, a.rounds + 1):
             if not cur.png.exists():                # the last revision / edit could not be built: continue from the

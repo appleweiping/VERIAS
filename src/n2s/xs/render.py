@@ -7,6 +7,7 @@ Junction dots: a wire end meeting >= 2 other wire ends / pins, or touching anoth
 from __future__ import annotations
 
 import hashlib
+import re
 import math
 from html import escape
 from pathlib import Path
@@ -137,6 +138,9 @@ def to_svg(doc, scale: float = 1.0, margin: float = 30, title: str = "", show_na
     return head + "".join(els) + "</svg>"
 
 
+MAX_PNG_SIDE = 16000          # pixels; cairo's image surfaces stop at 32767 per side
+
+
 def render_sch(sch_path, png=None, svg=None, width: int | None = None, scale: float = 2.0) -> dict:
     sch_path = Path(sch_path)
     doc = read_sch(sch_path)
@@ -146,6 +150,18 @@ def render_sch(sch_path, png=None, svg=None, width: int | None = None, scale: fl
     svg.write_text(text, encoding="utf-8")
     import cairosvg
     kw = {"output_width": width} if width else {"scale": scale}
+    # round 6b (test run, cdb_rf_oscillator / no-brief ablation: a one-row plan drew 19099 x 326 units, i.e. a
+    # 38000-pixel PNG, and cairo refused the surface - the job died instead of showing the model its drawing): the
+    # picture is scaled down so that its longer side stays within MAX_PNG_SIDE pixels (the SVG keeps every detail)
+    m = re.search(r'viewBox="[-\d.]+ [-\d.]+ ([\d.]+) ([\d.]+)"', text[:400])
+    if m:
+        vw, vh = float(m.group(1)), float(m.group(2))
+        if width:
+            side = width * max(vw, vh) / max(vw, 1e-9)
+            if side > MAX_PNG_SIDE:
+                kw = {"output_width": max(1, int(width * MAX_PNG_SIDE / side))}
+        elif max(vw, vh) * scale > MAX_PNG_SIDE:
+            kw = {"scale": MAX_PNG_SIDE / max(vw, vh)}
     cairosvg.svg2png(bytestring=text.encode(), write_to=str(png), background_color="white", **kw)
     return {"png": str(png), "svg": str(svg), "sch_sha256": hashlib.sha256(sch_path.read_bytes()).hexdigest()}
 

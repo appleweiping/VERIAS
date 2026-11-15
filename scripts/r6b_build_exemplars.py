@@ -3,7 +3,8 @@
 
   python scripts/r6b_build_exemplars.py
 
-Only dev pairs (manifest split 'dev') are used; the test split's references are never read here. Per pair: the
+Only development pairs (SPLITS: 'dev' and, from v2 on, the original 'test' split) are used; the fresh locked split
+'test2' is never read here. Per pair: the
 annotation of the official drawing (data/r6_bench/<pair>/reference_annotation.json) -> slots (columns / rows by
 clustering device centres), gate sides, which net is on top (MOS source/drain toward up/down), switches drawn
 horizontally (source toward left/right), passive orientation (box aspect), port sides, nets drawn as labels only,
@@ -110,12 +111,18 @@ def build(pair: str, meta: dict) -> dict | None:
             "signature": signature(c, eng.ctx.st)}
 
 
+# round 6b (v2): the development data are the dev split AND the original test split - the frozen round-6b test run
+# on it diagnosed the framework, so it is development data from then on; the fresh locked split 'test2' is never
+# read here (and select() still shows a circuit only exemplars of OTHER families)
+SPLITS = ("dev", "test")
+
+
 def main():
     man = json.loads((ROOT / "data/r6_bench/manifest.json").read_text(encoding="utf-8"))
     pairs = man["pairs"] if isinstance(man, dict) else man
     out = []
     for m in pairs:
-        if m.get("split") != "dev":
+        if m.get("split") not in SPLITS:
             continue
         try:
             ex = build(m["pair_id"], m)
