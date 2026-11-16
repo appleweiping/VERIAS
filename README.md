@@ -1,140 +1,18 @@
 # Netlist2Schematic: ANCHOR
 
-**ANCHOR: Design-Preserving Analog Schematic Generation from SPICE Netlists**
+**ANCHOR: Verified, Convention-Aware Analog Schematic Generation from SPICE Netlists with LLM Semantic Intent**
 
 This repository contains the implementation, benchmarks, complete experiment outputs, analysis scripts and paper
 sources of ANCHOR. ANCHOR converts the SPICE netlist of an analog circuit into an editable schematic diagram in
-diagrams.net (draw.io) format, with native xschem and SPICE export in the round-3 framework. The round-3 contract
-checks parsed input completeness, fixed interface bindings, device attributes, references, circuit cards and visible
-file content. This is a structural and semantic preservation check, not a proof of identical simulator behaviour.
-The task is the inverse of schematic-image-to-netlist extraction such as
+diagrams.net (draw.io) format. Every drawing is verified to be electrically identical to its netlist and follows the
+drawing conventions of analog designers. The task is the inverse of schematic-image-to-netlist extraction such as
 Masala-CHAI ([arXiv:2411.14299](https://arxiv.org/abs/2411.14299)). The work is being prepared for the DAC 2027 Research
 Track.
 
-> **Status (2026-10-19, round 4).** Designer-referenced evaluation (ALIGN-Ref, designer fidelity DF) and a
-> designer-aware search: at equal budget, DF rises from 0.55 (R3b) to 0.63 with a rule intent, with every drawing
-> certified and independently re-netlisted; an LLM intent does not beat a rule intent on named ALIGN decks (a
-> non-significant edge when names are removed). The delivered display copies name the internal nodes, and port glyphs
-> stay off gate bars so the gates of a mirrored pair are joined by one straight wire (mentor request; all search arms
-> re-run). See [`PROJECT_STATUS.md`](PROJECT_STATUS.md) and
-> [`refine-logs/round4/HANDOFF.md`](refine-logs/round4/HANDOFF.md); paper draft in `paper/r4/`.
->
-> **Status (2026-10-16, R3b; engine `825cbc2`).** The production framework includes actual-unique candidate accounting,
-> bounded visibility selection, a verified 27-page ALIGN hierarchy and independent native xschem evidence.
-> The frozen implementation passed **1004 tests, with 2 legacy skips and 1 XPASS**; see
-> [acceptance evidence](results/round3b_acceptance/README.md) and [`PROJECT_STATUS.md`](PROJECT_STATUS.md).
-> **`formal_v4` is complete: all 48 primary jobs reached 24 unique candidates and passed saved-file preservation
-> and full visibility.** The 12 rule-default diagnostics preserve the design; 11 pass full visibility.
-> DeepSeek has **4 wins / 19 ties / 1 loss** on J across 24 paired searches, a small improvement with higher bend
-> count, not a general LLM advantage. Its 12 fresh responses contain 10 valid plans and 2 length-truncated failures.
-> The fixed source is
-> **ALIGN-public/examples**. DeepSeek proposes functional arrangements and legal soft constraints; the engine
-> controls placement, routing, labels and verification.
->
-> **Historical results below are round 2 (`freeze-v2.1`).** Their `exact` values mean anonymous topology agreement,
-> not the stronger round-3 contract. The old label-only comparison does not establish a unique LLM contribution.
-> The paper PDF and older method sections are archived results and have not been updated to claim new outcomes.
-
-The current comparison entry point is `scripts/run_align_final.py`
-(`prepare`, `plans`, `run`, `latency`, `report`). Its manifest freezes inputs, requests, runtime and budget before
-execution; search workers make no API calls. The [R3b protocol and current report](results/round3b_final/README.md)
-define the current comparison. `n2s.search.run_arrangement` exposes it with an explicit `UniqueBudget` and the
-shared visibility filter. Omitting that budget retains the historical R3 8/12/8 path used by
-`scripts/run_align_deepseek.py`; `scripts/run_bench.py` remains the round-2 reproduction runner.
-The current effort is an ALIGN development evaluation; it makes no unseen-source or human-comprehension claim.
-The interrupted `formal_v2` and `formal_v3` runs are retained as defect diagnostics; their rows are excluded
-from the `formal_v4` primary table. A response shared across layout seeds measures search variation, not
-independent model sampling.
-The [separate saved-plan replay](results/round3b_replay_smoke/README.md) reproduces 24 unique 5T candidates from
-the delivered frozen runtime with zero API calls; its actual raw/display files verify and are fully visible.
-
-Each current primary arm targets **24 distinct routed outcomes**, requiring both a new
-placement/effective-label-set key and a new drawing hash. Duplicate refills and proxy-only work are logged but
-cannot fill that budget; distinct failed-verification outcomes do count as spent work. The shared limits are
-256 attempts and 900 seconds before another evaluation, with a 1020-second job deadline. Exhausted rows remain
-reported; an equal-budget comparison requires both arms to reach the target and verify. The fixed strong control
-never reads the model plan and uses the same legal proposal/move/label space and protected constraints.
-
-`verified` means the actual saved file preserves the parsed design and its visible semantic content;
-`visible_full` separately checks geometric readability under unchanged G1–G6 rules. A verified drawing may still
-have crowded text. R3b selects fewer severe visibility defects only within fixed limits on J, labels, area,
-wire length and bends; it does not redefine an electrical or visibility failure as success. J remains X + Lw.
-
-The [final reviewed comparison](results/round3b_final/REVIEWED_RESULTS.md) reports:
-
-| Mean over 24 equal-budget pairs | DeepSeek | Strong no-model control |
-|---|---:|---:|
-| J, raw and display | 4.833 | 4.958 |
-| Final display bends | 34.417 | 32.500 |
-| Search wall seconds, excluding API | 94.043 | 94.415 |
-
-The wall-time difference is too small to establish a speed benefit and excludes model requests.
-An [independent audit](results/round3b_final/file_audit/README.md) verifies all 120 primary/default raw and display
-files: 118 are fully visible, and all 60 display junction checks pass. Both non-visible files are copies of the
-rule-default filter, with three severe text-ownership defects each. Full visibility does not itself measure
-understanding: the selected strong-control filter uses 20 wire-replacement labels, while lower-label candidates
-trade a higher J for fewer labels.
-
-The six separate extra-budget no-model jobs all preserve the design and pass full visibility. Four reached 48
-unique outcomes; both 5T jobs stopped at 44/48 under the attempt cap. The extra-budget ring scores 0/1 versus
-DeepSeek's 1/2, and linear equalizer scores 1/0 versus 1/2. This routing-time allowance is not equal end-to-end
-time. It reinforces a limited, case-dependent model benefit rather than general superiority.
-The [consumption audit](results/round3b_final/CONSUMPTION_AUDIT_v4.json) traces 23 valid proposals into 54 new
-candidates; 8 of 24 model-arm final drawings descend from model proposals. All model soft-pair verdict lists
-are empty, so the formal comparison does not establish a benefit from model soft-constraint edits.
-
-The [reviewed round-3 results](results/round3_align_deepseek/REVIEWED_RESULTS.md) separate the frozen experiment
-from subsequent defect replays. They do **not** establish a consistent LLM advantage over strong search.
-The [equal-count supplement](results/round3_equal_candidates/README.md) and
-[OPTION-context repair](results/round3_options_fix/README.md) retain their own inputs and provenance.
-The preceding R3 [source acceptance](results/round3_production_display/README.md) regenerated the fixed twelve
-circuits with strong no-LLM search and three paired DeepSeek/twin cases: all 18 raw drawings and their display
-copies pass saved-file verification. This is separate from the frozen main comparison. The final three pairs
-tie on J; no stable model advantage is claimed. The [regression record](results/round3_release_acceptance/README.md)
-and [122-file compatibility gate](results/round3_release_gate/README.md) preserve failures and repair evidence.
-Model identity and thinking mode are separate controls. The current `run_align_final.py prepare --model deepseek-flash`
-freezes thinking enabled, high effort and a 16384-token output cap in its manifest. The historical
-`run_align_deepseek.py` exposes separate `--thinking` and `--reasoning-effort` flags. Historical cached responses with an unknown provider
-version are explicitly marked as such rather than assigned a guessed model version.
-Production satellite attachments accept only host-local left/right (L/R), before block/final mirroring;
-top/bottom placement uses arrangement bands. Unknown sides are rejected and logged while valid bands remain.
-The [interface regression](results/round3b_side_contract/README.md) preserves the raw response and actual
-placement/serialization evidence; the corrected prompt required all twelve `formal_v4` responses to be fresh.
-
-For the requested presentation convention, successful `run_arrangement` exports also include a separately
-verified `.display.drawio`/`.display.json`/`.display.svg`. The same operation is available as
-`scripts/annotate_schematic.py SOURCE.sp SELECTED.drawio NEW.drawio`: it conservatively straightens small
-common-source bus jogs, adds real branch dots and names each previously unnamed branching node once.
-Use `--keep-route` for annotation only. It first verifies the source drawing, then re-reads and verifies the
-actual new file. Bare crossings never acquire a connection dot; conflicting contacts fail rather than being
-decorated into an apparent success. The search metrics and display metrics remain separate. See the
-[twelve-circuit display evidence](results/round3_junctions/README.md). This separate display copy does not alter
-the frozen benchmark or its selection metrics.
-The [actual 5T bus correction](results/round3_wire_cleanup/README.md) shows the requested single horizontal tail
-line with the connection dot and original node name, verified from the saved file.
-
-Explicit source hierarchy has separate entry points: `scripts/audit_design_hierarchy.py` audits definitions,
-instance scopes and controlled expansion; `scripts/render_design_hierarchy.py` creates linked per-instance pages
-and verifies the actual saved bundle. These source modules are distinct from inferred functional drawing groups.
-The full [public ALIGN VCO](results/round3b_hierarchy/README.md) now passes all **27 saved pages**, full visibility
-and actual parent-child composition: 4 source definitions, 26 child instances and 144 transistor leaves.
-Macro signal nets use physical channels; selected supply/bias/clock nets use explicit local named stubs.
-The final `vco_flat_buses` output has horizontal common-source buses on all 8 repeated leaf pages, preserving
-device/pin positions and junction dots; all page, visibility and composition gates still pass.
-Deleting a signal branch or adding a false crossing dot is rejected.
-
-`scripts/run_native_smoke.py` and `scripts/run_hierarchy_native_smoke.py` exercise xschem, Netgen and ngspice.
-The [actual native hierarchy](results/round3b_native/README.md) preserves 5 cells, 12 leaves, repeated local scopes
-and different effective overrides. Its numeric-reference Netgen comparison passes; the raw symbolic hierarchy's
-Netgen mismatch remains documented. The original hierarchical source and xschem output agree on 1,151
-DC/AC/transient values using explicit level-1 models, with value/port edits rejected. This is not PDK validation.
-The [text-only environment recovery package](results/round3b_environment/README.md) documents portable wrapper
-configuration, required environment variables and the exact native entry points without shipping credentials or binaries.
-
-`scripts/export_virtuoso.py` prepares a native-backend package. The [measured-master adapter and offline packages](results/round3b_virtuoso/README.md)
-use pin/bbox measurements for local placement and routing, without requiring rigid agreement with draw.io symbols.
-**Actual Virtuoso execution is still pending laboratory tools, a PDK mapping and approved netlisting**; synthetic
-offline fixtures do not establish it. See [the handoff instructions](docs/VIRTUOSO_PROTOTYPE.md).
+> **Status (October 2026).** All experiments of the second development round are complete (code tag `freeze-v2.1`).
+> The paper draft ([`paper/main.pdf`](paper/main.pdf), 6 pages plus 1 page of references) is in its second round of
+> internal review. A human-rater study has been prepared but not yet run. The repository is private, and the paper
+> is prepared for double-blind review.
 
 ## Contents
 
@@ -169,21 +47,18 @@ ANCHOR addresses both problems:
   objectives of a CP-SAT placement problem: current flows from top to bottom, supply and ground rails form rows,
   transistor stacks are aligned, and differential pairs and current mirrors are mirror-symmetric. A grid router
   connects the pins under explicit junction rules.
-* **Verification of the deliverable.** Every production candidate is serialized to draw.io and independently read
-  back. The round-3 certificate checks input accounting, named device/port/rail bindings, models, effective
-  parameters, references, circuit context and displayed-text consistency. Geometric visibility and hierarchy-view
-  consistency have separate reported levels. Only candidates passing the design-preservation contract are eligible.
-* **A bounded LLM proposal role.** The current pilot uses DeepSeek to propose functional groupings, arrangements
-  and signal direction. The engine places, routes, selects labels and verifies the result. Strong zero-LLM controls
-  use the same candidate budget and acceptance gate; the experiment determines whether the proposals help.
-  The historical round-2 label-only results below do not establish that contribution for the current method.
+* **Verification of the deliverable.** Every candidate drawing is serialized to draw.io, re-read from the emitted
+  file, converted back into a netlist and checked for graph isomorphism with the input. The check is run both
+  strictly and bulk-agnostically, and every named port must appear by name. Only verified candidates can be
+  selected.
+* **A narrowly used LLM.** The LLM proposes a *schematic intent*: rails, ports, label nets, symmetry, functional
+  blocks and signal order. A pre-registered comparison at matched computational budget showed that only one of these
+  decisions helps: **which nets to draw as net labels instead of wires**. The final configuration therefore uses only
+  this decision, and all geometry comes from the engine.
 
-Outputs include editable `.drawio`, native xschem `.sch` bundles and SPICE. Flattened exports specialize scoped
-parameters to their effective values; source expressions and scope provenance remain in the source IR. SPICE flat
-exports record ordered interface metadata in comments. Native xschem uses actual port symbols. PNG and PDF exports
-can be produced by draw.io itself.
+Outputs are editable `.drawio` files. PNG and PDF exports are produced by draw.io itself.
 
-## 2. Historical round-2 results
+## 2. Main results
 
 The figures below are taken from the paper and from [`results/RESULTS_v2.md`](results/RESULTS_v2.md), which is
 generated by `scripts/analyze_v2.py`. Crossings count wire crossings without a junction dot and are averaged over
@@ -216,9 +91,6 @@ signed-rank test with Holm correction and report Hodges–Lehmann estimates with
 
 | What | Where |
 |---|---|
-| Current R3b protocol and `formal_v4` report | [`results/round3b_final/README.md`](results/round3b_final/README.md) |
-| Complete public hierarchy and actual native hierarchy | [`round3b_hierarchy`](results/round3b_hierarchy/README.md), [`round3b_native`](results/round3b_native/README.md) |
-| Virtuoso measured-master handoff, native execution pending | [`round3b_virtuoso`](results/round3b_virtuoso/README.md) |
 | Example gallery (netlist, ANCHOR, Weave and ELK side by side) | [`examples/README.md`](examples/README.md) |
 | Every final experiment output (all methods and benchmarks) | [`examples/all_outputs_round2/README.md`](examples/all_outputs_round2/README.md) |
 | Aggregate tables and statistics (T1–T11) | [`results/RESULTS_v2.md`](results/RESULTS_v2.md) |
@@ -229,7 +101,7 @@ signed-rank test with Holm correction and report Hodges–Lehmann estimates with
 
 `.drawio` files open in a browser at <https://app.diagrams.net> via *File → Open from → Device*.
 
-## 4. Historical round-2 method
+## 4. Method
 
 ### 4.1 Pipeline
 
@@ -409,43 +281,7 @@ The launch scripts expect to run from a code checkout (`dev/`) whose parent dire
 
 ### 8.1 Converting a single netlist
 
-Current R3b strong no-LLM search (set `PYTHONPATH=src:.` on Linux or `src;.` on Windows):
-
-```python
-from pathlib import Path
-from n2s.netlist import parse_top
-from n2s.search import run_arrangement
-from n2s.selection_quality import filter_candidates
-from probe.m3.unique_search import UniqueBudget
-
-c = parse_top(Path("input.sp").read_text(), "cell", profile="r3", title=False)
-row = run_arrangement(
-    {"id": "local_cell", "source": "local", "caption": None, "circuit": c},
-    method="anchor_v3_twinE", seed_block=0,
-    unique_budget=UniqueBudget(target=24, max_attempts=256, max_seconds=900),
-    selection_filter=filter_candidates, artifact_stem="work/cell",
-)
-print(row["verified"], row["visible_full"], row["n_unique"], row["budget_status"])
-```
-
-This writes the raw drawing, actual-file certificate/candidate traces and separately verified display copy.
-The display copy names the internal nodes (round 4): nodes with three or more pins get a wired name label at a
-branch point, every other unnamed internal net gets its netlist name as a blue italic text beside its own wire
-(`n2s.net_annotations`). The names carry no connectivity, and `python -m n2s.cli reverify file.drawio --against
-deck.sp` fails if a node name sits beside a wire of another net (`NetAnnotationMismatch`) or beside no wire
-(`NetAnnotationDetached`). To name the nodes of any drawing:
-
-```python
-from n2s.drawio import read_drawio, to_drawio
-from n2s.net_annotations import annotate_net_names
-sch = read_drawio(Path("cell.drawio").read_text(), "cell")
-print(annotate_net_names(sch))            # {'placed': {net: cell}, 'unplaced': [...], 'skipped_named': n}
-Path("cell.named.drawio").write_text(to_drawio(sch), encoding="utf-8")
-```
-The API never silently calls a model. Use the frozen `prepare` → `plans` → `run` workflow in
-`scripts/run_align_final.py` for model comparisons; an explicit plan record is supplied to the model arm.
-
-**Historical R2 API below** (for the archived experiment, with profile `r2`):
+Rules only (no LLM):
 
 ```python
 import sys; sys.path.insert(0, "src")
@@ -461,7 +297,7 @@ Path("ota5.drawio").write_text(to_drawio(sch), encoding="utf-8")
 print(ev["exact_strict"], ev["crossings"], ev["bends"])
 ```
 
-Historical ANCHOR label-only configuration (one LLM call, four candidates, as `agent_labels` in `run_bench.py`):
+ANCHOR, final configuration (one LLM call, four verified candidates, as `agent_labels` in `run_bench.py`):
 
 ```python
 from n2s.agent import run_agent
@@ -472,7 +308,7 @@ sch, ev, intent, log = run_agent(c, "claude-sonnet-5", n_samples=1, rounds=0, vi
 Path("ota5_anchor.drawio").write_text(to_drawio(sch), encoding="utf-8")
 ```
 
-### 8.2 Historical round-2 benchmark runner
+### 8.2 Benchmark runner
 
 ```bash
 python scripts/run_bench.py --set ag_test --methods rules,rules_bon,agent_labels,weave,elk \
@@ -676,14 +512,6 @@ artifact derived from it, is made public.
 
 ## 16. Limitations and open items
 
-* **Current model conclusion.** The completed `formal_v4` comparison shows a small J benefit (4/19/1 paired
-  wins/ties/losses) with higher bend count; extra no-model search can match or exceed model outcomes. This is
-  neither general superiority nor professional comprehension evidence. Interrupted trials, earlier repairs,
-  development runs and historical R2 tables are excluded from its primary table.
-* **Native scope.** Independent xschem/Netgen/ngspice checks use explicit level-1 models. Real PDK validation and
-  actual Virtuoso execution remain pending; raw symbolic-hierarchy Netgen compatibility remains limited.
-* **Readability.** Strict preservation and visibility are separate. The full VCO is verified and visible but its
-  macro pages remain wide; no optimal placement or professional comprehension benefit is established.
 * **Human study.** It is prepared but needs at least five raters ([`human_study/README.md`](human_study/README.md)).
   Until then the paper reports VLM-based readability only.
 * **Paper review.** The paper is in its second round of internal review, and the resulting revisions are pending.

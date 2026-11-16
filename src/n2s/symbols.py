@@ -1,9 +1,5 @@
 """Schematic symbol library.
 
-Round 3 (WP-G) adds, under new names only: the railspec glyphs `vneg` and `body`, port direction glyphs
-`port_in` / `port_out` / `port_inout`, K-dot windings `ind_v_k` / `ind_h_k`, '+'-marked oriented two-terminals
-`<kind>_<v|h>_plus`, and `generic_symbol` (labelled N-pin box for opaque elements).
-
 Every symbol is defined once in local pixel coordinates (grid = 10 px, all pins on grid points)
 and is emitted (a) as a draw.io custom stencil (``shape=stencil(...)``) with *named* connection
 constraints, so files stay editable in app.diagrams.net, and (b) as SVG for fast previews.
@@ -158,26 +154,6 @@ GND = Symbol("gnd", 20, 20, {"t": (10, 0)},
 VDD = Symbol("vdd", 20, 20, {"t": (10, 20)}, [L((10, 20), (10, 8)), L((0, 8), (20, 8))], label_xy=(10, 2), label_align="center")
 PORT = Symbol("port", 10, 10, {"t": (10, 5)}, [C(5, 5, 4)], label_xy=(-2, 5), label_align="right")
 
-# ---- round 3 (WP-G; I2 §3.5 railspec glyphs, I7 direction glyphs and K dots, I1 generic boxes) ----------------------
-# negative supply: never the ground glyph (railspec row 'negsupply'); pin on top like GND, text below
-VNEG = Symbol("vneg", 20, 20, {"t": (10, 0)}, [L((10, 0), (10, 10)), L((0, 10), (20, 10)), F((5, 12), (15, 12), (10, 19))])
-# body (bulk-only) net (railspec row 'body', I6 R0): a 'tub' mark; its name is always shown; not a supply domain
-BODY = Symbol("body", 20, 20, {"t": (10, 0)}, [L((10, 0), (10, 8)), L((2, 14), (2, 8), (18, 8), (18, 14))])
-# declared port directions (I2 §3.7 item 5, I7 n2s_dir): pin on the right edge, like PORT; mirrored on the right side
-PORT_IN = Symbol("port_in", 20, 10, {"t": (20, 5)}, [L((0, 0), (12, 0), (18, 5), (12, 10), (0, 10), (0, 0)), L((18, 5), (20, 5))],
-                 label_xy=(-2, 5), label_align="right")
-PORT_OUT = Symbol("port_out", 20, 10, {"t": (20, 5)}, [L((6, 0), (18, 0), (18, 10), (6, 10), (0, 5), (6, 0)), L((18, 5), (20, 5))],
-                  label_xy=(-2, 5), label_align="right")
-PORT_INOUT = Symbol("port_inout", 20, 10, {"t": (20, 5)},
-                    [L((0, 5), (5, 0), (13, 0), (18, 5), (13, 10), (5, 10), (0, 5)), L((18, 5), (20, 5))],
-                    label_xy=(-2, 5), label_align="right")
-PORT_DIR = {None: "port", "in": "port_in", "out": "port_out", "inout": "port_inout"}
-RAIL_GLYPHS = ("gnd", "vdd", "vneg", "body")          # rail glyph roles (railspec.GLYPHS)
-
-
-def _marked(base: Symbol, name: str, extra) -> Symbol:
-    return Symbol(name, base.w, base.h, dict(base.pins), list(base.prims) + list(extra), base.label_xy, base.label_align)
-
 
 def _build_library():
     lib = {}
@@ -196,47 +172,10 @@ def _build_library():
     for k in ("vcvs", "vccs", "cccs", "ccvs"):
         lib[k] = _controlled(k)
     lib["gnd"], lib["vdd"], lib["port"] = GND, VDD, PORT
-    # round 3 additions (new names only: every round-2 symbol is unchanged)
-    lib["vneg"], lib["body"] = VNEG, BODY
-    lib["port_in"], lib["port_out"], lib["port_inout"] = PORT_IN, PORT_OUT, PORT_INOUT
-    # K dot: the dotted (first) terminal 'p' of a coupled winding (oriented; I7 n2s_ind_dot)
-    lib["ind_v_k"] = _marked(lib["ind_v"], "ind_v_k", [C(16, 4, 2, True)])
-    lib["ind_h_k"] = _marked(lib["ind_h"], "ind_h_k", [C(4, 4, 2, True)])
-    # '+' mark on the 'p' terminal of an oriented two-terminal (capacitor with ic=, branch-current reference)
-    for k in ("res", "cap", "ind"):
-        lib[f"{k}_v_plus"] = _marked(lib[f"{k}_v"], f"{k}_v_plus", [T(16, 8, "+", 10)])
-        lib[f"{k}_h_plus"] = _marked(lib[f"{k}_h"], f"{k}_h_plus", [T(8, 2, "+", 10)])
     return lib
 
 
 LIB = _build_library()
-
-
-def generic_symbol(tag: str, roles, labels=None) -> Symbol:
-    """Labelled N-pin box for generic / black-box elements (B S W J Z T, E/G VALUE, empty .subckt; plan §2.2 'opaque
-    elements ... drawn as labelled N-pin boxes'). Pins keyed by the device's pin roles, in order, split left/right on
-    the 20 px grid; each pin's name is written inside the box (the box is never mirrored, so stencil text is safe)."""
-    roles = list(roles)
-    labels = list(labels) if labels is not None else roles
-    n = len(roles)
-    left = (n + 1) // 2
-    right = n - left
-    rows = max(left, right, 2)
-    h = (rows + 1) * 20
-    tw = max([len(str(s)) for s in labels] + [1])
-    w = max(60, 20 + 10 * ((2 * 6 * tw + 9) // 10))
-    w -= w % 20
-    pins, prims = {}, [L((10, 0), (w - 10, 0), (w - 10, h), (10, h), (10, 0))]
-    for i in range(left):
-        y = 20 * (i + 1)
-        pins[roles[i]] = (0, y)
-        prims += [L((0, y), (10, y)), ("text", (14 + 3 * len(str(labels[i])), y, str(labels[i]), 8))]
-    for j in range(right):
-        y = 20 * (j + 1)
-        r = roles[left + j]
-        pins[r] = (w, y)
-        prims += [L((w - 10, y), (w, y)), ("text", (w - 14 - 3 * len(str(labels[left + j])), y, str(labels[left + j]), 8))]
-    return Symbol(f"gbox_{tag}_{n}_{w}", w, h, pins, prims, label_xy=(w // 2, -4), label_align="center")
 
 
 def subckt_symbol(name: str, n_pins: int, pin_names=None) -> Symbol:

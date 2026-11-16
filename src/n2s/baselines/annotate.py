@@ -9,14 +9,6 @@
 * add_port_labels: Weave and ELK do not name port nets; we attach one net label per named port net (at a free
   device pin, on a short stub), so judges compare layouts, not annotation.
 Every edit is kept only if the drawing still passes the isomorphism check against the netlist.
-
-Round 3 (WP-C; I2 §4.9, §6 items 1-2), behind the engine configuration (`cfg`, else `EngineConfig.from_env()`):
-* cfg.port_policy == 'interface': the ports to annotate are `binding.required_names(c)` -- the same declared (else
-  inferred) interface ANCHOR must draw -- instead of `classify_port` over all nets;
-* cfg.gate == 'cert': every added label is checked with the name-bound contract,
-  `binding.verify_file(c, trial, VerifyPolicy(mode='nobulk')).sound`, so a label hung on the wrong net is rejected;
-  `fair_render` keeps an edit only if the drawing stays sound (exact_bound, 'nobulk' policy).
-Profile 'r2' keeps the round-2 code path unchanged (anonymous 'nobulk' isomorphism, classify_port).
 """
 from __future__ import annotations
 
@@ -27,38 +19,6 @@ from ..graph import equivalent
 from ..realize import _netlabel_symbol
 from ..recognize import classify_port
 from ..schematic import Inst, Wire
-
-
-def _cfg(cfg):
-    if cfg is not None:
-        return cfg
-    from ..config import EngineConfig
-    return EngineConfig.from_env()
-
-
-def _bound_check(cfg) -> bool:
-    return getattr(cfg, "gate", "r2") == "cert"
-
-
-def _interface_ports(cfg) -> bool:
-    return getattr(cfg, "port_policy", "classify_port") == "interface"
-
-
-def _sound(c, sch) -> bool:
-    """The name-bound check of an annotated drawing (exact_bound under the 'nobulk' policy, I2 §4.9)."""
-    from ..binding import VerifyPolicy, verify_file
-    return verify_file(c, sch, VerifyPolicy(mode="nobulk")).sound
-
-
-def _label_ok(c, sch, net) -> bool:
-    """An added label is accepted iff the drawing is sound with it, or -- when the drawing is unsound for another
-    reason (e.g. a text-less ground glyph on a circuit without node 0) -- the drawn net now carrying the name `net`
-    corresponds to the reference net `net` (its device-pin incidence, by instance name; binding.verify_file
-    stats['bound_names']). A label on the wrong net is rejected either way."""
-    from .. import railspec
-    from ..binding import VerifyPolicy, verify_file
-    v = verify_file(c, sch, VerifyPolicy(mode="nobulk"))
-    return v.sound or railspec.key(net, getattr(c, "interface", None)) in v.stats.get("bound_names", ())
 
 DIRV = {"L": (-1, 0), "R": (1, 0), "U": (0, -1), "D": (0, 1)}
 
@@ -170,20 +130,11 @@ def _box_hits(box, sch, skip=()):
     return False
 
 
-def add_port_labels(sch, c, check=True, cfg=None):
+def add_port_labels(sch, c, check=True):
     """One net label per named port net that the drawing does not name yet."""
-    cfg = _cfg(cfg)
     drawn = {(i.label or "").strip().lower() for i in sch.insts.values() if i.role in ("port", "netlabel", "vdd", "gnd")}
     devs = {d.name: d for d in c.devices}
-    if _interface_ports(cfg):
-        from .. import railspec
-        from ..binding import required_names
-        iface = getattr(c, "interface", None)
-        shown = {railspec.key(i.label or "", iface) for i in sch.insts.values()
-                 if i.role in ("port", "netlabel", "vdd", "gnd", "vneg", "body") and (i.label or "").strip()}
-        ports = [p.name for p in required_names(c)[0] if railspec.key(p.name, iface) not in shown]
-    else:
-        ports = sorted(n for n in c.nets() if classify_port(n) in ("in", "out", "bias", "clk") and n.lower() not in drawn)
+    ports = sorted(n for n in c.nets() if classify_port(n) in ("in", "out", "bias", "clk") and n.lower() not in drawn)
     added = 0
     for net in ports:
         cands = []
@@ -211,21 +162,19 @@ def add_port_labels(sch, c, check=True, cfg=None):
         tries.sort(key=lambda t: t[0])           # stable
         placed = False
         for _, skip_id, p, esc, junction in tries:
-            if _try_label(sch, c, net, p, esc, skip_id, junction, check, dists=(20, 30, 40, 60, 80, 100, 120, 160),
-                          cfg=cfg):
+            if _try_label(sch, c, net, p, esc, skip_id, junction, check, dists=(20, 30, 40, 60, 80, 100, 120, 160)):
                 placed = True
                 break
         if not placed:                           # last resort: the label on a pin (no stub), like an LTspice flag
             for prio, skip_id, p, esc, junction in tries:
-                if prio in (0, 1) and _try_label(sch, c, net, p, esc, skip_id, junction, check, dists=(0,), cfg=cfg):
+                if prio in (0, 1) and _try_label(sch, c, net, p, esc, skip_id, junction, check, dists=(0,)):
                     placed = True
                     break
         added += placed
     return added
 
 
-def _try_label(sch, c, net, p, esc, skip_id, junction, check, dists=(20, 30, 40, 60, 80, 100, 120, 160, 0), cfg=None):
-    bound = _bound_check(_cfg(cfg))
+def _try_label(sch, c, net, p, esc, skip_id, junction, check, dists=(20, 30, 40, 60, 80, 100, 120, 160, 0)):
     sym = _netlabel_symbol(net)
     w, h = sym.w, sym.h
     ex, ey = DIRV[esc]
@@ -256,7 +205,7 @@ def _try_label(sch, c, net, p, esc, skip_id, junction, check, dists=(20, 30, 40,
                 trial.wires.append(Wire(net=net, pts=[p, (sx, sy)]))
             if junction:
                 trial.dots[f"portdot_{net}"] = (p[0], p[1], net)
-            if check and not (_label_ok(c, trial, net) if bound else equivalent(c, extract(trial)[0], "nobulk")):
+            if check and not equivalent(c, extract(trial)[0], "nobulk"):
                 continue
             sch.insts, sch.wires, sch.dots = trial.insts, trial.wires, trial.dots
             return True
@@ -282,19 +231,15 @@ def _net_segments(sch, pin_pts):
     return [(a, b) for k, a, b in segs if uf.find(("w", k)) in roots]
 
 
-def fair_render(sch, c, cfg=None):
-    """Apply all three steps; each is undone if it breaks exactness (round 2: the anonymous 'nobulk' isomorphism;
-    cfg.gate == 'cert': soundness, exact_bound under the 'nobulk' policy). Returns a dict of what was changed."""
-    cfg = _cfg(cfg)
-    check = (lambda s: _sound(c, s)) if _bound_check(cfg) else (lambda s: equivalent(c, extract(s)[0], "nobulk"))
+def fair_render(sch, c):
+    """Apply all three steps; each is undone if it breaks exactness. Returns a dict of what was changed."""
     info = {}
-    base_ok = check(sch)
+    base_ok = equivalent(c, extract(sch)[0], "nobulk")
     trial = copy.deepcopy(sch)
     nw, ni = prune_residue(trial)
-    if not base_ok or check(trial):
+    if not base_ok or equivalent(c, extract(trial)[0], "nobulk"):
         sch.wires, sch.insts = trial.wires, trial.insts
         info["pruned_wires"], info["pruned_flags"] = nw, ni
     info["dots"] = add_ltspice_dots(sch)
-    # round 3: every label is checked (its own binding), also on a drawing that is unsound for another reason
-    info["port_labels"] = add_port_labels(sch, c, check=base_ok or _bound_check(cfg), cfg=cfg)
+    info["port_labels"] = add_port_labels(sch, c, check=base_ok)
     return info

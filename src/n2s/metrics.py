@@ -366,29 +366,3 @@ def problem_report(sch: Schematic, top: int = 6) -> dict:
             length[net] = length.get(net, 0.0) + math.hypot(b[0] - a[0], b[1] - a[1])
     return {"crossing_net_pairs": [f"{a} x {b}: {n}" for (a, b), n in sorted(pairs.items(), key=lambda kv: -kv[1])[:top]],
             "longest_nets": [f"{n}: {int(L)} px" for n, L in sorted(length.items(), key=lambda kv: -kv[1])[:top]]}
-
-
-# Designer-reference metrics are independent of the generator's recognizer.
-from .designer_metrics import (grouping_ari, label_decisions, label_f1, mirror_pairs_from_pins,
-                               order_agreement, pin_coords, ref_agree_kappa, terminal_order_agreement)
-from .contacts import contact_audit
-
-
-def crossing_breakdown(sch: Schematic) -> dict:
-    """Resolve wire identities from visible geometry before classifying crossings."""
-    from .extract import wire_nets
-    resolved = wire_nets(sch)
-    counts = dict(crossings_diffnet=0, crossings_same_net=0, crossings_rail=0,
-                  netless_wires=sum(not w.net for w in sch.wires))
-    dots = [(x, y) for x, y, _ in sch.dots.values()]
-    for a, b in itertools.combinations(_segments(sch), 2):
-        if a[0] == b[0]:
-            continue
-        p = _proper_cross(a, b)
-        if p is None or any(abs(p[0] - x) < 2 and abs(p[1] - y) < 2 for x, y in dots):
-            continue
-        na, ra = resolved.get(a[0], (a[1], False))
-        nb, rb = resolved.get(b[0], (b[1], False))
-        counts["crossings_same_net" if na and na == nb else "crossings_diffnet"] += 1
-        counts["crossings_rail"] += bool(ra or rb)
-    return counts
