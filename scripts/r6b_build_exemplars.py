@@ -4,8 +4,8 @@
   python scripts/r6b_build_exemplars.py
 
 Only development pairs (SPLITS: 'dev' and, from v2 on, the original 'test' split; from v3 on also 'test2', which
-became validation data when its audit drove the v3 revision) are used; the fresh locked split 'test3' is never read
-here. Per pair: the
+became validation data when its audit drove the v3 revision; from v5 on also 'test3', whose audit drove the
+compaction revision) are used; the fresh split 'test4' is never read here. Per pair: the
 annotation of the official drawing (data/r6_bench/<pair>/reference_annotation.json) -> slots (columns / rows by
 clustering device centres), gate sides, which net is on top (MOS source/drain toward up/down), switches drawn
 horizontally (source toward left/right), passive orientation (box aspect), port sides, nets drawn as labels only,
@@ -115,7 +115,7 @@ def build(pair: str, meta: dict) -> dict | None:
 # round 6b (v2): the development data are the dev split AND the original test split - the frozen round-6b test run
 # on it diagnosed the framework, so it is development data from then on; the fresh locked split 'test2' is never
 # read here (and select() still shows a circuit only exemplars of OTHER families)
-SPLITS = ("dev", "test", "test2")
+SPLITS = ("dev", "test", "test2", "test3")
 
 
 def main():

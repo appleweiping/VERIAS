@@ -27573,5 +27573,7399 @@
    "cascode": 0,
    "inv": 0
   }
+ },
+ {
+  "pair": "i2n_022",
+  "family_id": "fam01005",
+  "category": "amplifier",
+  "complexity": "medium",
+  "n_devices": 13,
+  "circuit": "i2n_022",
+  "netlist": ".subckt i2n_022\nM1 net6 net5 net2 net2 pmos\nM2 net5 net3 net2 net2 pmos\nM3 net4 net1 net2 net2 pmos\nM4 net1 net3 net2 net2 pmos\nM5 net6 net12 net11 net11 nmos\nM6 net4 net12 net11 net11 nmos\nM7 net8 net12 net11 net11 nmos\nM8 net1 net10 net8 net8 nmos\nM9 net5 net9 net8 net8 nmos\nR1 net1 net14 res\nR2 net13 net5 res\nC1 net14 net4 cap\nC2 net6 net13 cap\n.ends i2n_022\n.end",
+  "plan": {
+   "devices": {
+    "C1": {
+     "col": 0,
+     "row": 1,
+     "orient": "v"
+    },
+    "C2": {
+     "col": 8,
+     "row": 1,
+     "orient": "v"
+    },
+    "M1": {
+     "col": 8,
+     "row": 0,
+     "gate": "left",
+     "up": "net2"
+    },
+    "M2": {
+     "col": 5,
+     "row": 0,
+     "gate": "left",
+     "up": "net2"
+    },
+    "M3": {
+     "col": 0,
+     "row": 0,
+     "gate": "right",
+     "up": "net2"
+    },
+    "M4": {
+     "col": 3,
+     "row": 0,
+     "gate": "right",
+     "up": "net2"
+    },
+    "M5": {
+     "col": 8,
+     "row": 3,
+     "gate": "left",
+     "up": "net6"
+    },
+    "M6": {
+     "col": 0,
+     "row": 3,
+     "gate": "right",
+     "up": "net4"
+    },
+    "M7": {
+     "col": 4,
+     "row": 3,
+     "gate": "left",
+     "up": "net8"
+    },
+    "M8": {
+     "col": 2,
+     "row": 2,
+     "gate": "left",
+     "up": "net1"
+    },
+    "M9": {
+     "col": 6,
+     "row": 2,
+     "gate": "right",
+     "up": "net5"
+    },
+    "R1": {
+     "col": 1,
+     "row": 1,
+     "orient": "h"
+    },
+    "R2": {
+     "col": 7,
+     "row": 1,
+     "orient": "h"
+    }
+   },
+   "labels": [],
+   "ports": {},
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "input differential pair (drawn M1/M2)",
+     "devices": [
+      "M8",
+      "M9"
+     ]
+    },
+    {
+     "name": "first-stage PMOS current-source loads (drawn M3/M4, gate V_B",
+     "devices": [
+      "M4",
+      "M2"
+     ]
+    },
+    {
+     "name": "tail current source (drawn M5, gate V_BN)",
+     "devices": [
+      "M7"
+     ]
+    },
+    {
+     "name": "left output stage (drawn M7 common-source PMOS, M9 NMOS curr",
+     "devices": [
+      "M3",
+      "M6"
+     ]
+    },
+    {
+     "name": "right output stage (drawn M6 common-source PMOS, M8 NMOS cur",
+     "devices": [
+      "M1",
+      "M5"
+     ]
+    },
+    {
+     "name": "left Miller compensation Cc + Rz",
+     "devices": [
+      "C1",
+      "R1"
+     ]
+    },
+    {
+     "name": "right Miller compensation Rz + Cc",
+     "devices": [
+      "R2",
+      "C2"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M8",
+     "M9"
+    ],
+    [
+     "M4",
+     "M2"
+    ],
+    [
+     "M3",
+     "M1"
+    ],
+    [
+     "M6",
+     "M5"
+    ],
+    [
+     "R1",
+     "R2"
+    ],
+    [
+     "C1",
+     "C2"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: Fully differential two-stage op-amp: inputs vi1/vi2 enter the centre input pair from the left/right (y~272), the first-stage outputs (columns x~290/x~479) drive the outer PMOS common-source devices whose outputs vo1/vo2 leave at the far left/right (y~212); V_DD rail on top, V_SS rail at the bottom, mirror-symmetric about x~384."
+  },
+  "grid": "row\\col    0       1       2       3       4       5       6       7       8    \n0        >M3(p)    .       .     >M4(p)    .     <M2(p)    .       .     <M1(p) \n1        C1(C)   ~R1(R)    .       .       .       .       .     ~R2(R)  C2(C)  \n2          .       .     <M8(n)    .       .       .     >M9(n)    .       .    \n3        >M6(n)    .       .       .     <M7(n)    .       .       .     <M5(n) \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [
+   "port side for non-port 'net4' ignored",
+   "port side for non-port 'net6' ignored",
+   "port side for non-port 'net10' ignored",
+   "port side for non-port 'net9' ignored"
+  ],
+  "signature": {
+   "nmos": 5,
+   "pmos": 4,
+   "bjt": 0,
+   "res": 2,
+   "cap": 2,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 1,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "i2n_093",
+  "family_id": "fam01063",
+  "category": "amplifier",
+  "complexity": "medium",
+  "n_devices": 11,
+  "circuit": "i2n_093",
+  "netlist": ".subckt i2n_093 INP OUT VCC INN\nM1 net22 INP net12 net12 pmos\nM2 0 net22 OUT OUT pmos\nM3 OUT net9 VCC VCC pmos\nM4 net12 net9 VCC VCC pmos\nM5 net9 net9 VCC VCC pmos\nM6 net11 INN net12 net12 pmos\nM7 net11 net11 0 0 nmos\nM8 net7 net7 0 0 nmos\nM9 net22 net11 0 0 nmos\nR1 net9 net7 res\nC1 net22 OUT cap\n.ends i2n_093\n.end",
+  "plan": {
+   "devices": {
+    "C1": {
+     "col": 6,
+     "row": 2,
+     "orient": "h"
+    },
+    "M1": {
+     "col": 5,
+     "row": 1,
+     "gate": "right",
+     "up": "net12"
+    },
+    "M2": {
+     "col": 7,
+     "row": 3,
+     "gate": "left",
+     "up": "OUT"
+    },
+    "M3": {
+     "col": 7,
+     "row": 0,
+     "gate": "left",
+     "up": "VCC"
+    },
+    "M4": {
+     "col": 3,
+     "row": 0,
+     "gate": "right",
+     "up": "VCC"
+    },
+    "M5": {
+     "col": 0,
+     "row": 0,
+     "gate": "right",
+     "up": "VCC"
+    },
+    "M6": {
+     "col": 1,
+     "row": 1,
+     "gate": "left",
+     "up": "net12"
+    },
+    "M7": {
+     "col": 2,
+     "row": 4,
+     "gate": "right",
+     "up": "net11"
+    },
+    "M8": {
+     "col": 0,
+     "row": 4,
+     "gate": "right",
+     "up": "net7"
+    },
+    "M9": {
+     "col": 4,
+     "row": 4,
+     "gate": "left",
+     "up": "net22"
+    },
+    "R1": {
+     "col": 0,
+     "row": 1,
+     "orient": "v"
+    }
+   },
+   "labels": [],
+   "ports": {
+    "INN": "left",
+    "INP": "right",
+    "OUT": "right"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "bias branch (MO1 diode, RO1, MO2 diode) at the left",
+     "devices": [
+      "M5",
+      "R1",
+      "M8"
+     ]
+    },
+    {
+     "name": "input stage: MO3 tail, MO4/MO5 PMOS pair, MO6/MO7 NMOS mirro",
+     "devices": [
+      "M4",
+      "M6",
+      "M1",
+      "M7",
+      "M9"
+     ]
+    },
+    {
+     "name": "output stage: MO8 current source, MO9 PMOS follower, Cc (rig",
+     "devices": [
+      "M3",
+      "M2",
+      "C1"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M6",
+     "M1"
+    ],
+    [
+     "M7",
+     "M9"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: VCC rail on top and GND rail at the bottom; inputs VIN-/VIN+ enter the centre PMOS pair from the left and right, the first-stage output (MO5/MO7 drain) runs right along y~357 to the MO9 gate, and VOUT leaves at the right edge from the MO8/MO9 column; the bias branch sits at the far left."
+  },
+  "grid": "row\\col    0       1       2       3       4       5       6       7    \n0        >M5(p)    .       .     >M4(p)    .       .       .     <M3(p) \n1        R1(R)   <M6(p)    .       .       .     >M1(p)    .       .    \n2          .       .       .       .       .       .     ~C1(C)    .    \n3          .       .       .       .       .       .       .     <M2(p) \n4        >M8(n)    .     >M7(n)    .     <M9(n)    .       .       .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 3,
+   "pmos": 6,
+   "bjt": 0,
+   "res": 1,
+   "cap": 1,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 1,
+   "diff": 1,
+   "mirror": 2,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_636",
+  "family_id": "fam00421",
+  "category": "amplifier",
+  "complexity": "medium",
+  "n_devices": 13,
+  "circuit": "ag_636",
+  "netlist": ".subckt ag_636 VDD VSS VIN1 VIN2 VOUT1 IB1\nQ11 net8 net15 net07 0 npn\nQ10 net07 net07 VSS 0 npn\nQ9 net15 net07 VSS 0 npn\nQ8 net14 net02 VSS 0 npn\nQ7 net02 net02 VSS 0 npn\nQ6 VOUT1 net14 net02 0 npn\nQ5 net8 net8 net9 0 pnp\nQ4 VOUT1 net8 net4 0 pnp\nQ3 net4 net4 VDD 0 pnp\nQ2 net14 VIN1 IB1 0 pnp\nQ1 net15 VIN2 IB1 0 pnp\nQ0 net9 net4 VDD 0 pnp\nR0 VOUT1 VSS resistor\n.ends ag_636\n.end",
+  "plan": {
+   "devices": {
+    "Q0": {
+     "col": 5,
+     "row": 0,
+     "gate": "right"
+    },
+    "Q1": {
+     "col": 3,
+     "row": 2,
+     "gate": "right"
+    },
+    "Q10": {
+     "col": 4,
+     "row": 5,
+     "gate": "left"
+    },
+    "Q11": {
+     "col": 4,
+     "row": 4,
+     "gate": "left"
+    },
+    "Q2": {
+     "col": 0,
+     "row": 2,
+     "gate": "left"
+    },
+    "Q3": {
+     "col": 6,
+     "row": 0,
+     "gate": "left"
+    },
+    "Q4": {
+     "col": 6,
+     "row": 1,
+     "gate": "left"
+    },
+    "Q5": {
+     "col": 5,
+     "row": 1,
+     "gate": "right"
+    },
+    "Q6": {
+     "col": 2,
+     "row": 4,
+     "gate": "left"
+    },
+    "Q7": {
+     "col": 2,
+     "row": 5,
+     "gate": "left"
+    },
+    "Q8": {
+     "col": 1,
+     "row": 5,
+     "gate": "right"
+    },
+    "Q9": {
+     "col": 3,
+     "row": 5,
+     "gate": "right"
+    },
+    "R0": {
+     "col": 7,
+     "row": 3,
+     "orient": "h"
+    }
+   },
+   "labels": [],
+   "ports": {
+    "VIN1": "left",
+    "VOUT1": "right"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "PNP input pair",
+     "devices": [
+      "Q2",
+      "Q1"
+     ]
+    },
+    {
+     "name": "Left NPN mirror with beta helper",
+     "devices": [
+      "Q8",
+      "Q7",
+      "Q6"
+     ]
+    },
+    {
+     "name": "Right NPN mirror with beta helper",
+     "devices": [
+      "Q9",
+      "Q10",
+      "Q11"
+     ]
+    },
+    {
+     "name": "PNP cascode (Wilson-type) mirror",
+     "devices": [
+      "Q0",
+      "Q3",
+      "Q5",
+      "Q4"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "Q2",
+     "Q1"
+    ],
+    [
+     "Q8",
+     "Q7"
+    ],
+    [
+     "Q9",
+     "Q10"
+    ],
+    [
+     "Q0",
+     "Q3"
+    ],
+    [
+     "Q5",
+     "Q4"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: inputs upper left: In+ pin at the left edge, In- pin mid-drawing, both above the PNP input pair, outputs right: Output pin off the x~686 column at mid height, Rload to ground further right, flow input pair (top-left) -> down the collector columns to the NPN mirrors at the bottom -> up through Q7/x~540 to the PNP cascode mirror at the top-right -> output column on the right; +5V on top, -5V at the bottom. Book figure with green wires, red devices and square junction dots; left and right bottom mirror cells are translated copies, each with a mirror axis of its own."
+  },
+  "grid": "row\\col     0        1        2        3        4        5        6        7    \n0           .        .        .        .        .      >Q0(Q)   <Q3(Q)     .    \n1           .        .        .        .        .      >Q5(Q)   <Q4(Q)     .    \n2         <Q2(Q)     .        .      >Q1(Q)     .        .        .        .    \n3           .        .        .        .        .        .        .      ~R0(R) \n4           .        .      <Q6(Q)     .     <Q11(Q)     .        .        .    \n5           .      >Q8(Q)   <Q7(Q)   >Q9(Q)  <Q10(Q)     .        .        .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 0,
+   "pmos": 0,
+   "bjt": 12,
+   "res": 1,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 1,
+   "diff": 1,
+   "mirror": 3,
+   "xc": 0,
+   "cascode": 1,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_977",
+  "family_id": "fam00580",
+  "category": "amplifier",
+  "complexity": "medium",
+  "n_devices": 12,
+  "circuit": "ag_977",
+  "netlist": ".subckt ag_977 VDD VSS VIN1 VIN2 VIN3 VIN4 VIN5 VIN6 VOUT1 VOUT2 VOUT3 VOUT4 VOUT5 VOUT6 VB1 VB2\nM9 VOUT5 VB1 VSS VSS nmos4\nM8 VDD VIN5 VOUT5 VSS nmos4\nM6 VDD VDD VOUT4 VSS nmos4\nM5 VDD VIN3 VOUT3 VSS nmos4\nM1 VOUT1 VOUT1 VSS VSS nmos4\nM0 VDD VIN1 VOUT1 VSS nmos4\nM11 VSS VIN6 VOUT6 VDD pmos4\nM10 VOUT6 VB2 VDD VDD pmos4\nM7 VSS VIN4 VOUT4 VDD pmos4\nM4 VSS VSS VOUT3 VDD pmos4\nM3 VSS VIN2 VOUT2 VDD pmos4\nM2 VOUT2 VOUT2 VDD VDD pmos4\n.ends ag_977\n.end",
+  "plan": {
+   "devices": {
+    "M0": {
+     "col": 0,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M1": {
+     "col": 0,
+     "row": 1,
+     "gate": "left",
+     "up": "VOUT1"
+    },
+    "M10": {
+     "col": 5,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M11": {
+     "col": 5,
+     "row": 1,
+     "gate": "left",
+     "up": "VOUT6"
+    },
+    "M2": {
+     "col": 1,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M3": {
+     "col": 1,
+     "row": 1,
+     "gate": "left",
+     "up": "VOUT2"
+    },
+    "M4": {
+     "col": 2,
+     "row": 1,
+     "gate": "left",
+     "up": "VOUT3"
+    },
+    "M5": {
+     "col": 2,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M6": {
+     "col": 3,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M7": {
+     "col": 3,
+     "row": 1,
+     "gate": "left",
+     "up": "VOUT4"
+    },
+    "M8": {
+     "col": 4,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M9": {
+     "col": 4,
+     "row": 1,
+     "gate": "left",
+     "up": "VOUT5"
+    }
+   },
+   "labels": [],
+   "ports": {
+    "VIN1": "left",
+    "VOUT1": "right",
+    "VIN2": "left",
+    "VOUT2": "right",
+    "VIN3": "left",
+    "VOUT3": "right",
+    "VIN4": "left",
+    "VOUT4": "right",
+    "VIN5": "left",
+    "VB1": "left",
+    "VOUT5": "right",
+    "VB2": "left",
+    "VIN6": "left",
+    "VOUT6": "right"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "Circuit 1",
+     "devices": [
+      "M0",
+      "M1"
+     ]
+    },
+    {
+     "name": "Circuit 2",
+     "devices": [
+      "M2",
+      "M3"
+     ]
+    },
+    {
+     "name": "Circuit 3",
+     "devices": [
+      "M5",
+      "M4"
+     ]
+    },
+    {
+     "name": "Circuit 4",
+     "devices": [
+      "M6",
+      "M7"
+     ]
+    },
+    {
+     "name": "Circuit 5",
+     "devices": [
+      "M8",
+      "M9"
+     ]
+    },
+    {
+     "name": "Circuit 6",
+     "devices": [
+      "M10",
+      "M11"
+     ]
+    }
+   ],
+   "pairs": [],
+   "spacing": "normal",
+   "notes": "designer's drawing: inputs left of each circuit: every vin/V_B terminal is an open circle on a gate stub to the left of its device, outputs right of each circuit: every vout terminal leaves the middle node of its two-transistor stack to the right at y~199, flow six independent two-transistor columns side by side between one shared VDD rail (top) and one shared ground rail (bottom), left to right Circuit 1..6. Textbook problem figure (Figure P5.5-9): six single-stage follower/load variants, each a vertical stack of two transistors with all gates facing left; device labels are local to each circuit (M1/M2 repeated)."
+  },
+  "grid": "row\\col     0        1        2        3        4        5    \n0         <M0(n)   <M2(p)   <M5(n)   <M6(n)   <M8(n)  <M10(p) \n1         <M1(n)   <M3(p)   <M4(p)   <M7(p)   <M9(n)  <M11(p) \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 6,
+   "pmos": 6,
+   "bjt": 0,
+   "res": 0,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 0,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 2,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_923",
+  "family_id": "fam00387",
+  "category": "amplifier",
+  "complexity": "medium",
+  "n_devices": 10,
+  "circuit": "ag_923",
+  "netlist": ".subckt ag_923 VDD VSS VIN1 VIN2 VOUT1 VOUT2 VB1 VB2 IB1 VCM1\nM7 VSS VCM1 IB1 VDD pmos4\nM6 VOUT1 net36 IB1 VDD pmos4\nM0 VOUT1 VB1 VDD VDD pmos4\nM5 VOUT2 net36 IB1 VDD pmos4\nM1 VOUT2 VB1 VDD VDD pmos4\nM4 net32 VB2 VSS VSS nmos4\nM3 VOUT2 VIN2 net32 VSS nmos4\nM2 VOUT1 VIN1 net32 VSS nmos4\nR1 net36 VOUT2 resistor\nR0 VOUT1 net36 resistor\n.ends ag_923\n.end",
+  "plan": {
+   "devices": {
+    "M0": {
+     "col": 0,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M1": {
+     "col": 2,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M2": {
+     "col": 0,
+     "row": 2,
+     "gate": "left",
+     "up": "VOUT1"
+    },
+    "M3": {
+     "col": 3,
+     "row": 2,
+     "gate": "right",
+     "up": "VOUT2"
+    },
+    "M4": {
+     "col": 1,
+     "row": 3,
+     "gate": "left",
+     "up": "net32"
+    },
+    "M5": {
+     "col": 4,
+     "row": 1,
+     "gate": "left",
+     "up": "IB1"
+    },
+    "M6": {
+     "col": 5,
+     "row": 1,
+     "gate": "left",
+     "up": "IB1"
+    },
+    "M7": {
+     "col": 6,
+     "row": 1,
+     "gate": "right",
+     "up": "IB1"
+    },
+    "R1": {
+     "col": 7,
+     "row": 1
+    },
+    "R0": {
+     "col": 8,
+     "row": 1
+    }
+   },
+   "labels": [],
+   "ports": {
+    "VB1": "left",
+    "VB2": "left",
+    "VIN1": "left",
+    "VIN2": "right",
+    "VOUT1": "left",
+    "VCM1": "right"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "op amp",
+     "devices": [
+      "M0",
+      "M1",
+      "M2",
+      "M3",
+      "M4"
+     ]
+    },
+    {
+     "name": "CM Detect",
+     "devices": [
+      "R0",
+      "R1"
+     ]
+    },
+    {
+     "name": "CM sense",
+     "devices": [
+      "M5",
+      "M6",
+      "M7"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M2",
+     "M3"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: inputs left and right of the op amp: Vi1 enters from the left into M1, Vi2 from the right edge of the op-amp half into M2, at y~536, outputs left: Vo1 stub at the far left (y~398.5); Vo2 stub points left from the right branch into the op-amp interior, flow op amp on the left (VDD top, -VSS bottom, inputs at the bottom pair, outputs mid-height); outputs feed right across a dashed divider (x~615) into the CM Detect block and the CM sense amplifier, whose drains feed currents back left into Vo1/Vo2. Two halves separated by a vertical dashed line: 'op amp' (left) and 'CM sense' (right), each with its own VDD and -VSS rail segments."
+  },
+  "grid": "row\\col    0       1       2       3       4       5       6       7       8    \n0        <M0(p)    .     <M1(p)    .       .       .       .       .       .    \n1          .       .       .       .     <M5(p)  <M6(p)  >M7(p)  R1(R)   R0(R)  \n2        <M2(n)    .       .     >M3(n)    .       .       .       .       .    \n3          .     <M4(n)    .       .       .       .       .       .       .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [
+   "R1: not in the plan; placed at (7,1)",
+   "R0: not in the plan; placed at (8,1)"
+  ],
+  "signature": {
+   "nmos": 3,
+   "pmos": 5,
+   "bjt": 0,
+   "res": 2,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 2,
+   "diff": 1,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "i2n_042",
+  "family_id": "fam01022",
+  "category": "amplifier",
+  "complexity": "medium",
+  "n_devices": 17,
+  "circuit": "i2n_042",
+  "netlist": ".subckt i2n_042 VDD Vo Vin_m Vin_p\nM1 net1 net1 net2 net2 pmos\nM2 net2 net2 net6 net6 pmos\nM3 net6 net6 VDD VDD pmos\nM4 Vo net7 VDD VDD pmos\nM5 net7 net4 VDD VDD pmos\nM6 net3 net4 VDD VDD pmos\nM7 net4 net4 VDD VDD pmos\nM8 net1 net1 0 0 nmos\nM9 net3 net2 net5 net5 nmos\nM10 net1 net1 0 0 nmos\nM11 net4 Vin_m net8 net8 nmos\nM12 Vo net1 0 0 nmos\nM13 net3 net1 0 0 nmos\nM14 net8 net1 0 0 nmos\nM15 net7 Vin_p net8 net8 nmos\nV1 VDD net1 DC 0\nC1 net5 Vo cap\n.ends i2n_042\n.end",
+  "plan": {
+   "devices": {
+    "C1": {
+     "col": 11,
+     "row": 5,
+     "orient": "v"
+    },
+    "M1": {
+     "col": 2,
+     "row": 6,
+     "gate": "right",
+     "up": "net2"
+    },
+    "M10": {
+     "col": 3,
+     "row": 7,
+     "gate": "left",
+     "up": "net1"
+    },
+    "M11": {
+     "col": 4,
+     "row": 4,
+     "gate": "left",
+     "up": "net4"
+    },
+    "M12": {
+     "col": 12,
+     "row": 7,
+     "gate": "left",
+     "up": "Vo"
+    },
+    "M13": {
+     "col": 9,
+     "row": 7,
+     "gate": "left",
+     "up": "net3"
+    },
+    "M14": {
+     "col": 6,
+     "row": 7,
+     "gate": "left",
+     "up": "net8"
+    },
+    "M15": {
+     "col": 8,
+     "row": 4,
+     "gate": "right",
+     "up": "net7"
+    },
+    "M2": {
+     "col": 2,
+     "row": 2,
+     "gate": "right",
+     "up": "net6"
+    },
+    "M3": {
+     "col": 2,
+     "row": 0,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M4": {
+     "col": 12,
+     "row": 1,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M5": {
+     "col": 7,
+     "row": 1,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M6": {
+     "col": 9,
+     "row": 1,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M7": {
+     "col": 5,
+     "row": 1,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M8": {
+     "col": 1,
+     "row": 7,
+     "gate": "right",
+     "up": "net1"
+    },
+    "M9": {
+     "col": 10,
+     "row": 6
+    },
+    "V1": {
+     "col": 0,
+     "row": 3
+    }
+   },
+   "labels": [],
+   "ports": {
+    "Vo": "right"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "bias generator",
+     "devices": [
+      "V1",
+      "M8",
+      "M10",
+      "M3",
+      "M2",
+      "M1"
+     ]
+    },
+    {
+     "name": "input differential pair with tail",
+     "devices": [
+      "M11",
+      "M15",
+      "M14"
+     ]
+    },
+    {
+     "name": "PMOS mirror load",
+     "devices": [
+      "M7",
+      "M5"
+     ]
+    },
+    {
+     "name": "compensation branch",
+     "devices": [
+      "M6",
+      "M13",
+      "M9",
+      "C1"
+     ]
+    },
+    {
+     "name": "output stage",
+     "devices": [
+      "M4",
+      "M12"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M11",
+     "M15"
+    ],
+    [
+     "M7",
+     "M5"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: inputs interior: Vin_m on the left of the input pair (x~172) and Vin_p on its right (x~360), both at y~203 in the middle of the drawing, outputs right: Vo open-circle pin at (555,211), flow left-to-right: bias stack (far left) -> differential pair with PMOS mirror (centre-left) -> compensation branch (centre-right) -> output stage column x~538 (right); VDD rail top, ground rail bottom. Two-stage Miller-type op-amp with a common-gate (M13) compensation branch; the NMOS bias line net1 runs along y~307 under every NMOS, the PMOS mirror gate line net4 along y~92."
+  },
+  "grid": "row\\col     0        1        2        3        4        5        6        7        8        9        10       11       12   \n0           .        .      >M3(p)     .        .        .        .        .        .        .        .        .        .    \n1           .        .        .        .        .      >M7(p)     .      <M5(p)     .      <M6(p)     .        .      <M4(p) \n2           .        .      >M2(p)     .        .        .        .        .        .        .        .        .        .    \n3           V1       .        .        .        .        .        .        .        .        .        .        .        .    \n4           .        .        .        .     <M11(n)     .        .        .     >M15(n)     .        .        .        .    \n5           .        .        .        .        .        .        .        .        .        .        .      C1(C)      .    \n6           .        .      >M1(p)     .        .        .        .        .        .        .      M9(n)      .        .    \n7           .      >M8(n)     .     <M10(n)     .        .     <M14(n)     .        .     <M13(n)     .        .     <M12(n) \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 8,
+   "pmos": 7,
+   "bjt": 0,
+   "res": 0,
+   "cap": 1,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 1,
+   "diff": 1,
+   "mirror": 2,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_1024",
+  "family_id": "fam00238",
+  "category": "amplifier",
+  "complexity": "medium",
+  "n_devices": 13,
+  "circuit": "ag_1024",
+  "netlist": ".subckt ag_1024 VDD VSS VOUT1 VOUT2\nM5 VOUT1 net15 VDD VDD pmos4\nM4 net15 net15 VDD VDD pmos4\nM3 net12 net15 VDD VDD pmos4\nM2 VOUT2 net8 VDD VDD pmos4\nM1 net21 net8 VDD VDD pmos4\nM0 net8 net8 VDD VDD pmos4\nM6 net8 net12 VSS VSS nmos4\nQ1 net15 net21 net25 0 npn\nQ0 net12 net21 VSS 0 npn\nR3 VOUT2 VSS resistor\nR2 VOUT1 VSS resistor\nR1 net25 VSS resistor\nR0 net21 VSS resistor\n.ends ag_1024\n.end",
+  "plan": {
+   "devices": {
+    "M0": {
+     "col": 0,
+     "row": 0,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M1": {
+     "col": 1,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M2": {
+     "col": 7,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M3": {
+     "col": 2,
+     "row": 1,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M4": {
+     "col": 4,
+     "row": 1,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M5": {
+     "col": 5,
+     "row": 1,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M6": {
+     "col": 0,
+     "row": 2,
+     "gate": "right",
+     "up": "net8"
+    },
+    "Q0": {
+     "col": 2,
+     "row": 3,
+     "gate": "right"
+    },
+    "Q1": {
+     "col": 4,
+     "row": 3,
+     "gate": "left"
+    },
+    "R0": {
+     "col": 3,
+     "row": 4,
+     "orient": "v"
+    },
+    "R1": {
+     "col": 4,
+     "row": 4,
+     "orient": "v"
+    },
+    "R2": {
+     "col": 6,
+     "row": 4,
+     "orient": "v"
+    },
+    "R3": {
+     "col": 8,
+     "row": 3,
+     "orient": "v"
+    }
+   },
+   "labels": [],
+   "ports": {
+    "VOUT1": "right",
+    "VOUT2": "right"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "I_VBE bus PMOS mirror (drawn M7 diode, M8, M9)",
+     "devices": [
+      "M0",
+      "M1",
+      "M2"
+     ]
+    },
+    {
+     "name": "I_PTAT bus PMOS mirror (drawn M3, M4 diode, M5)",
+     "devices": [
+      "M3",
+      "M4",
+      "M5"
+     ]
+    },
+    {
+     "name": "bipolar core: Q1/Q2 with R1 (V_PTAT) and R3 on the base node",
+     "devices": [
+      "Q0",
+      "Q1",
+      "R1",
+      "R0"
+     ]
+    },
+    {
+     "name": "feedback NMOS M6 driving the I_VBE bus",
+     "devices": [
+      "M6"
+     ]
+    },
+    {
+     "name": "outputs: R2 (V_out1, PTAT) and R4 (V_out2, VBE)",
+     "devices": [
+      "R2",
+      "R3"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M3",
+     "M4"
+    ],
+    [
+     "Q0",
+     "Q1"
+    ],
+    [
+     "M0",
+     "M1"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: Bias/reference generator: V_DD rail on top with two thick horizontal mirror buses (I_VBE at y~143, I_PTAT at y~253); the bipolar core Q1/Q2 with base resistor R3 and emitter resistor R1 sits in the lower middle above the ground rail; the two output currents flow down the right-hand columns into R2 (V_out1) and R4 (V_out2), whose output terminals face right."
+  },
+  "grid": "row\\col    0       1       2       3       4       5       6       7       8    \n0        >M0(p)  <M1(p)    .       .       .       .       .     <M2(p)    .    \n1          .       .     >M3(p)    .     <M4(p)  <M5(p)    .       .       .    \n2        >M6(n)    .       .       .       .       .       .       .       .    \n3          .       .     >Q0(Q)    .     <Q1(Q)    .       .       .     R3(R)  \n4          .       .       .     R0(R)   R1(R)     .     R2(R)     .       .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 1,
+   "pmos": 6,
+   "bjt": 2,
+   "res": 4,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 1,
+   "diff": 0,
+   "mirror": 2,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "i2n_031",
+  "family_id": "fam01013",
+  "category": "amplifier",
+  "complexity": "medium",
+  "n_devices": 12,
+  "circuit": "i2n_031",
+  "netlist": ".subckt i2n_031 Vin2 Vin1 Vout vdd!\nM1 net5 Vin2 net1 net1 pmos\nM2 net6 Vin1 net1 net1 pmos\nM3 Vout net2 vdd! vdd! pmos\nM4 net2 net2 vdd! vdd! pmos\nM5 net1 net2 vdd! vdd! pmos\nM6 Vout net5 0 0 nmos\nM7 net5 net6 0 0 nmos\nM8 net6 net6 0 0 nmos\nM9 net4 net4 0 0 nmos\nC1 Vout 0 cap\nC2 Vout net5 cap\nR1 net2 net4 res\n.ends i2n_031\n.end",
+  "plan": {
+   "devices": {
+    "C1": {
+     "col": 8,
+     "row": 1,
+     "orient": "h"
+    },
+    "C2": {
+     "col": 7,
+     "row": 1,
+     "orient": "v"
+    },
+    "M1": {
+     "col": 6,
+     "row": 1,
+     "gate": "right",
+     "up": "net1"
+    },
+    "M2": {
+     "col": 2,
+     "row": 1,
+     "gate": "left",
+     "up": "net1"
+    },
+    "M3": {
+     "col": 7,
+     "row": 0,
+     "gate": "left",
+     "up": "vdd!"
+    },
+    "M4": {
+     "col": 1,
+     "row": 0,
+     "gate": "right",
+     "up": "vdd!"
+    },
+    "M5": {
+     "col": 4,
+     "row": 0,
+     "gate": "left",
+     "up": "vdd!"
+    },
+    "M6": {
+     "col": 7,
+     "row": 2,
+     "gate": "left",
+     "up": "Vout"
+    },
+    "M7": {
+     "col": 5,
+     "row": 3,
+     "gate": "left",
+     "up": "net5"
+    },
+    "M8": {
+     "col": 3,
+     "row": 3,
+     "gate": "right",
+     "up": "net6"
+    },
+    "M9": {
+     "col": 1,
+     "row": 3,
+     "gate": "right",
+     "up": "net4"
+    },
+    "R1": {
+     "col": 0,
+     "row": 1,
+     "orient": "v"
+    }
+   },
+   "labels": [],
+   "ports": {
+    "Vin1": "left",
+    "Vin2": "right",
+    "Vout": "right"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "Bias Current Reference Circuit",
+     "devices": [
+      "M4",
+      "R1",
+      "M9"
+     ]
+    },
+    {
+     "name": "input stage: MP21 tail, MP22/MP23 pair, MN25/MN26 mirror loa",
+     "devices": [
+      "M5",
+      "M2",
+      "M1",
+      "M8",
+      "M7"
+     ]
+    },
+    {
+     "name": "output stage: MP24, MN27, Cc, CL (right)",
+     "devices": [
+      "M3",
+      "M6",
+      "C2",
+      "C1"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M2",
+     "M1"
+    ],
+    [
+     "M8",
+     "M7"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: VDD rail on top, ground rail at the bottom; Vin1-/Vin2+ enter the centre PMOS pair from the left and right, the first-stage output (MP23/MN26 drain) runs right along y~260 to the MN27 gate, and Vout leaves at the right edge from the MP24/MN27 column through CL; the boxed bias reference sits at the far left."
+  },
+  "grid": "row\\col    0       1       2       3       4       5       6       7       8    \n0          .     >M4(p)    .       .     <M5(p)    .       .     <M3(p)    .    \n1        R1(R)     .     <M2(p)    .       .       .     >M1(p)  C2(C)   ~C1(C) \n2          .       .       .       .       .       .       .     <M6(n)    .    \n3          .     >M9(n)    .     >M8(n)    .     <M7(n)    .       .       .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 4,
+   "pmos": 5,
+   "bjt": 0,
+   "res": 1,
+   "cap": 2,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 1,
+   "diff": 1,
+   "mirror": 2,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "i2n_076",
+  "family_id": "fam01044",
+  "category": "amplifier",
+  "complexity": "medium",
+  "n_devices": 9,
+  "circuit": "i2n_076",
+  "netlist": ".subckt i2n_076 VDD vinn vbias VSS vinp\nC1 net17 0 cap\nC2 net17 net14 cap\nM1 net17 net14 VDD VDD pmos\nM2 net14 net9 VDD VDD pmos\nM3 net9 net9 VDD VDD pmos\nM4 net9 vinn net8 net8 nmos\nM5 net17 vbias VSS VSS nmos\nM6 net8 vbias VSS VSS nmos\nM7 net14 vinp net8 net8 nmos\n.ends i2n_076\n.end",
+  "plan": {
+   "devices": {
+    "C1": {
+     "col": 7,
+     "row": 2,
+     "orient": "h"
+    },
+    "C2": {
+     "col": 5,
+     "row": 1,
+     "orient": "v"
+    },
+    "M1": {
+     "col": 6,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M2": {
+     "col": 3,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M3": {
+     "col": 1,
+     "row": 0,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M4": {
+     "col": 0,
+     "row": 2,
+     "gate": "left",
+     "up": "net9"
+    },
+    "M5": {
+     "col": 6,
+     "row": 3,
+     "gate": "left",
+     "up": "net17"
+    },
+    "M6": {
+     "col": 2,
+     "row": 3,
+     "gate": "left",
+     "up": "net8"
+    },
+    "M7": {
+     "col": 4,
+     "row": 2,
+     "gate": "right",
+     "up": "net14"
+    }
+   },
+   "labels": [],
+   "ports": {
+    "vinn": "left",
+    "vinp": "left",
+    "vbias": "left"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "First stage (differential pair with mirror load)",
+     "devices": [
+      "M4",
+      "M7",
+      "M3",
+      "M2",
+      "M6"
+     ]
+    },
+    {
+     "name": "Second stage",
+     "devices": [
+      "M1",
+      "M5",
+      "C2",
+      "C1"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M3",
+     "M2"
+    ],
+    [
+     "M4",
+     "M7"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: inputs left: Vin '-' and '+' terminals and Vbias '+' all enter from the left edge, outputs right: Vout terminal at the right edge (y~204), flow left to right: first stage on the left half, second stage column x~594 on the right; VDD on top, Vss at the bottom. Textbook two-stage Miller op-amp. The first stage is symmetric about x~232 (tail drop on the axis); the second stage is a single column on the right."
+  },
+  "grid": "row\\col    0       1       2       3       4       5       6       7    \n0          .     >M3(p)    .     <M2(p)    .       .     <M1(p)    .    \n1          .       .       .       .       .     C2(C)     .       .    \n2        <M4(n)    .       .       .     >M7(n)    .       .     ~C1(C) \n3          .       .     <M6(n)    .       .       .     <M5(n)    .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [
+   "port side for non-port 'net17' ignored"
+  ],
+  "signature": {
+   "nmos": 4,
+   "pmos": 3,
+   "bjt": 0,
+   "res": 0,
+   "cap": 2,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 1,
+   "diff": 1,
+   "mirror": 1,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_941",
+  "family_id": "fam00565",
+  "category": "amplifier",
+  "complexity": "medium",
+  "n_devices": 10,
+  "circuit": "ag_941",
+  "netlist": ".subckt ag_941 VDD VSS IOUT1\nR1 VDD net48 resistor\nR0 net56 VSS resistor\nM6 net54 net54 net57 VSS nmos4\nM4 VDD net48 net54 VSS nmos4\nM3 net51 net54 net56 VSS nmos4\nM7 net48 net48 VSS VSS nmos4\nM2 IOUT1 net51 VDD VDD pmos4\nM1 net51 net51 VDD VDD pmos4\nM0 net54 net51 VDD VDD pmos4\nQ0 VSS VSS net57 0 pnp\n.ends ag_941\n.end",
+  "plan": {
+   "devices": {
+    "M0": {
+     "col": 3,
+     "row": 0,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M1": {
+     "col": 4,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M2": {
+     "col": 6,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M3": {
+     "col": 4,
+     "row": 2,
+     "gate": "left",
+     "up": "net51"
+    },
+    "M4": {
+     "col": 2,
+     "row": 1,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M6": {
+     "col": 3,
+     "row": 2,
+     "gate": "right",
+     "up": "net54"
+    },
+    "M7": {
+     "col": 1,
+     "row": 3,
+     "gate": "right",
+     "up": "net48"
+    },
+    "Q0": {
+     "col": 3,
+     "row": 3,
+     "gate": "right"
+    },
+    "R0": {
+     "col": 5,
+     "row": 3,
+     "orient": "v"
+    },
+    "R1": {
+     "col": 0,
+     "row": 0,
+     "orient": "v"
+    }
+   },
+   "labels": [],
+   "ports": {
+    "IOUT1": "right"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "Startup",
+     "devices": [
+      "R1",
+      "M4",
+      "M7"
+     ]
+    },
+    {
+     "name": "Core reference (black)",
+     "devices": [
+      "M0",
+      "M1",
+      "M2",
+      "M6",
+      "M3",
+      "Q0",
+      "R0"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M0",
+     "M1"
+    ],
+    [
+     "M6",
+     "M3"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: inputs none (self-biased reference; no signal inputs), outputs right: the output current I5 leaves the far-right PMOS M2 downward on an open lead at x~901, flow top-to-bottom current branches between the VDD rail (top) and the ground rail (bottom); startup at the far left, output mirror at the far right. Textbook bandgap/PTAT current reference: PMOS mirror row on top, NMOS pair facing each other in the middle (M6 diode-connected), PNP and resistor at the bottom; startup grayed in a dashed box on the left."
+  },
+  "grid": "row\\col    0       1       2       3       4       5       6    \n0        R1(R)     .       .     >M0(p)  <M1(p)    .     <M2(p) \n1          .       .     <M4(n)    .       .       .       .    \n2          .       .       .     >M6(n)  <M3(n)    .       .    \n3          .     >M7(n)    .     >Q0(Q)    .     R0(R)     .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 4,
+   "pmos": 3,
+   "bjt": 1,
+   "res": 2,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 0,
+   "mirror": 1,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_303",
+  "family_id": "fam00210",
+  "category": "amplifier",
+  "complexity": "simple",
+  "n_devices": 5,
+  "circuit": "ag_303",
+  "netlist": ".subckt ag_303 VDD VSS VIN1 VOUT1 VB1 IB1 IB2\nM0 IB2 VB1 IB1 VSS nmos4\nM1 net012 VIN1 VSS VSS nmos4\nM4 VOUT1 IB2 net012 VSS nmos4\nR0 VDD VOUT1 resistor\nM3 IB1 net012 VDD VDD pmos4\n.ends ag_303\n.end",
+  "plan": {
+   "devices": {
+    "M0": {
+     "col": 0,
+     "row": 2,
+     "gate": "left",
+     "up": "IB2"
+    },
+    "M1": {
+     "col": 2,
+     "row": 3,
+     "gate": "left",
+     "up": "net012"
+    },
+    "M3": {
+     "col": 1,
+     "row": 2,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M4": {
+     "col": 2,
+     "row": 1,
+     "gate": "left",
+     "up": "VOUT1"
+    },
+    "R0": {
+     "col": 3,
+     "row": 0,
+     "orient": "v"
+    }
+   },
+   "labels": [],
+   "ports": {
+    "VB1": "left",
+    "VOUT1": "right"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "A1",
+     "devices": [
+      "M0",
+      "M3"
+     ]
+    },
+    {
+     "name": "Cascode main branch",
+     "devices": [
+      "M1",
+      "M4",
+      "R0"
+     ]
+    }
+   ],
+   "pairs": [],
+   "spacing": "normal",
+   "notes": "designer's drawing: inputs Vin enters from the left into M1 at the bottom of the right-hand column (terminal x~447); Vb enters from the far left into M4 inside A1, outputs right: Vout at the top of the main column (terminal x~601, y~212), flow bottom-to-top in the main column (M1 -> P -> M2 -> Vout); feedback loop leftwards: P -> A1 (M3 gate) -> G -> M2 gate. Regulated-cascode stage: main column on the right, the A1 booster in a dashed box on the left, VDD tees on top, grounds at the bottom."
+  },
+  "grid": "row\\col    0       1       2       3    \n0          .       .       .     R0(R)  \n1          .       .     <M4(n)    .    \n2        <M0(n)  >M3(p)    .       .    \n3          .       .     <M1(n)    .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 3,
+   "pmos": 1,
+   "bjt": 0,
+   "res": 1,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 0,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_41",
+  "family_id": "fam00290",
+  "category": "amplifier",
+  "complexity": "simple",
+  "n_devices": 4,
+  "circuit": "ag_41",
+  "netlist": ".subckt ag_41 VDD VSS VIN1 VOUT1 VB1 VB2 VB3 IB1\nM1 IB1 VIN1 VDD VDD pmos4\nM4 VOUT1 VB2 net07 VDD pmos4\nM5 net07 VB3 VDD VDD pmos4\nM2 VOUT1 VB1 IB1 VSS nmos4\n.ends ag_41\n.end",
+  "plan": {
+   "devices": {
+    "M1": {
+     "col": 0,
+     "row": 2,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M2": {
+     "col": 2,
+     "row": 3,
+     "gate": "right",
+     "up": "VOUT1"
+    },
+    "M4": {
+     "col": 1,
+     "row": 1,
+     "gate": "left",
+     "up": "net07"
+    },
+    "M5": {
+     "col": 1,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    }
+   },
+   "labels": [],
+   "ports": {
+    "VIN1": "left",
+    "VOUT1": "right",
+    "VB1": "right",
+    "VB2": "left",
+    "VB3": "left"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "Load",
+     "devices": [
+      "M5",
+      "M4"
+     ]
+    },
+    {
+     "name": "folded cascode input path",
+     "devices": [
+      "M1",
+      "M2"
+     ]
+    }
+   ],
+   "pairs": [],
+   "spacing": "normal",
+   "notes": "designer's drawing: Folded-cascode stage: Vin enters at the left into the PMOS input M1 (own VDD bar), its drain current folds at the bottom node (I1 to ground) into the NMOS common-gate M2, and Vout is taken at the right column between M2 and the PMOS cascode load M4/M5 (dashed 'Load' box, VDD at the top); bias inputs Vb3/Vb2 enter from the left of the load and Vb from the right of M2."
+  },
+  "grid": "row\\col    0       1       2    \n0          .     <M5(p)    .    \n1          .     <M4(p)    .    \n2        <M1(p)    .       .    \n3          .       .     >M2(n) \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 1,
+   "pmos": 3,
+   "bjt": 0,
+   "res": 0,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 0,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 1,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_854",
+  "family_id": "fam00530",
+  "category": "amplifier",
+  "complexity": "simple",
+  "n_devices": 7,
+  "circuit": "ag_854",
+  "netlist": ".subckt ag_854 VDD VSS IB1 IB2\nM5 net02 net07 VSS VSS nmos4\nM4 IB1 net07 VSS VSS nmos4\nM3 net05 net02 net07 VSS nmos4\nR0 net07 VSS resistor\nM2 IB2 net05 VDD VDD pmos4\nM1 net02 net05 VDD VDD pmos4\nM0 net05 net05 VDD VDD pmos4\n.ends ag_854\n.end",
+  "plan": {
+   "devices": {
+    "M0": {
+     "col": 1,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M1": {
+     "col": 0,
+     "row": 0,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M2": {
+     "col": 3,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M3": {
+     "col": 1,
+     "row": 1,
+     "gate": "left",
+     "up": "net05"
+    },
+    "M4": {
+     "col": 3,
+     "row": 2,
+     "gate": "left",
+     "up": "IB1"
+    },
+    "M5": {
+     "col": 0,
+     "row": 2,
+     "gate": "right",
+     "up": "net02"
+    },
+    "R0": {
+     "col": 2,
+     "row": 3,
+     "orient": "v"
+    }
+   },
+   "labels": [],
+   "ports": {
+    "IB2": "right",
+    "IB1": "right"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "PMOS mirror T4/T5(diode)/T6",
+     "devices": [
+      "M1",
+      "M0",
+      "M2"
+     ]
+    },
+    {
+     "name": "self-biased NMOS core T1/T2 with degeneration R (V_GS-refere",
+     "devices": [
+      "M5",
+      "M3",
+      "R0"
+     ]
+    },
+    {
+     "name": "NMOS bias output T3",
+     "devices": [
+      "M4"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M1",
+     "M2"
+    ],
+    [
+     "M5",
+     "M4"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: Self-biased V_GS-referenced current source: V_DD rail on top with the PMOS mirror row (T4, T5 diode, T6), the I_IN branch on the left column and the I_OUT branch on the centre column through T2 and the T1-gate/R node, NMOS row (T1, T3) above the ground rail; bias outputs I_BIAS2 (from T6) and I_BIAS1 (into T3) leave as open stubs on the right column."
+  },
+  "grid": "row\\col    0       1       2       3    \n0        >M1(p)  <M0(p)    .     <M2(p) \n1          .     <M3(n)    .       .    \n2        >M5(n)    .       .     <M4(n) \n3          .       .     R0(R)     .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 3,
+   "pmos": 3,
+   "bjt": 0,
+   "res": 1,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 0,
+   "mirror": 1,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_954",
+  "family_id": "fam00157",
+  "category": "amplifier",
+  "complexity": "simple",
+  "n_devices": 8,
+  "circuit": "ag_954",
+  "netlist": ".subckt ag_954 VDD VSS VIN1 VIN2 IOUT1 VB1\nM1 IOUT1 net14 VDD VDD pmos4\nM0 net14 net14 VDD VDD pmos4\nM7 net15 VB1 VSS VSS nmos4\nM6 net9 VB1 VSS VSS nmos4\nM5 net9 VIN2 net15 VSS nmos4\nM4 net9 VIN1 net15 VSS nmos4\nM3 IOUT1 VIN2 net15 VSS nmos4\nM2 net14 VIN1 net9 VSS nmos4\n.ends ag_954\n.end",
+  "plan": {
+   "devices": {
+    "M0": {
+     "col": 1,
+     "row": 0,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M1": {
+     "col": 3,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M2": {
+     "col": 0,
+     "row": 1,
+     "gate": "left",
+     "up": "net14"
+    },
+    "M3": {
+     "col": 4,
+     "row": 1,
+     "gate": "right",
+     "up": "IOUT1"
+    },
+    "M4": {
+     "col": 2,
+     "row": 2
+    },
+    "M5": {
+     "col": 2,
+     "row": 3
+    },
+    "M6": {
+     "col": 0,
+     "row": 4,
+     "gate": "left",
+     "up": "net9"
+    },
+    "M7": {
+     "col": 3,
+     "row": 4,
+     "gate": "left",
+     "up": "net15"
+    }
+   },
+   "labels": [],
+   "ports": {
+    "VIN1": "left",
+    "VIN2": "left",
+    "IOUT1": "right",
+    "VB1": "left"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "PMOS mirror load (book M3/M4)",
+     "devices": [
+      "M0",
+      "M1"
+     ]
+    },
+    {
+     "name": "input pair (book M1/M2) with separate source nodes",
+     "devices": [
+      "M2",
+      "M3"
+     ]
+    },
+    {
+     "name": "triode source-degeneration devices M6/M7 between the two sou",
+     "devices": [
+      "M4",
+      "M5"
+     ]
+    },
+    {
+     "name": "tail current sources 'M5 x 1/2' on VNBias1",
+     "devices": [
+      "M6",
+      "M7"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M0",
+     "M1"
+    ],
+    [
+     "M2",
+     "M3"
+    ],
+    [
+     "M4",
+     "M5"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: Both inputs (+ and -) enter from the left edge; the '-' line runs under the circuit to the right-hand device's gate; the output current iOUT leaves to the right at the PMOS mirror output; VDD on top, two ground symbols at the bottom, the bias VNBias1 enters at the lower left."
+  },
+  "grid": "row\\col    0       1       2       3       4    \n0          .     >M0(p)    .     <M1(p)    .    \n1        <M2(n)    .       .       .     >M3(n) \n2          .       .     M4(n)     .       .    \n3          .       .     M5(n)     .       .    \n4        <M6(n)    .       .     <M7(n)    .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 6,
+   "pmos": 2,
+   "bjt": 0,
+   "res": 0,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 1,
+   "diff": 1,
+   "mirror": 1,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_633",
+  "family_id": "fam00418",
+  "category": "comparator",
+  "complexity": "medium",
+  "n_devices": 14,
+  "circuit": "ag_633",
+  "netlist": ".subckt ag_633 VDD VSS VIN1 VOUT1 VB1 IB1\nM12 VOUT1 net21 VSS VSS nmos4\nM11 net21 IB1 VSS VSS nmos4\nM10 IB1 IB1 VSS VSS nmos4\nM9 net13 IB1 VSS VSS nmos4\nM8 net18 net19 net13 VSS nmos4\nM7 net10 VIN1 net13 VSS nmos4\nM6 VOUT1 net21 VDD VDD pmos4\nM5 net21 net18 VDD VDD pmos4\nM4 net19 net18 VDD VDD pmos4\nM3 net10 net18 VDD VDD pmos4\nM2 net18 net18 VDD VDD pmos4\nM1 net18 net10 VDD VDD pmos4\nM0 net10 net10 VDD VDD pmos4\nR0 net19 VB1 resistor\n.ends ag_633\n.end",
+  "plan": {
+   "devices": {
+    "M0": {
+     "col": 2,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M1": {
+     "col": 3,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M10": {
+     "col": 0,
+     "row": 4,
+     "gate": "right",
+     "up": "IB1"
+    },
+    "M11": {
+     "col": 9,
+     "row": 4,
+     "gate": "left",
+     "up": "net21"
+    },
+    "M12": {
+     "col": 10,
+     "row": 3,
+     "gate": "left",
+     "up": "VOUT1"
+    },
+    "M2": {
+     "col": 6,
+     "row": 0,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M3": {
+     "col": 5,
+     "row": 0,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M4": {
+     "col": 7,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M5": {
+     "col": 9,
+     "row": 1,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M6": {
+     "col": 10,
+     "row": 1,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M7": {
+     "col": 1,
+     "row": 2,
+     "gate": "left",
+     "up": "net10"
+    },
+    "M8": {
+     "col": 7,
+     "row": 2,
+     "gate": "right",
+     "up": "net18"
+    },
+    "M9": {
+     "col": 4,
+     "row": 4,
+     "gate": "left",
+     "up": "net13"
+    },
+    "R0": {
+     "col": 8,
+     "row": 2,
+     "orient": "h"
+    }
+   },
+   "labels": [],
+   "ports": {
+    "VIN1": "left",
+    "VOUT1": "right",
+    "IB1": "left"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "Input differential pair",
+     "devices": [
+      "M7",
+      "M8",
+      "M9"
+     ]
+    },
+    {
+     "name": "PMOS load with positive feedback",
+     "devices": [
+      "M0",
+      "M1",
+      "M3",
+      "M2"
+     ]
+    },
+    {
+     "name": "Hysteresis feedback",
+     "devices": [
+      "M4",
+      "R0"
+     ]
+    },
+    {
+     "name": "Bias mirror",
+     "devices": [
+      "M10",
+      "M11"
+     ]
+    },
+    {
+     "name": "Output stage and inverter",
+     "devices": [
+      "M5",
+      "M6",
+      "M12"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M7",
+     "M8"
+    ],
+    [
+     "M0",
+     "M2"
+    ],
+    [
+     "M1",
+     "M3"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: inputs left: 'In' pin at mid height on the left; 'Ref' pin mid-right after R1, outputs right: 'Out' pin at the right edge, mid height, flow left to right: input pair and PMOS load in the left/centre, then the M8/M13 stage column x~1478 and the inverter column x~1672; Vcc rail on top, separate ground symbols at the bottom. Book comparator with internal hysteresis. The PMOS load row is symmetric about x~699 (input-pair axis) and the cross-coupled pair is drawn with an X of crossing wires; the bias mirror runs along the bottom."
+  },
+  "grid": "row\\col     0        1        2        3        4        5        6        7        8        9        10   \n0           .        .      <M0(p)   <M1(p)     .      >M3(p)   >M2(p)   <M4(p)     .        .        .    \n1           .        .        .        .        .        .        .        .        .      <M5(p)   <M6(p) \n2           .      <M7(n)     .        .        .        .        .      >M8(n)   ~R0(R)     .        .    \n3           .        .        .        .        .        .        .        .        .        .     <M12(n) \n4        >M10(n)     .        .        .      <M9(n)     .        .        .        .     <M11(n)     .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 6,
+   "pmos": 7,
+   "bjt": 0,
+   "res": 1,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 1,
+   "mirror": 3,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_1057",
+  "family_id": "fam00029",
+  "category": "comparator",
+  "complexity": "medium",
+  "n_devices": 16,
+  "circuit": "ag_1057",
+  "netlist": ".subckt ag_1057 VDD VSS VIN1 VIN2 VIN3 VOUT1 VOUT2 VCLK1 VCLK2 VCLK3 VCLK4\nM12 net11 VCLK4 VSS VSS nmos4\nM6 net42 VOUT2 net11 VIN3 nmos4\nM5 net41 VOUT1 net11 VIN3 nmos4\nM4 VOUT1 VIN2 net42 VIN3 nmos4\nM3 VOUT2 VIN1 net41 VIN3 nmos4\nM2 net23 VCLK3 VSS VSS nmos4\nM1 VOUT2 VOUT1 net23 net23 nmos4\nM0 VOUT1 VOUT2 net23 net23 nmos4\nM10 net35 VCLK2 VSS VSS nmos4\nM9 net21 VCLK2 VSS VSS nmos4\nM15 VOUT2 net21 VDD VDD pmos4\nM14 VOUT2 VCLK1 VDD VDD pmos4\nM13 VOUT1 VCLK1 VDD VDD pmos4\nM11 VOUT1 net35 VDD VDD pmos4\nM8 net35 VOUT1 VDD VDD pmos4\nM7 net21 VOUT2 VDD VDD pmos4\n.ends ag_1057\n.end",
+  "plan": {
+   "devices": {
+    "M0": {
+     "col": 5,
+     "row": 3,
+     "gate": "right",
+     "up": "VOUT1"
+    },
+    "M1": {
+     "col": 7,
+     "row": 3,
+     "gate": "left",
+     "up": "VOUT2"
+    },
+    "M10": {
+     "col": 8,
+     "row": 1,
+     "gate": "right",
+     "up": "net35"
+    },
+    "M11": {
+     "col": 3,
+     "row": 2,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M12": {
+     "col": 1,
+     "row": 5,
+     "gate": "right",
+     "up": "net11"
+    },
+    "M13": {
+     "col": 5,
+     "row": 2,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M14": {
+     "col": 7,
+     "row": 2,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M15": {
+     "col": 9,
+     "row": 2,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M2": {
+     "col": 6,
+     "row": 5,
+     "gate": "right",
+     "up": "net23"
+    },
+    "M3": {
+     "col": 2,
+     "row": 3,
+     "gate": "right",
+     "up": "VOUT2"
+    },
+    "M4": {
+     "col": 0,
+     "row": 3,
+     "gate": "left",
+     "up": "VOUT1"
+    },
+    "M5": {
+     "col": 2,
+     "row": 4,
+     "gate": "right",
+     "up": "net41"
+    },
+    "M6": {
+     "col": 0,
+     "row": 4,
+     "gate": "left",
+     "up": "net42"
+    },
+    "M7": {
+     "col": 4,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M8": {
+     "col": 8,
+     "row": 0,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M9": {
+     "col": 4,
+     "row": 1,
+     "gate": "left",
+     "up": "net21"
+    }
+   },
+   "labels": [],
+   "ports": {
+    "VIN2": "left",
+    "VIN1": "right",
+    "VIN3": "left",
+    "VCLK4": "right",
+    "VCLK2": "right",
+    "VCLK1": "right",
+    "VCLK3": "right",
+    "VOUT1": "right",
+    "VOUT2": "right"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "Proposed Latch",
+     "devices": [
+      "M7",
+      "M8",
+      "M9",
+      "M10",
+      "M11",
+      "M13",
+      "M14",
+      "M15",
+      "M0",
+      "M1",
+      "M2"
+     ]
+    },
+    {
+     "name": "Input stage (left, outside the box)",
+     "devices": [
+      "M4",
+      "M3",
+      "M6",
+      "M5",
+      "M12"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M7",
+     "M8"
+    ],
+    [
+     "M9",
+     "M10"
+    ],
+    [
+     "M11",
+     "M15"
+    ],
+    [
+     "M13",
+     "M14"
+    ],
+    [
+     "M0",
+     "M1"
+    ],
+    [
+     "M4",
+     "M3"
+    ],
+    [
+     "M6",
+     "M5"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: inputs left: CINN and PWELL pins on the far left, CINP and CLKA pins to the right of the input stage; clocks CLK-bar, CLK, CLKL enter from the right edge, outputs right: OUT and OUT-bar buses run horizontally across the figure (y~738/778) to pins at the right edge, flow left-to-right: the input stage (lower left) drives the OUT/OUT-bar buses, which feed the latch box on the right; inside the latch V_Co is at the top of each sub-block and V_SS at the bottom. ISSCC Figure 19.4.1 (comparator): the upper-left quarter is a waveform plot, not schematic. The latch is drawn mirror-symmetric about x~908; the input stage is mirror-symmetric about x~330."
+  },
+  "grid": "row\\col     0        1        2        3        4        5        6        7        8        9    \n0           .        .        .        .      <M7(p)     .        .        .      >M8(p)     .    \n1           .        .        .        .      <M9(n)     .        .        .     >M10(n)     .    \n2           .        .        .     <M11(p)     .     >M13(p)     .     <M14(p)     .     >M15(p) \n3         <M4(n)     .      >M3(n)     .        .      >M0(n)     .      <M1(n)     .        .    \n4         <M6(n)     .      >M5(n)     .        .        .        .        .        .        .    \n5           .     >M12(n)     .        .        .        .      >M2(n)     .        .        .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 10,
+   "pmos": 6,
+   "bjt": 0,
+   "res": 0,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 1,
+   "diff": 1,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 2,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_1053",
+  "family_id": "fam00025",
+  "category": "comparator",
+  "complexity": "medium",
+  "n_devices": 13,
+  "circuit": "ag_1053",
+  "netlist": ".subckt ag_1053 VDD VSS VIN1 VIN2 VOUT1 VOUT2 VCLK1 VCLK2\nM7 VOUT2 net13 VDD VDD pmos4\nM6 VOUT2 VCLK1 VDD VDD pmos4\nM5 VOUT1 VCLK1 VDD VDD pmos4\nM4 VOUT1 net39 VDD VDD pmos4\nM1 net39 VOUT1 VDD VDD pmos4\nM0 net13 VOUT2 VDD VDD pmos4\nM12 net22 VCLK1 VSS VSS nmos4\nM11 net27 VIN1 net22 net22 nmos4\nM10 net17 VIN2 net22 net22 nmos4\nM9 VOUT2 VOUT1 net27 net27 nmos4\nM8 VOUT1 VOUT2 net17 net17 nmos4\nM3 net39 VCLK2 VSS VSS nmos4\nM2 net13 VCLK2 VSS VSS nmos4\n.ends ag_1053\n.end",
+  "plan": {
+   "devices": {
+    "M0": {
+     "col": 1,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M1": {
+     "col": 5,
+     "row": 0,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M10": {
+     "col": 1,
+     "row": 4,
+     "gate": "left",
+     "up": "net17"
+    },
+    "M11": {
+     "col": 5,
+     "row": 4,
+     "gate": "right",
+     "up": "net27"
+    },
+    "M12": {
+     "col": 3,
+     "row": 5,
+     "gate": "left",
+     "up": "net22"
+    },
+    "M2": {
+     "col": 1,
+     "row": 1,
+     "gate": "left",
+     "up": "net13"
+    },
+    "M3": {
+     "col": 5,
+     "row": 1,
+     "gate": "right",
+     "up": "net39"
+    },
+    "M4": {
+     "col": 0,
+     "row": 2,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M5": {
+     "col": 2,
+     "row": 2,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M6": {
+     "col": 4,
+     "row": 2,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M7": {
+     "col": 6,
+     "row": 2,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M8": {
+     "col": 2,
+     "row": 3,
+     "gate": "right",
+     "up": "VOUT1"
+    },
+    "M9": {
+     "col": 4,
+     "row": 3,
+     "gate": "left",
+     "up": "VOUT2"
+    }
+   },
+   "labels": [],
+   "ports": {
+    "VIN2": "left",
+    "VIN1": "right",
+    "VOUT1": "right",
+    "VOUT2": "right",
+    "VCLK1": "left",
+    "VCLK2": "left"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "FB generator (upper block with its own VCo/VSS)",
+     "devices": [
+      "M0",
+      "M1",
+      "M2",
+      "M3"
+     ]
+    },
+    {
+     "name": "modified latch PMOS row",
+     "devices": [
+      "M4",
+      "M5",
+      "M6",
+      "M7"
+     ]
+    },
+    {
+     "name": "NMOS cross-coupled latch",
+     "devices": [
+      "M8",
+      "M9"
+     ]
+    },
+    {
+     "name": "input pair",
+     "devices": [
+      "M10",
+      "M11"
+     ]
+    },
+    {
+     "name": "clocked tail",
+     "devices": [
+      "M12"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M0",
+     "M1"
+    ],
+    [
+     "M2",
+     "M3"
+    ],
+    [
+     "M4",
+     "M7"
+    ],
+    [
+     "M5",
+     "M6"
+    ],
+    [
+     "M8",
+     "M9"
+    ],
+    [
+     "M10",
+     "M11"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: Clocked comparator drawn as two blocks on one vertical axis x~545: inputs CINN/CINP enter left/right at the input pair near the bottom, the clocked tail N6 sits below with CLK from the lower-left, the latch (N0/N1 and P0-P3) is above, outputs OUT/OUT-bar leave as two horizontal lines to pins at the right edge, and the FB generator (P4/P5, N4/N5) is a separate block at the top fed back from the out"
+  },
+  "grid": "row\\col     0        1        2        3        4        5        6    \n0           .      <M0(p)     .        .        .      >M1(p)     .    \n1           .      <M2(n)     .        .        .      >M3(n)     .    \n2         <M4(p)     .      >M5(p)     .      <M6(p)     .      >M7(p) \n3           .        .      >M8(n)     .      <M9(n)     .        .    \n4           .     <M10(n)     .        .        .     >M11(n)     .    \n5           .        .        .     <M12(n)     .        .        .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 7,
+   "pmos": 6,
+   "bjt": 0,
+   "res": 0,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 2,
+   "diff": 1,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "i2n_038",
+  "family_id": "fam01018",
+  "category": "comparator",
+  "complexity": "medium",
+  "n_devices": 13,
+  "circuit": "i2n_038",
+  "netlist": ".subckt i2n_038 latch2 vdd! vout_p vout_m latch1 latch3 vinn vinp vrefn vrefp\nM1 net2 latch2 vdd! vdd! pmos\nM2 vout_p latch2 vdd! vdd! pmos\nM3 vout_p vout_m vdd! vdd! pmos\nM4 vout_m vout_p vdd! vdd! pmos\nM5 vout_m latch1 vdd! vdd! pmos\nM6 net1 latch1 vdd! vdd! pmos\nM7 net4 latch3 0 0 nmos\nM8 net2 vinn net4 net4 nmos\nM9 net1 vinp net4 net4 nmos\nM10 net1 vrefn net4 net4 nmos\nM11 net2 vrefp net4 net4 nmos\nM12 vout_p vout_m net2 net2 nmos\nM13 vout_m vout_p net1 net1 nmos\n.ends i2n_038\n.end",
+  "plan": {
+   "devices": {
+    "M1": {
+     "col": 6,
+     "row": 0,
+     "gate": "right",
+     "up": "vdd!"
+    },
+    "M10": {
+     "col": 2,
+     "row": 2,
+     "gate": "right",
+     "up": "net1"
+    },
+    "M11": {
+     "col": 4,
+     "row": 2,
+     "gate": "left",
+     "up": "net2"
+    },
+    "M12": {
+     "col": 4,
+     "row": 1,
+     "gate": "left",
+     "up": "vout_p"
+    },
+    "M13": {
+     "col": 2,
+     "row": 1,
+     "gate": "right",
+     "up": "vout_m"
+    },
+    "M2": {
+     "col": 5,
+     "row": 0,
+     "gate": "right",
+     "up": "vdd!"
+    },
+    "M3": {
+     "col": 4,
+     "row": 0,
+     "gate": "left",
+     "up": "vdd!"
+    },
+    "M4": {
+     "col": 2,
+     "row": 0,
+     "gate": "right",
+     "up": "vdd!"
+    },
+    "M5": {
+     "col": 1,
+     "row": 0,
+     "gate": "left",
+     "up": "vdd!"
+    },
+    "M6": {
+     "col": 0,
+     "row": 0,
+     "gate": "left",
+     "up": "vdd!"
+    },
+    "M7": {
+     "col": 3,
+     "row": 3,
+     "gate": "left",
+     "up": "net4"
+    },
+    "M8": {
+     "col": 5,
+     "row": 2,
+     "gate": "right",
+     "up": "net2"
+    },
+    "M9": {
+     "col": 1,
+     "row": 2,
+     "gate": "left",
+     "up": "net1"
+    }
+   },
+   "labels": [],
+   "ports": {
+    "latch1": "left",
+    "latch2": "right",
+    "vout_m": "left",
+    "vout_p": "right",
+    "vinp": "left",
+    "vinn": "right"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "reset switches",
+     "devices": [
+      "M6",
+      "M5",
+      "M2",
+      "M1"
+     ]
+    },
+    {
+     "name": "cross-coupled latch",
+     "devices": [
+      "M4",
+      "M13",
+      "M3",
+      "M12"
+     ]
+    },
+    {
+     "name": "input and reference pairs",
+     "devices": [
+      "M9",
+      "M10",
+      "M11",
+      "M8"
+     ]
+    },
+    {
+     "name": "tail",
+     "devices": [
+      "M7"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M6",
+     "M1"
+    ],
+    [
+     "M5",
+     "M2"
+    ],
+    [
+     "M4",
+     "M3"
+    ],
+    [
+     "M13",
+     "M12"
+    ],
+    [
+     "M9",
+     "M8"
+    ],
+    [
+     "M10",
+     "M11"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: inputs left and right at the bottom row: Vinp at the left edge, Vinn at the right edge (y~245); the references Vrefn/Vrefp point inward in the middle, outputs left and right: Vout- left edge, Vout+ right edge at y~122 between the PMOS row and the NMOS latch row, flow bottom-to-top: tail (bottom) -> input/reference pairs -> cross-coupled NMOS -> PMOS row (top); mirror-symmetric about x~281; Vdd top, ground bottom. Dynamic latched comparator with reference subtraction; the three 'latch' pins share one drawn name."
+  },
+  "grid": "row\\col     0        1        2        3        4        5        6    \n0         <M6(p)   <M5(p)   >M4(p)     .      <M3(p)   >M2(p)   >M1(p) \n1           .        .     >M13(n)     .     <M12(n)     .        .    \n2           .      <M9(n)  >M10(n)     .     <M11(n)   >M8(n)     .    \n3           .        .        .      <M7(n)     .        .        .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 7,
+   "pmos": 6,
+   "bjt": 0,
+   "res": 0,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 3,
+   "diff": 2,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "i2n_118",
+  "family_id": "fam01086",
+  "category": "comparator",
+  "complexity": "medium",
+  "n_devices": 12,
+  "circuit": "i2n_118",
+  "netlist": ".subckt i2n_118 CLK_2 VDD1 VOUT1 VOUT2 CLK_3_ VDD2 CLK_1 VIN1 VIN2\nM1 net2 CLK_2 VDD1 VDD1 pmos\nM2 net3 CLK_2 VDD1 VDD1 pmos\nM3 VOUT1 VOUT2 net1 net1 pmos\nM4 VOUT2 VOUT1 net1 net1 pmos\nM5 net1 CLK_3_ VDD2 VDD2 pmos\nM6 net4 CLK_1 0 0 nmos\nM7 net2 VIN1 net4 net4 nmos\nM8 net3 VIN2 net4 net4 nmos\nM9 VOUT1 net2 0 0 nmos\nM10 VOUT2 net3 0 0 nmos\nM11 VOUT1 VOUT2 0 0 nmos\nM12 VOUT2 VOUT1 0 0 nmos\n.ends i2n_118\n.end",
+  "plan": {
+   "devices": {
+    "M1": {
+     "col": 1,
+     "row": 3,
+     "gate": "left",
+     "up": "VDD1"
+    },
+    "M10": {
+     "col": 6,
+     "row": 2,
+     "gate": "right",
+     "up": "VOUT2"
+    },
+    "M11": {
+     "col": 2,
+     "row": 2,
+     "gate": "right",
+     "up": "VOUT1"
+    },
+    "M12": {
+     "col": 4,
+     "row": 2,
+     "gate": "left",
+     "up": "VOUT2"
+    },
+    "M2": {
+     "col": 4,
+     "row": 3,
+     "gate": "left",
+     "up": "VDD1"
+    },
+    "M3": {
+     "col": 2,
+     "row": 1,
+     "gate": "right",
+     "up": "net1"
+    },
+    "M4": {
+     "col": 4,
+     "row": 1,
+     "gate": "left",
+     "up": "net1"
+    },
+    "M5": {
+     "col": 3,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD2"
+    },
+    "M6": {
+     "col": 3,
+     "row": 5,
+     "gate": "left",
+     "up": "net4"
+    },
+    "M7": {
+     "col": 1,
+     "row": 4,
+     "gate": "left",
+     "up": "net2"
+    },
+    "M8": {
+     "col": 5,
+     "row": 4,
+     "gate": "right",
+     "up": "net3"
+    },
+    "M9": {
+     "col": 0,
+     "row": 2,
+     "gate": "left",
+     "up": "VOUT1"
+    }
+   },
+   "labels": [],
+   "ports": {
+    "CLK_3_": "left",
+    "VOUT1": "left",
+    "VOUT2": "right",
+    "CLK_2": "left",
+    "VIN1": "left",
+    "VIN2": "right",
+    "CLK_1": "left"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "latch stage (upper cluster)",
+     "devices": [
+      "M5",
+      "M3",
+      "M4",
+      "M11",
+      "M12",
+      "M9",
+      "M10"
+     ]
+    },
+    {
+     "name": "preamplifier (lower cluster)",
+     "devices": [
+      "M1",
+      "M2",
+      "M7",
+      "M8",
+      "M6"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M3",
+     "M4"
+    ],
+    [
+     "M11",
+     "M12"
+    ],
+    [
+     "M9",
+     "M10"
+    ],
+    [
+     "M7",
+     "M8"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: inputs left and right: V_in1 enters from the left and V_in2 from the right at the input-pair row near the bottom, outputs left and right: V_out1 exits left (y~740) and V_out2 right (y~662) in the upper latch, flow bottom-to-top: preamp (lower half) feeds the latch (upper half) through two long loop wires along the left and right edges; each stage has its own VDD at its top and ground at its bottom. Two stacked stages. Lower: clocked PMOS loads, NMOS input pair, tail switch. Upper: PMOS head switch, cross-coupled inverter latch with output pull-downs M10/M11 at the outer columns."
+  },
+  "grid": "row\\col     0        1        2        3        4        5        6    \n0           .        .        .      <M5(p)     .        .        .    \n1           .        .      >M3(p)     .      <M4(p)     .        .    \n2         <M9(n)     .     >M11(n)     .     <M12(n)     .     >M10(n) \n3           .      <M1(p)     .        .      <M2(p)     .        .    \n4           .      <M7(n)     .        .        .      >M8(n)     .    \n5           .        .        .      <M6(n)     .        .        .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 7,
+   "pmos": 5,
+   "bjt": 0,
+   "res": 0,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 4,
+   "clk": 3,
+   "dports": 2,
+   "diff": 1,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_1070",
+  "family_id": "fam00040",
+  "category": "comparator",
+  "complexity": "medium",
+  "n_devices": 17,
+  "circuit": "ag_1070",
+  "netlist": ".subckt ag_1070 VDD VSS VIN1 VIN2 VOUT1 VOUT2 VCLK1 VCLK2 VCLK3 VCLK4\nM12 net16 VCLK1 VDD VDD pmos4\nM6 net26 VCLK1 VDD VDD pmos4\nM5 VOUT1 VCLK1 VDD VDD pmos4\nM4 VOUT1 VOUT2 VDD VDD pmos4\nM3 VOUT2 VOUT1 VDD VDD pmos4\nM1 VOUT2 VCLK1 VDD VDD pmos4\nM0 net11 VCLK1 VDD VDD pmos4\nM14 VIN1 VCLK4 VIN2 VSS nmos4\nM13 net16 VCLK1 VSS VSS nmos4\nM11 net26 VCLK3 net16 VSS nmos4\nM10 net26 VIN2 net16 VSS nmos4\nM9 net11 VCLK2 net16 VSS nmos4\nM8 net11 VIN1 net16 VSS nmos4\nM7 VOUT1 VOUT2 net26 VSS nmos4\nM2 VOUT2 VOUT1 net11 VSS nmos4\nC1 VCLK3 VSS capacitor\nC0 VCLK2 VSS capacitor\n.ends ag_1070\n.end",
+  "plan": {
+   "devices": {
+    "C0": {
+     "col": 0,
+     "row": 3,
+     "orient": "h"
+    },
+    "C1": {
+     "col": 10,
+     "row": 3,
+     "orient": "h"
+    },
+    "M0": {
+     "col": 1,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M1": {
+     "col": 2,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M10": {
+     "col": 7,
+     "row": 2,
+     "gate": "right",
+     "up": "net26"
+    },
+    "M11": {
+     "col": 9,
+     "row": 2,
+     "gate": "right",
+     "up": "net26"
+    },
+    "M12": {
+     "col": 5,
+     "row": 2,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M13": {
+     "col": 5,
+     "row": 3,
+     "gate": "left",
+     "up": "net16"
+    },
+    "M14": {
+     "col": 5,
+     "row": 4
+    },
+    "M2": {
+     "col": 4,
+     "row": 1,
+     "gate": "right",
+     "up": "VOUT2"
+    },
+    "M3": {
+     "col": 4,
+     "row": 0,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M4": {
+     "col": 6,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M5": {
+     "col": 8,
+     "row": 0,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M6": {
+     "col": 9,
+     "row": 0,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M7": {
+     "col": 6,
+     "row": 1,
+     "gate": "left",
+     "up": "VOUT1"
+    },
+    "M8": {
+     "col": 3,
+     "row": 2,
+     "gate": "left",
+     "up": "net11"
+    },
+    "M9": {
+     "col": 1,
+     "row": 2,
+     "gate": "left",
+     "up": "net11"
+    }
+   },
+   "labels": [],
+   "ports": {
+    "VOUT2": "left",
+    "VOUT1": "right",
+    "VCLK1": "right",
+    "VCLK2": "left",
+    "VCLK3": "right"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "shared by all comparators",
+     "devices": [
+      "M14"
+     ]
+    },
+    {
+     "name": "cross-coupled latch (P1p/P1m, N1p/N1m)",
+     "devices": [
+      "M3",
+      "M4",
+      "M2",
+      "M7"
+     ]
+    },
+    {
+     "name": "clocked reset PMOS (P2p/P2m on the outputs, P3p/P3m on the i",
+     "devices": [
+      "M1",
+      "M5",
+      "M0",
+      "M6"
+     ]
+    },
+    {
+     "name": "input pair Nip/Nim",
+     "devices": [
+      "M8",
+      "M10"
+     ]
+    },
+    {
+     "name": "offset-calibration devices Ncp/Ncm with Ccal,p/Ccal,n (left/",
+     "devices": [
+      "M9",
+      "M11",
+      "C0",
+      "C1"
+     ]
+    },
+    {
+     "name": "clocked tail P4/Nt (centre)",
+     "devices": [
+      "M12",
+      "M13"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M0",
+     "M6"
+    ],
+    [
+     "M1",
+     "M5"
+    ],
+    [
+     "M3",
+     "M4"
+    ],
+    [
+     "M2",
+     "M7"
+    ],
+    [
+     "M9",
+     "M11"
+    ],
+    [
+     "M8",
+     "M10"
+    ],
+    [
+     "C0",
+     "C1"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: Inputs Vip/Vim enter at the bottom (left and right of the shared Ns box) and rise to the input pair; the latch sits at the top centre under the VDD rail and the outputs out-bar/out leave through buffers at the left and right edges at y~184; the calibration devices and their charge pumps sit at the outer left/right, the clocked tail in the centre; mirror-symmetric about x~584."
+  },
+  "grid": "row\\col     0        1        2        3        4        5        6        7        8        9        10   \n0           .      <M0(p)   <M1(p)     .      >M3(p)     .      <M4(p)     .      >M5(p)   >M6(p)     .    \n1           .        .        .        .      >M2(n)     .      <M7(n)     .        .        .        .    \n2           .      <M9(n)     .      <M8(n)     .     <M12(p)     .     >M10(n)     .     >M11(n)     .    \n3         ~C0(C)     .        .        .        .     <M13(n)     .        .        .        .      ~C1(C) \n4           .        .        .        .        .      M14(n)     .        .        .        .        .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 8,
+   "pmos": 7,
+   "bjt": 0,
+   "res": 0,
+   "cap": 2,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 2,
+   "diff": 2,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_1143",
+  "family_id": "fam00098",
+  "category": "oscillator",
+  "complexity": "complex",
+  "n_devices": 26,
+  "circuit": "ag_1143",
+  "netlist": ".subckt ag_1143 VDD VSS VB1 IB1\nM1 IB1 IB1 VDD VDD pmos4\nM0 net18 IB1 VDD VDD pmos4\nL3 VDD net27 inductor\nL2 VDD net9 inductor\nL1 net18 net35 inductor\nL0 net18 net12 inductor\nM7 net27 VDD net40 VSS nmos4\nM6 net40 net35 VSS VSS nmos4\nM5 net9 VDD net41 VSS nmos4\nM4 net41 net12 VSS VSS nmos4\nM3 net35 net12 VSS VSS nmos4\nM2 net12 net35 VSS VSS nmos4\nC9 net29 VSS capacitor\nC8 net29 net27 capacitor\nC7 net30 VSS capacitor\nC6 net30 net9 capacitor\nC5 VDD net27 capacitor\nC4 VDD net9 capacitor\nC3 net35 VB1 capacitor\nC2 net12 VB1 capacitor\nC1 net35 VSS capacitor\nC0 net12 VSS capacitor\nR3 net29 VSS resistor\nR2 VDD net29 resistor\nR1 net30 VSS resistor\nR0 VDD net30 resistor\n.ends ag_1143\n.end",
+  "plan": {
+   "devices": {
+    "C0": {
+     "col": 6,
+     "row": 5,
+     "orient": "h"
+    },
+    "C1": {
+     "col": 11,
+     "row": 5,
+     "orient": "h"
+    },
+    "C2": {
+     "col": 5,
+     "row": 5,
+     "orient": "v"
+    },
+    "C3": {
+     "col": 12,
+     "row": 5,
+     "orient": "v"
+    },
+    "C4": {
+     "col": 4,
+     "row": 1,
+     "orient": "h"
+    },
+    "C5": {
+     "col": 13,
+     "row": 1,
+     "orient": "h"
+    },
+    "C6": {
+     "col": 2,
+     "row": 3,
+     "orient": "v"
+    },
+    "C7": {
+     "col": 0,
+     "row": 5,
+     "orient": "h"
+    },
+    "C8": {
+     "col": 15,
+     "row": 3,
+     "orient": "v"
+    },
+    "C9": {
+     "col": 17,
+     "row": 5,
+     "orient": "h"
+    },
+    "L0": {
+     "col": 7,
+     "row": 2,
+     "orient": "v"
+    },
+    "L1": {
+     "col": 10,
+     "row": 2,
+     "orient": "v"
+    },
+    "L2": {
+     "col": 3,
+     "row": 1,
+     "orient": "v"
+    },
+    "L3": {
+     "col": 14,
+     "row": 1,
+     "orient": "v"
+    },
+    "M0": {
+     "col": 8,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M1": {
+     "col": 6,
+     "row": 0,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M2": {
+     "col": 8,
+     "row": 5,
+     "gate": "right",
+     "up": "net12"
+    },
+    "M3": {
+     "col": 9,
+     "row": 5,
+     "gate": "left",
+     "up": "net35"
+    },
+    "M4": {
+     "col": 4,
+     "row": 5,
+     "gate": "right",
+     "up": "net41"
+    },
+    "M5": {
+     "col": 4,
+     "row": 4,
+     "gate": "right",
+     "up": "net9"
+    },
+    "M6": {
+     "col": 13,
+     "row": 5,
+     "gate": "left",
+     "up": "net40"
+    },
+    "M7": {
+     "col": 13,
+     "row": 4,
+     "gate": "left",
+     "up": "net27"
+    },
+    "R0": {
+     "col": 1,
+     "row": 1,
+     "orient": "v"
+    },
+    "R1": {
+     "col": 1,
+     "row": 5,
+     "orient": "v"
+    },
+    "R2": {
+     "col": 16,
+     "row": 1,
+     "orient": "v"
+    },
+    "R3": {
+     "col": 16,
+     "row": 5,
+     "orient": "v"
+    }
+   },
+   "labels": [],
+   "ports": {},
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "bias current mirror",
+     "devices": [
+      "M1",
+      "M0"
+     ]
+    },
+    {
+     "name": "VCO core",
+     "devices": [
+      "L0",
+      "L1",
+      "M2",
+      "M3",
+      "C0",
+      "C1",
+      "C2",
+      "C3"
+     ]
+    },
+    {
+     "name": "left tuned output buffer",
+     "devices": [
+      "M4",
+      "M5",
+      "L2",
+      "C4",
+      "C6",
+      "R0",
+      "R1",
+      "C7"
+     ]
+    },
+    {
+     "name": "right tuned output buffer",
+     "devices": [
+      "M6",
+      "M7",
+      "L3",
+      "C5",
+      "C8",
+      "R2",
+      "R3",
+      "C9"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M2",
+     "M3"
+    ],
+    [
+     "L0",
+     "L1"
+    ],
+    [
+     "C0",
+     "C1"
+    ],
+    [
+     "C2",
+     "C3"
+    ],
+    [
+     "M5",
+     "M7"
+    ],
+    [
+     "M4",
+     "M6"
+    ],
+    [
+     "L2",
+     "L3"
+    ],
+    [
+     "C4",
+     "C5"
+    ],
+    [
+     "C6",
+     "C8"
+    ],
+    [
+     "R0",
+     "R2"
+    ],
+    [
+     "R1",
+     "R3"
+    ],
+    [
+     "C7",
+     "C9"
+    ],
+    [
+     "M1",
+     "M0"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: inputs none (oscillator); V_tune enters at the bottom centre, I_bias at the top centre, outputs left and right: each buffer's output node drives a C_load at the far left/right edge, flow centre-outward: the VCO core in the middle drives the two buffers on either side; VDD rail on top, ground rail at the bottom. Mirror-symmetric about x~574: bias mirror and centre-tapped core inductors in the middle, tank caps/varactors under them, cascode buffers with LC loads, coupling caps, resistor dividers and C_load toward the edges."
+  },
+  "grid": "row\\col    0       1       2       3       4       5       6       7       8       9       10      11      12      13      14      15      16      17   \n0          .       .       .       .       .       .     >M1(p)    .     <M0(p)    .       .       .       .       .       .       .       .       .    \n1          .     R0(R)     .     L2(L)   ~C4(C)    .       .       .       .       .       .       .       .     ~C5(C)  L3(L)     .     R2(R)     .    \n2          .       .       .       .       .       .       .     L0(L)     .       .     L1(L)     .       .       .       .       .       .       .    \n3          .       .     C6(C)     .       .       .       .       .       .       .       .       .       .       .       .     C8(C)     .       .    \n4          .       .       .       .     >M5(n)    .       .       .       .       .       .       .       .     <M7(n)    .       .       .       .    \n5        ~C7(C)  R1(R)     .       .     >M4(n)  C2(C)   ~C0(C)    .     >M2(n)  <M3(n)    .     ~C1(C)  C3(C)   <M6(n)    .       .     R3(R)   ~C9(C) \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 6,
+   "pmos": 2,
+   "bjt": 0,
+   "res": 4,
+   "cap": 10,
+   "ind": 4,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 0,
+   "mirror": 1,
+   "xc": 0,
+   "cascode": 2,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_1167",
+  "family_id": "fam00118",
+  "category": "oscillator",
+  "complexity": "complex",
+  "n_devices": 39,
+  "circuit": "ag_1167",
+  "netlist": ".subckt ag_1167 VDD VSS VOUT1 VOUT2 VB1 VB2 VCONT1 VCONT2\nM5 net36 net45 VSS net49 nmos4\nM4 net23 net26 VSS net39 nmos4\nM3 net30 net50 net28 net51 nmos4\nM2 net31 net52 net29 net53 nmos4\nM0 net43 net41 VSS net47 nmos4\nM1 net41 net43 VSS net42 nmos4\nL5 VDD net36 inductor\nL4 VDD net23 inductor\nL3 net45 net43 inductor\nL2 net26 net41 inductor\nL1 VDD net45 inductor\nL0 VDD net26 inductor\nR11 net49 VSS resistor\nR10 net39 VSS resistor\nR9 net47 VSS resistor\nR8 net42 VSS resistor\nR7 net30 VSS resistor\nR6 net28 VSS resistor\nR5 net50 VB2 resistor\nR4 VSS net51 resistor\nR3 net31 VSS resistor\nR2 net29 VSS resistor\nR1 net52 VB1 resistor\nR0 VSS net53 resistor\nC16 VDD VSS capacitor\nC15 VOUT2 net36 capacitor\nC14 VDD VSS capacitor\nC13 VOUT1 net23 capacitor\nC12 net30 net45 capacitor\nC10 net28 net26 capacitor\nC8 VDD VSS capacitor\nC7 net31 net45 capacitor\nC6 net31 net45 capacitor\nC5 net29 net26 capacitor\nC4 net29 net26 capacitor\nC3 VCONT2 VSS capacitor\nC2 VCONT2 net43 capacitor\nC1 VCONT1 VSS capacitor\nC0 VCONT1 net41 capacitor\n.ends ag_1167\n.end",
+  "plan": {
+   "devices": {
+    "C0": {
+     "col": 4,
+     "row": 13,
+     "orient": "v"
+    },
+    "C1": {
+     "col": 4,
+     "row": 15,
+     "orient": "v"
+    },
+    "C10": {
+     "col": 8,
+     "row": 9,
+     "orient": "v"
+    },
+    "C12": {
+     "col": 14,
+     "row": 9,
+     "orient": "v"
+    },
+    "C13": {
+     "col": 0,
+     "row": 8,
+     "orient": "v"
+    },
+    "C14": {
+     "col": 1,
+     "row": 6,
+     "orient": "v"
+    },
+    "C15": {
+     "col": 22,
+     "row": 8,
+     "orient": "v"
+    },
+    "C16": {
+     "col": 21,
+     "row": 6,
+     "orient": "v"
+    },
+    "C2": {
+     "col": 18,
+     "row": 13,
+     "orient": "v"
+    },
+    "C3": {
+     "col": 18,
+     "row": 15,
+     "orient": "v"
+    },
+    "C4": {
+     "col": 8,
+     "row": 2,
+     "orient": "v"
+    },
+    "C5": {
+     "col": 8,
+     "row": 3,
+     "orient": "v"
+    },
+    "C6": {
+     "col": 14,
+     "row": 2,
+     "orient": "v"
+    },
+    "C7": {
+     "col": 14,
+     "row": 3,
+     "orient": "v"
+    },
+    "C8": {
+     "col": 13,
+     "row": 0,
+     "orient": "v"
+    },
+    "L0": {
+     "col": 6,
+     "row": 1,
+     "orient": "v"
+    },
+    "L1": {
+     "col": 16,
+     "row": 1,
+     "orient": "v"
+    },
+    "L2": {
+     "col": 6,
+     "row": 12,
+     "orient": "v"
+    },
+    "L3": {
+     "col": 16,
+     "row": 12,
+     "orient": "v"
+    },
+    "L4": {
+     "col": 3,
+     "row": 7,
+     "orient": "v"
+    },
+    "L5": {
+     "col": 19,
+     "row": 7,
+     "orient": "v"
+    },
+    "M0": {
+     "col": 15,
+     "row": 13,
+     "gate": "left",
+     "up": "net43"
+    },
+    "M1": {
+     "col": 7,
+     "row": 13,
+     "gate": "right",
+     "up": "net41"
+    },
+    "M2": {
+     "col": 11,
+     "row": 4
+    },
+    "M3": {
+     "col": 11,
+     "row": 10
+    },
+    "M4": {
+     "col": 4,
+     "row": 11,
+     "gate": "right",
+     "up": "net23"
+    },
+    "M5": {
+     "col": 18,
+     "row": 11,
+     "gate": "left",
+     "up": "net36"
+    },
+    "R0": {
+     "col": 11,
+     "row": 2,
+     "orient": "v"
+    },
+    "R1": {
+     "col": 11,
+     "row": 5,
+     "orient": "v"
+    },
+    "R10": {
+     "col": 2,
+     "row": 11,
+     "orient": "h"
+    },
+    "R11": {
+     "col": 20,
+     "row": 11,
+     "orient": "h"
+    },
+    "R2": {
+     "col": 9,
+     "row": 5,
+     "orient": "v"
+    },
+    "R3": {
+     "col": 13,
+     "row": 5,
+     "orient": "v"
+    },
+    "R4": {
+     "col": 11,
+     "row": 8,
+     "orient": "v"
+    },
+    "R5": {
+     "col": 11,
+     "row": 11,
+     "orient": "v"
+    },
+    "R6": {
+     "col": 10,
+     "row": 11,
+     "orient": "v"
+    },
+    "R7": {
+     "col": 12,
+     "row": 11,
+     "orient": "v"
+    },
+    "R8": {
+     "col": 5,
+     "row": 14,
+     "orient": "v"
+    },
+    "R9": {
+     "col": 17,
+     "row": 14,
+     "orient": "v"
+    }
+   },
+   "labels": [],
+   "ports": {
+    "VOUT1": "left",
+    "VOUT2": "right",
+    "VCONT1": "left",
+    "VCONT2": "right"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "Resonator",
+     "devices": [
+      "L0",
+      "L1",
+      "M2",
+      "M3",
+      "R0",
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "R7",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C10",
+      "C12"
+     ]
+    },
+    {
+     "name": "For -Gm Boosting LD3",
+     "devices": [
+      "L2",
+      "L3"
+     ]
+    },
+    {
+     "name": "Analog Tuning Varactors",
+     "devices": [
+      "C0",
+      "C1",
+      "C2",
+      "C3"
+     ]
+    },
+    {
+     "name": "Frequency-Tuning -Gm Boosted Structure",
+     "devices": [
+      "M1",
+      "M0",
+      "R8",
+      "R9"
+     ]
+    },
+    {
+     "name": "Output buffer left",
+     "devices": [
+      "M4",
+      "L4",
+      "C13",
+      "C14",
+      "R10"
+     ]
+    },
+    {
+     "name": "Output buffer right",
+     "devices": [
+      "M5",
+      "L5",
+      "C15",
+      "C16",
+      "R11"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M1",
+     "M0"
+    ],
+    [
+     "M4",
+     "M5"
+    ],
+    [
+     "L0",
+     "L1"
+    ],
+    [
+     "L2",
+     "L3"
+    ],
+    [
+     "L4",
+     "L5"
+    ],
+    [
+     "R8",
+     "R9"
+    ],
+    [
+     "R10",
+     "R11"
+    ],
+    [
+     "C13",
+     "C15"
+    ],
+    [
+     "C14",
+     "C16"
+    ],
+    [
+     "C0",
+     "C2"
+    ],
+    [
+     "C1",
+     "C3"
+    ],
+    [
+     "C4",
+     "C6"
+    ],
+    [
+     "C5",
+     "C7"
+    ],
+    [
+     "C10",
+     "C12"
+    ],
+    [
+     "R2",
+     "R3"
+    ],
+    [
+     "R6",
+     "R7"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: inputs control terminals: Vb and Va inside the cap bank (centre), Vctrl at the far left and far right of the bottom varactor boxes, outputs left (Vo-) and right (Vo+) at y~737 through the buffer Cout capacitors, flow VDD at the top centre feeds the two LD1 tank columns (x~427 and x~761) running down through the cap bank to LD3 and the cross-coupled pair at the bottom; the tank nodes drive the buffers sideways to the outputs. Fully mirror-symmetric LC VCO about x~594: resonator on top, -Gm cross-coupled pair with varactors at the bottom, output buffers hanging off the tank columns at the outer sides."
+  },
+  "grid": "row\\col     0        1        2        3        4        5        6        7        8        9        10       11       12       13       14       15       16       17       18       19       20       21       22   \n0           .        .        .        .        .        .        .        .        .        .        .        .        .      C8(C)      .        .        .        .        .        .        .        .        .    \n1           .        .        .        .        .        .      L0(L)      .        .        .        .        .        .        .        .        .      L1(L)      .        .        .        .        .        .    \n2           .        .        .        .        .        .        .        .      C4(C)      .        .      R0(R)      .        .      C6(C)      .        .        .        .        .        .        .        .    \n3           .        .        .        .        .        .        .        .      C5(C)      .        .        .        .        .      C7(C)      .        .        .        .        .        .        .        .    \n4           .        .        .        .        .        .        .        .        .        .        .      M2(n)      .        .        .        .        .        .        .        .        .        .        .    \n5           .        .        .        .        .        .        .        .        .      R2(R)      .      R1(R)      .      R3(R)      .        .        .        .        .        .        .        .        .    \n6           .      C14(C)     .        .        .        .        .        .        .        .        .        .        .        .        .        .        .        .        .        .        .      C16(C)     .    \n7           .        .        .      L4(L)      .        .        .        .        .        .        .        .        .        .        .        .        .        .        .      L5(L)      .        .        .    \n8         C13(C)     .        .        .        .        .        .        .        .        .        .      R4(R)      .        .        .        .        .        .        .        .        .        .      C15(C) \n9           .        .        .        .        .        .        .        .      C10(C)     .        .        .        .        .      C12(C)     .        .        .        .        .        .        .        .    \n10          .        .        .        .        .        .        .        .        .        .        .      M3(n)      .        .        .        .        .        .        .        .        .        .        .    \n11          .        .     ~R10(R)     .      >M4(n)     .        .        .        .        .      R6(R)    R5(R)    R7(R)      .        .        .        .        .      <M5(n)     .     ~R11(R)     .        .    \n12          .        .        .        .        .        .      L2(L)      .        .        .        .        .        .        .        .        .      L3(L)      .        .        .        .        .        .    \n13          .        .        .        .      C0(C)      .        .      >M1(n)     .        .        .        .        .        .        .      <M0(n)     .        .      C2(C)      .        .        .        .    \n14          .        .        .        .        .      R8(R)      .        .        .        .        .        .        .        .        .        .        .      R9(R)      .        .        .        .        .    \n15          .        .        .        .      C1(C)      .        .        .        .        .        .        .        .        .        .        .        .        .      C3(C)      .        .        .        .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 6,
+   "pmos": 0,
+   "bjt": 0,
+   "res": 12,
+   "cap": 15,
+   "ind": 6,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 1,
+   "diff": 0,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_1179",
+  "family_id": "fam00128",
+  "category": "oscillator",
+  "complexity": "medium",
+  "n_devices": 16,
+  "circuit": "ag_1179",
+  "netlist": ".subckt ag_1179 VDD VSS VB1 VCONT1 VCONT2\nM6 net28 net23 VDD VDD pmos4\nM5 net29 net9 VDD VDD pmos4\nM4 VSS VB1 net26 VDD pmos4\nM1 net23 net9 VDD VDD pmos4\nM0 net9 net23 VDD VDD pmos4\nC2 VCONT1 VSS capacitor\nC1 VCONT1 net23 capacitor\nC0 VCONT1 net9 capacitor\nL5 net28 VSS inductor\nL4 net29 VSS inductor\nL3 net27 net26 inductor\nL2 net23 net27 inductor\nL1 net8 net26 inductor\nL0 net9 net8 inductor\nM3 net27 VCONT2 net26 VSS nmos4\nM2 net8 VCONT2 net26 VSS nmos4\n.ends ag_1179\n.end",
+  "plan": {
+   "devices": {
+    "C0": {
+     "col": 4,
+     "row": 1,
+     "orient": "h"
+    },
+    "C1": {
+     "col": 9,
+     "row": 1,
+     "orient": "h"
+    },
+    "C2": {
+     "col": 7,
+     "row": 2,
+     "orient": "h"
+    },
+    "L0": {
+     "col": 2,
+     "row": 2,
+     "orient": "v"
+    },
+    "L1": {
+     "col": 2,
+     "row": 4,
+     "orient": "v"
+    },
+    "L2": {
+     "col": 10,
+     "row": 2,
+     "orient": "v"
+    },
+    "L3": {
+     "col": 10,
+     "row": 4,
+     "orient": "v"
+    },
+    "L4": {
+     "col": 0,
+     "row": 3,
+     "orient": "v"
+    },
+    "L5": {
+     "col": 12,
+     "row": 3,
+     "orient": "v"
+    },
+    "M0": {
+     "col": 3,
+     "row": 0,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M1": {
+     "col": 9,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M2": {
+     "col": 5,
+     "row": 4,
+     "gate": "right",
+     "up": "net8"
+    },
+    "M3": {
+     "col": 8,
+     "row": 4,
+     "gate": "left",
+     "up": "net27"
+    },
+    "M4": {
+     "col": 6,
+     "row": 5,
+     "gate": "left",
+     "up": "net26"
+    },
+    "M5": {
+     "col": 1,
+     "row": 1,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M6": {
+     "col": 11,
+     "row": 1,
+     "gate": "left",
+     "up": "VDD"
+    }
+   },
+   "labels": [],
+   "ports": {},
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "left switched resonator (dotted box)",
+     "devices": [
+      "L0",
+      "L1",
+      "M2"
+     ]
+    },
+    {
+     "name": "right switched resonator (dotted box)",
+     "devices": [
+      "L2",
+      "L3",
+      "M3"
+     ]
+    },
+    {
+     "name": "cross-coupled PMOS pair",
+     "devices": [
+      "M0",
+      "M1"
+     ]
+    },
+    {
+     "name": "varactor tuning",
+     "devices": [
+      "C0",
+      "C1",
+      "C2"
+     ]
+    },
+    {
+     "name": "output buffers",
+     "devices": [
+      "M5",
+      "L4",
+      "M6",
+      "L5"
+     ]
+    },
+    {
+     "name": "tail",
+     "devices": [
+      "M4"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M0",
+     "M1"
+    ],
+    [
+     "M5",
+     "M6"
+    ],
+    [
+     "M2",
+     "M3"
+    ],
+    [
+     "L0",
+     "L2"
+    ],
+    [
+     "L1",
+     "L3"
+    ],
+    [
+     "L4",
+     "L5"
+    ],
+    [
+     "C0",
+     "C1"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: inputs interior: control inputs V_control (varactor line, centre y~245), V_inductor (stub below the switch gate line, centre y~452) and V_bias (left of the tail device, bottom centre), outputs none drawn: the buffer drains net29/net28 (M6/L5, M7/L6) are internal nets without pins, flow top-to-bottom: VDD rail -> cross-coupled PMOS -> varactors -> switched inductors -> tail -> GND; mirror-symmetric about x~484; buffers on the outer left/right loop. Dual-band LC VCO with switched resonators (dotted boxes); the outer loop carries VDD at the top and GND at the bottom to the buffer branches."
+  },
+  "grid": "row\\col    0       1       2       3       4       5       6       7       8       9       10      11      12   \n0          .       .       .     >M0(p)    .       .       .       .       .     <M1(p)    .       .       .    \n1          .     >M5(p)    .       .     ~C0(C)    .       .       .       .     ~C1(C)    .     <M6(p)    .    \n2          .       .     L0(L)     .       .       .       .     ~C2(C)    .       .     L2(L)     .       .    \n3        L4(L)     .       .       .       .       .       .       .       .       .       .       .     L5(L)  \n4          .       .     L1(L)     .       .     >M2(n)    .       .     <M3(n)    .     L3(L)     .       .    \n5          .       .       .       .       .       .     <M4(p)    .       .       .       .       .       .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 2,
+   "pmos": 5,
+   "bjt": 0,
+   "res": 0,
+   "cap": 3,
+   "ind": 6,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 0,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_1170",
+  "family_id": "fam00121",
+  "category": "oscillator",
+  "complexity": "medium",
+  "n_devices": 20,
+  "circuit": "ag_1170",
+  "netlist": ".subckt ag_1170 VDD VSS VOUT1 VOUT2 VOUT3 VOUT4\nM15 VOUT3 VOUT1 VDD VDD pmos4\nM10 VOUT4 VOUT2 VDD VDD pmos4\nM9 VOUT4 VOUT3 VDD VDD pmos4\nM8 VOUT3 VOUT4 VDD VDD pmos4\nM3 VOUT2 VOUT3 VDD VDD pmos4\nM2 VOUT2 VOUT1 VDD VDD pmos4\nM1 VOUT1 VOUT2 VDD VDD pmos4\nM0 VOUT1 VOUT4 VDD VDD pmos4\nL1 VOUT3 VOUT4 inductor\nL0 VOUT1 VOUT2 inductor\nC1 VOUT4 VOUT3 capacitor\nC0 VOUT2 VOUT1 capacitor\nM14 VOUT4 VOUT2 VSS VSS nmos4\nM13 VOUT4 VOUT3 VSS VSS nmos4\nM12 VOUT3 VOUT1 VSS VSS nmos4\nM11 VOUT3 VOUT4 VSS VSS nmos4\nM7 VOUT2 VOUT3 VSS VSS nmos4\nM6 VOUT2 VOUT1 VSS VSS nmos4\nM5 VOUT1 VOUT4 VSS VSS nmos4\nM4 VOUT1 VOUT2 VSS VSS nmos4\n.ends ag_1170\n.end",
+  "plan": {
+   "devices": {
+    "C0": {
+     "col": 2,
+     "row": 2,
+     "orient": "v"
+    },
+    "C1": {
+     "col": 7,
+     "row": 2,
+     "orient": "v"
+    },
+    "L0": {
+     "col": 2,
+     "row": 1,
+     "orient": "h"
+    },
+    "L1": {
+     "col": 7,
+     "row": 1,
+     "orient": "h"
+    },
+    "M0": {
+     "col": 0,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M1": {
+     "col": 1,
+     "row": 0,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M10": {
+     "col": 9,
+     "row": 0,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M11": {
+     "col": 6,
+     "row": 3,
+     "gate": "right",
+     "up": "VOUT3"
+    },
+    "M12": {
+     "col": 5,
+     "row": 3,
+     "gate": "left",
+     "up": "VOUT3"
+    },
+    "M13": {
+     "col": 8,
+     "row": 3,
+     "gate": "left",
+     "up": "VOUT4"
+    },
+    "M14": {
+     "col": 9,
+     "row": 3,
+     "gate": "right",
+     "up": "VOUT4"
+    },
+    "M15": {
+     "col": 5,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M2": {
+     "col": 3,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M3": {
+     "col": 4,
+     "row": 0,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M4": {
+     "col": 1,
+     "row": 3,
+     "gate": "right",
+     "up": "VOUT1"
+    },
+    "M5": {
+     "col": 0,
+     "row": 3,
+     "gate": "left",
+     "up": "VOUT1"
+    },
+    "M6": {
+     "col": 3,
+     "row": 3,
+     "gate": "left",
+     "up": "VOUT2"
+    },
+    "M7": {
+     "col": 4,
+     "row": 3,
+     "gate": "right",
+     "up": "VOUT2"
+    },
+    "M8": {
+     "col": 6,
+     "row": 0,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M9": {
+     "col": 8,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    }
+   },
+   "labels": [],
+   "ports": {
+    "VOUT4": "left",
+    "VOUT2": "right"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "Q-phase LC VCO core (left half)",
+     "devices": [
+      "M0",
+      "M1",
+      "M2",
+      "M3",
+      "L0",
+      "C0",
+      "M5",
+      "M4",
+      "M6",
+      "M7"
+     ]
+    },
+    {
+     "name": "I-phase LC VCO core (right half)",
+     "devices": [
+      "M15",
+      "M8",
+      "M9",
+      "M10",
+      "L1",
+      "C1",
+      "M12",
+      "M11",
+      "M13",
+      "M14"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M0",
+     "M3"
+    ],
+    [
+     "M1",
+     "M2"
+    ],
+    [
+     "M5",
+     "M7"
+    ],
+    [
+     "M4",
+     "M6"
+    ],
+    [
+     "M15",
+     "M10"
+    ],
+    [
+     "M8",
+     "M9"
+    ],
+    [
+     "M12",
+     "M14"
+    ],
+    [
+     "M11",
+     "M13"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: Two identical complementary cross-coupled LC VCO cores side by side (Q core left with tank nodes VOUT1=Q+ / VOUT2=Q-, I core right with VOUT3=I+ / VOUT4=I-), each a mirror-symmetric block with its PMOS row under the VDD rail, the LC tank (L above C) between two vertical tank-node lines and its NMOS row above the ground rail; the outer coupling transistors of each core take the other core's outputs"
+  },
+  "grid": "row\\col     0        1        2        3        4        5        6        7        8        9    \n0         <M0(p)   >M1(p)     .      <M2(p)   >M3(p)  <M15(p)   >M8(p)     .      <M9(p)  >M10(p) \n1           .        .      ~L0(L)     .        .        .        .      ~L1(L)     .        .    \n2           .        .      C0(C)      .        .        .        .      C1(C)      .        .    \n3         <M5(n)   >M4(n)     .      <M6(n)   >M7(n)  <M12(n)  >M11(n)     .     <M13(n)  >M14(n) \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 8,
+   "pmos": 8,
+   "bjt": 0,
+   "res": 0,
+   "cap": 2,
+   "ind": 2,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 0,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_407",
+  "family_id": "fam00289",
+  "category": "oscillator",
+  "complexity": "medium",
+  "n_devices": 10,
+  "circuit": "ag_407",
+  "netlist": ".subckt ag_407 VDD VSS VIN1 VIN2 VB1\nR0 VDD net22 resistor\nR3 VDD net28 resistor\nR2 VDD net29 resistor\nR1 VDD net24 resistor\nM5 net25 VB1 VSS VSS nmos4\nM4 net23 VB1 VSS VSS nmos4\nM3 net29 net22 net25 VSS nmos4\nM2 net28 net24 net25 VSS nmos4\nM1 net24 VIN2 net23 VSS nmos4\nM0 net22 VIN1 net23 VSS nmos4\n.ends ag_407\n.end",
+  "plan": {
+   "devices": {
+    "M0": {
+     "col": 0,
+     "row": 1,
+     "gate": "left",
+     "up": "net22"
+    },
+    "M1": {
+     "col": 2,
+     "row": 1,
+     "gate": "right",
+     "up": "net24"
+    },
+    "M2": {
+     "col": 3,
+     "row": 1,
+     "gate": "left",
+     "up": "net28"
+    },
+    "M3": {
+     "col": 5,
+     "row": 1,
+     "gate": "right",
+     "up": "net29"
+    },
+    "M4": {
+     "col": 1,
+     "row": 2,
+     "gate": "left",
+     "up": "net23"
+    },
+    "M5": {
+     "col": 4,
+     "row": 2,
+     "gate": "left",
+     "up": "net25"
+    },
+    "R0": {
+     "col": 0,
+     "row": 0,
+     "orient": "v"
+    },
+    "R1": {
+     "col": 2,
+     "row": 0,
+     "orient": "v"
+    },
+    "R2": {
+     "col": 5,
+     "row": 0,
+     "orient": "v"
+    },
+    "R3": {
+     "col": 3,
+     "row": 0,
+     "orient": "v"
+    }
+   },
+   "labels": [],
+   "ports": {
+    "VIN1": "left",
+    "VIN2": "right",
+    "VB1": "left"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "first differential pair (drains X, Y) with its tail",
+     "devices": [
+      "R0",
+      "R1",
+      "M0",
+      "M1",
+      "M4"
+     ]
+    },
+    {
+     "name": "second differential pair M1/M2 (tail node P) driven by Y and",
+     "devices": [
+      "R3",
+      "R2",
+      "M2",
+      "M3",
+      "M5"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M0",
+     "M1"
+    ],
+    [
+     "R0",
+     "R1"
+    ],
+    [
+     "M2",
+     "M3"
+    ],
+    [
+     "R3",
+     "R2"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: Left to right: the first pair (unlabelled gate stubs) drives X and Y, which cross over to the gates of the second pair M1/M2 on the right (Y to M1 from the left, X looping under to M2 from the right); VDD rail on top with four RP loads, two tail sources with ISS arrows and grounds at the bottom, Vb entering at the lower left."
+  },
+  "grid": "row\\col    0       1       2       3       4       5    \n0        R0(R)     .     R1(R)   R3(R)     .     R2(R)  \n1        <M0(n)    .     >M1(n)  <M2(n)    .     >M3(n) \n2          .     <M4(n)    .       .     <M5(n)    .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 6,
+   "pmos": 0,
+   "bjt": 0,
+   "res": 4,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 1,
+   "diff": 2,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_1186",
+  "family_id": "fam00133",
+  "category": "oscillator",
+  "complexity": "medium",
+  "n_devices": 17,
+  "circuit": "ag_1186",
+  "netlist": ".subckt ag_1186 VDD VSS VOUT1 VOUT2 VB1 VB2 VCONT1\nC1 net20 net22 capacitor\nC3 VCONT1 net21 capacitor\nC2 VCONT1 net16 capacitor\nC0 net18 net17 capacitor\nQ3 VOUT2 VB2 net26 0 npn\nQ2 VOUT1 VB2 net25 0 npn\nQ1 net26 net20 net22 0 npn\nQ0 net25 net18 net17 0 npn\nL5 net22 net21 inductor\nL1 VDD VOUT2 inductor\nL3 net20 VB1 inductor\nL7 net21 net19 inductor\nL2 VB1 net18 inductor\nL6 net19 net16 inductor\nL0 VDD VOUT1 inductor\nL4 net17 net16 inductor\nR0 net19 VSS resistor\n.ends ag_1186\n.end",
+  "plan": {
+   "devices": {
+    "C0": {
+     "col": 0,
+     "row": 3,
+     "orient": "v"
+    },
+    "C1": {
+     "col": 4,
+     "row": 3,
+     "orient": "v"
+    },
+    "C2": {
+     "col": 1,
+     "row": 5,
+     "orient": "v"
+    },
+    "C3": {
+     "col": 3,
+     "row": 5,
+     "orient": "v"
+    },
+    "L0": {
+     "col": 0,
+     "row": 0,
+     "orient": "v"
+    },
+    "L1": {
+     "col": 4,
+     "row": 0,
+     "orient": "v"
+    },
+    "L2": {
+     "col": 1,
+     "row": 2,
+     "orient": "h"
+    },
+    "L3": {
+     "col": 3,
+     "row": 2,
+     "orient": "h"
+    },
+    "L4": {
+     "col": 0,
+     "row": 4,
+     "orient": "v"
+    },
+    "L5": {
+     "col": 4,
+     "row": 4,
+     "orient": "v"
+    },
+    "L6": {
+     "col": 1,
+     "row": 6,
+     "orient": "h"
+    },
+    "L7": {
+     "col": 3,
+     "row": 6,
+     "orient": "h"
+    },
+    "Q0": {
+     "col": 0,
+     "row": 2,
+     "gate": "right"
+    },
+    "Q1": {
+     "col": 4,
+     "row": 2,
+     "gate": "left"
+    },
+    "Q2": {
+     "col": 0,
+     "row": 1,
+     "gate": "right"
+    },
+    "Q3": {
+     "col": 4,
+     "row": 1,
+     "gate": "left"
+    },
+    "R0": {
+     "col": 2,
+     "row": 7,
+     "orient": "v"
+    }
+   },
+   "labels": [],
+   "ports": {
+    "VOUT1": "left",
+    "VOUT2": "right"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "collector loads",
+     "devices": [
+      "L0",
+      "L1"
+     ]
+    },
+    {
+     "name": "cascode pair",
+     "devices": [
+      "Q2",
+      "Q3"
+     ]
+    },
+    {
+     "name": "Colpitts core",
+     "devices": [
+      "Q0",
+      "Q1",
+      "L2",
+      "L3",
+      "C0",
+      "C1"
+     ]
+    },
+    {
+     "name": "emitter tank",
+     "devices": [
+      "L4",
+      "L5",
+      "C2",
+      "C3",
+      "L6",
+      "L7"
+     ]
+    },
+    {
+     "name": "tail current source",
+     "devices": [
+      "R0"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "Q2",
+     "Q3"
+    ],
+    [
+     "Q0",
+     "Q1"
+    ],
+    [
+     "L0",
+     "L1"
+    ],
+    [
+     "L2",
+     "L3"
+    ],
+    [
+     "C0",
+     "C1"
+    ],
+    [
+     "L4",
+     "L5"
+    ],
+    [
+     "C2",
+     "C3"
+    ],
+    [
+     "L6",
+     "L7"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: inputs none (oscillator); bias and tuning terminals V_B1, V_B, V_tune hang below interior wires on the centre axis, outputs interior top: V_out +/- terminals on inward stubs between the L_C coils, flow top-to-bottom stacks: V_CC -> L_C -> cascode -> core -> L_E2 -> varactor node -> L_E1 -> I_EE -> ground; differential halves mirrored about x~299.5. Two outer vertical columns (x~82 and x~517) carry each half; interior horizontal wires (cascode bases, L_B centre, varactor midpoint, L_E1 midpoint) cross between them with terminals on the centre axis."
+  },
+  "grid": "row\\col    0       1       2       3       4    \n0        L0(L)     .       .       .     L1(L)  \n1        >Q2(Q)    .       .       .     <Q3(Q) \n2        >Q0(Q)  ~L2(L)    .     ~L3(L)  <Q1(Q) \n3        C0(C)     .       .       .     C1(C)  \n4        L4(L)     .       .       .     L5(L)  \n5          .     C2(C)     .     C3(C)     .    \n6          .     ~L6(L)    .     ~L7(L)    .    \n7          .       .     R0(R)     .       .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 0,
+   "pmos": 0,
+   "bjt": 4,
+   "res": 1,
+   "cap": 4,
+   "ind": 8,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 1,
+   "diff": 0,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 2,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_1183",
+  "family_id": "fam00132",
+  "category": "oscillator",
+  "complexity": "medium",
+  "n_devices": 14,
+  "circuit": "ag_1183",
+  "netlist": ".subckt ag_1183 VDD VSS VB1 IB1 VCONT1 VCONT2 VCONT3\nM6 IB1 IB1 VSS VSS nmos4\nM5 net18 IB1 VSS VSS nmos4\nM4 net12 net21 net18 VSS nmos4\nM3 net21 net12 net18 VSS nmos4\nM2 net13 VCONT3 net25 VSS nmos4\nM1 net13 VCONT2 VSS VSS nmos4\nM0 VDD net13 IB1 VSS nmos4\nR1 VDD net18 resistor\nR0 VB1 net13 resistor\nC2 VCONT1 net21 capacitor\nC1 VCONT1 net12 capacitor\nC0 net18 net25 capacitor\nL1 VDD net21 inductor\nL0 VDD net12 inductor\n.ends ag_1183\n.end",
+  "plan": {
+   "devices": {
+    "C0": {
+     "col": 5,
+     "row": 2,
+     "orient": "v"
+    },
+    "C1": {
+     "col": 3,
+     "row": 5,
+     "orient": "h"
+    },
+    "C2": {
+     "col": 6,
+     "row": 5,
+     "orient": "h"
+    },
+    "L0": {
+     "col": 2,
+     "row": 4,
+     "orient": "v"
+    },
+    "L1": {
+     "col": 7,
+     "row": 4,
+     "orient": "v"
+    },
+    "M0": {
+     "col": 1,
+     "row": 2,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M1": {
+     "col": 2,
+     "row": 3,
+     "symbol": "switch",
+     "up": "net13"
+    },
+    "M2": {
+     "col": 3,
+     "row": 2,
+     "symbol": "switch",
+     "orient": "h",
+     "left": "net13"
+    },
+    "M3": {
+     "col": 6,
+     "row": 6,
+     "gate": "left",
+     "up": "net21"
+    },
+    "M4": {
+     "col": 3,
+     "row": 6,
+     "gate": "right",
+     "up": "net12"
+    },
+    "M5": {
+     "col": 4,
+     "row": 7,
+     "gate": "left",
+     "up": "net18"
+    },
+    "M6": {
+     "col": 0,
+     "row": 7,
+     "gate": "right",
+     "up": "IB1"
+    },
+    "R0": {
+     "col": 2,
+     "row": 1,
+     "orient": "v"
+    },
+    "R1": {
+     "col": 8,
+     "row": 0,
+     "orient": "v"
+    }
+   },
+   "labels": [],
+   "ports": {
+    "IB1": "left"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "Noise-cancellation feedback (top)",
+     "devices": [
+      "M0",
+      "M1",
+      "M2",
+      "R0",
+      "C0",
+      "R1"
+     ]
+    },
+    {
+     "name": "LC VCO core",
+     "devices": [
+      "L0",
+      "L1",
+      "C1",
+      "C2",
+      "M4",
+      "M3"
+     ]
+    },
+    {
+     "name": "Tail current mirror",
+     "devices": [
+      "M6",
+      "M5"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M4",
+     "M3"
+    ],
+    [
+     "L0",
+     "L1"
+    ],
+    [
+     "C1",
+     "C2"
+    ],
+    [
+     "M6",
+     "M5"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: inputs top: V_Bias and V_C are dot terminals above their elements; the reference current enters from the variable source on the far-left wire, outputs none drawn (the oscillator tank nodes are not brought out to pins), flow feedback loop: tail node -> R1 (right edge) -> C_AC/S2 (top, right-to-left) -> M2 -> IB1 node (left edge) -> M3/M1 mirror (bottom) -> tail. Paper Fig. 1 (noise-cancellation VCO): core centred in the lower right, bias/feedback across the top, mirror along the bottom; equations, noise waveforms and captions are annotations."
+  },
+  "grid": "row\\col    0       1       2       3       4       5       6       7       8    \n0          .       .       .       .       .       .       .       .     R1(R)  \n1          .       .     R0(R)     .       .       .       .       .       .    \n2          .     >M0(n)    .     ~M2(n)    .     C0(C)     .       .       .    \n3          .       .     M1(n)     .       .       .       .       .       .    \n4          .       .     L0(L)     .       .       .       .     L1(L)     .    \n5          .       .       .     ~C1(C)    .       .     ~C2(C)    .       .    \n6          .       .       .     >M4(n)    .       .     <M3(n)    .       .    \n7        >M6(n)    .       .       .     <M5(n)    .       .       .       .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 7,
+   "pmos": 0,
+   "bjt": 0,
+   "res": 2,
+   "cap": 3,
+   "ind": 2,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 0,
+   "mirror": 1,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_584",
+  "family_id": "fam00383",
+  "category": "rf",
+  "complexity": "medium",
+  "n_devices": 14,
+  "circuit": "ag_584",
+  "netlist": ".subckt ag_584 VDD VSS VIN1 VIN2 VOUT1 VOUT2 IB1 IB2\nM7 net42 VIN2 IB2 VSS nmos4\nM6 net48 VIN1 IB2 VSS nmos4\nM5 VOUT1 VIN2 net44 VSS nmos4\nM4 VOUT2 VIN1 net44 VSS nmos4\nM3 VOUT2 VIN2 net46 VSS nmos4\nM2 VOUT1 VIN1 net46 VSS nmos4\nM1 net46 net48 IB1 VSS nmos4\nM0 net44 net42 IB1 VSS nmos4\nC3 VOUT2 VSS capacitor\nC2 VSS VOUT1 capacitor\nL1 VDD VOUT2 inductor\nL0 VDD VOUT1 inductor\nR1 VDD net48 resistor\nR0 VDD net42 resistor\n.ends ag_584\n.end",
+  "plan": {
+   "devices": {
+    "C2": {
+     "col": 2,
+     "row": 1,
+     "orient": "v"
+    },
+    "C3": {
+     "col": 8,
+     "row": 1,
+     "orient": "v"
+    },
+    "L0": {
+     "col": 3,
+     "row": 0,
+     "orient": "v"
+    },
+    "L1": {
+     "col": 6,
+     "row": 0,
+     "orient": "v"
+    },
+    "M0": {
+     "col": 4,
+     "row": 3,
+     "gate": "left",
+     "up": "net44"
+    },
+    "M1": {
+     "col": 6,
+     "row": 3,
+     "gate": "right",
+     "up": "net46"
+    },
+    "M2": {
+     "col": 2,
+     "row": 2,
+     "gate": "left",
+     "up": "VOUT1"
+    },
+    "M3": {
+     "col": 7,
+     "row": 2,
+     "gate": "right",
+     "up": "VOUT2"
+    },
+    "M4": {
+     "col": 4,
+     "row": 2,
+     "gate": "left",
+     "up": "VOUT2"
+    },
+    "M5": {
+     "col": 5,
+     "row": 2,
+     "gate": "right",
+     "up": "VOUT1"
+    },
+    "M6": {
+     "col": 0,
+     "row": 5,
+     "gate": "left",
+     "up": "net48"
+    },
+    "M7": {
+     "col": 2,
+     "row": 5,
+     "gate": "right",
+     "up": "net42"
+    },
+    "R0": {
+     "col": 2,
+     "row": 4,
+     "orient": "v"
+    },
+    "R1": {
+     "col": 1,
+     "row": 4,
+     "orient": "v"
+    }
+   },
+   "labels": [],
+   "ports": {
+    "VIN1": "left",
+    "VIN2": "left"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "Limiter",
+     "devices": [
+      "M6",
+      "M7",
+      "R0",
+      "R1"
+     ]
+    },
+    {
+     "name": "Multiplier quad",
+     "devices": [
+      "M2",
+      "M4",
+      "M5",
+      "M3"
+     ]
+    },
+    {
+     "name": "Lower pair",
+     "devices": [
+      "M0",
+      "M1"
+     ]
+    },
+    {
+     "name": "Output load",
+     "devices": [
+      "L0",
+      "L1",
+      "C2",
+      "C3"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M2",
+     "M3"
+    ],
+    [
+     "M4",
+     "M5"
+    ],
+    [
+     "L0",
+     "L1"
+    ],
+    [
+     "C2",
+     "C3"
+    ],
+    [
+     "M0",
+     "M1"
+    ],
+    [
+     "M6",
+     "M7"
+    ],
+    [
+     "R1",
+     "R0"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: inputs left: the differential input Vin enters as two open-circle terminals on the left edge (y~423 and y~541), outputs top centre: the two Venv terminals between the output columns, pointing inward, flow Vin runs right into the upper quad and down-left into the limiter; the limiter outputs climb back right into the lower pair; the product appears at the top output columns under the VDD rail. Envelope detector built as a Gilbert-type multiplier (squarer): Vin times a limited copy of Vin. The limiter is a separate block lower-left with its own rail."
+  },
+  "grid": "row\\col    0       1       2       3       4       5       6       7       8    \n0          .       .       .     L0(L)     .       .     L1(L)     .       .    \n1          .       .     C2(C)     .       .       .       .       .     C3(C)  \n2          .       .     <M2(n)    .     <M4(n)  >M5(n)    .     >M3(n)    .    \n3          .       .       .       .     <M0(n)    .     >M1(n)    .       .    \n4          .     R1(R)   R0(R)     .       .       .       .       .       .    \n5        <M6(n)    .     >M7(n)    .       .       .       .       .       .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 8,
+   "pmos": 0,
+   "bjt": 0,
+   "res": 2,
+   "cap": 2,
+   "ind": 2,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 2,
+   "diff": 4,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_599",
+  "family_id": "fam00394",
+  "category": "rf",
+  "complexity": "medium",
+  "n_devices": 16,
+  "circuit": "ag_599",
+  "netlist": ".subckt ag_599 VDD VSS VIN1 VIN2 VOUT1 VOUT2 IB1 IB2 VCONT1 VCONT2 VCONT3 VCONT4\nR9 VOUT1 VSS resistor\nR8 VOUT2 VSS resistor\nR7 IB1 net23 resistor\nR6 net24 IB2 resistor\nR5 IB1 net25 resistor\nR4 net26 IB2 resistor\nR3 IB1 net27 resistor\nR2 net28 IB2 resistor\nR1 net29 IB2 resistor\nR0 IB1 net30 resistor\nM5 net24 VCONT1 net23 VDD pmos4\nM4 net26 VCONT2 net25 VDD pmos4\nM3 net28 VCONT3 net27 VDD pmos4\nM2 net29 VCONT4 net30 VDD pmos4\nM1 VOUT2 VIN2 IB2 IB2 pmos4\nM0 VOUT1 VIN1 IB1 IB1 pmos4\n.ends ag_599\n.end",
+  "plan": {
+   "devices": {
+    "M0": {
+     "col": 0,
+     "row": 8,
+     "gate": "left",
+     "up": "IB1"
+    },
+    "M1": {
+     "col": 6,
+     "row": 8,
+     "gate": "right",
+     "up": "IB2"
+    },
+    "M2": {
+     "col": 3,
+     "row": 1
+    },
+    "M3": {
+     "col": 3,
+     "row": 3
+    },
+    "M4": {
+     "col": 3,
+     "row": 5
+    },
+    "M5": {
+     "col": 3,
+     "row": 7
+    },
+    "R0": {
+     "col": 2,
+     "row": 0,
+     "orient": "h"
+    },
+    "R1": {
+     "col": 4,
+     "row": 0,
+     "orient": "h"
+    },
+    "R2": {
+     "col": 4,
+     "row": 2,
+     "orient": "h"
+    },
+    "R3": {
+     "col": 2,
+     "row": 2,
+     "orient": "h"
+    },
+    "R4": {
+     "col": 4,
+     "row": 4,
+     "orient": "h"
+    },
+    "R5": {
+     "col": 2,
+     "row": 4,
+     "orient": "h"
+    },
+    "R6": {
+     "col": 4,
+     "row": 6,
+     "orient": "h"
+    },
+    "R7": {
+     "col": 2,
+     "row": 6,
+     "orient": "h"
+    },
+    "R8": {
+     "col": 5,
+     "row": 9,
+     "orient": "v"
+    },
+    "R9": {
+     "col": 1,
+     "row": 9,
+     "orient": "v"
+    }
+   },
+   "labels": [],
+   "ports": {
+    "VIN1": "left",
+    "VIN2": "left",
+    "VCONT4": "right",
+    "VCONT3": "right",
+    "VCONT2": "right",
+    "VCONT1": "right",
+    "IB1": "left",
+    "IB2": "right"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "degeneration branch R4 (D4)",
+     "devices": [
+      "R0",
+      "M2",
+      "R1"
+     ]
+    },
+    {
+     "name": "degeneration branch R3 (D3)",
+     "devices": [
+      "R3",
+      "M3",
+      "R2"
+     ]
+    },
+    {
+     "name": "degeneration branch R2 (D2)",
+     "devices": [
+      "R5",
+      "M4",
+      "R4"
+     ]
+    },
+    {
+     "name": "degeneration branch R1 (D1)",
+     "devices": [
+      "R7",
+      "M5",
+      "R6"
+     ]
+    },
+    {
+     "name": "PMOS input pair",
+     "devices": [
+      "M0",
+      "M1"
+     ]
+    },
+    {
+     "name": "1 kOhm loads",
+     "devices": [
+      "R9",
+      "R8"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M0",
+     "M1"
+    ],
+    [
+     "R9",
+     "R8"
+    ],
+    [
+     "R0",
+     "R1"
+    ],
+    [
+     "R3",
+     "R2"
+    ],
+    [
+     "R5",
+     "R4"
+    ],
+    [
+     "R7",
+     "R6"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: Variable-gain PMOS differential pair: VDD bar on top feeding the two tail sources I1/I2 into the source columns IB1 (left) and IB2 (right); four switched degeneration branches (resistor - PMOS switch - resistor, controls D4..D1 at the right edge) bridge the two columns as stacked rows; the input pair sits below with the Vin terminals at the lower left, the drains go to the inward-facing Vout termi"
+  },
+  "grid": "row\\col    0       1       2       3       4       5       6    \n0          .       .     ~R0(R)    .     ~R1(R)    .       .    \n1          .       .       .     M2(p)     .       .       .    \n2          .       .     ~R3(R)    .     ~R2(R)    .       .    \n3          .       .       .     M3(p)     .       .       .    \n4          .       .     ~R5(R)    .     ~R4(R)    .       .    \n5          .       .       .     M4(p)     .       .       .    \n6          .       .     ~R7(R)    .     ~R6(R)    .       .    \n7          .       .       .     M5(p)     .       .       .    \n8        <M0(p)    .       .       .       .       .     >M1(p) \n9          .     R9(R)     .       .       .     R8(R)     .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 0,
+   "pmos": 6,
+   "bjt": 0,
+   "res": 10,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 2,
+   "diff": 0,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_1097",
+  "family_id": "fam00059",
+  "category": "rf",
+  "complexity": "medium",
+  "n_devices": 21,
+  "circuit": "ag_1097",
+  "netlist": ".subckt ag_1097 VDD VSS VIN1 VIN2 VOUT1 VOUT2 VB1 VCLK1 VCLK2\nM8 net19 VB1 VSS VSS nmos4\nM7 net24 net27 net38 net38 nmos4\nM6 VDD VOUT2 net36 VSS nmos4\nM4 net24 VCLK1 VOUT2 VSS nmos4\nM3 VDD VOUT1 net37 VSS nmos4\nM2 net12 VCLK1 VOUT1 VSS nmos4\nM0 net12 net10 net39 net39 nmos4\nM5 VOUT2 VCLK2 net24 VDD pmos4\nM1 VOUT1 VCLK2 net12 VDD pmos4\nR1 net36 VSS resistor\nR0 net37 VSS resistor\nL5 net38 net19 inductor\nL4 VIN2 net27 inductor\nL3 VDD net24 inductor\nL2 net39 net19 inductor\nL1 VIN1 net10 inductor\nL0 VDD net12 inductor\nC3 net27 net38 capacitor\nC2 VDD VOUT2 capacitor\nC1 net10 net39 capacitor\nC0 VDD VOUT1 capacitor\n.ends ag_1097\n.end",
+  "plan": {
+   "devices": {
+    "C0": {
+     "col": 5,
+     "row": 0,
+     "orient": "h"
+    },
+    "C1": {
+     "col": 1,
+     "row": 6,
+     "orient": "h"
+    },
+    "C2": {
+     "col": 10,
+     "row": 0,
+     "orient": "h"
+    },
+    "C3": {
+     "col": 14,
+     "row": 6,
+     "orient": "h"
+    },
+    "L0": {
+     "col": 3,
+     "row": 0,
+     "orient": "v"
+    },
+    "L1": {
+     "col": 0,
+     "row": 5,
+     "orient": "h"
+    },
+    "L2": {
+     "col": 5,
+     "row": 7,
+     "orient": "h"
+    },
+    "L3": {
+     "col": 12,
+     "row": 0,
+     "orient": "v"
+    },
+    "L4": {
+     "col": 15,
+     "row": 5,
+     "orient": "h"
+    },
+    "L5": {
+     "col": 10,
+     "row": 7,
+     "orient": "h"
+    },
+    "M0": {
+     "col": 2,
+     "row": 5,
+     "gate": "left",
+     "up": "net12"
+    },
+    "M1": {
+     "col": 4,
+     "row": 3
+    },
+    "M2": {
+     "col": 4,
+     "row": 1
+    },
+    "M3": {
+     "col": 6,
+     "row": 2,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M4": {
+     "col": 11,
+     "row": 1
+    },
+    "M5": {
+     "col": 11,
+     "row": 3
+    },
+    "M6": {
+     "col": 9,
+     "row": 2,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M7": {
+     "col": 13,
+     "row": 5,
+     "gate": "right",
+     "up": "net24"
+    },
+    "M8": {
+     "col": 7,
+     "row": 8,
+     "gate": "left",
+     "up": "net19"
+    },
+    "R0": {
+     "col": 7,
+     "row": 4,
+     "orient": "v"
+    },
+    "R1": {
+     "col": 8,
+     "row": 4,
+     "orient": "v"
+    }
+   },
+   "labels": [
+    "VCLK1",
+    "VCLK2"
+   ],
+   "ports": {
+    "VIN1": "left",
+    "VIN2": "right"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "Buffer (drawn box, source followers with Rbuf)",
+     "devices": [
+      "M3",
+      "M6",
+      "R0",
+      "R1"
+     ]
+    },
+    {
+     "name": "left sampling transmission gate (Clk / Clk-bar)",
+     "devices": [
+      "M2",
+      "M1"
+     ]
+    },
+    {
+     "name": "right sampling transmission gate (Clk / Clk-bar)",
+     "devices": [
+      "M4",
+      "M5"
+     ]
+    },
+    {
+     "name": "hold capacitors Ch",
+     "devices": [
+      "C0",
+      "C2"
+     ]
+    },
+    {
+     "name": "inductively degenerated differential input stage (Lm, Cgs, L",
+     "devices": [
+      "M0",
+      "M7",
+      "L1",
+      "L4",
+      "C1",
+      "C3",
+      "L0",
+      "L3",
+      "L2",
+      "L5"
+     ]
+    },
+    {
+     "name": "tail current source (VBias)",
+     "devices": [
+      "M8"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M0",
+     "M7"
+    ],
+    [
+     "L0",
+     "L3"
+    ],
+    [
+     "M2",
+     "M4"
+    ],
+    [
+     "M1",
+     "M5"
+    ],
+    [
+     "C0",
+     "C2"
+    ],
+    [
+     "M3",
+     "M6"
+    ],
+    [
+     "R0",
+     "R1"
+    ],
+    [
+     "L1",
+     "L4"
+    ],
+    [
+     "C1",
+     "C3"
+    ],
+    [
+     "L2",
+     "L5"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: Differential sub-sampling mixer drawn mirror-symmetric about x~657: the RF source enters at the outer left/right through Lm into the inductively degenerated input pair, the drain nodes (Ls loads to the top VDD rail) are sampled by the clocked transmission gates onto the hold capacitors Ch (Vout+/Vout-), which drive the boxed source-follower Buffer in the centre; tail NMOS (VBias) and ground at the"
+  },
+  "grid": "row\\col    0       1       2       3       4       5       6       7       8       9       10      11      12      13      14      15   \n0          .       .       .     L0(L)     .     ~C0(C)    .       .       .       .     ~C2(C)    .     L3(L)     .       .       .    \n1          .       .       .       .     M2(n)     .       .       .       .       .       .     M4(n)     .       .       .       .    \n2          .       .       .       .       .       .     <M3(n)    .       .     >M6(n)    .       .       .       .       .       .    \n3          .       .       .       .     M1(p)     .       .       .       .       .       .     M5(p)     .       .       .       .    \n4          .       .       .       .       .       .       .     R0(R)   R1(R)     .       .       .       .       .       .       .    \n5        ~L1(L)    .     <M0(n)    .       .       .       .       .       .       .       .       .       .     >M7(n)    .     ~L4(L) \n6          .     ~C1(C)    .       .       .       .       .       .       .       .       .       .       .       .     ~C3(C)    .    \n7          .       .       .       .       .     ~L2(L)    .       .       .       .     ~L5(L)    .       .       .       .       .    \n8          .       .       .       .       .       .       .     <M8(n)    .       .       .       .       .       .       .       .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 7,
+   "pmos": 2,
+   "bjt": 0,
+   "res": 2,
+   "cap": 4,
+   "ind": 6,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 2,
+   "diff": 0,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_1100",
+  "family_id": "fam00063",
+  "category": "rf",
+  "complexity": "medium",
+  "n_devices": 20,
+  "circuit": "ag_1100",
+  "netlist": ".subckt ag_1100 VDD VSS VIN1 VOUT1 VB1 VB2 VCONT1\nM1 net16 net12 VSS VSS nmos4\nM0 net12 VIN1 VSS VSS nmos4\nR1 VOUT1 VSS resistor\nR0 VB1 VIN1 resistor\nL7 VSS VOUT1 inductor\nL6 net19 net20 inductor\nL5 net18 net19 inductor\nL4 net16 net18 inductor\nL3 net16 VDD inductor\nL2 net12 VB2 inductor\nL1 VB2 net10 inductor\nL0 net10 net12 inductor\nC6 VOUT1 VSS capacitor\nC5 VOUT1 net20 capacitor\nC4 net20 VSS capacitor\nC3 net19 VSS capacitor\nC2 net18 VSS capacitor\nC1 VB2 net10 capacitor\nC0 net10 net12 capacitor\nM2 net16 VCONT1 VDD VDD pmos4\n.ends ag_1100\n.end",
+  "plan": {
+   "devices": {
+    "C0": {
+     "col": 1,
+     "row": 2,
+     "orient": "h"
+    },
+    "C1": {
+     "col": 1,
+     "row": 0,
+     "orient": "h"
+    },
+    "C5": {
+     "col": 7,
+     "row": 2,
+     "orient": "v"
+    },
+    "C6": {
+     "col": 9,
+     "row": 3,
+     "orient": "h"
+    },
+    "L0": {
+     "col": 3,
+     "row": 2,
+     "orient": "v"
+    },
+    "L1": {
+     "col": 3,
+     "row": 0,
+     "orient": "v"
+    },
+    "L2": {
+     "col": 4,
+     "row": 1,
+     "orient": "v"
+    },
+    "L3": {
+     "col": 5,
+     "row": 1,
+     "orient": "v"
+    },
+    "L7": {
+     "col": 8,
+     "row": 3,
+     "orient": "v"
+    },
+    "M0": {
+     "col": 2,
+     "row": 3,
+     "gate": "left",
+     "up": "net12"
+    },
+    "M1": {
+     "col": 5,
+     "row": 3,
+     "gate": "left",
+     "up": "net16"
+    },
+    "M2": {
+     "col": 6,
+     "row": 0,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "R0": {
+     "col": 0,
+     "row": 2,
+     "orient": "v"
+    },
+    "R1": {
+     "col": 10,
+     "row": 3,
+     "orient": "v"
+    },
+    "L6": {
+     "col": 11,
+     "row": 2
+    },
+    "L5": {
+     "col": 12,
+     "row": 2
+    },
+    "L4": {
+     "col": 11,
+     "row": 1
+    },
+    "C4": {
+     "col": 13,
+     "row": 2
+    },
+    "C3": {
+     "col": 11,
+     "row": 3
+    },
+    "C2": {
+     "col": 12,
+     "row": 3
+    }
+   },
+   "labels": [],
+   "ports": {
+    "VIN1": "left",
+    "VCONT1": "right",
+    "VOUT1": "right"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "driver stage M1 with stacked Cg2||Lg2 and Cg3||Lg3 tank load",
+     "devices": [
+      "M0",
+      "C1",
+      "L1",
+      "C0",
+      "L0",
+      "R0"
+     ]
+    },
+    {
+     "name": "output stage M2 with Ld, gate choke Lg1 and the Vctrl PMOS M",
+     "devices": [
+      "M1",
+      "L3",
+      "L2",
+      "M2"
+     ]
+    },
+    {
+     "name": "output network: Z0 lambda/4 line, series C, tank (omega0) an",
+     "devices": [
+      "C5",
+      "L7",
+      "C6",
+      "R1"
+     ]
+    }
+   ],
+   "pairs": [],
+   "spacing": "normal",
+   "notes": "designer's drawing: Left to right: Vin enters at the left into the driver M1, the driver output drives the gate of M2, the M2 drain feeds the quarter-wave line to the right, then the series C, the omega0 tank and RL to Vout at the right edge; supplies (VDriver, VDD) are short rails at the top, grounds at the bottom."
+  },
+  "grid": "row\\col    0       1       2       3       4       5       6       7       8       9       10      11      12      13   \n0          .     ~C1(C)    .     L1(L)     .       .     >M2(p)    .       .       .       .       .       .       .    \n1          .       .       .       .     L2(L)   L3(L)     .       .       .       .       .     L4(L)     .       .    \n2        R0(R)   ~C0(C)    .     L0(L)     .       .       .     C5(C)     .       .       .     L6(L)   L5(L)   C4(C)  \n3          .       .     <M0(n)    .       .     <M1(n)    .       .     L7(L)   ~C6(C)  R1(R)   C3(C)   C2(C)     .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [
+   "L6: not in the plan; placed at (11,2)",
+   "L5: not in the plan; placed at (12,2)",
+   "L4: not in the plan; placed at (11,1)",
+   "C4: not in the plan; placed at (13,2)",
+   "C3: not in the plan; placed at (11,3)",
+   "C2: not in the plan; placed at (12,3)"
+  ],
+  "signature": {
+   "nmos": 2,
+   "pmos": 1,
+   "bjt": 0,
+   "res": 2,
+   "cap": 7,
+   "ind": 8,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 0,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_1091",
+  "family_id": "fam00055",
+  "category": "rf",
+  "complexity": "medium",
+  "n_devices": 14,
+  "circuit": "ag_1091",
+  "netlist": ".subckt ag_1091 VDD VSS VOUT1 VOUT2 IB1 VRF1 VRF2 VLO1 VLO2\nM7 net24 VLO2 VDD VDD pmos4\nM6 net10 VLO1 VDD VDD pmos4\nM1 VOUT2 IB1 VDD VDD pmos4\nM0 VOUT1 IB1 VDD VDD pmos4\nC1 VOUT2 VSS capacitor\nC0 VOUT1 VSS capacitor\nM9 net24 VLO2 VSS VSS nmos4\nM8 net10 VLO1 VSS VSS nmos4\nM5 VOUT2 VRF1 net24 VSS nmos4\nM4 VOUT1 VRF2 net24 VSS nmos4\nM3 VOUT2 VRF2 net10 VSS nmos4\nM2 VOUT1 VRF1 net10 VSS nmos4\nR1 IB1 VOUT2 resistor\nR0 IB1 VOUT1 resistor\n.ends ag_1091\n.end",
+  "plan": {
+   "devices": {
+    "C0": {
+     "col": 0,
+     "row": 2,
+     "orient": "h"
+    },
+    "C1": {
+     "col": 5,
+     "row": 2,
+     "orient": "h"
+    },
+    "M0": {
+     "col": 1,
+     "row": 0,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M1": {
+     "col": 4,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M2": {
+     "col": 0,
+     "row": 3,
+     "gate": "left",
+     "up": "VOUT1"
+    },
+    "M3": {
+     "col": 1,
+     "row": 3,
+     "gate": "right",
+     "up": "VOUT2"
+    },
+    "M4": {
+     "col": 4,
+     "row": 3,
+     "gate": "left",
+     "up": "VOUT1"
+    },
+    "M5": {
+     "col": 5,
+     "row": 3,
+     "gate": "right",
+     "up": "VOUT2"
+    },
+    "M6": {
+     "col": 2,
+     "row": 4,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M7": {
+     "col": 3,
+     "row": 4,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M8": {
+     "col": 2,
+     "row": 5,
+     "gate": "right",
+     "up": "net10"
+    },
+    "M9": {
+     "col": 3,
+     "row": 5,
+     "gate": "left",
+     "up": "net24"
+    },
+    "R0": {
+     "col": 1,
+     "row": 1,
+     "orient": "h"
+    },
+    "R1": {
+     "col": 4,
+     "row": 1,
+     "orient": "h"
+    }
+   },
+   "labels": [],
+   "ports": {
+    "VOUT1": "left",
+    "VOUT2": "right",
+    "VRF1": "right"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "PMOS loads with common-mode feedback resistors",
+     "devices": [
+      "M0",
+      "M1",
+      "R0",
+      "R1",
+      "C0",
+      "C1"
+     ]
+    },
+    {
+     "name": "RF transconductors",
+     "devices": [
+      "M2",
+      "M3",
+      "M4",
+      "M5"
+     ]
+    },
+    {
+     "name": "LO switching inverters",
+     "devices": [
+      "M6",
+      "M8",
+      "M7",
+      "M9"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M0",
+     "M1"
+    ],
+    [
+     "R0",
+     "R1"
+    ],
+    [
+     "C0",
+     "C1"
+    ],
+    [
+     "M2",
+     "M5"
+    ],
+    [
+     "M3",
+     "M4"
+    ],
+    [
+     "M6",
+     "M7"
+    ],
+    [
+     "M8",
+     "M9"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: inputs left and right (RF+ at both outer edges, RF- at the inner gates); LO+/LO- at the bottom centre, outputs top-left and top-right: V_o1 and V_o2 stubs above the output wires toward C_o1/C_o2, flow bottom-to-top: LO inverters at the bottom switch the transconductor sources; transconductor drains rise through an X crossing to the PMOS load columns; Vdd on top, Vss at the bottom. Mirror-symmetric about x~486; the four transconductors form one row, the inverters a 2x2 block in the centre bottom."
+  },
+  "grid": "row\\col    0       1       2       3       4       5    \n0          .     >M0(p)    .       .     <M1(p)    .    \n1          .     ~R0(R)    .       .     ~R1(R)    .    \n2        ~C0(C)    .       .       .       .     ~C1(C) \n3        <M2(n)  >M3(n)    .       .     <M4(n)  >M5(n) \n4          .       .     >M6(p)  <M7(p)    .       .    \n5          .       .     >M8(n)  <M9(n)    .       .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 6,
+   "pmos": 4,
+   "bjt": 0,
+   "res": 2,
+   "cap": 2,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 1,
+   "diff": 2,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_578",
+  "family_id": "fam00377",
+  "category": "rf",
+  "complexity": "simple",
+  "n_devices": 4,
+  "circuit": "ag_578",
+  "netlist": ".subckt ag_578 VDD VSS VIN1\nR0 net6 VSS resistor\nL0 VDD net4 inductor\nM0 net4 VIN1 VSS VSS nmos4\nC0 net4 net6 capacitor\n.ends ag_578\n.end",
+  "plan": {
+   "devices": {
+    "C0": {
+     "col": 2,
+     "row": 1,
+     "orient": "v"
+    },
+    "L0": {
+     "col": 1,
+     "row": 0,
+     "orient": "v"
+    },
+    "M0": {
+     "col": 0,
+     "row": 2,
+     "gate": "left",
+     "up": "net4"
+    },
+    "R0": {
+     "col": 3,
+     "row": 2,
+     "orient": "v"
+    }
+   },
+   "labels": [],
+   "ports": {
+    "VIN1": "left"
+   },
+   "port_dirs": {},
+   "groups": [],
+   "pairs": [],
+   "spacing": "normal",
+   "notes": "designer's drawing: inputs left: V_in enters the M1 gate from the left, outputs right: node X is AC-coupled through C1 to the load R_L on the right, flow left-to-right (input -> M1 drain X -> C1 -> R_L); V_DD at top, ground at bottom. Razavi-style inductively loaded CS stage driving a capacitively coupled load; three columns: input, L1/M1 stack, R_L."
+  },
+  "grid": "row\\col    0       1       2       3    \n0          .     L0(L)     .       .    \n1          .       .     C0(C)     .    \n2        <M0(n)    .       .     R0(R)  \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 1,
+   "pmos": 0,
+   "bjt": 0,
+   "res": 1,
+   "cap": 1,
+   "ind": 1,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 0,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_513",
+  "family_id": "fam00339",
+  "category": "rf",
+  "complexity": "simple",
+  "n_devices": 8,
+  "circuit": "ag_513",
+  "netlist": ".subckt ag_513 VDD VSS VOUT1 VOUT2 VLO1 VLO2 VBB1 VBB2\nM2 net12 VLO1 VBB1 VSS nmos4\nM5 VOUT1 net11 VSS VSS nmos4\nM4 VOUT2 net10 VSS VSS nmos4\nM1 net9 VLO2 VBB2 VSS nmos4\nL0 VOUT1 VDD inductor\nL2 VOUT2 VDD inductor\nC0 net9 net10 capacitor\nC1 net11 net12 capacitor\n.ends ag_513\n.end",
+  "plan": {
+   "devices": {
+    "C1": {
+     "col": 1,
+     "row": 2,
+     "orient": "v"
+    },
+    "L0": {
+     "col": 3,
+     "row": 0,
+     "orient": "v"
+    },
+    "L2": {
+     "col": 4,
+     "row": 0,
+     "orient": "v"
+    },
+    "M2": {
+     "col": 0,
+     "row": 1
+    },
+    "M4": {
+     "col": 3,
+     "row": 2,
+     "gate": "right",
+     "up": "VOUT2"
+    },
+    "M5": {
+     "col": 2,
+     "row": 2,
+     "gate": "left",
+     "up": "VOUT1"
+    },
+    "M1": {
+     "col": 5,
+     "row": 1
+    },
+    "C0": {
+     "col": 5,
+     "row": 2
+    }
+   },
+   "labels": [],
+   "ports": {
+    "VBB1": "left",
+    "VOUT1": "right",
+    "VOUT2": "right"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "Passive Mixer",
+     "devices": [
+      "M2"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M5",
+     "M4"
+    ],
+    [
+     "L0",
+     "L2"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: inputs left: the DAC drives V_BB from the far left; LO enters the mixer gate from above, outputs right: the two output nodes (under the inductors) run right on y~213 and y~324 to two gray buffer triangles, flow left-to-right along y~391 (DAC -> passive mixer M5 -> coupling capacitor -> M1 gate), then up through the M1 drain to the load inductors and right to the buffers; VDD bar at the top, grounds at the bottom. Razavi-style upconversion path: one mixer path is drawn; the pseudo-differential pair book M1/M2 sits mirrored about x~583.5 at the bottom centre, the inductor loads hang from a short VDD bar above and to the right, and the outputs leave right. The diagonals cross over so that M1 (left) feeds the le"
+  },
+  "grid": "row\\col    0       1       2       3       4       5    \n0          .       .       .     L0(L)   L2(L)     .    \n1        M2(n)     .       .       .       .     M1(n)  \n2          .     C1(C)   <M5(n)  >M4(n)    .     C0(C)  \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [
+   "M1: not in the plan; placed at (5,1)",
+   "C0: not in the plan; placed at (5,2)"
+  ],
+  "signature": {
+   "nmos": 4,
+   "pmos": 0,
+   "bjt": 0,
+   "res": 0,
+   "cap": 2,
+   "ind": 2,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 1,
+   "diff": 0,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "i2n_017",
+  "family_id": "fam01000",
+  "category": "power_management",
+  "complexity": "medium",
+  "n_devices": 12,
+  "circuit": "i2n_017",
+  "netlist": ".subckt i2n_017 vdd!\nM1 net2 net1 vdd! vdd! pmos\nM2 net7 net1 vdd! vdd! pmos\nM3 net4 net1 vdd! vdd! pmos\nR1 net4 net5 res\nR2 net2 0 res\nR3 net3 0 res\nR4 net4 net3 res\nR5 net6 0 res\nR6 net7 net6 res\nQ1 0 0 net5 pnp\nQ2 0 0 net7 pnp\nX1 net6 net3 net1 OPAMP_SE\n.ends i2n_017\n.end",
+  "plan": {
+   "devices": {
+    "M1": {
+     "col": 7,
+     "row": 0,
+     "gate": "left",
+     "up": "vdd!"
+    },
+    "M2": {
+     "col": 2,
+     "row": 0,
+     "gate": "right",
+     "up": "vdd!"
+    },
+    "M3": {
+     "col": 4,
+     "row": 0,
+     "gate": "left",
+     "up": "vdd!"
+    },
+    "Q1": {
+     "col": 4,
+     "row": 5,
+     "gate": "left"
+    },
+    "Q2": {
+     "col": 1,
+     "row": 5,
+     "gate": "left"
+    },
+    "R1": {
+     "col": 5,
+     "row": 4,
+     "orient": "v"
+    },
+    "R2": {
+     "col": 8,
+     "row": 3,
+     "orient": "v"
+    },
+    "R3": {
+     "col": 6,
+     "row": 3,
+     "orient": "v"
+    },
+    "R4": {
+     "col": 6,
+     "row": 2,
+     "orient": "v"
+    },
+    "R5": {
+     "col": 0,
+     "row": 3,
+     "orient": "v"
+    },
+    "R6": {
+     "col": 0,
+     "row": 2,
+     "orient": "v"
+    },
+    "X1": {
+     "col": 3,
+     "row": 1
+    }
+   },
+   "labels": [],
+   "ports": {},
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "PMOS current mirror",
+     "devices": [
+      "M2",
+      "M3",
+      "M1"
+     ]
+    },
+    {
+     "name": "bandgap core",
+     "devices": [
+      "Q2",
+      "Q1",
+      "R1"
+     ]
+    },
+    {
+     "name": "resistive dividers",
+     "devices": [
+      "R6",
+      "R5",
+      "R4",
+      "R3"
+     ]
+    },
+    {
+     "name": "error amplifier",
+     "devices": [
+      "X1"
+     ]
+    },
+    {
+     "name": "output branch",
+     "devices": [
+      "R2"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M2",
+     "M3"
+    ],
+    [
+     "R6",
+     "R4"
+    ],
+    [
+     "R5",
+     "R3"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: inputs none (self-biased reference); only the VDD rail at the top, outputs right: V_ref stub at (780,255) on the output branch (internal net net2 in the netlist), flow top-to-bottom: VDD rail -> PMOS mirror row -> divider/BJT branches -> ground symbols; the op-amp sits between the two core branches and feeds back up to the gate line; output branch on the far right. Low-voltage bandgap reference with resistive-divider op-amp inputs; 'I' arrows mark the branch currents."
+  },
+  "grid": "row\\col    0       1       2       3       4       5       6       7       8    \n0          .       .     >M2(p)    .     <M3(p)    .       .     <M1(p)    .    \n1          .       .       .       X1      .       .       .       .       .    \n2        R6(R)     .       .       .       .       .     R4(R)     .       .    \n3        R5(R)     .       .       .       .       .     R3(R)     .     R2(R)  \n4          .       .       .       .       .     R1(R)     .       .       .    \n5          .     <Q2(Q)    .       .     <Q1(Q)    .       .       .       .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 0,
+   "pmos": 3,
+   "bjt": 2,
+   "res": 6,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 1,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 0,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_658",
+  "family_id": "fam00439",
+  "category": "power_management",
+  "complexity": "medium",
+  "n_devices": 14,
+  "circuit": "ag_658",
+  "netlist": ".subckt ag_658 VDD VSS VIN1 VIN2 VOUT1 VOUT2 VB1 IB1\nQ6 net05 VSS net010 0 npn\nQ5 net04 VIN1 net09 0 npn\nQ4 VOUT2 VB1 net011 0 npn\nQ3 VOUT1 VIN2 net012 0 npn\nQ1 VOUT1 VB1 net014 0 npn\nQ2 VOUT2 VIN2 net013 0 npn\nR8 IB1 net010 resistor\nR7 net09 IB1 resistor\nR6 net012 net04 resistor\nR5 net011 net04 resistor\nR4 net013 net05 resistor\nR3 net014 net05 resistor\nR2 VDD VOUT1 resistor\nR1 VDD VOUT2 resistor\n.ends ag_658\n.end",
+  "plan": {
+   "devices": {
+    "Q1": {
+     "col": 3,
+     "row": 1,
+     "gate": "left"
+    },
+    "Q2": {
+     "col": 5,
+     "row": 1,
+     "gate": "right"
+    },
+    "Q3": {
+     "col": 0,
+     "row": 1,
+     "gate": "left"
+    },
+    "Q4": {
+     "col": 2,
+     "row": 1,
+     "gate": "right"
+    },
+    "Q5": {
+     "col": 1,
+     "row": 3,
+     "gate": "left"
+    },
+    "Q6": {
+     "col": 4,
+     "row": 3,
+     "gate": "right"
+    },
+    "R1": {
+     "col": 5,
+     "row": 0,
+     "orient": "v"
+    },
+    "R2": {
+     "col": 3,
+     "row": 0,
+     "orient": "v"
+    },
+    "R3": {
+     "col": 3,
+     "row": 2,
+     "orient": "v"
+    },
+    "R4": {
+     "col": 5,
+     "row": 2,
+     "orient": "v"
+    },
+    "R5": {
+     "col": 2,
+     "row": 2,
+     "orient": "v"
+    },
+    "R6": {
+     "col": 0,
+     "row": 2,
+     "orient": "v"
+    },
+    "R7": {
+     "col": 2,
+     "row": 4,
+     "orient": "h"
+    },
+    "R8": {
+     "col": 3,
+     "row": 4,
+     "orient": "h"
+    }
+   },
+   "labels": [],
+   "ports": {
+    "VIN2": "left",
+    "VIN1": "left",
+    "VOUT1": "right",
+    "VOUT2": "right"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "lower (RF) differential pair with emitter degeneration",
+     "devices": [
+      "Q5",
+      "Q6",
+      "R7",
+      "R8"
+     ]
+    },
+    {
+     "name": "left switching pair (drawn Q3/Q4, R5/R6)",
+     "devices": [
+      "Q3",
+      "Q4",
+      "R6",
+      "R5"
+     ]
+    },
+    {
+     "name": "right switching pair (drawn Q5/Q6, R7/R8)",
+     "devices": [
+      "Q1",
+      "Q2",
+      "R3",
+      "R4"
+     ]
+    },
+    {
+     "name": "collector loads (drawn R3/R4)",
+     "devices": [
+      "R2",
+      "R1"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "Q5",
+     "Q6"
+    ],
+    [
+     "R7",
+     "R8"
+    ],
+    [
+     "Q3",
+     "Q2"
+    ],
+    [
+     "Q4",
+     "Q1"
+    ],
+    [
+     "R6",
+     "R4"
+    ],
+    [
+     "R5",
+     "R3"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: Gilbert-cell multiplier: V1 enters the lower degenerated pair from the left (bottom), V2 enters the switching quad from the left (middle row y~497) and is looped to the far quad transistor, the 2.5V bias joins the two inner quad bases from below the centre, and the two 'Out' pins leave to the right from the collector loads hanging from the top '+V' wire; tail current source I1 to -V at the bottom."
+  },
+  "grid": "row\\col    0       1       2       3       4       5    \n0          .       .       .     R2(R)     .     R1(R)  \n1        <Q3(Q)    .     >Q4(Q)  <Q1(Q)    .     >Q2(Q) \n2        R6(R)     .     R5(R)   R3(R)     .     R4(R)  \n3          .     <Q5(Q)    .       .     >Q6(Q)    .    \n4          .       .     ~R7(R)  ~R8(R)    .       .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 0,
+   "pmos": 0,
+   "bjt": 6,
+   "res": 8,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 2,
+   "diff": 0,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "i2n_006",
+  "family_id": "fam00990",
+  "category": "power_management",
+  "complexity": "medium",
+  "n_devices": 10,
+  "circuit": "i2n_006",
+  "netlist": ".subckt i2n_006 VDD\nX1 net5 net2 net8 OPAMP_SE\nM1 net2 net8 VDD VDD pmos\nM2 net6 net8 VDD VDD pmos\nM3 net5 net8 VDD VDD pmos\nR1 net6 0 res\nR2 net6 net7 res\nR3 net4 net5 res\nQ1 net7 0 0 npn\nQ2 net2 0 0 npn\nQ3 net4 0 0 npn\n.ends i2n_006\n.end",
+  "plan": {
+   "devices": {
+    "M1": {
+     "col": 0,
+     "row": 0,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M2": {
+     "col": 3,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M3": {
+     "col": 2,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "Q1": {
+     "col": 3,
+     "row": 4,
+     "gate": "left"
+    },
+    "Q2": {
+     "col": 0,
+     "row": 4,
+     "gate": "right"
+    },
+    "Q3": {
+     "col": 2,
+     "row": 4,
+     "gate": "left"
+    },
+    "R1": {
+     "col": 4,
+     "row": 3,
+     "orient": "v"
+    },
+    "R2": {
+     "col": 3,
+     "row": 2,
+     "orient": "v"
+    },
+    "R3": {
+     "col": 2,
+     "row": 2,
+     "orient": "v"
+    },
+    "X1": {
+     "col": 1,
+     "row": 1
+    }
+   },
+   "labels": [],
+   "ports": {},
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "PMOS current mirror MP1-MP3 driven by the op-amp",
+     "devices": [
+      "M1",
+      "M3",
+      "M2",
+      "X1"
+     ]
+    },
+    {
+     "name": "bandgap core Q1 (A), R1 + Q2 (nA)",
+     "devices": [
+      "Q2",
+      "R3",
+      "Q3"
+     ]
+    },
+    {
+     "name": "output branch R2 + Q3 (nA) with R3 to ground",
+     "devices": [
+      "R2",
+      "Q1",
+      "R1"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M1",
+     "M3"
+    ],
+    [
+     "Q2",
+     "Q3"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: VDD rail on top, GND rail at the bottom; the op-amp sits between the MP1 and MP2 columns, sensing node A (left, '+') and node B (right, '-') and driving the shared PMOS gate line; VOUT leaves at the right edge from the MP3 column, with R3 to ground at the far right."
+  },
+  "grid": "row\\col    0       1       2       3       4    \n0        >M1(p)    .     <M3(p)  <M2(p)    .    \n1          .       X1      .       .       .    \n2          .       .     R3(R)   R2(R)     .    \n3          .       .       .       .     R1(R)  \n4        >Q2(Q)    .     <Q3(Q)  <Q1(Q)    .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [
+   "port side for non-port 'net6' ignored"
+  ],
+  "signature": {
+   "nmos": 0,
+   "pmos": 3,
+   "bjt": 3,
+   "res": 3,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 1,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 0,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_442",
+  "family_id": "fam00311",
+  "category": "power_management",
+  "complexity": "medium",
+  "n_devices": 10,
+  "circuit": "ag_442",
+  "netlist": ".subckt ag_442 VDD VSS VOUT1\nQ2 VSS VSS net9 0 pnp\nQ1 VSS VSS net11 0 pnp\nQ0 VSS VSS net12 0 pnp\nR1 VOUT1 net9 resistor\nR0 net10 net11 resistor\nM6 net2 net2 net12 VSS nmos4\nM3 net8 net2 net10 VSS nmos4\nM7 VOUT1 net8 VDD VDD pmos4\nM5 net2 net8 VDD VDD pmos4\nM4 net8 net8 VDD VDD pmos4\n.ends ag_442\n.end",
+  "plan": {
+   "devices": {
+    "M3": {
+     "col": 2,
+     "row": 1,
+     "gate": "left",
+     "up": "net8"
+    },
+    "M4": {
+     "col": 2,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M5": {
+     "col": 1,
+     "row": 0,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M6": {
+     "col": 1,
+     "row": 1,
+     "gate": "right",
+     "up": "net2"
+    },
+    "M7": {
+     "col": 3,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "Q0": {
+     "col": 0,
+     "row": 3,
+     "gate": "left"
+    },
+    "Q1": {
+     "col": 2,
+     "row": 3,
+     "gate": "left"
+    },
+    "Q2": {
+     "col": 3,
+     "row": 3,
+     "gate": "left"
+    },
+    "R0": {
+     "col": 2,
+     "row": 2,
+     "orient": "v"
+    },
+    "R1": {
+     "col": 3,
+     "row": 2,
+     "orient": "v"
+    }
+   },
+   "labels": [],
+   "ports": {
+    "VOUT1": "right"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "PMOS mirror",
+     "devices": [
+      "M5",
+      "M4"
+     ]
+    },
+    {
+     "name": "NMOS pair",
+     "devices": [
+      "M6",
+      "M3"
+     ]
+    },
+    {
+     "name": "PTAT bipolar core",
+     "devices": [
+      "Q0",
+      "Q1",
+      "R0"
+     ]
+    },
+    {
+     "name": "output branch",
+     "devices": [
+      "M7",
+      "R1",
+      "Q2"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M5",
+     "M4"
+    ],
+    [
+     "M6",
+     "M3"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: inputs none (reference circuit), outputs right: Vout stub from the third column, flow top-to-bottom: VDD bar, PMOS mirror row, NMOS pair, resistors, pnp row with grounds; three vertical branches left to right (Q1 branch, Q2 branch, output branch). Self-biased PTAT/bandgap-style reference; the output branch on the right copies the PMOS mirror current into R2 + Q3."
+  },
+  "grid": "row\\col    0       1       2       3    \n0          .     >M5(p)  <M4(p)  <M7(p) \n1          .     >M6(n)  <M3(n)    .    \n2          .       .     R0(R)   R1(R)  \n3        <Q0(Q)    .     <Q1(Q)  <Q2(Q) \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 2,
+   "pmos": 3,
+   "bjt": 3,
+   "res": 2,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 0,
+   "mirror": 1,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "i2n_014",
+  "family_id": "fam00997",
+  "category": "power_management",
+  "complexity": "simple",
+  "n_devices": 6,
+  "circuit": "i2n_014",
+  "netlist": ".subckt i2n_014 VDD\nR1 net4 0 res\nR2 net5 net4 res\nM1 net3 net1 VDD VDD pmos\nM2 net1 net1 VDD VDD pmos\nQ1 net3 net3 net4 npn\nQ2 net1 net3 net5 npn\n.ends i2n_014\n.end",
+  "plan": {
+   "devices": {
+    "M1": {
+     "col": 0,
+     "row": 0,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M2": {
+     "col": 1,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "Q1": {
+     "col": 0,
+     "row": 1,
+     "gate": "right"
+    },
+    "Q2": {
+     "col": 2,
+     "row": 1,
+     "gate": "left"
+    },
+    "R1": {
+     "col": 2,
+     "row": 3,
+     "orient": "v"
+    },
+    "R2": {
+     "col": 2,
+     "row": 2,
+     "orient": "v"
+    }
+   },
+   "labels": [],
+   "ports": {},
+   "port_dirs": {},
+   "groups": [],
+   "pairs": [
+    [
+     "M1",
+     "M2"
+    ],
+    [
+     "Q1",
+     "Q2"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: inputs none (self-biased cell), outputs left: VREF is labelled on the left column (net3), flow top-to-bottom: PMOS mirror at the VDD rail, NPN pair below, emitter resistors stacked down the right column to ground. Image2Net bandgap-style cell: PMOS mirror M1/M2 (M2 diode) over NPN pair Q1/nQ2 with common bases on VREF; R1 in the nQ2 emitter, R2 from X to ground."
+  },
+  "grid": "row\\col    0       1       2    \n0        >M1(p)  <M2(p)    .    \n1        >Q1(Q)    .     <Q2(Q) \n2          .       .     R2(R)  \n3          .       .     R1(R)  \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 0,
+   "pmos": 2,
+   "bjt": 2,
+   "res": 2,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 0,
+   "mirror": 1,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "i2n_041",
+  "family_id": "fam01021",
+  "category": "power_management",
+  "complexity": "simple",
+  "n_devices": 8,
+  "circuit": "i2n_041",
+  "netlist": ".subckt i2n_041 VOUT\nR1 VOUT 0 res\nR2 net1 net3 res\nR3 VOUT net2 res\nR4 VOUT net1 res\nQ1 0 0 net3 pnp\nQ2 0 0 net2 pnp\nV1 net2 net4 DC 0\nX1 net1 net4 VOUT OPAMP_SE\n.ends i2n_041\n.end",
+  "plan": {
+   "devices": {
+    "Q1": {
+     "col": 0,
+     "row": 3,
+     "gate": "left"
+    },
+    "Q2": {
+     "col": 2,
+     "row": 3,
+     "gate": "left"
+    },
+    "R1": {
+     "col": 6,
+     "row": 2,
+     "orient": "v"
+    },
+    "R2": {
+     "col": 1,
+     "row": 1,
+     "orient": "v"
+    },
+    "R3": {
+     "col": 3,
+     "row": 0,
+     "orient": "v"
+    },
+    "R4": {
+     "col": 1,
+     "row": 0,
+     "orient": "v"
+    },
+    "V1": {
+     "col": 4,
+     "row": 1
+    },
+    "X1": {
+     "col": 5,
+     "row": 1
+    }
+   },
+   "labels": [],
+   "ports": {
+    "VOUT": "right"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "Bandgap core",
+     "devices": [
+      "Q1",
+      "Q2",
+      "R2",
+      "R3",
+      "R4"
+     ]
+    }
+   ],
+   "pairs": [],
+   "spacing": "normal",
+   "notes": "designer's drawing: inputs none (no input port), outputs right: VOUT terminal at the op-amp output (y~138), flow two resistor-transistor columns on the left (VOUT feedback rail on top, grounds at the bottom) feed X and Y rightward into the op-amp, whose output loops back over the top. Bandgap reference with an explicit input offset source VOS in series with the '+' input."
+  },
+  "grid": "row\\col    0       1       2       3       4       5       6    \n0          .     R4(R)     .     R3(R)     .       .       .    \n1          .     R2(R)     .       .       V1      X1      .    \n2          .       .       .       .       .       .     R1(R)  \n3        <Q1(Q)    .     <Q2(Q)    .       .       .       .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 0,
+   "pmos": 0,
+   "bjt": 2,
+   "res": 4,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 1,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 0,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_132",
+  "family_id": "fam00140",
+  "category": "current_mirror",
+  "complexity": "simple",
+  "n_devices": 4,
+  "circuit": "ag_132",
+  "netlist": ".subckt ag_132 VDD VSS VIN1 VOUT1 IB1\nM1 VOUT1 VIN1 VSS VSS nmos4\nR0 VIN1 VOUT1 resistor\nM0 VOUT1 VIN1 IB1 VDD pmos4\nC0 IB1 VSS capacitor\n.ends ag_132\n.end",
+  "plan": {
+   "devices": {
+    "C0": {
+     "col": 2,
+     "row": 0,
+     "orient": "v"
+    },
+    "M0": {
+     "col": 1,
+     "row": 1,
+     "gate": "left",
+     "up": "IB1"
+    },
+    "M1": {
+     "col": 1,
+     "row": 3,
+     "gate": "left",
+     "up": "VOUT1"
+    },
+    "R0": {
+     "col": 0,
+     "row": 2,
+     "orient": "h"
+    }
+   },
+   "labels": [],
+   "ports": {
+    "VIN1": "left",
+    "VOUT1": "right"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "self-biased inverter amplifier",
+     "devices": [
+      "M0",
+      "M1",
+      "R0"
+     ]
+    },
+    {
+     "name": "supply decoupling",
+     "devices": [
+      "C0"
+     ]
+    }
+   ],
+   "pairs": [],
+   "spacing": "normal",
+   "notes": "designer's drawing: inputs left: V_in pin at (100,337), outputs right: V_out pin at (385,337), flow left-to-right through the inverter column x~310 (RF across it); supply chain top-to-bottom: V_DD -> I1 -> M2 -> M1 -> ground. Current-starved inverter amplifier with resistive feedback; input and output on the same horizontal y~337."
+  },
+  "grid": "row\\col    0       1       2    \n0          .       .     C0(C)  \n1          .     <M0(p)    .    \n2        ~R0(R)    .       .    \n3          .     <M1(n)    .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 1,
+   "pmos": 1,
+   "bjt": 0,
+   "res": 1,
+   "cap": 1,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 0,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_936",
+  "family_id": "fam00562",
+  "category": "current_mirror",
+  "complexity": "simple",
+  "n_devices": 4,
+  "circuit": "ag_936",
+  "netlist": ".subckt ag_936 VSS IIN1 IOUT1 IREF1\nM3 IIN1 IIN1 VSS VSS nmos4\nM2 IREF1 net11 VSS VSS nmos4\nM1 net11 IIN1 VSS VSS nmos4\nM0 IOUT1 IREF1 net11 VSS nmos4\n.ends ag_936\n.end",
+  "plan": {
+   "devices": {
+    "M0": {
+     "col": 2,
+     "row": 0,
+     "gate": "left",
+     "up": "IOUT1"
+    },
+    "M1": {
+     "col": 2,
+     "row": 2,
+     "gate": "left",
+     "up": "net11"
+    },
+    "M2": {
+     "col": 1,
+     "row": 1,
+     "gate": "right",
+     "up": "IREF1"
+    },
+    "M3": {
+     "col": 0,
+     "row": 2,
+     "gate": "right",
+     "up": "IIN1"
+    }
+   },
+   "labels": [],
+   "ports": {},
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "input current mirror (drawn M4 diode -> M2)",
+     "devices": [
+      "M3",
+      "M1"
+     ]
+    },
+    {
+     "name": "regulation loop: drawn M1 senses the M2 drain, drawn M3 casc",
+     "devices": [
+      "M2",
+      "M0"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M3",
+     "M1"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: Regulated-cascode current mirror: three current terminals enter from the top (I_I left, I_REG centre, I_O right) with downward arrows; the input mirror M4/M2 sits on the bottom row above the ground rail, the regulating device M1 in the centre column and the output cascode M3 at the top right."
+  },
+  "grid": "row\\col    0       1       2    \n0          .       .     <M0(n) \n1          .     >M2(n)    .    \n2        >M3(n)    .     <M1(n) \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 4,
+   "pmos": 0,
+   "bjt": 0,
+   "res": 0,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 0,
+   "mirror": 1,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "i2n_104",
+  "family_id": "fam01072",
+  "category": "hierarchical",
+  "complexity": "medium",
+  "n_devices": 16,
+  "circuit": "i2n_104",
+  "netlist": ".subckt i2n_104 VOUT_p V4 VOUT_m VCMFB V1 V2 VIN_p VIN_n V3 VDD\nM1 VOUT_p V4 net10 net10 nmos\nM2 VOUT_m V4 net1 net1 nmos\nM3 net8 VCMFB 0 0 nmos\nM4 net11 VCMFB 0 0 nmos\nM5 net10 net13 net11 net11 nmos\nM6 net1 net12 net8 net8 nmos\nM7 net3 V1 0 0 nmos\nM8 net5 V2 net3 net3 nmos\nM9 net4 VIN_p net5 net5 nmos\nM10 net16 VIN_n net5 net5 nmos\nM11 VOUT_p net15 net16 net16 pmos\nM12 VOUT_m net14 net4 net4 pmos\nM13 net16 V3 VDD VDD pmos\nM14 net4 V3 VDD VDD pmos\nX1 net11 net8 net12 net13 OPAMP_FD\nX2 net16 net4 net14 net15 OPAMP_FD\n.ends i2n_104\n.end",
+  "plan": {
+   "devices": {
+    "M1": {
+     "col": 6,
+     "row": 4,
+     "gate": "left",
+     "up": "VOUT_p"
+    },
+    "M10": {
+     "col": 2,
+     "row": 3,
+     "gate": "right",
+     "up": "net16"
+    },
+    "M11": {
+     "col": 6,
+     "row": 2,
+     "gate": "left",
+     "up": "net16"
+    },
+    "M12": {
+     "col": 4,
+     "row": 2,
+     "gate": "right",
+     "up": "net4"
+    },
+    "M13": {
+     "col": 6,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M14": {
+     "col": 4,
+     "row": 0,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M2": {
+     "col": 4,
+     "row": 4,
+     "gate": "right",
+     "up": "VOUT_m"
+    },
+    "M3": {
+     "col": 3,
+     "row": 8,
+     "gate": "left",
+     "up": "net8"
+    },
+    "M4": {
+     "col": 6,
+     "row": 8,
+     "gate": "left",
+     "up": "net11"
+    },
+    "M5": {
+     "col": 6,
+     "row": 5,
+     "gate": "left",
+     "up": "net10"
+    },
+    "M6": {
+     "col": 4,
+     "row": 5,
+     "gate": "right",
+     "up": "net1"
+    },
+    "M7": {
+     "col": 1,
+     "row": 7,
+     "gate": "left",
+     "up": "net3"
+    },
+    "M8": {
+     "col": 1,
+     "row": 5,
+     "gate": "left",
+     "up": "net5"
+    },
+    "M9": {
+     "col": 0,
+     "row": 3,
+     "gate": "left",
+     "up": "net4"
+    },
+    "X1": {
+     "col": 5,
+     "row": 6
+    },
+    "X2": {
+     "col": 5,
+     "row": 1
+    }
+   },
+   "labels": [],
+   "ports": {
+    "VIN_p": "left",
+    "V2": "left",
+    "V1": "left"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "input stage (left)",
+     "devices": [
+      "M9",
+      "M10",
+      "M8",
+      "M7"
+     ]
+    },
+    {
+     "name": "PMOS half with booster A_P",
+     "devices": [
+      "M14",
+      "M13",
+      "M12",
+      "M11",
+      "X2"
+     ]
+    },
+    {
+     "name": "NMOS half with booster A_N",
+     "devices": [
+      "M2",
+      "M1",
+      "M6",
+      "M5",
+      "X1",
+      "M3",
+      "M4"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M14",
+     "M13"
+    ],
+    [
+     "M12",
+     "M11"
+    ],
+    [
+     "M2",
+     "M1"
+    ],
+    [
+     "M6",
+     "M5"
+    ],
+    [
+     "M9",
+     "M10"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: inputs left: V_in+ at the far left, V_in- between the input stage and the stack; bias pins V_1/V_2 at the left, V_CMFB at the bottom middle, outputs interior: V_out- and V_out+ on short inward stubs between the two output columns at y~324, flow left-to-right then vertical: the input pair (left) folds its drain currents into the A/B nodes of the two-column cascode stack on the right; VDD on top, grounds at the bottom. Fully differential folded-cascode with gain boosting: two vertical columns x~430/x~600 (PMOS source, boosted PMOS cascode, output, NMOS cascode, boosted NMOS cascode, NMOS sink); boosters A_P/A_N sit on the centre axis between the columns."
+  },
+  "grid": "row\\col     0        1        2        3        4        5        6    \n0           .        .        .        .     >M14(p)     .     <M13(p) \n1           .        .        .        .        .        X2       .    \n2           .        .        .        .     >M12(p)     .     <M11(p) \n3         <M9(n)     .     >M10(n)     .        .        .        .    \n4           .        .        .        .      >M2(n)     .      <M1(n) \n5           .      <M8(n)     .        .      >M6(n)     .      <M5(n) \n6           .        .        .        .        .        X1       .    \n7           .      <M7(n)     .        .        .        .        .    \n8           .        .        .      <M3(n)     .        .      <M4(n) \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 10,
+   "pmos": 4,
+   "bjt": 0,
+   "res": 0,
+   "cap": 0,
+   "ind": 0,
+   "diode": 0,
+   "cell": 2,
+   "switch": 0,
+   "clk": 0,
+   "dports": 2,
+   "diff": 1,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_440",
+  "family_id": "fam00309",
+  "category": "hierarchical",
+  "complexity": "complex",
+  "n_devices": 9,
+  "circuit": "ag_440",
+  "netlist": ".subckt INVERTER A Q VDD VSS\nM0 Q A VDD VDD pmos4\nM1 Q A VSS VSS nmos4\n.ends INVERTER\n.subckt NAND A B Q VDD VSS\nM1 Q B VDD VDD pmos4\nM0 Q A VDD VDD pmos4\nM3 net10 B VSS VSS nmos4\nM2 Q A net10 VSS nmos4\n.ends NAND\n.subckt NOR A B Q VDD VSS\nM1 Q A net5 VDD pmos4\nM0 net5 B VDD VDD pmos4\nM3 Q B VSS VSS nmos4\nM2 Q A VSS VSS nmos4\n.ends NOR\n.subckt PFD A B QA QB VDD VSS\nXI0 QA QB net65 VDD VSS NAND\nXI1 net65 net50 VDD VSS INVERTER\nXI9 net61 net63 QB VDD VSS NOR\nXI8 B QB net61 VDD VSS NOR\nXI7 net63 net50 net62 VDD VSS NOR\nXI6 net61 net62 net63 VDD VSS NOR\nXI5 net48 net50 net55 VDD VSS NOR\nXI4 net47 net55 net48 VDD VSS NOR\nXI3 net47 net48 QA VDD VSS NOR\nXI2 A QA net47 VDD VSS NOR\n.ends PFD\n.subckt ag_440 VDD VSS VB1 VB2 VCONT1 LOGICA1 LOGICB1\nXI1 net36 net35 VDD VSS INVERTER\nM5 net31 VSS net34 VDD pmos4\nM1 VCONT1 net35 net38 VDD pmos4\nM0 net38 VB2 VDD VDD pmos4\nM6 net34 VDD net31 VSS nmos4\nM3 net37 VB1 VSS VSS nmos4\nM2 VCONT1 net31 net37 VSS nmos4\nC0 VCONT1 VSS capacitor\nXI0 LOGICA1 LOGICB1 net36 net34 VDD VSS PFD\n.ends ag_440\n.end",
+  "plan": {
+   "devices": {
+    "C0": {
+     "col": 3,
+     "row": 3,
+     "orient": "h"
+    },
+    "M0": {
+     "col": 2,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "M1": {
+     "col": 2,
+     "row": 1,
+     "gate": "left",
+     "up": "net38"
+    },
+    "M2": {
+     "col": 2,
+     "row": 3,
+     "gate": "left",
+     "up": "VCONT1"
+    },
+    "M3": {
+     "col": 2,
+     "row": 4,
+     "gate": "left",
+     "up": "net37"
+    },
+    "M5": {
+     "col": 1,
+     "row": 3
+    },
+    "M6": {
+     "col": 1,
+     "row": 2
+    },
+    "XI0": {
+     "col": 0,
+     "row": 2
+    },
+    "XI1": {
+     "col": 1,
+     "row": 1
+    }
+   },
+   "labels": [],
+   "ports": {
+    "LOGICA1": "left",
+    "LOGICB1": "left",
+    "VCONT1": "right"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "PFD",
+     "devices": [
+      "XI0"
+     ]
+    },
+    {
+     "name": "UP path",
+     "devices": [
+      "XI1"
+     ]
+    },
+    {
+     "name": "DOWN-path delay matching",
+     "devices": [
+      "M6",
+      "M5"
+     ]
+    },
+    {
+     "name": "Charge pump",
+     "devices": [
+      "M0",
+      "M1",
+      "M2",
+      "M3",
+      "C0"
+     ]
+    }
+   ],
+   "pairs": [],
+   "spacing": "normal",
+   "notes": "designer's drawing: inputs left: A and B terminals into the PFD box, outputs right: Vcont terminal at the right edge, mid height, flow left to right: PFD -> inverter (QA path, upper) and transmission gate (QB path, lower) -> charge-pump column -> Vcont; VDD on top, ground symbols at the bottom. Textbook (Razavi) charge pump with PFD and delay-matched UP/DOWN drive; the PFD and inverter are hierarchical symbols."
+  },
+  "grid": "row\\col    0       1       2       3    \n0          .       .     <M0(p)    .    \n1          .      XI1    <M1(p)    .    \n2         XI0    M6(n)     .       .    \n3          .     M5(p)   <M2(n)  ~C0(C) \n4          .       .     <M3(n)    .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [
+   "pair ['M0', 'M3'] ignored",
+   "pair ['M1', 'M2'] ignored",
+   "pair ['M6', 'M5'] ignored"
+  ],
+  "signature": {
+   "nmos": 3,
+   "pmos": 3,
+   "bjt": 0,
+   "res": 0,
+   "cap": 1,
+   "ind": 0,
+   "diode": 0,
+   "cell": 2,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 0,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 2,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "i2n_061",
+  "family_id": "fam01040",
+  "category": "hierarchical",
+  "complexity": "simple",
+  "n_devices": 9,
+  "circuit": "i2n_061",
+  "netlist": ".subckt i2n_061 Va VDD Vb\nM1 Va net1 VDD VDD pmos\nM2 Vb net1 VDD VDD pmos\nX1 net4 Va net1 OPAMP_SE\nR1 Vb 0 res\nR2 Vb net2 res\nR3 Va 0 res\nD1 net2 0 diode\nD2 Va 0 diode\nV1 net4 Vb DC 0\n.ends i2n_061\n.end",
+  "plan": {
+   "devices": {
+    "D1": {
+     "col": 6,
+     "row": 5,
+     "orient": "h"
+    },
+    "D2": {
+     "col": 1,
+     "row": 4,
+     "orient": "h"
+    },
+    "M1": {
+     "col": 2,
+     "row": 0,
+     "gate": "right",
+     "up": "VDD"
+    },
+    "M2": {
+     "col": 5,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "R1": {
+     "col": 7,
+     "row": 4,
+     "orient": "v"
+    },
+    "R2": {
+     "col": 6,
+     "row": 3,
+     "orient": "v"
+    },
+    "R3": {
+     "col": 0,
+     "row": 4,
+     "orient": "v"
+    },
+    "V1": {
+     "col": 4,
+     "row": 2
+    },
+    "X1": {
+     "col": 3,
+     "row": 1
+    }
+   },
+   "labels": [],
+   "ports": {
+    "Va": "left",
+    "Vb": "right"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "PMOS current mirror M1 (x8) / M2 (x1) driven by the op-amp",
+     "devices": [
+      "M1",
+      "M2",
+      "X1"
+     ]
+    },
+    {
+     "name": "op-amp offset/servo loop: op-amp senses Va and Vb + Vo",
+     "devices": [
+      "V1"
+     ]
+    },
+    {
+     "name": "left branch at Va: R1 || D1 (x1) to GND",
+     "devices": [
+      "R3",
+      "D2"
+     ]
+    },
+    {
+     "name": "right branch at Vb: R3 + D2 (x8) in series, R2 in parallel, ",
+     "devices": [
+      "R2",
+      "D1",
+      "R1"
+     ]
+    }
+   ],
+   "pairs": [
+    [
+     "M1",
+     "M2"
+    ],
+    [
+     "R3",
+     "R1"
+    ]
+   ],
+   "spacing": "normal",
+   "notes": "designer's drawing: Bandgap-style current-mode reference: VDD wire on top, GND wire at the bottom; the M1/M2 PMOS mirror feeds the two branches Va (left: R1 || D1) and Vb (right: R3 + D2 in series, R2 in parallel); the op-amp in the centre senses Va ('+') and Vb through the source Vo ('-') and drives the shared PMOS gate line; the drawing is left/right symmetric about x~402."
+  },
+  "grid": "row\\col    0       1       2       3       4       5       6       7    \n0          .       .     >M1(p)    .       .     <M2(p)    .       .    \n1          .       .       .       X1      .       .       .       .    \n2          .       .       .       .       V1      .       .       .    \n3          .       .       .       .       .       .     R2(R)     .    \n4        R3(R)   ~D2(D)    .       .       .       .       .     R1(R)  \n5          .       .       .       .       .       .     ~D1(D)    .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 0,
+   "pmos": 2,
+   "bjt": 0,
+   "res": 3,
+   "cap": 0,
+   "ind": 0,
+   "diode": 2,
+   "cell": 1,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 0,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "i2n_058",
+  "family_id": "fam01037",
+  "category": "hierarchical",
+  "complexity": "simple",
+  "n_devices": 6,
+  "circuit": "i2n_058",
+  "netlist": ".subckt i2n_058 Vref Vout VDD\nX1 Vref net2 net1 OPAMP_SE\nR1 net2 0 res\nR2 Vout net2 res\nM1 Vout net1 VDD VDD pmos\nC1 Vout 0 cap\nI1 Vout 0 DC 0\n.ends i2n_058\n.end",
+  "plan": {
+   "devices": {
+    "C1": {
+     "col": 3,
+     "row": 2,
+     "orient": "h"
+    },
+    "I1": {
+     "col": 4,
+     "row": 2
+    },
+    "M1": {
+     "col": 1,
+     "row": 0,
+     "gate": "left",
+     "up": "VDD"
+    },
+    "R1": {
+     "col": 2,
+     "row": 3,
+     "orient": "v"
+    },
+    "R2": {
+     "col": 2,
+     "row": 1,
+     "orient": "v"
+    },
+    "X1": {
+     "col": 0,
+     "row": 0
+    }
+   },
+   "labels": [],
+   "ports": {
+    "Vref": "left",
+    "Vout": "right"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "Error Amplifier",
+     "devices": [
+      "X1"
+     ]
+    }
+   ],
+   "pairs": [],
+   "spacing": "normal",
+   "notes": "designer's drawing: inputs left: Vref enters the error amplifier '-' input from the left terminal, outputs right: Vout leaves on a horizontal wire to the open-circle terminal at the right edge, flow left-to-right (Vref -> error amplifier -> M1 gate), then down the M1 drain column to the Vout node and right to the output; feedback from the divider tap loops back left along the bottom and up into the '+' input; supply bar 'Vin' at the top, three ground symbols at the bottom. Textbook LDO: PMOS pass device under the supply bar, R1/R2 divider stacked in the M1 drain column (x~1115), Co and I_load hanging from the Vout wire to the right, and the Vfb feedback wire forming a large rectangle on the left."
+  },
+  "grid": "row\\col    0       1       2       3       4    \n0          X1    <M1(p)    .       .       .    \n1          .       .     R2(R)     .       .    \n2          .       .       .     ~C1(C)    I1   \n3          .       .     R1(R)     .       .    \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 0,
+   "pmos": 1,
+   "bjt": 0,
+   "res": 2,
+   "cap": 1,
+   "ind": 0,
+   "diode": 0,
+   "cell": 1,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 0,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
+ },
+ {
+  "pair": "ag_394",
+  "family_id": "fam00277",
+  "category": "switched_capacitor",
+  "complexity": "simple",
+  "n_devices": 4,
+  "circuit": "ag_394",
+  "netlist": ".subckt ag_394 VSS VIN1 VOUT1 VCLK1 VCLK2\nM3 VIN1 VCLK1 net2 VSS nmos4\nM4 net2 VCLK2 VOUT1 VSS nmos4\nC1 VOUT1 VSS capacitor\nC0 net2 VSS capacitor\n.ends ag_394\n.end",
+  "plan": {
+   "devices": {
+    "C0": {
+     "col": 1,
+     "row": 1,
+     "orient": "h"
+    },
+    "C1": {
+     "col": 3,
+     "row": 1,
+     "orient": "h"
+    },
+    "M3": {
+     "col": 0,
+     "row": 0
+    },
+    "M4": {
+     "col": 2,
+     "row": 0
+    }
+   },
+   "labels": [],
+   "ports": {
+    "VIN1": "left",
+    "VOUT1": "right"
+   },
+   "port_dirs": {},
+   "groups": [
+    {
+     "name": "first sampling stage",
+     "devices": [
+      "M3",
+      "C0"
+     ]
+    },
+    {
+     "name": "second sampling stage",
+     "devices": [
+      "M4",
+      "C1"
+     ]
+    }
+   ],
+   "pairs": [],
+   "spacing": "normal",
+   "notes": "designer's drawing: inputs left: V_in pin at (83,174), outputs right: V_out pin at (478,174), flow left-to-right along the signal line y~174: Vin -> M1 -> C1 node -> M2 -> C2/Vout; clocks enter from the top, capacitors hang down to ground symbols. Two cascaded track/sample switches on complementary clocks (CK, CK-bar)."
+  },
+  "grid": "row\\col    0       1       2       3    \n0        M3(n)     .     M4(n)     .    \n1          .     ~C0(C)    .     ~C1(C) \n('<' gate/base faces left, '>' faces right, '~' horizontal two-terminal; (n)/(p) MOS type)",
+  "repairs": [],
+  "signature": {
+   "nmos": 2,
+   "pmos": 0,
+   "bjt": 0,
+   "res": 0,
+   "cap": 2,
+   "ind": 0,
+   "diode": 0,
+   "cell": 0,
+   "switch": 0,
+   "clk": 0,
+   "dports": 0,
+   "diff": 0,
+   "mirror": 0,
+   "xc": 0,
+   "cascode": 0,
+   "inv": 0
+  }
  }
 ]
