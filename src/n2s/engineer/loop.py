@@ -136,6 +136,21 @@ ARMS = {
                       rounds=3, reviewer="model", finish=3),
     "v4_noimg": Arm("v4_noimg", start="model", samples=4, exemplars=True, selection="consensus", rounds=3,
                     reviewer="model", image=False, finish=3),
+    # round 6c v5: consensus selection failed the component test (pooled over test2 + test3 and on 87 development
+    # circuits: the same DF as the best house score among the same samples, more warnings) and is replaced by the house
+    # pick; band compaction before / after finishing with the area target. Ablations keep everything else.
+    "v5": Arm("v5", start="model", samples=4, exemplars=True, selection="best", rounds=3, reviewer="model",
+              finish=3, compact=True),
+    "v5_noex": Arm("v5_noex", start="model", samples=4, selection="best", rounds=3, reviewer="model", finish=3,
+                   compact=True),
+    "v5_nobrief": Arm("v5_nobrief", start="model", samples=4, exemplars=True, brief=False, selection="best",
+                      rounds=3, reviewer="model", finish=3, compact=True),
+    "v5_norules": Arm("v5_norules", start="model", samples=4, exemplars=True, rules=False, selection="best",
+                      rounds=3, reviewer="model", finish=3, compact=True),
+    "v5_noimg": Arm("v5_noimg", start="model", samples=4, exemplars=True, selection="best", rounds=3,
+                    reviewer="model", image=False, finish=3, compact=True),
+    "v5_nocompact": Arm("v5_nocompact", start="model", samples=4, exemplars=True, selection="best", rounds=3,
+                        reviewer="model", finish=3),
     "plan_ex_p3": Arm("plan_ex_p3", start="model", exemplars=True),
     # round 6b v4 (dev): the same first plan (pinned), then two rounds of script finishing on its drawing
     "plan_ex_p3f": Arm("plan_ex_p3f", start="model", exemplars=True, finish=2),

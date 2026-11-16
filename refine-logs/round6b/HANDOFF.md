@@ -79,8 +79,13 @@ Reading:
   - test4 (third fresh split, 47 pairs, data/r6_bench/TEST4_SELECTION.json, folders built) - NO annotation yet: the
     six annotation agents died on the limit (prompts: scratchpad t4_prompt_b1..6, same brief as test3 + "missing
     supply net"). Nobody has looked at test4 drawings.
+  - Component verdicts (pooled test2 + test3, results/r6b/components_pooled.json; offline selection study on 87
+    dev circuits, results/r6b/selection_study_dev.json, scripts/r6c_selection_study.py): plan, loop (warnings), house
+    rules (warnings), finishing (audit) useful; sampling borderline; exemplars / brief / picture not shown; consensus
+    FAILED -> v5 selects by house score. v5 arms defined in loop.py (v5, v5_noex, v5_nobrief, v5_norules, v5_noimg,
+    v5_nocompact; derived v5_noloop / v5_first / v5_nofinish in r6_reselect.py).
   - Resume order: finish the f3c dev run -> blind audits vs direct_loop and vs plan_ex_p3f3 (24 dev pairs) -> if
-    better: add test3 to the exemplar pool (r6b_build_exemplars SPLITS), v5 arms (= v4 + compact=True), freeze, test4
+    better: add test3 to the exemplar pool (r6b_build_exemplars SPLITS), check v5 end to end on a few dev pairs, freeze, test4
     annotation + verification + rebuild, `bash scripts/r6b_test3.sh`-style run on test4 (v5, ablations incl.
     derived w/o compaction, externals), finalize, tables, audits, deck, paper.
 - **2026-11-16 (morning): v4 frozen (d46757d, local tag r6b-v4-final; snapshot .claude/worktrees/v4final) and run once

@@ -33,7 +33,9 @@ POLICY = {"plan": "plan", "plan_loop_housesel": "best", "plan_loop_last": "last"
           # round 6b (v3): the same derivations of the v3 method
           "v3_noloop": "anchor", "v3_house": "house_sample", "v3_first": "plan",
           # round 6b (v4): the same, plus the method without script finishing (the drawing finishing started from)
-          "v4_noloop": "anchor", "v4_house": "house_sample", "v4_first": "plan", "v4_nofinish": "nofinish"}
+          "v4_noloop": "anchor", "v4_house": "house_sample", "v4_first": "plan", "v4_nofinish": "nofinish",
+          # round 6c (v5): house pick among the samples (no consensus); without loop, without sampling, without finishing
+          "v5_noloop": "house_sample", "v5_first": "plan", "v5_nofinish": "nofinish"}
 SAMPLE_TAGS = ("plan", "plan_s")
 
 

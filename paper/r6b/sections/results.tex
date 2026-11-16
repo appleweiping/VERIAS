@@ -76,11 +76,15 @@ plan carries the agreement with designers: removing the model (the rule-based en
 \WarnNoFinish{}; script finishing leaves DF unchanged (\DcmpFinishing{} \CIcmpFinishing{}) and lowers warnings
 further to \WarnOurs{}, with the large effect on judged presentation reported above. Without the house rules---text,
 checks and the house choice among the engine's drawing variants---DF drops by \DabNoRules{} \CIabNoRules{} and
-warnings triple (\WarnNoRules{}). Sampling with consensus (\DcmpSampling{} \CIcmpSampling{}), exemplars (\DabNoEx{}),
-the picture (\DabNoImg{}) and the analysis brief (\DabNoBrief{} \CIabNoBrief{}) are each within noise on this split;
-on the earlier fresh split, used for validation, sampling with consensus, exemplars and the brief each added
-0.02--0.03 to DF, so their effect is circuit-dependent and small, while the plan, the loop, the house rules and
-finishing are consistent.
+warnings triple (\WarnNoRules{}). Single-split ablations of 47 circuits are underpowered, so we pool them with the
+same ablations run on the earlier fresh split when it was still unseen (95 circuits; circuit bootstrap): the model's
+plan adds +0.166 [+0.126, +0.206] to DF; the review loop and the house rules leave DF unchanged but remove
+0.58 [0.25, 0.99] and 0.72 [0.23, 1.21] warnings per drawing; four samples add +0.014 [$-$0.004, +0.035]; exemplars
+(+0.010), the brief (+0.004) and the picture (+0.001) are not distinguishable from zero. Consensus selection fails
+the test: against the best house score among the same samples it gains nothing (0.000 [$-$0.016, +0.016]) and adds
+1.1 warnings per drawing, which an offline study of the recorded samples of 87 development circuits confirms
+(+0.005 [$-$0.02, +0.03], more warnings), although the best of four samples would gain 0.055: no reference-free rule
+we tried finds it. The next version therefore selects by house score.
 
 \paragraph{Failures and remaining problems} The lowest agreement is on circuits whose official figure is an
 abstraction (RF mixers and LNAs drawn as signal-flow sketches; a multi-cell figure drawn in one row that the engine

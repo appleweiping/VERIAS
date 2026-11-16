@@ -474,3 +474,10 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
   AnalogGenie 40, Image2Net 7; no complex candidates left).
 - 07:11 UTC 5-hour limit, then the WEEKLY limit (resets 2026-11-21 21:00 UTC): dev run f3c 11/24, test4 annotation
   agents stopped before writing anything.
+- Pooled component analysis (test2 v2 ablations + test3 v4 ablations, 95 circuits): plan +.166 [+.126, +.206];
+  loop warnings -.58 [-.99, -.25]; house rules warnings -.72 [-1.21, -.23]; samples +.014 [-.004, +.035]; exemplars
+  +.010, brief +.004, picture +.001 (ns); consensus vs house pick .000 [-.016, +.016], warnings +1.11 [+.59, +1.69].
+- Offline selection study on development data (runs/r6b_final plan_bo4, 87 flat circuits with >=2 exact samples):
+  house .725, consensus .729 (+.005 [-.02, +.03], warnings 2.26 vs 1.71), hybrids no better, oracle .780.
+  Decision: v5 = house-score pick + band compaction (arms v5*); paper ablation paragraph rewritten with the pooled
+  evidence.
