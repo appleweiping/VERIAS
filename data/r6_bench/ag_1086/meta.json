@@ -1,0 +1,144 @@
+{
+ "pair_id": "ag_1086",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1086/1086.cir",
+   "sha256": "8423f4536b53187a8681fac99768151801015a6c68b73823fa95575332bd1109"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1086/Port1086.txt",
+   "sha256": "341e0ceec4d03d940a6ff963ac89436647d78ac88f2b9e6e8af88c49a9699997"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1086/Book1086.png",
+   "sha256": "f062c9546d5cee368ae7a95868331e727f908d687024ff85865bb738515b9bde"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1086/Cadence1086.png",
+   "sha256": "4112f74a80c10b67f4c582f56f130ae1302265d7e0510ac1c342a3e2c2f50829"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "c7e4177d3b82ab63f14b0b1082703ea5e0e540f66fa4fdc8cd0fd7af0a0b18c2",
+  "top_cell": "ag_1086",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VOUT1",
+   "VB1"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "85700f09f4920938a9f2b6a5f698460a92a07413c9855ee010ffa73b0f4eaaa5",
+   "width": 1174,
+   "height": 650,
+   "scale": 1.0,
+   "bytes": 60611,
+   "source_size": [
+    1174,
+    650
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "65fe8687108905a58c22d4e2f7bd5561f61f8a2c1b961714d77eac3008ab2813",
+   "width": 1809,
+   "height": 1734,
+   "scale": 1.0,
+   "bytes": 39665,
+   "source_size": [
+    1809,
+    1734
+   ]
+  }
+ },
+ "n_devices_flat": 6,
+ "n_devices_flat_by_kind": {
+  "ind": 1,
+  "mos": 4,
+  "res": 1
+ },
+ "n_transistors_passives_flat": 6,
+ "complexity": "simple",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_1086 with the ports of Port1086.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "fe65810fa056ad679cfdf2c15c850995",
+ "category": "rf",
+ "family_id": "fam00052",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "J. Borremans, P. Wambacq, C. Soens, Y. Rolain and M. Kuijk, \"Low-Area Active-Feedback Low-Noise Amplifier Design in Scaled Digital CMOS,\" in IEEE Journal of Solid-State Circuits, vol. 43, no. 11, pp. 2422-2433, Nov. 2008, doi: 10.1109/JSSC.2008.2005434. keywords: {Low-noise amplifiers;Feedback;Noise cancellation;Radio frequency;Inductors;Impedance matching;Noise figure;Costs;Narrowband;Circuits;CMOS;dual-band;feedback;inductorless;LNA;low area;low-noise amplifier;narrowband;stacked inductor;wideband},",
+ "subset": "test4",
+ "parse_ok_flat": true,
+ "flat_device_count": 6,
+ "flat_kinds": {
+  "ind": 1,
+  "nmos": 4,
+  "res": 1
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VIN1",
+  "VOUT1",
+  "VB1"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VIN1": "signal",
+  "VOUT1": "signal",
+  "VB1": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1086",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VOUT1",
+   "VB1"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 6
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true
+}

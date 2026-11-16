@@ -51,6 +51,17 @@ STRATA_TEST3 = {
     ("hierarchical", "medium"): 3, ("hierarchical", "simple"): 1,
     ("switched_capacitor", "simple"): 1,
 }
+# test4 (round 6c: the third fresh split, final test of the compaction revision): what is left after test2 and test3
+# is simple and medium amplifiers, oscillators, comparators and RF; no complex circuit; 47 pairs
+STRATA_TEST4 = {
+    ("amplifier/OTA", "medium"): 12, ("amplifier/OTA", "simple"): 6,
+    ("oscillator", "medium"): 6, ("oscillator", "simple"): 3,
+    ("comparator", "medium"): 6, ("comparator", "simple"): 1,
+    ("RF", "simple"): 4, ("RF", "medium"): 3,
+    ("hierarchical", "simple"): 2,
+    ("power_management", "simple"): 1, ("current_mirror", "simple"): 1,
+    ("switched_capacitor", "simple"): 1, ("differential_pair", "simple"): 1,
+}
 BAD_FLAGS = ("FAMILY_MEMBER_USED_IN_REPO", "USED_IN_REPO", "SAME_TOPOLOGY_AS_ALIGN", "no_cadence_image")
 
 
@@ -77,7 +88,7 @@ def main():
     byid = {c["pair_id"]: c for c in cand["candidates"]}
     man = json.loads((Path(a.bench) / "manifest.json").read_text())
     pairs = man["pairs"] if isinstance(man, dict) else man
-    used = {p["pair_id"] for p in pairs if p.get("split") in ("dev", "test", "dropped", "test2", "test3")}
+    used = {p["pair_id"] for p in pairs if p.get("split") in ("dev", "test", "dropped", "test2", "test3", "test4")}
     for f in a.exclude:                       # round 6b: a later fresh split also avoids every earlier candidate
         e = json.loads(Path(f).read_text())
         used |= {x["pair_id"] for x in e.get("selected", [])} | set(e.get("final", []))
@@ -99,7 +110,7 @@ def main():
         by_stratum[(c["category"], c["complexity"])].append(c)
     out = {"strata": [], "selected": [], "replacements": {}, "n_eligible_pairs": len(el),
            "n_eligible_families": len(fam)}
-    for (cat, cx), n in (STRATA_TEST3 if TAG == "test3" else STRATA).items():
+    for (cat, cx), n in {"test3": STRATA_TEST3, "test4": STRATA_TEST4}.get(TAG, STRATA).items():
         lst = sorted(by_stratum.get((cat, cx), []), key=lambda c: rank(c["pair_id"]))
         if len(lst) < n:
             raise SystemExit(f"stratum {cat}/{cx}: {len(lst)} < {n}")

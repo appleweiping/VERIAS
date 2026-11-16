@@ -1,0 +1,145 @@
+{
+ "pair_id": "ag_1041",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1041/1041.cir",
+   "sha256": "df540f68af6a186d9775229cc029d762dae79aaeb15dce1d35532711c01ef3e2"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1041/Port1041.txt",
+   "sha256": "2d17beb68acc218f72c41cceaac7cd051f41eff87c0bf70453553697f08f4a6e"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1041/Book1041.png",
+   "sha256": "6bd0d8d0bf9c841605f9a00d44d61ead228a3a2681a99fd1e3cef1b2f57f3df0"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1041/Cadence1041.png",
+   "sha256": "c88a8f6fed358159a0a51b11579aeb3ffb56ea14de9fd1a48a287d18e53491c0"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "767dad63c85a98b81cea6f38d6b5573867f6262e21c6ff5811516b595fa9a97d",
+  "top_cell": "ag_1041",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VOUT1",
+   "IB1"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "a1f3de2cf5d264687720abdbd70c4756e58b5d71f0926b233122f546f3ce1ec7",
+   "width": 1104,
+   "height": 764,
+   "scale": 1.0,
+   "bytes": 54908,
+   "source_size": [
+    1104,
+    764
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "435b242b98f1a6cdbb5dff4cda3ae4b595596c67cb5c855de25326b41b6a43de",
+   "width": 2290,
+   "height": 1741,
+   "scale": 1.0,
+   "bytes": 67901,
+   "source_size": [
+    2290,
+    1741
+   ]
+  }
+ },
+ "n_devices_flat": 21,
+ "n_devices_flat_by_kind": {
+  "mos": 21
+ },
+ "n_transistors_passives_flat": 21,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_1041 with the ports of Port1041.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "2bfcc29ff23bc2c814e240c1a9028dc1",
+ "category": "comparator",
+ "family_id": "fam00014",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "492",
+ "subset": "test4",
+ "parse_ok_flat": true,
+ "flat_device_count": 21,
+ "flat_kinds": {
+  "nmos": 13,
+  "pmos": 8
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VIN1",
+  "VIN2",
+  "VOUT1",
+  "IB1"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VIN1": "signal",
+  "VIN2": "signal",
+  "VOUT1": "signal",
+  "IB1": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1041",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VOUT1",
+   "IB1"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 21
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true
+}

@@ -1,0 +1,165 @@
+{
+ "pair_id": "ag_1121",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1121/1121.cir",
+   "sha256": "c42541c8bf59a96d502cdb1ffa7103c2cf07f3aac2f9ec0c363c05bbfbfe2760"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1121/Port1121.txt",
+   "sha256": "5cbdb612eaf82db37588e3dd87156c34e357ecf354f7a4122e4b36ff400290e0"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1121/Book1121.png",
+   "sha256": "d7e023f8b6aa37d77d39f872f24f1ec3d16d17fe41968fae676fe74b9f17d6c6"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1121/Cadence1121.png",
+   "sha256": "06d31604f2c3550fe947e78cd8848df539418be4f0ba50a12f8c1f5aa0e61a10"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "98805629b64f6ff4b02731a040db736ffbd19a9a95404e26143bddb744c96375",
+  "top_cell": "ag_1121",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VIN3",
+   "VIN4",
+   "VOUT1",
+   "VOUT2",
+   "VOUT3",
+   "VOUT4",
+   "VCONT1"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "75100468978874616e52ddf7dcb5c58892e639cfda4ddc9282c3f1062a428b43",
+   "width": 500,
+   "height": 448,
+   "scale": 1.0,
+   "bytes": 74759,
+   "source_size": [
+    500,
+    448
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "18c62cd1b4e33889bf3c76f6ede5e6d7083c4a9b999c980c5ef45f667f69b24e",
+   "width": 2264,
+   "height": 1723,
+   "scale": 1.0,
+   "bytes": 61737,
+   "source_size": [
+    2264,
+    1723
+   ]
+  }
+ },
+ "n_devices_flat": 10,
+ "n_devices_flat_by_kind": {
+  "mos": 10
+ },
+ "n_transistors_passives_flat": 10,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_1121 with the ports of Port1121.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "76edfb93084ee0fda78e2936bbbd9692",
+ "category": "oscillator",
+ "family_id": "fam00079",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "In-Chul Hwang, Chulwoo Kim and Sung-Mo Kang, \"A CMOS self-regulating VCO with low supply sensitivity,\" in IEEE Journal of Solid-State Circuits, vol. 39, no. 1, pp. 42-48, Jan. 2004, doi: 10.1109/JSSC.2003.820881. keywords: {Voltage-controlled oscillators;Low-frequency noise;Delay;Circuit noise;Phase noise;Voltage;Active noise reduction;Clocks;Noise shaping;System-on-a-chip},",
+ "subset": "test4",
+ "parse_ok_flat": true,
+ "flat_device_count": 10,
+ "flat_kinds": {
+  "nmos": 6,
+  "pmos": 4
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VIN1",
+  "VIN2",
+  "VIN3",
+  "VIN4",
+  "VOUT1",
+  "VOUT2",
+  "VOUT3",
+  "VOUT4",
+  "VCONT1"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VIN1": "signal",
+  "VIN2": "signal",
+  "VIN3": "signal",
+  "VIN4": "signal",
+  "VOUT1": "signal",
+  "VOUT2": "signal",
+  "VOUT3": "signal",
+  "VOUT4": "signal",
+  "VCONT1": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1121",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VIN3",
+   "VIN4",
+   "VOUT1",
+   "VOUT2",
+   "VOUT3",
+   "VOUT4",
+   "VCONT1"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 10
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true
+}

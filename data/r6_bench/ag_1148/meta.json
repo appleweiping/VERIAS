@@ -1,0 +1,147 @@
+{
+ "pair_id": "ag_1148",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1148/1148.cir",
+   "sha256": "0e726625d8a01fb1b442a7af80843ddab505ebbc644fec0012719553c6b14133"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1148/Port1148.txt",
+   "sha256": "77d23afe6a71d39737ffb225c78c7ac1a923f3029cd4605b4204ae8070b00dd9"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1148/Book1148.png",
+   "sha256": "d136bf44d56a9ac56bf3b72df22257db2f56ecde64dee29600ce236b5116fbda"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1148/Cadence1148.png",
+   "sha256": "34b420b8f965dced2dfe83c31c6cc9565dd30cd2a103281e3d9a13cae3485148"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "1060ad90a43584fb03f2e579eacdb6533ece8f30fe31f5ab6be80825b7efa812",
+  "top_cell": "ag_1148",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VOUT1",
+   "VOUT2",
+   "VCONT1"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "7813cc64d8a7db1a4cecf39441d7fed06f84183c7ac5f789d236c502f67b8a5e",
+   "width": 486,
+   "height": 572,
+   "scale": 1.0,
+   "bytes": 25887,
+   "source_size": [
+    486,
+    572
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "eb42b100b61369200492f332a5c2bcd90e5f2574b4fa55245e991b87c69433fa",
+   "width": 1447,
+   "height": 1640,
+   "scale": 1.0,
+   "bytes": 43344,
+   "source_size": [
+    1447,
+    1640
+   ]
+  }
+ },
+ "n_devices_flat": 6,
+ "n_devices_flat_by_kind": {
+  "cap": 2,
+  "ind": 1,
+  "mos": 2,
+  "res": 1
+ },
+ "n_transistors_passives_flat": 6,
+ "complexity": "simple",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_1148 with the ports of Port1148.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "51e638dd76ce88486372f0f2f2b8b002",
+ "category": "oscillator",
+ "family_id": "fam00103",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "Seok-Ju Yun, So-Bong Shin, Hyung-Chul Choi and Sang-Gug Lee, \"A 1mW current-reuse CMOS differential LC-VCO with low phase noise,\" ISSCC. 2005 IEEE International Digest of Technical Papers. Solid-State Circuits Conference, 2005., San Francisco, CA, USA, 2005, pp. 540-616 Vol. 1, doi: 10.1109/ISSCC.2005.1494108.\nkeywords: {Phase noise;Voltage;Voltage-controlled oscillators;Switches;MOSFET circuits;Resistors;Topology;CMOS technology;Inductors;Power dissipation},",
+ "subset": "test4",
+ "parse_ok_flat": true,
+ "flat_device_count": 6,
+ "flat_kinds": {
+  "cap": 2,
+  "ind": 1,
+  "nmos": 1,
+  "pmos": 1,
+  "res": 1
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VOUT1",
+  "VOUT2",
+  "VCONT1"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VOUT1": "signal",
+  "VOUT2": "signal",
+  "VCONT1": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1148",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VOUT1",
+   "VOUT2",
+   "VCONT1"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 6
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true
+}

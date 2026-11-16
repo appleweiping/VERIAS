@@ -1,0 +1,134 @@
+{
+ "pair_id": "ag_428",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/428/428.cir",
+   "sha256": "5c4ae80be17f410948af76d22187de1a6e0977d42024a302fbc971eadc6d3a7e"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/428/Port428.txt",
+   "sha256": "8e23dcc0ef067fe3232c496604f53bbf1b3cf7f7ca52170ff24a88a32c921304"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/428/Book428.png",
+   "sha256": "3f85a36d4eedae6b2882ad86830e1c3e5c53665d07c6c29082e28b5c89adc65b"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/428/Cadence428.png",
+   "sha256": "e822988f90b8d2c9c345fc52f25d89d459b963dabbf8497679b008fe2c8ed648"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "4f0e1f0942f20c603e952ced354dc1191a84353f05b3497919ceb66abf77c90d",
+  "top_cell": "ag_428",
+  "ports": [
+   "VDD",
+   "VSS"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "46b3d5f9c7ab2cee2e4b38d627376e4e6b445820e8bbeecb825beff55374ce5d",
+   "width": 408,
+   "height": 416,
+   "scale": 1.0,
+   "bytes": 11699,
+   "source_size": [
+    408,
+    416
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "59d4d31397d6a6af884b037afb147f7371bdb6fab954bc3b5bfbedbe5e06aba4",
+   "width": 1707,
+   "height": 1749,
+   "scale": 1.0,
+   "bytes": 32919,
+   "source_size": [
+    1707,
+    1749
+   ]
+  }
+ },
+ "n_devices_flat": 5,
+ "n_devices_flat_by_kind": {
+  "cap": 2,
+  "ind": 1,
+  "mos": 1,
+  "res": 1
+ },
+ "n_transistors_passives_flat": 5,
+ "complexity": "simple",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_428 with the ports of Port428.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "76037083ec9e1f54f4b8cfa37646235b",
+ "category": "oscillator",
+ "family_id": "fam00299",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "Razavi ACMOS: oscillators",
+ "subset": "test4",
+ "parse_ok_flat": true,
+ "flat_device_count": 5,
+ "flat_kinds": {
+  "cap": 2,
+  "ind": 1,
+  "nmos": 1,
+  "res": 1
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_428",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 5
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true
+}

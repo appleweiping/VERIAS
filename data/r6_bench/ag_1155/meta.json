@@ -1,0 +1,151 @@
+{
+ "pair_id": "ag_1155",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1155/1155.cir",
+   "sha256": "3546f0fa8fcd80ca10865a4bcb33e241cf7e202f0b5961479d8a96f87015f895"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1155/Port1155.txt",
+   "sha256": "881af46ba09f1bd4b60b7f6b1d07ae35b676e6804d39636b45dae5e3dcd5343a"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1155/Book1155.png",
+   "sha256": "2ec3b0011475d4771334798340dcbc0b363f2ebef1cdce6d5a494645baec744f"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1155/Cadence1155.png",
+   "sha256": "6e273fe4ed158f88a32797fec7b23cc52e8e99b6717249c37d9c8c24ddf59f45"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "0cef92f5bbcb8c15cb1c0ccfb846c2054a2293ad700cb746083d2145cdb1a832",
+  "top_cell": "ag_1155",
+  "ports": [
+   "VDD",
+   "VSS",
+   "IB1",
+   "VCONT1",
+   "VCONT2",
+   "VCONT3",
+   "VCONT4"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "8158b5f738c458741d1fee60c1679df27787fe05e7503f222a513861fe4d7322",
+   "width": 1128,
+   "height": 1220,
+   "scale": 1.0,
+   "bytes": 66553,
+   "source_size": [
+    1128,
+    1220
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "5d14dbd2f67b03f3d306074351d458a284445bc22cea13ebdac67115d4354808",
+   "width": 909,
+   "height": 1662,
+   "scale": 1.0,
+   "bytes": 29675,
+   "source_size": [
+    909,
+    1662
+   ]
+  }
+ },
+ "n_devices_flat": 11,
+ "n_devices_flat_by_kind": {
+  "ind": 1,
+  "mos": 10
+ },
+ "n_transistors_passives_flat": 11,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_1155 with the ports of Port1155.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "b57d2a14c246277d92bd9ac01f84e5be",
+ "category": "oscillator",
+ "family_id": "fam00109",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "D. Hauspie, E. -C. Park and J. Craninckx, \"Wideband VCO With Simultaneous Switching of Frequency Band, Active Core, and Varactor Size,\" in IEEE Journal of Solid-State Circuits, vol. 42, no. 7, pp. 1472-1480, July 2007, doi: 10.1109/JSSC.2007.899105. keywords: {Wideband;Voltage-controlled oscillators;Frequency;Varactors;Tuning;Phase noise;Energy consumption;Capacitance;Phase locked loops;Signal generators;Phase noise;tuning range;voltage-controlled oscillator},",
+ "subset": "test4",
+ "parse_ok_flat": true,
+ "flat_device_count": 11,
+ "flat_kinds": {
+  "ind": 1,
+  "nmos": 8,
+  "pmos": 2
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "IB1",
+  "VCONT1",
+  "VCONT2",
+  "VCONT3",
+  "VCONT4"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "IB1": "signal",
+  "VCONT1": "signal",
+  "VCONT2": "signal",
+  "VCONT3": "signal",
+  "VCONT4": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1155",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "IB1",
+   "VCONT1",
+   "VCONT2",
+   "VCONT3",
+   "VCONT4"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 11
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true
+}
