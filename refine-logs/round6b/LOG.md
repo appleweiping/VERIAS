@@ -452,3 +452,12 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
 - test3 complete: 47 pairs; 18 rejections (broken source netlists: missing supply / centre taps, merged nodes,
   floating gates, shorted devices, different circuits); 11 annotation fixes by the verifier in 8 pairs.
 - v3 branch merged into the session branch (9fe4ba1).
+
+## 2026-11-16 (v4 dev decision, freeze, test3 run)
+- Dev (24 audit pairs): plain finishing vs unfinished 14/8/2, 18/5/1; vs direct_loop 11/3/10, 8/5/11. Checklist
+  finishing (3 rounds) vs plain finishing 12/5/7, 12/7/5 (accepted 16 vs 13) -> adopted; vs direct_loop 8/5/11,
+  9/5/10. v4 end-to-end plumbing on 4 dev pairs (incl. hierarchical) exact.
+- v4 frozen d46757d; test3 run 00:25-05:10 UTC (4+3 model workers, 3+2 external, 1 CPU; usage limit 02:58, reset
+  04:30, 15 jobs re-run). Finalize: 188 derived jobs, 658 delivered drawings re-verified (48 not exact: external
+  methods), 940 evaluation records.
+- test3 numbers: see HANDOFF s.4; tables via `scripts/r6b_make_tables.py --method v4 --split test3 --pref ...`.

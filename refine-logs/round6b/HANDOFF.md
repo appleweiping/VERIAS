@@ -69,6 +69,19 @@ Reading:
   versions (`tests/round6b/test_agent_parity.py`).
 
 ## 4. Status (see LOG.md for numbers)
+- **2026-11-16 (morning): v4 frozen (d46757d, local tag r6b-v4-final; snapshot .claude/worktrees/v4final) and run once
+  on test3 (runs/r6b_test3; results/r6b/test3; paper tables paper/r6b/tables).** 47/47 exact; DF .696 vs Script+L
+  .700 (-.003 [-.037, +.029], parity), Script .657 (+.040 [-.018, +.108]), EEschematic 3/47, ELK .22, engine alone .49
+  (LLM +.205). Warnings 0.7 (Script+L 1.2), crossings 1.5 (1.1), cost $1.64 vs $0.95. Groups: ahead on amplifiers,
+  comparators, power, hierarchical, Image2Net; behind on RF (.51 vs .66) and 2 current mirrors. Blind audit vs
+  Script+L: official 14/7/26, readable 15/7/25, accepted 31 vs 32. Finishing (finished vs unfinished): 25/19/3,
+  35/9/3, accepted 43 vs 23. Ablations: loop +.013, house rules +.020 (warnings 2.4 without), finishing 0 DF; the
+  rest within noise. One usage-limit stop (02:55-04:30 UTC, 15 jobs moved to runs/r6b_test3/_ratelimited_0258 and
+  re-run; no finished session carries a limit message). Decks: results/r6b/deck/review_deck_test3.pptx,
+  review_deck_test3_finishing.pptx. Validation run of v4 on test2 (runs/r6b_test2, arm v4; externals from the v2
+  run, baseline code unchanged) for a split with 10 complex circuits.
+- **Open:** presentation spacing (judges' main complaint: empty areas / stretched layouts, label stubs, detours);
+  RF signal-flow figures; few complex circuits in test3; Virtuoso import unvalidated (no environment).
 - **2026-11-16 (night): v3 + v4 on development data; test3 ready.**
   - **v3 presentation (merged):** ports wired to their nets (no standalone edge pins joined by labels), outer-band
     routing variants (no wire loops around the drawing), house checks v4 (floating port = warning, wired interior
