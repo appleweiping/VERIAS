@@ -44,6 +44,7 @@ class Arm:
     engine: tuple = ()                # round 6b: engine switches of this arm ((ProbeConfig field, value), ...): ablations
     marks: bool = True                # round 6b: the picture marks the located findings with their ids (tiles.marked_svg)
     finish: int = 0                   # round 6b v4: rounds of script finishing on the selected drawing (0: none)
+    compact: bool = False             # round 6c: band compaction before and after finishing, plus an area target
 
     @property
     def needs_model(self) -> bool:
@@ -140,6 +141,8 @@ ARMS = {
     "plan_ex_p3f": Arm("plan_ex_p3f", start="model", exemplars=True, finish=2),
     # the same with the designer checklist in the finishing prompt and up to three rounds (the v4 setting)
     "plan_ex_p3f3": Arm("plan_ex_p3f3", start="model", exemplars=True, finish=3),
+    # round 6c (dev): the same with band compaction before / after finishing and the area target in its prompt
+    "plan_ex_p3f3c": Arm("plan_ex_p3f3c", start="model", exemplars=True, finish=3, compact=True),
     "plan_ex_p2": Arm("plan_ex_p2", start="model", exemplars=True,
                       engine=(("port_standalone", True), ("label_port_edge", True), ("outer_band", False))),
     # baselines: the model draws every coordinate and wire itself (editor scripting without our engine)
@@ -182,6 +185,26 @@ automatically. Answer {"problems": [str], "action": "revise"|"accept", "drawing"
 null}: "accept" when nothing a designer would rework is left."""
 
 
+COMPACT_AREA_TARGET = 25000          # round 6c: area per device of compact development drawings (scripted, dev split)
+
+
+def _warn(v) -> int:
+    return int(((v.review or {}).get("metrics") or {}).get("warnings") or 0)
+
+
+def _try_compact(s, wb, v, log, tag):
+    """A compacted copy of version v when it is exact and adds no house-rule warning, else v."""
+    try:
+        c = wb.compact(v, tag=tag)
+    except Exception as e:  # noqa: BLE001 - compaction is optional
+        s.events.append({"compact_failed": f"{type(e).__name__}: {str(e)[:300]}"})
+        return v
+    if c is not None and c.electrical_ok and c.png.exists() and _warn(c) <= _warn(v):
+        log(f"[{s.cid}] {tag}: v{c.idx} (from v{v.idx})")
+        return c
+    return v
+
+
 def _finish(s, wb, client, a, log):
     """Round 6b v4: script finishing. The drawing the arm's policy selects is written in the direct drawing format
     (Workbench.get_drawing / llm_direct.from_schematic) and the model revises it for up to a.finish rounds, seeing the
@@ -195,13 +218,16 @@ def _finish(s, wb, client, a, log):
     if base is None:
         s.events.append({"finish_skipped": "nothing deliverable"})
         return None
+    sel = base                                      # the policy's choice: what 'w/o finishing' delivers
+    if a.compact:                                   # round 6c: finishing starts from the compacted drawing
+        base = _try_compact(s, wb, base, log, "compact0")
     try:
         obj, lib_doc, _gen = wb.drawing_json(base)
     except Exception as e:  # noqa: BLE001 - finishing is skipped, never approximated
         s.events.append({"finish_skipped": f"{type(e).__name__}: {str(e)[:400]}"})
         return None
     sysp = finish_system_prompt(DIRECT_HELP.format(lib=lib_doc) + "\n" + FINISH_FORMAT, rules=a.rules)
-    s.events.append({"finish_base": base.idx, "t": round(time.perf_counter() - s.t0, 2)})
+    s.events.append({"finish_base": sel.idx, "finish_start": base.idx, "t": round(time.perf_counter() - s.t0, 2)})
     log(f"[{s.cid}/{a.name}] finishing v{base.idx}")
     cur, cur_obj, out, note = base, obj, None, ""
     for k in range(1, a.finish + 1):
@@ -213,7 +239,15 @@ def _finish(s, wb, client, a, log):
             {"images": [], "text": ""}
         shown = ("The image is the current drawing as saved by xschem." + ("\n" + pics["text"] if pics["text"] else "")
                  if pics["images"] else "")
-        txt = (f"# Finishing round {k} of {a.finish}: cell `{s.cid}`\n\n{ref}\n\n{shown}{note}\n\n"
+        size = ""
+        if a.compact:                               # round 6c: how stretched the drawing is, in numbers
+            apd = ((cur.review or {}).get("metrics") or {}).get("area_per_device")
+            if apd:
+                size = (f"\n\n## Size\nThis drawing uses about {int(apd)} square units per device; compact designer-style "
+                        f"drawings of such circuits use about {COMPACT_AREA_TARGET}. "
+                        + ("Tighten it: move whole groups closer (rows and columns), shorten long runs, keep text clear."
+                           if apd > 1.15 * COMPACT_AREA_TARGET else "Its size is fine; do not spread it out."))
+        txt = (f"# Finishing round {k} of {a.finish}: cell `{s.cid}`\n\n{ref}\n\n{shown}{note}{size}\n\n"
                f"## Electrical check\n{(cur.lvs or {}).get('summary', '')}"
                + (f"\n\n## House-rule checks\n{findings_text(cur.review) if cur.review else ''}" if a.rules else "")
                + f"\n\n## Current drawing (JSON)\n```json\n{json.dumps(cur_obj)[:120000]}\n```\n"
@@ -813,6 +847,12 @@ def run(deck, out_dir, arm: str | Arm, client=None, cid: str | None = None, seed
         extra = {"arm_cfg": a.__dict__, "understanding": understanding, "model_failed": model_failed,
                  "driver": "fixed"}
         fin = _finish(s, wb, client, a, log) if a.finish else None
+        if a.compact:                               # round 6c: close the bands finishing left
+            last = fin if fin is not None else s.select(a.selection)
+            if last is not None:
+                c = _try_compact(s, wb, last, log, "compact1")
+                if c is not last:
+                    fin = c
         if fin is not None:
             rec = wb.finalize(version=fin.idx, extra=extra)
         elif judged is not None:

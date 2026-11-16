@@ -114,6 +114,11 @@ class Workbench:
                                                                        "base": {"type": "integer"},
                                                                        "tag": {"type": "string"}},
                                         "required": ["drawing"]}, self._set_drawing)
+        T("compact", "Close the empty bands of a version's drawing (default: the one the delivery rule picks): every band "
+          "that only perpendicular wires cross is shrunk, everything beyond it moves rigidly, so connectivity is "
+          "unchanged; the result is built, re-opened, re-netlisted and checked as a new version (delivered by name).",
+          {"type": "object", "properties": {"version": {"type": "integer"}, "gap": {"type": "integer"}}},
+          self._compact)
         if self.tcl:
             from .prompts import TCL_HELP
             T("edit_tcl", "Expert: run a raw xschem editor script on a version's saved drawing (" + TCL_HELP + ")",
@@ -324,6 +329,45 @@ class Workbench:
             v = self.s._record(tag, "finish", build={"ok": False, "error": f"malformed drawing: "
                                                                          f"{type(e).__name__}: {str(e)[:800]}"})
         return v
+
+    def compact(self, base, gap: int = 20, tag: str = "compact"):
+        """Round 6c: band compaction (n2s.compact) of a version's drawing as a new version (origin 'finish'), built and
+        verified; None when the version's drawing is not available in the editor format."""
+        from ..baselines.llm_direct import finish_annotate, restore_text
+        from ..compact import compact
+        from .engine import Draft
+        from .loop import _direct_draft
+        self._check_budget()
+        sch = getattr(base, "ir", None)
+        if sch is None:
+            try:
+                obj, _doc, gen = self.drawing_json(base)
+            except ValueError:
+                return None
+            bcfg = self._direct_ctx()
+            with self.s.eng.ctx.rails_ctx():
+                sch = _direct_draft(obj, self.s.eng.c, bcfg).sch
+            restore_text(sch, gen, self.s.eng.c, bcfg)
+            finish_annotate(sch, self.s.eng.c)
+        sch2, info = compact(sch, gap=gap)
+        if not (info.get("removed_x") or info.get("removed_y")):
+            return None
+        d = Draft(sch=sch2, pl=None, labels=frozenset(), port_sides={}, verified=True, rung=0, source="compact")
+        v = self.s.from_draft(d, tag, plan=getattr(base, "plan", None), present=False, parent=base.idx, origin="finish")
+        self.s.events.append({"compact": {"base": base.idx, "version": v.idx, **info}})
+        return v
+
+    def _compact(self, version=None, gap: int = 20):
+        try:
+            b = self._base(version) if version is not None else self.s.select(DEFAULT_POLICY)
+            if b is None:
+                return ToolOutput("nothing deliverable yet: draw a plan first", is_error=True)
+            v = self.compact(b, gap=gap, tag=self._auto_tag("compact"))
+        except BudgetExceeded:
+            raise
+        if v is None:
+            return ToolOutput("nothing to compact: no empty band, or the drawing is not in the editor format")
+        return self.version_output(v)
 
     def _get_drawing(self, version=None):
         try:
