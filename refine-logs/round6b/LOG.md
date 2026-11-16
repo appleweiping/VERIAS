@@ -465,3 +465,12 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
   .688 vs Script+L .652 (+.037 [+.006, +.070]), complex .61 vs .54; finishing +.006 DF; audit vs Script+L 12/7/29
   official, 14/7/27 readable, accepted 25 vs 27. Paper results section, abstract, intro and conclusion rewritten
   for test3 (final) + test2 (validation); 6 pages + references.
+
+## 2026-11-16 (round 6c start; weekly limit)
+- Judges' main complaint on test3/test2 (ours vs Script+L): spacing (21 of 25 readability losses mention empty areas
+  / stretch). Measured: area per device ours 33k vs Script+L 26k (test3 mean), bends 12.4 vs 9.0.
+- Band compaction (n2s.compact) + area target in the finishing prompt; dev arm plan_ex_p3f3c.
+- test4 selected (47; amplifier 18, oscillator 9, comparator 7, RF 7, hierarchical 2, power/mirror/SC/diff 1 each;
+  AnalogGenie 40, Image2Net 7; no complex candidates left).
+- 07:11 UTC 5-hour limit, then the WEEKLY limit (resets 2026-11-21 21:00 UTC): dev run f3c 11/24, test4 annotation
+  agents stopped before writing anything.

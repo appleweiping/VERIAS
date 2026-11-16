@@ -69,6 +69,20 @@ Reading:
   versions (`tests/round6b/test_agent_parity.py`).
 
 ## 4. Status (see LOG.md for numbers)
+- **2026-11-16 14:15 UTC: STOPPED by the subscription's WEEKLY limit (resets 2026-11-21 21:00 UTC).** Round 6c
+  (compactness, the judges' main complaint) is in progress:
+  - code: `src/n2s/compact.py` (band compaction, exact, tested in tests/round6b/test_r6c_compact.py), Workbench tool
+    `compact`, loop option `compact` (before/after finishing + area target in the finishing prompt), dev arm
+    `plan_ex_p3f3c`; snapshot .claude/worktrees/v5dev (commit with the compaction code).
+  - dev run runs/r6b_v4dev/f3c stopped at 11/24 (all exact; STOPPED_USAGE_LIMIT; remove it and re-run the same
+    command - finished jobs are skipped): on the 4 pairs scored so far area/device -22 % at equal DF (too few to judge).
+  - test4 (third fresh split, 47 pairs, data/r6_bench/TEST4_SELECTION.json, folders built) - NO annotation yet: the
+    six annotation agents died on the limit (prompts: scratchpad t4_prompt_b1..6, same brief as test3 + "missing
+    supply net"). Nobody has looked at test4 drawings.
+  - Resume order: finish the f3c dev run -> blind audits vs direct_loop and vs plan_ex_p3f3 (24 dev pairs) -> if
+    better: add test3 to the exemplar pool (r6b_build_exemplars SPLITS), v5 arms (= v4 + compact=True), freeze, test4
+    annotation + verification + rebuild, `bash scripts/r6b_test3.sh`-style run on test4 (v5, ablations incl.
+    derived w/o compaction, externals), finalize, tables, audits, deck, paper.
 - **2026-11-16 (morning): v4 frozen (d46757d, local tag r6b-v4-final; snapshot .claude/worktrees/v4final) and run once
   on test3 (runs/r6b_test3; results/r6b/test3; paper tables paper/r6b/tables).** 47/47 exact; DF .696 vs Script+L
   .700 (-.003 [-.037, +.029], parity), Script .657 (+.040 [-.018, +.108]), EEschematic 3/47, ELK .22, engine alone .49
