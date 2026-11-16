@@ -2,71 +2,69 @@
 \label{sec:results}
 
 \paragraph{Setup} Every model call goes to Claude Opus~5.5 through the Claude Code CLI on a subscription (costs are
-API list prices of the same calls). \sys{} makes four plan requests and up to three review rounds per cell; the
-external LLM methods use the same model, netlists, checker and evaluator. \textsc{Script} writes one xschem script
-per cell; \textsc{Script+L} adds three rounds of the same picture, electrical verdict and house-rule findings that our
-loop sees. EEschematic follows the released pipeline with its own budget; ELK lays out the same symbols. All
-methods and ablations ran once on the \BenchTest{} test circuits under one frozen code version; every delivered
-file was then re-verified on its SHA-bound bytes, and a failed or missing job counts as a failure.
+API list prices of the same calls). \sys{} makes four plan requests, up to three review rounds and up to three
+finishing rounds per cell; the external LLM methods use the same model, netlists, checker and evaluator.
+\textsc{Script} writes one xschem drawing per cell in the same drawing format our finishing step uses;
+\textsc{Script+L} adds three rounds of the same picture, electrical verdict and house-rule findings that our loop
+sees. EEschematic follows the released pipeline with its own budget; ELK lays out the same symbols. All methods and
+ablations ran once on the \BenchTest{} test circuits under one frozen code version; every delivered file was then
+re-verified on its SHA-bound bytes, and a failed or missing job counts as a failure.
 
 \input{tables/main}
 
 \paragraph{Comparison with external methods} Table~\ref{tab:main}. \sys{} delivers \SROurs{} electrically exact
-drawings and the highest agreement with the official drawings, DF$_\text{all}$ \DFallOurs{}. The strongest external
-method, the model scripting the editor itself with the same check-and-fix loop, is exact on \SRDirectLoop{} circuits
-at \DFallDirectLoop{}: \sys{} is ahead by \DallDirectLoop{} (95\% CI \CIallDirectLoop{}; better / tied / worse on
-\WTLallDirectLoop{} circuits). Without the loop, scripting fails on three circuits and reaches \DFallDirect{}
-(\sys{} \DallDirect{}, \CIallDirect{}); on the \NxDirect{} circuits it does draw exactly, its arrangement is close to
-ours (\DxDirect{}, \CIxDirect{}), but its drawings carry \WarnDirect{} house-rule warnings each against \WarnOurs{}
-for \sys{}. EEschematic is exact on \SREESch{} circuits (on development circuits we traced its failures to omitted current
-sources and to bulks and tails left unconnected by its wiring step); where it is exact, its arrangement is good.
-ELK is exact by construction but unreadable (\ErrELK{} overlap errors per drawing). \sys{} is also cheaper and
-faster than \textsc{Script+L} (\$\CostOurs{} vs.\ \$\CostDirectLoop{}, \WallOurs{}\,s vs.\ \WallDirectLoop{}\,s per
-circuit): four short plans are cheaper than one long script whose every coordinate the model must write.
+drawings. On these circuits---mostly of medium size, few complex ones were left after the earlier splits---its
+arrangement agrees with the official drawings as well as that of the strongest external method, the model scripting
+the editor itself with the same check-and-fix loop (DF$_\text{all}$ \DFallOurs{} vs.\ \DFallDirectLoop{};
+difference \DallDirectLoop{}, 95\% CI \CIallDirectLoop{}; better / tied / worse on \WTLallDirectLoop{} circuits).
+Without the loop, scripting fails on three circuits (\sys{} \DallDirect{}, \CIallDirect{}). EEschematic is exact on
+\SREESch{} circuits (on development circuits we traced its failures to omitted current sources and to bulks and tails
+left unconnected by its wiring step), and ELK is exact by construction but unreadable (\ErrELK{} overlap errors per
+drawing). \sys{} carries the fewest house-rule warnings (\WarnOurs{} per drawing against \WarnDirectLoop{}) but
+slightly more crossings (\CrossOurs{} vs.\ \CrossDirectLoop{}), and it costs more (\$\CostOurs{} vs.\
+\$\CostDirectLoop{}, \WallOurs{}\,s vs.\ \WallDirectLoop{}\,s per circuit): four plans, the review and the finishing
+rounds against one script and its revisions.
 
 \paragraph{Blind pairwise audit} DF compares where devices, pairs and ports are; a reader also sees wires, labels
 and space. For each test circuit, two Claude judges saw our drawing and \textsc{Script+L}'s as anonymous X and Y, in
 swapped order, next to the official drawing. Summed over both judges, our drawing is closer to the official one on
 \PrefOffW{} circuits, tied on \PrefOffT{} and further on \PrefOffL{}; it is the more readable one on \PrefReadW{},
 tied on \PrefReadT{} and less on \PrefReadL{}; both judges accept ours without rework on \PrefAccOurs{} circuits and
-the baseline's on \PrefAccExt{}. The judges agree after un-swapping (\PrefOffAgree{} and \PrefReadAgree{}), and their
-reasons are consistent: our engine places interface ports as separate pins at the drawing edge joined to the circuit
-by name labels, routes some nets around the whole drawing, and spreads blocks over empty space, while the scripted
-drawings are compact and wire every port. The judges thus prefer the scripted \emph{presentation} by a wide margin
-although the arrangement of our drawings agrees better with the official one (DF) and carries fewer rule
-violations. The presentation choices are the engine's, not the model's, and are the main open problem.
+the baseline's on \PrefAccExt{} (judges agree after un-swapping on \PrefOffAgree{} and \PrefReadAgree{}). Both
+methods thus deliver an acceptable drawing equally often, but where they differ the judges more often prefer the
+scripted one; their reasons are mostly spacing (large empty areas, stretched layouts), label stubs where a short wire
+would do, and wire detours---presentation, not arrangement. Script finishing is what brought \sys{} to this point:
+in the same audit format, the finished drawing against the drawing finishing started from is closer to the official
+one on 25 circuits (19 ties, 3 worse), more readable on 35 (9 ties, 3 worse), and accepted by both judges on 43
+circuits against 23 (\texttt{results/r6b/test3/pref\_finish}). Its effect is on presentation: DF is unchanged
+(Table~\ref{tab:ablation}).
 
 \input{tables/groups}
 
-\paragraph{By source, type and complexity} Table~\ref{tab:groups}. The gain over the best external method grows
-with circuit size: on the \TestComplex{} complex circuits \sys{} reaches 0.62 against 0.54 for the best external
-method, on medium circuits it leads by 0.03, and on simple ones it ties \textsc{Script+L}. It leads on comparators, switched-capacitor circuits, oscillators, RF and hierarchical designs, and
-on both sources. It trails on three small groups: current mirrors (3 circuits), power management (5) and filters (3),
-by 0.05--0.06. Every external method fails somewhere; \sys{} has no electrical failure in any group.
+\paragraph{By source, type and complexity} Table~\ref{tab:groups}. \sys{} is the best method on amplifiers,
+comparators, power management and hierarchical designs and on the Image2Net circuits; it trails clearly on RF
+circuits (0.51 vs.\ 0.66 over 7 circuits), whose official figures are textbook signal-flow sketches of mixers and
+LNAs, and on the two current mirrors. Every external method fails somewhere; \sys{} has no electrical failure in any
+group.
 
 \input{tables/ablation}
 
-\paragraph{Where the gain comes from} Table~\ref{tab:ablation} removes one component at a time. Removing the model
-(the rule-based engine alone) costs \DabNoLLM{} \CIabNoLLM{}: the model's floor plan is the main source of agreement
-with designers, and a single plan already gains \DcmpPlan{} \CIcmpPlan{} over the engine. Drawing four plans and
-keeping the consensus sample adds \DcmpSampling{} \CIcmpSampling{} over the first plan; choosing among the same
-samples by consensus instead of by house score adds \DcmpConsensus{} \CIcmpConsensus{}, at the price of three more
-plan calls. The retrieved designer exemplars add \DabNoEx{} \CIabNoEx{} and the analysis brief \DabNoBrief{}
-\CIabNoBrief{}; without either, one circuit is no longer drawn exactly. The review loop does not move DF
-(\DcmpLoop{} \CIcmpLoop{}) but improves the drawing a reader sees: house-rule warnings fall from \WarnNoLoop{} to
-\WarnOurs{} per drawing and crossings from \CrossNoLoop{} to \CrossOurs{}; the picture adds \DabNoImg{}. The house-rule
-\emph{text} has no measurable effect on the test split (\DabNoRules{} \CIabNoRules{}): the conventions we read off
-the development drawings did not transfer to the new sources, whereas the exemplars, which show how designers drew
-related circuits instead of stating rules, did. On the development data the same picture holds (a single model plan
-+0.146 over the engine, exemplars +0.021 [+0.005, +0.038], house rules and the marked picture within noise), which is
-why the method was revised toward samples, consensus and exemplars before the test split was opened. Individually,
-the components other than the model are each within their confidence intervals; together, samples, consensus and
-exemplars are what lifts \sys{} above the best external method.
+\paragraph{Where the gain comes from} Table~\ref{tab:ablation} removes one component at a time. The model's floor
+plan carries the agreement with designers: removing the model (the rule-based engine alone) costs \DabNoLLM{}
+\CIabNoLLM{}, and a single plan already gains \DcmpPlan{} \CIcmpPlan{} over the engine. The review loop adds
+\DcmpLoop{} \CIcmpLoop{} on top of the consensus sample and lowers house-rule warnings from \WarnNoLoop{} to
+\WarnNoFinish{}; script finishing leaves DF unchanged (\DcmpFinishing{} \CIcmpFinishing{}) and lowers warnings
+further to \WarnOurs{}, with the large effect on judged presentation reported above. Without the house rules---text,
+checks and the house choice among the engine's drawing variants---DF drops by \DabNoRules{} \CIabNoRules{} and
+warnings triple (\WarnNoRules{}). Sampling with consensus (\DcmpSampling{} \CIcmpSampling{}), exemplars (\DabNoEx{}),
+the picture (\DabNoImg{}) and the analysis brief (\DabNoBrief{} \CIabNoBrief{}) are each within noise on this split;
+on the earlier fresh split, used for validation, sampling with consensus, exemplars and the brief each added
+0.02--0.03 to DF, so their effect is circuit-dependent and small, while the plan, the loop, the house rules and
+finishing are consistent.
 
-\paragraph{Failures and remaining problems} Beyond the presentation gap above, the lowest agreement is on circuits whose official figure is a textbook
-abstraction (a continuous-time filter drawn as a symmetric switch lattice, DF 0.10; RF mixers and LNAs drawn as
-signal-flow sketches, 0.28--0.37) and on large op-amps (0.41 for a 40-device gain-boosted amplifier), where every
-method scores below 0.5. Readability of the largest circuits remains the open problem: \sys{}'s drawings are exact and carry
-the fewest house-rule warnings, but they have about 1.6 times as many wire bends as the scripted drawings (20.9 vs.\
-12.7 per drawing) and more area per device, because the engine routes every connection as a wire around the placed
-blocks where a designer would often break a long bias line into labels.
+\paragraph{Failures and remaining problems} The lowest agreement is on circuits whose official figure is an
+abstraction (RF mixers and LNAs drawn as signal-flow sketches; a multi-cell figure drawn in one row that the engine
+breaks into a grid). The remaining readability gap is spacing: our drawings are larger than the scripted ones (area
+per device and bends), because the engine reserves channels for routing that a designer compacts by hand; finishing
+recovers part of it. The test split has only three complex circuits, so it says little about the large circuits on
+which the plan helped most in development.

@@ -1,0 +1,852 @@
+{
+ "judgments": [
+  {
+   "batch": 0,
+   "judge": "judge1",
+   "pairs": [
+    {
+     "pair": "i2n_022",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": true,
+     "reason": "Both place the devices like the official (M3/M1 outer PMOS, M4/M2 load pair, M8/M9 pair, M6/M7/M5 bottom). The official wires the bias line (net12), the tail (net8 to M7) and the output-stage gates net1/net5 from the first-stage drains; Y wires all of these. X turns net8, net12, net1 and net5 into labels, sends net1 on a detour through a stub near R1, and puts the net9 and net5 labels side by side at M9. X's only closer match is the wired VDD/VSS rails."
+    },
+    {
+     "pair": "i2n_093",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": true,
+     "reason": "The device placement is the same in both. Y puts C1 directly between net22 and OUT next to M2's gate, as the official places Cc beside its output device, and gives the M5-M4 gate line a clean path. In X the net9 gate wire to M3 loops up over the top of M4, the R1 label runs into the INN port text ('R1INN'), and C1 needs an extra jog. Y's net9 wire to M3 crosses M4's drain once, which is a minor cost."
+    },
+    {
+     "pair": "ag_636",
+     "official": "tie",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Both drawings share the same topology and placement: Q0/Q5 and Q3/Q4 PNP stacks, the Q11/Q10-Q9 and Q6/Q7-Q8 NPN mirrors, IB1 tail and VIN ports, and the net8 wire over the top to Q4's base. Both split the PNP mirror the same way, so neither is closer to the official. X is narrower: the Q1/Q2 input pair sits closer together with less empty middle, while Y is about 10% wider with a larger empty gap."
+    },
+    {
+     "pair": "ag_977",
+     "official": "tie",
+     "readable": "tie",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "X and Y are pixel-identical. Both draw the six cells (M0/M1 ... M10/M11) as a 3x2 grid with supply symbols, whereas the official is one row sharing VDD and VSS rails. Each cell is clean and readable."
+    },
+    {
+     "pair": "ag_923",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "X is symmetric about the centre axis: M6/M5 sit above the M2/M3 pair and R0/R1 run in line, with the net36 midpoint wired up to the gate line, close to the official Voc feeding M21A/B. Tail M4 is centred, and the only label is IB1 at M7. In Y the VOUT1/VOUT2 columns bulge sideways around R0/R1. Y's IB1 wire crosses the VOUT2 line, runs nearly in line with the VOUT2 bulge, and takes a long detour to M7 at the bottom right, leaving a large empty area."
+    },
+    {
+     "pair": "i2n_042",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "The device placement is the same. X draws the M2-M9 gate (net2) as one straight horizontal, as the official runs its M13 gate line, and draws the M14-M13 gate bus straight above the devices, like the official's straight bottom bias bus. In Y the net2 wire climbs and runs almost in line with M3's net6 diode segment, which reads as a false connection, then makes a U-detour over V1. Y's M14-M13 bus loops under the ground symbols, and its net4 and net7 wires run parallel only about 15 px apart."
+    }
+   ]
+  },
+  {
+   "batch": 0,
+   "judge": "judge2",
+   "pairs": [
+    {
+     "pair": "i2n_022",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "Both use the official placement: output PMOS M3/M1 on the outside, load pair M4/M2 in the middle, inputs M8/M9 below them, M6/M7/M5 along the bottom, and the C1-R1/R2-C2 compensation at the sides. X draws what the official draws as wires: the gate nets net1/net5 from the load drains to the M3/M1 gates, the net8 tail into M7, and a net12 gate bus. Y turns these into net1/net5/net8/net12 name labels, adds detours from the M4/M2 drains through label stubs to R1/R2, and splits the net2 and net11 rails onto two levels each. X's one flaw is that the net12 bus jogs above M7 and crosses the net8 wire."
+    },
+    {
+     "pair": "i2n_093",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "The device placement is the same, and it matches the official one: the M5/R1/M8 bias column on the left, the M6/M1 PMOS pair under the M4 tail, the M7/M9 mirror, and M3/M2 with OUT on the right. X runs the net9 bias as straight wires (M5 gate to M4, and an under-bus to M3) with one crossing at the M4 drain. Y loops the net9 wire up and over the top of M4 and its VCC symbol to reach M3, the R1 text runs into the INN port ('R1INN'), and INP and C1 have extra jogs."
+    },
+    {
+     "pair": "ag_636",
+     "official": "tie",
+     "readable": "Y",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "X and Y have the same placement and routing: the Q0/Q5/Q11/Q10 column, the Q1/Q9 and Q2/Q8 branches with the IB1 tail on top, the Q3/Q4/Q6/Q7 column, and R0 to VOUT1. So they match the official pair-on-top / mirrors-below layout equally. Y spaces the Q1 and Q2 branches more tightly, which leaves less empty space in the centre and gives a more compact drawing."
+    },
+    {
+     "pair": "ag_977",
+     "official": "tie",
+     "readable": "tie",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "The X and Y images are pixel-identical (same file hash): six two-transistor stacks (M0/M1, M2/M3, M5/M4, M6/M7, M8/M9, M10/M11) in a 2x3 grid. The official instead puts them in one row between shared VDD/GND rails. Neither can be preferred."
+    },
+    {
+     "pair": "ag_923",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": true,
+     "reason": "Both put loads M0/M1 at the outer top, the CMFB devices M6/M5 inside them, M2/M3 as a mirrored input pair over the M4 tail, and M7 at the bottom right, instead of the official separate CM-sense section on the right. Y joins R0/R1 straight between the VOUT1/VOUT2 verticals, with a centre tap to the net36 gate line, a compact block like the official 'CM detect'. X detours the M6->M2 and M5->M3 drain paths around R0/R1. It also runs the IB1 wire down across VOUT2 and around the right side to M7, which leaves large empty areas."
+    },
+    {
+     "pair": "i2n_042",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": true,
+     "reason": "The placement is identical and follows the official: the M3/M2/M1 diode stack and V1/M8/M10 bias on the left, the M7/M5 mirror over the M11/M15 inputs, M14 as tail, M6/M13 and the M9 cascode with C1, and M4/M12 output to Vo. Y runs net2 as one straight gate line from M2 to M9, like the official, and routes the net1 bias M14->M13 above the devices. X detours net2 up to y=212 and back down. X also loops the net1 bias wire below the M14/M13 ground symbols. Both share the net4/net7 crossings at the M5/M6 drains."
+    }
+   ]
+  },
+  {
+   "batch": 1,
+   "judge": "judge1",
+   "pairs": [
+    {
+     "pair": "ag_1024",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": true,
+     "reason": "Both use the same columns (M5/M4/M3 left, M1/M0/M2 right, M6 at the bottom) and neither copies the official layout, where the IVBE and IPTAT buses sit in two stacked rows. In Y, M4 and M3 face each other on one gate bus, as M3 and M4 share the IPTAT bus in the official, and net21 drops from the Q1/Q0 base toward the resistor row like the official base node with R3 below it. In X, net21 rises to y=360 and crosses the M3/net12 column, and the net8 node has a redundant double jog under M0 next to the net8 label."
+    },
+    {
+     "pair": "i2n_031",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": true,
+     "reason": "Both keep the official placement: M4/R1/M9 bias branch on the left, M5 at the top center, the M2/M1 pair over the M8/M7 mirror, and M3/M6 with C2/C1 and Vout on the right. In X, the net2 gate bus to M3 loops over the top of M5 (up to y=60 and back down), which a designer would redraw. Y sends the bus under M5 with only one crossing of the net1 drain wire, and its Vin1/Vin2 wires reach the M2/M1 gates straight, without the jogs X has."
+    },
+    {
+     "pair": "i2n_076",
+     "official": "tie",
+     "readable": "tie",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "X and Y are pixel-identical. Both match the official: the M3(diode)/M2 mirror is on top, the M4(vinn)/M7(vinp) pair in the middle, the M6 tail at the bottom, and the M1 PMOS over M5 as the output stage on the right. C2 (Cc) runs from net14 to net17 and C1 (CL) goes to ground on the right."
+    },
+    {
+     "pair": "ag_941",
+     "official": "tie",
+     "readable": "tie",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "X and Y are pixel-identical. Both follow the official: the R1/M4/M7 startup is on the left, the M0/M1 PMOS mirror on top, M6/M3 below them, Q0 under M6 and R0 under M3, and the M2 output mirror on the right driving IOUT1."
+    },
+    {
+     "pair": "ag_303",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "Both stack M3 over M0 on the left and R0/M4/M1 on the right. X keeps the official's straight G wire: the IB2 node of M0 runs horizontally to the M4 gate, with IB1/VB1/IB2/VIN1 entering from the left edge, and the net012 return to the M3 gate makes only one crossing. Y loops the net012 wire around M4, crossing the VOUT1 drain wire, and buries the IB2 port in the middle between M0 and M4."
+    },
+    {
+     "pair": "ag_41",
+     "official": "tie",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": true,
+     "reason": "The placement is the same in both and close to the official: M1 on the left, the M5/M4 cascode load stacked over M2 on the right, and VOUT1 at the M4/M2 node. In X, the VSS ground symbol on the M2 bulk is drawn over the M2 name. Y moves that ground to the left, so the M2 name reads cleanly and nothing overlaps."
+    }
+   ]
+  },
+  {
+   "batch": 1,
+   "judge": "judge2",
+   "pairs": [
+    {
+     "pair": "ag_1024",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "Same floor plan in both, with the M5/M4/M3 and M1/M0/M2 mirror rows over Q1/Q0 and resistors. X runs net21 straight down from the Q1/Q0 base node to R0, like the official R3 tap under the base node. It mirrors M4/M3 about their shared net15 gate. Y routes net21 at y=360 across the net12/M3 drain column, and M6's drain jogs to a second net8 junction with the net8 label sitting on the wire."
+    },
+    {
+     "pair": "i2n_031",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "Both keep the official order: the M4-R1-M9 bias branch on the left, the M2/M1 input pair over the M8/M7 mirror, and M3/M6 with C2/C1 and Vout on the right. In X the net2 gate bus stays at gate level and drops once to M3, crossing only the net1 drain. In Y the net2 bus loops over the top of M5 and its vdd! supply, the vdd! tops are uneven, and Vin1/Vin2 are jogged."
+    },
+    {
+     "pair": "i2n_076",
+     "official": "tie",
+     "readable": "tie",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "X and Y are pixel-identical. Both follow the official plan: the M3/M2 mirror over the M4/M7 input pair with the M6 tail, M1/M5 as the right output stage, C2 as a Miller cap from net14 to net17, and C1 to ground."
+    },
+    {
+     "pair": "ag_941",
+     "official": "tie",
+     "readable": "tie",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "X and Y are pixel-identical. Both match the official layout: the M0/M1/M2 PMOS mirror on top with IOUT1 on the right, the M6/M3 NMOS pair below, Q0 under M6 and R0 under M3, and the R1/M7/M4 startup branch on the left."
+    },
+    {
+     "pair": "ag_303",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": true,
+     "reason": "Y follows the official plan: M3 above M0 in a left column, a straight horizontal G wire from M0 to the M4 gate, and net012 (P) fed back to the M3 gate by one simple wire, with the IB1/IB2/VB1/VIN1 ports on the left edge. In X the net012 feedback wire loops around M4 and crosses the VOUT1/R0 branch, and the IB2 port is buried between M0 and M4."
+    },
+    {
+     "pair": "ag_41",
+     "official": "tie",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "The arrangement is identical and matches the official figure: the M1 input on the left, the M5/M4/M2 cascode stack on the right with VOUT1 between M4 and M2, and IB1 joining the M2 source at the bottom. In Y the VSS ground symbol of M2's body overlaps the M2 label. X keeps that ground clear to the left."
+    }
+   ]
+  },
+  {
+   "batch": 2,
+   "judge": "judge1",
+   "pairs": [
+    {
+     "pair": "ag_854",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Both drawings place devices the same way: M1/M0/M2 PMOS row, M3 in the middle, and M5/R0/M4 at the bottom like T4/T5/T6, T2, T1/R/T3. In X, M4 sits mirrored to M5 about R0, and both gates tap net07 at the single R0-top junction, like the official T1-T3 gate line. Y moves M4 inward and taps net07 at a second junction higher up, which adds an extra dot and a step."
+    },
+    {
+     "pair": "ag_954",
+     "official": "tie",
+     "readable": "Y",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Device arrangement is identical (M0/M1 mirror on top, M2/M3 inputs, M4/M5 in the middle, M6/M7 tail with VB1). Y runs net15 as one straight wire from the M4 source through the M5 source to the M7 drain. X adds a needless jog from M5's source down to a second horizontal before it reaches M7."
+    },
+    {
+     "pair": "ag_633",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "In X, net21 runs as a straight column from the M5 drain to the M11 drain, and the M6/M12 gates share one vertical bus that joins it at a mid junction, like the official M8/M13 + M9/M10 inverter output stage. Y loops net21 out to a side junction and jogs back down to M11, weaves the M2/M4/M5 gate wiring under net18, and adds a jog in the IB1 port wire."
+    },
+    {
+     "pair": "ag_1057",
+     "official": "X",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": true,
+     "reason": "X wires the VIN3 bulk of M3-M6 as a wire, as the official drawing does with PWELL, which is why it is slightly closer. But that wire is a long run at the top of the core that crosses the central latch wiring and loops around M3/M5, and the net42 label sits next to the VIN3 wire instead of the M4-M6 wire. Y uses VIN3 name labels on the bulks, which removes those crossings and puts net42 and net41 beside their own wires. The cross-coupled M0/M1 core is equally tangled in both."
+    },
+    {
+     "pair": "ag_1053",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Placement is identical: M6/M0/M7 and M4/M1/M5 columns, cross-coupled M9/M8, M11/M10 inputs, M12 tail. X routes the VOUT2 and VOUT1 feedback loops (M0 gate to M7 drain, M1 gate to M4 drain) at the same height, so the two halves mirror like the official drawing. Y puts them at different heights. Y does place the net13 and net39 labels more clearly on the long verticals, so the preference for X is slight."
+    },
+    {
+     "pair": "i2n_038",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": true,
+     "reason": "Y draws the M3/M12 and M4/M13 cross-coupling as a symmetric X: gate verticals at the sides, taps to vout_p and vout_m at two rows. It also has a straight, centred net4 tail to M7 and straight net2/net1 rows, matching the official mirrored latch with M1 centred below. X runs the M3 gate wire along the same line as the M4 gate wire, nearly touching it. X also has asymmetric cross-coupling taps, a stepped net4 tail and jogged net2/net1 rows."
+    }
+   ]
+  },
+  {
+   "batch": 2,
+   "judge": "judge2",
+   "pairs": [
+    {
+     "pair": "ag_854",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Placement is identical in both. Y routes net07 as one straight horizontal gate line M5 gate to the R0/M3-source node to M4 gate, matching the official T1-node-T3 gate line. X taps M4's gate from a second net07 junction higher up and detours down, which adds a dot and a jog and moves M4 off the M5 mirror axis."
+    },
+    {
+     "pair": "ag_954",
+     "official": "tie",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Device placement and the M0/M1 mirror, M2/M3 pair, M4/M5 cross pair and M6/M7 VB1 tails are the same in both drawings. The only difference is net15: X runs it as one straight line from the M4 source through the M5 source to the M3-source/M7-drain node. Y adds a step below the M5 source."
+    },
+    {
+     "pair": "ag_633",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": true,
+     "reason": "In Y the M5 drain drops straight to the M11 drain and net21 feeds a vertical bus tying the M6 and M12 gates, like the official M8/M13 node feeding the M9/M10 inverter gates. Its net18 row (M1-M2-M4-M5 gates) is clean. X has a redundant closed rectangle on net18 around M2, routes net21 in a detour from M5 over to M11, has the VB1 text touching the net21 wire, and adds a jog on IB1."
+    },
+    {
+     "pair": "ag_1057",
+     "official": "Y",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "Placement is identical. Y wires the bulk net VIN3 of M3/M4/M5/M6, as the official wires PWELL to the N5-N8 bulks, so it is slightly closer there. But Y's VIN3 is a long bus at the top of the latch that crosses the M13/M0 and M14/M1 columns and the M3 source and loops around M5. X keeps the bulks as short VIN3 labels and is much cleaner."
+    },
+    {
+     "pair": "ag_1053",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Placement is identical, and neither puts the M0/M2 and M1/M3 FB inverters where the official does. Y taps VOUT2 (M0 gate to the M7/M9 drain) and VOUT1 (M1 gate to the M4/M8 drain) at the same height on both sides, so the latch reads mirror-symmetric like the official; its M8/M9 cross-coupled gate wires sit just below. X taps VOUT2 low and VOUT1 high, which breaks the mirror, though its net13/net39 labels sit in open space while Y's are boxed in tightly."
+    },
+    {
+     "pair": "i2n_038",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "Placement is the same in both. X draws the cross-coupled pairs as two clean vertical gate buses (M3 and M12 gates at one x, M4 and M13 gates at the other) and the net4 tail as one straight line with M7 centered below, like the official M6/M10 gate ties and the M1 tail. Y loops the M3 gate wire over to the vout_m node, puts a step in the net4 tail at M7, and adds jogs on net2/net1 and vrefn."
+    }
+   ]
+  },
+  {
+   "batch": 3,
+   "judge": "judge1",
+   "pairs": [
+    {
+     "pair": "i2n_118",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "Placement is the same in both: M5 tail on top, cross-coupled M3/M4 PMOS over M11/M12, M9/M10 on the sides and the M1/M2, M7/M8, M6 preamp below. The only difference is the latch cross-coupling. X draws VOUT1 and VOUT2 as two straight horizontal wires that cross over the M3/M4 and M11/M12 columns, the same direct cross the official uses at M2/M4 and M1/M3. Y sends both nets down in a U-shaped loop below the M11/M12 grounds (y\u2248705/723), which hides the latch feedback."
+    },
+    {
+     "pair": "ag_1070",
+     "official": "tie",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "X and Y are pixel-identical except near C1. Both share the same latch (M3/M4 over M2/M7), the outer reset PMOS M1/M5 and M0/M6, the inputs M8/M10 with M9/M11, the tail M12/M13 and the M14 switch at the bottom, so they match the official equally. Y's VCLK3 port has a small jog into C1. X's VCLK3 wire is straight."
+    },
+    {
+     "pair": "ag_1143",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Both drawings are the same apart from the coupling caps C6 and C8. In X, C6 drops straight down to the net30 divider tap (and C8 to net29), like the official's straight 1 pF cap into the R-divider node. In Y, each cap pin first makes a U-shaped detour (left/right, down, then back) to reach the node above C7/C9."
+    },
+    {
+     "pair": "ag_1167",
+     "official": "tie",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Placement is identical: the L0/L1 tank on top, the switched-cap bank M2/M3 in the middle, the cross-coupled M0/M1 at the bottom and the M4/M5 buffers on the sides, so neither is closer to the official. The only differences are small. In Y, C6's lower lead takes an extra step into the net31 bus, and the net53/net51 labels sit far from M2/M3 on the R0/R4 drop. X joins C6 cleanly and keeps those labels at the M2/M3 source pins."
+    },
+    {
+     "pair": "ag_1179",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "Error in this entry: the acceptability flags are swapped. The intended verdict is X not accepted, Y accepted. Both match the official floor plan: outer M5/M6 with L4/L5, cross-coupled M0/M1 on top, the C0/C1 varactors with VCONT1 between them, the L0/L1 and L2/L3 stacks with switches M2/M3, and M4 at the bottom. Y draws the cross-coupling as two direct horizontals (net9 at y=280 from the M0 drain to the M1 gate, net23 at y=320 from the M0 gate to the M1 drain and the M6 gate) with one crossing, close to the official's X. X zig-zags both gate wires and taps them at the C0/C1 varactor terminals."
+    },
+    {
+     "pair": "ag_1170",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "X reproduces the official quadrature VCO: two LC cores side by side, each with VOUT1/VOUT2 and VOUT4/VOUT3 vertical rails, L0/L1 and C0/C1 horizontal between the rails, cross-coupled PMOS on top and NMOS below, and the coupling devices M0/M5 and M15/M12 at the outside with name labels on their gates, as in the official. Y breaks the rails apart. Its wires loop over the top (y\u224849, y\u224882) and under the bottom (y\u22481125), the C0/C1 and L0/L1 nodes are wired with many crossings, and the VOUT4/VOUT1 ports are crowded at the top left."
+    }
+   ]
+  },
+  {
+   "batch": 3,
+   "judge": "judge2",
+   "pairs": [
+    {
+     "pair": "i2n_118",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": true,
+     "reason": "Placement is the same in both: M5 tail on top, M3/M4 and M11/M12 latch, M9/M10 outboard and the M1/M2/M7/M8/M6 preamp below. Y draws the cross-coupling the way the official figure does, with two horizontal VOUT1/VOUT2 lines (y=455/511) crossing over the latch. X closes the M3/M11 and M4/M12 gate cross-coupling with two U-shaped loops that run below the latch grounds (y=705/725) and cross each other, which a designer would redo."
+    },
+    {
+     "pair": "ag_1070",
+     "official": "tie",
+     "readable": "Y",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "The two drawings match pixel for pixel except at the VCLK3 port of C1. Placement is identical: M3/M4 and M2/M7 latch in the centre, inputs M8/M9 and M10/M11, M12/M13 in the middle and M14 at the bottom between VIN1 and VIN2, like the official Ns. In Y the VCLK3 wire to C1 is straight, while in X it has a small extra jog."
+    },
+    {
+     "pair": "ag_1143",
+     "official": "tie",
+     "readable": "Y",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Placement is identical: M0/M1 bias mirror on top, L0/L1 tank and cross-coupled M2/M3 in the centre, buffers M4/M5 and M6/M7 with R dividers outboard, as in the official figure. In Y, C6 drops straight onto net30 and C8 straight onto net29. In X both connections take an S-shaped jog through the C7/C9 column."
+    },
+    {
+     "pair": "ag_1167",
+     "official": "tie",
+     "readable": "Y",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Placement is identical: L0/L1 tank and L4/L5 buffers on top, switched-cap banks M2/M3 in the middle, cross-coupled M1/M0 at the bottom with the C0-C3 varactor caps outboard, roughly following the official resonator/bank/-Gm stack. The only differences are wiring. In Y, C6 reaches net31 on a straight vertical (X has a jog at x~1252), and the net53/net51 body wires to R0/R4 route slightly more directly. Y is marginally cleaner."
+    },
+    {
+     "pair": "ag_1179",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Placement is identical: M0/M1 cross-coupled PMOS on top, M5/M6 with L4/L5 outboard, L0-L3 tank, M2/M3 and tail M4 below. X closes the M0/M1 gate cross-coupling with two parallel horizontals (net9 y=280, net23 y=320) that land directly on the drain columns, close to the official X-crossing just below M1/M2. Y runs M0's gate along the top to x=860 and drops both cross wires onto the C0/C1 row taps (x=380/940), a longer detour."
+    },
+    {
+     "pair": "ag_1170",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": true,
+     "reason": "Y reproduces the official quadrature VCO. It has two tanks with vertical VOUT1/VOUT2 and VOUT4/VOUT3 node columns, L0/C0 and L1/C1 bridged horizontally between them, the PMOS M0-M3/M8-M10,M15 row on top and the NMOS row at the bottom. The coupling-device gates are name labels (VOUT4/VOUT1), as in the official I-/Q+ labels. X squeezes the tanks and routes VOUT3/VOUT4/VOUT2 gate nets as long loops around the top and bottom of the drawing, with many crossings."
+    }
+   ]
+  },
+  {
+   "batch": 4,
+   "judge": "judge1",
+   "pairs": [
+    {
+     "pair": "ag_407",
+     "official": "tie",
+     "readable": "Y",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "The two drawings are pixel-identical except for the heights of the net24 and net22 cross wires. Both match the official arrangement: four resistors on a VDD row, the M0/M1 pair on the left and M3/M2 on the right, tails M4/M5 on a shared VB1 gate bus, and net22 drawn below net24 as in the official X/Y wires. Y spaces net24 (y~300) and net22 (y~380) further apart than X does (320/360), which gives the net22/net29 labels more room. The difference is marginal."
+    },
+    {
+     "pair": "ag_1186",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "X keeps the official mirror axis. The VB2 tap on the Q2/Q3 base line, the VB1 tap between L2 and L3, the VCONT1 tap between C2 and C3 and the net19 node above R0 all sit on the centre line, like the official V_B1, V_B, V_tune and I_EE taps. Y moves the VB2 tap far right (next to Q3) and the VB1/VCONT1 taps off-centre, and it puts a jog in the net19 bus (right half at a different height), which breaks the left/right symmetry of the differential VCO."
+    },
+    {
+     "pair": "ag_1183",
+     "official": "tie",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "The device placement is identical in both and only loosely follows the official (cross-coupled M4/M3 under the L0/L1 tank and C1/C2 varactor row with VCONT1 at centre, M6/M5 mirror at the bottom). In X, net13 runs straight down from R0 to M1's drain, and the VCONT3 wire just crosses it once. Y shifts the VCONT3 port inward and makes net13 jog (down at x~418, left, then down to M1), so there is a detour and still a crossing next to the port glyph. Y also moves net18's horizontal lower for no gain."
+    },
+    {
+     "pair": "ag_584",
+     "official": "tie",
+     "readable": "Y",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "The arrangement is the same in both: limiter pairs M6/M7 with R1/R0 at the outer sides, mixer quad M2-M5 over the M1/M0 tail pair, and C2/C3 by the outputs. Neither puts the limiter below as the official does, so they tie on the official. Y draws VOUT1 and VOUT2 as straight horizontal wires into the C2/C3 output nodes. X steps each output wire (VOUT1 at y~567 jogging up to y~532) right next to the net48/net42 wires, which adds clutter."
+    },
+    {
+     "pair": "ag_599",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": true,
+     "reason": "Both turn the official layout sideways: the R-M-R rungs (R7/M5/R6 ... R0/M2/R1) stand vertically between an IB1 bus on top and an IB2 bus at the bottom, with input devices M0 and M1 at the ends. Y places M1 close to the ladder, nearly mirroring M0. Its IB2 return forms a right-hand rail like the official's right rail, and the IB2 port is beside M1. X leaves M1 far to the right behind a large empty area and runs a long IB2 loop from the bottom bus up and over, with the IB2 port stranded at bottom-left."
+    },
+    {
+     "pair": "ag_1097",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "In X the buffer gates of M3 and M6 sit on the hold-node row (C0/C2 node, as the official buffer gates sit on the C_h node line). VOUT1 and VOUT2 branch cleanly off the M1/M2 and M5/M4 switch rails. Y raises M3/M6 above that row with extra wire loops. Its VOUT1 port text runs into the C0 symbol, and the VOUT2 text is crossed by the C2/M4 rail wire at x~1563. VCLK2 on M1 also gets an extra jog."
+    }
+   ]
+  },
+  {
+   "batch": 4,
+   "judge": "judge2",
+   "pairs": [
+    {
+     "pair": "ag_407",
+     "official": "tie",
+     "readable": "tie",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "X and Y have the same placement: R0-R3 on top, input pair M0/M1 above tail M4, cross-coupled pair M3/M2 above tail M5, and VB1 shared. That matches the official two-pair layout, including the net22/net24 cross wires over the M2/M3 drains. The only difference is the height of the net22 and net24 horizontals (80 px apart in X, 40 px in Y). Both have the same crossings, so I cannot prefer either."
+    },
+    {
+     "pair": "ag_1186",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Both stack L0/L1, then Q2/Q3, then Q0/Q1 with L2/L3 bases, then L4/L5, C2/C3 to VCONT1 and L6/L7 to R0, as in the official. Y taps VB2, VB1 and VCONT1 at the centre axis and closes net19 with a symmetric bus into R0, like the official VB1/VB/Vtune/IEE taps. X puts the VB2 port off-centre next to Q3 and gives net19 an asymmetric step at L7."
+    },
+    {
+     "pair": "ag_1183",
+     "official": "tie",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": true,
+     "reason": "The tank (L0/L1, C1/C2 to VCONT1), cross-coupled M4/M3, M6/M5 mirror and R1 are placed identically. They differ only at net13. In X the M1 drain jogs over at x=418, crosses the VCONT3 wire and passes right at the port tip. Y runs the M1 drain straight up to R0 and puts VCONT3 on the left edge with VCONT2. Y still has one crossing and a junction dot on net13 that branches nowhere, but it reads cleaner."
+    },
+    {
+     "pair": "ag_584",
+     "official": "tie",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Placement is the same in both (limiter M6/M7 with R1/R0 on the outside, M1/M0 in the middle, quad M2-M5 under L0/L1), so neither is closer to the official. X brings VOUT1/VOUT2 straight out at the C2/C3 node height. Y adds pointless jogs at x=272 and x=1727 so the VOUT ports sit at the net48/net42 height, which only adds bends near those wires."
+    },
+    {
+     "pair": "ag_599",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "Both put M0 left, M1 right and the four M5-M2 rungs (R7/R6 ... R0/R1) between the IB1 top bus and the IB2 bottom bus, much like the official ladder between the two current-source verticals. X keeps M1 right next to the ladder with a short IB2 return and an IB2 port at the top right. Y pushes M1/R8 far right, leaving a large empty gap crossed by a long IB2 wire looping up and over, and moves the IB2 port to the bottom left."
+    },
+    {
+     "pair": "ag_1097",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": true,
+     "reason": "Placement of M0/M7, L0-L5, C1/C3, M8 and the M1/M2 and M4/M5 switch pairs is the same. Y wires the M3 and M6 buffer gates straight from the hold-node bus (C0/C2, y=238) and hangs VOUT1/VOUT2 below the hold node, like the official Vout+/Vout- taps. X raises M3/M6 so their gates need jogs, its VOUT1 text overlaps the C0 symbol, and its VOUT2 text runs across the x=1563 wire."
+    }
+   ]
+  },
+  {
+   "batch": 5,
+   "judge": "judge1",
+   "pairs": [
+    {
+     "pair": "ag_1100",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "The two placements are nearly the same: M0/M1 gain stages, the L0/C0/L1/C1 tanks under VB2, and the L4-L6/C2-C4 ladder feeding C5 and the R1/L7/C6 load. X keeps M1's drain (net16) as one vertical node, with L3 and the M2 switch on top, the ladder tapped from it, and VCONT1 right beside M2, as Vctrl sits by M3 in the official figure. Y moves net16 up to the L3 top junction, so the ladder needs a wire down from M2's drain, and VCONT1 runs on a long wire to the far right edge, leaving a large empty band."
+    },
+    {
+     "pair": "ag_1091",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "X matches the official figure: M0/M1 PMOS loads in the top corners, a gate bus with IB1 in the centre, VOUT1/VOUT2 with C0/C1 on the outer sides, and the cross-coupled RF quad M2-M5 below with a single crossing (VOUT1 to M4, VOUT2 to M3). R0/R1 are vertical where the official draws them horizontal, but the drawing is clean and symmetric. Y draws R0/R1 horizontally but loops wires over the top (M0 gate around R0, M1 gate around R1), adds several crossings between the VOUT1/VOUT2 runs and the M3/M4 drains, places the outputs low at the sides, and has VLO1 text touching the M3 label and the M4 label overlapping the VLO2 port."
+    },
+    {
+     "pair": "ag_578",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "X reproduces the official figure almost exactly: L0 above M0, a dotted net4 node with C0 running straight right at node height, and R0 dropping to ground. Y routes net4 with an unneeded down-and-right jog before C0, which pushes C0/R0 lower and breaks the straight X-node-to-C1 line of the official."
+    },
+    {
+     "pair": "ag_513",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": true,
+     "reason": "Both use the official flow: mixer M2/M1 on the left, then C1/C0, then CS stage M5/M4 with the L0/L2 load above and VOUT taken at the inductor node to the right. Y runs each mixer's drain straight into the coupling cap, as the official does; its inductor sits slightly offset from the drain, like the official's diagonal drain-to-L node. X loops each mixer drain (net12, net9) up, over and back down, which is a pointless detour. X's lower stage also has a bare 'VDD' text instead of a supply symbol, and L0/L2 labels on opposite sides; a designer would fix these."
+    },
+    {
+     "pair": "i2n_017",
+     "official": "tie",
+     "readable": "tie",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "X and Y are pixel-identical (same file hash). Both put M3 (the R1/Q1 branch with the R4/R3 divider) on the far left and M2 (the Q2 branch with R6/R5) in the middle, so the official M1/M2 core is swapped and spread around X1, and the M2 drain (net7) crosses the net1 gate jog. Otherwise the drawing is readable."
+    },
+    {
+     "pair": "ag_658",
+     "official": "tie",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Placement is identical and follows the official figure: Q3/Q4/Q1/Q2 in the top row with R2/R1 loads, emitter resistors R6/R5/R3/R4 below them, Q5/Q6 tail transistors with R7/R8 to IB1, and cross-coupled collector wires to VOUT1/VOUT2. X is clean, with straight net04/net05 bars and a straight Q2-collector join. Y adds small step jogs where R6 meets net04, R4 meets net05 and the cross wire meets Q2's collector, and puts larger black net04/net05 text right against those jogs."
+    }
+   ]
+  },
+  {
+   "batch": 5,
+   "judge": "judge2",
+   "pairs": [
+    {
+     "pair": "ag_1100",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": true,
+     "reason": "Both match the official placement: M0 with R0/VB1 on the left, the L2/L1/C1/L0/C0 tank above M0, M1 to its right, and the output ladder L4-L6/C2-C4/C5 with R1/L7/C6 on the right. Y puts L3 and the PMOS M2 side by side at the top, joined at net16 above M1's drain, with VCONT1 right next to M2's gate, as the official draws Ld and M3 with Vctrl. X runs M2's gate as a ~800 px wire across the top of the drawing to a VCONT1 port at the far right, over the ladder, so the port sits far from its device."
+    },
+    {
+     "pair": "ag_1091",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": true,
+     "reason": "Y mirrors the official layout. The M0/M1 PMOS loads are at the top with their gates on one IB1 bus, R0/R1 hang vertically to the outputs, VOUT1/VOUT2 and C0/C1 are on the two sides, the M2-M5 quad sits in one row with the drains cross-coupled to the outputs, and the M6/M8 and M7/M9 LO inverters feed net10/net24. X draws R0/R1 horizontally with a loop over R0, routes M1's gate wire up and over the top, has extra crossings around M3/M4, and its text collides ('VLO1' runs into 'M3', 'M4' runs into 'VLO2')."
+    },
+    {
+     "pair": "ag_578",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Y matches the official figure exactly: the net4 node under L0 runs straight right through C0 to net6, then down through R0 to ground. X routes net4 right, down and right again before C0, a needless step in a 4-device circuit. It is still easy to read."
+    },
+    {
+     "pair": "ag_513",
+     "official": "Y",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Both use the same two rows (M2-C1-M5 with L0/VOUT1, M1-C0-M4 with L2/VOUT2) and the left-to-right mixer\u2192cap\u2192amp flow of the official. Y stacks L0/L2 directly above the M5/M4 drains like the official inductor loads, while X offsets them with an L-jog. Y hooks the M2/M1 drains (net12/net9) up and back down before C1/C0, and leaves the top VSS almost touching the lower VDD. X routes those drains straight to the caps and keeps the two halves well spaced, so X reads more cleanly."
+    },
+    {
+     "pair": "i2n_017",
+     "official": "tie",
+     "readable": "tie",
+     "x_acceptable": false,
+     "y_acceptable": false,
+     "reason": "X and Y are pixel-identical (same md5), so neither can be preferred. Both put the mirror M3 far left, away from M2/M1, unlike the official M1-M2-M3 row. The op-amp '-' input loops around from net6 and crosses the '+' (net3) wire, and the net7 drain line crosses the op-amp output bus at net1. A designer would rework these points."
+    },
+    {
+     "pair": "ag_658",
+     "official": "tie",
+     "readable": "Y",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "The device placement is identical in X and Y: the Q3/Q4/Q1/Q2 row with R6/R5/R3/R4 below, the Q5/Q6 tails to IB1 via R7/R8, R2/R1 to VDD, and the VOUT1/VOUT2 cross wires. Neither is closer to the official, which also puts both outputs on the right. Y draws the net04/net05 tail buses and the Q4\u2192VOUT2 cross wire as straight lines. X has small steps at net04, net05 and next to the VOUT2 node."
+    }
+   ]
+  },
+  {
+   "batch": 6,
+   "judge": "judge1",
+   "pairs": [
+    {
+     "pair": "i2n_006",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "X and Y share the same M3/M1/M2 columns with X1 between M3 and M1. The only real difference is R1 (net6 to ground). Y puts it beside R2 at the same height, which matches the official R3 hanging right of the output branch next to R2. X drops R1 to the bottom row with a long wire from net6. Y's net8 tap (one dot at the M1 gate) is also tidier than X's two dots side by side at x=600/640."
+    },
+    {
+     "pair": "ag_442",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "The two drawings are identical except at the Q0/Q1 bases. The PMOS row (M5, diode M4, M7), the NMOS row (diode M6, M3) and the R0/R1 branches match the official M3/M4/M5, M1/M2 and R1/R2 equally well. X joins the Q0 and Q1 bases to a single VSS ground symbol, which is consistent with the official grounded bases. Y grounds Q0 but gives Q1's base a dangling 'VSS' text-label stub, which reads as an inconsistent half-label."
+    },
+    {
+     "pair": "i2n_014",
+     "official": "tie",
+     "readable": "tie",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "X and Y are byte-identical. Both show the official structure mirrored left to right: the diode M2/Q2/R2 branch is on the left and M1/diode-Q1 with R1 to ground is on the right, the reverse of the official M1/Q1 left and M2/nQ2 with R1-R2 right. The drawing is still compact and clear."
+    },
+    {
+     "pair": "i2n_041",
+     "official": "tie",
+     "readable": "tie",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "X and Y are byte-identical, so neither can be preferred. Against the official both share the same faults: X1 is drawn at the top, the R4 feedback wire runs around over the op-amp, R3 hangs from the output node instead of from the top rail, net4 detours from the + input to V1, and VOUT is tapped at R1 far right rather than at the amp output. The drawing is still readable with no overlaps."
+    },
+    {
+     "pair": "ag_132",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": true,
+     "reason": "Y draws the feedback resistor R0 horizontally between the shared gate node (VIN1) and the M0/M1 drain node at mid-height, with VOUT1 leaving that node to the right. This is exactly the official RF between X and Vout. X puts R0 below M1, so the VIN1-to-VOUT1 feedback becomes a large loop that encloses M1's VSS ground symbol, and VOUT1 is pushed to the bottom right after a detour."
+    },
+    {
+     "pair": "ag_936",
+     "official": "tie",
+     "readable": "tie",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "X and Y are byte-identical. Both keep the official structure: the diode M3 (official M4) on the left drives M1, M0 is stacked on net11 above M1, and M2 is on the IREF1 branch. Relative to the official, the cascode stack M0/M1 sits in the middle instead of the right. The drawing is compact and readable."
+    }
+   ]
+  },
+  {
+   "batch": 6,
+   "judge": "judge2",
+   "pairs": [
+    {
+     "pair": "i2n_006",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "X and Y share the same column order: M3/R3/Q3, then M1/Q2, then M2/R2/Q1. Both swap the official's first two branches, since the official puts the direct-BJT branch (net2) left of the resistor branch (net5). X puts the shunt R1 right beside R2 on net6, much like the official's R3 beside R2 at Vout, and it is compact. Y drops R1 to the BJT row on a long net6 wire, adds a redundant double junction dot on net8 near M1's gate, and moves X1 further left, which lengthens the + input loop."
+    },
+    {
+     "pair": "ag_442",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "The two drawings are almost identical: M5/M4 diode mirror over the M6/M3 mirror, M7 output branch with R1/Q2, and VOUT1 at the right, all in the official arrangement. The only difference is how the Q0 and Q1 bases reach VSS. Y wires both bases to one shared ground symbol, close to the official's grounded bases. X ends Q1's base in a dangling 'VSS' text-label stub right next to Q0's ground, which reads ambiguously."
+    },
+    {
+     "pair": "i2n_014",
+     "official": "tie",
+     "readable": "tie",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "X and Y are pixel-identical. Both draw the PMOS mirror M2/M1 over the BJT pair Q2/Q1, with R2 off Q2's emitter tying into net4 and R1 to ground. That is the official arrangement mirrored left to right: the official has the diode Q1/VREF on the left and nQ2 with its resistor on the right."
+    },
+    {
+     "pair": "i2n_041",
+     "official": "tie",
+     "readable": "tie",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "X and Y are pixel-identical. Both keep Q1 on the left and Q2 on the right, with VOUT fed back over a top wire to R4 and R3, similar to the official top rail feeding R1/R2. V1 is vertical between net4 and net2 rather than in line with the + input as in the official, and the net4 and net1 inputs take some detours, but the drawing reads fine."
+    },
+    {
+     "pair": "ag_132",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "X matches the official: the feedback resistor R0 runs horizontally from the gate node (VIN1) to the shared M0/M1 drain node, with VOUT1 leaving right on the same line and M0 over M1. Y moves R0 below M1 and its VSS ground, so the feedback wire wraps around the whole inverter. VOUT1 then exits at the bottom, and redundant junctions sit on the gate wire."
+    },
+    {
+     "pair": "ag_936",
+     "official": "tie",
+     "readable": "tie",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "X and Y are pixel-identical. The diode M3 sits on the left with IIN1, as in the official, but the cascode M0 is stacked over M1 in the middle, while the official stacks it over the right column. M2 (IREF1, gate on net11) is on the right, while the official puts it in the middle. Inputs enter from the sides as ports instead of from the top, but the layout is compact and has no crossings."
+    }
+   ]
+  },
+  {
+   "batch": 7,
+   "judge": "judge1",
+   "pairs": [
+    {
+     "pair": "i2n_104",
+     "official": "tie",
+     "readable": "tie",
+     "x_acceptable": false,
+     "y_acceptable": false,
+     "reason": "X and Y are pixel-identical. Both copy the official folded-cascode columns: M14/M12/M2/M6/M3 on the left and M13/M11/M1/M5/M4 on the right, with VDD at the top and VCMFB at the bottom. Unlike the official, the input pair M9/M10 sits in the middle rather than on the left, and X1 sits off-center at the lower right. That causes four crossings (net14 crosses net4, net15 crosses net16, and net12 and net8 both cross the long net3 trunk), so a designer would rework both."
+    },
+    {
+     "pair": "ag_440",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Both follow the official layout: PFD on the left, inverter XI1 feeding M1, the M0/M1/M2/M3 stack on the right and C0 at VCONT1. X runs QA straight into the inverter input A and keeps the M5/M6 transmission gate compact, with a clean net31 tie to the M2 gate, which is closer to the official. Y adds a jog on QA, spreads M5 and M6 apart and adds a jog on net31. Its only advantage is a shorter VB1 wire."
+    },
+    {
+     "pair": "i2n_061",
+     "official": "tie",
+     "readable": "tie",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "X and Y are identical. Both keep the official structure: the M1/M2 mirror on top with net1 tied across, the Va branch (R3, D2) on the left and the Vb branch (R2/D1, R1) on the right. However, the opamp points right instead of up, and its output wire to net1 crosses the net4 loop through V1. That is minor and the drawing is still readable."
+    },
+    {
+     "pair": "i2n_058",
+     "official": "tie",
+     "readable": "Y",
+     "x_acceptable": false,
+     "y_acceptable": true,
+     "reason": "Both use the same placement as the official LDO: error amp on the left with Vref at the minus input, M1 above the R2/R1 divider, net2 fed back to the plus input, and C1 and I1 on the Vout rail. In X, net1 makes a needless hook (right, up, back left, then up) to reach the M1 gate. Y routes net1 with a single bend, so it is cleaner."
+    },
+    {
+     "pair": "ag_394",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Y matches the official: VIN1, M3, net2 (C0 down), M4 and VOUT1 all sit on one signal line, with C1 hanging directly under the output node. X routes the M4 output right and down to a lower VOUT1 tap, adding an unnecessary bend and empty space, so Y is more compact and easier to read."
+    }
+   ]
+  },
+  {
+   "batch": 7,
+   "judge": "judge2",
+   "pairs": [
+    {
+     "pair": "i2n_104",
+     "official": "tie",
+     "readable": "tie",
+     "x_acceptable": false,
+     "y_acceptable": false,
+     "reason": "X and Y are byte-identical PNGs (same md5). Both keep the official column structure: M14/M13 on top sharing V3, M12/M11 PMOS cascodes, VOUT_m left and VOUT_p right, M2/M1 on V4, M6/M5, and M3/M4 on VCMFB at the bottom. They differ from the official in two ways: the input pair M9/M10 with tail M8/M7 sits in the middle column instead of a separate left branch, and the CMFB amps are not centred between their cascode pairs. X1 sits off to the bottom right, so net12 runs across the whole drawing and crosses net3 and net8. net14 loops over X2 and crosses net4, and net15 crosses net16."
+    },
+    {
+     "pair": "ag_440",
+     "official": "Y",
+     "readable": "Y",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "Both match the official layout: PFD XI0 on the left, QA into inverter XI1 driving M1 (official M4), QB into the transmission gate M5/M6 below it driving M2, the M0/M1/M2/M3 stack on the right and VCONT1 with C0 to its right. Y runs QA -> XI1 -> net35 -> M1 as one straight row, as in the official figure, and keeps the transmission gate M5/M6 compact. X has a jog between QA and XI1 input A, puts M5 and M6 far apart with a wide empty net34/net31 loop, and is wider overall."
+    },
+    {
+     "pair": "i2n_061",
+     "official": "tie",
+     "readable": "tie",
+     "x_acceptable": true,
+     "y_acceptable": true,
+     "reason": "X and Y are byte-identical PNGs. Both follow the official arrangement well: M1/M2 at the top share net1 through a centre tap fed by the X1 output, X1 sits between the branches, Va is on the left with R3/D2 below and Vb on the right with R2+D1 and R1 below. Two small differences: the op-amp points right instead of up, and its output wire to net1 crosses the net4/V1 loop."
+    },
+    {
+     "pair": "i2n_058",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "The placement is the same in both and close to the official: X1 on the left with Vref at the - input, M1 above the R2/R1 divider with net2 fed back to +, and C1 and I1 hanging from the Vout row on the right. X routes net1 from the X1 output straight right and up into the M1 gate. Y takes a needless S-shaped detour on net1 (right, up, back left, up, then into the gate) that a designer would remove."
+    },
+    {
+     "pair": "ag_394",
+     "official": "X",
+     "readable": "X",
+     "x_acceptable": true,
+     "y_acceptable": false,
+     "reason": "X reproduces the official sampler chain: VIN1 -> M3 -> net2 -> M4 -> VOUT1 on one straight horizontal line, with C0 and C1 hanging from net2 and VOUT1 at the same height. In Y, M4's output bends down to a lower VOUT1 row, so C1 sits lower than C0 and the output port is off the signal line. This breaks the symmetric two-stage look for no reason."
+    }
+   ]
+  }
+ ]
+}

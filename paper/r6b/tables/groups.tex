@@ -6,22 +6,20 @@
  & & \multicolumn{2}{c}{ELK} & \multicolumn{2}{c}{EESch.} & \multicolumn{2}{c}{Script} & \multicolumn{2}{c}{Script+L} & \multicolumn{2}{c}{Ours}\\
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}
 Group & $n$ & Exact & DF$_\text{all}$ & Exact & DF$_\text{all}$ & Exact & DF$_\text{all}$ & Exact & DF$_\text{all}$ & Exact & DF$_\text{all}$\\\midrule
-AnalogGenie & 41 & 41 & 0.18 & 4 & 0.08 & 39 & 0.63 & 41 & 0.64 & 41 & \textbf{0.68}\\
-Image2Net & 7 & 7 & 0.20 & 0 & 0.00 & 6 & 0.61 & 7 & 0.70 & 7 & \textbf{0.70}\\
+AnalogGenie & 33 & 33 & 0.22 & 3 & 0.05 & 33 & \textbf{0.69} & 33 & 0.68 & 33 & 0.66\\
+Image2Net & 14 & 14 & 0.22 & 0 & 0.00 & 11 & 0.59 & 14 & 0.74 & 14 & \textbf{0.79}\\
 \midrule
-Current mirror & 3 & 3 & 0.26 & 0 & 0.00 & 3 & 0.81 & 3 & \textbf{0.84} & 3 & 0.78\\
-Differential pair & 2 & 2 & 0.21 & 2 & \textbf{0.92} & 2 & 0.87 & 2 & 0.87 & 2 & 0.90\\
-Amplifier & 12 & 12 & 0.20 & 1 & 0.05 & 12 & 0.66 & 12 & 0.60 & 12 & \textbf{0.66}\\
-Comparator & 5 & 5 & 0.14 & 0 & 0.00 & 5 & 0.60 & 5 & 0.62 & 5 & \textbf{0.69}\\
-Switched capacitor & 4 & 4 & 0.06 & 0 & 0.00 & 4 & 0.52 & 4 & 0.51 & 4 & \textbf{0.58}\\
-Power management & 5 & 5 & 0.20 & 1 & 0.15 & 5 & \textbf{0.90} & 5 & \textbf{0.90} & 5 & 0.84\\
-Oscillator & 5 & 5 & 0.12 & 0 & 0.00 & 4 & 0.60 & 5 & 0.68 & 5 & \textbf{0.69}\\
-RF & 5 & 5 & 0.25 & 0 & 0.00 & 4 & 0.37 & 5 & 0.54 & 5 & \textbf{0.58}\\
-Filter & 3 & 3 & 0.32 & 0 & 0.00 & 3 & \textbf{0.54} & 3 & 0.51 & 3 & 0.49\\
-Hierarchical & 4 & 4 & 0.17 & 0 & 0.00 & 3 & 0.46 & 4 & 0.65 & 4 & \textbf{0.71}\\
+Current mirror & 2 & 2 & 0.40 & 1 & 0.22 & 2 & \textbf{0.60} & 2 & \textbf{0.60} & 2 & 0.55\\
+Amplifier & 14 & 14 & 0.25 & 0 & 0.00 & 14 & 0.72 & 14 & 0.73 & 14 & \textbf{0.74}\\
+Comparator & 6 & 6 & 0.19 & 0 & 0.00 & 6 & 0.67 & 6 & 0.65 & 6 & \textbf{0.70}\\
+Switched capacitor & 1 & 1 & 0.22 & 0 & 0.00 & 1 & \textbf{0.90} & 1 & \textbf{0.90} & 1 & \textbf{0.90}\\
+Power management & 6 & 6 & 0.21 & 0 & 0.00 & 5 & 0.62 & 6 & 0.74 & 6 & \textbf{0.80}\\
+Oscillator & 7 & 7 & 0.11 & 0 & 0.00 & 7 & \textbf{0.71} & 7 & 0.67 & 7 & 0.69\\
+RF & 7 & 7 & 0.24 & 2 & 0.15 & 7 & 0.65 & 7 & \textbf{0.66} & 7 & 0.51\\
+Hierarchical & 4 & 4 & 0.28 & 0 & 0.00 & 2 & 0.39 & 4 & 0.75 & 4 & \textbf{0.76}\\
 \midrule
-Simple ($\le$8 dev.) & 12 & 12 & 0.25 & 3 & 0.22 & 11 & 0.78 & 12 & \textbf{0.85} & 12 & 0.84\\
-Medium (9--25) & 26 & 26 & 0.17 & 1 & 0.02 & 25 & 0.60 & 26 & 0.60 & 26 & \textbf{0.63}\\
-Complex ($>$25) & 10 & 10 & 0.15 & 0 & 0.00 & 9 & 0.51 & 10 & 0.54 & 10 & \textbf{0.62}\\
+Simple ($\le$8 dev.) & 13 & 13 & 0.27 & 3 & 0.11 & 12 & 0.66 & 13 & \textbf{0.72} & 13 & 0.69\\
+Medium (9--25) & 31 & 31 & 0.21 & 0 & 0.00 & 29 & 0.65 & 31 & 0.69 & 31 & \textbf{0.70}\\
+Complex ($>$25) & 3 & 3 & 0.14 & 0 & 0.00 & 3 & 0.70 & 3 & 0.70 & 3 & \textbf{0.71}\\
 \bottomrule\end{tabular}
 \end{table*}

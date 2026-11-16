@@ -62,8 +62,8 @@
 \citation{eeschematic}
 \@writefile{toc}{\contentsline {paragraph}{\numberline {\mbox  {IV-}0b}Electrical fidelity}{4}{paragraph.4.0.0.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{\numberline {\mbox  {IV-}0c}Agreement with the official drawing}{4}{paragraph.4.0.0.3}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces External methods and ours on the 48 test circuits (same netlists, checks and metrics). Exact: electrically exact drawings (re-open, name-bound netlist and Netgen). DF: agreement with the official drawing on exact drawings; DF$_\text  {all}$ scores a failure 0. Err./Warn./Cross.: house-rule errors, warnings and wire crossings per exact drawing. Cost: list-price US\$ per circuit; time in s.}}{4}{table.1}\protected@file@percent }
-\newlabel{tab:main}{{I}{4}{External methods and ours on the 48 test circuits (same netlists, checks and metrics). Exact: electrically exact drawings (re-open, name-bound netlist and Netgen). DF: agreement with the official drawing on exact drawings; DF$_\text {all}$ scores a failure 0. Err./Warn./Cross.: house-rule errors, warnings and wire crossings per exact drawing. Cost: list-price US\$ per circuit; time in s}{table.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces External methods and ours on the 47 test circuits (same netlists, checks and metrics). Exact: electrically exact drawings (re-open, name-bound netlist and Netgen). DF: agreement with the official drawing on exact drawings; DF$_\text  {all}$ scores a failure 0. Err./Warn./Cross.: house-rule errors, warnings and wire crossings per exact drawing. Cost: list-price US\$ per circuit; time in s.}}{4}{table.1}\protected@file@percent }
+\newlabel{tab:main}{{I}{4}{External methods and ours on the 47 test circuits (same netlists, checks and metrics). Exact: electrically exact drawings (re-open, name-bound netlist and Netgen). DF: agreement with the official drawing on exact drawings; DF$_\text {all}$ scores a failure 0. Err./Warn./Cross.: house-rule errors, warnings and wire crossings per exact drawing. Cost: list-price US\$ per circuit; time in s}{table.1}{}}
 \@writefile{toc}{\contentsline {paragraph}{\numberline {\mbox  {IV-}0d}Readability and cost}{4}{paragraph.4.0.0.4}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {V}Experiments}{4}{section.5}\protected@file@percent }
 \newlabel{sec:results}{{V}{4}{Experiments}{section.5}{}}
@@ -72,14 +72,15 @@
 \bibstyle{IEEEtran}
 \bibdata{refs}
 \bibcite{analogcoder}{1}
+\bibcite{analoggenie}{2}
+\bibcite{align}{3}
+\bibcite{masalachai}{4}
 \@writefile{toc}{\contentsline {paragraph}{\numberline {\mbox  {V-}0c}Blind pairwise audit}{5}{paragraph.5.0.0.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{\numberline {\mbox  {V-}0d}By source, type and complexity}{5}{paragraph.5.0.0.4}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{\numberline {\mbox  {V-}0e}Where the gain comes from}{5}{paragraph.5.0.0.5}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{\numberline {\mbox  {V-}0f}Failures and remaining problems}{5}{paragraph.5.0.0.6}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {VI}Conclusion}{5}{section.6}\protected@file@percent }
-\bibcite{analoggenie}{2}
-\bibcite{align}{3}
-\bibcite{masalachai}{4}
+\@writefile{toc}{\contentsline {section}{References}{5}{section*.1}\protected@file@percent }
 \bibcite{amsnet}{5}
 \bibcite{image2net}{6}
 \bibcite{elk}{7}
@@ -98,16 +99,15 @@
 \bibcite{selfcorrect}{20}
 \bibcite{stechly25}{21}
 \bibcite{llmmodulo}{22}
-\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces By dataset, circuit type and complexity (test split): exact drawings and DF$_\text  {all}$ (agreement with the official drawing, failure = 0). Bold: best DF$_\text  {all}$ in the row.}}{6}{table.2}\protected@file@percent }
-\newlabel{tab:groups}{{II}{6}{By dataset, circuit type and complexity (test split): exact drawings and DF$_\text {all}$ (agreement with the official drawing, failure = 0). Bold: best DF$_\text {all}$ in the row}{table.2}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Component ablations on the test split: each row changes one component of ANCHOR{}. $\Delta $: DF$_\text  {all}$ of ANCHOR{} minus the variant, paired over all circuits, with a circuit bootstrap 95\% CI; W/T/L: circuits where ANCHOR{} is better / within 0.01 / worse.}}{6}{table.3}\protected@file@percent }
-\newlabel{tab:ablation}{{III}{6}{Component ablations on the test split: each row changes one component of \sys {}. $\Delta $: DF$_\text {all}$ of \sys {} minus the variant, paired over all circuits, with a circuit bootstrap 95\% CI; W/T/L: circuits where \sys {} is better / within 0.01 / worse}{table.3}{}}
-\@writefile{toc}{\contentsline {section}{References}{6}{section*.1}\protected@file@percent }
 \bibcite{amsnet2}{23}
 \bibcite{netlistify}{24}
 \bibcite{amsbench}{25}
 \bibcite{kendall45}{26}
 \bibcite{hubert85}{27}
+\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces By dataset, circuit type and complexity (test split): exact drawings and DF$_\text  {all}$ (agreement with the official drawing, failure = 0). Bold: best DF$_\text  {all}$ in the row.}}{6}{table.2}\protected@file@percent }
+\newlabel{tab:groups}{{II}{6}{By dataset, circuit type and complexity (test split): exact drawings and DF$_\text {all}$ (agreement with the official drawing, failure = 0). Bold: best DF$_\text {all}$ in the row}{table.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Component ablations on the test split: each row changes one component of ANCHOR{}. $\Delta $: DF$_\text  {all}$ of ANCHOR{} minus the variant, paired over all circuits, with a circuit bootstrap 95\% CI; W/T/L: circuits where ANCHOR{} is better / within 0.01 / worse.}}{6}{table.3}\protected@file@percent }
+\newlabel{tab:ablation}{{III}{6}{Component ablations on the test split: each row changes one component of \sys {}. $\Delta $: DF$_\text {all}$ of \sys {} minus the variant, paired over all circuits, with a circuit bootstrap 95\% CI; W/T/L: circuits where \sys {} is better / within 0.01 / worse}{table.3}{}}
 \bibcite{bridgeman02}{28}
 \bibcite{misue95}{29}
 \bibcite{xschem}{30}
