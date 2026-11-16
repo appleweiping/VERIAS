@@ -1,0 +1,312 @@
+{
+ "idx": 5,
+ "tag": "fin1",
+ "origin": "finish",
+ "parent": 4,
+ "electrical_ok": true,
+ "score": 11.948,
+ "sha256": "c790a0c2a964fd7193a752751deb34df6b16e5b627343eceda73366b04c46902",
+ "metrics": {
+  "n_devices": 19,
+  "errors": 0,
+  "warnings": 3,
+  "crossings": 3,
+  "bends": 14,
+  "wirelength": 7360,
+  "width": 1492,
+  "height": 825,
+  "aspect": 1.81,
+  "labels": 0,
+  "bulk_labels": 0,
+  "label_nets": [],
+  "wires": 80,
+  "area_per_device": 64792,
+  "fill": 0.024,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {
+   "empty_region": 1
+  },
+  "checker": "v4",
+  "routing": {
+   "crossing": 3,
+   "cost": 3.88,
+   "detour": 2,
+   "detour_px": 440.0
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 1,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 2
+  },
+  "score": 11.948
+ },
+ "lvs": "OK: name-bound exact (19 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.72,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_1093/v4/steps/005_fin1/ag_1093.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_1093/v4/steps/005_fin1/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_1093/v4/work/ag_1093.sch",
+  "sch_sha256": "c790a0c2a964fd7193a752751deb34df6b16e5b627343eceda73366b04c46902",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 19,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 19,
+   "n_nets": 15,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_1093/v4/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (19 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT1",
+    "VOUT2"
+   ],
+   "msg": "VOUT1 crosses VOUT2 at (600,300)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    600.0,
+    300.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VLO1",
+    "net7"
+   ],
+   "msg": "VLO1 crosses net7 at (1080,540)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    1080.0,
+    540.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VLO1",
+    "net4"
+   ],
+   "msg": "VLO1 crosses net4 at (440,540)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    440.0,
+    540.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net7"
+   ],
+   "kind": "detour",
+   "cost": 0.38,
+   "msg": "net7: 870 units of wire where its 4 pins need about 680 (a 190 detour)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net4"
+   ],
+   "kind": "detour",
+   "cost": 0.38,
+   "msg": "net4: 870 units of wire where its 4 pins need about 680 (a 190 detour)"
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VOUT1"
+   ],
+   "msg": "port VOUT1 terminal is not on the outer contour: a wire at x=1080, a wire at x=1240, a wire at x=1400, a wire at y=320 between it and the right edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    960.0,
+    315.0,
+    982.0,
+    325.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VOUT2"
+   ],
+   "msg": "port VOUT2 terminal is not on the outer contour: a wire at x=1240, a wire at x=1400 between it and the right edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    1120.0,
+    315.0,
+    1142.0,
+    325.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VB1"
+   ],
+   "msg": "port net VB1 is drawn by a port terminal wired to one pin and by 1 net label(s) at other pins",
+   "kind": "mixed",
+   "at": [
+    48.0,
+    75.0,
+    70.0,
+    85.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VB2"
+   ],
+   "msg": "port net VB2 is drawn by a port terminal wired to one pin and by 1 net label(s) at other pins",
+   "kind": "mixed",
+   "at": [
+    48.0,
+    835.0,
+    70.0,
+    845.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VB3"
+   ],
+   "msg": "port VB3 terminal is not on the outer contour: a wire at x=120, a wire at x=280, a wire at x=380, a wire at x=440 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    698.0,
+    465.0,
+    720.0,
+    475.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VLO1"
+   ],
+   "msg": "port VLO1 terminal is not on the outer contour: a wire at x=280, device C0, text of device C0 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    338.0,
+    385.0,
+    360.0,
+    395.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VLO2"
+   ],
+   "msg": "port VLO2 terminal is not on the outer contour: a wire at x=120, a wire at x=280, a wire at x=440, a wire at x=460 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    818.0,
+    365.0,
+    840.0,
+    375.0
+   ]
+  },
+  {
+   "rule": "L4",
+   "severity": "warn",
+   "where": [
+    "m4",
+    "m5"
+   ],
+   "msg": "series stack m5-m4 (net VOUT1) is split over two columns (dx=480); keep the stack vertical",
+   "at": [
+    400.0,
+    360.0,
+    920.0,
+    420.0
+   ]
+  },
+  {
+   "rule": "L4",
+   "severity": "warn",
+   "where": [
+    "m6",
+    "m7"
+   ],
+   "msg": "series stack m7-m6 (net VOUT2) is split over two columns (dx=480); keep the stack vertical",
+   "at": [
+    600.0,
+    360.0,
+    1120.0,
+    420.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [],
+   "msg": "(R7.3) large empty region 560x320 at (474,560), 15% of the sheet: move a block into it or close the gap",
+   "kind": "empty_region",
+   "at": [
+    473.8192,
+    560.0,
+    1033.8192,
+    880.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "(R7.3) sparse drawing: 65k units^2 per device"
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6b_test3/ag_1179/v4/work/ag_1179.sch
+.subckt ag_1179 VDD VSS VB1 VCONT1 VCONT2
+*.PININFO VDD:B VSS:B VB1:I VCONT1:I VCONT2:I
+M5 net1 net9 VDD VDD pmos4
+M0 net9 net23 VDD VDD pmos4
+M1 net23 net9 VDD VDD pmos4
+M6 net2 net23 VDD VDD pmos4
+L0 net9 net8 inductor
+C0 VCONT1 net9 capacitor
+C2 VCONT1 VSS capacitor
+C1 VCONT1 net23 capacitor
+L2 net23 net27 inductor
+L1 net8 net26 inductor
+M2 net8 VCONT2 net26 VSS nmos4
+M3 net27 VCONT2 net26 VSS nmos4
+L3 net27 net26 inductor
+L4 net1 VSS inductor
+M4 VSS VB1 net26 VDD pmos4
+L5 net2 VSS inductor
+.ends
+.end

@@ -1,0 +1,187 @@
+{
+ "devices": {
+  "C0": {
+   "col": 2,
+   "row": 3,
+   "orient": "v",
+   "up": "net18"
+  },
+  "C1": {
+   "col": 4,
+   "row": 3,
+   "orient": "v",
+   "up": "net20"
+  },
+  "C2": {
+   "col": 2,
+   "row": 4,
+   "orient": "h",
+   "left": "net16"
+  },
+  "C3": {
+   "col": 4,
+   "row": 4,
+   "orient": "h",
+   "left": "VCONT1"
+  },
+  "L0": {
+   "col": 1,
+   "row": 0,
+   "orient": "v",
+   "up": "VDD"
+  },
+  "L1": {
+   "col": 5,
+   "row": 0,
+   "orient": "v",
+   "up": "VDD"
+  },
+  "L2": {
+   "col": 2,
+   "row": 2,
+   "orient": "h",
+   "left": "net18"
+  },
+  "L3": {
+   "col": 4,
+   "row": 2,
+   "orient": "h",
+   "left": "VB1"
+  },
+  "L4": {
+   "col": 1,
+   "row": 3,
+   "orient": "v",
+   "up": "net17"
+  },
+  "L5": {
+   "col": 5,
+   "row": 3,
+   "orient": "v",
+   "up": "net22"
+  },
+  "L6": {
+   "col": 1,
+   "row": 4,
+   "orient": "v",
+   "up": "net16"
+  },
+  "L7": {
+   "col": 5,
+   "row": 4,
+   "orient": "v",
+   "up": "net21"
+  },
+  "Q0": {
+   "col": 1,
+   "row": 2,
+   "gate": "right"
+  },
+  "Q1": {
+   "col": 5,
+   "row": 2,
+   "gate": "left"
+  },
+  "Q2": {
+   "col": 1,
+   "row": 1,
+   "gate": "right"
+  },
+  "Q3": {
+   "col": 5,
+   "row": 1,
+   "gate": "left"
+  },
+  "R0": {
+   "col": 3,
+   "row": 5,
+   "orient": "v",
+   "up": "net19"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VOUT1": "left",
+  "VOUT2": "right",
+  "VB1": "auto",
+  "VB2": "auto",
+  "VCONT1": "auto"
+ },
+ "port_dirs": {
+  "VOUT1": "out",
+  "VOUT2": "out",
+  "VB1": "in",
+  "VB2": "in",
+  "VCONT1": "in"
+ },
+ "groups": [
+  {
+   "name": "left half",
+   "devices": [
+    "L0",
+    "Q2",
+    "Q0",
+    "L4",
+    "L6",
+    "L2",
+    "C0",
+    "C2"
+   ]
+  },
+  {
+   "name": "right half",
+   "devices": [
+    "L1",
+    "Q3",
+    "Q1",
+    "L5",
+    "L7",
+    "L3",
+    "C1",
+    "C3"
+   ]
+  },
+  {
+   "name": "tail",
+   "devices": [
+    "R0"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "L0",
+   "L1"
+  ],
+  [
+   "Q2",
+   "Q3"
+  ],
+  [
+   "Q0",
+   "Q1"
+  ],
+  [
+   "L2",
+   "L3"
+  ],
+  [
+   "C0",
+   "C1"
+  ],
+  [
+   "L4",
+   "L5"
+  ],
+  [
+   "L6",
+   "L7"
+  ],
+  [
+   "C2",
+   "C3"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "The drawing is mirror-symmetric about column 3. Each half's current branch is one vertical column: load L, cascode BJT, oscillator BJT, then two emitter inductors. Both branches join at net19 into the tail R0 on the axis, at the bottom. Bases face inward. The VB2 cascode bar and the VB1 base-inductor junction (L2 to L3, horizontal) meet on the axis. The feedback caps C0/C1 stand under the base inductors, from base to emitter. The tuning caps C2/C3 lie horizontally from the emitter-inductor taps to VCONT1 on the axis. The outputs leave at the outer edges."
+}

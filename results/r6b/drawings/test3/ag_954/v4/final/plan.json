@@ -1,0 +1,118 @@
+{
+ "devices": {
+  "M0": {
+   "col": 1,
+   "row": 0,
+   "gate": "right",
+   "up": "VDD"
+  },
+  "M1": {
+   "col": 5,
+   "row": 0,
+   "gate": "left",
+   "up": "VDD"
+  },
+  "M2": {
+   "col": 1,
+   "row": 1,
+   "gate": "left",
+   "up": "net14"
+  },
+  "M3": {
+   "col": 5,
+   "row": 1,
+   "gate": "right",
+   "up": "IOUT1"
+  },
+  "M4": {
+   "col": 2,
+   "row": 2,
+   "gate": "left",
+   "up": "net9"
+  },
+  "M5": {
+   "col": 4,
+   "row": 2,
+   "gate": "right",
+   "up": "net9"
+  },
+  "M6": {
+   "col": 1,
+   "row": 3,
+   "gate": "right",
+   "up": "net9"
+  },
+  "M7": {
+   "col": 5,
+   "row": 3,
+   "gate": "left",
+   "up": "net15"
+  }
+ },
+ "labels": [
+  "VIN1",
+  "VIN2"
+ ],
+ "ports": {
+  "VIN1": "left",
+  "VIN2": "right",
+  "IOUT1": "right",
+  "VB1": "auto"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VIN2": "in",
+  "IOUT1": "out",
+  "VB1": "in"
+ },
+ "groups": [
+  {
+   "name": "load_mirror",
+   "devices": [
+    "M0",
+    "M1"
+   ]
+  },
+  {
+   "name": "input_pair",
+   "devices": [
+    "M2",
+    "M3"
+   ]
+  },
+  {
+   "name": "bridge_pair",
+   "devices": [
+    "M4",
+    "M5"
+   ]
+  },
+  {
+   "name": "tails",
+   "devices": [
+    "M6",
+    "M7"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M0",
+   "M1"
+  ],
+  [
+   "M2",
+   "M3"
+  ],
+  [
+   "M4",
+   "M5"
+  ],
+  [
+   "M6",
+   "M7"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "The layout is symmetric about the empty centre column 3. Row 0 holds the PMOS mirror, with gates facing inward on the net14 bar. Row 1 holds the input pair, with gates facing outward: VIN1 enters on the left and VIN2 on the right. Row 2 holds the bridge pair M4/M5 between the two branch columns: their drains go to net9 and their sources to net15. Row 3 holds the split tails, with gates facing inward on one VB1 bar. VIN1 and VIN2 each feed two separated devices, so they are labels at each use. IOUT1 leaves on the right."
+}

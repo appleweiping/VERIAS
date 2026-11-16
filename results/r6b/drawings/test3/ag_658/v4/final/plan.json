@@ -1,0 +1,166 @@
+{
+ "devices": {
+  "Q1": {
+   "col": 4,
+   "row": 1,
+   "gate": "left"
+  },
+  "Q2": {
+   "col": 6,
+   "row": 1,
+   "gate": "right"
+  },
+  "Q3": {
+   "col": 0,
+   "row": 1,
+   "gate": "left"
+  },
+  "Q4": {
+   "col": 2,
+   "row": 1,
+   "gate": "right"
+  },
+  "Q5": {
+   "col": 1,
+   "row": 3,
+   "gate": "left"
+  },
+  "Q6": {
+   "col": 5,
+   "row": 3,
+   "gate": "right"
+  },
+  "R1": {
+   "col": 6,
+   "row": 0,
+   "orient": "v",
+   "up": "VDD"
+  },
+  "R2": {
+   "col": 0,
+   "row": 0,
+   "orient": "v",
+   "up": "VDD"
+  },
+  "R3": {
+   "col": 4,
+   "row": 2,
+   "orient": "v",
+   "up": "net014"
+  },
+  "R4": {
+   "col": 6,
+   "row": 2,
+   "orient": "v",
+   "up": "net013"
+  },
+  "R5": {
+   "col": 2,
+   "row": 2,
+   "orient": "v",
+   "up": "net011"
+  },
+  "R6": {
+   "col": 0,
+   "row": 2,
+   "orient": "v",
+   "up": "net012"
+  },
+  "R7": {
+   "col": 1,
+   "row": 4,
+   "orient": "v",
+   "up": "net09"
+  },
+  "R8": {
+   "col": 5,
+   "row": 4,
+   "orient": "v",
+   "up": "net010"
+  }
+ },
+ "labels": [
+  "VIN2"
+ ],
+ "ports": {
+  "VIN1": "left",
+  "VIN2": "left",
+  "VOUT1": "left",
+  "VOUT2": "right",
+  "VB1": "auto",
+  "IB1": "auto"
+ },
+ "port_dirs": {
+  "VDD": "inout",
+  "VSS": "inout",
+  "VIN1": "in",
+  "VIN2": "in",
+  "VOUT1": "out",
+  "VOUT2": "out",
+  "VB1": "in",
+  "IB1": "in"
+ },
+ "groups": [
+  {
+   "name": "loads",
+   "devices": [
+    "R1",
+    "R2"
+   ]
+  },
+  {
+   "name": "upper quad",
+   "devices": [
+    "Q3",
+    "Q4",
+    "Q1",
+    "Q2",
+    "R6",
+    "R5",
+    "R3",
+    "R4"
+   ]
+  },
+  {
+   "name": "lower pair",
+   "devices": [
+    "Q5",
+    "Q6",
+    "R7",
+    "R8"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "Q5",
+   "Q6"
+  ],
+  [
+   "Q3",
+   "Q2"
+  ],
+  [
+   "Q4",
+   "Q1"
+  ],
+  [
+   "R2",
+   "R1"
+  ],
+  [
+   "R6",
+   "R4"
+  ],
+  [
+   "R5",
+   "R3"
+  ],
+  [
+   "R7",
+   "R8"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "The Gilbert cell is drawn mirrored about centre column 3, with current flowing top to bottom. The R2/R1 loads are on top. Below them is the switching quad Q3,Q4 | Q1,Q2, and each quad device has its degeneration resistor directly under it. Q5 sits centred under its pair (cols 0/2) and Q6 under its pair (cols 4/6). R7 and R8 are below them and join at the IB1 tail port. The inner devices Q4 and Q1 face each other across the empty centre column on one VB1 bar. The outer devices Q3 and Q2 face outward, and VIN2 is labelled at each edge. VIN1 enters at the left on Q5's base, and Q6's base goes to the VSS glyph. VOUT1 leaves at the left and VOUT2 at the right. Their collector cross-connection is the expected Gilbert crossing."
+}

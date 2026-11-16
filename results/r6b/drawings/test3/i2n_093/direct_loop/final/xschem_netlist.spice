@@ -1,0 +1,16 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6b_test3/i2n_093/direct_loop/work/i2n_093.sch
+.subckt i2n_093 INP OUT VCC INN
+*.PININFO INP:B OUT:B VCC:B INN:B
+M5 net5 net5 VCC VCC pmos
+R1 net5 net4 res
+M8 net4 net4 0 0 nmos
+M4 net3 net5 VCC VCC pmos
+M6 net2 INN net3 net3 pmos
+M1 net1 INP net3 net3 pmos
+M7 net2 net2 0 0 nmos
+M9 net1 net2 0 0 nmos
+M3 OUT net5 VCC VCC pmos
+M2 0 net1 OUT OUT pmos
+C1 net1 OUT cap
+.ends
+.end

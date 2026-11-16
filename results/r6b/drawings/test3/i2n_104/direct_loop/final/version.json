@@ -1,0 +1,339 @@
+{
+ "idx": 3,
+ "tag": "drev3",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 12.118,
+ "sha256": "e6ba37e7d3d441cd6ef6f3a605a7d28b9ccd24bb50d37fdba2545fcb6a03d577",
+ "metrics": {
+  "n_devices": 16,
+  "errors": 0,
+  "warnings": 3,
+  "crossings": 3,
+  "bends": 21,
+  "wirelength": 4500,
+  "width": 836,
+  "height": 628,
+  "aspect": 1.33,
+  "labels": 0,
+  "bulk_labels": 0,
+  "label_nets": [],
+  "wires": 66,
+  "area_per_device": 32803,
+  "fill": 0.1097,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {
+   "device_text_on_wire": 1
+  },
+  "checker": "v4",
+  "routing": {
+   "crossing": 3,
+   "cost": 4.82,
+   "jog": 1,
+   "detour": 5,
+   "detour_px": 660.0
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 2,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 1,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 12.118
+ },
+ "lvs": "OK: name-bound exact (16 devices, 0 parameters), Netgen SKIPPED_BLACKBOX vs black boxes ['opamp_fd']",
+ "fidelity": {},
+ "seconds": 0.39,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/i2n_104/direct_loop/steps/003_drev3/i2n_104.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test3/i2n_104/direct_loop/steps/003_drev3/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/i2n_104/direct_loop/work/i2n_104.sch",
+  "sch_sha256": "e6ba37e7d3d441cd6ef6f3a605a7d28b9ccd24bb50d37fdba2545fcb6a03d577",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 16,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 14,
+   "n_nets": 23,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "SKIPPED_BLACKBOX",
+   "reference": "black boxes ['opamp_fd']",
+   "report": null
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (16 devices, 0 parameters), Netgen SKIPPED_BLACKBOX vs black boxes ['opamp_fd']",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "X1"
+   ],
+   "msg": "text 'OPAMP_FD' of X1 lies on 1 wire(s)",
+   "kind": "device_text_on_wire",
+   "boxes": [
+    [
+     584.0,
+     446.0,
+     628.5,
+     457.5
+    ]
+   ],
+   "wires": [
+    [
+     620.0,
+     410.0,
+     620.0,
+     550.0
+    ]
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net11",
+    "net13"
+   ],
+   "msg": "net11 crosses net13 at (420,520)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    420.0,
+    520.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net12",
+    "net8"
+   ],
+   "msg": "net12 crosses net8 at (620,470)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    620.0,
+    470.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net16",
+    "net4"
+   ],
+   "msg": "net4 crosses net16 at (360,140)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    360.0,
+    140.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net11"
+   ],
+   "msg": "net11 has a 20-unit jog between the bends at (440,500) and (440,520): straighten it (a terminal or tap level with the lead it joins)",
+   "kind": "jog",
+   "cost": 0.5,
+   "at": [
+    440.0,
+    500.0,
+    440.0,
+    520.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net8"
+   ],
+   "kind": "detour",
+   "cost": 0.38,
+   "msg": "net8: 510 units of wire where its 3 pins need about 320 (a 190 detour)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net13"
+   ],
+   "kind": "detour",
+   "cost": 0.28,
+   "msg": "net13: 340 units of wire where its 2 pins need about 200 (a 140 detour)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net15"
+   ],
+   "kind": "detour",
+   "cost": 0.32,
+   "msg": "net15: 360 units of wire where its 2 pins need about 200 (a 160 detour)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net4"
+   ],
+   "kind": "detour",
+   "cost": 0.14,
+   "msg": "net4: 670 units of wire where its 4 pins need about 600 (a 70 detour)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net16"
+   ],
+   "kind": "detour",
+   "cost": 0.16,
+   "msg": "net16: 560 units of wire where its 4 pins need about 480 (a 80 detour)"
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VOUT_p"
+   ],
+   "msg": "port VOUT_p terminal is not on the outer contour: a wire at x=120, a wire at x=160, a wire at x=200, a wire at y=270 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    298.0,
+    265.0,
+    320.0,
+    275.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "V4"
+   ],
+   "msg": "port V4 terminal is not on the outer contour: a wire at x=160, a wire at x=360, device M1, device M8 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    498.0,
+    355.0,
+    520.0,
+    365.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VCMFB"
+   ],
+   "msg": "port VCMFB terminal is not on the outer contour: device M4, device M7, rail 0 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    498.0,
+    605.0,
+    520.0,
+    615.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VIN_p"
+   ],
+   "msg": "port VIN_p terminal is not on the outer contour: a wire at x=410, a wire at x=430, a wire at x=450, a wire at y=200 between it and the right edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    250.0,
+    205.0,
+    272.0,
+    215.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "V3"
+   ],
+   "msg": "port V3 terminal is not on the outer contour: device M13, rail VDD between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    498.0,
+    35.0,
+    520.0,
+    45.0
+   ]
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m10",
+    "m11",
+    "m12",
+    "m9"
+   ],
+   "msg": "pairs m10/m9 and m11/m12 share nets but their symmetry axes differ (x=160 vs 520): one differential core should have one axis",
+   "at": [
+    80.0,
+    180.0,
+    680.0,
+    240.0
+   ]
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m10",
+    "m13",
+    "m14",
+    "m9"
+   ],
+   "msg": "pairs m10/m9 and m13/m14 share nets but their symmetry axes differ (x=160 vs 520): one differential core should have one axis",
+   "at": [
+    80.0,
+    40.0,
+    680.0,
+    240.0
+   ]
+  }
+ ]
+}

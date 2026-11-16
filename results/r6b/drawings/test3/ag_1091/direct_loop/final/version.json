@@ -1,0 +1,352 @@
+{
+ "idx": 2,
+ "tag": "drev2",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 21.758,
+ "sha256": "78046000cc33e65c7b6d9145ffead43661e08da27d15c2700ecf2c7701e64cef",
+ "metrics": {
+  "n_devices": 14,
+  "errors": 0,
+  "warnings": 9,
+  "crossings": 3,
+  "bends": 4,
+  "wirelength": 3650,
+  "width": 868,
+  "height": 446,
+  "aspect": 1.95,
+  "labels": 0,
+  "bulk_labels": 0,
+  "label_nets": [],
+  "wires": 44,
+  "area_per_device": 27658,
+  "fill": 0.0725,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {},
+  "checker": "v4",
+  "routing": {
+   "crossing": 3,
+   "cost": 3.42,
+   "detour": 1,
+   "detour_px": 210.0
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 9,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 21.758
+ },
+ "lvs": "OK: name-bound exact (14 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.38,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_1091/direct_loop/steps/002_drev2/ag_1091.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_1091/direct_loop/steps/002_drev2/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_1091/direct_loop/work/ag_1091.sch",
+  "sch_sha256": "78046000cc33e65c7b6d9145ffead43661e08da27d15c2700ecf2c7701e64cef",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 14,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 14,
+   "n_nets": 11,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_1091/direct_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (14 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VLO2",
+    "net24"
+   ],
+   "msg": "net24 crosses VLO2 at (580,300)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    580.0,
+    300.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VLO1",
+    "net10"
+   ],
+   "msg": "net10 crosses VLO1 at (180,300)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    180.0,
+    300.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT1",
+    "VOUT2"
+   ],
+   "msg": "VOUT2 crosses VOUT1 at (460,180)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    460.0,
+    180.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "IB1"
+   ],
+   "kind": "detour",
+   "cost": 0.32,
+   "msg": "IB1: 710 units of wire where its 5 pins need about 550 (a 160 detour)",
+   "at": [
+    338.0,
+    90.0,
+    360.0,
+    100.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "IB1"
+   ],
+   "msg": "port IB1 terminal is not on the outer contour: a wire at x=140, device M0, text of device R0 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    338.0,
+    90.0,
+    360.0,
+    100.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VRF1"
+   ],
+   "msg": "port net VRF1 is drawn by a port terminal wired to one pin and by 1 net label(s) at other pins",
+   "kind": "mixed",
+   "at": [
+    -12.0,
+    265.0,
+    10.0,
+    275.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VRF2"
+   ],
+   "msg": "port VRF2 terminal is not on the outer contour: a wire at x=180, a wire at x=240, device M8 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    358.0,
+    345.0,
+    380.0,
+    355.0
+   ]
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "c0",
+    "c1",
+    "m2",
+    "m3"
+   ],
+   "msg": "pairs c0/c1 and m2/m3 share nets but their symmetry axes differ (x=380 vs 220): one differential core should have one axis",
+   "at": [
+    50.0,
+    160.0,
+    710.0,
+    300.0
+   ]
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "c0",
+    "c1",
+    "m4",
+    "m5"
+   ],
+   "msg": "pairs c0/c1 and m4/m5 share nets but their symmetry axes differ (x=380 vs 540): one differential core should have one axis",
+   "at": [
+    50.0,
+    160.0,
+    710.0,
+    300.0
+   ]
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m0",
+    "m1",
+    "m2",
+    "m3"
+   ],
+   "msg": "pairs m0/m1 and m2/m3 share nets but their symmetry axes differ (x=380 vs 220): one differential core should have one axis",
+   "at": [
+    100.0,
+    40.0,
+    620.0,
+    300.0
+   ]
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m0",
+    "m1",
+    "m4",
+    "m5"
+   ],
+   "msg": "pairs m0/m1 and m4/m5 share nets but their symmetry axes differ (x=380 vs 540): one differential core should have one axis",
+   "at": [
+    140.0,
+    40.0,
+    660.0,
+    300.0
+   ]
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m2",
+    "m3",
+    "m4",
+    "m5"
+   ],
+   "msg": "pairs m2/m3 and m4/m5 share nets but their symmetry axes differ (x=220 vs 540): one differential core should have one axis",
+   "at": [
+    100.0,
+    240.0,
+    660.0,
+    300.0
+   ]
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m2",
+    "m3",
+    "r0",
+    "r1"
+   ],
+   "msg": "pairs m2/m3 and r0/r1 share nets but their symmetry axes differ (x=220 vs 380): one differential core should have one axis",
+   "at": [
+    100.0,
+    113.0,
+    560.0,
+    300.0
+   ]
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m4",
+    "m5",
+    "r0",
+    "r1"
+   ],
+   "msg": "pairs m4/m5 and r0/r1 share nets but their symmetry axes differ (x=540 vs 380): one differential core should have one axis",
+   "at": [
+    200.0,
+    113.0,
+    660.0,
+    300.0
+   ]
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m2",
+    "m3",
+    "m6",
+    "m8"
+   ],
+   "msg": "parallel devices m6/m8 of the core of m2/m3 sit (mean x) 20 off the pair's axis (R3.2: the tail or common-mode device stands on the centre column, the halves either side of it)",
+   "kind": "off_axis",
+   "at": [
+    100.0,
+    240.0,
+    340.0,
+    420.0
+   ]
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m4",
+    "m5",
+    "m7",
+    "m9"
+   ],
+   "msg": "parallel devices m7/m9 of the core of m4/m5 sit (mean x) 20 off the pair's axis (R3.2: the tail or common-mode device stands on the centre column, the halves either side of it)",
+   "kind": "off_axis",
+   "at": [
+    420.0,
+    240.0,
+    660.0,
+    420.0
+   ]
+  }
+ ]
+}

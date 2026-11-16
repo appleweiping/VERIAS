@@ -1,0 +1,419 @@
+{
+ "idx": 6,
+ "tag": "fin1",
+ "origin": "finish",
+ "parent": 5,
+ "electrical_ok": true,
+ "score": 35.792,
+ "sha256": "389e5f2d223a7cb61138a5581437ef245b548804a16471e4d5012559a1d4cff7",
+ "metrics": {
+  "n_devices": 31,
+  "errors": 0,
+  "warnings": 4,
+  "crossings": 5,
+  "bends": 46,
+  "wirelength": 12270,
+  "width": 1837,
+  "height": 680,
+  "aspect": 2.7,
+  "labels": 0,
+  "bulk_labels": 0,
+  "label_nets": [],
+  "wires": 135,
+  "area_per_device": 40293,
+  "fill": 0.0523,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {
+   "aspect": 1
+  },
+  "checker": "v4",
+  "routing": {
+   "crossing": 5,
+   "cost": 24.78,
+   "beyond_rails": 4,
+   "detour": 5,
+   "detour_px": 1890.0
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 3,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 1,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 35.792
+ },
+ "lvs": "OK: name-bound exact (31 devices, 4 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.94,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test2/i2n_051/v4/steps/006_fin1/i2n_051.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test2/i2n_051/v4/steps/006_fin1/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test2/i2n_051/v4/work/i2n_051.sch",
+  "sch_sha256": "389e5f2d223a7cb61138a5581437ef245b548804a16471e4d5012559a1d4cff7",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 31,
+   "params_checked": 4,
+   "params_text": 4,
+   "tokens_checked": 27,
+   "n_nets": 28,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6b_test2/i2n_051/v4/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (31 devices, 4 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net18",
+    "net3"
+   ],
+   "msg": "net3 crosses net18 at (600,430)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    600.0,
+    430.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net18",
+    "net21"
+   ],
+   "msg": "net18 crosses net21 at (920,360)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    920.0,
+    360.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net5",
+    "net8"
+   ],
+   "msg": "net5 crosses net8 at (1240,430)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    1240.0,
+    430.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net5",
+    "net7"
+   ],
+   "msg": "net5 crosses net7 at (1560,430)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    1560.0,
+    430.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net2",
+    "net8"
+   ],
+   "msg": "net8 crosses net2 at (970,470)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    970.0,
+    470.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net17"
+   ],
+   "msg": "net17 runs above the drawing (supply symbols and device bodies) although none of its pins is there: keep wires between the rails (label a far-travelling bias net, R6.2, or face the gates the other way)",
+   "kind": "beyond_rails",
+   "cost": 4.0
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net2"
+   ],
+   "msg": "net2 runs below the drawing (ground symbols and device bodies) although none of its pins is there: keep wires between the rails (label a far-travelling bias net, R6.2, or face the gates the other way)",
+   "kind": "beyond_rails",
+   "cost": 4.0
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net21"
+   ],
+   "msg": "net21 runs above the drawing (supply symbols and device bodies) although none of its pins is there: keep wires between the rails (label a far-travelling bias net, R6.2, or face the gates the other way)",
+   "kind": "beyond_rails",
+   "cost": 4.0
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net6"
+   ],
+   "msg": "net6 runs above the drawing (supply symbols and device bodies) although none of its pins is there: keep wires between the rails (label a far-travelling bias net, R6.2, or face the gates the other way)",
+   "kind": "beyond_rails",
+   "cost": 4.0
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net17"
+   ],
+   "kind": "detour",
+   "cost": 1.24,
+   "msg": "net17: 1910 units of wire where its 4 pins need about 1290 (a 620 detour)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net2"
+   ],
+   "kind": "detour",
+   "cost": 0.82,
+   "msg": "net2: 1620 units of wire where its 4 pins need about 1210 (a 410 detour)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net21"
+   ],
+   "kind": "detour",
+   "cost": 0.48,
+   "msg": "net21: 1290 units of wire where its 4 pins need about 1050 (a 240 detour)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net6"
+   ],
+   "kind": "detour",
+   "cost": 0.44,
+   "msg": "net6: 1110 units of wire where its 4 pins need about 890 (a 220 detour)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net18"
+   ],
+   "kind": "detour",
+   "cost": 0.24,
+   "msg": "net18: 850 units of wire where its 4 pins need about 730 (a 120 detour)"
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "Vip"
+   ],
+   "msg": "port Vip terminal is not on the outer contour: a wire at x=120, a wire at x=280, a wire at x=810, a wire at x=820 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    1138.0,
+    265.0,
+    1160.0,
+    275.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "Vin"
+   ],
+   "msg": "port Vin terminal is not on the outer contour: a wire at x=1670, a wire at x=1770, a wire at x=1780, a wire at y=270 between it and the right edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    1610.0,
+    265.0,
+    1632.0,
+    275.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "Vbp"
+   ],
+   "msg": "port Vbp terminal is not on the outer contour: a wire at x=240, a wire at x=550, a wire at y=110, device I1 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    658.0,
+    105.0,
+    680.0,
+    115.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "Vbp_1"
+   ],
+   "msg": "port Vbp_1 terminal is not on the outer contour: a wire at x=1240, a wire at x=240, a wire at x=550, a wire at x=820 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    1298.0,
+    105.0,
+    1320.0,
+    115.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "Vbn_1"
+   ],
+   "msg": "port Vbn_1 terminal is not on the outer contour: a wire at x=120, device M14 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    178.0,
+    545.0,
+    200.0,
+    555.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "Vbn"
+   ],
+   "msg": "port Vbn terminal is not on the outer contour: a wire at x=1450, a wire at x=210, a wire at x=230, a wire at x=330 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    1618.0,
+    585.0,
+    1640.0,
+    595.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "Vbn"
+   ],
+   "msg": "port net Vbn is drawn by a port terminal wired to one pin and by 1 net label(s) at other pins",
+   "kind": "mixed",
+   "at": [
+    1618.0,
+    585.0,
+    1640.0,
+    595.0
+   ]
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "i1",
+    "i2"
+   ],
+   "msg": "matched pair i1/i2 neither at the same height nor in the same column (dx=1120, dy=160)",
+   "at": [
+    266.0,
+    80.0,
+    1414.0,
+    300.0
+   ]
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "i3",
+    "i4",
+    "m3",
+    "m7"
+   ],
+   "msg": "pairs i3/i4 and m3/m7 share nets but their symmetry axes differ (x=1240 vs 1400): one differential core should have one axis",
+   "at": [
+    586.0,
+    240.0,
+    1894.0,
+    620.0
+   ]
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m5",
+    "m6"
+   ],
+   "msg": "single device m5 of the core of m5/m6 sits 160 off the pair's axis (R3.2: the tail or common-mode device stands on the centre column, the halves either side of it)",
+   "kind": "off_axis",
+   "at": [
+    1200.0,
+    240.0,
+    1600.0,
+    300.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [],
+   "msg": "(R7.3/R8.5) drawing aspect ratio 2.7:1 is elongated (keep it below about 2.5:1: stack blocks instead of stringing them along one row)",
+   "kind": "aspect"
+  }
+ ]
+}

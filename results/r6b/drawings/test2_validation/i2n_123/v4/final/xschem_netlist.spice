@@ -1,0 +1,17 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6b_test2/i2n_123/v4/work/i2n_123.sch
+.subckt i2n_123 FCLK_2 COMP FCLK_4 VDD FCLK_3 FCLK_1 VREG VREF
+*.PININFO FCLK_2:I COMP:O FCLK_4:I VDD:B FCLK_3:I FCLK_1:I VREG:I VREF:I
+M5 COMP FCLK_4 VDD VDD pmos
+M4 COMP net1 VDD VDD pmos
+M6 net1 COMP VDD VDD pmos
+M7 net1 FCLK_3 VDD VDD pmos
+M2 net2 net1 COMP COMP pmos
+M11 net1 COMP net3 net3 nmos
+M3 net2 FCLK_4 VDD VDD pmos
+M1 net3 FCLK_2 net2 net2 pmos
+M12 VDD FCLK_3 net3 net3 nmos
+M10 net2 VREF net4 net4 nmos
+M9 net3 VREG net4 net4 nmos
+M8 net4 FCLK_1 0 0 nmos
+.ends
+.end

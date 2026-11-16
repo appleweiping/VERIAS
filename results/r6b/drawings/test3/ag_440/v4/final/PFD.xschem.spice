@@ -1,0 +1,49 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6b_test3/ag_440/v4/work/PFD.sch
+.subckt PFD A B QA QB VDD VSS
+*.PININFO A:I B:I QA:O QB:O VDD:B VSS:B
+XI2 A QA net8 VDD VSS NOR
+XI3 net8 net7 QA VDD VSS NOR
+XI4 net8 net6 net7 VDD VSS NOR
+XI5 net7 net4 net6 VDD VSS NOR
+XI0 QA QB net5 VDD VSS NAND
+XI1 net5 net4 VDD VSS INVERTER
+XI7 net2 net4 net3 VDD VSS NOR
+XI6 net1 net3 net2 VDD VSS NOR
+XI8 B QB net1 VDD VSS NOR
+XI9 net1 net2 QB VDD VSS NOR
+.ends
+
+* expanding   symbol:  NOR.sym # of pins=5
+** sym_path: /home/user/Netlist2Schematic/runs/r6b_test3/ag_440/v4/work/NOR.sym
+** sch_path: /home/user/Netlist2Schematic/runs/r6b_test3/ag_440/v4/work/NOR.sch
+.subckt NOR A B Q VDD VSS
+*.PININFO A:I B:I Q:O VDD:B VSS:B
+M0 net1 B VDD VDD pmos4
+M1 Q A net1 VDD pmos4
+M2 Q A VSS VSS nmos4
+M3 Q B VSS VSS nmos4
+.ends
+
+
+* expanding   symbol:  NAND.sym # of pins=5
+** sym_path: /home/user/Netlist2Schematic/runs/r6b_test3/ag_440/v4/work/NAND.sym
+** sch_path: /home/user/Netlist2Schematic/runs/r6b_test3/ag_440/v4/work/NAND.sch
+.subckt NAND A B Q VDD VSS
+*.PININFO A:I B:I Q:O VDD:B VSS:B
+M0 Q A VDD VDD pmos4
+M1 Q B VDD VDD pmos4
+M2 Q A net1 VSS nmos4
+M3 net1 B VSS VSS nmos4
+.ends
+
+
+* expanding   symbol:  INVERTER.sym # of pins=4
+** sym_path: /home/user/Netlist2Schematic/runs/r6b_test3/ag_440/v4/work/INVERTER.sym
+** sch_path: /home/user/Netlist2Schematic/runs/r6b_test3/ag_440/v4/work/INVERTER.sch
+.subckt INVERTER A Q VDD VSS
+*.PININFO A:I Q:O VDD:B VSS:B
+M0 Q A VDD VDD pmos4
+M1 Q A VSS VSS nmos4
+.ends
+
+.end

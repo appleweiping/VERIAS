@@ -1,0 +1,179 @@
+{
+ "devices": {
+  "C0": {
+   "col": 0,
+   "row": 2,
+   "orient": "v",
+   "up": "VOUT1"
+  },
+  "C1": {
+   "col": 8,
+   "row": 2,
+   "orient": "v",
+   "up": "VOUT2"
+  },
+  "M0": {
+   "col": 1,
+   "row": 0,
+   "gate": "right",
+   "up": "VDD"
+  },
+  "M1": {
+   "col": 7,
+   "row": 0,
+   "gate": "left",
+   "up": "VDD"
+  },
+  "M2": {
+   "col": 1,
+   "row": 1,
+   "gate": "left",
+   "up": "VOUT1"
+  },
+  "M3": {
+   "col": 3,
+   "row": 1,
+   "gate": "right",
+   "up": "VOUT2"
+  },
+  "M4": {
+   "col": 5,
+   "row": 1,
+   "gate": "left",
+   "up": "VOUT1"
+  },
+  "M5": {
+   "col": 7,
+   "row": 1,
+   "gate": "right",
+   "up": "VOUT2"
+  },
+  "M6": {
+   "col": 2,
+   "row": 1,
+   "gate": "right",
+   "up": "VDD"
+  },
+  "M7": {
+   "col": 6,
+   "row": 1,
+   "gate": "left",
+   "up": "VDD"
+  },
+  "M8": {
+   "col": 2,
+   "row": 2,
+   "gate": "right",
+   "up": "net10"
+  },
+  "M9": {
+   "col": 6,
+   "row": 2,
+   "gate": "left",
+   "up": "net24"
+  },
+  "R0": {
+   "col": 3,
+   "row": 0,
+   "orient": "h",
+   "left": "VOUT1"
+  },
+  "R1": {
+   "col": 5,
+   "row": 0,
+   "orient": "h",
+   "left": "IB1"
+  }
+ },
+ "labels": [
+  "VRF1",
+  "VLO1",
+  "VLO2"
+ ],
+ "ports": {
+  "VOUT1": "left",
+  "VOUT2": "right",
+  "VRF1": "left",
+  "VRF2": "auto",
+  "IB1": "auto",
+  "VLO1": "auto",
+  "VLO2": "auto"
+ },
+ "port_dirs": {
+  "VOUT1": "out",
+  "VOUT2": "out",
+  "VRF1": "in",
+  "VRF2": "in",
+  "IB1": "inout",
+  "VLO1": "in",
+  "VLO2": "in"
+ },
+ "groups": [
+  {
+   "name": "loads_cmfb",
+   "devices": [
+    "M0",
+    "M1",
+    "R0",
+    "R1"
+   ]
+  },
+  {
+   "name": "pairA_with_LO_inverter",
+   "devices": [
+    "M2",
+    "M3",
+    "M6",
+    "M8"
+   ]
+  },
+  {
+   "name": "pairB_with_LO_inverter",
+   "devices": [
+    "M4",
+    "M5",
+    "M7",
+    "M9"
+   ]
+  },
+  {
+   "name": "output_caps",
+   "devices": [
+    "C0",
+    "C1"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M0",
+   "M1"
+  ],
+  [
+   "R0",
+   "R1"
+  ],
+  [
+   "M2",
+   "M5"
+  ],
+  [
+   "M3",
+   "M4"
+  ],
+  [
+   "M6",
+   "M7"
+  ],
+  [
+   "M8",
+   "M9"
+  ],
+  [
+   "C0",
+   "C1"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "The PMOS loads M0/M1 stand on the top row at the outer columns. R0 and R1 lie horizontally between them, and IB1 is their midpoint on the axis, which joins the load gate bar. The quad uses one row and is mirrored about the centre column 4. Each LO inverter stands vertically on its own pair's axis: the PMOS in the quad row and the NMOS in the bottom row, so net10 and net24 run straight into the pair sources. VRF2 joins the facing gates of M3 and M4 across the gap column. VRF1, VLO1 and VLO2 are labelled port nets. VOUT1 leaves at the left and VOUT2 at the right. The output caps hang to ground at the outer edges of the bottom row."
+}

@@ -1,0 +1,79 @@
+{
+ "devices": {
+  "M0": {
+   "col": 1,
+   "row": 0,
+   "gate": "right"
+  },
+  "M1": {
+   "col": 0,
+   "row": 0,
+   "gate": "right"
+  },
+  "M2": {
+   "col": 2,
+   "row": 0,
+   "gate": "left"
+  },
+  "M3": {
+   "col": 1,
+   "row": 1,
+   "gate": "left",
+   "up": "net05"
+  },
+  "M4": {
+   "col": 2,
+   "row": 2,
+   "gate": "left",
+   "up": "IB1"
+  },
+  "M5": {
+   "col": 0,
+   "row": 2,
+   "gate": "right",
+   "up": "net02"
+  },
+  "R0": {
+   "col": 1,
+   "row": 2,
+   "orient": "v",
+   "up": "net07"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "IB1": "right",
+  "IB2": "right"
+ },
+ "port_dirs": {
+  "IB1": "out",
+  "IB2": "out"
+ },
+ "groups": [
+  {
+   "name": "pmos_mirror",
+   "devices": [
+    "M0",
+    "M1",
+    "M2"
+   ]
+  },
+  {
+   "name": "core_reference",
+   "devices": [
+    "M5",
+    "M3",
+    "R0"
+   ]
+  },
+  {
+   "name": "output_copies",
+   "devices": [
+    "M4"
+   ]
+  }
+ ],
+ "pairs": [],
+ "spacing": "normal",
+ "notes": "The reference branch M0-M3-R0 moves to the middle column, so net05 (M0's drain) and net07 (R0's top) sit at the centre. The sense branch M1-M5 goes to its left, and the output copies M2 and M4 go to its right. Every gate faces the centre column: M1's gate goes right to the net05 node, M2's gate goes left on a short bar from M0's gate, M5's and M4's gates reach net07 at the top of R0 from either side, and M3's gate goes left to net02 in column 0. No wire has to cross another branch column, and both ports leave at the right edge level with M2's and M4's drains."
+}

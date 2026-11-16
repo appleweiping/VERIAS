@@ -1,0 +1,77 @@
+{
+ "devices": {
+  "C1": {
+   "col": 2,
+   "row": 2,
+   "orient": "v",
+   "up": "Vout"
+  },
+  "I1": {
+   "col": 3,
+   "row": 2,
+   "up": "Vout"
+  },
+  "M1": {
+   "col": 1,
+   "row": 0,
+   "gate": "left",
+   "up": "VDD"
+  },
+  "R1": {
+   "col": 1,
+   "row": 2,
+   "orient": "v",
+   "up": "net2"
+  },
+  "R2": {
+   "col": 1,
+   "row": 1,
+   "orient": "v",
+   "up": "Vout"
+  },
+  "X1": {
+   "col": 0,
+   "row": 1
+  }
+ },
+ "labels": [],
+ "ports": {
+  "Vref": "left",
+  "Vout": "right"
+ },
+ "port_dirs": {
+  "Vref": "in",
+  "Vout": "out"
+ },
+ "groups": [
+  {
+   "name": "error_amplifier",
+   "devices": [
+    "X1"
+   ]
+  },
+  {
+   "name": "pass_device",
+   "devices": [
+    "M1"
+   ]
+  },
+  {
+   "name": "feedback_divider",
+   "devices": [
+    "R2",
+    "R1"
+   ]
+  },
+  {
+   "name": "load",
+   "devices": [
+    "C1",
+    "I1"
+   ]
+  }
+ ],
+ "pairs": [],
+ "spacing": "normal",
+ "notes": "The error amplifier X1 is at the left with Vref entering from the left edge. Its output net1 goes up to the left-facing gate of the pass PMOS M1, which stands at the top of column 1. The divider R2 over R1 stands vertically below M1 in the same column, and net2 runs back left to the X1 input below the forward path. The load capacitor C1 and the load current source I1 stand in columns 2 and 3, fed by a Vout wire, with their ground ends on the bottom row next to R1 so all grounds share one baseline. Vout leaves at the right edge."
+}

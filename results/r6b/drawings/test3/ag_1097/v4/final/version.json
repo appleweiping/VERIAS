@@ -1,0 +1,194 @@
+{
+ "idx": 8,
+ "tag": "fin2",
+ "origin": "finish",
+ "parent": 7,
+ "electrical_ok": true,
+ "score": 1.32,
+ "sha256": "d6451774e4a007c94dc95e601105cb44a4951bb1b1afc259d19be7c5bf189d78",
+ "metrics": {
+  "n_devices": 21,
+  "errors": 0,
+  "warnings": 0,
+  "crossings": 0,
+  "bends": 21,
+  "wirelength": 3590,
+  "width": 1112,
+  "height": 566,
+  "aspect": 1.96,
+  "labels": 0,
+  "bulk_labels": 0,
+  "label_nets": [],
+  "wires": 78,
+  "area_per_device": 29988,
+  "fill": 0.0469,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {},
+  "checker": "v4",
+  "routing": {
+   "detour_px": 60.0,
+   "cost": 0.12
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 1.32
+ },
+ "lvs": "OK: name-bound exact (21 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.62,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_1097/v4/steps/008_fin2/ag_1097.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_1097/v4/steps/008_fin2/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_1097/v4/work/ag_1097.sch",
+  "sch_sha256": "d6451774e4a007c94dc95e601105cb44a4951bb1b1afc259d19be7c5bf189d78",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 21,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 21,
+   "n_nets": 18,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_1097/v4/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (21 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VOUT1"
+   ],
+   "msg": "port VOUT1 terminal is not on the outer contour: a wire at x=120, device R0, text of device R0 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    198.0,
+    205.0,
+    220.0,
+    215.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VOUT2"
+   ],
+   "msg": "port VOUT2 terminal is not on the outer contour: a wire at x=1000, device R1, text of device R1 between it and the right edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    910.0,
+    205.0,
+    932.0,
+    215.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VB1"
+   ],
+   "msg": "port VB1 sits 201.614 inside the left edge in a bay of the contour (devices further out on one side)",
+   "kind": "bay",
+   "at": [
+    288.0,
+    525.0,
+    310.0,
+    535.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VCLK1"
+   ],
+   "msg": "port VCLK1 terminal is not on the outer contour: a wire at x=120, device R0, rail VSS between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    298.0,
+    255.0,
+    320.0,
+    265.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VCLK1"
+   ],
+   "msg": "port net VCLK1 is drawn by a port terminal wired to one pin and by 1 net label(s) at other pins",
+   "kind": "mixed",
+   "at": [
+    298.0,
+    255.0,
+    320.0,
+    265.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VCLK2"
+   ],
+   "msg": "port VCLK2 terminal is not on the outer contour: a wire at x=120, a wire at x=240, device M3 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    298.0,
+    165.0,
+    320.0,
+    175.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VCLK2"
+   ],
+   "msg": "port net VCLK2 is drawn by a port terminal wired to one pin and by 1 net label(s) at other pins",
+   "kind": "mixed",
+   "at": [
+    298.0,
+    165.0,
+    320.0,
+    175.0
+   ]
+  }
+ ]
+}

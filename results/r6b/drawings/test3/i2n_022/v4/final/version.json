@@ -1,0 +1,116 @@
+{
+ "idx": 6,
+ "tag": "fin1",
+ "origin": "finish",
+ "parent": 5,
+ "electrical_ok": true,
+ "score": 1.716,
+ "sha256": "786796f6d846147ed711807c690f20d116f63a54ab35043c15d4114f9d19b774",
+ "metrics": {
+  "n_devices": 13,
+  "errors": 0,
+  "warnings": 0,
+  "crossings": 1,
+  "bends": 7,
+  "wirelength": 2800,
+  "width": 767,
+  "height": 426,
+  "aspect": 1.8,
+  "labels": 0,
+  "bulk_labels": 0,
+  "label_nets": [],
+  "wires": 34,
+  "area_per_device": 25148,
+  "fill": 0.0786,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {},
+  "checker": "v4",
+  "routing": {
+   "crossing": 1,
+   "cost": 1.24,
+   "detour": 1,
+   "detour_px": 120.0
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 1.716
+ },
+ "lvs": "OK: name-bound exact (13 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.36,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/i2n_022/v4/steps/006_fin1/i2n_022.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test3/i2n_022/v4/steps/006_fin1/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/i2n_022/v4/work/i2n_022.sch",
+  "sch_sha256": "786796f6d846147ed711807c690f20d116f63a54ab35043c15d4114f9d19b774",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 13,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 13,
+   "n_nets": 13,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6b_test3/i2n_022/v4/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (13 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net12",
+    "net8"
+   ],
+   "msg": "net12 crosses net8 at (480,360)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    480.0,
+    360.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net12"
+   ],
+   "kind": "detour",
+   "cost": 0.24,
+   "msg": "net12: 760 units of wire where its 3 pins need about 640 (a 120 detour)"
+  }
+ ]
+}

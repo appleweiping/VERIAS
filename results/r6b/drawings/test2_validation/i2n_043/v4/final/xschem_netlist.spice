@@ -1,0 +1,14 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6b_test2/i2n_043/v4/work/i2n_043.sch
+.subckt i2n_043 Vref VDD
+*.PININFO Vref:O VDD:B
+M2 net6 net1 VDD VDD pmos
+M1 Vref net1 VDD VDD pmos
+R4 net6 net4 res
+R3 Vref net5 res
+R1 net4 net2 res
+R2 net5 net3 res
+Q2 0 0 net2 pnp
+X1 net3 net4 net1 OPAMP_SE
+Q1 0 0 net3 pnp
+.ends
+.end

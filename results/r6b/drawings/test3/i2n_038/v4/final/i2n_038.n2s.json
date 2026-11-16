@@ -1,0 +1,183 @@
+{
+ "cell": "i2n_038",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "cell_c96c6d5b",
+ "issues": [],
+ "labels": [
+  "0",
+  "latch1",
+  "latch2",
+  "latch3",
+  "net1",
+  "net2",
+  "net4",
+  "vdd!",
+  "vinn",
+  "vinp",
+  "vout_m",
+  "vout_p",
+  "vrefn",
+  "vrefp"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "M1": "M1",
+   "M10": "M10",
+   "M11": "M11",
+   "M12": "M12",
+   "M13": "M13",
+   "M2": "M2",
+   "M3": "M3",
+   "M4": "M4",
+   "M5": "M5",
+   "M6": "M6",
+   "M7": "M7",
+   "M8": "M8",
+   "M9": "M9"
+  },
+  "net": {
+   "0": "0",
+   "latch1": "latch1",
+   "latch2": "latch2",
+   "latch3": "latch3",
+   "net1": "net1",
+   "net2": "net2",
+   "net4": "net4",
+   "vdd!": "vdd!",
+   "vinn": "vinn",
+   "vinp": "vinp",
+   "vout_m": "vout_m",
+   "vout_p": "vout_p",
+   "vrefn": "vrefn",
+   "vrefp": "vrefp"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "M1": {
+   "b": "vdd!",
+   "d": "net2",
+   "g": "latch2",
+   "s": "vdd!"
+  },
+  "M10": {
+   "b": "net4",
+   "d": "net1",
+   "g": "vrefn",
+   "s": "net4"
+  },
+  "M11": {
+   "b": "net4",
+   "d": "net2",
+   "g": "vrefp",
+   "s": "net4"
+  },
+  "M12": {
+   "b": "net2",
+   "d": "vout_p",
+   "g": "vout_m",
+   "s": "net2"
+  },
+  "M13": {
+   "b": "net1",
+   "d": "vout_m",
+   "g": "vout_p",
+   "s": "net1"
+  },
+  "M2": {
+   "b": "vdd!",
+   "d": "vout_p",
+   "g": "latch2",
+   "s": "vdd!"
+  },
+  "M3": {
+   "b": "vdd!",
+   "d": "vout_p",
+   "g": "vout_m",
+   "s": "vdd!"
+  },
+  "M4": {
+   "b": "vdd!",
+   "d": "vout_m",
+   "g": "vout_p",
+   "s": "vdd!"
+  },
+  "M5": {
+   "b": "vdd!",
+   "d": "vout_m",
+   "g": "latch1",
+   "s": "vdd!"
+  },
+  "M6": {
+   "b": "vdd!",
+   "d": "net1",
+   "g": "latch1",
+   "s": "vdd!"
+  },
+  "M7": {
+   "b": "0",
+   "d": "net4",
+   "g": "latch3",
+   "s": "0"
+  },
+  "M8": {
+   "b": "net4",
+   "d": "net2",
+   "g": "vinn",
+   "s": "net4"
+  },
+  "M9": {
+   "b": "net4",
+   "d": "net1",
+   "g": "vinp",
+   "s": "net4"
+  }
+ },
+ "ports": [
+  {
+   "dir": "in",
+   "name": "latch2"
+  },
+  {
+   "dir": null,
+   "name": "vdd!"
+  },
+  {
+   "dir": "out",
+   "name": "vout_p"
+  },
+  {
+   "dir": "out",
+   "name": "vout_m"
+  },
+  {
+   "dir": "in",
+   "name": "latch1"
+  },
+  {
+   "dir": "in",
+   "name": "latch3"
+  },
+  {
+   "dir": "in",
+   "name": "vinn"
+  },
+  {
+   "dir": "in",
+   "name": "vinp"
+  },
+  {
+   "dir": "in",
+   "name": "vrefn"
+  },
+  {
+   "dir": "in",
+   "name": "vrefp"
+  }
+ ],
+ "source_sha256": null,
+ "style": "house"
+}

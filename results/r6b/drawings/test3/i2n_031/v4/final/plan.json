@@ -1,0 +1,119 @@
+{
+ "devices": {
+  "C1": {
+   "col": 8,
+   "row": 2,
+   "orient": "v",
+   "up": "Vout"
+  },
+  "C2": {
+   "col": 6,
+   "row": 1,
+   "orient": "h",
+   "left": "net5"
+  },
+  "M1": {
+   "col": 4,
+   "row": 1,
+   "gate": "right"
+  },
+  "M2": {
+   "col": 2,
+   "row": 1,
+   "gate": "left"
+  },
+  "M3": {
+   "col": 7,
+   "row": 0,
+   "gate": "left"
+  },
+  "M4": {
+   "col": 0,
+   "row": 0,
+   "gate": "right"
+  },
+  "M5": {
+   "col": 3,
+   "row": 0,
+   "gate": "left"
+  },
+  "M6": {
+   "col": 7,
+   "row": 2,
+   "gate": "left"
+  },
+  "M7": {
+   "col": 4,
+   "row": 2,
+   "gate": "left"
+  },
+  "M8": {
+   "col": 2,
+   "row": 2,
+   "gate": "right"
+  },
+  "M9": {
+   "col": 0,
+   "row": 2,
+   "gate": "right"
+  },
+  "R1": {
+   "col": 0,
+   "row": 1,
+   "orient": "v",
+   "up": "net2"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "Vin1": "auto",
+  "Vin2": "auto",
+  "Vout": "right"
+ },
+ "port_dirs": {
+  "Vin1": "in",
+  "Vin2": "in",
+  "Vout": "out"
+ },
+ "groups": [
+  {
+   "name": "bias reference leg",
+   "devices": [
+    "M4",
+    "R1",
+    "M9"
+   ]
+  },
+  {
+   "name": "first stage",
+   "devices": [
+    "M5",
+    "M2",
+    "M1",
+    "M8",
+    "M7"
+   ]
+  },
+  {
+   "name": "output stage",
+   "devices": [
+    "M3",
+    "M6",
+    "C2",
+    "C1"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M2",
+   "M1"
+  ],
+  [
+   "M8",
+   "M7"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "Same structure as before: the bias leg M4\u2013R1\u2013M9 is on the left, the first stage is mirrored about column 3 with M5 on the axis and the input gates facing outward, and the output stage is on the right. Column 1 stays free so Vin1 can attach right beside M2's gate without crossing the bias leg. A new free column 5 gives Vin2 room beside M1's gate. The Miller cap C2 moves into its own column 6, horizontal between net5 and Vout, and the output stage (M3/M6) shifts to column 7 with C1 in column 8."
+}

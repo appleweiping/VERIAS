@@ -1,0 +1,9 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6b_test3/ag_578/v4/work/ag_578.sch
+.subckt ag_578 VDD VSS VIN1
+*.PININFO VDD:B VSS:B VIN1:I
+L0 VDD net1 inductor
+M0 net1 VIN1 VSS VSS nmos4
+C0 net1 net2 capacitor
+R0 net2 VSS resistor
+.ends
+.end

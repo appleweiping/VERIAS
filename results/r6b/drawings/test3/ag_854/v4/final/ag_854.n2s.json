@@ -1,0 +1,101 @@
+{
+ "cell": "ag_854",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "cell_c96c6d5b",
+ "issues": [],
+ "labels": [
+  "IB1",
+  "IB2",
+  "VDD",
+  "VSS",
+  "net02",
+  "net05",
+  "net07"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "M0": "M0",
+   "M1": "M1",
+   "M2": "M2",
+   "M3": "M3",
+   "M4": "M4",
+   "M5": "M5",
+   "R0": "R0"
+  },
+  "net": {
+   "IB1": "IB1",
+   "IB2": "IB2",
+   "VDD": "VDD",
+   "VSS": "VSS",
+   "net02": "net02",
+   "net05": "net05",
+   "net07": "net07"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "M0": {
+   "b": "VDD",
+   "d": "net05",
+   "g": "net05",
+   "s": "VDD"
+  },
+  "M1": {
+   "b": "VDD",
+   "d": "net02",
+   "g": "net05",
+   "s": "VDD"
+  },
+  "M2": {
+   "b": "VDD",
+   "d": "IB2",
+   "g": "net05",
+   "s": "VDD"
+  },
+  "M3": {
+   "b": "VSS",
+   "d": "net05",
+   "g": "net02",
+   "s": "net07"
+  },
+  "M4": {
+   "b": "VSS",
+   "d": "IB1",
+   "g": "net07",
+   "s": "VSS"
+  },
+  "M5": {
+   "b": "VSS",
+   "d": "net02",
+   "g": "net07",
+   "s": "VSS"
+  },
+  "R0": {
+   "n": "VSS",
+   "p": "net07"
+  }
+ },
+ "ports": [
+  {
+   "dir": null,
+   "name": "VDD"
+  },
+  {
+   "dir": null,
+   "name": "VSS"
+  },
+  {
+   "dir": "out",
+   "name": "IB1"
+  },
+  {
+   "dir": "out",
+   "name": "IB2"
+  }
+ ],
+ "source_sha256": null,
+ "style": "house"
+}

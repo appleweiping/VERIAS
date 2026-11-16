@@ -1,0 +1,227 @@
+{
+ "idx": 1,
+ "tag": "drev1",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 2.974,
+ "sha256": "ca97b5ca1ed7dfba4734d73ab3ebc363e3b097e38d4fb82da4ad08945d7c9a43",
+ "metrics": {
+  "n_devices": 9,
+  "errors": 0,
+  "warnings": 1,
+  "crossings": 0,
+  "bends": 5,
+  "wirelength": 1340,
+  "width": 901,
+  "height": 406,
+  "aspect": 2.22,
+  "labels": 0,
+  "bulk_labels": 0,
+  "label_nets": [],
+  "wires": 25,
+  "area_per_device": 40673,
+  "fill": 0.1183,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {
+   "device_text_on_wire": 1
+  },
+  "checker": "v4",
+  "routing": {
+   "detour_px": 100.0,
+   "cost": 0.2
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 1,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 2.974
+ },
+ "lvs": "OK: name-bound exact (47 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.35,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_440/direct_loop/cells/ag_440/steps/001_drev1/ag_440.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_440/direct_loop/cells/ag_440/steps/001_drev1/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_440/direct_loop/work/ag_440.sch",
+  "sch_sha256": "ca97b5ca1ed7dfba4734d73ab3ebc363e3b097e38d4fb82da4ad08945d7c9a43",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 47,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 35,
+   "n_nets": 30,
+   "renamed_nets": [
+    [
+     "net31",
+     "net1"
+    ],
+    [
+     "net34",
+     "net2"
+    ],
+    [
+     "net35",
+     "net3"
+    ],
+    [
+     "net36",
+     "net4"
+    ],
+    [
+     "net37",
+     "net5"
+    ],
+    [
+     "net38",
+     "net6"
+    ],
+    [
+     "xi0/net47",
+     "xi0/net8"
+    ],
+    [
+     "xi0/net48",
+     "xi0/net7"
+    ],
+    [
+     "xi0/net50",
+     "xi0/net4"
+    ],
+    [
+     "xi0/net55",
+     "xi0/net6"
+    ],
+    [
+     "xi0/net61",
+     "xi0/net3"
+    ],
+    [
+     "xi0/net62",
+     "xi0/net1"
+    ],
+    [
+     "xi0/net63",
+     "xi0/net2"
+    ],
+    [
+     "xi0/net65",
+     "xi0/net5"
+    ],
+    [
+     "xi0/xi0/net10",
+     "xi0/xi0/net1"
+    ],
+    [
+     "xi0/xi2/net5",
+     "xi0/xi2/net1"
+    ],
+    [
+     "xi0/xi3/net5",
+     "xi0/xi3/net1"
+    ],
+    [
+     "xi0/xi4/net5",
+     "xi0/xi4/net1"
+    ],
+    [
+     "xi0/xi5/net5",
+     "xi0/xi5/net1"
+    ],
+    [
+     "xi0/xi6/net5",
+     "xi0/xi6/net1"
+    ]
+   ],
+   "n_renamed": 23
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_440/direct_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (47 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M6"
+   ],
+   "msg": "text 'M6' of M6 lies on 1 wire(s)",
+   "kind": "device_text_on_wire",
+   "boxes": [
+    [
+     423.0,
+     250.0,
+     437.0,
+     264.4
+    ]
+   ],
+   "wires": [
+    [
+     430.0,
+     240.0,
+     430.0,
+     270.0
+    ]
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VB1"
+   ],
+   "msg": "port VB1 terminal is not on the outer contour: device M5, rail VSS between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    538.0,
+    365.0,
+    560.0,
+    375.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VB2"
+   ],
+   "msg": "port VB2 sits 501.614 inside the left edge in a bay of the contour (devices further out on one side)",
+   "kind": "bay",
+   "at": [
+    538.0,
+    85.0,
+    560.0,
+    95.0
+   ]
+  }
+ ]
+}

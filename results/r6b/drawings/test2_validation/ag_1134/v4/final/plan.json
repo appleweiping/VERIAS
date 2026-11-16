@@ -1,0 +1,182 @@
+{
+ "devices": {
+  "C0": {
+   "col": 0,
+   "row": 1,
+   "orient": "v",
+   "up": "VOUT3"
+  },
+  "C1": {
+   "col": 4,
+   "row": 1,
+   "orient": "v",
+   "up": "VOUT4"
+  },
+  "C2": {
+   "col": 6,
+   "row": 1,
+   "orient": "v",
+   "up": "VOUT1"
+  },
+  "C3": {
+   "col": 10,
+   "row": 1,
+   "orient": "v",
+   "up": "VOUT2"
+  },
+  "L0": {
+   "col": 1,
+   "row": 0,
+   "orient": "v",
+   "up": "VDD"
+  },
+  "L1": {
+   "col": 3,
+   "row": 0,
+   "orient": "v",
+   "up": "VDD"
+  },
+  "L2": {
+   "col": 7,
+   "row": 0,
+   "orient": "v",
+   "up": "VDD"
+  },
+  "L3": {
+   "col": 9,
+   "row": 0,
+   "orient": "v",
+   "up": "VDD"
+  },
+  "M0": {
+   "col": 1,
+   "row": 1,
+   "gate": "right"
+  },
+  "M1": {
+   "col": 1,
+   "row": 2,
+   "gate": "left"
+  },
+  "M2": {
+   "col": 3,
+   "row": 1,
+   "gate": "left"
+  },
+  "M3": {
+   "col": 3,
+   "row": 2,
+   "gate": "right"
+  },
+  "M4": {
+   "col": 7,
+   "row": 1,
+   "gate": "right"
+  },
+  "M5": {
+   "col": 7,
+   "row": 2,
+   "gate": "left"
+  },
+  "M6": {
+   "col": 9,
+   "row": 2,
+   "gate": "right"
+  },
+  "M7": {
+   "col": 9,
+   "row": 1,
+   "gate": "left"
+  },
+  "M8": {
+   "col": 5,
+   "row": 3,
+   "gate": "left"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VOUT3": "left",
+  "VOUT4": "auto",
+  "VOUT1": "auto",
+  "VOUT2": "right",
+  "VB1": "left"
+ },
+ "port_dirs": {
+  "VOUT1": "out",
+  "VOUT2": "out",
+  "VOUT3": "out",
+  "VOUT4": "out",
+  "VB1": "in"
+ },
+ "groups": [
+  {
+   "name": "tank A",
+   "devices": [
+    "L0",
+    "L1",
+    "C0",
+    "C1",
+    "M0",
+    "M2",
+    "M1",
+    "M3"
+   ]
+  },
+  {
+   "name": "tank B",
+   "devices": [
+    "L2",
+    "L3",
+    "C2",
+    "C3",
+    "M4",
+    "M7",
+    "M5",
+    "M6"
+   ]
+  },
+  {
+   "name": "tail",
+   "devices": [
+    "M8"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M0",
+   "M7"
+  ],
+  [
+   "M2",
+   "M4"
+  ],
+  [
+   "M1",
+   "M6"
+  ],
+  [
+   "M3",
+   "M5"
+  ],
+  [
+   "L0",
+   "L3"
+  ],
+  [
+   "L1",
+   "L2"
+  ],
+  [
+   "C0",
+   "C3"
+  ],
+  [
+   "C1",
+   "C2"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "Four branch columns: 1 (VOUT3), 3 (VOUT4), 7 (VOUT1) and 9 (VOUT2), each drawn top to bottom as inductor, cross-coupled NMOS, coupling NMOS. Columns 2 and 8 stay empty so each tank's cross-coupled X can pass between its devices. The tail M8 stands on the centre column 5 on the bottom row, under the common node net36. The output capacitors stand beside their nodes: outermost for VOUT3 and VOUT2, and next to the centre column for VOUT4 and VOUT1. The two tanks mirror each other about column 5. The coupling gate wires cross between the tanks."
+}

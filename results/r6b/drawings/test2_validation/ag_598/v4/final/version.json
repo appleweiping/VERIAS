@@ -1,0 +1,143 @@
+{
+ "idx": 6,
+ "tag": "fin2",
+ "origin": "finish",
+ "parent": 5,
+ "electrical_ok": true,
+ "score": 3.359,
+ "sha256": "20fb733e9c996222cbfdd37c0c4cb5aa9d329af3fd5b79c0df33d5913fa6eade",
+ "metrics": {
+  "n_devices": 9,
+  "errors": 0,
+  "warnings": 1,
+  "crossings": 0,
+  "bends": 8,
+  "wirelength": 3820,
+  "width": 1048,
+  "height": 389,
+  "aspect": 2.69,
+  "labels": 0,
+  "bulk_labels": 0,
+  "label_nets": [],
+  "wires": 41,
+  "area_per_device": 45310,
+  "fill": 0.0453,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {
+   "aspect": 1
+  },
+  "checker": "v4",
+  "routing": {
+   "detour_px": 40.0,
+   "cost": 0.08
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 1,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 3.359
+ },
+ "lvs": "OK: name-bound exact (9 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.35,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_598/v4/steps/006_fin2/ag_598.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_598/v4/steps/006_fin2/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_598/v4/work/ag_598.sch",
+  "sch_sha256": "20fb733e9c996222cbfdd37c0c4cb5aa9d329af3fd5b79c0df33d5913fa6eade",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 9,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 9,
+   "n_nets": 12,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_598/v4/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (9 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VCONT1"
+   ],
+   "msg": "port VCONT1 terminal is not on the outer contour: a wire at x=220, device R0, text of device R0 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    278.0,
+    245.0,
+    300.0,
+    255.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VCONT2"
+   ],
+   "msg": "port VCONT2 terminal is not on the outer contour: a wire at x=220, a wire at y=250, device M4, device R0 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    468.0,
+    245.0,
+    490.0,
+    255.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VCONT3"
+   ],
+   "msg": "port VCONT3 terminal is not on the outer contour: a wire at x=220, a wire at y=250, device M4, device M5 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    638.0,
+    245.0,
+    660.0,
+    255.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [],
+   "msg": "(R7.3/R8.5) drawing aspect ratio 2.7:1 is elongated (keep it below about 2.5:1: stack blocks instead of stringing them along one row)",
+   "kind": "aspect"
+  }
+ ]
+}

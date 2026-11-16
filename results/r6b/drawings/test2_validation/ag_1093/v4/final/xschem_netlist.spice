@@ -1,0 +1,24 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6b_test2/ag_1093/v4/work/ag_1093.sch
+.subckt ag_1093 VDD VSS VOUT1 VOUT2 VB1 VB2 VB3 VRF1 VRF2 VLO1 VLO2
+*.PININFO VDD:B VSS:B VOUT1:O VOUT2:O VB1:I VB2:I VB3:I VRF1:I VRF2:I VLO1:I VLO2:I
+R0 net2 VB1 resistor
+R5 VOUT1 VDD resistor
+R4 VDD VOUT2 resistor
+R1 VB1 net10 resistor
+M0 net4 net2 VDD VDD pmos4
+C2 VOUT1 VOUT2 capacitor
+M1 net7 net10 VDD VDD pmos4
+C0 net2 VRF1 capacitor
+M5 VOUT1 VLO1 net4 VDD nmos4
+M7 VOUT2 VLO2 net4 VDD nmos4
+M4 VOUT1 VLO2 net7 VDD nmos4
+M6 VOUT2 VLO1 net7 VDD nmos4
+C1 net10 VRF2 capacitor
+R7 VB3 VLO2 resistor
+M2 net4 VRF1 VSS VSS nmos4
+R6 VLO1 VB3 resistor
+M3 net7 VRF2 VSS VSS nmos4
+R2 VRF1 VB2 resistor
+R3 VB2 VRF2 resistor
+.ends
+.end

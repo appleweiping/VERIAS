@@ -1,0 +1,596 @@
+{
+ "idx": 5,
+ "tag": "fin2",
+ "origin": "finish",
+ "parent": 4,
+ "electrical_ok": true,
+ "score": 49.498,
+ "sha256": "950089a59c20ef27640bfc8d75bcd93548329fe415dea9572b4cbc3bd8ee077e",
+ "metrics": {
+  "n_devices": 32,
+  "errors": 0,
+  "warnings": 0,
+  "crossings": 16,
+  "bends": 63,
+  "wirelength": 20950,
+  "width": 1994,
+  "height": 820,
+  "aspect": 2.43,
+  "labels": 0,
+  "bulk_labels": 0,
+  "label_nets": [],
+  "wires": 182,
+  "area_per_device": 51096,
+  "fill": 0.047,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {},
+  "checker": "v4",
+  "routing": {
+   "crossing": 16,
+   "cost": 45.46,
+   "beyond_rails": 6,
+   "detour": 7,
+   "detour_px": 2480.0,
+   "tap_asymmetry": 1
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 49.498
+ },
+ "lvs": "OK: name-bound exact (32 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 1.11,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_1154/v4/steps/005_fin2/ag_1154.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_1154/v4/steps/005_fin2/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_1154/v4/work/ag_1154.sch",
+  "sch_sha256": "950089a59c20ef27640bfc8d75bcd93548329fe415dea9572b4cbc3bd8ee077e",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 32,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 32,
+   "n_nets": 22,
+   "renamed_nets": [
+    [
+     "net62",
+     "net8"
+    ],
+    [
+     "net70",
+     "net7"
+    ],
+    [
+     "net77",
+     "net6"
+    ],
+    [
+     "net84",
+     "net5"
+    ]
+   ],
+   "n_renamed": 4
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_1154/v4/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (32 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT1",
+    "net79"
+   ],
+   "msg": "VOUT1 crosses net79 at (50,670)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    50.0,
+    670.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT2",
+    "net79"
+   ],
+   "msg": "net79 crosses VOUT2 at (530,760)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    530.0,
+    760.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT1",
+    "net59"
+   ],
+   "msg": "net59 crosses VOUT1 at (550,-10)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    550.0,
+    -10.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net59",
+    "net72"
+   ],
+   "msg": "net59 crosses net72 at (1150,150)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    1150.0,
+    150.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net59",
+    "net76"
+   ],
+   "msg": "net59 crosses net76 at (1400,250)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    1400.0,
+    250.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT2",
+    "net64"
+   ],
+   "msg": "net64 crosses VOUT2 at (530,670)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    530.0,
+    670.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT1",
+    "net64"
+   ],
+   "msg": "net64 crosses VOUT1 at (550,10)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    550.0,
+    10.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT2",
+    "net64"
+   ],
+   "msg": "net64 crosses VOUT2 at (210,570)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    210.0,
+    570.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net24",
+    "net69"
+   ],
+   "msg": "net24 crosses net69 at (920,250)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    920.0,
+    250.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net24",
+    "net59"
+   ],
+   "msg": "net24 crosses net59 at (1240,330)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    1240.0,
+    330.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net24",
+    "net72"
+   ],
+   "msg": "net24 crosses net72 at (1150,330)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    1150.0,
+    330.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net24",
+    "net76"
+   ],
+   "msg": "net24 crosses net76 at (1400,330)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    1400.0,
+    330.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT2",
+    "net11"
+   ],
+   "msg": "net11 crosses VOUT2 at (530,600)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    530.0,
+    600.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net11",
+    "net72"
+   ],
+   "msg": "net11 crosses net72 at (600,600)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    600.0,
+    600.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net11",
+    "net64"
+   ],
+   "msg": "net11 crosses net64 at (480,230)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    480.0,
+    230.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net11",
+    "net61"
+   ],
+   "msg": "net11 crosses net61 at (440,230)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    440.0,
+    230.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT1"
+   ],
+   "msg": "VOUT1 runs above the drawing (supply symbols and device bodies) although none of its pins is there: keep wires between the rails (label a far-travelling bias net, R6.2, or face the gates the other way)",
+   "kind": "beyond_rails",
+   "cost": 4.0,
+   "at": [
+    1800.0,
+    145.0,
+    1822.0,
+    155.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT2"
+   ],
+   "msg": "VOUT2 runs below the drawing (ground symbols and device bodies) although none of its pins is there: keep wires between the rails (label a far-travelling bias net, R6.2, or face the gates the other way)",
+   "kind": "beyond_rails",
+   "cost": 4.0,
+   "at": [
+    1960.0,
+    425.0,
+    1982.0,
+    435.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net79"
+   ],
+   "msg": "net79 runs below the drawing (ground symbols and device bodies) although none of its pins is there: keep wires between the rails (label a far-travelling bias net, R6.2, or face the gates the other way)",
+   "kind": "beyond_rails",
+   "cost": 4.0
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net59"
+   ],
+   "msg": "net59 runs above the drawing (supply symbols and device bodies) although none of its pins is there: keep wires between the rails (label a far-travelling bias net, R6.2, or face the gates the other way)",
+   "kind": "beyond_rails",
+   "cost": 4.0
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net72"
+   ],
+   "msg": "net72 runs above the drawing (supply symbols and device bodies) although none of its pins is there: keep wires between the rails (label a far-travelling bias net, R6.2, or face the gates the other way)",
+   "kind": "beyond_rails",
+   "cost": 4.0
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net64"
+   ],
+   "msg": "net64 runs above the drawing (supply symbols and device bodies) although none of its pins is there: keep wires between the rails (label a far-travelling bias net, R6.2, or face the gates the other way)",
+   "kind": "beyond_rails",
+   "cost": 4.0
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT1"
+   ],
+   "kind": "detour",
+   "cost": 1.2,
+   "msg": "VOUT1: 3220 units of wire where its 7 pins need about 2620 (a 600 detour)",
+   "at": [
+    1800.0,
+    145.0,
+    1822.0,
+    155.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT2"
+   ],
+   "kind": "detour",
+   "cost": 1.44,
+   "msg": "VOUT2: 3140 units of wire where its 7 pins need about 2420 (a 720 detour)",
+   "at": [
+    1960.0,
+    425.0,
+    1982.0,
+    435.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net79"
+   ],
+   "kind": "detour",
+   "cost": 0.7,
+   "msg": "net79: 2290 units of wire where its 6 pins need about 1940 (a 350 detour)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net59"
+   ],
+   "kind": "detour",
+   "cost": 0.4,
+   "msg": "net59: 2080 units of wire where its 6 pins need about 1880 (a 200 detour)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net72"
+   ],
+   "kind": "detour",
+   "cost": 0.68,
+   "msg": "net72: 2160 units of wire where its 6 pins need about 1820 (a 340 detour)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net64"
+   ],
+   "kind": "detour",
+   "cost": 0.18,
+   "msg": "net64: 1910 units of wire where its 6 pins need about 1820 (a 90 detour)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net11"
+   ],
+   "kind": "detour",
+   "cost": 0.2,
+   "msg": "net11: 1710 units of wire where its 6 pins need about 1610 (a 100 detour)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT1",
+    "VOUT2"
+   ],
+   "msg": "mirror nets VOUT1 and VOUT2 (m27/m28.s) have their port terminals at different heights (y=150 vs 430): tap mirrored pins at one level",
+   "kind": "tap_asymmetry",
+   "cost": 0.5,
+   "at": [
+    1800.0,
+    145.0,
+    1982.0,
+    435.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VOUT1"
+   ],
+   "msg": "port VOUT1 terminal is not on the outer contour: a wire at x=1880 between it and the right edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    1800.0,
+    145.0,
+    1822.0,
+    155.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VCONT1"
+   ],
+   "msg": "port VCONT1 terminal is not on the outer contour: a wire at x=280, a wire at x=30, a wire at x=70, device M4 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    338.0,
+    345.0,
+    360.0,
+    355.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VCONT2"
+   ],
+   "msg": "port VCONT2 terminal is not on the outer contour: a wire at x=280, a wire at x=30, a wire at x=370, a wire at x=440 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    818.0,
+    345.0,
+    840.0,
+    355.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VCONT3"
+   ],
+   "msg": "port VCONT3 terminal is not on the outer contour: a wire at x=1150, a wire at x=1240, a wire at x=280, a wire at x=30 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    1298.0,
+    345.0,
+    1320.0,
+    355.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VCONT4"
+   ],
+   "msg": "port VCONT4 terminal is not on the outer contour: a wire at x=1150, a wire at x=1240, a wire at x=1330, a wire at x=1400 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    1778.0,
+    345.0,
+    1800.0,
+    355.0
+   ]
+  }
+ ]
+}

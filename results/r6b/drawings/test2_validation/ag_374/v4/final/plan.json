@@ -1,0 +1,70 @@
+{
+ "devices": {
+  "Q0": {
+   "col": 0,
+   "row": 2,
+   "gate": "left"
+  },
+  "Q1": {
+   "col": 1,
+   "row": 2,
+   "gate": "right"
+  },
+  "R0": {
+   "col": 0,
+   "row": 0,
+   "orient": "v",
+   "up": "VDD"
+  },
+  "R2": {
+   "col": 1,
+   "row": 1,
+   "orient": "v",
+   "up": "VOUT2"
+  },
+  "R3": {
+   "col": 1,
+   "row": 0,
+   "orient": "v",
+   "up": "VDD"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VOUT1": "left",
+  "VOUT2": "right"
+ },
+ "port_dirs": {
+  "VOUT1": "out",
+  "VOUT2": "out"
+ },
+ "groups": [
+  {
+   "name": "VBE branch",
+   "devices": [
+    "R0",
+    "Q0"
+   ]
+  },
+  {
+   "name": "VBE+IR branch",
+   "devices": [
+    "R3",
+    "R2",
+    "Q1"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "R0",
+   "R3"
+  ],
+  [
+   "Q0",
+   "Q1"
+  ]
+ ],
+ "spacing": "compact",
+ "notes": "There are two vertical current branches side by side, with VDD at the top and VSS at the bottom. R0 and R3 share the top row. The diode-connected Q0 and Q1 share the bottom row as a mirrored pair, with their bases facing outward so each collector-base strap is on the outer side. R2 stands in the middle row of the right column. The left branch crosses that row as a plain wire. VOUT1 leaves at the left edge from the node between R0 and Q0. VOUT2 leaves at the right edge from the node between R3 and R2."
+}

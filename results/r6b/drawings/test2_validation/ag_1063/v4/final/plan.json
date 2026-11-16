@@ -1,0 +1,194 @@
+{
+ "devices": {
+  "C0": {
+   "col": 2,
+   "row": 6,
+   "up": "net13"
+  },
+  "M0": {
+   "col": 1,
+   "row": 0,
+   "gate": "left"
+  },
+  "M1": {
+   "col": 2,
+   "row": 0,
+   "gate": "right"
+  },
+  "M10": {
+   "col": 0,
+   "row": 3,
+   "gate": "left"
+  },
+  "M11": {
+   "col": 4,
+   "row": 6,
+   "gate": "left"
+  },
+  "M12": {
+   "col": 5,
+   "row": 2,
+   "gate": "right"
+  },
+  "M13": {
+   "col": 3,
+   "row": 2,
+   "gate": "left"
+  },
+  "M14": {
+   "col": 4,
+   "row": 4,
+   "gate": "right"
+  },
+  "M15": {
+   "col": 0,
+   "row": 4,
+   "gate": "left"
+  },
+  "M16": {
+   "col": 0,
+   "row": 5,
+   "gate": "left"
+  },
+  "M17": {
+   "col": 0,
+   "row": 6,
+   "gate": "left"
+  },
+  "M2": {
+   "col": 6,
+   "row": 0,
+   "gate": "left"
+  },
+  "M3": {
+   "col": 7,
+   "row": 0,
+   "gate": "right"
+  },
+  "M4": {
+   "col": 0,
+   "row": 1,
+   "gate": "left"
+  },
+  "M5": {
+   "col": 8,
+   "row": 1,
+   "gate": "right"
+  },
+  "M6": {
+   "col": 2,
+   "row": 1,
+   "gate": "right"
+  },
+  "M7": {
+   "col": 6,
+   "row": 1,
+   "gate": "left"
+  },
+  "M8": {
+   "col": 1,
+   "row": 2,
+   "gate": "left"
+  },
+  "M9": {
+   "col": 7,
+   "row": 2,
+   "gate": "right"
+  }
+ },
+ "labels": [
+  "VCLK1",
+  "VCLK2",
+  "VCLK3"
+ ],
+ "ports": {
+  "VIN1": "left",
+  "VIN2": "right",
+  "VCM1": "auto",
+  "VCLK1": "left",
+  "VCLK2": "left",
+  "VCLK3": "auto"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VIN2": "in",
+  "VCM1": "in",
+  "VCLK1": "in",
+  "VCLK2": "in",
+  "VCLK3": "in"
+ },
+ "groups": [
+  {
+   "name": "latch",
+   "devices": [
+    "M1",
+    "M2",
+    "M6",
+    "M7"
+   ]
+  },
+  {
+   "name": "precharge",
+   "devices": [
+    "M0",
+    "M3",
+    "M4",
+    "M5"
+   ]
+  },
+  {
+   "name": "input_pair",
+   "devices": [
+    "M8",
+    "M9",
+    "M11"
+   ]
+  },
+  {
+   "name": "cal_pair",
+   "devices": [
+    "M13",
+    "M12",
+    "M14"
+   ]
+  },
+  {
+   "name": "charge_pump",
+   "devices": [
+    "M10",
+    "M15",
+    "M16",
+    "M17",
+    "C0"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M8",
+   "M9"
+  ],
+  [
+   "M13",
+   "M12"
+  ],
+  [
+   "M6",
+   "M7"
+  ],
+  [
+   "M1",
+   "M2"
+  ],
+  [
+   "M0",
+   "M3"
+  ],
+  [
+   "M4",
+   "M5"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "The StrongARM core is unchanged and mirrored about column 4. The charge-pump stack M10-M15-M16-M17 moves down one row, to rows 3-6 in column 0. This frees row 2 at the left edge, so VIN1 runs straight into M8's gate, and VCLK1 gets its own row at M10. M14 now faces its gate right, so its VCLK3 gate no longer forms a bar with M11's that net25 has to cross; VCLK3 is labelled at each gate. M17, C0 and M11 still share the ground baseline."
+}

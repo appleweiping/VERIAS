@@ -1,0 +1,88 @@
+{
+ "idx": 1,
+ "tag": "drev1",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 0.442,
+ "sha256": "0eb412acbc27f69120c39358bd07ec3c07dec171d8667c9adc7c2b2feb411ff0",
+ "metrics": {
+  "n_devices": 6,
+  "errors": 0,
+  "warnings": 0,
+  "crossings": 0,
+  "bends": 2,
+  "wirelength": 1060,
+  "width": 602,
+  "height": 308,
+  "aspect": 1.96,
+  "labels": 0,
+  "bulk_labels": 0,
+  "label_nets": [],
+  "wires": 14,
+  "area_per_device": 30921,
+  "fill": 0.1022,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {},
+  "checker": "v4",
+  "routing": {
+   "detour_px": 80.0,
+   "cost": 0.16
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 0.442
+ },
+ "lvs": "OK: name-bound exact (6 devices, 1 parameters), Netgen SKIPPED_BLACKBOX vs black boxes ['opamp_se']",
+ "fidelity": {},
+ "seconds": 0.17,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/i2n_058/direct_loop/steps/001_drev1/i2n_058.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test3/i2n_058/direct_loop/steps/001_drev1/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/i2n_058/direct_loop/work/i2n_058.sch",
+  "sch_sha256": "0eb412acbc27f69120c39358bd07ec3c07dec171d8667c9adc7c2b2feb411ff0",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 6,
+   "params_checked": 1,
+   "params_text": 1,
+   "tokens_checked": 4,
+   "n_nets": 6,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "SKIPPED_BLACKBOX",
+   "reference": "black boxes ['opamp_se']",
+   "report": null
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (6 devices, 1 parameters), Netgen SKIPPED_BLACKBOX vs black boxes ['opamp_se']",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": []
+}

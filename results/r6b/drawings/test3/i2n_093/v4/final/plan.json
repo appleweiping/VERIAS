@@ -1,0 +1,112 @@
+{
+ "devices": {
+  "C1": {
+   "col": 4,
+   "row": 1,
+   "orient": "h",
+   "left": "net22"
+  },
+  "M1": {
+   "col": 3,
+   "row": 1,
+   "gate": "right"
+  },
+  "M2": {
+   "col": 5,
+   "row": 2,
+   "gate": "left"
+  },
+  "M3": {
+   "col": 5,
+   "row": 0,
+   "gate": "left"
+  },
+  "M4": {
+   "col": 2,
+   "row": 0,
+   "gate": "left"
+  },
+  "M5": {
+   "col": 0,
+   "row": 0,
+   "gate": "right"
+  },
+  "M6": {
+   "col": 1,
+   "row": 1,
+   "gate": "left"
+  },
+  "M7": {
+   "col": 1,
+   "row": 2,
+   "gate": "right"
+  },
+  "M8": {
+   "col": 0,
+   "row": 2,
+   "gate": "right"
+  },
+  "M9": {
+   "col": 3,
+   "row": 2,
+   "gate": "left"
+  },
+  "R1": {
+   "col": 0,
+   "row": 1,
+   "orient": "v",
+   "up": "net9"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "INN": "auto",
+  "INP": "auto",
+  "OUT": "right"
+ },
+ "port_dirs": {
+  "INN": "in",
+  "INP": "in",
+  "OUT": "out"
+ },
+ "groups": [
+  {
+   "name": "bias",
+   "devices": [
+    "M5",
+    "R1",
+    "M8"
+   ]
+  },
+  {
+   "name": "first stage",
+   "devices": [
+    "M4",
+    "M6",
+    "M1",
+    "M7",
+    "M9"
+   ]
+  },
+  {
+   "name": "output stage",
+   "devices": [
+    "M3",
+    "M2",
+    "C1"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M6",
+   "M1"
+  ],
+  [
+   "M7",
+   "M9"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "Bias leg M5/R1/M8 in column 0. M5 is the outer-left diode, and the net9 gate bar runs right to M4 and M3 in the top row. The diff pair M6 (left, INN) and M1 (right, INP) sit in row 1 with gates facing outward, symmetric about tail M4 in centre column 2. The mirror load M7/M9 is in the bottom row with gates facing inward on the axis. The output follower M3 over M2 is in column 5, with M2 on the ground row. C1 lies horizontally between net22 and OUT, and OUT leaves at the right edge. INP and INN are wired beside their gates (auto)."
+}

@@ -1,0 +1,170 @@
+{
+ "devices": {
+  "M0": {
+   "col": 0,
+   "row": 0,
+   "gate": "left",
+   "up": "IB1"
+  },
+  "M1": {
+   "col": 6,
+   "row": 0,
+   "gate": "right",
+   "up": "IB2"
+  },
+  "M2": {
+   "col": 4,
+   "row": 1,
+   "gate": "left",
+   "up": "net30"
+  },
+  "M3": {
+   "col": 3,
+   "row": 1,
+   "gate": "left",
+   "up": "net27"
+  },
+  "M4": {
+   "col": 2,
+   "row": 1,
+   "gate": "left",
+   "up": "net25"
+  },
+  "M5": {
+   "col": 1,
+   "row": 1,
+   "gate": "left",
+   "up": "net23"
+  },
+  "R0": {
+   "col": 4,
+   "row": 0,
+   "orient": "v",
+   "up": "IB1"
+  },
+  "R1": {
+   "col": 4,
+   "row": 2,
+   "orient": "v",
+   "up": "net29"
+  },
+  "R2": {
+   "col": 3,
+   "row": 2,
+   "orient": "v",
+   "up": "net28"
+  },
+  "R3": {
+   "col": 3,
+   "row": 0,
+   "orient": "v",
+   "up": "IB1"
+  },
+  "R4": {
+   "col": 2,
+   "row": 2,
+   "orient": "v",
+   "up": "net26"
+  },
+  "R5": {
+   "col": 2,
+   "row": 0,
+   "orient": "v",
+   "up": "IB1"
+  },
+  "R6": {
+   "col": 1,
+   "row": 2,
+   "orient": "v",
+   "up": "net24"
+  },
+  "R7": {
+   "col": 1,
+   "row": 0,
+   "orient": "v",
+   "up": "IB1"
+  },
+  "R8": {
+   "col": 6,
+   "row": 2,
+   "orient": "v",
+   "up": "VOUT2"
+  },
+  "R9": {
+   "col": 0,
+   "row": 2,
+   "orient": "v",
+   "up": "VOUT1"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VIN1": "left",
+  "VIN2": "right",
+  "VOUT1": "left",
+  "VOUT2": "right",
+  "IB1": "auto",
+  "IB2": "auto",
+  "VCONT1": "auto",
+  "VCONT2": "auto",
+  "VCONT3": "auto",
+  "VCONT4": "auto"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VIN2": "in",
+  "VOUT1": "out",
+  "VOUT2": "out",
+  "IB1": "in",
+  "IB2": "in",
+  "VCONT1": "in",
+  "VCONT2": "in",
+  "VCONT3": "in",
+  "VCONT4": "in"
+ },
+ "groups": [
+  {
+   "name": "half1",
+   "devices": [
+    "M0",
+    "R9"
+   ]
+  },
+  {
+   "name": "half2",
+   "devices": [
+    "M1",
+    "R8"
+   ]
+  },
+  {
+   "name": "degeneration",
+   "devices": [
+    "R7",
+    "M5",
+    "R6",
+    "R5",
+    "M4",
+    "R4",
+    "R3",
+    "M3",
+    "R2",
+    "R0",
+    "M2",
+    "R1"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M0",
+   "M1"
+  ],
+  [
+   "R9",
+   "R8"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "The PMOS input devices stand in the top row at the two outer edges, with gates facing outward: VIN1 enters at the left and VIN2 at the right. Their load resistors hang below them in the bottom row, and each output leaves at its own side. Between them, the four degeneration branches each stand vertically in their own column: the IB1 resistor on top, the VCONT-gated switch in the middle and the IB2 resistor at the bottom. IB1 is a single top bar from M0's source across the resistor tops. IB2 is a bottom bar that climbs through the empty column 5 to M1's source. All ground glyphs share the bottom row."
+}

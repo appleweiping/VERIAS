@@ -1,0 +1,13 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6b_test3/ag_513/v4/work/ag_513.sch
+.subckt ag_513 VDD VSS VOUT1 VOUT2 VLO1 VLO2 VBB1 VBB2
+*.PININFO VDD:B VSS:B VOUT1:O VOUT2:O VLO1:I VLO2:I VBB1:I VBB2:I
+L0 VOUT1 VDD inductor
+M2 net2 VLO1 VBB1 VSS nmos4
+C1 net3 net2 capacitor
+M5 VOUT1 net3 VSS VSS nmos4
+L2 VOUT2 VDD inductor
+M1 net1 VLO2 VBB2 VSS nmos4
+C0 net1 net4 capacitor
+M4 VOUT2 net4 VSS VSS nmos4
+.ends
+.end

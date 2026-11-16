@@ -1,0 +1,120 @@
+{
+ "idx": 3,
+ "tag": "drev3",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 2.695,
+ "sha256": "446ef8334e83c4c54d866ef230dc5af7645aeaeed196cee37276c7c7ff2b90b0",
+ "metrics": {
+  "n_devices": 12,
+  "errors": 0,
+  "warnings": 0,
+  "crossings": 2,
+  "bends": 7,
+  "wirelength": 2310,
+  "width": 620,
+  "height": 408,
+  "aspect": 1.52,
+  "labels": 0,
+  "bulk_labels": 0,
+  "label_nets": [],
+  "wires": 31,
+  "area_per_device": 21077,
+  "fill": 0.1148,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {},
+  "checker": "v4",
+  "routing": {
+   "crossing": 2,
+   "cost": 2.24,
+   "detour_px": 120.0
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 2.695
+ },
+ "lvs": "OK: name-bound exact (12 devices, 0 parameters), Netgen SKIPPED_BLACKBOX vs black boxes ['opamp_se']",
+ "fidelity": {},
+ "seconds": 0.24,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/i2n_017/direct_loop/steps/003_drev3/i2n_017.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test3/i2n_017/direct_loop/steps/003_drev3/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/i2n_017/direct_loop/work/i2n_017.sch",
+  "sch_sha256": "446ef8334e83c4c54d866ef230dc5af7645aeaeed196cee37276c7c7ff2b90b0",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 12,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 11,
+   "n_nets": 9,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "SKIPPED_BLACKBOX",
+   "reference": "black boxes ['opamp_se']",
+   "report": null
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (12 devices, 0 parameters), Netgen SKIPPED_BLACKBOX vs black boxes ['opamp_se']",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net1",
+    "net7"
+   ],
+   "msg": "net1 crosses net7 at (480,180)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    480.0,
+    180.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net3",
+    "net6"
+   ],
+   "msg": "net3 crosses net6 at (180,310)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    180.0,
+    310.0
+   ]
+  }
+ ]
+}

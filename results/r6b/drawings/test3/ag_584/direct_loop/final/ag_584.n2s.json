@@ -1,0 +1,162 @@
+{
+ "cell": "ag_584",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "cell_c96c6d5b",
+ "issues": [],
+ "labels": [
+  "IB1",
+  "IB2",
+  "VDD",
+  "VIN1",
+  "VIN2",
+  "VOUT1",
+  "VOUT2",
+  "VSS"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "C2": "C2",
+   "C3": "C3",
+   "L0": "L0",
+   "L1": "L1",
+   "M0": "M0",
+   "M1": "M1",
+   "M2": "M2",
+   "M3": "M3",
+   "M4": "M4",
+   "M5": "M5",
+   "M6": "M6",
+   "M7": "M7",
+   "R0": "R0",
+   "R1": "R1"
+  },
+  "net": {
+   "IB1": "IB1",
+   "IB2": "IB2",
+   "VDD": "VDD",
+   "VIN1": "VIN1",
+   "VIN2": "VIN2",
+   "VOUT1": "VOUT1",
+   "VOUT2": "VOUT2",
+   "VSS": "VSS",
+   "net42": "net42",
+   "net44": "net44",
+   "net46": "net46",
+   "net48": "net48"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "C2": {
+   "n": "VOUT1",
+   "p": "VSS"
+  },
+  "C3": {
+   "n": "VSS",
+   "p": "VOUT2"
+  },
+  "L0": {
+   "n": "VOUT1",
+   "p": "VDD"
+  },
+  "L1": {
+   "n": "VOUT2",
+   "p": "VDD"
+  },
+  "M0": {
+   "b": "VSS",
+   "d": "net44",
+   "g": "net42",
+   "s": "IB1"
+  },
+  "M1": {
+   "b": "VSS",
+   "d": "net46",
+   "g": "net48",
+   "s": "IB1"
+  },
+  "M2": {
+   "b": "VSS",
+   "d": "VOUT1",
+   "g": "VIN1",
+   "s": "net46"
+  },
+  "M3": {
+   "b": "VSS",
+   "d": "VOUT2",
+   "g": "VIN2",
+   "s": "net46"
+  },
+  "M4": {
+   "b": "VSS",
+   "d": "VOUT2",
+   "g": "VIN1",
+   "s": "net44"
+  },
+  "M5": {
+   "b": "VSS",
+   "d": "VOUT1",
+   "g": "VIN2",
+   "s": "net44"
+  },
+  "M6": {
+   "b": "VSS",
+   "d": "net48",
+   "g": "VIN1",
+   "s": "IB2"
+  },
+  "M7": {
+   "b": "VSS",
+   "d": "net42",
+   "g": "VIN2",
+   "s": "IB2"
+  },
+  "R0": {
+   "n": "net42",
+   "p": "VDD"
+  },
+  "R1": {
+   "n": "net48",
+   "p": "VDD"
+  }
+ },
+ "ports": [
+  {
+   "dir": null,
+   "name": "VDD"
+  },
+  {
+   "dir": null,
+   "name": "VSS"
+  },
+  {
+   "dir": null,
+   "name": "VIN1"
+  },
+  {
+   "dir": null,
+   "name": "VIN2"
+  },
+  {
+   "dir": null,
+   "name": "VOUT1"
+  },
+  {
+   "dir": null,
+   "name": "VOUT2"
+  },
+  {
+   "dir": null,
+   "name": "IB1"
+  },
+  {
+   "dir": null,
+   "name": "IB2"
+  }
+ ],
+ "source_sha256": null,
+ "style": "house"
+}

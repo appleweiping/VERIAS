@@ -1,0 +1,169 @@
+{
+ "devices": {
+  "C2": {
+   "col": 1,
+   "row": 2,
+   "orient": "v",
+   "up": "VOUT1"
+  },
+  "C3": {
+   "col": 8,
+   "row": 2,
+   "orient": "v",
+   "up": "VOUT2"
+  },
+  "L0": {
+   "col": 2,
+   "row": 0,
+   "orient": "v",
+   "up": "VDD"
+  },
+  "L1": {
+   "col": 7,
+   "row": 0,
+   "orient": "v",
+   "up": "VDD"
+  },
+  "M0": {
+   "col": 6,
+   "row": 2,
+   "gate": "right"
+  },
+  "M1": {
+   "col": 3,
+   "row": 2,
+   "gate": "left"
+  },
+  "M2": {
+   "col": 2,
+   "row": 1,
+   "gate": "right"
+  },
+  "M3": {
+   "col": 4,
+   "row": 1,
+   "gate": "left"
+  },
+  "M4": {
+   "col": 5,
+   "row": 1,
+   "gate": "right"
+  },
+  "M5": {
+   "col": 7,
+   "row": 1,
+   "gate": "left"
+  },
+  "M6": {
+   "col": 0,
+   "row": 2,
+   "gate": "left"
+  },
+  "M7": {
+   "col": 9,
+   "row": 2,
+   "gate": "right"
+  },
+  "R0": {
+   "col": 9,
+   "row": 0,
+   "orient": "v",
+   "up": "VDD"
+  },
+  "R1": {
+   "col": 0,
+   "row": 0,
+   "orient": "v",
+   "up": "VDD"
+  }
+ },
+ "labels": [
+  "VIN1",
+  "VIN2",
+  "IB2"
+ ],
+ "ports": {
+  "VIN1": "left",
+  "VIN2": "right",
+  "VOUT1": "left",
+  "VOUT2": "right",
+  "IB1": "auto",
+  "IB2": "auto"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VIN2": "in",
+  "VOUT1": "out",
+  "VOUT2": "out",
+  "IB1": "in",
+  "IB2": "in"
+ },
+ "groups": [
+  {
+   "name": "preamp",
+   "devices": [
+    "M6",
+    "M7",
+    "R0",
+    "R1"
+   ]
+  },
+  {
+   "name": "gm_pair",
+   "devices": [
+    "M0",
+    "M1"
+   ]
+  },
+  {
+   "name": "switching_quad",
+   "devices": [
+    "M2",
+    "M3",
+    "M4",
+    "M5"
+   ]
+  },
+  {
+   "name": "load",
+   "devices": [
+    "L0",
+    "L1",
+    "C2",
+    "C3"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M6",
+   "M7"
+  ],
+  [
+   "R1",
+   "R0"
+  ],
+  [
+   "M1",
+   "M0"
+  ],
+  [
+   "M2",
+   "M5"
+  ],
+  [
+   "M3",
+   "M4"
+  ],
+  [
+   "L0",
+   "L1"
+  ],
+  [
+   "C2",
+   "C3"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "Same structure as v4, without the empty centre column. The axis now runs between col 4 and col 5. M3 and M4 stand next to each other on the axis, and the VOUT1/VOUT2 cross-connection runs in the wire channel above the quad. M1 sits centred under M2/M3 and M0 under M4/M5, mirrored. The loads L0/L1 stand over M2/M5. C2/C3 hang to ground beside the quad. The preamp halves R1/M6 and R0/M7 stand on the outer columns. The outputs leave left and right."
+}

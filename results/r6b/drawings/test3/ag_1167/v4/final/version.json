@@ -1,0 +1,176 @@
+{
+ "idx": 7,
+ "tag": "fin3",
+ "origin": "finish",
+ "parent": 6,
+ "electrical_ok": true,
+ "score": 9.252,
+ "sha256": "72154a51137adb797fe0d108c81b1eb9c7bbc427378022a5f3bd57ccc7284f50",
+ "metrics": {
+  "n_devices": 39,
+  "errors": 0,
+  "warnings": 2,
+  "crossings": 1,
+  "bends": 63,
+  "wirelength": 9250,
+  "width": 1288,
+  "height": 1126,
+  "aspect": 1.14,
+  "labels": 0,
+  "bulk_labels": 0,
+  "label_nets": [],
+  "wires": 157,
+  "area_per_device": 37190,
+  "fill": 0.0318,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {
+   "bulk_on_gate_row": 2
+  },
+  "checker": "v4",
+  "routing": {
+   "crossing_expected": 1,
+   "cost": 1.7,
+   "detour": 2,
+   "detour_px": 350.0
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 2,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 9.252
+ },
+ "lvs": "OK: name-bound exact (39 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 1.36,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_1167/v4/steps/007_fin3/ag_1167.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_1167/v4/steps/007_fin3/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_1167/v4/work/ag_1167.sch",
+  "sch_sha256": "72154a51137adb797fe0d108c81b1eb9c7bbc427378022a5f3bd57ccc7284f50",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 39,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 39,
+   "n_nets": 26,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_1167/v4/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (39 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net41",
+    "net43"
+   ],
+   "msg": "net43 crosses net41 at (400,1050) (the cross-coupled X of R3.4, expected)",
+   "kind": "crossing_expected",
+   "cost": 1.0,
+   "at": [
+    400.0,
+    1050.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net45"
+   ],
+   "kind": "detour",
+   "cost": 0.22,
+   "msg": "net45: 910 units of wire where its 6 pins need about 800 (a 110 detour)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net26"
+   ],
+   "kind": "detour",
+   "cost": 0.24,
+   "msg": "net26: 920 units of wire where its 6 pins need about 800 (a 120 detour)"
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VB1"
+   ],
+   "msg": "port VB1 terminal is not on the outer contour: a wire at x=220, a wire at x=310 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    428.0,
+    185.0,
+    450.0,
+    195.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VB2"
+   ],
+   "msg": "port VB2 terminal is not on the outer contour: a wire at x=310, a wire at x=360 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    428.0,
+    605.0,
+    450.0,
+    615.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M2"
+   ],
+   "msg": "the bulk wire of M2 runs 70 along its gate line (the gate line seems to continue through the transistor); leave the bulk pin by a short stub and turn",
+   "kind": "bulk_on_gate_row"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M3"
+   ],
+   "msg": "the bulk wire of M3 runs 70 along its gate line (the gate line seems to continue through the transistor); leave the bulk pin by a short stub and turn",
+   "kind": "bulk_on_gate_row"
+  }
+ ]
+}

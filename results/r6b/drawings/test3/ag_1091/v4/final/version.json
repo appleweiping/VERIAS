@@ -1,0 +1,225 @@
+{
+ "idx": 6,
+ "tag": "fin1",
+ "origin": "finish",
+ "parent": 0,
+ "electrical_ok": true,
+ "score": 2.054,
+ "sha256": "0e30be689d61054d5333542db2fd79ddb079d0e78871b87d281b9b3bdb0a729c",
+ "metrics": {
+  "n_devices": 14,
+  "errors": 0,
+  "warnings": 0,
+  "crossings": 1,
+  "bends": 8,
+  "wirelength": 3880,
+  "width": 1128,
+  "height": 466,
+  "aspect": 2.42,
+  "labels": 0,
+  "bulk_labels": 0,
+  "label_nets": [],
+  "wires": 54,
+  "area_per_device": 37555,
+  "fill": 0.0534,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {},
+  "checker": "v4",
+  "routing": {
+   "crossing": 1,
+   "cost": 1.24,
+   "detour_px": 120.0
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 2.054
+ },
+ "lvs": "OK: name-bound exact (14 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.49,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_1091/v4/steps/006_fin1/ag_1091.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_1091/v4/steps/006_fin1/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_1091/v4/work/ag_1091.sch",
+  "sch_sha256": "0e30be689d61054d5333542db2fd79ddb079d0e78871b87d281b9b3bdb0a729c",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 14,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 14,
+   "n_nets": 11,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_1091/v4/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (14 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT1",
+    "VOUT2"
+   ],
+   "msg": "VOUT1 crosses VOUT2 at (460,180)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    460.0,
+    180.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "IB1"
+   ],
+   "msg": "port IB1 terminal is not on the outer contour: a wire at x=220, device M0, rail VDD between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    508.0,
+    55.0,
+    530.0,
+    65.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VRF1"
+   ],
+   "msg": "port VRF1 terminal is not on the outer contour: a wire at x=80 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    138.0,
+    265.0,
+    160.0,
+    275.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VRF1"
+   ],
+   "msg": "port net VRF1 is drawn by a port terminal wired to one pin and by 1 net label(s) at other pins",
+   "kind": "mixed",
+   "at": [
+    138.0,
+    265.0,
+    160.0,
+    275.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VRF2"
+   ],
+   "msg": "port VRF2 terminal is not on the outer contour: a wire at x=280, a wire at x=80, rail VSS, text of rail VSS between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    508.0,
+    455.0,
+    530.0,
+    465.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VLO1"
+   ],
+   "msg": "port VLO1 terminal is not on the outer contour: a wire at x=1000, a wire at x=540, a wire at y=270, device M3 between it and the right edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    350.0,
+    265.0,
+    372.0,
+    275.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VLO1"
+   ],
+   "msg": "port net VLO1 is drawn by a port terminal wired to one pin and by 1 net label(s) at other pins",
+   "kind": "mixed",
+   "at": [
+    350.0,
+    265.0,
+    372.0,
+    275.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VLO2"
+   ],
+   "msg": "port VLO2 terminal is not on the outer contour: a wire at x=540, a wire at x=80, a wire at y=270, device M2 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    708.0,
+    265.0,
+    730.0,
+    275.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VLO2"
+   ],
+   "msg": "port net VLO2 is drawn by a port terminal wired to one pin and by 1 net label(s) at other pins",
+   "kind": "mixed",
+   "at": [
+    708.0,
+    265.0,
+    730.0,
+    275.0
+   ]
+  }
+ ]
+}

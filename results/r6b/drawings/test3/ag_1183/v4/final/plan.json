@@ -1,0 +1,148 @@
+{
+ "devices": {
+  "C0": {
+   "col": 1,
+   "row": 3,
+   "orient": "v",
+   "up": "net25"
+  },
+  "C1": {
+   "col": 5,
+   "row": 1,
+   "orient": "h",
+   "left": "net12"
+  },
+  "C2": {
+   "col": 7,
+   "row": 1,
+   "orient": "h",
+   "left": "VCONT1"
+  },
+  "L0": {
+   "col": 4,
+   "row": 0,
+   "orient": "v",
+   "up": "VDD"
+  },
+  "L1": {
+   "col": 8,
+   "row": 0,
+   "orient": "v",
+   "up": "VDD"
+  },
+  "M0": {
+   "col": 2,
+   "row": 2,
+   "gate": "left"
+  },
+  "M1": {
+   "col": 0,
+   "row": 3,
+   "gate": "left"
+  },
+  "M2": {
+   "col": 1,
+   "row": 2,
+   "gate": "left"
+  },
+  "M3": {
+   "col": 8,
+   "row": 2,
+   "gate": "left"
+  },
+  "M4": {
+   "col": 4,
+   "row": 2,
+   "gate": "right"
+  },
+  "M5": {
+   "col": 6,
+   "row": 3,
+   "gate": "left"
+  },
+  "M6": {
+   "col": 2,
+   "row": 3,
+   "gate": "right"
+  },
+  "R0": {
+   "col": 0,
+   "row": 1,
+   "orient": "v",
+   "up": "VB1"
+  },
+  "R1": {
+   "col": 9,
+   "row": 2,
+   "orient": "v",
+   "up": "VDD"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VB1": "left",
+  "VCONT2": "left",
+  "VCONT3": "left",
+  "VCONT1": "auto",
+  "IB1": "auto"
+ },
+ "port_dirs": {
+  "VB1": "in",
+  "VCONT2": "in",
+  "VCONT3": "in",
+  "VCONT1": "in",
+  "IB1": "inout"
+ },
+ "groups": [
+  {
+   "name": "tank",
+   "devices": [
+    "L0",
+    "L1",
+    "C1",
+    "C2"
+   ]
+  },
+  {
+   "name": "core",
+   "devices": [
+    "M3",
+    "M4",
+    "M5",
+    "R1"
+   ]
+  },
+  {
+   "name": "bias mirror",
+   "devices": [
+    "M6",
+    "M0"
+   ]
+  },
+  {
+   "name": "bias control",
+   "devices": [
+    "R0",
+    "M1",
+    "M2",
+    "C0"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M4",
+   "M3"
+  ],
+  [
+   "L0",
+   "L1"
+  ],
+  [
+   "C1",
+   "C2"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "The LC core is symmetric about column 6. The inductors are in the top row, the varactors lie horizontally in row 1 and meet at the VCONT1 node on the axis, and the cross-coupled pair in row 2 faces inward to form the X. The tail M5 sits on the axis in the bottom row, and R1 stands outboard on the right from VDD to net18. The bias block is on the left: the follower M0 stands above the diode M6, and M6's gate bar runs straight to M5. The control branch R0, M2, M1 and C0 is at the far left, where VB1, VCONT2 and VCONT3 enter."
+}

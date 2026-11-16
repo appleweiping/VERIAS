@@ -1,0 +1,104 @@
+{
+ "devices": {
+  "Q0": {
+   "col": 0,
+   "row": 1,
+   "gate": "left"
+  },
+  "Q1": {
+   "col": 2,
+   "row": 1,
+   "gate": "right"
+  },
+  "R0": {
+   "col": 0,
+   "row": 2,
+   "orient": "v",
+   "up": "net8"
+  },
+  "R1": {
+   "col": 0,
+   "row": 0,
+   "orient": "v",
+   "up": "VDD"
+  },
+  "R2": {
+   "col": 2,
+   "row": 0,
+   "orient": "v",
+   "up": "VDD"
+  },
+  "R3": {
+   "col": 2,
+   "row": 2,
+   "orient": "v",
+   "up": "net7"
+  },
+  "R4": {
+   "col": 1,
+   "row": 3,
+   "orient": "v",
+   "up": "net1"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VIN1": "left",
+  "VIN2": "right",
+  "VOUT1": "left",
+  "VOUT2": "right",
+  "VSS": "auto"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VIN2": "in",
+  "VOUT1": "out",
+  "VOUT2": "out",
+  "VSS": "inout"
+ },
+ "groups": [
+  {
+   "name": "loads",
+   "devices": [
+    "R1",
+    "R2"
+   ]
+  },
+  {
+   "name": "input pair",
+   "devices": [
+    "Q0",
+    "Q1"
+   ]
+  },
+  {
+   "name": "degeneration",
+   "devices": [
+    "R0",
+    "R3"
+   ]
+  },
+  {
+   "name": "tail",
+   "devices": [
+    "R4"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "Q0",
+   "Q1"
+  ],
+  [
+   "R1",
+   "R2"
+  ],
+  [
+   "R0",
+   "R3"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "The circuit is mirrored about a vertical axis on column 1. Each half stands in its own column, top to bottom: load resistor, then the NPN, then the degeneration resistor. The tail resistor R4 stands on the axis below them, where the two emitter resistors meet at net1. R4 then goes to the VSS ground glyph at the bottom. The base of each NPN faces outward, so VIN1 enters from the left and VIN2 from the right. Each output leaves on its own half's side at its collector node (VOUT1 at the left, VOUT2 at the right), at the same height. All nets are drawn as wires."
+}

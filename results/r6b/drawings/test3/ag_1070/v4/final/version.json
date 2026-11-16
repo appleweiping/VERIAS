@@ -1,0 +1,287 @@
+{
+ "idx": 4,
+ "tag": "fin1",
+ "origin": "finish",
+ "parent": 2,
+ "electrical_ok": true,
+ "score": 9.169,
+ "sha256": "dd77feb68922c3a1f41a6836af732d69613304516244567c9176c45e6bd94ff1",
+ "metrics": {
+  "n_devices": 17,
+  "errors": 0,
+  "warnings": 1,
+  "crossings": 3,
+  "bends": 23,
+  "wirelength": 6190,
+  "width": 1248,
+  "height": 669,
+  "aspect": 1.87,
+  "labels": 5,
+  "bulk_labels": 0,
+  "label_nets": [
+   "VCLK1"
+  ],
+  "wires": 88,
+  "area_per_device": 49120,
+  "fill": 0.0453,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {},
+  "checker": "v4",
+  "routing": {
+   "crossing_expected": 2,
+   "cost": 3.7,
+   "crossing": 1,
+   "detour": 4,
+   "detour_px": 350.0
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 1,
+   "R7": 0,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 9.169
+ },
+ "lvs": "OK: name-bound exact (17 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.8,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_1070/v4/steps/004_fin1/ag_1070.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_1070/v4/steps/004_fin1/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_1070/v4/work/ag_1070.sch",
+  "sch_sha256": "dd77feb68922c3a1f41a6836af732d69613304516244567c9176c45e6bd94ff1",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 17,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 17,
+   "n_nets": 13,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_1070/v4/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (17 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT1",
+    "VOUT2"
+   ],
+   "msg": "VOUT2 crosses VOUT1 at (500,180) (the cross-coupled X of R3.4, expected)",
+   "kind": "crossing_expected",
+   "cost": 1.0,
+   "at": [
+    500.0,
+    180.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT1",
+    "VOUT2"
+   ],
+   "msg": "VOUT1 crosses VOUT2 at (710,160) (the cross-coupled X of R3.4, expected)",
+   "kind": "crossing_expected",
+   "cost": 1.0,
+   "at": [
+    710.0,
+    160.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VCLK2",
+    "net16"
+   ],
+   "msg": "net16 crosses VCLK2 at (490,440)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    490.0,
+    440.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT1"
+   ],
+   "kind": "detour",
+   "cost": 0.16,
+   "msg": "VOUT1: 1020 units of wire where its 6 pins need about 940 (a 80 detour)",
+   "at": [
+    1160.0,
+    145.0,
+    1182.0,
+    155.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VIN2"
+   ],
+   "kind": "detour",
+   "cost": 0.16,
+   "msg": "VIN2: 890 units of wire where its 3 pins need about 810 (a 80 detour)",
+   "at": [
+    1160.0,
+    385.0,
+    1182.0,
+    395.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VIN1"
+   ],
+   "kind": "detour",
+   "cost": 0.18,
+   "msg": "VIN1: 900 units of wire where its 3 pins need about 810 (a 90 detour)",
+   "at": [
+    18.0,
+    385.0,
+    40.0,
+    395.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net16"
+   ],
+   "kind": "detour",
+   "cost": 0.18,
+   "msg": "net16: 810 units of wire where its 6 pins need about 720 (a 90 detour)"
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VCLK1"
+   ],
+   "msg": "port net VCLK1 is drawn by a port terminal wired to one pin and by 5 net label(s) at other pins",
+   "kind": "mixed",
+   "at": [
+    18.0,
+    105.0,
+    40.0,
+    115.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VCLK2"
+   ],
+   "msg": "port VCLK2 terminal is not on the outer contour: a wire at x=150 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    208.0,
+    485.0,
+    230.0,
+    495.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VCLK3"
+   ],
+   "msg": "port VCLK3 terminal is not on the outer contour: a wire at x=1040 between it and the right edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    960.0,
+    485.0,
+    982.0,
+    495.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VCLK3"
+   ],
+   "msg": "port net VCLK3 is drawn by a port terminal wired to one pin and by 1 net label(s) at other pins",
+   "kind": "mixed",
+   "at": [
+    960.0,
+    485.0,
+    982.0,
+    495.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VCLK4"
+   ],
+   "msg": "port VCLK4 sits 463.824 inside the left edge in a bay of the contour (devices further out on one side)",
+   "kind": "bay",
+   "at": [
+    538.0,
+    695.0,
+    560.0,
+    705.0
+   ]
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "VCLK1"
+   ],
+   "msg": "net VCLK1 has labels on neighbouring pins (M5, M6, 80 apart): draw a short wire there and keep a label only for the far connection",
+   "kind": "needless_label",
+   "at": [
+    18.0,
+    105.0,
+    40.0,
+    115.0
+   ]
+  }
+ ]
+}

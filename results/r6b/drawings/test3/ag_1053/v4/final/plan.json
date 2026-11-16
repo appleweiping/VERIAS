@@ -1,0 +1,175 @@
+{
+ "devices": {
+  "M0": {
+   "col": 1,
+   "row": 0,
+   "gate": "left",
+   "up": "VDD"
+  },
+  "M1": {
+   "col": 5,
+   "row": 0,
+   "gate": "right",
+   "up": "VDD"
+  },
+  "M10": {
+   "col": 4,
+   "row": 2,
+   "gate": "right",
+   "up": "net17"
+  },
+  "M11": {
+   "col": 2,
+   "row": 2,
+   "gate": "left",
+   "up": "net27"
+  },
+  "M12": {
+   "col": 3,
+   "row": 3,
+   "gate": "left",
+   "up": "net22"
+  },
+  "M2": {
+   "col": 1,
+   "row": 3,
+   "gate": "left",
+   "up": "net13"
+  },
+  "M3": {
+   "col": 5,
+   "row": 3,
+   "gate": "right",
+   "up": "net39"
+  },
+  "M4": {
+   "col": 4,
+   "row": 0,
+   "gate": "right",
+   "up": "VDD"
+  },
+  "M5": {
+   "col": 6,
+   "row": 0,
+   "gate": "right",
+   "up": "VDD"
+  },
+  "M6": {
+   "col": 0,
+   "row": 0,
+   "gate": "left",
+   "up": "VDD"
+  },
+  "M7": {
+   "col": 2,
+   "row": 0,
+   "gate": "left",
+   "up": "VDD"
+  },
+  "M8": {
+   "col": 4,
+   "row": 1,
+   "gate": "left",
+   "up": "VOUT1"
+  },
+  "M9": {
+   "col": 2,
+   "row": 1,
+   "gate": "right",
+   "up": "VOUT2"
+  }
+ },
+ "labels": [
+  "VCLK1",
+  "VCLK2"
+ ],
+ "ports": {
+  "VIN1": "left",
+  "VIN2": "right",
+  "VOUT2": "left",
+  "VOUT1": "right",
+  "VCLK1": "auto",
+  "VCLK2": "auto"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VIN2": "in",
+  "VOUT1": "out",
+  "VOUT2": "out",
+  "VCLK1": "in",
+  "VCLK2": "in"
+ },
+ "groups": [
+  {
+   "name": "input pair + tail",
+   "devices": [
+    "M11",
+    "M10",
+    "M12"
+   ]
+  },
+  {
+   "name": "NMOS cross-coupled latch",
+   "devices": [
+    "M9",
+    "M8"
+   ]
+  },
+  {
+   "name": "PMOS precharge",
+   "devices": [
+    "M6",
+    "M5"
+   ]
+  },
+  {
+   "name": "PMOS keepers",
+   "devices": [
+    "M7",
+    "M4"
+   ]
+  },
+  {
+   "name": "keeper control left",
+   "devices": [
+    "M0",
+    "M2"
+   ]
+  },
+  {
+   "name": "keeper control right",
+   "devices": [
+    "M1",
+    "M3"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M11",
+   "M10"
+  ],
+  [
+   "M9",
+   "M8"
+  ],
+  [
+   "M7",
+   "M4"
+  ],
+  [
+   "M6",
+   "M5"
+  ],
+  [
+   "M0",
+   "M1"
+  ],
+  [
+   "M2",
+   "M3"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "StrongARM stack on one vertical axis (column 3). The VCLK1 tail M12 is at the bottom of the axis, and the empty column 3 above it carries the X of the cross-coupled pair M9/M8. Above the tail are the input pair M11/M10 (gates outward: VIN1 enters left, VIN2 enters right), then the cross-coupled pair (gates inward), then the keepers M7/M4 in the PMOS top row. Each keeper-control branch (M0/M2 left, M1/M3 right) stands in its own column just outside its half: its PMOS is in the top row, and its VCLK2 reset NMOS stands on the common ground baseline, with the branch stretched by a wire between them. The precharge PMOS M6/M5 are outermost in the top row with gates facing outward, labelled VCLK1. VOUT2 leaves left and VOUT1 leaves right, each on its own half's side."
+}

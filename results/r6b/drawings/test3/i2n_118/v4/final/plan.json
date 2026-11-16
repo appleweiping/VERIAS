@@ -1,0 +1,145 @@
+{
+ "devices": {
+  "M1": {
+   "col": 0,
+   "row": 3,
+   "gate": "left",
+   "up": "VDD1"
+  },
+  "M10": {
+   "col": 7,
+   "row": 2,
+   "gate": "right",
+   "up": "VOUT2"
+  },
+  "M11": {
+   "col": 3,
+   "row": 2,
+   "gate": "right",
+   "up": "VOUT1"
+  },
+  "M12": {
+   "col": 5,
+   "row": 2,
+   "gate": "left",
+   "up": "VOUT2"
+  },
+  "M2": {
+   "col": 8,
+   "row": 3,
+   "gate": "right",
+   "up": "VDD1"
+  },
+  "M3": {
+   "col": 3,
+   "row": 1,
+   "gate": "right",
+   "up": "net1"
+  },
+  "M4": {
+   "col": 5,
+   "row": 1,
+   "gate": "left",
+   "up": "net1"
+  },
+  "M5": {
+   "col": 4,
+   "row": 0,
+   "gate": "left",
+   "up": "VDD2"
+  },
+  "M6": {
+   "col": 4,
+   "row": 5,
+   "gate": "left",
+   "up": "net4"
+  },
+  "M7": {
+   "col": 0,
+   "row": 4,
+   "gate": "left",
+   "up": "net2"
+  },
+  "M8": {
+   "col": 8,
+   "row": 4,
+   "gate": "right",
+   "up": "net3"
+  },
+  "M9": {
+   "col": 1,
+   "row": 2,
+   "gate": "left",
+   "up": "VOUT1"
+  }
+ },
+ "labels": [
+  "CLK_2"
+ ],
+ "ports": {
+  "VIN1": "left",
+  "VIN2": "right",
+  "VOUT1": "left",
+  "VOUT2": "right",
+  "CLK_1": "auto",
+  "CLK_2": "auto",
+  "CLK_3_": "auto"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VIN2": "in",
+  "VOUT1": "out",
+  "VOUT2": "out",
+  "CLK_1": "in",
+  "CLK_2": "in",
+  "CLK_3_": "in"
+ },
+ "groups": [
+  {
+   "name": "latch",
+   "devices": [
+    "M5",
+    "M3",
+    "M4",
+    "M11",
+    "M12",
+    "M9",
+    "M10"
+   ]
+  },
+  {
+   "name": "preamp",
+   "devices": [
+    "M1",
+    "M2",
+    "M7",
+    "M8",
+    "M6"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M3",
+   "M4"
+  ],
+  [
+   "M11",
+   "M12"
+  ],
+  [
+   "M9",
+   "M10"
+  ],
+  [
+   "M1",
+   "M2"
+  ],
+  [
+   "M7",
+   "M8"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "Double-tail sense amplifier drawn as two stages stacked on one vertical axis at col 4. The latch is on top: the CLK_3_ header M5 is on the axis, with the cross-coupled PMOS M3/M4 and NMOS M11/M12 in cols 3 and 5 and their X through the empty axis column. The latch input devices M9/M10 stand outboard in the latch NMOS row with gates facing out. The preamp is below: each branch is now one vertical column on the outer edge (M1 over M7 in col 0, M2 over M8 in col 8), so net2 and net3 are short vertical nodes that climb on outer trunks to the outward-facing gates of M9/M10. The empty cols 2 and 6 are wire channels. VIN1 enters on the left and VIN2 on the right on the input-pair row, CLK_2 is labelled at each precharge gate, and the CLK_1 tail M6 is at the bottom on the axis, joined by the net4 bar. VOUT1 leaves at the left edge and VOUT2 at the right, at the same height."
+}

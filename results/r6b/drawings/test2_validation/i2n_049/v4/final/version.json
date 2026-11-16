@@ -1,0 +1,177 @@
+{
+ "idx": 1,
+ "tag": "plan_s2",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 2.502,
+ "sha256": "f0825e1d4f8420d510f6a420fa3fe822528c525967f8b12d3bdd5d6cedd64ade",
+ "metrics": {
+  "n_devices": 12,
+  "errors": 0,
+  "warnings": 0,
+  "crossings": 1,
+  "bends": 10,
+  "wirelength": 3320,
+  "width": 946,
+  "height": 566,
+  "aspect": 1.67,
+  "labels": 0,
+  "bulk_labels": 0,
+  "label_nets": [],
+  "wires": 47,
+  "area_per_device": 44635,
+  "fill": 0.0495,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {},
+  "checker": "v4",
+  "routing": {
+   "crossing": 1,
+   "cost": 1.34,
+   "detour": 1,
+   "detour_px": 170.0
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 2.502
+ },
+ "lvs": "OK: name-bound exact (12 devices, 1 parameters), Netgen MATCH vs original deck",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "label_merged": [],
+  "label_pieces": {},
+  "port_side_mismatch": [],
+  "bulk_labels": [],
+  "ports_not_drawn_as_terminal": [],
+  "port_not_at_edge": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "clock_rollbacks": [],
+  "honoured": true,
+  "honoured_wires_ok": true,
+  "engine_labels": []
+ },
+ "seconds": 0.48,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test2/i2n_049/v4/steps/001_plan_s2/i2n_049.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test2/i2n_049/v4/steps/001_plan_s2/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test2/i2n_049/v4/work/i2n_049.sch",
+  "sch_sha256": "f0825e1d4f8420d510f6a420fa3fe822528c525967f8b12d3bdd5d6cedd64ade",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 12,
+   "params_checked": 1,
+   "params_text": 1,
+   "tokens_checked": 11,
+   "n_nets": 12,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6b_test2/i2n_049/v4/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (12 devices, 1 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net1",
+    "net3"
+   ],
+   "msg": "net1 crosses net3 at (440,170)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    440.0,
+    170.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net1"
+   ],
+   "kind": "detour",
+   "cost": 0.2,
+   "msg": "net1: 1090 units of wire where its 4 pins need about 990 (a 100 detour)"
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "enb"
+   ],
+   "msg": "port enb terminal is not on the outer contour: a wire at x=120 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    338.0,
+    245.0,
+    360.0,
+    255.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "vp"
+   ],
+   "msg": "port vp terminal is not on the outer contour: a wire at x=120 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    178.0,
+    385.0,
+    200.0,
+    395.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "vn"
+   ],
+   "msg": "port vn terminal is not on the outer contour: a wire at x=760, a wire at x=920 between it and the right edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    680.0,
+    385.0,
+    702.0,
+    395.0
+   ]
+  }
+ ]
+}

@@ -1,0 +1,194 @@
+{
+ "idx": 6,
+ "tag": "fin1",
+ "origin": "finish",
+ "parent": 5,
+ "electrical_ok": true,
+ "score": 6.519,
+ "sha256": "065e7eaf7561c67cbc5eeb4ab27189428dcd41297d1a6a5779c1f2fdba5c9351",
+ "metrics": {
+  "n_devices": 19,
+  "errors": 0,
+  "warnings": 0,
+  "crossings": 3,
+  "bends": 25,
+  "wirelength": 6530,
+  "width": 1040,
+  "height": 986,
+  "aspect": 1.05,
+  "labels": 3,
+  "bulk_labels": 0,
+  "label_nets": [
+   "VCLK3"
+  ],
+  "wires": 87,
+  "area_per_device": 53986,
+  "fill": 0.0433,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {},
+  "checker": "v4",
+  "routing": {
+   "crossing": 1,
+   "cost": 3.38,
+   "crossing_expected": 2,
+   "detour": 1,
+   "detour_px": 190.0
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 6.519
+ },
+ "lvs": "OK: name-bound exact (19 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.62,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_1063/v4/steps/006_fin1/ag_1063.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_1063/v4/steps/006_fin1/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_1063/v4/work/ag_1063.sch",
+  "sch_sha256": "065e7eaf7561c67cbc5eeb4ab27189428dcd41297d1a6a5779c1f2fdba5c9351",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 19,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 19,
+   "n_nets": 17,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_1063/v4/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (19 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net13",
+    "net25"
+   ],
+   "msg": "net25 crosses net13 at (300,750)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    300.0,
+    750.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net23",
+    "net41"
+   ],
+   "msg": "net41 crosses net23 at (360,200) (the cross-coupled X of R3.4, expected)",
+   "kind": "crossing_expected",
+   "cost": 1.0,
+   "at": [
+    360.0,
+    200.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net23",
+    "net41"
+   ],
+   "msg": "net23 crosses net41 at (650,180) (the cross-coupled X of R3.4, expected)",
+   "kind": "crossing_expected",
+   "cost": 1.0,
+   "at": [
+    650.0,
+    180.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net23"
+   ],
+   "kind": "detour",
+   "cost": 0.14,
+   "msg": "net23: 760 units of wire where its 5 pins need about 690 (a 70 detour)"
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VCLK1"
+   ],
+   "msg": "port net VCLK1 is drawn by a port terminal wired to one pin and by 1 net label(s) at other pins",
+   "kind": "mixed",
+   "at": [
+    18.0,
+    525.0,
+    40.0,
+    535.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VCLK3"
+   ],
+   "msg": "port net VCLK3 is drawn by a port terminal wired to one pin and by 3 net label(s) at other pins",
+   "kind": "mixed",
+   "at": [
+    18.0,
+    245.0,
+    40.0,
+    255.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VCM1"
+   ],
+   "msg": "port VCM1 terminal is not on the outer contour: a wire at y=390, device M9, text of device M9 between it and the right edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    680.0,
+    385.0,
+    702.0,
+    395.0
+   ]
+  }
+ ]
+}

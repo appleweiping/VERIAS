@@ -1,0 +1,180 @@
+{
+ "idx": 1,
+ "tag": "drev1",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 3.301,
+ "sha256": "37c36395101f4edcaf04d7d7a0142d2085d211b398ae419bf2639faab4aa06c3",
+ "metrics": {
+  "n_devices": 13,
+  "errors": 0,
+  "warnings": 0,
+  "crossings": 2,
+  "bends": 16,
+  "wirelength": 3600,
+  "width": 944,
+  "height": 528,
+  "aspect": 1.79,
+  "labels": 0,
+  "bulk_labels": 0,
+  "label_nets": [],
+  "wires": 50,
+  "area_per_device": 38322,
+  "fill": 0.0626,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {},
+  "checker": "v4",
+  "routing": {
+   "crossing_expected": 2,
+   "cost": 2.06,
+   "detour_px": 30.0
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 3.301
+ },
+ "lvs": "OK: name-bound exact (13 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.49,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/i2n_038/direct_loop/steps/001_drev1/i2n_038.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test3/i2n_038/direct_loop/steps/001_drev1/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/i2n_038/direct_loop/work/i2n_038.sch",
+  "sch_sha256": "37c36395101f4edcaf04d7d7a0142d2085d211b398ae419bf2639faab4aa06c3",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 13,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 13,
+   "n_nets": 14,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6b_test3/i2n_038/direct_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (13 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "vout_m",
+    "vout_p"
+   ],
+   "msg": "vout_m crosses vout_p at (580,220) (the cross-coupled X of R3.4, expected)",
+   "kind": "crossing_expected",
+   "cost": 1.0,
+   "at": [
+    580.0,
+    220.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "vout_m",
+    "vout_p"
+   ],
+   "msg": "vout_p crosses vout_m at (300,190) (the cross-coupled X of R3.4, expected)",
+   "kind": "crossing_expected",
+   "cost": 1.0,
+   "at": [
+    300.0,
+    190.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "vout_p"
+   ],
+   "msg": "port vout_p terminal is not on the outer contour: a wire at x=100, a wire at y=200 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    168.0,
+    185.0,
+    190.0,
+    195.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "vout_m"
+   ],
+   "msg": "port vout_m terminal is not on the outer contour: a wire at x=780, a wire at y=200 between it and the right edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    690.0,
+    185.0,
+    712.0,
+    195.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "vrefn"
+   ],
+   "msg": "port vrefn terminal is not on the outer contour: a wire at y=390, device M11, device M8, text of device M11 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    508.0,
+    385.0,
+    530.0,
+    395.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "vrefp"
+   ],
+   "msg": "port vrefp terminal is not on the outer contour: a wire at y=390, device M10, device M9, text of device M10 between it and the right edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    350.0,
+    385.0,
+    372.0,
+    395.0
+   ]
+  }
+ ]
+}

@@ -1,0 +1,61 @@
+{
+ "devices": {
+  "M1": {
+   "col": 0,
+   "row": 0,
+   "gate": "left"
+  },
+  "M2": {
+   "col": 1,
+   "row": 2,
+   "gate": "right",
+   "up": "VOUT1"
+  },
+  "M4": {
+   "col": 1,
+   "row": 1,
+   "gate": "right"
+  },
+  "M5": {
+   "col": 1,
+   "row": 0,
+   "gate": "right"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VIN1": "left",
+  "VOUT1": "right",
+  "VB1": "right",
+  "VB2": "right",
+  "VB3": "right",
+  "IB1": "auto"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VOUT1": "out",
+  "VB1": "in",
+  "VB2": "in",
+  "VB3": "in",
+  "IB1": "inout"
+ },
+ "groups": [
+  {
+   "name": "input",
+   "devices": [
+    "M1"
+   ]
+  },
+  {
+   "name": "cascode_output_branch",
+   "devices": [
+    "M5",
+    "M4",
+    "M2"
+   ]
+  }
+ ],
+ "pairs": [],
+ "spacing": "compact",
+ "notes": "Two columns. M1 (the PMOS input) stands at the top left with VIN1 entering from the left, and its drain wire runs down to the IB1 folding node at M2's source. The cascode branch M5/M4/M2 stands in one vertical column, top to bottom. Its gates face right, so VB3, VB2 and VB1 enter from the right edge at their own rows. VOUT1 leaves to the right from the M4/M2 drain node, between the VB2 and VB1 gate leads. IB1 is placed automatically at the folding node."
+}

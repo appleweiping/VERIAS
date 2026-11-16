@@ -1,0 +1,124 @@
+{
+ "devices": {
+  "M0": {
+   "col": 1,
+   "row": 2,
+   "gate": "left",
+   "up": "net12"
+  },
+  "M1": {
+   "col": 8,
+   "row": 2,
+   "gate": "right",
+   "up": "net18"
+  },
+  "M2": {
+   "col": 0,
+   "row": 0,
+   "gate": "right"
+  },
+  "M3": {
+   "col": 9,
+   "row": 0,
+   "gate": "left"
+  },
+  "M4": {
+   "col": 3,
+   "row": 1,
+   "gate": "left",
+   "up": "net12"
+  },
+  "M5": {
+   "col": 5,
+   "row": 1,
+   "gate": "left",
+   "up": "net12"
+  },
+  "M6": {
+   "col": 7,
+   "row": 1,
+   "gate": "left",
+   "up": "net12"
+  },
+  "R0": {
+   "col": 0,
+   "row": 1,
+   "orient": "v",
+   "up": "VOUT2"
+  },
+  "R1": {
+   "col": 9,
+   "row": 1,
+   "orient": "v",
+   "up": "VOUT1"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VIN1": "auto",
+  "VLO1": "auto",
+  "VLO2": "auto",
+  "VOUT2": "left",
+  "VOUT1": "right",
+  "VCONT1": "auto",
+  "VCONT2": "auto",
+  "VCONT3": "auto"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VLO1": "in",
+  "VLO2": "in",
+  "VCONT1": "in",
+  "VCONT2": "in",
+  "VCONT3": "in",
+  "VOUT1": "out",
+  "VOUT2": "out"
+ },
+ "groups": [
+  {
+   "name": "LO switch pair",
+   "devices": [
+    "M0",
+    "M1"
+   ]
+  },
+  {
+   "name": "programmable bridge",
+   "devices": [
+    "M4",
+    "M5",
+    "M6"
+   ]
+  },
+  {
+   "name": "output stage net12",
+   "devices": [
+    "M2",
+    "R0"
+   ]
+  },
+  {
+   "name": "output stage net18",
+   "devices": [
+    "M3",
+    "R1"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M0",
+   "M1"
+  ],
+  [
+   "M2",
+   "M3"
+  ],
+  [
+   "R0",
+   "R1"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "One vertical axis runs through the bridge. The net12 half is on the left: M0 with its gate facing out, and the M2/R0 output branch in the outer-left column with VOUT2 leaving on the left. The net18 half mirrors it on the right: M1, then M3/R1 with VOUT1 leaving on the right. Each output branch is drawn top to bottom, IB1 -> PMOS -> resistor -> VSS. The three parallel bridge NMOS sit in row 1 between the switches, with empty columns between them for their VCONT gate wires. net12 is on their drains at the top and net18 on their sources at the bottom. M0 and M1 sit one row lower, so VIN1 can join their two sources along the bottom and their drains climb to net12 and net18."
+}

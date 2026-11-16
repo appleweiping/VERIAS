@@ -1,0 +1,247 @@
+{
+ "devices": {
+  "C0": {
+   "col": 3,
+   "row": 3,
+   "up": "net12"
+  },
+  "C1": {
+   "col": 9,
+   "row": 3,
+   "up": "net35"
+  },
+  "C2": {
+   "col": 4,
+   "row": 3,
+   "up": "net12"
+  },
+  "C3": {
+   "col": 8,
+   "row": 3,
+   "up": "net35"
+  },
+  "C4": {
+   "col": 1,
+   "row": 0,
+   "up": "VDD"
+  },
+  "C5": {
+   "col": 11,
+   "row": 0,
+   "up": "VDD"
+  },
+  "C6": {
+   "col": 1,
+   "row": 1,
+   "orient": "h",
+   "left": "net30"
+  },
+  "C7": {
+   "col": 1,
+   "row": 2,
+   "up": "net30"
+  },
+  "C8": {
+   "col": 11,
+   "row": 1,
+   "orient": "h",
+   "left": "net27"
+  },
+  "C9": {
+   "col": 11,
+   "row": 2,
+   "up": "net29"
+  },
+  "L0": {
+   "col": 5,
+   "row": 1,
+   "up": "net18"
+  },
+  "L1": {
+   "col": 7,
+   "row": 1,
+   "up": "net18"
+  },
+  "L2": {
+   "col": 2,
+   "row": 0,
+   "up": "VDD"
+  },
+  "L3": {
+   "col": 10,
+   "row": 0,
+   "up": "VDD"
+  },
+  "M0": {
+   "col": 6,
+   "row": 0,
+   "gate": "left"
+  },
+  "M1": {
+   "col": 4,
+   "row": 0,
+   "gate": "right"
+  },
+  "M2": {
+   "col": 5,
+   "row": 2,
+   "gate": "right"
+  },
+  "M3": {
+   "col": 7,
+   "row": 2,
+   "gate": "left"
+  },
+  "M4": {
+   "col": 2,
+   "row": 2,
+   "gate": "right"
+  },
+  "M5": {
+   "col": 2,
+   "row": 1,
+   "gate": "left"
+  },
+  "M6": {
+   "col": 10,
+   "row": 2,
+   "gate": "left"
+  },
+  "M7": {
+   "col": 10,
+   "row": 1,
+   "gate": "right"
+  },
+  "R0": {
+   "col": 0,
+   "row": 0,
+   "up": "VDD"
+  },
+  "R1": {
+   "col": 0,
+   "row": 2,
+   "up": "net30"
+  },
+  "R2": {
+   "col": 12,
+   "row": 0,
+   "up": "VDD"
+  },
+  "R3": {
+   "col": 12,
+   "row": 2,
+   "up": "net29"
+  }
+ },
+ "labels": [
+  "VB1"
+ ],
+ "ports": {
+  "IB1": "auto",
+  "VB1": "auto"
+ },
+ "port_dirs": {
+  "IB1": "in",
+  "VB1": "in"
+ },
+ "groups": [
+  {
+   "name": "bias mirror",
+   "devices": [
+    "M1",
+    "M0"
+   ]
+  },
+  {
+   "name": "LC core",
+   "devices": [
+    "L0",
+    "L1",
+    "M2",
+    "M3",
+    "C0",
+    "C1",
+    "C2",
+    "C3"
+   ]
+  },
+  {
+   "name": "left buffer",
+   "devices": [
+    "L2",
+    "C4",
+    "M5",
+    "M4",
+    "C6",
+    "R0",
+    "R1",
+    "C7"
+   ]
+  },
+  {
+   "name": "right buffer",
+   "devices": [
+    "L3",
+    "C5",
+    "M7",
+    "M6",
+    "C8",
+    "R2",
+    "R3",
+    "C9"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M2",
+   "M3"
+  ],
+  [
+   "L0",
+   "L1"
+  ],
+  [
+   "C0",
+   "C1"
+  ],
+  [
+   "C2",
+   "C3"
+  ],
+  [
+   "M4",
+   "M6"
+  ],
+  [
+   "M5",
+   "M7"
+  ],
+  [
+   "L2",
+   "L3"
+  ],
+  [
+   "C4",
+   "C5"
+  ],
+  [
+   "C6",
+   "C8"
+  ],
+  [
+   "R0",
+   "R2"
+  ],
+  [
+   "R1",
+   "R3"
+  ],
+  [
+   "C7",
+   "C9"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "Mirror symmetry about col 6: tail M0 on the axis at the top feeding centre tap net18, tank inductors L0/L1 below, cross-coupled M2/M3 with their X across the empty centre column on the ground row; varactors/caps hang below the core nodes with VB1 as labels. Each tank node feeds an outboard cascode buffer (col 2 / col 10) in the same rows, with its coupling cap and RC termination further out. The IB1 diode M1 stands left of the tail with a short gate bar."
+}

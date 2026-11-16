@@ -1,0 +1,88 @@
+{
+ "idx": 5,
+ "tag": "fin2",
+ "origin": "finish",
+ "parent": 4,
+ "electrical_ok": true,
+ "score": 0.097,
+ "sha256": "1dccf7977f23666f524ecc9b64ecd69e5db63de25a5debae85563400066de0c6",
+ "metrics": {
+  "n_devices": 4,
+  "errors": 0,
+  "warnings": 0,
+  "crossings": 0,
+  "bends": 0,
+  "wirelength": 210,
+  "width": 316,
+  "height": 246,
+  "aspect": 1.28,
+  "labels": 0,
+  "bulk_labels": 0,
+  "label_nets": [],
+  "wires": 8,
+  "area_per_device": 19450,
+  "fill": 0.0648,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {},
+  "checker": "v4",
+  "routing": {
+   "detour_px": 0.0,
+   "cost": 0.0
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 0.097
+ },
+ "lvs": "OK: name-bound exact (4 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.34,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_578/v4/steps/005_fin2/ag_578.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_578/v4/steps/005_fin2/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_578/v4/work/ag_578.sch",
+  "sch_sha256": "1dccf7977f23666f524ecc9b64ecd69e5db63de25a5debae85563400066de0c6",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 4,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 4,
+   "n_nets": 5,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_578/v4/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (4 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": []
+}

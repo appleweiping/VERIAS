@@ -1,0 +1,17 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6b_test3/i2n_017/direct_loop/work/i2n_017.sch
+.subckt i2n_017 vdd!
+*.PININFO vdd!:B
+M3 net7 net3 vdd! vdd! pmos
+M2 net2 net3 vdd! vdd! pmos
+M1 net1 net3 vdd! vdd! pmos
+R1 net7 net6 res
+Q1 0 0 net6 pnp
+R4 net7 net5 res
+R3 net5 0 res
+X1 net4 net5 net3 OPAMP_SE
+R6 net2 net4 res
+R5 net4 0 res
+Q2 0 0 net2 pnp
+R2 net1 0 res
+.ends
+.end

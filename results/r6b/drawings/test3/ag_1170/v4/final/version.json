@@ -1,0 +1,488 @@
+{
+ "idx": 6,
+ "tag": "fin2",
+ "origin": "finish",
+ "parent": 5,
+ "electrical_ok": true,
+ "score": 38.777,
+ "sha256": "e5e88640e5766af93a2f8f7acc441b8c0b98907e028c122a303b1a2fa03b8282",
+ "metrics": {
+  "n_devices": 20,
+  "errors": 0,
+  "warnings": 14,
+  "crossings": 7,
+  "bends": 28,
+  "wirelength": 6280,
+  "width": 1148,
+  "height": 566,
+  "aspect": 2.03,
+  "labels": 4,
+  "bulk_labels": 0,
+  "label_nets": [
+   "VOUT1",
+   "VOUT4"
+  ],
+  "wires": 116,
+  "area_per_device": 32494,
+  "fill": 0.0646,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {},
+  "checker": "v4",
+  "routing": {
+   "crossing_expected": 5,
+   "cost": 7.94,
+   "crossing": 2,
+   "detour": 2,
+   "detour_px": 470.0
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 12,
+   "R4": 0,
+   "R5": 0,
+   "R6": 2,
+   "R7": 0,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 38.777
+ },
+ "lvs": "OK: name-bound exact (20 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.71,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_1170/v4/steps/006_fin2/ag_1170.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_1170/v4/steps/006_fin2/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_1170/v4/work/ag_1170.sch",
+  "sch_sha256": "e5e88640e5766af93a2f8f7acc441b8c0b98907e028c122a303b1a2fa03b8282",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 20,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 20,
+   "n_nets": 6,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_1170/v4/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (20 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT3",
+    "VOUT4"
+   ],
+   "msg": "VOUT3 crosses VOUT4 at (710,290) (the cross-coupled X of R3.4, expected)",
+   "kind": "crossing_expected",
+   "cost": 1.0,
+   "at": [
+    710.0,
+    290.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT3",
+    "VOUT4"
+   ],
+   "msg": "VOUT4 crosses VOUT3 at (820,460) (the cross-coupled X of R3.4, expected)",
+   "kind": "crossing_expected",
+   "cost": 1.0,
+   "at": [
+    820.0,
+    460.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT3",
+    "VOUT4"
+   ],
+   "msg": "VOUT4 crosses VOUT3 at (820,180) (the cross-coupled X of R3.4, expected)",
+   "kind": "crossing_expected",
+   "cost": 1.0,
+   "at": [
+    820.0,
+    180.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT2",
+    "VOUT3"
+   ],
+   "msg": "VOUT2 crosses VOUT3 at (520,480)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    520.0,
+    480.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT2",
+    "VOUT3"
+   ],
+   "msg": "VOUT2 crosses VOUT3 at (520,160)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    520.0,
+    160.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT1",
+    "VOUT2"
+   ],
+   "msg": "VOUT1 crosses VOUT2 at (310,460) (the cross-coupled X of R3.4, expected)",
+   "kind": "crossing_expected",
+   "cost": 1.0,
+   "at": [
+    310.0,
+    460.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT1",
+    "VOUT2"
+   ],
+   "msg": "VOUT1 crosses VOUT2 at (310,180) (the cross-coupled X of R3.4, expected)",
+   "kind": "crossing_expected",
+   "cost": 1.0,
+   "at": [
+    310.0,
+    180.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT3"
+   ],
+   "kind": "detour",
+   "cost": 0.8,
+   "msg": "VOUT3: 2160 units of wire where its 11 pins need about 1760 (a 400 detour)",
+   "at": [
+    1060.0,
+    315.0,
+    1082.0,
+    325.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT2"
+   ],
+   "kind": "detour",
+   "cost": 0.14,
+   "msg": "VOUT2: 1510 units of wire where its 11 pins need about 1440 (a 70 detour)",
+   "at": [
+    410.0,
+    315.0,
+    432.0,
+    325.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VOUT1"
+   ],
+   "msg": "port net VOUT1 is drawn by a port terminal wired to one pin and by 2 net label(s) at other pins",
+   "kind": "mixed",
+   "at": [
+    18.0,
+    315.0,
+    40.0,
+    325.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VOUT2"
+   ],
+   "msg": "port VOUT2 terminal is not on the outer contour: a wire at x=520, a wire at x=710, a wire at x=890, a wire at y=320 between it and the right edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    410.0,
+    315.0,
+    432.0,
+    325.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VOUT4"
+   ],
+   "msg": "port VOUT4 terminal is not on the outer contour: a wire at x=200, a wire at x=380, a wire at x=520, a wire at y=320 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    658.0,
+    315.0,
+    680.0,
+    325.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VOUT4"
+   ],
+   "msg": "port net VOUT4 is drawn by a port terminal wired to one pin and by 2 net label(s) at other pins",
+   "kind": "mixed",
+   "at": [
+    658.0,
+    315.0,
+    680.0,
+    325.0
+   ]
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m0",
+    "m10",
+    "m15",
+    "m3"
+   ],
+   "msg": "pairs m0/m3 and m10/m15 share nets but their symmetry axes differ (x=290 vs 800): one differential core should have one axis",
+   "at": [
+    80.0,
+    80.0,
+    1020.0,
+    140.0
+   ]
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m0",
+    "m11",
+    "m13",
+    "m3"
+   ],
+   "msg": "pairs m0/m3 and m11/m13 share nets but their symmetry axes differ (x=290 vs 800): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m0",
+    "m12",
+    "m14",
+    "m3"
+   ],
+   "msg": "pairs m0/m3 and m12/m14 share nets but their symmetry axes differ (x=290 vs 800): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m0",
+    "m3",
+    "m8",
+    "m9"
+   ],
+   "msg": "pairs m0/m3 and m8/m9 share nets but their symmetry axes differ (x=290 vs 800): one differential core should have one axis",
+   "at": [
+    80.0,
+    80.0,
+    890.0,
+    140.0
+   ]
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m1",
+    "m10",
+    "m15",
+    "m2"
+   ],
+   "msg": "pairs m1/m2 and m10/m15 share nets but their symmetry axes differ (x=290 vs 800): one differential core should have one axis",
+   "at": [
+    200.0,
+    80.0,
+    1020.0,
+    140.0
+   ]
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m1",
+    "m12",
+    "m14",
+    "m2"
+   ],
+   "msg": "pairs m1/m2 and m12/m14 share nets but their symmetry axes differ (x=290 vs 800): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m10",
+    "m15",
+    "m4",
+    "m6"
+   ],
+   "msg": "pairs m10/m15 and m4/m6 share nets but their symmetry axes differ (x=800 vs 290): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m10",
+    "m15",
+    "m5",
+    "m7"
+   ],
+   "msg": "pairs m10/m15 and m5/m7 share nets but their symmetry axes differ (x=800 vs 290): one differential core should have one axis"
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m11",
+    "m13",
+    "m5",
+    "m7"
+   ],
+   "msg": "pairs m11/m13 and m5/m7 share nets but their symmetry axes differ (x=800 vs 290): one differential core should have one axis",
+   "at": [
+    80.0,
+    500.0,
+    890.0,
+    560.0
+   ]
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m12",
+    "m14",
+    "m4",
+    "m6"
+   ],
+   "msg": "pairs m12/m14 and m4/m6 share nets but their symmetry axes differ (x=800 vs 290): one differential core should have one axis",
+   "at": [
+    200.0,
+    500.0,
+    1020.0,
+    560.0
+   ]
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m12",
+    "m14",
+    "m5",
+    "m7"
+   ],
+   "msg": "pairs m12/m14 and m5/m7 share nets but their symmetry axes differ (x=800 vs 290): one differential core should have one axis",
+   "at": [
+    80.0,
+    500.0,
+    1020.0,
+    560.0
+   ]
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m5",
+    "m7",
+    "m8",
+    "m9"
+   ],
+   "msg": "pairs m5/m7 and m8/m9 share nets but their symmetry axes differ (x=290 vs 800): one differential core should have one axis"
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "VOUT1"
+   ],
+   "msg": "forward signal net VOUT1 is drawn with 2 name label(s); draw it as a wire",
+   "at": [
+    18.0,
+    315.0,
+    40.0,
+    325.0
+   ]
+  },
+  {
+   "rule": "R6",
+   "severity": "warn",
+   "where": [
+    "VOUT4"
+   ],
+   "msg": "forward signal net VOUT4 is drawn with 2 name label(s); draw it as a wire",
+   "at": [
+    658.0,
+    315.0,
+    680.0,
+    325.0
+   ]
+  }
+ ]
+}

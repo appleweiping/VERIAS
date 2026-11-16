@@ -1,0 +1,215 @@
+{
+ "idx": 3,
+ "tag": "drev3",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 6.284,
+ "sha256": "43a1049865170e2bca5e3166aa628b2bd6c1bcc627aade99cdaf5f13350ea2dd",
+ "metrics": {
+  "n_devices": 14,
+  "errors": 0,
+  "warnings": 2,
+  "crossings": 1,
+  "bends": 13,
+  "wirelength": 4310,
+  "width": 988,
+  "height": 459,
+  "aspect": 2.15,
+  "labels": 0,
+  "bulk_labels": 0,
+  "label_nets": [],
+  "wires": 43,
+  "area_per_device": 32400,
+  "fill": 0.054,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {},
+  "checker": "v4",
+  "routing": {
+   "crossing": 1,
+   "cost": 1.4,
+   "detour": 2,
+   "detour_px": 200.0
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 2,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 6.284
+ },
+ "lvs": "OK: name-bound exact (14 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.4,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_584/direct_loop/steps/003_drev3/ag_584.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_584/direct_loop/steps/003_drev3/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_584/direct_loop/work/ag_584.sch",
+  "sch_sha256": "43a1049865170e2bca5e3166aa628b2bd6c1bcc627aade99cdaf5f13350ea2dd",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 14,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 14,
+   "n_nets": 12,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_584/direct_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (14 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net44",
+    "net46"
+   ],
+   "msg": "net46 crosses net44 at (520,310)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    520.0,
+    310.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT2"
+   ],
+   "kind": "detour",
+   "cost": 0.16,
+   "msg": "VOUT2: 440 units of wire where its 4 pins need about 360 (a 80 detour)",
+   "at": [
+    900.0,
+    115.0,
+    922.0,
+    125.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT1"
+   ],
+   "kind": "detour",
+   "cost": 0.16,
+   "msg": "VOUT1: 440 units of wire where its 4 pins need about 360 (a 80 detour)",
+   "at": [
+    18.0,
+    115.0,
+    40.0,
+    125.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VIN1"
+   ],
+   "msg": "port net VIN1 is drawn by a port terminal wired to one pin and by 1 net label(s) at other pins",
+   "kind": "mixed",
+   "at": [
+    18.0,
+    225.0,
+    40.0,
+    235.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VIN2"
+   ],
+   "msg": "port net VIN2 is drawn by a port terminal wired to one pin and by 1 net label(s) at other pins",
+   "kind": "mixed",
+   "at": [
+    900.0,
+    225.0,
+    922.0,
+    235.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "IB1"
+   ],
+   "msg": "port IB1 terminal is not on the outer contour: a wire at x=140, device M6 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    448.0,
+    445.0,
+    470.0,
+    455.0
+   ]
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m0",
+    "m1"
+   ],
+   "msg": "single device m0 of the core of m0/m1 sits 50 off the pair's axis (R3.2: the tail or common-mode device stands on the centre column, the halves either side of it)",
+   "kind": "off_axis",
+   "at": [
+    380.0,
+    350.0,
+    560.0,
+    410.0
+   ]
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m0",
+    "m1"
+   ],
+   "msg": "single device m1 of the core of m0/m1 sits 50 off the pair's axis (R3.2: the tail or common-mode device stands on the centre column, the halves either side of it)",
+   "kind": "off_axis",
+   "at": [
+    380.0,
+    350.0,
+    560.0,
+    410.0
+   ]
+  }
+ ]
+}

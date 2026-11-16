@@ -1,0 +1,166 @@
+{
+ "cell": "i2n_123",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "cell_c96c6d5b",
+ "issues": [],
+ "labels": [
+  "0",
+  "COMP",
+  "FCLK_1",
+  "FCLK_2",
+  "FCLK_3",
+  "FCLK_4",
+  "VDD",
+  "VREF",
+  "VREG",
+  "net1",
+  "net2",
+  "net3",
+  "net4"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "M1": "M1",
+   "M10": "M10",
+   "M11": "M11",
+   "M12": "M12",
+   "M2": "M2",
+   "M3": "M3",
+   "M4": "M4",
+   "M5": "M5",
+   "M6": "M6",
+   "M7": "M7",
+   "M8": "M8",
+   "M9": "M9"
+  },
+  "net": {
+   "0": "0",
+   "COMP": "COMP",
+   "FCLK_1": "FCLK_1",
+   "FCLK_2": "FCLK_2",
+   "FCLK_3": "FCLK_3",
+   "FCLK_4": "FCLK_4",
+   "VDD": "VDD",
+   "VREF": "VREF",
+   "VREG": "VREG",
+   "net1": "net1",
+   "net2": "net2",
+   "net3": "net3",
+   "net4": "net4"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "M1": {
+   "b": "net2",
+   "d": "net3",
+   "g": "FCLK_2",
+   "s": "net2"
+  },
+  "M10": {
+   "b": "net4",
+   "d": "net2",
+   "g": "VREF",
+   "s": "net4"
+  },
+  "M11": {
+   "b": "net3",
+   "d": "net1",
+   "g": "COMP",
+   "s": "net3"
+  },
+  "M12": {
+   "b": "net3",
+   "d": "VDD",
+   "g": "FCLK_3",
+   "s": "net3"
+  },
+  "M2": {
+   "b": "COMP",
+   "d": "net2",
+   "g": "net1",
+   "s": "COMP"
+  },
+  "M3": {
+   "b": "VDD",
+   "d": "net2",
+   "g": "FCLK_4",
+   "s": "VDD"
+  },
+  "M4": {
+   "b": "VDD",
+   "d": "COMP",
+   "g": "net1",
+   "s": "VDD"
+  },
+  "M5": {
+   "b": "VDD",
+   "d": "COMP",
+   "g": "FCLK_4",
+   "s": "VDD"
+  },
+  "M6": {
+   "b": "VDD",
+   "d": "net1",
+   "g": "COMP",
+   "s": "VDD"
+  },
+  "M7": {
+   "b": "VDD",
+   "d": "net1",
+   "g": "FCLK_3",
+   "s": "VDD"
+  },
+  "M8": {
+   "b": "0",
+   "d": "net4",
+   "g": "FCLK_1",
+   "s": "0"
+  },
+  "M9": {
+   "b": "net4",
+   "d": "net3",
+   "g": "VREG",
+   "s": "net4"
+  }
+ },
+ "ports": [
+  {
+   "dir": "in",
+   "name": "FCLK_2"
+  },
+  {
+   "dir": "out",
+   "name": "COMP"
+  },
+  {
+   "dir": "in",
+   "name": "FCLK_4"
+  },
+  {
+   "dir": null,
+   "name": "VDD"
+  },
+  {
+   "dir": "in",
+   "name": "FCLK_3"
+  },
+  {
+   "dir": "in",
+   "name": "FCLK_1"
+  },
+  {
+   "dir": "in",
+   "name": "VREG"
+  },
+  {
+   "dir": "in",
+   "name": "VREF"
+  }
+ ],
+ "source_sha256": null,
+ "style": "house"
+}

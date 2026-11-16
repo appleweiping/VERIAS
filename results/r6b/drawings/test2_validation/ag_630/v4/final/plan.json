@@ -1,0 +1,254 @@
+{
+ "devices": {
+  "C0": {
+   "col": 11,
+   "row": 2,
+   "orient": "h",
+   "left": "net0111"
+  },
+  "C1": {
+   "col": 11,
+   "row": 4,
+   "orient": "h",
+   "left": "net0112"
+  },
+  "M0": {
+   "col": 1,
+   "row": 0,
+   "gate": "right"
+  },
+  "M1": {
+   "col": 4,
+   "row": 0,
+   "gate": "left"
+  },
+  "M10": {
+   "col": 0,
+   "row": 5,
+   "gate": "right"
+  },
+  "M11": {
+   "col": 1,
+   "row": 4,
+   "gate": "left"
+  },
+  "M12": {
+   "col": 0,
+   "row": 4,
+   "gate": "right"
+  },
+  "M13": {
+   "col": 5,
+   "row": 2,
+   "gate": "right"
+  },
+  "M14": {
+   "col": 3,
+   "row": 2,
+   "gate": "left"
+  },
+  "M15": {
+   "col": 6,
+   "row": 4,
+   "gate": "left"
+  },
+  "M16": {
+   "col": 2,
+   "row": 4,
+   "gate": "right"
+  },
+  "M17": {
+   "col": 2,
+   "row": 5,
+   "gate": "right"
+  },
+  "M18": {
+   "col": 6,
+   "row": 3,
+   "gate": "right"
+  },
+  "M19": {
+   "col": 8,
+   "row": 3,
+   "gate": "left"
+  },
+  "M2": {
+   "col": 1,
+   "row": 1,
+   "gate": "right"
+  },
+  "M20": {
+   "col": 8,
+   "row": 0,
+   "gate": "left"
+  },
+  "M21": {
+   "col": 8,
+   "row": 5,
+   "gate": "left"
+  },
+  "M22": {
+   "col": 9,
+   "row": 3,
+   "gate": "right"
+  },
+  "M23": {
+   "col": 10,
+   "row": 0,
+   "gate": "left"
+  },
+  "M24": {
+   "col": 10,
+   "row": 5,
+   "gate": "left"
+  },
+  "M25": {
+   "col": 10,
+   "row": 3,
+   "gate": "left"
+  },
+  "M26": {
+   "col": 12,
+   "row": 0,
+   "gate": "left"
+  },
+  "M27": {
+   "col": 12,
+   "row": 5,
+   "gate": "left"
+  },
+  "M3": {
+   "col": 4,
+   "row": 1,
+   "gate": "left"
+  },
+  "M4": {
+   "col": 2,
+   "row": 0,
+   "gate": "right"
+  },
+  "M5": {
+   "col": 6,
+   "row": 0,
+   "gate": "left"
+  },
+  "M6": {
+   "col": 2,
+   "row": 1,
+   "gate": "right"
+  },
+  "M7": {
+   "col": 6,
+   "row": 1,
+   "gate": "left"
+  },
+  "M8": {
+   "col": 6,
+   "row": 5,
+   "gate": "left"
+  },
+  "M9": {
+   "col": 1,
+   "row": 5,
+   "gate": "left"
+  },
+  "R0": {
+   "col": 2,
+   "row": 3,
+   "orient": "v",
+   "up": "net099"
+  }
+ },
+ "labels": [
+  "IB1"
+ ],
+ "ports": {
+  "VIN1": "auto",
+  "VIN2": "auto",
+  "VOUT1": "right",
+  "IB1": "left"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VIN2": "in",
+  "VOUT1": "out",
+  "IB1": "in"
+ },
+ "groups": [
+  {
+   "name": "IB1 bias mirror",
+   "devices": [
+    "M12",
+    "M10",
+    "M0",
+    "M2",
+    "M11",
+    "M9"
+   ]
+  },
+  {
+   "name": "folded cascode core",
+   "devices": [
+    "M1",
+    "M3",
+    "M14",
+    "M13",
+    "M4",
+    "M6",
+    "R0",
+    "M16",
+    "M17",
+    "M5",
+    "M7",
+    "M15",
+    "M8",
+    "M18",
+    "M22"
+   ]
+  },
+  {
+   "name": "class-AB bias legs",
+   "devices": [
+    "M20",
+    "M19",
+    "M21",
+    "M23",
+    "M25",
+    "M24"
+   ]
+  },
+  {
+   "name": "output stage",
+   "devices": [
+    "M26",
+    "M27",
+    "C0",
+    "C1"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M14",
+   "M13"
+  ],
+  [
+   "M4",
+   "M5"
+  ],
+  [
+   "M6",
+   "M7"
+  ],
+  [
+   "M16",
+   "M15"
+  ],
+  [
+   "M17",
+   "M8"
+  ]
+ ],
+ "spacing": "wide",
+ "notes": "Same structure as v4: the IB1 bias stacks at the left, the folded-cascode core symmetric about the M1/M3 cascoded tail, the class-AB bias legs to its right, and the push-pull output with its Miller caps at the right edge. Column 7 is now empty, and the class-AB leg (M20/M19/M21) and everything to its right move one column right. M21 is then no longer next to M15/M8, so IB1 at M21 becomes its own labelled piece (gate facing left into the free column 7). This removes the IB1 loop under the drawing and gives the net0111/net0112 rows more room past M19."
+}

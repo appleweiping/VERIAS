@@ -1,0 +1,79 @@
+{
+ "devices": {
+  "M0": {
+   "col": 1,
+   "row": 0,
+   "gate": "left"
+  },
+  "M1": {
+   "col": 0,
+   "row": 0,
+   "gate": "right"
+  },
+  "M3": {
+   "col": 1,
+   "row": 1,
+   "gate": "left"
+  },
+  "M5": {
+   "col": 0,
+   "row": 1,
+   "gate": "right"
+  },
+  "Q0": {
+   "col": 0,
+   "row": 2,
+   "gate": "right"
+  },
+  "Q1": {
+   "col": 1,
+   "row": 2,
+   "gate": "left"
+  }
+ },
+ "labels": [],
+ "ports": {},
+ "port_dirs": {
+  "VDD": "inout",
+  "VSS": "inout"
+ },
+ "groups": [
+  {
+   "name": "pmos_mirror",
+   "devices": [
+    "M1",
+    "M0"
+   ]
+  },
+  {
+   "name": "nmos_mirror",
+   "devices": [
+    "M5",
+    "M3"
+   ]
+  },
+  {
+   "name": "pnp_diodes",
+   "devices": [
+    "Q0",
+    "Q1"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M1",
+   "M0"
+  ],
+  [
+   "M5",
+   "M3"
+  ],
+  [
+   "Q0",
+   "Q1"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "There are two vertical current branches. The left column is M1/M5/Q0 and the right column is M0/M3/Q1, with the PMOS on top, the NMOS in the middle and the PNP diodes on the bottom row. Both mirrors have their gates facing inward, so each gate bar is a short horizontal wire on the axis. The diode straps are M0 on the right (net45) and M5 on the left (net43). The cross-feed between the branches runs along these gate bars. Supply and ground are drawn as local rail glyphs."
+}

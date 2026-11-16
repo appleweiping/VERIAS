@@ -1,0 +1,177 @@
+{
+ "devices": {
+  "M1": {
+   "col": 0,
+   "row": 1,
+   "gate": "left",
+   "up": "vdd!"
+  },
+  "M10": {
+   "col": 4,
+   "row": 2,
+   "gate": "left",
+   "up": "net1"
+  },
+  "M11": {
+   "col": 2,
+   "row": 2,
+   "gate": "right",
+   "up": "net2"
+  },
+  "M12": {
+   "col": 2,
+   "row": 1,
+   "gate": "right",
+   "up": "vout_p"
+  },
+  "M13": {
+   "col": 4,
+   "row": 1,
+   "gate": "left",
+   "up": "vout_m"
+  },
+  "M2": {
+   "col": 0,
+   "row": 0,
+   "gate": "left",
+   "up": "vdd!"
+  },
+  "M3": {
+   "col": 2,
+   "row": 0,
+   "gate": "right",
+   "up": "vdd!"
+  },
+  "M4": {
+   "col": 4,
+   "row": 0,
+   "gate": "left",
+   "up": "vdd!"
+  },
+  "M5": {
+   "col": 6,
+   "row": 0,
+   "gate": "right",
+   "up": "vdd!"
+  },
+  "M6": {
+   "col": 6,
+   "row": 1,
+   "gate": "right",
+   "up": "vdd!"
+  },
+  "M7": {
+   "col": 3,
+   "row": 3,
+   "gate": "left",
+   "up": "net4"
+  },
+  "M8": {
+   "col": 1,
+   "row": 2,
+   "gate": "left",
+   "up": "net2"
+  },
+  "M9": {
+   "col": 5,
+   "row": 2,
+   "gate": "right",
+   "up": "net1"
+  }
+ },
+ "labels": [
+  "latch1",
+  "latch2",
+  "latch3"
+ ],
+ "ports": {
+  "vinn": "left",
+  "vinp": "right",
+  "vout_p": "left",
+  "vout_m": "right",
+  "vrefp": "auto",
+  "vrefn": "auto",
+  "latch1": "right",
+  "latch2": "left",
+  "latch3": "left"
+ },
+ "port_dirs": {
+  "vinn": "in",
+  "vinp": "in",
+  "vrefp": "in",
+  "vrefn": "in",
+  "latch1": "in",
+  "latch2": "in",
+  "latch3": "in",
+  "vout_p": "out",
+  "vout_m": "out"
+ },
+ "groups": [
+  {
+   "name": "tail",
+   "devices": [
+    "M7"
+   ]
+  },
+  {
+   "name": "input_quad",
+   "devices": [
+    "M8",
+    "M11",
+    "M10",
+    "M9"
+   ]
+  },
+  {
+   "name": "nmos_latch",
+   "devices": [
+    "M12",
+    "M13"
+   ]
+  },
+  {
+   "name": "pmos_latch",
+   "devices": [
+    "M3",
+    "M4"
+   ]
+  },
+  {
+   "name": "precharge",
+   "devices": [
+    "M2",
+    "M5",
+    "M1",
+    "M6"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M8",
+   "M9"
+  ],
+  [
+   "M11",
+   "M10"
+  ],
+  [
+   "M12",
+   "M13"
+  ],
+  [
+   "M3",
+   "M4"
+  ],
+  [
+   "M2",
+   "M5"
+  ],
+  [
+   "M1",
+   "M6"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "This is a StrongARM stack on one vertical axis (column 3). From bottom to top: the clocked tail M7 on the axis, the input row, the cross-coupled NMOS pair M12/M13, and the cross-coupled PMOS pair M3/M4 in the same two columns (2 and 4). The two latch pairs form gate X's that cross in the empty axis column. The net2 half is on the left: vinn enters M8 (column 1, gate facing out to the left), M11 (vrefp) stands under M12, and vout_p leaves to the left. The net1 half mirrors it on the right: vinp enters M9, M10 (vrefn) stands under M13, and vout_m leaves to the right. The reference gates face inward across the empty axis slot above the tail. The precharge PMOS stand outboard in columns 0 and 6 with their gates facing out: M2 and M5 at output height, and M1 and M6 at the height of the M12/M13 row, beside net2 and net1. The clocks latch1, latch2 and latch3 are drawn as labels."
+}

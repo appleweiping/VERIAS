@@ -1,0 +1,19 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6b_test3/ag_658/v4/work/ag_658.sch
+.subckt ag_658 VDD VSS VIN1 VIN2 VOUT1 VOUT2 VB1 IB1
+*.PININFO VDD:B VSS:B VIN1:I VIN2:I VOUT1:O VOUT2:O VB1:I IB1:I
+R2 VDD VOUT1 resistor
+R1 VDD VOUT2 resistor
+Q3 VOUT1 VIN2 net6 0 npn
+Q4 VOUT2 VB1 net7 0 npn
+Q1 VOUT1 VB1 net4 0 npn
+Q2 VOUT2 VIN2 net5 0 npn
+R6 net6 net2 resistor
+R5 net7 net2 resistor
+R3 net4 net1 resistor
+R4 net5 net1 resistor
+Q5 net2 VIN1 net3 0 npn
+Q6 net1 VSS net8 0 npn
+R7 net3 IB1 resistor
+R8 IB1 net8 resistor
+.ends
+.end

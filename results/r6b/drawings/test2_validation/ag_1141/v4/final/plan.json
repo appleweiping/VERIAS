@@ -1,0 +1,133 @@
+{
+ "devices": {
+  "C0": {
+   "col": 1,
+   "row": 2,
+   "orient": "h",
+   "left": "net3"
+  },
+  "C1": {
+   "col": 3,
+   "row": 2,
+   "orient": "h",
+   "left": "net4"
+  },
+  "L0": {
+   "col": 0,
+   "row": 0,
+   "orient": "v",
+   "up": "VDD"
+  },
+  "L1": {
+   "col": 4,
+   "row": 0,
+   "orient": "v",
+   "up": "VDD"
+  },
+  "L2": {
+   "col": 1,
+   "row": 1,
+   "orient": "h",
+   "left": "net11"
+  },
+  "L3": {
+   "col": 3,
+   "row": 1,
+   "orient": "h",
+   "left": "net5"
+  },
+  "L4": {
+   "col": 0,
+   "row": 3,
+   "orient": "v",
+   "up": "net3"
+  },
+  "L5": {
+   "col": 4,
+   "row": 3,
+   "orient": "v",
+   "up": "net6"
+  },
+  "Q0": {
+   "col": 0,
+   "row": 1,
+   "gate": "right"
+  },
+  "Q1": {
+   "col": 4,
+   "row": 1,
+   "gate": "left"
+  },
+  "R0": {
+   "col": 2,
+   "row": 0,
+   "orient": "v",
+   "up": "VDD"
+  },
+  "R1": {
+   "col": 2,
+   "row": 2,
+   "orient": "v",
+   "up": "VDD"
+  }
+ },
+ "labels": [],
+ "ports": {},
+ "port_dirs": {
+  "VDD": "inout",
+  "VSS": "inout"
+ },
+ "groups": [
+  {
+   "name": "left half",
+   "devices": [
+    "L0",
+    "Q0",
+    "L4",
+    "L2",
+    "C0"
+   ]
+  },
+  {
+   "name": "right half",
+   "devices": [
+    "L1",
+    "Q1",
+    "L5",
+    "L3",
+    "C1"
+   ]
+  },
+  {
+   "name": "centre bias",
+   "devices": [
+    "R0",
+    "R1"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "Q0",
+   "Q1"
+  ],
+  [
+   "L0",
+   "L1"
+  ],
+  [
+   "L4",
+   "L5"
+  ],
+  [
+   "L2",
+   "L3"
+  ],
+  [
+   "C0",
+   "C1"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "The drawing is mirror-symmetric about centre column 2. Each oscillator branch stands vertically in an outer column: the collector inductor on top, the NPN in the middle and the emitter inductor down to VSS. The bases face inward. The base inductors L2 and L3 lie horizontally on the transistor row and meet at net5, which is fed from above by R0 on the axis. The coupling capacitors C0 and C1 lie horizontally on the emitter row and meet at net4, which is fed by R1 on the axis."
+}

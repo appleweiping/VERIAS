@@ -1,0 +1,21 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6b_test3/i2n_104/v4/work/i2n_104.sch
+.subckt i2n_104 VOUT_p V4 VOUT_m VCMFB V1 V2 VIN_p VIN_n V3 VDD
+*.PININFO VOUT_p:O V4:I VOUT_m:O VCMFB:I V1:I V2:I VIN_p:I VIN_n:I V3:I VDD:B
+M14 net4 V3 VDD VDD pmos
+M13 net16 V3 VDD VDD pmos
+X2 net16 net4 net2 net3 OPAMP_FD
+M12 VOUT_m net2 net4 net4 pmos
+M9 net4 VIN_p net5 net5 nmos
+M10 net16 VIN_n net5 net5 nmos
+M11 VOUT_p net3 net16 net16 pmos
+M2 VOUT_m V4 net10 net10 nmos
+M8 net5 V2 net6 net6 nmos
+M1 VOUT_p V4 net9 net9 nmos
+M6 net10 net1 net8 net8 nmos
+M5 net9 net7 net11 net11 nmos
+X1 net11 net8 net1 net7 OPAMP_FD
+M3 net8 VCMFB 0 0 nmos
+M7 net6 V1 0 0 nmos
+M4 net11 VCMFB 0 0 nmos
+.ends
+.end

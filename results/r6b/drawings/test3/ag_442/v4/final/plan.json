@@ -1,0 +1,105 @@
+{
+ "devices": {
+  "M3": {
+   "col": 1,
+   "row": 1,
+   "gate": "left"
+  },
+  "M4": {
+   "col": 1,
+   "row": 0,
+   "gate": "left",
+   "up": "VDD"
+  },
+  "M5": {
+   "col": 0,
+   "row": 0,
+   "gate": "right",
+   "up": "VDD"
+  },
+  "M6": {
+   "col": 0,
+   "row": 1,
+   "gate": "right"
+  },
+  "M7": {
+   "col": 2,
+   "row": 0,
+   "gate": "left",
+   "up": "VDD"
+  },
+  "Q0": {
+   "col": 0,
+   "row": 3,
+   "gate": "right"
+  },
+  "Q1": {
+   "col": 1,
+   "row": 3,
+   "gate": "left"
+  },
+  "Q2": {
+   "col": 2,
+   "row": 3,
+   "gate": "left"
+  },
+  "R0": {
+   "col": 1,
+   "row": 2,
+   "orient": "v",
+   "up": "net10"
+  },
+  "R1": {
+   "col": 2,
+   "row": 2,
+   "orient": "v",
+   "up": "VOUT1"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VOUT1": "right"
+ },
+ "port_dirs": {
+  "VOUT1": "out"
+ },
+ "groups": [
+  {
+   "name": "pmos_mirror",
+   "devices": [
+    "M5",
+    "M4",
+    "M7"
+   ]
+  },
+  {
+   "name": "core",
+   "devices": [
+    "M6",
+    "M3",
+    "R0",
+    "Q0",
+    "Q1"
+   ]
+  },
+  {
+   "name": "output_branch",
+   "devices": [
+    "R1",
+    "Q2"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M6",
+   "M3"
+  ],
+  [
+   "Q0",
+   "Q1"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "The branch columns swap so that diode M4 sits between its two mirrored devices. Col 0 is M5-M6-Q0, col 1 is M4-M3-R0-Q1 and col 2 is the output branch M7-R1-Q2. M4's gate (left) and M5's gate (right) face each other on one short net8 bar. M7's gate faces left and takes net8 from M4's drain node on a short wire between cols 1 and 2, so nothing crosses a drain line. The M6/M3 gates still face each other on the net2 bar. The resistors are on row 2 and the BJTs form the bottom baseline. VOUT1 leaves at the right edge from the M7/R1 node."
+}

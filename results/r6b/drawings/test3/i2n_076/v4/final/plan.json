@@ -1,0 +1,104 @@
+{
+ "devices": {
+  "C1": {
+   "col": 5,
+   "row": 2,
+   "orient": "v",
+   "up": "net17"
+  },
+  "C2": {
+   "col": 3,
+   "row": 1,
+   "orient": "h",
+   "left": "net14"
+  },
+  "M1": {
+   "col": 4,
+   "row": 0,
+   "gate": "left"
+  },
+  "M2": {
+   "col": 2,
+   "row": 0,
+   "gate": "left"
+  },
+  "M3": {
+   "col": 0,
+   "row": 0,
+   "gate": "right"
+  },
+  "M4": {
+   "col": 0,
+   "row": 2,
+   "gate": "left",
+   "up": "net9"
+  },
+  "M5": {
+   "col": 4,
+   "row": 3,
+   "gate": "left",
+   "up": "net17"
+  },
+  "M6": {
+   "col": 1,
+   "row": 3,
+   "gate": "right",
+   "up": "net8"
+  },
+  "M7": {
+   "col": 2,
+   "row": 2,
+   "gate": "right",
+   "up": "net14"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "vinn": "left",
+  "vinp": "auto",
+  "vbias": "auto"
+ },
+ "port_dirs": {
+  "vinn": "in",
+  "vinp": "in",
+  "vbias": "in"
+ },
+ "groups": [
+  {
+   "name": "first_stage",
+   "devices": [
+    "M3",
+    "M2",
+    "M4",
+    "M7",
+    "M6"
+   ]
+  },
+  {
+   "name": "second_stage",
+   "devices": [
+    "M1",
+    "M5"
+   ]
+  },
+  {
+   "name": "compensation_load",
+   "devices": [
+    "C2",
+    "C1"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M3",
+   "M2"
+  ],
+  [
+   "M4",
+   "M7"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "Classic two-stage OTA layout. The first stage sits on the left and is symmetric about column 1: the mirror loads M3 and M2 are on the top row with gates facing inward on one gate bar, the input pair M4 and M7 have gates facing outward, and the tail M6 is on the axis in the bottom row. The second stage M1 over M5 is in column 4, with M5 on the common ground row next to the tail so the vbias gate bar runs along the bottom. The Miller capacitor C2 lies horizontally above the input row, from net14 to net17. The load capacitor C1 stands vertically at the right from net17 to ground. vinn enters at the left. vinp is set to auto because a straight run to the right edge would cross the net17 column."
+}

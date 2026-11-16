@@ -1,0 +1,147 @@
+{
+ "idx": 0,
+ "tag": "plan",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 2.997,
+ "sha256": "3abf305c5a5916e1487664518814bd958d370a4cabc999f8ca7421919f06a077",
+ "metrics": {
+  "n_devices": 12,
+  "errors": 0,
+  "warnings": 0,
+  "crossings": 2,
+  "bends": 10,
+  "wirelength": 2630,
+  "width": 600,
+  "height": 548,
+  "aspect": 1.09,
+  "labels": 0,
+  "bulk_labels": 0,
+  "label_nets": [],
+  "wires": 39,
+  "area_per_device": 27393,
+  "fill": 0.0883,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {},
+  "checker": "v4",
+  "routing": {
+   "crossing": 2,
+   "cost": 2.36,
+   "detour": 1,
+   "detour_px": 180.0
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 2.997
+ },
+ "lvs": "OK: name-bound exact (12 devices, 0 parameters), Netgen SKIPPED_BLACKBOX vs black boxes ['opamp_se']",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "label_merged": [],
+  "label_pieces": {},
+  "port_side_mismatch": [],
+  "bulk_labels": [],
+  "ports_not_drawn_as_terminal": [],
+  "port_not_at_edge": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "clock_rollbacks": [],
+  "honoured": true,
+  "honoured_wires_ok": true,
+  "engine_labels": []
+ },
+ "seconds": 0.56,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/i2n_017/v4/steps/000_plan/i2n_017.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test3/i2n_017/v4/steps/000_plan/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/i2n_017/v4/work/i2n_017.sch",
+  "sch_sha256": "3abf305c5a5916e1487664518814bd958d370a4cabc999f8ca7421919f06a077",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 12,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 11,
+   "n_nets": 9,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "SKIPPED_BLACKBOX",
+   "reference": "black boxes ['opamp_se']",
+   "report": null
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (12 devices, 0 parameters), Netgen SKIPPED_BLACKBOX vs black boxes ['opamp_se']",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net1",
+    "net7"
+   ],
+   "msg": "net1 crosses net7 at (580,170)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    580.0,
+    170.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net3",
+    "net6"
+   ],
+   "msg": "net3 crosses net6 at (260,290)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    260.0,
+    290.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net6"
+   ],
+   "kind": "detour",
+   "cost": 0.24,
+   "msg": "net6: 450 units of wire where its 3 pins need about 330 (a 120 detour)"
+  }
+ ]
+}

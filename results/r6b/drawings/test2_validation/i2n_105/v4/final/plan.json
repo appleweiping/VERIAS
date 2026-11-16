@@ -1,0 +1,158 @@
+{
+ "devices": {
+  "M1": {
+   "col": 6,
+   "row": 2,
+   "gate": "left",
+   "up": "net4"
+  },
+  "M10": {
+   "col": 6,
+   "row": 3,
+   "gate": "left",
+   "up": "VOUT_p"
+  },
+  "M11": {
+   "col": 0,
+   "row": 3,
+   "gate": "right",
+   "up": "VOUT_n"
+  },
+  "M2": {
+   "col": 0,
+   "row": 2,
+   "gate": "right",
+   "up": "net3"
+  },
+  "M3": {
+   "col": 6,
+   "row": 0,
+   "gate": "right",
+   "up": "VDD"
+  },
+  "M4": {
+   "col": 0,
+   "row": 0,
+   "gate": "left",
+   "up": "VDD"
+  },
+  "M5": {
+   "col": 2,
+   "row": 1,
+   "gate": "left",
+   "up": "net5"
+  },
+  "M6": {
+   "col": 4,
+   "row": 1,
+   "gate": "right",
+   "up": "net5"
+  },
+  "M7": {
+   "col": 3,
+   "row": 0,
+   "gate": "left",
+   "up": "VDD"
+  },
+  "M8": {
+   "col": 6,
+   "row": 5,
+   "gate": "left",
+   "up": "net2"
+  },
+  "M9": {
+   "col": 0,
+   "row": 5,
+   "gate": "right",
+   "up": "net1"
+  },
+  "X1": {
+   "col": 3,
+   "row": 4
+  },
+  "X2": {
+   "col": 3,
+   "row": 2
+  }
+ },
+ "labels": [
+  "V2"
+ ],
+ "ports": {
+  "VIN_p": "left",
+  "VIN_n": "right",
+  "VOUT_n": "left",
+  "VOUT_p": "right",
+  "V1": "auto",
+  "V2": "left",
+  "VCMFB": "auto"
+ },
+ "port_dirs": {
+  "VIN_p": "in",
+  "VIN_n": "in",
+  "VOUT_n": "out",
+  "VOUT_p": "out",
+  "V1": "in",
+  "V2": "in",
+  "VCMFB": "in"
+ },
+ "groups": [
+  {
+   "name": "input pair + tail",
+   "devices": [
+    "M7",
+    "M5",
+    "M6"
+   ]
+  },
+  {
+   "name": "PMOS cascode load",
+   "devices": [
+    "M4",
+    "M3",
+    "M2",
+    "M1"
+   ]
+  },
+  {
+   "name": "NMOS folding cascode",
+   "devices": [
+    "M11",
+    "M10",
+    "M9",
+    "M8"
+   ]
+  },
+  {
+   "name": "boosters",
+   "devices": [
+    "X2",
+    "X1"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M5",
+   "M6"
+  ],
+  [
+   "M4",
+   "M3"
+  ],
+  [
+   "M2",
+   "M1"
+  ],
+  [
+   "M11",
+   "M10"
+  ],
+  [
+   "M9",
+   "M8"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "The circuit is symmetric about centre column 3. The tail M7 is on the axis in the top row, with the input pair M5/M6 below it in columns 2/4. Their gates face outward, so VIN_p enters from the left and VIN_n from the right. The two output branches are the outer columns 0 and 6, each a vertical stack: current source on the VDD row, PMOS cascode, NMOS cascode, then the NMOS sink on the common ground row. The pair's drains fold across empty channel columns 1 and 5 to net1/net2. Booster X2 sits on the axis between the PMOS cascode rows and X1 between the NMOS cascode rows, and the cascode gates face inward toward them. M4/M3 gates face outward, so V2 is drawn as a label because M7 blocks a straight gate bar on the top row. VCMFB joins M9/M8 on one bar along the bottom row. Each output leaves at the outer edge of its own half."
+}

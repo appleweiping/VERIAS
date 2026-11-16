@@ -1,0 +1,182 @@
+{
+ "devices": {
+  "C0": {
+   "col": 3,
+   "row": 1,
+   "orient": "h",
+   "left": "net9"
+  },
+  "C1": {
+   "col": 5,
+   "row": 1,
+   "orient": "h",
+   "left": "VCONT1"
+  },
+  "C2": {
+   "col": 4,
+   "row": 1,
+   "orient": "v",
+   "up": "VCONT1"
+  },
+  "L0": {
+   "col": 2,
+   "row": 1,
+   "orient": "v",
+   "up": "net9"
+  },
+  "L1": {
+   "col": 2,
+   "row": 2,
+   "orient": "v",
+   "up": "net8"
+  },
+  "L2": {
+   "col": 6,
+   "row": 1,
+   "orient": "v",
+   "up": "net23"
+  },
+  "L3": {
+   "col": 6,
+   "row": 2,
+   "orient": "v",
+   "up": "net27"
+  },
+  "L4": {
+   "col": 1,
+   "row": 3,
+   "orient": "v",
+   "up": "net29"
+  },
+  "L5": {
+   "col": 7,
+   "row": 3,
+   "orient": "v",
+   "up": "net28"
+  },
+  "M0": {
+   "col": 2,
+   "row": 0,
+   "gate": "right"
+  },
+  "M1": {
+   "col": 6,
+   "row": 0,
+   "gate": "left"
+  },
+  "M2": {
+   "col": 3,
+   "row": 2,
+   "gate": "right",
+   "up": "net8"
+  },
+  "M3": {
+   "col": 5,
+   "row": 2,
+   "gate": "left",
+   "up": "net27"
+  },
+  "M4": {
+   "col": 4,
+   "row": 3,
+   "gate": "left",
+   "up": "net26"
+  },
+  "M5": {
+   "col": 1,
+   "row": 0,
+   "gate": "right"
+  },
+  "M6": {
+   "col": 7,
+   "row": 0,
+   "gate": "left"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VB1": "auto",
+  "VCONT1": "auto",
+  "VCONT2": "auto"
+ },
+ "port_dirs": {
+  "VB1": "in",
+  "VCONT1": "in",
+  "VCONT2": "in"
+ },
+ "groups": [
+  {
+   "name": "core",
+   "devices": [
+    "M0",
+    "M1"
+   ]
+  },
+  {
+   "name": "tank",
+   "devices": [
+    "L0",
+    "L1",
+    "L2",
+    "L3",
+    "C0",
+    "C1",
+    "C2"
+   ]
+  },
+  {
+   "name": "band switches",
+   "devices": [
+    "M2",
+    "M3"
+   ]
+  },
+  {
+   "name": "tail",
+   "devices": [
+    "M4"
+   ]
+  },
+  {
+   "name": "buffers",
+   "devices": [
+    "M5",
+    "L4",
+    "M6",
+    "L5"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M0",
+   "M1"
+  ],
+  [
+   "L0",
+   "L2"
+  ],
+  [
+   "L1",
+   "L3"
+  ],
+  [
+   "M2",
+   "M3"
+  ],
+  [
+   "C0",
+   "C1"
+  ],
+  [
+   "M5",
+   "M6"
+  ],
+  [
+   "L4",
+   "L5"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "The PMOS cross-coupled pair is on the top row with its gates crossing in an X over the axis (column 4). Each half's split inductor runs down its own column to the centre tap net26. The switches M2/M3 sit inside the inductor columns, gates facing inward on one VCONT2 bar. C0/C1 lie horizontally toward the axis, where VCONT1 meets C2 to VSS. The tail M4 is on the axis at the bottom. The output buffers M5/L4 and M6/L5 stand outboard on each side, each beside the tank node it reads, with their loads on the common ground row."
+}

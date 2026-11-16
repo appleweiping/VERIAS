@@ -1,0 +1,66 @@
+{
+ "cell": "ag_578",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "cell_c96c6d5b",
+ "issues": [],
+ "labels": [
+  "VDD",
+  "VIN1",
+  "VSS"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "C0": "C0",
+   "L0": "L0",
+   "M0": "M0",
+   "R0": "R0"
+  },
+  "net": {
+   "VDD": "VDD",
+   "VIN1": "VIN1",
+   "VSS": "VSS",
+   "net4": "net4",
+   "net6": "net6"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "C0": {
+   "n": "net6",
+   "p": "net4"
+  },
+  "L0": {
+   "n": "net4",
+   "p": "VDD"
+  },
+  "M0": {
+   "b": "VSS",
+   "d": "net4",
+   "g": "VIN1",
+   "s": "VSS"
+  },
+  "R0": {
+   "n": "VSS",
+   "p": "net6"
+  }
+ },
+ "ports": [
+  {
+   "dir": null,
+   "name": "VDD"
+  },
+  {
+   "dir": null,
+   "name": "VSS"
+  },
+  {
+   "dir": null,
+   "name": "VIN1"
+  }
+ ],
+ "source_sha256": null,
+ "style": "house"
+}

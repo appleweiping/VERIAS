@@ -1,0 +1,106 @@
+{
+ "idx": 0,
+ "tag": "direct",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 1.63,
+ "sha256": "ac62a93c35702cf434a8a17364eb7e2500c55e5020847f365e29f20fc4d04a1a",
+ "metrics": {
+  "n_devices": 13,
+  "errors": 0,
+  "warnings": 0,
+  "crossings": 0,
+  "bends": 10,
+  "wirelength": 2190,
+  "width": 790,
+  "height": 426,
+  "aspect": 1.85,
+  "labels": 2,
+  "bulk_labels": 0,
+  "label_nets": [
+   "IB1"
+  ],
+  "wires": 47,
+  "area_per_device": 25901,
+  "fill": 0.088,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {},
+  "checker": "v4",
+  "routing": {
+   "detour_px": 200.0,
+   "cost": 0.4
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 1.63
+ },
+ "lvs": "OK: name-bound exact (13 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.67,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_636/direct_loop/steps/000_direct/ag_636.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_636/direct_loop/steps/000_direct/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_636/direct_loop/work/ag_636.sch",
+  "sch_sha256": "ac62a93c35702cf434a8a17364eb7e2500c55e5020847f365e29f20fc4d04a1a",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 13,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 13,
+   "n_nets": 14,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_636/direct_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (13 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "IB1"
+   ],
+   "msg": "port net IB1 is drawn by a port terminal wired to one pin and by 2 net label(s) at other pins",
+   "kind": "mixed",
+   "at": [
+    8.0,
+    265.0,
+    30.0,
+    275.0
+   ]
+  }
+ ]
+}

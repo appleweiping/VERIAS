@@ -1,0 +1,149 @@
+{
+ "devices": {
+  "M1": {
+   "col": 2,
+   "row": 2,
+   "symbol": "switch",
+   "orient": "h",
+   "left": "net2"
+  },
+  "M10": {
+   "col": 1,
+   "row": 3,
+   "gate": "left",
+   "up": "net2"
+  },
+  "M11": {
+   "col": 3,
+   "row": 1,
+   "gate": "left",
+   "up": "net1"
+  },
+  "M12": {
+   "col": 4,
+   "row": 2,
+   "gate": "right",
+   "up": "VDD"
+  },
+  "M2": {
+   "col": 1,
+   "row": 1,
+   "gate": "right",
+   "up": "COMP"
+  },
+  "M3": {
+   "col": 0,
+   "row": 2,
+   "gate": "left",
+   "up": "VDD"
+  },
+  "M4": {
+   "col": 1,
+   "row": 0,
+   "gate": "right",
+   "up": "VDD"
+  },
+  "M5": {
+   "col": 0,
+   "row": 0,
+   "gate": "left",
+   "up": "VDD"
+  },
+  "M6": {
+   "col": 3,
+   "row": 0,
+   "gate": "left",
+   "up": "VDD"
+  },
+  "M7": {
+   "col": 4,
+   "row": 0,
+   "gate": "right",
+   "up": "VDD"
+  },
+  "M8": {
+   "col": 2,
+   "row": 4,
+   "gate": "left",
+   "up": "net4"
+  },
+  "M9": {
+   "col": 3,
+   "row": 3,
+   "gate": "right",
+   "up": "net3"
+  }
+ },
+ "labels": [
+  "FCLK_3",
+  "FCLK_4"
+ ],
+ "ports": {
+  "VREF": "left",
+  "VREG": "right",
+  "FCLK_1": "left",
+  "FCLK_2": "auto",
+  "FCLK_3": "right",
+  "FCLK_4": "left",
+  "COMP": "left"
+ },
+ "port_dirs": {
+  "VREF": "in",
+  "VREG": "in",
+  "FCLK_1": "in",
+  "FCLK_2": "in",
+  "FCLK_3": "in",
+  "FCLK_4": "in",
+  "COMP": "out"
+ },
+ "groups": [
+  {
+   "name": "input pair + tail",
+   "devices": [
+    "M10",
+    "M9",
+    "M8"
+   ]
+  },
+  {
+   "name": "latch",
+   "devices": [
+    "M4",
+    "M6",
+    "M2",
+    "M11"
+   ]
+  },
+  {
+   "name": "precharge",
+   "devices": [
+    "M5",
+    "M7",
+    "M3",
+    "M12"
+   ]
+  },
+  {
+   "name": "equaliser",
+   "devices": [
+    "M1"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M10",
+   "M9"
+  ],
+  [
+   "M4",
+   "M6"
+  ],
+  [
+   "M5",
+   "M7"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "StrongARM-style stack on one vertical axis (col 2). Left half (COMP and net2): M4 over M2 over M10. Right half (net1 and net3): M6 over M11 over M9. The clocked tail M8 is at the bottom on the axis. The equaliser M1 lies horizontally on the axis at the net2/net3 height. The latch gates face inward and cross as the X. The input gates face outward, so VREF enters from the left and VREG from the right. The precharge devices are outboard at the height of the nodes they reset, gates facing outward: M5/M3 on the left (FCLK_4 labels), M7/M12 on the right (FCLK_3 labels). COMP leaves at the left edge from its own half."
+}

@@ -1,0 +1,18 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6b_test3/i2n_038/v4/work/i2n_038.sch
+.subckt i2n_038 latch2 vdd! vout_p vout_m latch1 latch3 vinn vinp vrefn vrefp
+*.PININFO latch2:I vdd!:B vout_p:O vout_m:O latch1:I latch3:I vinn:I vinp:I vrefn:I vrefp:I
+M2 vout_p latch2 vdd! vdd! pmos
+M3 vout_p vout_m vdd! vdd! pmos
+M4 vout_m vout_p vdd! vdd! pmos
+M5 vout_m latch1 vdd! vdd! pmos
+M1 net2 latch2 vdd! vdd! pmos
+M12 vout_p vout_m net2 net2 nmos
+M13 vout_m vout_p net1 net1 nmos
+M6 net1 latch1 vdd! vdd! pmos
+M8 net2 vinn net4 net4 nmos
+M11 net2 vrefp net4 net4 nmos
+M10 net1 vrefn net4 net4 nmos
+M9 net1 vinp net4 net4 nmos
+M7 net4 latch3 0 0 nmos
+.ends
+.end

@@ -1,0 +1,239 @@
+{
+ "idx": 1,
+ "tag": "drev1",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 0.575,
+ "sha256": "0f1dec9dd873755fa62ea8573bd35282f7e2f1658567f32298119675a5524ed0",
+ "metrics": {
+  "n_devices": 12,
+  "errors": 0,
+  "warnings": 0,
+  "crossings": 0,
+  "bends": 4,
+  "wirelength": 1530,
+  "width": 700,
+  "height": 546,
+  "aspect": 1.28,
+  "labels": 0,
+  "bulk_labels": 0,
+  "label_nets": [],
+  "wires": 38,
+  "area_per_device": 31865,
+  "fill": 0.0753,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {},
+  "checker": "v4",
+  "routing": {
+   "detour_px": 80.0,
+   "cost": 0.16
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 0.575
+ },
+ "lvs": "OK: name-bound exact (12 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.42,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_977/direct_loop/steps/001_drev1/ag_977.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_977/direct_loop/steps/001_drev1/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_977/direct_loop/work/ag_977.sch",
+  "sch_sha256": "0f1dec9dd873755fa62ea8573bd35282f7e2f1658567f32298119675a5524ed0",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 12,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 12,
+   "n_nets": 16,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_977/direct_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (12 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VIN2"
+   ],
+   "msg": "port VIN2 terminal is not on the outer contour: a wire at x=80, a wire at y=210, device M1, text of device M1 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    238.0,
+    205.0,
+    260.0,
+    215.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VIN3"
+   ],
+   "msg": "port VIN3 terminal is not on the outer contour: a wire at x=280, a wire at y=90, device M0, device M2 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    438.0,
+    85.0,
+    460.0,
+    95.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VIN5"
+   ],
+   "msg": "port VIN5 terminal is not on the outer contour: a wire at x=80, a wire at y=390, device M6, label VDD between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    298.0,
+    385.0,
+    320.0,
+    395.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VIN6"
+   ],
+   "msg": "port VIN6 terminal is not on the outer contour: a wire at y=510, device M7, device M9, text of device M7 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    498.0,
+    505.0,
+    520.0,
+    515.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VOUT1"
+   ],
+   "msg": "port VOUT1 terminal is not on the outer contour: a wire at x=280, a wire at x=340, a wire at x=540, a wire at y=150 between it and the right edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    180.0,
+    145.0,
+    202.0,
+    155.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VOUT2"
+   ],
+   "msg": "port VOUT2 terminal is not on the outer contour: a wire at x=540, a wire at y=150 between it and the right edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    380.0,
+    145.0,
+    402.0,
+    155.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VOUT4"
+   ],
+   "msg": "port VOUT4 terminal is not on the outer contour: a wire at x=400, a wire at x=600, a wire at y=450 between it and the right edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    240.0,
+    445.0,
+    262.0,
+    455.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VOUT5"
+   ],
+   "msg": "port VOUT5 terminal is not on the outer contour: a wire at x=600, a wire at y=450 between it and the right edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    440.0,
+    445.0,
+    462.0,
+    455.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VB1"
+   ],
+   "msg": "port VB1 terminal is not on the outer contour: a wire at y=510, device M7, text of device M7 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    298.0,
+    505.0,
+    320.0,
+    515.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VB2"
+   ],
+   "msg": "port VB2 terminal is not on the outer contour: a wire at x=80, a wire at y=390, device M6, device M8 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    498.0,
+    385.0,
+    520.0,
+    395.0
+   ]
+  }
+ ]
+}

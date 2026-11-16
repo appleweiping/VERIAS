@@ -1,0 +1,107 @@
+{
+ "devices": {
+  "M1": {
+   "col": 2,
+   "row": 0,
+   "gate": "left",
+   "up": "VDD"
+  },
+  "M2": {
+   "col": 0,
+   "row": 0,
+   "gate": "right",
+   "up": "VDD"
+  },
+  "Q1": {
+   "col": 2,
+   "row": 3,
+   "gate": "left"
+  },
+  "Q2": {
+   "col": 0,
+   "row": 3,
+   "gate": "right"
+  },
+  "R1": {
+   "col": 0,
+   "row": 2,
+   "orient": "v",
+   "up": "net4"
+  },
+  "R2": {
+   "col": 2,
+   "row": 2,
+   "orient": "v",
+   "up": "net6"
+  },
+  "R3": {
+   "col": 2,
+   "row": 1,
+   "orient": "v",
+   "up": "Vref"
+  },
+  "R4": {
+   "col": 0,
+   "row": 1,
+   "orient": "v",
+   "up": "net5"
+  },
+  "X1": {
+   "col": 1,
+   "row": 3
+  }
+ },
+ "labels": [],
+ "ports": {
+  "Vref": "right"
+ },
+ "port_dirs": {
+  "Vref": "out"
+ },
+ "groups": [
+  {
+   "name": "current sources",
+   "devices": [
+    "M1",
+    "M2"
+   ]
+  },
+  {
+   "name": "core",
+   "devices": [
+    "R4",
+    "R1",
+    "Q2",
+    "R3",
+    "R2",
+    "Q1"
+   ]
+  },
+  {
+   "name": "error amplifier",
+   "devices": [
+    "X1"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M2",
+   "M1"
+  ],
+  [
+   "Q2",
+   "Q1"
+  ],
+  [
+   "R4",
+   "R3"
+  ],
+  [
+   "R1",
+   "R2"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "The structure stays the same: two branch columns, the PMOS sources in the top row on one net1 gate bar, the resistor strings below them and the PNPs on the bottom baseline. The only change is that the error amplifier moves down into the BJT row between the branches. Its upper '-' input (net3) is now below the R2/Q1 node, so net3 drops straight down onto that pin. net4 comes down the left side to the lower '+' pin, so the two input wires no longer cross. The output runs up the centre column to the net1 bar."
+}

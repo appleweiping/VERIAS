@@ -1,0 +1,54 @@
+{
+ "devices": {
+  "C0": {
+   "col": 1,
+   "row": 1,
+   "orient": "h",
+   "left": "net4"
+  },
+  "L0": {
+   "col": 0,
+   "row": 0,
+   "orient": "v",
+   "up": "VDD"
+  },
+  "M0": {
+   "col": 0,
+   "row": 1,
+   "gate": "left",
+   "up": "net4"
+  },
+  "R0": {
+   "col": 2,
+   "row": 1,
+   "orient": "v",
+   "up": "net6"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VIN1": "left"
+ },
+ "port_dirs": {
+  "VIN1": "in"
+ },
+ "groups": [
+  {
+   "name": "cs_stage",
+   "devices": [
+    "L0",
+    "M0"
+   ]
+  },
+  {
+   "name": "output_coupling",
+   "devices": [
+    "C0",
+    "R0"
+   ]
+  }
+ ],
+ "pairs": [],
+ "spacing": "compact",
+ "notes": "This is a single-branch common-source stage. L0 sits on top in column 0 and M0 sits below it, with its gate facing left so that VIN1 enters at the left edge. The drain node net4 runs right through the horizontal coupling capacitor C0 to net6. R0 hangs vertically from net6 in column 2, and its ground glyph is on the same bottom row as M0's source. Signal flows left to right and current flows top to bottom."
+}

@@ -1,0 +1,22 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6b_test3/i2n_042/direct_loop/work/i2n_042.sch
+.subckt i2n_042 VDD Vo Vin_m Vin_p
+*.PININFO VDD:B Vo:B Vin_m:B Vin_p:B
+V1 VDD net6 DC 0
+M10 net6 net6 0 0 nmos
+M3 net8 net8 VDD VDD pmos
+M2 net7 net7 net8 net8 pmos
+M1 net6 net6 net7 net7 pmos
+M8 net6 net6 0 0 nmos
+M6 net5 net3 VDD VDD pmos
+M9 net5 net7 net4 net4 nmos
+M13 net5 net6 0 0 nmos
+M7 net3 net3 VDD VDD pmos
+M5 net2 net3 VDD VDD pmos
+M11 net3 Vin_m net1 net1 nmos
+M15 net2 Vin_p net1 net1 nmos
+M14 net1 net6 0 0 nmos
+M4 Vo net2 VDD VDD pmos
+M12 Vo net6 0 0 nmos
+C1 net4 Vo cap
+.ends
+.end

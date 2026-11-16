@@ -1,0 +1,9 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6b_test3/ag_936/v4/work/ag_936.sch
+.subckt ag_936 VSS IIN1 IOUT1 IREF1
+*.PININFO VSS:B IIN1:I IOUT1:O IREF1:I
+M0 IOUT1 IREF1 net11 VSS nmos4
+M3 IIN1 IIN1 VSS VSS nmos4
+M1 net11 IIN1 VSS VSS nmos4
+M2 IREF1 net11 VSS VSS nmos4
+.ends
+.end

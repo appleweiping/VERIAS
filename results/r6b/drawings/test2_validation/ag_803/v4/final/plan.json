@@ -1,0 +1,268 @@
+{
+ "devices": {
+  "C0": {
+   "col": 2,
+   "row": 4,
+   "orient": "h",
+   "left": "net07"
+  },
+  "C1": {
+   "col": 7,
+   "row": 1,
+   "orient": "h",
+   "left": "net84"
+  },
+  "C2": {
+   "col": 2,
+   "row": 6,
+   "orient": "h",
+   "left": "net75"
+  },
+  "C3": {
+   "col": 3,
+   "row": 0,
+   "orient": "v",
+   "up": "net021"
+  },
+  "C4": {
+   "col": 9,
+   "row": 3,
+   "orient": "h",
+   "left": "net84"
+  },
+  "M0": {
+   "col": 11,
+   "row": 4,
+   "gate": "right"
+  },
+  "M1": {
+   "col": 12,
+   "row": 4,
+   "gate": "left"
+  },
+  "M10": {
+   "col": 13,
+   "row": 5,
+   "symbol": "switch",
+   "orient": "h",
+   "left": "net92"
+  },
+  "M11": {
+   "col": 9,
+   "row": 2,
+   "symbol": "switch",
+   "up": "net78"
+  },
+  "M12": {
+   "col": 1,
+   "row": 7,
+   "symbol": "switch",
+   "up": "net75"
+  },
+  "M13": {
+   "col": 11,
+   "row": 1,
+   "symbol": "switch",
+   "orient": "h",
+   "left": "net78"
+  },
+  "M14": {
+   "col": 0,
+   "row": 4,
+   "symbol": "switch",
+   "orient": "h",
+   "left": "VIN1"
+  },
+  "M15": {
+   "col": 1,
+   "row": 5,
+   "symbol": "switch",
+   "up": "net07"
+  },
+  "M16": {
+   "col": 0,
+   "row": 6,
+   "symbol": "switch",
+   "orient": "h",
+   "left": "VIN1"
+  },
+  "M17": {
+   "col": 3,
+   "row": 5,
+   "symbol": "switch",
+   "up": "net010"
+  },
+  "M18": {
+   "col": 4,
+   "row": 4,
+   "symbol": "switch",
+   "orient": "h",
+   "left": "net010"
+  },
+  "M19": {
+   "col": 4,
+   "row": 0,
+   "symbol": "switch",
+   "up": "net021"
+  },
+  "M2": {
+   "col": 11,
+   "row": 5,
+   "gate": "right"
+  },
+  "M20": {
+   "col": 11,
+   "row": 0,
+   "symbol": "switch",
+   "orient": "h",
+   "left": "net021"
+  },
+  "M3": {
+   "col": 12,
+   "row": 5,
+   "gate": "left"
+  },
+  "M4": {
+   "col": 11,
+   "row": 6,
+   "gate": "right"
+  },
+  "M5": {
+   "col": 12,
+   "row": 6,
+   "gate": "left"
+  },
+  "M6": {
+   "col": 11,
+   "row": 7,
+   "gate": "right"
+  },
+  "M7": {
+   "col": 12,
+   "row": 7,
+   "gate": "left"
+  },
+  "M8": {
+   "col": 10,
+   "row": 5,
+   "gate": "right"
+  },
+  "M9": {
+   "col": 9,
+   "row": 5,
+   "gate": "left"
+  }
+ },
+ "labels": [
+  "VCLK1",
+  "VCLK2",
+  "VIN1"
+ ],
+ "ports": {
+  "VIN1": "left",
+  "VOUT1": "right",
+  "VB1": "auto",
+  "VB2": "auto",
+  "VB3": "auto",
+  "IB1": "auto",
+  "VCLK1": "auto",
+  "VCLK2": "auto"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VOUT1": "out",
+  "VB1": "in",
+  "VB2": "in",
+  "VB3": "in",
+  "IB1": "in",
+  "VCLK1": "in",
+  "VCLK2": "in"
+ },
+ "groups": [
+  {
+   "name": "input SC path A",
+   "devices": [
+    "M16",
+    "C2",
+    "M12"
+   ]
+  },
+  {
+   "name": "input SC path B",
+   "devices": [
+    "M14",
+    "C0",
+    "M15",
+    "M17",
+    "M18"
+   ]
+  },
+  {
+   "name": "feedback via C3",
+   "devices": [
+    "C3",
+    "M19",
+    "M20"
+   ]
+  },
+  {
+   "name": "feedback via C1",
+   "devices": [
+    "C1",
+    "M13",
+    "M11"
+   ]
+  },
+  {
+   "name": "integrating cap",
+   "devices": [
+    "C4"
+   ]
+  },
+  {
+   "name": "folded-cascode OTA",
+   "devices": [
+    "M9",
+    "M8",
+    "M0",
+    "M1",
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "M6",
+    "M7"
+   ]
+  },
+  {
+   "name": "output switch",
+   "devices": [
+    "M10"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M9",
+   "M8"
+  ],
+  [
+   "M0",
+   "M1"
+  ],
+  [
+   "M2",
+   "M3"
+  ],
+  [
+   "M4",
+   "M5"
+  ],
+  [
+   "M6",
+   "M7"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "This keeps the v4 structure: the SC input paths on the left, the feedback network above the OTA between the summing bus and the output vertical, and the output switch on the right. The only change is the input pair. M9 and M8 now stand side by side at cols 9 and 10 in the M2/M3 row, mirrored with their gates facing outward. M9 takes net84 from the left and M8 has its grounded gate on the right. Their common source IB1 becomes a short bar between them instead of a long bar under the OTA. M8's drain rises straight into net87 at col 11, and M9's drain goes up into net82. Col 8 is left free as a channel where net84 enters."
+}

@@ -1,0 +1,10 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6b_test2/ag_519/v4/work/ag_519.sch
+.subckt ag_519 VDD VSS VRF1 VLO1 VLO2 VIF1 VIF2
+*.PININFO VDD:B VSS:B VRF1:I VLO1:I VLO2:I VIF1:O VIF2:O
+L0 VIF1 VDD inductor
+L2 VIF2 VDD inductor
+M5 VIF1 VLO1 net01 VSS nmos4
+M4 VIF2 VLO2 net01 VSS nmos4
+M0 net01 VRF1 VSS VSS nmos4
+.ends
+.end

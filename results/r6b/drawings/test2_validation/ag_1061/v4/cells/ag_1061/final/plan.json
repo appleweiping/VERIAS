@@ -1,0 +1,213 @@
+{
+ "devices": {
+  "M0": {
+   "col": 6,
+   "row": 0,
+   "gate": "left"
+  },
+  "M1": {
+   "col": 3,
+   "row": 1,
+   "gate": "right"
+  },
+  "M10": {
+   "col": 5,
+   "row": 5,
+   "gate": "right"
+  },
+  "M11": {
+   "col": 0,
+   "row": 1,
+   "gate": "left"
+  },
+  "M12": {
+   "col": 0,
+   "row": 2,
+   "gate": "left"
+  },
+  "M13": {
+   "col": 0,
+   "row": 3,
+   "gate": "left"
+  },
+  "M14": {
+   "col": 0,
+   "row": 4,
+   "gate": "left"
+  },
+  "M15": {
+   "col": 7,
+   "row": 5,
+   "gate": "left"
+  },
+  "M16": {
+   "col": 7,
+   "row": 1,
+   "gate": "right"
+  },
+  "M17": {
+   "col": 7,
+   "row": 2,
+   "gate": "right"
+  },
+  "M18": {
+   "col": 7,
+   "row": 3,
+   "gate": "right"
+  },
+  "M19": {
+   "col": 7,
+   "row": 4,
+   "gate": "left"
+  },
+  "M2": {
+   "col": 4,
+   "row": 1,
+   "gate": "left"
+  },
+  "M3": {
+   "col": 3,
+   "row": 2,
+   "gate": "right"
+  },
+  "M4": {
+   "col": 4,
+   "row": 2,
+   "gate": "left"
+  },
+  "M5": {
+   "col": 5,
+   "row": 2,
+   "gate": "right"
+  },
+  "M6": {
+   "col": 3,
+   "row": 3,
+   "gate": "right"
+  },
+  "M7": {
+   "col": 4,
+   "row": 3,
+   "gate": "left"
+  },
+  "M8": {
+   "col": 5,
+   "row": 3,
+   "gate": "right"
+  },
+  "M9": {
+   "col": 5,
+   "row": 4,
+   "gate": "right"
+  },
+  "XI0": {
+   "col": 1,
+   "row": 1
+  },
+  "XI1": {
+   "col": 1,
+   "row": 2
+  },
+  "XI2": {
+   "col": 1,
+   "row": 3
+  },
+  "XI3": {
+   "col": 1,
+   "row": 4
+  }
+ },
+ "labels": [
+  "VIN1",
+  "VCLK1"
+ ],
+ "ports": {
+  "VIN1": "left",
+  "VOUT2": "auto",
+  "VOUT1": "right",
+  "VREF1": "right",
+  "VCLK1": "auto"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VCLK1": "in",
+  "VREF1": "in",
+  "VOUT1": "out",
+  "VOUT2": "out"
+ },
+ "groups": [
+  {
+   "name": "header",
+   "devices": [
+    "M0"
+   ]
+  },
+  {
+   "name": "input stack",
+   "devices": [
+    "M1",
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "M6",
+    "M7",
+    "M8"
+   ]
+  },
+  {
+   "name": "reference stack",
+   "devices": [
+    "M16",
+    "M17",
+    "M18"
+   ]
+  },
+  {
+   "name": "latch",
+   "devices": [
+    "M9",
+    "M19",
+    "M10",
+    "M15"
+   ]
+  },
+  {
+   "name": "node drivers",
+   "devices": [
+    "M11",
+    "M12",
+    "M13",
+    "M14",
+    "XI0",
+    "XI1",
+    "XI2",
+    "XI3"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M9",
+   "M19"
+  ],
+  [
+   "M10",
+   "M15"
+  ],
+  [
+   "M1",
+   "M2"
+  ],
+  [
+   "M3",
+   "M4"
+  ],
+  [
+   "M6",
+   "M7"
+  ]
+ ],
+ "spacing": "wide",
+ "notes": "Same structure as v4. The only change is that the clock VCLK1, which drives only the header M0, becomes a clock label at M0's gate (R6.1) instead of a wire across the top of the drawing."
+}

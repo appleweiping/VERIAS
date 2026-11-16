@@ -1,0 +1,678 @@
+{
+ "idx": 4,
+ "tag": "rev1",
+ "origin": "engine",
+ "parent": 3,
+ "electrical_ok": true,
+ "score": 36.253,
+ "sha256": "bc6e0800618a5cd31f570c6db7aa33ebb3c329e68d79b67a07bbf6c6c250aab3",
+ "metrics": {
+  "n_devices": 43,
+  "errors": 0,
+  "warnings": 3,
+  "crossings": 5,
+  "bends": 80,
+  "wirelength": 15050,
+  "width": 1548,
+  "height": 1280,
+  "aspect": 1.21,
+  "labels": 0,
+  "bulk_labels": 0,
+  "label_nets": [],
+  "wires": 191,
+  "area_per_device": 46079,
+  "fill": 0.0265,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {
+   "bulk_on_gate_row": 3
+  },
+  "checker": "v4",
+  "routing": {
+   "crossing": 5,
+   "cost": 25.54,
+   "crossing_at_junction": 4,
+   "jog": 18,
+   "beyond_rails": 1,
+   "detour": 6,
+   "detour_px": 1770.0
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 3,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 36.253
+ },
+ "lvs": "OK: name-bound exact (43 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "label_merged": [],
+  "label_pieces": {},
+  "port_side_mismatch": [],
+  "bulk_labels": [],
+  "ports_not_drawn_as_terminal": [],
+  "port_not_at_edge": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "clock_rollbacks": [],
+  "honoured": true,
+  "honoured_wires_ok": true,
+  "engine_labels": [],
+  "label_policy_wired": []
+ },
+ "seconds": 1.26,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_1169/v4/steps/004_rev1/ag_1169.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_1169/v4/steps/004_rev1/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_1169/v4/work/ag_1169.sch",
+  "sch_sha256": "bc6e0800618a5cd31f570c6db7aa33ebb3c329e68d79b67a07bbf6c6c250aab3",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 43,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 43,
+   "n_nets": 29,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_1169/v4/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (43 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net76",
+    "net98"
+   ],
+   "msg": "net76 crosses net98 at (1000,1170)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    1000.0,
+    1170.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net76",
+    "net98"
+   ],
+   "msg": "the crossing of net76 and net98 at (1000,1170) is 10 from a bend of net98 at (1000,1180): it reads as a connection; cross farther from the node",
+   "kind": "crossing_at_junction",
+   "cost": 1.0,
+   "at": [
+    1000.0,
+    1170.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net68",
+    "net69"
+   ],
+   "msg": "net68 crosses net69 at (620,1050)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    620.0,
+    1050.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net68",
+    "net69"
+   ],
+   "msg": "the crossing of net68 and net69 at (620,1050) is 10 from a junction of net68 at (630,1050): it reads as a connection; cross farther from the node",
+   "kind": "crossing_at_junction",
+   "cost": 1.0,
+   "at": [
+    620.0,
+    1050.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net76",
+    "net91"
+   ],
+   "msg": "net91 crosses net76 at (1050,810)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    1050.0,
+    810.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net68",
+    "net73"
+   ],
+   "msg": "net73 crosses net68 at (490,810)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    490.0,
+    810.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net68",
+    "net73"
+   ],
+   "msg": "the crossing of net73 and net68 at (490,810) is 20 from a junction of net73 at (510,810): it reads as a connection; cross farther from the node",
+   "kind": "crossing_at_junction",
+   "cost": 1.0,
+   "at": [
+    490.0,
+    810.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net74",
+    "net76"
+   ],
+   "msg": "net74 crosses net76 at (1050,1030)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    1050.0,
+    1030.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net74",
+    "net76"
+   ],
+   "msg": "the crossing of net74 and net76 at (1050,1030) is 20 from a junction of net76 at (1050,1050): it reads as a connection; cross farther from the node",
+   "kind": "crossing_at_junction",
+   "cost": 1.0,
+   "at": [
+    1050.0,
+    1030.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net76"
+   ],
+   "msg": "net76 has a 20-unit jog between the bends at (1050,790) and (1070,790): straighten it (a terminal or tap level with the lead it joins)",
+   "kind": "jog",
+   "cost": 0.5,
+   "at": [
+    1050.0,
+    790.0,
+    1070.0,
+    790.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net89"
+   ],
+   "msg": "net89 has a 30-unit jog between the bends at (170,1180) and (200,1180): straighten it (a terminal or tap level with the lead it joins)",
+   "kind": "jog",
+   "cost": 0.5,
+   "at": [
+    170.0,
+    1180.0,
+    200.0,
+    1180.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net88"
+   ],
+   "msg": "net88 has a 30-unit jog between the bends at (450,1180) and (480,1180): straighten it (a terminal or tap level with the lead it joins)",
+   "kind": "jog",
+   "cost": 0.5,
+   "at": [
+    450.0,
+    1180.0,
+    480.0,
+    1180.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net92"
+   ],
+   "msg": "net92 has a 30-unit jog between the bends at (520,1180) and (550,1180): straighten it (a terminal or tap level with the lead it joins)",
+   "kind": "jog",
+   "cost": 0.5,
+   "at": [
+    520.0,
+    1180.0,
+    550.0,
+    1180.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net98"
+   ],
+   "msg": "net98 has a 30-unit jog between the bends at (970,1180) and (1000,1180): straighten it (a terminal or tap level with the lead it joins)",
+   "kind": "jog",
+   "cost": 0.5,
+   "at": [
+    970.0,
+    1180.0,
+    1000.0,
+    1180.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net90"
+   ],
+   "msg": "net90 has a 30-unit jog between the bends at (1040,1180) and (1070,1180): straighten it (a terminal or tap level with the lead it joins)",
+   "kind": "jog",
+   "cost": 0.5,
+   "at": [
+    1040.0,
+    1180.0,
+    1070.0,
+    1180.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net95"
+   ],
+   "msg": "net95 has a 30-unit jog between the bends at (1320,1180) and (1350,1180): straighten it (a terminal or tap level with the lead it joins)",
+   "kind": "jog",
+   "cost": 0.5,
+   "at": [
+    1320.0,
+    1180.0,
+    1350.0,
+    1180.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net88"
+   ],
+   "msg": "net88 has a 20-unit jog between the bends at (460,1100) and (480,1100): straighten it (a terminal or tap level with the lead it joins)",
+   "kind": "jog",
+   "cost": 0.5,
+   "at": [
+    460.0,
+    1100.0,
+    480.0,
+    1100.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net92"
+   ],
+   "msg": "net92 has a 20-unit jog between the bends at (520,1100) and (540,1100): straighten it (a terminal or tap level with the lead it joins)",
+   "kind": "jog",
+   "cost": 0.5,
+   "at": [
+    520.0,
+    1100.0,
+    540.0,
+    1100.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net98"
+   ],
+   "msg": "net98 has a 20-unit jog between the bends at (980,1100) and (1000,1100): straighten it (a terminal or tap level with the lead it joins)",
+   "kind": "jog",
+   "cost": 0.5,
+   "at": [
+    980.0,
+    1100.0,
+    1000.0,
+    1100.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net90"
+   ],
+   "msg": "net90 has a 20-unit jog between the bends at (1040,1100) and (1060,1100): straighten it (a terminal or tap level with the lead it joins)",
+   "kind": "jog",
+   "cost": 0.5,
+   "at": [
+    1040.0,
+    1100.0,
+    1060.0,
+    1100.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net100"
+   ],
+   "msg": "net100 has a 30-unit jog between the bends at (760,870) and (790,870): straighten it (a terminal or tap level with the lead it joins)",
+   "kind": "jog",
+   "cost": 0.5,
+   "at": [
+    760.0,
+    870.0,
+    790.0,
+    870.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net76"
+   ],
+   "msg": "net76 has a 30-unit jog between the bends at (610,1090) and (610,1120): straighten it (a terminal or tap level with the lead it joins)",
+   "kind": "jog",
+   "cost": 0.5,
+   "at": [
+    610.0,
+    1090.0,
+    610.0,
+    1120.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net68"
+   ],
+   "msg": "net68 has a 30-unit jog between the bends at (920,1090) and (920,1120): straighten it (a terminal or tap level with the lead it joins)",
+   "kind": "jog",
+   "cost": 0.5,
+   "at": [
+    920.0,
+    1090.0,
+    920.0,
+    1120.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net98"
+   ],
+   "msg": "net98 has a 10-unit jog between the bends at (980,1090) and (980,1100): straighten it (a terminal or tap level with the lead it joins)",
+   "kind": "jog",
+   "cost": 0.5,
+   "at": [
+    980.0,
+    1090.0,
+    980.0,
+    1100.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net92"
+   ],
+   "msg": "net92 has a 10-unit jog between the bends at (540,1090) and (540,1100): straighten it (a terminal or tap level with the lead it joins)",
+   "kind": "jog",
+   "cost": 0.5,
+   "at": [
+    540.0,
+    1090.0,
+    540.0,
+    1100.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net90"
+   ],
+   "msg": "net90 has a 10-unit jog between the bends at (1060,1090) and (1060,1100): straighten it (a terminal or tap level with the lead it joins)",
+   "kind": "jog",
+   "cost": 0.5,
+   "at": [
+    1060.0,
+    1090.0,
+    1060.0,
+    1100.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net88"
+   ],
+   "msg": "net88 has a 10-unit jog between the bends at (460,1090) and (460,1100): straighten it (a terminal or tap level with the lead it joins)",
+   "kind": "jog",
+   "cost": 0.5,
+   "at": [
+    460.0,
+    1090.0,
+    460.0,
+    1100.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net71"
+   ],
+   "msg": "net71 runs below the drawing (ground symbols and device bodies) although none of its pins is there: keep wires between the rails (label a far-travelling bias net, R6.2, or face the gates the other way)",
+   "kind": "beyond_rails",
+   "cost": 4.0
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net101"
+   ],
+   "kind": "detour",
+   "cost": 0.2,
+   "msg": "net101: 1380 units of wire where its 9 pins need about 1280 (a 100 detour)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net71"
+   ],
+   "kind": "detour",
+   "cost": 0.96,
+   "msg": "net71: 1880 units of wire where its 3 pins need about 1400 (a 480 detour)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net76"
+   ],
+   "kind": "detour",
+   "cost": 0.6,
+   "msg": "net76: 1410 units of wire where its 5 pins need about 1110 (a 300 detour)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net68"
+   ],
+   "kind": "detour",
+   "cost": 0.54,
+   "msg": "net68: 1380 units of wire where its 5 pins need about 1110 (a 270 detour)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net74"
+   ],
+   "kind": "detour",
+   "cost": 0.18,
+   "msg": "net74: 610 units of wire where its 3 pins need about 520 (a 90 detour)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net69"
+   ],
+   "kind": "detour",
+   "cost": 0.18,
+   "msg": "net69: 610 units of wire where its 3 pins need about 520 (a 90 detour)"
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VB1"
+   ],
+   "msg": "port VB1 terminal is not on the outer contour: a wire at x=200, a wire at x=450, a wire at x=510, text of device C4 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    598.0,
+    625.0,
+    620.0,
+    635.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VB2"
+   ],
+   "msg": "port VB2 terminal is not on the outer contour: a wire at x=200, a wire at x=450, a wire at x=510 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    698.0,
+    565.0,
+    720.0,
+    575.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VB4"
+   ],
+   "msg": "port VB4 terminal is not on the outer contour: a wire at x=200, a wire at x=280, a wire at x=450, a wire at x=550 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    698.0,
+    1265.0,
+    720.0,
+    1275.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M2"
+   ],
+   "msg": "the bulk wire of M2 runs 30 along its gate line (the gate line seems to continue through the transistor); leave the bulk pin by a short stub and turn",
+   "kind": "bulk_on_gate_row"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M4"
+   ],
+   "msg": "the bulk wire of M4 runs 30 along its gate line (the gate line seems to continue through the transistor); leave the bulk pin by a short stub and turn",
+   "kind": "bulk_on_gate_row"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M5"
+   ],
+   "msg": "the bulk wire of M5 runs 30 along its gate line (the gate line seems to continue through the transistor); leave the bulk pin by a short stub and turn",
+   "kind": "bulk_on_gate_row"
+  }
+ ]
+}

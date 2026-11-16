@@ -1,0 +1,311 @@
+{
+ "devices": {
+  "M0": {
+   "col": 0,
+   "row": 0,
+   "gate": "left"
+  },
+  "M1": {
+   "col": 1,
+   "row": 0,
+   "gate": "right"
+  },
+  "M10": {
+   "col": 4,
+   "row": 3,
+   "gate": "right"
+  },
+  "M11": {
+   "col": 4,
+   "row": 2,
+   "gate": "right",
+   "up": "net24"
+  },
+  "M12": {
+   "col": 5,
+   "row": 2,
+   "gate": "left",
+   "up": "net69"
+  },
+  "M13": {
+   "col": 3,
+   "row": 1,
+   "gate": "left"
+  },
+  "M14": {
+   "col": 3,
+   "row": 4,
+   "gate": "left"
+  },
+  "M15": {
+   "col": 3,
+   "row": 0,
+   "gate": "left"
+  },
+  "M16": {
+   "col": 6,
+   "row": 0,
+   "gate": "left"
+  },
+  "M17": {
+   "col": 6,
+   "row": 4,
+   "gate": "left"
+  },
+  "M18": {
+   "col": 6,
+   "row": 1,
+   "gate": "left"
+  },
+  "M19": {
+   "col": 8,
+   "row": 2,
+   "gate": "left",
+   "up": "net76"
+  },
+  "M2": {
+   "col": 0,
+   "row": 3,
+   "gate": "left"
+  },
+  "M20": {
+   "col": 7,
+   "row": 2,
+   "gate": "right",
+   "up": "net59"
+  },
+  "M21": {
+   "col": 7,
+   "row": 3,
+   "gate": "right"
+  },
+  "M22": {
+   "col": 6,
+   "row": 3,
+   "gate": "left"
+  },
+  "M23": {
+   "col": 7,
+   "row": 0,
+   "gate": "right"
+  },
+  "M24": {
+   "col": 10,
+   "row": 0,
+   "gate": "right"
+  },
+  "M25": {
+   "col": 9,
+   "row": 3,
+   "gate": "left"
+  },
+  "M26": {
+   "col": 10,
+   "row": 3,
+   "gate": "right"
+  },
+  "M27": {
+   "col": 10,
+   "row": 2,
+   "gate": "right",
+   "up": "VOUT1"
+  },
+  "M28": {
+   "col": 11,
+   "row": 2,
+   "gate": "left",
+   "up": "net83"
+  },
+  "M29": {
+   "col": 9,
+   "row": 1,
+   "gate": "left"
+  },
+  "M3": {
+   "col": 1,
+   "row": 3,
+   "gate": "right"
+  },
+  "M30": {
+   "col": 9,
+   "row": 4,
+   "gate": "left"
+  },
+  "M31": {
+   "col": 9,
+   "row": 0,
+   "gate": "left"
+  },
+  "M4": {
+   "col": 1,
+   "row": 2,
+   "gate": "right",
+   "up": "net11"
+  },
+  "M5": {
+   "col": 2,
+   "row": 2,
+   "gate": "left",
+   "up": "net61"
+  },
+  "M6": {
+   "col": 0,
+   "row": 1,
+   "gate": "left"
+  },
+  "M7": {
+   "col": 0,
+   "row": 4,
+   "gate": "left"
+  },
+  "M8": {
+   "col": 4,
+   "row": 0,
+   "gate": "right"
+  },
+  "M9": {
+   "col": 3,
+   "row": 3,
+   "gate": "left"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VOUT1": "right",
+  "VOUT2": "right",
+  "VCONT1": "auto",
+  "VCONT2": "auto",
+  "VCONT3": "auto",
+  "VCONT4": "auto"
+ },
+ "port_dirs": {
+  "VOUT1": "out",
+  "VOUT2": "out",
+  "VCONT1": "in",
+  "VCONT2": "in",
+  "VCONT3": "in",
+  "VCONT4": "in"
+ },
+ "groups": [
+  {
+   "name": "stage1",
+   "devices": [
+    "M0",
+    "M1",
+    "M6",
+    "M4",
+    "M5",
+    "M2",
+    "M3",
+    "M7"
+   ]
+  },
+  {
+   "name": "stage2",
+   "devices": [
+    "M15",
+    "M8",
+    "M13",
+    "M11",
+    "M12",
+    "M9",
+    "M10",
+    "M14"
+   ]
+  },
+  {
+   "name": "stage3",
+   "devices": [
+    "M16",
+    "M23",
+    "M18",
+    "M20",
+    "M19",
+    "M22",
+    "M21",
+    "M17"
+   ]
+  },
+  {
+   "name": "stage4",
+   "devices": [
+    "M31",
+    "M24",
+    "M29",
+    "M27",
+    "M28",
+    "M25",
+    "M26",
+    "M30"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M0",
+   "M2"
+  ],
+  [
+   "M1",
+   "M3"
+  ],
+  [
+   "M6",
+   "M7"
+  ],
+  [
+   "M4",
+   "M5"
+  ],
+  [
+   "M15",
+   "M9"
+  ],
+  [
+   "M8",
+   "M10"
+  ],
+  [
+   "M13",
+   "M14"
+  ],
+  [
+   "M11",
+   "M12"
+  ],
+  [
+   "M16",
+   "M22"
+  ],
+  [
+   "M23",
+   "M21"
+  ],
+  [
+   "M18",
+   "M17"
+  ],
+  [
+   "M20",
+   "M19"
+  ],
+  [
+   "M31",
+   "M25"
+  ],
+  [
+   "M24",
+   "M26"
+  ],
+  [
+   "M29",
+   "M30"
+  ],
+  [
+   "M27",
+   "M28"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "Four ring stages read left to right, three columns each. Half A is the top band and half B the bottom band, mirrored about a horizontal axis, each band with its own supply and ground glyphs. In each stage the cross/feed-forward PMOS and the NMOS pull-down share the branch column. The pass-controlled PMOS sits beside them. The VCONTx pass pair stands in the middle row between the halves, gates facing each other on one short bar named by its port. VOUT1 and VOUT2 leave at the right edge. The ring-closing feedback (VOUT1 to M7, VOUT2 to M6) and the cross-stage PMOS gate nets are anonymous or port signal nets, so they stay wires."
+}

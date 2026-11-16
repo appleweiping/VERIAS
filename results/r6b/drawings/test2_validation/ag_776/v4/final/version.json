@@ -1,0 +1,191 @@
+{
+ "idx": 5,
+ "tag": "fin2",
+ "origin": "finish",
+ "parent": 4,
+ "electrical_ok": true,
+ "score": 4.503,
+ "sha256": "9abe55008a132584ec83bf8f953ac5d8515d16821cc848ae68ada9120ddcdfe9",
+ "metrics": {
+  "n_devices": 8,
+  "errors": 0,
+  "warnings": 0,
+  "crossings": 3,
+  "bends": 19,
+  "wirelength": 2170,
+  "width": 712,
+  "height": 299,
+  "aspect": 2.38,
+  "labels": 0,
+  "bulk_labels": 0,
+  "label_nets": [],
+  "wires": 48,
+  "area_per_device": 26636,
+  "fill": 0.0901,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {},
+  "checker": "v4",
+  "routing": {
+   "crossing": 3,
+   "cost": 3.42,
+   "detour": 1,
+   "detour_px": 210.0
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 4.503
+ },
+ "lvs": "OK: name-bound exact (8 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.33,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_776/v4/steps/005_fin2/ag_776.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_776/v4/steps/005_fin2/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_776/v4/work/ag_776.sch",
+  "sch_sha256": "9abe55008a132584ec83bf8f953ac5d8515d16821cc848ae68ada9120ddcdfe9",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 8,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 8,
+   "n_nets": 10,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_776/v4/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (8 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net3",
+    "net9"
+   ],
+   "msg": "net9 crosses net3 at (350,160)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    350.0,
+    160.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VIN2",
+    "net9"
+   ],
+   "msg": "VIN2 crosses net9 at (560,190)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    560.0,
+    190.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VIN1",
+    "net3"
+   ],
+   "msg": "VIN1 crosses net3 at (120,190)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    120.0,
+    190.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net3"
+   ],
+   "kind": "detour",
+   "cost": 0.16,
+   "msg": "net3: 450 units of wire where its 3 pins need about 370 (a 80 detour)"
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "IOUT1"
+   ],
+   "msg": "port IOUT1 terminal is not on the outer contour: a wire at x=330, a wire at x=350, a wire at x=440, a wire at x=530 between it and the right edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    240.0,
+    175.0,
+    262.0,
+    185.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "IOUT2"
+   ],
+   "msg": "port IOUT2 terminal is not on the outer contour: a wire at x=530, a wire at x=560, a wire at x=620, a wire at y=190 between it and the right edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    450.0,
+    175.0,
+    472.0,
+    185.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VB1"
+   ],
+   "msg": "port net VB1 is drawn by a port terminal wired to one pin and by 1 net label(s) at other pins",
+   "kind": "mixed",
+   "at": [
+    18.0,
+    245.0,
+    40.0,
+    255.0
+   ]
+  }
+ ]
+}

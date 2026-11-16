@@ -1,0 +1,181 @@
+{
+ "devices": {
+  "C0": {
+   "col": 3,
+   "row": 1,
+   "orient": "v",
+   "up": "net10"
+  },
+  "C1": {
+   "col": 3,
+   "row": 0,
+   "orient": "v",
+   "up": "VB2"
+  },
+  "C2": {
+   "col": 7,
+   "row": 2,
+   "orient": "v",
+   "up": "net18"
+  },
+  "C3": {
+   "col": 9,
+   "row": 2,
+   "orient": "v",
+   "up": "net19"
+  },
+  "C4": {
+   "col": 11,
+   "row": 2,
+   "orient": "v",
+   "up": "net20"
+  },
+  "C5": {
+   "col": 12,
+   "row": 1,
+   "orient": "h",
+   "left": "net20"
+  },
+  "C6": {
+   "col": 15,
+   "row": 2,
+   "orient": "v",
+   "up": "VOUT1"
+  },
+  "L0": {
+   "col": 2,
+   "row": 1,
+   "orient": "v",
+   "up": "net10"
+  },
+  "L1": {
+   "col": 2,
+   "row": 0,
+   "orient": "v",
+   "up": "VB2"
+  },
+  "L2": {
+   "col": 1,
+   "row": 0,
+   "orient": "v",
+   "up": "VB2"
+  },
+  "L3": {
+   "col": 4,
+   "row": 0,
+   "orient": "v",
+   "up": "VDD"
+  },
+  "L4": {
+   "col": 6,
+   "row": 1,
+   "orient": "h",
+   "left": "net16"
+  },
+  "L5": {
+   "col": 8,
+   "row": 1,
+   "orient": "h",
+   "left": "net18"
+  },
+  "L6": {
+   "col": 10,
+   "row": 1,
+   "orient": "h",
+   "left": "net19"
+  },
+  "L7": {
+   "col": 14,
+   "row": 2,
+   "orient": "v",
+   "up": "VOUT1"
+  },
+  "M0": {
+   "col": 1,
+   "row": 2,
+   "gate": "left"
+  },
+  "M1": {
+   "col": 4,
+   "row": 2,
+   "gate": "left"
+  },
+  "M2": {
+   "col": 5,
+   "row": 0,
+   "gate": "right"
+  },
+  "R0": {
+   "col": 0,
+   "row": 1,
+   "orient": "v",
+   "up": "VB1"
+  },
+  "R1": {
+   "col": 13,
+   "row": 2,
+   "orient": "v",
+   "up": "VOUT1"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VIN1": "left",
+  "VB1": "left",
+  "VB2": "left",
+  "VCONT1": "auto",
+  "VOUT1": "right"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VB1": "in",
+  "VB2": "in",
+  "VCONT1": "in",
+  "VOUT1": "out"
+ },
+ "groups": [
+  {
+   "name": "input bias",
+   "devices": [
+    "R0"
+   ]
+  },
+  {
+   "name": "stage 1",
+   "devices": [
+    "M0",
+    "L2",
+    "L0",
+    "C0",
+    "L1",
+    "C1"
+   ]
+  },
+  {
+   "name": "stage 2",
+   "devices": [
+    "M1",
+    "L3",
+    "M2"
+   ]
+  },
+  {
+   "name": "output network",
+   "devices": [
+    "L4",
+    "C2",
+    "L5",
+    "C3",
+    "L6",
+    "C4",
+    "C5",
+    "R1",
+    "L7",
+    "C6"
+   ]
+  }
+ ],
+ "pairs": [],
+ "spacing": "compact",
+ "notes": "Signal flows left to right on three rows. VIN1 enters at the left on M0's gate; R0 stands above that gate, hanging from VB1. Stage 1's tank hangs from a VB2 bar on the top row (L2, L1, C1), with L0||C0 below L1||C1. The tank's bottom node net12 runs across to the gate of M1. Stage 2 has L3 and the PMOS M2 side by side on the top row, both from VDD down to net16 and M1. The ladder runs to the right: series inductors and C5 lie horizontally on row 1, the shunt capacitors stand on the bottom row to ground, and R1, L7 and C6 terminate VOUT1, which leaves at the right edge."
+}

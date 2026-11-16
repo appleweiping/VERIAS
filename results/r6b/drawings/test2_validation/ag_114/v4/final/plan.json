@@ -1,0 +1,68 @@
+{
+ "devices": {
+  "M0": {
+   "col": 0,
+   "row": 3,
+   "gate": "left",
+   "up": "net010"
+  },
+  "M1": {
+   "col": 1,
+   "row": 3,
+   "gate": "right",
+   "up": "net016"
+  },
+  "M2": {
+   "col": 1,
+   "row": 2,
+   "gate": "left",
+   "up": "IOUT1"
+  },
+  "M4": {
+   "col": 0,
+   "row": 2,
+   "gate": "left",
+   "up": "net07"
+  },
+  "R0": {
+   "col": 0,
+   "row": 1,
+   "orient": "v",
+   "up": "net09"
+  },
+  "R1": {
+   "col": 0,
+   "row": 0,
+   "orient": "v",
+   "up": "VDD"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "IOUT1": "right"
+ },
+ "port_dirs": {
+  "IOUT1": "out"
+ },
+ "groups": [
+  {
+   "name": "reference branch",
+   "devices": [
+    "R1",
+    "R0",
+    "M4",
+    "M0"
+   ]
+  },
+  {
+   "name": "output branch",
+   "devices": [
+    "M2",
+    "M1"
+   ]
+  }
+ ],
+ "pairs": [],
+ "spacing": "normal",
+ "notes": "Two vertical current branches, with the bias string on the left and the output branch on the right, which share one ground baseline. Column 0 runs R1, R0, M4 and M0 from top to bottom. net09 loops from the R1/R0 junction down the left side to M4's gate. Column 1 holds the cascode stack: M2 sits level with M4, and its left-facing gate takes net07 straight from M4's drain. M1 sits level with M0, and its gate faces right so that IOUT1 runs from M2's drain down the right side to the gate, with the port at the right edge."
+}

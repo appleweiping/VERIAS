@@ -1,0 +1,155 @@
+{
+ "cell": "ag_1183",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "cell_c96c6d5b",
+ "issues": [],
+ "labels": [
+  "IB1",
+  "VB1",
+  "VCONT1",
+  "VCONT2",
+  "VCONT3",
+  "VDD",
+  "VSS"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "C0": "C0",
+   "C1": "C1",
+   "C2": "C2",
+   "L0": "L0",
+   "L1": "L1",
+   "M0": "M0",
+   "M1": "M1",
+   "M2": "M2",
+   "M3": "M3",
+   "M4": "M4",
+   "M5": "M5",
+   "M6": "M6",
+   "R0": "R0",
+   "R1": "R1"
+  },
+  "net": {
+   "IB1": "IB1",
+   "VB1": "VB1",
+   "VCONT1": "VCONT1",
+   "VCONT2": "VCONT2",
+   "VCONT3": "VCONT3",
+   "VDD": "VDD",
+   "VSS": "VSS",
+   "net12": "net12",
+   "net13": "net13",
+   "net18": "net18",
+   "net21": "net21",
+   "net25": "net25"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "C0": {
+   "n": "net25",
+   "p": "net18"
+  },
+  "C1": {
+   "n": "net12",
+   "p": "VCONT1"
+  },
+  "C2": {
+   "n": "net21",
+   "p": "VCONT1"
+  },
+  "L0": {
+   "n": "net12",
+   "p": "VDD"
+  },
+  "L1": {
+   "n": "net21",
+   "p": "VDD"
+  },
+  "M0": {
+   "b": "VSS",
+   "d": "VDD",
+   "g": "net13",
+   "s": "IB1"
+  },
+  "M1": {
+   "b": "VSS",
+   "d": "net13",
+   "g": "VCONT2",
+   "s": "VSS"
+  },
+  "M2": {
+   "b": "VSS",
+   "d": "net13",
+   "g": "VCONT3",
+   "s": "net25"
+  },
+  "M3": {
+   "b": "VSS",
+   "d": "net21",
+   "g": "net12",
+   "s": "net18"
+  },
+  "M4": {
+   "b": "VSS",
+   "d": "net12",
+   "g": "net21",
+   "s": "net18"
+  },
+  "M5": {
+   "b": "VSS",
+   "d": "net18",
+   "g": "IB1",
+   "s": "VSS"
+  },
+  "M6": {
+   "b": "VSS",
+   "d": "IB1",
+   "g": "IB1",
+   "s": "VSS"
+  },
+  "R0": {
+   "n": "net13",
+   "p": "VB1"
+  },
+  "R1": {
+   "n": "net18",
+   "p": "VDD"
+  }
+ },
+ "ports": [
+  {
+   "dir": null,
+   "name": "VDD"
+  },
+  {
+   "dir": null,
+   "name": "VSS"
+  },
+  {
+   "dir": null,
+   "name": "VB1"
+  },
+  {
+   "dir": null,
+   "name": "IB1"
+  },
+  {
+   "dir": null,
+   "name": "VCONT1"
+  },
+  {
+   "dir": null,
+   "name": "VCONT2"
+  },
+  {
+   "dir": null,
+   "name": "VCONT3"
+  }
+ ],
+ "source_sha256": null,
+ "style": "house"
+}

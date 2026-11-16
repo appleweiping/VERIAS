@@ -1,0 +1,150 @@
+{
+ "idx": 0,
+ "tag": "direct",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 4.579,
+ "sha256": "8e3059732ea7ac46a1b1b1c809f7b27b2f544579d78d919cf30e82286812994f",
+ "metrics": {
+  "n_devices": 8,
+  "errors": 0,
+  "warnings": 1,
+  "crossings": 2,
+  "bends": 5,
+  "wirelength": 1670,
+  "width": 480,
+  "height": 429,
+  "aspect": 1.12,
+  "labels": 0,
+  "bulk_labels": 0,
+  "label_nets": [],
+  "wires": 32,
+  "area_per_device": 25756,
+  "fill": 0.0932,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {},
+  "checker": "v4",
+  "routing": {
+   "crossing": 2,
+   "cost": 2.2,
+   "detour_px": 100.0
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 1,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 4.579
+ },
+ "lvs": "OK: name-bound exact (8 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.62,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_954/direct_loop/steps/000_direct/ag_954.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_954/direct_loop/steps/000_direct/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_954/direct_loop/work/ag_954.sch",
+  "sch_sha256": "8e3059732ea7ac46a1b1b1c809f7b27b2f544579d78d919cf30e82286812994f",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 8,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 8,
+   "n_nets": 9,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_954/direct_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (8 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VIN2",
+    "net15"
+   ],
+   "msg": "VIN2 crosses net15 at (400,330)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    400.0,
+    330.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VIN1",
+    "net9"
+   ],
+   "msg": "VIN1 crosses net9 at (200,330)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    200.0,
+    330.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VB1"
+   ],
+   "msg": "port VB1 terminal is not on the outer contour: rail VSS, text of rail VSS between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    278.0,
+    485.0,
+    300.0,
+    495.0
+   ]
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m3",
+    "m4"
+   ],
+   "msg": "matched pair m3/m4 neither at the same height nor in the same column (dx=-100, dy=100)",
+   "at": [
+    260.0,
+    200.0,
+    440.0,
+    360.0
+   ]
+  }
+ ]
+}

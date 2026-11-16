@@ -1,0 +1,65 @@
+{
+ "devices": {
+  "M0": {
+   "col": 0,
+   "row": 0,
+   "gate": "left",
+   "up": "VDD"
+  },
+  "M1": {
+   "col": 0,
+   "row": 2,
+   "gate": "left",
+   "up": "VOUT1"
+  },
+  "M2": {
+   "col": 0,
+   "row": 1,
+   "gate": "left",
+   "up": "net9"
+  },
+  "M3": {
+   "col": 0,
+   "row": 3,
+   "gate": "left",
+   "up": "net8"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VIN1": "left",
+  "VOUT1": "right",
+  "VCONT1": "left",
+  "VCONT2": "left"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VOUT1": "out",
+  "VCONT1": "in",
+  "VCONT2": "in"
+ },
+ "groups": [
+  {
+   "name": "upper_follower",
+   "devices": [
+    "M0"
+   ]
+  },
+  {
+   "name": "inverter",
+   "devices": [
+    "M2",
+    "M1"
+   ]
+  },
+  {
+   "name": "lower_follower",
+   "devices": [
+    "M3"
+   ]
+  }
+ ],
+ "pairs": [],
+ "spacing": "normal",
+ "notes": "The whole circuit is one current branch, so it sits in one column from VDD at the top to VSS at the bottom (R1.1, R1.2). Top to bottom: the NMOS follower M0 (drain on VDD), the PMOS M2, the NMOS M1, and the PMOS follower M3 (drain on VSS). All gates face left. VIN1 enters from the left on the short wire that joins the gates of M2 and M1. VCONT1 and VCONT2 enter from the left at the gates of M0 and M3. VOUT1 leaves to the right from the shared drain node of M2 and M1. Each net is a short wire, so no labels are needed."
+}

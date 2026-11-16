@@ -1,0 +1,202 @@
+{
+ "devices": {
+  "M0": {
+   "col": 4,
+   "row": 1,
+   "gate": "left"
+  },
+  "M1": {
+   "col": 6,
+   "row": 1,
+   "gate": "right"
+  },
+  "M10": {
+   "col": 5,
+   "row": 0,
+   "gate": "left"
+  },
+  "M11": {
+   "col": 0,
+   "row": 0,
+   "gate": "left"
+  },
+  "M12": {
+   "col": 1,
+   "row": 0,
+   "gate": "right"
+  },
+  "M13": {
+   "col": 9,
+   "row": 0,
+   "gate": "left"
+  },
+  "M14": {
+   "col": 10,
+   "row": 0,
+   "gate": "right"
+  },
+  "M15": {
+   "col": 0,
+   "row": 3,
+   "gate": "left"
+  },
+  "M16": {
+   "col": 1,
+   "row": 3,
+   "gate": "right"
+  },
+  "M17": {
+   "col": 9,
+   "row": 3,
+   "gate": "left"
+  },
+  "M18": {
+   "col": 10,
+   "row": 3,
+   "gate": "right"
+  },
+  "M2": {
+   "col": 4,
+   "row": 2,
+   "gate": "right"
+  },
+  "M3": {
+   "col": 6,
+   "row": 2,
+   "gate": "left"
+  },
+  "M4": {
+   "col": 3,
+   "row": 2,
+   "gate": "left"
+  },
+  "M5": {
+   "col": 7,
+   "row": 2,
+   "gate": "right"
+  },
+  "M6": {
+   "col": 4,
+   "row": 3,
+   "gate": "right"
+  },
+  "M7": {
+   "col": 6,
+   "row": 3,
+   "gate": "left"
+  },
+  "M8": {
+   "col": 7,
+   "row": 3,
+   "gate": "right"
+  },
+  "M9": {
+   "col": 3,
+   "row": 3,
+   "gate": "left"
+  }
+ },
+ "labels": [
+  "VCLK1",
+  "VCM1"
+ ],
+ "ports": {
+  "VIN1": "left",
+  "VIN2": "right",
+  "VOUT1": "auto",
+  "VOUT2": "auto",
+  "VOUT3": "auto",
+  "VOUT4": "auto",
+  "VCLK1": "left"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VIN2": "in",
+  "VCLK1": "in",
+  "VOUT1": "out",
+  "VOUT2": "out",
+  "VOUT3": "out",
+  "VOUT4": "out"
+ },
+ "groups": [
+  {
+   "name": "preamp_1",
+   "devices": [
+    "M11",
+    "M12",
+    "M15",
+    "M16"
+   ]
+  },
+  {
+   "name": "preamp_2",
+   "devices": [
+    "M13",
+    "M14",
+    "M17",
+    "M18"
+   ]
+  },
+  {
+   "name": "latch_core",
+   "devices": [
+    "M10",
+    "M0",
+    "M1",
+    "M2",
+    "M3",
+    "M6",
+    "M7"
+   ]
+  },
+  {
+   "name": "latch_reset",
+   "devices": [
+    "M4",
+    "M5",
+    "M8",
+    "M9"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M0",
+   "M1"
+  ],
+  [
+   "M2",
+   "M3"
+  ],
+  [
+   "M6",
+   "M7"
+  ],
+  [
+   "M4",
+   "M5"
+  ],
+  [
+   "M9",
+   "M8"
+  ],
+  [
+   "M11",
+   "M14"
+  ],
+  [
+   "M12",
+   "M13"
+  ],
+  [
+   "M15",
+   "M18"
+  ],
+  [
+   "M16",
+   "M17"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "Back to the v1 structure and normal pitch. The latch stays on the col-5 axis: header M10 on top, the PMOS input pair M0/M1 with gates facing out, and the cross-coupled M2/M3 over M6/M7 with the X through the empty axis column. The clocked resets M4/M5/M8/M9 stay outboard with gates facing out, and VCLK1 is drawn as labels. The inverter preamps stay at the outer sides, so VIN1 enters at the left and VIN2 at the right; their outputs VOUT3/VOUT4 are wired inward to the M0/M1 gates. Normal pitch gives the X and the VOUT1/VOUT2 terminals room again."
+}

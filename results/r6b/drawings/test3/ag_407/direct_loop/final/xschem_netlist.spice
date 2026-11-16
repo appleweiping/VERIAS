@@ -1,0 +1,15 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6b_test3/ag_407/direct_loop/work/ag_407.sch
+.subckt ag_407 VDD VSS VIN1 VIN2 VB1
+*.PININFO VDD:B VSS:B VIN1:B VIN2:B VB1:B
+R2 VDD net6 resistor
+R3 VDD net5 resistor
+M3 net6 net2 net4 VSS nmos4
+M2 net5 net1 net4 VSS nmos4
+M5 net4 VB1 VSS VSS nmos4
+R0 VDD net2 resistor
+R1 VDD net1 resistor
+M0 net2 VIN1 net3 VSS nmos4
+M1 net1 VIN2 net3 VSS nmos4
+M4 net3 VB1 VSS VSS nmos4
+.ends
+.end

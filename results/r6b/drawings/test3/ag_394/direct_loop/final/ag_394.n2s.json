@@ -1,0 +1,80 @@
+{
+ "cell": "ag_394",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "cell_c96c6d5b",
+ "issues": [],
+ "labels": [
+  "VCLK1",
+  "VCLK2",
+  "VIN1",
+  "VOUT1",
+  "VSS",
+  "net2"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "C0": "C0",
+   "C1": "C1",
+   "M3": "M3",
+   "M4": "M4"
+  },
+  "net": {
+   "VCLK1": "VCLK1",
+   "VCLK2": "VCLK2",
+   "VIN1": "VIN1",
+   "VOUT1": "VOUT1",
+   "VSS": "VSS",
+   "net2": "net2"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "C0": {
+   "n": "VSS",
+   "p": "net2"
+  },
+  "C1": {
+   "n": "VSS",
+   "p": "VOUT1"
+  },
+  "M3": {
+   "b": "VSS",
+   "d": "VIN1",
+   "g": "VCLK1",
+   "s": "net2"
+  },
+  "M4": {
+   "b": "VSS",
+   "d": "net2",
+   "g": "VCLK2",
+   "s": "VOUT1"
+  }
+ },
+ "ports": [
+  {
+   "dir": null,
+   "name": "VSS"
+  },
+  {
+   "dir": null,
+   "name": "VIN1"
+  },
+  {
+   "dir": null,
+   "name": "VOUT1"
+  },
+  {
+   "dir": null,
+   "name": "VCLK1"
+  },
+  {
+   "dir": null,
+   "name": "VCLK2"
+  }
+ ],
+ "source_sha256": null,
+ "style": "house"
+}

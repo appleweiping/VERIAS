@@ -1,0 +1,17 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6b_test2/i2n_049/v4/work/i2n_049.sch
+.subckt i2n_049 AGND AVDD VOUT enb vp vn
+*.PININFO AGND:B AVDD:B VOUT:O enb:I vp:I vn:I
+M5 net1 net1 AVDD AVDD pmos
+I1 AVDD net3 DC 0
+M6 net6 net1 AVDD AVDD pmos
+M7 VOUT net6 AVDD AVDD pmos
+M8 net4 enb net3 net3 pmos
+M9 net5 vp net4 net4 pmos
+M10 net2 vn net4 net4 pmos
+M2 net1 net5 AGND AGND nmos
+M3 net5 net5 AGND AGND nmos
+M4 net2 net2 AGND AGND nmos
+M1 net6 net2 AGND AGND nmos
+R1 VOUT AGND res
+.ends
+.end

@@ -1,0 +1,130 @@
+{
+ "devices": {
+  "M1": {
+   "col": 5,
+   "row": 0,
+   "gate": "left"
+  },
+  "M2": {
+   "col": 4,
+   "row": 0,
+   "gate": "left"
+  },
+  "M3": {
+   "col": 0,
+   "row": 0,
+   "gate": "right"
+  },
+  "Q1": {
+   "col": 0,
+   "row": 3,
+   "gate": "right"
+  },
+  "Q2": {
+   "col": 4,
+   "row": 3,
+   "gate": "left"
+  },
+  "R1": {
+   "col": 0,
+   "row": 2,
+   "orient": "v",
+   "up": "net4"
+  },
+  "R2": {
+   "col": 5,
+   "row": 2,
+   "orient": "v",
+   "up": "net2"
+  },
+  "R3": {
+   "col": 1,
+   "row": 2,
+   "orient": "v",
+   "up": "net3"
+  },
+  "R4": {
+   "col": 1,
+   "row": 1,
+   "orient": "v",
+   "up": "net4"
+  },
+  "R5": {
+   "col": 3,
+   "row": 2,
+   "orient": "v",
+   "up": "net6"
+  },
+  "R6": {
+   "col": 3,
+   "row": 1,
+   "orient": "v",
+   "up": "net7"
+  },
+  "X1": {
+   "col": 2,
+   "row": 1
+  }
+ },
+ "labels": [],
+ "ports": {
+  "vdd!": "auto"
+ },
+ "port_dirs": {
+  "vdd!": "inout"
+ },
+ "groups": [
+  {
+   "name": "left core branch",
+   "devices": [
+    "M3",
+    "R1",
+    "Q1",
+    "R4",
+    "R3"
+   ]
+  },
+  {
+   "name": "error amplifier",
+   "devices": [
+    "X1"
+   ]
+  },
+  {
+   "name": "right core branch",
+   "devices": [
+    "M2",
+    "Q2",
+    "R6",
+    "R5"
+   ]
+  },
+  {
+   "name": "output branch",
+   "devices": [
+    "M1",
+    "R2"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M3",
+   "M2"
+  ],
+  [
+   "Q1",
+   "Q2"
+  ],
+  [
+   "R4",
+   "R6"
+  ],
+  [
+   "R3",
+   "R5"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "The three PMOS sources stand in the top row on one gate bar driven by X1, as in the development bandgaps. The left core (M3, R1/Q1, R4/R3) and the right core (M2, Q2, R6/R5) are mirrored about the op-amp in centre column 2. X1 sits between the divider taps net3 and net6, so each input faces its own branch. The BJTs form the bottom row, and the resistors to ground plus R1 share the row above. The output copy M1/R2 stands in the column right of the core, beside M2."
+}

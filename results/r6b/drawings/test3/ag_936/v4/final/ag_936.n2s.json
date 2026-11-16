@@ -1,0 +1,78 @@
+{
+ "cell": "ag_936",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "cell_c96c6d5b",
+ "issues": [],
+ "labels": [
+  "IIN1",
+  "IOUT1",
+  "IREF1",
+  "VSS",
+  "net11"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "M0": "M0",
+   "M1": "M1",
+   "M2": "M2",
+   "M3": "M3"
+  },
+  "net": {
+   "IIN1": "IIN1",
+   "IOUT1": "IOUT1",
+   "IREF1": "IREF1",
+   "VSS": "VSS",
+   "net11": "net11"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "M0": {
+   "b": "VSS",
+   "d": "IOUT1",
+   "g": "IREF1",
+   "s": "net11"
+  },
+  "M1": {
+   "b": "VSS",
+   "d": "net11",
+   "g": "IIN1",
+   "s": "VSS"
+  },
+  "M2": {
+   "b": "VSS",
+   "d": "IREF1",
+   "g": "net11",
+   "s": "VSS"
+  },
+  "M3": {
+   "b": "VSS",
+   "d": "IIN1",
+   "g": "IIN1",
+   "s": "VSS"
+  }
+ },
+ "ports": [
+  {
+   "dir": null,
+   "name": "VSS"
+  },
+  {
+   "dir": "in",
+   "name": "IIN1"
+  },
+  {
+   "dir": "out",
+   "name": "IOUT1"
+  },
+  {
+   "dir": "in",
+   "name": "IREF1"
+  }
+ ],
+ "source_sha256": null,
+ "style": "house"
+}

@@ -1,0 +1,44 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6b_test3/ag_1167/v4/work/ag_1167.sch
+.subckt ag_1167 VDD VSS VOUT1 VOUT2 VB1 VB2 VCONT1 VCONT2
+*.PININFO VDD:B VSS:B VOUT1:O VOUT2:O VB1:I VB2:I VCONT1:I VCONT2:I
+L4 VDD net23 inductor
+L0 VDD net26 inductor
+C14 VDD VSS capacitor
+C16 VDD VSS capacitor
+C8 VDD VSS capacitor
+L1 VDD net45 inductor
+L5 VDD net36 inductor
+C13 VOUT1 net23 capacitor
+C4 net29 net26 capacitor
+R1 net3 VB1 resistor
+C6 net31 net45 capacitor
+C15 VOUT2 net36 capacitor
+R10 net6 VSS resistor
+M4 net23 net26 VSS net6 nmos4
+L2 net26 net41 inductor
+C5 net29 net26 capacitor
+M2 net31 net3 net29 net1 nmos4
+R3 net31 VSS resistor
+C7 net31 net45 capacitor
+L3 net45 net43 inductor
+M5 net36 net45 VSS net5 nmos4
+R11 net5 VSS resistor
+R2 net29 VSS resistor
+R0 VSS net1 resistor
+C10 net28 net26 capacitor
+R5 net4 VB2 resistor
+C12 net30 net45 capacitor
+M3 net30 net4 net28 net2 nmos4
+R7 net30 VSS resistor
+C0 VCONT1 net41 capacitor
+R6 net28 VSS resistor
+R4 VSS net2 resistor
+C2 VCONT2 net43 capacitor
+C1 VCONT1 VSS capacitor
+R8 net8 VSS resistor
+M1 net41 net43 VSS net8 nmos4
+M0 net43 net41 VSS net7 nmos4
+R9 net7 VSS resistor
+C3 VCONT2 VSS capacitor
+.ends
+.end

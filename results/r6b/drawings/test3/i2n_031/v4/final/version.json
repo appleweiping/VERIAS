@@ -1,0 +1,146 @@
+{
+ "idx": 6,
+ "tag": "fin2",
+ "origin": "finish",
+ "parent": 5,
+ "electrical_ok": true,
+ "score": 2.214,
+ "sha256": "11b2a8d4b1700ba3ae6429abbfe37c4218d21e3b9d40af9f1ed44b3cbf51b78f",
+ "metrics": {
+  "n_devices": 12,
+  "errors": 0,
+  "warnings": 0,
+  "crossings": 1,
+  "bends": 11,
+  "wirelength": 2390,
+  "width": 856,
+  "height": 348,
+  "aspect": 2.46,
+  "labels": 0,
+  "bulk_labels": 0,
+  "label_nets": [],
+  "wires": 51,
+  "area_per_device": 24827,
+  "fill": 0.0834,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {},
+  "checker": "v4",
+  "routing": {
+   "crossing": 1,
+   "cost": 1.54,
+   "detour": 1,
+   "detour_px": 270.0
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 2.214
+ },
+ "lvs": "OK: name-bound exact (12 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.45,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/i2n_031/v4/steps/006_fin2/i2n_031.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test3/i2n_031/v4/steps/006_fin2/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/i2n_031/v4/work/i2n_031.sch",
+  "sch_sha256": "11b2a8d4b1700ba3ae6429abbfe37c4218d21e3b9d40af9f1ed44b3cbf51b78f",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 12,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 12,
+   "n_nets": 10,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6b_test3/i2n_031/v4/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (12 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net1",
+    "net2"
+   ],
+   "msg": "net2 crosses net1 at (420,140)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    420.0,
+    140.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net2"
+   ],
+   "kind": "detour",
+   "cost": 0.34,
+   "msg": "net2: 860 units of wire where its 5 pins need about 690 (a 170 detour)"
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "Vin2"
+   ],
+   "msg": "port Vin2 terminal is not on the outer contour: a wire at x=760, text of device C2 between it and the right edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    600.0,
+    205.0,
+    622.0,
+    215.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "Vin1"
+   ],
+   "msg": "port Vin1 terminal is not on the outer contour: device R1, text of device R1 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    218.0,
+    205.0,
+    240.0,
+    215.0
+   ]
+  }
+ ]
+}

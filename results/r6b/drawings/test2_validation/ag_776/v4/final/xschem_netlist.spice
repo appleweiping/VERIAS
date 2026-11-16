@@ -1,0 +1,13 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6b_test2/ag_776/v4/work/ag_776.sch
+.subckt ag_776 VDD VSS VIN1 VIN2 IOUT1 IOUT2 VB1 IB1
+*.PININFO VDD:B VSS:B VIN1:I VIN2:I IOUT1:O IOUT2:O VB1:I IB1:B
+M0 VDD VIN1 net3 VSS nmos4
+M4 VDD VIN2 net9 VSS nmos4
+M3 net3 VB1 VSS VSS nmos4
+M1 IOUT1 VIN1 IB1 VSS nmos4
+M7 IOUT1 net9 IB1 VSS nmos4
+M2 IOUT2 net3 IB1 VSS nmos4
+M6 IOUT2 VIN2 IB1 VSS nmos4
+M5 net9 VB1 VSS VSS nmos4
+.ends
+.end

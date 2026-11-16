@@ -1,0 +1,141 @@
+{
+ "idx": 1,
+ "tag": "drev1",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 2.924,
+ "sha256": "e97233bc6992a76b99e4988b1c357c4b376274974d1101a76e717bc7b127aefe",
+ "metrics": {
+  "n_devices": 13,
+  "errors": 0,
+  "warnings": 0,
+  "crossings": 2,
+  "bends": 7,
+  "wirelength": 2340,
+  "width": 768,
+  "height": 386,
+  "aspect": 1.99,
+  "labels": 0,
+  "bulk_labels": 0,
+  "label_nets": [],
+  "wires": 40,
+  "area_per_device": 22810,
+  "fill": 0.0842,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {},
+  "checker": "v4",
+  "routing": {
+   "crossing": 2,
+   "cost": 2.46,
+   "detour": 2,
+   "detour_px": 230.0
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 2.924
+ },
+ "lvs": "OK: name-bound exact (13 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.41,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_1024/direct_loop/steps/001_drev1/ag_1024.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_1024/direct_loop/steps/001_drev1/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_1024/direct_loop/work/ag_1024.sch",
+  "sch_sha256": "e97233bc6992a76b99e4988b1c357c4b376274974d1101a76e717bc7b127aefe",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 13,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 13,
+   "n_nets": 10,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_1024/direct_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (13 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VSS",
+    "net21"
+   ],
+   "msg": "net21 crosses VSS at (300,330)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    300.0,
+    330.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net12",
+    "net21"
+   ],
+   "msg": "net12 crosses net21 at (380,250)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    380.0,
+    250.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net8"
+   ],
+   "kind": "detour",
+   "cost": 0.22,
+   "msg": "net8: 410 units of wire where its 5 pins need about 300 (a 110 detour)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net15"
+   ],
+   "kind": "detour",
+   "cost": 0.22,
+   "msg": "net15: 450 units of wire where its 5 pins need about 340 (a 110 detour)"
+  }
+ ]
+}

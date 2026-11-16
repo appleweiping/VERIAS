@@ -1,0 +1,151 @@
+{
+ "cell": "i2n_049",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "cell_c96c6d5b",
+ "issues": [],
+ "labels": [
+  "AGND",
+  "AVDD",
+  "VOUT",
+  "enb",
+  "net1",
+  "net2",
+  "net4",
+  "net5",
+  "net6",
+  "vn",
+  "vp"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "I1": "I1",
+   "M1": "M1",
+   "M10": "M10",
+   "M2": "M2",
+   "M3": "M3",
+   "M4": "M4",
+   "M5": "M5",
+   "M6": "M6",
+   "M7": "M7",
+   "M8": "M8",
+   "M9": "M9",
+   "R1": "R1"
+  },
+  "net": {
+   "AGND": "AGND",
+   "AVDD": "AVDD",
+   "VOUT": "VOUT",
+   "enb": "enb",
+   "net1": "net1",
+   "net2": "net2",
+   "net3": "net3",
+   "net4": "net4",
+   "net5": "net5",
+   "net6": "net6",
+   "vn": "vn",
+   "vp": "vp"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "I1": {
+   "n": "net3",
+   "p": "AVDD"
+  },
+  "M1": {
+   "b": "AGND",
+   "d": "net6",
+   "g": "net2",
+   "s": "AGND"
+  },
+  "M10": {
+   "b": "net4",
+   "d": "net2",
+   "g": "vn",
+   "s": "net4"
+  },
+  "M2": {
+   "b": "AGND",
+   "d": "net1",
+   "g": "net5",
+   "s": "AGND"
+  },
+  "M3": {
+   "b": "AGND",
+   "d": "net5",
+   "g": "net5",
+   "s": "AGND"
+  },
+  "M4": {
+   "b": "AGND",
+   "d": "net2",
+   "g": "net2",
+   "s": "AGND"
+  },
+  "M5": {
+   "b": "AVDD",
+   "d": "net1",
+   "g": "net1",
+   "s": "AVDD"
+  },
+  "M6": {
+   "b": "AVDD",
+   "d": "net6",
+   "g": "net1",
+   "s": "AVDD"
+  },
+  "M7": {
+   "b": "AVDD",
+   "d": "VOUT",
+   "g": "net6",
+   "s": "AVDD"
+  },
+  "M8": {
+   "b": "net3",
+   "d": "net4",
+   "g": "enb",
+   "s": "net3"
+  },
+  "M9": {
+   "b": "net4",
+   "d": "net5",
+   "g": "vp",
+   "s": "net4"
+  },
+  "R1": {
+   "n": "AGND",
+   "p": "VOUT"
+  }
+ },
+ "ports": [
+  {
+   "dir": null,
+   "name": "AGND"
+  },
+  {
+   "dir": null,
+   "name": "AVDD"
+  },
+  {
+   "dir": "out",
+   "name": "VOUT"
+  },
+  {
+   "dir": "in",
+   "name": "enb"
+  },
+  {
+   "dir": "in",
+   "name": "vp"
+  },
+  {
+   "dir": "in",
+   "name": "vn"
+  }
+ ],
+ "source_sha256": null,
+ "style": "house"
+}

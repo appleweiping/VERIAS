@@ -1,0 +1,111 @@
+{
+ "devices": {
+  "M0": {
+   "col": 0,
+   "row": 1,
+   "gate": "left"
+  },
+  "M1": {
+   "col": 2,
+   "row": 1,
+   "gate": "right"
+  },
+  "M2": {
+   "col": 7,
+   "row": 1,
+   "gate": "right"
+  },
+  "M3": {
+   "col": 5,
+   "row": 1,
+   "gate": "left"
+  },
+  "M4": {
+   "col": 1,
+   "row": 2,
+   "gate": "right"
+  },
+  "M5": {
+   "col": 6,
+   "row": 2,
+   "gate": "left"
+  },
+  "R0": {
+   "col": 0,
+   "row": 0,
+   "orient": "v",
+   "up": "VDD"
+  },
+  "R1": {
+   "col": 2,
+   "row": 0,
+   "orient": "v",
+   "up": "VDD"
+  },
+  "R2": {
+   "col": 5,
+   "row": 0,
+   "orient": "v",
+   "up": "VDD"
+  },
+  "R3": {
+   "col": 7,
+   "row": 0,
+   "orient": "v",
+   "up": "VDD"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VIN1": "left",
+  "VIN2": "auto",
+  "VB1": "auto"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VIN2": "in",
+  "VB1": "in"
+ },
+ "groups": [
+  {
+   "name": "stage1",
+   "devices": [
+    "R0",
+    "R1",
+    "M0",
+    "M1",
+    "M4"
+   ]
+  },
+  {
+   "name": "stage2",
+   "devices": [
+    "R2",
+    "R3",
+    "M3",
+    "M2",
+    "M5"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M0",
+   "M1"
+  ],
+  [
+   "R0",
+   "R1"
+  ],
+  [
+   "M3",
+   "M2"
+  ],
+  [
+   "R2",
+   "R3"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "Same structure as before: two resistor-loaded differential pairs side by side in signal order, loads on top, pairs in the middle, each tail on its own axis at the bottom, and the VIN1 half (net22 -> M3 -> net29) on the left. The only change is a two-column wire channel (columns 3 and 4) between the stages. VIN2 can enter on M1's gate row in column 3, and net22 can drop to M3's gate in column 4. This keeps the net22/net24 crossing away from the net24 node and stops net22 crossing the VIN2 stub. The tails face each other, so VB1 stays one gate bar."
+}

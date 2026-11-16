@@ -1,0 +1,109 @@
+{
+ "idx": 3,
+ "tag": "drev3",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 5.189,
+ "sha256": "cedcd33dfdff721600b1c5269bea5f11f1bcf22ae59f977aebc0e423130a12a0",
+ "metrics": {
+  "n_devices": 10,
+  "errors": 0,
+  "warnings": 2,
+  "crossings": 0,
+  "bends": 14,
+  "wirelength": 1570,
+  "width": 524,
+  "height": 416,
+  "aspect": 1.26,
+  "labels": 0,
+  "bulk_labels": 0,
+  "label_nets": [],
+  "wires": 40,
+  "area_per_device": 21804,
+  "fill": 0.0958,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {
+   "bulk_on_gate_row": 2
+  },
+  "checker": "v4",
+  "routing": {
+   "detour_px": 190.0,
+   "cost": 0.38
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 2,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 5.189
+ },
+ "lvs": "OK: name-bound exact (10 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 2.29,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_442/direct_loop/steps/003_drev3/ag_442.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_442/direct_loop/steps/003_drev3/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_442/direct_loop/work/ag_442.sch",
+  "sch_sha256": "cedcd33dfdff721600b1c5269bea5f11f1bcf22ae59f977aebc0e423130a12a0",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 10,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 10,
+   "n_nets": 10,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_442/direct_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (10 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M6"
+   ],
+   "msg": "the bulk wire of M6 runs 50 along its gate line (the gate line seems to continue through the transistor); leave the bulk pin by a short stub and turn",
+   "kind": "bulk_on_gate_row"
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M3"
+   ],
+   "msg": "the bulk wire of M3 runs 50 along its gate line (the gate line seems to continue through the transistor); leave the bulk pin by a short stub and turn",
+   "kind": "bulk_on_gate_row"
+  }
+ ]
+}

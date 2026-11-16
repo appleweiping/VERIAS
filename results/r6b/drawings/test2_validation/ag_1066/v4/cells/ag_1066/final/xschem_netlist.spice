@@ -1,0 +1,48 @@
+** sch_path: /home/user/Netlist2Schematic/runs/r6b_test2/ag_1066/v4/work/ag_1066.sch
+.subckt ag_1066 VDD VSS IIN1 IIN2 VOUT1 VOUT2 IB1 IB2 IB3 VCLK1 VCLK2
+*.PININFO VDD:B VSS:B IIN1:I IIN2:I VOUT1:O VOUT2:O IB1:I IB2:I IB3:I VCLK1:I VCLK2:I
+M0 net41 net45 VDD VDD pmos4
+M2 net45 net45 VDD VDD pmos4
+M3 net49 net49 VDD VDD pmos4
+M1 net24 net49 VDD VDD pmos4
+M5 IB1 IB1 VSS VSS nmos4
+M4 net41 IB1 IIN1 VSS nmos4
+M7 VOUT1 IB1 net41 VDD pmos4
+M16 net45 net29 IB3 VSS nmos4
+M17 net49 net38 IB3 VSS nmos4
+M8 VOUT2 IB1 net24 VDD pmos4
+M6 net24 IB1 IIN2 VSS nmos4
+M10 VSS IB2 IB2 VDD pmos4
+M9 net40 IB2 IIN1 VDD pmos4
+M13 VOUT1 IB2 net40 VSS nmos4
+XI3 VOUT1 net38 VCLK2 VDD VSS TRANSMISSION_GATE
+XI2 VOUT2 net29 VCLK1 VDD VSS TRANSMISSION_GATE
+M12 VOUT2 IB2 net23 VSS nmos4
+M11 net23 IB2 IIN2 VDD pmos4
+M14 net40 IB3 VSS VSS nmos4
+C1 net38 VSS capacitor
+C0 net29 VSS capacitor
+M15 net23 IB3 VSS VSS nmos4
+.ends
+
+* expanding   symbol:  TRANSMISSION_GATE.sym # of pins=5
+** sym_path: /home/user/Netlist2Schematic/runs/r6b_test2/ag_1066/v4/work/TRANSMISSION_GATE.sym
+** sch_path: /home/user/Netlist2Schematic/runs/r6b_test2/ag_1066/v4/work/TRANSMISSION_GATE.sch
+.subckt TRANSMISSION_GATE A B C VDD VSS
+*.PININFO A:B B:B C:I VDD:B VSS:B
+XI0 C net1 VDD VSS INVERTER
+M0 A net1 B VDD pmos4
+M1 A C B VSS nmos4
+.ends
+
+
+* expanding   symbol:  INVERTER.sym # of pins=4
+** sym_path: /home/user/Netlist2Schematic/runs/r6b_test2/ag_1066/v4/work/INVERTER.sym
+** sch_path: /home/user/Netlist2Schematic/runs/r6b_test2/ag_1066/v4/work/INVERTER.sch
+.subckt INVERTER A Q VDD VSS
+*.PININFO A:I Q:O VDD:B VSS:B
+M0 Q A VDD VDD pmos4
+M1 Q A VSS VSS nmos4
+.ends
+
+.end

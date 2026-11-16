@@ -1,0 +1,152 @@
+{
+ "devices": {
+  "C0": {
+   "col": 0,
+   "row": 2,
+   "orient": "v",
+   "up": "net039"
+  },
+  "C2": {
+   "col": 8,
+   "row": 2,
+   "orient": "v",
+   "up": "net038"
+  },
+  "M1": {
+   "col": 6,
+   "row": 2,
+   "gate": "left"
+  },
+  "M10": {
+   "col": 6,
+   "row": 0,
+   "gate": "right"
+  },
+  "M11": {
+   "col": 7,
+   "row": 0,
+   "gate": "left"
+  },
+  "M12": {
+   "col": 3,
+   "row": 2,
+   "gate": "right"
+  },
+  "M13": {
+   "col": 5,
+   "row": 2,
+   "gate": "left"
+  },
+  "M3": {
+   "col": 1,
+   "row": 2,
+   "gate": "right"
+  },
+  "M4": {
+   "col": 7,
+   "row": 2,
+   "gate": "left"
+  },
+  "M5": {
+   "col": 2,
+   "row": 2,
+   "gate": "right"
+  },
+  "M6": {
+   "col": 2,
+   "row": 0,
+   "gate": "left"
+  },
+  "M7": {
+   "col": 1,
+   "row": 0,
+   "gate": "right"
+  },
+  "M8": {
+   "col": 3,
+   "row": 1,
+   "gate": "left",
+   "up": "IB1"
+  },
+  "M9": {
+   "col": 5,
+   "row": 1,
+   "gate": "right",
+   "up": "IB1"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VIN1": "auto",
+  "VIN2": "auto",
+  "IB1": "auto"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VIN2": "in",
+  "IB1": "in"
+ },
+ "groups": [
+  {
+   "name": "input_pair",
+   "devices": [
+    "M8",
+    "M9",
+    "M12",
+    "M13"
+   ]
+  },
+  {
+   "name": "stage2_A",
+   "devices": [
+    "M5",
+    "M6",
+    "M3",
+    "M7",
+    "C0"
+   ]
+  },
+  {
+   "name": "stage2_B",
+   "devices": [
+    "M1",
+    "M10",
+    "M4",
+    "M11",
+    "C2"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M8",
+   "M9"
+  ],
+  [
+   "M12",
+   "M13"
+  ],
+  [
+   "M6",
+   "M10"
+  ],
+  [
+   "M5",
+   "M1"
+  ],
+  [
+   "M7",
+   "M11"
+  ],
+  [
+   "M3",
+   "M4"
+  ],
+  [
+   "C0",
+   "C2"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "One vertical axis on the empty column 4. The PMOS input pair M8/M9 stands on row 1 with IB1 above it and gates facing outward to VIN1 (left) and VIN2 (right). Its NMOS loads M12/M13 stand on the bottom row with gates facing inward, joined by one VB1 bar on the axis. Each second-stage diode branch stands right next to the pair output that drives it: M6/M5 left of M8 (net01) and M10/M1 right of M9 (net028). The mirror outputs M7/M3 and M11/M4 are outboard, so each mirror's gate bar is short. The load caps C0 and C2 hang from the outputs at the outer edges. The PMOS loads share the top row and every ground device shares the bottom row. The net028->M3 and net01->M4 cross-feeds are the only long wires."
+}

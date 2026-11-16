@@ -1,0 +1,309 @@
+{
+ "idx": 5,
+ "tag": "fin2",
+ "origin": "finish",
+ "parent": 4,
+ "electrical_ok": true,
+ "score": 11.477,
+ "sha256": "145a3aec89fc00f66ea929fc374aa19bbf045fc99e444c118e8f90a7b32b12b1",
+ "metrics": {
+  "n_devices": 17,
+  "errors": 0,
+  "warnings": 0,
+  "crossings": 8,
+  "bends": 18,
+  "wirelength": 6380,
+  "width": 1158,
+  "height": 586,
+  "aspect": 1.98,
+  "labels": 0,
+  "bulk_labels": 0,
+  "label_nets": [],
+  "wires": 70,
+  "area_per_device": 39924,
+  "fill": 0.0424,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {},
+  "checker": "v4",
+  "routing": {
+   "crossing": 6,
+   "cost": 10.08,
+   "crossing_expected": 2,
+   "detour": 2,
+   "detour_px": 540.0,
+   "tap_asymmetry": 2
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 11.477
+ },
+ "lvs": "OK: name-bound exact (17 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.51,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_1134/v4/steps/005_fin2/ag_1134.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_1134/v4/steps/005_fin2/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_1134/v4/work/ag_1134.sch",
+  "sch_sha256": "145a3aec89fc00f66ea929fc374aa19bbf045fc99e444c118e8f90a7b32b12b1",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 17,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 17,
+   "n_nets": 12,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_1134/v4/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (17 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT2",
+    "VOUT4"
+   ],
+   "msg": "VOUT2 crosses VOUT4 at (500,350)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    500.0,
+    350.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT2",
+    "net50"
+   ],
+   "msg": "VOUT2 crosses net50 at (780,350)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    780.0,
+    350.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT1",
+    "VOUT2"
+   ],
+   "msg": "VOUT2 crosses VOUT1 at (860,220) (the cross-coupled X of R3.4, expected)",
+   "kind": "crossing_expected",
+   "cost": 1.0,
+   "at": [
+    860.0,
+    220.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT1",
+    "VOUT4"
+   ],
+   "msg": "VOUT1 crosses VOUT4 at (380,170)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    380.0,
+    170.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT1",
+    "VOUT3"
+   ],
+   "msg": "VOUT1 crosses VOUT3 at (220,170)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    220.0,
+    170.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT3",
+    "VOUT4"
+   ],
+   "msg": "VOUT4 crosses VOUT3 at (300,220) (the cross-coupled X of R3.4, expected)",
+   "kind": "crossing_expected",
+   "cost": 1.0,
+   "at": [
+    300.0,
+    220.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT3",
+    "net36"
+   ],
+   "msg": "VOUT3 crosses net36 at (580,490)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    580.0,
+    490.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT3",
+    "net36"
+   ],
+   "msg": "net36 crosses VOUT3 at (300,460)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    300.0,
+    460.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT1"
+   ],
+   "kind": "detour",
+   "cost": 0.4,
+   "msg": "VOUT1: 1300 units of wire where its 6 pins need about 1100 (a 200 detour)",
+   "at": [
+    648.0,
+    195.0,
+    670.0,
+    205.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT3"
+   ],
+   "kind": "detour",
+   "cost": 0.52,
+   "msg": "VOUT3: 1540 units of wire where its 6 pins need about 1280 (a 260 detour)",
+   "at": [
+    48.0,
+    135.0,
+    70.0,
+    145.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT2",
+    "VOUT3"
+   ],
+   "msg": "mirror nets VOUT3 and VOUT2 (m0/m7.d) have their port terminals at different heights (y=140 vs 220): tap mirrored pins at one level",
+   "kind": "tap_asymmetry",
+   "cost": 0.5,
+   "at": [
+    48.0,
+    135.0,
+    1122.0,
+    225.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT1",
+    "VOUT4"
+   ],
+   "msg": "mirror nets VOUT4 and VOUT1 (m2/m4.d) have their port terminals at different heights (y=220 vs 200): tap mirrored pins at one level",
+   "kind": "tap_asymmetry",
+   "cost": 0.5,
+   "at": [
+    520.0,
+    195.0,
+    670.0,
+    225.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VOUT1"
+   ],
+   "msg": "port VOUT1 terminal is not on the outer contour: a wire at x=120, a wire at x=220, a wire at x=300, a wire at x=380 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    648.0,
+    195.0,
+    670.0,
+    205.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VOUT4"
+   ],
+   "msg": "port VOUT4 terminal is not on the outer contour: a wire at x=1040, a wire at x=720, a wire at x=780, a wire at x=840 between it and the right edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    520.0,
+    215.0,
+    542.0,
+    225.0
+   ]
+  }
+ ]
+}

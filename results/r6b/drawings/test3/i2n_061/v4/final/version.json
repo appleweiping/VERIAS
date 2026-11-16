@@ -1,0 +1,149 @@
+{
+ "idx": 1,
+ "tag": "plan_s2",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 4.017,
+ "sha256": "4e468f95aa0c38219f8cc2257a446b9910821ec08d41ac9e0328056dcaab6220",
+ "metrics": {
+  "n_devices": 9,
+  "errors": 0,
+  "warnings": 1,
+  "crossings": 1,
+  "bends": 8,
+  "wirelength": 1950,
+  "width": 771,
+  "height": 426,
+  "aspect": 1.81,
+  "labels": 0,
+  "bulk_labels": 0,
+  "label_nets": [],
+  "wires": 33,
+  "area_per_device": 36487,
+  "fill": 0.0698,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {
+   "device_text_clearance": 1
+  },
+  "checker": "v4",
+  "routing": {
+   "crossing": 1,
+   "cost": 1.24,
+   "detour_px": 120.0
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 1,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 4.017
+ },
+ "lvs": "OK: name-bound exact (9 devices, 1 parameters), Netgen SKIPPED_BLACKBOX vs black boxes ['opamp_se']",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "label_merged": [],
+  "label_pieces": {},
+  "port_side_mismatch": [],
+  "bulk_labels": [],
+  "ports_not_drawn_as_terminal": [],
+  "port_not_at_edge": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "clock_rollbacks": [],
+  "honoured": true,
+  "honoured_wires_ok": true,
+  "engine_labels": [],
+  "label_policy_wired": []
+ },
+ "seconds": 0.82,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/i2n_061/v4/steps/001_plan_s2/i2n_061.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test3/i2n_061/v4/steps/001_plan_s2/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/i2n_061/v4/work/i2n_061.sch",
+  "sch_sha256": "4e468f95aa0c38219f8cc2257a446b9910821ec08d41ac9e0328056dcaab6220",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 9,
+   "params_checked": 1,
+   "params_text": 1,
+   "tokens_checked": 7,
+   "n_nets": 7,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "SKIPPED_BLACKBOX",
+   "reference": "black boxes ['opamp_se']",
+   "report": null
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (9 devices, 1 parameters), Netgen SKIPPED_BLACKBOX vs black boxes ['opamp_se']",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "V1"
+   ],
+   "msg": "text '+' of V1 touches the symbol lines of V1 (0.0 units; keep 3)",
+   "kind": "device_text_clearance",
+   "boxes": [
+    [
+     487.0,
+     206.0,
+     492.0,
+     216.4
+    ]
+   ],
+   "wires": [
+    [
+     490.0,
+     190.0,
+     490.0,
+     206.0
+    ]
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net1",
+    "net4"
+   ],
+   "msg": "net4 crosses net1 at (450,170)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    450.0,
+    170.0
+   ]
+  }
+ ]
+}

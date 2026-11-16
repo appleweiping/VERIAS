@@ -1,0 +1,125 @@
+{
+ "devices": {
+  "C0": {
+   "col": 0,
+   "row": 1,
+   "orient": "v",
+   "up": "VOUT1"
+  },
+  "C1": {
+   "col": 4,
+   "row": 1,
+   "orient": "v",
+   "up": "VOUT2"
+  },
+  "M0": {
+   "col": 1,
+   "row": 1,
+   "gate": "right"
+  },
+  "M1": {
+   "col": 1,
+   "row": 2,
+   "gate": "left"
+  },
+  "M2": {
+   "col": 3,
+   "row": 2,
+   "gate": "right"
+  },
+  "M5": {
+   "col": 3,
+   "row": 1,
+   "gate": "left"
+  },
+  "R0": {
+   "col": 1,
+   "row": 0,
+   "orient": "v",
+   "up": "VDD"
+  },
+  "R1": {
+   "col": 3,
+   "row": 0,
+   "orient": "v",
+   "up": "VDD"
+  },
+  "R2": {
+   "col": 0,
+   "row": 2,
+   "orient": "h",
+   "left": "VIN1"
+  },
+  "R3": {
+   "col": 4,
+   "row": 2,
+   "orient": "h",
+   "left": "net08"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "VIN1": "left",
+  "VIN2": "right",
+  "VOUT1": "left",
+  "VOUT2": "right",
+  "VB1": "auto",
+  "VB2": "auto",
+  "IB1": "auto"
+ },
+ "port_dirs": {
+  "VIN1": "in",
+  "VIN2": "in",
+  "VB1": "in",
+  "VB2": "in",
+  "IB1": "inout",
+  "VOUT1": "out",
+  "VOUT2": "out"
+ },
+ "groups": [
+  {
+   "name": "left half",
+   "devices": [
+    "R2",
+    "M1",
+    "M0",
+    "R0",
+    "C0"
+   ]
+  },
+  {
+   "name": "right half",
+   "devices": [
+    "R3",
+    "M2",
+    "M5",
+    "R1",
+    "C1"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M1",
+   "M2"
+  ],
+  [
+   "M0",
+   "M5"
+  ],
+  [
+   "R0",
+   "R1"
+  ],
+  [
+   "C0",
+   "C1"
+  ],
+  [
+   "R2",
+   "R3"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "The two halves mirror each other about the empty centre column 2. Each half is one vertical branch: load resistor at the top, cascode in the middle, input device at the bottom. The input devices' gates face outward and are fed by horizontal input resistors on the bottom row, so VIN1 enters at the left and VIN2 at the right. The output capacitors hang outboard beside the cascodes on the output nodes, and VOUT1/VOUT2 leave at the left/right edges. The cascode gates face inward so that VB1 and VB2 come in through the central gap. The input sources join on the axis at the bottom as IB1."
+}

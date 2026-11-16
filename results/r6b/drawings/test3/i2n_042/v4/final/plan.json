@@ -1,0 +1,173 @@
+{
+ "devices": {
+  "C1": {
+   "col": 6,
+   "row": 2,
+   "orient": "v",
+   "up": "net5"
+  },
+  "M1": {
+   "col": 0,
+   "row": 2,
+   "gate": "right",
+   "up": "net2"
+  },
+  "M10": {
+   "col": 1,
+   "row": 3,
+   "gate": "left",
+   "up": "net1"
+  },
+  "M11": {
+   "col": 2,
+   "row": 2,
+   "gate": "left",
+   "up": "net4"
+  },
+  "M12": {
+   "col": 7,
+   "row": 3,
+   "gate": "left",
+   "up": "Vo"
+  },
+  "M13": {
+   "col": 5,
+   "row": 3,
+   "gate": "right",
+   "up": "net3"
+  },
+  "M14": {
+   "col": 3,
+   "row": 3,
+   "gate": "left",
+   "up": "net8"
+  },
+  "M15": {
+   "col": 4,
+   "row": 2,
+   "gate": "right",
+   "up": "net7"
+  },
+  "M2": {
+   "col": 0,
+   "row": 1,
+   "gate": "right",
+   "up": "net6"
+  },
+  "M3": {
+   "col": 0,
+   "row": 0,
+   "gate": "right",
+   "up": "VDD"
+  },
+  "M4": {
+   "col": 7,
+   "row": 0,
+   "gate": "left",
+   "up": "VDD"
+  },
+  "M5": {
+   "col": 4,
+   "row": 0,
+   "gate": "left",
+   "up": "VDD"
+  },
+  "M6": {
+   "col": 5,
+   "row": 0,
+   "gate": "left",
+   "up": "VDD"
+  },
+  "M7": {
+   "col": 2,
+   "row": 0,
+   "gate": "right",
+   "up": "VDD"
+  },
+  "M8": {
+   "col": 0,
+   "row": 3,
+   "gate": "right",
+   "up": "net1"
+  },
+  "M9": {
+   "col": 6,
+   "row": 1,
+   "gate": "left",
+   "up": "net3"
+  },
+  "V1": {
+   "col": 1,
+   "row": 1,
+   "up": "VDD"
+  }
+ },
+ "labels": [],
+ "ports": {
+  "Vin_m": "auto",
+  "Vin_p": "auto",
+  "Vo": "right",
+  "VDD": "auto"
+ },
+ "port_dirs": {
+  "Vin_m": "in",
+  "Vin_p": "in",
+  "Vo": "out",
+  "VDD": "inout"
+ },
+ "groups": [
+  {
+   "name": "bias_stack",
+   "devices": [
+    "M3",
+    "M2",
+    "M1",
+    "M8",
+    "M10",
+    "V1"
+   ]
+  },
+  {
+   "name": "first_stage",
+   "devices": [
+    "M11",
+    "M15",
+    "M14",
+    "M7",
+    "M5"
+   ]
+  },
+  {
+   "name": "compensation",
+   "devices": [
+    "M6",
+    "M13",
+    "M9",
+    "C1"
+   ]
+  },
+  {
+   "name": "output_stage",
+   "devices": [
+    "M4",
+    "M12"
+   ]
+  }
+ ],
+ "pairs": [
+  [
+   "M11",
+   "M15"
+  ],
+  [
+   "M7",
+   "M5"
+  ],
+  [
+   "M13",
+   "M12"
+  ]
+ ],
+ "spacing": "normal",
+ "notes": "Same structure as v0: the bias diode stack on the left; the first stage symmetric about the tail M14, with the input gates facing out and the mirror gates facing in; the compensation branch M6/M9/M13/C1; the output stage M4/M12 at the right with Vo leaving at the right edge. Changes: Vin_m becomes a short wired terminal beside the M11 gate, so it no longer crosses the bias stack's net1/net2 lines. M13 now faces M12, so the two net1 sinks are mirror images joined by one short gate bar between them."
+}

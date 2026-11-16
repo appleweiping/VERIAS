@@ -1,0 +1,83 @@
+{
+ "cell": "NAND",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "NAND",
+ "issues": [],
+ "labels": [
+  "A",
+  "B",
+  "Q",
+  "VDD",
+  "VSS"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "M0": "M0",
+   "M1": "M1",
+   "M2": "M2",
+   "M3": "M3"
+  },
+  "net": {
+   "A": "A",
+   "B": "B",
+   "Q": "Q",
+   "VDD": "VDD",
+   "VSS": "VSS",
+   "net10": "net10"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "M0": {
+   "b": "VDD",
+   "d": "Q",
+   "g": "A",
+   "s": "VDD"
+  },
+  "M1": {
+   "b": "VDD",
+   "d": "Q",
+   "g": "B",
+   "s": "VDD"
+  },
+  "M2": {
+   "b": "VSS",
+   "d": "Q",
+   "g": "A",
+   "s": "net10"
+  },
+  "M3": {
+   "b": "VSS",
+   "d": "net10",
+   "g": "B",
+   "s": "VSS"
+  }
+ },
+ "ports": [
+  {
+   "dir": "in",
+   "name": "A"
+  },
+  {
+   "dir": "in",
+   "name": "B"
+  },
+  {
+   "dir": "out",
+   "name": "Q"
+  },
+  {
+   "dir": null,
+   "name": "VDD"
+  },
+  {
+   "dir": null,
+   "name": "VSS"
+  }
+ ],
+ "source_sha256": null,
+ "style": "house"
+}

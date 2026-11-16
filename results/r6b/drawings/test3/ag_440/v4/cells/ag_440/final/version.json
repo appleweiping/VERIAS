@@ -1,0 +1,169 @@
+{
+ "idx": 6,
+ "tag": "fin3",
+ "origin": "finish",
+ "parent": 5,
+ "electrical_ok": true,
+ "score": 1.72,
+ "sha256": "836ae1b2db75bb6e6bfa90fcfc4ee7b3f17d73f5d388dd957f778f3a03e97e0c",
+ "metrics": {
+  "n_devices": 9,
+  "errors": 0,
+  "warnings": 0,
+  "crossings": 0,
+  "bends": 8,
+  "wirelength": 2610,
+  "width": 951,
+  "height": 546,
+  "aspect": 1.74,
+  "labels": 0,
+  "bulk_labels": 0,
+  "label_nets": [],
+  "wires": 36,
+  "area_per_device": 57728,
+  "fill": 0.0855,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {},
+  "checker": "v4",
+  "routing": {
+   "detour_px": 100.0,
+   "cost": 0.2
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 1.72
+ },
+ "lvs": "OK: name-bound exact (47 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.4,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_440/v4/cells/ag_440/steps/006_fin3/ag_440.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_440/v4/cells/ag_440/steps/006_fin3/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_440/v4/work/ag_440.sch",
+  "sch_sha256": "836ae1b2db75bb6e6bfa90fcfc4ee7b3f17d73f5d388dd957f778f3a03e97e0c",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 47,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 35,
+   "n_nets": 30,
+   "renamed_nets": [
+    [
+     "net35",
+     "net1"
+    ],
+    [
+     "net36",
+     "net3"
+    ],
+    [
+     "net37",
+     "net4"
+    ],
+    [
+     "net38",
+     "net2"
+    ],
+    [
+     "xi0/net47",
+     "xi0/net8"
+    ],
+    [
+     "xi0/net48",
+     "xi0/net7"
+    ],
+    [
+     "xi0/net50",
+     "xi0/net4"
+    ],
+    [
+     "xi0/net55",
+     "xi0/net6"
+    ],
+    [
+     "xi0/net61",
+     "xi0/net1"
+    ],
+    [
+     "xi0/net62",
+     "xi0/net3"
+    ],
+    [
+     "xi0/net63",
+     "xi0/net2"
+    ],
+    [
+     "xi0/net65",
+     "xi0/net5"
+    ],
+    [
+     "xi0/xi0/net10",
+     "xi0/xi0/net1"
+    ],
+    [
+     "xi0/xi2/net5",
+     "xi0/xi2/net1"
+    ],
+    [
+     "xi0/xi3/net5",
+     "xi0/xi3/net1"
+    ],
+    [
+     "xi0/xi4/net5",
+     "xi0/xi4/net1"
+    ],
+    [
+     "xi0/xi5/net5",
+     "xi0/xi5/net1"
+    ],
+    [
+     "xi0/xi6/net5",
+     "xi0/xi6/net1"
+    ],
+    [
+     "xi0/xi7/net5",
+     "xi0/xi7/net1"
+    ],
+    [
+     "xi0/xi8/net5",
+     "xi0/xi8/net1"
+    ]
+   ],
+   "n_renamed": 21
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6b_test3/ag_440/v4/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (47 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": []
+}

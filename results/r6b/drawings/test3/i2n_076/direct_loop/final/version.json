@@ -1,0 +1,128 @@
+{
+ "idx": 0,
+ "tag": "direct",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 0.509,
+ "sha256": "7b4d3c963025f876e54ce043d15131e92283b332b06fc24c0a57a68adb4b382e",
+ "metrics": {
+  "n_devices": 9,
+  "errors": 0,
+  "warnings": 0,
+  "crossings": 0,
+  "bends": 5,
+  "wirelength": 1520,
+  "width": 516,
+  "height": 346,
+  "aspect": 1.49,
+  "labels": 0,
+  "bulk_labels": 0,
+  "label_nets": [],
+  "wires": 30,
+  "area_per_device": 19849,
+  "fill": 0.1075,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {},
+  "checker": "v4",
+  "routing": {
+   "detour_px": 80.0,
+   "cost": 0.16
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 0.509
+ },
+ "lvs": "OK: name-bound exact (9 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 0.48,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/i2n_076/direct_loop/steps/000_direct/i2n_076.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test3/i2n_076/direct_loop/steps/000_direct/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test3/i2n_076/direct_loop/work/i2n_076.sch",
+  "sch_sha256": "7b4d3c963025f876e54ce043d15131e92283b332b06fc24c0a57a68adb4b382e",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 9,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 9,
+   "n_nets": 10,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6b_test3/i2n_076/direct_loop/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (9 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "vbias"
+   ],
+   "msg": "port vbias terminal is not on the outer contour: a wire at y=340, device M6, label VSS, rail VSS between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    288.0,
+    345.0,
+    310.0,
+    355.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "vinp"
+   ],
+   "msg": "port vinp terminal is not on the outer contour: a wire at x=420, a wire at x=480, a wire at y=220 between it and the right edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    330.0,
+    205.0,
+    352.0,
+    215.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "0"
+   ],
+   "msg": "1 unnamed ground glyph(s) (node 0) beside named grounds ['VSS']: two ground styles",
+   "kind": "ground_styles"
+  }
+ ]
+}

@@ -1,0 +1,499 @@
+{
+ "idx": 7,
+ "tag": "fin2",
+ "origin": "finish",
+ "parent": 6,
+ "electrical_ok": true,
+ "score": 30.184,
+ "sha256": "a9a1af485bb715f8db32e4d0a9330892e5e5c5c103c346c48746b7953af8d2ea",
+ "metrics": {
+  "n_devices": 26,
+  "errors": 0,
+  "warnings": 9,
+  "crossings": 3,
+  "bends": 35,
+  "wirelength": 13290,
+  "width": 2350,
+  "height": 1111,
+  "aspect": 2.12,
+  "labels": 9,
+  "bulk_labels": 0,
+  "label_nets": [
+   "VCLK1",
+   "VCLK2"
+  ],
+  "wires": 124,
+  "area_per_device": 100390,
+  "fill": 0.0206,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {
+   "device_text_on_wire": 3,
+   "empty_region": 1,
+   "label_text_on_wire": 1
+  },
+  "checker": "v4",
+  "routing": {
+   "crossing": 3,
+   "cost": 5.12,
+   "jog": 2,
+   "detour": 2,
+   "detour_px": 560.0
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 3,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 5,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 1
+  },
+  "score": 30.184
+ },
+ "lvs": "OK: name-bound exact (26 devices, 0 parameters), Netgen MATCH vs original deck",
+ "fidelity": {},
+ "seconds": 1.0,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_803/v4/steps/007_fin2/ag_803.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_803/v4/steps/007_fin2/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_803/v4/work/ag_803.sch",
+  "sch_sha256": "a9a1af485bb715f8db32e4d0a9330892e5e5c5c103c346c48746b7953af8d2ea",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 26,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 26,
+   "n_nets": 23,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "MATCH",
+   "reference": "original deck",
+   "report": "/home/user/Netlist2Schematic/runs/r6b_test2/ag_803/v4/work/lvs/report.txt"
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (26 devices, 0 parameters), Netgen MATCH vs original deck",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M19"
+   ],
+   "msg": "text 'M19' of M19 lies on 1 wire(s)",
+   "kind": "device_text_on_wire",
+   "boxes": [
+    [
+     766.0,
+     124.0,
+     786.9,
+     138.4
+    ]
+   ],
+   "wires": [
+    [
+     780.0,
+     110.0,
+     780.0,
+     170.0
+    ]
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M15"
+   ],
+   "msg": "text 'M15' of M15 lies on 1 wire(s)",
+   "kind": "device_text_on_wire",
+   "boxes": [
+    [
+     253.1,
+     824.0,
+     274.0,
+     838.4
+    ]
+   ],
+   "wires": [
+    [
+     260.0,
+     810.0,
+     260.0,
+     840.0
+    ]
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "M17"
+   ],
+   "msg": "text 'M17' of M17 lies on 1 wire(s)",
+   "kind": "device_text_on_wire",
+   "boxes": [
+    [
+     573.1,
+     824.0,
+     594.0,
+     838.4
+    ]
+   ],
+   "wires": [
+    [
+     580.0,
+     810.0,
+     580.0,
+     840.0
+    ]
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [
+    "n2s_n28"
+   ],
+   "msg": "text 'net010' of n2s_n28 lies on 1 wire(s)",
+   "kind": "label_text_on_wire",
+   "boxes": [
+    [
+     555.2,
+     655.5,
+     597.0,
+     669.9
+    ]
+   ],
+   "wires": [
+    [
+     570.0,
+     180.0,
+     570.0,
+     670.0
+    ]
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net010",
+    "net05"
+   ],
+   "msg": "net010 crosses net05 at (700,670)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    700.0,
+    670.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net82",
+    "net87"
+   ],
+   "msg": "net82 crosses net87 at (1880,720)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    1880.0,
+    720.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net77",
+    "net91"
+   ],
+   "msg": "net77 crosses net91 at (1880,1010)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    1880.0,
+    1010.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net05"
+   ],
+   "msg": "net05 has a 30-unit jog between the bends at (580,810) and (580,840): straighten it (a terminal or tap level with the lead it joins)",
+   "kind": "jog",
+   "cost": 0.5,
+   "at": [
+    580.0,
+    810.0,
+    580.0,
+    840.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net05"
+   ],
+   "msg": "net05 has a 30-unit jog between the bends at (260,810) and (260,840): straighten it (a terminal or tap level with the lead it joins)",
+   "kind": "jog",
+   "cost": 0.5,
+   "at": [
+    260.0,
+    810.0,
+    260.0,
+    840.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net05"
+   ],
+   "kind": "detour",
+   "cost": 0.66,
+   "msg": "net05: 2980 units of wire where its 8 pins need about 2650 (a 330 detour)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net77"
+   ],
+   "kind": "detour",
+   "cost": 0.16,
+   "msg": "net77: 450 units of wire where its 4 pins need about 370 (a 80 detour)"
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VB1"
+   ],
+   "msg": "port VB1 terminal is not on the outer contour: a wire at x=1200, a wire at x=140, a wire at x=1500, a wire at x=1560 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    1938.0,
+    765.0,
+    1960.0,
+    775.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VB2"
+   ],
+   "msg": "port VB2 terminal is not on the outer contour: a wire at x=1850, a wire at x=1880, a wire at x=60, a wire at x=810 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    1938.0,
+    905.0,
+    1960.0,
+    915.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VB3"
+   ],
+   "msg": "port VB3 terminal is not on the outer contour: a wire at x=1200, a wire at x=1500, a wire at x=1880, a wire at x=570 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    1938.0,
+    625.0,
+    1960.0,
+    635.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "IB1"
+   ],
+   "msg": "port IB1 terminal is not on the outer contour: a wire at x=140, a wire at x=280, a wire at x=60, a wire at x=600 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    1498.0,
+    855.0,
+    1520.0,
+    865.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VCLK1"
+   ],
+   "msg": "port VCLK1 terminal is not on the outer contour: a wire at x=570, device C3 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    658.0,
+    105.0,
+    680.0,
+    115.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VCLK1"
+   ],
+   "msg": "port net VCLK1 is drawn by a port terminal wired to one pin and by 5 net label(s) at other pins",
+   "kind": "mixed",
+   "at": [
+    658.0,
+    105.0,
+    680.0,
+    115.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VCLK2"
+   ],
+   "msg": "port VCLK2 terminal is not on the outer contour: a wire at x=1200, a wire at x=570, a wire at x=760 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    1458.0,
+    385.0,
+    1480.0,
+    395.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VCLK2"
+   ],
+   "msg": "port net VCLK2 is drawn by a port terminal wired to one pin and by 4 net label(s) at other pins",
+   "kind": "mixed",
+   "at": [
+    1458.0,
+    385.0,
+    1480.0,
+    395.0
+   ]
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m11",
+    "m19"
+   ],
+   "msg": "matched pair m11/m19 neither at the same height nor in the same column (dx=-800, dy=-280)",
+   "at": [
+    720.0,
+    80.0,
+    1562.0,
+    420.0
+   ]
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m0",
+    "m1",
+    "m8",
+    "m9"
+   ],
+   "msg": "pairs m0/m1 and m8/m9 share nets but their symmetry axes differ (x=1960 vs 1640): one differential core should have one axis",
+   "at": [
+    1520.0,
+    640.0,
+    2040.0,
+    840.0
+   ]
+  },
+  {
+   "rule": "R3",
+   "severity": "warn",
+   "where": [
+    "m2",
+    "m3",
+    "m8",
+    "m9"
+   ],
+   "msg": "pairs m2/m3 and m8/m9 share nets but their symmetry axes differ (x=1960 vs 1640): one differential core should have one axis",
+   "at": [
+    1520.0,
+    780.0,
+    2040.0,
+    840.0
+   ]
+  },
+  {
+   "rule": "L4",
+   "severity": "warn",
+   "where": [
+    "m8",
+    "m9"
+   ],
+   "msg": "series stack m8-m9 (net IB1) is split over two columns (dx=160); keep the stack vertical",
+   "at": [
+    1520.0,
+    780.0,
+    1760.0,
+    840.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "warn",
+   "where": [],
+   "msg": "(R7.3) large empty region 560x560 at (-16,56), 12% of the sheet: move a block into it or close the gap",
+   "kind": "empty_region",
+   "at": [
+    -16.1808,
+    55.5,
+    543.8192,
+    615.5
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "(R7.3) sparse drawing: 100k units^2 per device"
+  }
+ ]
+}

@@ -1,0 +1,352 @@
+{
+ "idx": 2,
+ "tag": "plan_s3",
+ "origin": "engine",
+ "parent": null,
+ "electrical_ok": true,
+ "score": 11.313,
+ "sha256": "6ee9e436ce436356af50e8ccc9c97d43a6fb0b5f7bf905f7ad8973eecf15b392",
+ "metrics": {
+  "n_devices": 13,
+  "errors": 0,
+  "warnings": 0,
+  "crossings": 6,
+  "bends": 27,
+  "wirelength": 7010,
+  "width": 944,
+  "height": 828,
+  "aspect": 1.14,
+  "labels": 0,
+  "bulk_labels": 0,
+  "label_nets": [],
+  "wires": 69,
+  "area_per_device": 60096,
+  "fill": 0.0645,
+  "port_edge_miss": [],
+  "floating_ports": [],
+  "r7_kinds": {},
+  "checker": "v4",
+  "routing": {
+   "crossing": 6,
+   "cost": 8.76,
+   "crossing_at_junction": 1,
+   "jog": 1,
+   "detour": 4,
+   "detour_px": 630.0
+  },
+  "by_rule": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 0,
+   "R5": 0,
+   "R6": 0,
+   "R7": 0,
+   "R8": 0,
+   "L1": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "score": 11.313
+ },
+ "lvs": "OK: name-bound exact (13 devices, 0 parameters), Netgen SKIPPED_BLACKBOX vs black boxes ['opamp_fd']",
+ "fidelity": {
+  "slots": "exact",
+  "gate_mismatch": [],
+  "label_rollbacks": [],
+  "label_merged": [],
+  "label_pieces": {},
+  "port_side_mismatch": [],
+  "bulk_labels": [],
+  "ports_not_drawn_as_terminal": [],
+  "port_not_at_edge": [],
+  "rung": 0,
+  "fallback_labels": false,
+  "clock_rollbacks": [],
+  "honoured": true,
+  "honoured_wires_ok": true,
+  "engine_labels": [],
+  "label_policy_wired": []
+ },
+ "seconds": 0.48,
+ "error": "",
+ "engine_info": {
+  "rung": 0,
+  "fallback": false,
+  "route_failed": []
+ },
+ "sch": "/home/user/Netlist2Schematic/runs/r6b_test2/i2n_105/v4/steps/002_plan_s3/i2n_105.sch",
+ "png": "/home/user/Netlist2Schematic/runs/r6b_test2/i2n_105/v4/steps/002_plan_s3/drawing.png",
+ "lvs_detail": {
+  "sch": "/home/user/Netlist2Schematic/runs/r6b_test2/i2n_105/v4/work/i2n_105.sch",
+  "sch_sha256": "6ee9e436ce436356af50e8ccc9c97d43a6fb0b5f7bf905f7ad8973eecf15b392",
+  "name_bound": {
+   "ok": true,
+   "issues": [],
+   "n_issues": 0,
+   "devices": 13,
+   "params_checked": 0,
+   "params_text": 0,
+   "tokens_checked": 11,
+   "n_nets": 18,
+   "renamed_nets": [],
+   "n_renamed": 0
+  },
+  "netgen": {
+   "verdict": "SKIPPED_BLACKBOX",
+   "reference": "black boxes ['opamp_fd']",
+   "report": null
+  },
+  "ok": true,
+  "summary": "OK: name-bound exact (13 devices, 0 parameters), Netgen SKIPPED_BLACKBOX vs black boxes ['opamp_fd']",
+  "reopen": {
+   "ok": true,
+   "identical": true,
+   "error": ""
+  }
+ },
+ "findings": [
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net2",
+    "net4"
+   ],
+   "msg": "net2 crosses net4 at (760,300)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    760.0,
+    300.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net1",
+    "net3"
+   ],
+   "msg": "net1 crosses net3 at (120,300)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    120.0,
+    300.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net1",
+    "net3"
+   ],
+   "msg": "the crossing of net1 and net3 at (120,300) is 20 from a junction of net3 at (120,320): it reads as a connection; cross farther from the node",
+   "kind": "crossing_at_junction",
+   "cost": 1.0,
+   "at": [
+    120.0,
+    300.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net3",
+    "net6"
+   ],
+   "msg": "net6 crosses net3 at (360,340)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    360.0,
+    340.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net4",
+    "net7"
+   ],
+   "msg": "net7 crosses net4 at (690,390)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    690.0,
+    390.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT_p",
+    "net2"
+   ],
+   "msg": "VOUT_p crosses net2 at (800,430)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    800.0,
+    430.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "VOUT_n",
+    "net1"
+   ],
+   "msg": "VOUT_n crosses net1 at (80,430)",
+   "kind": "crossing",
+   "cost": 1.0,
+   "at": [
+    80.0,
+    430.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net7"
+   ],
+   "msg": "net7 has a 30-unit jog between the bends at (570,390) and (570,420): straighten it (a terminal or tap level with the lead it joins)",
+   "kind": "jog",
+   "cost": 0.5,
+   "at": [
+    570.0,
+    390.0,
+    570.0,
+    420.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net2"
+   ],
+   "kind": "detour",
+   "cost": 0.18,
+   "msg": "net2: 1200 units of wire where its 4 pins need about 1110 (a 90 detour)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net4"
+   ],
+   "kind": "detour",
+   "cost": 0.28,
+   "msg": "net4: 810 units of wire where its 3 pins need about 670 (a 140 detour)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net8"
+   ],
+   "kind": "detour",
+   "cost": 0.28,
+   "msg": "net8: 630 units of wire where its 2 pins need about 490 (a 140 detour)"
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [
+    "net6"
+   ],
+   "kind": "detour",
+   "cost": 0.44,
+   "msg": "net6: 570 units of wire where its 2 pins need about 350 (a 220 detour)"
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "V2"
+   ],
+   "msg": "port net V2 is drawn by a port terminal wired to one pin and by 1 net label(s) at other pins",
+   "kind": "mixed",
+   "at": [
+    18.0,
+    105.0,
+    40.0,
+    115.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VIN_p"
+   ],
+   "msg": "port VIN_p terminal is not on the outer contour: a wire at x=120 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    178.0,
+    245.0,
+    200.0,
+    255.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VIN_n"
+   ],
+   "msg": "port VIN_n terminal is not on the outer contour: a wire at x=760 between it and the right edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    680.0,
+    245.0,
+    702.0,
+    255.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "V1"
+   ],
+   "msg": "port V1 terminal is not on the outer contour: a wire at y=110, device M4, text of device M4 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    338.0,
+    105.0,
+    360.0,
+    115.0
+   ]
+  },
+  {
+   "rule": "R2",
+   "severity": "info",
+   "where": [
+    "VCMFB"
+   ],
+   "msg": "port VCMFB terminal is not on the outer contour: a wire at x=120, device M9, text of device M9 between it and the left edge; it is wired to its pin (an edge position on a straight run reads best when one is free)",
+   "kind": "blocked",
+   "at": [
+    658.0,
+    785.0,
+    680.0,
+    795.0
+   ]
+  },
+  {
+   "rule": "R7",
+   "severity": "info",
+   "where": [],
+   "msg": "(R7.3) sparse drawing: 60k units^2 per device"
+  }
+ ]
+}
