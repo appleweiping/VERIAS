@@ -11,6 +11,40 @@ The task is the inverse of schematic-image-to-netlist extraction such as
 Masala-CHAI ([arXiv:2411.14299](https://arxiv.org/abs/2411.14299)). The work is being prepared for the DAC 2027 Research
 Track.
 
+> **Status (2026-11-16, round 6b final: method v4, final test split test3).**
+> *One framework, any model, one drawing format.* Model access (`src/n2s/model/`, `configs/models.toml`: Claude Code
+> CLI on a subscription - every experiment, Opus 5.5 -, the Anthropic API, any OpenAI-compatible endpoint), the xschem
+> editor layer (`src/n2s/xs/`) and the engineering layer (`src/n2s/engineer/`) are separate. One tool registry
+> (`engineer/workbench.py`: brief, rules, draw_plan, apply_ops, **get_drawing / set_drawing**, show, status, finalize,
+> cells) serves the fixed loop (`python -m n2s.engineer run DECK --arm v4 --model PROFILE`), the API tool-calling
+> agent, the MCP server for Claude Code (`.mcp.json`) and the CLI (`drawing` / `setdrawing` for script finishing;
+> skill `.claude/skills/n2s-engineer/SKILL.md`). Your own API: add a profile to `configs/models.toml`, key in `.env`.
+> *Method v4* (`loop.py` arm `v4`): exact analysis brief + house rules + two retrieved designer exemplars; 4
+> independent floor plans, each realised exactly by the engine in xschem (saved, re-opened, re-netlisted, name-bound
+> + Netgen); reference-free consensus; review loop on the saved drawing; **script finishing**: the delivered drawing is
+> written in the editor drawing format and Claude edits it like a designer finishing by hand (designer checklist, up to
+> 3 rounds), every revision rebuilt and re-verified; v3 engine presentation (ports wired, loop-avoiding variants, house
+> checks choosing among the engine's variants). Frozen at d46757d (local tag r6b-v4-final).
+> *Protocol.* Development data: dev (22) + the retired original test split (96); validation: test2 (48; its blind
+> audit drove v3/v4); final test: **test3**, 47 fresh pairs (`data/r6_bench/TEST3_*.json`: seeded stratified selection
+> disjoint from every earlier pair and candidate, 18 broken source netlists rejected, every annotation re-checked by a
+> second agent), run once.
+> **Results (test3, `results/r6b/test3/`, paper tables `paper/r6b/tables/`):** ours 47/47 electrically exact, DF 0.696;
+> LLM editor scripting with the same check-and-fix loop 47/47, 0.700 (ours -0.003, 95% CI [-0.037, +0.029]: parity);
+> one-shot scripting 44/47, 0.657 (+0.040 [-0.018, +0.108]); EEschematic 3/47; ELK 0.22; the engine alone 0.49 (the
+> LLM adds +0.205 [+0.152, +0.256]). Fewest house-rule warnings (0.7 vs 1.2 per drawing). Best on amplifiers,
+> comparators, power management, hierarchical designs and Image2Net; behind on RF (0.51 vs 0.66, textbook signal-flow
+> figures) and the two current mirrors. **Blind audit vs scripting + loop (`results/r6b/test3/pref/`): accepted
+> without rework by both judges 31 vs 32 of 47, but preferred head-to-head 14 vs 26 (closer to official) and 15 vs 25
+> (readability)** - judges cite spacing (empty areas), label stubs and detours. **Script finishing** (finished vs the
+> same drawing unfinished, `pref_finish/`): closer to official 25-19-3, more readable 35-9-3, accepted 43 vs 23 - the
+> component that closed most of the presentation gap (DF unchanged). Ablations: plan +0.18 over the engine, loop
+> +0.013, house rules +0.020 and 3x fewer warnings; sampling/consensus, exemplars, picture and brief within noise on
+> this split. Review decks: `results/r6b/deck/review_deck_test3.pptx` (netlist | Script+L | ours | official, complex
+> circuits enlarged) and `review_deck_test3_finishing.pptx` (ours before | after finishing | official); development
+> evidence for v3/v4: `results/r6b/v3dev/`, `results/r6b/v4dev/`. No Virtuoso environment was available: native
+> import into Virtuoso remains unvalidated (offline adapter prototype only).
+>
 > **Status (2026-11-15, round 6b: one framework, revised method v2, fresh test split).**
 > *One framework, any model.* The model access layer (`src/n2s/model/`, profiles in `configs/models.toml`: Claude
 > Code CLI on a subscription - used for every experiment, Opus 5.5 -, the Anthropic API, any OpenAI-compatible

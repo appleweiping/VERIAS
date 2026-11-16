@@ -74,7 +74,8 @@ NAME["v3"] = NAME["v2"]
 SHORT["v3"] = "Ours"
 # round 6b v4 (v3 + script finishing; measured on test3): the finishing step is one more component
 ABLATIONS_V4 = [("v4_nofinish", "w/o script finishing", "the model finishing the drawing as an editor script")] + \
-    [(a.replace("v3_", "v4_"), lab + (", no finishing" if a in ("v3_noloop", "v3_house", "v3_first") else ""), what)
+    [(a.replace("v3_", "v4_"), {"v3_noloop": "w/o loop (unfinished)", "v3_house": "house pick (unfinished)",
+                                 "v3_first": "one plan (unfinished)"}.get(a, lab), what)
      for a, lab, what in ABLATIONS_V3]
 CONTRASTS_V4 = [("v4", "v4_nofinish", "Finishing", "script finishing on the delivered drawing"),
                 ("v4_nofinish", "v4_noloop", "Loop", "the review loop on the consensus sample"),
