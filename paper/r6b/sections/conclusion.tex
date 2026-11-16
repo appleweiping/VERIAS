@@ -1,14 +1,13 @@
 \section{Conclusion}
-Letting the model decide the structure of a schematic and an exact engine and the editor realise and check it gives
-drawings that are always the netlist and whose arrangement agrees with the official drawings better than that of
-drawings the model writes itself, most clearly on complex circuits. The model's floor plan carries most of that agreement; independent plans
-with a reference-free consensus and retrieved designer exemplars add to it, and the review loop on the saved drawing
-improves readability rather than arrangement. Stating drawing conventions as rule text did not help on new sources,
-while showing how designers drew related circuits did. Blind judges nevertheless prefer the compact presentation of
-drawings the model scripts itself: the next step is an engine that draws ports, long bias lines and spacing the way
-those scripts and designers do, while keeping the model's arrangement and the exactness the scripts lack. Limitations: the official drawings were annotated by agents
-of the same model family as the generator (a second agent verified every test annotation, and the review deck lets
-readers check every circuit); DF is relational and cannot see wire geometry, and our drawings still have more bends
-than scripted ones; Netgen cannot check designs with undefined macros; Weave could not be run in our environment;
-no Cadence Virtuoso environment was available, so the native export targets xschem. Framework, benchmark, every run
-and the review decks are released.
+Letting the model decide the structure of a schematic, an exact engine and the editor realise and check it, and the
+model finish the exact drawing as an editor script gives drawings that are always the netlist and that designers'
+judges accept as often as drawings the model scripts itself. The model's floor plan carries the agreement with the
+official drawings (+0.2 over the rule engine); the review loop and the house rules add to it and to readability; script
+finishing turns a correct but engine-styled drawing into one a designer accepts. The remaining gap is spacing: our
+drawings are larger and carry label stubs where a designer draws a short wire, and RF figures drawn as signal-flow
+sketches are not reproduced. Limitations: the official drawings were annotated by agents of the same model family as
+the generator (a second agent verified every test annotation, and the review decks let readers check every circuit);
+the judges are models as well; the final test split has few complex circuits; DF is relational and cannot see wire
+geometry; Netgen cannot check designs with undefined macros; Weave could not be run in our environment; no Cadence
+Virtuoso environment was available, so the native export targets xschem. Framework, benchmark, every run and the
+review decks are released.

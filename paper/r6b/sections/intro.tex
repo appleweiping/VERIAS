@@ -21,19 +21,22 @@ the netlist with exact derived facts, the house rules and the official drawings 
 development library, and plans the device-level floor plan; an engine realises the plan \emph{exactly} in the
 schematic editor xschem, which builds, saves, re-opens and re-netlists every version, and two independent checks
 compare it with the input. Four independent plans are drawn and the one the others agree with is kept; the model
-then looks at the saved drawing and revises it. We make three contributions:
+then looks at the saved drawing and revises it, and finally finishes it the way a designer does by hand---as an
+editor script on the exact drawing, every revision re-verified. We make three contributions:
 \begin{itemize}
 \item \textbf{An editor-verified, model-agnostic framework} (\S\ref{sec:framework}): a provider-neutral model access
 layer (a coding-agent CLI or any API model) and one tool registry shared by a fixed loop, an API tool-calling agent,
 an MCP server and a command line; an xschem editor layer in which every drawing is built by editor scripts and
 re-checked on its saved bytes; preserved hierarchy and black boxes; designer exemplars retrieved by circuit structure;
-and reference-free consensus over independent plans.
+reference-free consensus over independent plans; and script finishing that hands the exact drawing back to the model
+in the editor's own format.
 \item \textbf{A multi-source benchmark with a protocol against leakage} (\S\ref{sec:bench}): \BenchN{} netlists with
 their official drawings from ALIGN, AnalogGenie, Image2Net and AMSbench, split by circuit family, with \BenchTest{}
 fresh test circuits that were selected, reviewed and annotated after development ended and run once.
 \item \textbf{A comparison with external methods and a component study} (\S\ref{sec:results}): on the test circuits
-\sys{} is exact on \SROurs{} and agrees best with the official drawings (DF \DFallOurs{}), ahead of editor scripting
-with the same check-and-fix loop (\DallDirectLoop{}, \CIallDirectLoop{}), EEschematic and ELK, by the widest margin on
-complex circuits; one-component ablations show where the gain comes from, and a blind visual audit shows what
-remains open: judges still prefer the compact presentation of the scripted drawings.
+\sys{} is exact on \SROurs{}, matches editor scripting with the same check-and-fix loop in agreement with the official
+drawings (\DallDirectLoop{}, \CIallDirectLoop{}) and beats one-shot scripting, EEschematic and ELK, and on a validation split with more complex circuits it leads the
+scripting baseline (+0.037, [+0.006, +0.070]), most on complex circuits;
+one-component ablations and blind visual audits show where the gains come from and what remains open: judges accept
+our drawings as often as the scripted ones, script finishing nearly doubled that rate, and the rest is spacing.
 \end{itemize}

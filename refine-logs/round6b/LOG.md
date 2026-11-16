@@ -461,3 +461,7 @@ the CURRENT checker (`scripts/r6b_metrics.py`) and compared with `scripts/r6b_ga
   04:30, 15 jobs re-run). Finalize: 188 derived jobs, 658 delivered drawings re-verified (48 not exact: external
   methods), 940 evaluation records.
 - test3 numbers: see HANDOFF s.4; tables via `scripts/r6b_make_tables.py --method v4 --split test3 --pref ...`.
+- v4 on the validation split test2 (runs/r6b_test2 arm v4, 05:33-06:31 UTC; derived v4_nofinish): 48/48 exact; DF
+  .688 vs Script+L .652 (+.037 [+.006, +.070]), complex .61 vs .54; finishing +.006 DF; audit vs Script+L 12/7/29
+  official, 14/7/27 readable, accepted 25 vs 27. Paper results section, abstract, intro and conclusion rewritten
+  for test3 (final) + test2 (validation); 6 pages + references.

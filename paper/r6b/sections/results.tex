@@ -47,6 +47,16 @@ circuits (0.51 vs.\ 0.66 over 7 circuits), whose official figures are textbook s
 LNAs, and on the two current mirrors. Every external method fails somewhere; \sys{} has no electrical failure in any
 group.
 
+\paragraph{Validation split} The frozen \sys{} was also run on the earlier fresh split (\BenchValidation{}
+circuits, 10 of them complex), against the external methods' runs on it (unchanged baseline code). This split is
+validation data---its audit of the previous version shaped the presentation work---so it is not a test, but it shows
+the method on larger circuits: \sys{} is exact on all 48, leads \textsc{Script+L} by 0.037 (95\% CI [+0.006, +0.070])
+and \textsc{Script} by 0.064 ([+0.011, +0.132]), by 0.07 on the complex circuits (0.61 vs.\ 0.54), with 1.0
+house-rule warnings per drawing against 2.7. In the same blind audit on this split, both judges accept 25 of our
+drawings and 27 of the baseline's, but prefer the baseline head-to-head on 29 circuits for closeness to the official
+drawing and on 27 for readability (ours: 12 and 14)---including the complex circuits, where DF favours \sys{}: the
+judges weigh compactness and wiring that the relational DF does not see.
+
 \input{tables/ablation}
 
 \paragraph{Where the gain comes from} Table~\ref{tab:ablation} removes one component at a time. The model's floor

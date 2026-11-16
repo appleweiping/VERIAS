@@ -80,6 +80,9 @@ Reading:
   re-run; no finished session carries a limit message). Decks: results/r6b/deck/review_deck_test3.pptx,
   review_deck_test3_finishing.pptx. Validation run of v4 on test2 (runs/r6b_test2, arm v4; externals from the v2
   run, baseline code unchanged) for a split with 10 complex circuits.
+- **Validation (test2, v4 only; results/r6b/test2_v4):** 48/48 exact; DF .688 vs Script+L .652 (+.037 [+.006, +.070]),
+  Script .624 (+.064 [+.011, +.132]); complex .61 vs .54. Audit vs Script+L: official 12/7/29, readable 14/7/27,
+  accepted 25 vs 27 (v2 on the same split: 17 vs 33).
 - **Open:** presentation spacing (judges' main complaint: empty areas / stretched layouts, label stubs, detours);
   RF signal-flow figures; few complex circuits in test3; Virtuoso import unvalidated (no environment).
 - **2026-11-16 (night): v3 + v4 on development data; test3 ready.**

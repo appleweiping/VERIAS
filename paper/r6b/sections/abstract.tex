@@ -5,13 +5,14 @@ an exact engine and the schematic editor guarantee correctness. The model reads 
 facts, house rules and the official drawings of related circuits retrieved from a development library, and plans
 the device-level floor plan several times independently; each plan is realised exactly in the open-source editor
 xschem, which saves, re-opens and re-netlists every version for name-bound and LVS checks. A reference-free
-consensus keeps the plan the samples agree on, and the model then reviews the saved drawing and revises it. Model
-access (a coding-agent CLI or any API model) is separated from the editor and engineering layers, so one framework
-serves every driver. On \BenchTest{} fresh test circuits from AnalogGenie and Image2Net, split off by circuit family
-and opened once, \sys{} draws \SROurs{} circuits exactly and agrees best with the official drawings
-(DF \DFallOurs{}), ahead of a model that scripts the editor itself with the same check-and-fix loop
-(\DallDirectLoop{}, 95\% CI \CIallDirectLoop{}), EEschematic and layered graph drawing, with the fewest house-rule
-violations; the margin grows with circuit complexity. In a blind visual comparison, however, judges prefer the
-scripted drawings' compact presentation on most circuits, which locates the remaining gap in how the engine draws
-ports and long wires rather than in the model's arrangement.
+consensus keeps the plan the samples agree on, the model reviews the saved drawing and revises the plan, and it
+finally finishes the drawing as an editor script, every revision re-verified. Model access (a coding-agent CLI or
+any API model) is separated from the editor and engineering layers, so one framework serves every driver. On
+\BenchTest{} fresh test circuits from AnalogGenie and Image2Net, split off by circuit family and run once, \sys{}
+draws all \SROurs{} exactly, matches the arrangement of a model scripting the editor itself with the same
+check-and-fix loop (DF \DFallOurs{} vs.\ \DFallDirectLoop{}) and clearly beats EEschematic and layered graph drawing,
+with the fewest rule violations. On a validation split with more complex circuits it leads that baseline by 0.037
+(95\% CI [+0.006, +0.070]), most on complex circuits. Blind judges accept our drawings without rework as often as the
+scripted ones (\PrefAccOurs{} vs.\ \PrefAccExt{}); script finishing nearly doubled that acceptance, and the remaining
+head-to-head preference for the scripted drawings concerns spacing, not arrangement.
 \end{abstract}

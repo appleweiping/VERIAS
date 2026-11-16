@@ -40,7 +40,10 @@ Track.
 > same drawing unfinished, `pref_finish/`): closer to official 25-19-3, more readable 35-9-3, accepted 43 vs 23 - the
 > component that closed most of the presentation gap (DF unchanged). Ablations: plan +0.18 over the engine, loop
 > +0.013, house rules +0.020 and 3x fewer warnings; sampling/consensus, exemplars, picture and brief within noise on
-> this split. Review decks: `results/r6b/deck/review_deck_test3.pptx` (netlist | Script+L | ours | official, complex
+> this split. *Validation split test2* (48 pairs, 10 complex; `results/r6b/test2_v4/`, external runs unchanged): ours
+> 48/48, DF 0.688 vs 0.652 for scripting + loop (+0.037 [+0.006, +0.070]) and 0.624 one-shot (+0.064), complex
+> circuits 0.61 vs 0.54; blind audit accepted 25 vs 27, head-to-head 12 vs 29 (official) / 14 vs 27 (readability) -
+> the judges weigh compactness and wiring that DF does not see. Review decks: `results/r6b/deck/review_deck_test3.pptx` (netlist | Script+L | ours | official, complex
 > circuits enlarged) and `review_deck_test3_finishing.pptx` (ours before | after finishing | official); development
 > evidence for v3/v4: `results/r6b/v3dev/`, `results/r6b/v4dev/`. No Virtuoso environment was available: native
 > import into Virtuoso remains unvalidated (offline adapter prototype only).
