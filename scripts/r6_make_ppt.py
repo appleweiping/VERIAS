@@ -223,9 +223,12 @@ def _summary_slides_r6b(prs, blank, S):
     nm = {"elk": "ELK layered drawing", "eeschematic": "EEschematic (ISCAS 2026, re-implemented)",
           "direct": "LLM editor scripting (one shot)", "direct_loop": "LLM editor scripting + check-and-fix loop",
           "plan_loop": "ours: plan + editor-verified review loop",
-          "v2": "ours: 4 plans + exemplars, consensus, review loop"}
+          "v2": "ours: 4 plans + exemplars, consensus, review loop",
+          "v4": "ours: 4 plans + exemplars, consensus, review loop, script finishing"}
     A = S["arms"]
-    ours = "v2" if "v2" in A else "plan_loop"               # round 6b v2 (test2) or the frozen first version
+    # round 6b v4 (test3), v2 (test2) or the frozen first version
+    ours = next((m for m in ("v4", "v3", "v2") if m in A), "plan_loop")
+    nm.setdefault("v3", nm["v2"])
     s = prs.slides.add_slide(blank)
     _text(s, f"{S['split']} split, {S['n_pairs']} circuits: external methods vs ours (same netlists, checks, metrics)",
           Inches(0.4), Inches(0.3), Inches(12.5), Inches(0.6), 18, True)
@@ -266,7 +269,7 @@ def _summary_slides_r6b(prs, blank, S):
     if G:
         cols = [c for c in ("elk", "eeschematic", "direct", "direct_loop", ours) if c in A]
         short = {"elk": "ELK", "eeschematic": "EEschematic", "direct": "script", "direct_loop": "script+loop",
-                 "plan_loop": "ours", "v2": "ours"}
+                 "plan_loop": "ours", "v2": "ours", "v3": "ours", "v4": "ours"}
         keys = list(G)
         for part in range(0, len(keys), 14):
             s = prs.slides.add_slide(blank)

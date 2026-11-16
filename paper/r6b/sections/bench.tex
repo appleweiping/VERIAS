@@ -14,16 +14,19 @@ where the drawing shows the bare circuit), rebuilt deterministically by a script
 Pairs are split by \emph{family} (same name-free topology, same figure or same design); a family never spans two
 splits. \emph{Development} data are \BenchDev{} pairs: \BenchDevOrig{} pairs (the ALIGN example circuits and their
 duplicates, plus external alternates) and \BenchRetired{} pairs that served as the test split of a first frozen
-version of the framework. That run showed the first version's dev-derived drawing conventions and its marked
-review picture not carrying over (its ablations scored at or above the full method); because those pairs were then
-used to diagnose and revise the framework, they are development data from then on and appear in no reported test
-number. The \emph{test} split is \BenchTest{} fresh pairs in \TestFamilies{} families, selected afterwards by a
+version of the framework; that run showed the first version's dev-derived conventions and marked review picture not
+carrying over, so those pairs were used to diagnose and revise the framework. A second fresh split of
+\BenchValidation{} pairs then measured the revised version once; its blind audit (our arrangement closer to the
+official drawings by the relational metric, but the presentation of editor scripting preferred by the judges) drove
+the presentation revision and script finishing, so it is \emph{validation} data and joins the exemplar pool. The
+\emph{test} split is \BenchTest{} further fresh pairs in \TestFamilies{} families, selected afterwards by the same
 fixed, seeded rule from AnalogGenie and Image2Net candidates whose families and topologies differ from every other
-pair and from every earlier use, stratified by circuit type and complexity. A drawing review rejected ten
-candidates whose source netlist is broken or is not the drawn circuit (e.g.\ a bias node merged into the supply, a
-floating gate) and replaced each by the next candidate of its stratum; nobody involved in the method looked at a
-test drawing. House rules, prompts, exemplars, the delivery rule and every layout decision come from development
-data only. The revised framework was frozen at one code version and every method (ours, its ablations and the
+pair and every earlier candidate, stratified by circuit type and complexity (few complex candidates were left, so it
+is mostly medium circuits). A drawing review rejected eighteen candidates whose source netlist is broken or is not
+the drawn circuit (e.g.\ a missing supply connection, a bias node merged into another node, a floating gate) and
+replaced each by the next candidate of its stratum (one stratum ran out); nobody involved in the method looked at a
+test drawing. House rules, prompts, exemplars, the delivery rule and every layout decision come from development and
+validation data only. The framework was frozen at one code version and every method (ours, its ablations and the
 external baselines) was run once on the test split under that version.
 
 \paragraph{Electrical fidelity} A drawing succeeds only if its saved file re-opens identically, xschem's netlist is
@@ -38,7 +41,7 @@ was not delivered counts as a failure.
 gate sides, abstract symbols such as inverter gates or op-amp triangles, port sides, nets joined by labels, mirror
 pairs, groups) by Claude agents viewing the image and the netlist, one batch per agent, with automatic validation of
 names, coverage and coordinates; every test annotation was then re-checked by a second agent against an overlay of
-the annotation on the official drawing and the authors' CAD redraw (6 of \BenchTest{} pairs needed small fixes, no
+the annotation on the official drawing and the authors' CAD redraw (8 of \BenchTest{} pairs needed small fixes, no
 name mapping was wrong); six development annotations are earlier adjudicated, human-audited ones. Designer fidelity
 DF~\cite{kendall45,hubert85} averages relational terms: Kendall~$\tau_b$ of the left-to-right order (mirror-invariant)
 and of the top-to-bottom order, adjusted Rand agreement of rows and of columns, the share of the designer's mirror pairs
