@@ -13,10 +13,11 @@
 \node[ed, left=of xs] (chk) {re-open, xschem netlist,\\name-bound + Netgen};
 \node[eng, below=of chk] (cons) {consensus: sample the\\others agree with most};
 \node[mdl, right=of cons] (rev) {review of the saved picture\\+ house-rule findings: revise};
-\node[eng, right=of rev] (sel) {delivery inside the\\consensus structure};
+\node[eng, right=of rev] (sel) {pick inside the\\consensus structure};
+\node[mdl, below=of rev] (fin) {script finishing: the model edits the saved drawing as an editor script\\(each revision rebuilt by xschem and re-checked; the last exact one is delivered)};
 \draw[arr] (net) -- (brief); \draw[arr] (brief) -- (plan); \draw[arr] (plan) -- (eng);
 \draw[arr] (eng) -- (xs); \draw[arr] (xs) -- (chk); \draw[arr] (chk) -- (cons); \draw[arr] (cons) -- (rev);
-\draw[arr] (rev) -- (sel);
+\draw[arr] (rev) -- (sel); \draw[arr] (sel.south) |- (fin.east);
 \draw[arr, dashed] (rev.north) to[bend right=25] node[right, pos=0.4, align=left] {revise} (eng.south west);
 \end{tikzpicture}
 \caption{Flow of one circuit. Blue: model decisions through the provider-neutral access layer; green: the editor;

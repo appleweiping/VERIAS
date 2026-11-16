@@ -13,7 +13,7 @@ optionally, tool definitions; a response carries the text, the parsed object or 
 latency. Providers are interchangeable by configuration: a coding-agent CLI used through a subscription (our
 experiments), the Anthropic API and any OpenAI-compatible endpoint. A replay cache keyed by the request content (text
 and image bytes) makes runs reproducible, and a ledger records every call. The engineering layer exposes one tool
-registry (brief, rules, draw\_plan, apply\_ops, show, status, finalize, cells) behind four drivers that share it: the
+registry (brief, rules, draw\_plan, apply\_ops, get/set\_drawing, show, status, finalize, cells) behind four drivers that share it: the
 fixed-step loop used for the experiments, a tool-calling agent for API models, an MCP server through which a coding
 agent operates the framework interactively, and a command line. Scripted-model tests check that the fixed loop and
 the agent produce identical versions.
@@ -55,8 +55,9 @@ related circuits in the very language it answers in.
 \paragraph{Floor plan compiled exactly} The model decides, per device, a slot (column, row), the side its gate faces,
 the orientation of passives, which nets become name labels, the side of each port, the symmetry pairs and the
 functional groups. The plan is compiled \emph{exactly} into the engine's placement, so every decision reaches the
-drawing; the engine routes, places rail glyphs and bulk ties, names nodes and certifies, drawing compact, uniform and
-row-compacted variants of the same slots and keeping the one the house checker scores best. A fidelity report states
+drawing; the engine routes, places rail glyphs and bulk ties, wires every port to its net, names nodes and
+certifies, drawing compact, uniform, row-compacted and loop-avoiding variants of the same slots (the last keep wires
+inside the band between the rails) and keeping the one the house checker scores best. A fidelity report states
 what the engine could not honour. Where a correct plan could not be drawn, the engine gained the capability (ports on
 the drawing edge, switch glyphs for clocked MOS, cell symbols with free supply pins, label pieces).
 
@@ -76,11 +77,23 @@ box around a segment or object), so the model can find on the drawing what the c
 with readable tiles carrying the same marks. The loop starts from the consensus sample; every version is kept, and the
 delivered version is the best-scored electrically exact one whose arrangement still agrees with that sample.
 
+\paragraph{Script finishing} An engine places and routes by rule; a designer finishing a drawing by hand moves a
+group closer, straightens a cross-coupling, brings a port to the edge. After the loop, the delivered drawing is
+written in the editor's drawing format---every symbol with its position and mirroring, every wire, label, port and
+junction, exactly as drawn (devices are mirrored so that each terminal lands where the engine put it)---and the model
+edits it directly as an editor script, for up to three rounds, seeing the saved picture, the electrical verdict and
+the house findings each time, with a designer checklist (no wire around the drawing, straight cross-coupled and bus
+nets, compact groups, ports at the edge where the signal enters, no colliding text, mirrored halves). Every revision
+is built, saved, re-opened, re-netlisted and checked like any version; a revision that is not exact is discarded, and
+the last exact one is delivered. The same step is the tool pair get/set\_drawing for interactive use, so a coding
+agent operating the editor and the batch loop finish drawings the same way.
+
 \paragraph{Configurations} One loop implements all compared configurations. \textsc{Ours} is the full method above.
-Ablations remove one component each: the review loop (the consensus sample delivered), consensus (the best-scored
-sample), sampling, consensus and loop together (one plan), the picture in the review, the exemplars, the house
-rules, the analysis brief, or the model altogether (the rule-based engine alone); the first three are read from the
-method's own recorded versions, the others are separate runs. External baselines run on the same netlists, checks
+Ablations remove one component each: script finishing (the drawing it started from), the review loop (the consensus
+sample, unfinished), consensus (the best-scored sample), sampling, consensus and loop together (one plan), the picture,
+the exemplars, the house rules (text, checks and the house choice among the engine's variants), the analysis brief, or
+the model altogether (the rule-based engine alone); the first four are read from the method's own recorded versions,
+the others are separate runs. External baselines run on the same netlists, checks
 and metrics: EEschematic~\cite{eeschematic}, LLM editor scripting in which the model writes every coordinate and
 wire itself, with and without the same review loop (\textsc{Script}, \textsc{Script+L}; the practice of having a
 coding agent script the schematic editor), and generic layered graph drawing (ELK~\cite{elk}).
