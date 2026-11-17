@@ -8,22 +8,34 @@ The Gallery holds exact-geometry redraws of the official figures of several data
 `netlist.text` is the SPICE netlist analog-canvas extracted from the drawing, and `netlist.instances` maps each
 instance id to the 0-based line index of its first card line in that text.
 
-Only facts about the data format are used here (no analog-canvas code). Verified on the full harvest:
+Only facts about the data format are used here (no analog-canvas code). Verified on the full harvest
+(6,211 entries, 2026-11-17):
 
   * A pin's absolute position is `instance.coordinate + T(pin.at)`, where T rotates the offset clockwise (screen
     coordinates, y down) by `rotation` and *then* mirrors it: 'horizontal' x -> -x, 'vertical' y -> -y, 'both'
-    both. On 1,949 entries all 7,260 pin-on-pin contacts coincide exactly under this rule (the other orders fail
-    74-354 of them) and 98.9 % of route segments are axis-aligned (the rest are drawn cross-overs and 45-degree
-    parts). Rotations include 45 and 315.
-  * Symbol variants hide pins (`hiddenPinNames`, e.g. B of the textbook 3-terminal MOS; VDD/VSS of 'signal-pins'
-    op-amps) and hide or add primitives. A hidden pin is not drawn; its net is kept in `meta['implicit_pins']`.
+    both. On the first 1,949 entries all 7,260 pin-on-pin contacts coincide exactly under this rule (mirror-first
+    or counter-clockwise orders break 74-354 of them) and 98.9 % of route segments are axis-aligned (the rest are
+    drawn cross-overs and 45-degree parts). Rotations include 45 and 315.
+  * The effective symbol variant is the instance's `variant`, else `defaults.instancesByType[type].variant`, else
+    the symbol's `defaultVariantId`. Variants hide pins (`hiddenPinNames`: B of the 3-terminal MOS, VDD/VSS of
+    'signal-pins' op-amps) and primitives. A hidden pin is drawn only when a route or contact ends on it (dashed
+    bulk routes end on the auxiliary pin); otherwise its net goes to `meta['implicit_pins']`.
   * A route is a straight polyline start -> legs[...] -> end; every endpoint or leg is {terminal: [inst, pin]},
-    {junction: id} or {coordinate: [x, y]}. Junction role 'branch' is a drawn dot; 'route-anchor' is a plain
-    corner/anchor point.
-  * Net labels are annotations anchored on a route leg at parameter t, on a junction ('object'), or free.
-  * The card order of a device follows its definition's `electrical.pinOrder`; for behavioural blocks (op-amps,
-    gates) the definition's `subcircuit.ports` (pinName = symbol pin; supply ports are not drawn); for
-    hierarchical cells the `.subckt` line of the cell in the netlist text.
+    {junction: id} or {coordinate: [x, y]}. A terminal may be named by the bound model terminal instead of the
+    symbol pin (`circuitBinding`). Junction role 'branch' is a drawn dot; 'route-anchor' a plain anchor point.
+  * Net labels are annotations anchored on a route leg at parameter t, on a junction ('object'), or free (bound
+    to the net by id; snapped to the nearest point of that net within SNAP_GRID grid steps).
+  * Card node order: the definition's `electrical.pinOrder`; for X cards whose model is a `.subckt` in the
+    netlist text (behavioural blocks, hierarchical cells) that block's port line, mapped to pins through the
+    definition's subcircuit ports / circuitBinding; else the definition's `subcircuit.ports`. The netlister
+    writes K-coupled inductors in dot order, so a card whose order contradicts the wiring is permuted where other
+    devices on the same wired groups support it (`meta['parse']['card_order_fixed']`). Zero-volt current-sense
+    sources it inserts (`V__icm_sense_*`) are dropped and their internal node merged into the sensed net.
+
+  * Without the extracted netlist (a bare project dict) pins take the names of their canvas groups: ground claim,
+    cell terminal, net-label / name claim, else the canvas net id. On the harvest this bare reading partitions the
+    drawn pins exactly like the netlist-backed one in 99.3 % of entries (the rest are the canvas's own
+    `connections.unrouted` gaps); scripts/r7/build_gallery_ir.py reports it per entry.
 
 Public API
   read_gallery_project(entry_json)  -> Drawing (validation in Drawing.meta['check'])
@@ -31,7 +43,7 @@ Public API
   check_drawing(dr)                 -> validation dict (also the geometric connectivity check)
   geometric_connectivity(dr)        -> net-agnostic wired pieces, label joins, unreachable nets, shorts
   full_circuit(dr)                  -> Drawing.to_circuit() with implicit pins restored (roles of PIN_ROLES only)
-  DIRECTION                         -> canvas terminal direction -> DLabel.direction
+  canvas_transform / ir_orientation -> the pin transform and its Drawing (rot, mirror) equivalent
 """
 from __future__ import annotations
 
@@ -78,7 +90,7 @@ _ROLE_MAP = {
     "bjt": {"C": "c", "B": "b", "E": "e"},
     "diode": {"A": "a", "K": "k"},
 }
-_TWO_PIN_NAMES = (("1", "2"), ("+", "-"), ("P1", "P2"), ("P", "N"), ("A", "B"))
+_TWO_PIN_NAMES = (("1", "2"), ("+", "-"), ("P1", "P2"), ("P", "N"))
 
 
 # ============================================================================ small helpers
@@ -485,6 +497,50 @@ def _visible_pins(sym: dict, variant: dict | None) -> list[dict]:
     return [p for p in sym.get("pins", []) if p.get("name") not in hidden]
 
 
+_PATH_TOKEN = re.compile(r"[MmLlHhVvCcSsQqTtAaZz]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
+_PATH_ARGS = {"M": 2, "L": 2, "H": 1, "V": 1, "C": 6, "S": 4, "Q": 4, "T": 2, "A": 7, "Z": 0}
+
+
+def _path_points(data: str) -> list[tuple[float, float]]:
+    """End and control points of SVG path data (a superset of the curve's extent: Bezier curves lie in the
+    hull of their control points; an arc contributes its end points)."""
+    pts: list[tuple[float, float]] = []
+    toks = _PATH_TOKEN.findall(data)
+    i, cmd = 0, "M"
+    x = y = sx = sy = 0.0
+    while i < len(toks):
+        if toks[i].isalpha():
+            cmd = toks[i]
+            i += 1
+            if cmd in "Zz":
+                x, y = sx, sy
+                continue
+        up = cmd.upper()
+        n = _PATH_ARGS.get(up, 2)
+        if n == 0 or i + n > len(toks) or any(t.isalpha() for t in toks[i:i + n]):
+            i += 1
+            continue
+        a = [float(t) for t in toks[i:i + n]]
+        i += n
+        rel = cmd.islower()
+        ox, oy = (x, y) if rel else (0.0, 0.0)
+        if up == "H":
+            x = a[0] + (x if rel else 0.0)
+        elif up == "V":
+            y = a[0] + (y if rel else 0.0)
+        elif up == "A":
+            x, y = a[5] + ox, a[6] + oy
+        else:
+            for k in range(0, n - 2, 2):
+                pts.append((a[k] + ox, a[k + 1] + oy))
+            x, y = a[n - 2] + ox, a[n - 1] + oy
+        pts.append((x, y))
+        if up == "M":
+            sx, sy = x, y
+            cmd = "l" if rel else "L"       # implicit line-to after a move
+    return pts
+
+
 def _local_ink(sym: dict, variant: dict | None) -> list[tuple[float, float]]:
     """Key points of the symbol's drawn primitives (local coordinates)."""
     hidden = set((variant or {}).get("hiddenPrimitiveParts") or [])
@@ -496,6 +552,8 @@ def _local_ink(sym: dict, variant: dict | None) -> list[tuple[float, float]]:
             b = pr["bounds"]
             x, y, w, h = float(b.get("x", 0)), float(b.get("y", 0)), float(b.get("width", 0)), float(b.get("height", 0))
             pts += [(x, y), (x + w, y), (x, y + h), (x + w, y + h)]
+        elif isinstance(pr.get("data"), str):
+            pts += _path_points(pr["data"])
         elif "points" in pr:
             pts += [_xy(q) for q in pr["points"]]
         elif "from" in pr and "to" in pr:
@@ -514,8 +572,10 @@ def _local_ink(sym: dict, variant: dict | None) -> list[tuple[float, float]]:
 def read_gallery_project(entry_json: dict, *, check: bool = True) -> Drawing:
     """Harvested Gallery entry (or a bare analog-canvas project dict) -> Drawing of its top document.
 
-    Device pins carry the nets of the entry's own SPICE netlist (card nodes in definition pin order); markers and
-    net labels carry the net their canvas wiring resolves to. Validation goes to `meta['check']`.
+    Device pins carry the nets of the entry's own SPICE netlist (card nodes mapped to pins as described in the
+    module docstring); markers and net labels carry the net their canvas wiring resolves to. Parse diagnostics go
+    to `meta['parse']`, the validation (`check_drawing`) to `meta['check']` unless `check=False`. Hierarchical
+    projects: only the top document is drawn; its cells appear as `subckt` devices.
     """
     if "projectText" in entry_json:
         project = json.loads(entry_json["projectText"])
@@ -758,6 +818,44 @@ def read_gallery_project(entry_json: dict, *, check: bool = True) -> Drawing:
         if t.get("netId") and t.get("name"):
             netid_name.setdefault(t["netId"], t["name"])
 
+    # canvas groups without any card net (a bare project, a device without a card, a bus pin) are named, in this
+    # order, by a ground marker's claim, a cell terminal / net label bound to them, a name claim of their canvas
+    # net, else the canvas net id; pieces the canvas joins by name thereby share one name
+    for iid, inst in insts.items():
+        sym = (defs.get(inst["type"]) or {}).get("symbol") or {}
+        for p in sym.get("pins", [])[:1]:
+            key = ("T", iid, p["name"])
+            if MARKER_TYPES.get(inst["type"]) == "ground" and key in uf.p:
+                group_name.setdefault(uf.find(key), (evidence.get(iid) or {}).get("name") or "0")
+            elif iid in iface and key in uf.p and iface[iid].get("name"):
+                group_name.setdefault(uf.find(key), iface[iid]["name"])
+    claimed = {e.get("netId"): e.get("name") for e in doc.get("connectivityEvidence", []) or []
+               if e.get("kind") == "name-claim" and e.get("netId") and e.get("name")}
+    for a in doc.get("annotations", []) or []:
+        an = a.get("anchor") or {}
+        key = ("R", an.get("routeId")) if an.get("kind") == "route" else (
+            ("J", an.get("objectId")) if an.get("kind") == "object" else None)
+        if key in uf.p and uf.find(key) not in group_name:
+            nm = (claimed.get(a.get("netId")) or netid_name.get(a.get("netId")) or _runs_text(a.get("text"))
+                  or a.get("netId"))
+            if nm:
+                group_name[uf.find(key)] = nm
+    for n in doc.get("nets", []) or []:
+        k = endpoint_key(n.get("at") or {})
+        if k is not None and uf.find(k) not in group_name:
+            group_name[uf.find(k)] = claimed.get(n["id"]) or netid_name.get(n["id"]) or n["id"]
+            netid_name.setdefault(n["id"], group_name[uf.find(k)])
+    pins_net_from_canvas = []
+    for rec in recs:
+        dev = dr.devices[rec["name"]]
+        for p in rec["vis"]:
+            role = next((r for r, dp in dev.pins.items() if (dp.x, dp.y) == pin_xy(rec["inst"]["id"], p["name"])
+                         and not dp.net), None)
+            key = ("T", rec["inst"]["id"], p["name"])
+            if role is not None and key in uf.p and uf.find(key) in group_name:
+                dev.pins[role].net = group_name[uf.find(key)]
+                pins_net_from_canvas.append(f"{dev.name}.{role}")
+
     def name_for_key(k, fallback=""):
         if k is None:
             return fallback
@@ -766,7 +864,6 @@ def read_gallery_project(entry_json: dict, *, check: bool = True) -> Drawing:
     # ---------------------------------------------------------------- wires and junction dots
     n_endpoints = n_unresolved = 0
     dashed = []
-    route_pts: dict[str, list] = {}
     route_net: dict[str, str] = {}
     for r in routes:
         seq = route_seq[r["id"]]
@@ -779,7 +876,6 @@ def read_gallery_project(entry_json: dict, *, check: bool = True) -> Drawing:
                 n_unresolved += 1
                 continue
             pts.append(xy)
-        route_pts[r["id"]] = pts
         clean = [p for i, p in enumerate(pts) if i == 0 or p != pts[i - 1]]
         if not clean:
             continue
@@ -952,6 +1048,7 @@ def read_gallery_project(entry_json: dict, *, check: bool = True) -> Drawing:
             "net_aliases": dict(sorted(alias.items())),
             "card_order_fixed": card_order_fixed,
             "pins_unmapped_to_card": unknown_pins,
+            "pins_net_from_canvas": pins_net_from_canvas,
             "route_endpoints": n_endpoints,
             "route_endpoints_unresolved": n_unresolved,
             "canvas_group_conflicts": conflicts,
@@ -1126,6 +1223,7 @@ def check_drawing(dr: Drawing) -> dict:
     drawn_nets = dr.nets()
     imp_nets = {n for m in (dr.meta.get("implicit_pins") or {}).values() for n in m.values()}
     n_cards = parse.get("n_cards", len(dr.devices))
+    unrouted_nets = {n for grp in parse.get("unrouted", []) for n in grp}
     unresolved = parse.get("route_endpoints_unresolved", 0)
     ok = (not geo["unreachable"] and not pins_without_net and not unresolved
           and not parse.get("unmapped_cards") and not parse.get("devices_without_card"))
@@ -1142,7 +1240,7 @@ def check_drawing(dr: Drawing) -> dict:
         "segments": segs,
         "axis_aligned_share": round(axis / segs, 4) if segs else 1.0,
         "wires": len(dr.wires),
-        "labels": Counter(lab.kind for lab in dr.labels),
+        "labels": dict(Counter(lab.kind for lab in dr.labels)),
         "nets_drawn": len(drawn_nets),
         "implicit_only_nets": sorted(imp_nets - drawn_nets),
         "unreachable_nets": geo["unreachable"],
@@ -1154,8 +1252,8 @@ def check_drawing(dr: Drawing) -> dict:
         "net_components_gt1": {n: c for n, c in sorted(comps.items()) if c > 1},
         "canvas_group_conflicts": len(parse.get("canvas_group_conflicts", [])),
         "label_net_mismatch": len(parse.get("label_net_mismatch", [])),
-        "unrouted_nets": sorted({n for grp in parse.get("unrouted", []) for n in grp}),
-        "unreachable_explained": sorted(set(geo["unreachable"]) & {n for grp in parse.get("unrouted", []) for n in grp}),
+        "unrouted_nets": sorted(unrouted_nets),
+        "unreachable_explained": sorted(set(geo["unreachable"]) & unrouted_nets),
     }
 
 

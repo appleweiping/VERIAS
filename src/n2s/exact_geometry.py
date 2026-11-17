@@ -30,6 +30,15 @@ Method (VB = virtuoso-bridge-lite, `exact_geometry.solve_exact_geometry` and `ma
     segment ends at a same-net terminal, else a local bump around the foreign pins away from their device. Every
     dogleg is logged.
 
+Public API
+  transfer(ref, target_pins, *, orient, scale, grid, ...) -> TransferResult(drawing, audit, doglegs, orient)
+  oracle_layout(ref, target_pins, ...)  -> {device: Placement(origin, rot, mirror)} (oracle-placement arm)
+  choose_orientation(ref_dev, offsets)  -> (rot, mirror) of our symbol matching the reference pin arrangement
+  suggest_scale(ref, target_pins)       -> reference -> our units scale (symbol size ratio)
+  round2_targets(ref)                   -> (target_pins, target_boxes, symbols) from `symbols.LIB` (= xschem house pins)
+  apply_doglegs(drawing), geometry_audit(drawing, ref) -> the foreign-terminal repair and the electrical audit alone
+  ExactGeometryError                    -> inconsistent equalities (.edge, .axis)
+
 Coordinates are screen coordinates (y down), as in `drawing.py`. `target_pins[dev][role]` is the pin offset of our
 symbol in its local unrotated frame; `orient[dev] = (rot, mirror)` follows `drawing.transform` (clockwise rotation,
 then horizontal mirror about the origin). Output device `x, y` is the origin of our symbol in that convention.
@@ -50,7 +59,9 @@ ORIENTATIONS: tuple[tuple[int, bool], ...] = (
 )
 _AXES = ("x", "y")
 _EPS = 1e-9
-_WEIGHTS = {"exact": 10 ** 9, "overlap": 10 ** 7, "order": 10 ** 5, "align": 10 ** 3}
+# soft priorities of the repair; deviation costs (1 + devices in the component) per grid step. Kept moderate:
+# CP-SAT proves optimality ~100x slower with 1e9-scale coefficients.
+_WEIGHTS = {"exact": 10 ** 6, "overlap": 10 ** 4, "order": 10 ** 3, "align": 10 ** 2}
 
 
 class ExactGeometryError(ValueError):
@@ -315,7 +326,9 @@ class _Transfer:
                 raise ValueError(f"target symbol of {name} has no pin offset for reference pin(s) {missing}")
             extra = sorted(r for r in local if r not in d.pins)
             if extra:
-                self.audit_notes["extra_target_pins"].append({"device": name, "roles": extra})
+                implicit = (self.ref.meta.get("implicit_pins") or {}).get(name) or {}
+                self.audit_notes["extra_target_pins"].append(
+                    {"device": name, "roles": extra, "nets": {r: str(implicit.get(r, "") or "") for r in extra}})
             lbox = self.target_boxes.get(name)
             lbox = tuple(float(v) for v in lbox) if lbox else _pin_box(local, self.grid or 10.0)
             if name in self.orient_in:
@@ -340,7 +353,9 @@ class _Transfer:
                 box = (d.bbox[0] * s - ox, d.bbox[1] * s - oy, d.bbox[2] * s - ox, d.bbox[3] * s - oy)
             else:
                 box = _pin_box(offsets, self.grid or 10.0)
-            dev = _Dev(name, d, f"d:{name}", 0, False, offsets, box, (ox, oy), True, d.symbol)
+            # the offsets are already in screen coordinates; rot/mirror are the reference's, for provenance only
+            dev = _Dev(name, d, f"d:{name}", int(d.rot) % 360, bool(d.mirror), offsets, box, (ox, oy), True,
+                       d.symbol)
             self.audit_notes["kept_reference_symbols"].append(name)
         self.devs[name] = dev
         self.pref[dev.var] = dev.pref
@@ -704,9 +719,14 @@ class _Transfer:
                 violations[-1]["in_reference"] = True
         for i, si in on_wire:
             g, seg = self.groups[i], self.segs[si]
-            if g.pins:
-                continue                       # a foreign terminal on a wire: dogleg below
             a, b = self.groups[seg.ga], self.groups[seg.gb]
+            if g.pins:
+                # a foreign terminal on a wire: first try to restore the reference separation by shifting
+                # components; whatever remains gets a dogleg (and is audited on the final drawing)
+                sep = self._separate_point_segment(g, a, b, ("pin-wire", i, seg.id))
+                if sep is not None:
+                    lazy.append(sep)
+                continue
             violations.append({"kind": "short", "id": f"{g.desc()}@{seg.id}", "net": f"{g.net}|{seg.net}",
                                "axes": [], "a": g.desc(), "b": f"{a.desc()}-{b.desc()}", "at": [gpts[i][:2]]})
             sep = self._separate_point_segment(g, a, b, ("pt-wire", i, seg.id))
@@ -855,7 +875,7 @@ class _Transfer:
         g = self.grid or 1.0
         x0, y0, x1, y1 = self.ref.bounds()
         span = max(x1 - x0, y1 - y0, 1.0) * self.scale
-        bound = int(math.ceil(span / g)) + 100
+        bound = int(math.ceil(span / g)) + 50
         statuses = []
         for axis in (0, 1):
             ax_cons = [s for s in cons if s.axis == axis]
@@ -901,7 +921,8 @@ class _Transfer:
             solver = cp_model.CpSolver()
             solver.parameters.num_search_workers = 1
             solver.parameters.random_seed = 0
-            solver.parameters.max_time_in_seconds = 10.0
+            solver.parameters.linearization_level = 2     # the LP relaxation is (nearly) exact here: ~25x faster
+            solver.parameters.max_time_in_seconds = 5.0
             st = solver.Solve(model)
             statuses.append(solver.StatusName(st))
             if st in (cp_model.OPTIMAL, cp_model.FEASIBLE):
@@ -918,14 +939,17 @@ class _Transfer:
             d = self.devs[name]
             ox, oy = self.val((d.var, (0.0, 0.0)), 0), self.val((d.var, (0.0, 0.0)), 1)
             pins = {}
+            implicit = (self.ref.meta.get("implicit_pins") or {}).get(name) or {}
             for role in sorted(d.offsets):
                 off = d.offsets[role]
-                net = d.ref.pins[role].net if role in d.ref.pins else ""
+                # a pin our symbol draws but the reference hides keeps the hidden pin's net when the reader recorded
+                # it (Drawing.meta['implicit_pins'][dev][role], e.g. the Gallery reader); it is not wired
+                net = d.ref.pins[role].net if role in d.ref.pins else str(implicit.get(role, "") or "")
                 pins[role] = DPin(role, _r(ox + off[0]), _r(oy + off[1]), net)
             out.devices[name] = DDevice(
                 name=name, kind=d.ref.kind, x=ox, y=oy, rot=d.rot, mirror=d.mirror, pins=pins,
                 bbox=self._dev_box(d), model=d.ref.model, params=dict(d.ref.params),
-                symbol=d.symbol or ("" if not d.kept_reference else d.ref.symbol))
+                symbol=d.symbol)
         for i, w in enumerate(self.ref.wires):
             pts = []
             for k in range(len(w.pts)):
@@ -1039,7 +1063,13 @@ def geometry_audit(dr: Drawing, ref: Drawing | None = None) -> list[dict]:
         out.append({"kind": "short", "id": f"{seg_ids[si]}={seg_ids[sj]}", "net": f"{segs[si][2]}|{segs[sj][2]}",
                     "axes": [], "a": seg_ids[si], "b": seg_ids[sj], "at": [segs[si][0], segs[si][1]]})
     if ref is not None:
-        rc, oc = net_components(ref), net_components(dr)
+        # compare wired pieces over the pins both drawings have (extra pins of our symbols are not pieces of the ref)
+        both = Drawing(dr.name, unit=dr.unit, wires=dr.wires, junctions=dr.junctions, labels=dr.labels)
+        for name, d in dr.devices.items():
+            rd = ref.devices.get(name)
+            keep = {r: p for r, p in d.pins.items() if rd is None or r in rd.pins}
+            both.devices[name] = DDevice(d.name, d.kind, d.x, d.y, d.rot, d.mirror, keep, d.bbox)
+        rc, oc = net_components(ref), net_components(both)
         for net in sorted(oc):
             if oc[net] > rc.get(net, oc[net]):
                 out.append({"kind": "split", "id": net, "net": net, "axes": [], "a": rc.get(net), "b": oc[net],
@@ -1047,15 +1077,30 @@ def geometry_audit(dr: Drawing, ref: Drawing | None = None) -> list[dict]:
     return out
 
 
-# ============================================================================ doglegs (VB apply_terminal_escape_detours, generalised)
+# ============================================================================ doglegs (VB terminal escape, generalised)
+def _collinear_overlap(p: Point, q: Point, c: Point, d: Point, eps: float) -> bool:
+    """Two orthogonal segments on one line sharing a piece of positive length."""
+    for run in (0, 1):
+        perp = 1 - run
+        if (abs(p[perp] - q[perp]) <= eps and abs(c[perp] - d[perp]) <= eps and abs(p[perp] - c[perp]) <= eps):
+            lo = max(min(p[run], q[run]), min(c[run], d[run]))
+            hi = min(max(p[run], q[run]), max(c[run], d[run]))
+            if hi - lo > eps:
+                return True
+    return False
+
+
 def apply_doglegs(dr: Drawing, *, clearance: float = 10.0, eps: float = 1e-6) -> list[dict]:
     """Insert a deterministic dogleg wherever an orthogonal wire segment passes over a pin of another net.
 
-    Rule (VB): when the segment ends at a same-net terminal, shift the whole run by `clearance` away from that
-    terminal's device (jogs at both ends; a free end - a dangling end or a corner whose other segment is
-    perpendicular - is moved instead of jogged). Otherwise (no terminal, or the run hosts a same-net T), detour
-    locally around the foreign pins, away from their device. Alternatives (+-1, +-2, +-3 clearances) are tried in a
-    fixed order until the new segments are clear. Modifies `dr.wires` in place and returns the log.
+    Rule (VB `apply_terminal_escape_detours`): when the segment ends at a same-net terminal, shift the whole run by
+    `clearance` away from that terminal's device (jogs at both ends; a free end - a dangling end or a corner whose
+    other segment is perpendicular - is moved instead of jogged). Otherwise (no terminal, or the run hosts a
+    same-net T) detour locally around the foreign pins, away from their device. Alternatives (+-1, +-2, +-3
+    clearances) are tried in a fixed order; an alternative is taken only if its new segments touch no foreign pin
+    and no foreign wire, junction or label (perpendicular crossings of foreign wires are allowed). If none is clean
+    the segment is left unchanged and the entry is logged with resolved=False. Modifies `dr.wires` in place and
+    returns the log.
     """
     if clearance <= 0:
         raise ValueError("clearance must be positive")
@@ -1069,6 +1114,7 @@ def apply_doglegs(dr: Drawing, *, clearance: float = 10.0, eps: float = 1e-6) ->
                 pins.append({"dev": name, "role": role, "net": p.net, "pt": (p.x, p.y), "centre": c})
     fixed_pts = [(p.x, p.y) for d in dr.devices.values() for p in d.pins.values()]
     fixed_pts += [(x, y) for x, y, _ in dr.junctions] + [(lab.x, lab.y) for lab in dr.labels]
+    marks = [((x, y), n) for x, y, n in dr.junctions] + [((lab.x, lab.y), lab.net) for lab in dr.labels]
     log: list[dict] = []
 
     def same(p, q):
@@ -1077,26 +1123,39 @@ def apply_doglegs(dr: Drawing, *, clearance: float = 10.0, eps: float = 1e-6) ->
     def foreign_on(a, b, net):
         return [p for p in pins if p["net"] != net and _on_open_axis_segment(p["pt"], a, b, eps)]
 
-    def foreign_at(q, net):
-        return [p for p in pins if p["net"] != net and same(p["pt"], q)]
+    def clean(segs_, net, wi):
+        for p, q in segs_:
+            if same(p, q):
+                continue
+            if any(pn["net"] != net and _on_segment(pn["pt"], p, q, eps) for pn in pins):
+                return False
+            if any(n and n != net and _on_segment(m, p, q, eps) for m, n in marks):
+                return False
+            for wj, w2 in enumerate(dr.wires):
+                if wj == wi or w2.net == net:
+                    continue
+                if any(_on_segment(v, p, q, eps) for v in w2.pts):
+                    return False
+                for c, d in zip(w2.pts, w2.pts[1:]):
+                    if _on_segment(p, c, d, eps) or _on_segment(q, c, d, eps) or _collinear_overlap(p, q, c, d, eps):
+                        return False
+        return True
 
     for wi, w in enumerate(dr.wires):
         net = w.net
         pts = list(w.pts)
 
-        def other_points(exclude_wire):
+        def other_points():
             res = []
             for wj, w2 in enumerate(dr.wires):
-                if wj == exclude_wire or w2.net != net:
-                    continue
-                res.extend(w2.pts)
-            res += [(x, y) for x, y, n in dr.junctions if n == net]
-            res += [(lab.x, lab.y) for lab in dr.labels if lab.net == net]
+                if wj != wi and w2.net == net:
+                    res.extend(w2.pts)
+            res += [m for m, n in marks if n == net]
             res += [p["pt"] for p in pins if p["net"] == net]
             return res
 
-        def movable(idx, shift):
-            """pts[idx] can move by `shift` without detaching anything or bending its other segment."""
+        def movable(idx):
+            """pts[idx] is a free point: nothing else is attached to it."""
             q = pts[idx]
             if any(same(q, f) for f in fixed_pts):
                 return False
@@ -1107,9 +1166,8 @@ def apply_doglegs(dr: Drawing, *, clearance: float = 10.0, eps: float = 1e-6) ->
                     continue
                 if any(same(q, p) for p in w2.pts):
                     return False
-                for k2 in range(len(w2.pts) - 1):
-                    if _on_segment(q, w2.pts[k2], w2.pts[k2 + 1], eps):
-                        return False
+                if any(_on_segment(q, c, d, eps) for c, d in zip(w2.pts, w2.pts[1:])):
+                    return False
             return True
 
         def neighbour_ok(idx, nidx, shift):
@@ -1117,9 +1175,7 @@ def apply_doglegs(dr: Drawing, *, clearance: float = 10.0, eps: float = 1e-6) ->
             if nidx < 0 or nidx >= len(pts):
                 return True
             q, n = pts[idx], pts[nidx]
-            q2 = (_r(q[0] + shift[0]), _r(q[1] + shift[1]))
-            if abs(q[0] - n[0]) <= eps and abs(q[1] - n[1]) <= eps:
-                return False
+            q2 = (q[0] + shift[0], q[1] + shift[1])
             if shift[0] and abs(q[1] - n[1]) <= eps:       # horizontal neighbour, shift along x
                 return _sign(q[0] - n[0]) == _sign(q2[0] - n[0]) != 0
             if shift[1] and abs(q[0] - n[0]) <= eps:       # vertical neighbour, shift along y
@@ -1137,78 +1193,76 @@ def apply_doglegs(dr: Drawing, *, clearance: float = 10.0, eps: float = 1e-6) ->
                 continue
             vertical = abs(a[0] - b[0]) <= eps
             horizontal = abs(a[1] - b[1]) <= eps
-            entry = {"wire": wi, "net": net, "segment": i, "foreign_pins": [f"{p['dev']}.{p['role']}" for p in obstacles]}
+            entry = {"wire": wi, "net": net, "segment": i,
+                     "foreign_pins": [f"{p['dev']}.{p['role']}" for p in obstacles]}
             if not (vertical or horizontal):
-                log.append(entry | {"rule": "diagonal", "resolved": False, "terminal": None, "offset": (0.0, 0.0)})
+                log.append(entry | {"rule": "diagonal", "terminal": None, "offset": (0.0, 0.0), "resolved": False})
                 out.append(b)
                 i += 1
                 continue
             sax = 0 if vertical else 1                      # shift axis (perpendicular to the run)
             run = 1 - sax
-            others = other_points(wi) + [p for k2, p in enumerate(pts) if k2 not in (i, i + 1)]
+            others = other_points() + [p for k2, p in enumerate(pts) if k2 not in (i, i + 1)]
             hosts = [q for q in others if _on_open_axis_segment(q, a, b, eps)]
             terms = sorted((p for p in pins if p["net"] == net and (same(p["pt"], a) or same(p["pt"], b))),
                            key=lambda p: (p["dev"], p["role"]))
-            choice = None
+            choice = None                                   # (kind, points, rule, shift, terminal)
             if terms and not hosts:
                 anchor = terms[0]
                 direction = -1 if anchor["pt"][sax] < anchor["centre"][sax] else 1
+                at_b = same(anchor["pt"], b)
+                rule = "terminal-shift"
                 for mult in (1, -1, 2, -2, 3, -3):
                     off = direction * mult * clearance
                     shift = (off, 0.0) if sax == 0 else (0.0, off)
                     a2 = (_r(a[0] + shift[0]), _r(a[1] + shift[1]))
                     b2 = (_r(b[0] + shift[0]), _r(b[1] + shift[1]))
-                    at_b = same(anchor["pt"], b)
-                    if at_b and movable(i, shift) and neighbour_ok(i, i - 1, shift):
-                        path, mode = ("move-a", [b2, b]), "move-end"
+                    if at_b and movable(i) and neighbour_ok(i, i - 1, shift):
+                        cand = ("move-a", [a2, b2, b])
                         check = ([(out[-2], a2)] if len(out) > 1 else []) + [(a2, b2), (b2, b)]
-                        newpts = [a2, b2]
-                    elif not at_b and movable(i + 1, shift) and neighbour_ok(i + 1, i + 2, shift):
-                        path, mode = ("move-b", [a2, b2]), "move-end"
-                        nxt = [(b2, pts[i + 2])] if i + 2 < len(pts) else []
-                        check = [(a, a2), (a2, b2)] + nxt
-                        newpts = [a2, b2]
+                    elif not at_b and movable(i + 1) and neighbour_ok(i + 1, i + 2, shift):
+                        cand = ("move-b", [a2, b2])
+                        check = [(a, a2), (a2, b2)] + ([(b2, pts[i + 2])] if i + 2 < len(pts) else [])
                     else:
-                        path, mode = ("jog", [a2, b2, b]), "terminal-shift"
+                        cand = ("jog", [a2, b2, b])
                         check = [(a, a2), (a2, b2), (b2, b)]
-                        newpts = [a2, b2]
-                    clean = (not any(foreign_on(p, q, net) for p, q in check)
-                             and not any(foreign_at(q, net) for q in newpts))
-                    if choice is None or clean:
-                        choice = (path, mode, shift, clean, f"{anchor['dev']}.{anchor['role']}")
-                    if clean:
+                    if clean(check, net, wi):
+                        choice = (*cand, "move-end" if cand[0] != "jog" else rule, shift,
+                                  f"{anchor['dev']}.{anchor['role']}")
                         break
             else:
+                rule = "bump"
                 ob = obstacles[0]
                 direction = 1 if ob["centre"][sax] <= a[sax] else -1
                 lo = min(p["pt"][run] for p in obstacles)
                 hi = max(p["pt"][run] for p in obstacles)
                 s0, s1 = min(a[run], b[run]), max(a[run], b[run])
                 blo, bhi = max(s0, lo - clearance), min(s1, hi + clearance)
-                blocked = any(blo - eps <= q[run] <= bhi + eps for q in hosts)
-                for mult in (1, -1, 2, -2, 3, -3):
-                    off = direction * mult * clearance
-                    shift = (off, 0.0) if sax == 0 else (0.0, off)
+                if not any(blo - eps <= q[run] <= bhi + eps for q in hosts):
+                    for mult in (1, -1, 2, -2, 3, -3):
+                        off = direction * mult * clearance
+                        shift = (off, 0.0) if sax == 0 else (0.0, off)
 
-                    def at(r):
-                        return (a[0], r) if sax == 0 else (r, a[1])
+                        def at(r):
+                            return (a[0], r) if sax == 0 else (r, a[1])
 
-                    p1, p2 = (at(blo), at(bhi)) if a[run] <= b[run] else (at(bhi), at(blo))
-                    q1 = (_r(p1[0] + shift[0]), _r(p1[1] + shift[1]))
-                    q2 = (_r(p2[0] + shift[0]), _r(p2[1] + shift[1]))
-                    seq = [p1, q1, q2, p2, b]
-                    check = [(a, p1), (p1, q1), (q1, q2), (q2, p2), (p2, b)]
-                    clean = (not blocked and not any(foreign_on(p, q, net) for p, q in check if not same(p, q))
-                             and not any(foreign_at(q, net) for q in (q1, q2)))
-                    if choice is None or clean:
-                        choice = (("bump", seq), "bump", shift, clean, None)
-                    if clean:
-                        break
-            (kind, seq), mode, shift, clean, term = choice
+                        p1, p2 = (at(blo), at(bhi)) if a[run] <= b[run] else (at(bhi), at(blo))
+                        q1 = (_r(p1[0] + shift[0]), _r(p1[1] + shift[1]))
+                        q2 = (_r(p2[0] + shift[0]), _r(p2[1] + shift[1]))
+                        check = [(a, p1), (p1, q1), (q1, q2), (q2, p2), (p2, b)]
+                        if clean(check, net, wi):
+                            choice = ("bump", [p1, q1, q2, p2, b], "bump", shift, None)
+                            break
+            if choice is None:
+                log.append(entry | {"rule": rule, "terminal": None, "offset": (0.0, 0.0), "resolved": False})
+                out.append(b)
+                i += 1
+                continue
+            kind, seq, rule_used, shift, term = choice
             if kind == "move-a":
-                out[-1] = (_r(a[0] + shift[0]), _r(a[1] + shift[1]))
-                pts[i] = out[-1]
-                out.extend(seq)
+                out[-1] = seq[0]
+                pts[i] = seq[0]
+                out.extend(seq[1:])
             elif kind == "move-b":
                 out.extend(seq)
                 pts[i + 1] = seq[-1]
@@ -1216,7 +1270,7 @@ def apply_doglegs(dr: Drawing, *, clearance: float = 10.0, eps: float = 1e-6) ->
                 for q in seq:
                     if not same(q, out[-1]):
                         out.append(q)
-            log.append(entry | {"rule": mode, "terminal": term, "offset": shift, "resolved": bool(clean)})
+            log.append(entry | {"rule": rule_used, "terminal": term, "offset": shift, "resolved": True})
             i += 1
         dedup = [out[0]]
         for q in out[1:]:
@@ -1323,6 +1377,36 @@ def oracle_layout(ref: Drawing, target_pins: dict[str, dict[str, tuple[float, fl
         oy = _r(_snap(d.pref[1] + rep[1], tr.grid) - rep[1])
         out[name] = Placement((ox, oy), d.rot, d.mirror)
     return out
+
+
+def suggest_scale(ref: Drawing, target_pins: dict[str, dict[str, tuple[float, float]]], *,
+                  step: float = 0.25) -> float:
+    """Reference -> our units scale that makes the reference symbols about as large as ours: the median, over devices
+    with a target symbol and at least two pins, of (our pin-box long side / reference pin-box long side), rounded to a
+    multiple of `step` (1.0 when nothing is comparable). Gallery MOS (drain-source 40) onto round-2 MOS (60) -> 1.5.
+    Any scale keeps the equalities exact; a matching scale only means fewer components have to be shifted."""
+    ratios = []
+    for name in sorted(ref.devices):
+        d = ref.devices[name]
+        if name not in target_pins or len(d.pins) < 2:
+            continue
+        ours = [target_pins[name][r] for r in d.pins if r in target_pins[name]]
+        if len(ours) < 2:
+            continue
+        rx = [p.x for p in d.pins.values()]
+        ry = [p.y for p in d.pins.values()]
+        ox = [p[0] for p in ours]
+        oy = [p[1] for p in ours]
+        rl = max(max(rx) - min(rx), max(ry) - min(ry))
+        ol = max(max(ox) - min(ox), max(oy) - min(oy))
+        if rl > _EPS and ol > _EPS:
+            ratios.append(ol / rl)
+    if not ratios:
+        return 1.0
+    ratios.sort()
+    n = len(ratios)
+    med = ratios[n // 2] if n % 2 else (ratios[n // 2 - 1] + ratios[n // 2]) / 2.0
+    return max(step, round(med / step) * step) if step > 0 else med
 
 
 def round2_targets(ref: Drawing) -> tuple[dict, dict, dict]:

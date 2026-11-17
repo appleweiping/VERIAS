@@ -176,6 +176,23 @@ def test_non_isomorphic_is_unmatched():
     assert s["matched"] is False and s["DF_X"] is None
 
 
+def test_large_automorphism_groups_and_wl_blind_pairs():
+    import time
+    # ten identical resistors in parallel: 10! automorphisms, enumeration capped at max_maps
+    par = drawing("par", [two(f"R{i}", "res", i * 40, 0, "a", "b") for i in range(10)])
+    t = time.time()
+    maps = correspond(par, par, max_maps=64)
+    assert len(maps) == 64 and len({tuple(sorted(m.items())) for m in maps}) == 64
+    assert maps[0] == {n: n for n in par.devices}
+    # a ring of six resistors vs two rings of three: colour refinement alone cannot tell them apart
+    ring6 = drawing("r6", [two(f"R{i}", "res", i * 40, 0, f"n{i}", f"n{(i + 1) % 6}") for i in range(6)])
+    ring33 = drawing("r33", [two(f"R{i}", "res", i * 40, 0, f"n{i}", f"n{(i + 1) % 3 + 3 * (i // 3)}")
+                             for i in range(6)])
+    assert correspond(ring6, ring33) == [] and correspond(ring33, ring6) == []
+    assert len(correspond(ring6, ring6)) == 12                      # dihedral group of the hexagon
+    assert time.time() - t < 10
+
+
 def test_body_rule_and_ds_swap():
     ref = ota5(body=True)
     cand = ota5(body=False)

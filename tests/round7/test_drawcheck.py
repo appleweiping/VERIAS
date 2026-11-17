@@ -132,6 +132,17 @@ def test_device_overlap_but_not_touching_pins():
     top = mos("M1", "nmos", 0, 0, {"d": "d1", "g": "g1", "s": "mid"})
     bot = mos("M2", "nmos", 0, 60, {"d": "mid", "g": "g2", "s": "s2"})
     assert check(drawing([top, bot])) == []
+    # a resistor hung one grid below a BJT's base on the base net (as in official Image2Net redraws): the resistor's
+    # zigzag clips the empty corner of the BJT box at a pin-to-pin joint, which is box slack, not an overlap ...
+    q = DDevice("Q1", "npn", pins={"b": DPin("b", 0, 20, "nb"), "c": DPin("c", 30, 0, "nc"),
+                                   "e": DPin("e", 30, 40, "ne")}, bbox=(0, 0, 30, 40))
+
+    def hung(net):
+        return DDevice("R1", "res", pins={"p": DPin("p", 0, 30, net), "n": DPin("n", 0, 70, "x")},
+                       bbox=(-5.4, 30, 5.4, 70))
+    assert "device_overlap" not in codes(drawing([q, hung("nb")], wires=[("nb", [(0, 20), (0, 30)])]))
+    # ... but it is one when the two parts share no net there
+    assert "device_overlap" in codes(drawing([q, hung("zz")]))
 
 
 # ---------------------------------------------------------------------------------------------- warnings
@@ -191,6 +202,11 @@ def test_wire_loop():
 def test_same_net_overlap():
     d = drawing(wires=[("a", [(0, 0), (50, 0)]), ("a", [(20, 0), (80, 0)])])
     assert codes(d) == ["same_net_overlap"]
+    # a bundle of three overlapping wires is one finding naming all three segments
+    d2 = drawing(wires=[("a", [(0, 0), (50, 0)]), ("a", [(20, 0), (80, 0)]), ("a", [(10, 0), (60, 0)])])
+    fs = check(d2)
+    assert [f["code"] for f in fs] == ["same_net_overlap"]
+    assert fs[0]["objects"] == ["wire:0/0", "wire:1/0", "wire:2/0"]
 
 
 def test_label_collision():

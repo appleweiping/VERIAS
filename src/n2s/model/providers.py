@@ -6,8 +6,8 @@ anything about circuits. Stdlib only.
                       not silently switch to API billing). The prompt goes on stdin. Images are copied into a private
                       work directory and opened by the model with the Read tool. `run_agent` lets Claude Code drive the
                       tools of an MCP server in its own agent loop (--mcp-config / --strict-mcp-config /
-                      --allowedTools). The process runs in its own process group: on timeout the whole group gets
-                      SIGTERM, then SIGKILL after a grace period.
+                      --allowedTools). The process runs in its own process group: on timeout, or when the caller is
+                      interrupted (Ctrl-C), the whole group gets SIGTERM, then SIGKILL after a grace period.
   AnthropicClient     Anthropic Messages API over HTTPS (urllib).
   OpenAICompatClient  any OpenAI-compatible /chat/completions endpoint (DeepSeek, OpenRouter, vLLM, a proxy).
   ScriptedClient      deterministic replies and tool calls for tests and dry runs.
@@ -15,6 +15,10 @@ anything about circuits. Stdlib only.
 Keys. The API clients read their key ONLY from the environment variable whose NAME is configured (`api_key_env`),
 at call time. The key is never stored on the client, never put in a response, a ledger line or the cache, and is
 redacted from error text. Wrappers (CachedClient, LedgerClient) and the profile factory live in client.py.
+
+Failed calls stay failed. An HTTP 200 reply whose body is an error ({"error": ...}, Anthropic's {"type": "error"}),
+that lacks `content` (Anthropic) or `choices` (OpenAI), or that the provider refused or filtered, is a failed call
+(retried when the error is transient), never an empty success.
 
 Flags of the installed CLI (checked with `claude --help`, Claude Code 2.1.326): -p/--print, --output-format json,
 --model, --system-prompt / --append-system-prompt, --mcp-config <configs...>, --strict-mcp-config,
@@ -24,6 +28,7 @@ print mode but not listed by --help.
 """
 from __future__ import annotations
 
+import atexit
 import base64
 import http.client
 import json
@@ -32,6 +37,7 @@ import shutil
 import signal
 import subprocess
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -91,43 +97,148 @@ def _kill_group(proc: subprocess.Popen, sig) -> None:
         pass
 
 
+_LIVE: set = set()                       # process groups of calls in flight (terminate_all)
+_LIVE_LOCK = threading.Lock()
+_SIGKILL = getattr(signal, "SIGKILL", signal.SIGTERM)
+
+
+def _close_fd(fd: int) -> None:
+    try:
+        os.close(fd)
+    except OSError:
+        pass
+
+
+def _drain(fd: int, sink: list) -> None:
+    """Reader thread: collect everything written to the pipe `fd` until EOF; the thread owns and closes `fd`."""
+    try:
+        while True:
+            try:
+                b = os.read(fd, 65536)
+            except OSError:
+                break
+            if not b:
+                break
+            sink.append(b)
+    finally:
+        _close_fd(fd)
+
+
+def _feed(fd: int, data: bytes) -> None:
+    """Writer thread: send `data` to the pipe `fd`, then close it (a child that exits early just ends the write)."""
+    try:
+        view = memoryview(data)
+        while view:
+            view = view[os.write(fd, view):]
+    except OSError:
+        pass
+    finally:
+        _close_fd(fd)
+
+
+def _join(threads, limit: float) -> bool:
+    t_end = time.monotonic() + max(0.0, limit)
+    for t in threads:
+        t.join(max(0.0, t_end - time.monotonic()))
+    return not any(t.is_alive() for t in threads)
+
+
+def _wait(proc: subprocess.Popen, limit: float) -> bool:
+    try:
+        proc.wait(timeout=limit)
+        return True
+    except subprocess.TimeoutExpired:
+        return False
+
+
+def _stop(proc: subprocess.Popen, grace: float) -> None:
+    """SIGTERM the group, give the leader `grace` seconds, then SIGKILL the group (the leader if it ignored SIGTERM,
+    and every descendant still in the group) and reap the leader."""
+    try:
+        _kill_group(proc, signal.SIGTERM)
+        _wait(proc, grace)
+    finally:                                  # even when a second Ctrl-C interrupts the grace period
+        _kill_group(proc, _SIGKILL)
+    _wait(proc, grace)
+
+
+def terminate_all(grace: float = 1.0) -> int:
+    """Stop the process group of every `claude -p` call still in flight (SIGTERM, then SIGKILL after `grace`).
+    Registered with atexit; a batch harness that handles SIGTERM or Ctrl-C in its main thread while calls run in
+    worker threads should call it too. Returns the number of groups signalled."""
+    with _LIVE_LOCK:
+        procs = list(_LIVE)
+    for proc in procs:
+        _kill_group(proc, signal.SIGTERM)
+    t_end = time.monotonic() + grace
+    for proc in procs:
+        _wait(proc, max(0.0, t_end - time.monotonic()))
+        _kill_group(proc, _SIGKILL)
+    return len(procs)
+
+
+atexit.register(terminate_all)
+
+
 def run_process(cmd: list, stdin_text: str, cwd=None, env=None, timeout: float | None = None,
-                kill_grace: float = 10.0) -> tuple:
+                kill_grace: float = 10.0, drain_grace: float = 2.0) -> tuple:
     """Run `cmd` in its own process group (POSIX: a new session) with `stdin_text` on stdin.
-    Returns (returncode, stdout, stderr, timed_out). On timeout the whole group gets SIGTERM, and SIGKILL if it is
-    still alive after `kill_grace` seconds; the output produced so far is returned. After a normal exit, processes
-    the call left behind in its group (e.g. a server a tool started) get SIGTERM. A missing executable raises
-    FileNotFoundError."""
+    Returns (returncode, stdout, stderr, timed_out).
+
+    The call waits for the LEADER, not for EOF on its pipes: reader threads drain stdout and stderr meanwhile, so a
+    descendant that inherited a pipe and outlives the leader (e.g. a server a tool started) cannot hold the call open.
+    * Normal exit before the deadline: what is left of the group gets SIGTERM (SIGKILL if the pipes are still held
+      after `drain_grace` seconds), the pipes get `drain_grace` seconds to reach EOF, and the output is returned.
+    * Deadline (`timeout`): the group gets SIGTERM, and SIGKILL after `kill_grace` seconds; the output produced so
+      far is returned with timed_out=True.
+    * Any exception in the caller while waiting (KeyboardInterrupt from Ctrl-C, which does not reach the child's own
+      session; SystemExit; ...): the group is stopped the same way, then the exception propagates.
+    A pipe still held after that (by a process that left the group) is abandoned to its daemon reader thread, which
+    closes it at EOF. A missing executable raises FileNotFoundError."""
     kw = {"start_new_session": True} if os.name == "posix" else \
         {"creationflags": getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)}
-    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                            cwd=None if cwd is None else str(cwd), env=env, text=True, encoding="utf-8",
-                            errors="replace", **kw)
+    in_r, in_w = os.pipe()
+    out_r, out_w = os.pipe()
+    err_r, err_w = os.pipe()
     try:
-        out, err = proc.communicate(stdin_text, timeout=timeout)
-        if os.name == "posix":
-            _kill_group(proc, signal.SIGTERM)       # leftovers only: the leader has exited and been reaped
-        return proc.returncode, out or "", err or "", False
-    except subprocess.TimeoutExpired:
-        pass
-    _kill_group(proc, signal.SIGTERM)
+        proc = subprocess.Popen(cmd, stdin=in_r, stdout=out_w, stderr=err_w,
+                                cwd=None if cwd is None else str(cwd), env=env, **kw)
+    except BaseException:
+        for fd in (in_r, in_w, out_r, out_w, err_r, err_w):
+            _close_fd(fd)
+        raise
+    out_chunks, err_chunks = [], []
+    timed_out = False
+    with _LIVE_LOCK:
+        _LIVE.add(proc)
     try:
-        out, err = proc.communicate(timeout=kill_grace)
-    except subprocess.TimeoutExpired:
-        _kill_group(proc, getattr(signal, "SIGKILL", signal.SIGTERM))
+        for fd in (in_r, out_w, err_w):     # the child holds its own copies; ours would keep the pipes open
+            _close_fd(fd)
+        readers = [threading.Thread(target=_drain, args=(out_r, out_chunks), daemon=True),
+                   threading.Thread(target=_drain, args=(err_r, err_chunks), daemon=True)]
+        writer = threading.Thread(target=_feed, args=(in_w, (stdin_text or "").encode("utf-8")), daemon=True)
+        for t in (*readers, writer):
+            t.start()
+        if not _wait(proc, timeout):
+            timed_out = True
+            _stop(proc, kill_grace)
+        elif os.name == "posix":
+            _kill_group(proc, signal.SIGTERM)     # leftovers only: the leader has exited and been reaped
+        if not _join(readers, drain_grace) and os.name == "posix":
+            _kill_group(proc, _SIGKILL)           # leftovers that ignored SIGTERM and still hold a pipe
+            _join(readers, min(drain_grace, 1.0))
+    except BaseException:
         try:
-            out, err = proc.communicate(timeout=kill_grace)
-        except subprocess.TimeoutExpired:          # a descendant that left the group still holds the pipes
-            out, err = "", ""
-            for s in (proc.stdout, proc.stderr):
-                try:
-                    s.close()
-                except OSError:
-                    pass
-            proc.wait()
-    if os.name == "posix":                          # descendants that ignored SIGTERM after the leader exited
-        _kill_group(proc, getattr(signal, "SIGKILL", signal.SIGTERM))
-    return proc.returncode, out or "", err or "", True
+            _stop(proc, kill_grace)
+        finally:
+            _kill_group(proc, _SIGKILL)
+        raise
+    finally:
+        with _LIVE_LOCK:
+            _LIVE.discard(proc)
+    out = b"".join(out_chunks).decode("utf-8", "replace")
+    err = b"".join(err_chunks).decode("utf-8", "replace")
+    return proc.returncode, out, err, timed_out
 
 
 # ------------------------------------------------------------------------------------------------ Claude Code
@@ -242,22 +353,28 @@ class ClaudeCodeClient(ModelClient):
         wd = Path(tempfile.mkdtemp(prefix="n2s_cc_"))
         try:
             parts, n_img = [], 0
+
+            def copy(img) -> Path:
+                nonlocal n_img
+                n_img += 1
+                dst = (wd / f"img_{n_img:02d}").with_suffix(image_suffix(img))
+                dst.write_bytes(image_bytes(img))
+                return dst
+
             for m in req.messages:
-                txt = m.text
-                if m.images:
-                    names = []
-                    for img in m.images:
-                        n_img += 1
-                        dst = wd / f"img_{n_img:02d}"
-                        try:
-                            dst = dst.with_suffix(image_suffix(img))
-                            dst.write_bytes(image_bytes(img))
-                        except OSError:                  # a failed call, never a crashed job
-                            name = img if isinstance(img, (str, Path)) else "<bytes>"
-                            return _fail(self, f"image not readable: {name}")
-                        names.append(dst.name)
-                    txt += ("\n\n[Images for this message - open each with the Read tool before answering:\n" +
-                            "\n".join(f"  {wd / n}" for n in names) + "]")
+                try:
+                    if m.parts:                          # ordered: each image is named where it stands
+                        txt = "\n".join(v if k == "text" else
+                                        f"[Image: {copy(v)} - open it with the Read tool before answering]"
+                                        for k, v in m.parts)
+                    else:
+                        txt = m.text
+                        if m.images:
+                            paths = [copy(img) for img in m.images]
+                            txt += ("\n\n[Images for this message - open each with the Read tool before answering:\n"
+                                    + "\n".join(f"  {p}" for p in paths) + "]")
+                except OSError as e:                     # a failed call, never a crashed job
+                    return _fail(self, f"image not readable: {e.filename or '<bytes>'}")
                 parts.append(txt if m.role == "user" else f"[previous assistant reply]\n{txt}")
             prompt = "\n\n".join(parts)
             if req.json_output:
@@ -372,6 +489,64 @@ def _redact(text: str, secret: str | None) -> str:
     return text.replace(secret, "***") if secret and text else text
 
 
+_TRANSIENT_WORDS = ("rate limit", "rate_limit", "ratelimit", "too many requests", "overload", "timeout",
+                    "timed out", "unavailable", "server_error", "api_error", "internal", "busy", "capacity",
+                    "try again", "temporar")
+
+
+def _is_transient(etype, code, message) -> bool:
+    """Whether an error reported in a reply body is worth retrying (rate limits, overload, server errors)."""
+    for c in (code, etype):
+        if isinstance(c, int) or (isinstance(c, str) and c.strip().isdigit()):
+            if int(c) in RETRY_CODES:
+                return True
+    s = " ".join(str(x) for x in (etype, code, message) if x not in (None, "")).lower()
+    return any(w in s for w in _TRANSIENT_WORDS)
+
+
+def _error_body(err) -> tuple:
+    """(error text, transient) of an error object found in a reply body."""
+    if isinstance(err, dict):
+        etype, code, msg = err.get("type") or "", err.get("code"), err.get("message") or ""
+    else:
+        etype, code, msg = "", None, str(err or "")
+    label = ", ".join(str(x) for x in (etype, code) if x not in (None, ""))
+    text = f"API error in the reply body{f' ({label})' if label else ''}: {msg}"
+    return text[:500], _is_transient(etype, code, msg)
+
+
+def _anthropic_problem(out) -> tuple | None:
+    """None for a usable Messages API reply, else (error text, transient)."""
+    if not isinstance(out, dict):
+        return "bad reply: not a JSON object", False
+    if out.get("type") == "error" or out.get("error"):
+        return _error_body(out.get("error"))
+    if not isinstance(out.get("content"), list):
+        return "bad reply: no 'content' list", False
+    if out.get("stop_reason") == "refusal":
+        cat = (out.get("stop_details") or {}).get("category") if isinstance(out.get("stop_details"), dict) else None
+        return f"the model refused the request (category: {cat})", False
+    return None
+
+
+def _openai_problem(out) -> tuple | None:
+    """None for a usable /chat/completions reply, else (error text, transient)."""
+    if not isinstance(out, dict):
+        return "bad reply: not a JSON object", False
+    if out.get("error"):
+        return _error_body(out["error"])
+    ch = out.get("choices")
+    if not isinstance(ch, list) or not ch or not isinstance(ch[0], dict):
+        return "bad reply: no 'choices'", False
+    if ch[0].get("error"):                       # some routers report upstream failures inside the choice
+        return _error_body(ch[0]["error"])
+    if not isinstance(ch[0].get("message"), dict):
+        return "bad reply: no 'message' in choices[0]", False
+    if ch[0].get("finish_reason") == "content_filter":
+        return "the reply was blocked by the provider's content filter", False
+    return None
+
+
 class _HTTPClient(ModelClient):
     """Shared key handling, retries and error redaction of the API providers."""
     api_key_env = ""
@@ -387,25 +562,35 @@ class _HTTPClient(ModelClient):
     def _key(self) -> str | None:
         return os.environ.get(self.api_key_env) if self.api_key_env else None
 
-    def _call(self, url: str, body: dict, headers: dict, key: str):
-        """(reply dict or None, error text or None, latency); retries transient failures with backoff."""
+    def _call(self, url: str, body: dict, headers: dict, key: str, check=None):
+        """(reply dict or None, error text or None, latency). `check(reply)` returns None for a usable reply, else
+        (error text, transient): an HTTP 200 reply can still be a failure. Transient failures (network, retryable
+        HTTP codes, transient errors in a reply body) are retried with backoff; error text is redacted."""
         t0 = time.perf_counter()
         last = "no attempt"
         for attempt in range(self.retries + 1):
+            retry = True
             try:
-                return _post(url, body, headers, self.timeout), None, time.perf_counter() - t0
+                out = _post(url, body, headers, self.timeout)
             except urllib.error.HTTPError as e:
                 try:
                     detail = e.read().decode("utf-8", "replace")[:500]
                 except Exception:  # noqa: BLE001 - a body that cannot be read is no reason to crash
                     detail = ""
                 last = f"HTTP {e.code}: {detail}"
-                if e.code not in RETRY_CODES:
-                    break
+                retry = e.code in RETRY_CODES
             except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException) as e:
                 last = f"network: {getattr(e, 'reason', e)}"
             except (json.JSONDecodeError, UnicodeDecodeError) as e:
                 last = f"bad reply: {e}"
+                retry = False
+            else:
+                problem = check(out) if check is not None else \
+                    (None if isinstance(out, dict) else ("bad reply: not a JSON object", False))
+                if problem is None:
+                    return out, None, time.perf_counter() - t0
+                last, retry = problem
+            if not retry:
                 break
             if attempt < self.retries:
                 self._sleep(min(60.0, self.backoff * (2 ** attempt)))
@@ -422,11 +607,21 @@ def _anthropic_images(imgs) -> list:
 
 
 def _anthropic_message(m) -> dict:
-    """One Message as Anthropic content blocks: a plain turn is images then text; a tool turn has its tool_result
-    blocks first (user) or its text then tool_use blocks (assistant)."""
+    """One Message as Anthropic content blocks: ordered parts in their order; a plain turn is images then text; a tool
+    turn has its tool_result blocks first (user) or its text then tool_use blocks (assistant). Empty text blocks are
+    left out (the API refuses them) unless the message would otherwise be empty."""
+    if m.parts:
+        content = []
+        for kind, v in m.parts:
+            if kind == "image":
+                content += _anthropic_images([v])
+            elif v:
+                content.append({"type": "text", "text": v})
+        return {"role": m.role, "content": content or [{"type": "text", "text": ""}]}
     if not (m.tool_calls or m.tool_results):
         content = _anthropic_images(m.images)
-        content.append({"type": "text", "text": m.text})
+        if m.text or not content:
+            content.append({"type": "text", "text": m.text})
         return {"role": m.role, "content": content}
     content = []
     for r in m.tool_results:
@@ -476,10 +671,11 @@ class AnthropicClient(_HTTPClient):
         except OSError as e:
             return _fail(self, f"image not readable: {e.filename}")
         out, err, dt = self._call(f"{self.base_url}/v1/messages", body,
-                                  {"x-api-key": key, "anthropic-version": self.anthropic_version}, key)
+                                  {"x-api-key": key, "anthropic-version": self.anthropic_version}, key,
+                                  check=_anthropic_problem)
         if err is not None:
             return _fail(self, err, dt)
-        blocks = out.get("content") or []
+        blocks = [b for b in out["content"] if isinstance(b, dict)]
         text = "".join(b.get("text", "") for b in blocks if b.get("type") == "text")
         calls = [ToolCall(b.get("id") or f"call_{k}", b.get("name", ""), b.get("input") or {})
                  for k, b in enumerate(blocks, 1) if b.get("type") == "tool_use"]
@@ -542,11 +738,12 @@ class OpenAICompatClient(_HTTPClient):
             body = self.build_body(req)
         except OSError as e:
             return _fail(self, f"image not readable: {e.filename}")
-        out, err, dt = self._call(f"{base}/chat/completions", body, {"authorization": f"Bearer {key}"}, key)
+        out, err, dt = self._call(f"{base}/chat/completions", body, {"authorization": f"Bearer {key}"}, key,
+                                  check=_openai_problem)
         if err is not None:
             return _fail(self, err, dt)
-        ch = (out.get("choices") or [{}])[0]
-        msg = ch.get("message") or {}
+        ch = out["choices"][0]
+        msg = ch["message"]
         text = msg.get("content") or ""
         if isinstance(text, list):                  # some proxies return content parts
             text = "".join(p.get("text", "") for p in text if isinstance(p, dict))
@@ -562,11 +759,14 @@ class OpenAICompatClient(_HTTPClient):
                              raw={"finish_reason": stop, "id": out.get("id")}, tool_calls=calls, stop_reason=stop)
         return _finish(resp, req)
 
-    def _content(self, text: str, images):
+    def _content(self, text: str, images, parts=None):
+        """Message content: ordered parts in their order (empty text parts left out), else text then images; a
+        text-only model gets the text and a note that images were left out."""
         if images and self.vision:
-            return [{"type": "text", "text": text}] + [
-                {"type": "image_url", "image_url": {"url": f"data:{mt};base64,{d}"}}
-                for mt, d in (_b64(p) for p in images)]
+            if parts:
+                return [{"type": "text", "text": v} if k == "text" else _openai_image(v) for k, v in parts
+                        if k == "image" or v]
+            return [{"type": "text", "text": text}] + [_openai_image(p) for p in images]
         return text + ("\n[images omitted: text-only model]" if images else "")
 
     def _messages(self, m) -> list:
@@ -574,7 +774,7 @@ class OpenAICompatClient(_HTTPClient):
         'tool' message, and their images (with the turn's own text and images) follow in ONE user message, since a
         'tool' message holds text only."""
         if not (m.tool_calls or m.tool_results):
-            return [{"role": m.role, "content": self._content(m.text, m.images)}]
+            return [{"role": m.role, "content": self._content(m.text, m.images, m.parts)}]
         if m.role == "assistant":
             return [{"role": "assistant", "content": m.text or None,
                      "tool_calls": [{"id": c.id, "type": "function",
@@ -587,6 +787,11 @@ class OpenAICompatClient(_HTTPClient):
             out.append({"role": "user",
                         "content": self._content(m.text or "Images returned by the tool calls above.", imgs)})
         return out
+
+
+def _openai_image(img) -> dict:
+    mt, d = _b64(img)
+    return {"type": "image_url", "image_url": {"url": f"data:{mt};base64,{d}"}}
 
 
 def _openai_args(inp: dict) -> str:
@@ -663,4 +868,4 @@ class ScriptedClient(ModelClient):
 
 
 __all__ = ["ClaudeCodeClient", "AnthropicClient", "OpenAICompatClient", "ScriptedClient", "PRICES", "price",
-           "run_process", "CC_DENIED", "RETRY_CODES"]
+           "run_process", "terminate_all", "CC_DENIED", "RETRY_CODES"]

@@ -81,7 +81,7 @@ LT_SYMBOLS = {
 ROUND2_SUPPORTED = frozenset({"nmos", "pmos", "nmos4", "pmos4", "npn", "pnp", "res", "cap", "ind", "diode", "voltage",
                               "current", "e", "g", "f", "h", "schottky", "zener", "LED", "ind2", "polcap"})
 # the 52 circuit ids of the round-2 LTspice benchmark (examples/all_outputs_round2/netlists/ltspice). Round 2's reader
-# mirrored M-coded symbols twice, so 11 further drawable circuits (mirrored BJTs/caps) were left out; see benchmark_paths.
+# mirrored M-coded symbols twice, so 11 further drawable circuits (mirrored BJTs/caps) were left out (benchmark_paths).
 ROUND2_BENCH52 = (
     "lt_AM_modulator_bjt", "lt_A_class_amplifier_bjt", "lt_Astable_multivibrator",
     "lt_BJT_emitter_follower_configuration", "lt_BJT_for_simple_current_regulation",

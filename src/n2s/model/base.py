@@ -9,6 +9,13 @@ Images. `Message.images` and `ToolResult.images` hold local image FILE paths (st
 (PNG / JPEG / GIF / WebP, sniffed). Both are hashed by content, so a path and the bytes of the same picture give the
 same request fingerprint.
 
+Order of text and images. A plain Message (`text` + `images`) leaves the order to the provider (Anthropic: images
+first, OpenAI-compatible and Claude Code: text first). When the order matters (labels next to their pictures, images
+before the prompt) give the message ORDERED `parts` instead: [("text", str) | ("image", path or bytes), ...]. Every
+provider then sends the parts in that order, and the order is part of the request fingerprint. `text` and `images` of
+such a message are derived from its parts (text parts joined with newlines; images in order), so code that only reads
+`text` / `images` still sees the content.
+
 Tool calling. A request may offer tools (`ToolSpec`: name, description, JSON-schema input). The reply then carries
 `ToolCall`s; the caller runs them and answers in the next user turn with `ToolResult`s (text, images, error flag).
 The model layer only carries these; the engineering layer registers and executes the tools.
@@ -49,6 +56,9 @@ class ToolResult:
     is_error: bool = False
 
 
+_PART_KINDS = ("text", "image")
+
+
 @dataclass
 class Message:
     role: str                                         # 'user' | 'assistant'
@@ -56,6 +66,26 @@ class Message:
     images: list = field(default_factory=list)        # local PNG/JPEG paths or image bytes shown with this message
     tool_calls: list = field(default_factory=list)    # ToolCall (assistant turns)
     tool_results: list = field(default_factory=list)  # ToolResult (user turns)
+    # optional ORDERED content [("text", str) | ("image", path or bytes)]; text/images are then derived from it
+    parts: list = field(default_factory=list)
+
+    def __post_init__(self):
+        if not self.parts:
+            return
+        norm = []
+        for p in self.parts:
+            if not (isinstance(p, (tuple, list)) and len(p) == 2 and p[0] in _PART_KINDS):
+                raise ValueError(f"Message.parts items are ('text', str) or ('image', path or bytes), not {p!r:.80}")
+            if p[0] == "text" and not isinstance(p[1], str):
+                raise ValueError("a ('text', ...) part holds a str")
+            norm.append((p[0], p[1]))
+        if self.tool_calls or self.tool_results:
+            raise ValueError("Message.parts cannot be combined with tool calls or tool results")
+        text = "\n".join(v for k, v in norm if k == "text")
+        images = [v for k, v in norm if k == "image"]
+        if (self.text or self.images) and (self.text != text or list(self.images) != images):
+            raise ValueError("give a Message either ordered parts or text/images, not both")
+        self.parts, self.text, self.images = norm, text, images
 
 
 # ------------------------------------------------------------------------------------------------ images
@@ -123,9 +153,9 @@ class ModelRequest:
 
     def fingerprint(self) -> str:
         """Content hash used by the replay cache: system and message text, image BYTES, max_tokens, temperature and
-        json_output. Tool calls, tool results, offered tools and a nonzero sample index are hashed only when present,
-        so a plain request hashes exactly as in round 6 and round-6 replay caches keep hitting; their sections start
-        with a NUL byte that prompt text lacks. `tag` and `meta` are not hashed."""
+        json_output. Ordered parts, tool calls, tool results, offered tools and a nonzero sample index are hashed only
+        when present, so a plain request hashes exactly as in round 6 and round-6 replay caches keep hitting; their
+        sections start with a NUL byte that prompt text lacks. `tag` and `meta` are not hashed."""
         h = hashlib.sha256()
         h.update(self.system.encode())
         for m in self.messages:
@@ -133,6 +163,8 @@ class ModelRequest:
             h.update(m.text.encode())
             for p in m.images:
                 _hash_image(h, p)
+            if m.parts:                       # the order of text and images (their content is hashed above)
+                h.update(b"\x00parts\x00" + _canon([[k, v] if k == "text" else [k] for k, v in m.parts]))
             if m.tool_calls:
                 h.update(b"\x00tool_calls\x00" + _canon([[c.id, c.name, c.input] for c in m.tool_calls]))
             for r in m.tool_results:
@@ -192,50 +224,71 @@ class ModelError(RuntimeError):
     pass
 
 
+def _object_end(text: str, start: int) -> int:
+    """End (exclusive) of the brace-balanced span that opens at text[start] == '{' (braces inside JSON strings do not
+    count); -1 when it never closes."""
+    depth, in_str, esc = 0, False, False
+    for j in range(start, len(text)):
+        ch = text[j]
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return j + 1
+    return -1
+
+
+def _json_object(s: str):
+    try:
+        v = json.loads(s)
+    except (json.JSONDecodeError, ValueError):
+        return None
+    return v if isinstance(v, dict) else None
+
+
+_FENCE = re.compile(r"```(?:json)?\s*(\{.*?\})\s*```", re.S)
+_JSON_START = re.compile(r"\{\s*[\"}]")
+
+
 def extract_json(text: str):
-    """First complete JSON object in a reply (```json fences preferred); None if there is none."""
+    """The JSON object of a reply; None if there is none.
+
+    A ```json fenced block is preferred when it parses. Otherwise the reply is scanned for TOP-LEVEL brace-balanced
+    spans only, and the first one that parses as a JSON object is returned: a span that does not parse (prose such as
+    "{braces}", or a malformed answer with a trailing comma, a // comment or single quotes) is skipped as a whole, so
+    an object nested inside a malformed answer is never returned in its place. A '{' that never closes ends the
+    search when it looks like the start of a JSON object ('{' then '"' or '}': a truncated answer, whose nested
+    objects are not the answer either); any other unclosed '{' is a stray character and is skipped."""
     if not text:
         return None
-    m = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", text, re.S)
-    cands = [m.group(1)] if m else []
+    m = _FENCE.search(text)
+    if m:
+        v = _json_object(m.group(1))
+        if v is not None:
+            return v
     start = text.find("{")
     while start >= 0:
-        depth, in_str, esc = 0, False, False
-        found = None
-        for j in range(start, len(text)):
-            ch = text[j]
-            if in_str:
-                if esc:
-                    esc = False
-                elif ch == "\\":
-                    esc = True
-                elif ch == '"':
-                    in_str = False
-                continue
-            if ch == '"':
-                in_str = True
-            elif ch == "{":
-                depth += 1
-            elif ch == "}":
-                depth -= 1
-                if depth == 0:
-                    found = text[start:j + 1]
-                    break
-        if found is not None:
-            cands.append(found)
-            try:
-                if isinstance(json.loads(found), dict):
-                    break
-            except json.JSONDecodeError:
-                pass
-        start = text.find("{", start + 1)
-    for c in cands:
-        try:
-            v = json.loads(c)
-            if isinstance(v, dict):
-                return v
-        except json.JSONDecodeError:
+        end = _object_end(text, start)
+        if end < 0:
+            if _JSON_START.match(text, start):
+                return None
+            start = text.find("{", start + 1)
             continue
+        v = _json_object(text[start:end])
+        if v is not None:
+            return v
+        start = text.find("{", end)
     return None
 
 

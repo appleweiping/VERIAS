@@ -16,6 +16,7 @@ from n2s.exact_geometry import (  # noqa: E402
     geometry_audit,
     oracle_layout,
     round2_targets,
+    suggest_scale,
     transfer,
 )
 
@@ -243,20 +244,34 @@ def test_consistent_cycle_does_not_raise():
 
 
 # ---------------------------------------------------------------- 4. wire over a foreign pin gets a dogleg
-def test_wire_over_foreign_pin_gets_dogleg():
+def _foreign_pin_ref(chained: bool):
+    """Vertical wire `a` from R1.n down to R2.p; X (drawn horizontally) has its n pin 10 left of the wire. Our X is 10
+    longer, so X.n lands on the wire. With `chained`, X's x is tied to the wire's x by equalities (X.p -> Y.p
+    vertical, Y horizontal, Y.n -> R2.n vertical), so only a dogleg can clear the pin."""
     ref = Drawing("dogleg", unit=10.0)
     ref.devices["R1"] = ref_two("R1", "res", [(100, 0), (100, 60)], {"p": "top", "n": "a"})
     ref.devices["R2"] = ref_two("R2", "res", [(100, 200), (100, 260)], {"p": "a", "n": "bot"})
-    # X is drawn horizontally; its n pin sits 10 left of the wire in the reference
     ref.devices["X"] = ref_two("X", "res", [(20, 130), (90, 130)], {"p": "c", "n": "d"})
     ref.wires = [DWire("a", [(100, 60), (100, 200)])]
     target = {
         "R1": {"p": (10, 0), "n": (10, 60)},
         "R2": {"p": (10, 0), "n": (10, 60)},
-        "X": {"p": (0, 0), "n": (80, 0)},       # our X is 10 longer: its n pin lands on the wire
+        "X": {"p": (0, 0), "n": (80, 0)},
     }
     boxes = {"R1": (0, 0, 20, 60), "R2": (0, 0, 20, 60), "X": (0, -10, 80, 10)}
     orient = {"R1": (0, False), "R2": (0, False), "X": (0, False)}
+    if chained:
+        ref.devices["Y"] = ref_two("Y", "res", [(20, 300), (100, 300)], {"p": "c", "n": "bot"})
+        ref.wires += [DWire("c", [(20, 130), (20, 300)]), DWire("bot", [(100, 260), (100, 300)])]
+        target["Y"] = {"p": (0, 10), "n": (80, 10)}
+        boxes["Y"] = (0, 0, 80, 20)
+        orient["Y"] = (0, False)
+    return ref, target, boxes, orient
+
+
+def test_wire_over_foreign_pin_gets_dogleg():
+    from n2s.exact_geometry import _on_open_axis_segment
+    ref, target, boxes, orient = _foreign_pin_ref(chained=True)
     res = transfer(ref, target, orient=orient, target_boxes=boxes)
     dr = res.drawing
     xn = dr.devices["X"].pins["n"]
@@ -264,20 +279,32 @@ def test_wire_over_foreign_pin_gets_dogleg():
     assert xn.x == r1n.x == r2p.x and r1n.y < xn.y < r2p.y, "test setup: the foreign pin is on the straight run"
     assert len(res.doglegs) == 1
     dl = res.doglegs[0]
-    assert dl["foreign_pins"] == ["X.n"] and dl["resolved"] and dl["net"] == "a"
-    assert dl["terminal"] in ("R1.n", "R2.p")
+    assert dl["foreign_pins"] == ["X.n"] and dl["resolved"] and dl["net"] == "a" and dl["wire"] == 0
+    assert dl["terminal"] in ("R1.n", "R2.p") and dl["rule"] == "terminal-shift"
     assert res.audit["doglegs"] == 1 and res.audit["unresolved_doglegs"] == 0
-    # no segment of net a passes over the foreign pin any more, the wire still joins both terminals
-    from n2s.exact_geometry import _on_open_axis_segment
+    # no segment of net a passes over the foreign pin any more; the wire still joins both terminals
     for net, a, b in segments(dr):
         assert a[0] == b[0] or a[1] == b[1]
         assert not _on_open_axis_segment((xn.x, xn.y), a, b)
     w = dr.wires[0]
+    assert len(w.pts) == 4
     assert w.pts[0] == (r1n.x, r1n.y) and w.pts[-1] == (r2p.x, r2p.y)
-    assert net_components(dr)["a"] == 1
-    assert [v for v in res.audit["violations"] if v["kind"] in ("foreign_pin", "short", "split")] == []
+    assert net_components(dr) == net_components(ref)
+    assert res.ok, res.audit["violations"]
     # deterministic: same dogleg on a rerun
     assert transfer(ref, target, orient=orient, target_boxes=boxes).doglegs == res.doglegs
+
+
+def test_foreign_pin_on_wire_repaired_by_shift_else_dogleg():
+    """When the foreign pin's device is free to move, the repair restores the reference separation (no extra bends);
+    without the repair the VB dogleg clears the pin."""
+    ref, target, boxes, orient = _foreign_pin_ref(chained=False)
+    res = transfer(ref, target, orient=orient, target_boxes=boxes)
+    assert res.doglegs == [] and res.ok
+    xn, r1n = res.drawing.devices["X"].pins["n"], res.drawing.devices["R1"].pins["n"]
+    assert xn.x < r1n.x
+    raw = transfer(ref, target, orient=orient, target_boxes=boxes, repair=False)
+    assert len(raw.doglegs) == 1 and raw.doglegs[0]["resolved"] and raw.ok
 
 
 def test_dogleg_without_terminal_bumps_locally():
@@ -375,3 +402,24 @@ def test_json_roundtrip_of_output():
     again = Drawing.from_json(dr.to_json())
     assert again.to_dict() == Drawing.from_json(again.to_json()).to_dict()
     assert again.to_circuit().devices and {d.name for d in again.to_circuit().devices} == set(ref.devices)
+
+
+def test_suggest_scale_and_scaled_transfer():
+    ref = five_t_ota()                       # reference MOS: drain-source 60, gate 20 from the channel
+    pins, boxes, names = round2_targets(ref)
+    assert suggest_scale(ref, pins) == 1.0
+    small = Drawing.from_dict(ref.to_dict())
+    for d in small.devices.values():      # the same drawing at 2/3 size (drain-source 40, as in the Gallery)
+        for p in d.pins.values():
+            p.x, p.y = p.x * 2 / 3, p.y * 2 / 3
+    for w in small.wires:
+        w.pts = [(x * 2 / 3, y * 2 / 3) for x, y in w.pts]
+    small.junctions = [(x * 2 / 3, y * 2 / 3, n) for x, y, n in small.junctions]
+    for lab in small.labels:
+        lab.x, lab.y = lab.x * 2 / 3, lab.y * 2 / 3
+    sc = suggest_scale(small, pins)
+    assert sc == 1.5
+    res = transfer(small, pins, target_boxes=boxes, scale=sc)
+    assert res.ok and res.audit["overlaps"] == [] and res.audit["order_inversions"] == []
+    assert net_components(res.drawing) == net_components(small)
+    assert res.audit["offgrid_pins"] == []

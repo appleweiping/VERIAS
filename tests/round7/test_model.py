@@ -1,14 +1,16 @@
 """Round-7 tests of the model access layer (src/n2s/model): request fingerprints, scripted client, replay cache,
 ledger, profiles (configs/models.toml, $N2S_MODEL_PROFILE), the Claude Code CLI client (command line, result parsing,
-process-group timeout) and the HTTP clients' request bodies. No network, no LLM, no real `claude` call: urlopen is
-patched (an unexpected call fails the test), subprocess.Popen is faked for the command-line tests, and the timeout
-tests run a small local stand-in script instead of the CLI.
+process-group timeout, inherited pipes, interrupted callers) and the HTTP clients' request bodies and reply checks,
+plus regression tests of the review findings (malformed JSON, HTTP 200 error bodies, interleaved images, cache locks
+of dead holders). No network, no LLM, no real `claude` call: urlopen is patched (an unexpected call fails the test),
+subprocess.Popen is faked for the command-line tests, and the process tests run small local stand-in scripts.
 
 Run: cd /home/user/Netlist2Schematic && python3 -m pytest tests/round7/test_model.py -q
 """
 from __future__ import annotations
 
 import base64
+import dataclasses
 import io
 import json
 import os
@@ -410,28 +412,40 @@ def _cli_result(result: str, **over) -> str:
 
 
 class FakePopen:
-    """subprocess.Popen stand-in: records the call and answers a canned stdout."""
+    """subprocess.Popen stand-in: records the call, reads the prompt from the stdin pipe and writes a canned stdout
+    into the stdout pipe when waited for (run_process passes pipe file descriptors and waits for the leader)."""
     seen: list = []
     stdout_text = ""
     returncode_value = 0
     on_call = None
 
-    def __init__(self, cmd, stdin=None, stdout=None, stderr=None, cwd=None, env=None, text=None, encoding=None,
-                 errors=None, start_new_session=False, creationflags=0):
+    def __init__(self, cmd, stdin=None, stdout=None, stderr=None, cwd=None, env=None, start_new_session=False,
+                 creationflags=0):
         self.cmd, self.cwd, self.env = list(cmd), cwd, env
         self.start_new_session = start_new_session
         self.pid = 999999
         self.returncode = None
-        rec = {"cmd": self.cmd, "cwd": cwd, "env": env, "start_new_session": start_new_session}
+        self._fds = [os.dup(stdin), os.dup(stdout), os.dup(stderr)]      # the caller closes its copies
+        self.rec = {"cmd": self.cmd, "cwd": cwd, "env": env, "start_new_session": start_new_session}
         if FakePopen.on_call:
-            rec.update(FakePopen.on_call(self) or {})
-        FakePopen.seen.append(rec)
+            self.rec.update(FakePopen.on_call(self) or {})
+        FakePopen.seen.append(self.rec)
 
-    def communicate(self, input=None, timeout=None):
-        FakePopen.seen[-1]["stdin"] = input
-        FakePopen.seen[-1]["timeout"] = timeout
-        self.returncode = FakePopen.returncode_value
-        return FakePopen.stdout_text, ""
+    def wait(self, timeout=None):
+        if self.returncode is None:
+            fin, fout, ferr = self._fds
+            chunks = []
+            while True:
+                b = os.read(fin, 65536)
+                if not b:
+                    break
+                chunks.append(b)
+            self.rec["stdin"], self.rec["timeout"] = b"".join(chunks).decode(), timeout
+            os.write(fout, FakePopen.stdout_text.encode())
+            for fd in self._fds:
+                os.close(fd)
+            self.returncode = FakePopen.returncode_value
+        return self.returncode
 
 
 @pytest.fixture
@@ -767,10 +781,11 @@ def test_request_from_chat_and_chat_result(png):
     req = request_from_chat(msgs, temperature=0.0, max_tokens=600, sample_id=2, tag="read")
     assert req.system == "Be terse." and [m.role for m in req.messages] == ["user", "assistant", "user"]
     assert req.messages[0].images == [PNG] and req.sample == 2 and not req.json_output
-    same = ModelRequest(system="Be terse.", messages=[Message("user", "Read this", [str(png)]),
+    assert req.messages[0].parts == [("text", "Read this"), ("image", PNG)] and req.messages[0].text == "Read this"
+    same = ModelRequest(system="Be terse.", messages=[Message("user", parts=[("text", "Read this"), ("image", str(png))]),
                                                       Message("assistant", '{"a": 1}'), Message("user", "again")],
                         max_tokens=600, temperature=0.0, json_output=False, sample=2)
-    assert req.fingerprint() == same.fingerprint()
+    assert req.fingerprint() == same.fingerprint()              # image bytes hash like the file holding them
     r = ScriptedClient(replies=['```json\n{"x": 1}\n```']).complete(req)
     out = chat_result(r)
     assert out["text"].startswith("```json") and out["usage"] == {"in": 0, "out": 0} and out["cached"] is False
@@ -778,6 +793,284 @@ def test_request_from_chat_and_chat_result(png):
     with pytest.raises(ValueError):
         request_from_chat([{"role": "user", "content": [{"type": "image_url",
                                                          "image_url": {"url": "https://x.invalid/a.png"}}]}])
+
+
+# ------------------------------------------------------------------------------------------- review fixes
+# 1. extract_json: a malformed answer never yields one of its nested objects
+@pytest.mark.parametrize("text", [
+    '{"devices": {"M1": {"x": 1}}, "nets": [1, 2,],}',                                  # trailing commas
+    '```json\n{"plan": {"rows": 2}, // two rows\n "ok": true}\n```',                      # // comment in a fence
+    "{'plan': {\"rows\": 2}}",                                                            # single-quoted keys
+    '```json\n{"plan": {"rows": 2, "devices": {"M1": {"row": 0}}}, "labels": ["vout",],}\n```',
+    '{"plan": {"rows": 2}, "labels": [',                                                  # truncated reply
+])
+def test_extract_json_rejects_malformed_outer_object(text):
+    assert extract_json(text) is None
+
+
+def test_extract_json_top_level_candidates():
+    assert extract_json('a { stray brace. {"ok": 1}') == {"ok": 1}                       # a stray '{' is skipped
+    assert extract_json('```json\n{bad,}\n```\nFixed: {"ok": 2}') == {"ok": 2}           # a later top-level object
+    assert extract_json('{"plan": {"rows": 2}, "x": "}{"}') == {"plan": {"rows": 2}, "x": "}{"}
+    assert extract_json('[{"a": 1}]') == {"a": 1}                                          # as in round 6
+
+
+def test_malformed_plan_is_a_failed_call_and_not_cached(tmp_path):
+    reply = '```json\n{"plan": {"rows": 2, "devices": {"M1": {"row": 0}}}, "labels": ["vout",],}\n```'
+    c = CachedClient(ScriptedClient(replies=[reply]), tmp_path / "c")
+    r = c.complete(ModelRequest(system="s", messages=[Message("user", "plan")]))
+    assert not r.ok and r.data is None and r.error == "no JSON object in the reply"
+    assert not list((tmp_path / "c").glob("*.json"))
+
+
+# 2. an HTTP 200 reply with an error body (or without choices/content) is a failed call, never cached
+def test_openai_http200_error_bodies(monkeypatch, key, tmp_path):
+    seen, sleeps = [], []
+    monkeypatch.setattr(urllib.request, "urlopen", _fake_urlopen(
+        seen, {"error": {"message": "upstream rate limit", "type": "rate_limit"}},          # transient: retried
+        {"choices": [{"error": {"code": 502, "message": "upstream died"}, "finish_reason": "error"}]},
+        {"error": {"message": f"invalid key {FAKE_KEY}", "type": "invalid_request_error"}}))   # final: no retry
+    oc = OpenAICompatClient("claude-opus-5-5", "https://proxy.invalid/v1", api_key_env=key, retries=4, backoff=0.5)
+    oc._sleep = sleeps.append
+    c = CachedClient(oc, tmp_path / "c")
+    req = request_from_chat([{"role": "user", "content": "Describe the circuit."}])
+    r = c.complete(req)
+    assert not r.ok and "invalid_request_error" in r.error and FAKE_KEY not in r.error and "***" in r.error
+    assert len(seen) == 3 and sleeps == [0.5, 1.0]
+    assert not list((tmp_path / "c").glob("*.json"))
+    for body, expect in [({"id": "x", "usage": {}}, "no 'choices'"), ({"choices": []}, "no 'choices'"),
+                         ({"choices": [{"message": {"content": ""}, "finish_reason": "content_filter"}]},
+                          "content filter"), (["not", "an", "object"], "not a JSON object")]:
+        seen.clear()
+        monkeypatch.setattr(urllib.request, "urlopen", _fake_urlopen(seen, body))
+        r = c.complete(req)
+        assert not r.ok and expect in r.error and len(seen) == 1, (body, r.error)
+    assert not list((tmp_path / "c").glob("*.json"))
+
+
+def test_anthropic_http200_error_bodies(monkeypatch, key):
+    seen, sleeps = [], []
+    monkeypatch.setattr(urllib.request, "urlopen", _fake_urlopen(
+        seen, {"type": "error", "error": {"type": "overloaded_error", "message": "Overloaded"}},
+        {"content": [{"type": "text", "text": "fine"}], "stop_reason": "end_turn", "usage": {}}))
+    c = AnthropicClient(api_key_env=key, retries=2, backoff=0.25)
+    c._sleep = sleeps.append
+    req = ModelRequest(system="", messages=[Message("user", "x")], json_output=False)
+    r = c.complete(req)
+    assert r.ok and r.text == "fine" and len(seen) == 2 and sleeps == [0.25]
+    for body, expect in [({"type": "error", "error": {"type": "invalid_request_error", "message": "bad"}},
+                          "invalid_request_error"),
+                         ({"id": "msg_1", "usage": {}}, "no 'content'"),
+                         ({"content": [], "stop_reason": "refusal", "stop_details": {"category": "cyber"}},
+                          "refused")]:
+        seen.clear()
+        monkeypatch.setattr(urllib.request, "urlopen", _fake_urlopen(seen, body))
+        r = c.complete(req)
+        assert not r.ok and expect in r.error and len(seen) == 1, (body, r.error)
+
+
+def test_empty_reply_is_returned_but_never_cached(monkeypatch, key, tmp_path):
+    seen = []
+    empty = {"choices": [{"message": {"content": ""}, "finish_reason": "stop"}], "usage": {}}
+    monkeypatch.setattr(urllib.request, "urlopen", _fake_urlopen(seen, empty, empty))
+    c = CachedClient(OpenAICompatClient("m", "https://proxy.invalid/v1", api_key_env=key), tmp_path / "c")
+    req = request_from_chat([{"role": "user", "content": "x"}])
+    r1, r2 = c.complete(req), c.complete(req)
+    assert r1.ok and r1.text == "" and not r2.cached and len(seen) == 2
+    assert not list((tmp_path / "c").glob("*.json"))
+
+
+# 3. interleaved text and images keep their order through the round-2 adapter, in every provider and the hash
+IMG_B = PNG + b"\x00"
+
+
+def _data_part(b: bytes) -> dict:
+    return {"type": "image_url", "image_url": {"url": "data:image/png;base64," + base64.b64encode(b).decode()}}
+
+
+PAIRWISE = [{"role": "user", "content": [{"type": "text", "text": "JUDGE\n\nDrawing A:"}, _data_part(PNG),
+                                         {"type": "text", "text": "Drawing B:"}, _data_part(IMG_B)]}]
+EESCHEMATIC = [{"role": "user", "content": [_data_part(PNG), _data_part(IMG_B), {"type": "text", "text": "PROMPT"}]}]
+
+
+def _order(content) -> list:
+    out = []
+    for blk in content:
+        if blk["type"] == "text":
+            out.append(blk["text"])
+        else:
+            data = blk["source"]["data"] if blk["type"] == "image" else blk["image_url"]["url"].split(",", 1)[1]
+            out.append("IMG_A" if base64.b64decode(data) == PNG else "IMG_B")
+    return out
+
+
+def test_request_from_chat_keeps_interleaved_order(key):
+    oc = OpenAICompatClient("m", "https://x.invalid/v1", api_key_env=key)
+    an = AnthropicClient(api_key_env=key)
+    pw, ee = request_from_chat(PAIRWISE), request_from_chat(EESCHEMATIC)
+    for client, body_msg in ((oc, lambda b: b["messages"][0]), (an, lambda b: b["messages"][0])):
+        assert _order(body_msg(client.build_body(pw))["content"]) == ["JUDGE\n\nDrawing A:", "IMG_A", "Drawing B:",
+                                                                     "IMG_B"]
+        assert _order(body_msg(client.build_body(ee))["content"]) == ["IMG_A", "IMG_B", "PROMPT"]
+    # the order is part of the fingerprint: other orders of the same content are other cache entries
+    regrouped = [{"role": "user", "content": [{"type": "text", "text": "JUDGE\n\nDrawing A:"},
+                                              {"type": "text", "text": "Drawing B:"}, _data_part(PNG),
+                                              _data_part(IMG_B)]}]
+    text_first = [{"role": "user", "content": [{"type": "text", "text": "PROMPT"}, _data_part(PNG),
+                                               _data_part(IMG_B)]}]
+    fps = {request_from_chat(m).fingerprint() for m in (PAIRWISE, regrouped, EESCHEMATIC, text_first)}
+    assert len(fps) == 4
+    assert pw.messages[0].text == "JUDGE\n\nDrawing A:\nDrawing B:" and pw.messages[0].images == [PNG, IMG_B]
+    assert pw.n_images() == 2
+    # a text-only model keeps the text; an image-only message sends no empty Anthropic text block
+    tonly = OpenAICompatClient("m", "https://x.invalid/v1", api_key_env=key, vision=False)
+    assert tonly.build_body(pw)["messages"][0]["content"] == \
+        "JUDGE\n\nDrawing A:\nDrawing B:\n[images omitted: text-only model]"
+    only = request_from_chat([{"role": "user", "content": [_data_part(PNG)]}])
+    assert only.messages[0].parts == [] and an.build_body(only)["messages"][0]["content"] == [IMG_ANTHROPIC]
+    with pytest.raises(ValueError):
+        request_from_chat([{"role": "system", "content": [{"type": "text", "text": "s"}, _data_part(PNG)]}])
+
+
+def test_claude_code_prompt_keeps_interleaved_order(fake_popen):
+    fake_popen.stdout_text = _cli_result('{"winner": "A"}')
+    r = ClaudeCodeClient(cli="/opt/claude").complete(request_from_chat(PAIRWISE, ))
+    stdin = fake_popen.seen[-1]["stdin"]
+    marks = [stdin.index(t) for t in ("Drawing A:", "img_01.png", "Drawing B:", "img_02.png")]
+    assert marks == sorted(marks) and r.ok and r.text == '{"winner": "A"}'
+    assert fake_popen.seen[-1]["cmd"][fake_popen.seen[-1]["cmd"].index("--tools") + 1] == "Read"
+
+
+def test_message_parts_validation():
+    m = Message("user", parts=[["text", "A:"], ("image", PNG)])
+    assert m.parts == [("text", "A:"), ("image", PNG)] and m.text == "A:" and m.images == [PNG]
+    assert dataclasses.replace(m) == m                           # derived fields agree with the parts
+    for bad in (dict(parts=[("video", b"x")]), dict(parts=[("text", 3)]), dict(text="other", parts=[("text", "a")]),
+                dict(parts=[("text", "a")], tool_calls=[ToolCall("c", "n", {})])):
+        with pytest.raises(ValueError):
+            Message("user", **bad)
+
+
+# 4./5. the CLI call waits for its leader, not for pipes a descendant inherited; an interrupted caller stops the group
+@pytest.mark.skipif(os.name != "posix" or not Path("/proc").exists(), reason="POSIX process groups and /proc")
+def test_claude_code_returns_when_leader_exits_despite_inherited_pipes(tmp_path):
+    pids = tmp_path / "pids"
+    cli = _script(tmp_path, "bg_claude", f"""
+import json, subprocess, sys
+child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])    # inherits stdout and stderr
+open({str(pids)!r}, "w").write(str(child.pid))
+sys.stdin.read()
+print(json.dumps({{"type": "result", "subtype": "success", "is_error": False, "result": '{{"answer": 42}}',
+                   "num_turns": 1, "usage": {{"input_tokens": 1, "output_tokens": 1}}}}), flush=True)
+""")
+    t0 = time.monotonic()
+    r = ClaudeCodeClient(cli=cli, timeout=30, kill_grace=1).complete(
+        ModelRequest(system="s", messages=[Message("user", "x")]))
+    assert r.ok and r.data == {"answer": 42} and time.monotonic() - t0 < 10
+    assert _wait_for(lambda: not _alive(int(pids.read_text()))), "leftover child still running"
+
+
+@pytest.mark.skipif(os.name != "posix" or not Path("/proc").exists(), reason="POSIX process groups and /proc")
+def test_run_process_abandons_a_pipe_held_outside_the_group(tmp_path):
+    pids = tmp_path / "pids"
+    cli = _script(tmp_path, "escaping_cli", f"""
+import subprocess, sys
+child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"], start_new_session=True)
+open({str(pids)!r}, "w").write(str(child.pid))
+print("done", flush=True)
+""")
+    try:
+        t0 = time.monotonic()
+        rc, out, err, timed_out = providers.run_process([cli], "", timeout=30, kill_grace=0.5, drain_grace=0.3)
+        assert rc == 0 and out.strip() == "done" and not timed_out and time.monotonic() - t0 < 5
+    finally:
+        try:
+            os.kill(int(pids.read_text()), 9)
+        except (OSError, ValueError):
+            pass
+
+
+@pytest.mark.skipif(os.name != "posix" or not Path("/proc").exists(), reason="POSIX process groups and /proc")
+def test_interrupted_caller_stops_the_cli_group(tmp_path):
+    pids = tmp_path / "pids"
+    cli = _script(tmp_path, "slow_claude", f"""
+import os, subprocess, sys, time
+child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+open({str(pids)!r}, "w").write(f"{{os.getpid()}} {{child.pid}}")
+time.sleep(60)
+""")
+    caller = tmp_path / "caller.py"
+    caller.write_text(f"""
+import sys
+sys.path.insert(0, {str(ROOT / "src")!r})
+from n2s.model import ClaudeCodeClient, Message, ModelRequest
+try:
+    ClaudeCodeClient(cli={cli!r}, timeout=600, kill_grace=1).complete(
+        ModelRequest(system="s", messages=[Message("user", "x")]))
+except KeyboardInterrupt:
+    sys.exit(3)
+""")
+    p = subprocess.Popen([sys.executable, str(caller)])
+    try:
+        assert _wait_for(lambda: pids.exists() and len(pids.read_text().split()) == 2, 15)
+        leader, child = (int(x) for x in pids.read_text().split())
+        os.kill(p.pid, 2)                                        # Ctrl-C: SIGINT reaches the caller only
+        assert p.wait(timeout=20) == 3
+        assert _wait_for(lambda: not _alive(leader) and not _alive(child)), "CLI group survived the interrupt"
+    finally:
+        if p.poll() is None:
+            p.kill()
+
+
+# 6. a lock holder that died never blocks the next caller; a live holder in another process is waited for
+_LOCK_SCRIPT = """
+import os, signal, sys, time
+sys.path.insert(0, {src!r})
+from n2s.model import CachedClient, Message, ModelRequest, ScriptedClient
+class Inner(ScriptedClient):
+    def complete(self, req):
+        open({marker!r}, "w").write("holding")
+        if {die!r}:
+            os.kill(os.getpid(), signal.SIGKILL)
+        time.sleep(1.0)
+        return super().complete(req)
+CachedClient(Inner(replies=['{{"from": "holder"}}']), {cache!r}).complete(
+    ModelRequest(system="s", messages=[Message("user", "same")]))
+"""
+
+
+def _lock_holder(tmp_path, die: bool):
+    marker = tmp_path / ("dead" if die else "live")
+    code = _LOCK_SCRIPT.format(src=str(ROOT / "src"), marker=str(marker), die=die, cache=str(tmp_path / "c"))
+    return subprocess.Popen([sys.executable, "-c", code]), marker
+
+
+@pytest.mark.skipif(os.name != "posix", reason="SIGKILL")
+def test_cache_lock_of_a_killed_holder_is_not_stale(tmp_path):
+    p, marker = _lock_holder(tmp_path, die=True)
+    assert p.wait(timeout=30) == -9 and marker.exists()
+    assert len(list((tmp_path / "c").glob("*.lock"))) == 1          # left behind, but nobody holds it
+    inner = ScriptedClient(replies=['{"from": "next"}'])
+    t0 = time.monotonic()
+    r = CachedClient(inner, tmp_path / "c", lock_wait=60, poll=0.05).complete(
+        ModelRequest(system="s", messages=[Message("user", "same")]))
+    assert r.data == {"from": "next"} and time.monotonic() - t0 < 2 and len(inner.calls) == 1
+    assert not list((tmp_path / "c").glob("*.lock"))
+
+
+def test_cache_waits_for_a_live_holder_in_another_process(tmp_path):
+    p, marker = _lock_holder(tmp_path, die=False)
+    try:
+        assert _wait_for(marker.exists, 20)
+        inner = ScriptedClient(replies=['{"from": "waiter"}'])
+        r = CachedClient(inner, tmp_path / "c", lock_wait=60, poll=0.05).complete(
+            ModelRequest(system="s", messages=[Message("user", "same")]))
+        assert r.cached and r.data == {"from": "holder"} and not inner.calls
+        assert p.wait(timeout=30) == 0
+    finally:
+        if p.poll() is None:
+            p.kill()
+    assert not list((tmp_path / "c").glob("*.lock"))
 
 
 # ------------------------------------------------------------------------------------------- stdlib only

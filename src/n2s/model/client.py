@@ -11,7 +11,8 @@ Selecting a model: `get_client(profile=None, ...)`
 Wrappers (added by get_client when asked for, or by hand):
   * CachedClient: replay by request fingerprint (identical prompt text + image bytes + settings -> stored reply).
     Directory from the argument, else $N2S_CACHE_DIR, else no cache. Modes readwrite | read (a miss is an error,
-    no call) | write | off; $N2S_CACHE_MODE sets the default. Concurrent identical requests wait for one live call.
+    no call) | write | off; $N2S_CACHE_MODE sets the default. Concurrent identical requests wait for one live call
+    (an OS file lock, released by the OS when its holder dies). Failed and empty replies are never stored.
   * LedgerClient: one JSONL line per call (time, profile, provider, model, tag, tokens, turns, latency, cost, cached,
     ok, error, fingerprint, image/tool counts, meta). Path from the argument, else $N2S_MODEL_LEDGER, else none.
     (Round 2's llm.py keeps its own $N2S_CACHE / $N2S_LEDGER, which use another layout and schema.)
@@ -35,12 +36,25 @@ messages and returns {'text', 'usage': {'in', 'out'}, 'latency', 'cached', 'mode
             raise RuntimeError(f"LLM call failed ({model}): {r.error}")
         return chat_result(r)
 
-    (`extra` would go into the profile's extra_body; timeout/retries are profile settings.)
+    (`extra` would go into the profile's extra_body; timeout/retries are profile settings, and the API clients'
+    defaults are retries=2 with backoff 2 s / 4 s, where llm.py makes up to 5 attempts.)
 
-`request_from_chat` keeps system messages as the system text, decodes data-URL images to bytes (hashed by content,
-so the replay cache is independent of temp paths) and sets json_output=False (callers parse JSON themselves with
-`extract_json`, as round 2 does). Round 2's existing cache entries are keyed differently (model + raw messages) and
-are not replayed by this layer; keep llm.py's own cache for reproducing round-2 results.
+What the adapter keeps and what differs from llm.py:
+  * Order of text and images: kept. A message whose content mixes text and image parts becomes a Message with
+    ordered `parts`, which every provider sends in that order and which the fingerprint hashes, so round 2's three
+    callers keep their layouts: evals.pairwise ("Drawing A:", image A, "Drawing B:", image B), the EEschematic
+    baseline (images first, then the prompt) and agent.critic_messages (text, then the image). A content list with
+    text only is joined with newlines; one with images only becomes an image-only message.
+  * System messages become the system text (an image in a system message raises ValueError); data: URL images are
+    decoded to bytes (hashed by content, so the replay cache is independent of temp paths); only data: and file://
+    image URLs are accepted.
+  * json_output=False: callers parse JSON themselves with `extract_json`, as round 2 does.
+  * Failures raise in chat() (r.ok is False), as in llm.py: HTTP errors, and also HTTP 200 replies with an error
+    body or without `choices`, which llm.py fails on through r["choices"]. An empty but well-formed reply returns
+    text '' as in llm.py, but is never stored in the replay cache.
+  * Concurrent identical calls share one live call through an OS file lock, as llm.py's fcntl.flock does.
+  * Round 2's existing cache entries are keyed differently (model + raw messages) and are not replayed by this
+    layer; keep llm.py's own cache for reproducing round-2 results.
 """
 from __future__ import annotations
 
@@ -49,9 +63,19 @@ import hashlib
 import json
 import os
 import re
+import socket
 import threading
 import time
 from pathlib import Path
+
+try:                                  # POSIX: flock; Windows: msvcrt.locking. Both are released when the holder dies
+    import fcntl
+except ImportError:                   # pragma: no cover - non-POSIX
+    fcntl = None
+try:
+    import msvcrt
+except ImportError:
+    msvcrt = None
 
 from .base import Message, ModelClient, ModelRequest, ModelResponse
 from .providers import AnthropicClient, ClaudeCodeClient, OpenAICompatClient, ScriptedClient
@@ -189,14 +213,43 @@ def _read_json(p: Path):
         return None
 
 
+def _lock_fd(fd: int, blocking: bool = False) -> bool:
+    try:
+        if fcntl is not None:
+            fcntl.flock(fd, fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB))
+        elif msvcrt is not None:      # pragma: no cover - Windows
+            os.lseek(fd, 0, os.SEEK_SET)
+            msvcrt.locking(fd, msvcrt.LK_LOCK if blocking else msvcrt.LK_NBLCK, 1)
+        return True
+    except OSError:
+        return False
+
+
+def _unlock_fd(fd: int) -> None:
+    try:
+        if fcntl is not None:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+        elif msvcrt is not None:      # pragma: no cover - Windows
+            os.lseek(fd, 0, os.SEEK_SET)
+            msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+    except OSError:
+        pass
+
+
 class CachedClient(ModelClient):
     """Replay cache: one JSON file per (provider, model, request fingerprint) in `cache_dir`.
 
     Modes: readwrite (hit -> stored reply, miss -> live call, stored if ok) | read (a miss is an error and makes no
-    call) | write (always call, store) | off (pass through). Only successful replies are stored; a replayed reply has
-    cached=True. In readwrite mode concurrent identical requests (threads or processes) make one live call: the first
-    takes a lock file, the others wait up to `lock_wait` seconds for its reply; a lock older than `lock_wait` is
-    stale (its holder died) and is ignored. Files are written atomically."""
+    call) | write (always call, store) | off (pass through). Only successful replies with text or tool calls are
+    stored (a failed or empty reply is never replayed); a replayed reply has cached=True. Files are written
+    atomically.
+
+    In readwrite mode concurrent identical requests (threads or processes) make one live call. The caller takes an
+    exclusive OS lock (flock; msvcrt.locking on Windows) on `<entry>.lock`; the others poll for the stored reply and
+    for the lock. The OS releases the lock when its holder exits or is killed (SIGKILL, OOM, a crash), so a dead
+    holder never blocks anyone: the next caller takes the lock at once and makes the call itself. A caller still
+    waiting after `lock_wait` seconds (a live but stuck holder) makes the call without the lock. The lock file holds
+    "host:pid" of its holder for inspection and is removed on release."""
 
     def __init__(self, inner: ModelClient, cache_dir=None, mode: str = "readwrite", lock_wait: float = 1800.0,
                  poll: float = 1.0):
@@ -224,6 +277,11 @@ class CachedClient(ModelClient):
         r.cached = True
         return r
 
+    @staticmethod
+    def storable(r: ModelResponse) -> bool:
+        """Only a successful live reply that says something (text or tool calls) is stored."""
+        return r.ok and not r.cached and bool((r.text or "").strip() or r.tool_calls)
+
     def complete(self, req: ModelRequest) -> ModelResponse:
         if self.mode == "off":
             return self.inner.complete(req)
@@ -235,58 +293,81 @@ class CachedClient(ModelClient):
                 return r
         if self.mode == "read":
             return ModelResponse("", self.provider, self.model, error="cache miss in read-only replay mode")
-        lock = None
+        lock, fd = p.with_suffix(".lock"), None
         if self.mode == "readwrite":
-            lock = p.with_suffix(".lock")
-            if not self._acquire(lock):
-                r = self._wait(lock, p)
+            fd, held = self._acquire(lock)
+            if fd is None and held:               # another caller is making this call: wait for its reply
+                r, fd = self._wait(lock, p)
                 if r is not None:
                     return r
-                lock = None                       # the other call failed, timed out or died: call ourselves
-            else:
+            if fd is not None:
                 r = self._hit(p)                  # stored between our first look and taking the lock
                 if r is not None:
-                    self._release(lock)
+                    self._release(lock, fd)
                     return r
         try:
             r = self.inner.complete(req)
-            if r.ok and not r.cached:
+            if self.storable(r):
                 self._store(req, r, fp, p)
             return r
         finally:                                  # the lock goes only after the reply is written
-            if lock is not None:
-                self._release(lock)
+            if fd is not None:
+                self._release(lock, fd)
 
     @staticmethod
-    def _release(lock: Path) -> None:
+    def _acquire(lock: Path) -> tuple:
+        """(fd, held): fd of the lock file when this caller now holds the lock, else None; held is True when another
+        caller holds it (False when the lock file cannot be used at all, e.g. a read-only directory)."""
+        for _ in range(8):
+            try:
+                fd = os.open(lock, os.O_CREAT | os.O_RDWR, 0o644)
+            except OSError:
+                return None, False
+            if not _lock_fd(fd):
+                os.close(fd)
+                return None, True
+            try:                                  # the holder we waited for may have removed the file meanwhile:
+                same = os.fstat(fd).st_ino == os.stat(lock).st_ino   # then we locked an orphan; lock the new one
+            except OSError:
+                same = False
+            if same:
+                try:
+                    os.ftruncate(fd, 0)
+                    os.write(fd, f"{socket.gethostname()}:{os.getpid()}\n".encode())
+                except OSError:
+                    pass
+                return fd, False
+            _unlock_fd(fd)
+            os.close(fd)
+        return None, True
+
+    @staticmethod
+    def _release(lock: Path, fd: int) -> None:
         try:
-            lock.unlink()
+            lock.unlink()                         # first, while still held: a waiter that opened it re-checks
+        except OSError:
+            pass
+        _unlock_fd(fd)
+        try:
+            os.close(fd)
         except OSError:
             pass
 
-    @staticmethod
-    def _acquire(lock: Path) -> bool:
-        try:
-            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        except FileExistsError:
-            return False
-        os.write(fd, f"{os.getpid()}\n".encode())
-        os.close(fd)
-        return True
-
-    def _wait(self, lock: Path, p: Path):
+    def _wait(self, lock: Path, p: Path) -> tuple:
+        """Wait for the holder: (stored reply, None), or (None, fd) once this caller holds the lock (the holder
+        finished without a usable reply, or died), or (None, None) after lock_wait (call without the lock)."""
         t0 = time.monotonic()
         while time.monotonic() - t0 < self.lock_wait:
+            time.sleep(min(self.poll, max(0.0, self.lock_wait - (time.monotonic() - t0))))
             r = self._hit(p)
             if r is not None:
-                return r
-            try:
-                if time.time() - lock.stat().st_mtime > self.lock_wait:
-                    return None                   # stale lock
-            except OSError:
-                return self._hit(p)               # the holder finished (with or without a stored reply)
-            time.sleep(self.poll)
-        return self._hit(p)
+                return r, None
+            fd, held = self._acquire(lock)
+            if fd is not None:
+                return None, fd
+            if not held:
+                return None, None
+        return self._hit(p), None
 
     def _store(self, req: ModelRequest, r: ModelResponse, fp: str, p: Path) -> None:
         d = r.to_dict()
@@ -374,26 +455,33 @@ def _part_image(part: dict):
 
 def request_from_chat(messages: list, *, temperature: float | None = 0.0, max_tokens: int = 4096,
                       sample_id: int = 0, tag: str = "", json_output: bool = False) -> ModelRequest:
-    """A ModelRequest from OpenAI-style chat messages (round 2's llm.chat input): system messages become the system
-    text; text parts are joined; image_url parts with data: URLs become image bytes."""
+    """A ModelRequest from OpenAI-style chat messages (round 2's llm.chat input). System messages become the system
+    text. A content list that mixes text and image_url parts becomes a Message with ordered `parts` (the order is
+    sent as given and hashed); text-only content is joined with newlines; image-only content becomes an image-only
+    message. data: image URLs are decoded to bytes, file:// URLs become paths; other URLs raise ValueError."""
     system, msgs = [], []
     for m in messages:
         role, content = m.get("role", "user"), m.get("content")
-        texts, imgs = [], []
-        if isinstance(content, str):
-            texts.append(content)
+        parts = [("text", content)] if isinstance(content, str) else []
         for part in content if isinstance(content, list) else []:
             if not isinstance(part, dict):
                 continue
             if part.get("type") == "text":
-                texts.append(part.get("text", ""))
+                parts.append(("text", part.get("text", "")))
             elif part.get("type") == "image_url":
-                imgs.append(_part_image(part))
-        text = "\n".join(texts)
+                parts.append(("image", _part_image(part)))
+        texts = [v for k, v in parts if k == "text"]
+        imgs = [v for k, v in parts if k == "image"]
         if role == "system":
-            system.append(text)
+            if imgs:
+                raise ValueError("images in a system message cannot be sent through the model layer")
+            system.append("\n".join(texts))
+            continue
+        role = "assistant" if role == "assistant" else "user"
+        if texts and imgs:
+            msgs.append(Message(role, parts=parts))
         else:
-            msgs.append(Message("assistant" if role == "assistant" else "user", text, imgs))
+            msgs.append(Message(role, "\n".join(texts), imgs))
     return ModelRequest(system="\n\n".join(system), messages=msgs, max_tokens=max_tokens, temperature=temperature,
                         json_output=json_output, tag=tag, sample=int(sample_id or 0))
 

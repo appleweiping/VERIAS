@@ -27,8 +27,10 @@ the flattened top). To check a drawn cell against a deck that only defines it as
         ends interchangeable). Only the exact ground spellings 0/gnd/gnd! are collapsed: 'vss' stays a separate
         node when it appears next to '0'. Bodies: 'compare' keeps MOS body pins, 'ignore' drops them, 'auto'
         drops them iff either side leaves them unwritten or has every body on its conventional rail (NMOS ->
-        ground, PMOS -> supply). VF2 (networkx) with a node-visit budget; a budget hit is never a mismatch
-        (exact=None, budget_exceeded=True).
+        ground, PMOS -> supply). Engine: Weisfeiler-Lehman colour refinement (an invariant: differing colours
+        prove a mismatch), then networkx VF2 on the refined colours, then (symmetric circuits such as rings and
+        arrays, where VF2 backtracks for long) an exact individualization-refinement search; all under one
+        node-visit budget. A budget hit is never a mismatch (exact=None, budget_exceeded=True).
 
     device_type_f1(a, b), connection_f1(a, b)   partial credit (multiset F1)
     netgen_lvs(spice_a, spice_b, cell_a, cell_b) -> {ran, match, verdict, log_tail, ...}   Netgen LVS, batch mode
@@ -45,6 +47,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from collections import Counter
 from dataclasses import asdict, dataclass, field
@@ -70,6 +73,7 @@ ELEMENT_LETTER = {"nmos": "M", "pmos": "M", "npn": "Q", "pnp": "Q", "res": "R", 
                   "diode": "D", "vsrc": "V", "isrc": "I", "vcvs": "E", "vccs": "G", "cccs": "F", "ccvs": "H",
                   "subckt": "X"}
 PARAM_DEFAULTS = {"m": "1", "mult": "1", "nf": "1"}    # a missing key equals its default
+IGNORED_PARAMS = frozenset({"inst"})                     # provenance keys, not electrical (round-2 extract adds 'inst')
 ORIENT_BUDGET = 200_000                                  # branch points of the d/s / R-C-L orientation search
 
 
@@ -345,6 +349,9 @@ class PortOrder(Diff):
     def devices(self):
         return []
 
+    def blame(self):
+        return [f"port:{p}" for p, q in zip(self.src_order, self.drawn_order) if str(p).lower() != str(q).lower()]
+
     def message(self):
         return f"pin order {self.src_order} drawn as {self.drawn_order}"
 
@@ -519,7 +526,8 @@ def _match_names(src_devs: list, drawn_devs: list) -> tuple[dict, set]:
 
 
 def _params_of(dev) -> dict:
-    return {str(k).lower(): v for k, v in (dev.params or {}).items() if v not in (None, "")}
+    return {str(k).lower(): v for k, v in (dev.params or {}).items()
+            if v not in (None, "") and str(k).lower() not in IGNORED_PARAMS}
 
 
 def _orient_exact(f: dict, g: dict, perm: list, budget: int):
@@ -727,7 +735,17 @@ def _compare_scope(src: Circuit, drawn: Circuit, scope: str, params: bool, is_de
         if j not in used:
             diffs.append(ExtraDevice(x.name, x.kind, scope=scope))
 
-    # ---- one injective net map shared by all devices (orientation search for permutable pins)
+    # ---- one injective net map shared by all devices (orientation search for permutable pins). Rails are seeded
+    # with their own names (a ground/supply keeps its name), so a symmetric choice never trades a rail for a signal.
+    seeds: list = []
+    if rails:
+        dnames: dict = {}
+        for x in drawn.devices:
+            for n in x.pins.values():
+                if n:
+                    dnames.setdefault(_gcanon(n).lower(), _gcanon(n))
+        snames = sorted({_gcanon(n) for d in src.devices for n in d.pins.values() if n})
+        seeds = [(s, dnames[s.lower()]) for s in snames if _is_rail_name(s) and s.lower() in dnames]
     f: dict = {}
     g: dict = {}
     consistent = True
@@ -739,12 +757,21 @@ def _compare_scope(src: Circuit, drawn: Circuit, scope: str, params: bool, is_de
     pq = [(sa, sb, xa, xb) for (_n, _ra, _rb, sa, sb, xa, xb) in perm]
     orient = None
     if consistent:
-        orient = _orient_exact(f, g, pq, ORIENT_BUDGET)
-        if orient == "budget":
-            notes.append(f"{scope or 'top'}: orientation search budget exceeded; d/s and R/C/L blame is heuristic")
-            orient = None
+        fs, gs = dict(f), dict(g)
+        for s, x in seeds:
+            if fs.get(s, x) == x and gs.get(x, s) == s:
+                fs[s], gs[x] = x, s
+        for f0, g0 in ((fs, gs), (f, g)) if seeds else ((f, g),):
+            orient = _orient_exact(dict(f0), dict(g0), pq, ORIENT_BUDGET)
+            if orient == "budget":
+                notes.append(f"{scope or 'top'}: orientation search budget exceeded; d/s and R/C/L blame is "
+                             "heuristic")
+                orient = None
+                break
+            if orient is not None:
+                break
     if orient is None:
-        orient = _orient_heuristic([(s, x) for s, x, _d, _p in fixed], pq)
+        orient = _orient_heuristic([(s, x) for s, x, _d, _p in fixed] + seeds, pq)
     terms = list(fixed)
     swapped = []
     for (name, ra, rb, sa, sb, xa, xb), o in zip(perm, orient):
@@ -928,61 +955,107 @@ def iso_graph(c: Circuit, *, strict_ds: bool = False, drop_body: bool = False, p
     return g
 
 
-def _wl_step(g: nx.Graph, lab: dict) -> dict:
+def _adjacency(g: nx.Graph) -> dict:
+    adj = g.graph.get("_adj")
+    if adj is None:
+        adj = g.graph["_adj"] = {n: [(g[n][m]["lab"], m) for m in g[n]] for n in g.nodes}
+    return adj
+
+
+def _wl_step(adj: dict, lab: dict, palette: dict) -> dict:
     out = {}
-    for n in g.nodes:
-        nb = sorted(f"{g[n][m]['lab']}:{lab[m]}" for m in g[n])
-        out[n] = hashlib.blake2b(f"{lab[n]}|{','.join(nb)}".encode(), digest_size=10).hexdigest()
+    for n, nbrs in adj.items():
+        key = (lab[n], tuple(sorted((el, lab[m]) for el, m in nbrs)))
+        c = palette.get(key)
+        if c is None:
+            c = palette[key] = len(palette)
+        out[n] = c
     return out
 
 
-def _refine_pair(ga: nx.Graph, gb: nx.Graph, max_rounds: int = 1000) -> bool:
-    """Weisfeiler-Lehman colour refinement of both graphs in lockstep until the partition is stable; node attr
-    'wl' = the refined colour. Returns False as soon as the colour multisets differ (a proof of non-isomorphism)."""
-    la = {n: a["col"] for n, a in ga.nodes(data=True)}
-    lb = {n: a["col"] for n, a in gb.nodes(data=True)}
+def _refine_labels(ga: nx.Graph, gb: nx.Graph, la: dict, lb: dict, counter: list | None = None):
+    """Weisfeiler-Lehman colour refinement of both graphs in lockstep, from colourings `la`/`lb`, until the partition
+    is stable. Colours are small ints from one palette shared by both graphs (equal signature = equal colour).
+    Returns (la, lb), or None as soon as the colour multisets differ (no isomorphism respects the starting
+    colourings). `counter[0]` is increased by the node visits spent."""
+    adj_a, adj_b = _adjacency(ga), _adjacency(gb)
+    palette: dict = {}
     classes = len(set(la.values()))
-    for _ in range(max_rounds):
-        na, nb = _wl_step(ga, la), _wl_step(gb, lb)
+    while True:
+        na, nb = _wl_step(adj_a, la, palette), _wl_step(adj_b, lb, palette)
+        if counter is not None:
+            counter[0] += len(na) + len(nb)
         if Counter(na.values()) != Counter(nb.values()):
-            return False
+            return None
         la, lb = na, nb
         k = len(set(la.values()))
         if k == classes:
-            break
+            return la, lb
         classes = k
-    for n, c in la.items():
-        ga.nodes[n]["wl"] = c
-    for n, c in lb.items():
-        gb.nodes[n]["wl"] = c
-    return True
 
 
-def _search_order(g: nx.Graph) -> nx.Graph:
-    """Copy of `g` with its nodes inserted in a VF2++-like order (networkx VF2 takes G2 candidates in insertion
-    order): breadth-first from the rarest refined colour, rarer colours and higher degrees first."""
-    freq = Counter(a["wl"] for _n, a in g.nodes(data=True))
+class _IRBudget(Exception):
+    pass
 
-    def key(n):
-        return (freq[g.nodes[n]["wl"]], -g.degree(n), str(n))
 
-    order: list = []
-    seen: set = set()
-    for root in sorted(g.nodes, key=key):
-        if root in seen:
-            continue
-        seen.add(root)
-        queue = [root]
-        while queue:
-            n = queue.pop(0)
-            order.append(n)
-            for m in sorted((m for m in g[n] if m not in seen), key=key):
-                seen.add(m)
-                queue.append(m)
-    h = nx.Graph()
-    h.add_nodes_from((n, g.nodes[n]) for n in order)
-    h.add_edges_from(g.edges(data=True))
-    return h
+def _ir_search(ga: nx.Graph, gb: nx.Graph, la: dict, lb: dict, budget: int):
+    """Individualization-refinement (nauty-style, without automorphism pruning): fix one node of the smallest
+    non-trivial colour class of `gb`, try every same-coloured node of `ga`, re-refine, recurse. Exact; robust on
+    symmetric circuits (rings, arrays) where plain VF2 backtracks for long. Returns (True, {ga: gb} | False | None
+    (budget), visits)."""
+    counter = [0]
+
+    def rec(la, lb, depth):
+        cells: dict = {}
+        for n, c in lb.items():
+            cells.setdefault(c, []).append(n)
+        nontrivial = [(len(v), c) for c, v in cells.items() if len(v) > 1]
+        if not nontrivial:
+            inv = {c: n for n, c in lb.items()}
+            m = {u: inv[c] for u, c in la.items()}
+            for u, v in m.items():
+                if ga.nodes[u]["col"] != gb.nodes[v]["col"]:
+                    return None
+            for u1, u2, e in ga.edges(data=True):
+                v1, v2 = m[u1], m[u2]
+                if not gb.has_edge(v1, v2) or gb[v1][v2]["lab"] != e["lab"]:
+                    return None
+            return m
+        _size, cell = min(nontrivial)
+        v = min(cells[cell], key=str)
+        mark = -1 - depth                       # refined colours are >= 0: a negative mark is unique
+        for u in sorted((n for n, c in la.items() if c == cell), key=str):
+            counter[0] += 1
+            if counter[0] > budget:
+                raise _IRBudget
+            la2, lb2 = dict(la), dict(lb)
+            la2[u] = lb2[v] = mark
+            ref = _refine_labels(ga, gb, la2, lb2, counter)
+            if counter[0] > budget:
+                raise _IRBudget
+            if ref is None:
+                continue
+            got = rec(ref[0], ref[1], depth + 1)
+            if got is not None:
+                return got
+        return None
+
+    old_limit = sys.getrecursionlimit()
+    sys.setrecursionlimit(max(old_limit, ga.number_of_nodes() + 1000))     # one level per individualized node
+    try:
+        m = rec(la, lb, 0)
+    except (_IRBudget, RecursionError):
+        return None, counter[0]
+    finally:
+        sys.setrecursionlimit(old_limit)
+    return (m if m is not None else False), counter[0]
+
+
+def _mapping(ga: nx.Graph, gb: nx.Graph, m: dict) -> dict:
+    mp = {"devices": {}, "nets": {}}
+    for u, v in sorted(m.items(), key=lambda kv: str(kv[0])):
+        mp["devices" if u[0] == "D" else "nets"][ga.nodes[u]["name"]] = gb.nodes[v]["name"]
+    return mp
 
 
 def _iso_graphs(ga: nx.Graph, gb: nx.Graph, budget: int):
@@ -1002,27 +1075,39 @@ def _iso_graphs(ga: nx.Graph, gb: nx.Graph, budget: int):
         return False, None, 0, "degree sequences differ", False
     # Weisfeiler-Lehman colour refinement: an isomorphism invariant, so differing colour multisets prove a mismatch
     # and the refined colours may constrain VF2 (pruning only; no isomorphism is lost)
-    if not _refine_pair(ga, gb):
+    ref = _refine_labels(ga, gb, {n: a["col"] for n, a in ga.nodes(data=True)},
+                         {n: a["col"] for n, a in gb.nodes(data=True)})
+    if ref is None:
         return False, None, 0, "Weisfeiler-Lehman colour refinement differs", False
-    gb = _search_order(gb)
-    gm = _BudgetMatcher(ga, gb, budget, node_match=lambda x, y: x["wl"] == y["wl"],
+    for g, lab in ((ga, ref[0]), (gb, ref[1])):
+        for n, c in lab.items():
+            g.nodes[n]["wl"] = c
+    # 1) networkx VF2 on the refined colours. It needs a few dozen visits per node when it works at all; symmetric
+    #    graphs (rings, arrays) make it backtrack, so it gets a size-bounded slice of the budget
+    vf2_budget = max(1, min(budget // 4, max(20_000, 50 * ga.number_of_nodes())))
+    gm = _BudgetMatcher(ga, gb, vf2_budget, node_match=lambda x, y: x["wl"] == y["wl"],
                         edge_match=lambda x, y: x["lab"] == y["lab"])
     try:
         ok = gm.is_isomorphic()
-    except _BudgetExceeded:
-        return None, None, gm.visits, f"VF2 budget of {budget} node visits exceeded", True
+    except (_BudgetExceeded, RecursionError):
+        ok = None
     finally:
         try:
             gm.reset_recursion_limit()
         except Exception:  # noqa: BLE001
             pass
-    if not ok:
+    if ok is True:
+        return True, _mapping(ga, gb, gm.mapping), gm.visits, "", False
+    if ok is False:
         return False, None, gm.visits, "no isomorphism", False
-    mp = {"devices": {}, "nets": {}}
-    for u, v in sorted(gm.mapping.items(), key=lambda kv: str(kv[0])):
-        key = "devices" if u[0] == "D" else "nets"
-        mp[key][ga.nodes[u]["name"]] = gb.nodes[v]["name"]
-    return True, mp, gm.visits, "", False
+    # 2) symmetric graphs: individualization-refinement with the rest of the budget
+    found, ir_visits = _ir_search(ga, gb, ref[0], ref[1], max(1, budget - gm.visits))
+    visits = gm.visits + ir_visits
+    if found is None:
+        return None, None, visits, f"budget of {budget} node visits exceeded (VF2, then individualization)", True
+    if found is False:
+        return False, None, visits, "no isomorphism", False
+    return True, _mapping(ga, gb, found), visits, "", False
 
 
 def _iso_one(a: Circuit, b: Circuit, body: str, strict_ds: bool, budget: int, port_color: bool) -> IsoResult:
@@ -1046,8 +1131,9 @@ def _iso_one(a: Circuit, b: Circuit, body: str, strict_ds: bool, budget: int, po
 
 def iso(src: Circuit, drawn: Circuit, *, body: str = "auto", strict_ds: bool = False,
         budget: int = 2_000_000) -> IsoResult:
-    """Anonymous isomorphism of the flattened circuits (and of each definition both sides keep, in `scopes`).
-    `exact` combines all scopes: False if any differs, else None if any hit the budget, else True."""
+    """Anonymous isomorphism of the flattened circuits (and of each definition both sides keep, in `scopes`; each
+    scope has its own `budget`). `exact` combines all scopes: False if any differs, else None if any hit the
+    budget, else True. `mapping` is the flattened top's {'devices', 'nets'} map, source name -> drawn name."""
     top = _iso_one(_flat(src), _flat(drawn), body, strict_ds, budget, False)
     pairs, extra = _common_defs(src, drawn)
     for name, sdef, ddef in pairs:
@@ -1372,8 +1458,8 @@ def stage_twice(build, src: Circuit, *, params: bool = True, body: str = "auto",
 
 __all__ = [
     "Diff", "MissingDevice", "ExtraDevice", "KindMismatch", "ModelMismatch", "PinMismatch", "ParamMismatch",
-    "SplitNet", "MergedNet", "RailMismatch", "PortMissing", "PortNetMismatch", "ExtraPort", "PortOrder", "MissingSubckt",
-    "ExtraSubckt", "DIFF_KINDS", "NamedResult", "IsoResult", "StageResult",
+    "SplitNet", "MergedNet", "RailMismatch", "PortMissing", "PortNetMismatch", "ExtraPort", "PortOrder",
+    "MissingSubckt", "ExtraSubckt", "DIFF_KINDS", "NamedResult", "IsoResult", "StageResult",
     "parse_number", "values_equal", "cell", "compare_named", "iso", "iso_graph", "ignore_bodies",
     "device_type_f1", "connection_f1", "find_netgen", "netgen_lvs", "lvs_spice", "netgen_circuits",
     "verify_pair", "stage_twice",

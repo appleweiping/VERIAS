@@ -17,7 +17,8 @@ errors (gate)
   overlapping_nets           collinear overlap of segments of two different nets (reads as a short)
   ambiguous_junction         a junction dot lies on a segment of another net
   device_overlap             two devices' symbol boxes (ink box with pin box, trimmed at the outermost pins) intersect
-                             beyond touching pins
+                             by more than 0.25 grid on both axes; parts joined pin to pin (same-net pins <= 1 grid
+                             apart) may overlap by up to 1 grid at that joint
 warnings
   wire_through_device        a segment runs through a device box inset by 0.15 grid (info when the wire's net is one
                              of that device's own nets: a wire running back across its own part)
@@ -29,13 +30,16 @@ warnings
                              (analog-canvas: 1..15 units at grid 10)
   close_dots                 two junctions of one net <= 1 grid apart (Manhattan)
   wire_loop                  a wire joining two points of a net already joined by other wires
-  same_net_overlap           collinear overlap of two segments of the same net
+  same_net_overlap           collinear overlap of segments of the same net (one finding per overlapping bundle)
   label_collision            a label point within 1 grid of another label, or closer than 1 grid to a device box
                              it is not attached to
 info
   detached_marker            a power or ground marker that touches neither a wire nor a pin of its net
 
-Geometry is plain O(n^2), fine for drawings of up to a few hundred devices.
+Unknown nets ('' / None, e.g. a baseline read back without net names) take part in no rule that compares nets; a
+junction of unknown net first takes the net of the wires and pins it touches (several nets -> ambiguous_junction).
+
+Geometry is plain O(n^2) (segment pairs through a bounding-box sweep), fine for drawings of a few hundred devices.
 """
 from __future__ import annotations
 
@@ -58,7 +62,8 @@ NEAR_COL_DX = 4.0
 CLOSE_DOTS = 1.0
 LABEL_CLEAR = 1.0
 THROUGH_INSET = 0.15
-OVERLAP_MIN = 0.25
+OVERLAP_MIN = 0.25          # device boxes must overlap by more than this on both axes
+JOINT = 1.0                 # parts joined pin to pin (same-net pins <= JOINT apart) may overlap by <= JOINT there
 
 ERRORS = ("terminal_on_foreign_wire", "wire_end_on_foreign_wire", "overlapping_nets", "ambiguous_junction",
           "device_overlap")
@@ -466,8 +471,7 @@ def check(d: Drawing) -> list[dict]:
         sid = [f"wire:{s1[0]}/{s1[1]}", f"wire:{s2[0]}/{s2[1]}"]
         if s1[2] == s2[2]:
             if ov is not None:
-                same_overlaps.append(_finding("same_net_overlap", "warning", sid, _union_box(*ov, pad=pad),
-                                              f"two wires of net {s1[2]} run along one line"))
+                same_overlaps.append((s1[2], sid, ov))
             continue
         if ov is not None:
             F.append(_finding("overlapping_nets", "error", sid, _union_box(*ov, pad=pad),
@@ -490,6 +494,9 @@ def check(d: Drawing) -> list[dict]:
         A, B = oboxes[a.name], oboxes[b.name]
         ix0, iy0, ix1, iy1 = max(A[0], B[0]), max(A[1], B[1]), min(A[2], B[2]), min(A[3], B[3])
         if ix1 - ix0 > OVERLAP_MIN * u and iy1 - iy0 > OVERLAP_MIN * u:
+            small = ix1 - ix0 <= JOINT * u + 1e-9 and iy1 - iy0 <= JOINT * u + 1e-9
+            if small and _joined_at(a, b, (ix0, iy0, ix1, iy1), u):
+                continue
             F.append(_finding("device_overlap", "error", [a.name, b.name], (ix0, iy0, ix1, iy1),
                               f"devices {a.name} and {b.name} overlap"))
 
@@ -555,7 +562,7 @@ def check(d: Drawing) -> list[dict]:
                               _union_box((x1, y1), (x2, y2), pad=pad),
                               f"two junctions of net {n1} are within one grid"))
     F += _wire_loops(d, tol, pad)
-    F += same_overlaps
+    F += _overlap_clusters(same_overlaps, pad)
     labs = list(enumerate(d.labels))
     for (i, la), (j, lb) in combinations(labs, 2):
         if _dist((la.x, la.y), (lb.x, lb.y)) <= LABEL_CLEAR * u + 1e-9:
@@ -586,6 +593,46 @@ def check(d: Drawing) -> list[dict]:
 
     order = {"error": 0, "warning": 1, "info": 2}
     return sorted(F, key=lambda f: order[f["severity"]])
+
+
+def _joined_at(a: DDevice, b: DDevice, box, u: float) -> bool:
+    """a and b have same-net pins <= JOINT grid apart, both within JOINT grid of the overlap box (a pin-to-pin joint:
+    the box overlap there is symbol-box slack, e.g. a resistor zigzag beside a transistor's empty box corner)."""
+    for p in a.pins.values():
+        for q in b.pins.values():
+            if p.net and p.net == q.net and max(abs(p.x - q.x), abs(p.y - q.y)) <= JOINT * u + 1e-9 and \
+                    box_point_dist(box, (p.x, p.y)) <= JOINT * u + 1e-9 and \
+                    box_point_dist(box, (q.x, q.y)) <= JOINT * u + 1e-9:
+                return True
+    return False
+
+
+def _overlap_clusters(pairs: list, pad: float) -> list[dict]:
+    """One same_net_overlap finding per cluster of mutually overlapping segments of one net (union-find), so a bundle
+    of k overlapping wires is one finding, not k^2."""
+    parent: dict = {}
+
+    def find(a):
+        parent.setdefault(a, a)
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+    for net, (a, b), _ov in pairs:
+        ra, rb = find((net, a)), find((net, b))
+        if ra != rb:
+            parent[ra] = rb
+    groups: dict = {}
+    for net, (a, b), ov in pairs:
+        g = groups.setdefault(find((net, a)), {"net": net, "segs": set(), "pts": []})
+        g["segs"].update((a, b))
+        g["pts"] += list(ov)
+    out = []
+    for g in sorted(groups.values(), key=lambda g: (g["net"], sorted(g["segs"]))):
+        segs = sorted(g["segs"], key=lambda t: tuple(int(v) for v in t.split(":")[1].split("/")))
+        out.append(_finding("same_net_overlap", "warning", segs, _union_box(*g["pts"], pad=pad),
+                            f"{len(segs)} wire segments of net {g['net']} run along one line"))
+    return out
 
 
 def _rotation_class(dev: DDevice):
@@ -637,6 +684,6 @@ def gate_failed(findings: list[dict]) -> bool:
     return any(f["gate"] for f in findings)
 
 
-__all__ = ["check", "summary", "gate_failed", "resolve_junctions", "segments", "seg_pairs", "crossing_points", "bend_points", "chains", "net_pieces",
-           "on_segment", "on_interior", "collinear_overlap", "proper_cross", "clip_segment", "device_box",
-           "overlap_box", "ERRORS", "WARNINGS", "INFOS"]
+__all__ = ["check", "summary", "gate_failed", "resolve_junctions", "segments", "seg_pairs", "crossing_points",
+           "bend_points", "chains", "net_pieces", "on_segment", "on_interior", "collinear_overlap", "proper_cross",
+           "clip_segment", "device_box", "overlap_box", "ERRORS", "WARNINGS", "INFOS"]

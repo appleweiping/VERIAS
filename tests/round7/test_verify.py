@@ -198,6 +198,7 @@ def test_params_reported():
     dr.device("M2").params["w"] = "2u"              # differs
     dr.device("R1").params["value"] = "10K"         # equal
     dr.device("M5").params["m"] = "1"               # default multiplier: equal
+    dr.device("M3").params["inst"] = "dev_M3"       # provenance key added by the round-2 extractor: ignored
     r = V.compare_named(src, dr)
     (pm,) = r.diffs
     assert isinstance(pm, V.ParamMismatch)
@@ -250,6 +251,32 @@ def test_names_case_and_element_letter():
     src2.device("R5").name = "5"                    # Spectre-style name without the element letter
     assert V.compare_named(src, dr).ok
     assert V.compare_named(src2, src).ok
+
+
+def test_rails_keep_their_names():
+    src = parse_netlist("M1 out in vdd vdd pmos\nM2 out in 0 0 nmos\n.end\n")
+    r = V.compare_named(src, rename_nets(src, {"vdd": "n_sup"}))
+    (rm,) = r.diffs
+    assert isinstance(rm, V.RailMismatch) and (rm.src_net, rm.drawn_net) == ("vdd", "n_sup")
+    assert sorted(rm.blame()) == ["M1.b", "M1.s"]
+    assert V.compare_named(src, rename_nets(src, {"vdd": "n_sup"}), rails=False).ok
+    # a supply and a signal trading names (one terminal moved across a d/s pair) is caught
+    src = parse_netlist("M0 vout g vss vss nmos\nM1 vdd g vout vss nmos\n.end\n")
+    dr = copy.deepcopy(src)
+    dr.device("M0").pins["d"] = "vdd"
+    assert {d.kind for d in V.compare_named(src, dr).diffs} == {"rail_mismatch"}
+    assert V.iso(src, dr).exact is False
+
+
+def test_rail_seeds_steer_symmetric_orientation():
+    """R, L and C in parallel between a signal and ground, all drawn with their ends exchanged: the only consistent
+    maps are 'all straight' or 'all swapped'; the ground must keep its name, so the right one is chosen."""
+    src = parse_netlist("R0 iin1 vss 1k\nL0 iin1 vss 1n\nC0 iin1 vss 1p\n.end\n")
+    dr = copy.deepcopy(src)
+    for name in ("R0", "L0", "C0"):
+        swap(dr, name, "p", "n")
+    r = V.compare_named(src, dr)
+    assert r.ok and r.net_map == {"iin1": "iin1", "vss": "vss"} and r.swapped == ["C0", "L0", "R0"]
 
 
 def test_ports_checked():
@@ -331,12 +358,51 @@ def test_iso_rejects_real_difference():
     assert r.exact is False and not r.budget_exceeded and r.bodies_only is False and r.reason
 
 
+def ring(n: int, prefix: str = "n") -> Circuit:
+    """A ring oscillator of n identical inverters: rotationally symmetric, so colour refinement cannot tell the
+    stages apart and the search has to choose."""
+    lines = []
+    for i in range(n):
+        a, b = f"{prefix}{i}", f"{prefix}{(i + 1) % n}"
+        lines += [f"MN{i} {b} {a} 0 0 nmos w=1u", f"MP{i} {b} {a} vdd vdd pmos w=2u"]
+    return parse_netlist("\n".join(lines) + "\n.end\n")
+
+
 def test_iso_budget_is_not_a_mismatch():
-    src = ota()
-    r = V.iso(src, rename_nets(src, {"n1": "q"}), budget=3)
+    src = ring(5)
+    r = V.iso(src, ring(5, "x"), budget=3)
     assert r.exact is None and r.budget_exceeded is True and r.mapping is None
-    assert not bool(r) and r.exact is not False
+    assert not bool(r) and r.exact is not False and "budget" in r.reason
     assert V.iso(src, src).budget_exceeded is False
+
+
+def test_iso_symmetric_ring():
+    """Rings: exact (VF2 on refined colours, individualization-refinement if VF2 runs long); a broken ring or a
+    ring of a different length is a mismatch, not a budget hit."""
+    src = ring(9)
+    dr = ring(9, "x")
+    dr.devices = dr.devices[5:] + dr.devices[:5]
+    r = V.iso(src, dr)
+    assert r.exact is True and len(r.mapping["devices"]) == 18
+    bad = copy.deepcopy(dr)
+    bad.device("MP3").pins["g"] = "x5"
+    r = V.iso(src, bad)
+    assert r.exact is False and not r.budget_exceeded
+    assert V.iso(ring(6), parse_netlist(ring(3).to_spice() + "\n" + ring(3, "y").to_spice())).exact is False
+
+
+def test_iso_individualization_fallback_direct():
+    """The individualization-refinement engine alone (as used after a VF2 budget slice) on a symmetric ring."""
+    ga = V.iso_graph(ring(7))
+    gb = V.iso_graph(ring(7, "z"))
+    ref = V._refine_labels(ga, gb, {n: a["col"] for n, a in ga.nodes(data=True)},
+                           {n: a["col"] for n, a in gb.nodes(data=True)})
+    assert ref is not None and len(set(ref[0].values())) < ga.number_of_nodes()     # not discrete: symmetric
+    found, visits = V._ir_search(ga, gb, ref[0], ref[1], 100_000)
+    assert isinstance(found, dict) and len(found) == ga.number_of_nodes() and visits > 0
+    for u1, u2, e in ga.edges(data=True):
+        assert gb[found[u1]][found[u2]]["lab"] == e["lab"]
+    assert V._ir_search(ga, gb, ref[0], ref[1], 1)[0] is None                      # budget, not a verdict
 
 
 def test_iso_symmetric_chain_fast():
@@ -476,11 +542,10 @@ def test_netgen_circuits_export():
 
 
 def test_netgen_missing_binary(monkeypatch):
-    monkeypatch.setattr(V, "find_netgen", lambda: None)
-    r = V.netgen_lvs(NG_A, NG_B, "inv", "inv")
-    assert r["ran"] is False and r["match"] is None and r["verdict"] == "UNAVAILABLE"
     monkeypatch.setenv("N2S_NETGEN", "/nonexistent/netgen")
-    monkeypatch.undo()
+    assert V.find_netgen() is None
+    r = V.netgen_lvs(NG_A, NG_B, "inv", "inv")
+    assert r["ran"] is False and r["match"] is None and r["verdict"] == "UNAVAILABLE" and "not found" in r["log_tail"]
 
 
 def test_lvs_spice_export_text():

@@ -46,7 +46,6 @@ from itertools import combinations
 
 import networkx as nx
 import numpy as np
-from networkx.algorithms import isomorphism as iso
 
 from .drawcheck import bend_points, crossing_points
 from .drawing import DDevice, DLabel, DPin, Drawing, DWire, label_nets, orientation_descriptor
@@ -211,19 +210,106 @@ def connectivity_graph(d: Drawing, mode: str = "names+markers", drop_bodies: boo
     return g
 
 
-def _nm(a, b) -> bool:
-    return a["label"] == b["label"]
+def _nkey(n) -> tuple:
+    return (n[0], str(n[1]))
 
 
-def _em(a, b) -> bool:
-    return a["roles"] == b["roles"]
+def _adjacency(g: nx.Graph) -> dict:
+    return {n: [(g[n][u]["rl"], u) for u in g[n]] for n in sorted(g.nodes, key=_nkey)}
 
 
-def _maybe_iso(ga: nx.Graph, gb: nx.Graph) -> bool:
+def _refine(adjA: dict, adjB: dict, colA: dict, colB: dict) -> tuple[dict, dict]:
+    """Joint colour refinement (1-WL with edge labels) of two graphs until the partition is stable; colours stay
+    comparable across the two graphs because both use one signature table."""
+    n_cls = len(set(colA.values()) | set(colB.values()))
+    while True:
+        sa = {v: (colA[v], tuple(sorted((el, colA[u]) for el, u in adjA[v]))) for v in adjA}
+        sb = {v: (colB[v], tuple(sorted((el, colB[u]) for el, u in adjB[v]))) for v in adjB}
+        uniq = sorted(set(sa.values()) | set(sb.values()))
+        idx = {sig: i for i, sig in enumerate(uniq)}
+        colA = {v: idx[sig] for v, sig in sa.items()}
+        colB = {v: idx[sig] for v, sig in sb.items()}
+        if len(uniq) == n_cls:
+            return colA, colB
+        n_cls = len(uniq)
+
+
+def _histogram(col: dict) -> dict:
+    h: dict = {}
+    for c in col.values():
+        h[c] = h.get(c, 0) + 1
+    return h
+
+
+def _verify(ga: nx.Graph, gb: nx.Graph, m: dict) -> bool:
+    for n in ga.nodes:
+        if ga.nodes[n]["label"] != gb.nodes[m[n]]["label"]:
+            return False
+    for u, v, dat in ga.edges(data=True):
+        if not gb.has_edge(m[u], m[v]) or gb[m[u]][m[v]]["rl"] != dat["rl"]:
+            return False
+    return True
+
+
+def _isomorphisms(ga: nx.Graph, gb: nx.Graph, max_maps: int, pin: dict | None = None, budget: int = 0) -> list:
+    """Up to `max_maps` isomorphisms ga -> gb with distinct device maps, by individualization-refinement (as in
+    nauty): refine jointly, individualize one node of the smallest non-singleton device cell against every candidate
+    of the same colour, recurse. Once every device is fixed, one net completion suffices. `pin` (cand device ->
+    ref device) restricts the search to the isomorphisms extending it. `budget` caps the refinement calls."""
     if ga.number_of_nodes() != gb.number_of_nodes() or ga.number_of_edges() != gb.number_of_edges():
-        return False
-    return (nx.weisfeiler_lehman_graph_hash(ga, edge_attr="rl", node_attr="label", iterations=3)
-            == nx.weisfeiler_lehman_graph_hash(gb, edge_attr="rl", node_attr="label", iterations=3))
+        return []
+    adjA, adjB = _adjacency(ga), _adjacency(gb)
+
+    def key(g, n, side):
+        k = (n[0], g.nodes[n]["label"])
+        if pin is not None and n[0] == "D":
+            k += (pin.get(n[1], "\x00?") if side == 0 else n[1],)
+        return k
+    keys = sorted({key(ga, n, 0) for n in ga} | {key(gb, n, 1) for n in gb})
+    ki = {k: i for i, k in enumerate(keys)}
+    colA = {n: ki[key(ga, n, 0)] for n in adjA}
+    colB = {n: ki[key(gb, n, 1)] for n in adjB}
+    out: list = []
+    left = [budget or (2000 + 100 * max(1, max_maps))]
+
+    def search(colA, colB) -> bool:
+        """True when a leaf was found below this node."""
+        left[0] -= 1
+        if left[0] < 0:
+            return False
+        colA, colB = _refine(adjA, adjB, colA, colB)
+        if _histogram(colA) != _histogram(colB):
+            return False
+        cellsA: dict = {}
+        cellsB: dict = {}
+        for v in adjA:
+            cellsA.setdefault(colA[v], []).append(v)
+        for v in adjB:
+            cellsB.setdefault(colB[v], []).append(v)
+        multi = [c for c, vs in cellsA.items() if len(vs) > 1]
+        if not multi:
+            m = {cellsA[c][0]: cellsB[c][0] for c in cellsA}
+            if _verify(ga, gb, m):
+                out.append(m)
+                return True
+            return False
+        dev_cells = [c for c in multi if cellsA[c][0][0] == "D"]
+        branch = bool(dev_cells)
+        target = min(dev_cells or multi, key=lambda c: (len(cellsA[c]), c))
+        a = min(cellsA[target], key=_nkey)
+        fresh = max(max(colA.values()), max(colB.values())) + 1
+        found = False
+        for b in sorted(cellsB[target], key=_nkey):
+            ok = search({**colA, a: fresh}, {**colB, b: fresh})
+            found = found or ok
+            if len(out) >= max_maps or left[0] < 0 or (ok and not branch):
+                break
+        return found
+
+    if not adjA:
+        return [{}]
+    search(colA, colB)
+    return out
 
 
 def _split(mapping: dict) -> tuple[dict, dict]:
@@ -236,15 +322,8 @@ def _pinned(ga: nx.Graph, gb: nx.Graph, dmap: dict):
     """The isomorphism that maps devices exactly as `dmap` does (None if there is none)."""
     if set(dmap) != {n[1] for n in ga if n[0] == "D"}:
         return None
-
-    def nm(a, b):
-        if a["label"] != b["label"]:
-            return False
-        return a["bip"] == 1 or dmap.get(a["name"]) == b["name"]
-    gm = iso.GraphMatcher(ga, gb, node_match=nm, edge_match=_em)
-    for m in gm.isomorphisms_iter():
-        return m
-    return None
+    ms = _isomorphisms(ga, gb, 1, pin=dmap)
+    return ms[0] if ms else None
 
 
 def correspond_info(cand: Drawing, ref: Drawing, max_maps: int = 64) -> dict:
@@ -255,7 +334,8 @@ def correspond_info(cand: Drawing, ref: Drawing, max_maps: int = 64) -> dict:
     for mode in MODES:
         ga = connectivity_graph(cand, mode, drop)
         gb = connectivity_graph(ref, mode, drop)
-        if not _maybe_iso(ga, gb):
+        found = _isomorphisms(ga, gb, max_maps)
+        if not found:
             continue
         maps, nmaps, seen = [], [], set()
         identity = False
@@ -267,20 +347,14 @@ def correspond_info(cand: Drawing, ref: Drawing, max_maps: int = 64) -> dict:
                 nmaps.append(nm_)
                 seen.add(tuple(sorted(dm.items())))
                 identity = True
-        gm = iso.GraphMatcher(ga, gb, node_match=_nm, edge_match=_em)
-        budget = max(1, max_maps) * 20                 # net-only permutations repeat a device map
-        for m in gm.isomorphisms_iter():
-            budget -= 1
+        for m in found:
             dm, nm_ = _split(m)
-            key = tuple(sorted(dm.items()))
-            if key not in seen:
-                seen.add(key)
+            k = tuple(sorted(dm.items()))
+            if k not in seen and len(maps) < max_maps:
+                seen.add(k)
                 maps.append(dm)
                 nmaps.append(nm_)
-            if len(maps) >= max_maps or budget <= 0:
-                break
-        if maps:
-            return {"maps": maps, "net_maps": nmaps, "mode": mode, "identity": identity, "drop_bodies": drop}
+        return {"maps": maps, "net_maps": nmaps, "mode": mode, "identity": identity, "drop_bodies": drop}
     return {"maps": [], "net_maps": [], "mode": None, "identity": False, "drop_bodies": drop}
 
 

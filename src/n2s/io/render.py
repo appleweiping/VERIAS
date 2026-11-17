@@ -96,10 +96,15 @@ def drawing_to_svg(dr: Drawing, scale: float = 2.0, margin: float | None = None,
                     "diode": "D", "vsrc": "V", "isrc": "I"}.get(d.kind, d.kind[:3].upper())
         els.append(f'<text x="{cx:.2f}" y="{cy + 0.4 * fs:.2f}" font-size="{fs:.2f}" text-anchor="middle" '
                    f'fill="{STROKE}" font-family="DejaVu Sans, Arial">{escape(kind_txt)}</text>')
-        nx = body[2] + 0.4 * u
-        els.append(f'<text x="{nx:.2f}" y="{body[1] + fs:.2f}" font-size="{fs:.2f}" fill="{STROKE}" '
-                   f'font-family="DejaVu Sans, Arial">{escape(d.name)}</text>')
-        grow((nx + 0.6 * fs * len(d.name), body[1]))
+        if bw > 1.5 * bh:                               # horizontal part: name above the body
+            els.append(f'<text x="{cx:.2f}" y="{body[1] - 0.4 * u:.2f}" font-size="{fs:.2f}" fill="{STROKE}" '
+                       f'text-anchor="middle" font-family="DejaVu Sans, Arial">{escape(d.name)}</text>')
+            grow((cx - 0.3 * fs * len(d.name), body[1] - fs - 0.4 * u))
+        else:
+            nx = body[2] + 0.4 * u
+            els.append(f'<text x="{nx:.2f}" y="{body[1] + fs:.2f}" font-size="{fs:.2f}" fill="{STROKE}" '
+                       f'font-family="DejaVu Sans, Arial">{escape(d.name)}</text>')
+            grow((nx + 0.6 * fs * len(d.name), body[1]))
     for x, y, _net in dr.junctions:
         els.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{0.35 * u:.2f}" fill="{WIRE}"/>')
     for lab in dr.labels:
