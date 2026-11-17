@@ -313,3 +313,33 @@ def family_key(circuit) -> tuple[str, str]:
     if n_active(circuit) >= SKELETON_MIN_ACTIVE:
         return topo_hash(circuit, skeleton=True), "skeleton"
     return topo_hash(circuit), "exact"
+
+
+def assign_splits_stable(items: list[dict], fractions=(("dev", 0.4), ("val", 0.2), ("test", 0.4)),
+                         salt: str = "n2s-r7-split-v1") -> dict:
+    """Stable family-disjoint split: a family's split depends only on sha256(salt + family), so adding or removing
+    other data never moves it. Families with any member restricted by 'allowed' (circuits seen in earlier rounds)
+    are re-drawn into the allowed splits by the same hash. Returns id -> split."""
+    fam_allowed: dict[str, set] = {}
+    names = [n for n, _ in fractions]
+    for it in items:
+        al = set(it.get("allowed") or names)
+        fam_allowed[it["family"]] = fam_allowed.get(it["family"], set(names)) & al
+    out = {}
+    cache: dict[str, str] = {}
+    for it in items:
+        f = it["family"]
+        if f not in cache:
+            u = int(hashlib.sha256((salt + "|" + f).encode()).hexdigest()[:15], 16) / 16 ** 15
+            allowed = [n for n in names if n in fam_allowed[f]] or [names[0]]
+            fr = [(n, p) for n, p in fractions if n in allowed]
+            tot = sum(p for _, p in fr)
+            acc, pick = 0.0, fr[-1][0]
+            for n, p in fr:
+                acc += p / tot
+                if u < acc:
+                    pick = n
+                    break
+            cache[f] = pick
+        out[it["id"]] = cache[f]
+    return out

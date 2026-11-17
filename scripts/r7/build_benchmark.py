@@ -22,7 +22,8 @@ Rules
   * Family = skeleton topology hash of the flattened circuit (active devices only): variants that differ only in
     passives or bias sources never straddle splits. Families containing any circuit seen in rounds 2-6
     (data/r7_bench/seen_hashes.json) may go to dev/val only.
-  * Split 40/20/40 dev/val/test, stratified by dataset x complexity, family-disjoint.
+  * Split 40/20/40 dev/val/test by a stable hash of the family (n2s.bench7.assign_splits_stable): adding data never
+    moves an existing family; family-disjoint; per-stratum balance is reported (by_source_split, by_complexity_split).
 """
 from __future__ import annotations
 
@@ -37,7 +38,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from n2s.bench7 import (align_reference, assign_splits, canonical_deck, classify_type, complexity,  # noqa: E402
+from n2s.bench7 import (align_reference, assign_splits_stable, canonical_deck, classify_type, complexity,  # noqa: E402
                         family_key, load_design, n_active, topo_hash)
 from n2s.drawing import Drawing  # noqa: E402
 
@@ -145,6 +146,50 @@ def r6_pairs(out: Path):
     return recs, rejected
 
 
+def ltspice_pairs(out: Path):
+    """Circuits-LTSpice human drawings (exact geometry, human-drawn): the 63 circuits that use basic symbols.
+    Input = the drawing's own connectivity as SPICE, canonicalised (shuffled cards, auto nets renamed); these were
+    the round-2 human set, so they are 'seen' and stay in dev/val."""
+    from n2s.bench7 import canonical_input
+    from n2s.io.ltspice import bench_id, benchmark_paths, read_ltspice
+
+    recs, rejected = [], []
+    for path in benchmark_paths(which="eligible"):
+        pid = bench_id(path)
+        try:
+            dr = read_ltspice(path)
+            circ = dr.to_circuit()
+            circ.name = pid
+            if len(circ.devices) < MIN_DEV:
+                rejected.append({"id": pid, "source": "ltspice", "reason": f"fewer than {MIN_DEV} devices"})
+                continue
+            deck, ren = canonical_input(circ, pid)
+            ref, nmap, unmatched = align_reference(dr, load_design(deck, pid, flatten=False), ren)
+            if unmatched:
+                rejected.append({"id": pid, "source": "ltspice", "reason": "drawn devices without a netlist card",
+                                 "detail": unmatched[:10]})
+                continue
+            d = out / pid
+            d.mkdir(parents=True, exist_ok=True)
+            refj = ref.to_json()
+            (d / "input.sp").write_text(deck)
+            (d / "reference.json").write_text(refj)
+            c2 = load_design(deck, pid, flatten=False)
+            recs.append({
+                "id": pid, "source": "ltspice", "license": "no license file (Circuits-LTSpice)",
+                "title": Path(path).stem.replace("-", " "), "reference": "exact-human",
+                "dataset_verdict": "human", "type": classify_type(str(Path(path).parent.name) + " " + Path(path).stem.replace("-", " ")),
+                "hierarchical": False, "n_dev": len(c2.devices), "n_dev_flat": len(c2.devices),
+                "complexity": complexity(len(c2.devices)), "kinds": dict(Counter(x.kind for x in c2.devices)),
+                "has_blocks": False, "topo_hash": topo_hash(c2), "skeleton_hash": topo_hash(c2, skeleton=True),
+                "n_active": n_active(c2), "family": family_key(c2)[0], "family_kind": family_key(c2)[1],
+                "input_sha256": sha(deck.encode()), "reference_sha256": sha(refj.encode()),
+            })
+        except Exception as e:  # noqa: BLE001
+            rejected.append({"id": pid, "source": "ltspice", "reason": f"error: {type(e).__name__}", "detail": str(e)[:200]})
+    return recs, rejected
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "data/external/r7_bench"))
@@ -157,15 +202,19 @@ def main() -> int:
     r6, r6_rej = r6_pairs(out)
     recs += r6
     rejected += r6_rej
+    lt, lt_rej = ltspice_pairs(out)
+    recs += lt
+    rejected += lt_rej
 
     seen = json.loads((ROOT / "data/r7_bench/seen_hashes.json").read_text())
     seen_topo = {v.get("topo") for v in seen.values()} - {None}
     seen_skel = {v.get("skeleton") for v in seen.values()} - {None}
     for r in recs:
         hit_skel = r["family_kind"] == "skeleton" and r["skeleton_hash"] in seen_skel
-        r["seen_before"] = r["source"].startswith("r6_") or r["topo_hash"] in seen_topo or hit_skel
+        r["seen_before"] = r["source"].startswith("r6_") or r["source"] == "ltspice" or \
+            r["topo_hash"] in seen_topo or hit_skel
         r["stratum"] = f"{r['source']}|{r['complexity']}"
-    split = assign_splits([{"id": r["id"], "family": r["family"], "stratum": r["stratum"],
+    split = assign_splits_stable([{"id": r["id"], "family": r["family"], "stratum": r["stratum"],
                             "allowed": ("dev", "val") if r["seen_before"] else None} for r in recs])
     for r in recs:
         r["split"] = split[r["id"]]
