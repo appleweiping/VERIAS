@@ -1,0 +1,128 @@
+{
+ "circuit": "i2n_058",
+ "image": "reference.png",
+ "image_px": [1958, 1592],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "Error Amplifier",
+   "netlist_name": "X1",
+   "netlist_kind": "subckt",
+   "glyph": "opamp_triangle",
+   "absorbed_into": null,
+   "center": [527, 398],
+   "bbox": [415, 269, 639, 527],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "OPAMP_SE black box (pins InN InP Out = Vref net2 net1) drawn as a right-pointing triangle: '-' input (top-left, y~340) from the Vref terminal, '+' input (bottom-left, y~458) from the Vfb feedback wire, output apex (636,398) to the M1 gate. Caption 'Error Amplifier' below at ~(488,612). Supply pins not drawn."
+  },
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M1",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [987, 398],
+   "bbox": [958, 278, 1120, 517],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": "right",
+   "note": "PMOS pass device: gate plate x 960-973, channel x 1002-1015; source stub y~340 (arrow pointing into the channel) to lead x~1115 and up to the 'Vin' bar (y~160); drain stub y~458 to lead x~1115 and down to the Vout node (y~598). Netlist: d=Vout, g=net1, s=VDD, b=VDD."
+  },
+  {
+   "drawn_name": "R1",
+   "netlist_name": "R2",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [1115, 817],
+   "bbox": [1076, 745, 1156, 892],
+   "gate_side": null,
+   "source_toward": null,
+   "orientation": "vertical",
+   "note": "Upper divider resistor (zigzag) on the x~1115 column between the Vout node (top) and the Vfb junction (1115,~993). Netlist R2 = Vout-net2."
+  },
+  {
+   "drawn_name": "R2",
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [1115, 1167],
+   "bbox": [1076, 1092, 1155, 1242],
+   "gate_side": null,
+   "source_toward": null,
+   "orientation": "vertical",
+   "note": "Lower divider resistor (zigzag) from the Vfb junction down to a ground symbol (1113,~1468). Netlist R1 = net2-0."
+  },
+  {
+   "drawn_name": "Co",
+   "netlist_name": "C1",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [1388, 952],
+   "bbox": [1348, 930, 1428, 974],
+   "gate_side": null,
+   "source_toward": null,
+   "orientation": "vertical",
+   "note": "Output capacitor: lead x~1388 from the Vout wire (y~598) down to the plates (y~932-972), then down to a ground symbol (1388,~1210)."
+  },
+  {
+   "drawn_name": "I_load",
+   "netlist_name": "I1",
+   "netlist_kind": "isrc",
+   "glyph": "source",
+   "absorbed_into": null,
+   "center": [1625, 943],
+   "bbox": [1559, 876, 1692, 1010],
+   "gate_side": null,
+   "source_toward": null,
+   "orientation": "vertical",
+   "note": "Circle with a downward arrow (current from Vout to ground): lead x~1625 from the Vout wire down, then to a ground symbol (1625,~1308). Netlist I1 Vout 0 DC 0."
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {"net": "Vref", "side": "left", "anchor": [193, 339], "drawn_as": "pin_stub", "label": "Vref"},
+  {"net": "Vout", "side": "right", "anchor": [1766, 597], "drawn_as": "pin_stub", "label": "Vout"},
+  {"net": "VDD", "side": "top", "anchor": [1115, 160], "drawn_as": "text_label", "label": "Vin"}
+ ],
+ "rails": [
+  {"net": "VDD", "drawn_as": "bar_symbol_with_text", "positions": [[1115, 160]], "summary": "top"},
+  {"net": "0", "drawn_as": "ground_symbols", "positions": [[1113, 1468], [1388, 1210], [1625, 1308]], "summary": "bottom"}
+ ],
+ "net_presentation": [
+  {"net": "Vref", "style": "wire_and_label", "note": "Open-circle terminal (193,339) with text 'Vref' to its left at ~(91,329); wire y~340 right to the op-amp '-' input (x~420)."},
+  {"net": "VDD", "style": "wire_and_label", "note": "Bar y~160 (x 1069-1162) with text 'Vin' above at ~(1107,82); lead x~1115 down to the M1 source stub (y~340)."},
+  {"net": "net1", "style": "wire", "note": "Op-amp output apex (636,398) straight right along y~398 to the M1 gate plate (x~960). Unlabeled."},
+  {"net": "Vout", "style": "wire_and_label", "note": "M1 drain lead x~1115 down to the node at (1115,598); horizontal wire y~598 right to the open-circle terminal (1766,597) with text 'Vout' above at ~(1752,522); taps down at x~1388 (Co) and x~1625 (I_load); the x~1115 column continues down to R1 (drawn)."},
+  {"net": "net2", "style": "wire_and_label", "note": "Vfb: junction (1115,~993) between the two resistors; wire y~993-997 left to x~262, up x~262 to y~458, right to the op-amp '+' input (x~420); text 'Vfb' at ~(197,503) beside the riser."},
+  {"net": "0", "style": "split_wire_and_labels", "note": "Three separate ground symbols without text: under R2 (drawn) (1113,~1468), under Co (1388,~1210) and under I_load (1625,~1308)."}
+ ],
+ "symmetry": [],
+ "rows": [["X1", "M1"], ["C1", "I1"]],
+ "columns": [["R2", "R1"]],
+ "groups": [
+  {"name": "Error Amplifier", "function": "Error amplifier comparing Vref ('-') with the feedback Vfb ('+') and driving the PMOS pass gate; caption text below the triangle, no box.", "devices": ["X1"], "drawn_box": false}
+ ],
+ "signal_flow": {
+  "inputs_side": "left: Vref enters the error amplifier '-' input from the left terminal",
+  "outputs_side": "right: Vout leaves on a horizontal wire to the open-circle terminal at the right edge",
+  "direction": "left-to-right (Vref -> error amplifier -> M1 gate), then down the M1 drain column to the Vout node and right to the output; feedback from the divider tap loops back left along the bottom and up into the '+' input; supply bar 'Vin' at the top, three ground symbols at the bottom",
+  "notes": "Textbook LDO: PMOS pass device under the supply bar, R1/R2 divider stacked in the M1 drain column (x~1115), Co and I_load hanging from the Vout wire to the right, and the Vfb feedback wire forming a large rectangle on the left."
+ },
+ "topology_differences": [
+  "None in connectivity. The figure's supply 'Vin' is the netlist port VDD.",
+  "Device names are auto-generated in the netlist: drawn R1 (Vout-Vfb) = netlist R2, drawn R2 (Vfb-ground) = netlist R1, Co = C1, I_load = I1 (DC 0 placeholder), Error Amplifier = X1 (OPAMP_SE black box); drawn Vfb = net2; the op-amp output net1 is unlabeled.",
+  "OPAMP_SE pin order (InN, InP, Out) = (Vref, net2, net1) agrees with the drawn '-' on Vref and '+' on Vfb.",
+  "M1 bulk is not drawn (3-terminal symbol); netlist body = source = VDD. The op-amp supply pins are not drawn.",
+  "Ground (node 0) is drawn as three separate ground symbols; it is not a port."
+ ],
+ "confidence_notes": [
+  "Mapping is unambiguous: one device per kind except the two resistors, which are fixed by their nets (drawn R1 touches Vout, drawn R2 touches ground).",
+  "Coordinates from dark-pixel extents (+/-3 px). The MOS centre is the midpoint between gate plate and channel; its bbox includes the source/drain stubs to the x~1115 lead. The op-amp centre is the triangle bbox centre.",
+  "The VDD port is recorded as text_label at the supply bar (anchor = bar centre); Vref and Vout are open-circle terminals (pin_stub, anchor = circle centre)."
+ ]
+}

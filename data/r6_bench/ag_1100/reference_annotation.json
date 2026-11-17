@@ -1,0 +1,506 @@
+{
+ "circuit": "ag_1100",
+ "image": "reference.png",
+ "image_px": [
+  2074,
+  734
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    698,
+    474
+   ],
+   "bbox": [
+    675,
+    450,
+    722,
+    497
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "M1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    927,
+    444
+   ],
+   "bbox": [
+    903,
+    420,
+    950,
+    466
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M3",
+   "netlist_name": "M2",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    1045,
+    192
+   ],
+   "bbox": [
+    1022,
+    168,
+    1070,
+    215
+   ],
+   "gate_side": "right",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "Rb",
+   "netlist_name": "R0",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    551,
+    373
+   ],
+   "bbox": [
+    540,
+    350,
+    562,
+    396
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "Cg2",
+   "netlist_name": "C1",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    678,
+    190
+   ],
+   "bbox": [
+    655,
+    178,
+    701,
+    202
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "Lg2",
+   "netlist_name": "L1",
+   "netlist_kind": "ind",
+   "glyph": "inductor",
+   "absorbed_into": null,
+   "center": [
+    745,
+    183
+   ],
+   "bbox": [
+    728,
+    140,
+    765,
+    225
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "Cg3",
+   "netlist_name": "C0",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    678,
+    348
+   ],
+   "bbox": [
+    655,
+    336,
+    701,
+    360
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "Lg3",
+   "netlist_name": "L0",
+   "netlist_kind": "ind",
+   "glyph": "inductor",
+   "absorbed_into": null,
+   "center": [
+    745,
+    357
+   ],
+   "bbox": [
+    728,
+    315,
+    765,
+    395
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "Lg1",
+   "netlist_name": "L2",
+   "netlist_kind": "ind",
+   "glyph": "inductor",
+   "absorbed_into": null,
+   "center": [
+    837,
+    232
+   ],
+   "bbox": [
+    820,
+    190,
+    855,
+    272
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "Ld",
+   "netlist_name": "L3",
+   "netlist_kind": "ind",
+   "glyph": "inductor",
+   "absorbed_into": null,
+   "center": [
+    938,
+    232
+   ],
+   "bbox": [
+    920,
+    190,
+    957,
+    272
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "C",
+   "netlist_name": "C5",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    1465,
+    380
+   ],
+   "bbox": [
+    1452,
+    360,
+    1478,
+    402
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "L7",
+   "netlist_kind": "ind",
+   "glyph": "inductor",
+   "absorbed_into": null,
+   "center": [
+    1505,
+    495
+   ],
+   "bbox": [
+    1488,
+    450,
+    1522,
+    540
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "C6",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    1585,
+    497
+   ],
+   "bbox": [
+    1560,
+    485,
+    1610,
+    510
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "RL",
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    1655,
+    462
+   ],
+   "bbox": [
+    1643,
+    432,
+    1667,
+    492
+   ],
+   "gate_side": null,
+   "source_toward": null
+  }
+ ],
+ "abstract_symbols": [
+  {
+   "id": "TL_Z0_lambda4",
+   "kind": "block",
+   "netlist_devices": [
+    "L4",
+    "L5",
+    "L6",
+    "C2",
+    "C3",
+    "C4"
+   ],
+   "center": [
+    1240,
+    380
+   ],
+   "bbox": [
+    1075,
+    355,
+    1405,
+    405
+   ],
+   "note": "quarter-wave transmission line drawn as a coax/TL cylinder labelled 'Z0, lambda/4'; the netlist models it as a three-section LC ladder net16 -L4- net18 -L5- net19 -L6- net20 with shunt C2, C3, C4 to VSS"
+  }
+ ],
+ "ports": [
+  {
+   "net": "VIN1",
+   "side": "left",
+   "anchor": [
+    463,
+    473
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VB1",
+   "side": "top",
+   "anchor": [
+    551,
+    269
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VCONT1",
+   "side": "right",
+   "anchor": [
+    1117,
+    192
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VOUT1",
+   "side": "right",
+   "anchor": [
+    1745,
+    380
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VB2",
+   "side": "top",
+   "anchor": [
+    772,
+    73
+   ],
+   "drawn_as": "text_label"
+  },
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    987,
+    73
+   ],
+   "drawn_as": "text_label"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    947,
+    505
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "summary": "top"
+  },
+  {
+   "net": "VB2",
+   "summary": "top"
+  },
+  {
+   "net": "VSS",
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD",
+   "style": "wire_and_label",
+   "note": "short top rail y~101 (x 907-1059) with text 'VDD' above (987,73); feeds Ld (x~930) and the M3 source (x~1026)"
+  },
+  {
+   "net": "VB2",
+   "style": "wire_and_label",
+   "note": "driver supply: short top rail y~101 (x 688-863) with text 'VDriver' above (772,73); feeds the Cg2/Lg2 tank (stub x~713) and Lg1 (x~837)"
+  },
+  {
+   "net": "VSS",
+   "style": "split_wire_and_labels",
+   "note": "four separate unlabelled ground symbols: M1 source (718,528), M2 source (947,505), the output tank (1545,605) and RL (1655,605); no text"
+  },
+  {
+   "net": "VIN1",
+   "style": "wire_and_label",
+   "note": "open-circle terminal (463,473) with text 'Vin'; wire y~473 to the M1 gate, Rb drops onto it at x~551"
+  },
+  {
+   "net": "VB1",
+   "style": "wire_and_label",
+   "note": "open-circle terminal (551,269) with text 'VBias' above; wire down to the top of Rb"
+  },
+  {
+   "net": "VCONT1",
+   "style": "wire_and_label",
+   "note": "open-circle terminal (1117,192) right of the M3 gate; text 'Vctrl' above"
+  },
+  {
+   "net": "VOUT1",
+   "style": "wire_and_label",
+   "note": "line y~380 from C through the tank stub (1545,380) and the RL top (1655,380) to the open circle (1745,380) and text 'Vout'"
+  },
+  {
+   "net": "net12",
+   "style": "wire",
+   "note": "M1 drain node (713,444): up into the bottom of the Cg3/Lg3 tank; gate line y~444 right through the Lg1 bottom (837,444) to the M2 gate"
+  },
+  {
+   "net": "net10",
+   "style": "wire",
+   "note": "short stub x~713 between the two stacked LC tank rectangles (y~263-282)"
+  },
+  {
+   "net": "net16",
+   "style": "wire",
+   "note": "M2 drain column x~947 (Ld below VDD) to the node y~382; line right through the M3 drain drop (x~1026) to the left end of the transmission line (x~1075)"
+  },
+  {
+   "net": "net18",
+   "style": "wire",
+   "note": "internal node of the LC-ladder model of the transmission line; not drawn (inside the TL symbol)"
+  },
+  {
+   "net": "net19",
+   "style": "wire",
+   "note": "internal node of the LC-ladder model of the transmission line; not drawn (inside the TL symbol)"
+  },
+  {
+   "net": "net20",
+   "style": "wire",
+   "note": "short wire y~380 from the right end of the transmission line (x~1405) to C"
+  }
+ ],
+ "symmetry": [],
+ "rows": [
+  [
+   "C1",
+   "L1",
+   "L2",
+   "L3",
+   "M2"
+  ],
+  [
+   "R0",
+   "M0",
+   "M1"
+  ],
+  [
+   "L7",
+   "C6",
+   "R1"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "driver stage M1 with stacked Cg2||Lg2 and Cg3||Lg3 tank load from VDriver",
+   "devices": [
+    "M0",
+    "C1",
+    "L1",
+    "C0",
+    "L0",
+    "R0"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "output stage M2 with Ld, gate choke Lg1 and the Vctrl PMOS M3",
+   "devices": [
+    "M1",
+    "L3",
+    "L2",
+    "M2"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "output network: Z0 lambda/4 line, series C, tank (omega0) and RL",
+   "devices": [
+    "@TL_Z0_lambda4",
+    "C5",
+    "L7",
+    "C6",
+    "R1"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": "Left to right: Vin enters at the left into the driver M1, the driver output drives the gate of M2, the M2 drain feeds the quarter-wave line to the right, then the series C, the omega0 tank and RL to Vout at the right edge; supplies (VDriver, VDD) are short rails at the top, grounds at the bottom.",
+ "topology_differences": "The transmission line 'Z0, lambda/4' is drawn as a TL symbol; the netlist models it as a three-section LC ladder (L4, L5, L6 in series, C2, C3, C4 shunt to VSS; internal nets net18, net19) - recorded as an abstract symbol. Otherwise no connectivity mismatch: Rb VBias-Vin (R0 VB1-VIN1), driver tanks Cg2||Lg2 (C1/L1, VB2-net10) and Cg3||Lg3 (C0/L0, net10-net12), Lg1 VDriver to the M2 gate (L2), Ld VDD to the M2 drain (L3), M3 PMOS VDD to the M2 drain with gate Vctrl, series C (C5), output tank L7||C6 and RL (R1). Netlist names: VB1=VBias, VB2=VDriver, VCONT1=Vctrl. MOS bulks are not drawn.",
+ "confidence_notes": "Paper names differ; mapping by topology (confirmed on reference_alt): M1=M0, M2=M1, M3=M2 (PMOS), Rb=R0, Cg2=C1, Lg2=L1, Cg3=C0, Lg3=L0, Lg1=L2, Ld=L3, C=C5, omega0 tank inductor=L7, tank capacitor=C6, RL=R1. Which ladder element sits where inside the TL symbol is not drawn; all six are absorbed into the TL abstract symbol. Coordinates measured on 1.0x-1.2x zoomed grids, about +/-4 px."
+}

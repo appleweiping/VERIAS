@@ -1,0 +1,417 @@
+{
+ "circuit": "i2n_031",
+ "image": "reference.png",
+ "image_px": [
+  711,
+  414
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "MP20",
+   "netlist_name": "M4",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    138,
+    103
+   ],
+   "bbox": [
+    113,
+    72,
+    156,
+    130
+   ],
+   "gate_side": "right",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "Rx",
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    115,
+    202
+   ],
+   "bbox": [
+    104,
+    170,
+    127,
+    233
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "MN24",
+   "netlist_name": "M9",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    137,
+    300
+   ],
+   "bbox": [
+    113,
+    272,
+    156,
+    330
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "MP21",
+   "netlist_name": "M5",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    296,
+    101
+   ],
+   "bbox": [
+    272,
+    72,
+    315,
+    128
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "MP22",
+   "netlist_name": "M2",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    232,
+    191
+   ],
+   "bbox": [
+    210,
+    163,
+    252,
+    218
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "MP23",
+   "netlist_name": "M1",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    397,
+    191
+   ],
+   "bbox": [
+    375,
+    163,
+    417,
+    218
+   ],
+   "gate_side": "right",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "MN25",
+   "netlist_name": "M8",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    272,
+    306
+   ],
+   "bbox": [
+    247,
+    276,
+    290,
+    334
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "MN26",
+   "netlist_name": "M7",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    356,
+    306
+   ],
+   "bbox": [
+    338,
+    276,
+    381,
+    334
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "MP24",
+   "netlist_name": "M3",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    548,
+    101
+   ],
+   "bbox": [
+    527,
+    72,
+    570,
+    128
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "MN27",
+   "netlist_name": "M6",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    548,
+    259
+   ],
+   "bbox": [
+    527,
+    230,
+    570,
+    288
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "Cc",
+   "netlist_name": "C2",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    530,
+    181
+   ],
+   "bbox": [
+    518,
+    162,
+    545,
+    200
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "CL",
+   "netlist_name": "C1",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    634,
+    218
+   ],
+   "bbox": [
+    615,
+    205,
+    654,
+    232
+   ],
+   "gate_side": null,
+   "source_toward": null
+  }
+ ],
+ "abstract_symbols": [],
+ "ports": [
+  {
+   "net": "Vin1",
+   "side": "left",
+   "anchor": [
+    189,
+    194
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "Vin2",
+   "side": "right",
+   "anchor": [
+    438,
+    194
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "Vout",
+   "side": "right",
+   "anchor": [
+    662,
+    182
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vdd!",
+   "side": "top",
+   "anchor": [
+    313,
+    38
+   ],
+   "drawn_as": "text_label"
+  },
+  {
+   "net": "0",
+   "side": "bottom",
+   "anchor": [
+    379,
+    385
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "vdd!",
+   "summary": "top"
+  },
+  {
+   "net": "0",
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "vdd!",
+   "style": "wire_and_label",
+   "note": "tee symbol (bar y~38, x 300-328) with text 'VDD' above at (312,19); stem down to the top rail y~65 (x 115-568) feeding the MP20, MP21, MP24 sources"
+  },
+  {
+   "net": "0",
+   "style": "split_wire_and_labels",
+   "note": "bottom rail y~358 (x 115-568) joining the MN24, MN25, MN26, MN27 sources; ground symbol under the dot (379,358) at ~(379,385); CL has its own ground symbol at ~(634,280). No text."
+  },
+  {
+   "net": "Vin1",
+   "style": "wire_and_label",
+   "note": "open-circle terminal (189,194) with a short stub into the MP22 gate; text 'Vin1-' below at ~(205,212)"
+  },
+  {
+   "net": "Vin2",
+   "style": "wire_and_label",
+   "note": "open-circle terminal (438,194) right of the MP23 gate; text 'Vin2+' below at ~(445,212)"
+  },
+  {
+   "net": "Vout",
+   "style": "wire_and_label",
+   "note": "MP24/MN27 drain column x~568 with the dot (568,182); wire y~182 right through the CL dot (634,182) to an open-circle terminal (662,182) and text 'Vout' at ~(690,183); Cc's right plate joins at (568,182)"
+  },
+  {
+   "net": "net2",
+   "style": "wire",
+   "note": "bias gate line y~102 from the MP20 gate through a dot (198,102) across the MP21 gate to the MP24 gate; MP20 diode strap down x~198 to y~152 and left to the MP20 drain node (115,152); Rx hangs below"
+  },
+  {
+   "net": "net4",
+   "style": "wire",
+   "note": "Rx bottom to the dot (115,260): MN24 drain, loop right to x~170 down to the MN24 gate (diode)"
+  },
+  {
+   "net": "net1",
+   "style": "wire",
+   "note": "tail: MP21 drain down to the dot (313,155); wire y~157 from x~250 to x~378 joining the MP22 and MP23 sources"
+  },
+  {
+   "net": "net6",
+   "style": "wire",
+   "note": "MP22 drain / MN25 drain at the dot (250,260); strap right along y~260 to x~313 and down to the MN25-MN26 gate line y~306 (dot (313,306))"
+  },
+  {
+   "net": "net5",
+   "style": "wire",
+   "note": "MP23 drain / MN26 drain at the dot (378,260); wire y~260 right to the dot (489,260) (Cc left lead goes up x~489 to y~182) and on to the MN27 gate"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 314,
+   "pairs": [
+    [
+     "M2",
+     "M1"
+    ],
+    [
+     "M8",
+     "M7"
+    ]
+   ]
+  }
+ ],
+ "rows": [
+  [
+   "M4",
+   "M5",
+   "M3"
+  ],
+  [
+   "M2",
+   "M1"
+  ],
+  [
+   "M9",
+   "M8",
+   "M7"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "Bias Current Reference Circuit",
+   "devices": [
+    "M4",
+    "R1",
+    "M9"
+   ],
+   "drawn_box": true,
+   "function": "red dashed box ~[62,37,179,386] around MP20, Rx, MN24 with the red caption 'Bias Current Reference Circuit' at the top-left (~(120,8))"
+  },
+  {
+   "name": "input stage: MP21 tail, MP22/MP23 pair, MN25/MN26 mirror load",
+   "devices": [
+    "M5",
+    "M2",
+    "M1",
+    "M8",
+    "M7"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "output stage: MP24, MN27, Cc, CL (right)",
+   "devices": [
+    "M3",
+    "M6",
+    "C2",
+    "C1"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": "VDD rail on top, ground rail at the bottom; Vin1-/Vin2+ enter the centre PMOS pair from the left and right, the first-stage output (MP23/MN26 drain) runs right along y~260 to the MN27 gate, and Vout leaves at the right edge from the MP24/MN27 column through CL; the boxed bias reference sits at the far left.",
+ "topology_differences": "No connectivity mismatch. Cc ties the MN27 gate (net5) to Vout and CL ties Vout to ground, matching C2 and C1. MOS bulks are not drawn (netlist ties body to source). The supply is drawn as 'VDD' (netlist vdd!) and ground as ground symbols (netlist node 0).",
+ "confidence_notes": "Device names are auto-generated; mapping by topology (unambiguous): MP20=M4 (diode on net2), Rx=R1, MN24=M9 (diode on net4), MP21=M5 (tail), MP22=M2 (gate Vin1, drain net6 on the diode side), MP23=M1 (gate Vin2, drain net5), MN25=M8 (diode), MN26=M7, MP24=M3, MN27=M6, Cc=C2, CL=C1. The red dashed box and caption are an annotation, not a device. Coordinates measured on 2.5x zoomed grids, about +/-3 px."
+}

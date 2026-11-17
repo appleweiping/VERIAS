@@ -1,0 +1,128 @@
+{
+ "pair_id": "cdb_lfa_five_transistor_ota_stacked_single_ended",
+ "dataset": "align",
+ "license": "BSD-3-Clause (ALIGN-public, commit 8d3cc2e)",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "data/align_pairs/cdb_lfa_five_transistor_ota_stacked_single_ended/2019_10_01_5t_OTA.sp",
+   "sha256": "64ca313f46bcf69570d7216773d94b3af95a3abb25039839fb1276d417bdf6c7",
+   "upstream": "CircuitsDatabase/Sized_Netlists/Low_frequency_analog/Five_transistor_OTA_stacked_single_ended/2019_10_01_5t_OTA.sp"
+  },
+  {
+   "role": "reference_image",
+   "path": "data/align_pairs/cdb_lfa_five_transistor_ota_stacked_single_ended/schematic.PNG",
+   "sha256": "c78aba38c30ff0ae03cb972ca57187d5019f380658a174da3c2d0ea82f8a0a6c",
+   "upstream": "CircuitsDatabase/Sized_Netlists/Low_frequency_analog/Five_transistor_OTA_stacked_single_ended/schematic.PNG"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "096468207817144a174a7f2af0b2d37cb944f04a2872e6c3b3b0d6961e4a2cde",
+  "top_cell": "c_2019_10_01_5t_OTA",
+  "ports": [
+   "net17",
+   "net15",
+   "vout",
+   "vdd"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "1ba66614c14fa4e9d293d149ecfa2d3ff49a074811365a6d1e283f2e0144d146",
+   "width": 591,
+   "height": 721,
+   "scale": 1.0,
+   "bytes": 20555,
+   "source_size": [
+    591,
+    721
+   ]
+  }
+ },
+ "n_devices_flat": 14,
+ "n_devices_flat_by_kind": {
+  "cap": 1,
+  "isrc": 1,
+  "mos": 12
+ },
+ "n_transistors_passives_flat": 13,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [
+  "v2",
+  "v1",
+  "v0"
+ ],
+ "conversion_notes": [
+  "top-level DUT elements wrapped as .subckt c_2019_10_01_5t_OTA (source design cell name, or the file stem when the header gives none; a leading digit gets the prefix c_) with ports net17 net15 vout vdd",
+  "removed top-level testbench elements: v2 v1 v0",
+  "global declaration(s) dropped: vdd! (not used by the DUT or node 0)",
+  "removed non-DUT statements (analyses/options/includes/measurements/simulator): .ac, .dc, .meas, .op, .option, .temp",
+  "dropped 10 comment line(s) (generator headers and commented-out lines)"
+ ],
+ "topo_hash": "d011d3ad73ac204e1e91ea195ff68754",
+ "category": "amplifier",
+ "family_id": "align_5t_stacked",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "yes",
+ "names_match_note": "yes: M0-M5 and M0s-M5s match (case only); nets are not labelled",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes",
+ "parse_ok_flat": true,
+ "flat_device_count": 14,
+ "flat_kinds": {
+  "cap": 1,
+  "isrc": 1,
+  "nmos": 8,
+  "pmos": 4
+ },
+ "flat_ports": [
+  "net17",
+  "net15",
+  "vout",
+  "vdd"
+ ],
+ "flat_port_roles": {
+  "net17": "signal",
+  "net15": "signal",
+  "vout": "signal",
+  "vdd": "supply"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "c_2019_10_01_5t_OTA",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "net17",
+   "net15",
+   "vout",
+   "vdd"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 14
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "cdb_lfa_five_transistor_ota_stacked_single_ended"
+ ],
+ "split": "test"
+}

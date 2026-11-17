@@ -1,0 +1,169 @@
+{
+ "circuit": "amsb_easy_20",
+ "image": "reference.png",
+ "image_px": [
+  412,
+  340
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    150,
+    117
+   ],
+   "bbox": [
+    128,
+    90,
+    173,
+    140
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "M2",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    150,
+    246
+   ],
+   "bbox": [
+    128,
+    220,
+    173,
+    272
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "R_L",
+   "netlist_name": "RL",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    259,
+    252
+   ],
+   "bbox": [
+    247,
+    227,
+    271,
+    277
+   ],
+   "gate_side": null,
+   "source_toward": null
+  }
+ ],
+ "abstract_symbols": [],
+ "ports": [
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    171,
+    28
+   ],
+   "drawn_as": "text_label"
+  },
+  {
+   "net": "VIN",
+   "side": "left",
+   "anchor": [
+    82,
+    117
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VB",
+   "side": "left",
+   "anchor": [
+    83,
+    247
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VOUT",
+   "side": "right",
+   "anchor": [
+    325,
+    182
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    171,
+    305
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "summary": "top"
+  },
+  {
+   "net": "VSS",
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD",
+   "style": "wire",
+   "note": "T supply bar (171,28) labelled V_DD above the M1 drain"
+  },
+  {
+   "net": "VSS",
+   "style": "split_wire_and_labels",
+   "note": "two ground symbols, under M2 (171,305) and under R_L (259,305)"
+  },
+  {
+   "net": "VOUT",
+   "style": "wire",
+   "note": "node (171,182) between M1 source and M2 drain, wire right through the R_L top to the V_out pin"
+  }
+ ],
+ "symmetry": [],
+ "groups": [
+  {
+   "name": "source follower M1 with current-source bias M2 and load R_L",
+   "devices": [
+    "M1",
+    "M2",
+    "RL"
+   ]
+  }
+ ],
+ "signal_flow": "V_in enters at the left into the follower M1 (top); the output node between M1 and M2 leaves to the right as V_out; V_b biases the current source M2 (bottom, left pin); R_L hangs from V_out to ground on the right.",
+ "topology_differences": "No mismatch. MOS bulks (VSS, so M1's body is not tied to its source) are not drawn.",
+ "confidence_notes": "Names match the drawing (AMSbench re-labelled): M1, M2, R_L = M1, M2, RL.",
+ "rows": [
+  [
+   "M2",
+   "RL"
+  ]
+ ],
+ "columns": [
+  [
+   "M1",
+   "M2"
+  ]
+ ]
+}

@@ -1,0 +1,202 @@
+{
+ "circuit": "ag_578",
+ "image": "reference.png",
+ "image_px": [
+  640,
+  504
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    201,
+    357
+   ],
+   "bbox": [
+    188,
+    320,
+    260,
+    395
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "L1",
+   "netlist_name": "L0",
+   "netlist_kind": "ind",
+   "glyph": "inductor",
+   "absorbed_into": null,
+   "center": [
+    258,
+    155
+   ],
+   "bbox": [
+    232,
+    95,
+    284,
+    212
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "C1",
+   "netlist_name": "C0",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    385,
+    256
+   ],
+   "bbox": [
+    370,
+    230,
+    400,
+    282
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "R_L",
+   "netlist_name": "R0",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    493,
+    361
+   ],
+   "bbox": [
+    475,
+    333,
+    515,
+    388
+   ],
+   "gate_side": null,
+   "source_toward": null
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "VIN1",
+   "side": "left",
+   "anchor": [
+    119,
+    357
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    256,
+    48
+   ],
+   "drawn_as": "text_label"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    258,
+    455
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "drawn_as": "bar_symbol_with_text",
+   "positions": [
+    [
+     256,
+     48
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "VSS",
+   "drawn_as": "ground_symbols",
+   "positions": [
+    [
+     258,
+     455
+    ],
+    [
+     493,
+     455
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD",
+   "style": "wire_and_label",
+   "note": "Supply bar y~48 (x 222-290) on the L1 lead x~258, text 'V_DD' to its right at ~(362,55)."
+  },
+  {
+   "net": "VSS",
+   "style": "split_wire_and_labels",
+   "note": "Two separate ground symbols (no text): under the M1 source lead (258,~455) and under R_L (493,~455)."
+  },
+  {
+   "net": "VIN1",
+   "style": "wire_and_label",
+   "note": "Open-circle terminal at (119,357), text 'V_in' to its left, stub right to the M1 gate plate."
+  },
+  {
+   "net": "net4",
+   "style": "wire_and_label",
+   "note": "Node X: dot (258,255) joining the L1 bottom, the M1 drain and the wire y~255 to the C1 left plate; text 'X' at ~(222,258)."
+  },
+  {
+   "net": "net6",
+   "style": "wire",
+   "note": "C1 right plate along y~255 to x~493, then down to the top of R_L. Unlabeled."
+  }
+ ],
+ "symmetry": [],
+ "rows": [
+  [
+   "M0",
+   "R0"
+  ]
+ ],
+ "columns": [
+  [
+   "L0",
+   "M0"
+  ]
+ ],
+ "groups": [],
+ "signal_flow": {
+  "inputs_side": "left: V_in enters the M1 gate from the left",
+  "outputs_side": "right: node X is AC-coupled through C1 to the load R_L on the right",
+  "direction": "left-to-right (input -> M1 drain X -> C1 -> R_L); V_DD at top, ground at bottom",
+  "notes": "Razavi-style inductively loaded CS stage driving a capacitively coupled load; three columns: input, L1/M1 stack, R_L."
+ },
+ "topology_differences": [
+  "Book labels: M1 = M0, L1 = L0, C1 = C0, R_L = R0; X = net4, V_in = VIN1.",
+  "M1 bulk not drawn (3-terminal symbol); netlist bulk VSS = source.",
+  "No connectivity mismatch."
+ ],
+ "confidence_notes": [
+  "Mapping is unambiguous (one device per kind).",
+  "Centres measured from dark-pixel runs (+/-2 px); M1 centre = midpoint between gate plate (x~192) and channel (x~210)."
+ ]
+}

@@ -1,0 +1,215 @@
+{
+ "circuit": "ag_389",
+ "netlist_cell": "ag_389",
+ "image": "reference.png",
+ "image_px": [
+  628,
+  564
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "CH",
+   "netlist_name": "C0",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    419,
+    181
+   ],
+   "bbox": [
+    405,
+    172,
+    433,
+    190
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    288,
+    215
+   ],
+   "bbox": [
+    262,
+    195,
+    314,
+    242
+   ],
+   "gate_side": "top",
+   "source_toward": "right",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "M2",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    288,
+    345
+   ],
+   "bbox": [
+    262,
+    327,
+    314,
+    374
+   ],
+   "gate_side": "top",
+   "source_toward": "right",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "CH",
+   "netlist_name": "C1",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    419,
+    440
+   ],
+   "bbox": [
+    405,
+    431,
+    433,
+    449
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": "right"
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "VIN1",
+   "side": "left",
+   "anchor": [
+    157,
+    239
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VOUT1",
+   "side": "right",
+   "anchor": [
+    507,
+    239
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VIN2",
+   "side": "left",
+   "anchor": [
+    157,
+    372
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VOUT2",
+   "side": "right",
+   "anchor": [
+    507,
+    372
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VCLK1",
+   "side": "top",
+   "anchor": [
+    288,
+    152
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    419,
+    495
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VSS",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     419,
+     112
+    ],
+    [
+     419,
+     495
+    ]
+   ],
+   "summary": "mixed"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VSS",
+   "style": "wire",
+   "note": "two ground symbols: an inverted one on top of the upper CH (y~112) and a normal one under the lower CH (y~495); MOS bulks not drawn"
+  },
+  {
+   "net": "VCLK1",
+   "style": "wire_and_label",
+   "note": "dot terminal at the top (288,152) labelled by the 'CK' falling-edge waveform; one vertical gate line through M1 to M2"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "horizontal",
+   "coord": 310,
+   "pairs": [
+    [
+     "C0",
+     "C1"
+    ]
+   ],
+   "note": "upper CH hangs above Vout1 to an inverted ground, lower CH below Vout2 to ground; the two switches are stacked with the same orientation (gates up)"
+  }
+ ],
+ "groups": [
+  {
+   "name": "channel 1 (M1 + CH)",
+   "devices": [
+    "M1",
+    "C0"
+   ]
+  },
+  {
+   "name": "channel 2 (M2 + CH)",
+   "devices": [
+    "M2",
+    "C1"
+   ]
+  }
+ ],
+ "signal_flow": "Two sample-and-hold channels stacked vertically: inputs Vin1/Vin2 from the left, NMOS switches with horizontal channels and gates up (shared CK line from a top terminal), outputs Vout1/Vout2 to the right with the hold capacitors (upper one above its output, lower one below).",
+ "topology_differences": [
+  "No connectivity mismatch. Charge-injection arrows dq1/dq2 and the CK waveform are annotations, not elements; MOS bulks (VSS) are not drawn."
+ ],
+ "confidence_notes": [
+  "Names match the drawing for M1/M2; CH (upper) = C0 (VOUT1), CH (lower) = C1 (VOUT2); CK = VCLK1. Source side: netlist sources are VOUT1/VOUT2 (right), drains VIN1/VIN2 (left)."
+ ]
+}

@@ -1,0 +1,155 @@
+{
+ "pair_id": "ag_1055",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1055/1055.cir",
+   "sha256": "a49a92e1795831f0acb31bcc55adcd4b4e2b00888b6b6f0dd4ff87c485e9e372"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1055/Port1055.txt",
+   "sha256": "32f757e872b88816f5434eaddaacf0965ec7dff01b3adbbfb80e2dea841bac2a"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1055/Book1055.png",
+   "sha256": "6d62fbd55126780fd4a652fd87bf8944ec2b573813c8c85402d46fa2164c3187"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1055/Cadence1055.png",
+   "sha256": "09c2ba72f09f2b524aca4f22fad74963a993f44ed0551c228d198301327c16ff"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "cd5cab62f01c004164498b9a16726e38af559d3c5eb52fca80400fcc60c1cce2",
+  "top_cell": "ag_1055",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VOUT1",
+   "VOUT2",
+   "VCLK1",
+   "VCLK2"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "b61bf5536f8b77d34cc014863bcc7d588f3f9acec26ea809099adf446ecef266",
+   "width": 688,
+   "height": 962,
+   "scale": 1.0,
+   "bytes": 108102,
+   "source_size": [
+    688,
+    962
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "beaf4ceb71a101058258927e5a0ffb70ece51851fd844b4d7ebf3fee59d3873a",
+   "width": 1723,
+   "height": 1684,
+   "scale": 1.0,
+   "bytes": 45605,
+   "source_size": [
+    1723,
+    1684
+   ]
+  }
+ },
+ "n_devices_flat": 15,
+ "n_devices_flat_by_kind": {
+  "cap": 1,
+  "mos": 14
+ },
+ "n_transistors_passives_flat": 15,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_1055 with the ports of Port1055.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "8c0a5c7044e72516ff8364417b1e6201",
+ "category": "comparator",
+ "family_id": "fam00027",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "H. S. Bindra, C. E. Lokin, A. -J. Annema and B. Nauta, \"A 30fJ/comparison dynamic bias comparator,\" ESSCIRC 2017 - 43rd IEEE European Solid State Circuits Conference, Leuven, Belgium, 2017, pp. 71-74, doi: 10.1109/ESSCIRC.2017.8094528.\nkeywords: {Latches;Energy consumption;Delays;Signal to noise ratio;Transistors;Noise measurement;Voltage measurement;Dynamic bias;charge steering;StrongARM latch;double-tail latch-type comparator;Noise;SAR;Offset},",
+ "subset": "test4",
+ "parse_ok_flat": true,
+ "flat_device_count": 15,
+ "flat_kinds": {
+  "cap": 1,
+  "nmos": 8,
+  "pmos": 6
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VIN1",
+  "VIN2",
+  "VOUT1",
+  "VOUT2",
+  "VCLK1",
+  "VCLK2"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VIN1": "signal",
+  "VIN2": "signal",
+  "VOUT1": "signal",
+  "VOUT2": "signal",
+  "VCLK1": "signal",
+  "VCLK2": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1055",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VOUT1",
+   "VOUT2",
+   "VCLK1",
+   "VCLK2"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 15
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true
+}

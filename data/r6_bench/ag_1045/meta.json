@@ -1,0 +1,164 @@
+{
+ "pair_id": "ag_1045",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1045/1045.cir",
+   "sha256": "4e69f62a7a1f5ef98f2c0473a7e2fb87465218465ead43a89fd06c0d2176fa0a"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1045/Port1045.txt",
+   "sha256": "5d4caf7ba45e1989dd359032dbbfca1b1bed42b9241a47e4287477b096b97b07"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1045/Book1045.png",
+   "sha256": "8af0ca57424922bccf4f012789d80ed6caa2c71a4f51aae31f4f281e8070b358"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1045/Cadence1045.png",
+   "sha256": "d524bd4d2e1a410c3e185d38ab0e95e534ff741282035d76148f88fe0211ee4b"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "c5a4c94b9308bb7e26b4f143962a2810785f75041cbff38afe883c62d5c55865",
+  "top_cell": "ag_1045",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "IB1",
+   "VCLK1",
+   "VCLK2",
+   "LOGICQ1",
+   "LOGICQ2"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "b44902cd7d1fc89a44f2feaace5cfc3e881609d2b87ba9bb949f660ebdc0da2f",
+   "width": 994,
+   "height": 572,
+   "scale": 1.0,
+   "bytes": 79359,
+   "source_size": [
+    994,
+    572
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "278d2bd8e50cbd187505863d205dd2f4b48b73669f5d6d92f848fb204a2a4966",
+   "width": 3407,
+   "height": 1377,
+   "scale": 1.0,
+   "bytes": 72599,
+   "source_size": [
+    3407,
+    1377
+   ]
+  }
+ },
+ "n_devices_flat": 21,
+ "n_devices_flat_by_kind": {
+  "mos": 21
+ },
+ "n_transistors_passives_flat": 21,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_1045 with the ports of Port1045.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "e715e53ab2e11e4c6382e93c410b96a5",
+ "category": "comparator",
+ "family_id": "fam00017",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: book labels differ (M13=M0, M3=M1, M1=M8, M2=M9, M10=M2, M6=M3, M7=M4, M11=M5, M8=M10, M9=M11, M12=M16, M4=M17, M5=M18); the latch devices are unnamed in the figure and were mapped by connectivity; nodes a=net51, b=net26, c=net21, d=net33, Q=LOGICQ1, Q-bar=LOGICQ2",
+ "drawing_mismatches": [
+  "the figure's IB current sink is the port IB1 on the M13 diode node",
+  "the S-R latch is drawn at transistor level without device names"
+ ],
+ "reference_shows_same_circuit": "yes",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "G. M. Yin, F. O. Eynde and W. Sansen, \"A high-speed CMOS comparator with 8-b resolution,\" in IEEE Journal of Solid-State Circuits, vol. 27, no. 2, pp. 208-211, Feb. 1992, doi: 10.1109/4.127344. keywords: {Flip-flops;Latches;Circuits;Switches;Voltage;Energy consumption;Clocks;Power supplies;CMOS technology;Dynamic range},",
+ "subset": "test2",
+ "parse_ok_flat": true,
+ "flat_device_count": 21,
+ "flat_kinds": {
+  "nmos": 9,
+  "pmos": 12
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VIN1",
+  "VIN2",
+  "IB1",
+  "VCLK1",
+  "VCLK2",
+  "LOGICQ1",
+  "LOGICQ2"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VIN1": "signal",
+  "VIN2": "signal",
+  "IB1": "signal",
+  "VCLK1": "signal",
+  "VCLK2": "signal",
+  "LOGICQ1": "signal",
+  "LOGICQ2": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1045",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "IB1",
+   "VCLK1",
+   "VCLK2",
+   "LOGICQ1",
+   "LOGICQ2"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 21
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_1045"
+ ],
+ "split": "test2"
+}

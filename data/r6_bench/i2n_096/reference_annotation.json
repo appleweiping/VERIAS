@@ -1,0 +1,143 @@
+{
+ "circuit": "i2n_096",
+ "image": "reference.png",
+ "image_px": [
+  361,
+  283
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "X1",
+   "netlist_kind": "subckt",
+   "glyph": "opamp_symbol",
+   "absorbed_into": "OPAMP_X1",
+   "center": [
+    196,
+    58
+   ],
+   "bbox": [
+    160,
+    8,
+    232,
+    108
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "R2",
+   "netlist_name": "R2",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    188,
+    130
+   ],
+   "bbox": [
+    158,
+    115,
+    218,
+    145
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "R1/2",
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    133,
+    190
+   ],
+   "bbox": [
+    118,
+    160,
+    148,
+    220
+   ],
+   "gate_side": null,
+   "source_toward": null
+  }
+ ],
+ "abstract_symbols": [
+  {
+   "id": "OPAMP_X1",
+   "kind": "opamp",
+   "netlist_devices": [
+    "X1"
+   ],
+   "center": [
+    196,
+    58
+   ]
+  }
+ ],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "IN",
+   "side": "left",
+   "anchor": [
+    70,
+    38
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "OUT",
+   "side": "right",
+   "anchor": [
+    300,
+    59
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "0",
+   "side": "bottom",
+   "anchor": [
+    133,
+    262
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "0",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     133,
+     262
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "net5",
+   "style": "wire",
+   "note": "op-amp '-' input wire down to the R1/2-R2 junction (133,130)"
+  },
+  {
+   "net": "OUT",
+   "style": "wire",
+   "note": "op-amp output node (245,58) to the voD terminal, with R2 feedback loop below"
+  }
+ ],
+ "symmetry": [],
+ "rows": [],
+ "columns": [],
+ "groups": [],
+ "signal_flow": "Non-inverting amplifier: input viD enters on the left into the op-amp '+' input, output voD leaves on the right; the R2 feedback and R1/2 divider to ground hang below the op-amp.",
+ "topology_differences": "The drawing labels the resistor R1/2 (half-circuit of a differential amplifier) and the nets viD/voD; the netlist names them R1, IN and OUT. The op-amp is an OPAMP_SE black-box instance X1 drawn as a triangle (supply pins not drawn).",
+ "confidence_notes": "Unambiguous: X1 = op-amp triangle (pins net5='-', IN='+', OUT), R2 = feedback resistor (net5-OUT), R1 = R1/2 to ground."
+}

@@ -1,0 +1,124 @@
+{
+ "pair_id": "i2n_029",
+ "dataset": "image2net",
+ "license": "Apache-2.0 (Image2Net / ci2n_datasets validation set)",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/image2net/converted_spice/029.sp",
+   "sha256": "c84ce049a1c91123a75661173fa856e1973f3acfcc110c6f7b0526d1ff80ccde"
+  },
+  {
+   "role": "original_golden_json",
+   "path": "/home/user/ext_data/image2net/validation/golden/029.json",
+   "sha256": "329de006b9cf1d61c1b350d5bad509d12277e6af860c99184fac146f6fcd728e"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/image2net/validation/images/029.png",
+   "sha256": "5d7879d67d7582fcf2cc9431cdca85adf9cfe53ff567aba8f192bb252aa0068a"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "b59cd0baebdcb131a876875e40a3ba4bf86779d7a76d11225020c3b77affab9b",
+  "top_cell": "i2n_029",
+  "ports": [
+   "vdd!",
+   "Vref"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "c1051eb762f73543c557c5cc7e90273c75dbb45700a2764640736be16a81ca1e",
+   "width": 943,
+   "height": 709,
+   "scale": 1.0,
+   "bytes": 190649,
+   "source_size": [
+    943,
+    709
+   ]
+  }
+ },
+ "n_devices_flat": 29,
+ "n_devices_flat_by_kind": {
+  "bjt": 4,
+  "mos": 23,
+  "res": 2
+ },
+ "n_transistors_passives_flat": 29,
+ "complexity": "complex",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt i2n_029; ports = the labelled (non-auto, non-ground) nets in order of appearance; ground stays node 0",
+  "source is the SPICE converted from the Image2Net golden JSON by ext_data/_scripts/build_candidates.py (auto device names; MOS body = source when the golden has none)",
+  "dropped 3 comment line(s) (generator headers and commented-out lines)"
+ ],
+ "topo_hash": "44c4f3d8b6b9966b2ccf1bde7a2048ad",
+ "category": "power_management",
+ "family_id": "fam01011",
+ "drawing_abstractions": [
+  "bracketed start-up / bias / bandgap core sections (annotation)"
+ ],
+ "names_match_drawing": "partial",
+ "names_match_note": "partial: device names are auto-generated (M1.., R1..); labelled nets keep the figure's names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: ok)",
+ "candidates_review": {
+  "verdict": "ok",
+  "note": ""
+ },
+ "candidates_tier": "B",
+ "source_ref": "ci2n_datasets/validation",
+ "subset": "recommended",
+ "parse_ok_flat": true,
+ "flat_device_count": 29,
+ "flat_kinds": {
+  "nmos": 10,
+  "pmos": 13,
+  "pnp": 4,
+  "res": 2
+ },
+ "flat_ports": [
+  "vdd!",
+  "Vref"
+ ],
+ "flat_port_roles": {
+  "vdd!": "supply",
+  "Vref": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "i2n_029",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "vdd!",
+   "Vref"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 29
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "i2n_029"
+ ],
+ "split": "test"
+}

@@ -1,0 +1,638 @@
+{
+ "circuit": "ag_1091",
+ "image": "reference.png",
+ "image_px": [
+  1030,
+  806
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "M0",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    337.75,
+    120
+   ],
+   "bbox": [
+    298,
+    85,
+    350,
+    155
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "note": "left PMOS load: source arrow from the Vdd rail y~62, gate on the shared gate line y~119 (IB1), drain column x~300 = VOUT1"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M1",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    634,
+    120
+   ],
+   "bbox": [
+    622,
+    85,
+    674,
+    155
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "note": "right PMOS load: gate IB1, drain column x~672 = VOUT2"
+  },
+  {
+   "drawn_name": "R_o1",
+   "netlist_name": "R0",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    360,
+    184.5
+   ],
+   "bbox": [
+    329,
+    168,
+    391,
+    201
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "horizontal box resistor: left end to the VOUT1 column x~300, right end up x~418 to the gate line (IB1)"
+  },
+  {
+   "drawn_name": "R_o2",
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    612.5,
+    184.5
+   ],
+   "bbox": [
+    581,
+    168,
+    644,
+    201
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "right end to the VOUT2 column x~672, left end up x~555 to the gate line"
+  },
+  {
+   "drawn_name": "C_o1",
+   "netlist_name": "C0",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    179,
+    242
+   ],
+   "bbox": [
+    155,
+    232,
+    203,
+    252
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "VOUT1 (wire y~205) to the black ground bar (178,292)"
+  },
+  {
+   "drawn_name": "C_o2",
+   "netlist_name": "C1",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    793,
+    242
+   ],
+   "bbox": [
+    769,
+    232,
+    817,
+    252
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "VOUT2 to the black ground bar (792,292)"
+  },
+  {
+   "drawn_name": "M1a",
+   "netlist_name": "M2",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    193.25,
+    364.5
+   ],
+   "bbox": [
+    183,
+    330,
+    232,
+    400
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "note": "gate RF+ (VRF1) from the left edge, drain x~230 up to the upper crossing wire y~270 (VOUT1), source down x~230 to y~510 (net10)"
+  },
+  {
+   "drawn_name": "M1b",
+   "netlist_name": "M3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    337.75,
+    364.5
+   ],
+   "bbox": [
+    298,
+    330,
+    350,
+    400
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "note": "gate RF- (VRF2), drain x~300 up to the lower crossing wire y~307 (VOUT2), source to net10"
+  },
+  {
+   "drawn_name": "M2a",
+   "netlist_name": "M4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    634,
+    364.5
+   ],
+   "bbox": [
+    622,
+    330,
+    674,
+    400
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "note": "gate RF- (VRF2), drain x~672 up to the lower crossing wire (VOUT1), source to net24"
+  },
+  {
+   "drawn_name": "M2b",
+   "netlist_name": "M5",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    778.5,
+    364.5
+   ],
+   "bbox": [
+    740,
+    330,
+    790,
+    400
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "note": "gate RF+ (VRF1) to the right edge, drain x~742 up to the upper wire (VOUT2), source to net24"
+  },
+  {
+   "drawn_name": "M4",
+   "netlist_name": "M6",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    417.25,
+    509
+   ],
+   "bbox": [
+    380,
+    475,
+    428,
+    543
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "note": "left LO inverter PMOS: source from the 'Vdd,sw' bar y~450, gate LO+ (VLO1), drain net10"
+  },
+  {
+   "drawn_name": "M3",
+   "netlist_name": "M8",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    417.25,
+    595.5
+   ],
+   "bbox": [
+    380,
+    561,
+    428,
+    630
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "note": "left LO inverter NMOS: gate LO+, drain net10, source to the Vss wire y~652"
+  },
+  {
+   "drawn_name": "M6",
+   "netlist_name": "M7",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    554.5,
+    509
+   ],
+   "bbox": [
+    544,
+    475,
+    592,
+    543
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "note": "right LO inverter PMOS: gate LO- (VLO2), drain net24"
+  },
+  {
+   "drawn_name": "M5",
+   "netlist_name": "M9",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    554.5,
+    595.5
+   ],
+   "bbox": [
+    544,
+    561,
+    592,
+    630
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "note": "right LO inverter NMOS: gate LO-, drain net24"
+  }
+ ],
+ "abstract_symbols": [],
+ "ports": [
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    210,
+    65
+   ],
+   "drawn_as": "text_label",
+   "note": "text 'Vdd' at the left end of the top rail y~62 (x 245-672)"
+  },
+  {
+   "net": "VDD",
+   "side": "interior",
+   "anchor": [
+    490,
+    412
+   ],
+   "drawn_as": "text_label",
+   "note": "text 'Vdd,sw' above a stub (482,420-450) into the inverter supply bar; the netlist ties it to VDD"
+  },
+  {
+   "net": "VOUT1",
+   "side": "left",
+   "anchor": [
+    215,
+    170
+   ],
+   "drawn_as": "pin_stub",
+   "note": "upward stub x~215 (y 170-205) from the C_o1/VOUT1 wire, text 'V_o1' above (215,152)"
+  },
+  {
+   "net": "VOUT2",
+   "side": "right",
+   "anchor": [
+    757,
+    170
+   ],
+   "drawn_as": "pin_stub",
+   "note": "upward stub x~757, text 'V_o2' above"
+  },
+  {
+   "net": "VRF1",
+   "side": "left",
+   "anchor": [
+    150,
+    364
+   ],
+   "drawn_as": "pin_stub",
+   "note": "gate stub with text 'RF+' at the left edge (M1a)"
+  },
+  {
+   "net": "VRF1",
+   "side": "right",
+   "anchor": [
+    822,
+    364
+   ],
+   "drawn_as": "pin_stub",
+   "note": "gate stub with text 'RF+' at the right edge (M2b)"
+  },
+  {
+   "net": "VRF2",
+   "side": "interior",
+   "anchor": [
+    382,
+    364
+   ],
+   "drawn_as": "text_label",
+   "note": "gate stub of M1b with text 'RF-'"
+  },
+  {
+   "net": "VRF2",
+   "side": "interior",
+   "anchor": [
+    587,
+    364
+   ],
+   "drawn_as": "text_label",
+   "note": "gate stub of M2a with text 'RF-'"
+  },
+  {
+   "net": "VLO1",
+   "side": "bottom",
+   "anchor": [
+    457,
+    635
+   ],
+   "drawn_as": "text_label",
+   "note": "gate wire x~452 of the left inverter ending above the text 'LO+'"
+  },
+  {
+   "net": "VLO2",
+   "side": "bottom",
+   "anchor": [
+    527,
+    635
+   ],
+   "drawn_as": "text_label",
+   "note": "gate wire x~519 of the right inverter ending above the text 'LO-'"
+  },
+  {
+   "net": "IB1",
+   "side": "interior",
+   "anchor": [
+    482,
+    150
+   ],
+   "drawn_as": "none",
+   "note": "the PMOS gate line y~119; drop x~482 into the ideal current source I_b (circle (482,176), caption 'I_b')"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    482,
+    687
+   ],
+   "drawn_as": "text_label",
+   "note": "black ground bar with text 'Vss' under the inverters; C_o1/C_o2 use the same black bar without text"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "drawn_as": "wire_with_label",
+   "positions": [
+    [
+     458,
+     62
+    ],
+    [
+     482,
+     450
+    ]
+   ],
+   "summary": "top",
+   "note": "main rail on top; the inverter supply 'Vdd,sw' is a separate short bar mid-figure"
+  },
+  {
+   "net": "VSS",
+   "drawn_as": "ground_bar",
+   "positions": [
+    [
+     482,
+     687
+    ],
+    [
+     178,
+     292
+    ],
+    [
+     792,
+     292
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD",
+   "style": "split_wire_and_labels",
+   "note": "top rail y~62 labelled 'Vdd' (M0/M1 sources) and a separate bar y~450 labelled 'Vdd,sw' (M6/M7 sources); one netlist net, two drawn names"
+  },
+  {
+   "net": "VSS",
+   "style": "split_wire_and_labels",
+   "note": "three disconnected pieces joined only by ground bars: inverter source wire y~652 with a black ground bar and text 'Vss'; C_o1 and C_o2 each end in their own black ground bar"
+  },
+  {
+   "net": "IB1",
+   "style": "wire",
+   "note": "PMOS gate line y~119 (x 345-627) with the I_b source dropping from x~482 and the R_o1/R_o2 straps (x~418, x~555)"
+  },
+  {
+   "net": "VOUT1",
+   "style": "wire_and_label",
+   "note": "left drain column x~300 (M0 drain, R_o1, wire y~205 to C_o1 and the V_o1 stub), upper crossing wire y~270 to the M1a drain and, through the X at x~485, the lower wire y~307 to the M2a drain"
+  },
+  {
+   "net": "VOUT2",
+   "style": "wire_and_label",
+   "note": "right drain column x~672 (M1 drain, R_o2, wire to C_o2 and the V_o2 stub), upper wire y~270 to the M2b drain and through the X to the M1b drain"
+  },
+  {
+   "net": "VRF1",
+   "style": "split_wire_and_labels",
+   "note": "two separate gate stubs labelled 'RF+' at the far left (M1a) and far right (M2b)"
+  },
+  {
+   "net": "VRF2",
+   "style": "split_wire_and_labels",
+   "note": "two separate gate stubs labelled 'RF-' at the inner gates of M1b and M2a"
+  },
+  {
+   "net": "VLO1",
+   "style": "wire_and_label",
+   "note": "gate wire x~452 joining the M4/M3 gate plates, text 'LO+' at its end"
+  },
+  {
+   "net": "VLO2",
+   "style": "wire_and_label",
+   "note": "gate wire x~519 joining the M6/M5 gate plates, text 'LO-'"
+  },
+  {
+   "net": "net10",
+   "style": "wire",
+   "note": "M1a/M1b sources joined at y~510, drop x~265 and wire y~551 to the left inverter output (M4/M3 drains)"
+  },
+  {
+   "net": "net24",
+   "style": "wire",
+   "note": "M2a/M2b sources joined at y~510, drop x~707 and wire y~551 to the right inverter output (M6/M5 drains)"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 485.9,
+   "pairs": [
+    [
+     "M0",
+     "M1"
+    ],
+    [
+     "R0",
+     "R1"
+    ],
+    [
+     "C0",
+     "C1"
+    ],
+    [
+     "M2",
+     "M5"
+    ],
+    [
+     "M3",
+     "M4"
+    ],
+    [
+     "M6",
+     "M7"
+    ],
+    [
+     "M8",
+     "M9"
+    ]
+   ]
+  }
+ ],
+ "rows": [
+  [
+   "M0",
+   "M1"
+  ],
+  [
+   "R0",
+   "R1"
+  ],
+  [
+   "C0",
+   "C1"
+  ],
+  [
+   "M2",
+   "M3",
+   "M4",
+   "M5"
+  ],
+  [
+   "M6",
+   "M7"
+  ],
+  [
+   "M8",
+   "M9"
+  ]
+ ],
+ "external_elements": [
+  {
+   "kind": "ideal_current_source",
+   "net": "IB1",
+   "center": [
+    482,
+    176
+   ],
+   "note": "circle with a bar (I_b) from the PMOS gate line to a black ground bar; IB1 is a netlist port"
+  }
+ ],
+ "groups": [
+  {
+   "name": "PMOS loads with common-mode feedback resistors",
+   "function": "M0/M1 current-source loads biased from I_b through R_o1/R_o2, with output caps C_o1/C_o2",
+   "devices": [
+    "M0",
+    "M1",
+    "R0",
+    "R1",
+    "C0",
+    "C1"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "RF transconductors",
+   "function": "two cross-coupled NMOS pairs (M1a/M1b, M2a/M2b) whose drains cross at the X",
+   "devices": [
+    "M2",
+    "M3",
+    "M4",
+    "M5"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "LO switching inverters",
+   "function": "two CMOS inverters (LO+ and LO-) switching the transconductor sources between Vdd,sw and Vss",
+   "devices": [
+    "M6",
+    "M8",
+    "M7",
+    "M9"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "left and right (RF+ at both outer edges, RF- at the inner gates); LO+/LO- at the bottom centre",
+  "outputs_side": "top-left and top-right: V_o1 and V_o2 stubs above the output wires toward C_o1/C_o2",
+  "direction": "bottom-to-top: LO inverters at the bottom switch the transconductor sources; transconductor drains rise through an X crossing to the PMOS load columns; Vdd on top, Vss at the bottom",
+  "notes": "Mirror-symmetric about x~486; the four transconductors form one row, the inverters a 2x2 block in the centre bottom."
+ },
+ "topology_differences": [
+  "The inverter PMOS supply is labelled 'Vdd,sw' in the figure but tied to VDD in the netlist (M6/M7 sources); a supply merge, not a wiring change.",
+  "The ideal current source I_b is drawn; IB1 is a netlist port (external element).",
+  "MOS bulks are not drawn; netlist PMOS bulk VDD, NMOS bulk VSS.",
+  "Ports renamed: RF+ = VRF1, RF- = VRF2, LO+ = VLO1, LO- = VLO2, V_o1 = VOUT1, V_o2 = VOUT2."
+ ],
+ "confidence_notes": [
+  "PMOS loads, resistors and caps have no transistor names in the figure (M0/M1 drawn_name null); mapping by topology and reference_alt: the left PMOS drain = VOUT1 = V_o1.",
+  "Mapping of the transconductors: net10 pair = M1a (VOUT1, RF+) -> M2 and M1b (VOUT2, RF-) -> M3; net24 pair = M2a (VOUT1, RF-) -> M4 and M2b (VOUT2, RF+) -> M5. The crossing wires were checked pixel-wise: the drain columns x~300 and x~672 end at y~272 and the lower wire starts at y~305 (no connection between them).",
+  "Inverter mapping: fig M4/M3 (LO+) -> M6/M8 on net10; fig M6/M5 (LO-) -> M7/M9 on net24.",
+  "Centres from bar pixels (+/-1 px)."
+ ]
+}

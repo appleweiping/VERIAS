@@ -1,0 +1,164 @@
+{
+ "pair_id": "ag_986",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/986/986.cir",
+   "sha256": "b60b6722eaab2b03e93854b6ddc64d4876f1eaae43d5bd4b95dfdd3a198a8d97"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/986/Port986.txt",
+   "sha256": "40f3a7ba8c42b8c4c5b9656bd0e1f34b9919d83472ce6379155b49eae3e22903"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/986/Book986.png",
+   "sha256": "d7b70945610aa50eee64d99e15e0262c53c9410c41495f2462575aa86a198518"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/986/Cadence986.png",
+   "sha256": "e658e4d298148eff7058edcb307933ea263e6ce8afd766b32b51696260875ac3"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "0496246b6611fd72fae11a6d64481e46d63f6240ca3a3387101b667575264aae",
+  "top_cell": "ag_986",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VOUT1",
+   "VB1",
+   "VB2",
+   "VB3",
+   "VB4"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "14d24f065dbed068935a4ed36e4a9fe46b5b17e424596a4b633fa92b800b418c",
+   "width": 1498,
+   "height": 944,
+   "scale": 1.0,
+   "bytes": 94357,
+   "source_size": [
+    1498,
+    944
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "1238bb52f9a23813ea5327f4a97407f735967738a2400f9443d3e8918998adaa",
+   "width": 2805,
+   "height": 1721,
+   "scale": 1.0,
+   "bytes": 77455,
+   "source_size": [
+    2805,
+    1721
+   ]
+  }
+ },
+ "n_devices_flat": 35,
+ "n_devices_flat_by_kind": {
+  "mos": 35
+ },
+ "n_transistors_passives_flat": 35,
+ "complexity": "complex",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_986 with the ports of Port986.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "4174c1350dbf5c501c5adcf969c080c9",
+ "category": "amplifier",
+ "family_id": "fam00582",
+ "drawing_abstractions": [],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the book restarts numbering per block; mapped by topology and cross-checked with the Cadence redraw; VPB1=VB1, VPB2=VB2, VNB2=VB3, VNB1=VB4, vIN +/- = VIN1/VIN2, vOUT=VOUT1",
+ "drawing_mismatches": [
+  "bias and input names differ from the netlist",
+  "MOS bulks not drawn",
+  "the lower amplifiers' input devices are drawn with an NMOS-style arrow (PMOS by the netlist and the surrounding devices)",
+  "in the right lower amplifier the book's M3/M6 roles are swapped relative to the left copy (mapped by wiring)"
+ ],
+ "reference_shows_same_circuit": "yes",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "327",
+ "subset": "test2",
+ "parse_ok_flat": true,
+ "flat_device_count": 35,
+ "flat_kinds": {
+  "nmos": 16,
+  "pmos": 19
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VIN1",
+  "VIN2",
+  "VOUT1",
+  "VB1",
+  "VB2",
+  "VB3",
+  "VB4"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VIN1": "signal",
+  "VIN2": "signal",
+  "VOUT1": "signal",
+  "VB1": "signal",
+  "VB2": "signal",
+  "VB3": "signal",
+  "VB4": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_986",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VOUT1",
+   "VB1",
+   "VB2",
+   "VB3",
+   "VB4"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 35
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_986"
+ ],
+ "split": "test2"
+}

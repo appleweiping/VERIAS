@@ -1,0 +1,156 @@
+{
+ "pair_id": "ag_1156",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1156/1156.cir",
+   "sha256": "a7bd4cdcb11fc5418bff15a9e0274fe2ff86accb71a52487feb0e212105b5d74"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1156/Port1156.txt",
+   "sha256": "5a32f12fc5cad2c523aa654581df01cfd0297086e924aea3cb2b981b82b1bfe0"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1156/Book1156.png",
+   "sha256": "813408aa2ae97453bafe91bf93c9cbb2785344645cb38ab82d4707aba49c64c2"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1156/Cadence1156.png",
+   "sha256": "e7393acf50f753f83d6a07e538307fd566361d5b49e0d2568a85b222a8d5ee96"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "5e43876bd9d5c3330377b7a23c97e686d61249465216eadc02dc7017e47a40b4",
+  "top_cell": "ag_1156",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VB1",
+   "IB1",
+   "VCONT1"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "221be24c336226e062ad5ed57cee43f2bce2f2da276752821db314fcfaecc30a",
+   "width": 890,
+   "height": 570,
+   "scale": 1.0,
+   "bytes": 111876,
+   "source_size": [
+    890,
+    570
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "bb82c2653e7025170307dfe07619d0761696a7e3fc81abc0f41a36310e45401d",
+   "width": 2724,
+   "height": 1727,
+   "scale": 1.0,
+   "bytes": 62792,
+   "source_size": [
+    2724,
+    1727
+   ]
+  }
+ },
+ "n_devices_flat": 16,
+ "n_devices_flat_by_kind": {
+  "cap": 4,
+  "ind": 4,
+  "mos": 6,
+  "res": 2
+ },
+ "n_transistors_passives_flat": 16,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_1156 with the ports of Port1156.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "b35076fcdc4b0f0a2a35ec2f12d59678",
+ "category": "oscillator",
+ "family_id": "fam00110",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: drawn M5=M0, unlabelled bias diode=M1, M3=M4, M4=M5, M1=M2, M2=M3, L1=L0, L2=L1, D1=C0, D2=C1; the bias-T and analyzer elements are unnamed (L2/C2/R0 left, L3/C3/R1 right). Left/right follows the Cadence redraw because the core is symmetric",
+ "drawing_mismatches": [
+  "the varactor diodes D1/D2 are capacitors C0/C1 in the netlist",
+  "the I_BIAS ideal current sink is the port IB1",
+  "supplies are drawn as values '3.3' (=VDD) and '2.7' (=VB1)",
+  "the bias-T and 50-ohm analyzer are drawn as external test boxes but are netlist devices"
+ ],
+ "reference_shows_same_circuit": "yes",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "P. Kinget, \"A fully integrated 2.7 V 0.35 /spl mu/m CMOS VCO for 5 GHz wireless applications,\" 1998 IEEE International Solid-State Circuits Conference. Digest of Technical Papers, ISSCC. First Edition (Cat. No.98CH36156), San Francisco, CA, USA, 1998, pp. 226-227, doi: 10.1109/ISSCC.1998.672446.\nkeywords: {Voltage-controlled oscillators;Q factor;Capacitors;CMOS technology;Inductors;Frequency estimation;Resistors;Voltage;Integrated circuit technology;Phase noise},",
+ "subset": "test2",
+ "parse_ok_flat": true,
+ "flat_device_count": 16,
+ "flat_kinds": {
+  "cap": 4,
+  "ind": 4,
+  "nmos": 2,
+  "pmos": 4,
+  "res": 2
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VB1",
+  "IB1",
+  "VCONT1"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VB1": "signal",
+  "IB1": "signal",
+  "VCONT1": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1156",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VB1",
+   "IB1",
+   "VCONT1"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 16
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_1156"
+ ],
+ "split": "test2"
+}

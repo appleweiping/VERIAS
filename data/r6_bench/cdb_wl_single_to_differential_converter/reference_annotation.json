@@ -1,0 +1,265 @@
+{
+ "circuit": "cdb_wl_single_to_differential_converter",
+ "netlist_cell": "single_to_differential_converter",
+ "image": "reference.png",
+ "image_px": [
+  388,
+  436
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "R0",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    162,
+    148
+   ],
+   "bbox": [
+    152,
+    123,
+    172,
+    172
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    267,
+    105
+   ],
+   "bbox": [
+    257,
+    82,
+    277,
+    130
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "C0",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    110,
+    228
+   ],
+   "bbox": [
+    100,
+    218,
+    118,
+    238
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    258,
+    182
+   ],
+   "bbox": [
+    243,
+    163,
+    271,
+    200
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    258,
+    266
+   ],
+   "bbox": [
+    243,
+    248,
+    271,
+    290
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "R2",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    267,
+    345
+   ],
+   "bbox": [
+    257,
+    320,
+    277,
+    370
+   ],
+   "gate_side": null,
+   "source_toward": null
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "vin",
+   "side": "left",
+   "anchor": [
+    30,
+    228
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vb",
+   "side": "top",
+   "anchor": [
+    162,
+    38
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vps",
+   "side": "top",
+   "anchor": [
+    267,
+    38
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vd",
+   "side": "right",
+   "anchor": [
+    360,
+    148
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vs",
+   "side": "right",
+   "anchor": [
+    360,
+    302
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vgnd",
+   "side": "bottom",
+   "anchor": [
+    267,
+    410
+   ],
+   "drawn_as": "pin_stub"
+  }
+ ],
+ "rails": [
+  {
+   "net": "vps",
+   "drawn_as": "pin",
+   "positions": [
+    [
+     267,
+     38
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "vgnd",
+   "drawn_as": "pin",
+   "positions": [
+    [
+     267,
+     410
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "n1",
+   "style": "wire",
+   "note": "C0/R0 node wired to both gates (x~203 riser)"
+  },
+  {
+   "net": "vd",
+   "style": "wire"
+  },
+  {
+   "net": "vs",
+   "style": "wire"
+  },
+  {
+   "net": "n2",
+   "style": "wire"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "horizontal",
+   "coord": 225,
+   "pairs": [
+    [
+     "R1",
+     "R2"
+    ]
+   ],
+   "note": "drain load R1 above and source load R2 below, outputs vd/vs at y~148/302; the two NMOS are stacked in one column (not mirrored glyphs)"
+  }
+ ],
+ "groups": [
+  {
+   "name": "stacked NMOS splitter with drain/source loads",
+   "devices": [
+    "R1",
+    "MN0",
+    "MN1",
+    "R2"
+   ]
+  },
+  {
+   "name": "input coupling and gate bias",
+   "devices": [
+    "C0",
+    "R0"
+   ]
+  }
+ ],
+ "signal_flow": "Input vin enters from the left through C0, R0 biases the gate node from the vb pin above; the gate node drives two stacked NMOS (MN0 over MN1) in one column between the vps pin (via R1) on top and the vgnd pin (via R2) at the bottom; the two outputs vd (upper) and vs (lower) leave to the right.",
+ "topology_differences": [
+  "None in connectivity. The drawing is a Cadence-style capture with pins but no visible pin or device names; MOS bulks (vgnd) are not drawn as wires."
+ ],
+ "confidence_notes": [
+  "No names in the drawing; mapping by topology: upper NMOS = MN0 (drain on the R1/vd node), lower = MN1 (source on the R2/vs node); top-left pin = vb (through R0), top-right pin = vps, bottom pin = vgnd, upper right pin = vd, lower right pin = vs. Pins are annotated pin_stub although their names are not shown."
+ ]
+}

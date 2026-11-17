@@ -1,0 +1,166 @@
+{
+ "pair_id": "cdb_rf_mixer",
+ "dataset": "align",
+ "license": "BSD-3-Clause (ALIGN-public, commit 8d3cc2e)",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "data/align_pairs/cdb_rf_mixer/mixer.sp",
+   "sha256": "69a59951a7a6b2959dc93a88277af2e7eee147ba3e2c29709ec36f8aac374626",
+   "upstream": "CircuitsDatabase/Sized_Netlists/Wireless-Radio_frequency/Mixer/mixer.sp"
+  },
+  {
+   "role": "other_netlist_not_used",
+   "path": "data/align_pairs/cdb_rf_mixer/MIXER_TB.scs",
+   "sha256": "7b9b8cb5113c2088a8da74294de447fc6d59e7a2465fd401953bc69a25e94fe8",
+   "upstream": "CircuitsDatabase/Sized_Netlists/Wireless-Radio_frequency/Mixer/MIXER_TB.scs"
+  },
+  {
+   "role": "reference_image",
+   "path": "data/align_pairs/cdb_rf_mixer/Schematic.jpg",
+   "sha256": "2e295b5fa396ccd790cc6d367ad15b9e5f66358e4b020423f0fbe7578bbd157f",
+   "upstream": "CircuitsDatabase/Sized_Netlists/Wireless-Radio_frequency/Mixer/Schematic.jpg"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "5c12dde52e33b6a6129cb749637c113eb9be01559f037e3a7dcc11a616de659f",
+  "top_cell": "Mixer",
+  "ports": [
+   "rfp",
+   "lop",
+   "lom",
+   "outp",
+   "outm",
+   "mixer_tail_iin",
+   "vdd",
+   "vss"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "c12449343d954ac209e209fce96145adea6e4c97c35da482903404aed23a7a7e",
+   "width": 522,
+   "height": 440,
+   "scale": 1.0,
+   "bytes": 52302,
+   "source_size": [
+    522,
+    440
+   ]
+  }
+ },
+ "n_devices_flat": 66,
+ "n_devices_flat_by_kind": {
+  "mos": 21,
+  "pdk_passive": 3,
+  "res": 42
+ },
+ "n_transistors_passives_flat": 66,
+ "complexity": "complex",
+ "hierarchical": true,
+ "cells": [
+  "MIXER_RFBIAS_RES",
+  "MIXER_LOSWBIAS_RES",
+  "MIXER_LOAD_RES_HBW"
+ ],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [
+  {
+   "statement": "xc15 lop oscp vss mimcap lt=32e-6 wt=16e-6",
+   "reason": "X-called PDK passive with a body/centre-tap terminal; its model is neither a defined subckt nor in the PDK registry"
+  },
+  {
+   "statement": "xc7 rfp tailp vss mimcap lt=22e-6 wt=22e-6",
+   "reason": "X-called PDK passive with a body/centre-tap terminal; its model is neither a defined subckt nor in the PDK registry"
+  },
+  {
+   "statement": "xc14 lom oscm vss mimcap lt=32e-6 wt=16e-6",
+   "reason": "X-called PDK passive with a body/centre-tap terminal; its model is neither a defined subckt nor in the PDK registry"
+  }
+ ],
+ "renames": {
+  "MIXER_RFBIAS_RES/xr3": "Rxr3",
+  "MIXER_RFBIAS_RES/xr0": "Rxr0",
+  "MIXER_RFBIAS_RES/xr1": "Rxr1",
+  "MIXER_RFBIAS_RES/xr2": "Rxr2",
+  "MIXER_LOSWBIAS_RES/xr5": "Rxr5",
+  "MIXER_LOSWBIAS_RES/xr4": "Rxr4",
+  "MIXER_LOSWBIAS_RES/xr9": "Rxr9",
+  "MIXER_LOSWBIAS_RES/xr6": "Rxr6",
+  "MIXER_LOSWBIAS_RES/xr7": "Rxr7",
+  "MIXER_LOSWBIAS_RES/xr8": "Rxr8",
+  "MIXER_LOSWBIAS_RES/xr0": "Rxr0",
+  "MIXER_LOSWBIAS_RES/xr1": "Rxr1",
+  "MIXER_LOSWBIAS_RES/xr3": "Rxr3",
+  "MIXER_LOSWBIAS_RES/xr2": "Rxr2",
+  "MIXER_LOAD_RES_HBW/xr4": "Rxr4",
+  "MIXER_LOAD_RES_HBW/xr0": "Rxr0",
+  "MIXER_LOAD_RES_HBW/xr1": "Rxr1",
+  "MIXER_LOAD_RES_HBW/xr3": "Rxr3",
+  "xm35": "Mxm35",
+  "xm34": "Mxm34",
+  "xm44<1>": "Mxm44<1>",
+  "xm44<2>": "Mxm44<2>",
+  "xm44<3>": "Mxm44<3>",
+  "xm44<4>": "Mxm44<4>",
+  "xm44<5>": "Mxm44<5>",
+  "xm44<6>": "Mxm44<6>",
+  "xm44<7>": "Mxm44<7>",
+  "xm44<8>": "Mxm44<8>",
+  "xm43": "Mxm43",
+  "xm38": "Mxm38",
+  "xm39": "Mxm39",
+  "xm7": "Mxm7",
+  "xm13": "Mxm13",
+  "xm12": "Mxm12",
+  "xm11": "Mxm11",
+  "xm29": "Mxm29",
+  "xm16": "Mxm16",
+  "xm24": "Mxm24",
+  "xm23": "Mxm23",
+  "xr1<1>": "Rxr1<1>",
+  "xr1<2>": "Rxr1<2>",
+  "xr1<3>": "Rxr1<3>",
+  "xr1<4>": "Rxr1<4>",
+  "xr2": "Rxr2",
+  "xr5<1>": "Rxr5<1>",
+  "xr5<2>": "Rxr5<2>",
+  "xr5<3>": "Rxr5<3>",
+  "xr5<4>": "Rxr5<4>",
+  "xr0": "Rxr0"
+ },
+ "removed_elements": [],
+ "conversion_notes": [
+  "top-level DUT elements wrapped as .subckt Mixer (source design cell name, or the file stem when the header gives none; a leading digit gets the prefix c_) with ports rfp lop lom outp outm mixer_tail_iin vdd vss",
+  "removed non-DUT statements (analyses/options/includes/measurements/simulator): .option, .temp",
+  "dropped 20 comment line(s) (generator headers and commented-out lines)",
+  "instance renames required by SPICE element letters: MIXER_RFBIAS_RES/xr3->Rxr3, MIXER_RFBIAS_RES/xr0->Rxr0, MIXER_RFBIAS_RES/xr1->Rxr1, MIXER_RFBIAS_RES/xr2->Rxr2, MIXER_LOSWBIAS_RES/xr5->Rxr5, MIXER_LOSWBIAS_RES/xr4->Rxr4, MIXER_LOSWBIAS_RES/xr9->Rxr9, MIXER_LOSWBIAS_RES/xr6->Rxr6, MIXER_LOSWBIAS_RES/xr7->Rxr7, MIXER_LOSWBIAS_RES/xr8->Rxr8, MIXER_LOSWBIAS_RES/xr0->Rxr0, MIXER_LOSWBIAS_RES/xr1->Rxr1, MIXER_LOSWBIAS_RES/xr3->Rxr3, MIXER_LOSWBIAS_RES/xr2->Rxr2, MIXER_LOAD_RES_HBW/xr4->Rxr4, MIXER_LOAD_RES_HBW/xr0->Rxr0, MIXER_LOAD_RES_HBW/xr1->Rxr1, MIXER_LOAD_RES_HBW/xr3->Rxr3, xm35->Mxm35, xm34->Mxm34, xm44<1>->Mxm44<1>, xm44<2>->Mxm44<2>, xm44<3>->Mxm44<3>, xm44<4>->Mxm44<4>, xm44<5>->Mxm44<5>, xm44<6>->Mxm44<6>, xm44<7>->Mxm44<7>, xm44<8>->Mxm44<8>, xm43->Mxm43, xm38->Mxm38, xm39->Mxm39, xm7->Mxm7, xm13->Mxm13, xm12->Mxm12, xm11->Mxm11, xm29->Mxm29, xm16->Mxm16, xm24->Mxm24, xm23->Mxm23, xr1<1>->Rxr1<1>, xr1<2>->Rxr1<2>, xr1<3>->Rxr1<3>, xr1<4>->Rxr1<4>, xr2->Rxr2, xr5<1>->Rxr5<1>, xr5<2>->Rxr5<2>, xr5<3>->Rxr5<3>, xr5<4>->Rxr5<4>, xr0->Rxr0"
+ ],
+ "topo_hash": "c484fdf079428f41d01719b0750c4433",
+ "category": "rf",
+ "family_id": "align_rf_mixer",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: conceptual figure (VRF+/-, VLO+/-, VIF, VBIAS2)",
+ "drawing_mismatches": [
+  "the drawing is a conceptual double-balanced core; the netlist has the RF coupling capacitor only on rfp (no rfm input), resistor-network subckts, dummy devices (xm29, xm43, xm44<1:8>, xr1<1:4>, xr5<1:4>) and bias mirrors not drawn"
+ ],
+ "reference_shows_same_circuit": "partial: simplified conceptual figure of the same circuit (see drawing_mismatches)",
+ "parse_ok_flat": false,
+ "flat_error": "UnsupportedNetlistError: 3 problem(s) flattening input:\n  /home/user/Netlist2Schematic/data/r6_bench/cdb_rf_mixer/input.sp:57: xc15: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /home/user/Netlist2Schematic/data/r6_bench/cdb_rf_mixer/input.sp:58: xc7: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /home/user/Netlist2Schematic/data/r6_bench/cdb_rf_mixer/input.sp:59: xc14: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)",
+ "parse_ok_flat_allow_blackbox": true,
+ "flat_device_count_allow_blackbox": 66,
+ "parse_ok_hier": false,
+ "hier_error": "ValueError: xc15: undefined subcircuit 'mimcap'",
+ "family_members": [
+  "cdb_rf_mixer"
+ ],
+ "split": "test"
+}

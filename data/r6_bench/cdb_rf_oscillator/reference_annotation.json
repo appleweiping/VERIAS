@@ -1,0 +1,465 @@
+{
+ "circuit": "cdb_rf_oscillator",
+ "image": "reference.png",
+ "image_px": [
+  422,
+  324
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "xi13/Mxm3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    37,
+    192
+   ],
+   "bbox": [
+    25,
+    172,
+    49,
+    212
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xi12/Mxm0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    100,
+    192
+   ],
+   "bbox": [
+    88,
+    172,
+    112,
+    212
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xi11/Mxm0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    183,
+    192
+   ],
+   "bbox": [
+    171,
+    172,
+    195,
+    212
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xi11/Mxm1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    248,
+    192
+   ],
+   "bbox": [
+    236,
+    172,
+    260,
+    212
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xi13/Mxm0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    327,
+    192
+   ],
+   "bbox": [
+    315,
+    172,
+    339,
+    212
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xi12/Mxm3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    387,
+    192
+   ],
+   "bbox": [
+    375,
+    172,
+    399,
+    212
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xi12/xr4",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    120,
+    240
+   ],
+   "bbox": [
+    114,
+    224,
+    126,
+    256
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xi13/xr4",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    312,
+    240
+   ],
+   "bbox": [
+    306,
+    224,
+    318,
+    256
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xi11/xl0",
+   "netlist_kind": "ind",
+   "glyph": "inductor",
+   "absorbed_into": null,
+   "center": [
+    215,
+    37
+   ],
+   "bbox": [
+    200,
+    30,
+    232,
+    44
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xi11/xc0",
+   "netlist_kind": "cap",
+   "glyph": "varactor",
+   "absorbed_into": null,
+   "center": [
+    180,
+    106
+   ],
+   "bbox": [
+    170,
+    94,
+    192,
+    118
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xi11/xc4",
+   "netlist_kind": "cap",
+   "glyph": "varactor",
+   "absorbed_into": null,
+   "center": [
+    250,
+    106
+   ],
+   "bbox": [
+    240,
+    94,
+    262,
+    118
+   ],
+   "gate_side": null,
+   "source_toward": null
+  }
+ ],
+ "abstract_symbols": [
+  {
+   "id": "CAPBANK_xi11_xi10",
+   "kind": "block",
+   "glyph": "two series capacitors",
+   "netlist_devices": [
+    "xi11/xi10/xc3",
+    "xi11/xi10/xc2",
+    "xi11/xi10/xc1",
+    "xi11/xi10/xc0",
+    "xi11/xi10/Mxm1",
+    "xi11/xi10/Mxm0",
+    "xi11/xi10/m44",
+    "xi11/xi10/m40",
+    "xi11/xi10/m37",
+    "xi11/xi10/m36",
+    "xi11/xi10/m35",
+    "xi11/xi10/m31",
+    "xi11/xi10/m30",
+    "xi11/xi10/m29",
+    "xi11/xi10/m18",
+    "xi11/xi10/m16",
+    "xi11/xi10/m15",
+    "xi11/xi10/m13",
+    "xi11/xi10/m11",
+    "xi11/xi10/m9",
+    "xi11/xi10/m7",
+    "xi11/xi10/m4",
+    "xi11/xi10/m42",
+    "xi11/xi10/m38",
+    "xi11/xi10/m34",
+    "xi11/xi10/m33",
+    "xi11/xi10/m32",
+    "xi11/xi10/m28",
+    "xi11/xi10/m27",
+    "xi11/xi10/m26",
+    "xi11/xi10/m19",
+    "xi11/xi10/m17",
+    "xi11/xi10/m14",
+    "xi11/xi10/m12",
+    "xi11/xi10/m10",
+    "xi11/xi10/m8",
+    "xi11/xi10/m6",
+    "xi11/xi10/m5",
+    "xi11/xi10/xi16/xr4",
+    "xi11/xi10/xi16/xr2",
+    "xi11/xi10/xi16/xr1",
+    "xi11/xi10/xi16/xr0",
+    "xi11/xi10/xi17/xr4",
+    "xi11/xi10/xi17/xr2",
+    "xi11/xi10/xi17/xr1",
+    "xi11/xi10/xi17/xr0",
+    "xi11/xi10/xi18/xr4",
+    "xi11/xi10/xi18/xr2",
+    "xi11/xi10/xi18/xr1",
+    "xi11/xi10/xi18/xr0",
+    "xi11/xi10/xi19/xr4",
+    "xi11/xi10/xi19/xr2",
+    "xi11/xi10/xi19/xr1",
+    "xi11/xi10/xi19/xr0"
+   ],
+   "center": [
+    215,
+    62
+   ],
+   "bbox": [
+    168,
+    52,
+    262,
+    72
+   ],
+   "note": "capbank_gp_lowC_noLSB_9u_2BITS instance xi11/xi10 drawn as two series capacitors between the tank nodes, left cap (177,62), right cap (253,62); its switches, decoder inverters and res_24K bias resistors are not drawn"
+  },
+  {
+   "id": "INJ_BIAS_xi12",
+   "kind": "block",
+   "not_drawn": true,
+   "netlist_devices": [
+    "xi12/xc2",
+    "xi12/xr3",
+    "xi12/xr2"
+   ],
+   "note": "not drawn: input coupling cap from inp and bias divider (vddsw/vss) of injection stage xi12; their node net3 is the gate of xi12/Mxm0 (left stub x~97) and xi12/Mxm3 (far-right stub x~393), drawn as two unconnected gate stubs; no centre given"
+  },
+  {
+   "id": "INJ_BIAS_xi13",
+   "kind": "block",
+   "not_drawn": true,
+   "netlist_devices": [
+    "xi13/xc2",
+    "xi13/xr3",
+    "xi13/xr2"
+   ],
+   "note": "not drawn: same network for injection stage xi13 (input inm); gates of xi13/Mxm3 (far-left stub x~27) and xi13/Mxm0 (right stub x~337); no centre given"
+  }
+ ],
+ "ports": [
+  {
+   "net": "outp",
+   "side": "left",
+   "anchor": [
+    65,
+    83
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "outm",
+   "side": "right",
+   "anchor": [
+    365,
+    83
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vdd_vco0p5",
+   "side": "top",
+   "anchor": [
+    215,
+    3
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "vss",
+   "side": "bottom",
+   "anchor": [
+    215,
+    313
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "vdd_vco0p5",
+   "summary": "top"
+  },
+  {
+   "net": "vss",
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "outp",
+   "style": "wire",
+   "note": "left tank node, vertical x~120 (y 37-178), V_OUT+ stub at the left; joined to the far-left device drain by a strap y~152"
+  },
+  {
+   "net": "outm",
+   "style": "wire",
+   "note": "right tank node, vertical x~312, V_OUT- stub at the right"
+  },
+  {
+   "net": "vdd_vco0p5",
+   "style": "wire",
+   "note": "unlabelled T symbol at the top on the inductor centre tap"
+  },
+  {
+   "net": "vss",
+   "style": "wire",
+   "note": "one bottom rail y~291 (x 65-358) with a single ground triangle (215,313)"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 215,
+   "pairs": [
+    [
+     "xi11/Mxm0",
+     "xi11/Mxm1"
+    ],
+    [
+     "xi12/Mxm0",
+     "xi13/Mxm0"
+    ],
+    [
+     "xi13/Mxm3",
+     "xi12/Mxm3"
+    ],
+    [
+     "xi12/xr4",
+     "xi13/xr4"
+    ],
+    [
+     "xi11/xc0",
+     "xi11/xc4"
+    ]
+   ]
+  }
+ ],
+ "groups": [
+  {
+   "name": "LC tank: centre-tapped inductor, capacitor bank, varactors",
+   "devices": [
+    "xi11/xl0",
+    "@CAPBANK_xi11_xi10",
+    "xi11/xc0",
+    "xi11/xc4"
+   ]
+  },
+  {
+   "name": "cross-coupled NMOS pair",
+   "devices": [
+    "xi11/Mxm0",
+    "xi11/Mxm1"
+   ]
+  },
+  {
+   "name": "injection devices on outp (left)",
+   "devices": [
+    "xi13/Mxm3",
+    "xi12/Mxm0",
+    "xi12/xr4"
+   ]
+  },
+  {
+   "name": "injection devices on outm (right)",
+   "devices": [
+    "xi13/Mxm0",
+    "xi13/xr4",
+    "xi12/Mxm3"
+   ]
+  }
+ ],
+ "signal_flow": "Conceptual ILO figure: the LC tank (inductor with centre tap on top, capacitor bank, varactors) spans the two tank nodes, V_OUT+ leaves at the left and V_OUT- at the right; below, the cross-coupled pair sits in the centre and the injection transistors (gate stubs, one degenerated by a resistor) flank it on each side; all sources on one ground rail at the bottom.",
+ "topology_differences": "Hierarchical deck (top ILO_10G_2BITS = VCO xi11 + injection stages xi12, xi13) drawn flat as one conceptual figure. Not drawn: the capacitor-bank switches/decoder/bias resistors (drawn as two plain capacitors), the injection-stage input coupling capacitors and bias dividers (xi12/xi13 xc2, xr2, xr3; the injection gates are bare unconnected stubs), and the vtune, inp/inm, dig_vco<3:0> and vddsw connections (the varactor midpoint is not wired). The two gates of each injection stage share net3 in the netlist but are drawn as separate stubs on opposite sides. PDK passives' body terminals are not drawn.",
+ "confidence_notes": "No device labels in the figure; mapping by topology. V_OUT+ taken as outp (left node), V_OUT- as outm; the figure is mirror-symmetric, so the reverse assignment (with xi12<->xi13) is equally consistent. Left node: far-left direct device = xi13/Mxm3 (out=outp), degenerated device = xi12/Mxm0 (out_aux=outp) with xi12/xr4; cross pair left = xi11/Mxm0 (drain outp). Varactor left = xi11/xc0 (outp-vtune). Flattened names follow parse_top(allow_blackbox=True); the strict checker cannot flatten this deck (X-called PDK passives), names were checked against that flattening.",
+ "rows": [
+  [
+   "xi13/Mxm3",
+   "xi12/Mxm0",
+   "xi11/Mxm0",
+   "xi11/Mxm1",
+   "xi13/Mxm0",
+   "xi12/Mxm3"
+  ],
+  [
+   "xi11/xc0",
+   "xi11/xc4"
+  ]
+ ]
+}

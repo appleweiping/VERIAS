@@ -1,0 +1,723 @@
+{
+ "strata": [
+  {
+   "category": "amplifier/OTA",
+   "complexity": "medium",
+   "n": 10,
+   "available": 111
+  },
+  {
+   "category": "amplifier/OTA",
+   "complexity": "simple",
+   "n": 4,
+   "available": 79
+  },
+  {
+   "category": "comparator",
+   "complexity": "medium",
+   "n": 6,
+   "available": 27
+  },
+  {
+   "category": "oscillator",
+   "complexity": "complex",
+   "n": 3,
+   "available": 4
+  },
+  {
+   "category": "oscillator",
+   "complexity": "medium",
+   "n": 5,
+   "available": 48
+  },
+  {
+   "category": "RF",
+   "complexity": "medium",
+   "n": 5,
+   "available": 13
+  },
+  {
+   "category": "RF",
+   "complexity": "simple",
+   "n": 2,
+   "available": 21
+  },
+  {
+   "category": "power_management",
+   "complexity": "medium",
+   "n": 4,
+   "available": 5
+  },
+  {
+   "category": "power_management",
+   "complexity": "simple",
+   "n": 2,
+   "available": 7
+  },
+  {
+   "category": "current_mirror",
+   "complexity": "simple",
+   "n": 2,
+   "available": 4
+  },
+  {
+   "category": "hierarchical",
+   "complexity": "medium",
+   "n": 3,
+   "available": 5
+  },
+  {
+   "category": "hierarchical",
+   "complexity": "simple",
+   "n": 1,
+   "available": 10
+  },
+  {
+   "category": "switched_capacitor",
+   "complexity": "simple",
+   "n": 1,
+   "available": 3
+  }
+ ],
+ "selected": [
+  {
+   "pair_id": "i2n_022",
+   "dataset": "image2net",
+   "category": "amplifier/OTA",
+   "complexity": "medium",
+   "family_id": "fam01005",
+   "tier": "B",
+   "device_count": 13,
+   "source": ""
+  },
+  {
+   "pair_id": "i2n_093",
+   "dataset": "image2net",
+   "category": "amplifier/OTA",
+   "complexity": "medium",
+   "family_id": "fam01063",
+   "tier": "B",
+   "device_count": 11,
+   "source": ""
+  },
+  {
+   "pair_id": "ag_636",
+   "dataset": "analoggenie",
+   "category": "amplifier/OTA",
+   "complexity": "medium",
+   "family_id": "fam00421",
+   "tier": "A",
+   "device_count": 13,
+   "source": "Camenzind: transconductance amplifiers"
+  },
+  {
+   "pair_id": "ag_977",
+   "dataset": "analoggenie",
+   "category": "amplifier/OTA",
+   "complexity": "medium",
+   "family_id": "fam00580",
+   "tier": "A",
+   "device_count": 12,
+   "source": "Allen-Holberg: CMOS amplifiers"
+  },
+  {
+   "pair_id": "ag_923",
+   "dataset": "analoggenie",
+   "category": "amplifier/OTA",
+   "complexity": "medium",
+   "family_id": "fam00387",
+   "tier": "A",
+   "device_count": 10,
+   "source": "Gray-Meyer: fully differential opamps"
+  },
+  {
+   "pair_id": "i2n_042",
+   "dataset": "image2net",
+   "category": "amplifier/OTA",
+   "complexity": "medium",
+   "family_id": "fam01022",
+   "tier": "B",
+   "device_count": 17,
+   "source": ""
+  },
+  {
+   "pair_id": "ag_1024",
+   "dataset": "analoggenie",
+   "category": "amplifier/OTA",
+   "complexity": "medium",
+   "family_id": "fam00238",
+   "tier": "A",
+   "device_count": 13,
+   "source": "Allen-Holberg: CMOS opamps / high-performance opamps"
+  },
+  {
+   "pair_id": "i2n_031",
+   "dataset": "image2net",
+   "category": "amplifier/OTA",
+   "complexity": "medium",
+   "family_id": "fam01013",
+   "tier": "B",
+   "device_count": 12,
+   "source": ""
+  },
+  {
+   "pair_id": "i2n_076",
+   "dataset": "image2net",
+   "category": "amplifier/OTA",
+   "complexity": "medium",
+   "family_id": "fam01044",
+   "tier": "B",
+   "device_count": 9,
+   "source": ""
+  },
+  {
+   "pair_id": "ag_941",
+   "dataset": "analoggenie",
+   "category": "amplifier/OTA",
+   "complexity": "medium",
+   "family_id": "fam00565",
+   "tier": "A",
+   "device_count": 10,
+   "source": "Allen-Holberg: analog CMOS subcircuits"
+  },
+  {
+   "pair_id": "ag_303",
+   "dataset": "analoggenie",
+   "category": "amplifier/OTA",
+   "complexity": "simple",
+   "family_id": "fam00210",
+   "tier": "A",
+   "device_count": 5,
+   "source": "Razavi ACMOS: operational amplifiers"
+  },
+  {
+   "pair_id": "ag_183",
+   "dataset": "analoggenie",
+   "category": "amplifier/OTA",
+   "complexity": "simple",
+   "family_id": "fam00161",
+   "tier": "A",
+   "device_count": 8,
+   "source": "Razavi ACMOS: frequency response"
+  },
+  {
+   "pair_id": "ag_854",
+   "dataset": "analoggenie",
+   "category": "amplifier/OTA",
+   "complexity": "simple",
+   "family_id": "fam00530",
+   "tier": "A",
+   "device_count": 7,
+   "source": "Gray-Meyer: current mirrors, active loads, references"
+  },
+  {
+   "pair_id": "ag_954",
+   "dataset": "analoggenie",
+   "category": "amplifier/OTA",
+   "complexity": "simple",
+   "family_id": "fam00157",
+   "tier": "A",
+   "device_count": 8,
+   "source": "Allen-Holberg: CMOS amplifiers"
+  },
+  {
+   "pair_id": "ag_633",
+   "dataset": "analoggenie",
+   "category": "comparator",
+   "complexity": "medium",
+   "family_id": "fam00418",
+   "tier": "A",
+   "device_count": 14,
+   "source": "Camenzind: comparators"
+  },
+  {
+   "pair_id": "ag_1057",
+   "dataset": "analoggenie",
+   "category": "comparator",
+   "complexity": "medium",
+   "family_id": "fam00029",
+   "tier": "A",
+   "device_count": 16,
+   "source": "papers: comparators"
+  },
+  {
+   "pair_id": "ag_1076",
+   "dataset": "analoggenie",
+   "category": "comparator",
+   "complexity": "medium",
+   "family_id": "fam00046",
+   "tier": "A",
+   "device_count": 13,
+   "source": "papers: comparators"
+  },
+  {
+   "pair_id": "i2n_038",
+   "dataset": "image2net",
+   "category": "comparator",
+   "complexity": "medium",
+   "family_id": "fam01018",
+   "tier": "B",
+   "device_count": 13,
+   "source": ""
+  },
+  {
+   "pair_id": "ag_577",
+   "dataset": "analoggenie",
+   "category": "comparator",
+   "complexity": "medium",
+   "family_id": "fam00376",
+   "tier": "A",
+   "device_count": 24,
+   "source": "Razavi RF: frequency synthesizers"
+  },
+  {
+   "pair_id": "ag_1070",
+   "dataset": "analoggenie",
+   "category": "comparator",
+   "complexity": "medium",
+   "family_id": "fam00040",
+   "tier": "A",
+   "device_count": 17,
+   "source": "papers: comparators"
+  },
+  {
+   "pair_id": "ag_1153",
+   "dataset": "analoggenie",
+   "category": "oscillator",
+   "complexity": "complex",
+   "family_id": "fam00107",
+   "tier": "A",
+   "device_count": 26,
+   "source": "papers: VCO"
+  },
+  {
+   "pair_id": "ag_1152",
+   "dataset": "analoggenie",
+   "category": "oscillator",
+   "complexity": "complex",
+   "family_id": "fam00106",
+   "tier": "A",
+   "device_count": 40,
+   "source": "papers: VCO"
+  },
+  {
+   "pair_id": "ag_1167",
+   "dataset": "analoggenie",
+   "category": "oscillator",
+   "complexity": "complex",
+   "family_id": "fam00118",
+   "tier": "A",
+   "device_count": 39,
+   "source": "papers: VCO"
+  },
+  {
+   "pair_id": "ag_1179",
+   "dataset": "analoggenie",
+   "category": "oscillator",
+   "complexity": "medium",
+   "family_id": "fam00128",
+   "tier": "A",
+   "device_count": 16,
+   "source": "papers: VCO"
+  },
+  {
+   "pair_id": "ag_1180",
+   "dataset": "analoggenie",
+   "category": "oscillator",
+   "complexity": "medium",
+   "family_id": "fam00129",
+   "tier": "A",
+   "device_count": 20,
+   "source": "papers: VCO"
+  },
+  {
+   "pair_id": "ag_407",
+   "dataset": "analoggenie",
+   "category": "oscillator",
+   "complexity": "medium",
+   "family_id": "fam00289",
+   "tier": "A",
+   "device_count": 10,
+   "source": "Razavi ACMOS: oscillators"
+  },
+  {
+   "pair_id": "ag_1181",
+   "dataset": "analoggenie",
+   "category": "oscillator",
+   "complexity": "medium",
+   "family_id": "fam00130",
+   "tier": "A",
+   "device_count": 9,
+   "source": "papers: VCO"
+  },
+  {
+   "pair_id": "ag_1183",
+   "dataset": "analoggenie",
+   "category": "oscillator",
+   "complexity": "medium",
+   "family_id": "fam00132",
+   "tier": "A",
+   "device_count": 14,
+   "source": "papers: VCO"
+  },
+  {
+   "pair_id": "ag_584",
+   "dataset": "analoggenie",
+   "category": "RF",
+   "complexity": "medium",
+   "family_id": "fam00383",
+   "tier": "A",
+   "device_count": 14,
+   "source": "Razavi RF: power amplifiers"
+  },
+  {
+   "pair_id": "ag_591",
+   "dataset": "analoggenie",
+   "category": "RF",
+   "complexity": "medium",
+   "family_id": "fam00389",
+   "tier": "A",
+   "device_count": 15,
+   "source": "Razavi RF: power amplifiers"
+  },
+  {
+   "pair_id": "ag_1097",
+   "dataset": "analoggenie",
+   "category": "RF",
+   "complexity": "medium",
+   "family_id": "fam00059",
+   "tier": "A",
+   "device_count": 21,
+   "source": "papers: mixer"
+  },
+  {
+   "pair_id": "ag_1100",
+   "dataset": "analoggenie",
+   "category": "RF",
+   "complexity": "medium",
+   "family_id": "fam00063",
+   "tier": "A",
+   "device_count": 20,
+   "source": "papers: PA"
+  },
+  {
+   "pair_id": "ag_1103",
+   "dataset": "analoggenie",
+   "category": "RF",
+   "complexity": "medium",
+   "family_id": "fam00066",
+   "tier": "A",
+   "device_count": 14,
+   "source": "papers: PA"
+  },
+  {
+   "pair_id": "ag_578",
+   "dataset": "analoggenie",
+   "category": "RF",
+   "complexity": "simple",
+   "family_id": "fam00377",
+   "tier": "A",
+   "device_count": 4,
+   "source": "Razavi RF: power amplifiers"
+  },
+  {
+   "pair_id": "ag_514",
+   "dataset": "analoggenie",
+   "category": "RF",
+   "complexity": "simple",
+   "family_id": "fam00340",
+   "tier": "A",
+   "device_count": 8,
+   "source": "Razavi RF: mixer"
+  },
+  {
+   "pair_id": "i2n_017",
+   "dataset": "image2net",
+   "category": "power_management",
+   "complexity": "medium",
+   "family_id": "fam01000",
+   "tier": "B",
+   "device_count": 12,
+   "source": ""
+  },
+  {
+   "pair_id": "ag_658",
+   "dataset": "analoggenie",
+   "category": "power_management",
+   "complexity": "medium",
+   "family_id": "fam00439",
+   "tier": "A",
+   "device_count": 14,
+   "source": "Camenzind: odds and ends"
+  },
+  {
+   "pair_id": "i2n_006",
+   "dataset": "image2net",
+   "category": "power_management",
+   "complexity": "medium",
+   "family_id": "fam00990",
+   "tier": "B",
+   "device_count": 10,
+   "source": ""
+  },
+  {
+   "pair_id": "ag_664",
+   "dataset": "analoggenie",
+   "category": "power_management",
+   "complexity": "medium",
+   "family_id": "fam00443",
+   "tier": "A",
+   "device_count": 14,
+   "source": "Camenzind: odds and ends"
+  },
+  {
+   "pair_id": "i2n_014",
+   "dataset": "image2net",
+   "category": "power_management",
+   "complexity": "simple",
+   "family_id": "fam00997",
+   "tier": "B",
+   "device_count": 6,
+   "source": ""
+  },
+  {
+   "pair_id": "i2n_041",
+   "dataset": "image2net",
+   "category": "power_management",
+   "complexity": "simple",
+   "family_id": "fam01021",
+   "tier": "B",
+   "device_count": 8,
+   "source": ""
+  },
+  {
+   "pair_id": "ag_132",
+   "dataset": "analoggenie",
+   "category": "current_mirror",
+   "complexity": "simple",
+   "family_id": "fam00140",
+   "tier": "A",
+   "device_count": 4,
+   "source": "Razavi ACMOS: current mirror and bias"
+  },
+  {
+   "pair_id": "ag_936",
+   "dataset": "analoggenie",
+   "category": "current_mirror",
+   "complexity": "simple",
+   "family_id": "fam00562",
+   "tier": "A",
+   "device_count": 4,
+   "source": "Allen-Holberg: analog CMOS subcircuits"
+  },
+  {
+   "pair_id": "ag_1001",
+   "dataset": "analoggenie",
+   "category": "hierarchical",
+   "complexity": "medium",
+   "family_id": "fam00000",
+   "tier": "A",
+   "device_count": 24,
+   "source": "Allen-Holberg: CMOS opamps / high-performance opamps"
+  },
+  {
+   "pair_id": "ag_440",
+   "dataset": "analoggenie",
+   "category": "hierarchical",
+   "complexity": "medium",
+   "family_id": "fam00309",
+   "tier": "A",
+   "device_count": 9,
+   "source": "Razavi ACMOS: PLL"
+  },
+  {
+   "pair_id": "ag_805",
+   "dataset": "analoggenie",
+   "category": "hierarchical",
+   "complexity": "medium",
+   "family_id": "fam00513",
+   "tier": "A",
+   "device_count": 25,
+   "source": "Johns-Martin: switched-capacitor circuits"
+  },
+  {
+   "pair_id": "i2n_002",
+   "dataset": "image2net",
+   "category": "hierarchical",
+   "complexity": "simple",
+   "family_id": "fam00988",
+   "tier": "B",
+   "device_count": 5,
+   "source": ""
+  },
+  {
+   "pair_id": "ag_394",
+   "dataset": "analoggenie",
+   "category": "switched_capacitor",
+   "complexity": "simple",
+   "family_id": "fam00277",
+   "tier": "A",
+   "device_count": 4,
+   "source": "Razavi ACMOS: switched-capacitor circuits"
+  }
+ ],
+ "replacements": {
+  "amplifier/OTA|medium": [
+   "ag_959",
+   "ag_1026",
+   "ag_980",
+   "ag_308"
+  ],
+  "amplifier/OTA|simple": [
+   "ag_41",
+   "ag_655",
+   "ag_162",
+   "ag_284"
+  ],
+  "comparator|medium": [
+   "i2n_118",
+   "ag_1053",
+   "i2n_127",
+   "ag_1047"
+  ],
+  "oscillator|complex": [
+   "ag_1143"
+  ],
+  "oscillator|medium": [
+   "ag_1131",
+   "ag_1186",
+   "ag_1158",
+   "ag_1170"
+  ],
+  "RF|medium": [
+   "ag_1091",
+   "ag_599",
+   "ag_1106",
+   "ag_1098"
+  ],
+  "RF|simple": [
+   "ag_509",
+   "ag_513",
+   "ag_492",
+   "ag_470"
+  ],
+  "power_management|medium": [
+   "ag_442"
+  ],
+  "power_management|simple": [
+   "ag_382",
+   "i2n_028",
+   "ag_766",
+   "i2n_100"
+  ],
+  "current_mirror|simple": [
+   "ag_623",
+   "ag_116"
+  ],
+  "hierarchical|medium": [
+   "i2n_104",
+   "i2n_061"
+  ],
+  "hierarchical|simple": [
+   "ag_576",
+   "i2n_058",
+   "i2n_107",
+   "i2n_101"
+  ],
+  "switched_capacitor|simple": [
+   "ag_752",
+   "ag_386"
+  ]
+ },
+ "n_eligible_pairs": 497,
+ "n_eligible_families": 363,
+ "rejected": {
+  "ag_577": "different circuit / broken netlist: an extra undrawn latch block, merged differential outputs and inputs",
+  "ag_1180": "broken netlist: tank inductor centre taps to the supply missing (no supply net)",
+  "ag_1153": "different circuit: top -Gm cell polarity and supply differ (no inductor centre taps, no coupling)",
+  "ag_1181": "broken netlist: no supply net (inductor centre tap to VDD missing)",
+  "ag_1103": "the netlist covers one core of the drawn PA; outputs merged into VDD; a capacitor shorted",
+  "ag_664": "broken netlist: a diode connection missing (floating gate net) and floating PMOS wells",
+  "ag_1001": "Broken source netlist: the bias current source IB is shorted. In the figure IB sits between the diode-connected PMOS cascode-bias node (book M7 drain/gate, which also drives the M3 gate) and the diode-connected NMOS cascode-bias node (book M6 drain/gate, which also drives the M2 gate). The netlist merges both into net34 (M2 and M5 are both drain=gate=net34). The bias chain becomes four series diodes across the supply, and the PMOS and NMOS output cascode gates share one node. reference_alt repeats this. Apart from that, all 8 MOS, the 4 capacitors and the 12 transmission-gate switches with their phi1/phi2 phases match the figure exactly.",
+  "ag_1152": "Broken source netlist: the bias diodes D1/D2 (VCC to the inductor centre taps) and the centre taps themselves are missing. As a result the tank/base nets of the tank transistors (net65/net67 and net66/net68) have no DC path, while the figure biases them from VCC through D1/D2.",
+  "ag_805": "Figure (a) shows a different switched-capacitor network. In the figure, C1 runs from the phiA/phiB node straight to the op-amp '-' input, C2 (inverting node to P) and C3 (T to Vout) are switched by phi1/phi2, and the op-amp output is Vout. In the netlist, the input cap C2 lands on the switched node net44, which reaches the op-amp input (net45) only through a second series cap C1. net47 is switched to net44 (phi2) and to net45 (phi1), with C0 to the output. C4 sits directly across the op-amp, and a phi1 switch M10 separates the op-amp output net67 from VOUT1.",
+  "ag_1076": "The netlist does not match the figure's wiring. (1) The latch (M8/M9 PMOS, M10/M11 NMOS, drains net12/net22) is not connected to the outputs. In the figure the latch nodes A/B are the Tip/Tin nodes (VOUT1/VOUT2), so here the latch cannot act on the input stage. (2) The port list misspells clk2 as VCKL2, which is an unused port. As a result the gate net VCLK2 of M1, M4 and M7 (book M6, M7, M3) is undriven: floating gates where the figure drives them from the AND output. (3) The NMOS input bulks are on VB1, an undriven internal net, because the boost structure is absent.",
+  "ag_514": "One capacitor is on the wrong node pair. In the figure, CGD1 and CGD3 both couple an LO gate (M1, M3: opposite phases) to output X, which is the feedthrough cancellation the figure shows. In the netlist, C3 (VLO2-VOUT1) and C2 (VLO2-VOUT2) run from the same LO phase to different outputs, so under every device mapping one of them is the gate-drain cap of M2 or M4 rather than CGD1/CGD3. Separately, the figure labels the M4 gate V-bar-LO, while the netlist (a correct double-balanced mixer) gives that position the phase opposite to M2.",
+  "i2n_002": "Floating gate. M1's gate is net5, which connects to nothing else and is not a port, while the figure drives it from the Vi input terminal. The rest matches: M2 cascode gain-boosted by the op amp 'a' = X1 (InN = M1 drain/M2 source, InP = VBIAS = V1), R = R1 to VDD. The output Vo (net4) is not a port either.",
+  "ag_183": "Broken source netlist. R2 (the figure's R2) has one terminal on a stray one-pin net 'VOUT' instead of VOUT2. The right-half self-bias network (net42 = M3 gate, C1) is therefore cut off from the output; the figure ties R2 to the M2/M4 drain (right V_out node).",
+  "ag_591": "Broken source netlist. Second-stage device M2 (the figure's M3: gate on the first-stage node net17, drain net27) has its source on the input port VIN2 instead of ground. The figure grounds it like its twin M0 (fig M1). reference_alt repeats the error: its M2 source is labelled VIN2.",
+  "ag_509": "The netlist is ill-formed relative to the figure. The figure grounds the source of the RF transistor M1. In the netlist, M1's source and bulk sit on net06, an isolated node that connects to nothing else (M1 net09 VRF1 net06 net06), so M1 has no path to VSS/ground and cannot work as drawn. reference_alt repeats the mistake (its source-bulk loop is not tied to VSS).",
+  "ag_576": "The netlist is miswired relative to the figure. The figure is a binary-weighted current-steering DAC: each of the three mirror outputs (4W, 2W, W) has its own switch to Iout. In the netlist, M1's drain net11 is dangling, and two transmission gates (XI13 with VCONT1 and XI12 with VCONT2) both sit on M2's drain net028. So one mirror branch is open and two switches share a branch, which is a device terminal on the wrong node.",
+  "ag_1131": "Broken netlist: it has no supply net. In the figure the tank inductor is centre-tapped, with the tap tied to the supply tee. The netlist has only a two-terminal L0 between the drains (net4-net9) and no VDD port, so the cross-coupled pair M0/M1 has no DC supply path and cannot work as drawn. Earlier reviews rejected ag_1180/ag_1181 for the same defect. Everything else matches: M0/M1 cross-coupled through C2/C3, R0/R1 from Vgbias (VB1), series tank caps C0/C1, tail cap C4, and the tail current source as port IB1.",
+  "ag_1158": "The netlist is ill-formed relative to the figure. In the figure, each core device (M1/M2, gate on VG) has its drain on Vo+ and its source on a separate node B. B carries the bottom of C1, the C2 series pair and the drain of the M0 tail source. The netlist merges B into the output net. As a result, netlist M0 and M1 have drain = source (M0 VOUT1 net13 VOUT1, M1 VOUT2 net13 VOUT2), so the active devices are shorted and work only as MOS caps. The Colpitts C1/C2 feedback divider is lost: the figure's C1 pair is missing and C2/C3 and the tail drains of M2/M3 sit directly on VOUT1/VOUT2. The circuit cannot oscillate as drawn. The Cadence redraw (reference_alt.png) repeats this error: its source leads go back to the VOUT lines. No annotation was written."
+ },
+ "replaced": {
+  "ag_577": "i2n_118",
+  "ag_1180": "ag_1131",
+  "ag_1153": "ag_1143",
+  "ag_1181": "ag_1186",
+  "ag_1103": "ag_1091",
+  "ag_664": "ag_442",
+  "ag_1001": "i2n_104",
+  "ag_1152": null,
+  "ag_805": "i2n_061",
+  "ag_1076": "ag_1053",
+  "ag_514": "ag_509",
+  "i2n_002": "ag_576",
+  "ag_183": "ag_41",
+  "ag_591": "ag_599",
+  "ag_509": "ag_513",
+  "ag_576": "i2n_058",
+  "ag_1131": "ag_1158",
+  "ag_1158": "ag_1170"
+ },
+ "final": [
+  "i2n_022",
+  "i2n_093",
+  "ag_636",
+  "ag_977",
+  "ag_923",
+  "i2n_042",
+  "ag_1024",
+  "i2n_031",
+  "i2n_076",
+  "ag_941",
+  "ag_303",
+  "ag_41",
+  "ag_854",
+  "ag_954",
+  "ag_633",
+  "ag_1057",
+  "ag_1053",
+  "i2n_038",
+  "i2n_118",
+  "ag_1070",
+  "ag_1143",
+  "ag_1167",
+  "ag_1179",
+  "ag_1170",
+  "ag_407",
+  "ag_1186",
+  "ag_1183",
+  "ag_584",
+  "ag_599",
+  "ag_1097",
+  "ag_1100",
+  "ag_1091",
+  "ag_578",
+  "ag_513",
+  "i2n_017",
+  "ag_658",
+  "i2n_006",
+  "ag_442",
+  "i2n_014",
+  "i2n_041",
+  "ag_132",
+  "ag_936",
+  "i2n_104",
+  "ag_440",
+  "i2n_061",
+  "i2n_058",
+  "ag_394"
+ ]
+}

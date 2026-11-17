@@ -1,0 +1,133 @@
+{
+ "pair_id": "cdb_wl_single_to_differential_converter",
+ "dataset": "align",
+ "license": "BSD-3-Clause (ALIGN-public, commit 8d3cc2e)",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "data/align_pairs/cdb_wl_single_to_differential_converter/single_to_differential_converter.sp",
+   "sha256": "7f52d6d7574685ba2e4ab42a907b5eca7267e45a2357960dea71f5f16227b71e",
+   "upstream": "CircuitsDatabase/Sized_Netlists/Wireline/single_to_differential_converter/single_to_differential_converter.sp"
+  },
+  {
+   "role": "other_netlist_not_used",
+   "path": "data/align_pairs/cdb_wl_single_to_differential_converter/single_to_differential_converter_testbench.sp",
+   "sha256": "1df65e95ae88db67ef943fc7556feef46a4dd3d9b0e37b164c85b43ea7ceffdb",
+   "upstream": "CircuitsDatabase/Sized_Netlists/Wireline/single_to_differential_converter/single_to_differential_converter_testbench.sp"
+  },
+  {
+   "role": "reference_image",
+   "path": "data/align_pairs/cdb_wl_single_to_differential_converter/single_to_differential_converter_schematic.png",
+   "sha256": "c70da5cedbe3a5a259019ee37c9094655e0a7f98d5419a05f7b2122648ad55f6",
+   "upstream": "CircuitsDatabase/Sized_Netlists/Wireline/single_to_differential_converter/single_to_differential_converter_schematic.png"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "f5f9eaf381ca4a7dd918b8a4f9c204cb79414af83976b30fe4509cb6b26b3034",
+  "top_cell": "single_to_differential_converter",
+  "ports": [
+   "vin",
+   "vb",
+   "vd",
+   "vs",
+   "vps",
+   "vgnd"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "7262d3523658b35ad75c1b17f7be099fe28bb5b3ba884f5846b89890611907a6",
+   "width": 388,
+   "height": 436,
+   "scale": 1.0,
+   "bytes": 12384,
+   "source_size": [
+    388,
+    436
+   ]
+  }
+ },
+ "n_devices_flat": 6,
+ "n_devices_flat_by_kind": {
+  "cap": 1,
+  "mos": 2,
+  "res": 3
+ },
+ "n_transistors_passives_flat": 6,
+ "complexity": "simple",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "Spectre syntax translated: subckt/ends -> .subckt/.ends"
+ ],
+ "topo_hash": "0158b9d5a46571e6fe1ad2ebe493a6a9",
+ "category": "amplifier",
+ "family_id": "align_wl_s2d",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: no legible labels",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes",
+ "parse_ok_flat": true,
+ "flat_device_count": 6,
+ "flat_kinds": {
+  "cap": 1,
+  "nmos": 2,
+  "res": 3
+ },
+ "flat_ports": [
+  "vin",
+  "vb",
+  "vd",
+  "vs",
+  "vps",
+  "vgnd"
+ ],
+ "flat_port_roles": {
+  "vin": "signal",
+  "vb": "signal",
+  "vd": "signal",
+  "vs": "signal",
+  "vps": "signal",
+  "vgnd": "ground"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "single_to_differential_converter",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "vin",
+   "vb",
+   "vd",
+   "vs",
+   "vps",
+   "vgnd"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 6
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "cdb_wl_single_to_differential_converter"
+ ],
+ "split": "test"
+}

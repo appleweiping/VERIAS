@@ -1,0 +1,700 @@
+{
+ "circuit": "ag_791",
+ "image": "reference.png",
+ "image_px": [
+  1208,
+  614
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "C1",
+   "netlist_name": "C0",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    374,
+    97
+   ],
+   "bbox": [
+    362,
+    70,
+    384,
+    125
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "unswitched input capacitor V1(z) -> summing node (curved plate on the V1 side)"
+  },
+  {
+   "drawn_name": "phi1 switch",
+   "netlist_name": "M18",
+   "netlist_kind": "nmos",
+   "glyph": "mos_switch",
+   "absorbed_into": null,
+   "center": [
+    250,
+    206.5
+   ],
+   "bbox": [
+    222,
+    186,
+    280,
+    240
+   ],
+   "gate_side": "top",
+   "source_toward": "right",
+   "note": "series switch V2(z) -> net68, gate VCLK1 (drawn phi1)"
+  },
+  {
+   "drawn_name": "phi2 switch",
+   "netlist_name": "M16",
+   "netlist_kind": "nmos",
+   "glyph": "mos_switch",
+   "absorbed_into": null,
+   "center": [
+    283,
+    290.5
+   ],
+   "bbox": [
+    262,
+    261,
+    318,
+    320
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "note": "shunt switch net68 -> ground, gate VCLK2 (drawn phi2)"
+  },
+  {
+   "drawn_name": "C2",
+   "netlist_name": "C3",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    374,
+    239
+   ],
+   "bbox": [
+    362,
+    210,
+    385,
+    265
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "switched capacitor of the V2 branch (net68-net74), curved plate on the left"
+  },
+  {
+   "drawn_name": "phi1 switch",
+   "netlist_name": "M17",
+   "netlist_kind": "nmos",
+   "glyph": "mos_switch",
+   "absorbed_into": null,
+   "center": [
+    463,
+    290.5
+   ],
+   "bbox": [
+    429,
+    261,
+    485,
+    320
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "note": "shunt switch net74 -> ground, gate VCLK1 (drawn phi1)"
+  },
+  {
+   "drawn_name": "phi2 switch",
+   "netlist_name": "M19",
+   "netlist_kind": "nmos",
+   "glyph": "mos_switch",
+   "absorbed_into": null,
+   "center": [
+    492.5,
+    206.5
+   ],
+   "bbox": [
+    464,
+    186,
+    523,
+    240
+   ],
+   "gate_side": "top",
+   "source_toward": "right",
+   "note": "series switch net74 -> summing node net75, gate VCLK2 (drawn phi2)"
+  },
+  {
+   "drawn_name": "phi1 switch",
+   "netlist_name": "M20",
+   "netlist_kind": "nmos",
+   "glyph": "mos_switch",
+   "absorbed_into": null,
+   "center": [
+    250,
+    440
+   ],
+   "bbox": [
+    219,
+    417,
+    280,
+    473
+   ],
+   "gate_side": "top",
+   "source_toward": "right",
+   "note": "series switch V3(z) -> net66, gate VCLK1 (drawn phi1)"
+  },
+  {
+   "drawn_name": "phi2 switch",
+   "netlist_name": "M12",
+   "netlist_kind": "nmos",
+   "glyph": "mos_switch",
+   "absorbed_into": null,
+   "center": [
+    280.5,
+    522.5
+   ],
+   "bbox": [
+    260,
+    492,
+    318,
+    553
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "note": "shunt switch net66 -> ground, gate VCLK2 (drawn phi2)"
+  },
+  {
+   "drawn_name": "C3",
+   "netlist_name": "C2",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    374,
+    469
+   ],
+   "bbox": [
+    362,
+    442,
+    385,
+    498
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "switched capacitor of the V3 branch (net66-net73), curved plate on the left"
+  },
+  {
+   "drawn_name": "phi2 switch",
+   "netlist_name": "M13",
+   "netlist_kind": "nmos",
+   "glyph": "mos_switch",
+   "absorbed_into": null,
+   "center": [
+    461.5,
+    522.5
+   ],
+   "bbox": [
+    429,
+    492,
+    475,
+    553
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "note": "shunt switch net73 -> ground; drawn phi2 but the netlist gate is VCLK1 (phase mismatch)"
+  },
+  {
+   "drawn_name": "phi1 switch",
+   "netlist_name": "M21",
+   "netlist_kind": "nmos",
+   "glyph": "mos_switch",
+   "absorbed_into": null,
+   "center": [
+    491,
+    440
+   ],
+   "bbox": [
+    462,
+    417,
+    523,
+    473
+   ],
+   "gate_side": "top",
+   "source_toward": "right",
+   "note": "series switch net73 -> summing node net75; drawn phi1 but the netlist gate is VCLK2 (phase mismatch)"
+  },
+  {
+   "drawn_name": "CA",
+   "netlist_name": "C4",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    782,
+    265
+   ],
+   "bbox": [
+    772,
+    237,
+    793,
+    293
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "integrating capacitor summing node -> Vo(z) above the op-amp (straight plate on the summing-node side)"
+  }
+ ],
+ "abstract_symbols": [
+  {
+   "id": "OA1",
+   "kind": "opamp",
+   "netlist_devices": [
+    "M0",
+    "M1",
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "M6",
+    "M7",
+    "M8",
+    "M9"
+   ],
+   "center": [
+    755,
+    381
+   ],
+   "note": "Op-amp triangle (left edge x~710, y 315-448; apex (812,381)), '-' input at y~354 from the summing node (M9 gate = net75), '+' input at y~419 to a ground symbol (671,454) (M8 gate = VSS), output = VOUT1. It stands for the netlist's 10-transistor folded-cascode OTA: NMOS input pair M8/M9 with tail node IB1, PMOS current sources M0/M1 (VB3), PMOS cascodes M2/M3 (VB1), NMOS cascodes M4/M5 (VB2), NMOS mirror M6/M7. VDD, VB1, VB2, VB3 and IB1 are not drawn."
+  }
+ ],
+ "external_elements": [
+  {
+   "kind": "legend_switch",
+   "label": "phi1",
+   "center": [
+    1072,
+    362
+   ],
+   "bbox": [
+    1020,
+    290,
+    1128,
+    385
+   ],
+   "note": "Isolated switch glyph with 'phi1' at the right (not connected to anything): the key for the switch symbol (switch closed during phi1). Not a netlist device."
+  }
+ ],
+ "ports": [
+  {
+   "net": "VIN1",
+   "side": "left",
+   "anchor": [
+    185,
+    97
+   ],
+   "drawn_as": "pin_stub",
+   "note": "open-circle terminal 'V1(z)'"
+  },
+  {
+   "net": "VIN2",
+   "side": "left",
+   "anchor": [
+    185,
+    238
+   ],
+   "drawn_as": "pin_stub",
+   "note": "open-circle terminal 'V2(z)'"
+  },
+  {
+   "net": "VIN3",
+   "side": "left",
+   "anchor": [
+    184,
+    471
+   ],
+   "drawn_as": "pin_stub",
+   "note": "open-circle terminal 'V3(z)'"
+  },
+  {
+   "net": "VOUT1",
+   "side": "right",
+   "anchor": [
+    892,
+    381.5
+   ],
+   "drawn_as": "pin_stub",
+   "note": "open-circle terminal 'Vo(z)'"
+  },
+  {
+   "net": "VCLK1",
+   "side": "interior",
+   "anchor": [
+    248,
+    153
+   ],
+   "drawn_as": "text_label",
+   "note": "'phi1' over M18"
+  },
+  {
+   "net": "VCLK1",
+   "side": "interior",
+   "anchor": [
+    510,
+    290
+   ],
+   "drawn_as": "text_label",
+   "note": "'phi1' right of M17"
+  },
+  {
+   "net": "VCLK1",
+   "side": "interior",
+   "anchor": [
+    245,
+    383
+   ],
+   "drawn_as": "text_label",
+   "note": "'phi1' over M20"
+  },
+  {
+   "net": "VCLK1",
+   "side": "interior",
+   "anchor": [
+    490,
+    383
+   ],
+   "drawn_as": "text_label",
+   "note": "'phi1' over M21, whose netlist gate is VCLK2 (mismatch)"
+  },
+  {
+   "net": "VCLK2",
+   "side": "interior",
+   "anchor": [
+    235,
+    290
+   ],
+   "drawn_as": "text_label",
+   "note": "'phi2' left of M16"
+  },
+  {
+   "net": "VCLK2",
+   "side": "interior",
+   "anchor": [
+    492,
+    158
+   ],
+   "drawn_as": "text_label",
+   "note": "'phi2' over M19"
+  },
+  {
+   "net": "VCLK2",
+   "side": "interior",
+   "anchor": [
+    235,
+    525
+   ],
+   "drawn_as": "text_label",
+   "note": "'phi2' left of M12"
+  },
+  {
+   "net": "VCLK2",
+   "side": "interior",
+   "anchor": [
+    502,
+    527
+   ],
+   "drawn_as": "text_label",
+   "note": "'phi2' right of M13, whose netlist gate is VCLK1 (mismatch)"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    671,
+    454
+   ],
+   "drawn_as": "none",
+   "note": "five unlabeled ground symbols: op-amp '+' (671,454), shunt switches M16 (315,352), M17 (430,352), M12 (315,585), M13 (430,585)"
+  },
+  {
+   "net": "VDD",
+   "side": "interior",
+   "anchor": [
+    755,
+    381
+   ],
+   "drawn_as": "none",
+   "note": "hidden inside the op-amp triangle"
+  },
+  {
+   "net": "VB1",
+   "side": "interior",
+   "anchor": [
+    755,
+    381
+   ],
+   "drawn_as": "none",
+   "note": "hidden inside the op-amp triangle"
+  },
+  {
+   "net": "VB2",
+   "side": "interior",
+   "anchor": [
+    755,
+    381
+   ],
+   "drawn_as": "none",
+   "note": "hidden inside the op-amp triangle"
+  },
+  {
+   "net": "VB3",
+   "side": "interior",
+   "anchor": [
+    755,
+    381
+   ],
+   "drawn_as": "none",
+   "note": "hidden inside the op-amp triangle"
+  },
+  {
+   "net": "IB1",
+   "side": "interior",
+   "anchor": [
+    755,
+    381
+   ],
+   "drawn_as": "none",
+   "note": "hidden inside the op-amp triangle (tail node of M8/M9)"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VSS",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     671,
+     454
+    ],
+    [
+     315,
+     352
+    ],
+    [
+     430,
+     352
+    ],
+    [
+     315,
+     585
+    ],
+    [
+     430,
+     585
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VSS",
+   "style": "split_wire_and_labels",
+   "note": "five separate unlabeled ground symbols (under the four shunt switches and at the op-amp '+' input); no rail or text"
+  },
+  {
+   "net": "VCLK1",
+   "style": "label_only",
+   "note": "no clock wire: each phi1 switch has a short gate stub with its own 'phi1' text"
+  },
+  {
+   "net": "VCLK2",
+   "style": "label_only",
+   "note": "no clock wire: each phi2 switch has its own 'phi2' text"
+  },
+  {
+   "net": "VIN1",
+   "style": "wire_and_label",
+   "note": "terminal (185,97), wire y~97 to C1"
+  },
+  {
+   "net": "VIN2",
+   "style": "wire_and_label",
+   "note": "terminal (185,238), wire to the M18 left lead"
+  },
+  {
+   "net": "VIN3",
+   "style": "wire_and_label",
+   "note": "terminal (184,471), wire to the M20 left lead"
+  },
+  {
+   "net": "net68",
+   "style": "wire",
+   "note": "dot (316,239): M18 right lead, M16 drain (down x~316), C2 (netlist C3) left plate"
+  },
+  {
+   "net": "net74",
+   "style": "wire",
+   "note": "dot (430,239): C2 right plate, M17 drain (down x~430), M19 left lead"
+  },
+  {
+   "net": "net66",
+   "style": "wire",
+   "note": "dot (314,469): M20 right lead, M12 drain, C3 (netlist C2) left plate"
+  },
+  {
+   "net": "net73",
+   "style": "wire",
+   "note": "dot (430,469): C3 right plate, M13 drain, M21 left lead"
+  },
+  {
+   "net": "net75",
+   "style": "wire",
+   "note": "summing node: vertical bus x~584 from y~97 (C1) through the dots (584,239) (M19) and (584,316) down to y~469 (M21); from (584,316) right to the dot (671,316): up x~671 to y~265 and right to CA, down to the op-amp '-' input y~354"
+  },
+  {
+   "net": "VOUT1",
+   "style": "wire_and_label",
+   "note": "op-amp output y~381 to the dot (864,381) (CA right side via x~864 up to y~265) and the terminal 'Vo(z)' (892,381)"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 372,
+   "pairs": [
+    [
+     "M18",
+     "M19"
+    ],
+    [
+     "M16",
+     "M17"
+    ]
+   ],
+   "self_symmetric": [
+    "C3"
+   ]
+  },
+  {
+   "axis": "vertical",
+   "coord": 371,
+   "pairs": [
+    [
+     "M20",
+     "M21"
+    ],
+    [
+     "M12",
+     "M13"
+    ]
+   ],
+   "self_symmetric": [
+    "C2"
+   ]
+  }
+ ],
+ "rows": [
+  [
+   "M18",
+   "C3",
+   "M19"
+  ],
+  [
+   "M16",
+   "M17"
+  ],
+  [
+   "M20",
+   "C2",
+   "M21"
+  ],
+  [
+   "M12",
+   "M13"
+  ]
+ ],
+ "columns": [
+  [
+   "M18",
+   "M20"
+  ],
+  [
+   "M16",
+   "M12"
+  ],
+  [
+   "C0",
+   "C3",
+   "C2"
+  ],
+  [
+   "M17",
+   "M13"
+  ],
+  [
+   "M19",
+   "M21"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "V1 direct path",
+   "function": "unswitched capacitor C1 from V1(z) to the summing node, top row y~97",
+   "devices": [
+    "C0"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "V2 switched-capacitor branch (C2)",
+   "function": "series phi1 (M18) / phi2 (M19) and shunt phi2 (M16) / phi1 (M17) around C2, mirror-symmetric about C2 on y~239",
+   "devices": [
+    "M18",
+    "M16",
+    "C3",
+    "M17",
+    "M19"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "V3 switched-capacitor branch (C3)",
+   "function": "series and shunt switches around C3 on y~469, a translated copy of the V2 branch (different phase labels on the right pair)",
+   "devices": [
+    "M20",
+    "M12",
+    "C2",
+    "M13",
+    "M21"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "integrator (op-amp + CA)",
+   "function": "op-amp triangle with CA from the summing node to Vo(z)",
+   "devices": [
+    "@OA1",
+    "C4"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": "Left to right: V1(z), V2(z), V3(z) enter from open terminals on the left edge (top to bottom), pass C1 directly or through their switched-capacitor branches into the vertical summing bus x~584, which feeds the op-amp '-' input; Vo(z) exits right at mid-height with CA fed back above the op-amp.",
+ "topology_differences": [
+  "Clock phases differ on two switches of the V3 branch: the figure labels the right shunt switch (net73 -> ground) phi2 and the right series switch (net73 -> summing node) phi1 (delay-free inverting branch), but the netlist has M13 on VCLK1 and M21 on VCLK2, i.e. the same phasing as the V2 branch. With phi1 = VCLK1 (all other six switches match), only these two gate nets are swapped; all drain/source connections match.",
+  "The op-amp is drawn as a triangle; the netlist realises it with 10 transistors (M0-M9) and the hidden ports VDD, VB1, VB2, VB3, IB1 (abstract symbol OA1).",
+  "The isolated phi1 switch glyph at the right is a symbol key, not a device.",
+  "Switch bulks (VSS) are not drawn; VSS appears only as five ground symbols.",
+  "Figure capacitor names C1/C2/C3/CA correspond to netlist C0/C3/C2/C4; the switches are unnamed."
+ ],
+ "confidence_notes": [
+  "Switch mapping by topology: V2 branch series phi1 = M18 (VIN2-net68), shunt left = M16, shunt right = M17, series right = M19 (net74-net75); V3 branch series left = M20 (VIN3-net66), shunt left = M12, shunt right = M13, series right = M21 (net73-net75). V2 = VIN2 and V3 = VIN3 by name, consistent with the Cadence redraw (VIN2 branch on top); either way one branch's right pair carries the phase mismatch because both netlist branches are phased identically.",
+  "Series switches have horizontal channels with the gate on top (gate_side top); source_toward follows the netlist source terminal (the right lead for all four). Shunt switches have vertical channels; source = the grounded bottom lead.",
+  "Clock 'ports' are recorded as text_label entries by the drawn phase text (phi1 -> VCLK1, phi2 -> VCLK2), including the two labels that contradict the netlist gates of M13/M21; hidden OTA ports are listed with drawn_as 'none' at the op-amp centre.",
+  "Coordinates read from 2x gridded zooms; about +/-3 px."
+ ]
+}

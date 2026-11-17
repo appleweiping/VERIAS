@@ -1,0 +1,99 @@
+{
+ "pair_id": "i2n_090",
+ "dataset": "image2net",
+ "license": "Apache-2.0 (Image2Net / ci2n_datasets validation set)",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/image2net/converted_spice/090.sp",
+   "sha256": "5945789b623a2f28a3539b8f57d04ed1e151140aa7ad15dfe13fff71501792a3"
+  },
+  {
+   "role": "original_golden_json",
+   "path": "/home/user/ext_data/image2net/validation/golden/090.json",
+   "sha256": "7f54bca24bd408bde7ee6217419323df329de1ba8815889a0728024dde3f0d79"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/image2net/validation/images/090.png",
+   "sha256": "0109c79d699cb8f858c3ecdf8e8af7db1a2638359690ec0775655bafce53daa4"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "cb49c7d828ecbaa3fc7c6a17b577ad77505981a10319d0df12c9ab1e93b23a6c",
+  "top_cell": "i2n_090",
+  "ports": [
+   "Vref",
+   "IN",
+   "OUT",
+   "VDD"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "6d35ffaeba8b0e7e07713e84efa66579e420c20e411d2ab5946b4dd55c426a1e",
+   "width": 434,
+   "height": 437,
+   "scale": 1.0,
+   "bytes": 66067,
+   "source_size": [
+    434,
+    437
+   ]
+  }
+ },
+ "n_devices_flat": 5,
+ "n_devices_flat_by_kind": {
+  "blackbox": 1,
+  "cap": 1,
+  "isrc": 1,
+  "mos": 2
+ },
+ "n_transistors_passives_flat": 3,
+ "complexity": "simple",
+ "hierarchical": true,
+ "cells": [],
+ "blackbox_cells": [
+  "OPAMP_SE"
+ ],
+ "needs_blackbox": true,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt i2n_090; ports = the labelled (non-auto, non-ground) nets in order of appearance; ground stays node 0",
+  "source is the SPICE converted from the Image2Net golden JSON by ext_data/_scripts/build_candidates.py (auto device names; MOS body = source when the golden has none)",
+  "dropped 3 comment line(s) (generator headers and commented-out lines)"
+ ],
+ "topo_hash": "d83e7374aac45b59e92d6f71e65e97f9",
+ "category": "hierarchical",
+ "family_id": "fam01061",
+ "drawing_abstractions": [
+  "opamp triangle (OPAMP_SE black box)"
+ ],
+ "names_match_drawing": "partial",
+ "names_match_note": "partial: device names are auto-generated (M1.., R1..); labelled nets keep the figure's names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: ok)",
+ "candidates_review": {
+  "verdict": "ok",
+  "note": ""
+ },
+ "candidates_tier": "B",
+ "source_ref": "ci2n_datasets/validation",
+ "subset": "recommended",
+ "parse_ok_flat": false,
+ "flat_error": "UnsupportedNetlistError: 1 problem(s) flattening input:\n  /home/user/Netlist2Schematic/data/r6_bench/i2n_090/input.sp:3: X1: subckt 'OPAMP_SE' is not defined (flatten; allow_blackbox=True keeps it as a black box)",
+ "parse_ok_flat_allow_blackbox": true,
+ "flat_device_count_allow_blackbox": 5,
+ "parse_ok_hier": false,
+ "hier_error": "ValueError: X1: undefined subcircuit 'OPAMP_SE'",
+ "family_members": [
+  "i2n_090"
+ ],
+ "split": "test"
+}

@@ -1,0 +1,496 @@
+{
+ "circuit": "cdb_lfa_five_transistor_ota_stacked_single_ended",
+ "image": "reference.png",
+ "image_px": [
+  591,
+  721
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "M1",
+   "netlist_name": "m1s",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    257,
+    119
+   ],
+   "bbox": [
+    235,
+    97,
+    279,
+    141
+   ],
+   "gate_side": "right",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M1s",
+   "netlist_name": "m1",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    257,
+    192
+   ],
+   "bbox": [
+    235,
+    170,
+    279,
+    214
+   ],
+   "gate_side": "right",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "m2s",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    393,
+    119
+   ],
+   "bbox": [
+    371,
+    97,
+    415,
+    141
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M2s",
+   "netlist_name": "m2",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    393,
+    192
+   ],
+   "bbox": [
+    371,
+    170,
+    415,
+    214
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M0",
+   "netlist_name": "m0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    218,
+    307
+   ],
+   "bbox": [
+    196,
+    285,
+    240,
+    329
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M0s",
+   "netlist_name": "m0s",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    218,
+    389
+   ],
+   "bbox": [
+    196,
+    367,
+    240,
+    411
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M3",
+   "netlist_name": "m3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    432,
+    307
+   ],
+   "bbox": [
+    410,
+    285,
+    454,
+    329
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M3s",
+   "netlist_name": "m3s",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    432,
+    389
+   ],
+   "bbox": [
+    410,
+    367,
+    454,
+    411
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M5",
+   "netlist_name": "m5",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    99,
+    490
+   ],
+   "bbox": [
+    77,
+    468,
+    121,
+    512
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M5s",
+   "netlist_name": "m5s",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    99,
+    577
+   ],
+   "bbox": [
+    77,
+    555,
+    121,
+    599
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M4",
+   "netlist_name": "m4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    318,
+    490
+   ],
+   "bbox": [
+    296,
+    468,
+    340,
+    512
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M4s",
+   "netlist_name": "m4s",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    318,
+    577
+   ],
+   "bbox": [
+    296,
+    555,
+    340,
+    599
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "i5",
+   "netlist_kind": "isrc",
+   "glyph": "source",
+   "absorbed_into": null,
+   "center": [
+    71,
+    148
+   ],
+   "bbox": [
+    51,
+    127,
+    92,
+    170
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "c1",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    546,
+    268
+   ],
+   "bbox": [
+    530,
+    250,
+    562,
+    325
+   ],
+   "gate_side": null,
+   "source_toward": null
+  }
+ ],
+ "abstract_symbols": [],
+ "ports": [
+  {
+   "net": "net17",
+   "side": "left",
+   "anchor": [
+    154,
+    389
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "net15",
+   "side": "right",
+   "anchor": [
+    498,
+    389
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vout",
+   "side": "right",
+   "anchor": [
+    546,
+    250
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "vdd",
+   "side": "top",
+   "anchor": [
+    325,
+    32
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "0",
+   "side": "bottom",
+   "anchor": [
+    207,
+    668
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "vdd",
+   "summary": "top"
+  },
+  {
+   "net": "0",
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "vdd",
+   "style": "wire",
+   "note": "unlabelled T supply symbol (325,32) on a top rail y~73 from x~71 (current source) to x~415"
+  },
+  {
+   "net": "0",
+   "style": "wire",
+   "note": "bottom rail y~620 (x 71-337) with one ground symbol (207,668); c1 has its own ground symbol at (546,325)"
+  },
+  {
+   "net": "vout",
+   "style": "wire",
+   "note": "unlabelled: right output node (418,250) wired right to the load capacitor"
+  },
+  {
+   "net": "net17",
+   "style": "wire",
+   "note": "M0/M0s common gate line ends in a bare wire stub at the left (154,389), no text"
+  },
+  {
+   "net": "net15",
+   "style": "wire",
+   "note": "M3/M3s common gate line ends in a bare wire stub at the right (498,389), no text"
+  },
+  {
+   "net": "net2",
+   "style": "wire",
+   "note": "i5 output wire x~71 down to the M5 drain and the M5/M5s gates, then right along y~493 to the M4/M4s gates"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 325,
+   "pairs": [
+    [
+     "m1s",
+     "m2s"
+    ],
+    [
+     "m1",
+     "m2"
+    ],
+    [
+     "m0",
+     "m3"
+    ],
+    [
+     "m0s",
+     "m3s"
+    ]
+   ]
+  },
+  {
+   "axis": "vertical",
+   "coord": 208.5,
+   "pairs": [
+    [
+     "m5",
+     "m4"
+    ],
+    [
+     "m5s",
+     "m4s"
+    ]
+   ]
+  }
+ ],
+ "groups": [
+  {
+   "name": "stacked PMOS mirror load",
+   "devices": [
+    "m1s",
+    "m1",
+    "m2s",
+    "m2"
+   ]
+  },
+  {
+   "name": "stacked NMOS input pair",
+   "devices": [
+    "m0",
+    "m0s",
+    "m3",
+    "m3s"
+   ]
+  },
+  {
+   "name": "stacked NMOS tail mirror with reference current source",
+   "devices": [
+    "m5",
+    "m5s",
+    "m4",
+    "m4s",
+    "i5"
+   ]
+  },
+  {
+   "name": "load capacitor",
+   "devices": [
+    "c1"
+   ]
+  }
+ ],
+ "signal_flow": "Five-transistor OTA with every transistor split into a two-device stack: inputs enter as bare gate stubs at the left (net17) and right (net15) of the input pair in the middle; the PMOS mirror is at the top under vdd, the tail mirror and its current source at the bottom left, and the output (right drain node) goes right to the load capacitor.",
+ "topology_differences": "Drawn labels of the PMOS stacks are swapped against the netlist: the device drawn 'M1' (top, source on vdd) is netlist m1s (source vdd, drain net1s) and the device drawn 'M1s' (drain on net8) is netlist m1; likewise drawn 'M2' = m2s and drawn 'M2s' = m2. NMOS labels agree with the netlist. Bulks are not drawn. Netlist ports net17/net15/vout have no text in the drawing.",
+ "confidence_notes": "Mapping by topology (rule 2): drawn M1/M1s/M2/M2s mapped to m1s/m1/m2s/m2 because the netlist's 's' devices of the PMOS stacks are the ones on vdd; the two devices of each stack share gate and size, so the drawn-label reading (M1 = m1) would be the alternative. All other labels taken as drawn.",
+ "rows": [
+  [
+   "m1s",
+   "m2s"
+  ],
+  [
+   "m1",
+   "m2"
+  ],
+  [
+   "m0",
+   "m3"
+  ],
+  [
+   "m0s",
+   "m3s"
+  ],
+  [
+   "m5",
+   "m4"
+  ],
+  [
+   "m5s",
+   "m4s"
+  ]
+ ],
+ "columns": [
+  [
+   "m1s",
+   "m1"
+  ],
+  [
+   "m2s",
+   "m2"
+  ],
+  [
+   "m0",
+   "m0s"
+  ],
+  [
+   "m3",
+   "m3s"
+  ],
+  [
+   "m5",
+   "m5s"
+  ],
+  [
+   "m4",
+   "m4s"
+  ]
+ ]
+}

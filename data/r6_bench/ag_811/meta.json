@@ -1,0 +1,171 @@
+{
+ "pair_id": "ag_811",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/811/811.cir",
+   "sha256": "11744426c0a7da4dfb2324029fca76f22568db5bd78e7668a736e42177ca0aa6"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/811/Port811.txt",
+   "sha256": "8e76c35dbd0506d46fb837a90ef3a83c14a70c65efc262d2c9971381a1085e09"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/811/Book811.png",
+   "sha256": "eb281d74fa9e24d6b0c12776d8cc440996be86d36238357e2c847eba1b45619f"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/811/Cadence811.png",
+   "sha256": "1031d866fe31f04278d1f607fe2bdb1eb038b032b7cf37d67e94618ea26ade03"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "8b088489a67ea1004212f279cceece7ebe8e2abda10ad9617a8b91345cf31ca6",
+  "top_cell": "ag_811",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VOUT1",
+   "VB1",
+   "VB2",
+   "VB3",
+   "IB1",
+   "VCLK1",
+   "VCLK2"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "d0b8a5feccdfba9c51f3079064d955e4ed7d7b1d7d9b971e7b3b7dba77f40b2c",
+   "width": 1500,
+   "height": 570,
+   "scale": 1.0,
+   "bytes": 28729,
+   "source_size": [
+    1500,
+    570
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "6f7f4d6e3e25cd37a6fbcb5451ad2fae852a86d18b43dc91f47429b74356664f",
+   "width": 3057,
+   "height": 1710,
+   "scale": 1.0,
+   "bytes": 72248,
+   "source_size": [
+    3057,
+    1710
+   ]
+  }
+ },
+ "n_devices_flat": 22,
+ "n_devices_flat_by_kind": {
+  "cap": 4,
+  "mos": 18
+ },
+ "n_transistors_passives_flat": 22,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_811 with the ports of Port811.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "20b3598efdaab732a6c7db5f128d46ae",
+ "category": "switched_capacitor",
+ "family_id": "fam00516",
+ "drawing_abstractions": [
+  "opamp triangle (absorbs M0-M9; abstract symbol OTA)",
+  "clocks drawn only as phase labels on each switch"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: caps C1=C2, C2=C5, C3=C1, CA=C4; switches mapped by topology; phi1=VCLK1, phi2=VCLK2, Vi(z)=VIN1, Vo(z)=VOUT1",
+ "drawing_mismatches": [
+  "OTA bias/supply ports VB1, VB2, VB3, IB1, VDD and internal nets net117-net121 are hidden inside the triangle",
+  "a legend switch symbol (phi1) at the lower right and a page number '14' are not devices"
+ ],
+ "reference_shows_same_circuit": "yes",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "604",
+ "subset": "test2",
+ "parse_ok_flat": true,
+ "flat_device_count": 22,
+ "flat_kinds": {
+  "cap": 4,
+  "nmos": 14,
+  "pmos": 4
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VIN1",
+  "VOUT1",
+  "VB1",
+  "VB2",
+  "VB3",
+  "IB1",
+  "VCLK1",
+  "VCLK2"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VIN1": "signal",
+  "VOUT1": "signal",
+  "VB1": "signal",
+  "VB2": "signal",
+  "VB3": "signal",
+  "IB1": "signal",
+  "VCLK1": "signal",
+  "VCLK2": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_811",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VOUT1",
+   "VB1",
+   "VB2",
+   "VB3",
+   "IB1",
+   "VCLK1",
+   "VCLK2"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 22
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_811"
+ ],
+ "split": "test2"
+}

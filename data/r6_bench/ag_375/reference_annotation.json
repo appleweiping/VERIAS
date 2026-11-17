@@ -1,0 +1,217 @@
+{
+ "circuit": "ag_375",
+ "image": "reference.png",
+ "image_px": [
+  420,
+  442
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "M0",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    140,
+    121
+   ],
+   "bbox": [
+    110,
+    97,
+    158,
+    145
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "label_side": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M1",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    272,
+    121
+   ],
+   "bbox": [
+    242,
+    97,
+    290,
+    145
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "label_side": null
+  },
+  {
+   "drawn_name": "Q2",
+   "netlist_name": "Q1",
+   "netlist_kind": "pnp",
+   "glyph": "bjt",
+   "absorbed_into": null,
+   "center": [
+    222,
+    245
+   ],
+   "bbox": [
+    205,
+    217,
+    245,
+    272
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": null
+  },
+  {
+   "drawn_name": "Q1",
+   "netlist_name": "Q0",
+   "netlist_kind": "pnp",
+   "glyph": "bjt",
+   "absorbed_into": null,
+   "center": [
+    95,
+    315
+   ],
+   "bbox": [
+    75,
+    289,
+    115,
+    343
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": null
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "VB1",
+   "side": "right",
+   "anchor": [
+    328,
+    122
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VOUT1",
+   "side": "right",
+   "anchor": [
+    306,
+    187
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    155,
+    55
+   ],
+   "drawn_as": "text_label"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "drawn_as": "rail_line",
+   "positions": [
+    [
+     155,
+     55
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "VSS",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     44,
+     400
+    ],
+    [
+     113,
+     400
+    ],
+    [
+     243,
+     400
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD",
+   "style": "wire_and_label",
+   "note": "top bar y~55 with V_DD text, both PMOS sources tap up into it"
+  },
+  {
+   "net": "VSS",
+   "style": "split_wire_and_labels",
+   "note": "three ground symbols: Q1(book) base, Q1(book) collector, Q2(book) collector; no text"
+  },
+  {
+   "net": "VB1",
+   "style": "wire_and_label",
+   "note": "common gate line y~121 to the Vb pin dot at the right"
+  },
+  {
+   "net": "net02",
+   "style": "wire",
+   "note": "left PMOS drain down x~113 to junction dot (113,245) = Q2 base and Q1 emitter"
+  },
+  {
+   "net": "VOUT1",
+   "style": "wire_and_label",
+   "note": "right PMOS drain, junction dot (243,187) to the 2V_BE open-circle pin"
+  }
+ ],
+ "symmetry": [],
+ "rows": [
+  [
+   "M0",
+   "M1"
+  ]
+ ],
+ "columns": [
+  [
+   "M0",
+   "Q0"
+  ],
+  [
+   "M1",
+   "Q1"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "PMOS current sources",
+   "devices": [
+    "M0",
+    "M1"
+   ]
+  },
+  {
+   "name": "stacked VBE (2VBE) generator",
+   "devices": [
+    "Q0",
+    "Q1"
+   ]
+  }
+ ],
+ "signal_flow": "PMOS current sources at the top (gates on Vb from the right) bias two stacked pnp emitter followers; output 2V_BE taken at the right PMOS drain on the right; VDD at the top, grounds at the bottom.",
+ "topology_differences": "No connectivity mismatch. Drawn names: Q1(book)=Q0, Q2(book)=Q1, Vb=VB1, 2V_BE=VOUT1; PMOS unlabeled. Bulk of the BJTs (netlist node 0) not drawn; PMOS bulks (VDD) not drawn.",
+ "confidence_notes": "Mapping by topology (book Q1 has base and collector grounded = netlist Q0; book Q2 base on net02 = netlist Q1; left PMOS drives net02 = M0) and confirmed by the Cadence redraw. The two PMOS are drawn with the same orientation (gates to the right), not mirrored."
+}

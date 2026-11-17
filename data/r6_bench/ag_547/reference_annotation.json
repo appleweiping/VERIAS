@@ -1,0 +1,314 @@
+{
+ "circuit": "ag_547",
+ "image": "reference.png",
+ "image_px": [
+  922,
+  570
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "L1 (left)",
+   "netlist_name": "L0",
+   "netlist_kind": "ind",
+   "glyph": "inductor",
+   "absorbed_into": null,
+   "center": [
+    518,
+    170
+   ],
+   "bbox": [
+    503,
+    140,
+    535,
+    200
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "L1 (right)",
+   "netlist_name": "L1",
+   "netlist_kind": "ind",
+   "glyph": "inductor",
+   "absorbed_into": null,
+   "center": [
+    700,
+    170
+   ],
+   "bbox": [
+    685,
+    140,
+    717,
+    200
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    540,
+    345
+   ],
+   "bbox": [
+    515,
+    318,
+    572,
+    372
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "M0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    672,
+    345
+   ],
+   "bbox": [
+    645,
+    318,
+    700,
+    372
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_varactor",
+   "absorbed_into": null,
+   "center": [
+    405,
+    365
+   ],
+   "bbox": [
+    380,
+    345,
+    430,
+    385
+   ],
+   "gate_side": "top",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_varactor",
+   "absorbed_into": null,
+   "center": [
+    815,
+    365
+   ],
+   "bbox": [
+    790,
+    345,
+    840,
+    385
+   ],
+   "gate_side": "top",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "R1",
+   "netlist_name": "R0",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    200,
+    255
+   ],
+   "bbox": [
+    185,
+    232,
+    215,
+    275
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "C1",
+   "netlist_name": "C1",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    200,
+    322
+   ],
+   "bbox": [
+    185,
+    312,
+    215,
+    333
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "C2",
+   "netlist_name": "C0",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    313,
+    280
+   ],
+   "bbox": [
+    298,
+    268,
+    328,
+    292
+   ],
+   "gate_side": null,
+   "source_toward": null
+  }
+ ],
+ "abstract_symbols": [],
+ "ports": [
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    722,
+    115
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    605,
+    540
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VOUT1",
+   "side": "top",
+   "anchor": [
+    565,
+    250
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VOUT2",
+   "side": "top",
+   "anchor": [
+    655,
+    250
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VCONT1",
+   "side": "left",
+   "anchor": [
+    157,
+    435
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "IB1",
+   "side": "bottom",
+   "anchor": [
+    605,
+    485
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "summary": "top"
+  },
+  {
+   "net": "VSS",
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD",
+   "style": "wire"
+  },
+  {
+   "net": "VCONT1",
+   "style": "wire",
+   "note": "bottom wire y~435 from the CP block to R1/C1, C2 and both varactor S/D ties; text 'Vcont' below it"
+  },
+  {
+   "net": "VOUT1",
+   "style": "wire",
+   "note": "node X"
+  },
+  {
+   "net": "VOUT2",
+   "style": "wire",
+   "note": "node Y"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 608,
+   "pairs": [
+    [
+     "M3",
+     "M0"
+    ],
+    [
+     "L0",
+     "L1"
+    ],
+    [
+     "M1",
+     "M4"
+    ]
+   ]
+  }
+ ],
+ "groups": [
+  {
+   "name": "LC tank + cross-coupled pair",
+   "devices": [
+    "L0",
+    "L1",
+    "M3",
+    "M0",
+    "M1",
+    "M4"
+   ]
+  },
+  {
+   "name": "loop filter / supply decoupling on Vcont",
+   "devices": [
+    "R0",
+    "C1",
+    "C0"
+   ]
+  }
+ ],
+ "signal_flow": "Control voltage Vcont (VCONT1) comes from the CP block at the left along a bottom wire to the RC filter and the two varactors; the cross-coupled LC VCO core sits at the right, differential output Vout taken between X (VOUT1) and Y (VOUT2) at two open-circle terminals at the top; VDD rail at the top (noise zigzag drawn above it), tail current source and ground at the bottom.",
+ "topology_differences": "The charge-pump block 'CP' is drawn but is not in the netlist (VCONT1 is a port there). The tail current source is drawn as an ideal source; in the netlist the tail node is the port IB1. Varactors are MOS with drain/source tied (netlist M1, M4: drain=source=VCONT1, gate=VOUT1/VOUT2). Both inductors are labelled L1 in the drawing. The zigzag above VDD is a supply-noise annotation.",
+ "confidence_notes": "X/Y (VOUT1/VOUT2) is a symmetric choice; taken as in the Cadence redraw (VOUT1 left). Then drawn M1=M3 (drain VOUT1), M2=M0, left L1=L0, right L1=L1, left varactor=M1 (gate VOUT1), right varactor=M4. R1=R0 (VDD-net038), C1=C1 (net038-VCONT1), C2=C0 (VDD-VCONT1). Varactor gate plate is on top (gate_side top). VCONT1 anchor placed at the CP block's output edge."
+}

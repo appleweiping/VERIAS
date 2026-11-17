@@ -1,0 +1,420 @@
+{
+ "circuit": "ag_82",
+ "image": "reference.png",
+ "image_px": [
+  534,
+  592
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "RD",
+   "netlist_name": "R0",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    171,
+    112
+   ],
+   "bbox": [
+    155,
+    93,
+    186,
+    130
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null
+  },
+  {
+   "drawn_name": "RD",
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    434,
+    112
+   ],
+   "bbox": [
+    418,
+    93,
+    450,
+    130
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null
+  },
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    140,
+    264
+   ],
+   "bbox": [
+    123,
+    240,
+    171,
+    288
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null
+  },
+  {
+   "drawn_name": "M3",
+   "netlist_name": "M3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    205,
+    264
+   ],
+   "bbox": [
+    189,
+    240,
+    236,
+    288
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null
+  },
+  {
+   "drawn_name": "M4",
+   "netlist_name": "M4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    396,
+    264
+   ],
+   "bbox": [
+    365,
+    240,
+    410,
+    288
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "M2",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    462,
+    264
+   ],
+   "bbox": [
+    431,
+    240,
+    478,
+    288
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null
+  },
+  {
+   "drawn_name": "M5",
+   "netlist_name": "M5",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    205,
+    396
+   ],
+   "bbox": [
+    189,
+    372,
+    236,
+    419
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null
+  },
+  {
+   "drawn_name": "M6",
+   "netlist_name": "M0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    396,
+    396
+   ],
+   "bbox": [
+    365,
+    372,
+    410,
+    419
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [
+  {
+   "kind": "current_source",
+   "net": "IB1",
+   "center": [
+    301,
+    505
+   ],
+   "note": "tail current source I_SS from the tail node (IB1) to ground; not a netlist device, IB1 is a port"
+  }
+ ],
+ "ports": [
+  {
+   "net": "VOUT1",
+   "side": "interior",
+   "anchor": [
+    256,
+    166
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VOUT2",
+   "side": "interior",
+   "anchor": [
+    344,
+    166
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VCONT1",
+   "side": "left",
+   "anchor": [
+    81,
+    264
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VCONT2",
+   "side": "left",
+   "anchor": [
+    81,
+    351
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VIN1",
+   "side": "left",
+   "anchor": [
+    147,
+    393
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VIN2",
+   "side": "left",
+   "anchor": [
+    147,
+    462
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "IB1",
+   "side": "bottom",
+   "anchor": [
+    301,
+    436
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    492,
+    46
+   ],
+   "drawn_as": "text_label"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "drawn_as": "rail_line",
+   "positions": [
+    [
+     300,
+     45
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "VSS",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     301,
+     562
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD",
+   "style": "wire_and_label",
+   "note": "thick top rail y~45 x 147-455 with V_DD text at the right"
+  },
+  {
+   "net": "VSS",
+   "style": "wire",
+   "note": "one ground symbol under the I_SS source"
+  },
+  {
+   "net": "VOUT1",
+   "style": "wire_and_label",
+   "note": "left RD/M1 drain node, junction to the left open-circle Vout terminal; strap y~196 to the M4 drain"
+  },
+  {
+   "net": "VOUT2",
+   "style": "wire_and_label",
+   "note": "right RD/M2 drain node, right open-circle Vout terminal; strap y~218 to the M3 drain"
+  },
+  {
+   "net": "VCONT1",
+   "style": "wire_and_label",
+   "note": "Vcont+ terminal at the left on the M1 gate line, continuing to the M3 gate"
+  },
+  {
+   "net": "VCONT2",
+   "style": "wire_and_label",
+   "note": "Vcont- terminal at the left; line y~351 runs right to x~500 and up to the M2 gate line which continues to M4"
+  },
+  {
+   "net": "VIN1",
+   "style": "wire_and_label"
+  },
+  {
+   "net": "VIN2",
+   "style": "wire_and_label",
+   "note": "Vin- terminal, line y~462 to x~433 and up to the M6 gate"
+  },
+  {
+   "net": "net28",
+   "style": "wire"
+  },
+  {
+   "net": "net34",
+   "style": "wire"
+  },
+  {
+   "net": "IB1",
+   "style": "wire"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 301,
+   "pairs": [
+    [
+     "R0",
+     "R1"
+    ],
+    [
+     "M1",
+     "M2"
+    ],
+    [
+     "M3",
+     "M4"
+    ],
+    [
+     "M5",
+     "M0"
+    ]
+   ]
+  }
+ ],
+ "rows": [
+  [
+   "R0",
+   "R1"
+  ],
+  [
+   "M1",
+   "M3",
+   "M4",
+   "M2"
+  ],
+  [
+   "M5",
+   "M0"
+  ]
+ ],
+ "columns": [
+  [
+   "R0",
+   "M1"
+  ],
+  [
+   "M3",
+   "M5"
+  ],
+  [
+   "M4",
+   "M0"
+  ],
+  [
+   "R1",
+   "M2"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "load resistors RD",
+   "devices": [
+    "R0",
+    "R1"
+   ]
+  },
+  {
+   "name": "Vcont-steered quad",
+   "devices": [
+    "M1",
+    "M2",
+    "M3",
+    "M4"
+   ]
+  },
+  {
+   "name": "input differential pair",
+   "devices": [
+    "M5",
+    "M0"
+   ]
+  }
+ ],
+ "signal_flow": "Mirror-symmetric Gilbert-type VGA: Vin enters from the left at the bottom pair M5/M6, Vcont from the left into the quad M1-M4, differential output Vout taken between the two RD loads at the top centre; VDD rail at the top, tail source and ground at the bottom.",
+ "topology_differences": "No connectivity mismatch. The tail source I_SS is drawn but is not a netlist device (its top node is the port IB1). Book names equal netlist names except book M6 = netlist M0; both RD resistors are drawn with the same name.",
+ "confidence_notes": "Mapping by topology (confirmed by the Cadence redraw): M1 (VOUT1, VCONT1, net28), M2 (VOUT2, VCONT2, net28), M3 (VOUT2, VCONT1, net34), M4 (VOUT1, VCONT2, net34), M5 (net28, VIN1), book M6 = M0 (net34, VIN2); left RD = R0 (VOUT1), right RD = R1 (VOUT2). Vcont+ = VCONT1, Vin+ = VIN1 by the drawn gate connections. Vout terminals sit between the loads at the top centre, recorded as interior."
+}

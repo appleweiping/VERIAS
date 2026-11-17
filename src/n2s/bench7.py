@@ -187,3 +187,23 @@ def assign_splits(items: list[dict], fractions=(("dev", 0.4), ("val", 0.2), ("te
             out[m["id"]] = best
             have[(best, m["stratum"])] += 1
     return out
+
+
+# ----------------------------------------------------------------------------- loading designer decks
+def load_design(text: str, name: str = "circuit", flatten: bool = True):
+    """Parse a deck whose design is either at the top level or in the LAST .subckt (ALIGN / round-6 inputs:
+    `.subckt <cell> <ports> ... .ends` with no instance). Hierarchy below the top is flattened when `flatten`;
+    the definitions stay available in `circuit.subckts` either way."""
+    from .netlist import Circuit, flatten_circuit, parse_netlist
+
+    c = parse_netlist(text, name, flatten=False)
+    if not c.devices and c.subckts:
+        top_name = list(c.subckts)[-1]
+        sub = c.subckts[top_name]
+        others = {k: v for k, v in c.subckts.items() if k != top_name}
+        c = Circuit(name=top_name, devices=list(sub.devices), ports=list(sub.ports), subckts=others)
+    if flatten and any(d.kind == "subckt" and d.model in c.subckts for d in c.devices):
+        subs = c.subckts
+        c = flatten_circuit(c)
+        c.subckts = subs
+    return c

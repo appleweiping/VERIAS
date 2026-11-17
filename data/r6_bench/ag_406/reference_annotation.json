@@ -1,0 +1,498 @@
+{
+ "circuit": "ag_406",
+ "image": "reference.png",
+ "image_px": [
+  1194,
+  542
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    116,
+    328
+   ],
+   "bbox": [
+    96,
+    306,
+    136,
+    350
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "M1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    340,
+    328
+   ],
+   "bbox": [
+    320,
+    306,
+    360,
+    350
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M3",
+   "netlist_name": "M2",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    467,
+    328
+   ],
+   "bbox": [
+    447,
+    306,
+    487,
+    350
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M4",
+   "netlist_name": "M3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    691,
+    328
+   ],
+   "bbox": [
+    671,
+    306,
+    711,
+    350
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M5",
+   "netlist_name": "M4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    820,
+    328
+   ],
+   "bbox": [
+    800,
+    306,
+    840,
+    350
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M6",
+   "netlist_name": "M5",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    1041,
+    328
+   ],
+   "bbox": [
+    1021,
+    306,
+    1061,
+    350
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "R1",
+   "netlist_name": "R0",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    152,
+    176
+   ],
+   "bbox": [
+    142,
+    156,
+    162,
+    196
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "R1",
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    305,
+    176
+   ],
+   "bbox": [
+    295,
+    156,
+    315,
+    196
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "R1",
+   "netlist_name": "R3",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    502,
+    176
+   ],
+   "bbox": [
+    492,
+    156,
+    512,
+    196
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "R1",
+   "netlist_name": "R2",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    657,
+    176
+   ],
+   "bbox": [
+    647,
+    156,
+    667,
+    196
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "R1",
+   "netlist_name": "R5",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    854,
+    176
+   ],
+   "bbox": [
+    844,
+    156,
+    864,
+    196
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "R1",
+   "netlist_name": "R4",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    1007,
+    176
+   ],
+   "bbox": [
+    997,
+    156,
+    1017,
+    196
+   ],
+   "gate_side": null,
+   "source_toward": null
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [
+  {
+   "kind": "ideal_current_source",
+   "net": "IB1",
+   "center": [
+    228,
+    435
+   ],
+   "note": "tail source 'I_SS' from the tail node to its own ground symbol; the tail node is netlist port IB1"
+  },
+  {
+   "kind": "ideal_current_source",
+   "net": "IB2",
+   "center": [
+    577,
+    435
+   ],
+   "note": "tail source 'I_SS' from the tail node to its own ground symbol; the tail node is netlist port IB2"
+  },
+  {
+   "kind": "ideal_current_source",
+   "net": "IB3",
+   "center": [
+    930,
+    435
+   ],
+   "note": "tail source 'I_SS' from the tail node to its own ground symbol; the tail node is netlist port IB3"
+  }
+ ],
+ "ports": [
+  {
+   "net": "IB1",
+   "side": "bottom",
+   "anchor": [
+    228,
+    372
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "IB2",
+   "side": "bottom",
+   "anchor": [
+    577,
+    372
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "IB3",
+   "side": "bottom",
+   "anchor": [
+    930,
+    372
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    1065,
+    110
+   ],
+   "drawn_as": "text_label"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    577,
+    500
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "summary": "top"
+  },
+  {
+   "net": "VSS",
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD",
+   "style": "wire_and_label",
+   "note": "top rail y~110 (x 130-1030) with text 'VDD' at its right end"
+  },
+  {
+   "net": "net16",
+   "style": "wire",
+   "note": "routed from the M4 drain (x~854) around the inner loop (x~1115, top y~67, left x~65) back to the M0 gate"
+  },
+  {
+   "net": "net15",
+   "style": "wire",
+   "note": "routed from the M5 drain (x~1007) around the outer loop (right edge x~1138, bottom y~395) back to the M1 gate"
+  },
+  {
+   "net": "net9",
+   "style": "wire"
+  },
+  {
+   "net": "net11",
+   "style": "wire"
+  },
+  {
+   "net": "net8",
+   "style": "wire_and_label",
+   "note": "drain node of M1 labelled 'Y' in the drawing"
+  },
+  {
+   "net": "net6",
+   "style": "wire_and_label",
+   "note": "drain node of M0 labelled 'X' in the drawing"
+  },
+  {
+   "net": "IB3",
+   "style": "wire"
+  },
+  {
+   "net": "VSS",
+   "style": "wire",
+   "note": "three ground symbols under the I_SS sources; no text"
+  },
+  {
+   "net": "IB2",
+   "style": "wire"
+  },
+  {
+   "net": "IB1",
+   "style": "wire"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 228,
+   "pairs": [
+    [
+     "M0",
+     "M1"
+    ],
+    [
+     "R0",
+     "R1"
+    ]
+   ]
+  },
+  {
+   "axis": "vertical",
+   "coord": 579,
+   "pairs": [
+    [
+     "M2",
+     "M3"
+    ],
+    [
+     "R3",
+     "R2"
+    ]
+   ]
+  },
+  {
+   "axis": "vertical",
+   "coord": 930.5,
+   "pairs": [
+    [
+     "M4",
+     "M5"
+    ],
+    [
+     "R5",
+     "R4"
+    ]
+   ]
+  }
+ ],
+ "rows": [
+  [
+   "M0",
+   "M1",
+   "M2",
+   "M3",
+   "M4",
+   "M5"
+  ],
+  [
+   "R0",
+   "R1",
+   "R3",
+   "R2",
+   "R5",
+   "R4"
+  ]
+ ],
+ "columns": [
+  [
+   "R0",
+   "M0"
+  ],
+  [
+   "R1",
+   "M1"
+  ],
+  [
+   "R3",
+   "M2"
+  ],
+  [
+   "R2",
+   "M3"
+  ],
+  [
+   "R5",
+   "M4"
+  ],
+  [
+   "R4",
+   "M5"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "stage 1",
+   "devices": [
+    "M0",
+    "M1",
+    "R0",
+    "R1"
+   ]
+  },
+  {
+   "name": "stage 2",
+   "devices": [
+    "M2",
+    "M3",
+    "R3",
+    "R2"
+   ]
+  },
+  {
+   "name": "stage 3",
+   "devices": [
+    "M4",
+    "M5",
+    "R5",
+    "R4"
+   ]
+  }
+ ],
+ "signal_flow": "Three resistively loaded differential pairs side by side, left to right (stage 1 -> 2 -> 3); the stage-3 outputs loop back over the top/around the frame to the stage-1 gates (ring oscillator); VDD rail on top, tail current sources and grounds at the bottom.",
+ "topology_differences": "The three tail current sources I_SS are drawn but are not netlist devices; their top nodes are the netlist ports IB1, IB2, IB3. MOS bulks are not drawn (netlist bulks VSS). All six resistors are labelled R1 in the book.",
+ "confidence_notes": "The circuit has a differential-swap automorphism: book M1..M6 -> netlist M0..M5 (chosen; matches the left-to-right order of the Cadence redraw) or the swapped assignment (M1,M0,M3,M2,M5,M4) are both connectivity-consistent. Resistors follow the drain they load: R0 (net6, X), R1 (net8, Y), R3, R2, R5, R4 left to right. Centres +/-3 px."
+}

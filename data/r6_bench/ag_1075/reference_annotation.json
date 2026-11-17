@@ -1,0 +1,859 @@
+{
+ "circuit": "ag_1075",
+ "image": "reference.png",
+ "image_px": [
+  1806,
+  760
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M11",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    336,
+    363
+   ],
+   "bbox": [
+    330,
+    341,
+    361,
+    386
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "note": "Vin,p inverter PMOS (VIN1 -> VOUT3)"
+  },
+  {
+   "drawn_name": "M5",
+   "netlist_name": "M12",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    474,
+    363
+   ],
+   "bbox": [
+    449,
+    341,
+    480,
+    386
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "note": "Vcmfb PMOS on the Vout,p node (VCM1 -> VOUT3)"
+  },
+  {
+   "drawn_name": "M6",
+   "netlist_name": "M13",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    614,
+    363
+   ],
+   "bbox": [
+    608,
+    341,
+    640,
+    386
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "note": "Vcmfb PMOS on the Vout,n node (VCM1 -> VOUT4)"
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "M14",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    752.5,
+    363
+   ],
+   "bbox": [
+    727,
+    341,
+    759,
+    386
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "note": "Vin,n inverter PMOS (VIN2 -> VOUT4)"
+  },
+  {
+   "drawn_name": "M3",
+   "netlist_name": "M15",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    336,
+    524
+   ],
+   "bbox": [
+    330,
+    502,
+    361,
+    546
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "note": "Vin,p inverter NMOS"
+  },
+  {
+   "drawn_name": "M7",
+   "netlist_name": "M16",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    474,
+    524
+   ],
+   "bbox": [
+    449,
+    502,
+    480,
+    546
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "note": "Vcmfb NMOS on the Vout,p node"
+  },
+  {
+   "drawn_name": "M8",
+   "netlist_name": "M17",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    614,
+    524
+   ],
+   "bbox": [
+    608,
+    502,
+    640,
+    546
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "note": "Vcmfb NMOS on the Vout,n node"
+  },
+  {
+   "drawn_name": "M4",
+   "netlist_name": "M18",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    752.5,
+    524
+   ],
+   "bbox": [
+    727,
+    502,
+    759,
+    546
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "note": "Vin,n inverter NMOS"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M10",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    1342.5,
+    263
+   ],
+   "bbox": [
+    1337,
+    241,
+    1368,
+    286
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "note": "clocked PMOS tail, gate CKlatch, source to the tee supply (1366,217)"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M0",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    1247,
+    365
+   ],
+   "bbox": [
+    1241,
+    343,
+    1272,
+    388
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "note": "left PMOS input, gate Vout,p (VOUT3), drain net36"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M1",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    1489.5,
+    365
+   ],
+   "bbox": [
+    1464,
+    343,
+    1495,
+    388
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "note": "right PMOS input, gate Vout,n (VOUT4), drain net55"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M2",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    1295,
+    449
+   ],
+   "bbox": [
+    1270,
+    427,
+    1300,
+    471
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "note": "left cross-coupled PMOS, source net36, drain Dout,p (VOUT1)"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M3",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    1441,
+    449
+   ],
+   "bbox": [
+    1436,
+    427,
+    1466,
+    471
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "note": "right cross-coupled PMOS, source net55, drain Dout,n (VOUT2)"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M6",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    1295,
+    548
+   ],
+   "bbox": [
+    1270,
+    526,
+    1300,
+    571
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "note": "left cross-coupled NMOS, drain Dout,p"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M7",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    1441,
+    548
+   ],
+   "bbox": [
+    1436,
+    526,
+    1466,
+    571
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "note": "right cross-coupled NMOS, drain Dout,n"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    1159,
+    437.5
+   ],
+   "bbox": [
+    1154,
+    416,
+    1184,
+    460
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "note": "reset switch on net36 (CKlatch), source to a local ground symbol (1183,487)"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M5",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    1576,
+    438
+   ],
+   "bbox": [
+    1551,
+    416,
+    1582,
+    460
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "note": "reset switch on net55 (CKlatch), source to a local ground symbol (1553,487)"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M9",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    1159,
+    548
+   ],
+   "bbox": [
+    1154,
+    526,
+    1184,
+    571
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "note": "reset switch on Dout,p (VOUT1), gate CKlatch"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M8",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    1576,
+    548
+   ],
+   "bbox": [
+    1551,
+    526,
+    1582,
+    571
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "note": "reset switch on Dout,n (VOUT2), gate CKlatch"
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [
+  {
+   "kind": "block",
+   "label": "Self-Regulated CMFB",
+   "center": [
+    969,
+    239
+   ],
+   "bbox": [
+    936,
+    215,
+    1003,
+    263
+   ],
+   "note": "Plain rectangle inside the green dashed box (~[820,198,1122,315]); inputs from the two pre-amplifier output wires (x~1037 and x~1052), output Vcmfb (left side, wire x~885 up to the pre-amplifier triangle), reference input pin 'Vcm,ref' (1028,255). No netlist devices: the CMFB circuit is not in the netlist and Vcm,ref is not a netlist net."
+  },
+  {
+   "kind": "overview_symbol",
+   "label": "Pre-Amplifier",
+   "center": [
+    890,
+    111
+   ],
+   "bbox": [
+    851,
+    51,
+    950,
+    171
+   ],
+   "note": "Blue fully differential amplifier triangle in the top block diagram, inputs Vin,p (+, y~94) and Vin,n (-, y~131) from pins at (752,94)/(752,131), outputs to the Latch triangle, Vcmfb into its bottom. It is an overview of the Dual-Inverter Amplifier drawn at transistor level below (M11-M18); not separate devices."
+  },
+  {
+   "kind": "overview_symbol",
+   "label": "Latch",
+   "center": [
+    1175,
+    111
+   ],
+   "bbox": [
+    1136,
+    51,
+    1233,
+    171
+   ],
+   "note": "Red latch triangle with a hysteresis mark in the top block diagram, outputs to pins Dout,p (1272,94) and Dout,n (1272,132). It is an overview of the StrongARM latch drawn at transistor level at the right (M0-M10); not separate devices."
+  }
+ ],
+ "ports": [
+  {
+   "net": "VIN1",
+   "side": "left",
+   "anchor": [
+    243,
+    438.5
+   ],
+   "drawn_as": "pin_stub",
+   "note": "open terminal 'Vin,p' at the left edge of the DIA box; also drawn as pin (752,94) in the top block diagram (not used as anchor)"
+  },
+  {
+   "net": "VIN2",
+   "side": "right",
+   "anchor": [
+    845,
+    438.5
+   ],
+   "drawn_as": "pin_stub",
+   "note": "open terminal 'Vin,n' at the right edge of the DIA box; also pin (752,131) in the block diagram"
+  },
+  {
+   "net": "VOUT3",
+   "side": "interior",
+   "anchor": [
+    403,
+    478
+   ],
+   "drawn_as": "pin_stub",
+   "note": "DIA output terminal 'Vout,p' hanging below the M11/M12 drain node (x~404, y~438)"
+  },
+  {
+   "net": "VOUT3",
+   "side": "interior",
+   "anchor": [
+    1212,
+    365
+   ],
+   "drawn_as": "pin_stub",
+   "note": "latch input terminal 'Vout,p' on the M0 gate (left of M0); joined to the DIA output only by name"
+  },
+  {
+   "net": "VOUT4",
+   "side": "interior",
+   "anchor": [
+    682,
+    479
+   ],
+   "drawn_as": "pin_stub",
+   "note": "DIA output terminal 'Vout,n' below the M13/M14 drain node"
+  },
+  {
+   "net": "VOUT4",
+   "side": "interior",
+   "anchor": [
+    1516,
+    365
+   ],
+   "drawn_as": "pin_stub",
+   "note": "latch input terminal 'Vout,n' on the M1 gate (right of M1)"
+  },
+  {
+   "net": "VOUT1",
+   "side": "interior",
+   "anchor": [
+    1215,
+    500.5
+   ],
+   "drawn_as": "pin_stub",
+   "note": "terminal 'Dout,p' pointing left from the left output node (1271,501); also pin (1272,94) in the block diagram"
+  },
+  {
+   "net": "VOUT2",
+   "side": "interior",
+   "anchor": [
+    1520,
+    500.5
+   ],
+   "drawn_as": "pin_stub",
+   "note": "terminal 'Dout,n' pointing right from the right output node (1465,501); also pin (1272,132) in the block diagram"
+  },
+  {
+   "net": "VCLK1",
+   "side": "interior",
+   "anchor": [
+    1298,
+    263
+   ],
+   "drawn_as": "pin_stub",
+   "note": "terminal 'CKlatch' on the M10 tail gate"
+  },
+  {
+   "net": "VCLK1",
+   "side": "left",
+   "anchor": [
+    1092,
+    548.5
+   ],
+   "drawn_as": "pin_stub",
+   "note": "terminal 'CKlatch' at the lower left; vertical x~1130 to the M4 and M9 gates"
+  },
+  {
+   "net": "VCLK1",
+   "side": "right",
+   "anchor": [
+    1644,
+    548
+   ],
+   "drawn_as": "pin_stub",
+   "note": "terminal 'CKlatch' at the lower right; vertical x~1607 to the M5 and M8 gates"
+  },
+  {
+   "net": "VCM1",
+   "side": "interior",
+   "anchor": [
+    543,
+    483
+   ],
+   "drawn_as": "text_label",
+   "drawn_terminal": true,
+   "note": "terminal 'Vcmfb' (rotated text) below the central gate node (543,438) of M12/M16/M13/M17; VCM1 is an internal net in the netlist, not a port"
+  },
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    543,
+    280
+   ],
+   "drawn_as": "none",
+   "note": "two unlabeled tee supply symbols: DIA (543,280) and latch (1366,217)"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    543,
+    605
+   ],
+   "drawn_as": "none",
+   "note": "four unlabeled ground symbols: DIA (543,605), latch bottom (1366,630), M4 local (1183,487), M5 local (1553,487)"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "drawn_as": "tee_symbol",
+   "positions": [
+    [
+     543,
+     280
+    ],
+    [
+     1366,
+     217
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "VSS",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     543,
+     605
+    ],
+    [
+     1366,
+     630
+    ],
+    [
+     1183,
+     487
+    ],
+    [
+     1553,
+     487
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD",
+   "style": "split_wire_and_labels",
+   "note": "DIA top rail y~303 (x 359-729) with tee (543,280); latch tee (1366,217) directly on the M10 source. No 'VDD' text."
+  },
+  {
+   "net": "VSS",
+   "style": "split_wire_and_labels",
+   "note": "DIA bottom rail y~583 (x 359-729) to ground (543,605); latch bottom rail y~607 (x 1183-1553: M9, M6, M7, M8 sources) to ground (1366,630); M4 and M5 sources each to their own ground symbol. No text."
+  },
+  {
+   "net": "VIN1",
+   "style": "wire_and_label",
+   "note": "pin (243,438) to the dot (292,438), vertical x~292 to the M11 (y~363) and M15 (y~524) gates"
+  },
+  {
+   "net": "VIN2",
+   "style": "wire_and_label",
+   "note": "pin (845,438) to the dot (796,438), vertical x~796 to the M14 and M18 gates"
+  },
+  {
+   "net": "VOUT3",
+   "style": "split_wire_and_labels",
+   "note": "DIA node y~438 (x 359-450: M11, M15, M12, M16 drains) with pin 'Vout,p' (403,478); a separate pin 'Vout,p' on the latch M0 gate; also the upper pre-amp output wire in the block diagram"
+  },
+  {
+   "net": "VOUT4",
+   "style": "split_wire_and_labels",
+   "note": "DIA node y~438 (x 638-729) with pin 'Vout,n' (682,479); separate pin 'Vout,n' on the latch M1 gate"
+  },
+  {
+   "net": "VCM1",
+   "style": "wire_and_label",
+   "note": "central gate node: verticals x~517 (M12/M16 gates) and x~571 (M13/M17 gates) joined by y~438 through the dot (543,438) with terminal 'Vcmfb' below"
+  },
+  {
+   "net": "VCLK1",
+   "style": "split_wire_and_labels",
+   "note": "three separate 'CKlatch' terminals: M10 gate; x~1130 to M4/M9 gates; x~1607 to M5/M8 gates"
+  },
+  {
+   "net": "VOUT1",
+   "style": "wire_and_label",
+   "note": "left output column x~1271 (M2 drain, M6 drain), dots y~501 (pin Dout,p), y~511 (cross wire right to the M3/M7 gate column x~1398), y~521 (M9 drain via y~521)"
+  },
+  {
+   "net": "VOUT2",
+   "style": "wire_and_label",
+   "note": "right output column x~1465 (M3, M7 drains), cross wire y~487 left to the M2/M6 gate column x~1338, M8 drain via y~521, pin Dout,n"
+  },
+  {
+   "net": "net81",
+   "style": "wire",
+   "note": "tail node: M10 drain at the dot (1367,307), horizontal y~307 (x 1271-1465) to the M0/M1 sources (bulks of M0-M3 not drawn)"
+  },
+  {
+   "net": "net36",
+   "style": "wire",
+   "note": "dot (1271,402): M0 drain, M2 source, and via y~402 to x~1183 the M4 drain"
+  },
+  {
+   "net": "net55",
+   "style": "wire",
+   "note": "dot (1465,402): M1 drain, M3 source, and via y~402 to x~1553 the M5 drain"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 544,
+   "pairs": [
+    [
+     "M11",
+     "M14"
+    ],
+    [
+     "M12",
+     "M13"
+    ],
+    [
+     "M15",
+     "M18"
+    ],
+    [
+     "M16",
+     "M17"
+    ]
+   ],
+   "self_symmetric": []
+  },
+  {
+   "axis": "vertical",
+   "coord": 1368,
+   "pairs": [
+    [
+     "M0",
+     "M1"
+    ],
+    [
+     "M2",
+     "M3"
+    ],
+    [
+     "M6",
+     "M7"
+    ],
+    [
+     "M4",
+     "M5"
+    ],
+    [
+     "M9",
+     "M8"
+    ]
+   ],
+   "self_symmetric": [
+    "M10"
+   ]
+  }
+ ],
+ "rows": [
+  [
+   "M11",
+   "M12",
+   "M13",
+   "M14"
+  ],
+  [
+   "M15",
+   "M16",
+   "M17",
+   "M18"
+  ],
+  [
+   "M10"
+  ],
+  [
+   "M0",
+   "M1"
+  ],
+  [
+   "M4",
+   "M2",
+   "M3",
+   "M5"
+  ],
+  [
+   "M9",
+   "M6",
+   "M7",
+   "M8"
+  ]
+ ],
+ "columns": [
+  [
+   "M11",
+   "M15"
+  ],
+  [
+   "M12",
+   "M16"
+  ],
+  [
+   "M13",
+   "M17"
+  ],
+  [
+   "M14",
+   "M18"
+  ],
+  [
+   "M4",
+   "M9"
+  ],
+  [
+   "M2",
+   "M6"
+  ],
+  [
+   "M3",
+   "M7"
+  ],
+  [
+   "M5",
+   "M8"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "Dual-Inverter Amplifier (DIA)",
+   "function": "pre-amplifier: input inverters M11/M15 (Vin,p) and M14/M18 (Vin,n) with the Vcmfb-controlled inverters M12/M16 and M13/M17 in parallel on each output; blue dashed box ~[186,198,935,658] with caption",
+   "devices": [
+    "M11",
+    "M12",
+    "M13",
+    "M14",
+    "M15",
+    "M16",
+    "M17",
+    "M18"
+   ],
+   "drawn_box": true
+  },
+  {
+   "name": "StrongARM Latch",
+   "function": "PMOS-input StrongARM latch: clocked tail M10, input pair M0/M1, cross-coupled M2/M3 + M6/M7, reset switches M4/M5/M9/M8; red dashed box ~[975,198,1732,658] with caption",
+   "devices": [
+    "M10",
+    "M0",
+    "M1",
+    "M2",
+    "M3",
+    "M6",
+    "M7",
+    "M4",
+    "M5",
+    "M9",
+    "M8"
+   ],
+   "drawn_box": true
+  }
+ ],
+ "signal_flow": "Left to right: Vin,p/Vin,n enter at mid-height on the left and right edges of the DIA (lower left), its outputs Vout,p/Vout,n leave as terminals and re-enter the StrongARM latch (right) by name at the input-pair gates, and Dout,p/Dout,n leave the latch's mid-height output columns; a top block diagram (Vin -> Pre-Amplifier -> Latch -> Dout, with the Self-Regulated CMFB feeding Vcmfb back) repeats the flow; supplies on top, grounds at the bottom.",
+ "topology_differences": [
+  "The figure has a top block diagram (Pre-Amplifier triangle, Latch triangle, CMFB box) that repeats the same circuit at block level; the devices are annotated on the transistor-level drawings (recorded under external_elements, not as abstract_symbols, because every device is also drawn as a transistor).",
+  "The Self-Regulated CMFB block (box with input pin Vcm,ref) that drives Vcmfb is not in the netlist; there VCM1 (= Vcmfb) is an internal net connected only to the gates of M12, M13, M16, M17 (undriven, not a port), while the DIA drawing shows Vcmfb as a terminal.",
+  "MOS bulks are not drawn (3-terminal symbols): netlist bulks of M0-M3 and M10 are net81 (the tail node; non-source tie for M2/M3), DIA and latch NMOS to VSS, DIA PMOS to VDD.",
+  "VDD and VSS appear only as unlabeled tee and ground symbols (two tees, four grounds).",
+  "No drain/gate/source connectivity mismatch for the 19 drawn transistors."
+ ],
+ "confidence_notes": [
+  "DIA mapping by topology (book label -> netlist): M1->M11, M5->M12, M6->M13, M2->M14, M3->M15, M7->M16, M8->M17, M4->M18; latch devices are unlabeled in the figure and mapped by topology (tail M10, inputs M0/M1, cross-coupled PMOS M2/M3 and NMOS M6/M7, resets M4/M5 on net36/net55 and M9/M8 on the outputs).",
+  "The netlist is left/right symmetric, so the side assignment rests on the names: VIN1 = Vin,p, VIN2 = Vin,n, VOUT3 = Vout,p, VOUT4 = Vout,n, VOUT1 = Dout,p, VOUT2 = Dout,n, VCLK1 = CKlatch, VCM1 = Vcmfb; consistent with the Cadence redraw (VIN1/M11 left, M0 driven by VOUT3) and with the figure's left latch input Vout,p producing Dout,p.",
+  "Centres = midpoint of gate plate and channel bar, at the channel's vertical middle; read from 3x gridded zooms, about +/-2 px. M10's lead lies on the latch axis (x~1367) but its glyph is offset left; listed as self-symmetric approximately.",
+  "Accept despite the missing CMFB: the CMFB is drawn only as an abstract box, and every transistor-level wire of the figure is present in the netlist; the only loss is that VCM1 is not exported as a port."
+ ]
+}

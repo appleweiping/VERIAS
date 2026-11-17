@@ -1,0 +1,263 @@
+{
+ "circuit": "ag_129",
+ "image": "reference.png",
+ "image_px": [
+  438,
+  520
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "M2",
+   "netlist_name": "M0",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    277,
+    106
+   ],
+   "bbox": [
+    263,
+    82,
+    312,
+    130
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M2",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    277,
+    282
+   ],
+   "bbox": [
+    263,
+    258,
+    312,
+    306
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "MB",
+   "netlist_name": "M3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    191,
+    432
+   ],
+   "bbox": [
+    155,
+    408,
+    223,
+    456
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "CG",
+   "netlist_name": "C1",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    177,
+    86
+   ],
+   "bbox": [
+    162,
+    74,
+    193,
+    98
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "CB",
+   "netlist_name": "C0",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    149,
+    282
+   ],
+   "bbox": [
+    138,
+    268,
+    160,
+    298
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "RG",
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    226,
+    149
+   ],
+   "bbox": [
+    207,
+    141,
+    245,
+    157
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "R0",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    222,
+    352
+   ],
+   "bbox": [
+    214,
+    333,
+    230,
+    370
+   ],
+   "gate_side": null,
+   "source_toward": null
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [
+  {
+   "kind": "ideal_current_source",
+   "net": "IB1",
+   "center": [
+    98,
+    392
+   ],
+   "note": "Circle 'I_B1' (arrow right) fed from a tee supply symbol at (45,348) (VDD) into the IB1 node at (155,392); not a netlist device, IB1 is a netlist port."
+  }
+ ],
+ "ports": [
+  {
+   "net": "VIN1",
+   "side": "left",
+   "anchor": [
+    89,
+    282
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VOUT1",
+   "side": "right",
+   "anchor": [
+    354,
+    216
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    380,
+    40
+   ],
+   "drawn_as": "text_label"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    310,
+    362
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "IB1",
+   "side": "interior",
+   "anchor": [
+    155,
+    392
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "summary": "top"
+  },
+  {
+   "net": "VSS",
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VOUT1",
+   "style": "wire_and_label"
+  },
+  {
+   "net": "net02",
+   "style": "wire"
+  },
+  {
+   "net": "VDD",
+   "style": "wire_and_label",
+   "note": "top bar y~39 (x 155-332) with text 'VDD'; a second unlabeled tee (45,348) feeds I_B1"
+  },
+  {
+   "net": "IB1",
+   "style": "wire",
+   "note": "node (155,392)-(222,392) joining the I_B1 source, the MB drain/gate and the bottom of R0; no label"
+  },
+  {
+   "net": "VSS",
+   "style": "wire",
+   "note": "two separate ground symbols (under M1 at (310,358) and under MB at (155,490)); no text"
+  },
+  {
+   "net": "net30",
+   "style": "wire"
+  },
+  {
+   "net": "VIN1",
+   "style": "wire_and_label"
+  }
+ ],
+ "symmetry": [],
+ "rows": [
+  [
+   "M3",
+   "R0"
+  ]
+ ],
+ "columns": [
+  [
+   "M0",
+   "M2"
+  ]
+ ],
+ "groups": [],
+ "signal_flow": "Vin enters from the left through CB into the gate of M1 (NMOS common source); the output node between M1 and the PMOS load M2 exits right (Vout); VDD on top, ground at the bottom; the bias branch (I_B1, MB, R0) sits lower left.",
+ "topology_differences": "The current source I_B1 (from a supply tee into node IB1) is drawn but is not a netlist device: IB1 is a port in the netlist. MOS bulks are not drawn (netlist bulks VDD/VSS). Ground is drawn as two separate ground symbols.",
+ "confidence_notes": "Book->netlist: M2->M0, M1->M2, MB->M3, CG->C1, CB->C0, RG->R1, the unlabeled bias resistor->R0 (Cadence redraw names). MB is drawn rotated (gate plate right of the channel, drain stub at top-left to the IB1 node, source arrow bottom-left to ground). Centres +/-3 px."
+}

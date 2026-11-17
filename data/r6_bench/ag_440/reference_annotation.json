@@ -1,0 +1,91 @@
+{
+  "circuit": "ag_440",
+  "image": "reference.png",
+  "image_px": [516, 376],
+  "coordinate_convention": "pixels, origin top-left, y grows downward",
+  "devices": [
+    {"drawn_name": "PFD", "netlist_name": "XI0", "netlist_kind": "subckt", "glyph": "box", "absorbed_into": "pfd_XI0",
+     "center": [104, 183], "bbox": [67, 109, 141, 257], "gate_side": null, "source_toward": null, "label_side": "inside"},
+    {"drawn_name": null, "netlist_name": "XI1", "netlist_kind": "subckt", "glyph": "inverter_symbol", "absorbed_into": "inverter_XI1",
+     "center": [203, 140], "bbox": [184, 118, 232, 162], "gate_side": null, "source_toward": null, "label_side": null},
+    {"drawn_name": "M2", "netlist_name": "M0", "netlist_kind": "pmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [322, 66], "bbox": [316, 48, 348, 84], "gate_side": "left", "source_toward": "up", "label_side": "right"},
+    {"drawn_name": "M4", "netlist_name": "M1", "netlist_kind": "pmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [322, 139], "bbox": [316, 121, 348, 157], "gate_side": "left", "source_toward": "up", "label_side": "right"},
+    {"drawn_name": "M3", "netlist_name": "M2", "netlist_kind": "nmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [322, 226.5], "bbox": [316, 208, 348, 245], "gate_side": "left", "source_toward": "down", "label_side": "right"},
+    {"drawn_name": "M1", "netlist_name": "M3", "netlist_kind": "nmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [322, 300], "bbox": [316, 282, 348, 318], "gate_side": "left", "source_toward": "down", "label_side": "right"},
+    {"drawn_name": null, "netlist_name": "M6", "netlist_kind": "nmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [212.5, 196], "bbox": [194, 188, 232, 226], "gate_side": "top", "source_toward": "right", "label_side": null},
+    {"drawn_name": null, "netlist_name": "M5", "netlist_kind": "pmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [213, 257.5], "bbox": [194, 225, 232, 265], "gate_side": "bottom", "source_toward": "left", "label_side": null},
+    {"drawn_name": "C", "netlist_name": "C0", "netlist_kind": "cap", "glyph": "capacitor", "absorbed_into": null,
+     "center": [418, 243], "bbox": [405, 233, 432, 253], "gate_side": null, "source_toward": null, "label_side": "right"}
+  ],
+  "abstract_symbols": [
+    {"id": "pfd_XI0", "kind": "block", "netlist_devices": ["XI0"], "center": [104, 183],
+     "note": "PFD subckt instance XI0 drawn as one labelled box: inputs A (top-left) and B (bottom-left), outputs QA (top-right) and QB (bottom-right); its 40 internal transistors (NAND/NOR/INVERTER cells) are not drawn."},
+    {"id": "inverter_XI1", "kind": "inverter", "netlist_devices": ["XI1"], "center": [203, 140],
+     "note": "INVERTER subckt instance XI1 drawn as one inverter gate (triangle + bubble) from QA to the QA-bar line."}
+  ],
+  "ports": [
+    {"net": "LOGICA1", "side": "left", "anchor": [37, 124], "drawn_as": "pin_stub", "note": "open-circle terminal 'A' into the PFD box"},
+    {"net": "LOGICB1", "side": "left", "anchor": [37, 241], "drawn_as": "pin_stub", "note": "open-circle terminal 'B' into the PFD box"},
+    {"net": "VCONT1", "side": "right", "anchor": [448, 184], "drawn_as": "pin_stub", "note": "open-circle terminal 'Vcont' at the right end of the output line"},
+    {"net": "VB2", "side": "interior", "anchor": [286, 66], "drawn_as": "pin_stub", "note": "filled-dot terminal 'Vb2' left of the M2 (netlist M0) gate"},
+    {"net": "VB1", "side": "interior", "anchor": [286, 300], "drawn_as": "pin_stub", "note": "filled-dot terminal 'Vb1' left of the M1 (netlist M3) gate"},
+    {"net": "VDD", "side": "top", "anchor": [346, 36], "drawn_as": "text_label", "note": "tee bar named 'VDD' on the M2 source; a second named tee at (212,172) on the TG NMOS gate"},
+    {"net": "VSS", "side": "bottom", "anchor": [346, 340], "drawn_as": "none", "note": "ground symbols under M1, under the TG PMOS gate and under C"}
+  ],
+  "rails": [
+    {"net": "VDD", "drawn_as": "tee_symbol_with_text", "positions": [[346, 36], [212, 172]], "summary": "top"},
+    {"net": "VSS", "drawn_as": "ground_symbol", "positions": [[346, 340], [212, 290], [418, 282]], "summary": "bottom"}
+  ],
+  "net_presentation": [
+    {"net": "VDD", "style": "split_wire_and_labels", "note": "Two separate named tee symbols: on the M2 (netlist M0) source and on the TG NMOS (netlist M6) gate."},
+    {"net": "VSS", "style": "split_wire_and_labels", "note": "Three separate ground symbols: M1 (netlist M3) source, TG PMOS (netlist M5) gate, C (netlist C0)."},
+    {"net": "LOGICA1", "style": "wire_and_label", "note": "Terminal 'A' and stub into the PFD box."},
+    {"net": "LOGICB1", "style": "wire_and_label", "note": "Terminal 'B' and stub into the PFD box."},
+    {"net": "net36", "style": "wire_and_label", "note": "Wire y~140 from the PFD QA output to the inverter input; text 'QA' above."},
+    {"net": "net35", "style": "wire_and_label", "note": "Wire y~140 from the inverter bubble to the M4 (netlist M1) gate; text 'QA-bar' above."},
+    {"net": "net34", "style": "wire_and_label", "note": "Wire y~225 from the PFD QB output to the left node of the transmission gate; text 'QB' below."},
+    {"net": "net31", "style": "wire_and_label", "note": "Wire y~225 from the right node of the transmission gate to the M3 (netlist M2) gate; text 'QB-delta' below."},
+    {"net": "net38", "style": "wire", "note": "Short x~345 segment: M2 (netlist M0) drain to M4 (netlist M1) source."},
+    {"net": "net37", "style": "wire", "note": "Short x~345 segment: M3 (netlist M2) source to M1 (netlist M3) drain."},
+    {"net": "VCONT1", "style": "wire_and_label", "note": "Dot (346,184) on the M4/M3 drain column, horizontal y~184 to the 'Vcont' terminal with the C tap at x~418."},
+    {"net": "VB1", "style": "wire_and_label", "note": "Dot terminal 'Vb1' with a short stub into the M1 (netlist M3) gate."},
+    {"net": "VB2", "style": "wire_and_label", "note": "Dot terminal 'Vb2' with a short stub into the M2 (netlist M0) gate."}
+  ],
+  "symmetry": [
+    {"axis": "horizontal", "coord": 183, "pairs": [["M0", "M3"], ["M1", "M2"]], "self_symmetric": [],
+     "note": "complementary charge-pump halves mirrored about the Vcont line (PMOS above, NMOS below)"},
+    {"axis": "horizontal", "coord": 226.5, "pairs": [["M6", "M5"]], "self_symmetric": [],
+     "note": "transmission-gate devices mirrored about the QB/QB-delta line"}
+  ],
+  "rows": [["XI0", "XI1", "M1"], ["M6"], ["M5"]],
+  "columns": [["M0", "M1", "M2", "M3"], ["M6", "M5"]],
+  "groups": [
+    {"name": "PFD", "function": "phase-frequency detector block XI0", "devices": ["XI0"], "drawn_box": true},
+    {"name": "UP path", "function": "inverter XI1 makes QA-bar for the PMOS switch M4 (netlist M1)", "devices": ["XI1"], "drawn_box": false},
+    {"name": "DOWN-path delay matching", "function": "always-on transmission gate (netlist M6 NMOS gate VDD, M5 PMOS gate VSS) matching the inverter delay for QB", "devices": ["M6", "M5"], "drawn_box": false},
+    {"name": "Charge pump", "function": "M2/M4 (netlist M0/M1) PMOS source and switch, M3/M1 (netlist M2/M3) NMOS switch and sink, loop capacitor C (netlist C0)", "devices": ["M0", "M1", "M2", "M3", "C0"], "drawn_box": false}
+  ],
+  "signal_flow": {
+    "inputs_side": "left: A and B terminals into the PFD box",
+    "outputs_side": "right: Vcont terminal at the right edge, mid height",
+    "direction": "left to right: PFD -> inverter (QA path, upper) and transmission gate (QB path, lower) -> charge-pump column -> Vcont; VDD on top, ground symbols at the bottom",
+    "notes": "Textbook (Razavi) charge pump with PFD and delay-matched UP/DOWN drive; the PFD and inverter are hierarchical symbols."
+  },
+  "topology_differences": [
+    "Hierarchical deck: the top cell has the PFD instance XI0 (drawn as a box) and the INVERTER instance XI1 (drawn as a gate symbol); the PFD-internal NAND/NOR/INVERTER transistors and nets are not drawn.",
+    "Device names differ: book M1->M3, M2->M0, M3->M2, M4->M1; the transmission-gate devices (netlist M6 NMOS, M5 PMOS) and C (C0) carry no or other labels.",
+    "Bodies are not drawn; netlist bulks are VDD for PMOS and VSS for NMOS (TG PMOS M5 bulk VDD, NMOS M6 bulk VSS).",
+    "No connectivity mismatch: QA->inverter->M4 gate, QB->TG->M3 gate, M2/M1 gates on Vb2/Vb1, C from Vcont to ground."
+  ],
+  "confidence_notes": [
+    "TG mapping by polarity: the upper device has its gate on the VDD tee and its arrow points away from the channel (NMOS = netlist M6); the lower device has its gate on ground and its arrow points into the channel (PMOS = netlist M5). M6 source (net31) is the right node and M5 source (net34) the left node, per the netlist.",
+    "Centres measured from dark pixel runs (gate plate x~318.5, channel x~326 for the charge-pump column); +/-2 px. PFD and inverter centres are box/glyph centres.",
+    "VB1/VB2 ports are interior dot terminals next to their gates, not at the drawing edge."
+  ]
+}

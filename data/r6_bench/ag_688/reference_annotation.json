@@ -1,0 +1,55 @@
+{
+  "circuit": "ag_688",
+  "image": "reference.png",
+  "image_px": [962, 590],
+  "coordinate_convention": "pixels, origin top-left, y grows downward",
+  "devices": [
+    {"drawn_name": "R1", "netlist_name": "R1", "netlist_kind": "res", "glyph": "resistor", "absorbed_into": null,
+     "center": [322, 135], "bbox": [285, 114, 362, 158], "gate_side": null, "source_toward": null,
+     "note": "Horizontal zig-zag on the bypass wire y~135 from the Vin junction (170,290) over to x~518 (VOUT1)."},
+    {"drawn_name": "C1", "netlist_name": "C1", "netlist_kind": "cap", "glyph": "capacitor", "absorbed_into": null,
+     "center": [325, 290], "bbox": [310, 250, 340, 330], "gate_side": null, "source_toward": null,
+     "note": "Series capacitor on the main horizontal y~290 between the Vin junction and the Vout junction."},
+    {"drawn_name": "R2", "netlist_name": "R0", "netlist_kind": "res", "glyph": "resistor", "absorbed_into": null,
+     "center": [518, 405], "bbox": [497, 362, 540, 446], "gate_side": null, "source_toward": null,
+     "note": "Vertical zig-zag from the output junction (518,290) down to a ground symbol."},
+    {"drawn_name": "C2", "netlist_name": "C0", "netlist_kind": "cap", "glyph": "capacitor", "absorbed_into": null,
+     "center": [672, 405], "bbox": [630, 393, 714, 417], "gate_side": null, "source_toward": null,
+     "note": "Vertical shunt capacitor from the output junction (672,290) down to a second ground symbol."}
+  ],
+  "abstract_symbols": [],
+  "external_elements": [],
+  "ports": [
+    {"net": "VIN1", "side": "left", "anchor": [93, 290], "drawn_as": "pin_stub"},
+    {"net": "VOUT1", "side": "right", "anchor": [787, 290], "drawn_as": "pin_stub"},
+    {"net": "VSS", "side": "bottom", "anchor": [518, 527], "drawn_as": "none"}
+  ],
+  "rails": [
+    {"net": "VSS", "drawn_as": "ground_symbol", "positions": [[518, 527], [672, 527]], "summary": "bottom"}
+  ],
+  "net_presentation": [
+    {"net": "VIN1", "style": "wire_and_label", "note": "Open-circle pin (93,290) with text 'Vin' at (40,293); wire y~290 to the junction dot (170,290), which splits to C1 (y~290) and up x~170 to the R1 wire y~135."},
+    {"net": "VOUT1", "style": "wire_and_label", "note": "Main horizontal y~290 from C1 to the open-circle pin (787,290) with text 'Vout' at (878,295); junction dots at (518,290) (R1 drop x~518, R2) and (672,290) (C2)."},
+    {"net": "VSS", "style": "split_wire_and_labels", "note": "Two separate unlabeled ground symbols under R2 (x~518) and C2 (x~672), y~520-545; no wire between them."}
+  ],
+  "symmetry": [],
+  "rows": [["R0", "C0"]],
+  "groups": [
+    {"name": "series branch", "function": "R1 || C1 between Vin and Vout (compensated attenuator top arm)", "devices": ["R1", "C1"], "drawn_box": false},
+    {"name": "shunt branch", "function": "R2 || C2 from Vout to ground (bottom arm)", "devices": ["R0", "C0"], "drawn_box": false}
+  ],
+  "signal_flow": {
+    "inputs_side": "left (Vin pin at x~93, y~290)",
+    "outputs_side": "right (Vout pin at x~787, y~290)",
+    "direction": "left-to-right along y~290; the series R1/C1 pair stacked above each other on the left, the shunt R2/C2 pair hanging down to ground on the right",
+    "notes": "Compensated RC voltage divider: (R1||C1) in series, (R2||C2) to ground."
+  },
+  "topology_differences": [
+    "No connectivity mismatch. The figure's R2/C2 are netlist R0/C0 (book subscripts 1-2 vs netlist 0-1); R1/C1 match by name.",
+    "VSS is a netlist port but appears only as two unlabeled ground symbols."
+  ],
+  "confidence_notes": [
+    "Mapping R1->R1 (Vin-Vout resistor), C1->C1 (Vin-Vout capacitor), R2->R0 and C2->C0 (Vout-VSS) is by connectivity and agrees with reference_alt.png.",
+    "Coordinates from a 20 px grid overlay, about +/-3 px. A stray '.' at the lower-left (x~10, y~555) is a caption artifact, not part of the circuit."
+  ]
+}

@@ -1,0 +1,528 @@
+{
+ "circuit": "cdb_lfa_telescopic_ota_fully_differential",
+ "image": "reference.png",
+ "image_px": [
+  1334,
+  1043
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "M9",
+   "netlist_name": "m1",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    433.5,
+    170
+   ],
+   "bbox": [
+    384,
+    130,
+    464,
+    210
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "M10",
+   "netlist_name": "m2",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    677.25,
+    170
+   ],
+   "bbox": [
+    647,
+    130,
+    727,
+    210
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "M7",
+   "netlist_name": "m6",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    433.5,
+    301
+   ],
+   "bbox": [
+    384,
+    261,
+    464,
+    341
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "M8",
+   "netlist_name": "m7",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    677.25,
+    301
+   ],
+   "bbox": [
+    647,
+    261,
+    727,
+    341
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "M5",
+   "netlist_name": "m9",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    433.5,
+    489
+   ],
+   "bbox": [
+    384,
+    449,
+    446,
+    529
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "M6",
+   "netlist_name": "m8",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    677.25,
+    489
+   ],
+   "bbox": [
+    665,
+    449,
+    727,
+    529
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "M3",
+   "netlist_name": "m0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    339.75,
+    620
+   ],
+   "bbox": [
+    328,
+    580,
+    389,
+    660
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "M4",
+   "netlist_name": "m3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    771,
+    620
+   ],
+   "bbox": [
+    721,
+    580,
+    783,
+    660
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "M1",
+   "netlist_name": "m5",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    171,
+    835.5
+   ],
+   "bbox": [
+    121,
+    795,
+    183,
+    876
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": "top"
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "m4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    508.5,
+    835.5
+   ],
+   "bbox": [
+    496,
+    795,
+    558,
+    876
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": "top"
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [
+  {
+   "kind": "ideal_current_source",
+   "net": "D1",
+   "center": [
+    124,
+    207.5
+   ],
+   "note": "Id source from the vdd rail into the M1 (m5) diode node D1; testbench element i5, not a netlist device; D1 is a port"
+  }
+ ],
+ "ports": [
+  {
+   "net": "vinp",
+   "side": "left",
+   "anchor": [
+    253,
+    620
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vinn",
+   "side": "right",
+   "anchor": [
+    849,
+    620
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "voutn",
+   "side": "left",
+   "anchor": [
+    309,
+    395
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "voutp",
+   "side": "right",
+   "anchor": [
+    802,
+    395
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vbiasp1",
+   "side": "interior",
+   "anchor": [
+    555,
+    143
+   ],
+   "drawn_as": "text_label"
+  },
+  {
+   "net": "vbiasp2",
+   "side": "interior",
+   "anchor": [
+    555,
+    274.5
+   ],
+   "drawn_as": "text_label"
+  },
+  {
+   "net": "vbiasn",
+   "side": "interior",
+   "anchor": [
+    554.5,
+    458.5
+   ],
+   "drawn_as": "text_label"
+  },
+  {
+   "net": "D1",
+   "side": "left",
+   "anchor": [
+    124,
+    300
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "vbiasnd",
+   "side": "interior",
+   "anchor": [
+    340,
+    835
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "vdd!",
+   "side": "top",
+   "anchor": [
+    565,
+    20
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "0",
+   "side": "bottom",
+   "anchor": [
+    340,
+    1000
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "vdd!",
+   "drawn_as": "tee_symbol",
+   "positions": [
+    [
+     565,
+     20
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "0",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     340,
+     1000
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "vdd!",
+   "style": "wire",
+   "note": "one unlabeled tee symbol feeding the top rail y~95 (m1/m2 sources and the Id source)"
+  },
+  {
+   "net": "0",
+   "style": "wire",
+   "note": "bottom rail y~920 joining the m5/m4 sources, one ground symbol; no text"
+  },
+  {
+   "net": "vbiasp1",
+   "style": "wire_and_label",
+   "note": "top PMOS gate wire y~170 with the text 'Vbiasp2' (drawn name differs, see topology_differences)"
+  },
+  {
+   "net": "vbiasp2",
+   "style": "wire_and_label",
+   "note": "PMOS cascode gate wire y~301 with the text 'Vbiasp1' (drawn name differs)"
+  },
+  {
+   "net": "vbiasn",
+   "style": "wire_and_label"
+  },
+  {
+   "net": "vinp",
+   "style": "wire_and_label"
+  },
+  {
+   "net": "vinn",
+   "style": "wire_and_label"
+  },
+  {
+   "net": "voutn",
+   "style": "wire_and_label"
+  },
+  {
+   "net": "voutp",
+   "style": "wire_and_label"
+  },
+  {
+   "net": "D1",
+   "style": "wire",
+   "note": "Id source bottom terminal down x~124 to the m5 drain and the m5/m4 gate strap"
+  },
+  {
+   "net": "vbiasnd",
+   "style": "wire",
+   "note": "not drawn separately: the drawing ties the m4 (M2) gate to the m5 (M1) diode gate strap y~835"
+  },
+  {
+   "net": "net06",
+   "style": "wire"
+  },
+  {
+   "net": "net012",
+   "style": "wire"
+  },
+  {
+   "net": "net8",
+   "style": "wire"
+  },
+  {
+   "net": "net014",
+   "style": "wire"
+  },
+  {
+   "net": "net10",
+   "style": "wire"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 555.4,
+   "pairs": [
+    [
+     "m1",
+     "m2"
+    ],
+    [
+     "m6",
+     "m7"
+    ],
+    [
+     "m9",
+     "m8"
+    ],
+    [
+     "m0",
+     "m3"
+    ]
+   ]
+  },
+  {
+   "axis": "vertical",
+   "coord": 339.75,
+   "pairs": [
+    [
+     "m5",
+     "m4"
+    ]
+   ]
+  }
+ ],
+ "rows": [
+  [
+   "m1",
+   "m2"
+  ],
+  [
+   "m6",
+   "m7"
+  ],
+  [
+   "m9",
+   "m8"
+  ],
+  [
+   "m0",
+   "m3"
+  ],
+  [
+   "m5",
+   "m4"
+  ]
+ ],
+ "columns": [
+  [
+   "m1",
+   "m6",
+   "m9"
+  ],
+  [
+   "m2",
+   "m7",
+   "m8"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "M9/M10 pair box (unnamed)",
+   "devices": [
+    "m1",
+    "m2"
+   ]
+  },
+  {
+   "name": "M7/M8 pair box (unnamed)",
+   "devices": [
+    "m6",
+    "m7"
+   ]
+  },
+  {
+   "name": "M5/M6 pair box (unnamed)",
+   "devices": [
+    "m9",
+    "m8"
+   ]
+  },
+  {
+   "name": "Differential pair",
+   "devices": [
+    "m0",
+    "m3"
+   ]
+  },
+  {
+   "name": "Current Mirror",
+   "devices": [
+    "m5",
+    "m4"
+   ]
+  }
+ ],
+ "signal_flow": "Fully differential telescopic cascode drawn as two mirrored vertical stacks: vinp enters from the left and vinn from the right at the input-pair row; voutn exits left and voutp right between the PMOS and NMOS cascodes; vdd tee at the top, Id source at the far left, tail mirror and ground at the bottom.",
+ "topology_differences": "Same drawing as ex_telescopic_ota (labels M1-M10); netlist names m0-m9. (1) Bias labels are swapped relative to the netlist: the text 'Vbiasp2' sits on the top PMOS gates, which are netlist vbiasp1 (m1/m2), and 'Vbiasp1' on the cascode gates, netlist vbiasp2 (m6/m7); ports annotated by topology. (2) Tail: in the netlist the m4 gate is the separate port vbiasnd (driven by the CMFB in the removed testbench) and m5 is a diode on D1 alone; the drawing ties the M2 (m4) gate to the M1 (m5) gate as one mirror. (3) The Id current source is drawn but is the removed testbench element i5 (D1 is a port). (4) Bulks not drawn (m6/m7 bulk = own source in the netlist).",
+ "confidence_notes": "Coordinates reused from the adjudicated round-4 annotation of this identical image (data/raw/align_reference_schematics/annotations/telescopic_ota.json, sha256-identical PNG). Mapping by topology: M9/M10 = m1/m2 (vdd side), M7/M8 = m6/m7, M5/M6 = m9/m8 (voutn/voutp drains), M3/M4 = m0/m3 (vinp/vinn), M1 = m5 (diode D1), M2 = m4 (tail). vbiasnd has no drawn pin; its anchor is the M1-M2 gate strap (drawn_as none)."
+}

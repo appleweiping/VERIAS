@@ -1,0 +1,156 @@
+{
+ "pair_id": "ag_1134",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1134/1134.cir",
+   "sha256": "b1f85046d54e3c3d2d7867352b24932ef6794b0834135079796cca0e3d27e1ed"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1134/Port1134.txt",
+   "sha256": "74865f8b817d5338e07d8693ddc7a01e766f684a52d55bbcaefa2b64e25e1e16"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1134/Book1134.png",
+   "sha256": "43c320d99016f82260e02f96d504d4fdb8f97f454ae5d0bd4ee5e2dbb386dbda"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1134/Cadence1134.png",
+   "sha256": "cd5e969a45882f446cd581ed394acfad8fef6fd19b7e83715c642fc7ab45dccd"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "e5e6c04d326481292c0edd253a4e7fd2e630d1854170b56afc84240ec6a90dec",
+  "top_cell": "ag_1134",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VOUT1",
+   "VOUT2",
+   "VOUT3",
+   "VOUT4",
+   "VB1"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "46b6da669ce0c88b1ed79b8317f1a0e8843f94f7028a8b5923ef509835f186f1",
+   "width": 1370,
+   "height": 744,
+   "scale": 1.0,
+   "bytes": 52292,
+   "source_size": [
+    1370,
+    744
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "7b6de7c7aa82ef159ab9f6ee032ed5ecfdef05837029aa6faab72ccf341b8f9e",
+   "width": 3194,
+   "height": 1678,
+   "scale": 1.0,
+   "bytes": 72617,
+   "source_size": [
+    3194,
+    1678
+   ]
+  }
+ },
+ "n_devices_flat": 17,
+ "n_devices_flat_by_kind": {
+  "cap": 4,
+  "ind": 4,
+  "mos": 9
+ },
+ "n_transistors_passives_flat": 17,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_1134 with the ports of Port1134.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "4626aa80272cc207db2b59ce22458a44",
+ "category": "oscillator",
+ "family_id": "fam00089",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "partial",
+ "names_match_note": "partial: the figure names only one representative of each kind (Msw = M0, Mcpl = M1, Msrc = M8, L = L1, C = C1). I+/I-/Q+/Q- = VOUT3/VOUT4/VOUT1/VOUT2",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "P. Andreani and Xiaoyan Wang, \"On the phase-noise and phase-error performances of multiphase LC CMOS VCOs,\" in IEEE Journal of Solid-State Circuits, vol. 39, no. 11, pp. 1883-1893, Nov. 2004, doi: 10.1109/JSSC.2004.835828. keywords: {Voltage-controlled oscillators;Phase noise;Phase measurement;Noise measurement;Signal generators;Noise generators;Frequency measurement;Energy consumption;Signal analysis;RF signals},",
+ "subset": "test2",
+ "parse_ok_flat": true,
+ "flat_device_count": 17,
+ "flat_kinds": {
+  "cap": 4,
+  "ind": 4,
+  "nmos": 9
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VOUT1",
+  "VOUT2",
+  "VOUT3",
+  "VOUT4",
+  "VB1"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VOUT1": "signal",
+  "VOUT2": "signal",
+  "VOUT3": "signal",
+  "VOUT4": "signal",
+  "VB1": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1134",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VOUT1",
+   "VOUT2",
+   "VOUT3",
+   "VOUT4",
+   "VB1"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 17
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_1134"
+ ],
+ "split": "test2"
+}

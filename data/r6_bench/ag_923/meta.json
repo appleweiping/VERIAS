@@ -1,0 +1,173 @@
+{
+ "pair_id": "ag_923",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/923/923.cir",
+   "sha256": "78963fbc29fb58e14973778fbc58c714eada0a8cc03adafa22bb3ca45d46eef8"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/923/Port923.txt",
+   "sha256": "13cc2b4e9795bfaa45f78129dc9b2849a36a0491b4412ff2a46f3d5a086cea72"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/923/Book923.png",
+   "sha256": "7eb0e024f4f551916f4d9cb584ac7cebcaaa5127808a230d02aff08c29fdcfa3"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/923/Cadence923.png",
+   "sha256": "c2b71a38e91f35533858058498df9315be0e1cc440298479bd72036b22ca47b7"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "0f0b7969af4f55d718cbf8221e8ce2bb5030e81076b7e809de42ecaed70de648",
+  "top_cell": "ag_923",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VOUT1",
+   "VOUT2",
+   "VB1",
+   "VB2",
+   "IB1",
+   "VCM1"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "0f10cd4b398a35c8bbd6123af525a9ac3eff8d6104808d96d413c1c6d4067789",
+   "width": 1500,
+   "height": 986,
+   "scale": 1.0,
+   "bytes": 79297,
+   "source_size": [
+    1500,
+    986
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "c0f2cda92745254def7fca79dd730a67591e749d6c1c77abb8d6850e480ef7c2",
+   "width": 2712,
+   "height": 1683,
+   "scale": 1.0,
+   "bytes": 57609,
+   "source_size": [
+    2712,
+    1683
+   ]
+  }
+ },
+ "n_devices_flat": 10,
+ "n_devices_flat_by_kind": {
+  "mos": 8,
+  "res": 2
+ },
+ "n_transistors_passives_flat": 10,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_923 with the ports of Port923.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "47122be5f10125e36b6da7f684f1a41b",
+ "category": "amplifier",
+ "family_id": "fam00387",
+ "drawing_abstractions": [
+  "CM Detect block = R0+R1 (abstract symbol CM_Detect, kind block)",
+  "ideal current source I26 = port IB1 (external element)"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: book M3,M4,M1,M2,M5,M21A,M21B,M22 = netlist M0,M1,M2,M3,M4,M5,M6,M7 (confirmed with reference_alt)",
+ "drawing_mismatches": [
+  "I26 is drawn as a source; IB1 is a netlist port",
+  "VDD and -VSS are each drawn as two separate rail segments (op amp / CM sense)",
+  "drawn labels VBIAS, Vi1/Vi2, Vo1/Vo2, VCM, -VSS = VB1, VIN1/VIN2, VOUT1/VOUT2, VCM1, VSS",
+  "MOS bulks not drawn"
+ ],
+ "reference_shows_same_circuit": "yes: M3/M4 PMOS loads on VBIAS, M1/M2 input pair, M5 tail, M21A/M21B/M22 CM-sense pair with drains feeding Vo2/Vo1, all as in the netlist",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "816",
+ "subset": "test3",
+ "parse_ok_flat": true,
+ "flat_device_count": 10,
+ "flat_kinds": {
+  "nmos": 3,
+  "pmos": 5,
+  "res": 2
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VIN1",
+  "VIN2",
+  "VOUT1",
+  "VOUT2",
+  "VB1",
+  "VB2",
+  "IB1",
+  "VCM1"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VIN1": "signal",
+  "VIN2": "signal",
+  "VOUT1": "signal",
+  "VOUT2": "signal",
+  "VB1": "signal",
+  "VB2": "signal",
+  "IB1": "signal",
+  "VCM1": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_923",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VOUT1",
+   "VOUT2",
+   "VB1",
+   "VB2",
+   "IB1",
+   "VCM1"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 10
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_923"
+ ],
+ "split": "test3"
+}

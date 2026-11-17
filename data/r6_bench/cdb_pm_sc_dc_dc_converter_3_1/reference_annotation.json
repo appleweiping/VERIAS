@@ -1,0 +1,341 @@
+{
+ "circuit": "cdb_pm_sc_dc_dc_converter_3_1",
+ "image": "reference.png",
+ "image_px": [
+  930,
+  774
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "Mxp0",
+   "netlist_kind": "pmos",
+   "glyph": "switch",
+   "absorbed_into": "SW_top1_phi1_vin_net4",
+   "center": [
+    244,
+    306
+   ],
+   "bbox": [
+    232,
+    295,
+    258,
+    316
+   ],
+   "gate_side": null,
+   "source_toward": "right",
+   "clock_label": "phi1"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "Mxp3",
+   "netlist_kind": "pmos",
+   "glyph": "switch",
+   "absorbed_into": "SW_top2_phi2_net4_drawn_net2",
+   "center": [
+    428,
+    306
+   ],
+   "bbox": [
+    416,
+    295,
+    440,
+    316
+   ],
+   "gate_side": null,
+   "source_toward": "right",
+   "clock_label": "phi2"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "Mxp5",
+   "netlist_kind": "pmos",
+   "glyph": "switch",
+   "absorbed_into": "SW_top3_phi2_net2_vout",
+   "center": [
+    632,
+    306
+   ],
+   "bbox": [
+    620,
+    295,
+    645,
+    316
+   ],
+   "gate_side": null,
+   "source_toward": "right",
+   "clock_label": "phi2"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "Mxp4",
+   "netlist_kind": "nmos",
+   "glyph": "switch",
+   "absorbed_into": "SW_bot1_phi2_vss_net03",
+   "center": [
+    244,
+    433
+   ],
+   "bbox": [
+    232,
+    422,
+    258,
+    444
+   ],
+   "gate_side": null,
+   "source_toward": "left",
+   "clock_label": "phi2 (netlist phi2_bar)"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "Mxn0",
+   "netlist_kind": "nmos",
+   "glyph": "switch",
+   "absorbed_into": "SW_bot2_phi2_drawn_net03_net1",
+   "center": [
+    428,
+    433
+   ],
+   "bbox": [
+    416,
+    422,
+    440,
+    444
+   ],
+   "gate_side": null,
+   "source_toward": "left",
+   "clock_label": "phi2 (netlist phi2_bar)"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "Mxp1",
+   "netlist_kind": "pmos",
+   "glyph": "switch",
+   "absorbed_into": "SW_diag1_phi1_net03_net2",
+   "center": [
+    426,
+    375
+   ],
+   "bbox": [
+    410,
+    362,
+    442,
+    388
+   ],
+   "gate_side": null,
+   "source_toward": "left",
+   "clock_label": "phi1"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "Mxp2",
+   "netlist_kind": "pmos",
+   "glyph": "switch",
+   "absorbed_into": "SW_diag2_phi1_net1_vout",
+   "center": [
+    638,
+    371
+   ],
+   "bbox": [
+    622,
+    358,
+    654,
+    386
+   ],
+   "gate_side": null,
+   "source_toward": "right",
+   "clock_label": "phi1"
+  },
+  {
+   "drawn_name": "C1",
+   "netlist_name": "c0",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    322,
+    379
+   ],
+   "bbox": [
+    305,
+    316,
+    340,
+    440
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "C2",
+   "netlist_name": "c1",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    538,
+    379
+   ],
+   "bbox": [
+    520,
+    316,
+    556,
+    440
+   ],
+   "gate_side": null,
+   "source_toward": null
+  }
+ ],
+ "abstract_symbols": [],
+ "ports": [
+  {
+   "net": "vin",
+   "side": "left",
+   "anchor": [
+    142,
+    312
+   ],
+   "drawn_as": "pin_stub",
+   "drawn_label": "Vin",
+   "note": "free wire end with text above it"
+  },
+  {
+   "net": "vss",
+   "side": "left",
+   "anchor": [
+    142,
+    440
+   ],
+   "drawn_as": "pin_stub",
+   "drawn_label": "Vss",
+   "note": "free wire end with text above it; electrically the netlist's switch ground is node 0, vss is bulk only"
+  },
+  {
+   "net": "vout",
+   "side": "right",
+   "anchor": [
+    809,
+    312
+   ],
+   "drawn_as": "pin_stub",
+   "drawn_label": "Vout",
+   "note": "free wire end with text above it"
+  },
+  {
+   "net": "phi1",
+   "side": "bottom",
+   "anchor": [
+    751,
+    679
+   ],
+   "drawn_as": "text_label",
+   "drawn_label": "phi1",
+   "note": "output arrow of the (non-netlist) clock-generator block; also labels at the switches"
+  },
+  {
+   "net": "phi2",
+   "side": "bottom",
+   "anchor": [
+    751,
+    730
+   ],
+   "drawn_as": "text_label",
+   "drawn_label": "phi2",
+   "note": "output arrow of the clock-generator block; also labels at the switches"
+  }
+ ],
+ "rails": [
+  {
+   "net": "vss",
+   "drawn_as": "wire_with_text",
+   "positions": [
+    [
+     142,
+     440
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "phi1",
+   "style": "label_only",
+   "note": "text 'phi1' at Mxp0, Mxp1 and Mxp2; no gate wires"
+  },
+  {
+   "net": "phi2",
+   "style": "label_only",
+   "note": "text 'phi2' at Mxp3 and Mxp5 (and, wrongly, at the two NMOS switches); no gate wires"
+  },
+  {
+   "net": "phi2_bar",
+   "style": "label_only",
+   "note": "the NMOS switches Mxp4/Mxn0 are driven by phi2_bar in the netlist but labelled 'phi2' in the drawing"
+  },
+  {
+   "net": "vin",
+   "style": "wire_and_label"
+  },
+  {
+   "net": "vout",
+   "style": "wire_and_label"
+  },
+  {
+   "net": "vss",
+   "style": "wire_and_label",
+   "note": "bottom wire 'Vss'; in the netlist the switch sources are node 0"
+  },
+  {
+   "net": "net4",
+   "style": "wire",
+   "note": "C1 top plate node on the top wire between switch 1 and switch 2"
+  },
+  {
+   "net": "net03",
+   "style": "wire",
+   "note": "C1 bottom plate node on the bottom wire; start of the Mxp1 diagonal"
+  },
+  {
+   "net": "net2",
+   "style": "wire",
+   "note": "C2 top plate node on the top wire; end of the Mxp1 diagonal"
+  },
+  {
+   "net": "net1",
+   "style": "wire",
+   "note": "C2 bottom plate node; start of the Mxp2 diagonal"
+  }
+ ],
+ "symmetry": [],
+ "groups": [
+  {
+   "name": "3:1 series-parallel SC converter core (orange dashed box)",
+   "devices": [
+    "Mxp0",
+    "Mxp3",
+    "Mxp5",
+    "Mxp4",
+    "Mxn0",
+    "Mxp1",
+    "Mxp2",
+    "c0",
+    "c1"
+   ],
+   "drawn_box": true
+  }
+ ],
+ "signal_flow": "Switch-level ladder: Vin enters top-left and Vout leaves top-right on the top wire, Vss on the bottom-left wire; two flying caps C1/C2 are vertical rungs, phi1 diagonal switches stack them in series, phi2 switches along the rails put them in parallel. A block diagram (Battery -> DC-DC Converter -> Load) above and a non-overlapping clock generator below are context only.",
+ "topology_differences": [
+  "Switches are drawn as ideal switch symbols labelled by clock phase (abstract symbols); MOS polarity, bulks (vdd/vss) and sizes are not drawn.",
+  "Drawn chain vs netlist star: the drawing places top switch 2 between C1-top (net4) and C2-top (net2) and bottom switch 2 between C1-bottom (net03) and C2-bottom (net1); in the netlist Mxp3 connects net4 directly to vout and Mxn0 connects net1 directly to node 0 (equivalent in phi2, different topology).",
+  "The netlist drives the NMOS switches Mxp4/Mxn0 with phi2_bar; the drawing labels them phi2.",
+  "The netlist grounds the NMOS switch sources to node 0, while the drawing's bottom wire is labelled Vss (the netlist port vss is only the NMOS bulk). vdd (PMOS bulk) is not drawn.",
+  "Block diagram (Battery, DC-DC Converter, Load) and the non-overlapping clock generator are not netlist devices."
+ ],
+ "confidence_notes": [
+  "Switch mapping by connectivity: Mxp0 (vin-net4, phi1) top-left; Mxp3 (net4-vout, phi2) top-middle; Mxp5 (net2-vout, phi2) top-right; Mxp4 (net03-0, phi2_bar) bottom-left; Mxn0 (net1-0, phi2_bar) bottom-middle; Mxp1 (net03-net2, phi1) first diagonal; Mxp2 (net1-vout, phi1) second diagonal. C1 = c0 (net4/net03), C2 = c1 (net2/net1). Top-middle and bottom-middle assignments rest on the one terminal that matches (see topology_differences).",
+  "Instance names carry the 'M' prefix added by the conversion (source xp0 -> Mxp0 etc.); Mxp4 is an NMOS despite its name.",
+  "source_toward for switches = side of the netlist source terminal along the drawn wire; for the chain switches the drawn neighbour differs from the netlist net."
+ ]
+}

@@ -1,0 +1,153 @@
+{
+ "pair_id": "ag_1179",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1179/1179.cir",
+   "sha256": "775fe79305fe36170470dde1f62896381e49424ad653e6b46ee28563edc2330b"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1179/Port1179.txt",
+   "sha256": "6e504d8b5091cb13ed35631f092825d12a273924383861907934963cc5409ced"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1179/Book1179.png",
+   "sha256": "5b543635752126835dedacd0288f6c73043f24d7dde542b39f26cff0f9d981b8"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1179/Cadence1179.png",
+   "sha256": "153f89c31cfe0736dd77f78a5e782bbb859b9cb520bb9daaf98481b9d2456fe0"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "e301320233b8ac450afbd0de92da9f06bfcad20f6a64a9838204c81f06839a81",
+  "top_cell": "ag_1179",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VB1",
+   "VCONT1",
+   "VCONT2"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "78ca5eeef1f547a1e562cffe0c10f6fd57581da281a4ee64b3436ea79ec8f334",
+   "width": 854,
+   "height": 736,
+   "scale": 1.0,
+   "bytes": 53040,
+   "source_size": [
+    854,
+    736
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "ea7d09143aab1cdc2f4f3c37be1ee57c0da527a34aec7b7a455a60e1a9230c2c",
+   "width": 2490,
+   "height": 1734,
+   "scale": 1.0,
+   "bytes": 56710,
+   "source_size": [
+    2490,
+    1734
+   ]
+  }
+ },
+ "n_devices_flat": 16,
+ "n_devices_flat_by_kind": {
+  "cap": 3,
+  "ind": 6,
+  "mos": 7
+ },
+ "n_transistors_passives_flat": 16,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_1179 with the ports of Port1179.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "6a9129e14c22c2a573b8c3af9cf11120",
+ "category": "oscillator",
+ "family_id": "fam00128",
+ "drawing_abstractions": [
+  "varactors drawn as varactor-diode symbols = netlist capacitors C0/C1"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: paper labels mapped by topology, agreeing with reference_alt. Fig M1..M7 = M0, M1, M4, M2, M3, M5, M6; L1..L6 = L0..L5; Cbypass = C2; left/right varactors = C0/C1",
+ "drawing_mismatches": [
+  "varactor diodes are plain capacitors in the netlist",
+  "V_bias/V_control/V_inductor/GND = VB1/VCONT1/VCONT2/VSS",
+  "MOS bodies not drawn (the tail PMOS M4 body is VDD while its source is net26)"
+ ],
+ "reference_shows_same_circuit": "yes",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "Seong-Mo Yim and K. K. O, \"Switched resonators and their applications in a dual-band monolithic CMOS LC-tuned VCO,\" in IEEE Transactions on Microwave Theory and Techniques, vol. 54, no. 1, pp. 74-81, Jan. 2006, doi: 10.1109/TMTT.2005.856102. keywords: {Dual band;Voltage-controlled oscillators;Switches;Phase noise;Energy consumption;Inductors;Radio frequency;CMOS process;Inductance;Q factor;Dual band;multiband;phase noise;power consumption;RF receivers;switched inductors;switched resonators;variable inductors;voltage-controlled oscillator (VCO)},",
+ "subset": "test3",
+ "parse_ok_flat": true,
+ "flat_device_count": 16,
+ "flat_kinds": {
+  "cap": 3,
+  "ind": 6,
+  "nmos": 2,
+  "pmos": 5
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VB1",
+  "VCONT1",
+  "VCONT2"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VB1": "signal",
+  "VCONT1": "signal",
+  "VCONT2": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1179",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VB1",
+   "VCONT1",
+   "VCONT2"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 16
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_1179"
+ ],
+ "split": "test3"
+}

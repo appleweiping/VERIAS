@@ -1,0 +1,123 @@
+{
+ "circuit": "ag_651",
+ "image": "reference.png",
+ "image_px": [
+  650,
+  442
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "R1",
+   "netlist_name": "R0",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    192,
+    101
+   ],
+   "bbox": [
+    110,
+    84,
+    277,
+    118
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null
+  },
+  {
+   "drawn_name": "C1",
+   "netlist_name": "C0",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    445,
+    205
+   ],
+   "bbox": [
+    400,
+    186,
+    490,
+    226
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "VIN1",
+   "side": "left",
+   "anchor": [
+    50,
+    101
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VOUT1",
+   "side": "right",
+   "anchor": [
+    620,
+    101
+   ],
+   "drawn_as": "pin_stub"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VSS",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     445,
+     382
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VSS",
+   "style": "wire",
+   "note": "one ground symbol under C1"
+  },
+  {
+   "net": "VIN1",
+   "style": "wire",
+   "note": "open wire end at the left, no text"
+  },
+  {
+   "net": "VOUT1",
+   "style": "wire",
+   "note": "open wire end at the right with a junction to C1, no text"
+  }
+ ],
+ "symmetry": [],
+ "rows": [
+  [
+   "R0",
+   "C0"
+  ]
+ ],
+ "columns": [],
+ "groups": [
+  {
+   "name": "RC low-pass",
+   "devices": [
+    "R0",
+    "C0"
+   ]
+  }
+ ],
+ "signal_flow": "Left-to-right RC low-pass: input wire at the left through horizontal R1 to the output wire at the right; C1 vertical from the output node down to ground.",
+ "topology_differences": "No mismatch. The input/output are bare wire ends without names. Drawn R1/C1 correspond to netlist R0/C0.",
+ "confidence_notes": "Unambiguous (one resistor, one capacitor). VIN1/VOUT1 are unlabeled wire ends, recorded as pin_stub at the drawing edge."
+}

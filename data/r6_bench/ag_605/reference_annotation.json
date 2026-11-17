@@ -1,0 +1,209 @@
+{
+ "circuit": "ag_605",
+ "image": "reference.png",
+ "image_px": [
+  298,
+  438
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "Q1",
+   "netlist_name": "Q1",
+   "netlist_kind": "npn",
+   "glyph": "bjt",
+   "absorbed_into": null,
+   "center": [
+    77,
+    229
+   ],
+   "bbox": [
+    62,
+    200,
+    92,
+    256
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "Q2",
+   "netlist_name": "Q0",
+   "netlist_kind": "npn",
+   "glyph": "bjt",
+   "absorbed_into": null,
+   "center": [
+    209,
+    229
+   ],
+   "bbox": [
+    194,
+    200,
+    224,
+    256
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "R1",
+   "netlist_name": "R0",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    63,
+    320
+   ],
+   "bbox": [
+    55,
+    292,
+    71,
+    348
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "R2",
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    222,
+    320
+   ],
+   "bbox": [
+    214,
+    292,
+    230,
+    348
+   ],
+   "gate_side": null,
+   "source_toward": null
+  }
+ ],
+ "abstract_symbols": [],
+ "ports": [
+  {
+   "net": "IB1",
+   "side": "interior",
+   "anchor": [
+    63,
+    179
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "IOUT1",
+   "side": "interior",
+   "anchor": [
+    222,
+    170
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    63,
+    405
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VSS",
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VSS",
+   "style": "split_wire_and_labels",
+   "note": "two separate ground symbols under R1 (63,405) and R2 (222,405); a SUB pin box is tied to the left ground node"
+  },
+  {
+   "net": "IB1",
+   "style": "wire",
+   "note": "node (63,179) below the I1 source, strapped to the common base line y~229"
+  },
+  {
+   "net": "IOUT1",
+   "style": "wire",
+   "note": "Q2 collector, drawn as a dashed line labelled I2 up to the +V node"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 143,
+   "pairs": [
+    [
+     "Q1",
+     "Q0"
+    ],
+    [
+     "R0",
+     "R1"
+    ]
+   ]
+  }
+ ],
+ "groups": [
+  {
+   "name": "emitter-degenerated NPN current mirror",
+   "devices": [
+    "Q1",
+    "Q0",
+    "R0",
+    "R1"
+   ]
+  }
+ ],
+ "signal_flow": "Reference current I1 flows down from +V into the diode-connected Q1 on the left; the mirrored current I2 is drawn as a dashed branch from +V into the Q2 collector on the right; emitter resistors R1/R2 go to ground at the bottom.",
+ "topology_differences": "The drawing adds a +V supply terminal (top right) and the current source I1 (50u) from +V to the Q1 collector; neither is in the netlist: the I1 bottom node is the port IB1 and the dashed 'I2' branch ends on the port IOUT1. The SUB pin is the BJT substrate (netlist node 0), tied to ground in the figure.",
+ "confidence_notes": "Mapping by topology and reference_alt: drawn Q1, Q2, R1, R2 = Q1, Q0, R0, R1.",
+ "rows": [
+  [
+   "Q1",
+   "Q0"
+  ],
+  [
+   "R0",
+   "R1"
+  ]
+ ],
+ "external_elements": [
+  {
+   "kind": "ideal_current_source",
+   "net": "IB1",
+   "center": [
+    63,
+    95
+   ],
+   "note": "I1 = 50u from the +V wire down into node IB1"
+  },
+  {
+   "kind": "dashed_current_branch",
+   "net": "IOUT1",
+   "center": [
+    222,
+    100
+   ],
+   "note": "dashed line labelled I2 from +V to the Q2 collector (the output current)"
+  },
+  {
+   "kind": "supply_pin",
+   "net": "+V",
+   "center": [
+    250,
+    28
+   ],
+   "note": "+V terminal, not a netlist net"
+  }
+ ]
+}

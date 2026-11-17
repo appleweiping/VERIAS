@@ -1,0 +1,75 @@
+{
+ "circuit": "i2n_061",
+ "image": "reference.png",
+ "image_px": [811, 784],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {"drawn_name": "M1", "netlist_name": "M1", "netlist_kind": "pmos", "glyph": "mos_transistor", "absorbed_into": null,
+   "center": [230, 188], "bbox": [203, 160, 256, 216], "gate_side": "right", "source_toward": "up",
+   "note": "left PMOS ('x8'); source arrow at the top (y~163) to the VDD wire y~58 via the lead x~205; drain down the lead x~205 to node Va (dot (205,495)); gate plate x~252 on the gate line y~188"},
+  {"drawn_name": "M2", "netlist_name": "M2", "netlist_kind": "pmos", "glyph": "mos_transistor", "absorbed_into": null,
+   "center": [575, 188], "bbox": [547, 160, 602, 216], "gate_side": "left", "source_toward": "up",
+   "note": "right PMOS ('x1'); source to the VDD wire via the lead x~600; drain down x~600 to node Vb (dot (600,495)); gate plate x~551 on the gate line y~188"},
+  {"drawn_name": null, "netlist_name": "X1", "netlist_kind": "subckt", "glyph": "opamp_symbol", "absorbed_into": "opamp_X1",
+   "center": [402, 318], "bbox": [321, 245, 485, 390], "gate_side": null, "source_toward": null,
+   "note": "OPAMP_SE black box (pins InN InP Out = net4 Va net1) drawn as an apex-up triangle; output apex (402,245) up to the dot (402,188) on the shared PMOS gate line (net1); '+' input x~370 down to y~495 and left to node Va; '-' input x~440 down to the '+' terminal of source Vo (net4)"},
+  {"drawn_name": "Vo", "netlist_name": "V1", "netlist_kind": "vsrc", "glyph": "source", "absorbed_into": null,
+   "center": [441, 433], "bbox": [421, 413, 461, 453], "gate_side": null, "source_toward": null,
+   "note": "voltage source circle with '+' on top (net4, to the op-amp '-' input) and '-' at the bottom (to node Vb via the wire y~495); netlist V1 net4 Vb DC 0"},
+  {"drawn_name": "R1", "netlist_name": "R3", "netlist_kind": "res", "glyph": "resistor", "absorbed_into": null,
+   "center": [84, 628], "bbox": [66, 578, 104, 680], "gate_side": null, "source_toward": null,
+   "note": "far-left vertical zigzag x~84 from the Va wire y~495 to the GND wire y~713"},
+  {"drawn_name": "D1", "netlist_name": "D2", "netlist_kind": "diode", "glyph": "diode", "absorbed_into": null,
+   "center": [204, 602], "bbox": [187, 590, 221, 616], "gate_side": null, "source_toward": null,
+   "note": "diode 'x1' pointing down on the Va column x~205: anode node Va, cathode GND"},
+  {"drawn_name": "R3", "netlist_name": "R2", "netlist_kind": "res", "glyph": "resistor", "absorbed_into": null,
+   "center": [600, 562], "bbox": [583, 510, 620, 612], "gate_side": null, "source_toward": null,
+   "note": "vertical zigzag on the Vb column x~600 from node Vb down to net2"},
+  {"drawn_name": "D2", "netlist_name": "D1", "netlist_kind": "diode", "glyph": "diode", "absorbed_into": null,
+   "center": [601, 666], "bbox": [583, 654, 618, 680], "gate_side": null, "source_toward": null,
+   "note": "diode 'x8' pointing down below R3 on x~600: anode net2, cathode GND"},
+  {"drawn_name": "R2", "netlist_name": "R1", "netlist_kind": "res", "glyph": "resistor", "absorbed_into": null,
+   "center": [722, 628], "bbox": [704, 578, 742, 680], "gate_side": null, "source_toward": null,
+   "note": "far-right vertical zigzag x~722 from the Vb wire y~495 to the GND wire y~713"}
+ ],
+ "abstract_symbols": [
+  {"id": "opamp_X1", "kind": "opamp", "netlist_devices": ["X1"], "center": [402, 318],
+   "note": "OPAMP_SE black box X1 drawn as an op-amp triangle, apex up; '+' (InP) = Va on the left, '-' (InN) = net4 on the right, output = net1 (shared PMOS gate); supply pins not drawn"}
+ ],
+ "ports": [
+  {"net": "VDD", "side": "top", "anchor": [405, 38], "drawn_as": "text_label",
+   "note": "text 'VDD' above the top wire y~58 (x 205-600)"},
+  {"net": "Va", "side": "left", "anchor": [172, 440], "drawn_as": "text_label",
+   "note": "text 'Va' left of the M1 drain column x~205 just above node Va (205,495); interior node label on the left branch"},
+  {"net": "Vb", "side": "right", "anchor": [630, 440], "drawn_as": "text_label",
+   "note": "text 'Vb' right of the M2 drain column x~600 just above node Vb (600,495); interior node label on the right branch"},
+  {"net": "0", "side": "bottom", "anchor": [393, 735], "drawn_as": "text_label",
+   "note": "text 'GND' under the bottom wire y~713 (x 84-722)"}
+ ],
+ "rails": [
+  {"net": "VDD", "summary": "top", "positions": [[405, 58]]},
+  {"net": "0", "summary": "bottom", "positions": [[393, 713]]}
+ ],
+ "net_presentation": [
+  {"net": "VDD", "style": "wire_and_label", "note": "top wire y~58 from x~205 to x~600 joining the M1 and M2 sources; text 'VDD' above it"},
+  {"net": "0", "style": "wire_and_label", "note": "bottom wire y~713 from x~84 to x~722 joining R1, D1, D2 and R2 (drawn names); text 'GND' below it"},
+  {"net": "Va", "style": "wire_and_label", "note": "M1 drain column x~205 down to the dot (205,495); wire y~495 left to drawn R1 (x~84) and right to the op-amp '+' input (x~370); D1 below on x~205; text 'Va'"},
+  {"net": "Vb", "style": "wire_and_label", "note": "M2 drain column x~600 down to the dot (600,495); wire y~495 left to the Vo '-' terminal (x~441) and right to drawn R2 (x~722); drawn R3 below on x~600; text 'Vb'"},
+  {"net": "net1", "style": "wire", "note": "gate line y~188 from the M1 gate plate (x~252) to the M2 gate plate (x~551) with the dot (402,188) where the op-amp output apex joins"},
+  {"net": "net4", "style": "wire", "note": "short vertical x~440 from the op-amp '-' input (y~388) to the Vo '+' terminal (y~413)"},
+  {"net": "net2", "style": "wire", "note": "short vertical x~600 from the bottom of drawn R3 (y~612) to the anode of drawn D2 (y~654)"}
+ ],
+ "symmetry": [
+  {"axis": "vertical", "coord": 402.5, "pairs": [["M1", "M2"], ["R3", "R1"]], "self_symmetric": ["X1"]}
+ ],
+ "rows": [["M1", "M2"], ["R3", "D2", "R2", "R1"]],
+ "groups": [
+  {"name": "PMOS current mirror M1 (x8) / M2 (x1) driven by the op-amp", "devices": ["M1", "M2", "X1"], "drawn_box": false},
+  {"name": "op-amp offset/servo loop: op-amp senses Va and Vb + Vo", "devices": ["X1", "V1"], "drawn_box": false},
+  {"name": "left branch at Va: R1 || D1 (x1) to GND", "devices": ["R3", "D2"], "drawn_box": false},
+  {"name": "right branch at Vb: R3 + D2 (x8) in series, R2 in parallel, to GND", "devices": ["R2", "D1", "R1"], "drawn_box": false}
+ ],
+ "signal_flow": "Bandgap-style current-mode reference: VDD wire on top, GND wire at the bottom; the M1/M2 PMOS mirror feeds the two branches Va (left: R1 || D1) and Vb (right: R3 + D2 in series, R2 in parallel); the op-amp in the centre senses Va ('+') and Vb through the source Vo ('-') and drives the shared PMOS gate line; the drawing is left/right symmetric about x~402.",
+ "topology_differences": "No connectivity mismatch: M1/M2 sources on VDD, drains Va/Vb, gates on the op-amp output net1; op-amp '+' = Va, '-' = net4 = '+' of Vo, Vo '-' = Vb; drawn R1 (Va-GND) = R3, D1 (Va-GND) = D2, R3 (Vb-net2) = R2, D2 (net2-GND) = D1, R2 (Vb-GND) = R1. Ground is node 0 (drawn 'GND' wire). The source Vo is netlist V1 (DC 0). The op-amp is the undefined OPAMP_SE black box X1 (supply pins not drawn). Area ratios 'x8'/'x1' on the transistors and diodes are annotations only. MOS bulks are not drawn (netlist body = source = VDD).",
+ "confidence_notes": "Device names of passives/diodes are auto-generated; mapping by topology is unambiguous: drawn R1 = R3 (Va-0), drawn D1 = D2 (Va-0), drawn R3 = R2 (Vb-net2), drawn D2 = D1 (net2-0), drawn R2 = R1 (Vb-0); M1/M2 keep their drawn names (drain Va / Vb). OPAMP_SE pin order (InN, InP, Out) = (net4, Va, net1) agrees with the drawn '+' on Va and '-' on the Vo side. Va/Vb are interior node labels placed beside the branch columns; their side is given as left/right by branch. Coordinates measured on zoomed grids and dark-pixel extents, about +/-3 px; MOS centres are glyph-bbox centres including the source/drain leads."
+}

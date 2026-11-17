@@ -1,0 +1,137 @@
+{
+ "pair_id": "cdb_lfa_telescopic_ota_stacked_single_ended",
+ "dataset": "align",
+ "license": "BSD-3-Clause (ALIGN-public, commit 8d3cc2e)",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "data/align_pairs/cdb_lfa_telescopic_ota_stacked_single_ended/2019_10_07_telescopic_OTA_with_bias.sp",
+   "sha256": "1766feaac0a1f6d5145ede6499252fe3f335d94bc7cb782d0ac048d7727d5485",
+   "upstream": "CircuitsDatabase/Sized_Netlists/Low_frequency_analog/Telescopic_OTA_stacked_single_ended/2019_10_07_telescopic_OTA_with_bias.sp"
+  },
+  {
+   "role": "reference_image",
+   "path": "data/align_pairs/cdb_lfa_telescopic_ota_stacked_single_ended/schematic.PNG",
+   "sha256": "4b7f8688d281550c9cb2f918b73dab2ccef48e0cfbd6815f8043016f08329a7b",
+   "upstream": "CircuitsDatabase/Sized_Netlists/Low_frequency_analog/Telescopic_OTA_stacked_single_ended/schematic.PNG"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "928a14a58786626f3165b952370ad335894da15cfa52cce79b32bdab5453fdc2",
+  "top_cell": "telescopic_ota",
+  "ports": [
+   "d1",
+   "vdd",
+   "vinn",
+   "vinp",
+   "vss",
+   "vout"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "3876b26927709676c17b5be81ecff09a2b49f95506f6a0a068f15f78cc81f674",
+   "width": 1016,
+   "height": 879,
+   "scale": 1.0,
+   "bytes": 53168,
+   "source_size": [
+    1016,
+    879
+   ]
+  }
+ },
+ "n_devices_flat": 36,
+ "n_devices_flat_by_kind": {
+  "mos": 36
+ },
+ "n_transistors_passives_flat": 36,
+ "complexity": "complex",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [
+  "i5",
+  "xi15",
+  "v2",
+  "v1",
+  "v8",
+  "v9",
+  "c1"
+ ],
+ "conversion_notes": [
+  "removed top-level testbench elements: i5 xi15 v2 v1 v8 v9 c1",
+  "removed non-DUT statements (analyses/options/includes/measurements/simulator): .ac, .meas, .op, .option, .temp",
+  "dropped 9 comment line(s) (generator headers and commented-out lines)",
+  "telescopic_ota: net names differing only in case are one net in SPICE (as in the HSPICE source): {'d1': ['D1', 'd1']}"
+ ],
+ "topo_hash": "10c33c969386de2afb76a24b04d4dc89",
+ "category": "amplifier",
+ "family_id": "align_tel_stacked",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "yes",
+ "names_match_note": "yes: M0-M17 with *s stack partners, Vbiasn/Vbiasp/vpgate/vout/Vinp/Vinn match",
+ "drawing_mismatches": [
+  "the drawing shows the bias current source and the output load capacitor, which are testbench elements (i5, c1) outside the DUT subckt"
+ ],
+ "reference_shows_same_circuit": "yes, with drawing differences (see drawing_mismatches)",
+ "parse_ok_flat": true,
+ "flat_device_count": 36,
+ "flat_kinds": {
+  "nmos": 20,
+  "pmos": 16
+ },
+ "flat_ports": [
+  "d1",
+  "vdd",
+  "vinn",
+  "vinp",
+  "vss",
+  "vout"
+ ],
+ "flat_port_roles": {
+  "d1": "signal",
+  "vdd": "supply",
+  "vinn": "signal",
+  "vinp": "signal",
+  "vss": "ground",
+  "vout": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "telescopic_ota",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "d1",
+   "vdd",
+   "vinn",
+   "vinp",
+   "vss",
+   "vout"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 36
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "cdb_lfa_telescopic_ota_stacked_single_ended"
+ ],
+ "split": "test"
+}

@@ -1,0 +1,156 @@
+{
+ "pair_id": "ag_1144",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1144/1144.cir",
+   "sha256": "09eae097daf8a0260597febbc61764b06e2c74c0c8e02160968bc607272829e5"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1144/Port1144.txt",
+   "sha256": "b05ed21ef994df4443191d27022290d8c1ece1ff722ab55dc3f6be2d152865f8"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1144/Book1144.png",
+   "sha256": "437400ee12f8e0f40e52b453df01d9a22dc76b2a2ec682dd59cd9f36602a7a12"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1144/Cadence1144.png",
+   "sha256": "5d3d892215d499341718086a328fbe160427d859c132fc54716443e18193e1a8"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "bc82a9bc35f065087bf73408df256aee7cca6b4e84868f2a51b0c4feeff0a314",
+  "top_cell": "ag_1144",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VB1",
+   "VB2",
+   "VB3",
+   "VB4",
+   "IB1",
+   "IB2"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "07ca315073a189ed71849a968444055a7a25d650a49a3d9fec858b9603ff396b",
+   "width": 892,
+   "height": 832,
+   "scale": 1.0,
+   "bytes": 120297,
+   "source_size": [
+    892,
+    832
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "ed932b452fa735df363642c63a9d416975fda5875883071f51e3f9188a0bc688",
+   "width": 3406,
+   "height": 1740,
+   "scale": 1.0,
+   "bytes": 67852,
+   "source_size": [
+    3406,
+    1740
+   ]
+  }
+ },
+ "n_devices_flat": 9,
+ "n_devices_flat_by_kind": {
+  "cap": 1,
+  "ind": 2,
+  "mos": 6
+ },
+ "n_transistors_passives_flat": 9,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_1144 with the ports of Port1144.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "3ccf6ce235867543010c67aced06822b",
+ "category": "oscillator",
+ "family_id": "fam00099",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "Shenggao Li, I. Kipnis and M. Ismail, \"A 10-GHz CMOS quadrature LC-VCO for multirate optical applications,\" in IEEE Journal of Solid-State Circuits, vol. 38, no. 10, pp. 1626-1634, Oct. 2003, doi: 10.1109/JSSC.2003.817258. keywords: {Optical transmitters;Voltage-controlled oscillators;Clocks;High speed optical techniques;Optical receivers;Optical filters;Transceivers;Optical feedback;Jitter;Phase noise},",
+ "subset": "test4",
+ "parse_ok_flat": true,
+ "flat_device_count": 9,
+ "flat_kinds": {
+  "cap": 1,
+  "ind": 2,
+  "nmos": 6
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VB1",
+  "VB2",
+  "VB3",
+  "VB4",
+  "IB1",
+  "IB2"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VB1": "signal",
+  "VB2": "signal",
+  "VB3": "signal",
+  "VB4": "signal",
+  "IB1": "signal",
+  "IB2": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1144",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VB1",
+   "VB2",
+   "VB3",
+   "VB4",
+   "IB1",
+   "IB2"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 9
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true
+}

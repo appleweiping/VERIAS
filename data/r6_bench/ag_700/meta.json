@@ -1,0 +1,168 @@
+{
+ "pair_id": "ag_700",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/700/700.cir",
+   "sha256": "639aa0194cefb596f83fd0f96dcd9538f51c3bd26a025a106ea81fec2d3244a5"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/700/Port700.txt",
+   "sha256": "b9635fd7314effc406107755c6979717f844835fdad17c672c71f06f9f9f6699"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/700/Book700.png",
+   "sha256": "cd80715798cf731911c8343ff13bbe74ed098353a8f373b3b89f3c752959acb9"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/700/Cadence700.png",
+   "sha256": "a0aed15c9833e9db51f24ac4a0cb96ec74e52cc22465bd0a1e841b6d8cb5e880"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "31acbc4da3fc2111112942036002b0e5e770a482ad8a068726d8a31424e59bdb",
+  "top_cell": "ag_700",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VB1",
+   "VB2",
+   "VOUT1",
+   "VOUT2",
+   "IB1"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "bec4e7ccfef0a25ab5ed903fdb9e4081a66e9f8807b9bf3d469ba76392b1c896",
+   "width": 840,
+   "height": 636,
+   "scale": 1.0,
+   "bytes": 26239,
+   "source_size": [
+    840,
+    636
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "1cb6c50d50db6198fa4630a2427548f4d8a31fba5e432b30aa4fbb155c4ba83d",
+   "width": 1131,
+   "height": 698,
+   "scale": 1.0,
+   "bytes": 11568,
+   "source_size": [
+    1131,
+    698
+   ]
+  }
+ },
+ "n_devices_flat": 10,
+ "n_devices_flat_by_kind": {
+  "cap": 2,
+  "mos": 4,
+  "res": 4
+ },
+ "n_transistors_passives_flat": 10,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_700 with the ports of Port700.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "c3ab086591f1db749cd9e993fb099cff",
+ "category": "amplifier",
+ "family_id": "fam00155",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the figure labels only RD/RS/CL/Vb, not the transistors. Mapping: left branch R2/M1/M0/R0/C0 (VIN1 = v_in+, VOUT1 = v_out-), right branch R3/M2/M5/R1/C1",
+ "drawing_mismatches": [
+  "the figure's Ibias tail source is the port IB1",
+  "both cascode gates are labelled 'Vb', but the netlist has two separate ports VB1 (M0) and VB2 (M5)",
+  "VSS is drawn as inverted ground symbols above the CL capacitors; VDD as up-arrows"
+ ],
+ "reference_shows_same_circuit": "yes",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "203",
+ "subset": "test2",
+ "parse_ok_flat": true,
+ "flat_device_count": 10,
+ "flat_kinds": {
+  "cap": 2,
+  "nmos": 4,
+  "res": 4
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VIN1",
+  "VIN2",
+  "VB1",
+  "VB2",
+  "VOUT1",
+  "VOUT2",
+  "IB1"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VIN1": "signal",
+  "VIN2": "signal",
+  "VB1": "signal",
+  "VB2": "signal",
+  "VOUT1": "signal",
+  "VOUT2": "signal",
+  "IB1": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_700",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VB1",
+   "VB2",
+   "VOUT1",
+   "VOUT2",
+   "IB1"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 10
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_700"
+ ],
+ "split": "test2"
+}

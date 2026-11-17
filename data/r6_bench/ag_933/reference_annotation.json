@@ -1,0 +1,201 @@
+{
+ "circuit": "ag_933",
+ "image": "reference.png",
+ "image_px": [
+  812,
+  610
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "M4",
+   "netlist_name": "M0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    135,
+    245
+   ],
+   "bbox": [
+    105,
+    212,
+    165,
+    275
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "M1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    545,
+    245
+   ],
+   "bbox": [
+    515,
+    212,
+    575,
+    275
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M3",
+   "netlist_name": "M3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    330,
+    407
+   ],
+   "bbox": [
+    302,
+    375,
+    360,
+    440
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M2",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    545,
+    407
+   ],
+   "bbox": [
+    515,
+    375,
+    575,
+    440
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  }
+ ],
+ "abstract_symbols": [],
+ "ports": [
+  {
+   "net": "IREF1",
+   "side": "top",
+   "anchor": [
+    108,
+    45
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "IREF2",
+   "side": "top",
+   "anchor": [
+    305,
+    45
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "IOUT1",
+   "side": "right",
+   "anchor": [
+    730,
+    132
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VSS",
+   "side": "right",
+   "anchor": [
+    730,
+    537
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    410,
+    585
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VSS",
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VSS",
+   "style": "wire",
+   "note": "bottom rail y~537 from x~108 to the right output terminal; ground symbol at x~410"
+  },
+  {
+   "net": "IREF1",
+   "style": "wire"
+  },
+  {
+   "net": "IREF2",
+   "style": "wire"
+  },
+  {
+   "net": "IOUT1",
+   "style": "wire"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 340,
+   "pairs": [
+    [
+     "M0",
+     "M1"
+    ]
+   ]
+  },
+  {
+   "axis": "vertical",
+   "coord": 437,
+   "pairs": [
+    [
+     "M3",
+     "M2"
+    ]
+   ]
+  }
+ ],
+ "groups": [
+  {
+   "name": "cascode output stack",
+   "devices": [
+    "M1",
+    "M2"
+   ]
+  },
+  {
+   "name": "bias diodes",
+   "devices": [
+    "M0",
+    "M3"
+   ]
+  }
+ ],
+ "signal_flow": "Two reference currents I_REF (IREF1 left, IREF2 middle) enter from the top into the diode devices M4 and M3; the cascode output stack M2/M1 at the right delivers iOUT (IOUT1) at the upper-right terminal; ground rail at the bottom with a second output terminal (VSS) at the lower right.",
+ "topology_differences": "The two I_REF current sources are drawn as arrows on wires (netlist ports IREF1/IREF2). Drawing names differ from the netlist (drawn M4/M2/M3/M1 = netlist M0/M1/M3/M2). Device ratios (1/4, 1/1), V_T+2V_ON, V_ON, +/- marks and vOUT are annotations.",
+ "confidence_notes": "Mapping by topology: drawn M4=M0 (diode IREF1), drawn M2=M1 (gate IREF1, drain IOUT1), drawn M3=M3 (diode IREF2), drawn M1=M2 (gate IREF2, drain net13). Left I_REF wire = IREF1, middle = IREF2. The two mirror pairs share no common axis."
+}

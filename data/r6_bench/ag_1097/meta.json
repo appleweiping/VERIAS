@@ -1,0 +1,172 @@
+{
+ "pair_id": "ag_1097",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1097/1097.cir",
+   "sha256": "75c76fe7d90c9666974fc5f03c9add3d6923d8689af963815b3c46fb92b8fe3c"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1097/Port1097.txt",
+   "sha256": "0961e49d90daea751480afd30cd8b38d3c8691229d0e7f223d5f9e3780b4b914"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1097/Book1097.png",
+   "sha256": "ffd0280c8f87a78bf96d0e9377504abdc2e007ffb9fa6d87c399ed801bda5e66"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1097/Cadence1097.png",
+   "sha256": "105dabe608d3b99ed4e750b4414f73b2b32bb01f01fbf1d029d4d730589a5e0c"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "674c1329bc7745243f15000f25b1d4f12ee9397c1fab87c51cc2caae5ae14a07",
+  "top_cell": "ag_1097",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VOUT1",
+   "VOUT2",
+   "VB1",
+   "VCLK1",
+   "VCLK2"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "16e1f38eb0c0d101f97ae8fa0b2228a0a89dc673fe1b5f60c20feb8408a4e7ca",
+   "width": 1196,
+   "height": 866,
+   "scale": 1.0,
+   "bytes": 110449,
+   "source_size": [
+    1196,
+    866
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "1ca75f9508a3683e0e70ad4d290de0fe1c0bb1ebfef24f902543d57a8806dc66",
+   "width": 3073,
+   "height": 1707,
+   "scale": 1.0,
+   "bytes": 74640,
+   "source_size": [
+    3073,
+    1707
+   ]
+  }
+ },
+ "n_devices_flat": 21,
+ "n_devices_flat_by_kind": {
+  "cap": 4,
+  "ind": 6,
+  "mos": 9,
+  "res": 2
+ },
+ "n_transistors_passives_flat": 21,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_1097 with the ports of Port1097.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "048e29ebed8b22920f0f0e09a76fd6fe",
+ "category": "rf",
+ "family_id": "fam00059",
+ "drawing_abstractions": [
+  "differential source with R_src drawn (ports VIN1/VIN2)",
+  "each transmission gate drawn as one TG glyph",
+  "buffer drawn as a boxed block (devices inside)"
+ ],
+ "names_match_drawing": "no (generic paper labels); mapped by topology and reference_alt",
+ "names_match_note": "no (generic paper labels); mapped by topology and reference_alt",
+ "drawing_mismatches": [
+  "the buffer outputs are internal nets, not ports",
+  "clocks are label-only"
+ ],
+ "reference_shows_same_circuit": "yes",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "H. Pekau and J. W. Haslett, \"A 2.4 GHz CMOS sub-sampling mixer with integrated filtering,\" in IEEE Journal of Solid-State Circuits, vol. 40, no. 11, pp. 2159-2166, Nov. 2005, doi: 10.1109/JSSC.2005.857364. keywords: {Sampling methods;Noise figure;Filtering;Switches;Circuits;Frequency;Capacitors;Resonance;Narrowband;Clocks;Bandpass sampling;CMOS analog integrated circuits;communication circuits;integrated circuit noise;LC filters;noise aliasing;sub-sampling mixers;track-and-hold circuits},",
+ "subset": "test3",
+ "parse_ok_flat": true,
+ "flat_device_count": 21,
+ "flat_kinds": {
+  "cap": 4,
+  "ind": 6,
+  "nmos": 7,
+  "pmos": 2,
+  "res": 2
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VIN1",
+  "VIN2",
+  "VOUT1",
+  "VOUT2",
+  "VB1",
+  "VCLK1",
+  "VCLK2"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VIN1": "signal",
+  "VIN2": "signal",
+  "VOUT1": "signal",
+  "VOUT2": "signal",
+  "VB1": "signal",
+  "VCLK1": "signal",
+  "VCLK2": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1097",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VOUT1",
+   "VOUT2",
+   "VB1",
+   "VCLK1",
+   "VCLK2"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 21
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_1097"
+ ],
+ "split": "test3"
+}

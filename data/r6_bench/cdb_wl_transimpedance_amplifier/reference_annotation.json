@@ -1,0 +1,221 @@
+{
+ "circuit": "cdb_wl_transimpedance_amplifier",
+ "image": "reference.png",
+ "image_px": [
+  444,
+  494
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "MP1",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    226,
+    122
+   ],
+   "bbox": [
+    214,
+    100,
+    242,
+    144
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MP0",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    226,
+    197
+   ],
+   "bbox": [
+    214,
+    175,
+    242,
+    219
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    226,
+    308
+   ],
+   "bbox": [
+    214,
+    286,
+    242,
+    330
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    226,
+    383
+   ],
+   "bbox": [
+    214,
+    361,
+    242,
+    405
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "R0",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    191,
+    249
+   ],
+   "bbox": [
+    170,
+    242,
+    212,
+    256
+   ],
+   "gate_side": null,
+   "source_toward": null
+  }
+ ],
+ "abstract_symbols": [],
+ "ports": [
+  {
+   "net": "vin",
+   "side": "left",
+   "anchor": [
+    52,
+    248
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vout",
+   "side": "right",
+   "anchor": [
+    376,
+    248
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vps",
+   "side": "top",
+   "anchor": [
+    237,
+    50
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vgnd",
+   "side": "bottom",
+   "anchor": [
+    237,
+    432
+   ],
+   "drawn_as": "pin_stub"
+  }
+ ],
+ "rails": [
+  {
+   "net": "vps",
+   "summary": "top"
+  },
+  {
+   "net": "vgnd",
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "vin",
+   "style": "wire",
+   "note": "left pin, node (147,248) feeding the vertical gate bus x~147 that reaches all four gates, and the R0 left end"
+  },
+  {
+   "net": "vout",
+   "style": "wire",
+   "note": "centre node (237,248) between MP0 and MN0 drains, wire to the right pin; R0 between vin and vout"
+  },
+  {
+   "net": "vps",
+   "style": "wire",
+   "note": "top pin; PMOS bulks strapped on a right-hand bus x~258"
+  },
+  {
+   "net": "vgnd",
+   "style": "wire",
+   "note": "bottom pin; NMOS bulks strapped on a right-hand bus x~258"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "horizontal",
+   "coord": 252.5,
+   "pairs": [
+    [
+     "MP1",
+     "MN1"
+    ],
+    [
+     "MP0",
+     "MN0"
+    ]
+   ]
+  }
+ ],
+ "groups": [
+  {
+   "name": "stacked CMOS inverter (two PMOS over two NMOS)",
+   "devices": [
+    "MP1",
+    "MP0",
+    "MN0",
+    "MN1"
+   ]
+  },
+  {
+   "name": "feedback resistor",
+   "devices": [
+    "R0"
+   ]
+  }
+ ],
+ "signal_flow": "Input pin at the left, output pin at the right on the same horizontal line through the middle of a single vertical column (vps pin top, two PMOS, output node, two NMOS, vgnd pin bottom); the feedback resistor R0 sits on that line between the gate bus and the output node.",
+ "topology_differences": "No mismatch. The drawing is an unlabelled schematic-editor capture (no device or pin names); 4-terminal symbols with bulks drawn (PMOS to vps, NMOS to vgnd).",
+ "confidence_notes": "No legible labels; mapping by topology: top PMOS (source on vps) = MP1, second PMOS = MP0, upper NMOS (drain on the output node) = MN0, bottom NMOS = MN1. Pin names by position: left = vin, right = vout, top = vps, bottom = vgnd.",
+ "columns": [
+  [
+   "MP1",
+   "MP0",
+   "MN0",
+   "MN1"
+  ]
+ ]
+}

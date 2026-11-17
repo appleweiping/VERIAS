@@ -1,0 +1,145 @@
+{
+ "pair_id": "ag_933",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/933/933.cir",
+   "sha256": "3bb7e4c49f3ee67d0ab0d0c7b108e255ccd7aae9ea06c2cdada244c10d254008"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/933/Port933.txt",
+   "sha256": "327b2486ea2c20eac3b79b587997c54363f2d790cb0d40d8af094e591c80ad07"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/933/Book933.png",
+   "sha256": "5158d7db185105d60afc1cf268a40d66e12109ba822f1f5faccc7cadf734c790"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/933/Cadence933.png",
+   "sha256": "be65fc429d56b7287803f875544a5da9b1fee9cee5ce3af57be132c77c3d17af"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "0cf07bf3f67aa451ee002042feecb0a51a12219fc5e2e0faa4c268e5829d67bc",
+  "top_cell": "ag_933",
+  "ports": [
+   "VSS",
+   "IOUT1",
+   "IREF1",
+   "IREF2"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "2fb149e622d6ebb2e6b69aabeacb4b88a3de763a868a6d2e1ff32f7c95c51729",
+   "width": 812,
+   "height": 610,
+   "scale": 1.0,
+   "bytes": 25003,
+   "source_size": [
+    812,
+    610
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "a575938886dfd64acd4364d7da93ac88b1e9dc320260f47a19b7bf5c80635af1",
+   "width": 1914,
+   "height": 1725,
+   "scale": 1.0,
+   "bytes": 32551,
+   "source_size": [
+    1914,
+    1725
+   ]
+  }
+ },
+ "n_devices_flat": 4,
+ "n_devices_flat_by_kind": {
+  "mos": 4
+ },
+ "n_transistors_passives_flat": 4,
+ "complexity": "simple",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_933 with the ports of Port933.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "4b5a0e57c617c63fb955c120ebd04e70",
+ "category": "current_mirror",
+ "family_id": "fam00561",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "partial",
+ "names_match_note": "partial: M1-M4 in the figure vs M0-M3 in the netlist",
+ "drawing_mismatches": [
+  "the two I_REF sources are the ports IREF1/IREF2"
+ ],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: ok)",
+ "candidates_review": {
+  "verdict": "ok",
+  "note": ""
+ },
+ "candidates_tier": "A",
+ "source_ref": "134",
+ "subset": "recommended",
+ "parse_ok_flat": true,
+ "flat_device_count": 4,
+ "flat_kinds": {
+  "nmos": 4
+ },
+ "flat_ports": [
+  "VSS",
+  "IOUT1",
+  "IREF1",
+  "IREF2"
+ ],
+ "flat_port_roles": {
+  "VSS": "ground",
+  "IOUT1": "signal",
+  "IREF1": "signal",
+  "IREF2": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_933",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VSS",
+   "IOUT1",
+   "IREF1",
+   "IREF2"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 4
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_933"
+ ],
+ "split": "test"
+}

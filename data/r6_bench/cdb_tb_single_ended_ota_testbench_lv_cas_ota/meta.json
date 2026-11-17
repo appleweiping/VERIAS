@@ -1,0 +1,128 @@
+{
+ "pair_id": "cdb_tb_single_ended_ota_testbench_lv_cas_ota",
+ "dataset": "align",
+ "license": "BSD-3-Clause (ALIGN-public, commit 8d3cc2e)",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "data/align_pairs/cdb_tb_single_ended_ota_testbench_lv_cas_ota/lv_cas_ota.sp",
+   "sha256": "f963a83a4247584bd5fd57cd903b14451fd54d90c735c72e68178b3cfc4b1835",
+   "upstream": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/dut/lv_cas_ota.sp"
+  },
+  {
+   "role": "reference_image",
+   "path": "data/align_pairs/cdb_tb_single_ended_ota_testbench_lv_cas_ota/lv_cas_ota.png",
+   "sha256": "51aa8094f489f7d3bead98c12b02bbb24c210bd3b7b390425084d2b698f920d0",
+   "upstream": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/dut/lv_cas_ota.png"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "5246c4f34b872fd1946ffb3f038f3cad49108e13da9924506dce66ba4b62e945",
+  "top_cell": "DUT",
+  "ports": [
+   "vp",
+   "vn",
+   "vout",
+   "vdd",
+   "vss",
+   "ibias",
+   "vb2"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "e5a1ea7afaa42ed33edbfbd77cb66865ca9322a69c9a3c0eb841db3055ce1ad6",
+   "width": 557,
+   "height": 730,
+   "scale": 1.0,
+   "bytes": 23665,
+   "source_size": [
+    557,
+    730
+   ]
+  }
+ },
+ "n_devices_flat": 8,
+ "n_devices_flat_by_kind": {
+  "mos": 8
+ },
+ "n_transistors_passives_flat": 8,
+ "complexity": "simple",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "dropped 2 comment line(s) (generator headers and commented-out lines)"
+ ],
+ "topo_hash": "2af247ac3dfa3ade800d04816991ba90",
+ "category": "amplifier",
+ "family_id": "align_tb_lvcas",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "yes",
+ "names_match_note": "yes: m1-m8 and port names match",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes",
+ "parse_ok_flat": true,
+ "flat_device_count": 8,
+ "flat_kinds": {
+  "nmos": 4,
+  "pmos": 4
+ },
+ "flat_ports": [
+  "vp",
+  "vn",
+  "vout",
+  "vdd",
+  "vss",
+  "ibias",
+  "vb2"
+ ],
+ "flat_port_roles": {
+  "vp": "signal",
+  "vn": "signal",
+  "vout": "signal",
+  "vdd": "supply",
+  "vss": "ground",
+  "ibias": "signal",
+  "vb2": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "DUT",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "vp",
+   "vn",
+   "vout",
+   "vdd",
+   "vss",
+   "ibias",
+   "vb2"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 8
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "cdb_tb_single_ended_ota_testbench_lv_cas_ota"
+ ],
+ "split": "test"
+}

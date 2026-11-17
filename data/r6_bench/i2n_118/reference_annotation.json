@@ -1,0 +1,570 @@
+{
+ "circuit": "i2n_118",
+ "image": "reference.png",
+ "image_px": [
+  1516,
+  2598
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "M12",
+   "netlist_name": "M5",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    657.5,
+    248.5
+   ],
+   "bbox": [
+    600,
+    165,
+    755,
+    332
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "note": "head switch: gate CLK' (CLK_3_) stub from the left, source arrow to the top VDD bar (VDD2), drain down to the dot (752,378) on net1"
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "M3",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    525.5,
+    536.5
+   ],
+   "bbox": [
+    430,
+    455,
+    580,
+    618
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "note": "latch PMOS: source from the net1 rail via x~430, gate lead x~577 down to the VOUT2 line, drain x~430 = VOUT1"
+  },
+  {
+   "drawn_name": "M4",
+   "netlist_name": "M4",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    988.25,
+    536.5
+   ],
+   "bbox": [
+    935,
+    455,
+    1085,
+    618
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "note": "latch PMOS: gate lead x~937 down to the VOUT1 line, drain x~1083 = VOUT2"
+  },
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M11",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    525.5,
+    881.5
+   ],
+   "bbox": [
+    430,
+    800,
+    580,
+    963
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "note": "latch NMOS: drain (y~828) to VOUT1 dot (430,828), gate lead x~577 = VOUT2, source to the ground rail y~1085"
+  },
+  {
+   "drawn_name": "M10",
+   "netlist_name": "M9",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    234.0,
+    881.5
+   ],
+   "bbox": [
+    212,
+    800,
+    332,
+    963
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "note": "gate from the far-left loop wire x~8 (net2), drain y~828 to the VOUT1 node, source to the ground rail"
+  },
+  {
+   "drawn_name": "M3",
+   "netlist_name": "M12",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    988.25,
+    881.5
+   ],
+   "bbox": [
+    935,
+    800,
+    1085,
+    963
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "note": "latch NMOS: gate lead x~937 = VOUT1, drain x~1083 = VOUT2"
+  },
+  {
+   "drawn_name": "M11",
+   "netlist_name": "M10",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    1258.25,
+    881.5
+   ],
+   "bbox": [
+    1163,
+    800,
+    1282,
+    963
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "note": "gate from the far-right loop wire x~1485 (net3), drain y~828 to the VOUT2 node"
+  },
+  {
+   "drawn_name": "M7",
+   "netlist_name": "M1",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    406.25,
+    1676.0
+   ],
+   "bbox": [
+    385,
+    1595,
+    502,
+    1758
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "note": "preamp load: gate on the CLK gate line y~1676 (CLK_2), source to the lower VDD rail y~1518 (VDD1), drain x~500 to node (500,1845) = net2"
+  },
+  {
+   "drawn_name": "M8",
+   "netlist_name": "M2",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    956.75,
+    1676.0
+   ],
+   "bbox": [
+    935,
+    1595,
+    1052,
+    1758
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "note": "preamp load: same CLK gate line (gate also on the left), drain x~1050 to node (1053,1845) = net3"
+  },
+  {
+   "drawn_name": "M5",
+   "netlist_name": "M7",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    406.25,
+    2015.5
+   ],
+   "bbox": [
+    385,
+    1935,
+    502,
+    2097
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "note": "input device: gate Vin1 (VIN1), drain up to net2, source down to the tail wire y~2242 (net4)"
+  },
+  {
+   "drawn_name": "M6",
+   "netlist_name": "M8",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    1149.5,
+    2015.5
+   ],
+   "bbox": [
+    1053,
+    1935,
+    1172,
+    2097
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "note": "input device: gate Vin2 (VIN2) from the right, drain up to net3, source to the tail wire"
+  },
+  {
+   "drawn_name": "M9",
+   "netlist_name": "M6",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    704.5,
+    2394.5
+   ],
+   "bbox": [
+    684,
+    2314,
+    800,
+    2476
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "note": "tail switch: gate CLK (CLK_1), drain to the tail dot (798,2242), source to the bottom ground symbol"
+  }
+ ],
+ "abstract_symbols": [],
+ "ports": [
+  {
+   "net": "CLK_3_",
+   "side": "left",
+   "anchor": [
+    502,
+    248
+   ],
+   "drawn_as": "pin_stub",
+   "note": "open-circle terminal labelled CLK' (text centre ~(390,238))"
+  },
+  {
+   "net": "VDD2",
+   "side": "top",
+   "anchor": [
+    752,
+    130
+   ],
+   "drawn_as": "text_label",
+   "note": "supply bar y~130 (x 662-842) with text V_DD above (745,65)"
+  },
+  {
+   "net": "VOUT1",
+   "side": "left",
+   "anchor": [
+    190,
+    740
+   ],
+   "drawn_as": "pin_stub",
+   "note": "open-circle terminal labelled V_out1 (text ~(175,670))"
+  },
+  {
+   "net": "VOUT2",
+   "side": "right",
+   "anchor": [
+    1378,
+    662
+   ],
+   "drawn_as": "pin_stub",
+   "note": "open-circle terminal labelled V_out2 (text ~(1365,585))"
+  },
+  {
+   "net": "VDD1",
+   "side": "interior",
+   "anchor": [
+    745,
+    1475
+   ],
+   "drawn_as": "text_label",
+   "note": "text V_DD over the lower supply wire y~1518 (x 500-1050), mid-figure"
+  },
+  {
+   "net": "CLK_2",
+   "side": "left",
+   "anchor": [
+    250,
+    1676
+   ],
+   "drawn_as": "pin_stub",
+   "note": "open-circle terminal labelled CLK (text ~(150,1685))"
+  },
+  {
+   "net": "VIN1",
+   "side": "left",
+   "anchor": [
+    250,
+    2015
+   ],
+   "drawn_as": "pin_stub",
+   "note": "open-circle terminal labelled V_in1 (text ~(125,2025))"
+  },
+  {
+   "net": "VIN2",
+   "side": "right",
+   "anchor": [
+    1305,
+    2015
+   ],
+   "drawn_as": "pin_stub",
+   "note": "open-circle terminal labelled V_in2 (text ~(1435,2025))"
+  },
+  {
+   "net": "CLK_1",
+   "side": "left",
+   "anchor": [
+    562,
+    2395
+   ],
+   "drawn_as": "pin_stub",
+   "note": "open-circle terminal labelled CLK (text ~(445,2385)) at the M9 tail switch; same text as the CLK_2 terminal"
+  },
+  {
+   "net": "0",
+   "side": "bottom",
+   "anchor": [
+    800,
+    2560
+   ],
+   "drawn_as": "none",
+   "note": "two ground symbols: (762,1185) under the latch and (800,2560) under the tail switch"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD2",
+   "drawn_as": "bar_with_label",
+   "positions": [
+    [
+     752,
+     130
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "VDD1",
+   "drawn_as": "wire_with_label",
+   "positions": [
+    [
+     775,
+     1518
+    ]
+   ],
+   "summary": "top",
+   "note": "top of the lower (preamplifier) stage, mid-height of the whole figure"
+  },
+  {
+   "net": "0",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     762,
+     1185
+    ],
+    [
+     800,
+     2560
+    ]
+   ],
+   "summary": "bottom",
+   "note": "one ground symbol at the bottom of each stage"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD2",
+   "style": "wire_and_label",
+   "note": "supply bar y~130 with 'V_DD' text; only the M12 (M5) source reaches it"
+  },
+  {
+   "net": "VDD1",
+   "style": "wire_and_label",
+   "note": "horizontal wire y~1518 (x 500-1050) with 'V_DD' text above, joining the M7/M8 (M1/M2) sources; separate from the top V_DD bar (the netlist splits the two supplies; the figure gives both the same name)"
+  },
+  {
+   "net": "0",
+   "style": "split_wire_and_labels",
+   "note": "two disconnected pieces joined only by ground symbols: ground rail y~1085 (x 330-1163) with a ground symbol at x~762, plus a separate ground symbol under M9 (M6) at x~800; no text"
+  },
+  {
+   "net": "CLK_3_",
+   "style": "wire_and_label",
+   "note": "stub y~248 from the CLK' circle (502,248) to the M12 gate"
+  },
+  {
+   "net": "CLK_2",
+   "style": "wire_and_label",
+   "note": "stub from the CLK circle (250,1676) continuing as the shared gate line y~1676 to the M8 gate plate"
+  },
+  {
+   "net": "CLK_1",
+   "style": "wire_and_label",
+   "note": "stub y~2395 from the CLK circle (562,2395) to the M9 gate; the figure writes the same 'CLK' text as on the M7/M8 gate line (in the figure the two are one net joined by label; the netlist keeps CLK_1 and CLK_2 apart)"
+  },
+  {
+   "net": "VOUT1",
+   "style": "wire_and_label",
+   "note": "horizontal wire y~740 from the V_out1 circle to x~937 (M4/M3 gate lead), dot (430,740) on the M2 drain/M1 drain column x~430, dot (937,738)"
+  },
+  {
+   "net": "VOUT2",
+   "style": "wire_and_label",
+   "note": "horizontal wire y~662 from the M2/M1 gate lead x~577 (dot) through the M4 drain column dot (1083,662) to the V_out2 circle (1378,662)"
+  },
+  {
+   "net": "VIN1",
+   "style": "wire_and_label",
+   "note": "stub y~2015 from the V_in1 circle into the M5 gate"
+  },
+  {
+   "net": "VIN2",
+   "style": "wire_and_label",
+   "note": "stub y~2015 from the M6 gate to the V_in2 circle"
+  },
+  {
+   "net": "net1",
+   "style": "wire",
+   "note": "horizontal wire y~378 (x 430-1083) from the M12 drain dot (752,378) down to the M2 and M4 sources"
+  },
+  {
+   "net": "net2",
+   "style": "wire",
+   "note": "M7 drain / M5 drain column x~500, dot (500,1845), long loop left along y~1845 and up the far-left edge x~8 to y~882 into the M10 gate"
+  },
+  {
+   "net": "net3",
+   "style": "wire",
+   "note": "M8 drain / M6 drain column x~1053, dot (1053,1845), loop right along y~1845 and up the far-right edge x~1485 to y~882 into the M11 gate"
+  },
+  {
+   "net": "net4",
+   "style": "wire",
+   "note": "tail wire y~2242 (x 500-1053) joining the M5/M6 sources, dot (798,2242) down to the M9 drain"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 756.9,
+   "pairs": [
+    [
+     "M3",
+     "M4"
+    ],
+    [
+     "M11",
+     "M12"
+    ]
+   ]
+  },
+  {
+   "axis": "vertical",
+   "coord": 746.1,
+   "pairs": [
+    [
+     "M9",
+     "M10"
+    ]
+   ]
+  },
+  {
+   "axis": "vertical",
+   "coord": 777.9,
+   "pairs": [
+    [
+     "M7",
+     "M8"
+    ]
+   ]
+  }
+ ],
+ "rows": [
+  [
+   "M3",
+   "M4"
+  ],
+  [
+   "M9",
+   "M11",
+   "M12",
+   "M10"
+  ],
+  [
+   "M1",
+   "M2"
+  ],
+  [
+   "M7",
+   "M8"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "latch stage (upper cluster)",
+   "function": "clocked cross-coupled latch: head switch M12 (M5), cross-coupled PMOS M2/M4 (M3/M4) and NMOS M1/M3 (M11/M12), output pull-downs M10/M11 (M9/M10) driven by the preamp outputs",
+   "devices": [
+    "M5",
+    "M3",
+    "M4",
+    "M11",
+    "M12",
+    "M9",
+    "M10"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "preamplifier (lower cluster)",
+   "function": "clocked differential preamp: PMOS reset loads M7/M8 (M1/M2), input pair M5/M6 (M7/M8), tail switch M9 (M6)",
+   "devices": [
+    "M1",
+    "M2",
+    "M7",
+    "M8",
+    "M6"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "left and right: V_in1 enters from the left and V_in2 from the right at the input-pair row near the bottom",
+  "outputs_side": "left and right: V_out1 exits left (y~740) and V_out2 right (y~662) in the upper latch",
+  "direction": "bottom-to-top: preamp (lower half) feeds the latch (upper half) through two long loop wires along the left and right edges; each stage has its own VDD at its top and ground at its bottom",
+  "notes": "Two stacked stages. Lower: clocked PMOS loads, NMOS input pair, tail switch. Upper: PMOS head switch, cross-coupled inverter latch with output pull-downs M10/M11 at the outer columns."
+ },
+ "topology_differences": [
+  "The figure writes 'CLK' at two terminals (the M7/M8 gate line and the M9 gate) and 'V_DD' on two supplies; the netlist keeps them as separate nets CLK_2 / CLK_1 and VDD1 (lower, M1/M2 sources) / VDD2 (upper, M5 source). Connectivity otherwise identical.",
+  "Ground is node 0 (no text in the figure, two ground symbols).",
+  "MOS bulk terminals are not drawn; the converted netlist sets body = source.",
+  "Netlist device names are auto-generated (M1..M12) and differ from the figure's labels; nets VIN1/VIN2/VOUT1/VOUT2/CLK_3_ (CLK') keep the figure names.",
+  "A short stray vertical line segment at x~1098, y~2050-2190 beside M6 is not connected to anything (drawing artefact)."
+ ],
+ "confidence_notes": [
+  "Mapping by topology (unique): fig M7->M1, M8->M2, M2->M3, M4->M4, M12->M5, M9->M6, M5->M7, M6->M8, M10->M9, M11->M10, M1->M11, M3->M12. M1/M2 and M7/M8 are interchangeable by symmetry in the netlist only up to the left/right choice; the choice follows net2 = VIN1 side = fig M5/M7/M10 (left) and net3 = VIN2 side (right).",
+  "Which figure CLK terminal is CLK_1 vs CLK_2 follows the devices: CLK_2 gates M1/M2 (fig M7/M8, PMOS loads), CLK_1 gates M6 (fig M9 tail).",
+  "Device centres measured from the bar pixels (midpoint of channel bar and gate plate; channel vertical midpoint), +/-2 px.",
+  "M1/M2 (fig M7/M8) both have their gate on the left (translated, not mirrored), so they are not listed as a mirror pair; the lower pair M7/M8 (fig M5/M6) is mirrored about x~778, the latch pairs about x~757 and the pull-downs about x~746."
+ ]
+}

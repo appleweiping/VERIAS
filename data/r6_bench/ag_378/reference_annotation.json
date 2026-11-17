@@ -1,0 +1,339 @@
+{
+ "circuit": "ag_378",
+ "image": "reference.png",
+ "image_px": [
+  804,
+  596
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "M3",
+   "netlist_name": "M7",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    237,
+    125
+   ],
+   "bbox": [
+    212,
+    98,
+    262,
+    152
+   ],
+   "gate_side": "right",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "M4",
+   "netlist_name": "M6",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    582,
+    125
+   ],
+   "bbox": [
+    557,
+    98,
+    607,
+    152
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "Mc",
+   "netlist_name": "M8",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    375,
+    197
+   ],
+   "bbox": [
+    350,
+    170,
+    398,
+    222
+   ],
+   "gate_side": "right",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "Md",
+   "netlist_name": "M9",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    467,
+    197
+   ],
+   "bbox": [
+    445,
+    170,
+    492,
+    222
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "Ma",
+   "netlist_name": "M3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    330,
+    345
+   ],
+   "bbox": [
+    305,
+    318,
+    355,
+    372
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "Mb",
+   "netlist_name": "M5",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    513,
+    345
+   ],
+   "bbox": [
+    488,
+    318,
+    538,
+    372
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "R3",
+   "netlist_name": "R0",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    75,
+    378
+   ],
+   "bbox": [
+    62,
+    345,
+    90,
+    410
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "R1",
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    605,
+    375
+   ],
+   "bbox": [
+    592,
+    355,
+    618,
+    402
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "R2",
+   "netlist_name": "R2",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    715,
+    395
+   ],
+   "bbox": [
+    702,
+    370,
+    728,
+    425
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "Q1",
+   "netlist_name": "Q1",
+   "netlist_kind": "pnp",
+   "glyph": "bjt",
+   "absorbed_into": null,
+   "center": [
+    195,
+    475
+   ],
+   "bbox": [
+    170,
+    440,
+    220,
+    510
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "Q2",
+   "netlist_name": "Q0",
+   "netlist_kind": "pnp",
+   "glyph": "bjt",
+   "absorbed_into": null,
+   "center": [
+    585,
+    475
+   ],
+   "bbox": [
+    560,
+    440,
+    610,
+    510
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  }
+ ],
+ "abstract_symbols": [],
+ "ports": [
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    640,
+    60
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "IB1",
+   "side": "bottom",
+   "anchor": [
+    420,
+    445
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    420,
+    515
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "summary": "top"
+  },
+  {
+   "net": "VSS",
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD",
+   "style": "wire",
+   "note": "main top rail y~60 (label VDD at the right end) plus a second unlabeled short rail y~150 for the Mc/Md sources"
+  },
+  {
+   "net": "VSS",
+   "style": "split_wire_and_labels",
+   "note": "seven separate ground symbols (R3, Q1 base, Q1 collector, ISS, Q2 base, Q2 collector, R2); no VSS text"
+  },
+  {
+   "net": "net018",
+   "style": "wire",
+   "note": "node X"
+  },
+  {
+   "net": "net027",
+   "style": "wire",
+   "note": "node Y"
+  },
+  {
+   "net": "net021",
+   "style": "wire",
+   "note": "node P"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 410,
+   "pairs": [
+    [
+     "M7",
+     "M6"
+    ]
+   ]
+  },
+  {
+   "axis": "vertical",
+   "coord": 421,
+   "pairs": [
+    [
+     "M8",
+     "M9"
+    ],
+    [
+     "M3",
+     "M5"
+    ]
+   ]
+  }
+ ],
+ "groups": [
+  {
+   "name": "PTAT/CTAT core: PMOS mirror + bipolar branches",
+   "devices": [
+    "M7",
+    "M6",
+    "Q1",
+    "Q0",
+    "R0",
+    "R1",
+    "R2"
+   ]
+  },
+  {
+   "name": "error amplifier (Ma/Mb with Mc/Md load)",
+   "devices": [
+    "M3",
+    "M5",
+    "M8",
+    "M9"
+   ]
+  }
+ ],
+ "signal_flow": "Bandgap core: VDD rail at the top feeds the PMOS sources M3/M4 driving nodes X (left) and Y (right); X goes down to Q1 and R3, Y through R1 to Q2 and to R2; the amplifier Ma/Mb in the middle senses X and Y and drives the M3/M4 gate line through its Mc/Md mirror load; tail source ISS and grounds at the bottom.",
+ "topology_differences": "The tail current source I_SS is drawn as an ideal source; in the netlist the tail node is the port IB1. Bipolar sizes 'A'/'nA' are annotations. The Mc/Md sources tie to a second short supply bar (same net VDD). Ground is drawn as separate symbols.",
+ "confidence_notes": "Mapping by topology: drawn M3=M7 (drain X=net018), M4=M6 (drain Y=net027), Mc=M8 (drain net019 on the M3/M4 gate line), Md=M9 (diode at P=net021), Ma=M3 (gate X), Mb=M5 (gate Y), Q1=Q1 (emitter X), Q2=Q0 (emitter net028 via R1), R3=R0, R1=R1, R2=R2. Q1/Q2 are drawn with the same orientation (not mirrored), so they are not listed as a pair."
+}

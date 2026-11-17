@@ -1,0 +1,254 @@
+{
+ "circuit": "ag_511",
+ "image": "reference.png",
+ "image_px": [
+  622,
+  524
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "M6",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    175,
+    146
+   ],
+   "bbox": [
+    150,
+    122,
+    200,
+    170
+   ],
+   "gate_side": "top",
+   "source_toward": "left"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M8",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    175,
+    212
+   ],
+   "bbox": [
+    150,
+    190,
+    200,
+    235
+   ],
+   "gate_side": "top",
+   "source_toward": "left"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M7",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    175,
+    342
+   ],
+   "bbox": [
+    150,
+    320,
+    200,
+    365
+   ],
+   "gate_side": "bottom",
+   "source_toward": "left"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M9",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    175,
+    408
+   ],
+   "bbox": [
+    150,
+    385,
+    200,
+    430
+   ],
+   "gate_side": "bottom",
+   "source_toward": "left"
+  }
+ ],
+ "abstract_symbols": [],
+ "ports": [
+  {
+   "net": "VLO1",
+   "side": "top",
+   "anchor": [
+    175,
+    104
+   ],
+   "drawn_as": "pin_stub",
+   "drawn_label": "LO"
+  },
+  {
+   "net": "VLO2",
+   "side": "bottom",
+   "anchor": [
+    175,
+    452
+   ],
+   "drawn_as": "pin_stub",
+   "drawn_label": "LO-bar"
+  },
+  {
+   "net": "VBB1",
+   "side": "left",
+   "anchor": [
+    65,
+    234
+   ],
+   "drawn_as": "pin_stub",
+   "drawn_label": "VBB (upper open-circle terminal)"
+  },
+  {
+   "net": "VBB2",
+   "side": "left",
+   "anchor": [
+    65,
+    320
+   ],
+   "drawn_as": "pin_stub",
+   "drawn_label": "VBB (lower open-circle terminal)"
+  },
+  {
+   "net": "VOUT1",
+   "side": "right",
+   "anchor": [
+    412,
+    168
+   ],
+   "drawn_as": "pin_stub",
+   "drawn_label": "X",
+   "note": "wire ends at the input of the (non-netlist) output buffer; node text 'X' at (287,190)"
+  },
+  {
+   "net": "VOUT2",
+   "side": "right",
+   "anchor": [
+    412,
+    387
+   ],
+   "drawn_as": "pin_stub",
+   "drawn_label": "Y",
+   "note": "wire ends at the input of the (non-netlist) output buffer; node text 'Y' at (287,365)"
+  },
+  {
+   "net": "VOUT1",
+   "side": "interior",
+   "anchor": [
+    287,
+    190
+   ],
+   "drawn_as": "text_label",
+   "drawn_label": "X"
+  },
+  {
+   "net": "VOUT2",
+   "side": "interior",
+   "anchor": [
+    287,
+    365
+   ],
+   "drawn_as": "text_label",
+   "drawn_label": "Y"
+  }
+ ],
+ "rails": [],
+ "net_presentation": [
+  {
+   "net": "VLO1",
+   "style": "wire_and_label",
+   "note": "single gate line from the top 'LO' terminal through M6 to M8"
+  },
+  {
+   "net": "VLO2",
+   "style": "wire_and_label",
+   "note": "single gate line from the bottom 'LO-bar' terminal through M9 to M7"
+  },
+  {
+   "net": "VBB1",
+   "style": "wire",
+   "note": "upper VBB open circle; dot at (131,234) feeds M8 and M7 sources"
+  },
+  {
+   "net": "VBB2",
+   "style": "wire",
+   "note": "lower VBB open circle; vertical x~108 feeds M6 and M9 sources"
+  },
+  {
+   "net": "VOUT1",
+   "style": "wire_and_label",
+   "note": "node X; reaches M7 via the X-shaped crossing"
+  },
+  {
+   "net": "VOUT2",
+   "style": "wire_and_label",
+   "note": "node Y; reaches M8 via the X-shaped crossing"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "horizontal",
+   "coord": 277,
+   "pairs": [
+    [
+     "M6",
+     "M9"
+    ],
+    [
+     "M8",
+     "M7"
+    ]
+   ],
+   "self_symmetric": []
+  }
+ ],
+ "groups": [],
+ "signal_flow": "Passive double-balanced mixer quad drawn as one vertical stack of four rotated NMOS (gates vertical: LO enters from the top, LO-bar from the bottom); differential baseband VBB enters from the left via two open-circle terminals; outputs X (top) and Y (bottom) leave to the right into output buffers.",
+ "topology_differences": [
+  "The figure's two output buffer triangles (gray) and the 'Cin' arrows are not in the netlist (external elements).",
+  "VSS (bulk only in the netlist) is not drawn; bulk terminals not drawn.",
+  "Net names: LO = VLO1, LO-bar = VLO2, X = VOUT1, Y = VOUT2, upper VBB circle = VBB1, lower VBB circle = VBB2 (the book labels both circles 'VBB')."
+ ],
+ "confidence_notes": [
+  "Mapping by topology (cross-checked with the Cadence redraw): top device (LO, X, lower VBB) = M6; second (LO, crosses to Y, upper VBB) = M8; third (LO-bar, crosses to X, upper VBB) = M7; bottom (LO-bar, Y, lower VBB) = M9. Assignment of the two VBB circles to VBB1/VBB2 follows from that and is consistent.",
+  "Rotated MOS: gate_side top/bottom; S/D leave below/above the channel, source is the arrow (left) terminal so source_toward = left.",
+  "VOUT1/VOUT2 pin anchors are placed where the wires enter the external buffers."
+ ],
+ "external_elements": [
+  {
+   "kind": "buffer",
+   "net": "VOUT1",
+   "center": [
+    497,
+    168
+   ],
+   "note": "gray triangle, not in netlist"
+  },
+  {
+   "kind": "buffer",
+   "net": "VOUT2",
+   "center": [
+    497,
+    387
+   ],
+   "note": "gray triangle, not in netlist"
+  }
+ ]
+}

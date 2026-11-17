@@ -1,0 +1,391 @@
+{
+ "circuit": "ag_407",
+ "image": "reference.png",
+ "image_px": [
+  698,
+  530
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "RP",
+   "netlist_name": "R0",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    104,
+    120
+   ],
+   "bbox": [
+    90,
+    100,
+    121,
+    140
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "RP",
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    258,
+    120
+   ],
+   "bbox": [
+    243,
+    100,
+    272,
+    140
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "RP",
+   "netlist_name": "R3",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    435,
+    120
+   ],
+   "bbox": [
+    420,
+    100,
+    450,
+    140
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "RP",
+   "netlist_name": "R2",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    588,
+    120
+   ],
+   "bbox": [
+    573,
+    100,
+    603,
+    140
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    82,
+    273
+   ],
+   "bbox": [
+    62,
+    252,
+    107,
+    296
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    280,
+    273
+   ],
+   "bbox": [
+    255,
+    252,
+    302,
+    296
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M2",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    412,
+    274
+   ],
+   "bbox": [
+    390,
+    252,
+    438,
+    296
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "M3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    606,
+    274
+   ],
+   "bbox": [
+    585,
+    252,
+    632,
+    296
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    163,
+    382
+   ],
+   "bbox": [
+    138,
+    362,
+    185,
+    402
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M5",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    492,
+    382
+   ],
+   "bbox": [
+    467,
+    362,
+    514,
+    402
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  }
+ ],
+ "abstract_symbols": [],
+ "ports": [
+  {
+   "net": "VIN1",
+   "side": "left",
+   "anchor": [
+    42,
+    274
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VIN2",
+   "side": "right",
+   "anchor": [
+    323,
+    274
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VB1",
+   "side": "left",
+   "anchor": [
+    104,
+    382
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    645,
+    57
+   ],
+   "drawn_as": "text_label"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    182,
+    462
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "summary": "top"
+  },
+  {
+   "net": "VSS",
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD",
+   "style": "wire_and_label",
+   "note": "one top rail y~54 (x 62-608) feeding the four RP resistors; text 'VDD' at its right end (645,57)"
+  },
+  {
+   "net": "VSS",
+   "style": "split_wire_and_labels",
+   "note": "two separate unlabelled ground symbols under the two tail devices at (182,462) and (511,462); no wire between them"
+  },
+  {
+   "net": "VIN1",
+   "style": "wire",
+   "note": "unlabelled open gate stub of the left input device, from x~42 at y~274"
+  },
+  {
+   "net": "VIN2",
+   "style": "wire",
+   "note": "unlabelled open gate stub of the second input device, to x~323 at y~274 (points into the gap between the two pairs)"
+  },
+  {
+   "net": "VB1",
+   "style": "wire_and_label",
+   "note": "dot terminal (104,382) with text 'Vb' to its left; gate line y~382 through the left tail gate to the right tail gate"
+  },
+  {
+   "net": "net22",
+   "style": "wire_and_label",
+   "note": "node 'X': R0 bottom / M0 drain column x~104 with the dot (104,206); line y~206 right to x~346, down to y~338, right to x~655 and up to the book-M2 gate (y~274)"
+  },
+  {
+   "net": "net24",
+   "style": "wire_and_label",
+   "note": "node 'Y': R1 bottom / M1 drain column x~258 with the dot (258,185); line y~185 right to x~369 and down to the book-M1 gate"
+  },
+  {
+   "net": "net23",
+   "style": "wire",
+   "note": "left tail: line y~317 joining the M0/M1 sources, dot (182,317) down to the left tail drain"
+  },
+  {
+   "net": "net25",
+   "style": "wire_and_label",
+   "note": "node 'P': line y~317 joining the book M1/M2 sources, dot (511,317) down to the right tail drain"
+  },
+  {
+   "net": "net28",
+   "style": "wire",
+   "note": "book-M1 drain lead x~435 up to the third RP"
+  },
+  {
+   "net": "net29",
+   "style": "wire",
+   "note": "book-M2 drain lead x~588 up to the fourth RP"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 181,
+   "pairs": [
+    [
+     "M0",
+     "M1"
+    ],
+    [
+     "R0",
+     "R1"
+    ]
+   ]
+  },
+  {
+   "axis": "vertical",
+   "coord": 510,
+   "pairs": [
+    [
+     "M2",
+     "M3"
+    ],
+    [
+     "R3",
+     "R2"
+    ]
+   ]
+  }
+ ],
+ "rows": [
+  [
+   "R0",
+   "R1",
+   "R3",
+   "R2"
+  ],
+  [
+   "M0",
+   "M1",
+   "M2",
+   "M3"
+  ],
+  [
+   "M4",
+   "M5"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "first differential pair (drains X, Y) with its tail",
+   "devices": [
+    "R0",
+    "R1",
+    "M0",
+    "M1",
+    "M4"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "second differential pair M1/M2 (tail node P) driven by Y and X",
+   "devices": [
+    "R3",
+    "R2",
+    "M2",
+    "M3",
+    "M5"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": "Left to right: the first pair (unlabelled gate stubs) drives X and Y, which cross over to the gates of the second pair M1/M2 on the right (Y to M1 from the left, X looping under to M2 from the right); VDD rail on top with four RP loads, two tail sources with ISS arrows and grounds at the bottom, Vb entering at the lower left.",
+ "topology_differences": "No connectivity mismatch. The ISS arrows beside the tail devices are current annotations, not elements. The first pair's gates are drawn as unlabelled open stubs (netlist ports VIN1/VIN2); the second pair's drains end at their RP loads, as in the netlist. MOS bulks are not drawn (netlist: VSS). The caption '(a)' refers to part of a larger figure.",
+ "confidence_notes": "Book labels exist only for M1, M2 and the nodes X, Y, P; mapping by topology (confirmed on reference_alt): left pair = M0 (gate VIN1, drain X=net22) and M1 (gate VIN2, drain Y=net24); left tail = M4; book M1 = M2 (gate Y, drain net28 via R3); book M2 = M3 (gate X, drain net29 via R2); right tail = M5; RP from left to right = R0, R1, R3, R2. The VIN1/VIN2 ports are unlabelled stubs (no name in the figure). Coordinates measured on 1.9x zoomed grids, about +/-3 px."
+}

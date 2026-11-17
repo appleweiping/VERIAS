@@ -1,0 +1,130 @@
+{
+ "pair_id": "cdb_wl_transimpedance_amplifier",
+ "dataset": "align",
+ "license": "BSD-3-Clause (ALIGN-public, commit 8d3cc2e)",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "data/align_pairs/cdb_wl_transimpedance_amplifier/transimpedance_amplifier.sp",
+   "sha256": "1dc11b942ef361a0768992624b3dadcac6b71cd3826168ac15d6b3e8e5d6e531",
+   "upstream": "CircuitsDatabase/Sized_Netlists/Wireline/transimpedance_amplifier/transimpedance_amplifier.sp"
+  },
+  {
+   "role": "other_netlist_not_used",
+   "path": "data/align_pairs/cdb_wl_transimpedance_amplifier/transimpedance_amplifier_testbench.sp",
+   "sha256": "147d57982290eeeff7fe81f1a4380f348e1fc067827d1975c9dc947b1a5448a3",
+   "upstream": "CircuitsDatabase/Sized_Netlists/Wireline/transimpedance_amplifier/transimpedance_amplifier_testbench.sp"
+  },
+  {
+   "role": "reference_image",
+   "path": "data/align_pairs/cdb_wl_transimpedance_amplifier/transimpedance_amplifier.png",
+   "sha256": "6aa07a763d49fa44a205d02be409896aad2b87530b7719cce501278691a2d922",
+   "upstream": "CircuitsDatabase/Sized_Netlists/Wireline/transimpedance_amplifier/transimpedance_amplifier.png"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "9c2bca500ac29c01b08603d60b9f00ca1b7f48180ffcbb3e976ce0540f2b4dd6",
+  "top_cell": "transimpedance_amplifier",
+  "ports": [
+   "vin",
+   "vout",
+   "vps",
+   "vgnd"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "1eeb6684354de821f083054ba399da64651f4bee31cd052d8b3033c430f016d6",
+   "width": 444,
+   "height": 494,
+   "scale": 1.0,
+   "bytes": 14596,
+   "source_size": [
+    444,
+    494
+   ]
+  }
+ },
+ "n_devices_flat": 5,
+ "n_devices_flat_by_kind": {
+  "mos": 4,
+  "res": 1
+ },
+ "n_transistors_passives_flat": 5,
+ "complexity": "simple",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {
+  "N1": "MN1",
+  "N0": "MN0",
+  "P1": "MP1",
+  "P0": "MP0"
+ },
+ "removed_elements": [],
+ "conversion_notes": [
+  "Spectre syntax translated: subckt/ends -> .subckt/.ends",
+  "instance renames required by SPICE element letters: N1->MN1, N0->MN0, P1->MP1, P0->MP0"
+ ],
+ "topo_hash": "92a80432c9fae3fab8785ad279b76249",
+ "category": "amplifier",
+ "family_id": "align_wl_tia",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: no legible labels",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes",
+ "parse_ok_flat": true,
+ "flat_device_count": 5,
+ "flat_kinds": {
+  "nmos": 2,
+  "pmos": 2,
+  "res": 1
+ },
+ "flat_ports": [
+  "vin",
+  "vout",
+  "vps",
+  "vgnd"
+ ],
+ "flat_port_roles": {
+  "vin": "signal",
+  "vout": "signal",
+  "vps": "signal",
+  "vgnd": "ground"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "transimpedance_amplifier",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "vin",
+   "vout",
+   "vps",
+   "vgnd"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 5
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "cdb_wl_transimpedance_amplifier"
+ ],
+ "split": "test"
+}

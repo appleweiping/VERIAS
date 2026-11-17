@@ -1,0 +1,165 @@
+{
+ "pair_id": "ag_1108",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1108/1108.cir",
+   "sha256": "e530546e177eb1e1d4edd74c1d394b0bdaa3d053356b8e4d36e19c2eb9e38fc2"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1108/Port1108.txt",
+   "sha256": "8f38d0250cc740f66ea571f6f7c4fc76c4459d84b82ea141cfc275551baed774"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1108/Book1108.png",
+   "sha256": "82e4509ad4f3fcde7bcae074911b0e19ea2e271c94c4cff9f6ce167a5a1c583e"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1108/Cadence1108.png",
+   "sha256": "39fbb20eb4ecd5e0686d9bf9b241ce94cce6dd57077ac1b6b3c827a1161014e9"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "2234c60e876ad101584656f98cd12442154197c2b01c0b27b911bd3e99ef6a98",
+  "top_cell": "ag_1108",
+  "ports": [
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VOUT1",
+   "VOUT2",
+   "VB1",
+   "VB2",
+   "VB3"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "bb70cf2da4969c2987883c7e6c510b8895a33397d88755559d445f5fbe8cb861",
+   "width": 1120,
+   "height": 808,
+   "scale": 1.0,
+   "bytes": 159160,
+   "source_size": [
+    1120,
+    808
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "50d64d5a92308470bd8aefd2ecdb1c264977c8c8db04f0f932c4def8c987d9f8",
+   "width": 2869,
+   "height": 1746,
+   "scale": 1.0,
+   "bytes": 80802,
+   "source_size": [
+    2869,
+    1746
+   ]
+  }
+ },
+ "n_devices_flat": 26,
+ "n_devices_flat_by_kind": {
+  "cap": 12,
+  "mos": 6,
+  "res": 8
+ },
+ "n_transistors_passives_flat": 26,
+ "complexity": "complex",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_1108 with the ports of Port1108.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "a73024a0c8173fe2a4c426a2285c0a20",
+ "category": "rf",
+ "family_id": "fam00070",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the book labels MP1-MP3 (left stack only), Cp,neu/Cneu,P, RF/CF, Rg/Cg, RCS,P. Mapping by topology: left stack M0/M2/M4, right M1/M3/M5, top caps C10/C11, middle caps C6/C7, bottom caps C4/C5, RF/CF R6/C8 (left) and R7/C9 (right), left bias R3/C1/R2/C0/R0, right bias R5/C2/R4/C3/R1",
+ "drawing_mismatches": [
+  "the bias ports VB1/VB2/VB3 are each drawn as two separate Vg,k pins (left and right), joined only by name",
+  "Vd,1-3 labels name the right-column nodes (net21, net22, VOUT2)",
+  "the 'MP' labels suggest PMOS but the symbols and netlist are NMOS",
+  "MOS bulks not drawn"
+ ],
+ "reference_shows_same_circuit": "yes",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "H. Jeong, H. D. Lee, B. Park, S. Jang, S. Kong and C. Park, \"Three-Stacked CMOS Power Amplifier to Increase Output Power With Stability Enhancement for mm-Wave Beamforming Systems,\" in IEEE Transactions on Microwave Theory and Techniques, vol. 71, no. 6, pp. 2450-2464, June 2023, doi: 10.1109/TMTT.2022.3228539. keywords: {Transistors;Logic gates;Power generation;Array signal processing;Parasitic capacitance;Simulation;Load modeling;Complementary metal\u2013oxide\u2013semiconductor (CMOS);flexible access common spectrum (FACS);mm-Wave;power amplifiers (PAs);stability},",
+ "subset": "test2",
+ "parse_ok_flat": true,
+ "flat_device_count": 26,
+ "flat_kinds": {
+  "cap": 12,
+  "nmos": 6,
+  "res": 8
+ },
+ "flat_ports": [
+  "VSS",
+  "VIN1",
+  "VIN2",
+  "VOUT1",
+  "VOUT2",
+  "VB1",
+  "VB2",
+  "VB3"
+ ],
+ "flat_port_roles": {
+  "VSS": "ground",
+  "VIN1": "signal",
+  "VIN2": "signal",
+  "VOUT1": "signal",
+  "VOUT2": "signal",
+  "VB1": "signal",
+  "VB2": "signal",
+  "VB3": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1108",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VOUT1",
+   "VOUT2",
+   "VB1",
+   "VB2",
+   "VB3"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 26
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_1108"
+ ],
+ "split": "test2"
+}

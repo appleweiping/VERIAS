@@ -1,0 +1,160 @@
+{
+ "pair_id": "ag_390",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/390/390.cir",
+   "sha256": "d9085a8e015d777c249a4ad8d1919c56dfbaf5de2a28d5de20e50a00744fb629"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/390/Port390.txt",
+   "sha256": "352561cf131086af16147299098708373e79167a9ecc7d59cc06bc9b11447b85"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/390/Book390.png",
+   "sha256": "c43b1ba9955ab5300db16236efe3ea9f84a364c8e07caba9f50c8023445d6dda"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/390/Cadence390.png",
+   "sha256": "33a20b0edf9c68b97b521a6eb64caf581b9b9d81f9ba69a47407a8e1e6ad07fc"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "e3642b38c98f18b6d8a050ac504c89dfeaecabab7c99ad02433cd383c7fd4bc0",
+  "top_cell": "ag_390",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VOUT1",
+   "VB1",
+   "IB1"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "428f6e859ae074b866adb341fdf5287f45175fed9ccacff7868e87a6a5c001fe",
+   "width": 714,
+   "height": 736,
+   "scale": 1.0,
+   "bytes": 33150,
+   "source_size": [
+    714,
+    736
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "369f40b886e247193e5dd05ad930309366b233b664e8e4c62553d0ff1f1f53af",
+   "width": 1132,
+   "height": 801,
+   "scale": 1.0,
+   "bytes": 11103,
+   "source_size": [
+    1132,
+    801
+   ]
+  }
+ },
+ "n_devices_flat": 10,
+ "n_devices_flat_by_kind": {
+  "cap": 2,
+  "mos": 8
+ },
+ "n_transistors_passives_flat": 10,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_390 with the ports of Port390.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "b1b03133cfc588d70afdc9781ae42418",
+ "category": "switched_capacitor",
+ "family_id": "fam00274",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
+ "drawing_mismatches": [
+  "the tail source I_SS is the port IB1; the figure greys out M2 ('Off')"
+ ],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: ok)",
+ "candidates_review": {
+  "verdict": "ok",
+  "note": ""
+ },
+ "candidates_tier": "A",
+ "source_ref": "561",
+ "subset": "recommended",
+ "parse_ok_flat": true,
+ "flat_device_count": 10,
+ "flat_kinds": {
+  "cap": 2,
+  "nmos": 4,
+  "pmos": 4
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VIN1",
+  "VIN2",
+  "VOUT1",
+  "VB1",
+  "IB1"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VIN1": "signal",
+  "VIN2": "signal",
+  "VOUT1": "signal",
+  "VB1": "signal",
+  "IB1": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_390",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VOUT1",
+   "VB1",
+   "IB1"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 10
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_390"
+ ],
+ "split": "test"
+}

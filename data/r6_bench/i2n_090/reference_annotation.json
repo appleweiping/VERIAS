@@ -1,0 +1,229 @@
+{
+ "circuit": "i2n_090",
+ "image": "reference.png",
+ "image_px": [
+  434,
+  437
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "A_au",
+   "netlist_name": "X1",
+   "netlist_kind": "subckt",
+   "glyph": "opamp_triangle",
+   "absorbed_into": null,
+   "center": [
+    108.6,
+    194.6
+   ],
+   "bbox": [
+    78.0,
+    155.0,
+    146.0,
+    234.0
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "note": "OPAMP_SE black box: + input Vref (top-left), - input = feedback from net11 (bottom-left), output right to the M2 gate"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "I1",
+   "netlist_kind": "isrc",
+   "glyph": "source",
+   "absorbed_into": null,
+   "center": [
+    237.6,
+    89.4
+   ],
+   "bbox": [
+    218.0,
+    72.0,
+    257.0,
+    106.0
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "orientation": "vertical",
+   "note": "circle with downward arrow from VDD to the output node"
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "M2",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    219.5,
+    194.6
+   ],
+   "bbox": [
+    200.0,
+    169.0,
+    238.0,
+    221.0
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    219.5,
+    337.0
+   ],
+   "bbox": [
+    200.0,
+    310.0,
+    238.0,
+    363.0
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "C_LOAD",
+   "netlist_name": "C1",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    344.3,
+    265.8
+   ],
+   "bbox": [
+    321.0,
+    257.0,
+    368.0,
+    275.0
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "orientation": "vertical"
+  }
+ ],
+ "abstract_symbols": [],
+ "ports": [
+  {
+   "net": "Vref",
+   "side": "left",
+   "anchor": [
+    33.5,
+    172.4
+   ],
+   "drawn_as": "pin_stub",
+   "label": "Vref"
+  },
+  {
+   "net": "IN",
+   "side": "left",
+   "anchor": [
+    133.5,
+    337.0
+   ],
+   "drawn_as": "pin_stub",
+   "label": "Vin"
+  },
+  {
+   "net": "OUT",
+   "side": "right",
+   "anchor": [
+    340.5,
+    117.6
+   ],
+   "drawn_as": "text_label",
+   "label": "Vout",
+   "note": "text above the output wire corner (344,137); no terminal circle"
+  },
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    237.6,
+    22.0
+   ],
+   "drawn_as": "none",
+   "label": "VDD",
+   "note": "tee supply symbol"
+  },
+  {
+   "net": "0",
+   "side": "bottom",
+   "anchor": [
+    290.0,
+    423.0
+   ],
+   "drawn_as": "none",
+   "note": "two ground arrows (under M1 and under C_LOAD)"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "drawn_as": "tee_with_text",
+   "positions": [
+    [
+     237.6,
+     22
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "0",
+   "drawn_as": "ground_arrows",
+   "positions": [
+    [
+     237.6,
+     423
+    ],
+    [
+     344.3,
+     423
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "OUT",
+   "style": "wire_and_label",
+   "note": "node (237,137) -> wire right to x~344 down to C_LOAD; 'Vout' text"
+  },
+  {
+   "net": "net11",
+   "style": "wire",
+   "note": "M1 drain / M2 source node (237,252) -> feedback wire y~252 left to x~41 up to the opamp - input"
+  },
+  {
+   "net": "net13",
+   "style": "wire",
+   "note": "opamp output -> M2 gate y~195"
+  },
+  {
+   "net": "0",
+   "style": "split_wire_and_labels",
+   "note": "separate ground arrows"
+  }
+ ],
+ "symmetry": [],
+ "groups": [
+  {
+   "name": "regulated (gain-boosted) cascode",
+   "devices": [
+    "X1",
+    "M2",
+    "M1"
+   ]
+  }
+ ],
+ "signal_flow": "Gain-boosted cascode common-source stage drawn as one vertical column (I1 load, M2 cascode, M1 input) with the auxiliary amplifier A_au to the left of M2 and C_LOAD in a right column; VDD top, grounds bottom.",
+ "topology_differences": "None. The auxiliary amplifier is the black-box subckt OPAMP_SE (X1), drawn as an op-amp triangle; its port order (net11, Vref, net13) is read as (-, +, out) from the drawing.",
+ "confidence_notes": "Names: M1/M2 match the drawing; C_LOAD->C1, A_au->X1, current source->I1. Confident."
+}

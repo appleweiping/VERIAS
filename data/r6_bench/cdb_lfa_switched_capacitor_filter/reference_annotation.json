@@ -1,0 +1,1006 @@
+{
+ "circuit": "cdb_lfa_switched_capacitor_filter",
+ "image": "reference.png",
+ "image_px": [
+  774,
+  754
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "phi1",
+   "netlist_name": "m6",
+   "netlist_kind": "nmos",
+   "glyph": "switch",
+   "absorbed_into": "SW_m6",
+   "center": [
+    88,
+    170
+   ],
+   "bbox": [
+    76,
+    156,
+    100,
+    176
+   ],
+   "gate_side": null,
+   "source_toward": "left"
+  },
+  {
+   "drawn_name": "C2",
+   "netlist_name": "c0",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    161,
+    175
+   ],
+   "bbox": [
+    154,
+    158,
+    168,
+    192
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "phi2",
+   "netlist_name": "m4",
+   "netlist_kind": "nmos",
+   "glyph": "switch",
+   "absorbed_into": "SW_m4",
+   "center": [
+    125,
+    220
+   ],
+   "bbox": [
+    113,
+    203,
+    133,
+    236
+   ],
+   "gate_side": null,
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "phi2",
+   "netlist_name": "m5",
+   "netlist_kind": "nmos",
+   "glyph": "switch",
+   "absorbed_into": "SW_m5",
+   "center": [
+    200,
+    220
+   ],
+   "bbox": [
+    192,
+    203,
+    213,
+    236
+   ],
+   "gate_side": null,
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "phi1",
+   "netlist_name": "m7",
+   "netlist_kind": "nmos",
+   "glyph": "switch",
+   "absorbed_into": "SW_m7",
+   "center": [
+    240,
+    170
+   ],
+   "bbox": [
+    228,
+    156,
+    252,
+    176
+   ],
+   "gate_side": null,
+   "source_toward": "left"
+  },
+  {
+   "drawn_name": "C3",
+   "netlist_name": "c1",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    483,
+    90
+   ],
+   "bbox": [
+    476,
+    76,
+    490,
+    104
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "phi1",
+   "netlist_name": "m0",
+   "netlist_kind": "nmos",
+   "glyph": "switch",
+   "absorbed_into": "SW_m0",
+   "center": [
+    560,
+    88
+   ],
+   "bbox": [
+    548,
+    74,
+    572,
+    94
+   ],
+   "gate_side": null,
+   "source_toward": "left"
+  },
+  {
+   "drawn_name": "phi2",
+   "netlist_name": "m3",
+   "netlist_kind": "nmos",
+   "glyph": "switch",
+   "absorbed_into": "SW_m3",
+   "center": [
+    525,
+    140
+   ],
+   "bbox": [
+    517,
+    124,
+    537,
+    156
+   ],
+   "gate_side": null,
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "CA",
+   "netlist_name": "c3",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    483,
+    257
+   ],
+   "bbox": [
+    476,
+    243,
+    490,
+    271
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "C1",
+   "netlist_name": "c2",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    162,
+    338
+   ],
+   "bbox": [
+    155,
+    323,
+    169,
+    353
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "C1",
+   "netlist_name": "c5",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    162,
+    398
+   ],
+   "bbox": [
+    155,
+    383,
+    169,
+    413
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xi0",
+   "netlist_kind": "subckt",
+   "glyph": "opamp_symbol",
+   "absorbed_into": "OPAMP_xi0",
+   "center": [
+    470,
+    368
+   ],
+   "bbox": [
+    408,
+    308,
+    532,
+    428
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "CL",
+   "netlist_name": "c8",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    690,
+    338
+   ],
+   "bbox": [
+    683,
+    323,
+    697,
+    353
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "CL",
+   "netlist_name": "c9",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    690,
+    398
+   ],
+   "bbox": [
+    683,
+    383,
+    697,
+    413
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "CA",
+   "netlist_name": "c6",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    483,
+    481
+   ],
+   "bbox": [
+    476,
+    467,
+    490,
+    495
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "phi2",
+   "netlist_name": "m8",
+   "netlist_kind": "nmos",
+   "glyph": "switch",
+   "absorbed_into": "SW_m8",
+   "center": [
+    125,
+    518
+   ],
+   "bbox": [
+    113,
+    502,
+    133,
+    535
+   ],
+   "gate_side": null,
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "phi2",
+   "netlist_name": "m9",
+   "netlist_kind": "nmos",
+   "glyph": "switch",
+   "absorbed_into": "SW_m9",
+   "center": [
+    200,
+    518
+   ],
+   "bbox": [
+    192,
+    502,
+    213,
+    535
+   ],
+   "gate_side": null,
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "phi1",
+   "netlist_name": "m12",
+   "netlist_kind": "nmos",
+   "glyph": "switch",
+   "absorbed_into": "SW_m12",
+   "center": [
+    88,
+    568
+   ],
+   "bbox": [
+    76,
+    562,
+    100,
+    582
+   ],
+   "gate_side": null,
+   "source_toward": "left"
+  },
+  {
+   "drawn_name": "C2",
+   "netlist_name": "c4",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    161,
+    563
+   ],
+   "bbox": [
+    154,
+    546,
+    168,
+    580
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "phi1",
+   "netlist_name": "m10",
+   "netlist_kind": "nmos",
+   "glyph": "switch",
+   "absorbed_into": "SW_m10",
+   "center": [
+    240,
+    568
+   ],
+   "bbox": [
+    228,
+    562,
+    252,
+    582
+   ],
+   "gate_side": null,
+   "source_toward": "left"
+  },
+  {
+   "drawn_name": "phi2",
+   "netlist_name": "m11",
+   "netlist_kind": "nmos",
+   "glyph": "switch",
+   "absorbed_into": "SW_m11",
+   "center": [
+    525,
+    598
+   ],
+   "bbox": [
+    517,
+    582,
+    537,
+    614
+   ],
+   "gate_side": null,
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "C3",
+   "netlist_name": "c7",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    483,
+    648
+   ],
+   "bbox": [
+    476,
+    634,
+    490,
+    662
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "phi1",
+   "netlist_name": "m14",
+   "netlist_kind": "nmos",
+   "glyph": "switch",
+   "absorbed_into": "SW_m14",
+   "center": [
+    560,
+    650
+   ],
+   "bbox": [
+    548,
+    644,
+    572,
+    664
+   ],
+   "gate_side": null,
+   "source_toward": "left"
+  }
+ ],
+ "abstract_symbols": [
+  {
+   "id": "OPAMP_xi0",
+   "kind": "opamp",
+   "netlist_devices": [
+    "xi0"
+   ],
+   "center": [
+    470,
+    368
+   ]
+  },
+  {
+   "id": "SW_m6",
+   "kind": "switch",
+   "netlist_devices": [
+    "m6"
+   ],
+   "center": [
+    88,
+    170
+   ]
+  },
+  {
+   "id": "SW_m4",
+   "kind": "switch",
+   "netlist_devices": [
+    "m4"
+   ],
+   "center": [
+    125,
+    220
+   ]
+  },
+  {
+   "id": "SW_m5",
+   "kind": "switch",
+   "netlist_devices": [
+    "m5"
+   ],
+   "center": [
+    200,
+    220
+   ]
+  },
+  {
+   "id": "SW_m7",
+   "kind": "switch",
+   "netlist_devices": [
+    "m7"
+   ],
+   "center": [
+    240,
+    170
+   ]
+  },
+  {
+   "id": "SW_m0",
+   "kind": "switch",
+   "netlist_devices": [
+    "m0"
+   ],
+   "center": [
+    560,
+    88
+   ]
+  },
+  {
+   "id": "SW_m3",
+   "kind": "switch",
+   "netlist_devices": [
+    "m3"
+   ],
+   "center": [
+    525,
+    140
+   ]
+  },
+  {
+   "id": "SW_m8",
+   "kind": "switch",
+   "netlist_devices": [
+    "m8"
+   ],
+   "center": [
+    125,
+    518
+   ]
+  },
+  {
+   "id": "SW_m9",
+   "kind": "switch",
+   "netlist_devices": [
+    "m9"
+   ],
+   "center": [
+    200,
+    518
+   ]
+  },
+  {
+   "id": "SW_m12",
+   "kind": "switch",
+   "netlist_devices": [
+    "m12"
+   ],
+   "center": [
+    88,
+    568
+   ]
+  },
+  {
+   "id": "SW_m10",
+   "kind": "switch",
+   "netlist_devices": [
+    "m10"
+   ],
+   "center": [
+    240,
+    568
+   ]
+  },
+  {
+   "id": "SW_m11",
+   "kind": "switch",
+   "netlist_devices": [
+    "m11"
+   ],
+   "center": [
+    525,
+    598
+   ]
+  },
+  {
+   "id": "SW_m14",
+   "kind": "switch",
+   "netlist_devices": [
+    "m14"
+   ],
+   "center": [
+    560,
+    650
+   ]
+  }
+ ],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "vinn",
+   "side": "left",
+   "anchor": [
+    3,
+    170
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vinp",
+   "side": "left",
+   "anchor": [
+    3,
+    338
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vinn",
+   "side": "left",
+   "anchor": [
+    3,
+    398
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vinp",
+   "side": "left",
+   "anchor": [
+    3,
+    568
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "voutn",
+   "side": "right",
+   "anchor": [
+    637,
+    338
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "voutp",
+   "side": "right",
+   "anchor": [
+    637,
+    398
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "agnd",
+   "side": "interior",
+   "anchor": [
+    128,
+    290
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "vss",
+   "side": "right",
+   "anchor": [
+    735,
+    365
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "agnd",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     128,
+     290
+    ],
+    [
+     200,
+     290
+    ],
+    [
+     523,
+     207
+    ],
+    [
+     128,
+     450
+    ],
+    [
+     200,
+     450
+    ],
+    [
+     523,
+     530
+    ]
+   ],
+   "summary": "distributed"
+  },
+  {
+   "net": "vss",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     735,
+     365
+    ],
+    [
+     735,
+     425
+    ]
+   ],
+   "summary": "right"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "vinn",
+   "style": "split_wire_and_labels",
+   "note": "two unlabelled left-edge wires: y~170 into the phi1 switch m6 and y~398 into C1 (c5)"
+  },
+  {
+   "net": "vinp",
+   "style": "split_wire_and_labels",
+   "note": "two unlabelled left-edge wires: y~338 into C1 (c2) and y~568 into the phi1 switch m12"
+  },
+  {
+   "net": "phi1",
+   "style": "label_only",
+   "note": "Greek phi1 text beside each phi1 switch; no gate wires"
+  },
+  {
+   "net": "phi2",
+   "style": "label_only",
+   "note": "Greek phi2 text beside each phi2 switch; no gate wires"
+  },
+  {
+   "net": "agnd",
+   "style": "label_only",
+   "note": "six identical ground symbols at the phi2 reset switches (bottom ones inverted); same glyph as vss"
+  },
+  {
+   "net": "vss",
+   "style": "label_only",
+   "note": "two ground symbols terminating the CL caps"
+  },
+  {
+   "net": "voutn",
+   "style": "wire",
+   "note": "opamp top output to CL and the right feedback column x~637; no name"
+  },
+  {
+   "net": "voutp",
+   "style": "wire",
+   "note": "opamp bottom output to CL and the bottom feedback column; no name"
+  },
+  {
+   "net": "net66",
+   "style": "wire",
+   "note": "opamp '+' input node, column x~337"
+  },
+  {
+   "net": "net64",
+   "style": "wire",
+   "note": "opamp '-' input node, column x~337 (lower)"
+  },
+  {
+   "net": "vdd",
+   "style": "not_drawn",
+   "note": "op-amp supply pin hidden"
+  },
+  {
+   "net": "id",
+   "style": "not_drawn",
+   "note": "op-amp bias pins (d1, vbiasnd) hidden"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "horizontal",
+   "coord": 369,
+   "pairs": [
+    [
+     "m6",
+     "m12"
+    ],
+    [
+     "m4",
+     "m8"
+    ],
+    [
+     "m5",
+     "m9"
+    ],
+    [
+     "m7",
+     "m10"
+    ],
+    [
+     "m3",
+     "m11"
+    ],
+    [
+     "m0",
+     "m14"
+    ],
+    [
+     "c0",
+     "c4"
+    ],
+    [
+     "c1",
+     "c7"
+    ],
+    [
+     "c2",
+     "c5"
+    ],
+    [
+     "c3",
+     "c6"
+    ],
+    [
+     "c8",
+     "c9"
+    ]
+   ],
+   "self_symmetric": [
+    "xi0"
+   ]
+  },
+  {
+   "axis": "vertical",
+   "coord": 162,
+   "pairs": [
+    [
+     "m4",
+     "m5"
+    ],
+    [
+     "m8",
+     "m9"
+    ]
+   ],
+   "self_symmetric": [
+    "c0",
+    "c4"
+   ]
+  }
+ ],
+ "rows": [
+  [
+   "c1",
+   "m0"
+  ],
+  [
+   "m6",
+   "c0",
+   "m7"
+  ],
+  [
+   "m4",
+   "m5"
+  ],
+  [
+   "c2",
+   "c8"
+  ],
+  [
+   "c5",
+   "c9"
+  ],
+  [
+   "m8",
+   "m9"
+  ],
+  [
+   "m12",
+   "c4",
+   "m10"
+  ],
+  [
+   "c7",
+   "m14"
+  ]
+ ],
+ "columns": [
+  [
+   "m6",
+   "m12"
+  ],
+  [
+   "m4",
+   "m8"
+  ],
+  [
+   "c0",
+   "c2",
+   "c5",
+   "c4"
+  ],
+  [
+   "m5",
+   "m9"
+  ],
+  [
+   "m7",
+   "m10"
+  ],
+  [
+   "c1",
+   "c3",
+   "xi0",
+   "c6",
+   "c7"
+  ],
+  [
+   "m3",
+   "m11"
+  ],
+  [
+   "m0",
+   "m14"
+  ],
+  [
+   "c8",
+   "c9"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "opamp",
+   "devices": [
+    "xi0"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "sc_input_top",
+   "devices": [
+    "m6",
+    "m4",
+    "c0",
+    "m5",
+    "m7"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "sc_input_bottom",
+   "devices": [
+    "m12",
+    "m8",
+    "c4",
+    "m9",
+    "m10"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "sc_feedback_top",
+   "devices": [
+    "c1",
+    "m0",
+    "m3"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "sc_feedback_bottom",
+   "devices": [
+    "c7",
+    "m14",
+    "m11"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "direct_input_caps",
+   "devices": [
+    "c2",
+    "c5"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "integrating_caps",
+   "devices": [
+    "c3",
+    "c6"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "load_caps",
+   "devices": [
+    "c8",
+    "c9"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": "Inputs enter from the left edge (four unlabelled wires), pass through the switched-capacitor and direct input caps to the op-amp in the centre; outputs go right to the CL loads, with integrating (CA) and switched feedback (C3) caps around the op-amp; drawing mirrored top/bottom about y~369.",
+ "topology_differences": "Same circuit as the examples/ drawing (ex_switched_capacitor_filter) with relabelled caps (C1/C2/C3/CA/CL) and no switch or net names. The op-amp is the telescopic_ota instance xi0 drawn as one triangle (top '+' = net66, bottom '-' = net64; top output voutn, bottom voutp); its vdd/id/vbias pins are not drawn. MOS switches are drawn as switch symbols; clock gates are phi1/phi2 text only. The testbench clock generator/CMFB are not drawn and not in the netlist.",
+ "confidence_notes": "Mapping follows the examples/ drawing of the same circuit (ex_switched_capacitor_filter), which carries netlist names; topology confirms it. Drawn names are not unique (two C1, C2, C3, CA, CL). The strict flat loader expands xi0 into xi0/m*, so the checker reports xi0 as unknown and its children as unannotated; per the spec the op-amp is annotated as the X instance (netlist_kind subckt)."
+}

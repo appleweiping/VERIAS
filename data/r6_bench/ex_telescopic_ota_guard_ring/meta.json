@@ -1,0 +1,144 @@
+{
+ "pair_id": "ex_telescopic_ota_guard_ring",
+ "dataset": "align",
+ "license": "BSD-3-Clause (ALIGN-public, commit 8d3cc2e)",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "data/align_pairs/ex_telescopic_ota_guard_ring/telescopic_ota_guard_ring.sp",
+   "sha256": "91b8c9a97beeda290974f0f40227eed4e921de842e33d91ced479c0a0f94a216",
+   "upstream": "examples/telescopic_ota_guard_ring/telescopic_ota_guard_ring.sp"
+  },
+  {
+   "role": "reference_image",
+   "path": "data/align_pairs/ex_telescopic_ota_guard_ring/schematic.PNG",
+   "sha256": "d21fe9360e470c36e5f603750267d242e8aab7303f56ce444499f7ca370bc895",
+   "upstream": "examples/telescopic_ota_guard_ring/schematic.PNG"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "b5788b1304cce7b3cecb25016c71b63e47d81d776dd9ff8d2ea75c9cd42a7eef",
+  "top_cell": "telescopic_ota_guard_ring",
+  "ports": [
+   "vbiasn",
+   "vbiasp1",
+   "vbiasp2",
+   "vinn",
+   "vinp",
+   "voutn",
+   "voutp",
+   "vdd",
+   "vss"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "2ca93471b16db1389806796dee807d50e9b620eea85e9dabb0faef129aa395c9",
+   "width": 1334,
+   "height": 1043,
+   "scale": 1.0,
+   "bytes": 46532,
+   "source_size": [
+    1334,
+    1043
+   ]
+  }
+ },
+ "n_devices_flat": 10,
+ "n_devices_flat_by_kind": {
+  "mos": 10
+ },
+ "n_transistors_passives_flat": 10,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "dropped 1 comment line(s) (generator headers and commented-out lines)",
+  ".ends ota normalized to .ends telescopic_ota_guard_ring"
+ ],
+ "topo_hash": "c92c7b54cf2af32d91439add693e7543",
+ "category": "amplifier",
+ "family_id": "align_tel",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "yes",
+ "names_match_note": "yes: M1-M10 and the bias/input/output names match (case only)",
+ "drawing_mismatches": [
+  "the drawing shows the Id current source; in this netlist id is an internal net (not a port) with no current input",
+  "nmos m3-m6 bulks connect to 0 while vss is a port (as written)"
+ ],
+ "reference_shows_same_circuit": "yes, with drawing differences (see drawing_mismatches)",
+ "parse_ok_flat": true,
+ "flat_device_count": 10,
+ "flat_kinds": {
+  "nmos": 6,
+  "pmos": 4
+ },
+ "flat_ports": [
+  "vbiasn",
+  "vbiasp1",
+  "vbiasp2",
+  "vinn",
+  "vinp",
+  "voutn",
+  "voutp",
+  "vdd",
+  "vss"
+ ],
+ "flat_port_roles": {
+  "vbiasn": "signal",
+  "vbiasp1": "signal",
+  "vbiasp2": "signal",
+  "vinn": "signal",
+  "vinp": "signal",
+  "voutn": "signal",
+  "voutp": "signal",
+  "vdd": "supply",
+  "vss": "ground"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "telescopic_ota_guard_ring",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "vbiasn",
+   "vbiasp1",
+   "vbiasp2",
+   "vinn",
+   "vinp",
+   "voutn",
+   "voutp",
+   "vdd",
+   "vss"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 10
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "cdb_lfa_fully_differential_telescopic_ota",
+  "cdb_lfa_telescopic_ota_fully_differential",
+  "cdb_lfa_telescopic_ota_fully_differential_sc_cmfb",
+  "ex_telescopic_ota",
+  "ex_telescopic_ota_guard_ring"
+ ],
+ "split": "dev"
+}

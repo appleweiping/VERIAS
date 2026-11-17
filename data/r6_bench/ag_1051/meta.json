@@ -1,0 +1,164 @@
+{
+ "pair_id": "ag_1051",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1051/1051.cir",
+   "sha256": "98e5e721c126dfec65f15ecd344bed7198c12c1eee656a08fbfce5fdff4bde69"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1051/Port1051.txt",
+   "sha256": "d7eaed4ce7e08085329972ce290c1404e9f06144dbed437e1ff856dd225f9413"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1051/Book1051.png",
+   "sha256": "6cad603afc7bb32044f8a2fe51f66b4f733c198459db824631ba6e6475b90166"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1051/Cadence1051.png",
+   "sha256": "ead27d652d50b1dbc2698df702b2bf48dbf952095b002327d02b5413d0ee4e1b"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "20a7accb551c1ffd25ed8e5f06cf0a15380f4c1229f612562c7b8ab25749f168",
+  "top_cell": "ag_1051",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VOUT1",
+   "VOUT2",
+   "VCLK1",
+   "VCLK2",
+   "VCLK3"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "2a982238410314783f11a470310127e999c7b07de668f37e580ef43a5c9d518d",
+   "width": 822,
+   "height": 912,
+   "scale": 1.0,
+   "bytes": 72579,
+   "source_size": [
+    822,
+    912
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "218dc7ee796b0ea6e3ead1105e5e3ca3a90391d5de6d0b0e1e58a50c851965e7",
+   "width": 1156,
+   "height": 1688,
+   "scale": 1.0,
+   "bytes": 42596,
+   "source_size": [
+    1156,
+    1688
+   ]
+  }
+ },
+ "n_devices_flat": 17,
+ "n_devices_flat_by_kind": {
+  "mos": 17
+ },
+ "n_transistors_passives_flat": 17,
+ "complexity": "medium",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_1051 with the ports of Port1051.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "e166a1f38e3061175553865c4686f253",
+ "category": "comparator",
+ "family_id": "fam00023",
+ "drawing_abstractions": [
+  "brackets 'Pre-amplifier' / 'Dynamic latch' (annotation only)"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: ok)",
+ "candidates_review": {
+  "verdict": "ok",
+  "note": ""
+ },
+ "candidates_tier": "A",
+ "source_ref": "A. Khorami and M. Sharifkhani, \"A Low-Power High-Speed Comparator for Precise Applications,\" in IEEE Transactions on Very Large Scale Integration (VLSI) Systems, vol. 26, no. 10, pp. 2038-2049, Oct. 2018, doi: 10.1109/TVLSI.2018.2833037. keywords: {Latches;Delays;Power demand;Capacitors;MOSFET;Clocks;Dynamic comparator;high speed;low-offset comparator;low power;two-stage comparator},",
+ "subset": "recommended",
+ "parse_ok_flat": true,
+ "flat_device_count": 17,
+ "flat_kinds": {
+  "nmos": 9,
+  "pmos": 8
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VIN1",
+  "VIN2",
+  "VOUT1",
+  "VOUT2",
+  "VCLK1",
+  "VCLK2",
+  "VCLK3"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VIN1": "signal",
+  "VIN2": "signal",
+  "VOUT1": "signal",
+  "VOUT2": "signal",
+  "VCLK1": "signal",
+  "VCLK2": "signal",
+  "VCLK3": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1051",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VIN2",
+   "VOUT1",
+   "VOUT2",
+   "VCLK1",
+   "VCLK2",
+   "VCLK3"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 17
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_1051"
+ ],
+ "split": "test"
+}

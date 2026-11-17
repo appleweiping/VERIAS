@@ -1,0 +1,142 @@
+{
+ "pair_id": "cdb_wl_double_tail_sense_amplifier",
+ "dataset": "align",
+ "license": "BSD-3-Clause (ALIGN-public, commit 8d3cc2e)",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+   "sha256": "ab7fa7e7592c741eadef965bceed1993cb4a5717849859d4678e08f250094335",
+   "upstream": "CircuitsDatabase/Sized_Netlists/Wireline/double_tail_sense_amplifier/double_tail_sense_amplifier.sp"
+  },
+  {
+   "role": "reference_image",
+   "path": "data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier_schematic.png",
+   "sha256": "ce11f377c0a891636706e05f8cfc8105c6254b370fc7e0670a222f5ab5556e67",
+   "upstream": "CircuitsDatabase/Sized_Netlists/Wireline/double_tail_sense_amplifier/double_tail_sense_amplifier_schematic.png"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "e301366ed9dd172a957d6c92c2fda2442d85e2115c1b2a97ef80fbeae1f559d2",
+  "top_cell": "double_tail_sense_amplifier",
+  "ports": [
+   "clk",
+   "clkb",
+   "in1",
+   "in2",
+   "out1",
+   "out2",
+   "vps",
+   "vgnd"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "dfc3bedbb5d03c70500f5484759a8bc65fc931ac87834168a2a12cdcd7c36103",
+   "width": 756,
+   "height": 978,
+   "scale": 1.0,
+   "bytes": 55344,
+   "source_size": [
+    756,
+    978
+   ]
+  }
+ },
+ "n_devices_flat": 12,
+ "n_devices_flat_by_kind": {
+  "mos": 12
+ },
+ "n_transistors_passives_flat": 12,
+ "complexity": "medium",
+ "hierarchical": true,
+ "cells": [
+  "common_centroid_n",
+  "common_centroid_p",
+  "common_centroid_np"
+ ],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [],
+ "topo_hash": "fe7b323b7e75d070844d11db1a3a405d",
+ "category": "comparator",
+ "family_id": "align_dtsa",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: no legible labels",
+ "drawing_mismatches": [
+  "the drawing shows every transistor as a two-transistor series stack (24 symbols; netlist 12 MOS)",
+  "the netlist groups the cross-coupled latch in common_centroid_* sub-cells; the drawing is flat"
+ ],
+ "reference_shows_same_circuit": "yes, with drawing differences (see drawing_mismatches)",
+ "parse_ok_flat": true,
+ "flat_device_count": 12,
+ "flat_kinds": {
+  "nmos": 7,
+  "pmos": 5
+ },
+ "flat_ports": [
+  "clk",
+  "clkb",
+  "in1",
+  "in2",
+  "out1",
+  "out2",
+  "vps",
+  "vgnd"
+ ],
+ "flat_port_roles": {
+  "clk": "signal",
+  "clkb": "signal",
+  "in1": "signal",
+  "in2": "signal",
+  "out1": "signal",
+  "out2": "signal",
+  "vps": "signal",
+  "vgnd": "ground"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "double_tail_sense_amplifier",
+  "definition_count": 4,
+  "instance_count": 3,
+  "max_instance_depth": 2,
+  "ordered_ports": [
+   "clk",
+   "clkb",
+   "in1",
+   "in2",
+   "out1",
+   "out2",
+   "vps",
+   "vgnd"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {
+   "common_centroid_n": 1,
+   "common_centroid_np": 1,
+   "common_centroid_p": 1
+  },
+  "flat_device_count": 12
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "cdb_wl_double_tail_sense_amplifier",
+  "ex_double_tail_sense_amplifier"
+ ],
+ "split": "dev"
+}

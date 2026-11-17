@@ -1,0 +1,100 @@
+{
+ "pair_id": "i2n_092",
+ "dataset": "image2net",
+ "license": "Apache-2.0 (Image2Net / ci2n_datasets validation set)",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/image2net/converted_spice/092.sp",
+   "sha256": "fbe6c8acc96518d235a05518f5c60993bac242fe191a3523c0b1cec322fe84f5"
+  },
+  {
+   "role": "original_golden_json",
+   "path": "/home/user/ext_data/image2net/validation/golden/092.json",
+   "sha256": "7426c4fd0df4eeb20f21573420aafc27f65c9849a60b54048a1f756e6ac156c8"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/image2net/validation/images/092.png",
+   "sha256": "076522801f70396d5713c08bd973df748ae34249ef4eb8510ce04c6fbb2ee864"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "1831688ea848507f9213bd799b9b58caa8db51bc83650a0c5d5cade0204017cd",
+  "top_cell": "i2n_092",
+  "ports": [
+   "Vout_n",
+   "Vout_p",
+   "VDD",
+   "VCMFB",
+   "Vin_n",
+   "Vin_p"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "6de0f5b8c65ca99c2969f320be276e7fe018c21f87f4b3f8787e87d9d0769c02",
+   "width": 479,
+   "height": 697,
+   "scale": 1.0,
+   "bytes": 143773,
+   "source_size": [
+    479,
+    697
+   ]
+  }
+ },
+ "n_devices_flat": 11,
+ "n_devices_flat_by_kind": {
+  "blackbox": 2,
+  "mos": 9
+ },
+ "n_transistors_passives_flat": 9,
+ "complexity": "medium",
+ "hierarchical": true,
+ "cells": [],
+ "blackbox_cells": [
+  "OPAMP_FD"
+ ],
+ "needs_blackbox": true,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt i2n_092; ports = the labelled (non-auto, non-ground) nets in order of appearance; ground stays node 0",
+  "source is the SPICE converted from the Image2Net golden JSON by ext_data/_scripts/build_candidates.py (auto device names; MOS body = source when the golden has none)",
+  "dropped 3 comment line(s) (generator headers and commented-out lines)"
+ ],
+ "topo_hash": "3cae1ee5ac5ccccbfcde0f5d551311d6",
+ "category": "hierarchical",
+ "family_id": "fam01062",
+ "drawing_abstractions": [
+  "opamp triangles (fully differential AP/AN, black-box OPAMP_FD X2/X1)"
+ ],
+ "names_match_drawing": "partial",
+ "names_match_note": "partial: net names match (Vin+/-, Vout+/-, VCMFB, VDD); device names are auto-generated (netlist M1-M9 vs figure M0-M8). Mapping: M7->M4, M8->M3, M5->M1, M6->M2, M3->M9, M4->M8, M1->M7, M2->M6, M0->M5, AP->X2, AN->X1",
+ "drawing_mismatches": [
+  "the figure's bias label V1 is the undriven internal net net22 (not a port)",
+  "OPAMP_FD is an undefined black box, so its pin order and polarity marks cannot be verified",
+  "MOS bulks not drawn"
+ ],
+ "reference_shows_same_circuit": "yes",
+ "candidates_review": null,
+ "candidates_tier": "B",
+ "source_ref": "ci2n_datasets/validation",
+ "subset": "test2",
+ "parse_ok_flat": false,
+ "flat_error": "UnsupportedNetlistError: 2 problem(s) flattening input:\n  /home/user/Netlist2Schematic/data/r6_bench/i2n_092/input.sp:3: X1: subckt 'OPAMP_FD' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /home/user/Netlist2Schematic/data/r6_bench/i2n_092/input.sp:4: X2: subckt 'OPAMP_FD' is not defined (flatten; allow_blackbox=True keeps it as a black box)",
+ "parse_ok_flat_allow_blackbox": true,
+ "flat_device_count_allow_blackbox": 11,
+ "parse_ok_hier": false,
+ "hier_error": "ValueError: X1: undefined subcircuit 'OPAMP_FD'",
+ "family_members": [
+  "i2n_092"
+ ],
+ "split": "test2"
+}

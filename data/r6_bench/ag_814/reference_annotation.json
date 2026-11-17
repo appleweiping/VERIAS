@@ -1,0 +1,643 @@
+{
+ "circuit": "ag_814",
+ "image": "reference.png",
+ "image_px": [
+  1560,
+  722
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "Q4",
+   "netlist_name": "M10",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    450,
+    137
+   ],
+   "bbox": [
+    440,
+    100,
+    490,
+    172
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M11",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    450,
+    312
+   ],
+   "bbox": [
+    440,
+    280,
+    490,
+    345
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "Q3",
+   "netlist_name": "M12",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    743,
+    137
+   ],
+   "bbox": [
+    733,
+    100,
+    783,
+    172
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "Q1",
+   "netlist_name": "M13",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    684,
+    341.5
+   ],
+   "bbox": [
+    674,
+    305,
+    722,
+    377
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "Q2",
+   "netlist_name": "M14",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    872,
+    341.5
+   ],
+   "bbox": [
+    834,
+    305,
+    882,
+    377
+   ],
+   "gate_side": "right",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M15",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    1153,
+    137
+   ],
+   "bbox": [
+    1143,
+    100,
+    1193,
+    172
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M16",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    1094,
+    341.5
+   ],
+   "bbox": [
+    1084,
+    305,
+    1132,
+    377
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M17",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    1281,
+    341.5
+   ],
+   "bbox": [
+    1243,
+    305,
+    1291,
+    377
+   ],
+   "gate_side": "right",
+   "source_toward": "up"
+  },
+  {
+   "drawn_name": "Rref",
+   "netlist_name": "R0",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    486,
+    467
+   ],
+   "bbox": [
+    476,
+    445,
+    498,
+    490
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "50 Ohm",
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    837,
+    647
+   ],
+   "bbox": [
+    826,
+    628,
+    848,
+    666
+   ],
+   "gate_side": null,
+   "source_toward": null
+  }
+ ],
+ "abstract_symbols": [
+  {
+   "id": "OPAMP",
+   "kind": "opamp",
+   "drawn_name": null,
+   "netlist_devices": [
+    "M0",
+    "M1",
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "M6",
+    "M7",
+    "M8",
+    "M9"
+   ],
+   "center": [
+    248,
+    137
+   ],
+   "bbox": [
+    193,
+    76,
+    305,
+    197
+   ],
+   "note": "Op-amp triangle (left edge x~193, y 76-197; apex (304,138)). '-' input (y~107) = VREF1 from the Vref pin; '+' input (y~165) = net104 fed back from the Rref node; output = net87 driving the Q4/Q3/third-cell gate line y~138. In the netlist it is the folded-cascode op-amp M0-M9: NMOS pair M9 (gate VREF1) / M8 (gate net104) with tail on port IB1, PMOS sources M0/M1 (VB3), PMOS cascodes M2/M3 (VB1), NMOS cascodes M4/M5 (VB2), NMOS mirror M6/M7; its bias ports VB1, VB2, VB3, IB1 are hidden in the symbol."
+  }
+ ],
+ "external_elements": [
+  {
+   "kind": "continuation",
+   "net": "net87",
+   "center": [
+    1380,
+    138
+   ],
+   "note": "dashes to the right of the gate line y~138 (x 1306-1423): further DAC cells not in the netlist"
+  },
+  {
+   "kind": "continuation",
+   "net": "VOUT1",
+   "center": [
+    1380,
+    546
+   ],
+   "note": "dashes to the right of the output bus y~546 (x 1306-1423): further DAC cells not in the netlist"
+  }
+ ],
+ "ports": [
+  {
+   "net": "VREF1",
+   "side": "left",
+   "anchor": [
+    125,
+    107
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VB4",
+   "side": "interior",
+   "anchor": [
+    417,
+    312
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VCLK1",
+   "side": "interior",
+   "anchor": [
+    651,
+    341
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VB5",
+   "side": "interior",
+   "anchor": [
+    935,
+    341
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VCLK2",
+   "side": "interior",
+   "anchor": [
+    1031,
+    341
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VB6",
+   "side": "right",
+   "anchor": [
+    1343,
+    341
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VOUT1",
+   "side": "bottom",
+   "anchor": [
+    905,
+    605
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    778,
+    60
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    837,
+    692
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "IB1",
+   "side": "interior",
+   "anchor": [
+    248,
+    137
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VB1",
+   "side": "interior",
+   "anchor": [
+    248,
+    137
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VB2",
+   "side": "interior",
+   "anchor": [
+    248,
+    137
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "VB3",
+   "side": "interior",
+   "anchor": [
+    248,
+    137
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "drawn_as": "supply_arrow",
+   "positions": [
+    [
+     486,
+     62
+    ],
+    [
+     778,
+     62
+    ],
+    [
+     1188,
+     62
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "VSS",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     486,
+     515
+    ],
+    [
+     719,
+     497
+    ],
+    [
+     1129,
+     497
+    ],
+    [
+     837,
+     692
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD",
+   "style": "split_wire_and_labels",
+   "note": "three separate unlabeled up-arrows on the sources of Q4 (486,~60), Q3 (778,~60) and the third cell's PMOS (1188,~60); no rail, no text"
+  },
+  {
+   "net": "VSS",
+   "style": "split_wire_and_labels",
+   "note": "four separate unlabeled ground symbols: under Rref (486,515), under Q1's drain (719,497), under the d2 device's drain (1129,497) and under the 50 Ohm load (837,692)"
+  },
+  {
+   "net": "net87",
+   "style": "wire",
+   "note": "op-amp output: horizontal gate line y~138 from the apex (304,138) through the Q4, Q3 and third-cell PMOS gates to x~1306, continued by dashes"
+  },
+  {
+   "net": "net102",
+   "style": "wire",
+   "note": "x~486, y~152-298: Q4 drain to the cascode M11 source"
+  },
+  {
+   "net": "net104",
+   "style": "wire",
+   "note": "M11 drain down x~486 to the node (486,370): down to Rref and the feedback wire y~370 left to x~135, up to y~165 into the op-amp '+' input"
+  },
+  {
+   "net": "net88",
+   "style": "wire",
+   "note": "Q3 drain x~778 down to the node (778,253); bar y~253 (x 717-839) to the Q1 and Q2 sources"
+  },
+  {
+   "net": "net91",
+   "style": "wire",
+   "note": "third-cell PMOS drain x~1188 down to the node (1188,253); bar y~253 (x 1127-1248) to the M16/M17 sources"
+  },
+  {
+   "net": "VOUT1",
+   "style": "wire_and_label",
+   "note": "Q2 drain x~837 down to the node (837,546) on the output bus y~546 (x 830-1306, continued by dashes) that also takes the M17 drain at (1246,546); node (837,605) branches right to the 'Vout' pin circle (905,605); x~837 continues down to the 50 Ohm load"
+  },
+  {
+   "net": "VREF1",
+   "style": "wire_and_label",
+   "note": "pin circle 'Vref' at (125,107), wire y~107 into the op-amp '-' input"
+  },
+  {
+   "net": "VB4",
+   "style": "wire_and_label",
+   "note": "pin circle 'Vbias' at (417,312) on the M11 gate"
+  },
+  {
+   "net": "VB5",
+   "style": "wire_and_label",
+   "note": "pin circle 'Vbias' at (935,341) on the Q2 gate (same text as VB4/VB6 although they are distinct netlist ports)"
+  },
+  {
+   "net": "VB6",
+   "style": "wire_and_label",
+   "note": "pin circle 'Vbias' at (1343,341) on the M17 gate"
+  },
+  {
+   "net": "VCLK1",
+   "style": "wire_and_label",
+   "note": "pin circle 'd1' at (651,341) on the Q1 gate"
+  },
+  {
+   "net": "VCLK2",
+   "style": "wire_and_label",
+   "note": "pin circle 'd2' at (1031,341) on the M16 gate"
+  },
+  {
+   "net": "IB1",
+   "style": "not_drawn",
+   "note": "op-amp tail current port, hidden inside the op-amp triangle"
+  },
+  {
+   "net": "VB1",
+   "style": "not_drawn",
+   "note": "op-amp PMOS-cascode bias, hidden inside the op-amp triangle"
+  },
+  {
+   "net": "VB2",
+   "style": "not_drawn",
+   "note": "op-amp NMOS-cascode bias, hidden inside the op-amp triangle"
+  },
+  {
+   "net": "VB3",
+   "style": "not_drawn",
+   "note": "op-amp PMOS current-source bias, hidden inside the op-amp triangle"
+  },
+  {
+   "net": "net103",
+   "style": "not_drawn",
+   "note": "op-amp internal node (inside the triangle)"
+  },
+  {
+   "net": "net105",
+   "style": "not_drawn",
+   "note": "op-amp internal node (inside the triangle)"
+  },
+  {
+   "net": "net106",
+   "style": "not_drawn",
+   "note": "op-amp internal node (inside the triangle)"
+  },
+  {
+   "net": "net107",
+   "style": "not_drawn",
+   "note": "op-amp internal node (inside the triangle)"
+  },
+  {
+   "net": "net108",
+   "style": "not_drawn",
+   "note": "op-amp internal node (inside the triangle)"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 778,
+   "pairs": [
+    [
+     "M13",
+     "M14"
+    ]
+   ],
+   "self_symmetric": [
+    "M12"
+   ]
+  },
+  {
+   "axis": "vertical",
+   "coord": 1187.5,
+   "pairs": [
+    [
+     "M16",
+     "M17"
+    ]
+   ],
+   "self_symmetric": [
+    "M15"
+   ]
+  }
+ ],
+ "rows": [
+  [
+   "M10",
+   "M12",
+   "M15"
+  ],
+  [
+   "M11",
+   "M13",
+   "M14",
+   "M16",
+   "M17"
+  ]
+ ],
+ "columns": [
+  [
+   "M10",
+   "M11",
+   "R0"
+  ],
+  [
+   "M14",
+   "R1"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "Reference current loop",
+   "function": "op-amp forces Vref across Rref through Q4 and the Vbias cascode M11; its output is the common PMOS gate line",
+   "devices": [
+    "@OPAMP",
+    "M10",
+    "M11",
+    "R0"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "DAC cell 1",
+   "function": "current source Q3 steered by Q1 (d1, to ground) / Q2 (Vbias, to the output)",
+   "devices": [
+    "M12",
+    "M13",
+    "M14"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "DAC cell 2",
+   "function": "unlabeled copy of cell 1 steered by d2",
+   "devices": [
+    "M15",
+    "M16",
+    "M17"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "Output load",
+   "function": "50 Ohm load on the output bus",
+   "devices": [
+    "R1"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "left: Vref pin into the op-amp; data inputs d1/d2 enter from the left of each cell's switch gate",
+  "outputs_side": "bottom-centre: Vout pin circle right of the output bus node (837,605), above the 50 Ohm load",
+  "direction": "left-to-right: reference loop (op-amp, Q4, cascode, Rref) at the left, then repeated current-steering cells sharing the gate line y~138 and the output bus y~546; supplies up-arrows on top, grounds at the bottom",
+  "notes": "Each cell is a PMOS current source over a mirrored switch pair (switch to ground on the left, to the output on the right); dashes at the right indicate more cells."
+ },
+ "topology_differences": [
+  "The op-amp is one triangle symbol in the drawing; the netlist implements it as a 10-transistor folded-cascode op-amp (M0-M9) with bias ports VB1, VB2, VB3 and the tail-current port IB1, none of which are drawn.",
+  "The three gate-bias pins are all labelled 'Vbias' in the drawing but are three distinct netlist ports (VB4 on M11, VB5 on Q2/M14, VB6 on M17); d1/d2 are the netlist ports VCLK1/VCLK2.",
+  "Dashes after the gate line and the output bus indicate further identical cells that are not in the netlist.",
+  "PMOS symbols are 3-terminal (bulk not drawn); netlist bulks are all VDD.",
+  "No connectivity mismatch: Q4/M10 and M11 in series into Rref/R0, feedback to the op-amp '+' (netlist M8 gate net104), Vref to '-' (netlist M9 gate VREF1, the inverting side of the folded cascode); Q1/M13 and M16 drains on VSS, Q2/M14 and M17 drains on VOUT1 with the 50 Ohm R1 to VSS."
+ ],
+ "confidence_notes": [
+  "Only Q1-Q4, Rref and 50 Ohm are named in the drawing. M11 (Vbias cascode under Q4), M15 (third PMOS), M16 (d2 switch) and M17 (right Vbias switch) are mapped by topology and are unambiguous.",
+  "Op-amp devices M0-M9 are listed only in the abstract symbol; their hidden ports are recorded with drawn_as 'none' at the op-amp centre.",
+  "Centres = midpoint of gate plate and channel bar (pixel runs, +/-2 px). Pin anchors = centres of the open terminal circles."
+ ]
+}

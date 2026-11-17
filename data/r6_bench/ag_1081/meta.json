@@ -1,0 +1,144 @@
+{
+ "pair_id": "ag_1081",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1081/1081.cir",
+   "sha256": "c4daf3e97461e3e43eaff526f209e65b1a3a2ce9a40df599e6cdcb9a24298472"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1081/Port1081.txt",
+   "sha256": "341e0ceec4d03d940a6ff963ac89436647d78ac88f2b9e6e8af88c49a9699997"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1081/Book1081.png",
+   "sha256": "aa9c519c7dcc74de175a20fdc4c2d95ad544965d141707d978d9e8c0dd7c2f65"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/1081/Cadence1081.png",
+   "sha256": "abef568e76de690e400349b1e7d8f9ad6ec55f6a0dcb065d06047d10c17babaa"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "024bd1f32ac56573a3f86b84ce66a3d2893ff51af098a7aa0e11038a6f8f37d8",
+  "top_cell": "ag_1081",
+  "ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VOUT1",
+   "VB1"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "a665e752cde72ed21ecff7b9caa07b33f4d1bd6d2f60502de12c102aeb952cbe",
+   "width": 1206,
+   "height": 912,
+   "scale": 1.0,
+   "bytes": 76414,
+   "source_size": [
+    1206,
+    912
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "25e053f6dc0be9c51b74e7c83e8be04db659ea30fbd5fcddf70759e331298ea5",
+   "width": 1366,
+   "height": 1708,
+   "scale": 1.0,
+   "bytes": 32925,
+   "source_size": [
+    1366,
+    1708
+   ]
+  }
+ },
+ "n_devices_flat": 8,
+ "n_devices_flat_by_kind": {
+  "cap": 1,
+  "ind": 5,
+  "mos": 2
+ },
+ "n_transistors_passives_flat": 8,
+ "complexity": "simple",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_1081 with the ports of Port1081.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "b6b1e5e27270eea66f5aa8b993492052",
+ "category": "rf",
+ "family_id": "fam00051",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: the Book figure uses the book's own labels (e.g. M1.. vs netlist M0..); reference_alt (Cadence) carries the netlist names",
+ "drawing_mismatches": [],
+ "reference_shows_same_circuit": "yes (CANDIDATES manual review: n/a)",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "Jung-Suk Goo, Hee-Tae Ahn, D. J. Ladwig, Zhiping Yu, T. H. Lee and R. W. Dutton, \"A noise optimization technique for integrated low-noise amplifiers,\" in IEEE Journal of Solid-State Circuits, vol. 37, no. 8, pp. 994-1002, Aug. 2002, doi: 10.1109/JSSC.2002.800956. keywords: {Low-noise amplifiers;Noise measurement;Impedance;CMOS technology;Noise figure;Design optimization;Inductance;Geometry;Power amplifiers;Power supplies},",
+ "subset": "test4",
+ "parse_ok_flat": true,
+ "flat_device_count": 8,
+ "flat_kinds": {
+  "cap": 1,
+  "ind": 5,
+  "nmos": 2
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "VIN1",
+  "VOUT1",
+  "VB1"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "VIN1": "signal",
+  "VOUT1": "signal",
+  "VB1": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_1081",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "VIN1",
+   "VOUT1",
+   "VB1"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 8
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true
+}

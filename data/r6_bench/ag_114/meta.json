@@ -1,0 +1,140 @@
+{
+ "pair_id": "ag_114",
+ "dataset": "analoggenie",
+ "license": "MIT (AnalogGenie); Book figures are reproduced book/IEEE figures, research use only",
+ "sources": [
+  {
+   "role": "netlist",
+   "path": "/home/user/ext_data/analoggenie/Dataset/114/114.cir",
+   "sha256": "99eb6eaa06687584fae2f51703b4948a862ffdedaf775b74f1b491859acb77c7"
+  },
+  {
+   "role": "ports",
+   "path": "/home/user/ext_data/analoggenie/Dataset/114/Port114.txt",
+   "sha256": "798b1dc7004f9a4bab3a8af98737b5af7800fa866adced99fa7fd55ee1f0b737"
+  },
+  {
+   "role": "reference_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/114/Book114.png",
+   "sha256": "5337352366edb6708465bf31d99e20ce5994278fb518635d240be6f486fb1723"
+  },
+  {
+   "role": "reference_alt_image",
+   "path": "/home/user/ext_data/analoggenie/Dataset/114/Cadence114.png",
+   "sha256": "222411942bd53caf2478c950d04ec44679618de76a456ec37e8a59da827db24a"
+  }
+ ],
+ "input": {
+  "file": "input.sp",
+  "sha256": "75b9fc0527c31418aee0c56039da4bed4ec62f2c290faad84cf34f32ff73d9e7",
+  "top_cell": "ag_114",
+  "ports": [
+   "VDD",
+   "VSS",
+   "IOUT1"
+  ],
+  "globals": [],
+  "unused_ports": []
+ },
+ "images": {
+  "reference": {
+   "file": "reference.png",
+   "sha256": "0c1d220e50e92e07351709f4066d0a0b687374c04976aef9bf3cc8523e1431f3",
+   "width": 324,
+   "height": 368,
+   "scale": 1.0,
+   "bytes": 12438,
+   "source_size": [
+    324,
+    368
+   ]
+  },
+  "reference_alt": {
+   "file": "reference_alt.png",
+   "sha256": "9989b87afa2faae959e05710d27c24a9e9089ea8c658eb7f1709331805a9f9f5",
+   "width": 1207,
+   "height": 787,
+   "scale": 1.0,
+   "bytes": 9305,
+   "source_size": [
+    1207,
+    787
+   ]
+  }
+ },
+ "n_devices_flat": 6,
+ "n_devices_flat_by_kind": {
+  "mos": 4,
+  "res": 2
+ },
+ "n_transistors_passives_flat": 6,
+ "complexity": "simple",
+ "hierarchical": false,
+ "cells": [],
+ "blackbox_cells": [],
+ "needs_blackbox": false,
+ "needs_parser_support": [],
+ "renames": {},
+ "removed_elements": [],
+ "conversion_notes": [
+  "top cell wrapped as .subckt ag_114 with the ports of Port114.txt (ground VSS is a port, as in AnalogGenie)",
+  "Spectre syntax translated: 'name (nodes) master params' -> 'name nodes master params'"
+ ],
+ "topo_hash": "a157dfae667cf972fd416b88b4362f41",
+ "category": "current_mirror",
+ "family_id": "fam00094",
+ "drawing_abstractions": [
+  "none"
+ ],
+ "names_match_drawing": "no",
+ "names_match_note": "no: drawn M0=M2, M1=M1, M6=M4, M5=M0, Rb=R0, I1=R1; nodes Vb=net07, A=net016, X=IOUT1",
+ "drawing_mismatches": [
+  "the figure's current source I1 is the resistor R1 (VDD-net09) in the netlist"
+ ],
+ "reference_shows_same_circuit": "partial: the figure's ideal current source I1 (VDD to top of Rb) is the resistor R1 in the netlist; everything else is identical",
+ "candidates_review": null,
+ "candidates_tier": "A",
+ "source_ref": "145",
+ "subset": "test2",
+ "parse_ok_flat": true,
+ "flat_device_count": 6,
+ "flat_kinds": {
+  "nmos": 4,
+  "res": 2
+ },
+ "flat_ports": [
+  "VDD",
+  "VSS",
+  "IOUT1"
+ ],
+ "flat_port_roles": {
+  "VDD": "supply",
+  "VSS": "ground",
+  "IOUT1": "signal"
+ },
+ "count_matches_source": true,
+ "parse_ok_hier": true,
+ "hier_stats": {
+  "root_cell": "ag_114",
+  "definition_count": 1,
+  "instance_count": 0,
+  "max_instance_depth": 0,
+  "ordered_ports": [
+   "VDD",
+   "VSS",
+   "IOUT1"
+  ],
+  "global_nets": [
+   "0"
+  ],
+  "instances_per_definition": {},
+  "flat_device_count": 6
+ },
+ "count_matches_source_hier": true,
+ "kinds_match_source": true,
+ "mos_polarity_match_source": true,
+ "family_members": [
+  "ag_114"
+ ],
+ "split": "test2"
+}

@@ -1,0 +1,371 @@
+{
+ "circuit": "ag_526",
+ "image": "reference.png",
+ "image_px": [
+  1036,
+  484
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    240,
+    205
+   ],
+   "bbox": [
+    205,
+    170,
+    262,
+    240
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "M0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    815,
+    205
+   ],
+   "bbox": [
+    790,
+    170,
+    845,
+    240
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "L1",
+   "netlist_name": "L1",
+   "netlist_kind": "ind",
+   "glyph": "inductor",
+   "absorbed_into": null,
+   "center": [
+    440,
+    210
+   ],
+   "bbox": [
+    400,
+    190,
+    478,
+    228
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "L2",
+   "netlist_name": "L3",
+   "netlist_kind": "ind",
+   "glyph": "inductor",
+   "absorbed_into": null,
+   "center": [
+    625,
+    210
+   ],
+   "bbox": [
+    578,
+    190,
+    655,
+    228
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "R1",
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    520,
+    98
+   ],
+   "bbox": [
+    505,
+    60,
+    540,
+    130
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "C4",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    285,
+    315
+   ],
+   "bbox": [
+    270,
+    298,
+    300,
+    335
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "C5",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    765,
+    315
+   ],
+   "bbox": [
+    750,
+    298,
+    780,
+    335
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "C2",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    108,
+    370
+   ],
+   "bbox": [
+    88,
+    355,
+    128,
+    385
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "C3",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    945,
+    370
+   ],
+   "bbox": [
+    925,
+    355,
+    965,
+    385
+   ],
+   "gate_side": null,
+   "source_toward": null
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [
+  {
+   "kind": "ideal_current_source",
+   "net": "IB1",
+   "center": [
+    210,
+    375
+   ],
+   "note": "I1 from node X to ground; the netlist exposes X as port IB1"
+  },
+  {
+   "kind": "ideal_current_source",
+   "net": "IB2",
+   "center": [
+    840,
+    375
+   ],
+   "note": "I2 from node Y to ground; the netlist exposes Y as port IB2"
+  }
+ ],
+ "ports": [
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    900,
+    55
+   ],
+   "drawn_as": "text_label"
+  },
+  {
+   "net": "IB1",
+   "side": "interior",
+   "anchor": [
+    180,
+    288
+   ],
+   "drawn_as": "text_label"
+  },
+  {
+   "net": "IB2",
+   "side": "interior",
+   "anchor": [
+    872,
+    288
+   ],
+   "drawn_as": "text_label"
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    210,
+    440
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "summary": "top",
+   "drawn_as": "horizontal rail with text VDD at the right end"
+  },
+  {
+   "net": "VSS",
+   "summary": "bottom",
+   "drawn_as": "four separate ground symbols"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD",
+   "style": "wire_and_label"
+  },
+  {
+   "net": "VSS",
+   "style": "label_only",
+   "note": "separate ground symbols under C2, I1, I2, C3"
+  },
+  {
+   "net": "net08",
+   "style": "wire_and_label",
+   "note": "node A"
+  },
+  {
+   "net": "net013",
+   "style": "wire_and_label",
+   "note": "node B"
+  },
+  {
+   "net": "net02",
+   "style": "wire_and_label",
+   "note": "node P"
+  },
+  {
+   "net": "IB1",
+   "style": "wire_and_label",
+   "note": "node X"
+  },
+  {
+   "net": "IB2",
+   "style": "wire_and_label",
+   "note": "node Y"
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 527,
+   "pairs": [
+    [
+     "M3",
+     "M0"
+    ],
+    [
+     "L1",
+     "L3"
+    ],
+    [
+     "C4",
+     "C5"
+    ],
+    [
+     "C2",
+     "C3"
+    ]
+   ]
+  }
+ ],
+ "rows": [
+  [
+   "M3",
+   "L1",
+   "L3",
+   "M0"
+  ],
+  [
+   "C4",
+   "C5"
+  ],
+  [
+   "C2",
+   "C3"
+  ]
+ ],
+ "columns": [
+  [
+   "M3",
+   "C4"
+  ],
+  [
+   "R1"
+  ],
+  [
+   "M0",
+   "C5"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "left Colpitts half",
+   "devices": [
+    "M3",
+    "C4",
+    "C2"
+   ]
+  },
+  {
+   "name": "right Colpitts half",
+   "devices": [
+    "M0",
+    "C5",
+    "C3"
+   ]
+  },
+  {
+   "name": "tank/bias",
+   "devices": [
+    "L1",
+    "L3",
+    "R1"
+   ]
+  }
+ ],
+ "signal_flow": "Mirror-symmetric differential Colpitts oscillator: VDD rail on top with R1 feeding the centre tap P of the two inductors; source followers M1/M2 at the left and right ends, their sources X/Y biased by current sources to ground below.",
+ "topology_differences": "Drawn names M1/M2/L2 vs netlist M3/M0/L3 (L1, R1 equal). Current sources I1/I2 are drawn but are not netlist devices: their nodes X/Y are the ports IB1/IB2. Bulk terminals not drawn. No connectivity mismatch.",
+ "confidence_notes": "Mapping by topology (gate/source nets) and confirmed with the Cadence redraw. Unlabelled capacitors: C4 = left X-A feedback cap, C5 = right Y-B cap, C2/C3 = X/Y caps to ground."
+}

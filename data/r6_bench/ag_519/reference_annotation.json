@@ -1,0 +1,322 @@
+{
+ "circuit": "ag_519",
+ "image": "reference.png",
+ "image_px": [
+  932,
+  492
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    488,
+    394
+   ],
+   "bbox": [
+    462,
+    368,
+    506,
+    420
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "M5",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    400,
+    263
+   ],
+   "bbox": [
+    378,
+    235,
+    420,
+    290
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "M3",
+   "netlist_name": "M4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    608,
+    263
+   ],
+   "bbox": [
+    588,
+    235,
+    632,
+    290
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "drawn_name": "L1",
+   "netlist_name": "L0",
+   "netlist_kind": "ind",
+   "glyph": "inductor",
+   "absorbed_into": null,
+   "center": [
+    428,
+    125
+   ],
+   "bbox": [
+    416,
+    94,
+    440,
+    155
+   ],
+   "gate_side": null,
+   "source_toward": null
+  },
+  {
+   "drawn_name": "L2",
+   "netlist_name": "L2",
+   "netlist_kind": "ind",
+   "glyph": "inductor",
+   "absorbed_into": null,
+   "center": [
+    602,
+    125
+   ],
+   "bbox": [
+    590,
+    94,
+    614,
+    155
+   ],
+   "gate_side": null,
+   "source_toward": null
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [
+  {
+   "kind": "antenna",
+   "net": null,
+   "center": [
+    155,
+    300
+   ],
+   "note": "Antenna symbol with text '1.8 GHz' feeding the LNA input."
+  },
+  {
+   "kind": "amplifier_block",
+   "net": "VRF1",
+   "center": [
+    285,
+    395
+   ],
+   "note": "Triangle captioned 'LNA' (x~240-330); its output drives the M1 gate (netlist port VRF1). Not a netlist device."
+  }
+ ],
+ "ports": [
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    658,
+    63
+   ],
+   "drawn_as": "text_label",
+   "note": "Thick top rail y~68 (x 398-615) with text 'VDD' at its right end."
+  },
+  {
+   "net": "VSS",
+   "side": "bottom",
+   "anchor": [
+    504,
+    455
+   ],
+   "drawn_as": "none",
+   "note": "Ground symbol under M1; no text."
+  },
+  {
+   "net": "VRF1",
+   "side": "left",
+   "anchor": [
+    330,
+    394
+   ],
+   "drawn_as": "none",
+   "note": "M1 gate wire driven by the drawn LNA triangle (output x~330), which is fed by a '1.8 GHz' antenna at the far left; no pin on the netlist port itself."
+  },
+  {
+   "net": "VIF1",
+   "side": "interior",
+   "anchor": [
+    462,
+    199
+   ],
+   "drawn_as": "pin_stub",
+   "note": "Open-circle terminal on a stub right of the left drain node (418,198); the shared text 'VIF' sits between the two IF circles at (504,201)."
+  },
+  {
+   "net": "VIF2",
+   "side": "interior",
+   "anchor": [
+    548,
+    199
+   ],
+   "drawn_as": "pin_stub",
+   "note": "Open-circle terminal on a stub left of the right drain node (592,198); shared text 'VIF'."
+  },
+  {
+   "net": "VLO1",
+   "side": "right",
+   "anchor": [
+    678,
+    328
+   ],
+   "drawn_as": "pin_stub",
+   "note": "Lower open circle of the differential 'VLO (900 MHz)' pair; wire y~328 runs left to x~352, up to the M2 (netlist M5) gate."
+  },
+  {
+   "net": "VLO2",
+   "side": "right",
+   "anchor": [
+    678,
+    263
+   ],
+   "drawn_as": "pin_stub",
+   "note": "Upper open circle of the 'VLO (900 MHz)' pair, stub into the M3 (netlist M4) gate."
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "drawn_as": "thick_rail_with_text",
+   "positions": [
+    [
+     506,
+     68
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "VSS",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     504,
+     455
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD",
+   "style": "wire_and_label",
+   "note": "Thick rail y~68 with 'VDD' at the right; both inductors hang from it."
+  },
+  {
+   "net": "VSS",
+   "style": "wire",
+   "note": "M1 source to one ground symbol."
+  },
+  {
+   "net": "VRF1",
+   "style": "wire",
+   "note": "LNA output wire y~394 into the M1 gate; no label (the RF source is the antenna '1.8 GHz' + LNA)."
+  },
+  {
+   "net": "VIF1",
+   "style": "wire_and_label",
+   "note": "Left drain node dot (418,198) between L1 and M2, stub to an open circle; one 'VIF' text shared by both IF terminals."
+  },
+  {
+   "net": "VIF2",
+   "style": "wire_and_label",
+   "note": "Right drain node dot (592,198) between L2 and M3, stub to an open circle; shared 'VIF' text."
+  },
+  {
+   "net": "VLO1",
+   "style": "wire_and_label",
+   "note": "Gate loop of M2: left to x~352, down to y~328, right to the lower LO circle; shared 'VLO (900 MHz)' text."
+  },
+  {
+   "net": "VLO2",
+   "style": "wire_and_label",
+   "note": "Short stub from the M3 gate to the upper LO circle."
+  },
+  {
+   "net": "net01",
+   "style": "wire",
+   "note": "Tail: M2 and M3 sources joined on y~305 with a dot at (504,305), down to the M1 drain."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 504,
+   "pairs": [
+    [
+     "M5",
+     "M4"
+    ],
+    [
+     "L0",
+     "L2"
+    ]
+   ],
+   "self_symmetric": [
+    "M0"
+   ]
+  }
+ ],
+ "groups": [
+  {
+   "name": "Switching pair",
+   "function": "LO-driven NMOS pair M2/M3 with inductor loads L1/L2 producing the differential IF output",
+   "devices": [
+    "M5",
+    "M4",
+    "L0",
+    "L2"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "RF transconductor",
+   "function": "M1 driven by the LNA output",
+   "devices": [
+    "M0"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "left (RF: antenna -> LNA -> M1 gate at the bottom-left) and right (differential LO terminals at x~678)",
+  "outputs_side": "interior top: the differential IF terminals sit between the two drain nodes (y~199)",
+  "direction": "bottom-left to top: RF enters M1 at the bottom, the switching pair is above it, the inductor loads and VDD rail at the top",
+  "notes": "Single-balanced active mixer; the left gate of M2 is routed around the outside to the LO pair on the right so both LO terminals are together."
+ },
+ "topology_differences": [
+  "The antenna ('1.8 GHz') and the LNA triangle are drawn but are not netlist devices; the netlist starts at the M1 gate (port VRF1).",
+  "VIF and VLO are drawn as differential pairs of open circles with one shared label each; the netlist has separate ports VIF1/VIF2 and VLO1/VLO2.",
+  "Ground is the netlist port VSS (drawn as a ground symbol); MOS bulks are not drawn (all NMOS bulks at VSS).",
+  "No connectivity mismatch: drawn M1=M0, M2=M5, M3=M4, L1=L0, L2=L2."
+ ],
+ "confidence_notes": [
+  "The switching pair is symmetric, so which side carries VLO1/VIF1 is not fixed by connectivity; the mapping follows the Cadence redraw (reference_alt.png: M5, L0, VLO1, VIF1 on the left; M4, L2, VLO2, VIF2 on the right). In the drawing the LO terminal wired to the left device (M2) is the lower circle, so VLO1 is the lower circle.",
+  "Both inductor coils bulge to the right of their wires (x 418 and 592), so their glyph centres are not mirrored exactly; the symmetry axis 504 is from the transistor and wire positions.",
+  "Coordinates from a 1.3x grid crop, about +/-4 px."
+ ]
+}

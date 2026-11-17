@@ -1,0 +1,87 @@
+{
+  "circuit": "ag_472",
+  "image": "reference.png",
+  "image_px": [770, 674],
+  "coordinate_convention": "pixels, origin top-left, y grows downward",
+  "devices": [
+    {"drawn_name": "L1", "netlist_name": "L0", "netlist_kind": "ind", "glyph": "inductor", "absorbed_into": null,
+     "center": [312, 138], "bbox": [296, 104, 331, 169], "gate_side": null, "source_toward": null,
+     "note": "Tank inductor, vertical on x~311 from the VDD rail down to the tank node (net02)."},
+    {"drawn_name": "C1", "netlist_name": "C0", "netlist_kind": "cap", "glyph": "capacitor", "absorbed_into": null,
+     "center": [377, 145], "bbox": [360, 134, 394, 158], "gate_side": null, "source_toward": null,
+     "note": "Tank capacitor, vertical on x~377 between the VDD rail and the tank node."},
+    {"drawn_name": "R1", "netlist_name": "R1", "netlist_kind": "res", "glyph": "resistor", "absorbed_into": null,
+     "center": [464, 145], "bbox": [455, 122, 474, 168], "gate_side": null, "source_toward": null,
+     "note": "Tank loss resistor, vertical on x~464 between the VDD rail and the tank node."},
+    {"drawn_name": "M2", "netlist_name": "M2", "netlist_kind": "nmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [344, 301], "bbox": [306, 283, 356, 320], "gate_side": "right", "source_toward": "down",
+     "note": "Cascode device; gate wire y~301 right to x~507, up to y~193 and to the VDD branch node (575,193)."},
+    {"drawn_name": "M1", "netlist_name": "M0", "netlist_kind": "nmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [344, 410], "bbox": [306, 388, 356, 432], "gate_side": "right", "source_toward": "down",
+     "note": "Input common-source device; gate on the bias line y~410 (IB1), drain = node X (net07), source = net2."},
+    {"drawn_name": "MB", "netlist_name": "M1", "netlist_kind": "nmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [539, 410], "bbox": [530, 388, 578, 432], "gate_side": "left", "source_toward": "down",
+     "note": "Diode-connected bias device (drain IB1 at x~575, strap y~347 to x~463 down to the gate line); source to its own ground symbol. Width annotation 'W_B' at right."},
+    {"drawn_name": "CB", "netlist_name": "C1", "netlist_kind": "cap", "glyph": "capacitor", "absorbed_into": null,
+     "center": [464, 460], "bbox": [450, 449, 480, 471], "gate_side": null, "source_toward": null,
+     "note": "Bias bypass capacitor from the gate-line junction (463,410) down to a ground symbol."},
+    {"drawn_name": "RS", "netlist_name": "R0", "netlist_kind": "res", "glyph": "resistor", "absorbed_into": null,
+     "center": [202, 481], "bbox": [181, 471, 223, 492], "gate_side": null, "source_toward": null,
+     "note": "Horizontal source resistance between the Vin source (+) and the M1 source junction (311,481)."},
+    {"drawn_name": "LB", "netlist_name": "L1", "netlist_kind": "ind", "glyph": "inductor", "absorbed_into": null,
+     "center": [312, 557], "bbox": [296, 527, 331, 589], "gate_side": null, "source_toward": null,
+     "note": "Vertical inductor from the M1 source junction (net2) down to ground."}
+  ],
+  "abstract_symbols": [],
+  "external_elements": [
+    {"kind": "ideal_current_source", "drawn_name": "IREF", "net": "IB1", "center": [573, 254],
+     "note": "Circle with down arrow on x~575 between the VDD branch node (575,193) and node IB1 (575,346). In the netlist IB1 is a port; the reference current is external."},
+    {"kind": "ideal_voltage_source", "drawn_name": "Vin", "net": "VIN1", "center": [135, 548],
+     "note": "Signal source (+ on top) at lower left; + terminal wire up to y~481 and right into RS; - terminal to a ground symbol (135,608). In the netlist VIN1 is a port."}
+  ],
+  "ports": [
+    {"net": "VDD", "side": "top", "anchor": [642, 62], "drawn_as": "text_label"},
+    {"net": "VSS", "side": "bottom", "anchor": [310, 638], "drawn_as": "none"},
+    {"net": "VIN1", "side": "left", "anchor": [135, 481], "drawn_as": "none"},
+    {"net": "IB1", "side": "right", "anchor": [573, 346], "drawn_as": "none"}
+  ],
+  "rails": [
+    {"net": "VDD", "drawn_as": "thick_rail_with_text", "positions": [[288, 62], [597, 62]], "summary": "top"},
+    {"net": "VSS", "drawn_as": "ground_symbol", "positions": [[310, 638], [464, 508], [573, 481], [135, 608]], "summary": "bottom"}
+  ],
+  "net_presentation": [
+    {"net": "VDD", "style": "wire_and_label", "note": "Thick top rail y~62 (x 288-597) labelled 'VDD' at the right end; drops to L1, C1, R1 and down x~575 to the node (575,193) feeding IREF and the M2 gate wire."},
+    {"net": "VSS", "style": "split_wire_and_labels", "note": "Four separate unlabeled ground symbols (under LB, CB, MB and the external Vin source); no common wire."},
+    {"net": "net02", "style": "wire", "note": "Tank node: horizontal y~215 joining the L1, C1, R1 bottoms (dots at (311,215), (377,215)) and down x~311 to the M2 drain."},
+    {"net": "net07", "style": "wire_and_label", "note": "Short vertical x~311 from the M2 source to the M1 drain; italic text 'X' at (336,369) names the node."},
+    {"net": "net2", "style": "wire", "note": "M1 source down x~311 to the junction dot (311,481) joining RS (from the left) and LB (below)."},
+    {"net": "IB1", "style": "wire", "note": "IREF bottom (575,346) dot: MB drain down x~575, strap y~347 left to x~463 and down to the gate-line junction (463,410) joining the M1 and MB gates and CB."},
+    {"net": "VIN1", "style": "wire", "note": "Vin source + terminal up x~135 to y~481 and right into RS; no net label (the source carries the text 'Vin')."}
+  ],
+  "symmetry": [],
+  "rows": [["M0", "C1", "M1"]],
+  "columns": [["L0", "M2", "M0", "L1"]],
+  "groups": [
+    {"name": "LC tank load", "function": "parallel L1 || C1 || R1 from VDD to the output node", "devices": ["L0", "C0", "R1"], "drawn_box": false},
+    {"name": "cascode core", "function": "M1 common-source input with M2 cascode (gate at VDD)", "devices": ["M0", "M2"], "drawn_box": false},
+    {"name": "input network", "function": "source resistance RS and degeneration/bias inductor LB at the M1 source", "devices": ["R0", "L1"], "drawn_box": false},
+    {"name": "bias", "function": "diode-connected MB fed by IREF, bypassed by CB, mirrors to the M1 gate", "devices": ["M1", "C1"], "drawn_box": false}
+  ],
+  "signal_flow": {
+    "inputs_side": "left/bottom-left: Vin source and RS enter the M1 source node (common-gate input) at y~481",
+    "outputs_side": "none drawn: the tank node net02 (top centre) is the output but carries no label",
+    "direction": "bottom-to-top along the main column x~311: Vin -> RS -> M1 source -> M1 -> X -> M2 -> tank; bias network to the right",
+    "notes": "Common-gate/cascode LNA: input at the M1 source with LB to ground, M1 gate held by the MB/CB bias, M2 cascode with gate at VDD, RLC tank load."
+  },
+  "topology_differences": [
+    "IREF (VDD -> IB1) and the Vin signal source are drawn but are not netlist devices; IB1 and VIN1 are netlist ports (recorded under external_elements).",
+    "The M2 gate is drawn tied to the VDD branch above IREF, matching the netlist (M2 gate = VDD).",
+    "VSS is shown only as four separate ground symbols; MOS bulks are not drawn (netlist bulk VSS for all three NMOS).",
+    "No connectivity mismatch."
+  ],
+  "confidence_notes": [
+    "Mapping by connectivity (agrees with reference_alt.png): figure L1/C1/R1 = L0/C0/R1, M2 = M2, M1 = M0, MB = M1, CB = C1, RS = R0, LB = L1.",
+    "The label 'X' is a node annotation on net07, recorded as wire_and_label; 'W_B' is a device-size annotation of MB, not a net.",
+    "VIN1/IB1 anchors are points on the source terminals (no pins drawn). Coordinates from a 20 px grid at 1.3x, about +/-3 px."
+  ]
+}
