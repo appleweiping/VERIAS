@@ -1,0 +1,405 @@
+{
+ "generated": "2026-11-17T22:41:53Z",
+ "reader": "src/n2s/io/gallery.py (read_gallery_project)",
+ "script": "scripts/r7/build_gallery_ir.py",
+ "modes": {
+  "nobulk": "graph.equivalent(dataset, to_circuit(drawing), 'nobulk')",
+  "strict": "graph.equivalent(dataset, to_circuit(drawing), 'strict')",
+  "nobulk_full": "graph.equivalent(dataset, full_circuit(drawing), 'nobulk')",
+  "strict_full": "graph.equivalent(dataset, full_circuit(drawing), 'strict')",
+  "loose": "loose_equivalent(dataset, full_circuit(drawing)): nobulk, ground nets merged, source polarity free"
+ },
+ "settings": {
+  "equivalence_timeout_s": 20.0,
+  "geometric_tolerance": "0.25 * grid",
+  "free_label_snap_grid_steps": 5.0
+ },
+ "notes": [
+  "verdict 'none' = harvested entry without a comparison row (AnalogGenie extras); no dataset netlist.",
+  "ds_parse: ok | empty (no devices, e.g. image2net figure-only) | missing | error.",
+  "strict on to_circuit() cannot hold for 3-terminal MOS drawings: the bulk pin is hidden; see *_full.",
+  "check_ok = no unreachable net, no pin without net, every card mapped, every endpoint resolved.",
+  "canvas_partition_agrees = the bare-project reading (canvas wiring + name claims, no extracted netlist) partitions the drawn pins into the same nets as the netlist-backed reading."
+ ],
+ "per_source": {
+  "amsnet": {
+   "entries": 734,
+   "read_ok": 734,
+   "check_ok": 734,
+   "entries_with_shorts": 0,
+   "entries_with_label_shorts": 0,
+   "entries_with_pins_without_net": 0,
+   "entries_with_unmapped_cards": 0,
+   "entries_with_devices_without_card": 0,
+   "entries_with_canvas_group_conflicts": 0,
+   "entries_with_card_order_fixed": 0,
+   "entries_with_floating_labels": 5,
+   "entries_with_unrouted": 5,
+   "entries_with_unreachable": 0,
+   "entries_unreachable_explained_by_canvas_unrouted": 0,
+   "entries_with_label_nets": 422,
+   "canvas_partition_agrees": 733,
+   "hierarchical": 0,
+   "devices": 3605,
+   "segments": 11277,
+   "axis_aligned_segments": 11251,
+   "axis_aligned_share": 0.9977
+  },
+  "analoggenie": {
+   "entries": 2202,
+   "read_ok": 2202,
+   "check_ok": 2198,
+   "entries_with_shorts": 0,
+   "entries_with_label_shorts": 0,
+   "entries_with_pins_without_net": 0,
+   "entries_with_unmapped_cards": 0,
+   "entries_with_devices_without_card": 0,
+   "entries_with_canvas_group_conflicts": 0,
+   "entries_with_card_order_fixed": 7,
+   "entries_with_floating_labels": 64,
+   "entries_with_unrouted": 85,
+   "entries_with_unreachable": 4,
+   "entries_unreachable_explained_by_canvas_unrouted": 4,
+   "entries_with_label_nets": 1955,
+   "canvas_partition_agrees": 2176,
+   "hierarchical": 705,
+   "devices": 32940,
+   "segments": 123109,
+   "axis_aligned_segments": 122571,
+   "axis_aligned_share": 0.9956
+  },
+  "analogretriever": {
+   "entries": 2238,
+   "read_ok": 2238,
+   "check_ok": 2238,
+   "entries_with_shorts": 0,
+   "entries_with_label_shorts": 0,
+   "entries_with_pins_without_net": 0,
+   "entries_with_unmapped_cards": 0,
+   "entries_with_devices_without_card": 0,
+   "entries_with_canvas_group_conflicts": 0,
+   "entries_with_card_order_fixed": 0,
+   "entries_with_floating_labels": 22,
+   "entries_with_unrouted": 16,
+   "entries_with_unreachable": 0,
+   "entries_unreachable_explained_by_canvas_unrouted": 0,
+   "entries_with_label_nets": 1497,
+   "canvas_partition_agrees": 2232,
+   "hierarchical": 17,
+   "devices": 16084,
+   "segments": 44197,
+   "axis_aligned_segments": 44126,
+   "axis_aligned_share": 0.9984
+  },
+  "circuitthink": {
+   "entries": 100,
+   "read_ok": 100,
+   "check_ok": 100,
+   "entries_with_shorts": 0,
+   "entries_with_label_shorts": 0,
+   "entries_with_pins_without_net": 0,
+   "entries_with_unmapped_cards": 0,
+   "entries_with_devices_without_card": 0,
+   "entries_with_canvas_group_conflicts": 0,
+   "entries_with_card_order_fixed": 0,
+   "entries_with_floating_labels": 0,
+   "entries_with_unrouted": 5,
+   "entries_with_unreachable": 0,
+   "entries_unreachable_explained_by_canvas_unrouted": 0,
+   "entries_with_label_nets": 86,
+   "canvas_partition_agrees": 99,
+   "hierarchical": 0,
+   "devices": 883,
+   "segments": 3076,
+   "axis_aligned_segments": 3034,
+   "axis_aligned_share": 0.9863
+  },
+  "image2net": {
+   "entries": 937,
+   "read_ok": 937,
+   "check_ok": 936,
+   "entries_with_shorts": 0,
+   "entries_with_label_shorts": 0,
+   "entries_with_pins_without_net": 0,
+   "entries_with_unmapped_cards": 0,
+   "entries_with_devices_without_card": 0,
+   "entries_with_canvas_group_conflicts": 0,
+   "entries_with_card_order_fixed": 7,
+   "entries_with_floating_labels": 10,
+   "entries_with_unrouted": 25,
+   "entries_with_unreachable": 1,
+   "entries_unreachable_explained_by_canvas_unrouted": 1,
+   "entries_with_label_nets": 775,
+   "canvas_partition_agrees": 929,
+   "hierarchical": 0,
+   "devices": 12338,
+   "segments": 36012,
+   "axis_aligned_segments": 35909,
+   "axis_aligned_share": 0.9971
+  }
+ },
+ "by_source_verdict_parse": {
+  "amsnet": {
+   "error": {
+    "empty": {
+     "n": 1,
+     "check_ok": 1
+    },
+    "ok": {
+     "n": 158,
+     "check_ok": 158,
+     "nobulk": 6,
+     "nobulk_full": 6,
+     "loose": 6
+    }
+   },
+   "match": {
+    "ok": {
+     "n": 555,
+     "check_ok": 555,
+     "nobulk": 535,
+     "nobulk_full": 535,
+     "strict_full": 169,
+     "loose": 535,
+     "strict": 29
+    }
+   },
+   "notation": {
+    "ok": {
+     "n": 16,
+     "check_ok": 16,
+     "nobulk": 3,
+     "nobulk_full": 3,
+     "loose": 3
+    }
+   },
+   "unclear": {
+    "ok": {
+     "n": 4,
+     "check_ok": 4
+    }
+   }
+  },
+  "analoggenie": {
+   "error": {
+    "ok": {
+     "n": 206,
+     "check_ok": 206,
+     "nobulk": 5,
+     "nobulk_full": 5,
+     "strict_full": 4,
+     "loose": 12
+    }
+   },
+   "match": {
+    "ok": {
+     "n": 299,
+     "check_ok": 299,
+     "nobulk": 285,
+     "nobulk_full": 285,
+     "strict_full": 275,
+     "loose": 296,
+     "strict": 23
+    }
+   },
+   "none": {
+    "missing": {
+     "n": 1173,
+     "check_ok": 1169
+    }
+   },
+   "notation": {
+    "ok": {
+     "n": 517,
+     "check_ok": 517,
+     "nobulk": 5,
+     "strict": 4,
+     "nobulk_full": 5,
+     "strict_full": 5,
+     "loose": 5
+    }
+   },
+   "unclear": {
+    "ok": {
+     "n": 7,
+     "check_ok": 7
+    }
+   }
+  },
+  "analogretriever": {
+   "error": {
+    "empty": {
+     "n": 1,
+     "check_ok": 1
+    },
+    "ok": {
+     "n": 1474,
+     "check_ok": 1474
+    }
+   },
+   "match": {
+    "ok": {
+     "n": 149,
+     "check_ok": 149,
+     "nobulk_full": 142,
+     "strict_full": 139,
+     "loose": 146,
+     "nobulk": 93,
+     "strict": 86
+    }
+   },
+   "notation": {
+    "ok": {
+     "n": 614,
+     "check_ok": 614,
+     "nobulk": 2,
+     "strict": 2,
+     "nobulk_full": 2,
+     "strict_full": 2,
+     "loose": 2
+    }
+   }
+  },
+  "circuitthink": {
+   "error": {
+    "ok": {
+     "n": 23,
+     "check_ok": 23
+    }
+   },
+   "match": {
+    "ok": {
+     "n": 77,
+     "check_ok": 77,
+     "loose": 77,
+     "nobulk": 22,
+     "nobulk_full": 22,
+     "strict_full": 22
+    }
+   }
+  },
+  "image2net": {
+   "error": {
+    "empty": {
+     "n": 13,
+     "check_ok": 12
+    },
+    "ok": {
+     "n": 5,
+     "check_ok": 5
+    }
+   },
+   "figure-only": {
+    "empty": {
+     "n": 899,
+     "check_ok": 899
+    }
+   },
+   "match": {
+    "ok": {
+     "n": 10,
+     "check_ok": 10,
+     "nobulk": 10,
+     "nobulk_full": 10,
+     "loose": 10,
+     "strict_full": 3,
+     "strict": 1
+    }
+   },
+   "notation": {
+    "ok": {
+     "n": 10,
+     "check_ok": 10,
+     "nobulk": 1,
+     "nobulk_full": 1,
+     "loose": 1
+    }
+   }
+  }
+ },
+ "totals_by_verdict_parse": {
+  "error|empty|check_ok": 14,
+  "error|empty|n": 15,
+  "error|ok|check_ok": 1866,
+  "error|ok|loose": 18,
+  "error|ok|n": 1866,
+  "error|ok|nobulk": 11,
+  "error|ok|nobulk_full": 11,
+  "error|ok|strict_full": 4,
+  "figure-only|empty|check_ok": 899,
+  "figure-only|empty|n": 899,
+  "match|ok|check_ok": 1090,
+  "match|ok|loose": 1064,
+  "match|ok|n": 1090,
+  "match|ok|nobulk": 945,
+  "match|ok|nobulk_full": 994,
+  "match|ok|strict": 139,
+  "match|ok|strict_full": 608,
+  "none|missing|check_ok": 1169,
+  "none|missing|n": 1173,
+  "notation|ok|check_ok": 1157,
+  "notation|ok|loose": 11,
+  "notation|ok|n": 1157,
+  "notation|ok|nobulk": 11,
+  "notation|ok|nobulk_full": 11,
+  "notation|ok|strict": 6,
+  "notation|ok|strict_full": 7,
+  "unclear|ok|check_ok": 11,
+  "unclear|ok|n": 11
+ },
+ "failures": {
+  "canvas_partition_differs": [
+   "amsnet/amsnet-652",
+   "analoggenie/ag-1295",
+   "analoggenie/ag-1313",
+   "analoggenie/ag-1441",
+   "analoggenie/ag-1472",
+   "analoggenie/ag-1490",
+   "analoggenie/ag-1525",
+   "analoggenie/ag-1607",
+   "analoggenie/ag-1608",
+   "analoggenie/ag-1615",
+   "analoggenie/ag-1700",
+   "analoggenie/ag-1705",
+   "analoggenie/ag-1709",
+   "analoggenie/ag-1744",
+   "analoggenie/ag-1748",
+   "analoggenie/ag-2271",
+   "analoggenie/ag-2287",
+   "analoggenie/ag-2313",
+   "analoggenie/ag-2348",
+   "analoggenie/ag-2539",
+   "analoggenie/ag-2544",
+   "analoggenie/ag-2859",
+   "analoggenie/ag-444",
+   "analoggenie/ag-530",
+   "analoggenie/ag-597",
+   "analoggenie/ag-619",
+   "analoggenie/ag-642",
+   "analogretriever/ar-3787",
+   "analogretriever/ar-4064",
+   "analogretriever/ar-4436",
+   "analogretriever/ar-478",
+   "analogretriever/ar-4843",
+   "analogretriever/ar-5021",
+   "circuitthink/ct-016",
+   "image2net/i2n-1019",
+   "image2net/i2n-120",
+   "image2net/i2n-1331",
+   "image2net/i2n-141",
+   "image2net/i2n-1447",
+   "image2net/i2n-1692",
+   "image2net/i2n-285",
+   "image2net/i2n-738"
+  ],
+  "check_failed": [
+   "analoggenie/ag-1295: unreachable VDD (canvas unrouted)",
+   "analoggenie/ag-1733: unreachable Z (canvas unrouted)",
+   "analoggenie/ag-1738: unreachable Z (canvas unrouted)",
+   "analoggenie/ag-2271: unreachable VSS (canvas unrouted)",
+   "image2net/i2n-1019: unreachable VSS (canvas unrouted)"
+  ]
+ },
+ "elapsed_s": 18.4,
+ "entries": 6211
+}
