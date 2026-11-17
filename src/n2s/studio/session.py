@@ -93,6 +93,19 @@ class Session:
         self._log(v)
         return v
 
+    def from_sch(self, sch_path, tag: str, parent: int | None, ops: list | None = None,
+                 source: str = "tcl") -> Version:
+        """A version from an edited .sch (editor scripting): the file is read back and staged like any other
+        drawing, so an edit that changes connectivity is caught by the gate and blamed."""
+        from ..io import xschem as XS
+
+        dr = XS.read_xschem(sch_path)
+        v = self.stage(dr, tag=tag, parent=parent, source=source, ops=ops or [])
+        if parent is not None and self.versions[parent].plan is not None:
+            v.plan = self.versions[parent].plan      # the plan the edited drawing came from
+        self._log(v)
+        return v
+
     # ------------------------------------------------------------------ the gate
     def stage(self, dr: Drawing, *, tag: str, parent, source: str, plan=None, ops=None) -> Version:
         from .. import drawcheck as DC
