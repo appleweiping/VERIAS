@@ -47,7 +47,12 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
     st = st or recognize(c)
     plan = dict(plan or {})
     pl = place(c, st, plan=plan or None, time_limit=time_limit, seed=seed)
-    port_nets = {n for n in c.nets() if classify_port(n) in ("in", "out", "bias", "clk")}
+    declared = [p_ for p_ in (c.ports or []) if p_]
+    rails = {n for n in c.nets() if is_ground(n) or is_supply(n)}
+    # every declared cell port is drawn as a port (the cell interface must survive into xschem's netlist);
+    # undeclared decks fall back to name-classified ports as in round 2
+    port_nets = {n for n in c.nets() if classify_port(n) in ("in", "out", "bias", "clk")} | \
+        {p_ for p_ in declared if p_ not in rails}
     lnets = set(plan.get("label_nets") or []) | set(getattr(pl, "auto_labels", set()))
     sch, rung, exact = None, None, False
     for k, pitch in enumerate(PITCH_LADDER):
@@ -68,7 +73,31 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
     if rung is None:
         rung = len(PITCH_LADDER) + 2
     dr = from_schematic(sch, c)
-    dr.meta.update({"rung": rung, "exact_engine": exact})
+    _ensure_ports(dr, declared)
+    dr.meta.update({"rung": rung, "exact_engine": exact, "ports": declared})
     return Realized(dr, sch, rung, exact, time.time() - t0, pl,
                     {"route_failed": sch.meta.get("route_failed_nets", []),
                      "label_rollbacks": sch.meta.get("label_rollbacks", [])})
+
+
+def _ensure_ports(dr: Drawing, declared: list) -> list:
+    """Declared ports without a port symbol (rails drawn with supply/ground markers, or nets whose port could not
+    be placed) get an inout port at the connection point of an existing marker/label/pin of the net, so the
+    xschem cell keeps its full interface. Returns the nets that were completed."""
+    from .drawing import DLabel
+
+    have = {lab.net for lab in dr.labels if lab.kind == "port"}
+    added = []
+    for net in declared:
+        if net in have:
+            continue
+        anchor = next(((lab.x, lab.y) for lab in dr.labels if lab.net == net), None)
+        if anchor is None:
+            anchor = next(((p.x, p.y) for d in dr.devices.values() for p in d.pins.values() if p.net == net), None)
+        if anchor is None:
+            continue
+        dr.labels.append(DLabel(net, anchor[0], anchor[1], "port", net, "inout"))
+        added.append(net)
+    if added:
+        dr.meta["ports_overlaid"] = added
+    return added

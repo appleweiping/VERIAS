@@ -82,7 +82,7 @@ def run_one(args):
         rec["plan_size"] = {k: len(v) for k, v in plan.items()}
         r = realize_plan(c, plan, time_limit=tl, st=st)
         rec.update({"rung": r.rung, "exact_engine": r.exact, "gen_time": round(r.gen_time, 2),
-                    "route_failed": r.info.get("route_failed")})
+                    "route_failed": r.info.get("route_failed"), "ports_overlaid": r.drawing.meta.get("ports_overlaid")})
         dr = r.drawing
         (out / "drawing.json").write_text(dr.to_json())
         # ---- xschem: write, netlist with xschem, verify against the input deck, round trip
