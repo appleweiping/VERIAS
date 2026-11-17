@@ -121,6 +121,12 @@ def main() -> int:
     sources = get(f"{BASE}/api/gallery/sources")["sources"]
     want = set(filter(None, a.sources.split(",")))
     manifest = {"base": BASE, "harvested_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "sources": {}}
+    old = OUT / "manifest.json"
+    if old.exists():  # keep records of sources not processed in this run
+        try:
+            manifest["sources"].update(json.loads(old.read_text()).get("sources", {}))
+        except Exception:
+            pass
     total_err = 0
     for s in sources:
         key = s["key"]
