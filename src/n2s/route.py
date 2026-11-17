@@ -5,37 +5,12 @@ Rules that make the drawing unambiguous to a human (and to image->netlist reader
   * a crossing of two nets is allowed only where both pass straight (no bend/junction/end there)
   * a net may join its own tree with a T (marked with a junction dot); never with a 4-way joint
   * pins are entered only from their escape direction
-
-Round 3 (WP-F; I5 §5.4.7, I2 §3.3, I6 §4.13). Every addition is off unless the caller asks for it, so the round-2 call
-`route_all(terms, blocked, bounds, **route_kw)` is unchanged:
-  * `route_all(..., cfg=RouterConfig)` takes the A* costs and the junction-rule switch from the configuration
-    (explicit keyword arguments still win); `junction_rules=False` lifts the crossing-axis / foreign-node entry rule and
-    the T-only / pin-axis join rule (ablation 'nojunction'); legacy N2S_ABL=norrr is honoured only without cfg;
-  * per-stage statistics in `RouteResult.stats`: crossings and failed terminals after the initial pass and after each
-    rip-up round, the round kept, the number of nets;
-  * routing keys may be `RouteKey(net, kind, index)` tuples (I2 §3.3) instead of decorated strings ('VDD#3', 'x@1',
-    'x!'); `base_net` returns the net of either form, so a net named 'vdd!' or 'k#2' is never cut;
-  * `regions` (I6 §4.13 region cost): {'cell_block': {cell: block}, 'net_block': {net: block}, 'weight': w} charges
-    `w` per step through the interior of a container the net does not belong to.
-
-Round 6b (dev audit: close junction dots, latch loops over the supply). Both are off unless the caller asks:
-  * `join_gap=k`: a T-junction is never made within k cells (along the tree) of another junction of the same net, so
-    two dots of one net do not read as one blob or a 4-way joint; a net that would leave a terminal unconnected under
-    the rule is ripped and routed again without it (the rule never costs a connection; connect_to_tree likewise);
-  * `rrr_pick='tradeoff'`: rip-up and reroute keeps, besides the round with the fewest crossings (lexicographic
-    (failed, crossings, wire cells), the default 'fewest'), the round with the best TRADE-OFF (failed, 20 x crossings
-    + wire cells + 4 x bends) and returns that one. One crossing is then no longer bought at any wire cost (the
-    designers' 2-crossing latch X instead of a loop over the supply symbols). `stats` records both rounds and
-    `picks_differ`, so a caller can draw the second pick only when it differs.
-Round 6b: `hpen` {cell: {net | '*'}} charges `hpen_cost` per horizontal step of those nets through those cells (the
-bulk-exit lanes of realize: a bulk wire leaves its pin by a short stub and turns off the gate line); cost only.
 """
 from __future__ import annotations
 
 import heapq
 import itertools
 from dataclasses import dataclass, field
-from typing import NamedTuple
 
 G = 10
 DIRS = {"R": (1, 0), "L": (-1, 0), "U": (0, -1), "D": (0, 1)}
@@ -57,29 +32,17 @@ class RouteResult:
     joins: dict = field(default_factory=dict)         # net -> set of junction cells
     crossings: int = 0
     router: object = None
-    stats: dict = field(default_factory=dict)         # per-stage statistics (round 3; see route_all)
 
 
-class RouteKey(NamedTuple):
-    """Tuple routing key (I2 §3.3): the net name is never decorated, so no separator character can be cut off."""
-    net: str
-    kind: str = "net"          # net | rail | label | fix (leftover reconnection) | port
-    index: object = 0
-
-
-def base_net(key) -> str:
-    """Routing keys decorate nets (rail stubs 'VDD#3', label stubs 'x@1', retries 'x!'); strip that.
-    Tuple keys (RouteKey) carry the net verbatim."""
-    if isinstance(key, tuple):
-        return key[0]
+def base_net(key: str) -> str:
+    """Routing keys decorate nets (rail stubs 'VDD#3', label stubs 'x@1', retries 'x!'); strip that."""
     for sep in ("#", "@", "!"):
         key = key.split(sep)[0]
     return key
 
 
 class Router:
-    def __init__(self, bounds, blocked, bend_cost=4.0, cross_cost=10.0, near_cost=0.6, par_cost=0.8, reserved=None,
-                 junction_rules=True, regions=None, hpen=None, hpen_cost=6.0, band=None, band_cost=0.0):
+    def __init__(self, bounds, blocked, bend_cost=4.0, cross_cost=10.0, near_cost=0.6, par_cost=0.8, reserved=None):
         self.x0, self.y0, self.x1, self.y1 = bounds        # grid-unit bounds (inclusive)
         self.blocked = blocked                              # set of cells
         self.reserved = reserved or {}                      # cell -> base net allowed to use it (pin exits)
@@ -90,22 +53,6 @@ class Router:
         self.cells = {}      # cell -> set(nets) passing
         self.term_cells = {} # cell -> net (pin cells)
         self.bend_cost, self.cross_cost, self.near_cost, self.par_cost = bend_cost, cross_cost, near_cost, par_cost
-        self.junction_rules = junction_rules
-        self.join_gap = 0                                   # round 6b: min spacing (cells) between junctions of a net
-        self.gap_refused = 0                                # joins the spacing rule refused (retry only if > 0)
-        regions = regions or {}
-        self.cell_block = regions.get("cell_block") or {}  # cell -> container (block) id
-        self.net_block = regions.get("net_block") or {}    # base net -> block id (absent = root-level net)
-        self.region_w = float(regions.get("weight", 0.0)) if self.cell_block else 0.0
-        # round 6b bulk exit (realize, representation.bulk_exit): cell -> nets ('*' = every net) that pay hpen_cost
-        # per HORIZONTAL step there - the lane continuing a 4-terminal MOS's gate line beyond its bulk pin's stub
-        self.hpen = hpen or {}
-        self.hpen_cost = float(hpen_cost)
-        # round 6b v3 outer band (realize._outer_band): rows above the highest supply glyph / device body (y < band[0])
-        # and below the lowest ground glyph / device body (y > band[1]) cost band_cost per step, so a wire takes the
-        # channels between the rails instead of looping around the drawing (house rule R7.2 'beyond_rails')
-        self.band = band
-        self.band_cost = float(band_cost)
         self.near = set()
         for (cx, cy) in blocked:
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
@@ -211,18 +158,6 @@ class Router:
                     step += self.par_cost
                 if self.hist:
                     step += self.hist.get(nxt, 0.0)
-                if self.hpen and AXIS[nd] == "H":
-                    who = self.hpen.get(nxt)
-                    if who and ("*" in who or base_net(net) in who):
-                        step += self.hpen_cost
-                if self.band is not None:
-                    bt, bb = self.band
-                    if (bt is not None and nxt[1] < bt) or (bb is not None and nxt[1] > bb):
-                        step += self.band_cost
-                if self.region_w:
-                    blk = self.cell_block.get(nxt)
-                    if blk is not None and blk != self.net_block.get(base_net(net)):
-                        step += self.region_w
                 ng = gc + step
                 key = (nxt, nd)
                 if ng < gbest.get(key, 1e18):
@@ -247,8 +182,6 @@ class Router:
             return False
         if not self._edge_free(net, a, b):
             return False
-        if not self.junction_rules:               # 'nojunction': crossings need not be straight / node-free
-            return True
         others = self.other_nets_at(b, net)
         for o in others:
             if self.node.get(b) == o:
@@ -261,31 +194,12 @@ class Router:
     def _can_join(self, net, cell, d, tree, tree_deg, tree_terms):
         if self.other_nets_at(cell, net):
             return False
-        if not self.junction_rules:               # 'nojunction': 4-way joins and pin joins from any side
-            return True
         if cell in tree_terms:                     # joining a pin cell: only along its escape axis, from outside
             esc = tree_terms[cell]
             ex, ey = DIRS[esc]
             dx, dy = DIRS[d]
             return (dx, dy) == (-ex, -ey) and tree_deg.get(cell, 0) == 0
-        if tree_deg.get(cell, 0) > 2:
-            return False
-        if self.join_gap and tree_deg.get(cell, 0) == 2 and self._junction_near(cell, tree, tree_deg):
-            self.gap_refused += 1
-            return False
-        return True
-
-    def _junction_near(self, cell, tree, tree_deg):
-        """round 6b: a junction of the net within join_gap cells of `cell` along the net's own cells"""
-        x, y = cell
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            for k in range(1, self.join_gap + 1):
-                c = (x + dx * k, y + dy * k)
-                if c not in tree:
-                    break
-                if tree_deg.get(c, 0) >= 3:
-                    return True
-        return False
+        return tree_deg.get(cell, 0) <= 2
 
     def _parallel_neighbor(self, net, cell, d):
         x, y = cell
@@ -302,13 +216,10 @@ class Router:
         return False
 
     # --- commit ------------------------------------------------------------------------
-    def commit(self, net, path, tree, tree_deg, edges, dedup=False):
+    def commit(self, net, path, tree, tree_deg, edges):
         for a, b in zip(path, path[1:]):
-            e = (min(a, b), max(a, b))
             self._set_edge(a, b, net)
-            if dedup and e in edges:    # an edge the net already owns (external routers may retrace their tree)
-                continue
-            edges.add(e)
+            edges.add((min(a, b), max(a, b)))
             tree_deg[a] = tree_deg.get(a, 0) + 1
             tree_deg[b] = tree_deg.get(b, 0) + 1
         for c in path:
@@ -322,22 +233,6 @@ class Router:
 
 
 def _route_net(rt: Router, net, terms):
-    """Route one net as a tree (nearest terminal first). Round 6b: under a junction-spacing rule (rt.join_gap) a net
-    that leaves a terminal unconnected is ripped and routed again without the rule."""
-    gap = rt.join_gap
-    rt.gap_refused = 0
-    edges, deg, unconnected = _route_net_once(rt, net, terms)
-    if unconnected and gap and rt.gap_refused:      # no refused join: the search without the rule is the same
-        _rip(rt, net, edges)
-        rt.join_gap = 0
-        try:
-            edges, deg, unconnected = _route_net_once(rt, net, terms)
-        finally:
-            rt.join_gap = gap
-    return edges, deg, unconnected
-
-
-def _route_net_once(rt: Router, net, terms):
     edges, tree, deg = set(), set(), {}
     tree_terms = {}
     cx = sum(t.cell[0] for t in terms) / len(terms)
@@ -401,50 +296,11 @@ def _quality(rt, state):
     return (failed, len(_cross_cells(rt)), wl)
 
 
-TRADEOFF_C = 20.0          # round 6b: one crossing is worth 20 wire cells in the trade-off pick
-TRADEOFF_BEND = 4.0        # ... and one bend 4 (the A* bend cost)
-
-
-def _state_bends(state):
-    """corner cells of every net's edge set (a cell with exactly two edges on different axes)"""
-    n = 0
-    for e, _, _ in state.values():
-        adj = {}
-        for a, b in e:
-            adj.setdefault(a, []).append(b)
-            adj.setdefault(b, []).append(a)
-        for c, ns in adj.items():
-            if len(ns) == 2 and ns[0][0] != ns[1][0] and ns[0][1] != ns[1][1]:
-                n += 1
-    return n
-
-
-def _tradeoff(rt, state):
-    """round 6b: (failed, C x crossings + wire cells + 4 x bends, crossings) - the rip-up round a drafter would keep"""
-    failed = sum(len(u) for _, _, u in state.values())
-    wl = sum(len(e) for e, _, _ in state.values())
-    x = len(_cross_cells(rt))
-    return (failed, TRADEOFF_C * x + wl + TRADEOFF_BEND * _state_bends(state), x)
-
-
-def route_all(terminals_by_net: dict, blocked: set, bounds, net_order=None, router=None, rrr_iters=4, cfg=None,
-              regions=None, join_gap=0, rrr_pick="fewest", **kw) -> RouteResult:
+def route_all(terminals_by_net: dict, blocked: set, bounds, net_order=None, router=None, rrr_iters=4, **kw) -> RouteResult:
     """Route all nets, then negotiated rip-up-and-reroute (PathFinder-style history costs on
     crossing cells) to cut crossings; the best routing seen is kept.
-    Pass an existing `router` to keep occupancy from earlier passes.
-    cfg (config.RouterConfig): A* costs and junction rules unless given explicitly in **kw; the caller passes the
-    configured rrr_iters itself. regions: I6 region cost (see the module docstring).
-    join_gap / rrr_pick (round 6b): junction spacing and which rip-up round is kept ('fewest' | 'tradeoff'); see the
-    module docstring."""
-    if rrr_pick not in ("fewest", "tradeoff"):
-        raise ValueError(f"rrr_pick must be 'fewest' or 'tradeoff', not {rrr_pick!r}")
-    if cfg is not None:
-        for k in ("bend_cost", "cross_cost", "near_cost", "par_cost", "junction_rules"):
-            kw.setdefault(k, getattr(cfg, k))
-    if regions:
-        kw["regions"] = regions
+    Pass an existing `router` to keep occupancy from earlier passes."""
     rt = router or Router(bounds, blocked, **kw)
-    rt.join_gap = int(join_gap or 0)
     for net, terms in terminals_by_net.items():
         for t in terms:
             rt.term_cells[t.cell] = net
@@ -454,13 +310,9 @@ def route_all(terminals_by_net: dict, blocked: set, bounds, net_order=None, rout
     for net in order:
         state[net] = _route_net(rt, net, terminals_by_net[net])
     best_q, best = _quality(rt, state), _snapshot(rt, state)
-    best_t, best_ts = _tradeoff(rt, state), best          # round 6b: the trade-off pick (same snapshot until beaten)
-    stats = {"n_nets": len(order), "initial_crossings": best_q[1], "initial_failed": best_q[0],
-             "round_crossings": [], "round_failed": [], "best_round": 0, "tradeoff_round": 0}
-    if cfg is None:
-        from .ablation import on as abl
-        if abl("norrr"):
-            rrr_iters = 0
+    from .ablation import on as abl
+    if abl("norrr"):
+        rrr_iters = 0
     hist = {}
     base_cross = rt.cross_cost
     for it in range(rrr_iters):
@@ -485,27 +337,12 @@ def route_all(terminals_by_net: dict, blocked: set, bounds, net_order=None, rout
         for n in sorted(victims, key=lambda n: (_hpwl(terminals_by_net[n]), n)):
             state[n] = _route_net(rt, n, terminals_by_net[n])
         q = _quality(rt, state)
-        stats["round_crossings"].append(q[1])
-        stats["round_failed"].append(q[0])
-        snap = None
         if q < best_q:
-            best_q, best = q, (snap := _snapshot(rt, state))
-            stats["best_round"] = it + 1
-        t = _tradeoff(rt, state)
-        if t < best_t:
-            best_t, best_ts = t, snap or _snapshot(rt, state)
-            stats["tradeoff_round"] = it + 1
+            best_q, best = q, _snapshot(rt, state)
     rt.cross_cost = base_cross
     rt.hist = {}
-    stats["picks_differ"] = stats["tradeoff_round"] != stats["best_round"]
-    stats["rrr_pick"] = rrr_pick
-    if rrr_pick == "tradeoff":
-        state = _restore(rt, best_ts)
-        best_q = (best_t[0], best_t[2])
-    else:
-        state = _restore(rt, best)
-    stats["final_crossings"], stats["final_failed"] = best_q[1], best_q[0]
-    res = RouteResult(stats=stats)
+    state = _restore(rt, best)
+    res = RouteResult()
     for net, (edges, deg, unconnected) in state.items():
         res.net_edges[net] = edges
         if unconnected:
@@ -529,14 +366,7 @@ def connect_to_tree(rt: Router, net_key: str, term: Terminal, edges: set, pin_te
         tree.add(t.cell)
         tree_terms[t.cell] = t.escape
     rt.term_cells[term.cell] = net_key
-    rt.gap_refused = 0
     path = rt.search(net_key, term, tree, deg, tree_terms)
-    if path is None and rt.join_gap and rt.gap_refused:   # round 6b: the spacing rule never costs a connection
-        gap, rt.join_gap = rt.join_gap, 0
-        try:
-            path = rt.search(net_key, term, tree, deg, tree_terms)
-        finally:
-            rt.join_gap = gap
     if path is None:
         return False
     rt.commit(net_key, path, tree, deg, edges)

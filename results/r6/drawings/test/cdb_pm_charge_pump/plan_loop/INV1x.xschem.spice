@@ -1,7 +1,0 @@
-** sch_path: /home/user/Netlist2Schematic/runs/r6_final/cdb_pm_charge_pump/plan_loop/work/INV1x.sch
-.subckt INV1x GND VDD VIN VOUT
-*.PININFO GND:B VDD:B VIN:I VOUT:O
-M1 VOUT VIN VDD VDD pmos l=60n w=240.0n m=1 nf=1
-M0 VOUT VIN GND GND nmos l=60n w=120.0n m=1 nf=1
-.ends
-.end

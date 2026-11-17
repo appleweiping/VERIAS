@@ -1,9 +1,0 @@
-** sch_path: /home/user/Netlist2Schematic/runs/r6b_test3/ag_394/v4/work/ag_394.sch
-.subckt ag_394 VSS VIN1 VOUT1 VCLK1 VCLK2
-*.PININFO VSS:B VIN1:I VOUT1:O VCLK1:I VCLK2:I
-M3 VIN1 VCLK1 net2 VSS nmos4
-M4 net2 VCLK2 VOUT1 VSS nmos4
-C0 net2 VSS capacitor
-C1 VOUT1 VSS capacitor
-.ends
-.end

@@ -1,8 +1,0 @@
-** sch_path: /home/user/Netlist2Schematic/runs/r6_final/ag_455/plan_loop/work/ag_455.sch
-.subckt ag_455 VDD VSS VIN1 VOUT1 VB1
-*.PININFO VDD:B VSS:B VIN1:I VOUT1:O VB1:I
-M0 VIN1 VB1 VOUT1 VDD pmos4
-R0 VDD VOUT1 resistor
-M1 VOUT1 VIN1 VSS VSS nmos4
-.ends
-.end

@@ -50,17 +50,6 @@ Adapted (necessary)
     0.5 text / 1.0 image as in ota1; max_tokens 16000/8000 instead of 20000/5000 for reasoning models;
     ``sample_id`` = call index so repeated identical prompts inside a run are fresh samples, as the
     original's stochastic calls were, while reruns hit the cache).
-    Round 6b: with ``client=`` (an n2s.model client, e.g. the 'claude-code-opus' profile = ``claude -p``) every
-    call is instead one ModelRequest: the same single user message (prompt text verbatim + the images, written
-    to temp PNG files), ``sample`` = call index (the replay cache keeps samples apart, reruns replay them),
-    temperature / max_tokens as above (providers that cannot set them ignore them), ``json_output`` off (their
-    own parsers read the reply), system text CLIENT_SYSTEM (one neutral line: Claude Code needs one; the
-    original sent none). ``call=(req, kind) -> response`` lets the engineering loop record every call
-    (n2s.engineer.loop: arm 'eeschematic'). ``max_seconds`` is a wall-clock guard next to ``max_llm_calls``.
-    As with the round-2 chat cache, the key is (request, call index), not the circuit: the circuit-independent
-    example-description calls (verify_examples / wire_examples / wire_examples_gd: fixed text + the released
-    images) at the same call index are one request, so a shared replay cache answers them for every later
-    circuit (the first verify_examples is always call 3). Session records count them as calls (cached=True).
   * Renderer: EEcircuit + Playwright screenshots -> our IR rendered with ``render.to_png`` (white background,
     our line art drawn to EEcircuit's terminal geometry; 1 grid = 10 px, y flipped). Their device-name text
     labels (``add_text``) become instance labels.
@@ -111,8 +100,7 @@ VDD/GND -> role 'vdd'/'gnd' (label = supply net / ''); ports -> role 'netlabel' 
 wire ends get dots. Every wire keeps its exact polyline from its start terminal; a corrected path that does
 not reach its target stays dangling (the tel1 prompt indicates EEcircuit flags such wires, too).
 
-info: llm_calls/llm_cached/llm_failed/llm_in/llm_out/llm_latency (+'usage' {'in','out'}), cost_usd (client
-path), calls_by_step, budget_hit (None | 'max_llm_calls' | 'max_seconds'), place_iters,
+info: llm_calls/llm_cached/llm_failed/llm_in/llm_out/llm_latency (+'usage' {'in','out'}), place_iters,
 place_modifications, place_check_passed, wire_iters, wire_corrections_applied, wire_check_passed,
 check_passed (= both of their own checks passed before the caps), device_overlaps_initial, json_fallbacks,
 json_failures, errors, render_errors, unsupported_devices, extended_devices, helper_supply, extra_rails,
@@ -122,12 +110,8 @@ from __future__ import annotations
 
 import ast
 import copy
-import hashlib
 import json
 import re
-import shutil
-import tempfile
-import time
 from collections import defaultdict
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -1238,30 +1222,11 @@ class _Budget(Exception):
     pass
 
 
-CLIENT_SYSTEM = "You are a helpful assistant."    # client path: the original sends no system text (see README)
-
-
-def _default_call(client, req, kind):
-    """One request through an n2s.model client; a provider exception becomes a failed response (never raised)."""
-    try:
-        return client.complete(req)
-    except Exception as e:  # noqa: BLE001
-        from ..model.base import ModelResponse  # noqa: PLC0415
-        return ModelResponse("", getattr(client, "provider", "?"), getattr(client, "model", ""),
-                             error=f"{type(e).__name__}: {str(e)[:300]}")
-
-
 class _EE:
     def __init__(self, c, model, tag, extend_devices=True, place_prompt="new", max_llm_calls=400,
                  temperature_text=0.5, temperature_image=1.0, max_tokens_text=16000, max_tokens_image=8000,
-                 wire_chunk=5, port_offset=PORT_OFFSET, use_cache=True, render_fn=None, client=None, call=None,
-                 system=CLIENT_SYSTEM, max_seconds=None):
-        if client is not None and model in (None, "", "-"):
-            model = getattr(client, "model", "") or "client"
+                 wire_chunk=5, port_offset=PORT_OFFSET, use_cache=True, render_fn=None):
         self.model, self.tag = model, tag
-        self.client, self.call, self.system = client, call, system
-        self.max_seconds, self.t0 = max_seconds, time.perf_counter()
-        self.img_dir = None                       # client path: temp PNG files of the images (removed by run())
         self.ctx = normalize(c, extend_devices)
         self.netlist = self.ctx.netlist
         self.place_prompt = PROMPTS["place_new" if place_prompt == "new" else "place_original"]
@@ -1271,8 +1236,7 @@ class _EE:
         self.k = 0
         self.best = None
         self.info = {"method": "eeschematic", "model": model, "llm_calls": 0, "llm_cached": 0, "llm_failed": 0,
-                     "llm_in": 0, "llm_out": 0, "llm_latency": 0.0, "cost_usd": 0.0, "calls_by_step": {},
-                     "budget_hit": None, "place_iters": 0, "place_modifications": 0,
+                     "llm_in": 0, "llm_out": 0, "llm_latency": 0.0, "place_iters": 0, "place_modifications": 0,
                      "place_check_passed": False, "wire_iters": 0, "wire_corrections_applied": 0,
                      "wire_check_passed": False, "check_passed": False, "device_overlaps_initial": None,
                      "json_fallbacks": 0, "json_failures": 0, "errors": [], "render_errors": 0,
@@ -1286,13 +1250,7 @@ class _EE:
 
     def llm(self, prompt, images=None, what=""):
         if self.info["llm_calls"] >= self.max_calls:
-            self.info["budget_hit"] = self.info["budget_hit"] or "max_llm_calls"
             raise _Budget(f"max_llm_calls={self.max_calls} reached")
-        if self.max_seconds is not None and time.perf_counter() - self.t0 >= self.max_seconds:
-            self.info["budget_hit"] = self.info["budget_hit"] or "max_seconds"
-            raise _Budget(f"max_seconds={self.max_seconds:g} reached")
-        if self.client is not None:
-            return self._client_llm(prompt, images, what)
         if images is not None:
             content = [image_part(b) for b in images if b] + [{"type": "text", "text": prompt}]
             temp, mt = self.t_img, self.mt_img
@@ -1307,64 +1265,12 @@ class _EE:
         self.k += 1
         i = self.info
         i["llm_calls"] += 1
-        i["calls_by_step"][what] = i["calls_by_step"].get(what, 0) + 1
         i["llm_cached"] += bool(r.get("cached"))
         i["llm_in"] += r["usage"]["in"]
         i["llm_out"] += r["usage"]["out"]
         i["llm_latency"] += 0.0 if r.get("cached") else float(r.get("latency") or 0.0)
         text = r.get("text") or ""
         return text if images is not None else " " + text   # their text helper starts from " "
-
-    def _png(self, data) -> str:
-        """Image bytes -> a temp PNG file (one file per distinct content) for a ModelRequest."""
-        if self.img_dir is None:
-            self.img_dir = Path(tempfile.mkdtemp(prefix="n2s_ee_img_"))
-        p = self.img_dir / f"{hashlib.sha256(data).hexdigest()[:20]}.png"
-        if not p.exists():
-            p.write_bytes(data)
-        return str(p)
-
-    def _sample(self) -> int:
-        """Sample index of the current call: the call index within this circuit's run, keyed by the circuit (its tag),
-        so the circuit-independent requests (the example-image descriptions) are fresh calls for every circuit, as in
-        a run of the original pipeline, instead of one circuit's replies replayed for the next."""
-        import zlib  # noqa: PLC0415
-        return (zlib.crc32(str(self.tag).encode()) % 1_000_000) * 1000 + self.k + 1
-
-    def _client_llm(self, prompt, images, what):
-        """Client path (round 6b): the chat call as an n2s.model ModelRequest - the same single user message (text
-        and the images, as PNG files), the call index as the sample index (fresh samples within a run, replayed by a
-        rerun, like sample_id of the chat path), json_output off (their own parsers read the reply), tag
-        'ee_<step>:<tag>'. `call(req, kind)` (the loop's recorder) or the client itself runs it; a failed response
-        raises like a failed chat call."""
-        from ..model.base import Message, ModelRequest  # noqa: PLC0415
-        paths = [self._png(b) for b in images if b] if images is not None else []
-        temp, mt = (self.t_img, self.mt_img) if images is not None else (self.t_txt, self.mt_txt)
-        req = ModelRequest(system=self.system, messages=[Message("user", prompt, images=paths)], max_tokens=mt,
-                           temperature=temp, json_output=False, tag=f"ee_{what}:{self.tag}", sample=self._sample(),
-                           meta={"baseline": "eeschematic", "step": what, "call": self.k})
-        r = self.call(req, f"ee_{what}") if self.call is not None else _default_call(self.client, req, f"ee_{what}")
-        if not r.ok:
-            self.info["llm_failed"] += 1
-            raise RuntimeError(f"model call failed ({what}): {r.error}")
-        self.k += 1
-        i = self.info
-        u = r.usage or {}
-        i["llm_calls"] += 1
-        i["calls_by_step"][what] = i["calls_by_step"].get(what, 0) + 1
-        i["llm_cached"] += bool(r.cached)
-        i["llm_in"] += int(u.get("input_tokens", 0) or 0) + int(u.get("cache_read", 0) or 0) + \
-            int(u.get("cache_write", 0) or 0)
-        i["llm_out"] += int(u.get("output_tokens", 0) or 0)
-        i["llm_latency"] += 0.0 if r.cached else float(r.latency_s or 0.0)
-        i["cost_usd"] = round(i["cost_usd"] + float(r.cost_usd or 0.0), 6)    # as Session.finalize sums it
-        text = r.text or ""
-        return text if images is not None else " " + text   # their text helper starts from " "
-
-    def cleanup(self):
-        if self.img_dir is not None:
-            shutil.rmtree(self.img_dir, ignore_errors=True)
-            self.img_dir = None
 
     def parse(self, cleaned, raw, where):
         def ok(o):
@@ -1603,34 +1509,10 @@ def finish_from_placement(c: Circuit, schema: dict, optimised: bool = True, exte
     return to_schematic(final, ee.ctx), final
 
 
-def cannot_express(c: Circuit, extend_devices: bool = True) -> list:
-    """Devices of ``c`` this pipeline has no model for (round 6b; the arm records them as the baseline's failure
-    instead of drawing the circuit without them): kinds outside nFET/pFET/V source (+ the extension kinds when
-    ``extend_devices``), and BJTs whose substrate is a real pin (the extension's BJT has c/b/e only; a substrate on
-    node 0 is SPICE's default and is netlisted as written). Returns ['<name> (<reason>)', ...]."""
-    from .. import railspec  # noqa: PLC0415
-    iface = getattr(c, "interface", None)
-    out = []
-    for d in c.devices:
-        if d.kind in ("nmos", "pmos", "vsrc"):
-            continue
-        if d.kind not in EXT_KINDS:
-            out.append(f"{d.name} ({d.kind}: no EEschematic device model)")
-        elif not extend_devices:
-            out.append(f"{d.name} ({d.kind}: not modelled by the release; extension off)")
-        elif d.kind in ("npn", "pnp") and "s" in d.pins and not railspec.default_substrate(d, iface):
-            out.append(f"{d.name} ({d.kind}: substrate on net {d.pins['s']!r}; the 3-pin BJT has no substrate pin)")
-    return out
-
-
-def run(c: Circuit, model: str | None, max_place_iters: int = 10, max_wire_iters: int = 20, tag: str = "eesch",
-        **opts):
+def run(c: Circuit, model: str, max_place_iters: int = 10, max_wire_iters: int = 20, tag: str = "eesch", **opts):
     """EEschematic on circuit ``c`` with LLM ``model``. Returns (Schematic, info). Never raises.
     opts: extend_devices, place_prompt ('new'|'original'), max_llm_calls, temperature_text, temperature_image,
-    max_tokens_text, max_tokens_image, wire_chunk, port_offset, use_cache, render_fn; round 6b: client (an
-    n2s.model client: every call becomes a ModelRequest instead of llm.chat; model may then be None), call
-    ((req, kind) -> ModelResponse, e.g. the engineering loop's recorder), system (client path system text),
-    max_seconds (wall-clock guard like max_llm_calls)."""
+    max_tokens_text, max_tokens_image, wire_chunk, port_offset, use_cache, render_fn."""
     try:
         ee = _EE(c, model, tag, **opts)
     except Exception as e:  # noqa: BLE001
@@ -1640,8 +1522,6 @@ def run(c: Circuit, model: str | None, max_place_iters: int = 10, max_wire_iters
         ee.pipeline(max_place_iters, max_wire_iters)
     except Exception as e:  # noqa: BLE001
         ee.err("pipeline", e)
-    finally:
-        ee.cleanup()
     sch = Schematic(name=c.name)
     if ee.best is not None:
         final = ee.finish(ee.best) if ee.info["stage"] not in ("start", "place", "optimise") else ee.best

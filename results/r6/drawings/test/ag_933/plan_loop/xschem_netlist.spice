@@ -1,9 +1,0 @@
-** sch_path: /home/user/Netlist2Schematic/runs/r6_final/ag_933/plan_loop/work/ag_933.sch
-.subckt ag_933 VSS IOUT1 IREF1 IREF2
-*.PININFO VSS:B IOUT1:O IREF1:I IREF2:I
-M0 IREF1 IREF1 VSS VSS nmos4
-M1 IOUT1 IREF1 net1 VSS nmos4
-M2 net1 IREF2 VSS VSS nmos4
-M3 IREF2 IREF2 VSS VSS nmos4
-.ends
-.end

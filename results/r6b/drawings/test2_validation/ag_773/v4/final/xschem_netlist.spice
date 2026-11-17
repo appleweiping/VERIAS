@@ -1,9 +1,0 @@
-** sch_path: /home/user/Netlist2Schematic/runs/r6b_test2/ag_773/v4/work/ag_773.sch
-.subckt ag_773 VDD VSS VIN1 VOUT1 VCONT1 VCONT2
-*.PININFO VDD:B VSS:B VIN1:I VOUT1:O VCONT1:I VCONT2:I
-M0 VDD VCONT1 net1 VSS nmos4
-M2 VOUT1 VIN1 net1 VDD pmos4
-M1 VOUT1 VIN1 net2 VSS nmos4
-M3 VSS VCONT2 net2 VDD pmos4
-.ends
-.end

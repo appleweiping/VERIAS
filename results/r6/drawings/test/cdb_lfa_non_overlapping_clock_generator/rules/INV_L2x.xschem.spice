@@ -1,7 +1,0 @@
-** sch_path: /home/user/Netlist2Schematic/runs/r6_final/cdb_lfa_non_overlapping_clock_generator/rules/work/INV_L2x.sch
-.subckt INV_L2x GND VDD VIN VOUT
-*.PININFO GND:B VDD:B VIN:B VOUT:B
-M1 VOUT VIN VDD VDD pmos l=120.0n w=240.0n m=1 nf=1
-M0 VOUT VIN GND GND nmos l=120.0n w=120.0n m=1 nf=1
-.ends
-.end

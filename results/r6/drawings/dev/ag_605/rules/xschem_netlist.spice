@@ -1,9 +1,0 @@
-** sch_path: /home/user/Netlist2Schematic/runs/r6_dev_final/ag_605/rules/work/ag_605.sch
-.subckt ag_605 VSS IOUT1 IB1
-*.PININFO VSS:B IOUT1:B IB1:B
-Q0 IOUT1 IB1 net2 0 npn
-Q1 IB1 IB1 net1 0 npn
-R1 net2 VSS resistor
-R0 net1 VSS resistor
-.ends
-.end

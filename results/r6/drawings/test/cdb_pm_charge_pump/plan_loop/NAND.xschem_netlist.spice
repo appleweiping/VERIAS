@@ -1,9 +1,0 @@
-** sch_path: /home/user/Netlist2Schematic/runs/r6_final/cdb_pm_charge_pump/plan_loop/work/NAND.sch
-.subckt NAND GND VDD VIN1 VIN2 VOUT
-*.PININFO GND:B VDD:B VIN1:I VIN2:I VOUT:O
-M0 VOUT VIN1 VDD VDD pmos l=60n w=240.0n m=1 nf=1
-M1 VOUT VIN2 VDD VDD pmos l=60n w=240.0n m=1 nf=1
-M2 VOUT VIN1 net1 GND nmos l=60n w=240.0n m=1 nf=1
-M3 net1 VIN2 GND GND nmos l=60n w=240.0n m=1 nf=1
-.ends
-.end

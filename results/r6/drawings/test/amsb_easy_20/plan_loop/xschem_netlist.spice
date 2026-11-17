@@ -1,8 +1,0 @@
-** sch_path: /home/user/Netlist2Schematic/runs/r6_final/amsb_easy_20/plan_loop/work/amsb_easy_20.sch
-.subckt amsb_easy_20 VDD VSS VIN VOUT VB
-*.PININFO VDD:B VSS:B VIN:I VOUT:O VB:I
-M1 VDD VIN VOUT VSS nmos
-M2 VOUT VB VSS VSS nmos
-RL VOUT VSS resistor
-.ends
-.end

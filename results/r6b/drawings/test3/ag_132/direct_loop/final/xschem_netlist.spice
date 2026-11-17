@@ -1,9 +1,0 @@
-** sch_path: /home/user/Netlist2Schematic/runs/r6b_test3/ag_132/direct_loop/work/ag_132.sch
-.subckt ag_132 VDD VSS VIN1 VOUT1 IB1
-*.PININFO VDD:B VSS:B VIN1:B VOUT1:B IB1:B
-M0 VOUT1 VIN1 IB1 VDD pmos4
-M1 VOUT1 VIN1 VSS VSS nmos4
-R0 VIN1 VOUT1 resistor
-C0 IB1 VSS capacitor
-.ends
-.end

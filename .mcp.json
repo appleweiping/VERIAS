@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "n2s": {
-      "command": "bash",
-      "args": ["-c", "cd \"$(git rev-parse --show-toplevel)\" && source scripts/env_local.sh && exec python -m n2s.engineer mcp"]
-    }
-  }
-}

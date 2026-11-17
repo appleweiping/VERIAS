@@ -1,9 +1,0 @@
-** sch_path: /home/user/Netlist2Schematic/runs/r6b_test3/ag_440/v4/work/NAND.sch
-.subckt NAND A B Q VDD VSS
-*.PININFO A:I B:I Q:O VDD:B VSS:B
-M0 Q A VDD VDD pmos4
-M1 Q B VDD VDD pmos4
-M2 Q A net1 VSS nmos4
-M3 net1 B VSS VSS nmos4
-.ends
-.end
