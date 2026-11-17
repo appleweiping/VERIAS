@@ -423,3 +423,200 @@ def test_suggest_scale_and_scaled_transfer():
     assert res.ok and res.audit["overlaps"] == [] and res.audit["order_inversions"] == []
     assert net_components(res.drawing) == net_components(small)
     assert res.audit["offgrid_pins"] == []
+
+
+# ---------------------------------------------------------------- 6. review fixes: diagonal shorts, unwired pins, Ts
+def _diag_short_drawing():
+    """A net-B wire end and a net-C pin on the interior of a net-A diagonal (xschem joins both to net A)."""
+    dr = Drawing("diag", unit=10.0)
+    dr.devices["R1"] = DDevice("R1", "res", pins={"p": DPin("p", 0, -60, "top"), "n": DPin("n", 0, 0, "A")})
+    dr.devices["R2"] = DDevice("R2", "res", pins={"p": DPin("p", 50, 200, "B"), "n": DPin("n", 50, 260, "bot")})
+    dr.devices["R3"] = DDevice("R3", "res", pins={"p": DPin("p", 30, 30, "C"), "n": DPin("n", 30, 90, "c2")})
+    dr.devices["R4"] = DDevice("R4", "res", pins={"p": DPin("p", 100, 100, "A"), "n": DPin("n", 100, 160, "e")})
+    dr.wires = [DWire("A", [(0, 0), (100, 100)]), DWire("B", [(50, 50), (50, 200)])]
+    return dr
+
+
+def test_point_on_foreign_diagonal_is_audited_and_kinked():
+    from n2s.exact_geometry import _on_open_segment, apply_doglegs
+    dr = _diag_short_drawing()
+    found = {(v["kind"], v["a"]) for v in geometry_audit(dr)}
+    assert ("foreign_pin", "R3.p") in found and ("short", "w1.0") in found
+    before = net_components(dr)
+    log = apply_doglegs(dr, clearance=10)
+    assert [(e["rule"], e["resolved"]) for e in log] == [("diagonal-kink", True)]
+    assert log[0]["foreign_pins"] == ["R3.p"] and log[0]["foreign_points"] == ["w1.0"]
+    w = dr.wires[0]
+    assert w.pts[0] == (0, 0) and w.pts[-1] == (100, 100) and len(w.pts) == 3
+    for a, b in zip(w.pts, w.pts[1:]):          # both halves keep the diagonal's DX/DY signs
+        assert b[0] > a[0] and b[1] > a[1]
+        assert not _on_open_segment((30, 30), a, b) and not _on_open_segment((50, 50), a, b)
+    assert geometry_audit(dr) == []
+    assert net_components(dr) == before
+    assert apply_doglegs(_diag_short_drawing(), clearance=10) == log      # deterministic
+
+
+def _diag_transfer_ref(inside: bool):
+    """Diagonal net-a wire A.n (0,0) -> B.p (100,100). A net-c stub end moves onto it after the transfer: with
+    `inside` it starts strictly inside the diagonal's box (only the output kink can clear it), else on the box edge
+    (the shift repair keeps it at or beyond the edge)."""
+    ref = Drawing("diagx", unit=10.0)
+    ref.devices["A"] = ref_two("A", "res", [(0, -60), (0, 0)], {"p": "t", "n": "a"})
+    ref.devices["B"] = ref_two("B", "res", [(100, 100), (100, 160)], {"p": "a", "n": "u"})
+    target = {"A": {"p": (0, 0), "n": (0, 60)}, "B": {"p": (0, 0), "n": (0, 60)}}
+    if inside:
+        ref.devices["C"] = ref_two("C", "res", [(60, -100), (60, -40)], {"n": "d", "p": "c"}, roles=("n", "p"))
+        ref.wires = [DWire("a", [(0, 0), (100, 100)]), DWire("c", [(60, -40), (60, 50)])]
+        ref.labels = [DLabel("c", 60, 50, "net", "c")]
+        target["C"] = {"n": (0, 0), "p": (0, 70)}          # longer: C.p, and the stub end with it, move down 10
+    else:
+        ref.devices["C"] = ref_two("C", "res", [(140, 50), (200, 50)], {"p": "c", "n": "e"})
+        ref.wires = [DWire("a", [(0, 0), (100, 100)]), DWire("c", [(140, 50), (100, 50)])]
+        target["C"] = {"p": (0, 0), "n": (160, 0)}         # longer: C.p, and the stub end with it, move left 50
+    orient = {n: (0, False) for n in ref.devices}
+    return ref, target, orient
+
+
+def _points_on_foreign_wires(dr):
+    from n2s.exact_geometry import _on_open_segment
+    pts = [(p.x, p.y, p.net) for d in dr.devices.values() for p in d.pins.values()]
+    pts += [(x, y, w.net) for w in dr.wires for x, y in w.pts] + [(l.x, l.y, l.net) for l in dr.labels]
+    return [(x, y, n) for x, y, n in pts for net, a, b in segments(dr) if n != net and _on_open_segment((x, y), a, b)]
+
+
+def test_transfer_point_landing_on_foreign_diagonal_without_repair_is_violation():
+    """The raw solve (no repair, no output stage) puts the stub end on the diagonal; the audit must see it."""
+    from n2s.exact_geometry import _Transfer
+    ref, target, orient = _diag_transfer_ref(inside=True)
+    tr = _Transfer(ref, target, orient, 1.0, 10.0, None, None, None, False, None, None, None, 1)
+    tr.setup()
+    tr.solve()
+    ev = tr.evaluate()
+    assert any(v["kind"] == "short" and not v.get("in_reference") for v in ev["violations"])
+    dr = Drawing("raw", devices={}, wires=[DWire(w.net, [tr.point(tr.groups[tr.item_group[("wire", i, k)]].expr)
+                                                         for k in range(len(w.pts))]) for i, w in enumerate(ref.wires)])
+    assert dr.wires[1].pts[-1] == (60.0, 60.0)
+    assert [v["kind"] for v in geometry_audit(dr)] == ["short"]
+
+
+def test_transfer_kinks_diagonal_over_foreign_point():
+    ref, target, orient = _diag_transfer_ref(inside=True)
+    res = transfer(ref, target, orient=orient)
+    assert res.ok, res.audit["violations"]
+    assert [(d["rule"], d["resolved"], d["net"]) for d in res.doglegs] == [("diagonal-kink", True, "a")]
+    w = res.drawing.wires[0]
+    assert len(w.pts) == 3 and all(b[0] > a[0] and b[1] > a[1] for a, b in zip(w.pts, w.pts[1:]))
+    assert _points_on_foreign_wires(res.drawing) == []
+    assert net_components(res.drawing) == net_components(ref)
+    # the label keeps its reference side of the diagonal (above it): the kink bends away from the stub's wire
+    lab = res.drawing.labels[0]
+    (x0, y0), (x1, y1) = [(a, b) for a, b in zip(w.pts, w.pts[1:]) if a[0] <= lab.x <= b[0]][0]
+    assert lab.y < y0 + (y1 - y0) * (lab.x - x0) / (x1 - x0)
+
+
+def test_transfer_repair_keeps_point_off_diagonal():
+    ref, target, orient = _diag_transfer_ref(inside=False)
+    raw = transfer(ref, target, orient=orient, repair=False)
+    assert raw.doglegs and raw.doglegs[0]["rule"] == "diagonal-kink"     # without repair only the kink helps
+    res = transfer(ref, target, orient=orient)
+    assert res.ok and res.doglegs == [], (res.audit["violations"], res.doglegs)
+    assert res.audit["repair"]["rounds"] >= 1
+    assert _points_on_foreign_wires(res.drawing) == []
+    end = res.drawing.wires[1].pts[-1]
+    bp = res.drawing.devices["B"].pins["p"]
+    assert end[0] >= bp.x                      # at or beyond the diagonal's right edge, as in the reference
+    assert net_components(res.drawing) == net_components(ref)
+
+
+def _implicit_ref():
+    """A VCCS drawn with its output pins only (the reader hid cp/cn: nets in meta['implicit_pins']); R1 joins in and
+    0 by wire, ground marker on 0."""
+    ref = Drawing("vccs", unit=10.0, meta={"implicit_pins": {"G1": {"cp": "in", "cn": "0"}}})
+    ref.devices["G1"] = ref_two("G1", "vccs", [(200, 100), (200, 160)], {"p": "out", "n": "0"})
+    ref.devices["R1"] = ref_two("R1", "res", [(100, 100), (100, 160)], {"p": "in", "n": "0"})
+    ref.devices["R2"] = ref_two("R2", "res", [(300, 100), (300, 160)], {"p": "out", "n": "0"})
+    ref.devices["R3"] = ref_two("R3", "res", [(100, 0), (100, 60)], {"p": "vdd", "n": "in"})
+    ref.wires = [DWire("out", [(200, 100), (300, 100)]), DWire("0", [(100, 160), (300, 160)]),
+                 DWire("0", [(200, 160), (200, 180)]), DWire("in", [(100, 60), (100, 100)])]
+    ref.junctions = [(200, 160, "0")]
+    ref.labels = [DLabel("0", 200, 180, "ground", "0"), DLabel("vdd", 100, 0, "power", "vdd")]
+    return ref
+
+
+def test_implicit_pins_get_labels_else_unwired_violation():
+    ref = _implicit_ref()
+    pins, boxes, names = round2_targets(ref)
+    assert set(pins["G1"]) == {"p", "n", "cp", "cn"}
+    bare = transfer(ref, pins, target_boxes=boxes, symbols=names, implicit_labels=False)
+    unwired = sorted(v["id"] for v in bare.audit["violations"] if v["kind"] == "unwired_pin")
+    assert unwired == ["G1.cn", "G1.cp"] and not bare.ok
+    res = transfer(ref, pins, target_boxes=boxes, symbols=names)
+    assert res.ok, res.audit["violations"]
+    dr = res.drawing
+    added = {(a["pin"], a["net"], a["kind"], a["reason"]) for a in res.audit["added_labels"]}
+    assert ("G1.cp", "in", "net", "implicit-pin") in added
+    assert ("G1.cn", "0", "ground", "implicit-pin") in added          # follows the reference's marker kind
+    assert any(a[1] == "in" and a[3] == "join-implicit-pin" for a in added)   # the wired 'in' piece is named too
+    assert dr.meta["added_labels"] == res.audit["added_labels"]
+    for a in res.audit["added_labels"]:
+        lab = dr.labels[a["label"]]
+        assert (lab.net, lab.kind, (lab.x, lab.y)) == (a["net"], a["kind"], a["at"])
+    cp = dr.devices["G1"].pins["cp"]
+    assert any((l.x, l.y, l.net) == (cp.x, cp.y, "in") for l in dr.labels)
+    assert len(dr.labels) == len(ref.labels) + len(res.audit["added_labels"])
+    assert geometry_audit(dr, ref) == []
+    # no-ref audit of the bare output flags the isolated pins too
+    assert {v["id"] for v in geometry_audit(bare.drawing) if v["kind"] == "unwired_pin"} == {"G1.cn", "G1.cp"}
+
+
+def test_move_end_dogleg_never_detaches_same_net_tee():
+    """The free corner of wire 'a' may not be moved (shortening its neighbour) when a same-net T sits on the part
+    the move removes; a jog is used instead and the net stays one piece."""
+    from n2s.exact_geometry import _on_open_segment, apply_doglegs
+    dr = Drawing("mv", unit=10.0)
+    dr.devices["R2"] = DDevice("R2", "res", pins={"p": DPin("p", 100, 200, "a"), "n": DPin("n", 100, 260, "b")})
+    dr.devices["R0"] = DDevice("R0", "res", pins={"p": DPin("p", 200, 100, "a"), "n": DPin("n", 200, 40, "q")})
+    dr.devices["X"] = DDevice("X", "res", pins={"p": DPin("p", 40, 150, "c"), "n": DPin("n", 100, 150, "d")})
+    dr.devices["W"] = DDevice("W", "res", pins={"p": DPin("p", 110, 150, "e"), "n": DPin("n", 110, 170, "e2")})
+    dr.devices["V"] = DDevice("V", "res", pins={"p": DPin("p", 90, 150, "f"), "n": DPin("n", 90, 170, "f2")})
+    dr.devices["Z"] = DDevice("Z", "res", pins={"p": DPin("p", 110, 50, "a"), "n": DPin("n", 110, -10, "z")})
+    dr.wires = [DWire("a", [(200, 100), (100, 100), (100, 200)]), DWire("a", [(110, 50), (110, 100)])]
+    before = net_components(dr)
+    log = apply_doglegs(dr, clearance=10)
+    assert len(log) == 1 and log[0]["resolved"] and log[0]["rule"] != "move-end"
+    assert net_components(dr) == before and before["a"] == 1
+    assert any(_on_open_segment((110, 100), a, b) for _, a, b in segments(dr) if _ == "a")
+    assert not any(_on_open_segment((100, 150), a, b) for _, a, b in segments(dr) if _ == "a")
+    assert geometry_audit(dr) == []
+    # without the T the free corner is moved (VB move-end) and the neighbour simply gets shorter
+    dr2 = Drawing("mv2", unit=10.0, devices={k: v for k, v in dr.devices.items() if k != "Z"},
+                  wires=[DWire("a", [(200, 100), (100, 100), (100, 200)])])
+    log2 = apply_doglegs(dr2, clearance=10)
+    assert [e["rule"] for e in log2] == ["move-end"] and log2[0]["resolved"]
+    assert net_components(dr2)["a"] == 1
+
+
+def _diag_tee_drawing():
+    dr = _diag_short_drawing()
+    dr.wires = [DWire("A", [(0, 0), (100, 100)]), DWire("A", [(70, 70), (70, 150)])]       # a same-net T on it
+    dr.devices["R5"] = DDevice("R5", "res", pins={"p": DPin("p", 70, 150, "A"), "n": DPin("n", 70, 210, "g")})
+    del dr.devices["R2"]
+    return dr
+
+
+def test_diagonal_kink_never_detaches_same_net_tee(monkeypatch):
+    import n2s.exact_geometry as eg
+    dr = _diag_tee_drawing()
+    log = eg.apply_doglegs(dr, clearance=10)
+    assert [(e["rule"], e["resolved"]) for e in log] == [("diagonal-kink", False)]
+    assert dr.wires[0].pts == [(0, 0), (100, 100)]                  # unchanged: the T stays attached
+    assert [v["kind"] for v in geometry_audit(dr)] == ["foreign_pin"]  # and the short is still reported
+    # safety net: hide the T from the kink's own check; the split is detected and the wire restored
+    real = eg._on_open_segment
+    monkeypatch.setattr(eg, "_on_open_segment", lambda p, a, b, eps=1e-6: False if tuple(p) == (70, 70)
+                        else real(p, a, b, eps))
+    dr2 = _diag_tee_drawing()
+    log2 = eg.apply_doglegs(dr2, clearance=10)
+    assert [(e["rule"], e["resolved"], e.get("reverted")) for e in log2] == [("diagonal-kink", False, "split")]
+    assert dr2.wires[0].pts == [(0, 0), (100, 100)]
+    assert net_components(dr2)["A"] == 1
