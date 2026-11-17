@@ -13,12 +13,15 @@ flipV -> (x, y + h) rot 2 flip 1. Markers have their single pin at (0, 0) = the 
 | n2s_pmos4.sym | pmos | pmos4 | pmos | d 40 60, g 0 30, s 40 0, b 40 30 | `@name @pinlist @model` |
 | n2s_npn.sym | npn | npn | npn | c 40 0, b 0 30, e 40 60 | `@name @pinlist @model` |
 | n2s_pnp.sym | pnp | pnp | pnp | c 40 60, b 0 30, e 40 0 | `@name @pinlist @model` |
+| n2s_njfet.sym | njfet | njfet | njfet | d 40 0, g 0 30, s 40 60 | `@name @pinlist @model` |
+| n2s_pjfet.sym | pjfet | pjfet | pjfet | d 40 0, g 0 30, s 40 60 | `@name @pinlist @model` |
 | n2s_vsrc.sym | vsrc | vsrc | vsource | p 20 0, n 20 60 | `@name @pinlist @value` |
 | n2s_isrc.sym | isrc | isrc | isource | p 20 0, n 20 60 | `@name @pinlist @value` |
 | n2s_vcvs.sym | vcvs | vcvs | vcvs | p 20 0, n 20 60, cp 0 20, cn 0 40 | `@name @pinlist @value` |
 | n2s_vccs.sym | vccs | vccs | vccs | p 20 0, n 20 60, cp 0 20, cn 0 40 | `@name @pinlist @value` |
 | n2s_cccs.sym | cccs | cccs | cccs | p 20 0, n 20 60 | `@name @pinlist @vnam @value` |
 | n2s_ccvs.sym | ccvs | ccvs | ccvs | p 20 0, n 20 60 | `@name @pinlist @vnam @value` |
+| n2s_switch.sym | switch | switch | switch | p 0 20, n 60 20, cp 30 0, cn 30 40 | `@name @pinlist @model` |
 | n2s_res_v.sym | res | res_v | resistor | p 10 0, n 10 60 | `@name @pinlist @value` |
 | n2s_res_h.sym | res | res_h | resistor | p 0 10, n 60 10 | `@name @pinlist @value` |
 | n2s_cap_v.sym | cap | cap_v | capacitor | p 10 0, n 10 60 | `@name @pinlist @value` |
@@ -27,7 +30,6 @@ flipV -> (x, y + h) rot 2 flip 1. Markers have their single pin at (0, 0) = the 
 | n2s_ind_h.sym | ind | ind_h | inductor | p 0 10, n 60 10 | `@name @pinlist @value` |
 | n2s_diode_v.sym | diode | diode_v | diode | a 10 0, k 10 60 | `@name @pinlist @model` |
 | n2s_diode_h.sym | diode | diode_h | diode | a 0 10, k 60 10 | `@name @pinlist @model` |
-| n2s_switch.sym | switch | - | switch | p 20 0, n 20 60, cp 0 20, cn 0 40 | `@name @pinlist @model` |
 | n2s_sub<n>.sym (n = 1..24) | subckt | sub_<model>_<n> | primitive | subckt_symbol(n): p0.. left, then right | `@name @pinlist @model` |
 | n2s_gnd.sym | ground marker | - | label | p 0 0 | - |
 | n2s_vdd.sym | power marker | - | label | p 0 0 | - |
@@ -35,6 +37,11 @@ flipV -> (x, y + h) rot 2 flip 1. Markers have their single pin at (0, 0) = the 
 | n2s_ipin.sym | port marker (in) | - | ipin | p 0 0 | - |
 | n2s_opin.sym | port marker (out) | - | opin | p 0 0 | - |
 | n2s_iopin.sym | port marker (inout) | - | iopin | p 0 0 | - |
+
+Named-pin blocks (engine `blk_*` boxes, whose size depends on pins and label) get a generated
+`n2s_blk_<model>_<n>_<hash>.sym` next to the written .sch, derived from the instance's own pin geometry
+(xschem.block_house): pins named by role and listed in the definition's port order. Black boxes with
+more than 24 pins are generated next to the .sch as n2s_sub<n>.sym.
 
 3-terminal MOS netlist their bulk from the instance attribute `body`. Parameters are instance
 attributes netlisted through an instance `format` (`w=@w`); a MOS drain/source swap is an explicit

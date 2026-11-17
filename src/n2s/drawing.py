@@ -322,9 +322,11 @@ def from_schematic(sch, circuit=None) -> Drawing:
                 pins[dev_role] = DPin(dev_role, float(x), float(y), net)
             x0, y0, x1, y1 = inst.bbox()
             kind = cdev.kind if cdev is not None else inst.sym.name
+            # engine flips -> IR orientation: flipV is a 180-degree turn of the horizontally mirrored symbol
+            rot, mirror = (180, not bool(inst.flipH)) if inst.flipV else (0, bool(inst.flipH))
             dr.devices[name] = DDevice(
-                name=name, kind=kind, x=float(inst.x), y=float(inst.y), rot=0,
-                mirror=bool(inst.flipH), pins=pins, bbox=(float(x0), float(y0), float(x1), float(y1)),
+                name=name, kind=kind, x=float(inst.x), y=float(inst.y), rot=rot,
+                mirror=mirror, pins=pins, bbox=(float(x0), float(y0), float(x1), float(y1)),
                 model=getattr(cdev, "model", "") or "", params=dict(getattr(cdev, "params", {}) or {}),
                 symbol=inst.sym.name,
             )

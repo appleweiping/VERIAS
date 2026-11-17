@@ -59,8 +59,6 @@ def test_house_pin_offsets_equal_engine_symbols():
         sd = X.parse_sym((X.HOUSE_DIR / f).read_text(), f)
         if h.kind == "subckt":
             ref = subckt_symbol("X", len(h.pins)).pins
-        elif h.kind == "switch":
-            ref = {r: LIB["vccs"].pins[r] for r in ("p", "n", "cp", "cn")}
         else:
             ref = LIB[h.engine].pins
         assert {r: (x, y) for r, x, y in h.pins} == {r: tuple(map(float, v)) for r, v in ref.items()}, f
@@ -297,10 +295,10 @@ def test_every_house_kind_netlists(tmp_path):
             assert toks[4] == f"bulk{name[1:]}"
         if kind in ("cccs", "ccvs"):
             assert toks[3:5] == ["V9", "3"]
-    c = X.parse_xschem_netlist(net)                                 # netlist.parse_netlist has no S element
+    c = X.parse_xschem_netlist(net)
     ours = X.drawing_circuit(X.read_xschem(p))
-    ours.devices = [d for d in ours.devices if d.kind != "switch"]
-    assert {d.name for d in ours.devices} == {d.name for d in c.devices}
+    assert {d.name for d in ours.devices} == {d.name for d in c.devices} == set(expect)
+    assert {d.kind for d in c.devices} >= {"switch", "njfet", "pjfet", "cccs", "ccvs"}
     assert equivalent(ours, c, "strict")
     assert X.roundtrip_xschem(p)["identical"]
 
@@ -332,8 +330,173 @@ def test_large_black_box_symbol_written_next_to_sch(tmp_path):
     assert d2.model == "bigcell" and {r: q.net for r, q in d2.pins.items()} == {f"p{i}": f"n{i}" for i in range(n)}
 
 
+def _sch(lines):
+    return "\n".join([X.XSCHEM_HEADER, "G {}", "K {}", "V {}", "S {}", "E {}", *lines]) + "\n"
+
+
+def _stock_grid(syms, extra=None):
+    """Every stock/house symbol in all 8 orientations, each pin on its own uniquely named label."""
+    lines, k = [], 0
+    for s, letter in syms.items():
+        sd = X.load_sym(s, X.library_dirs())
+        for rot in range(4):
+            for flip in (0, 1):
+                k += 1
+                ox, oy = 200 * k, 100
+                lines.append(f"C {{{s}}} {ox} {oy} {rot} {flip} {{name={letter}{k}{(extra or {}).get(s, '')}}}")
+                for pn, (px, py) in sd.pins.items():
+                    dx, dy = X.xs_xf((px, py), rot, flip)
+                    lines.append(f"C {{lab_pin.sym}} {ox + dx} {oy + dy} 0 0 {{name=l{k}{pn} lab=n{k}_{pn}}}")
+    return _sch(lines)
+
+
+@needs_xschem
+def test_read_write_keeps_each_devices_orientation(tmp_path):
+    """read_xschem -> write_xschem is idempotent: an upside-down MOS (rot 2) keeps its rotation instead of becoming an
+    unrotated symbol with a drain/source swap, so the source arrow stays on the source."""
+    p = tmp_path / "o.sch"
+    p.write_text(_stock_grid({"n2s_nmos3.sym": "M", "n2s_pmos4.sym": "M", "n2s_npn.sym": "Q", "n2s_vsrc.sym": "V",
+                              "n2s_diode_v.sym": "D", "n2s_res_h.sym": "R"}, {"n2s_nmos3.sym": " body=0"}))
+    src = X.read_sch(p)
+    want = {i.props["name"]: (i.sym, i.rot, i.flip) for i in src.insts if not i.props["name"].startswith("l")}
+    _w, recs = X.drawing_to_records(X.read_xschem(p))
+    got = {r.props["name"]: (r.sym, r.rot, r.flip) for r in recs if r.sym in X.HOUSE}
+    assert got == want
+    assert not any("format" in r.props for r in recs if r.sym in X.HOUSE)
+    q = X.write_xschem(X.read_xschem(p), tmp_path / "o2.sch")
+    assert equivalent(X.xschem_circuit(p), X.xschem_circuit(q), "strict")
+
+
+@needs_xschem
+def test_stock_to_house_transfer_keeps_pose_and_prefers_native_symbols(tmp_path):
+    p = tmp_path / "stock.sch"
+    p.write_text(_stock_grid({"nmos4.sym": "M", "pmos4.sym": "M", "res.sym": "R", "capa.sym": "C", "diode.sym": "D"},
+                             {"diode.sym": " model=dd"}))
+    dr = X.read_xschem(p)
+    q = X.write_xschem(dr, tmp_path / "house.sch")
+    assert equivalent(X.xschem_circuit(p), X.xschem_circuit(q), "strict")
+    src = {i.props["name"]: (i.rot, i.flip) for i in X.read_sch(p).insts if i.sym in ("nmos4.sym", "pmos4.sym")}
+    out = X.read_sch(q)
+    for i in out.insts:
+        nm = i.props.get("name", "")
+        if nm in src:                                 # MOS: same pose, no d/s swap
+            assert (i.rot, i.flip) == src[nm] and "@@" not in i.props.get("format", ""), (nm, i.rot, i.flip, i.props)
+        elif i.sym in X.HOUSE and X.house_symbol(i.sym).kind in ("res", "cap", "diode"):
+            assert i.rot in (0, 2), (nm, i.sym, i.rot)   # never a *_v / *_h symbol turned by 90 degrees
+    horiz = [i for i in out.insts if i.sym.endswith("_h.sym")]
+    assert len(horiz) == 12 and all(i.rot == 0 for i in horiz)    # horizontal: the native *_h symbol, unrotated
+
+
+def test_horizontal_passive_without_engine_symbol_uses_native_h_symbol():
+    for sym in ("res_h", "res", "", "res.sym"):
+        d = _mk("R2", "res", {"p": (0, 0, "a"), "n": (60, 0, "b")}, symbol=sym)
+        pl = X.solve_placement(d)
+        assert (pl.sym, pl.rot, pl.flip) == ("n2s_res_h.sym", 0, 0), sym
+    d = _mk("R3", "res", {"p": (0, 0, "a"), "n": (60, 0, "b")}, symbol="n2s_res_v.sym")
+    assert X.solve_placement(d).sym == "n2s_res_v.sym"              # an explicit house symbol is kept
+
+
+@needs_xschem
+def test_stock_current_controlled_sources(tmp_path):
+    """xschem's cccs.sym / ccvs.sym declare type=vcvs; they must read as cccs / ccvs with their control source."""
+    p = tmp_path / "cc.sch"
+    p.write_text(_sch([
+        "C {vsource.sym} 0 0 0 0 {name=Vc value=\"DC 3\"}", "C {lab_pin.sym} 0 -30 0 0 {name=l1 lab=a}",
+        "C {lab_pin.sym} 0 30 0 0 {name=l2 lab=b}", "C {cccs.sym} 200 0 0 0 {name=F1 vnam=Vc value=2}",
+        "C {lab_pin.sym} 200 -30 0 0 {name=l3 lab=c}", "C {lab_pin.sym} 200 30 0 0 {name=l4 lab=0}",
+        "C {ccvs.sym} 400 0 0 0 {name=H1 vnam=Vc value=3}", "C {lab_pin.sym} 400 -30 0 0 {name=l5 lab=d}",
+        "C {lab_pin.sym} 400 30 0 0 {name=l6 lab=0}", "C {vcvs.sym} 600 0 0 0 {name=E1 value=5}",
+        "C {lab_pin.sym} 600 -30 0 0 {name=l7 lab=c}", "C {lab_pin.sym} 600 30 0 0 {name=l8 lab=0}",
+        "C {lab_pin.sym} 560 -20 0 0 {name=l9 lab=a}", "C {lab_pin.sym} 560 20 0 0 {name=l10 lab=b}"]))
+    dr = X.read_xschem(p)
+    f, h, e = dr.devices["F1"], dr.devices["H1"], dr.devices["E1"]
+    assert (f.kind, set(f.pins), f.params) == ("cccs", {"p", "n"}, {"value": "2", "ctrl": "Vc"})
+    assert (h.kind, set(h.pins), h.params) == ("ccvs", {"p", "n"}, {"value": "3", "ctrl": "Vc"})
+    assert e.kind == "vcvs" and set(e.pins) == {"p", "n", "cp", "cn"}
+    assert equivalent(X.drawing_circuit(dr), X.xschem_circuit(p), "strict")
+
+
+def _write_hier(tmp_path):
+    (tmp_path / "child.sym").write_text(
+        "v {xschem version=3.4.4 file_version=1.2\n}\nG {}\nK {type=subcircuit\nformat=\"@name @pinlist @symname\"\n"
+        "template=\"name=x1\"\n}\nV {}\nS {}\nE {}\nL 4 -20 -20 20 -20 {}\nL 4 -20 20 20 20 {}\n"
+        "B 5 -22.5 -2.5 -17.5 2.5 {name=A dir=in}\nB 5 17.5 -2.5 22.5 2.5 {name=B dir=out}\n")
+    (tmp_path / "child.sch").write_text(_sch([
+        "C {res.sym} 0 0 0 0 {name=R1 value=1k}", "C {ipin.sym} 0 -30 0 0 {name=p1 lab=A}",
+        "C {opin.sym} 0 30 0 0 {name=p2 lab=B}"]))
+    top = tmp_path / "top.sch"
+    top.write_text(_sch([
+        "C {child.sym} 0 0 0 0 {name=x1}", "C {child.sym} 200 0 0 0 {name=x2}",
+        "C {lab_pin.sym} -20 0 0 0 {name=l1 lab=in}", "C {lab_pin.sym} 20 0 0 0 {name=l2 lab=mid}",
+        "C {lab_pin.sym} 180 0 0 0 {name=l3 lab=mid}", "C {lab_pin.sym} 220 0 0 0 {name=l4 lab=out}",
+        "C {res.sym} 400 0 0 0 {name=R9 value=5k}", "C {lab_pin.sym} 400 -30 0 0 {name=l5 lab=out}",
+        "C {lab_pin.sym} 400 30 0 0 {name=l6 lab=0}"]))
+    return top
+
+
+@needs_xschem
+def test_hierarchical_netlist_keeps_top_and_definitions_apart(tmp_path):
+    top = _write_hier(tmp_path)
+    for lvs in (False, True):
+        c = X.parse_xschem_netlist(X.netlist_xschem(top, lvs=lvs), "top")
+        assert c.ports == [] and sorted(d.name for d in c.devices) == ["R9", "x1", "x2"], lvs
+        assert list(c.subckts) == ["child"] and [d.name for d in c.subckts["child"].devices] == ["R1"]
+        assert c.subckts["child"].ports == ["A", "B"]
+    dr = X.read_xschem(top)
+    assert {r: q.net for r, q in dr.devices["x1"].pins.items()} == {"a": "in", "b": "mid"}   # named like the ports
+    assert equivalent(X.drawing_circuit(dr), X.xschem_circuit(top), "strict")
+    # a child definition after a top cell with ports must not replace the top's ports
+    net = ("**.subckt top in out\n*.ipin in\n*.opin out\nx1 in out child\n**.ends\n"
+           ".subckt child A B\n*.ipin A\n*.opin B\nR1 A B 1k\n.ends\n.end\n")
+    c = X.parse_xschem_netlist(net, "top")
+    assert c.ports == ["in", "out"] and [d.name for d in c.devices] == ["x1"] and c.devices[0].pins == {"a": "in",
+                                                                                                    "b": "out"}
+
+
+@needs_xschem
+def test_engine_named_pin_block(tmp_path):
+    """An engine named-pin block (subckt_symbol with interface names) converts with no geometric change; its terminals
+    netlist in the definition's port order, not the drawing's side order."""
+    ports = ["out", "inp", "vss", "inn", "vdd"]
+    deck = (".subckt amp " + " ".join(ports) + "\nM1 out inn vss vss nmos\nM2 out inp vdd vdd pmos\n.ends\n"
+            "X1 o i 0 o vdd amp\nR1 o 0 1k\n")
+    c = parse_netlist(deck, "blk")
+    x1 = next(d for d in c.devices if d.name == "X1")
+    sym = subckt_symbol("amp", 5, list(x1.pins))                    # as realize.choose_symbol
+    assert list(sym.pins) != list(x1.pins)                          # side order differs from the port order
+    dr = Drawing("blk")
+    pins = {r: (100 + sym.pins[r][0], 100 + sym.pins[r][1], x1.pins[r]) for r in sym.pins}
+    dr.devices["X1"] = _mk("X1", "subckt", pins, "amp", symbol=sym.name)
+    dr.devices["R1"] = _mk("R1", "res", {"p": (300, 100, "o"), "n": (300, 160, "0")}, "", {"value": "1k"},
+                           symbol="res_v")
+    dr.labels = [DLabel(n, x, y, "net") for x, y, n in pins.values()] + \
+        [DLabel("o", 300, 100, "net"), DLabel("0", 300, 160, "net")]
+    p = X.write_xschem(dr, tmp_path / "blk.sch", circuit=c)
+    gen = sorted(f.name for f in tmp_path.glob("n2s_blk_*.sym"))
+    assert len(gen) == 1 and gen[0].startswith("n2s_blk_amp_5_")
+    net = X.netlist_xschem(p)
+    assert re.search(r"^X1 o i 0 o vdd amp$", net, re.M), net
+    ext = X.parse_xschem_netlist(net, "blk", {m: s.ports for m, s in c.subckts.items()})
+    assert equivalent(c, ext, "strict")
+    d2 = X.read_xschem(p).devices["X1"]
+    assert {r: (q.x, q.y, q.net) for r, q in d2.pins.items()} == {r: (x, y, n) for r, (x, y, n) in pins.items()}
+    assert d2.kind == "subckt" and d2.model == "amp"
+    assert X.roundtrip_xschem(p)["identical"]
+    # an engine drawing of the same deck converts too (pins exactly on the generated symbol)
+    from n2s.pipeline import generate
+    sch, _st, _pl = generate(c, time_limit=5.0, seed=0)
+    eng = from_schematic(sch, c)
+    _w, recs = X.drawing_to_records(eng, c)
+    (r,) = [r for r in recs if r.props.get("name") == "X1"]
+    h = X.house_symbol(r.sym)
+    assert [q[0] for q in h.pins] == [rr.lower() for rr in ports]
+    for role, q in eng.devices["X1"].pins.items():
+        tx, ty = X.xs_xf(h.pin_xy()[role], r.rot, r.flip)
+        assert (r.x + tx, r.y + ty) == (q.x, q.y)
+
+
 # ============================================================================================ LTspice
-BENCH3 = ("lt_PNP_transistor_biasing", "lt_Full_bridge_rectifier", "lt_A_class_amplifier_bjt")
+BENCH3 =("lt_PNP_transistor_biasing", "lt_Full_bridge_rectifier", "lt_A_class_amplifier_bjt")
 
 
 def _bench_path(cid):

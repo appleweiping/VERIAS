@@ -405,9 +405,16 @@ def flatten_circuit(c: Circuit, sep: str = ".") -> Circuit:
     out = Circuit(name=c.name, devices=[], ports=list(c.ports))
 
     def expand(dev: Device, prefix: str, netmap: dict, depth: int):
-        if dev.kind == "subckt" and dev.model in c.subckts and depth < 16:
-            sub = c.subckts[dev.model]
-            outer = list(dev.pins.values())
+        model = dev.model if dev.model in c.subckts else next(
+            (k for k in c.subckts if k.lower() == (dev.model or "").lower()), dev.model)
+        if dev.kind == "subckt" and model in c.subckts and depth < 16:
+            sub = c.subckts[model]
+            keys = [k.lower() for k in dev.pins]
+            if set(keys) == {p_.lower() for p_ in sub.ports} and len(keys) == len(sub.ports):
+                by_name = {k.lower(): v for k, v in dev.pins.items()}   # pins named after the ports: bind by name
+                outer = [by_name[p_.lower()] for p_ in sub.ports]
+            else:
+                outer = list(dev.pins.values())                            # positional (p0.. or unknown names)
             local = {p: netmap.get(o, o) for p, o in zip(sub.ports, outer)}
             for sd in sub.devices:
                 new_map = {}

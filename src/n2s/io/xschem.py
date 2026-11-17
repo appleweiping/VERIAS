@@ -15,16 +15,21 @@ netlist role (`netlist.PIN_ROLES`) and listed in netlist order, so `@pinlist` is
     nmos3 / pmos3         n2s_nmos3/pmos3.sym    nmos     LIB pins d g s (bulk = `body` attribute)    nmos / pmos
     nmos4 / pmos4         n2s_nmos4/pmos4.sym    nmos     LIB pins d g s b                            nmos / pmos
     npn / pnp             n2s_npn/pnp.sym        npn/pnp  c b e                                       npn / pnp
+    njfet / pjfet         n2s_njfet/pjfet.sym    n/pjfet  d g s                                       njfet / pjfet
     res_v / res_h         n2s_res_v/res_h.sym    res      p n                                         resistor
     cap_v / cap_h         n2s_cap_v/cap_h.sym    cap      p n                                         capacitor
     ind_v / ind_h         n2s_ind_v/ind_h.sym    ind      p n                                         inductor
     diode_v / diode_h     n2s_diode_v/_h.sym     diode    a k                                         diode
     vsrc / isrc           n2s_vsrc/isrc.sym      vsrc     p n                                         vsource/isource
     vcvs vccs cccs ccvs   n2s_<kind>.sym         <kind>   p n (cp cn)                                 <kind>
-    (none)                n2s_switch.sym         switch   p n cp cn (vccs outline, S element)         switch
+    switch                n2s_switch.sym         switch   p n cp cn (S element)                       switch
     sub_<model>_<n>       n2s_sub<n>.sym         subckt   p0 .. p<n-1> (`subckt_symbol` geometry)     primitive
     gnd / vdd / port      n2s_gnd / n2s_vdd / n2s_ipin / n2s_opin / n2s_iopin / n2s_lab_pin.sym: one pin at (0, 0)
                           (the marker's connection point = `DLabel.x, y`), xschem types label / ipin / opin / iopin.
+
+    blk_<model>_<sides>   n2s_blk_<model>_<n>_<hash>.sym (generated next to the .sch from the instance's own pin
+                          geometry, see block_house): named-pin block, pins named by role (the definition's ports),
+                          listed in port order; xschem type primitive.
 
 Black boxes are shipped for 1..`MAX_SHIPPED_SUB` pins; larger ones are generated next to the written .sch.
 
@@ -116,20 +121,26 @@ class HouseSym:
     template: str = "name=X1"
     w: float = 0.0
     h: float = 0.0
+    prims: tuple = ()             # graphics of a generated block symbol (else taken from LIB / subckt_symbol)
 
     def pin_xy(self) -> dict:
         return {r: (x, y) for r, x, y in self.pins}
 
 
-SYMBOL_TYPE = {"nmos": "nmos", "pmos": "pmos", "npn": "npn", "pnp": "pnp", "res": "resistor", "cap": "capacitor",
-               "ind": "inductor", "diode": "diode", "vsrc": "vsource", "isrc": "isource", "vcvs": "vcvs",
-               "vccs": "vccs", "cccs": "cccs", "ccvs": "ccvs", "switch": "switch", "subckt": "primitive"}
-TYPE_KIND = {"nmos": "nmos", "pmos": "pmos", "npn": "npn", "pnp": "pnp", "resistor": "res", "capacitor": "cap",
-             "inductor": "ind", "diode": "diode", "vsource": "vsrc", "isource": "isrc", "vcvs": "vcvs", "vccs": "vccs",
-             "cccs": "cccs", "ccvs": "ccvs", "switch": "switch", "subcircuit": "subckt", "primitive": "subckt"}
-LETTER = {"nmos": "M", "pmos": "M", "npn": "Q", "pnp": "Q", "res": "R", "cap": "C", "ind": "L", "diode": "D",
-          "vsrc": "V", "isrc": "I", "vcvs": "E", "vccs": "G", "cccs": "F", "ccvs": "H", "switch": "S", "subckt": "X"}
-DEFAULT_MODEL = {"nmos": "nmos", "pmos": "pmos", "npn": "npn", "pnp": "pnp", "diode": "D", "switch": "sw"}
+SYMBOL_TYPE = {"nmos": "nmos", "pmos": "pmos", "npn": "npn", "pnp": "pnp", "njfet": "njfet", "pjfet": "pjfet",
+               "res": "resistor", "cap": "capacitor", "ind": "inductor", "diode": "diode", "vsrc": "vsource",
+               "isrc": "isource", "vcvs": "vcvs", "vccs": "vccs", "cccs": "cccs", "ccvs": "ccvs", "switch": "switch",
+               "subckt": "primitive"}
+TYPE_KIND = {"nmos": "nmos", "pmos": "pmos", "npn": "npn", "pnp": "pnp", "njfet": "njfet", "pjfet": "pjfet",
+             "resistor": "res", "capacitor": "cap", "inductor": "ind", "diode": "diode", "vsource": "vsrc",
+             "isource": "isrc", "vcvs": "vcvs", "vccs": "vccs", "cccs": "cccs", "ccvs": "ccvs", "switch": "switch",
+             "subcircuit": "subckt", "primitive": "subckt"}
+LETTER = {"nmos": "M", "pmos": "M", "npn": "Q", "pnp": "Q", "njfet": "J", "pjfet": "J", "res": "R", "cap": "C",
+          "ind": "L", "diode": "D", "vsrc": "V", "isrc": "I", "vcvs": "E", "vccs": "G", "cccs": "F", "ccvs": "H",
+          "switch": "S", "subckt": "X"}
+DEFAULT_MODEL = {"nmos": "nmos", "pmos": "pmos", "npn": "npn", "pnp": "pnp", "njfet": "njfet", "pjfet": "pjfet",
+                 "diode": "D", "switch": "sw"}
+MODEL_KINDS = ("nmos", "pmos", "npn", "pnp", "njfet", "pjfet", "diode", "switch")
 FORMATS = {
     "mos3": "@name @pinlist @body @model",
     "model": "@name @pinlist @model",
@@ -165,18 +176,74 @@ def _engine_house(eng: str, kind: str) -> HouseSym:
     return HouseSym(f"n2s_{eng}.sym", kind, SYMBOL_TYPE[kind], pins, eng, fmt, tmpl, float(sym.w), float(sym.h))
 
 
-def _switch_house() -> HouseSym:
-    sym = LIB["vccs"]
-    pins = tuple((r, float(sym.pins[r][0]), float(sym.pins[r][1])) for r in ("p", "n", "cp", "cn"))
-    return HouseSym("n2s_switch.sym", "switch", "switch", pins, "", "@name @pinlist @model", "name=S1 model=sw",
-                    float(sym.w), float(sym.h))
-
-
 def _sub_house(n: int) -> HouseSym:
     sym = subckt_symbol("X", n)
     pins = tuple((f"p{i}", float(sym.pins[f"p{i}"][0]), float(sym.pins[f"p{i}"][1])) for i in range(n))
     return HouseSym(f"n2s_sub{n}.sym", "subckt", "primitive", pins, f"sub_*_{n}", "@name @pinlist @model",
                     "name=X1 model=BLOCK", float(sym.w), float(sym.h))
+
+
+_BLOCKS: dict = {}
+
+
+def _safe(s: str) -> str:
+    return re.sub(r"[^A-Za-z0-9_]", "_", s or "X")[:40] or "X"
+
+
+def block_house(dev: DDevice, order=None) -> HouseSym:
+    """House symbol of a named-pin block, generated from the instance's own pin geometry.
+
+    Engine named-pin blocks (`subckt_symbol(model, n, names[, label])` = `blk_<model>_<sides>...`) have no fixed size
+    (the box grows with the pin count and the label), so the symbol is not looked up but derived from the device: the
+    frame is `dev.bbox` (the engine box incl. 10-unit pin stubs) when it holds every pin, else the pins' extent; a
+    mirrored device (engine flipH) is unmirrored, so the instance is placed with flip 1 like every other engine
+    symbol. Pins named by role and listed in `order` (the SPICE terminal order = the subckt definition's ports;
+    default `dev.pins` order), so `@pinlist` follows the definition; graphics: the body box and a stub per edge pin.
+    The file `n2s_blk_<model>_<n>_<hash>.sym` is written next to the .sch."""
+    names = list(dev.pins)
+    order = list(order) if order is not None else names
+    if sorted(order) != sorted(names):
+        raise ValueError(f"block {dev.name}: pin order {order} does not match pins {names}")
+    xs = [float(q.x) for q in dev.pins.values()]
+    ys = [float(q.y) for q in dev.pins.values()]
+    bb = dev.bbox
+    if not bb or not (bb[0] - TOL <= min(xs) and max(xs) <= bb[2] + TOL and bb[1] - TOL <= min(ys)
+                      and max(ys) <= bb[3] + TOL):
+        bb = (min(xs), min(ys), max(xs), max(ys))
+    x0, y0, x1, y1 = (float(v) for v in bb)
+    w, h = x1 - x0, y1 - y0
+    loc = {}
+    for r, q in dev.pins.items():
+        lx = (x1 - q.x) if dev.mirror else (q.x - x0)
+        loc[r] = (round(lx, 6) + 0.0, round(q.y - y0, 6) + 0.0)
+    side = {}
+    for r, (lx, ly) in loc.items():
+        side[r] = ("L" if abs(lx) <= TOL else "R" if abs(lx - w) <= TOL else "T" if abs(ly) <= TOL
+                   else "B" if abs(ly - h) <= TOL else "")
+    stub = 10.0
+    sides = set(side.values())
+    bx0, bx1 = (stub if "L" in sides else 0.0), (w - stub if "R" in sides else w)
+    by0, by1 = (stub if "T" in sides else 0.0), (h - stub if "B" in sides else h)
+    if bx1 - bx0 < stub:
+        bx0, bx1 = 0.0, max(w, stub)
+    if by1 - by0 < stub:
+        by0, by1 = 0.0, max(h, stub)
+    prims = [("line", ((bx0, by0), (bx1, by0), (bx1, by1), (bx0, by1), (bx0, by0)))]
+    for r, (lx, ly) in loc.items():
+        end = {"L": (bx0, ly), "R": (bx1, ly), "T": (lx, by0), "B": (lx, by1)}.get(side[r])
+        if end and (abs(end[0] - lx) > TOL or abs(end[1] - ly) > TOL):
+            prims.append(("line", ((lx, ly), end)))
+    key = hashlib.sha1(repr((dev.model, [(r, loc[r]) for r in order], w, h)).encode()).hexdigest()[:8]
+    f = f"n2s_blk_{_safe(dev.model)}_{len(names)}_{key}.sym"
+    if f not in _BLOCKS:
+        pins = tuple((r, loc[r][0], loc[r][1]) for r in order)
+        _BLOCKS[f] = HouseSym(f, "subckt", "primitive", pins, "", "@name @pinlist @model", "name=X1 model=BLOCK",
+                              w, h, tuple(prims))
+    return _BLOCKS[f]
+
+
+def _is_block_roles(roles) -> bool:
+    return bool(roles) and not all(re.fullmatch(r"p\d+", r) for r in roles)
 
 
 # label / marker symbols: (kind, xschem type, direction, graphics lines, text records)
@@ -210,15 +277,14 @@ def _house_table() -> dict:
         for nb in (3, 4):
             h = _engine_house(f"{k}{nb}", k)
             out[h.file] = h
-    for k in ("npn", "pnp", "vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
-        h = _engine_house(k, k)
-        out[h.file] = h
+    for k in ("npn", "pnp", "njfet", "pjfet", "vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs", "switch"):
+        if k in LIB:
+            h = _engine_house(k, k)
+            out[h.file] = h
     for k in ("res", "cap", "ind", "diode"):
         for v in ("v", "h"):
             h = _engine_house(f"{k}_{v}", k)
             out[h.file] = h
-    h = _switch_house()
-    out[h.file] = h
     for n in range(1, MAX_SHIPPED_SUB + 1):
         h = _sub_house(n)
         out[h.file] = h
@@ -232,6 +298,8 @@ def house_symbol(file: str) -> HouseSym:
     """HouseSym of a house file name (also n2s_sub<n>.sym for any n)."""
     if file in HOUSE:
         return HOUSE[file]
+    if file in _BLOCKS:
+        return _BLOCKS[file]
     m = re.fullmatch(r"n2s_sub(\d+)\.sym", file)
     if m:
         return _sub_house(int(m.group(1)))
@@ -300,12 +368,10 @@ def house_symbol_text(file: str) -> str:
         out += texts
         return "\n".join(out) + "\n"
     h = house_symbol(file)
-    if h.kind == "subckt":
+    if h.prims:
+        prims = h.prims
+    elif h.kind == "subckt":
         prims = subckt_symbol("X", len(h.pins)).prims
-    elif h.kind == "switch":
-        prims = [("line", ((20, 0), (20, 18))), ("line", ((20, 42), (20, 60))), ("circle", (20, 20, 2, False)),
-                 ("circle", (20, 40, 2, False)), ("line", ((20, 38), (31, 22))), ("line", ((0, 20), (8, 20))),
-                 ("line", ((0, 40), (8, 40))), ("line", ((8, 14), (8, 46))), ("line", ((8, 30), (25, 30)))]
     else:
         prims = LIB[h.engine].prims
     k = (f"K {{type={h.stype}\nformat=\"{h.fmt}\"\ntemplate=\"{h.template}\"\n"
@@ -315,7 +381,12 @@ def house_symbol_text(file: str) -> str:
     for i, (role, x, y) in enumerate(h.pins, 1):
         out.append(f"B 5 {_n(x - 2.5)} {_n(y - 2.5)} {_n(x + 2.5)} {_n(y + 2.5)} "
                    f"{{name={role} dir=inout pinnumber={i}}}")
-    if h.kind == "subckt":
+    if h.kind == "subckt" and h.prims:                 # generated block: name and model inside the body box
+        (bx0, by0), _p1, (bx1, by1) = h.prims[0][1][:3]
+        cx, cy = (bx0 + bx1) / 2.0, (by0 + by1) / 2.0
+        out.append(f"T {{@name}} {_n(cx)} {_n(cy - 14)} 0 0 0.2 0.2 {{hcenter=true}}")
+        out.append(f"T {{@model}} {_n(cx)} {_n(cy + 1)} 0 0 0.2 0.2 {{hcenter=true}}")
+    elif h.kind == "subckt":
         out.append(f"T {{@name}} {_n(h.w / 2)} -18 0 0 0.2 0.2 {{hcenter=true}}")
         out.append(f"T {{@model}} {_n(h.w / 2)} {_n(h.h + 4)} 0 0 0.2 0.2 {{hcenter=true}}")
     else:
@@ -341,7 +412,11 @@ def house_readme() -> str:
         out.append(f"| {name} | {h.kind} | {eng} | {h.stype} | {pins} | `{h.fmt}` |")
     for f, (kind, stype, pdir, _g, _t) in LABEL_SYMS.items():
         out.append(f"| {f} | {kind} marker{(' (' + pdir + ')') if pdir else ''} | - | {stype} | p 0 0 | - |")
-    out += ["", "3-terminal MOS netlist their bulk from the instance attribute `body`. Parameters are instance",
+    out += ["", "Named-pin blocks (engine `blk_*` boxes, whose size depends on pins and label) get a generated",
+            "`n2s_blk_<model>_<n>_<hash>.sym` next to the written .sch, derived from the instance's own pin geometry",
+            "(xschem.block_house): pins named by role and listed in the definition's port order. Black boxes with",
+            "more than " + str(MAX_SHIPPED_SUB) + " pins are generated next to the .sch as n2s_sub<n>.sym.",
+            "", "3-terminal MOS netlist their bulk from the instance attribute `body`. Parameters are instance",
             "attributes netlisted through an instance `format` (`w=@w`); a MOS drain/source swap is an explicit",
             "`@@pin` order in that format."]
     return "\n".join(out) + "\n"
@@ -423,17 +498,26 @@ class Placement:
         return any(r != p for r, p in self.role_to_pin.items())
 
 
+def _engine_hint(dev: DDevice) -> str | None:
+    """The house file the device's own symbol names (an engine LIB name or an n2s_*.sym file), else None."""
+    if not dev.symbol:
+        return None
+    if dev.symbol.startswith("n2s_") and dev.symbol.endswith(".sym"):
+        return dev.symbol
+    return engine_to_house(dev.symbol)
+
+
 def _candidates(dev: DDevice) -> list:
     roles = set(dev.pins)
     k = dev.kind
     out = []
-    hint = engine_to_house(dev.symbol) if dev.symbol else None
-    if dev.symbol and dev.symbol.startswith("n2s_") and dev.symbol.endswith(".sym"):
-        hint = dev.symbol
+    hint = _engine_hint(dev)
     if k == "subckt" or (k not in PIN_ROLES and k != "switch" and all(re.fullmatch(r"p\d+", r) for r in roles)):
         n = len(roles)
         if roles == {f"p{i}" for i in range(n)}:
             out.append(f"n2s_sub{n}.sym")
+        elif k == "subckt" and _is_block_roles(list(dev.pins)):
+            out.append(block_house(dev).file)                           # named-pin block
         return out
     for f, h in HOUSE.items():
         if h.kind == k and set(h.pin_xy()) == roles:
@@ -447,24 +531,35 @@ def _candidates(dev: DDevice) -> list:
 def solve_placement(dev: DDevice, tol: float = TOL) -> Placement:
     """House symbol, origin, rot and flip that put every DPin exactly on a symbol pin.
 
-    Preference: the device's own symbol (engine name) first, then rot 0 with flip == mirror; MOS drain/source may be
-    swapped (an engine pin_map swap), which the instance records with an explicit `@@pin` format.
+    Every fitting (symbol, pin map, rot, flip) is ranked by, in this order:
+      1. the device's own symbol (`dev.symbol` names an engine LIB symbol or a house file) before any other;
+      2. MOS drain/source assignment: the one that fits at the device's own orientation
+         (`drawing_to_xs_orient(dev.rot, dev.mirror)`), else no swap. An engine drawing (rot 0, engine `pin_map` swap)
+         keeps its unrotated symbol with an explicit `@@pin` format; a MOS drawn upside down in another editor
+         (xschem rot 2, i.e. engine flipV) keeps its rotation, so the source arrow stays on the source;
+      3. any other symbol (no or no fitting own symbol: stock xschem, LTspice, transferred drawings): rot 0 first, so
+         a horizontal two-terminal device uses the native *_h symbol rather than *_v turned 90 degrees;
+      4. the device's own orientation (so read_xschem -> write_xschem is idempotent), then rot 0, then the own
+         orientation's vertical flip (engine flipV, which `from_schematic` does not record);
+      5. flip == mirror; then candidate order and orientation order (deterministic ties).
     Raises GeometryMismatch when no rotation/flip of any candidate symbol fits."""
     cands = _candidates(dev)
     if not cands:
         raise GeometryMismatch(f"{dev.name}: no house symbol for kind {dev.kind!r} with pins {sorted(dev.pins)}")
+    hint = _engine_hint(dev)
+    own = drawing_to_xs_orient(dev.rot, dev.mirror)
+    own_v = drawing_to_xs_orient(dev.rot + 180, not dev.mirror)
     maps = [{r: r for r in dev.pins}]
     if dev.kind in ("nmos", "pmos") and "d" in dev.pins and "s" in dev.pins:
         sw = dict(maps[0])
         sw["d"], sw["s"] = "s", "d"
         maps.append(sw)
-    best = None
+    r0 = next(iter(dev.pins))
+    fits = []
     for si, f in enumerate(cands):
-        h = house_symbol(f)
-        sp = h.pin_xy()
+        sp = house_symbol(f).pin_xy()
         for mi, rmap in enumerate(maps):
             for oi, (rot, flip) in enumerate(ORIENTATIONS):
-                r0 = next(iter(dev.pins))
                 tx, ty = xs_xf(sp[rmap[r0]], rot, flip)
                 x0, y0 = dev.pins[r0].x - tx, dev.pins[r0].y - ty
                 ok = True
@@ -473,11 +568,20 @@ def solve_placement(dev: DDevice, tol: float = TOL) -> Placement:
                     if abs(x0 + qx - p.x) > tol or abs(y0 + qy - p.y) > tol:
                         ok = False
                         break
-                if not ok:
-                    continue
-                cost = (si > 0, rot != 0, flip != int(bool(dev.mirror)), mi, oi)
-                if best is None or cost < best[0]:
-                    best = (cost, Placement(f, round(x0, 6), round(y0, 6), rot, flip, dict(rmap)))
+                if ok:
+                    fits.append((si, f, mi, rmap, oi, rot, flip, x0, y0))
+    if fits:
+        hinted = [ft for ft in fits if ft[1] == hint] or fits
+        at_own = [ft[2] for ft in hinted if (ft[5], ft[6]) == own]
+        pref_mi = min(at_own) if at_own else 0
+        best = None
+        for si, f, mi, rmap, oi, rot, flip, x0, y0 in fits:
+            cost = (hint is not None and f != hint, mi != pref_mi, f != hint and rot != 0, (rot, flip) != own,
+                    rot != 0, (rot, flip) != own_v, flip != int(bool(dev.mirror)), si, mi, oi)
+            if best is None or cost < best[0]:
+                best = (cost, Placement(f, round(x0, 6), round(y0, 6), rot, flip, dict(rmap)))
+    else:
+        best = None
     if best is None:
         rel = {r: (round(p.x - dev.x, 3), round(p.y - dev.y, 3)) for r, p in dev.pins.items()}
         raise GeometryMismatch(
@@ -541,7 +645,7 @@ def _device_record(dev: DDevice, pl: Placement, dr: Drawing, circuit=None) -> XR
     value = params.pop("value", None)
     model = dev.model or ""
     fmt = h.fmt
-    if kind in ("nmos", "pmos", "npn", "pnp", "diode", "switch"):
+    if kind in MODEL_KINDS:
         props["model"] = model or DEFAULT_MODEL[kind]
     elif kind == "subckt":
         props["model"] = model or "BLOCK"
@@ -555,7 +659,7 @@ def _device_record(dev: DDevice, pl: Placement, dr: Drawing, circuit=None) -> XR
             fmt += " @model"
     if kind in ("nmos", "pmos") and len(h.pins) == 3:
         props["body"] = _bulk_net(dev, dr, circuit)
-    if value not in (None, "") and kind in ("nmos", "pmos", "npn", "pnp", "diode", "switch", "subckt"):
+    if value not in (None, "") and (kind in MODEL_KINDS or kind == "subckt"):
         params["value"] = value                       # unusual, but keep it as a keyed parameter
     custom = pl.swapped
     if pl.swapped:
@@ -597,6 +701,32 @@ def _norm_wire(x1, y1, x2, y2):
     return x1, y1, x2, y2
 
 
+def _port_roles(ports) -> list:
+    """Pin roles of a defined sub-circuit's ports, named as `netlist.parse_netlist` names them (lower case, repeated
+    names suffixed _2, _3 ...)."""
+    out, seen = [], {}
+    for p_ in ports:
+        k = str(p_).lower()
+        seen[k] = seen.get(k, 0) + 1
+        out.append(k if seen[k] == 1 else f"{k}_{seen[k]}")
+    return out
+
+
+def _block_order(dev: DDevice, circuit=None):
+    """SPICE terminal order of a named-pin block: the circuit device's pin order, else its definition's ports."""
+    if circuit is None:
+        return None
+    for d in circuit.devices:
+        if d.name == dev.name and set(d.pins) == set(dev.pins):
+            return list(d.pins)
+    sub = (getattr(circuit, "subckts", None) or {}).get(dev.model)
+    if sub is not None:
+        roles = _port_roles(sub.ports)
+        if set(roles) == set(dev.pins) and len(roles) == len(dev.pins):
+            return roles
+    return None
+
+
 def drawing_to_records(dr: Drawing, circuit=None) -> tuple:
     """(wires [(x1, y1, x2, y2, net)], instance records) of a drawing; raises GeometryMismatch."""
     wires = []
@@ -618,6 +748,10 @@ def drawing_to_records(dr: Drawing, circuit=None) -> tuple:
         except GeometryMismatch as e:
             errors.append(str(e))
             continue
+        if pl.sym in _BLOCKS:                          # named-pin block: SPICE terminal order from the circuit
+            order = _block_order(dev, circuit)
+            if order is not None and order != list(dev.pins):
+                pl.sym = block_house(dev, order).file
         recs.append(_device_record(dev, pl, dr, circuit))
     if errors:
         raise GeometryMismatch("; ".join(errors))
@@ -969,6 +1103,12 @@ def _pin_roles(kind: str, sd: SymDef, inst: SInst) -> dict:
         if len(out) == len(sd.pins):
             return out
     if kind == "subckt" or kind not in PIN_ROLES and kind != "switch":
+        if sd.props.get("n2s_kind") == "subckt" and _is_block_roles(names):
+            return {pn: pn for pn in names}                      # house named-pin block: pins are the roles
+        if sd.type == "subcircuit":
+            # hierarchical symbol: xschem netlists its definition with the symbol pins as ports, and
+            # netlist.parse_netlist names an instance's pins after those ports
+            return dict(zip(names, _port_roles(names)))
         return {pn: f"p{i}" for i, pn in enumerate(names)}
     roles = PIN_ROLES.get(kind, ("p", "n", "cp", "cn"))
     out = {}
@@ -987,6 +1127,30 @@ def _pin_roles(kind: str, sd: SymDef, inst: SInst) -> dict:
     if kind in PIN_ROLES and set(out.values()) - set(roles):          # unknown names: positional
         out = {pn: (roles[i] if i < len(roles) else pn.lower()) for i, pn in enumerate(names)}
     return out
+
+
+def _refine_kind(kind: str, sd: SymDef, inst: SInst) -> str:
+    """Kind of a stock symbol whose `type` is ambiguous. xschem's cccs.sym and ccvs.sym declare type=vcvs: a 2-pin
+    controlled source whose format uses `@vnam` is current controlled (F -> cccs, H -> ccvs by the instance name,
+    the template name or the symbol file name; else by the output type: vccs -> cccs, vcvs -> ccvs)."""
+    if kind not in ("vcvs", "vccs"):
+        return kind
+    fmt = str(inst.attr("format", "") or sd.props.get("format", "") or "")
+    if len(sd.pins) != 2 and "@vnam" not in fmt:
+        return kind
+    if "@vnam" not in fmt and "vnam" not in sd.template and "vnam" not in inst.props:
+        return kind
+    stem = Path(inst.sym).stem.lower()
+    for s in (str(inst.attr("name", "") or ""), str(sd.template.get("name", "") or "")):
+        if s[:1].upper() == "F":
+            return "cccs"
+        if s[:1].upper() == "H":
+            return "ccvs"
+    if stem.endswith("cccs"):
+        return "cccs"
+    if stem.endswith("ccvs"):
+        return "ccvs"
+    return "cccs" if kind == "vccs" else "ccvs"
 
 
 def _format_params(fmt: str, inst: SInst) -> dict:
@@ -1117,7 +1281,7 @@ def read_xschem(path, extra_dirs=()) -> Drawing:
                 names.append((key, lab))
             lab_insts.append((j, inst, lab))
         elif stype in TYPE_KIND or sd.props.get("n2s_kind"):
-            kind = sd.props.get("n2s_kind") or TYPE_KIND[stype]
+            kind = sd.props.get("n2s_kind") or _refine_kind(TYPE_KIND[stype], sd, inst)
             roles = _pin_roles(kind, sd, inst)
             for pn, xy in inst.pins().items():
                 points.append((("pin", j, pn), xy))
@@ -1314,38 +1478,71 @@ def netlist_xschem(path, lvs: bool = False, extra_dirs=(), timeout: float = 60) 
         shutil.rmtree(td, ignore_errors=True)
 
 
-def parse_xschem_netlist(text: str, name: str = "xschem"):
-    """netlist.Circuit of an xschem SPICE netlist (top level; `.subckt` header / `*.ipin` lines give the ports)."""
+def parse_xschem_netlist(text: str, name: str = "xschem", ports: dict | None = None):
+    """netlist.Circuit of an xschem SPICE netlist.
+
+    The top cell is the first `.subckt` header (`**.subckt top ...` in a plain netlist, `.subckt top ...` with
+    lvs_netlist): its ports, plus its `*.ipin/*.opin/*.iopin` lines, are the circuit's ports, its body the top-level
+    devices. Every later `.subckt name ... .ends` block (the definitions xschem appends for hierarchical symbols) is
+    a definition: it lands in `Circuit.subckts` and never adds ports or devices to the top. A netlist with no
+    `.subckt` header at all is read as a flat top level.
+    `ports` ({model: [port, ...]}, e.g. `{m: s.ports for m, s in circuit.subckts.items()}`) names the pins of block
+    instances whose definition is not in the text (a primitive / house block) the way parse_netlist names them when
+    it is, so a name-bound comparison with the source circuit holds."""
     from ..netlist import parse_netlist
-    ports, body, depth = [], [], 0
+    ports_top, body, defs = [], [], []
+    top_seen = in_def = False
     for ln in text.splitlines():
         s = ln.strip()
         low = s.lower()
-        m = re.match(r"^\*{1,2}\.subckt\s+(\S+)\s*(.*)$", s, re.I) or re.match(r"^\.subckt\s+(\S+)\s*(.*)$", s, re.I)
-        if m and depth == 0:
-            ports = [p for p in m.group(2).split() if "=" not in p]
-            if not s.startswith("*"):
-                depth = 1
+        if in_def:                                     # a child definition: kept verbatim for parse_netlist
+            if re.match(r"^\*", s):
+                continue
+            defs.append(ln)
+            if re.match(r"^\.ends\b", low):
+                in_def = False
             continue
-        if re.match(r"^\.ends\b", low):
-            depth = 0
+        m_c = re.match(r"^\*{1,2}\.subckt\s+(\S+)\s*(.*)$", s, re.I)
+        m_u = re.match(r"^\.subckt\s+(\S+)\s*(.*)$", s, re.I)
+        if (m_c or m_u) and not top_seen:              # the top cell header
+            m = m_c or m_u
+            hdr = []
+            for p in m.group(2).split():
+                if "=" in p or p.lower().rstrip(":") in ("params", "param"):
+                    break
+                hdr.append(p)
+            ports_top = hdr
+            top_seen = True
+            continue
+        if m_u:                                        # a definition after (or outside) the top cell
+            in_def = True
+            defs.append(ln)
+            continue
+        if m_c:                                        # a later commented header: a comment
+            continue
+        if re.match(r"^\*{0,2}\.ends\b", low):
             continue
         m = re.match(r"^\*\.(ipin|opin|iopin)\s+(\S+)", s, re.I)
         if m:
-            if m.group(2) not in ports:
-                ports.append(m.group(2))
+            if m.group(2) not in ports_top:
+                ports_top.append(m.group(2))
             continue
         if low.startswith(("*", ".global", ".end")) or not s:
             continue
         body.append(ln)
-    c = parse_netlist("\n".join(body) + "\n.end\n", name=name)
-    c.ports = ports
+    c = parse_netlist("\n".join(body + defs) + "\n.end\n", name=name)
+    c.ports = ports_top
+    for d in c.devices:
+        if d.kind == "subckt" and ports and d.model in ports and d.model not in c.subckts:
+            roles = _port_roles(getattr(ports[d.model], "ports", ports[d.model]))
+            if len(roles) == len(d.pins) and all(re.fullmatch(r"p\d+", r) for r in d.pins):
+                d.pins = dict(zip(roles, d.pins.values()))
     return c
 
 
-def xschem_circuit(path, extra_dirs=(), timeout: float = 60):
-    """Circuit of a .sch netlisted by xschem itself."""
-    return parse_xschem_netlist(netlist_xschem(path, extra_dirs=extra_dirs, timeout=timeout), Path(path).stem)
+def xschem_circuit(path, extra_dirs=(), timeout: float = 60, ports: dict | None = None):
+    """Circuit of a .sch netlisted by xschem itself (`ports`: see parse_xschem_netlist)."""
+    return parse_xschem_netlist(netlist_xschem(path, extra_dirs=extra_dirs, timeout=timeout), Path(path).stem, ports)
 
 
 def run_tcl(script: str, sch_dir, extra_dirs=(), timeout: float = 60) -> str:
@@ -1423,6 +1620,7 @@ def assert_roundtrip(path, extra_dirs=(), timeout: float = 60, require_identical
 __all__ = [
     "HOUSE", "HOUSE_DIR", "HouseSym", "LABEL_SYMS", "GeometryMismatch", "XschemError", "Placement",
     "build_house_library", "house_library_up_to_date", "house_symbol", "house_symbol_text", "engine_to_house",
+    "block_house",
     "solve_placement", "xs_xf", "xs_to_drawing_orient", "drawing_to_xs_orient", "to_sch_text", "write_xschem",
     "read_xschem", "read_sch", "parse_sch", "parse_sym", "parse_props", "load_sym", "library_dirs", "drawing_circuit",
     "connectivity", "junction_points", "netlist_xschem", "parse_xschem_netlist", "xschem_circuit", "run_xschem",

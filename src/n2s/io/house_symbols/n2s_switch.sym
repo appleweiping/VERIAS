@@ -4,22 +4,18 @@ G {}
 K {type=switch
 format="@name @pinlist @model"
 template="name=S1 model=sw"
-n2s_kind=switch}
+n2s_kind=switch n2s_engine=switch}
 V {}
 S {}
 E {}
-L 4 20 0 20 18 {}
-L 4 20 42 20 60 {}
-A 4 20 20 2 0 360 {}
-A 4 20 40 2 0 360 {}
-L 4 20 38 31 22 {}
-L 4 0 20 8 20 {}
-L 4 0 40 8 40 {}
-L 4 8 14 8 46 {}
-L 4 8 30 25 30 {}
-B 5 17.5 -2.5 22.5 2.5 {name=p dir=inout pinnumber=1}
-B 5 17.5 57.5 22.5 62.5 {name=n dir=inout pinnumber=2}
-B 5 -2.5 17.5 2.5 22.5 {name=cp dir=inout pinnumber=3}
-B 5 -2.5 37.5 2.5 42.5 {name=cn dir=inout pinnumber=4}
-T {@name} 44 2 0 0 0.2 0.2 {}
-T {@model} 44 16 0 0 0.2 0.2 {}
+L 4 0 20 18 20 {}
+L 4 18 20 40 10 {}
+L 4 42 20 60 20 {}
+L 4 30 0 30 12 {}
+L 4 30 28 30 40 {}
+B 5 -2.5 17.5 2.5 22.5 {name=p dir=inout pinnumber=1}
+B 5 57.5 17.5 62.5 22.5 {name=n dir=inout pinnumber=2}
+B 5 27.5 -2.5 32.5 2.5 {name=cp dir=inout pinnumber=3}
+B 5 27.5 37.5 32.5 42.5 {name=cn dir=inout pinnumber=4}
+T {@name} 64 2 0 0 0.2 0.2 {}
+T {@model} 64 16 0 0 0.2 0.2 {}

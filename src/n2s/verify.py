@@ -81,9 +81,9 @@ PARAM_DEFAULTS = {"m": "1", "mult": "1", "nf": "1"}    # a missing key equals it
 IGNORED_PARAMS = frozenset({"inst"})                     # provenance keys, not electrical (round-2 extract adds 'inst')
 ORIENT_BUDGET = 200_000                                  # branch points of the d/s / R-C-L orientation search
 # Editor-generated names of unlabelled nets (xschem / Virtuoso 'net12', round-2 extract '_u3', LTspice 'N001',
-# Eagle 'N$4', KiCad 'Net-(R1-Pad2)', round-6 'n2s_auto_*', our '(unconnected M1.g)'). Such a name is not visible
-# in the drawing, so it may coincide with the name of a different source net without being a mislabel.
-AUTO_NET_RE = re.compile(r"(?i)^(?:#?net\d+|_u\d+|n\d{3}|n\$\d+|net-\(.*\)|n2s_auto_.*|\(unconnected .*\))$")
+# Eagle 'N$4', KiCad 'Net-(R1-Pad2)', round-6 'n2s_auto_*', ours '(unconnected M1.g)' / 'n2s_open_*'). Such a name
+# is not visible in the drawing, so it may coincide with the name of a different source net without a mislabel.
+AUTO_NET_RE = re.compile(r"(?i)^(?:#?net\d+|_u\d+|n\d{3}|n\$\d+|net-\(.*\)|n2s_(?:auto|open)_.*|\(unconnected .*\))$")
 
 
 def is_auto_net(name: str) -> bool:
@@ -583,6 +583,18 @@ def _inst_key(name: str, kind: str) -> str:
     return low if low.startswith(letter) else letter + low
 
 
+def _spellings(c: Circuit) -> dict:
+    """lower-case net name -> the one spelling used for it (ground aliases -> '0'; of several spellings of one SPICE
+    node, 'OUT' / 'out', the smallest, so the choice does not depend on device order)."""
+    groups: dict = {}
+    for d in c.devices:
+        for n in d.pins.values():
+            if n:
+                g = _gcanon(n)
+                groups.setdefault(g.lower(), set()).add(g)
+    return {k: min(v) for k, v in groups.items()}
+
+
 def _match_names(src_devs: list, drawn_devs: list) -> tuple[dict, set]:
     """({src index: drawn Device}, {used drawn indices}): exact name (case-insensitive) first, then with the SPICE
     element letter added ('1' ~ 'M1')."""
@@ -781,14 +793,17 @@ def _compare_scope(src: Circuit, drawn: Circuit, scope: str, params: bool, is_de
 
     # An open pin is its own one-terminal net on either side: a drawn connection on a pin the source leaves open
     # then shows up as a merge into the drawn net (and a source connection drawn open as a split). Both synthetic
-    # names use the drawn instance name, so a pin open on both sides maps onto itself.
+    # names use the drawn instance name, so a pin open on both sides maps onto itself. Net names are SPICE names:
+    # case-insensitive, each side's nets spelled one way (`_spellings`).
+    sspell, xspell = _spellings(src), _spellings(drawn)
+
     def xnet(x, r):
         n = x.pins.get(r) or ""
-        return _gcanon(n) if n else f"(unconnected {x.name}.{r})"
+        return xspell[_gcanon(n).lower()] if n else f"(unconnected {x.name}.{r})"
 
     def snet(d, x, r):
         n = d.pins.get(r) or ""
-        return _gcanon(n) if n else f"(unconnected {x.name}.{r})"
+        return sspell[_gcanon(n).lower()] if n else f"(unconnected {x.name}.{r})"
 
     for i, d in enumerate(src.devices):
         x = match.get(i)
@@ -832,13 +847,7 @@ def _compare_scope(src: Circuit, drawn: Circuit, scope: str, params: bool, is_de
     # with their own names (a ground/supply keeps its name), so a symmetric choice never trades a rail for a signal.
     seeds: list = []
     if rails:
-        dnames: dict = {}
-        for x in drawn.devices:
-            for n in x.pins.values():
-                if n:
-                    dnames.setdefault(_gcanon(n).lower(), _gcanon(n))
-        snames = sorted({_gcanon(n) for d in src.devices for n in d.pins.values() if n})
-        seeds = [(s, dnames[s.lower()]) for s in snames if _is_rail_name(s) and s.lower() in dnames]
+        seeds = [(s, xspell[k]) for k, s in sorted(sspell.items()) if _is_rail_name(s) and k in xspell]
     f: dict = {}
     g: dict = {}
     consistent = True
@@ -890,8 +899,7 @@ def _compare_scope(src: Circuit, drawn: Circuit, scope: str, params: bool, is_de
                     (_is_rail_name(s) or _is_rail_name(x)):
                 diffs.append(RailMismatch(s, x, sorted(by_src[s][x]), scope=scope))
     src_names: dict = {}       # lower-case source net name -> its spelling (all device nets, then declared ports)
-    for s in sorted({_gcanon(n) for d in src.devices for n in d.pins.values() if n}):
-        src_names.setdefault(s.lower(), s)
+    src_names.update(sspell)
     for p in src.ports:
         src_names.setdefault(_gcanon(p).lower(), _gcanon(p))
     dport_low = {_gcanon(p).lower() for p in drawn.ports}
@@ -1103,7 +1111,7 @@ def iso_graph(c: Circuit, *, strict_ds: bool = False, drop_body: bool = False, p
             if not net:
                 net_id, col, name = ("U", d.name, role), "sig", f"(unconnected {d.name}.{role})"
             else:
-                key = "\x00gnd" if net.lower() in GROUND_ALIASES else net
+                key = "\x00gnd" if net.lower() in GROUND_ALIASES else net.lower()     # SPICE: case-insensitive
                 net_id, col, name = ("N", key), _rail_class(net), net
                 if _gcanon(net).lower() in ports:
                     col += ":port"
@@ -1337,10 +1345,10 @@ def _connection_tokens(c: Circuit, drop_body: bool) -> Counter:
         for role, net in d.pins.items():
             if not net or (drop_body and d.kind in MOS and role == "b"):
                 continue
-            key = "0" if net.lower() in GROUND_ALIASES else net
+            key = "0" if net.lower() in GROUND_ALIASES else net.lower()
             nets.setdefault(key, (net, []))[1].append(f"{_kind_color(d)}.{_role(d.kind, role, False)}")
     out: Counter = Counter()
-    for _key, (net, toks) in nets.items():
+    for net, toks in nets.values():
         rc = _rail_class(net)
         if rc != "sig":                           # rails: every terminal paired with its rail class
             for t in toks:
@@ -1372,23 +1380,29 @@ _GENERIC_SETUP = ("# n2s.verify generic setup (no PDK)\npermute default\npermute
 
 
 def _rcl_classes(*decks: str) -> list[str]:
-    """Netgen device classes of the R/C/L cards of the decks: 'r' 'c' 'l' plus model names ('R1 a b rpoly w=1u')."""
-    out = {"r", "c", "l"}
+    """Netgen device classes of the R/C/L cards in the decks: 'r' / 'c' / 'l' for value cards ('R1 a b 1k'), the
+    model name for model cards ('R1 a b rpoly w=1u')."""
+    out = set()
     for text in decks:
         for ln in (text or "").splitlines():
             s = ln.strip()
             if not s or s[0].upper() not in "RCL":
                 continue
             toks = s.replace("(", " ").replace(")", " ").split()
-            if len(toks) >= 4 and parse_number(toks[3]) is None and "=" not in toks[3] and \
-                    toks[3][0] not in "{'\"" and re.fullmatch(r"[A-Za-z_][\w.$-]*", toks[3]):
-                out.add(toks[3].lower())
+            if len(toks) < 3:
+                continue
+            tok = toks[3] if len(toks) >= 4 else ""
+            if tok and parse_number(tok) is None and "=" not in tok and tok[0] not in "{'\"" and \
+                    re.fullmatch(r"[A-Za-z_][\w.$-]*", tok):
+                out.add(tok.lower())
+            else:
+                out.add(s[0].lower())
     return sorted(out)
 
 
 def generic_setup(*decks: str) -> str:
     """The default Netgen setup for these decks: `_GENERIC_SETUP` plus series merging disabled for every R/C/L
-    class (both circuits)."""
+    class that occurs in them (both circuits; a class that is absent would only draw a 'No such cell' warning)."""
     lines = [_GENERIC_SETUP.rstrip("\n")]
     for cl in _rcl_classes(*decks):
         lines += [f"property {{-circuit1 {cl}}} series disable", f"property {{-circuit2 {cl}}} series disable"]
@@ -1453,6 +1467,23 @@ def find_netgen() -> str | None:
     return p if os.path.isfile(p) and os.access(p, os.X_OK) else None
 
 
+def _global_names(text: str) -> list[str]:
+    return [g for ln in re.findall(r"(?im)^\s*\.global\s+(.*)$", text or "") for g in ln.split()]
+
+
+def _with_globals(text: str, names: list) -> str:
+    """Declare in `text` the `.global` nets the other deck declares. Netgen makes a global net an implicit pin of
+    every cell using it, and a `Circuit` (so `lvs_spice`) does not record `.global`: one-sided globals would
+    otherwise be reported as pin mismatches."""
+    have = {g.lower() for g in _global_names(text)}
+    add = []
+    for g in names:
+        if g.lower() not in have:
+            have.add(g.lower())
+            add.append(g)
+    return (f".global {' '.join(add)}\n" + text) if add else text
+
+
 def _subckt_names(text: str) -> list[str]:
     return re.findall(r"(?im)^\s*\.subckt\s+(\S+)", text)
 
@@ -1509,8 +1540,8 @@ def _pin_table_mismatch(report: str) -> bool:
         if ln.startswith("Subcircuit pins:"):
             in_pins = True
             continue
-        if in_pins and (ln.startswith("Cell pin lists") or ln.startswith("Subcircuit summary:") or
-                        ln.startswith("Device classes") or ln.startswith("Netlists ") or ln.startswith("Circuits ")):
+        if in_pins and ln.startswith(("Cell pin lists", "Subcircuit summary:", "Device classes", "Netlists ",
+                                      "Circuits ")):
             in_pins = False
         if in_pins and ("**Mismatch**" in ln or "(no matching pin" in ln):
             return True
@@ -1564,8 +1595,9 @@ def netgen_lvs(spice_a_text: str, spice_b_text: str, cell_a: str, cell_b: str, *
     with tempfile.TemporaryDirectory(prefix="n2s_netgen_") as td:
         tdp = Path(td)
         texts = []
+        globs = _global_names(spice_a_text) + _global_names(spice_b_text)
         for fname, text, cname in (("a.spice", spice_a_text, cell_a), ("b.spice", spice_b_text, cell_b)):
-            text = _detitle(text)
+            text = _with_globals(_detitle(text), globs)
             if cname.lower() not in {n.lower() for n in _subckt_names(text)}:
                 text = _wrap_flat(text, cname)
             (tdp / fname).write_text(text, encoding="utf-8")
@@ -1575,7 +1607,7 @@ def netgen_lvs(spice_a_text: str, spice_b_text: str, cell_a: str, cell_b: str, *
         cmd = [binary, "-batch", "lvs", f"a.spice {cell_a}", f"b.spice {cell_b}", "setup.tcl", "report.txt"]
         try:
             p = subprocess.run(cmd, cwd=td, env=env, capture_output=True, text=True, timeout=timeout,
-                               stdin=subprocess.DEVNULL)
+                               stdin=subprocess.DEVNULL, check=False)
         except subprocess.TimeoutExpired as e:
             res.update(verdict="TIMEOUT", log_tail=_tail(str(e.stdout or "")))
             return res
@@ -1606,27 +1638,32 @@ def _kv(params: dict, skip=("value",)) -> str:
 
 
 def _element(d) -> str:
-    pins = d.pins
     name = _inst_name(d)
     k = d.kind
     p = dict(d.params or {})
+
+    def net(role, default=None):
+        """The pin's net; an open (empty) pin becomes its own dangling net so the card keeps its token count."""
+        n = (d.pins or {}).get(role) or default
+        return str(n) if n else "n2s_open_" + re.sub(r"\W", "_", f"{name}_{role}")
+
     if k in MOS:
-        nets = [pins.get("d", ""), pins.get("g", ""), pins.get("s", ""), pins.get("b") or pins.get("s", "")]
+        nets = [net("d"), net("g"), net("s"), net("b", (d.pins or {}).get("s"))]   # body unwritten: tied to source
         return f"{name} {' '.join(nets)} {d.model or k} {_kv(p)}".rstrip()
     if k in ("npn", "pnp"):
-        return f"{name} {pins.get('c', '')} {pins.get('b', '')} {pins.get('e', '')} {d.model or k} {_kv(p)}".rstrip()
+        return f"{name} {net('c')} {net('b')} {net('e')} {d.model or k} {_kv(p)}".rstrip()
     if k in ("res", "cap", "ind"):
-        return f"{name} {pins.get('p', '')} {pins.get('n', '')} {p.get('value', '1')} {_kv(p)}".rstrip()
+        return f"{name} {net('p')} {net('n')} {p.get('value', '1')} {_kv(p)}".rstrip()
     if k == "diode":
-        return f"{name} {pins.get('a', '')} {pins.get('k', '')} {d.model or 'D'} {_kv(p)}".rstrip()
-    if k in ("vsrc", "isrc"):
-        return f"{name} {pins.get('p', '')} {pins.get('n', '')} {p.get('value', '0')}"
+        return f"{name} {net('a')} {net('k')} {d.model or 'D'} {_kv(p)}".rstrip()
+    if k in ("vsrc", "isrc"):                  # value (DC / PULSE(...) ...) and keyed parameters ('dc=10e-6')
+        return " ".join(x for x in (name, net("p"), net("n"), str(p.get("value") or ""), _kv(p)) if x)
     if k in ("vcvs", "vccs"):
-        nets = " ".join(pins.get(r, "") for r in PIN_ROLES[k])
-        return f"{name} {nets} {p.get('value', '1')}"
+        return f"{name} {' '.join(net(r) for r in PIN_ROLES[k])} {p.get('value', '1')} {_kv(p)}".rstrip()
     if k in ("cccs", "ccvs"):
-        return f"{name} {pins.get('p', '')} {pins.get('n', '')} {p.get('ctrl', 'V0')} {p.get('value', '1')}"
-    return f"{name} {' '.join(pins.values())} {d.model} {_kv(p, ())}".rstrip()
+        return f"{name} {net('p')} {net('n')} {p.get('ctrl', 'V0')} {p.get('value', '1')} " \
+               f"{_kv(p, ('value', 'ctrl'))}".rstrip()
+    return f"{name} {' '.join(net(r) for r in (d.pins or {}))} {d.model} {_kv(p, ())}".rstrip()
 
 
 def lvs_spice(c: Circuit, cell: str | None = None, ports: list | None = None) -> str:
@@ -1688,17 +1725,44 @@ class StageResult:
         return asdict(self)
 
 
+def _takes_pass_no(build) -> bool:
+    """Does `build` need a positional argument (the pass number)? Keyword-only and defaulted options do not count."""
+    try:
+        sig = inspect.signature(build)
+    except (TypeError, ValueError):
+        return False
+    for prm in sig.parameters.values():
+        if prm.kind == prm.VAR_POSITIONAL:
+            return True
+        if prm.kind in (prm.POSITIONAL_ONLY, prm.POSITIONAL_OR_KEYWORD) and prm.default is prm.empty:
+            return True
+    return False
+
+
+def _iso_key(d: dict) -> dict:
+    out = {k: v for k, v in d.items() if k not in ("visits", "mapping", "scopes")}
+    out["scopes"] = {k: _iso_key(v) for k, v in sorted((d.get("scopes") or {}).items())}
+    return out
+
+
+def _gate_key(rec: dict) -> str:
+    named = dict(rec["named"])
+    named["diffs"] = sorted(json.dumps(x, sort_keys=True, default=str) for x in named.get("diffs", []))
+    return json.dumps({"named": named, "iso": _iso_key(rec["iso"])}, sort_keys=True, default=str)
+
+
 def stage_twice(build, src: Circuit, *, params: bool = True, body: str = "auto", strict_ds: bool = False,
                 budget: int = 2_000_000, require_same_artifact: bool = False, labels=None) -> StageResult:
     """Round-trip determinism gate. `build()` (or `build(pass_no)`) stages the drawing to disk, re-reads it and returns
     (artifact_path, drawn_circuit) or (artifact_path, drawn_circuit, labels) (the re-read drawing's visible net
     names or the Drawing itself, see `compare_named`; else `labels` is used); it is called twice. Both passes must
     verify (compare_named exact, iso not False) and give identical compare_named + iso results. With
-    `require_same_artifact` the artifact bytes must match too."""
-    try:
-        takes_arg = len(inspect.signature(build).parameters) >= 1
-    except (TypeError, ValueError):
-        takes_arg = False
+    `require_same_artifact` the artifact bytes must match too.
+
+    "Identical results" compares the verdict content (`_gate_key`): every compare_named field with the diffs in a
+    canonical order, and the iso verdict fields. It leaves out the iso search effort (`visits`) and WHICH isomorphism
+    was found (`mapping`): both depend on device order, which a re-reader may change for an identical circuit."""
+    takes_arg = _takes_pass_no(build)
     passes: list = []
     keys: list = []
     for k in (1, 2):
@@ -1715,7 +1779,7 @@ def stage_twice(build, src: Circuit, *, params: bool = True, body: str = "auto",
         rec = verify_pair(src, drawn, params=params, body=body, strict_ds=strict_ds, budget=budget, labels=labs)
         passes.append({"artifact": str(p), "sha256": _sha256(p), "ok": rec["ok"], "named": rec["named"],
                        "iso": rec["iso"]})
-        keys.append(json.dumps({"named": rec["named"], "iso": rec["iso"]}, sort_keys=True, default=str))
+        keys.append(_gate_key(rec))
     identical = keys[0] == keys[1]
     same = passes[0]["sha256"] == passes[1]["sha256"]
     ok = identical and passes[0]["ok"] and passes[1]["ok"] and (same or not require_same_artifact)

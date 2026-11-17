@@ -738,9 +738,10 @@ def test_verdict_classification_from_report_text():
 def test_generic_setup_classes():
     s = V.generic_setup("* t\nR1 a b rpoly w=1u l=2u\nC1 a b 1p\nR2 a b {rval}\n", "")
     assert "permute capacitors" in s and "property parallel none" in s
-    for cl in ("r", "c", "l", "rpoly"):
+    for cl in ("r", "c", "rpoly"):
         assert f"property {{-circuit1 {cl}}} series disable" in s and f"property {{-circuit2 {cl}}} series disable" in s
-    assert "rval" not in s
+    assert "rval" not in s and "{-circuit1 l}" not in s          # only classes that occur
+    assert "series" not in V.generic_setup("* t\nM1 a b c d nmos\n")
 
 
 @needs_netgen
@@ -797,3 +798,75 @@ def test_stage_twice_with_labels(tmp_path):
     st = V.stage_twice(lambda: (p, d2, {"net2"}), s2)              # build reports its visible labels
     assert not st.ok and st.identical and "fails verification" in st.summary
     assert not V.stage_twice(lambda: (p, d2), s2, labels=["net2"]).ok
+
+
+def test_lvs_spice_open_pins_keep_card_shape():
+    src = parse_netlist("* t\nM1 out in 0 0 nmos w=1u\nR1 out x 1k\nC1 x 0 1p\n.end\n")
+    dr = copy.deepcopy(src)
+    dr.device("M1").pins["g"] = ""
+    dr.device("R1").pins["p"] = ""
+    txt = V.lvs_spice(dr, "top")
+    assert "M1 out n2s_open_M1_g 0 0 nmos" in txt and "R1 n2s_open_R1_p x 1k" in txt
+    back = V.cell(parse_netlist(txt), "top")
+    assert back.device("R1").params.get("value") == "1k" and back.device("M1").pins["s"] == "0"
+    assert V.compare_named(dr, back).ok                    # a dangling one-terminal net equals an open pin
+    assert V.is_auto_net("n2s_open_M1_g")
+
+
+def test_net_names_case_insensitive():
+    src = parse_netlist("* t\nM1 out in 0 0 nmos w=1u\nM2 out in vdd vdd pmos w=2u\n.end\n")
+    dr = copy.deepcopy(src)
+    dr.device("M2").pins["d"] = "OUT"                      # one SPICE node, spelled two ways
+    assert V.compare_named(src, dr).ok and V.iso(src, dr).exact is True and V.connection_f1(src, dr) == 1.0
+
+
+def test_stage_twice_ignores_device_order_and_search_effort(tmp_path):
+    lines = []
+    for i in range(5):                                     # a ring: many automorphisms, order-dependent search
+        lines += [f"MN{i} n{(i + 1) % 5} n{i} 0 0 nmos w=1u", f"MP{i} n{(i + 1) % 5} n{i} vdd vdd pmos w=2u"]
+    src = parse_netlist("* ring\n" + "\n".join(lines) + "\n.end\n")
+    p = tmp_path / "ring.spice"
+    p.write_text(V.lvs_spice(src, "ring"))
+
+    def build(k):
+        c = V.cell(parse_netlist(p.read_text()), "ring")
+        if k == 2:
+            c.devices.reverse()                            # same file and circuit, devices read in another order
+        return p, c
+
+    st = V.stage_twice(build, src)
+    assert st.ok and st.identical, st.summary
+
+
+def test_stage_twice_build_signatures(tmp_path):
+    src = parse_netlist("* t\nM1 out in 0 0 nmos w=1u\nR1 out vdd 1k\n.end\n")
+
+    def kwonly(*, out_dir=tmp_path):                       # options are not the pass number
+        q = out_dir / "a.sp"
+        q.write_text(V.lvs_spice(src, "t"))
+        return q, V.cell(parse_netlist(q.read_text()), "t")
+
+    def defaulted(out_dir=tmp_path):
+        return kwonly(out_dir=Path(out_dir))
+
+    calls = []
+
+    def numbered(k):
+        calls.append(k)
+        return kwonly()
+
+    assert V.stage_twice(kwonly, src).ok and V.stage_twice(defaulted, src).ok
+    assert V.stage_twice(numbered, src).ok and calls == [1, 2]
+
+
+@needs_netgen
+def test_netgen_one_sided_global_is_not_a_pin_mismatch():
+    deck = ("* t\n.global vdd!\n.subckt amp inp out\nM1 out inp 0 0 nmos w=1u\nM2 out out vdd! vdd! pmos w=2u\n"
+            ".ends amp\n.end\n")
+    src = V.cell(parse_netlist(deck), "amp")
+    exp = V.lvs_spice(src, "amp")                         # a Circuit keeps no .global
+    assert ".global" not in exp
+    r = V.netgen_lvs(deck, exp, "amp", "amp")
+    assert r["verdict"] == "MATCH", r["report_tail"]
+    i5 = parse_netlist("* t\nI5 vdd net2 DC=10e-6\nM1 net2 net2 0 0 nmos\n.end\n")
+    assert V.compare_named(i5, V.cell(parse_netlist(V.lvs_spice(i5, "t")), "t")).ok   # keyed source values kept

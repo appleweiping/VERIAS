@@ -32,6 +32,26 @@ Only facts about the data format are used here (no analog-canvas code). Verified
     devices on the same wired groups support it (`meta['parse']['card_order_fixed']`). Zero-volt current-sense
     sources it inserts (`V__icm_sense_*`) are dropped and their internal node merged into the sensed net.
 
+  * Evidence (`connectivityEvidence`) names its owner by `owner.objectId` (markers) or `owner.annotationId`
+    (net / power labels); a power label whose evidence has `powerDomain: 'ground'` is a ground label.
+
+Kinds (instance type -> netlist kind; survey of every type in the harvest, 2026-11-17, see `explicit_kind`)
+  * Primitives, by the definition's `electrical.deviceClass`: mos -> nmos / pmos (`mosBulkClass`; depletion
+    types included), bjt -> npn / pnp, jfet -> njfet / pjfet (the polarity is in the type name), resistor -> res
+    (variable, photo-, speaker), capacitor -> cap (variable, polarized), inductor -> ind (2 pins; compact,
+    variable), diode -> diode (zener, LED, Schottky), voltage-source -> vsrc (battery, sine, pulse, microphone,
+    ammeter), current-source -> isrc, vcvs vccs cccs ccvs, switch -> switch (ideal, simple, closed, externally
+    controlled). Multi-pin inductors by type: center-tap-inductor -> ctind, tcoil, xfmr.
+  * Behavioural blocks (netlisted as X cards of built-in models; not in netlist.PIN_ROLES, pins keep lowercase
+    names): every `opamp*` symbol (wide, differential, crossed, inputs-swapped) -> opamp; comparator;
+    voltage-amplifier -> amp; transconductance and differential-transconductance (gm blocks) -> ota; inverter
+    buffer and/nand/or/nor/xor/xnor gates -> inv buf and nand or nor xor xnor; d-flip-flop -> dff; adder;
+    multiplier -> mult; crystal -> xtal; potentiometer -> pot (pins p, w, n); ujt; put; shockley-diode ->
+    shockley.
+  * Cells: hierarchical-symbol-* instances and external subcircuits (`circuitBinding`, e.g. sym-dda) -> subckt.
+  * Anything else falls back to the card letter, else the sanitised type name, and is listed in
+    `meta['parse']['unmapped_types']` (the batch converter totals them; a test fails on any).
+
   * Without the extracted netlist (a bare project dict) pins take the names of their canvas groups: ground claim,
     cell terminal, net-label / name claim, else the canvas net id. On the harvest this bare reading partitions the
     drawn pins exactly like the netlist-backed one in 99.3 % of entries (the rest are the canvas's own
@@ -43,6 +63,7 @@ Public API
   check_drawing(dr)                 -> validation dict (also the geometric connectivity check)
   geometric_connectivity(dr)        -> net-agnostic wired pieces, label joins, unreachable nets, shorts
   full_circuit(dr)                  -> Drawing.to_circuit() with implicit pins restored (roles of PIN_ROLES only)
+  explicit_kind(type, el, target)   -> netlist kind of an instance type by an explicit rule, or None
   canvas_transform / ir_orientation -> the pin transform and its Drawing (rot, mirror) equivalent
 """
 from __future__ import annotations
@@ -68,18 +89,24 @@ CLASS_KIND = {
     "ccvs": "ccvs", "switch": "switch",
 }
 # instance type -> kind, for types whose definition has no deviceClass (behavioural blocks) or needs refinement
+# (multi-pin inductors). Every type of the harvest resolves through `explicit_kind` (module docstring, 'Kinds').
 TYPE_KIND = {
-    "nmos": "nmos", "pmos": "pmos", "npn": "npn", "pnp": "pnp",
+    "nmos": "nmos", "pmos": "pmos", "npn": "npn", "pnp": "pnp", "njfet": "njfet", "pjfet": "pjfet",
     "opamp": "opamp", "opamp-wide": "opamp", "opamp-differential": "opamp", "opamp-differential-crossed": "opamp",
-    "opamp-differential-wide": "opamp", "opamp-differential-wide-crossed": "opamp",
+    "opamp-differential-wide": "opamp", "opamp-differential-wide-crossed": "opamp", "opamp-inputs-swapped": "opamp",
     "comparator": "comparator", "voltage-amplifier": "amp", "crystal": "xtal",
+    "transconductance": "ota", "differential-transconductance": "ota",
     "inverter": "inv", "buffer": "buf", "and-gate": "and", "nand-gate": "nand", "or-gate": "or",
-    "nor-gate": "nor", "xor-gate": "xor", "xnor-gate": "xnor",
+    "nor-gate": "nor", "xor-gate": "xor", "xnor-gate": "xnor", "d-flip-flop": "dff",
+    "adder": "adder", "multiplier": "mult", "potentiometer": "pot",
+    "ujt": "ujt", "put": "put", "shockley-diode": "shockley",
     "center-tap-inductor": "ctind", "tcoil": "tcoil", "xfmr": "xfmr",
 }
+_OPAMP_TYPE = re.compile(r"^opamp(-|$)")          # future op-amp symbol variants
 # SPICE card letter -> kind (last resort for unknown types)
 LETTER_KIND = {"R": "res", "C": "cap", "L": "ind", "D": "diode", "V": "vsrc", "I": "isrc", "S": "switch",
-               "W": "switch", "E": "vcvs", "G": "vccs", "F": "cccs", "H": "ccvs", "X": "subckt", "B": "bsrc"}
+               "W": "switch", "E": "vcvs", "G": "vccs", "F": "cccs", "H": "ccvs", "X": "subckt", "B": "bsrc",
+               "J": "njfet"}
 # number of node tokens of a SPICE card by its letter (X: everything before the model; M/Q from pinOrder)
 LETTER_NODES = {"R": 2, "C": 2, "L": 2, "D": 2, "V": 2, "I": 2, "B": 2, "S": 4, "W": 2, "E": 4, "G": 4,
                 "F": 2, "H": 2, "M": 4, "Q": 3, "J": 3}
@@ -88,7 +115,9 @@ LETTER_IMPLICIT = {"S": ("p", "n", "cp", "cn"), "E": ("p", "n", "cp", "cn"), "G"
 _ROLE_MAP = {
     "mos": {"D": "d", "G": "g", "S": "s", "B": "b"},
     "bjt": {"C": "c", "B": "b", "E": "e"},
+    "jfet": {"D": "d", "G": "g", "S": "s"},
     "diode": {"A": "a", "K": "k"},
+    "pot": {"1": "p", "2": "n", "W": "w"},
 }
 _TWO_PIN_NAMES = (("1", "2"), ("+", "-"), ("P1", "P2"), ("P", "N"))
 
@@ -447,25 +476,39 @@ def _reconcile_card_order(recs, uf, iface, insts, defs) -> dict[str, dict[str, l
 
 
 # ============================================================================ the reader
-def _kind_of(itype: str, el: dict, card_letter: str, target: dict) -> str:
-    dclass = (el or {}).get("deviceClass")
-    if itype in ("nmos", "pmos", "npn", "pnp"):
+def explicit_kind(itype: str, el: dict | None = None, target: dict | None = None) -> str | None:
+    """Netlist kind of an instance type by an explicit rule (module docstring, 'Kinds'), or None when only a
+    fallback (card letter, type name) would name it. `el` is the definition's `electrical` block (deviceClass,
+    mosBulkClass, pinOrder), `target` the instance's `target` ({kind: ...})."""
+    el = el or {}
+    dclass = el.get("deviceClass")
+    if itype in ("nmos", "pmos", "npn", "pnp", "njfet", "pjfet"):
         return itype
     if dclass == "mos":
-        return (el or {}).get("mosBulkClass") or ("pmos" if "pmos" in itype else "nmos")
+        return el.get("mosBulkClass") or ("pmos" if "pmos" in itype else "nmos")
     if dclass == "bjt":
         return "pnp" if "pnp" in itype else "npn"
+    if dclass == "jfet":
+        return "pjfet" if "pjfet" in itype or itype.startswith("p") else "njfet"
     if dclass == "inductor":
-        n = len((el or {}).get("pinOrder") or [])
-        if n == 2:
-            return "ind"
-        return TYPE_KIND.get(itype, f"ind{n}")
+        return "ind" if len(el.get("pinOrder") or []) == 2 else TYPE_KIND.get(itype)
     if dclass in CLASS_KIND:
         return CLASS_KIND[dclass]
     if itype in TYPE_KIND:
         return TYPE_KIND[itype]
-    if itype.startswith("hierarchical-symbol") or (target or {}).get("kind") == "subcircuit":
+    if _OPAMP_TYPE.match(itype):
+        return "opamp"
+    if itype.startswith("hierarchical-symbol") or (target or {}).get("kind") in ("subcircuit", "external-subcircuit"):
         return "subckt"
+    return None
+
+
+def _kind_of(itype: str, el: dict, card_letter: str, target: dict) -> str:
+    k = explicit_kind(itype, el, target)
+    if k:
+        return k
+    if (el or {}).get("deviceClass") == "inductor":
+        return f"ind{len((el or {}).get('pinOrder') or [])}"
     if card_letter in LETTER_KIND:
         return LETTER_KIND[card_letter]
     return re.sub(r"[^a-z0-9_]+", "_", itype.lower()).strip("_") or "device"
@@ -481,8 +524,12 @@ def _role_of(kind: str, el: dict, pin: str, pin_names: list[str]) -> str:
         r = _ROLE_MAP["bjt"].get(pin)
         if r:
             return r
-    if kind == "diode":
-        r = _ROLE_MAP["diode"].get(pin)
+    if kind in ("njfet", "pjfet") or dclass == "jfet":
+        r = _ROLE_MAP["jfet"].get(pin)
+        if r:
+            return r
+    if kind in ("diode", "pot"):
+        r = _ROLE_MAP[kind].get(pin)
         if r:
             return r
     order = list((el or {}).get("pinOrder") or pin_names)
@@ -701,14 +748,22 @@ def read_gallery_project(entry_json: dict, *, check: bool = True) -> Drawing:
     card_dev: dict[int, str] = {}
     devices_without_card: list[str] = []
     unknown_pins: list[str] = []
-    name_count: Counter = Counter()
+    used_names: set[str] = set()
+    # figure reference names are reserved: a duplicate (or a card-name fallback) never takes another device's name
+    reserved = {inst["name"] for inst in doc.get("instances", []) if inst.get("name")
+                and inst["type"] not in MARKER_TYPES}
+    type_table: dict[str, dict] = {}
+    n_instances = 0
     recs: list[dict] = []
 
     # pass 1: every device instance with its card nodes mapped to symbol pins
     for inst in doc.get("instances", []):
         itype = inst["type"]
         if itype in MARKER_TYPES:
+            tt = type_table.setdefault(itype, {"kind": "label:" + MARKER_TYPES[itype], "n": 0, "explicit": True})
+            tt["n"] += 1
             continue
+        n_instances += 1
         cd = defs.get(itype) or {}
         sym = cd.get("symbol") or {}
         el = cd.get("electrical") or {}
@@ -721,18 +776,28 @@ def read_gallery_project(entry_json: dict, *, check: bool = True) -> Drawing:
         ln = line_of.get(inst["id"])
         card = _card_at(lines, ln) if ln is not None else ""
         letter = card[:1].upper() if card else ""
-        kind = _kind_of(itype, el, letter, inst.get("target") or {})
+        target = inst.get("target") or {}
+        kind = _kind_of(itype, el, letter, target)
+        tt = type_table.setdefault(itype, {
+            "kind": kind, "n": 0, "explicit": explicit_kind(itype, el, target) is not None,
+            "signature": [el.get("deviceClass"), el.get("mosBulkClass"), len(el.get("pinOrder") or []),
+                          target.get("kind")]})
+        tt["n"] += 1
         order = list(el.get("pinOrder") or [])
         cname, nodes, model, params = _split_card(card, len(order) or None) if card else ("", [], "", {})
         nodes = [alias.get(n, n) for n in nodes]
         node_pin = _map_nodes(nodes, order, letter, kind, model, blocks, cd.get("subcircuit") or {}, vis_names,
                               pin_alias.get(itype) or {})
         pin_net = {pn: net for (pn, _nm), net in zip(node_pin, nodes) if pn is not None}
-        name = inst.get("name") or cname or inst["id"]
-        name_count[name] += 1
-        if name_count[name] > 1:
-            issues.append(f"duplicate device name {name}")
-            name = f"{name}_{name_count[name]}"
+        base = inst.get("name") or cname or inst["id"]
+        name = base
+        if name in used_names or (not inst.get("name") and name in reserved):
+            k = 2
+            while f"{base}_{k}" in used_names or f"{base}_{k}" in reserved:
+                k += 1
+            name = f"{base}_{k}"
+            issues.append(f"duplicate device name {base} -> {name}")
+        used_names.add(name)
         if not card:
             devices_without_card.append(name)
         else:
@@ -804,7 +869,8 @@ def read_gallery_project(entry_json: dict, *, check: bool = True) -> Drawing:
             conflicts.append(sorted(cnt))
     evidence = {}
     for e in doc.get("connectivityEvidence", []) or []:
-        owner = (e.get("owner") or {}).get("objectId")
+        o = e.get("owner") or {}
+        owner = o.get("objectId") or o.get("annotationId")      # markers / net and power labels
         if owner:
             evidence[owner] = e
     term_by_id = {t.get("id"): t for t in terminals}
@@ -1041,7 +1107,10 @@ def read_gallery_project(entry_json: dict, *, check: bool = True) -> Drawing:
         "dashed_wires": dashed,
         "canvas_orientation": canvas_orient,
         "parse": {
+            "instances": n_instances,
             "n_cards": len(card_lines),
+            "instance_types": dict(sorted(type_table.items())),
+            "unmapped_types": sorted(t for t, tt in type_table.items() if not tt["explicit"]),
             "unmapped_cards": unmapped,
             "devices_without_card": devices_without_card,
             "aux_cards": sorted((_card_at(lines, i).split() or [""])[0] for i in aux_cards),
@@ -1207,7 +1276,12 @@ def geometric_connectivity(dr: Drawing, tol: float | None = None) -> dict:
 
 
 def check_drawing(dr: Drawing) -> dict:
-    """Per-entry validation: parse coverage, wire geometry and the geometric connectivity check."""
+    """Per-entry validation: parse coverage, wire geometry and the geometric connectivity check.
+
+    `ok` holds when nothing in `failed` fired: every netlist net reachable, no geometric short (one wired piece
+    with pins of several nets) or label short (a same-name join merging several nets), every pin on a net, every
+    route endpoint resolved, every card mapped to a device and every device to a card, as many devices as cards,
+    and no device instance lost (`meta['parse']['instances']`, when known)."""
     parse = dr.meta.get("parse", {})
     segs = axis = 0
     for w in dr.wires:
@@ -1225,11 +1299,24 @@ def check_drawing(dr: Drawing) -> dict:
     n_cards = parse.get("n_cards", len(dr.devices))
     unrouted_nets = {n for grp in parse.get("unrouted", []) for n in grp}
     unresolved = parse.get("route_endpoints_unresolved", 0)
-    ok = (not geo["unreachable"] and not pins_without_net and not unresolved
-          and not parse.get("unmapped_cards") and not parse.get("devices_without_card"))
+    n_inst = parse.get("instances", len(dr.devices))
+    conditions = {
+        "unreachable_nets": bool(geo["unreachable"]),
+        "shorts": bool(geo["shorts"]),
+        "label_shorts": bool(geo["label_shorts"]),
+        "pins_without_net": bool(pins_without_net),
+        "route_endpoints_unresolved": bool(unresolved),
+        "cards_unmapped": bool(parse.get("unmapped_cards")),
+        "devices_without_card": bool(parse.get("devices_without_card")),
+        "devices_ne_cards": len(dr.devices) != n_cards,
+        "devices_lost": len(dr.devices) != n_inst,
+    }
+    failed = [k for k, bad in conditions.items() if bad]
     return {
-        "ok": ok,
+        "ok": not failed,
+        "failed": failed,
         "devices": len(dr.devices),
+        "instances": n_inst,
         "cards": n_cards,
         "cards_unmapped": len(parse.get("unmapped_cards", [])),
         "devices_without_card": len(parse.get("devices_without_card", [])),
