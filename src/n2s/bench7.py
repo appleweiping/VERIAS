@@ -213,3 +213,103 @@ def load_design(text: str, name: str = "circuit", flatten: bool = True):
         c = flatten_circuit(c)
         c.subckts = subs
     return c
+
+
+# ----------------------------------------------------------------------------- leak-free deck from an original netlist
+_CANVAS_AUTO = re.compile(r"^net\d+$", re.I)
+
+
+def canonical_deck(text: str, seed_key: str, top: str | None = None) -> tuple[str, dict, str]:
+    """Keep the original deck (models, parameters, sub-circuit definitions, hierarchy) and remove layout hints
+    from the top cell only: shuffle its device cards (seeded per pair) and rename auto-generated nets (netN, as the
+    analog-canvas netlister names unnamed nets) to n1, n2, ... numbered in a seeded random order.
+    Returns (deck text, net rename map, top cell name)."""
+    from .netlist import _join_continuations
+
+    rng = random.Random(int(hashlib.sha256(seed_key.encode()).hexdigest()[:12], 16))
+    lines = _join_continuations(text)
+    blocks = [i for i, l in enumerate(lines) if l.split() and l.split()[0].lower() == ".subckt"]
+    if not blocks:
+        raise ValueError("no .subckt block")
+    names = [lines[i].split()[1] for i in blocks]
+    if top is None:
+        top = "dut" if "dut" in names else names[-1]
+    start = blocks[names.index(top)]
+    end = next(i for i in range(start + 1, len(lines)) if lines[i].split() and lines[i].split()[0].lower() == ".ends")
+    head, body, tail = lines[:start + 1], lines[start + 1:end], lines[end:]
+    dots = [l for l in body if l.startswith(".")]
+    cards = [l for l in body if not l.startswith(".")]
+    toks = {t for l in cards for t in l.split()[1:] if _CANVAS_AUTO.match(t)}
+    auto = sorted(toks)
+    rng.shuffle(auto)
+    taken = {t.lower() for l in lines for t in l.split()}
+    ren, k = {}, 1
+    for n in auto:
+        while f"n{k}" in taken:
+            k += 1
+        ren[n] = f"n{k}"
+        taken.add(f"n{k}")
+        k += 1
+    cards = [" ".join([l.split()[0]] + [ren.get(t, t) for t in l.split()[1:]]) for l in cards]
+    rng.shuffle(cards)
+    out = head + dots + cards + tail
+    return "\n".join(out) + "\n.end\n", ren, top
+
+
+def align_reference(ref, circuit, ren: dict):
+    """Rename the reference drawing's nets (auto-net map) and devices (to the deck's card names) so that the
+    reference and the generation input share names. A drawing device D matches the card named D, XD, MD, QD, ...
+    whose nets contain D's pin nets. Returns (aligned Drawing, name map ref->card, unmatched ref devices)."""
+    import copy
+
+    from .drawing import Drawing
+
+    dr = Drawing.from_dict(copy.deepcopy(ref.to_dict()))
+    for d in dr.devices.values():
+        for p in d.pins.values():
+            p.net = ren.get(p.net, p.net)
+    for w in dr.wires:
+        w.net = ren.get(w.net, w.net)
+    dr.junctions = [(x, y, ren.get(n, n)) for x, y, n in dr.junctions]
+    for lab in dr.labels:
+        lab.net = ren.get(lab.net, lab.net)
+    cards = {c.name.lower(): c for c in circuit.devices}
+    used, nmap, unmatched = set(), {}, []
+    for d in list(dr.devices.values()):
+        want = {p.net.lower() for p in d.pins.values() if p.net}
+        hit = None
+        for cand in (d.name, "X" + d.name, "M" + d.name, "Q" + d.name, "J" + d.name, "D" + d.name, "R" + d.name,
+                     "C" + d.name, "L" + d.name, "V" + d.name, "I" + d.name, "E" + d.name, "G" + d.name,
+                     "F" + d.name, "H" + d.name, "S" + d.name):
+            c = cards.get(cand.lower())
+            if c is not None and c.name not in used and want <= {n.lower() for n in c.pins.values()}:
+                hit = c
+                break
+        if hit is None:
+            unmatched.append(d.name)
+            continue
+        used.add(hit.name)
+        nmap[d.name] = hit.name
+    devs = {}
+    for old, d in dr.devices.items():
+        if old in nmap:
+            d.name = nmap[old]
+        devs[d.name] = d
+    dr.devices = devs
+    return dr, nmap, unmatched
+
+
+SKELETON_MIN_ACTIVE = 4
+
+
+def n_active(circuit) -> int:
+    return sum(1 for d in circuit.devices if d.kind in ACTIVE)
+
+
+def family_key(circuit) -> tuple[str, str]:
+    """(family hash, kind). Circuits with >= SKELETON_MIN_ACTIVE active devices are grouped by their skeleton
+    (passive/bias variants of one topology share a family); smaller circuits by exact topology, because their
+    skeletons are too generic (every single-transistor stage would collapse into one family)."""
+    if n_active(circuit) >= SKELETON_MIN_ACTIVE:
+        return topo_hash(circuit, skeleton=True), "skeleton"
+    return topo_hash(circuit), "exact"

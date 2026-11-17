@@ -19,6 +19,8 @@ PIN_ROLES = {
     "pmos": ("d", "g", "s", "b"),
     "npn": ("c", "b", "e"),
     "pnp": ("c", "b", "e"),
+    "njfet": ("d", "g", "s"),
+    "pjfet": ("d", "g", "s"),
     "res": ("p", "n"),
     "cap": ("p", "n"),
     "ind": ("p", "n"),
@@ -207,6 +209,8 @@ def parse_netlist(text: str, name: str = "circuit", flatten: bool = False) -> Ci
                 models[t[1].lower()] = typ
             elif typ in ("d",):
                 models[t[1].lower()] = "diode"
+            elif typ in ("njf", "pjf"):
+                models[t[1].lower()] = "njfet" if typ == "njf" else "pjfet"
 
     top = Circuit(name=name, devices=[])
     stack = [top]
@@ -216,7 +220,12 @@ def parse_netlist(text: str, name: str = "circuit", flatten: bool = False) -> Ci
             continue
         kw = t[0].lower()
         if kw == ".subckt":
-            sub = Circuit(name=t[1], devices=[], ports=[p for p in t[2:] if "=" not in p])
+            hdr = []
+            for p_ in t[2:]:
+                if p_.lower().rstrip(":") in ("params", "param") or "=" in p_:
+                    break
+                hdr.append(p_)
+            sub = Circuit(name=t[1], devices=[], ports=hdr)
             top.subckts[t[1]] = sub
             stack.append(sub)
             continue
@@ -229,6 +238,8 @@ def parse_netlist(text: str, name: str = "circuit", flatten: bool = False) -> Ci
         dev = _parse_device_line(l, models)
         if dev is not None:
             stack[-1].devices.append(dev)
+    for scope in [top, *top.subckts.values()]:
+        _resolve_x_cards(scope, top.subckts, models)
     if not any(l.lower().startswith("simulator lang=spectre") for l in lines):
         for scope in [top, *top.subckts.values()]:     # SPICE node names are case-insensitive
             _canon_case(scope)
@@ -312,11 +323,48 @@ def _parse_device_line(line: str, models: dict):
             if len(rest) > 3:
                 params.setdefault("value", rest[3])
             return _make_device(inst, "cccs" if letter == "F" else "ccvs", rest[:2], "", params)
+        if letter == "J":
+            model = rest[3] if len(rest) > 3 else "NJF"
+            kind = models.get(model.lower()) or ("pjfet" if re.search(r"pjf|pjfet|^p", model.lower()) else "njfet")
+            return _make_device(inst, kind if kind in ("njfet", "pjfet") else "njfet", rest[:3], model, params)
         if letter == "X":
             return _make_device(inst, "subckt", rest[:-1], rest[-1], params)
     except (IndexError, ValueError):
         return None
     return None
+
+
+_X_MOS = re.compile(r"(^|_)(n|p)fet|(^|_)(n|p)ch(_|$)|(^|_)(n|p)mos|nmos|pmos", re.I)
+_X_BJT = re.compile(r"(^|_)(npn|pnp)", re.I)
+
+
+def _resolve_x_cards(scope: Circuit, subckts: dict, models: dict):
+    """X cards: a PDK transistor called as a sub-circuit (sky130_fd_pr__nfet_01v8, nch_lvt, ...) with no local
+    definition becomes a MOS/BJT device (the card name is kept); an instance of a defined sub-circuit names its
+    pins after the definition's ports (lower case), so roles read like the cell interface (inp, out, vdd, ...)."""
+    out = []
+    for d in scope.devices:
+        if d.kind == "subckt":
+            nets = list(d.pins.values())
+            if d.model in subckts:
+                ports = subckts[d.model].ports
+                if len(ports) == len(nets):
+                    names, seen = [], {}
+                    for p_ in ports:
+                        k = p_.lower()
+                        seen[k] = seen.get(k, 0) + 1
+                        names.append(k if seen[k] == 1 else f"{k}_{seen[k]}")
+                    d.pins = dict(zip(names, nets))
+            elif _X_MOS.search(d.model or "") and len(nets) in (3, 4):
+                d2 = _make_device(d.name, _mos_polarity(d.model, models), nets, d.model, d.params)
+                if d2 is not None:
+                    d = d2
+            elif _X_BJT.search(d.model or "") and len(nets) in (3, 4):
+                d2 = _make_device(d.name, _bjt_polarity(d.model, models), nets[:3], d.model, d.params)
+                if d2 is not None:
+                    d = d2
+        out.append(d)
+    scope.devices = out
 
 
 def _make_device(inst, kind, nets, model, params):
