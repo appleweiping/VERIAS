@@ -1,0 +1,158 @@
+"""Aggregate round-7 runs into tables by dataset, circuit type and complexity, with paired comparisons.
+
+Inputs: runs/r7/<split>/<arm>.jsonl (scripts/r7/run7.py, scripts/r7/run_direct.py, studio drivers).
+Every pair of the evaluated set stays in every denominator: a pair an arm failed on counts as a failure (success 0)
+and its fidelity counts as 0 in the "all" columns (DF_X_all), so averages never hide failures; fidelity over
+successful pairs only is reported separately (DF_X_ok) with its n.
+
+Usage: python scripts/r7/analyze7.py --split dev --arms rules,prior,llm_direct --out results/r7/dev_tables.md
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import random
+import statistics as S
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+TERMS = ["tau_x_abs", "tau_y_pos", "row_ari", "col_ari", "orient_inv", "pair_recall", "port_side", "label_f1"]
+
+
+def load(split, arm):
+    p = ROOT / "runs/r7" / split / f"{arm}.jsonl"
+    rows = {}
+    if p.exists():
+        for line in p.read_text().splitlines():
+            if line.strip():
+                r = json.loads(line)
+                rows[r["pair"]] = r            # last record of a pair wins (reruns)
+    return rows
+
+
+def success(r) -> bool:
+    if r is None or r.get("error"):
+        return False
+    if "deliverable" in r:
+        return bool(r["deliverable"])
+    rt = r.get("xs_roundtrip") or {}
+    return bool(r.get("xs_named_ok") and r.get("xs_iso") and (rt.get("identical") or rt.get("semantic", True)))
+
+
+def df(r, key="df_named"):
+    d = (r or {}).get(key) or {}
+    v = d.get("DF_X")
+    return v if isinstance(v, (int, float)) else None
+
+
+def fmean(v):
+    v = [x for x in v if x is not None]
+    return S.mean(v) if v else None
+
+
+def boot_ci(diffs, n=2000, seed=0):
+    if len(diffs) < 3:
+        return (None, None)
+    rng = random.Random(seed)
+    ms = sorted(S.mean(rng.choice(diffs) for _ in diffs) for _ in range(n))
+    return (ms[int(0.025 * n)], ms[int(0.975 * n) - 1])
+
+
+def wilcoxon_p(diffs):
+    try:
+        from scipy.stats import wilcoxon
+        d = [x for x in diffs if abs(x) > 1e-12]
+        if len(d) < 6:
+            return None
+        return float(wilcoxon(d).pvalue)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def summarise(arm_rows, pairs):
+    n = len(pairs)
+    ok = [success(arm_rows.get(p)) for p in pairs]
+    dfo = [df(arm_rows.get(p)) for p in pairs]
+    df_all = [(v if (s and v is not None) else 0.0) for v, s in zip(dfo, ok)]
+    df_ok = [v for v, s in zip(dfo, ok) if s and v is not None]
+    out = {"n": n, "success": sum(ok) / n if n else None, "DF_X_all": fmean(df_all), "DF_X_ok": fmean(df_ok),
+           "n_ok": len(df_ok)}
+    for t in TERMS:
+        out[t] = fmean([((arm_rows.get(p) or {}).get("df_named") or {}).get(t) for p, s in zip(pairs, ok) if s])
+    rd = [((arm_rows.get(p) or {}).get("df_named") or {}) for p, s in zip(pairs, ok) if s]
+    out["crossings"] = fmean([x.get("crossings_cand") for x in rd])
+    out["bends"] = fmean([x.get("bends_cand") for x in rd])
+    cp = [((arm_rows.get(p) or {}).get("compact") or {}) for p, s in zip(pairs, ok) if s]
+    out["util"] = fmean([x.get("util") for x in cp])
+    out["time_s"] = fmean([(arm_rows.get(p) or {}).get("time") for p in pairs])
+    out["calls"] = fmean([(arm_rows.get(p) or {}).get("calls") for p in pairs])
+    return out
+
+
+def fmt(v, k=3):
+    return "–" if v is None else (f"{v:.{k}f}" if isinstance(v, float) else str(v))
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--split", default="dev")
+    ap.add_argument("--arms", required=True)
+    ap.add_argument("--common", action="store_true", help="restrict to pairs every arm attempted")
+    ap.add_argument("--out", default="")
+    a = ap.parse_args()
+    arms = a.arms.split(",")
+    man = {r["id"]: r for r in json.loads((ROOT / "data/r7_bench/manifest.json").read_text())["pairs"]}
+    data = {arm: load(a.split, arm) for arm in arms}
+    attempted = [set(d) for d in data.values() if d]
+    pairs = sorted(set.intersection(*attempted) if (a.common and attempted) else set.union(*attempted)) if attempted else []
+    lines = [f"# Round-7 results: split {a.split}, arms {', '.join(arms)} ({len(pairs)} pairs)", ""]
+    cols = ["n", "success", "DF_X_all", "DF_X_ok", "n_ok"] + TERMS + ["crossings", "bends", "util", "time_s", "calls"]
+
+    def table(title, groups):
+        lines.append(f"## {title}")
+        lines.append("")
+        lines.append("| group | arm | " + " | ".join(cols) + " |")
+        lines.append("|" + "---|" * (len(cols) + 2))
+        for g, ps in groups:
+            for arm in arms:
+                s = summarise(data[arm], ps)
+                lines.append(f"| {g} | {arm} | " + " | ".join(fmt(s[c]) for c in cols) + " |")
+        lines.append("")
+
+    table("Overall", [("all", pairs)])
+    for key, title in (("source", "By dataset"), ("type", "By circuit type"), ("complexity", "By complexity")):
+        gs = defaultdict(list)
+        for p in pairs:
+            gs[man[p][key]].append(p)
+        table(title, sorted(gs.items()))
+    # paired comparisons (DF_X_all) against the first arm
+    lines.append(f"## Paired differences vs {arms[0]} (DF_X_all; failures count 0)")
+    lines.append("")
+    lines.append("| arm | n | mean diff | 95% CI | wins/ties/losses | Wilcoxon p |")
+    lines.append("|---|---|---|---|---|---|")
+    for arm in arms[1:]:
+        ds = []
+        for p in pairs:
+            ra, rb = data[arms[0]].get(p), data[arm].get(p)
+            if ra is None or rb is None:
+                continue
+            va = df(ra) if success(ra) and df(ra) is not None else 0.0
+            vb = df(rb) if success(rb) and df(rb) is not None else 0.0
+            ds.append(vb - va)
+        lo, hi = boot_ci(ds)
+        w = sum(1 for x in ds if x > 1e-9), sum(1 for x in ds if abs(x) <= 1e-9), sum(1 for x in ds if x < -1e-9)
+        lines.append(f"| {arm} | {len(ds)} | {fmt(fmean(ds))} | [{fmt(lo)}, {fmt(hi)}] | {w[0]}/{w[1]}/{w[2]} | "
+                     f"{fmt(wilcoxon_p(ds), 4)} |")
+    txt = "\n".join(lines) + "\n"
+    if a.out:
+        Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.out).write_text(txt)
+    print(txt[:6000])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
