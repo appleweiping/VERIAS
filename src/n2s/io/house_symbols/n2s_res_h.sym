@@ -1,0 +1,23 @@
+v {xschem version=3.4.4 file_version=1.2
+}
+G {}
+K {type=resistor
+format="@name @pinlist @value"
+template="name=R1 value=1"
+n2s_kind=res n2s_engine=res_h}
+V {}
+S {}
+E {}
+L 4 0 10 12 10 {}
+L 4 12 10 15 17 {}
+L 4 15 17 21 3 {}
+L 4 21 3 27 17 {}
+L 4 27 17 33 3 {}
+L 4 33 3 39 17 {}
+L 4 39 17 45 3 {}
+L 4 45 3 48 10 {}
+L 4 48 10 60 10 {}
+B 5 -2.5 7.5 2.5 12.5 {name=p dir=inout pinnumber=1}
+B 5 57.5 7.5 62.5 12.5 {name=n dir=inout pinnumber=2}
+T {@name} 30 -30 0 0 0.2 0.2 {hcenter=true}
+T {@value} 30 22 0 0 0.2 0.2 {hcenter=true}

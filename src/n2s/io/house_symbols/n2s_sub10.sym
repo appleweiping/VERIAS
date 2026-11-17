@@ -1,0 +1,36 @@
+v {xschem version=3.4.4 file_version=1.2
+}
+G {}
+K {type=primitive
+format="@name @pinlist @model"
+template="name=X1 model=BLOCK"
+n2s_kind=subckt}
+V {}
+S {}
+E {}
+L 4 10 0 50 0 {}
+L 4 50 0 50 120 {}
+L 4 50 120 10 120 {}
+L 4 10 120 10 0 {}
+L 4 0 20 10 20 {}
+L 4 0 40 10 40 {}
+L 4 0 60 10 60 {}
+L 4 0 80 10 80 {}
+L 4 0 100 10 100 {}
+L 4 50 20 60 20 {}
+L 4 50 40 60 40 {}
+L 4 50 60 60 60 {}
+L 4 50 80 60 80 {}
+L 4 50 100 60 100 {}
+B 5 -2.5 17.5 2.5 22.5 {name=p0 dir=inout pinnumber=1}
+B 5 -2.5 37.5 2.5 42.5 {name=p1 dir=inout pinnumber=2}
+B 5 -2.5 57.5 2.5 62.5 {name=p2 dir=inout pinnumber=3}
+B 5 -2.5 77.5 2.5 82.5 {name=p3 dir=inout pinnumber=4}
+B 5 -2.5 97.5 2.5 102.5 {name=p4 dir=inout pinnumber=5}
+B 5 57.5 17.5 62.5 22.5 {name=p5 dir=inout pinnumber=6}
+B 5 57.5 37.5 62.5 42.5 {name=p6 dir=inout pinnumber=7}
+B 5 57.5 57.5 62.5 62.5 {name=p7 dir=inout pinnumber=8}
+B 5 57.5 77.5 62.5 82.5 {name=p8 dir=inout pinnumber=9}
+B 5 57.5 97.5 62.5 102.5 {name=p9 dir=inout pinnumber=10}
+T {@name} 30 -18 0 0 0.2 0.2 {hcenter=true}
+T {@model} 30 124 0 0 0.2 0.2 {hcenter=true}

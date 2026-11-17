@@ -182,7 +182,7 @@ def _sub_house(n: int) -> HouseSym:
 LABEL_SYMS = {
     "n2s_gnd.sym": ("ground", "label", "",
                     ["L 4 0 0 0 8 {}", "L 4 -10 8 10 8 {}", "L 4 -6 13 6 13 {}", "L 4 -2 18 2 18 {}"],
-                    ["T {@lab} 8 14 0 0 0.2 0.2 {}"]),
+                    ["T {@lab} 12 4 0 0 0.2 0.2 {}"]),
     "n2s_vdd.sym": ("power", "label", "",
                     ["L 4 0 0 0 -12 {}", "L 4 -10 -12 10 -12 {}"],
                     ["T {@lab} 0 -32 0 0 0.25 0.25 {hcenter=true}"]),
@@ -302,9 +302,9 @@ def house_symbol_text(file: str) -> str:
     if h.kind == "subckt":
         prims = subckt_symbol("X", len(h.pins)).prims
     elif h.kind == "switch":
-        prims = [p for p in LIB["vccs"].prims if p[0] != "fill"] + \
-                [("line", ((20, 20), (20, 26), (32, 34))), ("line", ((20, 36), (20, 40)))]
-        prims = [p for p in prims if not (p[0] == "line" and p[1] == ((20, 22), (20, 36)))]
+        prims = [("line", ((20, 0), (20, 18))), ("line", ((20, 42), (20, 60))), ("circle", (20, 20, 2, False)),
+                 ("circle", (20, 40, 2, False)), ("line", ((20, 38), (31, 22))), ("line", ((0, 20), (8, 20))),
+                 ("line", ((0, 40), (8, 40))), ("line", ((8, 14), (8, 46))), ("line", ((8, 30), (25, 30)))]
     else:
         prims = LIB[h.engine].prims
     k = (f"K {{type={h.stype}\nformat=\"{h.fmt}\"\ntemplate=\"{h.template}\"\n"
@@ -775,9 +775,9 @@ def parse_sym(text: str, name: str = "", path: str = "") -> SymDef:
         braces = [v for k, v in f if k == "brace"]
         pr = parse_props(braces[-1]) if braces else {}
         try:
-            if tag in ("K", "G") and braces and (tag == "K" or not sd.props):
+            if tag in ("K", "G") and braces:
                 p = parse_props(braces[0])
-                if p.get("type") or tag == "K":
+                if p.get("type") or (p and tag == "K"):
                     sd.props = p
                     sd.type = p.get("type", "")
                     sd.template = parse_props(p.get("template", ""))
@@ -1032,34 +1032,27 @@ def connectivity(points: list, segs: list, names: list, tol: float = TOL) -> _UF
 
 
 def junction_points(wire_segs: list, pin_pts: list, tol: float = TOL) -> list:
-    """Points where >= 3 connection arms meet (wire ends, pins, wire interiors count 2): the drawn junction dots."""
-    arms = Counter()
-    keyp = {}
+    """Points where >= 3 connection arms meet (wire ends and pins count 1, a wire passing through counts 2) and at
+    least one wire is involved: the junction dots an editor draws."""
+    def key(p):
+        return (round(p[0], 3), round(p[1], 3))
+
+    ends, pins, rep = Counter(), Counter(), {}
     for a, b in wire_segs:
         for p in (a, b):
-            k = (round(p[0], 3), round(p[1], 3))
-            arms[k] += 1
-            keyp[k] = p
+            ends[key(p)] += 1
+            rep[key(p)] = p
     for p in pin_pts:
-        k = (round(p[0], 3), round(p[1], 3))
-        if k in arms:
-            arms[k] += 1
-            keyp[k] = p
-        else:
-            keyp.setdefault(k, p)
+        pins[key(p)] += 1
+        rep.setdefault(key(p), p)
     out = []
-    cand = set(arms) | {(round(p[0], 3), round(p[1], 3)) for p in pin_pts}
-    for k in sorted(cand):
-        p = keyp[k]
-        n = arms.get(k, 0)
-        if k not in arms:
-            n = 1
-        interior = 0
-        for a, b in wire_segs:
-            if _on_seg(p, a, b, tol) and math.hypot(p[0] - a[0], p[1] - a[1]) > tol and \
-                    math.hypot(p[0] - b[0], p[1] - b[1]) > tol:
-                interior += 1
-        if n + 2 * interior >= 3 and (k in arms or interior):
+    for k in sorted(set(ends) | set(pins)):
+        p = rep[k]
+        interior = sum(1 for a, b in wire_segs if _on_seg(p, a, b, tol) and math.hypot(p[0] - a[0], p[1] - a[1]) > tol
+                       and math.hypot(p[0] - b[0], p[1] - b[1]) > tol)
+        if ends[k] + interior == 0:
+            continue
+        if ends[k] + pins[k] + 2 * interior >= 3:
             out.append(p)
     return out
 
@@ -1145,7 +1138,9 @@ def read_xschem(path, extra_dirs=()) -> Drawing:
     bulk = {}
     for j, inst, kind, roles in dev_insts:
         sd = inst.sd
-        name = str(inst.attr("name", "") or f"{inst.sym}_{j}")
+        name = str(inst.attr("name", "") or f"{Path(inst.sym).stem}_{j}")
+        if name in dr.devices:
+            name = f"{name}_{j}"
         pins = {}
         for pn, (x, y) in inst.pins().items():
             role = roles.get(pn, pn)
@@ -1183,7 +1178,6 @@ def read_xschem(path, extra_dirs=()) -> Drawing:
         dr.labels.append(DLabel(net, float(x), float(y), kind, lab, d))
     for i, w in enumerate(doc.wires):
         dr.wires.append(DWire(net_of(("w", i)), [(w.x1, w.y1), (w.x2, w.y2)]))
-    pin_pts = [p.x for p in []]
     pin_pts = [(p.x, p.y) for d in dr.devices.values() for p in d.pins.values()]
     jp = junction_points([((w.x1, w.y1), (w.x2, w.y2)) for w in doc.wires], pin_pts)
     for (x, y) in jp:
@@ -1223,14 +1217,15 @@ def _brace(p) -> str:
     return "{" + str(p) + "}"
 
 
-def rc_text(extra_dirs=(), netlist_dir=None) -> str:
+def rc_text(extra_dirs=(), netlist_dir=None, extra_lines=()) -> str:
     sd = sharedir()
     lines = ["# n2s xschemrc (generated)", "set XSCHEM_LIBRARY_PATH {}"]
     for d in [*extra_dirs, HOUSE_DIR, f"{sd}/xschem_library/devices", f"{sd}/xschem_library"]:
-        lines.append(f"append XSCHEM_LIBRARY_PATH :{_brace(Path(d).resolve() if Path(d).exists() else d)}")
+        lines.append(f"append XSCHEM_LIBRARY_PATH {_brace(':' + str(Path(d).resolve() if Path(d).exists() else d))}")
     lines += ["set bespice_listen_port {}", "set dark_colorscheme 0", "set transparent_svg 0", "set color_ps 1"]
     if netlist_dir:
         lines.append(f"set netlist_dir {_brace(netlist_dir)}")
+    lines += list(extra_lines)
     return "\n".join(lines) + "\n"
 
 
@@ -1242,7 +1237,7 @@ def _env(home: Path) -> dict:
     return env
 
 
-def run_xschem(args: list, sch_dir, extra_dirs=(), timeout: float = 60, xvfb: bool = False) -> tuple:
+def run_xschem(args: list, sch_dir, extra_dirs=(), timeout: float = 60, xvfb: bool = False, rc_extra=()) -> tuple:
     """Run xschem (batch) with a private HOME and an rc whose library path is sch_dir + extra_dirs + house + system.
     Returns (returncode, log, tmpdir) - the caller removes tmpdir."""
     exe = find_xschem()
@@ -1250,7 +1245,7 @@ def run_xschem(args: list, sch_dir, extra_dirs=(), timeout: float = 60, xvfb: bo
         raise XschemError("xschem not found (install xschem or set N2S_XSCHEM)")
     td = Path(tempfile.mkdtemp(prefix="n2s_xs_"))
     rc = td / "xschemrc"
-    rc.write_text(rc_text([sch_dir, *extra_dirs], netlist_dir=td), encoding="utf-8")
+    rc.write_text(rc_text([sch_dir, *extra_dirs], netlist_dir=td, extra_lines=rc_extra), encoding="utf-8")
     cmd = [exe, "-q", "-r", "--rcfile", str(rc), "--preinit", f"set XSCHEM_TMP_DIR {_brace(td)}", *args]
     if xvfb:
         xr = shutil.which("xvfb-run")
@@ -1274,6 +1269,7 @@ def netlist_xschem(path, lvs: bool = False, extra_dirs=(), timeout: float = 60) 
     if lvs:
         args += ["--tcl", "set lvs_netlist 1"]
     rc, log, td = run_xschem([*args, "-N", out_name, str(path)], path.parent, extra_dirs, timeout)
+    # the generated rc sets netlist_dir to the private tmp dir, so the netlist lands there
     try:
         # xschem -o is ignored when the rc sets netlist_dir; the rc points netlist_dir at td
         outp = td / out_name

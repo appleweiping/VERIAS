@@ -285,6 +285,27 @@ def test_wire_level_counts():
     assert s2["crossings_cand"] >= 2 and s2["crossings_ratio"] > 1.0
 
 
+def test_drawing_without_pin_nets_scores_one():
+    """Nets outside the isomorphism (here: no pin nets at all) fall back to same-name nets."""
+    ref = ota5()
+    for dev in ref.devices.values():
+        for p in dev.pins.values():
+            p.net = ""
+    s = best_score(ref, ref)
+    assert s["matched"] and s["DF_X"] == pytest.approx(1.0) and s["port_side"] == pytest.approx(1.0)
+
+
+def test_scoring_many_maps_is_fast():
+    import time
+    big = ladder(n_rows=10, n_cols=20)                                  # 200 devices
+    t = time.time()
+    s = best_score(random_baseline(big, 1), big)
+    assert s["matched"] and s["DF_X"] < 0.5
+    sym = ota5(single_ended=False)
+    assert best_score(sym, sym, max_maps=64)["n_maps"] == 2
+    assert time.time() - t < 30
+
+
 # ---------------------------------------------------------------------------------------------- compactness
 def test_compactness_regular_grid():
     devs = [two(f"R{i}", "res", (i % 3) * 60, (i // 3) * 60, f"a{i}", f"b{i}") for i in range(9)]

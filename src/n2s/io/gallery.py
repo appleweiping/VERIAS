@@ -36,6 +36,7 @@ Public API
 from __future__ import annotations
 
 import gzip
+import itertools
 import json
 import math
 import re
@@ -263,6 +264,176 @@ def _device_cards(lines: list[str], start: int, end: int) -> list[int]:
     return out
 
 
+_SENSE_NODE = re.compile(r"^__icm_sense_node_")
+_GREEK = {"α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "ε": "epsilon", "θ": "theta", "λ": "lambda",
+          "μ": "mu", "π": "pi", "ρ": "rho", "σ": "sigma", "τ": "tau", "φ": "phi", "ϕ": "phi", "χ": "chi",
+          "ψ": "psi", "ω": "omega", "Φ": "phi", "Ω": "omega", "Δ": "delta"}
+
+
+def _norm_name(s: str) -> str:
+    """Spelling-insensitive pin/port name (the netlister writes 'phi3' for a pin named 'φ3')."""
+    s = "".join(_GREEK.get(ch, ch) for ch in s)
+    return re.sub(r"[^a-z0-9+\-<>\[\]]", "", s.lower())
+
+
+def _pin_aliases(project: dict, defs: dict) -> dict[str, dict[str, str]]:
+    """symbol type -> {other name of a pin: symbol pin name}, from a definition's circuitBinding (model terminal
+    ids of an external subcircuit) and its subcircuit ports (port name -> pinName)."""
+    ext_terms = {}
+    for ed in project.get("externalSubcircuitDefinitions", []) or []:
+        for t in ed.get("terminals", []) or []:
+            if t.get("id") and t.get("name"):
+                ext_terms[t["id"]] = t["name"]
+    out: dict[str, dict[str, str]] = {}
+    for sid, cd in defs.items():
+        m: dict[str, str] = {}
+        for b in ((cd.get("circuitBinding") or {}).get("terminals") or []):
+            nm = ext_terms.get(b.get("terminalId"))
+            if nm and b.get("pinName"):
+                m[nm] = b["pinName"]
+        for port in ((cd.get("subcircuit") or {}).get("ports") or []):
+            if port.get("name") and port.get("pinName"):
+                m.setdefault(port["name"], port["pinName"])
+        if m:
+            out[sid] = m
+    return out
+
+
+def _netlister_aliases(lines: list[str], block: dict | None) -> tuple[dict[str, str], set[int]]:
+    """Cards the netlister adds that are not drawn: K (mutual coupling) statements and zero-volt current-sense
+    sources `V__icm_sense_* <net> __icm_sense_node_* DC 0` (for current-controlled sources). The sense node is
+    the drawn net itself, so it is aliased to the sensed net."""
+    alias: dict[str, str] = {}
+    aux: set[int] = set()
+    if block is None:
+        return alias, aux
+    for i in _device_cards(lines, block["start"], block["end"]):
+        toks = _card_at(lines, i).split()
+        if not toks:
+            continue
+        letter = toks[0][:1].upper()
+        if letter == "K":
+            aux.add(i)
+        elif letter == "V" and len(toks) >= 3 and (_SENSE_NODE.match(toks[1]) or _SENSE_NODE.match(toks[2])):
+            aux.add(i)
+            a, b = toks[1], toks[2]
+            if _SENSE_NODE.match(a):
+                a, b = b, a
+            alias[b] = a
+    for k in list(alias):          # chains (a sensed pin of a sensed pin)
+        seen = {k}
+        while alias[k] in alias and alias[k] not in seen:
+            seen.add(alias[k])
+            alias[k] = alias[alias[k]]
+    return alias, aux
+
+
+def _map_nodes(nodes, order, letter, kind, model, blocks, sub, vis_names, alias=None) -> list[tuple[str | None, str]]:
+    """Card node k -> (drawn symbol pin name or None, pin/port name). Authorities, in order: the definition's
+    pinOrder (primitives); the `.subckt` line of the X card's model in the netlist text (behavioural blocks and
+    hierarchical cells), its port names mapped to pins through the definition's subcircuit ports; the
+    definition's subcircuit ports; the drawn pin order."""
+    out: list[tuple[str | None, str]] = []
+    if order:
+        imp = LETTER_IMPLICIT.get(letter, ())
+        for k in range(len(nodes)):
+            if k < len(order):
+                out.append((order[k] if order[k] in vis_names else None, order[k]))
+            else:
+                out.append((None, imp[k] if k < len(imp) else ("sub" if kind in ("npn", "pnp") else f"n{k}")))
+        return out
+    port_pin = dict(alias or {})
+    port_pin.update({p.get("name"): p.get("pinName") for p in (sub.get("ports") or []) if p.get("pinName")})
+    if letter == "X" and model in blocks:
+        norm = {_norm_name(n): n for n in vis_names}
+        for k, pname in enumerate(blocks[model]["ports"][: len(nodes)]):
+            cand = port_pin.get(pname) or pname
+            hit = cand if cand in vis_names else next((n for n in vis_names if n.lower() == cand.lower()), None)
+            if hit is None:
+                hit = norm.get(_norm_name(cand))
+            out.append((hit, pname))
+        return out
+    if sub.get("ports"):
+        for k, port in enumerate(sub["ports"][: len(nodes)]):
+            pn = port.get("pinName") or port.get("name") or f"n{k}"
+            out.append((pn if pn in vis_names else None, port.get("name") or pn))
+        return out
+    for k in range(len(nodes)):
+        out.append((vis_names[k], vis_names[k]) if k < len(vis_names) else (None, f"n{k}"))
+    return out
+
+
+def _reconcile_card_order(recs, uf, iface, insts, defs) -> dict[str, dict[str, list[str]]]:
+    """Permute a device's card nets over its drawn pins when the wiring says so (see read_gallery_project).
+
+    Evidence for a pin is the set of nets that *other* owners put on its wired canvas group: other devices' card
+    nets, cell-port names, and the ground net name for groups holding a ground marker. Greedy: the permutation
+    with the largest gain in supported pins is applied first and the evidence updated, until no permutation gains;
+    a device is permuted at most once."""
+    owners: dict = defaultdict(dict)          # canvas group -> {owner: net}
+    for rec in recs:
+        for pn, net in rec["pin_net"].items():
+            key = ("T", rec["inst"]["id"], pn)
+            if key in uf.p:
+                owners[uf.find(key)][rec["name"]] = net
+    gnd_groups = set()
+    for iid, inst in insts.items():
+        sym = (defs.get(inst.get("type")) or {}).get("symbol") or {}
+        for p in sym.get("pins", [])[:1]:
+            key = ("T", iid, p.get("name"))
+            if key not in uf.p:
+                continue
+            t = iface.get(iid)
+            if t is not None and t.get("name"):
+                owners[uf.find(key)]["<port>"] = t["name"]
+            if MARKER_TYPES.get(inst.get("type")) == "ground":
+                gnd_groups.add(uf.find(key))
+    votes = Counter(n for g in gnd_groups for o, n in owners.get(g, {}).items() if not o.startswith("<"))
+    if votes:
+        gnd = votes.most_common(1)[0][0]
+        for g in gnd_groups:
+            owners[g]["<ground>"] = gnd
+
+    cand = []
+    for rec in recs:
+        pins = [pn for pn in rec["pin_net"] if ("T", rec["inst"]["id"], pn) in uf.p]
+        if 2 <= len(pins) <= 5:
+            cand.append((rec, pins, [uf.find(("T", rec["inst"]["id"], pn)) for pn in pins]))
+
+    def evaluate(rec, pins, groups):
+        others = [{n for o, n in owners[g].items() if o != rec["name"]} for g in groups]
+        cur = [rec["pin_net"][pn] for pn in pins]
+        if all(not oth or c in oth for c, oth in zip(cur, others)):
+            return 0, None
+        base = sum(c in oth for c, oth in zip(cur, others))
+        best, best_s = None, base
+        for perm in itertools.permutations(cur):
+            sc = sum(c in oth for c, oth in zip(perm, others))
+            if sc > best_s:
+                best, best_s = perm, sc
+        return best_s - base, best
+
+    fixed: dict[str, dict[str, list[str]]] = {}
+    done: set[str] = set()
+    for _ in range(len(cand)):
+        top = None
+        for rec, pins, groups in cand:
+            if rec["name"] in done:
+                continue
+            gain, perm = evaluate(rec, pins, groups)
+            if perm is not None and gain > 0 and (top is None or gain > top[0]):
+                top = (gain, rec, pins, groups, perm)
+        if top is None:
+            break
+        _gain, rec, pins, groups, perm = top
+        fixed[rec["name"]] = {pn: [rec["pin_net"][pn], n] for pn, n in zip(pins, perm) if rec["pin_net"][pn] != n}
+        for pn, g, n in zip(pins, groups, perm):
+            rec["pin_net"][pn] = n
+            owners[g][rec["name"]] = n
+        done.add(rec["name"])
+    return fixed
+
+
 # ============================================================================ the reader
 def _kind_of(itype: str, el: dict, card_letter: str, target: dict) -> str:
     dclass = (el or {}).get("deviceClass")
@@ -360,6 +531,7 @@ def read_gallery_project(entry_json: dict, *, check: bool = True) -> Drawing:
     junctions = {j["id"]: j for j in doc.get("junctions", [])}
     grid = float((doc.get("presentation") or {}).get("grid") or 10.0)
     issues: list[str] = []
+    pin_alias = _pin_aliases(project, defs)      # symbol type -> {model terminal / port name: symbol pin name}
 
     # ---------------------------------------------------------------- pin geometry
     pin_cache: dict[tuple[str, str], tuple[float, float] | None] = {}
@@ -376,7 +548,18 @@ def read_gallery_project(entry_json: dict, *, check: bool = True) -> Drawing:
                 return v
         return None
 
+    def canon_pin(iid: str, name: str) -> str:
+        """Routes may name a terminal by the bound model terminal (e.g. 'inp1') instead of the pin ('IN1+')."""
+        inst = insts.get(iid)
+        if inst is None:
+            return name
+        sym = (defs.get(inst["type"]) or {}).get("symbol") or {}
+        if any(p.get("name") == name for p in sym.get("pins", [])):
+            return name
+        return (pin_alias.get(inst["type"]) or {}).get(name, name)
+
     def pin_xy(iid: str, name: str):
+        name = canon_pin(iid, name)
         key = (iid, name)
         if key in pin_cache:
             return pin_cache[key]
@@ -414,7 +597,7 @@ def read_gallery_project(entry_json: dict, *, check: bool = True) -> Drawing:
 
     def endpoint_key(e: dict):
         if "terminal" in e:
-            return ("T", e["terminal"][0], e["terminal"][1])
+            return ("T", e["terminal"][0], canon_pin(e["terminal"][0], e["terminal"][1]))
         if "junction" in e:
             return ("J", e["junction"])
         return None
@@ -446,6 +629,7 @@ def read_gallery_project(entry_json: dict, *, check: bool = True) -> Drawing:
     if top_block is None and line_of:      # the block that holds the mapped cards
         first = min(line_of.values())
         top_block = next((b for b in blocks.values() if b["start"] < first < b["end"]), None)
+    alias, aux_cards = _netlister_aliases(lines, top_block)
     terminals = list((doc.get("netlist") or {}).get("terminals", []) or [])
     iface = {}
     for t in terminals:
@@ -453,14 +637,14 @@ def read_gallery_project(entry_json: dict, *, check: bool = True) -> Drawing:
             iface[iid] = t
 
     dr = Drawing(name=entry.get("id") or project.get("name") or top_name, unit=grid)
-    implicit: dict[str, dict[str, str]] = {}
-    pin_net_hint: dict[tuple, str] = {}      # canvas terminal key -> netlist net (drives naming of canvas groups)
     canvas_orient: dict[str, list] = {}
     card_dev: dict[int, str] = {}
     devices_without_card: list[str] = []
     unknown_pins: list[str] = []
     name_count: Counter = Counter()
+    recs: list[dict] = []
 
+    # pass 1: every device instance with its card nodes mapped to symbol pins
     for inst in doc.get("instances", []):
         itype = inst["type"]
         if itype in MARKER_TYPES:
@@ -468,7 +652,6 @@ def read_gallery_project(entry_json: dict, *, check: bool = True) -> Drawing:
         cd = defs.get(itype) or {}
         sym = cd.get("symbol") or {}
         el = cd.get("electrical") or {}
-        sub = cd.get("subcircuit") or {}
         v = variant_of(inst)
         vis = _visible_pins(sym, v)
         for p in sym.get("pins", []):      # a hidden pin that a route/contact ends on is drawn (auxiliary position)
@@ -481,30 +664,10 @@ def read_gallery_project(entry_json: dict, *, check: bool = True) -> Drawing:
         kind = _kind_of(itype, el, letter, inst.get("target") or {})
         order = list(el.get("pinOrder") or [])
         cname, nodes, model, params = _split_card(card, len(order) or None) if card else ("", [], "", {})
-        # card node k -> symbol pin name (or None = not drawn) + implicit role
-        node_pin: list[tuple[str | None, str]] = []
-        if order:
-            for k in range(len(nodes)):
-                if k < len(order):
-                    node_pin.append((order[k] if order[k] in vis_names else None, order[k]))
-                else:
-                    imp = LETTER_IMPLICIT.get(letter, ())
-                    node_pin.append((None, imp[k] if k < len(imp) else ("sub" if kind in ("npn", "pnp") else f"n{k}")))
-        elif sub.get("ports"):
-            for k, port in enumerate(sub["ports"][: len(nodes)]):
-                pn = port.get("pinName") or port.get("name") or f"n{k}"
-                node_pin.append((pn if pn in vis_names else None, port.get("name") or pn))
-        elif letter == "X" and model in blocks:
-            for k, pname in enumerate(blocks[model]["ports"][: len(nodes)]):
-                hit = pname if pname in vis_names else next((n for n in vis_names if n.lower() == pname.lower()), None)
-                node_pin.append((hit, pname))
-        else:
-            for k in range(len(nodes)):
-                node_pin.append((vis_names[k] if k < len(vis_names) else None, vis_names[k] if k < len(vis_names) else f"n{k}"))
-        pin_net: dict[str, str] = {}
-        for (pn, nm), net in zip(node_pin, nodes):
-            if pn is not None:
-                pin_net[pn] = net
+        nodes = [alias.get(n, n) for n in nodes]
+        node_pin = _map_nodes(nodes, order, letter, kind, model, blocks, cd.get("subcircuit") or {}, vis_names,
+                              pin_alias.get(itype) or {})
+        pin_net = {pn: net for (pn, _nm), net in zip(node_pin, nodes) if pn is not None}
         name = inst.get("name") or cname or inst["id"]
         name_count[name] += 1
         if name_count[name] > 1:
@@ -514,46 +677,60 @@ def read_gallery_project(entry_json: dict, *, check: bool = True) -> Drawing:
             devices_without_card.append(name)
         else:
             card_dev[ln] = name
+        imp: dict[str, str] = {}
+        imp_terms: dict[str, str] = {}
+        for (pn, nm), net in zip(node_pin, nodes):
+            if pn is None:
+                role = _role_of(kind, el, nm, order) if order else nm.lower()
+                imp[role] = net
+                imp_terms[nm] = net
+        recs.append({"inst": inst, "name": name, "kind": kind, "el": el, "sym": sym, "variant": v, "vis": vis,
+                     "vis_names": vis_names, "card": bool(card), "pin_net": pin_net, "imp": imp,
+                     "imp_terms": imp_terms, "model": model, "params": params})
+
+    # pass 2: the netlister may write a card's nodes in another order than the definition (e.g. dot order of
+    # coupled inductors). Where the wiring contradicts the card and other devices' pins on the same wired groups
+    # support a permutation of this card's nodes, take the permutation (recorded in meta['parse']).
+    card_order_fixed = _reconcile_card_order(recs, uf, iface, insts, defs)
+
+    # pass 3: build the devices
+    pin_net_hint: dict[tuple, str] = {}      # canvas terminal key -> netlist net (drives naming of canvas groups)
+    implicit: dict[str, dict[str, str]] = {}
+    for rec in recs:
+        inst, name, kind, el, sym, v = rec["inst"], rec["name"], rec["kind"], rec["el"], rec["sym"], rec["variant"]
         pins: dict[str, DPin] = {}
-        for p in vis:
+        for p in rec["vis"]:
             pn = p["name"]
-            role = _role_of(kind, el, pn, vis_names)
+            role = _role_of(kind, el, pn, rec["vis_names"])
             if role in pins:
                 role = f"{role}_{pn.lower()}"
             xy = pin_xy(inst["id"], pn)
-            net = pin_net.get(pn, "")
-            if card and pn not in pin_net:
+            net = rec["pin_net"].get(pn, "")
+            if rec["card"] and pn not in rec["pin_net"]:
                 unknown_pins.append(f"{name}.{pn}")
             pins[role] = DPin(role, xy[0], xy[1], net)
             if net:
                 pin_net_hint[("T", inst["id"], pn)] = net
-        imp: dict[str, str] = {}
-        for (pn, nm), net in zip(node_pin, nodes):
-            if pn is None:
-                role = _role_of(kind, el, nm, order or vis_names) if order else nm.lower()
-                imp[role] = net
-                # a hidden pin with an auxiliary position can still be the end of a (bulk) route
-                if pin_xy(inst["id"], nm) is not None:
-                    pin_net_hint[("T", inst["id"], nm)] = net
-        if imp:
-            implicit[name] = imp
+        if rec["imp"]:
+            implicit[name] = rec["imp"]
+        for nm, net in rec["imp_terms"].items():      # hidden pins still name canvas nets (nets[].at may be one)
+            pin_net_hint.setdefault(("T", inst["id"], nm), net)
         rot = float(inst.get("rotation", 0) or 0)
         mir = inst.get("mirror", "none") or "none"
         irot, imir = ir_orientation(rot, mir)
         if mir in ("vertical", "both"):
             canvas_orient[name] = [rot, mir]
+        cx, cy = _xy(inst["coordinate"])
         bbox = None
         ink = _local_ink(sym, v)
         if ink:
-            cx, cy = _xy(inst["coordinate"])
             tp = [canvas_transform(x, y, rot, mir) for x, y in ink]
-            bbox = (_r(cx + min(p[0] for p in tp)), _r(cy + min(p[1] for p in tp)),
-                    _r(cx + max(p[0] for p in tp)), _r(cy + max(p[1] for p in tp)))
+            bbox = (_r(cx + min(q[0] for q in tp)), _r(cy + min(q[1] for q in tp)),
+                    _r(cx + max(q[0] for q in tp)), _r(cy + max(q[1] for q in tp)))
         merged_params = {str(k).lower(): str(val) for k, val in (inst.get("parameters") or {}).items()}
-        merged_params.update(params)
-        cx, cy = _xy(inst["coordinate"])
+        merged_params.update(rec["params"])
         dr.devices[name] = DDevice(name=name, kind=kind, x=_r(cx), y=_r(cy), rot=irot, mirror=imir, pins=pins,
-                                   bbox=bbox, model=model, params=merged_params, symbol=itype)
+                                   bbox=bbox, model=rec["model"], params=merged_params, symbol=inst["type"])
 
     # ---------------------------------------------------------------- name the canvas groups
     group_names: dict = defaultdict(Counter)
@@ -667,6 +844,17 @@ def read_gallery_project(entry_json: dict, *, check: bool = True) -> Drawing:
             legs[lg["id"]] = (r["id"], k + 1)
     label_mismatch = []
     floating = 0
+    snapped: list = []
+
+    def text_of(a, net, ev):
+        b = a.get("bind")
+        text = ""
+        if isinstance(b, dict) and b.get("kind") == "cell-terminal-name":
+            text = (term_by_id.get(b.get("terminalId")) or {}).get("name", "")
+        elif isinstance(b, dict) and b.get("kind") == "net-name":
+            text = net
+        return text or _runs_text(a.get("text")) or _runs_text(a.get("format")) or ev.get("name", "") or net
+
     for a in doc.get("annotations", []) or []:
         an = a.get("anchor") or {}
         kind = "power" if a.get("kind") == "power-label" else "net"
@@ -695,6 +883,7 @@ def read_gallery_project(entry_json: dict, *, check: bool = True) -> Drawing:
                     pn = sym["pins"][0]["name"]
                     xy = pin_xy(oid, pn)
                     geo_net = name_for_key(("T", oid, pn))
+        to_snap = xy is None
         if xy is None:
             fb = an.get("position") or an.get("fallbackPosition")
             if fb is None:
@@ -703,19 +892,39 @@ def read_gallery_project(entry_json: dict, *, check: bool = True) -> Drawing:
             xy = tuple(_r(c) for c in _xy(fb))
             floating += an.get("kind") != "free"
         net = netid_name.get(a.get("netId"), "") or geo_net
+        if to_snap and net:
+            # a free label is bound to its net by id and drawn beside a wire stub: its connection point is the
+            # nearest point of that net (within SNAP_GRID grid steps); farther labels stay where they are
+            hit = _nearest_on_net(dr, net, xy)
+            if hit is not None and hit[1] <= SNAP_GRID * grid:
+                snapped.append([text_of(a, net, ev), round(hit[1], 3)])
+                xy = hit[0]
         if geo_net and net and geo_net != net:
             label_mismatch.append([a.get("id"), net, geo_net])
-        b = a.get("bind")
-        text = ""
-        if isinstance(b, dict) and b.get("kind") == "cell-terminal-name":
-            text = (term_by_id.get(b.get("terminalId")) or {}).get("name", "")
-        elif isinstance(b, dict) and b.get("kind") == "net-name":
-            text = net
-        text = text or _runs_text(a.get("text")) or _runs_text(a.get("format")) or ev.get("name", "") or net
+        text = text_of(a, net, ev)
         dr.labels.append(DLabel(net or text, xy[0], xy[1], kind, text, ""))
 
+    # ---------------------------------------------------------------- connections the canvas left undrawn
+    # `connections.unrouted` lists terminals the canvas knows are joined but has no wire for. Groups that only
+    # join hidden pins (implicit MOS bulk) are not drawn by design; the others are visible gaps in the redraw.
+    drawn_terms = set()
+    for rec in recs:
+        for p in rec["vis"]:
+            drawn_terms.add((rec["inst"]["id"], p["name"]))
+    for inst in doc.get("instances", []):
+        if inst["type"] in MARKER_TYPES:
+            for p in ((defs.get(inst["type"]) or {}).get("symbol") or {}).get("pins", [])[:1]:
+                drawn_terms.add((inst["id"], p["name"]))
+    unrouted = []
+    for grp in (doc.get("connections") or {}).get("unrouted", []) or []:
+        ends = [e for e in grp if ("terminal" in e and tuple(e["terminal"]) in drawn_terms) or "junction" in e]
+        if len(ends) >= 2:
+            nets = sorted({name_for_key(endpoint_key(e)) for e in ends} - {""})
+            unrouted.append(nets)
+
     # ---------------------------------------------------------------- cards that no instance claims
-    card_lines = _device_cards(lines, top_block["start"], top_block["end"]) if top_block else []
+    card_lines = [i for i in (_device_cards(lines, top_block["start"], top_block["end"]) if top_block else [])
+                  if i not in aux_cards]
     unmapped = [(_card_at(lines, i).split() or [""])[0] for i in card_lines if i not in card_dev]
     top_ports = list(top_block["ports"]) if top_block else []
     known = {p["name"] for p in ports_meta}
@@ -739,12 +948,17 @@ def read_gallery_project(entry_json: dict, *, check: bool = True) -> Drawing:
             "n_cards": len(card_lines),
             "unmapped_cards": unmapped,
             "devices_without_card": devices_without_card,
+            "aux_cards": sorted((_card_at(lines, i).split() or [""])[0] for i in aux_cards),
+            "net_aliases": dict(sorted(alias.items())),
+            "card_order_fixed": card_order_fixed,
             "pins_unmapped_to_card": unknown_pins,
             "route_endpoints": n_endpoints,
             "route_endpoints_unresolved": n_unresolved,
             "canvas_group_conflicts": conflicts,
             "label_net_mismatch": label_mismatch,
             "labels_off_anchor": floating,
+            "labels_snapped": snapped,
+            "unrouted": unrouted,
             "issues": issues,
         },
     }
@@ -754,6 +968,34 @@ def read_gallery_project(entry_json: dict, *, check: bool = True) -> Drawing:
 
 
 # ============================================================================ geometric connectivity
+SNAP_GRID = 5.0     # free net labels farther than this many grid steps from their net are left floating
+
+
+def _nearest_on_net(dr: Drawing, net: str, xy) -> tuple[tuple[float, float], float] | None:
+    """Nearest point of `net` (its wire segments and device pins) to `xy`, with the distance."""
+    px, py = xy
+    best = None
+    for w in dr.wires:
+        if w.net != net:
+            continue
+        for k in range(len(w.pts) - 1):
+            (x0, y0), (x1, y1) = w.pts[k], w.pts[k + 1]
+            dx, dy = x1 - x0, y1 - y0
+            ll = dx * dx + dy * dy
+            t = 0.0 if ll == 0 else max(0.0, min(1.0, ((px - x0) * dx + (py - y0) * dy) / ll))
+            q = (_r(x0 + t * dx), _r(y0 + t * dy))
+            d = math.hypot(px - q[0], py - q[1])
+            if best is None or d < best[1]:
+                best = (q, d)
+    for dev in dr.devices.values():
+        for p in dev.pins.values():
+            if p.net == net:
+                d = math.hypot(px - p.x, py - p.y)
+                if best is None or d < best[1]:
+                    best = ((p.x, p.y), d)
+    return best
+
+
 def _on_seg(px, py, a, b, tol) -> bool:
     (x0, y0), (x1, y1) = a, b
     if not (min(x0, x1) - tol <= px <= max(x0, x1) + tol and min(y0, y1) - tol <= py <= max(y0, y1) + tol):
@@ -770,10 +1012,12 @@ def geometric_connectivity(dr: Drawing, tol: float | None = None) -> dict:
 
     Pieces: device pins, wire polylines, junction dots and label/marker points are joined when a point lies on a
     wire segment (T-joints, ends) or two points coincide; crossing segment interiors do not join. Pieces are then
-    joined through labels/markers that show the same text (ground markers by their claim, e.g. '0').
+    joined through the labels/markers attached to them that name the same net (the name a label shows is the
+    net it is bound to; markers touching nothing join nothing).
 
     Returns: unreachable nets (pins of one netlist net in more than one joined group), shorts (one wired piece
-    holding pins of several nets), label-joined nets, floating labels and per-net piece counts.
+    holding pins of several nets), label shorts (a label join merging several nets), label-joined nets, floating
+    labels and per-net piece counts.
     """
     tol = dr.unit * 0.25 if tol is None else tol
     cell = max(dr.unit * 4.0, 8 * tol, 1.0)
@@ -831,13 +1075,14 @@ def geometric_connectivity(dr: Drawing, tol: float | None = None) -> dict:
     floating = []
     for k, lab in enumerate(dr.labels):
         root = uf.find(("lab", k))
-        key = ("gnd", lab.text or "0") if lab.kind == "ground" else ("name", (lab.text or lab.net).strip())
+        key = (lab.net or lab.text).strip()
         label_root[k] = (root, key)
         if root not in attached_roots:
             floating.append(lab.text or lab.net)
     juf = _UF()
     for k, (root, key) in label_root.items():
-        juf.union(("piece", root), ("key", key))
+        if root in attached_roots and key:
+            juf.union(("piece", root), ("key", key))
     net_groups: dict[str, set] = defaultdict(set)
     net_pieces: dict[str, set] = defaultdict(set)
     for d in dr.devices.values():
@@ -847,11 +1092,17 @@ def geometric_connectivity(dr: Drawing, tol: float | None = None) -> dict:
                 net_pieces[p.net].add(root)
                 net_groups[p.net].add(juf.find(("piece", root)))
     unreachable = {n: len(g) for n, g in net_groups.items() if len(g) > 1}
+    group_nets: dict = defaultdict(set)
+    for n, gs in net_groups.items():
+        for g in gs:
+            group_nets[g].add(n)
+    label_shorts = sorted(sorted(ns) for ns in group_nets.values() if len(ns) > 1)
     label_joined = sorted(n for n, ps in net_pieces.items() if len(ps) > 1 and n not in unreachable)
     return {
         "nets": len(net_groups),
         "unreachable": dict(sorted(unreachable.items())),
         "shorts": shorts,
+        "label_shorts": label_shorts,
         "label_joined": label_joined,
         "floating_labels": sorted(floating),
         "pieces": {n: len(ps) for n, ps in sorted(net_pieces.items()) if len(ps) > 1},
@@ -896,11 +1147,15 @@ def check_drawing(dr: Drawing) -> dict:
         "implicit_only_nets": sorted(imp_nets - drawn_nets),
         "unreachable_nets": geo["unreachable"],
         "shorts": geo["shorts"],
+        "label_shorts": geo["label_shorts"],
         "label_joined_nets": geo["label_joined"],
+        "labels_snapped": len(parse.get("labels_snapped", [])),
         "floating_labels": geo["floating_labels"],
         "net_components_gt1": {n: c for n, c in sorted(comps.items()) if c > 1},
         "canvas_group_conflicts": len(parse.get("canvas_group_conflicts", [])),
         "label_net_mismatch": len(parse.get("label_net_mismatch", [])),
+        "unrouted_nets": sorted({n for grp in parse.get("unrouted", []) for n in grp}),
+        "unreachable_explained": sorted(set(geo["unreachable"]) & {n for grp in parse.get("unrouted", []) for n in grp}),
     }
 
 

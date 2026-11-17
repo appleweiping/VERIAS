@@ -1,0 +1,18 @@
+v {xschem version=3.4.4 file_version=1.2
+}
+G {}
+K {type=capacitor
+format="@name @pinlist @value"
+template="name=C1 value=1"
+n2s_kind=cap n2s_engine=cap_h}
+V {}
+S {}
+E {}
+L 4 0 10 26 10 {}
+L 4 26 0 26 20 {}
+L 4 34 0 34 20 {}
+L 4 34 10 60 10 {}
+B 5 -2.5 7.5 2.5 12.5 {name=p dir=inout pinnumber=1}
+B 5 57.5 7.5 62.5 12.5 {name=n dir=inout pinnumber=2}
+T {@name} 30 -30 0 0 0.2 0.2 {hcenter=true}
+T {@value} 30 22 0 0 0.2 0.2 {hcenter=true}

@@ -1,0 +1,18 @@
+v {xschem version=3.4.4 file_version=1.2
+}
+G {}
+K {type=diode
+format="@name @pinlist @model"
+template="name=D1 model=D"
+n2s_kind=diode n2s_engine=diode_h}
+V {}
+S {}
+E {}
+L 4 0 10 24 10 {}
+P 4 4 24 2 24 18 36 10 24 2 {fill=true}
+L 4 36 2 36 18 {}
+L 4 36 10 60 10 {}
+B 5 -2.5 7.5 2.5 12.5 {name=a dir=inout pinnumber=1}
+B 5 57.5 7.5 62.5 12.5 {name=k dir=inout pinnumber=2}
+T {@name} 30 -30 0 0 0.2 0.2 {hcenter=true}
+T {@model} 30 22 0 0 0.2 0.2 {hcenter=true}

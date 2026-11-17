@@ -1,0 +1,18 @@
+v {xschem version=3.4.4 file_version=1.2
+}
+G {}
+K {type=primitive
+format="@name @pinlist @model"
+template="name=X1 model=BLOCK"
+n2s_kind=subckt}
+V {}
+S {}
+E {}
+L 4 10 0 50 0 {}
+L 4 50 0 50 60 {}
+L 4 50 60 10 60 {}
+L 4 10 60 10 0 {}
+L 4 0 20 10 20 {}
+B 5 -2.5 17.5 2.5 22.5 {name=p0 dir=inout pinnumber=1}
+T {@name} 30 -18 0 0 0.2 0.2 {hcenter=true}
+T {@model} 30 64 0 0 0.2 0.2 {hcenter=true}

@@ -318,6 +318,27 @@ def net_map(cand: Drawing, ref: Drawing, dmap: dict) -> dict:
     return out
 
 
+def _all_nets(d: Drawing) -> set:
+    out = set(d.nets())
+    out.update(w.net for w in d.wires if w.net)
+    out.update(lab.net for lab in d.labels if lab.net)
+    out.update(j[2] for j in d.junctions if j[2])
+    return out
+
+
+def complete_net_map(nmap: dict, cand: Drawing, ref: Drawing) -> dict:
+    """Extend a net map with same-name nets for the nets outside the isomorphism (label-only nets, body-only nets of
+    dropped bodies, drawings without pin nets), keeping it injective."""
+    out = dict(nmap)
+    used = set(out.values())
+    rn = _all_nets(ref)
+    for n in sorted(_all_nets(cand)):
+        if n not in out and n in rn and n not in used:
+            out[n] = n
+            used.add(n)
+    return out
+
+
 # ============================================================================ per-drawing preparation
 def _flip_device(dev: DDevice) -> DDevice:
     pins = {r: DPin(p.role, -p.x, p.y, p.net) for r, p in dev.pins.items()}
@@ -405,6 +426,10 @@ class _Prep:
             self.sides_any.setdefault(lab.net, set()).add(s)
             if lab.kind in MARKER_KINDS:
                 self.sides.setdefault(lab.net, set()).add(s)
+        self.desc = {n: orientation_descriptor(dev) for n, dev in d.devices.items()}
+        self.pairs = [(a, b) for a, b in combinations(sorted(d.devices), 2)
+                      if _mirror_pair(d.devices[a].kind, d.devices[b].kind, self.desc[a], self.desc[b],
+                                      self.centers[a], self.centers[b], self.pitch)]
         self.crossings = len(crossing_points(d))
         self.bends = len(bend_points(d))
         self.labels = sum(lab.kind == "net" for lab in d.labels)
@@ -430,12 +455,13 @@ def _procrustes(X: np.ndarray, Y: np.ndarray):
     return np.linalg.norm(s * Xc @ R - Yc, axis=1)
 
 
-def _mirror_pair(da: DDevice, db: DDevice, ca, cb, p: float) -> bool:
-    if da.kind != db.kind or da.kind not in TRANSISTORS:
+def _mirror_pair(ka: str, kb: str, oa: dict, ob: dict, ca, cb, p: float) -> bool:
+    """Horizontal mirror images: same transistor kind, same row (0.35 pitch), apart in x, opposite gate sides, same
+    drain direction."""
+    if ka != kb or ka not in TRANSISTORS:
         return False
     if abs(ca[1] - cb[1]) > TIE * p or abs(ca[0] - cb[0]) <= TIE * p:
         return False
-    oa, ob = orientation_descriptor(da), orientation_descriptor(db)
     if not oa.get("gate") or not ob.get("gate") or oa["gate"] == ob["gate"]:
         return False
     if oa.get("drain") and ob.get("drain") and oa["drain"] != ob["drain"]:
@@ -445,6 +471,7 @@ def _mirror_pair(da: DDevice, db: DDevice, ca, cb, p: float) -> bool:
 
 def _score(pc: _Prep, pr: _Prep, dmap: dict, nmap: dict) -> dict:
     cand, ref = pc.d, pr.d
+    nmap = complete_net_map(nmap, cand, ref)
     common = sorted((c, r) for c, r in dmap.items() if c in cand.devices and r in ref.devices)
     out: dict = {"n_cand": len(cand.devices), "n_ref": len(ref.devices), "n_common": len(common),
                  "coverage": len(common) / max(1, len(ref.devices)), "pitch_cand": pc.pitch, "pitch_ref": pr.pitch}
@@ -466,13 +493,14 @@ def _score(pc: _Prep, pr: _Prep, dmap: dict, nmap: dict) -> dict:
 
     # ------------------------------------------------ orientation (roles matched through the net map)
     remap = {c: _renamed(cand.devices[c], _role_map(cand.devices[c], ref.devices[r], nmap)) for c, r in common}
+    cdesc = {r: orientation_descriptor(remap[c]) for c, r in common}
     agree = agree_m = tot = 0
     for c, r in common:
-        o_ref = orientation_descriptor(ref.devices[r])
+        o_ref = pr.desc[r]
         if not o_ref:
             continue
         tot += 1
-        agree += orientation_descriptor(remap[c]) == o_ref
+        agree += cdesc[r] == o_ref
         agree_m += orientation_descriptor(_flip_device(remap[c])) == o_ref
     out["n_orient"] = tot
     out["orient"] = agree / tot if tot else None
@@ -481,9 +509,9 @@ def _score(pc: _Prep, pr: _Prep, dmap: dict, nmap: dict) -> dict:
 
     # ------------------------------------------------ mirror pairs
     inv = {r: c for c, r in common}
-    ref_pairs = [(a, b) for a, b in combinations(keys, 2)
-                 if _mirror_pair(ref.devices[a], ref.devices[b], rc[a], rc[b], pr.pitch)]
-    hit = sum(_mirror_pair(remap[inv[a]], remap[inv[b]], gc[a], gc[b], pc.pitch) for a, b in ref_pairs)
+    ref_pairs = [(a, b) for a, b in pr.pairs if a in inv and b in inv]
+    hit = sum(_mirror_pair(cand.devices[inv[a]].kind, cand.devices[inv[b]].kind, cdesc[a], cdesc[b], gc[a], gc[b],
+                           pc.pitch) for a, b in ref_pairs)
     out["n_pairs_ref"] = len(ref_pairs)
     out["pair_recall"] = hit / len(ref_pairs) if ref_pairs else None
 
@@ -500,8 +528,9 @@ def _score(pc: _Prep, pr: _Prep, dmap: dict, nmap: dict) -> dict:
     # ------------------------------------------------ port / marker sides
     ref_sides = {n: s - {"I"} for n, s in pr.sides.items() if s - {"I"}}
     hit = hit_m = 0
+    inv_net = {r: c for c, r in nmap.items()}
     for n, rs in ref_sides.items():
-        cn = next((c for c, r in nmap.items() if r == n), None)
+        cn = inv_net.get(n)
         cs = (pc.sides.get(cn) or pc.sides_any.get(cn) or set()) - {"I"} if cn is not None else set()
         hit += bool(cs & rs)
         hit_m += bool(_flip_sides(cs) & rs)
@@ -669,6 +698,6 @@ def mirror_drawing(d: Drawing) -> Drawing:
     return out
 
 
-__all__ = ["correspond", "correspond_info", "net_map", "score", "best_score", "compactness",
+__all__ = ["correspond", "correspond_info", "net_map", "complete_net_map", "score", "best_score", "compactness",
            "content_free_baseline", "random_baseline", "mirror_drawing", "connectivity_graph", "kendall_tau_b",
            "adjusted_rand_index", "cluster_ranks", "pitch", "DF_TERMS", "TIE"]

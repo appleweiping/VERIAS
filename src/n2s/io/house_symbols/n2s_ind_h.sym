@@ -1,0 +1,20 @@
+v {xschem version=3.4.4 file_version=1.2
+}
+G {}
+K {type=inductor
+format="@name @pinlist @value"
+template="name=L1 value=1"
+n2s_kind=ind n2s_engine=ind_h}
+V {}
+S {}
+E {}
+L 4 0 10 10 10 {}
+A 4 15 10 5 0 180 {}
+A 4 25 10 5 0 180 {}
+A 4 35 10 5 0 180 {}
+A 4 45 10 5 0 180 {}
+L 4 50 10 60 10 {}
+B 5 -2.5 7.5 2.5 12.5 {name=p dir=inout pinnumber=1}
+B 5 57.5 7.5 62.5 12.5 {name=n dir=inout pinnumber=2}
+T {@name} 30 -30 0 0 0.2 0.2 {hcenter=true}
+T {@value} 30 22 0 0 0.2 0.2 {hcenter=true}

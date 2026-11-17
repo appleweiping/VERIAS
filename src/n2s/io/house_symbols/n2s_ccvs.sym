@@ -1,0 +1,22 @@
+v {xschem version=3.4.4 file_version=1.2
+}
+G {}
+K {type=ccvs
+format="@name @pinlist @vnam @value"
+template="name=H1 vnam=V1 value=1"
+n2s_kind=ccvs n2s_engine=ccvs}
+V {}
+S {}
+E {}
+L 4 20 0 20 16 {}
+L 4 20 16 34 30 {}
+L 4 34 30 20 44 {}
+L 4 20 44 6 30 {}
+L 4 6 30 20 16 {}
+L 4 20 44 20 60 {}
+T {+} 17 19 0 0 0.18 0.18 {}
+T {-} 17 31 0 0 0.18 0.18 {}
+B 5 17.5 -2.5 22.5 2.5 {name=p dir=inout pinnumber=1}
+B 5 17.5 57.5 22.5 62.5 {name=n dir=inout pinnumber=2}
+T {@name} 44 2 0 0 0.2 0.2 {}
+T {@value} 44 16 0 0 0.2 0.2 {}

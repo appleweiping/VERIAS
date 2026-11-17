@@ -241,7 +241,8 @@ def attach_points(d: Drawing) -> dict[str, list[Point]]:
             if p.net:
                 out.setdefault(p.net, []).append((p.x, p.y))
     for x, y, n in d.junctions:
-        out.setdefault(n, []).append((x, y))
+        if n:
+            out.setdefault(n, []).append((x, y))
     return out
 
 
@@ -253,7 +254,8 @@ def net_pieces(d: Drawing, tol: float | None = None) -> dict[str, list[tuple[int
     att = attach_points(d)
     by_net: dict[str, list] = {}
     for s in segs:
-        by_net.setdefault(s[2], []).append(s)
+        if s[2]:                                        # wires of unknown net take no part in per-net rules
+            by_net.setdefault(s[2], []).append(s)
     out: dict[str, list] = {}
     q = max(tol, 1e-9)
     for net, ss in by_net.items():
@@ -321,15 +323,20 @@ def seg_pairs(segs: list, tol: float):
 
 
 def crossing_points(d: Drawing, tol: float | None = None) -> list[tuple[str, str, Point]]:
-    """Crossings: two segments of different nets meeting at a point interior to both."""
+    """Crossings: two segments of different nets meeting at a point interior to both, with no junction dot there.
+    A wire of unknown net ('' / None, e.g. a baseline read back without net names) counts as its own net, so two
+    different wire objects of unknown net crossing count (the round-2 rule)."""
     tol = d.unit * TOL if tol is None else tol
     segs = segments(d)
+    dots = [(x, y) for x, y, _n in d.junctions]
     out = []
     for s1, s2 in seg_pairs(segs, tol):
-        if s1[2] == s2[2]:
+        if s1[2] and s2[2] and s1[2] == s2[2]:
+            continue
+        if not (s1[2] and s2[2]) and s1[0] == s2[0]:
             continue
         p = proper_cross(s1[3], s1[4], s2[3], s2[4], tol)
-        if p is not None:
+        if p is not None and not any(_dist(p, q) <= tol for q in dots):
             out.append((s1[2], s2[2], p))
     return out
 
@@ -401,14 +408,44 @@ def _finding(code, severity, objects, box, message, gate=None) -> dict:
             "objects": list(objects), "box": tuple(float(v) for v in box), "message": message}
 
 
+def resolve_junctions(d: Drawing, tol: float | None = None) -> tuple[list, list]:
+    """Junctions with an unknown net ('' / None, e.g. dots read back from draw.io) take the net of the wires and pins
+    they touch. Returns (junctions, conflicts) where conflicts = [(index, sorted nets)] for dots touching several
+    nets."""
+    tol = d.unit * TOL if tol is None else tol
+    segs = segments(d)
+    out, bad = [], []
+    for j, (x, y, n) in enumerate(d.junctions):
+        if n:
+            out.append((x, y, n))
+            continue
+        nets = {sn for _i, _k, sn, a, b in segs if sn and on_segment((x, y), a, b, tol)}
+        nets |= {p.net for dev in d.devices.values() for p in dev.pins.values()
+                 if p.net and _dist((x, y), (p.x, p.y)) <= tol}
+        if len(nets) > 1:
+            bad.append((j, sorted(nets)))
+        out.append((x, y, next(iter(nets)) if len(nets) == 1 else n))
+    return out, bad
+
+
 def check(d: Drawing) -> list[dict]:
-    """All findings of a drawing, errors first, then warnings, then info (stable order within a code)."""
+    """All findings of a drawing, errors first, then warnings, then info (stable order within a code).
+
+    Nets that are unknown ('' or None) take part in no rule that compares nets; a junction of unknown net takes the
+    net of the wires it touches first."""
     u = d.unit if d.unit and d.unit > 0 else 10.0
     tol = TOL * u
     pad = 0.5 * u
     F: list[dict] = []
+    junctions, conflicts = resolve_junctions(d, tol)
+    d = Drawing(name=d.name, devices=d.devices, wires=d.wires, junctions=junctions, labels=d.labels, unit=u,
+                meta=d.meta)
     segs = segments(d)
     devs = sorted(d.devices.values(), key=lambda x: x.name)
+    for j, nets in conflicts:
+        x, y, _n = junctions[j]
+        F.append(_finding("ambiguous_junction", "error", [f"junction:{j}"], _union_box((x, y), pad=pad),
+                          f"junction joins wires of nets {', '.join(nets)}"))
 
     # ---------------------------------------------------------------- errors
     for dev in devs:
@@ -423,14 +460,14 @@ def check(d: Drawing) -> list[dict]:
     pairs = sorted(seg_pairs(segs, tol), key=lambda st: (st[0][0], st[0][1], st[1][0], st[1][1]))
     same_overlaps = []
     for s1, s2 in pairs:
+        if not s1[2] or not s2[2]:
+            continue
         ov = collinear_overlap(s1[3], s1[4], s2[3], s2[4], tol)
         sid = [f"wire:{s1[0]}/{s1[1]}", f"wire:{s2[0]}/{s2[1]}"]
         if s1[2] == s2[2]:
             if ov is not None:
                 same_overlaps.append(_finding("same_net_overlap", "warning", sid, _union_box(*ov, pad=pad),
                                               f"two wires of net {s1[2]} run along one line"))
-            continue
-        if not s1[2] or not s2[2]:
             continue
         if ov is not None:
             F.append(_finding("overlapping_nets", "error", sid, _union_box(*ov, pad=pad),
@@ -442,8 +479,10 @@ def check(d: Drawing) -> list[dict]:
             F.append(_finding("wire_end_on_foreign_wire", "error", sid, _union_box(touch, pad=pad),
                               f"wires of nets {s1[2]} and {s2[2]} touch end to line"))
     for jn, (x, y, net) in enumerate(d.junctions):
+        if not net:
+            continue
         for i, k, n, a, b in segs:
-            if n != net and on_segment((x, y), a, b, tol):
+            if n and n != net and on_segment((x, y), a, b, tol):
                 F.append(_finding("ambiguous_junction", "error", [f"junction:{jn}", f"wire:{i}/{k}"],
                                   _union_box((x, y), pad=pad), f"junction of net {net} lies on a wire of net {n}"))
     oboxes = {dev.name: overlap_box(dev, u) for dev in devs}
@@ -511,7 +550,7 @@ def check(d: Drawing) -> list[dict]:
                                   _union_box(dboxes[a.name], dboxes[b.name]),
                                   f"pin columns of {a.name} and {b.name} miss by {miss:.2f} grid"))
     for (j1, (x1, y1, n1)), (j2, (x2, y2, n2)) in combinations(enumerate(d.junctions), 2):
-        if n1 == n2 and abs(x1 - x2) + abs(y1 - y2) <= CLOSE_DOTS * u + 1e-9:
+        if n1 and n1 == n2 and abs(x1 - x2) + abs(y1 - y2) <= CLOSE_DOTS * u + 1e-9:
             F.append(_finding("close_dots", "warning", [f"junction:{j1}", f"junction:{j2}"],
                               _union_box((x1, y1), (x2, y2), pad=pad),
                               f"two junctions of net {n1} are within one grid"))
@@ -598,6 +637,6 @@ def gate_failed(findings: list[dict]) -> bool:
     return any(f["gate"] for f in findings)
 
 
-__all__ = ["check", "summary", "gate_failed", "segments", "seg_pairs", "crossing_points", "bend_points", "chains", "net_pieces",
+__all__ = ["check", "summary", "gate_failed", "resolve_junctions", "segments", "seg_pairs", "crossing_points", "bend_points", "chains", "net_pieces",
            "on_segment", "on_interior", "collinear_overlap", "proper_cross", "clip_segment", "device_box",
            "overlap_box", "ERRORS", "WARNINGS", "INFOS"]

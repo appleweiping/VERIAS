@@ -16,8 +16,9 @@ the flattened top). To check a drawn cell against a deck that only defines it as
         searched with propagation and small backtracking); parameters are equal (numbers by value with SPICE
         suffixes incl. meg, case-insensitive; expressions textually, modulo case and blanks; m/mult/nf default 1);
         declared ports are present by name and bound to the mapped nets; no extra device; no drawn net joins two
-        source nets. Every difference is a typed record (`Diff` subclasses) with blame (device / device.pin).
-        Ground spellings 0 / gnd / gnd! are one node on both sides (SPICE semantics); nothing else is collapsed.
+        source nets; ground/supply nets keep their names (internal nets may be renamed freely). Every difference
+        is a typed record (`Diff` subclasses) with blame (device / device.pin). Ground spellings 0 / gnd / gnd!
+        are one node on both sides (SPICE semantics); nothing else is collapsed.
 
     iso(src, drawn, *, body='auto', strict_ds=False, budget=2_000_000) -> IsoResult
         Anonymous device-net graph isomorphism (names ignored): device kinds as node colours (subcircuit instances
@@ -378,9 +379,25 @@ class ExtraSubckt(Diff):
         return f"subcircuit definition {self.name} is in the drawing but not in the source"
 
 
+@dataclass
+class RailMismatch(Diff):
+    """A clean (unsplit, unmerged) net whose name is a ground/supply name on one side and a different name on the
+    other: global rails keep their names (0/gnd/gnd! are one spelling). `terms`: its terminals (device, drawn pin)."""
+    src_net: str
+    drawn_net: str
+    terms: list = field(default_factory=list)
+    kind = "rail_mismatch"
+
+    def terminals(self):
+        return [tuple(t) for t in self.terms]
+
+    def message(self):
+        return f"rail name changed: source net {self.src_net} is drawn as {self.drawn_net}"
+
+
 DIFF_KINDS = {c.kind: c for c in (MissingDevice, ExtraDevice, KindMismatch, ModelMismatch, PinMismatch,
-                                  ParamMismatch, SplitNet, MergedNet, PortMissing, PortNetMismatch, ExtraPort,
-                                  PortOrder, MissingSubckt, ExtraSubckt)}
+                                  ParamMismatch, SplitNet, MergedNet, RailMismatch, PortMissing, PortNetMismatch,
+                                  ExtraPort, PortOrder, MissingSubckt, ExtraSubckt)}
 
 
 @dataclass
@@ -426,6 +443,10 @@ class NamedResult:
 # ============================================================================ hierarchy helpers
 def _gcanon(n: str) -> str:
     return "0" if n.lower() in GROUND_ALIASES else n
+
+
+def _is_rail_name(n: str) -> bool:
+    return n.lower() in GROUND_ALIASES or is_ground_by_name(n) or is_supply_by_name(n)
 
 
 def _flat(c: Circuit) -> Circuit:
@@ -656,7 +677,7 @@ def _ordered(groups: dict, own: str = "") -> dict:
                                             key=lambda kv: (kv[0].lower() != low, -len(kv[1]), kv[0]))}
 
 
-def _compare_scope(src: Circuit, drawn: Circuit, scope: str, params: bool, is_def: bool):
+def _compare_scope(src: Circuit, drawn: Circuit, scope: str, params: bool, is_def: bool, rails: bool = True):
     diffs: list = []
     counts = Counter()
     notes: list = []
@@ -743,6 +764,11 @@ def _compare_scope(src: Circuit, drawn: Circuit, scope: str, params: bool, is_de
             diffs.append(MergedNet(x, sorted(grp), grp, scope=scope))
     net_map = {s: next(iter(_ordered(xs, s))) for s, xs in sorted(by_src.items())}
     counts["nets"] = len(by_src)
+    if rails:                  # global rails keep their names (reported only where no split/merge already blames)
+        for s, x in net_map.items():
+            if len(by_src[s]) == 1 and len(by_drawn[x]) == 1 and s.lower() != x.lower() and \
+                    (_is_rail_name(s) or _is_rail_name(x)):
+                diffs.append(RailMismatch(s, x, sorted(by_src[s][x]), scope=scope))
 
     # ---- ports (only what the source declares)
     if src.ports:
@@ -767,9 +793,10 @@ def _compare_scope(src: Circuit, drawn: Circuit, scope: str, params: bool, is_de
     return diffs, net_map, sorted(swapped), counts, notes
 
 
-def compare_named(src: Circuit, drawn: Circuit, *, params: bool = True) -> NamedResult:
-    """Name-bound comparison of a drawn circuit against its source (see the module docstring)."""
-    diffs, net_map, swapped, counts, notes = _compare_scope(_flat(src), _flat(drawn), "", params, False)
+def compare_named(src: Circuit, drawn: Circuit, *, params: bool = True, rails: bool = True) -> NamedResult:
+    """Name-bound comparison of a drawn circuit against its source (see the module docstring). With `rails`
+    (default) a net named as a ground/supply on either side must keep its name (`rail_mismatch` otherwise)."""
+    diffs, net_map, swapped, counts, notes = _compare_scope(_flat(src), _flat(drawn), "", params, False, rails)
     scopes = [""]
     sub_maps: dict = {}
     pairs, extra = _common_defs(src, drawn)
@@ -778,7 +805,7 @@ def compare_named(src: Circuit, drawn: Circuit, *, params: bool = True) -> Named
             diffs.append(MissingSubckt(name, scope=name))
             continue
         scopes.append(name)
-        d2, m2, _sw, c2, n2 = _compare_scope(sdef, ddef, name, params, True)
+        d2, m2, _sw, c2, n2 = _compare_scope(sdef, ddef, name, params, True, rails)
         diffs += d2
         sub_maps[name] = m2
         notes += n2
@@ -901,6 +928,63 @@ def iso_graph(c: Circuit, *, strict_ds: bool = False, drop_body: bool = False, p
     return g
 
 
+def _wl_step(g: nx.Graph, lab: dict) -> dict:
+    out = {}
+    for n in g.nodes:
+        nb = sorted(f"{g[n][m]['lab']}:{lab[m]}" for m in g[n])
+        out[n] = hashlib.blake2b(f"{lab[n]}|{','.join(nb)}".encode(), digest_size=10).hexdigest()
+    return out
+
+
+def _refine_pair(ga: nx.Graph, gb: nx.Graph, max_rounds: int = 1000) -> bool:
+    """Weisfeiler-Lehman colour refinement of both graphs in lockstep until the partition is stable; node attr
+    'wl' = the refined colour. Returns False as soon as the colour multisets differ (a proof of non-isomorphism)."""
+    la = {n: a["col"] for n, a in ga.nodes(data=True)}
+    lb = {n: a["col"] for n, a in gb.nodes(data=True)}
+    classes = len(set(la.values()))
+    for _ in range(max_rounds):
+        na, nb = _wl_step(ga, la), _wl_step(gb, lb)
+        if Counter(na.values()) != Counter(nb.values()):
+            return False
+        la, lb = na, nb
+        k = len(set(la.values()))
+        if k == classes:
+            break
+        classes = k
+    for n, c in la.items():
+        ga.nodes[n]["wl"] = c
+    for n, c in lb.items():
+        gb.nodes[n]["wl"] = c
+    return True
+
+
+def _search_order(g: nx.Graph) -> nx.Graph:
+    """Copy of `g` with its nodes inserted in a VF2++-like order (networkx VF2 takes G2 candidates in insertion
+    order): breadth-first from the rarest refined colour, rarer colours and higher degrees first."""
+    freq = Counter(a["wl"] for _n, a in g.nodes(data=True))
+
+    def key(n):
+        return (freq[g.nodes[n]["wl"]], -g.degree(n), str(n))
+
+    order: list = []
+    seen: set = set()
+    for root in sorted(g.nodes, key=key):
+        if root in seen:
+            continue
+        seen.add(root)
+        queue = [root]
+        while queue:
+            n = queue.pop(0)
+            order.append(n)
+            for m in sorted((m for m in g[n] if m not in seen), key=key):
+                seen.add(m)
+                queue.append(m)
+    h = nx.Graph()
+    h.add_nodes_from((n, g.nodes[n]) for n in order)
+    h.add_edges_from(g.edges(data=True))
+    return h
+
+
 def _iso_graphs(ga: nx.Graph, gb: nx.Graph, budget: int):
     """(exact, mapping, visits, reason, budget_exceeded)"""
     if ga.number_of_nodes() != gb.number_of_nodes():
@@ -916,10 +1000,12 @@ def _iso_graphs(ga: nx.Graph, gb: nx.Graph, budget: int):
         return False, None, 0, "terminal-role histograms differ", False
     if sorted(d for _n, d in ga.degree()) != sorted(d for _n, d in gb.degree()):
         return False, None, 0, "degree sequences differ", False
-    if ga.number_of_nodes() and nx.weisfeiler_lehman_graph_hash(ga, node_attr="col", edge_attr="lab") != \
-            nx.weisfeiler_lehman_graph_hash(gb, node_attr="col", edge_attr="lab"):
+    # Weisfeiler-Lehman colour refinement: an isomorphism invariant, so differing colour multisets prove a mismatch
+    # and the refined colours may constrain VF2 (pruning only; no isomorphism is lost)
+    if not _refine_pair(ga, gb):
         return False, None, 0, "Weisfeiler-Lehman colour refinement differs", False
-    gm = _BudgetMatcher(ga, gb, budget, node_match=lambda x, y: x["col"] == y["col"],
+    gb = _search_order(gb)
+    gm = _BudgetMatcher(ga, gb, budget, node_match=lambda x, y: x["wl"] == y["wl"],
                         edge_match=lambda x, y: x["lab"] == y["lab"])
     try:
         ok = gm.is_isomorphic()
@@ -1286,7 +1372,7 @@ def stage_twice(build, src: Circuit, *, params: bool = True, body: str = "auto",
 
 __all__ = [
     "Diff", "MissingDevice", "ExtraDevice", "KindMismatch", "ModelMismatch", "PinMismatch", "ParamMismatch",
-    "SplitNet", "MergedNet", "PortMissing", "PortNetMismatch", "ExtraPort", "PortOrder", "MissingSubckt",
+    "SplitNet", "MergedNet", "RailMismatch", "PortMissing", "PortNetMismatch", "ExtraPort", "PortOrder", "MissingSubckt",
     "ExtraSubckt", "DIFF_KINDS", "NamedResult", "IsoResult", "StageResult",
     "parse_number", "values_equal", "cell", "compare_named", "iso", "iso_graph", "ignore_bodies",
     "device_type_f1", "connection_f1", "find_netgen", "netgen_lvs", "lvs_spice", "netgen_circuits",
