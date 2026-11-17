@@ -172,7 +172,8 @@ def main() -> int:
             "paper": s.get("paper"), "comparisons": len(rows), "verdicts": verdicts,
             "comparisons_sha256": hashlib.sha256((d / "comparisons.json").read_bytes()).hexdigest(),
             "failed": [{"id": r["id"], "errors": r["errors"]} for r in errs],
-            "extra_entries": len(extra),
+            "extra_entries": len(extra) if a.extra_entries else (
+                len(json.loads((d / "extra_entries.json").read_text())["ids"]) if (d / "extra_entries.json").exists() else 0),
             "extra_failed": [{"id": r["id"], "errors": r["errors"]} for r in extra if r["errors"]],
         }
         print(f"{key}: {len(rows)} comparisons, {len(errs)} with errors, verdicts {verdicts}", flush=True)
