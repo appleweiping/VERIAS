@@ -685,7 +685,9 @@ def _device_record(dev: DDevice, pl: Placement, dr: Drawing, circuit=None) -> XR
         order = [r for r in (PIN_ROLES.get(kind) or [p[0] for p in h.pins]) if r in pl.role_to_pin]
         fmt = fmt.replace("@pinlist", " ".join(f"@@{pl.role_to_pin[r]}" for r in order))
     letter = LETTER.get(kind, "")
-    if letter and not dev.name[:1].upper() == letter:
+    # a device called as a sub-circuit in the source (PDK transistor 'XM6 ... sky130_fd_pr__nfet_01v8') keeps its X
+    # card: no element letter is prepended, so xschem's netlist reproduces the source card (and its semantics)
+    if letter and not dev.name[:1].upper() == letter and not dev.name[:1].upper() == "X":
         fmt = fmt.replace("@name", f"{letter}@name", 1)
         custom = True
     for k, v in params.items():
