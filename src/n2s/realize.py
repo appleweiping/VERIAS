@@ -47,7 +47,7 @@ def choose_symbol(dev, info, rails):
         return sym, {roles[0]: roles[0], roles[1]: roles[1]}
     if k in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
         return LIB[k], {r: r for r in LIB[k].pins}
-    sym = subckt_symbol(dev.model or "X", len(dev.pins), list(dev.pins))
+    sym = subckt_symbol(dev.model or "X", len(dev.pins), list(dev.pins), label=f"{dev.name}:{dev.model}")
     return sym, {r: r for r in dev.pins}
 
 
@@ -99,7 +99,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
                 flipV = True
         elif sym.name.endswith("_h"):
             x0, y0 = xc - sym.w // 2, top + 20
-        elif sym.name.startswith("sub_"):
+        elif sym.name.startswith(("sub_", "blk_")):
             x0, y0 = xc - sym.w // 2, top
             x0 -= x0 % G
         else:
@@ -354,6 +354,9 @@ def _label_box(inst: Inst):
             return (inst.x + inst.sym.w + 2, inst.y + 22 + dy, inst.x + inst.sym.w + 4 + tw, inst.y + 38 + dy)
         if n.endswith("_v") or n in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
             return (inst.x + inst.sym.w + 2, inst.y + 22, inst.x + inst.sym.w + 4 + tw, inst.y + 38)
+        if n.startswith("blk_"):     # inside the box (drawio: centred label); covered by the body block already
+            cx, cy = inst.x + inst.sym.w / 2, inst.y + inst.sym.h / 2
+            return (cx - tw / 2, cy - 8, cx + tw / 2, cy + 8)
         if n.endswith("_h") or n.startswith("sub_"):
             cx = inst.x + inst.sym.w / 2
             return (cx - tw / 2, inst.y - 16, cx + tw / 2, inst.y - 2)

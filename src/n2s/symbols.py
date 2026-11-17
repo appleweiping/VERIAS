@@ -221,7 +221,7 @@ def block_pin_side(name: str) -> str:
     return "L"
 
 
-def subckt_symbol(name: str, n_pins: int, pin_names=None) -> Symbol:
+def subckt_symbol(name: str, n_pins: int, pin_names=None, label: str | None = None) -> Symbol:
     """Generic box for sub-circuit / block instances.
 
     Without names (or with p0.. names) the pins split left/right as before. With interface names, each pin goes to
@@ -254,6 +254,8 @@ def subckt_symbol(name: str, n_pins: int, pin_names=None) -> Symbol:
     cols = max(len(sides["T"]), len(sides["B"]), 1)
     h = (rows + 1) * 20
     bw = max(40, (cols + 1) * 20)
+    if label:                                    # the name is written inside the box: make room for it
+        bw = max(bw, 20 * -(-(7 * len(label) + 8) // 20))
     w = bw + 20                                  # 10-unit pin stubs left and right
     th = 10 if sides["T"] else 0
     pins, prims = {}, [L((10, th), (10 + bw, th), (10 + bw, th + h), (10, th + h), (10, th))]
@@ -275,7 +277,7 @@ def subckt_symbol(name: str, n_pins: int, pin_names=None) -> Symbol:
         pins[x] = (xx, tot_h)
         prims.append(L((xx, th + h), (xx, tot_h)))
     sig = "_".join(f"{k}{len(v)}" for k, v in sides.items())
-    return Symbol(f"blk_{name}_{sig}", w, tot_h, pins, prims, label_xy=(w // 2, -4), label_align="center")
+    return Symbol(f"blk_{name}_{sig}_w{bw}", w, tot_h, pins, prims, label_xy=(w // 2, tot_h // 2), label_align="center")
 
 
 # --- draw.io stencil emission ----------------------------------------------------

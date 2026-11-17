@@ -40,6 +40,8 @@ def _label_style(inst: Inst):
                    "verticalLabelPosition=middle;verticalAlign=middle;spacing=2;"
         if n.endswith("_v") or n in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
             return "labelPosition=right;align=left;verticalLabelPosition=middle;verticalAlign=middle;spacing=2;"
+        if n.startswith("blk_"):     # block name inside the box (pins may leave on all four sides)
+            return "labelPosition=center;align=center;verticalLabelPosition=middle;verticalAlign=middle;spacing=0;"
         return "labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing=2;"
     if inst.role == "vdd":
         return "labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing=-6;"

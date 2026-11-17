@@ -44,7 +44,7 @@ def to_svg(sch: Schematic, margin=30, stroke="#000") -> str:
         lb = _label_box(inst)
         if lb and inst.label:
             n = inst.sym.name
-            if inst.role == "device" and (n.endswith("_h") or n.startswith("sub_")):
+            if inst.role == "device" and (n.endswith("_h") or n.startswith(("sub_", "blk_"))):
                 anchor, tx = "middle", (lb[0] + lb[2]) / 2
             elif inst.role in ("vdd", "gnd"):
                 anchor, tx = "middle", (lb[0] + lb[2]) / 2

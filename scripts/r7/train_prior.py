@@ -89,10 +89,14 @@ def main() -> int:
         except Exception:  # noqa: BLE001
             tot["error"] += 1
             continue
+        cx_ok = cx_mirror = cn = 0
         for (x, y), (lx, ly) in lab.items():
             if (x, y) not in preds:
                 continue
             px, py = preds[(x, y)]
+            cn += 1
+            cx_ok += int(np.argmax(px) == lx)
+            cx_mirror += int((2 - int(np.argmax(px)) if int(np.argmax(px)) != 1 else 1) == lx)
             tot["n"] += 1
             tot["x_ok"] += int(np.argmax(px) == lx)
             tot["y_ok"] += int(np.argmax(py) == ly)
@@ -104,10 +108,12 @@ def main() -> int:
             if py.max() >= a.tau:
                 hi["yn"] += 1
                 hi["y_ok"] += int(np.argmax(py) == ly)
+        tot["x_ok_inv"] += max(cx_ok, cx_mirror)
         if n_eng < a.engine_sub:
             try:
                 dr = engine_relations(c)
                 pos_e = reference_slots(dr, list(lab and {p for q in lab for p in q}))
+                e_ok = e_mir = 0
                 for (x, y), (lx, ly) in lab.items():
                     if x in pos_e and y in pos_e:
                         ex, ey = rel_labels(pos_e[x], pos_e[y])
@@ -115,7 +121,9 @@ def main() -> int:
                         eng["x_ok"] += int(ex == lx)
                         eng["y_ok"] += int(ey == ly)
                         ex2 = 2 - ex if ex != 1 else 1  # mirror-invariant x (the engine may draw the mirror image)
-                        eng["x_ok_mirror"] += int(ex2 == lx)
+                        e_ok += int(ex == lx)
+                        e_mir += int(ex2 == lx)
+                eng["x_ok_inv"] += max(e_ok, e_mir)
                 n_eng += 1
             except Exception:  # noqa: BLE001
                 eng["error"] += 1
@@ -126,12 +134,13 @@ def main() -> int:
                   "fit_s": round(t_fit, 1)},
         "val_pairs": tot["n"], "val_errors": tot["error"],
         "prior_x_acc": tot["x_ok"] / max(1, tot["n"]), "prior_y_acc": tot["y_ok"] / max(1, tot["n"]),
+        "prior_x_acc_mirror_inv": tot["x_ok_inv"] / max(1, tot["n"]),
         "majority_x": maj_x, "majority_y": maj_y,
         f"prior_x_prec@{a.tau}": hi["x_ok"] / max(1, hi["xn"]), f"prior_x_cov@{a.tau}": hi["xn"] / max(1, tot["n"]),
         f"prior_y_prec@{a.tau}": hi["y_ok"] / max(1, hi["yn"]), f"prior_y_cov@{a.tau}": hi["yn"] / max(1, tot["n"]),
         "engine_subset_circuits": n_eng, "engine_pairs": eng["n"], "engine_errors": eng["error"],
-        "engine_x_acc": eng["x_ok"] / max(1, eng["n"]), "engine_x_acc_best_of_mirror":
-            max(eng["x_ok"], eng["x_ok_mirror"]) / max(1, eng["n"]), "engine_y_acc": eng["y_ok"] / max(1, eng["n"]),
+        "engine_x_acc": eng["x_ok"] / max(1, eng["n"]), "engine_x_acc_mirror_inv":
+            eng["x_ok_inv"] / max(1, eng["n"]), "engine_y_acc": eng["y_ok"] / max(1, eng["n"]),
     }
     (ROOT / "results/r7").mkdir(parents=True, exist_ok=True)
     (ROOT / "results/r7/prior_eval.json").write_text(json.dumps(res, indent=1))
