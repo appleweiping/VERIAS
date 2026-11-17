@@ -153,9 +153,11 @@ def convert(job: dict) -> dict:
         tmp.write_text(dr.to_json(), encoding="utf-8")
         os.replace(tmp, out)
     row.update(
-        read="ok", devices=c["devices"], cards=c["cards"], wires=c["wires"], junctions=len(dr.junctions),
-        labels=dict(c["labels"]), segments=c["segments"], axis_share=c["axis_aligned_share"],
-        check_ok=c["ok"], unreachable=sorted(c["unreachable_nets"]), unreachable_explained=c["unreachable_explained"],
+        read="ok", devices=c["devices"], instances=c["instances"], cards=c["cards"], wires=c["wires"],
+        junctions=len(dr.junctions), labels=dict(c["labels"]), segments=c["segments"],
+        axis_share=c["axis_aligned_share"], check_ok=c["ok"], failed=c["failed"],
+        instance_types=p["instance_types"], unmapped_types=p["unmapped_types"],
+        unreachable=sorted(c["unreachable_nets"]), unreachable_explained=c["unreachable_explained"],
         shorts=len(c["shorts"]), label_shorts=len(c["label_shorts"]), pins_without_net=len(c["pins_without_net"]),
         floating_labels=len(c["floating_labels"]), labels_snapped=c["labels_snapped"],
         unrouted=len(p.get("unrouted", [])), unmapped_cards=len(p["unmapped_cards"]),
@@ -224,11 +226,40 @@ def jobs_for(gallery: Path, out: Path | None, sources, limit, timeout):
     return jobs
 
 
+def _type_key(t: str) -> str:
+    return "hierarchical-symbol-*" if t.startswith("hierarchical-symbol") else t
+
+
+def type_inventory(rows: list[dict]) -> dict:
+    """Every instance type of the top documents: instances, entries, sources, kinds it was given, the definition
+    signatures [deviceClass, mosBulkClass, len(pinOrder), target kind] (so a test can re-derive the kind with the
+    current reader) and whether an explicit rule named it."""
+    inv: dict = {}
+    for r in rows:
+        if r.get("read") != "ok":
+            continue
+        for t, tt in (r.get("instance_types") or {}).items():
+            k = _type_key(t)
+            cur = inv.setdefault(k, {"n": 0, "entries": 0, "sources": Counter(), "kinds": Counter(),
+                                     "signatures": [], "explicit": True})
+            cur["n"] += tt["n"]
+            cur["entries"] += 1
+            cur["sources"][r["source"]] += 1
+            cur["kinds"][tt["kind"]] += tt["n"]
+            cur["explicit"] = cur["explicit"] and bool(tt["explicit"])
+            sig = tt.get("signature")
+            if sig is not None and sig not in cur["signatures"]:
+                cur["signatures"].append(sig)
+    return {k: {**v, "sources": dict(sorted(v["sources"].items())), "kinds": dict(v["kinds"].most_common())}
+            for k, v in sorted(inv.items(), key=lambda kv: (-kv[1]["n"], kv[0]))}
+
+
 def summarize(rows: list[dict], args) -> dict:
     keys = [k for k, _m, _f in MODES]
     by: dict = defaultdict(lambda: defaultdict(lambda: defaultdict(Counter)))
     per_source: dict = defaultdict(Counter)
     failures: dict = defaultdict(list)
+    unmapped: dict = defaultdict(list)
     for r in rows:
         src = r["source"]
         ps = per_source[src]
@@ -239,6 +270,12 @@ def summarize(rows: list[dict], args) -> dict:
             continue
         ps["read_ok"] += 1
         ps["check_ok"] += bool(r["check_ok"])
+        for k in r.get("failed", []):
+            ps[f"check_failed_{k}"] += 1
+        ps["entries_with_unmapped_types"] += bool(r.get("unmapped_types"))
+        for t in r.get("unmapped_types", []):
+            if len(unmapped[_type_key(t)]) < 20:
+                unmapped[_type_key(t)].append(f"{src}/{r['id']}")
         for k in ("shorts", "label_shorts", "pins_without_net", "unmapped_cards", "devices_without_card",
                   "canvas_group_conflicts", "card_order_fixed", "floating_labels", "unrouted"):
             ps[f"entries_with_{k}"] += bool(r[k])
@@ -258,9 +295,15 @@ def summarize(rows: list[dict], args) -> dict:
             if r["unreachable"]:
                 why.append("unreachable " + ",".join(r["unreachable"])
                            + (" (canvas unrouted)" if set(r["unreachable"]) <= set(r["unreachable_explained"]) else ""))
-            for k in ("pins_without_net", "unmapped_cards", "devices_without_card"):
+            for k in ("shorts", "label_shorts", "pins_without_net", "unmapped_cards", "devices_without_card"):
                 if r[k]:
                     why.append(f"{k}={r[k]}")
+            if "devices_ne_cards" in r.get("failed", []):
+                why.append(f"devices={r['devices']} cards={r['cards']}")
+            if "devices_lost" in r.get("failed", []):
+                why.append(f"devices={r['devices']} instances={r['instances']}")
+            if "route_endpoints_unresolved" in r.get("failed", []):
+                why.append("route endpoints unresolved")
             failures["check_failed"].append(f"{src}/{r['id']}: " + "; ".join(why))
         cell = by[src][r["verdict"]][r["ds_parse"]]
         cell["n"] += 1
@@ -297,14 +340,21 @@ def summarize(rows: list[dict], args) -> dict:
             "verdict 'none' = harvested entry without a comparison row (AnalogGenie extras); no dataset netlist.",
             "ds_parse: ok | empty (no devices, e.g. image2net figure-only) | missing | error.",
             "strict on to_circuit() cannot hold for 3-terminal MOS drawings: the bulk pin is hidden; see *_full.",
-            "check_ok = no unreachable net, no pin without net, every card mapped, every endpoint resolved.",
-            "canvas_partition_agrees = the bare-project reading (canvas wiring + name claims, no extracted "
-            "netlist) partitions the drawn pins into the same nets as the netlist-backed reading.",
+            ("check_ok = no unreachable net, no geometric or label short, no pin without net, every endpoint "
+             "resolved, every card mapped and every device carded, devices == cards == device instances "
+             "(per_source check_failed_<condition> counts each failed condition)."),
+            ("instance_types = every instance type of the top documents (hierarchical-symbol-* collapsed) with the "
+             "kinds it was given and its definition signatures; unmapped_types = types named only by a fallback "
+             "(card letter / type name), which tests/round7/test_gallery.py rejects."),
+            ("canvas_partition_agrees = the bare-project reading (canvas wiring + name claims, no extracted "
+             "netlist) partitions the drawn pins into the same nets as the netlist-backed reading."),
         ],
         "per_source": {s: dict(v) for s, v in sorted(per_source.items())},
         "by_source_verdict_parse": {s: {v: {p: dict(c) for p, c in sorted(pp.items())}
                                         for v, pp in sorted(vv.items())} for s, vv in sorted(by.items())},
         "totals_by_verdict_parse": dict(sorted(totals.items())),
+        "instance_types": type_inventory(rows),
+        "unmapped_types": {k: v for k, v in sorted(unmapped.items())},
         "failures": {k: sorted(v) for k, v in sorted(failures.items())},
     }
 
@@ -342,6 +392,8 @@ def main(argv=None):
     print(f"{len(rows)} entries in {summary['elapsed_s']} s -> {args.summary}")
     for s, v in summary["per_source"].items():
         print(f"  {s:16s} entries={v['entries']} read_ok={v.get('read_ok', 0)} check_ok={v.get('check_ok', 0)}")
+    if summary["unmapped_types"]:
+        print("  WARNING: instance types without an explicit kind rule: " + ", ".join(summary["unmapped_types"]))
     return 0
 
 

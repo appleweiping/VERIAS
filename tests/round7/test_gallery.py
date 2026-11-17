@@ -20,8 +20,9 @@ sys.path.insert(0, str(ROOT / "src"))
 from n2s.drawing import DLabel, Drawing, DWire, net_components, transform  # noqa: E402
 from n2s.graph import equivalent  # noqa: E402
 from n2s.io.gallery import (  # noqa: E402
-    _netlister_aliases, _norm_name, _path_points, _role_of, _split_card, canvas_transform, check_drawing,
-    full_circuit, geometric_connectivity, ir_orientation, load_entry, read_gallery_project,
+    MARKER_TYPES, _netlister_aliases, _norm_name, _path_points, _role_of, _split_card, canvas_transform,
+    check_drawing, explicit_kind, full_circuit, geometric_connectivity, ir_orientation, load_entry,
+    read_gallery_project,
 )
 from n2s.netlist import parse_netlist  # noqa: E402
 
@@ -56,6 +57,16 @@ def _project(entry):
 
 def _close(a, b, tol=1e-6):
     return abs(a[0] - b[0]) <= tol and abs(a[1] - b[1]) <= tol
+
+
+def _mutated(entry, mutate):
+    """A copy of a harvested entry with its top document changed by `mutate(project, doc)`."""
+    e = json.loads(json.dumps(entry))
+    p = json.loads(e["projectText"])
+    doc = next(d for d in p["documents"] if d["id"] == p["topDocumentId"])
+    mutate(p, doc)
+    e["projectText"] = json.dumps(p)
+    return e
 
 
 # ============================================================================ transform convention
@@ -145,14 +156,89 @@ def test_pin_roles_and_kinds(drawings):
     ("switch", "CTRL", ["P", "N", "CTRL"], "ctrl"), ("switch", "N", ["P", "N", "CTRL"], "n"),
     ("opamp", "IN+", ["IN+", "IN-", "OUT"], "in+"), ("ctind", "3", ["1", "2", "3"], "3"),
     ("subckt", "A", ["A", "B"], "a"),
+    ("njfet", "G", ["D", "G", "S"], "g"), ("pjfet", "S", ["D", "G", "S"], "s"),
+    ("pot", "W", ["1", "W", "2"], "w"), ("pot", "1", ["1", "W", "2"], "p"), ("pot", "2", ["1", "W", "2"], "n"),
+    ("ota", "Y", ["A", "Y", "VDD", "VSS"], "y"),
 ])
 def test_role_mapping_table(kind, pin, names, role):
-    el = {"pinOrder": names} if kind not in ("opamp", "subckt") else {}
+    el = {"pinOrder": names} if kind not in ("opamp", "subckt", "pot", "ota") else {}
     if kind in ("nmos", "pmos"):
         el["deviceClass"] = "mos"
     if kind in ("npn", "pnp"):
         el["deviceClass"] = "bjt"
+    if kind in ("njfet", "pjfet"):
+        el["deviceClass"] = "jfet"
     assert _role_of(kind, el, pin, names) == role
+
+
+@pytest.mark.parametrize("itype,el,target,kind", [
+    # every op-amp symbol variant is one kind (same models: 'opamp', 'icm_opamp_vdd_vss')
+    ("opamp", None, {"kind": "unresolved-subcircuit"}, "opamp"),
+    ("opamp-inputs-swapped", None, {"kind": "unresolved-subcircuit"}, "opamp"),
+    ("opamp-differential-wide-crossed", None, None, "opamp"),
+    ("opamp-some-future-variant", None, None, "opamp"),
+    ("transconductance", None, None, "ota"), ("differential-transconductance", None, None, "ota"),
+    ("potentiometer", None, {"kind": "unresolved-subcircuit"}, "pot"),
+    ("njfet", {"deviceClass": "jfet", "pinOrder": ["D", "G", "S"]}, {"kind": "model"}, "njfet"),
+    ("pjfet", {"deviceClass": "jfet", "pinOrder": ["D", "G", "S"]}, {"kind": "model"}, "pjfet"),
+    ("depletion-pmos", {"deviceClass": "mos", "mosBulkClass": "pmos"}, None, "pmos"),
+    ("zener-diode", {"deviceClass": "diode"}, None, "diode"),
+    ("battery", {"deviceClass": "voltage-source"}, None, "vsrc"),
+    ("inductor-compact", {"deviceClass": "inductor", "pinOrder": ["1", "2"]}, None, "ind"),
+    ("center-tap-inductor", {"deviceClass": "inductor", "pinOrder": ["1", "2", "3"]}, None, "ctind"),
+    ("d-flip-flop", None, None, "dff"), ("multiplier", None, None, "mult"), ("shockley-diode", None, None, "shockley"),
+    ("sym-dda", None, {"kind": "external-subcircuit"}, "subckt"),
+    ("hierarchical-symbol-123abc", None, {"kind": "subcircuit"}, "subckt"),
+])
+def test_explicit_kind_table(itype, el, target, kind):
+    assert explicit_kind(itype, el, target) == kind
+
+
+def test_unknown_types_are_reported_not_hidden(entries, drawings):
+    """A type without an explicit rule still gets a kind (card letter), but is listed in meta['parse']."""
+    def mutate(p, doc):
+        cd = next(c for c in p["componentDefinitions"] if c["symbol"]["id"] == "resistor")
+        new = json.loads(json.dumps(cd))
+        new["symbol"]["id"] = "mystery-block"
+        new.pop("electrical", None)
+        p["componentDefinitions"].append(new)
+        next(i for i in doc["instances"] if i.get("name") == "R1")["type"] = "mystery-block"
+    assert explicit_kind("mystery-block") is None
+    dr = read_gallery_project(_mutated(entries["ag-589"], mutate))
+    assert dr.meta["parse"]["unmapped_types"] == ["mystery-block"]
+    assert dr.devices["R1"].kind == "res"                         # fallback: the card letter
+    assert dr.meta["parse"]["instance_types"]["mystery-block"]["explicit"] is False
+    for key, d in drawings.items():
+        assert d.meta["parse"]["unmapped_types"] == [], key
+
+
+SUMMARY = ROOT / "data" / "gallery_ir_summary.json"
+
+
+def test_every_harvested_instance_type_has_an_explicit_kind():
+    """The batch converter's inventory of every instance type in the harvest (data/gallery_ir_summary.json,
+    committed): each must resolve through an explicit rule of the current reader, not a fallback. Re-running
+    scripts/r7/build_gallery_ir.py after a harvest adds a type makes this fail until the type is mapped."""
+    if not SUMMARY.exists():
+        pytest.skip("no gallery IR summary")
+    s = json.loads(SUMMARY.read_text())
+    if "instance_types" not in s:
+        pytest.skip("summary predates the type inventory")
+    assert s["unmapped_types"] == {}
+    assert len(s["instance_types"]) > 40
+    for itype, info in s["instance_types"].items():
+        if itype in MARKER_TYPES:
+            assert list(info["kinds"]) == ["label:" + MARKER_TYPES[itype]]
+            continue
+        assert info["explicit"], itype
+        t = "hierarchical-symbol-x" if itype == "hierarchical-symbol-*" else itype
+        for dclass, bulk, n_order, tkind in info["signatures"]:
+            el = {"deviceClass": dclass, "mosBulkClass": bulk, "pinOrder": ["?"] * n_order}
+            k = explicit_kind(t, el, {"kind": tkind})
+            assert k is not None and k != "", (itype, dclass, tkind)
+    swapped = s["instance_types"].get("opamp-inputs-swapped")
+    if swapped is not None:                      # the op-amp variant the first reader left as 'subckt'
+        assert swapped["kinds"] == {"opamp": swapped["n"]}
 
 
 def test_nets_come_from_the_entry_netlist(drawings):
@@ -287,8 +373,60 @@ def test_connectivity_check_passes_on_fixtures(drawings, key):
     assert c["ok"], c
     assert c["unreachable_nets"] == {} and c["shorts"] == [] and c["label_shorts"] == []
     assert c["pins_without_net"] == [] and c["cards_unmapped"] == 0 and c["devices_without_card"] == 0
-    assert c["devices"] == c["cards"]
+    assert c["devices"] == c["cards"] == c["instances"]
+    assert c["failed"] == []
     assert c["axis_aligned_share"] >= 0.9
+
+
+def test_ok_requires_no_short_no_label_short_and_no_lost_device(drawings):
+    base = drawings["ag-589"]
+    # geometric short: a wire from M1's gate to M1's source joins Vin and VSS
+    dr = Drawing.from_json(base.to_json())
+    dr.wires.append(DWire("Vin", [(300.0, 270.0), (300.0, 290.0), (330.0, 290.0)]))
+    c = check_drawing(dr)
+    assert c["shorts"] == [["VSS", "Vin"]] and not c["ok"] and "shorts" in c["failed"]
+    # label short: a 'Vout' label on the Q wire joins the Q and Vout pieces by name
+    dr = Drawing.from_json(base.to_json())
+    dr.labels.append(DLabel("Vout", 330.0, 240.0, "net", "Vout"))
+    c = check_drawing(dr)
+    assert c["label_shorts"] == [["Q", "Vout"]] and c["shorts"] == [] and c["unreachable_nets"] == {}
+    assert not c["ok"] and c["failed"] == ["label_shorts"]
+    # a lost device: one fewer device than cards and instances
+    dr = Drawing.from_json(base.to_json())
+    del dr.devices["C1"]
+    c = check_drawing(dr)
+    assert not c["ok"] and set(c["failed"]) == {"devices_ne_cards", "devices_lost"}
+    # more cards than devices although every card is claimed
+    dr = Drawing.from_json(base.to_json())
+    dr.meta["parse"]["n_cards"] += 1
+    assert check_drawing(dr)["failed"] == ["devices_ne_cards"]
+
+
+def test_duplicate_names_never_overwrite_a_device(entries):
+    """Figure names M2, M1, M3 renamed R1, R1, R1_2 (with R1 already used): the generated suffix must skip names
+    the figure uses itself, so all 7 instances stay 7 devices."""
+    def mutate(_p, doc):
+        devs = [i for i in doc["instances"] if i.get("name")]
+        assert [i["name"] for i in devs] == ["M2", "M1", "M3", "L1", "R2", "R1", "C1"]
+        devs[0]["name"], devs[1]["name"], devs[2]["name"] = "R1", "R1", "R1_2"
+    dr = read_gallery_project(_mutated(entries["ag-589"], mutate))
+    assert sorted(dr.devices) == ["C1", "L1", "R1", "R1_2", "R1_3", "R1_4", "R2"]
+    assert dr.devices["R1_2"].kind == "nmos" and dr.devices["R1_4"].kind == "res"    # the literal R1_2 kept
+    assert dr.meta["parse"]["issues"] == ["duplicate device name R1 -> R1_3", "duplicate device name R1 -> R1_4"]
+    c = dr.meta["check"]
+    assert c["devices"] == c["instances"] == c["cards"] == 7 and c["ok"], c
+
+
+def test_label_evidence_owned_by_annotation(entries):
+    """Evidence names a label by owner.annotationId: a power label in the ground domain is a ground label."""
+    def mutate(_p, doc):
+        a = next(a for a in doc["annotations"] if a["anchor"]["kind"] == "route")
+        a["kind"] = "power-label"
+        doc["connectivityEvidence"].append({"id": "ev-x", "kind": "name-claim", "name": "0", "netId": a["netId"],
+                                            "owner": {"annotationId": a["id"], "kind": "power-label"},
+                                            "powerDomain": "ground", "scope": "global"})
+    dr = read_gallery_project(_mutated(entries["ag-589"], mutate))
+    assert [lab.kind for lab in dr.labels if (lab.x, lab.y) == (330.0, 240.0)] == ["ground"]
 
 
 def test_connectivity_check_flags_a_missing_wire_and_a_short(drawings):
@@ -417,6 +555,10 @@ def test_build_script_on_fixtures(tmp_path):
     assert rows["ag-589"]["eq"]["nobulk"] is True and rows["ag-589"]["ds_parse"] == "ok"
     assert rows["ag-1128"]["card_order_fixed"] == 2
     assert all(r["canvas_agrees"] is True for r in rows.values())
+    assert all(r["failed"] == [] and r["devices"] == r["instances"] == r["cards"] for r in rows.values())
+    assert s["unmapped_types"] == {}
+    inv = s["instance_types"]
+    assert inv["inverter"]["kinds"] == {"inv": 1} and inv["nmos"]["explicit"] and inv["ground"]["kinds"] == {"label:ground": inv["ground"]["n"]}
     dr = Drawing.from_json((out / "analoggenie" / "ag-589.json").read_text())
     assert dr.meta["entry_id"] == "ag-589" and len(dr.devices) == 7
 

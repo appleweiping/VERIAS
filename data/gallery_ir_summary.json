@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-17T22:41:53Z",
+ "generated": "2026-11-17T23:13:59Z",
  "reader": "src/n2s/io/gallery.py (read_gallery_project)",
  "script": "scripts/r7/build_gallery_ir.py",
  "modes": {
@@ -18,7 +18,8 @@
   "verdict 'none' = harvested entry without a comparison row (AnalogGenie extras); no dataset netlist.",
   "ds_parse: ok | empty (no devices, e.g. image2net figure-only) | missing | error.",
   "strict on to_circuit() cannot hold for 3-terminal MOS drawings: the bulk pin is hidden; see *_full.",
-  "check_ok = no unreachable net, no pin without net, every card mapped, every endpoint resolved.",
+  "check_ok = no unreachable net, no geometric or label short, no pin without net, every endpoint resolved, every card mapped and every device carded, devices == cards == device instances (per_source check_failed_<condition> counts each failed condition).",
+  "instance_types = every instance type of the top documents (hierarchical-symbol-* collapsed) with the kinds it was given and its definition signatures; unmapped_types = types named only by a fallback (card letter / type name), which tests/round7/test_gallery.py rejects.",
   "canvas_partition_agrees = the bare-project reading (canvas wiring + name claims, no extracted netlist) partitions the drawn pins into the same nets as the netlist-backed reading."
  ],
  "per_source": {
@@ -26,6 +27,7 @@
    "entries": 734,
    "read_ok": 734,
    "check_ok": 734,
+   "entries_with_unmapped_types": 0,
    "entries_with_shorts": 0,
    "entries_with_label_shorts": 0,
    "entries_with_pins_without_net": 0,
@@ -49,6 +51,7 @@
    "entries": 2202,
    "read_ok": 2202,
    "check_ok": 2198,
+   "entries_with_unmapped_types": 0,
    "entries_with_shorts": 0,
    "entries_with_label_shorts": 0,
    "entries_with_pins_without_net": 0,
@@ -66,12 +69,14 @@
    "devices": 32940,
    "segments": 123109,
    "axis_aligned_segments": 122571,
+   "check_failed_unreachable_nets": 4,
    "axis_aligned_share": 0.9956
   },
   "analogretriever": {
    "entries": 2238,
    "read_ok": 2238,
    "check_ok": 2238,
+   "entries_with_unmapped_types": 0,
    "entries_with_shorts": 0,
    "entries_with_label_shorts": 0,
    "entries_with_pins_without_net": 0,
@@ -95,6 +100,7 @@
    "entries": 100,
    "read_ok": 100,
    "check_ok": 100,
+   "entries_with_unmapped_types": 0,
    "entries_with_shorts": 0,
    "entries_with_label_shorts": 0,
    "entries_with_pins_without_net": 0,
@@ -118,6 +124,7 @@
    "entries": 937,
    "read_ok": 937,
    "check_ok": 936,
+   "entries_with_unmapped_types": 0,
    "entries_with_shorts": 0,
    "entries_with_label_shorts": 0,
    "entries_with_pins_without_net": 0,
@@ -135,6 +142,7 @@
    "devices": 12338,
    "segments": 36012,
    "axis_aligned_segments": 35909,
+   "check_failed_unreachable_nets": 1,
    "axis_aligned_share": 0.9971
   }
  },
@@ -228,13 +236,9 @@
   },
   "analogretriever": {
    "error": {
-    "empty": {
-     "n": 1,
-     "check_ok": 1
-    },
     "ok": {
-     "n": 1474,
-     "check_ok": 1474
+     "n": 1475,
+     "check_ok": 1475
     }
    },
    "match": {
@@ -318,11 +322,11 @@
   }
  },
  "totals_by_verdict_parse": {
-  "error|empty|check_ok": 14,
-  "error|empty|n": 15,
-  "error|ok|check_ok": 1866,
+  "error|empty|check_ok": 13,
+  "error|empty|n": 14,
+  "error|ok|check_ok": 1867,
   "error|ok|loose": 18,
-  "error|ok|n": 1866,
+  "error|ok|n": 1867,
   "error|ok|nobulk": 11,
   "error|ok|nobulk_full": 11,
   "error|ok|strict_full": 4,
@@ -347,6 +351,1672 @@
   "unclear|ok|check_ok": 11,
   "unclear|ok|n": 11
  },
+ "instance_types": {
+  "ground": {
+   "n": 20084,
+   "entries": 5608,
+   "sources": {
+    "amsnet": 686,
+    "analoggenie": 2115,
+    "analogretriever": 1875,
+    "circuitthink": 100,
+    "image2net": 832
+   },
+   "kinds": {
+    "label:ground": 20084
+   },
+   "signatures": [],
+   "explicit": true
+  },
+  "port": {
+   "n": 18831,
+   "entries": 5648,
+   "sources": {
+    "amsnet": 686,
+    "analoggenie": 2143,
+    "analogretriever": 1937,
+    "circuitthink": 86,
+    "image2net": 796
+   },
+   "kinds": {
+    "label:port": 18831
+   },
+   "signatures": [],
+   "explicit": true
+  },
+  "nmos": {
+   "n": 16702,
+   "entries": 3647,
+   "sources": {
+    "amsnet": 671,
+    "analoggenie": 1827,
+    "analogretriever": 651,
+    "circuitthink": 98,
+    "image2net": 400
+   },
+   "kinds": {
+    "nmos": 16702
+   },
+   "signatures": [
+    [
+     "mos",
+     "nmos",
+     4,
+     "external-subcircuit"
+    ],
+    [
+     "mos",
+     "nmos",
+     4,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "resistor": {
+   "n": 14514,
+   "entries": 4560,
+   "sources": {
+    "amsnet": 445,
+    "analoggenie": 1459,
+    "analogretriever": 1887,
+    "circuitthink": 61,
+    "image2net": 708
+   },
+   "kinds": {
+    "res": 14514
+   },
+   "signatures": [
+    [
+     "resistor",
+     null,
+     2,
+     null
+    ],
+    [
+     "resistor",
+     null,
+     2,
+     "primitive"
+    ]
+   ],
+   "explicit": true
+  },
+  "pmos": {
+   "n": 12871,
+   "entries": 2349,
+   "sources": {
+    "amsnet": 276,
+    "analoggenie": 1352,
+    "analogretriever": 345,
+    "circuitthink": 69,
+    "image2net": 307
+   },
+   "kinds": {
+    "pmos": 12871
+   },
+   "signatures": [
+    [
+     "mos",
+     "pmos",
+     4,
+     "external-subcircuit"
+    ],
+    [
+     "mos",
+     "pmos",
+     4,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "capacitor": {
+   "n": 6703,
+   "entries": 2888,
+   "sources": {
+    "amsnet": 211,
+    "analoggenie": 1179,
+    "analogretriever": 836,
+    "circuitthink": 62,
+    "image2net": 600
+   },
+   "kinds": {
+    "cap": 6703
+   },
+   "signatures": [
+    [
+     "capacitor",
+     null,
+     2,
+     "primitive"
+    ],
+    [
+     "capacitor",
+     null,
+     2,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "vdd-port": {
+   "n": 5235,
+   "entries": 3139,
+   "sources": {
+    "amsnet": 274,
+    "analoggenie": 1473,
+    "analogretriever": 1009,
+    "circuitthink": 7,
+    "image2net": 376
+   },
+   "kinds": {
+    "label:power": 5235
+   },
+   "signatures": [],
+   "explicit": true
+  },
+  "npn": {
+   "n": 3187,
+   "entries": 1264,
+   "sources": {
+    "analoggenie": 225,
+    "analogretriever": 743,
+    "image2net": 296
+   },
+   "kinds": {
+    "npn": 3187
+   },
+   "signatures": [
+    [
+     "bjt",
+     null,
+     3,
+     null
+    ],
+    [
+     "bjt",
+     null,
+     3,
+     "external-subcircuit"
+    ],
+    [
+     "bjt",
+     null,
+     3,
+     "model"
+    ]
+   ],
+   "explicit": true
+  },
+  "current-source": {
+   "n": 2603,
+   "entries": 1742,
+   "sources": {
+    "amsnet": 310,
+    "analoggenie": 504,
+    "analogretriever": 673,
+    "circuitthink": 74,
+    "image2net": 181
+   },
+   "kinds": {
+    "isrc": 2603
+   },
+   "signatures": [
+    [
+     "current-source",
+     null,
+     2,
+     "primitive"
+    ],
+    [
+     "current-source",
+     null,
+     2,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "pnp": {
+   "n": 1810,
+   "entries": 677,
+   "sources": {
+    "analoggenie": 286,
+    "analogretriever": 254,
+    "circuitthink": 4,
+    "image2net": 133
+   },
+   "kinds": {
+    "pnp": 1810
+   },
+   "signatures": [
+    [
+     "bjt",
+     null,
+     3,
+     "external-subcircuit"
+    ],
+    [
+     "bjt",
+     null,
+     3,
+     null
+    ],
+    [
+     "bjt",
+     null,
+     3,
+     "model"
+    ]
+   ],
+   "explicit": true
+  },
+  "voltage-source": {
+   "n": 1257,
+   "entries": 1064,
+   "sources": {
+    "amsnet": 149,
+    "analoggenie": 63,
+    "analogretriever": 674,
+    "circuitthink": 8,
+    "image2net": 170
+   },
+   "kinds": {
+    "vsrc": 1257
+   },
+   "signatures": [
+    [
+     "voltage-source",
+     null,
+     2,
+     "primitive"
+    ],
+    [
+     "voltage-source",
+     null,
+     2,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "inductor": {
+   "n": 1035,
+   "entries": 578,
+   "sources": {
+    "amsnet": 1,
+    "analoggenie": 373,
+    "analogretriever": 71,
+    "circuitthink": 18,
+    "image2net": 115
+   },
+   "kinds": {
+    "ind": 1035
+   },
+   "signatures": [
+    [
+     "inductor",
+     null,
+     2,
+     "primitive"
+    ],
+    [
+     "inductor",
+     null,
+     2,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "diode": {
+   "n": 977,
+   "entries": 480,
+   "sources": {
+    "analoggenie": 190,
+    "analogretriever": 177,
+    "image2net": 113
+   },
+   "kinds": {
+    "diode": 977
+   },
+   "signatures": [
+    [
+     "diode",
+     null,
+     2,
+     null
+    ],
+    [
+     "diode",
+     null,
+     2,
+     "model"
+    ]
+   ],
+   "explicit": true
+  },
+  "hierarchical-symbol-*": {
+   "n": 794,
+   "entries": 788,
+   "sources": {
+    "analoggenie": 769,
+    "analogretriever": 19
+   },
+   "kinds": {
+    "subckt": 794
+   },
+   "signatures": [
+    [
+     null,
+     null,
+     0,
+     "subcircuit"
+    ],
+    [
+     null,
+     null,
+     0,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "ideal-switch": {
+   "n": 686,
+   "entries": 107,
+   "sources": {
+    "amsnet": 3,
+    "analoggenie": 15,
+    "analogretriever": 5,
+    "circuitthink": 1,
+    "image2net": 83
+   },
+   "kinds": {
+    "switch": 686
+   },
+   "signatures": [
+    [
+     "switch",
+     null,
+     2,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "port-filled": {
+   "n": 574,
+   "entries": 337,
+   "sources": {
+    "amsnet": 183,
+    "analoggenie": 92,
+    "analogretriever": 39,
+    "circuitthink": 21,
+    "image2net": 2
+   },
+   "kinds": {
+    "label:port": 574
+   },
+   "signatures": [],
+   "explicit": true
+  },
+  "opamp": {
+   "n": 518,
+   "entries": 386,
+   "sources": {
+    "amsnet": 6,
+    "analoggenie": 46,
+    "analogretriever": 196,
+    "image2net": 138
+   },
+   "kinds": {
+    "opamp": 518
+   },
+   "signatures": [
+    [
+     null,
+     null,
+     0,
+     "unresolved-subcircuit"
+    ],
+    [
+     null,
+     null,
+     0,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "vccs": {
+   "n": 459,
+   "entries": 310,
+   "sources": {
+    "amsnet": 16,
+    "analoggenie": 3,
+    "analogretriever": 252,
+    "image2net": 39
+   },
+   "kinds": {
+    "vccs": 459
+   },
+   "signatures": [
+    [
+     "vccs",
+     null,
+     2,
+     null
+    ],
+    [
+     "vccs",
+     null,
+     2,
+     "primitive"
+    ]
+   ],
+   "explicit": true
+  },
+  "inductor-compact": {
+   "n": 324,
+   "entries": 92,
+   "sources": {
+    "analoggenie": 53,
+    "analogretriever": 10,
+    "image2net": 29
+   },
+   "kinds": {
+    "ind": 324
+   },
+   "signatures": [
+    [
+     "inductor",
+     null,
+     2,
+     null
+    ],
+    [
+     "inductor",
+     null,
+     2,
+     "primitive"
+    ]
+   ],
+   "explicit": true
+  },
+  "battery": {
+   "n": 281,
+   "entries": 209,
+   "sources": {
+    "amsnet": 6,
+    "analoggenie": 23,
+    "analogretriever": 93,
+    "image2net": 87
+   },
+   "kinds": {
+    "vsrc": 281
+   },
+   "signatures": [
+    [
+     "voltage-source",
+     null,
+     2,
+     "primitive"
+    ],
+    [
+     "voltage-source",
+     null,
+     2,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "variable-capacitor": {
+   "n": 126,
+   "entries": 52,
+   "sources": {
+    "analoggenie": 40,
+    "analogretriever": 2,
+    "image2net": 10
+   },
+   "kinds": {
+    "cap": 126
+   },
+   "signatures": [
+    [
+     "capacitor",
+     null,
+     2,
+     null
+    ],
+    [
+     "capacitor",
+     null,
+     2,
+     "primitive"
+    ]
+   ],
+   "explicit": true
+  },
+  "polarized-capacitor": {
+   "n": 124,
+   "entries": 50,
+   "sources": {
+    "image2net": 50
+   },
+   "kinds": {
+    "cap": 124
+   },
+   "signatures": [
+    [
+     "capacitor",
+     null,
+     2,
+     "primitive"
+    ],
+    [
+     "capacitor",
+     null,
+     2,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "sine-voltage-source": {
+   "n": 110,
+   "entries": 102,
+   "sources": {
+    "image2net": 102
+   },
+   "kinds": {
+    "vsrc": 110
+   },
+   "signatures": [
+    [
+     "voltage-source",
+     null,
+     2,
+     "primitive"
+    ],
+    [
+     "voltage-source",
+     null,
+     2,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "opamp-inputs-swapped": {
+   "n": 68,
+   "entries": 54,
+   "sources": {
+    "image2net": 54
+   },
+   "kinds": {
+    "opamp": 68
+   },
+   "signatures": [
+    [
+     null,
+     null,
+     0,
+     "unresolved-subcircuit"
+    ],
+    [
+     null,
+     null,
+     0,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "zener-diode": {
+   "n": 59,
+   "entries": 44,
+   "sources": {
+    "analogretriever": 28,
+    "image2net": 16
+   },
+   "kinds": {
+    "diode": 59
+   },
+   "signatures": [
+    [
+     "diode",
+     null,
+     2,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "njfet": {
+   "n": 56,
+   "entries": 43,
+   "sources": {
+    "analogretriever": 24,
+    "image2net": 19
+   },
+   "kinds": {
+    "njfet": 56
+   },
+   "signatures": [
+    [
+     "jfet",
+     null,
+     3,
+     "model"
+    ],
+    [
+     "jfet",
+     null,
+     3,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "voltage-amplifier": {
+   "n": 53,
+   "entries": 45,
+   "sources": {
+    "analoggenie": 10,
+    "analogretriever": 18,
+    "image2net": 17
+   },
+   "kinds": {
+    "amp": 53
+   },
+   "signatures": [
+    [
+     null,
+     null,
+     0,
+     "unresolved-subcircuit"
+    ],
+    [
+     null,
+     null,
+     0,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "inverter": {
+   "n": 49,
+   "entries": 20,
+   "sources": {
+    "analoggenie": 18,
+    "image2net": 2
+   },
+   "kinds": {
+    "inv": 49
+   },
+   "signatures": [
+    [
+     null,
+     null,
+     0,
+     "unresolved-subcircuit"
+    ],
+    [
+     null,
+     null,
+     0,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "cccs": {
+   "n": 46,
+   "entries": 32,
+   "sources": {
+    "analogretriever": 26,
+    "image2net": 6
+   },
+   "kinds": {
+    "cccs": 46
+   },
+   "signatures": [
+    [
+     "cccs",
+     null,
+     2,
+     "primitive"
+    ],
+    [
+     "cccs",
+     null,
+     2,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "vcvs": {
+   "n": 41,
+   "entries": 35,
+   "sources": {
+    "analogretriever": 33,
+    "image2net": 2
+   },
+   "kinds": {
+    "vcvs": 41
+   },
+   "signatures": [
+    [
+     "vcvs",
+     null,
+     2,
+     "primitive"
+    ],
+    [
+     "vcvs",
+     null,
+     2,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "led": {
+   "n": 38,
+   "entries": 32,
+   "sources": {
+    "analogretriever": 14,
+    "image2net": 18
+   },
+   "kinds": {
+    "diode": 38
+   },
+   "signatures": [
+    [
+     "diode",
+     null,
+     2,
+     "model"
+    ],
+    [
+     "diode",
+     null,
+     2,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "opamp-wide": {
+   "n": 31,
+   "entries": 22,
+   "sources": {
+    "analoggenie": 3,
+    "analogretriever": 15,
+    "image2net": 4
+   },
+   "kinds": {
+    "opamp": 31
+   },
+   "signatures": [
+    [
+     null,
+     null,
+     0,
+     "unresolved-subcircuit"
+    ],
+    [
+     null,
+     null,
+     0,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "simple-switch": {
+   "n": 30,
+   "entries": 15,
+   "sources": {
+    "analoggenie": 3,
+    "image2net": 12
+   },
+   "kinds": {
+    "switch": 30
+   },
+   "signatures": [
+    [
+     "switch",
+     null,
+     2,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "potentiometer": {
+   "n": 29,
+   "entries": 27,
+   "sources": {
+    "analogretriever": 12,
+    "image2net": 15
+   },
+   "kinds": {
+    "pot": 29
+   },
+   "signatures": [
+    [
+     null,
+     null,
+     0,
+     "unresolved-subcircuit"
+    ],
+    [
+     null,
+     null,
+     0,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "variable-resistor": {
+   "n": 29,
+   "entries": 22,
+   "sources": {
+    "analoggenie": 1,
+    "analogretriever": 9,
+    "image2net": 12
+   },
+   "kinds": {
+    "res": 29
+   },
+   "signatures": [
+    [
+     "resistor",
+     null,
+     2,
+     "primitive"
+    ],
+    [
+     "resistor",
+     null,
+     2,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "center-tap-inductor": {
+   "n": 24,
+   "entries": 17,
+   "sources": {
+    "analoggenie": 13,
+    "image2net": 4
+   },
+   "kinds": {
+    "ctind": 24
+   },
+   "signatures": [
+    [
+     "inductor",
+     null,
+     3,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "xfmr": {
+   "n": 23,
+   "entries": 17,
+   "sources": {
+    "analoggenie": 3,
+    "analogretriever": 2,
+    "image2net": 12
+   },
+   "kinds": {
+    "xfmr": 23
+   },
+   "signatures": [
+    [
+     "inductor",
+     null,
+     4,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "opamp-differential-wide-crossed": {
+   "n": 20,
+   "entries": 20,
+   "sources": {
+    "analoggenie": 1,
+    "analogretriever": 18,
+    "image2net": 1
+   },
+   "kinds": {
+    "opamp": 20
+   },
+   "signatures": [
+    [
+     null,
+     null,
+     0,
+     "unresolved-subcircuit"
+    ]
+   ],
+   "explicit": true
+  },
+  "depletion-nmos": {
+   "n": 19,
+   "entries": 14,
+   "sources": {
+    "analogretriever": 12,
+    "image2net": 2
+   },
+   "kinds": {
+    "nmos": 19
+   },
+   "signatures": [
+    [
+     "mos",
+     "nmos",
+     4,
+     null
+    ],
+    [
+     "mos",
+     "nmos",
+     4,
+     "model"
+    ]
+   ],
+   "explicit": true
+  },
+  "closed-switch": {
+   "n": 16,
+   "entries": 6,
+   "sources": {
+    "analoggenie": 2,
+    "image2net": 4
+   },
+   "kinds": {
+    "switch": 16
+   },
+   "signatures": [
+    [
+     "switch",
+     null,
+     2,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "ccvs": {
+   "n": 15,
+   "entries": 9,
+   "sources": {
+    "analogretriever": 8,
+    "image2net": 1
+   },
+   "kinds": {
+    "ccvs": 15
+   },
+   "signatures": [
+    [
+     "ccvs",
+     null,
+     2,
+     "primitive"
+    ],
+    [
+     "ccvs",
+     null,
+     2,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "pulse-voltage-source": {
+   "n": 15,
+   "entries": 12,
+   "sources": {
+    "image2net": 12
+   },
+   "kinds": {
+    "vsrc": 15
+   },
+   "signatures": [
+    [
+     "voltage-source",
+     null,
+     2,
+     "primitive"
+    ],
+    [
+     "voltage-source",
+     null,
+     2,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "microphone": {
+   "n": 12,
+   "entries": 12,
+   "sources": {
+    "analogretriever": 12
+   },
+   "kinds": {
+    "vsrc": 12
+   },
+   "signatures": [
+    [
+     "voltage-source",
+     null,
+     2,
+     "primitive"
+    ]
+   ],
+   "explicit": true
+  },
+  "transconductance": {
+   "n": 11,
+   "entries": 3,
+   "sources": {
+    "image2net": 3
+   },
+   "kinds": {
+    "ota": 11
+   },
+   "signatures": [
+    [
+     null,
+     null,
+     0,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "crystal": {
+   "n": 10,
+   "entries": 9,
+   "sources": {
+    "analoggenie": 1,
+    "analogretriever": 6,
+    "image2net": 2
+   },
+   "kinds": {
+    "xtal": 10
+   },
+   "signatures": [
+    [
+     null,
+     null,
+     0,
+     "unresolved-subcircuit"
+    ],
+    [
+     null,
+     null,
+     0,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "opamp-differential-crossed": {
+   "n": 9,
+   "entries": 8,
+   "sources": {
+    "analoggenie": 5,
+    "image2net": 3
+   },
+   "kinds": {
+    "opamp": 9
+   },
+   "signatures": [
+    [
+     null,
+     null,
+     0,
+     "unresolved-subcircuit"
+    ],
+    [
+     null,
+     null,
+     0,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "externally-controlled-switch": {
+   "n": 7,
+   "entries": 5,
+   "sources": {
+    "analoggenie": 3,
+    "analogretriever": 1,
+    "image2net": 1
+   },
+   "kinds": {
+    "switch": 7
+   },
+   "signatures": [
+    [
+     "switch",
+     null,
+     3,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "opamp-differential-wide": {
+   "n": 7,
+   "entries": 5,
+   "sources": {
+    "analoggenie": 2,
+    "analogretriever": 3
+   },
+   "kinds": {
+    "opamp": 7
+   },
+   "signatures": [
+    [
+     null,
+     null,
+     0,
+     "unresolved-subcircuit"
+    ],
+    [
+     null,
+     null,
+     0,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "pjfet": {
+   "n": 6,
+   "entries": 5,
+   "sources": {
+    "analogretriever": 4,
+    "image2net": 1
+   },
+   "kinds": {
+    "pjfet": 6
+   },
+   "signatures": [
+    [
+     "jfet",
+     null,
+     3,
+     "model"
+    ],
+    [
+     "jfet",
+     null,
+     3,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "schottky-diode": {
+   "n": 6,
+   "entries": 4,
+   "sources": {
+    "analogretriever": 3,
+    "image2net": 1
+   },
+   "kinds": {
+    "diode": 6
+   },
+   "signatures": [
+    [
+     "diode",
+     null,
+     2,
+     null
+    ],
+    [
+     "diode",
+     null,
+     2,
+     "model"
+    ]
+   ],
+   "explicit": true
+  },
+  "speaker": {
+   "n": 6,
+   "entries": 6,
+   "sources": {
+    "analogretriever": 6
+   },
+   "kinds": {
+    "res": 6
+   },
+   "signatures": [
+    [
+     "resistor",
+     null,
+     2,
+     "primitive"
+    ]
+   ],
+   "explicit": true
+  },
+  "comparator": {
+   "n": 5,
+   "entries": 4,
+   "sources": {
+    "analoggenie": 2,
+    "analogretriever": 2
+   },
+   "kinds": {
+    "comparator": 5
+   },
+   "signatures": [
+    [
+     null,
+     null,
+     0,
+     "unresolved-subcircuit"
+    ],
+    [
+     null,
+     null,
+     0,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "and-gate": {
+   "n": 3,
+   "entries": 2,
+   "sources": {
+    "analoggenie": 2
+   },
+   "kinds": {
+    "and": 3
+   },
+   "signatures": [
+    [
+     null,
+     null,
+     0,
+     null
+    ],
+    [
+     null,
+     null,
+     0,
+     "unresolved-subcircuit"
+    ]
+   ],
+   "explicit": true
+  },
+  "opamp-differential": {
+   "n": 3,
+   "entries": 3,
+   "sources": {
+    "amsnet": 1,
+    "analoggenie": 2
+   },
+   "kinds": {
+    "opamp": 3
+   },
+   "signatures": [
+    [
+     null,
+     null,
+     0,
+     "unresolved-subcircuit"
+    ]
+   ],
+   "explicit": true
+  },
+  "xor-gate": {
+   "n": 3,
+   "entries": 3,
+   "sources": {
+    "analoggenie": 2,
+    "analogretriever": 1
+   },
+   "kinds": {
+    "xor": 3
+   },
+   "signatures": [
+    [
+     null,
+     null,
+     0,
+     "unresolved-subcircuit"
+    ]
+   ],
+   "explicit": true
+  },
+  "adder": {
+   "n": 2,
+   "entries": 2,
+   "sources": {
+    "analogretriever": 2
+   },
+   "kinds": {
+    "adder": 2
+   },
+   "signatures": [
+    [
+     null,
+     null,
+     0,
+     "unresolved-subcircuit"
+    ]
+   ],
+   "explicit": true
+  },
+  "buffer": {
+   "n": 2,
+   "entries": 1,
+   "sources": {
+    "analoggenie": 1
+   },
+   "kinds": {
+    "buf": 2
+   },
+   "signatures": [
+    [
+     null,
+     null,
+     0,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "differential-transconductance": {
+   "n": 2,
+   "entries": 1,
+   "sources": {
+    "image2net": 1
+   },
+   "kinds": {
+    "ota": 2
+   },
+   "signatures": [
+    [
+     null,
+     null,
+     0,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "nand-gate": {
+   "n": 2,
+   "entries": 2,
+   "sources": {
+    "analoggenie": 2
+   },
+   "kinds": {
+    "nand": 2
+   },
+   "signatures": [
+    [
+     null,
+     null,
+     0,
+     "unresolved-subcircuit"
+    ]
+   ],
+   "explicit": true
+  },
+  "ammeter": {
+   "n": 1,
+   "entries": 1,
+   "sources": {
+    "analogretriever": 1
+   },
+   "kinds": {
+    "vsrc": 1
+   },
+   "signatures": [
+    [
+     "voltage-source",
+     null,
+     2,
+     "primitive"
+    ]
+   ],
+   "explicit": true
+  },
+  "d-flip-flop": {
+   "n": 1,
+   "entries": 1,
+   "sources": {
+    "image2net": 1
+   },
+   "kinds": {
+    "dff": 1
+   },
+   "signatures": [
+    [
+     null,
+     null,
+     0,
+     "unresolved-subcircuit"
+    ]
+   ],
+   "explicit": true
+  },
+  "depletion-pmos": {
+   "n": 1,
+   "entries": 1,
+   "sources": {
+    "analogretriever": 1
+   },
+   "kinds": {
+    "pmos": 1
+   },
+   "signatures": [
+    [
+     "mos",
+     "pmos",
+     4,
+     "model"
+    ]
+   ],
+   "explicit": true
+  },
+  "multiplier": {
+   "n": 1,
+   "entries": 1,
+   "sources": {
+    "analogretriever": 1
+   },
+   "kinds": {
+    "mult": 1
+   },
+   "signatures": [
+    [
+     null,
+     null,
+     0,
+     "unresolved-subcircuit"
+    ]
+   ],
+   "explicit": true
+  },
+  "photoresistor": {
+   "n": 1,
+   "entries": 1,
+   "sources": {
+    "analogretriever": 1
+   },
+   "kinds": {
+    "res": 1
+   },
+   "signatures": [
+    [
+     "resistor",
+     null,
+     2,
+     "primitive"
+    ]
+   ],
+   "explicit": true
+  },
+  "put": {
+   "n": 1,
+   "entries": 1,
+   "sources": {
+    "analogretriever": 1
+   },
+   "kinds": {
+    "put": 1
+   },
+   "signatures": [
+    [
+     null,
+     null,
+     0,
+     "unresolved-subcircuit"
+    ]
+   ],
+   "explicit": true
+  },
+  "shockley-diode": {
+   "n": 1,
+   "entries": 1,
+   "sources": {
+    "analogretriever": 1
+   },
+   "kinds": {
+    "shockley": 1
+   },
+   "signatures": [
+    [
+     null,
+     null,
+     0,
+     "unresolved-subcircuit"
+    ]
+   ],
+   "explicit": true
+  },
+  "sym-dda": {
+   "n": 1,
+   "entries": 1,
+   "sources": {
+    "analogretriever": 1
+   },
+   "kinds": {
+    "subckt": 1
+   },
+   "signatures": [
+    [
+     null,
+     null,
+     0,
+     "external-subcircuit"
+    ]
+   ],
+   "explicit": true
+  },
+  "tcoil": {
+   "n": 1,
+   "entries": 1,
+   "sources": {
+    "analoggenie": 1
+   },
+   "kinds": {
+    "tcoil": 1
+   },
+   "signatures": [
+    [
+     "inductor",
+     null,
+     3,
+     null
+    ]
+   ],
+   "explicit": true
+  },
+  "ujt": {
+   "n": 1,
+   "entries": 1,
+   "sources": {
+    "analogretriever": 1
+   },
+   "kinds": {
+    "ujt": 1
+   },
+   "signatures": [
+    [
+     null,
+     null,
+     0,
+     "unresolved-subcircuit"
+    ]
+   ],
+   "explicit": true
+  },
+  "variable-inductor": {
+   "n": 1,
+   "entries": 1,
+   "sources": {
+    "image2net": 1
+   },
+   "kinds": {
+    "ind": 1
+   },
+   "signatures": [
+    [
+     "inductor",
+     null,
+     2,
+     "primitive"
+    ]
+   ],
+   "explicit": true
+  },
+  "xnor-gate": {
+   "n": 1,
+   "entries": 1,
+   "sources": {
+    "analoggenie": 1
+   },
+   "kinds": {
+    "xnor": 1
+   },
+   "signatures": [
+    [
+     null,
+     null,
+     0,
+     "unresolved-subcircuit"
+    ]
+   ],
+   "explicit": true
+  }
+ },
+ "unmapped_types": {},
  "failures": {
   "canvas_partition_differs": [
    "amsnet/amsnet-652",
@@ -400,6 +2070,6 @@
    "image2net/i2n-1019: unreachable VSS (canvas unrouted)"
   ]
  },
- "elapsed_s": 18.4,
+ "elapsed_s": 33.1,
  "entries": 6211
 }
