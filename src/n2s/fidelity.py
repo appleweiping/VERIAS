@@ -2,12 +2,20 @@
 
 Compares a candidate drawing with an official (reference) drawing of the same circuit.
 
+0. Both drawings first get their unknown wire / junction / label nets resolved from what they touch
+   (`drawcheck.resolve_nets`, e.g. draw.io files whose wires carry no net), so label decisions, bends, crossings and
+   marker sides are measured on the drawn connectivity. A wire group joining several nets makes label_f1 undefined.
 1. `correspond(cand, ref)`: device maps cand -> ref from an anonymous device-net isomorphism of the two drawings' own
-   connectivity. Device kinds are node colours; nets are coloured by class (ground / supply / signal, from the net
-   name and from ground / power markers); edge labels are pin-role multisets with MOS drain/source merged and the two
-   ends of two-terminal parts interchangeable; MOS bodies are dropped when either drawing lacks them. Symmetric
-   circuits have several maps (automorphisms); up to `max_maps` distinct device maps are enumerated, the identity map
-   first when the names already match. If the drawings are not isomorphic the result is [] (an unmatched pair).
+   connectivity. Device kinds are node colours; nets carry a rail class (ground / supply / signal, from the net name
+   and from ground / power markers); edge labels are pin-role multisets with MOS drain/source merged and the two ends
+   of two-terminal parts interchangeable; MOS bodies are dropped when either drawing lacks them. Tier 'exact' colours
+   nets by class; tier 'compatible' (only when 'exact' finds nothing) lets a rail that only one drawing names or
+   marks match an unmarked net, never a ground net a supply net. Symmetric circuits have several maps
+   (automorphisms); up to `max_maps` distinct device maps are enumerated, the identity map first when the names
+   already match, then the maps nearest to the candidate's geometry and to its mirror image (individualization tries
+   the geometrically nearest devices first). Nets left interchangeable once every device is fixed (twin nets: the two
+   ends of a transmission gate or of an isolated two-terminal part) are completed by the bijection scoring best. If
+   the drawings are not isomorphic the result is [] (an unmatched pair).
 2. `score(cand, ref, dmap)`: the DF-X terms under one map. Each drawing is normalised by its own device pitch (median
    nearest-neighbour distance of device centres); rows / columns are single-linkage clusters with gap 0.35 pitch.
      tau_x, tau_x_abs   Kendall tau-b of x cluster ranks; |tau_x| is the mirror-invariant term
@@ -28,7 +36,8 @@ Compares a candidate drawing with an official (reference) drawing of the same ci
    DF_X = mean of the defined terms among [tau_x_abs, max(tau_y, 0), row_ari, col_ari, orient_inv, pair_recall,
    port_side, label_f1] (pair_recall undefined when the reference has no pairs, label_f1 when neither drawing has
    label nets, port_side when the reference shows no port / marker on a side).
-3. `best_score(cand, ref)`: the map with the highest DF-X (ties keep the earlier map, i.e. the identity).
+3. `best_score(cand, ref)`: the map with the highest DF-X (ties keep the earlier map, i.e. the identity), each map's
+   twin nets completed by the bijection with the best net-dependent terms.
 4. `compactness(d)`: utilisation U, median nearest-neighbour distance in grid units, strip ratio (practitioner
    targets documented by analog-canvas: U >= 0.36, about 0.45; NN <= 5.5 grid; strip <= 3.5; to be recalibrated on our
    official dev drawings).
@@ -42,12 +51,12 @@ from __future__ import annotations
 
 import math
 import random
-from itertools import combinations
+from itertools import combinations, permutations
 
 import networkx as nx
 import numpy as np
 
-from .drawcheck import bend_points, crossing_points
+from .drawcheck import bend_points, crossing_points, resolve_nets
 from .drawing import DDevice, DLabel, DPin, Drawing, DWire, label_nets, orientation_descriptor
 from .netlist import TWO_TERMINAL, is_ground_by_name, is_supply_by_name
 
@@ -58,8 +67,9 @@ MOS = ("nmos", "pmos")
 TRANSISTORS = ("nmos", "pmos", "npn", "pnp")
 DF_TERMS = ("tau_x_abs", "tau_y_pos", "row_ari", "col_ari", "orient_inv", "pair_recall", "port_side", "label_f1")
 MARKER_KINDS = ("port", "power", "ground")
-# correspondence modes, tried in order: net classes from names + markers, from names only, none
-MODES = ("names+markers", "names", "none")
+# correspondence tiers, tried in order: rail classes as node colours; rail classes as compatibility (a net one drawing
+# names or marks as a rail may match an unmarked net of the other; a ground net never matches a supply net)
+TIERS = ("exact", "compatible")
 
 
 # ============================================================================ statistics (ported from round 6)
@@ -74,6 +84,19 @@ def kendall_tau_b(g: list, r: list):
     if n < 2:
         return None
     P = n * (n - 1) // 2
+    if n >= 32:                                     # vectorised; the same integer counts
+        ga, ra = np.asarray(g, dtype=float), np.asarray(r, dtype=float)
+        iu = np.triu_indices(n, 1)
+        dg = np.sign(ga[:, None] - ga[None, :])[iu]
+        dr = np.sign(ra[:, None] - ra[None, :])[iu]
+        Tg, Tr = int((dg == 0).sum()), int((dr == 0).sum())
+        prod = dg * dr
+        C, D = int((prod > 0).sum()), int((prod < 0).sum())
+        if P - Tr == 0:
+            return None
+        if P - Tg == 0:
+            return 0.0
+        return (C - D) / math.sqrt((P - Tg) * (P - Tr))
     C = D = Tg = Tr = 0
     for i in range(n):
         for j in range(i + 1, n):
@@ -164,32 +187,36 @@ def _drop_bodies(*drawings: Drawing) -> bool:
     return False
 
 
-def _net_classes(d: Drawing, mode: str) -> dict:
+def _net_classes(d: Drawing) -> dict:
+    """Rail class of the nets a drawing names or marks as rails: 'gnd' / 'vdd' from the net name, overridden by a
+    ground marker ('gnd') or a power marker ('vdd', except on a net named as ground: negative rails drawn with supply
+    arrows). Nets without such evidence are absent (class 'sig')."""
     cls: dict[str, str] = {}
-    if mode == "none":
-        return cls
     for n in d.nets():
         if is_ground_by_name(n):
             cls[n] = "gnd"
         elif is_supply_by_name(n):
             cls[n] = "vdd"
-    if mode == "names+markers":
-        for lab in d.labels:
-            if lab.net and lab.kind == "ground":
-                cls[lab.net] = "gnd"
-            elif lab.net and lab.kind == "power" and cls.get(lab.net) != "gnd":
-                cls[lab.net] = "vdd"
+    for lab in d.labels:
+        if lab.net and lab.kind == "ground":
+            cls[lab.net] = "gnd"
+        elif lab.net and lab.kind == "power" and cls.get(lab.net) != "gnd":
+            cls[lab.net] = "vdd"
     return cls
 
 
-def connectivity_graph(d: Drawing, mode: str = "names+markers", drop_bodies: bool = False) -> nx.Graph:
-    """Device-net graph of a drawing's own connectivity (nodes inserted in sorted order for determinism)."""
+def connectivity_graph(d: Drawing, tier: str = "exact", drop_bodies: bool = False) -> nx.Graph:
+    """Device-net graph of a drawing's own connectivity (nodes inserted in sorted order for determinism).
+
+    Every net node carries its rail class `cls` ('gnd' / 'vdd' / 'sig'). Tier 'exact': the class is the node colour
+    and subcircuits are coloured by model. Tier 'compatible': nets share one colour and subcircuits ignore the model;
+    the classes are then enforced as compatibility (equal, or one side 'sig') by the isomorphism search."""
     g = nx.Graph()
-    cls = _net_classes(d, mode)
+    cls = _net_classes(d)
     for dev in sorted(d.devices.values(), key=lambda x: x.name):
         kind = dev.kind
         if kind == "subckt":
-            kind = "subckt" if mode == "none" else f"subckt:{(dev.model or '').lower()}"
+            kind = "subckt" if tier == "compatible" else f"subckt:{(dev.model or '').lower()}"
         g.add_node(("D", dev.name), label=kind, bip=0, name=dev.name)
     for dev in sorted(d.devices.values(), key=lambda x: x.name):
         roles = [r for r, p in dev.pins.items() if p.net and not (drop_bodies and dev.kind in MOS and r == "b")]
@@ -198,7 +225,8 @@ def connectivity_graph(d: Drawing, mode: str = "names+markers", drop_bodies: boo
             net = dev.pins[r].net
             nn = ("N", net)
             if nn not in g:
-                g.add_node(nn, label=cls.get(net, "sig"), bip=1, name=net)
+                c = cls.get(net, "sig")
+                g.add_node(nn, label=c if tier == "exact" else "net", cls=c, bip=1, name=net)
             lab = _role_label(dev.kind, r, two_pin)
             dn = ("D", dev.name)
             if g.has_edge(dn, nn):
@@ -241,9 +269,67 @@ def _histogram(col: dict) -> dict:
     return h
 
 
+def _compatible(a: str, b: str) -> bool:
+    """Rail classes agree, or one side gives no evidence ('sig'). A ground net never maps to a supply net."""
+    return a == b or a == "sig" or b == "sig"
+
+
+def _cls(g: nx.Graph, n) -> str:
+    return g.nodes[n].get("cls", "sig")
+
+
+def _cell_feasible(vsA: list, vsB: list, ga: nx.Graph, gb: nx.Graph) -> bool:
+    """A class-compatible bijection between two equally large net cells exists (Hall's condition for the three
+    classes: each side's 'gnd' and 'vdd' nets fit into the other side's same class plus its 'sig' nets)."""
+    ca: dict = {}
+    cb: dict = {}
+    for v in vsA:
+        c = _cls(ga, v)
+        ca[c] = ca.get(c, 0) + 1
+    for v in vsB:
+        c = _cls(gb, v)
+        cb[c] = cb.get(c, 0) + 1
+    ua, ub = ca.get("sig", 0), cb.get("sig", 0)
+    return all(ca.get(k, 0) <= cb.get(k, 0) + ub and cb.get(k, 0) <= ca.get(k, 0) + ua for k in ("gnd", "vdd"))
+
+
+def _bijections(A: list, B: list, ga: nx.Graph, gb: nx.Graph) -> list[dict]:
+    """Class-compatible bijections of a cell of twin nets A -> B (nets with identical neighbourhoods once every
+    device is fixed), the one keeping the most net names first. Cells of more than 4 nets (rare: twins need parts
+    with interchangeable ends) get one greedy bijection."""
+    if len(A) <= 4:
+        out = [dict(zip(A, perm)) for perm in permutations(B)
+               if all(_compatible(_cls(ga, a), _cls(gb, b)) for a, b in zip(A, perm))]
+        out.sort(key=lambda m: -sum(a[1] == b[1] for a, b in m.items()))      # stable among ties
+        return out
+    for use_names in (True, False):
+        m: dict = {}
+        used: set = set()
+
+        def take(pred):
+            for a in A:
+                if a in m:
+                    continue
+                for b in B:
+                    if b not in used and pred(a, b):
+                        m[a] = b
+                        used.add(b)
+                        break
+        if use_names:
+            take(lambda a, b: a[1] == b[1] and _compatible(_cls(ga, a), _cls(gb, b)))
+        take(lambda a, b: _cls(ga, a) == _cls(gb, b))
+        take(lambda a, b: _cls(ga, a) != "sig" and _cls(gb, b) == "sig")
+        take(lambda a, b: _compatible(_cls(ga, a), _cls(gb, b)))
+        if len(m) == len(A):
+            return [m]
+    return []
+
+
 def _verify(ga: nx.Graph, gb: nx.Graph, m: dict) -> bool:
     for n in ga.nodes:
         if ga.nodes[n]["label"] != gb.nodes[m[n]]["label"]:
+            return False
+        if n[0] == "N" and not _compatible(_cls(ga, n), _cls(gb, m[n])):
             return False
     for u, v, dat in ga.edges(data=True):
         if not gb.has_edge(m[u], m[v]) or gb[m[u]][m[v]]["rl"] != dat["rl"]:
@@ -251,11 +337,21 @@ def _verify(ga: nx.Graph, gb: nx.Graph, m: dict) -> bool:
     return True
 
 
-def _isomorphisms(ga: nx.Graph, gb: nx.Graph, max_maps: int, pin: dict | None = None, budget: int = 0) -> list:
+def _isomorphisms(ga: nx.Graph, gb: nx.Graph, max_maps: int, pin: dict | None = None, budget: int = 0,
+                  order=None, info: dict | None = None) -> list[tuple[dict, list]]:
     """Up to `max_maps` isomorphisms ga -> gb with distinct device maps, by individualization-refinement (as in
     nauty): refine jointly, individualize one node of the smallest non-singleton device cell against every candidate
-    of the same colour, recurse. Once every device is fixed, one net completion suffices. `pin` (cand device ->
-    ref device) restricts the search to the isomorphisms extending it. `budget` caps the refinement calls."""
+    of the same colour, recurse. Net rail classes are enforced as compatibility (`_compatible`), pruned per cell.
+
+    Once every device is fixed the remaining net cells are twin classes (same neighbours, same roles), so any
+    class-compatible bijection inside each is an isomorphism: each result is (mapping, free) where mapping uses the
+    default completion and free lists, per twin cell, its alternative bijections (default first).
+
+    `pin` (cand device -> ref device) restricts the search to the isomorphisms extending it. `order(cand_name,
+    ref_name)` ranks the candidates of an individualization (lowest first; ties in name order), so the first maps
+    found follow it (used to try geometrically corresponding devices first). `budget` caps the refinement calls.
+    `info`, when given, receives 'complete': whether the enumeration was exhaustive (not cut by `max_maps` or the
+    budget)."""
     if ga.number_of_nodes() != gb.number_of_nodes() or ga.number_of_edges() != gb.number_of_edges():
         return []
     adjA, adjB = _adjacency(ga), _adjacency(gb)
@@ -271,6 +367,11 @@ def _isomorphisms(ga: nx.Graph, gb: nx.Graph, max_maps: int, pin: dict | None = 
     colB = {n: ki[key(gb, n, 1)] for n in adjB}
     out: list = []
     left = [budget or (2000 + 100 * max(1, max_maps))]
+    # classes need checking only where they are not already the node colour (tier 'compatible')
+    classed = [n for g_ in (ga, gb) for n in g_ if n[0] == "N" and _cls(g_, n) != "sig"
+               and g_.nodes[n]["label"] != _cls(g_, n)]
+    check_cls = bool(classed)
+    cut = [False]
 
     def search(colA, colB) -> bool:
         """True when a leaf was found below this node."""
@@ -286,29 +387,46 @@ def _isomorphisms(ga: nx.Graph, gb: nx.Graph, max_maps: int, pin: dict | None = 
             cellsA.setdefault(colA[v], []).append(v)
         for v in adjB:
             cellsB.setdefault(colB[v], []).append(v)
+        if check_cls:
+            for c in {colA[v] for v in classed if v in colA} | {colB[v] for v in classed if v in colB}:
+                if c in cellsA and cellsA[c][0][0] == "N" and not _cell_feasible(cellsA[c], cellsB[c], ga, gb):
+                    return False
         multi = [c for c, vs in cellsA.items() if len(vs) > 1]
-        if not multi:
-            m = {cellsA[c][0]: cellsB[c][0] for c in cellsA}
+        dev_cells = [c for c in multi if cellsA[c][0][0] == "D"]
+        if not dev_cells:
+            m = {cellsA[c][0]: cellsB[c][0] for c in cellsA if len(cellsA[c]) == 1}
+            free = []
+            for c in sorted(multi):
+                opts = _bijections(sorted(cellsA[c], key=_nkey), sorted(cellsB[c], key=_nkey), ga, gb)
+                if not opts:
+                    return False
+                m.update(opts[0])
+                free.append(opts)
             if _verify(ga, gb, m):
-                out.append(m)
+                out.append((m, free))
                 return True
             return False
-        dev_cells = [c for c in multi if cellsA[c][0][0] == "D"]
-        branch = bool(dev_cells)
-        target = min(dev_cells or multi, key=lambda c: (len(cellsA[c]), c))
+        target = min(dev_cells, key=lambda c: (len(cellsA[c]), c))
         a = min(cellsA[target], key=_nkey)
+        cands = sorted(cellsB[target], key=_nkey)
+        if order is not None:
+            cands.sort(key=lambda b: order(a[1], b[1]))
         fresh = max(max(colA.values()), max(colB.values())) + 1
         found = False
-        for b in sorted(cellsB[target], key=_nkey):
+        for k, b in enumerate(cands):
             ok = search({**colA, a: fresh}, {**colB, b: fresh})
             found = found or ok
-            if len(out) >= max_maps or left[0] < 0 or (ok and not branch):
+            if len(out) >= max_maps or left[0] < 0:
+                cut[0] = cut[0] or k < len(cands) - 1 or left[0] < 0
                 break
         return found
 
     if not adjA:
-        return [{}]
-    search(colA, colB)
+        out = [({}, [])]
+    else:
+        search(colA, colB)
+    if info is not None:
+        info["complete"] = not cut[0] and left[0] >= 0
     return out
 
 
@@ -318,63 +436,116 @@ def _split(mapping: dict) -> tuple[dict, dict]:
     return dmap, nmap
 
 
+def _free_names(free: list) -> list[list[dict]]:
+    return [[{a[1]: b[1] for a, b in opt.items()} for opt in opts] for opts in free]
+
+
 def _pinned(ga: nx.Graph, gb: nx.Graph, dmap: dict):
-    """The isomorphism that maps devices exactly as `dmap` does (None if there is none)."""
+    """The isomorphism (mapping, free) that maps devices exactly as `dmap` does (None if there is none)."""
     if set(dmap) != {n[1] for n in ga if n[0] == "D"}:
         return None
     ms = _isomorphisms(ga, gb, 1, pin=dmap)
     return ms[0] if ms else None
 
 
-def correspond_info(cand: Drawing, ref: Drawing, max_maps: int = 64) -> dict:
-    """{'maps': [dmap], 'net_maps': [nmap], 'mode': str | None, 'identity': bool, 'drop_bodies': bool}."""
+def _norm_centers(d: Drawing) -> dict:
+    """Device centres relative to their centroid, in the drawing's own device pitch."""
+    cs = {n: dev.center() for n, dev in d.devices.items()}
+    if not cs:
+        return {}
+    p = pitch(cs, fallback=6.0 * (d.unit or 10.0)) or 1.0
+    mx = sum(c[0] for c in cs.values()) / len(cs)
+    my = sum(c[1] for c in cs.values()) / len(cs)
+    return {n: ((c[0] - mx) / p, (c[1] - my) / p) for n, c in cs.items()}
+
+
+def _geo_order(nc: dict, nr: dict, mirror: bool):
+    """Individualization order: reference devices nearest to the candidate device (pitch-normalised, centred; the
+    candidate optionally mirrored left/right) first."""
+    def cost(a, b):
+        p, q = nc.get(a), nr.get(b)
+        if p is None or q is None:
+            return 0.0
+        x = -p[0] if mirror else p[0]
+        return round((x - q[0]) ** 2 + (p[1] - q[1]) ** 2, 9)
+    return cost
+
+
+def _resolved(d: Drawing) -> tuple[Drawing, dict]:
+    """Wire / junction / label nets resolved from what they touch (`drawcheck.resolve_nets`; conflicting groups get
+    pseudo nets so that their geometry is still counted)."""
+    return resolve_nets(d, pseudo_conflicts=True)
+
+
+def correspond_info(cand: Drawing, ref: Drawing, max_maps: int = 64, resolve: bool = True) -> dict:
+    """{'maps': [dmap], 'net_maps': [nmap], 'free_nets': [[[{cand net: ref net}]]], 'mode': 'exact' | 'compatible' |
+    None, 'identity': bool, 'drop_bodies': bool}.
+
+    Tier 'exact' colours nets by rail class; tier 'compatible' (tried only when 'exact' finds nothing) lets a net
+    that one drawing names or marks as a rail match an unmarked net of the other, and ignores subcircuit model names.
+    Rail classes that both drawings define are kept in every tier: a ground net never maps to a supply net.
+
+    Maps: the identity first when the names match, then the isomorphism closest to the candidate's geometry, the one
+    closest to its mirror image, then the rest of both enumerations. `free_nets[i]` lists, per cell of twin nets left
+    interchangeable by map i, the alternative net bijections (scored by `best_score`, which keeps the best)."""
+    if resolve:
+        cand, ref = _resolved(cand)[0], _resolved(ref)[0]
     drop = _drop_bodies(cand, ref)
     names_match = (set(cand.devices) == set(ref.devices) and
                    all(cand.devices[n].kind == ref.devices[n].kind for n in cand.devices))
-    for mode in MODES:
-        ga = connectivity_graph(cand, mode, drop)
-        gb = connectivity_graph(ref, mode, drop)
-        found = _isomorphisms(ga, gb, max_maps)
-        if not found:
+    nc, nr = _norm_centers(cand), _norm_centers(ref)
+    for tier in TIERS:
+        ga = connectivity_graph(cand, tier, drop)
+        gb = connectivity_graph(ref, tier, drop)
+        dinfo: dict = {}
+        direct = _isomorphisms(ga, gb, max_maps, order=_geo_order(nc, nr, False), info=dinfo)
+        if not direct:
             continue
-        maps, nmaps, seen = [], [], set()
+        # an exhaustive enumeration already holds the map nearest to the mirror image
+        mirror = [] if dinfo["complete"] else _isomorphisms(ga, gb, max(1, max_maps // 4),
+                                                            order=_geo_order(nc, nr, True))
+        found = []
         identity = False
         if names_match:
             m = _pinned(ga, gb, {n: n for n in cand.devices})
             if m is not None:
-                dm, nm_ = _split(m)
-                maps.append(dm)
-                nmaps.append(nm_)
-                seen.add(tuple(sorted(dm.items())))
+                found.append(m)
                 identity = True
-        for m in found:
+        found += direct[:1] + mirror[:1] + direct[1:] + mirror[1:]
+        maps, nmaps, frees, seen = [], [], [], set()
+        for m, free in found:
             dm, nm_ = _split(m)
             k = tuple(sorted(dm.items()))
-            if k not in seen and len(maps) < max_maps:
-                seen.add(k)
-                maps.append(dm)
-                nmaps.append(nm_)
-        return {"maps": maps, "net_maps": nmaps, "mode": mode, "identity": identity, "drop_bodies": drop}
-    return {"maps": [], "net_maps": [], "mode": None, "identity": False, "drop_bodies": drop}
+            if k in seen or len(maps) >= max_maps:
+                continue
+            seen.add(k)
+            maps.append(dm)
+            nmaps.append(nm_)
+            frees.append(_free_names(free))
+        return {"maps": maps, "net_maps": nmaps, "free_nets": frees, "mode": tier, "identity": identity,
+                "drop_bodies": drop}
+    return {"maps": [], "net_maps": [], "free_nets": [], "mode": None, "identity": False, "drop_bodies": drop}
 
 
 def correspond(cand: Drawing, ref: Drawing, max_maps: int = 64) -> list[dict]:
-    """Device maps cand -> ref (identity first when names already match); [] if the drawings are not isomorphic."""
+    """Device maps cand -> ref (identity first when names already match); [] if the drawings are not isomorphic
+    (rail classes included: swapping ground and supply is a different circuit)."""
     return correspond_info(cand, ref, max_maps)["maps"]
 
 
-def net_map(cand: Drawing, ref: Drawing, dmap: dict) -> dict:
-    """Net correspondence cand -> ref implied by a device map: the isomorphism pinned to `dmap` when there is one,
-    else a vote over corresponding pins (same role)."""
+def _pinned_net_map(cand: Drawing, ref: Drawing, dmap: dict):
+    """(nmap, free) of the isomorphism extending `dmap` in the first tier that has one, else None."""
     drop = _drop_bodies(cand, ref)
-    for mode in MODES:
-        ga = connectivity_graph(cand, mode, drop)
-        gb = connectivity_graph(ref, mode, drop)
-        if ga.number_of_nodes() != gb.number_of_nodes() or ga.number_of_edges() != gb.number_of_edges():
-            continue
+    for tier in TIERS:
+        ga = connectivity_graph(cand, tier, drop)
+        gb = connectivity_graph(ref, tier, drop)
         m = _pinned(ga, gb, dmap)
         if m is not None:
-            return _split(m)[1]
+            return _split(m[0])[1], _free_names(m[1])
+    return None
+
+
+def _vote_net_map(cand: Drawing, ref: Drawing, dmap: dict) -> dict:
     votes: dict = {}
     for c, r in dmap.items():
         dc, dr = cand.devices.get(c), ref.devices.get(r)
@@ -392,6 +563,21 @@ def net_map(cand: Drawing, ref: Drawing, dmap: dict) -> dict:
     return out
 
 
+def net_map(cand: Drawing, ref: Drawing, dmap: dict) -> dict:
+    """Net correspondence cand -> ref implied by a device map: the isomorphism pinned to `dmap` when there is one
+    (twin nets left interchangeable by it assigned as `best_score` does: the completion scoring best), else a vote
+    over corresponding pins (same role). Label-only nets are not included (see `complete_net_map`)."""
+    rc, rr = _resolved(cand), _resolved(ref)
+    pinned = _pinned_net_map(rc[0], rr[0], dmap)
+    if pinned is None:
+        return _vote_net_map(cand, ref, dmap)
+    nmap, free = pinned
+    if not free:
+        return nmap
+    s = _score(_Prep(*rc), _Prep(*rr), dmap, nmap, free)
+    return {c: r for c, r in s["net_map"].items() if c in nmap}
+
+
 def _all_nets(d: Drawing) -> set:
     out = set(d.nets())
     out.update(w.net for w in d.wires if w.net)
@@ -400,11 +586,26 @@ def _all_nets(d: Drawing) -> set:
     return out
 
 
-def complete_net_map(nmap: dict, cand: Drawing, ref: Drawing) -> dict:
-    """Extend a net map with same-name nets for the nets outside the isomorphism (label-only nets, body-only nets of
-    dropped bodies, drawings without pin nets), keeping it injective."""
+def complete_net_map(nmap: dict, cand: Drawing, ref: Drawing, dmap: dict | None = None) -> dict:
+    """Extend a net map to the nets outside the isomorphism, keeping it injective: first pin nets through the pins of
+    corresponding devices (`dmap`; body-only nets of dropped bodies, e.g. body-driven inputs), then same-name nets
+    (label-only nets, drawings without pin nets)."""
     out = dict(nmap)
     used = set(out.values())
+    if dmap:
+        votes: dict = {}
+        for c, r in dmap.items():
+            dc, dr = cand.devices.get(c), ref.devices.get(r)
+            if dc is None or dr is None:
+                continue
+            for role, p in dc.pins.items():
+                q = dr.pins.get(role)
+                if p.net and p.net not in out and q is not None and q.net and q.net not in used:
+                    votes[(p.net, q.net)] = votes.get((p.net, q.net), 0) + 1
+        for (a, b), _v in sorted(votes.items(), key=lambda kv: (-kv[1], kv[0])):
+            if a not in out and b not in used:
+                out[a] = b
+                used.add(b)
     rn = _all_nets(ref)
     for n in sorted(_all_nets(cand)):
         if n not in out and n in rn and n not in used:
@@ -483,14 +684,19 @@ def _extent(centers: dict, p: float):
 
 
 class _Prep:
-    """Map-independent quantities of one drawing."""
+    """Map-independent quantities of one drawing, computed on the drawing with wire / junction / label nets resolved
+    from what they touch (`drawcheck.resolve_nets`). `report` is that resolution's report (computed when omitted)."""
 
-    def __init__(self, d: Drawing):
+    def __init__(self, d: Drawing, report: dict | None = None):
+        if report is None:
+            d, report = _resolved(d)
         self.d = d
+        self.report = report
         self.centers = {n: dev.center() for n, dev in d.devices.items()}
         self.pitch = pitch(self.centers, fallback=6.0 * (d.unit or 10.0))
         self.ext = _extent(self.centers, self.pitch)
-        self.label_nets = label_nets(d)
+        # label decisions are undefined when a wire group of unknown net joins several nets (visual short)
+        self.label_nets = label_nets(d) if report["complete"] else None
         self.sides: dict[str, set] = {}
         self.sides_any: dict[str, set] = {}
         for lab in d.labels:
@@ -543,9 +749,94 @@ def _mirror_pair(ka: str, kb: str, oa: dict, ob: dict, ca, cb, p: float) -> bool
     return True
 
 
-def _score(pc: _Prep, pr: _Prep, dmap: dict, nmap: dict) -> dict:
+NET_TERMS = ("orient_inv", "pair_recall", "port_side", "label_f1")    # the DF-X terms that depend on the net map
+
+
+def _net_terms(pc: _Prep, pr: _Prep, common: list, nmap: dict) -> dict:
+    """The terms that depend on the net correspondence: orientation (pin roles matched through the net map), mirror
+    pairs, port / marker sides, label decisions."""
     cand, ref = pc.d, pr.d
-    nmap = complete_net_map(nmap, cand, ref)
+    out: dict = {}
+    remap = {c: _renamed(cand.devices[c], _role_map(cand.devices[c], ref.devices[r], nmap)) for c, r in common}
+    cdesc = {r: orientation_descriptor(remap[c]) for c, r in common}
+    agree = agree_m = tot = 0
+    for c, r in common:
+        o_ref = pr.desc[r]
+        if not o_ref:
+            continue
+        tot += 1
+        agree += cdesc[r] == o_ref
+        agree_m += orientation_descriptor(_flip_device(remap[c])) == o_ref
+    out["n_orient"] = tot
+    out["orient"] = agree / tot if tot else None
+    out["orient_mirror"] = agree_m / tot if tot else None
+    out["orient_inv"] = max(out["orient"], out["orient_mirror"]) if tot else None
+
+    inv = {r: c for c, r in common}
+    ref_pairs = [(a, b) for a, b in pr.pairs if a in inv and b in inv]
+    hit = sum(_mirror_pair(cand.devices[inv[a]].kind, cand.devices[inv[b]].kind, cdesc[a], cdesc[b],
+                           pc.centers[inv[a]], pc.centers[inv[b]], pc.pitch) for a, b in ref_pairs)
+    out["n_pairs_ref"] = len(ref_pairs)
+    out["pair_recall"] = hit / len(ref_pairs) if ref_pairs else None
+
+    ref_sides = {n: s - {"I"} for n, s in pr.sides.items() if s - {"I"}}
+    hit = hit_m = 0
+    inv_net = {r: c for c, r in nmap.items()}
+    for n, rs in ref_sides.items():
+        cn = inv_net.get(n)
+        cs = (pc.sides.get(cn) or pc.sides_any.get(cn) or set()) - {"I"} if cn is not None else set()
+        hit += bool(cs & rs)
+        hit_m += bool(_flip_sides(cs) & rs)
+    out["n_port_nets"] = len(ref_sides)
+    out["port_side"] = hit / len(ref_sides) if ref_sides else None
+    out["port_side_mirror"] = hit_m / len(ref_sides) if ref_sides else None
+
+    out["label_f1_undefined"] = None
+    if pc.label_nets is None or pr.label_nets is None:
+        out["label_f1"] = None
+        out["label_tp"] = out["label_fp"] = out["label_fn"] = None
+        out["label_f1_undefined"] = "ambiguous wire nets in " + " and ".join(
+            w for w, p in (("cand", pc), ("ref", pr)) if p.label_nets is None)
+        return out
+    gl = {nmap.get(n, f"?{n}") for n in pc.label_nets}
+    rl = pr.label_nets
+    if gl or rl:
+        tp = len(gl & rl)
+        p = tp / len(gl) if gl else 1.0
+        rcl = tp / len(rl) if rl else 1.0
+        out["label_f1"] = 2 * p * rcl / (p + rcl) if (p + rcl) else 0.0
+        out["label_tp"], out["label_fp"], out["label_fn"] = tp, len(gl - rl), len(rl - gl)
+    else:
+        out["label_f1"] = None
+        out["label_tp"] = out["label_fp"] = out["label_fn"] = 0
+    return out
+
+
+def _objective(t: dict) -> float:
+    return sum(t[k] for k in NET_TERMS if t.get(k) is not None)
+
+
+def _complete(pc: _Prep, pr: _Prep, common: list, nmap: dict, free: list, terms: dict) -> tuple[dict, dict, int]:
+    """Coordinate ascent over the twin-net cells: per cell, keep the bijection with the best net-dependent terms (the
+    other DF-X terms do not depend on it). Returns (net map, terms, completions tried)."""
+    best_v = _objective(terms)
+    cur, tried = nmap, 0
+    for opts in free:
+        for opt in opts:
+            if all(cur.get(a) == b for a, b in opt.items()):
+                continue
+            trial = {**cur, **opt}
+            t = _net_terms(pc, pr, common, trial)
+            tried += 1
+            v = _objective(t)
+            if v > best_v + 1e-12:
+                cur, best_v, terms = trial, v, t
+    return cur, terms, tried
+
+
+def _score(pc: _Prep, pr: _Prep, dmap: dict, nmap: dict, free: list | None = None) -> dict:
+    cand, ref = pc.d, pr.d
+    nmap = complete_net_map(nmap, cand, ref, dmap)
     common = sorted((c, r) for c, r in dmap.items() if c in cand.devices and r in ref.devices)
     out: dict = {"n_cand": len(cand.devices), "n_ref": len(ref.devices), "n_common": len(common),
                  "coverage": len(common) / max(1, len(ref.devices)), "pitch_cand": pc.pitch, "pitch_ref": pr.pitch}
@@ -565,30 +856,6 @@ def _score(pc: _Prep, pr: _Prep, dmap: dict, nmap: dict) -> dict:
     out["tau_x_abs"] = abs(out["tau_x"]) if out["tau_x"] is not None else None
     out["tau_y_pos"] = max(out["tau_y"], 0.0) if out["tau_y"] is not None else None
 
-    # ------------------------------------------------ orientation (roles matched through the net map)
-    remap = {c: _renamed(cand.devices[c], _role_map(cand.devices[c], ref.devices[r], nmap)) for c, r in common}
-    cdesc = {r: orientation_descriptor(remap[c]) for c, r in common}
-    agree = agree_m = tot = 0
-    for c, r in common:
-        o_ref = pr.desc[r]
-        if not o_ref:
-            continue
-        tot += 1
-        agree += cdesc[r] == o_ref
-        agree_m += orientation_descriptor(_flip_device(remap[c])) == o_ref
-    out["n_orient"] = tot
-    out["orient"] = agree / tot if tot else None
-    out["orient_mirror"] = agree_m / tot if tot else None
-    out["orient_inv"] = max(out["orient"], out["orient_mirror"]) if tot else None
-
-    # ------------------------------------------------ mirror pairs
-    inv = {r: c for c, r in common}
-    ref_pairs = [(a, b) for a, b in pr.pairs if a in inv and b in inv]
-    hit = sum(_mirror_pair(cand.devices[inv[a]].kind, cand.devices[inv[b]].kind, cdesc[a], cdesc[b], gc[a], gc[b],
-                           pc.pitch) for a, b in ref_pairs)
-    out["n_pairs_ref"] = len(ref_pairs)
-    out["pair_recall"] = hit / len(ref_pairs) if ref_pairs else None
-
     # ------------------------------------------------ position error
     if len(common) >= 2:
         X = np.array([[gc[k][0] / pc.pitch, gc[k][1] / pc.pitch] for k in keys])
@@ -599,60 +866,71 @@ def _score(pc: _Prep, pr: _Prep, dmap: dict, nmap: dict) -> dict:
     else:
         out["procrustes"] = out["pck50"] = None
 
-    # ------------------------------------------------ port / marker sides
-    ref_sides = {n: s - {"I"} for n, s in pr.sides.items() if s - {"I"}}
-    hit = hit_m = 0
-    inv_net = {r: c for c, r in nmap.items()}
-    for n, rs in ref_sides.items():
-        cn = inv_net.get(n)
-        cs = (pc.sides.get(cn) or pc.sides_any.get(cn) or set()) - {"I"} if cn is not None else set()
-        hit += bool(cs & rs)
-        hit_m += bool(_flip_sides(cs) & rs)
-    out["n_port_nets"] = len(ref_sides)
-    out["port_side"] = hit / len(ref_sides) if ref_sides else None
-    out["port_side_mirror"] = hit_m / len(ref_sides) if ref_sides else None
-
-    # ------------------------------------------------ label decisions
-    gl = {nmap.get(n, f"?{n}") for n in pc.label_nets}
-    rl = pr.label_nets
-    if gl or rl:
-        tp = len(gl & rl)
-        p = tp / len(gl) if gl else 1.0
-        rcl = tp / len(rl) if rl else 1.0
-        out["label_f1"] = 2 * p * rcl / (p + rcl) if (p + rcl) else 0.0
-        out["label_tp"], out["label_fp"], out["label_fn"] = tp, len(gl - rl), len(rl - gl)
-    else:
-        out["label_f1"] = None
-        out["label_tp"] = out["label_fp"] = out["label_fn"] = 0
+    # ------------------------------------------------ net-dependent terms (best twin-net completion)
+    terms = _net_terms(pc, pr, common, nmap)
+    tried = 0
+    if free:
+        nmap, terms, tried = _complete(pc, pr, common, nmap, free, terms)
+    out.update(terms)
+    out["net_map"] = nmap
+    out["n_twin_cells"] = len(free or ())
+    out["n_completions"] = 1 + tried
 
     # ------------------------------------------------ wire-level ratios
     for k in ("crossings", "bends", "labels", "markers"):
         a, b = getattr(pc, k), getattr(pr, k)
         out[f"{k}_cand"], out[f"{k}_ref"] = a, b
         out[f"{k}_ratio"] = (a + 1) / (b + 1)
+    for side, p in (("cand", pc), ("ref", pr)):
+        out[f"wires_unknown_{side}"] = p.report["wires_unknown"]
+        out[f"wires_unresolved_{side}"] = p.report["wires_unresolved"]
+        out[f"wire_conflicts_{side}"] = len(p.report["wire_conflicts"])
 
-    terms = [k for k in DF_TERMS if out.get(k) is not None]
-    out["df_terms"] = terms
-    out["DF_X"] = sum(out[k] for k in terms) / len(terms) if terms else None
+    terms_ = [k for k in DF_TERMS if out.get(k) is not None]
+    out["df_terms"] = terms_
+    out["DF_X"] = sum(out[k] for k in terms_) / len(terms_) if terms_ else None
     return out
 
 
 def score(cand: Drawing, ref: Drawing, dmap: dict) -> dict:
-    """DF-X terms of `cand` against `ref` under the device map `dmap` (cand name -> ref name)."""
-    return _score(_Prep(cand), _Prep(ref), dmap, net_map(cand, ref, dmap))
+    """DF-X terms of `cand` against `ref` under the device map `dmap` (cand name -> ref name). Twin nets the map leaves
+    interchangeable are assigned by the best completion (as in `best_score`)."""
+    rc, rr = _resolved(cand), _resolved(ref)
+    pinned = _pinned_net_map(rc[0], rr[0], dmap)
+    nmap, free = pinned if pinned is not None else (_vote_net_map(rc[0], rr[0], dmap), [])
+    return _score(_Prep(*rc), _Prep(*rr), dmap, nmap, free)
+
+
+COMPLETE_ALL = 256      # complete the twin nets of every map when the maps offer at most this many alternatives in all
+COMPLETE_TOP = 8        # else only of the best maps under the default completion
 
 
 def best_score(cand: Drawing, ref: Drawing, max_maps: int = 64) -> dict:
-    """Score under the correspondence with the highest DF-X. Adds 'matched', 'map_index', 'n_maps', 'dmap',
+    """Score under the correspondence with the highest DF-X (ties keep the earlier map, i.e. the identity), with the
+    twin nets of each map assigned by their best completion. Adds 'matched', 'map_index', 'n_maps', 'dmap',
     'corr_mode' and 'identity'. Unmatched pairs (not isomorphic) return matched=False and DF_X=None."""
-    info = correspond_info(cand, ref, max_maps)
+    rc, rr = _resolved(cand), _resolved(ref)
+    info = correspond_info(rc[0], rr[0], max_maps, resolve=False)
     if not info["maps"]:
         return {"matched": False, "DF_X": None, "n_maps": 0, "map_index": None, "dmap": None, "corr_mode": None,
                 "identity": False}
-    pc, pr = _Prep(cand), _Prep(ref)
+    pc, pr = _Prep(*rc), _Prep(*rr)
+    triples = list(zip(info["maps"], info["net_maps"], info["free_nets"]))
+    n_alt = sum(len(o) - 1 for _dm, _nm, f in triples for o in f)
+    if n_alt <= COMPLETE_ALL:
+        scored = [_score(pc, pr, dm, nm_, f) for dm, nm_, f in triples]
+    else:
+        scored = [_score(pc, pr, dm, nm_, None) for dm, nm_, _f in triples]
+
+        def val(s):
+            return s["DF_X"] if s["DF_X"] is not None else -math.inf
+        top = sorted(range(len(scored)), key=lambda i: (-val(scored[i]), i))[:COMPLETE_TOP]
+        for i in top:
+            dm, nm_, f = triples[i]
+            if f:
+                scored[i] = _score(pc, pr, dm, nm_, f)
     best, bi = None, 0
-    for i, (dm, nm_) in enumerate(zip(info["maps"], info["net_maps"])):
-        s = _score(pc, pr, dm, nm_)
+    for i, s in enumerate(scored):
         v = s["DF_X"] if s["DF_X"] is not None else -math.inf
         if best is None or v > (best["DF_X"] if best["DF_X"] is not None else -math.inf) + 1e-12:
             best, bi = s, i
@@ -774,4 +1052,4 @@ def mirror_drawing(d: Drawing) -> Drawing:
 
 __all__ = ["correspond", "correspond_info", "net_map", "complete_net_map", "score", "best_score", "compactness",
            "content_free_baseline", "random_baseline", "mirror_drawing", "connectivity_graph", "kendall_tau_b",
-           "adjusted_rand_index", "cluster_ranks", "pitch", "DF_TERMS", "TIE"]
+           "adjusted_rand_index", "cluster_ranks", "pitch", "DF_TERMS", "NET_TERMS", "TIE", "TIERS"]

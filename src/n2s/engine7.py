@@ -73,14 +73,14 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
     if rung is None:
         rung = len(PITCH_LADDER) + 2
     dr = from_schematic(sch, c)
-    _ensure_ports(dr, declared)
+    ensure_ports(dr, declared)
     dr.meta.update({"rung": rung, "exact_engine": exact, "ports": declared})
     return Realized(dr, sch, rung, exact, time.time() - t0, pl,
                     {"route_failed": sch.meta.get("route_failed_nets", []),
                      "label_rollbacks": sch.meta.get("label_rollbacks", [])})
 
 
-def _ensure_ports(dr: Drawing, declared: list) -> list:
+def ensure_ports(dr: Drawing, declared: list) -> list:
     """Declared ports without a port symbol (typically supplies drawn with supply/ground markers) are listed as
     inout pins in a column at the top-left corner of the sheet, joined to their net by name - the usual xschem cell
     convention - so the cell keeps its full interface without pins drawn over the supply symbols.

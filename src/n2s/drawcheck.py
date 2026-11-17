@@ -13,12 +13,18 @@ analog-canvas: its reviewer checks and ERC classes, ideas only, no code):
 
 errors (gate)
   terminal_on_foreign_wire   a device pin of net A lies on a wire segment of net B
+  terminal_on_foreign_pin    pins of two devices on different nets coincide (parts abutting pin to pin across nets)
   wire_end_on_foreign_wire   a wire end of net A lies on a segment of net B (reads as a connection that is not one)
   overlapping_nets           collinear overlap of segments of two different nets (reads as a short)
   ambiguous_junction         a junction dot lies on a segment of another net
-  device_overlap             two devices' symbol boxes (ink box with pin box, trimmed at the outermost pins) intersect
-                             by more than 0.25 grid on both axes; parts joined pin to pin (same-net pins <= 1 grid
-                             apart) may overlap by up to 1 grid at that joint
+  ambiguous_wire             a group of wires of unknown net touches objects of several nets (`resolve_nets`)
+  label_on_foreign_net       a net label, port, power or ground marker of net A has its connection point on a wire,
+                             pin or junction of net B
+  device_overlap             two devices' symbol boxes (ink box with pin box, cut back at the pins: see
+                             `overlap_box`) intersect by more than 0.25 grid on both axes; parts joined pin to pin
+                             (same-net pins <= 1 grid apart) may overlap by up to 1 grid at that joint; a block's
+                             full ink box (kept away from its pins) is an overlap only when the other part reaches
+                             more than 1 grid into it (penetration depth; less is the slack of triangle corners)
 warnings
   wire_through_device        a segment runs through a device box inset by 0.15 grid (info when the wire's net is one
                              of that device's own nets: a wire running back across its own part)
@@ -34,10 +40,12 @@ warnings
   label_collision            a label point within 1 grid of another label, or closer than 1 grid to a device box
                              it is not attached to
 info
-  detached_marker            a power or ground marker that touches neither a wire nor a pin of its net
+  detached_marker            a power or ground marker that touches no wire, pin or junction at all
 
-Unknown nets ('' / None, e.g. a baseline read back without net names) take part in no rule that compares nets; a
-junction of unknown net first takes the net of the wires and pins it touches (several nets -> ambiguous_junction).
+Unknown nets ('' / None, e.g. a drawing read back from draw.io without wire nets) are resolved first
+(`resolve_nets`): wires, junctions and labels take the net of the named objects they touch; a wire group touching
+nothing gets a pseudo net `?w<i>` (it joins nothing, its geometry is still checked); a group touching several nets is
+an `ambiguous_wire` and keeps the unknown net. What stays unknown takes part in no rule that compares nets.
 
 Geometry is plain O(n^2) (segment pairs through a bounding-box sweep), fine for drawings of a few hundred devices.
 """
@@ -46,7 +54,7 @@ from __future__ import annotations
 import math
 from itertools import combinations
 
-from .drawing import DDevice, Drawing, orientation_descriptor
+from .drawing import DDevice, DLabel, Drawing, DWire, orientation_descriptor
 
 Point = tuple[float, float]
 
@@ -65,8 +73,8 @@ THROUGH_INSET = 0.15
 OVERLAP_MIN = 0.25          # device boxes must overlap by more than this on both axes
 JOINT = 1.0                 # parts joined pin to pin (same-net pins <= JOINT apart) may overlap by <= JOINT there
 
-ERRORS = ("terminal_on_foreign_wire", "wire_end_on_foreign_wire", "overlapping_nets", "ambiguous_junction",
-          "device_overlap")
+ERRORS = ("terminal_on_foreign_wire", "terminal_on_foreign_pin", "wire_end_on_foreign_wire", "overlapping_nets",
+          "ambiguous_junction", "ambiguous_wire", "label_on_foreign_net", "device_overlap")
 WARNINGS = ("wire_through_device", "short_segment", "jog", "near_row", "near_col", "close_dots", "wire_loop",
             "same_net_overlap", "label_collision")
 INFOS = ("detached_marker",)
@@ -100,6 +108,9 @@ def point_seg_dist(p: Point, a: Point, b: Point) -> float:
 
 def on_segment(p: Point, a: Point, b: Point, tol: float) -> bool:
     """p lies on segment ab (end points included) within tol."""
+    if p[0] < min(a[0], b[0]) - tol or p[0] > max(a[0], b[0]) + tol or \
+            p[1] < min(a[1], b[1]) - tol or p[1] > max(a[1], b[1]) + tol:
+        return False
     return point_seg_dist(p, a, b) <= tol
 
 
@@ -199,15 +210,31 @@ def device_box(dev: DDevice, unit: float):
 
 
 def overlap_box(dev: DDevice, unit: float):
-    """Device box trimmed at the outermost pins on every axis the pins span (>= 1 grid), so parts that meet pin to
-    pin only touch."""
+    """Device box used by `device_overlap`, cut back at the pins so that parts meeting pin to pin only touch.
+
+    Transistors and parts with <= 2 pins: trimmed to the outermost pins on every axis the pins span (>= 1 grid); their
+    pins sit at the ends of their leads, so the pin box is the part. Blocks (op-amps, subcircuits, controlled sources,
+    transformers ...): a side is cut back to the outermost pin only when that pin sits on the box edge (within 1 grid);
+    the rest of the body keeps its full ink extent, so a part drawn across a block body is an overlap."""
     x0, y0, x1, y1 = device_box(dev, unit)
     pb = pin_box(dev)
-    if pb:
+    if not pb:
+        return (x0, y0, x1, y1)
+    if dev.kind in TRANSISTORS or len(dev.pins) <= 2:
         if pb[2] - pb[0] >= unit:
             x0, x1 = pb[0], pb[2]
         if pb[3] - pb[1] >= unit:
             y0, y1 = pb[1], pb[3]
+        return (x0, y0, x1, y1)
+    edge = JOINT * unit + 1e-9
+    if pb[0] - x0 <= edge:
+        x0 = pb[0]
+    if x1 - pb[2] <= edge:
+        x1 = pb[2]
+    if pb[1] - y0 <= edge:
+        y0 = pb[1]
+    if y1 - pb[3] <= edge:
+        y1 = pb[3]
     return (x0, y0, x1, y1)
 
 
@@ -433,26 +460,192 @@ def resolve_junctions(d: Drawing, tol: float | None = None) -> tuple[list, list]
     return out, bad
 
 
+PSEUDO = "?w"           # prefix of the pseudo net given to a wire group that touches no named object
+
+
+def is_pseudo(net) -> bool:
+    return bool(net) and str(net).startswith(PSEUDO)
+
+
+def _wire_bbox(pts, tol):
+    xs = [p[0] for p in pts]
+    ys = [p[1] for p in pts]
+    return (min(xs) - tol, min(ys) - tol, max(xs) + tol, max(ys) + tol)
+
+
+def _boxes_meet(a, b) -> bool:
+    return a[0] <= b[2] and b[0] <= a[2] and a[1] <= b[3] and b[1] <= a[3]
+
+
+def _in_box(p: Point, box) -> bool:
+    return box[0] <= p[0] <= box[2] and box[1] <= p[1] <= box[3]
+
+
+def resolve_nets(d: Drawing, tol: float | None = None, pseudo_conflicts: bool = False) -> tuple[Drawing, dict]:
+    """Counterpart of `resolve_junctions` for wires and labels read back without net names (e.g. draw.io files whose
+    wires carry no net, as Weave's do).
+
+    1. Wires of unknown net ('' / None) form groups: two such wires join when a vertex of one lies on the other, or a
+       junction dot of unknown net lies on both. A group takes the net of the named objects it touches: device pins,
+       labels / markers and junctions lying on it, and named wires it touches (a vertex of one on the other).
+       Exactly one net -> that net. No net -> a pseudo net `?w<first wire index>` (a dangling group: it joins no pin,
+       so every connectivity question is unaffected, but its bends and crossings are counted as one net).
+       Several nets -> a conflict (the group visually joins different nets); its wires keep the unknown net, or get
+       the pseudo net when `pseudo_conflicts` is set.
+    2. Junctions of unknown net: `resolve_junctions` on the result.
+    3. Labels and markers of unknown net take the one real net of the pins, wires or junctions at their point.
+
+    Returns (drawing, report). The drawing is a new `Drawing` sharing the devices; when nothing is unknown it equals
+    the input. report = {wires_unknown, wires_resolved, wires_unresolved, wire_conflicts: [{wires, nets, points}],
+    junction_conflicts: [(index, nets)], labels_resolved, complete: bool} where complete means no conflicts.
+    """
+    tol = d.unit * TOL if tol is None else tol
+    wires = d.wires
+    unknown = [i for i, w in enumerate(wires) if not w.net and w.pts]
+    report = {"wires_unknown": len(unknown), "wires_resolved": 0, "wires_unresolved": 0, "wire_conflicts": [],
+              "junction_conflicts": [], "labels_resolved": 0, "complete": True}
+    new_nets = {i: w.net for i, w in enumerate(wires)}
+    if unknown:
+        segs = {i: [(tuple(a), tuple(b)) for a, b in zip(wires[i].pts, wires[i].pts[1:])] for i in range(len(wires))}
+        boxes = {i: _wire_bbox(wires[i].pts, tol) for i in range(len(wires)) if wires[i].pts}
+
+        def on_wire(p, i) -> bool:
+            if not _in_box(p, boxes[i]):
+                return False
+            pts = wires[i].pts
+            if len(pts) == 1:
+                return _dist(p, tuple(pts[0])) <= tol
+            return any(on_segment(p, a, b, tol) for a, b in segs[i])
+
+        def touch(i, j) -> bool:
+            if not _boxes_meet(boxes[i], boxes[j]):
+                return False
+            return any(on_wire(tuple(p), j) for p in wires[i].pts) or any(on_wire(tuple(p), i) for p in wires[j].pts)
+
+        parent = {i: i for i in unknown}
+
+        def find(a):
+            while parent[a] != a:
+                parent[a] = parent[parent[a]]
+                a = parent[a]
+            return a
+
+        def union(a, b):
+            ra, rb = find(a), find(b)
+            if ra != rb:
+                parent[max(ra, rb)] = min(ra, rb)
+
+        for i, j in combinations(unknown, 2):
+            if find(i) != find(j) and touch(i, j):
+                union(i, j)
+        src: dict[int, dict[str, Point]] = {i: {} for i in unknown}
+        for x, y, n in d.junctions:
+            on = [i for i in boxes if on_wire((x, y), i)]
+            unk = [i for i in on if i in parent]
+            for a, b in zip(unk, unk[1:]):
+                union(a, b)
+            if n:
+                for i in unk:
+                    src[i].setdefault(n, (x, y))
+            else:                                   # an unknown dot at a crossing joins the crossing wires
+                for i in unk:
+                    for k in on:
+                        if wires[k].net:
+                            src[i].setdefault(wires[k].net, (x, y))
+        named_pts = [((p.x, p.y), p.net) for dev in d.devices.values() for p in dev.pins.values() if p.net]
+        named_pts += [((lab.x, lab.y), lab.net) for lab in d.labels if lab.net]
+        named_wires = [k for k in boxes if wires[k].net]
+        for i in unknown:
+            for p, n in named_pts:
+                if on_wire(p, i):
+                    src[i].setdefault(n, p)
+            for k in named_wires:
+                if not _boxes_meet(boxes[i], boxes[k]):
+                    continue
+                hit = next((tuple(p) for p in wires[i].pts if on_wire(tuple(p), k)), None)
+                if hit is None:
+                    hit = next((tuple(p) for p in wires[k].pts if on_wire(tuple(p), i)), None)
+                if hit is not None:
+                    src[i].setdefault(wires[k].net, hit)
+        groups: dict[int, list[int]] = {}
+        for i in unknown:
+            groups.setdefault(find(i), []).append(i)
+        for root, members in sorted(groups.items()):
+            nets: dict[str, Point] = {}
+            for i in members:
+                for n, p in src[i].items():
+                    nets.setdefault(n, p)
+            if len(nets) == 1:
+                net = next(iter(nets))
+                report["wires_resolved"] += len(members)
+            elif not nets:
+                net = f"{PSEUDO}{root}"
+                report["wires_unresolved"] += len(members)
+            else:
+                net = f"{PSEUDO}{root}" if pseudo_conflicts else ""
+                report["wire_conflicts"].append({"wires": sorted(members), "nets": sorted(nets),
+                                                 "points": [nets[n] for n in sorted(nets)]})
+            for i in members:
+                new_nets[i] = net
+    out_wires = [w if new_nets[i] == w.net else DWire(new_nets[i], list(w.pts)) for i, w in enumerate(wires)]
+    tmp = Drawing(name=d.name, devices=d.devices, wires=out_wires, junctions=list(d.junctions), labels=d.labels,
+                  unit=d.unit, meta=d.meta)
+    if any(not j[2] for j in d.junctions):
+        tmp.junctions, report["junction_conflicts"] = resolve_junctions(tmp, tol)
+    labels = list(d.labels)
+    if any(not lab.net for lab in labels):
+        segs_all = segments(tmp)
+        for k, lab in enumerate(labels):
+            if lab.net:
+                continue
+            p = (lab.x, lab.y)
+            nets = {n for _i, _k, n, a, b in segs_all if n and not is_pseudo(n) and on_segment(p, a, b, tol)}
+            nets |= {q.net for dev in d.devices.values() for q in dev.pins.values()
+                     if q.net and _dist(p, (q.x, q.y)) <= tol}
+            nets |= {n for x, y, n in tmp.junctions if n and not is_pseudo(n) and _dist(p, (x, y)) <= tol}
+            if len(nets) == 1:
+                labels[k] = DLabel(next(iter(nets)), lab.x, lab.y, lab.kind, lab.text, lab.direction)
+                report["labels_resolved"] += 1
+    tmp.labels = labels
+    report["complete"] = not report["wire_conflicts"] and not report["junction_conflicts"]
+    return tmp, report
+
+
 def check(d: Drawing) -> list[dict]:
     """All findings of a drawing, errors first, then warnings, then info (stable order within a code).
 
-    Nets that are unknown ('' or None) take part in no rule that compares nets; a junction of unknown net takes the
-    net of the wires it touches first."""
+    Unknown nets ('' or None) are first resolved with `resolve_nets` (wires, junctions and labels take the net of the
+    named objects they touch; a wire group touching several nets is an `ambiguous_wire`). What stays unknown takes
+    part in no rule that compares nets."""
     u = d.unit if d.unit and d.unit > 0 else 10.0
     tol = TOL * u
     pad = 0.5 * u
     F: list[dict] = []
-    junctions, conflicts = resolve_junctions(d, tol)
-    d = Drawing(name=d.name, devices=d.devices, wires=d.wires, junctions=junctions, labels=d.labels, unit=u,
+    d, rep = resolve_nets(d, tol)
+    d = Drawing(name=d.name, devices=d.devices, wires=d.wires, junctions=d.junctions, labels=d.labels, unit=u,
                 meta=d.meta)
     segs = segments(d)
     devs = sorted(d.devices.values(), key=lambda x: x.name)
-    for j, nets in conflicts:
-        x, y, _n = junctions[j]
+    for c in rep["wire_conflicts"]:
+        F.append(_finding("ambiguous_wire", "error", [f"wire:{i}" for i in c["wires"]],
+                          _union_box(*c["points"], pad=pad),
+                          f"wires of unknown net join objects of nets {', '.join(map(str, c['nets']))}"))
+    for j, nets in rep["junction_conflicts"]:
+        x, y, _n = d.junctions[j]
         F.append(_finding("ambiguous_junction", "error", [f"junction:{j}"], _union_box((x, y), pad=pad),
                           f"junction joins wires of nets {', '.join(nets)}"))
 
     # ---------------------------------------------------------------- errors
+    pins = sorted(((p.x, p.y, dev.name, role, p.net) for dev in devs for role, p in dev.pins.items() if p.net),
+                  key=lambda t: (t[0], t[1], t[2], t[3]))
+    for i, (xa, ya, da, ra, na) in enumerate(pins):
+        for xb, yb, db, rb, nb in pins[i + 1:]:
+            if xb - xa > tol:
+                break
+            if da != db and na != nb and _dist((xa, ya), (xb, yb)) <= tol:
+                F.append(_finding("terminal_on_foreign_pin", "error", [f"pin:{da}.{ra}", f"pin:{db}.{rb}"],
+                                  _union_box((xa, ya), (xb, yb), pad=pad),
+                                  f"pins {da}.{ra} (net {na}) and {db}.{rb} (net {nb}) touch"))
     for dev in devs:
         for role, p in sorted(dev.pins.items()):
             if not p.net:
@@ -489,6 +682,20 @@ def check(d: Drawing) -> list[dict]:
             if n and n != net and on_segment((x, y), a, b, tol):
                 F.append(_finding("ambiguous_junction", "error", [f"junction:{jn}", f"wire:{i}/{k}"],
                                   _union_box((x, y), pad=pad), f"junction of net {net} lies on a wire of net {n}"))
+    for li, la in enumerate(d.labels):
+        if not la.net:
+            continue
+        p = (la.x, la.y)
+        foreign = [(f"wire:{i}/{k}", n) for i, k, n, a, b in segs if n and n != la.net and on_segment(p, a, b, tol)]
+        foreign += [(f"pin:{dev.name}.{role}", q.net) for dev in devs for role, q in sorted(dev.pins.items())
+                    if q.net and q.net != la.net and _dist(p, (q.x, q.y)) <= tol]
+        foreign += [(f"junction:{jn}", n) for jn, (x, y, n) in enumerate(d.junctions)
+                    if n and n != la.net and _dist(p, (x, y)) <= tol]
+        if foreign:
+            nets = sorted({n for _o, n in foreign})
+            F.append(_finding("label_on_foreign_net", "error", [f"label:{li}"] + [o for o, _n in foreign],
+                              _union_box(p, pad=pad),
+                              f"{la.kind} label of net {la.net} sits on {', '.join(nets)}"))
     oboxes = {dev.name: overlap_box(dev, u) for dev in devs}
     for a, b in combinations(devs, 2):
         A, B = oboxes[a.name], oboxes[b.name]
@@ -496,7 +703,9 @@ def check(d: Drawing) -> list[dict]:
         if ix1 - ix0 > OVERLAP_MIN * u and iy1 - iy0 > OVERLAP_MIN * u:
             small = ix1 - ix0 <= JOINT * u + 1e-9 and iy1 - iy0 <= JOINT * u + 1e-9
             if small and _joined_at(a, b, (ix0, iy0, ix1, iy1), u):
-                continue
+                continue                                   # pin-to-pin joint
+            if (_is_block(a) or _is_block(b)) and _separation(A, B) <= JOINT * u + 1e-9:
+                continue                                   # edge slack of a block's full ink box (triangle corners)
             F.append(_finding("device_overlap", "error", [a.name, b.name], (ix0, iy0, ix1, iy1),
                               f"devices {a.name} and {b.name} overlap"))
 
@@ -584,15 +793,25 @@ def check(d: Drawing) -> list[dict]:
         if la.kind not in ("power", "ground"):
             continue
         p = (la.x, la.y)
-        same = (lambda n: n == la.net) if la.net else (lambda n: True)
-        on_wire = any(same(n) and on_segment(p, a, b, tol) for _i, _k, n, a, b in segs)
-        on_pin = any(same(q.net) and _dist(p, (q.x, q.y)) <= tol for dev in devs for q in dev.pins.values())
-        if not (on_wire or on_pin):
+        on_wire = any(on_segment(p, a, b, tol) for _i, _k, _n, a, b in segs)
+        on_pin = any(_dist(p, (q.x, q.y)) <= tol for dev in devs for q in dev.pins.values())
+        on_dot = any(_dist(p, (x, y)) <= tol for x, y, _n in d.junctions)
+        if not (on_wire or on_pin or on_dot):                  # touching a foreign net is label_on_foreign_net
             F.append(_finding("detached_marker", "info", [f"label:{i}"], _union_box(p, pad=pad),
-                              f"{la.kind} marker of net {la.net} touches no wire or pin of its net"))
+                              f"{la.kind} marker of net {la.net} touches no wire, pin or junction"))
 
     order = {"error": 0, "warning": 1, "info": 2}
     return sorted(F, key=lambda f: order[f["severity"]])
+
+
+def _separation(A, B) -> float:
+    """Minimum translation that separates two intersecting boxes (the penetration depth)."""
+    return min(min(A[2] - B[0], B[2] - A[0]), min(A[3] - B[1], B[3] - A[1]))
+
+
+def _is_block(dev: DDevice) -> bool:
+    """A multi-pin part whose `overlap_box` keeps its full ink extent away from the pins."""
+    return dev.kind not in TRANSISTORS and len(dev.pins) > 2
 
 
 def _joined_at(a: DDevice, b: DDevice, box, u: float) -> bool:
@@ -684,6 +903,7 @@ def gate_failed(findings: list[dict]) -> bool:
     return any(f["gate"] for f in findings)
 
 
-__all__ = ["check", "summary", "gate_failed", "resolve_junctions", "segments", "seg_pairs", "crossing_points",
-           "bend_points", "chains", "net_pieces", "on_segment", "on_interior", "collinear_overlap", "proper_cross",
-           "clip_segment", "device_box", "overlap_box", "ERRORS", "WARNINGS", "INFOS"]
+__all__ = ["check", "summary", "gate_failed", "resolve_junctions", "resolve_nets", "is_pseudo", "segments",
+           "seg_pairs", "crossing_points", "bend_points", "chains", "net_pieces", "on_segment", "on_interior",
+           "collinear_overlap", "proper_cross", "clip_segment", "device_box", "overlap_box", "ERRORS", "WARNINGS",
+           "INFOS", "PSEUDO"]

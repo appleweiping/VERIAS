@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 from n2s.drawcheck import (  # noqa: E402
-    ERRORS, INFOS, WARNINGS, bend_points, chains, check, crossing_points, gate_failed, summary,
+    ERRORS, INFOS, WARNINGS, bend_points, chains, check, crossing_points, gate_failed, overlap_box, resolve_nets,
+    summary,
 )
 from n2s.drawing import DDevice, DLabel, DPin, Drawing, DWire  # noqa: E402
 
@@ -247,14 +248,83 @@ def test_unknown_nets():
     # ... and is ambiguous when it touches wires of two nets
     d2 = drawing(wires=[("a", [(0, 0), (100, 0)]), ("b", [(50, -40), (50, 40)])], junctions=[(50, 0, "")])
     assert "ambiguous_junction" in codes(d2)
-    # wires of unknown net never trigger net-comparing rules ...
+    # wires of unknown net take the net of what they touch, so the same-net rules see them ...
     d3 = drawing(wires=[("", [(0, 0), (50, 0)]), ("", [(20, 0), (80, 0)]), ("a", [(30, 0), (90, 0)])])
-    assert [c for c in codes(d3) if c in ("overlapping_nets", "same_net_overlap", "wire_end_on_foreign_wire")] == []
-    # ... but two different wire objects of unknown net crossing count as a crossing, unless a dot marks a joint
+    c3 = codes(d3)
+    assert "same_net_overlap" in c3 and "overlapping_nets" not in c3 and "wire_end_on_foreign_wire" not in c3
+    # ... and two different wire objects of unknown net touching nothing named crossing count as a crossing, unless
+    # a dot marks a joint
     d4 = drawing(wires=[("", [(0, 0), (100, 0)]), ("", [(50, -40), (50, 40)])])
     assert len(crossing_points(d4)) == 1
     d4.junctions = [(50, 0, "")]
     assert crossing_points(d4) == []
+
+
+def test_resolve_nets():
+    """Wires, dots and markers read back without nets take the net of the named objects they touch."""
+    r1, r2 = res("R1", 0, 0, "a", "b"), res("R2", 100, 0, "a", "c")
+    d = drawing([r1, r2], wires=[("", [(0, -30), (0, -50), (50, -50)]), ("", [(50, -50), (100, -50), (100, -30)]),
+                                 ("", [(50, -50), (50, -70)]), ("", [(200, 0), (200, 50), (250, 50)])],
+                junctions=[(50, -50, "")], labels=[("", 50, -70, "power"), ("", 0, 30, "ground")])
+    out, rep = resolve_nets(d)
+    assert [w.net for w in out.wires] == ["a", "a", "a", "?w3"]          # dangling group: pseudo net
+    assert out.junctions == [(50, -50, "a")]
+    assert [lab.net for lab in out.labels] == ["a", "b"]
+    assert rep["wires_resolved"] == 3 and rep["wires_unresolved"] == 1 and rep["labels_resolved"] == 2
+    assert rep["complete"] and d.wires[0].net == ""                        # the input is not modified
+    assert len(bend_points(out)) == 3 and bend_points(d) == []
+    # a group of unknown net touching two nets is a conflict: it keeps the unknown net (or a pseudo net on request)
+    d.wires.append(DWire("", [(100, 30), (100, 60), (0, 60), (0, 30)]))    # joins R2.n (c) and R1.n (b)
+    out, rep = resolve_nets(d)
+    assert out.wires[-1].net == "" and not rep["complete"]
+    assert rep["wire_conflicts"][0]["nets"] == ["b", "c"] and rep["wire_conflicts"][0]["wires"] == [4]
+    assert resolve_nets(d, pseudo_conflicts=True)[0].wires[-1].net == "?w4"
+    fs = [f for f in check(d) if f["code"] == "ambiguous_wire"]
+    assert len(fs) == 1 and fs[0]["gate"] and fs[0]["objects"] == ["wire:4"]
+    # a fully named drawing is unchanged
+    out, rep = resolve_nets(clean_ota())
+    assert [w.net for w in out.wires] == [w.net for w in clean_ota().wires] and rep["wires_unknown"] == 0
+
+
+def test_terminal_on_foreign_pin():
+    # stacked parts abutting pin to pin on different nets: reads as a connection that is not one
+    top = mos("M1", "nmos", 0, 0, {"d": "d1", "g": "g1", "s": "mid"})
+    bot = mos("M2", "nmos", 0, 60, {"d": "other", "g": "g2", "s": "s2"})
+    fs = check(drawing([top, bot]))
+    assert [f["code"] for f in fs] == ["terminal_on_foreign_pin"]
+    assert fs[0]["gate"] and fs[0]["objects"] == ["pin:M1.s", "pin:M2.d"]
+    bot.pins["d"].net = "mid"                                                # the same net: a proper joint
+    assert check(drawing([top, bot])) == []
+
+
+def test_label_on_foreign_net():
+    d = drawing(wires=[("b", [(0, 0), (100, 0)])], labels=[("a", 50, 0, "net")])
+    fs = check(d)
+    assert [f["code"] for f in fs] == ["label_on_foreign_net"] and fs[0]["gate"]
+    assert fs[0]["objects"] == ["label:0", "wire:0/0"]
+    # a ground marker on a pin of another net, a power marker at the end of a wire of another net
+    assert codes(drawing([res("R1", 0, 0, "out", "x")], labels=[("gnd", 0, -30, "ground")])) == \
+        ["label_on_foreign_net"]
+    assert codes(drawing(wires=[("out", [(0, 0), (100, 0)])], labels=[("vdd", 100, 0, "power")])) == \
+        ["label_on_foreign_net"]
+    # on its own net: fine; a marker touching nothing at all is only detached (info)
+    assert check(drawing(wires=[("vdd", [(0, 0), (100, 0)])], labels=[("vdd", 100, 0, "power")])) == []
+    assert codes(drawing(labels=[("vdd", 100, 0, "power")])) == ["detached_marker"]
+
+
+def test_block_overlap_keeps_the_body():
+    """An op-amp keeps its full ink box away from its pins: a part drawn across its body overlaps it."""
+    oa = DDevice("X1", "opamp", pins={"inp": DPin("inp", -40, -10, "a"), "inn": DPin("inn", -40, 10, "b"),
+                                      "out": DPin("out", 40, 0, "o")}, bbox=(-40, -40, 40, 40))
+    assert overlap_box(oa, U) == (-40, -40, 40, 40)
+    r = DDevice("R1", "res", pins={"p": DPin("p", -30, -30, "x"), "n": DPin("n", 30, -30, "y")},
+                bbox=(-30, -35, 30, -25))
+    assert codes(drawing([oa, r])) == ["device_overlap"]
+    # a part beside the body, reaching at most one grid into its box (the empty corner of the triangle): slack
+    m = mos("M1", "nmos", 55, 50, {"d": "d1", "g": "o2", "s": "s1"})       # box (35..75, 20..80): 0.5 grid deep
+    assert "device_overlap" not in codes(drawing([oa, m]))
+    # transistors and two-terminal parts keep the pin trimming (unchanged behaviour)
+    assert overlap_box(mos("M2", "nmos", 0, 0, {"d": "d", "g": "g", "s": "s"}), U) == (-20, -30, 10, 30)
 
 
 def test_large_drawing_is_fast():

@@ -155,7 +155,7 @@ def test_symmetric_ota_automorphism():
     assert maps[0] == {n: n for n in ref.devices}                    # identity first
     swap = {"M1": "M2", "M2": "M1", "M3": "M4", "M4": "M3", "M5": "M5"}
     assert swap in maps
-    assert info["mode"] == "names+markers"
+    assert info["mode"] == "exact"
 
 
 def test_renamed_candidate_is_matched():
@@ -205,26 +205,150 @@ def test_body_rule_and_ds_swap():
     assert s["matched"] and s["orient"] == pytest.approx(1.0) and s["DF_X"] == pytest.approx(1.0)
 
 
+def _rename_nets(d: Drawing, m: dict) -> Drawing:
+    out = Drawing.from_dict(d.to_dict())
+    for dev in out.devices.values():
+        for pin in dev.pins.values():
+            pin.net = m.get(pin.net, pin.net)
+    for w in out.wires:
+        w.net = m.get(w.net, w.net)
+    for lab in out.labels:
+        lab.net = m.get(lab.net, lab.net)
+    out.junctions = [(x, y, m.get(n, n)) for x, y, n in out.junctions]
+    return out
+
+
 def test_marker_classes_and_fallback():
     ref = ota5()
-    cand = ota5()
     # rename the rails so that only markers (not names) tell the classes
-    for d in (cand,):
-        for dev in d.devices.values():
-            for pin in dev.pins.values():
-                pin.net = {"vdd": "top", "gnd": "bot"}.get(pin.net, pin.net)
-        for w in d.wires:
-            w.net = {"vdd": "top", "gnd": "bot"}.get(w.net, w.net)
-        for lab in d.labels:
-            lab.net = {"vdd": "top", "gnd": "bot"}.get(lab.net, lab.net)
+    cand = _rename_nets(ota5(), {"vdd": "top", "gnd": "bot"})
     info = correspond_info(cand, ref)
-    assert info["maps"] and info["mode"] == "names+markers"
+    assert info["maps"] and info["mode"] == "exact"
     nm = net_map(cand, ref, info["maps"][0])
     assert nm["top"] == "vdd" and nm["bot"] == "gnd"
-    # without markers the classes differ by name; the last mode (no classes) still matches
+    # without markers only the reference tells the classes: the compatible tier matches the unmarked nets
     cand.labels = []
     info = correspond_info(cand, ref)
-    assert info["maps"] and info["mode"] == "none"
+    assert info["maps"] and info["mode"] == "compatible"
+    assert net_map(cand, ref, info["maps"][0])["top"] == "vdd"
+
+
+def _cs_amp(src_rail, res_rail, markers):
+    """Common-source stage: M1 (d=out, g=in, s=src_rail) with R1 from res_rail to out."""
+    labels = [("in", -20, 60, "port"), ("out", 40, 30, "port")]
+    labels += [(n, 10, y, k) for n, y, k in markers]
+    return drawing("cs", [mos("M1", "nmos", 0, 60, {"d": "out", "g": "in", "s": src_rail}),
+                          two("R1", "res", 10, 0, res_rail, "out")], labels=labels)
+
+
+def test_swapped_rails_are_unmatched():
+    """Ground and supply classes are kept in every tier: a candidate with the rails swapped is another circuit."""
+    ref = _cs_amp("gnd", "vdd", [("vdd", -30, "power"), ("gnd", 90, "ground")])
+    bad = _cs_amp("vdd", "gnd", [("gnd", -30, "ground"), ("vdd", 90, "power")])
+    assert correspond(bad, ref) == [] and correspond_info(bad, ref)["mode"] is None
+    s = best_score(bad, ref)
+    assert s["matched"] is False and s["DF_X"] is None
+    # the same swap with anonymous rail names but markers telling the classes: still unmatched
+    anon = _rename_nets(bad, {"vdd": "n1", "gnd": "n2"})
+    assert correspond(anon, ref) == []
+    # one side without any rail evidence: the compatible tier may match it
+    blank = _rename_nets(_cs_amp("gnd", "vdd", []), {"vdd": "n1", "gnd": "n2"})
+    info = correspond_info(blank, ref)
+    assert info["mode"] == "compatible" and info["maps"] == [{"M1": "M1", "R1": "R1"}]
+    assert net_map(blank, ref, info["maps"][0]) == {"n1": "vdd", "n2": "gnd", "in": "in", "out": "out"}
+    assert best_score(ref, ref)["corr_mode"] == "exact"
+
+
+def _tgate(na, nb):
+    """Transmission gate between ports na (left) and nb (right): its two ends are twin nets."""
+    mn = DDevice("MN", "nmos", 50, 60, pins={"d": DPin("d", 80, 60, nb), "s": DPin("s", 20, 60, na),
+                                             "g": DPin("g", 50, 90, "ctl")}, bbox=(20, 40, 80, 90))
+    mp = DDevice("MP", "pmos", 50, 0, pins={"d": DPin("d", 80, 0, nb), "s": DPin("s", 20, 0, na),
+                                            "g": DPin("g", 50, -30, "ctlb")}, bbox=(20, -30, 80, 20))
+    return drawing("tg", [mn, mp],
+                   wires=[(na, [(20, 0), (20, 60)]), (na, [(20, 30), (-20, 30)]), (nb, [(80, 0), (80, 60)]),
+                          (nb, [(80, 30), (120, 30)])],
+                   junctions=[(20, 30, na), (80, 30, nb)],
+                   labels=[(na, -20, 30, "port"), (nb, 120, 30, "port"), ("ctl", 50, 90, "port"),
+                           ("ctlb", 50, -30, "port")])
+
+
+def test_twin_nets_take_the_best_completion():
+    ref = _tgate("A", "B")
+    cand = _tgate("zz", "aa")                      # the same picture, only the net names differ
+    info = correspond_info(cand, ref)
+    assert info["maps"] == [{"MN": "MN", "MP": "MP"}] and len(info["free_nets"][0]) == 1
+    s = best_score(cand, ref)
+    assert s["DF_X"] == pytest.approx(1.0) and s["port_side"] == 1.0
+    assert s["net_map"]["zz"] == "A" and s["net_map"]["aa"] == "B" and s["n_twin_cells"] == 1
+    assert net_map(cand, ref, {"MN": "MN", "MP": "MP"}) == {"zz": "A", "aa": "B", "ctl": "ctl", "ctlb": "ctlb"}
+    assert score(cand, ref, {"MN": "MN", "MP": "MP"})["DF_X"] == pytest.approx(1.0)
+    # names that already match keep the identity completion
+    assert best_score(ref, ref)["net_map"]["A"] == "A"
+
+
+def _cdac(order, n=8):
+    devs = []
+    for slot, i in enumerate(order):
+        x = slot * 60
+        devs.append(two(f"C{i}", "cap", x, 0, "top", f"b{i}"))
+        devs.append(mos(f"S{i}", "nmos", x + 10, 90, {"d": f"b{i}", "g": "clk", "s": "gnd"}))
+    labels = [("top", -60, -30, "port"), ("clk", -60, 90, "port"), ("gnd", 0, 140, "ground")]
+    return drawing("cdac", devs, labels=labels)
+
+
+def test_large_automorphism_group_uses_geometry():
+    """8 interchangeable branches (8! automorphisms, more than max_maps): the geometrically nearest map is tried."""
+    ref = _cdac(list(range(8)))
+    cand = _cdac([4, 5, 6, 7, 0, 1, 2, 3])        # the identical picture, branches named in another order
+    s = best_score(cand, ref)
+    assert s["n_maps"] == 64 and s["DF_X"] == pytest.approx(1.0)
+    assert s["procrustes"] == pytest.approx(0.0, abs=1e-9) and s["pck50"] == 1.0
+    assert s["dmap"]["C0"] == "C4" and s["dmap"]["S7"] == "S3"
+    # for its mirror image, the map nearest to the mirrored geometry is among the first maps (mirror-guided search)
+    mir = mirror_drawing(cand)
+    order = [4, 5, 6, 7, 0, 1, 2, 3]
+    by_slot = {**{f"C{i}": f"C{k}" for k, i in enumerate(order)}, **{f"S{i}": f"S{k}" for k, i in enumerate(order)}}
+    assert correspond_info(mir, ref)["maps"].index(by_slot) == 2     # identity, direct-nearest, mirror-nearest
+    m = best_score(mir, ref)
+    assert m["tau_x_abs"] == pytest.approx(1.0) and m["orient_inv"] == 1.0 and m["port_side_mirror"] == 1.0
+    assert m["DF_X"] > 0.95                                         # port_side is not mirror-invariant
+    assert score(mir, ref, by_slot)["procrustes"] == pytest.approx(0.0, abs=1e-6)
+
+
+def test_signal_net_renaming_is_invariant():
+    """The anonymised condition: renaming signal nets never changes the score of an identical picture."""
+    for ref in (ota5(), ota5(single_ended=False), _tgate("A", "B"), ladder()):
+        nets = sorted({n for n in ref.nets() if n not in ("vdd", "gnd")})
+        m = {n: f"q{len(nets) - i:03d}" for i, n in enumerate(nets)}       # reversed name order
+        s = best_score(_rename_nets(ref, m), ref)
+        assert s["matched"] and s["DF_X"] == pytest.approx(1.0), ref.name
+
+
+def test_blank_wire_nets_are_resolved():
+    """A drawing read back without wire nets (as draw.io files from Weave) scores like the named one."""
+    ref = ota5()
+    ref.devices["M6"] = two("M6", "res", -60, 170, "vb", "gnd")
+    ref.wires += [DWire("gnd", [(-60, 200), (-60, 210)])]
+    ref.labels += [DLabel("vb", -60, 140, "net", "vb"), DLabel("gnd", -60, 210, "ground", "gnd")]
+    blank = Drawing.from_dict(ref.to_dict())
+    for w in blank.wires:
+        w.net = ""
+    blank.junctions = [(x, y, "") for x, y, _n in blank.junctions]
+    for lab in blank.labels:
+        if lab.kind == "ground":
+            lab.net = ""
+    s, s0 = best_score(blank, ref), best_score(ref, ref)
+    assert s["DF_X"] == pytest.approx(1.0)
+    assert s["bends_cand"] == s0["bends_ref"] > 0 and s["crossings_cand"] == s0["crossings_ref"]
+    assert s["label_f1"] == pytest.approx(1.0) and s["markers_cand"] == s0["markers_ref"]
+    assert s["wires_unknown_cand"] == len(ref.wires) and s["wires_unresolved_cand"] == 0
+    # a wire of unknown net touching two nets is a visual short: label decisions are undefined, not wrong
+    short = Drawing.from_dict(blank.to_dict())
+    short.wires.append(DWire("", [(-50, 80), (-50, 170), (0, 170)]))     # joins inp and vb
+    s2 = best_score(short, ref)
+    assert s2["wire_conflicts_cand"] == 1 and s2["label_f1"] is None and s2["label_f1_undefined"]
+    assert s2["DF_X"] is not None
 
 
 # ---------------------------------------------------------------------------------------------- invariances
