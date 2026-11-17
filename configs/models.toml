@@ -1,0 +1,66 @@
+# Model profiles of the n2s model layer (src/n2s/model, round 7).
+#
+# Select a profile with get_client("<name>"), with $N2S_MODEL_PROFILE=<name>, or by `default` below.
+# Inline specs "<provider>:<model>[@<base_url>]" work without a profile, e.g. "anthropic:claude-opus-5-5".
+# Another file: $N2S_MODELS=/path/to/models.toml.
+#
+# NEVER put a key here. API profiles name the ENVIRONMENT VARIABLE that holds the key (api_key_env); a profile
+# with api_key / token / secret / password is refused.
+#
+# providers
+#   claude_code    Claude Code CLI `claude -p --output-format json` on your Claude subscription (no key; the client
+#                  removes ANTHROPIC_API_KEY from the CLI's environment so it does not switch to API billing).
+#                  Settings: cli, timeout, max_turns, effort, mcp_config, strict_mcp_config, allowed_tools,
+#                  disallowed_tools, restrict_tools, permission_mode, system_mode, persist_session, kill_grace,
+#                  env_unset, extra_args, cwd.
+#   anthropic      Anthropic Messages API. Settings: api_key_env, base_url, timeout, retries, backoff, prices,
+#                  anthropic_version, extra_body.
+#   openai_compat  any /chat/completions endpoint. Settings: base_url or base_url_env, api_key_env, vision, timeout,
+#                  retries, backoff, prices, extra_body, max_tokens_key.
+#   scripted       deterministic replies (tests, dry runs).
+# prices = [input, output, cache_read, cache_write] USD per million tokens (reporting estimates only).
+
+default = "claude-code-opus"
+
+[profiles.claude-code-opus]          # default: development and experiments on the Claude subscription
+provider = "claude_code"
+model = "claude-opus-5-5"
+timeout = 900
+max_turns = 8
+description = "Claude Opus 5.5 through the local Claude Code CLI (subscription, no key)"
+
+[profiles.claude-code-agent]         # headless agent runs over an MCP server (ClaudeCodeClient.run_agent)
+provider = "claude_code"
+model = "claude-opus-5-5"
+timeout = 1800
+max_turns = 40
+strict_mcp_config = true
+description = "Claude Code agent loop driving the n2s MCP tools"
+
+[profiles.claude-code-sonnet]
+provider = "claude_code"
+model = "sonnet"                     # CLI alias for the latest Sonnet
+timeout = 900
+max_turns = 8
+
+[profiles.anthropic-opus]
+provider = "anthropic"
+model = "claude-opus-5-5"
+api_key_env = "ANTHROPIC_API_KEY"
+
+[profiles.openai-compat-proxy]       # round 2's proxy (Claude / GPT / Grok): URL and key from the environment
+provider = "openai_compat"
+model = "claude-opus-5-5"
+base_url_env = "OPENAI_BASE_URL"
+api_key_env = "OPENAI_API_KEY"
+
+[profiles.deepseek-chat]
+provider = "openai_compat"
+model = "deepseek-chat"
+base_url = "https://api.deepseek.com"
+api_key_env = "DEEPSEEK_API_KEY"
+vision = false
+
+[profiles.scripted]                  # tests and dry runs: answers "{}" (no model)
+provider = "scripted"
+model = "scripted"

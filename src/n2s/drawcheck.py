@@ -1,0 +1,603 @@
+"""Drawing checker (round 7): localized structural errors and reviewer micro-defects on the drawing IR.
+
+`check(d)` returns a list of findings, each a dict
+    {code, severity: 'error' | 'warning' | 'info', gate: bool, objects: [ids], box: (x0, y0, x1, y1), message}
+so a look -> fix step can point at the smallest responsible area. Only structural errors are gate-eligible; warnings
+and info are observations that are reported, never optimised as an objective.
+
+Object ids: a device by its name, `pin:<dev>.<role>`, `wire:<i>` (index into `d.wires`), `wire:<i>/<k>` (segment k of
+wire i), `junction:<j>`, `label:<i>`.
+
+Rules (thresholds in grid units, `d.unit` = one grid step; re-implemented from the practitioner rules documented by
+analog-canvas: its reviewer checks and ERC classes, ideas only, no code):
+
+errors (gate)
+  terminal_on_foreign_wire   a device pin of net A lies on a wire segment of net B
+  wire_end_on_foreign_wire   a wire end of net A lies on a segment of net B (reads as a connection that is not one)
+  overlapping_nets           collinear overlap of segments of two different nets (reads as a short)
+  ambiguous_junction         a junction dot lies on a segment of another net
+  device_overlap             two devices' symbol boxes (ink box with pin box, trimmed at the outermost pins) intersect
+                             beyond touching pins
+warnings
+  wire_through_device        a segment runs through a device box inset by 0.15 grid (info when the wire's net is one
+                             of that device's own nets: a wire running back across its own part)
+  short_segment              a wire segment shorter than 1 grid
+  jog                        a middle run <= 2 grid between two runs of the same direction (per net, wires joined
+                             through plain corners)
+  near_row / near_col        two devices of the same kind and rotation class side by side (dx 4..20 grid, dy <= 4) or
+                             stacked (dy 4..16, dx <= 4) whose nearest pin rows / columns miss by 0.1..1.5 grid
+                             (analog-canvas: 1..15 units at grid 10)
+  close_dots                 two junctions of one net <= 1 grid apart (Manhattan)
+  wire_loop                  a wire joining two points of a net already joined by other wires
+  same_net_overlap           collinear overlap of two segments of the same net
+  label_collision            a label point within 1 grid of another label, or closer than 1 grid to a device box
+                             it is not attached to
+info
+  detached_marker            a power or ground marker that touches neither a wire nor a pin of its net
+
+Geometry is plain O(n^2), fine for drawings of up to a few hundred devices.
+"""
+from __future__ import annotations
+
+import math
+from itertools import combinations
+
+from .drawing import DDevice, Drawing, orientation_descriptor
+
+Point = tuple[float, float]
+
+# thresholds in grid units
+TOL = 0.25                  # coincidence / on-segment tolerance (same as drawing.net_components)
+SHORT = 1.0
+JOG = 2.0
+MISS_LO, MISS_HI = 0.1, 1.5
+NEAR_ROW_DX = (4.0, 20.0)
+NEAR_ROW_DY = 4.0
+NEAR_COL_DY = (4.0, 16.0)
+NEAR_COL_DX = 4.0
+CLOSE_DOTS = 1.0
+LABEL_CLEAR = 1.0
+THROUGH_INSET = 0.15
+OVERLAP_MIN = 0.25
+
+ERRORS = ("terminal_on_foreign_wire", "wire_end_on_foreign_wire", "overlapping_nets", "ambiguous_junction",
+          "device_overlap")
+WARNINGS = ("wire_through_device", "short_segment", "jog", "near_row", "near_col", "close_dots", "wire_loop",
+            "same_net_overlap", "label_collision")
+INFOS = ("detached_marker",)
+TRANSISTORS = ("nmos", "pmos", "npn", "pnp")
+
+
+# ============================================================================ geometry helpers (shared with fidelity)
+def segments(d: Drawing) -> list[tuple[int, int, str, Point, Point]]:
+    """[(wire index, segment index, net, a, b)] of every non-degenerate wire segment."""
+    out = []
+    for i, w in enumerate(d.wires):
+        for k in range(len(w.pts) - 1):
+            a, b = tuple(w.pts[k]), tuple(w.pts[k + 1])
+            if a != b:
+                out.append((i, k, w.net, a, b))
+    return out
+
+
+def _dist(p: Point, q: Point) -> float:
+    return math.hypot(p[0] - q[0], p[1] - q[1])
+
+
+def point_seg_dist(p: Point, a: Point, b: Point) -> float:
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    n2 = dx * dx + dy * dy
+    if n2 <= 0:
+        return _dist(p, a)
+    t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / n2))
+    return _dist(p, (a[0] + t * dx, a[1] + t * dy))
+
+
+def on_segment(p: Point, a: Point, b: Point, tol: float) -> bool:
+    """p lies on segment ab (end points included) within tol."""
+    return point_seg_dist(p, a, b) <= tol
+
+
+def on_interior(p: Point, a: Point, b: Point, tol: float) -> bool:
+    """p lies on segment ab and more than tol away from both of its ends."""
+    return on_segment(p, a, b, tol) and _dist(p, a) > tol and _dist(p, b) > tol
+
+
+def collinear_overlap(a: Point, b: Point, c: Point, e: Point, tol: float):
+    """(p, q) end points of the shared stretch of two collinear segments when it is longer than tol, else None."""
+    L = _dist(a, b)
+    if L <= 0 or _dist(c, e) <= 0:
+        return None
+    if point_seg_line(c, a, b) > tol or point_seg_line(e, a, b) > tol:
+        return None
+    ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+
+    def t(p):
+        return (p[0] - a[0]) * ux + (p[1] - a[1]) * uy
+    lo = max(0.0, min(t(c), t(e)))
+    hi = min(L, max(t(c), t(e)))
+    if hi - lo <= tol:
+        return None
+    return ((a[0] + lo * ux, a[1] + lo * uy), (a[0] + hi * ux, a[1] + hi * uy))
+
+
+def point_seg_line(p: Point, a: Point, b: Point) -> float:
+    """Distance of p from the infinite line through a, b."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    n = math.hypot(dx, dy)
+    if n <= 0:
+        return _dist(p, a)
+    return abs((p[0] - a[0]) * dy - (p[1] - a[1]) * dx) / n
+
+
+def proper_cross(a: Point, b: Point, c: Point, e: Point, tol: float):
+    """Crossing point of two segments when it is interior to both (more than tol from every end point), else None."""
+    d1x, d1y = b[0] - a[0], b[1] - a[1]
+    d2x, d2y = e[0] - c[0], e[1] - c[1]
+    den = d1x * d2y - d1y * d2x
+    if abs(den) < 1e-12:
+        return None
+    t = ((c[0] - a[0]) * d2y - (c[1] - a[1]) * d2x) / den
+    u = ((c[0] - a[0]) * d1y - (c[1] - a[1]) * d1x) / den
+    if not (0.0 <= t <= 1.0 and 0.0 <= u <= 1.0):
+        return None
+    p = (a[0] + t * d1x, a[1] + t * d1y)
+    if min(_dist(p, a), _dist(p, b), _dist(p, c), _dist(p, e)) <= tol:
+        return None
+    return p
+
+
+def clip_segment(a: Point, b: Point, box) -> tuple[Point, Point] | None:
+    """Liang-Barsky clip of segment ab to the closed box (x0, y0, x1, y1); None if they do not meet."""
+    x0, y0, x1, y1 = box
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    t0, t1 = 0.0, 1.0
+    for p, q in ((-dx, a[0] - x0), (dx, x1 - a[0]), (-dy, a[1] - y0), (dy, y1 - a[1])):
+        if abs(p) < 1e-15:
+            if q < 0:
+                return None
+            continue
+        r = q / p
+        if p < 0:
+            if r > t1:
+                return None
+            t0 = max(t0, r)
+        else:
+            if r < t0:
+                return None
+            t1 = min(t1, r)
+    return ((a[0] + t0 * dx, a[1] + t0 * dy), (a[0] + t1 * dx, a[1] + t1 * dy))
+
+
+def pin_box(dev: DDevice):
+    if not dev.pins:
+        return None
+    xs = [p.x for p in dev.pins.values()]
+    ys = [p.y for p in dev.pins.values()]
+    return (min(xs), min(ys), max(xs), max(ys))
+
+
+def device_box(dev: DDevice, unit: float):
+    """Ink box with the pin box (a degenerate pin-only box gets half a grid on its thin axis)."""
+    pb = pin_box(dev)
+    boxes = [b for b in (dev.bbox, pb) if b]
+    if not boxes:
+        c = dev.center()
+        return (c[0] - unit / 2, c[1] - unit / 2, c[0] + unit / 2, c[1] + unit / 2)
+    x0, y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
+    x1, y1 = max(b[2] for b in boxes), max(b[3] for b in boxes)
+    if x1 - x0 < unit * 0.5:
+        x0, x1 = (x0 + x1) / 2 - unit / 2, (x0 + x1) / 2 + unit / 2
+    if y1 - y0 < unit * 0.5:
+        y0, y1 = (y0 + y1) / 2 - unit / 2, (y0 + y1) / 2 + unit / 2
+    return (x0, y0, x1, y1)
+
+
+def overlap_box(dev: DDevice, unit: float):
+    """Device box trimmed at the outermost pins on every axis the pins span (>= 1 grid), so parts that meet pin to
+    pin only touch."""
+    x0, y0, x1, y1 = device_box(dev, unit)
+    pb = pin_box(dev)
+    if pb:
+        if pb[2] - pb[0] >= unit:
+            x0, x1 = pb[0], pb[2]
+        if pb[3] - pb[1] >= unit:
+            y0, y1 = pb[1], pb[3]
+    return (x0, y0, x1, y1)
+
+
+def box_point_dist(box, p: Point) -> float:
+    x0, y0, x1, y1 = box
+    dx = max(x0 - p[0], 0.0, p[0] - x1)
+    dy = max(y0 - p[1], 0.0, p[1] - y1)
+    return math.hypot(dx, dy)
+
+
+def _union_box(*pts_or_boxes, pad: float = 0.0):
+    xs, ys = [], []
+    for o in pts_or_boxes:
+        if o is None:
+            continue
+        if len(o) == 4:
+            xs += [o[0], o[2]]
+            ys += [o[1], o[3]]
+        else:
+            xs.append(o[0])
+            ys.append(o[1])
+    if not xs:
+        return (0.0, 0.0, 0.0, 0.0)
+    return (min(xs) - pad, min(ys) - pad, max(xs) + pad, max(ys) + pad)
+
+
+def _key(p: Point, q: float) -> tuple[int, int]:
+    return (round(p[0] / q), round(p[1] / q))
+
+
+def attach_points(d: Drawing) -> dict[str, list[Point]]:
+    """net -> pin and junction positions (points where wires meet symbols or dots)."""
+    out: dict[str, list[Point]] = {}
+    for dev in d.devices.values():
+        for p in dev.pins.values():
+            if p.net:
+                out.setdefault(p.net, []).append((p.x, p.y))
+    for x, y, n in d.junctions:
+        out.setdefault(n, []).append((x, y))
+    return out
+
+
+def net_pieces(d: Drawing, tol: float | None = None) -> dict[str, list[tuple[int, Point, Point]]]:
+    """net -> [(wire index, a, b)]: every segment split at the same-net points lying on its interior (other segments'
+    ends, pins, junctions), with exact duplicates removed (duplicates are same-net overlaps, reported separately)."""
+    tol = d.unit * TOL if tol is None else tol
+    segs = segments(d)
+    att = attach_points(d)
+    by_net: dict[str, list] = {}
+    for s in segs:
+        by_net.setdefault(s[2], []).append(s)
+    out: dict[str, list] = {}
+    q = max(tol, 1e-9)
+    for net, ss in by_net.items():
+        cuts = [p for s in ss for p in (s[3], s[4])] + att.get(net, [])
+        seen = set()
+        pieces = []
+        for i, _k, _n, a, b in ss:
+            L = _dist(a, b)
+            ts = {0.0, 1.0}
+            for p in cuts:
+                if on_interior(p, a, b, tol):
+                    ts.add(((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / (L * L))
+            ts = sorted(ts)
+            pts = [(a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])) for t in ts]
+            for p0, p1 in zip(pts, pts[1:]):
+                if _dist(p0, p1) <= tol:
+                    continue
+                k = tuple(sorted((_key(p0, q), _key(p1, q))))
+                if k in seen:
+                    continue
+                seen.add(k)
+                pieces.append((i, p0, p1))
+        out[net] = pieces
+    return out
+
+
+def bend_points(d: Drawing, tol: float | None = None) -> list[tuple[str, Point]]:
+    """Geometric bends, independent of how wires are split into objects: a point where exactly two same-net wire
+    pieces meet at an angle with no pin or junction of that net there."""
+    tol = d.unit * TOL if tol is None else tol
+    q = max(tol, 1e-9)
+    att = attach_points(d)
+    out = []
+    for net, pieces in net_pieces(d, tol).items():
+        ends: dict = {}
+        for _i, a, b in pieces:
+            for p, r in ((a, b), (b, a)):
+                ends.setdefault(_key(p, q), []).append((p, (r[0] - p[0], r[1] - p[1])))
+        akeys = {_key(p, q) for p in att.get(net, [])}
+        for k, vs in sorted(ends.items()):
+            if len(vs) != 2 or k in akeys:
+                continue
+            (p, (ux, uy)), (_, (vx, vy)) = vs
+            nu, nv = math.hypot(ux, uy), math.hypot(vx, vy)
+            if nu <= 0 or nv <= 0:
+                continue
+            if abs(ux * vy - uy * vx) / (nu * nv) > 1e-6:
+                out.append((net, p))
+    return out
+
+
+def seg_pairs(segs: list, tol: float):
+    """Pairs of segments whose bounding boxes, grown by tol, meet (x sweep; avoids testing every pair)."""
+    items = sorted(segs, key=lambda s: min(s[3][0], s[4][0]))
+    for i, s1 in enumerate(items):
+        x1 = max(s1[3][0], s1[4][0]) + tol
+        y0, y1 = min(s1[3][1], s1[4][1]) - tol, max(s1[3][1], s1[4][1]) + tol
+        for s2 in items[i + 1:]:
+            if min(s2[3][0], s2[4][0]) > x1:
+                break
+            if max(s2[3][1], s2[4][1]) < y0 or min(s2[3][1], s2[4][1]) > y1:
+                continue
+            a, b = (s1, s2) if (s1[0], s1[1]) <= (s2[0], s2[1]) else (s2, s1)
+            yield a, b
+
+
+def crossing_points(d: Drawing, tol: float | None = None) -> list[tuple[str, str, Point]]:
+    """Crossings: two segments of different nets meeting at a point interior to both."""
+    tol = d.unit * TOL if tol is None else tol
+    segs = segments(d)
+    out = []
+    for s1, s2 in seg_pairs(segs, tol):
+        if s1[2] == s2[2]:
+            continue
+        p = proper_cross(s1[3], s1[4], s2[3], s2[4], tol)
+        if p is not None:
+            out.append((s1[2], s2[2], p))
+    return out
+
+
+def chains(d: Drawing, tol: float | None = None) -> list[tuple[str, list[int], list[Point]]]:
+    """Per-net wire chains: pieces joined through plain corners (vertices of degree 2 with no pin or junction), as
+    (net, wire indices, polyline points with straight runs merged)."""
+    tol = d.unit * TOL if tol is None else tol
+    q = max(tol, 1e-9)
+    att = attach_points(d)
+    out = []
+    for net, pieces in sorted(net_pieces(d, tol).items()):
+        adj: dict = {}
+        pos: dict = {}
+        for idx, (_i, a, b) in enumerate(pieces):
+            ka, kb = _key(a, q), _key(b, q)
+            pos.setdefault(ka, a)
+            pos.setdefault(kb, b)
+            adj.setdefault(ka, []).append((idx, kb))
+            adj.setdefault(kb, []).append((idx, ka))
+        akeys = {_key(p, q) for p in att.get(net, [])}
+
+        def through(k):
+            return len(adj.get(k, ())) == 2 and k not in akeys
+        used = set()
+        starts = [k for k in sorted(adj) if not through(k)] + sorted(adj)
+        for s in starts:
+            for idx, nk in adj[s]:
+                if idx in used:
+                    continue
+                used.add(idx)
+                path = [s, nk]
+                wires = [pieces[idx][0]]
+                cur = nk
+                while through(cur) and cur != s:
+                    nxt = [(j, k2) for j, k2 in adj[cur] if j not in used]
+                    if not nxt:
+                        break
+                    j, k2 = nxt[0]
+                    used.add(j)
+                    wires.append(pieces[j][0])
+                    path.append(k2)
+                    cur = k2
+                out.append((net, wires, _merge_straight([pos[k] for k in path])))
+    return out
+
+
+def _merge_straight(pts: list[Point]) -> list[Point]:
+    out: list[Point] = []
+    for p in pts:
+        if out and _dist(out[-1], p) <= 1e-9:
+            continue
+        if len(out) >= 2:
+            a, b = out[-2], out[-1]
+            u = (b[0] - a[0], b[1] - a[1])
+            v = (p[0] - b[0], p[1] - b[1])
+            nu, nv = math.hypot(*u), math.hypot(*v)
+            if nu > 0 and nv > 0 and abs(u[0] * v[1] - u[1] * v[0]) / (nu * nv) < 1e-6 and \
+                    (u[0] * v[0] + u[1] * v[1]) > 0:
+                out[-1] = p
+                continue
+        out.append(p)
+    return out
+
+
+# ============================================================================ checker
+def _finding(code, severity, objects, box, message, gate=None) -> dict:
+    return {"code": code, "severity": severity, "gate": (severity == "error") if gate is None else gate,
+            "objects": list(objects), "box": tuple(float(v) for v in box), "message": message}
+
+
+def check(d: Drawing) -> list[dict]:
+    """All findings of a drawing, errors first, then warnings, then info (stable order within a code)."""
+    u = d.unit if d.unit and d.unit > 0 else 10.0
+    tol = TOL * u
+    pad = 0.5 * u
+    F: list[dict] = []
+    segs = segments(d)
+    devs = sorted(d.devices.values(), key=lambda x: x.name)
+
+    # ---------------------------------------------------------------- errors
+    for dev in devs:
+        for role, p in sorted(dev.pins.items()):
+            if not p.net:
+                continue
+            for i, k, net, a, b in segs:
+                if net and net != p.net and on_segment((p.x, p.y), a, b, tol):
+                    F.append(_finding("terminal_on_foreign_wire", "error", [f"pin:{dev.name}.{role}", f"wire:{i}/{k}"],
+                                      _union_box((p.x, p.y), pad=pad),
+                                      f"pin {dev.name}.{role} (net {p.net}) lies on a wire of net {net}"))
+    pairs = sorted(seg_pairs(segs, tol), key=lambda st: (st[0][0], st[0][1], st[1][0], st[1][1]))
+    same_overlaps = []
+    for s1, s2 in pairs:
+        ov = collinear_overlap(s1[3], s1[4], s2[3], s2[4], tol)
+        sid = [f"wire:{s1[0]}/{s1[1]}", f"wire:{s2[0]}/{s2[1]}"]
+        if s1[2] == s2[2]:
+            if ov is not None:
+                same_overlaps.append(_finding("same_net_overlap", "warning", sid, _union_box(*ov, pad=pad),
+                                              f"two wires of net {s1[2]} run along one line"))
+            continue
+        if not s1[2] or not s2[2]:
+            continue
+        if ov is not None:
+            F.append(_finding("overlapping_nets", "error", sid, _union_box(*ov, pad=pad),
+                              f"wires of nets {s1[2]} and {s2[2]} run along one line"))
+            continue
+        touch = next((p for (a, b, c, e) in ((s1[3], s1[4], s2[3], s2[4]), (s2[3], s2[4], s1[3], s1[4]))
+                      for p in (a, b) if on_segment(p, c, e, tol)), None)
+        if touch is not None:
+            F.append(_finding("wire_end_on_foreign_wire", "error", sid, _union_box(touch, pad=pad),
+                              f"wires of nets {s1[2]} and {s2[2]} touch end to line"))
+    for jn, (x, y, net) in enumerate(d.junctions):
+        for i, k, n, a, b in segs:
+            if n != net and on_segment((x, y), a, b, tol):
+                F.append(_finding("ambiguous_junction", "error", [f"junction:{jn}", f"wire:{i}/{k}"],
+                                  _union_box((x, y), pad=pad), f"junction of net {net} lies on a wire of net {n}"))
+    oboxes = {dev.name: overlap_box(dev, u) for dev in devs}
+    for a, b in combinations(devs, 2):
+        A, B = oboxes[a.name], oboxes[b.name]
+        ix0, iy0, ix1, iy1 = max(A[0], B[0]), max(A[1], B[1]), min(A[2], B[2]), min(A[3], B[3])
+        if ix1 - ix0 > OVERLAP_MIN * u and iy1 - iy0 > OVERLAP_MIN * u:
+            F.append(_finding("device_overlap", "error", [a.name, b.name], (ix0, iy0, ix1, iy1),
+                              f"devices {a.name} and {b.name} overlap"))
+
+    # ---------------------------------------------------------------- warnings
+    dboxes = {dev.name: device_box(dev, u) for dev in devs}
+    for i, k, net, a, b in segs:
+        for dev in devs:
+            x0, y0, x1, y1 = dev.bbox if dev.bbox else dboxes[dev.name]
+            ins = THROUGH_INSET * u
+            box = (x0 + ins, y0 + ins, x1 - ins, y1 - ins)
+            if box[2] - box[0] <= tol or box[3] - box[1] <= tol:
+                continue
+            cl = clip_segment(a, b, box)
+            if cl is None or _dist(*cl) <= tol:
+                continue
+            inner = [(p.x, p.y) for p in dev.pins.values() if p.net == net and
+                     box[0] < p.x < box[2] and box[1] < p.y < box[3]]
+            if any(_dist(cl[0], q) <= tol or _dist(cl[1], q) <= tol for q in inner):
+                continue                                   # the wire reaches a pin placed inside the symbol
+            own = net in {p.net for p in dev.pins.values()}
+            F.append(_finding("wire_through_device", "info" if own else "warning", [f"wire:{i}/{k}", dev.name],
+                              _union_box(*cl, pad=pad),
+                              f"a wire of net {net} runs through {dev.name}" + (" (its own part)" if own else "")))
+    for i, k, net, a, b in segs:
+        if _dist(a, b) < SHORT * u - 1e-9:
+            F.append(_finding("short_segment", "warning", [f"wire:{i}/{k}"], _union_box(a, b, pad=pad),
+                              f"wire segment of net {net} is shorter than one grid ({_dist(a, b) / u:.2f})"))
+    for net, wires, pts in chains(d, tol):
+        for t in range(len(pts) - 3):
+            p0, p1, p2, p3 = pts[t:t + 4]
+            v1 = (p1[0] - p0[0], p1[1] - p0[1])
+            v3 = (p3[0] - p2[0], p3[1] - p2[1])
+            n1, n2, n3 = math.hypot(*v1), _dist(p1, p2), math.hypot(*v3)
+            if n1 <= 0 or n3 <= 0 or n2 <= tol or n2 > JOG * u + 1e-9:
+                continue
+            cosang = (v1[0] * v3[0] + v1[1] * v3[1]) / (n1 * n3)
+            if cosang > 1 - 1e-6:
+                F.append(_finding("jog", "warning", sorted({f"wire:{w}" for w in wires}),
+                                  _union_box(p1, p2, pad=pad),
+                                  f"net {net} jogs by {n2 / u:.2f} grid between two parallel runs"))
+    for a, b in combinations(devs, 2):
+        if a.kind != b.kind or not a.pins or not b.pins:
+            continue
+        if _rotation_class(a) != _rotation_class(b):
+            continue
+        ca, cb = a.center(), b.center()
+        dx, dy = abs(ca[0] - cb[0]) / u, abs(ca[1] - cb[1]) / u
+        if NEAR_ROW_DX[0] <= dx <= NEAR_ROW_DX[1] and dy <= NEAR_ROW_DY:
+            miss = min(abs(p.y - q.y) for p in a.pins.values() for q in b.pins.values()) / u
+            if MISS_LO <= miss <= MISS_HI:
+                F.append(_finding("near_row", "warning", [a.name, b.name],
+                                  _union_box(dboxes[a.name], dboxes[b.name]),
+                                  f"pin rows of {a.name} and {b.name} miss by {miss:.2f} grid"))
+        if NEAR_COL_DY[0] <= dy <= NEAR_COL_DY[1] and dx <= NEAR_COL_DX:
+            miss = min(abs(p.x - q.x) for p in a.pins.values() for q in b.pins.values()) / u
+            if MISS_LO <= miss <= MISS_HI:
+                F.append(_finding("near_col", "warning", [a.name, b.name],
+                                  _union_box(dboxes[a.name], dboxes[b.name]),
+                                  f"pin columns of {a.name} and {b.name} miss by {miss:.2f} grid"))
+    for (j1, (x1, y1, n1)), (j2, (x2, y2, n2)) in combinations(enumerate(d.junctions), 2):
+        if n1 == n2 and abs(x1 - x2) + abs(y1 - y2) <= CLOSE_DOTS * u + 1e-9:
+            F.append(_finding("close_dots", "warning", [f"junction:{j1}", f"junction:{j2}"],
+                              _union_box((x1, y1), (x2, y2), pad=pad),
+                              f"two junctions of net {n1} are within one grid"))
+    F += _wire_loops(d, tol, pad)
+    F += same_overlaps
+    labs = list(enumerate(d.labels))
+    for (i, la), (j, lb) in combinations(labs, 2):
+        if _dist((la.x, la.y), (lb.x, lb.y)) <= LABEL_CLEAR * u + 1e-9:
+            F.append(_finding("label_collision", "warning", [f"label:{i}", f"label:{j}"],
+                              _union_box((la.x, la.y), (lb.x, lb.y), pad=pad),
+                              f"labels {la.text or la.net} and {lb.text or lb.net} are within one grid"))
+    for i, la in labs:
+        p = (la.x, la.y)
+        for dev in devs:
+            if any(_dist(p, (q.x, q.y)) <= tol for q in dev.pins.values()):
+                continue                                   # attached to this device's pin
+            if box_point_dist(dboxes[dev.name], p) < LABEL_CLEAR * u - 1e-9:
+                F.append(_finding("label_collision", "warning", [f"label:{i}", dev.name],
+                                  _union_box(p, dboxes[dev.name]),
+                                  f"label {la.text or la.net} is closer than one grid to {dev.name}"))
+
+    # ---------------------------------------------------------------- info
+    for i, la in labs:
+        if la.kind not in ("power", "ground"):
+            continue
+        p = (la.x, la.y)
+        same = (lambda n: n == la.net) if la.net else (lambda n: True)
+        on_wire = any(same(n) and on_segment(p, a, b, tol) for _i, _k, n, a, b in segs)
+        on_pin = any(same(q.net) and _dist(p, (q.x, q.y)) <= tol for dev in devs for q in dev.pins.values())
+        if not (on_wire or on_pin):
+            F.append(_finding("detached_marker", "info", [f"label:{i}"], _union_box(p, pad=pad),
+                              f"{la.kind} marker of net {la.net} touches no wire or pin of its net"))
+
+    order = {"error": 0, "warning": 1, "info": 2}
+    return sorted(F, key=lambda f: order[f["severity"]])
+
+
+def _rotation_class(dev: DDevice):
+    """Orientation up to a horizontal mirror (analog-canvas compares rotation only)."""
+    o = orientation_descriptor(dev)
+    if dev.kind in TRANSISTORS:
+        return o.get("drain")
+    if "axis" in o:
+        return o["axis"]
+    return None
+
+
+def _wire_loops(d: Drawing, tol: float, pad: float) -> list[dict]:
+    """Per net, union-find over wire pieces (split at same-net points); a piece joining two points already joined
+    closes a loop."""
+    q = max(tol, 1e-9)
+    out = []
+    for net, pieces in sorted(net_pieces(d, tol).items()):
+        parent: dict = {}
+
+        def find(a):
+            parent.setdefault(a, a)
+            while parent[a] != a:
+                parent[a] = parent[parent[a]]
+                a = parent[a]
+            return a
+        for i, a, b in pieces:
+            ra, rb = find(_key(a, q)), find(_key(b, q))
+            if ra == rb:
+                out.append(_finding("wire_loop", "warning", [f"wire:{i}"], _union_box(a, b, pad=pad),
+                                    f"a wire of net {net} joins two points that are already joined"))
+            else:
+                parent[ra] = rb
+    return out
+
+
+def summary(findings: list[dict]) -> dict:
+    """{'errors', 'warnings', 'info', 'gate_failed', 'by_code': {code: n}}."""
+    by: dict[str, int] = {}
+    for f in findings:
+        by[f["code"]] = by.get(f["code"], 0) + 1
+    return {"errors": sum(f["severity"] == "error" for f in findings),
+            "warnings": sum(f["severity"] == "warning" for f in findings),
+            "info": sum(f["severity"] == "info" for f in findings),
+            "gate_failed": any(f["gate"] for f in findings), "by_code": by}
+
+
+def gate_failed(findings: list[dict]) -> bool:
+    return any(f["gate"] for f in findings)
+
+
+__all__ = ["check", "summary", "gate_failed", "segments", "seg_pairs", "crossing_points", "bend_points", "chains", "net_pieces",
+           "on_segment", "on_interior", "collinear_overlap", "proper_cross", "clip_segment", "device_box",
+           "overlap_box", "ERRORS", "WARNINGS", "INFOS"]

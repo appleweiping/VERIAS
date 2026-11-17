@@ -1,0 +1,1294 @@
+# Portions adapted from virtuoso-bridge-lite (https://github.com/Arcadia-1/virtuoso-bridge-lite), src/virtuoso_bridge/virtuoso/schematic/manifest.py, MIT License, Copyright (c) 2025-2026 Zhishuai Zhang, Xintian Li, Nan Sun, Lu Jie.
+#   Adapted parts: the engineering-number parse/compare (`_engineering_number`, `_parameter_values_match` ->
+#   `parse_number`, `values_equal`) and the partition-bijection split/merged reporting of `verify_manifest_circuit`
+#   (-> `_partition`, `SplitNet`, `MergedNet`).
+"""Verification v2 (round 7): the correctness contract checked after every change.
+
+All checks work on round-2 `netlist.Circuit` objects (a `drawing.Drawing` gives one with `Drawing.to_circuit()`).
+Hierarchy: both sides are compared flattened (`netlist.flatten_circuit`) and, when both keep subcircuit
+definitions, each definition is also compared on its own, by name (diffs carry `scope` = the definition name; '' is
+the flattened top). To check a drawn cell against a deck that only defines it as a `.subckt`, pass `cell(deck, name)`.
+
+    compare_named(src, drawn, *, params=True) -> NamedResult
+        Name-bound equality. Every source device appears in the drawing under its own name (case-insensitive; a
+        missing SPICE element letter is tolerated: '1' ~ 'M1') with the same kind and model; ONE injective net map
+        source -> drawn is shared by all devices (MOS d/s and R/C/L ends may swap per device: the orientations are
+        searched with propagation and small backtracking); parameters are equal (numbers by value with SPICE
+        suffixes incl. meg, case-insensitive; expressions textually, modulo case and blanks; m/mult/nf default 1);
+        declared ports are present by name and bound to the mapped nets; no extra device; no drawn net joins two
+        source nets. Every difference is a typed record (`Diff` subclasses) with blame (device / device.pin).
+        Ground spellings 0 / gnd / gnd! are one node on both sides (SPICE semantics); nothing else is collapsed.
+
+    iso(src, drawn, *, body='auto', strict_ds=False, budget=2_000_000) -> IsoResult
+        Anonymous device-net graph isomorphism (names ignored): device kinds as node colours (subcircuit instances
+        by cell name), net colours = rail class (ground / supply / signal; ports of compared definitions are
+        coloured too), edge label = multiset of terminal roles (MOS d/s merged to 'ds' unless strict_ds; R/C/L
+        ends interchangeable). Only the exact ground spellings 0/gnd/gnd! are collapsed: 'vss' stays a separate
+        node when it appears next to '0'. Bodies: 'compare' keeps MOS body pins, 'ignore' drops them, 'auto'
+        drops them iff either side leaves them unwritten or has every body on its conventional rail (NMOS ->
+        ground, PMOS -> supply). VF2 (networkx) with a node-visit budget; a budget hit is never a mismatch
+        (exact=None, budget_exceeded=True).
+
+    device_type_f1(a, b), connection_f1(a, b)   partial credit (multiset F1)
+    netgen_lvs(spice_a, spice_b, cell_a, cell_b) -> {ran, match, verdict, log_tail, ...}   Netgen LVS, batch mode
+    lvs_spice(c, cell) / netgen_circuits(a, b)     a Circuit as an LVS deck / Netgen on two Circuits
+    stage_twice(build, src) -> StageResult         build/check twice from disk; identical results required
+"""
+from __future__ import annotations
+
+import hashlib
+import inspect
+import json
+import math
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+from collections import Counter
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+import networkx as nx
+from networkx.algorithms import isomorphism as nx_iso
+
+from .netlist import (
+    PIN_ROLES,
+    SYMMETRIC_2T,
+    Circuit,
+    flatten_circuit,
+    is_ground_by_name,
+    is_supply_by_name,
+)
+
+MOS = ("nmos", "pmos")
+# terminals that may swap per device (as Netgen's `permute default`)
+PERMUTE = {"nmos": ("d", "s"), "pmos": ("d", "s"), "res": ("p", "n"), "cap": ("p", "n"), "ind": ("p", "n")}
+GROUND_ALIASES = frozenset({"0", "gnd", "gnd!"})        # the only spellings collapsed into one node
+ELEMENT_LETTER = {"nmos": "M", "pmos": "M", "npn": "Q", "pnp": "Q", "res": "R", "cap": "C", "ind": "L",
+                  "diode": "D", "vsrc": "V", "isrc": "I", "vcvs": "E", "vccs": "G", "cccs": "F", "ccvs": "H",
+                  "subckt": "X"}
+PARAM_DEFAULTS = {"m": "1", "mult": "1", "nf": "1"}    # a missing key equals its default
+ORIENT_BUDGET = 200_000                                  # branch points of the d/s / R-C-L orientation search
+
+
+# ============================================================================ numbers (adapted from VB, MIT)
+_NUM_RE = re.compile(r"\s*([-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?)\s*([a-zA-Z]*)\s*")
+_SCALE = {"t": 1e12, "g": 1e9, "k": 1e3, "m": 1e-3, "u": 1e-6, "n": 1e-9, "p": 1e-12, "f": 1e-15, "a": 1e-18}
+
+
+def parse_number(value) -> float | None:
+    """SPICE engineering number -> float, or None if `value` is not a plain number.
+
+    Case-insensitive; the first letters of the suffix decide ('meg' and 'mil' before 'm'), later letters are units
+    ('10pF', '1MEGohm', '2.5ns'); a suffix without a scale letter is a unit ('5V'). 'x' (HSPICE mega vs ngspice 1) and
+    a bare 'e' (malformed exponent) are ambiguous -> None, as is anything else after the number ('4k7')."""
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, (int, float)):
+        return float(value)
+    m = _NUM_RE.fullmatch(str(value))
+    if not m:
+        return None
+    mant, suf = float(m.group(1)), m.group(2).lower()
+    if not suf:
+        return mant
+    if suf.startswith("meg"):
+        return mant * 1e6
+    if suf.startswith("mil"):
+        return mant * 25.4e-6
+    if suf[0] in ("x", "e"):
+        return None
+    return mant * _SCALE.get(suf[0], 1.0)
+
+
+def _num_eq(a: float, b: float) -> bool:
+    return math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-24)
+
+
+def _norm_text(v) -> str:
+    s = re.sub(r"\s+", "", str(v)).lower()
+    if len(s) >= 2 and (s[0], s[-1]) in (("{", "}"), ("'", "'"), ('"', '"')):
+        s = s[1:-1]
+    return s
+
+
+_TOK_RE = re.compile(r"[(){}=]|[^\s,(){}=]+")
+
+
+def values_equal(a, b) -> bool:
+    """Parameter values equal? Numbers by value (SPICE suffixes); otherwise token by token (numeric tokens by value,
+    others case-insensitively: 'DC 1.8' == 'dc 1800m'), else the whole text modulo case/blanks/outer {} or quotes."""
+    if a is None or b is None:
+        return a is None and b is None
+    na, nb = parse_number(a), parse_number(b)
+    if na is not None and nb is not None:
+        return _num_eq(na, nb)
+    ta, tb = _TOK_RE.findall(str(a)), _TOK_RE.findall(str(b))
+    if ta and len(ta) == len(tb):
+        same = True
+        for x, y in zip(ta, tb):
+            nx_, ny_ = parse_number(x), parse_number(y)
+            if nx_ is not None and ny_ is not None:
+                same = _num_eq(nx_, ny_)
+            else:
+                same = x.lower() == y.lower()
+            if not same:
+                break
+        if same:
+            return True
+    return _norm_text(a) == _norm_text(b)
+
+
+# ============================================================================ typed diffs
+def _term(t) -> str:
+    return f"{t[0]}.{t[1]}"
+
+
+@dataclass(kw_only=True)
+class Diff:
+    """One difference between source and drawing. `scope` = '' (flattened top) or a subcircuit definition name."""
+    scope: str = ""
+    kind = "diff"
+
+    def terminals(self) -> list[tuple[str, str]]:
+        return []
+
+    def devices(self) -> list[str]:
+        d = getattr(self, "device", None)
+        return [d] if d else sorted({t[0] for t in self.terminals()})
+
+    def blame(self) -> list[str]:
+        """What to look at: 'dev.pin' terminals for net diffs, device names for device diffs, port names."""
+        ts = self.terminals()
+        if ts:
+            return [_term(t) for t in ts]
+        return self.devices()
+
+    def message(self) -> str:
+        return self.kind
+
+    def __str__(self) -> str:
+        return (f"[{self.scope}] " if self.scope else "") + self.message()
+
+    def to_dict(self) -> dict:
+        d = json.loads(json.dumps(asdict(self)))     # tuples -> lists (stable, JSON-ready)
+        return {"kind": self.kind, **d}
+
+
+@dataclass
+class MissingDevice(Diff):
+    device: str
+    src_kind: str = ""
+    kind = "missing_device"
+
+    def message(self):
+        return f"device {self.device} ({self.src_kind}) is not in the drawing"
+
+
+@dataclass
+class ExtraDevice(Diff):
+    device: str
+    drawn_kind: str = ""
+    kind = "extra_device"
+
+    def message(self):
+        return f"device {self.device} ({self.drawn_kind}) is in the drawing but not in the source"
+
+
+@dataclass
+class KindMismatch(Diff):
+    device: str
+    src: str
+    drawn: str
+    kind = "kind_mismatch"
+
+    def message(self):
+        return f"{self.device}: kind {self.src} drawn as {self.drawn}"
+
+
+@dataclass
+class ModelMismatch(Diff):
+    device: str
+    src: str
+    drawn: str
+    kind = "model_mismatch"
+
+    def message(self):
+        return f"{self.device}: model {self.src or '(none)'} drawn as {self.drawn or '(none)'}"
+
+
+@dataclass
+class PinMismatch(Diff):
+    device: str
+    src_roles: tuple
+    drawn_roles: tuple
+    kind = "pin_mismatch"
+
+    def message(self):
+        return f"{self.device}: pins {list(self.src_roles)} drawn as {list(self.drawn_roles)}"
+
+
+@dataclass
+class ParamMismatch(Diff):
+    device: str
+    name: str
+    src: str | None
+    drawn: str | None
+    kind = "param_mismatch"
+
+    def message(self):
+        if self.drawn is None:
+            return f"{self.device}: parameter {self.name}={self.src} is missing in the drawing"
+        if self.src is None:
+            return f"{self.device}: extra parameter {self.name}={self.drawn} in the drawing"
+        return f"{self.device}: parameter {self.name}={self.src} drawn as {self.drawn}"
+
+
+@dataclass
+class SplitNet(Diff):
+    """A source net whose terminals landed on several drawn nets. `groups`: drawn net -> [(device, drawn pin)], the
+    main piece first (spelled like the source net, else the largest); the other groups are the likely
+    misconnections and are what `blame()` returns."""
+    src_net: str
+    groups: dict
+    kind = "split_net"
+
+    def terminals(self):
+        return [t for ts in list(self.groups.values())[1:] for t in ts] or \
+            [t for ts in self.groups.values() for t in ts]
+
+    def devices(self):
+        return sorted({t[0] for ts in self.groups.values() for t in ts})
+
+    def message(self):
+        parts = "; ".join(f"{x}: {', '.join(_term(t) for t in ts)}" for x, ts in self.groups.items())
+        return f"source net {self.src_net} is split over drawn nets ({parts})"
+
+
+@dataclass
+class MergedNet(Diff):
+    """A drawn net that joins several source nets. `terminals_by_src`: source net -> [(device, drawn pin)], the
+    owner first (the source net spelled like the drawn net, else the largest); `blame()` returns the others."""
+    drawn_net: str
+    src_nets: list
+    terminals_by_src: dict = field(default_factory=dict)
+    kind = "merged_net"
+
+    def terminals(self):
+        return [t for ts in list(self.terminals_by_src.values())[1:] for t in ts] or \
+            [t for ts in self.terminals_by_src.values() for t in ts]
+
+    def devices(self):
+        return sorted({t[0] for ts in self.terminals_by_src.values() for t in ts})
+
+    def message(self):
+        parts = "; ".join(f"{s}: {', '.join(_term(t) for t in ts)}" for s, ts in self.terminals_by_src.items())
+        return f"drawn net {self.drawn_net} joins source nets {self.src_nets} ({parts})"
+
+
+@dataclass
+class PortMissing(Diff):
+    port: str
+    kind = "port_missing"
+
+    def devices(self):
+        return []
+
+    def blame(self):
+        return [f"port:{self.port}"]
+
+    def message(self):
+        return f"port {self.port} is not drawn"
+
+
+@dataclass
+class PortNetMismatch(Diff):
+    """Source port `port` maps to drawn net `expected`, but the drawn port of that name sits on `actual`."""
+    port: str
+    expected: str
+    actual: str
+    kind = "port_net_mismatch"
+
+    def devices(self):
+        return []
+
+    def blame(self):
+        return [f"port:{self.port}"]
+
+    def message(self):
+        return f"port {self.port} should be on drawn net {self.expected} but is on {self.actual}"
+
+
+@dataclass
+class ExtraPort(Diff):
+    port: str
+    kind = "extra_port"
+
+    def devices(self):
+        return []
+
+    def blame(self):
+        return [f"port:{self.port}"]
+
+    def message(self):
+        return f"drawn port {self.port} is not a port of the source"
+
+
+@dataclass
+class PortOrder(Diff):
+    src_order: list
+    drawn_order: list
+    kind = "port_order"
+
+    def devices(self):
+        return []
+
+    def message(self):
+        return f"pin order {self.src_order} drawn as {self.drawn_order}"
+
+
+@dataclass
+class MissingSubckt(Diff):
+    name: str
+    kind = "missing_subckt"
+
+    def devices(self):
+        return []
+
+    def blame(self):
+        return [f"subckt:{self.name}"]
+
+    def message(self):
+        return f"subcircuit definition {self.name} is not in the drawing"
+
+
+@dataclass
+class ExtraSubckt(Diff):
+    name: str
+    kind = "extra_subckt"
+
+    def devices(self):
+        return []
+
+    def blame(self):
+        return [f"subckt:{self.name}"]
+
+    def message(self):
+        return f"subcircuit definition {self.name} is in the drawing but not in the source"
+
+
+DIFF_KINDS = {c.kind: c for c in (MissingDevice, ExtraDevice, KindMismatch, ModelMismatch, PinMismatch,
+                                  ParamMismatch, SplitNet, MergedNet, PortMissing, PortNetMismatch, ExtraPort,
+                                  PortOrder, MissingSubckt, ExtraSubckt)}
+
+
+@dataclass
+class NamedResult:
+    ok: bool
+    diffs: list = field(default_factory=list)
+    net_map: dict = field(default_factory=dict)       # flattened top: source net -> drawn net (majority)
+    swapped: list = field(default_factory=list)       # devices drawn with d/s (or R/C/L ends) exchanged
+    renamed: list = field(default_factory=list)       # [(source net, drawn net)] with different names
+    counts: dict = field(default_factory=dict)
+    scopes: list = field(default_factory=list)        # '' (flattened top) + compared definition names
+    sub_maps: dict = field(default_factory=dict)      # definition -> its net map
+    notes: list = field(default_factory=list)
+
+    def __bool__(self) -> bool:
+        return self.ok
+
+    def by_kind(self, kind: str, scope: str | None = None) -> list:
+        return [d for d in self.diffs if d.kind == kind and (scope is None or d.scope == scope)]
+
+    def blame(self) -> list[str]:
+        out: list[str] = []
+        for d in self.diffs:
+            for b in d.blame():
+                if b not in out:
+                    out.append(b)
+        return out
+
+    def summary(self) -> str:
+        if self.ok:
+            return (f"name-bound exact: {self.counts.get('devices', 0)} devices, {self.counts.get('nets', 0)} nets, "
+                    f"{self.counts.get('params_checked', 0)} parameters")
+        c = Counter(d.kind for d in self.diffs)
+        return "name-bound FAIL: " + ", ".join(f"{k} x{n}" for k, n in sorted(c.items()))
+
+    def to_dict(self) -> dict:
+        return {"ok": self.ok, "diffs": [d.to_dict() for d in self.diffs], "net_map": dict(self.net_map),
+                "swapped": list(self.swapped), "renamed": [list(p) for p in self.renamed],
+                "counts": dict(self.counts), "scopes": list(self.scopes),
+                "sub_maps": {k: dict(v) for k, v in self.sub_maps.items()}, "notes": list(self.notes)}
+
+
+# ============================================================================ hierarchy helpers
+def _gcanon(n: str) -> str:
+    return "0" if n.lower() in GROUND_ALIASES else n
+
+
+def _flat(c: Circuit) -> Circuit:
+    return flatten_circuit(c) if c.subckts else c
+
+
+def _lookup(d: dict, name: str):
+    """Case-insensitive dict lookup (SPICE names)."""
+    if name in d:
+        return d[name]
+    low = name.lower()
+    for k, v in d.items():
+        if k.lower() == low:
+            return v
+    return None
+
+
+def cell(c: Circuit, name: str) -> Circuit:
+    """The definition `name` of `c` as a stand-alone Circuit (its ports; the other definitions kept so nested
+    instances can be flattened). Use it when the drawing is one cell of a deck that defines it as a `.subckt`."""
+    sub = _lookup(c.subckts, name)
+    if sub is None:
+        raise KeyError(name)
+    others = {k: v for k, v in c.subckts.items() if v is not sub}
+    return Circuit(sub.name, list(sub.devices), list(sub.ports), others)
+
+
+def _common_defs(src: Circuit, drawn: Circuit):
+    """[(name, src def, drawn def or None)] and drawn-only names, when both sides keep definitions."""
+    if not (src.subckts and drawn.subckts):
+        return [], []
+    pairs = [(n, s, _lookup(drawn.subckts, n)) for n, s in src.subckts.items()]
+    low = {n.lower() for n in src.subckts}
+    extra = [n for n in drawn.subckts if n.lower() not in low]
+    return pairs, extra
+
+
+# ============================================================================ name-bound comparison
+def _inst_key(name: str, kind: str) -> str:
+    letter = ELEMENT_LETTER.get(kind, "X").lower()
+    low = name.lower()
+    return low if low.startswith(letter) else letter + low
+
+
+def _match_names(src_devs: list, drawn_devs: list) -> tuple[dict, set]:
+    """({src index: drawn Device}, {used drawn indices}): exact name (case-insensitive) first, then with the SPICE
+    element letter added ('1' ~ 'M1')."""
+    out: dict[int, object] = {}
+    used: set[int] = set()
+    by_low: dict[str, int] = {}
+    for j, x in enumerate(drawn_devs):
+        by_low.setdefault(x.name.lower(), j)
+    for i, d in enumerate(src_devs):
+        j = by_low.get(d.name.lower())
+        if j is not None and j not in used:
+            out[i] = drawn_devs[j]
+            used.add(j)
+    by_key: dict[str, int] = {}
+    for j, x in enumerate(drawn_devs):
+        if j not in used:
+            by_key.setdefault(_inst_key(x.name, x.kind), j)
+    for i, d in enumerate(src_devs):
+        if i in out:
+            continue
+        j = by_key.get(_inst_key(d.name, d.kind))
+        if j is not None and j not in used:
+            out[i] = drawn_devs[j]
+            used.add(j)
+    return out, used
+
+
+def _params_of(dev) -> dict:
+    return {str(k).lower(): v for k, v in (dev.params or {}).items() if v not in (None, "")}
+
+
+def _orient_exact(f: dict, g: dict, perm: list, budget: int):
+    """Orientation (0 straight / 1 swapped) for every permutable device consistent with the injective map (f, g)
+    built from the fixed pins; propagation + iterative backtracking. Returns a list, None (infeasible) or 'budget'."""
+    n = len(perm)
+    orient: list = [None] * n
+    trail: list = []
+
+    def pairs(i, o):
+        sa, sb, xa, xb = perm[i]
+        return ((sa, xa), (sb, xb)) if o == 0 else ((sa, xb), (sb, xa))
+
+    def feasible(i, o):
+        (s1, x1), (s2, x2) = pairs(i, o)
+        if (s1 == s2) != (x1 == x2):
+            return False
+        return f.get(s1, x1) == x1 and g.get(x1, s1) == s1 and f.get(s2, x2) == x2 and g.get(x2, s2) == s2
+
+    def apply(i, o):
+        orient[i] = o
+        trail.append(("o", i))
+        for s, x in pairs(i, o):
+            if s not in f:
+                f[s] = x
+                trail.append(("f", s))
+            if x not in g:
+                g[x] = s
+                trail.append(("g", x))
+
+    def undo(mark):
+        while len(trail) > mark:
+            t, k = trail.pop()
+            if t == "o":
+                orient[k] = None
+            elif t == "f":
+                del f[k]
+            else:
+                del g[k]
+
+    def propagate(items):
+        while True:
+            rest, progressed = [], False
+            for i in items:
+                a, b = feasible(i, 0), feasible(i, 1)
+                if not a and not b:
+                    return None
+                if a and b and set(pairs(i, 0)) != set(pairs(i, 1)):
+                    rest.append(i)
+                    continue
+                apply(i, 0 if a else 1)
+                progressed = True
+            if not rest or not progressed:
+                return rest
+            items = rest
+
+    unresolved = propagate(list(range(n)))
+    frames: list = []
+    steps = 0
+    while True:
+        if unresolved is None:                       # dead end: backtrack
+            while frames:
+                mark, items, o = frames.pop()
+                undo(mark)
+                if o == 0 and feasible(items[0], 1):
+                    frames.append((mark, items, 1))
+                    apply(items[0], 1)
+                    unresolved = propagate(items[1:])
+                    break
+            else:
+                return None
+            continue
+        if not unresolved:
+            return [o if o is not None else 0 for o in orient]
+        steps += 1
+        if steps > budget:
+            return "budget"
+        i = unresolved[0]
+        mark = len(trail)
+        o = 0 if feasible(i, 0) else (1 if feasible(i, 1) else None)
+        if o is None:
+            unresolved = None
+            continue
+        frames.append((mark, unresolved, o))
+        apply(i, o)
+        unresolved = propagate(unresolved[1:])
+
+
+def _orient_heuristic(fixed_pairs: list, perm: list) -> list:
+    """No consistent orientation exists: choose orientations that add the fewest split/merge conflicts (greedy,
+    then single-flip improvement), so that blame points at the real misconnections."""
+    cnt: Counter = Counter()
+    deg_s: Counter = Counter()
+    deg_x: Counter = Counter()
+
+    def add(p, k=1):
+        before = cnt[p]
+        cnt[p] = before + k
+        if before <= 0 < cnt[p]:
+            deg_s[p[0]] += 1
+            deg_x[p[1]] += 1
+        elif before > 0 >= cnt[p]:
+            deg_s[p[0]] -= 1
+            deg_x[p[1]] -= 1
+
+    def pairs(i, o):
+        sa, sb, xa, xb = perm[i]
+        return ((sa, xa), (sb, xb)) if o == 0 else ((sa, xb), (sb, xa))
+
+    def cost(i, o):
+        c = 0
+        for p in set(pairs(i, o)):
+            if cnt[p] <= 0:
+                c += (deg_s[p[0]] > 0) + (deg_x[p[1]] > 0)
+        return c
+
+    for p in fixed_pairs:
+        add(p)
+    orient = [0] * len(perm)
+    for i in range(len(perm)):
+        orient[i] = 0 if cost(i, 0) <= cost(i, 1) else 1
+        for p in pairs(i, orient[i]):
+            add(p)
+    for _ in range(12):
+        changed = False
+        for i in range(len(perm)):
+            for p in pairs(i, orient[i]):
+                add(p, -1)
+            if cost(i, 1 - orient[i]) < cost(i, orient[i]):
+                orient[i] = 1 - orient[i]
+                changed = True
+            for p in pairs(i, orient[i]):
+                add(p)
+        if not changed:
+            break
+    return orient
+
+
+def _partition(terms: list):
+    """terms: [(src net, drawn net, device, drawn pin)] -> (by_src, by_drawn), each net -> other net -> terminals.
+    (Partition bijection as in VB's verify_manifest_circuit: a source net on >1 drawn nets is split, a drawn net
+    holding >1 source nets is merged.)"""
+    by_src: dict = {}
+    by_drawn: dict = {}
+    for s, x, dev, pin in terms:
+        by_src.setdefault(s, {}).setdefault(x, []).append((dev, pin))
+        by_drawn.setdefault(x, {}).setdefault(s, []).append((dev, pin))
+    return by_src, by_drawn
+
+
+def _ordered(groups: dict, own: str = "") -> dict:
+    """Groups with the owner first: the net spelled like `own` (case-insensitive), then the largest, then by name."""
+    low = own.lower()
+    return {k: sorted(v) for k, v in sorted(groups.items(),
+                                            key=lambda kv: (kv[0].lower() != low, -len(kv[1]), kv[0]))}
+
+
+def _compare_scope(src: Circuit, drawn: Circuit, scope: str, params: bool, is_def: bool):
+    diffs: list = []
+    counts = Counter()
+    notes: list = []
+    match, used = _match_names(src.devices, drawn.devices)
+    fixed: list = []           # (s, x, device, drawn pin)
+    perm: list = []            # (device, ra, rb, sa, sb, xa, xb)
+
+    def xnet(x, r):
+        n = x.pins.get(r) or ""
+        return _gcanon(n) if n else f"(unconnected {x.name}.{r})"
+
+    for i, d in enumerate(src.devices):
+        x = match.get(i)
+        if x is None:
+            diffs.append(MissingDevice(d.name, d.kind, scope=scope))
+            continue
+        counts["devices"] += 1
+        kind_ok = d.kind == x.kind
+        if not kind_ok:
+            diffs.append(KindMismatch(x.name, d.kind, x.kind, scope=scope))
+        if (d.model or "").lower() != (x.model or "").lower():
+            diffs.append(ModelMismatch(x.name, d.model or "", x.model or "", scope=scope))
+        if kind_ok and set(d.pins) != set(x.pins):
+            diffs.append(PinMismatch(x.name, tuple(d.pins), tuple(x.pins), scope=scope))
+        common = [r for r in d.pins if r in x.pins and d.pins[r]]
+        pr = PERMUTE.get(d.kind) if kind_ok else None
+        if pr and pr[0] in common and pr[1] in common:
+            ra, rb = pr
+            perm.append((x.name, ra, rb, _gcanon(d.pins[ra]), _gcanon(d.pins[rb]), xnet(x, ra), xnet(x, rb)))
+            common = [r for r in common if r not in pr]
+        for r in common:
+            fixed.append((_gcanon(d.pins[r]), xnet(x, r), x.name, r))
+        if params:
+            ps, px = _params_of(d), _params_of(x)
+            for k in sorted(set(ps) | set(px)):
+                a, b = ps.get(k), px.get(k)
+                counts["params_checked"] += 1
+                if a is None or b is None:
+                    dflt = PARAM_DEFAULTS.get(k)
+                    if dflt is not None and values_equal(a if a is not None else b, dflt):
+                        continue
+                    diffs.append(ParamMismatch(x.name, k, None if a is None else str(a),
+                                               None if b is None else str(b), scope=scope))
+                elif not values_equal(a, b):
+                    diffs.append(ParamMismatch(x.name, k, str(a), str(b), scope=scope))
+    for j, x in enumerate(drawn.devices):
+        if j not in used:
+            diffs.append(ExtraDevice(x.name, x.kind, scope=scope))
+
+    # ---- one injective net map shared by all devices (orientation search for permutable pins)
+    f: dict = {}
+    g: dict = {}
+    consistent = True
+    for s, x, _dev, _pin in fixed:
+        if f.get(s, x) != x or g.get(x, s) != s:
+            consistent = False
+            break
+        f[s], g[x] = x, s
+    pq = [(sa, sb, xa, xb) for (_n, _ra, _rb, sa, sb, xa, xb) in perm]
+    orient = None
+    if consistent:
+        orient = _orient_exact(f, g, pq, ORIENT_BUDGET)
+        if orient == "budget":
+            notes.append(f"{scope or 'top'}: orientation search budget exceeded; d/s and R/C/L blame is heuristic")
+            orient = None
+    if orient is None:
+        orient = _orient_heuristic([(s, x) for s, x, _d, _p in fixed], pq)
+    terms = list(fixed)
+    swapped = []
+    for (name, ra, rb, sa, sb, xa, xb), o in zip(perm, orient):
+        if o == 0:
+            terms += [(sa, xa, name, ra), (sb, xb, name, rb)]
+        else:
+            terms += [(sa, xb, name, rb), (sb, xa, name, ra)]
+            if sa != sb or xa != xb:
+                swapped.append(name)
+    by_src, by_drawn = _partition(terms)
+    for s in sorted(by_src):
+        if len(by_src[s]) > 1:
+            diffs.append(SplitNet(s, _ordered(by_src[s], s), scope=scope))
+    for x in sorted(by_drawn):
+        if len(by_drawn[x]) > 1:
+            grp = _ordered(by_drawn[x], x)
+            diffs.append(MergedNet(x, sorted(grp), grp, scope=scope))
+    net_map = {s: next(iter(_ordered(xs, s))) for s, xs in sorted(by_src.items())}
+    counts["nets"] = len(by_src)
+
+    # ---- ports (only what the source declares)
+    if src.ports:
+        dports = {_gcanon(p).lower(): p for p in drawn.ports}
+        sports = {_gcanon(p).lower() for p in src.ports}
+        lower_map = {s.lower(): x for s, x in net_map.items()}
+        for p in src.ports:
+            hit = dports.get(_gcanon(p).lower())
+            if hit is None:
+                diffs.append(PortMissing(p, scope=scope))
+                continue
+            want = lower_map.get(_gcanon(p).lower())
+            if want is not None and want.lower() != _gcanon(hit).lower():
+                diffs.append(PortNetMismatch(p, want, hit, scope=scope))
+        for k, p in dports.items():
+            if k not in sports:
+                diffs.append(ExtraPort(p, scope=scope))
+        so = [_gcanon(p).lower() for p in src.ports]
+        do = [_gcanon(p).lower() for p in drawn.ports]
+        if is_def and set(so) == set(do) and so != do:
+            diffs.append(PortOrder(list(src.ports), list(drawn.ports), scope=scope))
+    return diffs, net_map, sorted(swapped), counts, notes
+
+
+def compare_named(src: Circuit, drawn: Circuit, *, params: bool = True) -> NamedResult:
+    """Name-bound comparison of a drawn circuit against its source (see the module docstring)."""
+    diffs, net_map, swapped, counts, notes = _compare_scope(_flat(src), _flat(drawn), "", params, False)
+    scopes = [""]
+    sub_maps: dict = {}
+    pairs, extra = _common_defs(src, drawn)
+    for name, sdef, ddef in pairs:
+        if ddef is None:
+            diffs.append(MissingSubckt(name, scope=name))
+            continue
+        scopes.append(name)
+        d2, m2, _sw, c2, n2 = _compare_scope(sdef, ddef, name, params, True)
+        diffs += d2
+        sub_maps[name] = m2
+        notes += n2
+        counts["def_devices"] += c2.get("devices", 0)
+    for name in extra:
+        diffs.append(ExtraSubckt(name, scope=name))
+    renamed = sorted((s, x) for s, x in net_map.items() if s != x)
+    return NamedResult(ok=not diffs, diffs=diffs, net_map=net_map, swapped=swapped, renamed=renamed,
+                       counts=dict(counts), scopes=scopes, sub_maps=sub_maps, notes=notes)
+
+
+# ============================================================================ anonymous isomorphism
+class _BudgetExceeded(Exception):
+    pass
+
+
+class _BudgetMatcher(nx_iso.GraphMatcher):
+    """VF2 with a node-visit budget: every candidate pair tested counts as one visit."""
+
+    def __init__(self, g1, g2, budget, **kw):
+        super().__init__(g1, g2, **kw)
+        self.budget = budget
+        self.visits = 0
+
+    def syntactic_feasibility(self, g1_node, g2_node):
+        self.visits += 1
+        if self.visits > self.budget:
+            raise _BudgetExceeded
+        return super().syntactic_feasibility(g1_node, g2_node)
+
+
+@dataclass
+class IsoResult:
+    exact: bool | None                      # None: undecided (budget hit), never a mismatch
+    mode: str = "lenient"                   # 'strict' (MOS d/s kept apart) | 'lenient'
+    bodies_only: bool = False               # not exact, but exact once MOS bodies are ignored
+    budget_exceeded: bool = False
+    mapping: dict | None = None             # {'devices': {src: drawn}, 'nets': {src: drawn}} when exact
+    bodies_ignored: bool = False
+    visits: int = 0
+    reason: str = ""
+    scopes: dict = field(default_factory=dict)   # definition name -> IsoResult (both sides keep definitions)
+
+    def __bool__(self) -> bool:
+        return self.exact is True
+
+    def to_dict(self) -> dict:
+        return {"exact": self.exact, "mode": self.mode, "bodies_only": self.bodies_only,
+                "budget_exceeded": self.budget_exceeded, "mapping": self.mapping,
+                "bodies_ignored": self.bodies_ignored, "visits": self.visits, "reason": self.reason,
+                "scopes": {k: v.to_dict() for k, v in self.scopes.items()}}
+
+
+def _rail_class(net: str) -> str:
+    if net.lower() in GROUND_ALIASES or is_ground_by_name(net):
+        return "gnd"
+    if is_supply_by_name(net):
+        return "sup"
+    return "sig"
+
+
+def _kind_color(d) -> str:
+    return f"sub:{(d.model or '').lower()}" if d.kind == "subckt" else d.kind
+
+
+def _role(kind: str, role: str, strict_ds: bool) -> str:
+    if kind in MOS and role in ("d", "s"):
+        return role if strict_ds else "ds"
+    if kind in SYMMETRIC_2T:
+        return "t"
+    return role
+
+
+def _bodies_unwritten(c: Circuit) -> bool:
+    return any(not d.pins.get("b") for d in c.devices if d.kind in MOS)
+
+
+def _bodies_conventional(c: Circuit) -> bool:
+    mos = [d for d in c.devices if d.kind in MOS]
+    return bool(mos) and all((_rail_class(d.pins["b"]) == "gnd") if d.kind == "nmos" else
+                             (_rail_class(d.pins["b"]) == "sup") for d in mos)
+
+
+def ignore_bodies(a: Circuit, b: Circuit, body: str = "auto") -> bool:
+    """The body rule: 'compare' -> False, 'ignore' -> True, 'auto' -> True iff either side leaves MOS bodies
+    unwritten or has all of them on their conventional rail (NMOS on ground, PMOS on supply)."""
+    if body not in ("auto", "compare", "ignore"):
+        raise ValueError(f"body must be 'auto', 'compare' or 'ignore', not {body!r}")
+    if body != "auto":
+        return body == "ignore"
+    return any(_bodies_unwritten(c) or _bodies_conventional(c) for c in (a, b))
+
+
+def iso_graph(c: Circuit, *, strict_ds: bool = False, drop_body: bool = False, port_color: bool = False) -> nx.Graph:
+    """Device-net graph for the anonymous comparison (node attr 'col', edge attr 'lab' = joined sorted roles)."""
+    g = nx.Graph()
+    ports = {_gcanon(p).lower() for p in c.ports} if port_color else set()
+    for d in c.devices:
+        dn = ("D", d.name)
+        g.add_node(dn, col="D:" + _kind_color(d), name=d.name)
+        for role, net in d.pins.items():
+            if drop_body and d.kind in MOS and role == "b":
+                continue
+            if not net:
+                net_id, col, name = ("U", d.name, role), "sig", f"(unconnected {d.name}.{role})"
+            else:
+                key = "\x00gnd" if net.lower() in GROUND_ALIASES else net
+                net_id, col, name = ("N", key), _rail_class(net), net
+                if _gcanon(net).lower() in ports:
+                    col += ":port"
+            if net_id not in g:
+                g.add_node(net_id, col="N:" + col, name=name)
+            lab = _role(d.kind, role, strict_ds)
+            if g.has_edge(dn, net_id):
+                g[dn][net_id]["roles"] = tuple(sorted(g[dn][net_id]["roles"] + (lab,)))
+            else:
+                g.add_edge(dn, net_id, roles=(lab,))
+    for _u, _v, e in g.edges(data=True):
+        e["lab"] = "|".join(e["roles"])
+    return g
+
+
+def _iso_graphs(ga: nx.Graph, gb: nx.Graph, budget: int):
+    """(exact, mapping, visits, reason, budget_exceeded)"""
+    if ga.number_of_nodes() != gb.number_of_nodes():
+        return False, None, 0, f"node count {ga.number_of_nodes()} vs {gb.number_of_nodes()}", False
+    if ga.number_of_edges() != gb.number_of_edges():
+        return False, None, 0, f"edge count {ga.number_of_edges()} vs {gb.number_of_edges()}", False
+    ca = Counter(a["col"] for _n, a in ga.nodes(data=True))
+    cb = Counter(a["col"] for _n, a in gb.nodes(data=True))
+    if ca != cb:
+        delta = sorted(set((ca - cb).keys()) | set((cb - ca).keys()))
+        return False, None, 0, f"node colours differ: {delta[:6]}", False
+    if Counter(e["lab"] for *_x, e in ga.edges(data=True)) != Counter(e["lab"] for *_x, e in gb.edges(data=True)):
+        return False, None, 0, "terminal-role histograms differ", False
+    if sorted(d for _n, d in ga.degree()) != sorted(d for _n, d in gb.degree()):
+        return False, None, 0, "degree sequences differ", False
+    if ga.number_of_nodes() and nx.weisfeiler_lehman_graph_hash(ga, node_attr="col", edge_attr="lab") != \
+            nx.weisfeiler_lehman_graph_hash(gb, node_attr="col", edge_attr="lab"):
+        return False, None, 0, "Weisfeiler-Lehman colour refinement differs", False
+    gm = _BudgetMatcher(ga, gb, budget, node_match=lambda x, y: x["col"] == y["col"],
+                        edge_match=lambda x, y: x["lab"] == y["lab"])
+    try:
+        ok = gm.is_isomorphic()
+    except _BudgetExceeded:
+        return None, None, gm.visits, f"VF2 budget of {budget} node visits exceeded", True
+    finally:
+        try:
+            gm.reset_recursion_limit()
+        except Exception:  # noqa: BLE001
+            pass
+    if not ok:
+        return False, None, gm.visits, "no isomorphism", False
+    mp = {"devices": {}, "nets": {}}
+    for u, v in sorted(gm.mapping.items(), key=lambda kv: str(kv[0])):
+        key = "devices" if u[0] == "D" else "nets"
+        mp[key][ga.nodes[u]["name"]] = gb.nodes[v]["name"]
+    return True, mp, gm.visits, "", False
+
+
+def _iso_one(a: Circuit, b: Circuit, body: str, strict_ds: bool, budget: int, port_color: bool) -> IsoResult:
+    drop = ignore_bodies(a, b, body)
+    mode = "strict" if strict_ds else "lenient"
+    ga = iso_graph(a, strict_ds=strict_ds, drop_body=drop, port_color=port_color)
+    gb = iso_graph(b, strict_ds=strict_ds, drop_body=drop, port_color=port_color)
+    exact, mp, visits, reason, over = _iso_graphs(ga, gb, budget)
+    res = IsoResult(exact=exact, mode=mode, budget_exceeded=over, mapping=mp, bodies_ignored=drop,
+                    visits=visits, reason=reason)
+    if exact is False and not drop and any(d.kind in MOS for d in [*a.devices, *b.devices]):
+        ga2 = iso_graph(a, strict_ds=strict_ds, drop_body=True, port_color=port_color)
+        gb2 = iso_graph(b, strict_ds=strict_ds, drop_body=True, port_color=port_color)
+        ex2, _mp2, v2, _r2, _o2 = _iso_graphs(ga2, gb2, budget)
+        res.visits += v2
+        res.bodies_only = ex2 is True
+        if res.bodies_only:
+            res.reason = "differs only in MOS body connections"
+    return res
+
+
+def iso(src: Circuit, drawn: Circuit, *, body: str = "auto", strict_ds: bool = False,
+        budget: int = 2_000_000) -> IsoResult:
+    """Anonymous isomorphism of the flattened circuits (and of each definition both sides keep, in `scopes`).
+    `exact` combines all scopes: False if any differs, else None if any hit the budget, else True."""
+    top = _iso_one(_flat(src), _flat(drawn), body, strict_ds, budget, False)
+    pairs, extra = _common_defs(src, drawn)
+    for name, sdef, ddef in pairs:
+        if ddef is None:
+            top.scopes[name] = IsoResult(exact=False, mode=top.mode, reason="definition missing in the drawing")
+        else:
+            top.scopes[name] = _iso_one(sdef, ddef, body, strict_ds, budget, True)
+    for name in extra:
+        top.scopes[name] = IsoResult(exact=False, mode=top.mode, reason="definition not in the source")
+    verdicts = [top.exact, *(r.exact for r in top.scopes.values())]
+    if any(v is False for v in verdicts):
+        if top.exact is not False:
+            top.reason = (top.reason + "; " if top.reason else "") + "a subcircuit definition differs"
+        top.exact = False
+    elif any(v is None for v in verdicts):
+        top.exact = None
+        top.budget_exceeded = True
+    return top
+
+
+# ============================================================================ partial credit
+def _f1(a: Counter, b: Counter) -> float:
+    na, nb = sum(a.values()), sum(b.values())
+    if na == 0 and nb == 0:
+        return 1.0
+    return 2.0 * sum((a & b).values()) / (na + nb)
+
+
+def device_type_f1(a: Circuit, b: Circuit) -> float:
+    """Multiset F1 of device kinds (subcircuit instances by cell name) of the flattened circuits."""
+    return _f1(Counter(_kind_color(d) for d in _flat(a).devices), Counter(_kind_color(d) for d in _flat(b).devices))
+
+
+def _connection_tokens(c: Circuit, drop_body: bool) -> Counter:
+    nets: dict = {}
+    for d in c.devices:
+        for role, net in d.pins.items():
+            if not net or (drop_body and d.kind in MOS and role == "b"):
+                continue
+            key = "0" if net.lower() in GROUND_ALIASES else net
+            nets.setdefault(key, (net, []))[1].append(f"{_kind_color(d)}.{_role(d.kind, role, False)}")
+    out: Counter = Counter()
+    for _key, (net, toks) in nets.items():
+        rc = _rail_class(net)
+        if rc != "sig":                           # rails: every terminal paired with its rail class
+            for t in toks:
+                out[(t, "RAIL:" + rc)] += 1
+            continue
+        toks = sorted(toks)
+        for i in range(len(toks)):
+            for j in range(i + 1, len(toks)):
+                out[(toks[i], toks[j])] += 1
+    return out
+
+
+def connection_f1(a: Circuit, b: Circuit, *, body: str = "auto") -> float:
+    """Multiset F1 of unordered terminal-role pairs per net (terminal = device kind + role, MOS d/s merged, R/C/L
+    ends alike); on rail nets every terminal is paired with its rail class (ground / supply) instead. Flattened;
+    MOS bodies follow the same body rule as `iso`."""
+    fa, fb = _flat(a), _flat(b)
+    drop = ignore_bodies(fa, fb, body)
+    return _f1(_connection_tokens(fa, drop), _connection_tokens(fb, drop))
+
+
+# ============================================================================ Netgen LVS
+_GENERIC_SETUP = "# n2s.verify generic setup (no PDK)\npermute default\nproperty default\nproperty parallel none\n"
+
+
+def find_netgen() -> str | None:
+    """Netgen executable: $N2S_NETGEN, `netgen-lvs` (Debian/Ubuntu name), /usr/lib/netgen/bin/netgen."""
+    env = os.environ.get("N2S_NETGEN")
+    if env:
+        return env if (os.path.isfile(env) and os.access(env, os.X_OK)) else None
+    w = shutil.which("netgen-lvs")
+    if w:
+        return w
+    p = "/usr/lib/netgen/bin/netgen"
+    return p if os.path.isfile(p) and os.access(p, os.X_OK) else None
+
+
+def _subckt_names(text: str) -> list[str]:
+    return re.findall(r"(?im)^\s*\.subckt\s+(\S+)", text)
+
+
+def _wrap_flat(text: str, cell: str) -> str:
+    """A flat deck as one `.subckt <cell>` (no pins) so Netgen can address it; definitions, .model/.param/.global
+    cards kept; analysis/control cards dropped."""
+    header, defs, top = [], [], []
+    depth, in_control, cur = 0, False, None
+    for ln in text.splitlines():
+        s = ln.strip()
+        low = s.lower()
+        if not s:
+            continue
+        if in_control:
+            in_control = not low.startswith(".endc")
+            continue
+        if low.startswith(".control"):
+            in_control = True
+            continue
+        if s.startswith("+"):
+            if cur is not None:
+                cur.append(ln)
+            continue
+        if low.startswith(".subckt"):
+            depth += 1
+            cur = defs
+        elif low.startswith(".ends"):
+            depth = max(0, depth - 1)
+            defs.append(ln)
+            cur = defs
+            continue
+        elif depth > 0:
+            cur = defs
+        elif s.startswith("*"):
+            cur = None
+            continue
+        elif s.startswith("."):
+            cur = header if re.match(r"(?i)\.(model|param|global)\b", s) else None
+            if cur is None:
+                continue
+        else:
+            cur = top
+        cur.append(ln)
+    return "\n".join(["* wrapped by n2s.verify", *header, *defs, f".subckt {cell}", *top, f".ends {cell}",
+                      ".end"]) + "\n"
+
+
+def _verdict(report: str) -> str:
+    if not report.strip():
+        return "ERROR"
+    if "Final result" in report:
+        final = report[report.rfind("Final result"):]
+    elif "Subcircuit summary:" in report:
+        final = report[report.rfind("Subcircuit summary:"):]
+    else:
+        final = report
+    if "failed pin matching" in final or "**Mismatch**" in report or "(no matching pin)" in report:
+        return "PIN_MISMATCH"
+    if re.search(r"do not match", final):
+        return "MISMATCH"
+    if re.search(r"Circuits match|Netlists match", final):
+        if re.search(r"(?i)property errors", final):
+            return "MATCH_PROPERTY_ERRORS"
+        return "MATCH"
+    return "ERROR"
+
+
+def _tail(text: str, n: int = 25) -> str:
+    return "\n".join(text.splitlines()[-n:])
+
+
+def netgen_lvs(spice_a_text: str, spice_b_text: str, cell_a: str, cell_b: str, *, setup: str | None = None,
+               timeout: int = 120) -> dict:
+    """Netgen LVS of two SPICE decks in batch mode (temp dir; DISPLAY unset).
+
+    A cell that is not a `.subckt` of its deck is taken as the deck's top level (wrapped as a pin-less subcircuit).
+    Returns {ran, match, verdict, topology_match, log_tail, report_tail, binary}: verdict is MATCH |
+    MATCH_PROPERTY_ERRORS | MISMATCH | PIN_MISMATCH (Netgen ran: ran=True, match = verdict == 'MATCH') or ERROR |
+    TIMEOUT | UNAVAILABLE (ran=False, match=None). `setup` is Tcl setup text (default: generic, MOS d/s and R/C/L
+    ends permutable, properties compared, parallel devices kept distinct)."""
+    binary = find_netgen()
+    res = {"ran": False, "match": None, "verdict": "UNAVAILABLE", "topology_match": None, "log_tail": "",
+           "report_tail": "", "binary": binary, "cell_a": cell_a, "cell_b": cell_b}
+    if binary is None:
+        res["log_tail"] = "netgen not found (tried $N2S_NETGEN, netgen-lvs, /usr/lib/netgen/bin/netgen)"
+        return res
+    with tempfile.TemporaryDirectory(prefix="n2s_netgen_") as td:
+        tdp = Path(td)
+        for fname, text, cname in (("a.spice", spice_a_text, cell_a), ("b.spice", spice_b_text, cell_b)):
+            if cname.lower() not in {n.lower() for n in _subckt_names(text)}:
+                text = _wrap_flat(text, cname)
+            (tdp / fname).write_text(text, encoding="utf-8")
+        (tdp / "setup.tcl").write_text(setup if setup is not None else _GENERIC_SETUP, encoding="utf-8")
+        env = {k: v for k, v in os.environ.items() if k != "DISPLAY"}
+        cmd = [binary, "-batch", "lvs", f"a.spice {cell_a}", f"b.spice {cell_b}", "setup.tcl", "report.txt"]
+        try:
+            p = subprocess.run(cmd, cwd=td, env=env, capture_output=True, text=True, timeout=timeout,
+                               stdin=subprocess.DEVNULL)
+        except subprocess.TimeoutExpired as e:
+            res.update(verdict="TIMEOUT", log_tail=_tail(str(e.stdout or "")))
+            return res
+        except OSError as e:
+            res.update(verdict="ERROR", log_tail=f"{type(e).__name__}: {e}")
+            return res
+        log = (p.stdout or "") + (p.stderr or "")
+        rp = tdp / "report.txt"
+        report = rp.read_text(encoding="utf-8", errors="replace") if rp.exists() else ""
+    verdict = _verdict(report)
+    ran = verdict in ("MATCH", "MATCH_PROPERTY_ERRORS", "MISMATCH", "PIN_MISMATCH")
+    res.update(ran=ran, verdict=verdict, match=(verdict == "MATCH") if ran else None,
+               topology_match=(verdict in ("MATCH", "MATCH_PROPERTY_ERRORS")) if ran else None,
+               log_tail=_tail(log), report_tail=_tail(report))
+    return res
+
+
+def _inst_name(d) -> str:
+    letter = ELEMENT_LETTER.get(d.kind, "X")
+    return d.name if d.name[:1].upper() == letter else letter + d.name
+
+
+def _kv(params: dict, skip=("value",)) -> str:
+    return " ".join(f"{k}={v}" for k, v in params.items() if k.lower() not in skip and v not in (None, ""))
+
+
+def _element(d) -> str:
+    pins = d.pins
+    name = _inst_name(d)
+    k = d.kind
+    p = dict(d.params or {})
+    if k in MOS:
+        nets = [pins.get("d", ""), pins.get("g", ""), pins.get("s", ""), pins.get("b") or pins.get("s", "")]
+        return f"{name} {' '.join(nets)} {d.model or k} {_kv(p)}".rstrip()
+    if k in ("npn", "pnp"):
+        return f"{name} {pins.get('c', '')} {pins.get('b', '')} {pins.get('e', '')} {d.model or k} {_kv(p)}".rstrip()
+    if k in ("res", "cap", "ind"):
+        return f"{name} {pins.get('p', '')} {pins.get('n', '')} {p.get('value', '1')} {_kv(p)}".rstrip()
+    if k == "diode":
+        return f"{name} {pins.get('a', '')} {pins.get('k', '')} {d.model or 'D'} {_kv(p)}".rstrip()
+    if k in ("vsrc", "isrc"):
+        return f"{name} {pins.get('p', '')} {pins.get('n', '')} {p.get('value', '0')}"
+    if k in ("vcvs", "vccs"):
+        nets = " ".join(pins.get(r, "") for r in PIN_ROLES[k])
+        return f"{name} {nets} {p.get('value', '1')}"
+    if k in ("cccs", "ccvs"):
+        return f"{name} {pins.get('p', '')} {pins.get('n', '')} {p.get('ctrl', 'V0')} {p.get('value', '1')}"
+    return f"{name} {' '.join(pins.values())} {d.model} {_kv(p, ())}".rstrip()
+
+
+def lvs_spice(c: Circuit, cell: str | None = None, ports: list | None = None) -> str:
+    """A Circuit as an LVS deck: every definition, then the top level as `.subckt <cell> <ports>`."""
+    cell = cell or c.name or "top"
+    lines = [f"* {cell} (n2s.verify LVS export)"]
+    for name, sub in c.subckts.items():
+        lines.append(f".subckt {name} {' '.join(sub.ports)}".rstrip())
+        lines += [_element(d) for d in sub.devices]
+        lines.append(f".ends {name}")
+    lines.append(f".subckt {cell} {' '.join(c.ports if ports is None else ports)}".rstrip())
+    lines += [_element(d) for d in c.devices]
+    lines += [f".ends {cell}", ".end"]
+    return "\n".join(lines) + "\n"
+
+
+def netgen_circuits(a: Circuit, b: Circuit, cell: str = "top", **kw) -> dict:
+    """Netgen LVS of two Circuits, both exported with `lvs_spice` under the same cell name and the ports of `a`."""
+    return netgen_lvs(lvs_spice(a, cell), lvs_spice(b, cell, ports=list(a.ports)), cell, cell, **kw)
+
+
+# ============================================================================ round-trip determinism gate
+def verify_pair(src: Circuit, drawn: Circuit, *, params: bool = True, body: str = "auto", strict_ds: bool = False,
+                budget: int = 2_000_000) -> dict:
+    """compare_named + iso + partial credit, as one JSON-ready record. ok = name-bound exact and iso not False."""
+    nb = compare_named(src, drawn, params=params)
+    ir = iso(src, drawn, body=body, strict_ds=strict_ds, budget=budget)
+    return {"ok": nb.ok and ir.exact is not False, "named": nb.to_dict(), "iso": ir.to_dict(),
+            "device_type_f1": device_type_f1(src, drawn), "connection_f1": connection_f1(src, drawn, body=body),
+            "summary": nb.summary() + f"; iso {ir.exact} ({ir.mode}{', bodies ignored' if ir.bodies_ignored else ''})"}
+
+
+def _sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    if path.is_dir():
+        for p in sorted(q for q in path.rglob("*") if q.is_file()):
+            h.update(str(p.relative_to(path)).encode())
+            h.update(p.read_bytes())
+    else:
+        h.update(path.read_bytes())
+    return h.hexdigest()
+
+
+@dataclass
+class StageResult:
+    ok: bool
+    identical: bool
+    passes: list = field(default_factory=list)   # [{artifact, sha256, named, iso, ok}]
+    same_artifact: bool | None = None
+    error: str = ""
+    summary: str = ""
+
+    def __bool__(self) -> bool:
+        return self.ok
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+def stage_twice(build, src: Circuit, *, params: bool = True, body: str = "auto", strict_ds: bool = False,
+                budget: int = 2_000_000, require_same_artifact: bool = False) -> StageResult:
+    """Round-trip determinism gate. `build()` (or `build(pass_no)`) stages the drawing to disk, re-reads it and returns
+    (artifact_path, drawn_circuit); it is called twice. Both passes must verify (compare_named exact, iso not False)
+    and give identical compare_named + iso results. With `require_same_artifact` the artifact bytes must match too."""
+    try:
+        takes_arg = len(inspect.signature(build).parameters) >= 1
+    except (TypeError, ValueError):
+        takes_arg = False
+    passes: list = []
+    keys: list = []
+    for k in (1, 2):
+        try:
+            path, drawn = build(k) if takes_arg else build()
+        except Exception as e:  # noqa: BLE001 - a failing build is a failed gate, reported
+            return StageResult(False, False, passes, error=f"pass {k}: build failed: {type(e).__name__}: {e}",
+                               summary=f"FAIL: build pass {k}")
+        p = Path(path)
+        if not p.exists():
+            return StageResult(False, False, passes, error=f"pass {k}: artifact {p} is not on disk",
+                               summary=f"FAIL: artifact missing on pass {k}")
+        rec = verify_pair(src, drawn, params=params, body=body, strict_ds=strict_ds, budget=budget)
+        passes.append({"artifact": str(p), "sha256": _sha256(p), "ok": rec["ok"], "named": rec["named"],
+                       "iso": rec["iso"]})
+        keys.append(json.dumps({"named": rec["named"], "iso": rec["iso"]}, sort_keys=True, default=str))
+    identical = keys[0] == keys[1]
+    same = passes[0]["sha256"] == passes[1]["sha256"]
+    ok = identical and passes[0]["ok"] and passes[1]["ok"] and (same or not require_same_artifact)
+    why = [] if ok else [w for w, bad in (("results differ between passes", not identical),
+                                          ("pass 1 fails verification", not passes[0]["ok"]),
+                                          ("pass 2 fails verification", not passes[1]["ok"]),
+                                          ("artifact bytes differ", require_same_artifact and not same)) if bad]
+    return StageResult(ok, identical, passes, same_artifact=same,
+                       summary=("OK: verified twice, identical" if ok else "FAIL: " + "; ".join(why)))
+
+
+__all__ = [
+    "Diff", "MissingDevice", "ExtraDevice", "KindMismatch", "ModelMismatch", "PinMismatch", "ParamMismatch",
+    "SplitNet", "MergedNet", "PortMissing", "PortNetMismatch", "ExtraPort", "PortOrder", "MissingSubckt",
+    "ExtraSubckt", "DIFF_KINDS", "NamedResult", "IsoResult", "StageResult",
+    "parse_number", "values_equal", "cell", "compare_named", "iso", "iso_graph", "ignore_bodies",
+    "device_type_f1", "connection_f1", "find_netgen", "netgen_lvs", "lvs_spice", "netgen_circuits",
+    "verify_pair", "stage_twice",
+]
