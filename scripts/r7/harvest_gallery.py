@@ -97,11 +97,25 @@ def fetch_one(key: str, row: dict) -> dict:
     return rec
 
 
+def fetch_extra(key: str, cid: str) -> dict:
+    rec = {"id": cid, "errors": []}
+    proj = OUT / key / "entries" / f"{cid}.json.gz"
+    if not (proj.exists() and _valid_gz_json(proj)):
+        try:
+            obj = get(f"{BASE}/api/gallery/{cid}?netlist=spice")
+            _write_atomic(proj, gzip.compress(json.dumps(obj).encode()))
+        except Exception as e:
+            rec["errors"].append(f"entry: {e}")
+    return rec
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--sources", default="", help="comma list of source keys (default: all with comparisons)")
     ap.add_argument("--concurrency", type=int, default=8)
     ap.add_argument("--max", type=int, default=0, help="per-source cap for a trial run (0 = all)")
+    ap.add_argument("--extra-entries", action="store_true",
+                    help="also fetch the source's redraws that have no comparison record (entry + netlist only)")
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     sources = get(f"{BASE}/api/gallery/sources")["sources"]
@@ -130,11 +144,30 @@ def main() -> int:
         verdicts: dict[str, int] = {}
         for r in rows:
             verdicts[r.get("verdict") or "?"] = verdicts.get(r.get("verdict") or "?", 0) + 1
+        extra = []
+        if a.extra_entries:
+            have = {r["id"] for r in rows}
+            ids, cursor = [], None
+            while True:
+                url = f"{BASE}/api/gallery?source={key}&limit=60&order=oldest" + (f"&cursor={cursor}" if cursor else "")
+                page = get(url)
+                ids += [e["id"] for e in page.get("entries", [])]
+                cursor = page.get("nextCursor")
+                if not cursor:
+                    break
+            todo = [i for i in ids if i not in have]
+            with cf.ThreadPoolExecutor(a.concurrency) as ex:
+                extra = list(ex.map(lambda i: fetch_extra(key, i), todo))
+            (d / "extra_entries.json").write_text(json.dumps({"ids": todo}, indent=0))
+            print(f"{key}: {len(todo)} extra entries without comparison, "
+                  f"{sum(1 for r in extra if r['errors'])} with errors", flush=True)
         manifest["sources"][key] = {
             "name": s.get("name"), "license": s.get("license"), "homepage": s.get("homepage"),
             "paper": s.get("paper"), "comparisons": len(rows), "verdicts": verdicts,
             "comparisons_sha256": hashlib.sha256((d / "comparisons.json").read_bytes()).hexdigest(),
             "failed": [{"id": r["id"], "errors": r["errors"]} for r in errs],
+            "extra_entries": len(extra),
+            "extra_failed": [{"id": r["id"], "errors": r["errors"]} for r in extra if r["errors"]],
         }
         print(f"{key}: {len(rows)} comparisons, {len(errs)} with errors, verdicts {verdicts}", flush=True)
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=1))

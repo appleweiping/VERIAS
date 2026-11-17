@@ -270,9 +270,13 @@ def _place_single(c: Circuit, st: Structures | None = None, plan: dict | None = 
                 m.AddAbsEquality(dv, x[d] - int(pc))
                 cost.append(W_PLAN * dv)
         for rel in plan.get("relations") or []:
+            # [a, op, b] (LLM plan, weight W_PLAN*2) or [a, op, b, w] (learned prior: w = integer weight)
             try:
-                a, op, b = rel
-            except (TypeError, ValueError):
+                a, op, b = rel[:3]
+                w_rel = int(rel[3]) if len(rel) > 3 else W_PLAN * 2
+            except (TypeError, ValueError, IndexError):
+                continue
+            if w_rel <= 0:
                 continue
             if a not in x or b not in x:
                 continue
@@ -291,7 +295,7 @@ def _place_single(c: Circuit, st: Structures | None = None, plan: dict | None = 
                 m.AddAbsEquality(s, x[a] - x[b])
             else:
                 continue
-            cost.append(W_PLAN * 2 * s)
+            cost.append(w_rel * s)
 
     # plan (LLM): functional blocks stay compact; block centroids follow the signal-flow order
     if plan and plan.get("blocks"):
