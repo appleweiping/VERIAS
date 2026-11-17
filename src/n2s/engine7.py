@@ -81,23 +81,20 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
 
 
 def _ensure_ports(dr: Drawing, declared: list) -> list:
-    """Declared ports without a port symbol (rails drawn with supply/ground markers, or nets whose port could not
-    be placed) get an inout port at the connection point of an existing marker/label/pin of the net, so the
-    xschem cell keeps its full interface. Returns the nets that were completed."""
+    """Declared ports without a port symbol (typically supplies drawn with supply/ground markers) are listed as
+    inout pins in a column at the top-left corner of the sheet, joined to their net by name - the usual xschem cell
+    convention - so the cell keeps its full interface without pins drawn over the supply symbols.
+    Returns the nets that were added."""
     from .drawing import DLabel
 
     have = {lab.net for lab in dr.labels if lab.kind == "port"}
-    added = []
-    for net in declared:
-        if net in have:
-            continue
-        anchor = next(((lab.x, lab.y) for lab in dr.labels if lab.net == net), None)
-        if anchor is None:
-            anchor = next(((p.x, p.y) for d in dr.devices.values() for p in d.pins.values() if p.net == net), None)
-        if anchor is None:
-            continue
-        dr.labels.append(DLabel(net, anchor[0], anchor[1], "port", net, "inout"))
-        added.append(net)
-    if added:
-        dr.meta["ports_overlaid"] = added
-    return added
+    missing = [n for n in declared if n and n not in have and n in dr.nets() | {lab.net for lab in dr.labels}]
+    if not missing:
+        return []
+    x0, y0, _x1, _y1 = dr.bounds()
+    g = dr.unit or 10.0
+    x = x0 - 8 * g
+    for k, net in enumerate(missing):
+        dr.labels.append(DLabel(net, x, y0 + k * 3 * g, "port", net, "inout"))
+    dr.meta["ports_by_name"] = missing
+    return missing

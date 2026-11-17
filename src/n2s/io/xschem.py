@@ -347,12 +347,20 @@ def _prim_lines(prims) -> list:
 
 
 def _device_texts(h: HouseSym) -> list:
-    second = "@model" if "@model" in h.fmt and "@value" not in h.fmt else "@value"
+    """Visible text: the designer's reference (@disp, e.g. M6 for card XM6) and, for parts whose value is part of
+    the drawing (R, C, L, sources), the value. Models and parameters stay attributes (netlisted, not printed),
+    as in textbook and designer drawings."""
+    second = None if ("@model" in h.fmt and "@value" not in h.fmt) else "@value"
     if h.engine.endswith("_h"):                       # horizontal two-terminal: text above the body
-        return [f"T {{@name}} {_n(h.w / 2)} -30 0 0 0.2 0.2 {{hcenter=true}}",
-                f"T {{{second}}} {_n(h.w / 2)} 22 0 0 0.2 0.2 {{hcenter=true}}"]
+        out = [f"T {{@disp}} {_n(h.w / 2)} -30 0 0 0.2 0.2 {{hcenter=true}}"]
+        if second:
+            out.append(f"T {{{second}}} {_n(h.w / 2)} 22 0 0 0.2 0.2 {{hcenter=true}}")
+        return out
     x = h.w + 4
-    return [f"T {{@name}} {_n(x)} 2 0 0 0.2 0.2 {{}}", f"T {{{second}}} {_n(x)} 16 0 0 0.2 0.2 {{}}"]
+    out = [f"T {{@disp}} {_n(x)} 2 0 0 0.2 0.2 {{}}"]
+    if second:
+        out.append(f"T {{{second}}} {_n(x)} 16 0 0 0.2 0.2 {{}}")
+    return out
 
 
 def house_symbol_text(file: str) -> str:
@@ -384,10 +392,10 @@ def house_symbol_text(file: str) -> str:
     if h.kind == "subckt" and h.prims:                 # generated block: name and model inside the body box
         (bx0, by0), _p1, (bx1, by1) = h.prims[0][1][:3]
         cx, cy = (bx0 + bx1) / 2.0, (by0 + by1) / 2.0
-        out.append(f"T {{@name}} {_n(cx)} {_n(cy - 14)} 0 0 0.2 0.2 {{hcenter=true}}")
+        out.append(f"T {{@disp}} {_n(cx)} {_n(cy - 14)} 0 0 0.2 0.2 {{hcenter=true}}")
         out.append(f"T {{@model}} {_n(cx)} {_n(cy + 1)} 0 0 0.2 0.2 {{hcenter=true}}")
     elif h.kind == "subckt":
-        out.append(f"T {{@name}} {_n(h.w / 2)} -18 0 0 0.2 0.2 {{hcenter=true}}")
+        out.append(f"T {{@disp}} {_n(h.w / 2)} -18 0 0 0.2 0.2 {{hcenter=true}}")
         out.append(f"T {{@model}} {_n(h.w / 2)} {_n(h.h + 4)} 0 0 0.2 0.2 {{hcenter=true}}")
     else:
         out += _device_texts(h)
@@ -637,10 +645,21 @@ def _bulk_net(dev: DDevice, dr: Drawing, circuit=None) -> str:
     return named[0] if named else (dev.pins["s"].net if "s" in dev.pins else "VDD")
 
 
+_PDK_PREFIX = re.compile(r"^[Xx](?=[MmQqJjDdRrCc][\w\[\]<>.]*$)")
+
+
+def display_name(dev: DDevice) -> str:
+    """The designer's reference for a device: a PDK device called as a sub-circuit keeps its card name in the
+    netlist (XM6) but is shown as the figure shows it (M6). Everything else is shown as named."""
+    if dev.kind != "subckt" and _PDK_PREFIX.match(dev.name or ""):
+        return dev.name[1:]
+    return dev.name
+
+
 def _device_record(dev: DDevice, pl: Placement, dr: Drawing, circuit=None) -> XRecord:
     h = house_symbol(pl.sym)
     kind = h.kind
-    props = {"name": dev.name}
+    props = {"name": dev.name, "disp": display_name(dev)}
     params = dict(dev.params or {})
     value = params.pop("value", None)
     model = dev.model or ""
