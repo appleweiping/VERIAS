@@ -157,3 +157,73 @@ The goal is a SPICE netlist → an editable, verified analog schematic in xschem
 - **Exactness.** A non-exact drawing is never delivered; it is reported as a failure, and failures stay in every denominator.
 - **No silent caps.** Any sampling or subset is logged with its reason.
 - **Compute.** Claude subscription only (no API credits). Deterministic arms run on the full test; LLM arms run on the full test if quota allows, otherwise on a pre-registered stratified subset.
+
+## 6. Items added by the complete reference coverage (2026-11-17)
+
+Source: `refine-logs/round7/REFERENCE_COVERAGE.md`. That file inventories every subsystem of both repositories:
+analog-canvas 79, virtuoso-bridge-lite 63, plus 13 found by the completeness audit. The 28 new items below are
+merged into the phases in priority order. "AC" = analog-canvas (ideas only); "VB" = virtuoso-bridge-lite (MIT code).
+
+### Phase P1 / P2: data, metrics, hygiene
+- **Licences and attribution (now).**
+  - THIRD_PARTY.md rows for virtuoso-bridge-lite (MIT, c07f3e4, copyright line, adapted files) and for analog-canvas (AGPL; ideas only).
+  - The Gallery usage policy and each dataset's licence.
+- **Topology similarity.**
+  - Re-implement AC's name- and layout-insensitive closeness (WL multiset Dice + bounded correspondence) from its published rule.
+  - Quarantine test items with similarity ≥ 0.9 to any dev item.
+  - Also used for exemplar retrieval and for device correspondence.
+- **Benchmark metadata.** AC's Gallery taxonomy (187 tags) as a second opinion on circuit-type labels; AC's review-issue kinds for QA.
+- **Netlist-only robustness tier** (no official drawing): large hierarchical SKY130-style decks, re-authored rather than copied.
+- **Parameter-text display prior.** Learn per class and dataset whether official drawings show W/L or values.
+- **AC example drawings as metric sanity anchors.** Read at evaluation time, never copied.
+
+### Phase P3: platform
+- **Parser conformance and a preservation contract.** Spectre/CDL dialects (VB netlist.md): `subckt` without a dot, `parameters`, buses.
+- **Verifier hardening.** A geometry-free electrical hash, asserted unchanged after every presentation-only operation and before the xschem re-netlist.
+- **Canonical symbol registry.** One JSON per symbol: pins with name, role, offset and outward direction; variants.
+  - Generates the xschem `.sym`, the IR pin offsets and the VB process-map entry together.
+- **MOS bulk policy.**
+  - Hide B on the default rail; show it when routed, tied to S or on another net.
+  - Explicit in the IR and verified.
+- **IR additions.** Multiple occurrences per logical port; display-only power-rail tails (VB); explicit no-connects.
+- **Regression census.** The reader, writer, verify and metrics run over all harvested drawings, base vs head; any new failure or changed netlist fails the gate.
+  - This is the "do not break other types" check.
+- **`n2s doctor`** (read-only environment check, after VB).
+- **MCP ergonomics (AC).**
+  - Compact receipts (every error, one example per warning code).
+  - A name resolver with case suggestions and ground aliases.
+  - `review_delivery`.
+  - Tool descriptions ≤ 900 characters.
+
+### Phase P4: method
+- **Functional symbols** for sub-circuit calls: inverter, NAND/NOR, transmission gate, op-amp, comparator, fully differential amp, clocked switch.
+  - Bound by the usual port names.
+- **Evidence-ordered structure brief (AC circuit-reading + VB netlist skill).**
+  - Facts, hypotheses and drawing choices are kept apart.
+  - Every recognised structure carries its evidence and confidence.
+- **Hierarchy drawing rules** plus a checker for generated cell symbols (pin sides and order from the child drawing).
+- **Look-fix loop records.** Plan-adherence readback after each operation (VB `verify_readback` codes) feeds the decision ledger.
+- **RouteGraph-style `wire_net(graph)` tool (AC).** Claude states one net's wiring (endpoints, taps, bends, label anchors); the tool validates it and draws it.
+- **`transform_group` editor op.** Rigid rotation or mirror of a selection with its wires.
+- **Label placement defaults.** AC label geometry and VB's MOS-aware stub directions, recalibrated on dev.
+
+### Phase P5: baselines
+- External candidates found in the references: net-painting-converter (SPICE→schematic; check its licence and get permission) and Cadence `spiceIn` + `conn2Sch` (VB; needs a Virtuoso lab).
+
+### Virtuoso (the goal's pending item; we have no Virtuoso)
+- **Offline handoff.**
+  - A writer from the IR to VB's `virtuoso-bridge-exact-schematic-v1` manifest.
+  - A process-map template generated from our canonical symbols.
+  - An adapted, MIT-attributed offline preflight (axis solve, geometry audit, pin-offset audit).
+- **Lab kit.** Runbook `docs/VIRTUOSO_HANDOFF.md` and `lab_import.py`:
+  - VB `import_manifest` with verify, validate_masters and no overwrite;
+  - capture;
+  - netlist export, then our verify.
+
+  This runs the moment a Virtuoso environment is available.
+- **Lab harvest** of designer-drawn Virtuoso schematics as private ground truth (needs lab time).
+
+### Phase P6 / P7: deliverables
+- **Per-case HTML pages, hash-stamped.** Netlist, our drawing before and after, official drawing, Virtuoso capture when it exists.
+- **PPT.** SVG panels, with the `.sch` and netlist text attached to each slide.
+- **Claims hygiene (AC CODING_STANDARDS).** "Exact" means netlist equivalence (name-bound + LVS), never "electrically verified" without a simulation.
