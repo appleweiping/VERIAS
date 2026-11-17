@@ -9,6 +9,8 @@ positions on the grid and the mapping to draw.io unambiguous.
 """
 from __future__ import annotations
 
+import re
+
 import base64
 import urllib.parse
 import zlib
@@ -77,6 +79,26 @@ def _mos(kind: str, bulk: bool) -> Symbol:
         prims.append(L((22, 30), (40, 30)))
     name = f"{kind}{4 if bulk else 3}"
     return Symbol(name, 40, 60, pins, prims, label_xy=(-4, 6), label_align="right")
+
+
+def _jfet(kind: str) -> Symbol:
+    """JFET in the MOS footprint (40x60): gate lead with arrow onto the channel; d top, s bottom."""
+    prims = [L((0, 30), (22, 30)), L((22, 14), (22, 46)),
+             L((22, 18), (40, 18), (40, 0)), L((22, 42), (40, 42), (40, 60))]
+    if kind == "njfet":
+        prims.append(F((22, 30), (15, 26), (15, 34)))      # arrow into the channel
+    else:
+        prims.append(F((8, 30), (15, 26), (15, 34)))       # arrow out of the channel
+    return Symbol(kind, 40, 60, {"g": (0, 30), "d": (40, 0), "s": (40, 60)}, prims, label_xy=(-4, 6),
+                  label_align="right")
+
+
+def _switch() -> Symbol:
+    """Voltage-controlled switch, horizontal: p left, n right, control cp on top, cn below (usually ground)."""
+    prims = [L((0, 20), (18, 20)), L((18, 20), (40, 10)), L((42, 20), (60, 20)),
+             L((30, 0), (30, 12)), L((30, 28), (30, 40))]
+    return Symbol("switch", 60, 40, {"p": (0, 20), "n": (60, 20), "cp": (30, 0), "cn": (30, 40)}, prims,
+                  label_xy=(30, -4), label_align="center")
 
 
 def _bjt(kind: str) -> Symbol:
@@ -163,6 +185,9 @@ def _build_library():
             lib[s.name] = s
     for k in ("npn", "pnp"):
         lib[k] = _bjt(k)
+    for k in ("njfet", "pjfet"):
+        lib[k] = _jfet(k)
+    lib["switch"] = _switch()
     for k in ("res", "cap", "ind", "diode"):
         for v in (True, False):
             s = _two_terminal(k, v)
@@ -178,24 +203,79 @@ def _build_library():
 LIB = _build_library()
 
 
+_SUPPLY_PIN = re.compile(r"^(a|d)?(vdd|vcc|vpwr|vpos|vp|vplus|v\+|pwr|vdd\w*)$", re.I)
+_GROUND_PIN = re.compile(r"^(a|d)?(vss|gnd|vee|vneg|vgnd|vn|vminus|v-|ground|0|vss\w*|gnd\w*)$", re.I)
+_OUTPUT_PIN = re.compile(r"^(v?o(ut)?[pn+-]?\d*|q|qb|qn|y|z|out\w*|vout\w*|o)$", re.I)
+
+
+def block_pin_side(name: str) -> str:
+    """Side of a block pin from its name (analog-canvas cellPinSide / virtuoso-bridge pin-role convention):
+    supplies on top, grounds at the bottom, outputs on the right, everything else (inputs, bias, control) left."""
+    n = name.strip()
+    if _SUPPLY_PIN.match(n):
+        return "T"
+    if _GROUND_PIN.match(n):
+        return "B"
+    if _OUTPUT_PIN.match(n):
+        return "R"
+    return "L"
+
+
 def subckt_symbol(name: str, n_pins: int, pin_names=None) -> Symbol:
-    """Generic box for unexpanded subcircuit instances: pins split left/right."""
-    left = (n_pins + 1) // 2
-    right = n_pins - left
-    rows = max(left, right, 2)
+    """Generic box for sub-circuit / block instances.
+
+    Without names (or with p0.. names) the pins split left/right as before. With interface names, each pin goes to
+    the side its role implies (block_pin_side), pins on a 20-unit pitch, so op-amp/inverter/bias blocks read with
+    inputs left, outputs right, supply on top and ground at the bottom."""
+    names = list(pin_names) if pin_names else [f"p{i}" for i in range(n_pins)]
+    if all(re.fullmatch(r"p\d+", x) for x in names):
+        left = (n_pins + 1) // 2
+        right = n_pins - left
+        rows = max(left, right, 2)
+        h = (rows + 1) * 20
+        w = 60
+        pins, prims = {}, [L((10, 0), (50, 0), (50, h), (10, h), (10, 0))]
+        for i in range(left):
+            y = 20 * (i + 1)
+            pins[names[i]] = (0, y)
+            prims.append(L((0, y), (10, y)))
+        for j in range(right):
+            y = 20 * (j + 1)
+            pins[names[left + j]] = (w, y)
+            prims.append(L((50, y), (60, y)))
+        # the block name is carried by the cell label (stencil text would mirror under flipH)
+        return Symbol(f"sub_{name}_{n_pins}", w, h, pins, prims, label_xy=(30, -4), label_align="center")
+    sides = {"L": [], "R": [], "T": [], "B": []}
+    for x in names:
+        sides[block_pin_side(x)].append(x)
+    if not sides["L"] and len(sides["R"]) > 1:   # all outputs: keep one on the left for readability
+        sides["L"].append(sides["R"].pop(0))
+    rows = max(len(sides["L"]), len(sides["R"]), 1)
+    cols = max(len(sides["T"]), len(sides["B"]), 1)
     h = (rows + 1) * 20
-    w = 60
-    pins, prims = {}, [L((10, 0), (50, 0), (50, h), (10, h), (10, 0))]
-    for i in range(left):
-        y = 20 * (i + 1)
-        pins[f"p{i}"] = (0, y)
+    bw = max(40, (cols + 1) * 20)
+    w = bw + 20                                  # 10-unit pin stubs left and right
+    th = 10 if sides["T"] else 0
+    pins, prims = {}, [L((10, th), (10 + bw, th), (10 + bw, th + h), (10, th + h), (10, th))]
+    for i, x in enumerate(sides["L"]):
+        y = th + 20 * (i + 1)
+        pins[x] = (0, y)
         prims.append(L((0, y), (10, y)))
-    for j in range(right):
-        y = 20 * (j + 1)
-        pins[f"p{left + j}"] = (w, y)
-        prims.append(L((50, y), (60, y)))
-    # the block name is carried by the cell label (stencil text would mirror under flipH)
-    return Symbol(f"sub_{name}_{n_pins}", w, h, pins, prims, label_xy=(30, -4), label_align="center")
+    for i, x in enumerate(sides["R"]):
+        y = th + 20 * (i + 1)
+        pins[x] = (w, y)
+        prims.append(L((w - 10, y), (w, y)))
+    for i, x in enumerate(sides["T"]):
+        xx = 10 + 20 * (i + 1)
+        pins[x] = (xx, 0)
+        prims.append(L((xx, 0), (xx, th)))
+    tot_h = th + h + (10 if sides["B"] else 0)
+    for i, x in enumerate(sides["B"]):
+        xx = 10 + 20 * (i + 1)
+        pins[x] = (xx, tot_h)
+        prims.append(L((xx, th + h), (xx, tot_h)))
+    sig = "_".join(f"{k}{len(v)}" for k, v in sides.items())
+    return Symbol(f"blk_{name}_{sig}", w, tot_h, pins, prims, label_xy=(w // 2, -4), label_align="center")
 
 
 # --- draw.io stencil emission ----------------------------------------------------

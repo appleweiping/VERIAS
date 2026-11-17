@@ -47,6 +47,10 @@ def _upper_lower(d: Device):
         return d.pins["e"], d.pins["c"]
     if k == "diode":
         return d.pins["a"], d.pins["k"]
+    if k == "njfet":
+        return d.pins["d"], d.pins["s"]
+    if k == "pjfet":
+        return d.pins["s"], d.pins["d"]
     if k in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
         return d.pins["p"], d.pins["n"]
     return None

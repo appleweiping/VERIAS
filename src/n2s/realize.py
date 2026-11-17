@@ -37,13 +37,17 @@ def choose_symbol(dev, info, rails):
         return sym, pm
     if k in ("npn", "pnp"):
         return LIB[k], {"c": "c", "b": "b", "e": "e"}
+    if k in ("njfet", "pjfet"):
+        return LIB[k], {"d": "d", "g": "g", "s": "s"}
+    if k == "switch" and set(dev.pins) == {"p", "n", "cp", "cn"}:
+        return LIB["switch"], {r: r for r in ("p", "n", "cp", "cn")}
     if k in ("res", "cap", "ind", "diode"):
         sym = LIB[f"{k}_{'v' if info.vertical else 'h'}"]
         roles = ("a", "k") if k == "diode" else ("p", "n")
         return sym, {roles[0]: roles[0], roles[1]: roles[1]}
     if k in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
         return LIB[k], {r: r for r in LIB[k].pins}
-    sym = subckt_symbol(dev.model or "X", len(dev.pins))
+    sym = subckt_symbol(dev.model or "X", len(dev.pins), list(dev.pins))
     return sym, {r: r for r in dev.pins}
 
 
