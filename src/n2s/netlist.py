@@ -21,6 +21,7 @@ PIN_ROLES = {
     "pnp": ("c", "b", "e"),
     "njfet": ("d", "g", "s"),
     "pjfet": ("d", "g", "s"),
+    "switch": ("p", "n", "cp", "cn"),
     "res": ("p", "n"),
     "cap": ("p", "n"),
     "ind": ("p", "n"),
@@ -323,6 +324,14 @@ def _parse_device_line(line: str, models: dict):
             if len(rest) > 3:
                 params.setdefault("value", rest[3])
             return _make_device(inst, "cccs" if letter == "F" else "ccvs", rest[:2], "", params)
+        if letter == "S" and len(rest) >= 5:   # voltage-controlled switch: S p n cp cn model
+            return _make_device(inst, "switch", rest[:4], rest[4], params)
+        if letter == "W" and len(rest) >= 4:   # current-controlled switch: W p n vctrl model
+            params.setdefault("ctrl", rest[2])
+            d = _make_device(inst, "switch", rest[:2] + ["", ""], rest[3], params)
+            if d is not None:
+                d.pins = {"p": rest[0], "n": rest[1]}
+            return d
         if letter == "J":
             model = rest[3] if len(rest) > 3 else "NJF"
             kind = models.get(model.lower()) or ("pjfet" if re.search(r"pjf|pjfet|^p", model.lower()) else "njfet")
