@@ -9,16 +9,19 @@ Hierarchy: both sides are compared flattened (`netlist.flatten_circuit`) and, wh
 definitions, each definition is also compared on its own, by name (diffs carry `scope` = the definition name; '' is
 the flattened top). To check a drawn cell against a deck that only defines it as a `.subckt`, pass `cell(deck, name)`.
 
-    compare_named(src, drawn, *, params=True) -> NamedResult
+    compare_named(src, drawn, *, params=True, labels=None) -> NamedResult
         Name-bound equality. Every source device appears in the drawing under its own name (case-insensitive; a
         missing SPICE element letter is tolerated: '1' ~ 'M1') with the same kind and model; ONE injective net map
         source -> drawn is shared by all devices (MOS d/s and R/C/L ends may swap per device: the orientations are
         searched with propagation and small backtracking); parameters are equal (numbers by value with SPICE
         suffixes incl. meg, case-insensitive; expressions textually, modulo case and blanks; m/mult/nf default 1);
         declared ports are present by name and bound to the mapped nets; no extra device; no drawn net joins two
-        source nets; ground/supply nets keep their names (internal nets may be renamed freely). Every difference
-        is a typed record (`Diff` subclasses) with blame (device / device.pin). Ground spellings 0 / gnd / gnd!
-        are one node on both sides (SPICE semantics); nothing else is collapsed.
+        source nets (an open pin is its own net on both sides); ground/supply nets keep their names; internal nets
+        may be renamed to FRESH names, but a visible drawn name (label / port; `labels`) that names a different
+        source net is a mislabel; drawn ports on a flat source sit on the source net of their name. Every
+        difference is a typed record (`Diff` subclasses) with blame (device / device.pin). Ground spellings
+        0 / gnd / gnd! are one node on both sides (SPICE semantics); nothing else is collapsed. Subcircuit
+        instance pins are bound to the definition's ports by role name, not by dict order.
 
     iso(src, drawn, *, body='auto', strict_ds=False, budget=2_000_000) -> IsoResult
         Anonymous device-net graph isomorphism (names ignored): device kinds as node colours (subcircuit instances
@@ -34,7 +37,9 @@ the flattened top). To check a drawn cell against a deck that only defines it as
 
     device_type_f1(a, b), connection_f1(a, b)   partial credit (multiset F1)
     netgen_lvs(spice_a, spice_b, cell_a, cell_b) -> {ran, match, verdict, log_tail, ...}   Netgen LVS, batch mode
+        (generic setup: MOS d/s and R/C/L ends permutable, no parallel/series merging, properties compared)
     lvs_spice(c, cell) / netgen_circuits(a, b)     a Circuit as an LVS deck / Netgen on two Circuits
+    verify_pair(src, drawn) -> dict                compare_named + iso + partial credit, JSON-ready
     stage_twice(build, src) -> StageResult         build/check twice from disk; identical results required
 """
 from __future__ import annotations
@@ -75,6 +80,15 @@ ELEMENT_LETTER = {"nmos": "M", "pmos": "M", "npn": "Q", "pnp": "Q", "res": "R", 
 PARAM_DEFAULTS = {"m": "1", "mult": "1", "nf": "1"}    # a missing key equals its default
 IGNORED_PARAMS = frozenset({"inst"})                     # provenance keys, not electrical (round-2 extract adds 'inst')
 ORIENT_BUDGET = 200_000                                  # branch points of the d/s / R-C-L orientation search
+# Editor-generated names of unlabelled nets (xschem / Virtuoso 'net12', round-2 extract '_u3', LTspice 'N001',
+# Eagle 'N$4', KiCad 'Net-(R1-Pad2)', round-6 'n2s_auto_*', our '(unconnected M1.g)'). Such a name is not visible
+# in the drawing, so it may coincide with the name of a different source net without being a mislabel.
+AUTO_NET_RE = re.compile(r"(?i)^(?:#?net\d+|_u\d+|n\d{3}|n\$\d+|net-\(.*\)|n2s_auto_.*|\(unconnected .*\))$")
+
+
+def is_auto_net(name: str) -> bool:
+    """Is `name` an editor-generated net name (checked on its last hierarchical segment, 'X1.net3' -> 'net3')?"""
+    return bool(AUTO_NET_RE.match(name)) or bool(AUTO_NET_RE.match(name.rsplit(".", 1)[-1]))
 
 
 # ============================================================================ numbers (adapted from VB, MIT)
@@ -402,9 +416,28 @@ class RailMismatch(Diff):
         return f"rail name changed: source net {self.src_net} is drawn as {self.drawn_net}"
 
 
+@dataclass
+class NetNameMismatch(Diff):
+    """A visible drawn net name belongs to a different source net: drawn net `drawn_net` is spelled like source net
+    `owner` but holds none of `owner`'s terminals; it carries source net `src_net` (the largest source net on it).
+    Typical cause: swapped or misplaced net labels / port labels. `terms`: the drawn net's terminals."""
+    src_net: str
+    drawn_net: str
+    owner: str
+    terms: list = field(default_factory=list)
+    kind = "net_name_mismatch"
+
+    def terminals(self):
+        return [tuple(t) for t in self.terms]
+
+    def message(self):
+        return (f"drawn net {self.drawn_net} is named like source net {self.owner} but carries source net "
+                f"{self.src_net}")
+
+
 DIFF_KINDS = {c.kind: c for c in (MissingDevice, ExtraDevice, KindMismatch, ModelMismatch, PinMismatch,
-                                  ParamMismatch, SplitNet, MergedNet, RailMismatch, PortMissing, PortNetMismatch,
-                                  ExtraPort, PortOrder, MissingSubckt, ExtraSubckt)}
+                                  ParamMismatch, SplitNet, MergedNet, RailMismatch, NetNameMismatch, PortMissing,
+                                  PortNetMismatch, ExtraPort, PortOrder, MissingSubckt, ExtraSubckt)}
 
 
 @dataclass
@@ -456,8 +489,60 @@ def _is_rail_name(n: str) -> bool:
     return n.lower() in GROUND_ALIASES or is_ground_by_name(n) or is_supply_by_name(n)
 
 
+def _port_roles(ports) -> list[str]:
+    """Pin roles of an instance of a definition with these ports (as round-2 parse_netlist names them: lower case,
+    repeated names get '_2', '_3', ...)."""
+    names, seen = [], {}
+    for p in ports:
+        k = str(p).lower()
+        seen[k] = seen.get(k, 0) + 1
+        names.append(k if seen[k] == 1 else f"{k}_{seen[k]}")
+    return names
+
+
+def _positional(pins: dict, n: int) -> bool:
+    return len(pins) == n and all(re.fullmatch(r"p\d+", str(k)) for k in pins)
+
+
+def _aligned(c: Circuit) -> tuple[Circuit, list]:
+    """`c` with every subcircuit instance's pins listed in its definition's port order (role-named pins matched to
+    the port names case-insensitively; the model spelled like the definition). `flatten_circuit` and the SPICE export
+    bind instance pins to ports by position, so an instance whose pins come in another order (a role-keyed dict from
+    a drawing) would otherwise be wired to the wrong ports. Returns (circuit, issues): issues = [(scope, instance,
+    definition roles, instance roles)] for instances whose pins fit neither the port names nor (positional 'p0..')
+    the port count. `c` itself is not modified."""
+    if not c.subckts:
+        return c, []
+    defs = {k.lower(): (k, v) for k, v in c.subckts.items()}
+    issues: list = []
+
+    def fix(devs, scope):
+        out = []
+        for d in devs:
+            hit = defs.get((d.model or "").lower()) if d.kind == "subckt" else None
+            if hit is not None:
+                key, sub = hit
+                roles = _port_roles(sub.ports)
+                low = {str(k).lower(): v for k, v in d.pins.items()}
+                if len(low) == len(d.pins) and set(low) == set(roles):
+                    if list(low) != roles or d.model != key:
+                        d = type(d)(d.name, d.kind, {r: low[r] for r in roles}, key, dict(d.params or {}))
+                elif _positional(d.pins, len(roles)):
+                    if d.model != key:
+                        d = type(d)(d.name, d.kind, dict(d.pins), key, dict(d.params or {}))
+                else:
+                    issues.append((scope, d.name, tuple(roles), tuple(d.pins)))
+            out.append(d)
+        return out
+
+    subs = {k: Circuit(v.name, fix(v.devices, k), list(v.ports), dict(v.subckts or {})) for k, v in c.subckts.items()}
+    return Circuit(c.name, fix(c.devices, ""), list(c.ports), subs), issues
+
+
 def _flat(c: Circuit) -> Circuit:
-    return flatten_circuit(c) if c.subckts else c
+    if not c.subckts:
+        return c
+    return flatten_circuit(_aligned(c)[0])
 
 
 def _lookup(d: dict, name: str):
@@ -685,7 +770,8 @@ def _ordered(groups: dict, own: str = "") -> dict:
                                             key=lambda kv: (kv[0].lower() != low, -len(kv[1]), kv[0]))}
 
 
-def _compare_scope(src: Circuit, drawn: Circuit, scope: str, params: bool, is_def: bool, rails: bool = True):
+def _compare_scope(src: Circuit, drawn: Circuit, scope: str, params: bool, is_def: bool, rails: bool = True,
+                   visible=None):
     diffs: list = []
     counts = Counter()
     notes: list = []
@@ -693,8 +779,15 @@ def _compare_scope(src: Circuit, drawn: Circuit, scope: str, params: bool, is_de
     fixed: list = []           # (s, x, device, drawn pin)
     perm: list = []            # (device, ra, rb, sa, sb, xa, xb)
 
+    # An open pin is its own one-terminal net on either side: a drawn connection on a pin the source leaves open
+    # then shows up as a merge into the drawn net (and a source connection drawn open as a split). Both synthetic
+    # names use the drawn instance name, so a pin open on both sides maps onto itself.
     def xnet(x, r):
         n = x.pins.get(r) or ""
+        return _gcanon(n) if n else f"(unconnected {x.name}.{r})"
+
+    def snet(d, x, r):
+        n = d.pins.get(r) or ""
         return _gcanon(n) if n else f"(unconnected {x.name}.{r})"
 
     for i, d in enumerate(src.devices):
@@ -710,14 +803,14 @@ def _compare_scope(src: Circuit, drawn: Circuit, scope: str, params: bool, is_de
             diffs.append(ModelMismatch(x.name, d.model or "", x.model or "", scope=scope))
         if kind_ok and set(d.pins) != set(x.pins):
             diffs.append(PinMismatch(x.name, tuple(d.pins), tuple(x.pins), scope=scope))
-        common = [r for r in d.pins if r in x.pins and d.pins[r]]
+        common = [r for r in d.pins if r in x.pins and (d.pins[r] or x.pins[r])]   # open on both sides: skipped
         pr = PERMUTE.get(d.kind) if kind_ok else None
-        if pr and pr[0] in common and pr[1] in common:
+        if pr and all(q in d.pins and q in x.pins for q in pr) and any(q in common for q in pr):
             ra, rb = pr
-            perm.append((x.name, ra, rb, _gcanon(d.pins[ra]), _gcanon(d.pins[rb]), xnet(x, ra), xnet(x, rb)))
+            perm.append((x.name, ra, rb, snet(d, x, ra), snet(d, x, rb), xnet(x, ra), xnet(x, rb)))
             common = [r for r in common if r not in pr]
         for r in common:
-            fixed.append((_gcanon(d.pins[r]), xnet(x, r), x.name, r))
+            fixed.append((snet(d, x, r), xnet(x, r), x.name, r))
         if params:
             ps, px = _params_of(d), _params_of(x)
             for k in sorted(set(ps) | set(px)):
@@ -790,14 +883,27 @@ def _compare_scope(src: Circuit, drawn: Circuit, scope: str, params: bool, is_de
             grp = _ordered(by_drawn[x], x)
             diffs.append(MergedNet(x, sorted(grp), grp, scope=scope))
     net_map = {s: next(iter(_ordered(xs, s))) for s, xs in sorted(by_src.items())}
-    counts["nets"] = len(by_src)
+    counts["nets"] = sum(1 for s in by_src if not s.startswith("(unconnected "))
     if rails:                  # global rails keep their names (reported only where no split/merge already blames)
         for s, x in net_map.items():
             if len(by_src[s]) == 1 and len(by_drawn[x]) == 1 and s.lower() != x.lower() and \
                     (_is_rail_name(s) or _is_rail_name(x)):
                 diffs.append(RailMismatch(s, x, sorted(by_src[s][x]), scope=scope))
+    src_names: dict = {}       # lower-case source net name -> its spelling (all device nets, then declared ports)
+    for s in sorted({_gcanon(n) for d in src.devices for n in d.pins.values() if n}):
+        src_names.setdefault(s.lower(), s)
+    for p in src.ports:
+        src_names.setdefault(_gcanon(p).lower(), _gcanon(p))
+    dport_low = {_gcanon(p).lower() for p in drawn.ports}
 
-    # ---- ports (only what the source declares)
+    def shown(x: str) -> bool:     # is this drawn net name visible in the drawing (label, port, rail marker)?
+        if x.lower() in dport_low:
+            return True
+        if visible is None:
+            return not is_auto_net(x)
+        return x.lower() in visible
+
+    # ---- ports (what the source declares)
     if src.ports:
         dports = {_gcanon(p).lower(): p for p in drawn.ports}
         sports = {_gcanon(p).lower() for p in src.ports}
@@ -817,13 +923,65 @@ def _compare_scope(src: Circuit, drawn: Circuit, scope: str, params: bool, is_de
         do = [_gcanon(p).lower() for p in drawn.ports]
         if is_def and set(so) == set(do) and so != do:
             diffs.append(PortOrder(list(src.ports), list(drawn.ports), scope=scope))
+
+    # ---- visible net names: renaming a net to a fresh name is free, but a label / port that carries the name of a
+    # DIFFERENT source net is a mislabel (swapped input labels, 'out' on the mirror node). Rails and declared ports
+    # that already have their own diff are not reported twice.
+    covered = {d.drawn_net.lower() for d in diffs if isinstance(d, RailMismatch)} | \
+        {str(d.actual).lower() for d in diffs if isinstance(d, PortNetMismatch)}
+    for x in sorted(by_drawn):
+        owner = src_names.get(x.lower())
+        if owner is None or x.lower() in covered or not shown(x):
+            continue
+        if any(s.lower() == x.lower() for s in by_drawn[x]):
+            continue           # holds (part of) its namesake: a split / merge diff blames the rest
+        grp = _ordered(by_drawn[x])
+        diffs.append(NetNameMismatch(next(iter(grp)), x, owner, sorted(t for ts in grp.values() for t in ts),
+                                     scope=scope))
+        covered.add(x.lower())
+    # a drawn port on a flat source (no declared ports) must sit on the source net of its name, if there is one;
+    # ports on device nets were checked just above, this catches ports on nets without device terminals
+    if not src.ports and drawn.ports:
+        lower_map = {s.lower(): x for s, x in net_map.items()}
+        for p in drawn.ports:
+            k = _gcanon(p).lower()
+            s = src_names.get(k)
+            want = lower_map.get(s.lower()) if s is not None else None
+            if want is not None and want.lower() != k and k not in covered:
+                diffs.append(PortNetMismatch(p, want, p, scope=scope))
+                covered.add(k)
     return diffs, net_map, sorted(swapped), counts, notes
 
 
-def compare_named(src: Circuit, drawn: Circuit, *, params: bool = True, rails: bool = True) -> NamedResult:
+def _visible_names(labels) -> set | None:
+    """`labels` -> lower-case canonical drawn net names that are visible, or None (use the AUTO_NET_RE rule).
+    Accepts an iterable of net names or anything with a `.labels` list of objects with `.net` (a drawing.Drawing)."""
+    if labels is None:
+        return None
+    items = getattr(labels, "labels", labels)
+    if isinstance(items, str):
+        items = [items]
+    out = set()
+    for it in items:
+        n = getattr(it, "net", it)
+        if n:
+            out.add(_gcanon(str(n)).lower())
+    return out
+
+
+def compare_named(src: Circuit, drawn: Circuit, *, params: bool = True, rails: bool = True,
+                  labels=None) -> NamedResult:
     """Name-bound comparison of a drawn circuit against its source (see the module docstring). With `rails`
-    (default) a net named as a ground/supply on either side must keep its name (`rail_mismatch` otherwise)."""
-    diffs, net_map, swapped, counts, notes = _compare_scope(_flat(src), _flat(drawn), "", params, False, rails)
+    (default) a net named as a ground/supply on either side must keep its name (`rail_mismatch` otherwise).
+
+    Net names: an internal net may be renamed to a fresh name, but a VISIBLE drawn name that is the name of a
+    different source net is a `net_name_mismatch` (swapped or misplaced labels). `labels` says which drawn names are
+    visible: the drawn net names carrying a net label / port / rail marker (an iterable of names, or a
+    `drawing.Drawing`, whose `labels` are used). Default None: every drawn name is visible except editor-generated
+    ones (`AUTO_NET_RE`: xschem 'net12', extract '_u3', LTspice 'N001', ...). Drawn ports are always visible."""
+    visible = _visible_names(labels)
+    diffs, net_map, swapped, counts, notes = _compare_scope(_flat(src), _flat(drawn), "", params, False, rails,
+                                                            visible)
     scopes = [""]
     sub_maps: dict = {}
     pairs, extra = _common_defs(src, drawn)
@@ -832,14 +990,20 @@ def compare_named(src: Circuit, drawn: Circuit, *, params: bool = True, rails: b
             diffs.append(MissingSubckt(name, scope=name))
             continue
         scopes.append(name)
-        d2, m2, _sw, c2, n2 = _compare_scope(sdef, ddef, name, params, True, rails)
+        d2, m2, _sw, c2, n2 = _compare_scope(sdef, ddef, name, params, True, rails, visible)
         diffs += d2
         sub_maps[name] = m2
         notes += n2
         counts["def_devices"] += c2.get("devices", 0)
     for name in extra:
         diffs.append(ExtraSubckt(name, scope=name))
-    renamed = sorted((s, x) for s, x in net_map.items() if s != x)
+    # subcircuit instances whose pins do not fit their definition (flattening binds pins by position, so such an
+    # instance is reported here, at the instance, unless a by-name definition comparison already reported it)
+    seen_pm = {(d.scope.lower(), d.device.lower()) for d in diffs if isinstance(d, PinMismatch)}
+    for sc, dev, roles, got in _aligned(drawn)[1]:
+        if (sc.lower(), dev.lower()) not in seen_pm:
+            diffs.append(PinMismatch(dev, roles, got, scope=sc))
+    renamed = sorted((s, x) for s, x in net_map.items() if s != x and not s.startswith("(unconnected "))
     return NamedResult(ok=not diffs, diffs=diffs, net_map=net_map, swapped=swapped, renamed=renamed,
                        counts=dict(counts), scopes=scopes, sub_maps=sub_maps, notes=notes)
 
@@ -1199,7 +1363,82 @@ def connection_f1(a: Circuit, b: Circuit, *, body: str = "auto") -> float:
 
 
 # ============================================================================ Netgen LVS
-_GENERIC_SETUP = "# n2s.verify generic setup (no PDK)\npermute default\nproperty default\nproperty parallel none\n"
+# Generic setup (no PDK). `permute default` covers MOS d/s and resistor ends only, so capacitor ends are added
+# (inductor ends already permute). `property parallel none` keeps parallel devices distinct. Netgen 1.5 still merges
+# SERIES resistors / capacitors / inductors with the global `property series none`, which hides a missing or extra
+# series device and its value change, so `generic_setup` disables series merging per device class and circuit.
+_GENERIC_SETUP = ("# n2s.verify generic setup (no PDK)\npermute default\npermute capacitors\nproperty default\n"
+                  "property parallel none\n")
+
+
+def _rcl_classes(*decks: str) -> list[str]:
+    """Netgen device classes of the R/C/L cards of the decks: 'r' 'c' 'l' plus model names ('R1 a b rpoly w=1u')."""
+    out = {"r", "c", "l"}
+    for text in decks:
+        for ln in (text or "").splitlines():
+            s = ln.strip()
+            if not s or s[0].upper() not in "RCL":
+                continue
+            toks = s.replace("(", " ").replace(")", " ").split()
+            if len(toks) >= 4 and parse_number(toks[3]) is None and "=" not in toks[3] and \
+                    toks[3][0] not in "{'\"" and re.fullmatch(r"[A-Za-z_][\w.$-]*", toks[3]):
+                out.add(toks[3].lower())
+    return sorted(out)
+
+
+def generic_setup(*decks: str) -> str:
+    """The default Netgen setup for these decks: `_GENERIC_SETUP` plus series merging disabled for every R/C/L
+    class (both circuits)."""
+    lines = [_GENERIC_SETUP.rstrip("\n")]
+    for cl in _rcl_classes(*decks):
+        lines += [f"property {{-circuit1 {cl}}} series disable", f"property {{-circuit2 {cl}}} series disable"]
+    return "\n".join(lines) + "\n"
+
+
+# SPICE: the first line of a deck is its title. Netgen reads every line as a card, so a plain-text title would
+# become an element. A first line is taken as a title when it is not a comment / dot / continuation card and does
+# not have the shape of an element card: (fewest tokens, tokens before the trailing parameters) per element letter.
+_CARD_SHAPE = {"M": (5, 6), "Q": (5, 6), "J": (5, 5), "Z": (5, 5), "R": (4, 4), "C": (4, 4), "L": (4, 4),
+               "D": (4, 4), "V": (4, 3), "I": (4, 3), "E": (4, 5), "G": (4, 5), "F": (5, 4), "H": (5, 4),
+               "S": (6, 6), "W": (5, 5), "T": (5, 5), "K": (4, 3), "B": (4, 3), "X": (3, None)}
+_CARD_WORDS = {"dc", "ac", "pulse", "sin", "pwl", "exp", "sffm", "am", "trnoise", "trrandom", "distof1", "distof2",
+               "value", "poly", "table", "vol", "cur", "laplace", "freq", "ic", "off", "on", "temp", "dtemp", "m"}
+
+
+def _param_like(tok: str) -> bool:
+    t = tok.strip()
+    return ("=" in t or parse_number(t) is not None or t[:1] in "{'\"()" or t[-1:] in "})'\""
+            or t.lower().split("(", 1)[0] in _CARD_WORDS)
+
+
+def _is_title_line(line: str) -> bool:
+    s = line.strip()
+    if not s or s[0] in ".*+$;":
+        return False
+    toks = s.split()
+    shape = _CARD_SHAPE.get(toks[0][0].upper())
+    if shape is None:
+        return "=" not in s                  # an element letter we do not model: a card only if it has parameters
+    least, pre = shape
+    letter = toks[0][0].upper()
+    if letter in "BT":
+        return "=" not in s                  # B (V= / I=) and T (Z0= TD=) cards always carry parameters
+    if letter in "EG" and "=" in s:
+        return False                         # E / G with VALUE= / TABLE= ...
+    if len(toks) < least:
+        return True
+    return pre is not None and not all(_param_like(t) for t in toks[pre:])
+
+
+def _detitle(text: str) -> str:
+    """Comment out the deck's first line when it is a plain-text title (see `_is_title_line`)."""
+    lines = (text or "").splitlines()
+    for i, ln in enumerate(lines):
+        if ln.strip():
+            if _is_title_line(ln):
+                lines[i] = "* " + ln.strip()
+            break
+    return "\n".join(lines) + ("\n" if text.endswith("\n") else "")
 
 
 def find_netgen() -> str | None:
@@ -1262,7 +1501,26 @@ def _wrap_flat(text: str, cell: str) -> str:
                       ".end"]) + "\n"
 
 
+def _pin_table_mismatch(report: str) -> bool:
+    """A '**Mismatch**' or '(no matching pin)' row inside a 'Subcircuit pins:' table (pin-matching evidence; the
+    same marker on 'Number of devices / nets' lines of a summary is a topology difference)."""
+    in_pins = False
+    for ln in report.splitlines():
+        if ln.startswith("Subcircuit pins:"):
+            in_pins = True
+            continue
+        if in_pins and (ln.startswith("Cell pin lists") or ln.startswith("Subcircuit summary:") or
+                        ln.startswith("Device classes") or ln.startswith("Netlists ") or ln.startswith("Circuits ")):
+            in_pins = False
+        if in_pins and ("**Mismatch**" in ln or "(no matching pin" in ln):
+            return True
+    return False
+
+
 def _verdict(report: str) -> str:
+    """MATCH | MATCH_PROPERTY_ERRORS | MISMATCH (topology) | PIN_MISMATCH (topology matches, pins do not) | ERROR.
+    The final section is the last 'Final result' (newer Netgen) or else the last 'Subcircuit summary:' (the top
+    cell is compared last)."""
     if not report.strip():
         return "ERROR"
     if "Final result" in report:
@@ -1271,10 +1529,11 @@ def _verdict(report: str) -> str:
         final = report[report.rfind("Subcircuit summary:"):]
     else:
         final = report
-    if "failed pin matching" in final or "**Mismatch**" in report or "(no matching pin)" in report:
-        return "PIN_MISMATCH"
     if re.search(r"do not match", final):
         return "MISMATCH"
+    if ("failed pin matching" in final or "Pin lists are different length" in report
+            or "No matching pin" in report or _pin_table_mismatch(report)):
+        return "PIN_MISMATCH"
     if re.search(r"Circuits match|Netlists match", final):
         if re.search(r"(?i)property errors", final):
             return "MATCH_PROPERTY_ERRORS"
@@ -1293,8 +1552,9 @@ def netgen_lvs(spice_a_text: str, spice_b_text: str, cell_a: str, cell_b: str, *
     A cell that is not a `.subckt` of its deck is taken as the deck's top level (wrapped as a pin-less subcircuit).
     Returns {ran, match, verdict, topology_match, log_tail, report_tail, binary}: verdict is MATCH |
     MATCH_PROPERTY_ERRORS | MISMATCH | PIN_MISMATCH (Netgen ran: ran=True, match = verdict == 'MATCH') or ERROR |
-    TIMEOUT | UNAVAILABLE (ran=False, match=None). `setup` is Tcl setup text (default: generic, MOS d/s and R/C/L
-    ends permutable, properties compared, parallel devices kept distinct)."""
+    TIMEOUT | UNAVAILABLE (ran=False, match=None). `setup` is Tcl setup text (default `generic_setup`: MOS d/s and
+    R/C/L ends permutable, properties compared, parallel and series devices kept distinct). A plain-text first line
+    (the SPICE title) is commented out before Netgen, which would read it as a card."""
     binary = find_netgen()
     res = {"ran": False, "match": None, "verdict": "UNAVAILABLE", "topology_match": None, "log_tail": "",
            "report_tail": "", "binary": binary, "cell_a": cell_a, "cell_b": cell_b}
@@ -1303,11 +1563,14 @@ def netgen_lvs(spice_a_text: str, spice_b_text: str, cell_a: str, cell_b: str, *
         return res
     with tempfile.TemporaryDirectory(prefix="n2s_netgen_") as td:
         tdp = Path(td)
+        texts = []
         for fname, text, cname in (("a.spice", spice_a_text, cell_a), ("b.spice", spice_b_text, cell_b)):
+            text = _detitle(text)
             if cname.lower() not in {n.lower() for n in _subckt_names(text)}:
                 text = _wrap_flat(text, cname)
             (tdp / fname).write_text(text, encoding="utf-8")
-        (tdp / "setup.tcl").write_text(setup if setup is not None else _GENERIC_SETUP, encoding="utf-8")
+            texts.append(text)
+        (tdp / "setup.tcl").write_text(setup if setup is not None else generic_setup(*texts), encoding="utf-8")
         env = {k: v for k, v in os.environ.items() if k != "DISPLAY"}
         cmd = [binary, "-batch", "lvs", f"a.spice {cell_a}", f"b.spice {cell_b}", "setup.tcl", "report.txt"]
         try:
@@ -1336,7 +1599,10 @@ def _inst_name(d) -> str:
 
 
 def _kv(params: dict, skip=("value",)) -> str:
-    return " ".join(f"{k}={v}" for k, v in params.items() if k.lower() not in skip and v not in (None, ""))
+    """Parameters as k=v; provenance keys (IGNORED_PARAMS, e.g. round-2 extract's 'inst') are never written, as
+    compare_named never compares them."""
+    return " ".join(f"{k}={v}" for k, v in params.items()
+                    if str(k).lower() not in skip and str(k).lower() not in IGNORED_PARAMS and v not in (None, ""))
 
 
 def _element(d) -> str:
@@ -1366,6 +1632,7 @@ def _element(d) -> str:
 def lvs_spice(c: Circuit, cell: str | None = None, ports: list | None = None) -> str:
     """A Circuit as an LVS deck: every definition, then the top level as `.subckt <cell> <ports>`."""
     cell = cell or c.name or "top"
+    c = _aligned(c)[0]                 # instance pins in definition port order (the export is positional)
     lines = [f"* {cell} (n2s.verify LVS export)"]
     for name, sub in c.subckts.items():
         lines.append(f".subckt {name} {' '.join(sub.ports)}".rstrip())
@@ -1384,9 +1651,10 @@ def netgen_circuits(a: Circuit, b: Circuit, cell: str = "top", **kw) -> dict:
 
 # ============================================================================ round-trip determinism gate
 def verify_pair(src: Circuit, drawn: Circuit, *, params: bool = True, body: str = "auto", strict_ds: bool = False,
-                budget: int = 2_000_000) -> dict:
-    """compare_named + iso + partial credit, as one JSON-ready record. ok = name-bound exact and iso not False."""
-    nb = compare_named(src, drawn, params=params)
+                budget: int = 2_000_000, labels=None) -> dict:
+    """compare_named + iso + partial credit, as one JSON-ready record. ok = name-bound exact and iso not False.
+    `labels`: the drawn names visible in the drawing (see `compare_named`)."""
+    nb = compare_named(src, drawn, params=params, labels=labels)
     ir = iso(src, drawn, body=body, strict_ds=strict_ds, budget=budget)
     return {"ok": nb.ok and ir.exact is not False, "named": nb.to_dict(), "iso": ir.to_dict(),
             "device_type_f1": device_type_f1(src, drawn), "connection_f1": connection_f1(src, drawn, body=body),
@@ -1421,10 +1689,12 @@ class StageResult:
 
 
 def stage_twice(build, src: Circuit, *, params: bool = True, body: str = "auto", strict_ds: bool = False,
-                budget: int = 2_000_000, require_same_artifact: bool = False) -> StageResult:
+                budget: int = 2_000_000, require_same_artifact: bool = False, labels=None) -> StageResult:
     """Round-trip determinism gate. `build()` (or `build(pass_no)`) stages the drawing to disk, re-reads it and returns
-    (artifact_path, drawn_circuit); it is called twice. Both passes must verify (compare_named exact, iso not False)
-    and give identical compare_named + iso results. With `require_same_artifact` the artifact bytes must match too."""
+    (artifact_path, drawn_circuit) or (artifact_path, drawn_circuit, labels) (the re-read drawing's visible net
+    names or the Drawing itself, see `compare_named`; else `labels` is used); it is called twice. Both passes must
+    verify (compare_named exact, iso not False) and give identical compare_named + iso results. With
+    `require_same_artifact` the artifact bytes must match too."""
     try:
         takes_arg = len(inspect.signature(build).parameters) >= 1
     except (TypeError, ValueError):
@@ -1433,7 +1703,8 @@ def stage_twice(build, src: Circuit, *, params: bool = True, body: str = "auto",
     keys: list = []
     for k in (1, 2):
         try:
-            path, drawn = build(k) if takes_arg else build()
+            got = build(k) if takes_arg else build()
+            path, drawn, labs = (*got, labels) if len(got) == 2 else got
         except Exception as e:  # noqa: BLE001 - a failing build is a failed gate, reported
             return StageResult(False, False, passes, error=f"pass {k}: build failed: {type(e).__name__}: {e}",
                                summary=f"FAIL: build pass {k}")
@@ -1441,7 +1712,7 @@ def stage_twice(build, src: Circuit, *, params: bool = True, body: str = "auto",
         if not p.exists():
             return StageResult(False, False, passes, error=f"pass {k}: artifact {p} is not on disk",
                                summary=f"FAIL: artifact missing on pass {k}")
-        rec = verify_pair(src, drawn, params=params, body=body, strict_ds=strict_ds, budget=budget)
+        rec = verify_pair(src, drawn, params=params, body=body, strict_ds=strict_ds, budget=budget, labels=labs)
         passes.append({"artifact": str(p), "sha256": _sha256(p), "ok": rec["ok"], "named": rec["named"],
                        "iso": rec["iso"]})
         keys.append(json.dumps({"named": rec["named"], "iso": rec["iso"]}, sort_keys=True, default=str))
@@ -1458,9 +1729,9 @@ def stage_twice(build, src: Circuit, *, params: bool = True, body: str = "auto",
 
 __all__ = [
     "Diff", "MissingDevice", "ExtraDevice", "KindMismatch", "ModelMismatch", "PinMismatch", "ParamMismatch",
-    "SplitNet", "MergedNet", "RailMismatch", "PortMissing", "PortNetMismatch", "ExtraPort", "PortOrder",
-    "MissingSubckt", "ExtraSubckt", "DIFF_KINDS", "NamedResult", "IsoResult", "StageResult",
-    "parse_number", "values_equal", "cell", "compare_named", "iso", "iso_graph", "ignore_bodies",
-    "device_type_f1", "connection_f1", "find_netgen", "netgen_lvs", "lvs_spice", "netgen_circuits",
-    "verify_pair", "stage_twice",
+    "SplitNet", "MergedNet", "RailMismatch", "NetNameMismatch", "PortMissing", "PortNetMismatch", "ExtraPort",
+    "PortOrder", "MissingSubckt", "ExtraSubckt", "DIFF_KINDS", "NamedResult", "IsoResult", "StageResult",
+    "AUTO_NET_RE", "is_auto_net", "parse_number", "values_equal", "cell", "compare_named", "iso", "iso_graph",
+    "ignore_bodies", "device_type_f1", "connection_f1", "find_netgen", "generic_setup", "netgen_lvs", "lvs_spice",
+    "netgen_circuits", "verify_pair", "stage_twice",
 ]

@@ -782,8 +782,9 @@ def test_request_from_chat_and_chat_result(png):
     assert req.system == "Be terse." and [m.role for m in req.messages] == ["user", "assistant", "user"]
     assert req.messages[0].images == [PNG] and req.sample == 2 and not req.json_output
     assert req.messages[0].parts == [("text", "Read this"), ("image", PNG)] and req.messages[0].text == "Read this"
-    same = ModelRequest(system="Be terse.", messages=[Message("user", parts=[("text", "Read this"), ("image", str(png))]),
-                                                      Message("assistant", '{"a": 1}'), Message("user", "again")],
+    same = ModelRequest(system="Be terse.",
+                        messages=[Message("user", parts=[("text", "Read this"), ("image", str(png))]),
+                                  Message("assistant", '{"a": 1}'), Message("user", "again")],
                         max_tokens=600, temperature=0.0, json_output=False, sample=2)
     assert req.fingerprint() == same.fingerprint()              # image bytes hash like the file holding them
     r = ScriptedClient(replies=['```json\n{"x": 1}\n```']).complete(req)

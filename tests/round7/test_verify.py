@@ -602,3 +602,198 @@ def test_stage_twice_catches_nondeterminism_and_failures(tmp_path):
 
     st = V.stage_twice(wrong, src)
     assert st.identical and not st.ok and "fails verification" in st.summary
+
+
+# ============================================================================ review fixes (round 7, verify review)
+FLAT_OTA = """* 5T OTA, flat, no ports (AnalogGenie style)
+M1 n1 inp tail 0 nmos w=1u l=0.5u
+M2 out inn tail 0 nmos w=1u l=0.5u
+M3 n1 n1 vdd vdd pmos w=2u l=0.5u
+M4 out n1 vdd vdd pmos w=2u l=0.5u
+M5 tail bias 0 0 nmos w=4u l=1u
+.end
+"""
+
+
+def test_swapped_labels_on_flat_source_are_blamed():
+    src = parse_netlist(FLAT_OTA)
+    assert not src.ports
+    dr = rename_nets(src, {"inp": "inn", "inn": "inp", "out": "n1", "n1": "out"})
+    dr.ports = ["inn", "inp", "out"]
+    r = V.compare_named(src, dr)
+    assert not r.ok
+    nm = {d.drawn_net: d for d in r.by_kind("net_name_mismatch")}
+    assert set(nm) == {"inn", "inp", "n1", "out"}
+    assert nm["inn"].src_net == "inp" and nm["inn"].owner == "inn" and nm["inn"].blame() == ["M1.g"]
+    assert nm["out"].src_net == "n1" and sorted(nm["out"].blame()) == ["M1.d", "M3.d", "M3.g", "M4.g"]
+    assert not r.by_kind("port_net_mismatch")              # one diff per drawn net, no double report
+    assert V.verify_pair(src, dr)["ok"] is False
+    assert V.DIFF_KINDS["net_name_mismatch"] is V.NetNameMismatch
+    assert nm["inn"].to_dict()["kind"] == "net_name_mismatch"
+
+
+def test_fresh_names_and_editor_auto_names_stay_free():
+    src = parse_netlist(FLAT_OTA)
+    assert V.compare_named(src, rename_nets(src, {"inp": "vin_p", "n1": "mirror", "tail": "net7"})).ok
+    # xschem-style renumbering of unlabelled nets may reuse the name of another source net: not a mislabel
+    s2 = parse_netlist("* t\nM1 net1 net2 0 0 nmos\nM2 net2 net1 vdd vdd pmos\nR1 net1 net3 1k\n.end\n")
+    d2 = rename_nets(s2, {"net1": "net2", "net2": "net3", "net3": "net1"})
+    assert V.compare_named(s2, d2).ok
+    assert V.is_auto_net("net12") and V.is_auto_net("_u3") and V.is_auto_net("N001") and V.is_auto_net("X1.net4")
+    assert not V.is_auto_net("out") and not V.is_auto_net("inp")
+    # ...unless the caller says the name is a visible label (names, or a Drawing with labels)
+    r = V.compare_named(s2, d2, labels={"net2"})
+    assert [(d.drawn_net, d.src_net) for d in r.diffs] == [("net2", "net1")]
+    dr = Drawing("t", labels=[DLabel("net2", 0, 0, "net")])
+    assert [d.drawn_net for d in V.compare_named(s2, d2, labels=dr).diffs] == ["net2"]
+    # an explicit label set also exempts names that are not labelled
+    assert V.compare_named(src, rename_nets(src, {"n1": "tail", "tail": "n1"}), labels=set()).ok
+    assert not V.compare_named(src, rename_nets(src, {"n1": "tail", "tail": "n1"})).ok
+
+
+def test_drawn_port_on_flat_source_checked():
+    src = parse_netlist(FLAT_OTA)
+    dr = rename_nets(src, {"out": "o2"})
+    dr.ports = ["out"]                                     # port label 'out' on a net with no device terminal
+    r = V.compare_named(src, dr)
+    assert [(d.kind, d.port, d.expected) for d in r.diffs] == [("port_net_mismatch", "out", "o2")]
+    dr.ports = ["o2"]                                      # the port renames the net: free
+    assert V.compare_named(src, dr).ok
+
+
+def test_source_open_pin_drawn_connected_is_a_merge():
+    src = Circuit("s", [Device("M1", "nmos", {"d": "out", "g": "in", "s": "0", "b": "0"}, "nmos", {}),
+                        Device("M2", "nmos", {"d": "out", "g": "", "s": "0", "b": "0"}, "nmos", {}),
+                        Device("R1", "res", {"p": "out", "n": "vdd"}, "", {"value": "1k"})])
+    assert V.compare_named(src, copy.deepcopy(src)).ok          # open on both sides
+    dr = copy.deepcopy(src)
+    dr.device("M2").pins["g"] = "out"
+    r = V.compare_named(src, dr)
+    assert not r.ok
+    (m,) = r.by_kind("merged_net")
+    assert m.drawn_net == "out" and m.blame() == ["M2.g"]
+    rev = V.compare_named(dr, src)                                # the reverse direction: a split
+    assert [d.blame() for d in rev.by_kind("split_net")] == [["M2.g"]]
+    # a resistor with one open end may still be drawn end-swapped
+    s3 = Circuit("s", [Device("R1", "res", {"p": "a", "n": ""}, "", {"value": "1k"}),
+                       Device("M1", "nmos", {"d": "a", "g": "g", "s": "0", "b": "0"}, "nmos", {})])
+    d3 = copy.deepcopy(s3)
+    swap(d3, "R1", "p", "n")
+    r3 = V.compare_named(s3, d3)
+    assert r3.ok and r3.swapped == ["R1"] and r3.renamed == [], [str(d) for d in r3.diffs]
+
+
+def test_instance_pins_bound_by_role_not_order():
+    src = parse_netlist(HIER)
+    dr = copy.deepcopy(src)
+    for d in dr.devices:                                   # role-keyed pins in another order (as from a drawing)
+        d.pins = dict(sorted(d.pins.items()))
+    assert list(dr.devices[0].pins) == ["gnd", "in", "out", "vdd"]
+    r = V.compare_named(src, dr)
+    assert r.ok, [str(d) for d in r.diffs]
+    assert V.iso(src, dr).exact is True and V.connection_f1(src, dr) == 1.0
+    assert "X1 a b vdd 0 inv" in V.lvs_spice(dr, "top")   # the export is positional: port order restored
+    bad = copy.deepcopy(src)
+    bad.devices[1].pins["extra"] = "a"                     # a pin the definition does not have
+    pm = V.compare_named(src, bad).by_kind("pin_mismatch")
+    assert [(d.device, d.scope) for d in pm] == [("X2", "")]
+
+
+def test_lvs_spice_skips_provenance_params():
+    src = parse_netlist(FLAT_OTA)
+    dr = copy.deepcopy(src)
+    for d in dr.devices:
+        d.params["inst"] = "dev_" + d.name                 # round-2 extract provenance key
+    assert V.compare_named(src, dr).ok
+    assert "inst=" not in V.lvs_spice(dr, "top")
+
+
+def test_title_line_detection():
+    for t in ("Resistor divider with bias network", "Two-stage OTA", "5T OTA", "Current mirror", "Miller OTA",
+              "Folded cascode OTA with gain boosting", "Voltage reference with 1.2 V output", "Bandgap reference"):
+        assert V._is_title_line(t), t
+    for c in ("M1 out in 0 0 nmos w=1u", "M1 d g s nmos", "R0 vdd net4 resistor", "C1 a b 1p", "Q1 c b e npn",
+              "V1 a 0 PULSE(0 1.8 0 1n 1n 5n 10n)", "V1 a 0 DC 1.8", "E1 out 0 inp inn 10", "B1 out 0 V=v(a)*2",
+              "X1 a b inv", "K1 L1 L2 0.9", "* comment", ".subckt inv a b", "+ w=1u"):
+        assert not V._is_title_line(c), c
+    assert V._detitle("Resistor divider\nR1 a b 1k\n") == "* Resistor divider\nR1 a b 1k\n"
+    assert V._detitle("M1 d g 0 0 nmos\n.end\n") == "M1 d g 0 0 nmos\n.end\n"
+
+
+def test_verdict_classification_from_report_text():
+    pins = ("Subcircuit summary:\nNumber of devices: 3   |Number of devices: 3\nNetlists match uniquely.\n"
+            "Circuits match correctly.\n\nSubcircuit pins:\nCircuit 1: top |Circuit 2: top\n"
+            "b      |c **Mismatch**\na      |a\n----\nCell pin lists are equivalent.\nCircuits match uniquely.\n")
+    assert V._verdict(pins) == "PIN_MISMATCH"
+    topo = ("Subcircuit summary:\nNumber of devices: 4 **Mismatch**  |Number of devices: 3 **Mismatch**\n"
+            "Number of nets: 5 **Mismatch**  |Number of nets: 4 **Mismatch**\nNetlists do not match.\n")
+    assert V._verdict(topo) == "MISMATCH"
+    ok = "Subcircuit summary:\nNetlists match uniquely.\nCircuits match correctly.\nCircuits match uniquely.\n"
+    assert V._verdict(ok) == "MATCH"
+    assert V._verdict(ok + "Property errors were found.\n") == "MATCH_PROPERTY_ERRORS"
+    assert V._verdict("Final result: Top level cell failed pin matching.\n") == "PIN_MISMATCH"
+    assert V._verdict("") == "ERROR"
+
+
+def test_generic_setup_classes():
+    s = V.generic_setup("* t\nR1 a b rpoly w=1u l=2u\nC1 a b 1p\nR2 a b {rval}\n", "")
+    assert "permute capacitors" in s and "property parallel none" in s
+    for cl in ("r", "c", "l", "rpoly"):
+        assert f"property {{-circuit1 {cl}}} series disable" in s and f"property {{-circuit2 {cl}}} series disable" in s
+    assert "rval" not in s
+
+
+@needs_netgen
+def test_netgen_verdicts_on_flat_decks():
+    a = "* a\nM1 out in 0 0 nmos w=1u\nM2 out in vdd vdd pmos w=2u\nR1 out x 1k\nR2 x 0 1k\n.end\n"
+    short = "* b\nM1 out in 0 0 nmos w=1u\nM2 out in vdd vdd pmos w=2u\nR1 out out 1k\nR2 out 0 1k\n.end\n"
+    missing = "* b\nM1 out in 0 0 nmos w=1u\nM2 out in vdd vdd pmos w=2u\nR1 out x 1k\n.end\n"
+    for b in (short, missing):
+        r = V.netgen_lvs(a, b, "top", "top")
+        assert r["ran"] and r["verdict"] == "MISMATCH" and r["match"] is False, r["report_tail"]
+    pa = "* t\n.subckt top a b c\nR1 a x 1k\nR2 x b 1k\nC1 x c 1p\n.ends\n.end\n"
+    pb = "* t\n.subckt top a b c\nR1 a x 1k\nR2 x c 1k\nC1 x b 1p\n.ends\n.end\n"
+    assert V.netgen_lvs(pa, pb, "top", "top")["verdict"] == "PIN_MISMATCH"
+
+
+@needs_netgen
+def test_netgen_title_line_and_first_card():
+    a = "Resistor divider with bias network\nR1 a b 1k\nR2 b 0 1k\nM1 b g 0 0 nmos w=1u\n.end\n"
+    b = "* Resistor divider with bias network\nR1 a b 1k\nR2 b 0 1k\nM1 b g 0 0 nmos w=1u\n.end\n"
+    r = V.netgen_lvs(a, b, "top", "top")
+    assert r["verdict"] == "MATCH", r["report_tail"]
+    frag = "M0 iout net4 vss vss nmos4\nR0 vdd net4 resistor\nR1 net4 vss resistor\n"   # no title: first card kept
+    assert V.netgen_lvs(frag, "* t\n" + frag, "top", "top")["verdict"] == "MATCH"
+    assert V.netgen_lvs(frag, "* t\n" + frag.split("\n", 1)[1], "top", "top")["verdict"] == "MISMATCH"
+
+
+@needs_netgen
+def test_netgen_capacitor_ends_and_series_devices():
+    a = "* t\nR1 a x 1k\nR2 x b 1k\nC1 a 0 1p\nM1 a g 0 0 nmos w=1u\n.end\n"
+    b = "* t\nR2 b x 1k\nR1 x a 1k\nC1 0 a 1p\nM1 0 g a 0 nmos w=1u\n.end\n"
+    assert V.netgen_lvs(a, b, "top", "top")["verdict"] == "MATCH"          # C ends permute like R ends
+    one = "* t\nR1 a b 2k\nC1 a 0 1p\nM1 a g 0 0 nmos w=1u\n.end\n"         # two series R drawn as one
+    assert V.netgen_lvs(a, one, "top", "top")["verdict"] == "MISMATCH"
+    val = a.replace("R2 x b 1k", "R2 x b 2k")                               # a series R value changed
+    assert V.netgen_lvs(a, val, "top", "top")["verdict"] == "MATCH_PROPERTY_ERRORS"
+
+
+@needs_netgen
+def test_netgen_circuits_ignores_provenance_params():
+    src = parse_netlist(FLAT_OTA)
+    dr = copy.deepcopy(src)
+    for d in dr.devices:
+        d.params["inst"] = "dev_" + d.name
+    r = V.netgen_circuits(src, dr, cell="top")
+    assert r["verdict"] == "MATCH", r["report_tail"]
+
+
+def test_stage_twice_with_labels(tmp_path):
+    s2 = parse_netlist("* t\nM1 net1 net2 0 0 nmos\nM2 net2 net1 vdd vdd pmos\nR1 net1 net3 1k\n.end\n")
+    d2 = rename_nets(s2, {"net1": "net2", "net2": "net3", "net3": "net1"})
+    p = tmp_path / "d.spice"
+    p.write_text("x")
+    assert V.stage_twice(lambda: (p, d2), s2).ok                    # unlabelled auto names: free
+    st = V.stage_twice(lambda: (p, d2, {"net2"}), s2)              # build reports its visible labels
+    assert not st.ok and st.identical and "fails verification" in st.summary
+    assert not V.stage_twice(lambda: (p, d2), s2, labels=["net2"]).ok
