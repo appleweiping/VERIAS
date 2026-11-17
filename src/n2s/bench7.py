@@ -160,9 +160,11 @@ def canonical_input(circuit, seed_key: str) -> tuple[str, dict]:
 def assign_splits(items: list[dict], fractions=(("dev", 0.4), ("val", 0.2), ("test", 0.4)), seed: int = 7) -> dict:
     """Family-disjoint stratified split.
 
-    items: dicts with 'id', 'family' (all members of a family go to the same split), and 'stratum' (e.g.
-    dataset|complexity). Families are assigned greedily, largest first, to the split whose share of each touched
-    stratum is furthest below its target. Returns id -> split.
+    items: dicts with 'id', 'family' (all members of a family go to the same split), 'stratum' (e.g.
+    dataset|complexity) and optionally 'allowed' (splits this item may go to, e.g. {'dev', 'val'} for circuits seen
+    in earlier rounds; a family may only go where all its members are allowed). Families are assigned greedily,
+    largest first, to the allowed split whose share of each touched stratum is furthest below its target.
+    Returns id -> split.
     """
     rng = random.Random(seed)
     fam: dict[str, list[dict]] = {}
@@ -182,7 +184,11 @@ def assign_splits(items: list[dict], fractions=(("dev", 0.4), ("val", 0.2), ("te
         def deficit(s):
             return sum(cnt * (target[s] - have[(s, st)] / max(1, strata_tot[st])) for st, cnt in sc.items())
 
-        best = max(names, key=lambda s: (deficit(s), -names.index(s)))
+        allowed = set(names)
+        for m in members:
+            allowed &= set(m.get("allowed") or names)
+        cands = [s for s in names if s in allowed] or [names[0]]
+        best = max(cands, key=lambda s: (deficit(s), -names.index(s)))
         for m in members:
             out[m["id"]] = best
             have[(best, m["stratum"])] += 1

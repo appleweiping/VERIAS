@@ -126,7 +126,14 @@ def main() -> int:
     for r in recs:
         r["family"] = r["skeleton_hash"]
         r["stratum"] = f"{r['source']}|{r['complexity']}"
-    split = assign_splits([{"id": r["id"], "family": r["family"], "stratum": r["stratum"]} for r in recs])
+    seen_path = ROOT / "data/r7_bench/seen_hashes.json"
+    seen = json.loads(seen_path.read_text()) if seen_path.exists() else {}
+    seen_hashes = {v.get("skeleton") for v in seen.values()} | {v.get("topo") for v in seen.values()}
+    seen_hashes.discard(None)
+    for r in recs:
+        r["seen_before"] = bool({r["topo_hash"], r["skeleton_hash"]} & seen_hashes)
+    split = assign_splits([{"id": r["id"], "family": r["family"], "stratum": r["stratum"],
+                            "allowed": ("dev", "val") if r["seen_before"] else None} for r in recs])
     for r in recs:
         r["split"] = split[r["id"]]
     summary = {
@@ -136,6 +143,8 @@ def main() -> int:
         "by_type": Counter(r["type"] for r in recs),
         "by_complexity_split": Counter(f"{r['complexity']}|{r['split']}" for r in recs),
         "families": len({r["family"] for r in recs}),
+        "seen_before": sum(1 for r in recs if r["seen_before"]),
+        "seen_in_test": sum(1 for r in recs if r["seen_before"] and r["split"] == "test"),
         "reject_reasons": Counter(x["reason"].split(":")[0] for x in rejected),
     }
     # leakage audit: no family and no exact topology in two splits
