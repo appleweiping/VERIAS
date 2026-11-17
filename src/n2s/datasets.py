@@ -6,12 +6,14 @@ T-HM  : a few hand-written textbook circuits used in examples
 """
 from __future__ import annotations
 
+import os
 import random
 from pathlib import Path
 
 from .netlist import Circuit, Device, flatten_circuit, load_analoggenie_jsonl, parse_netlist
 
-DATA = Path("/media/lenovo/data2/netlist2schematic/data")
+# Repository data by default; N2S_DATA overrides (the round-2 server used /media/lenovo/data2/netlist2schematic/data)
+DATA = Path(os.environ.get("N2S_DATA", str(Path(__file__).resolve().parents[2] / "data")))
 AG_PATH = DATA / "raw" / "analoggenie.jsonl"
 ALIGN_DIR = DATA / "raw" / "align_examples"
 
