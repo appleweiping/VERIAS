@@ -112,3 +112,55 @@ dev official drawings. The score combines:
 - the drawcheck penalties.
 
 Selection regret (O2) is reported. If it is large, selection is the problem and is fixed before anything else.
+
+## 6. Evidence from the first dev probes (2026-11-18), and the resulting design: draft → realise → look → fix
+
+**Probe 1: one dev pair, i2n-114.** A two-branch common-source stage with Miller capacitor; the official figure is a
+textbook figure.
+
+| Drawing | DF-X | Notes |
+|---|---|---|
+| Round-2 rules engine | 0.54 | devices spread out; the stack RII–M6 is split across columns |
+| LLM-direct | 0.90 | the mentor's editor-scripting approach on our gate: Claude writes the .sch with the house rules; deliverable on the first try, one call |
+
+The direct drawing reproduces the textbook arrangement:
+- RII directly above M6;
+- Cc on the left feeding the gate;
+- CII on the right;
+- vout at the right edge.
+
+**Probe 2: the learned prior on val pairs.**
+- Its pairwise accuracy (x 0.71, y 0.79) is not clearly above the rules engine's own relations (mirror-invariant
+  x 0.73, y 0.81 on 100 val circuits).
+- Its high-confidence part is precise: x 0.86 and y 0.91 at p ≥ 0.7.
+
+**Reading.** The model's own *drawing* judgement is the strongest single signal for "reads like the official figure".
+Asking it only for label nets (round 2), or for a slot plan in a DSL (round 6), throws most of that judgement away.
+The engine's value lies elsewhere:
+- exactness;
+- routing on complex circuits, where direct drawing fails (round 6: direct + loop was exact on only 65/96);
+- systematic presentation fixes.
+
+**Design.**
+1. **Draft.** Claude drafts the drawing like an engineer: the direct xschem file, with the brief, the house rules,
+   the prior's proposal and exemplars.
+2. **Two candidates from one draft.**
+   - **A:** the draft itself, if it passes the gate.
+   - **B:** the draft's layout intent, extracted into an engine plan and realised exactly by the engine. The intent
+     is rows and columns by clustering device centres (the same rule as `run7.oracle_plan`), device orientation,
+     label nets and port sides. Candidate B exists whether or not the draft is exact, so Claude's placement survives
+     even when its wiring is wrong.
+3. **Look → fix** on the best candidate (the render plus findings), with plan ops or editor edits, each through the gate.
+4. **Selection** by a reference-free score.
+
+The ledger records which draft decisions reach the delivered drawing.
+
+**Arms added.**
+
+| Arm | What it is | What it tests |
+|---|---|---|
+| `llm_direct` | external baseline: the mentor's approach on our gate | – |
+| `llm_draft` | candidates A + B, best by selection | – |
+| `llm_draft_loop` | `llm_draft` + look→fix | – |
+| `draft_plan_only` | candidate B only | whether the engine preserves the draft's intent |
+| `draft_only` | candidate A only, i.e. `llm_direct` with the same prompt | – |
