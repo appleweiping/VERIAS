@@ -1674,3 +1674,297 @@ Not applied (`knowledge/*` changes once, in a later batch):
 - Parts drawn in one column with their gates on opposite sides keep the drawing wider: their centres sit a gate width
   apart. Keep a column's transistors facing the same way where the circuit allows it.
 - Use `compact: "lines"` for the drawing with only empty lines removed, or `"off"` for the drawing as routed."
+
+## Step s7: C6, supply-like rails (the detector fails the probe gate and stays off by default; plan key `rails` on)
+
+**Decision in one line.** The spec's default (the supply-like detector for plans without rows / cols) fails the
+dev_probe30 gate on one check: the rules arm's area per device rises 4.3% in the complex tier (limit 3%). It is kept
+behind `railpolicy.DEFAULT_DETECT = False` and the plan value `rails: "auto"`. Everything else of the step is on by
+default and passes the gate: the plan key `rails`, `plan_from_drawing` reading it from the official markers, the
+label policy's supply-like test (the detector replaces step s3's name list), and the rail drawing.
+
+**What changed** (commits `40db2e43`, the detector as the default, gated FAIL, code tree `4e26c42e2378abb2`; and
+`0e86745e`, detector off by default, code tree `fd58c2b5313e2f4f`):
+
+- **`src/n2s/railpolicy.py` (new): the detector.** A declared port is supply-like when all of these hold. The spec's
+  six conditions come first; the refinements (marked +) keep out the false positives the spec lists.
+  1. it is a declared port and not a rail by its name;
+  2. it is never on a control pin (transistor gate or base; switch or controlled-source control pin);
+  3. every transistor terminal on it (MOS bulks aside) is an upper terminal (PMOS / PJFET source, NMOS / NJFET
+     drain, NPN collector, PNP emitter), and there is at least one;
+  4. no passive (R, C, L) ties it to a rail named as such, or (+) to another declared port. This drops an output
+     pulled up to the deck's unnamed supply: IO_PIN (i2n-1232) to `+3.3`, PWROK (i2n-936) to `+3V_DUAL`;
+  5. it does not have an 'out'-class name;
+  6. the deck has no supply named as such on a pin other than a MOS bulk;
+  7. (+) it has at least 2 pins, MOS bulks not counted. A one-pin net has no wire to save, so it stays a port;
+  8. (+) it has supply evidence: a p-type upper terminal, the bulk of a MOS not tied to its own channel, two or
+     more transistor upper terminals, three or more pins, or a source's + terminal. Without it, the net is one NMOS
+     drain or NPN collector plus one other pin, which is where an output sits. This drops X / Y of ar-3019.
+
+  **On the whole dev split** (decks only, plus the dev references for the check), the detector fires on 64 nets in
+  62 pairs:
+  - 24 carry official power markers;
+  - 33 are the AnalogGenie LDO VIN family, drawn officially as a port plus a top rail line;
+  - the rest include real supplies drawn as ports (ag-1210 VIN, i2n-925 INPUT, `vps`, `_5V`) and about 6 false
+    positives (amsnet-20 D, ar-3036 M3_S / M4_S, i2n-669 Vi, r6_ag_599 IB1 / IB2).
+
+  Without refinements 7 and 8 it fired on 107 nets; refinement 8 loses one true supply (i2n-1859 VIN, one NMOS drain
+  and a diode cathode). Only supplies are detected. A plan names grounds itself.
+- **Plan key `rails`** (`railpolicy.params`):
+  - `{supply: [net], ground: [net]}`: these nets are rails besides those named as such; the detector is off;
+  - `"auto"`: the detector's supplies;
+  - absent: none (`DEFAULT_DETECT = False`). With the flag on, the absent key means the detector for a plan without
+    rows / cols / pin and none otherwise, which is the spec's default, measured as `s7a` below.
+- **`engine7.realize_plan`** draws the plan inside `netlist.rail_context` (new `netlist.rail_roles`, merged with an
+  outer context): placement, the structures (recognised again under the rails), realize and the exactness ladder all
+  run inside it. Metrics stay outside. Recorded in `info["rails"]` = {mode, supply, ground, detector verdict per
+  declared port}.
+- **`place`** (`rail_place_costs`): when the plan has rows, a rail of the context only (not named as such) gets no
+  W_RAIL / W_GND cost, so the plan's own rows place its devices. Rails named as such keep their costs. On an island
+  the whole plan's rows decide.
+- **`realize`**:
+  - `rail_label_nets`: a rail of the context beside a rail of the same role named as such (VIN beside a VDD that only
+    reaches bulks: the AnalogGenie decks) is drawn with rail-name labels at its pins, not markers.
+    - Reason: the extract check binds a 3-terminal MOS bulk to THE supply marker net. A second supply marker net
+      turned every 3-terminal PMOS into a 4-terminal one with a VDD marker per bulk.
+    - Measured with markers instead (rules, ag-2455): 18 VDD markers added, area 5.0 → 8.0, DF-X 0.459 (labels:
+      0.464, bends 35 vs 53).
+    - `choose_symbol`'s implied-bulk test is now "the bulk is THE marker net" (identical for every deck without such
+      rails).
+  - Those labels are placed after the signal label nets, so they never take a signal label's place.
+  - A declared port's glyph takes the place of the label of its outermost pin toward the left (as for a labelled
+    port net), so its pin is not joined by name in the corner column.
+  - Pins whose label does not fit are wired together and named after routing.
+- **`labelpolicy.supply_like`** is now the detector; step s3's name list (VBAT*, V+ / V-, VIN* powering a transistor)
+  is gone.
+  - The only drawing this changes at the default is ag-2533 (rules and prior). Its deck has VDD on channel pins, so
+    VIN is no supply there and the policy labels it.
+  - The s3 fixture POL was adapted: VBAT now feeds PMOS sources, I1 hangs from VIN. V+ (resistors to the outputs)
+    is labelled now.
+- **`portcheck`**: a net drawn with ground / supply markers counts as a rail. Its name-joined port glyph is a rail
+  port, as VDD's is.
+- **`draft.plan_from_drawing`** emits `rails` from the drawing's power / ground markers on nets that are not rails by
+  name (a net with both kinds is a ground, as fidelity reads it), and only when there is one.
+  - Probe: i2n-1347 VIN and i2n-1732 Vbat.
+  - dev_confirm90 adds ar-328 VB, ar-5191 +5V and i2n-687 Vbat.
+- **Plan exposure**:
+  - `tools.MODEL_PLAN_KEYS` / `MODEL_PLAN_SCHEMA["rails"]` (= `railpolicy.SCHEMA`, object or "auto");
+  - the draw_plan description (878 characters);
+  - `plan_problems`: unknown nets, a net in both roles or twice, a net named as a rail of the other role, a string
+    other than "auto";
+  - `draft.sanitize_plan` drops these and reports them; a same-role named rail is dropped as a no-op;
+  - ops:
+    - plan op `rail {net, role: supply | ground | none}`, which writes the detector's list into the plan first on
+      a plan with "auto";
+    - plan op `rails {mode: auto | none}`;
+    - `label_net` / `wire_net` / `port_side` on a plan rail are refused;
+    - decisions `rail:<net>` and `rails`;
+    - readback: markers of the role on the net or rail-name labels at its pins; "auto" from the record
+      `Version.metrics["rails"]`, which `Session.from_plan` now stores;
+  - `SKILL.md` regenerated; `engine_gate.py` records `rails` {mode, supply, ground}.
+  - `knowledge/*` is untouched; the label_policy schema text changed (supply-like ports). The prompt-visible text
+    changed (schema, description, ops catalogue), so model requests that carry it get new replay-cache keys.
+- **Tests** (round7 suite: 565 passed, 1 xfailed):
+  - new: `tests/round7/test_readability_s7.py`, 17 tests:
+    - the LDO fixture is positive; the IO_PIN, PWROK and X / Y fixtures are negative, each condition one by one;
+    - params modes (DEFAULT_DETECT on and off), clean;
+    - the engine draws "auto" with markers and implied bulks, and the default equals `{rails: {}}` byte for byte;
+    - the bulk-only-VDD LDO gets labels and keeps 3-terminal PMOS;
+    - plans with rows are unchanged without the key, with the key and pinned;
+    - a ground rail;
+    - plan_from_drawing, schema, plan_problems, sanitize;
+    - rail and rails ops with their readback;
+    - the label policy's test is the detector;
+    - dev pairs: i2n-1732 Vbat and i2n-1347 VIN positive, i2n-1232 IO_PIN / i2n-936 PWROK / ar-3019 X, Y negative;
+  - updated: the s3 label-policy tests (detector semantics), `test_registry_covers_the_spec` (+ rail, rails).
+
+### Gate on dev_probe30, the spec's default (`runs/gate/s7a_probe_40db` vs `runs/gate/s6_probe`, `--targets rules,prior --area-rule noise`): FAIL on rules area
+
+| arm | group | exact | DF-X_all | Δ [95% CI] | W/T/L | bends | crossings | area/dev |
+|---|---|---|---|---|---|---|---|---|
+| rules | overall | 30/30 | 0.533 → 0.544 | +0.011 [+0.002, +0.026] | 6/23/1 | 38.1 → 33.8 (−11%) | 5.2 → 3.7 (−28%) | 4.98 → 5.11 (+2.8%) |
+| | medium | 10/10 | 0.574 → 0.579 | +0.005 [+0.000, +0.015] | 1/9/0 | 30.6 → 29.3 | 4.1 → 3.5 | 5.24 → 5.39 (+3.0%) |
+| | complex | 10/10 | 0.377 → 0.405 | +0.028 [+0.003, +0.066] | 5/4/1 | 72.8 → 61.3 (−16%) | 10.6 → 6.9 (−35%) | **6.06 → 6.32 (+4.3%) ✗** |
+| prior | overall | 30/30 | 0.598 → 0.602 | +0.004 [−0.003, +0.012] | 5/23/2 | 38.3 → 36.9 (−4%) | 5.4 → 4.8 (−10%) | 5.6 → 5.6 (+0.4%) |
+| | complex | 10/10 | 0.472 → 0.483 | +0.011 [−0.010, +0.033] | 4/4/2 | 70.3 → 66.9 (−5%) | 11.2 → 9.9 (−12%) | 7.1 → 7.2 (+1.1%) |
+| oracle | overall | 30/30 | 0.841 → 0.841 | −0.000 [−0.004, +0.004] | 1/28/1 | 23.5 → 23.1 (−2%) | 2.4 → 2.2 (−6%) | 7.3 → 7.2 (−1.6%) |
+| | complex | 10/10 | 0.848 → 0.852 | +0.004 [+0.000, +0.012] | 1/9/0 | 40.5 → 40.1 (−1%) | 3.8 → 3.8 | 9.8 → 9.5 (−3.4%) |
+| oracle_pin | overall | 30/30 | 0.941 → 0.941 | +0.000 [−0.004, +0.004] | 1/28/1 | 22.9 → 22.5 (−2%) | 2.3 → 2.2 (−6%) | 7.8 → 7.7 (−0.9%) |
+| | complex | 10/10 | 0.953 → 0.957 | +0.004 [+0.000, +0.013] | 1/9/0 | 40.3 → 39.9 (−1%) | 3.8 → 3.8 | 10.4 → 10.2 (−1.8%) |
+
+- **Exactness and labels:** all exact, no rung change. Label rollbacks 5 → 6 (rules and prior); no port joined by
+  name.
+- **Types:** none loses more than 0.02. Power gains +0.023 / +0.009 (rules / prior), reference_bias +0.013 / +0.004.
+- **Terms (rules / prior):**
+  - label_f1 −0.016 / −0.010: the per-pin markers or labels make the supply a label net, while the officials draw
+    one wired piece;
+  - port_side +0.030 / +0.032;
+  - orient_inv +0.011 / +0.007;
+  - row_ari +0.018 / +0.011.
+- **Below −0.05:** prior ag-2484 (−0.051); see the visual review.
+- **Per pair** (DF-X, bends, crossings, area per device; rules then prior):
+  - ag-2455: 0.472 → 0.464, 59 → 35, 3 → 1, **5.0 → 7.9** / 0.482 → 0.516, 70 → 63, 6 → 4, 6.8 → 6.5;
+  - ag-2456: 0.337 → 0.346, 52 → 42, 2 → 3, 6.7 → 5.9 / 0.397 → 0.449, 52 → 45, 7 → 7, 7.4 → 8.3;
+  - ag-2460: 0.402 → 0.577, 83 → 44, 12 → 7, 6.2 → 6.8 / 0.551 → 0.555, 83 → 54, 11 → 5, 7.3 → 8.7;
+  - ag-2484: 0.369 → 0.427, 93 → 87, 14 → 10, 5.8 → 6.8 / 0.457 → 0.406, 64 → 89, 8 → 19, 7.4 → 6.6;
+  - i2n-1347: 0.285 → 0.315, 124 → 100, 42 → 17, 6.1 → 4.9 / 0.262 → 0.339, 150 → 138, 55 → 39, 6.7 → 6.2;
+  - i2n-1732: 0.461 → 0.512, 59 → 46, 11 → 5, 4.3 → 5.9 / 0.529 → 0.546, 52 → 42, 12 → 8, 4.8 → 4.8;
+  - ag-2533 (label policy only): 0.359 → 0.373, 69 → 57, 7 → 5 / 0.740 → 0.731, 36 → 32, 1 → 1.
+- **Why the area rises.** The rail costs put every device the supply feeds in the top row: 14 PMOS on VIN in
+  ag-2455, a 14-column row, with sparse rows between it and the NMOS row (5 × 14 slots against 4 × 13).
+  - Diagnosis on ag-2455 rules (scratch `area_diag.py`): forced to spacing 80 without the read-back check, the rails
+    layout still measures 7.29 against 4.97. So the area comes from the placement, not from compaction.
+  - Compaction adds the rest (spacing 120 instead of 80): the rails layout puts parts a gate width apart in one slot
+    column (s6's read-back case).
+  - The officials are larger still: ag-2455 5.44, ag-2460 12.0, ag-2484 8.0.
+- The committed run equals the scratch run of the same code: 120 / 120 records and drawings.
+
+**Attempts within the step** (rules and prior on the 7 changed pairs, scratch, none committed):
+- **Markers instead of labels for VIN beside a bulk-only VDD** (4-terminal PMOS): area higher still (ag-2455 8.0,
+  ag-2460 7.9, ag-2484 7.4), bends worse (ag-2455 53, ag-2460 64), prior ag-2484 −0.057.
+- **Context rails drawn as one wire tree** (placement as a rail, drawn as a net): crossings up (rules ag-2456 2 → 8,
+  prior ag-2484 8 → 24).
+- **Rail labels placed before or after the signal labels**: identical drawings. The VO1 rollback in prior ag-2484
+  is a placement effect.
+- **No rail cost for context rails** (rules / prior): complex area +1.1% / +4%; medium rules +3.3%; bends worse
+  (ag-2455 rules 55 against 35).
+- **Rail weight 6 or 3 for context rails** (W_RAIL 12 for named rails): mixed and noisy. prior ag-2456 area 10.1
+  (W 6); rules ag-2455 DF-X 0.415 (W 3).
+- No variant passes on both arms, and tuning the weight on 7 pairs would fit noise. The spec's weights are kept;
+  only the default is turned off.
+
+**Confirmation of the spec's default on dev_confirm90** (attribution only; scratch wrapper setting `DEFAULT_DETECT`
+at HEAD, rules and prior):
+- PASS with `--targets rules,prior --area-rule noise`:
+  - rules: +0.005 [+0.001, +0.010], complex +0.012 [+0.001, +0.028]; bends −4% (complex −6%); crossings −11%
+    (complex −13%); area +1% (complex +2%);
+  - prior: +0.002 [−0.000, +0.004]; bends −2%; crossings −3%; area +1%.
+- The only pair below −0.05 is prior ag-2484. So the probe failure is concentrated in ag-2455's area; the probe gate
+  decides.
+
+### Gate on dev_probe30, as committed (`runs/gate/s7_probe` vs `runs/gate/s6_probe`, `--targets none --area-rule noise`): PASS
+
+With the detector off, no arm is targeted for bends: rules and prior change only through the label policy's test
+(ag-2533), and the oracle arms only through the official rails. With `--targets rules,prior` the verdict is FAIL:
+prior crossings are flat (5.4 → 5.4, complex 11.2 → 11.2), not falling (`compare_vs_s6_probe_targets.md`).
+
+| arm | group | exact | DF-X_all | Δ [95% CI] | W/T/L | bends | crossings | area/dev |
+|---|---|---|---|---|---|---|---|---|
+| rules | overall | 30/30 | 0.533 → 0.534 | +0.000 [+0.000, +0.001] | 1/29/0 | 38.1 → 37.7 (−1%) | 5.2 → 5.1 (−1%) | 5.0 → 5.0 (0%) |
+| | complex | 10/10 | 0.377 → 0.378 | +0.001 [+0.000, +0.004] | 1/9/0 | 72.8 → 71.6 (−2%) | 10.6 → 10.4 (−2%) | 6.1 → 6.1 (0%) |
+| prior | overall | 30/30 | 0.598 → 0.598 | −0.000 [−0.001, +0.000] | 0/29/1 | 38.3 → 38.2 (0%) | 5.4 → 5.4 (0%) | 5.6 → 5.6 (0%) |
+| | complex | 10/10 | 0.472 → 0.471 | −0.001 [−0.003, +0.000] | 0/9/1 | 70.3 → 69.9 (−1%) | 11.2 → 11.2 (0%) | 7.1 → 7.1 (0%) |
+| oracle | overall | 30/30 | 0.841 → 0.841 | −0.000 [−0.004, +0.004] | 1/28/1 | 23.5 → 23.1 (−2%) | 2.4 → 2.2 (−6%) | 7.3 → 7.2 (−2%) |
+| | complex | 10/10 | 0.848 → 0.852 | +0.004 [+0.000, +0.012] | 1/9/0 | 40.5 → 40.1 (−1%) | 3.8 → 3.8 (0%) | 9.8 → 9.5 (−3%) |
+| oracle_pin | overall | 30/30 | 0.941 → 0.941 | +0.000 [−0.004, +0.004] | 1/28/1 | 22.9 → 22.5 (−2%) | 2.3 → 2.2 (−6%) | 7.8 → 7.7 (−1%) |
+| | complex | 10/10 | 0.953 → 0.957 | +0.004 [+0.000, +0.013] | 1/9/0 | 40.3 → 39.9 (−1%) | 3.8 → 3.8 (0%) | 10.4 → 10.2 (−2%) |
+
+- **Medium and simple tiers** are unchanged in rules and prior. Oracle / oracle_pin medium: −0.004 DF-X; bends −3% /
+  −4%; crossings −13% / −14%; area 0%.
+- **Exactness and labels:** all 120 exact, no rung change. Label rollbacks 5 / 5 / 7 / 12 and ports joined by name
+  0, all unchanged.
+- **Drawings changed:**
+  - rules and prior: 1 / 30 each (ag-2533: +0.014 / −0.009);
+  - oracle and oracle_pin: 2 / 30 each:
+    - i2n-1347: +0.038 / +0.042, bends 55 → 51 / 40 → 36, port_side 0.67 → 1.00, area 12.9 → 9.6;
+    - i2n-1732: −0.042 / −0.042, bends 45 → 38 / 49 → 41, crossings 9 → 5 / 9 → 5. label_f1 1.00 → 0.67: Vbat
+      gets 2 markers where the official draws one wired piece with one marker.
+- **Types:** none loses more than 0.02. reference_bias −0.010 (oracle arms, i2n-1732); power +0.003.
+- **Terms (oracle arms):** label_f1 −0.011, port_side +0.011, orient_inv 0.
+- No pair is below −0.05.
+- **Ports** (`engine_gate.py ports`, s6 → s7):
+  - no floating signal glyph in any arm, and no tail above the cap;
+  - floating rail glyphs 50 → 52 in the oracle arms: the VIN / Vbat ports are now name-joined rail ports, as VDD's
+    are;
+  - tail bends 109 → 110 / 89 → 89 / 106 → 104 / 118 → 116.
+- The committed run equals the scratch run of the same code (120 / 120).
+
+### Confirmation on dev_confirm90, as committed (`runs/gate/s7_confirm` vs `runs/gate/s6_confirm`, `--targets none`): PASS
+
+| arm | group | exact | DF-X_all | Δ [95% CI] | W/T/L | bends | crossings | area/dev |
+|---|---|---|---|---|---|---|---|---|
+| rules | overall | 90/90 | 0.498 → 0.498 | +0.000 [+0.000, +0.000] | 1/89/0 | 38.0 → 37.9 | 4.5 → 4.5 | 4.9 → 4.9 |
+| prior | overall | 90/90 | 0.552 → 0.552 | −0.000 [−0.000, +0.000] | 0/89/1 | 37.0 → 37.0 | 4.7 → 4.7 | 5.3 → 5.3 |
+| oracle | overall | 90/90 | 0.852 → 0.851 | −0.001 [−0.002, +0.001] | 1/86/3 | 25.4 → 25.1 (−1%) | 2.8 → 2.7 (−2%) | 7.0 → 7.0 |
+| | complex | 30/30 | 0.851 → 0.852 | +0.001 [+0.000, +0.004] | 1/29/0 | 44.2 → 44.0 | 5.3 → 5.3 | 8.7 → 8.6 (−1%) |
+| oracle_pin | overall | 90/90 | 0.939 → 0.938 | −0.001 [−0.002, +0.001] | 1/86/3 | 21.6 → 21.4 (−1%) | 2.1 → 2.1 (−2%) | 7.9 → 7.8 |
+| | complex | 30/30 | 0.938 → 0.940 | +0.001 [+0.000, +0.004] | 1/29/0 | 37.9 → 37.8 | 4.2 → 4.2 | 10.5 → 10.5 |
+
+- All 360 exact, no rung change; label rollbacks and ports joined by name are unchanged.
+- **Oracle arms**, 5 drawings changed:
+  - win: i2n-1347;
+  - losses, all from label_f1 (a supply drawn as one piece with one marker in the official, per-pin markers here):
+    i2n-687 −0.048, i2n-1732 −0.042, ar-328 −0.012;
+  - ar-5191: 0 (bends 18 → 15).
+- No type loses more than 0.02 (reference_bias −0.005, current_mirror −0.002).
+
+**xschem gate** (`Session` through `run7.py`: save, reopen, netlist twice, name-bound compare and isomorphism, stable
+sha):
+- **As committed** (`runs/xs_s7`, `0e86745e`): every drawing whose rails or labels changed is deliverable, named-ok,
+  isomorphic and stable, with 0 errors (12 / 12):
+  - rules and prior ag-2533;
+  - oracle and oracle_pin i2n-1347, i2n-1732, ar-328, ar-5191, i2n-687.
+  - Warnings on the probe pairs against `runs/xs_s6`: oracle i2n-1347 1 → 0, oracle_pin i2n-1347 1 → 0, others
+    equal.
+- **The detector on** (`runs/xs_s7auto`, scratch wrapper adding `rails: "auto"` to rules and prior; the 6 detector
+  probe pairs and ag-2526): 14 / 14 deliverable, named-ok, isomorphic, stable, 0 errors.
+  - This covers the label-drawn VIN beside a bulk-only VDD with 3-terminal PMOS, the VIN port glyph at a label stub,
+    and the Vbat / VIN markers.
+  - Warnings against `runs/xs_s6` (the 6 probe pairs): rules 19 → 4, prior 17 → 13. close_dots: rules 4 → 0, prior
+    5 → 3.
+
+### Visual review (base | new | official, xschem renderer; PNGs not kept)
+- **rules i2n-1732 (detector on).** The base has Vbat as a port in the middle, five 4-terminal PMOS and Rbias / MN4
+  hanging off long wires. With the detector, Vbat sits on top with supply markers over Rbias and MN4, and the PMOS
+  are upright 3-terminal (Vbat is the one supply, so their bulks are implied). It reads like the official (Vbat
+  rail on top). Area 4.3 → 5.9 comes from one more column.
+- **rules ag-2455 (detector on).**
+  - The 14 VIN PMOS form the top row with a VIN label each, and the parts on VSS fill the bottom row. Bends
+    59 → 35.
+  - The rows between are sparse, which is the area rise.
+  - The official splits the circuit into two blocks, each with its PMOS on top: compact, but beyond a plan-free
+    placement.
+- **prior ag-2484 (detector on, −0.051).**
+  - VIN takes labels at the PMOS sources, as in the base, where VIN was an island bridge.
+  - The island cut changes: VB3 is no longer labelled, and VO1's labels no longer all fit, so VO1 is rolled back to
+    a wire across the main island. Bends 64 → 89, crossings 8 → 19.
+  - This is a placement effect of the rail costs.
+- **oracle i2n-1347 / i2n-1732 (as committed).**
+  - i2n-1347: the long VIN wire across the top (and the VIN port at its left end) becomes 7 supply markers over R13,
+    Q10, R17, R9, D2, Q12 and Q14.
+    - R13, R17 and R9 stand vertical with VIN on top, as in s6 (the spec's visual check 1).
+    - The official draws one top line with one marker, so the per-pin markers cost label_f1 nothing here (VIN is a
+      label net in neither: 0.00 both), and port_side rises 0.67 → 1.00.
+  - i2n-1732: Vbat gets 2 markers, over Rbias and MN4.
+    - The five PMOS become 3-terminal (Vbat is the deck's one supply, so their bulk is implied), as in the official.
+      s6 drew them 4-terminal with a bulk wire bus to a Vbat port in the middle of the sheet.
+    - Cleaner, but label_f1 1.00 → 0.67: two marker pieces where the official has one wired piece.
+
+### Open items
+- **The detector's default.** It passes dev_confirm90 (rules +0.005, complex +0.012, area +1% / +2%) but fails the
+  probe's complex area check (+4.3%) through one pair. Flipping `railpolicy.DEFAULT_DETECT` restores it; it needs
+  a placement that does not spread the rows when one rail feeds many devices. Candidate fixes:
+  - row-count control (allow the rail row to wrap);
+  - the spec's "Later" item: a supply whose pins share a row drawn as one rail segment reserved before routing.
+- **label_f1 on rails.** Per-pin markers or labels make a supply a label net where the officials draw one wired
+  piece with one marker (i2n-1732, i2n-687, ar-328 in the oracle arms; −0.04 each). This is the spec's "Later" item
+  again (rail-line style).
+- **Detector precision on the whole dev split** is about 6 false positives in 64. Refinement 8 loses i2n-1859 VIN.
+  The AnalogGenie VIN family (33 nets) is drawn officially as a port plus a full-width top line, not with markers.
+- **Marker-drawn context rails** keep their port glyph name-joined in the corner column, as VDD does (spec C4(c),
+  rail ports at the marker, not done).
+
+### Proposed house-rule text (step 7)
+
+Not applied (`knowledge/*` changes once, in a later batch):
+- "A supply without a supply's name is still the supply.
+  - A declared port that only feeds transistors from above (PMOS sources, PNP emitters, NMOS / NPN pass devices'
+    drains / collectors, MOS bulks), never a gate or base, with no output name and no resistor to another port, in
+    a deck without VDD on its sources: a regulator's VIN, a battery Vbat, V+.
+  - Draw it like VDD: supply markers, the parts it feeds in the top row, two-terminal parts standing under it.
+  - State it in the plan: `rails: {"supply": ["VIN"]}`, or `rails: "auto"` to let the engine name such ports.
+  - A ground other than GND / VSS goes under `rails.ground`.
+- Where the deck also has a VDD that only reaches the bulks, the named VDD keeps the markers (the PMOS stay
+  3-terminal) and the extra supply is drawn with its name label at each pin, with the port glyph at one of them.
+- Do not list a net that drives a gate or base, or an output pulled up to the supply (IO_PIN, PWROK): it is a
+  signal."
