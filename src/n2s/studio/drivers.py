@@ -54,8 +54,8 @@ any provider error except a reply without the JSON object) are not the model's: 
 backoff (INFRA_RETRIES, INFRA_BACKOFF_S; the replay cache never stores a failure), never answered with a repair or
 format-retry message, and when every retry fails the record carries 'infra_error' (the harness re-runs such pairs
 on --resume and analyze7 lists them apart, never as method failures). The fixed driver's requests name paths
-relative to the job directory (Workbench.rel_paths), so no out-root, split or arm name reaches the model and
-identical requests of different arms share the replay cache.
+relative to the job directory and no wall-clock figures (Workbench.stable_text), so no out-root, split or arm name
+reaches the model and identical requests of different arms share the replay cache.
 
 Selection (reference-free; every version's score is recorded in <out>/selection.jsonl):
   score = drawcheck penalty (-(10 errors + warnings + 0.1 info))
@@ -64,7 +64,7 @@ Selection (reference-free; every version's score is recorded in <out>/selection.
           device pitch: engine drawings and official drawings use different symbol scales, so absolute U / NN
           numbers are not comparable; see compactness_term)
         + prior log-likelihood (mean log p of the drawing's pairwise relations under the learned prior, when loaded)
-        + labels (-min(max(z - 2, 0), 4): z = (nets drawn as labels - expected) / sd, over the circuit's nets other
+        + labels (-min(max(z - 2, 0), 2): z = (nets drawn as labels - expected) / sd, over the circuit's nets other
           than supply and ground, expected from the dev official label rates by net class and fan-out in
           learned_conventions.json (a binomial expectation, sd floored at 1); judged on what the drawing shows, so
           the same for every version whatever made it - a model's draft, the engine on any rung, an editor edit.
@@ -72,7 +72,10 @@ Selection (reference-free; every version's score is recorded in <out>/selection.
           official practice unpenalised. It replaces the engine-rung fallback term (which penalised only engine
           all-labels rungs and never a draft that labels every net); the rung is still recorded (rung_fallback).
           Without it an all-labels drawing, which the drawing checker does not flag, can outscore a wired one (dev
-          ar-510: the realised draft at rung 5, z 3.84, beat the draft, z -0.16).
+          ar-510: the realised draft at rung 5, z 3.84, beat the draft, z -0.16). Cap 2, not 4: on the 14 dev probe
+          pairs with llm_direct's replies replayed as drafts, cap 4 chose B on ar-2393 (the draft labels 9 of 15
+          nets, z 6.4; B, DF-X 0.29 against the draft's 0.59) and lost 0.021 mean DF-X over {A, B}; cap 2 chooses
+          as the old rung term did (mean 0.583) and still rejects ar-510's all-labels B.
   Only deliverable versions are selectable; ties go to the earlier version.
 """
 from __future__ import annotations
@@ -132,6 +135,7 @@ USAGE_KEYS = ("input_tokens", "output_tokens", "cache_read", "cache_write")
 CONVENTIONS = Path(__file__).resolve().parent / "knowledge" / "learned_conventions.json"
 WEIGHTS = {"drawcheck": 1.0, "compactness": 1.0, "prior_ll": 1.0, "labels": 1.0}
 LABEL_Z_MARGIN = 2.0                 # label-excess z tolerated (dev official drawings: p95 1.64, p99 2.71)
+LABEL_CAP = 2.0                      # the most the labels term takes (dev probe A/B check, module docstring)
 LABEL_SD_FLOOR = 1.0
 METRIC_KEYS = {"util": "util", "strip": "strip"}       # scale-normalised version metric -> conventions entry
 PITCH_KEY = "nn_med_grid"                              # the dev distribution of the device pitch (median NN, grid)
@@ -259,7 +263,7 @@ def prior_ll(session, idx: int, prior) -> float | None:
 
 
 def label_term(session, idx: int, conv: dict | None, detail: dict | None = None) -> float | None:
-    """-min(max(z - LABEL_Z_MARGIN, 0), Z_CAP): how far the drawing labels more nets than official drawings would
+    """-min(max(z - LABEL_Z_MARGIN, 0), LABEL_CAP): how far the drawing labels more nets than official drawings would
     (module docstring). z = (k - mu) / max(sd, LABEL_SD_FLOOR), k = nets of the circuit other than supply and ground
     (fan-out >= 2) that version idx's drawing joins by name (n2s.drawing.label_nets), mu / sd of the binomial with the
     dev official label rate of each net (by class and fan-out, else by class; >= 5 dev cases). None without the
@@ -297,7 +301,8 @@ def label_term(session, idx: int, conv: dict | None, detail: dict | None = None)
     z = (k - mu) / max(math.sqrt(var), LABEL_SD_FLOOR)
     if detail is not None:
         detail.update({"labelled": k, "nets": n, "expected": round(mu, 3), "z": round(z, 3)})
-    return -min(max(z - LABEL_Z_MARGIN, 0.0), Z_CAP)
+    excess = min(max(z - LABEL_Z_MARGIN, 0.0), LABEL_CAP)
+    return -excess if excess > 0 else 0.0
 
 
 def label_fallback(session, v) -> bool | None:
@@ -746,7 +751,8 @@ def run_fixed(session, client, arm: str, budget: Budget | None = None, *, prior=
         raise ValueError(f"prior_bon{k} needs {k} drawing actions; the budget has {budget.max_actions} (give "
                          f"Budget(max_actions >= {k}); the arm is never capped silently)")
     wb = Workbench(session, budget, prior=prior, actor="rules" if name == "rules" else "prior")
-    wb.rel_paths = True                    # the model sees job-relative paths (no out-root / arm name; shared cache)
+    wb.stable_text = True                  # job-relative paths, no wall-clock figures: no out-root / arm name in a
+    #                                        request, and identical requests of different arms share the cache
     rec = _new_record(session, arm, "fixed", budget)
     rec["config"] = {"arm": name, "knobs": list(knobs), "max_model_calls": MAX_MODEL_CALLS}
     say = log or (lambda *_: None)
@@ -1118,7 +1124,7 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
         return {"version": idx, "sha": v.sha if v is not None else None,
                 "deliverable": bool(v is not None and v.deliverable),
                 "last": len(s.versions) - 1 if s.versions else None, "n_candidates": len(s.versions),
-                "spent": spent(rec, t0, wb)}
+                "spent": spent(rec, t0, wb), **({"infra_error": rec["infra_error"]} if rec.get("infra_error") else {})}
 
     cps = {"draft_only": checkpoint(A)}
 

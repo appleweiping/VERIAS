@@ -298,9 +298,11 @@ def guard_dir(path: Path, derived_from=None) -> str | None:
 
 
 # ===================================================================================================== arms
-def resolve_arm(label: str, k: int | None = None) -> dict:
-    """{label, driver, name, knobs, match} of a harness label (module docstring). Raises ValueError for run7.py's
-    arms and malformed labels."""
+def resolve_arm(label: str, k: int | None = None, exemplars: int | None = None) -> dict:
+    """{label, driver, name, knobs, match, exemplars} of a harness label (module docstring). Raises ValueError for
+    run7.py's arms and malformed labels. An exemplar count other than the arm's default (0 for llm_plan / llm_loop, 3
+    for the draft arms, 0 under -noex) is part of the label ('+ex<n>', e.g. llm_loop+ex3, the no-draft ablation), so
+    two configurations never share a record file."""
     from n2s.studio import drivers as D
 
     label = str(label).strip()
@@ -308,8 +310,18 @@ def resolve_arm(label: str, k: int | None = None) -> dict:
         base, match = label.split("~", 1)
         if base != "prior_bon":
             raise ValueError(f"'{label}': only prior_bon takes a matched count (prior_bon~<arm>)")
-        resolve_arm(match)                         # a valid label of its own
+        arm_, _, src = match.partition("@")       # a label of its own, or a derived label <arm>@<source>
+        D._parse_arm(arm_)
+        if src:
+            resolve_arm(src)
+        else:
+            resolve_arm(match)
         return {"label": f"prior_bon~{match}", "driver": None, "name": "prior_bon", "knobs": (), "match": match}
+    if "+ex" in label:
+        label, _, n = label.partition("+ex")
+        if not n.isdigit() or (exemplars is not None and int(n) != exemplars):
+            raise ValueError(f"'{label}+ex{n}': the exemplar count must be a number (and agree with --exemplars)")
+        exemplars = int(n)
     base0, _, rest = label.partition("-")
     if base0 in REFUSED:
         raise ValueError(f"'{label}' is refused here: {REFUSED[base0]}")
@@ -321,7 +333,12 @@ def resolve_arm(label: str, k: int | None = None) -> dict:
     name, _k, knobs = D._parse_arm(driver)
     if name not in D.ARMS:
         raise ValueError(f"unknown arm '{label}'; arms: {', '.join(D.ARMS)} (+ prior_full, prior_bon~<arm>)")
-    return {"label": lab, "driver": driver, "name": name, "knobs": knobs, "match": None}
+    default = (0 if "noex" in knobs else D.DRAFT_EXEMPLARS) if name in D.DRAFT_ARMS + D.CONTROL_ARMS else 0
+    if exemplars is not None and (name not in D.MODEL_ARMS or "noex" in knobs):
+        exemplars = None                            # the model-free arms and -noex show no exemplars
+    if exemplars is not None and int(exemplars) != default:
+        lab += f"+ex{int(exemplars)}"
+    return {"label": lab, "driver": driver, "name": name, "knobs": knobs, "match": None, "exemplars": exemplars}
 
 
 def _last_record(out_root: Path, split: str, label: str, pid: str) -> dict | None:
@@ -345,10 +362,10 @@ def matched_n_edits(out_root: Path, split: str, pid: str):
     return r["n_edits"] if isinstance(r.get("n_edits"), int) else 0
 
 
-def matched_look_ops(out_root: Path, split: str, pid: str, knobs=()) -> tuple:
-    """(number of look -> fix operations, source label) of the llm_draft_loop[-knobs] record of this pair, or
-    (None, label) without one."""
-    label = "-".join(["llm_draft_loop", *knobs])
+def matched_look_ops(out_root: Path, split: str, pid: str, knobs=(), suffix: str = "") -> tuple:
+    """(number of look -> fix operations, source label) of the llm_draft_loop[-knobs][+ex<n>] record of this pair,
+    or (None, label) without one."""
+    label = "-".join(["llm_draft_loop", *knobs]) + suffix
     r = _last_record(out_root, split, label, pid)
     if r is None:
         return None, label
@@ -381,8 +398,9 @@ def run_pair(pid: str, arm: str, split: str, out_root, *, client_factory=None, p
     from n2s.studio.tools import JOB_FILE, Budget
 
     out_root = Path(out_root)
-    info = resolve_arm(arm, k)
+    info = resolve_arm(arm, k, exemplars)
     label, name, knobs = info["label"], info["name"], info["knobs"]
+    exemplars = info.get("exemplars", exemplars)
     model = name in D.MODEL_ARMS
     code = code if code is not None else code_version(model)
     out = out_root / split / label / pid
@@ -411,7 +429,8 @@ def run_pair(pid: str, arm: str, split: str, out_root, *, client_factory=None, p
                 raise ValueError(f"no llm_plan record of {pid}: run llm_plan first or pass --n-edits")
             rec["n_edits_from"] = "llm_plan record"
         if name == "draft_random_fix" and n_edits is None:
-            n_edits, src = matched_look_ops(out_root, split, pid, knobs)
+            n_edits, src = matched_look_ops(out_root, split, pid, knobs, label[label.find("+ex"):] if "+ex" in label
+                                            else "")
             if n_edits is None:
                 raise ValueError(f"no {src} record of {pid}: run it first or pass --n-edits")
             rec["n_edits_from"] = f"{src} record (look -> fix operations)"
@@ -472,6 +491,8 @@ def run_pair(pid: str, arm: str, split: str, out_root, *, client_factory=None, p
                                             "arm": dname, "derived_from": label},
                                  "selected": ent["version"], "derived_sha": ent.get("sha"),
                                  "n_candidates": ent.get("n_candidates")})
+                    if ent.get("infra_error"):           # the model call failed before this arm's checkpoint
+                        drec["infra_error"] = ent["infra_error"]
                     if dsum is not None:
                         drec["draft"] = dsum
                     if dname == "llm_draft":
@@ -544,7 +565,7 @@ def main(argv=None) -> int:
     from n2s.studio import drivers as D
 
     try:
-        infos = [resolve_arm(x.strip(), a.k) for x in a.arm.split(",") if x.strip()]
+        infos = [resolve_arm(x.strip(), a.k, a.exemplars) for x in a.arm.split(",") if x.strip()]
     except ValueError as e:
         print(f"refused: {e}")
         return 2

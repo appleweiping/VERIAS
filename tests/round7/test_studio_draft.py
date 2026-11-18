@@ -123,13 +123,14 @@ def _fake_ops() -> types.ModuleType:
         return v, res
 
     m.apply_ops = apply_ops
-    try:                                    # the real readback, when the module (developed in parallel) imports
-        import importlib
+    import importlib
 
+    try:                                    # the real readback, when the module (developed in parallel) imports
         real = importlib.import_module("n2s.studio.ops")
-        m.annotate_adherence, m.adherence = real.annotate_adherence, real.adherence
     except Exception:  # noqa: BLE001
-        pass
+        real = None
+    if real is not None and hasattr(real, "annotate_adherence"):
+        m.annotate_adherence, m.adherence = real.annotate_adherence, real.adherence
     return m
 
 
@@ -238,6 +239,10 @@ def test_llm_draft_loop_repairs_realises_selects_and_loops(tmp_path, fake_ops, s
     assert a.plan == plan == b.plan and r["draft"]["plan_attached_to"] == [1]
     assert _rows_cols(plan) == _rows_cols(DRAFT_PLAN)
     assert _rows_cols(plan_from_drawing(s.drawing(2), s.circuit)) == _rows_cols(plan)   # B kept the arrangement
+    assert r["draft"]["coverage"] == {"placed": 6, "devices": 6, "fraction": 1.0}
+    if hasattr(fake_ops, "annotate_adherence"):                 # B's adherence to the draft plan, read back
+        ad = r["draft"]["B_adherence"]
+        assert ad["row"] == {"honoured": 6, "total": 6} and ad["col"] == {"honoured": 6, "total": 6}
     prov = {p["version"]: p for p in _prov(s)}                                     # last record per version
     assert [prov[i]["actor"] for i in range(3)] == ["llm"] * 3 and prov[1]["record"]["plan"] == plan
     assert [prov[i]["tool"] for i in range(3)] == ["import_sch", "import_sch", "draw_plan"]
@@ -295,7 +300,7 @@ def test_standalone_draft_arms_equal_the_derived_entries(tmp_path, fake_ops, sch
 
 # ============================================================================================== knobs
 def test_knobs_change_the_prompt_and_the_steps(tmp_path, sch):
-    from n2s.baselines.llm_direct7 import XSCHEM_FORMAT, instance_attributes, symbol_table
+    from n2s.baselines.llm_direct7 import SYSTEM, XSCHEM_FORMAT, instance_attributes, symbol_table
     from n2s.studio.brief import house_rules
 
     good, _bad = sch
@@ -306,11 +311,13 @@ def test_knobs_change_the_prompt_and_the_steps(tmp_path, sch):
     rb = D.run_fixed(sb, bare, "draft_only-noprior-norules-nobrief-noex", T.Budget(), prior=NoPrior())
     uf, ub = full.calls[0].messages[0].text, bare.calls[0].messages[0].text
     rules_line = house_rules().strip().splitlines()[0]
-    for hdr in ("# House rules", "# Analysis brief", "# Hints: the learned layout prior", "# Exemplars"):
+    for hdr in ("House rules:\n", "# Engineering context", "# Analysis brief", "# Hints: the learned layout prior",
+                "# Exemplars"):
         assert hdr in uf and hdr not in ub
     assert rules_line in uf and rules_line not in ub and rules_line not in bare.calls[0].system
     assert "confidence" in uf and "(confidence" not in ub                       # the prior's decisions as hints
-    assert full.calls[0].system == bare.calls[0].system == P.DRAFT_SYSTEM
+    # the system prompt is the direct baseline's, verbatim, whatever the knobs (context goes in the user message)
+    assert full.calls[0].system == bare.calls[0].system == P.DRAFT_SYSTEM == SYSTEM
     # without context the request is the direct baseline's mechanics verbatim (only its house rules are absent)
     c = sb.circuit
     assert ub == (f"Netlist (SPICE; the cell is the last .subckt):\n{DECK}\n\n{symbol_table()}\n\n"
@@ -336,14 +343,21 @@ def test_norepair_norealise_and_nosel(tmp_path, fake_ops, sch):
     r = D.run_fixed(s, ScriptedClient([_reply(bad)]), "llm_draft-norepair", T.Budget(), prior=NoPrior())
     assert r["draft"]["A"] is None and r["draft"]["B"] == 1 and s.versions[1].parent == 0
     assert r["deliverable"] and r["selected"] == 1 and _rows_cols(s.versions[1].plan) == _rows_cols(DRAFT_PLAN)
-    # -norealise: no B; the loop runs on A, and a plan op on A re-realises the draft's plan (not an empty plan)
+    # -norealise: no B, no plan attached to the draft, and look -> fix with editor operations only, so the engine
+    # never re-realises the draft (a plan operation is refused and retried; the editor operation is applied)
     s = _session(tmp_path, "norealise")
-    r = D.run_fixed(s, ScriptedClient([_reply(good), _look([{"op": "label_net", "net": "vO2"}], True)]),
-                    "llm_draft_loop-norealise", T.Budget(), prior=NoPrior())
-    assert [v.tag for v in s.versions] == ["draft0", "ops"] and r["config"]["realise"] is False
+    c = ScriptedClient([_reply(good), _look([{"op": "label_net", "net": "vO2"}], True),
+                        _look([{"op": "flip", "dev": "XM1"}], True)])
+    r = D.run_fixed(s, c, "llm_draft_loop-norealise", T.Budget(), prior=NoPrior())
+    assert r["config"]["realise"] is False and r["config"]["plan_attached"] is False
+    assert r["config"]["look_kinds"] == ["edit"] and s.versions[0].plan is None
+    assert r["draft"]["plan_attached_to"] == [] and _rows_cols(r["draft"]["plan"]) == _rows_cols(DRAFT_PLAN)
+    assert [v.tag for v in s.versions] == ["draft0"]                       # the fake refuses the flip: no new version
+    assert "is a plan operation; allowed here: edit" in r["model_calls"][1]["problems"][0]
+    look = c.calls[1].messages[0].text
+    assert "flip(" in look and "label_net(" not in look and len(c.calls) == 3
     assert "draft_plan_only" not in r["derived"] and r["derived"]["llm_draft"]["version"] == 0
-    assert s.versions[1].parent == 0 and _rows_cols(s.versions[1].plan) == _rows_cols(DRAFT_PLAN)
-    assert s.versions[1].plan["label_nets"] == ["vO2"] and r["derived"]["llm_draft"]["arm"] == "llm_draft-norealise"
+    assert r["derived"]["llm_draft"]["arm"] == "llm_draft-norealise"
     # -nosel: B whenever it is deliverable, whatever the selection score says; the loop: last deliverable version
     s = _session(tmp_path, "nosel")
     r = D.run_fixed(s, ScriptedClient([_reply(good), _look([{"op": "label_net", "net": "vO2"}], True)]),
@@ -396,7 +410,8 @@ def test_harness_records_match_analyze7(tmp_path, fake_ops, sch):
     root = tmp_path / "runs"
     recs = rs.run_pair(PID, "llm_draft_loop", "dev", root, prior=NoPrior(),
                        client_factory=lambda: Metered([_reply(bad), _reply(good), _look([], True)]), profile="scripted")
-    assert [r["arm"] for r in recs] == ["llm_draft_loop", "draft_only", "draft_plan_only", "llm_draft"]
+    assert [r["arm"] for r in recs] == ["llm_draft_loop", "draft_only@llm_draft_loop",
+                                        "draft_plan_only@llm_draft_loop", "llm_draft@llm_draft_loop"]
     ref = Drawing.from_json((BENCH / PID / "reference.json").read_text())
     main = recs[0]
     assert main["derived"] and not main.get("error") and main["render"] is True and main["final_sha_ok"]
@@ -413,8 +428,9 @@ def test_harness_records_match_analyze7(tmp_path, fake_ops, sch):
         back = Drawing.from_json((d / "drawing.json").read_text())
         assert F.score(back, ref, {n: n for n in back.devices if n in ref.devices})["DF_X"] == r["df_named"]["DF_X"]
         assert (d / "design.png").exists() and (d / "design.sch").exists()
-    der = {r["arm"]: r for r in recs[1:]}
+    der = {r["base_arm"]: r for r in recs[1:]}
     assert all(r["derived_from"] == "llm_draft_loop" for r in der.values())
+    assert all(r["harness"] == "run_studio" and r["code_version"] == main["code_version"] for r in recs)
     assert der["draft_only"]["calls"] == 2 and der["draft_only"]["out_tokens"] == 200 and main["calls"] == 3
     assert der["draft_only"]["selected"] == 1 and der["draft_plan_only"]["selected"] == 2
     assert list(der["draft_only"]["steps"]) == ["draft", "repair1"] and list(main["steps"])[-1] == "look1"
@@ -450,22 +466,281 @@ def test_harness_runs_the_matched_budget_controls(tmp_path, fake_ops):
     assert plan["n_edits"] == 1 and plan["calls"] == 1 and plan["deliverable"] and plan["config"]["arm"] == "llm_plan"
     (root / "dev" / "llm_plan.jsonl").write_text(json.dumps(plan, default=str) + "\n")
     rnd = rs.run_pair(PID, "random_edits", "dev", root, prior=NoPrior())[0]
-    assert rnd["n_edits_from"] == "llm plan record" and rnd["n_edits"] == 1 and rnd["calls"] == 0
+    assert rnd["n_edits_from"] == "llm_plan record" and rnd["n_edits"] == 1 and rnd["calls"] == 0
     bon = rs.run_pair(PID, "prior_bon2", "dev", root, prior=NoPrior())[0]
     assert bon["arm"] == "prior_bon2" and len(bon["candidates"]) == 2 and bon["calls"] == 0 and bon["deliverable"]
     assert bon["profile"] is None and isinstance(bon["df_named"]["DF_X"], float)
 
 
-def test_selection_penalises_the_engines_all_labels_fallback(tmp_path, sch):
-    from n2s.engine7 import PITCH_LADDER
+def test_selection_penalises_excess_labels_whatever_made_the_drawing(tmp_path, sch):
+    """The labels term judges what the drawing shows: an engine drawing and an imported (model) drawing that label
+    every net get the same penalty; a wired drawing gets none. The engine's fallback rung is recorded, not scored."""
+    from n2s.io import xschem as XS
 
     good, _bad = sch
-    s = _session(tmp_path, "fallback")
-    D.run_fixed(s, ScriptedClient([_reply(good)]), "llm_draft", T.Budget(), prior=NoPrior())
-    a, b = s.versions
-    ra = D.score_version(s, a)
-    assert ra["parts"]["fallback"] is None and D.score_version(s, b)["parts"]["fallback"] == 0.0
-    b.rung = len(PITCH_LADDER) + 1                     # as if the engine had needed its all-labels rung
-    rb = D.score_version(s, b)
-    assert rb["parts"]["fallback"] == -D.FALLBACK_PENALTY and D.label_fallback(s, b) is True
-    assert D.select_version(s, record=False).idx == (0 if ra["score"] > rb["score"] else 1) == 0
+    s = _session(tmp_path, "labels")
+    wb = T.Workbench(s, T.Budget(), prior=NoPrior())
+    from n2s.netlist import is_ground, is_supply
+
+    nets = sorted(n for n in s.circuit.nets() if not (is_ground(n) or is_supply(n)))
+    a = wb.import_sch(_write(tmp_path / "wired.sch", good), tag="wired", source="llm")
+    o = wb.call("draw_plan", {"plan": {"rows": DRAFT_PLAN["rows"], "cols": DRAFT_PLAN["cols"], "label_nets": nets}})
+    b = s.versions[o.version]
+    c = wb.import_sch(XS.write_xschem(s.drawing(b.idx), tmp_path / "all_labels.sch", circuit=s.circuit),
+                      tag="imported_labels", source="llm")
+    assert a.deliverable and b.deliverable and c.deliverable
+    conv = D.load_conventions()
+    ra, rb, rc = (D.score_version(s, v) for v in (a, b, c))
+    assert ra["parts"]["labels"] == 0.0 and ra["labels"]["labelled"] == 0
+    det: dict = {}
+    pen = D.label_term(s, b.idx, conv, det)
+    assert det["labelled"] == det["nets"] >= 3 and det["z"] > D.LABEL_Z_MARGIN and pen < 0
+    assert rb["parts"]["labels"] == rc["parts"]["labels"] == round(pen, 6)      # same drawing, same penalty
+    assert "fallback" not in ra["parts"] and rb["rung_fallback"] is False and ra["rung_fallback"] is None
+    assert D.select_version(s, record=False).idx == max((ra, rb, rc), key=lambda x: (x["score"], -x["version"]))[
+        "version"]
+
+
+def _write(path, text):
+    Path(path).write_text(text)
+    return path
+
+
+# ============================================================================================== parity with llm_direct
+def test_draft_only_with_house_rules_is_the_direct_baselines_request(tmp_path, sch):
+    """draft_only-noprior-nobrief-noex sends llm_direct7.run's first request byte for byte (system, user text,
+    max_tokens, JSON mode): same replay-cache fingerprint, so the context's gain is measured against the baseline."""
+    from n2s.baselines import llm_direct7
+    from n2s.studio.brief import house_rules
+
+    good, _bad = sch
+    direct = ScriptedClient([_reply(good)])
+    llm_direct7.run(DECK, tmp_path / "direct", direct, house_rules(), rounds=2, name=PID, render=False)
+    ours = ScriptedClient([_reply(good)])
+    D.run_fixed(_session(tmp_path, "ours"), ours, "draft_only-noprior-nobrief-noex", T.Budget(), prior=NoPrior())
+    qd, qo = direct.calls[0], ours.calls[0]
+    assert qo.system == qd.system and [m.text for m in qo.messages] == [m.text for m in qd.messages]
+    assert (qo.max_tokens, qo.json_output) == (qd.max_tokens, qd.json_output)
+    assert qo.fingerprint() == qd.fingerprint()
+
+
+# ============================================================================================== hints and the prior
+def test_hints_list_every_non_relation_decision_first():
+    D_ = [{"kind": "relation", "args": [f"A{i}", "left_of", f"B{i}"], "confidence": 0.99 - i / 1000}
+          for i in range(200)]
+    D_ += [{"kind": "orient", "args": ["M1", "L"], "confidence": 0.7},
+           {"kind": "label", "args": ["vb1"], "confidence": 0.55},
+           {"kind": "port_side", "args": ["vout", "R"], "confidence": 0.4}]
+    counts: dict = {}
+    txt = D.draft_hints({"decisions": D_}, max_lines=10, counts=counts).splitlines()
+    assert txt[0].startswith("- M1 gate on the L side") and "net vb1 drawn by name labels" in txt[1]
+    assert txt[2].startswith("- port vout on side R") and txt[3].startswith("- A0 left_of B0")
+    assert len(txt) == 11 and txt[-1].startswith("- ... not listed: 193 relation (confidence at most")
+    assert counts == {"label": {"shown": 1, "total": 1}, "orient": {"shown": 1, "total": 1},
+                      "port_side": {"shown": 1, "total": 1}, "relation": {"shown": 7, "total": 200}}
+
+
+def test_noprior_removes_the_prior_from_hints_and_selection(tmp_path, sch):
+    good, _bad = sch
+    s = _session(tmp_path, "with")
+    r = D.run_fixed(s, ScriptedClient([_reply(good)]), "llm_draft", T.Budget(), prior=FakePrior())
+    assert r["config"]["prior_in_selection"] is True and r["config"]["hints_shown"]["relation"]["shown"] > 0
+    assert all(x["parts"]["prior_ll"] is not None for x in r["selection"]["candidates"].values())
+    s = _session(tmp_path, "without")
+    r = D.run_fixed(s, ScriptedClient([_reply(good)]), "llm_draft-noprior", T.Budget(), prior=FakePrior())
+    assert r["config"]["prior_in_selection"] is False and not r["config"]["prior_hints"]
+    assert all(x["parts"]["prior_ll"] is None for x in r["selection"]["candidates"].values())
+    assert all(x["parts"]["prior_ll"] is None for x in r["scores"]) and "propose" not in _tools(s)
+
+
+# ============================================================================================== candidate B guard
+def test_a_draft_of_too_few_circuit_devices_gives_no_candidate_b(tmp_path, sch):
+    good, _bad = sch
+    other = re.sub(r"name=(RD1|RD2|XM1|XM2|IQ)\b", r"name=Z\1", good)          # only RL is a device of the circuit
+    s = _session(tmp_path, "cover")
+    r = D.run_fixed(s, ScriptedClient([_reply(other)]), "llm_draft-norepair", T.Budget(), prior=NoPrior())
+    d = r["draft"]
+    assert d["coverage"] == {"placed": 1, "devices": 6, "fraction": round(1 / 6, 4)} and d["B"] is None
+    assert "plan" not in d and d["plan_rejected"]["plan"]["rows"] == {"RL": 0}
+    assert not r["deliverable"] and any("coverage" in n for n in r["notes"]) and len(s.versions) == 1
+
+
+# ============================================================================================== infrastructure
+def test_infrastructure_failures_are_retried_not_repaired(tmp_path, sch, monkeypatch):
+    good, _bad = sch
+    waits = []
+    monkeypatch.setattr(D, "_sleep", waits.append)
+    fail = {"error": "claude CLI: error rc=1 Claude AI usage limit reached"}
+    c = ScriptedClient([fail, _reply(good)])
+    s = _session(tmp_path, "infra_once")
+    r = D.run_fixed(s, c, "draft_only", T.Budget(), prior=NoPrior())
+    assert r["deliverable"] and len(c.calls) == 2 and c.calls[0].fingerprint() == c.calls[1].fingerprint()
+    assert waits == [D.INFRA_BACKOFF_S[0]] and not r.get("infra_error") and r["n_answered"] == 1
+    assert r["model_calls"][0]["infra_error"] and r["spent"]["infra_failed"] == 1 and r["draft"]["rounds"][0]["ok"]
+    # every retry fails: the draft stops with infra_error, no repair message is ever sent
+    waits.clear()
+    c = ScriptedClient([fail] * (D.INFRA_RETRIES + 1) + [_reply(good)])
+    s = _session(tmp_path, "infra_all")
+    r = D.run_fixed(s, c, "draft_only", T.Budget(), prior=NoPrior())
+    assert len(c.calls) == D.INFRA_RETRIES + 1 and all(len(q.messages) == 1 for q in c.calls)
+    assert r["infra_error"].startswith("draft:") and not r["deliverable"] and len(waits) == D.INFRA_RETRIES
+    # a reply without the JSON object is the model's mistake: repaired, not retried
+    c = ScriptedClient(["I will draw it later.", _reply(good)])
+    r = D.run_fixed(_session(tmp_path, "model_err"), c, "draft_only", T.Budget(), prior=NoPrior())
+    assert c.calls[1].messages[-1].text == P.DRAFT_NO_SCH and not r.get("infra_error") and r["deliverable"]
+
+
+def test_the_per_pair_model_call_cap_counts_format_retries(tmp_path, fake_ops, sch):
+    good, bad = sch
+    c = ScriptedClient([_reply(bad), _reply(bad), _reply(good), "not json",
+                        _look([{"op": "label_net", "net": "vO1"}], False), _look([], True)])
+    s = _session(tmp_path, "cap")
+    r = D.run_fixed(s, c, "llm_draft_loop", T.Budget(), prior=NoPrior())
+    assert len(c.calls) == D.MAX_MODEL_CALLS == r["n_answered"] and r["n_retries"] == 1
+    assert [x["round"] for x in r["rounds"]] == [1] and any("model-call cap" in n for n in r["notes"])
+    assert list(r["steps"]) == ["draft", "repair1", "repair2", "look1"] and r["steps"]["look1"]["calls"] == 2
+
+
+# ============================================================================================== paths and the cache
+def test_requests_name_no_out_root_or_arm_and_share_the_cache(tmp_path, fake_ops, monkeypatch):
+    from n2s.model.client import CachedClient
+
+    monkeypatch.setattr(T, "TEXT_CAP", 10 ** 6)
+    plan_reply = json.dumps({"edits": [], "notes": "pair"})
+    look_reply = _look([], True)
+    reqs = {}
+    for root, arm in (("root_a/x/llm_loop", "llm_loop"), ("root_b/y/llm_loop-ish", "llm_loop")):
+        c = ScriptedClient([plan_reply, look_reply])
+        s = Session(DECK, tmp_path / root / PID, PID, render=False)
+        D.run_fixed(s, c, arm, T.Budget(), prior=NoPrior())
+        reqs[root] = c.calls
+        assert str(tmp_path) not in json.dumps([[m.text for m in q.messages] for q in c.calls])
+    a, b = reqs.values()
+    assert [q.fingerprint() for q in a] == [q.fingerprint() for q in b]
+    assert "saved file: v0/design.sch" in a[1].messages[0].text
+    # llm_plan and llm_loop share their first call through the replay cache
+    cache = tmp_path / "cache"
+    inner = ScriptedClient([plan_reply])
+    D.run_fixed(Session(DECK, tmp_path / "c" / "llm_plan" / PID, PID, render=False), CachedClient(inner, cache),
+                "llm_plan", T.Budget(), prior=NoPrior())
+    inner2 = ScriptedClient([look_reply])
+    r = D.run_fixed(Session(DECK, tmp_path / "c" / "llm_loop" / PID, PID, render=False),
+                    CachedClient(inner2, cache), "llm_loop", T.Budget(), prior=NoPrior())
+    assert r["model_calls"][0]["cached"] and not r["model_calls"][1]["cached"] and len(inner2.calls) == 1
+    assert inner2.calls[0].tag.startswith("look1")
+
+
+# ============================================================================================== matched controls
+def test_draft_random_fix_applies_random_operations_to_the_same_base(tmp_path, fake_ops, sch):
+    good, _bad = sch
+    loop = D.run_fixed(_session(tmp_path, "loop"), ScriptedClient([_reply(good), _look(
+        [{"op": "label_net", "net": "vO1"}, {"op": "relate", "a": "XM1", "rel": "left_of", "b": "XM2"}], True)]),
+        "llm_draft_loop", T.Budget(), prior=NoPrior())
+    assert loop["n_look_ops"] == 2
+    s = _session(tmp_path, "rnd")
+    c = ScriptedClient([_reply(good)])
+    r = D.run_fixed(s, c, "draft_random_fix", T.Budget(), prior=NoPrior(), n_edits=loop["n_look_ops"], seed=3)
+    assert len(c.calls) == 1 and r["loop_base"] == loop["loop_base"] and r["n_edits"] == 2
+    assert r["edits"] == D.random_edit_ops(s, 2, 3) and r["final_selection"]["how"] == "learned"
+    prov = _prov(s)
+    assert prov[-1]["actor"] == "random" and prov[-1]["tool"] == "apply_ops" and s.versions[-1].parent == r["loop_base"]
+    with pytest.raises(ValueError, match="-norealise"):
+        D._parse_arm("draft_random_fix-norealise")
+
+
+def test_prior_bon_samples_from_the_prior_and_never_caps_silently(tmp_path):
+    s = _session(tmp_path, "bon")
+    with pytest.raises(ValueError, match="needs 7 drawing actions"):
+        D.run_fixed(s, None, "prior_bon7", T.Budget(), prior=FakePrior())
+    r = D.run_fixed(s, None, "prior_bon3", T.Budget(), prior=FakePrior())
+    c = r["candidates"]
+    assert [x["how"] for x in c] == ["proposal", "prior_sample", "prior_sample"]
+    assert r["config"]["diversify"] == "prior_sample" and r["n_versions"] == 3
+    a = D.sample_plan({"label_nets": ["n1"]}, FakePrior(), s, "k")
+    assert a == D.sample_plan({"label_nets": ["n1"]}, FakePrior(), s, "k") and a["label_nets"] == ["n1"]
+    assert a["relations"] and all(len(x) == 4 and x[3] >= 1 for x in a["relations"])
+    assert D.sample_plan({}, NoPrior(), s, "k") is None
+
+
+# ============================================================================================== exemplars
+def test_exemplars_exclude_near_duplicates_of_a_benchmark_query(tmp_path):
+    from n2s.studio.brief import exemplars
+
+    s = Session((BENCH / "ag-2533" / "input.sp").read_text(), tmp_path / "q", "ag-2533", render=False)
+    ex = exemplars(s, 5)
+    assert ex and "ag-2519" not in {e["id"] for e in ex} and all(e["sim"] < 0.99 for e in ex)
+    s2 = Session((BENCH / "ag-2533" / "input.sp").read_text(), tmp_path / "q2", "my_own_netlist", render=False)
+    assert "ag-2519" in {e["id"] for e in exemplars(s2, 5)}                    # a user's netlist keeps them
+
+
+# ============================================================================================== harness provenance
+def test_harness_labels_guards_and_code_version(tmp_path, fake_ops, sch):
+    good, _bad = sch
+    rs = _load_script("run_studio")
+    an = _load_script("analyze7")
+    root = tmp_path / "runs"
+    for arm in ("rules", "prior", "oracle"):
+        with pytest.raises(ValueError, match="refused here"):
+            rs.resolve_arm(arm)
+    assert rs.resolve_arm("prior_full")["driver"] == "prior" and rs.resolve_arm("prior_bon")["label"] == "prior_bon4"
+    assert rs.resolve_arm("prior_bon~llm_draft@llm_draft_loop")["match"] == "llm_draft@llm_draft_loop"
+    # a non-default exemplar count is part of the label (the no-draft ablation llm_loop+ex3 is not L2's llm_loop)
+    assert rs.resolve_arm("llm_loop", exemplars=3)["label"] == "llm_loop+ex3" and rs.resolve_arm("llm_loop")["label"] \
+        == "llm_loop" and rs.resolve_arm("llm_draft_loop", exemplars=3)["label"] == "llm_draft_loop"
+    # a directory of another harness is never deleted: run7.py's job of the same name is refused and left alone
+    other = root / "dev" / "prior_full" / PID
+    other.mkdir(parents=True)
+    (other / "record.json").write_text(json.dumps({"pair": PID, "arm": "prior"}))
+    rec = rs.run_pair(PID, "prior_full", "dev", root, prior=NoPrior())[0]
+    assert rec["refused"] and json.loads((other / "record.json").read_text()) == {"pair": PID, "arm": "prior"}
+    (other / "record.json").unlink()
+    other.rmdir()
+    rec = rs.run_pair(PID, "prior_full", "dev", root, prior=NoPrior(), code={"code_version": "abc", "dirty": False})[0]
+    assert rec["arm"] == "prior_full" and rec["driver_arm"] == "prior" and rec["harness"] == "run_studio"
+    assert rec["code_version"] == "abc" and rec["deliverable"] and rec["n_candidates"] == 1
+    # derived records have labels, files and directories of their own; a standalone run cannot delete them
+    recs = rs.run_pair(PID, "llm_draft_loop", "dev", root, prior=NoPrior(), code={"code_version": "abc"},
+                       client_factory=lambda: ScriptedClient([_reply(good), _look([], True)]))
+    assert [r["arm"] for r in recs][1:] == [f"{a}@llm_draft_loop" for a in ("draft_only", "draft_plan_only",
+                                                                             "llm_draft")]
+    der = {r["base_arm"]: r for r in recs[1:]}
+    assert der["draft_only"]["config"]["look_rounds"] == 0 and der["draft_only"]["config"]["realise"] is False
+    assert der["llm_draft"]["o2"]["n"] == 2 and der["llm_draft"]["o2"]["regret"] >= 0
+    assert recs[0]["o2"]["selected"] == recs[0]["scored_version"]
+    assert (root / "dev" / "draft_only@llm_draft_loop" / PID / "final" / "design.sch").exists()
+    assert rs.guard_dir(root / "dev" / "draft_only@llm_draft_loop" / PID) is not None        # standalone: refused
+    assert rs.guard_dir(root / "dev" / "draft_only@llm_draft_loop" / PID, "llm_draft_loop") is None
+    # matched controls: prior_bon~<arm> takes that arm's candidate count of the pair
+    (root / "dev").mkdir(parents=True, exist_ok=True)
+    for r in recs:
+        with (root / "dev" / f"{r['arm']}.jsonl").open("a") as fh:
+            fh.write(json.dumps(r, default=str) + "\n")
+    assert rs.matched_k(root, "dev", PID, "llm_draft@llm_draft_loop") == der["llm_draft"]["n_candidates"] == 2
+    bon = rs.run_pair(PID, "prior_bon~llm_draft@llm_draft_loop", "dev", root, prior=NoPrior(),
+                      code={"code_version": "abc"})[0]
+    assert bon["driver_arm"] == "prior_bon2" and len(bon["candidates"]) == 2
+    nd, src = rs.matched_look_ops(root, "dev", PID)
+    assert nd == 0 and src == "llm_draft_loop"
+    assert "no llm_plan record" in rs.run_pair(PID, "random_edits", "dev", root, prior=NoPrior())[0]["error"]
+    # analyze7 refuses an arm whose records mix code versions, and leaves infrastructure failures out
+    rows = {"a": {"pair": "a", "code_version": "abc"}, "b": {"pair": "b", "code_version": "def"}}
+    assert an.mixing_problems("x", rows) and not an.mixing_problems("x", {"a": rows["a"]})
+    assert an.mixing_problems("x", {"a": {"pair": "a"}, "b": {"pair": "b", "derived_from": "llm_draft_loop"}})
+    assert an.infra_failures({"x": {"a": {"infra_error": "draft: timeout"}, "b": {}}}) == {"a": [("x", "draft: timeout")]}
+
+
+@pytest.mark.xfail(strict=False, reason="engine gap (place.py / realize.py, other workflow): plan rows and columns are "
+                                        "soft targets (W_PLAN 6 < W_ORDER 60, W_SYM 40) and lose to structural terms "
+                                        "on medium circuits; candidate B then does not realise the draft's intent")
+def test_engine_realises_a_complete_slot_plan_on_a_medium_pair(tmp_path):
+    ops = pytest.importorskip("n2s.studio.ops")
+    pid = "ar-2393"                                                      # dev, medium
+    s = Session((BENCH / pid / "input.sp").read_text(), tmp_path / pid, pid, render=False)
+    raw = plan_from_drawing(Drawing.from_json((BENCH / pid / "reference.json").read_text()), s.circuit)
+    plan, _ = sanitize_plan(s, raw)
+    plan = {k: plan[k] for k in ("rows", "cols")}
+    v = s.from_plan(plan, tag="slots")
+    adh = ops.adherence(plan, s.drawing(v.idx))
+    for t in ("row", "col"):
+        got = [a["honoured"] for a in adh if a["decision"]["type"] == t]
+        assert got and sum(got) / len(got) >= 0.9, (t, sum(got), len(got))

@@ -538,10 +538,11 @@ class Workbench:
         self.calls = 0
         self.actions = 0
         self.out = Path(session.out)
-        # model-facing paths: absolute (an agent reads the pictures and plans by path) or relative to the job
-        # directory (the fixed driver's prompts: no out-root, split or arm name in a request, so identical requests
-        # of different arms or runs share the replay cache and no arm name reaches the model)
-        self.rel_paths = False
+        # model-facing text: as is (an agent reads the pictures and plans by their absolute paths), or stable (the
+        # fixed driver's prompts): paths relative to the job directory and no wall-clock figures (gen_time), so no
+        # out-root, split or arm name reaches the model and identical requests of different arms or runs are
+        # byte-identical and share the replay cache
+        self.stable_text = False
         self.log_path = self.out / "tools.jsonl"
         self.finalized = session.final
         # a re-opened job (its versions restored by open_job) continues its counts; a new session starts at zero
@@ -666,8 +667,8 @@ class Workbench:
             return []
 
     def shown_path(self, path) -> str:
-        """A path as the model sees it: absolute, or relative to the job directory when rel_paths is set."""
-        if not path or not self.rel_paths:
+        """A path as the model sees it: absolute, or relative to the job directory when stable_text is set."""
+        if not path or not self.stable_text:
             return str(path)
         import os
 
@@ -715,8 +716,8 @@ class Workbench:
             L.append("findings: none")
         m = v.metrics or {}
         if m:
-            parts = [f"{k}={m[k]:.3g}" if isinstance(m.get(k), float) else f"{k}={m.get(k)}"
-                     for k in ("n", "util", "nn_med", "strip", "gen_time") if k in m]
+            keys = ("n", "util", "nn_med", "strip") + (() if self.stable_text else ("gen_time",))
+            parts = [f"{k}={m[k]:.3g}" if isinstance(m.get(k), float) else f"{k}={m.get(k)}" for k in keys if k in m]
             L.append("metrics: " + ", ".join(parts) + (f"; engine rung {v.rung}" if v.rung is not None else "")
                      + (f"; unrouted {m['route_failed']}" if m.get("route_failed") else ""))
             pa = m.get("plan_adherence")
