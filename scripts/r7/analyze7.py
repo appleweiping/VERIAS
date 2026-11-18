@@ -8,11 +8,12 @@ successful pairs only is reported separately (DF_X_ok) with its n.
 Refused (exit 2, unless --allow-mixed): an arm whose records (the last one per pair) come from more than one
 code_version, mix derived and standalone records or several sources, or mix harnesses - a table never mixes them;
 and a pair on which two model arms (LLM-direct, the studio's model arms) were shown different drafting mechanics:
-their records' mechanics_sha (llm_direct7.mechanics_sha: symbol table + instance attributes) differ, or one has it
-and the other predates it ("unrecorded"), so the paired comparison would compare different prompts.
+their records' mechanics_sha (llm_direct7.mechanics_sha: system prompt, symbol table, instance attributes, file format
+and repair messages) differ, or one has it and the other predates it ("unrecorded"), so the paired comparison would
+compare different prompts.
 Refused (exit 2, unless --allow-cross-version, which the table then names): arms whose records come from different
 code versions, or whose requests carried different house-rule texts (rules_sha; records from before the field count
-as 'unrecorded'), side by side.
+as 'unrecorded'; the EEschematic arm's prompts carry no house rules and are left out of that check), side by side.
 The framework's coupling completions (couplings_added: K cards the drawing lacked, written by the gate) are counted
 per arm in their own table.
 A pair whose record of any arm carries infra_error (the model call failed for infrastructure reasons: timeout, usage
@@ -109,9 +110,16 @@ def coupling_completions(data, pairs) -> dict:
     return out
 
 
+# model arms whose requests never carry the house rules (the EEschematic arm: its own prompts)
+RULE_FREE_HARNESSES = ("run_eesch",)
+
+
 def _rules_sha(r):
     """The house-rule sha a record's requests carried: 'none' (no rules, -norules), 'unrecorded' (a model record
-    from before the field), or the sha; None for a record without a model call (the rules do not apply)."""
+    from before the field), or the sha; None for a record without a model call, or of a harness whose prompts never
+    carry the house rules (RULE_FREE_HARNESSES: the EEschematic arm), where the rules do not apply."""
+    if r.get("harness") in RULE_FREE_HARNESSES:
+        return None
     for d in (r, r.get("config") or {}):
         if "rules_sha" in d:
             return d["rules_sha"] or "none"

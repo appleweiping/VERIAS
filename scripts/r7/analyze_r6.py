@@ -235,10 +235,10 @@ def request_lengths(man: dict, pairs: list, old_rules: Path, conv_old: dict) -> 
         assert u2.count(rules_new) == 1 and u2.count(b_new) == 1
         u_old = u2.replace(rules_new, rules_old).replace(b_new, b_old)
         from n2s.studio.prompts import draft_request
-        d_new, _ = draft_request(s.deck_text, symbol_table(), instance_attributes(s.circuit), XSCHEM_FORMAT,
-                                 rules=rules_new)
-        d_old, _ = draft_request(s.deck_text, symbol_table(), instance_attributes(s.circuit), XSCHEM_FORMAT,
-                                 rules=rules_old)
+        d_new, _ = draft_request(s.deck_text, symbol_table(s.circuit), instance_attributes(s.circuit),
+                                 XSCHEM_FORMAT, rules=rules_new)                     # llm_direct7.run's symbol table
+        d_old, _ = draft_request(s.deck_text, symbol_table(s.circuit), instance_attributes(s.circuit),
+                                 XSCHEM_FORMAT, rules=rules_old)
         rows.append({"pair": p, "tier": man[p]["complexity"], "draft_after": len(u2), "draft_before": len(u_old),
                      "direct_after": len(d_new), "direct_before": len(d_old)})
     out = {"n": len(rows), "rules_before": len(rules_old), "rules_after": len(rules_new), "by_tier": {}}

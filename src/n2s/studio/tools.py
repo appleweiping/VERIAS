@@ -154,10 +154,13 @@ _ADD = {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False
 # (name, description, schema, annotations); descriptions <= 900 characters (analog-canvas MCP ergonomics)
 TOOL_DOCS = [
     ("brief",
-     ("The netlist analysis, evidence-ordered: facts (ports, rails, devices, models, parameters, hierarchy), "
+     ("The netlist analysis, evidence-ordered: exact facts (ports with name class and topological direction, rails "
+      "and rail-like nets, name pairs, cells and their instances, parameters, coupled windings of K cards), "
       "recognised structures with their evidence and confidence (differential pairs, mirrors, cascodes, tails, loads, "
-      "bias branches, switches), the main signal path and feedback paths, and weak inferences as hypotheses. Read it "
-      "first. Evidence: analysis of the netlist, not of any drawing."),
+      "bias branches, switches, transformers), how often designers drew such structures that way in official dev "
+      "drawings (a statistic, not a fact of this circuit), the input and output nets, the main signal paths and "
+      "feedback elements, and weak function hypotheses (only those right in most dev cases). No device list: devices "
+      "and pins are in the netlist. Read it first. Evidence: analysis of the netlist, not of any drawing."),
      _obj({}), _RO),
     ("house_rules",
      ("The professional drawing conventions (function groups, orientation, mirror and differential structures, bias "

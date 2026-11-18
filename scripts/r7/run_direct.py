@@ -48,7 +48,7 @@ def one(pid, split, rules_text, rounds, profile, ledger, code=None):
         from n2s.bench7 import load_design
 
         deck = (BENCH / pid / "input.sp").read_text()
-        rec["mechanics_sha"] = mechanics_sha(load_design(deck, pid, flatten=False))   # symbol table + attributes
+        rec["mechanics_sha"] = mechanics_sha(load_design(deck, pid, flatten=False))   # llm_direct7.mechanics_text
         cl = get_client(profile, ledger=ledger)
         r = run(deck, out, cl, rules_text, rounds=rounds, name=pid)
         rec.update({k: v for k, v in r.items() if k != "rounds"})

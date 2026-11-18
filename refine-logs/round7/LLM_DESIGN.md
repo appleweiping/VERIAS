@@ -1258,3 +1258,23 @@ never selected (`select_version(..., exclude)`).
   flips: gate-only facing 9 of 18; clock gates 29% dev-wide.
 - **Siblings.** Whether the near-duplicate cut of exemplars (sim >= 0.99) should also cover same-batch siblings
   (|id difference| <= 5). They carry R1's gain.
+
+## 12. Merge of r7-llm into the dev branch (2026-11-18; with r7-kblocks and r7-eesch)
+
+What the model is shown after the merge (DEV_LOG "merge of r7-llm" has the checks):
+- **Shared drafting mechanics** (LLM-direct and every draft arm, the same objects): the system prompt, the deck, the
+  symbol table of the circuit (`llm_direct7.symbol_table(circuit)`: role blocks and the coupling symbol for decks
+  that need them; sections 7-9), the instance attributes, the .sch format and the repair messages (the gate's
+  feedback, no file, unreadable file, and r7-llm's label-only repair, section 11 R3). `llm_direct7.mechanics_sha`
+  hashes all of them (`mechanics_text`); before the merge it hashed the symbol table and the attributes only, which
+  missed r7-llm's label-only repair round. The repair templates live in llm_direct7 (`REPAIR`, `NO_SCH`,
+  `UNREADABLE`, `LABEL_ONLY_REPAIR`); prompts.py imports them, so the two arms cannot drift.
+- **House rules**: 8,537 characters, rules sha caf21ea26fd8da5f (section 11 R6), unchanged by the merge.
+- **Draft context** (draft arms only; defaults): brief version 2, confident prior hints, exemplars version 2
+  (section 11 R5). Brief version 2 states every coupling fact of the version-1 brief word for word: the top-level
+  coupled windings, a cell's windings with the coefficient resolved per instance ("not magnetically coupled" for
+  ct_inductor), and the transformer structures. It does not depend on PYTHONHASHSEED.
+- **Tools**: the brief tool's description is brief version 2's (no device list); SKILL.md is regenerated from it.
+- **analyze7**: the house-rule check of section 11 leaves out the EEschematic arm, whose prompts carry no house
+  rules. The code-version check still applies to it: a table of the EEschematic dev run (code 21070f13) beside arms
+  run at a later commit needs --allow-cross-version, and the table says so.

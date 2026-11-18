@@ -54,6 +54,13 @@ Every declared port of the cell needs one ipin/opin/iopin. Same-named labels/por
 LABEL_ONLY_REPAIR = ("The file was saved, reopened and netlisted by xschem. It matches the netlist, but it is not yet "
                      "a schematic:\n{feedback}\nThe picture shows what the file contains. Draw the signal nets as "
                      "wires and return the complete corrected file.")
+# The other repair messages of run(), as templates (the draft arms use the same objects: n2s.studio.prompts
+# DRAFT_REPAIR, DRAFT_NO_SCH, DRAFT_UNREADABLE); {feedback} is the gate's JSON (cut at 4,000 characters), {error} the
+# reader's exception.
+REPAIR = ("The file was saved, reopened and netlisted by xschem. It is not yet correct:\n{feedback}\nThe picture "
+          "shows what the file contains. Fix every difference and return the complete corrected file.")
+NO_SCH = "No .sch text found. Return the JSON object with the complete file in 'sch'."
+UNREADABLE = "The file could not be read by xschem: {error}. Return a corrected complete file."
 
 
 def label_only_finding(session, v) -> str | None:
@@ -147,14 +154,24 @@ ENGINE_SYM = {"nmos": "nmos4", "pmos": "pmos4", "npn": "npn", "pnp": "pnp", "njf
               "vcvs": "vcvs", "vccs": "vccs", "cccs": "cccs", "ccvs": "ccvs", "switch": "switch"}
 
 
+def mechanics_text(circuit) -> str:
+    """The drafting mechanics a model is shown for this circuit, in both arms (LLM-direct and the draft arms, the same
+    objects): the system prompt, symbol_table(circuit), instance_attributes(circuit), the .sch format and the repair
+    messages (REPAIR, NO_SCH, UNREADABLE and r7-llm's LABEL_ONLY_REPAIR), joined by NUL lines. The house rules are not
+    part of it (rules_sha, analyze7's cross-arm check), nor the draft arms' context sections (knobs)."""
+    return "\n\x00\n".join([SYSTEM, symbol_table(circuit), instance_attributes(circuit), XSCHEM_FORMAT, REPAIR, NO_SCH,
+                             UNREADABLE, LABEL_ONLY_REPAIR])
+
+
 def mechanics_sha(circuit) -> str:
-    """sha256 (16 hex) of the drafting mechanics a model is shown for this circuit: symbol_table(circuit) and
-    instance_attributes(circuit), the text the LLM-direct baseline and the draft arms share. Recorded per pair by
-    run_direct.py and run_studio.py (model arms); analyze7 refuses to compare two arms on a pair whose records carry
-    different values (one of them was run with another symbol table or attribute text)."""
+    """sha256 (16 hex) of mechanics_text(circuit). Recorded per pair by run_direct.py and run_studio.py (model arms);
+    analyze7 refuses to compare two arms on a pair whose records carry different values (one of them was shown
+    another symbol table, attribute text, system prompt, file format or repair message). Since the merge of r7-llm
+    it covers the repair messages too: records made before (symbol table + attributes only, and no label-only
+    repair round) carry other values and are refused against records made after."""
     import hashlib
 
-    return hashlib.sha256((symbol_table(circuit) + "\n\x00\n" + instance_attributes(circuit)).encode()).hexdigest()[:16]
+    return hashlib.sha256(mechanics_text(circuit).encode()).hexdigest()[:16]
 
 
 def instance_attributes(circuit) -> str:
@@ -257,8 +274,7 @@ def run(deck_text: str, out_dir, client, house_rules_text: str, rounds: int = 2,
             break
         sch = _extract_sch(resp)
         if not sch:
-            msgs += [Message("assistant", resp.text or ""),
-                     Message("user", "No .sch text found. Return the JSON object with the complete file in 'sch'.")]
+            msgs += [Message("assistant", resp.text or ""), Message("user", NO_SCH)]
             continue
         p = Path(out_dir) / f"direct{k}.sch"
         p.write_text(sch)
@@ -266,8 +282,7 @@ def run(deck_text: str, out_dir, client, house_rules_text: str, rounds: int = 2,
             v = s.from_sch(p, tag=f"direct{k}", parent=(len(s.versions) - 1) if s.versions else None, source="llm")
         except Exception as e:  # noqa: BLE001
             msgs += [Message("assistant", resp.text or ""),
-                     Message("user", f"The file could not be read by xschem: {type(e).__name__}: {str(e)[:300]}. "
-                                     "Return a corrected complete file.")]
+                     Message("user", UNREADABLE.format(error=f"{type(e).__name__}: {str(e)[:300]}"))]
             continue
         lo = label_only_finding(s, v) if k < rounds else None           # R3: the label-only must-fix
         if (v.deliverable and lo is None) or k == rounds:
@@ -283,9 +298,7 @@ def run(deck_text: str, out_dir, client, house_rules_text: str, rounds: int = 2,
         if lo is not None:
             fb["arrangement"] = [lo]
         msgs += [Message("assistant", resp.text or ""),
-                 Message("user", "The file was saved, reopened and netlisted by xschem. It is not yet correct:\n"
-                                 f"{json.dumps(fb, default=str)[:4000]}\nThe picture shows what the file contains. "
-                                 "Fix every difference and return the complete corrected file.", images=imgs)]
+                 Message("user", REPAIR.format(feedback=json.dumps(fb, default=str)[:4000]), images=imgs)]
     deliv = s.deliverable()
     best = deliv[-1] if deliv else None
     if best is not None:

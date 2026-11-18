@@ -216,16 +216,16 @@ Use it as the starting arrangement where the circuits correspond; change it wher
 DRAFT_OTHER_EXEMPLARS = """\
 # Other similar official drawings (their device names, not yours)
 {exemplars}"""
-# the repair messages of the LLM-direct baseline (n2s.baselines.llm_direct7.run), word for word
-DRAFT_REPAIR = ("The file was saved, reopened and netlisted by xschem. It is not yet correct:\n{feedback}\nThe picture "
-                "shows what the file contains. Fix every difference and return the complete corrected file.")
-DRAFT_NO_SCH = "No .sch text found. Return the JSON object with the complete file in 'sch'."
+# the repair messages of the LLM-direct baseline (n2s.baselines.llm_direct7.run): the same objects (they are part of
+# llm_direct7.mechanics_sha)
+from ..baselines.llm_direct7 import NO_SCH as DRAFT_NO_SCH  # noqa: E402
+from ..baselines.llm_direct7 import REPAIR as DRAFT_REPAIR  # noqa: E402
+from ..baselines.llm_direct7 import UNREADABLE as DRAFT_UNREADABLE  # noqa: E402
+
 # LLM_SPEC R3: a draft that passes the gate but reaches more than half of its wireable devices only through labels
 # gets a repair round with that finding, in both arms (llm_direct7.LABEL_ONLY_REPAIR, the same text); a draft that
 # fails the gate and is label-only carries the finding in its feedback ("arrangement").
 DRAFT_LABEL_ONLY = LABEL_ONLY_REPAIR
-DRAFT_UNREADABLE = ("The file could not be read by xschem: {error}. "
-                    "Return a corrected complete file.")
 
 RETRY = """\
 Your reply could not be used:

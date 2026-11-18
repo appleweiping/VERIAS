@@ -329,7 +329,7 @@ def test_knobs_change_the_prompt_and_the_steps(tmp_path, sch):
     assert full.calls[0].system == bare.calls[0].system == P.DRAFT_SYSTEM == SYSTEM
     # without context the request is the direct baseline's mechanics verbatim (only its house rules are absent)
     c = sb.circuit
-    assert ub == (f"Netlist (SPICE; the cell is the last .subckt):\n{DECK}\n\n{symbol_table()}\n\n"
+    assert ub == (f"Netlist (SPICE; the cell is the last .subckt):\n{DECK}\n\n{symbol_table(c)}\n\n"
                   f"{instance_attributes(c)}\n\n{XSCHEM_FORMAT}\n\nWrite the schematic.")
     assert rf["config"]["prompt_sections"] == ["house_rules", "brief", "prior_hints", "exemplars"]
     assert rb["config"]["prompt_sections"] == [] and rb["config"]["knobs"] == ["noprior", "norules", "nobrief", "noex"]
@@ -899,6 +899,7 @@ def test_analyze7_refuses_pairs_with_different_drafting_mechanics(tmp_path, sch)
     """Review finding: after the K / block changes the LLM-direct dev records (made with the old symbol table and
     attribute text on 22 dev_confirm90 pairs) could be tabulated against draft arms run at the new commit. Model
     records now carry mechanics_sha; analyze7 refuses a pair whose model arms differ (or predate the field)."""
+    from n2s.baselines import llm_direct7 as L7
     from n2s.baselines.llm_direct7 import instance_attributes, mechanics_sha, symbol_table
 
     an = _load_script("analyze7")
@@ -910,8 +911,14 @@ def test_analyze7_refuses_pairs_with_different_drafting_mechanics(tmp_path, sch)
     sha = mechanics_sha(s.circuit)
     assert recs[0]["mechanics_sha"] == sha and len(sha) == 16
     import hashlib
-    assert sha == hashlib.sha256((symbol_table(s.circuit) + "\n\x00\n" + instance_attributes(s.circuit))
-                                 .encode()).hexdigest()[:16]
+    # since the merge of r7-llm: system prompt, symbol table, attributes, file format and every repair message
+    parts = [P.DRAFT_SYSTEM, symbol_table(s.circuit), instance_attributes(s.circuit), L7.XSCHEM_FORMAT,
+             P.DRAFT_REPAIR, P.DRAFT_NO_SCH, P.DRAFT_UNREADABLE, P.DRAFT_LABEL_ONLY]
+    assert sha == hashlib.sha256("\n\x00\n".join(parts).encode()).hexdigest()[:16]
+    assert (P.DRAFT_REPAIR, P.DRAFT_NO_SCH, P.DRAFT_UNREADABLE) == (L7.REPAIR, L7.NO_SCH, L7.UNREADABLE)
+    old_sha = hashlib.sha256((symbol_table(s.circuit) + "\n\x00\n" + instance_attributes(s.circuit))
+                             .encode()).hexdigest()[:16]
+    assert sha != old_sha                 # a record made before the merge (r7-kblocks' sha) is refused, not paired
     eng = rs.run_pair(PID, "prior_full", "dev", tmp_path / "runs", prior=NoPrior(), code={"code_version": "abc"})[0]
     assert "mechanics_sha" not in eng                                  # an engine arm sees no drafting prompt
     new = {"pair": PID, "harness": "run_direct", "mechanics_sha": sha}

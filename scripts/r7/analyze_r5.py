@@ -543,7 +543,9 @@ EX_PREFIX = ("Evidence: official dev drawings of the closest topologies (device 
 
 def build_request(s, version: int, prior) -> tuple[str, dict]:
     """The draft_only request of a session as run_draft builds it, every section at version 1 (b0577d19) or at the
-    R5 defaults (brief2, confident_hints, exemplar_section), without a Workbench or a model call."""
+    R5 defaults (brief2, confident_hints, exemplar_section), without a Workbench or a model call. The symbol table is
+    run_draft's, symbol_table(s.circuit) (r7-kblocks: role blocks and the coupling note for decks with sub-circuit
+    instances or K cards; the same text as before for every other deck)."""
     from n2s.baselines.llm_direct7 import XSCHEM_FORMAT, instance_attributes, symbol_table
     from n2s.studio import brief as B
     from n2s.studio.brief2 import brief as brief_v2
@@ -565,8 +567,8 @@ def build_request(s, version: int, prior) -> tuple[str, dict]:
             sum(min(len(e["grid"]), 30) for e in ex[:1])
     info["n_exemplars"] = len(ex)
     info["top"] = (ex[0]["id"], ex[0]["sim"], len(ex[0]["grid"])) if ex else None
-    user, sections = draft_request(s.deck_text, symbol_table(), instance_attributes(s.circuit), XSCHEM_FORMAT,
-                                   rules=B.house_rules(), brief=brief, hints=hints, exemplars=ex_text,
+    user, sections = draft_request(s.deck_text, symbol_table(s.circuit), instance_attributes(s.circuit),
+                                   XSCHEM_FORMAT, rules=B.house_rules(), brief=brief, hints=hints, exemplars=ex_text,
                                    hints_version=version, exemplars_version=version)
     info["sections"] = sections
     return user, info
@@ -582,8 +584,12 @@ def requests_report(man: dict, pairs: list, label: str, check_saved: bool = Fals
         u1, i1 = build_request(s, 1, prior)
         u2, i2 = build_request(s, 2, prior)
         if check_saved:
+            # the saved requests predate r7-kblocks: compare with the symbol table they carried (symbol_table() without
+            # a circuit; it differs only for decks with sub-circuit instances or K cards)
+            from n2s.baselines.llm_direct7 import symbol_table
+            u1_saved = u1.replace(symbol_table(s.circuit), symbol_table(), 1)
             f = MAIN_RUNS / "draft_only" / p / "draft_request.txt"
-            same += f.exists() and f.read_text().split("===== user =====\n\n", 1)[1] == u1
+            same += f.exists() and f.read_text().split("===== user =====\n\n", 1)[1] == u1_saved
         sec1, sec2 = request_sections("x===== user =====\n\n" + u1), request_sections("x===== user =====\n\n" + u2)
         rows.append({"pair": p, "tier": man[p]["complexity"], "n_dev": man[p]["n_dev"], "v1": sec1, "v2": sec2,
                      "ex_v1": i1, "ex_v2": i2})
