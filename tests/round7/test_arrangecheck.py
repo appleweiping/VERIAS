@@ -6,6 +6,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
@@ -118,3 +120,139 @@ def test_learned_conventions_carry_the_mirror_rates_for_h37():
     assert "{{" not in txt and "%" in txt
     for rel in AC.RULE_ORDER:                      # every rule relation has its rate in the knowledge file
         assert AC.RATE_KEY[rel] in r
+
+
+# ============================================================================================== R3 findings
+from n2s.drawing import DWire  # noqa: E402
+
+
+def _pair_circuit():
+    """A resistively loaded NMOS differential pair: M1 / M2 on tail net t, loads R1 / R2 to vdd."""
+    return Circuit("t", [Device("M1", "nmos", {"d": "o1", "g": "inp", "s": "t"}),
+                         Device("M2", "nmos", {"d": "o2", "g": "inn", "s": "t"}),
+                         Device("R1", "res", {"p": "vdd", "n": "o1"}), Device("R2", "res", {"p": "vdd", "n": "o2"})])
+
+
+def res(name, x, y, p, n):
+    return DDevice(name, "res", pins={"p": DPin("p", x, y - 10, p), "n": DPin("n", x, y + 10, n)},
+                   bbox=(x - 5, y - 10, x + 5, y + 10))
+
+
+def _pair_drawing(wired=True, gates=("L", "R")):
+    """Loads above the pair; with wired=True the drains are wired to their loads and the sources to each other."""
+    dr = drawing(mos("M1", "nmos", 0, 60, gates[0], "o1", "inp", "t"), mos("M2", "nmos", 80, 60, gates[1], "o2", "inn", "t"),
+                 res("R1", 0, 20, "vdd", "o1"), res("R2", 80, 20, "vdd", "o2"))
+    if wired:
+        dr.wires = [DWire("o1", [(0, 30), (0, 50)]), DWire("o2", [(80, 30), (80, 50)]),
+                    DWire("t", [(0, 70), (0, 80), (80, 80), (80, 70)])]
+    else:
+        dr.labels = [DLabel(n, x, y) for n, x, y in (("o1", 0, 30), ("o1", 0, 50), ("o2", 80, 30), ("o2", 80, 50),
+                                                       ("t", 0, 70), ("t", 80, 70))]
+    return dr
+
+
+def test_label_only_counts_devices_reached_only_through_labels_and_the_must_fix():
+    c = _pair_circuit()
+    lo = AC.label_only(_pair_drawing(wired=False), c)
+    assert lo["devices"] == ["M1", "M2", "R1", "R2"] and lo["eligible"] == 4 and lo["share"] == 1.0
+    assert lo["nets"] == ["o1", "o2", "t"]
+    assert AC.repair_finding(_pair_drawing(wired=False), c) is not None
+    lo = AC.label_only(_pair_drawing(wired=True), c)
+    assert lo["devices"] == [] and lo["share"] == 0.0 and AC.repair_finding(_pair_drawing(wired=True), c) is None
+    # a wire on a rail never joins devices: the loads' shared vdd wire leaves them label-only on o1 / o2
+    dr = _pair_drawing(wired=False)
+    dr.wires = [DWire("vdd", [(0, 10), (80, 10)]), DWire("t", [(0, 70), (0, 80), (80, 80), (80, 70)])]
+    lo = AC.label_only(dr, c)
+    assert lo["devices"] == ["R1", "R2"] and lo["share"] == 0.5 and AC.repair_finding(dr, c) is None   # not > 0.5
+    msg = AC.label_only_message(AC.label_only(_pair_drawing(wired=False), c),
+                                {"distributions": {"label_only_share": {"mean": 0.0017}},
+                                 "rates": {"label_only_over_half": {"k": 1, "n": 2391}}})
+    assert msg.startswith("4 of 4 devices (M1, M2, R1, R2) reach every other device only through net labels")
+    assert "more than half in 1 of 2391 drawings" in msg and "not yet a schematic" in msg
+
+
+class _Pred:
+    """A prior stand-in: M1 above R1 (y) with p 0.9, R1 left_of R2 (x) with p 0.9, M1 left_of M2 with p 0.6."""
+
+    def predict_pairs(self, c, st=None):
+        return [("M1", "R1", [0.4, 0.3, 0.3], [0.9, 0.05, 0.05]), ("R1", "R2", [0.9, 0.05, 0.05], [0.1, 0.8, 0.1]),
+                ("M1", "M2", [0.6, 0.2, 0.2], [0.1, 0.8, 0.1])]
+
+
+def test_prior_conflicts_only_confident_relations_read_mirror_free():
+    c = _pair_circuit()
+    pc = AC.prior_conflicts(_pair_drawing(), c, _Pred(), rationale=False)
+    # M1 drawn below R1 against p 0.9 'above'; R1 left of R2 as predicted; M1-M2 rows agree; x of M1-M2 p 0.6 ignored
+    assert pc["mirrored"] is False and pc["confident"] == 2                # p >= 0.85: M1-R1 y, R1-R2 x
+    assert pc["conflicts"] == [{"a": "M1", "b": "R1", "axis": "y", "drawn": "below", "want": "above", "p": 0.9}]
+    # the whole drawing mirrored left-right: x relations are read mirror-free, so no x conflict appears
+    dr = _pair_drawing()
+    for d in dr.devices.values():
+        for p in d.pins.values():
+            p.x = -p.x
+        d.bbox = (-d.bbox[2], d.bbox[1], -d.bbox[0], d.bbox[3])
+    pc = AC.prior_conflicts(dr, c, _Pred(), rationale=False)
+    assert pc["mirrored"] is True and [x["axis"] for x in pc["conflicts"]] == ["y"]
+
+
+def test_findings_suggest_operations_by_what_can_act_on_the_version():
+    c = _pair_circuit()
+    dr = _pair_drawing(gates=("L", "L"))                 # the pair drawn with both gates left: one mirror finding
+    for mode, op in (("draft", {"op": "flip", "dev": "M2"}), ("pinned", {"op": "orient", "dev": "M2", "gate": "R"}),
+                     ("engine", {"op": "orient", "dev": "M2", "gate": "R"})):
+        r = AC.findings(dr, c, pred=_Pred().predict_pairs(c), mode=mode, rationale=False)
+        mf = [f for f in r["findings"] if f["code"] == "mirror_same_side"]
+        assert len(mf) == 1 and mf[0]["ops"] == [op] and mf[0]["devices"] == ["M1", "M2"]
+        assert mf[0]["evidence"]["want"] == "outward" and mf[0]["box"] == [-10, 50, 90, 70]
+        [pc] = [f for f in r["findings"] if f["code"] == "prior_conflict"]
+        assert pc["evidence"] == {"axis": "y", "drawn": "below", "want": "above", "p": 0.9}
+        if mode == "engine":
+            assert pc["ops"] == [{"op": "relate", "a": "M1", "rel": "above", "b": "R1"}]
+        elif mode == "pinned":                            # soft relations are refused on a pinned plan: place
+            # R1 is in row 0, so M1 cannot go above it: R1 moves below M1 instead
+            assert pc["ops"] == [{"op": "place", "dev": "R1", "row": 2, "col": 0}]
+        else:
+            assert pc["ops"] == [{"op": "move", "dev": "M1", "dx": 0, "dy": -80}]     # one pitch (40) above R1
+            assert all(x % 10 == 0 for x in (pc["ops"][0]["dx"], pc["ops"][0]["dy"]))
+        assert r["summary"]["mirror"] == 1 and r["summary"]["prior_conflicts"] == 1
+    # with a drawn grid given (the pinned plan's), place targets that grid
+    r = AC.findings(dr, c, pred=_Pred().predict_pairs(c), mode="pinned", rationale=False,
+                    grid={"M1": (3, 0), "M2": (3, 1), "R1": (1, 0), "R2": (1, 1)})
+    [pc] = [f for f in r["findings"] if f["code"] == "prior_conflict"]
+    assert pc["ops"] == [{"op": "place", "dev": "M1", "row": 0, "col": 0}]
+    with pytest.raises(ValueError, match="mode"):
+        AC.findings(dr, c, mode="other")
+
+
+def test_strip_label_only_terms_and_the_request_text():
+    c = _pair_circuit()
+    wide = drawing(*[mos(f"M{i}", "nmos", 40 * i, 0, "L", f"d{i}", f"g{i}", "vss") for i in range(1, 7)])
+    conv = {"distributions": {"aspect@simple": {"n": 100, "p50": 1.2, "p90": 2.3}}}
+    sc = AC.strip_check(wide, conv)
+    assert sc["class"] == "simple" and sc["aspect"] == 6.0 and sc["flagged"] is True
+    assert AC.strip_check(wide, None)["flagged"] is None and AC.size_class(26) == "complex"
+    r = AC.findings(wide, None, conv=conv, mode="pinned")
+    [f] = [f for f in r["findings"] if f["code"] == "strip"]
+    assert "6.0 times as wide as tall" in f["message"] and "median 1.2, 90% at most 2.3" in f["message"]
+    s = {"mirror": 1, "ruled": 4, "prior_conflicts": 2, "prior_confident": 4, "strip": True, "must_fix": True}
+    assert AC.arrangement_term(s) == -(0.25 + 0.5 + 1.0) and AC.label_only_term(s, 4.0) == -4.0
+    assert AC.label_only_term({**s, "must_fix": False}, 4.0) == 0.0 and AC.arrangement_term(None) is None
+    # the request lists must-fix first and at most per_code findings of each kind
+    lo = AC.findings(_pair_drawing(wired=False, gates=("L", "L")), c, mode="draft")["findings"]
+    fs = lo + [{"id": f"a{10 + k}", "code": "prior_conflict", "severity": "check", "devices": ["M1", "R1"],
+                "box": [0, 0, 1, 1], "message": f"m{k}", "ops": []} for k in range(8)]
+    txt = AC.findings_text(fs, per_code=3).splitlines()
+    assert "[label_only_device MUST FIX]" in txt[0] and "[mirror_same_side]" in txt[1]
+    assert sum("[prior_conflict]" in x for x in txt) == 3 and txt[-1] == "(+5 more prior_conflict findings of lower weight)"
+
+
+def test_learned_conventions_carry_the_r3_tables():
+    conv = json.loads((KNOW / "learned_conventions.json").read_text())
+    d = conv["distributions"]
+    for cls in ("simple", "medium", "complex"):
+        e = d[f"aspect@{cls}"]
+        assert e["n"] > 100 and 1.0 < e["p50"] < e["p90"] <= e["max"]
+    assert d["aspect@simple"]["p90"] < d["aspect@medium"]["p90"] < d["aspect@complex"]["p90"]
+    lo = d["label_only_share"]
+    assert lo["n"] > 2000 and lo["p90"] == 0.0 and lo["max"] < 1.0
+    assert conv["rates"]["label_only_over_half"]["rate"] < 0.005        # the must-fix almost never fires on officials

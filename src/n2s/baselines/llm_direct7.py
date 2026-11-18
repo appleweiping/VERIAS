@@ -41,6 +41,27 @@ C {n2s_vdd.sym} x y 0 0 {name=v1 lab=VDD}; ports C {n2s_ipin.sym|n2s_opin.sym|n2
 Every declared port of the cell needs one ipin/opin/iopin. Same-named labels/ports/supplies are one net."""
 
 
+# LLM_SPEC R3 (the draft arms apply the same rule, n2s.studio.drivers.run_draft): a file that passes the gate but
+# reaches more than half of its wireable devices only through net labels (n2s.studio.arrangecheck.label_only, the
+# label-only grids) is not delivered as it is while a repair round is left: it gets this message with the finding;
+# a file that fails the gate and is label-only carries the finding in its feedback under "arrangement". It stays a
+# deliverable version (not a gate failure): with no round left, the last deliverable file is delivered as before.
+LABEL_ONLY_REPAIR = ("The file was saved, reopened and netlisted by xschem. It matches the netlist, but it is not yet "
+                     "a schematic:\n{feedback}\nThe picture shows what the file contains. Draw the signal nets as "
+                     "wires and return the complete corrected file.")
+
+
+def label_only_finding(session, v) -> str | None:
+    """The must-fix label-only finding of version v (n2s.studio.arrangecheck.repair_finding), or None."""
+    try:
+        from ..studio.arrangecheck import repair_finding
+        from ..studio.drivers import load_conventions
+
+        return repair_finding(session.drawing(v.idx), session.circuit, load_conventions())
+    except Exception:  # noqa: BLE001 - no drawing to read: no finding
+        return None
+
+
 def symbol_table() -> str:
     from ..io import xschem as XS
 
@@ -155,11 +176,19 @@ def run(deck_text: str, out_dir, client, house_rules_text: str, rounds: int = 2,
                      Message("user", f"The file could not be read by xschem: {type(e).__name__}: {str(e)[:300]}. "
                                      "Return a corrected complete file.")]
             continue
-        if v.deliverable or k == rounds:
+        lo = label_only_finding(s, v) if k < rounds else None           # R3: the label-only must-fix
+        if (v.deliverable and lo is None) or k == rounds:
             break
+        imgs = [Path(v.png).read_bytes()] if v.png else []
+        if v.deliverable:
+            msgs += [Message("assistant", resp.text or ""),
+                     Message("user", LABEL_ONLY_REPAIR.format(feedback=lo), images=imgs)]
+            log[-1]["label_only"] = True
+            continue
         fb = {"named_ok": v.checks.get("named_ok"), "isomorphic": v.checks.get("iso"),
               "differences": v.checks.get("diffs") or v.checks.get("error"), "findings": v.checks.get("findings")}
-        imgs = [Path(v.png).read_bytes()] if v.png else []
+        if lo is not None:
+            fb["arrangement"] = [lo]
         msgs += [Message("assistant", resp.text or ""),
                  Message("user", "The file was saved, reopened and netlisted by xschem. It is not yet correct:\n"
                                  f"{json.dumps(fb, default=str)[:4000]}\nThe picture shows what the file contains. "

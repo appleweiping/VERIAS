@@ -20,7 +20,8 @@ Statistics (device names of input.sp and reference.json correspond by constructi
   labels         P(net drawn as labels | net class, fan-out bucket); by declared-port flag; per dataset
   port_side      P(side of a port / marker | class) with sides L R T B and I (inside), on the device extent
   distributions  compactness (U, NN median, strip; n2s.fidelity.compactness), device pitch, row / column steps,
-                 diff-pair half separation, crossings / bends / net labels per device
+                 diff-pair half separation, crossings / bends / net labels per device; R3: aspect@<size class>
+                 (the strip finding's table) and label_only_share (with their maximum), rate label_only_over_half
 
 Usage: python scripts/r7/learn_conventions.py [--limit N] [--no-index]
 """
@@ -470,6 +471,20 @@ def pair_stats(pid: str, row: dict, R: Rates, C: Cats, D: Dists, L: dict, P: dic
                 D.add(key, (x1 - x0) / u, ds, cx, f"distance between consecutive {key[:3]} clusters, grid units")
         D.add("crossings_per_device", len(crossing_points(rr)) / len(cen), ds, cx, "wire crossings per device")
         D.add("bends_per_device", len(bend_points(rr)) / len(cen), ds, cx, "wire bends per device")
+    # ---------------------------------------------------------------- R3 (n2s.studio.arrangecheck): aspect per size
+    # class (the strip finding's p90 table) and the label-only share (label_only_device)
+    from n2s.studio.arrangecheck import aspect, label_only, size_class
+    asp = aspect(rr, c)
+    if asp is not None:
+        sc = size_class(len(cen))
+        D.add(f"aspect@{sc}", asp, ds, cx, f"width / height of the device-centre box in pitches (+1 pitch each), "
+              f"drawings of {sc} size (arrangecheck.size_class: <= 10 devices simple, 11-25 medium, more complex)")
+    lo = label_only(rr, c)
+    if lo["eligible"]:
+        D.add("label_only_share", lo["share"], ds, cx, "share of the devices that share a non-rail net with another "
+              "device and reach every other device only through labels (arrangecheck.label_only)")
+        R.add("label_only_over_half", lo["share"] > 0.5, ds, "more than half of the wireable devices reached only "
+              "through labels (the R3 must-fix)")
 
 
 # ============================================================================ main
@@ -548,6 +563,9 @@ def main() -> int:
         "port_side": summarise_sides(P),
         "distributions": D.to_json(),
     }
+    for name in [k for k in D.v if k.startswith("aspect@") or k == "label_only_share"]:   # R3 keys: their maximum
+        if D.v[name]["*"]:
+            res["distributions"][name]["max"] = round(max(D.v[name]["*"]), 4)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(res, indent=1, sort_keys=False) + "\n")
     print(f"wrote {a.out}: {res['meta']['n_used']} pairs used, {len(failed)} failed")

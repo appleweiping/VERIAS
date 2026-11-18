@@ -16,7 +16,7 @@
   },
   "failed": [],
   "row_col_tie_pitch": 0.35,
-  "seconds": 5.7,
+  "seconds": 7.8,
   "note": "dev official drawings only; never val or test",
   "holdout_families": 90,
   "holdout_pairs": 107
@@ -740,6 +740,39 @@
      "k": 117,
      "n": 118,
      "rate": 0.9915
+    }
+   }
+  },
+  "label_only_over_half": {
+   "desc": "more than half of the wireable devices reached only through labels (the R3 must-fix)",
+   "k": 1,
+   "n": 2391,
+   "rate": 0.0004,
+   "by_dataset": {
+    "amsnet": {
+     "k": 0,
+     "n": 262,
+     "rate": 0.0
+    },
+    "analoggenie": {
+     "k": 0,
+     "n": 879,
+     "rate": 0.0
+    },
+    "analogretriever": {
+     "k": 1,
+     "n": 871,
+     "rate": 0.0011
+    },
+    "circuitthink": {
+     "k": 0,
+     "n": 30,
+     "rate": 0.0
+    },
+    "image2net": {
+     "k": 0,
+     "n": 349,
+     "rate": 0.0
     }
    }
   },
@@ -5205,6 +5238,195 @@
   }
  },
  "distributions": {
+  "aspect@complex": {
+   "desc": "width / height of the device-centre box in pitches (+1 pitch each), drawings of complex size (arrangecheck.size_class: <= 10 devices simple, 11-25 medium, more complex)",
+   "n": 178,
+   "mean": 2.2148,
+   "p10": 1.1956,
+   "p25": 1.475,
+   "p50": 1.8382,
+   "p75": 3.0158,
+   "p90": 3.6739,
+   "by_complexity": {
+    "complex": {
+     "n": 178,
+     "mean": 2.2148,
+     "p10": 1.1956,
+     "p25": 1.475,
+     "p50": 1.8382,
+     "p75": 3.0158,
+     "p90": 3.6739
+    }
+   },
+   "by_dataset": {
+    "analoggenie": {
+     "n": 150,
+     "mean": 2.2629,
+     "p10": 1.1793,
+     "p25": 1.4698,
+     "p50": 1.8223,
+     "p75": 3.291,
+     "p90": 3.7266
+    },
+    "analogretriever": {
+     "n": 5,
+     "mean": 2.0788,
+     "p10": 1.451,
+     "p25": 1.5132,
+     "p50": 1.9888,
+     "p75": 2.1631,
+     "p90": 2.8568
+    },
+    "image2net": {
+     "n": 23,
+     "mean": 1.9307,
+     "p10": 1.351,
+     "p25": 1.541,
+     "p50": 1.9231,
+     "p75": 2.3162,
+     "p90": 2.4991
+    }
+   },
+   "max": 4.8329
+  },
+  "aspect@medium": {
+   "desc": "width / height of the device-centre box in pitches (+1 pitch each), drawings of medium size (arrangecheck.size_class: <= 10 devices simple, 11-25 medium, more complex)",
+   "n": 541,
+   "mean": 1.6748,
+   "p10": 0.8457,
+   "p25": 1.1648,
+   "p50": 1.5214,
+   "p75": 2.0143,
+   "p90": 2.7932,
+   "by_complexity": {
+    "medium": {
+     "n": 541,
+     "mean": 1.6748,
+     "p10": 0.8457,
+     "p25": 1.1648,
+     "p50": 1.5214,
+     "p75": 2.0143,
+     "p90": 2.7932
+    }
+   },
+   "by_dataset": {
+    "amsnet": {
+     "n": 10,
+     "mean": 1.2864,
+     "p10": 0.8108,
+     "p25": 1.0234,
+     "p50": 1.3854,
+     "p75": 1.4847,
+     "p90": 1.6588
+    },
+    "analoggenie": {
+     "n": 268,
+     "mean": 1.6378,
+     "p10": 0.7694,
+     "p25": 1.0867,
+     "p50": 1.4089,
+     "p75": 2.0213,
+     "p90": 2.8756
+    },
+    "analogretriever": {
+     "n": 90,
+     "mean": 1.8996,
+     "p10": 1.1146,
+     "p25": 1.4245,
+     "p50": 1.7536,
+     "p75": 2.2124,
+     "p90": 2.8759
+    },
+    "circuitthink": {
+     "n": 5,
+     "mean": 1.625,
+     "p10": 1.1286,
+     "p25": 1.2143,
+     "p50": 1.4353,
+     "p75": 2.1956,
+     "p90": 2.2034
+    },
+    "image2net": {
+     "n": 168,
+     "mean": 1.6379,
+     "p10": 0.9671,
+     "p25": 1.2143,
+     "p50": 1.5447,
+     "p75": 1.9111,
+     "p90": 2.5202
+    }
+   },
+   "max": 4.5194
+  },
+  "aspect@simple": {
+   "desc": "width / height of the device-centre box in pitches (+1 pitch each), drawings of simple size (arrangecheck.size_class: <= 10 devices simple, 11-25 medium, more complex)",
+   "n": 1673,
+   "mean": 1.3739,
+   "p10": 0.6977,
+   "p25": 0.9125,
+   "p50": 1.1871,
+   "p75": 1.6389,
+   "p90": 2.2792,
+   "by_complexity": {
+    "simple": {
+     "n": 1673,
+     "mean": 1.3739,
+     "p10": 0.6977,
+     "p25": 0.9125,
+     "p50": 1.1871,
+     "p75": 1.6389,
+     "p90": 2.2792
+    }
+   },
+   "by_dataset": {
+    "amsnet": {
+     "n": 252,
+     "mean": 0.9707,
+     "p10": 0.4144,
+     "p25": 0.7101,
+     "p50": 0.9227,
+     "p75": 1.1578,
+     "p90": 1.4775
+    },
+    "analoggenie": {
+     "n": 461,
+     "mean": 1.2405,
+     "p10": 0.7226,
+     "p25": 0.8867,
+     "p50": 1.115,
+     "p75": 1.4432,
+     "p90": 1.8857
+    },
+    "analogretriever": {
+     "n": 776,
+     "mean": 1.5817,
+     "p10": 0.7923,
+     "p25": 1.0353,
+     "p50": 1.3787,
+     "p75": 1.9063,
+     "p90": 2.6884
+    },
+    "circuitthink": {
+     "n": 25,
+     "mean": 1.0701,
+     "p10": 0.7753,
+     "p25": 0.9622,
+     "p50": 1.1197,
+     "p75": 1.2,
+     "p90": 1.2546
+    },
+    "image2net": {
+     "n": 159,
+     "mean": 1.4336,
+     "p10": 0.8195,
+     "p25": 1.0175,
+     "p50": 1.3232,
+     "p75": 1.733,
+     "p90": 2.2738
+    }
+   },
+   "max": 5.9761
+  },
   "bends_per_device": {
    "desc": "wire bends per device",
    "n": 2392,
@@ -5548,6 +5770,93 @@
      "p90": 3.1757
     }
    }
+  },
+  "label_only_share": {
+   "desc": "share of the devices that share a non-rail net with another device and reach every other device only through labels (arrangecheck.label_only)",
+   "n": 2391,
+   "mean": 0.0017,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p50": 0.0,
+   "p75": 0.0,
+   "p90": 0.0,
+   "by_complexity": {
+    "complex": {
+     "n": 178,
+     "mean": 0.002,
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    },
+    "medium": {
+     "n": 541,
+     "mean": 0.0013,
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    },
+    "simple": {
+     "n": 1672,
+     "mean": 0.0019,
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "by_dataset": {
+    "amsnet": {
+     "n": 262,
+     "mean": 0.0,
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    },
+    "analoggenie": {
+     "n": 879,
+     "mean": 0.0009,
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    },
+    "analogretriever": {
+     "n": 871,
+     "mean": 0.0036,
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    },
+    "circuitthink": {
+     "n": 30,
+     "mean": 0.0,
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    },
+    "image2net": {
+     "n": 349,
+     "mean": 0.0008,
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "max": 0.5714
   },
   "n_cols": {
    "desc": "column clusters",

@@ -10,7 +10,8 @@ Arms (record labels; every record carries harness "run_studio"):
                   run7.py's arms and refused here), prior_bon<k>, prior_bon~<arm> (k per pair = the n_candidates of
                   <arm>'s record of the pair), llm_plan, llm_loop, random_edits (n_edits = the llm_plan record of the
                   pair; refused without one unless --n-edits), draft_random_fix[-knobs] (n_edits = the look -> fix
-                  operations of the llm_draft_loop[-knobs] record of the pair; same draft through the replay cache)
+                  operations the llm_draft_loop[-knobs] record of the pair APPLIED, n_look_ops_applied (records
+                  before LLM_SPEC R3: the operations it asked for); same draft through the replay cache)
 Several arms: --arm a,b,c.
 
 Per (pair, label): the job directory <out-root>/<split>/<label>/<pair>/ (the session: v<k>/, tools.jsonl,
@@ -202,6 +203,7 @@ def cost_fields(sp: dict) -> dict:
 
 RUN_KEYS = ("config", "selection", "final_selection", "fallbacks", "notes", "n_edits", "edits", "rounds", "candidates",
             "n_versions", "n_distinct", "n_distinct_deliverable", "loop_base", "n_candidates", "n_look_ops",
+            "n_look_ops_applied", "n_edits_applied", "random_fix",
             "n_answered", "n_retries", "infra_error", "infra_errors", "exemplar_c", "selection_c", "delivered_from")
 # what a derived arm is, whatever the loop's config says (look rounds, realisation, selection)
 DERIVED_CONFIG = {"draft_only": {"realise": False, "plan_attached": False, "look_rounds": 0, "look_kinds": [],
@@ -379,7 +381,9 @@ def matched_look_ops(out_root: Path, split: str, pid: str, knobs=(), suffix: str
     r = _last_record(out_root, split, label, pid)
     if r is None:
         return None, label
-    n = r.get("n_look_ops")
+    n = r.get("n_look_ops_applied")              # LLM_SPEC R3: the operations the loop APPLIED (refused ones not)
+    if not isinstance(n, int):                    # records before R3: the operations it asked for
+        n = r.get("n_look_ops")
     if not isinstance(n, int):
         n = sum(len(x.get("ops") or []) for x in r.get("rounds") or [])
     return n, label

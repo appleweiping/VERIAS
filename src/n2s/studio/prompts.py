@@ -105,7 +105,7 @@ Review round {round} of {rounds}. Below is version v{version} as saved, checked 
 
 {shown}
 
-# Your task
+{arrangement}# Your task
 Look at the picture and the findings as a senior designer reviewing a colleague's schematic. Name what is wrong \
 (grouping, device direction, broken symmetry or mirror structure, misplaced bias branch, a signal or feedback path \
 that is hard to follow, crossings, long wires, text collisions, ports inside the drawing, wasted space) and fix it \
@@ -117,6 +117,28 @@ Return ONE JSON object and nothing else:
 "done": <true when nothing worth fixing is left after these ops>, "notes": "<what you see, what remains>"}}
 The ops are applied in every case; "done": true ends the review after them (an empty "ops" list also ends it)."""
 
+# LLM_SPEC R3: the reference-free arrangement findings of the version (n2s.studio.arrangecheck.findings), placed in
+# LOOK_REQUEST's {arrangement} before "# Your task"; without findings {arrangement} is empty and the request is the
+# one before R3. {ops} names the operations that can act on this version (ARRANGEMENT_OPS by arrangecheck.plan_mode).
+LOOK_ARRANGEMENT = """\
+# Arrangement checks
+{findings}
+These compare your arrangement with how designers draw such circuits (measured on official dev drawings). They are \
+not errors in the file; each marks a place where the drawing departs from the usual convention. Fix them first, with \
+the operation each one suggests or another that removes it ({ops}), unless the circuit gives a reason to keep your \
+choice; give that reason in "notes". A MUST FIX finding is not a matter of style: fix it. Presentation problems \
+(text collisions, overlaps) come after.
+
+"""
+ARRANGEMENT_OPS = {
+    "pinned": "plan operations orient, mirror_pair, place and wire_net on this version's pinned plan, where relate, "
+              "group, order_groups and stack are refused; or editor operations flip and move",
+    "engine": "plan operations orient, mirror_pair, relate, group, order_groups and wire_net; or editor operations "
+              "flip and move",
+    "draft": "editor operations flip, move and swap; plan operations cannot redraw this version, which the engine did "
+             "not draw",
+}
+
 # ---------------------------------------------------------------------------------------------- draft arms
 # The draft step (drivers.run_fixed llm_draft / llm_draft_loop / draft_only / draft_plan_only, LLM_DESIGN.md
 # section 6) is the LLM-direct baseline (n2s.baselines.llm_direct7.run) with the engineer's context added: the SAME
@@ -126,6 +148,7 @@ The ops are applied in every case; "done": true ends the review after them (an e
 # decisions as hints and the slot grids of exemplars, introduced by DRAFT_CONTEXT_NOTE. Each context section is
 # optional (ablation knobs); with the house rules and no other section the request is byte-identical to
 # llm_direct7.run's first request, so draft_only-noprior-nobrief-noex IS the baseline (a test checks it).
+from ..baselines.llm_direct7 import LABEL_ONLY_REPAIR  # noqa: E402 - the baseline's label-only repair, verbatim
 from ..baselines.llm_direct7 import SYSTEM as DRAFT_SYSTEM  # the baseline's system prompt, verbatim
 
 DRAFT_REQUEST = """\
@@ -163,6 +186,10 @@ DRAFT_EXEMPLARS = "# Exemplars\n{exemplars}\n\n"
 DRAFT_REPAIR = ("The file was saved, reopened and netlisted by xschem. It is not yet correct:\n{feedback}\nThe picture "
                 "shows what the file contains. Fix every difference and return the complete corrected file.")
 DRAFT_NO_SCH = "No .sch text found. Return the JSON object with the complete file in 'sch'."
+# LLM_SPEC R3: a draft that passes the gate but reaches more than half of its wireable devices only through labels
+# gets a repair round with that finding, in both arms (llm_direct7.LABEL_ONLY_REPAIR, the same text); a draft that
+# fails the gate and is label-only carries the finding in its feedback ("arrangement").
+DRAFT_LABEL_ONLY = LABEL_ONLY_REPAIR
 DRAFT_UNREADABLE = ("The file could not be read by xschem: {error}. "
                     "Return a corrected complete file.")
 
@@ -244,15 +271,18 @@ def draft_request(deck: str, symbols: str, attributes: str, xschem_format: str, 
 
 __all__ = [
     "AGENT_TASK",
+    "ARRANGEMENT_OPS",
     "DRAFT_CONTEXT_NOTE",
     "DRAFT_EXEMPLARS",
     "DRAFT_HINTS",
+    "DRAFT_LABEL_ONLY",
     "DRAFT_NO_SCH",
     "DRAFT_REPAIR",
     "DRAFT_REQUEST",
     "DRAFT_SYSTEM",
     "DRAFT_UNREADABLE",
     "ENGINEER_SYSTEM",
+    "LOOK_ARRANGEMENT",
     "LOOK_REQUEST",
     "PLAN_REQUEST",
     "RETRY",

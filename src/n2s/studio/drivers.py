@@ -45,16 +45,24 @@ same selection, so arms differ only in who decides:
                          draft_only, draft_plan_only, llm_draft, llm_draft+C, llm_draft+C_learned), identical to what
                          the standalone arms give for the same draft reply
         draft_random_fix control of llm_draft_loop's look -> fix: the same draft and A / B choice (the replay cache
-                         gives the same draft reply), then n_edits RANDOM plan operations (random_edit_ops; the
-                         harness matches n_edits to llm_draft_loop's look -> fix operations of the pair) applied to
-                         the same base, then the same final selection
+                         gives the same draft reply), then RANDOM operations that can act on the same base (random_fix:
+                         editor operations on a draft, no soft relations on a pinned plan) until n_edits are APPLIED
+                         (the harness matches n_edits to the operations llm_draft_loop's look -> fix applied on the
+                         pair, n_look_ops_applied), then the same final selection
         knobs (arm-name suffixes, e.g. llm_draft_loop-noprior-norules): -noprior (no learned prior at all: no hints,
         no prior term in any selection) -norules -nobrief -noex (no exemplars; default k=3) -norealise (no
         candidate B, no plan attached to the draft, look -> fix with editor operations only, so the engine never
         re-realises the draft) -nosel (B if deliverable else A; the loop delivers its last deliverable version)
         -norepair (no repair round) -nocopy (no candidate C: the arms as before R1) -copylearned (the loop arms
-        choose C by the learned policy instead of prefer_c) -nomirror (no B': candidate B as before R2); the record's
-        'config' says what each one changed.
+        choose C by the learned policy instead of prefer_c) -nomirror (no B': candidate B as before R2) -nocheck (no
+        arrangement checks in the draft repair or the look -> fix request: both as before R3; the selection score
+        keeps its arrangement terms); the record's 'config' says what each one changed.
+        Arrangement checks (LLM_SPEC R3; n2s.studio.arrangecheck.findings, reference-free): a draft that reaches
+        more than half of its wireable devices only through labels is sent back with that finding while a repair
+        round is left (as LLM-direct, n2s.baselines.llm_direct7.run); each look -> fix request lists the version's
+        findings (label-only devices, mirror pairs, conflicts with the hold-out prior's confident relations, strip)
+        with operations that can act on it (look_arrangement), and records how many of its operations were applied
+        (n_look_ops_applied: the count draft_random_fix matches with operations that can act on its base).
         -norealise keeps C (C is the engine drawing an exemplar, not a re-realisation of the draft). A draft plan
         that places fewer than B_MIN_COVERAGE of the circuit's devices gives no candidate B (draft.coverage says why).
       (oracle is evaluation-only and run by the harness, never here)
@@ -96,6 +104,13 @@ Selection (reference-free; every version's score is recorded in <out>/selection.
           pairs with llm_direct's replies replayed as drafts, cap 4 chose B on ar-2393 (the draft labels 9 of 15
           nets, z 6.4; B, DF-X 0.29 against the draft's 0.59) and lost 0.021 mean DF-X over {A, B}; cap 2 chooses
           as the old rung term did (mean 0.583) and still rejects ar-510's all-labels B.
+        + W_ARRANGEMENT x arrangement (LLM_SPEC R3; n2s.studio.arrangecheck, reference-free: -(breaking mirror pairs /
+          ruled neighbour pairs + conflicts with the prior's relations of p >= 0.85 / such relations + 1 for a strip
+          wider than the dev p90 of its size class), in [-3, 0]; W_ARRANGEMENT 4 from the dev calibration on the
+          pilot candidate sets, DEV_LOG R3)
+        + label_only (-LABEL_ONLY_PENALTY = -4 when more than half of the wireable devices reach the others only
+          through labels: the must-fix of the draft repair, not a gate failure, so the engine's all-label rungs stay
+          deliverable)
   Only deliverable versions are selectable; ties go to the earlier version.
 """
 from __future__ import annotations
@@ -112,10 +127,13 @@ from pathlib import Path
 
 from ..model.base import Message, ModelRequest, ToolResult
 from .prompts import (
+    ARRANGEMENT_OPS,
+    DRAFT_LABEL_ONLY,
     DRAFT_NO_SCH,
     DRAFT_REPAIR,
     DRAFT_SYSTEM,
     DRAFT_UNREADABLE,
+    LOOK_ARRANGEMENT,
     LOOK_REQUEST,
     PLAN_REQUEST,
     RETRY,
@@ -142,7 +160,7 @@ ARMS = ("rules", "prior", "prior_bon", "llm_plan", "llm_loop", "random_edits", "
     CONTROL_ARMS
 MODEL_ARMS = ("llm_plan", "llm_loop") + DRAFT_ARMS + CONTROL_ARMS
 KNOBS = ("noprior", "norules", "nobrief", "noex", "norealise", "nosel", "norepair", "nocopy", "copylearned",
-         "nomirror")
+         "nomirror", "nocheck")
 C_ARMS = ("llm_draft", "llm_draft_loop", "draft_random_fix")   # the draft arms that draw candidate C (-nocopy: none)
 # how a draft arm chooses once candidate C exists (LLM_SPEC R1); both are recorded in every run (selection_c) and
 # give the derived arms llm_draft+C (prefer_c) and llm_draft+C_learned (learned)
@@ -168,7 +186,18 @@ REPAIR_ROUNDS = 2                    # repair rounds after the draft (-norepair:
 DRAFT_MAX_TOKENS = 32000             # as the direct baseline
 USAGE_KEYS = ("input_tokens", "output_tokens", "cache_read", "cache_write")
 CONVENTIONS = Path(__file__).resolve().parent / "knowledge" / "learned_conventions.json"
-WEIGHTS = {"drawcheck": 1.0, "compactness": 1.0, "prior_ll": 1.0, "labels": 1.0}
+# LLM_SPEC R3: the arrangement findings (n2s.studio.arrangecheck) in the selection score: 'label_only' is
+# -LABEL_ONLY_PENALTY for a drawing that reaches more than half of its wireable devices only through labels (fixed:
+# the must-fix), 'arrangement' the soft checks (arrangecheck.arrangement_term in [-3, 0]: breaking mirror pairs /
+# ruled pairs + prior conflicts / confident prior relations + strip), weighted by the dev calibration on the pilot
+# candidate sets (DEV_LOG R3, scripts/r7/analyze_r3.py: probe30 A / B' / C, w over 0 .. 32; 4 is the largest weight
+# at which neither the A / B nor the A / B / C choice loses on the pilot sets or on the LLM-direct dev90 check; the
+# term then weighs at most 12, about one drawcheck error)
+LABEL_ONLY_PENALTY = 4.0
+W_ARRANGEMENT = 4.0
+WEIGHTS = {"drawcheck": 1.0, "compactness": 1.0, "prior_ll": 1.0, "labels": 1.0, "arrangement": W_ARRANGEMENT,
+           "label_only": 1.0}
+RANDOM_FIX_TRIES = 3                 # draft_random_fix: apply_ops calls to reach the loop's count of applied ops
 LABEL_Z_MARGIN = 2.0                 # label-excess z tolerated (dev official drawings: p95 1.64, p99 2.71)
 LABEL_CAP = 2.0                      # the most the labels term takes (dev probe A/B check, module docstring)
 LABEL_SD_FLOOR = 1.0
@@ -274,16 +303,24 @@ def compactness_term(metrics: dict, conv: dict | None, detail: dict | None = Non
     return -sum(zs) / len(zs) if zs else None
 
 
+def _prior_pred(session, prior):
+    """The prior's pair predictions for the session's circuit (cached per prior on the session); None without a
+    prior that predicts pairs."""
+    if prior is None or not hasattr(prior, "predict_pairs"):
+        return None
+    cache = session.__dict__.setdefault("_studio_prior_pred", {})
+    if id(prior) not in cache:
+        cache[id(prior)] = prior.predict_pairs(session.circuit, session.st)
+    return cache[id(prior)]
+
+
 def prior_ll(session, idx: int, prior) -> float | None:
     """Mean log-likelihood of the drawing's pairwise relations (x and y class per candidate pair) under the prior."""
     if prior is None or not hasattr(prior, "predict_pairs"):
         return None
     from ..prior import reference_slots, rel_labels
 
-    cache = session.__dict__.setdefault("_studio_prior_pred", {})
-    if id(prior) not in cache:
-        cache[id(prior)] = prior.predict_pairs(session.circuit, session.st)
-    pred = cache[id(prior)]
+    pred = _prior_pred(session, prior)
     if not pred:
         return None
     dr = session.drawing(idx)
@@ -355,8 +392,24 @@ def label_fallback(session, v) -> bool | None:
     return v.rung >= len(PITCH_LADDER)
 
 
+def arrangement_summary(session, idx: int, prior=None, conv: dict | None = None) -> dict:
+    """The arrangement findings' summary of version idx (arrangecheck.findings: label-only share and must-fix, mirror
+    findings / ruled pairs, prior conflicts / confident relations with the prior given, strip), what the selection
+    terms 'arrangement' and 'label_only' read. Cached per version (a version's drawing never changes)."""
+    from .arrangecheck import findings
+
+    cache = session.__dict__.setdefault("_studio_arrangement", {})
+    key = (idx, id(prior) if prior is not None and hasattr(prior, "predict_pairs") else None, id(conv))
+    if key not in cache:
+        cache[key] = findings(session.drawing(idx), session.circuit, st=session.st, conv=conv, mode="draft",
+                              pred=_prior_pred(session, prior), rationale=False)["summary"]
+    return cache[key]
+
+
 def score_version(session, v, prior=None, conventions=None, weights=None) -> dict:
     """The reference-free selection score of one version and its parts (None = term not available)."""
+    from .arrangecheck import arrangement_term, label_only_term
+
     w = {**WEIGHTS, **(weights or {})}
     f = (v.checks or {}).get("findings") or {}
     conv = conventions if conventions is not None else load_conventions()
@@ -365,13 +418,20 @@ def score_version(session, v, prior=None, conventions=None, weights=None) -> dic
     parts = {"drawcheck": -(10.0 * f.get("errors", 0) + 1.0 * f.get("warnings", 0) + 0.1 * f.get("info", 0))
              if f else None,
              "compactness": compactness_term(v.metrics, conv, cdet),
-             "prior_ll": None, "labels": None}
+             "prior_ll": None, "labels": None, "arrangement": None, "label_only": None}
     note = ""
+    arr = None
     if v.deliverable:
         try:
             parts["labels"] = label_term(session, v.idx, conv, ldet)
         except Exception as e:  # noqa: BLE001 - a failing term is recorded, never a crash
             note = f"labels: {type(e).__name__}: {str(e)[:120]}"
+        try:
+            arr = arrangement_summary(session, v.idx, prior, conv)
+            parts["arrangement"] = arrangement_term(arr)
+            parts["label_only"] = label_only_term(arr, LABEL_ONLY_PENALTY)
+        except Exception as e:  # noqa: BLE001 - a failing term is recorded, never a crash
+            note = (note + "; " if note else "") + f"arrangement: {type(e).__name__}: {str(e)[:120]}"
     if v.deliverable and prior is not None:
         try:
             parts["prior_ll"] = prior_ll(session, v.idx, prior)
@@ -386,6 +446,8 @@ def score_version(session, v, prior=None, conventions=None, weights=None) -> dic
         rec["compactness"] = cdet
     if ldet:
         rec["labels"] = ldet
+    if arr is not None:
+        rec["arrangement"] = arr
     rec["rung_fallback"] = label_fallback(session, v)          # recorded, not scored (the labels term judges it)
     if note:
         rec["note"] = note
@@ -630,10 +692,18 @@ def canonical_arm(arm: str, k: int | None = None) -> str:
     return "-".join([f"prior_bon{k}" if name == "prior_bon" else name, *knobs])
 
 
-def random_edit_ops(session, n: int, seed: int = 0, specs=None) -> list[dict]:
-    """n random plan operations with valid arguments (the matched control of llm_plan), deterministic per
-    (session name, seed). Arguments are drawn from each operation's schema: device-, net- and port-named
-    properties get names of this circuit, enums a member, integers a small slot index, booleans a coin."""
+RANDOM_PLAN_OPS = ("relate", "place", "orient", "label_net", "wire_net", "port_side", "mirror_pair", "stack")
+RANDOM_EDIT_OPS = ("flip", "move", "swap", "align", "move_label")       # draft_random_fix on a drawing (R3)
+PINNED_REFUSED = ("relate", "stack")                                   # soft plan ops a pinned plan refuses
+
+
+def random_edit_ops(session, n: int, seed: int = 0, specs=None, *, kinds=("plan",),
+                    pinned: bool = False) -> list[dict]:
+    """n random operations with valid arguments (the matched controls of llm_plan and of llm_draft_loop's look ->
+    fix), deterministic per (session name, seed). kinds: 'plan' (RANDOM_PLAN_OPS; pinned=True leaves out the soft
+    relations a pinned plan refuses) and / or 'edit' (RANDOM_EDIT_OPS). Arguments are drawn from each operation's
+    schema: device-, net- and port-named properties get names of this circuit, enums a member, integers a small slot
+    index (a move's dx / dy: +-20 or +-40 units), booleans a coin."""
     from ..netlist import is_ground, is_supply
 
     specs = specs if specs is not None else (getattr(_mod("ops"), "OPS", {}) or {})
@@ -642,8 +712,9 @@ def random_edit_ops(session, n: int, seed: int = 0, specs=None) -> list[dict]:
     trans = sorted(d.name for d in session.circuit.devices if d.kind in ("nmos", "pmos", "npn", "pnp"))
     nets = sorted(x for x in session.circuit.nets() if not (is_ground(x) or is_supply(x)))
     ports = sorted(p for p in (session.circuit.ports or []) if p in nets) or nets
-    pool = [x for x in ("relate", "place", "orient", "label_net", "wire_net", "port_side", "mirror_pair", "stack")
-            if x in specs and _spec_get(specs[x], "kind") == "plan"]
+    names = (tuple(x for x in RANDOM_PLAN_OPS if not (pinned and x in PINNED_REFUSED)) if "plan" in kinds else ()) \
+        + (RANDOM_EDIT_OPS if "edit" in kinds else ())
+    pool = [x for x in names if x in specs and _spec_get(specs[x], "kind") in kinds]
     if not pool or len(devs) < 1:
         return []
     out, tries = [], 0
@@ -667,6 +738,8 @@ def random_edit_ops(session, n: int, seed: int = 0, specs=None) -> list[dict]:
                 args[p] = rng.choice(ps["enum"])
             elif ps.get("type") == "boolean":
                 args[p] = rng.random() < 0.5
+            elif ps.get("type") == "integer" and low in ("dx", "dy"):
+                args[p] = rng.choice((-40, -20, 20, 40))
             elif ps.get("type") == "integer":
                 args[p] = rng.randint(0, 3)
             elif ps.get("type") == "array":
@@ -686,7 +759,8 @@ def random_edit_ops(session, n: int, seed: int = 0, specs=None) -> list[dict]:
             elif low in ("name", "group"):
                 args[p] = f"g{rng.randint(1, 9)}"
             else:                                      # a device (a, b, dev, device, upper, lower, ...)
-                pick = [d for d in (trans if name in ("orient", "mirror_pair") and trans else devs) if d not in used]
+                pick = [d for d in (trans if name in ("orient", "mirror_pair", "flip") and trans else devs)
+                        if d not in used]
                 if not pick:
                     ok = False
                     break
@@ -979,15 +1053,35 @@ def _no_reply(rec: dict, step: str) -> str:
     return f"infrastructure failure: {ie}" if ie.startswith(step) else "no usable reply after the format retries"
 
 
+def look_arrangement(wb: Workbench, idx: int, kinds=("plan", "edit")) -> dict:
+    """The arrangement checks of version idx for the look -> fix request (LLM_SPEC R3; n2s.studio.arrangecheck):
+    {mode, findings, summary, text}. mode (arrangecheck.plan_mode) says what operations of `kinds` can act on the
+    version, and the suggested operations follow it: on a pinned plan orient and place (soft relations are refused
+    there), on an engine plan orient and relate, on a drawing plan operations cannot redraw (a draft) the editor's
+    flip and move. text = the request's '# Arrangement checks' section ('' without findings)."""
+    from .arrangecheck import findings, findings_text, plan_mode
+
+    s = wb.s
+    mode, grid = plan_mode(s, idx, kinds)
+    r = findings(s.drawing(idx), s.circuit, st=s.st, conv=load_conventions(), mode=mode, grid=grid,
+                 pred=_prior_pred(s, wb.loaded_prior()))
+    text = LOOK_ARRANGEMENT.format(findings=findings_text(r["findings"]), ops=ARRANGEMENT_OPS[mode]) \
+        if r["findings"] else ""
+    return {"mode": mode, "findings": r["findings"], "summary": r["summary"], "text": text}
+
+
 def _look_fix(wb: Workbench, client, system: str, rec: dict, cur: int, rounds: int, budget: Budget,
-              kinds=("plan", "edit")) -> int:
+              kinds=("plan", "edit"), check: bool = True) -> int:
     """Up to `rounds` look -> fix rounds from version `cur` (llm_loop, llm_draft_loop): show the version (picture
-    and findings), ask for operations of `kinds` (ask_json: strict, one format retry while the per-pair cap
-    MAX_MODEL_CALLS leaves a call for it, else stop with a fallback recorded), apply them as one new version,
-    continue from it; "done" or an empty list ends the review after the ops. A round is skipped when the cap is
-    reached. Returns the last version made (or `cur`)."""
+    and findings) with its arrangement checks (look_arrangement; check=False: none, the request as before R3), ask
+    for operations of `kinds` (ask_json: strict, one format retry while the per-pair cap MAX_MODEL_CALLS leaves a
+    call for it, else stop with a fallback recorded), apply them as one new version, continue from it; "done" or an
+    empty list ends the review after the ops. A round is skipped when the cap is reached. Each round records the
+    arrangement findings it showed and how many of its operations were applied (n_applied; rec['n_look_ops_applied']
+    sums them: the count draft_random_fix matches). Returns the last version made (or `cur`)."""
     s = wb.s
     kinds = tuple(kinds)
+    rec.setdefault("n_look_ops_applied", 0)
     for r in range(1, rounds + 1):
         if wb.actions >= budget.max_actions:
             rec["notes"].append(f"look-fix round {r} skipped: drawing budget spent")
@@ -998,8 +1092,15 @@ def _look_fix(wb: Workbench, client, system: str, rec: dict, cur: int, rounds: i
                                 "reached")
             break
         sh = wb.call("show", {"version": cur})
+        arr = None
+        if check:
+            try:
+                arr = look_arrangement(wb, cur, kinds)
+            except Exception as e:  # noqa: BLE001 - the checks are an aid: a failure is recorded, the round goes on
+                rec["notes"].append(f"look-fix round {r}: arrangement checks failed: {type(e).__name__}: "
+                                    f"{str(e)[:200]}")
         parts = [("text", LOOK_REQUEST.format(round=r, rounds=rounds, version=cur, shown=sh.text[:TEXT_CAP],
-                                              ops=_ops_help(kinds)))]
+                                              arrangement=arr["text"] if arr else "", ops=_ops_help(kinds)))]
         parts += [("image", p) for p in sh.images]
         fix = ask_json(client, system, [Message("user", parts=parts)],
                        lambda d: _reply_problems(wb, d, "ops", kinds, extra=("done", "notes")),
@@ -1008,11 +1109,17 @@ def _look_fix(wb: Workbench, client, system: str, rec: dict, cur: int, rounds: i
             rec["fallbacks"].append({"step": f"look{r}", "error": _no_reply(rec, f"look{r}"), "used": f"v{cur}"})
             break
         rnd = {"round": r, "base": cur, "ops": fix.get("ops"), "done": fix.get("done", False),
-               "notes": fix.get("notes", ""), "version": None}
+               "notes": fix.get("notes", ""), "version": None, "n_applied": 0}
+        if arr is not None:
+            rnd["arrangement"] = {"mode": arr["mode"], "summary": arr["summary"],
+                                  "findings": [{k: f[k] for k in ("id", "code", "severity", "devices", "ops")}
+                                               for f in arr["findings"]]}
         rec["rounds"].append(rnd)
         if fix.get("ops"):                     # the last fix comes with done = true: apply it, then stop
             wb.actor = "llm"
             o = wb.call("apply_ops", {"base": cur, "ops": fix["ops"]})
+            rnd["n_applied"] = sum(1 for x in (o.data or {}).get("results") or [] if x.get("status") == "applied")
+            rec["n_look_ops_applied"] += rnd["n_applied"]
             if o.version is not None and not o.is_error:
                 cur = rnd["version"] = o.version
             else:
@@ -1221,12 +1328,61 @@ def run_exemplar_copy(wb: Workbench, rec: dict, t0: float, seed: int = 0) -> dic
     return _finish(wb, rec, t0, select=False)
 
 
+def random_fix(wb: Workbench, rec: dict, base: int, n: int, seed: int = 0) -> int:
+    """draft_random_fix's operations (the matched control of llm_draft_loop's look -> fix): random operations that
+    can act on version `base` (arrangecheck.plan_mode: a draft takes editor operations only, a pinned plan no soft
+    relations), applied until `n` of them are APPLIED - the count the loop applied (n_look_ops_applied) - or
+    RANDOM_FIX_TRIES apply_ops calls are spent; each call continues from the newest version, as look -> fix rounds do.
+    Records edits (every operation tried, with its status), n_edits (the target) and n_edits_applied. Returns the
+    number applied."""
+    from .arrangecheck import plan_mode
+
+    s = wb.s
+    mode, _grid = plan_mode(s, base, ("plan", "edit"))
+    kinds = ("edit",) if mode == "draft" else ("plan", "edit")
+    rec.update({"edits": [], "n_edits": n, "n_edits_applied": 0, "random_fix": {"mode": mode, "kinds": list(kinds),
+                                                                                  "calls": 0}})
+    cur, done = base, 0
+    for t in range(RANDOM_FIX_TRIES if n > 0 else 0):
+        try:
+            ops = random_edit_ops(s, n - done, seed + 1000 * t, kinds=kinds, pinned=mode == "pinned")
+        except ModuleUnavailable as e:
+            rec["fallbacks"].append({"step": "random_fix", "error": str(e), "used": f"v{cur}"})
+            break
+        if not ops:
+            break
+        wb.actor = "random"
+        o = wb.call("apply_ops", {"base": cur, "ops": ops})
+        rec["random_fix"]["calls"] += 1
+        res = (o.data or {}).get("results") or []
+        st = {json.dumps(x.get("op"), sort_keys=True, default=str): x.get("status") for x in res}
+        rec["edits"] += [{**op, "status": st.get(json.dumps(op, sort_keys=True, default=str))} for op in ops]
+        done += sum(1 for x in res if x.get("status") == "applied")
+        if o.version is not None and not o.is_error:
+            cur = o.version
+        elif o.is_error:
+            rec["notes"].append(f"random operations: no new version: {o.text[:300]}")
+        if done >= n:
+            break
+    rec["n_edits_applied"] = done
+    if done < n:
+        rec["notes"].append(f"random operations: {done} of the matched {n} applied after "
+                            f"{rec['random_fix']['calls']} apply_ops calls")
+    return done
+
+
 def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float | None = None, *,
               rounds: int = LOOK_ROUNDS, exemplars: int | None = None, repair: int | None = None,
               n_edits: int | None = None, seed: int = 0, say=None) -> dict:
     """The draft arms and their random control (module docstring; LLM_DESIGN.md section 6) on a fresh Workbench.
     Use run_fixed."""
-    from ..baselines.llm_direct7 import XSCHEM_FORMAT, _extract_sch, instance_attributes, symbol_table
+    from ..baselines.llm_direct7 import (
+        XSCHEM_FORMAT,
+        _extract_sch,
+        instance_attributes,
+        label_only_finding,
+        symbol_table,
+    )
     from .draft import plan_from_drawing, sanitize_plan
 
     t0 = time.time() if t0 is None else t0
@@ -1237,6 +1393,7 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
     realise = name != "draft_only" and "norealise" not in knobs
     learned = "nosel" not in knobs
     loop = name in ("llm_draft_loop", "draft_random_fix")
+    check = "nocheck" not in knobs           # LLM_SPEC R3: arrangement checks in the repair and the look -> fix
     if "noprior" in knobs:               # no learned prior anywhere in this arm: no hints, no prior term in selection
         wb._prior = None
         wb.prior_note = "-noprior: the learned prior is not used in this arm"
@@ -1250,7 +1407,8 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
                 "look_rounds": rounds if name == "llm_draft_loop" else 0,
                 "prior_in_selection": wb.loaded_prior() is not None and learned,
                 "b_min_coverage": B_MIN_COVERAGE,
-                "mirror": MIRROR_POLICY if realise and "nomirror" not in knobs else None})
+                "mirror": MIRROR_POLICY if realise and "nomirror" not in knobs else None,
+                "arrangement_checks": check})
     copy_c = name in C_ARMS and "nocopy" not in knobs
     policy = "learned" if "copylearned" in knobs else C_POLICY
     cfg.update({"exemplar_copy": copy_c, "c_policy": policy if copy_c else None})
@@ -1331,12 +1489,24 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
         ent.update({"deliverable": v.deliverable, "named_ok": (v.checks or {}).get("named_ok"),
                     "iso": (v.checks or {}).get("iso"), "n_diffs": len((v.checks or {}).get("diffs") or [])})
         d["versions"].append(v.idx)
-        if v.deliverable or k == n_rep:
+        # LLM_SPEC R3, as LLM-direct (llm_direct7.run): a label-only file (more than half of the wireable devices
+        # reached only through labels) is sent back while a repair round is left, deliverable or not
+        lo = label_only_finding(s, v) if check and k < n_rep else None
+        if lo is not None:
+            ent["label_only"] = True
+        if (v.deliverable and lo is None) or k == n_rep:
             break
         imgs = [Path(v.png).read_bytes()] if v.png and Path(v.png).exists() else []
+        if v.deliverable:
+            msgs = msgs + [Message("assistant", r.text or ""),
+                           Message("user", DRAFT_LABEL_ONLY.format(feedback=lo), images=imgs)]
+            continue
+        fb = _draft_feedback(v)
+        if lo is not None:
+            fb["arrangement"] = [lo]
         msgs = msgs + [Message("assistant", r.text or ""),          # a new list: each request keeps its own turns
-                       Message("user", DRAFT_REPAIR.format(feedback=json.dumps(_draft_feedback(v),
-                                                                               default=str)[:4000]), images=imgs)]
+                       Message("user", DRAFT_REPAIR.format(feedback=json.dumps(fb, default=str)[:4000]),
+                               images=imgs)]
     drafts = d["versions"]
     A = next((i for i in reversed(drafts) if s.versions[i].deliverable), None)
     src = A if A is not None else next((i for i in reversed(drafts)
@@ -1450,23 +1620,13 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
         elif name == "llm_draft_loop":
             wb.actor = "llm"
             _look_fix(wb, client, engineer_system(budget, rules=rules or None), rec, base, rounds, budget,
-                      kinds=cfg["look_kinds"])
+                      kinds=cfg["look_kinds"], check=check)
             rec["n_look_ops"] = sum(len(x.get("ops") or []) for x in rec["rounds"])
-        else:                                  # draft_random_fix: the matched count of random plan operations
+        else:                                  # draft_random_fix: as many APPLIED random operations as the loop's
             if n_edits is None:
                 n_edits = 0
                 rec["notes"].append("n_edits not given (the matched llm_draft_loop count): 0 random operations")
-            try:
-                ops = random_edit_ops(s, int(n_edits), seed)
-            except ModuleUnavailable as e:
-                ops = []
-                rec["fallbacks"].append({"step": "random_fix", "error": str(e), "used": f"v{base}"})
-            rec["edits"], rec["n_edits"] = ops, len(ops)
-            if ops:
-                wb.actor = "random"
-                o = wb.call("apply_ops", {"base": base, "ops": ops})
-                if o.is_error:
-                    rec["notes"].append(f"random operations: no new version: {o.text[:300]}")
+            random_fix(wb, rec, base, int(n_edits), seed)
         if learned:
             fv = select_policy(s, policy, C, prior=prior, record=True) if copy_c else \
                 select_version(s, prior=prior, record=True)
