@@ -46,8 +46,10 @@ def choose_symbol(dev, info, rails, block_names=None):
     k = dev.kind
     if k in ("nmos", "pmos"):
         b = dev.pins["b"]
-        implied = (k == "nmos" and is_ground(b) and len(rails["gnd"]) == 1) or \
-                  (k == "pmos" and is_supply(b) and len(rails["vdd"]) == 1)
+        # the bulk is implied (3-terminal symbol) when it is the drawing's one ground / supply marker net; a rail
+        # drawn with labels instead of markers (realize: rail_label_nets) is no marker net
+        implied = (k == "nmos" and is_ground(b) and rails["gnd"] == [b]) or \
+                  (k == "pmos" and is_supply(b) and rails["vdd"] == [b])
         sym = LIB[f"{k}3"] if implied else LIB[f"{k}4"]
         # drawn drain/source follow the (possibly swapped) orientation from place.analyze_devices;
         # MOS drain/source are interchangeable under our 'ds' role matching
@@ -79,6 +81,22 @@ def choose_symbol(dev, info, rails, block_names=None):
 
 PRIMITIVE_KINDS = ("nmos", "pmos", "npn", "pnp", "njfet", "pjfet", "res", "cap", "ind", "diode", "vsrc", "isrc",
                    "vcvs", "vccs", "cccs", "ccvs", "switch")
+
+
+def rail_label_nets(c: Circuit) -> set:
+    """Rails of the rail context (netlist.rail_context: a plan's `rails`, the supply-like detector; readability step
+    s7) that realize draws with rail-name labels instead of markers: a supply (ground) of the context when the deck
+    also has a supply (ground) named as such. Each marker kind is one implied-bulk root in the drawing (extract binds a
+    3-terminal MOS's bulk to THE supply / ground marker net), so a second supply marker net would turn every
+    3-terminal PMOS bulked on the named supply into a 4-terminal one with a supply marker per bulk."""
+    from .netlist import is_ground_by_name, is_supply_by_name
+    nets = c.nets()
+    out = set()
+    for test, by_name in ((is_supply, is_supply_by_name), (is_ground, is_ground_by_name)):
+        rail = [n for n in nets if test(n)]
+        if any(by_name(n) for n in rail):
+            out |= {n for n in rail if not by_name(n)}
+    return out
 
 
 def block_name_widths(c: Circuit) -> dict:
@@ -117,6 +135,8 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             text_clear=False) -> Schematic:
     """rail_labels (last-resort fallback only): rail pins get rail-name labels first, and any rail symbol that is
     still needed carries the rail's name, so every rail connection is made by name.
+    Rails of the rail context beside a rail of the same role named as such (rail_label_nets; readability step s7)
+    always get rail-name labels at their pins instead of markers, placed after the signal label nets.
     port_tail: the longest port tail (in device pitches, `device_pitch`) realize draws; None = no cap and none of the
     step-s4 lane choices (n2s.portpolicy).
     side_tail_off: labelled port nets whose glyph goes to the label stub of a pin, not on a tail out to the side (the
@@ -130,13 +150,15 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     sch = Schematic(name=c.name)
     sch.meta["text_clear"] = bool(text_clear)
     rails = {"gnd": sorted({n for n in c.nets() if is_ground(n)}), "vdd": sorted({n for n in c.nets() if is_supply(n)})}
+    label_rails = rail_label_nets(c)
+    sym_rails = {k: [n for n in v if n not in label_rails] for k, v in rails.items()}
     by = {d.name: d for d in c.devices}
     block_names = block_name_widths(c)
 
     # ---------------------------------------------------------------- device instances
     for d in c.devices:
         info = pl.info[d.name]
-        sym, pm = choose_symbol(d, info, rails, block_names)
+        sym, pm = choose_symbol(d, info, sym_rails, block_names)
         want_v = bool(pl.flipV.get(d.name, False))         # only a plan orient sets it (place.py)
         if want_v and d.kind in ("nmos", "pmos") and pm.get("d") == "d" and d.pins["d"] == d.pins["s"]:
             pm = {**pm, "d": "s", "s": "d"}                 # same net on both ends: swap the drawn roles anyway
@@ -217,8 +239,12 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
 
     # rails: a local power symbol per rail pin, along the pin's escape direction
     nid = 0
+    rail_label_jobs = []
     for t, net in rail_jobs:
         nid += 1
+        if net in label_rails:      # a rail of the rail context beside a rail named as such: rail-name labels, never
+            rail_label_jobs.append((nid, t, net))     # a marker (rail_label_nets); placed after the signal labels
+            continue
         sym = LIB["gnd"] if is_ground(net) else LIB["vdd"]
         owner = t.owner[1] if t.owner and str(t.owner[1]).startswith("dev_") else ""
         # a plan-flipped device, or a block whose fixed pin sides put a rail on the 'wrong' side (e.g. a block's
@@ -365,6 +391,31 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
                 if port_esc is not None:        # a side tail: the glyph's terminal faces back into the drawing
                     terms[f"{net}@{i}"][1] = Terminal(f"{net}@{i}", _cell(lab.pin_xy("t")), port_esc,
                                                       ("pin", lab.id, "t"))
+
+    # rails of the rail context drawn with rail-name labels (rail_label_nets): after the signal labels, which are
+    # all-or-nothing per net; a declared port's glyph takes the place of the label of its outermost pin toward the
+    # left (as a labelled port net's does); the pins whose label does not fit are wired together and the wire named
+    # after routing
+    declared_ports = set(c.ports or [])
+    glyph_at = {}
+    for net in sorted({n for _i, _t, n in rail_label_jobs} & declared_ports):
+        for t in _outward([t_ for _i, t_, n in rail_label_jobs if n == net], "L"):
+            pinst = _place_port_stub(sch, t, net, blocked, avoid(net), "L")
+            if pinst is not None:
+                glyph_at[net] = t
+                terms[f"{net}@rp"] = [t, label_terminal(pinst, t, f"{net}@rp")]
+                at_label.append(net)
+                break
+    for nid_, t, net in rail_label_jobs:
+        if glyph_at.get(net) is t:
+            continue
+        lab = _place_label(sch, t, net, blocked, avoid(net))
+        if lab is not None:
+            terms[f"{net}@r{nid_}"] = [t, label_terminal(lab, t, f"{net}@r{nid_}")]
+        else:
+            terms.setdefault(net, []).append(t)
+            if net not in post_name:
+                post_name.append(net)
 
     # ---------------------------------------------------------------- route
     allc = [t.cell for ts in terms.values() for t in ts] + list(blocked)

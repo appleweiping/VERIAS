@@ -12,7 +12,8 @@
   bends      the bends of that chain
   drawn      whether the net has a pin in the drawing at all (a port of a net that reaches only implied bulks can only
              be joined by name)
-  rail       a ground / supply net by name
+  rail       a ground / supply net: by name, or drawn with ground / supply markers (a rail the plan or the engine's
+             supply-like detector names, n2s.railpolicy; readability step s7: its port is joined by name like VDD's)
 
 The summary counts floating glyphs of drawn signal nets (`floating_signal`), of rails (`floating_rail`) and of nets
 with no pin (`floating_undrawn`), the longest tail in pitches and the tails longer than `cap` pitches (default 3, the
@@ -70,11 +71,12 @@ def port_report(d: Drawing, cap: float = TAIL_CAP) -> dict:
         for e in (pts[0], pts[-1]):
             ends.setdefault((net, _key(e, q)), []).append((ln, nb))
     rows = []
+    marked = {lab.net for lab in d.labels if lab.kind in ("power", "ground") and lab.net}
     for lab in d.labels:
         if lab.kind != "port" or not lab.net:
             continue
         net, pt = lab.net, (lab.x, lab.y)
-        rail = bool(is_ground(net) or is_supply(net))
+        rail = bool(is_ground(net) or is_supply(net) or net in marked)
         drawn = bool(pins.get(net))
         how, tail, bends = "name", None, None
         if any(abs(x - pt[0]) <= tol and abs(y - pt[1]) <= tol for x, y in pins.get(net, ())):

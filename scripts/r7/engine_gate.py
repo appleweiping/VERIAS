@@ -230,7 +230,11 @@ def run_one(job: dict) -> tuple[dict, str | None]:
                     # pin (unmet), ports re-hung after a failed route, glyphs at a label stub, pins joined by name
                     "ports": {k: v for k, v in (r.info.get("ports") or {}).items()
                               if k in ("unmet", "rehung", "at_label", "side_tail_off", "by_name", "stubbed")} or None,
-                    "pin_refused": "pin_refused" in r.info, "pin_relaxed": "pin_relaxed" in r.info})
+                    "pin_refused": "pin_refused" in r.info, "pin_relaxed": "pin_relaxed" in r.info,
+                    # the rails beside those named as such (readability step s7; absent before it): the plan's
+                    # `rails`, or the supply-like detector's for a plan without rows / cols
+                    "rails": {k: v for k, v in (r.info.get("rails") or {}).items() if k in ("mode", "supply",
+                                                                                             "ground")} or None})
         n_r, n_c = getattr(pl, "n_rows", 0) or 0, getattr(pl, "n_cols", 0) or 0
         rec.update({"n_rows": n_r or None, "n_cols": n_c or None,
                     "occupancy": (len(pl.row) / (n_r * n_c)) if (pl is not None and n_r and n_c) else None,

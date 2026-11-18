@@ -28,8 +28,9 @@ apply_ops the call's base and all its op results), <out>/proposal.json the learn
 Plans: draw_plan takes a whole plan, or `from`: "proposal" / "v<k>" to draw a plan by reference (a large circuit's
 plan does not fit in a 12k-character tool result: propose shows it inline only when it is short and names its file
 otherwise). The plan keys are the engine's: relations, rows, cols, blocks, block_order, label_nets, wire_nets, pairs,
-orient, port_side, islands, axis, first, label_policy, port_policy, compact, text_clear (MODEL_PLAN_KEYS; PLAN_KEYS adds
-the pin-only keys of plans read from drawings); every one is validated against the circuit before anything is drawn.
+orient, port_side, islands, axis, first, label_policy, port_policy, compact, text_clear, rails (MODEL_PLAN_KEYS; PLAN_KEYS
+adds the pin-only keys of plans read from drawings); every one is validated against the circuit before anything is
+drawn.
 
 The learned prior is loaded once per process (load_prior) and wrapped in MemoPrior, so the proposal and the
 selection score's prior log-likelihood share one prediction per circuit.
@@ -50,6 +51,7 @@ from pathlib import Path
 from ..compact import SCHEMA as COMPACT_SCHEMA
 from ..labelpolicy import SCHEMA as LABEL_POLICY_SCHEMA
 from ..portpolicy import SCHEMA as PORT_POLICY_SCHEMA
+from ..railpolicy import SCHEMA as RAILS_SCHEMA
 from ..pinplace import PIN_DEVICE_KEYS, PIN_KEYS, PIN_SCHEMA, SOFT_KEYS
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -65,9 +67,11 @@ REL_OPS = ("left_of", "right_of", "above", "below", "same_row", "same_col")
 # are model-facing and keep their pinned meaning; PLAN_KEYS lists each key once. label_policy (n2s.labelpolicy,
 # readability step s3) is the engine's label policy after placement; port_policy (n2s.portpolicy, step s4) how
 # port_side is honoured (tail cap, placement pull); compact (n2s.compact, steps s5 / s6) the compaction after routing;
-# text_clear (n2s.realize, step s5) whether the routing grid reserves every text xschem draws.
+# text_clear (n2s.realize, step s5) whether the routing grid reserves every text xschem draws; rails (n2s.railpolicy,
+# step s7) the nets drawn as supply / ground rails besides those named as such.
 MODEL_PLAN_KEYS = ("relations", "rows", "cols", "blocks", "block_order", "label_nets", "wire_nets", "pairs", "orient",
-                   "port_side", "islands") + SOFT_KEYS + ("label_policy", "port_policy", "compact", "text_clear")
+                   "port_side", "islands") + SOFT_KEYS + ("label_policy", "port_policy", "compact", "text_clear",
+                                                          "rails")
 PLAN_KEYS = MODEL_PLAN_KEYS + tuple(k for k in PIN_KEYS if k not in MODEL_PLAN_KEYS)
 PLAN_INLINE = 6000                   # characters of plan JSON shown inline (longer plans: a file + draw_plan "from")
 
@@ -163,6 +167,7 @@ MODEL_PLAN_SCHEMA = _obj({
     "text_clear": {"type": "boolean",
                    "description": "true: wires keep off every text xschem draws (device names and values, marker and "
                                   "port names, port glyphs); false (default): the round-2 name boxes"},
+    "rails": RAILS_SCHEMA,                              # one definition (n2s.railpolicy.SCHEMA)
 })
 PLAN_SCHEMA = _obj({**MODEL_PLAN_SCHEMA["properties"], **PIN_SCHEMA})       # what plan_problems accepts
 OP_ITEM = {"type": "object", "required": ["op"],
@@ -200,10 +205,10 @@ TOOL_DOCS = [
       "`from`: \"proposal\" or \"v<k>\" to draw that plan (edit it with apply_ops). Plan keys: relations [[a, op, b(, "
       "w)]] with op left_of/right_of/above/below/same_row/same_col; rows/cols {dev: n}; blocks [{name, devices}]; "
       "block_order; label_nets; wire_nets; pairs [[a, b]] (mirrored); orient {dev: {gate: L|R, flip_v}}; "
-      "port_side {net: L|R|T|B}; islands true|false (cut at label nets; off with rows/cols); axis {dev: V|H}, "
+      "port_side {net: L|R|T|B}; islands true|false (cut at label nets); axis {dev: V|H}, "
       "first {dev: pin role or net on top/left} (two-terminals); label_policy {rate, span} | \"none\" (label "
-      "long nets); port_policy {tail, pull, free} | \"none\" (tail cap; pull to port_side); compact \"full\" | "
-      "\"lines\" | \"off\" (packing); text_clear (wires avoid texts). One drawing action."),
+      "long nets); port_policy {tail, pull, free} | \"none\"; compact \"full\" | \"lines\" | \"off\" "
+      "(packing); text_clear (wires avoid texts); rails {supply, ground} (extra rails). One drawing action."),
      _obj({"plan": MODEL_PLAN_SCHEMA,
            "from": {"type": "string", "description": "\"proposal\" (the last propose result) or \"v<k>\" (the plan "
                                                      "of version k): draw that plan instead of typing it"},
@@ -414,7 +419,30 @@ def plan_problems(session, plan) -> list[str]:
     pp = plan.get("port_policy")
     if isinstance(pp, str) and pp != "none":
         errs.append(f"plan.port_policy: {pp!r} is not \"none\" (or give {{tail, pull, free}})")
+    errs += _rails_problems(plan.get("rails"), net)
     errs += _pose_problems(session.circuit, plan)
+    return errs
+
+
+def _rails_problems(rails, net) -> list[str]:
+    """plan.rails (n2s.railpolicy): unknown nets, a net in both roles or listed twice, a net named as a rail of the
+    other role (a ground by its name cannot be a supply). A net already a rail of the same role by its name is
+    accepted (no change; draft.sanitize_plan drops it)."""
+    from ..netlist import is_ground_by_name, is_supply_by_name
+    if not isinstance(rails, dict):
+        return []
+    errs, seen = [], {}
+    for role in ("supply", "ground"):
+        for n in rails.get(role) or []:
+            net(n, f"plan.rails.{role}")
+            other = is_ground_by_name(n) if role == "supply" else is_supply_by_name(n)
+            if other:
+                errs.append(f"plan.rails.{role}: '{n}' is a {'ground' if role == 'supply' else 'supply'} rail by "
+                            f"its name")
+            if n in seen:
+                errs.append(f"plan.rails.{role}: '{n}' is " + ("listed twice" if seen[n] == role else
+                                                                f"also in plan.rails.{seen[n]}"))
+            seen.setdefault(n, role)
     return errs
 
 

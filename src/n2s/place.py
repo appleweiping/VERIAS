@@ -44,7 +44,7 @@ from dataclasses import dataclass, field
 
 from ortools.sat.python import cp_model
 
-from .netlist import Circuit, Device, is_ground, is_supply
+from .netlist import Circuit, Device, is_ground, is_ground_by_name, is_supply, is_supply_by_name
 from .ablation import on as abl
 from .recognize import Structures, recognize, upper_lower
 
@@ -220,8 +220,14 @@ def _with_plan_pairs(st: Structures, pairs) -> Structures:
 
 
 def _place_single(c: Circuit, st: Structures | None = None, plan: dict | None = None, time_limit: float = 10.0,
-                  seed: int = 0, use_symmetry: bool = True, use_rows: bool = True, workers: int = 4) -> Placement:
+                  seed: int = 0, use_symmetry: bool = True, use_rows: bool = True, workers: int = 4,
+                  rail_costs: bool | None = None) -> Placement:
+    """rail_costs: whether the CP-SAT rail costs (W_RAIL / W_GND) apply to rails that are rails only by the rail
+    context (netlist.rail_context: a plan's `rails`, the supply-like detector; n2s.railpolicy, readability step s7);
+    None = rail_place_costs(plan). Rails named as such always have them."""
     st = st or recognize(c)
+    if rail_costs is None:
+        rail_costs = rail_place_costs(plan)
     orient = (plan or {}).get("orient") or {}
     infos, lvl = analyze_devices(c, orient)
     pose = two_terminal_plan_pose(c, infos, plan)       # plan axis / first: before the rows are counted
@@ -278,9 +284,13 @@ def _place_single(c: Circuit, st: Structures | None = None, plan: dict | None = 
                     cost.append(W_ORDER * s)
         for nm, inf in infos.items():
             if inf.upper is not None and inf.vertical:
-                if is_supply(inf.upper):
+                # readability step s7 (spec C6): a rail of the rail context only (not named as such) costs nothing
+                # when the plan has rows - the plan's own rows place its devices
+                up_rail = is_supply(inf.upper) and (rail_costs or is_supply_by_name(inf.upper))
+                lo_rail = is_ground(inf.lower) and (rail_costs or is_ground_by_name(inf.lower))
+                if up_rail:
                     cost.append(W_RAIL * r[nm])
-                if is_ground(inf.lower) and not is_supply(inf.upper):
+                if lo_rail and not up_rail:
                     dv = m.NewIntVar(0, R, f"gb_{nm}")
                     m.Add(dv == (R - 1) - r[nm])
                     cost.append(W_GND * dv)
@@ -453,7 +463,8 @@ def _place_single(c: Circuit, st: Structures | None = None, plan: dict | None = 
     status = solver.Solve(m)
     if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         if use_symmetry:   # symmetry over-constrained -> retry without hard symmetry
-            return _place_single(c, st, plan, time_limit, seed, use_symmetry=False, use_rows=use_rows, workers=workers)
+            return _place_single(c, st, plan, time_limit, seed, use_symmetry=False, use_rows=use_rows, workers=workers,
+                                 rail_costs=rail_costs)
         raise RuntimeError(f"placement infeasible: {solver.StatusName(status)}")
     row = {d: solver.Value(r[d]) for d in names}
     col = {d: solver.Value(x[d]) for d in names}
@@ -619,6 +630,12 @@ def island_split(c: Circuit, label_nets=(), auto_bridges=True, no_auto=()):
     return comps(cut), auto
 
 
+def rail_place_costs(plan: dict | None) -> bool:
+    """Whether the CP-SAT rail costs apply to rails of the rail context only (readability step s7, spec C6): not when
+    the plan has rows (the rail costs pulled a plan's own rows apart in the spec's diagnosis)."""
+    return not (plan or {}).get("rows")
+
+
 def plan_islands(plan: dict | None) -> bool:
     """Whether `place` cuts the circuit into islands for this plan: plan["islands"] when it is a boolean, else True
     unless the plan has rows or cols (readability step s1, spec C1: an arrangement's label nets must not split it)."""
@@ -648,8 +665,9 @@ def place(c: Circuit, st: Structures | None = None, plan: dict | None = None, ti
     # nets the plan wants drawn as one wire tree, or with a port glyph on a given side, are never auto-labelled
     keep_wired = (set((plan or {}).get("wire_nets") or []) | set((plan or {}).get("port_side") or {})) - label_nets
     parts, auto = island_split(c, label_nets, no_auto=keep_wired) if islands else ([[d.name for d in c.devices]], set())
+    rail_costs = rail_place_costs(plan)     # the whole plan's rows decide, also for an island without rows
     if len(parts) <= 1:
-        pl = _place_single(c, st, plan, time_limit, seed, use_symmetry, use_rows, workers)
+        pl = _place_single(c, st, plan, time_limit, seed, use_symmetry, use_rows, workers, rail_costs=rail_costs)
         pl.auto_labels = set()
         pl.n_islands = 1
         pl.islands_cut = bool(islands)
@@ -686,7 +704,7 @@ def place(c: Circuit, st: Structures | None = None, plan: dict | None = None, ti
             plan_k["relations"] = [r_ for r_ in (plan.get("relations") or []) if r_[0] in keep and r_[2] in keep]
             plan_k["blocks"] = [dict(b, devices=[d for d in b.get("devices", []) if d in keep]) for b in plan.get("blocks") or []]
         tl = max(2.0, time_limit * len(p_) / max(1, len(c.devices)))
-        pk = _place_single(sub, st_k, plan_k, tl, seed, use_symmetry, use_rows, workers)
+        pk = _place_single(sub, st_k, plan_k, tl, seed, use_symmetry, use_rows, workers, rail_costs=rail_costs)
         for d in p_:
             merged.row[d] = pk.row[d]
             merged.col[d] = pk.col[d] + off

@@ -81,6 +81,13 @@ Plan keys beyond the engine plan of engine7 (all honoured by place.py / realize.
                                    no wire runs through one; default (key absent) false: the round-2 name boxes. Its
                                    readback is the record of the version that drew the plan (Version.metrics
                                    ["text_clear"]: whether the engine reserved them)
+    rails  {supply: [net], ground: [net]}  (rail) nets drawn as supply / ground rails besides those named as such
+                                   (n2s.railpolicy, readability step s7), e.g. a regulator's VIN; default (key absent):
+                                   the engine's supply-like detector for a plan without rows / cols, none for a plan
+                                   with them. A rail op on a plan without the key writes the engine's default list into
+                                   the plan first (the note says so). Read back from the drawing: markers of the role on
+                                   the net, or rail-name labels at its pins (a rail beside a rail of the same role named
+                                   as such is drawn with labels: n2s.realize.rail_label_nets)
 """
 from __future__ import annotations
 
@@ -200,6 +207,12 @@ _reg("text_clear", "plan", {"value": {"type": "boolean",
                                       "description": "true: wires keep off every text; false: round-2 name boxes"}},
      ("value",), "true: the routing grid reserves every text xschem draws (device names and values, marker and port "
      "names, port glyphs), so no wire runs through one; false (default without this op): the round-2 name boxes")
+_reg("rail", "plan", {"net": _NET, "role": {"type": "string", "enum": ["supply", "ground", "none"],
+                                            "description": "supply (markers, on top), ground (at the bottom) or none "
+                                                           "(a signal net again)"}},
+     ("net", "role"), "draw a net as a supply or ground rail besides the rails named as such (e.g. a regulator's VIN, "
+     "a battery Vbat), or none: as a signal net. Without rails in the plan, a plan with no rows/cols gets the "
+     "engine's supply-like detector; this op writes that list into the plan first")
 _reg("axis", "plan", {"dev": _DEV, "axis": {"type": "string", "enum": ["V", "H"]},
                      "first": {"type": "string", "description": "pin role (p/n; diode a/k) or the net on that pin"}},
      ("dev",), "two-terminal part (R, C, L, diode, source): drawn vertically (V) or horizontally (H; not sources), "
@@ -327,6 +340,12 @@ def _is_rail(net) -> bool:
     return is_ground(net) or is_supply(net)
 
 
+def _plan_rails(plan) -> set:
+    """The nets a plan's `rails` key draws as rails (n2s.railpolicy); empty without the key."""
+    r = (plan or {}).get("rails")
+    return {n for k in ("supply", "ground") for n in (r.get(k) or [] if isinstance(r, dict) else [])}
+
+
 def _int10(v, what) -> int:
     try:
         f = float(v)
@@ -396,6 +415,8 @@ def decision_id(dec: dict) -> str:
         return "text_clear"
     if t in ("axis", "first"):
         return f"{t}:{dec['dev']}"
+    if t == "rail":
+        return f"rail:{dec['net']}"
     return f"{t}:{json.dumps(dec, sort_keys=True, default=str)}"
 
 
@@ -452,6 +473,10 @@ def plan_decisions(plan: dict) -> list[dict]:
         v = plan.get(key)
         for dev, x in (v.items() if isinstance(v, dict) else ()):
             out.append({"type": key, "dev": dev, key: x})
+    rails = plan.get("rails")
+    for role in ("supply", "ground"):
+        for n in (rails.get(role) or [] if isinstance(rails, dict) else []):
+            out.append({"type": "rail", "net": n, "role": role})
     for d in out:
         d["id"] = decision_id(d)
     return out
@@ -484,6 +509,8 @@ def decision_value_key(dec: dict) -> tuple:
         return (t, json.dumps(dec.get("value"), sort_keys=True, default=str))
     if t in ("axis", "first"):
         return (t, dec.get("dev"), dec.get(t))
+    if t == "rail":
+        return (t, dec.get("net"), dec.get("role"))
     return (t, json.dumps({k: v for k, v in dec.items() if k != "id"}, sort_keys=True, default=str))
 
 
@@ -776,6 +803,19 @@ def adherence(plan: dict, drawing: Drawing, placement: dict | None = None, label
                  full.get("applied") else "") +
                 (f"; {compaction.get('why')}" if compaction.get("why") else "") +
                 (f"; {full.get('why')}" if want == "full" and full.get("why") else ""))
+        elif t == "rail":
+            n, role = dec["net"], dec["role"]
+            kinds = {lab.kind for lab in dr.labels if lab.net == n}
+            want = "power" if role == "supply" else "ground"
+            if want in kinds:
+                add(dec, True, f"drawn with {role} markers")
+            elif n in lnets and not kinds & {"power", "ground"}:
+                add(dec, True, f"drawn with rail-name labels at its pins (a {role} named as such is in the deck: its "
+                               "markers stay the drawing's one marker net of that kind)")
+            else:
+                add(dec, False, "not in the drawing" if n not in nets else
+                    f"drawn with {'ground' if role == 'supply' else 'supply'} markers" if kinds & {"power", "ground"}
+                    else "drawn as one wire tree")
         elif t in ("axis", "first"):
             dev = dr.devices.get(dec["dev"])
             if dev is None:
@@ -1049,6 +1089,8 @@ def apply_plan_ops(plan: dict, ops: list, circuit) -> tuple:
                 n = nm.net(a["net"])
                 if _is_rail(n):
                     raise ValueError(f"{n} is a supply/ground rail: rails are drawn with their markers")
+                if n in _plan_rails(p):
+                    raise ValueError(f"{n} is a rail of the plan (rails): rail {n} none first")
                 had_labels = "label_nets" in p
                 ln = [x for x in p.get("label_nets") or [] if x != n]
                 wn = [x for x in p.get("wire_nets") or [] if x != n]
@@ -1074,6 +1116,9 @@ def apply_plan_ops(plan: dict, ops: list, circuit) -> tuple:
                 s = _side(a["side"])
                 if _is_rail(n):
                     raise ValueError(f"{n} is a supply/ground rail: rails are drawn with supply/ground markers")
+                if n in _plan_rails(p):
+                    raise ValueError(f"{n} is a rail of the plan (rails): its pin is joined by name; rail {n} none "
+                                     "first")
                 if n not in nm.port_nets():
                     raise ValueError(f"{n} is not a port of the cell (ports: {', '.join(sorted(nm.port_nets()))})")
                 p.setdefault("port_side", {})[n] = s
@@ -1137,6 +1182,32 @@ def apply_plan_ops(plan: dict, ops: list, circuit) -> tuple:
                     raise ValueError(f"mode must be one of {', '.join(_CMODES)}, got {a.get('mode')!r}")
                 p["compact"] = mode
                 decs.append({"type": "compact", "value": mode})
+            elif name == "rail":
+                from ..netlist import is_ground_by_name, is_supply_by_name
+                from ..railpolicy import clean as _rails_clean, params as _rails_params
+                n = nm.net(a["net"])
+                role = str(a.get("role") or "").strip().lower()
+                if role not in ("supply", "ground", "none"):
+                    raise ValueError(f"role must be supply, ground or none, got {a.get('role')!r}")
+                if is_ground_by_name(n) or is_supply_by_name(n):
+                    raise ValueError(f"{n} is a {'ground' if is_ground_by_name(n) else 'supply'} rail by its name")
+                if isinstance(p.get("rails"), dict):
+                    cur, _probs = _rails_clean(nm.c, p["rails"])
+                else:                                    # the engine's default for this plan, written into it
+                    cur, mode, _rep = _rails_params(nm.c, p)
+                    seeded = [x for x in cur["supply"] + cur["ground"] if x != n]
+                    if seeded:
+                        note = (f"the plan had no rails, so the engine's supply-like detector drew {seeded} as rails; "
+                                f"they stay (written into the plan)")
+                        decs += [{"type": "rail", "net": x, "role": r_} for r_ in ("supply", "ground")
+                                 for x in cur[r_] if x != n]
+                sup = [x for x in cur["supply"] if x != n] + ([n] if role == "supply" else [])
+                gnd = [x for x in cur["ground"] if x != n] + ([n] if role == "ground" else [])
+                p["rails"] = {"supply": sup, "ground": gnd}
+                if role != "none":
+                    decs.append({"type": "rail", "net": n, "role": role})
+                else:
+                    note = (note + "; " if note else "") + f"{n} is drawn as a signal net"
             elif name == "axis":
                 dev = nm.dev(a["dev"])
                 kind = nm.kind(dev)

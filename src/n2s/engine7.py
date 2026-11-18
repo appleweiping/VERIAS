@@ -34,6 +34,12 @@ drawing in the editor-neutral IR. The plan is the round-2 placer's dict:
                                              spacing raised until the drawing reads as the same rows and columns.
                                              Every compacted drawing is checked again; the previous stage is kept
                                              when a check fails. Recorded in info["compact"]
+  rails       {supply: [net], ground: [net]} nets drawn as supply / ground rails besides those named as such
+                                             (n2s.railpolicy; readability step s7, spec C6). Default (key absent): the
+                                             supply-like detector's supplies when the plan has no rows / cols and is
+                                             not pinned, else none. The plan is drawn inside netlist.rail_context;
+                                             with rows, the CP-SAT rail costs are off for these rails (n2s.place).
+                                             Recorded in info["rails"] = {mode, supply, ground, detector}
   pin         true                           rows/cols are HARD slots and the drawn orientations are kept
                                              (n2s.pinplace.pin_place replaces the CP-SAT placer; also reads axis,
                                              first, flip_h, xy, not_carried). Refused (the soft placer draws the
@@ -54,7 +60,7 @@ import time
 from dataclasses import dataclass, field
 
 from .drawing import Drawing, from_schematic
-from .netlist import Circuit, is_ground, is_supply
+from .netlist import Circuit, is_ground, is_supply, rail_context, rail_roles
 from .recognize import classify_port, recognize
 
 PITCH_LADDER = [(160, 140), (200, 170), (240, 200), (300, 240)]
@@ -73,6 +79,30 @@ class Realized:
 
 def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.0, seed: int = 0,
                  st=None) -> Realized:
+    """Realise `plan` (module doc). The plan's rails (n2s.railpolicy: plan["rails"], else the supply-like detector
+    for a plan that does not lay the circuit out) are rails for everything up to the verified drawing: placement, the
+    structures (recognised again under them), realize and the exactness ladder run inside netlist.rail_context; the
+    caller computes its metrics outside it."""
+    from .railpolicy import params as rail_params
+
+    t0 = time.time()
+    plan = dict(plan or {})
+    rails, rail_mode, rail_det = rail_params(c, plan)
+    outer_sup, outer_gnd = rail_roles()
+    sup, gnd = set(rails["supply"]) - set(outer_sup), set(rails["ground"]) - set(outer_gnd)
+    if sup or gnd:
+        with rail_context(set(outer_sup) | sup, set(outer_gnd) | gnd):
+            r = _realize_plan(c, plan, time_limit=time_limit, seed=seed, st=recognize(c))
+    else:
+        r = _realize_plan(c, plan, time_limit=time_limit, seed=seed, st=st)
+    # the rails the plan (or the detector) added to those named as such; detector: {declared port: verdict}
+    r.info["rails"] = {"mode": rail_mode, "supply": sorted(rails["supply"]), "ground": sorted(rails["ground"]),
+                       "detector": rail_det}
+    r.gen_time = time.time() - t0
+    return r
+
+
+def _realize_plan(c: Circuit, plan: dict, *, time_limit: float, seed: int, st=None) -> Realized:
     from .drawio import read_drawio, to_drawio
     from .extract import extract
     from .graph import equivalent
@@ -81,7 +111,6 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
 
     t0 = time.time()
     st = st or recognize(c)
-    plan = dict(plan or {})
     pinned = bool(plan.get("pin"))
     pin_extra = {}
     if pinned:

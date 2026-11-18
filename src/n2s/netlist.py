@@ -131,6 +131,11 @@ def rail_context(supply=(), ground=()):
         _RAILS.reset(tok)
 
 
+def rail_roles() -> tuple[frozenset, frozenset]:
+    """(supply, ground) nets of the current rail context (empty outside one)."""
+    return _RAILS.get()
+
+
 def is_ground_by_name(net: str) -> bool:
     return net.lower() in GROUND_NAMES
 

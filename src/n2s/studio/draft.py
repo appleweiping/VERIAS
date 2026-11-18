@@ -9,6 +9,10 @@ The engine plan is the common currency of every decision source (STUDIO_SPEC.md)
                 always emitted (also empty): the drawing's own label decisions, so the engine's label policy after
                 placement (n2s.labelpolicy, plan key label_policy; readability step s3) stays off for these plans;
   port_side     side of each port label relative to the device bounding box;
+  rails         {supply: [...], ground: [...]}: the nets the drawing marks with power / ground markers that are not
+                rails by their name (n2s.railpolicy.drawing_rails; readability step s7, spec C6), e.g. an LDO's VIN
+                drawn with a supply arrow; emitted only when there is one (a plan without the key and with rows keeps
+                the engine default: no extra rail);
   axis          per two-terminal part: 'V' if its two pins differ more in y than in x, else 'H';
   first         per two-terminal part: the pin role drawn on top (V) or on the left (H), by net (a non-polar part whose
                 drawing binds a role to the deck's other net is read by its nets, as the engine binds them); per
@@ -129,6 +133,10 @@ def plan_from_drawing(dr: Drawing, circuit: Circuit | None = None, *, tie: float
     out = {"rows": {n: int(r) for n, r in rows.items()}, "cols": {n: int(c) for n, c in cols.items()},
            "orient": orient, "label_nets": ln, "port_side": port_side, "axis": axis, "first": first,
            "source": dr.meta.get("source", "drawing")}
+    from ..railpolicy import drawing_rails
+    rails = drawing_rails(dr, circuit)
+    if rails["supply"] or rails["ground"]:          # readability step s7: the drawing's own extra rails
+        out["rails"] = rails
     if pin:
         out.update(_pin_intent(dr, circuit, names, cen, p, orient))
     return out
@@ -369,7 +377,8 @@ def sanitize_plan(session, plan: dict) -> tuple[dict, dict]:
     Rows / columns / orientation of unknown devices, unknown nets, port sides of nets that are not declared ports,
     malformed values (e.g. an `islands` that is not a boolean, a `label_policy` rate outside [0, 1], a `port_policy`
     tail that is not a positive number of pitches, a `compact` mode other than "full" / "lines" / "off", a `text_clear` that is
-    not a boolean), and non-plan
+    not a boolean, a `rails` entry that is not a net of the circuit, is a rail by its name or is listed twice / in both
+    roles), and non-plan
     keys (e.g. 'source') are dropped; a key that plan_problems still rejects as a whole is dropped last."""
     from .tools import PLAN_KEYS, engine_plan, plan_problems
 
@@ -444,6 +453,15 @@ def sanitize_plan(session, plan: dict) -> tuple[dict, dict]:
             p["port_policy"] = keep
     if "text_clear" in p and not isinstance(p["text_clear"], bool):        # n2s.realize (readability step s5)
         drop("text_clear", p.pop("text_clear"), "not a boolean (true: wires keep off every text xschem draws)")
+    if "rails" in p:                           # n2s.railpolicy (readability step s7)
+        from ..railpolicy import clean as _rails_clean
+        keep, probs = _rails_clean(c, p["rails"])
+        for role, item, why in probs:
+            drop("rails", item if role in (None, "supply", "ground") else {role: item}, why)
+        if keep is None:
+            p.pop("rails")
+        else:
+            p["rails"] = keep
     if "compact" in p:                         # n2s.compact (readability steps s5, s6)
         from ..compact import MODES as _COMPACT_MODES
         v = p["compact"]

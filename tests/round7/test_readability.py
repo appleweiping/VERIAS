@@ -563,8 +563,10 @@ R4 VDD OUT4 10k
 .end
 """
 
-# a fixture with every exclusion: VB (bias, fan-out 6), VG (bias, gate line), CLK, VBAT, VIN feeding PMOS sources,
-# VINP on gates, V+ and an internal net N1; slots are given (no placer), so the label set is deterministic
+# a fixture with every exclusion: VB (bias, fan-out 6), VG (bias, gate line), CLK, VBAT and VIN feeding PMOS sources
+# (supply-like ports: n2s.railpolicy, readability step s7), VINP on gates, V+ (resistors to the outputs: no supply since
+# step s7, which replaced step s3's name list VBAT / V+ / V- / VIN) and an internal net N1; slots are given (no
+# placer), so the label set is deterministic
 POL = """* label-policy fixture (n2s readability test circuit)
 .subckt dut VDD VSS VIN VINP VBAT V+ CLK OUTA OUTB
 M1 OUTA VB VSS VSS nmos
@@ -575,15 +577,15 @@ M5 OUTA VG VIN VIN pmos
 M6 OUTB VG VIN VIN pmos
 M7 VG VG VIN VIN pmos
 M8 N1 VINP VG VSS nmos
-M9 N1 CLK VBAT VSS nmos
-M10 OUTA CLK VBAT VSS nmos
+M9 N1 CLK VBAT VBAT pmos
+M10 OUTA CLK VBAT VBAT pmos
 M11 N2 N2 VIN VIN pmos
 M12 N3 N2 VIN VIN pmos
 M13 N3 N3 VIN VIN pmos
 R1 V+ OUTA 1k
 R2 V+ OUTB 1k
 R3 V+ N1 1k
-I1 VDD VB 1u
+I1 VIN VB 1u
 .ends dut
 .end
 """
@@ -613,33 +615,35 @@ def test_label_policy_set_is_deterministic_and_excludes_rails_wires_ports_and_su
     pl = _spread(c)
     conv = LP.conventions()
     nets, rep = LP.policy_labels(c, pl, {}, LP.DEFAULT, conv=conv)
-    assert nets == {"VB", "VG", "CLK"} and rep["nets"] == ["CLK", "VB", "VG"]
-    assert rep["excluded"] == {"VBAT": "battery supply name (VBAT)", "V+": "supply name (V+ / V-)",
-                               "VIN": "VIN powering a transistor (regulator input)"}
+    assert nets == {"VB", "VG", "CLK", "V+"} and rep["nets"] == ["CLK", "V+", "VB", "VG"]
+    assert set(rep["excluded"]) == {"VBAT", "VIN"}
+    assert all(w.startswith("supply-like port (p-type upper terminal") for w in rep["excluded"].values())
     assert not {"VDD", "VSS"} & nets                                          # rails never
     assert "N1" not in nets and "OUTA" not in nets                            # internal / out nets: low rates
     assert LP.policy_labels(c, pl, {}, LP.DEFAULT, conv=conv) == (nets, rep)  # deterministic
     # the plan's wire_nets / port_side keep a net wired; a net already labelled is not reported again
     nets2, rep2 = LP.policy_labels(c, pl, {"wire_nets": ["VB"], "port_side": {"CLK": "L"}}, LP.DEFAULT,
                                    labelled={"VG"}, conv=conv)
-    assert nets2 == set() and rep2["excluded"]["VB"] == "in the plan's wire_nets"
+    assert nets2 == {"V+"} and rep2["excluded"]["VB"] == "in the plan's wire_nets"
     assert rep2["excluded"]["CLK"] == "the plan gives it a port side" and "VG" not in rep2["excluded"]
     # thresholds: span (rows + columns) and rate
     near = _spread(c, {d: i % 3 for i, d in enumerate(POL_DEVS)})
     assert LP.policy_labels(c, near, {}, LP.DEFAULT, conv=conv)[0] == set()    # every span <= 2
-    assert LP.policy_labels(c, near, {}, {"rate": 0.2, "span": 2}, conv=conv)[0] == {"VB", "VG", "CLK"}
+    assert LP.policy_labels(c, near, {}, {"rate": 0.2, "span": 2}, conv=conv)[0] == {"VB", "VG", "CLK", "V+"}
     assert LP.policy_labels(c, pl, {}, {"rate": 0.95, "span": 4}, conv=conv)[0] == set()
 
 
-def test_label_policy_supply_like_names_and_vin_topology():
+def test_label_policy_supply_like_is_the_rail_detector():
     c = _circuit(POL)
-    assert LP.supply_like(c, "VBAT") and LP.supply_like(c, "Vbat2") and LP.supply_like(c, "V+")
-    assert LP.supply_like(c, "V-") and LP.supply_like(c, "VIN")
+    assert LP.supply_like(c, "VBAT") and LP.supply_like(c, "VIN")            # PMOS sources: supply-like ports
+    assert LP.supply_like(c, "V+") is None                                    # names alone no longer decide (s7)
+    assert LP.supply_like(c, "Vbat2") is None and LP.supply_like(c, "V-") is None   # not ports of the deck
     assert LP.supply_like(c, "VINP") is None                                  # a VIN on a gate is a signal input
     amp = _circuit(OTA)
     assert LP.supply_like(amp, "VINP") is None and LP.supply_like(amp, "VOUT") is None
     # the fan-out counts pins without MOS bulks (as the conventions were fitted): VIN here has 6 sources + 6 bulks
-    assert len(LP.net_pins(c)["VIN"]) == 6
+    # and the current source I1 (since step s7's fixture change)
+    assert len(LP.net_pins(c)["VIN"]) == 7
 
 
 def test_label_policy_uses_the_conventions_class_of_the_brief():
@@ -687,7 +691,7 @@ def test_dev_pair_vbat_is_never_labelled():
     assert split[pid] == "dev"                                               # never val / test here
     c = _circuit(bench.read_text(), pid)
     nets, rep = LP.policy_labels(c, _spread(c), {}, LP.DEFAULT)                # Vbat far apart: still excluded
-    assert "Vbat" not in nets and rep["excluded"]["Vbat"] == "battery supply name (VBAT)"
+    assert "Vbat" not in nets and rep["excluded"]["Vbat"].startswith("supply-like port (")
     r = realize_plan(c, {}, time_limit=2.0)
     assert r.exact and "Vbat" not in r.info["label_policy"]["nets"]
 

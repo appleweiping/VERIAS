@@ -15,9 +15,9 @@ After placement, before the exactness ladder, `policy_labels` adds every net to 
     only read;
   * its devices' slot span (max col - min col) + (max row - min row) >= `span`;
   * not in the plan's wire_nets or port_side, not already a label net (plan or island bridge);
-  * not supply-like (SUPPLY_LIKE: a battery name VBAT*, V+ / V-, or a VIN* net that powers a transistor - a
-    regulator's input: no gate / base / control pin on it and at least one transistor's upper terminal; until the
-    rail detector of spec C6 lands).
+  * not supply-like (n2s.railpolicy's detector, readability step s7; it replaced step s3's short name list: VBAT*,
+    V+ / V-, a VIN* that powers a transistor). Inside realize_plan the detector's supplies are rails already for a
+    plan that does not lay the circuit out; the test matters for the other plans.
 The nets go through realize's all-or-nothing label path (a net whose labels cannot all be placed is rolled back to a
 wire and reported in label_rollbacks); every candidate drawing is still verified by the engine ladder.
 
@@ -52,15 +52,12 @@ SCHEMA = {"type": ["object", "string"],
                          "official drawings label nets of its class and fan-out at >= rate and its devices span >= "
                          "span slots, rows + columns; default {rate: 0.2, span: 4}) or \"none\". Without this key the "
                          "policy is on only when the plan has no label_nets; given, it adds to label_nets. Never "
-                         "labels rails, wire_nets, port_side nets or supply-like nets (VBAT, V+/V-, a VIN that "
-                         "powers transistors)",
+                         "labels rails, wire_nets, port_side nets or supply-like ports (a declared port that only feeds "
+                         "transistors from above, e.g. a regulator's VIN: see rails)",
           "properties": {"rate": {"type": "number", "minimum": 0, "maximum": 1},
                          "span": {"type": "integer", "minimum": 0}},
           "additionalProperties": False}
 
-CONTROL = {"nmos": ("g",), "pmos": ("g",), "npn": ("b",), "pnp": ("b",), "njfet": ("g",), "pjfet": ("g",),
-           "switch": ("cp", "cn"), "vcvs": ("cp", "cn"), "vccs": ("cp", "cn")}
-UPPER = {"pmos": "s", "nmos": "d", "npn": "c", "pnp": "e"}      # the terminal a supply feeds
 
 
 def params(plan: dict | None) -> tuple[dict | None, str]:
@@ -95,22 +92,12 @@ def net_pins(c: Circuit) -> dict:
 
 
 def supply_like(c: Circuit, net: str, pins=None) -> str | None:
-    """Why `net` is supply-like (to be drawn as a supply, not as signal labels), or None. The short list of spec C2
-    until the rail detector (C6) lands: VBAT*, V+ / V-, and a VIN* that powers a transistor (no control pin on it, at
-    least one transistor upper terminal: pmos source, nmos drain, npn collector, pnp emitter - a regulator's input)."""
-    low = str(net).strip().lower()
-    if low.startswith("vbat"):
-        return "battery supply name (VBAT)"
-    if low in ("v+", "v-"):
-        return "supply name (V+ / V-)"
-    if low.startswith("vin"):
-        by = {d.name: d for d in c.devices}
-        pins = pins if pins is not None else net_pins(c).get(net, [])
-        kinds = [(by[d].kind, r) for d, r in pins if d in by]
-        if kinds and not any(r in CONTROL.get(k, ()) for k, r in kinds) and \
-                any(UPPER.get(k) == r for k, r in kinds):
-            return "VIN powering a transistor (regulator input)"
-    return None
+    """Why `net` is supply-like (to be drawn as a supply, not as signal labels), or None: the rail detector of
+    n2s.railpolicy (readability step s7, spec C6), which replaced step s3's short name list. `pins` is accepted for
+    the callers of that list and not used."""
+    from .railpolicy import supply_like as _rail_supply_like
+    why = _rail_supply_like(c, net)
+    return f"supply-like port ({why})" if why else None
 
 
 def fanout_bucket(k: int) -> str:
