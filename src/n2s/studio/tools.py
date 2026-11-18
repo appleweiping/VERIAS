@@ -208,7 +208,7 @@ TOOL_DOCS = [
       "port_side {net: L|R|T|B}; islands true|false (cut at label nets); axis {dev: V|H}, "
       "first {dev: pin role or net on top/left} (two-terminals); label_policy {rate, span} | \"none\" (label "
       "long nets); port_policy {tail, pull, free} | \"none\"; compact \"full\" | \"lines\" | \"off\" "
-      "(packing); text_clear (wires avoid texts); rails {supply, ground} (extra rails). One drawing action."),
+      "(packing); text_clear (wires avoid texts); rails {supply, ground} | \"auto\". One drawing action."),
      _obj({"plan": MODEL_PLAN_SCHEMA,
            "from": {"type": "string", "description": "\"proposal\" (the last propose result) or \"v<k>\" (the plan "
                                                      "of version k): draw that plan instead of typing it"},
@@ -419,7 +419,10 @@ def plan_problems(session, plan) -> list[str]:
     pp = plan.get("port_policy")
     if isinstance(pp, str) and pp != "none":
         errs.append(f"plan.port_policy: {pp!r} is not \"none\" (or give {{tail, pull, free}})")
-    errs += _rails_problems(plan.get("rails"), net)
+    rl = plan.get("rails")
+    if isinstance(rl, str) and rl != "auto":
+        errs.append(f"plan.rails: {rl!r} is not \"auto\" (or give {{supply, ground}})")
+    errs += _rails_problems(rl, net)
     errs += _pose_problems(session.circuit, plan)
     return errs
 

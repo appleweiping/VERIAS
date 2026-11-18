@@ -453,7 +453,12 @@ def sanitize_plan(session, plan: dict) -> tuple[dict, dict]:
             p["port_policy"] = keep
     if "text_clear" in p and not isinstance(p["text_clear"], bool):        # n2s.realize (readability step s5)
         drop("text_clear", p.pop("text_clear"), "not a boolean (true: wires keep off every text xschem draws)")
-    if "rails" in p:                           # n2s.railpolicy (readability step s7)
+    if "rails" in p and isinstance(p["rails"], str):      # n2s.railpolicy (readability step s7): "auto" or drop
+        if p["rails"].strip().lower() == "auto":
+            p["rails"] = "auto"
+        else:
+            drop("rails", p.pop("rails"), 'not {supply, ground} or "auto"')
+    if "rails" in p and p["rails"] != "auto":
         from ..railpolicy import clean as _rails_clean
         keep, probs = _rails_clean(c, p["rails"])
         for role, item, why in probs:

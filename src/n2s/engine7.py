@@ -35,11 +35,12 @@ drawing in the editor-neutral IR. The plan is the round-2 placer's dict:
                                              Every compacted drawing is checked again; the previous stage is kept
                                              when a check fails. Recorded in info["compact"]
   rails       {supply: [net], ground: [net]} nets drawn as supply / ground rails besides those named as such
-                                             (n2s.railpolicy; readability step s7, spec C6). Default (key absent): the
-                                             supply-like detector's supplies when the plan has no rows / cols and is
-                                             not pinned, else none. The plan is drawn inside netlist.rail_context;
-                                             with rows, the CP-SAT rail costs are off for these rails (n2s.place).
-                                             Recorded in info["rails"] = {mode, supply, ground, detector}
+              | "auto"                       (n2s.railpolicy; readability step s7, spec C6); "auto": the supply-like
+                                             detector's supplies. Default (key absent): none (the detector as the
+                                             default for plans without rows failed the step's gate). The plan is drawn
+                                             inside netlist.rail_context; with rows, the CP-SAT rail costs are off for
+                                             these rails (n2s.place). Recorded in info["rails"] = {mode, supply,
+                                             ground, detector}
   pin         true                           rows/cols are HARD slots and the drawn orientations are kept
                                              (n2s.pinplace.pin_place replaces the CP-SAT placer; also reads axis,
                                              first, flip_h, xy, not_carried). Refused (the soft placer draws the
@@ -79,8 +80,8 @@ class Realized:
 
 def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.0, seed: int = 0,
                  st=None) -> Realized:
-    """Realise `plan` (module doc). The plan's rails (n2s.railpolicy: plan["rails"], else the supply-like detector
-    for a plan that does not lay the circuit out) are rails for everything up to the verified drawing: placement, the
+    """Realise `plan` (module doc). The plan's rails (n2s.railpolicy: plan["rails"]; "auto": the supply-like detector)
+    are rails for everything up to the verified drawing: placement, the
     structures (recognised again under them), realize and the exactness ladder run inside netlist.rail_context; the
     caller computes its metrics outside it."""
     from .railpolicy import params as rail_params

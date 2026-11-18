@@ -25,10 +25,14 @@ nets as a supply: power markers, or one rail line along the top.
 Only supplies are detected (ground-like nets have no comparable evidence); a plan names grounds itself.
 
 Plan key `rails` (n2s.studio.tools MODEL_PLAN_SCHEMA):
-  absent                              the detector's supplies when the plan does not lay the circuit out (no rows, no
+  absent                              no rail besides those named as such (DEFAULT_DETECT False). The spec's default -
+                                      the detector's supplies for a plan that does not lay the circuit out (no rows, no
                                       cols, not pinned: the rules arm's empty plan, the prior's relations, every
-                                      hierarchical cell drawn with an empty plan); none when it does (a draft, the
-                                      oracle: the plan states its own rails, below)
+                                      hierarchical cell) - failed the step-s7 gate on dev_probe30: the rules arm's
+                                      area per device rose 4.3% in the complex tier (limit 3%), because the rail costs
+                                      put every device the supply feeds in the top row (refine-logs/round7/
+                                      READABILITY.md, step s7). DEFAULT_DETECT = True restores it.
+  "auto"                              the detector's supplies (whatever the plan's rows)
   {"supply": [net], "ground": [net]}  these nets are drawn as supply / ground rails (markers at their pins, kept off
                                       the wiring), in addition to the rails named as such; the detector is off. Empty
                                       lists: no extra rail.
@@ -56,13 +60,15 @@ PASSIVE = ("res", "cap", "ind")
 SOURCES = ("vsrc", "isrc")
 MOS = ("nmos", "pmos")
 ROLES = ("supply", "ground")
+AUTO = "auto"
+DEFAULT_DETECT = False          # key absent: no detector (the step-s7 gate; module doc)
 
 # the plan key's schema (n2s.studio.tools MODEL_PLAN_SCHEMA / PLAN_SCHEMA)
-SCHEMA = {"type": "object",
-          "description": "nets drawn as rails besides those named as such (VDD, VCC, GND, VSS...): supply (power "
-                         "markers, on top) and ground (ground markers, at the bottom), e.g. {\"supply\": [\"VIN\"]} for "
-                         "a regulator's input. Given, the engine's supply-like detector is off. Without this key the "
-                         "detector names the supplies only for a plan without rows / cols",
+SCHEMA = {"type": ["object", "string"],
+          "description": "nets drawn as rails besides those named as such (VDD, VCC, GND, VSS...): {supply: [...], "
+                         "ground: [...]} (supply: power markers, on top; ground: ground markers, at the bottom), e.g. "
+                         "{\"supply\": [\"VIN\"]} for a regulator's input, or \"auto\": the engine's supply-like "
+                         "detector names them (declared ports that only feed transistors from above). Default: none",
           "properties": {"supply": {"type": "array", "items": {"type": "string"}},
                          "ground": {"type": "array", "items": {"type": "string"}}},
           "additionalProperties": False}
@@ -165,8 +171,7 @@ def detect(c: Circuit) -> tuple[list, dict]:
 
 
 def lays_out(plan: dict | None) -> bool:
-    """The plan lays the circuit out (rows, cols or pinned): the detector is not its default, and the rail placement
-    costs are off for the rails it adds."""
+    """The plan lays the circuit out (rows, cols or pinned): with DEFAULT_DETECT on, the detector is not its default."""
     p = plan or {}
     return bool(p.get("rows") or p.get("cols") or p.get("pin"))
 
@@ -216,19 +221,26 @@ def clean(c: Circuit, value) -> tuple[dict | None, list]:
 
 def params(c: Circuit, plan: dict | None) -> tuple[dict, str, dict]:
     """({"supply": [...], "ground": [...]}, mode, detector report) of a plan: mode 'plan' (the plan's `rails`, cleaned
-    as by `clean`; detector off), 'default' (no key, the plan does not lay the circuit out: the detector's supplies),
-    'layout' (no key, the plan lays the circuit out: none). A malformed value counts as absent (draft.sanitize_plan
-    drops it; tools.plan_problems rejects it). The report maps each declared port the detector checked to
-    "supply-like: <evidence>" or "<why not>" (mode 'default' only)."""
+    as by `clean`; detector off), 'auto' ("auto": the detector's supplies), 'off' (no key: none), 'default' (no key
+    with DEFAULT_DETECT on and a plan that does not lay the circuit out: the detector's supplies), 'layout' (no key
+    with DEFAULT_DETECT on, a plan that lays the circuit out: none). A malformed value counts as absent
+    (draft.sanitize_plan drops it; tools.plan_problems rejects it). The report maps each declared port the detector
+    checked to "supply-like: <evidence>" or "<why not>" (modes 'auto' and 'default' only)."""
     p = plan or {}
     v = p.get("rails")
     if isinstance(v, dict):
         rails, _dropped = clean(c, v)
         return rails, "plan", {}
-    if lays_out(p):
+    if isinstance(v, str) and v.strip().lower() == AUTO:
+        mode = "auto"
+    elif not DEFAULT_DETECT:
+        return {"supply": [], "ground": []}, "off", {}
+    elif lays_out(p):
         return {"supply": [], "ground": []}, "layout", {}
+    else:
+        mode = "default"
     sup, rep = detect(c)
-    return {"supply": sup, "ground": []}, "default", {
+    return {"supply": sup, "ground": []}, mode, {
         n: (f"supply-like: {why}" if ok else why) for n, (ok, why) in sorted(rep.items())}
 
 

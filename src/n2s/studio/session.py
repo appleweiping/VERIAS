@@ -96,6 +96,8 @@ class Session:
             v.metrics["compact"] = r.info["compact"]
         if r.info.get("text_clear") is not None:    # the text reservation record (ops.adherence reads text_clear)
             v.metrics["text_clear"] = r.info["text_clear"]
+        if r.info.get("rails") is not None:         # the extra rails (ops.adherence reads rails "auto")
+            v.metrics["rails"] = {k: r.info["rails"].get(k) for k in ("mode", "supply", "ground")}
         if (plan or {}).get("pin"):       # pinned placement (n2s.pinplace): what it split / filled / could not do,
             v.metrics["pin"] = {"pinned": bool(r.info.get("pinned")), "splits": r.info.get("pin_splits", []),
                                 **(r.info.get("pin") or {}),           # and whether it was refused or relaxed

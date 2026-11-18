@@ -4,7 +4,8 @@ rails.
   * n2s.railpolicy.detect names the declared ports of a deck that are supplies without a supply's name (an LDO's VIN,
     a battery Vbat): never a control pin, only upper transistor terminals, no passive to a named rail or another port,
     not an output name, no supply named as such on a non-bulk pin, at least 2 pins and some supply evidence;
-  * plan key `rails` {supply, ground}; default: the detector for a plan without rows / cols, none for one with them;
+  * plan key `rails` {supply, ground} | "auto" (the detector); default: none (the spec's default - the detector for a
+    plan without rows / cols - failed the step's gate on the rules arm's area and stays behind DEFAULT_DETECT);
   * realize_plan draws inside netlist.rail_context; with rows the CP-SAT rail costs are off for these rails;
   * a rail of the context beside a rail of the same role named as such is drawn with rail-name labels, so the
     named one stays the one marker net that 3-terminal MOS bulks bind to;
@@ -173,12 +174,21 @@ M4 B B VSS VSS nmos
     assert one_deck and RP.detect(two)[0] == ["VS"]
 
 
-def test_params_modes():
+def test_params_modes(monkeypatch):
     c = _circuit(LDO, "ldo")
+    none = {"supply": [], "ground": []}
+    assert not RP.DEFAULT_DETECT
+    for plan in ({}, {"relations": [["M1", "left_of", "M2"]]}, {"rows": {"M1": 0}}, {"rails": 3}, {"rails": "on"}):
+        assert RP.params(c, plan)[:2] == (none, "off")
+    for plan in ({"rails": "auto"}, {"rails": " AUTO "}, {"rows": {"M1": 0}, "rails": "auto"}):
+        assert RP.params(c, plan)[:2] == ({"supply": ["VIN"], "ground": []}, "auto")
+    assert RP.params(c, {"rails": "auto"})[2]["VIN"].startswith("supply-like:")
+    monkeypatch.setattr(RP, "DEFAULT_DETECT", True)               # the spec's default, kept behind the switch
     assert RP.params(c, {})[:2] == ({"supply": ["VIN"], "ground": []}, "default")
     assert RP.params(c, {"relations": [["M1", "left_of", "M2"]]})[1] == "default"
     for plan in ({"rows": {"M1": 0}}, {"cols": {"M1": 0}}, {"pin": True}):
-        assert RP.params(c, plan)[:2] == ({"supply": [], "ground": []}, "layout")
+        assert RP.params(c, plan)[:2] == (none, "layout")
+    monkeypatch.undo()
     assert RP.params(c, {"rails": {"supply": []}})[:2] == ({"supply": [], "ground": []}, "plan")
     assert RP.params(c, {"rows": {"M1": 0}, "rails": {"supply": ["vin"], "ground": ["NT", "VSS"]}})[:2] == \
         ({"supply": ["VIN"], "ground": ["NT"]}, "plan")              # case folded; VSS is a ground by name
@@ -198,8 +208,8 @@ def test_clean_drops_and_reports():
 # ============================================================================================== the engine
 def test_engine_draws_the_detected_supply_with_markers():
     c = _circuit(LDO, "ldo")
-    r = realize_plan(c, {}, time_limit=2.0)
-    assert r.exact and r.info["rails"]["mode"] == "default" and r.info["rails"]["supply"] == ["VIN"]
+    r = realize_plan(c, {"rails": "auto"}, time_limit=2.0)
+    assert r.exact and r.info["rails"]["mode"] == "auto" and r.info["rails"]["supply"] == ["VIN"]
     assert r.info["rails"]["detector"]["VIN"].startswith("supply-like:")
     assert len(_markers(r.drawing, "VIN")) >= 3                       # a supply marker at its pins
     assert any(lab.kind == "port" and lab.net == "VIN" for lab in r.drawing.labels)   # the interface keeps VIN
@@ -209,6 +219,8 @@ def test_engine_draws_the_detected_supply_with_markers():
     off = realize_plan(c, {"rails": {}}, time_limit=2.0)
     assert off.exact and off.info["rails"] == {"mode": "plan", "supply": [], "ground": [], "detector": {}}
     assert not _markers(off.drawing, "VIN")
+    dflt = realize_plan(c, {}, time_limit=2.0)                       # the default: no extra rail
+    assert dflt.info["rails"]["mode"] == "off" and dflt.drawing.to_json() == off.drawing.to_json()
 
 
 def test_named_bulk_supply_keeps_its_markers_and_the_detected_one_gets_labels():
@@ -216,7 +228,7 @@ def test_named_bulk_supply_keeps_its_markers_and_the_detected_one_gets_labels():
     with rail_context({"VIN"}, ()):
         assert rail_label_nets(c) == {"VIN"} and is_supply("VIN")
     assert rail_label_nets(c) == set()
-    r = realize_plan(c, {}, time_limit=2.0)
+    r = realize_plan(c, {"rails": "auto"}, time_limit=2.0)
     assert r.exact and r.info["rails"]["supply"] == ["VIN"]
     assert not _markers(r.drawing, "VIN") and [lab for lab in r.drawing.labels if lab.net == "VIN" and
                                                  lab.kind == "net"]
@@ -228,7 +240,7 @@ def test_plans_with_rows_keep_their_drawing_unless_they_name_rails():
     c = _circuit(LDO, "ldo")
     a = realize_plan(c, copy.deepcopy(LDO_ROWS), time_limit=2.0)
     b = realize_plan(c, {**copy.deepcopy(LDO_ROWS), "rails": {}}, time_limit=2.0)
-    assert a.info["rails"]["mode"] == "layout" and a.drawing.to_json() == b.drawing.to_json()
+    assert a.info["rails"]["mode"] == "off" and a.drawing.to_json() == b.drawing.to_json()
     r = realize_plan(c, {**copy.deepcopy(LDO_ROWS), "rails": {"supply": ["VIN"]}}, time_limit=2.0)
     assert r.exact and r.info["rails"]["mode"] == "plan" and _markers(r.drawing, "VIN")
     p = realize_plan(c, {**copy.deepcopy(LDO_ROWS), "rails": {"supply": ["VIN"]}, "pin": True}, time_limit=2.0)
@@ -245,7 +257,7 @@ def test_a_ground_rail_from_the_plan():
 # ============================================================================================== plan exposure
 def test_plan_from_drawing_reads_markers_on_non_rail_nets():
     c = _circuit(LDO, "ldo")
-    dr = realize_plan(c, {}, time_limit=2.0).drawing
+    dr = realize_plan(c, {"rails": "auto"}, time_limit=2.0).drawing
     plan = plan_from_drawing(dr, c)
     assert plan["rails"] == {"supply": ["VIN"], "ground": []}
     assert plan_from_drawing(dr, c, pin=True)["rails"] == plan["rails"]
@@ -263,6 +275,8 @@ def test_rails_key_in_the_model_schema_and_validated():
     assert "rails" in draw["description"] and len(draw["description"]) <= 900
     s = types.SimpleNamespace(circuit=_circuit(LDO, "ldo"))
     assert T.plan_problems(s, {"rails": {"supply": ["VIN"], "ground": ["NT"]}}) == []
+    assert T.plan_problems(s, {"rails": "auto"}) == []
+    assert T.plan_problems(s, {"rails": "on"}) == ['plan.rails: \'on\' is not "auto" (or give {supply, ground})']
     assert T.plan_problems(s, {"rails": {"supply": ["VDD_X"]}})[0].startswith("plan.rails.supply: unknown net")
     assert T.plan_problems(s, {"rails": {"supply": ["VSS"]}}) == ["plan.rails.supply: 'VSS' is a ground rail by its "
                                                                   "name"]
@@ -280,11 +294,15 @@ def test_sanitize_keeps_valid_rails_and_drops_the_rest():
     assert [d["item"] for d in dropped["rails"]] == ["NOPE", "VSS"]
     p, dropped = sanitize_plan(s, {"rails": "VIN"})
     assert p == {} and dropped["rails"][0]["item"] == "VIN"
+    p, dropped = sanitize_plan(s, {"rails": " Auto"})
+    assert p == {"rails": "auto"} and not dropped
 
 
 def test_rail_op_seeds_the_detector_and_reads_back():
     c = _circuit(LDO, "ldo")
-    p, res = O.apply_plan_ops({}, [{"op": "rail", "net": "NT", "role": "ground"}], c)
+    p0, res0 = O.apply_plan_ops({}, [{"op": "rail", "net": "NT", "role": "ground"}], c)   # default: nothing seeded
+    assert p0["rails"] == {"supply": [], "ground": ["NT"]} and res0[0]["decisions"] == ["rail:NT"]
+    p, res = O.apply_plan_ops({"rails": "auto"}, [{"op": "rail", "net": "NT", "role": "ground"}], c)
     assert res[0]["status"] == "applied" and p["rails"] == {"supply": ["VIN"], "ground": ["NT"]}
     assert "detector" in res[0]["reason"] and set(res[0]["decisions"]) == {"rail:VIN", "rail:NT"}
     p2, res2 = O.apply_plan_ops(p, [{"op": "rail", "net": "VIN", "role": "none"}], c)
@@ -310,6 +328,23 @@ def test_rail_op_seeds_the_detector_and_reads_back():
     assert a_["honoured"] and a_["detail"].startswith("drawn with rail-name labels")
 
 
+def test_rails_op_auto_and_none_and_the_record_readback():
+    c = _circuit(LDO, "ldo")
+    p, res = O.apply_plan_ops(LDO_ROWS, [{"op": "rails", "mode": "auto"}], c)
+    assert res[0]["status"] == "applied" and p["rails"] == "auto" and res[0]["decisions"] == ["rails"]
+    assert [d for d in O.plan_decisions(p) if d["type"] == "rails"] == [{"type": "rails", "value": "auto",
+                                                                        "id": "rails"}]
+    r = realize_plan(c, p, time_limit=2.0)
+    rec = {k: r.info["rails"][k] for k in ("mode", "supply", "ground")}
+    adh = {a["id"]: a for a in O.adherence(p, r.drawing, rails=rec)}
+    assert adh["rails"]["honoured"] and adh["rails"]["detail"] == "the detector named ['VIN']"
+    assert not {a["id"]: a for a in O.adherence(p, r.drawing)}["rails"]["honoured"]          # no record
+    p2, res2 = O.apply_plan_ops(p, [{"op": "rails", "mode": "none"}], c)
+    assert res2[0]["status"] == "applied" and p2["rails"] == {"supply": [], "ground": []}
+    assert not [d for d in O.plan_decisions(p2) if d["type"] in ("rails", "rail")]
+    assert O.apply_plan_ops(p, [{"op": "rails", "mode": "on"}], c)[1][0]["status"] == "refused"
+
+
 # ============================================================================================== label policy
 def test_label_policy_supply_test_is_the_detector():
     c = _circuit(LDO, "ldo")
@@ -326,7 +361,7 @@ def test_label_policy_supply_test_is_the_detector():
 def test_dev_pairs_vbat_and_vin_detected():
     c, _ref = _dev_pair("i2n-1732")
     assert RP.detect(c)[0] == ["Vbat"]
-    r = realize_plan(c, {}, time_limit=2.0)
+    r = realize_plan(c, {"rails": "auto"}, time_limit=2.0)
     assert r.exact and r.info["rails"]["supply"] == ["Vbat"] and _markers(r.drawing, "Vbat")
     c2, ref2 = _dev_pair("i2n-1347")
     assert RP.detect(c2)[0] == ["VIN"]

@@ -81,13 +81,14 @@ Plan keys beyond the engine plan of engine7 (all honoured by place.py / realize.
                                    no wire runs through one; default (key absent) false: the round-2 name boxes. Its
                                    readback is the record of the version that drew the plan (Version.metrics
                                    ["text_clear"]: whether the engine reserved them)
-    rails  {supply: [net], ground: [net]}  (rail) nets drawn as supply / ground rails besides those named as such
-                                   (n2s.railpolicy, readability step s7), e.g. a regulator's VIN; default (key absent):
-                                   the engine's supply-like detector for a plan without rows / cols, none for a plan
-                                   with them. A rail op on a plan without the key writes the engine's default list into
-                                   the plan first (the note says so). Read back from the drawing: markers of the role on
-                                   the net, or rail-name labels at its pins (a rail beside a rail of the same role named
-                                   as such is drawn with labels: n2s.realize.rail_label_nets)
+    rails  {supply: [net], ground: [net]} | "auto"  (rail, rails) nets drawn as supply / ground rails besides those
+                                   named as such (n2s.railpolicy, readability step s7), e.g. a regulator's VIN; "auto":
+                                   the engine's supply-like detector names them; default (key absent): none. A rail op
+                                   on a plan with "auto" writes the detector's list into the plan first (the note says
+                                   so). Read back from the drawing: markers of the role on the net, or rail-name labels
+                                   at its pins (a rail beside a rail of the same role named as such is drawn with
+                                   labels: n2s.realize.rail_label_nets); "auto" from the rails record of the version
+                                   that drew the plan (Version.metrics["rails"]: the mode and the nets)
 """
 from __future__ import annotations
 
@@ -211,8 +212,13 @@ _reg("rail", "plan", {"net": _NET, "role": {"type": "string", "enum": ["supply",
                                             "description": "supply (markers, on top), ground (at the bottom) or none "
                                                            "(a signal net again)"}},
      ("net", "role"), "draw a net as a supply or ground rail besides the rails named as such (e.g. a regulator's VIN, "
-     "a battery Vbat), or none: as a signal net. Without rails in the plan, a plan with no rows/cols gets the "
-     "engine's supply-like detector; this op writes that list into the plan first")
+     "a battery Vbat), or none: as a signal net. On a plan with rails auto, the detector's list is written into the "
+     "plan first")
+_reg("rails", "plan", {"mode": {"type": "string", "enum": ["auto", "none"],
+                                "description": "auto: the engine's supply-like detector names the extra rails; none: "
+                                               "no extra rail"}},
+     ("mode",), "auto: the engine names the supply-like ports (declared ports that only feed transistors from above, "
+     "e.g. a regulator's VIN) and draws them as supply rails; none: only the rails named as such (the default)")
 _reg("axis", "plan", {"dev": _DEV, "axis": {"type": "string", "enum": ["V", "H"]},
                      "first": {"type": "string", "description": "pin role (p/n; diode a/k) or the net on that pin"}},
      ("dev",), "two-terminal part (R, C, L, diode, source): drawn vertically (V) or horizontally (H; not sources), "
@@ -417,6 +423,8 @@ def decision_id(dec: dict) -> str:
         return f"{t}:{dec['dev']}"
     if t == "rail":
         return f"rail:{dec['net']}"
+    if t == "rails":
+        return "rails"
     return f"{t}:{json.dumps(dec, sort_keys=True, default=str)}"
 
 
@@ -474,6 +482,8 @@ def plan_decisions(plan: dict) -> list[dict]:
         for dev, x in (v.items() if isinstance(v, dict) else ()):
             out.append({"type": key, "dev": dev, key: x})
     rails = plan.get("rails")
+    if rails == "auto":
+        out.append({"type": "rails", "value": "auto"})
     for role in ("supply", "ground"):
         for n in (rails.get(role) or [] if isinstance(rails, dict) else []):
             out.append({"type": "rail", "net": n, "role": role})
@@ -511,6 +521,8 @@ def decision_value_key(dec: dict) -> tuple:
         return (t, dec.get("dev"), dec.get(t))
     if t == "rail":
         return (t, dec.get("net"), dec.get("role"))
+    if t == "rails":
+        return (t, dec.get("value"))
     return (t, json.dumps({k: v for k, v in dec.items() if k != "id"}, sort_keys=True, default=str))
 
 
@@ -585,7 +597,8 @@ def _wanted_role(dev: DDevice, value):
 
 
 def adherence(plan: dict, drawing: Drawing, placement: dict | None = None, labels: dict | None = None,
-              ports: dict | None = None, compaction: dict | None = None, text: dict | None = None) -> list[dict]:
+              ports: dict | None = None, compaction: dict | None = None, text: dict | None = None,
+              rails: dict | None = None) -> list[dict]:
     """Plan-adherence readback: one entry {decision, id, honoured, detail} per plan decision (see the module doc).
     `placement` is the placement record of the version that drew the plan ({"cut": bool, "n": islands}; engine7
     Realized.info["islands"]): the islands decision is read from it (a drawing does not show it); without it that
@@ -597,7 +610,9 @@ def adherence(plan: dict, drawing: Drawing, placement: dict | None = None, label
     `compaction` is that version's compaction record (engine7 Realized.info["compact"]: mode, applied, removed lines,
     stage, full): the compact decision is honoured when the engine ran the mode asked and, for "lines", the compacted
     drawing was kept (or there was nothing to remove), for "full", the constraint-compacted drawing was kept. `text` is that version's text record (engine7 Realized.info["text_clear"]:
-    {"on": bool}): the text_clear decision is honoured when the engine reserved the texts as asked."""
+    {"on": bool}): the text_clear decision is honoured when the engine reserved the texts as asked. `rails` is that
+    version's rails record (engine7 Realized.info["rails"]: mode, supply, ground): rails "auto" is honoured when the
+    engine ran the detector; a rail decision is read from the drawing."""
     from ..fidelity import cluster_ranks, pitch
 
     dr = drawing
@@ -803,6 +818,15 @@ def adherence(plan: dict, drawing: Drawing, placement: dict | None = None, label
                  full.get("applied") else "") +
                 (f"; {compaction.get('why')}" if compaction.get("why") else "") +
                 (f"; {full.get('why')}" if want == "full" and full.get("why") else ""))
+        elif t == "rails":
+            if not isinstance(rails, dict) or "mode" not in rails:
+                add(dec, False, "no rails record for this version (the detector runs in the engine that drew the "
+                                "plan)")
+                continue
+            named = list(rails.get("supply") or []) + list(rails.get("ground") or [])
+            add(dec, rails.get("mode") == "auto",
+                (f"the detector named {named}" if named else "the detector named no supply-like port")
+                if rails.get("mode") == "auto" else f"not run as asked (record: {rails.get('mode')})")
         elif t == "rail":
             n, role = dec["net"], dec["role"]
             kinds = {lab.kind for lab in dr.labels if lab.net == n}
@@ -869,7 +893,7 @@ def annotate_adherence(session, v):
         return None
     adh = adherence(v.plan, dr, placement_record(session, v), placement_record(session, v, "label_policy"),
                     placement_record(session, v, "ports"), placement_record(session, v, "compact"),
-                    placement_record(session, v, "text_clear"))
+                    placement_record(session, v, "text_clear"), placement_record(session, v, "rails"))
     try:
         (Path(v.dir) / "adherence.json").write_text(json.dumps(adh, indent=1, default=str))
     except OSError:
@@ -1193,12 +1217,12 @@ def apply_plan_ops(plan: dict, ops: list, circuit) -> tuple:
                     raise ValueError(f"{n} is a {'ground' if is_ground_by_name(n) else 'supply'} rail by its name")
                 if isinstance(p.get("rails"), dict):
                     cur, _probs = _rails_clean(nm.c, p["rails"])
-                else:                                    # the engine's default for this plan, written into it
+                else:                                    # "auto" / the engine's default, written into the plan
                     cur, mode, _rep = _rails_params(nm.c, p)
                     seeded = [x for x in cur["supply"] + cur["ground"] if x != n]
                     if seeded:
-                        note = (f"the plan had no rails, so the engine's supply-like detector drew {seeded} as rails; "
-                                f"they stay (written into the plan)")
+                        note = (f"the engine's supply-like detector drew {seeded} as rails for this plan; they stay "
+                                f"(written into the plan)")
                         decs += [{"type": "rail", "net": x, "role": r_} for r_ in ("supply", "ground")
                                  for x in cur[r_] if x != n]
                 sup = [x for x in cur["supply"] if x != n] + ([n] if role == "supply" else [])
@@ -1208,6 +1232,16 @@ def apply_plan_ops(plan: dict, ops: list, circuit) -> tuple:
                     decs.append({"type": "rail", "net": n, "role": role})
                 else:
                     note = (note + "; " if note else "") + f"{n} is drawn as a signal net"
+            elif name == "rails":
+                mode = str(a.get("mode") or "").strip().lower()
+                if mode not in ("auto", "none"):
+                    raise ValueError(f"mode must be auto or none, got {a.get('mode')!r}")
+                if mode == "auto":
+                    p["rails"] = "auto"
+                    decs.append({"type": "rails", "value": "auto"})
+                else:
+                    p["rails"] = {"supply": [], "ground": []}
+                    note = "only the rails named as such"
             elif name == "axis":
                 dev = nm.dev(a["dev"])
                 kind = nm.kind(dev)
