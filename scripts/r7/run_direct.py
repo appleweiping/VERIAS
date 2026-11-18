@@ -80,6 +80,9 @@ def main() -> int:
             ids += [r["id"] for r in t[: a.per_tier]]
     log = ROOT / "runs/r7" / a.split / "llm_direct.jsonl"
     log.parent.mkdir(parents=True, exist_ok=True)
+    if log.exists():                      # resume: skip pairs already recorded (a pair's directory is rebuilt)
+        done = {json.loads(line)["pair"] for line in log.read_text().splitlines() if line.strip()}
+        ids = [i for i in ids if i not in done]
     ledger = str(ROOT / "runs/r7" / a.split / "llm_direct_ledger.jsonl")
     with cf.ThreadPoolExecutor(a.jobs) as ex, log.open("a") as fh:
         futs = [ex.submit(one, pid, a.split, rules, a.rounds, a.profile, ledger) for pid in ids]
