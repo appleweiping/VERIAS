@@ -28,8 +28,8 @@ apply_ops the call's base and all its op results), <out>/proposal.json the learn
 Plans: draw_plan takes a whole plan, or `from`: "proposal" / "v<k>" to draw a plan by reference (a large circuit's
 plan does not fit in a 12k-character tool result: propose shows it inline only when it is short and names its file
 otherwise). The plan keys are the engine's: relations, rows, cols, blocks, block_order, label_nets, wire_nets, pairs,
-orient, port_side, islands, axis, first, label_policy (MODEL_PLAN_KEYS; PLAN_KEYS adds the pin-only keys of plans read
-from drawings); every one is validated against the circuit before anything is drawn.
+orient, port_side, islands, axis, first, label_policy, port_policy (MODEL_PLAN_KEYS; PLAN_KEYS adds the pin-only keys of
+plans read from drawings); every one is validated against the circuit before anything is drawn.
 
 The learned prior is loaded once per process (load_prior) and wrapped in MemoPrior, so the proposal and the
 selection score's prior log-likelihood share one prediction per circuit.
@@ -48,6 +48,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from ..labelpolicy import SCHEMA as LABEL_POLICY_SCHEMA
+from ..portpolicy import SCHEMA as PORT_POLICY_SCHEMA
 from ..pinplace import PIN_DEVICE_KEYS, PIN_KEYS, PIN_SCHEMA, SOFT_KEYS
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -61,9 +62,10 @@ REL_OPS = ("left_of", "right_of", "above", "below", "same_row", "same_col")
 # through draw_plan {"from": "v<k>"}; the pin-only ones (pinplace.PIN_ONLY_KEYS) are not in the schema the model
 # writes. axis / first (pinplace.SOFT_KEYS) are both: the soft placer honours them too (readability step s2), so they
 # are model-facing and keep their pinned meaning; PLAN_KEYS lists each key once. label_policy (n2s.labelpolicy,
-# readability step s3) is the engine's label policy after placement.
+# readability step s3) is the engine's label policy after placement; port_policy (n2s.portpolicy, step s4) how
+# port_side is honoured (tail cap, placement pull).
 MODEL_PLAN_KEYS = ("relations", "rows", "cols", "blocks", "block_order", "label_nets", "wire_nets", "pairs", "orient",
-                   "port_side", "islands") + SOFT_KEYS + ("label_policy",)
+                   "port_side", "islands") + SOFT_KEYS + ("label_policy", "port_policy")
 PLAN_KEYS = MODEL_PLAN_KEYS + tuple(k for k in PIN_KEYS if k not in MODEL_PLAN_KEYS)
 PLAN_INLINE = 6000                   # characters of plan JSON shown inline (longer plans: a file + draw_plan "from")
 
@@ -154,6 +156,7 @@ MODEL_PLAN_SCHEMA = _obj({
                                "are still drawn as labels). Default: false when the plan has rows or cols, else true"},
     **{k: PIN_SCHEMA[k] for k in SOFT_KEYS},           # axis, first: one definition (n2s.pinplace.PIN_SCHEMA)
     "label_policy": LABEL_POLICY_SCHEMA,                # one definition (n2s.labelpolicy.SCHEMA)
+    "port_policy": PORT_POLICY_SCHEMA,                  # one definition (n2s.portpolicy.SCHEMA)
 })
 PLAN_SCHEMA = _obj({**MODEL_PLAN_SCHEMA["properties"], **PIN_SCHEMA})       # what plan_problems accepts
 OP_ITEM = {"type": "object", "required": ["op"],
@@ -186,15 +189,15 @@ TOOL_DOCS = [
       "with their label nets. Evidence: how designers drew similar circuits; device names differ."),
      _obj({"k": {"type": "integer", "minimum": 1, "maximum": 8}}), _RO),
     ("draw_plan",
-     ("Draw an engine plan as a new version: the engine places and routes it, xschem saves the drawing, the saved "
-      "file is reopened, netlisted by xschem and compared with the input deck (twice), rendered and checked. Returns "
-      "the checks, findings and the picture. Give `plan`, or `from`: \"proposal\" or \"v<k>\" to draw that plan "
-      "(then edit it with apply_ops). Plan keys: relations [[a, op, b(, w)]] with op left_of/right_of/above/below/"
-      "same_row/same_col; rows/cols {dev: n}; blocks [{name, devices}]; block_order; label_nets; wire_nets; pairs "
-      "[[a, b]] (mirror pairs); orient {dev: {gate: L|R, flip_v}}; port_side {net: L|R|T|B}; islands true|false (cut "
-      "at label nets; default: not with rows/cols); axis {dev: V|H}, first {dev: pin role or net on top / left} "
-      "(two-terminal parts); label_policy {rate, span} | \"none\" (label long nets after placement; on by default "
-      "without label_nets). Uses one drawing action."),
+     ("Draw an engine plan as a new version: the engine places and routes it; xschem saves, reopens and netlists it "
+      "against the deck (twice); it is rendered and checked. Returns checks, findings, picture. Give `plan`, or "
+      "`from`: \"proposal\" or \"v<k>\" to draw that plan (edit it with apply_ops). Plan keys: relations [[a, op, b(, "
+      "w)]] with op left_of/right_of/above/below/same_row/same_col; rows/cols {dev: n}; blocks [{name, devices}]; "
+      "block_order; label_nets; wire_nets; pairs [[a, b]] (mirror pairs); orient {dev: {gate: L|R, flip_v}}; "
+      "port_side {net: L|R|T|B}; islands true|false (cut at label nets; default off with rows/cols); axis {dev: V|H}, "
+      "first {dev: pin role or net on top / left} (two-terminal parts); label_policy {rate, span} | \"none\" (label "
+      "long nets after placement; on without label_nets); port_policy {tail, pull, free} | \"none\" (port tail cap; "
+      "pull to port_side). Uses one drawing action."),
      _obj({"plan": MODEL_PLAN_SCHEMA,
            "from": {"type": "string", "description": "\"proposal\" (the last propose result) or \"v<k>\" (the plan "
                                                      "of version k): draw that plan instead of typing it"},
@@ -283,7 +286,7 @@ def _is_type(v, t: str) -> bool:
 
 def validate(value, schema: dict, path: str = "$") -> list[str]:
     """The problems of `value` under a JSON schema (the subset the studio uses: type, properties, required,
-    additionalProperties, items, minItems/maxItems, enum, minimum/maximum, minLength). [] = valid."""
+    additionalProperties, items, minItems/maxItems, enum, minimum/maximum, exclusiveMinimum, minLength). [] = valid."""
     errs: list[str] = []
     t = schema.get("type")
     if t is not None:
@@ -318,6 +321,8 @@ def validate(value, schema: dict, path: str = "$") -> list[str]:
     if isinstance(value, (int, float)) and not isinstance(value, bool):
         if "minimum" in schema and value < schema["minimum"]:
             errs.append(f"{path}: must be >= {schema['minimum']}")
+        if "exclusiveMinimum" in schema and value <= schema["exclusiveMinimum"]:
+            errs.append(f"{path}: must be > {schema['exclusiveMinimum']}")
         if "maximum" in schema and value > schema["maximum"]:
             errs.append(f"{path}: must be <= {schema['maximum']}")
     if isinstance(value, str) and "minLength" in schema and len(value) < schema["minLength"]:
@@ -400,6 +405,9 @@ def plan_problems(session, plan) -> list[str]:
     lp = plan.get("label_policy")
     if isinstance(lp, str) and lp != "none":
         errs.append(f"plan.label_policy: {lp!r} is not \"none\" (or give {{rate, span}})")
+    pp = plan.get("port_policy")
+    if isinstance(pp, str) and pp != "none":
+        errs.append(f"plan.port_policy: {pp!r} is not \"none\" (or give {{tail, pull, free}})")
     errs += _pose_problems(session.circuit, plan)
     return errs
 

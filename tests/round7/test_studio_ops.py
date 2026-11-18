@@ -95,7 +95,7 @@ def ota(tmp_path_factory):
 # ============================================================================================ registry
 def test_registry_covers_the_spec():
     plan = {"relate", "place", "group", "order_groups", "mirror_pair", "stack", "orient", "label_net", "wire_net",
-            "port_side", "islands", "axis", "label_policy"}
+            "port_side", "islands", "axis", "label_policy", "port_policy"}
     edit = {"move", "flip", "swap", "align", "nudge_wire", "move_label", "tcl"}
     assert set(O.PLAN_OPS) == plan and set(O.EDIT_OPS) == edit
     for name, spec in O.OPS.items():
@@ -221,7 +221,11 @@ def test_engine_regression_old_vs_new(monkeypatch):
         cases.append((_dev_deck(DEV_PAIRS[0]), {}))
     new = [_realize(d, p).drawing.to_json(sort_keys=True) for d, p in cases]
     _load_old("place", monkeypatch)
-    _load_old("realize", monkeypatch)
+    old_realize = _load_old("realize", monkeypatch)
+    _r = old_realize.realize
+    # readability step s4: engine7 passes the port tail cap (n2s.portpolicy); the old realize had no cap, so it ignores
+    # the argument. None of these plans asks for a port side or labels a port net, so their drawings stay the same
+    old_realize.realize = lambda *a, port_tail=None, **k: _r(*a, **k)
     old = [_realize(d, p).drawing.to_json(sort_keys=True) for d, p in cases]
     monkeypatch.setitem(sys.modules, "n2s.place", n2s.place)
     monkeypatch.setitem(sys.modules, "n2s.realize", n2s.realize)
@@ -235,6 +239,7 @@ def test_engine_empty_new_keys_change_nothing():
 
 
 def test_engine_honours_orient_port_side_pairs():
+    from n2s.portcheck import port_report
     plan = {"orient": {"M1": {"gate": "R", "flip_v": True}, "M6": {"gate": "L"}, "D1": {"flip_v": False}},
             "port_side": {"VOUT": "L", "IBIAS": "T"}, "pairs": [["M5", "M6"]]}
     r = _realize(OTA, plan)
@@ -245,7 +250,20 @@ def test_engine_honours_orient_port_side_pairs():
     assert orientation_descriptor(dr.devices["M5"])["gate"] == "R"      # its mirror partner takes the other side
     assert orientation_descriptor(dr.devices["D1"]) == {"axis": "V", "first": "a"}
     adh = {a["id"]: a["honoured"] for a in O.adherence(plan, dr)}
-    assert all(adh.values()), adh
+    # readability step s4 (n2s.portpolicy): IBIAS's gate sits in the bottom row of this small OTA, so a top-side port
+    # needs a tail longer than 3 pitches; the engine draws it within the cap, reports the side unmet, and every port
+    # glyph is wired to its net
+    assert all(v for k, v in adh.items() if k != "port_side:IBIAS"), adh
+    assert [(u["net"], u["side"]) for u in r.info["ports"]["unmet"]] == [("IBIAS", "T")]
+    rep = port_report(dr)
+    assert not rep["floating_signal"] and rep["max_tail_pitch"] <= 3.0 + 1e-9
+    # without the cap ("none") the top side is drawn whatever the tail; VOUT's route to the left then fails and its
+    # glyph is re-hung off its routed tree (wired, on the side its tree reaches) instead of floating on the left
+    rn = _realize(OTA, {**plan, "port_policy": "none"})
+    adh_n = {a["id"]: a["honoured"] for a in O.adherence(plan, rn.drawing)}
+    assert rn.exact and adh_n["port_side:IBIAS"] and rn.info["ports"]["unmet"] == []
+    assert all(v for k, v in adh_n.items() if k != "port_side:VOUT"), adh_n
+    assert rn.info["ports"]["rehung"] == ["VOUT"] and not port_report(rn.drawing)["floating_signal"]
     # a BJT drawn upside down (collector below the emitter)
     rb = _realize(BJT, {"orient": {"Q1": {"flip_v": True, "gate": "R"}}})
     assert rb.exact and orientation_descriptor(rb.drawing.devices["Q1"]) == {"gate": "R", "drain": "D"}

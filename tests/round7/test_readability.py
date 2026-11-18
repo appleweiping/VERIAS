@@ -14,6 +14,8 @@ s2 (C3): the two-terminal axis / first in the soft placer (section s2 below).
 
 s3 (C2): the label policy after placement (n2s.labelpolicy, plan key label_policy; section s3 below).
 
+s4 (C4): ports (n2s.portpolicy, plan key port_policy; n2s.portcheck measures the glyphs; section s4 below).
+
 No model calls; the engine only, plus tests that stage through xschem when it is installed. The inline circuits are
 our own; the comparison with the previous engine reads place.py from git history (skipped without it)."""
 from __future__ import annotations
@@ -769,3 +771,285 @@ def test_session_records_the_label_policy_and_reads_it_back(tmp_path):
     adh = O.annotate_adherence(s, v2)
     assert {a["id"]: a["honoured"] for a in adh}["label_policy"] is True
     assert O.placement_record(s, v2, "label_policy") == v2.metrics["label_policy"]
+
+
+# ============================================================================================== s4 (C4): ports
+from n2s import portpolicy as PP  # noqa: E402
+from n2s.drawing import DDevice, DLabel, DPin, Drawing, DWire  # noqa: E402
+from n2s.portcheck import port_report  # noqa: E402
+
+S3_REV = "7202f370"          # readability step s3 (the engine before s4)
+
+ROW = """* six branches in a row, a bias input on the last one (n2s readability test circuit)
+.subckt dut VDD VSS VB OUT
+M1 A A VDD VDD pmos
+M2 B A VDD VDD pmos
+M3 C A VDD VDD pmos
+M4 D A VDD VDD pmos
+M5 E A VDD VDD pmos
+M6 OUT VB VSS VSS nmos
+R1 A VSS 10k
+R2 B VSS 10k
+R3 C VSS 10k
+R4 D VSS 10k
+R5 E OUT 10k
+.ends dut
+.end
+"""
+ROW_ARR = {"rows": {"M1": 0, "M2": 0, "M3": 0, "M4": 0, "M5": 0, "M6": 1, "R1": 1, "R2": 1, "R3": 1, "R4": 1, "R5": 1},
+           "cols": {"M1": 0, "M2": 1, "M3": 2, "M4": 3, "M5": 4, "M6": 5, "R1": 0, "R2": 1, "R3": 2, "R4": 3, "R5": 4}}
+
+
+def _dev(name, pins, box):
+    return DDevice(name=name, kind="res", x=box[0], y=box[1], pins={r: DPin(r, x, y, n) for r, (x, y, n) in pins.items()},
+                   bbox=box)
+
+
+def test_port_report_floating_glyphs_tails_and_classes():
+    """n2s.portcheck: a glyph on a pin (tail 0), at the end of an L-shaped tail (its length and bends, in the
+    drawing's pitch), on nothing, wired only to a net label (both floating), a rail's name-joined pin and a port of a
+    net drawn nowhere."""
+    d = Drawing(name="t")
+    d.devices["R1"] = _dev("R1", {"p": (100, 100, "A"), "n": (100, 160, "B")}, (90.0, 100.0, 110.0, 160.0))
+    d.devices["R2"] = _dev("R2", {"p": (300, 100, "B"), "n": (300, 160, "VSS")}, (290.0, 100.0, 310.0, 160.0))
+    d.wires += [DWire("B", [(100, 160), (100, 200), (300, 200), (300, 100)]),     # B joins R1.n and R2.p
+                DWire("A", [(100, 100), (100, 60), (40, 60)]),                    # A's tail: 100 px, one bend
+                DWire("C", [(400, 60), (420, 60)])]                               # C: a glyph wired to a label only
+    d.labels += [DLabel("A", 40, 60, "port", "A"), DLabel("B", 300, 100, "port", "B"),
+                 DLabel("C", 400, 60, "port", "C"), DLabel("C", 420, 60, "net", "C"),
+                 DLabel("A", 500, 500, "port", "A"), DLabel("VSS", -30, 10, "port", "VSS"),
+                 DLabel("VDD", -30, 40, "port", "VDD")]
+    r = port_report(d)
+    rows = [(x["net"], x["attached"], x["tail"], x["bends"]) for x in r["ports"]]
+    assert rows[:3] == [("A", "wire", 100.0, 1), ("B", "pin", 0.0, 0), ("C", "name", None, None)]
+    assert r["pitch"] == 200.0 and r["max_tail_pitch"] == 0.5 and r["tails_over_cap"] == []
+    assert r["floating_signal"] == ["A"] and r["floating_rail"] == ["VSS"]          # the second A glyph floats
+    assert r["floating_undrawn"] == ["C", "VDD"] and r["n_signal"] == 4 and r["n_rail"] == 2
+    assert port_report(d, cap=0.4)["tails_over_cap"] == ["A"]
+
+
+def test_a_bottom_side_port_no_longer_blocks_its_own_exit():
+    """The glyph of a port hanging below its net covers, in its coarse box, the cell above its connection point - the
+    one cell its wire must take - so every bottom-side port used to float; _commit_port keeps that cell open."""
+    from n2s.realize import LIB, Inst, _cell, _commit_port
+    inst = Inst(id="port_X", sym=LIB["port"], x=90, y=495, role="port", net="X", label="X")   # connection (100, 500)
+    for esc, opened in (("U", True), (None, False)):
+        blocked = set()
+        _commit_port(types.SimpleNamespace(add=lambda i: None), inst, blocked, esc)
+        cx, cy = _cell(inst.pin_xy("t"))
+        assert (cx, cy) not in blocked and ((cx, cy - 1) not in blocked) is opened
+    c = _circuit(OTA)
+    r = realize_plan(c, {**OTA_ARR, "port_side": {"VOUT": "B", "IBIAS": "B", "VINP": "B"}}, time_limit=2.0)
+    rep = port_report(r.drawing)
+    assert r.exact and not r.info["route_failed"] and not rep["floating_signal"]
+    assert {x["net"]: x["attached"] for x in rep["ports"]}["VOUT"] == "wire"
+
+
+def test_tail_cap_draws_a_far_side_at_the_pin_and_reports_it():
+    """VB's only device sits 5 columns from the left: a left port needs a 5.6-pitch tail. The default cap (3 pitches)
+    draws it at the pin and records the side unmet; port_policy "none" draws the side whatever the tail."""
+    c = _circuit(ROW)
+    plan = {**ROW_ARR, "port_side": {"VB": "L"}}
+    r = realize_plan(c, plan, time_limit=2.0)
+    vb = next(x for x in port_report(r.drawing)["ports"] if x["net"] == "VB")
+    assert r.exact and vb["attached"] == "wire" and vb["tail_pitch"] <= PP.DEFAULT_TAIL
+    assert [(u["net"], u["side"], u["why"]) for u in r.info["ports"]["unmet"]] == [("VB", "L", "tail")]
+    assert r.info["ports"]["unmet"][0]["tail_pitch"] > 3
+    adh = {a["id"]: a for a in O.adherence(plan, r.drawing)}
+    assert not adh["port_side:VB"]["honoured"]
+    rn = realize_plan(c, {**plan, "port_policy": "none"}, time_limit=2.0)
+    vbn = next(x for x in port_report(rn.drawing)["ports"] if x["net"] == "VB")
+    assert rn.exact and rn.info["ports"]["unmet"] == [] and vbn["tail_pitch"] > 3
+    assert {a["id"]: a["honoured"] for a in O.adherence(plan, rn.drawing)}["port_side:VB"]
+    rt = realize_plan(c, {**plan, "port_policy": {"tail": 8}}, time_limit=2.0)      # a looser cap: drawn on the side
+    assert rt.info["ports"]["unmet"] == [] and rt.info["ports"]["tail"] == 8.0
+
+
+def test_pull_draws_the_port_device_toward_its_side():
+    """C4a: CP-SAT pulls the device of a port_side net nearest to the requested side toward it (per slot beyond
+    `free`); 0 turns it off; plans without port_side never see the term."""
+    c = _circuit(ROW)
+    st = recognize(c)
+    base = {"port_side": {"VB": "L"}, "relations": [["M1", "left_of", "M2"]]}
+    off = place(c, st, plan={**base, "port_policy": {"pull": 0}}, time_limit=2.0)
+    on = place(c, st, plan={**base, "port_policy": {"pull": 20, "free": 0}}, time_limit=2.0)
+    assert off.col["M6"] == off.n_cols - 1 and on.col["M6"] == 0
+    right = place(c, st, plan={**base, "port_side": {"VB": "R"}, "port_policy": {"pull": 20, "free": 0}},
+                  time_limit=2.0)
+    assert right.col["M6"] == right.n_cols - 1
+    none = place(c, st, plan={**base, "port_policy": "none"}, time_limit=2.0)
+    assert _slots(none) == _slots(off)
+
+
+def test_plans_without_port_side_place_as_step_s3():
+    """Golden: the step-s3 placer (read from git) and this one agree on every plan without port_side (and on one with
+    port_side once the pull is off)."""
+    old = _load_place(S3_REV)
+    for deck, plan, new_extra in ((OTA, {}, {}), (OTA, OTA_ARR, {}), (TWO_STAGES, TS_ARR, {}), (ROW, ROW_ARR, {}),
+                                  (OTA, {"relations": [["M1", "left_of", "M2"]], "label_nets": ["T"]}, {}),
+                                  (ROW, {**ROW_ARR, "port_side": {"VB": "L"}}, {"port_policy": {"pull": 0}})):
+        c = _circuit(deck)
+        st = recognize(c)
+        new_pl = place(c, st, plan={**plan, **new_extra} or None, time_limit=5.0, seed=0)
+        old_pl = old.place(c, st, plan=plan or None, time_limit=5.0, seed=0)
+        assert _slots(new_pl) == _slots(old_pl), (deck[:40], plan)
+
+
+def test_a_labelled_port_net_gets_its_glyph_in_place_of_a_label():
+    """C4d: a port net drawn with labels gets its port glyph wired at its outermost pin toward the requested side (a
+    tail out to the side) or the side its class suggests - not a name-joined pin in the corner column."""
+    c = _circuit(OTA)
+    for plan, side in (({**OTA_ARR, "label_nets": ["T", "VOUT"], "port_side": {"VOUT": "R"}}, "R"),
+                       ({**OTA_ARR, "label_nets": ["T", "VOUT"]}, "R"),                # class out: right
+                       ({**OTA_ARR, "label_nets": ["T", "VINP"], "port_side": {"VINP": "L"}}, "L")):
+        r = realize_plan(c, plan, time_limit=2.0)
+        net = [n for n in plan["label_nets"] if n != "T"][0]
+        assert r.exact and r.info["ports"]["at_label"] == [net]
+        if len([d for d in c.devices if net in d.pins.values()]) > 1:     # VINP has one pin: the glyph is its label
+            assert net in drawn_label_nets(r.drawing)
+        g = next(x for x in port_report(r.drawing)["ports"] if x["net"] == net)
+        assert g["attached"] == "wire" and g["tail_pitch"] <= PP.DEFAULT_TAIL
+        assert O.port_side_of(r.drawing, g["x"], g["y"]) == side and net not in r.info["ports"]["by_name"]
+
+
+def test_a_route_tail_longer_than_the_cap_is_cut_back():
+    """The tail a router draws can exceed the straight distance the cap was checked on (a detour): _tail_path finds
+    the run from the glyph to the first branch or pin, and _rip_edges / _unrip_edges take it out of the router's
+    occupancy and put it back exactly."""
+    from n2s.realize import _rip_edges, _tail_path, _unrip_edges
+    from n2s.route import Router
+    edges = {((0, 0), (1, 0)), ((1, 0), (2, 0)), ((2, 0), (2, 1)), ((2, 1), (2, 2)), ((2, 1), (3, 1))}
+    assert _tail_path(edges, (0, 0), set()) == [(0, 0), (1, 0), (2, 0), (2, 1)]          # stops at the branch
+    assert _tail_path(edges, (0, 0), {(1, 0)}) == [(0, 0), (1, 0)]                        # or at a terminal
+    assert _tail_path(edges, (2, 1), set()) is None                                       # not an end
+    rt = Router((0, 0, 5, 5), set())
+    path = [(0, 0), (1, 0), (2, 0), (2, 1)]
+    rt.commit("N", path, set(), {}, set())
+    before = (dict(rt.hedge), dict(rt.vedge), {k: set(v) for k, v in rt.cells.items()}, dict(rt.node))
+    tail = {(min(a, b), max(a, b)) for a, b in zip(path[:3], path[1:3])}
+    undo = _rip_edges(rt, "N", tail, keep=(2, 0))
+    assert rt.hedge == {} and (2, 0) in rt.cells and (0, 0) not in rt.cells and rt.node.get((2, 0)) == "N"
+    _unrip_edges(rt, undo)
+    assert (dict(rt.hedge), dict(rt.vedge), {k: set(v) for k, v in rt.cells.items()}, dict(rt.node)) == before
+
+
+def test_name_joined_column_moves_in_and_out_of_the_way():
+    """C4e: the column of name-joined pins sits 3 grid steps left of the drawing (8 before step s4) and moves out as
+    far as needed when its glyphs or texts would touch something - here the text of a net label at the left edge."""
+    from n2s.engine7 import COLUMN_GAP, ensure_ports
+    assert COLUMN_GAP == 3
+
+    def drawing(with_label):
+        d = Drawing(name="t")
+        d.devices["R1"] = _dev("R1", {"p": (100, 100, "A"), "n": (100, 160, "B")}, (90.0, 100.0, 110.0, 160.0))
+        d.wires.append(DWire("A", [(100, 100), (100, 60)]))
+        if with_label:            # a net label whose wire leaves to the right: its text runs left from x 60
+            d.wires.append(DWire("A", [(60, 60), (100, 60)]))
+            d.labels.append(DLabel("A", 60, 60, "net", "A_LONG_NAME"))
+        return d
+    d = drawing(False)
+    assert ensure_ports(d, ["VSS", "VDD"]) == ["VSS", "VDD"]
+    x0 = min(x for x, _ in [(90.0, 0), (100, 0)])
+    pins = [lab for lab in d.labels if lab.kind == "port"]
+    assert {lab.x for lab in pins} == {x0 - 3 * 10} and [lab.net for lab in pins] == ["VSS", "VDD"]
+    d2 = drawing(True)
+    ensure_ports(d2, ["VSS", "VDD"])
+    xs = {lab.x for lab in d2.labels if lab.kind == "port"}
+    assert len(xs) == 1 and xs.pop() <= 60 - 4 - (7 * len("A_LONG_NAME") + 4) - 1      # clear of the label's text
+
+
+def test_port_policy_params_and_sanitize():
+    assert PP.params({}) == (PP.DEFAULT, "default") and PP.DEFAULT == {"tail": 3.0, "pull": 1, "free": 2}
+    assert PP.params({"port_policy": "None"}) == ({"tail": None, "pull": 0, "free": 0}, "none")
+    assert PP.params({"port_policy": {"tail": 4, "pull": 0}}) == ({"tail": 4.0, "pull": 0, "free": 2}, "explicit")
+    assert PP.params({"port_policy": {"tail": -1, "pull": 2.5, "free": True}})[0] == PP.DEFAULT
+    assert PP.sanitize("NONE") == ("none", []) and PP.sanitize("off")[0] is None and PP.sanitize(3)[0] is None
+    keep, probs = PP.sanitize({"tail": 2.5, "pull": 30, "free": 1.0, "x": 1})
+    assert keep == {"tail": 2.5, "free": 1} and len(probs) == 2
+    s = types.SimpleNamespace(circuit=_circuit(OTA))
+    p, dropped = sanitize_plan(s, {"port_policy": {"tail": 0, "pull": 3}})
+    assert p == {"port_policy": {"pull": 3}} and "positive number" in dropped["port_policy"][0]["why"]
+    p, dropped = sanitize_plan(s, {"port_policy": "off", "port_side": {"VOUT": "R"}})
+    assert p == {"port_side": {"VOUT": "R"}} and dropped["port_policy"][0]["item"] == "off"
+    assert sanitize_plan(s, {"port_policy": "None"})[0] == {"port_policy": "none"}
+
+
+def test_port_policy_key_in_the_model_schema_and_validated():
+    assert "port_policy" in T.MODEL_PLAN_KEYS and T.PLAN_KEYS.count("port_policy") == 1
+    assert T.MODEL_PLAN_SCHEMA["properties"]["port_policy"] is PP.SCHEMA
+    draw = next(d for d in T.tool_defs() if d["name"] == "draw_plan")
+    assert "port_policy" in draw["description"] and len(draw["description"]) <= 900
+    s = types.SimpleNamespace(circuit=_circuit(OTA))
+    assert T.plan_problems(s, {"port_policy": "none"}) == []
+    assert T.plan_problems(s, {"port_policy": {"tail": 2.5, "pull": 0, "free": 4}}) == []
+    assert T.plan_problems(s, {"port_policy": "off"}) == ['plan.port_policy: \'off\' is not "none" (or give '
+                                                         '{tail, pull, free})']
+    assert T.plan_problems(s, {"port_policy": {"pull": 21}}) == ["plan.port_policy.pull: must be <= 20"]
+    assert T.plan_problems(s, {"port_policy": {"tail": 0}}) == ["plan.port_policy.tail: must be > 0"]
+    assert "unknown key 'cap'" in T.plan_problems(s, {"port_policy": {"cap": 3}})[0]
+
+
+def test_port_policy_op_decisions_and_readback():
+    c = _circuit(ROW)
+    p, res = O.apply_plan_ops(dict(ROW_ARR), [{"op": "port_policy", "tail": 8}], c)
+    assert res[0]["status"] == "applied" and p["port_policy"] == {"tail": 8.0, "pull": 1, "free": 2}
+    assert res[0]["decisions"] == ["port_policy"] and "port_policy(mode, tail, pull, free)" in O.ops_help()
+    p2, res2 = O.apply_plan_ops(p, [{"op": "port_policy", "mode": "none"}], c)
+    assert p2["port_policy"] == "none" and res2[0]["status"] == "applied"
+    for bad in ({"mode": "maybe"}, {"mode": "none", "tail": 2}, {"tail": 0}, {"pull": -1}, {"free": 1.5}):
+        _, r_ = O.apply_plan_ops({}, [{"op": "port_policy", **bad}], c)
+        assert r_[0]["status"] == "refused", bad
+    _, pin = O.apply_plan_ops({"pin": True}, [{"op": "port_policy", "tail": 2}], c)
+    assert pin[0]["status"] == "applied" and "pinned plan" in pin[0]["reason"]
+    decs = O.plan_decisions(p)
+    assert {"type": "port_policy", "value": {"tail": 8.0, "pull": 1, "free": 2}, "id": "port_policy"} in decs
+    assert not [d for d in O.plan_decisions({}) if d["type"] == "port_policy"]
+    plan = {**p, "port_side": {"VB": "L"}}
+    r = realize_plan(c, plan, time_limit=2.0)
+    adh = {a["id"]: a for a in O.adherence(plan, r.drawing, ports=r.info["ports"])}
+    assert adh["port_policy"]["honoured"] and "longest port tail" in adh["port_policy"]["detail"]
+    adh = {a["id"]: a for a in O.adherence({**plan, "port_policy": "none"}, r.drawing, ports=r.info["ports"])}
+    assert not adh["port_policy"]["honoured"]                               # asked none, the record used a cap
+    adh = {a["id"]: a for a in O.adherence(plan, r.drawing)}
+    assert not adh["port_policy"]["honoured"] and "no port record" in adh["port_policy"]["detail"]
+    tight = {**plan, "port_policy": {"tail": 8.0, "pull": 1, "free": 2}}
+    rec = dict(r.info["ports"])
+    adh = {a["id"]: a for a in O.adherence({**tight, "port_policy": {"tail": 0.1, "pull": 1, "free": 2}}, r.drawing,
+                                           ports={**rec, "tail": 0.1})}
+    assert not adh["port_policy"]["honoured"] and "tails above the cap" in adh["port_policy"]["detail"]
+
+
+def test_dev_probe_pairs_wire_every_signal_port_within_the_cap():
+    """The probe's worst port cases before step s4 (ag-2456: two tails above 5 pitches and four floating glyphs in
+    both oracle arms; i2n-1347 rules: VOUT labelled, its pin in the corner column) - dev pairs only."""
+    import json
+    from n2s.studio.draft import plan_from_drawing as pfd
+    split = {q["id"]: q["split"] for q in json.loads((ROOT / "data/r7_bench/manifest.json").read_text())["pairs"]}
+    for pid, how in (("ag-2456", "oracle"), ("ag-2456", "pin"), ("i2n-1347", "rules")):
+        d = ROOT / "data/external/r7_bench" / pid
+        if not (d / "input.sp").exists():
+            pytest.skip("benchmark input not present (data/external is not in git)")
+        assert split[pid] == "dev"                                            # never val / test here
+        c = _circuit((d / "input.sp").read_text(), pid)
+        plan = {} if how == "rules" else pfd(Drawing.from_json((d / "reference.json").read_text()), c,
+                                             pin=how == "pin")
+        r = realize_plan(c, plan, time_limit=5.0)
+        rep = port_report(r.drawing)
+        assert r.exact and rep["floating_signal"] == [] and rep["tails_over_cap"] == [], (pid, how, rep)
+
+
+@pytest.mark.skipif(__import__("shutil").which("xschem") is None, reason="xschem not installed")
+def test_session_records_the_port_policy_and_reads_it_back(tmp_path):
+    from n2s.studio.session import Session
+    s = Session(ROW, tmp_path / "s", "row", render=False, time_limit=2.0)
+    plan = {**ROW_ARR, "port_side": {"VB": "L"}, "port_policy": {"tail": 3}}
+    v = s.from_plan(plan, "capped")
+    assert v.deliverable, v.checks
+    assert v.metrics["ports"]["mode"] == "explicit" and v.metrics["ports"]["unmet"][0]["net"] == "VB"
+    adh = {a["id"]: a["honoured"] for a in O.annotate_adherence(s, v)}
+    assert adh["port_policy"] is True and adh["port_side:VB"] is False
+    assert O.placement_record(s, v, "ports") == v.metrics["ports"]
+    v2 = s.from_plan({**plan, "port_policy": "none"}, "uncapped")
+    assert v2.deliverable, v2.checks
+    adh2 = {a["id"]: a["honoured"] for a in O.annotate_adherence(s, v2)}
+    assert adh2["port_policy"] is True and adh2["port_side:VB"] is True

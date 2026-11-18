@@ -367,7 +367,8 @@ def sanitize_plan(session, plan: dict) -> tuple[dict, dict]:
     """(plan, dropped): `plan` (e.g. plan_from_drawing's result) reduced to what tools.plan_problems accepts for this
     session's circuit. dropped = {key: [{"item", "why"}]} lists everything removed (an empty dict when nothing was).
     Rows / columns / orientation of unknown devices, unknown nets, port sides of nets that are not declared ports,
-    malformed values (e.g. an `islands` that is not a boolean, a `label_policy` rate outside [0, 1]), and non-plan
+    malformed values (e.g. an `islands` that is not a boolean, a `label_policy` rate outside [0, 1], a `port_policy`
+    tail that is not a positive number of pitches), and non-plan
     keys (e.g. 'source') are dropped; a key that plan_problems still rejects as a whole is dropped last."""
     from .tools import PLAN_KEYS, engine_plan, plan_problems
 
@@ -431,6 +432,15 @@ def sanitize_plan(session, plan: dict) -> tuple[dict, dict]:
         drop("islands", p.pop("islands"), "not a boolean (true: cut the circuit into islands, false: one placement)")
     if "label_policy" in p:
         _sanitize_label_policy(p, drop)
+    if "port_policy" in p:                     # n2s.portpolicy (readability step s4)
+        from ..portpolicy import sanitize as _port_policy_sanitize
+        keep, probs = _port_policy_sanitize(p["port_policy"])
+        for why in probs:
+            drop("port_policy", p["port_policy"] if keep is None else why.split(":")[0], why)
+        if keep is None:
+            p.pop("port_policy")
+        else:
+            p["port_policy"] = keep
     _sanitize_pin_keys(c, p, drop)
     errs = plan_problems(session, p)
     if errs:                                   # anything still rejected: drop the whole key it names

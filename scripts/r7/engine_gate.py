@@ -17,6 +17,10 @@ drawing against the official one, and compare two such runs pair by pair against
     same     A B: determinism - the records of two runs agree except wall time, and the drawings are identical.
     render   DIR --arm A --pairs P,.. [--base BASE] [--review compare.json]: [base |] new | official side by side
              (PNG, xschem renderer) for the visual review of pairs below the review threshold.
+    ports    [BASE] NEW: the port glyphs of every drawing (n2s.portcheck, readability step s4): floating glyphs of
+             drawn signal nets, of rails and of nets drawn nowhere, port tails (longest, number above TAIL_CAP
+             pitches, their bends) and the requested sides the engine recorded as unmet; per arm, base -> new.
+             Exit 0 when NEW has no floating signal-port glyph and no tail above the cap, else 3.
 
 GATE (per arm; compare against the last accepted step's run dir: same harness, same pairs, same prior)
   exact      every pair exact with the engine ladder (rung changes, label_rollbacks, port_labelled reported)
@@ -222,6 +226,10 @@ def run_one(job: dict) -> tuple[dict, str | None]:
                     "port_labelled": list(r.info.get("port_labelled") or []),
                     "route_failed": list(r.info.get("route_failed") or []),
                     "pinned": r.info.get("pinned"),
+                    # the engine's port record (readability step s4; absent before it): requested sides drawn at the
+                    # pin (unmet), ports re-hung after a failed route, glyphs at a label stub, pins joined by name
+                    "ports": {k: v for k, v in (r.info.get("ports") or {}).items()
+                              if k in ("unmet", "rehung", "at_label", "by_name", "stubbed")} or None,
                     "pin_refused": "pin_refused" in r.info, "pin_relaxed": "pin_relaxed" in r.info})
         n_r, n_c = getattr(pl, "n_rows", 0) or 0, getattr(pl, "n_cols", 0) or 0
         rec.update({"n_rows": n_r or None, "n_cols": n_c or None,
@@ -676,6 +684,86 @@ def cmd_table(a) -> int:
     return 0
 
 
+# ============================================================================ ports (readability step s4)
+def port_summary(d, arms=None) -> dict:
+    """{arm: summary} of the port glyphs of one run's drawings (n2s.portcheck.port_report) and its records."""
+    if str(ROOT / "src") not in sys.path:
+        sys.path.insert(0, str(ROOT / "src"))
+    from n2s.drawing import Drawing
+    from n2s.portcheck import TAIL_CAP, port_report
+
+    meta, data = load_run(d)
+    out = {}
+    for arm in [x for x in (arms or ARMS) if x in data]:
+        rows = data[arm]
+        acc = {"pairs": 0, "n_signal": 0, "n_rail": 0, "floating_signal": [], "floating_rail": 0,
+               "floating_undrawn": 0, "tails_over_cap": [], "max_tail_pitch": 0.0, "max_tail_pair": None,
+               "tail_bends": 0, "unmet": None, "cap": TAIL_CAP}
+        for pid in sorted(rows):
+            f = Path(d) / "dr" / f"{arm}_{pid}.json"
+            if not f.exists():
+                continue
+            r = port_report(Drawing.from_json(f.read_text()))
+            acc["pairs"] += 1
+            acc["n_signal"] += r["n_signal"]
+            acc["n_rail"] += r["n_rail"]
+            acc["floating_signal"] += [f"{pid}:{n}" for n in r["floating_signal"]]
+            acc["floating_rail"] += len(r["floating_rail"])
+            acc["floating_undrawn"] += len(r["floating_undrawn"])
+            acc["tails_over_cap"] += [f"{pid}:{n}" for n in r["tails_over_cap"]]
+            acc["tail_bends"] += r["tail_bends"]
+            if r["max_tail_pitch"] > acc["max_tail_pitch"]:
+                acc["max_tail_pitch"], acc["max_tail_pair"] = r["max_tail_pitch"], pid
+            pr = rows[pid].get("ports")
+            if isinstance(pr, dict):
+                acc["unmet"] = (acc["unmet"] or []) + [f"{pid}:{u.get('net')}({u.get('why')})"
+                                                       for u in pr.get("unmet") or []]
+        out[arm] = acc
+    return out
+
+
+def ports_markdown(base, new, sb: dict | None, sn: dict) -> str:
+    L = [f"# Port glyphs: `{new}`" + (f" vs `{base}`" if base else ""), "",
+         "| arm | signal ports | floating signal | floating rail | floating, net drawn nowhere | tails > cap | "
+         "longest tail (pitch) | tail bends | requested sides unmet |", "|---|---|---|---|---|---|---|---|---|"]
+
+    def cell(k, a):
+        n = sn[a][k]
+        nv = len(n) if isinstance(n, list) else n
+        if sb is None or a not in sb:
+            return str(nv)
+        o = sb[a][k]
+        ov = len(o) if isinstance(o, list) else o
+        return f"{ov} → {nv}"
+    for a in sn:
+        mt = f"{sn[a]['max_tail_pitch']:.2f} ({sn[a]['max_tail_pair']})"
+        if sb and a in sb:
+            mt = f"{sb[a]['max_tail_pitch']:.2f} → " + mt
+        um = sn[a]["unmet"]
+        L.append(f"| {a} | {sn[a]['n_signal']} | {cell('floating_signal', a)} | {cell('floating_rail', a)} | "
+                 f"{cell('floating_undrawn', a)} | {cell('tails_over_cap', a)} | {mt} | {cell('tail_bends', a)} | "
+                 f"{'–' if um is None else len(um)} |")
+    for a in sn:
+        for k in ("floating_signal", "tails_over_cap", "unmet"):
+            if sn[a][k]:
+                L.append(f"- {a} {k}: {', '.join(sn[a][k][:40])}")
+    return "\n".join(L) + "\n"
+
+
+def cmd_ports(a) -> int:
+    base = a.dirs[0] if len(a.dirs) > 1 else None
+    new = a.dirs[-1]
+    sb = port_summary(base) if base else None
+    sn = port_summary(new)
+    md = ports_markdown(base, new, sb, sn)
+    out = Path(a.out) if a.out else Path(new) / "ports"
+    out.with_suffix(".md").write_text(md)
+    out.with_suffix(".json").write_text(json.dumps({"base": sb, "new": sn}, indent=1, default=str))
+    print(md)
+    bad = any(s["floating_signal"] or s["tails_over_cap"] for s in sn.values())
+    return 3 if bad else 0
+
+
 # ============================================================================ determinism
 def same(a_dir, b_dir, common: bool = False, ignore=()) -> dict:
     """Two runs of the same pairs: records identical except VOLATILE fields (and `ignore`, e.g. code_version for two
@@ -802,9 +890,12 @@ def main(argv=None) -> int:
     v.add_argument("--base", default="")
     v.add_argument("--out", default="")
     v.add_argument("--scale", type=float, default=1.0)
+    q = sub.add_parser("ports", help="port glyphs: floating glyphs, tail lengths, unmet sides ([BASE] NEW)")
+    q.add_argument("dirs", nargs="+")
+    q.add_argument("--out", default="", help="output prefix (default NEW/ports)")
     a = ap.parse_args(argv)
     return {"run": cmd_run, "compare": cmd_compare, "table": cmd_table, "same": cmd_same,
-            "render": cmd_render}[a.cmd](a)
+            "render": cmd_render, "ports": cmd_ports}[a.cmd](a)
 
 
 if __name__ == "__main__":

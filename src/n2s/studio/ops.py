@@ -61,6 +61,13 @@ Plan keys beyond the engine plan of engine7 (all honoured by place.py / realize.
                                    labels stay (the note says so); wire_net keeps a net out of it. Its readback is the
                                    label-policy record of the version that drew the plan (Version.metrics
                                    ["label_policy"]: the nets it chose) against the drawn label nets
+    port_policy {tail, pull, free} | "none"  (port_policy) how port_side is honoured (n2s.portpolicy, readability step
+                                   s4): port tails capped at `tail` pitches (a requested side that needs more is drawn
+                                   at the net's outermost pin and recorded unmet), the outermost device of a port_side
+                                   net pulled toward its side in placement with weight `pull` per slot beyond `free`;
+                                   default (key absent) {tail 3, pull 1, free 2}; "none": no cap, no pull. Its readback
+                                   is the port record of the version that drew the plan (Version.metrics["ports"]: the
+                                   settings the engine used, the unmet sides) and the longest port tail drawn
 """
 from __future__ import annotations
 
@@ -158,6 +165,17 @@ _reg("label_policy", "plan", {"mode": {"type": "string", "enum": ["on", "none"],
      "label (rate) and whose devices lie far apart (span), in addition to label_nets; never rails, wire_nets, "
      "port_side nets or supply-like nets. mode none turns it off (without this op it is on only when the plan has no "
      "label_nets)", ("mode", "rate", "span"))
+_reg("port_policy", "plan", {"mode": {"type": "string", "enum": ["on", "none"],
+                                       "description": "on (default): cap and pull as given; none: neither"},
+                              "tail": {"type": "number", "exclusiveMinimum": 0,
+                                       "description": "longest port tail, in device pitches (default 3)"},
+                              "pull": {"type": "integer", "minimum": 0, "maximum": 20,
+                                       "description": "placement weight toward the requested side (default 1; 0 off)"},
+                              "free": {"type": "integer", "minimum": 0, "maximum": 50,
+                                       "description": "slots from the side that the pull leaves free (default 2)"}},
+     (), "how port_side is honoured: port tails at most `tail` pitches (a side that needs more is drawn at the net's "
+     "outermost pin and reported unmet), and in placement the net's outermost device pulled toward its side. mode "
+     "none: every requested side drawn whatever the tail, no pull", ("mode", "tail", "pull", "free"))
 _reg("axis", "plan", {"dev": _DEV, "axis": {"type": "string", "enum": ["V", "H"]},
                      "first": {"type": "string", "description": "pin role (p/n; diode a/k) or the net on that pin"}},
      ("dev",), "two-terminal part (R, C, L, diode, source): drawn vertically (V) or horizontally (H; not sources), "
@@ -346,6 +364,8 @@ def decision_id(dec: dict) -> str:
         return "islands"
     if t == "label_policy":
         return "label_policy"
+    if t == "port_policy":
+        return "port_policy"
     if t in ("axis", "first"):
         return f"{t}:{dec['dev']}"
     return f"{t}:{json.dumps(dec, sort_keys=True, default=str)}"
@@ -394,6 +414,8 @@ def plan_decisions(plan: dict) -> list[dict]:
         out.append({"type": "islands", "value": plan["islands"]})
     if isinstance(plan.get("label_policy"), (dict, str)):
         out.append({"type": "label_policy", "value": copy.deepcopy(plan["label_policy"])})
+    if isinstance(plan.get("port_policy"), (dict, str)):
+        out.append({"type": "port_policy", "value": copy.deepcopy(plan["port_policy"])})
     for key in ("axis", "first"):
         v = plan.get(key)
         for dev, x in (v.items() if isinstance(v, dict) else ()):
@@ -426,7 +448,7 @@ def decision_value_key(dec: dict) -> tuple:
         return (t, dec.get("net"))
     if t == "islands":
         return (t, dec.get("value"))
-    if t == "label_policy":
+    if t in ("label_policy", "port_policy"):
         return (t, json.dumps(dec.get("value"), sort_keys=True, default=str))
     if t in ("axis", "first"):
         return (t, dec.get("dev"), dec.get(t))
@@ -503,13 +525,16 @@ def _wanted_role(dev: DDevice, value):
     return None
 
 
-def adherence(plan: dict, drawing: Drawing, placement: dict | None = None, labels: dict | None = None) -> list[dict]:
+def adherence(plan: dict, drawing: Drawing, placement: dict | None = None, labels: dict | None = None,
+              ports: dict | None = None) -> list[dict]:
     """Plan-adherence readback: one entry {decision, id, honoured, detail} per plan decision (see the module doc).
     `placement` is the placement record of the version that drew the plan ({"cut": bool, "n": islands}; engine7
     Realized.info["islands"]): the islands decision is read from it (a drawing does not show it); without it that
     decision is reported not honoured ('no placement record'). `labels` is that version's label-policy record
     (engine7 Realized.info["label_policy"]: mode, rate, span, nets): the label_policy decision is honoured when the
-    engine ran the policy as asked and every net it chose is drawn with labels."""
+    engine ran the policy as asked and every net it chose is drawn with labels. `ports` is that version's port record
+    (engine7 Realized.info["ports"]: mode, tail, pull, free, unmet): the port_policy decision is honoured when the
+    engine used the settings asked and no port tail of the drawing is longer than the cap (n2s.portcheck)."""
     from ..fidelity import cluster_ranks, pitch
 
     dr = drawing
@@ -662,6 +687,27 @@ def adherence(plan: dict, drawing: Drawing, placement: dict | None = None, label
                              f"span {labels.get('span')})") +
                 (f"; drawn as wires: {wired}" if wired else "") +
                 (f"; kept as wires: {sorted(labels.get('excluded') or {})}" if labels.get("excluded") else ""))
+        elif t == "port_policy":
+            from ..portpolicy import params as _port_params
+            from ..portcheck import port_report
+            want, mode = _port_params({"port_policy": dec["value"]})
+            if not isinstance(ports, dict) or "mode" not in ports:
+                add(dec, False, "no port record for this version (the cap and the pull are applied by the engine "
+                                "that drew the plan)")
+                continue
+            ran = ports.get("mode") == mode and ports.get("tail") == want["tail"] and \
+                ports.get("pull") == want["pull"] and ports.get("free") == want["free"]
+            rep = port_report(dr)
+            over = rep["tails_over_cap"] if want["tail"] is None else \
+                [r_["net"] for r_ in rep["ports"] if (r_["tail_pitch"] or 0.0) > want["tail"] + 1e-9]
+            unmet = [f"{u.get('net')} ({u.get('side') or '-'}, {u.get('why')})" for u in ports.get("unmet") or []]
+            add(dec, ran and not (want["tail"] is not None and over),
+                (f"engine settings tail {ports.get('tail')}, pull {ports.get('pull')}, free {ports.get('free')}"
+                 if ran else f"not run as asked (record: {ports.get('mode')}, tail {ports.get('tail')}, pull "
+                             f"{ports.get('pull')}, free {ports.get('free')})") +
+                f"; longest port tail {rep['max_tail_pitch']:.2f} pitch" +
+                (f"; tails above the cap: {over}" if want["tail"] is not None and over else "") +
+                (f"; requested sides drawn otherwise: {', '.join(unmet)}" if unmet else ""))
         elif t in ("axis", "first"):
             dev = dr.devices.get(dec["dev"])
             if dev is None:
@@ -713,7 +759,8 @@ def annotate_adherence(session, v):
         dr = session.drawing(v.idx)
     except (OSError, ValueError, KeyError):
         return None
-    adh = adherence(v.plan, dr, placement_record(session, v), placement_record(session, v, "label_policy"))
+    adh = adherence(v.plan, dr, placement_record(session, v), placement_record(session, v, "label_policy"),
+                    placement_record(session, v, "ports"))
     try:
         (Path(v.dir) / "adherence.json").write_text(json.dumps(adh, indent=1, default=str))
     except OSError:
@@ -963,7 +1010,8 @@ def apply_plan_ops(plan: dict, ops: list, circuit) -> tuple:
                 p.setdefault("port_side", {})[n] = s
                 decs.append({"type": "port_side", "net": n, "side": s})
                 if n in (p.get("label_nets") or []):
-                    note = f"{n} is a label net: the engine draws its port as a name pin (use wire_net first)"
+                    note = (f"{n} is a label net: its port glyph takes the place of the label of its outermost pin "
+                            f"toward {s} (use wire_net to draw it as one wire tree)")
             elif name == "islands":
                 val = _bool(a["value"], "value")
                 p["islands"] = val
@@ -990,6 +1038,25 @@ def apply_plan_ops(plan: dict, ops: list, circuit) -> tuple:
                         val["span"] = span
                 p["label_policy"] = val
                 decs.append({"type": "label_policy", "value": val})
+            elif name == "port_policy":
+                mode = str(a.get("mode") or "on").strip().lower()
+                if mode not in ("on", "none"):
+                    raise ValueError(f"mode must be on or none, got {a.get('mode')!r}")
+                given = {k: a.get(k) for k in ("tail", "pull", "free") if a.get(k) is not None}
+                if mode == "none":
+                    if given:
+                        raise ValueError("mode none takes no tail / pull / free")
+                    val = "none"
+                else:
+                    from ..portpolicy import DEFAULT as _PP_DEFAULT, sanitize as _pp_sanitize
+                    keep, probs = _pp_sanitize(given)
+                    if probs:
+                        raise ValueError("; ".join(probs))
+                    val = {**_PP_DEFAULT, **keep}
+                p["port_policy"] = val
+                decs.append({"type": "port_policy", "value": val})
+                if pinned and mode != "none":
+                    note = "pinned plan: the tail cap applies; the pull acts only if the plan is relaxed to the soft placer"
             elif name == "axis":
                 dev = nm.dev(a["dev"])
                 kind = nm.kind(dev)

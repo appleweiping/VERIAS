@@ -297,8 +297,10 @@ def test_a_pin_over_too_few_devices_is_refused():
 
 
 def test_port_sides_of_ports_joined_by_name():
-    """Label-net ports get their name-joined pin on the requested side (a pinned plan), not in the top-left column;
-    an unpinned plan keeps the top-left column."""
+    """Label-net ports get their glyph on the requested side (a pinned plan). Since readability step s4 (spec C4d) the
+    glyph takes the place of the label of the net's outermost pin toward that side, wired to it, in pinned and
+    unpinned plans alike; only a rail is left in the top-left column."""
+    from n2s.portcheck import port_report
     c = _circuit(OTA)
     plan = {**OTA_PLAN, "label_nets": ["VOUT", "IBIAS"], "port_side": {"VOUT": "R", "IBIAS": "B", "VINP": "L"}}
     r = realize_plan(c, plan)
@@ -306,9 +308,15 @@ def test_port_sides_of_ports_joined_by_name():
     assert all(a["honoured"] for a in adherence(plan, r.drawing) if a["decision"]["type"] == "port_side")
     back = plan_from_drawing(r.drawing, c)["port_side"]
     assert {n: back[n] for n in plan["port_side"]} == plan["port_side"]
-    free = realize_plan(c, {k: v for k, v in plan.items() if k != "pin"}).drawing
-    col = {lab.net: lab.x for lab in free.labels if lab.kind == "port" and lab.net in ("VOUT", "IBIAS", "VDD")}
-    assert len(set(col.values())) == 1 and col["VOUT"] == free.bounds()[0]    # unpinned: the top-left column
+    assert set(r.info["ports"]["at_label"]) == {"VOUT", "IBIAS"} and not port_report(r.drawing)["floating_signal"]
+    rf = realize_plan(c, {k: v for k, v in plan.items() if k != "pin"})
+    free = rf.drawing
+    assert rf.exact and set(rf.info["ports"]["at_label"]) == {"VOUT", "IBIAS"}
+    assert all(a["honoured"] for a in adherence(plan, free) if a["decision"]["type"] == "port_side")
+    rep = {p_["net"]: p_ for p_ in port_report(free)["ports"]}
+    assert rep["VOUT"]["attached"] == rep["IBIAS"]["attached"] == "wire" and rep["VDD"]["attached"] == "name"
+    col = {lab.net: lab.x for lab in free.labels if lab.kind == "port" and lab.net in ("VDD", "VSS")}
+    assert len(set(col.values())) == 1 and col["VDD"] < free.bounds()[0] + 1    # rails: the top-left column
 
 
 def test_room_is_made_below_a_block_taller_than_any_pitch():

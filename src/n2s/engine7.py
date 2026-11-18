@@ -16,6 +16,10 @@ drawing in the editor-neutral IR. The plan is the round-2 placer's dict:
   axis, first {dev: V|H}, {dev: role | net}  two-terminal parts drawn vertically / horizontally and the pin on top /
                                              on the left (switches: first); honoured by both placers
                                              (n2s.pinplace.two_terminal_pose; readability step s2)
+  port_policy {tail, pull} | "none"          how port_side is honoured (n2s.portpolicy; readability step s4): the
+                                             outermost device of a port_side net pulled toward its side in placement,
+                                             port tails capped at `tail` pitches (a longer one is drawn at the pin and
+                                             reported in info["ports"]["unmet"]); "none" = no pull, no cap
   pin         true                           rows/cols are HARD slots and the drawn orientations are kept
                                              (n2s.pinplace.pin_place replaces the CP-SAT placer; also reads axis,
                                              first, flip_h, xy, not_carried). Refused (the soft placer draws the
@@ -31,6 +35,7 @@ because a high rung means the engine needed slack to draw the plan (an engine-ca
 """
 from __future__ import annotations
 
+import math
 import time
 from dataclasses import dataclass, field
 
@@ -89,6 +94,9 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
     # placement (n2s.labelpolicy); they go through realize's all-or-nothing label path like every label net
     from .labelpolicy import params as policy_params, policy_labels
     pol, pol_mode = policy_params(plan)
+    # readability step s4 (spec C4): the port tail cap of realize and the placement pull (n2s.portpolicy)
+    from .portpolicy import params as port_params
+    port_pol, port_mode = port_params(plan)
 
     def label_set(pl_):
         """(label nets, policy report) for placement pl_: the plan's, the island bridges and the policy's."""
@@ -113,12 +121,14 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
         """(schematic, rung, exact, port nets joined by name) of the first exact pitch rung (the last try if none)."""
         sch_ = None
         for k, pitch in enumerate(PITCH_LADDER):
-            sch_ = realize(c, pl_, st, label_nets=lnets_, port_nets=port_nets, pitch=pitch)
+            sch_ = realize(c, pl_, st, label_nets=lnets_, port_nets=port_nets, pitch=pitch,
+                           port_tail=port_pol["tail"])
             if ok(sch_):
                 return sch_, k, True, []
             failed = {n for n in sch_.meta.get("route_failed_nets", []) if n in port_nets and n not in lnets_}
             if failed:                     # same pitch, the unroutable port nets joined by name at their pins
-                sch2 = realize(c, pl_, st, label_nets=lnets_ | failed, port_nets=port_nets, pitch=pitch)
+                sch2 = realize(c, pl_, st, label_nets=lnets_ | failed, port_nets=port_nets, pitch=pitch,
+                               port_tail=port_pol["tail"])
                 if ok(sch2):
                     return sch2, k, True, sorted(failed)
         return sch_, None, False, []
@@ -151,7 +161,7 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
         all_nets = {n for n in c.nets() if not (is_ground(n) or is_supply(n))}
         for k, rail_labels in enumerate((False, True)):
             sch2 = realize(c, pl, st, label_nets=all_nets, port_nets=port_nets, pitch=PITCH_LADDER[-1],
-                           rail_labels=rail_labels)
+                           rail_labels=rail_labels, port_tail=port_pol["tail"])
             if ok(sch2):
                 sch, rung, exact = sch2, len(PITCH_LADDER) + k, True
                 break
@@ -159,8 +169,9 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
         rung = len(PITCH_LADDER) + 2
     dr = from_schematic(sch, c)
     pin_req = bool(plan.get("pin"))
-    # a pinned plan's port sides also hold for ports joined by name (label nets, ports labelled by the ladder)
-    ensure_ports(dr, declared, sides=dict(getattr(pl, "port_sides", None) or {}) if pin_req else None)
+    # a plan's port sides also hold for ports that stay joined by name (readability step s4 extends this from pinned
+    # plans to every plan; a labelled port net normally has its glyph at a label stub already, n2s.realize)
+    ensure_ports(dr, declared, sides=dict(getattr(pl, "port_sides", None) or {}))
     dr.meta.update({"rung": rung, "exact_engine": exact, "ports": declared})
     info = {"route_failed": sch.meta.get("route_failed_nets", []),
             "label_rollbacks": sch.meta.get("label_rollbacks", []), "port_labelled": port_labelled,
@@ -172,7 +183,17 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
             # nets it kept as wires (why), and those of its nets that realize rolled back to wires; the all-label
             # fallback rungs label every net anyway (rung >= len(PITCH_LADDER))
             "label_policy": {**pol_rep, "rolled_back": sorted(set(pol_rep["nets"]) &
-                                                               set(sch.meta.get("label_rollbacks", []) or []))}}
+                                                               set(sch.meta.get("label_rollbacks", []) or []))},
+            # the port policy (n2s.portpolicy; plan["port_policy"]): its settings, the requested sides drawn at the
+            # pin because the tail would exceed the cap (unmet), ports re-hung off their routed tree after a failed
+            # route, port glyphs at a label stub, and the pins still joined by name (rails drawn with markers,
+            # nets drawn nowhere, no room)
+            "ports": {"mode": port_mode, "tail": port_pol["tail"], "pull": port_pol["pull"], "free": port_pol["free"],
+                      "unmet": list(sch.meta.get("port_side_unmet", []) or []),
+                      "rehung": list(sch.meta.get("ports_rehung", []) or []),
+                      "at_label": list(sch.meta.get("ports_at_label", []) or []),
+                      "by_name": list(dr.meta.get("ports_by_name", []) or []),
+                      "stubbed": list(dr.meta.get("ports_stubbed", []) or [])}}
     if pin_req:                            # what pinning split, filled in, could not honour; refused / relaxed
         rep = getattr(pl, "pin_report", None) or pin_extra.pop("pin_report", None) or {}
         pin_extra.pop("pin_report", None)
@@ -195,6 +216,10 @@ def unbound_ports(c: Circuit, ext: Circuit, declared) -> list:
     return [p for p in declared if p and not (is_ground(p) or is_supply(p)) and on(c, p) != on(ext, p)]
 
 
+COLUMN_GAP = 3          # grid steps between the drawing and a column of name-joined port pins (was 8 before step s4)
+COLUMN_MAX = 24         # the furthest a column moves out to find free space
+
+
 def ensure_ports(dr: Drawing, declared: list, sides: dict | None = None) -> list:
     """Every declared cell port gets a port symbol, so the xschem cell keeps its full interface.
 
@@ -205,10 +230,13 @@ def ensure_ports(dr: Drawing, declared: list, sides: dict | None = None) -> list
     * Any other net (no name on the sheet) gets its port on a short stub wire from one of its device pins, pointing
       away from the device, at the first pin whose stub crosses no other net's wire and no other device; as a last
       resort the stub is lengthened. A floating name-joined pin would otherwise start a separate net.
-    `sides` {net: L|R|T|B} (a pinned plan's port_side; None for every other plan, which keeps the behaviour above):
-    a name-joined pin of such a net goes beyond the drawing on that side instead of into the top-left column (L / R:
-    a column left / right of everything, from the top device centre down; T / B: a column above / below everything
-    at the devices' mid x), and a stub is tried first on pins whose stub points to that side.
+    `sides` {net: L|R|T|B} (a plan's port_side): a name-joined pin of such a net goes beyond the drawing on that side
+    instead of into the top-left column (L / R: a column left / right of everything, from the top device centre down;
+    T / B: a row of pins above / below everything at the devices' mid x), and a stub is tried first on pins whose stub
+    points to that side.
+    Columns (readability step s4, spec C4e) are placed after the stubs, COLUMN_GAP grid steps from the drawing (8
+    before), and moved out one grid step at a time (at most to COLUMN_MAX) until no pin glyph or its text touches a
+    device, a device name, a wire, a label or a label's text.
     Returns the nets that were added."""
     from .drawing import DLabel, DWire
 
@@ -220,27 +248,16 @@ def ensure_ports(dr: Drawing, declared: list, sides: dict | None = None) -> list
         return []
     g = dr.unit or 10.0
     x0, y0, _x1, _y1 = dr.bounds()
-    by_name, stubbed, k = [], [], 0
+    by_name, stubbed = [], []
     sides = {n: str(s).upper()[:1] for n, s in (sides or {}).items() if str(s).upper()[:1] in ("L", "R", "T", "B")}
-    side_k: dict = {}
-    if sides:
-        cen = [d.center() for d in dr.devices.values()] or [(x0, y0)]
-        cy0 = min(cy for _cx, cy in cen)
-        cxm = round((min(cx for cx, _cy in cen) + max(cx for cx, _cy in cen)) / 2.0 / g) * g
+    columns: dict = {}                     # column key (None = top-left corner, or a side) -> nets in order
+    cen = [d.center() for d in dr.devices.values()] or [(x0, y0)]
+    cy0 = round(min(cy for _cx, cy in cen) / g) * g
+    cxm = round((min(cx for cx, _cy in cen) + max(cx for cx, _cy in cen)) / 2.0 / g) * g
 
     def name_pin(net):
-        """A name-joined inout pin for `net`: on its requested side, else in the top-left column."""
-        nonlocal k
-        s = sides.get(net)
-        if s is None:
-            dr.labels.append(DLabel(net, x0 - 8 * g, y0 + k * 3 * g, "port", net, "inout"))
-            k += 1
-            return
-        i = side_k.get(s, 0)
-        side_k[s] = i + 1
-        x, y = {"L": (x0 - 8 * g, round(cy0 / g) * g + i * 3 * g), "R": (_x1 + 8 * g, round(cy0 / g) * g + i * 3 * g),
-                "T": (cxm, y0 - 8 * g - i * 3 * g), "B": (cxm, _y1 + 8 * g + i * 3 * g)}[s]
-        dr.labels.append(DLabel(net, x, y, "port", net, "inout"))
+        """A name-joined inout pin for `net`: on its requested side, else in the top-left column (placed below)."""
+        columns.setdefault(sides.get(net), []).append(net)
     segs = [(w.net, a, b) for w in dr.wires for a, b in zip(w.pts, w.pts[1:])]
     boxes = {d.name: d.bbox for d in dr.devices.values() if d.bbox}
 
@@ -293,9 +310,98 @@ def ensure_ports(dr: Drawing, declared: list, sides: dict | None = None) -> list
         segs.append((net, best[0], best[1]))
         dr.labels.append(DLabel(net, best[1][0], best[1][1], "port", net, "inout"))
         stubbed.append(net)
+    if columns:
+        obstacles = _ink_boxes(dr)
+        for key in (None, "L", "R", "T", "B"):
+            nets = columns.get(key)
+            if not nets:
+                continue
+            for x, y, net in _column_spots(key, nets, dr.bounds(), cy0, cxm, g, obstacles):
+                dr.labels.append(DLabel(net, x, y, "port", net, "inout"))
+                obstacles.append(_pin_box(x, y, net, g))
     dr.meta["ports_by_name"] = by_name
     dr.meta["ports_stubbed"] = stubbed
     return by_name + stubbed
+
+
+def _text_w(text) -> float:
+    return 7.0 * len(str(text or "")) + 4.0
+
+
+def _pin_box(x, y, net, g=10.0):
+    """Ink box of a name-joined inout pin at (x, y) (no wire at its point: the xschem writer draws it unflipped, the
+    glyph and its right-aligned text to the left of the point)."""
+    return (x - 26.0 - _text_w(net), y - 10.0, x, y + 8.0)
+
+
+def _ink_boxes(dr: Drawing) -> list:
+    """Boxes a new pin and its text must not touch: device boxes, an estimate of the device names (opposite the gate
+    of a transistor, right of a vertical part, above a horizontal one), wire segments (as thin boxes), and every label
+    with its text (side from the wire directions at its point, as the xschem writer turns it)."""
+    out = []
+    for d in dr.devices.values():
+        if not d.bbox:
+            continue
+        bx0, by0, bx1, by1 = d.bbox
+        out.append((bx0, by0, bx1, by1))
+        tw = _text_w(d.name)
+        gate = d.pins.get("g") or d.pins.get("b")
+        if gate is not None and d.kind in ("nmos", "pmos", "npn", "pnp", "njfet", "pjfet"):
+            cx = (bx0 + bx1) / 2.0
+            out.append((bx0 - 6 - tw, by0, bx0, by1) if gate.x > cx else (bx1, by0, bx1 + 6 + tw, by1))
+        elif (by1 - by0) >= (bx1 - bx0):
+            out.append((bx1, by0, bx1 + 6 + tw, by1))
+        else:
+            out.append(((bx0 + bx1 - tw) / 2.0, by0 - 18, (bx0 + bx1 + tw) / 2.0, by0))
+    ends: dict = {}
+    for w in dr.wires:
+        for a, b in zip(w.pts, w.pts[1:]):
+            out.append((min(a[0], b[0]) - 1, min(a[1], b[1]) - 1, max(a[0], b[0]) + 1, max(a[1], b[1]) + 1))
+            for p, q in ((a, b), (b, a)):
+                if abs(q[0] - p[0]) >= abs(q[1] - p[1]):
+                    ends.setdefault((round(p[0]), round(p[1])), set()).add("R" if q[0] > p[0] else "L")
+                else:
+                    ends.setdefault((round(p[0]), round(p[1])), set()).add("D" if q[1] > p[1] else "U")
+    for lab in dr.labels:
+        tw = _text_w(lab.text or lab.net)
+        dirs = ends.get((round(lab.x), round(lab.y)), set())
+        if lab.kind == "port":
+            out.append((lab.x, lab.y - 10, lab.x + 26 + tw, lab.y + 8) if ("L" in dirs and "R" not in dirs) else
+                       (lab.x - 26 - tw, lab.y - 10, lab.x, lab.y + 8))
+        elif lab.kind == "net":
+            out.append((lab.x - 4 - tw, lab.y - 16, lab.x, lab.y) if ("R" in dirs and "L" not in dirs) else
+                       (lab.x, lab.y - 16, lab.x + 4 + tw, lab.y))
+        else:
+            out.append((lab.x - tw / 2.0 - 10, lab.y - 22, lab.x + tw / 2.0 + 10, lab.y + 22))
+    return out
+
+
+def _boxes_touch(a, b) -> bool:
+    return a[0] <= b[2] and b[0] <= a[2] and a[1] <= b[3] and b[1] <= a[3]
+
+
+def _column_spots(key, nets, bounds, cy0, cxm, g, obstacles) -> list:
+    """(x, y, net) of a column of name-joined pins: `key` None = the top-left corner column, L / R = a column left /
+    right of the drawing from the top device centre down, T / B = a row above / below the drawing at the devices' mid
+    x (pins 3 grid apart). The column starts COLUMN_GAP grid steps out (its pins' ink, text included, clear of the
+    drawing's points) and moves out one step at a time until no pin touches an obstacle."""
+    x0, y0, x1, y1 = bounds
+    tw = max(_text_w(n) for n in nets)
+    for k in range(COLUMN_GAP, COLUMN_MAX + 1):
+        if key is None:
+            spots = [(x0 - k * g, y0 + i * 3 * g, n) for i, n in enumerate(nets)]
+        elif key == "L":
+            spots = [(x0 - k * g, cy0 + i * 3 * g, n) for i, n in enumerate(nets)]
+        elif key == "R":            # the glyph and its text hang left of the point: clear the drawing by their width
+            xr = x1 + k * g + math.ceil((26.0 + tw) / g) * g
+            spots = [(xr, cy0 + i * 3 * g, n) for i, n in enumerate(nets)]
+        elif key == "T":
+            spots = [(cxm, y0 - k * g - i * 3 * g, n) for i, n in enumerate(nets)]
+        else:
+            spots = [(cxm, y1 + k * g + i * 3 * g, n) for i, n in enumerate(nets)]
+        if not any(_boxes_touch(_pin_box(x, y, n, g), ob) for x, y, n in spots for ob in obstacles):
+            return spots
+    return spots
 
 
 def _seg_hit(a, b, p, q, eps=1e-6) -> bool:

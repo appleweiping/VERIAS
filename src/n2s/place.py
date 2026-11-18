@@ -17,6 +17,8 @@ Presentation requests of a plan (round 7, studio ops) that the placement carries
   * plan["pairs"] = [[a, b], ...]: extra mirror-symmetric pairs (same row, one axis, opposite gate sides); a
     recognised pair sharing a device with a plan pair is dropped (the plan wins);
   * plan["port_side"] = {net: "L"|"R"|"T"|"B"}: carried as `Placement.port_sides` (honoured by realize);
+  * plan["port_side"] also pulls the net's device nearest to the requested side toward that side (CP-SAT weight
+    plan["port_policy"]["pull"], n2s.portpolicy; readability step s4, spec C4a);
   * plan["wire_nets"] = [net] (and the nets of plan["port_side"]): never cut as automatic island-bridge labels;
   * plan["islands"] = true | false: whether the circuit is cut into islands (`plan_islands`). Default: a plan with
     rows or cols (an arrangement: the oracle, a draft read back, an LLM's slots) is placed as ONE placement - its
@@ -343,6 +345,34 @@ def _place_single(c: Circuit, st: Structures | None = None, plan: dict | None = 
             dvx = m.NewIntVar(0, C, f"po_{d}")
             m.Add(dvx == width - x[d])
             cost.append(W_PORT * dvx)
+    # plan port sides (readability step s4, spec C4a): the device of each port_side net nearest to the requested side
+    # is pulled toward it (L: its column, R: width - column, T: its row, B: R - 1 - row), so the port glyph realize
+    # puts beyond the device extent on that side needs a short tail
+    from .portpolicy import params as port_params, side_requests
+    pp_ = port_params(plan)[0] if plan else {"pull": 0, "free": 0}
+    w_ps, free = pp_["pull"], int(pp_.get("free") or 0)
+    for net, side in (side_requests(plan, nets) if w_ps else {}).items():
+        ds = sorted(nets[net])
+        gap = m.NewIntVar(0, max(C, R), f"psg_{net}")       # slots between the net's outermost device and the side
+        ext = m.NewIntVar(0, max(C, R), f"ps_{net}")
+        if side == "L":
+            m.AddMinEquality(ext, [x[d] for d in ds])
+            m.Add(gap == ext)
+        elif side == "R":
+            m.AddMaxEquality(ext, [x[d] for d in ds])
+            m.Add(gap == width - ext)
+        elif side == "T":
+            m.AddMinEquality(ext, [r[d] for d in ds])
+            m.Add(gap == ext)
+        else:
+            m.AddMaxEquality(ext, [r[d] for d in ds])
+            m.Add(gap == (R - 1) - ext)
+        if free > 0:                    # only the slots beyond `free` cost (a port tail within the cap is fine)
+            over = m.NewIntVar(0, max(C, R), f"pso_{net}")
+            m.Add(over >= gap - free)
+            cost.append(w_ps * over)
+        else:
+            cost.append(w_ps * gap)
 
     # plan (LLM): soft targets and relations
     if plan:
