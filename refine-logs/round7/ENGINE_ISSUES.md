@@ -46,3 +46,10 @@
     centre-tapped inductor block n1 n2 n3): pins without side information all went to the left edge 20 units apart,
     and the VDD marker on one blocked the middle pin's escape at every pitch. Three or more such pins are now split
     left/right like a generic block -> rung 0.
+11. Fixed (io/xschem_hier, 2026-11-18): an instance parameter inside a drawn cell (ag-748: cell `Preamp` instances
+    `X1 ... opamp_differential gain=1e6`) was dropped by the hierarchical writer, which rewrote the instance's
+    properties to name/disp and used the cell symbol's parameter-free format. Every arm failed the pair with
+    "[Preamp] X1: parameter gain=1e6 is missing in the drawing" (it was LLM-direct's only dev90 failure; the rules
+    arm failed it too). Instance parameters now travel as instance attributes with an instance format, as for every
+    other device. Scan: 1 of the 359 dev pairs with drawable cells is affected, no val/test_llm pair.
+    Re-staged under the fixed gate, Claude's first ag-748 drawing is deliverable (DF-X 0.849).

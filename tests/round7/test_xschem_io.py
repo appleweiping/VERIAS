@@ -613,3 +613,31 @@ def test_python_renderer_without_xschem(tmp_path, monkeypatch):
     out = R.render(lt, tmp_path / "pnp.png")
     assert _is_png(out)
     assert "Q1" in R.drawing_to_svg(lt)
+
+
+PARAM_CELL_DECK = """* a drawable cell instancing a parameterised cell (the ag-748 shape)
+.subckt gainstage ip in op on params: gain=10
+EP op 0 ip in {gain}
+EN on 0 in ip {gain}
+.ends gainstage
+.subckt pre a b c d
+X1 a b c d gainstage gain=1e6
+.ends pre
+.subckt dut i1 i2 o1 o2
+X1 i1 i2 o1 o2 pre
+R1 o1 o2 1k
+.ends dut
+.end
+"""
+
+
+@needs_xschem
+def test_cell_instance_parameters_survive_the_hierarchical_writer(tmp_path):
+    """An instance parameter inside a drawn cell (X1 ... gainstage gain=1e6 in cell `pre`) is netlisted by xschem
+    from the cell schematic and passes the name-bound gate (it was dropped before: every arm failed ag-748)."""
+    from n2s.studio.session import Session
+    s = Session(PARAM_CELL_DECK, tmp_path / "pc", "pc", render=False)
+    v = s.from_plan({}, "rules")
+    assert v.deliverable, v.checks
+    pre = (Path(v.dir) / "pre.sch").read_text()
+    assert re.search(r"\{gainstage\.sym\}.*gain=1e6 format=\"@name @pinlist @symname gain=@gain\"", pre), pre

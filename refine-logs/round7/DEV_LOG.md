@@ -50,3 +50,26 @@ Official drawings on the same pairs (mean crossings / bends):
   - DF-X does not drop by more than 0.02 on any type;
   - bends and crossings go down for rules, prior and oracle alike.
 - Re-run llm_direct with the round-7 house rules (the same text our method gets) at the frozen code.
+
+## 2026-11-18: LLM-direct (Claude writes the .sch) on dev_confirm90, round-7 house rules, live
+
+Run: `scripts/r7/run_direct.py --split dev --ids <dev_confirm90> --jobs 3` -> `runs/r7/dev/llm_direct.jsonl`
+(code 70299bc6 + uncommitted pinned-placement work, which this arm does not use; house rules sha d8366a9d).
+The 30-pair probe numbers above (round-6 house rules) are superseded: moved to `runs/r7/dev/_superseded_r6rules/`.
+
+| tier | n | success | DF-X_all | crossings | bends | label F1 | time s | calls |
+|---|---|---|---|---|---|---|---|---|
+| all | 90 | 89/90 | 0.622 | 0.29 | 10.2 | 0.67 | 168 | 1.30 |
+| simple | 30 | 30/30 | 0.690 | 0.17 | 4.3 | 0.58 | 53 | 1.20 |
+| medium | 30 | 29/30 | 0.646 | 0.55 | 10.9 | 0.76 | 124 | 1.23 |
+| complex | 30 | 30/30 | 0.529 | 0.17 | 15.3 | 0.67 | 328 | 1.47 |
+
+- The one failure (ag-748) was our gate's hierarchical writer dropping a cell instance parameter (ENGINE_ISSUES 11),
+  not Claude's error: re-staged under the fixed gate, its first drawing is deliverable with DF-X 0.849. Corrected:
+  90/90, DF-X_all 0.631. The record is left as run (one code version per table); the arm is re-run at the freeze.
+- On the 30 probe pairs: 0.628 with the round-7 house rules vs 0.580 with the round-6 rules (13 wins / 12 losses;
+  part of the difference is the gate's block-mapping fix, ENGINE_ISSUES 7).
+- Weakest types: switched capacitor 0.46 (3 pairs), comparator 0.48, power 0.53, data converter 0.56. Strongest:
+  current mirror 0.73, logic 0.74, small-signal model 0.74.
+- Claude's drawings are already more readable than the official ones on crossings (0.29 vs about 1.6) with
+  similar bends; what it misses is the official arrangement (row/col ARI 0.47/0.51, pair recall 0.60).

@@ -124,6 +124,16 @@ def write_design(top_drawing, circuit: Circuit, deck_text: str, out_dir, *, time
                                           f"({sym.w}x{sym.h} vs {block.w}x{block.h})")
             r.sym = sym.file
             r.props = {"name": name, "disp": XS.display_name(dr.devices[name]) if name in dr.devices else name}
+            # instance parameters (X1 ... opamp gain=1e6) travel as instance attributes netlisted through an instance
+            # format, as for every other device (io/xschem._device_record); the cell symbol's own format has none
+            params = dict(d.params or {})
+            if params:
+                fmt = "@name @pinlist @symname"
+                for k, v in params.items():
+                    an = XS._attr_name(k)
+                    r.props[an] = v
+                    fmt += f" {k}=@{an}"
+                r.props["format"] = fmt
         for r in recs:
             if r.sym not in XS.HOUSE and r.sym not in XS.LABEL_SYMS:
                 (out / r.sym).write_text(XS.house_symbol_text(r.sym), encoding="utf-8", newline="\n")
