@@ -76,6 +76,12 @@ The plan therefore:
   Every design iteration is compared on it, paired.
 - **Dev confirmation:** 90 pairs. The 30 above plus 60 more, drawn by the same stratified hash rule and balanced
   across circuit types where the dev split allows. The method and its ablations are decided here.
+  - Both sets are in `data/r7_bench/DEV_SUBSETS.json` (`scripts/r7/dev_subsets.py`). The 90 cover all 13 types and
+    include 21 hierarchical pairs.
+  - **Hold-out.** Anything fitted on dev official drawings and used in a dev evaluation leaves out the 90 pairs'
+    topology families (118 dev pairs): the learned prior for dev runs is `models/r7/layout_prior_devholdout.pkl`
+    (`train_prior.py --holdout`). Exemplars already exclude the query's family. Val and test runs use the prior
+    fitted on all of dev.
 - **Val go/no-go:** 60 val pairs (20 per tier), once per accepted change. This is also the cross-type regression
   check.
 - **Test:**

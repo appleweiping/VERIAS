@@ -57,9 +57,17 @@ def main() -> int:
     ap.add_argument("--max-train", type=int, default=0)
     ap.add_argument("--engine-sub", type=int, default=150)
     ap.add_argument("--tau", type=float, default=0.7)
+    ap.add_argument("--holdout", action="store_true",
+                    help="leave out the families of DEV_SUBSETS.json:dev_confirm90 (the prior used in dev evaluations); "
+                         "writes models/r7/layout_prior_devholdout.pkl and results/r7/prior_eval_devholdout.json")
     a = ap.parse_args()
     man = json.loads((ROOT / "data/r7_bench/manifest.json").read_text())
     dev = [r["id"] for r in man["pairs"] if r["split"] == "dev"]
+    suffix = ""
+    if a.holdout:
+        fams = set(json.loads((ROOT / "data/r7_bench/DEV_SUBSETS.json").read_text())["holdout_families"])
+        dev = [r["id"] for r in man["pairs"] if r["split"] == "dev" and r["family"] not in fams]
+        suffix = "_devholdout"
     val = [r["id"] for r in man["pairs"] if r["split"] == "val" and r["reference"] == "exact"]
     if a.max_train:
         dev = dev[: a.max_train]
@@ -73,7 +81,7 @@ def main() -> int:
     prior = LayoutPrior().fit(pairs)
     t_fit = time.time() - t0
     (ROOT / "models/r7").mkdir(parents=True, exist_ok=True)
-    prior.save(ROOT / "models/r7/layout_prior.pkl")
+    prior.save(ROOT / f"models/r7/layout_prior{suffix}.pkl")
 
     # ---- val evaluation
     tot = Counter()
@@ -143,7 +151,7 @@ def main() -> int:
             eng["x_ok_inv"] / max(1, eng["n"]), "engine_y_acc": eng["y_ok"] / max(1, eng["n"]),
     }
     (ROOT / "results/r7").mkdir(parents=True, exist_ok=True)
-    (ROOT / "results/r7/prior_eval.json").write_text(json.dumps(res, indent=1))
+    (ROOT / f"results/r7/prior_eval{suffix}.json").write_text(json.dumps(res, indent=1))
     print(json.dumps(res, indent=1))
     return 0
 
