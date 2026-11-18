@@ -20,3 +20,8 @@
    when the deck declares its ports - now only declared ports are drawn as ports when a declaration exists;
    (b) a declared port reaching only implied bulks (VDD of an LDO whose sources sit on VIN; 3-terminal symbols carry
    it as the body attribute) got no port symbol - `ensure_ports` now gives such nets a name-joined pin.
+7. Fixed (io/xschem_hier, 2026-11-18): all 3 LLM-direct dev failures (ar-510, ag-1446, ag-1758; hierarchical decks)
+   were ours: the model drew the sub-circuit as the generic block n2s_sub<n>.sym (pins p0..p<n-1> in the definition's
+   port order, as the prompt states), but the hierarchical writer looked pins up by port name and raised
+   GeometryMismatch. p<i> now maps to port i; the three first drafts re-staged as-is are deliverable. The dev probe's
+   llm_direct numbers (27/30) are therefore a lower bound; llm_direct is re-run with the round-7 house rules anyway.

@@ -74,9 +74,14 @@ def _subcircuit_symbol(model: str, block: XS.HouseSym, ports: list) -> XS.HouseS
     """The block's geometry as a type=subcircuit symbol named <model>.sym, pins named as the definition's ports."""
     by_lower = {p.lower(): p for p in ports}
     geo = {r: (x, y) for r, x, y in block.pins}
+    # a generic block (n2s_sub<n>.sym, pins p0..p<n-1>) has its pins in the order of the definition's ports - the
+    # contract the editor-scripting prompts state - so p<i> becomes port i
+    generic = len(geo) == len(ports) and all(re.fullmatch(r"p\d+", r) for r in geo)
     pins = []
-    for p in ports:
+    for i, p in enumerate(ports):
         role = p.lower()
+        if role not in geo and generic:
+            role = f"p{i}"
         if role not in geo:
             # duplicate-port suffixes (_2, ...) from netlist._resolve_x_cards
             cand = [r for r in geo if r.split("_")[0] == role]
