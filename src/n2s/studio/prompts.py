@@ -126,6 +126,9 @@ The ops are applied in every case; "done": true ends the review after them (an e
 # decisions as hints and the slot grids of exemplars, introduced by DRAFT_CONTEXT_NOTE. Each context section is
 # optional (ablation knobs); with the house rules and no other section the request is byte-identical to
 # llm_direct7.run's first request, so draft_only-noprior-nobrief-noex IS the baseline (a test checks it).
+# The symbol table (llm_direct7.symbol_table(circuit), the same call in both) lists the coupling annotation n2s_k.sym
+# with llm_direct7.COUPLING_NOTE only for decks with K cards (mutual inductance): the framework completes missing
+# couplings before staging (session.stage), so the model need not write them; other decks' prompts are unchanged.
 from ..baselines.llm_direct7 import SYSTEM as DRAFT_SYSTEM  # the baseline's system prompt, verbatim
 
 DRAFT_REQUEST = """\

@@ -12,6 +12,10 @@ the same file. Every version goes through `stage`:
   5. steps 2-4 run twice; both passes must give the same sha and the same verdicts (round-trip determinism);
   6. the picture is rendered from the saved file (sha stamped) and the drawing checker runs on the read-back IR.
 
+Mutual inductances (K cards) are netlist elements without pins: the writer adds every coupling of the deck that the
+drawing lacks as an annotation (deterministic, connectivity-neutral; recorded in checks['couplings_added'] and the
+note); a drawn coupling that differs from the deck is kept and fails the comparison.
+
 A version is deliverable iff it is name-bound exact, isomorphic, round-trip stable and has no gate-eligible
 drawcheck error. Only deliverable versions can be finalized; `finalize` copies the version's saved file (sha
 checked again) to out/final/.
@@ -132,14 +136,21 @@ class Session:
         cells = drawable_cells(self.circuit, self.deck_text)
         xd = [d]                                                   # cell .sch/.sym live next to the top
         passes = []
+        # mutual inductances (K cards) the drawing lacks are completed by the writer from the deck (a connectivity-
+        # neutral annotation, xschem.completed_couplings); a drawn coupling that contradicts the deck is kept and
+        # reported by the comparison. Recorded per version.
+        added = [k.name for k in XS.missing_couplings(dr, self.circuit)]
         try:
             if cells:   # hierarchy kept: one editable cell schematic + subcircuit symbol per drawable definition
                 info = write_design(dr, self.circuit, self.deck_text, d, top_name="stage", time_limit=self.time_limit)
                 first = Path(info["top"])
                 v.metrics["cells"] = {m: {k: x for k, x in c.items() if k != "sch"} for m, c in info["cells"].items()}
                 v.metrics["primitive_blocks"] = info["primitive"]
+                added += [f"{m}/{k}" for m, c in info["cells"].items() for k in c.get("couplings_added", [])]
             else:
                 first = XS.write_xschem(dr, d / "stage.sch", circuit=self.circuit)
+            if added:
+                v.note += f"couplings added by the framework: {', '.join(added)}; "
             cur = first
             for k in (1, 2):
                 saved = XS.resave(cur, d / f"pass{k}.sch", extra_dirs=xd)
@@ -164,6 +175,8 @@ class Session:
             v.checks = {"named_ok": passes[-1]["named_ok"], "diffs": passes[-1]["diffs"], "iso": passes[-1]["iso"],
                         "iso_mode": passes[-1]["iso_mode"], "stable": stable, "passes": passes,
                         "findings": DC.summary(findings), "gate_failed": DC.gate_failed(findings)}
+            if added:
+                v.checks["couplings_added"] = added
             v.metrics.update(compactness(back))
             v.deliverable = bool(v.checks["named_ok"] and v.checks["iso"] and stable and not v.checks["gate_failed"])
             if self.render:

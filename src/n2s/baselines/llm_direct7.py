@@ -41,7 +41,25 @@ C {n2s_vdd.sym} x y 0 0 {name=v1 lab=VDD}; ports C {n2s_ipin.sym|n2s_opin.sym|n2
 Every declared port of the cell needs one ipin/opin/iopin. Same-named labels/ports/supplies are one net."""
 
 
-def symbol_table() -> str:
+COUPLING_NOTE = """\
+  n2s_k.sym: a mutual inductance (K card) annotation; no pins, it connects nothing. C {n2s_k.sym} x y 0 0
+    {name=K12 inductors="L1 L2" value=<coefficient>} is netlisted as `K12 L1 L2 <coefficient>` (2 or more inductors;
+    a value in braces is written \\{k\\}). The framework adds every K card of the drawn cell that your file lacks, as
+    an annotation below the drawing, so you need not write them; one you write must match its card (name,
+    inductors, coefficient). K cards inside another .subckt definition are not part of this drawing."""
+
+
+def _has_couplings(circuit) -> bool:
+    if circuit is None:
+        return False
+    return bool(getattr(circuit, "couplings", None)) or any(
+        getattr(sub, "couplings", None) for sub in (getattr(circuit, "subckts", None) or {}).values())
+
+
+def symbol_table(circuit=None) -> str:
+    """The house symbol table of the drafting prompts (LLM-direct and the draft arms: the same text). With a circuit
+    whose deck has K cards (mutual inductance), the coupling annotation symbol is listed too; for every other circuit
+    the text is unchanged."""
     from ..io import xschem as XS
 
     lines = ["House symbols (file: pins as role(x,y) offsets from the instance origin; text):"]
@@ -55,6 +73,8 @@ def symbol_table() -> str:
                  "the .subckt definition's ports, first half on the left edge (x=0, y=20,40,..), rest on the right "
                  "(x=60); attributes {name=X1 model=<subckt name>}")
     lines.append("  n2s_gnd.sym, n2s_vdd.sym, n2s_lab_pin.sym, n2s_ipin.sym, n2s_opin.sym, n2s_iopin.sym: pin at (0,0)")
+    if _has_couplings(circuit):
+        lines.append(COUPLING_NOTE)
     return "\n".join(lines)
 
 
@@ -95,6 +115,10 @@ def instance_attributes(circuit) -> str:
             props = f"{{name={d.name}}}  (attribute generation failed: {type(e).__name__})"
         pins = ", ".join(f"{r}->{n}" for r, n in d.pins.items())
         lines.append(f"  {d.name} [{pins}]: C {{{sym}}} x y rot flip {props}")
+    for k in getattr(circuit, "couplings", None) or []:          # K cards of the drawn cell (optional: completed)
+        props = XS._props({"name": k.name, "inductors": " ".join(k.inductors), "value": k.value})
+        lines.append(f"  {k.name} [couples {', '.join(k.inductors)}; optional, added by the framework if missing]: "
+                     f"C {{{XS.COUPLING_SYM}}} x y 0 0 {props}")
     return "\n".join(lines)
 
 
@@ -126,7 +150,7 @@ def _complete(client, req):
 def run(deck_text: str, out_dir, client, house_rules_text: str, rounds: int = 2, name: str = "design",
         render: bool = True) -> dict:
     s = Session(deck_text, out_dir, name, render=render)
-    user = (f"Netlist (SPICE; the cell is the last .subckt):\n{deck_text}\n\n{symbol_table()}\n\n"
+    user = (f"Netlist (SPICE; the cell is the last .subckt):\n{deck_text}\n\n{symbol_table(s.circuit)}\n\n"
             f"{instance_attributes(s.circuit)}\n\n{XSCHEM_FORMAT}\n\n"
             f"House rules:\n{house_rules_text}\n\nWrite the schematic.")
     msgs = [Message("user", user)]

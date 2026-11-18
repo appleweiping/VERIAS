@@ -207,7 +207,8 @@ def load_design(text: str, name: str = "circuit", flatten: bool = True):
         top_name = list(c.subckts)[-1]
         sub = c.subckts[top_name]
         others = {k: v for k, v in c.subckts.items() if k != top_name}
-        c = Circuit(name=top_name, devices=list(sub.devices), ports=list(sub.ports), subckts=others)
+        c = Circuit(name=top_name, devices=list(sub.devices), ports=list(sub.ports), subckts=others,
+                    couplings=list(sub.couplings))
     if flatten and any(d.kind == "subckt" and d.model in c.subckts for d in c.devices):
         subs = c.subckts
         c = flatten_circuit(c)

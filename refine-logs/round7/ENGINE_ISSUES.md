@@ -53,3 +53,60 @@
     arm failed it too). Instance parameters now travel as instance attributes with an instance format, as for every
     other device. Scan: 1 of the 359 dev pairs with drawable cells is affected, no val/test_llm pair.
     Re-staged under the fixed gate, Claude's first ag-748 drawing is deliverable (DF-X 0.849).
+12. Fixed (2026-11-18, branch r7-kblocks): mutual inductance (SPICE `K<name> L1 L2 [...] <k>`) was dropped by
+    `netlist.parse_netlist` on both sides of the gate, so every drawing passed while losing every coupling.
+    Scan: 85 K cards in 53 benchmark decks (dev 26, val 8, test 19; decks only); all K cards have two inductors
+    and the value `1` or `{k}`; in dev, 17 pairs have K cards only inside a `.subckt` definition (ct_inductor,
+    xfmr cells), 6 only in the top cell, 3 in both; every definition with a K card is a drawable cell.
+    Design:
+    - Parsing (`netlist.Coupling`, `Circuit.couplings`, `parse_coupling`): per scope (top and each definition),
+      name, inductor names as written (2 or more), coefficient text verbatim. `flatten_circuit` renames an inlined
+      definition's couplings like its devices (`X1.K1` couples `X1.LP` `X1.LS`, references respelled like the
+      devices, case-insensitive). `bench7.load_design`, `verify._aligned/cell`, `xschem_hier.cell_circuit` and
+      `Circuit.to_spice` carry them. 85 of 85 K cards parse.
+    - Drawing IR: `drawing.DCoupling` (name, inductors, value, annotation point) in `Drawing.couplings`; not a
+      device, no connectivity, not in `bounds()`; serialised only when present (other drawing.json files are
+      unchanged); `to_circuit` returns them.
+    - xschem: house symbol `n2s_k.sym` (type `coupler`, no pins, two bars and the text `@name @inductors
+      k=@value`, format `@name @inductors @value`, attribute `inductors="L1 L2 ..."`). `drawing_to_records`
+      writes the drawing's couplings, then every coupling of the written scope's circuit the drawing lacks
+      (`completed_couplings`, by name, case-insensitive), in a column at the left edge of the drawing's bounds,
+      50 units below its lowest point, 30 units apart, on the grid (`coupling_slots`). A drawn coupling of the
+      same name is never overwritten, even when it contradicts the deck: the comparison reports it. The engine is
+      untouched (completion at the IR -> .sch stage), so the engine, the hierarchical writer (each cell .sch gets
+      its definition's K cards, netlisted inside `.subckt`), the baselines and imported drafts all get them.
+      `read_xschem` reads `n2s_k.sym` and xschem's stock `devices/k.sym` (`L1 L2 K`) into `Drawing.couplings`.
+      Checked with the real xschem 3.4.4: the netlist line is exact (`K12 L1 L2 {k}`, braces kept; 3 inductors
+      `K123 L1 L2 L3 0.9`), and a load + saveas is byte-identical.
+    - Verification: `compare_named` compares couplings per scope (flattened top and each compared definition) by
+      name (case-insensitive, missing K letter tolerated), coupled inductor set (the source inductors' matched
+      drawn devices, case-insensitive) and value (`values_equal`): `missing_coupling` ("K12 is missing in the
+      drawing (couples L1 L2, k={k})"), `extra_coupling`, `coupling_mismatch` (inductors or coefficient). `iso`
+      adds a node per coupling (colour K, an edge per coupled inductor; a reference to no device is its own
+      node), so a lost or re-attached coupling is not isomorphic; the coefficient is name-bound only.
+    - Session: `stage` records what the writer completed in `checks['couplings_added']` (cells as
+      `cell/K`) and the note "couplings added by the framework: ...".
+    - Brief: facts list the K cards and the coupled windings ("transformer: Lp1a, Lp1b, Lp2 share winding Ls
+      (KTF3, KTF4, KTF5; k=1)", per cell too); one `transformer` structure per group, appended after the other
+      structures (their ids are unchanged; propose ignores the type).
+    Measured (dev, rules arm through the xschem gate, `run7.py --root <scratch> --split dev --arm rules`; code
+    before = b62c609e, after = this change):
+    | | before | after |
+    |---|---|---|
+    | 26 dev K pairs deliverable | 26/26 | 26/26 |
+    | K lines in xschem's netlist of the delivered files (deck: 42 K cards) | 0 | 42, text-identical to the deck cards |
+    | before-files re-checked with the new gate | - | 26/26 fail name-bound and iso (the couplings are missing) |
+    | rung / DF-X (identity map) | - | identical on 26/26 |
+    | 10 non-K dev_probe30 pairs: deliverable | 10/10 | 10/10; all 44 .sch/.sym files byte-identical, same sha, DF-X and diffs, drawing.json identical apart from its absolute path |
+    Claude's saved LLM-direct drafts of the 4 dev K pairs in dev_confirm90 (ag-1103, ag-1157, ag-591, i2n-2188),
+    re-staged as llm_direct7.run staged them (drafts in order, stop at the first deliverable): before and after,
+    every draft has the same verdicts and diffs (the 4 failing drafts, ag-1103 d0, ag-591 d0, i2n-2188 d0/d1,
+    fail on split nets, unrelated to K),
+    4/4 deliverable, DF-X identical (0.339, 0.507, 0.602, 0.707, equal to the live run). No draft wrote a
+    coupling; after the change every version carries them, completed by the framework (ag-1103: KTF1-5 and
+    ct_inductor/K12; ag-1157: k; ag-591: xfmr/K1; i2n-2188: ct_inductor/K12). Before, the delivered files had no
+    coupling at all and the gate could not see it.
+    Limits: the annotation column is placed once, below the drawing; an editor edit that later moves devices
+    over it is not checked (drawcheck sees no couplings). Netgen LVS export (`verify.lvs_spice`) does not emit K
+    cards. `ops.precheck` on hierarchical designs already compared a block-level drawing with the flattened deck
+    (pre-existing; unchanged).

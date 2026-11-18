@@ -18,7 +18,9 @@ the flattened top). To check a drawn cell against a deck that only defines it as
         declared ports are present by name and bound to the mapped nets; no extra device; no drawn net joins two
         source nets (an open pin is its own net on both sides); ground/supply nets keep their names; internal nets
         may be renamed to FRESH names, but a visible drawn name (label / port; `labels`) that names a different
-        source net is a mislabel; drawn ports on a flat source sit on the source net of their name. Every
+        source net is a mislabel; drawn ports on a flat source sit on the source net of their name; mutual
+        inductances (K cards) are present under their names with the same coupled inductor set (the source
+        inductors' drawn devices) and the same coefficient (values_equal). Every
         difference is a typed record (`Diff` subclasses) with blame (device / device.pin). Ground spellings
         0 / gnd / gnd! are one node on both sides (SPICE semantics); nothing else is collapsed. Subcircuit
         instance pins are bound to the definition's ports by role name, not by dict order.
@@ -28,10 +30,11 @@ the flattened top). To check a drawn cell against a deck that only defines it as
         by cell name), net colours = rail class (ground / supply / signal; ports of compared definitions are
         coloured too), edge label = multiset of terminal roles (MOS d/s merged to 'ds' unless strict_ds; R/C/L
         ends interchangeable). Only the exact ground spellings 0/gnd/gnd! are collapsed: 'vss' stays a separate
-        node when it appears next to '0'. Bodies: 'compare' keeps MOS body pins, 'ignore' drops them, 'auto'
-        drops them iff either side leaves them unwritten or has every body on its conventional rail (NMOS ->
-        ground, PMOS -> supply). Engine: Weisfeiler-Lehman colour refinement (an invariant: differing colours
-        prove a mismatch), then networkx VF2 on the refined colours, then (symmetric circuits such as rings and
+        node when it appears next to '0'. Couplings are nodes too (colour 'K', one edge per coupled inductor),
+        so a lost or re-attached coupling breaks the isomorphism. Bodies: 'compare' keeps MOS body pins,
+        'ignore' drops them, 'auto' drops them iff either side leaves them unwritten or has every body on its
+        conventional rail (NMOS -> ground, PMOS -> supply). Engine: Weisfeiler-Lehman colour refinement (an
+        invariant: differing colours prove a mismatch), then networkx VF2 on the refined colours, then (symmetric circuits such as rings and
         arrays, where VF2 backtracks for long) an exact individualization-refinement search; all under one
         node-visit budget. A budget hit is never a mismatch (exact=None, budget_exceeded=True).
 
@@ -372,6 +375,63 @@ class PortOrder(Diff):
 
 
 @dataclass
+class MissingCoupling(Diff):
+    """A mutual inductance (K card) of the source with no coupling of its name in the drawing."""
+    name: str
+    inductors: list = field(default_factory=list)
+    value: str = ""
+    kind = "missing_coupling"
+
+    def devices(self):
+        return list(self.inductors)
+
+    def blame(self):
+        return [f"coupling:{self.name}"]
+
+    def message(self):
+        return f"{self.name} is missing in the drawing (couples {' '.join(self.inductors)}, k={self.value})"
+
+
+@dataclass
+class ExtraCoupling(Diff):
+    name: str
+    inductors: list = field(default_factory=list)
+    value: str = ""
+    kind = "extra_coupling"
+
+    def devices(self):
+        return list(self.inductors)
+
+    def blame(self):
+        return [f"coupling:{self.name}"]
+
+    def message(self):
+        return f"{self.name} is in the drawing but not in the source (couples {' '.join(self.inductors)})"
+
+
+@dataclass
+class CouplingMismatch(Diff):
+    """A coupling present on both sides under one name whose coupled inductors (`what`='inductors', as sets,
+    case-insensitive) or coefficient (`what`='value', values_equal) differ."""
+    name: str
+    what: str
+    expected: str
+    actual: str
+    kind = "coupling_mismatch"
+
+    def devices(self):
+        return []
+
+    def blame(self):
+        return [f"coupling:{self.name}"]
+
+    def message(self):
+        if self.what == "inductors":
+            return f"{self.name} couples {self.actual} in the drawing, {self.expected} in the source"
+        return f"{self.name}: coefficient {self.expected} in the source is drawn as {self.actual}"
+
+
+@dataclass
 class MissingSubckt(Diff):
     name: str
     kind = "missing_subckt"
@@ -438,7 +498,8 @@ class NetNameMismatch(Diff):
 
 DIFF_KINDS = {c.kind: c for c in (MissingDevice, ExtraDevice, KindMismatch, ModelMismatch, PinMismatch,
                                   ParamMismatch, SplitNet, MergedNet, RailMismatch, NetNameMismatch, PortMissing,
-                                  PortNetMismatch, ExtraPort, PortOrder, MissingSubckt, ExtraSubckt)}
+                                  PortNetMismatch, ExtraPort, PortOrder, MissingSubckt, ExtraSubckt,
+                                  MissingCoupling, ExtraCoupling, CouplingMismatch)}
 
 
 @dataclass
@@ -536,9 +597,9 @@ def _aligned(c: Circuit) -> tuple[Circuit, list]:
             out.append(d)
         return out
 
-    subs = {k: Circuit(v.name, fix(v.devices, k), list(v.ports), dict(v.subckts or {}), opaque=v.opaque)
-            for k, v in c.subckts.items()}
-    return Circuit(c.name, fix(c.devices, ""), list(c.ports), subs), issues
+    subs = {k: Circuit(v.name, fix(v.devices, k), list(v.ports), dict(v.subckts or {}), opaque=v.opaque,
+                       couplings=list(v.couplings)) for k, v in c.subckts.items()}
+    return Circuit(c.name, fix(c.devices, ""), list(c.ports), subs, couplings=list(c.couplings)), issues
 
 
 def _flat(c: Circuit) -> Circuit:
@@ -565,7 +626,7 @@ def cell(c: Circuit, name: str) -> Circuit:
     if sub is None:
         raise KeyError(name)
     others = {k: v for k, v in c.subckts.items() if v is not sub}
-    return Circuit(sub.name, list(sub.devices), list(sub.ports), others)
+    return Circuit(sub.name, list(sub.devices), list(sub.ports), others, couplings=list(sub.couplings))
 
 
 def _common_defs(src: Circuit, drawn: Circuit):
@@ -624,6 +685,44 @@ def _match_names(src_devs: list, drawn_devs: list) -> tuple[dict, set]:
             out[i] = drawn_devs[j]
             used.add(j)
     return out, used
+
+
+def _compare_couplings(src: Circuit, drawn: Circuit, dev_map: dict, scope: str) -> list:
+    """Name-bound comparison of the mutual inductances of one scope. A source coupling is found by name
+    (case-insensitive; a missing K letter tolerated, as for devices); its inductors are mapped to the drawn devices
+    matched to them (`dev_map`: lower-case source name -> drawn name) and compared as sets, case-insensitively; the
+    coefficient with values_equal (numbers by value, expressions textually)."""
+    sk = list(getattr(src, "couplings", None) or [])
+    dk = list(getattr(drawn, "couplings", None) or [])
+    if not sk and not dk:
+        return []
+    out: list = []
+    by_low = {}
+    for j, k in enumerate(dk):
+        by_low.setdefault(k.name.lower(), j)
+    used: set = set()
+    for k in sk:
+        low = k.name.lower()
+        j = by_low.get(low)
+        if j is None or j in used:
+            alt = low[1:] if low.startswith("k") else "k" + low
+            j = by_low.get(alt)
+        if j is None or j in used:
+            out.append(MissingCoupling(k.name, list(k.inductors), str(k.value), scope=scope))
+            continue
+        used.add(j)
+        x = dk[j]
+        want = sorted({dev_map.get(i.lower(), i).lower() for i in k.inductors})
+        got = sorted({i.lower() for i in x.inductors})
+        if want != got or len(k.inductors) != len(x.inductors):
+            out.append(CouplingMismatch(x.name, "inductors", " ".join(k.inductors), " ".join(x.inductors),
+                                        scope=scope))
+        if not values_equal(k.value, x.value):
+            out.append(CouplingMismatch(x.name, "value", str(k.value), str(x.value), scope=scope))
+    for j, x in enumerate(dk):
+        if j not in used:
+            out.append(ExtraCoupling(x.name, list(x.inductors), str(x.value), scope=scope))
+    return out
 
 
 def _params_of(dev) -> dict:
@@ -846,6 +945,8 @@ def _compare_scope(src: Circuit, drawn: Circuit, scope: str, params: bool, is_de
     for j, x in enumerate(drawn.devices):
         if j not in used:
             diffs.append(ExtraDevice(x.name, x.kind, scope=scope))
+    diffs += _compare_couplings(src, drawn, {src.devices[i].name.lower(): x.name for i, x in match.items()}, scope)
+    counts["couplings"] += len(getattr(src, "couplings", None) or [])
 
     # ---- one injective net map shared by all devices (orientation search for permutable pins). Rails are seeded
     # with their own names (a ground/supply keeps its name), so a symmetric choice never trades a rail for a signal.
@@ -1126,6 +1227,19 @@ def iso_graph(c: Circuit, *, strict_ds: bool = False, drop_body: bool = False, p
                 g[dn][net_id]["roles"] = tuple(sorted(g[dn][net_id]["roles"] + (lab,)))
             else:
                 g.add_edge(dn, net_id, roles=(lab,))
+    by_low = {d.name.lower(): ("D", d.name) for d in c.devices}
+    for k in getattr(c, "couplings", None) or []:          # mutual inductances: a node per K card
+        kn = ("K", k.name)
+        g.add_node(kn, col="K", name=k.name)
+        for ind in k.inductors:
+            dn = by_low.get(ind.lower())
+            if dn is None:                                # a reference to no device: its own dangling node
+                dn = ("KU", k.name, ind.lower())
+                g.add_node(dn, col="KU", name=ind)
+            if g.has_edge(kn, dn):
+                g[kn][dn]["roles"] = tuple(sorted(g[kn][dn]["roles"] + ("k",)))
+            else:
+                g.add_edge(kn, dn, roles=("k",))
     for _u, _v, e in g.edges(data=True):
         e["lab"] = "|".join(e["roles"])
     return g
@@ -1230,7 +1344,10 @@ def _ir_search(ga: nx.Graph, gb: nx.Graph, la: dict, lb: dict, budget: int):
 def _mapping(ga: nx.Graph, gb: nx.Graph, m: dict) -> dict:
     mp = {"devices": {}, "nets": {}}
     for u, v in sorted(m.items(), key=lambda kv: str(kv[0])):
-        mp["devices" if u[0] == "D" else "nets"][ga.nodes[u]["name"]] = gb.nodes[v]["name"]
+        if u[0] == "KU":
+            continue
+        key = "devices" if u[0] == "D" else "couplings" if u[0] == "K" else "nets"
+        mp.setdefault(key, {})[ga.nodes[u]["name"]] = gb.nodes[v]["name"]
     return mp
 
 
@@ -1798,7 +1915,8 @@ def stage_twice(build, src: Circuit, *, params: bool = True, body: str = "auto",
 __all__ = [
     "Diff", "MissingDevice", "ExtraDevice", "KindMismatch", "ModelMismatch", "PinMismatch", "ParamMismatch",
     "SplitNet", "MergedNet", "RailMismatch", "NetNameMismatch", "PortMissing", "PortNetMismatch", "ExtraPort",
-    "PortOrder", "MissingSubckt", "ExtraSubckt", "DIFF_KINDS", "NamedResult", "IsoResult", "StageResult",
+    "PortOrder", "MissingSubckt", "ExtraSubckt", "MissingCoupling", "ExtraCoupling", "CouplingMismatch",
+    "DIFF_KINDS", "NamedResult", "IsoResult", "StageResult",
     "AUTO_NET_RE", "is_auto_net", "parse_number", "values_equal", "cell", "compare_named", "iso", "iso_graph",
     "ignore_bodies", "device_type_f1", "connection_f1", "find_netgen", "generic_setup", "netgen_lvs", "lvs_spice",
     "netgen_circuits", "verify_pair", "stage_twice",

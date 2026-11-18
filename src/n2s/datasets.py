@@ -62,7 +62,8 @@ def load_spice_top(text: str, name: str) -> Circuit:
             tops = list(c.subckts.values())
         # prefer the one named like the file, else the last defined
         top = next((s for s in tops if s.name.lower() == name.lower()), tops[-1])
-        holder = Circuit(name=name, devices=list(top.devices), ports=list(top.ports), subckts=c.subckts)
+        holder = Circuit(name=name, devices=list(top.devices), ports=list(top.ports), subckts=c.subckts,
+                         couplings=list(top.couplings))
         flat = flatten_circuit(holder, sep="_")
         flat.ports = list(top.ports)
         return _norm_bulk_kinds(flat)

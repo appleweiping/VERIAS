@@ -8,7 +8,9 @@ instances of sub-circuits defined in the deck:
   * every drawable cell is drawn by the engine (bottom-up), written as <cell>.sch, and gets a <cell>.sym of type
     subcircuit with the block geometry used in its parents and pins named and ordered as the definition's ports;
   * parent instances of the cell reference <cell>.sym, so xschem's netlister descends into <cell>.sch and emits
-    `.subckt <cell> ...` from the drawing itself - the hierarchy is verified by netlisting, not assumed.
+    `.subckt <cell> ...` from the drawing itself - the hierarchy is verified by netlisting, not assumed;
+  * a cell's mutual inductances (K cards of the definition) are written into <cell>.sch as coupling annotations
+    (xschem.drawing_to_records completes them from the cell circuit), so they are netlisted inside the `.subckt`.
 
     write_design(top_drawing, circuit, deck_text, out_dir, time_limit=5.0) -> dict
 """
@@ -66,7 +68,7 @@ def cell_circuit(circuit: Circuit, model: str) -> Circuit:
 
     sub = circuit.subckts[model]
     c = Circuit(name=model, devices=copy.deepcopy(sub.devices), ports=list(sub.ports),
-                subckts={k: v for k, v in circuit.subckts.items() if k != model})
+                subckts={k: v for k, v in circuit.subckts.items() if k != model}, couplings=list(sub.couplings))
     return c
 
 
@@ -135,7 +137,7 @@ def write_design(top_drawing, circuit: Circuit, deck_text: str, out_dir, *, time
                     fmt += f" {k}=@{an}"
                 r.props["format"] = fmt
         for r in recs:
-            if r.sym not in XS.HOUSE and r.sym not in XS.LABEL_SYMS:
+            if r.sym not in XS.HOUSE and r.sym not in XS.LABEL_SYMS and r.sym != XS.COUPLING_SYM:
                 (out / r.sym).write_text(XS.house_symbol_text(r.sym), encoding="utf-8", newline="\n")
         path.write_text(XS.records_to_sch(wires, recs), encoding="utf-8", newline="\n")
         return path
@@ -145,6 +147,9 @@ def write_design(top_drawing, circuit: Circuit, deck_text: str, out_dir, *, time
         r = realize_plan(cc, {}, time_limit=time_limit)
         p = write(r.drawing, cc, out / f"{m}.sch")
         info["cells"][m] = {"sch": str(p), "rung": r.rung, "devices": len(cc.devices)}
+        added = [k.name for k in XS.missing_couplings(r.drawing, cc)]     # K cards: written by drawing_to_records
+        if added:
+            info["cells"][m]["couplings_added"] = added
     top = write(top_drawing, circuit, out / f"{top_name}.sch")
     for m in cells:                                   # a cell drawn but never instanced with a block has no symbol
         if m not in symbols:

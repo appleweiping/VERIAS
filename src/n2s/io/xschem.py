@@ -27,6 +27,12 @@ netlist role (`netlist.PIN_ROLES`) and listed in netlist order, so `@pinlist` is
     gnd / vdd / port      n2s_gnd / n2s_vdd / n2s_ipin / n2s_opin / n2s_iopin / n2s_lab_pin.sym: one pin at (0, 0)
                           (the marker's connection point = `DLabel.x, y`), xschem types label / ipin / opin / iopin.
 
+    (K card)              n2s_k.sym              -        no pins: a mutual-inductance annotation           coupler
+                          {name=K12 inductors="L1 L2" value=<k>}, netlisted `@name @inductors @value`
+                          (`K12 L1 L2 <k>`; 2 or more inductors). Written for every K card of the scope the
+                          drawing lacks, in a column below the drawing (coupling_slots); read back into
+                          Drawing.couplings (xschem's stock devices/k.sym, attributes L1 L2 K, is read too).
+
     blk_<model>_<sides>   n2s_blk_<model>_<n>_<hash>.sym (generated next to the .sch from the instance's own pin
                           geometry, see block_house): named-pin block, pins named by role (the definition's ports),
                           listed in port order; xschem type primitive.
@@ -57,7 +63,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
-from ..drawing import DDevice, DLabel, DPin, DWire, Drawing
+from ..drawing import DCoupling, DDevice, DLabel, DPin, DWire, Drawing
 from ..netlist import PIN_ROLES, is_ground_by_name, is_supply_by_name
 from ..symbols import LIB, subckt_symbol
 
@@ -270,6 +276,21 @@ LABEL_SYMS = {
 PORT_SYM = {"in": "n2s_ipin.sym", "out": "n2s_opin.sym", "inout": "n2s_iopin.sym", "": "n2s_iopin.sym"}
 LABEL_SYM = {"ground": "n2s_gnd.sym", "power": "n2s_vdd.sym", "net": "n2s_lab_pin.sym"}
 
+# mutual inductance (SPICE K card): a pinless annotation instance netlisted through its format
+COUPLING_SYM = "n2s_k.sym"
+COUPLING_TYPE = "coupler"                    # xschem's own type for its devices/k.sym
+COUPLING_FORMAT = "@name @inductors @value"
+COUPLING_MARGIN = 50.0                       # gap between the drawing's bounds and the first annotation
+COUPLING_PITCH = 30.0                        # annotation rows
+
+
+def _coupling_symbol_text() -> str:
+    k = (f'K {{type={COUPLING_TYPE}\nformat="{COUPLING_FORMAT}"\n'
+         'template="name=K1 inductors=\\"L1 L2\\" value=1"\nn2s_kind=coupling}')
+    return "\n".join([XSCHEM_HEADER, "G {}", k, "V {}", "S {}", "E {}",
+                      "L 4 0 -10 0 10 {}", "L 4 5 -10 5 10 {}",           # two bars: the magnetic-core sign
+                      "T {@name @inductors k=@value} 12 -7 0 0 0.2 0.2 {}"]) + "\n"
+
 
 def _house_table() -> dict:
     out = {}
@@ -365,6 +386,8 @@ def _device_texts(h: HouseSym) -> list:
 
 def house_symbol_text(file: str) -> str:
     """xschem .sym text of a house symbol."""
+    if file == COUPLING_SYM:
+        return _coupling_symbol_text()
     if file in LABEL_SYMS:
         _kind, stype, pdir, graphics, texts = LABEL_SYMS[file]
         lab0 = {"n2s_gnd.sym": "0", "n2s_vdd.sym": "VDD"}.get(file, "xxx")
@@ -420,6 +443,8 @@ def house_readme() -> str:
         out.append(f"| {name} | {h.kind} | {eng} | {h.stype} | {pins} | `{h.fmt}` |")
     for f, (kind, stype, pdir, _g, _t) in LABEL_SYMS.items():
         out.append(f"| {f} | {kind} marker{(' (' + pdir + ')') if pdir else ''} | - | {stype} | p 0 0 | - |")
+    out.append(f"| {COUPLING_SYM} | mutual inductance (K card) annotation | - | {COUPLING_TYPE} | no pins | "
+               f"`{COUPLING_FORMAT}` |")
     out += ["", "Named-pin blocks (engine `blk_*` boxes, whose size depends on pins and label) get a generated",
             "`n2s_blk_<model>_<n>_<hash>.sym` next to the written .sch, derived from the instance's own pin geometry",
             "(xschem.block_house): pins named by role and listed in the definition's port order. Black boxes with",
@@ -435,7 +460,7 @@ def build_house_library(out_dir=HOUSE_DIR, max_sub: int = MAX_SHIPPED_SUB) -> li
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     files = [f for f in HOUSE if not re.fullmatch(r"n2s_sub\d+\.sym", f)]
-    files += [f"n2s_sub{n}.sym" for n in range(1, max_sub + 1)] + list(LABEL_SYMS)
+    files += [f"n2s_sub{n}.sym" for n in range(1, max_sub + 1)] + list(LABEL_SYMS) + [COUPLING_SYM]
     written = []
     for f in files:
         p = out_dir / f
@@ -450,7 +475,7 @@ def house_library_up_to_date(out_dir=HOUSE_DIR) -> list:
     """Shipped files that differ from what build_house_library would write (empty when up to date)."""
     out_dir = Path(out_dir)
     bad = []
-    files = [f for f in HOUSE] + list(LABEL_SYMS)
+    files = [f for f in HOUSE] + list(LABEL_SYMS) + [COUPLING_SYM]
     for f in files:
         p = out_dir / f
         if not p.is_file() or p.read_text(encoding="utf-8") != house_symbol_text(f):
@@ -716,6 +741,45 @@ def _label_record(lab: DLabel, dr: Drawing, k: int) -> XRecord:
     return XRecord(LABEL_SYM["net"], lab.x, lab.y, 0, flip, {"name": f"n2s_l{k}", "lab": lab.net or lab.text})
 
 
+def coupling_slots(dr: Drawing, n: int, taken=()) -> list:
+    """`n` annotation points for coupling annotations, deterministic and clear of the drawing: a column at the left
+    edge of the drawing's bounds, starting COUPLING_MARGIN below its lowest point (and below annotations already in
+    `taken`, [(x, y)]), one row per COUPLING_PITCH; on the 10-unit grid."""
+    x0, _y0, _x1, y1 = dr.bounds()
+    bottom = max([y1] + [float(y) + 10.0 for _x, y in taken])
+    x = math.floor(x0 / 10.0) * 10.0
+    y = math.ceil((bottom + COUPLING_MARGIN) / 10.0) * 10.0
+    return [(x, y + COUPLING_PITCH * i) for i in range(n)]
+
+
+def missing_couplings(dr: Drawing, circuit=None) -> list:
+    """The circuit's couplings (K cards of the drawn scope) that the drawing does not carry, by name
+    (case-insensitive). A drawn coupling of the same name is kept as drawn, even when it differs from the deck: the
+    comparison reports it."""
+    if circuit is None or not getattr(circuit, "couplings", None):
+        return []
+    have = {k.name.lower() for k in dr.couplings}
+    return [k for k in circuit.couplings if k.name.lower() not in have]
+
+
+def completed_couplings(dr: Drawing, circuit=None) -> tuple:
+    """(the drawing's couplings + the circuit's missing ones placed by coupling_slots, names added). The missing ones
+    keep the deck card's spelling and coefficient text verbatim. `dr` is not modified."""
+    miss = missing_couplings(dr, circuit)
+    if not miss:
+        return list(dr.couplings), []
+    slots = coupling_slots(dr, len(miss), [(k.x, k.y) for k in dr.couplings])
+    added = [DCoupling(k.name, list(k.inductors), str(k.value), x, y) for k, (x, y) in zip(miss, slots)]
+    return list(dr.couplings) + added, [k.name for k in miss]
+
+
+def _coupling_record(k: DCoupling) -> XRecord:
+    props = {"name": k.name, "inductors": " ".join(k.inductors), "value": k.value}
+    if k.name[:1].upper() != "K":                 # the element letter, as for devices (_device_record)
+        props["format"] = "K" + COUPLING_FORMAT
+    return XRecord(COUPLING_SYM, float(k.x), float(k.y), 0, 0, props)
+
+
 def _norm_wire(x1, y1, x2, y2):
     if (x1, y1) > (x2, y2):
         x1, y1, x2, y2 = x2, y2, x1, y1
@@ -749,7 +813,8 @@ def _block_order(dev: DDevice, circuit=None):
 
 
 def drawing_to_records(dr: Drawing, circuit=None) -> tuple:
-    """(wires [(x1, y1, x2, y2, net)], instance records) of a drawing; raises GeometryMismatch."""
+    """(wires [(x1, y1, x2, y2, net)], instance records) of a drawing; raises GeometryMismatch. Coupling annotations
+    come last: the drawing's own, then the circuit's couplings the drawing lacks (completed_couplings)."""
     wires = []
     for w in dr.wires:
         for a, b in zip(w.pts, w.pts[1:]):
@@ -780,6 +845,7 @@ def drawing_to_records(dr: Drawing, circuit=None) -> tuple:
         if lab.kind != "port" and (lab.net or lab.text):
             k += 1
             recs.append(_label_record(lab, dr, k))
+    recs += [_coupling_record(c) for c in completed_couplings(dr, circuit)[0]]
     return wires, recs
 
 
@@ -808,6 +874,8 @@ def write_xschem(drawing: Drawing, path, circuit=None, rcfile: bool = False) -> 
     Wires: one `N` record per segment with `lab=<net>` (display only: xschem names nets from labels and pins).
     Labels: lab_pin / gnd / vdd / ipin / opin / iopin house markers with `lab=<net>` at the label point; ports first,
     in the drawing's order (xschem derives the subckt port order from them).
+    Couplings (K cards): the drawing's coupling annotations plus every coupling of `circuit` the drawing lacks
+    (n2s_k.sym, a column below the drawing; see completed_couplings).
     Black boxes with more than MAX_SHIPPED_SUB pins get their symbol written next to the .sch. With rcfile=True an
     `xschemrc` that adds the house library is written next to the .sch (for opening it in the xschem GUI).
     """
@@ -815,7 +883,7 @@ def write_xschem(drawing: Drawing, path, circuit=None, rcfile: bool = False) -> 
     path.parent.mkdir(parents=True, exist_ok=True)
     wires, recs = drawing_to_records(drawing, circuit)
     for r in recs:
-        if r.sym not in HOUSE and r.sym not in LABEL_SYMS:
+        if r.sym not in HOUSE and r.sym not in LABEL_SYMS and r.sym != COUPLING_SYM:
             (path.parent / r.sym).write_text(house_symbol_text(r.sym), encoding="utf-8", newline="\n")
     path.write_text(records_to_sch(wires, recs), encoding="utf-8", newline="\n")
     if rcfile:
@@ -1285,12 +1353,15 @@ def read_xschem(path, extra_dirs=()) -> Drawing:
     points, names, segs = [], [], []
     for i, w in enumerate(doc.wires):
         segs.append((("w", i), (w.x1, w.y1), (w.x2, w.y2)))
-    dev_insts, lab_insts, unknown = [], [], []
+    dev_insts, lab_insts, unknown, cpl_insts = [], [], [], []
     for j, inst in enumerate(doc.insts):
         sd = inst.sd
         if sd is None:
             continue
         stype = sd.type
+        if stype == COUPLING_TYPE or sd.props.get("n2s_kind") == "coupling":
+            cpl_insts.append((j, inst))
+            continue
         if stype in LABEL_TYPES:
             pn = next(iter(sd.pins), None)
             if pn is None:
@@ -1391,6 +1462,8 @@ def read_xschem(path, extra_dirs=()) -> Drawing:
         else:
             kind, d = "net", ""
         dr.labels.append(DLabel(net, float(x), float(y), kind, lab, d))
+    for j, inst in cpl_insts:
+        dr.couplings.append(_read_coupling(j, inst))
     for i, w in enumerate(doc.wires):
         dr.wires.append(DWire(net_of(("w", i)), [(w.x1, w.y1), (w.x2, w.y2)]))
     pin_pts = [(p.x, p.y) for d in dr.devices.values() for p in d.pins.values()]
@@ -1411,6 +1484,24 @@ def read_xschem(path, extra_dirs=()) -> Drawing:
     if unknown:
         dr.meta["unknown_symbols"] = sorted(set(unknown))
     return dr
+
+
+def _read_coupling(j: int, inst: SInst) -> DCoupling:
+    """A coupling annotation instance: the house n2s_k.sym (`inductors`, `value`) or xschem's stock k.sym
+    (`L1`, `L2`, ... and `K`)."""
+    name = str(inst.attr("name", "") or f"K{j}")
+    ind = inst.attr("inductors")
+    if ind not in (None, ""):
+        inds = str(ind).split()
+    else:
+        inds, i = [], 1
+        while inst.attr(f"L{i}") not in (None, ""):
+            inds.append(str(inst.attr(f"L{i}")))
+            i += 1
+    val = inst.attr("value")
+    if val in (None, ""):
+        val = inst.attr("K", inst.attr("k", ""))
+    return DCoupling(name, inds, str(val or ""), float(inst.x), float(inst.y))
 
 
 def drawing_circuit(dr: Drawing):
@@ -1644,7 +1735,7 @@ def assert_roundtrip(path, extra_dirs=(), timeout: float = 60, require_identical
 __all__ = [
     "HOUSE", "HOUSE_DIR", "HouseSym", "LABEL_SYMS", "GeometryMismatch", "XschemError", "Placement",
     "build_house_library", "house_library_up_to_date", "house_symbol", "house_symbol_text", "engine_to_house",
-    "block_house",
+    "block_house", "COUPLING_SYM", "coupling_slots", "missing_couplings", "completed_couplings",
     "solve_placement", "xs_xf", "xs_to_drawing_orient", "drawing_to_xs_orient", "to_sch_text", "write_xschem",
     "read_xschem", "read_sch", "parse_sch", "parse_sym", "parse_props", "load_sym", "library_dirs", "drawing_circuit",
     "connectivity", "junction_points", "netlist_xschem", "parse_xschem_netlist", "xschem_circuit", "run_xschem",

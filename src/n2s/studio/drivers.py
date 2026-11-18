@@ -1062,8 +1062,8 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
             ex_info = _exemplar_info(s, e.data)
             if any(x["same_family"] for x in ex_info):
                 rec["notes"].append("EXEMPLAR FAMILY EXCLUSION VIOLATED: an exemplar shares the query's family")
-    user, sections = draft_request(s.deck_text, symbol_table(), instance_attributes(s.circuit), XSCHEM_FORMAT,
-                                   rules=rules, brief=brief_text, hints=hints, exemplars=ex_text)
+    user, sections = draft_request(s.deck_text, symbol_table(s.circuit), instance_attributes(s.circuit),
+                                   XSCHEM_FORMAT, rules=rules, brief=brief_text, hints=hints, exemplars=ex_text)
     cfg.update({"prompt_sections": sections, "prompt_chars": len(user), "system_chars": len(DRAFT_SYSTEM)})
     (Path(s.out) / "draft_request.txt").write_text(f"{DRAFT_SYSTEM}\n\n===== user =====\n\n{user}", encoding="utf-8")
     d = rec["draft"] = {"rounds": [], "versions": [], "exemplars": ex_info}

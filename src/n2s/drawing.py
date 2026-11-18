@@ -14,6 +14,9 @@ Conventions
     as in `netlist.PIN_ROLES`: d g s b / c b e / p n / a k ...) and an optional ink bounding box.
   * Wires are axis-aligned or diagonal polylines labelled with their net. Junction dots are explicit.
   * Labels: `net` (a net label / name tag), `power` (supply marker), `ground` (ground marker), `port` (I/O pin).
+  * Couplings: mutual-inductance statements (SPICE K cards) drawn as annotations: a name, the coupled inductors and
+    the coefficient text, at an annotation point. They have no pins, take no part in connectivity, and are not part
+    of `bounds()` (annotation text placed next to the drawing, like a SPICE directive).
 """
 from __future__ import annotations
 
@@ -78,6 +81,15 @@ class DLabel:
 
 
 @dataclass
+class DCoupling:
+    name: str                                   # K12
+    inductors: list[str] = field(default_factory=list)   # the coupled inductors (2 or more), as written
+    value: str = ""                             # coupling coefficient, text verbatim ('1', '{k}')
+    x: float = 0.0                              # annotation origin
+    y: float = 0.0
+
+
+@dataclass
 class Drawing:
     name: str
     devices: dict[str, DDevice] = field(default_factory=dict)
@@ -86,10 +98,11 @@ class Drawing:
     labels: list[DLabel] = field(default_factory=list)
     unit: float = 10.0
     meta: dict = field(default_factory=dict)
+    couplings: list[DCoupling] = field(default_factory=list)
 
     # ---------------------------------------------------------------- serialization
     def to_dict(self) -> dict:
-        return {
+        out = {
             "name": self.name,
             "unit": self.unit,
             "meta": self.meta,
@@ -98,6 +111,9 @@ class Drawing:
             "junctions": [list(j) for j in self.junctions],
             "labels": [asdict(lab) for lab in self.labels],
         }
+        if self.couplings:                       # only when present: drawings without couplings serialise as before
+            out["couplings"] = [asdict(k) for k in self.couplings]
+        return out
 
     def to_json(self, **kw) -> str:
         return json.dumps(self.to_dict(), **kw)
@@ -117,6 +133,8 @@ class Drawing:
             labels=[DLabel(**lab) for lab in d.get("labels", [])],
             unit=d.get("unit", 10.0),
             meta=d.get("meta", {}),
+            couplings=[DCoupling(**{**k, "inductors": list(k.get("inductors") or [])})
+                       for k in d.get("couplings", [])],
         )
 
     @classmethod
@@ -140,13 +158,15 @@ class Drawing:
         return out
 
     def to_circuit(self):
-        """The drawing's own connectivity as a `netlist.Circuit` (device pins -> nets; ports from port labels)."""
-        from .netlist import Circuit, Device
+        """The drawing's own connectivity as a `netlist.Circuit` (device pins -> nets; ports from port labels;
+        coupling annotations -> couplings)."""
+        from .netlist import Circuit, Coupling, Device
 
         devs = [Device(d.name, d.kind, {r: p.net for r, p in d.pins.items()}, d.model, dict(d.params))
                 for d in self.devices.values()]
         ports = sorted({lab.net for lab in self.labels if lab.kind == "port" and lab.net})
-        return Circuit(self.name, devs, ports)
+        return Circuit(self.name, devs, ports,
+                       couplings=[Coupling(k.name, tuple(k.inductors), k.value) for k in self.couplings])
 
     def bounds(self) -> tuple[float, float, float, float]:
         xs: list[float] = []

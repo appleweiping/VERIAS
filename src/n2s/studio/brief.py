@@ -5,9 +5,11 @@ skill and the analog-canvas circuit-reading guide: electrical facts first, then 
 evidence, then signal / feedback paths, then hypotheses; drawing choices are left to the house rules):
 
   facts        ports (declared order, name class, topological direction), rails, devices with models and size
-               parameters, hierarchy (sub-circuit definitions and instances), .param lines, high fan-out nets
+               parameters, hierarchy (sub-circuit definitions and instances), .param lines, high fan-out nets,
+               coupled windings (mutual inductances, K cards: which inductors form a transformer)
   structures   differential pairs, current mirrors (reference and outputs), loads, tails, cascodes, bias branches,
-               CMFB, clocked switches, cross-coupled pairs, inverters - each with its evidence and a confidence:
+               CMFB, clocked switches, cross-coupled pairs, inverters, transformers (from K cards; listed last) -
+               each with its evidence and a confidence:
                  high    topology and an independent cue agree (names, or matched sizes when sizes vary at all)
                  medium  topology alone
                  low     only a name cue, or the cues conflict (e.g. a "pair" whose gates are clocks)
@@ -36,7 +38,7 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-from ..netlist import Circuit, is_ground, is_supply
+from ..netlist import Circuit, Coupling, coupling_groups, is_ground, is_supply, resolve_coupling
 from ..recognize import classify_port, recognize
 
 KNOW = Path(__file__).resolve().parent / "knowledge"
@@ -326,6 +328,39 @@ def _deck_params(text: str | None) -> list[str]:
     return out[:12]
 
 
+def _k_value(ks) -> str:
+    vals = sorted({str(k.value) for k in ks})
+    return f"k={vals[0]}" if len(vals) == 1 else ", ".join(f"{k.name} k={k.value}" for k in ks)
+
+
+def windings(couplings, devices=()) -> list[dict]:
+    """Coupled windings of one scope: per connected group of inductors over the K cards, {inductors, couplings,
+    hub, text}. A group whose couplings all join one winding to each of the others is a transformer whose
+    windings share that winding (`hub`): "Lp1a, Lp1b, Lp2 share winding Ls (KTF3, KTF4, KTF5; k=1)". Inductor
+    names are spelled like the scope's `devices` when given (K cards reference them case-insensitively)."""
+    if devices:
+        couplings = [Coupling(k.name, resolve_coupling(k, devices), k.value) for k in couplings]
+    out = []
+    for members, ks in coupling_groups(couplings):
+        names = [k.name for k in ks]
+        sets = [{x.lower() for x in k.inductors} for k in ks]
+        hub = None
+        if len(members) > 2 and all(len(x) == 2 for x in sets):
+            common = set.intersection(*sets)
+            if len(common) == 1:
+                hub = next(m for m in members if m.lower() in common)
+        if len(members) == 2:
+            text = f"{members[0]} and {members[1]} coupled ({', '.join(names)}; {_k_value(ks)})"
+        elif hub is not None:
+            others = [m for m in members if m != hub]
+            text = f"{', '.join(others)} share winding {hub} ({', '.join(names)}; {_k_value(ks)})"
+        else:
+            text = (f"{', '.join(members)} coupled pairwise ("
+                    + "; ".join(f"{k.name}: {'-'.join(k.inductors)}" for k in ks) + f"; {_k_value(ks)})")
+        out.append({"inductors": members, "couplings": names, "hub": hub, "text": text})
+    return out
+
+
 def facts(c: Circuit, deck_text: str | None = None, ctx: _Ctx | None = None) -> dict:
     ctx = ctx or _Ctx(c)
     ports = []
@@ -345,7 +380,9 @@ def facts(c: Circuit, deck_text: str | None = None, ctx: _Ctx | None = None) -> 
             kinds[d.kind] += 1
         inst = [d.name for d in c.devices if d.kind == "subckt" and d.model == name]
         hier.append({"cell": name, "ports": list(sub.ports), "n_devices": len(sub.devices),
-                     "kinds": dict(sorted(kinds.items())), "instances": inst})
+                     "kinds": dict(sorted(kinds.items())), "instances": inst,
+                     **({"windings": [w["text"] for w in windings(sub.couplings, sub.devices)]}
+                        if sub.couplings else {})})
     undefined = sorted({d.model for d in c.devices if d.kind == "subckt" and d.model not in (c.subckts or {})})
     fan = sorted(((n, len(v)) for n, v in ctx.pins.items() if not _rail(n) and len(v) >= 4), key=lambda t: -t[1])
     kinds = defaultdict(int)
@@ -355,7 +392,10 @@ def facts(c: Circuit, deck_text: str | None = None, ctx: _Ctx | None = None) -> 
             "ports": ports, "rails": {"supply": ctx.supply, "ground": ctx.ground}, "devices": devs,
             "rail_like": ctx.rail_like,
             "hierarchy": hier, "black_boxes": undefined, "parameters": _deck_params(deck_text),
-            "high_fanout_nets": fan[:12], "name_pairs": [list(p) for p in ctx.pairs]}
+            "high_fanout_nets": fan[:12], "name_pairs": [list(p) for p in ctx.pairs],
+            "couplings": [{"name": k.name, "inductors": list(k.inductors), "value": str(k.value)}
+                          for k in (c.couplings or [])],
+            "windings": windings(c.couplings or [], c.devices)}
 
 
 # ============================================================================ structures
@@ -693,6 +733,15 @@ def structures(c: Circuit, st=None, ctx: _Ctx | None = None) -> list[dict]:
         ev = [f"{n} drives {_compress_names(ds, 8)} ({sum(r == 'pass' for r in roles)} pass, "
               f"{sum(r == 'to rail' for r in roles)} to a rail)"]
         add("clocked_switches", ds, {"clock": n}, {"clock": n}, ev, "high" if is_clock(n) else "medium")
+
+    # ---------------------------------------------------------------- transformers (K cards; listed last)
+    for w in windings(c.couplings or [], c.devices):
+        devs_ = [m for m in w["inductors"] if m in by]
+        nets_ = {m: [n for n in by[m].pins.values()] for m in devs_}
+        ev = [f"mutual inductance from the K cards: {w['text']}",
+              "winding terminals: " + "; ".join(f"{m} {'-'.join(v)}" for m, v in nets_.items())]
+        add("transformer", devs_, {"windings": w["inductors"], "couplings": w["couplings"], "hub": w["hub"]},
+            nets_, ev, "high")
     return out
 
 
@@ -1099,6 +1148,12 @@ def brief(session, max_structures: int = 40) -> str:
         L.append("parameters: " + " ; ".join(f["parameters"]))
     if f["high_fanout_nets"]:
         L.append("high fan-out nets: " + ", ".join(f"{n}({k})" for n, k in f["high_fanout_nets"]))
+    if f["windings"]:
+        L.append("coupled windings (mutual inductance, K cards; not wires): "
+                 + "; ".join("transformer: " + w["text"] for w in f["windings"]))
+    for h in f["hierarchy"]:
+        if h.get("windings"):
+            L.append(f"coupled windings in cell {h['cell']}: " + "; ".join(h["windings"]))
     L += ["", "## Structures"]
     S = D["structures"]
     if not S:
@@ -1121,6 +1176,8 @@ def brief(session, max_structures: int = 40) -> str:
             head = f"{roles['upper']} over {roles['lower']}"
         elif s["type"] in ("clocked_switches", "source_coupled_group"):
             head = (f"{roles['clock']}: " if "clock" in roles else "") + _compress_names(s["devices"], 8)
+        elif s["type"] == "transformer":
+            head = ",".join(roles["windings"])
         else:
             head = ",".join(s["devices"][:8])
         L.append(f"{s['id']} {s['type']} {head} [{s['confidence']}]: " + "; ".join(s["evidence"]))

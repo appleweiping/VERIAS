@@ -3,6 +3,9 @@
 Supported syntax
   * Berkeley SPICE: M/Q/R/C/L/D/V/I/E/F/G/H/X cards, '+' continuations, .subckt/.ends,
     .model (to resolve device polarity), comments ('*', ';', '$', '//').
+  * Mutual inductance: ``K<name> L1 L2 [L3 ...] <coefficient>`` (2 or more inductors, as some dialects allow) is kept
+    per scope in ``Circuit.couplings`` (name, inductor names as written, coefficient text verbatim); it is not a
+    device (no pins). Inductor references are case-insensitive, like every SPICE name.
   * Spectre-style instance lines as used by AnalogGenie / Cadence exports:
     ``M0 (d g s b) nmos4``, ``R1 (a b) resistor``, ``I5 (n1 n2 ...) TRANSMISSION_GATE``.
 """
@@ -53,6 +56,20 @@ class Device:
 
 
 @dataclass
+class Coupling:
+    """A mutual-inductance statement `K<name> L1 L2 [...] <value>` of one scope: a netlist element without pins."""
+    name: str
+    inductors: tuple               # inductor names as written (2 or more); compare case-insensitively
+    value: str = ""                # the coupling coefficient, text verbatim ('1', '{k}', '0.99')
+
+    def key(self) -> tuple:
+        return (self.name.lower(), frozenset(x.lower() for x in self.inductors))
+
+    def card(self) -> str:
+        return " ".join([self.name, *self.inductors, self.value]).rstrip()
+
+
+@dataclass
 class Circuit:
     name: str
     devices: list
@@ -62,6 +79,7 @@ class Circuit:
     # opaque blocks when flattening - the same rule the hierarchical writer uses (xschem_hier.behavioural_cells), so
     # the deck and xschem's netlist of the drawing are compared on equal terms
     opaque: bool = False
+    couplings: list = field(default_factory=list)  # Coupling statements of this scope (K cards)
 
     # --- queries -------------------------------------------------------------
     def nets(self):
@@ -109,6 +127,8 @@ class Circuit:
                           "vcvs": "E", "vccs": "G", "cccs": "F", "ccvs": "H"}[d.kind]
                 val = d.params.get("value", "")
                 lines.append(f"{_prefixed(d.name, letter)} {nets} {val}".rstrip())
+        for k in self.couplings:
+            lines.append(f"{_prefixed(k.name, 'K')} {' '.join(k.inductors)} {k.value}".rstrip())
         lines.append(".end")
         return "\n".join(lines)
 
@@ -245,6 +265,11 @@ def parse_netlist(text: str, name: str = "circuit", flatten: bool = False) -> Ci
             continue
         if kw.startswith(".") or kw in ("end", "simulator", "global", "include", "parameters"):
             continue
+        if kw[:1] == "k" and not _SPECTRE_RE.match(l):
+            k = parse_coupling(l)
+            if k is not None:
+                stack[-1].couplings.append(k)
+            continue
         dev = _parse_device_line(l, models)
         if dev is not None:
             stack[-1].devices.append(dev)
@@ -259,6 +284,70 @@ def parse_netlist(text: str, name: str = "circuit", flatten: bool = False) -> Ci
         top = flatten_circuit(top)
     _uniquify_names(top)
     return top
+
+
+def parse_coupling(line: str):
+    """`K<name> L1 L2 [L3 ...] <value>` -> Coupling, or None if the line is not one (fewer than two inductor names or
+    no value). Inductor names are the tokens after the name that start with L (SPICE inductor cards); the value is
+    the rest of the line, verbatim."""
+    t = line.split()
+    if len(t) < 4 or t[0][:1].upper() != "K":
+        return None
+    ind = []
+    for tok in t[1:]:
+        if tok[:1].upper() == "L" and "=" not in tok and "{" not in tok:
+            ind.append(tok)
+        else:
+            break
+    rest = t[1 + len(ind):]
+    if len(ind) < 2 or not rest:
+        return None
+    m = re.match(r"^\s*" + r"\s+".join(re.escape(x) for x in t[:1 + len(ind)]) + r"\s+(.*?)\s*$", line)
+    value = m.group(1) if m else " ".join(rest)
+    return Coupling(name=t[0], inductors=tuple(ind), value=value)
+
+
+def resolve_coupling(k: Coupling, devices) -> tuple:
+    """The coupling's inductor references spelled like the scope's devices (case-insensitive; unknown names kept)."""
+    by_low = {d.name.lower(): d.name for d in devices}
+    return tuple(by_low.get(x.lower(), x) for x in k.inductors)
+
+
+def coupling_groups(couplings) -> list:
+    """Coupled windings: connected groups of inductors over the couplings, [(sorted inductor names, [Coupling])],
+    in the order of their first coupling. Names compare case-insensitively (first spelling kept)."""
+    parent: dict = {}
+    spell: dict = {}
+
+    def find(a):
+        parent.setdefault(a, a)
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    for k in couplings:
+        low = [x.lower() for x in k.inductors]
+        for x, lx in zip(k.inductors, low):
+            spell.setdefault(lx, x)
+            find(lx)
+        for lx in low[1:]:
+            ra, rb = find(low[0]), find(lx)
+            if ra != rb:
+                parent[ra] = rb
+    groups: dict = {}
+    order: list = []
+    for k in couplings:
+        r = find(k.inductors[0].lower())
+        if r not in groups:
+            groups[r] = []
+            order.append(r)
+        groups[r].append(k)
+    out = []
+    for r in order:
+        members = sorted({spell[lx] for lx in parent if find(lx) == r}, key=str.lower)
+        out.append((members, groups[r]))
+    return out
 
 
 def _canon_case(c: Circuit):
@@ -422,8 +511,10 @@ def expandable(subckts: dict, model: str, _stack=()) -> bool:
 
 
 def flatten_circuit(c: Circuit, sep: str = ".") -> Circuit:
-    """Inline subcircuit instances whose definitions are expandable (recursive); others stay opaque blocks."""
-    out = Circuit(name=c.name, devices=[], ports=list(c.ports))
+    """Inline subcircuit instances whose definitions are expandable (recursive); others stay opaque blocks.
+    Couplings of an inlined definition are renamed like its devices (`X1.K1` couples `X1.LP` `X1.LS`)."""
+    out = Circuit(name=c.name, devices=[], ports=list(c.ports),
+                  couplings=[Coupling(k.name, resolve_coupling(k, c.devices), k.value) for k in c.couplings])
 
     def expand(dev: Device, prefix: str, netmap: dict, depth: int):
         model = dev.model if dev.model in c.subckts else next(
@@ -437,6 +528,10 @@ def flatten_circuit(c: Circuit, sep: str = ".") -> Circuit:
             else:
                 outer = list(dev.pins.values())                            # positional (p0.. or unknown names)
             local = {p: netmap.get(o, o) for p, o in zip(sub.ports, outer)}
+            pre = f"{prefix}{dev.name}{sep}"
+            for k in sub.couplings:
+                out.couplings.append(Coupling(pre + k.name, tuple(pre + x for x in resolve_coupling(k, sub.devices)),
+                                              k.value))
             for sd in sub.devices:
                 new_map = {}
                 for role, n in sd.pins.items():

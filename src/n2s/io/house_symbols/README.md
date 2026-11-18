@@ -37,6 +37,7 @@ flipV -> (x, y + h) rot 2 flip 1. Markers have their single pin at (0, 0) = the 
 | n2s_ipin.sym | port marker (in) | - | ipin | p 0 0 | - |
 | n2s_opin.sym | port marker (out) | - | opin | p 0 0 | - |
 | n2s_iopin.sym | port marker (inout) | - | iopin | p 0 0 | - |
+| n2s_k.sym | mutual inductance (K card) annotation | - | coupler | no pins | `@name @inductors @value` |
 
 Named-pin blocks (engine `blk_*` boxes, whose size depends on pins and label) get a generated
 `n2s_blk_<model>_<n>_<hash>.sym` next to the written .sch, derived from the instance's own pin geometry

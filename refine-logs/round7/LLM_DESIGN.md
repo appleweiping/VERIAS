@@ -188,3 +188,25 @@ what the look → fix loop, the brief and the exemplars must improve. Pin keys a
 (`tools.PLAN_KEYS`, `PLAN_SCHEMA`) but not part of the model-facing `draw_plan` schema (`MODEL_PLAN_SCHEMA`); the
 driver draws B with `draw_plan {"from": "v<draft>"}`. On a pinned version the soft plan ops (relate, group,
 order_groups, stack) are refused with a pointer to `place`, and plan ops address the drawn grid.
+
+## 7. Prompt change: mutual inductance (K cards), 2026-11-18 (branch r7-kblocks; ENGINE_ISSUES 12)
+
+The gate now keeps K cards, and the framework completes every coupling a drawing lacks before staging
+(`xschem.completed_couplings`, recorded in the version's `checks['couplings_added']` and note), so a draft never
+has to write one. What the drafting model is told, identically in the LLM-direct baseline and the draft arms
+(`llm_direct7.symbol_table(circuit)` and `instance_attributes(circuit)`, called the same way by
+`llm_direct7.run` and `drivers.run_draft`; prompt parity holds by construction):
+
+- the symbol table gains `llm_direct7.COUPLING_NOTE` (the annotation symbol `n2s_k.sym`, its attributes and the
+  netlist line it produces; that the framework adds every K card of the drawn cell the file lacks, below the
+  drawing, so the model need not write them; that one it writes must match its card; that K cards inside another
+  `.subckt` are not part of this drawing);
+- the instance attribute list gains one optional line per K card of the drawn cell, with the exact attribute
+  block (`{name=K12 inductors="L1 L2" value=\{k\}}`).
+
+Both additions appear only for decks with K cards (dev 26, val 8, test 19 of the benchmark); every other prompt is
+byte-identical to before, so replay caches and earlier results stay valid for them. The brief (draft arms with
+context, and the studio's `brief` tool) lists the coupled windings as facts and as `transformer` structures
+("transformer: Lp1a, Lp1b, Lp2 share winding Ls (KTF3, KTF4, KTF5; k=1)"), so a model can place coupled windings
+next to each other. No model call was made for this change: the effect on Claude's existing dev drafts was measured
+by re-staging their saved files (ENGINE_ISSUES 12: same verdicts and DF-X, couplings now completed and checked).

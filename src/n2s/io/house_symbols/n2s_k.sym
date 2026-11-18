@@ -1,0 +1,13 @@
+v {xschem version=3.4.4 file_version=1.2
+}
+G {}
+K {type=coupler
+format="@name @inductors @value"
+template="name=K1 inductors=\"L1 L2\" value=1"
+n2s_kind=coupling}
+V {}
+S {}
+E {}
+L 4 0 -10 0 10 {}
+L 4 5 -10 5 10 {}
+T {@name @inductors k=@value} 12 -7 0 0 0.2 0.2 {}
