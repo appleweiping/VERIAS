@@ -810,3 +810,33 @@ are kept with their rates (75%, 39-67%, 26%); the structures that helped in the 
 whether a draft without the level rows loses the order the rows gave (H1.4 stays). The live check (draft_only vs
 draft_only-briefv1 vs draft_only-nobrief on probe30) decides; the mechanism metric is the share of same-level
 devices in one row (0.70 with version 1, 0.56 without a brief, official 0.41).
+
+#### The prior hints, pruned (LLM_SPEC R5 (a); the default)
+
+-noprior changed nothing measurable (-0.003 [-0.031, +0.026], 11 / 5 / 14), so the hints are redesigned, not kept.
+Measured offline with the hold-out prior on dev_confirm90 (hold-out families, which the prior was not fit on; DEV_LOG
+R5 part 4): the version-1 hints (every orientation, label and port-side decision first, then relations by confidence,
+90 lines at most) match the official drawing in 88.0% of 5,451 shown decisions, but by kind: relations 92.2%,
+orientation 65.1%, label nets 69.1%, port sides 51.9%. The relation confidence is calibrated (0.70-0.80: 74.3%,
+0.80-0.85: 82.5%, 0.85-0.90: 87.3%, 0.90-0.95: 91.6%, 0.95-1.00: 97.4%).
+
+Design: `drivers.confident_hints` (the default): the prior's pairwise relations with confidence >= HINT_MIN_CONF =
+0.85 only, most confident first, at most HINT_LINES (90), one line each with confidence and rationale; no orientation,
+label or port-side decision; a "not listed" line only when the cap cuts confident relations; no hints section when
+none is confident. `drivers.draft_hints` (version 1) stays under the knob -hintsv1 with its header
+(prompts.DRAFT_HINTS_V1); -noprior stays (no hints, no prior in selection); -noprior-hintsv1 is refused. The record's
+config carries hints_version. Final header (prompts.DRAFT_HINTS, HINT_PRECISION = "95%": 3,658 of 3,831 shown
+relations on dev_confirm90, x 95.1%, y 95.5%):
+
+```
+# Hints: confident relations of the learned layout prior
+Pairwise relations (a's position relative to b; y down) that a layout prior learned from official dev drawings predicts with confidence 0.85 or more; at that confidence they match the official drawing in 95% of held-out dev cases. Follow them unless the circuit says otherwise.
+- XM1 below XM3 (confidence 0.99): prior p=0.99; PMOS over the NMOS it connects to (dev 91%)
+...
+```
+
+Effect offline: 70% of the hint lines kept on dev_confirm90 (simple 48%, medium 60%, complex 85%; probe30 78.5%),
+precision 88.0% -> 95.5% (probe30 89.3% -> 96.7%), hint text 5,319 -> 3,489 characters per pair (simple 2,002 -> 931,
+medium 6,319 -> 3,637, complex 7,637 -> 5,899); 4 of 90 pairs get no hints section. Whether Claude follows them more
+is a live question: R3 measured that Claude's drafts already break only 9.6% of the confident relations (official
+6.8%), so the headroom is small.

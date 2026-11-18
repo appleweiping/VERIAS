@@ -173,7 +173,21 @@ circuit agrees.
 
 """
 DRAFT_BRIEF = "# Analysis brief\n{brief}\n\n"
+# LLM_SPEC R5 (a): the hints are the prior's confident pairwise relations only (drivers.confident_hints: p >= 0.85,
+# no orientation, label or port-side decisions, which are worse than Claude's own). HINT_PRECISION is their measured
+# agreement with the official drawings of the dev hold-out families, which the hold-out prior was not fit on
+# (dev_confirm90: 3,658 of 3,831 shown relations, 95.5%; x 95.1%, y 95.5%; DEV_LOG R5 part 4, scripts/r7/
+# analyze_r5.py --part4). DRAFT_HINTS_V1 is the header of the version-1 hints (drivers.draft_hints; knob -hintsv1).
+HINT_PRECISION = "95%"
 DRAFT_HINTS = """\
+# Hints: confident relations of the learned layout prior
+Pairwise relations (a's position relative to b; y down) that a layout prior learned from official dev drawings \
+predicts with confidence 0.85 or more; at that confidence they match the official drawing in {precision} of \
+held-out dev cases. Follow them unless the circuit says otherwise.
+{hints}
+
+"""
+DRAFT_HINTS_V1 = """\
 # Hints: the learned layout prior's decisions
 Orientation, label nets, port sides and pairwise relations (a's position relative to b; y down) proposed by a layout \
 prior learned from official dev drawings, each with its confidence and the evidence it rests on. Statistical \
@@ -248,17 +262,20 @@ def write_skill(path=None) -> Path:
 
 
 def draft_request(deck: str, symbols: str, attributes: str, xschem_format: str, *, rules: str = "", brief: str = "",
-                  hints: str = "", exemplars: str = "") -> tuple[str, list[str]]:
+                  hints: str = "", exemplars: str = "", hints_version: int = 2,
+                  hint_precision: str = HINT_PRECISION) -> tuple[str, list[str]]:
     """The draft request: llm_direct7.run's user message (deck, symbol table, instance attributes, file format, house
     rules, "Write the schematic.") plus the context sections that are given; an empty section is left out. The house
-    rules go in verbatim under the baseline's header; brief, hints and exemplars follow the context note. Returns
-    (text, names of the sections in it)."""
+    rules go in verbatim under the baseline's header; brief, hints and exemplars follow the context note. Hints go
+    under DRAFT_HINTS (hints_version 2, with `hint_precision` filled in) or DRAFT_HINTS_V1 (1). Returns (text, names
+    of the sections in it)."""
     ctx, sections = [], []
     if rules and rules.strip():
         ctx.append(DRAFT_RULES.format(rules=rules))                # verbatim, as llm_direct7.run
         sections.append("house_rules")
     extra = []
-    for key, txt, fmt, field in (("brief", brief, DRAFT_BRIEF, "brief"), ("prior_hints", hints, DRAFT_HINTS, "hints"),
+    hints_fmt = DRAFT_HINTS_V1 if hints_version == 1 else DRAFT_HINTS.replace("{precision}", hint_precision)
+    for key, txt, fmt, field in (("brief", brief, DRAFT_BRIEF, "brief"), ("prior_hints", hints, hints_fmt, "hints"),
                                  ("exemplars", exemplars, DRAFT_EXEMPLARS, "exemplars")):
         if txt and txt.strip():
             extra.append(fmt.format(**{field: txt.strip()}))
@@ -275,6 +292,7 @@ __all__ = [
     "DRAFT_CONTEXT_NOTE",
     "DRAFT_EXEMPLARS",
     "DRAFT_HINTS",
+    "DRAFT_HINTS_V1",
     "DRAFT_LABEL_ONLY",
     "DRAFT_NO_SCH",
     "DRAFT_REPAIR",
@@ -282,6 +300,7 @@ __all__ = [
     "DRAFT_SYSTEM",
     "DRAFT_UNREADABLE",
     "ENGINEER_SYSTEM",
+    "HINT_PRECISION",
     "LOOK_ARRANGEMENT",
     "LOOK_REQUEST",
     "PLAN_REQUEST",

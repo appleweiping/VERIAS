@@ -982,3 +982,28 @@ fan-out nets (ag-2460, ag-2334) are gone.
 Live check for the lead (no model call made here): draft_only (version 2, the default) vs draft_only-briefv1 vs
 draft_only-nobrief on probe30; mechanism: same-level devices in one row (version 1 0.70, no brief 0.56, official
 0.41).
+
+## 2026-11-18: R5 part 4, the prior hints pruned, offline
+
+No model calls. The hold-out prior (models/r7/layout_prior_devholdout.pkl, the dev runs' prior) proposes on every
+dev_confirm90 pair (the hold-out families) and on probe30 (a subset); the probe30 proposals equal the saved ones of
+the knob runs on 30 / 30 pairs. Each shown decision is checked against the official drawing: relations as the prior
+reads drawings (n2s.prior.reference_slots / rel_labels, tie 0.35 pitch; mirror-free x gives the same numbers),
+orientation by gate side, label nets by label_nets, port sides on the device extent. scripts/r7/analyze_r5.py
+--part4 -> results/r7/r5_hints.json.
+
+| set | version | decisions shown | precision | relation | x / y | orientation | label | port side | characters per pair |
+|---|---|---|---|---|---|---|---|---|---|
+| dev_confirm90 | v1 (every kind, 90 lines) | 5,468 | 88.0% | 92.2% (4,696) | 87.0% / 93.9% | 65.1% (361) | 69.1% (136) | 51.9% (258) | 5,319 |
+| | v2 (relations p >= 0.85) | 3,831 (70.1%) | **95.5%** | 95.5% | 95.1% / 95.5% | - | - | - | 3,489 |
+| probe30 | v1 | 1,943 | 89.3% | 94.8% (1,638) | 87.1% / 96.7% | 60.4% (154) | 66.7% (66) | 52.4% (84) | 5,758 |
+| | v2 | 1,525 (78.5%) | **96.7%** | 96.7% | 98.0% / 96.5% | - | - | - | 4,168 |
+
+By tier (dev_confirm90, v1 -> v2): kept lines simple 48.3%, medium 60.0%, complex 85.3%; precision 86.0 -> 96.9%,
+86.3 -> 94.7%, 90.0 -> 95.8%; characters 2,002 -> 931, 6,319 -> 3,637, 7,637 -> 5,899; pairs without any hint 1 / 2 /
+1. Relation precision by confidence bin (all relations of the proposals, dev_confirm90): 0.70-0.80 74.3% (3,734),
+0.80-0.85 82.5% (1,620), 0.85-0.90 87.3% (1,574), 0.90-0.95 91.6% (1,874), 0.95-1.00 97.4% (2,846).
+
+Reading: the dropped hints are the imprecise ones (orientation 65%, labels 69%, port sides 52%, relations below 0.85
+at 74-83%); the kept ones are right 19 times in 20, and the header now says so (prompts.HINT_PRECISION "95%"). The
+live check is the same three-way run as for the brief (draft_only vs draft_only-hintsv1 vs draft_only-noprior).

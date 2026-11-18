@@ -312,7 +312,8 @@ def test_knobs_change_the_prompt_and_the_steps(tmp_path, sch):
 
     good, _bad = sch
     full = ScriptedClient([_reply(good)])
-    rf = D.run_fixed(_session(tmp_path, "full"), full, "draft_only", T.Budget(), prior=NoPrior())
+    # -hintsv1: NoPrior proposes no relations, so only the version-1 hints (every decision kind) show a hints section
+    rf = D.run_fixed(_session(tmp_path, "full"), full, "draft_only-hintsv1", T.Budget(), prior=NoPrior())
     bare = ScriptedClient([_reply(good)])
     sb = _session(tmp_path, "bare")
     rb = D.run_fixed(sb, bare, "draft_only-noprior-norules-nobrief-noex", T.Budget(), prior=NoPrior())
@@ -550,7 +551,8 @@ def test_hints_list_every_non_relation_decision_first():
 def test_noprior_removes_the_prior_from_hints_and_selection(tmp_path, sch):
     good, _bad = sch
     s = _session(tmp_path, "with")
-    r = D.run_fixed(s, ScriptedClient([_reply(good)]), "llm_draft", T.Budget(), prior=FakePrior())
+    # -hintsv1: FakePrior's relations have p 0.8, below the default hints' 0.85 (confident_hints)
+    r = D.run_fixed(s, ScriptedClient([_reply(good)]), "llm_draft-hintsv1", T.Budget(), prior=FakePrior())
     assert r["config"]["prior_in_selection"] is True and r["config"]["hints_shown"]["relation"]["shown"] > 0
     assert all(x["parts"]["prior_ll"] is not None for x in r["selection"]["candidates"].values())
     s = _session(tmp_path, "without")

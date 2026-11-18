@@ -57,7 +57,9 @@ same selection, so arms differ only in who decides:
         choose C by the learned policy instead of prefer_c) -nomirror (no B': candidate B as before R2) -nocheck (no
         arrangement checks in the draft repair or the look -> fix request: both as before R3; the selection score
         keeps its arrangement terms) -briefv1 (the version-1 analysis brief, n2s.studio.brief.brief, instead of the
-        default version 2, n2s.studio.brief2: LLM_SPEC R5); the record's 'config' says what each one changed.
+        default version 2, n2s.studio.brief2: LLM_SPEC R5) -hintsv1 (the version-1 prior hints, draft_hints: every
+        decision kind, up to HINT_LINES, under DRAFT_HINTS_V1, instead of the default confident_hints: relations with
+        p >= HINT_MIN_CONF only); the record's 'config' says what each one changed.
         Arrangement checks (LLM_SPEC R3; n2s.studio.arrangecheck.findings, reference-free): a draft that reaches
         more than half of its wireable devices only through labels is sent back with that finding while a repair
         round is left (as LLM-direct, n2s.baselines.llm_direct7.run); each look -> fix request lists the version's
@@ -161,7 +163,7 @@ ARMS = ("rules", "prior", "prior_bon", "llm_plan", "llm_loop", "random_edits", "
     CONTROL_ARMS
 MODEL_ARMS = ("llm_plan", "llm_loop") + DRAFT_ARMS + CONTROL_ARMS
 KNOBS = ("noprior", "norules", "nobrief", "noex", "norealise", "nosel", "norepair", "nocopy", "copylearned",
-         "nomirror", "nocheck", "briefv1")
+         "nomirror", "nocheck", "briefv1", "hintsv1")
 C_ARMS = ("llm_draft", "llm_draft_loop", "draft_random_fix")   # the draft arms that draw candidate C (-nocopy: none)
 # how a draft arm chooses once candidate C exists (LLM_SPEC R1); both are recorded in every run (selection_c) and
 # give the derived arms llm_draft+C (prefer_c) and llm_draft+C_learned (learned)
@@ -181,7 +183,11 @@ B_MIN_COVERAGE = 0.5                 # candidate B needs a draft plan that place
 # LLM_SPEC R2: candidate B is post-passed by the mirror rule (mirror_candidate); B' replaces B when deliverable
 # (-nomirror: B as before). Offline on dev_confirm90 replacing and adding B' select equally (DEV_LOG R2 / R4).
 MIRROR_POLICY = "replace"
-HINT_LINES = 90                      # lines of prior hints in the draft request
+HINT_LINES = 90                      # lines of prior hints in the draft request (at most)
+# LLM_SPEC R5 (a): the default hints are the prior's pairwise relations with p >= HINT_MIN_CONF only (confident_hints;
+# -hintsv1: draft_hints, every kind); their measured agreement with the official drawings of the dev hold-out
+# families is quoted in the hints header (prompts.HINT_PRECISION; DEV_LOG R5 part 4)
+HINT_MIN_CONF = 0.85
 DRAFT_EXEMPLARS = 3                  # k exemplars in the draft request (-noex: 0)
 REPAIR_ROUNDS = 2                    # repair rounds after the draft (-norepair: 0)
 DRAFT_MAX_TOKENS = 32000             # as the direct baseline
@@ -681,6 +687,8 @@ def _parse_arm(arm: str, k: int | None = None) -> tuple:
         raise ValueError("-copylearned chooses how candidate C is selected; -nocopy draws no candidate C")
     if "briefv1" in knobs and "nobrief" in knobs:
         raise ValueError("-briefv1 shows the version-1 brief; -nobrief shows none")
+    if "hintsv1" in knobs and "noprior" in knobs:
+        raise ValueError("-hintsv1 shows the version-1 prior hints; -noprior shows none")
     if "copylearned" in knobs and base == "llm_draft":
         raise ValueError("llm_draft-copylearned: llm_draft delivers the A / B choice whatever the C policy (both C "
                          "policies are its derived arms llm_draft+C and llm_draft+C_learned); -copylearned applies "
@@ -1182,6 +1190,35 @@ def draft_hints(proposal, max_lines: int = HINT_LINES, counts: dict | None = Non
     return "\n".join(L)
 
 
+def confident_hints(proposal, min_conf: float = HINT_MIN_CONF, max_lines: int = HINT_LINES,
+                    counts: dict | None = None) -> str:
+    """The default hints of the draft (LLM_SPEC R5 (a)): the prior's pairwise relations with confidence >= min_conf,
+    most confident first, at most max_lines, one line each with its confidence and evidence; no orientation, label or
+    port-side decisions (the prior's are worse than Claude's own). `counts` receives {kind: {"shown", "total"}} for
+    every kind of the proposal (only relations are ever shown). Empty when nothing is confident enough."""
+    if not isinstance(proposal, dict):
+        return ""
+    D = [d for d in proposal.get("decisions") or [] if isinstance(d, dict)]
+    conf = lambda d: float(d.get("confidence") or 0.0)
+    rels = sorted((d for d in D if d.get("kind") == "relation" and conf(d) >= min_conf and
+                   len(d.get("args") or []) == 3), key=lambda d: -conf(d))
+    shown = rels[:max_lines]
+    L = []
+    for d in shown:
+        a = [str(x) for x in d["args"]]
+        why = str(d.get("rationale") or "").strip()
+        L.append(f"- {a[0]} {a[1]} {a[2]} (confidence {conf(d):.2f})" + (f": {why}" if why else ""))
+    if len(rels) > len(shown):
+        L.append(f"- ... not listed: {len(rels) - len(shown)} more relations at confidence {min_conf:.2f} or more")
+    if counts is not None:
+        tot: dict = {}
+        for d in D:
+            tot[str(d.get("kind"))] = tot.get(str(d.get("kind")), 0) + 1
+        counts.update({kd: {"shown": len(shown) if kd == "relation" else 0, "total": n} for kd, n in
+                       sorted(tot.items())})
+    return "\n".join(L)
+
+
 def _exemplar_info(session, data) -> list:
     """id, similarity and family of each exemplar shown, and whether it shares the query's family (never, by
     n2s.topo_sim.exemplars' exclusion; recorded so every run can be audited)."""
@@ -1433,14 +1470,16 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
             rec["notes"].append(f"brief not available: {b.text[:200]}")
         else:
             brief_text = b.text
+    hints_v = 1 if "hintsv1" in knobs else 2
     if cfg["prior_hints"]:
         o = wb.call("propose")
         if o.is_error:
             rec["fallbacks"].append({"step": "propose", "error": o.text[:400], "used": "no prior hints"})
         else:
             counts: dict = {}
-            hints = draft_hints(wb.proposal, counts=counts)
+            hints = (draft_hints if hints_v == 1 else confident_hints)(wb.proposal, counts=counts)
             cfg["hints_shown"] = counts
+        cfg["hints_version"] = hints_v
     if k_ex:
         e = wb.call("exemplars", {"k": k_ex})
         if e.is_error:
@@ -1451,7 +1490,8 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
             if any(x["same_family"] for x in ex_info):
                 rec["notes"].append("EXEMPLAR FAMILY EXCLUSION VIOLATED: an exemplar shares the query's family")
     user, sections = draft_request(s.deck_text, symbol_table(), instance_attributes(s.circuit), XSCHEM_FORMAT,
-                                   rules=rules, brief=brief_text, hints=hints, exemplars=ex_text)
+                                   rules=rules, brief=brief_text, hints=hints, exemplars=ex_text,
+                                   hints_version=hints_v)
     cfg.update({"prompt_sections": sections, "prompt_chars": len(user), "system_chars": len(DRAFT_SYSTEM)})
     (Path(s.out) / "draft_request.txt").write_text(f"{DRAFT_SYSTEM}\n\n===== user =====\n\n{user}", encoding="utf-8")
     d = rec["draft"] = {"rounds": [], "versions": [], "exemplars": ex_info}
@@ -1824,6 +1864,7 @@ __all__ = [
     "claude_code_command",
     "compactness_term",
     "derived_arms",
+    "confident_hints",
     "draft_hints",
     "exemplar_candidate",
     "infra_error",

@@ -404,6 +404,136 @@ def brief_v2_report(main_runs: Path, man: dict, pairs: list, implicated_pairs: d
     return {"per_pair": rows, "by_tier": by_tier, "per_kind": per_kind, "implicated": imp}
 
 
+# ============================================================================ part 4: the prior hints
+PRIOR = ROOT / "models/r7/layout_prior_devholdout.pkl"
+MAIN_RUNS = Path("/home/user/Netlist2Schematic/runs/r7/dev")      # the saved proposals of the knob runs (read only)
+REL_CLASS = {"left_of": ("x", 0), "same_col": ("x", 1), "right_of": ("x", 2),
+             "above": ("y", 0), "same_row": ("y", 1), "below": ("y", 2)}
+
+
+def hint_checks(prop: dict, ref, circuit) -> list:
+    """Every decision of a proposal checked against the official drawing: relations as the prior reads drawings
+    (n2s.prior.reference_slots / rel_labels; literal, and mirror-free for x as arrangecheck.prior_conflicts),
+    orientation (gate side), label nets (drawn by labels), port sides (the port's side on the device extent)."""
+    from n2s.drawing import label_nets, orientation_descriptor
+    from n2s.prior import reference_slots, rel_labels
+    from n2s.studio.briefclaims import Geo
+    names = [d.name for d in circuit.devices]
+    pos = reference_slots(ref, names)
+    D = [d for d in prop.get("decisions") or [] if isinstance(d, dict)]
+    rels = []
+    for d in D:
+        a = d.get("args") or []
+        if d.get("kind") == "relation" and len(a) == 3 and a[0] in pos and a[2] in pos and a[1] in REL_CLASS:
+            rels.append((d, rel_labels(pos[a[0]], pos[a[2]])))
+    agree = sum(1 for d, (xc, _yc) in rels if REL_CLASS[d["args"][1]][0] == "x" and REL_CLASS[d["args"][1]][1] == xc)
+    flip = {0: 2, 1: 1, 2: 0}
+    mir = sum(1 for d, (xc, _yc) in rels if REL_CLASS[d["args"][1]][0] == "x" and
+              REL_CLASS[d["args"][1]][1] == flip[xc])
+    mirrored = mir > agree
+    out = []
+    lab = label_nets(ref)
+    g = Geo(ref)
+    for d, (xc, yc) in rels:
+        axis, want = REL_CLASS[d["args"][1]]
+        got = xc if axis == "x" else yc
+        ok = want == got
+        ok_mf = ok if axis == "y" else (want == (flip[xc] if mirrored else xc))
+        out.append({"kind": "relation", "axis": axis, "p": float(d.get("confidence") or 0), "ok": ok, "ok_mf": ok_mf,
+                    "id": d.get("id")})
+    for d in D:
+        a = [str(x) for x in d.get("args") or []]
+        k = d.get("kind")
+        if k == "orient" and len(a) >= 2 and a[0] in ref.devices:
+            gs = orientation_descriptor(ref.devices[a[0]]).get("gate")
+            if gs in ("L", "R"):
+                out.append({"kind": "orient", "p": float(d.get("confidence") or 0), "ok": gs == a[1],
+                            "ok_mf": gs == ({"L": "R", "R": "L"}[a[1]] if mirrored else a[1]), "id": d.get("id")})
+        elif k == "label" and a:
+            out.append({"kind": "label", "p": float(d.get("confidence") or 0), "ok": a[0] in lab, "ok_mf": a[0] in lab,
+                        "id": d.get("id")})
+        elif k == "port_side" and len(a) == 2 and g.side.get(a[0]):
+            sides = g.side[a[0]]
+            mf = {"L": "R", "R": "L"}.get(a[1], a[1]) if mirrored else a[1]
+            out.append({"kind": "port_side", "p": float(d.get("confidence") or 0), "ok": a[1] in sides,
+                        "ok_mf": mf in sides, "id": d.get("id")})
+    return out
+
+
+def _shown_ids(prop: dict, version: int) -> set:
+    """Decision ids the draft request shows (version 1: drivers.draft_hints; 2: drivers.confident_hints)."""
+    from n2s.studio.drivers import HINT_LINES, HINT_MIN_CONF
+    D = [d for d in prop.get("decisions") or [] if isinstance(d, dict)]
+    conf = lambda d: float(d.get("confidence") or 0.0)
+    if version == 2:
+        rels = sorted((d for d in D if d.get("kind") == "relation" and conf(d) >= HINT_MIN_CONF and
+                       len(d.get("args") or []) == 3), key=lambda d: -conf(d))
+        return {d.get("id") for d in rels[:HINT_LINES]}
+    order = {"orient": 0, "label": 1, "port_side": 2}
+    rest = sorted((d for d in D if d.get("kind") != "relation"), key=lambda d: (order.get(d.get("kind"), 9), -conf(d)))
+    rels = sorted((d for d in D if d.get("kind") == "relation"), key=lambda d: -conf(d))
+    return {d.get("id") for d in (rest + rels)[:HINT_LINES]}
+
+
+def hints_report(man: dict, pairs: list, label: str) -> dict:
+    """The hold-out prior's proposal on each pair (no model call), the hints of both versions, and how often each
+    shown hint matches the official drawing (the pairs are in the hold-out families: the prior never saw them)."""
+    from n2s.studio.brief import propose
+    from n2s.studio.tools import load_prior
+    prior = load_prior(PRIOR)
+    rows = []
+    for p in pairs:
+        s = session_of(p)
+        prop = propose(s, prior)
+        chk = {c["id"]: c for c in hint_checks(prop, official(p), s.circuit)}
+        v1, v2 = _shown_ids(prop, 1), _shown_ids(prop, 2)
+        from n2s.studio.drivers import confident_hints, draft_hints
+        saved = MAIN_RUNS / "draft_only" / p / "proposal.json"
+        same = None
+        if saved.exists():
+            sd = json.loads(saved.read_text()).get("decisions")
+            same = [(d["kind"], d["args"], d["confidence"]) for d in sd] == \
+                [(d["kind"], [str(x) if not isinstance(x, (str, bool)) else x for x in d["args"]], d["confidence"])
+                 for d in json.loads(json.dumps(prop["decisions"], default=str))]
+        rows.append({"pair": p, "tier": man[p]["complexity"], "n_decisions": len(prop.get("decisions") or []),
+                     "chars_v1": len(draft_hints(prop)), "chars_v2": len(confident_hints(prop)),
+                     "same_as_saved": same,
+                     "v1": [chk[i] for i in v1 if i in chk], "v2": [chk[i] for i in v2 if i in chk],
+                     "n_v1": len(v1), "n_v2": len(v2),
+                     "all_rel": [c for c in chk.values() if c["kind"] == "relation"]})
+
+    def prec(items, key="ok"):
+        return {"n": len(items), "rate": (sum(c[key] for c in items) / len(items)) if items else None}
+
+    def summary(R):
+        out = {"pairs": len(R), "lines_v1": sum(r["n_v1"] for r in R), "lines_v2": sum(r["n_v2"] for r in R),
+               "chars_v1": S.fmean(r["chars_v1"] for r in R), "chars_v2": S.fmean(r["chars_v2"] for r in R),
+               "no_hints_v2": sum(r["n_v2"] == 0 for r in R),
+               "same_as_saved": [sum(r["same_as_saved"] is True for r in R),
+                                 sum(r["same_as_saved"] is not None for r in R)]}
+        out["kept_share"] = out["lines_v2"] / out["lines_v1"] if out["lines_v1"] else None
+        for ver in ("v1", "v2"):
+            items = [c for r in R for c in r[ver]]
+            out[ver] = {"all": prec(items), "all_mirror_free": prec(items, "ok_mf")}
+            for k in ("relation", "orient", "label", "port_side"):
+                it = [c for c in items if c["kind"] == k]
+                out[ver][k] = prec(it)
+                out[ver][k + "_mirror_free"] = prec(it, "ok_mf")
+            for ax in ("x", "y"):
+                it = [c for c in items if c["kind"] == "relation" and c["axis"] == ax]
+                out[ver][f"relation_{ax}"] = prec(it)
+                out[ver][f"relation_{ax}_mirror_free"] = prec(it, "ok_mf")
+        bins = {}
+        for lo, hi in ((0.0, 0.7), (0.7, 0.8), (0.8, 0.85), (0.85, 0.9), (0.9, 0.95), (0.95, 1.01)):
+            it = [c for r in R for c in r["all_rel"] if lo <= c["p"] < hi]
+            bins[f"{lo:.2f}-{min(hi, 1.0):.2f}"] = {**prec(it), "mirror_free": prec(it, "ok_mf")["rate"]}
+        out["relation_bins"] = bins
+        return out
+    res = {"set": label, "all": summary(rows), "by_tier": {t: summary([r for r in rows if r["tier"] == t])
+                                                         for t in TIERS if any(r["tier"] == t for r in rows)}}
+    return res
+
+
 def devwide_rates(conv: dict) -> dict:
     return {k: {kk: v[kk] for kk in ("k", "n", "rate")} for k, v in sorted((conv.get("rates") or {}).items())
             if k.startswith("brief_")}
@@ -427,12 +557,32 @@ def main(argv=None) -> int:
     ap.add_argument("--root", default=str(ROOT / "runs/r5_dfx2"), help="re-scored records (rescore_dfx --out)")
     ap.add_argument("--out", default=str(ROOT / "results/r7/r5_brief.json"))
     ap.add_argument("--knobs-only", action="store_true", help="part 1 only (the knob table), to --out")
+    ap.add_argument("--part4", action="store_true", help="the prior hints only (hold-out prior on dev_confirm90 and "
+                                                       "probe30): kept share and precision of both versions, to --out")
     ap.add_argument("--part3", action="store_true", help="also the redesigned brief (n2s.studio.brief2): lengths and "
                                                        "statements before / after, implicated statements")
     a = ap.parse_args(argv)
     man, pairs = manifest(), probe()
     root, main_runs = Path(a.root), Path(a.main) / "runs/r7/dev"
     res: dict = {"knobs": knobs(root, man, pairs)}
+    if a.part4:
+        sub = json.loads((ROOT / "data/r7_bench/DEV_SUBSETS.json").read_text())
+        res = {"hints_dev90": hints_report(man, sub["dev_confirm90"], "dev_confirm90"),
+               "hints_probe30": hints_report(man, pairs, "dev_probe30")}
+        Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.out).write_text(json.dumps(res, indent=1, default=str))
+        for key, e in res.items():
+            x = e["all"]
+            print(key, f"lines v1 {x['lines_v1']} -> v2 {x['lines_v2']} (kept {x['kept_share']:.3f})",
+                  {v: {k: (y["n"], None if y["rate"] is None else round(y["rate"], 3)) for k, y in x[v].items()}
+                   for v in ("v1", "v2")})
+            print("  chars", {t: (round(y["chars_v1"]), round(y["chars_v2"]), y["no_hints_v2"], y["same_as_saved"])
+                              for t, y in e["by_tier"].items()}, "kept by tier",
+                  {t: round(y["kept_share"], 3) for t, y in e["by_tier"].items()})
+            print("  bins", {k: (b["n"], None if b["rate"] is None else round(b["rate"], 3),
+                                 None if b["mirror_free"] is None else round(b["mirror_free"], 3))
+                             for k, b in x["relation_bins"].items()})
+        return 0
     if a.knobs_only:
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)
         Path(a.out).write_text(json.dumps(res, indent=1, default=str))

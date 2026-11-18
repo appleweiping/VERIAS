@@ -76,3 +76,54 @@ def test_brief_version_knobs(tmp_path, good_sch):
     assert D.canonical_arm("draft_only-briefv1") == "draft_only-briefv1"
     with pytest.raises(ValueError, match="briefv1"):
         D._parse_arm("draft_only-nobrief-briefv1")
+
+
+# ============================================================================ hints (LLM_SPEC R5 (a))
+class SurePrior:
+    """Predicts the draft arrangement for every device pair, the first pairs with p 0.9, the rest with p 0.8."""
+
+    def predict_pairs(self, c, st=None):
+        names = sorted(d.name for d in c.devices if d.name in DRAFT_PLAN["rows"])
+        out = []
+        for i, a in enumerate(names):
+            for b in names[i + 1:]:
+                p = 0.9 if i == 0 else 0.8
+                cls = []
+                for key in ("cols", "rows"):
+                    va, vb = DRAFT_PLAN[key][a], DRAFT_PLAN[key][b]
+                    k = 0 if va < vb else (1 if va == vb else 2)
+                    cls.append([p if j == k else (1 - p) / 2 for j in range(3)])
+                out.append((a, b, cls[0], cls[1]))
+        return out
+
+
+def test_confident_hints_keep_only_confident_relations():
+    dec = [{"id": f"P{i}", "kind": "relation", "args": [f"A{i}", "left_of", f"B{i}"], "confidence": 0.95 - i / 100,
+            "rationale": "prior"} for i in range(20)]
+    dec += [{"id": "O1", "kind": "orient", "args": ["M1", "L"], "confidence": 0.99},
+            {"id": "L1", "kind": "label", "args": ["vb"], "confidence": 0.9},
+            {"id": "S1", "kind": "port_side", "args": ["vout", "R"], "confidence": 0.9}]
+    counts: dict = {}
+    txt = D.confident_hints({"decisions": dec}, counts=counts).splitlines()
+    assert len(txt) == 11 and txt[0].startswith("- A0 left_of B0 (confidence 0.95)")       # 0.95 .. 0.85
+    assert not any("gate on" in x or "labels" in x or "port " in x for x in txt)
+    assert counts["relation"] == {"shown": 11, "total": 20} and counts["orient"] == {"shown": 0, "total": 1}
+    assert D.confident_hints({"decisions": dec[15:]}) == ""                                 # nothing >= 0.85
+    capped = D.confident_hints({"decisions": dec}, max_lines=4).splitlines()
+    assert len(capped) == 5 and capped[-1].startswith("- ... not listed: 7 more relations")
+
+
+def test_hint_versions_in_the_request(tmp_path, good_sch):
+    from n2s.studio import prompts as P
+    r2, u2 = _run(tmp_path, "draft_only", good_sch, prior=SurePrior())
+    r1, u1 = _run(tmp_path, "draft_only-hintsv1", good_sch, prior=SurePrior())
+    r0, u0 = _run(tmp_path, "draft_only-noprior", good_sch, prior=SurePrior())
+    assert "# Hints: confident relations of the learned layout prior" in u2 and P.HINT_PRECISION in u2
+    assert "# Hints: the learned layout prior's decisions" in u1 and "# Hints:" not in u0
+    hint_lines = lambda u: [x for x in u.split("# Hints:", 1)[1].split("\n\n", 1)[0].splitlines() if x.startswith("- ")]
+    h2, h1 = hint_lines(u2), hint_lines(u1)
+    assert h2 and all("(confidence 0.9" in x for x in h2) and len(h1) > len(h2)
+    assert r2["config"]["hints_version"] == 2 and r1["config"]["hints_version"] == 1
+    assert "hints_version" not in r0["config"] and not r0["config"]["prior_hints"]
+    with pytest.raises(ValueError, match="hintsv1"):
+        D._parse_arm("draft_only-noprior-hintsv1")
