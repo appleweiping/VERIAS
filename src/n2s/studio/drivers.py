@@ -16,6 +16,8 @@ same selection, so arms differ only in who decides:
       llm_plan      prior + one model call returning plan edits (as plan operations)
       llm_loop      llm_plan + up to 2 look -> fix rounds (picture + findings -> operations)
       random_edits  control: prior + the same number of random plan edits as llm_plan (n_edits)
+      exemplar_copy candidate C alone (below) when its gate passes and it is deliverable, else the rules engine
+                    (empty plan): the LLM-free share of the draft arms' C                          no model
       draft arms    (LLM_DESIGN.md section 6: draft -> realise -> look -> fix)
         draft_only       the model writes the whole .sch (the direct baseline's mechanics, n2s.baselines.llm_direct7,
                          plus the engineer's context: house rules, brief, the prior's decisions as hints, k exemplars),
@@ -24,9 +26,20 @@ same selection, so arms differ only in who decides:
         draft_plan_only  candidate B: the draft's layout intent (draft.plan_from_drawing of the best readable draft
                          version, sanitised) realised exactly by the engine (draw_plan, actor llm)
         llm_draft        A or B, whichever deliverable one the selection score prefers
-        llm_draft_loop   llm_draft + up to 2 look -> fix rounds as llm_loop, then selection over every deliverable
-                         version; its record carries the four arms' versions and costs at their checkpoints
-                         ('derived'), identical to what the standalone arms give for the same draft reply
+        candidate C      (llm_draft, llm_draft_loop, draft_random_fix; LLM_SPEC R1; exemplar_candidate): when the
+                         top dev exemplar (n2s.topo_sim.exemplars: the query's family and near duplicates excluded)
+                         has sim >= 0.6 and the device match covers >= 0.5 of the circuit, the exemplar's official
+                         drawing read as a pinned plan, re-keyed to this circuit (n2s.transfer), unmatched devices
+                         filled in by pinned placement, drawn after A and B, without a model call. Both C policies
+                         (C_POLICIES) are recorded in 'selection_c': prefer_c (C when it exists and is deliverable,
+                         else the A / B choice; the arm's own policy) and learned (the selection score over A, B, C).
+                         llm_draft still delivers the A / B choice; its derived arms llm_draft+C (prefer_c) and
+                         llm_draft+C_learned (learned) deliver C's policies from the same run
+        llm_draft_loop   llm_draft + C (the arm's C policy) + up to 2 look -> fix rounds as llm_loop on that choice,
+                         then selection over every deliverable version (prefer_c with C deliverable: over C's
+                         lineage); its record carries the arms' versions and costs at their checkpoints ('derived':
+                         draft_only, draft_plan_only, llm_draft, llm_draft+C, llm_draft+C_learned), identical to what
+                         the standalone arms give for the same draft reply
         draft_random_fix control of llm_draft_loop's look -> fix: the same draft and A / B choice (the replay cache
                          gives the same draft reply), then n_edits RANDOM plan operations (random_edit_ops; the
                          harness matches n_edits to llm_draft_loop's look -> fix operations of the pair) applied to
@@ -35,8 +48,10 @@ same selection, so arms differ only in who decides:
         no prior term in any selection) -norules -nobrief -noex (no exemplars; default k=3) -norealise (no
         candidate B, no plan attached to the draft, look -> fix with editor operations only, so the engine never
         re-realises the draft) -nosel (B if deliverable else A; the loop delivers its last deliverable version)
-        -norepair (no repair round); the record's 'config' says what each one changed. A draft plan that places
-        fewer than B_MIN_COVERAGE of the circuit's devices gives no candidate B (draft.coverage says why).
+        -norepair (no repair round) -nocopy (no candidate C: the arms as before R1) -copylearned (the loop arms
+        choose C by the learned policy instead of prefer_c); the record's 'config' says what each one changed.
+        -norealise keeps C (C is the engine drawing an exemplar, not a re-realisation of the draft). A draft plan
+        that places fewer than B_MIN_COVERAGE of the circuit's devices gives no candidate B (draft.coverage says why).
       (oracle is evaluation-only and run by the harness, never here)
   run_agent_api(session, client, budget)        a model with native tool calling drives the tools itself
   run_agent_claude_code(deck, out, budget, profile)
@@ -118,9 +133,20 @@ from .tools import (
 
 DRAFT_ARMS = ("draft_only", "draft_plan_only", "llm_draft", "llm_draft_loop")
 CONTROL_ARMS = ("draft_random_fix",)           # matched control of llm_draft_loop's look -> fix (random operations)
-ARMS = ("rules", "prior", "prior_bon", "llm_plan", "llm_loop", "random_edits") + DRAFT_ARMS + CONTROL_ARMS
+ARMS = ("rules", "prior", "prior_bon", "llm_plan", "llm_loop", "random_edits", "exemplar_copy") + DRAFT_ARMS + \
+    CONTROL_ARMS
 MODEL_ARMS = ("llm_plan", "llm_loop") + DRAFT_ARMS + CONTROL_ARMS
-KNOBS = ("noprior", "norules", "nobrief", "noex", "norealise", "nosel", "norepair")
+KNOBS = ("noprior", "norules", "nobrief", "noex", "norealise", "nosel", "norepair", "nocopy", "copylearned")
+C_ARMS = ("llm_draft", "llm_draft_loop", "draft_random_fix")   # the draft arms that draw candidate C (-nocopy: none)
+# how a draft arm chooses once candidate C exists (LLM_SPEC R1); both are recorded in every run (selection_c) and
+# give the derived arms llm_draft+C (prefer_c) and llm_draft+C_learned (learned)
+C_POLICIES = {"prefer_c": "candidate C when it exists and is deliverable, else the A / B choice (learned, or fixed "
+                          "under -nosel); after look -> fix, the best-scored version of C's lineage when C is "
+                          "deliverable",
+              "learned": "the learned selection score over every deliverable candidate (A, B, C; after look -> fix, "
+                         "every deliverable version)"}
+C_POLICY = "prefer_c"                # the arm's own policy (-copylearned: learned)
+C_DERIVED = {"prefer_c": "llm_draft+C", "learned": "llm_draft+C_learned"}   # derived arm per policy
 MAX_MODEL_CALLS = 5                  # per pair: draft 1 + at most 2 repairs + at most 2 look -> fix rounds (protocol)
 INFRA_RETRIES = 3                    # retries of a call that failed for infrastructure reasons (not the model's)
 INFRA_BACKOFF_S = (30.0, 120.0, 300.0)
@@ -379,6 +405,63 @@ def select_version(session, prior=None, conventions=None, weights=None, record: 
     return session.versions[best["version"]] if best else None
 
 
+def lineage(session, root: int) -> set:
+    """Version `root` and every version made from it (its look -> fix descendants, by the parent chain)."""
+    out = {root}
+    for v in session.versions:                     # a version is always made after its parent
+        if v.parent is not None and v.parent in out:
+            out.add(v.idx)
+    return out
+
+
+def policy_pick(scores: dict, policy: str, learned: bool = True) -> dict:
+    """{winner, version} among the candidates {'A' | 'B' | 'C': score_version record} under a C policy
+    (C_POLICIES). learned=False (-nosel): the A / B choice is fixed, B if deliverable else A, and 'learned' becomes
+    the same fixed order C, B, A."""
+    if policy not in C_POLICIES:
+        raise ValueError(f"unknown C policy {policy!r}; policies: {', '.join(C_POLICIES)}")
+    ok = {k: x for k, x in scores.items() if x and x["deliverable"] and x["score"] is not None}
+
+    def best(keys):
+        pool = [k for k in keys if k in ok]
+        if not pool:
+            return None
+        if learned:
+            return max(pool, key=lambda k: (ok[k]["score"], -ok[k]["version"]))
+        return next(k for k in ("C", "B", "A") if k in pool)
+
+    win = ("C" if "C" in ok else best(("A", "B"))) if policy == "prefer_c" else best(("A", "B", "C"))
+    return {"winner": win, "version": ok[win]["version"] if win else None}
+
+
+def select_policy(session, policy: str, C=None, prior=None, record: bool = True):
+    """The final version of a loop arm under a C policy: 'prefer_c' with a deliverable candidate C, the best-scored
+    deliverable version of C's lineage; otherwise (or 'learned') select_version over every version."""
+    if policy not in C_POLICIES:
+        raise ValueError(f"unknown C policy {policy!r}; policies: {', '.join(C_POLICIES)}")
+    if policy == "learned" or C is None or not session.versions[C].deliverable:
+        return select_version(session, prior=prior, record=record)
+    pool = lineage(session, C)
+    scores = score_versions(session, prior)
+    ok = [r for r in scores if r["deliverable"] and r["score"] is not None and r["version"] in pool]
+    best = max(ok, key=lambda r: (r["score"], -r["version"]))
+    if record:
+        record_selection(session, scores, best["version"], f"selection_{policy}")
+    return session.versions[best["version"]]
+
+
+def derived_arms(name: str, knobs=()) -> tuple:
+    """The arms a run of draft arm `name` also gives, derived from its checkpoints (run_studio writes their records):
+    llm_draft_loop gives draft_only, draft_plan_only (not under -norealise) and llm_draft; every arm that draws
+    candidate C (C_ARMS, not -nocopy) gives llm_draft+C and llm_draft+C_learned."""
+    out = []
+    if name == "llm_draft_loop":
+        out += ["draft_only"] + ([] if "norealise" in knobs else ["draft_plan_only"]) + ["llm_draft"]
+    if name in C_ARMS and name in ("llm_draft", "llm_draft_loop") and "nocopy" not in knobs:
+        out += list(C_DERIVED.values())
+    return tuple(out)
+
+
 # ===================================================================================================== model calls
 def _usage_add(tot: dict, r) -> None:
     for k, v in (r.usage or {}).items():
@@ -517,6 +600,15 @@ def _parse_arm(arm: str, k: int | None = None) -> tuple:
     if base == "draft_random_fix" and "norealise" in knobs:
         raise ValueError("draft_random_fix-norealise: the random control draws plan operations, which -norealise "
                          "excludes")
+    if {"nocopy", "copylearned"} & set(knobs) and base not in C_ARMS:
+        raise ValueError(f"-nocopy / -copylearned apply to the arms that draw candidate C ({', '.join(C_ARMS)}), "
+                         f"not to '{base}'")
+    if "nocopy" in knobs and "copylearned" in knobs:
+        raise ValueError("-copylearned chooses how candidate C is selected; -nocopy draws no candidate C")
+    if "copylearned" in knobs and base == "llm_draft":
+        raise ValueError("llm_draft-copylearned: llm_draft delivers the A / B choice whatever the C policy (both C "
+                         "policies are its derived arms llm_draft+C and llm_draft+C_learned); -copylearned applies "
+                         "to the loop arms")
     return base, k, knobs
 
 
@@ -760,6 +852,8 @@ def run_fixed(session, client, arm: str, budget: Budget | None = None, *, prior=
     if name in DRAFT_ARMS + CONTROL_ARMS:
         return run_draft(wb, client, rec, name, knobs, t0, rounds=rounds, exemplars=exemplars, repair=repair,
                          n_edits=n_edits, seed=seed, say=say)
+    if name == "exemplar_copy":
+        return run_exemplar_copy(wb, rec, t0, seed)
     if name == "rules":
         wb.call("draw_plan", {"plan": {}, "tag": "rules", "seed": seed})
         return _finish(wb, rec, t0)
@@ -1004,6 +1098,80 @@ def _adherence_summary(adh) -> dict | None:
     return out
 
 
+def exemplar_candidate(wb: Workbench, rec: dict, tag: str = "exemplarC", *, min_sim: float | None = None,
+                       min_coverage: float | None = None, tiebreak: bool = True):
+    """Candidate C (LLM_SPEC R1; n2s.transfer): the top dev exemplar's official arrangement re-keyed to this circuit,
+    drawn by the engine (pinned) when the gate passes (sim >= C_MIN_SIM and match coverage >= C_MIN_COVERAGE). No
+    model call: a driver-level step like import_sch (actor 'exemplar', provenance tool draw_plan with 'from' naming
+    the exemplar; it spends no drawing action of the budget). Records rec['exemplar_c'] (exemplar id, sim, coverage,
+    gate, why not, the device map, the plan's dropped items, the version and its pin report). Returns the version
+    index, or None (gate failed, no plan, or the engine failed: recorded). min_sim / min_coverage / tiebreak=False
+    (the matcher without its coherence step) are for offline measurement only (scripts/r7/exemplar_c_offline.py)."""
+    from ..transfer import C_MIN_COVERAGE, C_MIN_SIM, exemplar_transfer
+    from .draft import sanitize_plan
+
+    s = wb.s
+    t0 = time.time()
+    gate = {"min_sim": C_MIN_SIM if min_sim is None else float(min_sim),
+            "min_coverage": C_MIN_COVERAGE if min_coverage is None else float(min_coverage)}
+    ent = rec["exemplar_c"] = {"gate": gate, "gated": False, "version": None, "deliverable": False}
+    try:
+        t = exemplar_transfer(s, min_sim=gate["min_sim"], min_coverage=gate["min_coverage"], tiebreak=tiebreak)
+    except Exception as e:  # noqa: BLE001 - no transfer: no candidate C, recorded
+        ent["error"] = f"{type(e).__name__}: {str(e)[:300]}"
+        rec["notes"].append(f"candidate C not made: {ent['error']}")
+        return None
+    ex, m = t.get("exemplar") or {}, t.get("match") or {}
+    ent.update({"gated": t["gated"], "why": t["why"], "exemplar_id": ex.get("id"), "sim": ex.get("sim"),
+                "coverage": m.get("coverage"), "exemplar": ex, "match": m, "dmap": t.get("dmap")})
+    if not t["gated"]:
+        ent["t_s"] = round(time.time() - t0, 2)
+        return None
+    plan, dropped = sanitize_plan(s, t["plan"])
+    ent["plan_dropped"] = dropped
+    actor, wb.actor = wb.actor, "exemplar"
+    try:
+        v = wb.draw_plan(plan, tag, src=f"exemplar {ex.get('id')} (sim {ex.get('sim')}, coverage {m.get('coverage')})")
+    except Exception as e:  # noqa: BLE001 - the engine could not draw it: no candidate C, recorded
+        ent["error"] = f"{type(e).__name__}: {str(e)[:300]}"
+        rec["notes"].append(f"candidate C not drawn: {ent['error']}")
+        return None
+    finally:
+        wb.actor = actor
+    ent.update({"version": v.idx, "deliverable": v.deliverable, "rung": v.rung,
+                "pin": {k: x for k, x in (v.metrics.get("pin") or {}).items() if k != "slots"},
+                "t_s": round(time.time() - t0, 2)})
+    return v.idx
+
+
+def run_exemplar_copy(wb: Workbench, rec: dict, t0: float, seed: int = 0) -> dict:
+    """The LLM-free arm exemplar_copy: candidate C when the gate passes and it is deliverable, else the rules engine
+    (an empty plan, as run_fixed's rules arm). Separates C's gain from Claude's in the draft arms (LLM_SPEC R1)."""
+    from ..transfer import C_MIN_COVERAGE, C_MIN_SIM
+
+    s = wb.s
+    rec["config"].update({"c_gate": {"min_sim": C_MIN_SIM, "min_coverage": C_MIN_COVERAGE},
+                          "fallback": "rules (empty plan)"})
+    C = exemplar_candidate(wb, rec)
+    final, how = None, None
+    if C is not None and s.versions[C].deliverable:
+        final, how = C, "C"
+    else:
+        wb.actor = "rules"
+        o = wb.call("draw_plan", {"plan": {}, "tag": "rules", "seed": seed})
+        if o.version is not None and s.versions[o.version].deliverable:
+            final, how = o.version, "rules"
+        elif o.is_error:
+            rec["notes"].append(f"rules fallback not drawn: {o.text[:300]}")
+    rec["delivered_from"] = how
+    if final is not None:
+        wb.actor = "selection"
+        o = wb.call("finalize", {"version": final})
+        if o.is_error:
+            rec["error"] = o.text
+    return _finish(wb, rec, t0, select=False)
+
+
 def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float | None = None, *,
               rounds: int = LOOK_ROUNDS, exemplars: int | None = None, repair: int | None = None,
               n_edits: int | None = None, seed: int = 0, say=None) -> dict:
@@ -1033,6 +1201,12 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
                 "look_rounds": rounds if name == "llm_draft_loop" else 0,
                 "prior_in_selection": wb.loaded_prior() is not None and learned,
                 "b_min_coverage": B_MIN_COVERAGE})
+    copy_c = name in C_ARMS and "nocopy" not in knobs
+    policy = "learned" if "copylearned" in knobs else C_POLICY
+    cfg.update({"exemplar_copy": copy_c, "c_policy": policy if copy_c else None})
+    if copy_c:
+        from ..transfer import C_MIN_COVERAGE, C_MIN_SIM
+        cfg["c_gate"] = {"min_sim": C_MIN_SIM, "min_coverage": C_MIN_COVERAGE}
 
     # ---------------------------------------------------------------- the engineer's context
     wb.actor = "framework"
@@ -1193,9 +1367,29 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
         cps["draft_plan_only"] = checkpoint(B if b_ok else None)
     cps["llm_draft"] = checkpoint(chosen)
 
+    # ---------------------------------------------------------------- candidate C (LLM_SPEC R1; no model call)
+    C = None
+    pick = chosen                              # the arm's own choice once C is in (without C: the A / B choice)
+    if copy_c:
+        wb.actor = "framework"
+        C = exemplar_candidate(wb, rec)
+        d["C"] = C
+        sc = dict(scores)
+        if C is not None:
+            sc["C"] = score_version(s, s.versions[C], prior=prior)
+        picks = {p: policy_pick(sc, p, learned) for p in C_POLICIES}
+        rec["selection_c"] = {"policy": policy, "how": "learned" if learned else "fixed", "candidates": sc,
+                              "picks": picks, "C": C,
+                              "C_deliverable": bool(C is not None and s.versions[C].deliverable)}
+        record_selection(s, list(sc.values()), picks[policy]["version"],
+                         how=f"draft_ABC_{policy}" + ("" if learned else "_fixed"))
+        pick = picks[policy]["version"]
+        for p, dname in C_DERIVED.items():
+            cps[dname] = checkpoint(picks[p]["version"])
+
     # ---------------------------------------------------------------- deliver (+ look -> fix, or its random control)
     if loop:
-        base = chosen if chosen is not None else (B if B is not None else (drafts[-1] if drafts else None))
+        base = pick if pick is not None else (B if B is not None else (drafts[-1] if drafts else None))
         rec["loop_base"] = base
         if base is None:
             rec["notes"].append("no look-fix: the draft gave no readable drawing")
@@ -1220,12 +1414,14 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
                 if o.is_error:
                     rec["notes"].append(f"random operations: no new version: {o.text[:300]}")
         if learned:
-            fv = select_version(s, prior=prior, record=True)
+            fv = select_policy(s, policy, C, prior=prior, record=True) if copy_c else \
+                select_version(s, prior=prior, record=True)
             final = fv.idx if fv is not None else None
         else:
             deliv = [v.idx for v in s.versions if v.deliverable]
             final = deliv[-1] if deliv else None
-        rec["final_selection"] = {"how": "learned" if learned else "fixed (last deliverable)", "version": final}
+        rec["final_selection"] = {"how": ("learned" + (f", C policy {policy}" if copy_c else "")) if learned
+                                  else "fixed (last deliverable)", "version": final}
     else:
         final = {"draft_only": A, "draft_plan_only": B if b_ok else None, "llm_draft": chosen}[name]
     if final is not None:
@@ -1233,12 +1429,18 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
         o = wb.call("finalize", {"version": final})
         if o.is_error:
             rec["error"] = o.text
+    suffix = "".join("-" + x for x in knobs)
     if name == "llm_draft_loop":
         cps["llm_draft_loop"] = checkpoint(final)
-        suffix = "".join("-" + x for x in knobs)
         rec["derived"] = {a: {"arm": a + suffix, **cp} for a, cp in cps.items()}
-    say(f"[{s.name}] {rec['arm']}: A={A} B={B} chosen={chosen} final={final}")
-    return _finish(wb, rec, t0, select=False)
+    elif name == "llm_draft" and copy_c:      # the A / B arm itself, plus C under both policies from the same run
+        rec["derived"] = {a: {"arm": a + suffix, **cps[a]} for a in C_DERIVED.values()}
+    say(f"[{s.name}] {rec['arm']}: A={A} B={B} C={C} chosen={chosen} pick={pick} final={final}")
+    out = _finish(wb, rec, t0, select=False)
+    if name == "llm_draft" and copy_c:        # llm_draft's own candidates are A and B; C belongs to llm_draft+C
+        out["n_candidates"] = cps["llm_draft"]["n_candidates"]
+        (Path(s.out) / "run.json").write_text(json.dumps(out, indent=1, default=str), encoding="utf-8")
+    return out
 
 
 # ===================================================================================================== API agent
@@ -1390,6 +1592,10 @@ def run_agent_claude_code(deck, out, budget: Budget | None = None, profile: str 
 
 __all__ = [
     "ARMS",
+    "C_ARMS",
+    "C_DERIVED",
+    "C_POLICIES",
+    "C_POLICY",
     "DRAFT_ARMS",
     "KNOBS",
     "MODEL_ARMS",
@@ -1397,24 +1603,30 @@ __all__ = [
     "canonical_arm",
     "claude_code_command",
     "compactness_term",
+    "derived_arms",
     "draft_hints",
+    "exemplar_candidate",
     "infra_error",
     "jitter_plan",
     "label_term",
+    "lineage",
     "load_conventions",
     "mcp_config",
     "n_answered",
     "normalised_compactness",
+    "policy_pick",
     "prior_ll",
     "random_edit_ops",
     "record_selection",
     "run_agent_api",
     "run_agent_claude_code",
     "run_draft",
+    "run_exemplar_copy",
     "run_fixed",
     "sample_plan",
     "score_version",
     "score_versions",
+    "select_policy",
     "select_version",
     "spent",
     "step_costs",

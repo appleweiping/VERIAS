@@ -134,6 +134,13 @@ def _fake_ops() -> types.ModuleType:
     return m
 
 
+@pytest.fixture(autouse=True)
+def _ab_only(monkeypatch):
+    """These tests cover the A / B machinery as it was before candidate C (LLM_SPEC R1): no arm draws C here. C, its
+    policies, its derived arms and the LLM-free exemplar_copy arm are tested in test_transfer.py."""
+    monkeypatch.setattr(D, "C_ARMS", ())
+
+
 @pytest.fixture
 def fake_ops(monkeypatch):
     import n2s.studio as pkg
