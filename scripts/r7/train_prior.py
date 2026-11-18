@@ -58,15 +58,20 @@ def main() -> int:
     ap.add_argument("--engine-sub", type=int, default=150)
     ap.add_argument("--tau", type=float, default=0.7)
     ap.add_argument("--holdout", action="store_true",
-                    help="leave out the families of DEV_SUBSETS.json:dev_confirm90 (the prior used in dev evaluations); "
-                         "writes models/r7/layout_prior_devholdout.pkl and results/r7/prior_eval_devholdout.json")
+                    help="leave out the families of DEV_SUBSETS.json:dev_confirm90 and every dev pair that is a near "
+                         "duplicate of a dev_confirm90 pair (n2s.topo_sim.holdout_ids; the prior used in dev "
+                         "evaluations); writes models/r7/layout_prior_devholdout.pkl and "
+                         "results/r7/prior_eval_devholdout.json")
     a = ap.parse_args()
     man = json.loads((ROOT / "data/r7_bench/manifest.json").read_text())
     dev = [r["id"] for r in man["pairs"] if r["split"] == "dev"]
     suffix = ""
+    held = None
     if a.holdout:
-        fams = set(json.loads((ROOT / "data/r7_bench/DEV_SUBSETS.json").read_text())["holdout_families"])
-        dev = [r["id"] for r in man["pairs"] if r["split"] == "dev" and r["family"] not in fams]
+        from n2s.topo_sim import holdout_ids
+        held = holdout_ids()
+        ids = set(held["ids"])
+        dev = [r["id"] for r in man["pairs"] if r["split"] == "dev" and r["id"] not in ids]
         suffix = "_devholdout"
     val = [r["id"] for r in man["pairs"] if r["split"] == "val" and r["reference"] == "exact"]
     if a.max_train:
@@ -139,7 +144,9 @@ def main() -> int:
     maj_y = Counter(yy_all).most_common(1)[0][1] / max(1, len(yy_all))
     res = {
         "train": {"circuits": prior.meta.get("circuits"), "pairs": prior.meta.get("pairs"), "load_errors": bad,
-                  "fit_s": round(t_fit, 1)},
+                  "fit_s": round(t_fit, 1),
+                  **({"holdout_families": len(held["families"]), "holdout_pairs": len(held["ids"]),
+                      "holdout_near_duplicates": held["near_duplicates"]} if held else {})},
         "val_pairs": tot["n"], "val_errors": tot["error"],
         "prior_x_acc": tot["x_ok"] / max(1, tot["n"]), "prior_y_acc": tot["y_ok"] / max(1, tot["n"]),
         "prior_x_acc_mirror_inv": tot["x_ok_inv"] / max(1, tot["n"]),

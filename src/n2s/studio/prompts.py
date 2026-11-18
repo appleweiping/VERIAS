@@ -105,7 +105,7 @@ Review round {round} of {rounds}. Below is version v{version} as saved, checked 
 
 {shown}
 
-# Your task
+{arrangement}# Your task
 Look at the picture and the findings as a senior designer reviewing a colleague's schematic. Name what is wrong \
 (grouping, device direction, broken symmetry or mirror structure, misplaced bias branch, a signal or feedback path \
 that is hard to follow, crossings, long wires, text collisions, ports inside the drawing, wasted space) and fix it \
@@ -116,6 +116,28 @@ Return ONE JSON object and nothing else:
 {{"ops": [{{"op": "<operation>", "...": "<its arguments>", "reason": "<the problem it fixes>"}}], \
 "done": <true when nothing worth fixing is left after these ops>, "notes": "<what you see, what remains>"}}
 The ops are applied in every case; "done": true ends the review after them (an empty "ops" list also ends it)."""
+
+# LLM_SPEC R3: the reference-free arrangement findings of the version (n2s.studio.arrangecheck.findings), placed in
+# LOOK_REQUEST's {arrangement} before "# Your task"; without findings {arrangement} is empty and the request is the
+# one before R3. {ops} names the operations that can act on this version (ARRANGEMENT_OPS by arrangecheck.plan_mode).
+LOOK_ARRANGEMENT = """\
+# Arrangement checks
+{findings}
+These compare your arrangement with how designers draw such circuits (measured on official dev drawings). They are \
+not errors in the file; each marks a place where the drawing departs from the usual convention. Fix them first, with \
+the operation each one suggests or another that removes it ({ops}), unless the circuit gives a reason to keep your \
+choice; give that reason in "notes". A MUST FIX finding is not a matter of style: fix it. Presentation problems \
+(text collisions, overlaps) come after.
+
+"""
+ARRANGEMENT_OPS = {
+    "pinned": "plan operations orient, mirror_pair, place and wire_net on this version's pinned plan, where relate, "
+              "group, order_groups and stack are refused; or editor operations flip and move",
+    "engine": "plan operations orient, mirror_pair, relate, group, order_groups and wire_net; or editor operations "
+              "flip and move",
+    "draft": "editor operations flip, move and swap; plan operations cannot redraw this version, which the engine did "
+             "not draw",
+}
 
 # ---------------------------------------------------------------------------------------------- draft arms
 # The draft step (drivers.run_fixed llm_draft / llm_draft_loop / draft_only / draft_plan_only, LLM_DESIGN.md
@@ -134,6 +156,7 @@ The ops are applied in every case; "done": true ends the review after them (an e
 # inputs left, outputs right, supplies top, grounds bottom; io/xschem_hier.role_blocks, shipped into the job directory
 # by the Session), and the instance attributes name that symbol with each pin's net and side; n2s_sub<n>.sym stays
 # accepted. Same text in both arms (the same two calls); decks without such instances keep their prompts unchanged.
+from ..baselines.llm_direct7 import LABEL_ONLY_REPAIR  # noqa: E402 - the baseline's label-only repair, verbatim
 from ..baselines.llm_direct7 import SYSTEM as DRAFT_SYSTEM  # the baseline's system prompt, verbatim
 
 DRAFT_REQUEST = """\
@@ -158,7 +181,21 @@ circuit agrees.
 
 """
 DRAFT_BRIEF = "# Analysis brief\n{brief}\n\n"
+# LLM_SPEC R5 (a): the hints are the prior's confident pairwise relations only (drivers.confident_hints: p >= 0.85,
+# no orientation, label or port-side decisions, which are worse than Claude's own). HINT_PRECISION is their measured
+# agreement with the official drawings of the dev hold-out families, which the hold-out prior was not fit on
+# (dev_confirm90: 3,658 of 3,831 shown relations, 95.5%; x 95.1%, y 95.5%; DEV_LOG R5 part 4, scripts/r7/
+# analyze_r5.py --part4). DRAFT_HINTS_V1 is the header of the version-1 hints (drivers.draft_hints; knob -hintsv1).
+HINT_PRECISION = "95%"
 DRAFT_HINTS = """\
+# Hints: confident relations of the learned layout prior
+Pairwise relations (a's position relative to b; y down) that a layout prior learned from official dev drawings \
+predicts with confidence 0.85 or more; at that confidence they match the official drawing in {precision} of \
+held-out dev cases. Follow them unless the circuit says otherwise.
+{hints}
+
+"""
+DRAFT_HINTS_V1 = """\
 # Hints: the learned layout prior's decisions
 Orientation, label nets, port sides and pairwise relations (a's position relative to b; y down) proposed by a layout \
 prior learned from official dev drawings, each with its confidence and the evidence it rests on. Statistical \
@@ -167,10 +204,26 @@ defaults, not an analysis of this circuit; there is no picture of them.
 
 """
 DRAFT_EXEMPLARS = "# Exemplars\n{exemplars}\n\n"
+# LLM_SPEC R5 (b): the default exemplar section (drivers.exemplar_section): only exemplars of topology similarity
+# >= 0.6 (none: no section); the top one, when the device match covers half the circuit, transferred onto the
+# query's device names (n2s.transfer.transferred_grid, every device), the others as before under DRAFT_OTHER_EXEMPLARS.
+# The knob -exv1 gives the version-1 section (DRAFT_EXEMPLARS: k grids at any similarity, cut at 30 devices).
+DRAFT_EXEMPLARS_V2 = "{exemplars}\n\n"
+DRAFT_TRANSFER = """\
+# Arrangement of a similar official drawing, transferred onto your devices
+{grid}
+Use it as the starting arrangement where the circuits correspond; change it where your circuit differs."""
+DRAFT_OTHER_EXEMPLARS = """\
+# Other similar official drawings (their device names, not yours)
+{exemplars}"""
 # the repair messages of the LLM-direct baseline (n2s.baselines.llm_direct7.run), word for word
 DRAFT_REPAIR = ("The file was saved, reopened and netlisted by xschem. It is not yet correct:\n{feedback}\nThe picture "
                 "shows what the file contains. Fix every difference and return the complete corrected file.")
 DRAFT_NO_SCH = "No .sch text found. Return the JSON object with the complete file in 'sch'."
+# LLM_SPEC R3: a draft that passes the gate but reaches more than half of its wireable devices only through labels
+# gets a repair round with that finding, in both arms (llm_direct7.LABEL_ONLY_REPAIR, the same text); a draft that
+# fails the gate and is label-only carries the finding in its feedback ("arrangement").
+DRAFT_LABEL_ONLY = LABEL_ONLY_REPAIR
 DRAFT_UNREADABLE = ("The file could not be read by xschem: {error}. "
                     "Return a corrected complete file.")
 
@@ -229,18 +282,23 @@ def write_skill(path=None) -> Path:
 
 
 def draft_request(deck: str, symbols: str, attributes: str, xschem_format: str, *, rules: str = "", brief: str = "",
-                  hints: str = "", exemplars: str = "") -> tuple[str, list[str]]:
+                  hints: str = "", exemplars: str = "", hints_version: int = 2,
+                  hint_precision: str = HINT_PRECISION, exemplars_version: int = 1) -> tuple[str, list[str]]:
     """The draft request: llm_direct7.run's user message (deck, symbol table, instance attributes, file format, house
     rules, "Write the schematic.") plus the context sections that are given; an empty section is left out. The house
-    rules go in verbatim under the baseline's header; brief, hints and exemplars follow the context note. Returns
-    (text, names of the sections in it)."""
+    rules go in verbatim under the baseline's header; brief, hints and exemplars follow the context note. Hints go
+    under DRAFT_HINTS (hints_version 2, with `hint_precision` filled in) or DRAFT_HINTS_V1 (1); exemplars under
+    DRAFT_EXEMPLARS (exemplars_version 1: the text is the exemplars tool's) or as they come (2: the text carries its
+    own headers, drivers.exemplar_section). Returns (text, names of the sections in it)."""
     ctx, sections = [], []
     if rules and rules.strip():
         ctx.append(DRAFT_RULES.format(rules=rules))                # verbatim, as llm_direct7.run
         sections.append("house_rules")
     extra = []
-    for key, txt, fmt, field in (("brief", brief, DRAFT_BRIEF, "brief"), ("prior_hints", hints, DRAFT_HINTS, "hints"),
-                                 ("exemplars", exemplars, DRAFT_EXEMPLARS, "exemplars")):
+    hints_fmt = DRAFT_HINTS_V1 if hints_version == 1 else DRAFT_HINTS.replace("{precision}", hint_precision)
+    ex_fmt = DRAFT_EXEMPLARS_V2 if exemplars_version == 2 else DRAFT_EXEMPLARS
+    for key, txt, fmt, field in (("brief", brief, DRAFT_BRIEF, "brief"), ("prior_hints", hints, hints_fmt, "hints"),
+                                 ("exemplars", exemplars, ex_fmt, "exemplars")):
         if txt and txt.strip():
             extra.append(fmt.format(**{field: txt.strip()}))
             sections.append(key)
@@ -252,15 +310,23 @@ def draft_request(deck: str, symbols: str, attributes: str, xschem_format: str, 
 
 __all__ = [
     "AGENT_TASK",
+    "ARRANGEMENT_OPS",
     "DRAFT_CONTEXT_NOTE",
     "DRAFT_EXEMPLARS",
+    "DRAFT_EXEMPLARS_V2",
     "DRAFT_HINTS",
+    "DRAFT_HINTS_V1",
+    "DRAFT_LABEL_ONLY",
     "DRAFT_NO_SCH",
+    "DRAFT_OTHER_EXEMPLARS",
     "DRAFT_REPAIR",
     "DRAFT_REQUEST",
     "DRAFT_SYSTEM",
+    "DRAFT_TRANSFER",
     "DRAFT_UNREADABLE",
     "ENGINEER_SYSTEM",
+    "HINT_PRECISION",
+    "LOOK_ARRANGEMENT",
     "LOOK_REQUEST",
     "PLAN_REQUEST",
     "RETRY",

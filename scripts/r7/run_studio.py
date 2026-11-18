@@ -3,12 +3,15 @@
 Arms (record labels; every record carries harness "run_studio"):
   draft arms      llm_draft_loop, llm_draft, draft_only, draft_plan_only; ablation knobs as arm-name suffixes,
                   e.g. llm_draft_loop-noprior-norules
+  exemplar_copy   LLM-free: candidate C (the gated exemplar transfer, LLM_SPEC R1) when it exists and is deliverable,
+                  else the rules engine
   controls        prior_full (the studio's full proposal: relations + orientation + label nets + port sides; NOT
                   run7.py's `prior`, which draws the prior's relations only - `rules`, `prior` and `oracle` are
                   run7.py's arms and refused here), prior_bon<k>, prior_bon~<arm> (k per pair = the n_candidates of
                   <arm>'s record of the pair), llm_plan, llm_loop, random_edits (n_edits = the llm_plan record of the
                   pair; refused without one unless --n-edits), draft_random_fix[-knobs] (n_edits = the look -> fix
-                  operations of the llm_draft_loop[-knobs] record of the pair; same draft through the replay cache)
+                  operations the llm_draft_loop[-knobs] record of the pair APPLIED, n_look_ops_applied (records
+                  before LLM_SPEC R3: the operations it asked for); same draft through the replay cache)
 Several arms: --arm a,b,c.
 
 Per (pair, label): the job directory <out-root>/<split>/<label>/<pair>/ (the session: v<k>/, tools.jsonl,
@@ -23,6 +26,8 @@ llm_draft_loop also emits the records of the arms it contains (draft_only, draft
 knobs), DERIVED from the same run and labelled <arm>@<source> (e.g. draft_only@llm_draft_loop): their own
 <label>.jsonl and <out-root>/<split>/<label>/<pair>/ (final/ holds the delivered version; the last version goes to
 v<k>/ when nothing was delivered), so a standalone run of the same arm never shares a file or directory with them.
+llm_draft and llm_draft_loop (without -nocopy) also emit llm_draft+C (candidate C under the prefer_c policy) and
+llm_draft+C_learned (the learned score over A, B, C), with o2 over A, B and C (n2s.studio.drivers.derived_arms).
 
 Code version: every record carries code_version (git HEAD, plus '+dirty.<hash of the diff and untracked files>' when
 src/ scripts/ configs/ models/ data/r7_bench/ differ from HEAD), git_commit, dirty, and claude_version for model
@@ -198,7 +203,8 @@ def cost_fields(sp: dict) -> dict:
 
 RUN_KEYS = ("config", "selection", "final_selection", "fallbacks", "notes", "n_edits", "edits", "rounds", "candidates",
             "n_versions", "n_distinct", "n_distinct_deliverable", "loop_base", "n_candidates", "n_look_ops",
-            "n_answered", "n_retries", "infra_error", "infra_errors")
+            "n_look_ops_applied", "n_edits_applied", "random_fix",
+            "n_answered", "n_retries", "infra_error", "infra_errors", "exemplar_c", "selection_c", "delivered_from")
 # what a derived arm is, whatever the loop's config says (look rounds, realisation, selection)
 DERIVED_CONFIG = {"draft_only": {"realise": False, "plan_attached": False, "look_rounds": 0, "look_kinds": [],
                                  "selection": "none: candidate A (the last deliverable draft)",
@@ -206,15 +212,21 @@ DERIVED_CONFIG = {"draft_only": {"realise": False, "plan_attached": False, "look
                   "draft_plan_only": {"look_rounds": 0, "look_kinds": [],
                                       "selection": "none: candidate B (the realised draft plan)",
                                       "prior_in_selection": False},
-                  "llm_draft": {"look_rounds": 0, "look_kinds": []}}
+                  "llm_draft": {"look_rounds": 0, "look_kinds": []},
+                  "llm_draft+C": {"look_rounds": 0, "look_kinds": [], "c_policy": "prefer_c",
+                                  "selection": "prefer_c: candidate C when it exists and is deliverable, else the "
+                                               "A / B choice"},
+                  "llm_draft+C_learned": {"look_rounds": 0, "look_kinds": [], "c_policy": "learned",
+                                          "selection": "learned: the selection score over A, B and C"}}
 
 
 def _draft_summary(rr: dict) -> dict | None:
     d = rr.get("draft")
     if not isinstance(d, dict):
         return None
-    return {k: d.get(k) for k in ("A", "B", "versions", "plan_source", "plan_attached_to", "plan_dropped", "rounds",
-                                  "exemplars", "coverage", "plan_rejected", "B_adherence")}
+    return {k: d.get(k) for k in ("A", "B", "C", "versions", "plan_source", "plan_attached_to", "plan_dropped",
+                                  "rounds", "exemplars", "coverage", "plan_rejected", "B_adherence", "B_unmirrored",
+                                  "mirror")}
 
 
 def _copy_version(s, idx: int, dest: Path) -> None:
@@ -369,7 +381,9 @@ def matched_look_ops(out_root: Path, split: str, pid: str, knobs=(), suffix: str
     r = _last_record(out_root, split, label, pid)
     if r is None:
         return None, label
-    n = r.get("n_look_ops")
+    n = r.get("n_look_ops_applied")              # LLM_SPEC R3: the operations the loop APPLIED (refused ones not)
+    if not isinstance(n, int):                    # records before R3: the operations it asked for
+        n = r.get("n_look_ops")
     if not isinstance(n, int):
         n = sum(len(x.get("ops") or []) for x in r.get("rounds") or [])
     return n, label
@@ -473,10 +487,10 @@ def run_pair(pid: str, arm: str, split: str, out_root, *, client_factory=None, p
                                                           "llm_loop") else [])
         if cands:
             rec["o2"] = o2(s, cands, rr.get("selected"), ref)
-        if name == "llm_draft_loop":
+        if rr.get("derived"):
             rec["derived"] = rr.get("derived")
             for dname, ent in (rr.get("derived") or {}).items():
-                if dname == "llm_draft_loop":
+                if dname == name:
                     continue
                 dlabel = f"{ent['arm']}@{label}"
                 drec = {**base, "arm": dlabel, "base_arm": ent["arm"], "driver_arm": None, "derived_from": label,
@@ -501,6 +515,11 @@ def run_pair(pid: str, arm: str, split: str, out_root, *, client_factory=None, p
                     if dname == "llm_draft":
                         drec["selection"] = rr.get("selection")
                         drec["o2"] = o2(s, [dr_.get("A"), dr_.get("B")], ent["version"], ref)
+                    if dname in D.C_DERIVED.values():
+                        drec["selection"] = rr.get("selection")
+                        drec["selection_c"] = rr.get("selection_c")
+                        drec["exemplar_c"] = rr.get("exemplar_c")
+                        drec["o2"] = o2(s, [dr_.get("A"), dr_.get("B"), dr_.get("C")], ent["version"], ref)
                     if dd.exists():
                         shutil.rmtree(dd)
                     dd.mkdir(parents=True)
@@ -516,11 +535,9 @@ def run_pair(pid: str, arm: str, split: str, out_root, *, client_factory=None, p
     except Exception as e:  # noqa: BLE001
         rec["error"] = f"{type(e).__name__}: {str(e)[:300]}"
         rec["trace"] = traceback.format_exc()[-1500:]
-        if name == "llm_draft_loop" and len(recs) == 1:     # the derived arms failed with it (same denominators)
+        if len(recs) == 1:                    # the derived arms failed with it (same denominators)
             sfx = "".join("-" + x for x in knobs)
-            for dname in ("draft_only", "draft_plan_only", "llm_draft"):
-                if dname == "draft_plan_only" and "norealise" in knobs:
-                    continue
+            for dname in D.derived_arms(name, knobs):
                 recs.append({**base, "arm": f"{dname}{sfx}@{label}", "base_arm": dname + sfx, "driver_arm": None,
                              "derived_from": label, "error": rec["error"]})
     rec["time_total"] = round(time.time() - t0, 2)

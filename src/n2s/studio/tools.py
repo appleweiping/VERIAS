@@ -173,7 +173,8 @@ TOOL_DOCS = [
     ("exemplars",
      ("The k official dev drawings closest in topology, as compact slot grids (device -> row, column, orientation) "
       "with their label nets. Evidence: how designers drew similar circuits; device names differ."),
-     _obj({"k": {"type": "integer", "minimum": 1, "maximum": 8}}), _RO),
+     _obj({"k": {"type": "integer", "minimum": 1, "maximum": 8},
+           "min_sim": {"type": "number", "minimum": 0, "maximum": 1}}), _RO),
     ("draw_plan",
      ("Draw an engine plan as a new version: the engine places and routes it, xschem saves the drawing, the saved "
       "file is reopened, netlisted by xschem and compared with the input deck (twice), rendered and checked. Returns "
@@ -541,6 +542,9 @@ class Workbench:
         self._prior = memo_prior(prior)
         self.prior_path = Path(prior_path) if prior_path else DEFAULT_PRIOR
         self.prior_note = ""
+        # LLM_SPEC R5: the analysis brief the brief tool gives: 2 = n2s.studio.brief2 (the default since R5),
+        # 1 = n2s.studio.brief.brief (the draft arms' knob -briefv1)
+        self.brief_version = 2
         self.proposal = None
         self.calls = 0
         self.actions = 0
@@ -765,7 +769,7 @@ class Workbench:
 
     # ------------------------------------------------------------------------------------------ analysis tools
     def _t_brief(self) -> ToolOutput:
-        txt = _mod("brief").brief(self.s)
+        txt = (_mod("brief2") if self.brief_version == 2 else _mod("brief")).brief(self.s)
         return ToolOutput("Evidence: analysis of the netlist (facts first, then recognised structures with their "
                           "confidence, then hypotheses); not a check of any drawing.\n\n" + str(txt))
 
@@ -800,8 +804,13 @@ class Workbench:
             txt += ["rationale and confidences:", why]
         return ToolOutput("\n".join(txt), data={"plan": plan, "proposal": p, "plan_path": str(pp)})
 
-    def _t_exemplars(self, k: int = 3) -> ToolOutput:
-        ex = _mod("brief").exemplars(self.s, k)
+    def _t_exemplars(self, k: int = 3, min_sim: float | None = None) -> ToolOutput:
+        # LLM_SPEC R5 (b): min_sim leaves out exemplars below that topology similarity (the draft arms pass 0.6)
+        ex = _mod("brief").exemplars(self.s, k) if min_sim is None else \
+            _mod("brief").exemplars(self.s, k, min_sim=float(min_sim))
+        if min_sim is not None and isinstance(ex, list) and not ex:
+            return ToolOutput(f"No close exemplar: no official dev drawing has a topology similarity of "
+                              f"{float(min_sim):.2f} or more to this circuit.", data={"exemplars": []})
         if isinstance(ex, str):
             txt = ex
         elif isinstance(ex, list) and ex and all(isinstance(e, dict) and isinstance(e.get("text"), str) for e in ex):

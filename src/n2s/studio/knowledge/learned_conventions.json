@@ -5,28 +5,79 @@
   "reference": "exact",
   "manifest_sha256": "8360cda6c3a7aba6addcf618ea10bfd545b71aa11ae4a8efdf4f65eb215ee55b",
   "n_pairs": 2499,
-  "n_used": 2392,
+  "n_used": 2371,
   "n_failed": 0,
   "used_by_dataset": {
    "amsnet": 262,
-   "analoggenie": 879,
+   "analoggenie": 858,
    "analogretriever": 871,
    "circuitthink": 30,
    "image2net": 350
   },
   "failed": [],
   "row_col_tie_pitch": 0.35,
-  "seconds": 8.4,
+  "seconds": 13.2,
   "note": "dev official drawings only; never val or test",
   "holdout_families": 90,
-  "holdout_pairs": 107
+  "holdout_pairs": 128,
+  "holdout_near_duplicates": [
+   "ag-1364",
+   "ag-1400",
+   "ag-1403",
+   "ag-1413",
+   "ag-1416",
+   "ag-1424",
+   "ag-1438",
+   "ag-1440",
+   "ag-1448",
+   "ag-1449",
+   "ag-1456",
+   "ag-1460",
+   "ag-1541",
+   "ag-1542",
+   "ag-2519",
+   "ag-2737",
+   "ag-3013",
+   "ag-3042",
+   "ag-3044",
+   "ag-3062",
+   "ag-3068"
+  ]
  },
  "rates": {
+  "bandgap_core_left": {
+   "desc": "bandgap BJT / diode core in the left third of the drawing",
+   "k": 134,
+   "n": 225,
+   "rate": 0.5956,
+   "by_dataset": {
+    "analoggenie": {
+     "k": 122,
+     "n": 154,
+     "rate": 0.7922
+    },
+    "analogretriever": {
+     "k": 4,
+     "n": 45,
+     "rate": 0.0889
+    },
+    "circuitthink": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 7,
+     "n": 25,
+     "rate": 0.28
+    }
+   }
+  },
   "bias_diode_at_end": {
    "desc": "bias-branch diode outside the devices it biases",
-   "k": 1081,
-   "n": 1380,
-   "rate": 0.7833,
+   "k": 1080,
+   "n": 1379,
+   "rate": 0.7832,
    "by_dataset": {
     "amsnet": {
      "k": 48,
@@ -34,9 +85,9 @@
      "rate": 0.96
     },
     "analoggenie": {
-     "k": 789,
-     "n": 1041,
-     "rate": 0.7579
+     "k": 788,
+     "n": 1040,
+     "rate": 0.7577
     },
     "analogretriever": {
      "k": 112,
@@ -90,9 +141,9 @@
   },
   "bias_diode_at_end@medium": {
    "desc": "bias-branch diode outside the devices it biases (brief confidence medium)",
-   "k": 736,
-   "n": 933,
-   "rate": 0.7889,
+   "k": 735,
+   "n": 932,
+   "rate": 0.7886,
    "by_dataset": {
     "amsnet": {
      "k": 26,
@@ -100,9 +151,9 @@
      "rate": 0.963
     },
     "analoggenie": {
-     "k": 537,
-     "n": 702,
-     "rate": 0.765
+     "k": 536,
+     "n": 701,
+     "rate": 0.7646
     },
     "analogretriever": {
      "k": 79,
@@ -118,6 +169,2857 @@
      "k": 89,
      "n": 112,
      "rate": 0.7946
+    }
+   }
+  },
+  "bridge1_beside_stage": {
+   "desc": "gap-1 bridging passive within 1.5 pitches of the transistor it bridges",
+   "k": 163,
+   "n": 169,
+   "rate": 0.9645,
+   "by_dataset": {
+    "amsnet": {
+     "k": 33,
+     "n": 33,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 58,
+     "n": 62,
+     "rate": 0.9355
+    },
+    "analogretriever": {
+     "k": 35,
+     "n": 35,
+     "rate": 1.0
+    },
+    "circuitthink": {
+     "k": 8,
+     "n": 8,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 29,
+     "n": 31,
+     "rate": 0.9355
+    }
+   }
+  },
+  "bridge1_horizontal": {
+   "desc": "gap-1 bridging passive drawn horizontal",
+   "k": 115,
+   "n": 169,
+   "rate": 0.6805,
+   "by_dataset": {
+    "amsnet": {
+     "k": 28,
+     "n": 33,
+     "rate": 0.8485
+    },
+    "analoggenie": {
+     "k": 44,
+     "n": 62,
+     "rate": 0.7097
+    },
+    "analogretriever": {
+     "k": 21,
+     "n": 35,
+     "rate": 0.6
+    },
+    "circuitthink": {
+     "k": 6,
+     "n": 8,
+     "rate": 0.75
+    },
+    "image2net": {
+     "k": 16,
+     "n": 31,
+     "rate": 0.5161
+    }
+   }
+  },
+  "bridge1_outside": {
+   "desc": "gap-1 bridging passive above or below every forward-path device",
+   "k": 101,
+   "n": 160,
+   "rate": 0.6312,
+   "by_dataset": {
+    "amsnet": {
+     "k": 25,
+     "n": 31,
+     "rate": 0.8065
+    },
+    "analoggenie": {
+     "k": 34,
+     "n": 62,
+     "rate": 0.5484
+    },
+    "analogretriever": {
+     "k": 25,
+     "n": 32,
+     "rate": 0.7812
+    },
+    "circuitthink": {
+     "k": 6,
+     "n": 8,
+     "rate": 0.75
+    },
+    "image2net": {
+     "k": 11,
+     "n": 27,
+     "rate": 0.4074
+    }
+   }
+  },
+  "brief_bias_branch_outside": {
+   "desc": "H4.2: bias leg outside the devices it biases",
+   "k": 1080,
+   "n": 1379,
+   "rate": 0.7832,
+   "by_dataset": {
+    "amsnet": {
+     "k": 48,
+     "n": 50,
+     "rate": 0.96
+    },
+    "analoggenie": {
+     "k": 788,
+     "n": 1040,
+     "rate": 0.7577
+    },
+    "analogretriever": {
+     "k": 112,
+     "n": 122,
+     "rate": 0.918
+    },
+    "circuitthink": {
+     "k": 14,
+     "n": 17,
+     "rate": 0.8235
+    },
+    "image2net": {
+     "k": 118,
+     "n": 150,
+     "rate": 0.7867
+    }
+   }
+  },
+  "brief_bias_branch_outside@high": {
+   "desc": "H4.2: bias leg outside the devices it biases (high)",
+   "k": 345,
+   "n": 447,
+   "rate": 0.7718,
+   "by_dataset": {
+    "amsnet": {
+     "k": 22,
+     "n": 23,
+     "rate": 0.9565
+    },
+    "analoggenie": {
+     "k": 252,
+     "n": 339,
+     "rate": 0.7434
+    },
+    "analogretriever": {
+     "k": 33,
+     "n": 37,
+     "rate": 0.8919
+    },
+    "circuitthink": {
+     "k": 9,
+     "n": 10,
+     "rate": 0.9
+    },
+    "image2net": {
+     "k": 29,
+     "n": 38,
+     "rate": 0.7632
+    }
+   }
+  },
+  "brief_bias_branch_outside@medium": {
+   "desc": "H4.2: bias leg outside the devices it biases (medium)",
+   "k": 735,
+   "n": 932,
+   "rate": 0.7886,
+   "by_dataset": {
+    "amsnet": {
+     "k": 26,
+     "n": 27,
+     "rate": 0.963
+    },
+    "analoggenie": {
+     "k": 536,
+     "n": 701,
+     "rate": 0.7646
+    },
+    "analogretriever": {
+     "k": 79,
+     "n": 85,
+     "rate": 0.9294
+    },
+    "circuitthink": {
+     "k": 5,
+     "n": 7,
+     "rate": 0.7143
+    },
+    "image2net": {
+     "k": 89,
+     "n": 112,
+     "rate": 0.7946
+    }
+   }
+  },
+  "brief_bias_line_labelled": {
+   "desc": "hypothesis 'net X is a bias line' (H6.2: bias nets as labels)",
+   "k": 0,
+   "n": 682,
+   "rate": 0.0,
+   "by_dataset": {
+    "amsnet": {
+     "k": 0,
+     "n": 20,
+     "rate": 0.0
+    },
+    "analoggenie": {
+     "k": 0,
+     "n": 444,
+     "rate": 0.0
+    },
+    "analogretriever": {
+     "k": 0,
+     "n": 99,
+     "rate": 0.0
+    },
+    "circuitthink": {
+     "k": 0,
+     "n": 14,
+     "rate": 0.0
+    },
+    "image2net": {
+     "k": 0,
+     "n": 105,
+     "rate": 0.0
+    }
+   }
+  },
+  "brief_branch_same_col_step": {
+   "desc": "branch line: supply-to-ground chain (read as a column; per step)",
+   "k": 4863,
+   "n": 9078,
+   "rate": 0.5357,
+   "by_dataset": {
+    "amsnet": {
+     "k": 492,
+     "n": 970,
+     "rate": 0.5072
+    },
+    "analoggenie": {
+     "k": 2144,
+     "n": 4405,
+     "rate": 0.4867
+    },
+    "analogretriever": {
+     "k": 1352,
+     "n": 2241,
+     "rate": 0.6033
+    },
+    "circuitthink": {
+     "k": 89,
+     "n": 158,
+     "rate": 0.5633
+    },
+    "image2net": {
+     "k": 786,
+     "n": 1304,
+     "rate": 0.6028
+    }
+   }
+  },
+  "brief_cascode_same_col": {
+   "desc": "H3.6: cascode in the column of the device it cascodes",
+   "k": 1035,
+   "n": 1690,
+   "rate": 0.6124,
+   "by_dataset": {
+    "amsnet": {
+     "k": 65,
+     "n": 80,
+     "rate": 0.8125
+    },
+    "analoggenie": {
+     "k": 689,
+     "n": 1191,
+     "rate": 0.5785
+    },
+    "analogretriever": {
+     "k": 154,
+     "n": 231,
+     "rate": 0.6667
+    },
+    "circuitthink": {
+     "k": 9,
+     "n": 18,
+     "rate": 0.5
+    },
+    "image2net": {
+     "k": 118,
+     "n": 170,
+     "rate": 0.6941
+    }
+   }
+  },
+  "brief_cascode_same_col@high": {
+   "desc": "H3.6: cascode in the column of the device it cascodes (high)",
+   "k": 97,
+   "n": 178,
+   "rate": 0.5449,
+   "by_dataset": {
+    "amsnet": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 83,
+     "n": 160,
+     "rate": 0.5188
+    },
+    "analogretriever": {
+     "k": 7,
+     "n": 7,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 5,
+     "n": 9,
+     "rate": 0.5556
+    }
+   }
+  },
+  "brief_cascode_same_col@high|series": {
+   "desc": "H3.6: cascode in the column of the device it cascodes (high|series)",
+   "k": 51,
+   "n": 100,
+   "rate": 0.51,
+   "by_dataset": {
+    "amsnet": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 38,
+     "n": 86,
+     "rate": 0.4419
+    },
+    "analogretriever": {
+     "k": 7,
+     "n": 7,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 4,
+     "n": 5,
+     "rate": 0.8
+    }
+   }
+  },
+  "brief_cascode_same_col@high|shared": {
+   "desc": "H3.6: cascode in the column of the device it cascodes (high|shared)",
+   "k": 46,
+   "n": 78,
+   "rate": 0.5897,
+   "by_dataset": {
+    "analoggenie": {
+     "k": 45,
+     "n": 74,
+     "rate": 0.6081
+    },
+    "image2net": {
+     "k": 1,
+     "n": 4,
+     "rate": 0.25
+    }
+   }
+  },
+  "brief_cascode_same_col@low": {
+   "desc": "H3.6: cascode in the column of the device it cascodes (low)",
+   "k": 391,
+   "n": 589,
+   "rate": 0.6638,
+   "by_dataset": {
+    "amsnet": {
+     "k": 6,
+     "n": 10,
+     "rate": 0.6
+    },
+    "analoggenie": {
+     "k": 245,
+     "n": 356,
+     "rate": 0.6882
+    },
+    "analogretriever": {
+     "k": 84,
+     "n": 138,
+     "rate": 0.6087
+    },
+    "circuitthink": {
+     "k": 1,
+     "n": 3,
+     "rate": 0.3333
+    },
+    "image2net": {
+     "k": 55,
+     "n": 82,
+     "rate": 0.6707
+    }
+   }
+  },
+  "brief_cascode_same_col@low|series": {
+   "desc": "H3.6: cascode in the column of the device it cascodes (low|series)",
+   "k": 135,
+   "n": 165,
+   "rate": 0.8182,
+   "by_dataset": {
+    "amsnet": {
+     "k": 5,
+     "n": 6,
+     "rate": 0.8333
+    },
+    "analoggenie": {
+     "k": 65,
+     "n": 87,
+     "rate": 0.7471
+    },
+    "analogretriever": {
+     "k": 40,
+     "n": 44,
+     "rate": 0.9091
+    },
+    "circuitthink": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 24,
+     "n": 27,
+     "rate": 0.8889
+    }
+   }
+  },
+  "brief_cascode_same_col@low|shared": {
+   "desc": "H3.6: cascode in the column of the device it cascodes (low|shared)",
+   "k": 256,
+   "n": 424,
+   "rate": 0.6038,
+   "by_dataset": {
+    "amsnet": {
+     "k": 1,
+     "n": 4,
+     "rate": 0.25
+    },
+    "analoggenie": {
+     "k": 180,
+     "n": 269,
+     "rate": 0.6691
+    },
+    "analogretriever": {
+     "k": 44,
+     "n": 94,
+     "rate": 0.4681
+    },
+    "circuitthink": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0
+    },
+    "image2net": {
+     "k": 31,
+     "n": 55,
+     "rate": 0.5636
+    }
+   }
+  },
+  "brief_cascode_same_col@medium": {
+   "desc": "H3.6: cascode in the column of the device it cascodes (medium)",
+   "k": 547,
+   "n": 923,
+   "rate": 0.5926,
+   "by_dataset": {
+    "amsnet": {
+     "k": 57,
+     "n": 68,
+     "rate": 0.8382
+    },
+    "analoggenie": {
+     "k": 361,
+     "n": 675,
+     "rate": 0.5348
+    },
+    "analogretriever": {
+     "k": 63,
+     "n": 86,
+     "rate": 0.7326
+    },
+    "circuitthink": {
+     "k": 8,
+     "n": 15,
+     "rate": 0.5333
+    },
+    "image2net": {
+     "k": 58,
+     "n": 79,
+     "rate": 0.7342
+    }
+   }
+  },
+  "brief_cascode_same_col@medium|series": {
+   "desc": "H3.6: cascode in the column of the device it cascodes (medium|series)",
+   "k": 338,
+   "n": 506,
+   "rate": 0.668,
+   "by_dataset": {
+    "amsnet": {
+     "k": 38,
+     "n": 43,
+     "rate": 0.8837
+    },
+    "analoggenie": {
+     "k": 204,
+     "n": 350,
+     "rate": 0.5829
+    },
+    "analogretriever": {
+     "k": 44,
+     "n": 55,
+     "rate": 0.8
+    },
+    "circuitthink": {
+     "k": 4,
+     "n": 5,
+     "rate": 0.8
+    },
+    "image2net": {
+     "k": 48,
+     "n": 53,
+     "rate": 0.9057
+    }
+   }
+  },
+  "brief_cascode_same_col@medium|shared": {
+   "desc": "H3.6: cascode in the column of the device it cascodes (medium|shared)",
+   "k": 209,
+   "n": 417,
+   "rate": 0.5012,
+   "by_dataset": {
+    "amsnet": {
+     "k": 19,
+     "n": 25,
+     "rate": 0.76
+    },
+    "analoggenie": {
+     "k": 157,
+     "n": 325,
+     "rate": 0.4831
+    },
+    "analogretriever": {
+     "k": 19,
+     "n": 31,
+     "rate": 0.6129
+    },
+    "circuitthink": {
+     "k": 4,
+     "n": 10,
+     "rate": 0.4
+    },
+    "image2net": {
+     "k": 10,
+     "n": 26,
+     "rate": 0.3846
+    }
+   }
+  },
+  "brief_cascode_same_col@series": {
+   "desc": "H3.6: cascode in the column of the device it cascodes (series)",
+   "k": 524,
+   "n": 771,
+   "rate": 0.6796,
+   "by_dataset": {
+    "amsnet": {
+     "k": 45,
+     "n": 51,
+     "rate": 0.8824
+    },
+    "analoggenie": {
+     "k": 307,
+     "n": 523,
+     "rate": 0.587
+    },
+    "analogretriever": {
+     "k": 91,
+     "n": 106,
+     "rate": 0.8585
+    },
+    "circuitthink": {
+     "k": 5,
+     "n": 6,
+     "rate": 0.8333
+    },
+    "image2net": {
+     "k": 76,
+     "n": 85,
+     "rate": 0.8941
+    }
+   }
+  },
+  "brief_cascode_same_col@shared": {
+   "desc": "H3.6: cascode in the column of the device it cascodes (shared)",
+   "k": 511,
+   "n": 919,
+   "rate": 0.556,
+   "by_dataset": {
+    "amsnet": {
+     "k": 20,
+     "n": 29,
+     "rate": 0.6897
+    },
+    "analoggenie": {
+     "k": 382,
+     "n": 668,
+     "rate": 0.5719
+    },
+    "analogretriever": {
+     "k": 63,
+     "n": 125,
+     "rate": 0.504
+    },
+    "circuitthink": {
+     "k": 4,
+     "n": 12,
+     "rate": 0.3333
+    },
+    "image2net": {
+     "k": 42,
+     "n": 85,
+     "rate": 0.4941
+    }
+   }
+  },
+  "brief_cm_sense_one_row": {
+   "desc": "CM sense pair level",
+   "k": 32,
+   "n": 33,
+   "rate": 0.9697,
+   "by_dataset": {
+    "amsnet": {
+     "k": 5,
+     "n": 5,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 18,
+     "n": 19,
+     "rate": 0.9474
+    },
+    "circuitthink": {
+     "k": 4,
+     "n": 4,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 5,
+     "n": 5,
+     "rate": 1.0
+    }
+   }
+  },
+  "brief_cm_sense_one_row@high": {
+   "desc": "CM sense pair level (high)",
+   "k": 9,
+   "n": 9,
+   "rate": 1.0,
+   "by_dataset": {
+    "amsnet": {
+     "k": 4,
+     "n": 4,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 3,
+     "n": 3,
+     "rate": 1.0
+    },
+    "circuitthink": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0
+    }
+   }
+  },
+  "brief_cm_sense_one_row@medium": {
+   "desc": "CM sense pair level (medium)",
+   "k": 23,
+   "n": 24,
+   "rate": 0.9583,
+   "by_dataset": {
+    "amsnet": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 15,
+     "n": 16,
+     "rate": 0.9375
+    },
+    "circuitthink": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 5,
+     "n": 5,
+     "rate": 1.0
+    }
+   }
+  },
+  "brief_cross_coupled_level_mirrored": {
+   "desc": "H3.4: level and mirrored",
+   "k": 85,
+   "n": 96,
+   "rate": 0.8854,
+   "by_dataset": {
+    "amsnet": {
+     "k": 1,
+     "n": 2,
+     "rate": 0.5
+    },
+    "analoggenie": {
+     "k": 65,
+     "n": 72,
+     "rate": 0.9028
+    },
+    "analogretriever": {
+     "k": 3,
+     "n": 6,
+     "rate": 0.5
+    },
+    "circuitthink": {
+     "k": 5,
+     "n": 5,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 11,
+     "n": 11,
+     "rate": 1.0
+    }
+   }
+  },
+  "brief_cross_coupled_level_mirrored@high": {
+   "desc": "H3.4: level and mirrored (high)",
+   "k": 42,
+   "n": 47,
+   "rate": 0.8936,
+   "by_dataset": {
+    "amsnet": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 30,
+     "n": 34,
+     "rate": 0.8824
+    },
+    "analogretriever": {
+     "k": 2,
+     "n": 3,
+     "rate": 0.6667
+    },
+    "circuitthink": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 8,
+     "n": 8,
+     "rate": 1.0
+    }
+   }
+  },
+  "brief_cross_coupled_level_mirrored@medium": {
+   "desc": "H3.4: level and mirrored (medium)",
+   "k": 43,
+   "n": 49,
+   "rate": 0.8776,
+   "by_dataset": {
+    "amsnet": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0
+    },
+    "analoggenie": {
+     "k": 35,
+     "n": 38,
+     "rate": 0.9211
+    },
+    "analogretriever": {
+     "k": 1,
+     "n": 3,
+     "rate": 0.3333
+    },
+    "circuitthink": {
+     "k": 4,
+     "n": 4,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 3,
+     "n": 3,
+     "rate": 1.0
+    }
+   }
+  },
+  "brief_diff_pair_level_mirrored": {
+   "desc": "H3.1: halves on one row, mirror images",
+   "k": 712,
+   "n": 865,
+   "rate": 0.8231,
+   "by_dataset": {
+    "amsnet": {
+     "k": 69,
+     "n": 74,
+     "rate": 0.9324
+    },
+    "analoggenie": {
+     "k": 420,
+     "n": 522,
+     "rate": 0.8046
+    },
+    "analogretriever": {
+     "k": 137,
+     "n": 155,
+     "rate": 0.8839
+    },
+    "circuitthink": {
+     "k": 9,
+     "n": 10,
+     "rate": 0.9
+    },
+    "image2net": {
+     "k": 77,
+     "n": 104,
+     "rate": 0.7404
+    }
+   }
+  },
+  "brief_diff_pair_level_mirrored@high": {
+   "desc": "H3.1: halves on one row, mirror images (high)",
+   "k": 299,
+   "n": 317,
+   "rate": 0.9432,
+   "by_dataset": {
+    "amsnet": {
+     "k": 61,
+     "n": 61,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 126,
+     "n": 138,
+     "rate": 0.913
+    },
+    "analogretriever": {
+     "k": 69,
+     "n": 69,
+     "rate": 1.0
+    },
+    "circuitthink": {
+     "k": 3,
+     "n": 4,
+     "rate": 0.75
+    },
+    "image2net": {
+     "k": 40,
+     "n": 45,
+     "rate": 0.8889
+    }
+   }
+  },
+  "brief_diff_pair_level_mirrored@low": {
+   "desc": "H3.1: halves on one row, mirror images (low)",
+   "k": 92,
+   "n": 121,
+   "rate": 0.7603,
+   "by_dataset": {
+    "amsnet": {
+     "k": 4,
+     "n": 6,
+     "rate": 0.6667
+    },
+    "analoggenie": {
+     "k": 56,
+     "n": 70,
+     "rate": 0.8
+    },
+    "analogretriever": {
+     "k": 21,
+     "n": 26,
+     "rate": 0.8077
+    },
+    "circuitthink": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 10,
+     "n": 18,
+     "rate": 0.5556
+    }
+   }
+  },
+  "brief_diff_pair_level_mirrored@medium": {
+   "desc": "H3.1: halves on one row, mirror images (medium)",
+   "k": 321,
+   "n": 427,
+   "rate": 0.7518,
+   "by_dataset": {
+    "amsnet": {
+     "k": 4,
+     "n": 7,
+     "rate": 0.5714
+    },
+    "analoggenie": {
+     "k": 238,
+     "n": 314,
+     "rate": 0.758
+    },
+    "analogretriever": {
+     "k": 47,
+     "n": 60,
+     "rate": 0.7833
+    },
+    "circuitthink": {
+     "k": 5,
+     "n": 5,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 27,
+     "n": 41,
+     "rate": 0.6585
+    }
+   }
+  },
+  "brief_feedback_outside": {
+   "desc": "H5.2: feedback element above or below the forward path",
+   "k": 155,
+   "n": 399,
+   "rate": 0.3885,
+   "by_dataset": {
+    "amsnet": {
+     "k": 24,
+     "n": 25,
+     "rate": 0.96
+    },
+    "analoggenie": {
+     "k": 75,
+     "n": 250,
+     "rate": 0.3
+    },
+    "analogretriever": {
+     "k": 29,
+     "n": 61,
+     "rate": 0.4754
+    },
+    "circuitthink": {
+     "k": 5,
+     "n": 7,
+     "rate": 0.7143
+    },
+    "image2net": {
+     "k": 22,
+     "n": 56,
+     "rate": 0.3929
+    }
+   }
+  },
+  "brief_function_type_ok": {
+   "desc": "circuit-function hypothesis (recognition: against the benchmark's type label)",
+   "k": 1197,
+   "n": 1672,
+   "rate": 0.7159,
+   "by_dataset": {
+    "amsnet": {
+     "k": 72,
+     "n": 108,
+     "rate": 0.6667
+    },
+    "analoggenie": {
+     "k": 700,
+     "n": 959,
+     "rate": 0.7299
+    },
+    "analogretriever": {
+     "k": 251,
+     "n": 358,
+     "rate": 0.7011
+    },
+    "circuitthink": {
+     "k": 20,
+     "n": 26,
+     "rate": 0.7692
+    },
+    "image2net": {
+     "k": 154,
+     "n": 221,
+     "rate": 0.6968
+    }
+   }
+  },
+  "brief_function_type_ok@amplifier": {
+   "desc": "circuit-function hypothesis (recognition: against the benchmark's type label) (amplifier)",
+   "k": 426,
+   "n": 507,
+   "rate": 0.8402,
+   "by_dataset": {
+    "amsnet": {
+     "k": 44,
+     "n": 56,
+     "rate": 0.7857
+    },
+    "analoggenie": {
+     "k": 242,
+     "n": 285,
+     "rate": 0.8491
+    },
+    "analogretriever": {
+     "k": 88,
+     "n": 102,
+     "rate": 0.8627
+    },
+    "circuitthink": {
+     "k": 7,
+     "n": 7,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 45,
+     "n": 57,
+     "rate": 0.7895
+    }
+   }
+  },
+  "brief_function_type_ok@bandgap": {
+   "desc": "circuit-function hypothesis (recognition: against the benchmark's type label) (bandgap)",
+   "k": 165,
+   "n": 227,
+   "rate": 0.7269,
+   "by_dataset": {
+    "analoggenie": {
+     "k": 143,
+     "n": 154,
+     "rate": 0.9286
+    },
+    "analogretriever": {
+     "k": 5,
+     "n": 45,
+     "rate": 0.1111
+    },
+    "circuitthink": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 16,
+     "n": 27,
+     "rate": 0.5926
+    }
+   }
+  },
+  "brief_function_type_ok@differential_stage": {
+   "desc": "circuit-function hypothesis (recognition: against the benchmark's type label) (differential_stage)",
+   "k": 17,
+   "n": 24,
+   "rate": 0.7083,
+   "by_dataset": {
+    "amsnet": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 6,
+     "n": 10,
+     "rate": 0.6
+    },
+    "analogretriever": {
+     "k": 8,
+     "n": 9,
+     "rate": 0.8889
+    },
+    "image2net": {
+     "k": 1,
+     "n": 3,
+     "rate": 0.3333
+    }
+   }
+  },
+  "brief_function_type_ok@feedback_divider": {
+   "desc": "circuit-function hypothesis (recognition: against the benchmark's type label) (feedback_divider)",
+   "k": 55,
+   "n": 56,
+   "rate": 0.9821,
+   "by_dataset": {
+    "amsnet": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 43,
+     "n": 43,
+     "rate": 1.0
+    },
+    "analogretriever": {
+     "k": 9,
+     "n": 9,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 2,
+     "n": 3,
+     "rate": 0.6667
+    }
+   }
+  },
+  "brief_function_type_ok@latch_comparator": {
+   "desc": "circuit-function hypothesis (recognition: against the benchmark's type label) (latch_comparator)",
+   "k": 19,
+   "n": 27,
+   "rate": 0.7037,
+   "by_dataset": {
+    "amsnet": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0
+    },
+    "analoggenie": {
+     "k": 16,
+     "n": 21,
+     "rate": 0.7619
+    },
+    "circuitthink": {
+     "k": 1,
+     "n": 2,
+     "rate": 0.5
+    },
+    "image2net": {
+     "k": 2,
+     "n": 3,
+     "rate": 0.6667
+    }
+   }
+  },
+  "brief_function_type_ok@ldo": {
+   "desc": "circuit-function hypothesis (recognition: against the benchmark's type label) (ldo)",
+   "k": 42,
+   "n": 52,
+   "rate": 0.8077,
+   "by_dataset": {
+    "amsnet": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0
+    },
+    "analoggenie": {
+     "k": 41,
+     "n": 44,
+     "rate": 0.9318
+    },
+    "analogretriever": {
+     "k": 0,
+     "n": 3,
+     "rate": 0.0
+    },
+    "image2net": {
+     "k": 1,
+     "n": 3,
+     "rate": 0.3333
+    }
+   }
+  },
+  "brief_function_type_ok@logic": {
+   "desc": "circuit-function hypothesis (recognition: against the benchmark's type label) (logic)",
+   "k": 7,
+   "n": 23,
+   "rate": 0.3043,
+   "by_dataset": {
+    "analoggenie": {
+     "k": 0,
+     "n": 9,
+     "rate": 0.0
+    },
+    "analogretriever": {
+     "k": 2,
+     "n": 5,
+     "rate": 0.4
+    },
+    "circuitthink": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0
+    },
+    "image2net": {
+     "k": 5,
+     "n": 8,
+     "rate": 0.625
+    }
+   }
+  },
+  "brief_function_type_ok@mirror_bias": {
+   "desc": "circuit-function hypothesis (recognition: against the benchmark's type label) (mirror_bias)",
+   "k": 108,
+   "n": 254,
+   "rate": 0.4252,
+   "by_dataset": {
+    "amsnet": {
+     "k": 17,
+     "n": 37,
+     "rate": 0.4595
+    },
+    "analoggenie": {
+     "k": 41,
+     "n": 124,
+     "rate": 0.3306
+    },
+    "analogretriever": {
+     "k": 28,
+     "n": 55,
+     "rate": 0.5091
+    },
+    "circuitthink": {
+     "k": 4,
+     "n": 8,
+     "rate": 0.5
+    },
+    "image2net": {
+     "k": 18,
+     "n": 30,
+     "rate": 0.6
+    }
+   }
+  },
+  "brief_function_type_ok@regenerative_latch": {
+   "desc": "circuit-function hypothesis (recognition: against the benchmark's type label) (regenerative_latch)",
+   "k": 30,
+   "n": 41,
+   "rate": 0.7317,
+   "by_dataset": {
+    "amsnet": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0
+    },
+    "analoggenie": {
+     "k": 22,
+     "n": 29,
+     "rate": 0.7586
+    },
+    "analogretriever": {
+     "k": 3,
+     "n": 6,
+     "rate": 0.5
+    },
+    "circuitthink": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 3,
+     "n": 3,
+     "rate": 1.0
+    }
+   }
+  },
+  "brief_function_type_ok@rf_lc": {
+   "desc": "circuit-function hypothesis (recognition: against the benchmark's type label) (rf_lc)",
+   "k": 119,
+   "n": 224,
+   "rate": 0.5312,
+   "by_dataset": {
+    "analoggenie": {
+     "k": 69,
+     "n": 157,
+     "rate": 0.4395
+    },
+    "analogretriever": {
+     "k": 16,
+     "n": 21,
+     "rate": 0.7619
+    },
+    "circuitthink": {
+     "k": 5,
+     "n": 5,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 29,
+     "n": 41,
+     "rate": 0.7073
+    }
+   }
+  },
+  "brief_function_type_ok@small_signal": {
+   "desc": "circuit-function hypothesis (recognition: against the benchmark's type label) (small_signal)",
+   "k": 102,
+   "n": 114,
+   "rate": 0.8947,
+   "by_dataset": {
+    "amsnet": {
+     "k": 4,
+     "n": 4,
+     "rate": 1.0
+    },
+    "analogretriever": {
+     "k": 86,
+     "n": 95,
+     "rate": 0.9053
+    },
+    "image2net": {
+     "k": 12,
+     "n": 15,
+     "rate": 0.8
+    }
+   }
+  },
+  "brief_function_type_ok@switched_capacitor": {
+   "desc": "circuit-function hypothesis (recognition: against the benchmark's type label) (switched_capacitor)",
+   "k": 107,
+   "n": 123,
+   "rate": 0.8699,
+   "by_dataset": {
+    "amsnet": {
+     "k": 4,
+     "n": 4,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 77,
+     "n": 83,
+     "rate": 0.9277
+    },
+    "analogretriever": {
+     "k": 6,
+     "n": 8,
+     "rate": 0.75
+    },
+    "image2net": {
+     "k": 20,
+     "n": 28,
+     "rate": 0.7143
+    }
+   }
+  },
+  "brief_high_fanout_labelled": {
+   "desc": "high fan-out net (read as a label candidate)",
+   "k": 1076,
+   "n": 4458,
+   "rate": 0.2414,
+   "by_dataset": {
+    "amsnet": {
+     "k": 4,
+     "n": 145,
+     "rate": 0.0276
+    },
+    "analoggenie": {
+     "k": 981,
+     "n": 2797,
+     "rate": 0.3507
+    },
+    "analogretriever": {
+     "k": 24,
+     "n": 700,
+     "rate": 0.0343
+    },
+    "circuitthink": {
+     "k": 3,
+     "n": 54,
+     "rate": 0.0556
+    },
+    "image2net": {
+     "k": 64,
+     "n": 762,
+     "rate": 0.084
+    }
+   }
+  },
+  "brief_inverter_stacked": {
+   "desc": "PMOS directly above the NMOS",
+   "k": 131,
+   "n": 143,
+   "rate": 0.9161,
+   "by_dataset": {
+    "amsnet": {
+     "k": 10,
+     "n": 10,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 61,
+     "n": 65,
+     "rate": 0.9385
+    },
+    "analogretriever": {
+     "k": 15,
+     "n": 21,
+     "rate": 0.7143
+    },
+    "circuitthink": {
+     "k": 3,
+     "n": 3,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 42,
+     "n": 44,
+     "rate": 0.9545
+    }
+   }
+  },
+  "brief_inverter_stacked@high": {
+   "desc": "PMOS directly above the NMOS (high)",
+   "k": 75,
+   "n": 80,
+   "rate": 0.9375,
+   "by_dataset": {
+    "amsnet": {
+     "k": 8,
+     "n": 8,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 36,
+     "n": 38,
+     "rate": 0.9474
+    },
+    "analogretriever": {
+     "k": 8,
+     "n": 9,
+     "rate": 0.8889
+    },
+    "circuitthink": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 22,
+     "n": 24,
+     "rate": 0.9167
+    }
+   }
+  },
+  "brief_inverter_stacked@medium": {
+   "desc": "PMOS directly above the NMOS (medium)",
+   "k": 56,
+   "n": 63,
+   "rate": 0.8889,
+   "by_dataset": {
+    "amsnet": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 25,
+     "n": 27,
+     "rate": 0.9259
+    },
+    "analogretriever": {
+     "k": 7,
+     "n": 12,
+     "rate": 0.5833
+    },
+    "circuitthink": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 20,
+     "n": 20,
+     "rate": 1.0
+    }
+   }
+  },
+  "brief_levels_order_above": {
+   "desc": "stack levels: a lower level number above (per device pair of different levels)",
+   "k": 66243,
+   "n": 88874,
+   "rate": 0.7454,
+   "by_dataset": {
+    "amsnet": {
+     "k": 1857,
+     "n": 1999,
+     "rate": 0.929
+    },
+    "analoggenie": {
+     "k": 48851,
+     "n": 67435,
+     "rate": 0.7244
+    },
+    "analogretriever": {
+     "k": 6540,
+     "n": 8083,
+     "rate": 0.8091
+    },
+    "circuitthink": {
+     "k": 470,
+     "n": 515,
+     "rate": 0.9126
+    },
+    "image2net": {
+     "k": 8525,
+     "n": 10842,
+     "rate": 0.7863
+    }
+   }
+  },
+  "brief_levels_same_row": {
+   "desc": "stack levels: devices of one level (read as one row; per device pair)",
+   "k": 17341,
+   "n": 47902,
+   "rate": 0.362,
+   "by_dataset": {
+    "amsnet": {
+     "k": 511,
+     "n": 1193,
+     "rate": 0.4283
+    },
+    "analoggenie": {
+     "k": 12281,
+     "n": 33816,
+     "rate": 0.3632
+    },
+    "analogretriever": {
+     "k": 2344,
+     "n": 6142,
+     "rate": 0.3816
+    },
+    "circuitthink": {
+     "k": 140,
+     "n": 307,
+     "rate": 0.456
+    },
+    "image2net": {
+     "k": 2065,
+     "n": 6444,
+     "rate": 0.3205
+    }
+   }
+  },
+  "brief_load_one_row": {
+   "desc": "loads of a pair level",
+   "k": 289,
+   "n": 313,
+   "rate": 0.9233,
+   "by_dataset": {
+    "amsnet": {
+     "k": 41,
+     "n": 42,
+     "rate": 0.9762
+    },
+    "analoggenie": {
+     "k": 162,
+     "n": 177,
+     "rate": 0.9153
+    },
+    "analogretriever": {
+     "k": 59,
+     "n": 64,
+     "rate": 0.9219
+    },
+    "circuitthink": {
+     "k": 2,
+     "n": 3,
+     "rate": 0.6667
+    },
+    "image2net": {
+     "k": 25,
+     "n": 27,
+     "rate": 0.9259
+    }
+   }
+  },
+  "brief_load_one_row@high": {
+   "desc": "loads of a pair level (high)",
+   "k": 277,
+   "n": 296,
+   "rate": 0.9358,
+   "by_dataset": {
+    "amsnet": {
+     "k": 39,
+     "n": 40,
+     "rate": 0.975
+    },
+    "analoggenie": {
+     "k": 155,
+     "n": 170,
+     "rate": 0.9118
+    },
+    "analogretriever": {
+     "k": 59,
+     "n": 61,
+     "rate": 0.9672
+    },
+    "circuitthink": {
+     "k": 1,
+     "n": 2,
+     "rate": 0.5
+    },
+    "image2net": {
+     "k": 23,
+     "n": 23,
+     "rate": 1.0
+    }
+   }
+  },
+  "brief_load_one_row@medium": {
+   "desc": "loads of a pair level (medium)",
+   "k": 12,
+   "n": 17,
+   "rate": 0.7059,
+   "by_dataset": {
+    "amsnet": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 7,
+     "n": 7,
+     "rate": 1.0
+    },
+    "analogretriever": {
+     "k": 0,
+     "n": 3,
+     "rate": 0.0
+    },
+    "circuitthink": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 2,
+     "n": 4,
+     "rate": 0.5
+    }
+   }
+  },
+  "brief_mirror_load_one_row": {
+   "desc": "H3.5: active-load mirror in one row",
+   "k": 375,
+   "n": 414,
+   "rate": 0.9058,
+   "by_dataset": {
+    "amsnet": {
+     "k": 10,
+     "n": 10,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 300,
+     "n": 335,
+     "rate": 0.8955
+    },
+    "analogretriever": {
+     "k": 30,
+     "n": 31,
+     "rate": 0.9677
+    },
+    "circuitthink": {
+     "k": 7,
+     "n": 7,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 28,
+     "n": 31,
+     "rate": 0.9032
+    }
+   }
+  },
+  "brief_mirror_load_one_row@high": {
+   "desc": "H3.5: active-load mirror in one row (high)",
+   "k": 375,
+   "n": 414,
+   "rate": 0.9058,
+   "by_dataset": {
+    "amsnet": {
+     "k": 10,
+     "n": 10,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 300,
+     "n": 335,
+     "rate": 0.8955
+    },
+    "analogretriever": {
+     "k": 30,
+     "n": 31,
+     "rate": 0.9677
+    },
+    "circuitthink": {
+     "k": 7,
+     "n": 7,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 28,
+     "n": 31,
+     "rate": 0.9032
+    }
+   }
+  },
+  "brief_mirror_one_row": {
+   "desc": "H4.1: bias mirror in one row",
+   "k": 846,
+   "n": 961,
+   "rate": 0.8803,
+   "by_dataset": {
+    "amsnet": {
+     "k": 44,
+     "n": 44,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 628,
+     "n": 736,
+     "rate": 0.8533
+    },
+    "analogretriever": {
+     "k": 83,
+     "n": 84,
+     "rate": 0.9881
+    },
+    "circuitthink": {
+     "k": 11,
+     "n": 11,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 80,
+     "n": 86,
+     "rate": 0.9302
+    }
+   }
+  },
+  "brief_mirror_one_row@high": {
+   "desc": "H4.1: bias mirror in one row (high)",
+   "k": 243,
+   "n": 329,
+   "rate": 0.7386,
+   "by_dataset": {
+    "amsnet": {
+     "k": 27,
+     "n": 27,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 155,
+     "n": 238,
+     "rate": 0.6513
+    },
+    "analogretriever": {
+     "k": 29,
+     "n": 29,
+     "rate": 1.0
+    },
+    "circuitthink": {
+     "k": 8,
+     "n": 8,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 24,
+     "n": 27,
+     "rate": 0.8889
+    }
+   }
+  },
+  "brief_mirror_one_row@high|one": {
+   "desc": "H4.1: bias mirror in one row (high|one)",
+   "k": 176,
+   "n": 223,
+   "rate": 0.7892,
+   "by_dataset": {
+    "amsnet": {
+     "k": 26,
+     "n": 26,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 109,
+     "n": 156,
+     "rate": 0.6987
+    },
+    "analogretriever": {
+     "k": 18,
+     "n": 18,
+     "rate": 1.0
+    },
+    "circuitthink": {
+     "k": 8,
+     "n": 8,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 15,
+     "n": 15,
+     "rate": 1.0
+    }
+   }
+  },
+  "brief_mirror_one_row@high|several": {
+   "desc": "H4.1: bias mirror in one row (high|several)",
+   "k": 67,
+   "n": 106,
+   "rate": 0.6321,
+   "by_dataset": {
+    "amsnet": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 46,
+     "n": 82,
+     "rate": 0.561
+    },
+    "analogretriever": {
+     "k": 11,
+     "n": 11,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 9,
+     "n": 12,
+     "rate": 0.75
+    }
+   }
+  },
+  "brief_mirror_one_row@medium": {
+   "desc": "H4.1: bias mirror in one row (medium)",
+   "k": 603,
+   "n": 632,
+   "rate": 0.9541,
+   "by_dataset": {
+    "amsnet": {
+     "k": 17,
+     "n": 17,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 473,
+     "n": 498,
+     "rate": 0.9498
+    },
+    "analogretriever": {
+     "k": 54,
+     "n": 55,
+     "rate": 0.9818
+    },
+    "circuitthink": {
+     "k": 3,
+     "n": 3,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 56,
+     "n": 59,
+     "rate": 0.9492
+    }
+   }
+  },
+  "brief_mirror_one_row@medium|one": {
+   "desc": "H4.1: bias mirror in one row (medium|one)",
+   "k": 480,
+   "n": 498,
+   "rate": 0.9639,
+   "by_dataset": {
+    "amsnet": {
+     "k": 16,
+     "n": 16,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 375,
+     "n": 391,
+     "rate": 0.9591
+    },
+    "analogretriever": {
+     "k": 45,
+     "n": 46,
+     "rate": 0.9783
+    },
+    "circuitthink": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 43,
+     "n": 44,
+     "rate": 0.9773
+    }
+   }
+  },
+  "brief_mirror_one_row@medium|several": {
+   "desc": "H4.1: bias mirror in one row (medium|several)",
+   "k": 123,
+   "n": 134,
+   "rate": 0.9179,
+   "by_dataset": {
+    "amsnet": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 98,
+     "n": 107,
+     "rate": 0.9159
+    },
+    "analogretriever": {
+     "k": 9,
+     "n": 9,
+     "rate": 1.0
+    },
+    "circuitthink": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 13,
+     "n": 15,
+     "rate": 0.8667
+    }
+   }
+  },
+  "brief_mirror_one_row@one": {
+   "desc": "H4.1: bias mirror in one row (one)",
+   "k": 656,
+   "n": 721,
+   "rate": 0.9098,
+   "by_dataset": {
+    "amsnet": {
+     "k": 42,
+     "n": 42,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 484,
+     "n": 547,
+     "rate": 0.8848
+    },
+    "analogretriever": {
+     "k": 63,
+     "n": 64,
+     "rate": 0.9844
+    },
+    "circuitthink": {
+     "k": 9,
+     "n": 9,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 58,
+     "n": 59,
+     "rate": 0.9831
+    }
+   }
+  },
+  "brief_mirror_one_row@several": {
+   "desc": "H4.1: bias mirror in one row (several)",
+   "k": 190,
+   "n": 240,
+   "rate": 0.7917,
+   "by_dataset": {
+    "amsnet": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 144,
+     "n": 189,
+     "rate": 0.7619
+    },
+    "analogretriever": {
+     "k": 20,
+     "n": 20,
+     "rate": 1.0
+    },
+    "circuitthink": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 22,
+     "n": 27,
+     "rate": 0.8148
+    }
+   }
+  },
+  "brief_mirror_ref_end_ref_at_end": {
+   "desc": "H4.1: reference at an end of the row",
+   "k": 814,
+   "n": 961,
+   "rate": 0.847,
+   "by_dataset": {
+    "amsnet": {
+     "k": 44,
+     "n": 44,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 602,
+     "n": 736,
+     "rate": 0.8179
+    },
+    "analogretriever": {
+     "k": 81,
+     "n": 84,
+     "rate": 0.9643
+    },
+    "circuitthink": {
+     "k": 10,
+     "n": 11,
+     "rate": 0.9091
+    },
+    "image2net": {
+     "k": 77,
+     "n": 86,
+     "rate": 0.8953
+    }
+   }
+  },
+  "brief_mirror_ref_end_ref_at_end@high": {
+   "desc": "H4.1: reference at an end of the row (high)",
+   "k": 282,
+   "n": 329,
+   "rate": 0.8571,
+   "by_dataset": {
+    "amsnet": {
+     "k": 27,
+     "n": 27,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 196,
+     "n": 238,
+     "rate": 0.8235
+    },
+    "analogretriever": {
+     "k": 27,
+     "n": 29,
+     "rate": 0.931
+    },
+    "circuitthink": {
+     "k": 8,
+     "n": 8,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 24,
+     "n": 27,
+     "rate": 0.8889
+    }
+   }
+  },
+  "brief_mirror_ref_end_ref_at_end@high|one": {
+   "desc": "H4.1: reference at an end of the row (high|one)",
+   "k": 222,
+   "n": 223,
+   "rate": 0.9955,
+   "by_dataset": {
+    "amsnet": {
+     "k": 26,
+     "n": 26,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 155,
+     "n": 156,
+     "rate": 0.9936
+    },
+    "analogretriever": {
+     "k": 18,
+     "n": 18,
+     "rate": 1.0
+    },
+    "circuitthink": {
+     "k": 8,
+     "n": 8,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 15,
+     "n": 15,
+     "rate": 1.0
+    }
+   }
+  },
+  "brief_mirror_ref_end_ref_at_end@high|several": {
+   "desc": "H4.1: reference at an end of the row (high|several)",
+   "k": 60,
+   "n": 106,
+   "rate": 0.566,
+   "by_dataset": {
+    "amsnet": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 41,
+     "n": 82,
+     "rate": 0.5
+    },
+    "analogretriever": {
+     "k": 9,
+     "n": 11,
+     "rate": 0.8182
+    },
+    "image2net": {
+     "k": 9,
+     "n": 12,
+     "rate": 0.75
+    }
+   }
+  },
+  "brief_mirror_ref_end_ref_at_end@medium": {
+   "desc": "H4.1: reference at an end of the row (medium)",
+   "k": 532,
+   "n": 632,
+   "rate": 0.8418,
+   "by_dataset": {
+    "amsnet": {
+     "k": 17,
+     "n": 17,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 406,
+     "n": 498,
+     "rate": 0.8153
+    },
+    "analogretriever": {
+     "k": 54,
+     "n": 55,
+     "rate": 0.9818
+    },
+    "circuitthink": {
+     "k": 2,
+     "n": 3,
+     "rate": 0.6667
+    },
+    "image2net": {
+     "k": 53,
+     "n": 59,
+     "rate": 0.8983
+    }
+   }
+  },
+  "brief_mirror_ref_end_ref_at_end@medium|one": {
+   "desc": "H4.1: reference at an end of the row (medium|one)",
+   "k": 497,
+   "n": 498,
+   "rate": 0.998,
+   "by_dataset": {
+    "amsnet": {
+     "k": 16,
+     "n": 16,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 390,
+     "n": 391,
+     "rate": 0.9974
+    },
+    "analogretriever": {
+     "k": 46,
+     "n": 46,
+     "rate": 1.0
+    },
+    "circuitthink": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 44,
+     "n": 44,
+     "rate": 1.0
+    }
+   }
+  },
+  "brief_mirror_ref_end_ref_at_end@medium|several": {
+   "desc": "H4.1: reference at an end of the row (medium|several)",
+   "k": 35,
+   "n": 134,
+   "rate": 0.2612,
+   "by_dataset": {
+    "amsnet": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 16,
+     "n": 107,
+     "rate": 0.1495
+    },
+    "analogretriever": {
+     "k": 8,
+     "n": 9,
+     "rate": 0.8889
+    },
+    "circuitthink": {
+     "k": 1,
+     "n": 2,
+     "rate": 0.5
+    },
+    "image2net": {
+     "k": 9,
+     "n": 15,
+     "rate": 0.6
+    }
+   }
+  },
+  "brief_mirror_ref_end_ref_at_end@one": {
+   "desc": "H4.1: reference at an end of the row (one)",
+   "k": 719,
+   "n": 721,
+   "rate": 0.9972,
+   "by_dataset": {
+    "amsnet": {
+     "k": 42,
+     "n": 42,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 545,
+     "n": 547,
+     "rate": 0.9963
+    },
+    "analogretriever": {
+     "k": 64,
+     "n": 64,
+     "rate": 1.0
+    },
+    "circuitthink": {
+     "k": 9,
+     "n": 9,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 59,
+     "n": 59,
+     "rate": 1.0
+    }
+   }
+  },
+  "brief_mirror_ref_end_ref_at_end@several": {
+   "desc": "H4.1: reference at an end of the row (several)",
+   "k": 95,
+   "n": 240,
+   "rate": 0.3958,
+   "by_dataset": {
+    "amsnet": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 57,
+     "n": 189,
+     "rate": 0.3016
+    },
+    "analogretriever": {
+     "k": 17,
+     "n": 20,
+     "rate": 0.85
+    },
+    "circuitthink": {
+     "k": 1,
+     "n": 2,
+     "rate": 0.5
+    },
+    "image2net": {
+     "k": 18,
+     "n": 27,
+     "rate": 0.6667
+    }
+   }
+  },
+  "brief_port_dir_side_ok": {
+   "desc": "hypothesis 'port X is probably an input / output' (H7.1: inputs left, outputs right)",
+   "k": 519,
+   "n": 1202,
+   "rate": 0.4318,
+   "by_dataset": {
+    "amsnet": {
+     "k": 40,
+     "n": 68,
+     "rate": 0.5882
+    },
+    "analoggenie": {
+     "k": 271,
+     "n": 688,
+     "rate": 0.3939
+    },
+    "analogretriever": {
+     "k": 137,
+     "n": 284,
+     "rate": 0.4824
+    },
+    "circuitthink": {
+     "k": 4,
+     "n": 13,
+     "rate": 0.3077
+    },
+    "image2net": {
+     "k": 67,
+     "n": 149,
+     "rate": 0.4497
+    }
+   }
+  },
+  "brief_port_dir_side_ok@in": {
+   "desc": "hypothesis 'port X is probably an input / output' (H7.1: inputs left, outputs right) (in)",
+   "k": 317,
+   "n": 768,
+   "rate": 0.4128,
+   "by_dataset": {
+    "amsnet": {
+     "k": 10,
+     "n": 16,
+     "rate": 0.625
+    },
+    "analoggenie": {
+     "k": 178,
+     "n": 478,
+     "rate": 0.3724
+    },
+    "analogretriever": {
+     "k": 91,
+     "n": 174,
+     "rate": 0.523
+    },
+    "circuitthink": {
+     "k": 3,
+     "n": 8,
+     "rate": 0.375
+    },
+    "image2net": {
+     "k": 35,
+     "n": 92,
+     "rate": 0.3804
+    }
+   }
+  },
+  "brief_port_dir_side_ok@out": {
+   "desc": "hypothesis 'port X is probably an input / output' (H7.1: inputs left, outputs right) (out)",
+   "k": 202,
+   "n": 434,
+   "rate": 0.4654,
+   "by_dataset": {
+    "amsnet": {
+     "k": 30,
+     "n": 52,
+     "rate": 0.5769
+    },
+    "analoggenie": {
+     "k": 93,
+     "n": 210,
+     "rate": 0.4429
+    },
+    "analogretriever": {
+     "k": 46,
+     "n": 110,
+     "rate": 0.4182
+    },
+    "circuitthink": {
+     "k": 1,
+     "n": 5,
+     "rate": 0.2
+    },
+    "image2net": {
+     "k": 32,
+     "n": 57,
+     "rate": 0.5614
+    }
+   }
+  },
+  "brief_rail_like_labelled": {
+   "desc": "'draw it like a rail': drawn in pieces joined by name",
+   "k": 32,
+   "n": 130,
+   "rate": 0.2462,
+   "by_dataset": {
+    "analoggenie": {
+     "k": 30,
+     "n": 122,
+     "rate": 0.2459
+    },
+    "circuitthink": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0
+    },
+    "image2net": {
+     "k": 2,
+     "n": 7,
+     "rate": 0.2857
+    }
+   }
+  },
+  "brief_signal_path_ltr_step": {
+   "desc": "H1.2: the path reads left to right (per step)",
+   "k": 2270,
+   "n": 2747,
+   "rate": 0.8264,
+   "by_dataset": {
+    "amsnet": {
+     "k": 177,
+     "n": 232,
+     "rate": 0.7629
+    },
+    "analoggenie": {
+     "k": 942,
+     "n": 1182,
+     "rate": 0.797
+    },
+    "analogretriever": {
+     "k": 632,
+     "n": 735,
+     "rate": 0.8599
+    },
+    "circuitthink": {
+     "k": 28,
+     "n": 37,
+     "rate": 0.7568
+    },
+    "image2net": {
+     "k": 491,
+     "n": 561,
+     "rate": 0.8752
+    }
+   }
+  },
+  "brief_signal_path_ltr_step@names": {
+   "desc": "H1.2: the path reads left to right (per step) (names)",
+   "k": 1644,
+   "n": 1981,
+   "rate": 0.8299,
+   "by_dataset": {
+    "amsnet": {
+     "k": 176,
+     "n": 231,
+     "rate": 0.7619
+    },
+    "analoggenie": {
+     "k": 497,
+     "n": 635,
+     "rate": 0.7827
+    },
+    "analogretriever": {
+     "k": 495,
+     "n": 573,
+     "rate": 0.8639
+    },
+    "circuitthink": {
+     "k": 21,
+     "n": 29,
+     "rate": 0.7241
+    },
+    "image2net": {
+     "k": 455,
+     "n": 513,
+     "rate": 0.8869
+    }
+   }
+  },
+  "brief_signal_path_ltr_step@topology": {
+   "desc": "H1.2: the path reads left to right (per step) (topology)",
+   "k": 626,
+   "n": 766,
+   "rate": 0.8172,
+   "by_dataset": {
+    "amsnet": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 445,
+     "n": 547,
+     "rate": 0.8135
+    },
+    "analogretriever": {
+     "k": 137,
+     "n": 162,
+     "rate": 0.8457
+    },
+    "circuitthink": {
+     "k": 7,
+     "n": 8,
+     "rate": 0.875
+    },
+    "image2net": {
+     "k": 36,
+     "n": 48,
+     "rate": 0.75
+    }
+   }
+  },
+  "brief_source_coupled_group_one_row": {
+   "desc": "source-coupled devices level",
+   "k": 1,
+   "n": 2,
+   "rate": 0.5,
+   "by_dataset": {
+    "analoggenie": {
+     "k": 1,
+     "n": 2,
+     "rate": 0.5
+    }
+   }
+  },
+  "brief_source_coupled_group_one_row@low": {
+   "desc": "source-coupled devices level (low)",
+   "k": 1,
+   "n": 2,
+   "rate": 0.5,
+   "by_dataset": {
+    "analoggenie": {
+     "k": 1,
+     "n": 2,
+     "rate": 0.5
+    }
+   }
+  },
+  "brief_stack_same_col": {
+   "desc": "stacked input in one column",
+   "k": 50,
+   "n": 73,
+   "rate": 0.6849,
+   "by_dataset": {
+    "amsnet": {
+     "k": 5,
+     "n": 9,
+     "rate": 0.5556
+    },
+    "analoggenie": {
+     "k": 25,
+     "n": 40,
+     "rate": 0.625
+    },
+    "analogretriever": {
+     "k": 9,
+     "n": 13,
+     "rate": 0.6923
+    },
+    "image2net": {
+     "k": 11,
+     "n": 11,
+     "rate": 1.0
+    }
+   }
+  },
+  "brief_stack_same_col@low": {
+   "desc": "stacked input in one column (low)",
+   "k": 50,
+   "n": 73,
+   "rate": 0.6849,
+   "by_dataset": {
+    "amsnet": {
+     "k": 5,
+     "n": 9,
+     "rate": 0.5556
+    },
+    "analoggenie": {
+     "k": 25,
+     "n": 40,
+     "rate": 0.625
+    },
+    "analogretriever": {
+     "k": 9,
+     "n": 13,
+     "rate": 0.6923
+    },
+    "image2net": {
+     "k": 11,
+     "n": 11,
+     "rate": 1.0
+    }
+   }
+  },
+  "brief_tail_centred_centred": {
+   "desc": "H3.3: tail centred on the pair's axis",
+   "k": 658,
+   "n": 910,
+   "rate": 0.7231,
+   "by_dataset": {
+    "amsnet": {
+     "k": 61,
+     "n": 70,
+     "rate": 0.8714
+    },
+    "analoggenie": {
+     "k": 394,
+     "n": 609,
+     "rate": 0.647
+    },
+    "analogretriever": {
+     "k": 123,
+     "n": 132,
+     "rate": 0.9318
+    },
+    "circuitthink": {
+     "k": 8,
+     "n": 8,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 72,
+     "n": 91,
+     "rate": 0.7912
+    }
+   }
+  },
+  "brief_tail_centred_centred@high": {
+   "desc": "H3.3: tail centred on the pair's axis (high)",
+   "k": 519,
+   "n": 613,
+   "rate": 0.8467,
+   "by_dataset": {
+    "amsnet": {
+     "k": 57,
+     "n": 60,
+     "rate": 0.95
+    },
+    "analoggenie": {
+     "k": 310,
+     "n": 387,
+     "rate": 0.801
+    },
+    "analogretriever": {
+     "k": 92,
+     "n": 97,
+     "rate": 0.9485
+    },
+    "circuitthink": {
+     "k": 8,
+     "n": 8,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 52,
+     "n": 61,
+     "rate": 0.8525
+    }
+   }
+  },
+  "brief_tail_centred_centred@low": {
+   "desc": "H3.3: tail centred on the pair's axis (low)",
+   "k": 54,
+   "n": 77,
+   "rate": 0.7013,
+   "by_dataset": {
+    "amsnet": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 40,
+     "n": 63,
+     "rate": 0.6349
+    },
+    "analogretriever": {
+     "k": 11,
+     "n": 11,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0
+    }
+   }
+  },
+  "brief_tail_centred_centred@medium": {
+   "desc": "H3.3: tail centred on the pair's axis (medium)",
+   "k": 85,
+   "n": 220,
+   "rate": 0.3864,
+   "by_dataset": {
+    "amsnet": {
+     "k": 3,
+     "n": 9,
+     "rate": 0.3333
+    },
+    "analoggenie": {
+     "k": 44,
+     "n": 159,
+     "rate": 0.2767
+    },
+    "analogretriever": {
+     "k": 20,
+     "n": 24,
+     "rate": 0.8333
+    },
+    "image2net": {
+     "k": 18,
+     "n": 28,
+     "rate": 0.6429
+    }
+   }
+  },
+  "brief_tail_rail_side": {
+   "desc": "H3.3: tail on the rail side of its pair",
+   "k": 799,
+   "n": 910,
+   "rate": 0.878,
+   "by_dataset": {
+    "amsnet": {
+     "k": 70,
+     "n": 70,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 506,
+     "n": 609,
+     "rate": 0.8309
+    },
+    "analogretriever": {
+     "k": 131,
+     "n": 132,
+     "rate": 0.9924
+    },
+    "circuitthink": {
+     "k": 8,
+     "n": 8,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 84,
+     "n": 91,
+     "rate": 0.9231
+    }
+   }
+  },
+  "brief_tail_rail_side@high": {
+   "desc": "H3.3: tail on the rail side of its pair (high)",
+   "k": 592,
+   "n": 613,
+   "rate": 0.9657,
+   "by_dataset": {
+    "amsnet": {
+     "k": 60,
+     "n": 60,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 366,
+     "n": 387,
+     "rate": 0.9457
+    },
+    "analogretriever": {
+     "k": 97,
+     "n": 97,
+     "rate": 1.0
+    },
+    "circuitthink": {
+     "k": 8,
+     "n": 8,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 61,
+     "n": 61,
+     "rate": 1.0
+    }
+   }
+  },
+  "brief_tail_rail_side@low": {
+   "desc": "H3.3: tail on the rail side of its pair (low)",
+   "k": 59,
+   "n": 77,
+   "rate": 0.7662,
+   "by_dataset": {
+    "amsnet": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 45,
+     "n": 63,
+     "rate": 0.7143
+    },
+    "analogretriever": {
+     "k": 11,
+     "n": 11,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0
+    }
+   }
+  },
+  "brief_tail_rail_side@medium": {
+   "desc": "H3.3: tail on the rail side of its pair (medium)",
+   "k": 148,
+   "n": 220,
+   "rate": 0.6727,
+   "by_dataset": {
+    "amsnet": {
+     "k": 9,
+     "n": 9,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 95,
+     "n": 159,
+     "rate": 0.5975
+    },
+    "analogretriever": {
+     "k": 23,
+     "n": 24,
+     "rate": 0.9583
+    },
+    "image2net": {
+     "k": 21,
+     "n": 28,
+     "rate": 0.75
     }
    }
   },
@@ -248,11 +3150,177 @@
     }
    }
   },
+  "cascode_same_col@series": {
+   "desc": "cascode pair in one column, series node (the node joins only the two devices)",
+   "k": 524,
+   "n": 771,
+   "rate": 0.6796,
+   "by_dataset": {
+    "amsnet": {
+     "k": 45,
+     "n": 51,
+     "rate": 0.8824
+    },
+    "analoggenie": {
+     "k": 307,
+     "n": 523,
+     "rate": 0.587
+    },
+    "analogretriever": {
+     "k": 91,
+     "n": 106,
+     "rate": 0.8585
+    },
+    "circuitthink": {
+     "k": 5,
+     "n": 6,
+     "rate": 0.8333
+    },
+    "image2net": {
+     "k": 76,
+     "n": 85,
+     "rate": 0.8941
+    }
+   }
+  },
+  "cascode_same_col@shared": {
+   "desc": "cascode pair in one column, shared node (the node also feeds other devices)",
+   "k": 511,
+   "n": 919,
+   "rate": 0.556,
+   "by_dataset": {
+    "amsnet": {
+     "k": 20,
+     "n": 29,
+     "rate": 0.6897
+    },
+    "analoggenie": {
+     "k": 382,
+     "n": 668,
+     "rate": 0.5719
+    },
+    "analogretriever": {
+     "k": 63,
+     "n": 125,
+     "rate": 0.504
+    },
+    "circuitthink": {
+     "k": 4,
+     "n": 12,
+     "rate": 0.3333
+    },
+    "image2net": {
+     "k": 42,
+     "n": 85,
+     "rate": 0.4941
+    }
+   }
+  },
+  "clocked_pass_horizontal": {
+   "desc": "clocked pass switch (gate on a clock / phase net, both channel nets non-rail) drawn horizontal",
+   "k": 187,
+   "n": 220,
+   "rate": 0.85,
+   "by_dataset": {
+    "amsnet": {
+     "k": 6,
+     "n": 6,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 160,
+     "n": 180,
+     "rate": 0.8889
+    },
+    "analogretriever": {
+     "k": 17,
+     "n": 18,
+     "rate": 0.9444
+    },
+    "image2net": {
+     "k": 4,
+     "n": 16,
+     "rate": 0.25
+    }
+   }
+  },
+  "converter_hyp_type_ok": {
+   "desc": "a switching-converter power train recognised (half bridge on an inductor): the benchmark's type is power",
+   "k": 73,
+   "n": 85,
+   "rate": 0.8588,
+   "by_dataset": {
+    "analoggenie": {
+     "k": 70,
+     "n": 80,
+     "rate": 0.875
+    },
+    "image2net": {
+     "k": 3,
+     "n": 5,
+     "rate": 0.6
+    }
+   }
+  },
+  "converter_inductor_horizontal": {
+   "desc": "power-train inductor drawn horizontal",
+   "k": 81,
+   "n": 90,
+   "rate": 0.9,
+   "by_dataset": {
+    "analoggenie": {
+     "k": 78,
+     "n": 84,
+     "rate": 0.9286
+    },
+    "image2net": {
+     "k": 3,
+     "n": 6,
+     "rate": 0.5
+    }
+   }
+  },
+  "converter_train_ltr": {
+   "desc": "whole power train (switches, inductor, output) reads left to right",
+   "k": 35,
+   "n": 90,
+   "rate": 0.3889,
+   "by_dataset": {
+    "analoggenie": {
+     "k": 33,
+     "n": 84,
+     "rate": 0.3929
+    },
+    "image2net": {
+     "k": 2,
+     "n": 6,
+     "rate": 0.3333
+    }
+   }
+  },
+  "converter_train_ltr_step": {
+   "desc": "power train step (switch node -> inductor -> output) not right to left",
+   "k": 82,
+   "n": 180,
+   "rate": 0.4556,
+   "by_dataset": {
+    "analoggenie": {
+     "k": 75,
+     "n": 168,
+     "rate": 0.4464
+    },
+    "image2net": {
+     "k": 7,
+     "n": 12,
+     "rate": 0.5833
+    }
+   }
+  },
   "current_flows_down": {
    "desc": "a device whose lower channel net feeds another device's upper net is drawn above it",
-   "k": 12178,
-   "n": 13109,
-   "rate": 0.929,
+   "k": 12128,
+   "n": 13053,
+   "rate": 0.9291,
    "by_dataset": {
     "amsnet": {
      "k": 856,
@@ -260,9 +3328,9 @@
      "rate": 0.9885
     },
     "analoggenie": {
-     "k": 7172,
-     "n": 7788,
-     "rate": 0.9209
+     "k": 7122,
+     "n": 7732,
+     "rate": 0.9211
     },
     "analogretriever": {
      "k": 2354,
@@ -283,9 +3351,9 @@
   },
   "diffpair_level": {
    "desc": "diff_pair halves on one row",
-   "k": 793,
-   "n": 867,
-   "rate": 0.9146,
+   "k": 791,
+   "n": 865,
+   "rate": 0.9145,
    "by_dataset": {
     "amsnet": {
      "k": 69,
@@ -293,9 +3361,9 @@
      "rate": 0.9324
     },
     "analoggenie": {
-     "k": 479,
-     "n": 524,
-     "rate": 0.9141
+     "k": 477,
+     "n": 522,
+     "rate": 0.9138
     },
     "analogretriever": {
      "k": 149,
@@ -382,9 +3450,9 @@
   },
   "diffpair_level@medium": {
    "desc": "diff_pair halves on one row (brief confidence medium)",
-   "k": 381,
-   "n": 429,
-   "rate": 0.8881,
+   "k": 379,
+   "n": 427,
+   "rate": 0.8876,
    "by_dataset": {
     "amsnet": {
      "k": 4,
@@ -392,9 +3460,9 @@
      "rate": 0.5714
     },
     "analoggenie": {
-     "k": 286,
-     "n": 316,
-     "rate": 0.9051
+     "k": 284,
+     "n": 314,
+     "rate": 0.9045
     },
     "analogretriever": {
      "k": 56,
@@ -415,9 +3483,9 @@
   },
   "diffpair_level_mirrored": {
    "desc": "diff_pair halves level and mirrored",
-   "k": 714,
-   "n": 867,
-   "rate": 0.8235,
+   "k": 712,
+   "n": 865,
+   "rate": 0.8231,
    "by_dataset": {
     "amsnet": {
      "k": 69,
@@ -425,9 +3493,9 @@
      "rate": 0.9324
     },
     "analoggenie": {
-     "k": 422,
-     "n": 524,
-     "rate": 0.8053
+     "k": 420,
+     "n": 522,
+     "rate": 0.8046
     },
     "analogretriever": {
      "k": 137,
@@ -514,9 +3582,9 @@
   },
   "diffpair_level_mirrored@medium": {
    "desc": "diff_pair halves level and mirrored (brief confidence medium)",
-   "k": 323,
-   "n": 429,
-   "rate": 0.7529,
+   "k": 321,
+   "n": 427,
+   "rate": 0.7518,
    "by_dataset": {
     "amsnet": {
      "k": 4,
@@ -524,9 +3592,9 @@
      "rate": 0.5714
     },
     "analoggenie": {
-     "k": 240,
-     "n": 316,
-     "rate": 0.7595
+     "k": 238,
+     "n": 314,
+     "rate": 0.758
     },
     "analogretriever": {
      "k": 47,
@@ -547,9 +3615,9 @@
   },
   "diffpair_mirrored": {
    "desc": "diff_pair halves mirror images (opposite gate sides)",
-   "k": 733,
-   "n": 867,
-   "rate": 0.8454,
+   "k": 731,
+   "n": 865,
+   "rate": 0.8451,
    "by_dataset": {
     "amsnet": {
      "k": 70,
@@ -557,9 +3625,9 @@
      "rate": 0.9459
     },
     "analoggenie": {
-     "k": 433,
-     "n": 524,
-     "rate": 0.8263
+     "k": 431,
+     "n": 522,
+     "rate": 0.8257
     },
     "analogretriever": {
      "k": 138,
@@ -646,9 +3714,9 @@
   },
   "diffpair_mirrored@medium": {
    "desc": "diff_pair halves mirror images (opposite gate sides) (brief confidence medium)",
-   "k": 333,
-   "n": 429,
-   "rate": 0.7762,
+   "k": 331,
+   "n": 427,
+   "rate": 0.7752,
    "by_dataset": {
     "amsnet": {
      "k": 4,
@@ -656,9 +3724,9 @@
      "rate": 0.5714
     },
     "analoggenie": {
-     "k": 246,
-     "n": 316,
-     "rate": 0.7785
+     "k": 244,
+     "n": 314,
+     "rate": 0.7771
     },
     "analogretriever": {
      "k": 48,
@@ -679,9 +3747,9 @@
   },
   "gate_faces_net": {
    "desc": "transistor control pin on the side where the other devices of its control net are",
-   "k": 6624,
-   "n": 8895,
-   "rate": 0.7447,
+   "k": 6612,
+   "n": 8875,
+   "rate": 0.745,
    "by_dataset": {
     "amsnet": {
      "k": 310,
@@ -689,9 +3757,9 @@
      "rate": 0.7561
     },
     "analoggenie": {
-     "k": 4145,
-     "n": 5973,
-     "rate": 0.694
+     "k": 4133,
+     "n": 5953,
+     "rate": 0.6943
     },
     "analogretriever": {
      "k": 1096,
@@ -710,11 +3778,227 @@
     }
    }
   },
+  "gate_port_inside": {
+   "desc": "gate-only port inside the drawing (not on an edge)",
+   "k": 586,
+   "n": 2981,
+   "rate": 0.1966,
+   "by_dataset": {
+    "amsnet": {
+     "k": 36,
+     "n": 347,
+     "rate": 0.1037
+    },
+    "analoggenie": {
+     "k": 421,
+     "n": 1787,
+     "rate": 0.2356
+    },
+    "analogretriever": {
+     "k": 73,
+     "n": 541,
+     "rate": 0.1349
+    },
+    "circuitthink": {
+     "k": 8,
+     "n": 29,
+     "rate": 0.2759
+    },
+    "image2net": {
+     "k": 48,
+     "n": 277,
+     "rate": 0.1733
+    }
+   }
+  },
+  "gate_port_nearest_edge": {
+   "desc": "gate-only port on the drawing edge nearest the centroid of the gates it drives",
+   "k": 1674,
+   "n": 2981,
+   "rate": 0.5616,
+   "by_dataset": {
+    "amsnet": {
+     "k": 238,
+     "n": 347,
+     "rate": 0.6859
+    },
+    "analoggenie": {
+     "k": 944,
+     "n": 1787,
+     "rate": 0.5283
+    },
+    "analogretriever": {
+     "k": 335,
+     "n": 541,
+     "rate": 0.6192
+    },
+    "circuitthink": {
+     "k": 14,
+     "n": 29,
+     "rate": 0.4828
+    },
+    "image2net": {
+     "k": 143,
+     "n": 277,
+     "rate": 0.5162
+    }
+   }
+  },
+  "horizontal_cap@series": {
+   "desc": "cap between two non-rail nets drawn horizontal",
+   "k": 1056,
+   "n": 1589,
+   "rate": 0.6646,
+   "by_dataset": {
+    "amsnet": {
+     "k": 35,
+     "n": 55,
+     "rate": 0.6364
+    },
+    "analoggenie": {
+     "k": 333,
+     "n": 653,
+     "rate": 0.51
+    },
+    "analogretriever": {
+     "k": 370,
+     "n": 439,
+     "rate": 0.8428
+    },
+    "circuitthink": {
+     "k": 15,
+     "n": 18,
+     "rate": 0.8333
+    },
+    "image2net": {
+     "k": 303,
+     "n": 424,
+     "rate": 0.7146
+    }
+   }
+  },
+  "horizontal_diode@series": {
+   "desc": "diode between two non-rail nets drawn horizontal",
+   "k": 152,
+   "n": 340,
+   "rate": 0.4471,
+   "by_dataset": {
+    "analoggenie": {
+     "k": 63,
+     "n": 89,
+     "rate": 0.7079
+    },
+    "analogretriever": {
+     "k": 43,
+     "n": 133,
+     "rate": 0.3233
+    },
+    "image2net": {
+     "k": 46,
+     "n": 118,
+     "rate": 0.3898
+    }
+   }
+  },
+  "horizontal_ind@series": {
+   "desc": "ind between two non-rail nets drawn horizontal",
+   "k": 197,
+   "n": 331,
+   "rate": 0.5952,
+   "by_dataset": {
+    "analoggenie": {
+     "k": 147,
+     "n": 223,
+     "rate": 0.6592
+    },
+    "analogretriever": {
+     "k": 5,
+     "n": 17,
+     "rate": 0.2941
+    },
+    "circuitthink": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 43,
+     "n": 89,
+     "rate": 0.4831
+    }
+   }
+  },
+  "horizontal_res@series": {
+   "desc": "res between two non-rail nets drawn horizontal",
+   "k": 1142,
+   "n": 2607,
+   "rate": 0.4381,
+   "by_dataset": {
+    "amsnet": {
+     "k": 68,
+     "n": 98,
+     "rate": 0.6939
+    },
+    "analoggenie": {
+     "k": 158,
+     "n": 855,
+     "rate": 0.1848
+    },
+    "analogretriever": {
+     "k": 592,
+     "n": 930,
+     "rate": 0.6366
+    },
+    "circuitthink": {
+     "k": 10,
+     "n": 14,
+     "rate": 0.7143
+    },
+    "image2net": {
+     "k": 314,
+     "n": 710,
+     "rate": 0.4423
+    }
+   }
+  },
+  "horizontal_twoterm@series": {
+   "desc": "resistor / capacitor / inductor between two non-rail nets drawn horizontal",
+   "k": 2395,
+   "n": 4527,
+   "rate": 0.529,
+   "by_dataset": {
+    "amsnet": {
+     "k": 103,
+     "n": 153,
+     "rate": 0.6732
+    },
+    "analoggenie": {
+     "k": 638,
+     "n": 1731,
+     "rate": 0.3686
+    },
+    "analogretriever": {
+     "k": 967,
+     "n": 1386,
+     "rate": 0.6977
+    },
+    "circuitthink": {
+     "k": 27,
+     "n": 34,
+     "rate": 0.7941
+    },
+    "image2net": {
+     "k": 660,
+     "n": 1223,
+     "rate": 0.5397
+    }
+   }
+  },
   "inputs_left_of_outputs": {
    "desc": "devices on input nets left of devices driving output nets (by name class)",
-   "k": 582,
-   "n": 601,
-   "rate": 0.9684,
+   "k": 581,
+   "n": 600,
+   "rate": 0.9683,
    "by_dataset": {
     "amsnet": {
      "k": 60,
@@ -722,9 +4006,9 @@
      "rate": 0.9677
     },
     "analoggenie": {
-     "k": 177,
-     "n": 192,
-     "rate": 0.9219
+     "k": 176,
+     "n": 191,
+     "rate": 0.9215
     },
     "analogretriever": {
      "k": 221,
@@ -743,11 +4027,151 @@
     }
    }
   },
+  "label_only_over_half": {
+   "desc": "more than half of the wireable devices reached only through labels (the R3 must-fix)",
+   "k": 1,
+   "n": 2370,
+   "rate": 0.0004,
+   "by_dataset": {
+    "amsnet": {
+     "k": 0,
+     "n": 262,
+     "rate": 0.0
+    },
+    "analoggenie": {
+     "k": 0,
+     "n": 858,
+     "rate": 0.0
+    },
+    "analogretriever": {
+     "k": 1,
+     "n": 871,
+     "rate": 0.0011
+    },
+    "circuitthink": {
+     "k": 0,
+     "n": 30,
+     "rate": 0.0
+    },
+    "image2net": {
+     "k": 0,
+     "n": 349,
+     "rate": 0.0
+    }
+   }
+  },
+  "latch_stacked": {
+   "desc": "cross-coupled devices above or below the input pair (stacked on its axis), not beside it",
+   "k": 19,
+   "n": 31,
+   "rate": 0.6129,
+   "by_dataset": {
+    "amsnet": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 14,
+     "n": 25,
+     "rate": 0.56
+    },
+    "circuitthink": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 2,
+     "n": 3,
+     "rate": 0.6667
+    }
+   }
+  },
+  "latch_stacked@comparator": {
+   "desc": "cross-coupled devices above or below the input pair (stacked on its axis), not beside it",
+   "k": 10,
+   "n": 16,
+   "rate": 0.625,
+   "by_dataset": {
+    "analoggenie": {
+     "k": 8,
+     "n": 13,
+     "rate": 0.6154
+    },
+    "circuitthink": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 1,
+     "n": 2,
+     "rate": 0.5
+    }
+   }
+  },
+  "latch_stacked@other_type": {
+   "desc": "cross-coupled devices above or below the input pair (stacked on its axis), not beside it",
+   "k": 9,
+   "n": 15,
+   "rate": 0.6,
+   "by_dataset": {
+    "amsnet": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 6,
+     "n": 12,
+     "rate": 0.5
+    },
+    "circuitthink": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0
+    }
+   }
+  },
+  "ldo_two_or_more_bands": {
+   "desc": "LDO drawn in two or more bands",
+   "k": 9,
+   "n": 52,
+   "rate": 0.1731,
+   "by_dataset": {
+    "amsnet": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0
+    },
+    "analoggenie": {
+     "k": 9,
+     "n": 44,
+     "rate": 0.2045
+    },
+    "analogretriever": {
+     "k": 0,
+     "n": 3,
+     "rate": 0.0
+    },
+    "image2net": {
+     "k": 0,
+     "n": 3,
+     "rate": 0.0
+    }
+   }
+  },
   "mirror_level": {
    "desc": "mirror devices on one row",
-   "k": 848,
-   "n": 963,
-   "rate": 0.8806,
+   "k": 846,
+   "n": 961,
+   "rate": 0.8803,
    "by_dataset": {
     "amsnet": {
      "k": 44,
@@ -755,9 +4179,9 @@
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 630,
-     "n": 738,
-     "rate": 0.8537
+     "k": 628,
+     "n": 736,
+     "rate": 0.8533
     },
     "analogretriever": {
      "k": 83,
@@ -773,6 +4197,39 @@
      "k": 80,
      "n": 86,
      "rate": 0.9302
+    }
+   }
+  },
+  "mirror_level@distribution": {
+   "desc": "mirror devices on one row (several outputs feeding different blocks (bias distribution))",
+   "k": 113,
+   "n": 159,
+   "rate": 0.7107,
+   "by_dataset": {
+    "amsnet": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 80,
+     "n": 121,
+     "rate": 0.6612
+    },
+    "analogretriever": {
+     "k": 11,
+     "n": 11,
+     "rate": 1.0
+    },
+    "circuitthink": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 19,
+     "n": 24,
+     "rate": 0.7917
     }
    }
   },
@@ -809,11 +4266,39 @@
     }
    }
   },
+  "mirror_level@local": {
+   "desc": "mirror devices on one row (several outputs feeding one block)",
+   "k": 77,
+   "n": 81,
+   "rate": 0.9506,
+   "by_dataset": {
+    "analoggenie": {
+     "k": 64,
+     "n": 68,
+     "rate": 0.9412
+    },
+    "analogretriever": {
+     "k": 9,
+     "n": 9,
+     "rate": 1.0
+    },
+    "circuitthink": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 3,
+     "n": 3,
+     "rate": 1.0
+    }
+   }
+  },
   "mirror_level@medium": {
    "desc": "mirror devices on one row (brief confidence medium)",
-   "k": 605,
-   "n": 634,
-   "rate": 0.9543,
+   "k": 603,
+   "n": 632,
+   "rate": 0.9541,
    "by_dataset": {
     "amsnet": {
      "k": 17,
@@ -821,9 +4306,9 @@
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 475,
-     "n": 500,
-     "rate": 0.95
+     "k": 473,
+     "n": 498,
+     "rate": 0.9498
     },
     "analogretriever": {
      "k": 54,
@@ -842,11 +4327,44 @@
     }
    }
   },
+  "mirror_level@one_output": {
+   "desc": "mirror devices on one row (one output)",
+   "k": 656,
+   "n": 721,
+   "rate": 0.9098,
+   "by_dataset": {
+    "amsnet": {
+     "k": 42,
+     "n": 42,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 484,
+     "n": 547,
+     "rate": 0.8848
+    },
+    "analogretriever": {
+     "k": 63,
+     "n": 64,
+     "rate": 0.9844
+    },
+    "circuitthink": {
+     "k": 9,
+     "n": 9,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 58,
+     "n": 59,
+     "rate": 0.9831
+    }
+   }
+  },
   "mirror_load_level": {
    "desc": "mirror_load devices on one row",
-   "k": 378,
-   "n": 417,
-   "rate": 0.9065,
+   "k": 375,
+   "n": 414,
+   "rate": 0.9058,
    "by_dataset": {
     "amsnet": {
      "k": 10,
@@ -854,9 +4372,9 @@
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 303,
-     "n": 338,
-     "rate": 0.8964
+     "k": 300,
+     "n": 335,
+     "rate": 0.8955
     },
     "analogretriever": {
      "k": 30,
@@ -877,9 +4395,9 @@
   },
   "mirror_load_level@high": {
    "desc": "mirror_load devices on one row (brief confidence high)",
-   "k": 378,
-   "n": 417,
-   "rate": 0.9065,
+   "k": 375,
+   "n": 414,
+   "rate": 0.9058,
    "by_dataset": {
     "amsnet": {
      "k": 10,
@@ -887,9 +4405,9 @@
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 303,
-     "n": 338,
-     "rate": 0.8964
+     "k": 300,
+     "n": 335,
+     "rate": 0.8955
     },
     "analogretriever": {
      "k": 30,
@@ -908,11 +4426,77 @@
     }
    }
   },
+  "mirror_load_mirrored": {
+   "desc": "mirror_load reference and each output drawn as mirror images (opposite gate sides)",
+   "k": 417,
+   "n": 495,
+   "rate": 0.8424,
+   "by_dataset": {
+    "amsnet": {
+     "k": 8,
+     "n": 12,
+     "rate": 0.6667
+    },
+    "analoggenie": {
+     "k": 341,
+     "n": 401,
+     "rate": 0.8504
+    },
+    "analogretriever": {
+     "k": 33,
+     "n": 35,
+     "rate": 0.9429
+    },
+    "circuitthink": {
+     "k": 6,
+     "n": 10,
+     "rate": 0.6
+    },
+    "image2net": {
+     "k": 29,
+     "n": 37,
+     "rate": 0.7838
+    }
+   }
+  },
+  "mirror_load_mirrored@high": {
+   "desc": "mirror_load reference and each output drawn as mirror images (opposite gate sides)",
+   "k": 417,
+   "n": 495,
+   "rate": 0.8424,
+   "by_dataset": {
+    "amsnet": {
+     "k": 8,
+     "n": 12,
+     "rate": 0.6667
+    },
+    "analoggenie": {
+     "k": 341,
+     "n": 401,
+     "rate": 0.8504
+    },
+    "analogretriever": {
+     "k": 33,
+     "n": 35,
+     "rate": 0.9429
+    },
+    "circuitthink": {
+     "k": 6,
+     "n": 10,
+     "rate": 0.6
+    },
+    "image2net": {
+     "k": 29,
+     "n": 37,
+     "rate": 0.7838
+    }
+   }
+  },
   "mirror_load_ref_at_end": {
    "desc": "mirror_load reference at an end of its row",
-   "k": 394,
-   "n": 417,
-   "rate": 0.9448,
+   "k": 391,
+   "n": 414,
+   "rate": 0.9444,
    "by_dataset": {
     "amsnet": {
      "k": 10,
@@ -920,9 +4504,9 @@
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 319,
-     "n": 338,
-     "rate": 0.9438
+     "k": 316,
+     "n": 335,
+     "rate": 0.9433
     },
     "analogretriever": {
      "k": 30,
@@ -943,9 +4527,9 @@
   },
   "mirror_load_ref_at_end@high": {
    "desc": "mirror_load reference at an end of its row (brief confidence high)",
-   "k": 394,
-   "n": 417,
-   "rate": 0.9448,
+   "k": 391,
+   "n": 414,
+   "rate": 0.9444,
    "by_dataset": {
     "amsnet": {
      "k": 10,
@@ -953,9 +4537,9 @@
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 319,
-     "n": 338,
-     "rate": 0.9438
+     "k": 316,
+     "n": 335,
+     "rate": 0.9433
     },
     "analogretriever": {
      "k": 30,
@@ -976,9 +4560,9 @@
   },
   "mirror_load_ref_left_given_end": {
    "desc": "mirror_load reference left of its outputs (given at an end)",
-   "k": 199,
-   "n": 394,
-   "rate": 0.5051,
+   "k": 198,
+   "n": 391,
+   "rate": 0.5064,
    "by_dataset": {
     "amsnet": {
      "k": 8,
@@ -986,9 +4570,9 @@
      "rate": 0.8
     },
     "analoggenie": {
-     "k": 141,
-     "n": 319,
-     "rate": 0.442
+     "k": 140,
+     "n": 316,
+     "rate": 0.443
     },
     "analogretriever": {
      "k": 24,
@@ -1009,9 +4593,9 @@
   },
   "mirror_load_ref_left_given_end@high": {
    "desc": "mirror_load reference left of its outputs (given at an end) (brief confidence high)",
-   "k": 199,
-   "n": 394,
-   "rate": 0.5051,
+   "k": 198,
+   "n": 391,
+   "rate": 0.5064,
    "by_dataset": {
     "amsnet": {
      "k": 8,
@@ -1019,9 +4603,9 @@
      "rate": 0.8
     },
     "analoggenie": {
-     "k": 141,
-     "n": 319,
-     "rate": 0.442
+     "k": 140,
+     "n": 316,
+     "rate": 0.443
     },
     "analogretriever": {
      "k": 24,
@@ -1040,11 +4624,303 @@
     }
    }
   },
+  "mirror_mirrored": {
+   "desc": "mirror reference and each output drawn as mirror images (opposite gate sides)",
+   "k": 1013,
+   "n": 1277,
+   "rate": 0.7933,
+   "by_dataset": {
+    "amsnet": {
+     "k": 46,
+     "n": 46,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 744,
+     "n": 982,
+     "rate": 0.7576
+    },
+    "analogretriever": {
+     "k": 107,
+     "n": 115,
+     "rate": 0.9304
+    },
+    "circuitthink": {
+     "k": 12,
+     "n": 13,
+     "rate": 0.9231
+    },
+    "image2net": {
+     "k": 104,
+     "n": 121,
+     "rate": 0.8595
+    }
+   }
+  },
+  "mirror_mirrored@high": {
+   "desc": "mirror reference and each output drawn as mirror images (opposite gate sides)",
+   "k": 387,
+   "n": 488,
+   "rate": 0.793,
+   "by_dataset": {
+    "amsnet": {
+     "k": 28,
+     "n": 28,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 271,
+     "n": 362,
+     "rate": 0.7486
+    },
+    "analogretriever": {
+     "k": 43,
+     "n": 47,
+     "rate": 0.9149
+    },
+    "circuitthink": {
+     "k": 8,
+     "n": 8,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 37,
+     "n": 43,
+     "rate": 0.8605
+    }
+   }
+  },
+  "mirror_mirrored@high|one": {
+   "desc": "mirror reference and each output drawn as mirror images (opposite gate sides)",
+   "k": 192,
+   "n": 223,
+   "rate": 0.861,
+   "by_dataset": {
+    "amsnet": {
+     "k": 26,
+     "n": 26,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 126,
+     "n": 156,
+     "rate": 0.8077
+    },
+    "analogretriever": {
+     "k": 18,
+     "n": 18,
+     "rate": 1.0
+    },
+    "circuitthink": {
+     "k": 8,
+     "n": 8,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 14,
+     "n": 15,
+     "rate": 0.9333
+    }
+   }
+  },
+  "mirror_mirrored@high|several": {
+   "desc": "mirror reference and each output drawn as mirror images (opposite gate sides)",
+   "k": 195,
+   "n": 265,
+   "rate": 0.7358,
+   "by_dataset": {
+    "amsnet": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 145,
+     "n": 206,
+     "rate": 0.7039
+    },
+    "analogretriever": {
+     "k": 25,
+     "n": 29,
+     "rate": 0.8621
+    },
+    "image2net": {
+     "k": 23,
+     "n": 28,
+     "rate": 0.8214
+    }
+   }
+  },
+  "mirror_mirrored@medium": {
+   "desc": "mirror reference and each output drawn as mirror images (opposite gate sides)",
+   "k": 626,
+   "n": 789,
+   "rate": 0.7934,
+   "by_dataset": {
+    "amsnet": {
+     "k": 18,
+     "n": 18,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 473,
+     "n": 620,
+     "rate": 0.7629
+    },
+    "analogretriever": {
+     "k": 64,
+     "n": 68,
+     "rate": 0.9412
+    },
+    "circuitthink": {
+     "k": 4,
+     "n": 5,
+     "rate": 0.8
+    },
+    "image2net": {
+     "k": 67,
+     "n": 78,
+     "rate": 0.859
+    }
+   }
+  },
+  "mirror_mirrored@medium|one": {
+   "desc": "mirror reference and each output drawn as mirror images (opposite gate sides)",
+   "k": 448,
+   "n": 498,
+   "rate": 0.8996,
+   "by_dataset": {
+    "amsnet": {
+     "k": 16,
+     "n": 16,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 344,
+     "n": 391,
+     "rate": 0.8798
+    },
+    "analogretriever": {
+     "k": 45,
+     "n": 46,
+     "rate": 0.9783
+    },
+    "circuitthink": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 42,
+     "n": 44,
+     "rate": 0.9545
+    }
+   }
+  },
+  "mirror_mirrored@medium|several": {
+   "desc": "mirror reference and each output drawn as mirror images (opposite gate sides)",
+   "k": 178,
+   "n": 291,
+   "rate": 0.6117,
+   "by_dataset": {
+    "amsnet": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 129,
+     "n": 229,
+     "rate": 0.5633
+    },
+    "analogretriever": {
+     "k": 19,
+     "n": 22,
+     "rate": 0.8636
+    },
+    "circuitthink": {
+     "k": 3,
+     "n": 4,
+     "rate": 0.75
+    },
+    "image2net": {
+     "k": 25,
+     "n": 34,
+     "rate": 0.7353
+    }
+   }
+  },
+  "mirror_mirrored@one": {
+   "desc": "mirror reference and each output drawn as mirror images (opposite gate sides)",
+   "k": 640,
+   "n": 721,
+   "rate": 0.8877,
+   "by_dataset": {
+    "amsnet": {
+     "k": 42,
+     "n": 42,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 470,
+     "n": 547,
+     "rate": 0.8592
+    },
+    "analogretriever": {
+     "k": 63,
+     "n": 64,
+     "rate": 0.9844
+    },
+    "circuitthink": {
+     "k": 9,
+     "n": 9,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 56,
+     "n": 59,
+     "rate": 0.9492
+    }
+   }
+  },
+  "mirror_mirrored@several": {
+   "desc": "mirror reference and each output drawn as mirror images (opposite gate sides)",
+   "k": 373,
+   "n": 556,
+   "rate": 0.6709,
+   "by_dataset": {
+    "amsnet": {
+     "k": 4,
+     "n": 4,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 274,
+     "n": 435,
+     "rate": 0.6299
+    },
+    "analogretriever": {
+     "k": 44,
+     "n": 51,
+     "rate": 0.8627
+    },
+    "circuitthink": {
+     "k": 3,
+     "n": 4,
+     "rate": 0.75
+    },
+    "image2net": {
+     "k": 48,
+     "n": 62,
+     "rate": 0.7742
+    }
+   }
+  },
   "mirror_ref_at_end": {
    "desc": "mirror reference at an end of its row",
-   "k": 816,
-   "n": 963,
-   "rate": 0.8474,
+   "k": 814,
+   "n": 961,
+   "rate": 0.847,
    "by_dataset": {
     "amsnet": {
      "k": 44,
@@ -1052,9 +4928,9 @@
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 604,
-     "n": 738,
-     "rate": 0.8184
+     "k": 602,
+     "n": 736,
+     "rate": 0.8179
     },
     "analogretriever": {
      "k": 81,
@@ -1108,9 +4984,9 @@
   },
   "mirror_ref_at_end@medium": {
    "desc": "mirror reference at an end of its row (brief confidence medium)",
-   "k": 534,
-   "n": 634,
-   "rate": 0.8423,
+   "k": 532,
+   "n": 632,
+   "rate": 0.8418,
    "by_dataset": {
     "amsnet": {
      "k": 17,
@@ -1118,9 +4994,9 @@
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 408,
-     "n": 500,
-     "rate": 0.816
+     "k": 406,
+     "n": 498,
+     "rate": 0.8153
     },
     "analogretriever": {
      "k": 54,
@@ -1141,9 +5017,9 @@
   },
   "mirror_ref_left_given_end": {
    "desc": "mirror reference left of its outputs (given at an end)",
-   "k": 610,
-   "n": 816,
-   "rate": 0.7475,
+   "k": 608,
+   "n": 814,
+   "rate": 0.7469,
    "by_dataset": {
     "amsnet": {
      "k": 35,
@@ -1151,9 +5027,9 @@
      "rate": 0.7955
     },
     "analoggenie": {
-     "k": 447,
-     "n": 604,
-     "rate": 0.7401
+     "k": 445,
+     "n": 602,
+     "rate": 0.7392
     },
     "analogretriever": {
      "k": 58,
@@ -1207,9 +5083,9 @@
   },
   "mirror_ref_left_given_end@medium": {
    "desc": "mirror reference left of its outputs (given at an end) (brief confidence medium)",
-   "k": 411,
-   "n": 534,
-   "rate": 0.7697,
+   "k": 409,
+   "n": 532,
+   "rate": 0.7688,
    "by_dataset": {
     "amsnet": {
      "k": 13,
@@ -1217,9 +5093,9 @@
      "rate": 0.7647
     },
     "analoggenie": {
-     "k": 314,
-     "n": 408,
-     "rate": 0.7696
+     "k": 312,
+     "n": 406,
+     "rate": 0.7685
     },
     "analogretriever": {
      "k": 38,
@@ -1238,10 +5114,43 @@
     }
    }
   },
+  "mos_horizontal": {
+   "desc": "MOS drawn sideways (channel horizontal)",
+   "k": 574,
+   "n": 10880,
+   "rate": 0.0528,
+   "by_dataset": {
+    "amsnet": {
+     "k": 11,
+     "n": 726,
+     "rate": 0.0152
+    },
+    "analoggenie": {
+     "k": 479,
+     "n": 7878,
+     "rate": 0.0608
+    },
+    "analogretriever": {
+     "k": 41,
+     "n": 1024,
+     "rate": 0.04
+    },
+    "circuitthink": {
+     "k": 5,
+     "n": 133,
+     "rate": 0.0376
+    },
+    "image2net": {
+     "k": 38,
+     "n": 1119,
+     "rate": 0.034
+    }
+   }
+  },
   "mos_rail_consistent": {
    "desc": "MOS channel oriented with its supply-side pin up / ground pin down",
-   "k": 6037,
-   "n": 6079,
+   "k": 6004,
+   "n": 6046,
    "rate": 0.9931,
    "by_dataset": {
     "amsnet": {
@@ -1250,8 +5159,8 @@
      "rate": 0.9744
     },
     "analoggenie": {
-     "k": 4415,
-     "n": 4425,
+     "k": 4382,
+     "n": 4392,
      "rate": 0.9977
     },
     "analogretriever": {
@@ -1273,8 +5182,8 @@
   },
   "nmos_drain_up": {
    "desc": "NMOS drawn drain up",
-   "k": 5928,
-   "n": 5943,
+   "k": 5891,
+   "n": 5906,
    "rate": 0.9975,
    "by_dataset": {
     "amsnet": {
@@ -1283,8 +5192,8 @@
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 4110,
-     "n": 4116,
+     "k": 4073,
+     "n": 4079,
      "rate": 0.9985
     },
     "analogretriever": {
@@ -1306,13 +5215,13 @@
   },
   "npn_collector_up": {
    "desc": "NPN drawn collector up",
-   "k": 1180,
-   "n": 1182,
+   "k": 1176,
+   "n": 1178,
    "rate": 0.9983,
    "by_dataset": {
     "analoggenie": {
-     "k": 330,
-     "n": 330,
+     "k": 326,
+     "n": 326,
      "rate": 1.0
     },
     "analogretriever": {
@@ -1327,11 +5236,44 @@
     }
    }
   },
+  "pass_mos_horizontal@not_clocked": {
+   "desc": "MOS with both channel nets non-rail and a gate that is not a clock drawn horizontal",
+   "k": 366,
+   "n": 4593,
+   "rate": 0.0797,
+   "by_dataset": {
+    "amsnet": {
+     "k": 5,
+     "n": 329,
+     "rate": 0.0152
+    },
+    "analoggenie": {
+     "k": 309,
+     "n": 3296,
+     "rate": 0.0938
+    },
+    "analogretriever": {
+     "k": 23,
+     "n": 454,
+     "rate": 0.0507
+    },
+    "circuitthink": {
+     "k": 5,
+     "n": 56,
+     "rate": 0.0893
+    },
+    "image2net": {
+     "k": 24,
+     "n": 458,
+     "rate": 0.0524
+    }
+   }
+  },
   "pmos_above_nmos": {
    "desc": "PMOS centre above a connected NMOS (shared non-rail net)",
-   "k": 7778,
-   "n": 8550,
-   "rate": 0.9097,
+   "k": 7721,
+   "n": 8493,
+   "rate": 0.9091,
    "by_dataset": {
     "amsnet": {
      "k": 239,
@@ -1339,9 +5281,9 @@
      "rate": 0.956
     },
     "analoggenie": {
-     "k": 6463,
-     "n": 7156,
-     "rate": 0.9032
+     "k": 6406,
+     "n": 7099,
+     "rate": 0.9024
     },
     "analogretriever": {
      "k": 333,
@@ -1362,8 +5304,8 @@
   },
   "pmos_source_up": {
    "desc": "PMOS drawn source up (drain down)",
-   "k": 4403,
-   "n": 4411,
+   "k": 4392,
+   "n": 4400,
    "rate": 0.9982,
    "by_dataset": {
     "amsnet": {
@@ -1372,8 +5314,8 @@
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 3327,
-     "n": 3331,
+     "k": 3316,
+     "n": 3320,
      "rate": 0.9988
     },
     "analogretriever": {
@@ -1500,11 +5442,679 @@
     }
    }
   },
+  "structure_no_intruder": {
+   "desc": "no device of another structure / outside it stands inside the box of a recognised structure's devices",
+   "k": 5004,
+   "n": 6083,
+   "rate": 0.8226,
+   "by_dataset": {
+    "amsnet": {
+     "k": 316,
+     "n": 333,
+     "rate": 0.9489
+    },
+    "analoggenie": {
+     "k": 3421,
+     "n": 4285,
+     "rate": 0.7984
+    },
+    "analogretriever": {
+     "k": 660,
+     "n": 735,
+     "rate": 0.898
+    },
+    "circuitthink": {
+     "k": 72,
+     "n": 76,
+     "rate": 0.9474
+    },
+    "image2net": {
+     "k": 535,
+     "n": 654,
+     "rate": 0.818
+    }
+   }
+  },
+  "sym_inward@clock_gate": {
+   "desc": "side-by-side same-kind transistors on one clock gate net drawn with the gates facing each other",
+   "k": 10,
+   "n": 34,
+   "rate": 0.2941,
+   "by_dataset": {
+    "analoggenie": {
+     "k": 8,
+     "n": 17,
+     "rate": 0.4706
+    },
+    "analogretriever": {
+     "k": 2,
+     "n": 8,
+     "rate": 0.25
+    },
+    "image2net": {
+     "k": 0,
+     "n": 9,
+     "rate": 0.0
+    }
+   }
+  },
+  "sym_inward@cross_coupled": {
+   "desc": "side-by-side cross-coupled transistors drawn with the gates facing each other",
+   "k": 89,
+   "n": 98,
+   "rate": 0.9082,
+   "by_dataset": {
+    "amsnet": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 64,
+     "n": 71,
+     "rate": 0.9014
+    },
+    "analogretriever": {
+     "k": 3,
+     "n": 4,
+     "rate": 0.75
+    },
+    "circuitthink": {
+     "k": 5,
+     "n": 5,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 16,
+     "n": 17,
+     "rate": 0.9412
+    }
+   }
+  },
+  "sym_inward@gate_channel": {
+   "desc": "gates facing each other: shared gate net and a shared channel net",
+   "k": 1566,
+   "n": 2188,
+   "rate": 0.7157,
+   "by_dataset": {
+    "amsnet": {
+     "k": 67,
+     "n": 100,
+     "rate": 0.67
+    },
+    "analoggenie": {
+     "k": 1183,
+     "n": 1608,
+     "rate": 0.7357
+    },
+    "analogretriever": {
+     "k": 151,
+     "n": 226,
+     "rate": 0.6681
+    },
+    "circuitthink": {
+     "k": 19,
+     "n": 25,
+     "rate": 0.76
+    },
+    "image2net": {
+     "k": 146,
+     "n": 229,
+     "rate": 0.6376
+    }
+   }
+  },
+  "sym_inward@gate_only": {
+   "desc": "gates facing each other: shared gate net only",
+   "k": 419,
+   "n": 748,
+   "rate": 0.5602,
+   "by_dataset": {
+    "amsnet": {
+     "k": 25,
+     "n": 42,
+     "rate": 0.5952
+    },
+    "analoggenie": {
+     "k": 267,
+     "n": 517,
+     "rate": 0.5164
+    },
+    "analogretriever": {
+     "k": 53,
+     "n": 89,
+     "rate": 0.5955
+    },
+    "circuitthink": {
+     "k": 4,
+     "n": 5,
+     "rate": 0.8
+    },
+    "image2net": {
+     "k": 70,
+     "n": 95,
+     "rate": 0.7368
+    }
+   }
+  },
+  "sym_inward@shared_gate": {
+   "desc": "side-by-side same-kind transistors on one (non-rail) gate net drawn with the gates facing each other",
+   "k": 1985,
+   "n": 2936,
+   "rate": 0.6761,
+   "by_dataset": {
+    "amsnet": {
+     "k": 92,
+     "n": 142,
+     "rate": 0.6479
+    },
+    "analoggenie": {
+     "k": 1450,
+     "n": 2125,
+     "rate": 0.6824
+    },
+    "analogretriever": {
+     "k": 204,
+     "n": 315,
+     "rate": 0.6476
+    },
+    "circuitthink": {
+     "k": 23,
+     "n": 30,
+     "rate": 0.7667
+    },
+    "image2net": {
+     "k": 216,
+     "n": 324,
+     "rate": 0.6667
+    }
+   }
+  },
+  "sym_mirrored@clock_gate": {
+   "desc": "side-by-side same-kind transistors on one clock gate net drawn as mirror images",
+   "k": 22,
+   "n": 34,
+   "rate": 0.6471,
+   "by_dataset": {
+    "analoggenie": {
+     "k": 15,
+     "n": 17,
+     "rate": 0.8824
+    },
+    "analogretriever": {
+     "k": 6,
+     "n": 8,
+     "rate": 0.75
+    },
+    "image2net": {
+     "k": 1,
+     "n": 9,
+     "rate": 0.1111
+    }
+   }
+  },
+  "sym_mirrored@gate_channel": {
+   "desc": "drawn as mirror images (either facing): shared gate net and a shared channel net",
+   "k": 1740,
+   "n": 2188,
+   "rate": 0.7952,
+   "by_dataset": {
+    "amsnet": {
+     "k": 92,
+     "n": 100,
+     "rate": 0.92
+    },
+    "analoggenie": {
+     "k": 1299,
+     "n": 1608,
+     "rate": 0.8078
+    },
+    "analogretriever": {
+     "k": 171,
+     "n": 226,
+     "rate": 0.7566
+    },
+    "circuitthink": {
+     "k": 21,
+     "n": 25,
+     "rate": 0.84
+    },
+    "image2net": {
+     "k": 157,
+     "n": 229,
+     "rate": 0.6856
+    }
+   }
+  },
+  "sym_mirrored@gate_only": {
+   "desc": "drawn as mirror images (either facing): shared gate net only",
+   "k": 601,
+   "n": 748,
+   "rate": 0.8035,
+   "by_dataset": {
+    "amsnet": {
+     "k": 32,
+     "n": 42,
+     "rate": 0.7619
+    },
+    "analoggenie": {
+     "k": 425,
+     "n": 517,
+     "rate": 0.8221
+    },
+    "analogretriever": {
+     "k": 64,
+     "n": 89,
+     "rate": 0.7191
+    },
+    "circuitthink": {
+     "k": 5,
+     "n": 5,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 75,
+     "n": 95,
+     "rate": 0.7895
+    }
+   }
+  },
+  "sym_mirrored@rail_only": {
+   "desc": "side-by-side same-kind transistors sharing only a rail drawn as mirror images",
+   "k": 829,
+   "n": 1533,
+   "rate": 0.5408,
+   "by_dataset": {
+    "amsnet": {
+     "k": 7,
+     "n": 10,
+     "rate": 0.7
+    },
+    "analoggenie": {
+     "k": 722,
+     "n": 1286,
+     "rate": 0.5614
+    },
+    "analogretriever": {
+     "k": 35,
+     "n": 87,
+     "rate": 0.4023
+    },
+    "circuitthink": {
+     "k": 4,
+     "n": 6,
+     "rate": 0.6667
+    },
+    "image2net": {
+     "k": 61,
+     "n": 144,
+     "rate": 0.4236
+    }
+   }
+  },
+  "sym_mirrored@shared_channel": {
+   "desc": "side-by-side same-kind transistors on one non-rail source or drain net drawn as mirror images",
+   "k": 978,
+   "n": 1296,
+   "rate": 0.7546,
+   "by_dataset": {
+    "amsnet": {
+     "k": 76,
+     "n": 76,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 647,
+     "n": 903,
+     "rate": 0.7165
+    },
+    "analogretriever": {
+     "k": 140,
+     "n": 184,
+     "rate": 0.7609
+    },
+    "circuitthink": {
+     "k": 12,
+     "n": 12,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 103,
+     "n": 121,
+     "rate": 0.8512
+    }
+   }
+  },
+  "sym_mirrored@shared_gate": {
+   "desc": "side-by-side same-kind transistors on one gate net drawn as mirror images",
+   "k": 2341,
+   "n": 2936,
+   "rate": 0.7973,
+   "by_dataset": {
+    "amsnet": {
+     "k": 124,
+     "n": 142,
+     "rate": 0.8732
+    },
+    "analoggenie": {
+     "k": 1724,
+     "n": 2125,
+     "rate": 0.8113
+    },
+    "analogretriever": {
+     "k": 235,
+     "n": 315,
+     "rate": 0.746
+    },
+    "circuitthink": {
+     "k": 26,
+     "n": 30,
+     "rate": 0.8667
+    },
+    "image2net": {
+     "k": 232,
+     "n": 324,
+     "rate": 0.716
+    }
+   }
+  },
+  "sym_outward@rail_only": {
+   "desc": "side-by-side same-kind transistors sharing only a rail drawn with the gates facing outward (no rule)",
+   "k": 651,
+   "n": 1533,
+   "rate": 0.4247,
+   "by_dataset": {
+    "amsnet": {
+     "k": 2,
+     "n": 10,
+     "rate": 0.2
+    },
+    "analoggenie": {
+     "k": 582,
+     "n": 1286,
+     "rate": 0.4526
+    },
+    "analogretriever": {
+     "k": 29,
+     "n": 87,
+     "rate": 0.3333
+    },
+    "circuitthink": {
+     "k": 4,
+     "n": 6,
+     "rate": 0.6667
+    },
+    "image2net": {
+     "k": 34,
+     "n": 144,
+     "rate": 0.2361
+    }
+   }
+  },
+  "sym_outward@shared_channel": {
+   "desc": "side-by-side same-kind transistors on one non-rail source or drain net (no shared gate) drawn with the gates facing outward",
+   "k": 934,
+   "n": 1296,
+   "rate": 0.7207,
+   "by_dataset": {
+    "amsnet": {
+     "k": 75,
+     "n": 76,
+     "rate": 0.9868
+    },
+    "analoggenie": {
+     "k": 609,
+     "n": 903,
+     "rate": 0.6744
+    },
+    "analogretriever": {
+     "k": 137,
+     "n": 184,
+     "rate": 0.7446
+    },
+    "circuitthink": {
+     "k": 12,
+     "n": 12,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 101,
+     "n": 121,
+     "rate": 0.8347
+    }
+   }
+  },
+  "sympair_facing_rule@channel": {
+   "desc": "circuit-symmetric pair (channel) drawn level and mirrored: facing as the R2 rule asks",
+   "k": 116,
+   "n": 125,
+   "rate": 0.928,
+   "by_dataset": {
+    "amsnet": {
+     "k": 4,
+     "n": 4,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 90,
+     "n": 96,
+     "rate": 0.9375
+    },
+    "analogretriever": {
+     "k": 13,
+     "n": 14,
+     "rate": 0.9286
+    },
+    "image2net": {
+     "k": 9,
+     "n": 11,
+     "rate": 0.8182
+    }
+   }
+  },
+  "sympair_facing_rule@gate": {
+   "desc": "circuit-symmetric pair (gate) drawn level and mirrored: facing as the R2 rule asks",
+   "k": 245,
+   "n": 348,
+   "rate": 0.704,
+   "by_dataset": {
+    "amsnet": {
+     "k": 23,
+     "n": 31,
+     "rate": 0.7419
+    },
+    "analoggenie": {
+     "k": 135,
+     "n": 220,
+     "rate": 0.6136
+    },
+    "analogretriever": {
+     "k": 39,
+     "n": 48,
+     "rate": 0.8125
+    },
+    "circuitthink": {
+     "k": 3,
+     "n": 3,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 45,
+     "n": 46,
+     "rate": 0.9783
+    }
+   }
+  },
+  "sympair_facing_rule@gate+channel": {
+   "desc": "circuit-symmetric pair (gate+channel) drawn level and mirrored: facing as the R2 rule asks",
+   "k": 159,
+   "n": 213,
+   "rate": 0.7465,
+   "by_dataset": {
+    "amsnet": {
+     "k": 8,
+     "n": 24,
+     "rate": 0.3333
+    },
+    "analoggenie": {
+     "k": 120,
+     "n": 147,
+     "rate": 0.8163
+    },
+    "analogretriever": {
+     "k": 15,
+     "n": 23,
+     "rate": 0.6522
+    },
+    "circuitthink": {
+     "k": 1,
+     "n": 2,
+     "rate": 0.5
+    },
+    "image2net": {
+     "k": 15,
+     "n": 17,
+     "rate": 0.8824
+    }
+   }
+  },
+  "sympair_level_mirrored": {
+   "desc": "circuit-symmetric pair not listed as a structure: level and mirrored",
+   "k": 686,
+   "n": 1076,
+   "rate": 0.6375,
+   "by_dataset": {
+    "amsnet": {
+     "k": 59,
+     "n": 69,
+     "rate": 0.8551
+    },
+    "analoggenie": {
+     "k": 463,
+     "n": 727,
+     "rate": 0.6369
+    },
+    "analogretriever": {
+     "k": 85,
+     "n": 138,
+     "rate": 0.6159
+    },
+    "circuitthink": {
+     "k": 5,
+     "n": 10,
+     "rate": 0.5
+    },
+    "image2net": {
+     "k": 74,
+     "n": 132,
+     "rate": 0.5606
+    }
+   }
+  },
+  "sympair_level_mirrored@channel": {
+   "desc": "circuit-symmetric pair (channel) not listed as a structure: level and mirrored",
+   "k": 125,
+   "n": 309,
+   "rate": 0.4045,
+   "by_dataset": {
+    "amsnet": {
+     "k": 4,
+     "n": 7,
+     "rate": 0.5714
+    },
+    "analoggenie": {
+     "k": 96,
+     "n": 222,
+     "rate": 0.4324
+    },
+    "analogretriever": {
+     "k": 14,
+     "n": 49,
+     "rate": 0.2857
+    },
+    "circuitthink": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0
+    },
+    "image2net": {
+     "k": 11,
+     "n": 29,
+     "rate": 0.3793
+    }
+   }
+  },
+  "sympair_level_mirrored@gate": {
+   "desc": "circuit-symmetric pair (gate) not listed as a structure: level and mirrored",
+   "k": 348,
+   "n": 442,
+   "rate": 0.7873,
+   "by_dataset": {
+    "amsnet": {
+     "k": 31,
+     "n": 34,
+     "rate": 0.9118
+    },
+    "analoggenie": {
+     "k": 220,
+     "n": 287,
+     "rate": 0.7666
+    },
+    "analogretriever": {
+     "k": 48,
+     "n": 59,
+     "rate": 0.8136
+    },
+    "circuitthink": {
+     "k": 3,
+     "n": 3,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 46,
+     "n": 59,
+     "rate": 0.7797
+    }
+   }
+  },
+  "sympair_level_mirrored@gate+channel": {
+   "desc": "circuit-symmetric pair (gate+channel) not listed as a structure: level and mirrored",
+   "k": 213,
+   "n": 325,
+   "rate": 0.6554,
+   "by_dataset": {
+    "amsnet": {
+     "k": 24,
+     "n": 28,
+     "rate": 0.8571
+    },
+    "analoggenie": {
+     "k": 147,
+     "n": 218,
+     "rate": 0.6743
+    },
+    "analogretriever": {
+     "k": 23,
+     "n": 30,
+     "rate": 0.7667
+    },
+    "circuitthink": {
+     "k": 2,
+     "n": 5,
+     "rate": 0.4
+    },
+    "image2net": {
+     "k": 17,
+     "n": 44,
+     "rate": 0.3864
+    }
+   }
+  },
   "tail_centred": {
    "desc": "tail centred on its pair's axis (within 0.35 pitch)",
-   "k": 660,
-   "n": 912,
-   "rate": 0.7237,
+   "k": 658,
+   "n": 910,
+   "rate": 0.7231,
    "by_dataset": {
     "amsnet": {
      "k": 61,
@@ -1512,9 +6122,9 @@
      "rate": 0.8714
     },
     "analoggenie": {
-     "k": 396,
-     "n": 611,
-     "rate": 0.6481
+     "k": 394,
+     "n": 609,
+     "rate": 0.647
     },
     "analogretriever": {
      "k": 123,
@@ -1535,9 +6145,9 @@
   },
   "tail_centred@high": {
    "desc": "tail centred on its pair's axis (within 0.35 pitch) (brief confidence high)",
-   "k": 521,
-   "n": 615,
-   "rate": 0.8472,
+   "k": 519,
+   "n": 613,
+   "rate": 0.8467,
    "by_dataset": {
     "amsnet": {
      "k": 57,
@@ -1545,9 +6155,9 @@
      "rate": 0.95
     },
     "analoggenie": {
-     "k": 312,
-     "n": 389,
-     "rate": 0.8021
+     "k": 310,
+     "n": 387,
+     "rate": 0.801
     },
     "analogretriever": {
      "k": 92,
@@ -1624,9 +6234,9 @@
   },
   "tail_outside_pair": {
    "desc": "tail on the rail side of its pair (below an NMOS pair, above a PMOS one)",
-   "k": 801,
-   "n": 912,
-   "rate": 0.8783,
+   "k": 799,
+   "n": 910,
+   "rate": 0.878,
    "by_dataset": {
     "amsnet": {
      "k": 70,
@@ -1634,9 +6244,9 @@
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 508,
-     "n": 611,
-     "rate": 0.8314
+     "k": 506,
+     "n": 609,
+     "rate": 0.8309
     },
     "analogretriever": {
      "k": 131,
@@ -1657,9 +6267,9 @@
   },
   "tail_outside_pair@high": {
    "desc": "tail on the rail side of its pair (below an NMOS pair, above a PMOS one) (brief confidence high)",
-   "k": 594,
-   "n": 615,
-   "rate": 0.9659,
+   "k": 592,
+   "n": 613,
+   "rate": 0.9657,
    "by_dataset": {
     "amsnet": {
      "k": 60,
@@ -1667,9 +6277,9 @@
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 368,
-     "n": 389,
-     "rate": 0.946
+     "k": 366,
+     "n": 387,
+     "rate": 0.9457
     },
     "analogretriever": {
      "k": 97,
@@ -1744,11 +6354,44 @@
     }
    }
   },
+  "twoterm_rail_end_outward": {
+   "desc": "vertical two-terminal part with one end on a rail: that end on the rail's side (supply end up, ground end down)",
+   "k": 4083,
+   "n": 4218,
+   "rate": 0.968,
+   "by_dataset": {
+    "amsnet": {
+     "k": 286,
+     "n": 292,
+     "rate": 0.9795
+    },
+    "analoggenie": {
+     "k": 1171,
+     "n": 1201,
+     "rate": 0.975
+    },
+    "analogretriever": {
+     "k": 1735,
+     "n": 1813,
+     "rate": 0.957
+    },
+    "circuitthink": {
+     "k": 45,
+     "n": 46,
+     "rate": 0.9783
+    },
+    "image2net": {
+     "k": 846,
+     "n": 866,
+     "rate": 0.9769
+    }
+   }
+  },
   "vertical_cap": {
    "desc": "cap drawn vertically",
-   "k": 1516,
-   "n": 2655,
-   "rate": 0.571,
+   "k": 1485,
+   "n": 2616,
+   "rate": 0.5677,
    "by_dataset": {
     "amsnet": {
      "k": 87,
@@ -1756,9 +6399,9 @@
      "rate": 0.6744
     },
     "analoggenie": {
-     "k": 697,
-     "n": 1055,
-     "rate": 0.6607
+     "k": 666,
+     "n": 1016,
+     "rate": 0.6555
     },
     "analogretriever": {
      "k": 340,
@@ -1774,6 +6417,39 @@
      "k": 369,
      "n": 695,
      "rate": 0.5309
+    }
+   }
+  },
+  "vertical_cap@shunt": {
+   "desc": "cap with one end on a rail drawn vertical",
+   "k": 933,
+   "n": 1002,
+   "rate": 0.9311,
+   "by_dataset": {
+    "amsnet": {
+     "k": 67,
+     "n": 74,
+     "rate": 0.9054
+    },
+    "analoggenie": {
+     "k": 345,
+     "n": 361,
+     "rate": 0.9557
+    },
+    "analogretriever": {
+     "k": 265,
+     "n": 287,
+     "rate": 0.9233
+    },
+    "circuitthink": {
+     "k": 20,
+     "n": 24,
+     "rate": 0.8333
+    },
+    "image2net": {
+     "k": 236,
+     "n": 256,
+     "rate": 0.9219
     }
    }
   },
@@ -1800,16 +6476,39 @@
     }
    }
   },
+  "vertical_diode@shunt": {
+   "desc": "diode with one end on a rail drawn vertical",
+   "k": 111,
+   "n": 114,
+   "rate": 0.9737,
+   "by_dataset": {
+    "analoggenie": {
+     "k": 23,
+     "n": 23,
+     "rate": 1.0
+    },
+    "analogretriever": {
+     "k": 50,
+     "n": 51,
+     "rate": 0.9804
+    },
+    "image2net": {
+     "k": 38,
+     "n": 40,
+     "rate": 0.95
+    }
+   }
+  },
   "vertical_ind": {
    "desc": "ind drawn vertically",
    "k": 310,
-   "n": 529,
-   "rate": 0.586,
+   "n": 517,
+   "rate": 0.5996,
    "by_dataset": {
     "analoggenie": {
      "k": 188,
-     "n": 348,
-     "rate": 0.5402
+     "n": 336,
+     "rate": 0.5595
     },
     "analogretriever": {
      "k": 32,
@@ -1825,6 +6524,34 @@
      "k": 83,
      "n": 129,
      "rate": 0.6434
+    }
+   }
+  },
+  "vertical_ind@shunt": {
+   "desc": "ind with one end on a rail drawn vertical",
+   "k": 176,
+   "n": 186,
+   "rate": 0.9462,
+   "by_dataset": {
+    "analoggenie": {
+     "k": 112,
+     "n": 113,
+     "rate": 0.9912
+    },
+    "analogretriever": {
+     "k": 20,
+     "n": 26,
+     "rate": 0.7692
+    },
+    "circuitthink": {
+     "k": 7,
+     "n": 7,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 37,
+     "n": 40,
+     "rate": 0.925
     }
    }
   },
@@ -1863,9 +6590,9 @@
   },
   "vertical_res": {
    "desc": "res drawn vertically",
-   "k": 4477,
-   "n": 5730,
-   "rate": 0.7813,
+   "k": 4469,
+   "n": 5722,
+   "rate": 0.781,
    "by_dataset": {
     "amsnet": {
      "k": 255,
@@ -1873,9 +6600,9 @@
      "rate": 0.7658
     },
     "analoggenie": {
-     "k": 1426,
-     "n": 1594,
-     "rate": 0.8946
+     "k": 1418,
+     "n": 1586,
+     "rate": 0.8941
     },
     "analogretriever": {
      "k": 1822,
@@ -1891,6 +6618,72 @@
      "k": 951,
      "n": 1298,
      "rate": 0.7327
+    }
+   }
+  },
+  "vertical_res@shunt": {
+   "desc": "res with one end on a rail drawn vertical",
+   "k": 2998,
+   "n": 3108,
+   "rate": 0.9646,
+   "by_dataset": {
+    "amsnet": {
+     "k": 225,
+     "n": 235,
+     "rate": 0.9574
+    },
+    "analoggenie": {
+     "k": 721,
+     "n": 731,
+     "rate": 0.9863
+    },
+    "analogretriever": {
+     "k": 1478,
+     "n": 1536,
+     "rate": 0.9622
+    },
+    "circuitthink": {
+     "k": 19,
+     "n": 19,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 555,
+     "n": 587,
+     "rate": 0.9455
+    }
+   }
+  },
+  "vertical_twoterm@shunt": {
+   "desc": "resistor / capacitor / inductor with one end on a rail drawn vertical",
+   "k": 4107,
+   "n": 4296,
+   "rate": 0.956,
+   "by_dataset": {
+    "amsnet": {
+     "k": 292,
+     "n": 309,
+     "rate": 0.945
+    },
+    "analoggenie": {
+     "k": 1178,
+     "n": 1205,
+     "rate": 0.9776
+    },
+    "analogretriever": {
+     "k": 1763,
+     "n": 1849,
+     "rate": 0.9535
+    },
+    "circuitthink": {
+     "k": 46,
+     "n": 50,
+     "rate": 0.92
+    },
+    "image2net": {
+     "k": 828,
+     "n": 883,
+     "rate": 0.9377
     }
    }
   },
@@ -2226,18 +7019,80 @@
   }
  },
  "categorical": {
+  "bandgap_core_third": {
+   "desc": "BJT / diode core of a brief-recognised bandgap: third of the drawing width its centroid stands in",
+   "n": 225,
+   "counts": {
+    "left": 134,
+    "middle": 85,
+    "right": 6
+   },
+   "rates": {
+    "left": 0.5956,
+    "middle": 0.3778,
+    "right": 0.0267
+   },
+   "by_dataset": {
+    "analoggenie": {
+     "n": 154,
+     "counts": {
+      "left": 122,
+      "middle": 32
+     },
+     "rates": {
+      "left": 0.7922,
+      "middle": 0.2078
+     }
+    },
+    "analogretriever": {
+     "n": 45,
+     "counts": {
+      "left": 4,
+      "middle": 38,
+      "right": 3
+     },
+     "rates": {
+      "left": 0.0889,
+      "middle": 0.8444,
+      "right": 0.0667
+     }
+    },
+    "circuitthink": {
+     "n": 1,
+     "counts": {
+      "left": 1
+     },
+     "rates": {
+      "left": 1.0
+     }
+    },
+    "image2net": {
+     "n": 25,
+     "counts": {
+      "left": 7,
+      "middle": 15,
+      "right": 3
+     },
+     "rates": {
+      "left": 0.28,
+      "middle": 0.6,
+      "right": 0.12
+     }
+    }
+   }
+  },
   "bias_diode_position": {
    "desc": "bias-branch diode relative to the devices it biases",
-   "n": 1380,
+   "n": 1379,
    "counts": {
     "between": 299,
-    "left": 738,
+    "left": 737,
     "right": 343
    },
    "rates": {
-    "between": 0.2167,
-    "left": 0.5348,
-    "right": 0.2486
+    "between": 0.2168,
+    "left": 0.5344,
+    "right": 0.2487
    },
    "by_dataset": {
     "amsnet": {
@@ -2254,16 +7109,16 @@
      }
     },
     "analoggenie": {
-     "n": 1041,
+     "n": 1040,
      "counts": {
       "between": 252,
-      "left": 518,
+      "left": 517,
       "right": 271
      },
      "rates": {
-      "between": 0.2421,
-      "left": 0.4976,
-      "right": 0.2603
+      "between": 0.2423,
+      "left": 0.4971,
+      "right": 0.2606
      }
     },
     "analogretriever": {
@@ -2307,18 +7162,172 @@
     }
    }
   },
+  "cap_array_axis": {
+   "desc": "three or more capacitors on one non-rail net: in one row, one column, or neither",
+   "n": 54,
+   "counts": {
+    "column": 5,
+    "other": 42,
+    "row": 7
+   },
+   "rates": {
+    "column": 0.0926,
+    "other": 0.7778,
+    "row": 0.1296
+   },
+   "by_dataset": {
+    "amsnet": {
+     "n": 1,
+     "counts": {
+      "other": 1
+     },
+     "rates": {
+      "other": 1.0
+     }
+    },
+    "analoggenie": {
+     "n": 10,
+     "counts": {
+      "column": 4,
+      "other": 3,
+      "row": 3
+     },
+     "rates": {
+      "column": 0.4,
+      "other": 0.3,
+      "row": 0.3
+     }
+    },
+    "analogretriever": {
+     "n": 17,
+     "counts": {
+      "other": 16,
+      "row": 1
+     },
+     "rates": {
+      "other": 0.9412,
+      "row": 0.0588
+     }
+    },
+    "image2net": {
+     "n": 26,
+     "counts": {
+      "column": 1,
+      "other": 22,
+      "row": 3
+     },
+     "rates": {
+      "column": 0.0385,
+      "other": 0.8462,
+      "row": 0.1154
+     }
+    }
+   }
+  },
+  "cap_array_axis@clocked": {
+   "desc": "three or more capacitors on one non-rail net: in one row, one column, or neither (circuit with clocked switches)",
+   "n": 3,
+   "counts": {
+    "other": 3
+   },
+   "rates": {
+    "other": 1.0
+   },
+   "by_dataset": {
+    "analoggenie": {
+     "n": 1,
+     "counts": {
+      "other": 1
+     },
+     "rates": {
+      "other": 1.0
+     }
+    },
+    "analogretriever": {
+     "n": 2,
+     "counts": {
+      "other": 2
+     },
+     "rates": {
+      "other": 1.0
+     }
+    }
+   }
+  },
+  "cap_array_axis@unclocked": {
+   "desc": "three or more capacitors on one non-rail net: in one row, one column, or neither",
+   "n": 51,
+   "counts": {
+    "column": 5,
+    "other": 39,
+    "row": 7
+   },
+   "rates": {
+    "column": 0.098,
+    "other": 0.7647,
+    "row": 0.1373
+   },
+   "by_dataset": {
+    "amsnet": {
+     "n": 1,
+     "counts": {
+      "other": 1
+     },
+     "rates": {
+      "other": 1.0
+     }
+    },
+    "analoggenie": {
+     "n": 9,
+     "counts": {
+      "column": 4,
+      "other": 2,
+      "row": 3
+     },
+     "rates": {
+      "column": 0.4444,
+      "other": 0.2222,
+      "row": 0.3333
+     }
+    },
+    "analogretriever": {
+     "n": 15,
+     "counts": {
+      "other": 14,
+      "row": 1
+     },
+     "rates": {
+      "other": 0.9333,
+      "row": 0.0667
+     }
+    },
+    "image2net": {
+     "n": 26,
+     "counts": {
+      "column": 1,
+      "other": 22,
+      "row": 3
+     },
+     "rates": {
+      "column": 0.0385,
+      "other": 0.8462,
+      "row": 0.1154
+     }
+    }
+   }
+  },
   "diffpair_gates": {
    "desc": "gate style of level diff-pair halves",
-   "n": 793,
+   "n": 791,
    "counts": {
     "inward": 30,
-    "outward": 684,
+    "outward": 682,
     "same_side": 79
    },
    "rates": {
-    "inward": 0.0378,
-    "outward": 0.8625,
-    "same_side": 0.0996
+    "inward": 0.0379,
+    "outward": 0.8622,
+    "same_side": 0.0999
    },
    "by_dataset": {
     "amsnet": {
@@ -2331,16 +7340,16 @@
      }
     },
     "analoggenie": {
-     "n": 479,
+     "n": 477,
      "counts": {
       "inward": 25,
-      "outward": 397,
+      "outward": 395,
       "same_side": 57
      },
      "rates": {
-      "inward": 0.0522,
-      "outward": 0.8288,
-      "same_side": 0.119
+      "inward": 0.0524,
+      "outward": 0.8281,
+      "same_side": 0.1195
      }
     },
     "analogretriever": {
@@ -2522,16 +7531,16 @@
   },
   "diffpair_gates@medium": {
    "desc": "gate style of level diff-pair halves (medium)",
-   "n": 381,
+   "n": 379,
    "counts": {
     "inward": 16,
-    "outward": 307,
+    "outward": 305,
     "same_side": 58
    },
    "rates": {
-    "inward": 0.042,
-    "outward": 0.8058,
-    "same_side": 0.1522
+    "inward": 0.0422,
+    "outward": 0.8047,
+    "same_side": 0.153
    },
    "by_dataset": {
     "amsnet": {
@@ -2544,16 +7553,16 @@
      }
     },
     "analoggenie": {
-     "n": 286,
+     "n": 284,
      "counts": {
       "inward": 14,
-      "outward": 226,
+      "outward": 224,
       "same_side": 46
      },
      "rates": {
-      "inward": 0.049,
-      "outward": 0.7902,
-      "same_side": 0.1608
+      "inward": 0.0493,
+      "outward": 0.7887,
+      "same_side": 0.162
      }
     },
     "analogretriever": {
@@ -2822,6 +7831,111 @@
     }
    }
   },
+  "gate_port_side": {
+   "desc": "side of a port whose net reaches only control pins (gates / bases)",
+   "n": 2981,
+   "counts": {
+    "B": 318,
+    "I": 586,
+    "L": 1196,
+    "R": 402,
+    "T": 479
+   },
+   "rates": {
+    "B": 0.1067,
+    "I": 0.1966,
+    "L": 0.4012,
+    "R": 0.1349,
+    "T": 0.1607
+   },
+   "by_dataset": {
+    "amsnet": {
+     "n": 347,
+     "counts": {
+      "B": 34,
+      "I": 36,
+      "L": 185,
+      "R": 65,
+      "T": 27
+     },
+     "rates": {
+      "B": 0.098,
+      "I": 0.1037,
+      "L": 0.5331,
+      "R": 0.1873,
+      "T": 0.0778
+     }
+    },
+    "analoggenie": {
+     "n": 1787,
+     "counts": {
+      "B": 191,
+      "I": 421,
+      "L": 633,
+      "R": 185,
+      "T": 357
+     },
+     "rates": {
+      "B": 0.1069,
+      "I": 0.2356,
+      "L": 0.3542,
+      "R": 0.1035,
+      "T": 0.1998
+     }
+    },
+    "analogretriever": {
+     "n": 541,
+     "counts": {
+      "B": 47,
+      "I": 73,
+      "L": 261,
+      "R": 106,
+      "T": 54
+     },
+     "rates": {
+      "B": 0.0869,
+      "I": 0.1349,
+      "L": 0.4824,
+      "R": 0.1959,
+      "T": 0.0998
+     }
+    },
+    "circuitthink": {
+     "n": 29,
+     "counts": {
+      "B": 3,
+      "I": 8,
+      "L": 12,
+      "R": 4,
+      "T": 2
+     },
+     "rates": {
+      "B": 0.1034,
+      "I": 0.2759,
+      "L": 0.4138,
+      "R": 0.1379,
+      "T": 0.069
+     }
+    },
+    "image2net": {
+     "n": 277,
+     "counts": {
+      "B": 43,
+      "I": 48,
+      "L": 105,
+      "R": 42,
+      "T": 39
+     },
+     "rates": {
+      "B": 0.1552,
+      "I": 0.1733,
+      "L": 0.3791,
+      "R": 0.1516,
+      "T": 0.1408
+     }
+    }
+   }
+  },
   "in_pair_sides": {
    "desc": "sides of the two ports of an in name pair (vinp/vinn, outp/outn)",
    "n": 316,
@@ -2903,18 +8017,300 @@
     }
    }
   },
-  "mirror_load_ref_position": {
-   "desc": "mirror_load reference (diode device) relative to its outputs",
-   "n": 417,
+  "latch_position": {
+   "desc": "cross-coupled devices relative to the input pair (centroids)",
+   "n": 31,
    "counts": {
-    "between": 23,
-    "left": 199,
-    "right": 195
+    "above": 13,
+    "below": 6,
+    "left": 1,
+    "right": 9,
+    "same": 2
    },
    "rates": {
-    "between": 0.0552,
-    "left": 0.4772,
-    "right": 0.4676
+    "above": 0.4194,
+    "below": 0.1935,
+    "left": 0.0323,
+    "right": 0.2903,
+    "same": 0.0645
+   },
+   "by_dataset": {
+    "amsnet": {
+     "n": 1,
+     "counts": {
+      "above": 1
+     },
+     "rates": {
+      "above": 1.0
+     }
+    },
+    "analoggenie": {
+     "n": 25,
+     "counts": {
+      "above": 8,
+      "below": 6,
+      "left": 1,
+      "right": 8,
+      "same": 2
+     },
+     "rates": {
+      "above": 0.32,
+      "below": 0.24,
+      "left": 0.04,
+      "right": 0.32,
+      "same": 0.08
+     }
+    },
+    "circuitthink": {
+     "n": 2,
+     "counts": {
+      "above": 2
+     },
+     "rates": {
+      "above": 1.0
+     }
+    },
+    "image2net": {
+     "n": 3,
+     "counts": {
+      "above": 2,
+      "right": 1
+     },
+     "rates": {
+      "above": 0.6667,
+      "right": 0.3333
+     }
+    }
+   }
+  },
+  "latch_position@comparator": {
+   "desc": "cross-coupled devices relative to the input pair (centroids)",
+   "n": 16,
+   "counts": {
+    "above": 7,
+    "below": 3,
+    "right": 6
+   },
+   "rates": {
+    "above": 0.4375,
+    "below": 0.1875,
+    "right": 0.375
+   },
+   "by_dataset": {
+    "analoggenie": {
+     "n": 13,
+     "counts": {
+      "above": 5,
+      "below": 3,
+      "right": 5
+     },
+     "rates": {
+      "above": 0.3846,
+      "below": 0.2308,
+      "right": 0.3846
+     }
+    },
+    "circuitthink": {
+     "n": 1,
+     "counts": {
+      "above": 1
+     },
+     "rates": {
+      "above": 1.0
+     }
+    },
+    "image2net": {
+     "n": 2,
+     "counts": {
+      "above": 1,
+      "right": 1
+     },
+     "rates": {
+      "above": 0.5,
+      "right": 0.5
+     }
+    }
+   }
+  },
+  "latch_position@other_type": {
+   "desc": "cross-coupled devices relative to the input pair (centroids)",
+   "n": 15,
+   "counts": {
+    "above": 6,
+    "below": 3,
+    "left": 1,
+    "right": 3,
+    "same": 2
+   },
+   "rates": {
+    "above": 0.4,
+    "below": 0.2,
+    "left": 0.0667,
+    "right": 0.2,
+    "same": 0.1333
+   },
+   "by_dataset": {
+    "amsnet": {
+     "n": 1,
+     "counts": {
+      "above": 1
+     },
+     "rates": {
+      "above": 1.0
+     }
+    },
+    "analoggenie": {
+     "n": 12,
+     "counts": {
+      "above": 3,
+      "below": 3,
+      "left": 1,
+      "right": 3,
+      "same": 2
+     },
+     "rates": {
+      "above": 0.25,
+      "below": 0.25,
+      "left": 0.0833,
+      "right": 0.25,
+      "same": 0.1667
+     }
+    },
+    "circuitthink": {
+     "n": 1,
+     "counts": {
+      "above": 1
+     },
+     "rates": {
+      "above": 1.0
+     }
+    },
+    "image2net": {
+     "n": 1,
+     "counts": {
+      "above": 1
+     },
+     "rates": {
+      "above": 1.0
+     }
+    }
+   }
+  },
+  "ldo_bands": {
+   "desc": "bands of an LDO drawing",
+   "n": 52,
+   "counts": {
+    "1": 43,
+    "2": 9
+   },
+   "rates": {
+    "1": 0.8269,
+    "2": 0.1731
+   },
+   "by_dataset": {
+    "amsnet": {
+     "n": 2,
+     "counts": {
+      "1": 2
+     },
+     "rates": {
+      "1": 1.0
+     }
+    },
+    "analoggenie": {
+     "n": 44,
+     "counts": {
+      "1": 35,
+      "2": 9
+     },
+     "rates": {
+      "1": 0.7955,
+      "2": 0.2045
+     }
+    },
+    "analogretriever": {
+     "n": 3,
+     "counts": {
+      "1": 3
+     },
+     "rates": {
+      "1": 1.0
+     }
+    },
+    "image2net": {
+     "n": 3,
+     "counts": {
+      "1": 3
+     },
+     "rates": {
+      "1": 1.0
+     }
+    }
+   }
+  },
+  "ldo_pass_position": {
+   "desc": "LDO pass device relative to the error amplifier's input pair",
+   "n": 46,
+   "counts": {
+    "above": 2,
+    "below": 6,
+    "left": 1,
+    "right": 37
+   },
+   "rates": {
+    "above": 0.0435,
+    "below": 0.1304,
+    "left": 0.0217,
+    "right": 0.8043
+   },
+   "by_dataset": {
+    "analoggenie": {
+     "n": 42,
+     "counts": {
+      "above": 2,
+      "below": 6,
+      "left": 1,
+      "right": 33
+     },
+     "rates": {
+      "above": 0.0476,
+      "below": 0.1429,
+      "left": 0.0238,
+      "right": 0.7857
+     }
+    },
+    "analogretriever": {
+     "n": 1,
+     "counts": {
+      "right": 1
+     },
+     "rates": {
+      "right": 1.0
+     }
+    },
+    "image2net": {
+     "n": 3,
+     "counts": {
+      "right": 3
+     },
+     "rates": {
+      "right": 1.0
+     }
+    }
+   }
+  },
+  "mirror_load_ref_position": {
+   "desc": "mirror_load reference (diode device) relative to its outputs",
+   "n": 414,
+   "counts": {
+    "between": 23,
+    "left": 198,
+    "right": 193
+   },
+   "rates": {
+    "between": 0.0556,
+    "left": 0.4783,
+    "right": 0.4662
    },
    "by_dataset": {
     "amsnet": {
@@ -2929,16 +8325,16 @@
      }
     },
     "analoggenie": {
-     "n": 338,
+     "n": 335,
      "counts": {
       "between": 19,
-      "left": 141,
-      "right": 178
+      "left": 140,
+      "right": 176
      },
      "rates": {
-      "between": 0.0562,
-      "left": 0.4172,
-      "right": 0.5266
+      "between": 0.0567,
+      "left": 0.4179,
+      "right": 0.5254
      }
     },
     "analogretriever": {
@@ -2984,16 +8380,16 @@
   },
   "mirror_ref_position": {
    "desc": "mirror reference (diode device) relative to its outputs",
-   "n": 963,
+   "n": 961,
    "counts": {
     "between": 147,
-    "left": 610,
+    "left": 608,
     "right": 206
    },
    "rates": {
-    "between": 0.1526,
-    "left": 0.6334,
-    "right": 0.2139
+    "between": 0.153,
+    "left": 0.6327,
+    "right": 0.2144
    },
    "by_dataset": {
     "amsnet": {
@@ -3008,16 +8404,16 @@
      }
     },
     "analoggenie": {
-     "n": 738,
+     "n": 736,
      "counts": {
       "between": 134,
-      "left": 447,
+      "left": 445,
       "right": 157
      },
      "rates": {
-      "between": 0.1816,
-      "left": 0.6057,
-      "right": 0.2127
+      "between": 0.1821,
+      "left": 0.6046,
+      "right": 0.2133
      }
     },
     "analogretriever": {
@@ -3139,14 +8535,514 @@
      }
     }
    }
+  },
+  "sym_facing@channel": {
+   "desc": "facing of side-by-side same-kind transistors related by channel (n2s.studio.arrangecheck.relation)",
+   "n": 1296,
+   "counts": {
+    "inward": 44,
+    "outward": 934,
+    "same": 318
+   },
+   "rates": {
+    "inward": 0.034,
+    "outward": 0.7207,
+    "same": 0.2454
+   },
+   "by_dataset": {
+    "amsnet": {
+     "n": 76,
+     "counts": {
+      "inward": 1,
+      "outward": 75
+     },
+     "rates": {
+      "inward": 0.0132,
+      "outward": 0.9868
+     }
+    },
+    "analoggenie": {
+     "n": 903,
+     "counts": {
+      "inward": 38,
+      "outward": 609,
+      "same": 256
+     },
+     "rates": {
+      "inward": 0.0421,
+      "outward": 0.6744,
+      "same": 0.2835
+     }
+    },
+    "analogretriever": {
+     "n": 184,
+     "counts": {
+      "inward": 3,
+      "outward": 137,
+      "same": 44
+     },
+     "rates": {
+      "inward": 0.0163,
+      "outward": 0.7446,
+      "same": 0.2391
+     }
+    },
+    "circuitthink": {
+     "n": 12,
+     "counts": {
+      "outward": 12
+     },
+     "rates": {
+      "outward": 1.0
+     }
+    },
+    "image2net": {
+     "n": 121,
+     "counts": {
+      "inward": 2,
+      "outward": 101,
+      "same": 18
+     },
+     "rates": {
+      "inward": 0.0165,
+      "outward": 0.8347,
+      "same": 0.1488
+     }
+    }
+   }
+  },
+  "sym_facing@cross_coupled": {
+   "desc": "facing of side-by-side same-kind transistors related by cross_coupled (n2s.studio.arrangecheck.relation)",
+   "n": 98,
+   "counts": {
+    "inward": 89,
+    "outward": 7,
+    "same": 2
+   },
+   "rates": {
+    "inward": 0.9082,
+    "outward": 0.0714,
+    "same": 0.0204
+   },
+   "by_dataset": {
+    "amsnet": {
+     "n": 1,
+     "counts": {
+      "inward": 1
+     },
+     "rates": {
+      "inward": 1.0
+     }
+    },
+    "analoggenie": {
+     "n": 71,
+     "counts": {
+      "inward": 64,
+      "outward": 7
+     },
+     "rates": {
+      "inward": 0.9014,
+      "outward": 0.0986
+     }
+    },
+    "analogretriever": {
+     "n": 4,
+     "counts": {
+      "inward": 3,
+      "same": 1
+     },
+     "rates": {
+      "inward": 0.75,
+      "same": 0.25
+     }
+    },
+    "circuitthink": {
+     "n": 5,
+     "counts": {
+      "inward": 5
+     },
+     "rates": {
+      "inward": 1.0
+     }
+    },
+    "image2net": {
+     "n": 17,
+     "counts": {
+      "inward": 16,
+      "same": 1
+     },
+     "rates": {
+      "inward": 0.9412,
+      "same": 0.0588
+     }
+    }
+   }
+  },
+  "sym_facing@gate": {
+   "desc": "facing of side-by-side same-kind transistors related by gate (n2s.studio.arrangecheck.relation)",
+   "n": 748,
+   "counts": {
+    "inward": 419,
+    "outward": 182,
+    "same": 147
+   },
+   "rates": {
+    "inward": 0.5602,
+    "outward": 0.2433,
+    "same": 0.1965
+   },
+   "by_dataset": {
+    "amsnet": {
+     "n": 42,
+     "counts": {
+      "inward": 25,
+      "outward": 7,
+      "same": 10
+     },
+     "rates": {
+      "inward": 0.5952,
+      "outward": 0.1667,
+      "same": 0.2381
+     }
+    },
+    "analoggenie": {
+     "n": 517,
+     "counts": {
+      "inward": 267,
+      "outward": 158,
+      "same": 92
+     },
+     "rates": {
+      "inward": 0.5164,
+      "outward": 0.3056,
+      "same": 0.1779
+     }
+    },
+    "analogretriever": {
+     "n": 89,
+     "counts": {
+      "inward": 53,
+      "outward": 11,
+      "same": 25
+     },
+     "rates": {
+      "inward": 0.5955,
+      "outward": 0.1236,
+      "same": 0.2809
+     }
+    },
+    "circuitthink": {
+     "n": 5,
+     "counts": {
+      "inward": 4,
+      "outward": 1
+     },
+     "rates": {
+      "inward": 0.8,
+      "outward": 0.2
+     }
+    },
+    "image2net": {
+     "n": 95,
+     "counts": {
+      "inward": 70,
+      "outward": 5,
+      "same": 20
+     },
+     "rates": {
+      "inward": 0.7368,
+      "outward": 0.0526,
+      "same": 0.2105
+     }
+    }
+   }
+  },
+  "sym_facing@gate+channel": {
+   "desc": "facing of side-by-side same-kind transistors related by gate+channel (n2s.studio.arrangecheck.relation)",
+   "n": 2188,
+   "counts": {
+    "inward": 1566,
+    "outward": 174,
+    "same": 448
+   },
+   "rates": {
+    "inward": 0.7157,
+    "outward": 0.0795,
+    "same": 0.2048
+   },
+   "by_dataset": {
+    "amsnet": {
+     "n": 100,
+     "counts": {
+      "inward": 67,
+      "outward": 25,
+      "same": 8
+     },
+     "rates": {
+      "inward": 0.67,
+      "outward": 0.25,
+      "same": 0.08
+     }
+    },
+    "analoggenie": {
+     "n": 1608,
+     "counts": {
+      "inward": 1183,
+      "outward": 116,
+      "same": 309
+     },
+     "rates": {
+      "inward": 0.7357,
+      "outward": 0.0721,
+      "same": 0.1922
+     }
+    },
+    "analogretriever": {
+     "n": 226,
+     "counts": {
+      "inward": 151,
+      "outward": 20,
+      "same": 55
+     },
+     "rates": {
+      "inward": 0.6681,
+      "outward": 0.0885,
+      "same": 0.2434
+     }
+    },
+    "circuitthink": {
+     "n": 25,
+     "counts": {
+      "inward": 19,
+      "outward": 2,
+      "same": 4
+     },
+     "rates": {
+      "inward": 0.76,
+      "outward": 0.08,
+      "same": 0.16
+     }
+    },
+    "image2net": {
+     "n": 229,
+     "counts": {
+      "inward": 146,
+      "outward": 11,
+      "same": 72
+     },
+     "rates": {
+      "inward": 0.6376,
+      "outward": 0.048,
+      "same": 0.3144
+     }
+    }
+   }
+  },
+  "sym_facing@none": {
+   "desc": "facing of side-by-side same-kind transistors related by none (n2s.studio.arrangecheck.relation)",
+   "n": 879,
+   "counts": {
+    "inward": 196,
+    "outward": 184,
+    "same": 499
+   },
+   "rates": {
+    "inward": 0.223,
+    "outward": 0.2093,
+    "same": 0.5677
+   },
+   "by_dataset": {
+    "amsnet": {
+     "n": 7,
+     "counts": {
+      "inward": 2,
+      "outward": 2,
+      "same": 3
+     },
+     "rates": {
+      "inward": 0.2857,
+      "outward": 0.2857,
+      "same": 0.4286
+     }
+    },
+    "analoggenie": {
+     "n": 690,
+     "counts": {
+      "inward": 157,
+      "outward": 132,
+      "same": 401
+     },
+     "rates": {
+      "inward": 0.2275,
+      "outward": 0.1913,
+      "same": 0.5812
+     }
+    },
+    "analogretriever": {
+     "n": 75,
+     "counts": {
+      "inward": 14,
+      "outward": 24,
+      "same": 37
+     },
+     "rates": {
+      "inward": 0.1867,
+      "outward": 0.32,
+      "same": 0.4933
+     }
+    },
+    "circuitthink": {
+     "n": 3,
+     "counts": {
+      "inward": 1,
+      "outward": 1,
+      "same": 1
+     },
+     "rates": {
+      "inward": 0.3333,
+      "outward": 0.3333,
+      "same": 0.3333
+     }
+    },
+    "image2net": {
+     "n": 104,
+     "counts": {
+      "inward": 22,
+      "outward": 25,
+      "same": 57
+     },
+     "rates": {
+      "inward": 0.2115,
+      "outward": 0.2404,
+      "same": 0.5481
+     }
+    }
+   }
+  },
+  "sym_facing@rail": {
+   "desc": "facing of side-by-side same-kind transistors related by rail (n2s.studio.arrangecheck.relation)",
+   "n": 1533,
+   "counts": {
+    "inward": 178,
+    "outward": 651,
+    "same": 704
+   },
+   "rates": {
+    "inward": 0.1161,
+    "outward": 0.4247,
+    "same": 0.4592
+   },
+   "by_dataset": {
+    "amsnet": {
+     "n": 10,
+     "counts": {
+      "inward": 5,
+      "outward": 2,
+      "same": 3
+     },
+     "rates": {
+      "inward": 0.5,
+      "outward": 0.2,
+      "same": 0.3
+     }
+    },
+    "analoggenie": {
+     "n": 1286,
+     "counts": {
+      "inward": 140,
+      "outward": 582,
+      "same": 564
+     },
+     "rates": {
+      "inward": 0.1089,
+      "outward": 0.4526,
+      "same": 0.4386
+     }
+    },
+    "analogretriever": {
+     "n": 87,
+     "counts": {
+      "inward": 6,
+      "outward": 29,
+      "same": 52
+     },
+     "rates": {
+      "inward": 0.069,
+      "outward": 0.3333,
+      "same": 0.5977
+     }
+    },
+    "circuitthink": {
+     "n": 6,
+     "counts": {
+      "outward": 4,
+      "same": 2
+     },
+     "rates": {
+      "outward": 0.6667,
+      "same": 0.3333
+     }
+    },
+    "image2net": {
+     "n": 144,
+     "counts": {
+      "inward": 27,
+      "outward": 34,
+      "same": 83
+     },
+     "rates": {
+      "inward": 0.1875,
+      "outward": 0.2361,
+      "same": 0.5764
+     }
+    }
+   }
+  },
+  "sym_facing@series": {
+   "desc": "facing of side-by-side same-kind transistors related by series (n2s.studio.arrangecheck.relation)",
+   "n": 16,
+   "counts": {
+    "inward": 3,
+    "outward": 4,
+    "same": 9
+   },
+   "rates": {
+    "inward": 0.1875,
+    "outward": 0.25,
+    "same": 0.5625
+   },
+   "by_dataset": {
+    "analoggenie": {
+     "n": 15,
+     "counts": {
+      "inward": 3,
+      "outward": 3,
+      "same": 9
+     },
+     "rates": {
+      "inward": 0.2,
+      "outward": 0.2,
+      "same": 0.6
+     }
+    },
+    "image2net": {
+     "n": 1,
+     "counts": {
+      "outward": 1
+     },
+     "rates": {
+      "outward": 1.0
+     }
+    }
+   }
   }
  },
  "labels": {
   "by_class": {
    "bias": {
-    "k": 586,
-    "n": 1030,
-    "rate": 0.5689
+    "k": 585,
+    "n": 1029,
+    "rate": 0.5685
    },
    "clk": {
     "k": 93,
@@ -3154,29 +9050,29 @@
     "rate": 0.7623
    },
    "in": {
-    "k": 79,
-    "n": 546,
-    "rate": 0.1447
+    "k": 78,
+    "n": 545,
+    "rate": 0.1431
    },
    "internal": {
     "k": 34,
-    "n": 8548,
+    "n": 8493,
     "rate": 0.004
    },
    "other": {
-    "k": 955,
-    "n": 2593,
-    "rate": 0.3683
+    "k": 952,
+    "n": 2565,
+    "rate": 0.3712
    },
    "out": {
     "k": 60,
-    "n": 1920,
-    "rate": 0.0312
+    "n": 1905,
+    "rate": 0.0315
    },
    "rail_ground": {
-    "k": 1763,
-    "n": 2098,
-    "rate": 0.8403
+    "k": 1742,
+    "n": 2077,
+    "rate": 0.8387
    },
    "rail_supply": {
     "k": 342,
@@ -3186,9 +9082,9 @@
   },
   "by_class_fanout": {
    "bias|2": {
-    "k": 257,
-    "n": 458,
-    "rate": 0.5611
+    "k": 256,
+    "n": 457,
+    "rate": 0.5602
    },
    "bias|3": {
     "k": 28,
@@ -3227,23 +9123,23 @@
    },
    "internal|2": {
     "k": 0,
-    "n": 2853,
+    "n": 2841,
     "rate": 0.0
    },
    "internal|3": {
     "k": 2,
-    "n": 3343,
+    "n": 3318,
     "rate": 0.0006
    },
    "internal|4-5": {
     "k": 22,
-    "n": 2179,
-    "rate": 0.0101
+    "n": 2162,
+    "rate": 0.0102
    },
    "internal|6+": {
     "k": 10,
-    "n": 173,
-    "rate": 0.0578
+    "n": 172,
+    "rate": 0.0581
    },
    "in|2": {
     "k": 17,
@@ -3261,44 +9157,44 @@
     "rate": 0.1778
    },
    "in|6+": {
-    "k": 34,
-    "n": 52,
-    "rate": 0.6538
+    "k": 33,
+    "n": 51,
+    "rate": 0.6471
    },
    "other|2": {
     "k": 104,
-    "n": 563,
-    "rate": 0.1847
+    "n": 545,
+    "rate": 0.1908
    },
    "other|3": {
     "k": 211,
-    "n": 908,
-    "rate": 0.2324
+    "n": 903,
+    "rate": 0.2337
    },
    "other|4-5": {
-    "k": 356,
-    "n": 774,
-    "rate": 0.4599
+    "k": 355,
+    "n": 771,
+    "rate": 0.4604
    },
    "other|6+": {
-    "k": 284,
-    "n": 348,
-    "rate": 0.8161
+    "k": 282,
+    "n": 346,
+    "rate": 0.815
    },
    "out|2": {
     "k": 4,
-    "n": 814,
-    "rate": 0.0049
+    "n": 802,
+    "rate": 0.005
    },
    "out|3": {
     "k": 10,
-    "n": 667,
+    "n": 665,
     "rate": 0.015
    },
    "out|4-5": {
     "k": 24,
-    "n": 395,
-    "rate": 0.0608
+    "n": 394,
+    "rate": 0.0609
    },
    "out|6+": {
     "k": 22,
@@ -3311,19 +9207,19 @@
     "rate": 0.7278
    },
    "rail_ground|3": {
-    "k": 348,
-    "n": 409,
-    "rate": 0.8509
+    "k": 340,
+    "n": 401,
+    "rate": 0.8479
    },
    "rail_ground|4-5": {
-    "k": 551,
-    "n": 617,
-    "rate": 0.893
+    "k": 539,
+    "n": 605,
+    "rate": 0.8909
    },
    "rail_ground|6+": {
-    "k": 455,
-    "n": 510,
-    "rate": 0.8922
+    "k": 454,
+    "n": 509,
+    "rate": 0.8919
    },
    "rail_supply|2": {
     "k": 80,
@@ -3348,36 +9244,36 @@
   },
   "by_fanout": {
    "2": {
-    "k": 939,
-    "n": 6137,
-    "rate": 0.153
+    "k": 938,
+    "n": 6094,
+    "rate": 0.1539
    },
    "3": {
-    "k": 684,
-    "n": 5856,
-    "rate": 0.1168
+    "k": 676,
+    "n": 5816,
+    "rate": 0.1162
    },
    "4-5": {
-    "k": 1282,
-    "n": 4656,
-    "rate": 0.2753
+    "k": 1269,
+    "n": 4623,
+    "rate": 0.2745
    },
    "6+": {
-    "k": 1007,
-    "n": 1451,
-    "rate": 0.694
+    "k": 1003,
+    "n": 1446,
+    "rate": 0.6936
    }
   },
   "by_declared_port": {
    "not_port": {
-    "k": 1223,
-    "n": 11025,
-    "rate": 0.1109
+    "k": 1219,
+    "n": 10959,
+    "rate": 0.1112
    },
    "port": {
-    "k": 2689,
-    "n": 7075,
-    "rate": 0.3801
+    "k": 2667,
+    "n": 7020,
+    "rate": 0.3799
    }
   },
   "by_dataset_class": {
@@ -3422,9 +9318,9 @@
     "rate": 0.0296
    },
    "analoggenie|bias": {
-    "k": 484,
-    "n": 754,
-    "rate": 0.6419
+    "k": 483,
+    "n": 753,
+    "rate": 0.6414
    },
    "analoggenie|clk": {
     "k": 78,
@@ -3432,29 +9328,29 @@
     "rate": 0.9286
    },
    "analoggenie|in": {
-    "k": 58,
-    "n": 326,
-    "rate": 0.1779
+    "k": 57,
+    "n": 325,
+    "rate": 0.1754
    },
    "analoggenie|internal": {
     "k": 34,
-    "n": 3920,
-    "rate": 0.0087
+    "n": 3865,
+    "rate": 0.0088
    },
    "analoggenie|other": {
-    "k": 865,
-    "n": 1701,
-    "rate": 0.5085
+    "k": 862,
+    "n": 1673,
+    "rate": 0.5152
    },
    "analoggenie|out": {
     "k": 47,
-    "n": 765,
-    "rate": 0.0614
+    "n": 750,
+    "rate": 0.0627
    },
    "analoggenie|rail_ground": {
-    "k": 731,
-    "n": 798,
-    "rate": 0.916
+    "k": 710,
+    "n": 777,
+    "rate": 0.9138
    },
    "analoggenie|rail_supply": {
     "k": 227,
@@ -3576,93 +9472,272 @@
     "n": 173,
     "rate": 0.2486
    }
+  },
+  "by_class_size": {
+   "bias|complex": {
+    "k": 287,
+    "n": 434,
+    "rate": 0.6613
+   },
+   "bias|medium": {
+    "k": 229,
+    "n": 415,
+    "rate": 0.5518
+   },
+   "bias|simple": {
+    "k": 69,
+    "n": 180,
+    "rate": 0.3833
+   },
+   "clk|medium": {
+    "k": 47,
+    "n": 66,
+    "rate": 0.7121
+   },
+   "clk|simple": {
+    "k": 46,
+    "n": 56,
+    "rate": 0.8214
+   },
+   "internal|complex": {
+    "k": 16,
+    "n": 1960,
+    "rate": 0.0082
+   },
+   "internal|medium": {
+    "k": 6,
+    "n": 3165,
+    "rate": 0.0019
+   },
+   "internal|simple": {
+    "k": 12,
+    "n": 3368,
+    "rate": 0.0036
+   },
+   "in|complex": {
+    "k": 46,
+    "n": 170,
+    "rate": 0.2706
+   },
+   "in|medium": {
+    "k": 21,
+    "n": 183,
+    "rate": 0.1148
+   },
+   "in|simple": {
+    "k": 11,
+    "n": 192,
+    "rate": 0.0573
+   },
+   "other|complex": {
+    "k": 584,
+    "n": 723,
+    "rate": 0.8077
+   },
+   "other|medium": {
+    "k": 297,
+    "n": 755,
+    "rate": 0.3934
+   },
+   "other|simple": {
+    "k": 71,
+    "n": 1087,
+    "rate": 0.0653
+   },
+   "out|complex": {
+    "k": 26,
+    "n": 160,
+    "rate": 0.1625
+   },
+   "out|medium": {
+    "k": 29,
+    "n": 437,
+    "rate": 0.0664
+   },
+   "out|simple": {
+    "k": 5,
+    "n": 1308,
+    "rate": 0.0038
+   },
+   "rail_ground|complex": {
+    "k": 161,
+    "n": 181,
+    "rate": 0.8895
+   },
+   "rail_ground|medium": {
+    "k": 470,
+    "n": 566,
+    "rate": 0.8304
+   },
+   "rail_ground|simple": {
+    "k": 1111,
+    "n": 1330,
+    "rate": 0.8353
+   },
+   "rail_supply|complex": {
+    "k": 69,
+    "n": 136,
+    "rate": 0.5074
+   },
+   "rail_supply|medium": {
+    "k": 152,
+    "n": 399,
+    "rate": 0.381
+   },
+   "rail_supply|simple": {
+    "k": 121,
+    "n": 708,
+    "rate": 0.1709
+   }
+  },
+  "by_class_span": {
+   "bias|far": {
+    "k": 448,
+    "n": 538,
+    "rate": 0.8327
+   },
+   "bias|near": {
+    "k": 137,
+    "n": 490,
+    "rate": 0.2796
+   },
+   "clk|far": {
+    "k": 81,
+    "n": 100,
+    "rate": 0.81
+   },
+   "clk|near": {
+    "k": 12,
+    "n": 22,
+    "rate": 0.5455
+   },
+   "in|far": {
+    "k": 67,
+    "n": 261,
+    "rate": 0.2567
+   },
+   "in|near": {
+    "k": 11,
+    "n": 284,
+    "rate": 0.0387
+   },
+   "named|far": {
+    "k": 1533,
+    "n": 2956,
+    "rate": 0.5186
+   },
+   "named|near": {
+    "k": 235,
+    "n": 3200,
+    "rate": 0.0734
+   },
+   "other|far": {
+    "k": 879,
+    "n": 1557,
+    "rate": 0.5645
+   },
+   "other|near": {
+    "k": 73,
+    "n": 1004,
+    "rate": 0.0727
+   },
+   "out|far": {
+    "k": 58,
+    "n": 500,
+    "rate": 0.116
+   },
+   "out|near": {
+    "k": 2,
+    "n": 1400,
+    "rate": 0.0014
+   }
   }
  },
  "port_side": {
   "by_class": {
    "marker_ground": {
-    "n": 7592,
+    "n": 7516,
     "counts": {
-     "B": 4709,
-     "I": 749,
-     "L": 856,
-     "R": 1111,
+     "B": 4652,
+     "I": 746,
+     "L": 849,
+     "R": 1102,
      "T": 167
     },
     "rates": {
-     "B": 0.6203,
-     "I": 0.0987,
-     "L": 0.1128,
-     "R": 0.1463,
-     "T": 0.022
+     "B": 0.6189,
+     "I": 0.0993,
+     "L": 0.113,
+     "R": 0.1466,
+     "T": 0.0222
     }
    },
    "marker_supply": {
-    "n": 2842,
+    "n": 2823,
     "counts": {
      "B": 371,
      "I": 130,
      "L": 143,
-     "R": 289,
-     "T": 1909
+     "R": 272,
+     "T": 1907
     },
     "rates": {
-     "B": 0.1305,
-     "I": 0.0457,
-     "L": 0.0503,
-     "R": 0.1017,
-     "T": 0.6717
+     "B": 0.1314,
+     "I": 0.0461,
+     "L": 0.0507,
+     "R": 0.0964,
+     "T": 0.6755
     }
    },
    "port_bias": {
-    "n": 1811,
+    "n": 1807,
     "counts": {
      "B": 290,
-     "I": 315,
-     "L": 501,
+     "I": 314,
+     "L": 500,
      "R": 359,
-     "T": 346
+     "T": 344
     },
     "rates": {
-     "B": 0.1601,
-     "I": 0.1739,
-     "L": 0.2766,
-     "R": 0.1982,
-     "T": 0.1911
+     "B": 0.1605,
+     "I": 0.1738,
+     "L": 0.2767,
+     "R": 0.1987,
+     "T": 0.1904
     }
    },
    "port_clk": {
-    "n": 279,
+    "n": 267,
     "counts": {
      "B": 22,
-     "I": 72,
-     "L": 110,
+     "I": 66,
+     "L": 104,
      "R": 23,
      "T": 52
     },
     "rates": {
-     "B": 0.0789,
-     "I": 0.2581,
-     "L": 0.3943,
-     "R": 0.0824,
-     "T": 0.1864
+     "B": 0.0824,
+     "I": 0.2472,
+     "L": 0.3895,
+     "R": 0.0861,
+     "T": 0.1948
     }
    },
    "port_in": {
-    "n": 1516,
+    "n": 1515,
     "counts": {
      "B": 60,
      "I": 129,
      "L": 932,
      "R": 215,
-     "T": 180
+     "T": 179
     },
     "rates": {
      "B": 0.0396,
      "I": 0.0851,
-     "L": 0.6148,
-     "R": 0.1418,
-     "T": 0.1187
+     "L": 0.6152,
+     "R": 0.1419,
+     "T": 0.1182
     }
    },
    "port_internal": {
@@ -3675,37 +9750,37 @@
     }
    },
    "port_other": {
-    "n": 1760,
+    "n": 1700,
     "counts": {
-     "B": 213,
-     "I": 270,
-     "L": 625,
-     "R": 415,
-     "T": 237
+     "B": 202,
+     "I": 256,
+     "L": 600,
+     "R": 409,
+     "T": 233
     },
     "rates": {
-     "B": 0.121,
-     "I": 0.1534,
-     "L": 0.3551,
-     "R": 0.2358,
-     "T": 0.1347
+     "B": 0.1188,
+     "I": 0.1506,
+     "L": 0.3529,
+     "R": 0.2406,
+     "T": 0.1371
     }
    },
    "port_out": {
-    "n": 2036,
+    "n": 2021,
     "counts": {
      "B": 30,
      "I": 145,
      "L": 129,
-     "R": 1498,
-     "T": 234
+     "R": 1487,
+     "T": 230
     },
     "rates": {
-     "B": 0.0147,
-     "I": 0.0712,
-     "L": 0.0634,
+     "B": 0.0148,
+     "I": 0.0717,
+     "L": 0.0638,
      "R": 0.7358,
-     "T": 0.1149
+     "T": 0.1138
     }
    },
    "port_rail_ground": {
@@ -3853,122 +9928,122 @@
     }
    },
    "analoggenie|marker_ground": {
-    "n": 3811,
+    "n": 3735,
     "counts": {
-     "B": 2441,
-     "I": 486,
-     "L": 351,
-     "R": 496,
+     "B": 2384,
+     "I": 483,
+     "L": 344,
+     "R": 487,
      "T": 37
     },
     "rates": {
-     "B": 0.6405,
-     "I": 0.1275,
+     "B": 0.6383,
+     "I": 0.1293,
      "L": 0.0921,
-     "R": 0.1301,
-     "T": 0.0097
+     "R": 0.1304,
+     "T": 0.0099
     }
    },
    "analoggenie|marker_supply": {
-    "n": 1239,
+    "n": 1220,
     "counts": {
      "B": 55,
      "I": 85,
      "L": 94,
-     "R": 202,
-     "T": 803
+     "R": 185,
+     "T": 801
     },
     "rates": {
-     "B": 0.0444,
-     "I": 0.0686,
-     "L": 0.0759,
-     "R": 0.163,
-     "T": 0.6481
+     "B": 0.0451,
+     "I": 0.0697,
+     "L": 0.077,
+     "R": 0.1516,
+     "T": 0.6566
     }
    },
    "analoggenie|port_bias": {
-    "n": 1333,
+    "n": 1329,
     "counts": {
      "B": 214,
-     "I": 254,
-     "L": 354,
+     "I": 253,
+     "L": 353,
      "R": 234,
-     "T": 277
+     "T": 275
     },
     "rates": {
-     "B": 0.1605,
-     "I": 0.1905,
+     "B": 0.161,
+     "I": 0.1904,
      "L": 0.2656,
-     "R": 0.1755,
-     "T": 0.2078
+     "R": 0.1761,
+     "T": 0.2069
     }
    },
    "analoggenie|port_clk": {
-    "n": 214,
+    "n": 202,
     "counts": {
      "B": 9,
-     "I": 67,
-     "L": 92,
+     "I": 61,
+     "L": 86,
      "R": 15,
      "T": 31
     },
     "rates": {
-     "B": 0.0421,
-     "I": 0.3131,
-     "L": 0.4299,
-     "R": 0.0701,
-     "T": 0.1449
+     "B": 0.0446,
+     "I": 0.302,
+     "L": 0.4257,
+     "R": 0.0743,
+     "T": 0.1535
     }
    },
    "analoggenie|port_in": {
-    "n": 638,
+    "n": 637,
     "counts": {
      "B": 30,
      "I": 63,
      "L": 305,
      "R": 100,
-     "T": 140
+     "T": 139
     },
     "rates": {
-     "B": 0.047,
-     "I": 0.0987,
-     "L": 0.4781,
-     "R": 0.1567,
-     "T": 0.2194
+     "B": 0.0471,
+     "I": 0.0989,
+     "L": 0.4788,
+     "R": 0.157,
+     "T": 0.2182
     }
    },
    "analoggenie|port_other": {
-    "n": 922,
+    "n": 862,
     "counts": {
-     "B": 98,
-     "I": 163,
-     "L": 334,
-     "R": 199,
-     "T": 128
+     "B": 87,
+     "I": 149,
+     "L": 309,
+     "R": 193,
+     "T": 124
     },
     "rates": {
-     "B": 0.1063,
-     "I": 0.1768,
-     "L": 0.3623,
-     "R": 0.2158,
-     "T": 0.1388
+     "B": 0.1009,
+     "I": 0.1729,
+     "L": 0.3585,
+     "R": 0.2239,
+     "T": 0.1439
     }
    },
    "analoggenie|port_out": {
-    "n": 777,
+    "n": 762,
     "counts": {
      "B": 8,
      "I": 57,
      "L": 58,
-     "R": 561,
-     "T": 93
+     "R": 550,
+     "T": 89
     },
     "rates": {
-     "B": 0.0103,
-     "I": 0.0734,
-     "L": 0.0746,
-     "R": 0.722,
-     "T": 0.1197
+     "B": 0.0105,
+     "I": 0.0748,
+     "L": 0.0761,
+     "R": 0.7218,
+     "T": 0.1168
     }
    },
    "analoggenie|port_rail_ground": {
@@ -4355,20 +10430,20 @@
   },
   "by_direction": {
    "in": {
-    "n": 2900,
+    "n": 2829,
     "counts": {
-     "B": 314,
-     "I": 517,
-     "L": 1199,
+     "B": 303,
+     "I": 496,
+     "L": 1167,
      "R": 318,
-     "T": 552
+     "T": 545
     },
     "rates": {
-     "B": 0.1083,
-     "I": 0.1783,
-     "L": 0.4134,
-     "R": 0.1097,
-     "T": 0.1903
+     "B": 0.1071,
+     "I": 0.1753,
+     "L": 0.4125,
+     "R": 0.1124,
+     "T": 0.1926
     }
    },
    "inout": {
@@ -4389,43 +10464,418 @@
     }
    },
    "out": {
-    "n": 1365,
+    "n": 1344,
     "counts": {
      "B": 50,
      "I": 122,
      "L": 97,
-     "R": 984,
-     "T": 112
+     "R": 967,
+     "T": 108
     },
     "rates": {
-     "B": 0.0366,
-     "I": 0.0894,
-     "L": 0.0711,
-     "R": 0.7209,
-     "T": 0.0821
+     "B": 0.0372,
+     "I": 0.0908,
+     "L": 0.0722,
+     "R": 0.7195,
+     "T": 0.0804
     }
    }
   }
  },
  "distributions": {
+  "aspect@complex": {
+   "desc": "width / height of the device-centre box in pitches (+1 pitch each), drawings of complex size (arrangecheck.size_class: <= 10 devices simple, 11-25 medium, more complex)",
+   "n": 177,
+   "mean": 2.2103,
+   "p10": 1.1939,
+   "p25": 1.4729,
+   "p50": 1.8371,
+   "p75": 3.0162,
+   "p90": 3.6748,
+   "by_complexity": {
+    "complex": {
+     "n": 177,
+     "mean": 2.2103,
+     "p10": 1.1939,
+     "p25": 1.4729,
+     "p50": 1.8371,
+     "p75": 3.0162,
+     "p90": 3.6748
+    }
+   },
+   "by_dataset": {
+    "analoggenie": {
+     "n": 149,
+     "mean": 2.2579,
+     "p10": 1.1776,
+     "p25": 1.4688,
+     "p50": 1.8083,
+     "p75": 3.2948,
+     "p90": 3.7283
+    },
+    "analogretriever": {
+     "n": 5,
+     "mean": 2.0788,
+     "p10": 1.451,
+     "p25": 1.5132,
+     "p50": 1.9888,
+     "p75": 2.1631,
+     "p90": 2.8568
+    },
+    "image2net": {
+     "n": 23,
+     "mean": 1.9307,
+     "p10": 1.351,
+     "p25": 1.541,
+     "p50": 1.9231,
+     "p75": 2.3162,
+     "p90": 2.4991
+    }
+   },
+   "max": 4.8329
+  },
+  "aspect@medium": {
+   "desc": "width / height of the device-centre box in pitches (+1 pitch each), drawings of medium size (arrangecheck.size_class: <= 10 devices simple, 11-25 medium, more complex)",
+   "n": 541,
+   "mean": 1.6748,
+   "p10": 0.8457,
+   "p25": 1.1648,
+   "p50": 1.5214,
+   "p75": 2.0143,
+   "p90": 2.7932,
+   "by_complexity": {
+    "medium": {
+     "n": 541,
+     "mean": 1.6748,
+     "p10": 0.8457,
+     "p25": 1.1648,
+     "p50": 1.5214,
+     "p75": 2.0143,
+     "p90": 2.7932
+    }
+   },
+   "by_dataset": {
+    "amsnet": {
+     "n": 10,
+     "mean": 1.2864,
+     "p10": 0.8108,
+     "p25": 1.0234,
+     "p50": 1.3854,
+     "p75": 1.4847,
+     "p90": 1.6588
+    },
+    "analoggenie": {
+     "n": 268,
+     "mean": 1.6378,
+     "p10": 0.7694,
+     "p25": 1.0867,
+     "p50": 1.4089,
+     "p75": 2.0213,
+     "p90": 2.8756
+    },
+    "analogretriever": {
+     "n": 90,
+     "mean": 1.8996,
+     "p10": 1.1146,
+     "p25": 1.4245,
+     "p50": 1.7536,
+     "p75": 2.2124,
+     "p90": 2.8759
+    },
+    "circuitthink": {
+     "n": 5,
+     "mean": 1.625,
+     "p10": 1.1286,
+     "p25": 1.2143,
+     "p50": 1.4353,
+     "p75": 2.1956,
+     "p90": 2.2034
+    },
+    "image2net": {
+     "n": 168,
+     "mean": 1.6379,
+     "p10": 0.9671,
+     "p25": 1.2143,
+     "p50": 1.5447,
+     "p75": 1.9111,
+     "p90": 2.5202
+    }
+   },
+   "max": 4.5194
+  },
+  "aspect@simple": {
+   "desc": "width / height of the device-centre box in pitches (+1 pitch each), drawings of simple size (arrangecheck.size_class: <= 10 devices simple, 11-25 medium, more complex)",
+   "n": 1653,
+   "mean": 1.3622,
+   "p10": 0.6971,
+   "p25": 0.91,
+   "p50": 1.1835,
+   "p75": 1.6294,
+   "p90": 2.2311,
+   "by_complexity": {
+    "simple": {
+     "n": 1653,
+     "mean": 1.3622,
+     "p10": 0.6971,
+     "p25": 0.91,
+     "p50": 1.1835,
+     "p75": 1.6294,
+     "p90": 2.2311
+    }
+   },
+   "by_dataset": {
+    "amsnet": {
+     "n": 252,
+     "mean": 0.9707,
+     "p10": 0.4144,
+     "p25": 0.7101,
+     "p50": 0.9227,
+     "p75": 1.1578,
+     "p90": 1.4775
+    },
+    "analoggenie": {
+     "n": 441,
+     "mean": 1.1904,
+     "p10": 0.6968,
+     "p25": 0.8767,
+     "p50": 1.0996,
+     "p75": 1.3723,
+     "p90": 1.7747
+    },
+    "analogretriever": {
+     "n": 776,
+     "mean": 1.5817,
+     "p10": 0.7923,
+     "p25": 1.0353,
+     "p50": 1.3787,
+     "p75": 1.9063,
+     "p90": 2.6884
+    },
+    "circuitthink": {
+     "n": 25,
+     "mean": 1.0701,
+     "p10": 0.7753,
+     "p25": 0.9622,
+     "p50": 1.1197,
+     "p75": 1.2,
+     "p90": 1.2546
+    },
+    "image2net": {
+     "n": 159,
+     "mean": 1.4336,
+     "p10": 0.8195,
+     "p25": 1.0175,
+     "p50": 1.3232,
+     "p75": 1.733,
+     "p90": 2.2738
+    }
+   },
+   "max": 5.9761
+  },
+  "bands@complex": {
+   "desc": "horizontal bands (device rows split by gaps of >= 2.0 pitches), drawings of complex size",
+   "n": 177,
+   "mean": 1.1808,
+   "p10": 1.0,
+   "p25": 1.0,
+   "p50": 1.0,
+   "p75": 1.0,
+   "p90": 2.0,
+   "by_complexity": {
+    "complex": {
+     "n": 177,
+     "mean": 1.1808,
+     "p10": 1.0,
+     "p25": 1.0,
+     "p50": 1.0,
+     "p75": 1.0,
+     "p90": 2.0
+    }
+   },
+   "by_dataset": {
+    "analoggenie": {
+     "n": 149,
+     "mean": 1.1879,
+     "p10": 1.0,
+     "p25": 1.0,
+     "p50": 1.0,
+     "p75": 1.0,
+     "p90": 2.0
+    },
+    "analogretriever": {
+     "n": 5,
+     "mean": 1.0,
+     "p10": 1.0,
+     "p25": 1.0,
+     "p50": 1.0,
+     "p75": 1.0,
+     "p90": 1.0
+    },
+    "image2net": {
+     "n": 23,
+     "mean": 1.1739,
+     "p10": 1.0,
+     "p25": 1.0,
+     "p50": 1.0,
+     "p75": 1.0,
+     "p90": 1.8
+    }
+   }
+  },
+  "bands@medium": {
+   "desc": "horizontal bands (device rows split by gaps of >= 2.0 pitches), drawings of medium size",
+   "n": 541,
+   "mean": 1.0906,
+   "p10": 1.0,
+   "p25": 1.0,
+   "p50": 1.0,
+   "p75": 1.0,
+   "p90": 1.0,
+   "by_complexity": {
+    "medium": {
+     "n": 541,
+     "mean": 1.0906,
+     "p10": 1.0,
+     "p25": 1.0,
+     "p50": 1.0,
+     "p75": 1.0,
+     "p90": 1.0
+    }
+   },
+   "by_dataset": {
+    "amsnet": {
+     "n": 10,
+     "mean": 1.0,
+     "p10": 1.0,
+     "p25": 1.0,
+     "p50": 1.0,
+     "p75": 1.0,
+     "p90": 1.0
+    },
+    "analoggenie": {
+     "n": 268,
+     "mean": 1.1679,
+     "p10": 1.0,
+     "p25": 1.0,
+     "p50": 1.0,
+     "p75": 1.0,
+     "p90": 2.0
+    },
+    "analogretriever": {
+     "n": 90,
+     "mean": 1.0222,
+     "p10": 1.0,
+     "p25": 1.0,
+     "p50": 1.0,
+     "p75": 1.0,
+     "p90": 1.0
+    },
+    "circuitthink": {
+     "n": 5,
+     "mean": 1.0,
+     "p10": 1.0,
+     "p25": 1.0,
+     "p50": 1.0,
+     "p75": 1.0,
+     "p90": 1.0
+    },
+    "image2net": {
+     "n": 168,
+     "mean": 1.0119,
+     "p10": 1.0,
+     "p25": 1.0,
+     "p50": 1.0,
+     "p75": 1.0,
+     "p90": 1.0
+    }
+   }
+  },
+  "bands@simple": {
+   "desc": "horizontal bands (device rows split by gaps of >= 2.0 pitches), drawings of simple size",
+   "n": 1653,
+   "mean": 1.0097,
+   "p10": 1.0,
+   "p25": 1.0,
+   "p50": 1.0,
+   "p75": 1.0,
+   "p90": 1.0,
+   "by_complexity": {
+    "simple": {
+     "n": 1653,
+     "mean": 1.0097,
+     "p10": 1.0,
+     "p25": 1.0,
+     "p50": 1.0,
+     "p75": 1.0,
+     "p90": 1.0
+    }
+   },
+   "by_dataset": {
+    "amsnet": {
+     "n": 252,
+     "mean": 1.0079,
+     "p10": 1.0,
+     "p25": 1.0,
+     "p50": 1.0,
+     "p75": 1.0,
+     "p90": 1.0
+    },
+    "analoggenie": {
+     "n": 441,
+     "mean": 1.0136,
+     "p10": 1.0,
+     "p25": 1.0,
+     "p50": 1.0,
+     "p75": 1.0,
+     "p90": 1.0
+    },
+    "analogretriever": {
+     "n": 776,
+     "mean": 1.0064,
+     "p10": 1.0,
+     "p25": 1.0,
+     "p50": 1.0,
+     "p75": 1.0,
+     "p90": 1.0
+    },
+    "circuitthink": {
+     "n": 25,
+     "mean": 1.0,
+     "p10": 1.0,
+     "p25": 1.0,
+     "p50": 1.0,
+     "p75": 1.0,
+     "p90": 1.0
+    },
+    "image2net": {
+     "n": 159,
+     "mean": 1.0189,
+     "p10": 1.0,
+     "p25": 1.0,
+     "p50": 1.0,
+     "p75": 1.0,
+     "p90": 1.0
+    }
+   }
+  },
   "bends_per_device": {
    "desc": "wire bends per device",
-   "n": 2392,
+   "n": 2371,
    "mean": 0.5313,
-   "p10": 0.1333,
-   "p25": 0.25,
+   "p10": 0.125,
+   "p25": 0.2606,
    "p50": 0.5,
    "p75": 0.75,
    "p90": 1.0,
    "by_complexity": {
     "complex": {
-     "n": 178,
-     "mean": 0.5863,
-     "p10": 0.3298,
-     "p25": 0.4452,
-     "p50": 0.6084,
-     "p75": 0.7267,
-     "p90": 0.8372
+     "n": 177,
+     "mean": 0.5862,
+     "p10": 0.3286,
+     "p25": 0.4444,
+     "p50": 0.6098,
+     "p75": 0.7273,
+     "p90": 0.8385
     },
     "medium": {
      "n": 541,
@@ -4437,8 +10887,8 @@
      "p90": 1.0
     },
     "simple": {
-     "n": 1673,
-     "mean": 0.5072,
+     "n": 1653,
+     "mean": 0.507,
      "p10": 0.0,
      "p25": 0.25,
      "p50": 0.4286,
@@ -4457,9 +10907,9 @@
      "p90": 0.9923
     },
     "analoggenie": {
-     "n": 879,
-     "mean": 0.591,
-     "p10": 0.2,
+     "n": 858,
+     "mean": 0.5925,
+     "p10": 0.1963,
      "p25": 0.3571,
      "p50": 0.6,
      "p75": 0.7778,
@@ -4496,22 +10946,22 @@
   },
   "col_step_grid": {
    "desc": "distance between consecutive col clusters, grid units",
-   "n": 11480,
-   "mean": 6.0821,
+   "n": 11371,
+   "mean": 6.0498,
    "p10": 3.0,
    "p25": 4.0192,
-   "p50": 5.5221,
-   "p75": 7.3979,
-   "p90": 9.5392,
+   "p50": 5.5157,
+   "p75": 7.2645,
+   "p90": 9.5145,
    "by_complexity": {
     "complex": {
-     "n": 2478,
-     "mean": 5.703,
+     "n": 2462,
+     "mean": 5.6988,
      "p10": 2.9709,
      "p25": 3.5,
      "p50": 5.0436,
      "p75": 7.0291,
-     "p90": 9.0703
+     "p90": 9.0946
     },
     "medium": {
      "n": 3918,
@@ -4523,13 +10973,13 @@
      "p90": 9.0291
     },
     "simple": {
-     "n": 5084,
-     "mean": 6.5158,
-     "p10": 3.5149,
+     "n": 4991,
+     "mean": 6.4511,
+     "p10": 3.5145,
      "p25": 4.5291,
      "p50": 6.0,
-     "p75": 7.7596,
-     "p90": 10.0
+     "p75": 7.7235,
+     "p90": 9.9877
     }
    },
    "by_dataset": {
@@ -4543,13 +10993,13 @@
      "p90": 9.9923
     },
     "analoggenie": {
-     "n": 5476,
-     "mean": 6.3383,
+     "n": 5367,
+     "mean": 6.275,
      "p10": 2.9709,
-     "p25": 3.9855,
-     "p50": 5.5411,
-     "p75": 7.9855,
-     "p90": 10.4872
+     "p25": 3.9685,
+     "p50": 5.5145,
+     "p75": 7.7776,
+     "p90": 10.2532
     },
     "analogretriever": {
      "n": 3249,
@@ -4582,8 +11032,8 @@
   },
   "crossings_per_device": {
    "desc": "wire crossings per device",
-   "n": 2392,
-   "mean": 0.0533,
+   "n": 2371,
+   "mean": 0.0537,
    "p10": 0.0,
    "p25": 0.0,
    "p50": 0.0,
@@ -4591,11 +11041,11 @@
    "p90": 0.1765,
    "by_complexity": {
     "complex": {
-     "n": 178,
-     "mean": 0.0731,
+     "n": 177,
+     "mean": 0.0735,
      "p10": 0.0,
      "p25": 0.0,
-     "p50": 0.0308,
+     "p50": 0.0312,
      "p75": 0.0909,
      "p90": 0.1852
     },
@@ -4609,8 +11059,8 @@
      "p90": 0.2727
     },
     "simple": {
-     "n": 1673,
-     "mean": 0.0378,
+     "n": 1653,
+     "mean": 0.038,
      "p10": 0.0,
      "p25": 0.0,
      "p50": 0.0,
@@ -4629,8 +11079,8 @@
      "p90": 0.1667
     },
     "analoggenie": {
-     "n": 879,
-     "mean": 0.0858,
+     "n": 858,
+     "mean": 0.0875,
      "p10": 0.0,
      "p25": 0.0,
      "p50": 0.0,
@@ -4668,22 +11118,22 @@
   },
   "diffpair_sep_pitch": {
    "desc": "horizontal separation of level diff-pair halves, in device pitches",
-   "n": 793,
-   "mean": 1.9673,
-   "p10": 1.1494,
+   "n": 791,
+   "mean": 1.9688,
+   "p10": 1.1515,
    "p25": 1.3579,
-   "p50": 1.7766,
+   "p50": 1.7793,
    "p75": 2.2427,
-   "p90": 3.0615,
+   "p90": 3.0698,
    "by_complexity": {
     "complex": {
-     "n": 222,
-     "mean": 1.9325,
-     "p10": 1.1515,
+     "n": 220,
+     "mean": 1.9379,
+     "p10": 1.1522,
      "p25": 1.333,
-     "p50": 1.6089,
-     "p75": 2.1557,
-     "p90": 2.9213
+     "p50": 1.6244,
+     "p75": 2.157,
+     "p90": 2.9232
     },
     "medium": {
      "n": 289,
@@ -4715,13 +11165,13 @@
      "p90": 2.5611
     },
     "analoggenie": {
-     "n": 479,
-     "mean": 1.9544,
-     "p10": 1.11,
+     "n": 477,
+     "mean": 1.9569,
+     "p10": 1.109,
      "p25": 1.333,
      "p50": 1.643,
-     "p75": 2.2361,
-     "p90": 3.1797
+     "p75": 2.2427,
+     "p90": 3.1961
     },
     "analogretriever": {
      "n": 149,
@@ -4752,10 +11202,97 @@
     }
    }
   },
+  "label_only_share": {
+   "desc": "share of the devices that share a non-rail net with another device and reach every other device only through labels (arrangecheck.label_only)",
+   "n": 2370,
+   "mean": 0.0017,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p50": 0.0,
+   "p75": 0.0,
+   "p90": 0.0,
+   "by_complexity": {
+    "complex": {
+     "n": 177,
+     "mean": 0.0019,
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    },
+    "medium": {
+     "n": 541,
+     "mean": 0.0013,
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    },
+    "simple": {
+     "n": 1652,
+     "mean": 0.0019,
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "by_dataset": {
+    "amsnet": {
+     "n": 262,
+     "mean": 0.0,
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    },
+    "analoggenie": {
+     "n": 858,
+     "mean": 0.0008,
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    },
+    "analogretriever": {
+     "n": 871,
+     "mean": 0.0036,
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    },
+    "circuitthink": {
+     "n": 30,
+     "mean": 0.0,
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    },
+    "image2net": {
+     "n": 349,
+     "mean": 0.0008,
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "max": 0.5714
+  },
   "n_cols": {
    "desc": "column clusters",
-   "n": 2392,
-   "mean": 5.7993,
+   "n": 2371,
+   "mean": 5.7959,
    "p10": 2.0,
    "p25": 3.0,
    "p50": 5.0,
@@ -4763,8 +11300,8 @@
    "p90": 11.0,
    "by_complexity": {
     "complex": {
-     "n": 178,
-     "mean": 14.9213,
+     "n": 177,
+     "mean": 14.9096,
      "p10": 11.0,
      "p25": 13.0,
      "p50": 15.0,
@@ -4781,8 +11318,8 @@
      "p90": 12.0
     },
     "simple": {
-     "n": 1673,
-     "mean": 4.0389,
+     "n": 1653,
+     "mean": 4.0194,
      "p10": 2.0,
      "p25": 3.0,
      "p50": 4.0,
@@ -4801,8 +11338,8 @@
      "p90": 5.0
     },
     "analoggenie": {
-     "n": 879,
-     "mean": 7.2298,
+     "n": 858,
+     "mean": 7.2552,
      "p10": 3.0,
      "p25": 3.0,
      "p50": 6.0,
@@ -4840,8 +11377,8 @@
   },
   "n_rows": {
    "desc": "row clusters",
-   "n": 2392,
-   "mean": 4.1831,
+   "n": 2371,
+   "mean": 4.1949,
    "p10": 2.0,
    "p25": 3.0,
    "p50": 4.0,
@@ -4849,8 +11386,8 @@
    "p90": 7.0,
    "by_complexity": {
     "complex": {
-     "n": 178,
-     "mean": 6.9719,
+     "n": 177,
+     "mean": 6.9774,
      "p10": 4.0,
      "p25": 5.0,
      "p50": 7.0,
@@ -4867,8 +11404,8 @@
      "p90": 8.0
     },
     "simple": {
-     "n": 1673,
-     "mean": 3.5176,
+     "n": 1653,
+     "mean": 3.5275,
      "p10": 2.0,
      "p25": 3.0,
      "p50": 3.0,
@@ -4887,8 +11424,8 @@
      "p90": 5.0
     },
     "analoggenie": {
-     "n": 879,
-     "mean": 4.777,
+     "n": 858,
+     "mean": 4.824,
      "p10": 3.0,
      "p25": 3.0,
      "p50": 4.0,
@@ -4926,22 +11463,22 @@
   },
   "net_labels_per_device": {
    "desc": "net-label symbols per device",
-   "n": 2392,
-   "mean": 0.1161,
+   "n": 2371,
+   "mean": 0.1164,
    "p10": 0.0,
    "p25": 0.0,
    "p50": 0.0,
-   "p75": 0.2,
+   "p75": 0.2094,
    "p90": 0.4,
    "by_complexity": {
     "complex": {
-     "n": 178,
-     "mean": 0.3811,
+     "n": 177,
+     "mean": 0.3812,
      "p10": 0.0,
-     "p25": 0.2523,
-     "p50": 0.4189,
-     "p75": 0.5297,
-     "p90": 0.6446
+     "p25": 0.25,
+     "p50": 0.4211,
+     "p75": 0.5312,
+     "p90": 0.6452
     },
     "medium": {
      "n": 541,
@@ -4953,8 +11490,8 @@
      "p90": 0.4211
     },
     "simple": {
-     "n": 1673,
-     "mean": 0.0783,
+     "n": 1653,
+     "mean": 0.0784,
      "p10": 0.0,
      "p25": 0.0,
      "p50": 0.0,
@@ -4973,12 +11510,12 @@
      "p90": 0.25
     },
     "analoggenie": {
-     "n": 879,
-     "mean": 0.2237,
+     "n": 858,
+     "mean": 0.2272,
      "p10": 0.0,
      "p25": 0.0,
-     "p50": 0.2353,
-     "p75": 0.3788,
+     "p50": 0.25,
+     "p75": 0.3884,
      "p90": 0.5
     },
     "analogretriever": {
@@ -5012,22 +11549,22 @@
   },
   "nn_med_grid": {
    "desc": "median nearest-neighbour distance of device centres, grid units",
-   "n": 2392,
-   "mean": 6.8626,
-   "p10": 5.3025,
+   "n": 2371,
+   "mean": 6.8348,
+   "p10": 5.2983,
    "p25": 6.0,
-   "p50": 6.5919,
-   "p75": 7.59,
-   "p90": 8.5338,
+   "p50": 6.5667,
+   "p75": 7.5174,
+   "p90": 8.4908,
    "by_complexity": {
     "complex": {
-     "n": 178,
-     "mean": 6.4364,
-     "p10": 5.4223,
+     "n": 177,
+     "mean": 6.4333,
+     "p10": 5.416,
      "p25": 6.0,
      "p50": 6.18,
      "p75": 6.9419,
-     "p90": 7.4248
+     "p90": 7.4252
     },
     "medium": {
      "n": 541,
@@ -5039,13 +11576,13 @@
      "p90": 8.0
     },
     "simple": {
-     "n": 1673,
-     "mean": 7.0107,
-     "p10": 5.3924,
+     "n": 1653,
+     "mean": 6.9727,
+     "p10": 5.3901,
      "p25": 6.0,
-     "p50": 6.7168,
-     "p75": 7.8982,
-     "p90": 8.9897
+     "p50": 6.7082,
+     "p75": 7.8205,
+     "p90": 8.8137
     }
    },
    "by_dataset": {
@@ -5059,13 +11596,13 @@
      "p90": 9.8816
     },
     "analoggenie": {
-     "n": 879,
-     "mean": 7.1956,
-     "p10": 5.6079,
-     "p25": 6.0001,
-     "p50": 6.8541,
+     "n": 858,
+     "mean": 7.1269,
+     "p10": 5.5517,
+     "p25": 6.0,
+     "p50": 6.8007,
      "p75": 8.0,
-     "p90": 9.0704
+     "p90": 9.0
     },
     "analogretriever": {
      "n": 871,
@@ -5098,22 +11635,22 @@
   },
   "pitch_grid": {
    "desc": "device pitch (median nearest-neighbour centre distance), grid units",
-   "n": 2392,
-   "mean": 6.9728,
-   "p10": 5.3923,
+   "n": 2371,
+   "mean": 6.9447,
+   "p10": 5.3901,
    "p25": 6.0,
-   "p50": 6.7082,
-   "p75": 7.8257,
-   "p90": 8.9272,
+   "p50": 6.7035,
+   "p75": 7.809,
+   "p90": 8.6796,
    "by_complexity": {
     "complex": {
-     "n": 178,
-     "mean": 6.4688,
-     "p10": 5.4431,
+     "n": 177,
+     "mean": 6.4658,
+     "p10": 5.4338,
      "p25": 6.0,
-     "p50": 6.1858,
-     "p75": 6.9684,
-     "p90": 7.6207
+     "p50": 6.1823,
+     "p75": 6.9609,
+     "p90": 7.6223
     },
     "medium": {
      "n": 541,
@@ -5125,13 +11662,13 @@
      "p90": 8.0
     },
     "simple": {
-     "n": 1673,
-     "mean": 7.1445,
-     "p10": 5.5291,
-     "p25": 6.0001,
-     "p50": 6.9609,
+     "n": 1653,
+     "mean": 7.1063,
+     "p10": 5.5032,
+     "p25": 6.0,
+     "p50": 6.9419,
      "p75": 8.0,
-     "p90": 9.1163
+     "p90": 9.0181
     }
    },
    "by_dataset": {
@@ -5145,13 +11682,13 @@
      "p90": 10.0
     },
     "analoggenie": {
-     "n": 879,
-     "mean": 7.2778,
-     "p10": 5.6468,
+     "n": 858,
+     "mean": 7.2076,
+     "p10": 5.6364,
      "p25": 6.0001,
-     "p50": 7.0,
+     "p50": 6.9478,
      "p75": 8.0,
-     "p90": 9.5724
+     "p90": 9.123
     },
     "analogretriever": {
      "n": 871,
@@ -5184,8 +11721,8 @@
   },
   "row_step_grid": {
    "desc": "distance between consecutive row clusters, grid units",
-   "n": 7614,
-   "mean": 5.815,
+   "n": 7575,
+   "mean": 5.8073,
    "p10": 3.0,
    "p25": 4.0,
    "p50": 5.5,
@@ -5193,12 +11730,12 @@
    "p90": 9.0,
    "by_complexity": {
     "complex": {
-     "n": 1063,
-     "mean": 6.1546,
+     "n": 1058,
+     "mean": 6.1563,
      "p10": 3.0,
-     "p25": 4.076,
-     "p50": 5.9167,
-     "p75": 7.4773,
+     "p25": 4.0663,
+     "p50": 5.9083,
+     "p75": 7.4886,
      "p90": 9.5
     },
     "medium": {
@@ -5211,13 +11748,13 @@
      "p90": 9.0
     },
     "simple": {
-     "n": 4212,
-     "mean": 5.7101,
+     "n": 4178,
+     "mean": 5.6952,
      "p10": 3.0,
      "p25": 4.0,
-     "p50": 5.4709,
+     "p50": 5.3724,
      "p75": 7.0,
-     "p90": 8.5
+     "p90": 8.3333
     }
    },
    "by_dataset": {
@@ -5231,10 +11768,10 @@
      "p90": 10.0
     },
     "analoggenie": {
-     "n": 3320,
-     "mean": 6.4576,
+     "n": 3281,
+     "mean": 6.4473,
      "p10": 3.5,
-     "p25": 4.6667,
+     "p25": 4.6475,
      "p50": 6.0,
      "p75": 8.0,
      "p90": 10.0
@@ -5270,22 +11807,22 @@
   },
   "strip": {
    "desc": "strip ratio (long / short side of the padded device box)",
-   "n": 2392,
-   "mean": 1.6349,
-   "p10": 1.0698,
-   "p25": 1.1727,
-   "p50": 1.4209,
-   "p75": 1.8559,
-   "p90": 2.5809,
+   "n": 2371,
+   "mean": 1.6268,
+   "p10": 1.0696,
+   "p25": 1.1724,
+   "p50": 1.4158,
+   "p75": 1.8519,
+   "p90": 2.5341,
    "by_complexity": {
     "complex": {
-     "n": 178,
-     "mean": 2.1783,
-     "p10": 1.2591,
-     "p25": 1.4706,
-     "p50": 1.8054,
-     "p75": 2.9535,
-     "p90": 3.5733
+     "n": 177,
+     "mean": 2.1739,
+     "p10": 1.2587,
+     "p25": 1.4697,
+     "p50": 1.8035,
+     "p75": 2.9333,
+     "p90": 3.5748
     },
     "medium": {
      "n": 541,
@@ -5297,13 +11834,13 @@
      "p90": 2.6604
     },
     "simple": {
-     "n": 1673,
-     "mean": 1.546,
-     "p10": 1.0526,
-     "p25": 1.146,
-     "p50": 1.337,
-     "p75": 1.7433,
-     "p90": 2.3171
+     "n": 1653,
+     "mean": 1.5342,
+     "p10": 1.0519,
+     "p25": 1.1458,
+     "p50": 1.3333,
+     "p75": 1.7311,
+     "p90": 2.295
     }
    },
    "by_dataset": {
@@ -5317,13 +11854,13 @@
      "p90": 2.1075
     },
     "analoggenie": {
-     "n": 879,
-     "mean": 1.6789,
+     "n": 858,
+     "mean": 1.6577,
      "p10": 1.0667,
-     "p25": 1.1621,
-     "p50": 1.4017,
-     "p75": 1.8519,
-     "p90": 2.902
+     "p25": 1.1602,
+     "p50": 1.3957,
+     "p75": 1.8369,
+     "p90": 2.847
     },
     "analogretriever": {
      "n": 871,
@@ -5356,22 +11893,22 @@
   },
   "util": {
    "desc": "utilisation U (n2s.fidelity.compactness)",
-   "n": 2392,
-   "mean": 0.372,
-   "p10": 0.2706,
-   "p25": 0.3484,
-   "p50": 0.3718,
-   "p75": 0.4046,
-   "p90": 0.4596,
+   "n": 2371,
+   "mean": 0.3734,
+   "p10": 0.273,
+   "p25": 0.3506,
+   "p50": 0.3722,
+   "p75": 0.4053,
+   "p90": 0.4605,
    "by_complexity": {
     "complex": {
-     "n": 178,
-     "mean": 0.3238,
-     "p10": 0.2645,
-     "p25": 0.2845,
-     "p50": 0.3216,
-     "p75": 0.3674,
-     "p90": 0.3971
+     "n": 177,
+     "mean": 0.3241,
+     "p10": 0.2643,
+     "p25": 0.2851,
+     "p50": 0.3218,
+     "p75": 0.3675,
+     "p90": 0.3973
     },
     "medium": {
      "n": 541,
@@ -5383,13 +11920,13 @@
      "p90": 0.4281
     },
     "simple": {
-     "n": 1673,
-     "mean": 0.3825,
-     "p10": 0.2855,
-     "p25": 0.3566,
-     "p50": 0.376,
-     "p75": 0.4163,
-     "p90": 0.4741
+     "n": 1653,
+     "mean": 0.3845,
+     "p10": 0.2954,
+     "p25": 0.3575,
+     "p50": 0.3767,
+     "p75": 0.4167,
+     "p90": 0.4742
     }
    },
    "by_dataset": {
@@ -5403,13 +11940,13 @@
      "p90": 0.5156
     },
     "analoggenie": {
-     "n": 879,
-     "mean": 0.3307,
-     "p10": 0.2036,
-     "p25": 0.2744,
-     "p50": 0.3547,
-     "p75": 0.3747,
-     "p90": 0.4242
+     "n": 858,
+     "mean": 0.3335,
+     "p10": 0.2118,
+     "p25": 0.2819,
+     "p50": 0.3563,
+     "p75": 0.375,
+     "p90": 0.4269
     },
     "analogretriever": {
      "n": 871,

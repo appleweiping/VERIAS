@@ -345,6 +345,54 @@ def _family_of(pid) -> str | None:
 
 
 NEAR_DUPLICATE_SIM = 0.99         # a benchmark query never sees an exemplar this similar (isomorphic in practice)
+SUBSETS = ROOT / "data/r7_bench/DEV_SUBSETS.json"
+
+
+def holdout_ids(subsets_path=None, manifest_path=None, *, sim: float = NEAR_DUPLICATE_SIM, index=None,
+                bench=None) -> dict:
+    """The dev pairs that anything fitted on dev official drawings for use in dev evaluations leaves out: every pair
+    of the hold-out families (DEV_SUBSETS.json holdout_families, the families of dev_confirm90) and every other dev
+    pair (any reference kind) whose topology similarity to a dev_confirm90 pair is >= `sim` (NEAR_DUPLICATE_SIM, the
+    cut `exemplars` applies at look-up). A family label does not catch every isomorphic duplicate (review r7-llm:
+    ag-1446 ~ ag-1448 / 1449 / 1456 / 1460, ag-1525 ~ ag-1541 / 1542, ag-2533 ~ ag-2519, ag-3030 / ag-3036 ~
+    ag-3042 / 3044 / 3062 / 3068, all sim 1.0 in families outside the hold-out), and a prior or a convention fitted
+    on such a pair has effectively seen the query's drawing. Signatures come from the dev exemplar index where it
+    has the pair, else from the pair's input netlist.
+
+    Returns {"families": [...], "near_duplicates": {dev pair: [dev_confirm90 pair, sim]} (the closest query),
+    "ids": [every held-out dev pair, sorted]}."""
+    from .bench7 import load_design
+
+    sub = json.loads(Path(subsets_path or SUBSETS).read_text())
+    fams = set(sub["holdout_families"])
+    queries = list(sub["dev_confirm90"])
+    man = json.loads(Path(manifest_path or MANIFEST).read_text())
+    dev = {r["id"]: r for r in man["pairs"] if r.get("split") == "dev"}
+    entries = load_index(manifest_path=manifest_path) if index is None else index
+    sigs = {}
+    for e in entries:
+        if e.get("id") in dev:
+            sigs[e["id"]] = e["_sig"] if "_sig" in e else Signature.from_dict(e["sig"])
+    root = Path(bench or BENCH)
+    for pid in dev:
+        if pid not in sigs:
+            try:
+                sigs[pid] = signature(load_design((root / pid / "input.sp").read_text(), pid, flatten=False))
+            except Exception:  # noqa: BLE001 - a pair that cannot be read cannot be fitted on either
+                continue
+    held = {pid for pid, r in dev.items() if r.get("family") in fams}
+    near: dict = {}
+    for q in queries:
+        if q not in sigs:
+            continue
+        for pid, sg in sigs.items():
+            if pid in held or pid == q:
+                continue
+            x = topo_sim(sigs[q], sg)
+            if x >= sim and (pid not in near or x > near[pid][1]):
+                near[pid] = [q, round(x, 4)]
+    return {"families": sorted(fams), "near_duplicates": dict(sorted(near.items())),
+            "ids": sorted(held | set(near))}
 
 
 def exemplars(session, k: int = 3, *, index=None, exclude_ids=(), min_sim: float = 0.0,

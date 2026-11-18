@@ -26,7 +26,13 @@ Compares a candidate drawing with an official (reference) drawing of the same ci
                         map, so a drain/source swap of the isomorphism is not an orientation error); the same after a
                         global left/right flip of the candidate; the better of the two
      pair_recall        mirror pairs of the reference (same kind, same row within 0.35 pitch, opposite gate sides,
-                        same drain direction) that are mirror pairs in the candidate too
+                        same drain direction) that are mirror pairs in the candidate too. Facing-free (a pair the
+                        reference draws gates-inward counts when the candidate draws it gates-outward), and every
+                        same-row combination counts, neighbours or not; a mirror decision therefore weighs on DF-X
+                        twice (orient_inv and pair_recall). Secondary columns beside it, not DF-X terms (review
+                        r7-llm): pair_mirror_nbr / pair_facing, over the reference's neighbour mirror pairs (no
+                        transistor of the kind between them in the row), the share the candidate mirrors (any
+                        facing) / mirrors with the reference's facing (inward or outward; n_pairs_nbr_ref)
      procrustes, pck50  similarity fit (scale, rotation, reflection, translation) of the pitch-normalised centres:
                         mean residual in reference pitches, share of devices within 0.5 pitch
      port_side          share of reference port / power / ground nets drawn on a common side (L R T B, within the
@@ -34,8 +40,17 @@ Compares a candidate drawing with an official (reference) drawing of the same ci
      label_f1           F1 of the label nets (`drawing.label_nets`) through the net correspondence
      crossings / bends / labels / markers: counts of each drawing and add-one smoothed ratios cand/ref
    DF_X = mean of the defined terms among [tau_x_abs, max(tau_y, 0), row_ari, col_ari, orient_inv, pair_recall,
-   port_side, label_f1] (pair_recall undefined when the reference has no pairs, label_f1 when neither drawing has
-   label nets, port_side when the reference shows no port / marker on a side).
+   port_side, label_f1] (pair_recall undefined when the reference has no pairs, label_f1 when the reference has no
+   label nets, port_side when the reference shows no port / marker on a side); an undefined term leaves the mean,
+   which is taken over the remaining terms.
+   Versions (`DFX_VERSION`, the endpoint; every score carries `dfx_version`): version 2 removes two measured
+   artefacts of version 1 (refine-logs/round7/EXPERIMENT_PROTOCOL.md, LLM_SPEC.md R0):
+     - orientation ignores a switch's control pins (cp, cn): a switch is oriented by its switched branch p-n, as a
+       two-terminal part, so a 4-pin switch symbol and a 2-pin reference switch compare (v1: never agreed);
+     - label_f1 is undefined when the reference has no label nets (v1: 0.0 when only the candidate has labels).
+   A version-2 score also carries the version-1 score of the same pair (`DF_X_v1`, and its net-dependent terms
+   under 'v1'), computed in full (its own twin-net completion and, in `best_score`, its own best map), so records
+   of either version can be compared.
 3. `best_score(cand, ref)`: the map with the highest DF-X (ties keep the earlier map, i.e. the identity), each map's
    twin nets completed by the bijection with the best net-dependent terms.
 4. `compactness(d)`: utilisation U, median nearest-neighbour distance in grid units, strip ratio (practitioner
@@ -70,6 +85,12 @@ MARKER_KINDS = ("port", "power", "ground")
 # correspondence tiers, tried in order: rail classes as node colours; rail classes as compatibility (a net one drawing
 # names or marks as a rail may match an unmarked net of the other; a ground net never matches a supply net)
 TIERS = ("exact", "compatible")
+DFX_VERSION = 2                     # the endpoint (EXPERIMENT_PROTOCOL.md); 1 = DF-X as first frozen
+DFX_VERSIONS = (1, 2)
+CONTROL_PINS = {"switch": ("cp", "cn")}     # version 2: pins that do not orient a device (a switch's control)
+V1_KEYS = ("DF_X", "df_terms", "n_orient", "orient", "orient_mirror", "orient_inv", "n_pairs_ref", "pair_recall",
+           "n_port_nets", "port_side", "port_side_mirror", "label_f1", "label_f1_undefined", "label_tp", "label_fp",
+           "label_fn")                      # the fields a version-2 score repeats for version 1 under 'v1'
 
 
 # ============================================================================ statistics (ported from round 6)
@@ -622,6 +643,18 @@ def _flip_device(dev: DDevice) -> DDevice:
                    dev.symbol)
 
 
+def orient_view(dev: DDevice, version: int = DFX_VERSION) -> DDevice:
+    """The device as the orientation terms see it. Version 2 drops the pins in CONTROL_PINS (a switch's cp, cn), so a
+    switch is oriented by its switched branch p-n like a two-terminal part (axis and which end is up / left, the ends
+    matched through the net map); version 1, and every other device, is unchanged."""
+    ctl = CONTROL_PINS.get(dev.kind) if version >= 2 else None
+    if not ctl or not any(r in dev.pins for r in ctl):
+        return dev
+    pins = {r: p for r, p in dev.pins.items() if r not in ctl}
+    return DDevice(dev.name, dev.kind, dev.x, dev.y, dev.rot, dev.mirror, pins, dev.bbox, dev.model, dev.params,
+                   dev.symbol)
+
+
 def _renamed(dev: DDevice, rmap: dict) -> DDevice:
     pins = {rmap.get(r, r): DPin(rmap.get(r, r), p.x, p.y, p.net) for r, p in dev.pins.items()}
     return DDevice(dev.name, dev.kind, dev.x, dev.y, dev.rot, dev.mirror, pins, dev.bbox, dev.model, dev.params,
@@ -706,14 +739,33 @@ class _Prep:
             self.sides_any.setdefault(lab.net, set()).add(s)
             if lab.kind in MARKER_KINDS:
                 self.sides.setdefault(lab.net, set()).add(s)
-        self.desc = {n: orientation_descriptor(dev) for n, dev in d.devices.items()}
-        self.pairs = [(a, b) for a, b in combinations(sorted(d.devices), 2)
+        self._desc: dict[int, dict] = {}
+        self.desc = self.descriptors(DFX_VERSION)
+        self.pairs = [(a, b) for a, b in combinations(sorted(d.devices), 2)    # transistors only: version-free
                       if _mirror_pair(d.devices[a].kind, d.devices[b].kind, self.desc[a], self.desc[b],
                                       self.centers[a], self.centers[b], self.pitch)]
+        # the mirror pairs that are neighbours (no transistor of their kind between them in their row), with their
+        # facing: the secondary, facing-aware column pair_facing (review r7-llm; not a DF-X term)
+        self.nbr_pairs = {}
+        for a, b in self.pairs:
+            lo, hi = sorted((a, b), key=lambda n: self.centers[n][0])
+            k, y = d.devices[a].kind, self.centers[a][1]
+            x0, x1 = self.centers[lo][0], self.centers[hi][0]
+            if any(n not in (a, b) and dev.kind == k and abs(self.centers[n][1] - y) <= TIE * self.pitch
+                   and x0 < self.centers[n][0] < x1 for n, dev in d.devices.items()):
+                continue
+            self.nbr_pairs[(a, b)] = _facing(self.desc[lo], self.desc[hi])
         self.crossings = len(crossing_points(d))
         self.bends = len(bend_points(d))
         self.labels = sum(lab.kind == "net" for lab in d.labels)
         self.markers = sum(lab.kind in ("power", "ground") for lab in d.labels)
+
+    def descriptors(self, version: int) -> dict:
+        """`orientation_descriptor` of every device under DF-X `version` (`orient_view`)."""
+        if version not in self._desc:
+            self._desc[version] = {n: orientation_descriptor(orient_view(dev, version))
+                                   for n, dev in self.d.devices.items()}
+        return self._desc[version]
 
 
 def _flip_sides(s: set) -> set:
@@ -749,19 +801,32 @@ def _mirror_pair(ka: str, kb: str, oa: dict, ob: dict, ca, cb, p: float) -> bool
     return True
 
 
+def _facing(left: dict, right: dict) -> str | None:
+    """'inward' (the two gates face each other) or 'outward' of a mirror pair, from the descriptors of its left and
+    right device; None when either has no gate side. A global left / right flip keeps the facing."""
+    gl, gr = left.get("gate"), right.get("gate")
+    if not gl or not gr or gl == gr:
+        return None
+    return "inward" if (gl, gr) == ("R", "L") else "outward" if (gl, gr) == ("L", "R") else None
+
+
 NET_TERMS = ("orient_inv", "pair_recall", "port_side", "label_f1")    # the DF-X terms that depend on the net map
 
 
-def _net_terms(pc: _Prep, pr: _Prep, common: list, nmap: dict) -> dict:
+def _net_terms(pc: _Prep, pr: _Prep, common: list, nmap: dict, version: int = DFX_VERSION) -> dict:
     """The terms that depend on the net correspondence: orientation (pin roles matched through the net map), mirror
-    pairs, port / marker sides, label decisions."""
+    pairs, port / marker sides, label decisions (under DF-X `version`)."""
     cand, ref = pc.d, pr.d
     out: dict = {}
-    remap = {c: _renamed(cand.devices[c], _role_map(cand.devices[c], ref.devices[r], nmap)) for c, r in common}
+    remap = {}
+    for c, r in common:
+        cv, rv = orient_view(cand.devices[c], version), orient_view(ref.devices[r], version)
+        remap[c] = _renamed(cv, _role_map(cv, rv, nmap))
     cdesc = {r: orientation_descriptor(remap[c]) for c, r in common}
+    rdesc = pr.descriptors(version)
     agree = agree_m = tot = 0
     for c, r in common:
-        o_ref = pr.desc[r]
+        o_ref = rdesc[r]
         if not o_ref:
             continue
         tot += 1
@@ -778,6 +843,22 @@ def _net_terms(pc: _Prep, pr: _Prep, common: list, nmap: dict) -> dict:
                            pc.centers[inv[a]], pc.centers[inv[b]], pc.pitch) for a, b in ref_pairs)
     out["n_pairs_ref"] = len(ref_pairs)
     out["pair_recall"] = hit / len(ref_pairs) if ref_pairs else None
+    # secondary columns, not DF-X terms (review r7-llm): over the reference's NEIGHBOUR mirror pairs, the share the
+    # candidate draws as mirror images (pair_mirror_nbr, any facing) and with the reference's facing (pair_facing).
+    # pair_recall counts every same-row combination and any facing, so it cannot tell a facing convention from mirroring
+    nbr = [(a, b, f) for (a, b), f in pr.nbr_pairs.items() if a in inv and b in inv and f]
+    mir = fac = 0
+    for a, b, f in nbr:
+        ca, cb = inv[a], inv[b]
+        if not _mirror_pair(cand.devices[ca].kind, cand.devices[cb].kind, cdesc[a], cdesc[b], pc.centers[ca],
+                            pc.centers[cb], pc.pitch):
+            continue
+        mir += 1
+        lo, hi = (a, b) if pc.centers[ca][0] < pc.centers[cb][0] else (b, a)
+        fac += _facing(cdesc[lo], cdesc[hi]) == f
+    out["n_pairs_nbr_ref"] = len(nbr)
+    out["pair_mirror_nbr"] = mir / len(nbr) if nbr else None
+    out["pair_facing"] = fac / len(nbr) if nbr else None
 
     ref_sides = {n: s - {"I"} for n, s in pr.sides.items() if s - {"I"}}
     hit = hit_m = 0
@@ -800,7 +881,11 @@ def _net_terms(pc: _Prep, pr: _Prep, common: list, nmap: dict) -> dict:
         return out
     gl = {nmap.get(n, f"?{n}") for n in pc.label_nets}
     rl = pr.label_nets
-    if gl or rl:
+    if version >= 2 and not rl:                 # nothing to recall: undefined, not 0 (v1 scored 0 with drawn labels)
+        out["label_f1"] = None
+        out["label_tp"], out["label_fp"], out["label_fn"] = 0, len(gl), 0
+        out["label_f1_undefined"] = "no label nets in ref"
+    elif gl or rl:
         tp = len(gl & rl)
         p = tp / len(gl) if gl else 1.0
         rcl = tp / len(rl) if rl else 1.0
@@ -816,7 +901,8 @@ def _objective(t: dict) -> float:
     return sum(t[k] for k in NET_TERMS if t.get(k) is not None)
 
 
-def _complete(pc: _Prep, pr: _Prep, common: list, nmap: dict, free: list, terms: dict) -> tuple[dict, dict, int]:
+def _complete(pc: _Prep, pr: _Prep, common: list, nmap: dict, free: list, terms: dict,
+              version: int = DFX_VERSION) -> tuple[dict, dict, int]:
     """Coordinate ascent over the twin-net cells: per cell, keep the bijection with the best net-dependent terms (the
     other DF-X terms do not depend on it). Returns (net map, terms, completions tried)."""
     best_v = _objective(terms)
@@ -826,7 +912,7 @@ def _complete(pc: _Prep, pr: _Prep, common: list, nmap: dict, free: list, terms:
             if all(cur.get(a) == b for a, b in opt.items()):
                 continue
             trial = {**cur, **opt}
-            t = _net_terms(pc, pr, common, trial)
+            t = _net_terms(pc, pr, common, trial, version)
             tried += 1
             v = _objective(t)
             if v > best_v + 1e-12:
@@ -834,7 +920,10 @@ def _complete(pc: _Prep, pr: _Prep, common: list, nmap: dict, free: list, terms:
     return cur, terms, tried
 
 
-def _score(pc: _Prep, pr: _Prep, dmap: dict, nmap: dict, free: list | None = None) -> dict:
+def _score(pc: _Prep, pr: _Prep, dmap: dict, nmap: dict, free: list | None = None,
+           version: int = DFX_VERSION) -> dict:
+    if version not in DFX_VERSIONS:
+        raise ValueError(f"unknown DF-X version {version!r} (known: {DFX_VERSIONS})")
     cand, ref = pc.d, pr.d
     nmap = complete_net_map(nmap, cand, ref, dmap)
     common = sorted((c, r) for c, r in dmap.items() if c in cand.devices and r in ref.devices)
@@ -867,10 +956,10 @@ def _score(pc: _Prep, pr: _Prep, dmap: dict, nmap: dict, free: list | None = Non
         out["procrustes"] = out["pck50"] = None
 
     # ------------------------------------------------ net-dependent terms (best twin-net completion)
-    terms = _net_terms(pc, pr, common, nmap)
+    terms = _net_terms(pc, pr, common, nmap, version)
     tried = 0
     if free:
-        nmap, terms, tried = _complete(pc, pr, common, nmap, free, terms)
+        nmap, terms, tried = _complete(pc, pr, common, nmap, free, terms, version)
     out.update(terms)
     out["net_map"] = nmap
     out["n_twin_cells"] = len(free or ())
@@ -889,38 +978,42 @@ def _score(pc: _Prep, pr: _Prep, dmap: dict, nmap: dict, free: list | None = Non
     terms_ = [k for k in DF_TERMS if out.get(k) is not None]
     out["df_terms"] = terms_
     out["DF_X"] = sum(out[k] for k in terms_) / len(terms_) if terms_ else None
+    out["dfx_version"] = version
     return out
 
 
-def score(cand: Drawing, ref: Drawing, dmap: dict) -> dict:
+def _with_v1(out: dict, s1: dict, **extra) -> dict:
+    """Attach the version-1 score `s1` of the same pair to a version-2 score: DF_X_v1, and the V1_KEYS under 'v1'."""
+    out["DF_X_v1"] = s1["DF_X"]
+    out["v1"] = {k: s1.get(k) for k in V1_KEYS} | {"net_map_same": s1.get("net_map") == out.get("net_map")} | extra
+    return out
+
+
+def score(cand: Drawing, ref: Drawing, dmap: dict, version: int = DFX_VERSION) -> dict:
     """DF-X terms of `cand` against `ref` under the device map `dmap` (cand name -> ref name). Twin nets the map leaves
-    interchangeable are assigned by the best completion (as in `best_score`)."""
+    interchangeable are assigned by the best completion (as in `best_score`). `version` 2 (the default) also carries
+    the version-1 score (DF_X_v1, 'v1')."""
     rc, rr = _resolved(cand), _resolved(ref)
     pinned = _pinned_net_map(rc[0], rr[0], dmap)
     nmap, free = pinned if pinned is not None else (_vote_net_map(rc[0], rr[0], dmap), [])
-    return _score(_Prep(*rc), _Prep(*rr), dmap, nmap, free)
+    pc, pr = _Prep(*rc), _Prep(*rr)
+    out = _score(pc, pr, dmap, nmap, free, version)
+    if version >= 2:
+        _with_v1(out, _score(pc, pr, dmap, nmap, free, 1))
+    return out
 
 
 COMPLETE_ALL = 256      # complete the twin nets of every map when the maps offer at most this many alternatives in all
 COMPLETE_TOP = 8        # else only of the best maps under the default completion
 
 
-def best_score(cand: Drawing, ref: Drawing, max_maps: int = 64) -> dict:
-    """Score under the correspondence with the highest DF-X (ties keep the earlier map, i.e. the identity), with the
-    twin nets of each map assigned by their best completion. Adds 'matched', 'map_index', 'n_maps', 'dmap',
-    'corr_mode' and 'identity'. Unmatched pairs (not isomorphic) return matched=False and DF_X=None."""
-    rc, rr = _resolved(cand), _resolved(ref)
-    info = correspond_info(rc[0], rr[0], max_maps, resolve=False)
-    if not info["maps"]:
-        return {"matched": False, "DF_X": None, "n_maps": 0, "map_index": None, "dmap": None, "corr_mode": None,
-                "identity": False}
-    pc, pr = _Prep(*rc), _Prep(*rr)
-    triples = list(zip(info["maps"], info["net_maps"], info["free_nets"]))
+def _best_map(pc: _Prep, pr: _Prep, triples: list, version: int) -> tuple[dict, int]:
+    """(score, index) of the map with the highest DF-X under `version`; ties keep the earlier map."""
     n_alt = sum(len(o) - 1 for _dm, _nm, f in triples for o in f)
     if n_alt <= COMPLETE_ALL:
-        scored = [_score(pc, pr, dm, nm_, f) for dm, nm_, f in triples]
+        scored = [_score(pc, pr, dm, nm_, f, version) for dm, nm_, f in triples]
     else:
-        scored = [_score(pc, pr, dm, nm_, None) for dm, nm_, _f in triples]
+        scored = [_score(pc, pr, dm, nm_, None, version) for dm, nm_, _f in triples]
 
         def val(s):
             return s["DF_X"] if s["DF_X"] is not None else -math.inf
@@ -928,14 +1021,34 @@ def best_score(cand: Drawing, ref: Drawing, max_maps: int = 64) -> dict:
         for i in top:
             dm, nm_, f = triples[i]
             if f:
-                scored[i] = _score(pc, pr, dm, nm_, f)
+                scored[i] = _score(pc, pr, dm, nm_, f, version)
     best, bi = None, 0
     for i, s in enumerate(scored):
         v = s["DF_X"] if s["DF_X"] is not None else -math.inf
         if best is None or v > (best["DF_X"] if best["DF_X"] is not None else -math.inf) + 1e-12:
             best, bi = s, i
+    return best, bi
+
+
+def best_score(cand: Drawing, ref: Drawing, max_maps: int = 64, version: int = DFX_VERSION) -> dict:
+    """Score under the correspondence with the highest DF-X (ties keep the earlier map, i.e. the identity), with the
+    twin nets of each map assigned by their best completion. Adds 'matched', 'map_index', 'n_maps', 'dmap',
+    'corr_mode' and 'identity'. Unmatched pairs (not isomorphic) return matched=False and DF_X=None. `version` 2
+    (the default) also carries the version-1 best score (DF_X_v1, 'v1' with its own map_index)."""
+    rc, rr = _resolved(cand), _resolved(ref)
+    info = correspond_info(rc[0], rr[0], max_maps, resolve=False)
+    if not info["maps"]:
+        out = {"matched": False, "DF_X": None, "n_maps": 0, "map_index": None, "dmap": None, "corr_mode": None,
+               "identity": False, "dfx_version": version}
+        return out | ({"DF_X_v1": None} if version >= 2 else {})
+    pc, pr = _Prep(*rc), _Prep(*rr)
+    triples = list(zip(info["maps"], info["net_maps"], info["free_nets"]))
+    best, bi = _best_map(pc, pr, triples, version)
     best.update(matched=True, map_index=bi, n_maps=len(info["maps"]), dmap=info["maps"][bi],
                 corr_mode=info["mode"], identity=info["identity"])
+    if version >= 2:
+        b1, bi1 = _best_map(pc, pr, triples, 1)
+        _with_v1(best, b1, map_index=bi1)
     return best
 
 
@@ -1052,4 +1165,5 @@ def mirror_drawing(d: Drawing) -> Drawing:
 
 __all__ = ["correspond", "correspond_info", "net_map", "complete_net_map", "score", "best_score", "compactness",
            "content_free_baseline", "random_baseline", "mirror_drawing", "connectivity_graph", "kendall_tau_b",
-           "adjusted_rand_index", "cluster_ranks", "pitch", "DF_TERMS", "NET_TERMS", "TIE", "TIERS"]
+           "adjusted_rand_index", "cluster_ranks", "pitch", "orient_view", "DF_TERMS", "NET_TERMS", "TIE", "TIERS",
+           "DFX_VERSION", "DFX_VERSIONS", "CONTROL_PINS"]

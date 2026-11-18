@@ -134,6 +134,13 @@ def _fake_ops() -> types.ModuleType:
     return m
 
 
+@pytest.fixture(autouse=True)
+def _ab_only(monkeypatch):
+    """These tests cover the A / B machinery as it was before candidate C (LLM_SPEC R1): no arm draws C here. C, its
+    policies, its derived arms and the LLM-free exemplar_copy arm are tested in test_transfer.py."""
+    monkeypatch.setattr(D, "C_ARMS", ())
+
+
 @pytest.fixture
 def fake_ops(monkeypatch):
     import n2s.studio as pkg
@@ -305,7 +312,9 @@ def test_knobs_change_the_prompt_and_the_steps(tmp_path, sch):
 
     good, _bad = sch
     full = ScriptedClient([_reply(good)])
-    rf = D.run_fixed(_session(tmp_path, "full"), full, "draft_only", T.Budget(), prior=NoPrior())
+    # -hintsv1: NoPrior proposes no relations, so only the version-1 hints (every decision kind) show a hints section;
+    # -exv1: the version-1 exemplar section ("# Exemplars")
+    rf = D.run_fixed(_session(tmp_path, "full"), full, "draft_only-hintsv1-exv1", T.Budget(), prior=NoPrior())
     bare = ScriptedClient([_reply(good)])
     sb = _session(tmp_path, "bare")
     rb = D.run_fixed(sb, bare, "draft_only-noprior-norules-nobrief-noex", T.Budget(), prior=NoPrior())
@@ -543,7 +552,8 @@ def test_hints_list_every_non_relation_decision_first():
 def test_noprior_removes_the_prior_from_hints_and_selection(tmp_path, sch):
     good, _bad = sch
     s = _session(tmp_path, "with")
-    r = D.run_fixed(s, ScriptedClient([_reply(good)]), "llm_draft", T.Budget(), prior=FakePrior())
+    # -hintsv1: FakePrior's relations have p 0.8, below the default hints' 0.85 (confident_hints)
+    r = D.run_fixed(s, ScriptedClient([_reply(good)]), "llm_draft-hintsv1", T.Budget(), prior=FakePrior())
     assert r["config"]["prior_in_selection"] is True and r["config"]["hints_shown"]["relation"]["shown"] > 0
     assert all(x["parts"]["prior_ll"] is not None for x in r["selection"]["candidates"].values())
     s = _session(tmp_path, "without")
@@ -563,6 +573,76 @@ def test_a_draft_of_too_few_circuit_devices_gives_no_candidate_b(tmp_path, sch):
     assert d["coverage"] == {"placed": 1, "devices": 6, "fraction": round(1 / 6, 4)} and d["B"] is None
     assert "plan" not in d and d["plan_rejected"]["plan"]["rows"] == {"RL": 0}
     assert not r["deliverable"] and any("coverage" in n for n in r["notes"]) and len(s.versions) == 1
+
+
+def test_mirror_post_pass_replaces_b_and_nomirror_keeps_it(tmp_path, tmp_path_factory):
+    """LLM_SPEC R2: a draft whose differential pair (XM1 / XM2 on the tail net n1) has both gates on the left. B
+    carries that facing; B' (no model call, a child of B) sets the pair's gates outward and replaces B; -nomirror
+    keeps B as before."""
+    from n2s.drawing import orientation_descriptor
+    from n2s.engine7 import realize_plan
+    from n2s.io import xschem as XS
+
+    d = tmp_path_factory.mktemp("same_side")
+    g = Session(DECK, d / "gen", PID, render=False)
+    plan = {**DRAFT_PLAN, "orient": {"XM1": {"gate": "L"}, "XM2": {"gate": "L"}}}
+    r0 = realize_plan(g.circuit, plan, time_limit=5.0, seed=0, st=g.st)
+    same = Path(XS.write_xschem(r0.drawing, d / "same.sch", circuit=g.circuit)).read_text()
+
+    def gates(s, i):
+        return [orientation_descriptor(s.drawing(i).devices[n])["gate"] for n in ("XM1", "XM2")]
+
+    s = _session(tmp_path, "mirror")
+    r = D.run_fixed(s, ScriptedClient([_reply(same)]), "llm_draft", T.Budget(), prior=NoPrior())
+    dd = r["draft"]
+    assert r["config"]["mirror"] == D.MIRROR_POLICY == "replace"
+    assert dd["B_unmirrored"] == 1 and dd["B"] == 2 and s.versions[2].parent == 1 and s.versions[2].deliverable
+    assert gates(s, 1) == ["L", "L"] and gates(s, 2) == ["L", "R"]                   # outward: the right one flips
+    [f] = dd["mirror"]["findings"]
+    assert (f["a"], f["b"], f["relation"], f["drawn"], f["want"], f["flip"]) == \
+        ("XM1", "XM2", "channel", "same", "outward", ["XM2"])
+    assert dd["mirror"]["applied"] == {"XM2": "R"} and dd["mirror"]["version"] == 2
+    assert _rows_cols(s.versions[2].plan) == _rows_cols(s.versions[1].plan)          # only the gate side changed
+    assert set(r["selection"]["candidates"]) == {"A", "B"} and r["selection"]["candidates"]["B"]["version"] == 2
+    prov = [p for p in _prov(s) if p.get("version") == 2]
+    assert prov and prov[0]["actor"] == "framework" and "mirror post-pass" in str(prov[0].get("from"))
+    s2 = _session(tmp_path, "nomirror")
+    r2 = D.run_fixed(s2, ScriptedClient([_reply(same)]), "llm_draft-nomirror", T.Budget(), prior=NoPrior())
+    assert r2["config"]["mirror"] is None and r2["draft"]["B"] == 1 and "mirror" not in r2["draft"]
+    assert len(s2.versions) == 2 and s2.versions[1].sha == s.versions[1].sha
+    for bad in ("draft_only-nomirror", "llm_draft-norealise-nomirror"):
+        with pytest.raises(ValueError, match="draws no candidate B"):
+            D._parse_arm(bad)
+
+
+def test_the_replaced_b_is_never_a_final_candidate_of_the_loop(tmp_path, tmp_path_factory, monkeypatch):
+    """Review r7-llm: B' replaces B in llm_draft's A / B choice, so the loop arms' final selection (every version)
+    must not bring the unmirrored B back. Here B_unmirrored is given the best score of all versions."""
+    from n2s.engine7 import realize_plan
+    from n2s.io import xschem as XS
+
+    d = tmp_path_factory.mktemp("same_side_loop")
+    g = Session(DECK, d / "gen", PID, render=False)
+    plan = {**DRAFT_PLAN, "orient": {"XM1": {"gate": "L"}, "XM2": {"gate": "L"}}}
+    r0 = realize_plan(g.circuit, plan, time_limit=5.0, seed=0, st=g.st)
+    same = Path(XS.write_xschem(r0.drawing, d / "same.sch", circuit=g.circuit)).read_text()
+    real = D.score_version
+
+    def rigged(session, v, *a, **k):                   # B_unmirrored (version 1) would win every selection
+        x = real(session, v, *a, **k)
+        if v.idx == 1 and x["score"] is not None:
+            x = {**x, "score": x["score"] + 1e6}
+        return x
+    monkeypatch.setattr(D, "score_version", rigged)
+    s = _session(tmp_path, "loop_mirror")
+    r = D.run_fixed(s, ScriptedClient([_reply(same), json.dumps({"ops": [], "done": True, "notes": "fine"})]),
+                    "llm_draft_loop", T.Budget(), prior=NoPrior())        # this module runs without C
+    assert r["draft"]["B_unmirrored"] == 1 and r["draft"]["B"] == 2
+    assert r["final_selection"]["excluded"] == [1] and r["selected"] != 1 and r["selected"] is not None
+    # select_version itself: the excluded version is scored and recorded, never chosen
+    assert D.select_version(s, record=False).idx == 1
+    assert D.select_version(s, record=False, exclude=[1]).idx != 1
+    assert D.select_policy(s, "learned", None, record=False, exclude=[1]).idx != 1
 
 
 # ============================================================================================== infrastructure
@@ -631,21 +711,46 @@ def test_requests_name_no_out_root_or_arm_and_share_the_cache(tmp_path, fake_ops
 
 
 # ============================================================================================== matched controls
-def test_draft_random_fix_applies_random_operations_to_the_same_base(tmp_path, fake_ops, sch):
+def test_draft_random_fix_applies_as_many_random_operations_as_the_loop_applied(tmp_path, fake_ops, sch,
+                                                                                 monkeypatch):
+    """LLM_SPEC R3: the control matches the operations the loop APPLIED (the fake refuses the loop's flip), with
+    operations that can act on its base: plan operations cannot redraw a draft, so on the draft A it draws editor
+    operations (here a fake that applies a flip as a copy of the drawing)."""
     good, _bad = sch
     loop = D.run_fixed(_session(tmp_path, "loop"), ScriptedClient([_reply(good), _look(
-        [{"op": "label_net", "net": "vO1"}, {"op": "relate", "a": "XM1", "rel": "left_of", "b": "XM2"}], True)]),
-        "llm_draft_loop", T.Budget(), prior=NoPrior())
-    assert loop["n_look_ops"] == 2
+        [{"op": "label_net", "net": "vO1"}, {"op": "relate", "a": "XM1", "rel": "left_of", "b": "XM2"},
+         {"op": "flip", "dev": "XM1"}], True)]), "llm_draft_loop", T.Budget(), prior=NoPrior())
+    assert loop["n_look_ops"] == 3 and loop["n_look_ops_applied"] == 2 and loop["rounds"][0]["n_applied"] == 2
+    inner = fake_ops.apply_ops
+
+    def apply_ops(session, base, ops):
+        if not any(o["op"] == "flip" for o in ops):
+            return inner(session, base, ops)
+        done = [o for o in ops if o["op"] == "flip"]
+        v = session.from_drawing(session.drawing(base), "edit", parent=base, ops=done)
+        return v, [{"op": o, "status": "applied" if o in done else "refused", "reason": "", "blame": None}
+                   for o in ops]
+
+    monkeypatch.setattr(fake_ops, "apply_ops", apply_ops)
     s = _session(tmp_path, "rnd")
     c = ScriptedClient([_reply(good)])
-    r = D.run_fixed(s, c, "draft_random_fix", T.Budget(), prior=NoPrior(), n_edits=loop["n_look_ops"], seed=3)
+    r = D.run_fixed(s, c, "draft_random_fix", T.Budget(), prior=NoPrior(), n_edits=loop["n_look_ops_applied"],
+                    seed=3)
     assert len(c.calls) == 1 and r["loop_base"] == loop["loop_base"] and r["n_edits"] == 2
-    assert r["edits"] == D.random_edit_ops(s, 2, 3) and r["final_selection"]["how"] == "learned"
+    base = s.versions[r["loop_base"]]
+    assert base.source == "llm"                 # the draft A: editor operations only
+    assert r["random_fix"]["mode"] == "draft" and r["random_fix"]["kinds"] == ["edit"]
+    assert [{k: x for k, x in e.items() if k != "status"} for e in r["edits"]] == \
+        D.random_edit_ops(s, 2, 3, kinds=("edit",))
+    assert r["n_edits_applied"] == 2 and all(e["status"] == "applied" for e in r["edits"])
+    assert r["final_selection"]["how"] == "learned"
     prov = _prov(s)
     assert prov[-1]["actor"] == "random" and prov[-1]["tool"] == "apply_ops" and s.versions[-1].parent == r["loop_base"]
     with pytest.raises(ValueError, match="-norealise"):
         D._parse_arm("draft_random_fix-norealise")
+    # a pinned base: no soft relations among the random operations (a pinned plan refuses them)
+    ops = D.random_edit_ops(s, 30, 1, specs=__import__("n2s.studio.ops", fromlist=["OPS"]).OPS, pinned=True)
+    assert ops and not {o["op"] for o in ops} & set(D.PINNED_REFUSED)
 
 
 def test_prior_bon_samples_from_the_prior_and_never_caps_silently(tmp_path):
@@ -830,3 +935,151 @@ def test_run_direct_and_run7_records_carry_coupling_completions():
     assert 'rec["couplings_added"]' in inspect.getsource(rd.one) and 'rec["cells"]' in inspect.getsource(rd.one)
     assert '"couplings_added": v.checks.get("couplings_added")' in inspect.getsource(r7.run_one)
     assert 'rec["mechanics_sha"] = mechanics_sha(' in inspect.getsource(rd.one)
+
+
+# ============================================================================================== R3 arrangement checks
+@pytest.fixture(scope="module")
+def grid_sch(tmp_path_factory):
+    """A label-only draft of the pair (every non-rail net joined only by labels; it passes the gate) and a draft
+    whose differential pair has both gates on the left (one mirror finding)."""
+    from n2s.engine7 import realize_plan
+    from n2s.io import xschem as XS
+    from n2s.netlist import is_ground, is_supply
+
+    d = tmp_path_factory.mktemp("r3_files")
+    g = Session(DECK, d / "gen", PID, render=False)
+    nets = sorted(n for n in g.circuit.nets() if not (is_ground(n) or is_supply(n)))
+    out = []
+    for name, plan in (("grid", {**DRAFT_PLAN, "label_nets": nets}),
+                       ("same", {**DRAFT_PLAN, "orient": {"XM1": {"gate": "L"}, "XM2": {"gate": "L"}}})):
+        r = realize_plan(g.circuit, plan, time_limit=5.0, seed=0, st=g.st)
+        out.append(Path(XS.write_xschem(r.drawing, d / f"{name}.sch", circuit=g.circuit)).read_text())
+    return tuple(out)
+
+
+def test_a_label_only_draft_gets_a_repair_round_in_both_arms(tmp_path, sch, grid_sch):
+    """LLM_SPEC R3: a draft that passes the gate but reaches more than half of its devices only through labels is
+    sent back once with the finding, by LLM-direct and by the draft arms alike (the same message, the same request);
+    -nocheck and a spent repair budget deliver it as before; it stays deliverable (no gate failure) and the selection
+    score penalises it."""
+    from n2s.baselines import llm_direct7
+    from n2s.studio.arrangecheck import label_only
+    from n2s.studio.brief import house_rules
+
+    good, _bad = sch
+    grid, _same = grid_sch
+    direct = ScriptedClient([_reply(grid), _reply(good)])
+    out = llm_direct7.run(DECK, tmp_path / "direct", direct, house_rules(), rounds=2, name=PID, render=False)
+    assert len(direct.calls) == 2 and out["final"] == 1 and out["rounds"][0]["label_only"] is True
+    rep = direct.calls[1].messages[-1].text
+    assert rep.startswith("The file was saved, reopened and netlisted by xschem. It matches the netlist, but it is "
+                          "not yet a schematic:\n6 of 6 devices (IQ, RD1, RD2, RL, XM1, XM2) reach every other device "
+                          "only through net labels")
+    assert rep.endswith("Draw the signal nets as wires and return the complete corrected file.")
+    assert P.DRAFT_LABEL_ONLY is llm_direct7.LABEL_ONLY_REPAIR
+
+    s = _session(tmp_path, "ours")
+    ours = ScriptedClient([_reply(grid), _reply(good)])
+    r = D.run_fixed(s, ours, "draft_only-noprior-nobrief-noex", T.Budget(), prior=NoPrior())
+    assert len(ours.calls) == 2 and r["draft"]["A"] == 1 and r["draft"]["rounds"][0]["label_only"] is True
+    assert [m.text for m in ours.calls[1].messages] == [m.text for m in direct.calls[1].messages]
+    assert ours.calls[1].fingerprint() == direct.calls[1].fingerprint()
+    assert label_only(s.drawing(0), s.circuit)["share"] == 1.0 and s.versions[0].deliverable
+    sc = D.score_version(s, s.versions[0])
+    assert sc["parts"]["label_only"] == -D.LABEL_ONLY_PENALTY and sc["arrangement"]["must_fix"] is True
+    assert D.score_version(s, s.versions[1])["parts"]["label_only"] == 0.0
+
+    for arm in ("draft_only-noprior-nobrief-noex-nocheck", "draft_only-noprior-nobrief-noex-norepair"):
+        c = ScriptedClient([_reply(grid), _reply(good)])
+        r = D.run_fixed(_session(tmp_path, arm), c, arm, T.Budget(), prior=NoPrior())
+        assert len(c.calls) == 1 and r["draft"]["A"] == 0 and r["deliverable"]
+    assert D.canonical_arm("llm_draft_loop-nocheck-noprior") == "llm_draft_loop-noprior-nocheck"
+
+
+def test_a_failing_label_only_draft_carries_the_finding_in_its_feedback(tmp_path, sch, grid_sch):
+    from n2s.baselines import llm_direct7
+    from n2s.studio.brief import house_rules
+
+    good, _bad = sch
+    grid, _same = grid_sch
+    broken = grid.replace("name=XM1", "name=XM9")                       # a wrong device name: fails the gate
+    direct = ScriptedClient([_reply(broken), _reply(good)])
+    llm_direct7.run(DECK, tmp_path / "direct", direct, house_rules(), rounds=2, name=PID, render=False)
+    ours = ScriptedClient([_reply(broken), _reply(good)])
+    D.run_fixed(_session(tmp_path, "ours"), ours, "draft_only-noprior-nobrief-noex", T.Budget(), prior=NoPrior())
+    for c in (direct, ours):
+        fb = c.calls[1].messages[-1].text
+        assert "It is not yet correct" in fb and '"arrangement": ["' in fb and "only through net labels" in fb
+    assert ours.calls[1].fingerprint() == direct.calls[1].fingerprint()
+
+
+def test_the_look_request_carries_the_arrangement_checks(tmp_path, fake_ops, sch, grid_sch):
+    """The look -> fix request lists the version's arrangement findings before '# Your task', with operations that
+    can act on that version (the draft: the editor's flip; a pinned plan: orient); each round records them; -nocheck
+    sends the request as before R3."""
+    _good, _bad = sch
+    _grid, same = grid_sch
+    look = _look([{"op": "label_net", "net": "vO1"}], True)
+    s = _session(tmp_path, "loop")
+    c = ScriptedClient([_reply(same), look])
+    r = D.run_fixed(s, c, "llm_draft_loop-nomirror", T.Budget(), prior=NoPrior())
+    req = c.calls[1].messages[0].text
+    arr = r["rounds"][0]["arrangement"]
+    [f] = [x for x in arr["findings"] if x["code"] == "mirror_same_side"]
+    assert f["devices"] == ["XM1", "XM2"] and "# Arrangement checks\n" in req
+    assert req.index("# Arrangement checks") < req.index("# Your task")
+    assert P.ARRANGEMENT_OPS[arr["mode"]] in req and "XM1 and XM2 share source/drain net n1" in req
+    if arr["mode"] == "draft":
+        assert f["ops"] == [{"op": "flip", "dev": "XM2"}] and "editor op flip XM2" in req
+    else:
+        assert f["ops"] == [{"op": "orient", "dev": "XM2", "gate": "R"}] and "orient XM2 gate R" in req
+    assert r["n_look_ops_applied"] == 1 and r["rounds"][0]["n_applied"] == 1
+    c2 = ScriptedClient([_reply(same), look])
+    r2 = D.run_fixed(_session(tmp_path, "nocheck"), c2, "llm_draft_loop-nomirror-nocheck", T.Budget(),
+                     prior=NoPrior())
+    req2 = c2.calls[1].messages[0].text
+    assert "# Arrangement checks" not in req2 and "arrangement" not in r2["rounds"][0]
+    assert r2["config"]["arrangement_checks"] is False and r["config"]["arrangement_checks"] is True
+    # without findings the section is empty: the request is the one before R3
+    assert P.LOOK_REQUEST.format(round=1, rounds=2, version=0, shown="x", arrangement="", ops="o") == \
+        P.LOOK_REQUEST.replace("{arrangement}", "").format(round=1, rounds=2, version=0, shown="x", ops="o")
+
+
+def test_plan_ops_act_on_the_findings_of_a_pinned_b(tmp_path, grid_sch):
+    """The suggested operations work on a pinned candidate B (real operations module): orient for a mirror finding,
+    place in the drawn grid for a prior conflict (a pinned plan refuses relate, so the finding never suggests it)."""
+    from n2s.drawing import orientation_descriptor
+    from n2s.studio import ops as O
+    from n2s.studio.arrangecheck import _grid, findings, plan_mode
+
+    _grid_s, same = grid_sch
+    s = _session(tmp_path, "pinned")
+    wb = T.Workbench(s, T.Budget(), prior=NoPrior())
+    a = wb.import_sch(_write(tmp_path / "same.sch", same), "draft0")
+    plan, _ = sanitize_plan(s, plan_from_drawing(s.drawing(a.idx), s.circuit, pin=True))
+    b = wb.draw_plan(plan, "draftB", parent=a.idx)
+    assert b.deliverable and b.plan.get("pin")
+    mode, grid = plan_mode(s, b.idx)
+    assert mode == "pinned" and grid
+
+    class Pred:                                    # IQ above XM1 with p 0.9 (the drawing has it below)
+        def predict_pairs(self, c, st=None):
+            return [("IQ", "XM1", [0.1, 0.8, 0.1], [0.9, 0.05, 0.05])]
+
+    r = findings(s.drawing(b.idx), s.circuit, mode=mode, grid=grid, pred=Pred().predict_pairs(s.circuit))
+    mf = [f for f in r["findings"] if f["code"] == "mirror_same_side"]
+    [pc] = [f for f in r["findings"] if f["code"] == "prior_conflict"]
+    assert mf and pc["ops"][0]["op"] == "place" and pc["evidence"]["want"] == "above"
+    ops = [o for f in mf for o in f["ops"]] + pc["ops"]
+    v, res = O.apply_ops(s, b.idx, ops)
+    assert all(x["status"] == "applied" for x in res), res
+    assert v.deliverable and v.parent == b.idx and v.plan.get("pin")
+    dr = s.drawing(v.idx)
+    for o in ops:
+        if o["op"] == "orient":
+            assert orientation_descriptor(dr.devices[o["dev"]])["gate"] == o["gate"]
+    g = _grid(dr, s.circuit)
+    assert g["IQ"][0] < g["XM1"][0]                     # IQ now drawn above XM1, as the prior asked
+    # the soft relation a non-pinned plan would take is refused on the pinned one
+    _v, res = O.apply_ops(s, b.idx, [{"op": "relate", "a": "IQ", "rel": "above", "b": "XM1"}])
+    assert res[0]["status"] == "refused" and "pinned" in res[0]["reason"]

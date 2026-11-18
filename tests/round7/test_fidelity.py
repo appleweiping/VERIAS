@@ -386,6 +386,32 @@ def test_pair_recall_counts_reference_pairs():
     assert s["orient"] == pytest.approx(0.8)
 
 
+def test_pair_facing_is_a_facing_aware_column_beside_pair_recall():
+    """Review r7-llm: pair_recall is facing-free (a gates-inward reference pair counts when the candidate draws it
+    gates-outward). pair_facing (not a DF-X term) asks for the reference's facing over its neighbour mirror pairs;
+    pair_mirror_nbr counts the mirroring alone. A global left / right flip keeps every facing."""
+    ref = ota5()                                    # M3 / M4 gates facing each other, M1 / M2 gates facing outward
+    s = score(ref, ref, {n: n for n in ref.devices})
+    assert s["n_pairs_nbr_ref"] == 2 and s["pair_facing"] == 1.0 and s["pair_mirror_nbr"] == 1.0
+    m = score(mirror_drawing(ref), ref, {n: n for n in ref.devices})
+    assert m["pair_facing"] == 1.0
+    cand = ota5()                                   # both pairs mirrored the other way: M3 / M4 out, M1 / M2 in
+    for name, kind, x, y, nets, gate in (("M3", "pmos", 10, 0, {"d": "x", "g": "x", "s": "vdd"}, "L"),
+                                         ("M4", "pmos", 90, 0, {"d": "out", "g": "x", "s": "vdd"}, "R"),
+                                         ("M1", "nmos", -10, 80, {"d": "x", "g": "inp", "s": "tail"}, "R"),
+                                         ("M2", "nmos", 110, 80, {"d": "out", "g": "inm", "s": "tail"}, "L")):
+        cand.devices[name] = mos(name, kind, x, y, nets, gate=gate)
+    c = score(cand, ref, {n: n for n in ref.devices})
+    assert c["pair_recall"] == 1.0 and c["pair_mirror_nbr"] == 1.0 and c["pair_facing"] == 0.0
+    assert "pair_facing" not in c["df_terms"] and c["df_terms"] == s["df_terms"]
+    # a pair with a transistor of its kind between them is a mirror pair for pair_recall, not a neighbour pair
+    three = drawing("three", [mos("A", "nmos", 0, 0, {"d": "a", "g": "g", "s": "t"}, gate="L"),
+                              mos("B", "nmos", 60, 0, {"d": "b", "g": "h", "s": "t"}, gate="L"),
+                              mos("C", "nmos", 120, 0, {"d": "c", "g": "g", "s": "t"}, gate="R")])
+    t = score(three, three, {n: n for n in three.devices})
+    assert t["n_pairs_ref"] == 2 and t["n_pairs_nbr_ref"] == 1          # A-C and B-C mirrored; only B-C neighbours
+
+
 def test_random_permutation_scores_low():
     ref = ladder()
     ident = {n: n for n in ref.devices}
@@ -468,6 +494,105 @@ def test_score_after_json_roundtrip():
     ref = ota5(single_ended=False)
     back = Drawing.from_json(ref.to_json())
     assert best_score(back, ref)["DF_X"] == pytest.approx(1.0)
+
+
+# ---------------------------------------------------------------------------------------------- DF-X versions (R0)
+def switch(name, cx, cy, p, n, cp=None, cn=None, vertical=False):
+    """Switch with its branch p-n along one axis; with cp / cn the 4-pin xschem symbol (control across the branch),
+    without them a 2-pin reference switch (Gallery symbols draw no control pins)."""
+    dev = two(name, "switch", cx, cy, p, n, vertical=vertical)
+    if cp is not None:
+        if vertical:
+            dev.pins.update({"cp": DPin("cp", cx - 2 * U, cy, cp), "cn": DPin("cn", cx + 2 * U, cy, cn)})
+        else:
+            dev.pins.update({"cp": DPin("cp", cx, cy - 2 * U, cp), "cn": DPin("cn", cx, cy + 2 * U, cn)})
+    return dev
+
+
+def sc_pair(four_pin: bool, vertical=False):
+    """A switch sampling 'in' onto a capacitor (the switched-capacitor case of the R0 artefact)."""
+    sw = switch("S1", 0, 0, "in", "x", *(("clk", "gnd") if four_pin else (None, None)), vertical=vertical)
+    return drawing("sc", [sw, two("C1", "cap", 60, 40, "x", "gnd"), two("R1", "res", -60, 40, "in", "gnd")])
+
+
+def test_v2_switch_orientation_ignores_control_pins():
+    ref = sc_pair(four_pin=False)
+    cand = sc_pair(four_pin=True)
+    ident = {n: n for n in ref.devices}
+    s = score(cand, ref, ident)
+    assert s["dfx_version"] == 2 and s["orient_inv"] == pytest.approx(1.0) and s["n_orient"] == 3
+    # version 1: the 4-pin switch has no descriptor, the 2-pin reference switch has one, so it never agreed
+    assert s["v1"]["orient_inv"] == pytest.approx(2 / 3) and s["DF_X_v1"] < s["DF_X"]
+    s1 = score(cand, ref, ident, version=1)
+    assert s1["dfx_version"] == 1 and "DF_X_v1" not in s1
+    assert s1["DF_X"] == pytest.approx(s["DF_X_v1"]) and s1["orient_inv"] == pytest.approx(2 / 3)
+    # the branch is still an orientation: a vertical switch against a horizontal one disagrees
+    assert score(sc_pair(four_pin=True, vertical=True), ref, ident)["orient_inv"] == pytest.approx(2 / 3)
+    # 4-pin against 4-pin: version 1 left the switch out of the orientation terms, version 2 compares its branch
+    s44 = score(cand, sc_pair(four_pin=True), ident)
+    assert s44["n_orient"] == 3 and s44["v1"]["n_orient"] == 2 and s44["orient_inv"] == pytest.approx(1.0)
+    # the switch's ends are matched through the net map, like a two-terminal part's
+    flipped = sc_pair(four_pin=True)
+    sw = flipped.devices["S1"]
+    sw.pins["p"], sw.pins["n"] = DPin("p", sw.pins["n"].x, 0, "in"), DPin("n", sw.pins["p"].x, 0, "x")
+    assert score(flipped, ref, ident)["orient"] == pytest.approx(2 / 3)
+
+
+def test_orient_view_only_drops_switch_controls():
+    from n2s.fidelity import orient_view
+    sw = switch("S1", 0, 0, "a", "b", "c", "gnd")
+    assert set(orient_view(sw).pins) == {"p", "n"} and set(sw.pins) == {"p", "n", "cp", "cn"}
+    assert orient_view(sw, version=1) is sw
+    m = mos("M1", "nmos", 0, 0, {"d": "d", "g": "g", "s": "s"})
+    assert orient_view(m) is m
+    with pytest.raises(ValueError):
+        score(drawing("a", [m]), drawing("a", [m]), {"M1": "M1"}, version=3)
+
+
+def _label_case():
+    """cand draws 'vb' as two labelled pieces; ref wires every net in one piece (no label nets at all)."""
+    cand, ref = ota5(), ota5()
+    for d in (cand, ref):
+        d.devices["M6"] = two("M6", "res", -60, 170, "vb", "gnd")
+        d.wires += [DWire("gnd", [(-60, 200), (-60, 210), (50, 210)])]
+    cand.labels += [DLabel("vb", -60, 140, "net", "vb")]
+    ref.wires += [DWire("vb", [(0, 170), (0, 130), (-60, 130), (-60, 140)])]
+    return cand, ref
+
+
+def test_v2_label_f1_undefined_for_empty_reference_set():
+    cand, ref = _label_case()
+    ident = {n: n for n in ref.devices}
+    s = score(cand, ref, ident)
+    assert s["label_f1"] is None and s["label_f1_undefined"] == "no label nets in ref"
+    assert (s["label_tp"], s["label_fp"], s["label_fn"]) == (0, 1, 0)
+    # the term leaves the mean, which is taken over the remaining terms (as for any undefined term)
+    assert "label_f1" not in s["df_terms"] and len(s["df_terms"]) == 7
+    assert s["DF_X"] == pytest.approx(sum(s[k] for k in s["df_terms"]) / len(s["df_terms"]))
+    # version 1 scored the one drawn label as F1 = 0
+    assert s["v1"]["label_f1"] == 0.0 and "label_f1" in s["v1"]["df_terms"]
+    assert s["DF_X_v1"] == pytest.approx(sum(s["v1"].get(k, s.get(k)) for k in s["v1"]["df_terms"]) / 8)
+    # both empty: undefined in both versions; a non-empty reference set: defined in both, and equal
+    s0 = score(ref, ref, ident)
+    assert s0["label_f1"] is None and s0["v1"]["label_f1"] is None and s0["DF_X"] == pytest.approx(s0["DF_X_v1"])
+    back = score(ref, cand, ident)                   # reference has 'vb' as labels, the candidate wires it
+    assert back["label_f1"] == 0.0 and back["v1"]["label_f1"] == 0.0 and back["DF_X"] == pytest.approx(back["DF_X_v1"])
+
+
+def test_versions_agree_without_the_artefacts_and_best_score_carries_v1():
+    ref = ota5()
+    ref.devices["M6"] = two("M6", "res", -60, 170, "vb", "gnd")
+    ref.wires += [DWire("gnd", [(-60, 200), (-60, 210)])]
+    ref.labels += [DLabel("vb", -60, 140, "net", "vb"), DLabel("gnd", -60, 210, "ground", "gnd")]
+    cand = renamed(ref)[0]
+    s = best_score(cand, ref)
+    assert s["dfx_version"] == 2 and s["DF_X"] == pytest.approx(s["DF_X_v1"]) and s["v1"]["map_index"] == s["map_index"]
+    s1 = best_score(cand, ref, version=1)
+    assert s1["DF_X"] == pytest.approx(s["DF_X_v1"]) and s1["dfx_version"] == 1
+    c2, r2 = _label_case()
+    b = best_score(c2, r2)
+    assert b["matched"] and b["label_f1"] is None and b["DF_X_v1"] == pytest.approx(best_score(c2, r2, version=1)["DF_X"])
+    assert best_score(ladder(), ota5())["DF_X_v1"] is None           # unmatched: None in both versions
 
 
 # ---------------------------------------------------------------------------------------------- harvested Gallery IR
