@@ -208,7 +208,7 @@ def main(argv=None) -> int:
 
 
 def _run(a) -> int:
-    from .drivers import run_agent_api, run_agent_claude_code, run_fixed
+    from .drivers import MODEL_ARMS, _parse_arm, run_agent_api, run_agent_claude_code, run_fixed
 
     out = Path(a.out)
     b = _budget_of(out, a)
@@ -223,7 +223,7 @@ def _run(a) -> int:
             return 2
         s = open_job(out, a.deck)
         client = None
-        if a.driver == "api" or a.arm in ("llm_plan", "llm_loop"):
+        if a.driver == "api" or _parse_arm(a.arm)[0] in MODEL_ARMS:
             from ..model import get_client
 
             client = get_client(a.model, cache_dir=a.cache, ledger=str(out / "model_ledger.jsonl"))

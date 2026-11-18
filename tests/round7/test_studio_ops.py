@@ -266,10 +266,10 @@ def _check_plan_results(s, v0, v, res):
     for r in res:
         assert r["status"] == "applied", r
         assert isinstance(r["honoured"], bool) and r["decisions"]
-        if not r["honoured"]:
+        engine = {d["id"] for d in r["decisions"] if not d["honoured"] and "superseded_by" not in d}
+        if engine:
             assert "did not honour" in r["reason"]
-            assert {d["id"] for d in r["decisions"] if not d["honoured"]} <= \
-                {u["id"] for u in v.metrics["plan_unhonoured"]}
+            assert engine <= {u["id"] for u in v.metrics["plan_unhonoured"]}
         out[json.dumps(r["op"], sort_keys=True)] = {d["id"]: (before.get(d["id"]), d["honoured"])
                                                     for d in r["decisions"]}
     assert (Path(v.dir) / "adherence.json").exists()
@@ -339,6 +339,81 @@ def test_plan_ops_refused_with_reasons(ota):
     assert "unknown device 'M99'" in res[1]["reason"] and "rail" in res[5]["reason"]
     assert "not a port" in res[7]["reason"] and "grid" in res[13]["reason"]
     assert v.idx == 0 and len(s.versions) == n0                 # nothing applied: no new version
+
+
+def test_superseded_decisions_in_one_call():
+    """A decision a later op of the same call replaces (or removes) is reported superseded by that op, never as
+    honoured and never as the engine's failure (pure plan level: apply_plan_ops)."""
+    c = _circuit(OTA)
+    ops = [{"op": "orient", "dev": "M1", "gate": "L"}, {"op": "orient", "dev": "M1", "gate": "R"},
+           {"op": "place", "dev": "CL", "row": 0, "col": 0}, {"op": "place", "dev": "CL", "row": 2, "col": 1},
+           {"op": "orient", "dev": "M6", "gate": "L"}, {"op": "orient", "dev": "M5", "gate": "L"},
+           {"op": "mirror_pair", "a": "M5", "b": "M6"},                 # drops M6's gate (same side as M5's)
+           {"op": "label_net", "net": "X"}, {"op": "wire_net", "net": "X"}, {"op": "label_net", "net": "X"}]
+    plan, res = O.apply_plan_ops({}, ops, c)
+    assert [r["status"] for r in res] == ["applied"] * len(ops)
+    sup = {i: r.get("superseded") for i, r in enumerate(res)}
+    assert sup[0] == [{"id": "orient:M1:gate", "by": 1}] and sup[1] is None
+    assert sup[2] == [{"id": "row:CL", "by": 3}, {"id": "col:CL", "by": 3}] and sup[3] is None
+    assert sup[4] == [{"id": "orient:M6:gate", "by": 6}] and sup[5] is None and sup[6] is None
+    assert sup[7] is None and sup[8] == [{"id": "wire:X", "by": 9}] and sup[9] is None   # re-made later: in the plan
+    assert plan["orient"]["M1"] == {"gate": "R"} and "M6" not in plan["orient"] and plan["rows"]["CL"] == 2
+    assert O.decision_value_key({"type": "orient", "dev": "M1", "gate": "L"}) != \
+        O.decision_value_key({"type": "orient", "dev": "M1", "gate": "R"})
+
+
+@needs_xschem
+def test_superseded_ops_reported_by_apply_ops(ota):
+    s = ota
+    ops = [{"op": "orient", "dev": "M1", "gate": "L"}, {"op": "orient", "dev": "M1", "gate": "R"},
+           {"op": "port_side", "net": "VOUT", "side": "T"}, {"op": "port_side", "net": "VOUT", "side": "L"},
+           {"op": "orient", "dev": "M5", "gate": "L"}, {"op": "orient", "dev": "M6", "gate": "L"},
+           {"op": "mirror_pair", "a": "M5", "b": "M6"}]
+    v, res = O.apply_ops(s, 0, ops)
+    assert v.deliverable and [r["status"] for r in res] == ["applied"] * len(ops)
+    for i, by in ((0, 1), (2, 3), (5, 6)):
+        r = res[i]
+        assert r["honoured"] is False and r["superseded_by"] == [by], r
+        assert f"superseded in this call by op #{by}" in r["reason"] and "did not honour" not in r["reason"]
+        assert all(d["superseded_by"] == by and not d["honoured"] for d in r["decisions"])
+    for i in (1, 3):                                               # the replacing decisions are read back
+        assert res[i]["honoured"] and "superseded_by" not in res[i], res[i]
+    assert "wanted R" in res[1]["decisions"][0]["detail"] and "wanted L" in res[3]["decisions"][0]["detail"]
+    assert "orient:M6:gate" not in {u["id"] for u in v.metrics["plan_unhonoured"]}       # not in the drawn plan
+    assert "M6" not in (v.plan.get("orient") or {})
+
+
+@needs_xschem
+def test_plan_ops_on_an_edit_base_and_on_a_draft(ota):
+    """Plan ops redraw the plan the base's edits came from: the edits that cannot carry over are named in every
+    result, orientation edits carry over as orient decisions; a drawing the engine did not make is refused."""
+    s = ota
+    d0 = s.drawing(0)
+    g0 = orientation_descriptor(d0.devices["M6"])["gate"]
+    v1, res = O.apply_ops(s, 0, [{"op": "flip", "dev": "M6"}])
+    assert res[0]["status"] == "applied" and v1.deliverable
+    v1b, res = O.apply_ops(s, v1.idx, [{"op": "move", "dev": "CL", "dx": 20, "dy": 0}])
+    assert res[0]["status"] == "applied" and v1b.deliverable and v1b.parent == v1.idx
+    g1 = orientation_descriptor(s.drawing(v1b.idx).devices["M6"])["gate"]
+    assert g1 != g0
+    v2, res = O.apply_ops(s, v1b.idx, [{"op": "relate", "a": "M5", "rel": "right_of", "b": "M6"}])
+    r = res[0]
+    assert r["status"] == "applied" and v2.source == "engine" and v2.parent == v1b.idx and v2.deliverable
+    assert "editor version of v0" in r["reason"] and "flip(dev=M6)" in r["reason"] and "move(dev=CL" in r["reason"]
+    assert "carried into the plan as orient decisions: orient(dev=M6, gate=" + g1 + ")" in r["reason"]
+    assert v2.metrics["redraw_of"] == 0 and len(v2.metrics["dropped_edits"]) == 2
+    assert v2.metrics["carried_edits"] == [{"op": "orient", "dev": "M6", "gate": g1}]
+    assert v2.plan["orient"]["M6"] == {"gate": g1} and v2.plan["relations"][-1] == ["M5", "right_of", "M6"]
+    assert orientation_descriptor(s.drawing(v2.idx).devices["M6"])["gate"] == g1      # the flip survived the redraw
+    # a drawing the engine did not make (a draft, an import): refused, nothing drawn
+    vd = s.from_drawing(s.drawing(0), "draft", parent=None, source="llm")
+    n = len(s.versions)
+    v, res = O.apply_ops(s, vd.idx, [{"op": "relate", "a": "M5", "rel": "right_of", "b": "M6"}])
+    assert res[0]["status"] == "refused" and "not drawn by the engine" in res[0]["reason"]
+    assert v.idx == vd.idx and len(s.versions) == n
+    vi = s.from_sch(s.versions[0].sch, "import", parent=0, source="llm")       # an import placed under v0
+    v, res = O.apply_ops(s, vi.idx, [{"op": "orient", "dev": "M1", "gate": "R"}])
+    assert res[0]["status"] == "refused" and "apply plan ops to v0" in res[0]["reason"]
 
 
 @needs_xschem
@@ -447,6 +522,104 @@ def test_flip_and_swap_reroute_on_the_ota(ota):
         assert v.deliverable and dr.devices["M5"].pins["d"].x == b0.x and dr.devices["M6"].pins["d"].x == a0.x
     else:
         assert r["status"] == "failed" and {b["kind"] for b in r["blame"]} & (CONN | set(GATE)), r
+
+
+def _segs(dr):
+    return sorted(tuple(sorted((tuple(a), tuple(b)))) for w in dr.wires for a, b in zip(w.pts, w.pts[1:]))
+
+
+@needs_xschem
+def test_reroute_keeps_the_wires_of_pins_that_stay(ota):
+    """A change that leaves a pin in place keeps that pin's wires: flipping a vertical two-terminal part about its
+    own axis moves no pin, so the re-route plan is a pure instance flip and no wire changes."""
+    s = ota
+    d0 = s.drawing(0)
+    part = next(n for n, d in d0.devices.items() if len(d.pins) == 2 and len({p.x for p in d.pins.values()}) == 1)
+    geo = O.EditGeometry(s.versions[0].sch)
+    plan = O.plan_reroute(geo, {part: O.Xform(mirror=True, ax=geo.anchor(part)[0])})
+    assert plan["dels"] == [] and plan["adds"] == [] and plan["routes"] == 0
+    assert [p[0] for p in plan["places"]] == [part]
+    v, res = O.apply_ops(s, 0, [{"op": "flip", "dev": part}])
+    r = res[0]
+    assert r["status"] == "applied" and v.deliverable and r["mode"] == "reroute", r
+    assert "n2s_replace_wires {} {}" in r["tcl"] and r["reason"] == ""
+    assert _segs(s.drawing(v.idx)) == _segs(d0)
+    # a MOS flip moves only its gate (and bulk) pin: the drain / source wires stay as drawn
+    m = s.drawing(0).devices["M6"]
+    v, res = O.apply_ops(s, 0, [{"op": "flip", "dev": "M6"}])
+    if res[0]["mode"] == "reroute":
+        kept = {sg for sg in _segs(d0) if any(_same_pt(q, (m.pins[r].x, m.pins[r].y)) for q in sg for r in "ds")}
+        assert kept <= set(_segs(s.drawing(v.idx))), kept - set(_segs(s.drawing(v.idx)))
+
+
+def _same_pt(p, q):
+    return abs(p[0] - q[0]) < 1e-6 and abs(p[1] - q[1]) < 1e-6
+
+
+def test_route_cost_and_note():
+    before = {"route": {"crossings": 1, "wire_len": 2000.0, "text_hits": 0}}
+    same = {"route": {"crossings": 1, "wire_len": 2150.0, "text_hits": 0}}          # +7.5 %: within the allowance
+    worse = {"route": {"crossings": 3, "wire_len": 2900.0, "text_hits": 1}}
+    assert O._route_cost(before, O._route_delta(before, same)) == 0 and O._route_note(before, same) == ""
+    d = O._route_delta(before, worse)
+    assert d == {"crossings": 2, "text_hits": 1, "wire_len": 900.0}
+    assert O._route_cost(before, d) == 3 * 2 + 2 * 1 + (900 - 200) / 100
+    note = O._route_note(before, worse)
+    assert "crossings 1 -> 3" in note and "wire length 2000 -> 2900 (+45%)" in note and "text 0 -> 1" in note
+
+
+@needs_xschem
+def test_swap_reports_worse_routes(ota):
+    """A swap whose best mode adds crossings or a detour is applied with what got worse in its reason, and the
+    modes it compared are listed with their route deltas."""
+    s = ota
+    v, res = O.apply_ops(s, 0, [{"op": "swap", "a": "M1", "b": "M2"}])
+    r = res[0]
+    assert r["status"] in ("applied", "failed"), r
+    if r["status"] == "applied":
+        assert v.deliverable
+        _check_route_note(r)
+        done = [m for m in r["modes"] if "route_delta" in m]
+        assert done and all(set(m["route_delta"]) == {"crossings", "text_hits", "wire_len"} for m in done)
+        if "routes got worse" in r["reason"]:
+            assert len(done) == 2 and "the best of the" in r["reason"]   # not clean: the other mode was tried too
+
+
+@needs_xschem
+def test_tcl_edit_with_a_floating_or_dangling_wire_is_blamed(ota):
+    """A wire end that touches nothing, or a wire that reaches no part, is a structural problem the gate does not
+    see: the edit fails with the points and is undone (no version)."""
+    s = ota
+    n0 = len(s.versions)
+    d0 = s.drawing(0)
+    x0, y0, x1, y1 = d0.bounds()
+    st = O.precheck(s.circuit, s.versions[0].sch)
+    assert st["dangling"] == [] and st["floating"] == []
+    v, res = O.apply_ops(s, 0, [{"op": "tcl", "script": f"n2s_addwire {x1 + 100:g} {y0:g} {x1 + 100:g} {y0 + 40:g}"}])
+    r = res[0]
+    assert r["status"] == "failed" and "(undone)" in r["reason"], r
+    kinds = {b["kind"] for b in r["blame"]}
+    assert {"floating_wire", "dangling_wire"} <= kinds
+    fl = next(b for b in r["blame"] if b["kind"] == "floating_wire")
+    assert fl["points"] == [[x1 + 100, y0]] or fl["points"] == [[x1 + 100, y0 + 40]]
+    # a stub off the left-most signal port (wired to its device on the right), pointing away from the drawing
+    port = min((lab for lab in d0.labels if lab.kind == "port" and not O._is_rail(lab.net)), key=lambda lab: lab.x)
+    assert not any(lab.y == port.y and lab.x < port.x for lab in d0.labels)
+    v, res = O.apply_ops(s, 0, [{"op": "tcl", "script": f"n2s_addwire {port.x:g} {port.y:g} {port.x - 40:g} {port.y:g}"}])
+    r = res[0]
+    assert r["status"] == "failed" and [b["kind"] for b in r["blame"]] == ["dangling_wire"], r
+    assert r["blame"][0]["points"] == [[port.x - 40, port.y]] and port.net in r["reason"]
+    assert v.idx == 0 and len(s.versions) == n0
+
+
+def test_wire_defects_on_a_synthetic_drawing():
+    dr = _synthetic()
+    assert O.wire_defects(dr) == {"dangling": [], "floating": []}
+    dr.wires.append(DWire("w", [(100, 40), (100, 80)]))                # from the interior of net w's wire: a stub
+    dr.wires.append(DWire("zz", [(500, 500), (540, 500)]))             # touching nothing at all
+    got = O.wire_defects(dr)
+    assert got["dangling"] == [(100, 80, "w"), (500, 500, "zz"), (540, 500, "zz")]
+    assert got["floating"] == [("zz", (500, 500))]
 
 
 def test_lattice_router_rules():
@@ -577,8 +750,55 @@ def test_edit_ops_on_dev_pairs(pid, tmp_path):
                 assert _mid_y(d2, a) == _mid_y(d2, b)
         else:
             assert r["status"] == "failed", (op, r)
-            assert {x["kind"] for x in r["blame"]} & (CONN | set(GATE)), r
+            assert {x["kind"] for x in r["blame"]} & (CONN | set(GATE) | set(O.EDIT_PROBLEMS)), r
             assert v.idx == base and len(s.versions) == n
+        _check_route_note(r)
     assert {"move", "flip", "swap", "nudge_wire", "move_label", "tcl"} <= ok, ok
     if "moved" in base_of:
         assert "align" in ok
+
+
+def _check_route_note(r):
+    """An applied device-moving edit whose routes got worse says so (crossings, detour, wires through text)."""
+    if r["status"] != "applied" or "modes" not in r:
+        return
+    m = next(x for x in r["modes"] if x["mode"] == r["mode"] and "route_delta" in x)
+    d = m["route_delta"]
+    if d.get("crossings", 0) > 0:
+        assert "routes got worse" in r["reason"] and "crossings" in r["reason"], r
+    if d.get("text_hits", 0) > 0:
+        assert "wires through device text" in r["reason"], r
+
+
+HIER_PAIRS = ("ag-1131", "amsnet-751")      # drawn sub-cells: lower-case ports (ag-1131), upper-case (amsnet-751)
+
+
+@needs_xschem
+@pytest.mark.parametrize("pid", HIER_PAIRS)
+def test_edit_ops_on_hierarchical_dev_pairs(pid, tmp_path):
+    """Edit ops on designs whose sub-circuits are drawn as cells (subcircuit symbols): deliverable versions, or -
+    when the base's own saved drawing cannot be staged again (a defect outside the edit) - an infrastructure
+    failure that blames no edit, runs nothing and makes no version."""
+    from n2s.studio.session import Session
+    s = Session(_dev_deck(pid), tmp_path / pid, pid, render=False)
+    v0 = s.from_plan({}, "rules")
+    assert v0.deliverable and v0.metrics.get("cells"), v0.checks
+    blk = next(d.name for d in s.circuit.devices if d.kind == "subckt")
+    ops = [{"op": "move", "dev": blk, "dx": 0, "dy": 20}, {"op": "flip", "dev": blk},
+           {"op": "move", "dev": "no_such_part", "dx": 10, "dy": 0}]
+    infra = O.restage_error(s, v0.sch)
+    n = len(s.versions)
+    v, res = O.apply_ops(s, 0, ops)
+    assert res[2]["status"] == "refused" and "unknown device" in res[2]["reason"]
+    if infra:
+        assert v.idx == 0 and len(s.versions) == n
+        for r in res[:2]:
+            assert r["status"] == "failed" and r["infrastructure"] and "not the edit's fault" in r["reason"], r
+            assert [b["kind"] for b in r["blame"]] == ["restage_error"] and r["blame"][0]["edit_blamed"] is False
+        pytest.xfail(f"{pid}: its saved drawing does not re-stage ({infra}); needs the shared fix in "
+                     "n2s.io.xschem_hier._subcircuit_symbol (case-insensitive port / pin roles)")
+    assert len(s.versions) == n + 1 and v.idx == n and v.parent == 0 and v.deliverable, (res, v.checks)
+    for r in res[:2]:
+        assert r["status"] == "applied" or {b["kind"] for b in r["blame"]} & (CONN | set(GATE)), r
+        _check_route_note(r)
+    assert any(r["status"] == "applied" for r in res[:2])

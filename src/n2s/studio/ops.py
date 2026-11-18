@@ -1976,14 +1976,29 @@ def _gate_blame(session, v) -> list:
 
 
 # ============================================================================================ re-staging probe
-_RESTAGE: dict = {}          # (session out, file sha256) -> "" (re-stages) | the error
+_RESTAGE: dict = {}          # probe key -> "" (re-stages) | the error
+
+
+def _probe(key, fn) -> str:
+    if key not in _RESTAGE:
+        try:
+            fn()
+            _RESTAGE[key] = ""
+        except Exception as e:  # noqa: BLE001 - any writer failure means: this file cannot be staged again
+            _RESTAGE[key] = f"{type(e).__name__}: {str(e)[:300]}"
+    return _RESTAGE[key]
 
 
 def restage_error(session, sch_path) -> str | None:
     """None when the drawing saved at `sch_path` can be staged again (`Session.from_sch` reads it back and the stage
     writes it: write_design for a hierarchical design, write_xschem otherwise); else that writer's error. Run on the
     UNEDITED copy of an edit base: when it fails, no editor version of that base can pass the gate, whatever the
-    edits do, so the edits are not blamed (an infrastructure failure). Cached per (session, file content)."""
+    edits do, so the edits are not blamed (an infrastructure failure).
+
+    Flat design: write_xschem of the read-back drawing, cached per file content. Hierarchical design: the top's
+    records (drawing_to_records, per file content) and the full write_design (cell schematics and subcircuit symbols:
+    it draws every cell with the engine, so it is cached per session and set of instance symbols, which is what it
+    depends on beyond the top's geometry)."""
     import hashlib
     import tempfile
 
@@ -1991,21 +2006,30 @@ def restage_error(session, sch_path) -> str | None:
     from ..io.xschem_hier import drawable_cells, write_design
 
     p = Path(sch_path)
-    key = (str(Path(session.out).resolve()), hashlib.sha256(p.read_bytes()).hexdigest())
-    if key not in _RESTAGE:
-        try:
-            dr = XS.read_xschem(p)
-            cells = drawable_cells(session.circuit, session.deck_text)
+    out = str(Path(session.out).resolve())
+    sha = hashlib.sha256(p.read_bytes()).hexdigest()
+    try:
+        dr = XS.read_xschem(p)
+    except Exception as e:  # noqa: BLE001
+        return f"{type(e).__name__}: {str(e)[:300]}"
+    cells = drawable_cells(session.circuit, session.deck_text)
+
+    def write(fn):
+        def run():
             with tempfile.TemporaryDirectory(prefix="restage_", dir=p.parent) as td:
-                if cells:
-                    write_design(dr, session.circuit, session.deck_text, td, top_name="probe",
-                                 time_limit=session.time_limit)
-                else:
-                    XS.write_xschem(dr, Path(td) / "probe.sch", circuit=session.circuit)
-            _RESTAGE[key] = ""
-        except Exception as e:  # noqa: BLE001 - any writer failure means: this file cannot be staged again
-            _RESTAGE[key] = f"{type(e).__name__}: {str(e)[:300]}"
-    return _RESTAGE[key] or None
+                fn(Path(td))
+        return run
+
+    if not cells:
+        return _probe((out, "flat", sha), write(
+            lambda td: XS.write_xschem(dr, td / "probe.sch", circuit=session.circuit))) or None
+    err = _probe((out, "top", sha), lambda: XS.drawing_to_records(dr, session.circuit))
+    if err:
+        return err
+    syms = tuple(sorted({str(d.symbol or "") for d in dr.devices.values() if d.kind == "subckt"}))
+    return _probe((out, "cells", syms), write(
+        lambda td: write_design(dr, session.circuit, session.deck_text, td, top_name="probe",
+                                time_limit=session.time_limit))) or None
 
 
 # ============================================================================================ plan base

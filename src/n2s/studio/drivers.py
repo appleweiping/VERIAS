@@ -825,7 +825,7 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
                "notes": notes, "version": None}
         d["rounds"].append(ent)
         if not sch:
-            msgs += [Message("assistant", r.text or ""), Message("user", DRAFT_NO_SCH)]
+            msgs = msgs + [Message("assistant", r.text or ""), Message("user", DRAFT_NO_SCH)]
             continue
         path = ddir / f"draft{k}.sch"
         path.write_text(sch, encoding="utf-8")
@@ -834,7 +834,7 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
         except Exception as e:  # noqa: BLE001 - an unreadable file is the model's to fix
             err = f"{type(e).__name__}: {str(e)[:300]}"
             ent["unreadable"] = err
-            msgs += [Message("assistant", r.text or ""), Message("user", DRAFT_UNREADABLE.format(error=err))]
+            msgs = msgs + [Message("assistant", r.text or ""), Message("user", DRAFT_UNREADABLE.format(error=err))]
             continue
         prev = ent["version"] = v.idx
         ent.update({"deliverable": v.deliverable, "named_ok": (v.checks or {}).get("named_ok"),
@@ -843,9 +843,9 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
         if v.deliverable or k == n_rep:
             break
         imgs = [Path(v.png).read_bytes()] if v.png and Path(v.png).exists() else []
-        msgs += [Message("assistant", r.text or ""),
-                 Message("user", DRAFT_REPAIR.format(feedback=json.dumps(_draft_feedback(v), default=str)[:4000]),
-                         images=imgs)]
+        msgs = msgs + [Message("assistant", r.text or ""),          # a new list: each request keeps its own turns
+                       Message("user", DRAFT_REPAIR.format(feedback=json.dumps(_draft_feedback(v),
+                                                                               default=str)[:4000]), images=imgs)]
     drafts = d["versions"]
     A = next((i for i in reversed(drafts) if s.versions[i].deliverable), None)
     src = A if A is not None else next((i for i in reversed(drafts)
