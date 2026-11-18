@@ -25,10 +25,15 @@ drawing in the editor-neutral IR. The plan is the round-2 placer's dict:
                                              values, marker and port names, port glyphs), so no wire runs through
                                              one (n2s.realize text_clear; readability step s5). Default false: the
                                              round-2 label boxes. Recorded in info["text_clear"]
-  compact     "lines" | "off"                compaction after routing (n2s.compact; readability step s5): "lines"
-                                             (default) removes the grid rows and columns on which nothing lies,
-                                             keeping one empty line per gap; the compacted drawing is checked again
-                                             and the routed one kept when that fails. Recorded in info["compact"]
+  compact     "full" | "lines" | "off"       compaction after routing (n2s.compact): "lines" (readability step
+                                             s5) removes the grid rows and columns on which nothing lies, keeping
+                                             one empty line per gap; "full" (step s6) then compacts the result
+                                             further by 1-D constraint compaction (CP-SAT, minimum wire length;
+                                             slot lines glued, device centres apart, ports outside, texts as
+                                             obstacles, dots apart, no short jogs), with the device spacing raised
+                                             until the drawing reads as the same rows and columns. Every compacted
+                                             drawing is checked again; the previous stage is kept when a check
+                                             fails. Recorded in info["compact"]
   pin         true                           rows/cols are HARD slots and the drawn orientations are kept
                                              (n2s.pinplace.pin_place replaces the CP-SAT placer; also reads axis,
                                              first, flip_h, xy, not_carried). Refused (the soft placer draws the
@@ -187,8 +192,12 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
     if rung is None:
         rung = len(PITCH_LADDER) + 2
     compact_rep = {"mode": compact_mode, "how": compact_how, "applied": False}
-    if exact and compact_mode == "lines":
+    if exact and compact_mode in ("lines", "full"):
+        sch_routed = sch
         sch, compact_rep = _compact(c, sch, ok, port_pol["tail"], compact_rep)
+        if compact_mode == "full":
+            slots = (dict(getattr(pl, "col", None) or {}), dict(getattr(pl, "row", None) or {}))
+            sch, compact_rep = _compact_full(c, sch_routed, sch, ok, port_pol["tail"], compact_rep, slots, seed)
     dr = from_schematic(sch, c)
     pin_req = bool(plan.get("pin"))
     # a plan's port sides also hold for ports that stay joined by name (readability step s4 extends this from pinned
@@ -294,6 +303,58 @@ def _compact(c: Circuit, sch, ok, tail_cap, rep: dict):
         return sch_c, rep
     rep.update({"removed_cols": 0, "removed_rows": 0,
                 "why": "no compaction kept (" + "; ".join(tried) + "); the routed drawing is kept"})
+    return sch, rep
+
+
+def _compact_full(c: Circuit, routed, sch, ok, tail_cap, rep: dict, slots: tuple, seed: int = 0):
+    """(schematic, report) of stage 2 of the compaction (n2s.compact.compact_full, readability step s6), run on the
+    stage-1 result `sch` (_compact; the routed drawing when stage 1 kept nothing). The device spacing of the
+    constraint model (side-by-side device centres and consecutive slot lines) starts at FULL["dev_centre"] and is
+    raised through FULL["spacings"] until the drawing passes the same checks as stage 1 against the ROUTED drawing
+    `routed`: the ladder's check `ok`, the same rows and columns read back (the read-back tolerances are in device
+    pitches, so a slot column whose parts sit a gate width apart needs a wider pitch to read as one column), and no
+    port tail above the cap that the routed drawing kept within it. The first spacing that passes is kept; else the
+    stage-1 drawing. Recorded in rep["full"] = {applied, spacing, tries, area_before, area_after, why}; rep["stage"]
+    names the stage whose drawing was kept ("full", "lines" or None)."""
+    from .compact import FULL, compact_full
+    from .portcheck import port_report
+    from .realize import device_pitch
+
+    def over(s_):
+        if tail_cap is None:
+            return set()
+        r_ = port_report(from_schematic(s_, c), cap=float(tail_cap))
+        return set(r_["tails_over_cap"])
+    rep["stage"] = "lines" if rep.get("applied") else None
+    read0 = _readback(from_schematic(routed, c))
+    before = None
+    tried = []
+    full = {"applied": False, "spacing": None, "tries": tried}
+    rep["full"] = full
+    for spacing in FULL["spacings"]:
+        sch_f, rep_f = compact_full(sch, c, slots, params={"dev_centre": spacing}, seed=seed)
+        skipped = sorted({r_["skipped"] for r_ in rep_f["passes"] if r_.get("skipped")})
+        if all(r_.get("skipped") for r_ in rep_f["passes"]):
+            tried.append(f"{spacing}: nothing to compact ({'; '.join(skipped)})")
+            break
+        if not ok(sch_f):
+            tried.append(f"{spacing}: not exact")
+            continue
+        if _readback(from_schematic(sch_f, c)) != read0:
+            tried.append(f"{spacing}: reads as other rows / columns")
+            continue
+        before = over(routed) if before is None else before
+        new = sorted(over(sch_f) - before)
+        if new:
+            tried.append(f"{spacing}: port tails above the cap {new}")
+            continue
+        sch_f.meta["device_pitch"] = device_pitch(sch_f)
+        full.update({"applied": True, "spacing": spacing, "area_before": rep_f["area_before"],
+                     "area_after": rep_f["area_after"]})
+        rep["applied"] = True
+        rep["stage"] = "full"
+        return sch_f, rep
+    full["why"] = "no constraint compaction kept (" + "; ".join(tried) + "); the stage-1 drawing is kept"
     return sch, rep
 
 

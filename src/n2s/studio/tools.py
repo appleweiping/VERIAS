@@ -64,7 +64,7 @@ REL_OPS = ("left_of", "right_of", "above", "below", "same_row", "same_col")
 # writes. axis / first (pinplace.SOFT_KEYS) are both: the soft placer honours them too (readability step s2), so they
 # are model-facing and keep their pinned meaning; PLAN_KEYS lists each key once. label_policy (n2s.labelpolicy,
 # readability step s3) is the engine's label policy after placement; port_policy (n2s.portpolicy, step s4) how
-# port_side is honoured (tail cap, placement pull); compact (n2s.compact, step s5) the compaction after routing;
+# port_side is honoured (tail cap, placement pull); compact (n2s.compact, steps s5 / s6) the compaction after routing;
 # text_clear (n2s.realize, step s5) whether the routing grid reserves every text xschem draws.
 MODEL_PLAN_KEYS = ("relations", "rows", "cols", "blocks", "block_order", "label_nets", "wire_nets", "pairs", "orient",
                    "port_side", "islands") + SOFT_KEYS + ("label_policy", "port_policy", "compact", "text_clear")
@@ -202,8 +202,8 @@ TOOL_DOCS = [
       "block_order; label_nets; wire_nets; pairs [[a, b]] (mirrored); orient {dev: {gate: L|R, flip_v}}; "
       "port_side {net: L|R|T|B}; islands true|false (cut at label nets; off with rows/cols); axis {dev: V|H}, "
       "first {dev: pin role or net on top/left} (two-terminals); label_policy {rate, span} | \"none\" (label "
-      "long nets); port_policy {tail, pull, free} | \"none\" (tail cap; pull to port_side); compact \"lines\" | "
-      "\"off\" (drop empty grid lines); text_clear (wires avoid texts). One drawing action."),
+      "long nets); port_policy {tail, pull, free} | \"none\" (tail cap; pull to port_side); compact \"full\" | "
+      "\"lines\" | \"off\" (packing); text_clear (wires avoid texts). One drawing action."),
      _obj({"plan": MODEL_PLAN_SCHEMA,
            "from": {"type": "string", "description": "\"proposal\" (the last propose result) or \"v<k>\" (the plan "
                                                      "of version k): draw that plan instead of typing it"},

@@ -368,7 +368,7 @@ def sanitize_plan(session, plan: dict) -> tuple[dict, dict]:
     session's circuit. dropped = {key: [{"item", "why"}]} lists everything removed (an empty dict when nothing was).
     Rows / columns / orientation of unknown devices, unknown nets, port sides of nets that are not declared ports,
     malformed values (e.g. an `islands` that is not a boolean, a `label_policy` rate outside [0, 1], a `port_policy`
-    tail that is not a positive number of pitches, a `compact` mode other than "lines" / "off", a `text_clear` that is
+    tail that is not a positive number of pitches, a `compact` mode other than "full" / "lines" / "off", a `text_clear` that is
     not a boolean), and non-plan
     keys (e.g. 'source') are dropped; a key that plan_problems still rejects as a whole is dropped last."""
     from .tools import PLAN_KEYS, engine_plan, plan_problems
@@ -444,7 +444,7 @@ def sanitize_plan(session, plan: dict) -> tuple[dict, dict]:
             p["port_policy"] = keep
     if "text_clear" in p and not isinstance(p["text_clear"], bool):        # n2s.realize (readability step s5)
         drop("text_clear", p.pop("text_clear"), "not a boolean (true: wires keep off every text xschem draws)")
-    if "compact" in p:                         # n2s.compact (readability step s5)
+    if "compact" in p:                         # n2s.compact (readability steps s5, s6)
         from ..compact import MODES as _COMPACT_MODES
         v = p["compact"]
         if isinstance(v, str) and v.strip().lower() in _COMPACT_MODES:

@@ -68,11 +68,14 @@ Plan keys beyond the engine plan of engine7 (all honoured by place.py / realize.
                                    default (key absent) {tail 3, pull 0, free 2}; "none": no cap, no pull. Its readback
                                    is the port record of the version that drew the plan (Version.metrics["ports"]: the
                                    settings the engine used, the unmet sides) and the longest port tail drawn
-    compact "lines" | "off"        (compact) the compaction after routing (n2s.compact, readability step s5): "lines"
-                                   (default, key absent) removes every grid row and column on which nothing lies,
-                                   keeping one empty line per gap; "off" keeps the drawing as routed. Its readback is
-                                   the compaction record of the version that drew the plan (Version.metrics["compact"]:
-                                   the mode the engine used, whether the compacted drawing passed the engine's check)
+    compact "full" | "lines" | "off"  (compact) the compaction after routing (n2s.compact, readability steps s5, s6):
+                                   "lines" removes every grid row and column on which nothing lies, keeping one empty
+                                   line per gap; "full" then packs parts, wires and labels closer by constraint
+                                   compaction (minimum wire length; slot rows and columns stay aligned, texts stay
+                                   clear, the drawing reads as the same rows and columns); "off" keeps the drawing as
+                                   routed; default (key absent): n2s.compact.DEFAULT. Its readback is the compaction
+                                   record of the version that drew the plan (Version.metrics["compact"]: the mode the
+                                   engine used, the stage whose drawing passed the engine's checks and was kept)
     text_clear true | false        (text_clear) whether the routing grid reserves every text xschem draws (device names
                                    and values, marker and port names, port glyphs; n2s.realize, readability step s5) so
                                    no wire runs through one; default (key absent) false: the round-2 name boxes. Its
@@ -186,11 +189,13 @@ _reg("port_policy", "plan", {"mode": {"type": "string", "enum": ["on", "none"],
      (), "how port_side is honoured: port tails at most `tail` pitches (a side that needs more is drawn at the net's "
      "outermost pin and reported unmet), and with pull > 0 the net's outermost device pulled toward its side in "
      "placement. mode none: every requested side drawn whatever the tail, no pull", ("mode", "tail", "pull", "free"))
-_reg("compact", "plan", {"mode": {"type": "string", "enum": ["lines", "off"],
-                                   "description": "lines (default): remove the empty grid lines; off: as routed"}},
+_reg("compact", "plan", {"mode": {"type": "string", "enum": ["full", "lines", "off"],
+                                   "description": "full: pack parts and wires closer; lines: remove the empty grid "
+                                                  "lines; off: as routed"}},
      ("mode",), "compaction after routing: mode lines removes every grid row and column on which nothing lies (no "
-     "part, text, wire bend or wire along it), keeping one empty line per gap; off keeps the drawing as routed",
-     ("mode",))
+     "part, text, wire bend or wire along it), keeping one empty line per gap; full then packs parts, wires and "
+     "labels closer (minimum wire length, slot rows and columns kept aligned, texts kept clear); off keeps the "
+     "drawing as routed", ("mode",))
 _reg("text_clear", "plan", {"value": {"type": "boolean",
                                       "description": "true: wires keep off every text; false: round-2 name boxes"}},
      ("value",), "true: the routing grid reserves every text xschem draws (device names and values, marker and port "
@@ -562,9 +567,9 @@ def adherence(plan: dict, drawing: Drawing, placement: dict | None = None, label
     engine ran the policy as asked and every net it chose is drawn with labels. `ports` is that version's port record
     (engine7 Realized.info["ports"]: mode, tail, pull, free, unmet): the port_policy decision is honoured when the
     engine used the settings asked and no port tail of the drawing is longer than the cap (n2s.portcheck).
-    `compaction` is that version's compaction record (engine7 Realized.info["compact"]: mode, applied, removed lines):
-    the compact decision is honoured when the engine ran the mode asked and, for "lines", the compacted drawing was
-    kept (or there was nothing to remove). `text` is that version's text record (engine7 Realized.info["text_clear"]:
+    `compaction` is that version's compaction record (engine7 Realized.info["compact"]: mode, applied, removed lines,
+    stage, full): the compact decision is honoured when the engine ran the mode asked and, for "lines", the compacted
+    drawing was kept (or there was nothing to remove), for "full", the constraint-compacted drawing was kept. `text` is that version's text record (engine7 Realized.info["text_clear"]:
     {"on": bool}): the text_clear decision is honoured when the engine reserved the texts as asked."""
     from ..fidelity import cluster_ranks, pitch
 
@@ -755,14 +760,22 @@ def adherence(plan: dict, drawing: Drawing, placement: dict | None = None, label
                                 "drew the plan)")
                 continue
             ran = compaction.get("mode") == want
-            kept = want == "off" or bool(compaction.get("applied")) or \
-                not (compaction.get("removed_cols") or compaction.get("removed_rows"))
+            full = compaction.get("full") if isinstance(compaction.get("full"), dict) else {}
+            if want == "full":                 # readability step s6: the constraint-compacted drawing was kept
+                kept = compaction.get("stage") == "full"
+            else:
+                kept = want == "off" or bool(compaction.get("applied")) or \
+                    not (compaction.get("removed_cols") or compaction.get("removed_rows"))
             add(dec, ran and kept,
                 (f"engine mode {compaction.get('mode')}" if ran else
                  f"not run as asked (record: {compaction.get('mode')})") +
                 (f"; removed {compaction.get('removed_cols', 0)} grid columns and {compaction.get('removed_rows', 0)}"
-                 f" rows" if want == "lines" and compaction.get("applied") else "") +
-                (f"; {compaction.get('why')}" if compaction.get("why") else ""))
+                 f" rows" if want in ("lines", "full") and compaction.get("removed_cols", 0) + compaction.get(
+                     "removed_rows", 0) and compaction.get("applied") else "") +
+                (f"; constraint compaction kept at device spacing {full.get('spacing')} px" if want == "full" and
+                 full.get("applied") else "") +
+                (f"; {compaction.get('why')}" if compaction.get("why") else "") +
+                (f"; {full.get('why')}" if want == "full" and full.get("why") else ""))
         elif t in ("axis", "first"):
             dev = dr.devices.get(dec["dev"])
             if dev is None:

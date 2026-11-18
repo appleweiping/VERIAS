@@ -229,12 +229,12 @@ def test_removable_keeps_one_free_line_per_gap():
 def test_compaction_removes_empty_lines_keeps_the_drawing_exact_and_is_idempotent():
     c = _circuit(MIXED)
     off = realize_plan(c, {"compact": "off"}, time_limit=2.0)
-    on = realize_plan(c, {}, time_limit=2.0)
+    on = realize_plan(c, {"compact": "lines"}, time_limit=2.0)            # stage 1 (the default before step s6)
     from n2s.engine7 import _readback
     assert _readback(on.drawing) == _readback(off.drawing)                 # the same rows and columns
     assert off.exact and on.exact and on.rung == off.rung
     rec = on.info["compact"]
-    assert rec["mode"] == "lines" and rec["how"] == "default" and rec["applied"]
+    assert rec["mode"] == "lines" and rec["how"] == "explicit" and rec["applied"]
     assert rec["removed_cols"] + rec["removed_rows"] > 0 and rec["area_after"] < rec["area_before"]
     assert off.info["compact"] == {"mode": "off", "how": "explicit", "applied": False}
     b0, b1 = off.drawing.bounds(), on.drawing.bounds()
@@ -267,7 +267,7 @@ def test_a_compaction_that_fails_the_check_keeps_the_routed_drawing(monkeypatch)
         return out, rep
     real = CP.compact_lines
     monkeypatch.setattr(CP, "compact_lines", broken)
-    r = realize_plan(c, OTA_ARR, time_limit=2.0)
+    r = realize_plan(c, {**OTA_ARR, "compact": "lines"}, time_limit=2.0)
     assert r.exact and not r.info["compact"]["applied"] and "kept" in r.info["compact"]["why"]
     assert "xy: not exact" in r.info["compact"]["why"]
     assert r.drawing.to_json() == ref.drawing.to_json()
@@ -296,7 +296,7 @@ def test_pinned_plans_are_compacted_without_changing_how_they_read():
     for plan in ({**OTA_ARR, "pin": True}, {**OTA_ARR, "pin": True, "orient": {"M1": {"gate": "L"},
                                                                                  "M3": {"gate": "R"}}}):
         off = realize_plan(c, {**plan, "compact": "off"}, time_limit=2.0)
-        pin = realize_plan(c, plan, time_limit=2.0)
+        pin = realize_plan(c, {**plan, "compact": "lines"}, time_limit=2.0)
         rec = pin.info["compact"]
         assert pin.exact and pin.info["pinned"] and rec["mode"] == "lines"
         assert rec["applied"] or "reads as other rows / columns" in rec["why"], rec
@@ -305,18 +305,19 @@ def test_pinned_plans_are_compacted_without_changing_how_they_read():
 
 # ============================================================================================== plan key
 def test_compact_params_schema_and_validation():
-    assert CP.params({}) == ("lines", "default") and CP.params({"compact": "OFF"}) == ("off", "explicit")
-    assert CP.params({"compact": "full"}) == ("lines", "default")       # not this step: the default
+    assert CP.params({}) == (CP.DEFAULT, "default") and CP.params({"compact": "OFF"}) == ("off", "explicit")
+    assert CP.params({"compact": "tight"}) == (CP.DEFAULT, "default")    # not a mode: the default
+    assert CP.params({"compact": "full"}) == ("full", "explicit")        # readability step s6
     assert "compact" in T.MODEL_PLAN_KEYS and T.PLAN_KEYS.count("compact") == 1
     assert T.MODEL_PLAN_SCHEMA["properties"]["compact"] is CP.SCHEMA
     draw = next(d for d in T.tool_defs() if d["name"] == "draw_plan")
     assert "compact" in draw["description"] and len(draw["description"]) <= 900
     s = types.SimpleNamespace(circuit=_circuit(OTA))
     assert T.plan_problems(s, {"compact": "off"}) == [] and T.plan_problems(s, {"compact": "lines"}) == []
-    assert T.plan_problems(s, {"compact": "full"}) and T.plan_problems(s, {"compact": True})
+    assert T.plan_problems(s, {"compact": "tight"}) and T.plan_problems(s, {"compact": True})
     assert sanitize_plan(s, {"compact": "Lines"})[0] == {"compact": "lines"}
-    p, dropped = sanitize_plan(s, {"compact": "full", "port_side": {"VOUT": "R"}})
-    assert p == {"port_side": {"VOUT": "R"}} and dropped["compact"][0]["item"] == "full"
+    p, dropped = sanitize_plan(s, {"compact": "tight", "port_side": {"VOUT": "R"}})
+    assert p == {"port_side": {"VOUT": "R"}} and dropped["compact"][0]["item"] == "tight"
 
 
 def test_compact_op_decisions_and_readback():
@@ -324,7 +325,7 @@ def test_compact_op_decisions_and_readback():
     p, res = O.apply_plan_ops(dict(OTA_ARR), [{"op": "compact", "mode": "off"}], c)
     assert res[0]["status"] == "applied" and p["compact"] == "off" and res[0]["decisions"] == ["compact"]
     assert "compact(mode)" in O.ops_help()
-    for bad in ({"mode": "full"}, {"mode": "yes"}, {}):
+    for bad in ({"mode": "tight"}, {"mode": "yes"}, {}):
         _, r_ = O.apply_plan_ops({}, [{"op": "compact", **bad}], c)
         assert r_[0]["status"] == "refused", bad
     assert {"type": "compact", "value": "off", "id": "compact"} in O.plan_decisions(p)
@@ -377,7 +378,7 @@ def test_dev_pair_names_and_ports_stay_clear_of_wires(tmp_path):
         c, ref = _dev_pair(pid)
         plan = {} if how == "rules" else plan_from_drawing(ref, c, pin=how == "pin")
         r = realize_plan(c, {**plan, "text_clear": True}, time_limit=5.0)
-        assert r.exact and r.info["compact"]["mode"] == "lines", (pid, how, r.info["compact"])
+        assert r.exact and r.info["compact"]["mode"] == CP.DEFAULT, (pid, how, r.info["compact"])
         res = to.count_file(_written(r, c, tmp_path, f"{pid}_{how}"))
         assert res["device_hits"] == 0 and res["label_hits"] == 0, (pid, how, res["hits"])
 
