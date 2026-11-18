@@ -27,7 +27,8 @@ Presentation requests of a plan (round 7, studio ops) that the placement carries
     drawn vertically / horizontally, and the pin (role, or the net on it) drawn on top / on the left
     (`two_terminal_plan_pose`, the helper pinned placement uses too: n2s.pinplace.two_terminal_pose). Before
     placement a vertical part with a direction gets that part's upper / lower nets, so it joins the current-flow rows
-    and the vertical stacks (and the row count follows); after placement a horizontal part (or switch) with `first`
+    and the vertical stacks (and the row count follows) - except for a current-flow edge to a device that the plan's
+    own rows put the other way round (plan rows win there); after placement a horizontal part (or switch) with `first`
     gets its side as flipH and is fixed, so realize's "p toward its connections" heuristic keeps it. Parts the plan
     does not name keep the engine's own axis and direction.
 An empty plan gives exactly the placement of a call without a plan.
@@ -222,6 +223,11 @@ def _place_single(c: Circuit, st: Structures | None = None, plan: dict | None = 
     orient = (plan or {}).get("orient") or {}
     infos, lvl = analyze_devices(c, orient)
     pose = two_terminal_plan_pose(c, infos, plan)       # plan axis / first: before the rows are counted
+    # plan rows, for the current-flow edges of posed parts (below): an edge between a posed two-terminal part and a
+    # device the plan's own rows put at or above / below it the other way is left out (the drawing hangs the part
+    # against the flow, e.g. a feedback divider drawn above the device that drives its top net)
+    prow = {d: v for d, v in ((plan or {}).get("rows") or {}).items()
+            if isinstance(v, int) and not isinstance(v, bool)}
     if pose:
         lvl = _pose_levels(c, infos, pose)              # the row count follows the posed parts' current flow
     names = [d.name for d in c.devices]
@@ -263,6 +269,8 @@ def _place_single(c: Circuit, st: Structures | None = None, plan: dict | None = 
                 for b in below.get(net, []):
                     if t == b:
                         continue
+                    if pose and (t in pose or b in pose) and t in prow and b in prow and prow[t] >= prow[b]:
+                        continue            # a posed part whose plan rows put it the other way: the plan wins
                     s = m.NewIntVar(0, R, f"so_{t}_{b}")
                     m.Add(r[t] + 1 <= r[b] + s)
                     cost.append(W_ORDER * s)

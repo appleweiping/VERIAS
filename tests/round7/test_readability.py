@@ -275,8 +275,9 @@ def test_session_records_the_placement_and_reads_islands_back(tmp_path):
 # ============================================================================================== s2: C3 axis / first
 # s2 (spec C3): the two-terminal axis and direction (plan keys axis / first, the pinned keys) in the soft path too:
 #   * n2s.pinplace.two_terminal_pose is shared by pin_place and place._place_single: before placement a vertical part
-#     with a direction joins the current-flow rows; after placement a horizontal part with `first` gets its side
-#     (flipH) and is fixed, so realize's "p toward its connections" heuristic keeps it;
+#     with a direction joins the current-flow rows (not against the plan's own rows; the row count follows); after
+#     placement a horizontal part with `first` gets its side (flipH) and is fixed, so realize's "p toward its
+#     connections" heuristic keeps it;
 #   * axis / first are model-facing keys (MODEL_PLAN_KEYS, once in PLAN_KEYS), plan_from_drawing emits them without
 #     pin, sanitize validates them without pin and maps a net name in `first` to the pin role, the `axis` plan op,
 #     decisions and the adherence readback.
@@ -322,6 +323,22 @@ def test_axis_first_join_the_current_flow_rows_in_the_soft_placer():
     # upside down on request: FB on top
     r2 = realize_plan(c, {"rows": {"M1": 0}, "axis": {"R1": "V"}, "first": {"R1": "n"}})
     assert r2.exact and orientation_descriptor(r2.drawing.devices["R1"]) == {"axis": "V", "first": "n"}
+
+
+def test_plan_rows_win_over_the_current_flow_of_a_posed_part():
+    """A posed vertical part joins the current-flow rows, except against the plan's own rows: R1 (VOUT on top) planned
+    ABOVE M1, which drives VOUT (a feedback divider hung from an output bus at the top, as ag-1694's), is not pushed
+    below M1 (M1's supply-row cost lifts it into R1's row); the plan the other way round, or no plan row for R1 (the
+    first test), keeps the flow: R1 below M1."""
+    c = _circuit(DIV)
+    st = recognize(c)
+    pose = {"axis": {"R1": "V"}, "first": {"R1": "p"}}
+    pl = place(c, st, plan={"rows": {"R1": 0, "M1": 1}, **pose}, time_limit=5.0, seed=0)
+    assert pl.info["R1"].upper == "VOUT" and pl.row["R1"] == 0 and pl.row["R1"] <= pl.row["M1"]
+    pl2 = place(c, st, plan={"rows": {"M1": 0, "R1": 1}, **pose}, time_limit=5.0, seed=0)
+    assert pl2.row["M1"] < pl2.row["R1"]
+    r = realize_plan(c, {"rows": {"R1": 0, "M1": 1}, **pose})
+    assert r.exact and orientation_descriptor(r.drawing.devices["R1"]) == {"axis": "V", "first": "p"}
 
 
 def test_horizontal_first_is_fixed_and_kept_by_realize():
