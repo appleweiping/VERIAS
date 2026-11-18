@@ -28,7 +28,10 @@ device_scope (the EEschematic arm) - by whether the deck needs devices beyond th
 DF-X version (--dfx, default n2s.fidelity.DFX_VERSION = 2, the endpoint in EXPERIMENT_PROTOCOL.md): a version-2
 record carries both scores (DF_X, and DF_X_v1 with the version-1 terms under 'v1'); a record scored before version 2
 has DF_X = version 1 only. --dfx 2 refuses (exit 2) an arm with such records: re-score them offline first
-(scripts/r7/rescore_dfx.py, then --root runs/r7_dfx2). --dfx 1 reads the version-1 score of either kind.
+(scripts/r7/rescore_dfx.py, then --root runs/r7_dfx2). --dfx 2 also refuses version-2 records of an earlier
+version-2 definition: their dfx_control_kinds (the kinds whose control pins orientation ignores) differ from
+DFX_CONTROL_KINDS; records without the field were scored when only the switch was in it (before vccs / vcvs). --dfx 1
+reads the version-1 score of either kind.
 
 Usage: python scripts/r7/analyze7.py --split dev --arms rules,prior,llm_direct --out results/r7/dev_tables.md
 """
@@ -47,6 +50,8 @@ ROOT = Path(__file__).resolve().parents[2]
 TERMS = ["tau_x_abs", "tau_y_pos", "row_ari", "col_ari", "orient_inv", "pair_recall", "port_side", "label_f1"]
 DFX_DEFAULT = 2                     # n2s.fidelity.DFX_VERSION (not imported: the analyzer runs without the package)
 DFX = DFX_DEFAULT                   # the version this run reads (--dfx)
+DFX_CONTROL_KINDS = ["switch", "vccs", "vcvs"]      # sorted(n2s.fidelity.CONTROL_PINS): the version-2 definition
+DFX_CONTROL_KINDS_UNRECORDED = ["switch"]           # a version-2 record without dfx_control_kinds (before vccs / vcvs)
 
 
 def load(split, arm, root=None):
@@ -197,13 +202,31 @@ def term(d: dict, t: str, version: int | None = None):
     return None
 
 
+def control_kinds(d: dict) -> list:
+    """The kinds whose control pins a version-2 score dict's orientation terms dropped (dfx_control_kinds; a record
+    scored before the field holds the switch only)."""
+    return list(d.get("dfx_control_kinds") or DFX_CONTROL_KINDS_UNRECORDED)
+
+
 def version_problems(arm, rows, key="df_named") -> list:
-    """Why an arm cannot be tabulated under --dfx: records scored only under an older DF-X version."""
+    """Why an arm cannot be tabulated under --dfx: records scored only under an older DF-X version, or (--dfx 2)
+    under an earlier version-2 definition (other control-pin kinds than DFX_CONTROL_KINDS)."""
+    out = []
     old = sorted(p for p, r in rows.items() if (r.get(key) or {}) and dfx_version(r[key]) < DFX)
     if old:
-        return [f"{arm}: {len(old)} records scored under DF-X v1 only, --dfx {DFX} needs v{DFX} "
-                f"(re-score with scripts/r7/rescore_dfx.py; e.g. {', '.join(old[:3])})"]
-    return []
+        out.append(f"{arm}: {len(old)} records scored under DF-X v1 only, --dfx {DFX} needs v{DFX} "
+                   f"(re-score with scripts/r7/rescore_dfx.py; e.g. {', '.join(old[:3])})")
+    if DFX >= 2:
+        stale = defaultdict(list)
+        for p, r in sorted(rows.items()):
+            d = r.get(key) or {}
+            if d and dfx_version(d) >= 2 and control_kinds(d) != DFX_CONTROL_KINDS:
+                stale[", ".join(control_kinds(d))].append(p)
+        for kinds, ps in stale.items():
+            out.append(f"{arm}: {len(ps)} records scored under an earlier DF-X v2 definition (control pins dropped "
+                       f"for {kinds}; now {', '.join(DFX_CONTROL_KINDS)}); re-score with scripts/r7/rescore_dfx.py; "
+                       f"e.g. {', '.join(ps[:3])}")
+    return out
 
 
 def df(r, key="df_named"):

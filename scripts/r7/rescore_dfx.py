@@ -10,7 +10,8 @@ DF_X (checked per pair: 'v1_match'). Multi-candidate records also get their o2 (
 Writes <out>/<split>/<arm>.jsonl - each record with df_named replaced by the version-2 score and 'rescore' (drawing
 path, the record's DF_X, the recomputed v1, match) - so that `analyze7.py --root <out> --dfx 2` tabulates them, and
 a JSON summary (--summary) of the shifts v2 - v1 per arm, overall and by type / complexity / source, with paired
-bootstrap CIs and the pairs each artefact touches (switch orientation, empty reference label set).
+bootstrap CIs and the pairs each artefact touches (orientation of a switch or of a vccs / vcvs, whose control pins
+version 2 ignores: n2s.fidelity.CONTROL_PINS; empty reference label set).
 
 Usage: python scripts/r7/rescore_dfx.py --split dev --arms llm_direct,rules,... [--src DIR] [--out DIR]
        [--summary results/r7/dfx_v2_rescore.json] [--jobs 2]
@@ -98,7 +99,10 @@ def rescore_one(job):
             info["v1_recomputed"] = s["DF_X_v1"]
             info["v1_match"] = (s["DF_X_v1"] is None and old.get("DF_X") is None) or (
                 s["DF_X_v1"] is not None and old.get("DF_X") is not None and abs(s["DF_X_v1"] - old["DF_X"]) < 1e-9)
-            info["switch_devices"] = sorted(n for n, dv in ref.devices.items() if dv.kind in F.CONTROL_PINS)
+            ctl = {n: dv.kind for n, dv in ref.devices.items() if dv.kind in F.CONTROL_PINS}
+            info["switch_devices"] = sorted(n for n, k in ctl.items() if k == "switch")
+            info["controlled_source_devices"] = sorted(n for n, k in ctl.items() if k != "switch")
+            info["dfx_control_kinds"] = s.get("dfx_control_kinds")
         o2 = rec.get("o2")
         if o2 and o2.get("df"):
             src = rec.get("derived_from") or (rec.get("config") or {}).get("derived_from") or arm
@@ -160,8 +164,9 @@ def shift(rows: list) -> dict:
 
 
 def causes(r) -> list:
-    """The artefacts that change this record: 'switch' (orientation terms), 'empty_ref_labels' (label_f1 now
-    undefined), 'completion' (a different twin-net completion moved another net term)."""
+    """The artefacts that change this record: 'switch' / 'controlled_source' (orientation terms; the reference has a
+    switch / a vccs or vcvs, both when it has both), 'empty_ref_labels' (label_f1 now undefined), 'completion' (a
+    different twin-net completion moved another net term)."""
     d = r.get("df_named") or {}
     v1 = d.get("v1") or {}
     out = []
@@ -170,7 +175,10 @@ def causes(r) -> list:
     if v1.get("label_f1") is not None and d.get("label_f1") is None:
         out.append("empty_ref_labels")
     if (v1.get("orient_inv") != d.get("orient_inv")) or (v1.get("n_orient") != d.get("n_orient")):
-        out.append("switch" if (r.get("rescore") or {}).get("switch_devices") else "orient_other")
+        info = r.get("rescore") or {}
+        kinds = [c for c, k in (("switch", "switch_devices"), ("controlled_source", "controlled_source_devices"))
+                 if info.get(k)]
+        out += kinds or ["orient_other"]
     if any(v1.get(k) != d.get(k) for k in ("pair_recall", "port_side")):
         out.append("completion")
     return out

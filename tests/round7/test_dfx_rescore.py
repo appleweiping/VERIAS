@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from n2s import fidelity as F  # noqa: E402
-from test_fidelity import _label_case, sc_pair  # noqa: E402
+from test_fidelity import _label_case, gm_pair, sc_pair  # noqa: E402
 
 
 def _load_script(name):
@@ -80,6 +80,43 @@ def test_rescore_reproduces_v1_and_attributes_the_shift(tmp_path, monkeypatch):
     r = dict(recs[1], sha=rs._sha(src / "llm_direct" / "sw" / "v1" / "design.sch"))
     assert rs.find_drawing(r, src / "llm_direct", src)[1] == "sha"
     assert json.loads(json.dumps(rows["sw"], default=str))["rescore"]["switch_devices"] == ["S1"]
+
+
+def test_analyzer_refuses_records_of_the_earlier_v2_definition(tmp_path, monkeypatch):
+    """Version 2 drops the control pins of vccs / vcvs as well as a switch's: a version-2 record scored before (no
+    dfx_control_kinds, i.e. switch only) is refused under --dfx 2 and read under --dfx 1; the re-score attributes the
+    shift to the controlled source."""
+    an = _load_script("analyze7")
+    assert an.DFX_CONTROL_KINDS == sorted(F.CONTROL_PINS)
+    cand, ref = gm_pair(), gm_pair(four_pin=False)
+    s2 = F.score(cand, ref, {n: n for n in ref.devices})
+    early = {k: v for k, v in s2.items() if k != "dfx_control_kinds"}        # a version-2 score of the switch only
+    rows = {"p1": {"pair": "p1", "df_named": early}, "p2": {"pair": "p2", "df_named": s2},
+            "p3": {"pair": "p3", "df_named": dict(s2, dfx_control_kinds=["switch"])}}
+    an.DFX = 2
+    probs = an.version_problems("arm", rows)
+    assert len(probs) == 1 and "2 records" in probs[0] and "earlier DF-X v2 definition" in probs[0]
+    assert "p1" in probs[0] and "p3" in probs[0] and "p2" not in probs[0]
+    assert an.version_problems("arm", {"p2": rows["p2"]}) == []
+    an.DFX = 1
+    assert an.version_problems("arm", rows) == [] and an.df(rows["p1"]) == pytest.approx(s2["DF_X_v1"])
+    an.DFX = an.DFX_DEFAULT
+    # the offline re-score: v1 reproduced, the source named, the cause 'controlled_source'
+    rs = _load_script("rescore_dfx")
+    bench, src = tmp_path / "bench", tmp_path / "runs" / "dev"
+    (bench / "gm").mkdir(parents=True)
+    (bench / "gm" / "reference.json").write_text(ref.to_json())
+    (src / "llm_direct" / "gm" / "v1").mkdir(parents=True)
+    (src / "llm_direct" / "gm" / "v1" / "drawing.json").write_text(cand.to_json())
+    old = F.score(cand, ref, {n: n for n in ref.devices}, version=1)
+    old.pop("dfx_version")
+    rec = {"pair": "gm", "arm": "llm_direct", "deliverable": True, "scored_version": 1, "df_named": old}
+    monkeypatch.setattr(rs, "BENCH", bench)
+    _arm, out = rs.rescore_one(("llm_direct", rec, src / "llm_direct", src))
+    info = out["rescore"]
+    assert info["v1_match"] and info["controlled_source_devices"] == ["G1"] and info["switch_devices"] == []
+    assert info["dfx_control_kinds"] == ["switch", "vccs", "vcvs"] and rs.causes(out) == ["controlled_source"]
+    assert out["df_named"]["DF_X"] > out["df_named"]["DF_X_v1"]
 
 
 def test_analyzer_refuses_arms_of_different_commits_or_house_rules(tmp_path, monkeypatch, capsys):

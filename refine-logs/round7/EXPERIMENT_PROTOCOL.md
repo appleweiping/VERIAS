@@ -47,12 +47,20 @@
   in every denominator.
 - **DF-X version 2 vs version 1** (version 1 = DF-X as first frozen). Two changes, each a measured artefact on dev
   (LLM_SPEC.md R0; DEV_LOG.md, R0 entry). Nothing else differs.
-  1. *Orientation ignores a switch's control pins (cp, cn).* A switch is oriented by its switched branch p-n, as a
-     two-terminal part: its axis, and which end is up or left, with the ends matched through the net map.
-     - Why: the official drawings draw switches without control pins (230 of 232 dev official switches have 2 pins,
-       2 have 3). Our xschem symbol has 4 pins. Under version 1 the 4-pin switch had no orientation descriptor, so it
-       never agreed with the reference.
-     - Effect on LLM-direct (dev_confirm90): switched capacitor 0.463 -> 0.522, +0.002 over the 90 pairs.
+  1. *Orientation ignores the control pins (cp, cn) of a switch and of a voltage-controlled source (vccs, vcvs).*
+     The device is oriented by its output branch p-n, as a two-terminal part: its axis, and which end is up or left,
+     with the ends matched through the net map (`n2s.fidelity.CONTROL_PINS`). A flip of the control pins alone is
+     not an orientation change; a flip of the output pins is. cccs and ccvs have no control pins (2-pin kinds).
+     - Why: the official drawings draw these devices without control pins. On dev, 230 of 232 official switches
+       have 2 pins (2 have 3), and 176 of 177 official vccs / vcvs have 2 pins (vccs 164 of 164, vcvs 12 of 13; the
+       one 4-pin vcvs is an LTspice drawing). Our xschem symbols have 4 pins. Under version 1 a 4-pin device had no
+       orientation descriptor, so it never agreed with the reference.
+     - Effect on LLM-direct (dev_confirm90): switched capacitor 0.463 -> 0.522, +0.002 over the 90 pairs (switch);
+       ar-10 (vccs) 0.575 -> 0.591 and ar-3941 (vcvs) 0.972 -> 1.000, +0.0005 over the 90 (controlled sources).
+     - The controlled sources joined the switch on 2026-11-18, still before any val or test read (DEV_LOG.md,
+       "DF-X version 2 amended"). A version-2 score names its control-pin kinds (`dfx_control_kinds`), and
+       `analyze7.py --dfx 2` refuses a version-2 record scored before the amendment (the field missing), so a table
+       never mixes the two definitions.
   2. *label_f1 is undefined when the reference has no label nets*, whatever the candidate draws.
      - Why: F1 against an empty set is 0 as soon as one net is labelled, the same score as getting every label of a
        labelled drawing wrong. Version 1 was also asymmetric: an arm that drew no label on such a pair had the term
@@ -70,6 +78,10 @@
   - **Shift on the existing dev records** (427 records, version 1 reproduced exactly on all): every arm goes up,
     by +0.007 (external grid baselines) to +0.025 (oracle, candidate B); no pair goes down. Paired differences
     between arms move by at most 0.009. Twin-transcription ceiling: 0.801 under version 2, 0.785 under version 1.
+    With the controlled sources (540 records of 16 arms, version 1 reproduced exactly on all): every probe30 arm
+    gains a further +0.0009 (ar-3941, +1/36 in every arm) and LLM-direct dev_confirm90 +0.0005; every arm is then
+    +0.008 to +0.026 above version 1. No paired difference between the probe30 arms moves, and the twin ceiling does
+    not move (no twin has a vccs or vcvs).
 - **Secondary:**
   - success rate: deliverable means name-bound exact + isomorphic through xschem's own netlist + round-trip stable +
     no gate error;

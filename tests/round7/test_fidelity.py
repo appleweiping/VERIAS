@@ -538,7 +538,7 @@ def test_v2_switch_orientation_ignores_control_pins():
     assert score(flipped, ref, ident)["orient"] == pytest.approx(2 / 3)
 
 
-def test_orient_view_only_drops_switch_controls():
+def test_orient_view_drops_switch_controls():
     from n2s.fidelity import orient_view
     sw = switch("S1", 0, 0, "a", "b", "c", "gnd")
     assert set(orient_view(sw).pins) == {"p", "n"} and set(sw.pins) == {"p", "n", "cp", "cn"}
@@ -547,6 +547,69 @@ def test_orient_view_only_drops_switch_controls():
     assert orient_view(m) is m
     with pytest.raises(ValueError):
         score(drawing("a", [m]), drawing("a", [m]), {"M1": "M1"}, version=3)
+
+
+def vsrc_ctl(name, kind, cx, cy, p, n, cp=None, cn=None, ctl_flip=False, out_flip=False):
+    """A voltage-controlled source (vccs / vcvs) with its output branch p-n vertical. With cp / cn our 4-pin symbol
+    (n2s_vccs.sym: the control pins on the left, cp above cn), without them the 2-pin symbol 176 of 177 dev official
+    vccs / vcvs are drawn with. ctl_flip swaps the control pins' positions, out_flip the output pins' (nets kept)."""
+    dev = two(name, kind, cx, cy, p, n)
+    if out_flip:
+        dev.pins["p"], dev.pins["n"] = DPin("p", cx, cy + 3 * U, p), DPin("n", cx, cy - 3 * U, n)
+    if cp is not None:
+        ya, yb = (cy + U, cy - U) if ctl_flip else (cy - U, cy + U)
+        dev.pins.update({"cp": DPin("cp", cx - 4 * U, ya, cp), "cn": DPin("cn", cx - 4 * U, yb, cn)})
+    return dev
+
+
+def gm_pair(kind="vccs", four_pin=True, **flips):
+    """A transconductor stage: G1 drives 'out' from the control 'in' (the small-signal case of the artefact)."""
+    g = vsrc_ctl("G1", kind, 0, 0, "out", "gnd", *(("in", "gnd") if four_pin else (None, None)), **flips)
+    return drawing("gm", [g, two("R1", "res", 60, 0, "out", "gnd"), two("R2", "res", -60, 0, "in", "gnd")])
+
+
+@pytest.mark.parametrize("kind", ["vccs", "vcvs"])
+def test_v2_controlled_source_orientation_ignores_control_pins(kind):
+    ref = gm_pair(kind, four_pin=False)
+    ident = {n: n for n in ref.devices}
+    base = score(gm_pair(kind), ref, ident)
+    assert base["orient_inv"] == pytest.approx(1.0) and base["n_orient"] == 3
+    # version 1: the 4-pin source has no descriptor, the 2-pin reference one has, so it never agreed
+    assert base["v1"]["orient_inv"] == pytest.approx(2 / 3) and base["DF_X_v1"] < base["DF_X"]
+    # a source flipped in its control pins only scores as unflipped under version 2, and is unchanged under version 1
+    ctl = score(gm_pair(kind, ctl_flip=True), ref, ident)
+    assert ctl["orient_inv"] == pytest.approx(1.0) and ctl["DF_X"] == pytest.approx(base["DF_X"])
+    assert ctl["DF_X_v1"] == pytest.approx(base["DF_X_v1"]) and ctl["v1"]["orient_inv"] == pytest.approx(2 / 3)
+    assert score(gm_pair(kind, ctl_flip=True), ref, ident, version=1)["DF_X"] == pytest.approx(base["DF_X_v1"])
+    # a flip of its output pins still counts under version 2 (version 1 never saw the source)
+    out = score(gm_pair(kind, out_flip=True), ref, ident)
+    assert out["orient_inv"] == pytest.approx(2 / 3) and out["DF_X"] < base["DF_X"]
+    assert out["DF_X_v1"] == pytest.approx(base["DF_X_v1"])
+    # 4-pin against 4-pin (the one official 4-pin vcvs on dev): version 1 left the source out, version 2 compares
+    # its output branch; a control flip still does not count, an output flip does
+    four = gm_pair(kind)
+    s44 = score(gm_pair(kind, ctl_flip=True), four, ident)
+    assert s44["n_orient"] == 3 and s44["v1"]["n_orient"] == 2 and s44["orient_inv"] == pytest.approx(1.0)
+    assert score(gm_pair(kind, out_flip=True), four, ident)["orient_inv"] == pytest.approx(2 / 3)
+    # the scores name the version-2 definition; a version-1 score does not carry it
+    assert base["dfx_control_kinds"] == ["switch", "vccs", "vcvs"]
+    assert "dfx_control_kinds" not in score(gm_pair(kind), ref, ident, version=1)
+    assert best_score(gm_pair(kind), ref)["dfx_control_kinds"] == ["switch", "vccs", "vcvs"]
+    assert best_score(ladder(), ota5())["dfx_control_kinds"] == ["switch", "vccs", "vcvs"]      # unmatched too
+
+
+def test_orient_view_drops_controls_of_switches_and_voltage_controlled_sources_only():
+    from n2s.fidelity import CONTROL_PINS, orient_view
+    assert CONTROL_PINS == {"switch": ("cp", "cn"), "vccs": ("cp", "cn"), "vcvs": ("cp", "cn")}
+    for kind in ("vccs", "vcvs"):
+        g = vsrc_ctl("G1", kind, 0, 0, "out", "gnd", "in", "gnd")
+        assert set(orient_view(g).pins) == {"p", "n"} and set(g.pins) == {"p", "n", "cp", "cn"}
+        assert orient_view(g, version=1) is g
+        two_pin = vsrc_ctl("G2", kind, 0, 0, "out", "gnd")
+        assert orient_view(two_pin) is two_pin
+    for kind in ("cccs", "ccvs"):                    # current controlled: 2-pin kinds, nothing to drop
+        f = two("F1", kind, 0, 0, "out", "gnd")
+        assert orient_view(f) is f
 
 
 def _label_case():

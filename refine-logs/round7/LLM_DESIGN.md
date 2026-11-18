@@ -307,10 +307,17 @@ or test read.
 - A version-2 score also carries the version-1 score of the same drawing: `DF_X_v1`, and its net-dependent terms
   under `v1`. It is computed in full: its own twin-net completion, and in `best_score` its own best map
   (`v1.map_index`). Every record written from now on therefore holds both versions.
-- Orientation: `orient_view(dev, version)` drops `CONTROL_PINS` (`{"switch": ("cp", "cn")}`) before
-  `drawing.orientation_descriptor` and before the pin-role map. A switch is then compared as a two-terminal part:
-  its axis, and which end is up or left, with the ends matched through the net map. Version 1, and every other
-  device, is unchanged. `drawing.py` is not touched.
+- Orientation: `orient_view(dev, version)` drops `CONTROL_PINS` (`{"switch": ("cp", "cn"), "vccs": ("cp", "cn"),
+  "vcvs": ("cp", "cn")}`) before `drawing.orientation_descriptor` and before the pin-role map. A switch, a vccs and
+  a vcvs are then compared as two-terminal parts: the axis of the output branch p-n, and which end is up or left,
+  with the ends matched through the net map. A flip of the control pins alone no longer counts; a flip of the
+  output pins does. Version 1, and every other device, is unchanged (cccs / ccvs are 2-pin kinds). `drawing.py`
+  is not touched.
+- Controlled sources (amended 2026-11-18, before any val or test read): R0 first named the switch only. The vccs /
+  vcvs are the same artefact (176 of 177 dev official ones are drawn with 2 pins, against our 4-pin symbol), so
+  they joined it. Every version-2 score names the kinds (`dfx_control_kinds`, from `fidelity.version_fields`), and
+  `analyze7.py --dfx 2` refuses a version-2 record without the field or with other kinds
+  (`DFX_CONTROL_KINDS`): re-score it with `rescore_dfx.py`, which also attributes a shift to `controlled_source`.
 - label_f1: under version 2, an empty reference label set makes the term undefined (`label_f1_undefined = "no label
   nets in ref"`; tp 0, fp = drawn label nets, fn 0). As for every undefined term, DF-X is the mean of the remaining
   terms (`df_terms`).
@@ -324,14 +331,16 @@ or test read.
 **Endpoint text** (EXPERIMENT_PROTOCOL.md):
 > Primary: DF-X_all under DF-X version 2 (`n2s.fidelity.DFX_VERSION = 2`; set 2026-11-18, before any val or test
 > read). [...] Version 2 differs from version 1 in two places, each a measured artefact on dev: orientation ignores
-> a switch's control pins (cp, cn), and label_f1 is undefined when the reference has no label nets. Nothing else
-> differs. Version 1 stays a column.
+> the control pins (cp, cn) of a switch and of a voltage-controlled source (vccs, vcvs), and label_f1 is undefined
+> when the reference has no label nets. Nothing else differs. Version 1 stays a column.
 
 **Not done, as the spec says:** rails stay in label_f1 (dropping them: -0.007).
 
 **Effect:** offline numbers are in DEV_LOG.md (R0 entry). LLM-direct dev_confirm90 moves 0.622 -> 0.634. Every arm
 goes up (+0.007 to +0.025) and no pair goes down. Paired differences between arms move by at most 0.009. The twin
-ceiling moves 0.785 -> 0.801.
+ceiling moves 0.785 -> 0.801. The controlled sources add +0.0005 on LLM-direct dev_confirm90 (0.6342 -> 0.6347:
+ar-10, ar-3941) and +0.0009 on every probe30 arm (ar-3941, the same +1/36 in each), so no paired difference
+between those arms moves; the twin ceiling stays 0.801 (DEV_LOG.md, "DF-X version 2 amended").
 
 ### R1: exemplar-transfer candidate C (LLM-free)
 

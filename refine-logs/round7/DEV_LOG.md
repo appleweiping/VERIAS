@@ -1829,3 +1829,99 @@ LLM_DESIGN section 12 describes the prompts after the merge.
    table beside arms run at this commit needs --allow-cross-version (decision for the lead).
 
 Tests: tests/round7 614 passed, 1 xfailed (10 new in test_merge_llm.py); tests/test_eeschematic_offline.py 11 passed.
+
+## 2026-11-18: DF-X version 2 amended: vccs / vcvs control pins dropped like a switch's (offline, no model calls)
+
+This closes the open question of the R0 entry. It is a metric change made from dev data only, before any val or
+test read. The endpoint text is in EXPERIMENT_PROTOCOL.md (Endpoints, item 1) and the design in LLM_DESIGN.md
+section 11 (R0).
+
+**The claim, checked on dev only** (the reference.json of the 2,681 dev pairs; no val or test file was opened):
+
+| kind | dev official instances (pairs) | drawn with 2 pins | other |
+|---|---|---|---|
+| vccs | 164 (114) | 164 | - |
+| vcvs | 13 (13) | 12 | 1 with 4 pins: lt_schmitt_trigger_bjts_2 (LTspice) |
+| switch (for comparison) | 232 (40) | 230 | 2 with 3 pins (p, n, ctrl) |
+| cccs / ccvs | 0 / 1 | - / 1 | 2-pin kinds in our netlist (`netlist.py`: no control pins) |
+
+It holds: 176 of 177 dev official vccs / vcvs have 2 pins, while our n2s_vccs / n2s_vcvs symbols have 4 (p n cp cn).
+
+**Change:**
+- `fidelity.CONTROL_PINS` now has three entries: switch, vccs and vcvs, each `("cp", "cn")`. Version 1 is unchanged.
+  Under version 2, flipping only a source's control pins no longer counts as an orientation change. Flipping its
+  output pins still does.
+- The one 4-pin official vcvs had no descriptor under version 1, so it was left out of the orientation terms. Under
+  version 2 it is compared by its output branch. None of the re-scored records covers that pair.
+- Every version-2 score now names its definition: `dfx_control_kinds` (from `fidelity.version_fields`).
+  `analyze7.py --dfx 2` refuses a version-2 record that lacks the field (scored when only the switch was in it) or
+  has other kinds (`DFX_CONTROL_KINDS`). Such records are re-scored with `rescore_dfx.py`. Reason: the re-score
+  keeps a record's code_version, so the code-version check alone would not keep the two definitions apart.
+- `rescore_dfx.py` records `controlled_source_devices` and `dfx_control_kinds`, and attributes an orientation shift
+  to `controlled_source` as well as to `switch`.
+- Tests:
+  - test_fidelity: vccs and vcvs. A control-pin flip scores as unflipped under version 2 and is unchanged under
+    version 1. An output flip counts. 4-pin against 4-pin, and the marker fields, are covered.
+  - orient_view drops pins for switch / vccs / vcvs only; cccs / ccvs are untouched.
+  - test_dfx_rescore: the analyzer refuses earlier-definition records and reads them under --dfx 1; the re-score
+    attributes the shift to the source.
+  - The new tests fail with the switch-only `CONTROL_PINS`.
+
+**Re-score (offline, read-only on runs/r7):**
+`scripts/r7/rescore_dfx.py --split dev --src runs/r7 --arms <the 16 below> --jobs 2`
+- It was run twice into scratch (not in place, not committed): once at d49e38a9 (switch only, "before") and once
+  at this commit ("after").
+- Arms: every runs/r7/dev/*.jsonl except the ledgers and eeschematic* (the live run): 540 records.
+- Version 1 is reproduced on 540 of 540 records in both runs and is identical between them.
+- The "before" run equals the R0 entry's numbers (for example LLM-direct 0.622 -> 0.634).
+
+| arm | n | DF-X_all v1 | v2 before | v2 after | after - before | pairs that moved (v2) |
+|---|---|---|---|---|---|---|
+| llm_direct (dev_confirm90) | 90 | 0.6218 | 0.6342 | 0.6347 | +0.0005 | ar-10 (vccs) 0.575 -> 0.591; ar-3941 (vcvs) 0.972 -> 1.000 |
+| draft_only | 30 | 0.6467 | 0.6653 | 0.6662 | +0.0009 | ar-3941 0.972 -> 1.000 |
+| draft_only-nobrief | 30 | 0.6808 | 0.6990 | 0.6999 | +0.0009 | ar-3941 0.972 -> 1.000 |
+| draft_only-noex | 30 | 0.6154 | 0.6335 | 0.6345 | +0.0009 | ar-3941 0.439 -> 0.467 |
+| draft_only-noprior | 30 | 0.6439 | 0.6619 | 0.6628 | +0.0009 | ar-3941 0.972 -> 1.000 |
+| draft_only-norules | 30 | 0.6134 | 0.6287 | 0.6296 | +0.0009 | ar-3941 0.972 -> 1.000 |
+| draft_only@llm_draft_loop (A) | 30 | 0.6467 | 0.6653 | 0.6662 | +0.0009 | ar-3941 0.972 -> 1.000 |
+| draft_plan_only@llm_draft_loop (B) | 30 | 0.6549 | 0.6804 | 0.6813 | +0.0009 | ar-3941 0.972 -> 1.000 |
+| llm_draft@llm_draft_loop | 30 | 0.6456 | 0.6675 | 0.6684 | +0.0009 | ar-3941 0.972 -> 1.000 |
+| llm_draft_loop | 30 | 0.6445 | 0.6664 | 0.6673 | +0.0009 | ar-3941 0.972 -> 1.000 |
+| rules | 30 | 0.5076 | 0.5246 | 0.5255 | +0.0009 | ar-3941 0.626 -> 0.654 |
+| prior | 30 | 0.5924 | 0.6100 | 0.6110 | +0.0009 | ar-3941 0.584 -> 0.611 |
+| oracle | 30 | 0.7323 | 0.7566 | 0.7575 | +0.0009 | ar-3941 0.630 -> 0.658 |
+| elk | 30 | 0.2073 | 0.2148 | 0.2157 | +0.0009 | ar-3941 0.245 -> 0.273 |
+| vb_planner | 30 | 0.2589 | 0.2669 | 0.2678 | +0.0009 | ar-3941 0.417 -> 0.444 |
+| ac_shelf | 30 | 0.2368 | 0.2434 | 0.2443 | +0.0009 | ar-3941 0.273 -> 0.301 |
+
+Reading:
+1. **Which pairs.** Only two pairs of these records have a controlled source: ar-10 (one vccs, G1) and ar-3941 (one
+   vcvs, E1), both drawn with 2 pins officially. Every arm draws the source's output branch as the official drawing
+   does, so in every record the device goes from never agreeing to agreeing.
+   - ar-3941: orient_inv +1/6 over 6 terms, i.e. DF-X +1/36 = +0.0278 in each of the 16 arms.
+   - ar-10: +1/10 over 6 terms, i.e. +1/60 = +0.0167 (LLM-direct only; ar-10 is not in probe30).
+   - No pair goes down. Each arm is now +0.008 (ac_shelf) to +0.026 (B) above version 1.
+2. **Paired comparisons.** No paired difference between the probe30 arms moves, because each arm gains exactly
+   +1/36 on the same pair. For example:
+   - B - LLM-direct: +0.036 [+0.005, +0.069], 18/4/8, before and after.
+   - draft_only-norules - draft_only: -0.037 [-0.066, -0.008], 8/4/18, before and after.
+   - The o2 regret of llm_draft (0.0144) and llm_draft_loop (0.0162) is unchanged, and no best candidate changes.
+   On dev_confirm90, a paired difference between two arms can move by at most (1/60 + 1/36) / 90 = 0.0005: the two
+   pairs' orientation term, and only if one arm agrees there and the other does not.
+3. **Twin ceiling.** It stays at 0.801: no matched dev twin has a vccs or vcvs on either side.
+   **Metric sanity** (validate_metrics' 300 dev pairs):
+   - self, mirror, content-free and random are built from the reference's own 2-pin devices, so they do not move.
+   - VB planner and AC shelf move on the 13 pairs with a vccs or vcvs (12 up, ar-3553 unchanged): +0.0014 each over
+     the 300.
+   - results/r7/metric_validation.json was not regenerated. Its version-2 VB planner / AC shelf means are 0.0014
+     low; every other number in it is unchanged.
+4. **Committed results under the switch-only definition** were left as written. They include
+   results/r7/dfx_v2_rescore.json and the r7-llm offline summaries (review_fixes.json, r1_exemplar_c.json, ...). By
+   readings 1 and 2, their probe30 paired numbers are unchanged, and their dev_confirm90 paired numbers can be off
+   by at most 0.0005. Version-2 records written before this commit (r7-llm's local runs/r*/ trees) are refused by
+   `analyze7.py --dfx 2` until re-scored.
+5. **Not changed:** the 2 official switches drawn with a third pin (p, n, ctrl). Under version 2 our 4-pin switch is
+   seen as (p, n), but those references have no descriptor, so the device stays out of the orientation term as in
+   version 1. No scored record has such a pair.
+
+Tests: tests/round7 618 passed, 1 xfailed (4 new: test_fidelity 3, test_dfx_rescore 1).

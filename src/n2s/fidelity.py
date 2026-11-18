@@ -43,10 +43,14 @@ Compares a candidate drawing with an official (reference) drawing of the same ci
    port_side, label_f1] (pair_recall undefined when the reference has no pairs, label_f1 when the reference has no
    label nets, port_side when the reference shows no port / marker on a side); an undefined term leaves the mean,
    which is taken over the remaining terms.
-   Versions (`DFX_VERSION`, the endpoint; every score carries `dfx_version`): version 2 removes two measured
-   artefacts of version 1 (refine-logs/round7/EXPERIMENT_PROTOCOL.md, LLM_SPEC.md R0):
-     - orientation ignores a switch's control pins (cp, cn): a switch is oriented by its switched branch p-n, as a
-       two-terminal part, so a 4-pin switch symbol and a 2-pin reference switch compare (v1: never agreed);
+   Versions (`DFX_VERSION`, the endpoint; every score carries `dfx_version`, a version-2 score also
+   `dfx_control_kinds`): version 2 removes two measured artefacts of version 1 (refine-logs/round7/
+   EXPERIMENT_PROTOCOL.md, LLM_SPEC.md R0; the controlled sources were added to the switch before any val or test
+   read, and a version-2 score without `dfx_control_kinds` predates that):
+     - orientation ignores the control pins (cp, cn) of a switch and of a voltage-controlled source (vccs, vcvs;
+       `CONTROL_PINS`): the device is oriented by its output branch p-n, as a two-terminal part, so our 4-pin
+       symbol and a 2-pin reference symbol compare (v1: never agreed; on dev, 230 of 232 official switches and 176
+       of 177 official vccs / vcvs are drawn with 2 pins). cccs / ccvs have no control pins (2-pin kinds);
      - label_f1 is undefined when the reference has no label nets (v1: 0.0 when only the candidate has labels).
    A version-2 score also carries the version-1 score of the same pair (`DF_X_v1`, and its net-dependent terms
    under 'v1'), computed in full (its own twin-net completion and, in `best_score`, its own best map), so records
@@ -87,7 +91,8 @@ MARKER_KINDS = ("port", "power", "ground")
 TIERS = ("exact", "compatible")
 DFX_VERSION = 2                     # the endpoint (EXPERIMENT_PROTOCOL.md); 1 = DF-X as first frozen
 DFX_VERSIONS = (1, 2)
-CONTROL_PINS = {"switch": ("cp", "cn")}     # version 2: pins that do not orient a device (a switch's control)
+# version 2: pins that do not orient a device (the control of a switch or of a voltage-controlled source)
+CONTROL_PINS = {"switch": ("cp", "cn"), "vccs": ("cp", "cn"), "vcvs": ("cp", "cn")}
 V1_KEYS = ("DF_X", "df_terms", "n_orient", "orient", "orient_mirror", "orient_inv", "n_pairs_ref", "pair_recall",
            "n_port_nets", "port_side", "port_side_mirror", "label_f1", "label_f1_undefined", "label_tp", "label_fp",
            "label_fn")                      # the fields a version-2 score repeats for version 1 under 'v1'
@@ -644,9 +649,9 @@ def _flip_device(dev: DDevice) -> DDevice:
 
 
 def orient_view(dev: DDevice, version: int = DFX_VERSION) -> DDevice:
-    """The device as the orientation terms see it. Version 2 drops the pins in CONTROL_PINS (a switch's cp, cn), so a
-    switch is oriented by its switched branch p-n like a two-terminal part (axis and which end is up / left, the ends
-    matched through the net map); version 1, and every other device, is unchanged."""
+    """The device as the orientation terms see it. Version 2 drops the pins in CONTROL_PINS (the cp, cn of a switch,
+    a vccs or a vcvs), so the device is oriented by its output branch p-n like a two-terminal part (axis and which
+    end is up / left, the ends matched through the net map); version 1, and every other device, is unchanged."""
     ctl = CONTROL_PINS.get(dev.kind) if version >= 2 else None
     if not ctl or not any(r in dev.pins for r in ctl):
         return dev
@@ -978,8 +983,15 @@ def _score(pc: _Prep, pr: _Prep, dmap: dict, nmap: dict, free: list | None = Non
     terms_ = [k for k in DF_TERMS if out.get(k) is not None]
     out["df_terms"] = terms_
     out["DF_X"] = sum(out[k] for k in terms_) / len(terms_) if terms_ else None
-    out["dfx_version"] = version
+    out.update(version_fields(version))
     return out
+
+
+def version_fields(version: int) -> dict:
+    """The fields that name the DF-X definition a score was made under: 'dfx_version', and for version 2 the kinds
+    whose control pins the orientation terms drop ('dfx_control_kinds'; a version-2 score without it was made
+    before vccs / vcvs joined the switch, and scripts/r7/analyze7.py refuses it under --dfx 2)."""
+    return {"dfx_version": version} | ({"dfx_control_kinds": sorted(CONTROL_PINS)} if version >= 2 else {})
 
 
 def _with_v1(out: dict, s1: dict, **extra) -> dict:
@@ -1039,7 +1051,7 @@ def best_score(cand: Drawing, ref: Drawing, max_maps: int = 64, version: int = D
     info = correspond_info(rc[0], rr[0], max_maps, resolve=False)
     if not info["maps"]:
         out = {"matched": False, "DF_X": None, "n_maps": 0, "map_index": None, "dmap": None, "corr_mode": None,
-               "identity": False, "dfx_version": version}
+               "identity": False} | version_fields(version)
         return out | ({"DF_X_v1": None} if version >= 2 else {})
     pc, pr = _Prep(*rc), _Prep(*rr)
     triples = list(zip(info["maps"], info["net_maps"], info["free_nets"]))
@@ -1166,4 +1178,4 @@ def mirror_drawing(d: Drawing) -> Drawing:
 __all__ = ["correspond", "correspond_info", "net_map", "complete_net_map", "score", "best_score", "compactness",
            "content_free_baseline", "random_baseline", "mirror_drawing", "connectivity_graph", "kendall_tau_b",
            "adjusted_rand_index", "cluster_ranks", "pitch", "orient_view", "DF_TERMS", "NET_TERMS", "TIE", "TIERS",
-           "DFX_VERSION", "DFX_VERSIONS", "CONTROL_PINS"]
+           "DFX_VERSION", "DFX_VERSIONS", "CONTROL_PINS", "version_fields"]
