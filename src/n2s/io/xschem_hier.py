@@ -12,7 +12,13 @@ instances of sub-circuits defined in the deck:
   * a cell's mutual inductances (K cards of the definition) are written into <cell>.sch as coupling annotations
     (xschem.drawing_to_records completes them from the cell circuit), so they are netlisted inside the `.subckt`.
 
+Editor-scripting drafts (LLM-direct, the draft arms) get one role-sided named-pin block symbol per definition the
+drawn cell instances (`role_blocks`: the engine's block geometry, pins named exactly as the ports, inputs left,
+outputs right, supplies top, grounds bottom), shipped into the job directory (`ship_role_blocks`, done by
+`studio.session.Session`); the generic n2s_sub<n>.sym (p0..p<n-1> in port order) stays accepted.
+
     write_design(top_drawing, circuit, deck_text, out_dir, time_limit=5.0) -> dict
+    role_blocks(circuit) -> {model: HouseSym};  ship_role_blocks(blocks, out_dir) -> [paths]
 """
 from __future__ import annotations
 
@@ -72,25 +78,65 @@ def cell_circuit(circuit: Circuit, model: str) -> Circuit:
     return c
 
 
+def role_blocks(circuit: Circuit) -> dict:
+    """Per sub-circuit definition instanced in the drawn cell (`circuit`'s own devices; port count matching), its
+    role-sided named-pin block symbol for editor-scripting drafts: {model: HouseSym}, in first-instance order.
+
+    The geometry is the engine's block symbol of the definition's first instance (`realize.choose_symbol`, box
+    sized by `realize.block_name_widths` as for every instance of the model in an engine drawing), i.e. pins
+    named exactly as the definition's ports, sides by role (`symbols.block_pin_side`: supplies on top, grounds at
+    the bottom, outputs right, inputs, bias, clocks and every other pin left; a block with no side information
+    and 3+ pins split left/right), 20-unit pitch; see `xschem.role_block`. Drawable and opaque (behavioural)
+    definitions alike: the gate stages an instance of either like an engine block."""
+    from ..realize import block_name_widths, choose_symbol
+
+    subs = getattr(circuit, "subckts", None) or {}
+    widths = None
+    out: dict = {}
+    for d in circuit.devices:
+        if d.kind != "subckt" or d.model in out or d.model not in subs:
+            continue
+        ports = list(subs[d.model].ports)
+        if len(ports) != len(d.pins) or list(d.pins) != XS._port_roles(ports):
+            continue                                   # not an instance named after its definition's ports
+        if widths is None:
+            widths = block_name_widths(circuit)
+        sym, _pm = choose_symbol(d, None, None, widths)
+        out[d.model] = XS.role_block(d.model, ports, sym)
+    return out
+
+
+def ship_role_blocks(blocks: dict, out_dir) -> list:
+    """Write the role block symbols (role_blocks) into `out_dir` (the job directory): the reader of a draft
+    (Session.from_sch) and xschem find them there. Returns the written paths."""
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    paths = []
+    for h in blocks.values():
+        p = out / h.file
+        txt = XS.symbol_text(h, kind_tag=False)
+        if not p.is_file() or p.read_text(encoding="utf-8") != txt:
+            p.write_text(txt, encoding="utf-8", newline="\n")
+        paths.append(p)
+    return paths
+
+
 def _subcircuit_symbol(model: str, block: XS.HouseSym, ports: list) -> XS.HouseSym:
     """The block's geometry as a type=subcircuit symbol named <model>.sym, pins named as the definition's ports."""
-    by_lower = {p.lower(): p for p in ports}
-    geo = {r.lower(): (x, y) for r, x, y in block.pins}     # a read-back cell symbol has its pins in port case
+    # the block's pins by instance role: an engine block and a read-back role block (role_blocks) carry the roles
+    # already (lower case, a repeated port name suffixed _2, _3 as netlist._resolve_x_cards names them); a read-back
+    # cell symbol has its pins in port case, so its names are lowered and repeated ones suffixed the same way
+    geo = {k: (x, y) for k, (_r, x, y) in zip(XS._port_roles([r for r, _x, _y in block.pins]), block.pins)}
     # a generic block (n2s_sub<n>.sym, pins p0..p<n-1>) has its pins in the order of the definition's ports - the
     # contract the editor-scripting prompts state - so p<i> becomes port i
     generic = len(geo) == len(ports) and all(re.fullmatch(r"p\d+", r) for r in geo)
     pins = []
-    for i, p in enumerate(ports):
-        role = p.lower()
+    for i, (p, role) in enumerate(zip(ports, XS._port_roles(ports))):
         if role not in geo and generic:
             role = f"p{i}"
         if role not in geo:
-            # duplicate-port suffixes (_2, ...) from netlist._resolve_x_cards
-            cand = [r for r in geo if r.split("_")[0] == role]
-            if not cand:
-                raise XS.GeometryMismatch(f"{model}: port {p} has no pin on the block")
-            role = cand[0]
-        pins.append((by_lower.get(p.lower(), p), *geo.pop(role)))
+            raise XS.GeometryMismatch(f"{model}: port {p} has no pin on the block")
+        pins.append((p, *geo.pop(role)))           # named exactly as the definition's port
     f = f"{model}.sym"
     h = XS.HouseSym(f, "subckt", "subcircuit", tuple(pins), "", "@name @pinlist @symname", "name=X1",
                     block.w, block.h, block.prims)

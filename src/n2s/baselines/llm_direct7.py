@@ -5,6 +5,11 @@ the editor file + tools check it + the model fixes it), run on exactly the same 
 same house symbols, same house rules, same gate (n2s.studio.session: xschem save x2, reopen, xschem netlist,
 name-bound + isomorphism), same number of fix rounds, same model and budget accounting.
 
+Sub-circuit instances: the symbol table and the instance attributes name each definition's role-sided named-pin
+block <definition>.sym (pins named as the ports, inputs left, outputs right, supplies top, grounds bottom: the
+engine's block geometry, io/xschem_hier.role_blocks), which the Session ships into the job directory; the generic
+n2s_sub<n>.sym stays accepted. Decks without such instances get the same prompt as before.
+
     run(deck_text, out_dir, client, house_rules_text, rounds=2) -> dict
 """
 from __future__ import annotations
@@ -49,6 +54,39 @@ COUPLING_NOTE = """\
     inductors, coefficient). K cards inside another .subckt definition are not part of this drawing."""
 
 
+BLOCK_NOTE = """\
+  Sub-circuit blocks of this netlist: one symbol per .subckt definition the cell instances, <definition>.sym,
+    shipped with the job. Its pins are named exactly as the definition's ports and listed in port order (the
+    instance card's terminal order); their sides follow their roles: inputs, bias and control pins on the left,
+    outputs on the right, supplies on top, grounds at the bottom. Use it for the instances of that definition
+    (attributes below); n2s_sub<n>.sym is still accepted."""
+
+
+def _blocks(circuit) -> dict:
+    """{model: role block HouseSym} of the sub-circuits the drawn cell instances (io/xschem_hier.role_blocks; the
+    files Session ships into the job directory); {} without a circuit or without such instances."""
+    if circuit is None or not getattr(circuit, "subckts", None):
+        return {}
+    from ..io.xschem_hier import role_blocks
+
+    return role_blocks(circuit)
+
+
+def block_lines(blocks: dict) -> list:
+    """The symbol table lines of the role blocks: BLOCK_NOTE, then per definition its file, pins (port order, as
+    name(x,y) offsets) and sides."""
+    from ..io import xschem as XS
+
+    lines = [BLOCK_NOTE]
+    for m, h in blocks.items():
+        side = XS.role_block_sides(h)
+        pins = " ".join(f"{r}({x:g},{y:g})" for r, x, y in h.pins)
+        by = "; ".join(f"{s} " + " ".join(r for r, _x, _y in h.pins if side[r] == s)
+                       for s in ("left", "right", "top", "bottom") if s in side.values())
+        lines.append(f"  {h.file} (.subckt {m}): kind=subckt pins {pins}; {by}")
+    return lines
+
+
 def _has_couplings(circuit) -> bool:
     if circuit is None:
         return False
@@ -58,8 +96,9 @@ def _has_couplings(circuit) -> bool:
 
 def symbol_table(circuit=None) -> str:
     """The house symbol table of the drafting prompts (LLM-direct and the draft arms: the same text). With a circuit
-    whose deck has K cards (mutual inductance), the coupling annotation symbol is listed too; for every other circuit
-    the text is unchanged."""
+    whose cell instances sub-circuits defined in the deck, their role-sided named-pin block symbols are listed
+    (BLOCK_NOTE, block_lines); with a deck that has K cards (mutual inductance), the coupling annotation symbol; for
+    every other circuit the text is unchanged."""
     from ..io import xschem as XS
 
     lines = ["House symbols (file: pins as role(x,y) offsets from the instance origin; text):"]
@@ -73,6 +112,9 @@ def symbol_table(circuit=None) -> str:
                  "the .subckt definition's ports, first half on the left edge (x=0, y=20,40,..), rest on the right "
                  "(x=60); attributes {name=X1 model=<subckt name>}")
     lines.append("  n2s_gnd.sym, n2s_vdd.sym, n2s_lab_pin.sym, n2s_ipin.sym, n2s_opin.sym, n2s_iopin.sym: pin at (0,0)")
+    blocks = _blocks(circuit)
+    if blocks:
+        lines += block_lines(blocks)
     if _has_couplings(circuit):
         lines.append(COUPLING_NOTE)
     return "\n".join(lines)
@@ -92,7 +134,23 @@ def instance_attributes(circuit) -> str:
     from ..io import xschem as XS
 
     lines = ["Instance attributes to use (symbol file, then the attribute block; copy them exactly):"]
+    blocks = _blocks(circuit)
     for d in circuit.devices:
+        h = blocks.get(d.model) if d.kind == "subckt" else None
+        if h is not None and list(d.pins) == XS._port_roles([q[0] for q in h.pins]):
+            # the definition's role block: pins named as its ports, in port order
+            side = XS.role_block_sides(h)
+            props = {"name": d.name, "disp": XS.display_name(DDevice(d.name, d.kind)), "model": d.model}
+            fmt = "@name @pinlist @symname"
+            for k, v in (d.params or {}).items():          # instance parameters: as the hierarchical writer does
+                an = XS._attr_name(k)
+                props[an] = v
+                fmt += f" {k}=@{an}"
+            if fmt != "@name @pinlist @symname":
+                props["format"] = fmt
+            pins = ", ".join(f"{p}->{n} {side[p]}" for (p, _x, _y), n in zip(h.pins, d.pins.values()))
+            lines.append(f"  {d.name} [{pins}]: C {{{h.file}}} x y rot flip {XS._props(props)}")
+            continue
         if d.kind == "subckt":
             sym = f"n2s_sub{len(d.pins)}.sym"
         else:

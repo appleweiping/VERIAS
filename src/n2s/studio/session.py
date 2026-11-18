@@ -16,6 +16,10 @@ Mutual inductances (K cards) are netlist elements without pins: the writer adds 
 drawing lacks as an annotation (deterministic, connectivity-neutral; recorded in checks['couplings_added'] and the
 note); a drawn coupling that differs from the deck is kept and fails the comparison.
 
+Sub-circuit instances: a draft may use the generic n2s_sub<n>.sym or the role-sided named-pin block of the
+definition (`<model>.sym`, io/xschem_hier.role_blocks), which the session writes into its job directory; either is
+staged like an engine block (a drawn cell gets its cell symbol and .sch, an opaque cell an n2s_blk_* block).
+
 A version is deliverable iff it is name-bound exact, isomorphic, round-trip stable and has no gate-eligible
 drawcheck error. Only deliverable versions can be finalized; `finalize` copies the version's saved file (sha
 checked again) to out/final/.
@@ -76,6 +80,12 @@ class Session:
         from ..netlist import model_cards
         self.models = model_cards(deck_text)        # polarity of model-named devices in xschem's netlist
         self.st = recognize(self.circuit)
+        # role-sided named-pin block symbols of the sub-circuits the cell instances (<model>.sym), shipped into the job
+        # directory for editor-scripting drafts; from_sch reads drafts with this directory in the symbol path
+        from ..io.xschem_hier import role_blocks, ship_role_blocks
+        self.blocks = role_blocks(self.circuit)
+        if self.blocks:
+            ship_role_blocks(self.blocks, self.out)
         self.versions: list[Version] = []
         self.render = render
         self.time_limit = time_limit
@@ -106,10 +116,12 @@ class Session:
     def from_sch(self, sch_path, tag: str, parent: int | None, ops: list | None = None,
                  source: str = "tcl") -> Version:
         """A version from an edited .sch (editor scripting): the file is read back and staged like any other
-        drawing, so an edit that changes connectivity is caught by the gate and blamed."""
+        drawing, so an edit that changes connectivity is caught by the gate and blamed. Symbols are looked up next to
+        the file first, then in the job directory (the shipped role blocks, `self.blocks`), the house library and
+        xschem's library."""
         from ..io import xschem as XS
 
-        dr = XS.read_xschem(sch_path)
+        dr = XS.read_xschem(sch_path, extra_dirs=(self.out,))
         v = self.stage(dr, tag=tag, parent=parent, source=source, ops=ops or [])
         if parent is not None and self.versions[parent].plan is not None:
             v.plan = self.versions[parent].plan      # the plan the edited drawing came from

@@ -110,3 +110,78 @@
     over it is not checked (drawcheck sees no couplings). Netgen LVS export (`verify.lvs_spice`) does not emit K
     cards. `ops.precheck` on hierarchical designs already compared a block-level drawing with the flattened deck
     (pre-existing; unchanged).
+13. Added (2026-11-18, branch r7-kblocks): role-sided named block symbols for sub-circuit instances in Claude's
+    drafts. Problem (layout-judgement diagnosis, 90 dev pairs): editor-scripting drafts (LLM-direct, the draft arms)
+    could only use the generic `n2s_sub<n>.sym` (pins p0..p<n-1> in port order, first half left, rest right), so an
+    op-amp's inputs could land on the right and its supplies on the sides; 21 of the 90 dev_confirm90 pairs have
+    sub-circuit instances and their DF-X is 0.078 below the others. The engine already draws named-pin blocks with
+    sides by role; the drafts had no such symbol.
+    Design:
+    - One function, `io/xschem_hier.role_blocks(circuit) -> {model: HouseSym}`: per sub-circuit definition the drawn
+      cell instances, the engine's own block symbol of its first instance (`realize.choose_symbol` ->
+      `symbols.subckt_symbol(model, n, roles, label="<longest instance>:<model>")`, the box sized by
+      `realize.block_name_widths` as for every instance of the model in an engine drawing), so the side rule is the
+      engine's (`symbols.block_pin_side`: supplies top, grounds bottom, outputs right, inputs / bias / clocks /
+      anything else left; 3+ pins without side information split left/right), not a second one.
+      `xschem.role_block` renames the pins to the definition's ports exactly as written, in port order (`@pinlist` =
+      the instance card's terminal order); type subcircuit, format `@name @pinlist @symname`, file `<model>.sym`
+      (`role_block_file`: `n2s_cell_<model>.sym` when the name is not a plain file name or is a house name).
+      Written without `n2s_kind` (`xschem.symbol_text(kind_tag=False)`, house_symbol_text's body, house library
+      unchanged), so `read_xschem` gives its pins the instance roles (`_port_roles`: lower case, repeated names
+      suffixed _2) and the gate stages an instance like an engine block: a drawn cell gets its `<model>.sym` cell
+      symbol and `<model>.sch`, an opaque (behavioural) cell an `n2s_blk_*` block. No triangle op-amp style: the
+      gate redraws every block from its pin geometry as the engine's box (block_house, _subcircuit_symbol), so a
+      triangle would not survive to the delivered file without carrying graphics through the IR; not simple, left out.
+    - Shipping: `studio.session.Session` computes `self.blocks` and writes the symbols into the job directory
+      (`xschem_hier.ship_role_blocks`); `Session.from_sch` reads a draft with the job directory in the symbol path
+      (after the draft's own directory, so a version directory's gate-written cell symbol still wins for editor
+      edits). Drafts in `<job>/drafts/` (draft arms) and `<job>/` (LLM-direct) find them.
+    - Gate fix (`xschem_hier._subcircuit_symbol`): block pins are matched to ports by instance role
+      (`_port_roles` on both sides). Before, a repeated port whose name has an underscore was looked up by
+      `split("_")[0]` (GeometryMismatch), and a read-back cell symbol with two ports differing only in case collapsed
+      in the lower-case map (both pins got the last spelling). Scan: no benchmark deck has a case-insensitively
+      repeated port (0 of 6295), so no benchmark output changes.
+    - Prompts (LLM_DESIGN 8): the symbol table and the instance attributes name the symbol, its pins and their sides,
+      only for decks whose cell instances defined sub-circuits; `n2s_sub<n>.sym` stays listed and accepted.
+      Side effect: the old instance hint for a defined sub-circuit carried `format="@name  @model"` (empty pin list:
+      `_device_record` found no p<i> role in the role-to-pin map), and Claude copied it into 30 of the 31 dev drafts
+      of the 21 pairs; harmless (the gate keeps only a draft's parameters from `format`), now gone.
+    - Engine: unchanged. It has one side rule for block pins (`block_pin_side`), reused here. Observation, not
+      unified (a different object): the cell's own port terminals are placed by `recognize.classify_port` (net
+      classes), which disagrees with `block_pin_side` on some names: `VP`/`VN` are inputs for classify_port but
+      supply/ground (top/bottom) on the block, `IOUT` / `voc` are outputs but left on the block. Benchmark decks with
+      such a block pin: dev 8 (input on top/bottom) and 11 (output left), val 6 / 3, test 11 / 13; none in
+      dev_confirm90. Changing `block_pin_side` would change engine drawings and needs its own dev measurement.
+    Scan (decks only): prompts change for exactly the decks whose drawn cell instances a defined sub-circuit, dev
+    559 / 2681, val 268 / 1418, test 488 / 2196 (sha of symbol table + instance attributes for all 6295 decks before
+    and after; every other deck byte-identical; dev_confirm90 21 changed / 69 identical; dev_probe30 5 changed).
+    Definitions offered (pair x model): dev 599, val 296, test 542; sides of their pins: left 3615, right 1347,
+    top 1304, bottom 1346. No unsafe model names; one model name (crystal, 11 instances) equals a stock xschem
+    symbol, shadowed by the job directory, which is searched first.
+    Measured (dev_confirm90, the 21 block pairs: 15 with drawn cells, 6 with opaque cells; no model calls; code
+    before = 68e633c0, after = this change):
+    | | before | after |
+    |---|---|---|
+    | Claude's saved LLM-direct drafts re-staged as llm_direct7.run staged them (29 drafts, stop at the first deliverable) | 21/21 deliverable | 21/21; verdicts, diffs, version shas and DF-X identical on 21/21 |
+    | ... equal to the live run's delivered version and DF-X | 20/21 | 20/21 (ag-748: the live run failed on the gate defect fixed in issue 11; re-staged 0.849 both) |
+    | mean DF-X of the re-staged deliverables | 0.571 | 0.571 |
+    | engine rules arm (run7.py --arm rules), 21 pairs | 21/21 deliverable | records identical 21/21 (sha, rung, verdicts, DF-X, compactness); every .sch/.sym in the version and final dirs byte-identical; drawing.json identical apart from its absolute path; new: 23 role-block symbols in the job dirs |
+    | shipped symbol vs the engine's block of the same model in the engine's drawing | - | pin names and offsets equal 23/23 |
+    Hand-converted drafts (the end-to-end proof through xschem): in the draft the live run delivered (else its last
+    draft), each `n2s_sub<n>.sym` instance swapped for the definition's `<model>.sym` at the same origin, rot and flip
+    (shifted by 10 units for 14 of the 28 instances, where a new pin point would have landed on another wire or
+    pin), its parameter attributes kept with the hint's format, and each pin joined to its net by a net label at the
+    new pin and at the old pin point (where a wire or pin ends). The five designated pairs: ag-3030 (drawn opamp),
+    ag-787 (drawn opamp_differential), ag-748 (drawn Preamp with in+/in-/out+/out- ports, nested cell), ar-2010 (two
+    opaque opamp instances, gain=1e6) deliverable; ar-5191 (opaque comparators, two parameters) exact (name-bound and
+    iso) but fails the drawcheck gate: its named box is 220 units wide (sized, as the engine sizes it, for the text
+    "X2:icm_ideal_comparator_vdd") and at the kept origin overlaps R4. Extended to all 21 pairs: 19/21 deliverable
+    (drawn 14/15, opaque 5/6); ag-1103 fails the same way (the 140-unit ct_inductor box overlaps LBW4). In every
+    delivered file xschem netlists the instance in port order with its parameters (`X1 0 VSS Vout n4 n3 opamp
+    gain=1e6`), a drawn cell through its `<model>.sym` / `<model>.sch` (finalized with them), an opaque one
+    through an `n2s_blk_*` block. DF-X of the 19 converted files 0.562 vs 0.594 for the same pairs' originals: the
+    mechanical conversion adds a label per pin and keeps the old layout around a different box, so this is not a
+    measure of what Claude would draw with the new symbols (that needs a live run).
+    Limits: a named box is wider than the generic 60-unit block when the model name is long (the engine's label
+    sizing; up to 220 units in dev), so a layout made for `n2s_sub<n>` does not always fit it; the effect on Claude's
+    layouts is unmeasured until the next live run. Tests: tests/round7/test_role_blocks.py.

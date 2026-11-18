@@ -37,6 +37,11 @@ netlist role (`netlist.PIN_ROLES`) and listed in netlist order, so `@pinlist` is
                           geometry, see block_house): named-pin block, pins named by role (the definition's ports),
                           listed in port order; xschem type primitive.
 
+    role block            <model>.sym (role_block, from io/xschem_hier.role_blocks; shipped into a job directory for
+                          editor-scripting drafts, not part of the house library): the engine's named-pin block of a
+                          definition with its pins named exactly as the ports, in port order; type subcircuit, no
+                          n2s_kind, so read back with the instance roles and staged like an engine block.
+
 Black boxes are shipped for 1..`MAX_SHIPPED_SUB` pins; larger ones are generated next to the written .sch.
 
 xschem conventions (verified empirically by netlisting, see tests/round7/test_xschem_io.py)
@@ -248,6 +253,50 @@ def block_house(dev: DDevice, order=None) -> HouseSym:
     return _BLOCKS[f]
 
 
+_FILE_SAFE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.+-]*")
+
+
+def role_block_file(model: str) -> str:
+    """File name of a definition's role-sided block symbol: `<model>.sym` (the cell symbol name the hierarchical
+    writer uses), unless that name is not a plain file name or is taken by a house symbol, then
+    `n2s_cell_<model>.sym`."""
+    f = f"{model}.sym"
+    if not _FILE_SAFE.fullmatch(model or "") or f in HOUSE or f in LABEL_SYMS or f == COUPLING_SYM or \
+            f.startswith(("n2s_sub", "n2s_blk_")):
+        f = f"n2s_cell_{_safe(model)}.sym"
+    return f
+
+
+def role_block(model: str, ports, sym) -> HouseSym:
+    """Role-sided named-pin block symbol of one sub-circuit definition, for editor-scripting drafts.
+
+    `sym` is the engine's block symbol of an instance (`realize.choose_symbol`: `symbols.subckt_symbol(model, n,
+    roles, label)`, pins keyed by the instance roles = the ports in lower case, sides by `symbols.block_pin_side`:
+    supplies top, grounds bottom, outputs right, inputs / bias / clock / anything else left), so the geometry is
+    the engine's own. Pins are renamed to the definition's ports exactly as written and listed in port order
+    (`@pinlist` = the SPICE terminal order). Type subcircuit, format `@name @pinlist @symname`, as the hierarchical
+    writer's cell symbols (xschem_hier._subcircuit_symbol); written without `n2s_kind` (symbol_text(kind_tag=False)),
+    so read_xschem gives its pins the instance roles (`_port_roles`) and the gate stages an instance like an engine
+    block: a drawn cell gets its <model>.sym cell symbol, an opaque (behavioural) cell an n2s_blk_* block."""
+    roles = _port_roles(ports)
+    if set(roles) != set(sym.pins) or len(roles) != len(sym.pins):
+        raise ValueError(f"{model}: block pins {sorted(sym.pins)} are not the ports {list(ports)}")
+    pins = tuple((str(p), float(sym.pins[r][0]), float(sym.pins[r][1])) for p, r in zip(ports, roles))
+    prims = tuple((k, tuple(tuple(map(float, q)) for q in data) if k in ("line", "fill") else data)
+                  for k, data in sym.prims)
+    return HouseSym(role_block_file(model), "subckt", "subcircuit", pins, "", "@name @pinlist @symname",
+                    "name=X1", float(sym.w), float(sym.h), prims)
+
+
+def role_block_sides(h: HouseSym) -> dict:
+    """pin name -> side ('left', 'right', 'top', 'bottom') of a role block (by the pin's edge of the symbol)."""
+    out = {}
+    for r, x, y in h.pins:
+        out[r] = ("left" if abs(x) <= TOL else "right" if abs(x - h.w) <= TOL else "top" if abs(y) <= TOL
+                  else "bottom" if abs(y - h.h) <= TOL else "inside")
+    return out
+
+
 def _is_block_roles(roles) -> bool:
     return bool(roles) and not all(re.fullmatch(r"p\d+", r) for r in roles)
 
@@ -398,15 +447,22 @@ def house_symbol_text(file: str) -> str:
         out.append(f"B 5 -1.25 -1.25 1.25 1.25 {{name=p dir={bdir}}}")
         out += texts
         return "\n".join(out) + "\n"
-    h = house_symbol(file)
+    return symbol_text(house_symbol(file))
+
+
+def symbol_text(h: HouseSym, kind_tag: bool = True) -> str:
+    """xschem .sym text of a device / block HouseSym (the body of house_symbol_text). kind_tag=False leaves out the
+    `n2s_kind` property, so a cell symbol of type subcircuit is read like any hierarchical symbol (its pins take the
+    instance roles of the definition's ports, `_pin_roles`); see role_block."""
     if h.prims:
         prims = h.prims
     elif h.kind == "subckt":
         prims = subckt_symbol("X", len(h.pins)).prims
     else:
         prims = LIB[h.engine].prims
-    k = (f"K {{type={h.stype}\nformat=\"{h.fmt}\"\ntemplate=\"{h.template}\"\n"
-         f"n2s_kind={h.kind}{(' n2s_engine=' + h.engine) if h.engine and '*' not in h.engine else ''}}}")
+    tag = (f"\nn2s_kind={h.kind}{(' n2s_engine=' + h.engine) if h.engine and '*' not in h.engine else ''}"
+           if kind_tag else "")
+    k = f"K {{type={h.stype}\nformat=\"{h.fmt}\"\ntemplate=\"{h.template}\"{tag}}}"
     out = [XSCHEM_HEADER, "G {}", k, "V {}", "S {}", "E {}"]
     out += _prim_lines(prims)
     for i, (role, x, y) in enumerate(h.pins, 1):
@@ -1735,7 +1791,8 @@ def assert_roundtrip(path, extra_dirs=(), timeout: float = 60, require_identical
 __all__ = [
     "HOUSE", "HOUSE_DIR", "HouseSym", "LABEL_SYMS", "GeometryMismatch", "XschemError", "Placement",
     "build_house_library", "house_library_up_to_date", "house_symbol", "house_symbol_text", "engine_to_house",
-    "block_house", "COUPLING_SYM", "coupling_slots", "missing_couplings", "completed_couplings",
+    "block_house", "role_block", "role_block_file", "role_block_sides", "symbol_text", "COUPLING_SYM",
+    "coupling_slots", "missing_couplings", "completed_couplings",
     "solve_placement", "xs_xf", "xs_to_drawing_orient", "drawing_to_xs_orient", "to_sch_text", "write_xschem",
     "read_xschem", "read_sch", "parse_sch", "parse_sym", "parse_props", "load_sym", "library_dirs", "drawing_circuit",
     "connectivity", "junction_points", "netlist_xschem", "parse_xschem_netlist", "xschem_circuit", "run_xschem",

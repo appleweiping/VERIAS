@@ -210,3 +210,52 @@ context, and the studio's `brief` tool) lists the coupled windings as facts and 
 ("transformer: Lp1a, Lp1b, Lp2 share winding Ls (KTF3, KTF4, KTF5; k=1)"), so a model can place coupled windings
 next to each other. No model call was made for this change: the effect on Claude's existing dev drafts was measured
 by re-staging their saved files (ENGINE_ISSUES 12: same verdicts and DF-X, couplings now completed and checked).
+
+## 8. Prompt change: role-sided named block symbols, 2026-11-18 (branch r7-kblocks; ENGINE_ISSUES 13)
+
+Drafts could draw a sub-circuit instance only with the generic `n2s_sub<n>.sym` (pins p0..p<n-1> in port order,
+first half left, rest right), so op-amp inputs could land on the right and supplies on the sides. Each definition the
+drawn cell instances now has a role-sided named-pin block `<definition>.sym` (the engine's block geometry, pins named
+exactly as the ports; `io/xschem_hier.role_blocks`), shipped into the job directory by the Session. What the drafting
+model is told, identically in the LLM-direct baseline and the draft arms (`llm_direct7.symbol_table(circuit)` and
+`instance_attributes(circuit)`, the same calls in `llm_direct7.run` and `drivers.run_draft`; parity by construction):
+
+- the symbol table gains, after the marker line and before the coupling note, `llm_direct7.BLOCK_NOTE` verbatim:
+
+```
+  Sub-circuit blocks of this netlist: one symbol per .subckt definition the cell instances, <definition>.sym,
+    shipped with the job. Its pins are named exactly as the definition's ports and listed in port order (the
+    instance card's terminal order); their sides follow their roles: inputs, bias and control pins on the left,
+    outputs on the right, supplies on top, grounds at the bottom. Use it for the instances of that definition
+    (attributes below); n2s_sub<n>.sym is still accepted.
+```
+
+  then one line per definition (`llm_direct7.block_lines`): `  <file> (.subckt <model>): kind=subckt pins
+  <port>(x,y) ... ; left <ports>; right <ports>; top <ports>; bottom <ports>` (pins in port order as offsets from
+  the instance origin; only the sides that have pins), e.g. for ag-3030:
+
+```
+  opamp.sym (.subckt opamp): kind=subckt pins VDD(30,0) VSS(30,80) INP(0,30) INN(0,50) OUT(100,30); left INP INN; right OUT; top VDD; bottom VSS
+```
+
+- the instance attribute line of such an instance names the symbol, each pin (port spelling) with its net and side,
+  and the attribute block: `  <name> [<port>-><net> <side>, ...]: C {<file>} x y rot flip {name=<name>
+  disp=<name> model=<model>[ <param>=<value> ... format="@name @pinlist @symname <param>=@<param> ..."]}`, e.g.
+
+```
+  X1 [VDD->VDD top, VSS->VSS bottom, INP->VSS left, INN->n2 left, OUT->vco right]: C {opamp.sym} x y rot flip {name=X1 disp=X1 model=opamp}
+  X2 [VDD->VCC top, VIP->vin left, VIN->n1 left, VOUT->vout right]: C {icm_ideal_comparator_vdd.sym} x y rot flip {name=X2 disp=X2 model=icm_ideal_comparator_vdd vlow=0 vtransition=1m format="@name @pinlist @symname vlow=@vlow vtransition=@vtransition"}
+```
+
+  (it replaces the old line `C {n2s_sub<n>.sym} ... {name=X1 disp=X1 model=opamp format="@name  @model"}`, whose
+  format had lost the pin list; the gate never used a draft's format beyond its parameters).
+- unchanged: the generic line `n2s_sub<n>.sym (n = number of pins, up to 24): a sub-circuit block; pins p0..p<n-1>
+  ...` stays in every symbol table, and the gate accepts both symbols.
+
+Only decks whose drawn cell instances a sub-circuit defined in the deck get the change (dev 559, val 268, test 488;
+dev_confirm90 21, dev_probe30 5); every other prompt is byte-identical (checked by hashing the two sections for all
+6295 decks), so replay caches and earlier results stay valid for them. The studio prompts
+(`studio/prompts.py`: DRAFT_REQUEST and the engineer's prompts) carry no symbol text of their own; a comment there
+records the change. No model call was made: Claude's existing dev drafts of the 21 pairs (29 staged of 31, in order,
+stopping at the first deliverable) re-stage with the same verdicts, shas and DF-X, and hand-converted drafts with the new symbols stage deliverable on 19 of 21 pairs
+(ENGINE_ISSUES 13). Whether Claude's layouts improve with the named symbols needs the next live dev run.

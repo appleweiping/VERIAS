@@ -129,6 +129,11 @@ The ops are applied in every case; "done": true ends the review after them (an e
 # The symbol table (llm_direct7.symbol_table(circuit), the same call in both) lists the coupling annotation n2s_k.sym
 # with llm_direct7.COUPLING_NOTE only for decks with K cards (mutual inductance): the framework completes missing
 # couplings before staging (session.stage), so the model need not write them; other decks' prompts are unchanged.
+# For a cell that instances sub-circuits defined in the deck, the symbol table also lists each definition's
+# role-sided named-pin block <definition>.sym (llm_direct7.BLOCK_NOTE and block_lines: pins named as the ports,
+# inputs left, outputs right, supplies top, grounds bottom; io/xschem_hier.role_blocks, shipped into the job directory
+# by the Session), and the instance attributes name that symbol with each pin's net and side; n2s_sub<n>.sym stays
+# accepted. Same text in both arms (the same two calls); decks without such instances keep their prompts unchanged.
 from ..baselines.llm_direct7 import SYSTEM as DRAFT_SYSTEM  # the baseline's system prompt, verbatim
 
 DRAFT_REQUEST = """\
