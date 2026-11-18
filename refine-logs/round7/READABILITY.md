@@ -561,3 +561,257 @@ Not applied (`knowledge/*` changes once, in a later batch):
   nodes at one height) lie horizontal: `axis {R2: "H"}`, with `first` naming the net drawn on the left."
 - "A part you hang against the current flow (e.g. a feedback divider drawn from an output bus at the top, above the
   device that drives that output) keeps the rows you give it: give both devices rows, the part above."
+
+## Step s3: C2, the label policy after placement (accepted on the probe gate; the dev_confirm90 confirmation fails the type check)
+
+**What changed** (commit `5a216ac3`, code tree `740210c740ec3854`):
+- **Label policy** (`src/n2s/labelpolicy.py`, new). After `place`, before the exactness ladder, `engine7.realize_plan`
+  adds to the label set every net that meets all of:
+  - not a rail (`is_ground` / `is_supply`);
+  - on at least 2 devices;
+  - the official dev label rate of its class and fan-out is ≥ `rate` (default 0.2). The rate is read from
+    `knowledge/learned_conventions.json` `labels.by_class_fanout`, else `labels.by_class`, with at least 5 dev cases.
+    The class is `net_class`; the fan-out counts pins without MOS bulks, as the conventions were fitted. The file is
+    only read;
+  - its devices' slot span (Δcol + Δrow) is ≥ `span` (default 4);
+  - not in the plan's `wire_nets` or `port_side`, and not already a label net (the plan's, or an island bridge);
+  - not supply-like. Until C6 lands this is the spec's short list: VBAT*, V+ / V−, and a VIN* that powers a
+    transistor. "Powers" means no gate / base / control pin on the net and at least one transistor upper terminal
+    (PMOS source, NMOS drain, NPN collector, PNP emitter): a regulator's input.
+  - The nets go through realize's all-or-nothing label path with rollback. A net whose labels cannot all be placed
+    stays a wire and is reported in `label_rollbacks`.
+  - `info["label_policy"]` records the mode, thresholds, nets, exclusions (with the reason) and rollbacks.
+- **When.** Only when the plan has no `label_nets` key. A plan's own list, even an empty one, stays authoritative.
+  - Every plan read from a drawing carries `label_nets`: oracle, oracle_pin and Claude drafts read back.
+    `propose()` also emits `label_nets`. The policy therefore changes the rules arm, the prior arm, hierarchical
+    cells (`io/xschem_hier` draws them with `realize_plan(cell, {})`) and drafts that leave labels to the engine.
+- **Plan key `label_policy`: `{rate, span}` | `"none"`.**
+  - Absent: the default above. Given thresholds: applied in addition to the plan's `label_nets`. `"none"`: off.
+  - In `tools.MODEL_PLAN_KEYS` / `MODEL_PLAN_SCHEMA` (one definition, `labelpolicy.SCHEMA`; a string must be
+    "none", which `plan_problems` checks). The draw_plan description is 897 characters. `SKILL.md` regenerated.
+  - `sanitize_plan`: "none" in any case is kept; a rate outside [0, 1], a span that is not a whole number ≥ 0 and
+    unknown entries are dropped and reported; any other value is dropped whole.
+  - ops: a new plan op `label_policy {mode: on|none, rate, span}`, allowed on pinned plans (labels are not a
+    placement setting). Decision `label_policy`. The adherence readback reads the version's label-policy record
+    (`Version.metrics["label_policy"]`, set by `Session.from_plan`). It is honoured when the engine ran the policy
+    as asked and every net it chose is drawn with labels.
+  - **`label_net` / `wire_net` on a plan without `label_nets`.** `label_net` would give the plan a list and so turn
+    the policy off, dropping every policy label. It therefore writes the default thresholds into the plan, so the
+    policy's labels stay, and says so in its note. `wire_net` no longer creates an empty `label_nets`: the policy
+    stays on and the net stays a wire.
+  - `plan_from_drawing` does not emit the key: a drawing carries its label decisions as `label_nets`.
+- **`net_class` moved** unchanged, with `is_clock` and `CLOCK_RE`, from `studio/brief.py` to `src/n2s/netclass.py`;
+  `brief` re-exports the same objects. The engine must not import the studio modules: the tool tests replace
+  `studio.brief` with a fake. `labelpolicy` reads the conventions file with its own cached reader.
+- **Prompt-visible text changed** (not the house rules; `knowledge/*` untouched): the draw_plan schema and
+  description, and the ops catalogue (the new op). Model requests that carry them get new replay-cache keys.
+- **Not done:**
+  - the decision ledger (`ledger.plan_decisions`) does not list `label_policy` (nor `islands`, `axis`, `first`);
+  - `propose()` emits `label_nets` and so never uses the policy.
+- **Tests.** `tests/round7/test_readability.py` has 11 new tests:
+  - the modes of the key;
+  - a deterministic label set on a fixture with given slots. Rails, wire_nets and port_side are never labelled; the
+    supply-like reasons are recorded; the span and rate thresholds hold;
+  - the supply-like names and the VIN topology (a VIN on gates is a signal);
+  - the brief and the policy share `net_class` and the conventions;
+  - the engine labels only without a plan list; an explicit list and `"none"` turn it off; given thresholds add;
+  - plans with a label list (arrangement, pinned, relations) draw byte-identically with the policy off;
+  - dev pair i2n-1732: Vbat is never labelled, even when its devices are placed far apart;
+  - schema / plan_problems, sanitize, the op (with label_net / wire_net) and decisions / readback;
+  - Session through xschem.
+
+  The ops registry test lists the new op. The round7 suite has 494 passed, 1 xfailed.
+
+### Gate on dev_probe30 (`runs/gate/s3_probe` vs `runs/gate/s2_probe`, `--targets rules,prior --area-rule rise10`): PASS
+
+| arm | group | exact | DF-X_all | Δ [95% CI] | W/T/L | bends | crossings | area/dev |
+|---|---|---|---|---|---|---|---|---|
+| rules | overall | 30/30 | 0.510 → 0.533 | +0.023 [+0.010, +0.038] | 12/17/1 | 52.7 → 38.0 (−28%) | 11.2 → 5.2 (−54%) | 7.9 → 7.6 (−4%) |
+| | simple | 10/10 | 0.649 → 0.649 | +0.000 | 0/10/0 | 10.8 → 10.8 | 0.8 → 0.8 | 6.3 → 6.3 |
+| | medium | 10/10 | 0.550 → 0.575 | +0.025 [+0.000, +0.051] | 3/7/0 | 36.6 → 30.6 (−16%) | 5.6 → 4.1 (−27%) | 8.4 → 8.2 (−3%) |
+| | complex | 10/10 | 0.330 → 0.374 | +0.044 [+0.020, +0.065] | 9/0/1 | 110.6 → 72.6 (−34%) | 27.3 → 10.6 (−61%) | 9.0 → 8.4 (−7%) |
+| prior | overall | 30/30 | 0.578 → 0.596 | +0.018 [+0.006, +0.030] | 11/15/4 | 52.5 → 38.3 (−27%) | 11.2 → 5.4 (−52%) | 9.1 → 8.7 (−4%) |
+| | simple | 10/10 | 0.714 → 0.714 | +0.000 | 0/10/0 | 9.9 → 9.9 | 0.4 → 0.4 | 7.1 → 7.1 |
+| | medium | 10/10 | 0.594 → 0.605 | +0.011 [−0.008, +0.031] | 3/5/2 | 41.8 → 34.8 (−17%) | 7.0 → 4.6 (−34%) | 9.8 → 9.3 (−6%) |
+| | complex | 10/10 | 0.425 → 0.468 | +0.043 [+0.020, +0.065] | 8/0/2 | 105.7 → 70.1 (−34%) | 26.3 → 11.2 (−57%) | 10.2 → 9.7 (−5%) |
+| oracle | overall | 30/30 | 0.839 → 0.839 | +0.000 | 0/30/0 | 25.8 → 25.8 | 2.6 → 2.6 | 13.2 → 13.2 |
+| | complex | 10/10 | 0.843 → 0.843 | +0.000 | 0/10/0 | 44.3 → 44.3 | 4.0 → 4.0 | 16.8 → 16.8 |
+| oracle_pin | overall | 30/30 | 0.942 → 0.942 | +0.000 | 0/30/0 | 25.4 → 25.4 | 2.6 → 2.6 | 17.2 → 17.2 |
+| | complex | 10/10 | 0.954 → 0.954 | +0.000 | 0/10/0 | 45.5 → 45.5 | 4.2 → 4.2 | 23.6 → 23.6 |
+
+**oracle and oracle_pin** are byte-identical to s2: 0 of 30 drawings changed in each.
+
+**rules and prior, ladder and terms:**
+- 13 (rules) and 15 (prior) of 30 drawings changed. All 30 pairs exact in both arms; no rung change.
+- Label rollbacks: rules 1 → 5 nets (new: ag-1546 VQ2, ag-2484 VO1, ag-2533 VX, ar-2393 VREFCM); prior 0 → 5 (ag-1077
+  CLK_bar, ag-1324 VB1, ag-2455 VX3, ag-2456 VB1, ag-2580 VBN1). Rolled-back nets stay wires; every drawing is exact.
+- Ports joined by name: 0 → 0 in both arms.
+- The policy labelled 49 nets in 15 pairs (rules) and 56 in 15 pairs (prior). The official drawings join 45 and 49
+  of them by name (precision 0.92 and 0.88).
+- Kept as wires because supply-like: VIN of ag-2455, ag-2460, ag-2533 and i2n-1347, in both arms. i2n-1732's Vbat
+  never reaches that test on the probe (span 1); the unit test places its devices far apart.
+- Terms:
+  - label_f1: rules 0.436 → 0.612, prior 0.441 → 0.591;
+  - port_side: rules 0.602 → 0.610, prior 0.647 → 0.640;
+  - orient_inv and the placement terms unchanged (same placement).
+- Types (mean Δ DF-X_all), both arms: power +0.037 / +0.036 (n 12), reference_bias +0.014 / +0.010 (n 4),
+  comparator +0.067 (n 1, ag-1077); oscillator +0.125 in rules (n 1, ct-013); every other type +0.000.
+- Worst pairs: rules i2n-1347 −0.042; prior i2n-1732 −0.042, i2n-1347 −0.042, ag-1474 −0.010, ag-2580 −0.008. None
+  is below −0.05.
+  - **i2n-1347** (both arms): VOUT (out, fan-out 6, rate 0.50, span 10) is labelled. It is a declared port, and a
+    labelled port net gets its port glyph in the corner column (`ensure_ports`), so the VOUT port leaves the right
+    side: port_side 0.667 → 0.333. Bends 133 → 124 and crossings 51 → 42 in rules. The port placement of labelled
+    port nets is spec C4(d).
+  - **i2n-1732** (prior): Vbg (bias, fan-out 3, rate 0.209, span 5) is labelled; the official draws it as a wire
+    (label_f1 1.0 → 0.667). Vbat is not labelled.
+- Best pairs: rules ct-013 +0.125, ag-2455 +0.092, ag-2460 +0.084, ag-2456 +0.075; prior ag-2455 +0.084, ag-2533
+  +0.078, ag-1077 +0.067, ag-2460 +0.064.
+- Area per device falls in every tier (complex −7% / −5%).
+
+**Attribution and sensitivity** (probe, rules and prior; each variant is the accepted code with one change, patched
+in a scratch wrapper of the gate run; nothing else differs):
+
+| variant | rules Δ DF-X | rules bends / crossings | rules complex bends / crossings | prior Δ DF-X | prior bends / crossings |
+|---|---|---|---|---|---|
+| accepted (spec C2 with the supply-like list) | +0.023 [+0.010, +0.038] | 38.0 / 5.2 (−28% / −54%) | 72.6 / 10.6 | +0.018 [+0.006, +0.030] | 38.3 / 5.4 (−27% / −52%) |
+| VIN on regulators not excluded (the spec's V1) | +0.024 [+0.012, +0.038] | 35.9 / 4.5 (−32% / −60%) | 66.3 / 8.6 | +0.019 [+0.008, +0.031] | 36.6 / 4.9 (−30% / −57%) |
+| declared ports never labelled | +0.018 [+0.009, +0.029] | 39.2 / 5.6 (−26% / −50%) | 74.2 / 11.6 | +0.019 [+0.009, +0.030] | 39.3 / 5.6 (−25% / −50%) |
+| span ≥ 5 | +0.016 [+0.005, +0.027] | 39.2 / 5.7 (−26% / −50%) | 73.9 / 12.0 | +0.015 [+0.004, +0.026] | 39.9 / 5.6 (−24% / −50%) |
+
+- **The spec's V1 is reproduced exactly** without the VIN exclusion: rules complex 110.6 → 66.3 bends and
+  27.3 → 8.6 crossings, DF-X +0.024 against V1's +0.023. The remaining differences in label sets are bookkeeping:
+  V1 listed nets that were already island-bridge labels.
+- **The VIN exclusion** costs 2.1 bends and 0.7 crossings per pair on the probe, and −0.001 DF-X. It was kept, as
+  the task and the spec ask. On dev_confirm90 the official drawings label a regulator's VIN in only 3 of 11 pairs
+  (ag-2455, ag-2456, ag-2526; the other 8 draw it as one wire or rail), so labelling it is usually a false positive.
+  C6 is to draw it as a rail.
+- **Declared ports never labelled** would avoid the corner-column port of i2n-1347, but loses label_f1 in rules
+  (−0.005 DF-X), and the official drawings often label port nets (VB bias ports). Not adopted; C4(d) is the fix.
+- **span ≥ 5** is worse on the probe in both arms. Not adopted. It was tried after the confirmation failed (below),
+  as the one threshold change that removes some of its false positives (rules arm on dev_confirm90: 16 of the 24
+  policy nets with span 4 match the official drawing, 82 of 94 with span ≥ 5). The probe decides.
+
+**Visual review** (base | new | official, `engine_gate.py render`; PNGs deleted after viewing):
+- **ag-2455** (rules, checklist 4):
+  - VT, VG, VX1, VX3, VO1, VB1 and VFB are now labels at their pins, where s2 drew them as long wire trees: bends
+    151 → 59, crossings 62 → 3.
+  - VIN stays a long wire along the top of the sheet: excluded as supply-like, as specified, until C6 draws it as a
+    rail. The official draws VIN as a top rail with ports.
+- **i2n-1347** (rules, worst probe pair): VOUT is labelled at its six pins and its port glyph moved to the top-left
+  corner column next to VSS. The official has VOUT on the right. VIN is still a long wire (C6). The wire tangle of
+  the rules placement remains (C7 / C8).
+- The confirmation pairs below −0.05 are reviewed below.
+
+**xschem gate** (`Session` through `run7.py --root` at `5a216ac3`: save, reopen, xschem netlist twice, name-bound
+compare and isomorphism, stable sha; CP-SAT pinned as in the gate harness):
+- rules: the 36 changed confirm drawings plus every hierarchical confirm pair (21; their cells take the policy): 51 of
+  51 deliverable.
+- prior: the 42 changed confirm drawings: 42 of 42 deliverable.
+- The changed probe drawings are among them (dev_confirm90 contains the probe). Every staged drawing has the gate
+  harness's DF-X and rung, so the gate harness and the Session drew the same drawings.
+- **Hierarchical cells.** The 21 hierarchical confirm pairs have 18 drawable cells; the policy acts in 3 of them:
+  - ag-1525 `opamp`: VB2 and z labelled (z is a cell port: its pin goes to the corner column);
+  - ag-1446 `comp`: VBN and VBP chosen, both rolled back to wires (no room for every label);
+  - ag-2533 `bias`: VIN kept as a wire (supply-like).
+  - Every cell is exact at rung 0 and every hierarchical pair is deliverable.
+
+### Confirmation on dev_confirm90 (`runs/gate/s3_confirm` vs `runs/gate/s2_confirm`): FAIL on the type check (rules and prior)
+
+| arm | group | exact | DF-X_all | Δ [95% CI] | W/T/L | bends | crossings | area/dev |
+|---|---|---|---|---|---|---|---|---|
+| rules | overall | 90/90 | 0.482 → 0.497 | +0.015 [+0.009, +0.023] | 30/55/5 | 49.2 → 37.8 (−23%) | 8.9 → 4.4 (−50%) | 8.1 → 7.8 (−3%) |
+| | simple | 30/30 | 0.550 → 0.550 | +0.000 | 0/30/0 | 13.4 → 13.4 | 0.8 → 0.8 | 7.4 → 7.4 |
+| | medium | 30/30 | 0.509 → 0.524 | +0.016 [+0.003, +0.029] | 10/17/3 | 35.5 → 28.8 (−19%) | 4.1 → 2.7 (−33%) | 7.9 → 7.7 (−3%) |
+| | complex | 30/30 | 0.386 → 0.417 | +0.031 [+0.017, +0.044] | 20/8/2 | 98.6 → 71.1 (−28%) | 21.9 → 9.8 (−55%) | 8.9 → 8.3 (−6%) |
+| prior | overall | 90/90 | 0.539 → 0.553 | +0.014 [+0.007, +0.021] | 31/49/10 | 48.7 → 36.8 (−24%) | 9.2 → 4.7 (−49%) | 9.1 → 8.7 (−5%) |
+| | simple | 30/30 | 0.632 → 0.630 | −0.001 [−0.004, +0.000] | 0/29/1 | 13.4 → 13.0 | 1.0 → 1.0 | 8.0 → 8.0 |
+| | medium | 30/30 | 0.538 → 0.553 | +0.015 [+0.005, +0.026] | 13/14/3 | 36.9 → 29.3 (−21%) | 5.6 → 3.2 (−44%) | 9.4 → 8.8 (−6%) |
+| | complex | 30/30 | 0.447 → 0.475 | +0.028 [+0.011, +0.044] | 18/6/6 | 95.7 → 67.9 (−29%) | 21.0 → 9.8 (−53%) | 9.9 → 9.2 (−7%) |
+
+- **oracle, oracle_pin:** byte-identical to s2 (0 of 90 drawings changed in each).
+- **rules, prior:** 36 and 42 of 90 drawings changed. 90/90 exact; no rung change.
+  - Label rollbacks: rules 2 → 11 nets, prior 0 → 12.
+  - Ports joined by name: rules 7 → 6 (ag-1157 SW now routes), prior 8 → 8.
+  - Bends, crossings and area fall overall, in the complex tier and in medium.
+- **Terms:** label_f1 rules 0.550 → 0.675, prior 0.557 → 0.675; port_side rules 0.619 → 0.625, prior 0.684 → 0.687;
+  orient_inv unchanged.
+- **The check that fails: types.**
+  - rules: switched_capacitor −0.029 (n 3).
+  - prior: switched_capacitor −0.029 (n 3) and small_signal_model −0.029 (n 3).
+  - Every other type gains or is unchanged: power +0.034 / +0.035 (n 17), comparator +0.042 / +0.044 (n 8),
+    oscillator +0.030 / +0.022 (n 8), reference_bias +0.018 / +0.022 (n 9), rf +0.027 / +0.004, logic +0.013.
+  - rules small_signal_model is −0.016, within the limit.
+- **Pairs below −0.05:** rules i2n-1880 −0.086 and ag-1157 −0.052; prior i2n-1880 −0.086 and i2n-647 −0.071.
+  - Next worst: ar-1713 −0.048 (both arms), i2n-1347 −0.042, i2n-1732 −0.042 (prior), ar-10 −0.039 (prior).
+- **Best pairs:** rules ct-013 +0.125, ag-1080 +0.093, ag-2455 +0.092, ag-1133 +0.088; prior ag-1080 +0.111, ag-1133
+  +0.088, ag-2455 +0.084, ag-2533 +0.078.
+
+**Why the types fail.** Every loss is in label_f1, sometimes with port_side; the placement is the same, so no other
+term moves. Two causes:
+1. **Labels the official drawing does not use** (label_f1 only).
+   - i2n-1880 (switched_capacitor): the switch control nets pg1 / pg2 / pg3 (other, fan-out 7 / 10 / 4, rate 0.82 /
+     0.82 / 0.46, span 7 / 14 / 4).
+   - ar-1713 and ar-10 (small_signal_model, n 3): X and Bp (other, fan-out 8 / 6, rate 0.82, span 5 / 4).
+   - i2n-647 (prior): VD and VG (other, fan-out 3, rate 0.23, span 4).
+   - None of these official drawings joins a signal net by name (at most its ground markers), so the policy's labels
+     take label_f1 from 1.0 to 0.4-0.67 (ar-10: from undefined to 0).
+   - Over all 90 pairs (rules arm) the policy chose 118 nets; the official drawings join 98 of them by name
+     (precision 0.83). By the source of the official drawing: AnalogGenie 91 of 102, Image2Net 6 of 13,
+     AnalogRetriever 0 of 2. The authors' label habits differ by source, which the circuit does not show. No
+     threshold separates the false positives:
+     - they spread over classes (other 4-5 and 6+, bias 4-5, out 6+), spans (4 to 14) and circuit sizes;
+     - span ≥ 5 removes 8 of the 20 but also 16 of the 98 matching nets, and is worse on the probe (above).
+2. **A labelled port net loses its port side.** ag-1157 (Voutn, out, rate 0.50), i2n-1347 (VOUT) and i2n-647 (VD /
+   VG) are declared ports. A port net drawn with labels gets its port glyph in the top-left corner column
+   (`engine7.ensure_ports`): port_side −0.25 in ag-1157 and −0.333 in i2n-1347. This is spec C4(d), the next step:
+   put the port at the outermost label stub.
+
+**Visual review of the pairs below −0.05** (base | new | official; PNGs deleted after viewing):
+- **i2n-1880** (rules): s2 drew pg1 / pg2 / pg3 as wire trees running over and between the 21 switches, crossing
+  the signal wires (bends 112, crossings 25). With the policy every switch carries a pg label at its control pin:
+  bends 67, crossings 2, and the capacitor ladder reads left to right. The official draws the switches as boxes, with
+  their control nets as short wires. More readable, less like the official in one term.
+- **ag-1157** (rules): Voutn is labelled at its six pins, and Voutp is rolled back to a wire. The cross-coupled core
+  is easier to follow (bends 40 → 27, crossings 4 → 1). The Voutn port moved from the right edge to the top-left
+  corner column (cause 2).
+- **i2n-647** (prior): VG and VD are labelled at the resistor ends instead of two long wires across the amplifier
+  chain (bends 54 → 41, crossings 7 → 3). Their ports moved to the corner column; the official draws VG / VD as two
+  bus lines along the top (cause 2).
+- No drawing is broken: all are exact and deliverable through xschem.
+
+**Decision: accepted on the probe gate, default on**, with the confirmation's type failure open.
+- The probe gate passes in every arm.
+  - rules +0.023 [+0.010, +0.038], prior +0.018 [+0.006, +0.030].
+  - Bends −28% / −27%, crossings −54% / −52% (complex −61% / −57%), area −4%.
+  - No pair below −0.05; oracle and oracle_pin byte-identical.
+- The spec's V1 is reproduced exactly when the VIN exclusion is removed. The exclusion was kept as specified; it
+  costs about 2 bends and 0.7 crossings per pair on the probe.
+- **dev_confirm90:**
+  - The aggregate confirms the gain: rules +0.015 [+0.009, +0.023], prior +0.014 [+0.007, +0.021]; bends −23% /
+    −24%, crossings −50% / −49%.
+  - Bends, crossings and area fall overall and in the medium and complex tiers (the simple tier is unchanged, or
+    lower for prior bends); all 93 changed or hierarchical drawings are deliverable through xschem.
+  - It fails the type check: switched_capacitor −0.029 in both arms (n 3, one pair: i2n-1880 −0.086) and
+    small_signal_model −0.029 in prior (n 3).
+  - The cause is label_f1 against official drawings that join no signal net by name, plus the corner-column port of
+    labelled port nets (C4(d)).
+  - Tried within this step: excluding declared ports, and span ≥ 5. Both are worse on the probe, so neither was
+    adopted.
+- **Default on** means: the engine labels long nets after placement whenever a plan has no `label_nets` key. A plan
+  can turn it off with `label_policy: "none"`, or set its own thresholds.
+- The next baseline is `runs/gate/s3_probe` (and `runs/gate/s3_confirm`).
+
+### Proposed house-rule text (step 3)
+
+Not applied (`knowledge/*` changes once, in a later batch):
+- "Long nets that connect several devices far apart (a bias line feeding many current sources, a clock or control
+  line to many switches, an internal node shared by distant stages) are drawn with a name label at each pin, not as
+  one wire across the sheet. The engine does this by itself when your plan has no `label_nets`: it labels a net
+  when official drawings usually label nets of its kind ({{pct:labels.by_class_fanout.bias|4-5}} of bias nets with
+  4-5 pins, {{pct:labels.by_class_fanout.other|6+}} of named nets with 6 or more) and its devices end up at least 4
+  slots apart. Give `label_nets` to decide yourself (then only your list is labelled), add `label_policy {rate,
+  span}` to keep the engine's choice in addition to yours, or `label_policy: "none"` to turn it off."
+- "Short nets between neighbouring devices stay wires. A supply that is not named as a rail (a regulator's VIN, a
+  battery VBAT, V+ / V−) is not labelled like a signal: draw it as a rail along the top. A port net drawn with labels
+  still has its port glyph; until the engine places it at the net (step C4), prefer `wire_nets` for an output port
+  whose side matters."
