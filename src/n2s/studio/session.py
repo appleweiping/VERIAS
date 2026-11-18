@@ -86,6 +86,8 @@ class Session:
         v.rung = r.rung
         v.metrics["gen_time"] = round(r.gen_time, 2)
         v.metrics["route_failed"] = r.info.get("route_failed")
+        if r.info.get("pinned"):          # pinned placement (n2s.pinplace): what it split / filled / could not do
+            v.metrics["pin"] = {"splits": r.info.get("pin_splits", []), **(r.info.get("pin") or {})}
         self._log(v)
         return v
 

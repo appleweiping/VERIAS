@@ -146,10 +146,11 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     if not abl("noflip"):
         _optimize_flips(sch, c, st, fixed=getattr(pl, "fixed", None), extra_pairs=getattr(pl, "pairs", None))
 
-    # horizontal passives: put pin 'p' toward the side of its other connections
+    # horizontal passives: put pin 'p' toward the side of its other connections (unless a pinned plan fixed the side)
+    side_fixed = set(getattr(pl, "fixed", None) or ())
     for d in c.devices:
         inst = sch.insts[f"dev_{d.name}"]
-        if inst.sym.name.endswith("_h"):
+        if inst.sym.name.endswith("_h") and d.name not in side_fixed:
             roles = list(inst.pin_map)
             xs_other = [sch.insts[f"dev_{o.name}"].x for o in c.devices if o.name != d.name and d.pins[roles[0]] in o.pins.values()]
             if xs_other and sum(xs_other) / len(xs_other) > inst.x + inst.sym.w / 2:

@@ -6,6 +6,9 @@ drawing in the editor-neutral IR. The plan is the round-2 placer's dict:
   rows/cols   {device: index}                soft targets
   blocks, block_order                        functional groups and their left-to-right order
   label_nets  [net]                          nets drawn with labels instead of one wire tree
+  pin         true                           rows/cols are HARD slots and the drawn orientations are kept
+                                             (n2s.pinplace.pin_place replaces the CP-SAT placer; also reads axis,
+                                             first, flip_h, xy); everything after placement is unchanged
 Every source of decisions (rules, learned prior, LLM, oracle) produces this same dict, so arms differ only in
 where the plan comes from - never in how it is realised.
 
@@ -46,7 +49,12 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
     t0 = time.time()
     st = st or recognize(c)
     plan = dict(plan or {})
-    pl = place(c, st, plan=plan or None, time_limit=time_limit, seed=seed)
+    pinned = bool(plan.get("pin"))
+    if pinned:                             # the plan's arrangement as hard slots (n2s.pinplace); no placer
+        from .pinplace import pin_place
+        pl = pin_place(c, st, plan)
+    else:
+        pl = place(c, st, plan=plan or None, time_limit=time_limit, seed=seed)
     declared = [p_ for p_ in (c.ports or []) if p_]
     rails = {n for n in c.nets() if is_ground(n) or is_supply(n)}
     # the declared cell ports - and only they - are drawn as ports: the cell interface must survive into xschem's
@@ -89,9 +97,14 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
     dr = from_schematic(sch, c)
     ensure_ports(dr, declared)
     dr.meta.update({"rung": rung, "exact_engine": exact, "ports": declared})
-    return Realized(dr, sch, rung, exact, time.time() - t0, pl,
-                    {"route_failed": sch.meta.get("route_failed_nets", []),
-                     "label_rollbacks": sch.meta.get("label_rollbacks", []), "port_labelled": port_labelled})
+    info = {"route_failed": sch.meta.get("route_failed_nets", []),
+            "label_rollbacks": sch.meta.get("label_rollbacks", []), "port_labelled": port_labelled,
+            "pinned": pinned}
+    if pinned:                             # what pinning split, filled in or could not honour
+        rep = getattr(pl, "pin_report", {}) or {}
+        info["pin_splits"] = rep.get("splits", [])
+        info["pin"] = {k: v for k, v in rep.items() if k != "splits"}
+    return Realized(dr, sch, rung, exact, time.time() - t0, pl, info)
 
 
 def unbound_ports(c: Circuit, ext: Circuit, declared) -> list:
