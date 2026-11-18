@@ -48,7 +48,7 @@ KIND_TESTS = {
     "bias_branch": ("outside", "H4.2: bias leg outside the devices it biases"),
     "cm_sense": ("one_row", "CM sense pair level"),
     "source_coupled_group": ("one_row", "source-coupled devices level"),
-    "signal_path": ("ltr_step", "H1.2 / H5.1: the path reads left to right (per step)"),
+    "signal_path": ("ltr_step", "H1.2: the path reads left to right (per step)"),
     "feedback": ("outside", "H5.2: feedback element above or below the forward path"),
     "branch": ("same_col_step", "branch line: supply-to-ground chain (read as a column; per step)"),
     "levels": ("same_row", "stack levels: devices of one level (read as one row; per device pair)"),
