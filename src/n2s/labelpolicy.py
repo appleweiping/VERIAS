@@ -9,10 +9,12 @@ After placement, before the exactness ladder, `policy_labels` adds every net to 
   * not a rail (is_ground / is_supply by name or by the deck's rail context);
   * on at least 2 devices (MOS bulks not counted);
   * the official dev drawings label nets of its class and fan-out at a rate >= `rate`
-    (knowledge/learned_conventions.json labels.by_class_fanout["<class>|<bucket>"], else labels.by_class["<class>"],
-    with at least MIN_N dev cases; class = n2s.netclass.net_class (= studio.brief.net_class, through which the
-    conventions were fitted), fan-out = pins without MOS bulks, as the conventions were fitted); the knowledge file is
-    only read;
+    (labels.by_class_fanout["<class>|<bucket>"], else labels.by_class["<class>"], with at least MIN_N dev cases;
+    class = n2s.netclass.net_class (= studio.brief.net_class, through which the conventions were fitted), fan-out =
+    pins without MOS bulks, as the conventions were fitted). The rates are read from RATES (label_rates.json), the
+    engine's own frozen copy of those two tables of the studio's knowledge/learned_conventions.json (review fix: a
+    later knowledge batch changes the prompts, not the engine's default drawings; to move the engine to new rates,
+    write a new snapshot and run the engine gate); its sha is recorded in info["label_policy"]["rates"];
   * its devices' slot span (max col - min col) + (max row - min row) >= `span`;
   * not in the plan's wire_nets or port_side, not already a label net (plan or island bridge);
   * not supply-like (n2s.railpolicy's detector, readability step s7; it replaced step s3's short name list: VBAT*,
@@ -30,6 +32,7 @@ Plan key `label_policy` (n2s.studio.tools MODEL_PLAN_SCHEMA):
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -37,7 +40,8 @@ from pathlib import Path
 from .netclass import net_class
 from .netlist import Circuit, is_ground, is_supply
 
-CONVENTIONS = Path(__file__).resolve().parent / "studio" / "knowledge" / "learned_conventions.json"
+CONVENTIONS = Path(__file__).resolve().parent / "studio" / "knowledge" / "learned_conventions.json"   # the source
+RATES = Path(__file__).resolve().parent / "label_rates.json"     # the engine's frozen copy of its label tables
 
 DEFAULT_RATE = 0.2
 DEFAULT_SPAN = 4
@@ -62,12 +66,15 @@ SCHEMA = {"type": ["object", "string"],
 
 def params(plan: dict | None) -> tuple[dict | None, str]:
     """(thresholds or None, mode) of a plan: mode 'default' (key absent, no label_nets), 'plan_labels' (key absent,
-    the plan has label_nets: off), 'explicit' ({rate, span}), 'none' (off). A malformed value counts as absent
-    (draft.sanitize_plan drops it; tools.plan_problems rejects it)."""
+    the plan has label_nets: off), 'explicit' ({rate, span}), 'none' (off). A malformed value - also an object with an
+    unknown or invalid entry (valid) - counts as absent (draft.sanitize_plan drops it; tools.plan_problems rejects it);
+    an empty object is the policy with its default thresholds."""
     p = plan or {}
     v = p.get("label_policy")
     if isinstance(v, str) and v.strip().lower() == OFF:
         return None, "none"
+    if isinstance(v, dict) and not valid(v):      # an unknown or invalid entry: a malformed value (review fix)
+        v = None
     if isinstance(v, dict):
         out = dict(DEFAULT)
         r, s = v.get("rate"), v.get("span")
@@ -79,6 +86,15 @@ def params(plan: dict | None) -> tuple[dict | None, str]:
     if "label_nets" in p:
         return None, "plan_labels"
     return dict(DEFAULT), "default"
+
+
+def valid(v: dict) -> bool:
+    """A label_policy object whose every entry is valid: rate a number in [0, 1], span a whole number >= 0 (SCHEMA)."""
+    for k, x in v.items():
+        num = isinstance(x, (int, float)) and not isinstance(x, bool)
+        if not ((k == "rate" and num and 0 <= x <= 1) or (k == "span" and num and x >= 0 and float(x) == int(x))):
+            return False
+    return True
 
 
 def net_pins(c: Circuit) -> dict:
@@ -108,9 +124,10 @@ _CONV: dict = {}
 
 
 def conventions(path=None) -> dict:
-    """The learned conventions (knowledge/learned_conventions.json, read only; {} when absent), cached per file state
-    (as studio.brief.conventions; the engine does not import the studio modules)."""
-    p = Path(path or CONVENTIONS)
+    """The label rates the policy reads ({"labels": {by_class_fanout, by_class}}): RATES, the engine's frozen copy
+    (default), or another conventions file given as `path` (e.g. the studio's knowledge file); {} when absent; cached
+    per file state."""
+    p = Path(path or RATES)
     if not p.exists():
         return {}
     st = p.stat()
@@ -119,6 +136,16 @@ def conventions(path=None) -> dict:
         _CONV.clear()
         _CONV[key] = json.loads(p.read_text())
     return _CONV[key]
+
+
+def rates_sha(conv: dict | None = None) -> str | None:
+    """sha256[:16] of the label tables the policy reads (by_class_fanout and by_class; RATES by default): recorded in
+    info["label_policy"]["rates"], so a drawing names the rates that drew it."""
+    lab = ((conv if conv is not None else conventions()) or {}).get("labels") or {}
+    if not lab:
+        return None
+    tabs = {k: lab.get(k) for k in ("by_class_fanout", "by_class")}
+    return hashlib.sha256(json.dumps(tabs, sort_keys=True).encode()).hexdigest()[:16]
 
 
 def label_rate(net: str, fanout: int, conv: dict) -> tuple[float | None, int, str]:

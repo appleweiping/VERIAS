@@ -243,8 +243,8 @@ _reg("rail", "plan", {"net": _NET, "role": {"type": "string", "enum": ["supply",
                                             "description": "supply (markers, on top), ground (at the bottom) or none "
                                                            "(a signal net again)"}},
      ("net", "role"), "draw a net as a supply or ground rail besides the rails named as such (e.g. a regulator's VIN, "
-     "a battery Vbat), or none: as a signal net. On a plan with rails auto, the detector's list is written into the "
-     "plan first")
+     "a battery Vbat), or none: as a signal net. A rail leaves wire_nets, label_nets and port_side. On a plan with "
+     "rails auto, the detector's list is written into the plan first")
 _reg("rails", "plan", {"mode": {"type": "string", "enum": ["auto", "none"],
                                 "description": "auto: the engine's supply-like detector names the extra rails; none: "
                                                "no extra rail"}},
@@ -645,7 +645,8 @@ def adherence(plan: dict, drawing: Drawing, placement: dict | None = None, label
     (engine7 Realized.info["label_policy"]: mode, rate, span, nets): the label_policy decision is honoured when the
     engine ran the policy as asked and every net it chose is drawn with labels. `ports` is that version's port record
     (engine7 Realized.info["ports"]: mode, tail, pull, free, unmet): the port_policy decision is honoured when the
-    engine used the settings asked and no port tail of the drawing is longer than the cap (n2s.portcheck).
+    engine used the settings asked and no port tail of the drawing is longer than the cap (n2s.portcheck), and not
+    when it asks for a pull (> 0) on a drawing that pinned placement drew (placement record pinned: no placer pulls).
     `compaction` is that version's compaction record (engine7 Realized.info["compact"]: mode, applied, removed lines,
     stage, full): the compact decision is honoured when the engine ran the mode asked and, for "lines", the compacted
     drawing was kept (or there was nothing to remove), for "full", the constraint-compacted drawing was kept. `text` is that version's text record (engine7 Realized.info["text_clear"]:
@@ -821,7 +822,11 @@ def adherence(plan: dict, drawing: Drawing, placement: dict | None = None, label
             over = rep["tails_over_cap"] if want["tail"] is None else \
                 [r_["net"] for r_ in rep["ports"] if (r_["tail_pitch"] or 0.0) > want["tail"] + 1e-9]
             unmet = [f"{u.get('net')} ({u.get('side') or '-'}, {u.get('why')})" for u in ports.get("unmet") or []]
-            add(dec, ran and not (want["tail"] is not None and over),
+            # pinned placement (n2s.pinplace) has no placer to pull: a pull > 0 does nothing on a pinned drawing (the
+            # placement record says pinned; a plan relaxed to the soft placer is not pinned and is pulled)
+            no_pull = isinstance(placement, dict) and placement.get("pinned") is True and (want["pull"] or 0) > 0
+            add(dec, ran and not no_pull and not (want["tail"] is not None and over),
+                ("pinned: no placement pull; " if no_pull else "") +
                 (f"engine settings tail {ports.get('tail')}, pull {ports.get('pull')}, free {ports.get('free')}"
                  if ran else f"not run as asked (record: {ports.get('mode')}, tail {ports.get('tail')}, pull "
                              f"{ports.get('pull')}, free {ports.get('free')})") +
@@ -1323,6 +1328,22 @@ def apply_plan_ops(plan: dict, ops: list, circuit) -> tuple:
                 p["rails"] = {"supply": sup, "ground": gnd}
                 if role != "none":
                     decs.append({"type": "rail", "net": n, "role": role})
+                    # a rail is drawn with its markers: the plan's wire / label / port-side decisions for it go (the
+                    # engine would drop them silently; tools.plan_problems rejects a plan that keeps them)
+                    moved = []
+                    for key in ("wire_nets", "label_nets"):
+                        if n in (p.get(key) or []):
+                            p[key] = [x for x in p[key] if x != n]
+                            moved.append(key)
+                    if not p.get("wire_nets"):
+                        p.pop("wire_nets", None)
+                    if n in (p.get("port_side") or {}):
+                        p["port_side"].pop(n)
+                        moved.append("port_side")
+                    if moved:
+                        note = (note + "; " if note else "") + (
+                            f"{n} removed from {', '.join(moved)}: a rail is drawn with its markers (its port pin "
+                            f"joined by name)")
                 else:
                     note = (note + "; " if note else "") + f"{n} is drawn as a signal net"
             elif name == "rails":

@@ -378,7 +378,8 @@ def sanitize_plan(session, plan: dict) -> tuple[dict, dict]:
     malformed values (e.g. an `islands` that is not a boolean, a `label_policy` rate outside [0, 1], a `port_policy`
     tail that is not a positive number of pitches, a `compact` mode other than "full" / "lines" / "off", a `text_clear` that is
     not a boolean, a `rails` entry that is not a net of the circuit, is a rail by its name or is listed twice / in both
-    roles, an `axis_policy` setting of the wrong type, a `route_tree` not one of its modes), and non-plan
+    roles, a wire_nets / label_nets / port_side entry of a net the plan's `rails` draws as a rail, an `axis_policy`
+    setting of the wrong type, a `route_tree` not one of its modes), and non-plan
     keys (e.g. 'source') are dropped; a key that plan_problems still rejects as a whole is dropped last."""
     from .tools import PLAN_KEYS, engine_plan, plan_problems
 
@@ -483,6 +484,17 @@ def sanitize_plan(session, plan: dict) -> tuple[dict, dict]:
             p.pop("rails")
         else:
             p["rails"] = keep
+    if isinstance(p.get("rails"), dict):       # a rail of the plan is drawn as a rail: its other decisions go
+        rn = {n for role in ("supply", "ground") for n in p["rails"].get(role) or []}
+        for key in ("wire_nets", "label_nets"):
+            if isinstance(p.get(key), list) and rn & set(p[key]):
+                for n in [x for x in p[key] if x in rn]:
+                    drop(key, n, "a rail of the plan (rails): drawn with its markers")
+                p[key] = [x for x in p[key] if x not in rn]
+        if isinstance(p.get("port_side"), dict):
+            for n in [x for x in p["port_side"] if x in rn]:
+                drop("port_side", n, "a rail of the plan (rails): its port pin is joined by name")
+                p["port_side"].pop(n)
     if "compact" in p:                         # n2s.compact (readability steps s5, s6)
         from ..compact import MODES as _COMPACT_MODES
         v = p["compact"]
@@ -506,7 +518,8 @@ def sanitize_plan(session, plan: dict) -> tuple[dict, dict]:
 
 def _sanitize_label_policy(p: dict, drop) -> None:
     """plan["label_policy"] (n2s.labelpolicy) reduced in place: "none" (any case) is kept as "none"; a dict keeps a
-    rate in [0, 1] and a whole span >= 0 (other entries dropped one by one); anything else is dropped whole."""
+    rate in [0, 1] and a whole span >= 0 (other entries dropped one by one; when none is kept the key goes: an empty
+    object would turn the policy on, an empty object given as such is kept); anything else is dropped whole."""
     v = p["label_policy"]
     if isinstance(v, str) and v.strip().lower() == "none":
         p["label_policy"] = "none"
@@ -524,6 +537,9 @@ def _sanitize_label_policy(p: dict, drop) -> None:
         else:
             drop("label_policy", {k: x}, "rate must be a number in [0, 1], span a whole number >= 0; no other entries"
                  if k in ("rate", "span") else f"unknown entry {k!r} (rate, span)")
+    if v and not keep:                         # every entry dropped: a malformed value, not "on with defaults"
+        p.pop("label_policy")
+        return
     p["label_policy"] = keep
 
 

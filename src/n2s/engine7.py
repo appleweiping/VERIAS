@@ -146,7 +146,7 @@ def _realize_plan(c: Circuit, plan: dict, *, time_limit: float, seed: int, st=No
         {n for n in c.nets() if classify_port(n) in ("in", "out", "bias", "clk")}
     # readability step s3 (spec C2): long multi-pin nets of a plan without its own label list are labelled after
     # placement (n2s.labelpolicy); they go through realize's all-or-nothing label path like every label net
-    from .labelpolicy import params as policy_params, policy_labels
+    from .labelpolicy import params as policy_params, policy_labels, rates_sha
     pol, pol_mode = policy_params(plan)
     # readability step s4 (spec C4): the port tail cap of realize and the placement pull (n2s.portpolicy)
     from .portpolicy import params as port_params
@@ -162,7 +162,7 @@ def _realize_plan(c: Circuit, plan: dict, *, time_limit: float, seed: int, st=No
         """(label nets, policy report) for placement pl_: the plan's, the island bridges and the policy's."""
         base = set(plan.get("label_nets") or []) | set(getattr(pl_, "auto_labels", set()))
         rep = {"mode": pol_mode, "rate": (pol or {}).get("rate"), "span": (pol or {}).get("span"), "nets": [],
-               "excluded": {}}
+               "excluded": {}, "rates": rates_sha() if pol is not None else None}
         if pol is None:
             return base, rep
         add, r_ = policy_labels(c, pl_, plan, pol, labelled=base)

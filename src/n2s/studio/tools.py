@@ -436,18 +436,21 @@ def plan_problems(session, plan) -> list[str]:
     rl = plan.get("rails")
     if isinstance(rl, str) and rl != "auto":
         errs.append(f"plan.rails: {rl!r} is not \"auto\" (or give {{supply, ground}})")
-    errs += _rails_problems(rl, net)
+    errs += _rails_problems(rl, net, plan)
     errs += _pose_problems(session.circuit, plan)
     return errs
 
 
-def _rails_problems(rails, net) -> list[str]:
+def _rails_problems(rails, net, plan=None) -> list[str]:
     """plan.rails (n2s.railpolicy): unknown nets, a net in both roles or listed twice, a net named as a rail of the
-    other role (a ground by its name cannot be a supply). A net already a rail of the same role by its name is
-    accepted (no change; draft.sanitize_plan drops it)."""
+    other role (a ground by its name cannot be a supply), a rail that the plan also lists in wire_nets, label_nets or
+    port_side (the engine draws it as a rail and drops the other decision silently; draft.sanitize_plan drops that
+    entry and the `rail` op removes it). A net already a rail of the same role by its name is accepted (no change;
+    draft.sanitize_plan drops it)."""
     from ..netlist import is_ground_by_name, is_supply_by_name
     if not isinstance(rails, dict):
         return []
+    plan = plan or {}
     errs, seen = [], {}
     for role in ("supply", "ground"):
         for n in rails.get(role) or []:
@@ -460,6 +463,10 @@ def _rails_problems(rails, net) -> list[str]:
                 errs.append(f"plan.rails.{role}: '{n}' is " + ("listed twice" if seen[n] == role else
                                                                 f"also in plan.rails.{seen[n]}"))
             seen.setdefault(n, role)
+            for key in ("wire_nets", "label_nets", "port_side"):
+                if isinstance(n, str) and n in (plan.get(key) or ()):
+                    errs.append(f"plan.rails.{role}: '{n}' is also in plan.{key}; a rail is drawn with its markers "
+                                f"(its port pin joined by name): choose one")
     return errs
 
 

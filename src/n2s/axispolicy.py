@@ -72,7 +72,8 @@ ROW_TOL = 35                                      # px: "at its own row" (a quar
 def params(plan: dict | None) -> tuple[dict | None, str]:
     """(settings or None, mode) of a plan: 'default' (key absent, DEFAULT_ON: the default settings), 'off' (key
     absent, DEFAULT_ON False), 'explicit' (an object; missing settings default), 'none' (off), 'pinned' (a pinned
-    plan: off). A malformed value counts as absent (draft.sanitize_plan drops it; tools.plan_problems rejects it)."""
+    plan: off). A malformed value - also an object with an unknown or invalid entry - counts as absent
+    (draft.sanitize_plan drops it; tools.plan_problems rejects it); an empty object is the policy with its defaults."""
     p = plan or {}
     if p.get("pin"):
         return None, "pinned"
@@ -80,6 +81,8 @@ def params(plan: dict | None) -> tuple[dict | None, str]:
     if isinstance(v, str) and v.strip().lower() == OFF:
         return None, "none"
     if isinstance(v, dict):
+        if sanitize(v)[1]:                 # an unknown or invalid entry: a malformed value (as absent; review fix)
+            return (None, "off") if not DEFAULT_ON else (dict(DEFAULT), "default")
         out = dict(DEFAULT)
         m = v.get("min_devices")
         if isinstance(m, (int, float)) and not isinstance(m, bool) and math.isfinite(m):
@@ -96,7 +99,8 @@ def params(plan: dict | None) -> tuple[dict | None, str]:
 def sanitize(v):
     """(kept value or None, [problems]) for draft.sanitize_plan: "none" in any case is kept as "none"; a min_devices
     that is not a whole number >= 0, a levels / bridge that is not a boolean, and unknown entries are dropped and
-    reported; any other value is dropped whole."""
+    reported; an object none of whose entries is kept is dropped whole (an empty object would turn the policy on;
+    an empty object given as such is kept); any other value is dropped whole."""
     if isinstance(v, str):
         if v.strip().lower() == OFF:
             return OFF, []
@@ -118,6 +122,8 @@ def sanitize(v):
                 probs.append(f"axis_policy.{k} {x!r}: not a boolean")
         else:
             probs.append(f"axis_policy.{k}: unknown entry")
+    if v and not keep:                     # every entry dropped: the value is malformed, not "on with defaults"
+        return None, probs
     return keep, probs
 
 

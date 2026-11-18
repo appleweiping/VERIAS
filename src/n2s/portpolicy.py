@@ -90,7 +90,7 @@ def params(plan: dict | None) -> tuple[dict, str]:
 def sanitize(v):
     """(kept value or None, [problems]) for draft.sanitize_plan: "none" in any case is kept as "none"; a tail that is
     not a positive number, a pull or free that is not a whole number in range, and unknown entries are dropped and
-    reported; any other value is dropped whole."""
+    reported (an object none of whose entries is kept is dropped whole); any other value is dropped whole."""
     if isinstance(v, str):
         if v.strip().lower() == OFF:
             return OFF, []
@@ -116,6 +116,8 @@ def sanitize(v):
                 probs.append(f"port_policy.free {x!r}: not a whole number in [0, {MAX_FREE}]")
         else:
             probs.append(f"port_policy.{k}: unknown entry")
+    if v and not keep:                     # every entry dropped: a malformed value, dropped whole (review fix)
+        return None, probs
     return keep, probs
 
 
