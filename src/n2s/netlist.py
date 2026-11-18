@@ -58,6 +58,10 @@ class Circuit:
     devices: list
     ports: list = field(default_factory=list)
     subckts: dict = field(default_factory=dict)   # name -> Circuit (definitions, if present)
+    # a definition with behavioural cards (B sources), which the device model cannot represent: its instances stay
+    # opaque blocks when flattening - the same rule the hierarchical writer uses (xschem_hier.behavioural_cells), so
+    # the deck and xschem's netlist of the drawing are compared on equal terms
+    opaque: bool = False
 
     # --- queries -------------------------------------------------------------
     def nets(self):
@@ -198,6 +202,11 @@ def _join_continuations(text: str):
     return out
 
 
+def model_cards(text: str) -> str:
+    """The `.model` cards of a deck (continuations joined), one per line: the polarity table of its devices."""
+    return "\n".join(l for l in _join_continuations(text) if l.split() and l.split()[0].lower() == ".model")
+
+
 def parse_netlist(text: str, name: str = "circuit", flatten: bool = False) -> Circuit:
     """Parse SPICE or Spectre-style netlist text into a Circuit (top level)."""
     lines = _join_continuations(text)
@@ -239,6 +248,8 @@ def parse_netlist(text: str, name: str = "circuit", flatten: bool = False) -> Ci
         dev = _parse_device_line(l, models)
         if dev is not None:
             stack[-1].devices.append(dev)
+        elif t[0][:1] in ("B", "b"):
+            stack[-1].opaque = True
     for scope in [top, *top.subckts.values()]:
         _resolve_x_cards(scope, top.subckts, models)
     if not any(l.lower().startswith("simulator lang=spectre") for l in lines):
@@ -400,14 +411,24 @@ def _uniquify_names(c: Circuit):
             seen[d.name] = 0
 
 
+def expandable(subckts: dict, model: str, _stack=()) -> bool:
+    """A definition that can be inlined - and drawn as an editable cell: present, non-empty, no behavioural cards,
+    and every sub-circuit instance in it expandable too. Anything else stays an opaque block on both sides of a
+    comparison (the rule of xschem_hier.drawable_cells)."""
+    sub = subckts.get(model) or next((v for k, v in subckts.items() if k.lower() == (model or "").lower()), None)
+    if sub is None or sub.opaque or not sub.devices or model in _stack:
+        return False
+    return all(d.kind != "subckt" or expandable(subckts, d.model, _stack + (model,)) for d in sub.devices)
+
+
 def flatten_circuit(c: Circuit, sep: str = ".") -> Circuit:
-    """Inline subcircuit instances whose definitions are present (recursive)."""
+    """Inline subcircuit instances whose definitions are expandable (recursive); others stay opaque blocks."""
     out = Circuit(name=c.name, devices=[], ports=list(c.ports))
 
     def expand(dev: Device, prefix: str, netmap: dict, depth: int):
         model = dev.model if dev.model in c.subckts else next(
             (k for k in c.subckts if k.lower() == (dev.model or "").lower()), dev.model)
-        if dev.kind == "subckt" and model in c.subckts and depth < 16:
+        if dev.kind == "subckt" and model in c.subckts and expandable(c.subckts, model) and depth < 16:
             sub = c.subckts[model]
             keys = [k.lower() for k in dev.pins]
             if set(keys) == {p_.lower() for p_ in sub.ports} and len(keys) == len(sub.ports):

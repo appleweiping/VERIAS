@@ -65,6 +65,7 @@ from .netlist import (
     PIN_ROLES,
     SYMMETRIC_2T,
     Circuit,
+    expandable,
     flatten_circuit,
     is_ground_by_name,
     is_supply_by_name,
@@ -535,7 +536,8 @@ def _aligned(c: Circuit) -> tuple[Circuit, list]:
             out.append(d)
         return out
 
-    subs = {k: Circuit(v.name, fix(v.devices, k), list(v.ports), dict(v.subckts or {})) for k, v in c.subckts.items()}
+    subs = {k: Circuit(v.name, fix(v.devices, k), list(v.ports), dict(v.subckts or {}), opaque=v.opaque)
+            for k, v in c.subckts.items()}
     return Circuit(c.name, fix(c.devices, ""), list(c.ports), subs), issues
 
 
@@ -570,7 +572,9 @@ def _common_defs(src: Circuit, drawn: Circuit):
     """[(name, src def, drawn def or None)] and drawn-only names, when both sides keep definitions."""
     if not (src.subckts and drawn.subckts):
         return [], []
-    pairs = [(n, s, _lookup(drawn.subckts, n)) for n, s in src.subckts.items()]
+    # only definitions that are drawn as cells are compared as definitions; opaque ones (behavioural, empty) are
+    # blocks on both sides (netlist.expandable)
+    pairs = [(n, s, _lookup(drawn.subckts, n)) for n, s in src.subckts.items() if expandable(src.subckts, n)]
     low = {n.lower() for n in src.subckts}
     extra = [n for n in drawn.subckts if n.lower() not in low]
     return pairs, extra

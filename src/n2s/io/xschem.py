@@ -1499,7 +1499,7 @@ def netlist_xschem(path, lvs: bool = False, extra_dirs=(), timeout: float = 60) 
         shutil.rmtree(td, ignore_errors=True)
 
 
-def parse_xschem_netlist(text: str, name: str = "xschem", ports: dict | None = None):
+def parse_xschem_netlist(text: str, name: str = "xschem", ports: dict | None = None, models: str = ""):
     """netlist.Circuit of an xschem SPICE netlist.
 
     The top cell is the first `.subckt` header (`**.subckt top ...` in a plain netlist, `.subckt top ...` with
@@ -1509,7 +1509,9 @@ def parse_xschem_netlist(text: str, name: str = "xschem", ports: dict | None = N
     `.subckt` header at all is read as a flat top level.
     `ports` ({model: [port, ...]}, e.g. `{m: s.ports for m, s in circuit.subckts.items()}`) names the pins of block
     instances whose definition is not in the text (a primitive / house block) the way parse_netlist names them when
-    it is, so a name-bound comparison with the source circuit holds."""
+    it is, so a name-bound comparison with the source circuit holds.
+    `models`: the deck's `.model` cards (netlist.model_cards). xschem's netlist carries model names only, so a device
+    whose polarity comes from a `.model` card (`Q1 c b e qp` with `.model qp PNP`) is read with the deck's polarity."""
     from ..netlist import parse_netlist
     ports_top, body, defs = [], [], []
     top_seen = in_def = False
@@ -1551,7 +1553,7 @@ def parse_xschem_netlist(text: str, name: str = "xschem", ports: dict | None = N
         if low.startswith(("*", ".global", ".end")) or not s:
             continue
         body.append(ln)
-    c = parse_netlist("\n".join(body + defs) + "\n.end\n", name=name)
+    c = parse_netlist((models.strip() + "\n" if models else "") + "\n".join(body + defs) + "\n.end\n", name=name)
     c.ports = ports_top
     for d in c.devices:
         if d.kind == "subckt" and ports and d.model in ports and d.model not in c.subckts:
@@ -1561,9 +1563,10 @@ def parse_xschem_netlist(text: str, name: str = "xschem", ports: dict | None = N
     return c
 
 
-def xschem_circuit(path, extra_dirs=(), timeout: float = 60, ports: dict | None = None):
-    """Circuit of a .sch netlisted by xschem itself (`ports`: see parse_xschem_netlist)."""
-    return parse_xschem_netlist(netlist_xschem(path, extra_dirs=extra_dirs, timeout=timeout), Path(path).stem, ports)
+def xschem_circuit(path, extra_dirs=(), timeout: float = 60, ports: dict | None = None, models: str = ""):
+    """Circuit of a .sch netlisted by xschem itself (`ports`, `models`: see parse_xschem_netlist)."""
+    return parse_xschem_netlist(netlist_xschem(path, extra_dirs=extra_dirs, timeout=timeout), Path(path).stem, ports,
+                                models)
 
 
 def run_tcl(script: str, sch_dir, extra_dirs=(), timeout: float = 60) -> str:

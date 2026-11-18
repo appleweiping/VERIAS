@@ -69,6 +69,8 @@ class Session:
         self.deck_text = deck_text
         (self.out / "input.sp").write_text(deck_text)
         self.circuit = load_design(deck_text, name, flatten=False)
+        from ..netlist import model_cards
+        self.models = model_cards(deck_text)        # polarity of model-named devices in xschem's netlist
         self.st = recognize(self.circuit)
         self.versions: list[Version] = []
         self.render = render
@@ -138,7 +140,7 @@ class Session:
             for k in (1, 2):
                 saved = XS.resave(cur, d / f"pass{k}.sch", extra_dirs=xd)
                 back = XS.read_xschem(saved, extra_dirs=xd)        # what is actually in the file
-                drawn = XS.xschem_circuit(saved, extra_dirs=xd, ports=ports)   # xschem's own netlist of the file
+                drawn = XS.xschem_circuit(saved, extra_dirs=xd, ports=ports, models=self.models)  # xschem's netlist
                 nr = V.compare_named(self.circuit, drawn, labels=back)
                 ir = V.iso(self.circuit, drawn)
                 passes.append({"sha": sha256(saved), "named_ok": bool(nr.ok),

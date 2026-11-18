@@ -1957,7 +1957,7 @@ def _gate_blame(session, v) -> list:
     if not (v.checks.get("named_ok") and v.checks.get("iso")):
         try:
             ports = {m: s.ports for m, s in (session.circuit.subckts or {}).items()}
-            drawn = XS.xschem_circuit(v.sch, ports=ports)
+            drawn = XS.xschem_circuit(v.sch, ports=ports, models=getattr(session, "models", ""))
             nr = V.compare_named(session.circuit, drawn, labels=XS.read_xschem(v.sch))
             out += [blame_of(d) for d in nr.diffs]
         except Exception as e:  # noqa: BLE001

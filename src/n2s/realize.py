@@ -65,12 +65,15 @@ def choose_symbol(dev, info, rails, block_names=None):
     return sym, {r: r for r in dev.pins}
 
 
+PRIMITIVE_KINDS = ("nmos", "pmos", "npn", "pnp", "njfet", "pjfet", "res", "cap", "ind", "diode", "vsrc", "isrc",
+                   "vcvs", "vccs", "cccs", "ccvs", "switch")
+
+
 def block_name_widths(c: Circuit) -> dict:
     """model -> its longest instance name among the circuit's block instances (sizes the shared block symbol)."""
     out: dict = {}
     for d in c.devices:
-        if d.kind == "subckt" or d.kind not in ("nmos", "pmos", "npn", "pnp", "njfet", "pjfet", "res", "cap", "ind",
-                                                 "diode", "vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs", "switch"):
+        if d.kind not in PRIMITIVE_KINDS:
             if len(d.name) > len(out.get(d.model, "")):
                 out[d.model] = d.name
     return out
@@ -194,7 +197,11 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         nid += 1
         sym = LIB["gnd"] if is_ground(net) else LIB["vdd"]
         owner = t.owner[1] if t.owner and str(t.owner[1]).startswith("dev_") else ""
-        if owner and pl.flipV.get(owner[4:], False):      # plan-flipped device: a ground pin may face up
+        # a plan-flipped device, or a block whose fixed pin sides put a rail on the 'wrong' side (e.g. a block's
+        # top-side VDD pin tied to ground): the marker is drawn upside down on a straight stub
+        wrong_side = (sym.name == "gnd" and t.escape == "U") or (sym.name == "vdd" and t.escape == "D")
+        is_block = bool(owner) and getattr(by.get(owner[4:]), "kind", "") not in PRIMITIVE_KINDS
+        if owner and (pl.flipV.get(owner[4:], False) or (is_block and wrong_side)):
             placed = _place_rail_upside(sch, t, sym, net, nid, blocked, rails, avoid(net), named=rail_labels)
             if placed is not None:
                 rinst, rterm = placed

@@ -31,3 +31,14 @@
    were rolled back: a two-inverter chain X1 -> XLONGNAME12 failed even at the all-label rung, with the old engine too.
    Now every instance of a model is sized from the longest instance name of that model in the circuit
    (`realize.block_name_widths`), so the geometry is shared and the text fits. The ELK baseline uses the same rule.
+9. Fixed (2026-11-18): engine (rules) on 60 hierarchical dev pairs was deliverable on 42/60. Causes and fixes:
+   - 14 pairs: a behavioural cell (B sources) flattened to nothing on the source side, while xschem keeps it as an
+     opaque block -> "X1 is in the drawing but not in the source". The parser now marks definitions with B cards
+     opaque; `netlist.expandable` (non-empty, not opaque, sub-instances expandable) decides what is inlined, and
+     verify compares only expandable definitions, so both sides use the hierarchical writer's rule.
+   - 1 pair (ar-1876): an empty definition (`.subckt Device P N` with no body), now also an opaque block.
+   - 1 pair (ar-5011): `.model qp PNP` inside a cell; xschem's netlist carries the model name only, so the drawn
+     side parsed qp as NPN. The gate now parses xschem's netlist with the deck's `.model` cards
+     (`netlist.model_cards`, `Session.models`; ops' blame path too).
+   - ar-510: a block's top-side VDD pin tied to ground had no rail marker at any pitch (rung 5, all labels, even for
+     the oracle plan); a block pin whose rail faces the wrong side now gets the upside-down marker (rung 0).
