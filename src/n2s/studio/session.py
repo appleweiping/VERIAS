@@ -120,15 +120,25 @@ class Session:
             shutil.rmtree(d)
         d.mkdir(parents=True)
         v = Version(idx=idx, tag=tag, parent=parent, source=source, plan=plan, ops=list(ops or []), dir=str(d))
+        from ..io.xschem_hier import drawable_cells, write_design
+
         ports = {m: s.ports for m, s in (self.circuit.subckts or {}).items()}
+        cells = drawable_cells(self.circuit, self.deck_text)
+        xd = [d]                                                   # cell .sch/.sym live next to the top
         passes = []
         try:
-            first = XS.write_xschem(dr, d / "stage.sch", circuit=self.circuit)
+            if cells:   # hierarchy kept: one editable cell schematic + subcircuit symbol per drawable definition
+                info = write_design(dr, self.circuit, self.deck_text, d, top_name="stage", time_limit=self.time_limit)
+                first = Path(info["top"])
+                v.metrics["cells"] = {m: {k: x for k, x in c.items() if k != "sch"} for m, c in info["cells"].items()}
+                v.metrics["primitive_blocks"] = info["primitive"]
+            else:
+                first = XS.write_xschem(dr, d / "stage.sch", circuit=self.circuit)
             cur = first
             for k in (1, 2):
-                saved = XS.resave(cur, d / f"pass{k}.sch")
-                back = XS.read_xschem(saved)                       # what is actually in the file
-                drawn = XS.xschem_circuit(saved, ports=ports)      # xschem's own netlist of the file
+                saved = XS.resave(cur, d / f"pass{k}.sch", extra_dirs=xd)
+                back = XS.read_xschem(saved, extra_dirs=xd)        # what is actually in the file
+                drawn = XS.xschem_circuit(saved, extra_dirs=xd, ports=ports)   # xschem's own netlist of the file
                 nr = V.compare_named(self.circuit, drawn, labels=back)
                 ir = V.iso(self.circuit, drawn)
                 passes.append({"sha": sha256(saved), "named_ok": bool(nr.ok),
@@ -141,7 +151,7 @@ class Session:
             stable = passes[0]["sha"] == passes[1]["sha"] and \
                 {k: passes[0][k] for k in ("named_ok", "iso", "diffs")} == \
                 {k: passes[1][k] for k in ("named_ok", "iso", "diffs")}
-            back = XS.read_xschem(final_sch)
+            back = XS.read_xschem(final_sch, extra_dirs=xd)
             (d / "drawing.json").write_text(back.to_json())
             findings = DC.check(back)
             (d / "findings.json").write_text(json.dumps(findings, default=str))
@@ -153,7 +163,7 @@ class Session:
             if self.render:
                 try:
                     from ..io.render import render_sch
-                    png = render_sch(final_sch, d / "design.png")
+                    png = render_sch(final_sch, d / "design.png", extra_dirs=xd)
                     v.png = str(png)
                     if sha256(final_sch) != v.sha:   # the picture must come from the delivered file
                         raise RuntimeError("file changed while rendering")
@@ -184,6 +194,13 @@ class Session:
             shutil.rmtree(fin)
         fin.mkdir()
         shutil.copyfile(v.sch, fin / "design.sch")
+        for m in (v.metrics.get("cells") or {}):            # hierarchy: the cell schematics and their symbols
+            for ext in (".sch", ".sym"):
+                src = Path(v.dir) / f"{m}{ext}"
+                if src.exists():
+                    shutil.copyfile(src, fin / src.name)
+        for sym in Path(v.dir).glob("n2s_blk_*.sym"):        # generated primitive block symbols
+            shutil.copyfile(sym, fin / sym.name)
         if v.png:
             shutil.copyfile(v.png, fin / "design.png")
         shutil.copyfile(Path(v.dir) / "drawing.json", fin / "drawing.json")
