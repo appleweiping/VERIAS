@@ -63,6 +63,11 @@ Tier and circuit type come from the manifest.
 | 3 | bends, crossings | for the arms the step targets (`--targets`), the mean falls overall and in the complex tier. For the other arms it may rise by at most 3%. |
 | 3 | area per device | `--area-rule`, applied to every tier and overall: `rise10` (≤ +10%, until compaction C5 lands), `fall` (strictly lower, the C5 step), `noise` (≤ +3%, after C5) |
 | 4 | statistics reported | paired bootstrap 95% CI of the mean DF-X_all difference (2000 resamples, seed 0, as `analyze7.boot_ci`), wins / ties / losses, the five worst pairs, and the label_f1, port_side and orient_inv terms |
+| 5 | labels (review fix) | every arm: the mean distance of a pair's label count from the official drawing's, \|labels − official\|, rises by at most 3% overall and in the complex tier |
+| 6 | split (review fix) | `--split dev_probe30` on a dev_confirm90 run: the probe and the other 60 pairs are compared on their own; the other 60 are binding. Pairs whose DF-X rose while their crossings (+3) or bends (+5 and +20%) rose are listed as hidden rises |
+
+Review fixes also cap `--area-rule fall` at "no rise" for a group whose base area is below the official drawings',
+and add `engine_gate.py text` (xschem text measures). See "Review fixes" at the end.
 
 Pair sets (`data/r7_bench/DEV_SUBSETS.json`): iterate on `dev_probe30`, confirm on `dev_confirm90`.
 
@@ -2228,3 +2233,297 @@ Not applied (`knowledge/*` changes once, in a later batch):
     devices. `"none"` keeps the engine's old rule."
 - "`route_tree` is a router setting. Leave it out unless a drawing's wiring needs another try: `"cheapest"` joins
   each pin where it costs least."
+
+## Review fixes (adversarial review of the branch at `d7b24d1e`: 17 findings)
+
+Every finding was reproduced (or refuted) before anything was changed. Commits: `1eb4ba80` (F1), `05bbf8c1` (F2-F5),
+`293a7e5f` (gate tooling for F7 / F8 / F11 / F13-F15, plan key `label_pitch`), then this record. Run dirs (all at the
+committed `293a7e5f`, code tree unchanged by this record):
+- `runs/gate/rf_probe_293a` (dev_probe30, four arms) and `runs/gate/rf_confirm_293a` (dev_confirm90, four arms);
+- `runs/xs_rf` (xschem Session gate, all 90 dev_confirm90 pairs in the four arms);
+- exploration runs with one default flipped (dirty, not committed): `runs/gate/rfx_probe_{first_off,keep_off,first_plan,
+  keep_plan}`, `runs/gate/rfx_confirm_keep`, `runs/gate/rfx_confirm_textclear`, `runs/gate/rfx_confirm_detector`.
+
+**No default drawing changed.** `engine_gate.py same runs/gate/s8_probe runs/gate/rf_probe_293a`: 120 records, 0
+differ; `same runs/review_gate runs/gate/rf_confirm_293a` and `same runs/gate/s7_confirm runs/gate/rf_confirm_293a`:
+360 records, 0 differ (code_version ignored). The new behaviours are behind plan keys whose defaults keep the drawings.
+
+| # | sev. | finding | verdict | what was done |
+|---|---|---|---|---|
+| F1 | med | baselines share `ensure_ports`, moved by s4 | confirmed (172 / 180 baseline drawings differ from `7a431180`) | `ensure_ports(legacy=True)` = the round-2 completion, used by label_grid (vb_planner, ac_shelf) and run7's elk; 0 / 180 differ |
+| F2 | low | `rails` may contradict wire_nets / label_nets / port_side | confirmed | plan_problems rejects, sanitize_plan drops the other entry, the `rail` op removes it with a note |
+| F3 | low | port_policy pull on a pinned plan reads "honoured" | confirmed (sha identical with / without pull 20) | adherence: not honoured, "pinned: no placement pull" |
+| F4 | low | a malformed policy object switches the policy on | confirmed | params: an object with an unknown / invalid entry counts as absent; sanitize drops an object none of whose entries survives |
+| F5 | low | the label policy reads the knowledge file | confirmed | frozen copy `src/n2s/label_rates.json` (tables sha `38d12bf5c7dce0ff`, recorded in `info["label_policy"]["rates"]`) |
+| F6 | low | lt_Notch_and_band_suppress_filters never deliverable | confirmed (all four arms, xschem gate) | not fixed here (a writer / value issue, outside geometry, labels and placement); listed as non-deliverable in every arm |
+| F7 | high | steps accepted on the probe, gains do not carry to the other 60 | confirmed (numbers reproduced exactly) | `compare --split` (others binding); split tables below; the record no longer treats the confirmation as optional |
+| F8 | high | C1 rolls plan label nets back to wires; DF-X hides crossing rises | confirmed | hidden-rise report in compare; plan key `label_pitch` ("keep" removes every rollback, crossings fall) - default off: it fails the new labels check; C9 attempted, not shipped |
+| F9 | med | text_clear never re-gated; checklist item 5 fails | confirmed | re-gated on dev_confirm90 at HEAD (below) |
+| F10 | med | dev_confirm90 not independent; a cited claim without a run | confirmed | per-step list of decisions that used dev_confirm90 (below); the detector claim re-run (`rfx_confirm_detector`) |
+| F11 | med | bends / crossings reward wires turned into labels | confirmed | labels check (distance from the official count) in compare and the table |
+| F12 | med | checklist items 1, 2 hold only in the oracle arms | confirmed | per-arm checklist (below); items 1, 2 open for plan-free plans |
+| F13 | low | item 8 claimed from drawcheck; xschem text collisions remain | confirmed | `engine_gate.py text`: text-on-text, label text on a symbol, wires through text |
+| F14 | low | rail port glyphs in a corner column, not counted | confirmed (155 / 155 / 157 / 157) | `ports` lists them as an open checklist failure |
+| F15 | low | area ignores text; "fall" rewards density below the official | confirmed (direction and size reproduced) | text-aware area in `text`; "fall" capped at "no rise" below the official area |
+| F16 | low | targets reported selectively | confirmed | targets table (below) |
+| F17 | low | ~200 non-probe drawings never through the xschem gate | confirmed | `runs/xs_rf`: all 360 dev_confirm90 drawings (below) |
+
+### F1: the external baselines keep the round-2 port completion
+- Reproduced: vb_planner / ac_shelf on the 90 dev_confirm90 pairs, full drawing sha (`to_json`) at `7a431180` vs
+  `d7b24d1e`: 172 of 180 differ.
+- Fix: `engine7.ensure_ports(..., legacy=True)` reproduces the `7a431180` completion (each name-joined pin placed when its
+  net is met, 8 grid steps left of the bounds taken before the stubs, no obstacle search); `baselines/label_grid.py`
+  and `run7.py`'s elk arm pass it. After the fix: 0 of 180 differ. Our engine's completion is unchanged.
+- elk itself was not run (elkjs); its drawings go through the same legacy function (unit test).
+- Test: `test_review_fixes.py::test_legacy_port_completion_is_the_round2_one`, `::test_label_grid_baselines_draw_as_before_the_branch`
+  (five pinned shas from `7a431180`).
+- Merge note: baseline numbers from before the branch stay reproducible; nothing needs re-running for F1.
+
+### F2-F5
+- **F2** reproduced on `d7b24d1e`: `apply_plan_ops({'wire_nets': ['VIN']}, [rail VIN supply])` gave status applied,
+  reason '', both keys kept; plan_problems [] and sanitize_plan kept both. Now: `_rails_problems` reports
+  "plan.rails.supply: 'VIN' is also in plan.wire_nets ...", sanitize drops the wire_nets / label_nets / port_side entry
+  (the engine draws the rail), the `rail` op removes the net from those keys ("VIN removed from wire_nets: ..."); a
+  wire_net op earlier in the same call is reported superseded. plan_from_drawing produces no such conflict (checked on
+  the 180 oracle / oracle_pin plans of dev_confirm90).
+- **F3** reproduced: ag-2456 oracle_pin with `port_policy {pull 20, free 0}` gives the same drawing sha as without,
+  `info["pinned"]` True, adherence honoured. Now adherence reads the placement record: not honoured, detail starts
+  "pinned: no placement pull" (a plan relaxed to the soft placer is pulled and stays honoured).
+- **F4** reproduced as reported. `axispolicy.params` / `labelpolicy.params` treat an object with an unknown or invalid
+  entry as absent (as their docstrings say); an empty object is still "on with defaults". `axispolicy.sanitize`,
+  `portpolicy.sanitize` and `draft._sanitize_label_policy` drop an object none of whose entries survives (reported)
+  instead of keeping `{}`. Two existing tests encoded the old `{}` (updated).
+- **F5**: `labelpolicy.conventions()` reads `src/n2s/label_rates.json`, a frozen copy of `labels.by_class_fanout` and
+  `labels.by_class` from the knowledge file at sha `45bbbda5dc934e25` (identical tables: every drawing unchanged). The
+  knowledge batch can change the prompts without moving the engine; moving the engine to new rates means a new
+  snapshot (the test pins its sha) and an engine-gate run.
+
+### F6: lt_Notch_and_band_suppress_filters (pre-existing, not fixed here)
+- The deck's source card is `Vin n4 0 "" AC 1`. The parser keeps the value `"" AC 1`; the writer escapes it
+  (`stage.sch`: `value="\"\" AC 1"`), but xschem's save writes it back as `value=""" AC 1"` (`pass1.sch`,
+  `pass2.sch` in `runs/xs_rf/dev/rules/lt_Notch_and_band_suppress_filters/v0`), which reads as `AC 1`. The
+  name-bound compare then reports `Vin: parameter value="" AC 1 drawn as AC 1` while the isomorphism holds.
+- Fixing it means changing how a source value is parsed or written: outside this branch's remit (geometry, labels,
+  placement) and outside the gate it would have to pass. Left for a separate change (normalise an empty-string
+  token in the SPICE value at parse time, or escape it so xschem keeps it).
+- Until then: non-deliverable in every arm, at HEAD and at the base (`runs/xs_rf`: named_ok False, isomorphic, stable, in all four arms; the review found the same with the `7a431180` source).
+
+### F7: probe and the other 60 pairs
+`engine_gate.py compare --split dev_probe30` compares the subset and the other pairs on their own; the others' checks
+are part of the verdict. Cumulative s0 → HEAD (`runs/gate/s0_confirm` → `runs/gate/rf_confirm_293a`, every check
+as a targeted step, area rule fall; reproduces the review's numbers):
+
+| part | arm | DF-X_all Δ [95% CI] | W/T/L | bends | crossings | labels (official) | failing checks |
+|---|---|---|---|---|---|---|---|
+| probe 30 | rules | +0.024 [+0.012, +0.037] | 12/18/0 | 52.7 → 37.7 (−28%) | 11.23 → 5.10 (−55%) | 1.9 → 10.2 (6.3) | – |
+| | prior | +0.020 [+0.008, +0.032] | 13/14/3 | 52.5 → 38.2 (−27%) | 11.23 → 5.40 (−52%) | 2.1 → 11.2 (6.3) | labels |
+| | oracle | +0.106 [+0.059, +0.156] | 17/10/3 | 32.1 → 23.1 (−28%) | 3.27 → 2.23 (−32%) | 13.1 → 11.7 (6.3) | – |
+| | oracle_pin | −0.001 [−0.006, +0.003] | 2/24/4 | 25.4 → 22.5 (−11%) | 2.57 → 2.20 (−14%) | 12.1 → 10.8 (6.3) | – |
+| other 60 | rules | +0.012 [+0.005, +0.019] | 22/32/6 | 47.5 → 38.0 (−20%) | 7.75 → 4.22 (−46%) | 0.9 → 5.7 (3.4) | types |
+| | prior | +0.010 [+0.002, +0.018] | 21/32/7 | 46.8 → 36.4 (−22%) | 8.23 → 4.37 (−47%) | 1.1 → 6.6 (3.4) | types, labels |
+| | oracle | +0.123 [+0.092, +0.157] | 47/10/3 | 32.9 → 26.1 (−20%) | 2.82 → 3.00 (+7%) | 7.8 → 6.0 (3.4) | crossings |
+| | oracle_pin | −0.002 [−0.004, −0.000] | 1/53/6 | 22.3 → 20.8 (−7%) | 1.93 → 2.03 (+5%) | 7.6 → 6.2 (3.4) | crossings |
+
+Per step, each against its predecessor with the step's own targets and area rule, re-read with today's compare
+(labels check and capped "fall" included; comparisons in the scratch dir, inputs `runs/gate/s*_confirm`):
+
+| step | probe 30 | all 90 | other 60 (binding now) | oracle crossings, other 60 |
+|---|---|---|---|---|
+| s1 (C1) | pass | oracle crossings | oracle crossings | 2.82 → 3.10 |
+| s2 (C3) | pass | pass | pass | 3.10 → 2.90 |
+| s3 (C2) | prior labels | rules / prior types, labels | rules / prior types, labels | 2.90 → 2.90 |
+| s4 (C4) | pass | oracle crossings | rules, oracle, oracle_pin crossings | 2.90 → 3.02 |
+| s5 (C5 gl1) | pass | pass | pass | 3.02 → 3.02 |
+| s6 (C5 full) | pass | pass | pass | 3.02 → 3.02 |
+| s7 (C6) | rules / prior labels | prior labels | pass | 3.02 → 3.00 |
+
+- s1, s3 and s4 would not have been accepted with the other 60 binding; s3 and s7 also fail the labels check that did
+  not exist then.
+- The cumulative effect outside the probe fails in every arm; the plan-free arms' bend / crossing falls hold there but
+  come with labels above the official count, and the oracle arms' crossings rise there (F8).
+- From here on a step is decided on dev_confirm90 with `--split dev_probe30` (the 60 others binding); the probe stays
+  the iteration set. The earlier steps' decisions are not re-litigated in this record; their confirmation failures (s1,
+  s3, s4) stand as open items, now visible in one table.
+
+### F8: plan label nets rolled back to wires (C1) - `label_pitch`, and a C9 attempt
+- Reproduced: the hidden-rise report (DF-X up, crossings +3 or bends +5 and +20%) on s0 → HEAD, dev_confirm90, lists
+  oracle ag-1060, ag-1133, ag-1157, ag-2533, ag-3257, ag-3303, ag-3352, ar-5191, i2n-805 and oracle_pin ag-2560.
+  Rollbacks of plan label nets behind them: ag-3303 VB2 (crossings 1 → 8, bends 43 → 54), ag-1060 VR1 / VR2 (9 → 15),
+  ag-1157 VCTRL (3 → 8), ag-1444 VB3, ag-2533 VX. ag-3257 / ag-3352 / ag-1133 have no rollback: their rises come from
+  the one placement itself (C1), which the oracle plans' rows / cols ask for.
+- `label_pitch` (`n2s.labelpitch`, plan key, op, sanitize, readback): "keep" tries the wider pitch rungs when some of
+  the plan's own label nets roll back at the first exact one and keeps the first where fewer do (it stops where none
+  does); compaction removes most of the extra room. Default "first" (the ladder as before).
+- "keep" as the default, dev_confirm90 (`rfx_confirm_keep` vs HEAD; targets oracle arms, area noise, split):
+
+| arm | part | DF-X_all Δ [95% CI] | W/T/L | bends | crossings | area | labels (official) | fails |
+|---|---|---|---|---|---|---|---|---|
+| oracle | all 90 | +0.003 [+0.001, +0.005] | 16/74/0 | 25.1 → 24.0 (−5%) | 2.70 → 2.51 (−7%) | 7.0 → 7.0 | 7.9 → 8.9 (4.3) | labels |
+| | other 60 | +0.004 [+0.001, +0.007] | 10/50/0 | 26.1 → 25.2 (−4%) | 3.00 → 2.83 (−6%) | 6.9 → 6.9 | 6.0 → 6.9 (3.4) | labels |
+| oracle_pin | all 90 | +0.003 [+0.002, +0.006] | 17/73/0 | 21.4 → 20.3 (−5%) | 2.10 → 1.90 (−10%) | 7.8 → 7.9 | 7.8 → 8.9 (4.3) | labels |
+| | other 60 | +0.003 [+0.001, +0.006] | 9/51/0 | 20.8 → 20.2 (−3%) | 2.03 → 1.93 (−5%) | 7.9 → 7.9 | 6.2 → 6.9 (3.4) | labels |
+
+  - Rollbacks 19 → 0 (oracle) and 22 → 0 (oracle_pin); every drawing exact; no loss in any pair.
+  - Per pair: ag-1060 crossings 15 → 9, labels 10 → 19 (official 10); ag-3303 8 → 5, labels 6 → 11 (official 6);
+    ag-1157 8 → 6; ag-2533 bends 43 → 34.
+  - It fails the labels check (F11) in both arms: every rolled-back net comes back with one label per pin, above the
+    official count. On the probe it also fails oracle_pin complex area (+4%). **Not the default.**
+- C9 (labels per cluster) was attempted to remove the per-pin excess: pins of a label net grouped (single linkage),
+  each group wired and named once after routing. Probe, oracle arms, against the same code with the keys off:
+  - grouping by neighbouring slots: labels 11.7 → 8.7 (official 6.3) but bends +26% / +13%, oracle crossings +19%,
+    area +5%;
+  - pins on one grid line: bends +20% / +10%;
+  - only pins facing each other on one line (a straight wire): bends −3% / −6%, but area +5% / +6% (complex +8% /
+    +15%: compaction keeps less), label distance 5.7 → 5.6 / 4.7 → 5.2;
+  - with "keep" as well: bends −7% / −9%, crossings −6% / −17%, labels still above (5.7 → 5.9), area +5%.
+  None passes; the code was not kept (C9 stays open: it needs compaction to treat a cluster's wire like a label stub).
+  Provenance: the facing-pins variant is `runs/gate/rfx_probe_{first,keep}_plan` against `rfx_probe_first_off` (dirty
+  tree); the first two groupings were run into the same dirs and overwritten, so their numbers above have no kept run.
+- So the C1 crossing regression outside the probe stays in the defaults. A planner can ask for `label_pitch: "keep"`
+  per plan.
+
+### F9: text_clear, re-gated at HEAD on dev_confirm90
+Rule fixed before the run: dev_confirm90, `--targets none --area-rule noise --split dev_probe30` (all 90 and the other
+60 binding), labels check included; the text measures must fall. `runs/gate/rfx_confirm_textclear` (text_clear on for
+every plan, dirty) against `runs/gate/rf_confirm_293a`:
+
+| arm | DF-X_all Δ [95% CI] | W/T/L | bends | crossings | area | device texts hit | label texts hit | text on text |
+|---|---|---|---|---|---|---|---|---|
+| rules | −0.000 [−0.001, +0.001] | 1/87/2 | 37.9 → 37.9 | 4.5 → 4.3 (−5%) | 4.9 → 4.8 | 23 → 0 | 26 → 1 | 39 → 15 |
+| prior | +0.001 [−0.000, +0.002] | 3/86/1 | 37.0 → 36.9 | 4.7 → 4.8 (+1%) | 5.3 → 5.3 | 29 → 0 | 23 → 1 | 29 → 12 |
+| oracle | +0.000 [+0.000, +0.001] | 2/88/0 | 25.1 → 25.4 (+1%) | 2.7 → 2.7 | 7.0 → 7.0 (+1%) | 4 → 0 | 21 → 1 | 17 → 7 |
+| oracle_pin | +0.000 [+0.000, +0.001] | 1/89/0 | 21.4 → 21.5 | 2.1 → 2.1 | 7.8 → 8.0 (+2%) | 1 → 0 | 16 → 0 | 14 → 4 |
+
+- All 90 pairs: **every check passes in every arm**, all 360 drawings exact; no wire through a device text in any arm
+  (checklist item 5 met), text-on-text overlaps down by 57-71%.
+- The other 60 (binding): **FAIL** on two checks, each from one pair in a 20-pair complex group:
+  - oracle labels (complex 5.95 → 6.20, +4%): ag-1060's VR1 no longer rolls back (labels 10 → 15, official 10);
+  - oracle_pin complex area 10.59 → 10.97 (+3.6%): ag-1054 (+7.6 s² per device).
+  - The probe part fails oracle_pin crossings 2.20 → 2.27 (+3%, as the review found: 66 → 68 summed).
+- Decision by the rule: **text_clear stays off by default.** The failures are single pairs against a 3% band on 20-pair
+  groups, which is the noise the review describes; the rule was not loosened after seeing them. A gate with an
+  absolute tolerance (e.g. ±1 label or ±0.5 s² per pair in a group) would pass it; that choice is left to the lead
+  before the next gated step. Plans can ask for it (`text_clear: true`).
+
+### F10: which decisions used dev_confirm90
+- s1: none (confirmation only; its failure was explained and set aside).
+- s3: none (the type-check failure was explained and set aside).
+- s4: the placement pull's default (off) - the probe had chosen `{pull 1, free 2}`; dev_confirm90 showed +4%
+  crossings (commit `43dafa70`).
+- s6: the label-side bounds of full compaction (commit `1a6b072f`: prior port_side −0.011, ar-707 −0.056, ag-1525).
+- s7: the detector's default stayed off on the probe result; the committed comparison used `--targets none` after
+  `--targets rules,prior` had failed (prior crossings flat) - the targets were changed after a FAIL.
+- s7's open item cites "passes dev_confirm90 (rules +0.005, complex +0.012, area +1% / +2%)" with no run dir. Re-run at
+  HEAD: `runs/gate/rfx_confirm_detector` (railpolicy.DEFAULT_DETECT
+  True, rules and prior, dirty) against `runs/gate/rf_confirm_293a`, `--targets rules,prior --area-rule noise --split
+  dev_probe30`:
+  - the cited numbers reproduce: rules +0.005 [+0.001, +0.010], complex +0.012 [+0.001, +0.027], area +1% / +2%;
+    bends −4% / −5%, crossings −11% / −12%; prior +0.002 [−0.000, +0.005], bends −1%, crossings −3%;
+  - it now **fails** the labels check in both arms (rules overall 3.7 → 4.0, complex 8.1 → 9.2; prior 4.2 → 4.6,
+    9.3 → 10.4: rails beside a named rail are drawn with rail-name labels) and, on the other 60, prior crossings
+    (4.37 → 4.45, targeted, must fall) and rules labels; the probe part fails rules area (as at s7) and labels.
+  - The detector stays off by default.
+- From here on: `--targets` and `--area-rule` are fixed before a step's first run and stated with the step; every
+  number cited names its run dir.
+
+### F11: the labels check
+- Added to `compare` for every arm: mean |labels − official labels| per pair may rise by at most 3% overall and in
+  the complex tier; the tables show labels with the official count.
+- Reproduced at HEAD (dev_confirm90): labels per pair rules 1.2 → 7.2, prior 1.4 → 8.1 against 4.3 official since s0;
+  rules ar-1713 X labelled per pin (0 → 8 labels, official 1).
+- Applied to the accepted steps (`rf_probe_293a` vs `s6_probe`): rules and prior **fail** it through one pair,
+  ag-2533 (s7: VIN, no longer supply-like for the label policy, labelled per pin: rules 8 → 19 labels, prior 25 → 36,
+  official 11). On dev_confirm90 vs `s6_confirm` only prior fails it (complex 8.9 → 9.3); the other 60 pass. This is
+  an accepted step's drawing caught by a check that did not exist then; it is listed as open, not reverted.
+- The bends / crossings falls of s3 are not claimed as readability on their own any more: C9 (one label per cluster)
+  is still open, and the plan-free arms draw 1.7 - 2.4 times the official label count.
+
+### F12: the visual checklist per arm (HEAD, dev_confirm90 complex)
+
+| item | rules | prior | oracle | oracle_pin | official |
+|---|---|---|---|---|---|
+| 2: aspect > 2 (of 30 complex) | 22 | 23 | 12 | 11 | 12 |
+| ag-1324 / ag-2455 / ag-2456 aspect | 3.66 / 3.20 / 2.52 | 3.16 / 2.56 / 2.62 | 1.95 / 1.73 / 2.01 | 1.84 / 1.92 / 2.05 | 1.94 / 1.62 / 1.56 |
+| 1: i2n-1347 VIN on top of R13 / R17 / R9 | no (VIN at the bottom; 124 bends, 42 crossings vs 11 / 6) | no | yes | yes | yes |
+| 3: no corner column | no (rail glyphs, F14) | no | no | no | yes |
+| 5: no wire through device text (pairs hit) | no (23 texts in 10 pairs) | no (29 in 16) | no (4 in 4) | no (1 in 1) | – |
+| 8: no text on text (xschem boxes) | no (39) | no (29) | no (17) | no (14) | – |
+
+Items 1 and 2 are open for plan-free plans (rules, prior, hierarchical cells, propose()), pending the detector / C7
+decisions and a row-count control.
+
+### F13 / F15: xschem texts and area with texts (`engine_gate.py text runs/gate/s0_confirm runs/gate/rf_confirm_293a`)
+Drawings written with the Session's xschem writer, xschem's text extents (n2s.textmetrics); sums over 90 pairs, area
+per device with every text box vs without (both in s², s = median symbol size); `runs/gate/rf_confirm_293a/texts.md`:
+
+| arm | device texts hit | label texts hit | text on text | label text on a symbol | area with texts | area without |
+|---|---|---|---|---|---|---|
+| rules | 29 → 23 | 33 → 26 | 34 → 39 | 32 → 88 | 7.98 → 5.06 (−37%) | 6.86 → 4.14 (−40%) |
+| prior | 30 → 29 | 33 → 23 | 26 → 29 | 31 → 88 | 8.98 → 5.53 (−38%) | 7.76 → 4.52 (−42%) |
+| oracle | 21 → 4 | 21 → 21 | 14 → 17 | 77 → 106 | 13.48 → 7.17 (−47%) | 11.88 → 5.94 (−50%) |
+| oracle_pin | 13 → 1 | 15 → 16 | 21 → 14 | 111 → 102 | 17.38 → 7.96 (−54%) | 15.52 → 6.67 (−57%) |
+
+- Text on text: mostly a port name over a device or marker name (ag-1077 rules `Outn` over `Msw1`, ag-1211 rules
+  VCONT3 over M6, ag-2455 Cm2 over the VT label). drawcheck's "no overlapping labels" (s6, checklist item 8) does
+  not see these: item 8 is open in every arm.
+- Label text on a device symbol roughly triples with the s3 label policy in the plan-free arms (32 → 88, complex
+  20 → 69); compaction adds none (it keeps texts as obstacles).
+- The harness area overstates compaction's gain by about 3 points; the ranking of the steps does not change. The
+  plan-free arms are below the official area (harness 4.9 / 5.3 against 7.1 overall, dev_confirm90); `--area-rule fall` is now
+  capped at "no rise" for such a group. Not done: net labels placed with the xschem text box (realize still uses the
+  draw.io label box unless `text_clear`).
+
+### F14: rail port glyphs
+`engine_gate.py ports runs/gate/s0_confirm runs/gate/rf_confirm_293a`: floating rail glyphs 155 → 155 (rules,
+prior), 155 → 157 (oracle arms) in 90 pairs; the official drawings draw none. `ports` now prints them as an open
+checklist failure (item 3); the exit code still counts signal ports only. Placing a rail port at its marker or on the
+rail (spec C4(c)) is not done.
+
+### F16: the spec's complex-tier targets
+
+| arm | target (spec §3) | dev_probe30 (`rf_probe_293a`) | dev_confirm90 (`rf_confirm_293a`) | met |
+|---|---|---|---|---|
+| rules | ~60 bends, ~7 crossings | 71.6 bends, 10.4 crossings, area 6.1 | 71.3, 10.0, area 5.6 | no |
+| prior | ~60 bends, ~7 crossings | 69.9, 11.2, area 7.1 | 68.5, 9.9, area 6.3 | no |
+| oracle | ~45 bends, ~4 crossings, area ≤ 10 | 40.1, 3.8, area 9.5 | 44.0, 5.3, area 8.6 | probe yes; confirm: bends and area yes, crossings no |
+| oracle_pin | (as oracle) | 39.9, 3.8, area 10.2 | 37.8, 4.2, area 10.5 | bends yes, crossings near, area no |
+| official | – | 24.3, 1.9, area 7.3 | 18.9, 3.3, area 7.5 | – |
+
+### F17: the xschem gate on every dev_confirm90 drawing at HEAD
+`run7.py --root runs/xs_rf` (Session: xschem saves, reopens and netlists twice; name-bound compare and isomorphism;
+stable sha) on all 90 dev_confirm90 pairs in the four arms at `293a7e5f` (clean tree):
+
+| arm | staged | deliverable | named_ok | isomorphic | stable | DF-X of the saved file = engine gate's | rung = engine gate's |
+|---|---|---|---|---|---|---|---|
+| rules | 90 (60 non-probe, 21 hierarchical) | 89 | 89 | 90 | 90 | 90 | 90 |
+| prior | 90 | 89 | 89 | 90 | 90 | 90 | 90 |
+| oracle | 90 | 89 | 89 | 90 | 90 | 90 | 90 |
+| oracle_pin | 90 | 89 | 89 | 90 | 90 | 90 | 90 |
+
+- **356 of 360 deliverable.** The four failures are one pair, lt_Notch_and_band_suppress_filters, in every arm
+  (F6, a value the xschem save does not keep; not a drawing problem).
+- Every saved drawing reads back with the engine gate's DF-X and rung, so the Session drew exactly the drawings the
+  gate measured (`rf_confirm_293a`, identical to `review_gate` and `s7_confirm`).
+
+### Gate of the review-fix commits (`runs/gate/rf_probe_293a`, `runs/gate/rf_confirm_293a`; `--targets none --area-rule noise`)
+- Against `runs/gate/s8_probe` (the drawings of the last commit before the fixes): **PASS**, 0 of 120 drawings changed.
+- Against `runs/gate/s6_probe` (the last step accepted with a drawing change, as every step since s6 was gated):
+  every check of the gate as it stood passes (s7's committed comparison again); the labels check added by F11 fails
+  rules and prior (overall 4.5 → 4.7 / 4.8 → 5.2, complex 11.2 → 11.7 / 12.2 → 13.3), entirely through ag-2533 (s7).
+- dev_confirm90 against `runs/gate/s6_confirm` with `--split dev_probe30`: the other 60 pass in every arm; all 90:
+  only prior labels (complex 8.9 → 9.3, ag-2533).
+- Tests: `python3 -m pytest tests/round7 -q` at `293a7e5f`: 602 passed, 1 xfailed.
+
+### Open items after the review fixes
+- C1's crossing regression on the other 60 (oracle +7%, oracle_pin +5% since s0) stays in the defaults; `label_pitch:
+  "keep"` removes the rollback part of it per plan but labels per pin. C9 (labels per cluster, with compaction that
+  treats a cluster's wire like a label stub) is the fix both need.
+- The labels check fails rules / prior on ag-2533 (s7) against `s6_probe`, and prior (complex) on dev_confirm90.
+- Checklist items 1, 2, 3, 5 and 8 are open for the plan-free arms (F12-F14); item 3 also for the oracle arms.
+- lt_Notch_and_band_suppress_filters: not deliverable in any arm (F6).
+
+### Proposed house-rule text (review fixes)
+Not applied (`knowledge/*` changes once, in a later batch):
+- "`label_pitch: \"keep\"`: when the drawing must keep your label_nets as labels even where the tightest pitch has no
+  room for one label per pin. The drawing gets more labels; leave it out when a net may be drawn as a wire."
+- "A net in `rails` is drawn with supply / ground markers: do not also list it in wire_nets, label_nets or port_side."
