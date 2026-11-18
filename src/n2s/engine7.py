@@ -29,11 +29,11 @@ drawing in the editor-neutral IR. The plan is the round-2 placer's dict:
                                              s5) removes the grid rows and columns on which nothing lies, keeping
                                              one empty line per gap; "full" (step s6) then compacts the result
                                              further by 1-D constraint compaction (CP-SAT, minimum wire length;
-                                             slot lines glued, device centres apart, ports outside, texts as
-                                             obstacles, dots apart, no short jogs), with the device spacing raised
-                                             until the drawing reads as the same rows and columns. Every compacted
-                                             drawing is checked again; the previous stage is kept when a check
-                                             fails. Recorded in info["compact"]
+                                             slot lines glued, device centres apart, ports outside, label sides
+                                             kept, texts as obstacles, dots apart, no short jogs), with the device
+                                             spacing raised until the drawing reads as the same rows and columns.
+                                             Every compacted drawing is checked again; the previous stage is kept
+                                             when a check fails. Recorded in info["compact"]
   pin         true                           rows/cols are HARD slots and the drawn orientations are kept
                                              (n2s.pinplace.pin_place replaces the CP-SAT placer; also reads axis,
                                              first, flip_h, xy, not_carried). Refused (the soft placer draws the
@@ -312,11 +312,13 @@ def _compact_full(c: Circuit, routed, sch, ok, tail_cap, rep: dict, slots: tuple
     constraint model (side-by-side device centres and consecutive slot lines) starts at FULL["dev_centre"] and is
     raised through FULL["spacings"] until the drawing passes the same checks as stage 1 against the ROUTED drawing
     `routed`: the ladder's check `ok`, the same rows and columns read back (the read-back tolerances are in device
-    pitches, so a slot column whose parts sit a gate width apart needs a wider pitch to read as one column), and no
-    port tail above the cap that the routed drawing kept within it. The first spacing that passes is kept; else the
+    pitches, so a slot column whose parts sit a gate width apart needs a wider pitch to read as one column), every
+    port / marker / lone net label that read as a side of the stage-1 drawing reading as the same side
+    (compact.sides_kept), and no port tail above the cap that the routed drawing kept within it. The first spacing
+    that passes is kept; else the
     stage-1 drawing. Recorded in rep["full"] = {applied, spacing, tries, area_before, area_after, why}; rep["stage"]
     names the stage whose drawing was kept ("full", "lines" or None)."""
-    from .compact import FULL, compact_full
+    from .compact import FULL, compact_full, side_readings, sides_kept
     from .portcheck import port_report
     from .realize import device_pitch
 
@@ -327,7 +329,7 @@ def _compact_full(c: Circuit, routed, sch, ok, tail_cap, rep: dict, slots: tuple
         return set(r_["tails_over_cap"])
     rep["stage"] = "lines" if rep.get("applied") else None
     read0 = _readback(from_schematic(routed, c))
-    before = None
+    before = sides0 = None
     tried = []
     full = {"applied": False, "spacing": None, "tries": tried}
     rep["full"] = full
@@ -342,6 +344,10 @@ def _compact_full(c: Circuit, routed, sch, ok, tail_cap, rep: dict, slots: tuple
             continue
         if _readback(from_schematic(sch_f, c)) != read0:
             tried.append(f"{spacing}: reads as other rows / columns")
+            continue
+        sides0 = side_readings(sch) if sides0 is None else sides0
+        if not sides_kept(sides0, side_readings(sch_f)):
+            tried.append(f"{spacing}: labels read on other sides")
             continue
         before = over(routed) if before is None else before
         new = sorted(over(sch_f) - before)

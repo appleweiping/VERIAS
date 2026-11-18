@@ -223,6 +223,7 @@ FULL = {
     "run_z": 3 * G,          # a run between two bends turning opposite ways (a Z): longer than drawcheck's jog
     "run_u": 2 * G,          # a run between two bends turning the same way (a U)
     "pad": 2.0,              # boxes (symbols, texts, glyphs) interact across this much of the other axis
+    "keep_sides": True,      # ports, markers and lone net labels keep the side of the drawing they read as
     "w_span": 4,             # weight of the drawing's extent (grid steps) against wire length (grid steps)
     "time_limit": 5.0,       # CP-SAT deterministic time per solve
     # the device spacings engine7._compact_full tries in turn (dev_centre), until the drawing reads as the same rows
@@ -299,7 +300,9 @@ def _axis_pass(sch, circuit, axis: int, slots: dict | None, P: dict, seed: int =
         (two bends turning opposite ways, which would read as a jog when short), a U, otherwise;
       * junctions of one net facing each other (c apart less than P["dot_gap"]) keep >= min(drawn, P["dot_gap"]);
       * side-by-side devices and consecutive slot lines keep centres >= min(drawn, P["dev_centre"]) apart;
-      * a port whose glyph and text lie beyond every device on one side stays beyond every device.
+      * a port whose glyph and text lie beyond every device on one side stays beyond every device;
+      * every port, ground / supply marker and lone net label that reads as a side of the drawing (side_readings,
+        DF-X's port_side reading) keeps reading as that side (_side_bounds; P["keep_sides"]).
     Objective: minimum total wire length along the axis + P["w_span"] x the drawing's extent along it (grid steps),
     then, at that optimum, the least total movement (ties: nothing drifts)."""
     import numpy as np
@@ -539,6 +542,12 @@ def _axis_pass(sch, circuit, axis: int, slots: dict | None, P: dict, seed: int =
                 elif p0 >= dhi:
                     gap = p0 - at[3]
                     add(g(at[0]), gp, _ceil_k(min(gap, clear), gap))
+    # every marker, port and net label keeps the side of the drawing it reads as (side_readings: its point against
+    # the normalised extent of the device centres, as fidelity reads port / marker sides). The other axis is fixed in
+    # this pass, so the reading is a pair of linear bounds on the label's normalised coordinate along this axis.
+    lin = []
+    if P.get("keep_sides") and len(dev_atoms) >= 2:
+        lin = _side_bounds(sch, axis, fr, dev_atoms, g, add)
     # ---- solve
     amin = [math.inf] * ng
     amax_ = [-math.inf] * ng
@@ -551,6 +560,8 @@ def _axis_pass(sch, circuit, axis: int, slots: dict | None, P: dict, seed: int =
     d = [mdl.NewIntVar(-B, B, f"d{k}") for k in range(ng)]
     for (g1, g2), k in sorted(cons.items()):
         mdl.Add(d[g2] - d[g1] >= k)
+    for terms, rhs in lin:
+        mdl.Add(sum(cf * d[gg] for gg, cf in sorted(terms.items())) >= rhs)
     lo_k = [math.floor(v / G + 1e-9) for v in amin]
     hi_k = [math.ceil(v / G - 1e-9) for v in amax_]
     X0 = mdl.NewIntVar(min(lo_k) - B, max(lo_k) + B, "x0")
@@ -613,11 +624,99 @@ def _axis_pass(sch, circuit, axis: int, slots: dict | None, P: dict, seed: int =
         v = sh(("p", x, y))
         newd[k2] = (_int(x + v), y, net) if axis == 0 else (x, _int(y + v), net)
     sch.dots = newd
-    rep.update({"groups": ng, "atoms": n, "constraints": len(cons), "visible": n_vis, "glued": n_glue,
+    rep.update({"groups": ng, "atoms": n, "constraints": len(cons) + len(lin), "visible": n_vis, "glued": n_glue,
                 "status": [s1.StatusName(st1), st2_name], "extent": [hi_all - lo_all,
                                                                       max(h + G * sol[k] for k, h in enumerate(amax_))
                                                                       - min(l_ + G * sol[k] for k, l_ in enumerate(amin))]})
     return rep
+
+
+def _centres(sch) -> dict:
+    return {iid: (i.x + i.sym.w / 2.0, i.y + i.sym.h / 2.0) for iid, i in sch.insts.items() if i.role == "device"}
+
+
+def side_labels(sch) -> list:
+    """The label instances whose side DF-X's port_side term reads (fidelity._Prep sides / sides_any): every port and
+    ground / supply marker, and the net labels of nets that carry none of those."""
+    marked = {i.net for i in sch.insts.values() if i.role in ("port", "gnd", "vdd")}
+    return [iid for iid, i in sch.insts.items()
+            if i.role in ("port", "gnd", "vdd") or (i.role == "netlabel" and i.net not in marked)]
+
+
+def side_readings(sch) -> dict:
+    """{label instance id: side} - the side of the drawing (L R T B, or I inside) every label of side_labels reads
+    as: its connection point against the extent of the device centres normalised by it (n2s.fidelity._side /
+    _extent, the reading behind DF-X's port_side term). Stage 2 keeps every reading that is a side (sides_kept)."""
+    from .fidelity import _extent, _side, pitch
+    cen = _centres(sch)
+    if not cen:
+        return {}
+    ext = _extent(cen, pitch(cen, fallback=6.0 * G))
+    return {iid: _side(*sch.insts[iid].pin_xy(next(iter(sch.insts[iid].sym.pins))), ext) for iid in side_labels(sch)}
+
+
+def sides_kept(before: dict, after: dict) -> bool:
+    """Every label that read as a side (L R T B) in `before` reads as the same side in `after` (side_readings). A label
+    inside may come to read as a side: the port_side term only gains from a side added to a net."""
+    return all(after.get(iid) == sd for iid, sd in before.items() if sd != "I")
+
+
+def _side_bounds(sch, axis, fr, dev_atoms, g, add) -> list:
+    """Linear constraints [({group: coefficient}, rhs)] that keep the side readings (side_readings; not "I") along
+    this pass's axis (the other coordinate of every point is fixed in the pass). The devices with the least and the
+    largest centre along the axis stay so (difference constraints through `add`), so the extent is theirs; a label
+    reading the low / high side of this axis stays beyond the threshold by more than the other axis's candidate
+    distance, a label reading a side of the other axis stays within the band that keeps that reading. Each bound keeps
+    min(drawn slack, 1 px). Skipped when the extent is narrower than the pitch on either axis (fidelity then
+    normalises by the pitch, which compaction changes)."""
+    from .fidelity import SIDE_HI, SIDE_LO, _side, pitch
+    cen = _centres(sch)
+    p2 = pitch(cen, fallback=6.0 * G)
+    xs, ys = [v[0] for v in cen.values()], [v[1] for v in cen.values()]
+    X0, X1, Y0, Y1 = min(xs), max(xs), min(ys), max(ys)
+    if X1 - X0 < p2 or Y1 - Y0 < p2:
+        return []
+    ca = {iid: fr(v)[0] for iid, v in cen.items()}
+    imn = min(ca, key=lambda k: (ca[k], k))
+    imx = max(ca, key=lambda k: (ca[k], k))
+    gmn, gmx = g(("i", imn)), g(("i", imx))
+    for iid, v in ca.items():
+        add(gmn, g(("i", iid)), _ceil_k(0.0, v - ca[imn]))
+        add(g(("i", iid)), gmx, _ceil_k(0.0, ca[imx] - v))
+    A0, A1 = ca[imn], ca[imx]
+    wa = A1 - A0
+    C0, C1 = (Y0, Y1) if axis == 0 else (X0, X1)
+    ext = (X0, Y0, X1 - X0, Y1 - Y0)
+    lo_a, hi_a = ("L", "R") if axis == 0 else ("T", "B")
+    S = 1000
+    out = []
+    for iid in side_labels(sch):
+        inst = sch.insts[iid]
+        pt = inst.pin_xy(next(iter(inst.sym.pins)))
+        side = _side(pt[0], pt[1], ext)
+        pa, pc = fr(pt)
+        v = (pc - C0) / (C1 - C0)
+        ec = (SIDE_LO - v) if v <= SIDE_LO else (v - SIDE_HI) if v >= SIDE_HI else None
+        if side == "I" or (side not in (lo_a, hi_a) and ec is None):
+            continue                     # inside: not a side of its net (a reading that adds a side loses nothing)
+        if side == lo_a:
+            bounds = [(-1, SIDE_LO - max(ec or 0.0, 0.0))]
+        elif side == hi_a:
+            bounds = [(1, SIDE_HI + max(ec or 0.0, 0.0))]
+        else:
+            bounds = [(1, SIDE_LO - ec), (-1, SIDE_HI + ec)]
+        gl = g(("i", iid))
+        for sign, th in bounds:
+            slack = sign * ((pa - A0) - th * wa)            # px, >= 0 in the drawing as it is
+            if slack < 0:
+                continue                                    # a tie broken by the side letter: not modelled
+            terms: dict = {}
+            for gg, cf in ((gl, sign * S * G), (gmn, -sign * S * G * (1.0 - th)), (gmx, -sign * S * G * th)):
+                terms[gg] = terms.get(gg, 0) + cf
+            terms = {gg: int(round(cf)) for gg, cf in terms.items() if int(round(cf))}
+            if terms:
+                out.append((terms, math.ceil(S * (min(slack, 1.0) - slack) - 1e-9)))
+    return out
 
 
 def compact_full(sch, circuit=None, slots: tuple | None = None, params: dict | None = None, seed: int = 0):
@@ -626,7 +725,7 @@ def compact_full(sch, circuit=None, slots: tuple | None = None, params: dict | N
     column}, {device: slot row}) of the placement (the devices of one slot column move together along x, of one slot
     row along y). No coordinate of two things that face each other changes order, so every pin stays on its wire,
     every crossing stays a crossing and no text comes closer to a wire than it was (beyond P["clear"]); the engine
-    (engine7._compact) still checks the result and falls back to stage 1 when a check fails."""
+    (engine7._compact_full) still checks the result and falls back to stage 1 when a check fails."""
     P = dict(FULL)
     P.update(params or {})
     out = copy.deepcopy(sch)

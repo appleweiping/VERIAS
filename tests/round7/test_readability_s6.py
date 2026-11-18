@@ -4,10 +4,11 @@
     the drawing is compacted by 1-D constraint compaction along x, then y (twice), each axis solved by CP-SAT as
     minimum wire length (n2s.compact.compact_full): slot columns / rows glued, side-by-side device centres and
     consecutive slot lines >= 80 px apart (raised until the drawing reads as the same rows and columns), ports
-    beyond the device extent stay beyond it, texts are obstacles, junction dots of one net >= 20 px apart, no run
-    between two bends shorter than it was or than 2-3 grid steps;
-  * the compacted drawing is checked again (exact, the same rows / columns read back, no port tail above the cap)
-    and the stage-1 drawing is kept when a check fails.
+    beyond the device extent stay beyond it, ports / markers / lone net labels keep the side of the drawing they
+    read as, texts are obstacles, junction dots of one net >= 20 px apart, no run between two bends shorter than it
+    was or than 2-3 grid steps;
+  * the compacted drawing is checked again (exact, the same rows / columns read back, the same label sides, no port
+    tail above the cap) and the stage-1 drawing is kept when a check fails.
 
 No model calls; the engine only, plus tests that stage through xschem when it is installed. The inline circuits are
 those of the step-s5 tests (our own); dev pairs only."""
@@ -284,3 +285,29 @@ def test_dev_pairs_compact_fully_and_read_the_same():
         assert _area(full.drawing) < _area(lines.drawing)
         assert _readback(full.drawing) == _readback(off.drawing)
         assert port_report(full.drawing)["tails_over_cap"] == []
+
+
+# ============================================================================================== port sides
+def test_side_readings_of_ports_and_markers_survive_full_compaction():
+    """Every port, ground / supply marker and lone net label that reads as a side of the drawing (DF-X's port_side
+    reading) reads as the same side after stage 2; on the fixtures and a dev pair whose Vout port sits at a corner of
+    the drawing (ag-1525 oracle: without the side bounds its Vout port read T instead of R). Dev pairs only."""
+    cases = [(_circuit(deck), plan) for deck, plan in PLANS]
+    c, ref = _dev_pair("ag-1525")
+    cases.append((c, plan_from_drawing(ref, c)))
+    for c, plan in cases:
+        lines = realize_plan(c, {**plan, "compact": "lines"}, time_limit=5.0)
+        full = realize_plan(c, {**plan, "compact": "full"}, time_limit=5.0)
+        assert full.info["compact"]["stage"] == "full"
+        r0, r1 = CP.side_readings(lines.schematic), CP.side_readings(full.schematic)
+        assert CP.sides_kept(r0, r1), (r0, r1)
+        assert any(v != "I" for v in r0.values())
+    s0 = F.score(lines.drawing, ref, {n: n for n in lines.drawing.devices if n in ref.devices})
+    s1 = F.score(full.drawing, ref, {n: n for n in full.drawing.devices if n in ref.devices})
+    assert s1["port_side"] == s0["port_side"] and s1["DF_X"] == pytest.approx(s0["DF_X"])
+
+
+def test_sides_kept_ignores_labels_inside():
+    assert CP.sides_kept({"a": "L", "b": "I"}, {"a": "L", "b": "T"})
+    assert not CP.sides_kept({"a": "L", "b": "I"}, {"a": "T", "b": "I"})
+    assert not CP.sides_kept({"a": "B"}, {})
