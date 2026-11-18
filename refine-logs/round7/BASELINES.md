@@ -444,7 +444,23 @@ The matched-budget row (`--max-calls 5`) adds no model call when it runs after t
   probe and 8,700 calls / 66 model hours for dev_confirm90.
 - **Usage limits.** At 2 jobs the arm makes about 260 calls per hour. Round 6b hit the subscription's 5-hour limit
   while running EEschematic next to the other arms; such calls are infrastructure failures. The pair is re-run on
-  `--resume`, and the answered calls replay from the cache.
+  `--resume`, and the answered calls replay from the cache - with one caveat until the merge review's fix
+  (finding 3, below).
+- **Hash seed (merge review, finding 3).** Up to and including the code the live dev run is pinned at (21070f13),
+  `check_segment_device_overlap` wrote a Python set into the wire_correct prompt ("overlap device {'MXMc1',
+  'MXMc2'}"). Its order follows `PYTHONHASHSEED`, which is random per process, so a re-run replayed from the cache
+  only up to the first wire_correct prompt whose wire overlaps two or more devices. ag-1077 (115 live calls)
+  replays all 115 under seed 4 and misses at call 7 under seeds 0, 1, 2 and 5 (call 9 under seed 3).
+  - Fixed at 3b3a2af0 (merge review): the set is written sorted (`eeschematic._set_text`). An offline audit fed
+    the live replies by call index and compared the prompts: under seeds 0-4 all 115 prompts of ag-1077 are
+    identical, and under seeds 0-1 all 150 of ag-1211 (tests/round7/test_eeschematic7.py checks a scripted run
+    under three seeds).
+  - The sorted text differs from what the pinned run sent wherever the set had two or more devices in hash order:
+    5 of ag-1077's 115 prompts and 9 of ag-1211's 150, all wire_correct. So the pairs already run do not replay
+    in full at the fixed commit either; from the first such call on, a re-run there makes live calls.
+  - The pinned live run keeps the old behaviour: a `--resume` from its worktree replays an infra-failed pair only
+    as far as its seed allows, so run it with a fixed `PYTHONHASHSEED`. The pairs it has run are a sample under
+    random seeds. Records made from the fix on carry `python_hash_seed`.
   - This arm makes most of the calls, so it will cause most of the `infra_error` exclusions, and analyze7 drops such
     a pair from every arm's table.
   - analyze7's "Cost" table therefore counts, per arm, the pairs left out for infrastructure reasons and the re-runs
@@ -459,8 +475,18 @@ The matched-budget row (`--max-calls 5`) adds no model call when it runs after t
         > runs/r7/dev/eeschematic.log 2>&1 < /dev/null &
     # matched budget, after the full run (replays from the cache): runs/r7/dev/eeschematic+calls5.jsonl
     python3 scripts/r7/run_eesch.py --split dev --subset dev_probe30 --jobs 2 --max-calls 5 --resume
-    python3 scripts/r7/analyze7.py --split dev --arms llm_direct,eeschematic,eeschematic+calls5 \
+    # the table (merge review, finding 12): analyze7 --dfx 2 (the default) refuses version-1 records, and arms of
+    # different commits. The EEschematic run is pinned at 21070f13 (DF-X version 1); LLM-direct's dev90 records are
+    # of 70299bc6+dirty (version 1). Either (a) re-score every arm of the table into one root and tabulate it across
+    # commits, naming the mismatch (a decision for the lead):
+    python3 scripts/r7/rescore_dfx.py --split dev --src runs/r7 --out runs/r7_dfx2 \
+        --arms llm_direct,eeschematic,eeschematic+calls5 --jobs 2
+    python3 scripts/r7/analyze7.py --split dev --root runs/r7_dfx2 --allow-cross-version \
+        --arms llm_direct,eeschematic,eeschematic+calls5 --family externals=eeschematic,eeschematic+calls5 \
         --out results/r7/dev_eesch.md
+    # or (b) the protocol's "one commit per table": re-run LLM-direct and EEschematic at the draft arms' commit
+    # (EEschematic replays from the cache up to its first changed wire_correct prompt; see "Hash seed" above)
+    # and tabulate them with the draft arms without --allow-cross-version.
 
 The live runs have not been made yet. No model call was made for this work.
 

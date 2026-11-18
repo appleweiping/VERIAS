@@ -1925,3 +1925,180 @@ Reading:
    version 1. No scored record has such a pair.
 
 Tests: tests/round7 618 passed, 1 xfailed (4 new: test_fidelity 3, test_dfx_rescore 1).
+
+## 2026-11-18: merge review of r7-llm (17 findings; offline, no model calls)
+
+Independent reviewers checked the merged dev branch at 7ab78899. Each finding was reproduced first: offline, in
+scratch, with a read-only copy of the replay cache where a replay was needed. Code fixes: 3b3a2af0; documents
+(EXPERIMENT_PROTOCOL, BASELINES, LLM_DESIGN, this entry): the commit after it. The live EEschematic run (worktree
+n2s_run, pinned at 21070f13) and the readability workflow (n2s_read) were not touched.
+
+| # | finding | verdict | fix |
+|---|---|---|---|
+| 1 (high) | role-block geometry registry process-wide: a pair staged in another thread replaced it mid-stage | reproduced | per-thread ContextVar |
+| 2 | brief v2 named a K winding as a converter's power-train inductor | reproduced (i2n-1012, i2n-1197) | windings skipped; converter keys re-learned |
+| 3 | EEschematic wire_correct prompt lists a set in hash order | reproduced (ag-1077, ag-1211) | set sorted; seed recorded; docs |
+| 4 | matched controls take a stale / infra-failed source count; --resume keeps them | reproduced | usable source only, named; resume and analyze7 check it |
+| 5 | no guard on the learned prior | reproduced (code) | dev refuses another prior; analyze7 checks prior_sha |
+| 6 | no-draft ablation showed version-1 exemplars | reproduced (code; test) | version-2 section; versions recorded |
+| 7 | o2 of the loop arms counted B_unmirrored | reproduced (code) | excluded versions left out, named |
+| 8 | rescore_dfx checked a v2 record's v1 against its v2 DF_X | reproduced (test) | own v1 compared; o2.v1 recomputed |
+| 9 | run_direct: one label for every rules variant, sha of '', no cache / out-root flags | reproduced (code) | labels, None sha, --out-root / --cache-dir / --cache-mode |
+| 10 | run7 --resume skipped every recorded pair; no dirty refusal, no harness | reproduced (code; test) | resume rule of the other harnesses, --allow-dirty, harness run7 |
+| 11 | derived draft_only@ / draft_plan_only@ inherited the loop's C and mirror config | reproduced (test) | DERIVED_CONFIG overrides |
+| 12 | documented EEschematic table command refused after the merge | reproduced | BASELINES.md commands |
+| 13 | no sign test, no Holm in analyze7 | confirmed | sign p, Holm per family (--family) |
+| 14 | protocol's selection score listed 4 of 6 terms | confirmed | protocol |
+| 15 | hint precision quoted is measured on the evaluation pairs | confirmed | protocol exception, comment, out-of-sample figure |
+| 16 | a dev evaluation pair's exemplars could be other evaluation pairs | reproduced (5 of 90) | held-out pool excluded for held-out queries |
+| 17 | protocol's ablation list lacks the merged components; decision not recorded | confirmed | list extended; decision slot, pending |
+
+**(1) Role-block geometry per thread** (src/n2s/io/xschem.py, session.py, ops.py, xschem_hier.py).
+- Reproduced deterministically. Draft DECK2 had X3 at rot 2, and another thread called `use_role_blocks(None)`
+  inside write_design's cell drawing. The result was GeometryMismatch "ota: instances X1 (ota.sym, 80x80) and X3
+  (ota.sym, 80x80) ...". Alone, the same draft is deliverable.
+- The reviewer's concurrent race (ag-1103 draft, ar-4369 engine versions in a second thread) gave 0 of 6 before the
+  fix and 2 of 2 after (6 and 14 flat versions were staged meanwhile).
+- Fix: `_ROLE_GEOM` is a `contextvars.ContextVar` (per thread). `using_role_blocks(blocks)` sets and restores it.
+  `Session.stage` wraps the whole stage in it, and so does `ops.restage_error`'s probe.
+- write_design also writes the cell symbols from its own objects. `<model>.sym` no longer goes through the shared
+  `_BLOCKS` dict, where a same-named cell of another deck could replace it between creation and writing.
+- Tests (test_role_blocks): a stage with another session staging a flat deck inside write_design is deliverable,
+  and its cell symbol equals the shipped role block (fails before the fix with the error above); the registry is
+  per thread and restored.
+
+**(2) Converter hypothesis vs K windings** (brief2.converter_trains).
+- Brief v2 named L1 (i2n-1012, an oscillator) and LP1 (i2n-1197) as power-train inductors, "lying horizontal in
+  90%", beside the K facts' transformer. The official windings are vertical.
+- Fix: inductors named in the circuit's K cards (resolved case-insensitively) are skipped.
+- `learn_conventions.py --no-index` re-run. Only the four converter keys move: converter_hyp_type_ok 73 / 85 ->
+  72 / 83 (0.859 -> 0.868), converter_inductor_horizontal 81 / 90 -> 81 / 88 (0.900 -> 0.921), converter_train_ltr
+  and _step by 2 / 4. The brief now quotes 87% / 92%. House rules unchanged (8,537 characters, sha
+  caf21ea26fd8da5f).
+- Tests: test_merge_llm (both pairs: the transformer is stated, no converter hypothesis), test_conventions_r9 (a buck
+  whose inductor is a winding).
+
+**(3) EEschematic prompts and the hash seed** (eeschematic.py, run_eesch.py, BASELINES.md, protocol).
+- Audit: a client fed the live run's replies by call index (read-only cache copy, the live ledger order) and the
+  fingerprint of every prompt was recorded.
+  - At 7ab78899, ag-1077 under seed 0 differs from the live run at 5 of 115 calls, from call index 6 on, all
+    wire_correct, only in the set's order ("{'MXMc1', 'MXMc2'}" vs "{'MXMc2', 'MXMc1'}"). Under seed 4 all 115 are
+    equal.
+  - Fix: `_set_text` writes the same set literal, sorted.
+  - After the fix, all 115 prompts of ag-1077 are identical under seeds 0-4, and all 150 of ag-1211 under seeds 0-1.
+    Against the pinned live run, 5 / 115 and 9 / 150 prompts now differ, all wire_correct with 2+ devices.
+- Records carry `python_hash_seed`. BASELINES.md now states the caveat for the live run: resume it with a fixed
+  seed; its pairs are a sample under random seeds, and they do not replay in full at the fixed commit either.
+- Test (test_eeschematic7): the scripted notebook OTA run gives the same request fingerprints under three seeds, and
+  the overlap text is sorted (fails before the fix).
+
+**(4) Matched controls** (run_studio, analyze7).
+- `source_record` accepts the source arm's last record of the pair only at the run's code_version and without
+  infra_error, error or refusal; otherwise the control is refused with the reason. Before, the infra-failed loop
+  record's n_candidates 1 gave prior_bon1.
+- The control records `matched_source` {arm, code_version, record key, count}. The record key hashes the fields a
+  re-run changes (code_version, sha, time, counts, failures), not the fidelity fields, so a re-score keeps it.
+- `resume_done` re-runs a control whose source's last record is no longer the one it names. A control that failed
+  for want of a source is not done.
+- analyze7 `control_problems` refuses (unless --allow-mixed) a control whose source moved on, or one recorded
+  before matched_source.
+- Test (test_studio_draft): infra-failed and other-version sources refused, a usable one named, a re-run source
+  un-does the control, analyze7 names it.
+
+**(5) The learned prior** (run_studio, run7, analyze7).
+- On dev a prior other than `layout_prior_devholdout.pkl` is refused unless `--i-know-prior-leaks`, recorded as
+  `prior_leak` in every record. run7 does the same for its prior arm.
+- prior_file is relative to the repository root in both harnesses.
+- analyze7: several prior_sha in one arm, or a prior_leak record, is a mixing problem; arms side by side with
+  different prior_sha is a cross-arm problem (--allow-cross-version).
+- Tests (test_merge_review).
+
+**(6) No-draft ablation exemplars** (drivers.run_fixed llm_plan / llm_loop).
+- The exemplars call is `{k, min_sim: EX_MIN_SIM}` and the section is `exemplar_section`, as the method's.
+- The config records brief, brief_version, exemplars_version, ex_min_sim and exemplar_transfer; the record lists
+  the exemplars shown.
+- Test: llm_plan with 3 exemplars on ar-4369 shows "# Arrangement of a similar official drawing ..." from ag-71
+  (fails before the fix: no exemplars_version).
+
+**(7) o2** (run_studio.o2).
+- `exclude` leaves out final_selection.excluded and the loop's B_unmirrored, recorded as o2.excluded. On the
+  reviewer's ar-2393 case the regret was 0.0651 over v1 = B_unmirrored; the selected v2 is the best selectable.
+- rescore_dfx keeps o2.excluded.
+- Test: a version better than the rest is left out when excluded.
+
+**(8) rescore_dfx** (rescore_one).
+- The input version is read from df_named.dfx_version. A version-2 record's own DF_X_v1 is compared, and recorded
+  as rescore.input_version.
+- o2.v1 is recomputed under version 1 from the same drawings instead of copying the old o2, whatever its version.
+- Test: a v2 record reproduces v1 (fails before: v1_match False), and o2.v1 has the v1 scores.
+
+**(9) run_direct.**
+- Arm labels: llm_direct (the default rules), llm_direct-norules, llm_direct+rules<sha8>. Each has its own .jsonl,
+  ledger and job directories.
+- rules_sha is None without rules, which analyze7 reads as 'none'.
+- New flags: --out-root (default runs/r7), --cache-dir (default $N2S_CACHE_DIR, else runs/r7/llm_cache) and
+  --cache-mode. `main(argv, client_factory)` for tests.
+- Test: a --no-rules run into a scratch root writes llm_direct-norules only.
+
+**(10) run7.**
+- --resume skips a pair only when its last record has this code_version and no error or infra_error, as the other
+  three harnesses do.
+- A dirty tree is refused without --allow-dirty. Records carry harness "run7".
+- Tests: the resume rule, the dirty refusal, the prior refusal.
+
+**(11) Derived configs.** `DERIVED_CONFIG` draft_only / draft_plan_only set exemplar_copy False, c_policy None and
+c_gate None; draft_only also sets mirror None. These are the standalone runs' values. Test: derived and standalone
+configs agree on these keys with C drawn (fails before: exemplar_copy True vs False).
+
+**(12) BASELINES.md live commands.**
+- `analyze7 --arms llm_direct,eeschematic` was refused (version-1 records; then code versions).
+- The command block now gives both routes, each with its flags:
+  - (a) re-score every arm into one root and tabulate with --allow-cross-version (the lead's decision);
+  - (b) re-run at the draft arms' commit.
+
+**(13) Statistics** (analyze7).
+- The paired table adds the exact sign-test p and Holm-adjusted sign and Wilcoxon p.
+- Holm families come from `--family NAME=arm,...` (repeatable; unnamed arms form 'all'). The table names the
+  families.
+- Test: sign p 5 W / 25 T = 0.0625; Holm on a hand case.
+
+**(14) Selection score in the protocol.** Arm labels / Selection now lists the six terms: drawcheck, compactness,
+prior_ll, labels excess, arrangement x W_ARRANGEMENT 4, and label_only -4. It also says that o2 leaves out
+unselectable versions.
+
+**(15) Hint precision.**
+- The protocol names the exception: the quoted "95%" was measured on the dev_confirm90 drawings (out of sample for
+  the hold-out prior, but the evaluation pairs).
+- New figure, measured offline: on the 41 held-out dev pairs that are not evaluation pairs (exact references), the
+  default hints match in 99.4% (834 lines; 20 family siblings 99.1%, 21 near duplicates 100%). The quoted 95% is
+  the lower figure and is kept, so no prompt changes.
+- The prompts.py comment now gives the re-measured 3,824 lines at 95.5% (x 93.5%, y 95.8%).
+
+**(16) Exemplars of dev evaluation pairs** (topo_sim.exemplars).
+- Over all 90 dev_confirm90 queries, 5 had another evaluation pair as their top exemplar: ag-1047 / ag-1077
+  (0.715), ag-2455 / ag-2456 (0.916), ag-3257 -> ag-3352 (0.641).
+- Fix (option a): a held-out dev query (in `holdout_set()`, cached `holdout_ids`) sees no held-out pair, as the
+  prior and the conventions already do. Val / test queries, non-held-out dev pairs and a user's netlist keep the
+  pool.
+- At min_sim 0.6, 6 of the 90 change their top-3. The top exemplar is now ag-2451 for ag-2455 / ag-2456 and
+  ag-3254 for ag-3257; ag-1047 / ag-1077 have none. C follows (it uses the same look-up).
+- Test (test_holdout). The r1 / r5 offline exemplar numbers were made with the old pool; they are not re-run here.
+
+**(17) Components of the method** (protocol).
+- The ablation list now has -nobrief and, for each merged component the lead keeps, -nocopy, -nomirror and
+  -nocheck; R4 and W_ARRANGEMENT have no knob and are ablated offline.
+- A "Components of the method" slot records that the lead's decision on C, B', R4, the arrangement checks and
+  W_ARRANGEMENT is **not yet recorded**; it must be before the live dev_confirm90 run. The C-policy paragraph
+  applies only if C stays.
+
+**Prompts changed by this work** (a live re-run misses the cache for these):
+- brief v2 on decks where a K winding was a converter inductor, plus the converter rates quoted on every converter
+  pair (86% / 90% -> 87% / 92%);
+- llm_plan / llm_loop with exemplars;
+- dev evaluation pairs whose exemplar pool changed (6 of 90);
+- EEschematic wire_correct prompts listing two or more devices.
+House rules and mechanics_sha are unchanged.
+
+Tests: tests/round7 636 passed, 1 xfailed (18 new: test_merge_review.py 7, test_role_blocks 2, test_merge_llm 2,
+test_studio_draft 3, test_conventions_r9 1, test_eeschematic7 1, test_dfx_rescore 1, test_holdout 1);
+tests/test_eeschematic_offline.py 11 passed.

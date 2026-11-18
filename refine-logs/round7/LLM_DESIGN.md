@@ -1287,3 +1287,20 @@ What the model is shown after the merge (DEV_LOG "merge of r7-llm" has the check
 - **analyze7**: the house-rule check of section 11 leaves out the EEschematic arm, whose prompts carry no house
   rules. The code-version check still applies to it: a table of the EEschematic dev run (code 21070f13) beside arms
   run at a later commit needs --allow-cross-version, and the table says so.
+
+### Merge review (design changes; DEV_LOG "Merge review of r7-llm" has the findings and numbers)
+- **What the model is shown.**
+  - Brief v2's switching-converter hypothesis (R8) never names a K-card winding as the power-train inductor
+    (`brief2.converter_trains`). Before, on i2n-1012 (an oscillator) and i2n-1197 the brief said both "transformer
+    L0, L1" and "power train ... -> L1 ..., inductor lying horizontal in 90%", while the official windings are
+    vertical. The converter rates were re-learned without windings: recognition 87% (72 / 83), inductor horizontal
+    92% (81 / 88). No other key moved, and the house rules are unchanged (rules sha caf21ea26fd8da5f).
+  - The no-draft ablation (llm_plan / llm_loop with exemplars) shows the method's exemplar section, version 2
+    (similarity >= EX_MIN_SIM, the top one transferred), not version 1. It records brief_version, exemplars_version
+    and ex_min_sim, as the draft arms do.
+  - A dev evaluation pair (any held-out dev pair) is never shown another held-out pair as an exemplar, nor drawn by
+    C from one (`topo_sim.exemplars`, `exclude_holdout`). The pairs whose top exemplar changes: ag-2455, ag-2456
+    (now ag-2451), ag-1047, ag-1077 (now none at similarity >= 0.6) and ag-3257 (now ag-3254).
+- **Mechanics.** The role-block geometry the gate recovers rotated instances with is per thread
+  (`xschem.using_role_blocks`, a ContextVar), not one process-wide dict. `Session.stage` and the re-staging probe
+  set it, so two pairs staged at once (`--jobs 2`) no longer replace each other's.

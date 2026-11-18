@@ -13,14 +13,25 @@
 
 **Ours (final configuration chosen on dev):**
 1. Draft → realise → look → fix (LLM_DESIGN.md §6).
-2. Its component ablations, each removing one component:
-   - no draft (prior proposal + LLM plan edits);
+2. Its component ablations, each removing one component (`drivers.KNOBS`; arm-name suffixes):
+   - no draft (prior proposal + LLM plan edits; `llm_loop+ex3`, which shows the method's version-2 exemplar section
+     since the merge review, so it differs from the method by the draft only);
    - no realise (the draft only);
    - no look→fix;
-   - no learned prior;
-   - no house rules;
-   - no exemplars;
-   - no learned selection.
+   - no learned prior (`-noprior`);
+   - no house rules (`-norules`);
+   - no exemplars (`-noex`);
+   - no learned selection (`-nosel`);
+   - no analysis brief (`-nobrief`; the default brief is version 2, `n2s.studio.brief2`, since r7-llm).
+   The r7-llm merge put five more components in the default (merge review, 2026-11-18). Each one the lead keeps
+   (decision below, "Components of the method") gets its ablation here too:
+   - candidate C, the exemplar transfer (`-nocopy`);
+   - B', the mirror post-pass (`-nomirror`);
+   - the arrangement checks in the repair and the look→fix (`-nocheck`);
+   - R4 (auto-named internal nets wired, not labelled) and the selection weight `W_ARRANGEMENT` have no knob: if
+     kept, they are ablated offline from the same run's candidates (R4: the pre-R4 label list, as
+     `scripts/r7/mirror_offline.py` rebuilds it; W_ARRANGEMENT: the final selection re-made with weight 0).
+   The ablations run on dev_confirm90 and on `TEST_SUBSETS.json:test_ablation`, as the others.
 
 **Controls at matched budget:**
 - best-of-k engine search with the same number of candidates;
@@ -121,7 +132,10 @@
     table, never counted as a method failure.
 - **Ledger:** token and turn usage is recorded per call, and per step in each run record (`steps`, `spent`).
 - **Replay cache:** identical requests replay from `runs/r7/llm_cache`. Requests carry no absolute paths or
-  wall-clock values, so a re-run at the frozen commit replays every unchanged prompt at no model cost.
+  wall-clock values, so a re-run at the frozen commit replays every unchanged prompt at no model cost. Requests must
+  not depend on `PYTHONHASHSEED` either (set / dict order in prompt text): the brief and the draft request are tested
+  for it, and since the merge review the EEschematic prompts too (their wire_correct prompts listed a Python set in
+  hash order, so a re-run under another seed missed the cache from that call on; BASELINES.md).
 
 ## Arm labels (run_studio.py)
 - **Derived arms:** `<arm>@<source>`, e.g. `draft_only@llm_draft_loop`. They come from one live run and have their
@@ -132,12 +146,26 @@
   - `random_edits`: as many edits as llm_plan made.
   - `draft_random_fix`: the same draft plus random plan ops, as many as llm_draft_loop's look→fix applied.
   - `+ex<n>`: a non-default exemplar count, e.g. `llm_loop+ex3` is the no-draft ablation.
-- **Selection:** the reference-free score is drawcheck + compactness + prior log-likelihood + labels excess. The
-  last term is the nets labelled beyond the dev official label rates by net class and fan-out; margin 2, from
-  600 dev drawings, p95 1.64. Every multi-candidate record carries `o2`: each candidate's DF-X, the best, the
-  selected, and the regret.
+- **Selection:** the reference-free score (`drivers.WEIGHTS`, `drivers.score_version`) has six terms:
+  - drawcheck (-(10 errors + warnings + 0.1 info));
+  - compactness;
+  - prior log-likelihood;
+  - labels excess: the nets labelled beyond the dev official label rates by net class and fan-out; margin 2, from
+    600 dev drawings, p95 1.64;
+  - arrangement (LLM_SPEC R3, `arrangecheck.arrangement_term` in [-3, 0]) times `W_ARRANGEMENT` = 4 (dev-tuned, see
+    the table below);
+  - label-only: -`LABEL_ONLY_PENALTY` (4) for a drawing that reaches more than half of its wireable devices only
+    through labels.
+  Every multi-candidate record carries `o2`: each candidate's DF-X, the best, the selected, and the regret. o2
+  leaves out the versions the arm can never deliver (`final_selection.excluded`: a loop arm's B_unmirrored) and
+  names them (merge review).
 - **Code version:** every record carries `code_version` (HEAD, plus a diff hash when the tree is dirty), the prior
-  file and sha, and the rules sha. Tables refuse mixed versions.
+  file and sha, and the rules sha. Tables refuse mixed versions, and (merge review) an arm of several priors or
+  arms side by side that used different priors. A dev run refuses a prior other than the hold-out prior unless
+  `--i-know-prior-leaks` (recorded as `prior_leak`, which analyze7 refuses too).
+- **Matched controls** take their count only from a source record of the run's code version without
+  `infra_error` or error; the control names that record (`matched_source`). `--resume` re-runs a control whose
+  source changed, and analyze7 refuses a control that no longer matches its source's last record.
 
 ## Samples and scale (set 2026-11-18, before any test read)
 Measured on the dev probe:
@@ -158,7 +186,11 @@ The plan therefore:
     The learned prior for dev runs is `models/r7/layout_prior_devholdout.pkl` (`train_prior.py --holdout`, 2,542
     circuits). The learned drawing conventions (house-rule numbers, label rates, port sides) are fitted without
     them too (`learn_conventions.py`, 2,371 of 2,499 exact dev pairs). Exemplars exclude the query's family, and
-    near-duplicates (similarity >= 0.99) for benchmark queries.
+    near-duplicates (similarity >= 0.99) for benchmark queries. Since the merge review, a held-out dev query (one
+    of the 139, so every dev evaluation pair) sees no held-out pair as an exemplar either
+    (`topo_sim.exemplars(exclude_holdout)`): before, 5 of the 90 had another evaluation pair as their top exemplar
+    (ag-2455 / ag-2456, sim 0.92; ag-1047 / ag-1077; ag-3257 -> ag-3352). Val and test queries keep the whole dev
+    pool.
   - **One method for all splits.** The knowledge file is the same for dev, val and test, so the house-rules text
     in every prompt is the same. The prior: the hold-out prior for dev runs; for val and test, the full-dev prior.
     Their val accuracy is equal (x 0.706 vs 0.707, y 0.788 vs 0.788).
@@ -194,10 +226,16 @@ significantly negative under the rule above. The val number is the one reported.
 | `drivers.C_POLICY` | learned | probe30 pilot drafts (with context) | see below |
 
 `arrangecheck.FACING_MIN_RATE` (0.70) and the rates the texts quote are dev-wide, with the hold-out excluded. They are
-not tuned on the evaluation pairs.
+not tuned on the evaluation pairs, with one exception (merge review): the hint precision the hints header quotes
+(`prompts.HINT_PRECISION`, "95%") was measured on the dev_confirm90 official drawings themselves (3,824 shown
+relations, 95.5%). They are out of sample for the hold-out prior, but they are the evaluation pairs. The figure is a
+constant, the same in every request (val and test too), and carries nothing pair-specific. On the 41 held-out dev
+pairs that are not evaluation pairs (exact references; 20 family siblings, 21 near duplicates) the same hints match
+in 99.4% (834 lines; siblings 99.1%, near duplicates 100%), so the quoted 95% is the lower of the two figures and is
+kept.
 
-**The C policy.** The arms' own policy is `learned`; `-copyprefer` gives prefer_c. The choice is pre-registered here,
-before the live dev_confirm90 run:
+**The C policy** (if C stays in the method: "Components of the method" below). The arms' own policy is `learned`;
+`-copyprefer` gives prefer_c. The choice is pre-registered here, before the live dev_confirm90 run:
 - prefer_c's +0.034 is a no-context figure;
 - with context, prefer_c - llm_draft is -0.006 (9 W / 12 L) and learned +0.000.
 Both policies stay recorded in every run (llm_draft+C, llm_draft+C_learned). The val run confirms the default by its
@@ -213,6 +251,14 @@ paired comparison against the other policy.
   gain. Bends are also compared with the official drawings' level of the same pairs.
 - On dev every one of the four fails it (DEV_LOG "r7-llm review fixes" (13)). Whether they stay in the method is the
   lead's decision, recorded here before the live run.
+
+**Components of the method (the lead's decision; to be recorded here before the live dev_confirm90 run).**
+- Status on 2026-11-18 (merge review): **not yet recorded.** The merged default draws C (`drivers.C_ARMS`, policy
+  `learned`), B' (`MIRROR_POLICY` replace), R4 and the arrangement checks, with `W_ARRANGEMENT` = 4.
+- For each of C, B', R4, the arrangement checks and W_ARRANGEMENT, the decision is "in the method" (its ablation
+  above is then pre-registered) or "out" (the default is changed by knob or constant before the live run, and the
+  component is reported as an exploration only).
+- The C policy paragraph above applies only if C stays in the method.
 
 **Exemplar copy C, by sibling status.**
 - On val, the C gain (and the R5 (b) exemplar effect) is reported split by the id distance of query and exemplar:
