@@ -164,3 +164,27 @@ The ledger records which draft decisions reach the delivered drawing.
 | `llm_draft_loop` | `llm_draft` + look→fix | – |
 | `draft_plan_only` | candidate B only | whether the engine preserves the draft's intent |
 | `draft_only` | candidate A only, i.e. `llm_direct` with the same prompt | – |
+
+**Candidate B is realised pinned (2026-11-18, after review).** In the first build B's rows and columns were soft
+targets (W_PLAN 6 against W_ORDER 60 and W_SYM 40), so on medium and complex circuits the engine re-arranged the
+draft: B kept only 0.76 DF-X of the draft's own arrangement (complex 0.53). B is now read with
+`plan_from_drawing(..., pin=True)` and placed by `pinplace.pin_place`: the draft's rows and columns are hard slots
+(shared cells split along the drawn axis), and transistor gate side and flip, two-terminal axis and top pin, block
+mirror and port sides are carried. Orientation the engine cannot draw is listed in `not_carried`. When no pitch
+draws the pinned slots exactly, the soft placer seeded with them runs before the label rungs. On the 30-pair dev
+probe (fixed, through the xschem gate):
+
+| | B soft | B pinned | oracle soft | oracle pinned |
+|---|---|---|---|---|
+| deliverable | 30/30 | 30/30 | 30/30 | 30/30 |
+| DF-X vs the draft (B) / official (oracle) | 0.757 | 0.969 | 0.735 | 0.942 |
+| DF-X vs official | 0.559 | 0.633 | 0.735 | 0.942 |
+| complex DF-X vs official | 0.354 | 0.513 | 0.622 | 0.954 |
+| crossings / bends | 1.4 / 23.1 | 0.8 / 18.1 | 3.3 / 32.1 | 2.6 / 25.4 |
+
+The engine now reproduces a given arrangement almost exactly (oracle pinned 0.942; +0.207, 27 wins / 0 losses).
+What remains between B and the official drawing is the draft's arrangement, i.e. Claude's layout judgement, which is
+what the look → fix loop, the brief and the exemplars must improve. Pin keys are workbench plan keys
+(`tools.PLAN_KEYS`, `PLAN_SCHEMA`) but not part of the model-facing `draw_plan` schema (`MODEL_PLAN_SCHEMA`); the
+driver draws B with `draw_plan {"from": "v<draft>"}`. On a pinned version the soft plan ops (relate, group,
+order_groups, stack) are refused with a pointer to `place`, and plan ops address the drawn grid.

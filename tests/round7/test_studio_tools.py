@@ -151,7 +151,7 @@ def test_tool_list_is_constant_sorted_and_closed():
         assert set(d["annotations"]) >= {"readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"}
         assert len(d["description"]) <= 900
     plan = next(d for d in defs if d["name"] == "draw_plan")["inputSchema"]["properties"]["plan"]
-    assert plan["additionalProperties"] is False and set(plan["properties"]) == set(T.PLAN_KEYS)
+    assert plan["additionalProperties"] is False and set(plan["properties"]) == set(T.MODEL_PLAN_KEYS)
     ro = {d["name"] for d in defs if d["annotations"]["readOnlyHint"]}
     assert ro == {"brief", "house_rules", "propose", "exemplars", "show", "status"}
 

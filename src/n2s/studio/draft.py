@@ -11,14 +11,22 @@ when applied to the official drawing (evaluation only).
 
 With pin=True the plan asks for pinned placement (n2s.pinplace: rows / cols are HARD slots, the CP-SAT placer is not
 used) and carries the rest of the drawn intent:
+  rows / cols   the same clusters, except that a cluster spanning more than SPAN pitch (single linkage chains rows
+                drawn at staggered heights into one) is split at its widest internal gap until none does;
+  orient  also for JFETs (gate side); NOT for a transistor whose channel is drawn horizontally (rotated by 90 degrees:
+          the engine has no such drawing, and its gate side would only be a tie-break) - recorded in not_carried;
   pin     True;
   axis    per two-terminal part: 'V' if its two pins differ more in y than in x, else 'H';
-  first   per two-terminal part: the pin role drawn on top (V) or on the left (H);
-  orient  also for JFETs (gate side);
+  first   per two-terminal part: the pin role drawn on top (V) or on the left (H), by net (a non-polar part whose
+          drawing binds a role to the deck's other net is read by its nets, as the engine binds them); per
+          horizontal switch: the pin drawn on the left;
   flip_h  per block whose pins are drawn on the sides opposite to the engine's block symbol (majority of the pins
           whose net identifies them);
-  xy      device centres in the drawing's own device pitch (splits devices that share a row and column cluster).
-Without pin the output is exactly the round-7 one (these keys are absent).
+  xy      device centres in the drawing's own device pitch (splits devices that share a row and column cluster);
+  not_carried  drawn orientation the engine cannot draw (rotated transistors, upside-down JFETs, rotated or upside-down
+          blocks, vertical switches, controlled sources drawn horizontal, upside down or with their control pins on
+          the right), reported by pinned placement.
+Without pin the output is exactly the round-7 one (these keys are absent, rows / cols / orient unchanged).
 
 `sanitize_plan(session, plan)` turns that intent into a plan the workbench accepts (n2s.studio.tools.PLAN_SCHEMA and
 plan_problems): only the engine-plan keys ('source' dropped), no device or net the circuit lacks, port sides only
@@ -30,6 +38,38 @@ from ..drawing import Drawing, label_nets, orientation_descriptor
 from ..netlist import Circuit, is_ground, is_supply
 
 TIE = 0.35
+SPAN = 0.6                    # pin=True: largest extent (device pitches) of one row / column cluster (dev, pinned
+                              # oracle: 0.5 also splits rows drawn at slightly staggered heights, e.g. ag-3030)
+
+
+def span_ranks(vals: dict, tie: float, span: float) -> dict:
+    """Cluster rank per key: single-linkage 1-D clusters (a gap > tie starts a new one, as fidelity.cluster_ranks),
+    then every cluster extending over more than `span` is split at its widest internal gap (the gap nearest the
+    cluster's middle, then the first, on a tie) until none does. Clusters within `span` are exactly cluster_ranks'."""
+    items = sorted(vals.items(), key=lambda kv: (kv[1], str(kv[0])))
+    clusters, cur = [], []
+    for k, v in items:
+        if cur and v - cur[-1][1] > tie:
+            clusters.append(cur)
+            cur = []
+        cur.append((k, v))
+    if cur:
+        clusters.append(cur)
+    out: list = []
+
+    def split(cl):
+        if len(cl) < 2 or cl[-1][1] - cl[0][1] <= span:
+            out.append(cl)
+            return
+        mid = (cl[0][1] + cl[-1][1]) / 2.0
+        i = max(range(len(cl) - 1), key=lambda j: (round(cl[j + 1][1] - cl[j][1], 9),
+                                                    -round(abs((cl[j][1] + cl[j + 1][1]) / 2.0 - mid), 9), -j))
+        split(cl[:i + 1])
+        split(cl[i + 1:])
+
+    for cl in clusters:
+        split(cl)
+    return {k: r for r, cl in enumerate(out) for k, _v in cl}
 
 
 def plan_from_drawing(dr: Drawing, circuit: Circuit | None = None, *, tie: float = TIE, pin: bool = False) -> dict:
@@ -42,8 +82,12 @@ def plan_from_drawing(dr: Drawing, circuit: Circuit | None = None, *, tie: float
     if not cen:
         return {}
     p = pitch(cen)
-    rows = cluster_ranks({n: y for n, (x, y) in cen.items()}, tie * p)
-    cols = cluster_ranks({n: x for n, (x, y) in cen.items()}, tie * p)
+    if pin:                   # hard slots: no chained row / column (it would become ONE hard row / column)
+        rows = span_ranks({n: y for n, (x, y) in cen.items()}, tie * p, SPAN * p)
+        cols = span_ranks({n: x for n, (x, y) in cen.items()}, tie * p, SPAN * p)
+    else:
+        rows = cluster_ranks({n: y for n, (x, y) in cen.items()}, tie * p)
+        cols = cluster_ranks({n: x for n, (x, y) in cen.items()}, tie * p)
     orient = {}
     for n in names:
         d = dr.devices[n]
@@ -72,27 +116,72 @@ def plan_from_drawing(dr: Drawing, circuit: Circuit | None = None, *, tie: float
 
 def _pin_intent(dr: Drawing, circuit, names, cen: dict, p: float, orient: dict) -> dict:
     """The drawn intent pinned placement needs beyond rows / cols (see the module doc); updates `orient` in place
-    with the JFET gate sides."""
+    (JFET gate sides added, rotated transistors removed)."""
     from ..pinplace import TWO_TERMINAL, two_roles
 
-    axis, first, flip_h = {}, {}, {}
+    axis, first, flip_h, nc = {}, {}, {}, []
     cdev = {d.name: d for d in (circuit.devices if circuit is not None else [])}
+
+    def note(n, what, why):
+        nc.append({"dev": n, "what": what, "why": why})
+
     for n in sorted(names):
         d = dr.devices[n]
         kind = cdev[n].kind if n in cdev else d.kind
-        if kind in ("njfet", "pjfet") and n not in orient:
-            g, (cx, _cy) = d.pins.get("g"), d.center()
-            if g is not None and abs(g.x - cx) > 1e-9:
-                orient[n] = {"gate": "L" if g.x < cx else "R"}
+        P = d.pins
+        if kind in ("nmos", "pmos", "npn", "pnp", "njfet", "pjfet"):
+            hi, lo = ("c", "e") if kind in ("npn", "pnp") else ("d", "s")
+            a, b = P.get(hi), P.get(lo)
+            if a is not None and b is not None and abs(a.y - b.y) < abs(a.x - b.x):
+                orient.pop(n, None)       # channel drawn horizontally: its 'gate side' is a tie-break, not intent
+                note(n, "rotated transistor", "drawn rotated by 90 degrees (channel horizontal); the engine draws "
+                                              "transistors upright, gate side and direction left to the engine")
+                continue
+            if kind in ("njfet", "pjfet"):
+                g, (cx, _cy) = P.get("g"), d.center()
+                if n not in orient and g is not None and abs(g.x - cx) > 1e-9:
+                    orient[n] = {"gate": "L" if g.x < cx else "R"}
+                if a is not None and b is not None and a.y > b.y:
+                    note(n, "orient.flip_v", "JFET drawn upside down (drain below source); the engine draws JFETs "
+                                             "drain up")
         elif kind in TWO_TERMINAL:
             r1, r2 = two_roles(kind)
-            a, b = d.pins.get(r1), d.pins.get(r2)
-            if a is None or b is None or len(d.pins) != 2:
+            a, b = P.get(r1), P.get(r2)
+            if a is None or b is None or len(P) != 2:
                 continue
             vertical = abs(a.y - b.y) >= abs(a.x - b.x)
             axis[n] = "V" if vertical else "H"
-            first[n] = r1 if ((a.y < b.y) if vertical else (a.x < b.x)) else r2
-        elif n in cdev and kind not in ("nmos", "pmos", "npn", "pnp", "vcvs", "vccs", "switch"):
+            first[n] = _first_by_net(r1 if ((a.y < b.y) if vertical else (a.x < b.x)) else r2, P, cdev.get(n), r1, r2)
+        elif kind == "switch":
+            a, b = P.get("p"), P.get("n")
+            if a is None or b is None:
+                continue
+            if abs(a.y - b.y) > abs(a.x - b.x):
+                note(n, "axis V", "switch drawn vertically; the engine's switch symbol is horizontal")
+            else:
+                first[n] = _first_by_net("p" if a.x < b.x else "n", P, cdev.get(n), "p", "n")
+        elif kind in ("vcvs", "vccs"):
+            a, b = P.get("p"), P.get("n")
+            if a is not None and b is not None:
+                if abs(a.y - b.y) < abs(a.x - b.x):
+                    note(n, "axis H", f"{kind} drawn horizontally; the engine draws controlled sources vertical")
+                elif a.y > b.y:
+                    note(n, "orient.flip_v", f"{kind} drawn upside down (n above p); the engine draws p on top")
+            cs = [P[r] for r in ("cp", "cn") if r in P]
+            if a is not None and b is not None and cs and abs(a.y - b.y) >= abs(a.x - b.x) and \
+                    sum(q.x for q in cs) / len(cs) > (a.x + b.x) / 2.0 + 1e-9:
+                note(n, "flip_h", f"{kind} drawn with its control pins on the right; the engine draws them on the "
+                                  "left")
+        elif n in cdev and kind not in ("nmos", "pmos", "npn", "pnp"):
+            rot, upside = _block_pose(d, cdev[n], circuit)
+            if rot:
+                note(n, "rotated block", "most of its pins are drawn on the top/bottom sides where the engine's "
+                                         "block symbol has them left/right, or the reverse (drawn rotated, or with a "
+                                         "symbol of its own); the engine draws its block symbol upright")
+                continue
+            if upside:
+                note(n, "orient.flip_v", "block drawn upside down (its top pins at the bottom); the engine's block "
+                                         "symbol is mirrored left/right only")
             f = _block_mirrored(d, cdev[n], circuit)
             if f is not None:
                 flip_h[n] = f
@@ -100,7 +189,72 @@ def _pin_intent(dr: Drawing, circuit, names, cen: dict, p: float, orient: dict) 
     if flip_h:
         out["flip_h"] = flip_h
     out["xy"] = {n: [round(x / p, 3), round(y / p, 3)] for n, (x, y) in sorted(cen.items())}
+    if nc:
+        out["not_carried"] = nc
     return out
+
+
+def _first_by_net(role, pins, cdev, r1, r2):
+    """The deck role of the pin drawn first: `role`, unless the drawing binds that role to the deck's OTHER net (a
+    non-polar part drawn reversed; the engine binds pins by the deck's roles), then the other role."""
+    if cdev is None:
+        return role
+    other = r2 if role == r1 else r1
+    net = (pins.get(role).net if pins.get(role) is not None else "") or ""
+    mine, theirs = cdev.pins.get(role), cdev.pins.get(other)
+    if net and mine != theirs and net != mine and net == theirs:
+        return other
+    return role
+
+
+def _block_pose(d, cdev, circuit) -> tuple:
+    """(rotated, upside_down) of a drawn block against the engine's block symbol (n2s.realize.choose_symbol), by
+    majority over the pins whose net names one drawn pin and one symbol pin: each pin's side (L/R/T/B) on the symbol
+    vs the side of the drawn device's box it is nearest to. Rotated: most such pins changed between a left/right and
+    a top/bottom side; upside down (not rotated): most top/bottom pins are on the opposite side."""
+    from ..realize import block_name_widths, choose_symbol
+
+    try:
+        sym, pm = choose_symbol(cdev, None, None, block_name_widths(circuit))
+    except Exception:  # noqa: BLE001 - no symbol, no decision
+        return False, False
+    xs = [q.x for q in d.pins.values()]
+    ys = [q.y for q in d.pins.values()]
+    if not xs:
+        return False, False
+    bx0, by0, bx1, by1 = d.bbox or (min(xs), min(ys), max(xs), max(ys))
+    drawn: dict = {}
+    for pin in d.pins.values():
+        if pin.net:
+            drawn.setdefault(pin.net.lower(), []).append(pin)
+    roles: dict = {}
+    for srole, drole in pm.items():
+        net = cdev.pins.get(drole)
+        if net:
+            roles.setdefault(net.lower(), []).append(srole)
+
+    def sym_side(r):
+        x, y = sym.pins[r]
+        return "L" if x == 0 else "R" if x == sym.w else "T" if y == 0 else "B" if y == sym.h else None
+
+    sides = []
+    for net, ps in drawn.items():
+        rs = roles.get(net) or []
+        if len(ps) != 1 or len(rs) != 1 or rs[0] not in sym.pins:
+            continue
+        s = sym_side(rs[0])
+        q = ps[0]
+        t = min((("L", q.x - bx0), ("R", bx1 - q.x), ("T", q.y - by0), ("B", by1 - q.y)), key=lambda kv: kv[1])[0]
+        if s is not None:
+            sides.append((s, t))
+    if not sides:
+        return False, False
+    turned = sum((s in "LR") != (t in "LR") for s, t in sides)
+    if 2 * turned > len(sides):
+        return True, False
+    tb = [(s, t) for s, t in sides if s in "TB" and t in "TB"]
+    opp = sum(s != t for s, t in tb)
+    return False, bool(tb) and 2 * opp > len(tb)
 
 
 def _block_mirrored(d, cdev, circuit) -> bool | None:
@@ -234,7 +388,16 @@ def sanitize_plan(session, plan: dict) -> tuple[dict, dict]:
 def _sanitize_pin_keys(c, p: dict, drop) -> None:
     """The pinned-placement keys of `p` (n2s.pinplace.PIN_KEYS; present only when tools.PLAN_KEYS accepts them),
     reduced in place to well-formed entries for known devices; everything removed is recorded with `drop`."""
-    from ..pinplace import HORIZONTAL_OK, TWO_TERMINAL, two_roles
+    import math
+
+    from ..pinplace import (
+        FIRST_KINDS,
+        FLIP_H_OK,
+        HORIZONTAL_OK,
+        PRIMITIVE,
+        TWO_TERMINAL,
+        two_roles,
+    )
 
     kinds = {d.name: d.kind for d in c.devices}
     if "pin" in p and not isinstance(p["pin"], bool):
@@ -247,8 +410,10 @@ def _sanitize_pin_keys(c, p: dict, drop) -> None:
             k = kinds.get(d)
             if k is None:
                 drop(key, d, "unknown device")
-            elif key in ("axis", "first") and k not in TWO_TERMINAL:
+            elif key == "axis" and k not in TWO_TERMINAL:
                 drop(key, d, f"{k} is not a two-terminal part")
+            elif key == "first" and k not in FIRST_KINDS:
+                drop(key, d, f"{k} is not a two-terminal part or a switch")
             elif key == "axis" and v not in ("V", "H"):
                 drop(key, d, f"axis {v!r} is not V or H")
             elif key == "axis" and v == "H" and k not in HORIZONTAL_OK:
@@ -257,11 +422,25 @@ def _sanitize_pin_keys(c, p: dict, drop) -> None:
                 drop(key, d, f"{v!r} is not a pin role of a {k} ({'/'.join(two_roles(k))})")
             elif key == "flip_h" and not isinstance(v, bool):
                 drop(key, d, f"{v!r} is not a boolean")
+            elif key == "flip_h" and k in PRIMITIVE and k not in FLIP_H_OK:
+                drop(key, d, f"a {k} takes no flip_h (blocks only)")
             elif key == "xy" and not (isinstance(v, (list, tuple)) and len(v) == 2 and all(
-                    isinstance(t, (int, float)) and not isinstance(t, bool) for t in v)):
-                drop(key, d, f"{v!r} is not [x, y]")
+                    isinstance(t, (int, float)) and not isinstance(t, bool) and math.isfinite(t) for t in v)):
+                drop(key, d, f"{v!r} is not [x, y] of two finite numbers")
             else:
                 keep[d] = list(v) if key == "xy" else v
         if not isinstance(p[key], dict):
             drop(key, p[key], "not an object")
         p[key] = keep
+    if "not_carried" in p:
+        keep = []
+        items = p["not_carried"] if isinstance(p["not_carried"], list) else []
+        if not isinstance(p["not_carried"], list):
+            drop("not_carried", p["not_carried"], "not a list")
+        for e in items:
+            if isinstance(e, dict) and e.get("dev") in kinds and isinstance(e.get("what"), str) and e["what"] and \
+                    isinstance(e.get("why", ""), str) and not set(e) - {"dev", "what", "why"}:
+                keep.append(dict(e))
+            else:
+                drop("not_carried", e, "not {dev (a device of the circuit), what, why}")
+        p["not_carried"] = keep

@@ -1132,7 +1132,7 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
     plan = None
     if src is not None:
         try:
-            raw = plan_from_drawing(s.drawing(src), s.circuit)
+            raw = plan_from_drawing(s.drawing(src), s.circuit, pin=True)   # the draft's slots kept (pinplace)
             plan, d["plan_dropped"] = sanitize_plan(s, raw)
         except Exception as e:  # noqa: BLE001 - no intent: no candidate B, recorded
             rec["notes"].append(f"draft plan not extracted from v{src}: {type(e).__name__}: {str(e)[:200]}")
@@ -1159,11 +1159,14 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
             d["plan_attached_to"] = [src]
     B = None
     if realise and plan is not None:
-        o = wb.call("draw_plan", {"plan": plan, "tag": "draftB", "parent": src})
+        # the plan attached to v[src] (pin keys included: they are not in the model-facing draw_plan schema)
+        o = wb.call("draw_plan", {"from": f"v{src}", "tag": "draftB", "parent": src})
         if o.is_error or o.version is None:
             rec["notes"].append(f"candidate B not drawn: {o.text[:300]}")
         else:
             B = o.version
+            d["B_pin"] = {k: v for k, v in (s.versions[B].metrics.get("pin") or {}).items() if k != "slots"}
+            d["plan_pinned"] = plan.get("pin") is True
             try:                               # how much of the draft's intent the engine kept (read back)
                 d["B_adherence"] = _adherence_summary(_mod("ops").annotate_adherence(s, s.versions[B]))
             except Exception as e:  # noqa: BLE001 - the readback is a diagnostic, never a crash

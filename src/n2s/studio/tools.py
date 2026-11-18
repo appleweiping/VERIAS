@@ -46,14 +46,20 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from ..pinplace import PIN_DEVICE_KEYS, PIN_KEYS, PIN_SCHEMA
+
 ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_PRIOR = ROOT / "models" / "r7" / "layout_prior.pkl"
 TEXT_CAP = 12000                     # characters of one tool result (MCP; virtuoso-bridge convention)
 DRAW_TOOLS = ("draw_plan", "apply_ops", "edit_tcl")
 ALWAYS_TOOLS = ("show", "status", "finalize")      # available when the call budget is spent
 REL_OPS = ("left_of", "right_of", "above", "below", "same_row", "same_col")
-PLAN_KEYS = ("relations", "rows", "cols", "blocks", "block_order", "label_nets", "wire_nets", "pairs", "orient",
-             "port_side")
+# model-facing keys (draw_plan's schema) + the pinned-placement keys a plan read from a drawing carries
+# (draft.plan_from_drawing(..., pin=True); pinplace.py). Pin keys are accepted by plan_problems and reach the engine
+# through draw_plan {"from": "v<k>"}; they are not in the schema the model writes.
+MODEL_PLAN_KEYS = ("relations", "rows", "cols", "blocks", "block_order", "label_nets", "wire_nets", "pairs", "orient",
+                   "port_side")
+PLAN_KEYS = MODEL_PLAN_KEYS + PIN_KEYS
 PLAN_INLINE = 6000                   # characters of plan JSON shown inline (longer plans: a file + draw_plan "from")
 
 EVIDENCE = ("Evidence: the picture shows what the saved file contains (rendered from that file); the checks are the "
@@ -115,7 +121,7 @@ def _obj(props: dict, required=()) -> dict:
     return s
 
 
-PLAN_SCHEMA = _obj({
+MODEL_PLAN_SCHEMA = _obj({
     "relations": {"type": "array", "description": "[a, op, b] or [a, op, b, weight]; op: " + ", ".join(REL_OPS),
                   "items": {"type": "array", "minItems": 3, "maxItems": 4,
                             "items": {"type": ["string", "number"]}}},
@@ -138,6 +144,7 @@ PLAN_SCHEMA = _obj({
     "port_side": {"type": "object", "description": "per port net: the sheet edge of its pin",
                   "additionalProperties": {"type": "string", "enum": ["L", "R", "T", "B"]}},
 })
+PLAN_SCHEMA = _obj({**MODEL_PLAN_SCHEMA["properties"], **PIN_SCHEMA})       # what plan_problems accepts
 OP_ITEM = {"type": "object", "required": ["op"],
            "properties": {"op": {"type": "string"}, "reason": {"type": "string"}}}   # op arguments vary per op
 
@@ -175,7 +182,7 @@ TOOL_DOCS = [
       "below/same_row/same_col; rows/cols {dev: n}; blocks [{name, devices}]; block_order; label_nets; wire_nets; "
       "pairs [[a, b]] (mirror pairs); orient {dev: {gate: L|R, flip_v}}; port_side {net: L|R|T|B}. Uses one drawing "
       "action."),
-     _obj({"plan": PLAN_SCHEMA,
+     _obj({"plan": MODEL_PLAN_SCHEMA,
            "from": {"type": "string", "description": "\"proposal\" (the last propose result) or \"v<k>\" (the plan "
                                                      "of version k): draw that plan instead of typing it"},
            "tag": {"type": "string"}, "seed": {"type": "integer", "minimum": 0},
@@ -342,7 +349,7 @@ def plan_problems(session, plan) -> list[str]:
             errs.append(f"plan.relations[{i}]: a device cannot relate to itself")
         if len(r) == 4 and not isinstance(r[3], (int, float)):
             errs.append(f"plan.relations[{i}]: the weight must be a number")
-    for key in ("rows", "cols", "orient"):
+    for key in ("rows", "cols", "orient") + PIN_DEVICE_KEYS:
         for d in plan.get(key) or {}:
             dev(d, f"plan.{key}")
     blocks = set()
@@ -1095,6 +1102,8 @@ __all__ = [
     "PLAN_INLINE",
     "PLAN_KEYS",
     "PLAN_SCHEMA",
+    "MODEL_PLAN_SCHEMA",
+    "MODEL_PLAN_KEYS",
     "TEXT_CAP",
     "TOOL_DOCS",
     "TOOL_NAMES",

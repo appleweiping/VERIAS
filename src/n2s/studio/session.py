@@ -86,8 +86,10 @@ class Session:
         v.rung = r.rung
         v.metrics["gen_time"] = round(r.gen_time, 2)
         v.metrics["route_failed"] = r.info.get("route_failed")
-        if r.info.get("pinned"):          # pinned placement (n2s.pinplace): what it split / filled / could not do
-            v.metrics["pin"] = {"splits": r.info.get("pin_splits", []), **(r.info.get("pin") or {})}
+        if (plan or {}).get("pin"):       # pinned placement (n2s.pinplace): what it split / filled / could not do,
+            v.metrics["pin"] = {"pinned": bool(r.info.get("pinned")), "splits": r.info.get("pin_splits", []),
+                                **(r.info.get("pin") or {}),           # and whether it was refused or relaxed
+                                **{k[4:]: r.info[k] for k in ("pin_refused", "pin_relaxed") if k in r.info}}
         self._log(v)
         return v
 

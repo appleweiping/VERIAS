@@ -587,6 +587,11 @@ def _add_relation(plan, a, op, b, w=None):
     return dropped, {"type": "relation", "a": a, "op": op, "b": b}
 
 
+PINNED_SOFT = ("the plan is pinned (rows / cols are hard slots: the drawn arrangement is kept exactly), so {what} "
+               "would not change the drawing; move devices with place {{dev, row, col}} (the drawn grid's row and "
+               "column, row 0 at the top)")
+
+
 def apply_plan_ops(plan: dict, ops: list, circuit) -> tuple:
     """Apply plan ops to a copy of `plan`. Returns (new plan, [OpResult]); every applied result lists the ids of
     the decisions it made (`decisions`). Invalid ops are refused with the reason, never guessed.
@@ -597,6 +602,7 @@ def apply_plan_ops(plan: dict, ops: list, circuit) -> tuple:
     engine for it."""
     p = copy.deepcopy(plan or {})
     nm = Names(circuit)
+    pinned = bool(p.get("pin"))         # n2s.pinplace: rows / cols are hard slots; soft relations do nothing
     results = []
     made: list = []                      # (result index, decision dict, value key)
     gone: dict = {}                      # made index -> op index after which the decision was (last) gone
@@ -607,6 +613,10 @@ def apply_plan_ops(plan: dict, ops: list, circuit) -> tuple:
             if OPS[name].kind != "plan":
                 raise ValueError(f"{name} is an edit op")
             decs, note = [], ""
+            if pinned and name in ("relate", "group", "order_groups", "stack"):
+                raise ValueError(PINNED_SOFT.format(what={"relate": "a relation", "group": "a block",
+                                                          "order_groups": "a block order",
+                                                          "stack": "a stack"}[name]))
             if name == "relate":
                 x, y = nm.dev(a["a"]), nm.dev(a["b"])
                 rel = str(a["rel"]).strip().lower()
@@ -629,6 +639,11 @@ def apply_plan_ops(plan: dict, ops: list, circuit) -> tuple:
                 p.setdefault("rows", {})[dev] = row
                 p.setdefault("cols", {})[dev] = col
                 decs += [{"type": "row", "dev": dev, "target": row}, {"type": "col", "dev": dev, "target": col}]
+                if pinned:
+                    if isinstance(p.get("xy"), dict):
+                        p["xy"].pop(dev, None)           # where it used to be drawn must not steer a split
+                    note = ("pinned plan: a hard slot; if the cell is taken, the devices in it are split into "
+                            "adjacent columns in name order")
             elif name == "group":
                 bname = str(a["name"]).strip()
                 if not bname:
@@ -680,9 +695,14 @@ def apply_plan_ops(plan: dict, ops: list, circuit) -> tuple:
                                      f"{y}: {nm.kind(y)})")
                 old = [q for q in p.get("pairs") or [] if set(q[:2]) & {x, y}]
                 p["pairs"] = [q for q in p.get("pairs") or [] if not (set(q[:2]) & {x, y})] + [[x, y]]
-                _drop_axis_relations(p, x, y, {"same_col"})
-                dropped, d = _add_relation(p, x, "same_row", y)
-                decs += [{"type": "pair", "a": x, "b": y}, d]
+                if pinned:                               # mirrored gate sides in their slots; no same_row relation
+                    decs.append({"type": "pair", "a": x, "b": y})
+                    note = ("pinned plan: the pair is drawn mirrored (opposite gate sides) in its current slots; "
+                            "same_row is not applied - put both in one row with place")
+                else:
+                    _drop_axis_relations(p, x, y, {"same_col"})
+                    dropped, d = _add_relation(p, x, "same_row", y)
+                    decs += [{"type": "pair", "a": x, "b": y}, d]
                 o = p.get("orient") or {}
                 gx, gy = (o.get(x) or {}).get("gate"), (o.get(y) or {}).get("gate")
                 if gx is not None and gx == gy:
@@ -2083,6 +2103,7 @@ def plan_base(session, base: int) -> dict:
         cur = vs[cur.parent]
     out["plan"] = copy.deepcopy(cur.plan or {})
     out["anc"] = cur.idx
+    _pinned_in_drawn_grid(out, cur)
     if not chain:
         return out
     for e in reversed(chain):
@@ -2108,12 +2129,33 @@ def plan_base(session, base: int) -> dict:
                 out["carried"].append({"op": "orient", "dev": dev, **c})
     lost = ", ".join(_brief(o) for o in out["dropped"][:8]) + (f" (+{len(out['dropped']) - 8} more)"
                                                                  if len(out["dropped"]) > 8 else "")
-    out["note"] = (f"v{base} is an editor version of v{cur.idx}: plan ops redraw v{cur.idx}'s plan with the engine, so "
-                   f"these editor edits are not in the new drawing: {lost}")
+    out["note"] = "; ".join(x for x in (
+        f"v{base} is an editor version of v{cur.idx}: plan ops redraw v{cur.idx}'s plan with the engine, so these "
+        f"editor edits are not in the new drawing: {lost}", out["note"]) if x)
     if out["carried"]:
         out["note"] += "; carried into the plan as orient decisions: " + ", ".join(
             _brief({k: x for k, x in c.items()}) for c in out["carried"])
     return out
+
+
+def _pinned_in_drawn_grid(out: dict, v) -> None:
+    """A pinned plan (n2s.pinplace) whose version recorded its realised slots (metrics["pin"]["slots"]): plan ops start
+    from those slots - the grid the drawing shows, after splits of shared cells, filled-in devices and dropped empty
+    lines - instead of the source drawing's own indices, and without the drawn centres (xy), which only split shared
+    cells and would steer a later split by where a moved device used to be. In place on plan_base's `out`."""
+    p = out["plan"]
+    slots = ((getattr(v, "metrics", None) or {}).get("pin") or {}).get("slots")
+    if not p.get("pin") or not isinstance(slots, dict) or not slots:
+        return
+    rows = {d: rc[0] for d, rc in slots.items()}
+    cols = {d: rc[1] for d, rc in slots.items()}
+    changed = rows != (p.get("rows") or {}) or cols != (p.get("cols") or {})
+    p["rows"], p["cols"] = rows, cols
+    p.pop("xy", None)
+    if changed:
+        out["note"] = (f"v{v.idx}'s plan is pinned: plan ops use its drawn grid (row 0 at the top, column 0 at the "
+                       "left, as realised after splitting shared cells and filling in devices), not the source "
+                       "drawing's indices")
 
 
 # ============================================================================================ entry point

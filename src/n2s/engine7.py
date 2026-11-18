@@ -8,7 +8,11 @@ drawing in the editor-neutral IR. The plan is the round-2 placer's dict:
   label_nets  [net]                          nets drawn with labels instead of one wire tree
   pin         true                           rows/cols are HARD slots and the drawn orientations are kept
                                              (n2s.pinplace.pin_place replaces the CP-SAT placer; also reads axis,
-                                             first, flip_h, xy); everything after placement is unchanged
+                                             first, flip_h, xy, not_carried). Refused (the soft placer draws the
+                                             plan) when fewer than PIN_MIN_COVERAGE of the devices have a slot.
+                                             When no pitch draws the pinned slots exactly, the soft placer seeded
+                                             with them is tried before the label rungs (info["pin_relaxed"]); port
+                                             nets joined by name keep their requested port side
 Every source of decisions (rules, learned prior, LLM, oracle) produces this same dict, so arms differ only in
 where the plan comes from - never in how it is realised.
 
@@ -50,6 +54,15 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
     st = st or recognize(c)
     plan = dict(plan or {})
     pinned = bool(plan.get("pin"))
+    pin_extra = {}
+    if pinned:
+        from .pinplace import PIN_MIN_COVERAGE, pin_coverage
+        cov = pin_coverage(c, plan)
+        if cov < PIN_MIN_COVERAGE:         # too little of the drawing to pin: the soft placer draws the plan
+            pinned = False
+            pin_extra["pin_refused"] = {"coverage": round(cov, 4), "why": (
+                f"the plan gives a slot to {cov:.0%} of the devices (< {PIN_MIN_COVERAGE:.0%}): not pinned, placed "
+                "by the soft placer with its rows / cols as targets")}
     if pinned:                             # the plan's arrangement as hard slots (n2s.pinplace); no placer
         from .pinplace import pin_place
         pl = pin_place(c, st, plan)
@@ -63,8 +76,6 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
     port_nets = {p_ for p_ in declared if p_ not in rails} if declared else \
         {n for n in c.nets() if classify_port(n) in ("in", "out", "bias", "clk")}
     lnets = set(plan.get("label_nets") or []) | set(getattr(pl, "auto_labels", set()))
-    sch, rung, exact = None, None, False
-    port_labelled = []                     # port nets whose route failed and were drawn with labels instead
 
     def ok(s_):
         ext, _ = extract(read_drawio(to_drawio(s_)))
@@ -72,18 +83,35 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
         # wired to a one-pin port net. The ports are therefore also checked by name (as xschem's netlist will be).
         return equivalent(c, ext, "strict") and not unbound_ports(c, ext, declared)
 
-    for k, pitch in enumerate(PITCH_LADDER):
-        sch = realize(c, pl, st, label_nets=lnets, port_nets=port_nets, pitch=pitch)
-        if ok(sch):
-            rung, exact = k, True
-            break
-        failed = {n for n in sch.meta.get("route_failed_nets", []) if n in port_nets and n not in lnets}
-        if failed:                         # same pitch, the unroutable port nets joined by name at their pins
-            sch2 = realize(c, pl, st, label_nets=lnets | failed, port_nets=port_nets, pitch=pitch)
-            if ok(sch2):
-                sch, rung, exact = sch2, k, True
-                port_labelled = sorted(failed)
-                break
+    def pitch_ladder(pl_, lnets_):
+        """(schematic, rung, exact, port nets joined by name) of the first exact pitch rung (the last try if none)."""
+        sch_ = None
+        for k, pitch in enumerate(PITCH_LADDER):
+            sch_ = realize(c, pl_, st, label_nets=lnets_, port_nets=port_nets, pitch=pitch)
+            if ok(sch_):
+                return sch_, k, True, []
+            failed = {n for n in sch_.meta.get("route_failed_nets", []) if n in port_nets and n not in lnets_}
+            if failed:                     # same pitch, the unroutable port nets joined by name at their pins
+                sch2 = realize(c, pl_, st, label_nets=lnets_ | failed, port_nets=port_nets, pitch=pitch)
+                if ok(sch2):
+                    return sch2, k, True, sorted(failed)
+        return sch_, None, False, []
+
+    sch, rung, exact, port_labelled = pitch_ladder(pl, lnets)
+    if not exact and pinned:
+        # the pinned slots cannot be drawn exactly at any pitch: before the all-label rungs, the soft placer seeded
+        # with the pinned slots (rows / cols as targets, the plan's other decisions kept)
+        from .pinplace import PIN_KEYS
+        soft = {k: v for k, v in plan.items() if k not in PIN_KEYS}
+        soft["rows"], soft["cols"] = dict(pl.row), dict(pl.col)
+        pl_s = place(c, st, plan=soft, time_limit=time_limit, seed=seed)
+        lnets_s = set(plan.get("label_nets") or []) | set(getattr(pl_s, "auto_labels", set()))
+        sch_s, rung_s, exact_s, pl_lab_s = pitch_ladder(pl_s, lnets_s)
+        if exact_s:
+            pin_extra["pin_relaxed"] = {"rung": rung_s, "why": (
+                "the pinned slots route exactly at no pitch of the ladder; drawn by the soft placer seeded with them")}
+            pin_extra["pin_report"] = getattr(pl, "pin_report", {}) or {}
+            sch, rung, exact, port_labelled, pl, pinned = sch_s, rung_s, exact_s, pl_lab_s, pl_s, False
     if not exact:
         all_nets = {n for n in c.nets() if not (is_ground(n) or is_supply(n))}
         for k, rail_labels in enumerate((False, True)):
@@ -95,15 +123,20 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
     if rung is None:
         rung = len(PITCH_LADDER) + 2
     dr = from_schematic(sch, c)
-    ensure_ports(dr, declared)
+    pin_req = bool(plan.get("pin"))
+    # a pinned plan's port sides also hold for ports joined by name (label nets, ports labelled by the ladder)
+    ensure_ports(dr, declared, sides=dict(getattr(pl, "port_sides", None) or {}) if pin_req else None)
     dr.meta.update({"rung": rung, "exact_engine": exact, "ports": declared})
     info = {"route_failed": sch.meta.get("route_failed_nets", []),
             "label_rollbacks": sch.meta.get("label_rollbacks", []), "port_labelled": port_labelled,
             "pinned": pinned}
-    if pinned:                             # what pinning split, filled in or could not honour
-        rep = getattr(pl, "pin_report", {}) or {}
-        info["pin_splits"] = rep.get("splits", [])
-        info["pin"] = {k: v for k, v in rep.items() if k != "splits"}
+    if pin_req:                            # what pinning split, filled in, could not honour; refused / relaxed
+        rep = getattr(pl, "pin_report", None) or pin_extra.pop("pin_report", None) or {}
+        pin_extra.pop("pin_report", None)
+        if rep:
+            info["pin_splits"] = rep.get("splits", [])
+            info["pin"] = {k: v for k, v in rep.items() if k != "splits"}
+        info.update(pin_extra)
     return Realized(dr, sch, rung, exact, time.time() - t0, pl, info)
 
 
@@ -119,7 +152,7 @@ def unbound_ports(c: Circuit, ext: Circuit, declared) -> list:
     return [p for p in declared if p and not (is_ground(p) or is_supply(p)) and on(c, p) != on(ext, p)]
 
 
-def ensure_ports(dr: Drawing, declared: list) -> list:
+def ensure_ports(dr: Drawing, declared: list, sides: dict | None = None) -> list:
     """Every declared cell port gets a port symbol, so the xschem cell keeps its full interface.
 
     * A net that already carries a name-bearing label or marker in the drawing (supplies drawn with supply/ground
@@ -129,6 +162,10 @@ def ensure_ports(dr: Drawing, declared: list) -> list:
     * Any other net (no name on the sheet) gets its port on a short stub wire from one of its device pins, pointing
       away from the device, at the first pin whose stub crosses no other net's wire and no other device; as a last
       resort the stub is lengthened. A floating name-joined pin would otherwise start a separate net.
+    `sides` {net: L|R|T|B} (a pinned plan's port_side; None for every other plan, which keeps the behaviour above):
+    a name-joined pin of such a net goes beyond the drawing on that side instead of into the top-left column (L / R:
+    a column left / right of everything, from the top device centre down; T / B: a column above / below everything
+    at the devices' mid x), and a stub is tried first on pins whose stub points to that side.
     Returns the nets that were added."""
     from .drawing import DLabel, DWire
 
@@ -141,6 +178,26 @@ def ensure_ports(dr: Drawing, declared: list) -> list:
     g = dr.unit or 10.0
     x0, y0, _x1, _y1 = dr.bounds()
     by_name, stubbed, k = [], [], 0
+    sides = {n: str(s).upper()[:1] for n, s in (sides or {}).items() if str(s).upper()[:1] in ("L", "R", "T", "B")}
+    side_k: dict = {}
+    if sides:
+        cen = [d.center() for d in dr.devices.values()] or [(x0, y0)]
+        cy0 = min(cy for _cx, cy in cen)
+        cxm = round((min(cx for cx, _cy in cen) + max(cx for cx, _cy in cen)) / 2.0 / g) * g
+
+    def name_pin(net):
+        """A name-joined inout pin for `net`: on its requested side, else in the top-left column."""
+        nonlocal k
+        s = sides.get(net)
+        if s is None:
+            dr.labels.append(DLabel(net, x0 - 8 * g, y0 + k * 3 * g, "port", net, "inout"))
+            k += 1
+            return
+        i = side_k.get(s, 0)
+        side_k[s] = i + 1
+        x, y = {"L": (x0 - 8 * g, round(cy0 / g) * g + i * 3 * g), "R": (_x1 + 8 * g, round(cy0 / g) * g + i * 3 * g),
+                "T": (cxm, y0 - 8 * g - i * 3 * g), "B": (cxm, _y1 + 8 * g + i * 3 * g)}[s]
+        dr.labels.append(DLabel(net, x, y, "port", net, "inout"))
     segs = [(w.net, a, b) for w in dr.wires for a, b in zip(w.pts, w.pts[1:])]
     boxes = {d.name: d.bbox for d in dr.devices.values() if d.bbox}
 
@@ -159,21 +216,27 @@ def ensure_ports(dr: Drawing, declared: list) -> list:
         # nothing at all; xschem joins the pin to that net by its name
         if net in named or net not in drawn:
             by_name.append(net)
-            dr.labels.append(DLabel(net, x0 - 8 * g, y0 + k * 3 * g, "port", net, "inout"))
-            k += 1
+            name_pin(net)
             continue
         best = None
-        for length in (3, 5, 8):
-            for d in dr.devices.values():
-                for p in d.pins.values():
-                    if p.net != net:
-                        continue
-                    cx, cy = d.center()
-                    dx, dy = p.x - cx, p.y - cy
-                    ux, uy = ((1.0 if dx >= 0 else -1.0), 0.0) if abs(dx) >= abs(dy) else (0.0, (1.0 if dy >= 0 else -1.0))
-                    end = (p.x + ux * length * g, p.y + uy * length * g)
-                    if not blocked(net, (p.x, p.y), end, d.name):
-                        best = ((p.x, p.y), end)
+        want = sides.get(net)
+        for side_first in ((True, False) if want else (False,)):
+            for length in (3, 5, 8):
+                for d in dr.devices.values():
+                    for p in d.pins.values():
+                        if p.net != net:
+                            continue
+                        cx, cy = d.center()
+                        dx, dy = p.x - cx, p.y - cy
+                        ux, uy = ((1.0 if dx >= 0 else -1.0), 0.0) if abs(dx) >= abs(dy) else \
+                            (0.0, (1.0 if dy >= 0 else -1.0))
+                        if side_first and {"L": ux < 0, "R": ux > 0, "T": uy < 0, "B": uy > 0}[want] is False:
+                            continue
+                        end = (p.x + ux * length * g, p.y + uy * length * g)
+                        if not blocked(net, (p.x, p.y), end, d.name):
+                            best = ((p.x, p.y), end)
+                            break
+                    if best:
                         break
                 if best:
                     break
@@ -181,8 +244,7 @@ def ensure_ports(dr: Drawing, declared: list) -> list:
                 break
         if best is None:          # no free stub: fall back to a name-joined pin (the gate will report a split net)
             by_name.append(net)
-            dr.labels.append(DLabel(net, x0 - 8 * g, y0 + k * 3 * g, "port", net, "inout"))
-            k += 1
+            name_pin(net)
             continue
         dr.wires.append(DWire(net, [best[0], best[1]]))
         segs.append((net, best[0], best[1]))

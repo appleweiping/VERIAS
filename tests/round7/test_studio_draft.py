@@ -729,9 +729,9 @@ def test_harness_labels_guards_and_code_version(tmp_path, fake_ops, sch):
     assert an.infra_failures({"x": {"a": {"infra_error": "draft: timeout"}, "b": {}}}) == {"a": [("x", "draft: timeout")]}
 
 
-@pytest.mark.xfail(strict=False, reason="engine gap (place.py / realize.py, other workflow): plan rows and columns are "
-                                        "soft targets (W_PLAN 6 < W_ORDER 60, W_SYM 40) and lose to structural terms "
-                                        "on medium circuits; candidate B then does not realise the draft's intent")
+@pytest.mark.xfail(strict=False, reason="by design: an unpinned plan's rows and columns are soft targets (W_PLAN 6 < "
+                                        "W_ORDER 60, W_SYM 40) and lose to structural terms on medium circuits; "
+                                        "candidate B uses pinned placement (next test)")
 def test_engine_realises_a_complete_slot_plan_on_a_medium_pair(tmp_path):
     ops = pytest.importorskip("n2s.studio.ops")
     pid = "ar-2393"                                                      # dev, medium
@@ -741,6 +741,23 @@ def test_engine_realises_a_complete_slot_plan_on_a_medium_pair(tmp_path):
     plan = {k: plan[k] for k in ("rows", "cols")}
     v = s.from_plan(plan, tag="slots")
     adh = ops.adherence(plan, s.drawing(v.idx))
+    for t in ("row", "col"):
+        got = [a["honoured"] for a in adh if a["decision"]["type"] == t]
+        assert got and sum(got) / len(got) >= 0.9, (t, sum(got), len(got))
+
+
+def test_engine_realises_a_pinned_slot_plan_on_a_medium_pair(tmp_path):
+    """The same pair with the plan read as pinned slots (draft.plan_from_drawing(..., pin=True); pinplace.py), as
+    the draft driver builds candidate B: rows and columns are honoured through the xschem gate."""
+    ops = pytest.importorskip("n2s.studio.ops")
+    pid = "ar-2393"                                                      # dev, medium
+    s = Session((BENCH / pid / "input.sp").read_text(), tmp_path / pid, pid, render=False)
+    raw = plan_from_drawing(Drawing.from_json((BENCH / pid / "reference.json").read_text()), s.circuit, pin=True)
+    plan, _ = sanitize_plan(s, raw)
+    assert plan.get("pin") is True
+    v = s.from_plan(plan, tag="slots")
+    assert v.deliverable and v.metrics["pin"]["pinned"], v.checks
+    adh = ops.adherence({k: plan[k] for k in ("rows", "cols")}, s.drawing(v.idx))
     for t in ("row", "col"):
         got = [a["honoured"] for a in adh if a["decision"]["type"] == t]
         assert got and sum(got) / len(got) >= 0.9, (t, sum(got), len(got))

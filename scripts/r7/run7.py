@@ -118,7 +118,8 @@ def run_one(args):
                     "xs_named_diffs": (v.checks.get("diffs") or [])[:10], "gate_error": v.checks.get("error"),
                     "findings": v.checks.get("findings"), "gate_failed": v.checks.get("gate_failed"),
                     "cells": v.metrics.get("cells"), "sha": v.sha, "t_stage": v.t_stage,
-                    "gen_time": v.metrics.get("gen_time")})
+                    "gen_time": v.metrics.get("gen_time"),
+                    "pin": {k: x for k, x in (v.metrics.get("pin") or {}).items() if k != "slots"} or None})
         if v.deliverable:
             s.finalize(v.idx)
         if (Path(v.dir) / "drawing.json").exists():

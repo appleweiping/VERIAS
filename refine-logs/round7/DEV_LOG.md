@@ -73,3 +73,28 @@ The 30-pair probe numbers above (round-6 house rules) are superseded: moved to `
   current mirror 0.73, logic 0.74, small-signal model 0.74.
 - Claude's drawings are already more readable than the official ones on crossings (0.29 vs about 1.6) with
   similar bends; what it misses is the official arrangement (row/col ARI 0.47/0.51, pair recall 0.60).
+
+## 2026-11-18: pinned placement (engine capability), after adversarial review
+
+The 30-pair dev probe showed the engine could not keep a given arrangement: the official drawing's own plan (oracle)
+reached only 0.735 DF-X, and Claude's draft re-realised by the engine (candidate B) kept 0.757 of the draft. Cause:
+plan rows / columns are soft targets that lose to structural placement terms (W_PLAN 6 vs W_ORDER 60, W_SYM 40).
+This is the "engine cannot realise a correct plan" case, so the capability was added (`src/n2s/pinplace.py`;
+LLM_DESIGN.md section 6 has the design). Review: 20 findings (2 high), all handled; unpinned drawings are
+byte-identical to before (90 dev references + 30 drafts).
+
+| probe30, xschem gate | deliverable | DF-X vs official | complex | vs the draft | crossings | bends |
+|---|---|---|---|---|---|---|
+| oracle (soft) | 30/30 | 0.735 | 0.622 | - | 3.3 | 32.1 |
+| oracle_pin | 30/30 | 0.942 | 0.954 | - | 2.6 | 25.4 |
+| B (soft) | 30/30 | 0.559 | 0.354 | 0.757 | 1.4 | 23.1 |
+| B pinned | 30/30 | 0.633 | 0.513 | 0.969 | 0.8 | 18.1 |
+
+- oracle_pin - oracle: +0.207 (CI +/-0.060), 27 wins / 3 ties / 0 losses. B pinned - B soft: +0.074 vs official
+  (20 / 6 / 4), +0.212 vs the draft (24 / 6 / 0).
+- Engine-only pinned oracle on all 90 dev_confirm90 pairs: rung 0 on 86, rung 1 on 4, DF-X 0.940, row/col
+  adherence 0.996 / 0.992, port side 1.000, max 11.6 s per pair.
+- Reading: the engine's ceiling given the right arrangement is about 0.94 DF-X; Claude's drafts reach about 0.63.
+  The remaining gap is layout judgement (what to put where), which the brief, exemplars and look -> fix address.
+- Decision: candidate B uses pinned placement (drivers: `plan_from_drawing(..., pin=True)`, drawn with
+  `draw_plan {"from": "v<draft>"}`); `oracle_pin` is a run7 diagnostic arm next to `oracle`.

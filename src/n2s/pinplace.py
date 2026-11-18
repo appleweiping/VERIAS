@@ -4,59 +4,82 @@ The CP-SAT placer (place.py) treats a plan's rows / cols as soft targets (W_PLAN
 on medium and complex circuits its structural terms win and a drawn arrangement is not kept. A plan with
 `"pin": true` is placed here instead, without any optimisation:
 
-  rows / cols   HARD slots. Every device keeps its drawn row and column order; devices drawn in one row (column) stay
-                in one row (column). Two devices given the same (row, col) cell are split deterministically along the
-                axis where their drawn centres (plan["xy"]) differ more: new columns (rows) are inserted at that cell,
-                the split devices take them in drawn order, every other device of that column (row) joins the new
-                column (row) nearest to its own drawn centre, and every other device keeps its relative order.
-                Without drawn centres the cell is split into columns in name order. Empty rows / columns are dropped.
-                A device the plan gives no slot (e.g. one a draft left out) goes next to its connected neighbours
-                (median row / column), in a new column when that cell is taken.
+  rows / cols   HARD slots: every device keeps its drawn row and column order. Two devices given the same (row, col)
+                cell are split deterministically along the axis where their drawn centres (plan["xy"]) differ more:
+                new columns (rows) are inserted at that cell and the split devices take them in drawn order. Every
+                other device of that column (row) joins the new column (row) nearest to its own drawn centre (the
+                first one without a centre), so a split CAN break a drawn column (row) into several; each split in
+                pin_report["splits"] lists who joined which line ("joined"). Every other device keeps its relative
+                order. Without drawn centres the cell is split into columns in name order. Empty rows / columns are
+                dropped. A device the plan gives no slot (e.g. one a draft left out) goes next to its connected
+                neighbours (median row / column), in a new column when that cell is taken. A block whose symbol is
+                taller (wider) than even the largest pitch of the exactness ladder gets empty rows below (columns
+                beside) it when it would cover another device's slot (pin_report["room"]).
   orient        per transistor (MOS, BJT, JFET): gate / base side (-> flipH; every transistor with a requested side is
                 in Placement.fixed, so realize never re-optimises it) and flip_v (drawn upside down; MOS / BJT only).
   axis          per two-terminal part {dev: "V" | "H"}: drawn vertically or horizontally (DevInfo.vertical). Only
                 res / cap / ind / diode have a horizontal symbol; a horizontal source stays vertical (reported).
   first         per two-terminal part {dev: role}: the pin drawn on top (V) or on the left (H) (the 'first' of
-                drawing.orientation_descriptor), so the drawn direction is kept too.
+                drawing.orientation_descriptor), so the drawn direction is kept too; per switch: the pin drawn on the
+                left (the engine's switch is horizontal). A vertical part with a ground pin on top or a supply pin at
+                the bottom gets its rail marker drawn upside down (Placement.flipV, realize._place_rail_upside).
   flip_h        per block (sub-circuit) {dev: bool}: drawn mirrored left/right.
   xy            {dev: [x, y]}: drawn device centres in device pitches; only used to split shared cells.
+  not_carried   [{dev, what, why}]: drawn intent the plan cannot express (e.g. a transistor drawn rotated by 90
+                degrees); copied into pin_report["unsupported"] so an adherence figure cannot hide it.
   port_side, pairs, label_nets   as for the placer (Placement.port_sides / pairs; label nets are engine7's).
 
 No automatic island-bridge labels are added (the drawing's own label decisions are in plan["label_nets"]). Rails,
 upper / lower nets and the symmetric-pair mirroring of transistors without a requested side come from the same code as
 the placer (place.analyze_devices, place._choose_orientations), so realize sees an ordinary Placement.
 
-`pin_place(c, st, plan)` returns that Placement (status "pinned"); its `pin_report` lists what was split, filled in
-or not honourable. engine7.realize_plan calls it when plan.get("pin") is true and records the report in
+`pin_place(c, st, plan)` returns that Placement (status "pinned"); its `pin_report` lists what was split, filled in,
+ignored (malformed or unknown entries, with their key) or not honourable, and the realised slots. engine7.realize_plan
+calls it when plan.get("pin") is true and the plan gives a full slot to at least PIN_MIN_COVERAGE of the devices
+(pin_coverage; below that the pin is refused and the soft placer draws the plan), and records the report in
 Realized.info. Plans without "pin" never reach this module.
 """
 from __future__ import annotations
 
+import math
+from fractions import Fraction
+
 from .netlist import Circuit, is_ground, is_supply
 
-PIN_KEYS = ("pin", "axis", "first", "flip_h", "xy")
+PIN_KEYS = ("pin", "axis", "first", "flip_h", "xy", "not_carried")
 PIN_DEVICE_KEYS = ("axis", "first", "flip_h", "xy")          # keyed by device name
+PIN_MIN_COVERAGE = 0.5          # share of devices with a full (row, col) plan slot below which a pin is refused
 PIN_SCHEMA = {
     "pin": {"type": "boolean",
             "description": "rows / cols are hard slots: the drawn arrangement is kept exactly (no placer)"},
     "axis": {"type": "object", "description": "two-terminal parts: drawn vertically (V) or horizontally (H)",
              "additionalProperties": {"type": "string", "enum": ["V", "H"]}},
-    "first": {"type": "object", "description": "two-terminal parts: the pin role drawn on top (V) or on the left (H)",
+    "first": {"type": "object", "description": "two-terminal parts: the pin role drawn on top (V) or on the left (H); "
+                                               "switches: the pin drawn on the left",
               "additionalProperties": {"type": "string", "enum": ["p", "n", "a", "k"]}},
     "flip_h": {"type": "object", "description": "blocks drawn mirrored left/right",
                "additionalProperties": {"type": "boolean"}},
     "xy": {"type": "object", "description": "drawn device centres in device pitches (splits devices sharing a slot)",
            "additionalProperties": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}},
+    "not_carried": {"type": "array", "description": "drawn intent the plan cannot carry (reported, not drawn)",
+                    "items": {"type": "object", "required": ["dev", "what"],
+                              "properties": {"dev": {"type": "string"}, "what": {"type": "string"},
+                                             "why": {"type": "string"}}}},
 }
 TWO_TERMINAL = ("res", "cap", "ind", "diode", "vsrc", "isrc", "cccs", "ccvs")
 HORIZONTAL_OK = ("res", "cap", "ind", "diode")                # kinds with a horizontal symbol (symbols.LIB *_h)
 TRANSISTORS = ("nmos", "pmos", "npn", "pnp", "njfet", "pjfet")
 FLIP_V_OK = ("nmos", "pmos", "npn", "pnp")                    # transistors realize can draw upside down
+FLIP_H_OK = ()                  # primitives that take flip_h besides blocks (none: a mirrored vcvs / vccs symbol puts
+                                # its control pins under its label, so they do not route)
+FIRST_KINDS = TWO_TERMINAL + ("switch",)                      # kinds that take `first`
 PRIMITIVE = TRANSISTORS + TWO_TERMINAL + ("vcvs", "vccs", "switch")
+MAX_WALK = 4096                 # fill: steps of the walk to a free cell before a far-right column is used instead
 
 
 def two_roles(kind: str) -> tuple:
-    """(first, second) pin role of a two-terminal part's symbol: the first is on top (vertical) / left (horizontal)."""
+    """(first, second) pin role of a two-terminal part's (or switch's) symbol: the first is on top (vertical) / left
+    (horizontal)."""
     return ("a", "k") if kind == "diode" else ("p", "n")
 
 
@@ -71,23 +94,35 @@ def _int(v):
 
 
 def _xy(v):
+    """(x, y) of a drawn centre [x, y] of two finite numbers, else None."""
+    if not isinstance(v, (list, tuple)) or len(v) != 2 or any(isinstance(t, bool) for t in v):
+        return None
     try:
         x, y = float(v[0]), float(v[1])
-    except (TypeError, ValueError, IndexError, KeyError):
+    except (TypeError, ValueError):
+        return None
+    if isinstance(v[0], (str, bytes)) or isinstance(v[1], (str, bytes)) or not (math.isfinite(x) and math.isfinite(y)):
         return None
     return (x, y)
+
+
+def wrong_side_rail(upper, lower) -> bool:
+    """A vertical part with a ground net on its top pin or a supply net on its bottom pin: realize draws such a
+    rail marker upside down (on a straight stub) only for devices with Placement.flipV (realize._place_rail_upside)."""
+    return bool((upper is not None and is_ground(upper)) or (lower is not None and is_supply(lower)))
 
 
 # ============================================================================================ slots
 def split_collisions(row: dict, col: dict, xy: dict | None = None) -> list[dict]:
     """Split every cell shared by several devices (in place on `row` / `col`); returns the splits in order:
-    {"cell": [r, c], "devices": [...in the new order], "axis": "col" | "row"}.
+    {"cell": [r, c], "devices": [...in the new order], "axis": "col" | "row", "joined": {other: split device}}.
 
     The first shared cell (by row, then column) is split along the axis where its devices' drawn centres differ more
     (columns on a tie or without centres for all of them): k devices -> k adjacent columns (rows) in drawn order (name
     order without centres); later columns (rows) shift by k - 1; the other devices of the split column (row) take the
-    new column (row) nearest to their own drawn centre (the first one without a centre). Repeats until no cell is
-    shared; a split never makes a new shared cell, so it ends."""
+    new column (row) nearest to their own drawn centre (the first one without a centre) - "joined" names, for each
+    of them, the split device whose new line it joined, so a drawn line that ends up in several lines is visible.
+    Repeats until no cell is shared; a split never makes a new shared cell, so it ends."""
     xy = xy or {}
     splits = []
     while True:
@@ -116,6 +151,7 @@ def split_collisions(row: dict, col: dict, xy: dict | None = None) -> list[dict]
                 coord[d] += k - 1
         for i, d in enumerate(order):
             coord[d] = line + i
+        joined = {}
         for d in others:
             if known and d in xy:
                 v = xy[d][k_ax]
@@ -123,7 +159,8 @@ def split_collisions(row: dict, col: dict, xy: dict | None = None) -> list[dict]
             else:
                 i = 0
             coord[d] = line + i
-        splits.append({"cell": [r, c], "devices": order, "axis": axis})
+            joined[d] = order[i]
+        splits.append({"cell": [r, c], "devices": order, "axis": axis, "joined": joined})
 
 
 def compact(vals: dict) -> dict:
@@ -146,7 +183,7 @@ def _neighbours(c: Circuit) -> dict:
     return {d: sorted(v) for d, v in out.items()}
 
 
-def _median(vals: list) -> int:
+def _median(vals: list):
     vals = sorted(vals)
     return vals[(len(vals) - 1) // 2]
 
@@ -154,26 +191,42 @@ def _median(vals: list) -> int:
 def pin_slots(c: Circuit, rows: dict | None, cols: dict | None, xy: dict | None = None) -> tuple[dict, dict, dict]:
     """(row, col, report): one free (row, col) slot per device of `c`, dense from 0, from the plan's rows / cols kept
     as hard slots (see split_collisions); devices without a full slot are filled in next to their neighbours.
-    report = {"splits": [...], "filled": {dev: {"row": r, "col": c, "from": "plan row" | ...}}, "ignored": [...]}."""
+    report = {"splits": [...], "filled": {dev: {"row": r, "col": c, "from": "plan row" | ...}},
+              "ignored": [{"key", "dev", "value", "why"}]}  (unknown devices, non-integer slots, malformed centres)."""
     names = [d.name for d in c.devices]
     known = set(names)
     ignored = []
     row, col = {}, {}
     for src, dst, key in ((rows, row, "rows"), (cols, col, "cols")):
+        if src is not None and not isinstance(src, dict):
+            ignored.append({"key": key, "dev": None, "value": src, "why": "not an object"})
+            continue
         for d, v in (src or {}).items():
             iv = _int(v)
             if d not in known or iv is None:
-                ignored.append({"key": key, "dev": d, "value": v})
+                ignored.append({"key": key, "dev": d, "value": v,
+                                "why": "unknown device" if d not in known else "not an integer"})
                 continue
             dst[d] = iv
-    pts = {d: p for d, p in ((d, _xy(v)) for d, v in (xy or {}).items()) if d in known and p is not None}
+    pts = {}
+    if xy is not None and not isinstance(xy, dict):
+        ignored.append({"key": "xy", "dev": None, "value": xy, "why": "not an object"})
+        xy = {}
+    for d, v in (xy or {}).items():
+        p = _xy(v)
+        if d not in known or p is None:
+            ignored.append({"key": "xy", "dev": d, "value": v,
+                            "why": "unknown device" if d not in known else "not [x, y] of two finite numbers"})
+            continue
+        pts[d] = p
     full = [d for d in names if d in row and d in col]
     r0 = {d: row[d] for d in full}
     c0 = {d: col[d] for d in full}
     splits = split_collisions(r0, c0, pts)
     # devices without a full slot: a plan row / column they do have is kept (as the line of the planned devices with
     # that value, or a new line between); the rest goes next to their placed neighbours (median), in a new column
-    # right of that cell when it is taken. Fractional lines are new lines; compaction makes them integers.
+    # right of that cell when it is taken. Fractional lines are new lines (exact fractions: a walk to a free cell
+    # always ends); compaction makes them integers.
     orig_r = {d: row[d] for d in full}
     orig_c = {d: col[d] for d in full}
     nbr = _neighbours(c)
@@ -197,8 +250,12 @@ def pin_slots(c: Circuit, rows: dict | None, cols: dict | None, xy: dict | None 
         else:
             cc, how_c = (max(c0.values()) + 1 if c0 else 0), "new column"
         taken = {(r0[o], c0[o]) for o in r0}
-        step = 0.5
+        step, n = Fraction(1, 2), 0
         while (rr, cc) in taken:           # a new column right of the target (before the next one)
+            n += 1
+            if n > MAX_WALK:               # cannot happen with exact steps; a guard, reported
+                cc, how_c = max(c0.values()) + 1, "new column (walk bound)"
+                break
             cc += step
             step /= 2
             how_c = how_c.split(" +")[0] + " + new column"
@@ -218,7 +275,78 @@ def _line_of(v, orig: dict, now: dict):
     if same:
         return min(same)
     lo = [now[d] for d in orig if orig[d] < v]
-    return max(lo) + 0.5 if lo else min(now.values()) - 0.5
+    return max(lo) + Fraction(1, 2) if lo else min(now.values()) - Fraction(1, 2)
+
+
+def pin_coverage(c: Circuit, plan: dict | None) -> float:
+    """Share of the circuit's devices that the plan gives a full integer (row, col) slot."""
+    plan = plan or {}
+    rows, cols = plan.get("rows"), plan.get("cols")
+    if not isinstance(rows, dict) or not isinstance(cols, dict) or not c.devices:
+        return 0.0
+    n = sum(1 for d in c.devices if _int(rows.get(d.name)) is not None and _int(cols.get(d.name)) is not None)
+    return n / len(c.devices)
+
+
+# ============================================================================================ room for big blocks
+def block_sizes(c: Circuit) -> dict:
+    """block -> (w, h) of the symbol realize draws for it (n2s.realize.choose_symbol); primitives are at most one slot
+    and are left out."""
+    from .realize import block_name_widths, choose_symbol
+
+    widths = block_name_widths(c)
+    out = {}
+    for d in c.devices:
+        if d.kind in PRIMITIVE:
+            continue
+        try:
+            sym, _pm = choose_symbol(d, None, None, widths)
+        except Exception:  # noqa: BLE001 - no symbol, no size
+            sym = None
+        if sym is not None:
+            out[d.name] = (sym.w, sym.h)
+    return out
+
+
+def make_room(row: dict, col: dict, sizes: dict, ladder=None, reach: int = 40, clear: int = 20) -> list:
+    """Insert empty rows below / columns beside every block whose symbol does not fit one slot even at the largest
+    pitch of the exactness ladder and would cover another device's slot (realize draws a block from its row's top
+    downwards, centred on its column; `reach` is how far a neighbour's symbol extends from its column centre, `clear`
+    the routing clearance). The number of lines is computed for the first pitch of the ladder. In place on row / col;
+    returns [{"dev", "rows" | "cols": k, "after" | "before": line}]."""
+    if ladder is None:
+        from .engine7 import PITCH_LADDER as ladder
+    (px0, py0), (pxm, pym) = ladder[0], (max(p[0] for p in ladder), max(p[1] for p in ladder))
+    out = []
+    for d in sorted(sizes, key=lambda d: (row.get(d, 0), col.get(d, 0), d)):
+        if d not in row:
+            continue
+        w, h = sizes[d]
+        r, cc = row[d], col[d]
+        if h + clear > pym:
+            k = math.ceil((h + clear) / py0) - 1
+            half = w / 2 + reach + clear
+            if any(o != d and r < row[o] <= r + k and abs(col[o] - cc) * px0 < half for o in row):
+                for o, v in row.items():
+                    if v > r:
+                        row[o] = v + k
+                out.append({"dev": d, "rows": k, "after": r})
+        half = w / 2 + reach + clear
+        if half > pxm:
+            k = math.ceil(half / px0) - 1
+            r_hi = r + max(0, math.ceil((h + clear) / py0) - 1)
+            span = [o for o in row if o != d and r <= row[o] <= r_hi]
+            if any(cc < col[o] <= cc + k for o in span):
+                for o, v in col.items():
+                    if v > cc:
+                        col[o] = v + k
+                out.append({"dev": d, "cols": k, "after": cc})
+            if any(cc - k <= col[o] < cc for o in span):
+                for o, v in col.items():
+                    if v >= cc:
+                        col[o] = v + k
+                out.append({"dev": d, "cols": k, "before": cc})
+    return out
 
 
 # ============================================================================================ placement
@@ -240,9 +368,31 @@ def pin_place(c: Circuit, st=None, plan: dict | None = None):
     plan = plan or {}
     names = [d.name for d in c.devices]
     by = {d.name: d for d in c.devices}
-    orient = dict(plan.get("orient") or {})
+    ignored = []
+
+    def per_device(key) -> dict:
+        """plan[key] as {known device: value}; everything else recorded in `ignored` with its key."""
+        v = plan.get(key)
+        if v is None:
+            return {}
+        if not isinstance(v, dict):
+            ignored.append({"key": key, "dev": None, "value": v, "why": "not an object"})
+            return {}
+        out = {}
+        for d, x in v.items():
+            if d not in by:
+                ignored.append({"key": key, "dev": d, "value": x, "why": "unknown device"})
+            else:
+                out[d] = x
+        return out
+
+    orient = per_device("orient")
+    axis = per_device("axis")
+    first = per_device("first")
+    flip_h = per_device("flip_h")
     infos, _lvl = analyze_devices(c, orient)
     row, col, rep = pin_slots(c, plan.get("rows"), plan.get("cols"), plan.get("xy"))
+    room = make_room(row, col, block_sizes(c)) if row else []     # empty lines it inserts are kept (no compaction)
     pl = Placement(row=row, col=col, info=infos, n_rows=max(row.values(), default=-1) + 1,
                    n_cols=max(col.values(), default=-1) + 1, status="pinned", objective=0.0, solve_time=0.0)
     extra_pairs = plan_pairs(plan, set(names))
@@ -250,6 +400,9 @@ def pin_place(c: Circuit, st=None, plan: dict | None = None):
     groups, _ = symmetry_groups(st2, c)
     _choose_orientations(c, pl, st2, groups, orient)          # sides of transistors the plan leaves open; fixed set
     unsupported = []
+    for d in orient:
+        if requested_gate(orient, d) is not None and by[d].kind not in TRANSISTORS:
+            unsupported.append({"dev": d, "what": "orient.gate", "why": f"a {by[d].kind} has no gate side"})
     for d in names:
         if requested_flip_v(orient, d) and infos[d].upper is not None:
             if by[d].kind in FLIP_V_OK or by[d].kind in TWO_TERMINAL:
@@ -264,11 +417,21 @@ def pin_place(c: Circuit, st=None, plan: dict | None = None):
             if g is not None:
                 pl.flipH[d] = g == "R"
                 pl.fixed.add(d)
-    # two-terminal parts: axis and drawn direction
-    axis = plan.get("axis") or {}
-    first = plan.get("first") or {}
+    # two-terminal parts: axis and drawn direction; switches: the pin drawn on the left
     for d in names:
         dev, inf = by[d], infos[d]
+        if dev.kind == "switch":
+            ax = str(axis.get(d) or "").upper()[:1]
+            if ax == "V":
+                unsupported.append({"dev": d, "what": "axis V", "why": "the engine's switch symbol is horizontal"})
+            f = first.get(d)
+            if f is not None:
+                if f in ("p", "n") and "p" in dev.pins and "n" in dev.pins:
+                    pl.flipH[d] = f == "n"                    # p drawn on the right
+                    pl.fixed.add(d)
+                else:
+                    unsupported.append({"dev": d, "what": "first", "why": f"{f!r} is not p or n of switch {d}"})
+            continue
         if dev.kind not in TWO_TERMINAL or len(dev.pins) != 2:
             if d in axis or d in first:
                 unsupported.append({"dev": d, "what": "axis/first", "why": f"{dev.kind} is not a two-terminal part"})
@@ -277,6 +440,8 @@ def pin_place(c: Circuit, st=None, plan: dict | None = None):
         if r1 not in dev.pins or r2 not in dev.pins:
             continue
         ax = str(axis.get(d) or "").upper()[:1]
+        if d in axis and ax not in ("V", "H"):
+            ignored.append({"key": "axis", "dev": d, "value": axis[d], "why": "not V or H"})
         if ax == "H" and dev.kind not in HORIZONTAL_OK:
             unsupported.append({"dev": d, "what": "axis H", "why": f"no horizontal {dev.kind} symbol; drawn vertical"})
             ax = "V"
@@ -295,24 +460,50 @@ def pin_place(c: Circuit, st=None, plan: dict | None = None):
             if top is not None:
                 bot = r2 if top == r1 else r1
                 inf.upper, inf.lower = dev.pins[top], dev.pins[bot]
-                pl.flipV[d] = top == r2                      # upside-down rail markers where the drawing needs them
-        elif f is not None:
-            pl.flipH[d] = f == r2                            # the first role drawn on the right
-            pl.fixed.add(d)                                  # realize keeps the side (no p-towards-neighbours flip)
+            # for a two-terminal part flipV only decides its rail markers: upside down where a rail is on the
+            # 'wrong' side of the drawn direction (ground on top / supply at the bottom), as realize needs it
+            pl.flipV[d] = wrong_side_rail(inf.upper, inf.lower)
+        else:
+            pl.flipV[d] = False
+            if f is not None:
+                pl.flipH[d] = f == r2                        # the first role drawn on the right
+                pl.fixed.add(d)                              # realize keeps the side (no p-towards-neighbours flip)
     # blocks drawn mirrored
-    for d, v in (plan.get("flip_h") or {}).items():
-        if d not in by:
+    for d, v in flip_h.items():
+        if by[d].kind in PRIMITIVE and by[d].kind not in FLIP_H_OK:
+            unsupported.append({"dev": d, "what": "flip_h", "why": "only blocks take flip_h (transistors: "
+                                                                    "orient.gate, two-terminal parts and switches: "
+                                                                    "first)"})
             continue
-        if by[d].kind in PRIMITIVE:
-            unsupported.append({"dev": d, "what": "flip_h", "why": "only blocks take flip_h (transistors: orient.gate, "
-                                                                    "two-terminal parts: first)"})
+        if not isinstance(v, bool):
+            ignored.append({"key": "flip_h", "dev": d, "value": v, "why": "not a boolean"})
             continue
-        pl.flipH[d] = bool(v)
+        pl.flipH[d] = v
+    # drawn intent the plan could not carry (plan_from_drawing records it): reported with the rest
+    nc = plan.get("not_carried")
+    if nc is not None and not isinstance(nc, list):
+        ignored.append({"key": "not_carried", "dev": None, "value": nc, "why": "not a list"})
+        nc = []
+    for e in nc or []:
+        if isinstance(e, dict) and e.get("dev") in by and e.get("what"):
+            unsupported.append({"dev": e["dev"], "what": str(e["what"]), "why": str(e.get("why") or ""),
+                                "from": "drawing"})
+        else:
+            ignored.append({"key": "not_carried", "dev": e.get("dev") if isinstance(e, dict) else None, "value": e,
+                            "why": "not {dev (a device of the circuit), what, why}"})
     pl.pairs = list(extra_pairs)
-    pl.port_sides = dict(plan.get("port_side") or {})
+    ps = plan.get("port_side")
+    if ps is not None and not isinstance(ps, dict):
+        ignored.append({"key": "port_side", "dev": None, "value": ps, "why": "not an object"})
+        ps = {}
+    pl.port_sides = dict(ps or {})
     pl.auto_labels = set()
     pl.n_islands = 1
+    rep["ignored"] = rep["ignored"] + ignored
     rep["unsupported"] = unsupported
+    rep["room"] = room
+    rep["coverage"] = round(pin_coverage(c, plan), 4)
     rep["n_rows"], rep["n_cols"] = pl.n_rows, pl.n_cols
+    rep["slots"] = {d: [pl.row[d], pl.col[d]] for d in names}
     pl.pin_report = rep
     return pl
