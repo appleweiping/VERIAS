@@ -59,12 +59,13 @@ same selection, so arms differ only in who decides:
         -norepair (no repair round) -nocopy (no candidate C: the arms as before R1) -copyprefer (the loop arms
         choose by the prefer_c policy instead of the learned one) -nomirror (no B': candidate B as before R2)
         -nocheck (no arrangement checks in the draft repair or the look -> fix request: both as before R3; the
-        selection score keeps its arrangement terms) -briefv1 (the version-1 analysis brief, n2s.studio.brief.brief, instead of the
-        default version 2, n2s.studio.brief2: LLM_SPEC R5) -hintsv1 (the version-1 prior hints, draft_hints: every
-        decision kind, up to HINT_LINES, under DRAFT_HINTS_V1, instead of the default confident_hints: relations with
-        p >= HINT_MIN_CONF only) -exv1 (the version-1 exemplar section: k grids at any similarity under DRAFT_EXEMPLARS,
-        instead of the default exemplar_section: similarity >= EX_MIN_SIM only, the top one transferred onto this
-        circuit's devices); the record's 'config' says what each one changed.
+        selection score keeps its arrangement terms) -briefv1 (the version-1 analysis brief, n2s.studio.brief.brief,
+        instead of the default version 2, n2s.studio.brief2: LLM_SPEC R5) -hintsv1 (the version-1 prior hints,
+        draft_hints: every decision kind, up to HINT_LINES, under DRAFT_HINTS_V1, instead of the default
+        confident_hints: relations with p >= HINT_MIN_CONF only) -exv1 (the version-1 exemplar section: k grids at
+        any similarity under DRAFT_EXEMPLARS, instead of the default exemplar_section: similarity >= EX_MIN_SIM
+        only, the top one transferred onto this circuit's devices); the record's 'config' says what each one
+        changed.
         Arrangement checks (LLM_SPEC R3; n2s.studio.arrangecheck.findings, reference-free): a draft that reaches
         more than half of its wireable devices only through labels is sent back with that finding while a repair
         round is left (as LLM-direct, n2s.baselines.llm_direct7.run); each look -> fix request lists the version's
@@ -115,7 +116,7 @@ Selection (reference-free; every version's score is recorded in <out>/selection.
         + W_ARRANGEMENT x arrangement (LLM_SPEC R3; n2s.studio.arrangecheck, reference-free: -(breaking mirror pairs /
           ruled neighbour pairs + conflicts with the prior's relations of p >= 0.85 / such relations + 1 for a strip
           wider than the dev p90 of its size class), in [-3, 0]; W_ARRANGEMENT 4 from the dev calibration on the
-          pilot candidate sets, DEV_LOG R3)
+          pilot candidate sets, DEV_LOG R3: dev-tuned, confirmed on val)
         + label_only (-LABEL_ONLY_PENALTY = -4 when more than half of the wireable devices reach the others only
           through labels: the must-fix of the draft repair, not a gate failure, so the engine's all-label rungs stay
           deliverable)
@@ -196,11 +197,13 @@ MIRROR_POLICY = "replace"
 HINT_LINES = 90                      # lines of prior hints in the draft request (at most)
 # LLM_SPEC R5 (a): the default hints are the prior's pairwise relations with p >= HINT_MIN_CONF only (confident_hints;
 # -hintsv1: draft_hints, every kind); their measured agreement with the official drawings of the dev hold-out
-# families is quoted in the hints header (prompts.HINT_PRECISION; DEV_LOG R5 part 4)
+# families and their near duplicates is quoted in the hints header (prompts.HINT_PRECISION; DEV_LOG R5 part 4).
+# Dev-tuned on the dev_confirm90 pairs; confirmed on val (EXPERIMENT_PROTOCOL, r7-llm review)
 HINT_MIN_CONF = 0.85
 DRAFT_EXEMPLARS = 3                  # k exemplars in the draft request (-noex: 0)
 # LLM_SPEC R5 (b): the default exemplar section shows only exemplars of topology similarity >= EX_MIN_SIM (the R1 gate:
-# copies below 0.6 lose) and the top one transferred onto the query's devices (exemplar_section; -exv1: as before)
+# copies below 0.6 lose) and the top one transferred onto the query's devices (exemplar_section; -exv1: as before).
+# It inherits the gate's in-sample choice on dev90 (2-fold CV of the gate: +0.028 vs +0.034); confirmed on val
 EX_MIN_SIM = 0.6
 REPAIR_ROUNDS = 2                    # repair rounds after the draft (-norepair: 0)
 DRAFT_MAX_TOKENS = 32000             # as the direct baseline
@@ -210,9 +213,11 @@ CONVENTIONS = Path(__file__).resolve().parent / "knowledge" / "learned_conventio
 # -LABEL_ONLY_PENALTY for a drawing that reaches more than half of its wireable devices only through labels (fixed:
 # the must-fix), 'arrangement' the soft checks (arrangecheck.arrangement_term in [-3, 0]: breaking mirror pairs /
 # ruled pairs + prior conflicts / confident prior relations + strip), weighted by the dev calibration on the pilot
-# candidate sets (DEV_LOG R3, scripts/r7/analyze_r3.py: probe30 A / B' / C, w over 0 .. 32; at 4 the A / B gain is
-# significant on the pilot sets and on the LLM-direct dev90 check and no policy loses on average on either; at 8 the
-# pilot A / B / C choice loses, and larger weights let the term, up to 3 w, outweigh drawcheck errors (10 each))
+# candidate sets (DEV_LOG R3, scripts/r7/analyze_r3.py: probe30 A / B' / C, w over 0 .. 32; at 4 no policy loses on
+# average; at 8 the pilot A / B / C choice loses, and larger weights let the term, up to 3 w, outweigh drawcheck errors
+# (10 each)). Dev-tuned and in-sample (r7-llm review): the pilot's +0.0098 is 5 W / 0 L (exact p 0.0625), and on the
+# 60 dev90 pairs outside the calibration the A / B gain is +0.0020, Wilcoxon p 0.32 (not significant); confirmed on
+# val with w = 4 pre-registered (EXPERIMENT_PROTOCOL), at a readability cost (picks: crossings +0.58, bends +4.5)
 LABEL_ONLY_PENALTY = 4.0
 W_ARRANGEMENT = 4.0
 WEIGHTS = {"drawcheck": 1.0, "compactness": 1.0, "prior_ll": 1.0, "labels": 1.0, "arrangement": W_ARRANGEMENT,
