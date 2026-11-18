@@ -592,7 +592,7 @@ def test_tcl_edit_with_a_floating_or_dangling_wire_is_blamed(ota):
     s = ota
     n0 = len(s.versions)
     d0 = s.drawing(0)
-    x0, y0, x1, y1 = d0.bounds()
+    _, y0, x1, _ = d0.bounds()
     st = O.precheck(s.circuit, s.versions[0].sch)
     assert st["dangling"] == [] and st["floating"] == []
     v, res = O.apply_ops(s, 0, [{"op": "tcl", "script": f"n2s_addwire {x1 + 100:g} {y0:g} {x1 + 100:g} {y0 + 40:g}"}])
@@ -605,7 +605,8 @@ def test_tcl_edit_with_a_floating_or_dangling_wire_is_blamed(ota):
     # a stub off the left-most signal port (wired to its device on the right), pointing away from the drawing
     port = min((lab for lab in d0.labels if lab.kind == "port" and not O._is_rail(lab.net)), key=lambda lab: lab.x)
     assert not any(lab.y == port.y and lab.x < port.x for lab in d0.labels)
-    v, res = O.apply_ops(s, 0, [{"op": "tcl", "script": f"n2s_addwire {port.x:g} {port.y:g} {port.x - 40:g} {port.y:g}"}])
+    stub = f"n2s_addwire {port.x:g} {port.y:g} {port.x - 40:g} {port.y:g}"
+    v, res = O.apply_ops(s, 0, [{"op": "tcl", "script": stub}])
     r = res[0]
     assert r["status"] == "failed" and [b["kind"] for b in r["blame"]] == ["dangling_wire"], r
     assert r["blame"][0]["points"] == [[port.x - 40, port.y]] and port.net in r["reason"]

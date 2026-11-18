@@ -73,7 +73,7 @@ def cell_circuit(circuit: Circuit, model: str) -> Circuit:
 def _subcircuit_symbol(model: str, block: XS.HouseSym, ports: list) -> XS.HouseSym:
     """The block's geometry as a type=subcircuit symbol named <model>.sym, pins named as the definition's ports."""
     by_lower = {p.lower(): p for p in ports}
-    geo = {r: (x, y) for r, x, y in block.pins}
+    geo = {r.lower(): (x, y) for r, x, y in block.pins}     # a read-back cell symbol has its pins in port case
     # a generic block (n2s_sub<n>.sym, pins p0..p<n-1>) has its pins in the order of the definition's ports - the
     # contract the editor-scripting prompts state - so p<i> becomes port i
     generic = len(geo) == len(ports) and all(re.fullmatch(r"p\d+", r) for r in geo)

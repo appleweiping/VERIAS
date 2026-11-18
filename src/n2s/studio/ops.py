@@ -2200,9 +2200,8 @@ def apply_ops(session, base: int, ops: list, *, tag: str | None = None, seed: in
                 if pb["note"]:
                     r["reason"] = "; ".join(x for x in (r["reason"], pb["note"]) if x)
                 if not v.deliverable:
-                    r["reason"] = ("; ".join(x for x in (r["reason"], f"v{v.idx} is not deliverable "
-                                                         f"({v.checks.get('error') or v.checks.get('diffs') or 'gate'})")
-                                             if x))
+                    why = v.checks.get("error") or v.checks.get("diffs") or "gate"
+                    r["reason"] = "; ".join(x for x in (r["reason"], f"v{v.idx} is not deliverable ({why})") if x)
                 r["reason"] = r["reason"][:900]
 
     # ---------------------------------------------------------------- edit ops
