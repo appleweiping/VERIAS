@@ -132,3 +132,48 @@ Reading:
 Decision: the loop as built is presentation polish, not an LLM contribution to the arrangement. Redesign after the
 diagnosis (what feedback or knowledge would change the arrangement), and re-measure after the engine readability
 changes (B's readability, selection).
+
+## 2026-11-18: live knob ablations of the draft's context on the 30-pair probe (code b0577d19)
+
+Run: `scripts/r7/run_studio.py --split dev --arm draft_only,draft_only-noprior,draft_only-noex,draft_only-nobrief,
+draft_only-norules --ids <dev_probe30> --jobs 2` (one live draft per pair and arm; `draft_only` replays the pilot's
+draft from the cache; every other arm is a fresh sample). Each knob removes one section of the draft request; the
+request is otherwise byte-identical. 30/30 deliverable in every arm, no infrastructure failures. DF-X v1 (before
+the R0 metric fix). Paired differences vs `draft_only` (the full context: brief + house rules + prior hints +
+exemplars):
+
+| removed | DF-X_all | diff | 95% CI | W/T/L | Wilcoxon p | simple | medium | complex |
+|---|---|---|---|---|---|---|---|---|
+| nothing (draft_only) | 0.647 | | | | | | | |
+| prior hints (-noprior) | 0.644 | -0.003 | [-0.030, +0.026] | 11/5/14 | 0.69 | +0.019 | -0.026 | -0.001 |
+| exemplars (-noex) | 0.615 | -0.031 | [-0.071, +0.003] | 10/2/18 | 0.13 | -0.062 | -0.038 | +0.006 |
+| brief (-nobrief) | 0.681 | **+0.034** | [+0.006, +0.062] | 19/5/6 | 0.009 | +0.066 | +0.039 | -0.003 |
+| house rules (-norules) | 0.613 | **-0.033** | [-0.064, -0.004] | 9/2/19 | 0.034 | +0.007 | -0.062 | -0.045 |
+| all context (llm_direct) | 0.628 | -0.019 | [-0.053, +0.014] | 13/3/14 | 0.46 | -0.002 | -0.046 | -0.009 |
+
+Terms (mean over the 30 pairs):
+
+| arm | row_ari | col_ari | orient_inv | pair_recall | port_side | label_f1 | crossings | bends | util |
+|---|---|---|---|---|---|---|---|---|---|
+| draft_only | 0.479 | 0.592 | 0.760 | 0.523 | 0.769 | 0.574 | 0.30 | 10.1 | 0.172 |
+| -noprior | 0.503 | 0.603 | 0.762 | 0.481 | 0.753 | 0.564 | 0.27 | 9.8 | 0.169 |
+| -noex | 0.478 | 0.538 | 0.737 | 0.465 | 0.766 | 0.565 | 0.17 | 12.8 | 0.174 |
+| -nobrief | 0.570 | 0.621 | 0.790 | 0.597 | 0.763 | 0.618 | 0.30 | 13.1 | 0.160 |
+| -norules | 0.547 | 0.563 | 0.770 | 0.333 | 0.705 | 0.479 | 0.00 | 6.3 | 0.141 |
+
+Reading (component verdicts; the project rule is that a component whose removal does not hurt must be redesigned):
+1. **Brief: harmful as designed.** Removing it improves every arrangement term (rows +0.091, mirror pairs +0.074,
+   orientation +0.030, labels +0.044), on simple and medium circuits; complex is flat. It costs readability nothing
+   it gains back (bends 10.1 -> 13.1 without it). Redesign: the r7-llm workflow's R5 step now diagnoses which brief
+   statements pull drafts away from official drawings (per pair, and per claim against the official dev drawings)
+   and rewrites it; the old brief stays as knob -briefv1 for the live re-check.
+2. **House rules: useful.** Removing them loses mirror pairs (0.523 -> 0.333), port sides and labels; medium and
+   complex lose 0.05-0.06. But they also hold rows away from the official ones (row_ari 0.479 with, 0.547 without),
+   so some row/grouping rules disagree with how official drawings are drawn: the R6 batch checks each rule against
+   its measured dev rate.
+3. **Exemplars: useful** (-0.031, the CI touches 0; simple -0.062, medium -0.038): they carry tau_y, columns and
+   mirror pairs. R5 keeps them and shows the close exemplar's arrangement transferred onto the query's devices.
+4. **Prior hints: no effect.** Pruned to the confident relations (p >= 0.85) in R5; old hints as knob -hintsv1.
+5. The full context beats no context by only +0.019 because the brief cancels the exemplars and house rules.
+Next: live check of the redesigned context on the probe (new vs -briefv1 vs -nobrief), then the 90-pair
+confirmation of every arm at one commit.

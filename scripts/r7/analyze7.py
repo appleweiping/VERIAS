@@ -244,7 +244,10 @@ def main() -> int:
     if a.out:
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)
         Path(a.out).write_text(txt)
-    print(txt[:6000])
+    if len(txt) > 6000 and not a.out:
+        print(txt[:6000] + f"\n... truncated ({len(txt)} characters): use --out FILE for the full report")
+    else:
+        print(txt[:6000] + (f"\n... ({len(txt)} characters; full report in {a.out})" if len(txt) > 6000 else ""))
     return 0
 
 
