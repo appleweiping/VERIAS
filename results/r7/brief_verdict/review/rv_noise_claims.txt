@@ -1,0 +1,15 @@
+brief2       nobrief      n=514 pairs=28 disc= 58 (0.113)  A-only 40 (off 24)  B-only 18 (off 12)  net(A-B vs off)  +2  agree_off 416/414  | brief text differs (v2 vs none), same commit
+briefv1      nobrief      n=514 pairs=28 disc= 60 (0.117)  A-only 35 (off 19)  B-only 25 (off 13)  net(A-B vs off)  +2  agree_off 416/414  | brief text differs (v1 vs none), same commit
+brief2       briefv1      n=514 pairs=28 disc= 62 (0.121)  A-only 37 (off 21)  B-only 25 (off 15)  net(A-B vs off)  +0  agree_off 416/416  | brief v2 vs v1, same commit
+old_v1       old_noprior  n=514 pairs=28 disc= 74 (0.144)  A-only 31 (off 21)  B-only 43 (off 34)  net(A-B vs off) -14  agree_off 377/391  | b0577d19: same v1 brief, hints differ (no effect measured)
+old_v1       old_noex     n=514 pairs=28 disc= 84 (0.163)  A-only 39 (off 24)  B-only 45 (off 32)  net(A-B vs off) -10  agree_off 377/387  | b0577d19: same v1 brief, exemplars differ
+old_noprior  old_noex     n=514 pairs=28 disc= 76 (0.148)  A-only 41 (off 26)  B-only 35 (off 21)  net(A-B vs off)  +4  agree_off 391/387  | b0577d19: same v1 brief, hints vs exemplars
+old_v1       old_norules  n=514 pairs=28 disc=104 (0.202)  A-only 59 (off 42)  B-only 45 (off 27)  net(A-B vs off) +16  agree_off 377/361  | b0577d19: same v1 brief, house rules differ
+old_nobrief  nobrief      n=514 pairs=28 disc= 77 (0.150)  A-only 42 (off 22)  B-only 35 (off 25)  net(A-B vs off) -13  agree_off 401/414  | no brief in both, b0577d19 vs 594528a4 (hints/ex/rules changed)
+llmdirect    nobrief      n=514 pairs=28 disc= 79 (0.154)  A-only 34 (off 15)  B-only 45 (off 32)  net(A-B vs off) -23  agree_off 391/414  | no brief in both; LLM-direct vs draft_only-nobrief
+old_nobrief  llmdirect    n=514 pairs=28 disc= 72 (0.140)  A-only 45 (off 29)  B-only 27 (off 15)  net(A-B vs off) +10  agree_off 401/391  | no brief in both; b0577d19 nobrief vs LLM-direct
+briefv1      old_v1       n=514 pairs=28 disc= 93 (0.181)  A-only 51 (off 40)  B-only 42 (off 16)  net(A-B vs off) +39  agree_off 416/377  | v1 brief in both, 594528a4 vs b0577d19
+brief2-nobrief net bootstrap over pairs 95%: -17 23
+simple claims 56 net 1 disc 3
+medium claims 141 net -2 disc 6
+complex claims 317 net 3 disc 49

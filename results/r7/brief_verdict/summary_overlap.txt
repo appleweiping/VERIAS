@@ -1,0 +1,43 @@
+== atomic drawing implications of brief2 (unique per pair) by kind/part: hint status, transfer-grid status
+tail.rail_side: n=75 hint dup=41 contra=0 other=1 absent=33 notexpr=0 | grid agree=52 contra=16 unknown=1 n/a=0 no_transfer=6
+cascode.order(implied): n=69 hint dup=32 contra=2 other=0 absent=35 notexpr=0 | grid agree=38 contra=5 unknown=10 n/a=0 no_transfer=16
+cascode.same_col: n=67 hint dup=0 contra=0 other=33 absent=34 notexpr=0 | grid agree=14 contra=28 unknown=10 n/a=0 no_transfer=15
+signal_path.ltr_step: n=53 hint dup=6 contra=1 other=11 absent=35 notexpr=0 | grid agree=25 contra=4 unknown=3 n/a=0 no_transfer=21
+mirror.one_row: n=43 hint dup=23 contra=0 other=0 absent=20 notexpr=0 | grid agree=30 contra=7 unknown=3 n/a=0 no_transfer=3
+tail_centred.centred: n=38 hint dup=0 contra=0 other=0 absent=0 notexpr=38 | grid agree=0 contra=0 unknown=0 n/a=35 no_transfer=3
+mirror_ref_end.ref_at_end: n=33 hint dup=0 contra=0 other=0 absent=0 notexpr=33 | grid agree=0 contra=0 unknown=0 n/a=31 no_transfer=2
+bias_branch.outside: n=32 hint dup=0 contra=0 other=0 absent=0 notexpr=32 | grid agree=0 contra=0 unknown=0 n/a=25 no_transfer=7
+diff_pair.level: n=28 hint dup=13 contra=0 other=1 absent=14 notexpr=0 | grid agree=21 contra=1 unknown=1 n/a=0 no_transfer=5
+diff_pair.mirrored: n=28 hint dup=0 contra=0 other=0 absent=0 notexpr=28 | grid agree=17 contra=5 unknown=1 n/a=0 no_transfer=5
+mirror_load.one_row: n=28 hint dup=11 contra=0 other=0 absent=17 notexpr=0 | grid agree=24 contra=3 unknown=0 n/a=0 no_transfer=1
+feedback.outside: n=18 hint dup=0 contra=0 other=0 absent=0 notexpr=18 | grid agree=0 contra=0 unknown=0 n/a=14 no_transfer=4
+common_gate.level: n=14 hint dup=8 contra=0 other=2 absent=4 notexpr=0 | grid agree=7 contra=0 unknown=0 n/a=0 no_transfer=7
+common_gate.mirrored: n=14 hint dup=0 contra=0 other=0 absent=0 notexpr=14 | grid agree=5 contra=2 unknown=0 n/a=0 no_transfer=7
+stack.same_col: n=5 hint dup=0 contra=0 other=3 absent=2 notexpr=0 | grid agree=1 contra=2 unknown=0 n/a=0 no_transfer=2
+stack.order(implied): n=5 hint dup=3 contra=0 other=0 absent=2 notexpr=0 | grid agree=1 contra=2 unknown=0 n/a=0 no_transfer=2
+load.one_row: n=5 hint dup=3 contra=0 other=0 absent=2 notexpr=0 | grid agree=3 contra=1 unknown=0 n/a=0 no_transfer=1
+inverter.same_col: n=4 hint dup=1 contra=0 other=3 absent=0 notexpr=0 | grid agree=0 contra=0 unknown=0 n/a=0 no_transfer=4
+inverter.p_above_n: n=4 hint dup=4 contra=0 other=0 absent=0 notexpr=0 | grid agree=0 contra=0 unknown=0 n/a=0 no_transfer=4
+cross_coupled.level: n=3 hint dup=3 contra=0 other=0 absent=0 notexpr=0 | grid agree=0 contra=0 unknown=0 n/a=0 no_transfer=3
+cross_coupled.mirrored: n=3 hint dup=0 contra=0 other=0 absent=0 notexpr=3 | grid agree=0 contra=0 unknown=0 n/a=0 no_transfer=3
+source_coupled_group.one_row: n=3 hint dup=0 contra=0 other=0 absent=3 notexpr=0 | grid agree=0 contra=0 unknown=0 n/a=0 no_transfer=3
+
+simple {'n': 41, 'expr': 33, 'hdup': 16, 'hcontra': 0, 'hother': 8, 'habsent': 9, 'gagree': 15, 'gcontra': 3, 'given': 25, 'contra': 3, 'only_brief': 15, 'given_not_contra': 23} given%=61.0 contra%=7.3 only_brief%=36.6
+medium {'n': 166, 'expr': 123, 'hdup': 55, 'hcontra': 3, 'hother': 22, 'habsent': 43, 'gagree': 33, 'gcontra': 11, 'given': 67, 'contra': 14, 'only_brief': 85, 'given_not_contra': 67} given%=40.4 contra%=8.4 only_brief%=51.2
+complex {'n': 365, 'expr': 250, 'hdup': 77, 'hcontra': 0, 'hother': 24, 'habsent': 149, 'gagree': 190, 'gcontra': 62, 'given': 198, 'contra': 62, 'only_brief': 110, 'given_not_contra': 193} given%=54.2 contra%=17.0 only_brief%=30.1
+all {'n': 572, 'expr': 406, 'hdup': 148, 'hcontra': 3, 'hother': 54, 'habsent': 201, 'gagree': 238, 'gcontra': 76, 'given': 290, 'contra': 79, 'only_brief': 210, 'given_not_contra': 283} given%=50.7 contra%=13.8 only_brief%=36.7
+
+== structure identity: S lines cited by S-id in hint rationales
+simple structs shown 14 cited in hints 10 hint lines 100 citing S 15 type-consistent 15 dev91/93 lines 8 20 S chars 1395 S head 394 S evidence 987 S cited chars 1019 nobrief dangling S lines 15
+medium structs shown 74 cited in hints 41 hint lines 578 citing S 61 type-consistent 58 dev91/93 lines 60 84 S chars 10091 S head 2528 S evidence 7489 S cited chars 5958 nobrief dangling S lines 61
+complex structs shown 160 cited in hints 59 hint lines 854 citing S 72 type-consistent 63 dev91/93 lines 179 41 S chars 24600 S head 5772 S evidence 18668 S cited chars 9317 nobrief dangling S lines 72
+all structs shown 248 cited in hints 110 hint lines 1532 citing S 148 type-consistent 136 dev91/93 lines 247 145 S chars 36086 S head 8694 S evidence 27144 S cited chars 16294 nobrief dangling S lines 148
+
+== percentages
+simple n 26 same convention in a house rule 18 identical number in that rule 15 no house-rule counterpart 8
+medium n 81 same convention in a house rule 64 identical number in that rule 31 no house-rule counterpart 17
+complex n 182 same convention in a house rule 155 identical number in that rule 80 no house-rule counterpart 27
+all n 289 same convention in a house rule 237 identical number in that rule 126 no house-rule counterpart 52
+
+== netlist facts: ports in .subckt 197 / 198 ; signal steps whose two nets are pins of that device in the attribute table 112 / 112
+== dangling: nobrief note names analysis 30 /30; house-rules mentions of "brief" per request {2} ; pairs without exemplar section 10

@@ -1,0 +1,63 @@
+== v2, same commit 594528a4 ==
+brief2 - nobrief (v2)                                   n=30 mean +0.0026 CI [-0.020, +0.026] sd 0.0664 W/T/L 13/3/14 wil 0.934 sign 1.0
+briefv1 - nobrief (v2)                                  n=30 mean -0.0159 CI [-0.048, +0.017] sd 0.0907 W/T/L 10/4/16 wil 0.247 sign 0.327
+brief2 - briefv1 (v2)                                   n=30 mean +0.0185 CI [-0.006, +0.045] sd 0.0712 W/T/L 15/3/12 wil 0.279 sign 0.701
+== v2, b0577d19 (r5_knobs per-pair diffs vs old draft_only = v1 brief) ==
+old draft_only-noprior - old draft_only (v2)            n=30 mean -0.0034 CI [-0.031, +0.026] sd 0.0814 W/T/L 11/5/14 wil 0.653 sign 0.69
+old draft_only-noex - old draft_only (v2)               n=30 mean -0.0318 CI [-0.076, +0.006] sd 0.1174 W/T/L 10/3/17 wil 0.178 sign 0.248
+old draft_only-nobrief - old draft_only (v2)            n=30 mean +0.0337 CI [+0.005, +0.062] sd 0.0789 W/T/L 19/5/6 wil 0.01 sign 0.015
+old draft_only-norules - old draft_only (v2)            n=30 mean -0.0366 CI [-0.066, -0.008] sd 0.0791 W/T/L 8/4/18 wil 0.019 sign 0.076
+old llm_direct - old draft_only (v2)                    n=30 mean -0.0212 CI [-0.057, +0.013] sd 0.0960 W/T/L 13/3/14 wil 0.455 sign 1.0
+== v1 DF-X (all records carry it) ==
+brief2 - nobrief (v1)                                   n=30 mean -0.0009 CI [-0.025, +0.023] sd 0.0680 W/T/L 12/3/15 wil 0.662 sign 0.701
+old_noprior - old_v1 (v1)                               n=30 mean -0.0028 CI [-0.030, +0.026] sd 0.0808 W/T/L 11/5/14 wil 0.692 sign 0.69
+old_nobrief - nobrief (v1)                              n=30 mean +0.0106 CI [-0.026, +0.049] sd 0.1061 W/T/L 17/3/10 wil 0.5 sign 0.248
+llmdirect - nobrief (v1)                                n=30 mean -0.0424 CI [-0.078, -0.007] sd 0.1010 W/T/L 11/4/15 wil 0.056 sign 0.557
+old_nobrief - llmdirect (v1)                            n=30 mean +0.0530 CI [+0.021, +0.087] sd 0.0948 W/T/L 18/3/9 wil 0.005 sign 0.122
+briefv1 - old_v1 (v1)                                   n=30 mean +0.0045 CI [-0.030, +0.038] sd 0.0978 W/T/L 16/3/11 wil 0.611 sign 0.442
+old_noprior - old_noex (v1)                             n=30 mean +0.0285 CI [-0.007, +0.069] sd 0.1108 W/T/L 20/3/7 wil 0.039 sign 0.019
+== term contributions to brief2 - nobrief DF-X v2 (per pair diff / n defined terms, averaged) ==
+  tau_x_abs    contribution +0.0016 [-0.0060, +0.0095]  raw mean diff +0.012 over 30 pairs; pairs differing 22
+  tau_y_pos    contribution -0.0017 [-0.0059, +0.0023]  raw mean diff -0.014 over 30 pairs; pairs differing 20
+  row_ari      contribution -0.0066 [-0.0188, +0.0028]  raw mean diff -0.050 over 30 pairs; pairs differing 20
+  col_ari      contribution +0.0072 [-0.0007, +0.0161]  raw mean diff +0.051 over 30 pairs; pairs differing 21
+  orient_inv   contribution +0.0004 [-0.0069, +0.0063]  raw mean diff +0.003 over 30 pairs; pairs differing 17
+  pair_recall  contribution +0.0005 [-0.0068, +0.0076]  raw mean diff +0.001 over 23 pairs; pairs differing 11
+  port_side    contribution -0.0047 [-0.0121, +0.0023]  raw mean diff -0.036 over 30 pairs; pairs differing 13
+  label_f1     contribution +0.0060 [-0.0020, +0.0151]  raw mean diff +0.062 over 23 pairs; pairs differing 13
+label_f1 pairs where brief2 != nobrief: [('ag-1211', 0.82, 0.95, 0.89), ('ag-1324', 0.8, 0.78, 0.83), ('ag-1546', 0.92, 1.0, 0.91), ('ag-1758', 1.0, 0.4, 0.57), ('ag-2455', 0.92, 0.74, 0.77), ('ag-2456', 0.64, 0.67, 0.7), ('ag-2460', 0.69, 0.67, 0.69), ('ag-2484', 0.86, 0.75, 0.86), ('ag-2533', 0.71, 0.77, 0.62), ('ag-2580', 0.92, 0.77, 0.77), ('ag-972', 0.8, 0.5, 0.5), ('ct-013', 0.67, 0.0, 0.67), ('i2n-1733', 0.67, 1.0, 0.67)]
+port_side pairs where brief2 != nobrief: [('ag-1077', 0.5, 0.75, 0.75), ('ag-1211', 0.67, 1.0, 0.89), ('ag-1324', 0.67, 0.33, 0.44), ('ag-1446', 0.43, 0.57, 0.57), ('ag-2456', 0.67, 0.56, 0.56), ('ag-2484', 0.5, 0.88, 0.5), ('ag-2533', 0.83, 1.0, 0.67), ('ar-2052', 0.8, 0.6, 0.8), ('ar-2393', 0.75, 1.0, 0.62), ('ar-4585', 0.71, 0.86, 0.86), ('ct-013', 1.0, 0.67, 1.0), ('i2n-1732', 0.75, 1.0, 0.75), ('i2n-1733', 0.86, 1.0, 0.71)]
+port_side means (pairs where defined):
+  brief2       0.774 n=30
+  nobrief      0.810 n=30
+  briefv1      0.724 n=30
+  old_v1       0.769 n=30
+  old_noprior  0.753 n=30
+  old_noex     0.766 n=30
+  old_nobrief  0.763 n=30
+  old_norules  0.705 n=30
+  llmdirect    0.696 n=30
+label_f1 v2 means (594528a4 arms) / v1 label_f1 all arms:
+  brief2       v1 label_f1 0.592 n=29
+  nobrief      v1 label_f1 0.562 n=28
+  briefv1      v1 label_f1 0.572 n=29
+  old_v1       v1 label_f1 0.574 n=28
+  old_noprior  v1 label_f1 0.564 n=28
+  old_noex     v1 label_f1 0.565 n=29
+  old_nobrief  v1 label_f1 0.618 n=28
+  old_norules  v1 label_f1 0.479 n=28
+  llmdirect    v1 label_f1 0.575 n=28
+== brief2 - nobrief by tier / source (v2) ==
+  complexity=complex          n=10 mean -0.0108
+  complexity=medium           n=10 mean +0.0097
+  complexity=simple           n=10 mean +0.0088
+  source=amsnet           n= 2 mean +0.0592
+  source=analoggenie      n=15 mean -0.0157
+  source=analogretriever  n= 8 mean +0.0222
+  source=circuitthink     n= 1 mean +0.0865
+  source=image2net        n= 3 mean -0.0233
+  source=ltspice          n= 1 mean +0.0000
+MDE (80% power, two-sided 5%) n=30: 0.0340
+MDE (80% power, two-sided 5%) n=60: 0.0240
+MDE (80% power, two-sided 5%) n=90: 0.0196
+MDE (80% power, two-sided 5%) n=180: 0.0139

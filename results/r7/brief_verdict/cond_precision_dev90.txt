@@ -1,0 +1,44 @@
+rows 1212; skipped {'unanswerable': 23}
+all90: claims 1212, draft follows 841, official follows 858; draft breaks 371, official follows those 141 (0.38); aligned flags 61, right 43
+   stated rate [0.85,9): breaks 48, official follows 32 (0.67)
+   stated rate [0.8,0.85): breaks 72, official follows 37 (0.51)
+   stated rate [0.7,0.8): breaks 60, official follows 24 (0.40)
+   stated rate [0,0.7): breaks 111, official follows 30 (0.27)
+probe30: claims 514, draft follows 326, official follows 361; draft breaks 188, official follows those 79 (0.42); aligned flags 37, right 27
+   stated rate [0.85,9): breaks 29, official follows 19 (0.66)
+   stated rate [0.8,0.85): breaks 44, official follows 25 (0.57)
+   stated rate [0.7,0.8): breaks 31, official follows 15 (0.48)
+   stated rate [0,0.7): breaks 53, official follows 14 (0.26)
+other60: claims 698, draft follows 515, official follows 497; draft breaks 183, official follows those 62 (0.34); aligned flags 24, right 16
+   stated rate [0.85,9): breaks 19, official follows 13 (0.68)
+   stated rate [0.8,0.85): breaks 28, official follows 12 (0.43)
+   stated rate [0.7,0.8): breaks 29, official follows 9 (0.31)
+   stated rate [0,0.7): breaks 58, official follows 16 (0.28)
+by kind@qual, other60 / all90: breaks, official follows those, precision
+  io_side@in: other60 28/8 (0.29) | all90 50/9 (0.18); aligned flags all90 0 right 0
+  feedback@-: other60 19/4 (0.21) | all90 30/7 (0.23); aligned flags all90 0 right 0
+  io_side@out: other60 21/4 (0.19) | all90 30/9 (0.30); aligned flags all90 0 right 0
+  tail_centred@high: other60 5/0 (0.00) | all90 24/11 (0.46); aligned flags all90 1 right 0
+  diff_pair@medium: other60 7/5 (0.71) | all90 21/12 (0.57); aligned flags all90 15 right 10
+  mirror_load_mirrored@high: other60 6/5 (0.83) | all90 21/16 (0.76); aligned flags all90 8 right 8
+  cascode@medium|shared: other60 8/3 (0.38) | all90 20/6 (0.30); aligned flags all90 0 right 0
+  signal_path@names: other60 14/5 (0.36) | all90 19/7 (0.37); aligned flags all90 4 right 2
+  cascode@low|shared: other60 10/6 (0.60) | all90 18/10 (0.56); aligned flags all90 0 right 0
+  mirror_mirrored@medium|one: other60 5/4 (0.80) | all90 15/12 (0.80); aligned flags all90 8 right 8
+  bias_branch@medium: other60 8/1 (0.12) | all90 11/1 (0.09); aligned flags all90 2 right 1
+  tail_centred@medium: other60 5/0 (0.00) | all90 11/0 (0.00); aligned flags all90 0 right 0
+  signal_path@topology: other60 3/2 (0.67) | all90 8/3 (0.38); aligned flags all90 1 right 0
+  mirror_ref_end@medium|several: other60 6/1 (0.17) | all90 8/1 (0.12); aligned flags all90 2 right 1
+  mirror_mirrored@high|several: other60 4/3 (0.75) | all90 8/6 (0.75); aligned flags all90 3 right 3
+  mirror@high|one: other60 4/0 (0.00) | all90 7/2 (0.29); aligned flags all90 0 right 0
+  common_gate_pair@gate: other60 1/0 (0.00) | all90 6/3 (0.50); aligned flags all90 5 right 3
+  mirror_mirrored@high|one: other60 2/0 (0.00) | all90 6/2 (0.33); aligned flags all90 2 right 2
+  converter_inductor@-: other60 3/3 (1.00) | all90 6/6 (1.00); aligned flags all90 0 right 0
+  cascode@high|shared: other60 2/0 (0.00) | all90 6/0 (0.00); aligned flags all90 0 right 0
+  bias_branch@high: other60 3/0 (0.00) | all90 5/0 (0.00); aligned flags all90 1 right 0
+  tail@high: other60 0/0 (0.00) | all90 5/2 (0.40); aligned flags all90 0 right 0
+  tail@medium: other60 1/0 (0.00) | all90 4/1 (0.25); aligned flags all90 1 right 0
+  stage_bridge@cap: other60 1/1 (1.00) | all90 4/4 (1.00); aligned flags all90 1 right 1
+  stack@low: other60 4/1 (0.25) | all90 4/1 (0.25); aligned flags all90 0 right 0
+  mirror@medium|one: other60 2/2 (1.00) | all90 3/3 (1.00); aligned flags all90 1 right 1
+  mirror@high|several: other60 1/0 (0.00) | all90 3/1 (0.33); aligned flags all90 1 right 1

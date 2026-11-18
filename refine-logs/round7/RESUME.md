@@ -28,6 +28,24 @@ running were left to finish.
 
   - The v2 − none difference is +0.003, not significant. So the brief is neutral and must be redesigned or removed.
 
+## Brief diagnosis (finished after the pause; results/r7/brief_verdict/)
+- Brief v2 is mostly redundant. 88.9% of the claims the brief draft follows are also followed with no brief. Claim
+  by claim, the brief nets +2 of 514 instances.
+- The adversarial review shows that the claimed mechanisms (rates read as instructions, ports pulled inside, the
+  level-row pull) do not stand out from one-draft-per-pair noise. One draft's SD is about 0.05, so the smallest
+  detectable effect is 0.034 on 30 pairs and 0.020 on 90.
+- The no-brief arm was not fully clean: 148 hint lines cite S-ids, two house-rule lines mention "the brief", and
+  there is a context note.
+- Recommended, not yet decided or implemented:
+  1. Take the brief text out of the draft request before the dev_confirm90 run (#51), as a protocol amendment. Keep
+     -brief2 and -briefv1 as exploration knobs.
+  2. Clean the references: hint rationales name devices instead of S-ids, fix house rule H3.1 / line 3, list only
+     present sections in the context note.
+  3. Add no new check codes.
+  4. Pre-register draft_only-brief2 as a same-commit exploration arm in #51, with an in-advance rule: reconsider the
+     brief only if brief2 beats the new default with >= 6 differing pairs and Wilcoxon p < 0.05.
+  5. Include draft_only-noprior in #51.
+
 ## Next steps, in order
 1. Merge the readability workflow.
 2. Decide the brief from the diagnosis.

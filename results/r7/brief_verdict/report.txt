@@ -1,0 +1,265 @@
+rows 514 pairs with claims 28
+checks {'brief2_equal': 30, 'briefv1_equal': 30, 'nobrief_has_brief': 0, 'final_eq_scored': {'brief2|True': 30, 'nobrief|True': 30, 'briefv1|True': 30}, 'hidden': 0, 'unanswerable': {'io_side': 12}}
+function hypotheses kept in v2: 34 type_ok 29
+
+### all claim instances
+| group | n | redundant | helped | hurt | ignored | other (nb-only&off / nb-only&!off / none) | follow off / b2 / nb / v1 | agree-with-off b2 / nb / v1 |
+|---|---|---|---|---|---|---|---|---|
+| ALL | 514 | 319 | 24 | 16 | 38 | 117 (12/6/99) | 0.70 / 0.70 / 0.66 / 0.68 | 0.81 / 0.81 / 0.81 |
+
+### without the io_side extension
+| group | n | redundant | helped | hurt | ignored | other (nb-only&off / nb-only&!off / none) | follow off / b2 / nb / v1 | agree-with-off b2 / nb / v1 |
+|---|---|---|---|---|---|---|---|---|
+| ALL (briefclaims kinds + R8, no io_side) | 450 | 289 | 23 | 14 | 35 | 89 (8/6/75) | 0.72 / 0.72 / 0.67 / 0.69 | 0.81 / 0.79 / 0.80 |
+
+### by group
+| group | n | redundant | helped | hurt | ignored | other (nb-only&off / nb-only&!off / none) | follow off / b2 / nb / v1 | agree-with-off b2 / nb / v1 |
+|---|---|---|---|---|---|---|---|---|
+| structure | 287 | 198 | 11 | 7 | 15 | 56 (3/3/50) | 0.70 / 0.75 / 0.71 / 0.71 | 0.83 / 0.81 / 0.83 |
+| path | 135 | 76 | 3 | 3 | 9 | 44 (4/1/39) | 0.64 / 0.61 / 0.60 / 0.62 | 0.84 / 0.87 / 0.84 |
+| r8 | 85 | 45 | 9 | 4 | 14 | 13 (4/1/8) | 0.82 / 0.68 / 0.59 / 0.67 | 0.72 / 0.69 / 0.71 |
+| fact | 7 | 0 | 1 | 2 | 0 | 4 (1/1/2) | 0.29 / 0.43 / 0.29 / 0.29 | 0.57 / 0.71 / 0.43 |
+
+### by kind
+| group | n | redundant | helped | hurt | ignored | other (nb-only&off / nb-only&!off / none) | follow off / b2 / nb / v1 | agree-with-off b2 / nb / v1 |
+|---|---|---|---|---|---|---|---|---|
+| cascode | 69 | 42 | 3 | 1 | 5 | 18 (0/1/17) | 0.57 / 0.67 / 0.62 / 0.71 | 0.75 / 0.71 / 0.74 |
+| io_side | 64 | 30 | 1 | 2 | 3 | 28 (4/0/24) | 0.56 / 0.52 / 0.53 / 0.56 | 0.83 / 0.91 / 0.88 |
+| signal_path | 53 | 41 | 1 | 1 | 2 | 8 (0/1/7) | 0.81 / 0.81 / 0.79 / 0.79 | 0.92 / 0.91 / 0.87 |
+| tail | 38 | 31 | 2 | 0 | 2 | 3 (0/0/3) | 0.84 / 0.87 / 0.82 / 0.76 | 0.87 / 0.82 / 0.87 |
+| tail_centred | 38 | 16 | 3 | 1 | 4 | 14 (0/0/14) | 0.55 / 0.53 / 0.42 / 0.39 | 0.82 / 0.76 / 0.74 |
+| mirror | 33 | 29 | 0 | 1 | 1 | 2 (2/0/0) | 0.88 / 0.91 / 0.94 / 0.88 | 0.79 / 0.88 / 0.88 |
+| bias_branch | 32 | 23 | 0 | 0 | 0 | 9 (0/0/9) | 0.69 / 0.72 / 0.72 / 0.69 | 0.97 / 0.97 / 1.00 |
+| mirror_mirrored | 31 | 17 | 1 | 2 | 7 | 4 (1/0/3) | 0.81 / 0.65 / 0.58 / 0.71 | 0.65 / 0.71 / 0.71 |
+| diff_pair | 28 | 17 | 3 | 3 | 2 | 3 (0/2/1) | 0.71 / 0.82 / 0.68 / 0.68 | 0.75 / 0.68 / 0.82 |
+| mirror_load_mirrored | 28 | 13 | 4 | 1 | 5 | 5 (1/0/4) | 0.82 / 0.64 / 0.50 / 0.64 | 0.75 / 0.68 / 0.75 |
+| mirror_load | 22 | 20 | 0 | 0 | 1 | 1 (1/0/0) | 1.00 / 0.91 / 0.95 / 0.91 | 0.91 / 0.95 / 0.91 |
+| feedback | 18 | 5 | 1 | 0 | 4 | 8 (0/0/8) | 0.44 / 0.33 / 0.28 / 0.33 | 0.67 / 0.61 / 0.67 |
+| common_gate_pair | 14 | 9 | 1 | 1 | 0 | 3 (1/1/1) | 0.79 / 0.79 / 0.79 / 0.71 | 0.86 / 0.86 / 0.79 |
+| stage_bridge | 9 | 5 | 3 | 0 | 0 | 1 (1/0/0) | 0.89 / 0.89 / 0.67 / 0.67 | 0.78 / 0.56 / 0.56 |
+| mirror_ref_end | 8 | 2 | 0 | 1 | 0 | 5 (0/0/5) | 0.12 / 0.38 / 0.25 / 0.25 | 0.75 / 0.88 / 0.88 |
+| rail_like | 7 | 0 | 1 | 2 | 0 | 4 (1/1/2) | 0.29 / 0.43 / 0.29 / 0.29 | 0.57 / 0.71 / 0.43 |
+| load | 6 | 5 | 0 | 0 | 0 | 1 (0/0/1) | 0.83 / 0.83 / 0.83 / 1.00 | 1.00 / 1.00 / 0.83 |
+| stack | 5 | 5 | 0 | 0 | 0 | 0 (0/0/0) | 0.60 / 1.00 / 1.00 / 1.00 | 0.60 / 0.60 / 0.60 |
+| inverter | 4 | 4 | 0 | 0 | 0 | 0 (0/0/0) | 1.00 / 1.00 / 1.00 / 1.00 | 1.00 / 1.00 / 1.00 |
+| converter_inductor | 3 | 1 | 0 | 0 | 2 | 0 (0/0/0) | 1.00 / 0.33 / 0.33 / 0.33 | 0.33 / 0.33 / 0.33 |
+| cross_coupled | 3 | 3 | 0 | 0 | 0 | 0 (0/0/0) | 1.00 / 1.00 / 1.00 / 1.00 | 1.00 / 1.00 / 1.00 |
+| source_coupled_group | 1 | 1 | 0 | 0 | 0 | 0 (0/0/0) | 1.00 / 1.00 / 1.00 / 1.00 | 1.00 / 1.00 / 1.00 |
+
+### by kind and confidence (structures: brief confidence; signal path: basis; io: dir)
+| group | n | redundant | helped | hurt | ignored | other (nb-only&off / nb-only&!off / none) | follow off / b2 / nb / v1 | agree-with-off b2 / nb / v1 |
+|---|---|---|---|---|---|---|---|---|
+| cascode@medium | 48 | 35 | 2 | 0 | 2 | 9 (0/0/9) | 0.62 / 0.77 / 0.73 / 0.79 | 0.77 / 0.73 / 0.75 |
+| io_side@in | 32 | 7 | 0 | 2 | 1 | 22 (3/0/19) | 0.34 / 0.28 / 0.31 / 0.41 | 0.81 / 0.97 / 0.94 |
+| io_side@out | 32 | 23 | 1 | 0 | 2 | 6 (1/0/5) | 0.78 / 0.75 / 0.75 / 0.72 | 0.84 / 0.84 / 0.81 |
+| tail@high | 30 | 26 | 1 | 0 | 1 | 2 (0/0/2) | 0.87 / 0.90 / 0.87 / 0.80 | 0.90 / 0.87 / 0.93 |
+| tail_centred@high | 30 | 15 | 3 | 0 | 4 | 8 (0/0/8) | 0.67 / 0.60 / 0.50 / 0.43 | 0.80 / 0.70 / 0.70 |
+| signal_path@names | 29 | 22 | 1 | 1 | 1 | 4 (0/0/4) | 0.79 / 0.83 / 0.76 / 0.76 | 0.90 / 0.90 / 0.83 |
+| mirror_load_mirrored@high | 28 | 13 | 4 | 1 | 5 | 5 (1/0/4) | 0.82 / 0.64 / 0.50 / 0.64 | 0.75 / 0.68 / 0.75 |
+| signal_path@topology | 24 | 19 | 0 | 0 | 1 | 4 (0/1/3) | 0.83 / 0.79 / 0.83 / 0.83 | 0.96 / 0.92 / 0.92 |
+| mirror@medium | 23 | 21 | 0 | 1 | 0 | 1 (1/0/0) | 0.91 / 0.96 / 0.96 / 1.00 | 0.87 / 0.96 / 0.91 |
+| diff_pair@medium | 22 | 11 | 3 | 3 | 2 | 3 (0/2/1) | 0.64 / 0.77 / 0.59 / 0.59 | 0.68 / 0.59 / 0.77 |
+| mirror_load@high | 22 | 20 | 0 | 0 | 1 | 1 (1/0/0) | 1.00 / 0.91 / 0.95 / 0.91 | 0.91 / 0.95 / 0.91 |
+| feedback@- | 18 | 5 | 1 | 0 | 4 | 8 (0/0/8) | 0.44 / 0.33 / 0.28 / 0.33 | 0.67 / 0.61 / 0.67 |
+| mirror_mirrored@medium | 18 | 11 | 1 | 1 | 3 | 2 (1/0/1) | 0.89 / 0.72 / 0.67 / 0.83 | 0.72 / 0.78 / 0.72 |
+| bias_branch@high | 16 | 13 | 0 | 0 | 0 | 3 (0/0/3) | 0.75 / 0.81 / 0.81 / 0.75 | 0.94 / 0.94 / 1.00 |
+| bias_branch@medium | 16 | 10 | 0 | 0 | 0 | 6 (0/0/6) | 0.62 / 0.62 / 0.62 / 0.62 | 1.00 / 1.00 / 1.00 |
+| common_gate_pair@- | 14 | 9 | 1 | 1 | 0 | 3 (1/1/1) | 0.79 / 0.79 / 0.79 / 0.71 | 0.86 / 0.86 / 0.79 |
+| cascode@low | 13 | 3 | 1 | 1 | 3 | 5 (0/1/4) | 0.54 / 0.38 / 0.31 / 0.46 | 0.69 / 0.62 / 0.77 |
+| mirror_mirrored@high | 13 | 6 | 0 | 1 | 4 | 2 (0/0/2) | 0.69 / 0.54 / 0.46 / 0.54 | 0.54 / 0.62 / 0.69 |
+| mirror@high | 10 | 8 | 0 | 0 | 1 | 1 (1/0/0) | 0.80 / 0.80 / 0.90 / 0.60 | 0.60 / 0.70 / 0.80 |
+| stage_bridge@- | 9 | 5 | 3 | 0 | 0 | 1 (1/0/0) | 0.89 / 0.89 / 0.67 / 0.67 | 0.78 / 0.56 / 0.56 |
+| cascode@high | 8 | 4 | 0 | 0 | 0 | 4 (0/0/4) | 0.25 / 0.50 / 0.50 / 0.62 | 0.75 / 0.75 / 0.62 |
+| tail@medium | 8 | 5 | 1 | 0 | 1 | 1 (0/0/1) | 0.75 / 0.75 / 0.62 / 0.62 | 0.75 / 0.62 / 0.62 |
+| tail_centred@medium | 8 | 1 | 0 | 1 | 0 | 6 (0/0/6) | 0.12 / 0.25 / 0.12 / 0.25 | 0.88 / 1.00 / 0.88 |
+| rail_like@- | 7 | 0 | 1 | 2 | 0 | 4 (1/1/2) | 0.29 / 0.43 / 0.29 / 0.29 | 0.57 / 0.71 / 0.43 |
+| load@high | 6 | 5 | 0 | 0 | 0 | 1 (0/0/1) | 0.83 / 0.83 / 0.83 / 1.00 | 1.00 / 1.00 / 0.83 |
+| diff_pair@high | 5 | 5 | 0 | 0 | 0 | 0 (0/0/0) | 1.00 / 1.00 / 1.00 / 1.00 | 1.00 / 1.00 / 1.00 |
+| mirror_ref_end@medium | 5 | 0 | 0 | 1 | 0 | 4 (0/0/4) | 0.00 / 0.20 / 0.00 / 0.20 | 0.80 / 1.00 / 0.80 |
+| stack@low | 5 | 5 | 0 | 0 | 0 | 0 (0/0/0) | 0.60 / 1.00 / 1.00 / 1.00 | 0.60 / 0.60 / 0.60 |
+| inverter@high | 4 | 4 | 0 | 0 | 0 | 0 (0/0/0) | 1.00 / 1.00 / 1.00 / 1.00 | 1.00 / 1.00 / 1.00 |
+| converter_inductor@- | 3 | 1 | 0 | 0 | 2 | 0 (0/0/0) | 1.00 / 0.33 / 0.33 / 0.33 | 0.33 / 0.33 / 0.33 |
+| mirror_ref_end@high | 3 | 2 | 0 | 0 | 0 | 1 (0/0/1) | 0.33 / 0.67 / 0.67 / 0.33 | 0.67 / 0.67 / 1.00 |
+| cross_coupled@high | 2 | 2 | 0 | 0 | 0 | 0 (0/0/0) | 1.00 / 1.00 / 1.00 / 1.00 | 1.00 / 1.00 / 1.00 |
+| cross_coupled@medium | 1 | 1 | 0 | 0 | 0 | 0 (0/0/0) | 1.00 / 1.00 / 1.00 / 1.00 | 1.00 / 1.00 / 1.00 |
+| diff_pair@low | 1 | 1 | 0 | 0 | 0 | 0 (0/0/0) | 1.00 / 1.00 / 1.00 / 1.00 | 1.00 / 1.00 / 1.00 |
+| source_coupled_group@low | 1 | 1 | 0 | 0 | 0 | 0 (0/0/0) | 1.00 / 1.00 / 1.00 / 1.00 | 1.00 / 1.00 / 1.00 |
+
+### by the dev rate the v2 text states for the claim
+| group | n | redundant | helped | hurt | ignored | other (nb-only&off / nb-only&!off / none) | follow off / b2 / nb / v1 | agree-with-off b2 / nb / v1 |
+|---|---|---|---|---|---|---|---|---|
+| >=0.80 | 241 | 172 | 13 | 5 | 20 | 31 (5/1/25) | 0.84 / 0.79 / 0.74 / 0.76 | 0.85 / 0.83 / 0.82 |
+| 0.50-0.70 | 88 | 57 | 4 | 1 | 6 | 20 (0/1/19) | 0.58 / 0.70 / 0.66 / 0.70 | 0.74 / 0.69 / 0.74 |
+| 0.70-0.80 | 82 | 53 | 4 | 4 | 5 | 16 (2/3/11) | 0.72 / 0.74 / 0.71 / 0.65 | 0.80 / 0.79 / 0.85 |
+| no_rate | 65 | 31 | 1 | 2 | 3 | 28 (4/0/24) | 0.57 / 0.52 / 0.54 / 0.57 | 0.83 / 0.91 / 0.88 |
+| <0.50 | 38 | 6 | 2 | 4 | 4 | 22 (1/1/20) | 0.29 / 0.32 / 0.21 / 0.29 | 0.71 / 0.76 / 0.68 |
+
+### by tier
+| group | n | redundant | helped | hurt | ignored | other (nb-only&off / nb-only&!off / none) | follow off / b2 / nb / v1 | agree-with-off b2 / nb / v1 |
+|---|---|---|---|---|---|---|---|---|
+| complex | 317 | 186 | 22 | 13 | 28 | 68 (10/4/54) | 0.69 / 0.70 / 0.63 / 0.66 | 0.75 / 0.74 / 0.76 |
+| medium | 141 | 96 | 2 | 3 | 6 | 34 (1/0/33) | 0.71 / 0.72 / 0.69 / 0.70 | 0.89 / 0.91 / 0.87 |
+| simple | 56 | 37 | 0 | 0 | 4 | 15 (1/2/12) | 0.75 / 0.66 / 0.71 / 0.71 | 0.91 / 0.89 / 0.93 |
+
+### shares
+all: n=514; nobrief follows 337 (0.656); brief2 follows 359 (0.698); redundant share of brief2-followed 0.889; official follows 361 (0.702); recall of official-followed: nobrief 0.828, brief2 0.861, briefv1 0.845; precision vs official: brief2 0.866, nobrief 0.887
+no io_side: n=450; nobrief follows 303 (0.673); brief2 follows 326 (0.724); redundant share of brief2-followed 0.887; official follows 325 (0.722); recall of official-followed: nobrief 0.822, brief2 0.868, briefv1 0.840; precision vs official: brief2 0.865, nobrief 0.881
+stated rate >= 0.70: n=323; nobrief follows 236 (0.731); brief2 follows 251 (0.777); redundant share of brief2-followed 0.896; official follows 262 (0.811); recall of official-followed: nobrief 0.840, brief2 0.878, briefv1 0.847; precision vs official: brief2 0.916, nobrief 0.932
+
+### paired (cluster bootstrap over pairs, 2000 resamples, seed 0)
+brief2-nobrief agree_with_official: +0.004 [-0.032, +0.043]
+brief2-nobrief follow: +0.043 [-0.002, +0.086]
+briefv1-nobrief agree_with_official: +0.004 [-0.031, +0.038]
+briefv1-nobrief follow: +0.019 [-0.006, +0.047]
+brief2-briefv1 agree_with_official: +0.000 [-0.038, +0.039]
+brief2-briefv1 follow: +0.023 [-0.023, +0.068]
+
+### per pair: helped, hurt, ignored, nb-only&off, nb-only&!off; agreement diff; DF-X diff (b2-nb)
+ag-1077: n=18 red=15 help=0 hurt=0 ign=0 nbo+=0 nbo-=0 none=3 agree_diff=+0 dDFX=-0.023
+ag-1211: n=29 red=20 help=0 hurt=3 ign=2 nbo+=0 nbo-=0 none=4 agree_diff=-3 dDFX=-0.124
+ag-1324: n=38 red=24 help=1 hurt=2 ign=2 nbo+=0 nbo-=0 none=9 agree_diff=-1 dDFX=+0.045
+ag-1446: n=11 red=5 help=0 hurt=0 ign=3 nbo+=0 nbo-=0 none=3 agree_diff=+0 dDFX=-0.020
+ag-1474: n=5 red=2 help=0 hurt=0 ign=0 nbo+=0 nbo-=0 none=3 agree_diff=+0 dDFX=-0.079
+ag-1546: n=21 red=15 help=0 hurt=0 ign=0 nbo+=0 nbo-=0 none=6 agree_diff=+0 dDFX=+0.008
+ag-1758: n=3 red=3 help=0 hurt=0 ign=0 nbo+=0 nbo-=0 none=0 agree_diff=+0 dDFX=+0.072
+ag-2334: n=33 red=23 help=0 hurt=0 ign=1 nbo+=3 nbo-=0 none=6 agree_diff=-3 dDFX=-0.020
+ag-2455: n=42 red=19 help=9 hurt=1 ign=3 nbo+=1 nbo-=0 none=9 agree_diff=+7 dDFX=+0.092
+ag-2456: n=36 red=19 help=4 hurt=2 ign=5 nbo+=1 nbo-=0 none=5 agree_diff=+1 dDFX=+0.034
+ag-2460: n=39 red=20 help=1 hurt=0 ign=10 nbo+=1 nbo-=0 none=7 agree_diff=+0 dDFX=-0.052
+ag-2484: n=28 red=18 help=2 hurt=1 ign=0 nbo+=2 nbo-=2 none=3 agree_diff=+1 dDFX=-0.015
+ag-2533: n=30 red=19 help=0 hurt=2 ign=1 nbo+=2 nbo-=1 none=5 agree_diff=-3 dDFX=-0.079
+ag-2580: n=25 red=13 help=3 hurt=1 ign=3 nbo+=0 nbo-=0 none=5 agree_diff=+2 dDFX=+0.031
+ag-972: n=7 red=4 help=0 hurt=0 ign=1 nbo+=0 nbo-=2 none=0 agree_diff=+2 dDFX=-0.103
+amsnet-607: n=4 red=4 help=0 hurt=0 ign=0 nbo+=0 nbo-=0 none=0 agree_diff=+0 dDFX=+0.103
+amsnet-642: n=24 red=17 help=0 hurt=1 ign=2 nbo+=0 nbo-=0 none=4 agree_diff=-1 dDFX=+0.015
+ar-2052: n=5 red=4 help=0 hurt=0 ign=0 nbo+=0 nbo-=0 none=1 agree_diff=+0 dDFX=-0.043
+ar-2393: n=23 red=7 help=1 hurt=1 ign=4 nbo+=0 nbo-=0 none=10 agree_diff=+0 dDFX=+0.048
+ar-3529: n=14 red=13 help=0 hurt=0 ign=0 nbo+=0 nbo-=0 none=1 agree_diff=+0 dDFX=+0.020
+ar-3941: n=3 red=2 help=0 hurt=0 ign=0 nbo+=0 nbo-=0 none=1 agree_diff=+0 dDFX=+0.000
+ar-4369: n=10 red=7 help=0 hurt=0 ign=0 nbo+=0 nbo-=0 none=3 agree_diff=+0 dDFX=+0.000
+ar-4585: n=14 red=9 help=0 hurt=0 ign=0 nbo+=1 nbo-=0 none=4 agree_diff=-1 dDFX=+0.005
+ar-510: n=2 red=2 help=0 hurt=0 ign=0 nbo+=0 nbo-=0 none=0 agree_diff=+0 dDFX=-0.053
+ct-013: n=4 red=1 help=1 hurt=0 ign=0 nbo+=0 nbo-=0 none=2 agree_diff=+1 dDFX=+0.087
+i2n-1347: n=17 red=11 help=2 hurt=1 ign=1 nbo+=0 nbo-=1 none=1 agree_diff=+2 dDFX=-0.019
+i2n-1732: n=11 red=10 help=0 hurt=1 ign=0 nbo+=0 nbo-=0 none=0 agree_diff=-1 dDFX=-0.041
+i2n-1733: n=18 red=13 help=0 hurt=0 ign=0 nbo+=1 nbo-=0 none=4 agree_diff=-1 dDFX=-0.010
+Spearman(agreement diff share, DF-X diff) = 0.295 p=0.127 n=28
+
+### arrangement checks (mode draft, hold-out prior): claims whose draft breaks them, flagged?
+
+brief2: draft breaks 155 claim instances
+  all broken: n=155 touched 24 (0.155) aligned 19 (0.123) {'prior_conflict': 6, 'mirror_same_side': 13}
+  broken & official follows: n=50 touched 12 (0.240) aligned 12 (0.240) {'mirror_same_side': 10, 'prior_conflict': 2}
+  broken & official breaks: n=105 touched 12 (0.114) aligned 7 (0.067) {'prior_conflict': 4, 'mirror_same_side': 3}
+  ignored (cat): n=38 touched 11 (0.289) aligned 11 (0.289) {'mirror_same_side': 9, 'prior_conflict': 2}
+  ignored by kind (aligned/n): {'mirror_mirrored': '5/7', 'mirror_load_mirrored': '2/5', 'cascode': '0/5', 'feedback': '1/4', 'tail_centred': '0/4', 'io_side': '0/3', 'converter_inductor': '0/2', 'signal_path': '0/2', 'tail': '1/2', 'diff_pair': '2/2', 'mirror': '0/1', 'mirror_load': '0/1'}
+
+nobrief: draft breaks 177 claim instances
+  all broken: n=177 touched 41 (0.232) aligned 29 (0.164) {'mirror_same_side': 22, 'prior_conflict': 7}
+  broken & official follows: n=62 touched 20 (0.323) aligned 20 (0.323) {'mirror_same_side': 17, 'prior_conflict': 3}
+  broken & official breaks: n=115 touched 21 (0.183) aligned 9 (0.078) {'mirror_same_side': 5, 'prior_conflict': 4}
+  ignored (cat): n=38 touched 11 (0.289) aligned 11 (0.289) {'mirror_same_side': 9, 'prior_conflict': 2}
+  ignored by kind (aligned/n): {'mirror_mirrored': '5/7', 'mirror_load_mirrored': '2/5', 'cascode': '0/5', 'feedback': '1/4', 'tail_centred': '0/4', 'io_side': '0/3', 'converter_inductor': '0/2', 'signal_path': '0/2', 'tail': '1/2', 'diff_pair': '2/2', 'mirror': '0/1', 'mirror_load': '0/1'}
+
+briefv1: draft breaks 167 claim instances
+  all broken: n=167 touched 18 (0.108) aligned 16 (0.096) {'mirror_same_side': 11, 'prior_conflict': 5}
+  broken & official follows: n=56 touched 10 (0.179) aligned 10 (0.179) {'mirror_same_side': 8, 'prior_conflict': 2}
+  broken & official breaks: n=111 touched 8 (0.072) aligned 6 (0.054) {'prior_conflict': 3, 'mirror_same_side': 3}
+  ignored (cat): n=32 touched 6 (0.188) aligned 6 (0.188) {'mirror_same_side': 5, 'prior_conflict': 1}
+  ignored by kind (aligned/n): {'mirror_mirrored': '3/5', 'mirror_load_mirrored': '1/4', 'feedback': '1/4', 'tail_centred': '0/4', 'cascode': '0/4', 'converter_inductor': '0/2', 'signal_path': '0/2', 'io_side': '0/2', 'tail': '0/2', 'mirror': '0/1', 'diff_pair': '1/1', 'mirror_load': '0/1'}
+
+ignored: 38; of a kind arrangecheck could address: 33; aligned flag on brief2 11, on nobrief 11, on either 11
+helped: 24; nobrief draft breaks them; arrangecheck aligned flag on nobrief draft 9; touched 9
+hurt: 16; nobrief draft breaks them; arrangecheck aligned flag on nobrief draft 3; touched 4
+aligned flags on brief2: 19 claims; official follows 12
+aligned flags on nobrief: 29 claims; official follows 20
+
+### arrangecheck summaries (sum over pairs)
+brief2 {'mirror': 79, 'ruled': 209, 'prior_conflicts': 187, 'prior_confident': 3114} strip 6 must_fix 0
+nobrief {'mirror': 83, 'ruled': 200, 'prior_conflicts': 202, 'prior_confident': 3114} strip 6 must_fix 0
+briefv1 {'mirror': 60, 'ruled': 197, 'prior_conflicts': 187, 'prior_confident': 3114} strip 10 must_fix 0
+official {'mirror': 29, 'ruled': 193, 'prior_conflicts': 240, 'prior_confident': 3114} strip 5 must_fix 0
+
+### ignored instances
+ag-1211 mirror high 0.789 {'ref': 'XM26', 'outs': ['XM16']} | v1 False | ac b2 [] nb []
+ag-1211 converter_inductor - 0.92 {'ind': 'L1'} | v1 False | ac b2 [] nb []
+ag-1324 mirror_mirrored high 0.861 {'ref': 'XMN9', 'out': 'XMN8'} | v1 True | ac b2 [] nb []
+ag-1324 converter_inductor - 0.92 {'ind': 'L1'} | v1 False | ac b2 [] nb []
+ag-1446 signal_path topology 0.826 {'devs': ['X1', 'XMP2']} | v1 False | ac b2 [] nb []
+ag-1446 io_side in None {'net': 'VCONT1', 'dir': 'in'} | v1 True | ac b2 [] nb []
+ag-1446 io_side out None {'net': 'VOUT', 'dir': 'out'} | v1 False | ac b2 [] nb []
+ag-2334 tail medium 0.673 {'t': 'XM14', 'pair': ['XM3', 'XM4'], 'nlike': True} | v1 False | ac b2 [] nb []
+ag-2455 mirror_mirrored medium 0.9 {'ref': 'XM23', 'out': 'XM24'} | v1 False | ac b2 ['mirror_same_side'] nb ['mirror_same_side']
+ag-2455 mirror_load_mirrored high 0.842 {'ref': 'XM35', 'out': 'XM36'} | v1 False | ac b2 ['mirror_same_side'] nb ['mirror_same_side']
+ag-2455 feedback - 0.389 {'dev': 'XMD1'} | v1 False | ac b2 ['prior_conflict'] nb ['prior_conflict']
+ag-2456 diff_pair medium 0.752 {'a': 'XM12', 'b': 'XM13'} | v1 True | ac b2 ['mirror_same_side'] nb ['mirror_same_side']
+ag-2456 tail_centred high 0.847 {'t': 'XM11', 'pair': ['XM12', 'XM13'], 'nlike': True} | v1 False | ac b2 [] nb []
+ag-2456 mirror_mirrored medium 0.9 {'ref': 'XM23', 'out': 'XM24'} | v1 True | ac b2 ['mirror_same_side'] nb ['mirror_same_side']
+ag-2456 cascode medium 0.556 {'node_class': 'shared', 'lo': 'XM23', 'up': 'XM32'} | v1 False | ac b2 [] nb []
+ag-2456 feedback - 0.389 {'dev': 'XM12'} | v1 False | ac b2 [] nb []
+ag-2460 diff_pair medium 0.752 {'a': 'XM13', 'b': 'XM12'} | v1 False | ac b2 ['mirror_same_side'] nb ['mirror_same_side']
+ag-2460 tail_centred high 0.847 {'t': 'XM11', 'pair': ['XM13', 'XM12'], 'nlike': False} | v1 False | ac b2 [] nb []
+ag-2460 tail_centred high 0.847 {'t': 'XMD2', 'pair': ['XMD4', 'XMD3'], 'nlike': True} | v1 False | ac b2 [] nb []
+ag-2460 mirror_mirrored high 0.861 {'ref': 'XM38', 'out': 'XM37'} | v1 False | ac b2 ['mirror_same_side'] nb ['mirror_same_side']
+ag-2460 mirror_load_mirrored high 0.842 {'ref': 'XM18', 'out': 'XM28'} | v1 False | ac b2 [] nb []
+ag-2460 mirror_load_mirrored high 0.842 {'ref': 'XM18', 'out': 'XM22'} | v1 False | ac b2 [] nb []
+ag-2460 mirror_load_mirrored high 0.842 {'ref': 'XMD6', 'out': 'XMD5'} | v1 False | ac b2 ['mirror_same_side'] nb ['mirror_same_side']
+ag-2460 mirror_mirrored high 0.736 {'ref': 'XM35', 'out': 'XM39'} | v1 False | ac b2 [] nb []
+ag-2460 mirror_mirrored high 0.736 {'ref': 'XM35', 'out': 'XM36'} | v1 False | ac b2 ['mirror_same_side'] nb ['mirror_same_side']
+ag-2460 mirror_mirrored medium 0.9 {'ref': 'XM23', 'out': 'XM24'} | v1 False | ac b2 ['mirror_same_side'] nb ['mirror_same_side']
+ag-2533 mirror_load_mirrored high 0.842 {'ref': 'XM15', 'out': 'XM2'} | v1 True | ac b2 [] nb []
+ag-2580 tail_centred high 0.847 {'t': 'XM6', 'pair': ['XM8', 'XM7'], 'nlike': False} | v1 False | ac b2 [] nb []
+ag-2580 mirror_load high 0.906 {'ref': 'XM19', 'outs': ['XM15', 'XM16']} | v1 False | ac b2 [] nb []
+ag-2580 feedback - 0.389 {'dev': 'XM2'} | v1 False | ac b2 [] nb []
+ag-972 cascode low 0.556 {'node_class': 'shared', 'lo': 'XM5', 'up': 'XM6'} | v1 False | ac b2 [] nb []
+amsnet-642 signal_path names 0.826 {'devs': ['XM1', 'XM3']} | v1 False | ac b2 [] nb []
+amsnet-642 io_side out None {'net': 'X', 'dir': 'out'} | v1 False | ac b2 [] nb []
+ar-2393 tail high 0.966 {'t': 'XMR4', 'pair': ['XMR3', 'XMC3'], 'nlike': False} | v1 False | ac b2 ['prior_conflict'] nb ['prior_conflict']
+ar-2393 cascode medium 0.556 {'node_class': 'shared', 'lo': 'XMR1', 'up': 'XMR2'} | v1 False | ac b2 [] nb []
+ar-2393 cascode low 0.556 {'node_class': 'shared', 'lo': 'XMB21', 'up': 'XMC1'} | v1 True | ac b2 [] nb []
+ar-2393 cascode low 0.556 {'node_class': 'shared', 'lo': 'XMR2', 'up': 'XMR1'} | v1 False | ac b2 [] nb []
+i2n-1347 feedback - 0.389 {'dev': 'XQ7'} | v1 False | ac b2 [] nb []
+
+### hurt instances
+ag-1211 tail_centred medium 0.386 {'t': 'XM5', 'pair': ['XM17', 'XM19'], 'nlike': False} | v1 True
+ag-1211 mirror_mirrored high 0.861 {'ref': 'XM26', 'out': 'XM16'} | v1 False
+ag-1211 io_side in None {'net': 'VP', 'dir': 'in'} | v1 False
+ag-1324 diff_pair medium 0.752 {'a': 'XMP6', 'b': 'XMP5'} | v1 False
+ag-1324 rail_like - 0.246 {'net': 'VIN'} | v1 True
+ag-2455 diff_pair medium 0.752 {'a': 'XM12', 'b': 'XM13'} | v1 False
+ag-2456 mirror medium 0.964 {'ref': 'XM17', 'outs': ['XM22']} | v1 True
+ag-2456 mirror_mirrored medium 0.9 {'ref': 'XM17', 'out': 'XM22'} | v1 True
+ag-2484 mirror_ref_end medium 0.261 {'ref': 'XMB4', 'outs': ['XMB12', 'XMB1', 'XMB9', 'XMB6']} | v1 True
+ag-2533 mirror_load_mirrored high 0.842 {'ref': 'XM18', 'out': 'XM22'} | v1 True
+ag-2533 rail_like - 0.246 {'net': 'VIN'} | v1 True
+ag-2580 io_side in None {'net': 'Vref', 'dir': 'in'} | v1 False
+amsnet-642 signal_path names 0.826 {'devs': ['R1', 'R3']} | v1 True
+ar-2393 diff_pair medium 0.752 {'a': 'XMR4', 'b': 'XMC4'} | v1 False
+i2n-1347 cascode low 0.556 {'node_class': 'shared', 'lo': 'XQ6', 'up': 'XQ13'} | v1 False
+i2n-1732 common_gate_pair - 0.787 {'a': 'XMN4', 'b': 'XMN3'} | v1 True
+
+### helped instances
+ag-1324 mirror_load_mirrored high 0.842 {'ref': 'XMN2', 'out': 'XMN4'} | v1 True
+ag-2455 diff_pair medium 0.752 {'a': 'XMD4', 'b': 'XMD3'} | v1 False
+ag-2455 tail high 0.966 {'t': 'XMD5', 'pair': ['XM12', 'XM13'], 'nlike': True} | v1 False
+ag-2455 tail_centred high 0.847 {'t': 'XM11', 'pair': ['XM12', 'XM13'], 'nlike': True} | v1 False
+ag-2455 tail medium 0.673 {'t': 'XMD1', 'pair': ['XM12', 'XM13'], 'nlike': True} | v1 False
+ag-2455 tail_centred high 0.847 {'t': 'XMD2', 'pair': ['XMD4', 'XMD3'], 'nlike': True} | v1 True
+ag-2455 mirror_mirrored medium 0.9 {'ref': 'XM18', 'out': 'XM22'} | v1 False
+ag-2455 mirror_load_mirrored high 0.842 {'ref': 'XMD7', 'out': 'XMD5'} | v1 False
+ag-2455 rail_like - 0.246 {'net': 'VIN'} | v1 False
+ag-2455 stage_bridge - 0.965 {'dev': 'Cm2', 'stage': 'XMD1'} | v1 False
+ag-2456 diff_pair medium 0.752 {'a': 'XMD4', 'b': 'XMD3'} | v1 True
+ag-2456 tail_centred high 0.847 {'t': 'XMD2', 'pair': ['XMD4', 'XMD3'], 'nlike': True} | v1 False
+ag-2456 mirror_load_mirrored high 0.842 {'ref': 'XMD6', 'out': 'XMD5'} | v1 True
+ag-2456 common_gate_pair - 0.787 {'a': 'XM36', 'b': 'XM37'} | v1 True
+ag-2460 stage_bridge - 0.965 {'dev': 'Cm2', 'stage': 'XMD1'} | v1 False
+ag-2484 mirror_load_mirrored high 0.842 {'ref': 'XMD7', 'out': 'XMD6'} | v1 True
+ag-2484 signal_path names 0.826 {'devs': ['XM19', 'Cm1']} | v1 True
+ag-2580 cascode medium 0.68 {'node_class': 'series', 'lo': 'XM10', 'up': 'XM12'} | v1 True
+ag-2580 cascode low 0.556 {'node_class': 'shared', 'lo': 'XM1', 'up': 'XM2'} | v1 True
+ag-2580 cascode medium 0.68 {'node_class': 'series', 'lo': 'XM9', 'up': 'XM11'} | v1 True
+ar-2393 diff_pair medium 0.752 {'a': 'XMR3', 'b': 'XMC3'} | v1 False
+ct-013 io_side out None {'net': 'Vcont', 'dir': 'out'} | v1 True
+i2n-1347 feedback - 0.389 {'dev': 'XQ6'} | v1 True
+i2n-1347 stage_bridge - 0.965 {'dev': 'R13', 'stage': 'XQ10'} | v1 True
