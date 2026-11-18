@@ -815,3 +815,322 @@ Not applied (`knowledge/*` changes once, in a later batch):
   battery VBAT, V+ / V−) is not labelled like a signal: draw it as a rail along the top. A port net drawn with labels
   still has its port glyph; until the engine places it at the net (step C4), prefer `wire_nets` for an output port
   whose side matters."
+
+## Step s4: C4, ports (accepted on the probe gate; the dev_confirm90 confirmation fails one check: oracle crossings flat)
+
+**What changed** (commits `10dfc3d3`, `43dafa70`, `54e4a1de`; code tree `3eafe8baf36638d3`):
+
+Diagnosis first:
+- Before s4, 40 of 144 signal ports in the oracle probe drawings floated, joined by name only (38 in oracle_pin, 6
+  in rules and prior). 10 / 9 oracle / oracle_pin port tails were longer than 3 pitches (up to 5.5 / 6.5).
+- 22 of the 23 floating oracle ports whose route failed were bottom-side (`B`) requests. The cause is a bug: a port
+  glyph's coarse cell box covers the cell directly above its connection point. That is the one cell a
+  bottom-side port's wire must take (its forced first step), so **every** bottom-side port failed to route and floated.
+- The others: labelled port nets (their pin went to the corner column), and nets the ladder joined by name.
+
+Changes:
+- **`src/n2s/realize.py`**
+  - **Bottom-side exit.** `_commit_port` keeps the exit cell of the port terminal open when only the glyph's own
+    box covered it.
+  - **Tail cap (C4b).** `realize(port_tail=...)`, in device pitches. `device_pitch` is fidelity's median
+    nearest-neighbour distance of the device centres, so the engine and the measure use the same pitch.
+    - A requested side whose straight tail (distance plus sideways offset) would exceed the cap is drawn at the
+      anchor pin's free exit instead (`_place_port_exit`). It is recorded in `meta["port_side_unmet"]` with why
+      `tail`.
+    - After routing, a tail the router drew longer than the cap (a detour; `_tail_path`) is cut back to the cap
+      with the glyph on a short stub at the cut. If that fails, the whole tail comes out and the glyph is re-hung
+      off the rest of the tree. Recorded with why `route`.
+    - `_rip_edges` / `_unrip_edges` take the edges out of the router's occupancy and put them back exactly.
+  - **Exit lanes** (not in the spec, needed for the bends check).
+    - The anchor of a side port prefers a pin that faces the side, when that pin is within one pitch of the
+      outermost pin and its straight lane to the device extent is clear.
+    - The glyph is tried first on the anchor's exit lane, 2-4 grid steps out (`_lane_offsets`), and only where the
+      first two cells of its own exit are free (`_lane_free`).
+    - Before this, top / bottom ports put the glyph at the anchor's column while gates exit sideways: 2-3 bends per
+      tail. The variant without lanes added +87 tail bends on the oracle probe.
+  - **Re-hang (C4c).** A port glyph the router cannot reach is re-hung on a straight stub off its routed tree,
+    from the stub end reaching furthest toward the side (`_hang_port`), instead of floating
+    (`meta["ports_rehung"]`).
+  - **Labelled port nets (C4d).** The port glyph takes the place of the label of the net's outermost pin toward its
+    requested side, else toward its class side (outputs right, the rest left).
+    - It goes on a tail out beyond the device extent, within the cap, unless that pin faces away from the side.
+    - Otherwise, or when the tail does not fit, it goes at the label stub of the pin reaching furthest toward the
+      side (`_place_port_stub`, `_outward`).
+    - If the tail route fails, realize drops the glyph and records `meta["port_tail_dropped"]`; engine7 redraws that
+      pitch with `side_tail_off` (the glyph at the label stub). That case came from dev_confirm90 ag-1060: before
+      the fix, its pin lost its name, no pitch was exact, and the oracle fell to the all-label rung 4.
+    - All-or-nothing rollback is unchanged: a rolled-back net drops the glyph too and gets its port as before.
+- **`src/n2s/place.py` (C4a).** A CP-SAT pull of each port_side net's outermost device toward its side, per slot
+  beyond `free` (L its column, R width − column, T its row, B last row − row). **Off by default** (`pull` 0); see
+  "Attribution" below.
+- **`src/n2s/engine7.py`**
+  - **Corner column (C4e).** `ensure_ports` places the name-joined columns last, 3 grid steps out
+    (`COLUMN_GAP`, was 8). A column moves out one step at a time, up to 24, until no pin glyph or text touches a
+    device box, an estimated device name, a wire, a label or its text (`_ink_boxes`, `_column_spots`).
+    - An R column clears the drawing by the glyph and text width: the xschem writer draws a pin without wires with
+      its text to the left.
+  - The pinned plans' side columns for name-joined pins (`sides=`) now apply to every plan with `port_side`
+    (extended, not duplicated).
+  - The tail cap goes to every realize call of the ladder. `info["ports"]` records mode, tail, pull, free, unmet,
+    rehung, at_label, side_tail_off, by_name and stubbed.
+- **New `src/n2s/portpolicy.py`**: plan key, schema, params, sanitize, side requests.
+- **New `src/n2s/portcheck.py`**: `port_report(d)` per port glyph.
+  - How it is attached: on a pin; on a wire whose piece reaches a pin; or by name, meaning floating (also a glyph
+    wired only to a net label).
+  - Its tail: the chain from the glyph to the first pin, junction or branch, in pitches, with its bends.
+  - The rail / drawn-nowhere classes.
+- **New plan key `port_policy: {tail, pull, free} | "none"`** (default `{tail: 3, pull: 0, free: 2}`; `"none"`: no
+  cap, no pull, no lanes).
+  - `tools.MODEL_PLAN_KEYS` / `MODEL_PLAN_SCHEMA` (one definition, `portpolicy.SCHEMA`). `plan_problems` checks the
+    string `"none"`.
+  - The studio's schema validator gains `exclusiveMinimum`, so a tail of 0 is rejected.
+  - The draw_plan description is rewritten to stay at most 900 characters (899): same content, shorter wording, and
+    `port_policy` added. `SKILL.md` regenerated.
+  - `draft.sanitize_plan`: `"none"` in any case is kept. A tail that is not positive, a pull / free out of range and
+    unknown entries are dropped and reported.
+  - ops: new plan op `port_policy {mode: on|none, tail, pull, free}`. It is allowed on pinned plans, where the cap
+    applies and the pull only acts if the plan is relaxed. Decision `port_policy`.
+  - The adherence readback reads the version's port record (`Version.metrics["ports"]`, set by `Session.from_plan`).
+    It is honoured when the engine used the settings asked and no drawn tail exceeds the cap; the detail lists the
+    unmet sides.
+  - The `port_side` op's note for a label net now says that its glyph takes the place of the label of its outermost
+    pin.
+  - `plan_from_drawing` does not emit the key: a drawing carries `port_side`, not a policy.
+- **`scripts/r7/engine_gate.py`**
+  - The records carry the engine's port record.
+  - New command `ports [BASE] NEW`: floating glyphs (signal / rail / drawn nowhere), tails above the cap, the longest
+    tail, tail bends and unmet sides, base → new. Exit 3 when NEW has a floating signal glyph or a tail above the cap.
+  - The measurements and `HARNESS` are unchanged, so s3 runs stay comparable.
+- **Prompt-visible text changed** (not the house rules; `knowledge/*` untouched): the draw_plan schema and
+  description, and the ops catalogue (the new op, the `port_side` note). Model requests that carry them get new
+  replay-cache keys.
+- **Not done:**
+  - **Rail ports.** A declared VDD / GND port is still a name-joined pin in the (moved-in) corner column: 50 on the
+    probe and 155 on dev_confirm90 per arm. Spec C4 does not cover them (the lens's "rail ports at the rail's marker"
+    is a separate change).
+  - **Ports of nets drawn nowhere** (only implied bulks) can only be joined by name: 4 on the probe, 8 on
+    dev_confirm90.
+  - The decision ledger does not list `port_policy` (nor `islands`, `axis`, `first`, `label_policy`).
+- **Tests** (round7 suite 508 passed, 1 xfailed). `tests/round7/test_readability.py` has 14 new s4 tests:
+  - port_report classes, floating detection (a glyph on nothing, a glyph wired only to a label), tails and bends;
+  - the bottom-side exit cell (unit, and no floating port on an OTA with three bottom ports);
+  - the tail cap (ROW fixture: a 5.6-pitch left tail is drawn at the pin and reported; `"none"` and `{tail: 8}` draw
+    the side);
+  - the pull (on, off, R side; `"none"` = no pull);
+  - golden placement against the step-s3 placer for every plan with the default policy, including plans with
+    `port_side`;
+  - labelled port nets get their glyph in place of a label (requested side, class side, a one-pin net);
+  - the side-tail retry (`side_tail_off`, and dev pair ag-1060 at rung 0);
+  - `_tail_path` and the exact rip / unrip;
+  - the column at 3 grid steps that moves clear of a label's text;
+  - params / sanitize; the schema and `plan_problems`; the op, decisions and readback;
+  - dev probe pairs ag-2456 (oracle, oracle_pin) and i2n-1347 (rules): every signal port wired, no tail above 3;
+  - Session through xschem with the readback.
+
+  Updated tests:
+  - `test_studio_ops`: the old-engine regression shims the old realize to ignore `port_tail`; the drawings are still
+    byte-identical. The OTA port-side test now states IBIAS's top side as unmet within the cap, and VOUT's re-hang
+    under `"none"`. The registry lists the new op.
+  - `test_pinplace`: unpinned labelled port nets now get their glyph wired on the requested side, not in the
+    top-left column.
+
+### Gate on dev_probe30 (`runs/gate/s4_probe` vs `runs/gate/s3_probe`, `--targets oracle,oracle_pin --area-rule rise10`): PASS
+
+| arm | group | exact | DF-X_all | Δ [95% CI] | W/T/L | bends | crossings | area/dev |
+|---|---|---|---|---|---|---|---|---|
+| rules | overall | 30/30 | 0.533 → 0.533 | +0.000 [−0.002, +0.004] | 1/27/2 | 38.0 → 38.1 (+0%) | 5.2 → 5.2 (+0%) | 7.6 → 7.2 (−5%) |
+| | complex | 10/10 | 0.374 → 0.377 | +0.003 [−0.003, +0.012] | 1/8/1 | 72.6 → 72.8 (+0%) | 10.6 → 10.6 (+0%) | 8.4 → 8.2 (−2%) |
+| prior | overall | 30/30 | 0.596 → 0.597 | +0.001 [−0.001, +0.005] | 2/27/1 | 38.3 → 38.3 (+0%) | 5.4 → 5.4 (+0%) | 8.7 → 8.3 (−4%) |
+| | complex | 10/10 | 0.468 → 0.474 | +0.006 [+0.000, +0.016] | 2/8/0 | 70.1 → 70.3 (+0%) | 11.2 → 11.2 (+0%) | 9.7 → 9.6 (−2%) |
+| oracle | overall | 30/30 | 0.839 → 0.840 | +0.001 [−0.003, +0.006] | 4/22/4 | 25.8 → 23.5 (−9%) | 2.6 → 2.4 (−8%) | 13.2 → 12.6 (−4%) |
+| | complex | 10/10 | 0.843 → 0.847 | +0.003 [−0.007, +0.015] | 3/5/2 | 44.3 → 40.5 (−9%) | 4.0 → 3.8 (−5%) | 16.8 → 16.4 (−2%) |
+| oracle_pin | overall | 30/30 | 0.942 → 0.941 | −0.001 [−0.004, +0.001] | 1/27/2 | 25.4 → 22.9 (−10%) | 2.6 → 2.3 (−9%) | 17.2 → 16.2 (−6%) |
+| | complex | 10/10 | 0.954 → 0.951 | −0.003 [−0.010, +0.003] | 1/7/2 | 45.5 → 40.3 (−11%) | 4.2 → 3.8 (−10%) | 23.6 → 22.3 (−6%) |
+
+Per tier (simple / medium):
+- oracle bends −18% / −6%, crossings −25% / −9%;
+- oracle_pin bends −24% / −1%, crossings −20% / −7%;
+- area falls in every tier of every arm.
+
+- **Ladder:** all 120 exact. No rung change. Label rollbacks unchanged in every arm. Ports joined by name by the
+  ladder: oracle 5 → 0, oracle_pin 2 → 0.
+- **Terms:**
+
+  | term | rules | prior | oracle | oracle_pin |
+  |---|---|---|---|---|
+  | port_side | 0.610 → 0.613 | 0.640 → 0.651 | 0.917 → 0.923 | 0.956 → 0.949 (−0.007) |
+  | label_f1 | +0.000 | +0.000 | +0.002 | +0.000 |
+  | orient_inv | unchanged | unchanged | unchanged | unchanged |
+  | placement terms | unchanged | unchanged | unchanged | unchanged |
+
+  The port_side term falls by at most 0.007 in any arm (test: ≤ 0.02).
+- **Types:** the largest loss is −0.018 (oracle current_mirror, n 1, ag-972). rules and prior comparator: −0.016
+  (n 1, ag-1077).
+- **Worst pairs:**
+
+  | arm | pairs |
+  |---|---|
+  | oracle | ag-2456 −0.028, ag-972 −0.018, ag-2455 −0.016, ar-2393 −0.016 |
+  | oracle_pin | ag-2456 −0.028, ag-2484 −0.016 |
+  | rules / prior | ag-1077 −0.016 (CLK: the old corner column read as L, its glyph now sits on the class-side tail at the top) |
+
+  None is below −0.05. Every oracle loss is port_side: requested sides that need a tail over 3 pitches (ag-2456 VB2
+  4.7 and VREF 3.5; ag-2455 VB2; ag-972 VNB2 at a label stub).
+- **Determinism:** the run reproduces a scratch run of the same code (120/120 records and drawings) and the run at
+  `43dafa70` (120/120, which the ag-1060 retry does not touch). The probe inside the dev_confirm90 run equals the
+  probe run (120/120).
+
+**Port glyphs** (`engine_gate.py ports`; the s4 tests on the 30 pairs):
+
+| arm | floating signal glyphs | tails > 3 pitches | longest tail (pitch) | port-tail bends | requested sides unmet |
+|---|---|---|---|---|---|
+| rules | 6 → 0 | 0 → 0 | 0.67 → 2.29 | 107 → 109 | 0 |
+| prior | 6 → 0 | 0 → 0 | 0.67 → 0.67 | 87 → 89 | 0 |
+| oracle | 40 → 0 | 10 → 0 | 5.52 → 3.00 | 174 → 106 | 12 (10 tail, 2 route) |
+| oracle_pin | 38 → 0 | 9 → 0 | 6.46 → 3.00 | 201 → 118 | 11 (9 tail, 2 route) |
+
+- 144 signal ports per arm.
+- Unchanged in every arm: 50 rail ports and 4 ports of nets drawn nowhere stay name-joined (see "Not done").
+
+**Attribution** (probe; scratch wrappers of the gate run at the final code, each with one change; Δ against s4):
+
+| variant | oracle Δ DF-X | oracle bends / crossings | oracle_pin bends / crossings | port_side oracle / pin | area | floating signal |
+|---|---|---|---|---|---|---|
+| `port_policy: "none"` (no cap, no lanes) | +0.001 | +19% / +15% | +20% / +19% | +0.007 / +0.003 | 0% | 0 |
+| corner column at 8 grid steps (C4e off) | 0 | 0 / 0 | 0 / 0 | 0 | +5% (rules, prior, oracle), +4% (pin) | 0 |
+| bottom-side exit bug kept | −0.002 | −2% / −1% | −2% / −3% | −0.006 / −0.006 | +1% | 4 per oracle arm |
+| no glyph in place of a label (C4d off) | 0 | 0 / 0 | 0 / 0 | 0 | +1% | 2-3 per arm |
+
+- The cap and the lanes give almost all of the bend and crossing reduction. They cost 0.007 / 0.003 port_side.
+- Moving the column in gives the area reduction (−4% to −6%).
+- The other two parts mostly wire glyphs that floated: the re-hang catches most bottom-side ports even with the bug
+  kept.
+- C4d costs rules / prior 0.008 / 0.004 port_side on the probe: the old corner column read as L for left-side
+  official ports.
+
+**The pull (C4a) is off by default.** It is kept behind `port_policy {pull, free}`.
+- Measured on the oracle arm against s3:
+  - linear pulls (weight 2 / 4) raised crossings and area (+24% complex area at weight 4);
+  - a free zone helps;
+  - 9 settings were scanned on the probe. `{pull 1, free 2}` passed with DF-X +0.013 [+0.002, +0.027] (10 W / 4 L),
+    tau_y +0.015, row / col ARI +0.034 / +0.032, crossings −8%.
+  - Every placement was OPTIMAL in both runs, so the gain is the objective choosing among equal-cost layouts (ports'
+    devices toward their official side), not search noise.
+- **On dev_confirm90 the same setting fails the crossings check:** DF-X +0.006 [+0.001, +0.011], but oracle crossings
+  252 → 262 summed over 90 pairs (+4% against s3; complex +0%).
+  - The setting was chosen on the probe, and the confirmation shows it does not hold crossings down. It was not
+    tuned further on confirmation data.
+  - Plans that ask for a pull still get it. With the default, every plan places exactly as at s3 (golden test).
+
+**xschem gate** (`Session` through `run7.py --root runs/xs_s4` at `54e4a1de`: save, reopen, xschem netlist twice,
+name-bound compare and isomorphism, stable sha):
+- Pairs: the 30 probe pairs and all 21 hierarchical dev_confirm90 pairs, each in all four arms: **184 of 184
+  deliverable**.
+- The 21 hierarchical pairs' 18 drawable cells are drawn with `realize_plan(cell, {})` and take the new defaults.
+- Every staged drawing read back from its saved file has the gate harness's DF-X (184 / 184), so the Session and the
+  harness drew the same drawings.
+- Ports touch the interface check, which passes everywhere.
+
+**Visual review** (base | new | official; PNGs deleted after viewing):
+- **ag-2456 oracle** (worst probe pair):
+  - the VB2 / VREF tails no longer cross the left half of the sheet (they are drawn at their pins; the side is
+    unmet, −0.028);
+  - the bottom-side ports VB3 / VOUT, which floated, are wired;
+  - VB1 / VIN take a label's place; VDD / VSS sit closer.
+- **i2n-1347 rules:** VOUT (labelled by the s3 policy) left the top-left corner column for a tail to the right edge,
+  where the official has it. This was s3's open C4(d) case; ag-1157's Voutn on dev_confirm90 moved the same way.
+- **i2n-1733 oracle_pin:** Vc's 5.8-pitch wrap-around tail is cut back. Dn_PD / Dn_FD (bottom side) no longer float.
+- **ag-1103 oracle** (worst dev_confirm90 pair, −0.048): RFOUT and VB_DA would need 4-9-pitch tails and are drawn at
+  their pins; VB_PA / VB_PA2 tails are cut back. The sheet loses its long wire runs to the edges; the official's
+  sides are lost for those ports.
+- **ag-1060 oracle:**
+  - Q is drawn at its pin (a 4.7-pitch tail would be needed);
+  - Q_bar and U take a label's place (Q_bar after the side-tail retry);
+  - L, which floated at the bottom, is wired with a 2.4-pitch tail; the long run along the bottom is L's own tree.
+- No drawing is broken.
+
+### Confirmation on dev_confirm90 (`runs/gate/s4_confirm` vs `runs/gate/s3_confirm`): FAIL on oracle crossings
+
+| arm | group | exact | DF-X_all | Δ [95% CI] | W/T/L | bends | crossings | area/dev |
+|---|---|---|---|---|---|---|---|---|
+| rules | overall | 90/90 | 0.497 → 0.497 | −0.001 [−0.002, +0.001] | 3/80/7 | 37.8 → 38.0 (+1%) | 4.4 → 4.5 (+2%) | 7.8 → 7.4 (−5%) |
+| | complex | 30/30 | 0.417 → 0.415 | −0.002 [−0.006, +0.002] | 1/24/5 | 71.1 → 71.7 (+1%) | 9.8 → 10.1 (+3%) | 8.3 → 8.1 (−3%) |
+| prior | overall | 90/90 | 0.553 → 0.552 | −0.001 [−0.003, +0.001] | 4/78/8 | 36.8 → 37.0 (+1%) | 4.7 → 4.7 (+1%) | 8.7 → 8.3 (−5%) |
+| | complex | 30/30 | 0.475 → 0.474 | −0.001 [−0.005, +0.005] | 3/22/5 | 67.9 → 68.7 (+1%) | 9.8 → 9.9 (+1%) | 9.2 → 9.0 (−2%) |
+| oracle | overall | 90/90 | 0.850 → 0.852 | +0.002 [−0.001, +0.005] | 14/65/11 | 27.1 → 25.4 (−7%) | 2.79 → 2.80 (+0.4%) | 13.5 → 13.0 (−4%) |
+| | complex | 30/30 | 0.850 → 0.850 | +0.000 [−0.007, +0.007] | 7/16/7 | 46.2 → 44.2 (−4%) | 5.4 → 5.3 (−2%) | 16.6 → 16.2 (−2%) |
+| oracle_pin | overall | 90/90 | 0.940 → 0.939 | −0.001 [−0.002, −0.000] | 2/82/6 | 23.4 → 21.6 (−8%) | 2.1 → 2.1 (−1%) | 18.2 → 17.1 (−6%) |
+| | complex | 30/30 | 0.941 → 0.938 | −0.003 [−0.006, +0.000] | 2/23/5 | 39.8 → 37.9 (−5%) | 4.3 → 4.2 (−2%) | 23.9 → 22.5 (−6%) |
+
+- **Exact and ladder:** all 360 exact. No rung change (ag-1060 oracle stays at rung 0; see the retry). Label rollbacks
+  unchanged.
+- **Port glyphs:**
+
+  | arm | floating signal glyphs (of 373 signal ports) | tails > 3 pitches | longest tail (pitch) | requested sides unmet |
+  |---|---|---|---|---|
+  | rules | 43 → 0 | 1 → 0 | 3.33 → 2.92 | 1 |
+  | prior | 51 → 0 | 0 → 0 | 0.71 → 3.00 | 0 |
+  | oracle | 119 → 0 | 25 → 0 | 9.69 → 3.00 | 32 |
+  | oracle_pin | 119 → 0 | 21 → 0 | 9.14 → 3.00 | 22 |
+
+  Port-tail bends: oracle 383 → 251, oracle_pin 415 → 259.
+- **Terms:**
+
+  | term | rules | prior | oracle | oracle_pin |
+  |---|---|---|---|---|
+  | port_side | −0.005 | −0.006 | +0.011 | −0.009 |
+  | label_f1 | +0.000 | +0.000 | +0.001 | +0.000 |
+
+  Within the 0.02 test in every arm.
+- **Types:** no type loses more than 0.012 (oracle rf, n 4). The s3 type failures (switched_capacitor,
+  small_signal_model: label_f1 in rules / prior) are unchanged: +0.000.
+- **Worst pairs** (none below −0.05):
+
+  | arm | pairs |
+  |---|---|
+  | oracle | ag-1103 −0.048, ag-1223 −0.034, ag-2456 −0.028 |
+  | rules | ag-1080 −0.031 |
+  | prior | i2n-2188 −0.042 |
+
+  The rules / prior losses are labelled port nets that the old corner column read as L (CLK, OUTP, Q+, I−). Their
+  glyph now sits on the class-side tail or a label stub, read as T / R / B. Gains in the same arms: ag-1157 Voutn
+  and i2n-1347 VOUT moved to R, as the official draws them (s3's open C4(d) case).
+- **The check that fails: oracle crossings must fall.**
+  - They are flat: 251 → 252 summed over 90 pairs. The complex tier falls (−2%) and bends fall 7%.
+  - The extra crossings come from ports that are now wired: ag-748 +3 (a bottom-side port that floated), ag-787 +2
+    and ag-3257 +2 (labelled port nets on side tails; DF-X +0.048 and +0.021), and ag-1060 +2.
+  - The 43dafa70 run showed oracle crossings −6%. That figure was an artefact: there ag-1060 fell to the all-label
+    rung (0 crossings, 59 labels), and the retry fix removed it.
+  - Not tuned further on confirmation data.
+
+**Decision: accepted on the probe gate, default on** (`port_policy` absent = `{tail: 3, pull: 0, free: 2}`).
+- The probe gate passes in every arm:
+  - oracle: bends −9%, crossings −8%, area −4%, DF-X +0.001;
+  - oracle_pin: bends −10%, crossings −9%, area −6%, DF-X −0.001;
+  - rules / prior: area −5% / −4%, everything else flat.
+- The s4 tests hold on the 30 pairs: no floating signal-port glyph (was 40 / 38 / 6 / 6), no tail above 3 pitches
+  (longest 3.00, was 6.46), port_side down by at most 0.007 per arm.
+- xschem gate 184 / 184.
+- dev_confirm90 confirms everything except the oracle crossings check: flat, +1 crossing in 90 pairs; the complex tier
+  falls.
+- C4(a), the pull, is implemented and exposed, but off by default: it adds crossings on dev_confirm90.
+- The next baseline is `runs/gate/s4_probe` (and `runs/gate/s4_confirm`).
+- Superseded runs, kept as evidence:
+  - `runs/gate/s4a_*_10df`: pull on, ag-1060 bug;
+  - `runs/gate/s4b_*_43da`: pull off, ag-1060 bug.
+
+### Proposed house-rule text (step 4)
+
+Not applied (`knowledge/*` changes once, in a later batch):
+- "Every port is drawn wired to its net, at the edge of the drawing on its side, with a short straight tail: at most
+  3 device pitches (the longest port tail in the official drawings). The engine does this by itself.
+  - When a requested `port_side` would need a longer tail, the engine draws the port at its net's outermost pin
+    instead and reports the side unmet.
+  - To get the side anyway, place the net's device near that edge (rows / cols, relations), or give `port_policy
+    {tail: <pitches>}` (or `"none"` to draw every side whatever the tail)."
+- "A port net drawn with labels still gets one port glyph: it replaces the label of the net's outermost pin toward its
+  side (outputs right, the rest left, unless `port_side` says otherwise). You do not need `wire_nets` to keep an
+  output port on the right."
+- "`port_policy {pull: w}` asks the placer to move a port net's outermost device toward its requested side (w per
+  slot beyond `free` slots). It is off by default because it adds crossings on dev circuits; use it when a port must
+  sit on the edge and the plan gives no rows / cols."
