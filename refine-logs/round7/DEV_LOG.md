@@ -1007,3 +1007,39 @@ By tier (dev_confirm90, v1 -> v2): kept lines simple 48.3%, medium 60.0%, comple
 Reading: the dropped hints are the imprecise ones (orientation 65%, labels 69%, port sides 52%, relations below 0.85
 at 74-83%); the kept ones are right 19 times in 20, and the header now says so (prompts.HINT_PRECISION "95%"). The
 live check is the same three-way run as for the brief (draft_only vs draft_only-hintsv1 vs draft_only-noprior).
+
+## 2026-11-18: R5 part 5, exemplars sharpened; the whole request before / after, offline
+
+No model calls. scripts/r7/analyze_r5.py --part5 -> results/r7/r5_requests.json: every probe30 and dev_confirm90
+request rebuilt with the code's own functions (house rules, brief, hold-out prior proposal and hints, exemplars,
+drivers.exemplar_section, prompts.draft_request), at version 1 and at the R5 defaults; the version-1 rebuild equals the
+saved b0577d19 draft_only request on 30 / 30 probe pairs.
+
+**Exemplars** (default: similarity >= 0.6, the top one transferred onto the query's devices)
+
+| set | close exemplar (>= 0.6) | transfer shown | coverage mean (min) | top grid devices, v1 (exemplar names, cut 30) / v2 (your names) / your devices | top grid cut at 30 in v1 |
+|---|---|---|---|---|---|
+| probe30 | 21 / 30 (simple 7, medium 5, complex 9) | 21 | 0.94 (0.78) | 18.4 / 20.8 / 21.8 | 7 (ag-1211 34, ag-1324 35, ag-2334 32, ag-2455 43, ag-2456 43, ag-2460 42, ag-2484 38 devices now shown) |
+| dev_confirm90 | 41 / 90 (15 / 11 / 15) | 41 | 0.94 (0.70) | 17.1 / 18.6 / 19.7 | 9 (+ ag-1223 37, ag-2526 38) |
+
+The 9 probe pairs without a close exemplar (top similarity 0.50-0.59) get no exemplar section (v1 showed three grids
+at any similarity).
+
+**Whole request** (characters, means per tier; sections at version 1 -> R5 defaults)
+
+| set | tier | request | brief | hints | exemplars | house rules |
+|---|---|---|---|---|---|---|
+| probe30 | simple | 18,047 -> 16,264 (-9.9%) | 1,857 -> 1,475 | 2,075 -> 1,178 | 1,126 -> 622 | 7,996 |
+| | medium | 29,067 -> 24,007 (-17.4%) | 4,001 -> 2,712 | 7,523 -> 4,985 | 1,813 -> 579 | 7,996 |
+| | complex | 38,191 -> 35,270 (-7.6%) | 6,143 -> 4,864 | 8,715 -> 7,352 | 3,075 -> 2,796 | 7,996 |
+| dev_confirm90 | simple | 18,531 -> 16,394 (-11.5%) | 1,886 -> 1,519 | 2,348 -> 1,257 | 1,123 -> 445 | 7,996 |
+| | medium | 26,914 -> 21,887 (-18.7%) | 3,512 -> 2,402 | 6,665 -> 3,951 | 1,666 -> 462 | 7,996 |
+| | complex | 34,645 -> 30,029 (-13.3%) | 5,464 -> 3,756 | 7,983 -> 6,224 | 2,652 -> 1,503 | 7,996 |
+
+(Section sizes include their headers; the netlist, symbol table, attributes and file format are unchanged.)
+
+What only a live run can show: whether the shorter, rate-bound brief keeps the structure benefit without the row pull
+(mechanism: same-level devices in one row, 0.70 with v1, 0.56 without a brief, official 0.41), whether Claude follows
+the transferred arrangement (mechanism: share of devices in their transferred row and column), and whether the pruned
+hints change anything. Arms: draft_only vs draft_only-briefv1 vs draft_only-nobrief (and -hintsv1 / -exv1) on
+probe30, in a fresh out-root.

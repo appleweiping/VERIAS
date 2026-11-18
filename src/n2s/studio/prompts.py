@@ -196,6 +196,18 @@ defaults, not an analysis of this circuit; there is no picture of them.
 
 """
 DRAFT_EXEMPLARS = "# Exemplars\n{exemplars}\n\n"
+# LLM_SPEC R5 (b): the default exemplar section (drivers.exemplar_section): only exemplars of topology similarity
+# >= 0.6 (none: no section); the top one, when the device match covers half the circuit, transferred onto the
+# query's device names (n2s.transfer.transferred_grid, every device), the others as before under DRAFT_OTHER_EXEMPLARS.
+# The knob -exv1 gives the version-1 section (DRAFT_EXEMPLARS: k grids at any similarity, cut at 30 devices).
+DRAFT_EXEMPLARS_V2 = "{exemplars}\n\n"
+DRAFT_TRANSFER = """\
+# Arrangement of a similar official drawing, transferred onto your devices
+{grid}
+Use it as the starting arrangement where the circuits correspond; change it where your circuit differs."""
+DRAFT_OTHER_EXEMPLARS = """\
+# Other similar official drawings (their device names, not yours)
+{exemplars}"""
 # the repair messages of the LLM-direct baseline (n2s.baselines.llm_direct7.run), word for word
 DRAFT_REPAIR = ("The file was saved, reopened and netlisted by xschem. It is not yet correct:\n{feedback}\nThe picture "
                 "shows what the file contains. Fix every difference and return the complete corrected file.")
@@ -263,20 +275,22 @@ def write_skill(path=None) -> Path:
 
 def draft_request(deck: str, symbols: str, attributes: str, xschem_format: str, *, rules: str = "", brief: str = "",
                   hints: str = "", exemplars: str = "", hints_version: int = 2,
-                  hint_precision: str = HINT_PRECISION) -> tuple[str, list[str]]:
+                  hint_precision: str = HINT_PRECISION, exemplars_version: int = 1) -> tuple[str, list[str]]:
     """The draft request: llm_direct7.run's user message (deck, symbol table, instance attributes, file format, house
     rules, "Write the schematic.") plus the context sections that are given; an empty section is left out. The house
     rules go in verbatim under the baseline's header; brief, hints and exemplars follow the context note. Hints go
-    under DRAFT_HINTS (hints_version 2, with `hint_precision` filled in) or DRAFT_HINTS_V1 (1). Returns (text, names
-    of the sections in it)."""
+    under DRAFT_HINTS (hints_version 2, with `hint_precision` filled in) or DRAFT_HINTS_V1 (1); exemplars under
+    DRAFT_EXEMPLARS (exemplars_version 1: the text is the exemplars tool's) or as they come (2: the text carries its
+    own headers, drivers.exemplar_section). Returns (text, names of the sections in it)."""
     ctx, sections = [], []
     if rules and rules.strip():
         ctx.append(DRAFT_RULES.format(rules=rules))                # verbatim, as llm_direct7.run
         sections.append("house_rules")
     extra = []
     hints_fmt = DRAFT_HINTS_V1 if hints_version == 1 else DRAFT_HINTS.replace("{precision}", hint_precision)
+    ex_fmt = DRAFT_EXEMPLARS_V2 if exemplars_version == 2 else DRAFT_EXEMPLARS
     for key, txt, fmt, field in (("brief", brief, DRAFT_BRIEF, "brief"), ("prior_hints", hints, hints_fmt, "hints"),
-                                 ("exemplars", exemplars, DRAFT_EXEMPLARS, "exemplars")):
+                                 ("exemplars", exemplars, ex_fmt, "exemplars")):
         if txt and txt.strip():
             extra.append(fmt.format(**{field: txt.strip()}))
             sections.append(key)
@@ -291,13 +305,16 @@ __all__ = [
     "ARRANGEMENT_OPS",
     "DRAFT_CONTEXT_NOTE",
     "DRAFT_EXEMPLARS",
+    "DRAFT_EXEMPLARS_V2",
     "DRAFT_HINTS",
     "DRAFT_HINTS_V1",
     "DRAFT_LABEL_ONLY",
     "DRAFT_NO_SCH",
+    "DRAFT_OTHER_EXEMPLARS",
     "DRAFT_REPAIR",
     "DRAFT_REQUEST",
     "DRAFT_SYSTEM",
+    "DRAFT_TRANSFER",
     "DRAFT_UNREADABLE",
     "ENGINEER_SYSTEM",
     "HINT_PRECISION",

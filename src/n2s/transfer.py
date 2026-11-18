@@ -581,5 +581,59 @@ def exemplar_transfer(session, *, min_sim: float = C_MIN_SIM, min_coverage: floa
     return out
 
 
+def _orient_words(kind: str, code: str) -> str:
+    """The exemplar index's orientation code ('gL dU', 'bR cU', 'V:p') as words for the transferred grid: a
+    transistor's gate (base) side, and 'flipped' when its drain (collector) points against its kind's default (NMOS /
+    NPN up, PMOS / PNP down); a two-terminal part's axis."""
+    parts = (code or "").split()
+    if parts and parts[0][:1] in ("g", "b") and len(parts[0]) == 2:
+        side = parts[0][1]
+        word = "base" if parts[0][0] == "b" else "gate"
+        flipped = len(parts) > 1 and parts[1][1:] in ("U", "D") and \
+            parts[1][1:] != ("U" if kind in ("nmos", "npn", "njfet") else "D")
+        return f"{word} {side}" + (" flipped" if flipped else "")
+    if code and code[0] in ("V", "H"):
+        return code[0]
+    return ""
+
+
+def transferred_grid(session, ex: dict, *, min_coverage: float = C_MIN_COVERAGE) -> dict:
+    """The exemplar's official arrangement re-keyed onto the query's devices for the draft request (LLM_SPEC R5 (b)):
+    each matched query device at its counterpart's row and column of the exemplar's official drawing (the dev index's
+    slot grid: 0.35-pitch clusters, as DF-X), with the counterpart's orientation; the unmatched query devices; the
+    port sides and label nets of that drawing on the query's nets (transfer_plan's net map; the query's auto-named
+    internal nets are left out of the label nets, as R4 leaves them out of the pinned plan). Every device is listed
+    (no cut at 30). Returns {"text", "coverage", "matched", "n_q", "unmatched", "exemplar"}; text is "" when the
+    match covers less than `min_coverage` of the query's devices."""
+    ce, eref = load_exemplar(ex["id"])
+    plan, info = transfer_plan(session.circuit, ce, eref, stq=getattr(session, "st", None))
+    dmap = info["dmap"]
+    bq = {d.name: d for d in session.circuit.devices}
+    out = {"exemplar": ex["id"], "sim": ex["sim"], "coverage": info["coverage"], "matched": info["matched"],
+           "n_q": info["n_q"], "unmatched": sorted(q for q in bq if q not in dmap), "text": ""}
+    if info["coverage"] < min_coverage:
+        return out
+    rows: dict = {}
+    for q, e in dmap.items():
+        g = (ex.get("grid") or {}).get(e)
+        if not g:
+            continue
+        r, c, _kind, code = g
+        rows.setdefault(r, []).append((c, q, bq[q].kind, _orient_words(bq[q].kind, code)))
+    L = [f"{ex['id']} ({ex.get('type')}, similarity {ex['sim']:.2f}); {info['coverage']:.0%} of your devices "
+         "matched. Rows and columns of YOUR devices in that drawing:"]
+    for r in sorted(rows):
+        L.append(f"r{r}: " + " | ".join(f"c{c} {q} {k}{(' ' + o) if o else ''}" for c, q, k, o in sorted(rows[r])))
+    L.append("Unmatched: " + (", ".join(out["unmatched"]) or "none"))
+    if plan.get("port_side"):
+        L.append("Port sides there (your nets): " + ", ".join(f"{n} {sd}" for n, sd in sorted(plan["port_side"].items())))
+    from .studio.brief import net_class
+    lab = [n for n in plan.get("label_nets") or [] if net_class(n) != "internal"]   # anonymous nodes are wires (R4)
+    if lab:
+        L.append("Nets drawn with labels there (your nets): " + ", ".join(lab))
+    out["text"] = "\n".join(L)
+    return out
+
+
 __all__ = ["C_MIN_COVERAGE", "C_MIN_SIM", "exemplar_transfer", "kind_class", "load_exemplar", "match", "net_map",
-           "own_pairs", "transfer_plan", "wl_colors"]
+           "own_pairs", "transfer_plan", "transferred_grid", "wl_colors"]

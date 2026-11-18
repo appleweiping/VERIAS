@@ -840,3 +840,59 @@ precision 88.0% -> 95.5% (probe30 89.3% -> 96.7%), hint text 5,319 -> 3,489 char
 medium 6,319 -> 3,637, complex 7,637 -> 5,899); 4 of 90 pairs get no hints section. Whether Claude follows them more
 is a live question: R3 measured that Claude's drafts already break only 9.6% of the confident relations (official
 6.8%), so the headroom is small.
+
+#### The exemplars, sharpened (LLM_SPEC R5 (b); the default)
+
+-noex lost -0.032 [-0.076, +0.006] (tau_y, col_ari, pair_recall), so the exemplars are kept and sharpened, not
+grown. Design:
+- run_draft asks the exemplars tool for k = 3 with `min_sim` = EX_MIN_SIM = 0.6 (the R1 gate: copies below 0.6
+  lose). The tool's schema has the new optional argument (tools.py: `min_sim`, number 0..1); without close exemplars
+  it answers "No close exemplar: no official dev drawing has a topology similarity of 0.60 or more to this circuit."
+  and the draft request has no exemplar section (the record notes it).
+- `drivers.exemplar_section`: the top exemplar, when the R1 device match covers at least half of the circuit
+  (C_MIN_COVERAGE), transferred onto the query's device names (`n2s.transfer.transferred_grid`: each matched device
+  at its counterpart's row and column of the official drawing, the dev index's 0.35-pitch slot grid, with the
+  counterpart's orientation in words; every device, no cut at 30; the unmatched devices; the port sides and label
+  nets of that drawing on the query's nets, auto-named internal nets left out as R4 does); the other exemplars (and
+  the top one when its match is too thin) as the tool lists them, under their own header.
+- `-exv1`: the version-1 section (k = 3 at any similarity, "# Exemplars", grids in the exemplar's names cut at 30);
+  `-noex` stays; `-noex-exv1` is refused. The record's config carries exemplars_version, ex_min_sim and
+  exemplar_transfer (exemplar, sim, coverage, matched, shown).
+
+Final text (ar-4369, dev, simple; prompts.DRAFT_TRANSFER and DRAFT_OTHER_EXEMPLARS):
+
+```
+# Arrangement of a similar official drawing, transferred onto your devices
+ag-71 (amplifier, similarity 0.67); 83% of your devices matched. Rows and columns of YOUR devices in that drawing:
+r0: c0 RD1 res V | c2 RD2 res V
+r1: c0 XM1 nmos gate L | c2 XM2 nmos gate R
+r2: c1 IQ isrc V
+Unmatched: RL
+Port sides there (your nets): v1 L, v2 R, vO1 L, vO2 R
+Use it as the starting arrangement where the circuits correspond; change it where your circuit differs.
+
+# Other similar official drawings (their device names, not yours)
+[2] amsnet-189 sim=0.67 type=current_mirror src=amsnet "Resistively loaded NMOS differential pair with tail current source ISS"
+  r0: c0 RD1 res V:p | c2 RD2 res V:p
+  ...
+```
+
+Offline (DEV_LOG R5 part 5): a close exemplar exists for 21 of 30 probe pairs (41 of 90 on dev_confirm90), the
+transfer is shown for all of them (mean coverage 0.94, at least 0.70); the 7 probe (9 dev90) close pairs whose top
+grid was cut at 30 devices now list all their matched devices (32-43). Exemplar section characters simple 1,126 -> 622,
+medium 1,813 -> 579, complex 3,075 -> 2,796 (probe30 means, pairs without a close exemplar count 0).
+
+#### The whole request, and the live check
+
+Whole draft request (probe30 means, characters; rebuilt offline with the code's own functions, the version-1 rebuild
+equal to the saved b0577d19 request on 30 / 30 pairs): simple 18,047 -> 16,264 (-10%), medium 29,067 -> 24,007
+(-17%), complex 38,191 -> 35,270 (-8%); dev_confirm90 18,531 -> 16,394, 26,914 -> 21,887, 34,645 -> 30,029. The house
+rules (7,996) are unchanged.
+
+Arms for the live check (run_studio resolves them; nothing was run live here):
+- `draft_only` (all R5 defaults: brief v2, confident hints, sharpened exemplars),
+- `draft_only-briefv1` (the version-1 brief, everything else the defaults), `draft_only-nobrief` (no brief);
+- likewise `-hintsv1` / `-noprior` and `-exv1` / `-noex` for the other two sections;
+- `draft_only-briefv1-hintsv1-exv1` sends the b0577d19 request (the offline rebuild is byte-equal on 30 / 30).
+The existing runs/r7/dev/draft_only*.jsonl hold b0577d19 records: the new runs need their own out-root, since
+analyze7 refuses an arm whose records come from several code versions.

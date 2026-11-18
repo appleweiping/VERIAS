@@ -127,3 +127,57 @@ def test_hint_versions_in_the_request(tmp_path, good_sch):
     assert "hints_version" not in r0["config"] and not r0["config"]["prior_hints"]
     with pytest.raises(ValueError, match="hintsv1"):
         D._parse_arm("draft_only-noprior-hintsv1")
+
+
+# ============================================================================ exemplars (LLM_SPEC R5 (b))
+def _sess(pid, tmp_path):
+    return Session((BENCH / pid / "input.sp").read_text(), tmp_path / pid, pid, render=False)
+
+
+def test_exemplar_section_transfers_the_top_exemplar_onto_the_query(tmp_path):
+    from n2s.studio.brief import exemplars
+    s = _sess(PID, tmp_path)
+    ex = exemplars(s, 3, min_sim=D.EX_MIN_SIM)
+    assert ex and all(e["sim"] >= D.EX_MIN_SIM for e in ex)
+    txt, info = D.exemplar_section(s, ex)
+    assert txt.startswith("# Arrangement of a similar official drawing, transferred onto your devices\n")
+    assert f"{ex[0]['id']} (" in txt and "Rows and columns of YOUR devices in that drawing:" in txt
+    assert "Use it as the starting arrangement where the circuits correspond" in txt
+    grid = txt.split("Unmatched:")[0]
+    matched = [d.name for d in s.circuit.devices if f" {d.name} " in grid]
+    assert info["shown"] and info["matched"] == len(matched) and info["exemplar"] == ex[0]["id"]
+    if len(ex) > 1:
+        assert "# Other similar official drawings (their device names, not yours)" in txt
+    assert D.exemplar_section(s, []) == ("", None)
+
+
+def test_transferred_grid_lists_every_device(tmp_path):
+    from n2s.studio.brief import exemplars
+    from n2s.transfer import transferred_grid
+    s = _sess("ag-2460", tmp_path)                   # 42 devices; v1 grids are cut at 30
+    top = exemplars(s, 1, min_sim=D.EX_MIN_SIM)[0]
+    t = transferred_grid(s, top)
+    names = [d.name for d in s.circuit.devices]
+    assert len(names) > 30 and t["coverage"] >= 0.5
+    grid = t["text"].split("Unmatched:")[0]
+    assert sum(f" {n} " in grid for n in names) == t["matched"] and "more devices" not in t["text"]
+
+
+def test_exemplar_versions_and_close_exemplar_gate(tmp_path, good_sch):
+    r2, u2 = _run(tmp_path, "draft_only", good_sch)
+    r1, u1 = _run(tmp_path, "draft_only-exv1", good_sch)
+    r0, u0 = _run(tmp_path, "draft_only-noex", good_sch)
+    assert "# Arrangement of a similar official drawing" in u2 and "\n# Exemplars\n" not in u2
+    assert "\n# Exemplars\n" in u1 and "# Arrangement of" not in u1
+    assert "# Arrangement of" not in u0 and "\n# Exemplars\n" not in u0
+    assert (r2["config"]["exemplars_version"], r2["config"]["ex_min_sim"]) == (2, D.EX_MIN_SIM)
+    assert (r1["config"]["exemplars_version"], r1["config"]["ex_min_sim"]) == (1, None)
+    assert r2["config"]["exemplar_transfer"]["shown"] is True
+    with pytest.raises(ValueError, match="exv1"):
+        D._parse_arm("draft_only-noex-exv1")
+    # the exemplars tool's min_sim: nothing at a similarity no dev drawing reaches
+    s = _sess(PID, tmp_path / "tool")
+    wb = T.Workbench(s, T.Budget())
+    o = wb.call("exemplars", {"k": 3, "min_sim": 0.999})
+    assert not o.is_error and o.text.startswith("No close exemplar") and o.data == {"exemplars": []}
+    assert wb.call("exemplars", {"k": 2, "min_sim": 0.6}).data["exemplars"]

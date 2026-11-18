@@ -59,7 +59,9 @@ same selection, so arms differ only in who decides:
         keeps its arrangement terms) -briefv1 (the version-1 analysis brief, n2s.studio.brief.brief, instead of the
         default version 2, n2s.studio.brief2: LLM_SPEC R5) -hintsv1 (the version-1 prior hints, draft_hints: every
         decision kind, up to HINT_LINES, under DRAFT_HINTS_V1, instead of the default confident_hints: relations with
-        p >= HINT_MIN_CONF only); the record's 'config' says what each one changed.
+        p >= HINT_MIN_CONF only) -exv1 (the version-1 exemplar section: k grids at any similarity under DRAFT_EXEMPLARS,
+        instead of the default exemplar_section: similarity >= EX_MIN_SIM only, the top one transferred onto this
+        circuit's devices); the record's 'config' says what each one changed.
         Arrangement checks (LLM_SPEC R3; n2s.studio.arrangecheck.findings, reference-free): a draft that reaches
         more than half of its wireable devices only through labels is sent back with that finding while a repair
         round is left (as LLM-direct, n2s.baselines.llm_direct7.run); each look -> fix request lists the version's
@@ -163,7 +165,7 @@ ARMS = ("rules", "prior", "prior_bon", "llm_plan", "llm_loop", "random_edits", "
     CONTROL_ARMS
 MODEL_ARMS = ("llm_plan", "llm_loop") + DRAFT_ARMS + CONTROL_ARMS
 KNOBS = ("noprior", "norules", "nobrief", "noex", "norealise", "nosel", "norepair", "nocopy", "copylearned",
-         "nomirror", "nocheck", "briefv1", "hintsv1")
+         "nomirror", "nocheck", "briefv1", "hintsv1", "exv1")
 C_ARMS = ("llm_draft", "llm_draft_loop", "draft_random_fix")   # the draft arms that draw candidate C (-nocopy: none)
 # how a draft arm chooses once candidate C exists (LLM_SPEC R1); both are recorded in every run (selection_c) and
 # give the derived arms llm_draft+C (prefer_c) and llm_draft+C_learned (learned)
@@ -189,6 +191,9 @@ HINT_LINES = 90                      # lines of prior hints in the draft request
 # families is quoted in the hints header (prompts.HINT_PRECISION; DEV_LOG R5 part 4)
 HINT_MIN_CONF = 0.85
 DRAFT_EXEMPLARS = 3                  # k exemplars in the draft request (-noex: 0)
+# LLM_SPEC R5 (b): the default exemplar section shows only exemplars of topology similarity >= EX_MIN_SIM (the R1 gate:
+# copies below 0.6 lose) and the top one transferred onto the query's devices (exemplar_section; -exv1: as before)
+EX_MIN_SIM = 0.6
 REPAIR_ROUNDS = 2                    # repair rounds after the draft (-norepair: 0)
 DRAFT_MAX_TOKENS = 32000             # as the direct baseline
 USAGE_KEYS = ("input_tokens", "output_tokens", "cache_read", "cache_write")
@@ -689,6 +694,8 @@ def _parse_arm(arm: str, k: int | None = None) -> tuple:
         raise ValueError("-briefv1 shows the version-1 brief; -nobrief shows none")
     if "hintsv1" in knobs and "noprior" in knobs:
         raise ValueError("-hintsv1 shows the version-1 prior hints; -noprior shows none")
+    if "exv1" in knobs and "noex" in knobs:
+        raise ValueError("-exv1 shows the version-1 exemplars; -noex shows none")
     if "copylearned" in knobs and base == "llm_draft":
         raise ValueError("llm_draft-copylearned: llm_draft delivers the A / B choice whatever the C policy (both C "
                          "policies are its derived arms llm_draft+C and llm_draft+C_learned); -copylearned applies "
@@ -1219,6 +1226,33 @@ def confident_hints(proposal, min_conf: float = HINT_MIN_CONF, max_lines: int = 
     return "\n".join(L)
 
 
+def exemplar_section(session, exs: list) -> tuple[str, dict | None]:
+    """The default exemplar section of the draft request (LLM_SPEC R5 (b)) from the exemplars tool's results (already
+    at similarity >= EX_MIN_SIM): the top exemplar transferred onto the query's device names (n2s.transfer.
+    transferred_grid: every device, its row, column and orientation in the exemplar's official drawing, the
+    unmatched devices, port sides and label nets on the query's nets) under prompts.DRAFT_TRANSFER when the match
+    covers C_MIN_COVERAGE of the circuit; the others (and the top one when its match is too thin) as the exemplars
+    tool lists them, under DRAFT_OTHER_EXEMPLARS. ("", None) without exemplars. Returns (text, transfer record)."""
+    from ..transfer import transferred_grid
+    from .prompts import DRAFT_OTHER_EXEMPLARS, DRAFT_TRANSFER
+
+    if not exs:
+        return "", None
+    parts, rest, info = [], list(exs), None
+    try:
+        t = transferred_grid(session, exs[0])
+        info = {k: t[k] for k in ("exemplar", "sim", "coverage", "matched", "n_q")}
+        info["shown"] = bool(t["text"])
+        if t["text"]:
+            parts.append(DRAFT_TRANSFER.format(grid=t["text"]))
+            rest = rest[1:]
+    except Exception as err:  # noqa: BLE001 - the exemplar's own grid is still shown
+        info = {"exemplar": exs[0].get("id"), "shown": False, "error": f"{type(err).__name__}: {str(err)[:200]}"}
+    if rest:
+        parts.append(DRAFT_OTHER_EXEMPLARS.format(exemplars="\n\n".join(str(x.get("text") or "") for x in rest)))
+    return "\n\n".join(parts), info
+
+
 def _exemplar_info(session, data) -> list:
     """id, similarity and family of each exemplar shown, and whether it shares the query's family (never, by
     n2s.topo_sim.exemplars' exclusion; recorded so every run can be audited)."""
@@ -1480,18 +1514,26 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
             hints = (draft_hints if hints_v == 1 else confident_hints)(wb.proposal, counts=counts)
             cfg["hints_shown"] = counts
         cfg["hints_version"] = hints_v
+    ex_v = 1 if "exv1" in knobs else 2
     if k_ex:
-        e = wb.call("exemplars", {"k": k_ex})
+        cfg.update({"exemplars_version": ex_v, "ex_min_sim": None if ex_v == 1 else EX_MIN_SIM})
+        e = wb.call("exemplars", {"k": k_ex} if ex_v == 1 else {"k": k_ex, "min_sim": EX_MIN_SIM})
         if e.is_error:
             rec["notes"].append(f"exemplars not available: {e.text[:200]}")
         else:
-            ex_text = e.text
             ex_info = _exemplar_info(s, e.data)
             if any(x["same_family"] for x in ex_info):
                 rec["notes"].append("EXEMPLAR FAMILY EXCLUSION VIOLATED: an exemplar shares the query's family")
+            if ex_v == 1:
+                ex_text = e.text
+            else:
+                ex_text, cfg["exemplar_transfer"] = exemplar_section(s, (e.data or {}).get("exemplars") or [])
+                if not ex_text:
+                    rec["notes"].append(f"no close exemplar (topology similarity >= {EX_MIN_SIM}): no exemplar "
+                                        "section")
     user, sections = draft_request(s.deck_text, symbol_table(), instance_attributes(s.circuit), XSCHEM_FORMAT,
                                    rules=rules, brief=brief_text, hints=hints, exemplars=ex_text,
-                                   hints_version=hints_v)
+                                   hints_version=hints_v, exemplars_version=ex_v)
     cfg.update({"prompt_sections": sections, "prompt_chars": len(user), "system_chars": len(DRAFT_SYSTEM)})
     (Path(s.out) / "draft_request.txt").write_text(f"{DRAFT_SYSTEM}\n\n===== user =====\n\n{user}", encoding="utf-8")
     d = rec["draft"] = {"rounds": [], "versions": [], "exemplars": ex_info}
@@ -1866,6 +1908,7 @@ __all__ = [
     "derived_arms",
     "confident_hints",
     "draft_hints",
+    "exemplar_section",
     "exemplar_candidate",
     "infra_error",
     "jitter_plan",

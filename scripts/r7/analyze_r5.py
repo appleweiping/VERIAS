@@ -534,6 +534,84 @@ def hints_report(man: dict, pairs: list, label: str) -> dict:
     return res
 
 
+# ============================================================================ part 5: exemplars, whole request
+BRIEF_PREFIX = ("Evidence: analysis of the netlist (facts first, then recognised structures with their confidence, "
+                "then hypotheses); not a check of any drawing.\n\n")          # tools.Workbench._t_brief
+EX_PREFIX = ("Evidence: official dev drawings of the closest topologies (device names differ from this circuit); how "
+             "designers drew similar circuits, not a rule.\n\n")              # tools.Workbench._t_exemplars
+
+
+def build_request(s, version: int, prior) -> tuple[str, dict]:
+    """The draft_only request of a session as run_draft builds it, every section at version 1 (b0577d19) or at the
+    R5 defaults (brief2, confident_hints, exemplar_section), without a Workbench or a model call."""
+    from n2s.baselines.llm_direct7 import XSCHEM_FORMAT, instance_attributes, symbol_table
+    from n2s.studio import brief as B
+    from n2s.studio.brief2 import brief as brief_v2
+    from n2s.studio.drivers import DRAFT_EXEMPLARS, EX_MIN_SIM, confident_hints, draft_hints, exemplar_section
+    from n2s.studio.prompts import draft_request
+    brief = BRIEF_PREFIX + (B.brief(s) if version == 1 else brief_v2(s))
+    prop = B.propose(s, prior)
+    hints = draft_hints(prop) if version == 1 else confident_hints(prop)
+    info: dict = {}
+    if version == 1:
+        ex = B.exemplars(s, DRAFT_EXEMPLARS)
+        ex_text = EX_PREFIX + "\n\n".join(e["text"] for e in ex)
+        info["grid_devices"] = sum(min(len(e["grid"]), 30) for e in ex[:1])
+    else:
+        ex = B.exemplars(s, DRAFT_EXEMPLARS, min_sim=EX_MIN_SIM)
+        ex_text, tr = exemplar_section(s, ex)
+        info["transfer"] = tr
+        info["grid_devices"] = (tr or {}).get("matched", 0) if (tr or {}).get("shown") else \
+            sum(min(len(e["grid"]), 30) for e in ex[:1])
+    info["n_exemplars"] = len(ex)
+    info["top"] = (ex[0]["id"], ex[0]["sim"], len(ex[0]["grid"])) if ex else None
+    user, sections = draft_request(s.deck_text, symbol_table(), instance_attributes(s.circuit), XSCHEM_FORMAT,
+                                   rules=B.house_rules(), brief=brief, hints=hints, exemplars=ex_text,
+                                   hints_version=version, exemplars_version=version)
+    info["sections"] = sections
+    return user, info
+
+
+def requests_report(man: dict, pairs: list, label: str, check_saved: bool = False) -> dict:
+    """Whole-request lengths and the exemplar section per pair at version 1 and at the R5 defaults."""
+    from n2s.studio.tools import load_prior
+    prior = load_prior(PRIOR)
+    rows, same = [], 0
+    for p in pairs:
+        s = session_of(p)
+        u1, i1 = build_request(s, 1, prior)
+        u2, i2 = build_request(s, 2, prior)
+        if check_saved:
+            f = MAIN_RUNS / "draft_only" / p / "draft_request.txt"
+            same += f.exists() and f.read_text().split("===== user =====\n\n", 1)[1] == u1
+        sec1, sec2 = request_sections("x===== user =====\n\n" + u1), request_sections("x===== user =====\n\n" + u2)
+        rows.append({"pair": p, "tier": man[p]["complexity"], "n_dev": man[p]["n_dev"], "v1": sec1, "v2": sec2,
+                     "ex_v1": i1, "ex_v2": i2})
+    out = {"set": label, "n": len(rows), "rebuilt_v1_equal_saved": same if check_saved else None, "by_tier": {}}
+    for t in TIERS:
+        R = [r for r in rows if r["tier"] == t]
+        if not R:
+            continue
+        g = lambda v, k: S.fmean(r[v].get(k, 0) for r in R)
+        out["by_tier"][t] = {
+            "n": len(R), "request_v1": g("v1", "total"), "request_v2": g("v2", "total"),
+            **{f"{k}_{v}": g(v, k) for k in ("brief", "hints", "exemplars", "rules", "note") for v in ("v1", "v2")},
+            "close_exemplar": sum(r["ex_v2"]["n_exemplars"] > 0 for r in R),
+            "transfer_shown": sum(bool((r["ex_v2"].get("transfer") or {}).get("shown")) for r in R),
+            "over_30_devices": sum(r["n_dev"] > 30 for r in R),
+            "top_grid_devices_v1": S.fmean(r["ex_v1"]["grid_devices"] for r in R),
+            "top_grid_devices_v2": S.fmean(r["ex_v2"]["grid_devices"] for r in R)}
+    tr = [r["ex_v2"]["transfer"] for r in rows if r["ex_v2"].get("transfer")]
+    out["transfer"] = {"pairs": len(tr), "shown": sum(bool(x.get("shown")) for x in tr),
+                       "coverage_mean": _mean(x.get("coverage") for x in tr),
+                       "truncated_v1": sum(1 for r in rows if r["ex_v1"]["top"] and r["ex_v1"]["top"][2] > 30
+                                           and r["ex_v1"]["top"][1] >= 0.6)}
+    out["per_pair"] = [{k: r[k] for k in ("pair", "tier", "n_dev")} | {"total_v1": r["v1"]["total"],
+                       "total_v2": r["v2"]["total"], "top_v1": r["ex_v1"]["top"], "transfer": r["ex_v2"].get("transfer")}
+                       for r in rows]
+    return out
+
+
 def devwide_rates(conv: dict) -> dict:
     return {k: {kk: v[kk] for kk in ("k", "n", "rate")} for k, v in sorted((conv.get("rates") or {}).items())
             if k.startswith("brief_")}
@@ -559,6 +637,8 @@ def main(argv=None) -> int:
     ap.add_argument("--knobs-only", action="store_true", help="part 1 only (the knob table), to --out")
     ap.add_argument("--part4", action="store_true", help="the prior hints only (hold-out prior on dev_confirm90 and "
                                                        "probe30): kept share and precision of both versions, to --out")
+    ap.add_argument("--part5", action="store_true", help="exemplars and the whole request at version 1 and at the R5 "
+                                                       "defaults (probe30, dev_confirm90), to --out")
     ap.add_argument("--part3", action="store_true", help="also the redesigned brief (n2s.studio.brief2): lengths and "
                                                        "statements before / after, implicated statements")
     a = ap.parse_args(argv)
@@ -582,6 +662,17 @@ def main(argv=None) -> int:
             print("  bins", {k: (b["n"], None if b["rate"] is None else round(b["rate"], 3),
                                  None if b["mirror_free"] is None else round(b["mirror_free"], 3))
                              for k, b in x["relation_bins"].items()})
+        return 0
+    if a.part5:
+        sub = json.loads((ROOT / "data/r7_bench/DEV_SUBSETS.json").read_text())
+        res = {"requests_probe30": requests_report(man, pairs, "dev_probe30", check_saved=True),
+               "requests_dev90": requests_report(man, sub["dev_confirm90"], "dev_confirm90")}
+        Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.out).write_text(json.dumps(res, indent=1, default=str))
+        for key, e in res.items():
+            print(key, "rebuilt v1 = saved:", e["rebuilt_v1_equal_saved"], "transfer", e["transfer"])
+            for t, x in e["by_tier"].items():
+                print(" ", t, {k: round(v) if isinstance(v, float) else v for k, v in x.items()})
         return 0
     if a.knobs_only:
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)
