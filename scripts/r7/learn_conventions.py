@@ -16,10 +16,15 @@ Statistics (device names of input.sp and reference.json correspond by constructi
                  inputs left of outputs; symmetric neighbours (same-kind transistors side by side in one row, by
                  relation: sym_inward@shared_gate, sym_outward@shared_channel, ...; n2s.studio.arrangecheck);
                  R5: brief_<kind>_<test>[@qualifier], each statement of the analysis brief that implies something
-                 about the drawing and how often the official drawing follows it (n2s.studio.briefclaims)
+                 about the drawing and how often the official drawing follows it (n2s.studio.briefclaims);
+                 R6 / R8 / R9 (house_batch): two-terminal axis by end, clocked pass switches, cascodes by node,
+                 mirrors by output kind and mirrored per output, foreign devices inside a structure, gate-only
+                 ports, latch / bandgap / LDO / capacitor-array type conventions, the R8 brief candidates
+                 (symmetric pairs, stage-bridging passives, switching-converter trains)
   categorical    diff-pair gate style (outward / inward / same side); mirror reference position (left / right /
                  between); facing of symmetric neighbours per relation (sym_facing@<relation>)
-  labels         P(net drawn as labels | net class, fan-out bucket); by declared-port flag; per dataset
+  labels         P(net drawn as labels | net class, fan-out bucket); by declared-port flag; per dataset; R6: by
+                 drawing size class (by_class_size) and by how far apart the net's devices stand (by_class_span)
   port_side      P(side of a port / marker | class) with sides L R T B and I (inside), on the device extent
   distributions  compactness (U, NN median, strip; n2s.fidelity.compactness), device pitch, row / column steps,
                  diff-pair half separation, crossings / bends / net labels per device; R3: aspect@<size class>

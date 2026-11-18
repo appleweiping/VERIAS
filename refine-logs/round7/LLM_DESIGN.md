@@ -896,3 +896,157 @@ Arms for the live check (run_studio resolves them; nothing was run live here):
 - `draft_only-briefv1-hintsv1-exv1` sends the b0577d19 request (the offline rebuild is byte-equal on 30 / 30).
 The existing runs/r7/dev/draft_only*.jsonl hold b0577d19 records: the new runs need their own out-root, since
 analyze7 refuses an arm whose records come from several code versions.
+
+### R6 / R8 / R9: the house-rule, brief and convention batch (one change to every model prompt)
+
+Numbers: DEV_LOG "R6 / R8 / R9". Code: scripts/r7/learn_conventions.py (house_batch, mirror_kind, bands, position),
+n2s.studio.brief2 (symmetric_pairs, bridging_passives, converter_trains, r8_items; `brief(..., r8=False)` is the R5
+text), knowledge/house_rules.md, drivers.rules_fields, scripts/r7/analyze_r6.py -> results/r7/r6_rules.json.
+
+**First question: are the house rules badly designed?** No. The live knob arm draft_only-norules (house rules taken
+out of the draft request, everything else equal) is -0.037 [-0.066, -0.008] DF-X v2 against draft_only (8 W / 4 T /
+18 L; v1 -0.033), medium -0.066, complex -0.047, simple +0.003. Measured on the drafts with the same code that fits
+the rates on the official drawings, the rules move what they address: symmetric neighbours mirrored 42% with the
+rules and 17% without (official 83%), medium-confidence pairs level and mirrored 59% / 23% (official 64%), input
+pairs outward 70% / 42% (73%), gates facing their net 65% / 57% (66%), internal nets labelled 21% / 54% (0.5%),
+gate-only ports on their nearest edge 45% / 28% (62%). So the structure stays, and the batch is held to two rules of
+its own: every convention rule states its measured rate (test_rules_r6), and the text grows only where a measured
+gap asks for it. Where the drafts follow a rule more than the designers do, the rule is reworded, not reinforced:
+supply markers (215 drawn in the 30 drafts with the rules, 49 without, 40 official: the old H6.5 asked for local
+supply symbols at each pin), cascodes on a series node in their column (100% vs 79% official), mirror references at
+an end (97% vs 79%), named nets between neighbouring devices labelled (45% vs 6%).
+
+**What changed in house_rules.md** (rendered 7,981 -> 8,536 characters, 36 -> 32 rules; per rule: DEV_LOG)
+
+| rule | change | rate (dev, hold-out families excluded) | why |
+|---|---|---|---|
+| H1.1 | rate added | no foreign device inside a recognised structure's box 82% (5,010 / 6,091) | rule had no rate |
+| H1.2 | absorbs H5.1 | inputs left of outputs 97% (601); signal-path step level or rightward 83% | H5.1 repeated H1.2 without a rate |
+| H1.3 | dropped (into H4.2) | "usually left or below": bias diode left 53%, right 25% | spec R6 H1.3 / H4.2; prescriptive and broken in half the cases |
+| H2.1 | exception added | clocked pass switch horizontal 86% (199 / 232; AnalogGenie 90%, analogretriever 17 / 18, amsnet 6 / 6, image2net 4 / 16); other MOS between two non-rail nets 8% | spec H2.1 exception; Claude drew 0 of 827 MOS sideways |
+| H2.3 | split by end | one end on a rail: vertical 96% (4,327), that end toward its rail 97%; between two signal nets no strong axis: capacitors horizontal 67%, resistors 44% | replaces "bridging parts lie horizontally" (spec do-not; the readability branch's two-terminal text, measured part) |
+| H3.6 | split by node | series node same column 68% (771), shared node 56% (919) | spec H3.6 (dev90 73% / 41%; dev-wide the split is smaller) |
+| H3.7 | new | mirrored 80% (shared gate, 2,941) / 75% (shared channel, 1,306); inward 68%, cross-coupled 91%; outward 72%; rail-only outward 42% (no rule) | R2; drafts mirror 42% vs official 83% |
+| H4.1 | distribution rate | one row: one output 91% (723), bias distribution 71% (159) | spec's "not drawn as one row" is contradicted (71% one row): written as a rate only |
+| H4.2 | both sides | outside its users 78%; left 53%, right 25% | spec H1.3 / H4.2 |
+| H4.3 | dropped | - | unmeasured, overlaps H4.2 |
+| H5.2 | reworded | stage-bridging element within 1.5 pitches of its transistor 96% (169); multi-stage feedback outside the forward path only 37% | "outside the forward path, never across the input row" was broken in 63% |
+| H6.2 | span rule | named nets 4 or more rows + columns apart: bias labelled 83%, other named 56%; nearer 28% / 7% | the readability branch's label policy (span 4), measured; drafts label near named nets 45% vs 6% |
+| H6.3 | rate added | clock nets labelled 76% | - |
+| H6.4 | rate added, clause dropped | more than half label-only: 1 of 2,391 dev drawings | "no two labels on neighbouring pins" is H6.2's near rate |
+| H6.5 | rewritten | ground in marker-joined pieces 84%; supply in pieces 17% (<= 10 devices), 38% (11-25), 51% (> 25); supply-like VIN labelled 25%; declared rail ports keep their port pin | spec H6.5 (size dependence measured, no "never an iopin") |
+| H7.1 | gate-only ports | nearest edge 56% (3,033), inside 20% | spec's "nearest edge, never inside" is contradicted: written as "no strong side" with both rates |
+| H7.2 | reworded | opposite sides 43% / one side 31%; outputs 37% / 48% | "most often opposite" was broken in 57% |
+| H7.3 | absorbs H7.4's name clause | supply symbols top 67%, ground bottom 62% | - |
+| H7.4, H8.3 | dropped | - | unmeasured (port leads: engine / checker; empty quadrant: H8.1's utilisation) |
+| H8.4, H9.2 | shortened | - | checker defect definition and review order (no convention) |
+
+Rules without a rate after the batch: H8.4 (a defect definition the checker reports) and H9.1-H9.4 (the review
+procedure). Not written (the spec's do-not list and contradicted texts): no "never an iopin", no bridging-caps
+horizontal default, no stack-level or flow-direction rule, no global gate-side rule, no "bias left" default.
+
+**The readability branch's proposed texts** (n2s_read refine-logs/round7/READABILITY.md, "Proposed house-rule text",
+steps 1-3), each checked against the dev rates:
+- step 2, two-terminal axis: "parts in a current branch stand vertical, with the end nearer the supply on top" is
+  measured (96% / 97%) and is in H2.3; "series parts in a signal path lie horizontal" is not supported (53%; resistors
+  44%) and is in H2.3 as rates only; the plan syntax (`axis`, `first`) is that branch's and is not in these rules,
+  which LLM-direct shares.
+- step 3, label policy: the span criterion is measured (named nets far 52%, near 7%) and is H6.2; "an internal node
+  shared by distant stages" is left out (internal nets 0.4% labelled); "the engine does this by itself when the plan
+  has no label_nets" describes that branch's engine and is left out until it merges. "A supply not named as a rail is
+  not labelled like a signal" is measured (25% labelled) and is in H6.5; "draw it as a rail along the top" is not
+  measured and is left out.
+- step 1: `islands` is that branch's plan key (left out); "a pass switch is drawn upright here" contradicts the
+  measured convention (86% horizontal) and is left out; the engine dropping rotated transistors in B / C is an
+  engine limit (spec R6), not a convention.
+
+**R9: type conventions.** A type rule is written only where one side passes about 70% in the sources that have the
+type. None qualifies beyond the clocked pass switch, which is in H2.1:
+- comparator latch: stacked above or below the input pair 61% (31; comparators 10 / 16), above 42%, right 29%;
+- bandgap core: left third 60% overall, but AnalogGenie 79% (156) against analogretriever 9% (45, middle 84%) and
+  image2net 28% (25): AnalogGenie style, not a rule (as the spec warned);
+- LDO: one band 83% (53), so no two-band rule; pass device right of the error amplifier 81% (47), but 43 of the 47
+  are AnalogGenie and H1.2 (outputs right) already implies it;
+- capacitor arrays (three or more capacitors on one net): neither row nor column in 78% (54).
+
+**R8: brief additions** (each only where at least about 70% of the dev official drawings follow what it implies;
+brief2 checks the learned rate at run time against R8_MIN_PRECISION 0.70, so a refit that drops a rate below it
+drops the item):
+
+| candidate | drawing implication tested | dev rate | added |
+|---|---|---|---|
+| common-gate pairs (same kind, one shared non-rail gate, no other such partner, not a brief structure, not clocked) | level and mirrored | 79% (348 / 442; the four main sources 77-91%) | yes: one "common-gate pairs" line, up to 12 pairs |
+| gate+channel symmetric pairs | level and mirrored | 66% (325) | no |
+| shared source / drain symmetric pairs | level and mirrored | 40% (310) | no |
+| mirrors: "drawn mirrored" as the drawing hint | reference and each output opposite gate sides | one output 86-90%, high several 74%, medium several 61% | yes, per qualifier, left out where below 70% |
+| mirror loads | reference and output mirrored | 84% (500) | yes |
+| stage-bridging passive at depth gap 1 (gate-to-drain of one transistor) | within 1.5 pitches of that transistor | 96% (169); control: other connected passives 65% | yes, no orientation cue (horizontal 68%, outside the path 63%) |
+| switching-converter hypothesis (half bridge on an inductor) | recognition: benchmark type power | 88% (97 circuits) | yes, with |
+| | power train left to right | 52% per step (204), 46% whole | not stated |
+| | inductor lying horizontal | 91% (102) | stated |
+| per-structure "mirrored" for diff / cross-coupled pairs | - | already the brief's "level and mirrored" rate (R5) | unchanged |
+
+The first converter detector (an inductor with a MOS channel on one end) fired on oscillators and RF circuits (power
+4 of 63); the half-bridge detector fires on 97 dev circuits (hold-out families excluded), 85 of them power, and on 6
+dev_confirm90 pairs: the 5 power pairs ag-1211, ag-1223, ag-1324, ag-1444, ag-1446 and the RF pair ag-591. Coupled windings (K cards) are the other branch's; not
+duplicated here.
+
+**Final texts** (rendered; the brief's new lines as they read for a probe pair):
+
+```
+- H2.1 ... Exception: a clocked pass switch (gate on a clock or phase, channel between two non-rail nets) lies
+  horizontally in the line it interrupts, gate up or down (86% of 232; such a MOS without a clock 8%).
+- H2.3 A two-terminal part with one end on a rail stands vertical (96%) with that end toward its rail (97%); current
+  and voltage sources stand vertical (98%, 95%). Between two signal nets there is no strong axis: capacitors lie
+  horizontal in 67%, resistors in 44%.
+- H3.6 A cascode device on a series node (the node joins only it and the device it cascodes) stands directly above
+  (NMOS) or below (PMOS) that device in its column (68%). Where the node also feeds other devices (a folding or output
+  node) it shares the column less often (56%): place it with the branch its current follows.
+- H3.7 Mirror symmetric neighbours: two transistors of the same kind side by side in one row that share a gate net or
+  a non-rail source or drain net are drawn as mirror images, not with both gates on one side (80% and 75% of dev
+  cases). A shared gate net (a mirror, a bias line): gates face each other (68%; cross-coupled pairs 91%). A shared
+  source or drain net (a differential pair, one output node): gates face outward (72%). Sharing only a rail: no
+  preferred facing (outward 42%); follow the gate nets (H2.2).
+- H4.1 The devices of a bias mirror share one row (91% with one output; a bias distribution whose outputs feed
+  different blocks 71%). The diode-connected reference stands at an end of the row (85%), on the left in 75% of those
+  cases.
+- H5.2 A compensation or feedback element around one stage (a Miller capacitor, a resistor from a transistor's drain
+  back to its gate) stands next to that transistor (96% within 1.5 pitches). Feedback across several stages lies
+  above or below the whole forward path in only 37%: keep its wires short.
+- H6.2 An anonymous internal node is a wire, even when long. A named net (a bias line, a clock, a reference) becomes
+  labels mainly when its devices stand far apart: at 4 or more rows plus columns apart, bias nets are labelled in 83%
+  and other named nets in 56%; nearer, in only 28% and 7%: draw the short wire.
+- H6.5 Ground: a local ground symbol at each ground pin (ground nets in several pieces joined by markers in 84% of dev
+  cases). Supply: one wired rail along the top with one supply symbol; supply nets come in pieces in only 17% of
+  drawings up to 10 devices, 38% at 11-25 and 51% above, where supply pins lie far apart. A supply-like net without a
+  rail name (a regulator's VIN) is labelled in only 25%: wire it. Do not request labels for rails. A rail that is a
+  declared port keeps its port pin (the check needs every declared port), beside its rail symbol.
+- H7.1 ... A port that drives only gates (a bias or control input) has no strong side: most often the edge nearest
+  the gates it drives (56%), inside the drawing in 20%.
+
+common-gate pairs (same kind, one shared gate net, no other such partner; drawn level and mirrored in 79% of dev
+cases): XM16/XM17 (VB3)
+- mirror: in one row 92% (medium, several outputs), 96% (medium, one output); reference at an end of the row 26%
+  (medium, several outputs); reference and each output as mirror images 90% (medium, one output)
+stage bridge: cap Cm2 joins the gate and the drain of XMD1 (VO1 / n8): compensation or feedback around one stage
+(drawn: within 1.5 device pitches of the transistor it bridges in 96% of dev cases)
+H2 switching converter: the power train switch node VX3 (XM4, XM3) -> L1 -> XM17, XM1, CFLY is the main path (basis:
+a half bridge on inductor L1; right in 88% of dev cases; drawn with the inductor lying horizontal in 91%)
+```
+
+**Records and parity.** The draft arms record `rules_sha` (sha256 of the rules text, 16 hex digits, None under
+-norules) and `rules_chars` in their config, as scripts/r7/run_direct.py records them for LLM-direct; both come from
+the same `n2s.studio.brief.house_rules()`, and the parity test (draft_only-noprior-nobrief-noex sends LLM-direct's
+request byte for byte) still holds. The rules sha changes with this batch, d8366a9d0b6ac366 (7,981 characters) ->
+f09c1aff7ad66030 (8,536): LLM-direct's dev90 records carry d8366a9d0b6ac366; the knob runs used the same text but
+did not record it (the draft configs had no rules_sha before this change), so a comparison across the batch needs
+fresh runs of both.
+
+**Decisions for the lead.**
+- Live check of the batch: llm_direct and draft_only at this commit vs their b0577d19 records is confounded by the
+  R5 changes for draft_only; the clean rule comparison is llm_direct (new rules) vs llm_direct (old rules) on probe30,
+  mechanisms: symmetric neighbours mirrored (42% -> official 83%), supply markers per drawing (7.2 -> official 1.3),
+  near named nets labelled (45% -> 6%), clocked pass switches horizontal (2 probe instances; dev90 22).
+- The clocked-pass exception rests mostly on AnalogGenie (192 of 232); image2net keeps them upright (4 / 16).
+- Engine follow-ups (the readability branch): the rail policy of B / C (supply one wired rail in small drawings) and
+  rotated pass switches in pinned plans; until then H2.1's exception and H6.5 reach A (the draft) only.

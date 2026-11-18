@@ -24,8 +24,15 @@ their number of outputs). It drops the stack levels, branch lines, port-directio
 low-precision function hypotheses, the high fan-out list and the device list, and says "rail-like" as a fact with
 its rate.
 
+R8 additions (LLM_SPEC R8, refine-logs/round7/LLM_DESIGN.md R6 / R8 / R9), each stated only while the learned rate
+of its drawing implication reaches R8_MIN_PRECISION (0.70) on the dev official drawings: common-gate pairs (level
+and mirrored), mirrors and mirror loads "as mirror images" per qualifier, stage-bridging passives at depth gap 1
+(next to the transistor they bridge; no orientation cue), a switching-converter hypothesis (a half bridge on an
+inductor; the power train as the main path, its inductor horizontal). brief(..., r8=False) gives the R5 text.
+
 Public API
-  brief(session, conv=None) -> str     prompt text (version 2); session as n2s.studio.brief.brief
+  brief(session, conv=None, r8=True) -> str     prompt text (version 2); session as n2s.studio.brief.brief
+  r8_items(circuit, brief_data, conv)          the R8 items a circuit gets
   STATEMENTS                           the rate key and wording of each structure / path statement
 The version-1 text stays n2s.studio.brief.brief (knob -briefv1 of the draft arms; Workbench.brief_version 1).
 """

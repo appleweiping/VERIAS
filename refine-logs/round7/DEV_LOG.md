@@ -1043,3 +1043,201 @@ What only a live run can show: whether the shorter, rate-bound brief keeps the s
 the transferred arrangement (mechanism: share of devices in their transferred row and column), and whether the pruned
 hints change anything. Arms: draft_only vs draft_only-briefv1 vs draft_only-nobrief (and -hintsv1 / -exv1) on
 probe30, in a fresh out-root.
+
+## 2026-11-18: R6 / R8 / R9, the house-rule, brief and convention batch (offline; code eb35be53 and 8dc42c4a)
+
+No model calls. Inputs: the live knob records (<main>/runs/r7/dev/draft_only*.jsonl, llm_direct.jsonl, code b0577d19,
+read only) re-scored under DF-X v2 in runs/r5_dfx2 (R5 part 1), their scored drawings, the dev official drawings
+(learn_conventions, 2,392 drawings, hold-out families excluded). scripts/r7/analyze_r6.py -> results/r7/r6_rules.json
+(the pre-batch learned_conventions.json and house_rules.md are the R5 commit's, 96d50e89).
+
+### Part 1: draft_only-norules against draft_only (dev_probe30, 30 / 30 pairs, one live draft per pair and arm)
+
+| DF-X | means | difference [95% CI] | W/T/L | Wilcoxon p |
+|---|---|---|---|---|
+| v2 | 0.665 -> 0.629 | **-0.0366 [-0.0656, -0.0076]** | 8/4/18 | 0.019 |
+| v1 | 0.647 -> 0.613 | -0.0333 [-0.0636, -0.0039] | 9/2/19 | 0.034 |
+
+By tier (v2; v1 within 0.004): simple +0.003 [-0.033, +0.043] 2/4/4, medium **-0.066 [-0.109, -0.022]** 3/0/7,
+complex -0.047 [-0.098, +0.003] 3/0/7. By type (v2, n >= 4): power -0.044 [-0.089, -0.003] 4/0/8 (n=12),
+reference_bias -0.078 [-0.090, -0.060] 0/0/4 (n=4), amplifier -0.037 [-0.103, +0.020] 2/2/3 (n=7). By source:
+analoggenie -0.046 [-0.078, -0.012] 4/0/11 (n=15), analogretriever -0.013 [-0.087, +0.054] 2/3/3 (n=8), image2net
+-0.061 (n=3), amsnet -0.009 (n=2). Terms (v2, draft_only -> -norules): row_ari 0.479 -> 0.547, col_ari 0.592 -> 0.563,
+tau_y 0.730 -> 0.706, orient_inv 0.760 -> 0.770, pair_recall 0.523 -> 0.333, port_side 0.769 -> 0.705, label_f1
+0.699 -> 0.583; crossings 0.30 -> 0.00, bends 10.1 -> 6.3.
+
+**Removing the house rules hurts**, so they are not redesigned from scratch; the batch keeps their structure and
+binds every convention rule to its rate. Which rules carry the value: each house rule measured on each arm's scored
+drawing with learn_conventions.pair_stats (the code that fits the official rates), pooled over the 30 probe pairs
+(instances in brackets), with a pair-cluster bootstrap 95% CI of -norules - draft_only (2,000 resamples, seed 0):
+
+| rule | measure | official | draft_only | -norules | -nobrief | llm_direct | -norules - draft_only |
+|---|---|---|---|---|---|---|---|
+| H1.1 | structure_no_intruder | 0.83 (205) | 0.77 (205) | 0.78 (205) | 0.78 (205) | 0.76 (205) | [-0.04, +0.06] |
+| H1.2 | inputs_left_of_outputs | 1.00 (10) | 1.00 (11) | 1.00 (10) | 1.00 (11) | 1.00 (11) | [+0.00, +0.00] |
+| H1.2 | brief_signal_path_ltr_step | 0.84 (67) | 0.84 (67) | 0.81 (67) | 0.79 (67) | 0.82 (67) | [-0.11, +0.05] |
+| H1.4 | current_flows_down | 0.91 (442) | 0.94 (442) | 0.94 (442) | 0.92 (442) | 0.92 (442) | [-0.04, +0.04] |
+| H1.4 | pmos_above_nmos | 0.91 (403) | 0.89 (403) | 0.95 (403) | 0.94 (403) | 0.93 (403) | [-0.01, +0.15] |
+| H2.1 | nmos_drain_up | 1.00 (207) | 1.00 (209) | 1.00 (209) | 1.00 (209) | 1.00 (209) | [+0.00, +0.00] |
+| H2.1 | pmos_source_up | 1.00 (182) | 1.00 (197) | 1.00 (197) | 1.00 (197) | 0.99 (197) | [+0.00, +0.00] |
+| H2.1 | mos_rail_consistent | 1.00 (187) | 1.00 (188) | 1.00 (188) | 1.00 (188) | 1.00 (188) | [+0.00, +0.00] |
+| H2.1 | clocked_pass_horizontal | 0.00 (2) | 0.00 (2) | 0.00 (2) | 0.00 (2) | 0.00 (2) | - |
+| H2.1 | mos_horizontal | 0.04 (406) | 0.00 (406) | 0.00 (406) | 0.00 (406) | 0.00 (406) | [+0.00, +0.00] |
+| H2.2 | gate_faces_net | 0.66 (324) | 0.65 (329) | 0.57 (330) | 0.63 (323) | 0.61 (324) | [-0.15, -0.03] |
+| H2.3 | vertical_twoterm@shunt | 1.00 (46) | 1.00 (46) | 1.00 (46) | 1.00 (46) | 1.00 (46) | [+0.00, +0.00] |
+| H2.3 | twoterm_rail_end_outward | 1.00 (47) | 1.00 (47) | 1.00 (47) | 1.00 (47) | 1.00 (47) | [+0.00, +0.00] |
+| H2.3 | horizontal_twoterm@series | 0.30 (79) | 0.22 (79) | 0.14 (79) | 0.20 (79) | 0.15 (79) | [-0.15, +0.00] |
+| H2.3 | vertical_res | 0.83 (88) | 0.85 (88) | 0.89 (88) | 0.85 (88) | 0.88 (88) | [-0.02, +0.09] |
+| H2.3 | vertical_cap | 0.81 (32) | 0.94 (32) | 1.00 (32) | 0.97 (32) | 0.97 (32) | [+0.00, +0.17] |
+| H3.1 | diffpair_level_mirrored@high | 1.00 (5) | 1.00 (5) | 1.00 (5) | 1.00 (5) | 1.00 (5) | [+0.00, +0.00] |
+| H3.1 | diffpair_level_mirrored@medium | 0.64 (22) | 0.59 (22) | 0.23 (22) | 0.50 (22) | 0.36 (22) | [-0.62, -0.13] |
+| H3.2 | cat:diffpair_gates=outward | 0.73 (26) | 0.70 (27) | 0.42 (26) | 0.65 (26) | 0.52 (27) | [-0.50, -0.05] |
+| H3.3 | tail_outside_pair@high | 0.87 (30) | 0.83 (30) | 0.87 (30) | 0.87 (30) | 0.83 (30) | [+0.00, +0.11] |
+| H3.3 | tail_centred@high | 0.67 (30) | 0.40 (30) | 0.53 (30) | 0.47 (30) | 0.37 (30) | [-0.03, +0.31] |
+| H3.4 | xcoupled_level_mirrored | 1.00 (3) | 1.00 (3) | 1.00 (3) | 1.00 (3) | 1.00 (3) | - |
+| H3.5 | mirror_load_level | 1.00 (22) | 0.86 (22) | 0.91 (22) | 0.95 (22) | 1.00 (22) | [-0.17, +0.21] |
+| H3.5 | mirror_load_ref_at_end | 0.91 (22) | 0.95 (22) | 0.95 (22) | 0.91 (22) | 0.95 (22) | [+0.00, +0.00] |
+| H3.6 | cascode_same_col@series | 0.79 (28) | 1.00 (28) | 1.00 (28) | 0.96 (28) | 0.89 (28) | [+0.00, +0.00] |
+| H3.6 | cascode_same_col@shared | 0.41 (41) | 0.39 (41) | 0.54 (41) | 0.41 (41) | 0.41 (41) | [+0.00, +0.35] |
+| H3.7 | sym_mirrored@shared_gate | 0.83 (114) | 0.42 (108) | 0.17 (114) | 0.62 (102) | 0.48 (108) | [-0.49, -0.03] |
+| H3.7 | sym_mirrored@shared_channel | 0.64 (76) | 0.42 (90) | 0.19 (80) | 0.38 (73) | 0.27 (83) | [-0.47, -0.01] |
+| H3.7 | sym_inward@shared_gate | 0.71 (114) | 0.31 (108) | 0.11 (114) | 0.45 (102) | 0.38 (108) | [-0.39, -0.03] |
+| H3.7 | sym_outward@shared_channel | 0.62 (76) | 0.34 (90) | 0.16 (80) | 0.37 (73) | 0.27 (83) | [-0.35, -0.03] |
+| H4.1 | mirror_level@one_output | 0.92 (25) | 0.80 (25) | 1.00 (25) | 0.88 (25) | 0.84 (25) | [+0.00, +0.36] |
+| H4.1 | mirror_level@distribution | 0.83 (6) | 0.83 (6) | 0.83 (6) | 0.83 (6) | 0.83 (6) | [+0.00, +0.00] |
+| H4.1 | mirror_ref_at_end | 0.79 (33) | 0.97 (33) | 0.94 (33) | 0.94 (33) | 0.94 (33) | [-0.07, +0.00] |
+| H4.1 | mirror_ref_left_given_end | 0.69 (26) | 0.72 (32) | 0.81 (31) | 0.77 (31) | 0.74 (31) | [-0.08, +0.25] |
+| H4.2 | bias_diode_at_end | 0.69 (32) | 0.84 (32) | 0.81 (32) | 0.81 (32) | 0.84 (32) | [-0.09, +0.00] |
+| H4.2 | cat:bias_diode_position=left | 0.50 (32) | 0.62 (32) | 0.66 (32) | 0.59 (32) | 0.69 (32) | [-0.09, +0.19] |
+| H5.2 | brief_feedback_outside | 0.50 (20) | 0.35 (20) | 0.45 (20) | 0.40 (20) | 0.40 (20) | [-0.19, +0.32] |
+| H5.2 | bridge1_beside_stage | 0.89 (9) | 0.67 (9) | 0.44 (9) | 0.67 (9) | 0.56 (9) | [-0.50, +0.33] |
+| H6.1 | lab:by_class:internal | 0.01 (191) | 0.21 (191) | 0.54 (191) | 0.17 (191) | 0.35 (191) | [+0.14, +0.47] |
+| H6.1 | lab:by_class:in | 0.26 (19) | 0.68 (19) | 0.79 (19) | 0.47 (19) | 0.47 (19) | [+0.00, +0.23] |
+| H6.1 | lab:by_class:out | 0.13 (31) | 0.35 (31) | 0.48 (31) | 0.29 (31) | 0.39 (31) | [+0.00, +0.29] |
+| H6.1 | lab:by_class:bias | 0.49 (39) | 0.90 (39) | 0.95 (39) | 0.79 (39) | 0.72 (39) | [-0.05, +0.15] |
+| H6.1 | lab:by_class:other | 0.76 (62) | 0.79 (62) | 0.90 (62) | 0.71 (62) | 0.68 (62) | [+0.00, +0.23] |
+| H6.2 | lab:by_class_span:named/far | 0.73 (101) | 0.90 (91) | 0.96 (98) | 0.81 (99) | 0.85 (92) | [-0.00, +0.13] |
+| H6.2 | lab:by_class_span:named/near | 0.06 (52) | 0.45 (62) | 0.56 (55) | 0.28 (54) | 0.25 (61) | [+0.02, +0.24] |
+| H6.3 | lab:by_class:clk | 1.00 (2) | 1.00 (2) | 1.00 (2) | 1.00 (2) | 1.00 (2) | - |
+| H6.4 | label_only_over_half | 0.00 (30) | 0.03 (30) | 0.17 (30) | 0.03 (30) | 0.13 (30) | [+0.00, +0.30] |
+| H6.5 | lab:by_class:rail_ground | 0.81 (27) | 0.93 (27) | 0.96 (27) | 0.96 (27) | 0.96 (27) | [-0.07, +0.15] |
+| H6.5 | lab:by_class:rail_supply | 0.44 (18) | 0.83 (18) | 0.72 (18) | 0.83 (18) | 0.89 (18) | [-0.33, +0.11] |
+| H7.1 | side:port_in=L | 0.35 (20) | 0.40 (20) | 0.60 (20) | 0.40 (20) | 0.35 (20) | [-0.10, +0.50] |
+| H7.1 | side:port_out=R | 0.74 (27) | 0.71 (28) | 0.71 (28) | 0.74 (27) | 0.74 (27) | [-0.14, +0.15] |
+| H7.1 | gate_port_nearest_edge | 0.62 (84) | 0.45 (82) | 0.28 (82) | 0.57 (82) | 0.46 (82) | [-0.33, -0.01] |
+| H7.1 | gate_port_inside | 0.17 (84) | 0.23 (82) | 0.04 (82) | 0.23 (82) | 0.24 (82) | [-0.31, -0.09] |
+| H7.2 | cat:diffpair_inputs_sides=opposite_LR | 0.50 (2) | 0.00 (2) | 0.00 (2) | 0.00 (2) | 0.00 (2) | - |
+| H7.3 | side:marker_supply=T | 0.65 (40) | 0.73 (215) | 0.92 (49) | 0.70 (210) | 0.71 (184) | [+0.07, +0.37] |
+| H7.3 | side:marker_ground=B | 0.66 (140) | 0.40 (279) | 0.44 (18) | 0.45 (221) | 0.35 (130) | [-0.01, +0.12] |
+| H5.3/H8 | dist:crossings_per_device | 0.08 | 0.02 | 0.00 | 0.02 | 0.02 | [-0.03, -0.01] |
+| H5.3/H8 | dist:bends_per_device | 0.65 | 0.68 | 0.46 | 0.83 | 0.62 | [-0.42, -0.05] |
+| H5.3/H8 | dist:util | 0.33 | 0.17 | 0.14 | 0.16 | 0.18 | [-0.05, -0.01] |
+| H5.3/H8 | dist:strip | 1.78 | 2.91 | 2.61 | 2.51 | 2.42 | [-0.81, +0.12] |
+
+(H6.5 / H7.3: the bracket of the marker rows is the number of markers drawn: 215 supply symbols in the 30 draft_only
+drafts, 49 without the rules, 40 official; ground 279 / 18 / 140.)
+
+Reading:
+1. What the rules do: mirroring (H3.7 measures, shared gate mirrored 0.42 vs 0.17 without the rules; official
+   0.83), medium-confidence pairs (0.59 vs 0.23; 0.64), input pairs outward (0.70 vs 0.42; 0.73), gates toward their
+   net (0.65 vs 0.57; 0.66), labels (internal nets 0.21 vs 0.54; 0.01; label-only must-fix 1 vs 5 drafts; 0),
+   gate-only ports on their nearest edge (0.45 vs 0.28; 0.62). That is the pair_recall, label_f1 and port_side loss
+   of -norules.
+2. Where the drafts follow a rule more than the designers do (over-applied): supply markers (215 vs 40; supply nets
+   in pieces 0.83 vs 0.44: the old H6.5 asked for local supply symbols at each pin), cascodes on a series node in one
+   column (1.00 vs 0.79), mirror references at an end (0.97 vs 0.79), bias legs outside their users (0.84 vs 0.69),
+   named nets between near devices labelled (0.45 vs 0.06). Tails centred are under-applied (0.40 vs 0.67; 0.53
+   without the rules).
+3. What Claude does without being told (no difference): channel orientation, inputs left of outputs, current flowing
+   down, two-terminal parts on a rail vertical with the rail end outward, tails on the rail side.
+4. Both drafts and LLM-direct spread the drawing (utilisation 0.17 vs 0.33 official, strip 2.9 vs 1.8) with or
+   without the rules.
+
+### Part 2 (R9): learned-convention keys, dev-wide per source (learned_conventions.json regenerated with --no-index)
+
+67 keys added; **no existing rate moved** (every old count identical; three desc strings now name H1.2 instead of the
+dropped H5.1). The rates the batch uses (k / n; per source k / n):
+
+| key | dev | analoggenie | analogretriever | image2net | amsnet | used |
+|---|---|---|---|---|---|---|
+| clocked_pass_horizontal | 199 / 232 (86%) | 172 / 192 | 17 / 18 | 4 / 16 | 6 / 6 | H2.1 exception |
+| pass_mos_horizontal@not_clocked | 390 / 4,632 (8%) | 333 / 3,335 | 23 / 454 | 24 / 458 | 5 / 329 | H2.1 contrast |
+| mos_horizontal | 610 / 10,964 (6%) | | | | | (Claude 0 / 406 on probe30) |
+| vertical_twoterm@shunt | 4,138 / 4,327 (96%) | 1,209 / 1,236 | 1,763 / 1,849 | 828 / 883 | 292 / 309 | H2.3 |
+| twoterm_rail_end_outward | 4,114 / 4,249 (97%) | 1,202 / 1,232 | 1,735 / 1,813 | 846 / 866 | 286 / 292 | H2.3 |
+| horizontal_cap@series | 1,064 / 1,598 (67%) | 341 / 662 | 370 / 439 | 303 / 424 | 35 / 55 | H2.3 |
+| horizontal_res@series | 1,142 / 2,614 (44%) | 158 / 862 | 592 / 930 | 314 / 710 | 68 / 98 | H2.3 |
+| cascode_same_col@series | 524 / 771 (68%) | 307 / 523 | 91 / 106 | 76 / 85 | 45 / 51 | H3.6 |
+| cascode_same_col@shared | 511 / 919 (56%) | 382 / 668 | 63 / 125 | 42 / 85 | 20 / 29 | H3.6 |
+| mirror_level@one_output | 658 / 723 (91%) | 486 / 549 | 63 / 64 | 58 / 59 | 42 / 42 | H4.1 |
+| mirror_level@distribution | 113 / 159 (71%) | 80 / 121 | 11 / 11 | 19 / 24 | 2 / 2 | H4.1 |
+| mirror_level@local | 77 / 81 (95%) | 64 / 68 | 9 / 9 | 3 / 3 | - | - |
+| structure_no_intruder | 5,010 / 6,091 (82%) | 3,427 / 4,293 | 660 / 735 | 535 / 654 | 316 / 333 | H1.1 |
+| gate_port_nearest_edge | 1,690 / 3,033 (56%) | 960 / 1,839 | 335 / 541 | 143 / 277 | 238 / 347 | H7.1 |
+| gate_port_inside | 607 / 3,033 (20%) | 442 / 1,839 | 73 / 541 | 48 / 277 | 36 / 347 | H7.1 |
+| bridge1_beside_stage | 163 / 169 (96%) | 58 / 62 | 35 / 35 | 29 / 31 | 33 / 33 | H5.2, brief |
+| bridge1_horizontal / _outside | 115 / 169 (68%), 101 / 160 (63%) | | | | | not used (no orientation cue) |
+| sympair_level_mirrored@gate | 348 / 442 (79%) | 220 / 287 | 48 / 59 | 46 / 59 | 31 / 34 | brief |
+| sympair_level_mirrored@gate+channel / @channel | 213 / 325 (66%), 125 / 310 (40%) | | | | | not used |
+| mirror_mirrored (per output) | 1,015 / 1,279 (79%); one output 89%, several 67% (medium several 61%, high several 74%) | 746 / 984 | 107 / 115 | 104 / 121 | 46 / 46 | brief, >= 70% only |
+| mirror_load_mirrored | 421 / 500 (84%) | 345 / 406 | 33 / 35 | 29 / 37 | 8 / 12 | brief |
+| converter_hyp_type_ok | 85 / 97 (88%) | 82 / 92 | - | 3 / 5 | - | brief hypothesis |
+| converter_inductor_horizontal | 93 / 102 (91%) | 90 / 96 | - | 3 / 6 | - | brief hypothesis |
+| converter_train_ltr_step / _ltr | 106 / 204 (52%), 47 / 102 (46%) | 99 / 192 | - | 7 / 12 | - | not used |
+| latch_stacked | 19 / 31 (61%); comparators 10 / 16 | 14 / 25 | - | 2 / 3 | 1 / 1 | no type rule |
+| bandgap_core_left (left third) | 136 / 227 (60%) | 124 / 156 | 4 / 45 | 7 / 25 | - | no type rule |
+| ldo_two_or_more_bands | 9 / 53 (17%) | 9 / 45 | 0 / 3 | 0 / 3 | 0 / 2 | no type rule |
+
+Categorical: latch position above 42%, right 29%, below 19% (31); bandgap core third left 60%, middle 37%, right 3%
+(227; analogretriever middle 84%); LDO pass device right of the error amplifier 81% (47, 43 AnalogGenie); capacitor
+arrays (3+ capacitors on one net) row 13%, column 9%, other 78% (54); gate-only port side L 40%, inside 20%, T 16%,
+R 13%, B 11% (3,033). Labels: supply nets in pieces by drawing size 17% (<= 10 devices, 708) / 38% (11-25, 399) / 51%
+(> 25, 136), ground 84% / 83% / 89%; named nets by span (rows + columns, 4 or more = far): bias far 83% (538) / near 28%
+(491), other far 56% (1,562) / near 7% (1,027), clocks 81% / 55%, inputs 26% / 4%, outputs 12% / 0.1%.
+
+Type rules written: none beyond the clocked pass switch (H2.1), whose 86% rests mostly on AnalogGenie (image2net
+4 / 16 keep them upright). Latch axis (61%), bandgap core side (AnalogGenie 79%, analogretriever 9%), LDO bands (one
+band 83%) and capacitor arrays (no majority) do not pass.
+
+### Part 3 (R6): the house rules before / after
+
+Rendered: **7,981 -> 8,536 characters (+555, +7.0%)**, 36 -> 32 rules; sha d8366a9d0b6ac366 -> f09c1aff7ad66030;
+every placeholder bound (0 n/a); every H1-H7 rule carries a rate (H8.4, H9.x are a defect definition and the review
+procedure). Per rule (characters of the rendered line, before -> after): H1.1 193 -> 221, H1.2 224 -> 319 (absorbs
+H5.1, 166), H1.3 116 -> 0, H2.1 254 -> 455, H2.3 281 -> 264, H3.6 193 -> 322, H3.7 0 -> 513, H4.1 223 -> 233, H4.2
+146 -> 164, H4.3 104 -> 0, H5.2 172 -> 300, H6.2 265 -> 310, H6.3 117 -> 141, H6.4 137 -> 151, H6.5 225 -> 555, H7.1
+231 -> 307, H7.2 261 -> 205, H7.3 111 -> 159, H7.4 169 -> 0, H8.1 215 -> 273, H8.3 121 -> 0, H8.4 232 -> 199, H9.2
+419 -> 239; header paragraph 664 -> 476. Added text +1,717, of which H3.7 +513 (drafts mirror 0.42 vs official
+0.83), H6.5 +330 (supply markers 215 vs 40), H2.1 +201 (Claude 0 of 406 MOS sideways, official clocked switches 86%
+horizontal), H3.6 +129 (series cascodes over-applied, 1.00 vs 0.79), H5.2 +128, H1.2 +95 (H5.1's rate), the rest
+rates added to existing rules (+321); given back: dropped and shortened rules -962 (H1.3, H4.3, H5.1, H7.4, H8.3,
+H7.2, H8.4, H9.2, H2.3), header -188, the H5 heading -12. Rule texts and rates: LLM_DESIGN R6 / R8 / R9.
+
+**Whole requests** (characters of the user message, means; before = the R5 state, i.e. old rules and the brief
+without R8, equal to R5 part 5's figures):
+
+| set | tier | draft_only before -> after | LLM-direct before -> after |
+|---|---|---|---|
+| probe30 | simple | 16,264 -> 16,855 (+591) | 12,606 -> 13,160 (+554) |
+| | medium | 24,007 -> 24,654 (+647) | 15,347 -> 15,902 (+555) |
+| | complex | 35,270 -> 36,222 (+952) | 19,874 -> 20,429 (+555) |
+| dev_confirm90 | simple | 16,394 -> 16,972 (+578) | 12,789 -> 13,344 (+555) |
+| | medium | 21,887 -> 22,556 (+669) | 14,687 -> 15,242 (+555) |
+| | complex | 30,029 -> 30,809 (+780) | 18,162 -> 18,717 (+555) |
+
+### Part 4 (R8): brief additions
+
+Added (dev precision >= 0.70, checked at run time): common-gate pairs (79%), mirror / mirror-load "as mirror images"
+per qualifier (one output 86-90%, high several 74%, mirror loads 84%; medium several-output mirrors 61%: left out),
+stage-bridging passives (96%, control 65%), the switching-converter hypothesis (recognition 88%, inductor horizontal
+91%; left to right 52% is not stated). Not added: gate+channel (66%) and shared-channel (40%) symmetric pairs, any
+orientation cue for bridging passives (horizontal 68%, outside the path 63%), the converter's direction. Brief length
+(characters, means; R5 brief -> with R8): probe30 simple 1,311 -> 1,347 (2 of 10 pairs get an item), medium 2,548 ->
+2,640 (4 / 10), complex 4,700 -> 5,097 (8 / 10, 1.9 items); dev_confirm90 1,355 -> 1,379 (4 / 30), 2,238 -> 2,352
+(12 / 30), 3,592 -> 3,817 (17 / 30, 1.1 items). The converter hypothesis fires on 6 dev_confirm90 pairs (power:
+ag-1211, ag-1223, ag-1324, ag-1444, ag-1446; RF: ag-591) and on 97 dev circuits outside them (85 power).
+
+What only a live run can show: whether the drafts mirror more (0.42 -> official 0.83), draw fewer supply symbols
+(7.2 per draft -> 1.3), wire near named nets (0.45 -> 0.06) and lay clocked pass switches sideways, and what that does
+to DF-X. Clean comparison: llm_direct with the new rules vs its dev records (old rules, sha d8366a9d0b6ac366) on
+probe30 (only the rules differ); the draft arms need a fresh out-root (R5 and this batch both change their request).
