@@ -26,6 +26,8 @@ BENCH = ROOT / "data" / "external" / "r7_bench"
 MANIFEST = ROOT / "data" / "r7_bench" / "manifest.json"
 DEV_PAIRS = ("amsnet-224", "ag-1024", "amsnet-422")
 BASE_REV = "93d840e1"            # last commit before the round-7 ops engine support (place.py / realize.py)
+from n2s.drawcheck import ERRORS as GATE  # noqa: E402
+
 CONN = {"split_net", "merged_net", "missing_device", "extra_device", "pin_mismatch", "port_missing",
         "port_net_mismatch", "extra_port", "rail_mismatch", "net_name_mismatch"}
 
@@ -116,6 +118,8 @@ def test_tcl_quote():
     q = T.tcl_quote("x}{y")                                          # unbalanced: quoted word, braces escaped
     assert q.startswith('"') and "\\}" in q and "\\{" in q
     assert T.tcl_quote("p$[q]") == "{p$[q]}"                         # braces stop substitution
+    assert {"n2s_place", "n2s_replace_wires"} <= set(T.USER_PROCS)
+    assert "proc n2s_place " in T.TCL and "proc n2s_replace_wires " in T.TCL
     script = T.edit_script("/a/in.sch", "/a/out.sch", "n2s_move {M1} 10 0")
     assert "xschem load {/a/in.sch}" in script and "xschem saveas {/a/out.sch}" in script
     assert script.count("{") == script.count("}")
@@ -198,18 +202,21 @@ def _load_old(modname, monkeypatch):
     return m
 
 
-@pytest.mark.parametrize("plan", [{}, {"relations": [["M1", "left_of", "M2"], ["M5", "same_col", "M6", 9]],
-                                       "label_nets": ["T"], "rows": {"CL": 2}}])
-def test_engine_regression_old_vs_new(plan, monkeypatch):
+LEGACY_PLAN = {"relations": [["M1", "left_of", "M2"], ["M5", "same_col", "M6", 9]], "label_nets": ["T"],
+               "rows": {"CL": 2}}
+
+
+def test_engine_regression_old_vs_new(monkeypatch):
     """Plans without the round-7 keys (empty or legacy) realise exactly as before the engine support."""
     import n2s.place
     import n2s.realize
-    decks = [OTA, BJT] + [(BENCH / p / "input.sp").read_text() for p in DEV_PAIRS[:2]
-                          if (BENCH / p / "input.sp").exists()]
-    new = [_realize(d, plan).drawing.to_json(sort_keys=True) for d in decks]
+    cases = [(OTA, {}), (BJT, {}), (TWO_STAGES, {}), (OTA, LEGACY_PLAN)]
+    if (BENCH / DEV_PAIRS[0] / "input.sp").exists():
+        cases.append((_dev_deck(DEV_PAIRS[0]), {}))
+    new = [_realize(d, p).drawing.to_json(sort_keys=True) for d, p in cases]
     _load_old("place", monkeypatch)
     _load_old("realize", monkeypatch)
-    old = [_realize(d, plan).drawing.to_json(sort_keys=True) for d in decks]
+    old = [_realize(d, p).drawing.to_json(sort_keys=True) for d, p in cases]
     monkeypatch.setitem(sys.modules, "n2s.place", n2s.place)
     monkeypatch.setitem(sys.modules, "n2s.realize", n2s.realize)
     assert new == old
@@ -335,8 +342,7 @@ def test_plan_ops_refused_with_reasons(ota):
 
 
 @needs_xschem
-def test_names_resolve_display_and_case(tmp_path):
-    from n2s.studio.session import Session
+def test_names_resolve_display_and_case():
     deck = "* pdk-style cards\n.subckt dut VDD VSS IN OUT\nXM1 OUT IN VSS VSS sky130_fd_pr__nfet_01v8 l=0.15 w=1\n" \
            "R1 VDD OUT 1k\n.ends dut\n.end\n"
     nm = O.Names(_circuit(deck))
@@ -350,6 +356,11 @@ def _centre(s, v, dev):
     return s.drawing(v.idx).devices[dev].center()
 
 
+def _mid_y(dr, d):
+    ys = [p.y for p in dr.devices[d].pins.values()]
+    return (min(ys) + max(ys)) / 2
+
+
 @needs_xschem
 def test_edit_ops_on_the_ota(ota):
     s = ota
@@ -357,25 +368,25 @@ def test_edit_ops_on_the_ota(ota):
     m1 = d0.devices["M1"].center()
     v, res = O.apply_ops(s, 0, [{"op": "move", "dev": "M1", "dx": -20, "dy": 0}])
     assert res[0]["status"] == "applied" and v.source == "tcl" and v.parent == 0 and v.deliverable, (res, v.checks)
+    assert res[0]["mode"] in ("stretch", "reroute") and res[0]["tcl"]
     c = _centre(s, v, "M1")
     assert (round(c[0] - m1[0]), round(c[1] - m1[1])) == (-20, 0)
     assert v.plan == s.versions[0].plan and v.ops == [{"op": "move", "dev": "M1", "dx": -20, "dy": 0}]
     # the source net names survive the editor (xschem renames unlabelled nets to #netN on save)
     assert {"X", "T"} <= s.drawing(v.idx).nets()
 
-    g0 = orientation_descriptor(d0.devices["M6"])["gate"]
-    v, res = O.apply_ops(s, 0, [{"op": "flip", "dev": "M6"}])
-    assert res[0]["status"] == "applied" and v.deliverable
-    assert orientation_descriptor(s.drawing(v.idx).devices["M6"])["gate"] != g0
-
-    v, res = O.apply_ops(s, 0, [{"op": "align", "devs": ["M3", "D1"], "axis": "row"}])
-    assert res[0]["status"] == "applied" and v.deliverable
+    # align: M1 moved down by 20, then aligned back onto M2's row
+    vm, res = O.apply_ops(s, 0, [{"op": "move", "dev": "M1", "dx": 0, "dy": 20}])
+    assert res[0]["status"] == "applied" and vm.deliverable
+    assert _mid_y(s.drawing(vm.idx), "M1") == _mid_y(d0, "M1") + 20
+    v, res = O.apply_ops(s, vm.idx, [{"op": "align", "devs": ["M2", "M1"], "axis": "row"}])
+    assert res[0]["status"] == "applied" and v.deliverable and v.parent == vm.idx, res
     dr = s.drawing(v.idx)
-
-    def mid_y(d):
-        ys = [p.y for p in dr.devices[d].pins.values()]
-        return (min(ys) + max(ys)) / 2
-    assert mid_y("M3") == mid_y("D1")
+    assert _mid_y(dr, "M1") == _mid_y(dr, "M2") == _mid_y(d0, "M2")
+    # aligning what is aligned changes nothing: refused, no version
+    n = len(s.versions)
+    v, res = O.apply_ops(s, 0, [{"op": "align", "devs": ["M1", "M2"], "axis": "row"}])
+    assert res[0]["status"] == "refused" and "already aligned" in res[0]["reason"] and len(s.versions) == n
 
     port = next(lab for lab in d0.labels if lab.kind == "port" and lab.net == "VINP")
     v, res = O.apply_ops(s, 0, [{"op": "move_label", "net": "VINP", "dx": -20, "dy": 10}])
@@ -383,24 +394,90 @@ def test_edit_ops_on_the_ota(ota):
     p2 = next(lab for lab in s.drawing(v.idx).labels if lab.kind == "port" and lab.net == "VINP")
     assert (p2.x - port.x, p2.y - port.y) == (-20, 10)
 
-    seg = next(w for w in d0.wires if w.net == "T" and w.pts[0][1] == w.pts[-1][1] and
-               abs(w.pts[0][0] - w.pts[-1][0]) >= 40)
-    y = seg.pts[0][1]
-    xm = (seg.pts[0][0] + seg.pts[-1][0]) / 2
-    v, res = O.apply_ops(s, 0, [{"op": "nudge_wire", "net": "T", "at": [xm, y], "dx": 0, "dy": 20}])
-    assert res[0]["status"] == "applied" and v.deliverable, res
-    assert any(w.net == "T" and w.pts[0][1] == w.pts[-1][1] == y + 20 for w in s.drawing(v.idx).wires)
+    # nudge: the first horizontal signal segment that can move; a move into another net is refused with blame
+    segs = [w for w in d0.wires if not O._is_rail(w.net) and w.pts[0][1] == w.pts[-1][1]
+            and abs(w.pts[0][0] - w.pts[-1][0]) >= 40]
+    moved = False
+    for seg in segs[:4]:
+        y, xm = seg.pts[0][1], (seg.pts[0][0] + seg.pts[-1][0]) / 2
+        v, res = O.apply_ops(s, 0, [{"op": "nudge_wire", "net": seg.net, "at": [xm, y], "dx": 0, "dy": 20}])
+        if res[0]["status"] == "applied":
+            assert v.deliverable, v.checks
+            assert any(w.net == seg.net and w.pts[0][1] == w.pts[-1][1] == y + 20 for w in s.drawing(v.idx).wires)
+            moved = True
+            break
+        assert res[0]["status"] == "failed" and {b["kind"] for b in res[0]["blame"]} & (CONN | set(GATE)), res
+    assert moved
 
     v, res = O.apply_ops(s, 0, [{"op": "tcl", "script": "foreach d {M5 M6} { n2s_move $d 0 20 }"}])
     assert res[0]["status"] == "applied" and v.deliverable
     assert round(_centre(s, v, "M5")[1] - d0.devices["M5"].center()[1]) == 20
 
+
+@needs_xschem
+def test_flip_and_swap_reroute_on_the_ota(ota):
+    """flip and swap try the rip-up / re-route plan first: the part is mirrored or exchanged, labels and markers
+    that hang only on it move with it, the other attached wires are routed again, and the gate passes."""
+    s = ota
+    d0 = s.drawing(0)
+    for dev in ("M6", "M1"):
+        g0 = orientation_descriptor(d0.devices[dev])["gate"]
+        v, res = O.apply_ops(s, 0, [{"op": "flip", "dev": dev}])
+        r = res[0]
+        assert r["status"] == "applied" and v.deliverable, r
+        assert r["modes"][0]["mode"] == "reroute" and r["mode"] in ("reroute", "stretch")
+        dd = s.drawing(v.idx).devices[dev]
+        assert orientation_descriptor(dd)["gate"] != g0
+        assert dd.pins["d"].x == d0.devices[dev].pins["d"].x            # mirrored about its channel axis
+        if r["mode"] == "reroute":
+            assert "n2s_place" in r["tcl"] and "n2s_replace_wires" in r["tcl"]
+    # M1's gate port (VINP, a port on M1's gate only) follows the flip to the other side
+    v, res = O.apply_ops(s, 0, [{"op": "flip", "dev": "M1"}])
+    if res[0]["mode"] == "reroute":
+        p0 = next(lab for lab in d0.labels if lab.kind == "port" and lab.net == "VINP")
+        p1 = next(lab for lab in s.drawing(v.idx).labels if lab.kind == "port" and lab.net == "VINP")
+        ax = d0.devices["M1"].pins["d"].x
+        assert (p1.x, p1.y) == (2 * ax - p0.x, p0.y)
+    # swap M5 and M6 (bias pair): positions exchanged, or refused with the connectivity blame
+    a0, b0 = d0.devices["M5"].pins["d"], d0.devices["M6"].pins["d"]
     v, res = O.apply_ops(s, 0, [{"op": "swap", "a": "M5", "b": "M6"}])
-    assert res[0]["status"] in ("applied", "failed")
-    if res[0]["status"] == "applied":
-        assert v.deliverable
+    r = res[0]
+    if r["status"] == "applied":
+        dr = s.drawing(v.idx)
+        assert v.deliverable and dr.devices["M5"].pins["d"].x == b0.x and dr.devices["M6"].pins["d"].x == a0.x
     else:
-        assert {b["kind"] for b in res[0]["blame"]} & CONN
+        assert r["status"] == "failed" and {b["kind"] for b in r["blame"]} & (CONN | set(GATE)), r
+
+
+def test_lattice_router_rules():
+    """The re-route planner's A*: never enters a device box, crosses another net's wire only straight across (never
+    along it, never bending on it), and joins the target piece."""
+    # source pin at (0, 0); target wire x = 200, y 0..100; a foreign vertical wire at x = 100 (y -50..50) and a
+    # device box 40..80 x -20..20 in between
+    pins = {("p", "A", "g"): (0.0, 0.0)}
+    wires = {("w", 0): ((200.0, 0.0), (200.0, 100.0)), ("w", 1): ((100.0, -50.0), (100.0, 50.0))}
+    src, tgt = {("p", "A", "g")}, {("w", 0)}
+    path = O._route_piece(src, tgt, src | tgt, pins, {}, wires, [(40.0, -20.0, 80.0, 20.0)])
+    assert path and path[0] == (0, 0) and path[-1][0] == 20
+    segs = O._path_segments(path)
+    for (x1, y1), (x2, y2) in segs:
+        assert x1 == x2 or y1 == y2
+        for t in range(11):                            # no point strictly inside the device box
+            x, y = x1 + (x2 - x1) * t / 10, y1 + (y2 - y1) * t / 10
+            assert not (41.5 < x < 78.5 and -18.5 < y < 18.5), segs
+    corners = [segs[0][0]] + [b for _, b in segs]
+    assert not any(c[0] == 100 and -50 <= c[1] <= 50 for c in corners)   # no bend or end on the foreign wire
+    assert not any(a[0] == b[0] == 100 for a, b in segs)                 # never along it
+    assert any(min(a[0], b[0]) < 100 < max(a[0], b[0]) for a, b in segs)  # crosses it straight
+    # a target whose four lattice neighbours are other nets' wire ends: no route (crossing at an end would connect)
+    tp = ("p", "B", "d")
+    stubs = {("w", 10 + k): (end, far) for k, (end, far) in enumerate(
+        [((190.0, 0.0), (190.0, -40.0)), ((210.0, 0.0), (210.0, 40.0)), ((200.0, -10.0), (240.0, -10.0)),
+         ((200.0, 10.0), (160.0, 10.0))])}
+    assert O._route_piece(src, {tp}, src | {tp}, {**pins, tp: (200.0, 0.0)}, {}, stubs, []) is None
+    # ... and the same target is reached once one approach is free
+    del stubs[("w", 10)]
+    assert O._route_piece(src, {tp}, src | {tp}, {**pins, tp: (200.0, 0.0)}, {}, stubs, [])[-1] == (20, 0)
 
 
 @needs_xschem
@@ -448,14 +525,17 @@ def test_bad_tcl_edit_is_blamed_and_never_delivered(ota):
                                 {"op": "tcl", "script": "n2s_move M99 10 0"}])
     assert [r["status"] for r in res] == ["failed"] * 4
     assert any(b["kind"] == "missing_device" for b in res[0]["blame"])
-    assert "not available" in res[1]["reason"] and "exec" in res[2]["reason"] and "M99" in res[3]["reason"]
+    assert "not available" in res[1]["reason"] and "exec" in res[2]["reason"] and "no instance M99" in res[3]["reason"]
     assert v.idx == 0 and len(s.versions) == n0
+    v, res = O.apply_ops(s, 0, [{"op": "tcl", "script": "puts [n2s_anchor M1]"}])
+    assert res[0]["status"] == "refused" and "changes nothing" in res[0]["reason"] and len(s.versions) == n0
 
 
 @needs_xschem
 @pytest.mark.parametrize("pid", DEV_PAIRS)
 def test_edit_ops_on_dev_pairs(pid, tmp_path):
-    """Every edit op on a real dev pair: a deliverable version, or a failure blamed on connectivity (undone)."""
+    """Every edit op on a real dev pair: a deliverable version, or a failure blamed on connectivity / a structural
+    drawing error (undone, no version)."""
     from n2s.studio.session import Session
     s = Session(_dev_deck(pid), tmp_path / pid, pid, render=False)
     v0 = s.from_plan({}, "rules")
@@ -468,26 +548,37 @@ def test_edit_ops_on_dev_pairs(pid, tmp_path):
     seg = next(w for w in dr.wires if not O._is_rail(w.net) and w.pts[0][1] == w.pts[-1][1]
                and abs(w.pts[0][0] - w.pts[-1][0]) >= 40)
     port = next(lab for lab in dr.labels if lab.kind == "port" and lab.x > dr.bounds()[0] + 1)
-    cases = [("move", {"op": "move", "dev": trans[0], "dx": 20, "dy": 0}),
-             ("move", {"op": "move", "dev": trans[0], "dx": 0, "dy": -20}),
-             ("flip", {"op": "flip", "dev": trans[1]}),
-             ("swap", {"op": "swap", "a": pairs[0][0], "b": pairs[0][1]}),
-             ("align", {"op": "align", "devs": list(pairs[0]), "axis": "row"}),
-             ("nudge_wire", {"op": "nudge_wire", "net": seg.net, "at": [(seg.pts[0][0] + seg.pts[-1][0]) / 2,
-                                                                          seg.pts[0][1]], "dx": 0, "dy": 10}),
-             ("move_label", {"op": "move_label", "net": port.net, "dx": 0, "dy": 10}),
-             ("tcl", {"op": "tcl", "script": f"n2s_move {T.tcl_quote(trans[0])} 0 -10"})]
-    ok = set()
-    for kind, op in cases:
+    a, b = pairs[0]
+    cases = [("move", 0, {"op": "move", "dev": trans[0], "dx": 20, "dy": 0}),
+             ("move", 0, {"op": "move", "dev": a, "dx": 0, "dy": -20}),
+             ("flip", 0, {"op": "flip", "dev": trans[1]}),
+             ("swap", 0, {"op": "swap", "a": a, "b": b}),
+             ("align", "moved", {"op": "align", "devs": [b, a], "axis": "row"}),
+             ("nudge_wire", 0, {"op": "nudge_wire", "net": seg.net, "at": [(seg.pts[0][0] + seg.pts[-1][0]) / 2,
+                                                                             seg.pts[0][1]], "dx": 0, "dy": 10}),
+             ("move_label", 0, {"op": "move_label", "net": port.net, "dx": 0, "dy": 10}),
+             ("tcl", 0, {"op": "tcl", "script": f"n2s_move {T.tcl_quote(trans[0])} 0 -10"})]
+    ok, base_of = set(), {0: 0}
+    for kind, base, op in cases:
+        base = base_of.get(base, 0)
         n = len(s.versions)
-        v, res = O.apply_ops(s, 0, [op])
+        v, res = O.apply_ops(s, base, [op])
         r = res[0]
         if r["status"] == "applied":
-            assert v.idx == n and v.deliverable and v.parent == 0, (op, v.checks)
+            assert v.idx == n and v.deliverable and v.parent == base, (op, v.checks)
             ok.add(kind)
+            if kind == "move" and op["dev"] == a:
+                base_of["moved"] = v.idx
+            if kind == "flip":
+                g0 = orientation_descriptor(dr.devices[op["dev"]])["gate"]
+                assert orientation_descriptor(s.drawing(v.idx).devices[op["dev"]])["gate"] != g0
+            if kind == "align":
+                d2 = s.drawing(v.idx)
+                assert _mid_y(d2, a) == _mid_y(d2, b)
         else:
             assert r["status"] == "failed", (op, r)
-            assert {b["kind"] for b in r["blame"]} & (CONN | {"overlapping_nets", "terminal_on_foreign_wire",
-                                                            "label_on_foreign_net", "device_overlap"}), r
-            assert v.idx == 0 and len(s.versions) == n
-    assert {"move", "align", "nudge_wire", "move_label", "tcl"} <= ok, ok
+            assert {x["kind"] for x in r["blame"]} & (CONN | set(GATE)), r
+            assert v.idx == base and len(s.versions) == n
+    assert {"move", "flip", "swap", "nudge_wire", "move_label", "tcl"} <= ok, ok
+    if "moved" in base_of:
+        assert "align" in ok

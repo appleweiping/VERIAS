@@ -177,6 +177,62 @@ def _compress_names(names: list[str], limit: int = 14) -> str:
     return ", ".join(parts)
 
 
+PASSIVE = ("res", "cap", "ind", "diode")
+CTRL_SRC = ("switch", "vcvs", "vccs")              # devices with control pins cp / cn
+
+
+def _pin_class(d, role: str) -> str:
+    """Electrical direction of one pin, seen from its net:
+      control  the net drives it: a gate / base, a switch or vcvs / vccs control pin (cp, cn), an input-, bias- or
+               clock-named cell pin
+      drive    it drives the net: a transistor channel terminal (drain / collector, source / emitter of a follower),
+               a controlled-source output, an independent source, an output-named cell pin
+      passive  bidirectional: resistor, capacitor, inductor, diode, switch channel (p, n)
+      bulk     a MOS bulk
+      cell     a cell pin whose name gives no direction"""
+    k = d.kind
+    if k in MOS and role == "b":
+        return "bulk"
+    if k in TRANS:
+        return "control" if role == CTRL.get(k) else "drive"
+    if k in CTRL_SRC and role in ("cp", "cn"):
+        return "control"
+    if k in PASSIVE or k == "switch":
+        return "passive"
+    if k == "subckt":
+        c = classify_port(role)
+        return "control" if c in ("in", "bias", "clk") else "drive" if c == "out" else "cell"
+    return "drive"                                  # vsrc, isrc, controlled-source outputs
+
+
+_CLASS_WORD = {"res": "R", "cap": "C", "ind": "L", "diode": "diode", "switch": "switch channel"}
+
+
+def _topology(ctx, net: str) -> str:
+    """Compact description of how a port connects (exact): which pin classes are on it."""
+    cl = ctx.classes(net)
+    if not cl:
+        return "unconnected"
+    parts = []
+    if cl.get("control"):
+        ks = set(cl["control"])
+        what = "/".join(w for w, hit in (("gates", ks & set(TRANS)), ("switch controls", "switch" in ks),
+                                         ("source controls", ks & {"vcvs", "vccs"}), ("cell inputs", "subckt" in ks))
+                        if hit)
+        parts.append(f"drives {what}")
+    if cl.get("drive"):
+        parts.append("driven (channel / source output)")
+    if cl.get("passive"):
+        parts.append("passive (" + ", ".join(dict.fromkeys(_CLASS_WORD.get(k, k) for k in cl["passive"])) + ")")
+    if cl.get("cell"):
+        parts.append("cell pins (direction not given)")
+    if cl.get("bulk"):
+        parts.append("MOS bulk")
+    if len(parts) == 1 and parts[0].startswith("drives "):
+        return parts[0] + " only"
+    return " + ".join(parts)
+
+
 class _Ctx:
     """Netlist facts shared by the analyses."""
 
@@ -194,6 +250,12 @@ class _Ctx:
             g = _ctrl(d)
             if g:
                 self.gate_of[g].append(d.name)
+        # every pin of a net by its electrical direction (port directions, the facts' topology): see _pin_class
+        self.pin_classes: dict = defaultdict(list)           # net -> [(dev, role, class, kind)] (bulk included)
+        for d in c.devices:
+            for r, n in d.pins.items():
+                if n:
+                    self.pin_classes[n].append((d.name, r, _pin_class(d, r), d.kind))
         self.declared = [p for p in (c.ports or []) if p]
         self.supply = sorted({n for n in c.nets() if is_supply(n)})
         self.ground = sorted({n for n in c.nets() if is_ground(n)})
@@ -230,15 +292,23 @@ class _Ctx:
             return None
         return _size(da) == _size(db)
 
+    def classes(self, net: str) -> dict:
+        """{pin class: [device kinds]} of the pins on `net` (see _pin_class)."""
+        out: dict = defaultdict(list)
+        for _dn, _r, cls, kind in self.pin_classes.get(net, []):
+            out[cls].append(kind)
+        return out
+
     def driven(self, net: str) -> bool:
-        """A channel / output terminal (drain, collector, source of a follower, two-terminal, cell pin) is on it."""
-        for dn, r in self.pins.get(net, []):
-            d = self.by[dn]
-            if d.kind in TRANS and r != CTRL.get(d.kind):
-                return True
-            if d.kind not in TRANS and d.kind != "cap":
-                return True
-        return False
+        """A driving terminal is on it: a transistor channel (drain, collector, source of a follower), the output of a
+        controlled source, an independent source, or an output-named cell pin. Passive and switch channels are
+        bidirectional and do not count; nor do control inputs (gates, switch / controlled-source controls)."""
+        return any(cls == "drive" for _dn, _r, cls, _k in self.pin_classes.get(net, []))
+
+    def controls(self, net: str) -> bool:
+        """A control input is on it: a gate / base, a switch or controlled-source control pin, an input-named cell
+        pin."""
+        return any(cls == "control" for _dn, _r, cls, _k in self.pin_classes.get(net, []))
 
 
 # ============================================================================ facts
@@ -262,11 +332,7 @@ def facts(c: Circuit, deck_text: str | None = None, ctx: _Ctx | None = None) -> 
     names = ctx.declared or [n for n in c.nets() if classify_port(n) in ("in", "out", "bias", "clk")]
     for p in names:
         cls = net_class(p)
-        gates = len(ctx.gate_of.get(p, []))
-        drv = ctx.driven(p)
-        topo = "rail" if cls.startswith("rail") else ("drives gates only" if gates and not drv else
-                                                       "driven (drain/collector/passive)" if drv and not gates else
-                                                       "gates and driven" if gates and drv else "unconnected")
+        topo = "rail" if cls.startswith("rail") else _topology(ctx, p)
         ports.append({"net": p, "class": cls, "topology": topo, "declared": p in ctx.declared})
     devs = []
     for d in c.devices:
@@ -520,7 +586,7 @@ def structures(c: Circuit, st=None, ctx: _Ctx | None = None) -> list[dict]:
             _conf(True, cue or bool(clk)))
     inv_io = {(_ctrl(by[n]), _drn(by[n])) for n, _p in st.inverters if _ctrl(by[n]) != _drn(by[n])}
     for n, p in st.inverters:
-        dn_, dp = by[n], by[p]
+        dn_ = by[n]
         i, o = _ctrl(dn_), _drn(dn_)
         if i == o:
             continue                                   # two diode-connected devices on one node, not an inverter
@@ -748,13 +814,18 @@ def paths(c: Circuit, st=None, ctx: _Ctx | None = None, structs: list | None = N
             ins = [p for p in ins if net_class(p) != "bias"]
         basis["inputs"] = "topology (declared ports on a pair's gates)"
         if not ins:
-            ins = [p for p in ctx.declared if not _rail(p) and ctx.gate_of.get(p) and not ctx.driven(p)
+            ins = [p for p in ctx.declared if not _rail(p) and ctx.controls(p) and not ctx.driven(p)
                    and net_class(p) not in ("bias", "clk") and p not in ctx.rail_like]
-            basis["inputs"] = "topology (declared ports that only drive gates)"
+            basis["inputs"] = "topology (declared ports on control pins, no driving pin)"
     if not outs:
         outs = [p for p in ctx.declared if not _rail(p) and ctx.driven(p) and p not in ins
                 and net_class(p) not in ("bias", "clk") and p not in ctx.rail_like]
-        basis["outputs"] = "topology (driven declared ports)"
+        basis["outputs"] = "topology (declared ports with a driving pin)"
+        if not outs:                    # passive / switch channels are bidirectional: a last resort, said as such
+            outs = [p for p in ctx.declared if not _rail(p) and p not in ins and ctx.classes(p).get("passive")
+                    and not ctx.controls(p) and net_class(p) not in ("bias", "clk") and p not in ctx.rail_like]
+            basis["outputs"] = ("topology (declared ports on passive / switch channels only; direction unknown)"
+                                if outs else "topology (no declared port has a driving or passive pin)")
     sig = []
     for i in ins:
         for o in outs:
@@ -932,14 +1003,16 @@ def hypotheses(c: Circuit, ctx: _Ctx, structs: list, pth: dict) -> list[dict]:
         k = sum(1 for d in c.devices if d.kind in TRANS and _src(d) == n)
         add(f"net {n} acts as a supply rail (source of {k} transistors, no drain on it); draw it like a rail",
             "topology; the name is not a rail name")
-    # port directions that names do not give
+    # port directions that names do not give (passive and switch channels are bidirectional: no direction from them)
     for p in ctx.declared:
         cls = net_class(p)
-        if cls in ("other", "internal") and p not in ctx.rail_like:
-            if ctx.gate_of.get(p) and not ctx.driven(p):
-                add(f"port {p} is probably an input (it only drives gates)", "topology; name gives no class")
-            elif ctx.driven(p) and not ctx.gate_of.get(p):
-                add(f"port {p} is probably an output (driven, drives no gate)", "topology; name gives no class")
+        if cls in ("other", "internal") and p not in ctx.rail_like and not ctx.classes(p).get("cell"):
+            if ctx.controls(p) and not ctx.driven(p):
+                add(f"port {p} is probably an input ({_topology(ctx, p)}; no driving pin)",
+                    "topology; name gives no class")
+            elif ctx.driven(p) and not ctx.controls(p):
+                add(f"port {p} is probably an output (a channel / source output drives it; it drives no control "
+                    "pin)", "topology; name gives no class")
     # unnamed bias lines
     for s in types["bias_branch"]:
         line = s["nets"]["line"]
@@ -1189,10 +1262,12 @@ def propose(session, prior=None, *, tau: float = 0.7, conv: dict | None = None, 
 
     Returns {"plan": engine plan dict (relations [a, op, b, w], label_nets, port_side, orient),
              "decisions": [{id, kind, args, confidence, rationale, source}], "text": compact listing,
-             "source": "prior" | "stats-only", "tau": tau}.
+             "source": "prior" | "stats-only", "tau": tau, "notes": [str]}.
     Relations come from `prior.predict_pairs` (argmax class with p >= tau, weight = 6 * log-odds as in
     LayoutPrior.relations); label nets, port sides and gate sides from the dev statistics in
-    learned_conventions.json. The LLM edits this proposal instead of writing a plan from scratch."""
+    learned_conventions.json. Orientation decisions set the gate side only (never flip_v) and skip the halves of
+    symmetric pairs, which the placer mirrors ("notes" says so). The LLM edits this proposal instead of writing a plan
+    from scratch."""
     c = _circuit(session)
     st = getattr(session, "st", None) or recognize(c)
     ctx = _Ctx(c, st)
@@ -1304,13 +1379,27 @@ def propose(session, prior=None, *, tau: float = 0.7, conv: dict | None = None, 
             dec("port_side", [p, s], sides[s], f"{cls[5:]} ports drawn on side {s} in {100 * sides[s]:.0f}% of "
                 f"{r['n']} dev cases", "stats")
     # ---------------------------------------------------------------- gate sides (prior x relations + statistics)
+    # Only the gate side is proposed. flip_v is never set: an explicit flip_v (even False) makes
+    # n2s.place.analyze_devices skip its rail-aware drain/source swap and draws a rail-reversed MOS upside down.
+    # Halves of symmetric pairs (st.sym_pairs, which the placer mirrors; diff pairs of any confidence, cross-coupled
+    # pairs, two-device mirrors) get no gate side: voted one by one, both halves often get the same side, and the
+    # placer keeps two requested sides as they are, so the pair would be drawn un-mirrored.
+    units = {tuple(sorted(p_)) for p_ in st.sym_pairs}
+    for s in structs:
+        if s["type"] in ("diff_pair", "cross_coupled", "mirror", "mirror_load") and len(s["devices"]) == 2:
+            units.add(tuple(sorted(s["devices"])))
+    in_unit = {x for u in units for x in u}
     orient = {}
     g_rate = rate("gate_faces_net")
+    skipped_units = set()
     for d in c.devices:
         if d.kind not in TRANS:
             continue
         g = _ctrl(d)
         if not g or _rail(g) or is_clock(g):
+            continue
+        if d.name in in_unit:
+            skipped_units.update(u for u in units if d.name in u)
             continue
         votes = {"L": 0.0, "R": 0.0}
         for o, _r in ctx.pins.get(g, []):
@@ -1336,11 +1425,18 @@ def propose(session, prior=None, *, tau: float = 0.7, conv: dict | None = None, 
         why = f"gate toward the other devices on {g} (prior x relations)"
         if g_rate is not None:
             why += f"; dev drawings face the gate to its net in {100 * g_rate:.0f}%"
-        orient[d.name] = {"gate": side, "flip_v": False}
-        dec("orient", [d.name, side, False], share * (g_rate if g_rate is not None else 1.0), why, "prior+stats")
+        orient[d.name] = {"gate": side}
+        dec("orient", [d.name, side], share * (g_rate if g_rate is not None else 1.0), why, "prior+stats")
+    notes = []
+    if skipped_units:
+        r_out = (cats.get("diffpair_gates") or {}).get("rates", {}).get("outward")
+        devs_ = sorted({x for u in skipped_units for x in u})
+        notes.append(f"orient: no gate side proposed for {_compress_names(devs_, 10)} (halves of "
+                     f"{len(skipped_units)} pair(s)): left to the placer, which draws symmetric pairs mirrored"
+                     + (f" (dev diff pairs: gates outward in {100 * r_out:.0f}%)" if r_out is not None else ""))
     plan = {"relations": relations, "label_nets": sorted(label_nets), "port_side": port_side, "orient": orient}
     out = {"plan": plan, "decisions": decisions, "source": "prior" if prior is not None else "stats-only",
-           "tau": tau, "n_pairs_scored": len(preds)}
+           "tau": tau, "n_pairs_scored": len(preds), "notes": notes}
     out["text"] = proposal_text(out)
     return out
 
@@ -1385,18 +1481,58 @@ def _rel_why(a, op, b, p, ctx: _Ctx, sid, stype, rate) -> str:
     return f"prior p={p:.2f}; {tag}"
 
 
-def proposal_text(prop: dict, max_lines: int = 90) -> str:
+KIND_ORDER = ("label", "port_side", "orient", "relation")
+
+
+def _quotas(counts: dict, budget: int) -> dict:
+    """Lines per decision kind: every kind gets an equal share of `budget`; a kind that needs less gives the rest to
+    the others (small kinds are listed in full, the largest kind takes what is left)."""
+    q, left = {}, max(0, budget)
+    kinds = sorted((k for k in counts if counts[k]), key=lambda k: counts[k])
+    for i, k in enumerate(kinds):
+        share = left // (len(kinds) - i)
+        q[k] = min(counts[k], share)
+        left -= q[k]
+    return q
+
+
+def proposal_text(prop: dict, max_lines: int = 90, max_chars: int = 7600) -> str:
+    """The proposal as prompt text: the header counts every kind; label, port-side and orientation decisions come
+    first, relations last; each kind gets a fair share of `max_lines` (so many relations never hide the other kinds)
+    and the listing stops at `max_chars` (the fixed driver keeps 8000 characters of it). Within a kind the most
+    confident decisions are listed; the footer counts what is not listed, by kind with its confidence range."""
     D = prop["decisions"]
-    L = [f"# Prior proposal ({prop['source']}; tau={prop['tau']}): {len(D)} decisions. Edit it: keep, change or "
-         f"drop decisions, each edit with a reason."]
-    order = {"relation": 0, "orient": 1, "label": 2, "port_side": 3}
-    for d in sorted(D, key=lambda d: (order.get(d["kind"], 9), -d["confidence"]))[:max_lines]:
-        args = " ".join(str(x) for x in d["args"])
-        L.append(f"{d['id']} {d['kind']} {args} conf={d['confidence']:.2f} - {d['rationale']}")
-    if len(D) > max_lines:
-        L.append(f"... {len(D) - max_lines} lower-confidence decisions not listed (they are in the plan)")
+    by: dict = defaultdict(list)
+    for d in D:
+        by[d["kind"]].append(d)
+    kinds = [k for k in KIND_ORDER if k in by] + sorted(k for k in by if k not in KIND_ORDER)
+    for k in kinds:
+        by[k].sort(key=lambda d: (-d["confidence"], d["id"]))
+    counts = {k: len(by[k]) for k in kinds}
+    L = [f"# Prior proposal ({prop['source']}; tau={prop['tau']}): {len(D)} decisions ("
+         + ", ".join(f"{k} {counts[k]}" for k in kinds) + "). Edit it: keep, change or drop decisions, each edit "
+         "with a reason."]
+    L += list(prop.get("notes") or [])
     if not prop["plan"]["label_nets"]:
         L.append("label nets: none suggested (all non-rail nets as wires)")
+    q = _quotas(counts, max_lines)
+    size = sum(len(x) + 1 for x in L) + 200                  # room for the footer
+    shown: dict = defaultdict(int)
+    for k in kinds:
+        for d in by[k][:q.get(k, 0)]:
+            args = " ".join(str(x) for x in d["args"])
+            line = f"{d['id']} {d['kind']} {args} conf={d['confidence']:.2f} - {d['rationale']}"
+            if size + len(line) + 1 > max_chars:
+                break
+            L.append(line)
+            size += len(line) + 1
+            shown[k] += 1
+    rest = [(k, by[k][shown[k]:]) for k in kinds if shown[k] < counts[k]]
+    if rest:
+        L.append(f"... {sum(len(r) for _k, r in rest)} decisions not listed (all are in the plan; the least confident "
+                 "of their kind): " + "; ".join(
+                     f"{k} {len(r)} (conf {min(d['confidence'] for d in r):.2f}-{max(d['confidence'] for d in r):.2f})"
+                     for k, r in rest))
     return "\n".join(L)
 
 

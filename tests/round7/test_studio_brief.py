@@ -241,10 +241,133 @@ def test_propose_with_scripted_prior(ota_session):
     assert "PMOS over the NMOS" in why[("M1", "below", "M3")]
     # port sides from the dev statistics: the output to the right
     assert plan["port_side"].get("vout") == "R"
-    # gate sides: M4's gate net n1 is on M3 (to its left) and M1 (to its left)
-    assert plan["orient"].get("M4", {}).get("gate") == "L"
+    # gate sides: none for the halves of the diff pair M1/M2 and of the mirror load M3/M4 (the placer mirrors them)
+    assert not set(plan["orient"]) & {"M1", "M2", "M3", "M4"}
+    assert any("M1-M4" in n and "mirrored" in n for n in prop["notes"])
     assert "Prior proposal" in prop["text"] and "P1 " in prop["text"]
     assert json.loads(json.dumps(prop))["plan"] == json.loads(json.dumps(plan))
+
+
+TWO_STAGE = OTA5T.replace(".ends ota", "M6 out2 vout vdd vdd pmos w=8u l=1u\nM7 out2 vb vss vss nmos w=4u l=2u\n"
+                                       ".ends ota").replace(".subckt ota vinp vinn vout", ".subckt ota vinp vinn vout out2")
+
+
+def test_propose_orients_single_devices_by_gate_side_only(tmp_path):
+    s = Session(TWO_STAGE, tmp_path / "two", "two")
+    prop = B.propose(s, StubPrior(), conv=B.conventions())
+    o = prop["plan"]["orient"]
+    # M6's gate net vout is on M2 and M4, both to its left in the stub prior's argmax relations
+    assert o.get("M6") == {"gate": "L"}
+    assert all(set(v) == {"gate"} for v in o.values())        # flip_v is never proposed
+    od = [d for d in prop["decisions"] if d["kind"] == "orient"]
+    assert od and all(len(d["args"]) == 2 for d in od)
+
+
+def test_propose_keeps_rail_aware_orientation_of_a_reversed_mos(tmp_path):
+    """A MOS whose netlist channel is rail-reversed (NMOS drain on ground) keeps its rail-aware upper / lower nets in
+    n2s.place.analyze_devices when the proposal orients it: an explicit flip_v would draw it upside down."""
+    from n2s.place import analyze_devices
+
+    deck = """.subckt cs in out vdd vss
+M1 out in vdd vdd pmos w=2u l=1u
+M2 vss in out vss nmos w=1u l=1u
+.ends cs
+"""
+    c = load_design(deck, "cs", flatten=False)
+    prop = B.propose(c, StubPrior(), conv=B.conventions())
+    o = prop["plan"]["orient"]
+    assert "M2" in o                                           # the reversed device is oriented (gate side) ...
+    base, _ = analyze_devices(c)
+    with_plan, _ = analyze_devices(c, o)
+    assert (base["M2"].upper, base["M2"].lower) == ("out", "vss")     # rail-aware swap: ground at the bottom
+    for n in base:                                             # ... and nothing is drawn upside down
+        assert (with_plan[n].upper, with_plan[n].lower) == (base[n].upper, base[n].lower), n
+
+
+def test_propose_leaves_pair_halves_to_the_placer_which_mirrors_them(ota_session):
+    """Each half voted on its own often got the same gate side and the placer keeps two requested sides; with no
+    orient for either half the placer draws the pair mirrored."""
+    from n2s.place import place
+
+    class SameSide(StubPrior):
+        """M1 confidently left of M3 and of M4, the pair M3/M4 not scored: voted one by one, both mirror halves M3
+        and M4 face their gate net n1 to the left (L/L), which the placer would keep un-mirrored."""
+
+        def predict_pairs(self, c, st=None):
+            out = []
+            for a, b, px, py in super().predict_pairs(c, st):
+                if (a, b) in (("M1", "M3"), ("M1", "M4")):
+                    px = np.array([0.95, 0.03, 0.02])
+                if (a, b) != ("M3", "M4"):
+                    out.append((a, b, px, py))
+            return out
+
+    prop = B.propose(ota_session, SameSide(), conv=B.conventions())
+    plan = prop["plan"]
+    assert not set(plan["orient"]) & {"M1", "M2", "M3", "M4"}
+    pl = place(ota_session.circuit, ota_session.st, plan, time_limit=5.0)
+    for a, b in (("M1", "M2"), ("M3", "M4")):
+        assert pl.row[a] == pl.row[b] and pl.flipH[a] != pl.flipH[b], (a, b)
+
+
+def test_proposal_text_lists_every_kind_before_relations():
+    """Many relations never hide the label / port-side / orientation decisions; the footer counts by kind."""
+    D = [{"id": f"P{i + 1}", "kind": "relation", "args": [f"M{i}", "left_of", f"M{i + 1}"],
+          "confidence": 0.95 - i * 0.002, "rationale": "prior p; share n1", "source": "prior"} for i in range(130)]
+    D += [{"id": "P131", "kind": "label", "args": ["fp"], "confidence": 0.81, "rationale": "other net", "source": "s"},
+          {"id": "P132", "kind": "port_side", "args": ["inp", "L"], "confidence": 0.6, "rationale": "in", "source": "s"},
+          {"id": "P133", "kind": "orient", "args": ["M7", "R"], "confidence": 0.5, "rationale": "gate", "source": "s"}]
+    prop = {"decisions": D, "source": "prior", "tau": 0.7, "plan": {"label_nets": ["fp"]}, "notes": []}
+    t = B.proposal_text(prop)
+    lines = t.splitlines()
+    assert "label 1, port_side 1, orient 1, relation 130" in lines[0]
+    for pid in ("P131 label", "P132 port_side", "P133 orient"):
+        assert pid in t
+    first_rel = next(i for i, x in enumerate(lines) if x.startswith("P") and " relation " in x)
+    assert all(lines.index(x) < first_rel for x in lines if x.startswith(("P131", "P132", "P133")))
+    assert "lower-confidence" not in t and "relation " in lines[-1] and "not listed" in lines[-1]
+    assert len(t) <= 7600 and len(lines) <= 90 + 3
+    shown = [x for x in lines if " relation " in x and x.startswith("P")]
+    assert shown[0].startswith("P1 ")                          # the most confident relations are listed
+    small = B.proposal_text(dict(prop, decisions=D[-3:] + D[:2]))
+    assert "not listed" not in small and small.count("\nP") == 5
+
+
+# ============================================================================ port directions (exact facts)
+def test_brief_port_topology_switch_controls_capacitors_and_bulk():
+    deck = """.subckt t vin ctl q vout vdd vss vb bp sense
+C1 vin x 1p
+M1 vout x vss bp nmos
+M2 vout vb vdd vdd pmos
+S1 vout q ctl 0 swm
+R1 q vss 1k
+E1 eo 0 sense 0 2
+R2 eo vss 1k
+.ends t
+"""
+    D = B.brief_data(load_design(deck, "t", flatten=False))
+    topo = {p["net"]: p["topology"] for p in D["facts"]["ports"]}
+    assert topo["vin"] == "passive (C)"                        # through a capacitor: connected, not 'unconnected'
+    assert topo["bp"] == "MOS bulk"
+    assert topo["ctl"] == "drives switch controls only"        # a switch control is an input, not a driven net
+    assert topo["sense"] == "drives source controls only"
+    assert topo["q"].startswith("passive")                     # switch channel + resistor: bidirectional
+    assert "unconnected" not in topo.values()
+    H = [h["text"] for h in D["hypotheses"]]
+    assert any(h.startswith("port ctl is probably an input") for h in H)
+    assert any(h.startswith("port sense is probably an input") for h in H)
+    assert not any("probably an output" in h for h in H)       # q (passive / switch channel only) has no direction
+    assert D["paths"]["outputs"] == ["vout"] and "ctl" not in D["paths"]["outputs"]
+    # without output names: switch-control ports are inputs, not path outputs
+    sw = load_design(""".subckt s s1 s2 a b vdd vss
+S1 a x s1 0 swm
+S2 b x s2 0 swm
+C1 a vss 1p
+C2 b vss 1p
+.ends s
+""", "s", flatten=False)
+    P = B.brief_data(sw)["paths"]
+    assert set(P["inputs"]) == {"s1", "s2"} and not set(P["outputs"]) & {"s1", "s2"}
 
 
 def test_propose_matches_the_trained_prior(ota_session):

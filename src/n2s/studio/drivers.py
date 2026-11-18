@@ -14,6 +14,20 @@ same selection, so arms differ only in who decides:
       llm_plan      prior + one model call returning plan edits (as plan operations)
       llm_loop      llm_plan + up to 2 look -> fix rounds (picture + findings -> operations)
       random_edits  control: prior + the same number of random plan edits as llm_plan (n_edits)
+      draft arms    (LLM_DESIGN.md section 6: draft -> realise -> look -> fix)
+        draft_only       the model writes the whole .sch (the direct baseline's mechanics, n2s.baselines.llm_direct7,
+                         plus the engineer's context: house rules, brief, the prior's decisions as hints, k exemplars),
+                         repaired up to 2 times with the gate's feedback and the picture; candidate A = the last
+                         deliverable draft version
+        draft_plan_only  candidate B: the draft's layout intent (draft.plan_from_drawing of the best readable draft
+                         version, sanitised) realised exactly by the engine (draw_plan, actor llm)
+        llm_draft        A or B, whichever deliverable one the selection score prefers
+        llm_draft_loop   llm_draft + up to 2 look -> fix rounds as llm_loop, then selection over every deliverable
+                         version; its record carries the four arms' versions and costs at their checkpoints
+                         ('derived'), identical to what the standalone arms give for the same draft reply
+        knobs (arm-name suffixes, e.g. llm_draft_loop-noprior-norules): -noprior -norules -nobrief -noex (no
+        exemplars; default k=3) -norealise (no candidate B) -nosel (B if deliverable else A; the loop delivers its
+        last deliverable version) -norepair (no repair round); the record's 'config' says what each one changed
       (oracle is evaluation-only and run by the harness, never here)
   run_agent_api(session, client, budget)        a model with native tool calling drives the tools itself
   run_agent_claude_code(deck, out, budget, profile)
@@ -46,7 +60,18 @@ import time
 from pathlib import Path
 
 from ..model.base import Message, ModelRequest, ToolResult
-from .prompts import LOOK_REQUEST, PLAN_REQUEST, RETRY, agent_task, engineer_system
+from .prompts import (
+    DRAFT_NO_SCH,
+    DRAFT_REPAIR,
+    DRAFT_SYSTEM,
+    DRAFT_UNREADABLE,
+    LOOK_REQUEST,
+    PLAN_REQUEST,
+    RETRY,
+    agent_task,
+    draft_request,
+    engineer_system,
+)
 from .tools import (
     REL_OPS,
     TEXT_CAP,
@@ -60,8 +85,14 @@ from .tools import (
     validate,
 )
 
-ARMS = ("rules", "prior", "prior_bon", "llm_plan", "llm_loop", "random_edits")
-MODEL_ARMS = ("llm_plan", "llm_loop")
+DRAFT_ARMS = ("draft_only", "draft_plan_only", "llm_draft", "llm_draft_loop")
+ARMS = ("rules", "prior", "prior_bon", "llm_plan", "llm_loop", "random_edits") + DRAFT_ARMS
+MODEL_ARMS = ("llm_plan", "llm_loop") + DRAFT_ARMS
+KNOBS = ("noprior", "norules", "nobrief", "noex", "norealise", "nosel", "norepair")
+DRAFT_EXEMPLARS = 3                  # k exemplars in the draft request (-noex: 0)
+REPAIR_ROUNDS = 2                    # repair rounds after the draft (-norepair: 0)
+DRAFT_MAX_TOKENS = 32000             # as the direct baseline
+USAGE_KEYS = ("input_tokens", "output_tokens", "cache_read", "cache_write")
 CONVENTIONS = Path(__file__).resolve().parent / "knowledge" / "learned_conventions.json"
 WEIGHTS = {"drawcheck": 1.0, "compactness": 1.0, "prior_ll": 1.0}
 METRIC_KEYS = {"util": "util", "strip": "strip"}       # scale-normalised version metric -> conventions entry
@@ -315,11 +346,30 @@ def _house_rules(wb: Workbench, rec: dict) -> str:
 
 
 # ===================================================================================================== fixed driver
-def _parse_arm(arm: str, k: int | None):
-    m = re.fullmatch(r"prior_bon(\d+)?", arm)
+def _parse_arm(arm: str, k: int | None = None) -> tuple:
+    """(arm name, k, knobs) of an arm string: 'prior_bon<k>' gives k; '-<knob>' suffixes give the draft arms'
+    ablation knobs (KNOBS, returned in KNOBS order). Unknown knobs, knobs on other arms and knobs that contradict the
+    arm raise ValueError."""
+    base, *suf = str(arm).split("-")
+    bad = [x for x in suf if x not in KNOBS]
+    if bad:
+        raise ValueError(f"unknown knob(s) {bad} in arm '{arm}'; knobs: {', '.join('-' + x for x in KNOBS)}")
+    knobs = tuple(x for x in KNOBS if x in suf)
+    m = re.fullmatch(r"prior_bon(\d+)?", base)
     if m:
-        return "prior_bon", int(m.group(1) or k or 4)
-    return arm, k
+        base, k = "prior_bon", int(m.group(1) or k or 4)
+    if knobs and base not in DRAFT_ARMS:
+        raise ValueError(f"knobs apply to the draft arms ({', '.join(DRAFT_ARMS)}) only, not to '{base}'")
+    if base == "draft_plan_only" and "norealise" in knobs:
+        raise ValueError("draft_plan_only-norealise has no candidate: draft_plan_only is the realised draft")
+    return base, k, knobs
+
+
+def canonical_arm(arm: str, k: int | None = None) -> str:
+    """The canonical spelling of an arm: prior_bon with its k, knobs in KNOBS order (e.g. 'llm_draft_loop-norules-
+    noprior' -> 'llm_draft_loop-noprior-norules')."""
+    name, k, knobs = _parse_arm(arm, k)
+    return "-".join([f"prior_bon{k}" if name == "prior_bon" else name, *knobs])
 
 
 def random_edit_ops(session, n: int, seed: int = 0, specs=None) -> list[dict]:
@@ -426,15 +476,49 @@ def _new_record(session, arm: str, driver: str, budget: Budget) -> dict:
             "usage": {}, "fallbacks": [], "notes": [], "edits": [], "rounds": []}
 
 
-def _finish(wb: Workbench, rec: dict, t0: float) -> dict:
+def spent(rec: dict, t0: float | None = None, wb: Workbench | None = None) -> dict:
+    """What a run has spent so far: model calls (cache replays included, counted in 'cached'), their tokens, latency
+    and notional cost, and (when given) the wall time since t0 and the workbench's drawing actions / tool calls."""
+    out = {"calls": 0, "cached": 0, **{k: 0 for k in USAGE_KEYS}, "latency_s": 0.0, "cost_usd": 0.0}
+    for c in rec.get("model_calls") or []:
+        out["calls"] += 1
+        out["cached"] += 1 if c.get("cached") else 0
+        u = c.get("usage") or {}
+        for k in USAGE_KEYS:
+            out[k] += int(u.get(k) or 0)
+        out["latency_s"] += float(c.get("latency_s") or 0.0)
+        out["cost_usd"] += float(c.get("cost_usd") or 0.0)
+    out["latency_s"] = round(out["latency_s"], 3)
+    out["cost_usd"] = round(out["cost_usd"], 6)
+    if t0 is not None:
+        out["wall_s"] = round(time.time() - t0, 2)
+    if wb is not None:
+        out["actions"], out["tool_calls"] = wb.actions, wb.calls
+    return out
+
+
+def step_costs(rec: dict) -> dict:
+    """Model cost per step (the call tag before ':' - draft, repair1, plan_edits, look1, ...), in call order."""
+    steps: dict = {}
+    for c in rec.get("model_calls") or []:
+        st = str(c.get("tag") or "call").split(":")[0] or "call"
+        steps.setdefault(st, []).append(c)
+    return {st: spent({"model_calls": cs}) for st, cs in steps.items()}
+
+
+def _finish(wb: Workbench, rec: dict, t0: float, select: bool = True) -> dict:
+    """Deliver and record. select=True: a session nobody finalized is finalized by the selection score; False: the
+    arm has made its own choice (delivered or nothing deliverable for it), and nothing else is delivered."""
     s = wb.s
-    if wb.finalized is None:
+    if wb.finalized is None and select:
         actor = wb.actor
         wb.actor = "selection"
         o = wb.call("finalize", {})
         wb.actor = actor
         if o.is_error:
             rec["error"] = o.text
+    elif wb.finalized is None:
+        rec["notes"].append("nothing deliverable for this arm: no version delivered")
     fv = wb.finalized
     rec["selected"] = fv.idx if fv is not None else None
     rec["sha"] = fv.sha if fv is not None else None
@@ -447,18 +531,21 @@ def _finish(wb: Workbench, rec: dict, t0: float) -> dict:
     rec["n_distinct"] = len({v.sha for v in s.versions if v.sha})          # distinct drawings (by sha)
     rec["n_distinct_deliverable"] = len({v.sha for v in s.versions if v.sha and v.deliverable})
     rec["n_model_calls"] = len(rec["model_calls"])
+    rec["steps"] = step_costs(rec)
+    rec["spent"] = spent(rec, t0, wb)
     rec["wall_s"] = round(time.time() - t0, 2)
     (Path(s.out) / "run.json").write_text(json.dumps(rec, indent=1, default=str), encoding="utf-8")
     return rec
 
 
 def run_fixed(session, client, arm: str, budget: Budget | None = None, *, prior=None, seed: int = 0,
-              k: int | None = None, n_edits: int | None = None, rounds: int = LOOK_ROUNDS, exemplars: int = 0,
-              log=None) -> dict:
+              k: int | None = None, n_edits: int | None = None, rounds: int = LOOK_ROUNDS,
+              exemplars: int | None = None, repair: int | None = None, log=None) -> dict:
     """The framework drives the tools at fixed steps (see the module docstring). Returns the run record (also
-    written to <out>/run.json)."""
+    written to <out>/run.json). `exemplars`: k exemplars in the request (default 0 for llm_plan / llm_loop, 3 for the
+    draft arms); `repair`: repair rounds of the draft (default 2); `rounds`: look -> fix rounds of the loop arms."""
     t0 = time.time()
-    name, k = _parse_arm(arm, k)
+    name, k, knobs = _parse_arm(arm, k)
     if name == "oracle":
         raise ValueError("the oracle arm is evaluation-only: the harness realises the reference's plan")
     if name not in ARMS:
@@ -468,8 +555,12 @@ def run_fixed(session, client, arm: str, budget: Budget | None = None, *, prior=
     budget = budget or Budget()
     wb = Workbench(session, budget, prior=prior, actor="rules" if name == "rules" else "prior")
     rec = _new_record(session, arm, "fixed", budget)
+    rec["config"] = {"arm": name, "knobs": list(knobs)}
     say = log or (lambda *_: None)
 
+    if name in DRAFT_ARMS:
+        return run_draft(wb, client, rec, name, knobs, t0, rounds=rounds, exemplars=exemplars, repair=repair,
+                         say=say)
     if name == "rules":
         wb.call("draw_plan", {"plan": {}, "tag": "rules", "seed": seed})
         return _finish(wb, rec, t0)
@@ -536,6 +627,7 @@ def run_fixed(session, client, arm: str, budget: Budget | None = None, *, prior=
     brief_text = b.text if not b.is_error else f"(brief not available: {b.text[:200]})"
     rationale = proposal_rationale(wb.proposal)
     ex_text = ""
+    rec["config"].update({"exemplars_k": int(exemplars or 0), "look_rounds": rounds if name == "llm_loop" else 0})
     if exemplars:
         e = wb.call("exemplars", {"k": int(exemplars)})
         ex_text = "" if e.is_error else "\n# Exemplars\n" + e.text + "\n"
@@ -564,35 +656,287 @@ def run_fixed(session, client, arm: str, budget: Budget | None = None, *, prior=
             else:
                 rec["notes"].append(f"plan edits not applied: {o.text[:300]}")
     if name == "llm_loop":
-        for r in range(1, rounds + 1):
-            if wb.actions >= budget.max_actions:
-                rec["notes"].append(f"look-fix round {r} skipped: drawing budget spent")
-                break
-            sh = wb.call("show", {"version": cur})
-            parts = [("text", LOOK_REQUEST.format(round=r, rounds=rounds, version=cur, shown=sh.text[:TEXT_CAP],
-                                                  ops=_ops_help(("plan", "edit"))))]
-            parts += [("image", p) for p in sh.images]
-            fix = ask_json(client, system, [Message("user", parts=parts)],
-                           lambda d: _reply_problems(wb, d, "ops", ("plan", "edit"), extra=("done", "notes")),
-                           f"look{r}:{session.name}", rec)
-            if fix is None:
-                rec["fallbacks"].append({"step": f"look{r}", "error": "no usable reply after one retry",
-                                         "used": f"v{cur}"})
-                break
-            rnd = {"round": r, "base": cur, "ops": fix.get("ops"), "done": fix.get("done", False),
-                   "notes": fix.get("notes", ""), "version": None}
-            rec["rounds"].append(rnd)
-            if fix.get("ops"):                     # the last fix comes with done = true: apply it, then stop
-                wb.actor = "llm"
-                o = wb.call("apply_ops", {"base": cur, "ops": fix["ops"]})
-                if o.version is not None and not o.is_error:
-                    cur = rnd["version"] = o.version
-                else:
-                    rnd["error"] = o.text[:300]
-                    rec["notes"].append(f"look-fix round {r}: no new version: {o.text[:300]}")
-            if fix.get("done") or not fix.get("ops"):
-                break
+        _look_fix(wb, client, system, rec, cur, rounds, budget)
     return _finish(wb, rec, t0)
+
+
+def _look_fix(wb: Workbench, client, system: str, rec: dict, cur: int, rounds: int, budget: Budget) -> int:
+    """Up to `rounds` look -> fix rounds from version `cur` (llm_loop and llm_draft_loop): show the version (picture
+    and findings), ask for operations of kinds plan + edit (ask_json: strict, one retry, else stop with a fallback
+    recorded), apply them as one new version, continue from it; "done" or an empty list ends the review after the
+    ops. Returns the last version made (or `cur`)."""
+    s = wb.s
+    for r in range(1, rounds + 1):
+        if wb.actions >= budget.max_actions:
+            rec["notes"].append(f"look-fix round {r} skipped: drawing budget spent")
+            break
+        sh = wb.call("show", {"version": cur})
+        parts = [("text", LOOK_REQUEST.format(round=r, rounds=rounds, version=cur, shown=sh.text[:TEXT_CAP],
+                                              ops=_ops_help(("plan", "edit"))))]
+        parts += [("image", p) for p in sh.images]
+        fix = ask_json(client, system, [Message("user", parts=parts)],
+                       lambda d: _reply_problems(wb, d, "ops", ("plan", "edit"), extra=("done", "notes")),
+                       f"look{r}:{s.name}", rec)
+        if fix is None:
+            rec["fallbacks"].append({"step": f"look{r}", "error": "no usable reply after one retry",
+                                     "used": f"v{cur}"})
+            break
+        rnd = {"round": r, "base": cur, "ops": fix.get("ops"), "done": fix.get("done", False),
+               "notes": fix.get("notes", ""), "version": None}
+        rec["rounds"].append(rnd)
+        if fix.get("ops"):                     # the last fix comes with done = true: apply it, then stop
+            wb.actor = "llm"
+            o = wb.call("apply_ops", {"base": cur, "ops": fix["ops"]})
+            if o.version is not None and not o.is_error:
+                cur = rnd["version"] = o.version
+            else:
+                rnd["error"] = o.text[:300]
+                rec["notes"].append(f"look-fix round {r}: no new version: {o.text[:300]}")
+        if fix.get("done") or not fix.get("ops"):
+            break
+    return cur
+
+
+# ===================================================================================================== draft arms
+def draft_hints(proposal, max_lines: int = 90) -> str:
+    """The learned prior's decisions as hints for the draft, one line each with its confidence and evidence (most
+    confident first within each kind: relations, orientation, labels, port sides); the proposal's own listing when it
+    has no decision list. Text only: the draft never sees a picture of the proposal."""
+    if not isinstance(proposal, dict):
+        return ""
+    D = [d for d in proposal.get("decisions") or [] if isinstance(d, dict)]
+    if not D:
+        return proposal_rationale(proposal)
+    order = {"relation": 0, "orient": 1, "label": 2, "port_side": 3}
+    L = []
+    for d in sorted(D, key=lambda d: (order.get(d.get("kind"), 9), -float(d.get("confidence") or 0.0)))[:max_lines]:
+        a = [str(x) for x in d.get("args") or []]
+        kind = d.get("kind")
+        if kind == "relation" and len(a) == 3:
+            what = f"{a[0]} {a[1]} {a[2]}"
+        elif kind == "orient" and len(a) >= 2:
+            what = f"{a[0]} gate on the {a[1]} side" + (", drawn upside down" if a[2:] == ["True"] else "")
+        elif kind == "label" and a:
+            what = f"net {a[0]} drawn by name labels (not one wire tree)"
+        elif kind == "port_side" and len(a) == 2:
+            what = f"port {a[0]} on side {a[1]}"
+        else:
+            what = f"{kind} {' '.join(a)}"
+        why = str(d.get("rationale") or "").strip()
+        L.append(f"- {what} (confidence {float(d.get('confidence') or 0.0):.2f})" + (f": {why}" if why else ""))
+    if len(D) > max_lines:
+        L.append(f"- ... {len(D) - max_lines} lower-confidence decisions not listed")
+    return "\n".join(L)
+
+
+def _exemplar_info(session, data) -> list:
+    """id, similarity and family of each exemplar shown, and whether it shares the query's family (never, by
+    n2s.topo_sim.exemplars' exclusion; recorded so every run can be audited)."""
+    try:
+        from ..topo_sim import _family_of
+    except Exception:  # noqa: BLE001 - the audit field is optional
+        _family_of = lambda _pid: None
+    fam = _family_of(getattr(session, "name", None))
+    out = []
+    for e in (data or {}).get("exemplars") or []:
+        if isinstance(e, dict) and e.get("id"):
+            ef = _family_of(e["id"])
+            out.append({"id": e["id"], "sim": e.get("sim"), "split": e.get("split"), "family": ef,
+                        "same_family": bool(fam and ef and fam == ef)})
+    return out
+
+
+def _draft_feedback(v) -> dict:
+    """The gate's feedback on a draft version, as the direct baseline gives it (n2s.baselines.llm_direct7.run)."""
+    c = v.checks or {}
+    return {"named_ok": c.get("named_ok"), "isomorphic": c.get("iso"),
+            "differences": c.get("diffs") or c.get("error"), "findings": c.get("findings")}
+
+
+def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float | None = None, *,
+              rounds: int = LOOK_ROUNDS, exemplars: int | None = None, repair: int | None = None, say=None) -> dict:
+    """The draft arms (module docstring; LLM_DESIGN.md section 6) on a fresh Workbench. Use run_fixed."""
+    from ..baselines.llm_direct7 import XSCHEM_FORMAT, _extract_sch, instance_attributes, symbol_table
+    from .draft import plan_from_drawing, sanitize_plan
+
+    t0 = time.time() if t0 is None else t0
+    s, budget = wb.s, wb.budget
+    say = say or (lambda *_: None)
+    k_ex = 0 if "noex" in knobs else int(DRAFT_EXEMPLARS if exemplars is None else exemplars)
+    n_rep = 0 if "norepair" in knobs else int(REPAIR_ROUNDS if repair is None else repair)
+    realise = name != "draft_only" and "norealise" not in knobs
+    learned = "nosel" not in knobs
+    cfg = rec.setdefault("config", {"arm": name, "knobs": list(knobs)})
+    cfg.update({"prior_hints": "noprior" not in knobs, "house_rules": "norules" not in knobs,
+                "brief": "nobrief" not in knobs, "exemplars_k": k_ex, "repair_rounds": n_rep, "realise": realise,
+                "selection": "learned" if learned else "fixed: B if deliverable else A; the loop delivers its last "
+                                                      "deliverable version",
+                "look_rounds": rounds if name == "llm_draft_loop" else 0,
+                "prior_in_selection": wb.loaded_prior() is not None and learned})
+
+    # ---------------------------------------------------------------- the engineer's context
+    wb.actor = "framework"
+    rules = "" if "norules" in knobs else _house_rules(wb, rec)
+    brief_text = hints = ex_text = ""
+    ex_info: list = []
+    if cfg["brief"]:
+        b = wb.call("brief")
+        if b.is_error:
+            rec["notes"].append(f"brief not available: {b.text[:200]}")
+        else:
+            brief_text = b.text
+    if cfg["prior_hints"]:
+        o = wb.call("propose")
+        if o.is_error:
+            rec["fallbacks"].append({"step": "propose", "error": o.text[:400], "used": "no prior hints"})
+        else:
+            hints = draft_hints(wb.proposal)
+    if k_ex:
+        e = wb.call("exemplars", {"k": k_ex})
+        if e.is_error:
+            rec["notes"].append(f"exemplars not available: {e.text[:200]}")
+        else:
+            ex_text = e.text
+            ex_info = _exemplar_info(s, e.data)
+            if any(x["same_family"] for x in ex_info):
+                rec["notes"].append("EXEMPLAR FAMILY EXCLUSION VIOLATED: an exemplar shares the query's family")
+    user, sections = draft_request(s.deck_text, symbol_table(), instance_attributes(s.circuit), XSCHEM_FORMAT,
+                                   rules=rules, brief=brief_text, hints=hints, exemplars=ex_text)
+    cfg.update({"prompt_sections": sections, "prompt_chars": len(user), "system_chars": len(DRAFT_SYSTEM)})
+    (Path(s.out) / "draft_request.txt").write_text(f"{DRAFT_SYSTEM}\n\n===== user =====\n\n{user}", encoding="utf-8")
+    d = rec["draft"] = {"rounds": [], "versions": [], "exemplars": ex_info}
+
+    # ---------------------------------------------------------------- draft + repair (as llm_direct7.run)
+    wb.actor = "llm"
+    ddir = Path(s.out) / "drafts"
+    ddir.mkdir(parents=True, exist_ok=True)
+    msgs = [Message("user", user)]
+    prev = None
+    for k in range(n_rep + 1):
+        step = "draft" if k == 0 else f"repair{k}"
+        tag = f"{step}:{s.name}"
+        r = client.complete(ModelRequest(system=DRAFT_SYSTEM, messages=msgs, json_output=True, tag=tag,
+                                         max_tokens=DRAFT_MAX_TOKENS, meta={"step": step, "arm": rec["arm"]}))
+        rec["model_calls"].append(_call_record(r, tag, 0))
+        _usage_add(rec["usage"], r)
+        sch = _extract_sch(r)
+        notes = r.data.get("notes") if isinstance(r.data, dict) and isinstance(r.data.get("notes"), str) else None
+        ent = {"round": k, "step": step, "ok": r.ok, "error": r.error, "sch_chars": len(sch or ""),
+               "notes": notes, "version": None}
+        d["rounds"].append(ent)
+        if not sch:
+            msgs += [Message("assistant", r.text or ""), Message("user", DRAFT_NO_SCH)]
+            continue
+        path = ddir / f"draft{k}.sch"
+        path.write_text(sch, encoding="utf-8")
+        try:
+            v = wb.import_sch(path, tag=f"draft{k}", parent=prev, source="llm")
+        except Exception as e:  # noqa: BLE001 - an unreadable file is the model's to fix
+            err = f"{type(e).__name__}: {str(e)[:300]}"
+            ent["unreadable"] = err
+            msgs += [Message("assistant", r.text or ""), Message("user", DRAFT_UNREADABLE.format(error=err))]
+            continue
+        prev = ent["version"] = v.idx
+        ent.update({"deliverable": v.deliverable, "named_ok": (v.checks or {}).get("named_ok"),
+                    "iso": (v.checks or {}).get("iso"), "n_diffs": len((v.checks or {}).get("diffs") or [])})
+        d["versions"].append(v.idx)
+        if v.deliverable or k == n_rep:
+            break
+        imgs = [Path(v.png).read_bytes()] if v.png and Path(v.png).exists() else []
+        msgs += [Message("assistant", r.text or ""),
+                 Message("user", DRAFT_REPAIR.format(feedback=json.dumps(_draft_feedback(v), default=str)[:4000]),
+                         images=imgs)]
+    drafts = d["versions"]
+    A = next((i for i in reversed(drafts) if s.versions[i].deliverable), None)
+    src = A if A is not None else next((i for i in reversed(drafts)
+                                        if (Path(s.versions[i].dir) / "drawing.json").exists()), None)
+    d.update({"A": A, "plan_source": src})
+
+    def checkpoint(idx):
+        v = s.versions[idx] if idx is not None else None
+        return {"version": idx, "sha": v.sha if v is not None else None,
+                "deliverable": bool(v is not None and v.deliverable),
+                "last": len(s.versions) - 1 if s.versions else None, "spent": spent(rec, t0, wb)}
+
+    cps = {"draft_only": checkpoint(A)}
+
+    # ---------------------------------------------------------------- the draft's layout intent -> candidate B
+    plan = None
+    if src is not None:
+        try:
+            raw = plan_from_drawing(s.drawing(src), s.circuit)
+            plan, d["plan_dropped"] = sanitize_plan(s, raw)
+        except Exception as e:  # noqa: BLE001 - no intent: no candidate B, recorded
+            rec["notes"].append(f"draft plan not extracted from v{src}: {type(e).__name__}: {str(e)[:200]}")
+            plan = None
+        if plan is not None and not (plan.get("rows") or plan.get("cols")):
+            rec["notes"].append(f"draft plan of v{src} places no device of the circuit: no layout intent")
+            plan = None
+    if plan is not None:
+        d["plan"] = plan
+        v = s.versions[src]               # plan ops on the draft re-realise its intent, not an empty plan
+        v.plan = copy.deepcopy(plan)
+        wb._record(v, "import_sch", base=v.parent, plan_attached="the draft's layout intent "
+                                                                  "(draft.plan_from_drawing, sanitised)")
+        d["plan_attached_to"] = [src]
+    B = None
+    if realise and plan is not None:
+        o = wb.call("draw_plan", {"plan": plan, "tag": "draftB", "parent": src})
+        if o.is_error or o.version is None:
+            rec["notes"].append(f"candidate B not drawn: {o.text[:300]}")
+        else:
+            B = o.version
+    elif realise:
+        rec["notes"].append("candidate B not drawn: the draft gave no readable drawing with a layout intent")
+    d["B"] = B
+
+    # ---------------------------------------------------------------- A or B
+    prior = wb.loaded_prior()
+    scores = {key: score_version(s, s.versions[i], prior=prior) for key, i in (("A", A), ("B", B)) if i is not None}
+    ok = {key: x for key, x in scores.items() if x["deliverable"] and x["score"] is not None}
+    if learned:
+        win = max(ok, key=lambda key: (ok[key]["score"], -ok[key]["version"])) if ok else None
+    else:
+        win = "B" if "B" in ok else ("A" if "A" in ok else None)
+    chosen = ok[win]["version"] if win else None
+    rec["selection"] = {"how": "learned" if learned else "fixed", "candidates": scores, "winner": win,
+                        "version": chosen}
+    if scores:
+        record_selection(s, list(scores.values()), chosen, how="draft_AB" + ("" if learned else "_fixed"))
+    b_ok = B is not None and s.versions[B].deliverable
+    if realise:
+        cps["draft_plan_only"] = checkpoint(B if b_ok else None)
+    cps["llm_draft"] = checkpoint(chosen)
+
+    # ---------------------------------------------------------------- deliver (+ look -> fix)
+    if name == "llm_draft_loop":
+        base = chosen if chosen is not None else (B if B is not None else (drafts[-1] if drafts else None))
+        rec["loop_base"] = base
+        if base is None:
+            rec["notes"].append("no look-fix: the draft gave no readable drawing")
+        else:
+            wb.actor = "llm"
+            _look_fix(wb, client, engineer_system(budget, rules=rules or None), rec, base, rounds, budget)
+        if learned:
+            fv = select_version(s, prior=prior, record=True)
+            final = fv.idx if fv is not None else None
+        else:
+            deliv = [v.idx for v in s.versions if v.deliverable]
+            final = deliv[-1] if deliv else None
+        rec["final_selection"] = {"how": "learned" if learned else "fixed (last deliverable)", "version": final}
+    else:
+        final = {"draft_only": A, "draft_plan_only": B if b_ok else None, "llm_draft": chosen}[name]
+    if final is not None:
+        wb.actor = "selection"
+        o = wb.call("finalize", {"version": final})
+        if o.is_error:
+            rec["error"] = o.text
+    if name == "llm_draft_loop":
+        cps["llm_draft_loop"] = checkpoint(final)
+        suffix = "".join("-" + x for x in knobs)
+        rec["derived"] = {a: {"arm": a + suffix, **cp} for a, cp in cps.items()}
+    say(f"[{s.name}] {rec['arm']}: A={A} B={B} chosen={chosen} final={final}")
+    return _finish(wb, rec, t0, select=False)
 
 
 # ===================================================================================================== API agent
@@ -744,20 +1088,28 @@ def run_agent_claude_code(deck, out, budget: Budget | None = None, profile: str 
 
 __all__ = [
     "ARMS",
+    "DRAFT_ARMS",
+    "KNOBS",
+    "MODEL_ARMS",
     "ask_json",
+    "canonical_arm",
     "claude_code_command",
     "compactness_term",
+    "draft_hints",
     "jitter_plan",
     "load_conventions",
-    "normalised_compactness",
     "mcp_config",
+    "normalised_compactness",
     "prior_ll",
     "random_edit_ops",
     "record_selection",
     "run_agent_api",
     "run_agent_claude_code",
+    "run_draft",
     "run_fixed",
     "score_version",
     "score_versions",
     "select_version",
+    "spent",
+    "step_costs",
 ]

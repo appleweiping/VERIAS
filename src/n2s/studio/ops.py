@@ -6,14 +6,32 @@
                the helper procs in `tcl_lib`, run headless by xschem on a copy of the saved .sch, saved, and the result
                staged with `Session.from_sch` (save -> reopen -> re-netlist -> verify, twice)
 
+Device-moving edit ops (move, flip, swap, align) have two compiled modes, tried in order until one is clean (no new
+connectivity / gate / wire-end problem, no new drawing observation, no worse routes: no new crossing, no new wire
+through a device's text, no detour), else the best is kept and what got worse is said in its reason: `stretch` (the
+Tcl procs move the part and stretch its wires in place) and `reroute` (`plan_reroute`, planned in Python on the saved
+file and emitted as `n2s_place` + `n2s_replace_wires`: pins the change leaves in place keep their wires; labels and
+markers that hang only on the part move with it, its other wire chains - and any other net's wire it would land on or
+newly cover - are ripped up, stubs left dangling are pruned, and every wire piece the change split is joined again by
+a lattice A* that never enters a part or a label, never runs along, ends on or bends on another net's wire and
+crosses it only straight across). move / align try stretch first (it keeps the drawn routes), flip / swap re-route
+first. An edit that changes nothing is refused.
+
 `apply_ops(session, base, ops) -> (Version, [OpResult])`, OpResult = {op, status: applied|refused|failed, reason,
 blame}. Every op is validated against the circuit first (unknown device / net, wrong kind, bad value -> refused with
 the reason). Plan ops that the engine does not honour stay applied in the plan but are reported (`honoured: False`,
-`v.metrics['plan_unhonoured']`), never silently dropped. Edit ops run one at a time; after each, the edited file is
-re-read and compared name-bound with the circuit and checked for new gate-eligible drawing errors: an edit that
-breaks connectivity (or creates a structural error) is `failed` with the blame (split / merged nets with their
-terminals, or the finding's objects and box) and is undone before the next op; the surviving edits are staged once,
-through the full session gate. Nothing that fails a check is ever delivered (only deliverable versions finalize).
+`v.metrics['plan_unhonoured']`), never silently dropped; a decision that a later op of the same call replaced is
+reported as superseded by that op (`superseded_by`), not as the engine's failure. Plan ops redraw an engine plan
+(`plan_base`): on an editor version they start from the plan its edits came from, the edits that cannot carry over
+are named in every plan op's reason (orientation changes carry over as orient decisions); on a drawing the engine
+did not make (an import, a draft) they are refused. Edit ops run one at a time; after each, the edited file is
+re-read and compared name-bound with the circuit and checked for new gate-eligible drawing errors and new wire ends
+that touch nothing / wires that reach no part: an edit that breaks connectivity (or creates a structural error) is
+`failed` with the blame (split / merged nets with their terminals, or the finding's objects and box, or the
+dangling points) and is undone before the next op; the surviving edits are staged once, through the full session
+gate. When the base's own saved drawing cannot be staged again (`restage_error`, checked on the unedited copy first)
+the edits are `failed` as an infrastructure failure (blame kind restage_error, edit_blamed False) without running
+them or making a version. Nothing that fails a check is ever delivered (only deliverable versions finalize).
 
 `adherence(plan, drawing)` is the plan-adherence readback (the idea of virtuoso-bridge's `verify_readback`, applied to
 our drawing IR): one entry per plan decision, {decision, id, honoured, detail}. Relations by device centres with a
@@ -336,6 +354,30 @@ def plan_decisions(plan: dict) -> list[dict]:
     return out
 
 
+def decision_value_key(dec: dict) -> tuple:
+    """The identity of a decision WITH its value (decision_id names the slot only: orient:M1:gate holds L or R): two
+    decisions with the same key state the same thing (a relation's weight and a pair's order do not matter)."""
+    t = dec.get("type")
+    if t == "relation":
+        return (t, dec.get("a"), dec.get("op"), dec.get("b"))
+    if t == "block":
+        return (t, dec.get("name"), tuple(sorted(map(str, dec.get("devices") or []))))
+    if t == "pair":
+        return (t, tuple(sorted(map(str, (dec.get("a"), dec.get("b"))))))
+    if t == "orient":
+        k = "gate" if "gate" in dec else "flip_v"
+        return (t, dec.get("dev"), k, dec.get(k))
+    if t in ("row", "col"):
+        return (t, dec.get("dev"), dec.get("target"))
+    if t == "port_side":
+        return (t, dec.get("net"), dec.get("side"))
+    if t == "block_order":
+        return (t, dec.get("a"), dec.get("b"))
+    if t in ("label", "wire"):
+        return (t, dec.get("net"))
+    return (t, json.dumps({k: v for k, v in dec.items() if k != "id"}, sort_keys=True, default=str))
+
+
 # ============================================================================================ adherence readback
 def _device_extent(dr: Drawing):
     xs, ys = [], []
@@ -466,11 +508,14 @@ def adherence(plan: dict, drawing: Drawing) -> list[dict]:
             desc = orientation_descriptor(dev)
             if "gate" in dec:
                 g = desc.get("gate")
-                add(dec, g is not None and g == str(dec["gate"]).upper()[:1], f"drawn gate side {g}")
+                want = str(dec["gate"]).upper()[:1]
+                add(dec, g is not None and g == want, f"drawn gate side {g} (wanted {want})")
             else:
                 f = _flipped(dev)
+                want = "upside down" if bool(dec["flip_v"]) else "upright"
                 add(dec, f is not None and f == bool(dec["flip_v"]),
-                    f"drawn {'upside down' if f else 'upright' if f is not None else 'orientation unknown'} ({desc})")
+                    f"drawn {'upside down' if f else 'upright' if f is not None else 'orientation unknown'} "
+                    f"(wanted {want}; {desc})")
         elif t == "pair":
             a, b = dec["a"], dec["b"]
             m = missing(a, b)
@@ -491,7 +536,8 @@ def adherence(plan: dict, drawing: Drawing) -> list[dict]:
                 continue
             sides = [port_side_of(dr, lab.x, lab.y) for lab in labs]
             want = str(dec["side"]).upper()[:1]
-            add(dec, sides[0] == want, f"port drawn on side {sides[0]}" + (f" (all: {sides})" if len(sides) > 1 else ""))
+            add(dec, sides[0] == want, f"port drawn on side {sides[0]} (wanted {want})" +
+                (f" (all: {sides})" if len(sides) > 1 else ""))
         else:
             add(dec, False, f"unknown decision type {t!r}")
     return out
@@ -543,11 +589,19 @@ def _add_relation(plan, a, op, b, w=None):
 
 def apply_plan_ops(plan: dict, ops: list, circuit) -> tuple:
     """Apply plan ops to a copy of `plan`. Returns (new plan, [OpResult]); every applied result lists the ids of
-    the decisions it made (`decisions`). Invalid ops are refused with the reason, never guessed."""
+    the decisions it made (`decisions`). Invalid ops are refused with the reason, never guessed.
+
+    A decision that a later op of the same list replaces or removes (orient gate L, then gate R; a mirror_pair that
+    drops an earlier gate side; place twice) is not in the returned plan: its result lists it under `superseded`
+    as {"id", "by": index of the op (in `ops`) after which it was gone}, so the readback never credits or blames the
+    engine for it."""
     p = copy.deepcopy(plan or {})
     nm = Names(circuit)
     results = []
-    for op in ops:
+    made: list = []                      # (result index, decision dict, value key)
+    gone: dict = {}                      # made index -> op index after which the decision was (last) gone
+    for oi, op in enumerate(ops):
+        _track_superseded(p, made, gone, oi - 1)
         try:
             name, a = normalize(op)
             if OPS[name].kind != "plan":
@@ -693,10 +747,28 @@ def apply_plan_ops(plan: dict, ops: list, circuit) -> tuple:
                     note = f"{n} is a label net: the engine draws its port as a name pin (use wire_net first)"
             for d in decs:
                 d["id"] = decision_id(d)
+                made.append((len(results), d, decision_value_key(d)))
             results.append(result(op, "applied", note, decisions=[d["id"] for d in decs]))
         except (KeyError, TypeError, ValueError) as e:
             results.append(result(op, "refused", str(e) or type(e).__name__))
+    _track_superseded(p, made, gone, len(ops) - 1)
+    final = {decision_value_key(d) for d in plan_decisions(p)}
+    for mi, (ri, d, key) in enumerate(made):
+        if key not in final:
+            results[ri].setdefault("superseded", []).append({"id": d["id"], "by": gone.get(mi, ri)})
     return p, results
+
+
+def _track_superseded(p: dict, made: list, gone: dict, oi: int):
+    """After op `oi`: every decision made so far that is no longer in the plan is (last) gone after op oi."""
+    if not made or oi < 0:
+        return
+    keys = {decision_value_key(d) for d in plan_decisions(p)}
+    for mi, (_ri, _d, key) in enumerate(made):
+        if key not in keys and mi not in gone:
+            gone[mi] = oi
+        elif key in keys:
+            gone.pop(mi, None)
 
 
 # ============================================================================================ edit ops
@@ -722,6 +794,696 @@ def _seg_dist(p, a, b) -> float:
     L2 = dx * dx + dy * dy
     t = 0.0 if L2 <= 0 else max(0.0, min(1.0, ((x - x0) * dx + (y - y0) * dy) / L2))
     return ((x - (x0 + t * dx)) ** 2 + (y - (y0 + t * dy)) ** 2) ** 0.5
+
+
+# ============================================================================================ edit planner (re-route)
+class PlanError(ValueError):
+    """The re-route planner cannot express an edit (off-grid geometry, a collision, no free route)."""
+
+
+BEND_COST = 4              # lattice router: a bend costs as much as 4 grid steps
+CROSS_COST = 2             # crossing another net's wire
+HUG_COST = 2               # running along a device box edge
+TEXT_COST = 3              # running through a device's text (name, value)
+BOX_INSET = 1.5            # device box inset (drawcheck wire_through_device: 0.15 grid)
+CHAR_W, TEXT_H = 7.0, 13.0  # estimated glyph width / line height of xschem text at size 0.25 (schematic units)
+ROUTE_MARGIN = 8           # lattice steps around the drawing the router may use
+MAX_EXPAND = 300000
+
+
+def _snap(v: float) -> int:
+    return int(round(v / GRID)) * GRID
+
+
+def _anchor(pins: list) -> tuple:
+    """Anchor of an instance from its pin points (as the Tcl n2s_anchor): x = the x shared by most pins (a
+    transistor's channel axis; >= 2 pins and a unique maximum), else the middle of the pins; y = middle of the pins."""
+    xs = [p[0] for p in pins]
+    ys = [p[1] for p in pins]
+    cnt = Counter(round(x, 3) for x in xs)
+    top = cnt.most_common()
+    if len(top) and top[0][1] >= 2 and (len(top) == 1 or top[1][1] < top[0][1]):
+        ax = top[0][0]
+    else:
+        ax = (min(xs) + max(xs)) / 2.0
+    return (ax, (min(ys) + max(ys)) / 2.0)
+
+
+@dataclass(frozen=True)
+class Xform:
+    """A rigid change of one instance: translation by (dx, dy), or (mirror=True) a left/right mirror about x = ax."""
+    dx: float = 0.0
+    dy: float = 0.0
+    mirror: bool = False
+    ax: float = 0.0
+
+    def pt(self, p):
+        return (2 * self.ax - p[0], p[1]) if self.mirror else (p[0] + self.dx, p[1] + self.dy)
+
+    def inst(self, x, y, rot, flip) -> tuple:
+        if self.mirror:
+            return (2 * self.ax - x, y, (4 - rot) % 4, 1 - flip)
+        return (x + self.dx, y + self.dy, rot, flip)
+
+    def null(self) -> bool:
+        return not self.mirror and abs(self.dx) < 1e-9 and abs(self.dy) < 1e-9
+
+
+def inst_text_boxes(inst) -> list:
+    """Estimated boxes of an xschem instance's visible texts (@attributes substituted), as placed."""
+    out = []
+    for txt, tx, ty, _trot, tflip, size, tp in (inst.sd.texts if inst.sd is not None else []):
+        t = re.sub(r"@(\w+)", lambda m: str(inst.attr(m.group(1), "") or ""), str(txt)).strip()
+        if not t:
+            continue
+        k = (size or 0.25) / 0.25
+        rows = t.split("\n")
+        w, h = max(len(r) for r in rows) * CHAR_W * k, len(rows) * TEXT_H * k
+        if str(tp.get("hcenter", "")).lower() == "true":
+            x0, x1 = tx - w / 2, tx + w / 2
+        elif tflip:
+            x0, x1 = tx - w, tx
+        else:
+            x0, x1 = tx, tx + w
+        y0, y1 = (ty - h / 2, ty + h / 2) if str(tp.get("vcenter", "")).lower() == "true" else (ty, ty + h)
+        pts = [inst.t((x, y)) for x in (x0, x1) for y in (y0, y1)]
+        out.append((min(q[0] for q in pts), min(q[1] for q in pts), max(q[0] for q in pts),
+                    max(q[1] for q in pts)))
+    return out
+
+
+def _on_grid(v) -> bool:
+    return abs(v / GRID - round(v / GRID)) < 1e-6
+
+
+def _L(p) -> tuple:
+    return (int(round(p[0] / GRID)), int(round(p[1] / GRID)))
+
+
+def _same(p, q) -> bool:
+    return abs(p[0] - q[0]) < 1e-6 and abs(p[1] - q[1]) < 1e-6
+
+
+def _interior(p, a, b) -> bool:
+    if _same(p, a) or _same(p, b):
+        return False
+    if abs(a[0] - b[0]) < 1e-6:
+        return abs(p[0] - a[0]) < 1e-6 and min(a[1], b[1]) < p[1] < max(a[1], b[1])
+    if abs(a[1] - b[1]) < 1e-6:
+        return abs(p[1] - a[1]) < 1e-6 and min(a[0], b[0]) < p[0] < max(a[0], b[0])
+    return False
+
+
+class EditGeometry:
+    """The saved drawing as the edit planner sees it: device and label instances (xschem placement), their pins and
+    label points with nets, wires with nets, in the file's order (`read_sch` + `read_xschem` of the same file)."""
+
+    def __init__(self, sch_path):
+        from ..io import xschem as XS
+
+        self.path = Path(sch_path)
+        self.doc = XS.read_sch(self.path)
+        self.dr = XS.read_xschem(self.path)
+        self.inst: dict = {}            # instance name -> SInst (devices and labels)
+        self.devices: list = []         # device instance names
+        self.pins: dict = {}            # ("p", dev, pin) -> (x, y)
+        self.labels: dict = {}          # ("l", name) -> (x, y)
+        self.net: dict = {}             # element key -> net
+        self.wires: dict = {}           # ("w", i) -> ((x1, y1), (x2, y2))
+        labs = iter(self.dr.labels)
+        for inst in self.doc.insts:
+            sd = inst.sd
+            if sd is None:
+                continue
+            name = str(inst.props.get("name", "") or "")
+            if sd.type in XS.LABEL_TYPES:
+                if not sd.pins:
+                    continue
+                lab = next(labs, None)
+                if not name or name in self.inst:
+                    raise PlanError(f"a label instance without a unique name ({name!r})")
+                self.inst[name] = inst
+                key = ("l", name)
+                self.labels[key] = inst.t(next(iter(sd.pins.values())))
+                self.net[key] = lab.net if lab is not None else str(inst.attr("lab", "") or "")
+            elif name in self.dr.devices and sd.pins:
+                if name in self.inst:
+                    raise PlanError(f"two instances named {name}")
+                self.inst[name] = inst
+                self.devices.append(name)
+                dd = self.dr.devices[name]
+                for pn, xy in inst.pins().items():
+                    key = ("p", name, pn)
+                    self.pins[key] = xy
+                    self.net[key] = next((p.net for p in dd.pins.values() if _same((p.x, p.y), xy)), "")
+        for i, (w, dw) in enumerate(zip(self.doc.wires, self.dr.wires)):
+            key = ("w", i)
+            self.wires[key] = ((w.x1, w.y1), (w.x2, w.y2))
+            self.net[key] = dw.net
+
+    def inst_pins(self, name, place=None) -> dict:
+        """{pin: (x, y)} of an instance, at its own placement or at `place` = (x, y, rot, flip)."""
+        inst = self.inst[name]
+        if place is not None:
+            from dataclasses import replace
+            inst = replace(inst, x=place[0], y=place[1], rot=place[2], flip=place[3])
+        return inst.pins()
+
+    def device_box(self, name, place=None):
+        """drawcheck.device_box of the instance (ink box with the pin box) at its placement or at `place`."""
+        from dataclasses import replace
+        inst = self.inst[name]
+        if place is not None:
+            inst = replace(inst, x=place[0], y=place[1], rot=place[2], flip=place[3])
+        x0, y0, x1, y1 = inst.bbox()
+        for x, y in inst.pins().values():
+            x0, y0, x1, y1 = min(x0, x), min(y0, y), max(x1, x), max(y1, y)
+        return (x0, y0, x1, y1)
+
+    def _at(self, name, place=None):
+        from dataclasses import replace
+        inst = self.inst[name]
+        return inst if place is None else replace(inst, x=place[0], y=place[1], rot=place[2], flip=place[3])
+
+    def ink_box(self, name, place=None):
+        """The symbol's own drawing (lines, shapes, pins) of an instance, as placed."""
+        return self._at(name, place).bbox()
+
+    def text_boxes(self, name, place=None) -> list:
+        """Estimated boxes of the instance's visible texts (@attributes substituted), as placed."""
+        return inst_text_boxes(self._at(name, place))
+
+    def anchor(self, name) -> tuple:
+        pins = list(self.inst_pins(name).values())
+        if not pins:
+            i = self.inst[name]
+            return (i.x, i.y)
+        return _anchor(pins)
+
+    def place_of(self, name) -> tuple:
+        i = self.inst[name]
+        return (i.x, i.y, i.rot, i.flip)
+
+
+def _pieces(points: dict, segs: dict) -> dict:
+    """Wire-connected pieces (xschem's geometric rules, names ignored): element key -> piece root."""
+    from ..io.xschem import connectivity
+    uf = connectivity(list(points.items()), [(k, a, b) for k, (a, b) in segs.items()], [])
+    return {k: uf.find(k) for k in list(points) + list(segs)}
+
+
+def plan_reroute(geo: EditGeometry, moves: dict) -> dict:
+    """Plan an edit that moves / mirrors instances (`moves`: {device name: Xform}) by rip-up and re-route.
+
+    Every wire chain from a moved pin is followed through plain corners: a chain that ends at a label / marker /
+    port touching nothing else, at a pin of the same device or nowhere moves rigidly with the device (labels and
+    supply markers stay attached the way they were drawn); any other chain (ending at a junction, another part, a
+    wire interior) is ripped up. Each wire-connected piece of the drawing that the change split is then joined again
+    by lattice routes (A*, grid steps, bend / crossing / box-edge costs) that never run along, end on or bend on
+    another net's wire, never touch another net's pin, wire end or label, never enter a device box (inset 0.15 grid)
+    and may cross other nets' wires straight across. Returns {"places": [(name, x, y, rot, flip)], "dels": [((x1, y1),
+    (x2, y2))], "adds": [...], "routes": n}. Raises PlanError when the change cannot be planned."""
+    moves = {d: x for d, x in moves.items() if not x.null()}
+    if not moves:
+        raise PlanError("nothing moves")
+    for p in list(geo.pins.values()) + list(geo.labels.values()):
+        if not (_on_grid(p[0]) and _on_grid(p[1])):
+            raise PlanError(f"off-grid point {p}: the re-route planner works on the {GRID}-unit grid")
+    for a, b in geo.wires.values():
+        if not all(_on_grid(v) for v in (*a, *b)) or not (abs(a[0] - b[0]) < 1e-6 or abs(a[1] - b[1]) < 1e-6):
+            raise PlanError(f"wire {a}-{b} is off-grid or not axis-aligned")
+
+    ends_at: dict = {}
+    for k, (a, b) in geo.wires.items():
+        for p in (a, b):
+            ends_at.setdefault(_L(p), []).append(k)
+    pins_at: dict = {}
+    for k, p in geo.pins.items():
+        pins_at.setdefault(_L(p), []).append(k)
+    labs_at: dict = {}
+    for k, p in geo.labels.items():
+        labs_at.setdefault(_L(p), []).append(k)
+
+    def interiors(p, skip=()):
+        return [k for k, (a, b) in geo.wires.items() if k not in skip and _interior(p, a, b)]
+
+    ripped, rigid, rigid_labels = set(), {}, {}            # rigid: wire -> device; rigid_labels: label -> device
+    for d, xf in sorted(moves.items()):
+        for pn, P in sorted(geo.inst_pins(d).items()):
+            if _same(xf.pt(P), P):
+                continue                                    # the change leaves this pin in place: so are its wires
+            E = list(ends_at.get(_L(P), []))
+            I = interiors(P)
+            other = [k for k in pins_at.get(_L(P), []) if k != ("p", d, pn)]
+            L = list(labs_at.get(_L(P), []))
+            if not E and not I and not other:
+                for lk in L:
+                    rigid_labels[lk] = d
+                continue
+            if len(E) != 1 or I or other or L:
+                continue                                    # the pin is a junction: nothing to rip, re-join below
+            walked, cur, w = [E[0]], P, E[0]
+            while True:
+                a, b = geo.wires[w]
+                Q = b if _same(a, cur) else a
+                EQ = [k for k in ends_at.get(_L(Q), []) if k != w]
+                IQ = interiors(Q, skip=(w,))
+                PQ = pins_at.get(_L(Q), [])
+                own = [k for k in PQ if k[1] == d]
+                oth = [k for k in PQ if k[1] != d]
+                LQ = labs_at.get(_L(Q), [])
+                if not EQ and not IQ and not oth:
+                    for k in walked:
+                        rigid.setdefault(k, d)
+                    if not own:
+                        for lk in LQ:
+                            rigid_labels[lk] = d
+                    break
+                if len(EQ) == 1 and not IQ and not PQ and not LQ and EQ[0] not in walked:
+                    cur, w = Q, EQ[0]
+                    walked.append(w)
+                    continue
+                ripped.update(walked)
+                break
+    for k in list(rigid):
+        if k in ripped or rigid[k] not in moves:
+            rigid.pop(k)
+    ripped -= set(rigid)
+
+    # ---- the new state
+    places, new_place = [], {}
+    for d, xf in sorted(moves.items()):
+        new_place[d] = xf.inst(*geo.place_of(d))
+        places.append((d, *new_place[d]))
+    pins = dict(geo.pins)
+    for d in moves:
+        for pn, xy in geo.inst_pins(d, new_place[d]).items():
+            if not (_on_grid(xy[0]) and _on_grid(xy[1])):
+                raise PlanError(f"{d}.{pn} would land off the grid at {xy}")
+            pins[("p", d, pn)] = xy
+    labels = dict(geo.labels)
+    for lk, d in sorted(rigid_labels.items()):
+        name = lk[1]
+        pl = moves[d].inst(*geo.place_of(name))
+        places.append((name, *pl))
+        labels[lk] = moves[d].pt(geo.labels[lk])
+    wires = {}
+    for k, (a, b) in geo.wires.items():
+        if k in ripped:
+            continue
+        wires[k] = (moves[rigid[k]].pt(a), moves[rigid[k]].pt(b)) if k in rigid else (a, b)
+    ripped |= _clear_landing(geo, moves, new_place, pins, labels, wires, rigid, rigid_labels)
+    ripped |= _prune_dangling(geo, moves, pins, labels, wires, ripped | set(rigid))
+    dels = [geo.wires[k] for k in sorted(ripped | set(rigid))]
+    adds = [wires[k] for k in sorted(rigid)]
+
+    # ---- pieces before and after: each piece the change split is joined again
+    pts0 = {**geo.pins, **geo.labels}
+    piece0 = _pieces(pts0, geo.wires)
+    pts1 = {**pins, **labels}
+    piece1 = _pieces(pts1, wires)
+    members: dict = {}
+    for k, r in piece1.items():
+        members.setdefault(r, []).append(k)
+    join: dict = {}                                      # union of original pieces merged by the new geometry
+
+    def jfind(x):
+        join.setdefault(x, x)
+        while join[x] != x:
+            join[x] = join[join[x]]
+            x = join[x]
+        return x
+
+    for r, ks in members.items():
+        olds = sorted({piece0[k] for k in ks}, key=str)
+        nets = {geo.net.get(k, "") for k in ks} - {""}
+        if len(nets) > 1:
+            raise PlanError(f"the moved parts land on other nets: {', '.join(sorted(nets))} would touch")
+        for o in olds[1:]:
+            ra, rb = jfind(olds[0]), jfind(o)
+            if ra != rb:
+                join[ra] = rb
+    groups: dict = {}
+    for r, ks in members.items():
+        groups.setdefault(jfind(piece0[ks[0]]), []).append(r)
+    moved_pins = {("p", d, pn) for d in moves for pn in geo.inst_pins(d)}
+    lab_place = {pl[0]: tuple(pl[1:]) for pl in places}
+    boxes = [geo.device_box(d, new_place.get(d)) for d in geo.devices]          # hard: devices,
+    for k in geo.labels:                                                        # labels / markers and their text
+        boxes.append(geo.ink_box(k[1], lab_place.get(k[1])))
+        boxes += geo.text_boxes(k[1], lab_place.get(k[1]))
+    soft = [b for d in geo.devices for b in geo.text_boxes(d, new_place.get(d))]  # soft: device names / values
+    n_routes = 0
+    for g in sorted(groups, key=str):
+        subs = [set(members[r]) for r in groups[g]]
+        if len(subs) < 2:
+            continue
+        net = next((geo.net[k] for s in subs for k in s if geo.net.get(k)), "")
+        while len(subs) > 1:
+            subs.sort(key=lambda s: (not (s & moved_pins), len(s), str(min(map(str, s)))))
+            src = subs[0]
+            others = set().union(*subs[1:])
+            piece_keys = set().union(*subs)
+            path = _route_piece(src, others, piece_keys, pins, labels, wires, boxes, soft)
+            if path is None:
+                raise PlanError(f"no free route to join net {net or '?'} again")
+            segs = _path_segments(path)
+            reached = next((i for i, s in enumerate(subs[1:], start=1)
+                            if _touches_piece(path[-1], s, pins, labels, wires)), None)
+            if reached is None:
+                raise PlanError(f"a route for net {net or '?'} ended off its piece")
+            for s in segs:
+                k = ("r", n_routes, len(adds))
+                wires[k] = s
+                adds.append(s)
+                geo.net[k] = net
+                src.add(k)
+            n_routes += 1
+            subs[0] = src | subs[reached]
+            del subs[reached]
+    return {"places": places, "dels": dels, "adds": adds, "routes": n_routes}
+
+
+def _pt_on(p, a, b) -> bool:
+    return _same(p, a) or _same(p, b) or _interior(p, a, b)
+
+
+def _seg_touch(s, t) -> bool:
+    """Two axis-aligned wires connect (xschem): an end of one on any point of the other."""
+    return _pt_on(s[0], *t) or _pt_on(s[1], *t) or _pt_on(t[0], *s) or _pt_on(t[1], *s)
+
+
+def _through_box(a, b, box) -> bool:
+    """An axis-aligned wire runs through the inside of a box (inset by BOX_INSET)."""
+    x0, y0, x1, y1 = box[0] + BOX_INSET, box[1] + BOX_INSET, box[2] - BOX_INSET, box[3] - BOX_INSET
+    if abs(a[0] - b[0]) < 1e-6:
+        return x0 < a[0] < x1 and max(min(a[1], b[1]), y0) < min(max(a[1], b[1]), y1)
+    if abs(a[1] - b[1]) < 1e-6:
+        return y0 < a[1] < y1 and max(min(a[0], b[0]), x0) < min(max(a[0], b[0]), x1)
+    return False
+
+
+def _elem_name(k) -> str:
+    return {"p": lambda: f"{k[1]}.{k[2]}", "l": lambda: f"label {k[1]}", "w": lambda: f"wire {k[1]}"}.get(
+        k[0], lambda: str(k))()
+
+
+def _wire_chain(k0, wires: dict, pins: dict, labels: dict, stop: set) -> set:
+    """The wire `k0` with its continuations through plain corners (a point with exactly one other wire end and no
+    pin, label or wire interior), up to the branch points on both sides."""
+    chain = {k0}
+    todo = [wires[k0][0], wires[k0][1]]
+    pts = list(pins.values()) + list(labels.values())
+    while todo:
+        Q = todo.pop()
+        ends = [j for j, (a, b) in wires.items() if j not in chain and (_same(a, Q) or _same(b, Q))]
+        if len(ends) != 1 or ends[0] in stop or any(_same(x, Q) for x in pts) or \
+                any(_interior(Q, a, b) for j, (a, b) in wires.items() if j not in chain):
+            continue
+        j = ends[0]
+        chain.add(j)
+        a, b = wires[j]
+        todo.append(b if _same(a, Q) else a)
+    return chain
+
+
+def _clear_landing(geo, moves, new_place, pins, labels, wires, rigid, rigid_labels) -> set:
+    """Where the moved parts (their pins, the labels and wires moving with them) land on another net's wire, or
+    another net's wire now runs through a moved device's box, that wire's chain is ripped up as well (removed from
+    `wires`; its piece is re-routed like the moved part's own). Landing on another net's pin or label cannot be
+    cleared: PlanError. Returns the ripped keys."""
+    moved_pts = [(k, p) for k, p in pins.items() if k[1] in moves] + [(k, labels[k]) for k in rigid_labels]
+    moved_segs = [(k, wires[k]) for k in rigid if k in wires]
+    moved_keys = {k for k, _ in moved_pts} | {k for k, _ in moved_segs}
+    boxes = [(geo.device_box(d, new_place[d]), geo.device_box(d)) for d in sorted(moves)]
+    fixed_pts = [(k, p) for k, p in list(pins.items()) + list(labels.items()) if k not in moved_keys]
+    out: set = set()
+    for _ in range(8):
+        hits, fatal = set(), []
+        for mk, p in moved_pts:
+            n = geo.net.get(mk, "")
+            hits.update(k for k, s in wires.items() if k not in moved_keys and geo.net.get(k) != n and _pt_on(p, *s))
+            fatal += [(mk, k) for k, q in fixed_pts if geo.net.get(k) != n and _same(p, q)]
+            fatal += [(mk, k) for k, q in moved_pts if k != mk and geo.net.get(k) != n and _same(p, q)]
+        for mk, s in moved_segs:
+            n = geo.net.get(mk, "")
+            hits.update(k for k, t in wires.items() if k not in moved_keys and geo.net.get(k) != n and _seg_touch(s, t))
+            fatal += [(mk, k) for k, q in fixed_pts + moved_pts if geo.net.get(k) != n and _pt_on(q, *s)]
+        for box, old in boxes:              # a wire the part now covers (one it covered already stays as drawn)
+            hits.update(k for k, s in wires.items() if k not in moved_keys and _through_box(*s, box)
+                        and not (k in geo.wires and _through_box(*geo.wires[k], old)))
+        if fatal:
+            a, b = fatal[0]
+            raise PlanError(f"the moved parts land on other nets: {_elem_name(a)} ({geo.net.get(a, '?')}) would touch "
+                            f"{_elem_name(b)} ({geo.net.get(b, '?')})")
+        if not hits:
+            return out
+        for k in sorted(hits):
+            if k in wires:
+                for c in _wire_chain(k, wires, pins, labels, moved_keys):
+                    wires.pop(c, None)
+                    out.add(c)
+    raise PlanError("the moved parts keep landing on other nets' wires")
+
+
+def _prune_dangling(geo, moves, pins, labels, wires, taken: set) -> set:
+    """Wires left with a free end (touching no wire, pin or label) at a point the edit vacated (an end of a removed
+    or moved wire, an old pin position of a moved part) are removed, repeatedly: a stub that led to a junction or a
+    pin that is no longer there. Returns the removed keys (they are taken out of `wires`)."""
+    freed = {_L(p) for k in taken for p in geo.wires[k]}
+    freed |= {_L(p) for k, p in geo.pins.items() if k[1] in moves}
+    out: set = set()
+    pts = list(pins.values()) + list(labels.values())
+    changed = True
+    while changed:
+        changed = False
+        for k, (a, b) in sorted(wires.items()):
+            if k[0] != "w" or k in taken:
+                continue
+            for e in (a, b):
+                if _L(e) not in freed:
+                    continue
+                if any(_same(e, q) for q in pts):
+                    continue
+                if any(j != k and _pt_on(e, *s) for j, s in wires.items()):
+                    continue
+                wires.pop(k)
+                out.add(k)
+                freed |= {_L(a), _L(b)}
+                changed = True
+                break
+            if changed:
+                break
+    return out
+
+
+def _touches_piece(p, keys, pins, labels, wires) -> bool:
+    P = (p[0] * GRID, p[1] * GRID)
+    for k in keys:
+        if k in pins and _same(pins[k], P):
+            return True
+        if k in labels and _same(labels[k], P):
+            return True
+        if k in wires:
+            a, b = wires[k]
+            if _same(a, P) or _same(b, P) or _interior(P, a, b):
+                return True
+    return False
+
+
+def _lattice_of_wire(a, b):
+    """Lattice points of an axis-aligned wire, ends first: (end points, interior points, edges)."""
+    A, B = _L(a), _L(b)
+    pts = []
+    if A[0] == B[0]:
+        lo, hi = sorted((A[1], B[1]))
+        pts = [(A[0], j) for j in range(lo, hi + 1)]
+        edges = [((A[0], j), "v") for j in range(lo, hi)]
+    else:
+        lo, hi = sorted((A[0], B[0]))
+        pts = [(i, A[1]) for i in range(lo, hi + 1)]
+        edges = [((i, A[1]), "h") for i in range(lo, hi)]
+    ends = {A, B}
+    return ends, [p for p in pts if p not in ends], edges
+
+
+def _route_piece(src: set, tgt: set, piece: set, pins: dict, labels: dict, wires: dict, boxes: list,
+                 soft: list = ()):
+    """Lattice A* from the elements `src` to the elements `tgt` of one wire piece; everything outside `piece` is
+    another net's (or another piece's) geometry. `boxes` are never entered (inset 0.15 grid), `soft` boxes cost
+    TEXT_COST per step. Returns the lattice path [(i, j), ...] or None."""
+    import heapq
+
+    blocked, hpass, vpass, bedges = set(), set(), set(), set()
+    S, T = set(), set()
+    for k, p in pins.items():
+        (S if k in src else T if k in tgt else blocked).add(_L(p))
+    for k, p in labels.items():
+        if k in src:
+            S.add(_L(p))
+        elif k in tgt:
+            T.add(_L(p))
+        elif k not in piece:
+            blocked.add(_L(p))
+    for k, (a, b) in wires.items():
+        ends, inner, edges = _lattice_of_wire(a, b)
+        if k in piece:
+            bedges.update(edges)                     # never run along a wire of the own piece
+            (S if k in src else T).update(ends | set(inner))
+            continue
+        blocked.update(ends)
+        bedges.update(edges)
+        (vpass if _L(a)[0] == _L(b)[0] else hpass).update(inner)
+    bad = blocked | hpass | vpass
+    S -= bad
+    T -= bad
+    both = S & T
+    S -= both
+    T -= both
+    if not S or not T:
+        return None
+    pts = [p for s in (S, T, blocked, hpass, vpass) for p in s]
+    for x0, y0, x1, y1 in boxes:
+        pts += [_L((x0, y0)), _L((x1, y1))]
+    I0 = min(p[0] for p in pts) - ROUTE_MARGIN
+    I1 = max(p[0] for p in pts) + ROUTE_MARGIN
+    J0 = min(p[1] for p in pts) - ROUTE_MARGIN
+    J1 = max(p[1] for p in pts) + ROUTE_MARGIN
+
+    inside_pt, inside_e, hug_e = set(), set(), set()
+    e = BOX_INSET
+    for x0, y0, x1, y1 in boxes:
+        for i in range(int(x0 // GRID) - 1, int(x1 // GRID) + 2):
+            for j in range(int(y0 // GRID) - 1, int(y1 // GRID) + 2):
+                X, Y = i * GRID, j * GRID
+                if x0 + e < X < x1 - e and y0 + e < Y < y1 - e:
+                    inside_pt.add((i, j))
+                for (mx, my, key) in ((X + GRID / 2, Y, ((i, j), "h")), (X, Y + GRID / 2, ((i, j), "v"))):
+                    if x0 + e < mx < x1 - e and y0 + e < my < y1 - e:
+                        inside_e.add(key)
+                    elif x0 - 0.5 <= mx <= x1 + 0.5 and y0 - 0.5 <= my <= y1 + 0.5:
+                        hug_e.add(key)
+    soft_pt = set()
+    for x0, y0, x1, y1 in soft:
+        for i in range(int(x0 // GRID), int(x1 // GRID) + 2):
+            for j in range(int(y0 // GRID), int(y1 // GRID) + 2):
+                if x0 <= i * GRID <= x1 and y0 <= j * GRID <= y1:
+                    soft_pt.add((i, j))
+    S -= inside_pt
+    T -= inside_pt
+    if not S or not T:
+        return None
+    ti0, ti1 = min(p[0] for p in T), max(p[0] for p in T)
+    tj0, tj1 = min(p[1] for p in T), max(p[1] for p in T)
+
+    def h(p):
+        return max(ti0 - p[0], 0, p[0] - ti1) + max(tj0 - p[1], 0, p[1] - tj1)
+
+    D = ((1, 0), (0, 1), (-1, 0), (0, -1))
+    heap, best, parent, n = [], {}, {}, 0
+    for s in sorted(S):
+        st = (s, -1)
+        best[st] = 0
+        heapq.heappush(heap, (h(s), 0, n, s, -1))
+        n += 1
+    expanded = 0
+    while heap:
+        _f, g, _, p, d = heapq.heappop(heap)
+        if best.get((p, d), 1 << 60) < g:
+            continue
+        if p in T and d >= 0:
+            path, st = [p], (p, d)
+            while st in parent:
+                st = parent[st]
+                path.append(st[0])
+            return path[::-1]
+        expanded += 1
+        if expanded > MAX_EXPAND:
+            return None
+        passing = p in hpass or p in vpass
+        for nd, (di, dj) in enumerate(D):
+            if d >= 0 and nd == (d + 2) % 4:
+                continue
+            if passing and nd != d:
+                continue
+            q = (p[0] + di, p[1] + dj)
+            if not (I0 <= q[0] <= I1 and J0 <= q[1] <= J1):
+                continue
+            ek = (min(p, q), "h" if dj == 0 else "v")
+            if ek in bedges or ek in inside_e or q in blocked or q in S or q in inside_pt:
+                continue
+            horiz = dj == 0
+            if (q in hpass and horiz) or (q in vpass and not horiz) or (q in hpass and q in vpass):
+                continue
+            c = 1 + (BEND_COST if d >= 0 and nd != d else 0) + (CROSS_COST if q in hpass or q in vpass else 0) + \
+                (HUG_COST if ek in hug_e else 0) + (TEXT_COST if q in soft_pt else 0)
+            g2 = g + c
+            st = (q, nd)
+            if g2 < best.get(st, 1 << 60):
+                best[st] = g2
+                parent[st] = (p, d)
+                heapq.heappush(heap, (g2 + h(q), g2, n, q, nd))
+                n += 1
+    return None
+
+
+def _path_segments(path: list) -> list:
+    """Lattice path -> wire segments in schematic units (one segment per straight run)."""
+    corners = [path[0]]
+    for k in range(1, len(path) - 1):
+        a, b, c = path[k - 1], path[k], path[k + 1]
+        if (b[0] - a[0], b[1] - a[1]) != (c[0] - b[0], c[1] - b[1]):
+            corners.append(b)
+    corners.append(path[-1])
+    return [((p[0] * GRID, p[1] * GRID), (q[0] * GRID, q[1] * GRID)) for p, q in zip(corners, corners[1:])
+            if p != q]
+
+
+def edit_moves(op_name: str, a: dict, geo: EditGeometry, nm: "Names") -> dict:
+    """{device: Xform} of a device-moving edit op (move, flip, swap, align) on the saved drawing, with the same
+    anchors as the Tcl procs (channel axis x, pin-box centre y; displacements snapped to the grid)."""
+    def dev(name):
+        d = nm.dev(name)
+        if d not in geo.devices:
+            raise ValueError(f"device {d} is not in the saved drawing")
+        return d
+
+    if op_name == "move":
+        return {dev(a["dev"]): Xform(_int10(a["dx"], "dx"), _int10(a["dy"], "dy"))}
+    if op_name == "flip":
+        d = dev(a["dev"])
+        return {d: Xform(mirror=True, ax=geo.anchor(d)[0])}
+    if op_name == "swap":
+        x, y = dev(a["a"]), dev(a["b"])
+        (ax, ay), (bx, by) = geo.anchor(x), geo.anchor(y)
+        dx, dy = _snap(bx - ax), _snap(by - ay)
+        return {x: Xform(dx, dy), y: Xform(-dx, -dy)}
+    if op_name == "align":
+        names = [dev(d) for d in a["devs"]]
+        ax = "col" if str(a["axis"]).strip().lower() in ("col", "column", "v", "vertical", "x") else "row"
+        rx, ry = geo.anchor(names[0])
+        out = {}
+        for d in names[1:]:
+            x, y = geo.anchor(d)
+            out[d] = Xform(_snap(rx - x), 0) if ax == "col" else Xform(0, _snap(ry - y))
+        return out
+    raise ValueError(f"{op_name} does not move devices")
+
+
+def reroute_body(op_name: str, a: dict, nm: "Names", sch_path) -> str:
+    """The Tcl body of a device-moving edit op planned by rip-up and re-route (`plan_reroute`)."""
+    geo = EditGeometry(sch_path)
+    plan = plan_reroute(geo, edit_moves(op_name, a, geo, nm))
+    from ..io.xschem import _n
+
+    def seg(s):
+        (x1, y1), (x2, y2) = s
+        return "{" + " ".join(_n(v) for v in (x1, y1, x2, y2)) + "}"
+
+    lines = [f"n2s_place {tcl_quote(n)} {_n(x)} {_n(y)} {int(r)} {int(f)}" for n, x, y, r, f in plan["places"]]
+    lines.append("n2s_replace_wires {" + " ".join(seg(s) for s in plan["dels"]) + "} {" +
+                 " ".join(seg(s) for s in plan["adds"]) + "}")
+    return "\n".join(lines)
 
 
 def compile_edit(op_name: str, a: dict, nm: Names, sch_path) -> str:
@@ -765,6 +1527,12 @@ def compile_edit(op_name: str, a: dict, nm: Names, sch_path) -> str:
               "col": "col", "column": "col", "v": "col", "vertical": "col", "x": "col"}.get(ax)
         if ax is None:
             raise ValueError(f"axis must be row or col, got {a['axis']!r}")
+        try:
+            geo = EditGeometry(sch_path)
+        except PlanError:
+            geo = None
+        if geo is not None and all(x.null() for x in edit_moves("align", {**a, "axis": ax}, geo, nm).values()):
+            raise ValueError(f"{', '.join(names)} are already aligned ({ax}): nothing to change")
         return f"n2s_align {tcl_list(names)} {ax}"
     if op_name == "nudge_wire":
         n = nm.net(a["net"])
@@ -838,6 +1606,43 @@ def compile_edit(op_name: str, a: dict, nm: Names, sch_path) -> str:
     raise ValueError(f"{op_name} is not an edit op")
 
 
+MOVE_OPS = ("move", "flip", "swap", "align")
+REROUTE_FIRST = ("flip", "swap")          # a mirrored or exchanged part needs new wires more often than stretched ones
+
+
+def compile_edit_modes(op_name: str, a: dict, nm: Names, sch_path) -> list:
+    """Candidate Tcl bodies of one edit op, in the order they are tried: [{"mode", "tcl"} | {"mode", "error"}].
+
+    Device-moving ops (move, flip, swap, align) have two modes: `stretch` (the Tcl procs stretch the attached wires
+    in place) and `reroute` (plan_reroute: exclusive labels / markers move with the part, the other attached wire
+    chains are ripped up and re-routed on the grid); move and align try stretch first, flip and swap re-route first.
+    Every other op has one mode, `script`. Raises ValueError when the op is invalid on this drawing."""
+    body = compile_edit(op_name, a, nm, sch_path)
+    if op_name not in MOVE_OPS:
+        return [{"mode": "script", "tcl": body}]
+    modes = [{"mode": "stretch", "tcl": body}]
+    try:
+        modes.append({"mode": "reroute", "tcl": reroute_body(op_name, a, nm, sch_path)})
+    except PlanError as e:
+        modes.append({"mode": "reroute", "error": f"re-route not possible: {e}"})
+    except Exception as e:  # noqa: BLE001 - a planner defect must not cost the stretch mode
+        modes.append({"mode": "reroute", "error": f"re-route planner error: {type(e).__name__}: {str(e)[:200]}"})
+    if op_name in REROUTE_FIRST:
+        modes.reverse()
+    return modes
+
+
+def _unchanged(a, b) -> bool:
+    """Same drawing: the same wires and the same instances (wire `lab=` attributes are xschem's output-only net
+    names, rewritten on every save after an edit, so they are ignored)."""
+    from ..io.xschem import sch_signature
+
+    def sig(p):
+        wires, insts = sch_signature(Path(p).read_text(encoding="utf-8"))
+        return Counter({k[:4]: n for k, n in wires.items()}), insts
+    return sig(a) == sig(b)
+
+
 _AUTO_NET = re.compile(r"^#?net\d+$")
 
 
@@ -885,18 +1690,97 @@ def blame_of(diff) -> dict:
     return {**d, "message": diff.message(), "blame": diff.blame()}
 
 
+PT_TOL = 0.5                 # schematic units: two points are one
+EDIT_PROBLEMS = ("dangling_wire", "floating_wire")   # structural problems an edit may add that the gate does not see
+
+
+def wire_defects(dr: Drawing) -> dict:
+    """Wire ends that touch nothing and wires that reach no part, on a read-back drawing:
+    {"dangling": [(x, y, net)] - a wire end on no other wire (end or interior), pin or label;
+     "floating": [(net, (x, y))] - a wire-connected piece of wires (and labels) with no device pin}."""
+    from ..io.xschem import connectivity
+
+    segs = [((wi, si), tuple(a), tuple(b)) for wi, w in enumerate(dr.wires) for si, (a, b) in
+            enumerate(zip(w.pts, w.pts[1:])) if abs(a[0] - b[0]) > 1e-9 or abs(a[1] - b[1]) > 1e-9]
+    pins = [(("p", d.name, r), (p.x, p.y)) for d in dr.devices.values() for r, p in d.pins.items()]
+    labs = [(("l", i), (lab.x, lab.y)) for i, lab in enumerate(dr.labels)]
+    pts = [xy for _, xy in pins + labs]
+
+    def on(p, a, b):
+        return _seg_dist(p, a, b) <= PT_TOL
+
+    dangling = []
+    for wi, w in enumerate(dr.wires):
+        if len(w.pts) < 2:
+            continue
+        for e in (tuple(w.pts[0]), tuple(w.pts[-1])):
+            if any(abs(e[0] - q[0]) <= PT_TOL and abs(e[1] - q[1]) <= PT_TOL for q in pts):
+                continue
+            if any(k[0] != wi and on(e, a, b) for k, a, b in segs):
+                continue
+            dangling.append((e[0], e[1], w.net))
+    floating = []
+    if segs:
+        uf = connectivity(pins + labs, [(("w",) + k, a, b) for k, a, b in segs], [])
+        roots_with_pin = {uf.find(k) for k, _ in pins}
+        seen = set()
+        for k, a, _b in segs:
+            r = uf.find(("w",) + k)
+            if r not in roots_with_pin and r not in seen:
+                seen.add(r)
+                floating.append((dr.wires[k[0]].net, a))
+    return {"dangling": dangling, "floating": floating}
+
+
+def route_metrics(path, dr: Drawing) -> dict:
+    """How the wires read: crossings of different nets (drawcheck.crossing_points), total wire length, and wire
+    segments running through a device's text (name / value; estimated text boxes of the saved instances)."""
+    from .. import drawcheck as DC
+    from ..io import xschem as XS
+
+    out = {"crossings": len(DC.crossing_points(dr)),
+           "wire_len": round(sum(abs(b[0] - a[0]) + abs(b[1] - a[1]) for w in dr.wires
+                                 for a, b in zip(w.pts, w.pts[1:])), 3)}
+    try:
+        doc = XS.read_sch(path)
+        boxes = [b for inst in doc.insts if inst.sd is not None and inst.sd.type not in XS.LABEL_TYPES
+                 for b in inst_text_boxes(inst)]
+        out["text_hits"] = sum(1 for w in doc.wires for b in boxes if _through_box((w.x1, w.y1), (w.x2, w.y2), b))
+    except Exception:  # noqa: BLE001 - an estimate only; a file our reader cannot box is not an edit problem
+        out["text_hits"] = None
+    return out
+
+
 def precheck(circuit, path) -> dict:
     """Connectivity and structural check of an edited file, as the gate does it but on our reader's connectivity
-    (no xschem netlisting): name-bound comparison with the circuit and the drawing checker's gate errors."""
+    (no xschem netlisting): name-bound comparison with the circuit and the drawing checker's gate errors; plus the
+    wire-end defects the gate does not see (wire_defects) and the route metrics (route_metrics)."""
     from .. import drawcheck as DC
     from .. import verify as V
     from ..io import xschem as XS
 
     dr = XS.read_xschem(path)
     nr = V.compare_named(circuit, XS.drawing_circuit(dr), labels=dr)
-    gate = [f for f in DC.check(dr) if f.get("gate")]
+    findings = DC.check(dr)
+    gate = [f for f in findings if f.get("gate")]
     return {"named_ok": bool(nr.ok), "diffs": list(nr.diffs), "keys": {str(x) for x in nr.diffs},
-            "gate": gate, "gate_counts": Counter(f["code"] for f in gate)}
+            "gate": gate, "gate_counts": Counter(f["code"] for f in gate),
+            "counts": Counter(f["code"] for f in findings if not f.get("gate")),
+            **wire_defects(dr), "route": route_metrics(path, dr)}
+
+
+def _new_observations(before: dict, after: dict) -> dict:
+    """Non-gate drawing findings (warnings, info) an edit added: {code: increase}."""
+    b = before.get("counts") or Counter()
+    return {c: n - b.get(c, 0) for c, n in sorted((after.get("counts") or {}).items()) if n > b.get(c, 0)}
+
+
+def _xy(x, y) -> str:
+    return f"({_snap_txt(x)}, {_snap_txt(y)})"
+
+
+def _snap_txt(v) -> str:
+    return str(int(round(v))) if abs(v - round(v)) < 1e-6 else f"{v:g}"
 
 
 def _new_problems(before: dict, after: dict) -> list:
@@ -907,7 +1791,58 @@ def _new_problems(before: dict, after: dict) -> list:
                 if f["code"] == code:
                     blame.append({"kind": code, "message": f.get("message", ""), "objects": list(f.get("objects") or []),
                                   "box": list(f.get("box") or [])})
+    bd, ad = before.get("dangling") or [], after.get("dangling") or []
+    if len(ad) > len(bd):
+        old = {(round(x), round(y)) for x, y, _n in bd}
+        new = [t for t in ad if (round(t[0]), round(t[1])) not in old] or ad
+        blame.append({"kind": "dangling_wire", "objects": sorted({n for _x, _y, n in new if n}),
+                      "points": [[x, y] for x, y, _n in new],
+                      "message": f"the edit leaves {len(ad) - len(bd)} more wire end(s) touching nothing: " +
+                                 ", ".join(f"{n or '?'} at {_xy(x, y)}" for x, y, n in new[:6])})
+    bf, af = before.get("floating") or [], after.get("floating") or []
+    if len(af) > len(bf):
+        old = {(round(p[0]), round(p[1])) for _n, p in bf}
+        new = [t for t in af if (round(t[1][0]), round(t[1][1])) not in old] or af
+        blame.append({"kind": "floating_wire", "objects": sorted({n for n, _p in new if n}),
+                      "points": [list(p) for _n, p in new],
+                      "message": f"the edit adds {len(af) - len(bf)} wire piece(s) that reach no part: " +
+                                 ", ".join(f"{n or '?'} at {_xy(*p)}" for n, p in new[:6])})
     return blame
+
+
+LEN_ALLOW, LEN_MIN_ALLOW = 0.10, 8 * GRID     # wire-length growth an edit may cause before it counts as a detour
+ROUTE_WEIGHT = {"crossings": 3, "text_hits": 2}
+
+
+def _route_delta(before: dict, after: dict) -> dict:
+    """{crossings, text_hits, wire_len: after - before} (keys whose metric is unknown are left out)."""
+    b, a = before.get("route") or {}, after.get("route") or {}
+    return {k: round(a[k] - b[k], 3) for k in ("crossings", "text_hits", "wire_len")
+            if a.get(k) is not None and b.get(k) is not None}
+
+
+def _route_cost(before: dict, delta: dict) -> float:
+    """0 when the edit adds no crossing, no wire through device text and no detour (wire growth beyond
+    max(10 %, 8 grid)); else crossings x3 + text x2 + one per 10 grid of excess wire."""
+    allow = max(LEN_ALLOW * ((before.get("route") or {}).get("wire_len") or 0.0), LEN_MIN_ALLOW)
+    return sum(w * max(0, delta.get(k, 0)) for k, w in ROUTE_WEIGHT.items()) + \
+        max(0.0, delta.get("wire_len", 0.0) - allow) / (10 * GRID)
+
+
+def _route_note(before: dict, after: dict) -> str:
+    """What got worse in the routes (empty when nothing did)."""
+    b, a = before.get("route") or {}, after.get("route") or {}
+    d = _route_delta(before, after)
+    parts = []
+    if d.get("crossings", 0) > 0:
+        parts.append(f"crossings {b['crossings']} -> {a['crossings']}")
+    allow = max(LEN_ALLOW * (b.get("wire_len") or 0.0), LEN_MIN_ALLOW)
+    if d.get("wire_len", 0) > allow:
+        pct = f" (+{100 * d['wire_len'] / b['wire_len']:.0f}%)" if b.get("wire_len") else ""
+        parts.append(f"wire length {_snap_txt(b['wire_len'])} -> {_snap_txt(a['wire_len'])}{pct}")
+    if d.get("text_hits", 0) > 0:
+        parts.append(f"wires through device text {b['text_hits']} -> {a['text_hits']}")
+    return ", ".join(parts)
 
 
 def _summary(blame: list) -> str:
@@ -932,6 +1867,82 @@ def run_edit(cur: Path, nxt: Path, body: str, workdir: Path, timeout: float = ED
     if "N2S_DONE ok" not in log or not Path(nxt).exists():
         return False, f"xschem did not save the edited drawing: {log[-300:]}", log
     return True, "", log
+
+
+OBS_WEIGHT = {"wire_through_device": 3, "same_net_overlap": 3, "label_collision": 3, "short_segment": 2,
+              "wire_loop": 2}   # others (jog, near_row / near_col, close_dots, detached_marker): 1
+
+
+def _obs_cost(new: dict) -> int:
+    return sum(OBS_WEIGHT.get(c, 1) * n for c, n in new.items())
+
+
+CONN_KINDS = frozenset({"split_net", "merged_net", "missing_device", "extra_device", "pin_mismatch", "port_missing",
+                        "port_net_mismatch", "extra_port", "rail_mismatch", "net_name_mismatch"})
+
+
+def _run_candidates(session, op, name, cands, cur, state, wd, step) -> tuple:
+    """Run the candidate modes of one edit op on `cur` until one is clean (no new connectivity / gate / wire-end
+    problem, no new drawing observation, and no worse routes: no new crossing, no new wire through device text, no
+    detour - see _route_cost); otherwise keep the best (fewest problems, then the weighted new observations plus the
+    route cost). What got worse is said in the result's reason. Returns (OpResult, edited file or None, its precheck
+    or None). A failure is undone: the caller keeps `cur`."""
+    tried = []
+    for ci, c in enumerate(cands):
+        if "tcl" not in c:
+            tried.append({"mode": c["mode"], "error": c.get("error", "")})
+            continue
+        nxt = wd / f"step{step}{'' if ci == 0 else chr(ord('a') + ci)}.sch"
+        ok, err, _log = run_edit(cur, nxt, c["tcl"], wd)
+        if not ok:
+            tried.append({"mode": c["mode"], "tcl": c["tcl"], "error": err})
+            continue
+        if _unchanged(cur, nxt):
+            tried.append({"mode": c["mode"], "tcl": c["tcl"], "unchanged": True})
+            continue
+        restore_net_hints(nxt, session.circuit)
+        after = precheck(session.circuit, nxt)
+        delta = _route_delta(state, after)
+        t = {"mode": c["mode"], "tcl": c["tcl"], "sch": nxt, "after": after, "blame": _new_problems(state, after),
+             "new": _new_observations(state, after), "route": delta, "route_cost": _route_cost(state, delta)}
+        tried.append(t)
+        if not t["blame"] and not t["new"] and t["route_cost"] <= 0:
+            break
+    done = [t for t in tried if "sch" in t]
+    modes = [{"mode": t["mode"], **({"error": t["error"]} if t.get("error") else {}),
+              **({"unchanged": True} if t.get("unchanged") else {}),
+              **({"problems": len(t["blame"]), "new_observations": t["new"], "route_delta": t["route"]}
+                 if "sch" in t else {})} for t in tried]
+    if not done:
+        if any(t.get("unchanged") for t in tried) and not any(t.get("error") and "tcl" in t for t in tried):
+            return result(op, "refused", "the edit changes nothing in the drawing", modes=modes), None, None
+        err = next((t["error"] for t in tried if t.get("error") and "tcl" in t), None) or \
+            next((t["error"] for t in tried if t.get("error")), "no mode could run")
+        tcl = next((t["tcl"] for t in tried if "tcl" in t), "")
+        return result(op, "failed", err, tcl=tcl, modes=modes), None, None
+    best = min(done, key=lambda t: (bool(t["blame"]), len(t["blame"]), _obs_cost(t["new"]) + t["route_cost"],
+                                    done.index(t)))
+    extra = {"tcl": best["tcl"], "mode": best["mode"], "modes": modes}
+    if best["blame"]:
+        blame = best["blame"]
+        conn = any(b.get("kind") in CONN_KINDS for b in blame)
+        what = "the edit changes connectivity" if conn else "the edit creates a structural drawing error"
+        hint = ""
+        if name in MOVE_OPS and conn:
+            hint = (" - nets that must cross need re-routing: a plan op (relate / place / mirror_pair / orient) "
+                    "re-realises the drawing with the router")
+        tried_modes = "/".join(t["mode"] for t in done)
+        return result(op, "failed", f"{what} ({tried_modes}): {_summary(blame)} (undone){hint}", blame,
+                      sch=str(best["sch"]), **extra), None, None
+    notes = []
+    if best["new"]:
+        notes.append("new drawing observations: " + ", ".join(f"{c} +{n}" for c, n in best["new"].items()))
+    rn = _route_note(state, best["after"])
+    if rn:
+        notes.append("routes got worse: " + rn)
+    if notes and len(done) > 1:
+        notes.append(f"the best of the {'/'.join(t['mode'] for t in done)} modes")
+    return result(op, "applied", "; ".join(notes), **extra), best["sch"], best["after"]
 
 
 def _gate_blame(session, v) -> list:
@@ -964,6 +1975,123 @@ def _gate_blame(session, v) -> list:
     return out
 
 
+# ============================================================================================ re-staging probe
+_RESTAGE: dict = {}          # (session out, file sha256) -> "" (re-stages) | the error
+
+
+def restage_error(session, sch_path) -> str | None:
+    """None when the drawing saved at `sch_path` can be staged again (`Session.from_sch` reads it back and the stage
+    writes it: write_design for a hierarchical design, write_xschem otherwise); else that writer's error. Run on the
+    UNEDITED copy of an edit base: when it fails, no editor version of that base can pass the gate, whatever the
+    edits do, so the edits are not blamed (an infrastructure failure). Cached per (session, file content)."""
+    import hashlib
+    import tempfile
+
+    from ..io import xschem as XS
+    from ..io.xschem_hier import drawable_cells, write_design
+
+    p = Path(sch_path)
+    key = (str(Path(session.out).resolve()), hashlib.sha256(p.read_bytes()).hexdigest())
+    if key not in _RESTAGE:
+        try:
+            dr = XS.read_xschem(p)
+            cells = drawable_cells(session.circuit, session.deck_text)
+            with tempfile.TemporaryDirectory(prefix="restage_", dir=p.parent) as td:
+                if cells:
+                    write_design(dr, session.circuit, session.deck_text, td, top_name="probe",
+                                 time_limit=session.time_limit)
+                else:
+                    XS.write_xschem(dr, Path(td) / "probe.sch", circuit=session.circuit)
+            _RESTAGE[key] = ""
+        except Exception as e:  # noqa: BLE001 - any writer failure means: this file cannot be staged again
+            _RESTAGE[key] = f"{type(e).__name__}: {str(e)[:300]}"
+    return _RESTAGE[key] or None
+
+
+# ============================================================================================ plan base
+def _brief(op) -> str:
+    """op as a short call: orient(dev=XM4, gate=R)."""
+    if not isinstance(op, dict):
+        return str(op)[:100]
+    args = []
+    for k, x in op.items():
+        if k in ("op", "reason", "why"):
+            continue
+        s = json.dumps(x, separators=(",", ":"), default=str) if isinstance(x, (list, dict)) else str(x)
+        args.append(f"{k}={s[:60]}")
+    return f"{op.get('op', '?')}({', '.join(args)})"[:160]
+
+
+def plan_base(session, base: int) -> dict:
+    """What plan ops on version `base` start from. A plan op redraws an engine plan, so:
+
+      * base drawn by the engine: its plan;
+      * base made by editor ops (source tcl, a chain of edit versions down to an engine version `anc`): anc's plan
+        (the plan the edits came from). The editor edits are NOT in the redrawn drawing: they are listed (`dropped`)
+        and said in every plan op's result; orientation changes they made (a flip: the gate side; flip_v) are
+        carried into the plan as orient decisions (`carried`), each the side the base version draws;
+      * base drawn any other way (an imported or drafted drawing, from_drawing): refused - a redraw would discard it.
+
+    Returns {"plan", "anc", "dropped", "carried", "note", "refuse"} ("refuse": the reason, else "")."""
+    vs = session.versions
+    v = vs[base]
+    out = {"plan": {}, "anc": base, "dropped": [], "carried": [], "note": "", "refuse": ""}
+    chain, seen, cur = [], set(), v
+    while cur.source != "engine":
+        seen.add(cur.idx)
+        if cur.source != "tcl" or not cur.ops or cur.parent is None or cur.parent in seen:
+            hint, p, s2 = None, cur.parent, set(seen)
+            while p is not None and p not in s2:
+                s2.add(p)
+                if vs[p].source == "engine":
+                    hint = p
+                    break
+                p = vs[p].parent
+            what = f"source {v.source}" + ("" if v.plan is not None else ", no plan")
+            if cur is not v:
+                what += f"; v{cur.idx} in its lineage is a {cur.source} drawing"
+            out["refuse"] = (f"v{base} was not drawn by the engine ({what}): a plan op redraws an engine plan and "
+                             "would discard this drawing; edit it with edit ops" +
+                             (f", or apply plan ops to v{hint} (the nearest engine version in its lineage)"
+                              if hint is not None else ""))
+            return out
+        chain.append(cur)
+        cur = vs[cur.parent]
+    out["plan"] = copy.deepcopy(cur.plan or {})
+    out["anc"] = cur.idx
+    if not chain:
+        return out
+    for e in reversed(chain):
+        out["dropped"] += [o for o in e.ops if isinstance(o, dict)]
+    try:
+        d_base, d_anc = session.drawing(base), session.drawing(cur.idx)
+    except (OSError, ValueError, KeyError):
+        d_base = d_anc = None
+    if d_base is not None:
+        for dev in sorted(set(d_base.devices) & set(d_anc.devices)):
+            a, b = d_base.devices[dev], d_anc.devices[dev]
+            if a.kind not in FLIPV_KINDS or dev not in {d.name for d in session.circuit.devices}:
+                continue
+            c = {}
+            if a.kind in GATE_KINDS:
+                ga, gb = orientation_descriptor(a).get("gate"), orientation_descriptor(b).get("gate")
+                if ga in ("L", "R") and ga != gb:
+                    c["gate"] = ga
+            fa, fb = _flipped(a), _flipped(b)
+            if fa is not None and fb is not None and fa != fb:
+                c["flip_v"] = fa
+            if c:
+                out["carried"].append({"op": "orient", "dev": dev, **c})
+    lost = ", ".join(_brief(o) for o in out["dropped"][:8]) + (f" (+{len(out['dropped']) - 8} more)"
+                                                                 if len(out["dropped"]) > 8 else "")
+    out["note"] = (f"v{base} is an editor version of v{cur.idx}: plan ops redraw v{cur.idx}'s plan with the engine, so "
+                   f"these editor edits are not in the new drawing: {lost}")
+    if out["carried"]:
+        out["note"] += "; carried into the plan as orient decisions: " + ", ".join(
+            _brief({k: x for k, x in c.items()}) for c in out["carried"])
+    return out
+
+
 # ============================================================================================ entry point
 def apply_ops(session, base: int, ops: list, *, tag: str | None = None, seed: int = 0) -> tuple:
     """Apply `ops` to version `base` of `session`. Plan ops first (one re-realised version), then edit ops on the
@@ -990,7 +2118,18 @@ def apply_ops(session, base: int, ops: list, *, tag: str | None = None, seed: in
 
     # ---------------------------------------------------------------- plan ops
     if plan_idx:
-        new_plan, pres = apply_plan_ops(v_base.plan or {}, [ops[k] for k in plan_idx], session.circuit)
+        pb = plan_base(session, base)
+        if pb["refuse"]:
+            for k in plan_idx:
+                if results[k] is None:
+                    results[k] = result(ops[k], "refused", pb["refuse"])
+            plan_idx = []
+    if plan_idx:
+        start = copy.deepcopy(pb["plan"])
+        for c in pb["carried"]:
+            start.setdefault("orient", {}).setdefault(c["dev"], {}).update(
+                {k: c[k] for k in ("gate", "flip_v") if k in c})
+        new_plan, pres = apply_plan_ops(start, [ops[k] for k in plan_idx], session.circuit)
         for k, r in zip(plan_idx, pres):
             results[k] = r
         applied = [ops[k] for k, r in zip(plan_idx, pres) if r["status"] == "applied"]
@@ -998,23 +2137,49 @@ def apply_ops(session, base: int, ops: list, *, tag: str | None = None, seed: in
             vt = (tag or "plan") + ("-plan" if both and tag else "")
             v = session.from_plan(new_plan, vt, parent=base, seed=seed)
             v.ops = applied
+            if pb["anc"] != base:
+                v.metrics["redraw_of"] = pb["anc"]
+                v.metrics["dropped_edits"] = pb["dropped"]
+                v.metrics["carried_edits"] = pb["carried"]
+                v.note += pb["note"] + "; "
             created.append(v)
             adh = annotate_adherence(session, v) or []
             by_id = {a["id"]: a for a in adh}
             for k, r in zip(plan_idx, pres):
                 if r["status"] != "applied":
                     continue
-                entries = [by_id[i] for i in r.get("decisions", []) if i in by_id]
-                r["decisions"] = [{"id": e["id"], "honoured": e["honoured"], "detail": e["detail"]} for e in entries]
+                sup = {s["id"]: plan_idx[s["by"]] if 0 <= s["by"] < len(plan_idx) else k
+                       for s in r.pop("superseded", [])}
+                entries = []
+                for did in r.get("decisions", []):
+                    if did in sup:
+                        j = sup[did]
+                        entries.append({"id": did, "honoured": False, "superseded_by": j,
+                                        "detail": f"superseded by op #{j} ({_brief(ops[j])}) of this call: not in the "
+                                                  "drawn plan"})
+                    elif did in by_id:
+                        e = by_id[did]
+                        entries.append({"id": e["id"], "honoured": e["honoured"], "detail": e["detail"]})
+                    else:
+                        entries.append({"id": did, "honoured": False, "detail": "no readback"})
+                r["decisions"] = entries
                 r["honoured"] = bool(entries) and all(e["honoured"] for e in entries)
-                if not r["honoured"]:
-                    un = [f"{e['id']} ({e['detail']})" for e in entries if not e["honoured"]] or ["no readback"]
-                    r["reason"] = ("; ".join(x for x in (r["reason"], "the engine did not honour: " + "; ".join(un))
-                                             if x))
+                by = sorted({e["superseded_by"] for e in entries if "superseded_by" in e})
+                if by:
+                    r["superseded_by"] = by
+                    r["reason"] = "; ".join(x for x in (r["reason"], "superseded in this call by " + ", ".join(
+                        f"op #{j} ({_brief(ops[j])})" for j in by)) if x)
+                un = [f"{e['id']} ({e['detail']})" for e in entries if not e["honoured"] and "superseded_by" not in e]
+                if un:
+                    r["reason"] = "; ".join(x for x in (r["reason"], "the engine did not honour: " + "; ".join(un))
+                                            if x)
+                if pb["note"]:
+                    r["reason"] = "; ".join(x for x in (r["reason"], pb["note"]) if x)
                 if not v.deliverable:
                     r["reason"] = ("; ".join(x for x in (r["reason"], f"v{v.idx} is not deliverable "
                                                          f"({v.checks.get('error') or v.checks.get('diffs') or 'gate'})")
-                                             if x))[:600]
+                                             if x))
+                r["reason"] = r["reason"][:900]
 
     # ---------------------------------------------------------------- edit ops
     if edit_idx:
@@ -1035,39 +2200,34 @@ def apply_ops(session, base: int, ops: list, *, tag: str | None = None, seed: in
                 shutil.copyfile(sym, wd / sym.name)
             cur = wd / "step0.sch"
             shutil.copyfile(eb.sch, cur)
-            state = precheck(session.circuit, cur)
+            infra = restage_error(session, cur)
+            if infra:
+                msg = (f"not the edit's fault: v{eb.idx}'s own saved drawing, unedited, cannot be staged again "
+                       f"({infra}), so no editor version of v{eb.idx} can pass the gate; nothing was run (plan ops "
+                       "redraw with the engine and are not affected)")
+                blame = [{"kind": "restage_error", "message": infra, "edit_blamed": False, "base": eb.idx}]
+                for k in edit_idx:
+                    try:
+                        compile_edit(*normalize(ops[k]), nm, cur)          # an invalid op is still refused
+                        results[k] = result(ops[k], "failed", msg, blame, infrastructure=True)
+                    except (KeyError, TypeError, ValueError) as e:
+                        results[k] = result(ops[k], "refused", str(e) or type(e).__name__)
+                edit_idx = []
+            state = precheck(session.circuit, cur) if edit_idx else None
             applied = []
             for step, k in enumerate(edit_idx, start=1):
                 op = ops[k]
                 name, a = normalize(op)
                 try:
-                    body = compile_edit(name, a, nm, cur)
+                    cands = compile_edit_modes(name, a, nm, cur)
                 except (KeyError, TypeError, ValueError) as e:
                     results[k] = result(op, "refused", str(e) or type(e).__name__)
                     continue
-                nxt = wd / f"step{step}.sch"
-                ok, err, _log = run_edit(cur, nxt, body, wd)
-                if not ok:
-                    results[k] = result(op, "failed", err, tcl=body)
-                    continue
-                restore_net_hints(nxt, session.circuit)
-                after = precheck(session.circuit, nxt)
-                blame = _new_problems(state, after)
-                if blame:
-                    conn = any(b.get("kind") in ("split_net", "merged_net", "missing_device", "extra_device",
-                                                 "pin_mismatch", "port_missing", "port_net_mismatch", "extra_port",
-                                                 "rail_mismatch", "net_name_mismatch") for b in blame)
-                    what = "the edit changes connectivity" if conn else "the edit creates a structural drawing error"
-                    hint = ""
-                    if name in ("swap", "align", "move") and conn:
-                        hint = (" - nets that must cross need re-routing: a plan op (relate / place / mirror_pair) "
-                                "re-realises the drawing with the router")
-                    results[k] = result(op, "failed", f"{what}: {_summary(blame)} (undone){hint}", blame, tcl=body,
-                                        sch=str(nxt))
-                    continue
-                results[k] = result(op, "applied", "", tcl=body)
-                applied.append(op)
-                cur, state = nxt, after
+                r, nxt, after = _run_candidates(session, op, name, cands, cur, state, wd, step)
+                results[k] = r
+                if r["status"] == "applied":
+                    applied.append(op)
+                    cur, state = nxt, after
             if applied:
                 vt = (tag or "edit") + ("-edit" if both and tag else "")
                 v2 = session.from_sch(cur, vt, parent=eb.idx, ops=applied)
@@ -1105,6 +2265,8 @@ def _log_call(session, base, v, ops, results, created, dt):
         pass
 
 
-__all__ = ["OPS", "OpSpec", "PLAN_OPS", "EDIT_OPS", "REL_OPS", "SIDES", "apply_ops", "apply_plan_ops", "adherence",
-           "annotate_adherence", "plan_decisions", "decision_id", "port_side_of", "compile_edit", "run_edit",
-           "restore_net_hints", "precheck", "blame_of", "normalize", "result", "ops_help", "Names"]
+__all__ = ["OPS", "OpSpec", "PLAN_OPS", "EDIT_OPS", "MOVE_OPS", "REL_OPS", "SIDES", "EDIT_PROBLEMS", "apply_ops",
+           "apply_plan_ops", "adherence", "annotate_adherence", "plan_decisions", "decision_id", "decision_value_key",
+           "port_side_of", "plan_base", "restage_error", "compile_edit", "compile_edit_modes", "reroute_body",
+           "plan_reroute", "edit_moves", "EditGeometry", "Xform", "PlanError", "run_edit", "restore_net_hints",
+           "precheck", "wire_defects", "route_metrics", "blame_of", "normalize", "result", "ops_help", "Names"]

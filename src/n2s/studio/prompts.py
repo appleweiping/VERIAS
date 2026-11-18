@@ -1,4 +1,5 @@
-"""Prompts of the studio (round 7): the engineer's system prompt, the fixed driver's requests, and SKILL.md.
+"""Prompts of the studio (round 7): the engineer's system prompt, the fixed driver's requests, the draft prompts, and
+SKILL.md.
 
 ENGINEER_SYSTEM is the one text every driver gives the model (fixed driver, API agent, Claude Code over MCP);
 `engineer_system(budget, rules)` adds the job's budget and the house rules (n2s.studio.brief.house_rules(), always
@@ -116,6 +117,56 @@ Return ONE JSON object and nothing else:
 "done": <true when nothing worth fixing is left after these ops>, "notes": "<what you see, what remains>"}}
 The ops are applied in every case; "done": true ends the review after them (an empty "ops" list also ends it)."""
 
+# ---------------------------------------------------------------------------------------------- draft arms
+# The draft step (drivers.run_fixed llm_draft / llm_draft_loop / draft_only / draft_plan_only, LLM_DESIGN.md
+# section 6) asks for the whole xschem file like the LLM-direct baseline (n2s.baselines.llm_direct7): the same
+# mechanics (netlist, house symbol table, exact instance attributes, the .sch format, one JSON object with "sch",
+# the same repair messages), and on top of them the engineer's context: house rules, the analysis brief, the learned
+# prior's decisions as hints and the slot grids of exemplars. Each context section is optional (ablation knobs).
+DRAFT_SYSTEM = """You are an analog design engineer drawing a professional, readable schematic of a netlist in the \
+xschem editor. You write the complete xschem .sch file yourself. Draw it the way the circuit would appear in a \
+textbook or in an experienced designer's schematic: organised by function, the signal path readable from the inputs \
+to the outputs, symmetric structures drawn symmetrically, and clear at a glance to a colleague who knows this kind of \
+circuit. The drawing must be electrically identical to the netlist: every device (same instance name, model and \
+parameters), every connection, and every declared port.
+
+Use the engineering context that comes with the netlist where it is given (drawing conventions, the analysis of the \
+circuit, hints of a learned layout prior, slot grids of official drawings of similar circuits). Hints and exemplars \
+are statistical defaults and examples, not an analysis of this circuit: follow them where your understanding of the \
+circuit agrees. The file is saved, reopened and netlisted by xschem and compared with the netlist; only an exact \
+drawing is used.
+
+Return ONE JSON object: {"sch": "<the complete .sch file text>", "notes": "<one line>"}."""
+
+DRAFT_REQUEST = """\
+Netlist (SPICE; the cell is the last .subckt):
+{deck}
+
+{symbols}
+
+{attributes}
+
+{xschem_format}
+{context}
+Write the schematic."""
+
+DRAFT_RULES = "# House rules\n{rules}\n"
+DRAFT_BRIEF = "# Analysis brief\n{brief}\n"
+DRAFT_HINTS = """\
+# Hints: the learned layout prior's decisions
+Pairwise relations (a's position relative to b; y down), orientation, label nets and port sides proposed by a layout \
+prior learned from official dev drawings, each with its confidence and the evidence it rests on. Statistical \
+defaults, not an analysis of this circuit; there is no picture of them.
+{hints}
+"""
+DRAFT_EXEMPLARS = "# Exemplars\n{exemplars}\n"
+# the repair messages of the LLM-direct baseline (n2s.baselines.llm_direct7.run), word for word
+DRAFT_REPAIR = ("The file was saved, reopened and netlisted by xschem. It is not yet correct:\n{feedback}\nThe picture "
+                "shows what the file contains. Fix every difference and return the complete corrected file.")
+DRAFT_NO_SCH = "No .sch text found. Return the JSON object with the complete file in 'sch'."
+DRAFT_UNREADABLE = ("The file could not be read by xschem: {error}. "
+                    "Return a corrected complete file.")
+
 RETRY = """\
 Your reply could not be used:
 - {errors}
@@ -170,14 +221,38 @@ def write_skill(path=None) -> Path:
     return p
 
 
+def draft_request(deck: str, symbols: str, attributes: str, xschem_format: str, *, rules: str = "", brief: str = "",
+                  hints: str = "", exemplars: str = "") -> tuple[str, list[str]]:
+    """The draft request: the direct baseline's mechanics (deck, symbol table, instance attributes, file format) plus
+    the context sections that are given; an empty section is left out. Returns (text, names of the sections in it)."""
+    ctx, sections = [], []
+    for key, txt, fmt, field in (("house_rules", rules, DRAFT_RULES, "rules"), ("brief", brief, DRAFT_BRIEF, "brief"),
+                                 ("prior_hints", hints, DRAFT_HINTS, "hints"),
+                                 ("exemplars", exemplars, DRAFT_EXEMPLARS, "exemplars")):
+        if txt and txt.strip():
+            ctx.append(fmt.format(**{field: txt.strip()}))
+            sections.append(key)
+    context = ("\n" + "\n".join(ctx)) if ctx else ""
+    return DRAFT_REQUEST.format(deck=deck, symbols=symbols, attributes=attributes, xschem_format=xschem_format,
+                                context=context), sections
+
+
 __all__ = [
     "AGENT_TASK",
+    "DRAFT_EXEMPLARS",
+    "DRAFT_HINTS",
+    "DRAFT_NO_SCH",
+    "DRAFT_REPAIR",
+    "DRAFT_REQUEST",
+    "DRAFT_SYSTEM",
+    "DRAFT_UNREADABLE",
     "ENGINEER_SYSTEM",
     "LOOK_REQUEST",
     "PLAN_REQUEST",
     "RETRY",
     "SKILL_PATH",
     "agent_task",
+    "draft_request",
     "engineer_system",
     "skill_text",
     "write_skill",

@@ -32,6 +32,9 @@ Procs (coordinates in schematic units; displacements should be multiples of the 
     n2s_wire_list                {{I X1 Y1 X2 Y2} ...}
     n2s_pins NAME                {{PIN X Y} ...}
     n2s_anchor NAME              {X Y}
+    n2s_place NAME X Y ROT FLIP  place an instance exactly (no wire stretching: used with n2s_replace_wires)
+    n2s_replace_wires {DELS} {ADDS}   delete wires {x1 y1 x2 y2} (exact end points, each must exist), append ADDS;
+                                 ops.py compiles a re-routed move / flip / swap / align to these two procs
     n2s_run_user SCRIPT          run an expert script in a safe interpreter: the n2s_* procs above and a
                                  restricted `xschem` command (no load/save/exit/netlist/print, no file or exec access)
 
@@ -49,7 +52,8 @@ and blamed.
 from __future__ import annotations
 
 USER_PROCS = ("n2s_move", "n2s_moveto", "n2s_move_set", "n2s_flip", "n2s_swap", "n2s_align", "n2s_nudge_seg",
-              "n2s_addwire", "n2s_delwire", "n2s_wire_list", "n2s_pins", "n2s_anchor", "n2s_wires", "n2s_insts")
+              "n2s_addwire", "n2s_delwire", "n2s_wire_list", "n2s_pins", "n2s_anchor", "n2s_wires", "n2s_insts",
+              "n2s_place", "n2s_replace_wires")
 
 XSCHEM_ALLOWED = ("get", "instance_coord", "instance_pins", "instance_pin_coord", "instance_list", "instance_bbox",
                   "instance_net", "instance_nodemap", "getprop", "setprop", "select", "unselect_all", "selected_set",
@@ -125,8 +129,8 @@ proc n2s_addwire {x1 y1 x2 y2} {
 
 # ------------------------------------------------------------------ instances and pins
 proc n2s_inst_rec {name} {
-  set rec [xschem instance_coord $name]
-  if {[llength $rec] < 6} { error "no instance $name" }
+  # xschem 3.4.4 reports a missing instance as "xschem instance_net: instance not found"
+  if {[catch {xschem instance_coord $name} rec] || [llength $rec] < 6} { error "no instance $name in the drawing" }
   return $rec
 }
 proc n2s_pins {name} {
@@ -575,6 +579,33 @@ proc n2s_nudge_seg {x1 y1 x2 y2 dx dy} {
   }
   foreach k [lsort -integer -decreasing -unique $del] { n2s_delwire $k }
   foreach s $add { n2s_addwire {*}$s }
+}
+
+# ------------------------------------------------------------------ planned edits (ops.plan_reroute)
+# place an instance exactly (origin, rotation, flip); its wires are NOT stretched (the plan replaces them)
+proc n2s_place {name x y rot flip} {
+  n2s_inst_rec $name
+  xschem move_instance $name [n2s_num $x] [n2s_num $y] $rot $flip
+}
+# delete the wires with exactly these end points (either direction; each must exist), then append new segments
+proc n2s_replace_wires {dels adds} {
+  set wl [n2s_wire_list]
+  set idx {}
+  foreach d $dels {
+    lassign $d x1 y1 x2 y2
+    set found -1
+    foreach w $wl {
+      lassign $w i a b c e
+      if {$i in $idx} { continue }
+      if {([n2s_peq $a $b $x1 $y1] && [n2s_peq $c $e $x2 $y2]) || ([n2s_peq $a $b $x2 $y2] && [n2s_peq $c $e $x1 $y1])} {
+        set found $i; break
+      }
+    }
+    if {$found < 0} { error "no wire $x1 $y1 $x2 $y2" }
+    lappend idx $found
+  }
+  foreach i [lsort -integer -decreasing -unique $idx] { n2s_delwire $i }
+  foreach s $adds { n2s_addwire {*}$s }
 }
 
 # ------------------------------------------------------------------ listing (for scripts and debugging)
