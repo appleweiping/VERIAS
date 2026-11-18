@@ -98,3 +98,37 @@ byte-identical to before (90 dev references + 30 drafts).
   The remaining gap is layout judgement (what to put where), which the brief, exemplars and look -> fix address.
 - Decision: candidate B uses pinned placement (drivers: `plan_from_drawing(..., pin=True)`, drawn with
   `draw_plan {"from": "v<draft>"}`); `oracle_pin` is a run7 diagnostic arm next to `oracle`.
+
+## 2026-11-18: live pilot of the draft method on the 30-pair probe (code 7a431180, before the readability work)
+
+Run: `scripts/r7/run_studio.py --split dev --arm llm_draft_loop --ids <dev_probe30> --jobs 2`, with the derived arms
+(`draft_only`, `draft_plan_only`, `llm_draft` @llm_draft_loop). Draft prompt: brief + house rules + prior proposal +
+3 exemplars. Compared with LLM-direct (round-7 house rules, no context) on the same pairs; all arms 30/30 deliverable.
+
+| arm | DF-X_all | simple | medium | complex | crossings | bends | util | calls |
+|---|---|---|---|---|---|---|---|---|
+| llm_direct (no context) | 0.628 | 0.745 | 0.652 | 0.487 | 0.37 | 10.3 | 0.18 | 1.23 |
+| draft_only (A: the draft with context) | 0.647 | 0.747 | 0.697 | 0.496 | 0.30 | 10.1 | 0.17 | 1.20 |
+| draft_plan_only (B: the draft pinned) | 0.655 | 0.749 | 0.699 | 0.517 | 0.57 | 14.2 | 0.10 | 1.20 |
+| llm_draft (A or B, learned selection) | 0.646 | 0.740 | 0.697 | 0.499 | 0.33 | 10.5 | 0.15 | 1.20 |
+| llm_draft_loop (+ look -> fix) | 0.644 | 0.740 | 0.694 | 0.499 | 0.33 | 10.5 | 0.15 | 2.37 |
+
+Paired vs llm_direct: draft_only +0.019 [-0.014, 0.053] (14/3/13); B +0.027 [-0.004, 0.058] (16/4/10);
+llm_draft_loop +0.017 [-0.015, 0.048].
+
+Reading:
+1. **Context helps the draft only a little** (+0.019, n.s.; medium +0.045). Claude's arrangement is about the same
+   with or without the brief, prior proposal and exemplars, so the information is either not used or not what is
+   missing. The layout-judgement diagnosis (in progress) measures which.
+2. **B is the most faithful candidate but the least readable** (bends 14.2 vs 10.1, crossings 0.57 vs 0.30, util
+   0.10 vs 0.17): the engine's wiring, spacing and port tails cost readability; this is what the readability work
+   (READABILITY_SPEC.md) addresses.
+3. **Selection picks A 24/30** (B 6/30); mean o2 regret 0.018 (12 pairs > 0.01). The score prefers A's compactness
+   and B's drawcheck findings count against it, so it partly encodes the same readability gap.
+4. **Look -> fix changes nothing measurable**: 19/30 pairs accept the drawing without operations; the other 11
+   apply 1-18 operations, all local presentation fixes (text collisions, label overlaps: `move` by 40 px), never
+   an arrangement change. DF-X -0.002. Claude judges its own drawing by readability, and by readability it is
+   already fine; nothing in its feedback tells it the arrangement differs from the professional convention.
+Decision: the loop as built is presentation polish, not an LLM contribution to the arrangement. Redesign after the
+diagnosis (what feedback or knowledge would change the arrangement), and re-measure after the engine readability
+changes (B's readability, selection).
