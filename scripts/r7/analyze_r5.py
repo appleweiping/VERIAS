@@ -293,6 +293,27 @@ def implicated(rows: list, dd: dict, a: str = "draft_only", b: str = "draft_only
     return {"pairs": out, "by_kind": {k: dict(v) for k, v in sorted(agg.items())}}
 
 
+def levels_vs_rows(rows: list, root: Path, a: str = "draft_only", b: str = "draft_only-nobrief") -> dict:
+    """Per pair: how much more the brief draft put same-level devices in one row than the nobrief draft (the
+    'levels' claim), against the row_ari and DF-X differences (Spearman)."""
+    from scipy.stats import spearmanr
+    A, Bn = load(root / f"dev/{a}.jsonl"), load(root / f"dev/{b}.jsonl")
+    xs, dr, dd, per = [], [], [], {}
+    for r in rows:
+        if r["kind"] != "levels" or a not in r or b not in r:
+            continue
+        p = r["pair"]
+        x = r[a][0] / r[a][1] - r[b][0] / r[b][1]
+        y = (term(Bn[p], "row_ari", 2) or 0.0) - (term(A[p], "row_ari", 2) or 0.0)
+        z = (score(Bn[p], 2) or 0.0) - (score(A[p], 2) or 0.0)
+        xs.append(x), dr.append(y), dd.append(z)
+        per[p] = {"pull": round(x, 3), "d_row_ari": round(y, 3), "d_dfx": round(z, 3),
+                  "official": round(r["official"][0] / r["official"][1], 3)}
+    s1, s2 = spearmanr(xs, dr), spearmanr(xs, dd)
+    return {"n": len(xs), "spearman_row_ari": [float(s1.statistic), float(s1.pvalue)],
+            "spearman_dfx": [float(s2.statistic), float(s2.pvalue)], "per_pair": per}
+
+
 def devwide_rates(conv: dict) -> dict:
     return {k: {kk: v[kk] for kk in ("k", "n", "rate")} for k, v in sorted((conv.get("rates") or {}).items())
             if k.startswith("brief_")}
@@ -330,9 +351,9 @@ def main(argv=None) -> int:
     cl = drafts_claims(main_runs, root, man, pairs, arms)
     res["claims_on_drafts"] = {arm: rate_of(cl["rows"], arm) for arm in ["official"] + arms}
     res["implicated"] = implicated(cl["rows"], res["knobs"]["arms"]["draft_only-nobrief"]["per_pair_v2"])
+    res["levels_vs_rows"] = levels_vs_rows(cl["rows"], root)
     from n2s.studio.brief import conventions
     res["devwide_rates"] = devwide_rates(conventions())
-    res["claim_rows"] = cl["rows"]
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(res, indent=1, default=str))
     _print_knobs(res)
@@ -344,6 +365,9 @@ def main(argv=None) -> int:
         print(f"  {kind:22s}", " ".join(f"{arm[-8:]}={res['claims_on_drafts'][arm].get(kind, {}).get('rate') or 0:.2f}"
                                          for arm in ["official"] + arms))
     print("implicated by kind:", json.dumps(res["implicated"]["by_kind"])[:1500])
+    lv = res["levels_vs_rows"]
+    print(f"levels pull vs row_ari: n={lv['n']} rho={lv['spearman_row_ari'][0]:.2f} p={lv['spearman_row_ari'][1]:.3f}; "
+          f"vs DF-X rho={lv['spearman_dfx'][0]:.2f} p={lv['spearman_dfx'][1]:.3f}")
     return 0
 
 

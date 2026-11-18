@@ -14,7 +14,9 @@ Statistics (device names of input.sp and reference.json correspond by constructi
                  parts vertical; diff-pair halves level, mirrored, level & mirrored; tail below its pair and centred;
                  mirror devices level; mirror reference at an end of its row; cascode stacked in one column;
                  inputs left of outputs; symmetric neighbours (same-kind transistors side by side in one row, by
-                 relation: sym_inward@shared_gate, sym_outward@shared_channel, ...; n2s.studio.arrangecheck)
+                 relation: sym_inward@shared_gate, sym_outward@shared_channel, ...; n2s.studio.arrangecheck);
+                 R5: brief_<kind>_<test>[@qualifier], each statement of the analysis brief that implies something
+                 about the drawing and how often the official drawing follows it (n2s.studio.briefclaims)
   categorical    diff-pair gate style (outward / inward / same side); mirror reference position (left / right /
                  between); facing of symmetric neighbours per relation (sym_facing@<relation>)
   labels         P(net drawn as labels | net class, fan-out bucket); by declared-port flag; per dataset
@@ -70,6 +72,15 @@ class Rates:
         if ok:
             self.k[name]["*"] += 1
             self.k[name][ds] += 1
+        if desc:
+            self.desc.setdefault(name, desc)
+
+    def addk(self, name: str, k: int, n: int, ds: str, desc: str = ""):
+        """k followed of n instances at once (counted tests: device pairs, path steps)."""
+        self.n[name]["*"] += n
+        self.n[name][ds] += n
+        self.k[name]["*"] += k
+        self.k[name][ds] += k
         if desc:
             self.desc.setdefault(name, desc)
 
@@ -342,6 +353,29 @@ def pair_stats(pid: str, row: dict, R: Rates, C: Cats, D: Dists, L: dict, P: dic
                     "right" if cen[diode][0] > max(xs) + TIE * p else "between"
                 C.add("bias_diode_position", pos, ds, "bias-branch diode relative to the devices it biases")
                 radd("bias_diode_at_end", pos != "between", conf, "bias-branch diode outside the devices it biases")
+
+    # ---------------------------------------------------------------- the brief's statements (LLM_SPEC R5)
+    # every statement of the analysis brief that implies something about the drawing (n2s.studio.briefclaims: a
+    # structure's house-rule arrangement, a signal path left to right, a stack level as a row, a rail-like net drawn
+    # as a rail, ...), as brief_<kind>_<test> with qualifiers (@confidence, @series / @shared node, @one / @several
+    # outputs, @<function>): the precision of the statement as drawing guidance, the brief's {{pct:...}} rates
+    from types import SimpleNamespace
+
+    from n2s.studio.brief import brief_data
+    from n2s.studio.briefclaims import KIND_TESTS, Geo, check, claims, counts
+    data = brief_data(SimpleNamespace(circuit=c, st=st, deck_text=(d / "input.sp").read_text(), name=pid))
+    geo = Geo(rr)
+    for cl in claims(data, c):
+        test, why = KIND_TESTS[cl["kind"]]
+        res = check(cl, geo, circuit_type=row.get("type"))
+        if test not in res:
+            continue
+        k, n = counts(res[test])
+        name = f"brief_{cl['kind']}_{test}"
+        R.addk(name, k, n, ds, why)
+        q = str(cl.get("qual") or "-")
+        for qq in ([q] + (q.split("|") if "|" in q else [])) if q != "-" else []:
+            R.addk(f"{name}@{qq}", k, n, ds, f"{why} ({qq})")
 
     # ---------------------------------------------------------------- symmetric neighbours (LLM_SPEC R2, H3.7)
     # same-kind transistors side by side in one row, by what they share (n2s.studio.arrangecheck, the same function

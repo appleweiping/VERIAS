@@ -800,3 +800,113 @@ Reading:
 4. One draft per pair and arm: the -noprior difference (a re-draw with nearly the same context) has the CI
    [-0.031, +0.026], an upper bound for the run-to-run noise of a single comparison. Only -nobrief and -norules clear
    it.
+
+## 2026-11-18: R5 part 2, why the brief hurt (offline diagnosis on the knob drafts; dev-wide claim precision)
+
+No model calls. Inputs: the saved draft requests and scored drawings of the knob arms (<main>/runs/r7/dev, read
+only), their v2 records (runs/r5_dfx2), the probe30 official drawings, and every dev official drawing outside the
+hold-out families (learn_conventions, 2392 drawings). Code: n2s.studio.briefclaims (each statement of the brief that
+implies something about the drawing, with a reference-free test), learn_conventions (rates brief_<kind>_<test>
+[@qualifier]; learned_conventions.json regenerated with --no-index: 89 new keys, every old key identical),
+scripts/r7/analyze_r5.py -> results/r7/r5_brief.json. The version-1 brief is rebuilt by the current code exactly as
+the runs sent it (30 / 30 pairs byte-equal to the saved request section; brief.py is unchanged since b0577d19).
+
+**Request lengths at b0577d19** (draft_only, characters of the user message; means per tier)
+
+| tier | n devices (median) | request | brief section | brief share | hints | exemplars | house rules |
+|---|---|---|---|---|---|---|---|
+| simple | 6 | 18,047 | 1,857 | 10.1% | 2,075 | 1,126 | 7,996 |
+| medium | 17.5 | 29,067 | 4,001 | 13.5% | 7,523 | 1,813 | 7,996 |
+| complex | 36.5 | 38,191 | 6,143 | 16.0% | 8,715 | 3,075 | 7,996 |
+
+Brief parts (characters, simple / medium / complex): header 294 / 302 / 310, ports-rails-pairs-cells 235 / 289 /
+412, device list 348 / 1,190 / 1,494, high fan-out 10 / 49 / 98, structures 164 / 1,024 / 2,475, signal and feedback
+211 / 222 / 278, branches 79 / 246 / 106, stack levels 82 / 143 / 229, hypotheses 270 / 371 / 576.
+
+**Each statement on the drafts** (share of claim instances followed; counted claims per device pair / path step;
+probe30; official = the official drawings of the same pairs)
+
+| statement | official | draft_only | -noprior | -noex | -nobrief | -norules | llm_direct |
+|---|---|---|---|---|---|---|---|
+| stack levels as rows | 0.41 | 0.70 | 0.67 | 0.63 | **0.56** | 0.57 | **0.56** |
+| stack levels in order | 0.73 | 0.88 | 0.85 | 0.84 | 0.81 | 0.84 | 0.80 |
+| branch as a column (per step) | 0.51 | 0.54 | 0.57 | 0.55 | 0.57 | 0.61 | 0.56 |
+| rail-like net drawn as a rail (7 nets) | 0.29 | 1.00 | 1.00 | 0.86 | 0.71 | 1.00 | 0.71 |
+| high fan-out net labelled | 0.39 | 0.62 | 0.59 | 0.55 | 0.58 | 0.88 | 0.62 |
+| "bias line" labelled | 0.00 | 0.29 | 0.43 | 0.29 | 0.29 | 0.71 | 0.43 |
+| port-direction side | 0.47 | 0.32 | 0.29 | 0.29 | 0.26 | 0.68 | 0.24 |
+| signal path left to right (per step) | 0.84 | 0.84 | 0.84 | 0.85 | 0.79 | 0.81 | 0.82 |
+| feedback outside the path | 0.50 | 0.35 | 0.50 | 0.30 | 0.40 | 0.45 | 0.40 |
+| diff pair level and mirrored | 0.71 | 0.68 | 0.64 | 0.64 | 0.61 | 0.39 | 0.50 |
+| tail centred | 0.55 | 0.37 | 0.39 | 0.45 | 0.39 | 0.50 | 0.34 |
+| mirror in one row | 0.88 | 0.82 | 0.85 | 0.82 | 0.85 | 0.97 | 0.79 |
+| mirror reference at an end | 0.79 | 0.97 | 0.94 | 0.91 | 0.94 | 0.94 | 0.94 |
+| mirror load in one row | 1.00 | 0.86 | 0.91 | 0.91 | 0.95 | 0.91 | 1.00 |
+| cascode in one column | 0.57 | 0.64 | 0.67 | 0.62 | 0.64 | 0.72 | 0.61 |
+| bias leg outside its users | 0.69 | 0.84 | 0.84 | 0.81 | 0.81 | 0.81 | 0.84 |
+
+The level-row pull is the one statement that separates the arms with the brief (0.63-0.70) from those without it
+(0.56), against an official 0.41 (dev-wide 0.36); with the brief but without the house rules it is absent (0.57).
+Per pair, the brief draft's excess over the nobrief draft correlates with the row_ari difference (Spearman 0.47,
+p 0.012, n=28) but not with the DF-X difference (0.08, p 0.69).
+
+**The 19 + 6 pairs** (nobrief - brief DF-X v2; a statement listed as official / brief draft / nobrief draft, the
+share of its instances followed, margin 0.05; the lead's 18 + 6 on 29 pairs plus i2n-1733)
+
+| pair | nobrief - brief | brief draft followed it, official does not (implicated) | brief draft followed it, official too | nobrief draft followed it, official too |
+|---|---|---|---|---|
+| ag-972 | +0.288 | levels 0.00/1.00/0.00; levels_order 0.85/1.00/0.85 | - | - |
+| ar-2052 | +0.143 | - | - | - |
+| ag-2580 | +0.124 | - | mirror_load[high] XM19 1.00/1.00/0.00; branch 0.50/0.50/0.00 | branch 1.00/0.50/1.00; high_fanout n3 1.00/0.00/1.00 |
+| ar-6206 | +0.120 | levels 0.00/0.43/0.29 | - | branch 1.00/0.00/1.00; levels_order 0.62/0.38/0.50 |
+| i2n-1733 | +0.119 | levels 0.46/0.64/0.46; levels_order 0.85/0.91/0.85 | port_dir[out] Vc 1.00/1.00/0.00 | - |
+| amsnet-642 | +0.110 | signal_path[names] 0.50/1.00/0.50; levels 0.46/0.64/0.46 | - | - |
+| amsnet-607 | +0.073 | - | - | - |
+| ag-1474 | +0.062 | high_fanout X 0.00/1.00/0.00 | levels 0.83/0.58/0.42; high_fanout VZ 1.00/1.00/0.00 | branch 1.00/0.50/1.00; branch 0.50/0.00/0.50; branch 0.60/0.40/0.60 |
+| ar-510 | +0.055 | - | - | - |
+| ag-1077 | +0.041 | - | - | - |
+| ag-1758 | +0.041 | - | levels_order 0.93/0.93/0.80 | high_fanout Z 1.00/0.00/1.00 |
+| i2n-1732 | +0.038 | levels 0.37/0.45/0.37 | - | - |
+| ag-1546 | +0.033 | mirror_ref_end[medium|several] XM11 0.00/1.00/0.00; bias_branch[medium] XM11 0.00/1.00/0.00; levels 0.54/0.79/0.67; high_fanout n1 0.00/1.00/0.00; high_fanout VB2 0.00/1.00/0.00; bias_line n1 0.00/1.00/0.00 | - | - |
+| ag-2533 | +0.032 | high_fanout n3 0.00/1.00/0.00; bias_line n3 0.00/1.00/0.00 | tail_centred[high] XM11 1.00/1.00/0.00; tail_centred[high] XMD2 1.00/1.00/0.00 | - |
+| ag-2484 | +0.017 | levels_order 0.65/0.95/0.89 | - | tail_centred[high] XM11 1.00/0.00/1.00; tail_centred[high] XMD2 1.00/0.00/1.00 |
+| ag-2456 | +0.009 | levels 0.35/0.89/0.46; levels_order 0.64/0.97/0.78; high_fanout VOUT 0.00/1.00/0.00 | high_fanout VG2 1.00/1.00/0.00; high_fanout VC 1.00/1.00/0.00 | diff_pair[medium] XM12,XM13 1.00/0.00/1.00; diff_pair[medium] XMD4,XMD3 1.00/0.00/1.00; tail_centred[high] XM11 1.00/0.00/1.00 |
+| ct-013 | +0.006 | - | - | - |
+| ag-1211 | +0.006 | diff_pair[medium] XM17,XM19 0.00/1.00/0.00; tail_centred[medium] XM5 0.00/1.00/0.00; branch 0.00/0.50/0.00; levels 0.44/0.49/0.40; rail_like VIN 0.00/1.00/0.00; high_fanout VP 0.00/1.00/0.00; port_dir[in] VCONT5 0.00/1.00/0.00 | branch 0.50/0.50/0.00; port_dir[in] VCONT2 1.00/1.00/0.00; port_dir[in] VCONT4 1.00/1.00/0.00 | cascode[medium|shared] XM7,XM9 1.00/0.00/1.00; cascode[medium|shared] XM6,XM8 1.00/0.00/1.00; branch 0.67/0.33/0.67 |
+| ag-1324 | +0.002 | levels 0.19/0.55/0.19; rail_like VIN 0.00/1.00/0.00; high_fanout VP 0.00/1.00/0.00 | mirror[high|several] XMP11 1.00/1.00/0.00; levels_order 0.68/0.72/0.61; high_fanout VB3 1.00/1.00/0.00 | mirror_load[high] XMN2 1.00/0.00/1.00; mirror_load[high] XMN1 1.00/0.00/1.00 |
+| ag-2460 | -0.011 | levels 0.59/0.95/0.29; levels_order 0.89/0.94/0.68; high_fanout VB3 0.00/1.00/0.00; high_fanout VOUT 0.00/1.00/0.00 | high_fanout VA 1.00/1.00/0.00 | tail_centred[high] XM11 1.00/0.00/1.00; mirror_load[high] XM18 1.00/0.00/1.00 |
+| i2n-1347 | -0.013 | diff_pair[medium] XQ4,XQ11 0.00/1.00/0.00 | cascode[low|series] XQ4,XQ5 1.00/1.00/0.00; feedback XQ6 1.00/1.00/0.00 | feedback XQ4 1.00/0.00/1.00; feedback XQ7 1.00/0.00/1.00; feedback XQ11 1.00/0.00/1.00 |
+| ag-1446 | -0.021 | - | - | port_dir[in] VCONT1 1.00/0.00/1.00 |
+| ag-2334 | -0.021 | - | branch 1.00/1.00/0.00; high_fanout GATE 1.00/1.00/0.00 | tail_centred[high] XM2 1.00/0.00/1.00; mirror[medium|one] XM7 1.00/0.00/1.00 |
+| ar-2393 | -0.062 | diff_pair[medium] XMR4,XMC4 0.00/1.00/0.00; tail_centred[high] XMB23 0.00/1.00/0.00; tail[medium] XMR3 0.00/1.00/0.00; high_fanout VCMFB 0.00/1.00/0.00 | cascode[medium|shared] XMR1,XMR2 1.00/1.00/0.00; cascode[low|shared] XMR2,XMR1 1.00/1.00/0.00; branch 1.00/1.00/0.67; levels 0.84/0.76/0.64 | branch 0.67/0.33/0.67; branch 0.67/0.33/0.67 |
+| ag-2455 | -0.176 | diff_pair[medium] XM12,XM13 0.00/1.00/0.00; signal_path[topology] 0.75/1.00/0.75 | diff_pair[medium] XMD4,XMD3 1.00/1.00/0.00; tail[medium] XMD1 1.00/1.00/0.00; cascode[medium|shared] XM28,XM32 1.00/1.00/0.00; signal_path[topology] 1.00/1.00/0.50; feedback XMD1 1.00/1.00/0.00 | - |
+
+- Wins (19): the brief draft followed a statement the official drawing does not follow in 12; the stack-level rows in
+  9 of them (ag-972, ar-6206, i2n-1733, amsnet-642, i2n-1732, ag-1546, ag-2456, ag-1211, ag-1324); labels on high
+  fan-out or "bias line" nets in 6 (ag-1474, ag-1546, ag-2533, ag-2456, ag-1211, ag-1324); "draw it like a rail"
+  (VIN) in 2 (ag-1211, ag-1324); a medium-confidence pair or tail drawn by its rule in 2 (ag-1211, ag-1546's
+  several-output mirror with its reference at an end). In 7 wins (ar-2052, ag-2580, amsnet-607, ar-510, ag-1077,
+  ag-1758, ct-013) no statement separates the two drafts: re-draw noise or something the claims do not see.
+- Losses (6): in 5 the nobrief draft broke structures the brief draft and the official drawing share (high tails
+  centred: ag-2460, ag-2334; mirror loads: ag-2460; cascodes: ar-2393, i2n-1347, ag-2455; feedback outside the path:
+  i2n-1347, ag-2455; ag-2455's medium pair XMD4 / XMD3 with its tail); ag-1446 differs by one port side. The brief
+  draft also followed medium-confidence pairs the official does not draw as pairs in 3 losses (ar-2393, i2n-1347,
+  ag-2455).
+
+**Per-claim precision dev-wide** (official drawings, hold-out families excluded; rates.brief_* in
+learned_conventions.json): see the table in LLM_DESIGN R5 "Why the brief hurt". The low ones: stack levels as rows
+36% (48,105 pairs), branch as a column 54% per step, feedback outside the forward path 37%, rail-like drawn as a rail
+25%, high fan-out labelled 24%, "bias line" labelled 0%, port-direction side 41% (in) / 45% (out), function
+hypotheses RF / LC 50%, current mirror / bias 43%, logic 30% (all functions 71%); medium tails centred 39%; mirrors
+with several outputs: reference at an end 57% (high) / 26% (medium). High: diff pair high 94%, tail high 97% / 85%,
+mirror load 91%, mirror one output 79-96% in a row, cross-coupled 89%, inverter 92%, signal path left to right 83%.
+
+Reading:
+1. The measured cause is the stack-level line: a list the drafts turn into rows that designers do not draw (36%),
+   the term it costs (row_ari) is the term that moved most, and it explains 9 of the 19 wins.
+2. Several smaller statements point the same way (rails, labels for high fan-out / bias nets, port sides,
+   misrecognised functions) and are imprecise dev-wide.
+3. The structure statements carry the brief's value: the 5 structure-related losses, and the diff pairs drawn as
+   pairs more often with the brief. The redesign keeps them, with their measured rates.
+4. Length is not the cause: the brief is 10-16% of the request and hurts most on simple circuits, where it is
+   shortest; a fifth to a third of it repeats the netlist.

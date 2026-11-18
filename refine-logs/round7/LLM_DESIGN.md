@@ -641,3 +641,91 @@ all-label rungs stay deliverable.
    well above it.
 3. C changes on 2 of 41 gated pairs (ag-2560 -0.020, ag-2580 -0.013).
 4. B' + R4 - B: +0.0103 [+0.0054, +0.0160] (29 W / 6 L) on dev90; +0.0124 [+0.0009, +0.0254] on probe30.
+
+### R5: what the draft is shown (brief, hints, exemplars), redirected by the live knob ablations
+
+The live knob ablations of the draft (DEV_LOG R5 part 1; dev_probe30, one live draft per pair and arm) gave, against
+draft_only (DF-X v2): -nobrief +0.034 [+0.005, +0.062] (19 W / 5 T / 6 L; simple +0.066, medium +0.039, complex
+-0.003), -noex -0.032 [-0.076, +0.006], -noprior -0.003 [-0.031, +0.026], -norules -0.037 [-0.066, -0.008]. The
+project rule: a component whose removal leaves the result unchanged or better is badly designed and is redesigned
+so that it helps, not kept and not grown. So: the brief is redesigned from a diagnosis of why it hurt, the hints
+(neutral) are pruned, the exemplars (they help) are sharpened, the house rules (they help) stay. Each old form stays
+reproducible under a knob (-briefv1, -hintsv1, -exv1); -nobrief, -noprior and -noex stay.
+
+#### Why the brief hurt (diagnosis; DEV_LOG R5 part 2)
+
+**Method.** `n2s.studio.briefclaims` turns every statement of the version-1 brief that implies something about the
+drawing into a claim with a reference-free test (rows and columns at 0.35 pitch, as learn_conventions): a structure
+and the arrangement its house rule asks for (diff pair level and mirrored, tail on the rail side and centred, mirror
+in one row with the reference at an end, cascode in its device's column, bias leg outside its users, ...), a signal
+path read left to right, a feedback element outside the forward path, a branch line read as a column, the stack-level
+line read as rows (and its order as top-to-bottom), "draw it like a rail" for a rail-like net, a high fan-out net or
+a "bias line" read as a label candidate, the port-direction hypotheses (input left, output right) and the
+circuit-function hypotheses (checked against the benchmark's type label). The same claims are checked on the
+official drawing and on every arm's draft (probe30), and dev-wide on the official drawings (learn_conventions:
+rates brief_<kind>_<test>[@qualifier], hold-out families excluded, 2392 drawings). The brief is rebuilt exactly
+(30 / 30 pairs equal the saved request text).
+
+**Finding 1 - the stack-level line is read as rows, and designers do not draw it that way.** The brief ends its
+paths with "stack levels, top first (channel stacking; L0 = supply side): L0: ... | L1: ...". Dev-wide, two devices
+of one level share a row in only 36% of 48,105 device pairs (2147 drawings); on the probe's official drawings 41%.
+Every draft that saw the brief together with the house rules put same-level devices in one row far more often:
+draft_only 0.70, -noprior 0.67, -noex 0.63, against 0.56 for -nobrief and LLM-direct (no brief). (With the brief but
+without the house rules, -norules, 0.57: the pull needs both, plausibly H1.4's "current flows down" read through the
+explicit level list.) Per pair, how much more the brief draft did it than the nobrief draft predicts the row loss:
+Spearman 0.47 (p 0.012, n=28) against the row_ari difference, 0.08 against DF-X. In 9 of the 19 pairs the brief lost,
+the brief draft followed the level rows where the official drawing and the nobrief draft do not (ag-972, the largest
+difference +0.288: rows {M5}, {M3, M6}, {M1, M4}, {M2} exactly as listed, the official and the nobrief draft
+staggered; ar-6206, i2n-1733, amsnet-642, i2n-1732, ag-1546, ag-2456, ag-1211, ag-1324). The level order (a lower
+level above) holds in 74.5% dev-wide, but H1.4 already states the measured rule for connected pairs (93%).
+
+**Finding 2 - several statements have low precision as drawing guidance** (dev-wide rate of the implied drawing):
+
+| statement (version 1) | implied drawing | dev rate (n) | draft with brief / without / official (probe) |
+|---|---|---|---|
+| stack levels L0 / L1 / ... | one row per level | **36%** (48,105 pairs) | 0.70 / 0.56 / 0.41 |
+| stack levels | lower level above | 74.5% (89,147) | 0.88 / 0.81 / 0.73 |
+| branch: VDD - M5 - n2 - M3 - ... | one column (per step) | **54%** (9,078 steps) | 0.54 / 0.57 / 0.51 |
+| H "net X acts as a supply rail ...; draw it like a rail" | drawn in pieces like a rail | **25%** (131) | 1.00 / 0.71 / 0.29 (7 nets) |
+| high fan-out nets: ... | (a label candidate) | labelled **24%** (4,483) | 0.62 / 0.58 / 0.39 |
+| H "net n12 is a bias line" (auto-named nets only) | (a label, H6.2) | labelled **0%** (683) | 0.29 / 0.29 / 0.00 |
+| H "port X is probably an input / output" | input left / output right | **41% / 45%** (804 / 458) | 0.32 / 0.26 / 0.47 |
+| feedback: X gate on n (depth) acts on m | outside the forward path (H5.2) | **37%** (414) | 0.35 / 0.40 / 0.50 |
+| signal: in -[M1 g>d]-> ... -> out | left to right (per step) | 83% (2,847 steps) | 0.84 / 0.79 / 0.84 |
+| diff_pair high / medium / low | level and mirrored (H3.1) | 94% / 75% / 76% (317 / 429 / 121) | 0.68 / 0.61 / 0.71 |
+| tail high / medium | rail side (H3.3) | 97% / 67% (615 / 220) | |
+| tail high / medium | centred (H3.3) | 85% / **39%** | 0.37 / 0.39 / 0.55 |
+| mirror, one output, high / medium | one row (H4.1) | 79% / 96% (223 / 500) | |
+| mirror, several outputs, high / medium | one row (H4.1) | 63% / 92% (106 / 134) | |
+| mirror, several outputs, high / medium | reference at an end (H4.1) | **57% / 26%** | 0.97 / 0.94 / 0.79 (all mirrors) |
+| mirror_load | one row (H3.5) | 91% (417) | 0.86 / 0.95 / 1.00 |
+| cascode, series node / shared node | one column (H3.6) | 68% / 56% (771 / 919) | 0.64 / 0.64 / 0.57 |
+| bias_branch | diode outside its users (H4.2) | 78% (1,380) | 0.84 / 0.81 / 0.69 |
+| cross_coupled / inverter / load / cm_sense | level and mirrored / stacked / level / level | 89% / 92% / 92% / 97% | |
+
+**Finding 3 - recognition errors** (no ground truth for structure identity; the measurable parts): the
+circuit-function hypotheses agree with the benchmark's type label in 71% (1,694), but RF / LC in 50% (236; e.g.
+ag-1446, a charge-pump power circuit with one inductor, is called "LNA, oscillator or tuned stage"), "current mirror /
+bias network" in 43% (254) and "logic / inverter chain" in 30% (23); amplifier 84%, small-signal 90%, switched-
+capacitor 88%, bandgap 73%, LDO 81%, feedback divider 98%. "Probably an input" ports (class other, drives gates only:
+mostly control and bias voltages) are on the left in 41%. A rail-like net (VIN of an LDO: the supply of the pass
+device) is right as electrical topology and wrong as a drawing cue (drawn as a rail in 25%). Medium-confidence
+pairs and tails are drawn as their rule says only 75% / 39-67% of the time: about one in four medium "pairs" is not
+drawn as a pair.
+
+**Finding 4 - length is not the cause, duplication is.** The brief is 10.1% of the request on simple circuits (1.9k
+of 18.0k characters), 13.5% on medium (4.0k of 29.1k), 16.0% on complex (6.1k of 38.2k). It hurts most where it is
+shortest (simple +0.066 without it) and not at all where it is longest (complex -0.003). Its device list repeats the
+netlist given in the same request (348 / 1,190 / 1,494 characters per tier: 19-30% of the brief).
+
+**Finding 5 - what the brief does right.** In 5 of the 6 pairs the brief won (ag-2455 -0.176, ar-2393, ag-2334,
+ag-2460, i2n-1347), the nobrief draft broke structures that the brief draft and the official drawing share: high-
+confidence tails centred (ag-2460, ag-2334; among the wins ag-2533 too, while in ag-2484 it is the other way round),
+mirror loads in one row (ag-2460), cascodes in their column (ar-2393, i2n-1347, ag-2455), feedback elements outside
+the path (i2n-1347, ag-2455), a medium pair and its tail (ag-2455). Across arms the diff pairs are drawn as pairs more often with the brief (0.68 / 0.64 / 0.64 with
+it, 0.61 / 0.50 without; official 0.71). The structures are the useful part; complex circuits, which have most of
+them, do not lose with the brief.
+
+**Wins the statements do not explain**: 7 of the 19 (ar-2052, ag-2580, amsnet-607, ar-510, ag-1077, ag-1758,
+ct-013) show no brief statement the brief draft followed more than the nobrief draft against the official drawing;
+with one live draft per pair, part of the +0.034 is sampling noise (the -noprior re-draw spans [-0.031, +0.026]).
