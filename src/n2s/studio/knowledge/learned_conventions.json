@@ -16,7 +16,7 @@
   },
   "failed": [],
   "row_col_tie_pitch": 0.35,
-  "seconds": 8.4,
+  "seconds": 5.7,
   "note": "dev official drawings only; never val or test",
   "holdout_families": 90,
   "holdout_pairs": 107
@@ -1497,6 +1497,303 @@
      "k": 11,
      "n": 11,
      "rate": 1.0
+    }
+   }
+  },
+  "sym_inward@cross_coupled": {
+   "desc": "side-by-side cross-coupled transistors drawn with the gates facing each other",
+   "k": 89,
+   "n": 98,
+   "rate": 0.9082,
+   "by_dataset": {
+    "amsnet": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 64,
+     "n": 71,
+     "rate": 0.9014
+    },
+    "analogretriever": {
+     "k": 3,
+     "n": 4,
+     "rate": 0.75
+    },
+    "circuitthink": {
+     "k": 5,
+     "n": 5,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 16,
+     "n": 17,
+     "rate": 0.9412
+    }
+   }
+  },
+  "sym_inward@gate_channel": {
+   "desc": "gates facing each other: shared gate net and a shared channel net",
+   "k": 1570,
+   "n": 2193,
+   "rate": 0.7159,
+   "by_dataset": {
+    "amsnet": {
+     "k": 67,
+     "n": 100,
+     "rate": 0.67
+    },
+    "analoggenie": {
+     "k": 1187,
+     "n": 1613,
+     "rate": 0.7359
+    },
+    "analogretriever": {
+     "k": 151,
+     "n": 226,
+     "rate": 0.6681
+    },
+    "circuitthink": {
+     "k": 19,
+     "n": 25,
+     "rate": 0.76
+    },
+    "image2net": {
+     "k": 146,
+     "n": 229,
+     "rate": 0.6376
+    }
+   }
+  },
+  "sym_inward@gate_only": {
+   "desc": "gates facing each other: shared gate net only",
+   "k": 419,
+   "n": 748,
+   "rate": 0.5602,
+   "by_dataset": {
+    "amsnet": {
+     "k": 25,
+     "n": 42,
+     "rate": 0.5952
+    },
+    "analoggenie": {
+     "k": 267,
+     "n": 517,
+     "rate": 0.5164
+    },
+    "analogretriever": {
+     "k": 53,
+     "n": 89,
+     "rate": 0.5955
+    },
+    "circuitthink": {
+     "k": 4,
+     "n": 5,
+     "rate": 0.8
+    },
+    "image2net": {
+     "k": 70,
+     "n": 95,
+     "rate": 0.7368
+    }
+   }
+  },
+  "sym_inward@shared_gate": {
+   "desc": "side-by-side same-kind transistors on one (non-rail) gate net drawn with the gates facing each other",
+   "k": 1989,
+   "n": 2941,
+   "rate": 0.6763,
+   "by_dataset": {
+    "amsnet": {
+     "k": 92,
+     "n": 142,
+     "rate": 0.6479
+    },
+    "analoggenie": {
+     "k": 1454,
+     "n": 2130,
+     "rate": 0.6826
+    },
+    "analogretriever": {
+     "k": 204,
+     "n": 315,
+     "rate": 0.6476
+    },
+    "circuitthink": {
+     "k": 23,
+     "n": 30,
+     "rate": 0.7667
+    },
+    "image2net": {
+     "k": 216,
+     "n": 324,
+     "rate": 0.6667
+    }
+   }
+  },
+  "sym_mirrored@rail_only": {
+   "desc": "side-by-side same-kind transistors sharing only a rail drawn as mirror images",
+   "k": 831,
+   "n": 1551,
+   "rate": 0.5358,
+   "by_dataset": {
+    "amsnet": {
+     "k": 7,
+     "n": 10,
+     "rate": 0.7
+    },
+    "analoggenie": {
+     "k": 724,
+     "n": 1304,
+     "rate": 0.5552
+    },
+    "analogretriever": {
+     "k": 35,
+     "n": 87,
+     "rate": 0.4023
+    },
+    "circuitthink": {
+     "k": 4,
+     "n": 6,
+     "rate": 0.6667
+    },
+    "image2net": {
+     "k": 61,
+     "n": 144,
+     "rate": 0.4236
+    }
+   }
+  },
+  "sym_mirrored@shared_channel": {
+   "desc": "side-by-side same-kind transistors on one non-rail source or drain net drawn as mirror images",
+   "k": 983,
+   "n": 1306,
+   "rate": 0.7527,
+   "by_dataset": {
+    "amsnet": {
+     "k": 76,
+     "n": 76,
+     "rate": 1.0
+    },
+    "analoggenie": {
+     "k": 652,
+     "n": 913,
+     "rate": 0.7141
+    },
+    "analogretriever": {
+     "k": 140,
+     "n": 184,
+     "rate": 0.7609
+    },
+    "circuitthink": {
+     "k": 12,
+     "n": 12,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 103,
+     "n": 121,
+     "rate": 0.8512
+    }
+   }
+  },
+  "sym_mirrored@shared_gate": {
+   "desc": "side-by-side same-kind transistors on one gate net drawn as mirror images",
+   "k": 2345,
+   "n": 2941,
+   "rate": 0.7973,
+   "by_dataset": {
+    "amsnet": {
+     "k": 124,
+     "n": 142,
+     "rate": 0.8732
+    },
+    "analoggenie": {
+     "k": 1728,
+     "n": 2130,
+     "rate": 0.8113
+    },
+    "analogretriever": {
+     "k": 235,
+     "n": 315,
+     "rate": 0.746
+    },
+    "circuitthink": {
+     "k": 26,
+     "n": 30,
+     "rate": 0.8667
+    },
+    "image2net": {
+     "k": 232,
+     "n": 324,
+     "rate": 0.716
+    }
+   }
+  },
+  "sym_outward@rail_only": {
+   "desc": "side-by-side same-kind transistors sharing only a rail drawn with the gates facing outward (no rule)",
+   "k": 652,
+   "n": 1551,
+   "rate": 0.4204,
+   "by_dataset": {
+    "amsnet": {
+     "k": 2,
+     "n": 10,
+     "rate": 0.2
+    },
+    "analoggenie": {
+     "k": 583,
+     "n": 1304,
+     "rate": 0.4471
+    },
+    "analogretriever": {
+     "k": 29,
+     "n": 87,
+     "rate": 0.3333
+    },
+    "circuitthink": {
+     "k": 4,
+     "n": 6,
+     "rate": 0.6667
+    },
+    "image2net": {
+     "k": 34,
+     "n": 144,
+     "rate": 0.2361
+    }
+   }
+  },
+  "sym_outward@shared_channel": {
+   "desc": "side-by-side same-kind transistors on one non-rail source or drain net (no shared gate) drawn with the gates facing outward",
+   "k": 939,
+   "n": 1306,
+   "rate": 0.719,
+   "by_dataset": {
+    "amsnet": {
+     "k": 75,
+     "n": 76,
+     "rate": 0.9868
+    },
+    "analoggenie": {
+     "k": 614,
+     "n": 913,
+     "rate": 0.6725
+    },
+    "analogretriever": {
+     "k": 137,
+     "n": 184,
+     "rate": 0.7446
+    },
+    "circuitthink": {
+     "k": 12,
+     "n": 12,
+     "rate": 1.0
+    },
+    "image2net": {
+     "k": 101,
+     "n": 121,
+     "rate": 0.8347
     }
    }
   },
@@ -3136,6 +3433,506 @@
       "opposite_LR": 0.25,
       "other": 0.25,
       "same_side": 0.5
+     }
+    }
+   }
+  },
+  "sym_facing@channel": {
+   "desc": "facing of side-by-side same-kind transistors related by channel (n2s.studio.arrangecheck.relation)",
+   "n": 1306,
+   "counts": {
+    "inward": 44,
+    "outward": 939,
+    "same": 323
+   },
+   "rates": {
+    "inward": 0.0337,
+    "outward": 0.719,
+    "same": 0.2473
+   },
+   "by_dataset": {
+    "amsnet": {
+     "n": 76,
+     "counts": {
+      "inward": 1,
+      "outward": 75
+     },
+     "rates": {
+      "inward": 0.0132,
+      "outward": 0.9868
+     }
+    },
+    "analoggenie": {
+     "n": 913,
+     "counts": {
+      "inward": 38,
+      "outward": 614,
+      "same": 261
+     },
+     "rates": {
+      "inward": 0.0416,
+      "outward": 0.6725,
+      "same": 0.2859
+     }
+    },
+    "analogretriever": {
+     "n": 184,
+     "counts": {
+      "inward": 3,
+      "outward": 137,
+      "same": 44
+     },
+     "rates": {
+      "inward": 0.0163,
+      "outward": 0.7446,
+      "same": 0.2391
+     }
+    },
+    "circuitthink": {
+     "n": 12,
+     "counts": {
+      "outward": 12
+     },
+     "rates": {
+      "outward": 1.0
+     }
+    },
+    "image2net": {
+     "n": 121,
+     "counts": {
+      "inward": 2,
+      "outward": 101,
+      "same": 18
+     },
+     "rates": {
+      "inward": 0.0165,
+      "outward": 0.8347,
+      "same": 0.1488
+     }
+    }
+   }
+  },
+  "sym_facing@cross_coupled": {
+   "desc": "facing of side-by-side same-kind transistors related by cross_coupled (n2s.studio.arrangecheck.relation)",
+   "n": 98,
+   "counts": {
+    "inward": 89,
+    "outward": 7,
+    "same": 2
+   },
+   "rates": {
+    "inward": 0.9082,
+    "outward": 0.0714,
+    "same": 0.0204
+   },
+   "by_dataset": {
+    "amsnet": {
+     "n": 1,
+     "counts": {
+      "inward": 1
+     },
+     "rates": {
+      "inward": 1.0
+     }
+    },
+    "analoggenie": {
+     "n": 71,
+     "counts": {
+      "inward": 64,
+      "outward": 7
+     },
+     "rates": {
+      "inward": 0.9014,
+      "outward": 0.0986
+     }
+    },
+    "analogretriever": {
+     "n": 4,
+     "counts": {
+      "inward": 3,
+      "same": 1
+     },
+     "rates": {
+      "inward": 0.75,
+      "same": 0.25
+     }
+    },
+    "circuitthink": {
+     "n": 5,
+     "counts": {
+      "inward": 5
+     },
+     "rates": {
+      "inward": 1.0
+     }
+    },
+    "image2net": {
+     "n": 17,
+     "counts": {
+      "inward": 16,
+      "same": 1
+     },
+     "rates": {
+      "inward": 0.9412,
+      "same": 0.0588
+     }
+    }
+   }
+  },
+  "sym_facing@gate": {
+   "desc": "facing of side-by-side same-kind transistors related by gate (n2s.studio.arrangecheck.relation)",
+   "n": 748,
+   "counts": {
+    "inward": 419,
+    "outward": 182,
+    "same": 147
+   },
+   "rates": {
+    "inward": 0.5602,
+    "outward": 0.2433,
+    "same": 0.1965
+   },
+   "by_dataset": {
+    "amsnet": {
+     "n": 42,
+     "counts": {
+      "inward": 25,
+      "outward": 7,
+      "same": 10
+     },
+     "rates": {
+      "inward": 0.5952,
+      "outward": 0.1667,
+      "same": 0.2381
+     }
+    },
+    "analoggenie": {
+     "n": 517,
+     "counts": {
+      "inward": 267,
+      "outward": 158,
+      "same": 92
+     },
+     "rates": {
+      "inward": 0.5164,
+      "outward": 0.3056,
+      "same": 0.1779
+     }
+    },
+    "analogretriever": {
+     "n": 89,
+     "counts": {
+      "inward": 53,
+      "outward": 11,
+      "same": 25
+     },
+     "rates": {
+      "inward": 0.5955,
+      "outward": 0.1236,
+      "same": 0.2809
+     }
+    },
+    "circuitthink": {
+     "n": 5,
+     "counts": {
+      "inward": 4,
+      "outward": 1
+     },
+     "rates": {
+      "inward": 0.8,
+      "outward": 0.2
+     }
+    },
+    "image2net": {
+     "n": 95,
+     "counts": {
+      "inward": 70,
+      "outward": 5,
+      "same": 20
+     },
+     "rates": {
+      "inward": 0.7368,
+      "outward": 0.0526,
+      "same": 0.2105
+     }
+    }
+   }
+  },
+  "sym_facing@gate+channel": {
+   "desc": "facing of side-by-side same-kind transistors related by gate+channel (n2s.studio.arrangecheck.relation)",
+   "n": 2193,
+   "counts": {
+    "inward": 1570,
+    "outward": 174,
+    "same": 449
+   },
+   "rates": {
+    "inward": 0.7159,
+    "outward": 0.0793,
+    "same": 0.2047
+   },
+   "by_dataset": {
+    "amsnet": {
+     "n": 100,
+     "counts": {
+      "inward": 67,
+      "outward": 25,
+      "same": 8
+     },
+     "rates": {
+      "inward": 0.67,
+      "outward": 0.25,
+      "same": 0.08
+     }
+    },
+    "analoggenie": {
+     "n": 1613,
+     "counts": {
+      "inward": 1187,
+      "outward": 116,
+      "same": 310
+     },
+     "rates": {
+      "inward": 0.7359,
+      "outward": 0.0719,
+      "same": 0.1922
+     }
+    },
+    "analogretriever": {
+     "n": 226,
+     "counts": {
+      "inward": 151,
+      "outward": 20,
+      "same": 55
+     },
+     "rates": {
+      "inward": 0.6681,
+      "outward": 0.0885,
+      "same": 0.2434
+     }
+    },
+    "circuitthink": {
+     "n": 25,
+     "counts": {
+      "inward": 19,
+      "outward": 2,
+      "same": 4
+     },
+     "rates": {
+      "inward": 0.76,
+      "outward": 0.08,
+      "same": 0.16
+     }
+    },
+    "image2net": {
+     "n": 229,
+     "counts": {
+      "inward": 146,
+      "outward": 11,
+      "same": 72
+     },
+     "rates": {
+      "inward": 0.6376,
+      "outward": 0.048,
+      "same": 0.3144
+     }
+    }
+   }
+  },
+  "sym_facing@none": {
+   "desc": "facing of side-by-side same-kind transistors related by none (n2s.studio.arrangecheck.relation)",
+   "n": 880,
+   "counts": {
+    "inward": 197,
+    "outward": 184,
+    "same": 499
+   },
+   "rates": {
+    "inward": 0.2239,
+    "outward": 0.2091,
+    "same": 0.567
+   },
+   "by_dataset": {
+    "amsnet": {
+     "n": 7,
+     "counts": {
+      "inward": 2,
+      "outward": 2,
+      "same": 3
+     },
+     "rates": {
+      "inward": 0.2857,
+      "outward": 0.2857,
+      "same": 0.4286
+     }
+    },
+    "analoggenie": {
+     "n": 691,
+     "counts": {
+      "inward": 158,
+      "outward": 132,
+      "same": 401
+     },
+     "rates": {
+      "inward": 0.2287,
+      "outward": 0.191,
+      "same": 0.5803
+     }
+    },
+    "analogretriever": {
+     "n": 75,
+     "counts": {
+      "inward": 14,
+      "outward": 24,
+      "same": 37
+     },
+     "rates": {
+      "inward": 0.1867,
+      "outward": 0.32,
+      "same": 0.4933
+     }
+    },
+    "circuitthink": {
+     "n": 3,
+     "counts": {
+      "inward": 1,
+      "outward": 1,
+      "same": 1
+     },
+     "rates": {
+      "inward": 0.3333,
+      "outward": 0.3333,
+      "same": 0.3333
+     }
+    },
+    "image2net": {
+     "n": 104,
+     "counts": {
+      "inward": 22,
+      "outward": 25,
+      "same": 57
+     },
+     "rates": {
+      "inward": 0.2115,
+      "outward": 0.2404,
+      "same": 0.5481
+     }
+    }
+   }
+  },
+  "sym_facing@rail": {
+   "desc": "facing of side-by-side same-kind transistors related by rail (n2s.studio.arrangecheck.relation)",
+   "n": 1551,
+   "counts": {
+    "inward": 179,
+    "outward": 652,
+    "same": 720
+   },
+   "rates": {
+    "inward": 0.1154,
+    "outward": 0.4204,
+    "same": 0.4642
+   },
+   "by_dataset": {
+    "amsnet": {
+     "n": 10,
+     "counts": {
+      "inward": 5,
+      "outward": 2,
+      "same": 3
+     },
+     "rates": {
+      "inward": 0.5,
+      "outward": 0.2,
+      "same": 0.3
+     }
+    },
+    "analoggenie": {
+     "n": 1304,
+     "counts": {
+      "inward": 141,
+      "outward": 583,
+      "same": 580
+     },
+     "rates": {
+      "inward": 0.1081,
+      "outward": 0.4471,
+      "same": 0.4448
+     }
+    },
+    "analogretriever": {
+     "n": 87,
+     "counts": {
+      "inward": 6,
+      "outward": 29,
+      "same": 52
+     },
+     "rates": {
+      "inward": 0.069,
+      "outward": 0.3333,
+      "same": 0.5977
+     }
+    },
+    "circuitthink": {
+     "n": 6,
+     "counts": {
+      "outward": 4,
+      "same": 2
+     },
+     "rates": {
+      "outward": 0.6667,
+      "same": 0.3333
+     }
+    },
+    "image2net": {
+     "n": 144,
+     "counts": {
+      "inward": 27,
+      "outward": 34,
+      "same": 83
+     },
+     "rates": {
+      "inward": 0.1875,
+      "outward": 0.2361,
+      "same": 0.5764
+     }
+    }
+   }
+  },
+  "sym_facing@series": {
+   "desc": "facing of side-by-side same-kind transistors related by series (n2s.studio.arrangecheck.relation)",
+   "n": 16,
+   "counts": {
+    "inward": 3,
+    "outward": 4,
+    "same": 9
+   },
+   "rates": {
+    "inward": 0.1875,
+    "outward": 0.25,
+    "same": 0.5625
+   },
+   "by_dataset": {
+    "analoggenie": {
+     "n": 15,
+     "counts": {
+      "inward": 3,
+      "outward": 3,
+      "same": 9
+     },
+     "rates": {
+      "inward": 0.2,
+      "outward": 0.2,
+      "same": 0.6
+     }
+    },
+    "image2net": {
+     "n": 1,
+     "counts": {
+      "outward": 1
+     },
+     "rates": {
+      "outward": 1.0
      }
     }
    }

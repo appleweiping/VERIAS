@@ -13,9 +13,10 @@ Statistics (device names of input.sp and reference.json correspond by constructi
                  source up; rail-consistent MOS orientation; gate faces the other devices on its net; two-terminal
                  parts vertical; diff-pair halves level, mirrored, level & mirrored; tail below its pair and centred;
                  mirror devices level; mirror reference at an end of its row; cascode stacked in one column;
-                 inputs left of outputs
+                 inputs left of outputs; symmetric neighbours (same-kind transistors side by side in one row, by
+                 relation: sym_inward@shared_gate, sym_outward@shared_channel, ...; n2s.studio.arrangecheck)
   categorical    diff-pair gate style (outward / inward / same side); mirror reference position (left / right /
-                 between)
+                 between); facing of symmetric neighbours per relation (sym_facing@<relation>)
   labels         P(net drawn as labels | net class, fan-out bucket); by declared-port flag; per dataset
   port_side      P(side of a port / marker | class) with sides L R T B and I (inside), on the device extent
   distributions  compactness (U, NN median, strip; n2s.fidelity.compactness), device pitch, row / column steps,
@@ -340,6 +341,41 @@ def pair_stats(pid: str, row: dict, R: Rates, C: Cats, D: Dists, L: dict, P: dic
                     "right" if cen[diode][0] > max(xs) + TIE * p else "between"
                 C.add("bias_diode_position", pos, ds, "bias-branch diode relative to the devices it biases")
                 radd("bias_diode_at_end", pos != "between", conf, "bias-branch diode outside the devices it biases")
+
+    # ---------------------------------------------------------------- symmetric neighbours (LLM_SPEC R2, H3.7)
+    # same-kind transistors side by side in one row, by what they share (n2s.studio.arrangecheck, the same function
+    # the B' post-pass and the look -> fix finding use); facing of the drawn pair: inward / outward / same
+    from n2s.studio.arrangecheck import neighbour_pairs
+    for e in neighbour_pairs(rr, c):
+        rel, drawn = e["relation"], e["drawn"]
+        if drawn is None:
+            continue
+        C.add(f"sym_facing@{rel}", drawn, ds, f"facing of side-by-side same-kind transistors related by {rel} "
+                                               "(n2s.studio.arrangecheck.relation)")
+        if rel in ("gate+channel", "gate"):
+            R.add("sym_inward@shared_gate", drawn == "inward", ds,
+                  "side-by-side same-kind transistors on one (non-rail) gate net drawn with the gates facing each "
+                  "other")
+            R.add("sym_mirrored@shared_gate", drawn != "same", ds,
+                  "side-by-side same-kind transistors on one gate net drawn as mirror images")
+            R.add("sym_inward@" + ("gate_channel" if rel == "gate+channel" else "gate_only"), drawn == "inward", ds,
+                  "gates facing each other: shared gate net " + ("and a shared channel net" if rel == "gate+channel"
+                                                                 else "only"))
+        elif rel == "cross_coupled":
+            R.add("sym_inward@cross_coupled", drawn == "inward", ds,
+                  "side-by-side cross-coupled transistors drawn with the gates facing each other")
+        elif rel == "channel":
+            R.add("sym_outward@shared_channel", drawn == "outward", ds,
+                  "side-by-side same-kind transistors on one non-rail source or drain net (no shared gate) drawn "
+                  "with the gates facing outward")
+            R.add("sym_mirrored@shared_channel", drawn != "same", ds,
+                  "side-by-side same-kind transistors on one non-rail source or drain net drawn as mirror images")
+        elif rel == "rail":
+            R.add("sym_outward@rail_only", drawn == "outward", ds,
+                  "side-by-side same-kind transistors sharing only a rail drawn with the gates facing outward (no "
+                  "rule)")
+            R.add("sym_mirrored@rail_only", drawn != "same", ds,
+                  "side-by-side same-kind transistors sharing only a rail drawn as mirror images")
 
     # ---------------------------------------------------------------- stage order
     ins = [n for n in c.nets() if classify_port(n) == "in"]

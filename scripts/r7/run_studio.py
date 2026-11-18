@@ -223,7 +223,8 @@ def _draft_summary(rr: dict) -> dict | None:
     if not isinstance(d, dict):
         return None
     return {k: d.get(k) for k in ("A", "B", "C", "versions", "plan_source", "plan_attached_to", "plan_dropped",
-                                  "rounds", "exemplars", "coverage", "plan_rejected", "B_adherence")}
+                                  "rounds", "exemplars", "coverage", "plan_rejected", "B_adherence", "B_unmirrored",
+                                  "mirror")}
 
 
 def _copy_version(s, idx: int, dest: Path) -> None:

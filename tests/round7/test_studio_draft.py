@@ -572,6 +572,46 @@ def test_a_draft_of_too_few_circuit_devices_gives_no_candidate_b(tmp_path, sch):
     assert not r["deliverable"] and any("coverage" in n for n in r["notes"]) and len(s.versions) == 1
 
 
+def test_mirror_post_pass_replaces_b_and_nomirror_keeps_it(tmp_path, tmp_path_factory):
+    """LLM_SPEC R2: a draft whose differential pair (XM1 / XM2 on the tail net n1) has both gates on the left. B
+    carries that facing; B' (no model call, a child of B) sets the pair's gates outward and replaces B; -nomirror
+    keeps B as before."""
+    from n2s.drawing import orientation_descriptor
+    from n2s.engine7 import realize_plan
+    from n2s.io import xschem as XS
+
+    d = tmp_path_factory.mktemp("same_side")
+    g = Session(DECK, d / "gen", PID, render=False)
+    plan = {**DRAFT_PLAN, "orient": {"XM1": {"gate": "L"}, "XM2": {"gate": "L"}}}
+    r0 = realize_plan(g.circuit, plan, time_limit=5.0, seed=0, st=g.st)
+    same = Path(XS.write_xschem(r0.drawing, d / "same.sch", circuit=g.circuit)).read_text()
+
+    def gates(s, i):
+        return [orientation_descriptor(s.drawing(i).devices[n])["gate"] for n in ("XM1", "XM2")]
+
+    s = _session(tmp_path, "mirror")
+    r = D.run_fixed(s, ScriptedClient([_reply(same)]), "llm_draft", T.Budget(), prior=NoPrior())
+    dd = r["draft"]
+    assert r["config"]["mirror"] == D.MIRROR_POLICY == "replace"
+    assert dd["B_unmirrored"] == 1 and dd["B"] == 2 and s.versions[2].parent == 1 and s.versions[2].deliverable
+    assert gates(s, 1) == ["L", "L"] and gates(s, 2) == ["L", "R"]                   # outward: the right one flips
+    [f] = dd["mirror"]["findings"]
+    assert (f["a"], f["b"], f["relation"], f["drawn"], f["want"], f["flip"]) == \
+        ("XM1", "XM2", "channel", "same", "outward", ["XM2"])
+    assert dd["mirror"]["applied"] == {"XM2": "R"} and dd["mirror"]["version"] == 2
+    assert _rows_cols(s.versions[2].plan) == _rows_cols(s.versions[1].plan)          # only the gate side changed
+    assert set(r["selection"]["candidates"]) == {"A", "B"} and r["selection"]["candidates"]["B"]["version"] == 2
+    prov = [p for p in _prov(s) if p.get("version") == 2]
+    assert prov and prov[0]["actor"] == "framework" and "mirror post-pass" in str(prov[0].get("from"))
+    s2 = _session(tmp_path, "nomirror")
+    r2 = D.run_fixed(s2, ScriptedClient([_reply(same)]), "llm_draft-nomirror", T.Budget(), prior=NoPrior())
+    assert r2["config"]["mirror"] is None and r2["draft"]["B"] == 1 and "mirror" not in r2["draft"]
+    assert len(s2.versions) == 2 and s2.versions[1].sha == s.versions[1].sha
+    for bad in ("draft_only-nomirror", "llm_draft-norealise-nomirror"):
+        with pytest.raises(ValueError, match="draws no candidate B"):
+            D._parse_arm(bad)
+
+
 # ============================================================================================== infrastructure
 def test_infrastructure_failures_are_retried_not_repaired(tmp_path, sch, monkeypatch):
     good, _bad = sch

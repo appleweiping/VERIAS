@@ -24,7 +24,11 @@ same selection, so arms differ only in who decides:
                          repaired up to 2 times with the gate's feedback and the picture; candidate A = the last
                          deliverable draft version
         draft_plan_only  candidate B: the draft's layout intent (draft.plan_from_drawing of the best readable draft
-                         version, sanitised) realised exactly by the engine (draw_plan, actor llm)
+                         version, sanitised) realised exactly by the engine (draw_plan, actor llm); then the mirror
+                         post-pass B' (LLM_SPEC R2; mirror_candidate, no model call): B's plan with the gate side set
+                         per pair of side-by-side same-kind transistors whose facing breaks the mirror rule
+                         (arrangecheck.sym_neighbours on B's drawing), drawn as a child of B; B' replaces B when it is
+                         deliverable (MIRROR_POLICY; the unmirrored B stays recorded as B_unmirrored)
         llm_draft        A or B, whichever deliverable one the selection score prefers
         candidate C      (llm_draft, llm_draft_loop, draft_random_fix; LLM_SPEC R1; exemplar_candidate): when the
                          top dev exemplar (n2s.topo_sim.exemplars: the query's family and near duplicates excluded)
@@ -49,7 +53,8 @@ same selection, so arms differ only in who decides:
         candidate B, no plan attached to the draft, look -> fix with editor operations only, so the engine never
         re-realises the draft) -nosel (B if deliverable else A; the loop delivers its last deliverable version)
         -norepair (no repair round) -nocopy (no candidate C: the arms as before R1) -copylearned (the loop arms
-        choose C by the learned policy instead of prefer_c); the record's 'config' says what each one changed.
+        choose C by the learned policy instead of prefer_c) -nomirror (no B': candidate B as before R2); the record's
+        'config' says what each one changed.
         -norealise keeps C (C is the engine drawing an exemplar, not a re-realisation of the draft). A draft plan
         that places fewer than B_MIN_COVERAGE of the circuit's devices gives no candidate B (draft.coverage says why).
       (oracle is evaluation-only and run by the harness, never here)
@@ -136,7 +141,8 @@ CONTROL_ARMS = ("draft_random_fix",)           # matched control of llm_draft_lo
 ARMS = ("rules", "prior", "prior_bon", "llm_plan", "llm_loop", "random_edits", "exemplar_copy") + DRAFT_ARMS + \
     CONTROL_ARMS
 MODEL_ARMS = ("llm_plan", "llm_loop") + DRAFT_ARMS + CONTROL_ARMS
-KNOBS = ("noprior", "norules", "nobrief", "noex", "norealise", "nosel", "norepair", "nocopy", "copylearned")
+KNOBS = ("noprior", "norules", "nobrief", "noex", "norealise", "nosel", "norepair", "nocopy", "copylearned",
+         "nomirror")
 C_ARMS = ("llm_draft", "llm_draft_loop", "draft_random_fix")   # the draft arms that draw candidate C (-nocopy: none)
 # how a draft arm chooses once candidate C exists (LLM_SPEC R1); both are recorded in every run (selection_c) and
 # give the derived arms llm_draft+C (prefer_c) and llm_draft+C_learned (learned)
@@ -153,6 +159,9 @@ INFRA_BACKOFF_S = (30.0, 120.0, 300.0)
 MODEL_ERRORS = ("no JSON object in the reply",)           # provider errors that are the model's doing
 NO_RETRY_ERRORS = ("cache miss in read-only replay mode",)  # infrastructure, but a retry cannot help
 B_MIN_COVERAGE = 0.5                 # candidate B needs a draft plan that places at least half the circuit's devices
+# LLM_SPEC R2: candidate B is post-passed by the mirror rule (mirror_candidate); B' replaces B when deliverable
+# (-nomirror: B as before). Offline on dev_confirm90 replacing and adding B' select equally (DEV_LOG R2 / R4).
+MIRROR_POLICY = "replace"
 HINT_LINES = 90                      # lines of prior hints in the draft request
 DRAFT_EXEMPLARS = 3                  # k exemplars in the draft request (-noex: 0)
 REPAIR_ROUNDS = 2                    # repair rounds after the draft (-norepair: 0)
@@ -603,6 +612,8 @@ def _parse_arm(arm: str, k: int | None = None) -> tuple:
     if {"nocopy", "copylearned"} & set(knobs) and base not in C_ARMS:
         raise ValueError(f"-nocopy / -copylearned apply to the arms that draw candidate C ({', '.join(C_ARMS)}), "
                          f"not to '{base}'")
+    if "nomirror" in knobs and (base == "draft_only" or "norealise" in knobs):
+        raise ValueError(f"-nomirror leaves candidate B unmirrored; '{arm}' draws no candidate B")
     if "nocopy" in knobs and "copylearned" in knobs:
         raise ValueError("-copylearned chooses how candidate C is selected; -nocopy draws no candidate C")
     if "copylearned" in knobs and base == "llm_draft":
@@ -1144,6 +1155,44 @@ def exemplar_candidate(wb: Workbench, rec: dict, tag: str = "exemplarC", *, min_
     return v.idx
 
 
+def mirror_candidate(wb: Workbench, rec: dict, base: int, plan: dict, tag: str = "draftBm"):
+    """B' (LLM_SPEC R2; n2s.studio.arrangecheck): candidate B's pinned plan with the gate side set per pair of
+    side-by-side same-kind transistors whose drawn facing breaks the mirror rule (sym_report on B's read-back drawing),
+    drawn by the engine as a child of B. No model call: a driver-level step like candidate C (actor 'framework',
+    provenance tool draw_plan with `from` naming the post-pass; it spends no drawing action of the budget). Records
+    rec['draft']['mirror'] (findings, conflicts not flipped, the gate sides set, the version). Returns the version
+    index, or None (no finding to apply, or the engine failed: recorded)."""
+    from .arrangecheck import mirror_plan, sym_report
+
+    s = wb.s
+    ent = rec["draft"]["mirror"] = {"base": base, "version": None, "deliverable": False}
+    try:
+        rep = sym_report(s.drawing(base), s.circuit)
+    except Exception as e:  # noqa: BLE001 - no check: no B', recorded
+        ent["error"] = f"{type(e).__name__}: {str(e)[:300]}"
+        rec["notes"].append(f"B' not made: {ent['error']}")
+        return None
+    keep = ("a", "b", "kind", "row", "relation", "gates", "drawn", "want", "flip")
+    ent.update({"pairs": len(rep["pairs"]), "findings": [{k: f[k] for k in keep} for f in rep["findings"]],
+                "conflicts": [{**{k: f[k] for k in keep[:-1]}, "clash": f["clash"]} for f in rep["conflicts"]]})
+    p2, applied = mirror_plan(plan, rep["findings"])
+    ent["applied"] = applied
+    if not applied:
+        return None
+    actor, wb.actor = wb.actor, "framework"
+    try:
+        v = wb.draw_plan(p2, tag, parent=base, src=f"v{base} + mirror post-pass (arrangecheck.sym_neighbours: "
+                                                   f"{len(applied)} gate sides)")
+    except Exception as e:  # noqa: BLE001 - the engine could not draw it: no B', recorded
+        ent["error"] = f"{type(e).__name__}: {str(e)[:300]}"
+        rec["notes"].append(f"B' not drawn: {ent['error']}")
+        return None
+    finally:
+        wb.actor = actor
+    ent.update({"version": v.idx, "deliverable": bool(v.deliverable), "rung": v.rung})
+    return v.idx
+
+
 def run_exemplar_copy(wb: Workbench, rec: dict, t0: float, seed: int = 0) -> dict:
     """The LLM-free arm exemplar_copy: candidate C when the gate passes and it is deliverable, else the rules engine
     (an empty plan, as run_fixed's rules arm). Separates C's gain from Claude's in the draft arms (LLM_SPEC R1)."""
@@ -1200,7 +1249,8 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
                                                       "deliverable version",
                 "look_rounds": rounds if name == "llm_draft_loop" else 0,
                 "prior_in_selection": wb.loaded_prior() is not None and learned,
-                "b_min_coverage": B_MIN_COVERAGE})
+                "b_min_coverage": B_MIN_COVERAGE,
+                "mirror": MIRROR_POLICY if realise and "nomirror" not in knobs else None})
     copy_c = name in C_ARMS and "nocopy" not in knobs
     policy = "learned" if "copylearned" in knobs else C_POLICY
     cfg.update({"exemplar_copy": copy_c, "c_policy": policy if copy_c else None})
@@ -1347,6 +1397,10 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
                 d["B_adherence"] = {"error": f"{type(e).__name__}: {str(e)[:200]}"}
     elif realise:
         rec["notes"].append("candidate B not drawn: the draft gave no readable drawing with enough layout intent")
+    if B is not None and cfg["mirror"]:        # B' (LLM_SPEC R2): replaces B when it is deliverable
+        Bm = mirror_candidate(wb, rec, B, plan)
+        if Bm is not None and s.versions[Bm].deliverable:
+            d["B_unmirrored"], B = B, Bm
     d["B"] = B
 
     # ---------------------------------------------------------------- A or B
