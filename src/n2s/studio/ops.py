@@ -65,7 +65,7 @@ Plan keys beyond the engine plan of engine7 (all honoured by place.py / realize.
                                    s4): port tails capped at `tail` pitches (a requested side that needs more is drawn
                                    at the net's outermost pin and recorded unmet), the outermost device of a port_side
                                    net pulled toward its side in placement with weight `pull` per slot beyond `free`;
-                                   default (key absent) {tail 3, pull 1, free 2}; "none": no cap, no pull. Its readback
+                                   default (key absent) {tail 3, pull 0, free 2}; "none": no cap, no pull. Its readback
                                    is the port record of the version that drew the plan (Version.metrics["ports"]: the
                                    settings the engine used, the unmet sides) and the longest port tail drawn
 """
@@ -170,12 +170,12 @@ _reg("port_policy", "plan", {"mode": {"type": "string", "enum": ["on", "none"],
                               "tail": {"type": "number", "exclusiveMinimum": 0,
                                        "description": "longest port tail, in device pitches (default 3)"},
                               "pull": {"type": "integer", "minimum": 0, "maximum": 20,
-                                       "description": "placement weight toward the requested side (default 1; 0 off)"},
+                                       "description": "placement weight toward the requested side (default 0: off)"},
                               "free": {"type": "integer", "minimum": 0, "maximum": 50,
                                        "description": "slots from the side that the pull leaves free (default 2)"}},
      (), "how port_side is honoured: port tails at most `tail` pitches (a side that needs more is drawn at the net's "
-     "outermost pin and reported unmet), and in placement the net's outermost device pulled toward its side. mode "
-     "none: every requested side drawn whatever the tail, no pull", ("mode", "tail", "pull", "free"))
+     "outermost pin and reported unmet), and with pull > 0 the net's outermost device pulled toward its side in "
+     "placement. mode none: every requested side drawn whatever the tail, no pull", ("mode", "tail", "pull", "free"))
 _reg("axis", "plan", {"dev": _DEV, "axis": {"type": "string", "enum": ["V", "H"]},
                      "first": {"type": "string", "description": "pin role (p/n; diode a/k) or the net on that pin"}},
      ("dev",), "two-terminal part (R, C, L, diode, source): drawn vertically (V) or horizontally (H; not sources), "

@@ -881,13 +881,15 @@ def test_pull_draws_the_port_device_toward_its_side():
     assert _slots(none) == _slots(off)
 
 
-def test_plans_without_port_side_place_as_step_s3():
-    """Golden: the step-s3 placer (read from git) and this one agree on every plan without port_side (and on one with
-    port_side once the pull is off)."""
+def test_plans_place_as_step_s3_while_the_pull_is_off():
+    """Golden: the step-s3 placer (read from git) and this one agree on every plan without port_side, and - the pull
+    being off by default - on plans with port_side too, unless a plan asks for a pull."""
     old = _load_place(S3_REV)
     for deck, plan, new_extra in ((OTA, {}, {}), (OTA, OTA_ARR, {}), (TWO_STAGES, TS_ARR, {}), (ROW, ROW_ARR, {}),
                                   (OTA, {"relations": [["M1", "left_of", "M2"]], "label_nets": ["T"]}, {}),
-                                  (ROW, {**ROW_ARR, "port_side": {"VB": "L"}}, {"port_policy": {"pull": 0}})):
+                                  (ROW, {**ROW_ARR, "port_side": {"VB": "L"}}, {}),
+                                  (OTA, {**OTA_ARR, "port_side": {"VOUT": "R", "IBIAS": "B"}}, {}),
+                                  (ROW, {"port_side": {"VB": "L"}}, {"port_policy": {"tail": 2}})):
         c = _circuit(deck)
         st = recognize(c)
         new_pl = place(c, st, plan={**plan, **new_extra} or None, time_limit=5.0, seed=0)
@@ -959,7 +961,7 @@ def test_name_joined_column_moves_in_and_out_of_the_way():
 
 
 def test_port_policy_params_and_sanitize():
-    assert PP.params({}) == (PP.DEFAULT, "default") and PP.DEFAULT == {"tail": 3.0, "pull": 1, "free": 2}
+    assert PP.params({}) == (PP.DEFAULT, "default") and PP.DEFAULT == {"tail": 3.0, "pull": 0, "free": 2}
     assert PP.params({"port_policy": "None"}) == ({"tail": None, "pull": 0, "free": 0}, "none")
     assert PP.params({"port_policy": {"tail": 4, "pull": 0}}) == ({"tail": 4.0, "pull": 0, "free": 2}, "explicit")
     assert PP.params({"port_policy": {"tail": -1, "pull": 2.5, "free": True}})[0] == PP.DEFAULT
@@ -992,7 +994,7 @@ def test_port_policy_key_in_the_model_schema_and_validated():
 def test_port_policy_op_decisions_and_readback():
     c = _circuit(ROW)
     p, res = O.apply_plan_ops(dict(ROW_ARR), [{"op": "port_policy", "tail": 8}], c)
-    assert res[0]["status"] == "applied" and p["port_policy"] == {"tail": 8.0, "pull": 1, "free": 2}
+    assert res[0]["status"] == "applied" and p["port_policy"] == {"tail": 8.0, "pull": 0, "free": 2}
     assert res[0]["decisions"] == ["port_policy"] and "port_policy(mode, tail, pull, free)" in O.ops_help()
     p2, res2 = O.apply_plan_ops(p, [{"op": "port_policy", "mode": "none"}], c)
     assert p2["port_policy"] == "none" and res2[0]["status"] == "applied"
@@ -1002,7 +1004,7 @@ def test_port_policy_op_decisions_and_readback():
     _, pin = O.apply_plan_ops({"pin": True}, [{"op": "port_policy", "tail": 2}], c)
     assert pin[0]["status"] == "applied" and "pinned plan" in pin[0]["reason"]
     decs = O.plan_decisions(p)
-    assert {"type": "port_policy", "value": {"tail": 8.0, "pull": 1, "free": 2}, "id": "port_policy"} in decs
+    assert {"type": "port_policy", "value": {"tail": 8.0, "pull": 0, "free": 2}, "id": "port_policy"} in decs
     assert not [d for d in O.plan_decisions({}) if d["type"] == "port_policy"]
     plan = {**p, "port_side": {"VB": "L"}}
     r = realize_plan(c, plan, time_limit=2.0)
@@ -1012,9 +1014,9 @@ def test_port_policy_op_decisions_and_readback():
     assert not adh["port_policy"]["honoured"]                               # asked none, the record used a cap
     adh = {a["id"]: a for a in O.adherence(plan, r.drawing)}
     assert not adh["port_policy"]["honoured"] and "no port record" in adh["port_policy"]["detail"]
-    tight = {**plan, "port_policy": {"tail": 8.0, "pull": 1, "free": 2}}
+    tight = {**plan, "port_policy": {"tail": 8.0, "pull": 0, "free": 2}}
     rec = dict(r.info["ports"])
-    adh = {a["id"]: a for a in O.adherence({**tight, "port_policy": {"tail": 0.1, "pull": 1, "free": 2}}, r.drawing,
+    adh = {a["id"]: a for a in O.adherence({**tight, "port_policy": {"tail": 0.1, "pull": 0, "free": 2}}, r.drawing,
                                            ports={**rec, "tail": 0.1})}
     assert not adh["port_policy"]["honoured"] and "tails above the cap" in adh["port_policy"]["detail"]
 

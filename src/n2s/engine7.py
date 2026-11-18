@@ -16,8 +16,9 @@ drawing in the editor-neutral IR. The plan is the round-2 placer's dict:
   axis, first {dev: V|H}, {dev: role | net}  two-terminal parts drawn vertically / horizontally and the pin on top /
                                              on the left (switches: first); honoured by both placers
                                              (n2s.pinplace.two_terminal_pose; readability step s2)
-  port_policy {tail, pull} | "none"          how port_side is honoured (n2s.portpolicy; readability step s4): the
-                                             outermost device of a port_side net pulled toward its side in placement,
+  port_policy {tail, pull, free} | "none"    how port_side is honoured (n2s.portpolicy; readability step s4): with
+                                             pull > 0 (default 0) the outermost device of a port_side net is pulled
+                                             toward its side in placement,
                                              port tails capped at `tail` pitches (a longer one is drawn at the pin and
                                              reported in info["ports"]["unmet"]); "none" = no pull, no cap
   pin         true                           rows/cols are HARD slots and the drawn orientations are kept

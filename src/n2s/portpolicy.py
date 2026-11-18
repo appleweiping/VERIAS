@@ -17,7 +17,10 @@ coarse box covered the one cell its wire must take). The official dev drawings n
         (why "route"). None = no cap.
 
 Plan key `port_policy` (n2s.studio.tools MODEL_PLAN_SCHEMA):
-  absent                            DEFAULT = {tail: 3, pull: 1, free: 2}
+  absent                            DEFAULT = {tail: 3, pull: 0, free: 2} (the pull is off by default: on the dev
+                                    probe a weight of 1 beyond 2 free slots raised the oracle DF-X by +0.013 at equal
+                                    crossings, but on dev_confirm90 it added crossings, +2% where the step without it
+                                    cuts them by 6%; readability step s4, refine-logs/round7/READABILITY.md)
   {"tail": t, "pull": w, "free": f} these settings (a missing one keeps its default)
   "none"                            no pull and no cap: every requested side drawn whatever the tail (the round-2
                                     behaviour, apart from the always-on fixes below)
@@ -35,7 +38,8 @@ for):
 from __future__ import annotations
 
 DEFAULT_TAIL = 3.0              # pitches: the official dev drawings' longest port tail
-DEFAULT_PULL = 1                # CP-SAT weight per slot beyond `free` (W_PLAN is 6 per slot of a row / column target)
+DEFAULT_PULL = 0                # CP-SAT weight per slot beyond `free` (W_PLAN is 6 per slot of a row / column target);
+                                # off by default (the dev confirmation set: more crossings with it)
 DEFAULT_FREE = 2                # slots from the side that the pull leaves free
 MAX_PULL = 20
 MAX_FREE = 50
@@ -48,7 +52,7 @@ SCHEMA = {"type": ["object", "string"],
           "description": "how port_side is honoured: {tail, pull, free} or \"none\". tail: the longest port tail, in "
                          "device pitches (a requested side that needs more is drawn at the net's outermost pin and "
                          "reported unmet); pull: placement weight drawing the net's outermost device toward its "
-                         "requested side for every slot beyond free (0 = off). Default {tail: 3, pull: 1, free: 2}. "
+                         "requested side for every slot beyond free (0 = off). Default {tail: 3, pull: 0, free: 2}. "
                          "\"none\": no cap and no pull, every requested side drawn whatever the tail",
           "properties": {"tail": {"type": "number", "exclusiveMinimum": 0},
                          "pull": {"type": "integer", "minimum": 0, "maximum": MAX_PULL},
