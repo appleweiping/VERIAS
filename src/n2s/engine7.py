@@ -152,7 +152,7 @@ def unbound_ports(c: Circuit, ext: Circuit, declared) -> list:
     return [p for p in declared if p and not (is_ground(p) or is_supply(p)) and on(c, p) != on(ext, p)]
 
 
-def ensure_ports(dr: Drawing, declared: list, sides: dict | None = None) -> list:
+def ensure_ports(dr: Drawing, declared: list, sides: dict | None = None, accept=None) -> list:
     """Every declared cell port gets a port symbol, so the xschem cell keeps its full interface.
 
     * A net that already carries a name-bearing label or marker in the drawing (supplies drawn with supply/ground
@@ -166,6 +166,9 @@ def ensure_ports(dr: Drawing, declared: list, sides: dict | None = None) -> list
     a name-joined pin of such a net goes beyond the drawing on that side instead of into the top-left column (L / R:
     a column left / right of everything, from the top device centre down; T / B: a column above / below everything
     at the devices' mid x), and a stub is tried first on pins whose stub points to that side.
+    `accept(net, dev, pin, a, b) -> bool` (None: every unblocked stub): a further test a stub from `pin` of `dev`
+    (a -> b) must pass, e.g. that it touches nothing outside the pin's own connected wire group (an arm whose wire
+    labels name nets, not connected groups: eeschematic7).
     Returns the nets that were added."""
     from .drawing import DLabel, DWire
 
@@ -233,7 +236,8 @@ def ensure_ports(dr: Drawing, declared: list, sides: dict | None = None) -> list
                         if side_first and {"L": ux < 0, "R": ux > 0, "T": uy < 0, "B": uy > 0}[want] is False:
                             continue
                         end = (p.x + ux * length * g, p.y + uy * length * g)
-                        if not blocked(net, (p.x, p.y), end, d.name):
+                        if not blocked(net, (p.x, p.y), end, d.name) and \
+                                (accept is None or accept(net, d, p, (p.x, p.y), end)):
                             best = ((p.x, p.y), end)
                             break
                     if best:

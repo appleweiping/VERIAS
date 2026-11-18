@@ -189,3 +189,102 @@ drawing's own intent through the engine (oracle) 0.732, ELK 0.207, analog-canvas
 0.259. Claude's draft (0.647; 0.681 without the brief) is +0.055 to +0.089 over the best LLM-free engine arm and far
 more readable (bends 10-13, crossings 0.3); LLM-direct 0.628. The LLM's arrangement judgement is the main source of
 fidelity over the engine; the engine's readability is what the readability branch addresses.
+
+## 2026-11-18: EEschematic as a round-7 baseline arm (branch r7-eesch; offline, no model call)
+
+What: the EEschematic re-implementation (round 2) now runs under the same conditions as our arms. Details, coverage and
+cost are in BASELINES.md, "EEschematic on the round-7 harness".
+- Model access: every call goes through the round-7 model layer, with the same model profile, replay cache, ledger
+  and infrastructure-error policy as run_direct.
+  - The call structure, prompts, images (bytes, read by Claude Code as files), temperatures and per-call sample
+    identity are kept.
+  - The round-6 chat path is unchanged; `tests/test_eeschematic_offline.py` is green.
+- Gate: EEschematic's own symbol geometry is kept through generated xschem symbols, because its pin model does not fit
+  the house symbols. Ports are added as for ELK (`ensure_ports`). Its wiring is never repaired.
+- Hierarchical decks: flattened, as the original reads them. The drawing keeps no cell, and DF-X's name map covers the
+  top-level devices only.
+- Runner: `scripts/r7/run_eesch.py`, with the run_direct conventions (`--split`, `--ids` / `--subset`, `--jobs`,
+  `--resume`, `--allow-dirty`). It adds `--max-calls` (default 150). VCoT caps: 10 placement rounds, 20 wiring rounds
+  as 4 x 5.
+
+Evidence (offline):
+- A scripted model drives two dev decks (ag-52, ag-217) through the real xschem gate: both deliverable, 7 calls each.
+- A second run replays all 14 calls from the cache.
+- A scripted timeout marks the record infra_error, and `--resume` re-runs only that pair.
+- The notebook OTA replay through the new adapter gives the round-2 schema exactly.
+
+Coverage: EEschematic can express 28 of the dev_probe30 pairs and 74 of dev_confirm90. The other 16 have controlled
+sources, switches, a JFET, or behavioural / macro-model sub-circuits; they fail without a model call.
+
+Cost estimate (from round 6b's EEschematic ledger: 32.7 answered calls and 27.4 s per call; calls grow with circuit
+size; 2 jobs):
+
+| set | calls | model hours | wall hours |
+|---|---|---|---|
+| dev_probe30 | ~1,330 | ~10 | ~5 |
+| dev_confirm90 | ~3,440 | ~26 | ~13 |
+| test_ablation (150) | ~5,540 | ~42 | ~21 |
+
+That is about 47 calls per dev pair, against 1.4 for LLM-direct.
+
+Next: live 2-pair smoke, then dev_probe30 (commands in BASELINES.md).
+
+## 2026-11-18: EEschematic arm, review fixes (branch r7-eesch; offline, no model call)
+
+A review of the EEschematic port reported 21 items; merged duplicates leave 17 findings. Each was reproduced offline
+with scripted models and the real xschem gate, or confirmed by reading the code. None was refuted. The full table is
+in BASELINES.md, "Review of the port".
+
+Defects that changed outcomes (fixed by cause, each with a regression test):
+- **A port stub could close a net EEschematic left open.** The wires carry the net their pins reach, so both pieces
+  of a split net had the same label, and `ensure_ports`' label check let a stub run from one piece onto the other.
+  Reproduced: deck `R1 A OUT`, `R2 OUT B`, an OUT wire stopping 2-3 grid short of R1; deliverable before the fix.
+  - Fix: `engine7.ensure_ports(accept=)`, an additive hook. The EEschematic arm passes a connectivity guard: a stub
+    may touch only its own pin's connected group, as xschem joins wires, pins and labels.
+  - After the fix the gate reports "source net OUT is split"; a wire that does reach R1 stays deliverable.
+- **Duplicate glyphs were silently dropped.** The drawing kept one device per name. Reproduced on ag-52 (`MXM3` placed
+  twice: deliverable) and on lt_RC_lowpass_step_response (the model's `Vn1` plus the source column's `vn1`).
+  - Fix: extra glyphs are drawn as `<name>~ee<k>`, and the gate reports the extra device.
+- **A wrong FET polarity failed as "gate error" with nothing staged.** Fix: the device is written as EEschematic drew
+  it, and the gate reports `XM3: kind pmos drawn as nmos`. The test helper's grid model typed every PMOS as nFET
+  (it looked for "pfet" in a netlist that says PMOS); fixed.
+- **Claude Code's `error_max_turns` was retried as infrastructure,** and the pair was then dropped from every arm's
+  tables. It is now the model's failure: answered, not retried, the step fails, the pipeline goes on. Our arms'
+  drivers still treat it as infrastructure; neither round 6b's 5,543 calls nor the round-7 dev ledgers contain one
+  (open issue: align the drivers).
+- **A flat drawing of a hierarchical deck still had every cell drawn by our engine** (its failure would fail the pair;
+  the cells were copied to `final/`, and their K cards were counted as the arm's coupling completions).
+  - Fix: `Session.stage` writes a drawing that instantiates no sub-circuit of the deck flat.
+  - `couplings_added` is now the top-level completions plus the flattened K cards.
+- **A failed VCoT render let the loops run without a picture.** Fix: `render_png` (cairosvg, no draw.io fallback), a
+  start-up check, and a failed render stops the pair as an infrastructure failure.
+- **No pair selection ran the whole split** (2,681 dev pairs). A selection is now required.
+
+Decisions (pre-registered before any EEschematic run):
+- **I sources are not expressible.** The verbatim placement prompt says to ignore them, the source column draws only V
+  sources, and round 6b placed 0 of 4 with the same model. Expressible pairs: dev_probe30 28 -> 22, dev_confirm90
+  74 -> 58.
+- **The arm is exempt from the protocol's 5-call cap** (protocol, Budget, updated). A matched-budget row
+  `eeschematic+calls5` replays the full run's first 5 calls from the cache.
+- **Hierarchical pairs are reported apart.** On the 12 expressible hierarchical dev_confirm90 pairs, DF-X scores
+  0.75-0.97 of the reference's devices but only 0.17-0.89 of the drawn ones. analyze7 now splits every table
+  hierarchical vs flat (the protocol required it, and analyze7 did not do it) and reports scored-device shares; the
+  records carry `hierarchical_flat` and `df_scope`.
+- **Device scope.** 4 of the 22 expressible probe pairs (9 of 58 in dev_confirm90) use only the release's device kinds;
+  the rest depend on our R/C/L/D/BJT extension. Records carry `device_scope`, and analyze7 tabulates by it.
+- **Ports come from our heuristic** (documented; `df_x_without_port_terms` in every record). The extension devices'
+  symbol geometry is ours (a documented deviation from house symbols).
+
+Cost estimate after the I-source rule (round-6b basis, 2 jobs):
+
+| set | expressible | calls | model hours | wall hours |
+|---|---|---|---|---|
+| dev_probe30 | 22 | ~1,110 | ~8.5 | ~4.3 |
+| dev_confirm90 | 58 | ~2,790 | ~21 | ~11 |
+| test_ablation (150) | ~98 | ~4,770 | ~36 | ~18 |
+
+Tests: `tests/round7` 528 passed, 1 expected failure; `tests/test_eeschematic_offline.py` 11 passed;
+`tests/round7/test_eeschematic7.py` has 24 tests (15 new).
+
+Next: live 2-pair smoke (`--ids ar-2052,ag-972`), then dev_probe30, then the matched-budget replay (commands in
+BASELINES.md).
