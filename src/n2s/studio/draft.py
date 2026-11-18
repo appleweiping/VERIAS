@@ -6,7 +6,12 @@ The engine plan is the common currency of every decision source (STUDIO_SPEC.md)
                 a transistor drawn sideways (rotated by 90 degrees: drain/collector pointing left or right), whose gate
                 side would only be a tie-break and which the engine draws upright anyway;
   label_nets    nets the drawing joins by name (more than one wired piece and a label/marker on the net), minus rails;
-  port_side     side of each port label relative to the device bounding box.
+  port_side     side of each port label relative to the device bounding box;
+  axis          per two-terminal part: 'V' if its two pins differ more in y than in x, else 'H';
+  first         per two-terminal part: the pin role drawn on top (V) or on the left (H), by net (a non-polar part whose
+                drawing binds a role to the deck's other net is read by its nets, as the engine binds them); per
+                horizontal switch: the pin drawn on the left. axis / first are emitted with and without pin
+                (readability step s2: the soft placer honours them too, n2s.pinplace.two_terminal_pose).
 Realising this plan with the engine keeps the draft's arrangement while the engine guarantees exact connectivity
 (candidate B of the draft -> realise design, LLM_DESIGN.md section 6). The same function gives the oracle plan
 when applied to the official drawing (evaluation only).
@@ -18,19 +23,17 @@ used) and carries the rest of the drawn intent:
   orient  also for JFETs (gate side); a transistor drawn sideways (channel horizontal) has no entry here either and is
           recorded in not_carried;
   pin     True;
-  axis    per two-terminal part: 'V' if its two pins differ more in y than in x, else 'H';
-  first   per two-terminal part: the pin role drawn on top (V) or on the left (H), by net (a non-polar part whose
-          drawing binds a role to the deck's other net is read by its nets, as the engine binds them); per
-          horizontal switch: the pin drawn on the left;
+  axis, first  as without pin (above);
   flip_h  per block whose pins are drawn on the sides opposite to the engine's block symbol (majority of the pins
           whose net identifies them);
   xy      device centres in the drawing's own device pitch (splits devices that share a row and column cluster);
   not_carried  drawn orientation the engine cannot draw (rotated transistors, upside-down JFETs, rotated or upside-down
           blocks, vertical switches, controlled sources drawn horizontal, upside down or with their control pins on
           the right), reported by pinned placement.
-Without pin these keys are absent and rows / cols / orient are the round-7 ones, except that a sideways transistor gets
-no orient entry (readability step s1; it used to get flip_v true, i.e. drawn upside down). pin=True's plan minus the
-pin keys equals the pin=False plan whenever span splitting changes no row / column cluster.
+Without pin the pin-only keys (pin, flip_h, xy, not_carried: n2s.pinplace.PIN_ONLY_KEYS) are absent and rows / cols /
+orient are the round-7 ones, except that a sideways transistor gets no orient entry (readability step s1; it used to
+get flip_v true, i.e. drawn upside down). pin=True's plan minus the pin-only keys equals the pin=False plan whenever
+span splitting changes no row / column cluster.
 
 `sanitize_plan(session, plan)` turns that intent into a plan the workbench accepts (n2s.studio.tools.PLAN_SCHEMA and
 plan_problems): only the engine-plan keys ('source' dropped), no device or net the circuit lacks, port sides only
@@ -120,8 +123,9 @@ def plan_from_drawing(dr: Drawing, circuit: Circuit | None = None, *, tie: float
         dl, dr_, du, dd = lab.x - x0, x1 - lab.x, lab.y - y0, y1 - lab.y
         side = min((("L", dl), ("R", dr_), ("T", du), ("B", dd)), key=lambda t: t[1])[0]
         port_side.setdefault(lab.net, side)
+    axis, first = _two_terminal_intent(dr, circuit, names)
     out = {"rows": {n: int(r) for n, r in rows.items()}, "cols": {n: int(c) for n, c in cols.items()},
-           "orient": orient, "label_nets": ln, "port_side": port_side,
+           "orient": orient, "label_nets": ln, "port_side": port_side, "axis": axis, "first": first,
            "source": dr.meta.get("source", "drawing")}
     if pin:
         out.update(_pin_intent(dr, circuit, names, cen, p, orient))
@@ -131,7 +135,7 @@ def plan_from_drawing(dr: Drawing, circuit: Circuit | None = None, *, tie: float
 def _pin_intent(dr: Drawing, circuit, names, cen: dict, p: float, orient: dict) -> dict:
     """The drawn intent pinned placement needs beyond rows / cols (see the module doc); updates `orient` in place
     (JFET gate sides added, rotated transistors removed)."""
-    from ..pinplace import TWO_TERMINAL, two_roles
+    from ..pinplace import TWO_TERMINAL
 
     axis, first, flip_h, nc = {}, {}, {}, []
     cdev = {d.name: d for d in (circuit.devices if circuit is not None else [])}
@@ -158,22 +162,14 @@ def _pin_intent(dr: Drawing, circuit, names, cen: dict, p: float, orient: dict) 
                 if a is not None and b is not None and a.y > b.y:
                     note(n, "orient.flip_v", "JFET drawn upside down (drain below source); the engine draws JFETs "
                                              "drain up")
-        elif kind in TWO_TERMINAL:
-            r1, r2 = two_roles(kind)
-            a, b = P.get(r1), P.get(r2)
-            if a is None or b is None or len(P) != 2:
-                continue
-            vertical = abs(a.y - b.y) >= abs(a.x - b.x)
-            axis[n] = "V" if vertical else "H"
-            first[n] = _first_by_net(r1 if ((a.y < b.y) if vertical else (a.x < b.x)) else r2, P, cdev.get(n), r1, r2)
-        elif kind == "switch":
-            a, b = P.get("p"), P.get("n")
-            if a is None or b is None:
-                continue
-            if abs(a.y - b.y) > abs(a.x - b.x):
-                note(n, "axis V", "switch drawn vertically; the engine's switch symbol is horizontal")
-            else:
-                first[n] = _first_by_net("p" if a.x < b.x else "n", P, cdev.get(n), "p", "n")
+        elif kind in TWO_TERMINAL or kind == "switch":
+            ax, fi, nt = _drawn_pose(d, kind, cdev.get(n))
+            if ax is not None:
+                axis[n] = ax
+            if fi is not None:
+                first[n] = fi
+            if nt is not None:
+                note(n, *nt)
         elif kind in ("vcvs", "vccs"):
             a, b = P.get("p"), P.get("n")
             if a is not None and b is not None:
@@ -206,6 +202,50 @@ def _pin_intent(dr: Drawing, circuit, names, cen: dict, p: float, orient: dict) 
     if nc:
         out["not_carried"] = nc
     return out
+
+
+def _drawn_pose(d, kind: str, cdev) -> tuple:
+    """(axis, first, note) of a drawn two-terminal part or switch: axis 'V' | 'H' (two-terminal parts: V if its two
+    pins differ more in y than in x) or None; first = the deck role of the pin drawn on top (V) / on the left (H),
+    by net (_first_by_net), or None; note = (what, why) for not_carried (a switch drawn vertically) or None."""
+    from ..pinplace import TWO_TERMINAL, two_roles
+
+    P = d.pins
+    if kind in TWO_TERMINAL:
+        r1, r2 = two_roles(kind)
+        a, b = P.get(r1), P.get(r2)
+        if a is None or b is None or len(P) != 2:
+            return None, None, None
+        vertical = abs(a.y - b.y) >= abs(a.x - b.x)
+        return ("V" if vertical else "H",
+                _first_by_net(r1 if ((a.y < b.y) if vertical else (a.x < b.x)) else r2, P, cdev, r1, r2), None)
+    if kind == "switch":
+        a, b = P.get("p"), P.get("n")
+        if a is None or b is None:
+            return None, None, None
+        if abs(a.y - b.y) > abs(a.x - b.x):
+            return None, None, ("axis V", "switch drawn vertically; the engine's switch symbol is horizontal")
+        return None, _first_by_net("p" if a.x < b.x else "n", P, cdev, "p", "n"), None
+    return None, None, None
+
+
+def _two_terminal_intent(dr: Drawing, circuit, names) -> tuple:
+    """(axis, first) of the drawing's two-terminal parts and switches (_drawn_pose), in name order: emitted by
+    plan_from_drawing with or without pin (readability step s2: the soft placer honours them too)."""
+    from ..pinplace import TWO_TERMINAL
+
+    cdev = {d.name: d for d in (circuit.devices if circuit is not None else [])}
+    axis, first = {}, {}
+    for n in sorted(names):
+        d = dr.devices[n]
+        kind = cdev[n].kind if n in cdev else d.kind
+        if kind in TWO_TERMINAL or kind == "switch":
+            ax, fi, _nt = _drawn_pose(d, kind, cdev.get(n))
+            if ax is not None:
+                axis[n] = ax
+            if fi is not None:
+                first[n] = fi
+    return axis, first
 
 
 def _first_by_net(role, pins, cdev, r1, r2):
@@ -402,8 +442,10 @@ def sanitize_plan(session, plan: dict) -> tuple[dict, dict]:
 
 
 def _sanitize_pin_keys(c, p: dict, drop) -> None:
-    """The pinned-placement keys of `p` (n2s.pinplace.PIN_KEYS; present only when tools.PLAN_KEYS accepts them),
-    reduced in place to well-formed entries for known devices; everything removed is recorded with `drop`."""
+    """The pinned-placement keys of `p` (n2s.pinplace.PIN_KEYS; axis / first are soft-path keys too and are validated
+    the same way with or without pin), reduced in place to well-formed entries for known devices; a `first` that
+    names the net on one of the part's pins is mapped to that pin's role (pinplace.first_role); everything removed is
+    recorded with `drop`."""
     import math
 
     from ..pinplace import (
@@ -412,10 +454,11 @@ def _sanitize_pin_keys(c, p: dict, drop) -> None:
         HORIZONTAL_OK,
         PRIMITIVE,
         TWO_TERMINAL,
-        two_roles,
+        first_role,
     )
 
     kinds = {d.name: d.kind for d in c.devices}
+    devices = {d.name: d for d in c.devices}
     if "pin" in p and not isinstance(p["pin"], bool):
         drop("pin", p.pop("pin"), "not a boolean")
     for key in ("axis", "first", "flip_h", "xy"):
@@ -434,8 +477,8 @@ def _sanitize_pin_keys(c, p: dict, drop) -> None:
                 drop(key, d, f"axis {v!r} is not V or H")
             elif key == "axis" and v == "H" and k not in HORIZONTAL_OK:
                 drop(key, d, f"no horizontal {k} symbol")
-            elif key == "first" and v not in two_roles(k):
-                drop(key, d, f"{v!r} is not a pin role of a {k} ({'/'.join(two_roles(k))})")
+            elif key == "first" and first_role(devices[d], v)[0] is None:
+                drop(key, d, first_role(devices[d], v)[1])
             elif key == "flip_h" and not isinstance(v, bool):
                 drop(key, d, f"{v!r} is not a boolean")
             elif key == "flip_h" and k in PRIMITIVE and k not in FLIP_H_OK:
@@ -444,7 +487,7 @@ def _sanitize_pin_keys(c, p: dict, drop) -> None:
                     isinstance(t, (int, float)) and not isinstance(t, bool) and math.isfinite(t) for t in v)):
                 drop(key, d, f"{v!r} is not [x, y] of two finite numbers")
             else:
-                keep[d] = list(v) if key == "xy" else v
+                keep[d] = list(v) if key == "xy" else first_role(devices[d], v)[0] if key == "first" else v
         if not isinstance(p[key], dict):
             drop(key, p[key], "not an object")
         p[key] = keep

@@ -23,6 +23,9 @@ on medium and complex circuits its structural terms win and a drawn arrangement 
                 drawing.orientation_descriptor), so the drawn direction is kept too; per switch: the pin drawn on the
                 left (the engine's switch is horizontal). A vertical part with a ground pin on top or a supply pin at
                 the bottom gets its rail marker drawn upside down (Placement.flipV, realize._place_rail_upside).
+                A value may also be the net on one of the part's pins (first_role).
+                axis / first are SOFT_KEYS too: the soft placer honours them for the parts they name, with the same
+                helper (two_terminal_pose; readability step s2), so they are not pin-only keys (PIN_ONLY_KEYS).
   flip_h        per block (sub-circuit) {dev: bool}: drawn mirrored left/right.
   xy            {dev: [x, y]}: drawn device centres in device pitches; only used to split shared cells.
   not_carried   [{dev, what, why}]: drawn intent the plan cannot express (e.g. a transistor drawn rotated by 90
@@ -48,15 +51,21 @@ from .netlist import Circuit, is_ground, is_supply
 
 PIN_KEYS = ("pin", "axis", "first", "flip_h", "xy", "not_carried")
 PIN_DEVICE_KEYS = ("axis", "first", "flip_h", "xy")          # keyed by device name
+# pin keys the soft (CP-SAT) placer honours as well (readability step s2, spec C3): two_terminal_pose is shared by
+# pin_place and place._place_single, and they are model-facing plan keys (n2s.studio.tools.MODEL_PLAN_KEYS)
+SOFT_KEYS = ("axis", "first")
+PIN_ONLY_KEYS = tuple(k for k in PIN_KEYS if k not in SOFT_KEYS)
 PIN_MIN_COVERAGE = 0.5          # share of devices with a full (row, col) plan slot below which a pin is refused
 PIN_SCHEMA = {
     "pin": {"type": "boolean",
             "description": "rows / cols are hard slots: the drawn arrangement is kept exactly (no placer)"},
-    "axis": {"type": "object", "description": "two-terminal parts: drawn vertically (V) or horizontally (H)",
+    "axis": {"type": "object", "description": "two-terminal parts (R, C, L, diode; sources are vertical): drawn "
+                                              "vertically (V) or horizontally (H)",
              "additionalProperties": {"type": "string", "enum": ["V", "H"]}},
-    "first": {"type": "object", "description": "two-terminal parts: the pin role drawn on top (V) or on the left (H); "
-                                               "switches: the pin drawn on the left",
-              "additionalProperties": {"type": "string", "enum": ["p", "n", "a", "k"]}},
+    "first": {"type": "object", "description": "two-terminal parts: the pin drawn on top (V) or on the left (H), as "
+                                               "its role (p/n; diode a/k) or the net on that pin; switches: the pin "
+                                               "drawn on the left",
+              "additionalProperties": {"type": "string"}},
     "flip_h": {"type": "object", "description": "blocks drawn mirrored left/right",
                "additionalProperties": {"type": "boolean"}},
     "xy": {"type": "object", "description": "drawn device centres in device pitches (splits devices sharing a slot)",
@@ -73,6 +82,7 @@ FLIP_V_OK = ("nmos", "pmos", "npn", "pnp")                    # transistors real
 FLIP_H_OK = ()                  # primitives that take flip_h besides blocks (none: a mirrored vcvs / vccs symbol puts
                                 # its control pins under its label, so they do not route)
 FIRST_KINDS = TWO_TERMINAL + ("switch",)                      # kinds that take `first`
+ROLE_NAMES = ("p", "n", "a", "k")                             # the pin roles a `first` value can name
 PRIMITIVE = TRANSISTORS + TWO_TERMINAL + ("vcvs", "vccs", "switch")
 MAX_WALK = 4096                 # fill: steps of the walk to a free cell before a far-right column is used instead
 
@@ -81,6 +91,123 @@ def two_roles(kind: str) -> tuple:
     """(first, second) pin role of a two-terminal part's (or switch's) symbol: the first is on top (vertical) / left
     (horizontal)."""
     return ("a", "k") if kind == "diode" else ("p", "n")
+
+
+def first_role(dev, value) -> tuple:
+    """(role, why) of a plan's `first` value for `dev` (a two-terminal part or a switch): the value itself when it is
+    one of the two pin roles (two_roles), else the role of the one pin whose net the value names (exactly, else
+    case-insensitively unless the value is a pin-role name: "a" on a capacitor is a wrong role, not net A), so a plan
+    can name the net it wants on top / on the left (first {"R1": "VDD"}). role is None when the value names neither,
+    or a net on both pins; `why` then says so."""
+    r1, r2 = two_roles(dev.kind)
+    if value in (r1, r2):
+        return value, ""
+    nets = {r: dev.pins.get(r) for r in (r1, r2)}
+    if isinstance(value, str) and value:
+        tests = [lambda n: n == value]
+        if value not in ROLE_NAMES:
+            tests.append(lambda n: n.casefold() == value.casefold())
+        for same in tests:
+            hit = [r for r in (r1, r2) if isinstance(nets[r], str) and same(nets[r])]
+            if len(hit) == 1:
+                return hit[0], ""
+            if len(hit) == 2:
+                return None, f"net {value!r} is on both pins of {dev.name}: give a pin role ({r1}/{r2})"
+    return None, (f"{value!r} is not a pin role of {dev.name} ({r1}/{r2}) nor the net of one of its pins "
+                  f"({nets[r1]} / {nets[r2]})")
+
+
+def two_terminal_pose(c: Circuit, infos: dict, axis: dict | None, first: dict | None, every: bool = False) -> tuple:
+    """Two-terminal axis and drawn direction, and switch direction (plan keys `axis` / `first`); shared by pinned
+    placement (pin_place, every=True) and the soft placer (place._place_single; readability step s2, spec C3).
+
+    Before placement, in place on `infos` (place.analyze_devices' DevInfo per device):
+      axis V / H   the part is drawn vertically / horizontally (DevInfo.vertical); only HORIZONTAL_OK kinds have a
+                   horizontal symbol (a horizontal source stays vertical, reported);
+      first        the pin drawn on top (vertical) / on the left (horizontal): a pin role or the net of one pin
+                   (first_role). A vertical part with `first`, or with axis V and no current-flow direction of its own
+                   (then the symbol's first pin), gets upper / lower = the nets of its top / bottom pin, so it joins
+                   the placer's current-flow rows and vertical stacks.
+    Returns (post, unsupported, ignored):
+      post         {dev: {"flipV": bool[, "flipH": bool]}} for apply_pose after placement. flipV only decides a
+                   two-terminal part's rail markers (upside down where a rail is on the 'wrong' side of the drawn
+                   direction: wrong_side_rail; False for a horizontal part); a horizontal part or a switch with
+                   `first` gets flipH (its first role drawn on the right when that is the symbol's second pin) and is
+                   FIXED, so realize's "p toward its connections" heuristic does not override it;
+      unsupported  [{dev, what, why}] and ignored [{key, dev, value, why}], as in pin_report.
+    every=False (the soft path) touches only the devices that `axis` or `first` names; every=True (pinned) also gives
+    every other two-terminal part its rail-marker flipV. Devices the circuit lacks are skipped (a soft island
+    sub-circuit sees the whole plan)."""
+    axis, first = axis or {}, first or {}
+    post: dict = {}
+    unsupported, ignored = [], []
+    for dev in c.devices:
+        d = dev.name
+        if not every and d not in axis and d not in first:
+            continue
+        inf = infos[d]
+        if dev.kind == "switch":
+            ax = str(axis.get(d) or "").upper()[:1]
+            if ax == "V":
+                unsupported.append({"dev": d, "what": "axis V", "why": "the engine's switch symbol is horizontal"})
+            f = first.get(d)
+            if f is not None:
+                role, why = first_role(dev, f) if "p" in dev.pins and "n" in dev.pins else \
+                    (None, f"{f!r} is not p or n of switch {d}")
+                if role is not None:
+                    post[d] = {"flipH": role == "n"}            # p drawn on the right
+                else:
+                    unsupported.append({"dev": d, "what": "first", "why": why})
+            continue
+        if dev.kind not in TWO_TERMINAL or len(dev.pins) != 2:
+            if d in axis or d in first:
+                unsupported.append({"dev": d, "what": "axis/first", "why": f"{dev.kind} is not a two-terminal part"})
+            continue
+        r1, r2 = two_roles(dev.kind)
+        if r1 not in dev.pins or r2 not in dev.pins:
+            continue
+        ax = str(axis.get(d) or "").upper()[:1]
+        if d in axis and ax not in ("V", "H"):
+            ignored.append({"key": "axis", "dev": d, "value": axis[d], "why": "not V or H"})
+        if ax == "H" and dev.kind not in HORIZONTAL_OK:
+            unsupported.append({"dev": d, "what": "axis H", "why": f"no horizontal {dev.kind} symbol; drawn vertical"})
+            ax = "V"
+        if ax == "H":
+            inf.vertical = False
+        elif ax == "V":
+            inf.vertical = True
+        f = first.get(d)
+        if f is not None:
+            role, why = first_role(dev, f)
+            if role is None:
+                unsupported.append({"dev": d, "what": "first", "why": why})
+            f = role
+        if inf.vertical:
+            top = f
+            if top is None and ax == "V" and inf.upper is None:
+                top = r1                                     # vertical requested, no direction given: symbol default
+            if top is not None:
+                bot = r2 if top == r1 else r1
+                inf.upper, inf.lower = dev.pins[top], dev.pins[bot]
+            # for a two-terminal part flipV only decides its rail markers: upside down where a rail is on the
+            # 'wrong' side of the drawn direction (ground on top / supply at the bottom), as realize needs it
+            post[d] = {"flipV": wrong_side_rail(inf.upper, inf.lower)}
+        else:
+            post[d] = {"flipV": False}
+            if f is not None:
+                post[d]["flipH"] = f == r2                   # the first role drawn on the right
+    return post, unsupported, ignored
+
+
+def apply_pose(pl, post: dict) -> None:
+    """Set two_terminal_pose's `post` on a Placement after placement: flipV as given; flipH as given, and the device
+    FIXED (realize keeps the side: no p-towards-neighbours flip)."""
+    for d, a in post.items():
+        if "flipV" in a:
+            pl.flipV[d] = bool(a["flipV"])
+        if "flipH" in a:
+            pl.flipH[d] = bool(a["flipH"])
+            pl.fixed.add(d)
 
 
 def _int(v):
@@ -417,57 +544,11 @@ def pin_place(c: Circuit, st=None, plan: dict | None = None):
             if g is not None:
                 pl.flipH[d] = g == "R"
                 pl.fixed.add(d)
-    # two-terminal parts: axis and drawn direction; switches: the pin drawn on the left
-    for d in names:
-        dev, inf = by[d], infos[d]
-        if dev.kind == "switch":
-            ax = str(axis.get(d) or "").upper()[:1]
-            if ax == "V":
-                unsupported.append({"dev": d, "what": "axis V", "why": "the engine's switch symbol is horizontal"})
-            f = first.get(d)
-            if f is not None:
-                if f in ("p", "n") and "p" in dev.pins and "n" in dev.pins:
-                    pl.flipH[d] = f == "n"                    # p drawn on the right
-                    pl.fixed.add(d)
-                else:
-                    unsupported.append({"dev": d, "what": "first", "why": f"{f!r} is not p or n of switch {d}"})
-            continue
-        if dev.kind not in TWO_TERMINAL or len(dev.pins) != 2:
-            if d in axis or d in first:
-                unsupported.append({"dev": d, "what": "axis/first", "why": f"{dev.kind} is not a two-terminal part"})
-            continue
-        r1, r2 = two_roles(dev.kind)
-        if r1 not in dev.pins or r2 not in dev.pins:
-            continue
-        ax = str(axis.get(d) or "").upper()[:1]
-        if d in axis and ax not in ("V", "H"):
-            ignored.append({"key": "axis", "dev": d, "value": axis[d], "why": "not V or H"})
-        if ax == "H" and dev.kind not in HORIZONTAL_OK:
-            unsupported.append({"dev": d, "what": "axis H", "why": f"no horizontal {dev.kind} symbol; drawn vertical"})
-            ax = "V"
-        if ax == "H":
-            inf.vertical = False
-        elif ax == "V":
-            inf.vertical = True
-        f = first.get(d)
-        if f is not None and f not in (r1, r2):
-            unsupported.append({"dev": d, "what": "first", "why": f"{f!r} is not a pin role of {d} ({r1}/{r2})"})
-            f = None
-        if inf.vertical:
-            top = f
-            if top is None and ax == "V" and inf.upper is None:
-                top = r1                                     # vertical requested, no direction given: symbol default
-            if top is not None:
-                bot = r2 if top == r1 else r1
-                inf.upper, inf.lower = dev.pins[top], dev.pins[bot]
-            # for a two-terminal part flipV only decides its rail markers: upside down where a rail is on the
-            # 'wrong' side of the drawn direction (ground on top / supply at the bottom), as realize needs it
-            pl.flipV[d] = wrong_side_rail(inf.upper, inf.lower)
-        else:
-            pl.flipV[d] = False
-            if f is not None:
-                pl.flipH[d] = f == r2                        # the first role drawn on the right
-                pl.fixed.add(d)                              # realize keeps the side (no p-towards-neighbours flip)
+    # two-terminal parts: axis and drawn direction; switches: the pin drawn on the left (shared with the soft placer)
+    post, uns_tt, ign_tt = two_terminal_pose(c, infos, axis, first, every=True)
+    unsupported += uns_tt
+    ignored += ign_tt
+    apply_pose(pl, post)
     # blocks drawn mirrored
     for d, v in flip_h.items():
         if by[d].kind in PRIMITIVE and by[d].kind not in FLIP_H_OK:

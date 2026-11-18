@@ -110,8 +110,8 @@ def test_sideways_transistor_gets_no_orient_entry_with_or_without_pin():
     assert p1["orient"] == p0["orient"]
     assert {(e["dev"], e["what"]) for e in p1["not_carried"]} == {("M1", "rotated transistor"),
                                                                   ("M3", "rotated transistor")}
-    from n2s.pinplace import PIN_KEYS
-    assert {k: v for k, v in p1.items() if k not in PIN_KEYS} == p0
+    from n2s.pinplace import PIN_ONLY_KEYS
+    assert {k: v for k, v in p1.items() if k not in PIN_ONLY_KEYS} == p0      # axis / first come either way (s2)
     # the realised oracle-style plan draws M3 upright (PMOS source up), no longer upside down
     r = realize_plan(c, {k: v for k, v in p0.items() if k != "source"})
     assert r.exact and orientation_descriptor(r.drawing.devices["M3"])["drain"] == "D"
@@ -184,15 +184,20 @@ def test_empty_and_relation_plans_place_exactly_as_before_golden():
 GOLDEN_TWO_STAGES = {"M1": (1, 0), "M2": (2, 0), "M3": (0, 0), "M4": (1, 1), "M5": (2, 1), "M6": (0, 1)}
 
 
-def _load_s0_place():
-    src = subprocess.run(["git", "show", f"{S0_REV}:src/n2s/place.py"], cwd=ROOT, capture_output=True, check=False)
+def _load_place(rev: str):
+    """place.py as of git revision `rev` (our own history), as a module of the n2s package (skipped without git)."""
+    src = subprocess.run(["git", "show", f"{rev}:src/n2s/place.py"], cwd=ROOT, capture_output=True, check=False)
     if src.returncode != 0:
-        pytest.skip(f"git history with {S0_REV} not available")
+        pytest.skip(f"git history with {rev} not available")
     m = types.ModuleType("n2s.place")
     m.__package__ = "n2s"
     m.__file__ = str(ROOT / "src" / "n2s" / "place.py")
-    exec(compile(src.stdout.decode(), f"{S0_REV}:place.py", "exec"), m.__dict__)
+    exec(compile(src.stdout.decode(), f"{rev}:place.py", "exec"), m.__dict__)  # noqa: S102 - our own committed source
     return m
+
+
+def _load_s0_place():
+    return _load_place(S0_REV)
 
 
 def test_plans_without_rows_or_cols_place_as_step_s0():
@@ -265,3 +270,248 @@ def test_session_records_the_placement_and_reads_islands_back(tmp_path):
     adh = O.annotate_adherence(s, v)
     assert {a["id"]: a["honoured"] for a in adh}["islands"] is True
     assert O.placement_record(s, v) == v.metrics["islands"]
+
+
+# ============================================================================================== s2: C3 axis / first
+# s2 (spec C3): the two-terminal axis and direction (plan keys axis / first, the pinned keys) in the soft path too:
+#   * n2s.pinplace.two_terminal_pose is shared by pin_place and place._place_single: before placement a vertical part
+#     with a direction joins the current-flow rows; after placement a horizontal part with `first` gets its side
+#     (flipH) and is fixed, so realize's "p toward its connections" heuristic keeps it;
+#   * axis / first are model-facing keys (MODEL_PLAN_KEYS, once in PLAN_KEYS), plan_from_drawing emits them without
+#     pin, sanitize validates them without pin and maps a net name in `first` to the pin role, the `axis` plan op,
+#     decisions and the adherence readback.
+S1_REV = "6c1a6018"          # readability step s1 (the engine before s2)
+
+DIV = """* a PMOS pass device with a feedback divider and a load cap (n2s readability test circuit)
+.subckt dut VDD VSS VIN VOUT
+M1 VOUT G VDD VDD pmos W=10u L=0.5u
+M2 G VIN FB VSS nmos W=2u L=0.5u
+R1 VOUT FB 10k
+R2 FB VSS 10k
+C1 VOUT VSS 1p
+.ends dut
+.end
+"""
+
+SW = """* a sampling switch, a series resistor and a hold cap (n2s readability test circuit)
+.subckt dut VIN VOUT CLK VSS
+S1 VIN A CLK VSS sw
+R1 A VOUT 1k
+C1 VOUT VSS 1p
+.ends dut
+.end
+"""
+
+
+def test_axis_first_join_the_current_flow_rows_in_the_soft_placer():
+    """R1 (VOUT - FB) has no current-flow level of its own: the engine draws it horizontal. axis V / first p puts it
+    vertical with VOUT on top, between M1 (VOUT below it) and R2 (FB on top), as the official divider."""
+    c = _circuit(DIV)
+    st = recognize(c)
+    base = place(c, st, plan={"rows": {"M1": 0}}, time_limit=5.0, seed=0)
+    assert base.info["R1"].vertical is False and base.info["R1"].upper is None
+    pl = place(c, st, plan={"rows": {"M1": 0}, "axis": {"R1": "V"}, "first": {"R1": "p"}}, time_limit=5.0, seed=0)
+    inf = pl.info["R1"]
+    assert inf.vertical is True and (inf.upper, inf.lower) == ("VOUT", "FB")
+    assert pl.row["M1"] < pl.row["R1"] < pl.row["R2"]
+    # the net names the same pin: first "VOUT" == first "p"
+    pl2 = place(c, st, plan={"rows": {"M1": 0}, "axis": {"R1": "V"}, "first": {"R1": "VOUT"}}, time_limit=5.0, seed=0)
+    assert _slots(pl2) == _slots(pl)
+    r = realize_plan(c, {"rows": {"M1": 0}, "axis": {"R1": "V"}, "first": {"R1": "VOUT"}})
+    assert r.exact and orientation_descriptor(r.drawing.devices["R1"]) == {"axis": "V", "first": "p"}
+    # upside down on request: FB on top
+    r2 = realize_plan(c, {"rows": {"M1": 0}, "axis": {"R1": "V"}, "first": {"R1": "n"}})
+    assert r2.exact and orientation_descriptor(r2.drawing.devices["R1"]) == {"axis": "V", "first": "n"}
+
+
+def test_horizontal_first_is_fixed_and_kept_by_realize():
+    """A horizontal part with `first` keeps its side: realize's heuristic (p toward its connections) does not undo it,
+    either way round; a switch's `first` is the pin drawn on the left."""
+    c = _circuit(SW)
+    for f in ("p", "n"):
+        r = realize_plan(c, {"cols": {"S1": 0, "R1": 1, "C1": 2}, "axis": {"R1": "H"}, "first": {"R1": f}})
+        assert r.exact and r.placement.flipH["R1"] is (f == "n") and "R1" in r.placement.fixed
+        assert orientation_descriptor(r.drawing.devices["R1"]) == {"axis": "H", "first": f}
+    free = realize_plan(c, {"cols": {"S1": 0, "R1": 1, "C1": 2}, "axis": {"R1": "H"}})
+    assert "R1" not in free.placement.fixed                     # no first: the engine's own side
+    r = realize_plan(c, {"cols": {"S1": 0, "R1": 1, "C1": 2}, "first": {"S1": "n"}})
+    s1 = r.drawing.devices["S1"]
+    assert r.exact and r.placement.flipH["S1"] is True and s1.pins["n"].x < s1.pins["p"].x
+
+
+def test_axis_first_in_an_island_cut_and_unknown_or_wrong_entries_are_ignored():
+    """A plan with relations only (island cut) applies axis / first inside each island; entries the soft placer
+    cannot honour (a transistor, a horizontal source, a net not on the part) leave the engine default."""
+    c = _circuit(DIV)
+    st = recognize(c)
+    rel = {"relations": [["M1", "left_of", "M2"]], "label_nets": ["FB"], "axis": {"R1": "V"}, "first": {"R1": "p"}}
+    pl = place(c, st, plan=rel, time_limit=5.0, seed=0)
+    assert pl.islands_cut and pl.info["R1"].vertical and pl.info["R1"].upper == "VOUT"
+    plain = place(c, st, plan={"rows": {"M1": 0}}, time_limit=5.0, seed=0)
+    junk = place(c, st, plan={"rows": {"M1": 0}, "axis": {"M1": "H", "ZZ": "V"}, "first": {"R1": "VDD", "C1": "q"}},
+                 time_limit=5.0, seed=0)
+    assert _slots(junk) == _slots(plain) and junk.fixed == plain.fixed
+
+
+def _load_s1_place():
+    return _load_place(S1_REV)
+
+
+def test_plans_without_axis_or_first_place_as_step_s1():
+    """Golden: the step-s1 placer (read from git) and this one agree on every plan without axis / first."""
+    old = _load_s1_place()
+    for deck, plan in ((OTA, {}), (OTA, OTA_ARR), (DIV, {"rows": {"M1": 0}}), (SW, {"cols": {"S1": 0, "R1": 1}}),
+                       (TWO_STAGES, TS_ARR), (OTA, {"relations": [["M1", "left_of", "M2"]], "label_nets": ["T"]})):
+        c = _circuit(deck)
+        st = recognize(c)
+        new_pl = place(c, st, plan=plan or None, time_limit=5.0, seed=0)
+        old_pl = old.place(c, st, plan=plan or None, time_limit=5.0, seed=0)
+        assert _slots(new_pl) == _slots(old_pl) and new_pl.fixed == old_pl.fixed, (deck[:40], plan)
+
+
+def test_pinned_and_soft_placers_share_the_pose_helper():
+    """pin_place's two-terminal handling is two_terminal_pose with every=True: the same infos and flips."""
+    from n2s.pinplace import apply_pose, pin_place, two_terminal_pose
+    from n2s.place import Placement, analyze_devices
+    c = _circuit(DIV)
+    plan = {"pin": True, "rows": {"M1": 0, "R1": 1, "C1": 1, "M2": 2, "R2": 3},
+            "cols": {"M1": 0, "R1": 0, "C1": 1, "M2": 1, "R2": 0},
+            "axis": {"R1": "V", "C1": "V"}, "first": {"R1": "VOUT", "C1": "n"}}
+    pp = pin_place(c, None, plan)
+    infos, _ = analyze_devices(c)
+    post, uns, ign = two_terminal_pose(c, infos, plan["axis"], plan["first"], every=True)
+    assert not uns and not ign
+    pl = Placement(row={}, col={}, info=infos)
+    apply_pose(pl, post)
+    for d in ("R1", "R2", "C1"):
+        assert (infos[d].vertical, infos[d].upper, infos[d].lower) == \
+            (pp.info[d].vertical, pp.info[d].upper, pp.info[d].lower)
+        assert pl.flipV.get(d) == pp.flipV.get(d)
+    assert (infos["R1"].upper, infos["C1"].upper) == ("VOUT", "VSS")
+    assert pp.flipV["C1"] is True                              # ground on top: its marker is drawn upside down
+    # the soft path touches only the named parts
+    infos2, _ = analyze_devices(c)
+    post2, _, _ = two_terminal_pose(c, infos2, {"R1": "V"}, {})
+    assert set(post2) == {"R1"}
+
+
+def test_relaxed_pin_tries_axis_first_then_without():
+    """When the pinned slots route at no pitch, the soft placer seeded with them keeps axis / first; if that cannot
+    be drawn exactly either, it is tried without them (the pre-s2 relaxation)."""
+    from n2s import pinplace as PP
+    gt = """* a load resistor drawn with ground on top (n2s readability test circuit)
+.subckt dut IN OUT VDD VSS
+M1 OUT IN VDD VDD pmos W=1u L=1u
+R1 VSS OUT 1k
+C1 OUT VSS 1p
+.ends dut
+.end
+"""
+    plan = {"pin": True, "rows": {"M1": 0, "R1": 1, "C1": 1}, "cols": {"M1": 0, "R1": 0, "C1": 1},
+            "axis": {"R1": "V", "C1": "V"}, "first": {"R1": "p", "C1": "p"}}
+    c = _circuit(gt)
+    mp = pytest.MonkeyPatch()
+    try:
+        mp.setattr(PP, "wrong_side_rail", lambda upper, lower: False)    # no upside-down marker: VSS on top fails
+        r = realize_plan(c, plan)
+    finally:
+        mp.undo()
+    assert r.exact and r.rung < 4 and r.info["pin_relaxed"]["two_terminal_pose"] is False
+
+
+# ---------------------------------------------------------------------------------------------- plan exposure (s2)
+def test_axis_first_are_model_keys_once_and_validated():
+    from n2s.pinplace import PIN_KEYS
+    assert {"axis", "first"} <= set(T.MODEL_PLAN_KEYS) and len(T.PLAN_KEYS) == len(set(T.PLAN_KEYS))
+    assert set(T.PLAN_KEYS) == set(T.MODEL_PLAN_KEYS) | set(PIN_KEYS)
+    sch = T.MODEL_PLAN_SCHEMA["properties"]
+    assert sch["axis"]["additionalProperties"]["enum"] == ["V", "H"]
+    assert sch["first"]["additionalProperties"] == {"type": "string"}          # a role or a net name
+    draw = next(d for d in T.tool_defs() if d["name"] == "draw_plan")
+    assert "axis" in draw["description"] and "first" in draw["description"] and len(draw["description"]) <= 900
+    s = types.SimpleNamespace(circuit=_circuit(DIV))
+    assert T.plan_problems(s, {"axis": {"R1": "V"}, "first": {"R1": "VOUT", "C1": "n"}}) == []
+    errs = T.plan_problems(s, {"axis": {"M1": "V", "R1": "X"}, "first": {"M2": "p"}})
+    assert errs == ["plan.axis.R1: 'X' is not one of ['V', 'H']"]                 # schema first
+    errs = T.plan_problems(s, {"axis": {"M1": "V"}, "first": {"M2": "p", "R1": "VDD", "ZZ": "p"}})
+    assert any("plan.axis: M1 is a pmos" in e for e in errs)
+    assert any("plan.first: M2 is a nmos" in e for e in errs)
+    assert any("plan.first:" in e and "'VDD' is not a pin role of R1" in e for e in errs)
+    assert any("unknown device 'ZZ'" in e for e in errs)
+
+
+def test_sanitize_validates_axis_first_without_pin_and_maps_nets_to_roles():
+    s = types.SimpleNamespace(circuit=_circuit(DIV))
+    raw = {"rows": {"M1": 0}, "axis": {"R1": "V", "C1": "H", "M1": "V", "R2": "sideways"},
+           "first": {"R1": "VOUT", "R2": "vss", "C1": "n", "M2": "p", "Q9": "p"}}
+    p, dropped = sanitize_plan(s, raw)
+    assert "pin" not in p and T.plan_problems(s, p) == []
+    assert p["axis"] == {"R1": "V", "C1": "H"}
+    assert p["first"] == {"R1": "p", "R2": "n", "C1": "n"}                     # nets mapped to roles (case-folded)
+    why = {(k, str(x["item"])): x["why"] for k, xs in dropped.items() for x in xs}
+    assert ("axis", "M1") in why and ("axis", "R2") in why and ("first", "M2") in why and ("first", "Q9") in why
+    # a net on both pins is no direction; a role name of another kind is not case-folded onto a net
+    both = types.SimpleNamespace(circuit=_circuit(""".subckt dut A B
+R1 A A 1k
+C1 A B 1p
+.ends dut
+.end
+"""))
+    p, dropped = sanitize_plan(both, {"first": {"R1": "A", "C1": "a"}})
+    assert p.get("first") == {} and {x["item"] for x in dropped["first"]} == {"R1", "C1"}
+    assert "both pins" in dropped["first"][0]["why"] or "both pins" in dropped["first"][1]["why"]
+
+
+def test_plan_from_drawing_emits_axis_first_without_pin():
+    c = _circuit(DIV)
+    r = realize_plan(c, {"rows": {"M1": 0}, "axis": {"R1": "V"}, "first": {"R1": "n"}})
+    p0 = plan_from_drawing(r.drawing, c)
+    assert p0["axis"]["R1"] == "V" and p0["first"]["R1"] == "n" and set(p0["axis"]) == {"R1", "R2", "C1"}
+    assert "pin" not in p0
+    # the oracle-style plan read back draws the same two-terminal pose
+    back = realize_plan(c, {k: v for k, v in p0.items() if k != "source"})
+    assert back.exact
+    for d in ("R1", "R2", "C1"):
+        assert orientation_descriptor(back.drawing.devices[d]) == orientation_descriptor(r.drawing.devices[d])
+
+
+def test_axis_op_round_trip_decisions_and_readback():
+    c = _circuit(DIV)
+    base = {"rows": {"M1": 0}}
+    p, res = O.apply_plan_ops(base, [{"op": "axis", "dev": "R1", "axis": "v", "first": "vout"}], c)
+    assert res[0]["status"] == "applied" and res[0]["decisions"] == ["axis:R1", "first:R1"]
+    assert p["axis"] == {"R1": "V"} and p["first"] == {"R1": "p"} and "pin p" in res[0]["reason"]
+    p2, res2 = O.apply_plan_ops(p, [{"op": "axis", "args": ["R1", None, "n"]}], c)
+    assert res2[0]["status"] == "applied" and p2["first"] == {"R1": "n"} and p2["axis"] == {"R1": "V"}
+    for bad, why in (({"dev": "M1", "axis": "V"}, "axis applies to two-terminal"),
+                     ({"dev": "R1", "axis": "X"}, "axis must be V or H"),
+                     ({"dev": "R1"}, "axis needs axis"),
+                     ({"dev": "R1", "first": "VDD"}, "not a pin role of R1"),
+                     ({"dev": "M2", "first": "p"}, "first applies to two-terminal parts and switches")):
+        _, rr = O.apply_plan_ops(base, [{"op": "axis", **bad}], c)
+        assert rr[0]["status"] == "refused" and why in rr[0]["reason"], (bad, rr[0]["reason"])
+    _, rr = O.apply_plan_ops({**base, "pin": True}, [{"op": "axis", "dev": "R1", "axis": "V"}], c)
+    assert rr[0]["status"] == "applied"                                 # pinned plans honour axis / first too
+    assert "axis(dev, axis, first)" in O.ops_help()
+    decs = {d["id"]: d for d in O.plan_decisions(p2)}
+    assert decs["axis:R1"]["axis"] == "V" and decs["first:R1"]["first"] == "n"
+    # readback on the drawing
+    r = realize_plan(c, p2)
+    adh = {a["id"]: a for a in O.adherence(p2, r.drawing)}
+    assert adh["axis:R1"]["honoured"] and adh["first:R1"]["honoured"], adh
+    wrong = {**p2, "axis": {"R1": "H"}, "first": {"R1": "VOUT"}}               # not what was drawn
+    adh = {a["id"]: a for a in O.adherence(wrong, r.drawing)}
+    assert not adh["axis:R1"]["honoured"] and not adh["first:R1"]["honoured"]
+    assert "pin n drawn on top (wanted p)" in adh["first:R1"]["detail"]
+    adh = {a["id"]: a for a in O.adherence({"first": {"S9": "p"}}, r.drawing)}
+    assert not adh["first:S9"]["honoured"] and "not drawn" in adh["first:S9"]["detail"]
+
+
+@pytest.mark.skipif(__import__("shutil").which("xschem") is None, reason="xschem not installed")
+def test_session_draws_axis_first_through_xschem(tmp_path):
+    from n2s.studio.session import Session
+    s = Session(DIV, tmp_path / "s", "div", render=False)
+    v = s.from_plan({"rows": {"M1": 0}, "axis": {"R1": "V", "C1": "V"}, "first": {"R1": "p", "C1": "n"}}, "pose")
+    assert v.deliverable, v.checks
+    adh = {a["id"]: a["honoured"] for a in O.annotate_adherence(s, v)}
+    assert adh["axis:R1"] and adh["first:R1"] and adh["axis:C1"] and adh["first:C1"]

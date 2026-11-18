@@ -28,7 +28,8 @@ apply_ops the call's base and all its op results), <out>/proposal.json the learn
 Plans: draw_plan takes a whole plan, or `from`: "proposal" / "v<k>" to draw a plan by reference (a large circuit's
 plan does not fit in a 12k-character tool result: propose shows it inline only when it is short and names its file
 otherwise). The plan keys are the engine's: relations, rows, cols, blocks, block_order, label_nets, wire_nets, pairs,
-orient, port_side, islands (PLAN_KEYS); every one is validated against the circuit before anything is drawn.
+orient, port_side, islands, axis, first (MODEL_PLAN_KEYS; PLAN_KEYS adds the pin-only keys of plans read from
+drawings); every one is validated against the circuit before anything is drawn.
 
 The learned prior is loaded once per process (load_prior) and wrapped in MemoPrior, so the proposal and the
 selection score's prior log-likelihood share one prediction per circuit.
@@ -46,7 +47,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from ..pinplace import PIN_DEVICE_KEYS, PIN_KEYS, PIN_SCHEMA
+from ..pinplace import PIN_DEVICE_KEYS, PIN_KEYS, PIN_SCHEMA, SOFT_KEYS
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_PRIOR = ROOT / "models" / "r7" / "layout_prior.pkl"
@@ -56,10 +57,12 @@ ALWAYS_TOOLS = ("show", "status", "finalize")      # available when the call bud
 REL_OPS = ("left_of", "right_of", "above", "below", "same_row", "same_col")
 # model-facing keys (draw_plan's schema) + the pinned-placement keys a plan read from a drawing carries
 # (draft.plan_from_drawing(..., pin=True); pinplace.py). Pin keys are accepted by plan_problems and reach the engine
-# through draw_plan {"from": "v<k>"}; they are not in the schema the model writes.
+# through draw_plan {"from": "v<k>"}; the pin-only ones (pinplace.PIN_ONLY_KEYS) are not in the schema the model
+# writes. axis / first (pinplace.SOFT_KEYS) are both: the soft placer honours them too (readability step s2), so they
+# are model-facing and keep their pinned meaning; PLAN_KEYS lists each key once.
 MODEL_PLAN_KEYS = ("relations", "rows", "cols", "blocks", "block_order", "label_nets", "wire_nets", "pairs", "orient",
-                   "port_side", "islands")
-PLAN_KEYS = MODEL_PLAN_KEYS + PIN_KEYS
+                   "port_side", "islands") + SOFT_KEYS
+PLAN_KEYS = MODEL_PLAN_KEYS + tuple(k for k in PIN_KEYS if k not in MODEL_PLAN_KEYS)
 PLAN_INLINE = 6000                   # characters of plan JSON shown inline (longer plans: a file + draw_plan "from")
 
 EVIDENCE = ("Evidence: the picture shows what the saved file contains (rendered from that file); the checks are the "
@@ -147,6 +150,7 @@ MODEL_PLAN_SCHEMA = _obj({
                 "description": "true: the label nets (and automatic bridge labels on in/bias/clk nets) cut the circuit "
                                "into islands placed side by side; false: one placement of every device (label nets "
                                "are still drawn as labels). Default: false when the plan has rows or cols, else true"},
+    **{k: PIN_SCHEMA[k] for k in SOFT_KEYS},           # axis, first: one definition (n2s.pinplace.PIN_SCHEMA)
 })
 PLAN_SCHEMA = _obj({**MODEL_PLAN_SCHEMA["properties"], **PIN_SCHEMA})       # what plan_problems accepts
 OP_ITEM = {"type": "object", "required": ["op"],
@@ -185,8 +189,8 @@ TOOL_DOCS = [
       "as it is (then edit it with apply_ops). Plan keys: relations [[a, op, b(, w)]] with op left_of/right_of/above/"
       "below/same_row/same_col; rows/cols {dev: n}; blocks [{name, devices}]; block_order; label_nets; wire_nets; "
       "pairs [[a, b]] (mirror pairs); orient {dev: {gate: L|R, flip_v}}; port_side {net: L|R|T|B}; islands true|false "
-      "(cut the circuit at its label nets into islands; default false with rows/cols, else true). Uses one drawing "
-      "action."),
+      "(cut the circuit at its label nets into islands; default false with rows/cols, else true); axis {dev: V|H} and "
+      "first {dev: pin role or net drawn on top / left} for two-terminal parts. Uses one drawing action."),
      _obj({"plan": MODEL_PLAN_SCHEMA,
            "from": {"type": "string", "description": "\"proposal\" (the last propose result) or \"v<k>\" (the plan "
                                                      "of version k): draw that plan instead of typing it"},
@@ -389,6 +393,40 @@ def plan_problems(session, plan) -> list[str]:
             paired.setdefault(d, i)
     for n in plan.get("port_side") or {}:
         net(n, "plan.port_side")
+    errs += _pose_problems(session.circuit, plan)
+    return errs
+
+
+def _pose_problems(c, plan) -> list[str]:
+    """plan.axis / plan.first entries of known devices that no placer can honour (n2s.pinplace.two_terminal_pose): a
+    kind without the key, a horizontal axis for a kind without a horizontal symbol, a `first` that is neither a pin
+    role of the part nor the net of one of its pins (draft.sanitize_plan drops the same entries)."""
+    from ..pinplace import (
+        FIRST_KINDS,
+        HORIZONTAL_OK,
+        TWO_TERMINAL,
+        first_role,
+        two_roles,
+    )
+
+    by = {d.name: d for d in c.devices}
+    errs = []
+    for d, v in (plan.get("axis") or {}).items():
+        dev = by.get(d)
+        if dev is None:
+            continue
+        if dev.kind not in TWO_TERMINAL:
+            errs.append(f"plan.axis: {d} is a {dev.kind}, not a two-terminal part (R, C, L, diode, source)")
+        elif v == "H" and dev.kind not in HORIZONTAL_OK:
+            errs.append(f"plan.axis: {d} is a {dev.kind}; sources are drawn vertical (no horizontal symbol)")
+    for d, v in (plan.get("first") or {}).items():
+        dev = by.get(d)
+        if dev is None:
+            continue
+        if dev.kind not in FIRST_KINDS:
+            errs.append(f"plan.first: {d} is a {dev.kind}, not a two-terminal part or a switch")
+        elif first_role(dev, v)[0] is None:
+            errs.append(f"plan.first: {first_role(dev, v)[1]}; e.g. {d}: \"{two_roles(dev.kind)[0]}\"")
     return errs
 
 

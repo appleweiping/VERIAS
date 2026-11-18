@@ -23,6 +23,13 @@ Presentation requests of a plan (round 7, studio ops) that the placement carries
     label nets are still drawn as labels, but they no longer cut the circuit and no island-bridge net is labelled
     automatically; a plan without rows / cols (relations only, e.g. the prior, propose(); or empty) keeps the island
     cut of round 2 (its label nets and the automatic in / bias / clk bridges cut, islands laid out as a strip).
+  * plan["axis"] = {dev: "V"|"H"} and plan["first"] = {dev: role | net} (two-terminal parts; switches: first only):
+    drawn vertically / horizontally, and the pin (role, or the net on it) drawn on top / on the left
+    (`two_terminal_plan_pose`, the helper pinned placement uses too: n2s.pinplace.two_terminal_pose). Before
+    placement a vertical part with a direction gets that part's upper / lower nets, so it joins the current-flow rows
+    and the vertical stacks (and the row count follows); after placement a horizontal part (or switch) with `first`
+    gets its side as flipH and is fixed, so realize's "p toward its connections" heuristic keeps it. Parts the plan
+    does not name keep the engine's own axis and direction.
 An empty plan gives exactly the placement of a call without a plan.
 """
 from __future__ import annotations
@@ -214,6 +221,9 @@ def _place_single(c: Circuit, st: Structures | None = None, plan: dict | None = 
     st = st or recognize(c)
     orient = (plan or {}).get("orient") or {}
     infos, lvl = analyze_devices(c, orient)
+    pose = two_terminal_plan_pose(c, infos, plan)       # plan axis / first: before the rows are counted
+    if pose:
+        lvl = _pose_levels(c, infos, pose)              # the row count follows the posed parts' current flow
     names = [d.name for d in c.devices]
     extra_pairs = plan_pairs(plan, set(names))
     st = _with_plan_pairs(st, extra_pairs)
@@ -423,7 +433,42 @@ def _place_single(c: Circuit, st: Structures | None = None, plan: dict | None = 
     for d in names:
         if requested_flip_v(orient, d) and infos[d].upper is not None:
             pl.flipV[d] = True
+    if pose:
+        from .pinplace import apply_pose
+        apply_pose(pl, pose)                            # horizontal parts with `first`: side fixed (realize keeps it)
     return pl
+
+
+def _pose_levels(c: Circuit, infos: dict, pose: dict) -> dict:
+    """Net levels (as analyze_devices' `lvl`, used for the row count) when a plan poses two-terminal parts: the
+    current-flow edges of analyze_devices (channel devices, diodes, sources), with each posed part's drawn direction
+    instead (a posed vertical part adds or redirects its edge, a posed horizontal one drops it). Without a pose the
+    levels are analyze_devices' own (plans without axis / first count their rows as before)."""
+    edges = []
+    for d in c.devices:
+        inf = infos[d.name]
+        if d.name in pose:
+            if inf.vertical and inf.upper is not None and inf.lower is not None:
+                edges.append((inf.upper, inf.lower))
+        elif upper_lower(d) is not None:
+            edges.append((inf.upper, inf.lower))
+    return _net_levels(c, edges)
+
+
+def two_terminal_plan_pose(c: Circuit, infos: dict, plan: dict | None) -> dict:
+    """The soft path's share of plan["axis"] / plan["first"] (readability step s2, spec C3; n2s.pinplace.
+    two_terminal_pose, also used by pinned placement): sets vertical / upper / lower of the named two-terminal parts in
+    `infos` (in place, before placement: vertical parts join the current-flow rows and stacks, and the row count
+    follows) and returns what apply_pose sets after placement ({} for a plan without the keys: the engine default)."""
+    p = plan or {}
+    axis, first = p.get("axis"), p.get("first")
+    axis = axis if isinstance(axis, dict) else {}
+    first = first if isinstance(first, dict) else {}
+    if not axis and not first:
+        return {}
+    from .pinplace import two_terminal_pose
+    post, _unsupported, _ignored = two_terminal_pose(c, infos, axis, first)
+    return post
 
 
 def _choose_orientations(c: Circuit, pl: Placement, st: Structures, groups, orient=None):

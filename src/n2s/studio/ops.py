@@ -50,6 +50,10 @@ Plan keys beyond the engine plan of engine7 (all honoured by place.py / realize.
                                    default (key absent): false when the plan has rows / cols, else true
                                    (place.plan_islands). Not visible in a drawing: its readback is the placement record
                                    of the version that drew the plan (Version.metrics["islands"])
+    axis       {dev: "V"|"H"}      (axis) two-terminal parts drawn vertically / horizontally; read back from the drawn pins
+    first      {dev: role | net}   (axis ... first) the pin (role, or the net on it) drawn on top / on the left (switches:
+                                   on the left); stored as the role. Both keys are honoured by the soft placer and by
+                                   pinned plans (n2s.pinplace.two_terminal_pose)
 """
 from __future__ import annotations
 
@@ -136,6 +140,11 @@ _reg("islands", "plan", {"value": {"type": "boolean", "description": "true: cut 
      ("value",), "true: the label nets (and automatic bridge labels on in/bias/clk nets) cut the circuit into islands "
      "placed side by side; false: one placement of every device, label nets still drawn as labels (default without "
      "this op: false when the plan has rows/cols, else true)")
+_reg("axis", "plan", {"dev": _DEV, "axis": {"type": "string", "enum": ["V", "H"]},
+                     "first": {"type": "string", "description": "pin role (p/n; diode a/k) or the net on that pin"}},
+     ("dev",), "two-terminal part (R, C, L, diode, source): drawn vertically (V) or horizontally (H; not sources), "
+     "and/or `first`: the pin drawn on top (V) or on the left (H), as its role or its net (e.g. the VDD end on top); "
+     "a switch takes first only (the pin drawn on the left)", ("dev", "axis", "first"))
 _reg("move", "edit", {"dev": _DEV, "dx": _INT10, "dy": _INT10}, ("dev", "dx", "dy"),
      "move a device in the saved drawing; its wires stretch (a jog or a moved corner keeps them orthogonal)")
 _reg("flip", "edit", {"dev": _DEV}, ("dev",),
@@ -317,6 +326,8 @@ def decision_id(dec: dict) -> str:
         return f"port_side:{dec['net']}"
     if t == "islands":
         return "islands"
+    if t in ("axis", "first"):
+        return f"{t}:{dec['dev']}"
     return f"{t}:{json.dumps(dec, sort_keys=True, default=str)}"
 
 
@@ -361,6 +372,10 @@ def plan_decisions(plan: dict) -> list[dict]:
         out.append({"type": "port_side", "net": n, "side": s})
     if isinstance(plan.get("islands"), bool):
         out.append({"type": "islands", "value": plan["islands"]})
+    for key in ("axis", "first"):
+        v = plan.get(key)
+        for dev, x in (v.items() if isinstance(v, dict) else ()):
+            out.append({"type": key, "dev": dev, key: x})
     for d in out:
         d["id"] = decision_id(d)
     return out
@@ -389,6 +404,8 @@ def decision_value_key(dec: dict) -> tuple:
         return (t, dec.get("net"))
     if t == "islands":
         return (t, dec.get("value"))
+    if t in ("axis", "first"):
+        return (t, dec.get("dev"), dec.get(t))
     return (t, json.dumps({k: v for k, v in dec.items() if k != "id"}, sort_keys=True, default=str))
 
 
@@ -427,6 +444,38 @@ def _flipped(dev: DDevice):
         if desc.get("axis") != "V" or not desc.get("first"):
             return None
         return desc["first"] != POLAR_FIRST[dev.kind]
+    return None
+
+
+def _drawn_two_pose(dev: DDevice) -> tuple:
+    """(axis, first) of a drawn two-terminal part or switch from its two pins (p/n; diode a/k): axis 'V' when they
+    differ at least as much in y as in x (drawing.orientation_descriptor), first = the role of the pin on top (V) / on
+    the left (H); (None, None) without both pins."""
+    r1, r2 = ("a", "k") if dev.kind == "diode" else ("p", "n")
+    a, b = dev.pins.get(r1), dev.pins.get(r2)
+    if a is None or b is None:
+        return None, None
+    ax = "V" if abs(a.y - b.y) >= abs(a.x - b.x) else "H"
+    return ax, (r1 if ((a.y < b.y) if ax == "V" else (a.x < b.x)) else r2)
+
+
+def _wanted_role(dev: DDevice, value):
+    """The pin role a plan's `first` value names for a drawn device: the role itself, or the role of the one drawn
+    pin whose net it names (exactly, else case-insensitively); None when neither."""
+    r1, r2 = ("a", "k") if dev.kind == "diode" else ("p", "n")
+    if value in (r1, r2):
+        return value
+    if not isinstance(value, str):
+        return None
+    tests = [lambda n: n == value] + ([] if value in ("p", "n", "a", "k") else
+                                      [lambda n: n.casefold() == value.casefold()])
+    for same in tests:
+        hit = [r for r in (r1, r2) if dev.pins.get(r) is not None and isinstance(dev.pins[r].net, str)
+               and same(dev.pins[r].net)]
+        if len(hit) == 1:
+            return hit[0]
+        if len(hit) == 2:
+            return None
     return None
 
 
@@ -565,6 +614,23 @@ def adherence(plan: dict, drawing: Drawing, placement: dict | None = None) -> li
             add(dec, cut == want, (f"placed as {n_isl} island(s) (cut at the label nets)" if cut else
                                    "placed as one placement (no island cut)") +
                 ("" if cut == want else ("; a pinned plan is always one placement" if placement.get("pinned") else "")))
+        elif t in ("axis", "first"):
+            dev = dr.devices.get(dec["dev"])
+            if dev is None:
+                add(dec, False, f"not drawn: {dec['dev']}")
+                continue
+            ax, fi = _drawn_two_pose(dev)
+            if ax is None:
+                add(dec, False, f"{dec['dev']} has no two drawn pins (p/n or a/k)")
+                continue
+            if t == "axis":
+                want = str(dec["axis"]).upper()[:1]
+                add(dec, ax == want, f"drawn {'vertically' if ax == 'V' else 'horizontally'} (wanted {want})")
+            else:
+                want = _wanted_role(dev, dec["first"])
+                where = "on top" if ax == "V" else "on the left"
+                add(dec, want is not None and fi == want,
+                    f"pin {fi} drawn {where} (wanted {want if want is not None else repr(dec['first'])})")
         else:
             add(dec, False, f"unknown decision type {t!r}")
     return out
@@ -631,6 +697,31 @@ def _add_relation(plan, a, op, b, w=None):
     dropped = _drop_axis_relations(plan, a, b, axis)
     plan["relations"].append([a, op, b] if w is None else [a, op, b, int(w)])
     return dropped, {"type": "relation", "a": a, "op": op, "b": b}
+
+
+def _pose_check(dev, kind: str, ax, first) -> tuple:
+    """(axis error, first error, first's role) of an `axis` op (n2s.pinplace: two_terminal_pose honours both keys in
+    both placers; the same rules as draft.sanitize_plan / tools.plan_problems)."""
+    from ..pinplace import FIRST_KINDS, HORIZONTAL_OK, TWO_TERMINAL, first_role
+
+    ax_err = fi_err = ""
+    role = None
+    if ax is not None:
+        if ax not in ("V", "H"):
+            ax_err = f"axis must be V or H, got {ax!r}"
+        elif kind not in TWO_TERMINAL:
+            ax_err = (f"{dev.name} is a {kind}: axis applies to two-terminal parts (R, C, L, diode, source)"
+                      + ("; a switch is drawn horizontal, give first only" if kind == "switch" else ""))
+        elif ax == "H" and kind not in HORIZONTAL_OK:
+            ax_err = f"{dev.name} is a {kind}: sources are drawn vertical (no horizontal symbol)"
+    if first is not None:
+        if kind not in FIRST_KINDS:
+            fi_err = f"{dev.name} is a {kind}: first applies to two-terminal parts and switches"
+        else:
+            role, why = first_role(dev, first)
+            if role is None:
+                fi_err = why
+    return ax_err, fi_err, role
 
 
 PINNED_SOFT = ("the plan is pinned (rows / cols are hard slots: the drawn arrangement is kept exactly), so {what} "
@@ -815,6 +906,24 @@ def apply_plan_ops(plan: dict, ops: list, circuit) -> tuple:
                 val = _bool(a["value"], "value")
                 p["islands"] = val
                 decs.append({"type": "islands", "value": val})
+            elif name == "axis":
+                dev = nm.dev(a["dev"])
+                kind = nm.kind(dev)
+                ax = None if a.get("axis") is None else str(a["axis"]).strip().upper()[:1]
+                fv = a.get("first")
+                if ax is None and fv is None:
+                    raise ValueError("axis needs axis (V|H) and/or first (the pin role or net drawn on top / left)")
+                ax_err, fi_err, role = _pose_check(nm.devs[dev], kind, ax, fv)
+                if ax_err or fi_err:
+                    raise ValueError(ax_err or fi_err)
+                if ax is not None:
+                    p.setdefault("axis", {})[dev] = ax
+                    decs.append({"type": "axis", "dev": dev, "axis": ax})
+                if role is not None:
+                    p.setdefault("first", {})[dev] = role
+                    decs.append({"type": "first", "dev": dev, "first": role})
+                    if role != fv:
+                        note = f"first {fv!r} is pin {role} of {dev}"
             for d in decs:
                 d["id"] = decision_id(d)
                 made.append((len(results), d, decision_value_key(d)))

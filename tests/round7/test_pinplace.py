@@ -28,7 +28,9 @@ from n2s.drawing import orientation_descriptor  # noqa: E402
 from n2s.engine7 import realize_plan  # noqa: E402
 from n2s.pinplace import (  # noqa: E402
     PIN_KEYS,
+    PIN_ONLY_KEYS,
     PIN_SCHEMA,
+    SOFT_KEYS,
     pin_place,
     pin_slots,
     split_collisions,
@@ -399,17 +401,23 @@ def test_span_ranks_split_chains_only():
 
 
 # ============================================================================================== no change without pin
-def test_pin_keys_change_nothing_without_pin():
+def test_pin_only_keys_change_nothing_without_pin():
+    """The pin-only keys (flip_h, xy, not_carried) change nothing without pin; axis / first are soft keys since
+    readability step s2 (tests/round7/test_readability.py) and do change an unpinned drawing."""
     c = _circuit(OTA)
-    plan = {k: v for k, v in OTA_PLAN.items() if k != "pin"}
-    extra = {"axis": {"CL": "H"}, "first": {"CL": "n"}, "flip_h": {}, "xy": {"M1": [0, 0]}}
+    plan = {k: v for k, v in OTA_PLAN.items() if k not in ("pin", "axis", "first")}
+    extra = {"flip_h": {}, "xy": {"M1": [0, 0]}, "not_carried": [{"dev": "M1", "what": "x", "why": "y"}]}
     a = realize_plan(c, plan).drawing.to_json(sort_keys=True)
     b = realize_plan(c, {**plan, **extra}).drawing.to_json(sort_keys=True)
     assert a == b
-    # plan_from_drawing: pin=True adds the pin keys and changes nothing else
+    pose = realize_plan(c, {**plan, "axis": {"CL": "H"}, "first": {"CL": "n"}}).drawing
+    assert pose.to_json(sort_keys=True) != a
+    assert orientation_descriptor(pose.devices["CL"]) == {"axis": "H", "first": "n"}
+    # plan_from_drawing: pin=True adds the pin-only keys and changes nothing else (axis / first come either way)
     dr = realize_plan(c, OTA_PLAN).drawing
     p0, p1 = plan_from_drawing(dr, c), plan_from_drawing(dr, c, pin=True)
-    assert not set(p0) & set(PIN_KEYS) and {k: v for k, v in p1.items() if k not in PIN_KEYS} == p0
+    assert not set(p0) & set(PIN_ONLY_KEYS) and {k: v for k, v in p1.items() if k not in PIN_ONLY_KEYS} == p0
+    assert p0["axis"] == p1["axis"] and p0["first"] == p1["first"] and set(p0["axis"]) == {"D1", "CL"}
     assert p1["pin"] is True and set(p1["xy"]) == {d.name for d in c.devices}
 
 
@@ -419,7 +427,8 @@ def test_workbench_accepts_pin_keys_but_the_model_schema_does_not():
     draw_plan's model-facing `plan` schema does not (the driver draws candidate B with draw_plan {"from": "v<k>"},
     the plan attached to the draft version)."""
     assert set(PIN_KEYS) <= set(T.PLAN_KEYS) and set(PIN_SCHEMA) <= set(T.PLAN_SCHEMA["properties"])
-    assert not set(PIN_KEYS) & set(T.MODEL_PLAN_KEYS)
+    assert set(PIN_KEYS) & set(T.MODEL_PLAN_KEYS) == set(SOFT_KEYS) == {"axis", "first"}     # step s2: soft keys too
+    assert not set(PIN_ONLY_KEYS) & set(T.MODEL_PLAN_KEYS) and len(set(T.PLAN_KEYS)) == len(T.PLAN_KEYS)
     assert set(T.MODEL_PLAN_SCHEMA["properties"]) == set(T.MODEL_PLAN_KEYS)
 
 
@@ -442,7 +451,7 @@ def test_sanitize_keeps_valid_pin_keys():
     assert "blocks only" in why[("flip_h", "C1")] and "finite" in why[("xy", "R0")]
     assert len(dropped["not_carried"]) == 2
     draw = next(x for x in T.TOOL_DOCS if x[0] == "draw_plan")[2]["properties"]["plan"]["properties"]
-    assert not set(draw) & set(PIN_KEYS)                       # the model's draw_plan schema has no pin keys
+    assert set(draw) & set(PIN_KEYS) == set(SOFT_KEYS)         # the model's draw_plan schema: no pin-only keys
 
 
 def test_reference_intent_round_trip_on_dev_pairs():

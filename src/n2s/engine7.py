@@ -9,6 +9,9 @@ drawing in the editor-neutral IR. The plan is the round-2 placer's dict:
   islands     true | false                   whether the label nets cut the circuit into islands placed side by side
                                              (n2s.place.plan_islands; default: false when the plan has rows / cols,
                                              else true); recorded in info["islands"] = {cut, n, auto_labels, pinned}
+  axis, first {dev: V|H}, {dev: role | net}  two-terminal parts drawn vertically / horizontally and the pin on top /
+                                             on the left (switches: first); honoured by both placers
+                                             (n2s.pinplace.two_terminal_pose; readability step s2)
   pin         true                           rows/cols are HARD slots and the drawn orientations are kept
                                              (n2s.pinplace.pin_place replaces the CP-SAT placer; also reads axis,
                                              first, flip_h, xy, not_carried). Refused (the soft placer draws the
@@ -103,18 +106,26 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
     sch, rung, exact, port_labelled = pitch_ladder(pl, lnets)
     if not exact and pinned:
         # the pinned slots cannot be drawn exactly at any pitch: before the all-label rungs, the soft placer seeded
-        # with the pinned slots (rows / cols as targets, the plan's other decisions kept)
-        from .pinplace import PIN_KEYS
-        soft = {k: v for k, v in plan.items() if k not in PIN_KEYS}
-        soft["rows"], soft["cols"] = dict(pl.row), dict(pl.col)
-        pl_s = place(c, st, plan=soft, time_limit=time_limit, seed=seed)
-        lnets_s = set(plan.get("label_nets") or []) | set(getattr(pl_s, "auto_labels", set()))
-        sch_s, rung_s, exact_s, pl_lab_s = pitch_ladder(pl_s, lnets_s)
-        if exact_s:
-            pin_extra["pin_relaxed"] = {"rung": rung_s, "why": (
-                "the pinned slots route exactly at no pitch of the ladder; drawn by the soft placer seeded with them")}
-            pin_extra["pin_report"] = getattr(pl, "pin_report", {}) or {}
-            sch, rung, exact, port_labelled, pl, pinned = sch_s, rung_s, exact_s, pl_lab_s, pl_s, False
+        # with the pinned slots (rows / cols as targets, the plan's other decisions kept). axis / first are soft keys
+        # too (readability step s2): tried with them first, then - if that draws no pitch exactly - without them, as
+        # before step s2 (the engine's own two-terminal axis and direction)
+        from .pinplace import PIN_KEYS, PIN_ONLY_KEYS
+        tries = [(True, {k: v for k, v in plan.items() if k not in PIN_ONLY_KEYS})]
+        if any(plan.get(k) for k in PIN_KEYS if k not in PIN_ONLY_KEYS):
+            tries.append((False, {k: v for k, v in plan.items() if k not in PIN_KEYS}))
+        for kept, soft in tries:
+            soft["rows"], soft["cols"] = dict(pl.row), dict(pl.col)
+            pl_s = place(c, st, plan=soft, time_limit=time_limit, seed=seed)
+            lnets_s = set(plan.get("label_nets") or []) | set(getattr(pl_s, "auto_labels", set()))
+            sch_s, rung_s, exact_s, pl_lab_s = pitch_ladder(pl_s, lnets_s)
+            if exact_s:
+                pin_extra["pin_relaxed"] = {"rung": rung_s, "two_terminal_pose": kept, "why": (
+                    "the pinned slots route exactly at no pitch of the ladder; drawn by the soft placer seeded with "
+                    "them" + ("" if kept else ", without the plan's two-terminal axis / first (no pitch drew them "
+                                              "exactly)"))}
+                pin_extra["pin_report"] = getattr(pl, "pin_report", {}) or {}
+                sch, rung, exact, port_labelled, pl, pinned = sch_s, rung_s, exact_s, pl_lab_s, pl_s, False
+                break
     if not exact:
         all_nets = {n for n in c.nets() if not (is_ground(n) or is_supply(n))}
         for k, rail_labels in enumerate((False, True)):
