@@ -45,6 +45,23 @@ class NoPrior:
     prior log-likelihood term."""
 
 
+class FakePrior:
+    """A prior that predicts the draft arrangement (DRAFT_PLAN) for every device pair with p 0.8."""
+
+    def predict_pairs(self, c, st=None):
+        names = sorted(d.name for d in c.devices if d.name in DRAFT_PLAN["rows"])
+        out = []
+        for i, a in enumerate(names):
+            for b in names[i + 1:]:
+                cls = []
+                for key in ("cols", "rows"):
+                    va, vb = DRAFT_PLAN[key][a], DRAFT_PLAN[key][b]
+                    k = 1 if va == vb else (0 if va < vb else 2)
+                    cls.append([0.8 if j == k else 0.1 for j in range(3)])
+                out.append((a, b, cls[0], cls[1]))
+        return out
+
+
 class Metered(ScriptedClient):
     """ScriptedClient whose replies report tokens and latency, for the cost accounting."""
 
@@ -106,6 +123,13 @@ def _fake_ops() -> types.ModuleType:
         return v, res
 
     m.apply_ops = apply_ops
+    try:                                    # the real readback, when the module (developed in parallel) imports
+        import importlib
+
+        real = importlib.import_module("n2s.studio.ops")
+        m.annotate_adherence, m.adherence = real.annotate_adherence, real.adherence
+    except Exception:  # noqa: BLE001
+        pass
     return m
 
 
@@ -140,9 +164,10 @@ def _tools(s):
 
 
 def _rows_cols(plan):
-    """Rows and columns as partitions in order (slot numbers may differ, the arrangement may not)."""
+    """Rows and columns as ordered partitions: the groups in slot order (top to bottom, left to right), so slot numbers
+    may differ but neither the arrangement nor its direction may (a mirrored drawing does not pass)."""
     def part(m):
-        return sorted(sorted(n for n in m if m[n] == k) for k in set(m.values()))
+        return [sorted(n for n in m if m[n] == k) for k in sorted(set(m.values()))]
     return part(plan.get("rows") or {}), part(plan.get("cols") or {})
 
 
