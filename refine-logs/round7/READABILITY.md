@@ -1968,3 +1968,263 @@ Not applied (`knowledge/*` changes once, in a later batch):
   3-terminal) and the extra supply is drawn with its name label at each pin, with the port glyph at one of them.
 - Do not list a net that drives a gate or base, or an output pulled up to the supply (IO_PIN, PWROK): it is a
   signal."
+
+## Step s8: C7, the two-terminal axis policy, then C8, the router tree (neither passes; both behind plan keys, defaults off)
+
+**Decision in one line.** Neither change passes the dev_probe30 gate after honest attempts, so neither is on by
+default:
+- C7 (axis policy when the plan is silent) fails on one check: rules area per device in the medium tier, +5.2%
+  (limit 3%). It is kept behind `axispolicy.DEFAULT_ON = False` and the plan key `axis_policy`.
+- C8 (router tree) is kept behind the plan key `route_tree` with the round-2 tree as the default. Three variants
+  were tried, and each fails at least one targeted bends or crossings check (all arms are targeted).
+- C9 was not attempted: the task allows it only when C7 and C8 are done.
+- As committed, every drawing is byte-identical to step s7 (`runs/gate/s8_probe`), so nothing is accepted and the
+  baseline stays `runs/gate/s6_probe`.
+
+**Commits** on r7-readability:
+- `09ee95a9`: C7, `n2s.axispolicy` and the plan key `axis_policy`, default off; code tree `23d711b31a8c9f7e`.
+- `9faa3b4c`: C8, router tree modes and the plan key `route_tree`, default `"centroid"`; code tree
+  `e90020b6dd4ec4d0`. The round7 suite passes: 588 passed, 1 xfailed.
+- The record commit is documentation only, so `runs/gate/s8_probe` is valid at HEAD.
+
+### C7: what changed
+
+- **`src/n2s/axispolicy.py` (new).** It covers the R / C / L / diodes that the plan names in no `axis`, `first` or
+  (diodes) `orient` flip_v. It acts only in circuits of at least `min_devices` devices (default 11, i.e. more than
+  10) and never on pinned plans.
+  - **levels** (lens P3), inside `place.analyze_devices` (unchanged without the policy):
+    - Free nets get levels by harmonic interpolation along resistor / inductor edges, between the levelled nets.
+      Supplies and supply-like ports sit at 0, grounds below the deepest level, and the other channel nets at their
+      own level.
+    - Free nets are the nets the channel levels do not reach, plus the **roots** of the channel graph that sit on an
+      R / L edge. A root is a net with no channel edge into it: a PNP emitter or a diode-connected collector fed
+      through a resistor. The round-2 rule put such a net at level 0, the supply's level, and that inverted the
+      polarity (ag-1758 R1 / R2, i2n-1347 R1 / R2). A root also hangs on its channel successors.
+    - A passive whose two nets now have different levels stands vertically, with the higher net on top.
+    - A passive between a supply-like port (the `railpolicy` detector) and a signal net hangs under the port.
+    - A diode whose cathode sits on a supply-like port is drawn cathode up and is no level edge (i2n-1347 D2).
+    - The row count follows the parts these rules stand up.
+    - Against the official axis and top net: i2n-1347 matches 17 of 22 parts (round 2: 6); ag-1758 matches 2 of 2
+      (round 2: 0).
+  - **bridge** (lens P2, "bridge2"):
+    - After the first placement, every non-rail silent part lies horizontally only when the nearest pins of its two
+      nets are within a quarter row of its pin line and on opposite sides. Otherwise it stands vertically, with the
+      net whose nearest pin is higher on top. Pin positions are read at the first pitch, in two passes, as in the
+      measured prototype.
+    - Placement is then solved again with those decisions as the plan's `axis` / `first`
+      (`two_terminal_plan_pose`).
+    - The second placement is kept only when its slot grid (rows × columns) is no larger than the first one's;
+      otherwise the first stays (record `kept_first`). This guard is not in the spec; it was added within the step,
+      see the attempts below.
+  - **Record:** `info["axis_policy"]` = {mode, applied, min_devices, levels, bridge, supply_like, decisions,
+    resolved, kept_first, grid}.
+- **Plan exposure:**
+  - **Schema:** `axis_policy` is in `tools.MODEL_PLAN_KEYS` and `MODEL_PLAN_SCHEMA` (`axispolicy.SCHEMA`: an object
+    or `"none"`) and in the draw_plan description. SKILL.md is regenerated.
+  - **Validation:** `plan_problems` rejects a string other than `"none"`. `draft.sanitize_plan` keeps valid
+    settings and drops and reports the rest.
+  - **Op:** ops plan op `axis_policy {mode: on | none, min_devices, levels, bridge}`, refused on pinned plans, with
+    decision `axis_policy`.
+  - **Readback:** from `Version.metrics["axis_policy"]`, which `Session.from_plan` stores.
+  - **plan_from_drawing** needs nothing new: it already names every two-terminal part in `axis` / `first`. The
+    oracle arms therefore never see the policy, and their drawings are byte-identical with it on.
+- **Tests:** `tests/round7/test_readability_s8.py`, 19 C7 tests:
+  - params and the `DEFAULT_ON` switch; silent parts and the size threshold;
+  - interpolation; the supply-like diode; root re-levelling; without a context `analyze_devices` is unchanged;
+  - decisions and the guard; named parts kept; engine exact; pinned plans untouched;
+  - dev pairs i2n-1347 (R13 / R17 / R9 hang from VIN, D2 cathode up) and ag-1758;
+  - schema, sanitize and ops with readback.
+
+### C7 gate: the spec's default (policy on for every plan without the key), FAIL on rules medium area
+
+`runs/gate/s8a_probe_09ee_defaulton`: HEAD `09ee95a9` with `axispolicy.DEFAULT_ON = True`, set by a scratch wrapper
+around `engine_gate.py run`. Nothing else differs. It equals the scratch run of the same code (40 of 40 records).
+
+Against `runs/gate/s6_probe` (`--targets rules,prior --area-rule noise`): **FAIL**, `rules:area`.
+
+| arm | group | exact | DF-X_all | Δ [95% CI] | W/T/L | bends | crossings | area/dev |
+|---|---|---|---|---|---|---|---|---|
+| rules | overall | 30/30 | 0.533 → 0.557 | +0.024 [+0.009, +0.042] | 11/15/4 | 38.1 → 33.8 (−11%) | 5.2 → 4.2 (−19%) | 5.0 → 5.0 (+1%) |
+| | medium | 10/10 | 0.574 → 0.581 | +0.007 [−0.010, +0.027] | 3/5/2 | 30.6 → 28.9 (−6%) | 4.1 → 5.0 (+22%) | **5.2 → 5.5 (+5%) ✗** |
+| | complex | 10/10 | 0.377 → 0.442 | +0.065 [+0.027, +0.102] | 8/0/2 | 72.8 → 61.8 (−15%) | 10.6 → 6.8 (−36%) | 6.1 → 6.0 (−1%) |
+| prior | overall | 30/30 | 0.598 → 0.607 | +0.009 [+0.000, +0.018] | 9/16/5 | 38.3 → 37.3 (−3%) | 5.4 → 4.8 (−10%) | 5.6 → 5.4 (−3%) |
+| | medium | 10/10 | 0.606 → 0.609 | +0.003 [−0.013, +0.021] | 2/6/2 | 34.8 → 35.4 (+2%) | 4.6 → 4.9 (+7%) | 5.9 → 6.0 (+2%) |
+| | complex | 10/10 | 0.472 → 0.496 | +0.024 [+0.005, +0.043] | 7/0/3 | 70.3 → 66.6 (−5%) | 11.2 → 9.2 (−18%) | 7.1 → 6.5 (−9%) |
+| oracle | overall | 30/30 | 0.841 → 0.841 | −0.000 [−0.004, +0.004] | 1/28/1 | 23.5 → 23.1 (−2%) | 2.4 → 2.2 (−6%) | 7.3 → 7.2 (−2%) |
+| oracle_pin | overall | 30/30 | 0.941 → 0.941 | +0.000 [−0.004, +0.004] | 1/28/1 | 22.9 → 22.5 (−2%) | 2.3 → 2.2 (−6%) | 7.8 → 7.7 (−1%) |
+
+- **The oracle arms are identical to step s7** (0 of 30 drawings changed in each). Against s6 they show only s7's
+  committed change (i2n-1347, i2n-1732).
+- **Against `runs/gate/s7_probe`** (C7 alone, `compare_vs_s7_probe.md`): the verdict is the same, FAIL on
+  `rules:area` (medium 5.2 → 5.5).
+  - rules: +0.023 [+0.009, +0.041], 11 W / 4 L; bends −10%, crossings −18%.
+  - rules complex: +0.063 [+0.027, +0.099]; bends 71.6 → 61.8, crossings 10.4 → 6.8.
+  - prior: +0.009 [+0.001, +0.019]; bends −2%, crossings −10%.
+  - prior complex: +0.025; crossings −18%, area −9%.
+- **Exactness:** all 120 exact. One rung change: prior ag-1474 2 → 0. Label rollbacks are 5 → 5 (rules) and
+  5 → 7 (prior); no port is joined by name.
+- **Types:** none loses more than 0.02 (power +0.054 / +0.020, reference_bias +0.018 / +0.007).
+- **Terms** (rules / prior): orient_inv +0.055 / +0.031, port_side +0.052 / +0.022, label_f1 −0.016 / −0.010,
+  col_ari +0.038 / +0.013, pair_recall +0.041 / +0.020.
+- **No pair is below −0.05.** The worst is prior ag-1474 at −0.049; see the visual review.
+- **Where the medium area comes from** (rules, area per device): ag-1758 4.92 → 5.97, i2n-1732 4.30 → 5.60,
+  ag-1474 6.11 → 7.11, ag-1546 5.02 → 5.73, and the other way amsnet-642 5.22 → 3.89.
+  - In ag-1758 and i2n-1732 the slot grid does not grow (4 × 4, 5 × 5), so the guard does not apply. The drawing
+    grows because stood-up parts make taller columns after compaction.
+  - The officials are larger still: medium 7.7 against 5.5.
+
+**xschem gate of the C7 default's drawings** (`Session` through `run7.py --root runs/xs_s8a_defaulton`, scratch
+wrapper setting `DEFAULT_ON` at `9faa3b4c`; the probe drawings that changed: rules 15, prior 14; base: s7's drawings
+in `runs/xs_s6` / `runs/xs_s7`):
+- All 29 are deliverable, named-ok, isomorphic and stable, with 0 errors.
+- Warnings: rules 43 → 49, prior 37 → 49.
+- close_dots: rules 7 → 12, prior 15 → 15. jog: rules 36 → 37, prior 22 → 34.
+- The vertical parts add T-joints and short jogs next to them. Step s6's limit for close_dots, +10%, would fail on
+  rules too.
+
+**Attempts within the step** (scratch runs on snapshots of the code, rules and prior; Δ against `runs/gate/s7_probe`;
+the probe's simple pairs have at most 10 devices and are unchanged in every variant):
+
+| variant | rules: DF-X, bends, crossings, area (all / medium / complex) | prior: DF-X, bends, crossings, area (all / medium / complex) | fails |
+|---|---|---|---|
+| levels + bridge, re-solve always (spec as written) | +0.017, −9%, −1%; +3.4 / +0.4 / **+8.1%** | +0.013, −12%, −20%; −1.4 / **+4.1** / −6.6% | rules overall and complex area, prior medium area |
+| levels only | +0.017, −9%, −16%; +0.8 / **+4.2** / −1.6% | +0.008, **−0%**, **+1%**; −2.4 / +0.3 / −5.9% | rules medium area; prior bends and crossings |
+| bridge only | +0.018, −9%, −25%; +3.0 / +2.6 / **+5.1%** | +0.015, −9%, −19%; −1.7 / **+5.1** / −8.1% | area in both arms |
+| row count kept at the channel levels (as the prototype) | +0.011, −7%, −10%; +2.6 / **+3.5** / **+3.4%** | +0.009, −7%, −23%; −1.9 / +2.5 / −6.5% | rules medium and complex area |
+| + slot-grid guard on the re-solve | +0.021, −8%, −5%; −0.5 / +0.4 / −1.5% | +0.007, **+1%**, −6%; −4.5 / −1.1 / −9.6% | prior bends |
+| guard, levels off | +0.010, −4%, −24%; −3.0 / −2.1 / −5.5% | +0.007, **+1%**, **+4%**; −3.1 / −1.6 / −5.9% | prior bends and crossings (complex +2% / +6%) |
+| **guard + root re-levelling (committed)** | +0.023, −10%, −18%; +1.4 / **+5.2** / −1.2% | +0.009, −2%, −10%; −2.8 / +2.4 / −8.6% | rules medium area |
+| the same, row count kept | +0.019, −8%, −16%; +0.4 / **+3.5** / −2.1% | +0.003, **−0%**, −24%; −4.9 / +1.5 / −12.8% | rules medium area; prior bends |
+
+- Per pair, area moves ±15–30% under any perturbation of these placements (for example ag-2484 rules 5.78 → 7.64 in
+  the first variant). Ten pairs per tier make the tier means noisy at the 3% level.
+- The guard fixed the systematic part: in the first variant, re-solves that spread the slot grid made the complex
+  drawings larger (ag-2455 rules: 4 × 13 → 8 × 8).
+- No variant passes both arms. Tuning `min_devices` or the guard further on these 20 pairs would fit noise.
+
+**Confirmation on dev_confirm90, the committed policy with the default on** (attribution only; a scratch snapshot
+identical to `09ee95a9` with the default on; rules and prior against `runs/gate/s7_confirm`;
+`--targets rules,prior --area-rule noise`): **FAIL** on the rules type check.
+
+| arm | group | DF-X_all | Δ [95% CI] | W/T/L | bends | crossings | area/dev |
+|---|---|---|---|---|---|---|---|
+| rules | overall | 0.498 → 0.503 | +0.006 [−0.002, +0.015] | 21/51/18 | 37.9 → 34.7 (−9%) | 4.5 → 4.2 (−7%) | 4.9 → 4.9 (+0%) |
+| | medium | 0.525 → 0.514 | −0.010 [−0.023, +0.002] | 4/16/10 | 29.0 → 27.2 | 2.7 → 3.1 (+13%) | 4.9 → 5.0 (+1%) |
+| | complex | 0.416 → 0.443 | +0.027 [+0.007, +0.047] | 17/5/8 | 71.3 → 63.4 (−11%) | 10.0 → 8.7 (−13%) | 5.6 → 5.5 (−1%) |
+| prior | overall | 0.552 → 0.556 | +0.004 [−0.002, +0.010] | 22/52/16 | 37.0 → 34.4 (−7%) | 4.7 → 4.2 (−11%) | 5.3 → 5.2 (−2%) |
+| | complex | 0.471 → 0.485 | +0.014 [−0.000, +0.029] | 15/6/9 | 68.5 → 61.0 (−11%) | 9.9 → 8.4 (−16%) | 6.3 → 6.0 (−6%) |
+
+- **Area passes on dev_confirm90**, and bends and crossings fall in both arms.
+- **The rules type check fails:** data_converter −0.024, other −0.028.
+- **Losses come from the medium tier**, in the placement terms, not the orientation:
+  - i2n-1591 −0.094 (col_ari −0.28, tau_y −0.17);
+  - ar-3982 −0.093 / −0.089 (row_ari −0.24, col_ari −0.48);
+  - i2n-805 −0.079 (tau_x −0.45).
+  The second placement reorders the columns there.
+- **Exactness:** all 360 exact. Rung changes are improvements only (ag-787 1 → 0; ag-1474 2 → 0).
+
+### C8: what changed, and the three variants
+
+- **`src/n2s/route.py`:** `Router(tree=...)`, `tree_start`, `tree_mode`, `TREE_SCHEMA`.
+  - `"centroid"` is round 2 and the default: the tree starts at the terminal nearest the centroid, and the nearest
+    pending terminal joins next.
+  - `"extreme"` is the spec's C8: the tree starts at the terminal at one end of the net's longer extent (leftmost,
+    or topmost when taller than wide).
+  - `"cheapest"`: the tree starts at the centroid terminal, and the pending terminal whose A* path costs least under
+    the router's own step costs (length, bend 4, crossing 10, congestion) joins next. Nearest-first order bounds the
+    search and breaks ties.
+  - `engine7` passes the mode to every `realize` call and records `info["route_tree"]`.
+- **Plan exposure:**
+  - **Schema:** `route_tree` is in the model schema and the draw_plan description. The description was rewritten to
+    899 characters. SKILL.md is regenerated.
+  - **Validation:** `plan_problems` and `sanitize_plan` check it.
+  - **Op:** ops plan op `route_tree {mode}`, with decision `route_tree`.
+  - **Readback:** from `Version.metrics["route_tree"]`.
+- **Tests:** 4 tests:
+  - the modes and `tree_start`;
+  - every mode connects an open-field net;
+  - every mode is exact, and the default equals `"centroid"` byte for byte;
+  - plan exposure and readback.
+
+**C8 gates** (C7 off; against `runs/gate/s7_probe`, `--targets all --area-rule noise`: a router change targets every
+arm). DF-X is unchanged by construction: fidelity's terms do not read wires.
+
+| mode | rules bends / crossings (overall, complex) | prior | oracle | oracle_pin | verdict |
+|---|---|---|---|---|---|
+| extreme (scratch) | 37.7 → 38.0 ✗, 71.6 → 72.5 ✗ / 5.1 → 5.2 ✗, 10.4 → 10.0 | 38.2 → 37.6, 69.9 → 69.8 / 5.4 → 5.5 ✗, 11.2 → 10.9 | 23.1 → 23.2 ✗, 40.1 → 39.5 / 2.2 → 2.2, 3.8 → 3.8 ✗ | 22.5 → 22.3, 39.9 → 39.3 / 2.2 → 2.3 ✗, 3.8 → 4.0 ✗ | FAIL in all four arms |
+| cheapest (`runs/gate/s8b_probe_9faa_cheapest`: HEAD with the mode as the default, scratch wrapper; equals the scratch run 120 / 120) | 37.7 → 37.1, 71.6 → 70.9 / 5.1 → 5.0, 10.4 → 10.0 | 38.2 → 37.6, 69.9 → 68.9 / 5.4 → 5.3, 11.2 → 11.2 ✗ | 23.1 → 22.7, 40.1 → 39.1 / 2.2 → 2.2, 3.8 → 3.7 | 22.5 → 22.0, 39.9 → 39.1 / 2.2 → 2.3 ✗, 3.8 → 3.9 ✗ | FAIL: prior crossings (complex flat), oracle_pin crossings |
+| trunk + cheapest (scratch: the longest pair of facing pins first) | 37.7 → 37.7 ✗, 71.6 → 71.5 / 5.1 → 4.9, 10.4 → 9.8 | 38.2 → 38.6 ✗, 69.9 → 70.7 ✗ / 5.4 → 5.5 ✗, 11.2 → 11.7 ✗ | 23.1 → 23.5 ✗, 40.1 → 41.3 ✗ / 2.2 → 2.2 ✗, 3.8 → 3.8 ✗ | 22.5 → 22.3, 39.9 → 40.6 ✗ / 2.2 → 2.3 ✗, 3.8 → 4.1 ✗ | FAIL in all four arms |
+
+- All three variants are exact 120 / 120 with no rung change. Area is within noise in every tier.
+- The spec measured "extreme" before the label policy, ports and compaction existed (oracle −1.0, rules −4.4 bends
+  per pair). On today's drawings it changes 26–29 of 30 drawings per arm, and the bends net out to +11 / −17 / +1 /
+  −8 summed over 30 pairs.
+- "cheapest" is the best of the three: bends fall in every arm. It still fails the crossings check in two arms.
+- Most remaining structural bends need placement that lines pins up (the lens's "channel trunks plus placement"),
+  not a different tree order.
+
+### Gate on dev_probe30, as committed (`runs/gate/s8_probe` vs `runs/gate/s6_probe`, `--targets none --area-rule noise`)
+
+**PASS.** Every drawing equals step s7's: `engine_gate.py same runs/gate/s7_probe runs/gate/s8_probe` gives
+120 records and 0 differences, ignoring code_version. Both new keys are off without a plan asking for them. This is
+therefore step s7's committed comparison with s6 again:
+
+| arm | group | exact | DF-X_all | Δ [95% CI] | W/T/L | bends | crossings | area/dev |
+|---|---|---|---|---|---|---|---|---|
+| rules | overall | 30/30 | 0.533 → 0.534 | +0.000 [+0.000, +0.001] | 1/29/0 | 38.1 → 37.7 (−1%) | 5.2 → 5.1 (−1%) | 5.0 → 5.0 (+0%) |
+| | complex | 10/10 | 0.377 → 0.378 | +0.001 [+0.000, +0.004] | 1/9/0 | 72.8 → 71.6 (−2%) | 10.6 → 10.4 (−2%) | 6.1 → 6.1 (+0%) |
+| prior | overall | 30/30 | 0.598 → 0.598 | −0.000 [−0.001, +0.000] | 0/29/1 | 38.3 → 38.2 (−0%) | 5.4 → 5.4 (+0%) | 5.6 → 5.6 (+0%) |
+| | complex | 10/10 | 0.472 → 0.471 | −0.001 [−0.003, +0.000] | 0/9/1 | 70.3 → 69.9 (−1%) | 11.2 → 11.2 (+0%) | 7.1 → 7.1 (+0%) |
+| oracle | overall | 30/30 | 0.841 → 0.841 | −0.000 [−0.004, +0.004] | 1/28/1 | 23.5 → 23.1 (−2%) | 2.4 → 2.2 (−6%) | 7.3 → 7.2 (−2%) |
+| | complex | 10/10 | 0.848 → 0.852 | +0.004 [+0.000, +0.012] | 1/9/0 | 40.5 → 40.1 (−1%) | 3.8 → 3.8 (+0%) | 9.8 → 9.5 (−3%) |
+| oracle_pin | overall | 30/30 | 0.941 → 0.941 | +0.000 [−0.004, +0.004] | 1/28/1 | 22.9 → 22.5 (−2%) | 2.3 → 2.2 (−6%) | 7.8 → 7.7 (−1%) |
+| | complex | 10/10 | 0.953 → 0.957 | +0.004 [+0.000, +0.013] | 1/9/0 | 40.3 → 39.9 (−1%) | 3.8 → 3.8 (+0%) | 10.4 → 10.2 (−2%) |
+
+- All 120 drawings are exact.
+- Against `runs/gate/s7_probe`: PASS, with 0 drawings changed in every arm.
+- The step therefore adds no accepted drawing change. Its gate dir only confirms that the defaults are unchanged.
+- No new dev_confirm90 run: the drawings equal s7's, so `runs/gate/s7_confirm` stands, and the s7 xschem gate
+  (`runs/xs_s7`) covers them.
+
+### Visual review (base s7 | new | official, xschem renderer; PNGs not kept)
+- **rules i2n-1347** (C7 default, +0.122):
+  - R9, R17 and R13 hang from a VIN wire along the top with VIN on top (the spec's visual check 1), and D2 is
+    cathode up at the top.
+  - Most resistors now stand in columns, as in the official.
+  - Bends 124 → 94, crossings 42 → 15, area 6.1 → 4.3.
+  - The base drew R14, R18, R19, R12, R11, R10 and R8 horizontally across the sheet.
+- **rules ag-2455** (first variant, −0.076):
+  - The re-solve turned a 4 × 13 strip into an 8 × 8 grid. Aspect is better, but the placement is sparser: area
+    4.97 → 6.32, crossings 3 → 8.
+  - With the guard (committed): −0.025, bends 59 → 73, crossings 3 → 14, area 4.97 → 5.24.
+- **prior amsnet-642** (first variant, −0.065):
+  - R1 / C1 and R2 / C2 stand vertically, as in the official.
+  - R3 / R4 also stand vertically where the official draws them horizontally, from XM1's gate to the R1 column.
+  - The input pair moved into one row, so col_ari falls 0.60 → 0.15. Bends 57 → 34, crossings 9 → 5.
+- **prior ag-1474** (committed policy, −0.049):
+  - R1, R2 and R3 now stand vertically, as in the official.
+  - The second placement splits M17 (top) from M18 (bottom), and VZ becomes a label net. tau_y −0.58.
+
+### Open items
+- **C7.** The policy improves the complex tier clearly in both plan-free arms (probe rules +0.065, crossings −36%;
+  dev_confirm90 complex +0.027 / +0.014) and costs area and placement fidelity in the medium tier.
+  - Turning it on needs a medium-tier fix: a second placement that keeps the first one's column order (hints, or
+    relations from the first placement), or a horizontal part placed in the channel between the two columns it
+    bridges (the lens's long-term fix).
+  - A planner can request it per plan now (`axis_policy: {}`), or with a larger `min_devices`.
+- **C8.** The tree order is not where the remaining bends are. "cheapest" is available per plan.
+- **C9 (labels per cluster)** was not attempted.
+
+### Proposed house-rule text (step 8)
+
+Not applied (`knowledge/*` changes once, in a later batch):
+- "Two-terminal parts. Give every resistor, capacitor, inductor and diode an `axis` and a `first`.
+  - A part in a branch (between a supply-side net and a lower net, or in a divider) stands vertically, with the net
+    nearer the supply on top.
+  - A part lies horizontally only where it joins two columns at its own height: a series resistor between two
+    stacks, a feedback resistor or capacitor across an amplifier.
+  - A zener or clamp diode from a supply-like port (VIN, Vbat) hangs cathode up under it.
+  - If you leave parts out, `axis_policy: {}` lets the engine decide them by these rules in circuits of 11 or more
+    devices. `"none"` keeps the engine's old rule."
+- "`route_tree` is a router setting. Leave it out unless a drawing's wiring needs another try: `"cheapest"` joins
+  each pin where it costs least."
