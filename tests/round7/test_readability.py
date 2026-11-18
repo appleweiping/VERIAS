@@ -914,6 +914,34 @@ def test_a_labelled_port_net_gets_its_glyph_in_place_of_a_label():
         assert O.port_side_of(r.drawing, g["x"], g["y"]) == side and net not in r.info["ports"]["by_name"]
 
 
+def test_a_side_tail_that_does_not_route_is_redrawn_at_the_label_stub():
+    """realize(side_tail_off=...) puts a labelled port net's glyph at a label stub instead of on a tail out to its
+    side; engine7 redraws a pitch that way when such a tail could not be routed (dev pair ag-1060, oracle: Q_bar's
+    right-side tail did not route, and without the retry no pitch was exact - the all-label rung)."""
+    import json
+    from n2s.realize import realize
+    c = _circuit(OTA)
+    st = recognize(c)
+    plan = {**OTA_ARR, "label_nets": ["T", "VOUT"], "port_side": {"VOUT": "R"}}
+    pl = place(c, st, plan=plan, time_limit=2.0)
+    pn = {"VINP", "VINN", "VOUT", "IBIAS"}
+    tail = realize(c, pl, st, label_nets={"T", "VOUT"}, port_nets=pn, port_tail=3.0)
+    stub = realize(c, pl, st, label_nets={"T", "VOUT"}, port_nets=pn, port_tail=3.0, side_tail_off={"VOUT"})
+    g = {s_: next(i for i in x.insts.values() if i.id == "port_VOUT") for s_, x in (("tail", tail), ("stub", stub))}
+    assert g["tail"].x > g["stub"].x and stub.meta["side_tail_off"] == ["VOUT"]
+    assert stub.meta["ports_at_label"] == ["VOUT"] and tail.meta["port_tail_dropped"] == []
+    pid = "ag-1060"
+    d = ROOT / "data/external/r7_bench" / pid
+    if not (d / "input.sp").exists():
+        pytest.skip("benchmark input not present (data/external is not in git)")
+    split = {q["id"]: q["split"] for q in json.loads((ROOT / "data/r7_bench/manifest.json").read_text())["pairs"]}
+    assert split[pid] == "dev"                                                # never val / test here
+    cd = _circuit((d / "input.sp").read_text(), pid)
+    r = realize_plan(cd, plan_from_drawing(Drawing.from_json((d / "reference.json").read_text()), cd), time_limit=5.0)
+    assert r.exact and r.rung == 0 and "Q_bar" in r.info["ports"]["at_label"]
+    assert r.info["ports"]["side_tail_off"] == ["Q_bar"] and port_report(r.drawing)["floating_signal"] == []
+
+
 def test_a_route_tail_longer_than_the_cap_is_cut_back():
     """The tail a router draws can exceed the straight distance the cap was checked on (a detour): _tail_path finds
     the run from the glyph to the first branch or pin, and _rip_edges / _unrip_edges take it out of the router's

@@ -126,10 +126,16 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
                            port_tail=port_pol["tail"])
             if ok(sch_):
                 return sch_, k, True, []
+            off = set(sch_.meta.get("port_tail_dropped") or [])
+            if off:                        # same pitch, labelled port nets whose side tail did not route: their glyph
+                sch_ = realize(c, pl_, st, label_nets=lnets_, port_nets=port_nets, pitch=pitch,   # at a label stub
+                               port_tail=port_pol["tail"], side_tail_off=off)
+                if ok(sch_):
+                    return sch_, k, True, []
             failed = {n for n in sch_.meta.get("route_failed_nets", []) if n in port_nets and n not in lnets_}
             if failed:                     # same pitch, the unroutable port nets joined by name at their pins
                 sch2 = realize(c, pl_, st, label_nets=lnets_ | failed, port_nets=port_nets, pitch=pitch,
-                               port_tail=port_pol["tail"])
+                               port_tail=port_pol["tail"], side_tail_off=off)
                 if ok(sch2):
                     return sch2, k, True, sorted(failed)
         return sch_, None, False, []
@@ -187,12 +193,14 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
                                                                set(sch.meta.get("label_rollbacks", []) or []))},
             # the port policy (n2s.portpolicy; plan["port_policy"]): its settings, the requested sides drawn at the
             # pin because the tail would exceed the cap (unmet), ports re-hung off their routed tree after a failed
-            # route, port glyphs at a label stub, and the pins still joined by name (rails drawn with markers,
+            # route, port glyphs in place of a label (at_label; side_tail_off: redrawn at the label stub because their
+            # tail out to the side did not route), and the pins still joined by name (rails drawn with markers,
             # nets drawn nowhere, no room)
             "ports": {"mode": port_mode, "tail": port_pol["tail"], "pull": port_pol["pull"], "free": port_pol["free"],
                       "unmet": list(sch.meta.get("port_side_unmet", []) or []),
                       "rehung": list(sch.meta.get("ports_rehung", []) or []),
                       "at_label": list(sch.meta.get("ports_at_label", []) or []),
+                      "side_tail_off": list(sch.meta.get("side_tail_off", []) or []),
                       "by_name": list(dr.meta.get("ports_by_name", []) or []),
                       "stubbed": list(dr.meta.get("ports_stubbed", []) or [])}}
     if pin_req:                            # what pinning split, filled in, could not honour; refused / relaxed

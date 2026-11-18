@@ -108,11 +108,13 @@ def _cell(p):
 
 
 def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=None, route_kw=None,
-            port_classes=None, pitch=None, rail_labels=False, port_tail=None) -> Schematic:
+            port_classes=None, pitch=None, rail_labels=False, port_tail=None, side_tail_off=()) -> Schematic:
     """rail_labels (last-resort fallback only): rail pins get rail-name labels first, and any rail symbol that is
     still needed carries the rail's name, so every rail connection is made by name.
     port_tail: the longest port tail (in device pitches, `device_pitch`) realize draws; None = no cap and none of the
-    step-s4 lane choices (n2s.portpolicy)."""
+    step-s4 lane choices (n2s.portpolicy).
+    side_tail_off: labelled port nets whose glyph goes to the label stub of a pin, not on a tail out to the side (the
+    engine's retry when such a tail could not be routed: meta["port_tail_dropped"])."""
     px_, py_ = pitch or (PX, PY)
     sch = Schematic(name=c.name)
     rails = {"gnd": sorted({n for n in c.nets() if is_ground(n)}), "vdd": sorted({n for n in c.nets() if is_supply(n)})}
@@ -241,7 +243,8 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     dev_p = device_pitch(sch)
     tail_cap = None if port_tail is None else float(port_tail) * dev_p
     lane_slack = int(dev_p // G) if port_tail is not None else 0
-    unmet, rehung, at_label = [], [], []
+    unmet, rehung, at_label, tail_dropped = [], [], [], []
+    side_tail_off = set(side_tail_off or ())
 
     def req_side(net):
         return str(port_sides.get(net) or "").upper()[:1]
@@ -309,7 +312,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             rq = req_side(net)
             side = rq if rq in ("L", "R", "T", "B") else \
                 ("R" if ((port_classes or {}).get(net) or classify_port(net)) == "out" else "L")
-            if port_tail is not None:
+            if port_tail is not None and net not in side_tail_off:
                 ext_ = _device_extent(sch)
                 edge = None if ext_ is None else \
                     {"L": ext_[0] // G, "R": ext_[2] // G, "T": ext_[1] // G, "B": ext_[3] // G}[side]
@@ -383,9 +386,11 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
                     continue
             elif key != net:
                 # the glyph that stood for one label of a labelled port net: that pin takes a plain label below (the
-                # piece is labelled like any unroutable piece) and the port is joined by name (engine7.ensure_ports)
+                # piece is labelled like any unroutable piece) and the port is joined by name (engine7.ensure_ports);
+                # engine7 redraws the pitch with this net's glyph at the label stub (side_tail_off) if that fails
                 terms[key] = [t for t in terms[key] if t is not pt]
                 leftovers = [t for t in leftovers if t is not pt]
+                tail_dropped.append(net)
             elif old_glyph is not None:
                 sch.add(old_glyph)
         wire_cells = _wire_cells(res)
@@ -490,6 +495,8 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     sch.meta["route_failed_nets"] = sorted({base_net(k) for k in res.failed})
     sch.meta["port_side_unmet"] = unmet
     sch.meta["ports_rehung"] = sorted(rehung)
+    sch.meta["port_tail_dropped"] = sorted(set(tail_dropped))
+    sch.meta["side_tail_off"] = sorted(side_tail_off)
     sch.meta["ports_at_label"] = sorted(n for n in set(at_label) if f"port_{n}" in sch.insts)
     sch.meta["device_pitch"] = dev_p
     sch.meta["label_nets"] = sorted(label_nets)

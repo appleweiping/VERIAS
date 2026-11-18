@@ -229,7 +229,7 @@ def run_one(job: dict) -> tuple[dict, str | None]:
                     # the engine's port record (readability step s4; absent before it): requested sides drawn at the
                     # pin (unmet), ports re-hung after a failed route, glyphs at a label stub, pins joined by name
                     "ports": {k: v for k, v in (r.info.get("ports") or {}).items()
-                              if k in ("unmet", "rehung", "at_label", "by_name", "stubbed")} or None,
+                              if k in ("unmet", "rehung", "at_label", "side_tail_off", "by_name", "stubbed")} or None,
                     "pin_refused": "pin_refused" in r.info, "pin_relaxed": "pin_relaxed" in r.info})
         n_r, n_c = getattr(pl, "n_rows", 0) or 0, getattr(pl, "n_cols", 0) or 0
         rec.update({"n_rows": n_r or None, "n_cols": n_c or None,
