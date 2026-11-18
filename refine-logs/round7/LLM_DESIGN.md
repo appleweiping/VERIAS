@@ -255,7 +255,12 @@ DEV_LOG.md (R1 entry).
     - each query pair whose images are one pair of the exemplar, weight 2. Pairs are `recognize`'s symmetric,
       differential and cross-coupled pairs.
   - Where coherence ties, the swap is kept when it raises the name terms.
-  - A structural difference is never overridden.
+  - Corrected (r7-llm review): this step only reconsiders exact structural ties, and the name terms (0.4 + up to
+    0.2) sit inside the Hungarian score, so a name match could override a real structural difference (ar-4585 ->
+    ar-3583: each collector resistor on the other branch). `match` therefore also makes the name-free assignment
+    (structure only, names breaking ties in the coherence step) and keeps whichever has the higher coherence over
+    the whole map, the named one on a tie (`coherence`; recorded as `match_variant`). Names can no longer split a
+    structure the name-free map keeps whole. The choice is reference-free (no DF-X entered it).
   - The result: each symmetric half stays on one side, and each of the query's pairs lands on one exemplar pair,
     so it is drawn mirrored where the exemplar is (test: a fully differential stage whose exemplar numbers its
     loads against its inputs).
@@ -265,7 +270,9 @@ DEV_LOG.md (R1 entry).
   - Reads `plan_from_drawing(exemplar official, exemplar circuit, pin=True)` and re-keys rows, cols, orient, axis,
     flip_h, xy and not_carried through the device map. flip_v is dropped when the transistor kinds differ.
   - `first` is re-bound through the net map. label_nets and port_side go through the net map; rails are left out
-    and port sides are kept only for the query's ports.
+    and port sides are kept only for the query's ports. The query's auto-named internal nets (brief net class
+    'internal') are left out of label_nets as well (r7-llm review: R4 applied on the query's side too, as the
+    transferred grid of the request already did; 17 nets on 10 of the 41 gated dev90 pairs).
   - Unmatched query devices get no slot, and pinned placement puts them next to their neighbours.
 - `exemplar_transfer(session)`: the gate.
   - Uses the top exemplar from `topo_sim.exemplars(session, 1)`. The query's family and its near duplicates
@@ -287,10 +294,12 @@ DEV_LOG.md (R1 entry).
   - llm_draft still delivers the A / B choice (its own `n_candidates` stays 2). Its record derives two arms:
     `llm_draft+C` (prefer_c) and `llm_draft+C_learned` (learned).
   - The loop arms work on the arm's policy choice. Their final selection under prefer_c, with C deliverable, is the
-    best-scored version of C's lineage (`select_policy`, `lineage`).
+    best-scored version of C's lineage (`select_policy`, `lineage`). A version the policy replaced (B_unmirrored)
+    is never in the final pool (r7-llm review).
   - Knobs:
     - `-nocopy`: no C. The arm is exactly as before R1: same versions and shas, tested.
-    - `-copylearned`: the loop arms use the learned policy.
+    - `-copyprefer`: the loop arms use the prefer_c policy (replaces `-copylearned`: learned is the default since the
+      r7-llm review).
   - `-norealise` keeps C. C is an exemplar drawn by the engine, not a re-realisation of the draft.
 - `exemplar_copy` (new LLM-free arm, `run_exemplar_copy`): C when the gate passes and C is deliverable, else the
   rules engine (an empty plan). It gives C's own share apart from Claude's.
@@ -307,7 +316,12 @@ DEV_LOG.md (R1 entry).
 > learned: the learned selection score over every deliverable candidate (A, B, C; after look -> fix, every
 > deliverable version).
 
-The arms' default is `C_POLICY = "prefer_c"`, the spec's rule. It is a lead decision after the numbers below.
+The arms' default is `C_POLICY = "learned"` (r7-llm review; it was "prefer_c", the spec's rule). The +0.034 of
+prefer_c was measured on no-context drafts; with context (the pilot drafts; since R5 (b) the transferred exemplar is
+in the draft request itself) prefer_c - llm_draft is -0.006 [-0.047, +0.040] 9/9/12 under the current score, learned
+- llm_draft +0.000, and C is the least readable candidate. Pre-registered before the live dev_confirm90 run
+(EXPERIMENT_PROTOCOL) and confirmed on val. Under it C is close to inert (the learned score picks it on 6 of 30 pilot
+pairs, for no net change).
 
 **Hold-out:**
 - Exemplars are dev official drawings of other families, as for the draft's exemplar context.
@@ -315,12 +329,22 @@ The arms' default is `C_POLICY = "prefer_c"`, the spec's rule. It is a lead deci
   reported, and the threshold is confirmed on val before test.
 
 **What the offline numbers say** (DEV_LOG R1):
-1. **On Claude's no-context drafts, the spec's +0.03 holds.** These are LLM-direct's, replayed byte-identically
-   through the draft arm.
+1. **On Claude's no-context drafts, the spec's +0.03 holds, but it is fragile and in-sample** (rank tests added by
+   the r7-llm review). These are LLM-direct's, replayed byte-identically through the draft arm.
    - The gated rule (C, else claude_pin) gives +0.034 [+0.009, +0.063] over claude_pin over 90 pairs. Version 1
      reproduces the lens exactly: 0.640 -> 0.674.
    - Version 2 also holds (0.654 -> 0.688).
-2. **The gain is AnalogGenie style.**
+   - Wilcoxon p 0.064, sign p 0.64 (22 W / 18 L): not significant. Nine pairs carry all of it (ar-2010 alone 23%);
+     without the top 3 pairs +0.017 [-0.001, +0.038], without the top 5 +0.009.
+   - The threshold 0.6 is in-sample: chosen by 2-fold cross-validation the rule gives +0.028 (5-95%: +0.018 to
+     +0.035). EX_MIN_SIM = 0.6 inherits it.
+   - Against claude_pin as drawn now (B' + R4) the rule gives +0.028 before the review's matcher and label fixes and
+     +0.033 [+0.008, +0.060] 22/50/18 after them (Wilcoxon p 0.055).
+2. **The gain is AnalogGenie sibling retrieval.** Exemplars whose ids are within 5 of the query's (the same source
+   batch, another exact-topology family: ag-1546 / 1547, ag-2526 / 2527, ar-2010 / 2009) give +0.120 (n=16), 6-100
+   apart +0.086 (n=14), more than 100 apart or from another source -0.002 (3 W / 7 L, n=11); without the analoggenie
+   -> analoggenie pairs the rule gives -0.0004. The family split does not separate such siblings; val reports the C
+   gain split by sibling status (EXPERIMENT_PROTOCOL).
    - AnalogGenie -> AnalogGenie: +0.116, 18 W / 9 L, n=27.
    - The other 14 C pairs are mixed: analogretriever -> analogretriever +0.064 (3 W / 4 L, n=8), amsnet -3/3 lost.
    - By type: power, reference_bias, data_converter and filter gain; amplifier (-0.030, 2 W / 6 L) and logic
@@ -452,7 +476,14 @@ new rules_sha.
    are exactly where the official is mixed. So the rule is a good mechanical default for DF-X and a weak finding
    to quote as a convention; as a look -> fix finding it must stay overrulable (R3), never a gate.
 3. **B' costs some readability** (crossings 0.80 -> 1.00, bends 17.6 -> 18.4 over 88 B pairs): gate pins that
-   change side change the routes.
+   change side change the routes. Paired (r7-llm review): B' alone +0.20 crossings (p 0.080) and +0.8 bends (n.s.);
+   B' + R4 +0.75 crossings [+0.30, +1.30] (p 0.0015) and +4.1 bends (p 0.0005), mostly R4's. Bends exceed the
+   official level for every B variant (17.6-21.8 against 11.2).
+3a. **The facing, measured apart** (r7-llm review; n2s.fidelity pair_facing, a secondary column): over the official's
+   neighbour mirror pairs, B -> B' + R4 moves pair_mirror_nbr +0.125 and pair_facing +0.103 [+0.054, +0.156]
+   (p 0.0003): most of B''s mirroring comes with the official's facing (72 of the 102 flagged pairs the official
+   mirrors), the gate-only pairs do not (9 of 18). DF-X itself cannot tell (a mirror decision weighs twice in DF-X,
+   5 times a lone flip, and pair_recall is facing-free).
 4. **In llm_draft B' matters little**, because the learned score picks A in 72 of 90 pairs: +0.0014 [+0.0000,
    +0.0030] alone, +0.0039 [+0.0011, +0.0071] with R4.
 
@@ -592,12 +623,19 @@ all-label rungs stay deliverable.
    ag-2533, i2n-1347) and on 0 of the 90 official drawings (1 of 2391 dev-wide). In the pilot's context drafts only
    ag-2456 is still a grid. The repair costs one call on those pairs, in both drafting arms; if it does not help, the
    selection term sends the pick to the wired B (dev90 +0.0025, 2 pairs).
-2. **Mirror findings carry the measurable value.** Applying every one to Claude's drafts would give +0.0082 [+0.0046,
-   +0.0126] on dev90 (complex +0.019; pilot drafts +0.0086), almost all pair_recall. Through the selection term
-   (w = 4) llm_draft gains +0.0098 [+0.0021, +0.0195] on the pilot (5 W / 0 L; the replay through run_draft gives the
-   same 0.6819) and +0.0057 [+0.0021, +0.0101] on LLM-direct's dev90 sets, by picking B' where A has mirror findings.
-   The official drawings break the rule too (25 of 90 flagged; 14.6% of their ruled pairs against Claude's 40.5%), and
-   its facing is right in about half the flagged pairs (R2), so the gain is mostly the metric's reward for mirroring.
+2. **Mirror findings carry the measurable value, but the selection gain is in-sample.** Applying every one to
+   Claude's drafts would give +0.0082 [+0.0046, +0.0126] on dev90 (complex +0.019; pilot drafts +0.0086), almost all
+   pair_recall; with the opposite facing it would give +0.0073: DF-X does not tell the facings apart (pair_facing does:
+   0.543 with the rule's facing, 0.461 with the opposite, p 0.057). Through the selection term (w = 4) llm_draft
+   gains +0.0098 [+0.0021, +0.0195] on the pilot, in-sample (the weight was calibrated there; 5 W / 0 L, exact sign
+   and Wilcoxon p 0.0625; the replay through run_draft gives the same 0.6819), and +0.0057 [+0.0021, +0.0101] over
+   LLM-direct's dev90 sets. That check is not independent: it contains the 30 calibration pairs, which give +0.0130
+   (+0.0076 of it the label-only term on ag-2460 and i2n-1347). **On the 60 other pairs A / B is +0.0020 [-0.0008,
+   +0.0055] 8/49/3, Wilcoxon p 0.32, not significant; A / B / C +0.0069 [+0.0012, +0.0140] 10/47/3, p 0.068.** The
+   gain comes from picking B' where A has mirror findings, which the term rewards by construction (B' zeroes the mirror
+   share), so it is no independent evidence for the rule. The official drawings break the rule too: 25 of 90 flagged;
+   14.6% of their ruled pairs are flagged as fixable findings against Claude's 40.5%, and with the conflicts the rule
+   breaks 27.6% of the official ruled pairs against 54.5% of Claude's.
 3. **Prior conflicts are many and only moderately right.** Claude's drafts break 9.6% of the hold-out prior's
    confident relations, the official drawings 6.8% (47 of 90 flagged); on Claude's conflicts the official takes the
    prior's side in 70% (y 76%, x 56%; pilot context drafts 79%). Complex drafts get about 15 each: the request shows
@@ -611,9 +649,12 @@ all-label rungs stay deliverable.
    93 mirror findings and 9 of 258 prior conflicts on the pilot bases: the baseline for the live mechanism measure.
 
 **Decisions for the lead**
-- The selection weight: w = 4 (chosen) moves llm_draft's picks from A to B' on 5 of 30 pilot pairs and 19 of 90
-  dev90 pairs, for +0.006 to +0.010 DF-X and a readability cost. w = 0 keeps the arrangement summary recorded but
-  out of the score; a larger w gains more on A / B (pilot +0.014 at 8) and loses on A / B / C.
+- The selection weight: w = 4 (chosen; dev-tuned, confirmed on val with this w pre-registered) moves llm_draft's
+  picks from A to B' on 5 of 30 pilot pairs and on 23 of 90 dev90 pairs (21 A -> B', 2 B' -> A; 19 net), for an
+  in-sample +0.010 (pilot) and an out-of-calibration +0.0020 (n.s., the 60 non-probe pairs), at a significant
+  readability cost (dev90 picks: crossings +0.58, bends +4.5, both p <= 0.0005). w = 0 keeps the arrangement summary
+  recorded but out of the score; a larger w gains more on A / B (pilot +0.014 at 8; the pilot's leave-one-out choice
+  is 32) and loses on A / B / C.
 - Drop strip from the term (its effect is noise) and keep it only as a look finding.
 - Do not show mirror findings on C (the exemplar copy), or show them as weaker checks.
 - The live run: llm_draft_loop with the checks against draft_random_fix (now matched on applied operations) and
@@ -893,7 +934,10 @@ Arms for the live check (run_studio resolves them; nothing was run live here):
 - `draft_only` (all R5 defaults: brief v2, confident hints, sharpened exemplars),
 - `draft_only-briefv1` (the version-1 brief, everything else the defaults), `draft_only-nobrief` (no brief);
 - likewise `-hintsv1` / `-noprior` and `-exv1` / `-noex` for the other two sections;
-- `draft_only-briefv1-hintsv1-exv1` sends the b0577d19 request (the offline rebuild is byte-equal on 30 / 30).
+- `draft_only-briefv1-hintsv1-exv1` sends the b0577d19 request except for the house rules (corrected, r7-llm
+  review): the offline rebuild was byte-equal on 30 / 30 at R5, but R6 rewrote the house rules (and the r7-llm review's
+  hold-out moved their rates), and no knob restores the old text; a replay at HEAD misses the cache (ag-1077, ag-1446,
+  ag-1211; 46 lines differ, all in the house rules). No -rulesv1 knob was added: every arm is re-run at one commit.
 The existing runs/r7/dev/draft_only*.jsonl hold b0577d19 records: the new runs need their own out-root, since
 analyze7 refuses an arm whose records come from several code versions.
 
@@ -1050,3 +1094,63 @@ fresh runs of both.
 - The clocked-pass exception rests mostly on AnalogGenie (192 of 232); image2net keeps them upright (4 / 16).
 - Engine follow-ups (the readability branch): the rail policy of B / C (supply one wired rail in small drawings) and
   rotated pass switches in pinned plans; until then H2.1's exception and H6.5 reach A (the draft) only.
+
+### r7-llm review fixes (design changes; DEV_LOG "r7-llm review fixes" has the numbers)
+
+**Hold-out with near duplicates** (`n2s.topo_sim.holdout_ids`):
+- Anything fitted on dev official drawings for dev evaluations leaves out the dev_confirm90 families and every dev
+  pair at topology similarity >= NEAR_DUPLICATE_SIM (0.99) to a dev_confirm90 pair: 21 isomorphic pairs in other
+  families, 139 pairs in all.
+- Both `train_prior.py --holdout` (the retrained hold-out prior) and `learn_conventions.py` (the regenerated
+  knowledge file) use it, so a dev query never trains its own drawing in through an isomorphic twin.
+- The rendered house rules change by a few counts and percentage points (rules sha caf21ea26fd8da5f). The quoted hint
+  precision stays 95% (re-measured 95.5%).
+
+**Matcher** (`n2s.transfer.match`):
+- It makes the named and the name-free assignment and keeps the one of higher reference-free `coherence` (the query's
+  adjacencies kept + 2 x its own pairs kept; the named one on a tie).
+- `transfer_plan` records `match_variant` and both coherences. It drops query label nets of brief class 'internal'.
+
+**C policy:** the arms' own policy is `learned`; `-copyprefer` gives prefer_c. Both are still recorded and derived
+(llm_draft+C, llm_draft+C_learned).
+
+**Final selection of the loop arms:** a version the arm's policy replaced (B_unmirrored) is scored and recorded but
+never selected (`select_version(..., exclude)`).
+
+**Analyzer:** `analyze7.py` refuses to put arms of different code versions or house-rule texts in one table unless
+`--allow-cross-version`, which the table then names. The headline draft-vs-LLM-direct comparison is run at one commit.
+
+**DF-X, secondary columns** (n2s.fidelity; not DF-X terms, the version-2 endpoint is unchanged):
+- `pair_mirror_nbr` and `pair_facing`, over the reference's neighbour mirror pairs (no transistor of the kind between
+  them in the row): the share the candidate mirrors (any facing), and the share it mirrors with the reference's facing
+  (inward / outward); with `n_pairs_nbr_ref`.
+- They are reported with every mirror-related gain (R2's B', R3's selection term and mirror findings, H3.7, the R6
+  table). A DF-X gain is not cited as evidence for a facing rate.
+- The module doc now discloses that pair_recall is facing-free and that a mirror decision weighs on DF-X twice
+  (orient_inv and pair_recall; a broken reference pair costs 5 times a lone flip).
+
+**The mirror finding's text** (arrangecheck.finding_text; look -> fix only):
+- A facing is claimed only where its dev-wide rate is at least `FACING_MIN_RATE` = 0.70 (gate+channel 72%,
+  cross-coupled 91%, shared channel outward 72%). Those findings read as before.
+- Below it (shared gate only 56%; one clock gate, two clocked switches, 29%: the new keys sym_inward@clock_gate,
+  sym_mirrored@clock_gate, sym_mirrored@gate_channel / gate_only), a pair drawn on one side reads:
+  > M1 and M2 share gate net NB and stand side by side in row 0, both gates left; designers draw such a pair as
+  > mirror images (80% of 748 dev cases), facing either way (gates facing each other in 56% of 748): flip M1
+  > (orient M1 gate R) or flip M2 (orient M2 gate R).
+- A clock-gated pair adds "(a clock gate)" after the shared net.
+- A weak pair already mirrored the other way reads:
+  > ... gates facing outward: already mirror images; the facing of such a pair is not a strong convention (gates
+  > facing each other in 56% of 748 dev cases), so change it only if the circuit reads better that way: flip M1 and
+  > M2 (orient M1 gate R, orient M2 gate L).
+- The finding list, its operations (B''s flips) and the selection term are unchanged.
+- The live R3 mechanism is measured separately for mirroring (pair_mirror_nbr of the flagged pairs) and for facing
+  (pair_facing).
+
+**Decisions for the lead** (none is taken here):
+- **Readability.** Every LLM-free DF-X gain (C, B', R4, W_ARRANGEMENT) costs readability significantly, and each fails
+  the non-inferiority criterion pre-registered in the protocol on dev. Keep them as defaults (and accept the cost),
+  or turn them off before the live dev_confirm90 run.
+- **B' scope.** Limit B' to the strong relations (gate+channel, cross-coupled, shared channel). Measured on these
+  flips: gate-only facing 9 of 18; clock gates 29% dev-wide.
+- **Siblings.** Whether the near-duplicate cut of exemplars (sim >= 0.99) should also cover same-batch siblings
+  (|id difference| <= 5). They carry R1's gain.

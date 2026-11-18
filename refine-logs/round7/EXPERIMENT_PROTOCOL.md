@@ -81,8 +81,12 @@
   - failures are listed per pair; the deck shows representative successes and failures per group.
 
 ## Statistics
-- **Paired per-pair differences.** Mean, 95% bootstrap CI (2,000 resamples) and the Wilcoxon signed-rank test.
-  Holm correction over the external baselines, and separately over the ablations.
+- **Paired per-pair differences.** Mean, 95% bootstrap CI (2,000 resamples), W/T/L, and the exact sign test and the
+  Wilcoxon signed-rank test (zeros dropped). Holm correction over the external baselines, and separately over the
+  ablations.
+- **Significance (r7-llm review).** A difference is called significant only when at least 6 pairs differ and the
+  Wilcoxon p is below 0.05, whatever the bootstrap CI. A percentile CI over mostly tied pairs is anti-conservative:
+  5 W / 25 T / 0 L gives a CI above 0 with exact p 0.0625.
 - **Regression check.** A change is accepted on val only if no circuit type loses more than 0.02 DF-X_all, or loses
   success rate, beyond the CI.
 - **Reference noise.** The agreement of two independent transcriptions of the same figure bounds attainable fidelity.
@@ -131,14 +135,15 @@ The plan therefore:
   - Both sets are in `data/r7_bench/DEV_SUBSETS.json` (`scripts/r7/dev_subsets.py`). The 90 cover all 13 types and
     include 21 hierarchical pairs.
   - **Hold-out.** Anything fitted on dev official drawings and used in a dev evaluation leaves out the 90 pairs'
-    topology families (118 dev pairs): the learned prior for dev runs is `models/r7/layout_prior_devholdout.pkl`
-    (`train_prior.py --holdout`). The learned drawing conventions (house-rule numbers, label rates, port sides)
-    are fitted without those families too (`learn_conventions.py`, 2,392 of 2,499 exact dev pairs; no rate moved
-    by more than 0.03). Exemplars exclude the query's family, and near-duplicates (similarity >= 0.99) for
-    benchmark queries.
+    topology families (118 dev pairs) and, since the r7-llm review, every other dev pair whose topology similarity
+    to one of the 90 is >= 0.99 (21 isomorphic pairs in other families; 139 in all; `n2s.topo_sim.holdout_ids`).
+    The learned prior for dev runs is `models/r7/layout_prior_devholdout.pkl` (`train_prior.py --holdout`, 2,542
+    circuits). The learned drawing conventions (house-rule numbers, label rates, port sides) are fitted without
+    them too (`learn_conventions.py`, 2,371 of 2,499 exact dev pairs). Exemplars exclude the query's family, and
+    near-duplicates (similarity >= 0.99) for benchmark queries.
   - **One method for all splits.** The knowledge file is the same for dev, val and test, so the house-rules text
     in every prompt is the same. The prior: the hold-out prior for dev runs; for val and test, the full-dev prior.
-    Their val accuracy is equal (x 0.704 vs 0.707, y 0.787 vs 0.788).
+    Their val accuracy is equal (x 0.706 vs 0.707, y 0.788 vs 0.788).
 - **Val go/no-go:** 60 val pairs (20 per tier), once per accepted change. This is also the cross-type regression
   check.
 - **Test:**
@@ -153,6 +158,63 @@ The plan therefore:
   tag.
 - **Dev probe history:** the first deterministic dev probe ran before three gate/engine interface fixes
   (ENGINE_ISSUES 5-7). It is kept under `runs/r7/dev/_superseded_pre_portfix/` and is not used for any decision.
+
+## Dev-tuned constants and pre-registered choices (r7-llm review; set 2026-11-18, before any val read)
+**Constants chosen on dev_confirm90 / probe30 official drawings (in-sample).** Each is reported as dev-tuned and
+confirmed on the 60 val pairs before any test read, never re-tuned on val. Confirmation is a paired comparison on
+val against the component's off setting. The constant is kept when the val mean is >= 0 and the difference is not
+significantly negative under the rule above. The val number is the one reported.
+
+| constant | value | chosen on | dev evidence and its limits |
+|---|---|---|---|
+| `drivers.W_ARRANGEMENT` | 4 | probe30 pilot candidate sets (calibration) | out of calibration (the 60 non-probe dev90 pairs) A / B +0.0020, Wilcoxon p 0.32, n.s.; the pilot's own leave-one-out choice is 32 |
+| `transfer.C_MIN_SIM` | 0.6 | dev90 (the lens) | 2-fold CV +0.028 vs +0.034 in-sample |
+| `drivers.EX_MIN_SIM` | 0.6 | inherits C_MIN_SIM | as above |
+| `drivers.HINT_MIN_CONF` | 0.85 | dev90 hold-out pairs (precision) | 95.5% at 0.85 on dev90; re-measured with the extended hold-out |
+| brief v2 statement pruning (R5) | 70% dev-wide precision | dev-wide rates (hold-out excluded); the diagnosis behind it on probe30 drafts | |
+| R6 house-rule edits | | the rules' gaps measured on probe30 drafts against probe30 official drawings | |
+| `drivers.C_POLICY` | learned | probe30 pilot drafts (with context) | see below |
+
+`arrangecheck.FACING_MIN_RATE` (0.70) and the rates the texts quote are dev-wide, with the hold-out excluded. They are
+not tuned on the evaluation pairs.
+
+**The C policy.** The arms' own policy is `learned`; `-copyprefer` gives prefer_c. The choice is pre-registered here,
+before the live dev_confirm90 run:
+- prefer_c's +0.034 is a no-context figure;
+- with context, prefer_c - llm_draft is -0.006 (9 W / 12 L) and learned +0.000.
+Both policies stay recorded in every run (llm_draft+C, llm_draft+C_learned). The val run confirms the default by its
+paired comparison against the other policy.
+
+**Readability non-inferiority** (for C, B', R4 and W_ARRANGEMENT, and any later LLM-free DF-X gain).
+- A component is non-inferior when, on the delivered drawings of the same pairs with and without it, the upper end of
+  the paired 95% CI is:
+  - at most +0.5 for crossings per drawing;
+  - at most +2.0 for bends per drawing;
+- and the lower end of the paired CI of util is at least -0.02.
+- A component that gains DF-X but fails this is reported as a fidelity / readability trade-off, never as a plain
+  gain. Bends are also compared with the official drawings' level of the same pairs.
+- On dev every one of the four fails it (DEV_LOG "r7-llm review fixes" (13)). Whether they stay in the method is the
+  lead's decision, recorded here before the live run.
+
+**Exemplar copy C, by sibling status.**
+- On val, the C gain (and the R5 (b) exemplar effect) is reported split by the id distance of query and exemplar:
+  <= 5 (same source batch), 6-100, and > 100 or another source.
+- On dev the whole gain sits in the first two bins and the last gives -0.002, so the paper credits "exemplar transfer"
+  only with what the far bin shows.
+
+**Mirror rule and facing.**
+- Every mirror-related gain (B', the selection term, H3.7, mirror findings in look -> fix) is reported with the
+  secondary columns pair_mirror_nbr and pair_facing (n2s.fidelity), and with the paired readability.
+- The live R3 mechanism is measured separately for mirroring (flagged pairs that end as mirror images, any facing) and
+  for facing (pair_facing).
+- A DF-X gain is not evidence for a facing rate: pair_recall is facing-free, and a mirror decision weighs on DF-X
+  twice.
+
+**One commit per table.**
+- Arms whose records come from different code versions or carried different house-rule texts are not compared in one
+  table: analyze7 refuses, unless `--allow-cross-version`, which the table names.
+- LLM-direct is re-run at the commit of the draft arms. Its saved dev90 records (code 70299bc6, rules
+  d8366a9d0b6ac366) predate R3's label-only repair and the R6 rules.
 
 ## Human evaluation (optional; needs at least 5 raters)
 - Blind pairwise preference with a "both bad" option, plus edit effort to acceptance in xschem, on a stratified
