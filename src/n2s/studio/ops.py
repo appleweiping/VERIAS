@@ -98,6 +98,11 @@ Plan keys beyond the engine plan of engine7 (all honoured by place.py / realize.
                                    plans. Its readback is the axis-policy record of the version
                                    that drew the plan (Version.metrics["axis_policy"]: the mode, whether it applied,
                                    the bridge decisions)
+    route_tree "centroid" | "extreme" | "cheapest"  (route_tree) how the router grows each net's wire tree (n2s.route,
+                                   readability step s8): from the pin nearest the pins' centroid, nearest pin next
+                                   (default, round 2); from the pin at one end of the net's longer extent; or the pin
+                                   whose connection costs least next. Its readback is the record of the version that
+                                   drew the plan (Version.metrics["route_tree"]: the mode the router used)
 """
 from __future__ import annotations
 
@@ -197,6 +202,10 @@ _reg("axis_policy", "plan", {"mode": {"type": "string", "enum": ["on", "none"],
      "its cathode on a supply-like port cathode up), and after placement a part not on a rail lies horizontally only "
      "where it bridges two columns at its own row, else it stands vertically with the net that attaches higher on "
      "top. mode none: the round-2 rule (also the default without this op)", ("mode", "min_devices", "levels", "bridge"))
+_reg("route_tree", "plan", {"mode": {"type": "string", "enum": ["centroid", "extreme", "cheapest"]}}, ("mode",),
+     "how the router grows each net's wire tree: centroid (default, round 2) from the pin nearest the pins' centroid, "
+     "nearest pin next; extreme from the pin at one end of the net's longer extent; cheapest: the pin whose "
+     "connection costs least (length, bends, crossings) next")
 _reg("label_policy", "plan", {"mode": {"type": "string", "enum": ["on", "none"],
                                         "description": "on (default): the policy with rate / span; none: off"},
                                "rate": {"type": "number", "minimum": 0, "maximum": 1,
@@ -437,6 +446,8 @@ def decision_id(dec: dict) -> str:
         return "label_policy"
     if t == "axis_policy":
         return "axis_policy"
+    if t == "route_tree":
+        return "route_tree"
     if t == "port_policy":
         return "port_policy"
     if t == "compact":
@@ -497,6 +508,8 @@ def plan_decisions(plan: dict) -> list[dict]:
         out.append({"type": "label_policy", "value": copy.deepcopy(plan["label_policy"])})
     if isinstance(plan.get("axis_policy"), (dict, str)):
         out.append({"type": "axis_policy", "value": copy.deepcopy(plan["axis_policy"])})
+    if isinstance(plan.get("route_tree"), str):
+        out.append({"type": "route_tree", "value": plan["route_tree"]})
     if isinstance(plan.get("port_policy"), (dict, str)):
         out.append({"type": "port_policy", "value": copy.deepcopy(plan["port_policy"])})
     if isinstance(plan.get("compact"), str):
@@ -539,7 +552,7 @@ def decision_value_key(dec: dict) -> tuple:
         return (t, dec.get("a"), dec.get("b"))
     if t in ("label", "wire"):
         return (t, dec.get("net"))
-    if t in ("islands", "compact", "text_clear"):
+    if t in ("islands", "compact", "text_clear", "route_tree"):
         return (t, dec.get("value"))
     if t in ("label_policy", "port_policy", "axis_policy"):
         return (t, json.dumps(dec.get("value"), sort_keys=True, default=str))
@@ -624,7 +637,7 @@ def _wanted_role(dev: DDevice, value):
 
 def adherence(plan: dict, drawing: Drawing, placement: dict | None = None, labels: dict | None = None,
               ports: dict | None = None, compaction: dict | None = None, text: dict | None = None,
-              rails: dict | None = None, axis: dict | None = None) -> list[dict]:
+              rails: dict | None = None, axis: dict | None = None, tree: dict | None = None) -> list[dict]:
     """Plan-adherence readback: one entry {decision, id, honoured, detail} per plan decision (see the module doc).
     `placement` is the placement record of the version that drew the plan ({"cut": bool, "n": islands}; engine7
     Realized.info["islands"]): the islands decision is read from it (a drawing does not show it); without it that
@@ -640,7 +653,8 @@ def adherence(plan: dict, drawing: Drawing, placement: dict | None = None, label
     version's rails record (engine7 Realized.info["rails"]: mode, supply, ground): rails "auto" is honoured when the
     engine ran the detector; a rail decision is read from the drawing. `axis` is that version's axis-policy record
     (engine7 Realized.info["axis_policy"]: mode, applied, min_devices, levels, bridge, decisions): axis_policy is
-    honoured when the engine ran the policy with the settings asked ("none": off)."""
+    honoured when the engine ran the policy with the settings asked ("none": off). `tree` is that version's router
+    record (engine7 Realized.info["route_tree"]: {"mode"}): route_tree is honoured when the router used the mode."""
     from ..fidelity import cluster_ranks, pitch
 
     dr = drawing
@@ -846,6 +860,12 @@ def adherence(plan: dict, drawing: Drawing, placement: dict | None = None, label
                  full.get("applied") else "") +
                 (f"; {compaction.get('why')}" if compaction.get("why") else "") +
                 (f"; {full.get('why')}" if want == "full" and full.get("why") else ""))
+        elif t == "route_tree":
+            if not isinstance(tree, dict) or "mode" not in tree:
+                add(dec, False, "no router record for this version (the tree start is chosen by the engine that drew "
+                                "the plan)")
+                continue
+            add(dec, tree.get("mode") == dec["value"], f"router tree start: {tree.get('mode')}")
         elif t == "axis_policy":
             from ..axispolicy import params as _axis_params
             if not isinstance(axis, dict) or "mode" not in axis:
@@ -941,7 +961,7 @@ def annotate_adherence(session, v):
     adh = adherence(v.plan, dr, placement_record(session, v), placement_record(session, v, "label_policy"),
                     placement_record(session, v, "ports"), placement_record(session, v, "compact"),
                     placement_record(session, v, "text_clear"), placement_record(session, v, "rails"),
-                    placement_record(session, v, "axis_policy"))
+                    placement_record(session, v, "axis_policy"), placement_record(session, v, "route_tree"))
     try:
         (Path(v.dir) / "adherence.json").write_text(json.dumps(adh, indent=1, default=str))
     except OSError:
@@ -1225,6 +1245,13 @@ def apply_plan_ops(plan: dict, ops: list, circuit) -> tuple:
                         val["span"] = span
                 p["label_policy"] = val
                 decs.append({"type": "label_policy", "value": val})
+            elif name == "route_tree":
+                from ..route import TREE_MODES as _TREE_MODES
+                mode = str(a.get("mode") or "").strip().lower()
+                if mode not in _TREE_MODES:
+                    raise ValueError(f"mode must be one of {', '.join(_TREE_MODES)}, got {a.get('mode')!r}")
+                p["route_tree"] = mode
+                decs.append({"type": "route_tree", "value": mode})
             elif name == "axis_policy":
                 mode = str(a.get("mode") or "on").strip().lower()
                 if mode not in ("on", "none"):

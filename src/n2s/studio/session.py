@@ -100,6 +100,8 @@ class Session:
             v.metrics["rails"] = {k: r.info["rails"].get(k) for k in ("mode", "supply", "ground")}
         if r.info.get("axis_policy") is not None:   # the two-terminal axis policy (ops.adherence reads axis_policy)
             v.metrics["axis_policy"] = r.info["axis_policy"]
+        if r.info.get("route_tree") is not None:    # where the router started each tree (ops.adherence: route_tree)
+            v.metrics["route_tree"] = r.info["route_tree"]
         if (plan or {}).get("pin"):       # pinned placement (n2s.pinplace): what it split / filled / could not do,
             v.metrics["pin"] = {"pinned": bool(r.info.get("pinned")), "splits": r.info.get("pin_splits", []),
                                 **(r.info.get("pin") or {}),           # and whether it was refused or relaxed

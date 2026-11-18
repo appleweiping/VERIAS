@@ -41,9 +41,32 @@ def base_net(key: str) -> str:
     return key
 
 
+TREE_MODES = ("centroid", "extreme", "cheapest")
+DEFAULT_TREE = "centroid"
+# the plan key `route_tree` (n2s.studio.tools MODEL_PLAN_SCHEMA)
+TREE_SCHEMA = {"type": "string", "enum": list(TREE_MODES),
+               "description": "how each net's wire tree grows: \"centroid\" (default) from the pin nearest the pins' "
+                              "centroid, nearest pin next; \"extreme\" from the pin at one end of the net's longer "
+                              "extent; \"cheapest\" the pin whose connection costs least (length, bends, crossings) next"}
+
+
+def tree_mode(plan: dict | None) -> str:
+    """plan["route_tree"] when it is one of TREE_MODES (any case), else DEFAULT_TREE."""
+    v = (plan or {}).get("route_tree")
+    if isinstance(v, str) and v.strip().lower() in TREE_MODES:
+        return v.strip().lower()
+    return DEFAULT_TREE
+
+
 class Router:
-    def __init__(self, bounds, blocked, bend_cost=4.0, cross_cost=10.0, near_cost=0.6, par_cost=0.8, reserved=None):
+    def __init__(self, bounds, blocked, bend_cost=4.0, cross_cost=10.0, near_cost=0.6, par_cost=0.8, reserved=None,
+                 tree=DEFAULT_TREE):
         self.x0, self.y0, self.x1, self.y1 = bounds        # grid-unit bounds (inclusive)
+        # how a net's tree grows (readability step s8, spec C8; plan key route_tree): "centroid" (round 2, the
+        # default) from the terminal nearest the terminals' centroid, nearest terminal next; "extreme" from the
+        # terminal at one end of the net's longer extent, nearest next; "cheapest" from the centroid terminal, the
+        # terminal whose connection costs least next (tree_start, _route_net)
+        self.tree = tree if tree in TREE_MODES else DEFAULT_TREE
         self.blocked = blocked                              # set of cells
         self.reserved = reserved or {}                      # cell -> base net allowed to use it (pin exits)
         self.hist = {}                                      # negotiated-congestion history cost per cell
@@ -232,19 +255,55 @@ class Router:
                 self.node[c] = net
 
 
+def tree_start(terms, mode: str = DEFAULT_TREE):
+    """The terminal a net's tree grows from. "centroid" (round 2) and "cheapest": the one nearest the terminals'
+    centroid. "extreme" (readability step s8, spec C8): the first along the net's longer extent - the leftmost (then
+    topmost) when the terminals spread wider than tall, else the topmost (then leftmost) - so the tree grows from one
+    end and every later terminal joins the nearest point of a tree that already spans the net's run."""
+    if mode in ("centroid", "cheapest"):
+        cx = sum(t.cell[0] for t in terms) / len(terms)
+        cy = sum(t.cell[1] for t in terms) / len(terms)
+        return min(terms, key=lambda t: abs(t.cell[0] - cx) + abs(t.cell[1] - cy))
+    xs = [t.cell[0] for t in terms]
+    ys = [t.cell[1] for t in terms]
+    if max(xs) - min(xs) >= max(ys) - min(ys):
+        return min(terms, key=lambda t: (t.cell[0], t.cell[1]))
+    return min(terms, key=lambda t: (t.cell[1], t.cell[0]))
+
+
 def _route_net(rt: Router, net, terms):
     edges, tree, deg = set(), set(), {}
     tree_terms = {}
-    cx = sum(t.cell[0] for t in terms) / len(terms)
-    cy = sum(t.cell[1] for t in terms) / len(terms)
-    start = min(terms, key=lambda t: abs(t.cell[0] - cx) + abs(t.cell[1] - cy))
+    start = tree_start(terms, getattr(rt, "tree", "centroid"))
     tree.add(start.cell)
     tree_terms[start.cell] = start.escape
     rt.node[start.cell] = net
     pending = [t for t in terms if t is not start]
     unconnected = []
+    cheapest = getattr(rt, "tree", "centroid") == "cheapest"
     while pending:
         pending.sort(key=lambda t: min(abs(t.cell[0] - c[0]) + abs(t.cell[1] - c[1]) for c in tree))
+        if cheapest:
+            # the pending terminal whose connection costs least under the router's own costs (length, bends,
+            # crossings, congestion) joins next; the nearest-first order breaks ties and bounds the search
+            best = None
+            for i, t in enumerate(pending):
+                lb = min(abs(t.cell[0] - c[0]) + abs(t.cell[1] - c[1]) for c in tree)
+                if best is not None and lb >= best[0]:
+                    break
+                path = rt.search(net, t, tree, deg, tree_terms)
+                if path is None:
+                    continue
+                cost = _path_cost(rt, net, path)
+                if best is None or cost < best[0]:
+                    best = (cost, i, path)
+            if best is None:
+                unconnected.extend(pending)
+                break
+            t = pending.pop(best[1])
+            rt.commit(net, best[2], tree, deg, edges)
+            tree_terms[t.cell] = t.escape
+            continue
         t = pending.pop(0)
         path = rt.search(net, t, tree, deg, tree_terms)
         if path is None:
@@ -253,6 +312,28 @@ def _route_net(rt: Router, net, terms):
         rt.commit(net, path, tree, deg, edges)
         tree_terms[t.cell] = t.escape
     return edges, deg, unconnected
+
+
+def _path_cost(rt: Router, net, path) -> float:
+    """The search cost of `path` (src pin .. join cell) under the router's step costs (Router.search)."""
+    cost = 1.0
+    for i in range(2, len(path)):
+        a, b, c_ = path[i - 2], path[i - 1], path[i]
+        d0 = (b[0] - a[0], b[1] - a[1])
+        d1 = (c_[0] - b[0], c_[1] - b[1])
+        nd = next(k for k, v in DIRS.items() if v == d1)
+        step = 1.0 + (rt.bend_cost if d0 != d1 else 0.0)
+        if i < len(path) - 1:                     # the join cell itself is the tree's
+            if rt.other_nets_at(c_, net):
+                step += rt.cross_cost
+            if c_ in rt.near:
+                step += rt.near_cost
+            if rt._parallel_neighbor(net, c_, nd):
+                step += rt.par_cost
+            if rt.hist:
+                step += rt.hist.get(c_, 0.0)
+        cost += step
+    return cost
 
 
 def _rip(rt: Router, net, edges):

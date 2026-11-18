@@ -341,3 +341,66 @@ def test_default_key_absent_follows_default_on(monkeypatch):
     monkeypatch.setattr(AP, "DEFAULT_ON", True)
     on = place(c, st, plan={}, time_limit=2.0, seed=0, workers=1)
     assert on.axis_policy["mode"] == "default" and on.axis_policy["applied"]
+
+
+# ============================================================================================ C8: router tree
+def _terms(cells):
+    from n2s.route import Terminal
+    return [Terminal("n", c, e, ("pin", f"d{i}", "p")) for i, (c, e) in enumerate(cells)]
+
+
+def test_tree_start_modes():
+    from n2s import route as R
+    assert R.DEFAULT_TREE == "centroid" and set(R.TREE_MODES) == {"centroid", "extreme", "cheapest"}
+    wide = _terms([((10, 5), "U"), ((0, 5), "U"), ((5, 9), "D"), ((20, 5), "U")])
+    assert R.tree_start(wide, "extreme").cell == (0, 5)               # wider than tall: the leftmost
+    tall = _terms([((3, 10), "L"), ((3, 0), "L"), ((5, 20), "R")])
+    assert R.tree_start(tall, "extreme").cell == (3, 0)               # taller than wide: the topmost
+    assert R.tree_start(wide, "centroid").cell == R.tree_start(wide, "cheapest").cell == (10, 5)
+    assert R.tree_mode({}) == "centroid" and R.tree_mode({"route_tree": "Cheapest"}) == "cheapest"
+    assert R.tree_mode({"route_tree": "trunk"}) == "centroid"
+
+
+def test_route_tree_modes_route_every_net():
+    """Every mode connects every terminal of a small open-field net (no obstacles) into one tree."""
+    from n2s import route as R
+    cells = [((2, 2), "D"), ((12, 2), "D"), ((7, 12), "U"), ((20, 8), "L")]
+    for mode in R.TREE_MODES:
+        res = R.route_all({"n": _terms(cells)}, set(), (0, 0, 30, 20), tree=mode)
+        assert not res.failed, mode
+        nodes = {c for e in res.net_edges["n"] for c in e}
+        assert all(c in nodes for c, _ in cells), mode
+
+
+def test_engine_route_tree_key_exact_and_recorded():
+    c = _reg()
+    for mode in ("centroid", "extreme", "cheapest"):
+        r = realize_plan(c, {"route_tree": mode}, time_limit=2.0, seed=0)
+        assert r.exact and r.info["route_tree"] == {"mode": mode}, mode
+    r0 = realize_plan(c, {}, time_limit=2.0, seed=0)
+    rc = realize_plan(c, {"route_tree": "centroid"}, time_limit=2.0, seed=0)
+    assert r0.info["route_tree"] == {"mode": "centroid"}
+    assert r0.drawing.to_json() == rc.drawing.to_json()               # the default is the round-2 tree
+
+
+def test_route_tree_plan_exposure():
+    from n2s.studio import ops as O
+    from n2s.studio import tools as T
+    from n2s.studio.draft import sanitize_plan
+    assert "route_tree" in T.MODEL_PLAN_KEYS
+    draw = [t for t in T.TOOL_DOCS if t[0] == "draw_plan"][0]
+    assert "route_tree" in draw[1] and len(draw[1]) <= 900
+    c = _reg()
+    assert T.plan_problems(_session(c), {"route_tree": "trunk"})
+    assert not T.plan_problems(_session(c), {"route_tree": "extreme"})
+    p, dropped = sanitize_plan(_session(c), {"route_tree": "EXTREME"})
+    assert p["route_tree"] == "extreme" and not dropped
+    p, dropped = sanitize_plan(_session(c), {"route_tree": 3})
+    assert "route_tree" not in p and "route_tree" in dropped
+    p, res = O.apply_plan_ops({}, [{"op": "route_tree", "mode": "cheapest"}], c)
+    assert res[0]["status"] == "applied" and p["route_tree"] == "cheapest" and res[0]["decisions"] == ["route_tree"]
+    assert O.apply_plan_ops({}, [{"op": "route_tree", "mode": "trunk"}], c)[1][0]["status"] == "refused"
+    r = realize_plan(c, p, time_limit=2.0, seed=0)
+    adh = {a["id"]: a for a in O.adherence(p, r.drawing, tree=r.info["route_tree"])}
+    assert adh["route_tree"]["honoured"]
+    assert not {a["id"]: a for a in O.adherence(p, r.drawing)}["route_tree"]["honoured"]

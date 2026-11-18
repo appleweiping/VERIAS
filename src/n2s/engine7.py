@@ -45,6 +45,12 @@ drawing in the editor-neutral IR. The plan is the round-2 placer's dict:
               | "none"                       (n2s.axispolicy; readability step s8, spec C7): levels through R / L
                                              chains, then the bridge rule after placement and a second placement;
                                              recorded in info["axis_policy"]
+  route_tree  "centroid" | "extreme"         how each net's wire tree grows (n2s.route; readability step s8, spec
+              | "cheapest"                   C8): "centroid" (default, round 2) from the terminal nearest the
+                                             centroid, nearest terminal next; "extreme" from the terminal at one end of
+                                             the net's longer extent; "cheapest" the terminal whose connection costs
+                                             least next. Both new modes failed the step's gate. Recorded in
+                                             info["route_tree"]
   pin         true                           rows/cols are HARD slots and the drawn orientations are kept
                                              (n2s.pinplace.pin_place replaces the CP-SAT placer; also reads axis,
                                              first, flip_h, xy, not_carried). Refused (the soft placer draws the
@@ -149,6 +155,8 @@ def _realize_plan(c: Circuit, plan: dict, *, time_limit: float, seed: int, st=No
     from .compact import params as compact_params
     compact_mode, compact_how = compact_params(plan)
     text_clear = plan.get("text_clear") is True     # readability step s5: reserve the texts xschem draws (default off)
+    from .route import tree_mode
+    rkw = {"tree": tree_mode(plan)}                  # readability step s8 (spec C8): where each net's tree starts
 
     def label_set(pl_):
         """(label nets, policy report) for placement pl_: the plan's, the island bridges and the policy's."""
@@ -174,19 +182,19 @@ def _realize_plan(c: Circuit, plan: dict, *, time_limit: float, seed: int, st=No
         sch_ = None
         for k, pitch in enumerate(PITCH_LADDER):
             sch_ = realize(c, pl_, st, label_nets=lnets_, port_nets=port_nets, pitch=pitch,
-                           port_tail=port_pol["tail"], text_clear=text_clear)
+                           port_tail=port_pol["tail"], text_clear=text_clear, route_kw=rkw)
             if ok(sch_):
                 return sch_, k, True, []
             off = set(sch_.meta.get("port_tail_dropped") or [])
             if off:                        # same pitch, labelled port nets whose side tail did not route: their glyph
                 sch_ = realize(c, pl_, st, label_nets=lnets_, port_nets=port_nets, pitch=pitch,   # at a label stub
-                               port_tail=port_pol["tail"], side_tail_off=off, text_clear=text_clear)
+                               port_tail=port_pol["tail"], side_tail_off=off, text_clear=text_clear, route_kw=rkw)
                 if ok(sch_):
                     return sch_, k, True, []
             failed = {n for n in sch_.meta.get("route_failed_nets", []) if n in port_nets and n not in lnets_}
             if failed:                     # same pitch, the unroutable port nets joined by name at their pins
                 sch2 = realize(c, pl_, st, label_nets=lnets_ | failed, port_nets=port_nets, pitch=pitch,
-                               port_tail=port_pol["tail"], side_tail_off=off, text_clear=text_clear)
+                               port_tail=port_pol["tail"], side_tail_off=off, text_clear=text_clear, route_kw=rkw)
                 if ok(sch2):
                     return sch2, k, True, sorted(failed)
         return sch_, None, False, []
@@ -219,7 +227,8 @@ def _realize_plan(c: Circuit, plan: dict, *, time_limit: float, seed: int, st=No
         all_nets = {n for n in c.nets() if not (is_ground(n) or is_supply(n))}
         for k, rail_labels in enumerate((False, True)):
             sch2 = realize(c, pl, st, label_nets=all_nets, port_nets=port_nets, pitch=PITCH_LADDER[-1],
-                           rail_labels=rail_labels, port_tail=port_pol["tail"], text_clear=text_clear)
+                           rail_labels=rail_labels, port_tail=port_pol["tail"], text_clear=text_clear,
+                           route_kw=rkw)
             if ok(sch2):
                 sch, rung, exact = sch2, len(PITCH_LADDER) + k, True
                 break
@@ -266,6 +275,8 @@ def _realize_plan(c: Circuit, plan: dict, *, time_limit: float, seed: int, st=No
             "compact": compact_rep,
             # the text reservation (plan["text_clear"]; n2s.realize): the texts xschem draws reserved on the grid
             "text_clear": {"on": text_clear},
+            # where each net's wire tree starts (plan["route_tree"]; n2s.route.tree_start; readability step s8)
+            "route_tree": {"mode": rkw["tree"]},
             # the two-terminal axis policy (n2s.axispolicy; plan["axis_policy"]; readability step s8): mode, whether
             # it applied (size, silent parts, not pinned), the supply-like ports it put on top, the bridge rule's
             # decisions {dev: "H" | "V:<net on top>"} and whether the placement was solved again with them

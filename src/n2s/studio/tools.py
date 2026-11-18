@@ -28,8 +28,8 @@ apply_ops the call's base and all its op results), <out>/proposal.json the learn
 Plans: draw_plan takes a whole plan, or `from`: "proposal" / "v<k>" to draw a plan by reference (a large circuit's
 plan does not fit in a 12k-character tool result: propose shows it inline only when it is short and names its file
 otherwise). The plan keys are the engine's: relations, rows, cols, blocks, block_order, label_nets, wire_nets, pairs,
-orient, port_side, islands, axis, first, axis_policy, label_policy, port_policy, compact, text_clear, rails
-(MODEL_PLAN_KEYS; PLAN_KEYS
+orient, port_side, islands, axis, first, axis_policy, label_policy, port_policy, compact, text_clear, rails,
+route_tree (MODEL_PLAN_KEYS; PLAN_KEYS
 adds the pin-only keys of plans read from drawings); every one is validated against the circuit before anything is
 drawn.
 
@@ -53,6 +53,7 @@ from ..axispolicy import SCHEMA as AXIS_POLICY_SCHEMA
 from ..compact import SCHEMA as COMPACT_SCHEMA
 from ..labelpolicy import SCHEMA as LABEL_POLICY_SCHEMA
 from ..portpolicy import SCHEMA as PORT_POLICY_SCHEMA
+from ..route import TREE_MODES, TREE_SCHEMA as ROUTE_TREE_SCHEMA
 from ..railpolicy import SCHEMA as RAILS_SCHEMA
 from ..pinplace import PIN_DEVICE_KEYS, PIN_KEYS, PIN_SCHEMA, SOFT_KEYS
 
@@ -71,10 +72,11 @@ REL_OPS = ("left_of", "right_of", "above", "below", "same_row", "same_col")
 # port_side is honoured (tail cap, placement pull); compact (n2s.compact, steps s5 / s6) the compaction after routing;
 # text_clear (n2s.realize, step s5) whether the routing grid reserves every text xschem draws; rails (n2s.railpolicy,
 # step s7) the nets drawn as supply / ground rails besides those named as such; axis_policy (n2s.axispolicy, step s8)
-# the axis and top net of the two-terminal parts axis / first do not name.
+# the axis and top net of the two-terminal parts axis / first do not name; route_tree (n2s.route, step s8) where
+# each net's wire tree starts.
 MODEL_PLAN_KEYS = ("relations", "rows", "cols", "blocks", "block_order", "label_nets", "wire_nets", "pairs", "orient",
                    "port_side", "islands") + SOFT_KEYS + ("axis_policy", "label_policy", "port_policy", "compact",
-                                                          "text_clear", "rails")
+                                                          "text_clear", "rails", "route_tree")
 PLAN_KEYS = MODEL_PLAN_KEYS + tuple(k for k in PIN_KEYS if k not in MODEL_PLAN_KEYS)
 PLAN_INLINE = 6000                   # characters of plan JSON shown inline (longer plans: a file + draw_plan "from")
 
@@ -172,6 +174,7 @@ MODEL_PLAN_SCHEMA = _obj({
                    "description": "true: wires keep off every text xschem draws (device names and values, marker and "
                                   "port names, port glyphs); false (default): the round-2 name boxes"},
     "rails": RAILS_SCHEMA,                              # one definition (n2s.railpolicy.SCHEMA)
+    "route_tree": ROUTE_TREE_SCHEMA,                    # one definition (n2s.route.TREE_SCHEMA)
 })
 PLAN_SCHEMA = _obj({**MODEL_PLAN_SCHEMA["properties"], **PIN_SCHEMA})       # what plan_problems accepts
 OP_ITEM = {"type": "object", "required": ["op"],
@@ -205,15 +208,15 @@ TOOL_DOCS = [
      _obj({"k": {"type": "integer", "minimum": 1, "maximum": 8}}), _RO),
     ("draw_plan",
      ("Draw an engine plan as a new version: placed and routed by the engine; xschem saves, reopens and netlists "
-      "it against the deck (twice); rendered, checked. Returns checks, findings, picture. Give `plan`, or "
+      "it against the deck (twice); rendered, checked. Returns checks, findings, picture. Give `plan` or "
       "`from`: \"proposal\" or \"v<k>\" (edit with apply_ops). Plan keys: relations [[a, op, b(, w)]], op "
       "left_of/right_of/above/below/same_row/same_col; rows/cols {dev: n}; blocks [{name, devices}]; "
       "block_order; label_nets; wire_nets; pairs [[a, b]] (mirrored); orient {dev: {gate: L|R, flip_v}}; "
-      "port_side {net: L|R|T|B}; islands true|false (cut at label nets); axis {dev: V|H}, "
+      "port_side {net: L|R|T|B}; islands true|false; axis {dev: V|H}, "
       "first {dev: pin role or net on top/left} (two-terminals); axis_policy {min_devices, levels, bridge} | "
-      "\"none\" (the others); label_policy {rate, span} | \"none\"; port_policy {tail, pull, free} | \"none\"; "
+      "\"none\"; label_policy {rate, span} | \"none\"; port_policy {tail, pull, free} | \"none\"; "
       "compact \"full\" | \"lines\" | \"off\"; text_clear (wires avoid texts); rails {supply, ground} | "
-      "\"auto\". One drawing action."),
+      "\"auto\"; route_tree \"centroid\" | \"extreme\" | \"cheapest\". One action."),
      _obj({"plan": MODEL_PLAN_SCHEMA,
            "from": {"type": "string", "description": "\"proposal\" (the last propose result) or \"v<k>\" (the plan "
                                                      "of version k): draw that plan instead of typing it"},
@@ -418,6 +421,9 @@ def plan_problems(session, plan) -> list[str]:
             paired.setdefault(d, i)
     for n in plan.get("port_side") or {}:
         net(n, "plan.port_side")
+    rt = plan.get("route_tree")
+    if rt is not None and rt not in TREE_MODES:
+        errs.append(f"plan.route_tree: {rt!r} is not one of {', '.join(TREE_MODES)}")
     ap = plan.get("axis_policy")
     if isinstance(ap, str) and ap != "none":
         errs.append(f"plan.axis_policy: {ap!r} is not \"none\" (or give {{min_devices, levels, bridge}})")

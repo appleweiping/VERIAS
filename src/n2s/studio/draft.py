@@ -378,7 +378,7 @@ def sanitize_plan(session, plan: dict) -> tuple[dict, dict]:
     malformed values (e.g. an `islands` that is not a boolean, a `label_policy` rate outside [0, 1], a `port_policy`
     tail that is not a positive number of pitches, a `compact` mode other than "full" / "lines" / "off", a `text_clear` that is
     not a boolean, a `rails` entry that is not a net of the circuit, is a rail by its name or is listed twice / in both
-    roles, an `axis_policy` setting of the wrong type), and non-plan
+    roles, an `axis_policy` setting of the wrong type, a `route_tree` not one of its modes), and non-plan
     keys (e.g. 'source') are dropped; a key that plan_problems still rejects as a whole is dropped last."""
     from .tools import PLAN_KEYS, engine_plan, plan_problems
 
@@ -442,6 +442,13 @@ def sanitize_plan(session, plan: dict) -> tuple[dict, dict]:
         drop("islands", p.pop("islands"), "not a boolean (true: cut the circuit into islands, false: one placement)")
     if "label_policy" in p:
         _sanitize_label_policy(p, drop)
+    if "route_tree" in p:                      # n2s.route (readability step s8)
+        from ..route import TREE_MODES as _TREE_MODES
+        v = p["route_tree"]
+        if isinstance(v, str) and v.strip().lower() in _TREE_MODES:
+            p["route_tree"] = v.strip().lower()
+        else:
+            drop("route_tree", p.pop("route_tree"), f"not one of {', '.join(_TREE_MODES)} (where a net's tree starts)")
     if "axis_policy" in p:                     # n2s.axispolicy (readability step s8)
         from ..axispolicy import sanitize as _axis_policy_sanitize
         keep, probs = _axis_policy_sanitize(p["axis_policy"])
