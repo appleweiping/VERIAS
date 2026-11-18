@@ -68,6 +68,16 @@ Plan keys beyond the engine plan of engine7 (all honoured by place.py / realize.
                                    default (key absent) {tail 3, pull 0, free 2}; "none": no cap, no pull. Its readback
                                    is the port record of the version that drew the plan (Version.metrics["ports"]: the
                                    settings the engine used, the unmet sides) and the longest port tail drawn
+    compact "lines" | "off"        (compact) the compaction after routing (n2s.compact, readability step s5): "lines"
+                                   (default, key absent) removes every grid row and column on which nothing lies,
+                                   keeping one empty line per gap; "off" keeps the drawing as routed. Its readback is
+                                   the compaction record of the version that drew the plan (Version.metrics["compact"]:
+                                   the mode the engine used, whether the compacted drawing passed the engine's check)
+    text_clear true | false        (text_clear) whether the routing grid reserves every text xschem draws (device names
+                                   and values, marker and port names, port glyphs; n2s.realize, readability step s5) so
+                                   no wire runs through one; default (key absent) false: the round-2 name boxes. Its
+                                   readback is the record of the version that drew the plan (Version.metrics
+                                   ["text_clear"]: whether the engine reserved them)
 """
 from __future__ import annotations
 
@@ -176,6 +186,15 @@ _reg("port_policy", "plan", {"mode": {"type": "string", "enum": ["on", "none"],
      (), "how port_side is honoured: port tails at most `tail` pitches (a side that needs more is drawn at the net's "
      "outermost pin and reported unmet), and with pull > 0 the net's outermost device pulled toward its side in "
      "placement. mode none: every requested side drawn whatever the tail, no pull", ("mode", "tail", "pull", "free"))
+_reg("compact", "plan", {"mode": {"type": "string", "enum": ["lines", "off"],
+                                   "description": "lines (default): remove the empty grid lines; off: as routed"}},
+     ("mode",), "compaction after routing: mode lines removes every grid row and column on which nothing lies (no "
+     "part, text, wire bend or wire along it), keeping one empty line per gap; off keeps the drawing as routed",
+     ("mode",))
+_reg("text_clear", "plan", {"value": {"type": "boolean",
+                                      "description": "true: wires keep off every text; false: round-2 name boxes"}},
+     ("value",), "true: the routing grid reserves every text xschem draws (device names and values, marker and port "
+     "names, port glyphs), so no wire runs through one; false (default without this op): the round-2 name boxes")
 _reg("axis", "plan", {"dev": _DEV, "axis": {"type": "string", "enum": ["V", "H"]},
                      "first": {"type": "string", "description": "pin role (p/n; diode a/k) or the net on that pin"}},
      ("dev",), "two-terminal part (R, C, L, diode, source): drawn vertically (V) or horizontally (H; not sources), "
@@ -366,6 +385,10 @@ def decision_id(dec: dict) -> str:
         return "label_policy"
     if t == "port_policy":
         return "port_policy"
+    if t == "compact":
+        return "compact"
+    if t == "text_clear":
+        return "text_clear"
     if t in ("axis", "first"):
         return f"{t}:{dec['dev']}"
     return f"{t}:{json.dumps(dec, sort_keys=True, default=str)}"
@@ -416,6 +439,10 @@ def plan_decisions(plan: dict) -> list[dict]:
         out.append({"type": "label_policy", "value": copy.deepcopy(plan["label_policy"])})
     if isinstance(plan.get("port_policy"), (dict, str)):
         out.append({"type": "port_policy", "value": copy.deepcopy(plan["port_policy"])})
+    if isinstance(plan.get("compact"), str):
+        out.append({"type": "compact", "value": plan["compact"]})
+    if isinstance(plan.get("text_clear"), bool):
+        out.append({"type": "text_clear", "value": plan["text_clear"]})
     for key in ("axis", "first"):
         v = plan.get(key)
         for dev, x in (v.items() if isinstance(v, dict) else ()):
@@ -446,7 +473,7 @@ def decision_value_key(dec: dict) -> tuple:
         return (t, dec.get("a"), dec.get("b"))
     if t in ("label", "wire"):
         return (t, dec.get("net"))
-    if t == "islands":
+    if t in ("islands", "compact", "text_clear"):
         return (t, dec.get("value"))
     if t in ("label_policy", "port_policy"):
         return (t, json.dumps(dec.get("value"), sort_keys=True, default=str))
@@ -526,7 +553,7 @@ def _wanted_role(dev: DDevice, value):
 
 
 def adherence(plan: dict, drawing: Drawing, placement: dict | None = None, labels: dict | None = None,
-              ports: dict | None = None) -> list[dict]:
+              ports: dict | None = None, compaction: dict | None = None, text: dict | None = None) -> list[dict]:
     """Plan-adherence readback: one entry {decision, id, honoured, detail} per plan decision (see the module doc).
     `placement` is the placement record of the version that drew the plan ({"cut": bool, "n": islands}; engine7
     Realized.info["islands"]): the islands decision is read from it (a drawing does not show it); without it that
@@ -534,7 +561,11 @@ def adherence(plan: dict, drawing: Drawing, placement: dict | None = None, label
     (engine7 Realized.info["label_policy"]: mode, rate, span, nets): the label_policy decision is honoured when the
     engine ran the policy as asked and every net it chose is drawn with labels. `ports` is that version's port record
     (engine7 Realized.info["ports"]: mode, tail, pull, free, unmet): the port_policy decision is honoured when the
-    engine used the settings asked and no port tail of the drawing is longer than the cap (n2s.portcheck)."""
+    engine used the settings asked and no port tail of the drawing is longer than the cap (n2s.portcheck).
+    `compaction` is that version's compaction record (engine7 Realized.info["compact"]: mode, applied, removed lines):
+    the compact decision is honoured when the engine ran the mode asked and, for "lines", the compacted drawing was
+    kept (or there was nothing to remove). `text` is that version's text record (engine7 Realized.info["text_clear"]:
+    {"on": bool}): the text_clear decision is honoured when the engine reserved the texts as asked."""
     from ..fidelity import cluster_ranks, pitch
 
     dr = drawing
@@ -708,6 +739,30 @@ def adherence(plan: dict, drawing: Drawing, placement: dict | None = None, label
                 f"; longest port tail {rep['max_tail_pitch']:.2f} pitch" +
                 (f"; tails above the cap: {over}" if want["tail"] is not None and over else "") +
                 (f"; requested sides drawn otherwise: {', '.join(unmet)}" if unmet else ""))
+        elif t == "text_clear":
+            if not isinstance(text, dict) or "on" not in text:
+                add(dec, False, "no text record for this version (the reservation is made by the engine that drew "
+                                "the plan)")
+                continue
+            add(dec, bool(text.get("on")) == bool(dec["value"]),
+                "the routing grid reserved every text xschem draws" if text.get("on") else
+                "the round-2 name boxes were reserved")
+        elif t == "compact":
+            from ..compact import params as _compact_params
+            want, _how = _compact_params({"compact": dec["value"]})
+            if not isinstance(compaction, dict) or "mode" not in compaction:
+                add(dec, False, "no compaction record for this version (compaction is applied by the engine that "
+                                "drew the plan)")
+                continue
+            ran = compaction.get("mode") == want
+            kept = want == "off" or bool(compaction.get("applied")) or \
+                not (compaction.get("removed_cols") or compaction.get("removed_rows"))
+            add(dec, ran and kept,
+                (f"engine mode {compaction.get('mode')}" if ran else
+                 f"not run as asked (record: {compaction.get('mode')})") +
+                (f"; removed {compaction.get('removed_cols', 0)} grid columns and {compaction.get('removed_rows', 0)}"
+                 f" rows" if want == "lines" and compaction.get("applied") else "") +
+                (f"; {compaction.get('why')}" if compaction.get("why") else ""))
         elif t in ("axis", "first"):
             dev = dr.devices.get(dec["dev"])
             if dev is None:
@@ -760,7 +815,8 @@ def annotate_adherence(session, v):
     except (OSError, ValueError, KeyError):
         return None
     adh = adherence(v.plan, dr, placement_record(session, v), placement_record(session, v, "label_policy"),
-                    placement_record(session, v, "ports"))
+                    placement_record(session, v, "ports"), placement_record(session, v, "compact"),
+                    placement_record(session, v, "text_clear"))
     try:
         (Path(v.dir) / "adherence.json").write_text(json.dumps(adh, indent=1, default=str))
     except OSError:
@@ -1057,6 +1113,17 @@ def apply_plan_ops(plan: dict, ops: list, circuit) -> tuple:
                 decs.append({"type": "port_policy", "value": val})
                 if pinned and mode != "none":
                     note = "pinned plan: the tail cap applies; the pull acts only if the plan is relaxed to the soft placer"
+            elif name == "text_clear":
+                val = _bool(a["value"], "value")
+                p["text_clear"] = val
+                decs.append({"type": "text_clear", "value": val})
+            elif name == "compact":
+                from ..compact import MODES as _CMODES
+                mode = str(a.get("mode") or "").strip().lower()
+                if mode not in _CMODES:
+                    raise ValueError(f"mode must be one of {', '.join(_CMODES)}, got {a.get('mode')!r}")
+                p["compact"] = mode
+                decs.append({"type": "compact", "value": mode})
             elif name == "axis":
                 dev = nm.dev(a["dev"])
                 kind = nm.kind(dev)

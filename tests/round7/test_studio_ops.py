@@ -95,7 +95,7 @@ def ota(tmp_path_factory):
 # ============================================================================================ registry
 def test_registry_covers_the_spec():
     plan = {"relate", "place", "group", "order_groups", "mirror_pair", "stack", "orient", "label_net", "wire_net",
-            "port_side", "islands", "axis", "label_policy", "port_policy"}
+            "port_side", "islands", "axis", "label_policy", "port_policy", "compact", "text_clear"}
     edit = {"move", "flip", "swap", "align", "nudge_wire", "move_label", "tcl"}
     assert set(O.PLAN_OPS) == plan and set(O.EDIT_OPS) == edit
     for name, spec in O.OPS.items():
@@ -225,7 +225,12 @@ def test_engine_regression_old_vs_new(monkeypatch):
     _r = old_realize.realize
     # readability step s4: engine7 passes the port tail cap (n2s.portpolicy); the old realize had no cap, so it ignores
     # the argument. None of these plans asks for a port side or labels a port net, so their drawings stay the same
-    old_realize.realize = lambda *a, port_tail=None, **k: _r(*a, **k)
+    old_realize.realize = lambda *a, port_tail=None, text_clear=False, **k: _r(*a, **k)
+    # readability step s5: realize reserves the round-2 label boxes unless the plan asks for text_clear, and engine7
+    # then compacts the verified drawing (n2s.compact, default "lines") with the text model of the new realize; the
+    # old module gets those helpers, so both engines compact the same routed drawing the same way
+    old_realize.device_text_boxes = n2s.realize.device_text_boxes
+    old_realize.device_pitch = n2s.realize.device_pitch
     old = [_realize(d, p).drawing.to_json(sort_keys=True) for d, p in cases]
     monkeypatch.setitem(sys.modules, "n2s.place", n2s.place)
     monkeypatch.setitem(sys.modules, "n2s.realize", n2s.realize)

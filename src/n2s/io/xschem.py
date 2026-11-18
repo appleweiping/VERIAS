@@ -651,9 +651,60 @@ _PDK_PREFIX = re.compile(r"^[Xx](?=[MmQqJjDdRrCc][\w\[\]<>.]*$)")
 def display_name(dev: DDevice) -> str:
     """The designer's reference for a device: a PDK device called as a sub-circuit keeps its card name in the
     netlist (XM6) but is shown as the figure shows it (M6). Everything else is shown as named."""
-    if dev.kind != "subckt" and _PDK_PREFIX.match(dev.name or ""):
-        return dev.name[1:]
-    return dev.name
+    return display_text(dev.name, dev.kind)
+
+
+def display_text(name: str, kind: str) -> str:
+    """display_name of a device given by name and kind."""
+    if kind != "subckt" and _PDK_PREFIX.match(name or ""):
+        return name[1:]
+    return name
+
+
+def device_text_attrs(name: str, kind: str, model: str = "", params: dict | None = None) -> dict:
+    """The attributes a house device symbol prints (@disp, @value, @model), as `_device_record` sets them."""
+    value = (params or {}).get("value")
+    out = {"disp": display_text(name, kind), "name": name}
+    if kind in MODEL_KINDS:
+        out["model"] = model or DEFAULT_MODEL[kind]
+    elif kind == "subckt":
+        out["model"] = model or "BLOCK"
+    elif kind in ("cccs", "ccvs"):
+        out["value"] = value if value not in (None, "") else "1"
+    else:
+        out["value"] = value if value not in (None, "") else ""
+    return out
+
+
+@lru_cache(maxsize=256)
+def house_symdef(file: str) -> SymDef:
+    """Parsed SymDef of a house symbol (devices, markers, ports; also n2s_sub<n>)."""
+    return parse_sym(house_symbol_text(file), file)
+
+
+def sym_text_boxes(sd, attr, xf) -> list:
+    """[(template, text, box)] of the visible texts of a symbol instance (readability step s5): `attr(key)` gives the
+    value substituted for @key, `xf(p)` maps a symbol point to the sheet. The box is xschem's own text extent
+    (n2s.textmetrics, calibrated on xschem 3.4.4) turned with the instance; texts that substitute to nothing are
+    skipped (xschem draws nothing)."""
+    from ..textmetrics import text_box
+    out = []
+    for txt, tx, ty, trot, tflip, size, tp in (sd.texts if sd is not None else []):
+        s = re.sub(r"@(\w+)", lambda m: str(attr(m.group(1)) or ""), str(txt)).strip()
+        if not s:
+            continue
+        x0, y0, x1, y1 = text_box(s, 0.0, 0.0, size, str(tp.get("hcenter", "")).lower() == "true",
+                                  str(tp.get("vcenter", "")).lower() == "true", bool(tflip))
+        corners = [xs_xf((x, y), trot, 0) for x in (x0, x1) for y in (y0, y1)]
+        pts = [xf((tx + cx, ty + cy)) for cx, cy in corners]
+        out.append((str(txt), s, (min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts),
+                                  max(p[1] for p in pts))))
+    return out
+
+
+def sinst_text_boxes(inst) -> list:
+    """sym_text_boxes of an instance read from a .sch (`SInst`)."""
+    return sym_text_boxes(inst.sd, lambda k: inst.attr(k, ""), inst.t)
 
 
 def _device_record(dev: DDevice, pl: Placement, dr: Drawing, circuit=None) -> XRecord:
@@ -700,20 +751,30 @@ def _device_record(dev: DDevice, pl: Placement, dr: Drawing, circuit=None) -> XR
     return XRecord(pl.sym, pl.x, pl.y, pl.rot, pl.flip, props)
 
 
+def label_orient(kind: str, dirs, direction: str = "") -> tuple:
+    """(house file, rot, flip) of a marker / port / net label whose point has wires leaving in `dirs` (L/R/U/D): a
+    port glyph is mirrored (right of its point) only when its wire leaves to the left; a ground marker whose wire
+    leaves downward is turned (rot 2, pointing up), a supply marker whose wire leaves upward too; a net label's text
+    goes left of its point when its wire leaves to the right. Shared by the writer and n2s.compact."""
+    dirs = set(dirs or ())
+    if kind == "port":
+        return PORT_SYM.get(direction or "", "n2s_iopin.sym"), 0, (1 if ("L" in dirs and "R" not in dirs) else 0)
+    if kind == "ground":
+        return LABEL_SYM["ground"], (2 if ("D" in dirs and "U" not in dirs) else 0), 0
+    if kind == "power":
+        return LABEL_SYM["power"], (2 if ("U" in dirs and "D" not in dirs) else 0), 0
+    return LABEL_SYM["net"], 0, (1 if ("R" in dirs and "L" not in dirs) else 0)
+
+
 def _label_record(lab: DLabel, dr: Drawing, k: int) -> XRecord:
-    dirs = _wire_dirs(dr, lab.x, lab.y)
+    sym, rot, flip = label_orient(lab.kind, _wire_dirs(dr, lab.x, lab.y), lab.direction)
     if lab.kind == "port":
-        sym = PORT_SYM.get(lab.direction or "", "n2s_iopin.sym")
-        flip = 1 if ("L" in dirs and "R" not in dirs) else 0
-        return XRecord(sym, lab.x, lab.y, 0, flip, {"name": f"n2s_p{k}", "lab": lab.net or lab.text})
+        return XRecord(sym, lab.x, lab.y, rot, flip, {"name": f"n2s_p{k}", "lab": lab.net or lab.text})
     if lab.kind == "ground":
-        rot = 2 if ("D" in dirs and "U" not in dirs) else 0
-        return XRecord(LABEL_SYM["ground"], lab.x, lab.y, rot, 0, {"name": f"n2s_g{k}", "lab": lab.net or "0"})
+        return XRecord(sym, lab.x, lab.y, rot, flip, {"name": f"n2s_g{k}", "lab": lab.net or "0"})
     if lab.kind == "power":
-        rot = 2 if ("U" in dirs and "D" not in dirs) else 0
-        return XRecord(LABEL_SYM["power"], lab.x, lab.y, rot, 0, {"name": f"n2s_v{k}", "lab": lab.net or lab.text})
-    flip = 1 if ("R" in dirs and "L" not in dirs) else 0
-    return XRecord(LABEL_SYM["net"], lab.x, lab.y, 0, flip, {"name": f"n2s_l{k}", "lab": lab.net or lab.text})
+        return XRecord(sym, lab.x, lab.y, rot, flip, {"name": f"n2s_v{k}", "lab": lab.net or lab.text})
+    return XRecord(sym, lab.x, lab.y, rot, flip, {"name": f"n2s_l{k}", "lab": lab.net or lab.text})
 
 
 def _norm_wire(x1, y1, x2, y2):

@@ -21,6 +21,14 @@ drawing in the editor-neutral IR. The plan is the round-2 placer's dict:
                                              toward its side in placement,
                                              port tails capped at `tail` pitches (a longer one is drawn at the pin and
                                              reported in info["ports"]["unmet"]); "none" = no pull, no cap
+  text_clear  true | false                    the routing grid reserves every text xschem draws (device names and
+                                             values, marker and port names, port glyphs), so no wire runs through
+                                             one (n2s.realize text_clear; readability step s5). Default false: the
+                                             round-2 label boxes. Recorded in info["text_clear"]
+  compact     "lines" | "off"                compaction after routing (n2s.compact; readability step s5): "lines"
+                                             (default) removes the grid rows and columns on which nothing lies,
+                                             keeping one empty line per gap; the compacted drawing is checked again
+                                             and the routed one kept when that fails. Recorded in info["compact"]
   pin         true                           rows/cols are HARD slots and the drawn orientations are kept
                                              (n2s.pinplace.pin_place replaces the CP-SAT placer; also reads axis,
                                              first, flip_h, xy, not_carried). Refused (the soft placer draws the
@@ -98,6 +106,10 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
     # readability step s4 (spec C4): the port tail cap of realize and the placement pull (n2s.portpolicy)
     from .portpolicy import params as port_params
     port_pol, port_mode = port_params(plan)
+    # readability step s5 (spec C5 stage 1): the empty grid lines of the verified drawing are removed (n2s.compact)
+    from .compact import params as compact_params
+    compact_mode, compact_how = compact_params(plan)
+    text_clear = plan.get("text_clear") is True     # readability step s5: reserve the texts xschem draws (default off)
 
     def label_set(pl_):
         """(label nets, policy report) for placement pl_: the plan's, the island bridges and the policy's."""
@@ -123,19 +135,19 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
         sch_ = None
         for k, pitch in enumerate(PITCH_LADDER):
             sch_ = realize(c, pl_, st, label_nets=lnets_, port_nets=port_nets, pitch=pitch,
-                           port_tail=port_pol["tail"])
+                           port_tail=port_pol["tail"], text_clear=text_clear)
             if ok(sch_):
                 return sch_, k, True, []
             off = set(sch_.meta.get("port_tail_dropped") or [])
             if off:                        # same pitch, labelled port nets whose side tail did not route: their glyph
                 sch_ = realize(c, pl_, st, label_nets=lnets_, port_nets=port_nets, pitch=pitch,   # at a label stub
-                               port_tail=port_pol["tail"], side_tail_off=off)
+                               port_tail=port_pol["tail"], side_tail_off=off, text_clear=text_clear)
                 if ok(sch_):
                     return sch_, k, True, []
             failed = {n for n in sch_.meta.get("route_failed_nets", []) if n in port_nets and n not in lnets_}
             if failed:                     # same pitch, the unroutable port nets joined by name at their pins
                 sch2 = realize(c, pl_, st, label_nets=lnets_ | failed, port_nets=port_nets, pitch=pitch,
-                               port_tail=port_pol["tail"], side_tail_off=off)
+                               port_tail=port_pol["tail"], side_tail_off=off, text_clear=text_clear)
                 if ok(sch2):
                     return sch2, k, True, sorted(failed)
         return sch_, None, False, []
@@ -168,12 +180,15 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
         all_nets = {n for n in c.nets() if not (is_ground(n) or is_supply(n))}
         for k, rail_labels in enumerate((False, True)):
             sch2 = realize(c, pl, st, label_nets=all_nets, port_nets=port_nets, pitch=PITCH_LADDER[-1],
-                           rail_labels=rail_labels, port_tail=port_pol["tail"])
+                           rail_labels=rail_labels, port_tail=port_pol["tail"], text_clear=text_clear)
             if ok(sch2):
                 sch, rung, exact = sch2, len(PITCH_LADDER) + k, True
                 break
     if rung is None:
         rung = len(PITCH_LADDER) + 2
+    compact_rep = {"mode": compact_mode, "how": compact_how, "applied": False}
+    if exact and compact_mode == "lines":
+        sch, compact_rep = _compact(c, sch, ok, port_pol["tail"], compact_rep)
     dr = from_schematic(sch, c)
     pin_req = bool(plan.get("pin"))
     # a plan's port sides also hold for ports that stay joined by name (readability step s4 extends this from pinned
@@ -202,7 +217,12 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
                       "at_label": list(sch.meta.get("ports_at_label", []) or []),
                       "side_tail_off": list(sch.meta.get("side_tail_off", []) or []),
                       "by_name": list(dr.meta.get("ports_by_name", []) or []),
-                      "stubbed": list(dr.meta.get("ports_stubbed", []) or [])}}
+                      "stubbed": list(dr.meta.get("ports_stubbed", []) or [])},
+            # the compaction after routing (n2s.compact; plan["compact"]): mode, whether the compacted drawing was
+            # kept (it is checked again), the grid columns / rows removed, the box area before / after (px^2)
+            "compact": compact_rep,
+            # the text reservation (plan["text_clear"]; n2s.realize): the texts xschem draws reserved on the grid
+            "text_clear": {"on": text_clear}}
     if pin_req:                            # what pinning split, filled in, could not honour; refused / relaxed
         rep = getattr(pl, "pin_report", None) or pin_extra.pop("pin_report", None) or {}
         pin_extra.pop("pin_report", None)
@@ -211,6 +231,70 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
             info["pin"] = {k: v for k, v in rep.items() if k != "splits"}
         info.update(pin_extra)
     return Realized(dr, sch, rung, exact, time.time() - t0, pl, info)
+
+
+def _readback(dr: Drawing) -> tuple:
+    """How a drawing reads as rows and columns: the cluster ranks of the device centres that the fidelity measure
+    (fidelity.cluster_ranks) and a plan read from the drawing (studio.draft.plan_from_drawing, also pinned:
+    span_ranks) give, with their tolerances in the drawing's own device pitch."""
+    from .fidelity import TIE, cluster_ranks, pitch
+    from .studio.draft import SPAN, span_ranks
+    cen = {n: d.center() for n, d in dr.devices.items()}
+    if not cen:
+        return ()
+    p = pitch(cen)
+    xs, ys = {n: x for n, (x, y) in cen.items()}, {n: y for n, (x, y) in cen.items()}
+    return (cluster_ranks(ys, TIE * p), cluster_ranks(xs, TIE * p), span_ranks(ys, TIE * p, SPAN * p),
+            span_ranks(xs, TIE * p, SPAN * p))
+
+
+def _compact(c: Circuit, sch, ok, tail_cap, rep: dict):
+    """(schematic, report) of the compaction after routing (n2s.compact, readability step s5): both axes, else the
+    columns only, else the rows only - the first whose drawing passes the ladder's check `ok`, still reads as the same
+    rows and columns (_readback: the tolerances are in the drawing's device pitch, which compaction shrinks, so two
+    parts of one column whose centres differ - a gate on either side - could read as two columns) and draws no port
+    tail above the port policy's cap `tail_cap` (pitches) that the routed drawing kept within it; else the routed
+    drawing."""
+    from .compact import compact_lines
+    from .portcheck import port_report
+    from .realize import device_pitch
+
+    def over(s_):
+        if tail_cap is None:
+            return set()
+        r_ = port_report(from_schematic(s_, c), cap=float(tail_cap))
+        return set(r_["tails_over_cap"])
+    before = None
+    read0 = None
+    tried = []
+    for axes in ("xy", "x", "y"):
+        sch_c, rep_c = compact_lines(sch, c, axes)
+        if sch_c is sch:
+            if axes == "xy":
+                rep.update(rep_c)
+                return sch, rep
+            continue
+        if not ok(sch_c):
+            tried.append(f"{axes}: not exact")
+            continue
+        read0 = _readback(from_schematic(sch, c)) if read0 is None else read0
+        if _readback(from_schematic(sch_c, c)) != read0:
+            tried.append(f"{axes}: reads as other rows / columns")
+            continue
+        before = over(sch) if before is None else before
+        new = sorted(over(sch_c) - before)
+        if new:
+            tried.append(f"{axes}: port tails above the cap {new}")
+            continue
+        sch_c.meta["device_pitch"] = device_pitch(sch_c)
+        rep.update(rep_c)
+        rep.update({"applied": True, "axes": axes})
+        if tried:
+            rep["why"] = "; ".join(tried)
+        return sch_c, rep
+    rep.update({"removed_cols": 0, "removed_rows": 0,
+                "why": "no compaction kept (" + "; ".join(tried) + "); the routed drawing is kept"})
+    return sch, rep
 
 
 def unbound_ports(c: Circuit, ext: Circuit, declared) -> list:

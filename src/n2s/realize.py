@@ -15,7 +15,12 @@ Ports are always wired to their net where the drawing allows it (step s4, spec C
 re-hung on a straight stub off the routed tree (meta["ports_rehung"]); a port net drawn with labels gets its port
 glyph in place of the label of its outermost pin toward its side - on a tail out to that side, or at the pin's label
 stub (meta["ports_at_label"]) - instead of a name-joined pin.
-Without such requests (an empty plan) the placement of round 2 is kept."""
+Without such requests (an empty plan) the placement of round 2 is kept.
+Texts (readability step s5, spec C8): with `text_clear` (plan key) the routing grid reserves every text the xschem
+writer draws - device names and values at the house symbols' own text positions (device_text_boxes), marker and port
+names and the port glyph (marker_boxes), with xschem's text extents (n2s.textmetrics) - so no wire runs through one;
+without it the round-2 label boxes are reserved (_label_box: the draw.io emission's name position, no value), as before
+step s5."""
 from __future__ import annotations
 
 import re
@@ -108,15 +113,22 @@ def _cell(p):
 
 
 def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=None, route_kw=None,
-            port_classes=None, pitch=None, rail_labels=False, port_tail=None, side_tail_off=()) -> Schematic:
+            port_classes=None, pitch=None, rail_labels=False, port_tail=None, side_tail_off=(),
+            text_clear=False) -> Schematic:
     """rail_labels (last-resort fallback only): rail pins get rail-name labels first, and any rail symbol that is
     still needed carries the rail's name, so every rail connection is made by name.
     port_tail: the longest port tail (in device pitches, `device_pitch`) realize draws; None = no cap and none of the
     step-s4 lane choices (n2s.portpolicy).
     side_tail_off: labelled port nets whose glyph goes to the label stub of a pin, not on a tail out to the side (the
-    engine's retry when such a tail could not be routed: meta["port_tail_dropped"])."""
+    engine's retry when such a tail could not be routed: meta["port_tail_dropped"]).
+    text_clear (plan key text_clear, readability step s5): the routing grid reserves the texts xschem draws - device
+    names and values at the house symbols' positions (device_text_boxes), marker and port names and the port glyph
+    (marker_boxes) - so no wire runs through them; a port on a vertical tail is never mirrored (the writer draws it
+    unmirrored), a side port tries its anchor's exit lane further out first, and a rail marker never covers its own
+    pin's stub or exit. False (default): the round-2 reservation (the draw.io label box, _label_box)."""
     px_, py_ = pitch or (PX, PY)
     sch = Schematic(name=c.name)
+    sch.meta["text_clear"] = bool(text_clear)
     rails = {"gnd": sorted({n for n in c.nets() if is_ground(n)}), "vdd": sorted({n for n in c.nets() if is_supply(n)})}
     by = {d.name: d for d in c.devices}
     block_names = block_name_widths(c)
@@ -167,13 +179,13 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             if xs_other and sum(xs_other) / len(xs_other) > inst.x + inst.sym.w / 2:
                 inst.flipH = True
 
-    # ---------------------------------------------------------------- blocked cells (bodies + labels)
+    # ---------------------------------------------------------------- blocked cells (bodies + their texts)
+    # text_clear: the texts xschem draws (name and value at the house symbols' text positions, readability step s5);
+    # else the draw.io label box (_label_box), which misses the value and puts a transistor's name lower
     blocked = set()
     for inst in list(sch.insts.values()):
         _block_inst(inst, blocked)
-        lb = _label_box(inst)
-        if lb:
-            _block_box(lb, blocked)
+        _block_boxes(_reserved_boxes(sch, inst, by.get(inst.dev)), blocked)
 
     # ---------------------------------------------------------------- terminals per net
     terms = {}
@@ -527,8 +539,130 @@ def _block_box(box, blocked):
             blocked.add((cx, cy))
 
 
+TEXT_EPS = 1.0       # a wire may touch a text box's edge (as scripts/r7/text_overlap.py counts: EPS 1)
+
+
+def _text_span(lo, hi):
+    """Grid indices to block along one axis of a text box: the grid lines inside [lo, hi] shrunk by TEXT_EPS (the
+    box includes the font's side bearings and line gap); a box lying between two grid lines blocks both (a wire
+    between them would cross it)."""
+    import math
+    lo, hi = lo + TEXT_EPS, hi - TEXT_EPS
+    a, b = math.ceil(lo / G - 1e-9), math.floor(hi / G + 1e-9)
+    if a > b:
+        a, b = math.floor(lo / G + 1e-9), math.ceil(hi / G - 1e-9)
+    return range(a, b + 1)
+
+
+def _block_text(box, blocked):
+    """Block the grid points a wire through the text box would use (readability step s5): every routing step that
+    enters the box has an end point inside it, so the points inside are enough - a wire may still run along a grid
+    line just outside the text (the old _block_box also took the grid line below each box edge)."""
+    x0, y0, x1, y1 = box
+    for cx in _text_span(x0, x1):
+        for cy in _text_span(y0, y1):
+            blocked.add((cx, cy))
+
+
+def device_text_boxes(inst: Inst, dev=None) -> list:
+    """Boxes of the texts xschem draws for a device instance (readability step s5, spec C8): the house symbol's own
+    text records (io.xschem house symbols: the name and, for R / C / L and sources, the value right of a vertical part
+    or a transistor, opposite its gate; name above and value below a horizontal part; a block's name above and its
+    model below), with the instance's @disp / @value / @model, xschem's text extents (n2s.textmetrics) and the
+    engine flips (the house symbol's origin is the engine symbol's top-left corner). `dev`: the netlist device (its
+    kind, model and value); without it only the name is known. Named-pin blocks (blk_*) write both texts inside
+    their body box, which blocks the grid already."""
+    if inst.role != "device":
+        return []
+    n = inst.sym.name
+    from .io.xschem import device_text_attrs, engine_to_house, house_symdef, sym_text_boxes
+    f = None if n.startswith("blk_") else engine_to_house(n)
+    if f is None:
+        lb = _label_box(inst)
+        return [lb] if lb else []
+    name = inst.dev or inst.label
+    kind = getattr(dev, "kind", None) or ("subckt" if n.startswith("sub_") else "")
+    attrs = device_text_attrs(name, kind, getattr(dev, "model", "") or "", getattr(dev, "params", None) or {})
+    w, h = inst.sym.w, inst.sym.h
+
+    def xf(p):
+        return (inst.x + (w - p[0] if inst.flipH else p[0]), inst.y + (h - p[1] if inst.flipV else p[1]))
+    return [b for _t, _s, b in sym_text_boxes(house_symdef(f), lambda k: attrs.get(k, ""), xf)]
+
+
+def marker_boxes(inst: Inst) -> list:
+    """Boxes xschem draws for a ground / supply marker or a port glyph (readability step s5): the house marker's text
+    (io.xschem LABEL_SYMS: a ground's net name right of the symbol at text size 0.2, always drawn; a supply's name
+    centred above it; a port's name beyond its 22-unit glyph) and, for a port, that glyph, turned as the xschem writer
+    turns the record: an upside-down marker (flipV) is rot 2; a port glyph is mirrored (right of its point) only when
+    its wire leaves to the left (flipH; with text_clear vertical tails are never mirrored, as the writer draws them).
+    Other roles: []."""
+    from .io.xschem import house_symdef, sym_text_boxes, xs_xf
+    if inst.role == "gnd":
+        f, rot, flip = "n2s_gnd.sym", (2 if inst.flipV else 0), 0
+    elif inst.role == "vdd":
+        f, rot, flip = "n2s_vdd.sym", (2 if inst.flipV else 0), 0
+    elif inst.role == "port":
+        f, rot, flip = "n2s_iopin.sym", 0, (1 if inst.flipH else 0)
+    else:
+        return []
+    px, py = inst.pin_xy("t")
+    sd = house_symdef(f)
+
+    def xf(p):
+        d = xs_xf(p, rot, flip)
+        return (px + d[0], py + d[1])
+    lab = inst.net or inst.label or ""
+    out = [b for _t, _s, b in sym_text_boxes(sd, lambda k: lab if k == "lab" else "", xf)]
+    if inst.role == "port":
+        x0, y0, x1, y1 = sd.bbox()
+        pts = [xf(q) for q in ((x0, y0), (x1, y1))]
+        out.append((min(q[0] for q in pts), min(q[1] for q in pts), max(q[0] for q in pts), max(q[1] for q in pts)))
+    return out
+
+
+def _text_clear(sch) -> bool:
+    """Whether this schematic is drawn with text_clear (realize's argument, kept in sch.meta)."""
+    return bool((getattr(sch, "meta", None) or {}).get("text_clear"))
+
+
+class _CellBox(tuple):
+    """A reserved box blocked cell-wise (_block_box / _free: the grid lines at or below its edges), as every label
+    box was before readability step s5."""
+
+
+def _reserved_boxes(sch, inst: Inst, dev=None) -> list:
+    """What an instance's texts (and a port's glyph) reserve on the routing grid: with sch.meta["text_clear"] (plan
+    key text_clear, readability step s5) the boxes xschem draws - device_text_boxes / marker_boxes, blocked point-wise
+    (_block_text); otherwise the round-2 label box (_label_box), blocked cell-wise."""
+    if _text_clear(sch):
+        return device_text_boxes(inst, dev) if inst.role == "device" else marker_boxes(inst)
+    lb = _label_box(inst)
+    return [_CellBox(lb)] if lb else []
+
+
+def _boxes_free(boxes, avoid) -> bool:
+    """No grid point a wire through one of `boxes` would use is in `avoid` (see _block_text; a _CellBox: _free)."""
+    for b in boxes:
+        if isinstance(b, _CellBox):
+            if not _free(b, avoid):
+                return False
+        elif any((cx, cy) in avoid for cx in _text_span(b[0], b[2]) for cy in _text_span(b[1], b[3])):
+            return False
+    return True
+
+
+def _block_boxes(boxes, blocked):
+    for b in boxes:
+        if isinstance(b, _CellBox):
+            _block_box(b, blocked)
+        else:
+            _block_text(b, blocked)
+
+
 def _label_box(inst: Inst):
-    """Approximate text box of the instance label (must match drawio emission)."""
+    """Approximate text box of the instance label as the draw.io emission places it (n2s.render, the baselines'
+    annotation). Device texts of the xschem deliverable: device_text_boxes."""
     if not inst.label or inst.role in ("netlabel", "dot"):
         return None
     tw = 7 * len(inst.label) + 4
@@ -593,8 +727,13 @@ def _place_rail(sch, t: Terminal, sym: Symbol, net, nid, blocked, rails, avoid, 
             x0, y0 = sx - 10, sy + (0 if t.escape == "D" else 10)
         inst = Inst(id=f"rail{nid}", sym=sym, x=x0, y=y0, role=sym.name, net=net, label=label)
         box = (x0, y0, x0 + sym.w, y0 + sym.h)
-        lb = _label_box(inst)
-        if not _free(box, avoid) or (lb and not _free(lb, avoid)) or not _stub_free(t, dist, avoid):
+        lb = _reserved_boxes(sch, inst)
+        # text_clear: the marker must not cover the pin's own stub (a pin facing away from its rail - a ground pin
+        # facing up - would get its marker drawn over the stub, leaving the pin no way out once texts are reserved)
+        stub = {(t.cell[0] + ex * k, t.cell[1] + ey * k) for k in range(1, dist // G + 1)} - {(sx // G, sy // G)} \
+            if _text_clear(sch) else set()
+        av = (avoid | stub) if stub else avoid
+        if not _free(box, av) or not _boxes_free(lb, av) or not _stub_free(t, dist, avoid):
             continue
         return _commit_rail(sch, inst, lb, blocked, net, nid, sym)
     if not ring:
@@ -602,6 +741,11 @@ def _place_rail(sch, t: Terminal, sym: Symbol, net, nid, blocked, rails, avoid, 
     # fallback: nearest free spot around the pin (the router draws the connection)
     esc = "D" if sym.name == "vdd" else "U"
     ax, ay = DIRS[esc]
+    # text_clear: the pin's own first exit cells stay open (readability step s5): a marker covering them leaves the
+    # pin no way out (the marker's text, once reserved, can close the detour the router used to find around it)
+    ex, ey = DIRS[t.escape]
+    lane = {(t.cell[0] + ex * k, t.cell[1] + ey * k) for k in (1, 2)} if _text_clear(sch) else set()
+    av = (avoid | lane) if lane else avoid
     for r in range(2, 9):
         ring = [(dx, dy) for dx in range(-r, r + 1) for dy in range(-r, r + 1) if max(abs(dx), abs(dy)) == r]
         ring.sort(key=lambda d: (abs(d[0]) + abs(d[1]), d))
@@ -613,9 +757,9 @@ def _place_rail(sch, t: Terminal, sym: Symbol, net, nid, blocked, rails, avoid, 
                 x0, y0 = sx - 10, sy
             inst = Inst(id=f"rail{nid}", sym=sym, x=x0, y=y0, role=sym.name, net=net, label=label)
             box = (x0, y0, x0 + sym.w, y0 + sym.h)
-            lb = _label_box(inst)
+            lb = _reserved_boxes(sch, inst)
             acc = (sx // G + ax, sy // G + ay)
-            if _free(box, avoid) and (not lb or _free(lb, avoid)) and acc not in avoid:
+            if _free(box, av) and _boxes_free(lb, av) and acc not in av:
                 return _commit_rail(sch, inst, lb, blocked, net, nid, sym)
     return None
 
@@ -623,8 +767,7 @@ def _place_rail(sch, t: Terminal, sym: Symbol, net, nid, blocked, rails, avoid, 
 def _commit_rail(sch, inst, lb, blocked, net, nid, sym, esc=None):
     sch.add(inst)
     _block_inst(inst, blocked)
-    if lb:
-        _block_box(lb, blocked)
+    _block_boxes(lb, blocked)
     rp = inst.pin_xy("t")
     blocked.discard(_cell(rp))
     esc = esc or ("D" if sym.name == "vdd" else "U")
@@ -646,8 +789,8 @@ def _place_rail_upside(sch, t: Terminal, sym: Symbol, net, nid, blocked, rails, 
         x0, y0 = sx - 10, (sy - sym.h if sym.name == "gnd" else sy)
         inst = Inst(id=f"rail{nid}", sym=sym, x=x0, y=y0, flipV=True, role=sym.name, net=net, label=label)
         box = (x0, y0, x0 + sym.w, y0 + sym.h)
-        lb = _label_box(inst)
-        if not _free(box, avoid) or (lb and not _free(lb, avoid)) or not _stub_free(t, dist, avoid):
+        lb = _reserved_boxes(sch, inst)
+        if not _free(box, avoid) or not _boxes_free(lb, avoid) or not _stub_free(t, dist, avoid):
             continue
         return _commit_rail(sch, inst, lb, blocked, net, nid, sym, esc=OPP[t.escape])
     return None
@@ -699,6 +842,29 @@ def _side_anchor(ts, side, slack=0, avoid=None, edge=None):
     return max(ts, key=lambda t: (t.cell[1], t.escape == "D"))
 
 
+def _lane_first(escape, side):
+    """The anchor's own exit-lane offsets of _lane_offsets (empty when the anchor exits along the side)."""
+    if escape not in (("U", "D") if side in ("L", "R") else ("L", "R")):
+        return ()
+    k = DIRS[escape][1] if side in ("L", "R") else DIRS[escape][0]
+    return (20 * k, 30 * k, 40 * k)
+
+
+def _side_order(d0, offsets, lane_first, deeper=2):
+    """(distance, sideways offset) order of a side port's glyph positions: with lane offsets (readability step s5),
+    the anchor's exit lane `deeper` grid pairs further out comes before a glyph off the lane (the port's text, as
+    xschem draws it, may need the extra room; off the lane the tail takes two or three bends); then distance by
+    distance in `offsets` order (step s4)."""
+    out, seen = [], set()
+    for dist in range(d0, d0 + 20 * deeper + 1, 20):
+        for o in lane_first:
+            out.append((dist, o))
+            seen.add((dist, o))
+    for dist in range(d0, d0 + 160, 20):
+        out += [(dist, o) for o in offsets if (dist, o) not in seen]
+    return out
+
+
 def _lane_offsets(escape, side):
     """Sideways offsets (px) to try for a port glyph beyond `side`, the anchor terminal exiting along `escape`: a
     terminal exiting across the side's direction leaves on a lane two grid steps out, so the glyph goes on that lane
@@ -745,37 +911,36 @@ def _place_port_side(sch, ts, net, side, blocked, avoid, cap=None, slack=0):
         return int(-(-v // G) * G)
 
     offsets = _lane_offsets(anchor.escape, side) if slack > 0 else (0, -20, 20, -40, 40, -60, 60)
+    lane_first = _lane_first(anchor.escape, side) if (slack > 0 and _text_clear(sch)) else ()
     over = None
     if side in ("L", "R"):
         d0 = max(40, up10((X1 + 20 - px) if side == "R" else (px - X0 + 20)))
-        for dist in range(d0, d0 + 160, 20):
-            for dy in offsets:
-                if cap is not None and dist + abs(dy) > cap:
-                    over = d0 if over is None else over
-                    continue
-                if side == "L":
-                    inst = Inst(id=f"port_{net}", sym=LIB["port"], x=px - dist - 10, y=py + dy - 5, role="port", net=net,
-                                label=net)
-                else:
-                    inst = Inst(id=f"port_{net}", sym=LIB["port"], x=px + dist, y=py + dy - 5, flipH=True, role="port",
-                                net=net, label=net)
-                esc = "R" if side == "L" else "L"
-                if _free(inst.bbox(), avoid) and _free(_label_box(inst), avoid) and \
-                        (slack <= 0 or _lane_free(inst, esc, avoid)):
-                    return _commit_port(sch, inst, blocked, esc), esc, None
-        return None, None, over
-    d0 = max(40, up10((py - Y0 + 20) if side == "T" else (Y1 + 20 - py)))
-    for dist in range(d0, d0 + 160, 20):
-        for dx in offsets:
-            if cap is not None and dist + abs(dx) > cap:
+        for dist, dy in _side_order(d0, offsets, lane_first):
+            if cap is not None and dist + abs(dy) > cap:
                 over = d0 if over is None else over
                 continue
-            yy = py - dist if side == "T" else py + dist          # the port's connection point
-            inst = Inst(id=f"port_{net}", sym=LIB["port"], x=px + dx - 10, y=yy - 5, role="port", net=net, label=net)
-            esc = "D" if side == "T" else "U"
-            if _free(inst.bbox(), avoid) and _free(_label_box(inst), avoid) and \
+            if side == "L":
+                inst = Inst(id=f"port_{net}", sym=LIB["port"], x=px - dist - 10, y=py + dy - 5, role="port", net=net,
+                            label=net)
+            else:
+                inst = Inst(id=f"port_{net}", sym=LIB["port"], x=px + dist, y=py + dy - 5, flipH=True, role="port",
+                            net=net, label=net)
+            esc = "R" if side == "L" else "L"
+            if _free(inst.bbox(), avoid) and _boxes_free(_reserved_boxes(sch, inst), avoid) and \
                     (slack <= 0 or _lane_free(inst, esc, avoid)):
                 return _commit_port(sch, inst, blocked, esc), esc, None
+        return None, None, over
+    d0 = max(40, up10((py - Y0 + 20) if side == "T" else (Y1 + 20 - py)))
+    for dist, dx in _side_order(d0, offsets, lane_first):
+        if cap is not None and dist + abs(dx) > cap:
+            over = d0 if over is None else over
+            continue
+        yy = py - dist if side == "T" else py + dist          # the port's connection point
+        inst = Inst(id=f"port_{net}", sym=LIB["port"], x=px + dx - 10, y=yy - 5, role="port", net=net, label=net)
+        esc = "D" if side == "T" else "U"
+        if _free(inst.bbox(), avoid) and _boxes_free(_reserved_boxes(sch, inst), avoid) and \
+                (slack <= 0 or _lane_free(inst, esc, avoid)):
+            return _commit_port(sch, inst, blocked, esc), esc, None
     return None, None, over
 
 
@@ -801,7 +966,7 @@ def _commit_port(sch, inst, blocked, esc=None):
             free_exit = None
     sch.add(inst)
     _block_inst(inst, blocked)
-    _block_box(_label_box(inst), blocked)
+    _block_boxes(_reserved_boxes(sch, inst), blocked)
     blocked.discard(conn)
     if free_exit is not None:
         blocked.discard(free_exit)
@@ -826,13 +991,15 @@ def _place_port_exit(sch, anchor: Terminal, net, side, blocked, avoid):
             return inst, ("L" if inst.flipH else "R")
     else:
         ey = DIRS[esc][1]
-        flips = (True, False) if side == "R" else (False, True)
+        # text_clear: a vertical tail's glyph is drawn left of its point by the xschem writer, so it is reserved there
+        flips = (False,) if _text_clear(sch) else ((True, False) if side == "R" else (False, True))
         for dist in (40, 60, 80, 100, 140, 180):
             for dx in (0, -20, 20, -40, 40):
                 for flip in flips:
                     inst = _port_glyph(net, px + dx, py + ey * dist, flip)
                     pe = OPP[esc]
-                    if _free(inst.bbox(), avoid) and _free(_label_box(inst), avoid) and _lane_free(inst, pe, avoid):
+                    if _free(inst.bbox(), avoid) and _boxes_free(_reserved_boxes(sch, inst), avoid) and \
+                            _lane_free(inst, pe, avoid):
                         return _commit_port(sch, inst, blocked, pe), pe
     alt = side if side in ("L", "R") else ("L" if esc == "R" else "R")
     inst = _place_port(sch, anchor, net, alt, blocked, avoid)
@@ -848,8 +1015,8 @@ def _place_port_stub(sch, t: Terminal, net, blocked, avoid, side, max_dist=80):
     px, py = t.cell[0] * G, t.cell[1] * G
     if t.escape in ("L", "R"):
         flips = (t.escape == "R",)
-    else:
-        flips = (True, False) if side == "R" else (False, True)
+    else:                           # text_clear: a vertical stub's glyph is drawn left of its point by the writer
+        flips = (False,) if _text_clear(sch) else ((True, False) if side == "R" else (False, True))
     for dist in (10, 20, 30, 40, 60, 80):
         if dist > max_dist or not _stub_free(t, dist, avoid):
             continue
@@ -858,7 +1025,7 @@ def _place_port_stub(sch, t: Terminal, net, blocked, avoid, side, max_dist=80):
             inst = _port_glyph(net, sx, sy, flip)
             cells = set()
             _block_box(inst.bbox(), cells)
-            _block_box(_label_box(inst), cells)
+            _block_boxes(_reserved_boxes(sch, inst), cells)
             cells.discard((sx // G, sy // G))
             if all(cc not in avoid for cc in cells):
                 return _commit_port(sch, inst, blocked, OPP[t.escape])
@@ -927,10 +1094,10 @@ def _place_port(sch, anchor: Terminal, net, side, blocked, avoid):
                 inst = Inst(id=f"port_{net}", sym=LIB["port"], x=px - dist - 10, y=py + dy - 5, role="port", net=net, label=net)
             else:
                 inst = Inst(id=f"port_{net}", sym=LIB["port"], x=px + dist, y=py + dy - 5, flipH=True, role="port", net=net, label=net)
-            if _free(inst.bbox(), avoid) and _free(_label_box(inst), avoid):
+            if _free(inst.bbox(), avoid) and _boxes_free(_reserved_boxes(sch, inst), avoid):
                 sch.add(inst)
                 _block_inst(inst, blocked)
-                _block_box(_label_box(inst), blocked)
+                _block_boxes(_reserved_boxes(sch, inst), blocked)
                 blocked.discard(_cell(inst.pin_xy("t")))
                 return inst
     return None

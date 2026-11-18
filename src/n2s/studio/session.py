@@ -92,6 +92,10 @@ class Session:
             v.metrics["label_policy"] = r.info["label_policy"]
         if r.info.get("ports") is not None:         # the port policy's record (ops.adherence reads port_policy)
             v.metrics["ports"] = r.info["ports"]
+        if r.info.get("compact") is not None:       # the compaction record (ops.adherence reads compact)
+            v.metrics["compact"] = r.info["compact"]
+        if r.info.get("text_clear") is not None:    # the text reservation record (ops.adherence reads text_clear)
+            v.metrics["text_clear"] = r.info["text_clear"]
         if (plan or {}).get("pin"):       # pinned placement (n2s.pinplace): what it split / filled / could not do,
             v.metrics["pin"] = {"pinned": bool(r.info.get("pinned")), "splits": r.info.get("pin_splits", []),
                                 **(r.info.get("pin") or {}),           # and whether it was refused or relaxed
