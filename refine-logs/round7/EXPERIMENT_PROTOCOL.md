@@ -65,6 +65,32 @@
   same maximum calls per pair (draft 1 + at most 2 repair + at most 2 look→fix rounds).
 - Token and turn usage is recorded per call by the ledger.
 
+## Samples and scale (set 2026-11-18, before any test read)
+Measured on the dev probe:
+- LLM-direct: about 212 s and 1.4 model calls per pair.
+- Complex circuits: about 370 s per pair.
+- The draft arms need about 3-4 calls per pair; most of the cost is the draft.
+
+The plan therefore:
+- **Dev development set:** the 30-pair stratified probe (10 per complexity tier; `runs/r7/dev/llm_direct.jsonl`).
+  Every design iteration is compared on it, paired.
+- **Dev confirmation:** 90 pairs. The 30 above plus 60 more, drawn by the same stratified hash rule and balanced
+  across circuit types where the dev split allows. The method and its ablations are decided here.
+- **Val go/no-go:** 60 val pairs (20 per tier), once per accepted change. This is also the cross-type regression
+  check.
+- **Test:**
+  - The method, LLM-direct, and all deterministic arms run on the full pre-registered `test_llm` subset (573).
+  - The deterministic arms also run on the full test split.
+  - The component ablations and matched-budget controls run on a pre-registered stratified 150-pair subset of
+    `test_llm` (`TEST_SUBSETS.json:test_ablation`, by the same hash rule, fixed before the freeze).
+- **Derived arms:** draft_only, draft_plan_only and llm_draft come from the same live run as llm_draft_loop (same
+  draft, same pair), marked `derived_from`. The selection ablation on {A, B} is derived offline from the same
+  versions.
+- **Code version:** every record carries the git commit. A table never mixes commits; arms are re-run at the frozen
+  tag.
+- **Dev probe history:** the first deterministic dev probe ran before three gate/engine interface fixes
+  (ENGINE_ISSUES 5-7). It is kept under `runs/r7/dev/_superseded_pre_portfix/` and is not used for any decision.
+
 ## Human evaluation (optional; needs at least 5 raters)
 - Blind pairwise preference with a "both bad" option, plus edit effort to acceptance in xschem, on a stratified
   sample of the test subset.
