@@ -171,6 +171,15 @@ def test_converter_hypothesis_needs_a_half_bridge():
     assert B2.converter_trains(load_design(LCVCO, "vco", flatten=False)) == []
 
 
+def test_converter_hypothesis_skips_coupled_windings():
+    """Merge review finding 2: on K-card decks the R8 converter hypothesis named a transformer winding as the
+    power-train inductor ("inductor lying horizontal"), beside the K facts' transformer; a winding is never one."""
+    xfmr = load_design(BUCK.replace("RL VOUT VSS 10", "RL VOUT VSS 10\nL2 a VSS 1u\nRA a VSS 1k\nK1 L1 l2 1"),
+                       "buck", flatten=False)
+    assert B2.converter_trains(xfmr) == []                   # L1 is a winding of K1 (names case-insensitive)
+    assert "switching converter" not in B2.brief(xfmr, conv=_conv())
+
+
 def test_mirror_mirrored_statement_is_left_out_below_its_minimum():
     deck = """.subckt m VDD VSS ib o1
 MR ib ib VSS VSS nmos

@@ -1090,3 +1090,82 @@ def test_plan_ops_act_on_the_findings_of_a_pinned_b(tmp_path, grid_sch):
     # the soft relation a non-pinned plan would take is refused on the pinned one
     _v, res = O.apply_ops(s, b.idx, [{"op": "relate", "a": "IQ", "rel": "above", "b": "XM1"}])
     assert res[0]["status"] == "refused" and "pinned" in res[0]["reason"]
+
+
+# ============================================================================================ merge review (r7-llm)
+def test_matched_controls_take_their_count_from_a_usable_current_source_record(tmp_path):
+    """Merge review finding 4: prior_bon~<arm> / draft_random_fix / random_edits read their count from the source
+    arm's last record whatever its code version or failure, and --resume kept a control after its source was re-run.
+    The source record must be of the run's code version without infra_error or error; the control names it
+    (matched_source) and --resume / analyze7 notice when it is no longer the source's last record."""
+    rs = _load_script("run_studio")
+    an = _load_script("analyze7")
+    root = tmp_path / "runs"
+    (root / "dev").mkdir(parents=True)
+    loop = root / "dev" / "llm_draft_loop.jsonl"
+    code = {"code_version": "abc", "dirty": False}
+
+    def add(**r):
+        with loop.open("a") as fh:
+            fh.write(json.dumps({"pair": PID, "arm": "llm_draft_loop", **r}) + "\n")
+
+    add(code_version="abc", n_candidates=1, n_look_ops_applied=0, infra_error="look1: cache miss")
+    for arm in ("prior_bon~llm_draft_loop", "draft_random_fix"):
+        rec = rs.run_pair(PID, arm, "dev", root, prior=NoPrior(), code=dict(code))[0]
+        assert "has infra_error" in rec["error"] and "matched_source" not in rec, arm
+    add(code_version="old000", n_candidates=6, n_look_ops_applied=4, sha="s0", time=10.0)
+    assert "of code version old000, not abc" in rs.run_pair(PID, "prior_bon~llm_draft_loop", "dev", root,
+                                                             prior=NoPrior(), code=dict(code))[0]["error"]
+    assert rs.matched_k(root, "dev", PID, "llm_draft_loop") == 6                      # unchecked without a version
+    assert rs.matched_k(root, "dev", PID, "llm_draft_loop", "abc") is None
+    add(code_version="abc", n_candidates=3, n_look_ops_applied=2, sha="s1", time=11.0)
+    bon = rs.run_pair(PID, "prior_bon~llm_draft_loop", "dev", root, prior=NoPrior(), code=dict(code))[0]
+    assert bon["driver_arm"] == "prior_bon3" and len(bon["candidates"]) == 3
+    src = [json.loads(x) for x in loop.read_text().splitlines()][-1]
+    assert bon["matched_source"] == {"arm": "llm_draft_loop", "code_version": "abc", "record": rs.record_key(src),
+                                     "count": 3}
+    assert rs.record_key(src) == an.record_key(src)
+    (root / "dev" / "prior_bon~llm_draft_loop.jsonl").write_text(json.dumps(bon, default=str) + "\n")
+    info = rs.resolve_arm("prior_bon~llm_draft_loop")
+    assert rs.resume_done(root, "dev", info, "abc") == {PID}
+    data = {"prior_bon~llm_draft_loop": an.load("dev", "prior_bon~llm_draft_loop", root)}
+    assert an.control_problems(data, "dev", root) == []
+    # an offline re-score keeps the record key (fidelity fields are not part of it)
+    assert rs.record_key({**src, "df_named": {"DF_X": 0.5}, "rescore": {}}) == rs.record_key(src)
+    # the source is re-run: the control is no longer done on --resume, and analyze7 refuses it
+    add(code_version="abc", n_candidates=5, n_look_ops_applied=1, sha="s2", time=12.0)
+    assert rs.resume_done(root, "dev", info, "abc") == set()
+    [msg] = an.control_problems(data, "dev", root)
+    assert "matched to an earlier llm_draft_loop record (count 3)" in msg
+    # a control that failed for want of a source is never done on --resume
+    (root / "dev" / "random_edits.jsonl").write_text(json.dumps(
+        {"pair": PID, "arm": "random_edits", "code_version": "abc", "error": "ValueError: no llm_plan record"}) + "\n")
+    assert rs.resume_done(root, "dev", rs.resolve_arm("random_edits"), "abc") == set()
+    assert rs.resume_done(root, "dev", rs.resolve_arm("random_edits"), "abc", n_edits=2) == {PID}   # fixed count
+    # records from before matched_source cannot be checked: named
+    old = {"x": {PID: {"pair": PID, "k_from": "n_candidates of llm_draft_loop"}}}
+    assert "before matched_source" in an.control_problems(old, "dev", root)[0]
+
+
+C_ARMS_REAL = D.C_ARMS
+
+
+@pytest.mark.parametrize("dname", ["draft_only", "draft_plan_only"])
+def test_derived_configs_say_what_their_standalone_runs_say(tmp_path, fake_ops, sch, monkeypatch, dname):
+    """Merge review finding 11: draft_only@llm_draft_loop and draft_plan_only@llm_draft_loop inherited the loop's
+    exemplar_copy / c_policy / c_gate (and draft_only@ its mirror policy), which their standalone records do not
+    have: two records of one delivered candidate described different configurations."""
+    monkeypatch.setattr(D, "C_ARMS", C_ARMS_REAL)           # C drawn by the loop, as by default
+    good, _bad = sch
+    rs = _load_script("run_studio")
+    root = tmp_path / "runs"
+    code = {"code_version": "abc"}
+    recs = rs.run_pair(PID, "llm_draft_loop", "dev", root, prior=NoPrior(), code=code,
+                       client_factory=lambda: ScriptedClient([_reply(good), _look([], True)]))
+    assert recs[0]["config"]["exemplar_copy"] is True and recs[0]["config"]["c_policy"] == D.C_POLICY
+    der = next(r for r in recs if r.get("base_arm") == dname)["config"]
+    alone = rs.run_pair(PID, dname, "dev", root, prior=NoPrior(), code=code,
+                        client_factory=lambda: ScriptedClient([_reply(good)]))[0]["config"]
+    for key in ("exemplar_copy", "c_policy", "mirror", "realise", "plan_attached", "look_rounds", "look_kinds"):
+        assert der.get(key) == alone.get(key), (key, der.get(key), alone.get(key))
+    assert der.get("c_gate") is None and "c_gate" not in alone

@@ -2040,16 +2040,18 @@ def restage_error(session, sch_path) -> str | None:
                 fn(Path(td))
         return run
 
-    if not cells:
-        return _probe((out, "flat", sha), write(
-            lambda td: XS.write_xschem(dr, td / "probe.sch", circuit=session.circuit))) or None
-    err = _probe((out, "top", sha), lambda: XS.drawing_to_records(dr, session.circuit))
-    if err:
-        return err
-    syms = tuple(sorted({str(d.symbol or "") for d in dr.devices.values() if d.kind == "subckt"}))
-    return _probe((out, "cells", syms), write(
-        lambda td: write_design(dr, session.circuit, session.deck_text, td, top_name="probe",
-                                time_limit=session.time_limit))) or None
+    # the session's role blocks, as Session.stage writes it (per thread: merge review finding 1)
+    with XS.using_role_blocks(getattr(session, "blocks", None)):
+        if not cells:
+            return _probe((out, "flat", sha), write(
+                lambda td: XS.write_xschem(dr, td / "probe.sch", circuit=session.circuit))) or None
+        err = _probe((out, "top", sha), lambda: XS.drawing_to_records(dr, session.circuit))
+        if err:
+            return err
+        syms = tuple(sorted({str(d.symbol or "") for d in dr.devices.values() if d.kind == "subckt"}))
+        return _probe((out, "cells", syms), write(
+            lambda td: write_design(dr, session.circuit, session.deck_text, td, top_name="probe",
+                                    time_limit=session.time_limit))) or None
 
 
 # ============================================================================================ plan base

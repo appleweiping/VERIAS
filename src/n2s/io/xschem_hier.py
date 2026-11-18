@@ -159,10 +159,8 @@ def _subcircuit_symbol(model: str, block: XS.HouseSym, ports: list, defaults: di
     the template carrying the definition's parameter defaults (cell_template)."""
     pins = _cell_pins(model, block, ports)
     f = f"{model}.sym"
-    h = XS.HouseSym(f, "subckt", "subcircuit", tuple(pins), "", "@name @pinlist @symname", cell_template(defaults),
-                    block.w, block.h, block.prims)
-    XS._BLOCKS[f] = h
-    return h
+    return XS.HouseSym(f, "subckt", "subcircuit", tuple(pins), "", "@name @pinlist @symname",
+                       cell_template(defaults), block.w, block.h, block.prims)
 
 
 def write_design(top_drawing, circuit: Circuit, deck_text: str, out_dir, *, time_limit: float = 5.0,
@@ -214,9 +212,14 @@ def write_design(top_drawing, circuit: Circuit, deck_text: str, out_dir, *, time
                     r.props[an] = v
                     fmt += f" {k}=@{an}"
                 r.props["format"] = fmt
+        cell_syms = {s.file: s for s in symbols.values()}
         for r in recs:
             if r.sym not in XS.HOUSE and r.sym not in XS.LABEL_SYMS and r.sym != XS.COUPLING_SYM:
-                (out / r.sym).write_text(XS.house_symbol_text(r.sym), encoding="utf-8", newline="\n")
+                # a cell symbol is this design's own object, not a process-wide registry entry (another deck staged
+                # in another thread may have a cell of the same name: merge review finding 1)
+                cs = cell_syms.get(r.sym)
+                txt = XS.symbol_text(cs) if cs is not None else XS.house_symbol_text(r.sym)
+                (out / r.sym).write_text(txt, encoding="utf-8", newline="\n")
         path.write_text(XS.records_to_sch(wires, recs), encoding="utf-8", newline="\n")
         return path
 

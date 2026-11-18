@@ -387,8 +387,11 @@ def converter_trains(c, rail_like=None) -> list[dict]:
     side (its capacitors to a rail, else its other devices). Order from the input: switch node -> inductor -> load
     side (buck-like); when the inductor's other end is an input-class or supply-like net (VIN), the train runs input
     -> inductor -> switch node (boost-like). `rail_like`: the brief's rail-like nets (computed when omitted).
+    A winding of a K coupling (the circuit's K cards) is never a power-train inductor: the brief states it as a
+    transformer winding, and the converter cue (inductor horizontal) does not hold for windings (merge review: an
+    oscillator's and a resonant converter's windings, drawn vertical, were also named power-train inductors).
     [{inductor, node, switches, output, order}]."""
-    from ..netlist import is_ground
+    from ..netlist import is_ground, resolve_coupling
     if rail_like is None:
         rail_like = B._Ctx(c).rail_like if any(d.kind == "ind" for d in c.devices) else []
     on: dict = defaultdict(list)
@@ -403,8 +406,9 @@ def converter_trains(c, rail_like=None) -> list[dict]:
             return ends[0] if ends else None
         return d.pins.get("s" if r == "d" else "d")
 
+    wound = {x.lower() for k in (getattr(c, "couplings", None) or []) for x in resolve_coupling(k, c.devices)}
     out = []
-    for ind in (d for d in c.devices if d.kind == "ind"):
+    for ind in (d for d in c.devices if d.kind == "ind" and d.name.lower() not in wound):
         ends = [n for n in ind.pins.values() if n]
         if len(ends) != 2 or ends[0] == ends[1] or any(B._rail(n) for n in ends):
             continue

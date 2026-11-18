@@ -613,7 +613,15 @@ def check_segment_device_overlap(wires, start_locations, end_locations, devices)
                     if not (x2 <= dev["min_x"] or x1 >= dev["max_x"]):
                         hit.add(dev["device"])
         info.append([sk, ek, hit])
-    return [f"Wire start from terminal {a}, end at terminal {b} overlap device {h}" for a, b, h in info if h != set()]
+    # the original formats the set itself, whose order follows the string hash (PYTHONHASHSEED), so the prompt and
+    # its replay-cache fingerprint changed from run to run (merge review finding 3); the same set literal, sorted
+    return [f"Wire start from terminal {a}, end at terminal {b} overlap device {_set_text(h)}"
+            for a, b, h in info if h != set()]
+
+
+def _set_text(s) -> str:
+    """A set's Python literal with its members sorted: {'MXMc1', 'MXMc2'} whatever the hash seed."""
+    return "{" + ", ".join(repr(x) for x in sorted(s, key=str)) + "}"
 
 
 def identify_num_seg(schema, threshold=SEG_THRESHOLD):

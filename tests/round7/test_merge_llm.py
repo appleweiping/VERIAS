@@ -70,6 +70,17 @@ def test_brief2_states_every_coupling_fact_of_the_version1_brief(tmp_path, pid):
         assert "S1 transformer Lp1a,Lp1b,Lp2,Ls [high]: mutual inductance from the K cards" in b2
 
 
+@pytest.mark.parametrize("pid,windings", [("i2n-1012", ["L0", "L1"]), ("i2n-1197", ["LP1", "LS1", "LS2"])])
+def test_brief2_names_no_coupled_winding_a_power_train_inductor(tmp_path, pid, windings):
+    """Merge review finding 2: brief v2's R8 converter hypothesis (r7-llm) named a K-card winding (r7-kblocks) as
+    the power-train inductor, drawn horizontal; on both dev pairs the official windings are vertical."""
+    from n2s.studio.brief2 import brief as brief2
+
+    b2 = brief2(_session(pid, tmp_path))
+    assert re.search(r"^S\d+ transformer " + ",".join(windings) + " ", b2, re.M), b2
+    assert "switching converter" not in b2
+
+
 def test_default_draft_request_carries_the_kblocks_mechanics_and_the_coupling_facts(tmp_path):
     """The default draft arm (brief v2, confident hints, exemplars v2) and LLM-direct send the same netlist, symbol
     table (role blocks, n2s_k.sym), attributes and file format; the brief section is brief v2 with the K facts."""

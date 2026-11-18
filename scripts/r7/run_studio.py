@@ -35,10 +35,15 @@ arms. A dirty tree is refused unless --allow-dirty. --resume skips a pair only w
 code_version and no infra_error (an infrastructure failure of the model call is re-run, never counted as done).
 A job directory is deleted only when it holds a run_studio record of the same kind (standalone vs derived from the
 same source); anything else (run7.py's jobs, another harness) is refused and left alone.
+Matched controls (prior_bon~<arm>, random_edits, draft_random_fix without --n-edits) take their count only from a
+source record of the run's code_version without infra_error or error (refused otherwise) and name it in
+matched_source (arm, code_version, record key, count); --resume re-runs a control whose source record changed.
 
 Learned prior: dev runs use models/r7/layout_prior_devholdout.pkl (trained without the families of the dev
-evaluation subsets, EXPERIMENT_PROTOCOL.md hold-out); val / test use models/r7/layout_prior.pkl. --prior overrides.
-Every record names the prior file and its sha256.
+evaluation subsets, EXPERIMENT_PROTOCOL.md hold-out); val / test use models/r7/layout_prior.pkl. --prior overrides;
+on dev another prior is refused unless --i-know-prior-leaks (then every record carries prior_leak). Every record
+names the prior file (relative to the repository root) and its sha256; analyze7 refuses an arm whose records used
+several priors, and arms side by side that used different ones.
 
 Model calls: --profile (default claude-code-opus), replay cache $N2S_CACHE_DIR (default runs/r7/llm_cache: identical
 requests replay), model ledger <out-root>/<split>/<label>_ledger.jsonl. The learned prior is loaded once.
@@ -206,12 +211,16 @@ RUN_KEYS = ("config", "selection", "final_selection", "fallbacks", "notes", "n_e
             "n_look_ops_applied", "n_edits_applied", "random_fix",
             "n_answered", "n_retries", "infra_error", "infra_errors", "exemplar_c", "selection_c", "delivered_from")
 # what a derived arm is, whatever the loop's config says (look rounds, realisation, selection)
+# the configuration keys a derived arm does not share with its source: as its standalone run records them (merge
+# review finding 11: draft_only@ / draft_plan_only@ inherited the loop's exemplar copy, C policy and gate, and
+# draft_only@ its mirror policy, which their candidates never used)
+NO_COPY = {"exemplar_copy": False, "c_policy": None, "c_gate": None}
 DERIVED_CONFIG = {"draft_only": {"realise": False, "plan_attached": False, "look_rounds": 0, "look_kinds": [],
                                  "selection": "none: candidate A (the last deliverable draft)",
-                                 "prior_in_selection": False},
+                                 "prior_in_selection": False, "mirror": None, **NO_COPY},
                   "draft_plan_only": {"look_rounds": 0, "look_kinds": [],
                                       "selection": "none: candidate B (the realised draft plan)",
-                                      "prior_in_selection": False},
+                                      "prior_in_selection": False, **NO_COPY},
                   "llm_draft": {"look_rounds": 0, "look_kinds": []},
                   "llm_draft+C": {"look_rounds": 0, "look_kinds": [], "c_policy": "prefer_c",
                                   "selection": "prefer_c: candidate C when it exists and is deliverable, else the "
@@ -236,13 +245,16 @@ def _copy_version(s, idx: int, dest: Path) -> None:
     shutil.copytree(src, dest)
 
 
-def o2(s, cands, selected, ref) -> dict | None:
+def o2(s, cands, selected, ref, exclude=()) -> dict | None:
     """Oracle selection over an arm's candidates (protocol O2; evaluation only, never seen by a generator): DF-X of
-    every deliverable candidate against the official drawing, the best one, the selected one and the regret."""
+    every deliverable candidate against the official drawing, the best one, the selected one and the regret.
+    `exclude`: versions the arm can never deliver (a loop arm's B_unmirrored, final_selection.excluded), left out of
+    the candidates (merge review finding 7: o2 could name one as the best, overstating the regret) and recorded."""
     from n2s import fidelity as F
 
     ds = {}
-    for i in dict.fromkeys(x for x in cands if x is not None):
+    skip = {x for x in exclude if x is not None}
+    for i in dict.fromkeys(x for x in cands if x is not None and x not in skip):
         v = s.versions[i]
         if not v.deliverable:
             continue
@@ -260,7 +272,8 @@ def o2(s, cands, selected, ref) -> dict | None:
     return {"df": {f"v{i}": (round(x, 4) if x is not None else None) for i, x in ds.items()}, "best": best,
             "best_df": round(ok[best], 4), "selected": selected,
             "selected_df": round(sel, 4) if sel is not None else None,
-            "regret": round(ok[best] - (sel if sel is not None else 0.0), 4), "n": len(ok)}
+            "regret": round(ok[best] - (sel if sel is not None else 0.0), 4), "n": len(ok),
+            "excluded": sorted(skip)}
 
 
 # ===================================================================================================== provenance
@@ -282,6 +295,25 @@ def prior_file(split: str, given: str = "") -> Path:
     if given:
         return Path(given)
     return PRIOR_DEV if split == "dev" else PRIOR
+
+
+def prior_leak(split: str, ppath: Path) -> str | None:
+    """Why `ppath` must not be used on `split` (None: it may): on dev only the hold-out prior keeps the dev
+    evaluation pairs' families out of the prior (EXPERIMENT_PROTOCOL.md, hold-out); any other prior (the all-dev
+    prior, a file of its own) may have been fitted on them (merge review finding 5)."""
+    if split == "dev" and Path(ppath).resolve() != PRIOR_DEV.resolve():
+        return (f"on dev the prior must be the hold-out prior {rel_path(PRIOR_DEV)}, not {rel_path(ppath)}: another "
+                "prior may be fitted on the dev evaluation pairs (pass --i-know-prior-leaks to run anyway; recorded)")
+    return None
+
+
+def rel_path(p) -> str:
+    """A path as records name it: relative to the repository root when inside it, else absolute."""
+    p = Path(p).resolve()
+    try:
+        return str(p.relative_to(ROOT.resolve()))
+    except ValueError:
+        return str(p)
 
 
 def guard_dir(path: Path, derived_from=None) -> str | None:
@@ -365,37 +397,120 @@ def _last_record(out_root: Path, split: str, label: str, pid: str) -> dict | Non
     return r
 
 
-def matched_n_edits(out_root: Path, split: str, pid: str):
-    """n_edits of the llm_plan record of this pair (the matched control's count; a record whose plan edits fell back
-    to the proposal counts 0), or None without a record."""
-    r = _last_record(out_root, split, "llm_plan", pid)
-    if r is None:
-        return None
-    return r["n_edits"] if isinstance(r.get("n_edits"), int) else 0
+# A matched control's count comes from the source arm's last record of the pair, and only from one made at the run's
+# code version without an infrastructure or harness failure (merge review finding 4: a stale or infra-failed source
+# record gave its count, and --resume kept the control after the source was re-run). The control's record names
+# that source record (matched_source: arm, code_version, record key, count); --resume re-runs a control whose
+# source record changed, and analyze7 refuses a control whose source is no longer the one it matched.
+RECORD_KEY_FIELDS = ("pair", "arm", "code_version", "sha", "time", "time_total", "calls", "n_candidates",
+                     "n_versions", "n_look_ops_applied", "n_look_ops", "n_edits", "infra_error", "error")
 
 
-def matched_look_ops(out_root: Path, split: str, pid: str, knobs=(), suffix: str = "") -> tuple:
-    """(number of look -> fix operations, source label) of the llm_draft_loop[-knobs][+ex<n>] record of this pair,
-    or (None, label) without one."""
-    label = "-".join(["llm_draft_loop", *knobs]) + suffix
+def record_key(r: dict) -> str:
+    """A record's identity for the matched controls: a hash of the fields a re-run changes (its code version, the
+    delivered file's sha, wall time, call and candidate counts, failures), not of the fidelity fields, so an offline
+    re-score (rescore_dfx.py) keeps it. analyze7.record_key is the same function."""
+    return hashlib.sha256(json.dumps({k: r.get(k) for k in RECORD_KEY_FIELDS}, sort_keys=True, default=str)
+                          .encode()).hexdigest()[:16]
+
+
+def source_record(out_root: Path, split: str, label: str, pid: str, code_version: str | None = None) -> tuple:
+    """(record, None): the last `label` record of the pair, usable as a matched control's source - made at
+    `code_version` (when given) and without infra_error, error or refusal; else (None, why)."""
     r = _last_record(out_root, split, label, pid)
     if r is None:
-        return None, label
+        return None, f"no {label} record of {pid}: run it first"
+    if code_version is not None and r.get("code_version") != code_version:
+        return None, (f"the last {label} record of {pid} is of code version {r.get('code_version')}, not "
+                      f"{code_version}: re-run {label} first")
+    if r.get("infra_error"):
+        return None, (f"the last {label} record of {pid} has infra_error ({str(r['infra_error'])[:120]}): re-run "
+                      f"{label} first (--resume)")
+    if r.get("error") or r.get("refused"):
+        return None, f"the last {label} record of {pid} failed ({str(r.get('error'))[:120]}): re-run {label} first"
+    return r, None
+
+
+def _look_ops(r: dict) -> int:
     n = r.get("n_look_ops_applied")              # LLM_SPEC R3: the operations the loop APPLIED (refused ones not)
     if not isinstance(n, int):                    # records before R3: the operations it asked for
         n = r.get("n_look_ops")
     if not isinstance(n, int):
         n = sum(len(x.get("ops") or []) for x in r.get("rounds") or [])
-    return n, label
+    return n
 
 
-def matched_k(out_root: Path, split: str, pid: str, label: str):
-    """The number of candidates (versions made) of `label`'s record of this pair, or None."""
-    r = _last_record(out_root, split, label, pid)
+def matched_n_edits(out_root: Path, split: str, pid: str, code_version: str | None = None):
+    """n_edits of the llm_plan record of this pair (the matched control's count; a record whose plan edits fell back
+    to the proposal counts 0), or None without a usable record (source_record)."""
+    r, _why = source_record(out_root, split, "llm_plan", pid, code_version)
+    if r is None:
+        return None
+    return r["n_edits"] if isinstance(r.get("n_edits"), int) else 0
+
+
+def matched_look_ops(out_root: Path, split: str, pid: str, knobs=(), suffix: str = "",
+                     code_version: str | None = None) -> tuple:
+    """(number of look -> fix operations, source label) of the llm_draft_loop[-knobs][+ex<n>] record of this pair,
+    or (None, label) without a usable one (source_record)."""
+    label = loop_source(knobs, suffix)
+    r, _why = source_record(out_root, split, label, pid, code_version)
+    if r is None:
+        return None, label
+    return _look_ops(r), label
+
+
+def matched_k(out_root: Path, split: str, pid: str, label: str, code_version: str | None = None):
+    """The number of candidates (versions made) of `label`'s record of this pair, or None without a usable record
+    (source_record)."""
+    r, _why = source_record(out_root, split, label, pid, code_version)
     if r is None:
         return None
     n = r.get("n_candidates", r.get("n_versions"))
     return int(n) if isinstance(n, int) and n > 0 else None
+
+
+def loop_source(knobs=(), suffix: str = "") -> str:
+    """The llm_draft_loop label a draft_random_fix[-knobs][+ex<n>] control matches."""
+    return "-".join(["llm_draft_loop", *knobs]) + suffix
+
+
+def control_source(info: dict, label: str, n_edits: int | None = None) -> str | None:
+    """The source arm a matched control of `info` (resolve_arm) takes its count from, or None (not a control, or a
+    fixed --n-edits)."""
+    if info.get("match"):
+        return info["match"]
+    if n_edits is None and info.get("name") == "random_edits":
+        return "llm_plan"
+    if n_edits is None and info.get("name") == "draft_random_fix":
+        return loop_source(info.get("knobs") or (), label[label.find("+ex"):] if "+ex" in label else "")
+    return None
+
+
+def resume_done(out_root: Path, split: str, info: dict, code_version: str, n_edits: int | None = None) -> set:
+    """The pairs --resume skips for arm `info` (resolve_arm): the last record has this code_version and no
+    infra_error, and - a matched control - still names its source's last record (control_is_current)."""
+    label = info["label"]
+    log = Path(out_root) / split / f"{label}.jsonl"
+    if not log.exists():
+        return set()
+    last = {}
+    for x in log.read_text().splitlines():
+        if x.strip():
+            r = json.loads(x)
+            last[r["pair"]] = r
+    done = {p for p, r in last.items() if r.get("code_version") == code_version and not r.get("infra_error")}
+    src = control_source(info, label, n_edits)
+    if src is not None:                  # a matched control is done only while its source record is still the last
+        done = {p for p in done if control_is_current(out_root, split, src, p, last[p])}
+    return done
+
+
+def control_is_current(out_root: Path, split: str, src: str, pid: str, rec: dict) -> bool:
+    """Whether a control record still matches its source: it names the source's current last record."""
+    cur = _last_record(out_root, split, src, pid)
+    ms = rec.get("matched_source") or {}
+    return cur is not None and ms.get("arm") == src and ms.get("record") == record_key(cur)
 
 
 # ===================================================================================================== one pair
@@ -421,7 +536,7 @@ def run_pair(pid: str, arm: str, split: str, out_root, *, client_factory=None, p
     t0 = time.time()
     base = {"pair": pid, "arm": label, "driver_arm": info["driver"], "split": split, "harness": HARNESS,
             "profile": profile if model else None, **code,
-            "prior_file": str(prior_path) if prior_path else None,
+            "prior_file": rel_path(prior_path) if prior_path else None,
             "prior_sha": file_sha(prior_path) if prior_path else None}
     rec = dict(base)
     why = guard_dir(out)
@@ -431,23 +546,29 @@ def run_pair(pid: str, arm: str, split: str, out_root, *, client_factory=None, p
     s = rr = None
     try:
         driver = info["driver"]
+        src = control_source(info, label, n_edits)
+        if src is not None:                        # a matched control: its count from the source's usable record
+            srec, why = source_record(out_root, split, src, pid, code.get("code_version"))
+            if srec is None:
+                raise ValueError(why + ("" if info["match"] else " or pass --n-edits"))
         if info["match"]:                          # prior_bon~<arm>: k = that arm's candidate count for this pair
-            kk = matched_k(out_root, split, pid, info["match"])
+            kk = matched_k(out_root, split, pid, info["match"], code.get("code_version"))
             if kk is None:
-                raise ValueError(f"no {info['match']} record of {pid} to match: run it first")
+                raise ValueError(f"the {info['match']} record of {pid} has no candidate count to match")
             driver, rec["k_from"] = f"prior_bon{kk}", f"n_candidates of {info['match']}"
             rec["driver_arm"] = driver
+            count = kk
         if name == "random_edits" and n_edits is None:
-            n_edits = matched_n_edits(out_root, split, pid)
-            if n_edits is None:
-                raise ValueError(f"no llm_plan record of {pid}: run llm_plan first or pass --n-edits")
+            n_edits = count = matched_n_edits(out_root, split, pid, code.get("code_version"))
             rec["n_edits_from"] = "llm_plan record"
         if name == "draft_random_fix" and n_edits is None:
-            n_edits, src = matched_look_ops(out_root, split, pid, knobs, label[label.find("+ex"):] if "+ex" in label
-                                            else "")
-            if n_edits is None:
-                raise ValueError(f"no {src} record of {pid}: run it first or pass --n-edits")
+            n_edits, _src = matched_look_ops(out_root, split, pid, knobs, label[label.find("+ex"):] if "+ex" in label
+                                             else "", code.get("code_version"))
+            count = n_edits
             rec["n_edits_from"] = f"{src} record (look -> fix operations)"
+        if src is not None:
+            rec["matched_source"] = {"arm": src, "code_version": srec.get("code_version"),
+                                     "record": record_key(srec), "count": count}
         bk = D._parse_arm(driver)[1] if name == "prior_bon" else None
         b = budget or Budget()
         if bk and bk > b.max_actions:                # prior_bon<k> gets the drawing actions its k needs
@@ -486,7 +607,10 @@ def run_pair(pid: str, arm: str, split: str, out_root, *, client_factory=None, p
                  list(range(len(s.versions))) if name in ("llm_draft_loop", "draft_random_fix", "prior_bon",
                                                           "llm_loop") else [])
         if cands:
-            rec["o2"] = o2(s, cands, rr.get("selected"), ref)
+            excl = list((rr.get("final_selection") or {}).get("excluded") or [])
+            if name in ("llm_draft_loop", "draft_random_fix") and dr_.get("B_unmirrored") is not None:
+                excl.append(dr_["B_unmirrored"])
+            rec["o2"] = o2(s, cands, rr.get("selected"), ref, exclude=excl)
         if rr.get("derived"):
             rec["derived"] = rr.get("derived")
             for dname, ent in (rr.get("derived") or {}).items():
@@ -578,7 +702,9 @@ def main(argv=None) -> int:
     ap.add_argument("--cache-dir", default="", help="replay cache (default $N2S_CACHE_DIR, else runs/r7/llm_cache)")
     ap.add_argument("--cache-mode", default="", help="readwrite | read | write | off (default $N2S_CACHE_MODE)")
     ap.add_argument("--prior", default="", help="prior file (default: dev -> the dev hold-out prior, else the "
-                                                "all-dev prior)")
+                                                "all-dev prior); on dev another prior is refused")
+    ap.add_argument("--i-know-prior-leaks", action="store_true",
+                    help="run dev with a prior other than the hold-out prior (recorded as prior_leak in every record)")
     ap.add_argument("--i-am-frozen", action="store_true")
     a = ap.parse_args(argv)
 
@@ -606,6 +732,12 @@ def main(argv=None) -> int:
         print(f"refused: prior {ppath} not found" + (" (train it: scripts/r7/train_prior.py --holdout)"
                                                      if ppath == PRIOR_DEV else ""))
         return 2
+    leak = prior_leak(a.split, ppath)
+    if leak and not a.i_know_prior_leaks:
+        print(f"refused: {leak}")
+        return 2
+    if leak:
+        code = {**code, "prior_leak": leak}             # every record of this run says so
     out_root = Path(a.out_root)
     cache = a.cache_dir or os.environ.get("N2S_CACHE_DIR") or str(CACHE)
     os.environ["N2S_CACHE_DIR"] = cache
@@ -630,15 +762,7 @@ def main(argv=None) -> int:
         cv = {**code, **({} if name in D.MODEL_ARMS else {"claude_version": None})}
         log = out_root / a.split / f"{label}.jsonl"
         log.parent.mkdir(parents=True, exist_ok=True)
-        done = set()
-        if a.resume and log.exists():
-            last = {}
-            for x in log.read_text().splitlines():
-                if x.strip():
-                    r = json.loads(x)
-                    last[r["pair"]] = r
-            done = {p for p, r in last.items() if r.get("code_version") == code["code_version"]
-                    and not r.get("infra_error")}
+        done = resume_done(out_root, a.split, info, code["code_version"], a.n_edits) if a.resume else set()
         todo = [i for i in ids if i not in done]
         ledger = str(out_root / a.split / f"{label}_ledger.jsonl")
 

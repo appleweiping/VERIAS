@@ -13,7 +13,13 @@ and repair messages) differ, or one has it and the other predates it ("unrecorde
 compare different prompts.
 Refused (exit 2, unless --allow-cross-version, which the table then names): arms whose records come from different
 code versions, or whose requests carried different house-rule texts (rules_sha; records from before the field count
-as 'unrecorded'; the EEschematic arm's prompts carry no house rules and are left out of that check), side by side.
+as 'unrecorded'; the EEschematic arm's prompts carry no house rules and are left out of that check), or that used
+different learned priors (prior_sha), side by side. Within one arm (--allow-mixed overrides): records of several
+priors, or records run on dev with a prior other than the hold-out prior (prior_leak; run_studio / run7
+--i-know-prior-leaks).
+Also refused (exit 2, unless --allow-mixed): a matched control (prior_bon~<arm>, random_edits, draft_random_fix)
+whose record names a source record (matched_source) that is no longer the source arm's last record of the pair in
+this root, or that predates matched_source (control_problems).
 The framework's coupling completions (couplings_added: K cards the drawing lacked, written by the gate) are counted
 per arm in their own table.
 A pair whose record of any arm carries infra_error (the model call failed for infrastructure reasons: timeout, usage
@@ -33,11 +39,18 @@ version-2 definition: their dfx_control_kinds (the kinds whose control pins orie
 DFX_CONTROL_KINDS; records without the field were scored when only the switch was in it (before vccs / vcvs). --dfx 1
 reads the version-1 score of either kind.
 
+Paired differences against the first arm (protocol, Statistics): mean, 95% bootstrap CI, W/T/L, the exact sign test
+and the Wilcoxon signed-rank test (zeros dropped), each Holm-corrected within its family (--family NAME=arm,...,
+repeatable: the external baselines, and separately the ablations; arms no family names form one family).
+
 Usage: python scripts/r7/analyze7.py --split dev --arms rules,prior,llm_direct --out results/r7/dev_tables.md
+       python scripts/r7/analyze7.py --arms llm_draft_loop,llm_direct,eeschematic,llm_draft_loop-noprior \
+           --family externals=llm_direct,eeschematic --family ablations=llm_draft_loop-noprior
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import random
@@ -78,6 +91,51 @@ def mixing_problems(arm, rows) -> list:
     hs = sorted({str(r.get("harness") or "unknown") for r in rows.values()})
     if len(hs) > 1:
         out.append(f"{arm}: records of several harnesses ({', '.join(hs)})")
+    ps = sorted({str(r["prior_sha"]) for r in rows.values() if r.get("prior_sha")})
+    if len(ps) > 1:                      # merge review finding 5: a table never mixes learned priors
+        files = sorted({str(r.get("prior_file")) for r in rows.values() if r.get("prior_sha")})
+        out.append(f"{arm}: records of {len(ps)} learned priors (prior_sha {', '.join(ps)}; {', '.join(files)[:200]})")
+    leaks = sorted({r["pair"] for r in rows.values() if r.get("prior_leak")})
+    if leaks:
+        out.append(f"{arm}: {len(leaks)} records ran with a prior that is not the dev hold-out prior (prior_leak: "
+                   f"{', '.join(leaks[:5])}{' ...' if len(leaks) > 5 else ''})")
+    return out
+
+
+# run_studio.RECORD_KEY_FIELDS / record_key (not imported: the analyzer runs without the package)
+RECORD_KEY_FIELDS = ("pair", "arm", "code_version", "sha", "time", "time_total", "calls", "n_candidates",
+                     "n_versions", "n_look_ops_applied", "n_look_ops", "n_edits", "infra_error", "error")
+
+
+def record_key(r: dict) -> str:
+    return hashlib.sha256(json.dumps({k: r.get(k) for k in RECORD_KEY_FIELDS}, sort_keys=True, default=str)
+                          .encode()).hexdigest()[:16]
+
+
+def control_problems(data, split, root=None) -> list:
+    """Matched controls (records with matched_source, or k_from / n_edits_from from before it) whose count no longer
+    comes from the source arm's current record of the pair in this root: the source was re-run after the control
+    (merge review finding 4). Re-run the control (run_studio.py --resume)."""
+    out = []
+    srcs: dict = {}
+    for arm, rows in data.items():
+        for p, r in sorted(rows.items()):
+            if r.get("infra_error") or r.get("error"):
+                continue
+            ms = r.get("matched_source")
+            if not ms:
+                if r.get("k_from") or r.get("n_edits_from"):
+                    out.append(f"{arm} {p}: matched count recorded before matched_source (cannot be checked)")
+                continue
+            src = ms.get("arm")
+            if src not in srcs:
+                srcs[src] = load(split, src, root)
+            cur = srcs[src].get(p)
+            if cur is None:
+                out.append(f"{arm} {p}: its source {src} has no record of the pair here")
+            elif record_key(cur) != ms.get("record") or cur.get("code_version") != ms.get("code_version"):
+                out.append(f"{arm} {p}: matched to an earlier {src} record (count {ms.get('count')}); {src} was "
+                           "re-run since")
     return out
 
 
@@ -149,6 +207,12 @@ def cross_arm_problems(data) -> list:
     if len({x for v in rs.values() for x in v}) > 1:
         out.append("house rules differ across arms (rules_sha): " + "; ".join(f"{a} {', '.join(v)}"
                                                                               for a, v in rs.items()))
+    ps = {arm: sorted({str(r["prior_sha"]) for r in rows.values() if r.get("prior_sha")})
+          for arm, rows in data.items()}
+    ps = {a: v for a, v in ps.items() if v}
+    if len({x for v in ps.values() for x in v}) > 1:     # merge review finding 5: arms that used different priors
+        out.append("learned priors differ across arms (prior_sha): " + "; ".join(f"{a} {', '.join(v)}"
+                                                                                for a, v in ps.items()))
     return out
 
 
@@ -259,6 +323,42 @@ def wilcoxon_p(diffs):
         return None
 
 
+def sign_p(diffs):
+    """Exact two-sided sign test over the pairs that differ (protocol, Statistics); 1.0 when none differ."""
+    w, l_ = sum(1 for x in diffs if x > 1e-9), sum(1 for x in diffs if x < -1e-9)
+    if w + l_ == 0:
+        return 1.0
+    try:
+        from scipy.stats import binomtest
+        return float(binomtest(w, w + l_, 0.5).pvalue)
+    except Exception:  # noqa: BLE001 - without scipy: the exact binomial tail by hand
+        n, k = w + l_, min(w, l_)
+        tail = sum(math.comb(n, i) for i in range(k + 1)) / 2 ** n
+        return min(1.0, 2 * tail)
+
+
+def holm(ps: dict) -> dict:
+    """Holm-adjusted p values of one family {name: p or None}; None (not tested) stays None and is not counted."""
+    got = sorted(((p, k) for k, p in ps.items() if p is not None), key=lambda x: (x[0], x[1]))
+    m, out, run = len(got), {k: None for k in ps}, 0.0
+    for i, (p, k) in enumerate(got):
+        run = max(run, min(1.0, (m - i) * p))
+        out[k] = run
+    return out
+
+
+def families(arms: list, specs: list) -> dict:
+    """{arm: family} for the paired table: --family NAME=arm,arm,... (repeatable); the compared arms no family names
+    form the family 'all' (the protocol corrects over the external baselines and, separately, over the ablations)."""
+    fam = {}
+    for s in specs or []:
+        name, _, members = s.partition("=")
+        for a_ in members.split(","):
+            if a_.strip():
+                fam[a_.strip()] = name.strip()
+    return {a_: fam.get(a_, "all") for a_ in arms}
+
+
 def summarise(arm_rows, pairs):
     n = len(pairs)
     ok = [success(arm_rows.get(p)) for p in pairs]
@@ -295,6 +395,8 @@ def main() -> int:
     ap.add_argument("--allow-cross-version", action="store_true",
                     help="tabulate arms of different code versions or house-rule texts side by side (named in the "
                          "table; the paired differences are then not a fair comparison)")
+    ap.add_argument("--family", action="append", default=[],
+                    help="NAME=arm,arm,...: a Holm family of the paired table (repeatable; arms in none form 'all')")
     ap.add_argument("--dfx", type=int, choices=(1, 2), default=DFX_DEFAULT,
                     help="DF-X version to read (2: the endpoint; 1: DF-X as first frozen, for old comparisons)")
     a = ap.parse_args()
@@ -309,9 +411,11 @@ def main() -> int:
         for x in vprobs:
             print("  " + x)
         return 2
-    probs = [x for arm, rows in data.items() for x in mixing_problems(arm, rows)] + mechanics_problems(data)
+    probs = [x for arm, rows in data.items() for x in mixing_problems(arm, rows)] + mechanics_problems(data) + \
+        control_problems(data, a.split, a.root or None)
     if probs and not a.allow_mixed:
-        print("refused (a table never mixes code versions, record kinds or harnesses; --allow-mixed to override):")
+        print("refused (a table never mixes code versions, record kinds or harnesses, nor a matched control with a "
+              "source it no longer matches; --allow-mixed to override):")
         for x in probs:
             print("  " + x)
         return 2
@@ -405,11 +509,19 @@ def main() -> int:
     for arm, (np_, nk, nf) in coupling_completions(data, pairs).items():
         lines.append(f"| {arm} | {np_} | {nk} | {nf} |")
     lines.append("")
-    # paired comparisons (DF_X_all) against the first arm
+    # paired comparisons (DF_X_all) against the first arm: exact sign test and Wilcoxon, each Holm-corrected within
+    # its family (--family; protocol, Statistics: the external baselines and, separately, the ablations)
+    fam = families(arms[1:], a.family)
     lines.append(f"## Paired differences vs {arms[0]} (DF_X_all; failures count 0)")
     lines.append("")
-    lines.append("| arm | n | mean diff | 95% CI | wins/ties/losses | Wilcoxon p |")
-    lines.append("|---|---|---|---|---|---|")
+    lines.append("Holm correction within each family (" + "; ".join(
+        f"{f}: {', '.join(x for x in arms[1:] if fam[x] == f)}" for f in dict.fromkeys(fam.values())) + "). "
+        "Significant only with >= 6 differing pairs and Wilcoxon p < 0.05 (protocol).")
+    lines.append("")
+    lines.append("| arm | n | mean diff | 95% CI | wins/ties/losses | sign p | Wilcoxon p | family | sign p (Holm) | "
+                 "Wilcoxon p (Holm) |")
+    lines.append("|---|---|---|---|---|---|---|---|---|---|")
+    rows_ = {}
     for arm in arms[1:]:
         ds = []
         for p in pairs:
@@ -419,10 +531,15 @@ def main() -> int:
             va = df(ra) if success(ra) and df(ra) is not None else 0.0
             vb = df(rb) if success(rb) and df(rb) is not None else 0.0
             ds.append(vb - va)
-        lo, hi = boot_ci(ds)
+        rows_[arm] = (ds, boot_ci(ds), sign_p(ds) if ds else None, wilcoxon_p(ds))
+    hs, hw = {}, {}
+    for f in set(fam.values()):
+        hs.update(holm({x: rows_[x][2] for x in rows_ if fam[x] == f}))
+        hw.update(holm({x: rows_[x][3] for x in rows_ if fam[x] == f}))
+    for arm, (ds, (lo, hi), sp, wp) in rows_.items():
         w = sum(1 for x in ds if x > 1e-9), sum(1 for x in ds if abs(x) <= 1e-9), sum(1 for x in ds if x < -1e-9)
         lines.append(f"| {arm} | {len(ds)} | {fmt(fmean(ds))} | [{fmt(lo)}, {fmt(hi)}] | {w[0]}/{w[1]}/{w[2]} | "
-                     f"{fmt(wilcoxon_p(ds), 4)} |")
+                     f"{fmt(sp, 4)} | {fmt(wp, 4)} | {fam[arm]} | {fmt(hs.get(arm), 4)} | {fmt(hw.get(arm), 4)} |")
     txt = "\n".join(lines) + "\n"
     if a.out:
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)

@@ -183,9 +183,12 @@ circuit agrees.
 DRAFT_BRIEF = "# Analysis brief\n{brief}\n\n"
 # LLM_SPEC R5 (a): the hints are the prior's confident pairwise relations only (drivers.confident_hints: p >= 0.85,
 # no orientation, label or port-side decisions, which are worse than Claude's own). HINT_PRECISION is their measured
-# agreement with the official drawings of the dev hold-out families, which the hold-out prior was not fit on
-# (dev_confirm90: 3,658 of 3,831 shown relations, 95.5%; x 95.1%, y 95.5%; DEV_LOG R5 part 4, scripts/r7/
-# analyze_r5.py --part4). DRAFT_HINTS_V1 is the header of the version-1 hints (drivers.draft_hints; knob -hintsv1).
+# agreement with the official drawings of the dev hold-out, which the hold-out prior was not fit on: dev_confirm90
+# with the retrained prior 3,824 shown relations at 95.5% (x 93.5%, y 95.8%; DEV_LOG "r7-llm review fixes" (2),
+# scripts/r7/analyze_r5.py --part4; before the retrain 3,658 of 3,831). Those are the evaluation pairs themselves
+# (EXPERIMENT_PROTOCOL, the one exception to "not tuned on the evaluation pairs"); on the 41 held-out dev pairs that
+# are not evaluation pairs the same hints match in 99.4% (834 lines; merge review), so "95%" is the lower figure.
+# DRAFT_HINTS_V1 is the header of the version-1 hints (drivers.draft_hints; knob -hintsv1).
 HINT_PRECISION = "95%"
 DRAFT_HINTS = """\
 # Hints: confident relations of the learned layout prior

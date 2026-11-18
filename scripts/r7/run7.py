@@ -12,6 +12,13 @@ Writes runs/r7/<split>/<arm>/<pair>/{drawing.json, design.sch, record.json} and 
 
 Usage: python scripts/r7/run7.py --split dev --arm rules --limit 200 --jobs 3
 Test-split runs are refused unless --i-am-frozen is given (the test set is locked until the freeze).
+
+Provenance and resume (as run_studio.py / run_direct.py / run_eesch.py; merge review finding 10): every record carries
+code_version and harness "run7"; a dirty tree is refused unless --allow-dirty (recorded in code_version);
+--resume skips a pair only when its last record has this code_version and no error or infra_error, so --resume
+brings an arm to the current commit. Prior (merge review finding 5): on dev the prior arm refuses a prior other
+than the hold-out prior unless --i-know-prior-leaks (recorded as prior_leak); prior_file is relative to the
+repository root.
 """
 from __future__ import annotations
 
@@ -33,6 +40,9 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
 
 BENCH = ROOT / "data/external/r7_bench"
 RUNS = ROOT / "runs/r7"
+HARNESS = "run7"
+PRIOR_DEV = ROOT / "models/r7/layout_prior_devholdout.pkl"
+PRIOR_ARMS = ("prior",)                   # the arms that read the learned prior
 
 
 def oracle_plan(c, ref) -> dict:
@@ -66,11 +76,33 @@ def make_plan(arm: str, c, ref, st, prior=None, tau: float = 0.7) -> dict:
     raise ValueError(arm)
 
 
+def resume_done(log: Path, code_version: str) -> set:
+    """The pairs --resume skips: the last record of the pair has this code_version and no error or infra_error."""
+    last = {}
+    if Path(log).exists():
+        for line in Path(log).read_text().splitlines():
+            if line.strip():
+                r = json.loads(line)
+                last[r["pair"]] = r
+    return {p for p, r in last.items() if r.get("code_version") == code_version and not r.get("error")
+            and not r.get("infra_error")}
+
+
+def prior_leak(split: str, prior_path) -> str | None:
+    """Why the prior must not be used on `split` (run_studio.prior_leak): on dev only the hold-out prior."""
+    if split == "dev" and Path(prior_path).resolve() != PRIOR_DEV.resolve():
+        return (f"on dev the prior must be the hold-out prior {os.path.relpath(PRIOR_DEV, ROOT)}, not "
+                f"{os.path.relpath(Path(prior_path).resolve(), ROOT)}: another prior may be fitted on the dev "
+                "evaluation pairs (pass --i-know-prior-leaks to run anyway; recorded)")
+    return None
+
+
 def run_one(args):
-    pid, arm, split, tl, render, prior_path, tau = args
+    pid, arm, split, tl, render, prior_path, tau, *extra = args
+    leak = extra[0] if extra else None
     runs = Path(os.environ.get("N2S_RUN7_ROOT") or RUNS)
     out = runs / split / arm / pid
-    rec = {"pair": pid, "arm": arm, "split": split}
+    rec = {"pair": pid, "arm": arm, "split": split, "harness": HARNESS}
     try:
         from n2s.provenance import code_version
         rec.update(code_version())
@@ -108,8 +140,10 @@ def run_one(args):
                 from n2s.prior import LayoutPrior
                 prior = LayoutPrior.load(prior_path)
                 from n2s.provenance import file_sha
-                rec["prior_file"] = os.path.relpath(prior_path, ROOT)
+                rec["prior_file"] = os.path.relpath(Path(prior_path).resolve(), ROOT)
                 rec["prior_sha"] = file_sha(prior_path)
+                if leak:
+                    rec["prior_leak"] = leak
             plan = make_plan(arm, c, ref, s.st, prior, tau)
             rec["plan_size"] = {k: len(x) for k, x in plan.items() if hasattr(x, "__len__")}
             v = s.from_plan(plan, tag=arm)
@@ -142,7 +176,7 @@ def run_one(args):
     return rec
 
 
-def main() -> int:
+def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", default="dev")
     ap.add_argument("--arm", default="rules")
@@ -157,7 +191,10 @@ def main() -> int:
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--i-am-frozen", action="store_true")
     ap.add_argument("--root", default="", help="run root (default runs/r7); gate runs write elsewhere")
-    a = ap.parse_args()
+    ap.add_argument("--allow-dirty", action="store_true", help="run from a tree that differs from HEAD (recorded)")
+    ap.add_argument("--i-know-prior-leaks", action="store_true",
+                    help="dev: run the prior arm with a prior other than the hold-out prior (recorded as prior_leak)")
+    a = ap.parse_args(argv)
     global RUNS
     if a.root:
         RUNS = Path(a.root).resolve()
@@ -167,6 +204,15 @@ def main() -> int:
                               "models/r7/layout_prior.pkl"))
     if a.split == "test" and not a.i_am_frozen:
         print("refused: the test split is locked until the freeze (pass --i-am-frozen at the frozen tag)")
+        return 2
+    from n2s.provenance import code_version
+    code = code_version()
+    if code.get("dirty") and not a.allow_dirty:
+        print(f"refused: the tree differs from HEAD ({code['code_version']}); commit, or pass --allow-dirty")
+        return 2
+    leak = prior_leak(a.split, a.prior) if a.arm in PRIOR_ARMS else None
+    if leak and not a.i_know_prior_leaks:
+        print(f"refused: {leak}")
         return 2
     man = json.loads((ROOT / "data/r7_bench/manifest.json").read_text())
     ids = [r["id"] for r in man["pairs"] if r["split"] == a.split]
@@ -178,12 +224,10 @@ def main() -> int:
         ids = sorted(ids, key=lambda i: hashlib.sha256(i.encode()).hexdigest())[: a.limit]
     log = RUNS / a.split / f"{a.arm}.jsonl"
     log.parent.mkdir(parents=True, exist_ok=True)
-    done = set()
-    if a.resume and log.exists():
-        done = {json.loads(line)["pair"] for line in log.read_text().splitlines() if line.strip()}
+    done = resume_done(log, code["code_version"]) if a.resume else set()
     todo = [i for i in ids if i not in done]
     os.environ.setdefault("N2S_CPSAT_WORKERS", "1")
-    jobs = [(i, a.arm, a.split, a.time_limit, a.render, a.prior, a.tau) for i in todo]
+    jobs = [(i, a.arm, a.split, a.time_limit, a.render, a.prior, a.tau, leak) for i in todo]
     with mp.Pool(a.jobs, maxtasksperchild=20) as pool, log.open("a") as fh:
         for k, rec in enumerate(pool.imap_unordered(run_one, jobs), 1):
             fh.write(json.dumps(rec, default=str) + "\n")

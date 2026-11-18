@@ -150,3 +150,33 @@ def test_analyzer_refuses_arms_of_different_commits_or_house_rules(tmp_path, mon
     out = tmp_path / "t.md"
     monkeypatch.setattr(sys, "argv", argv + ["--allow-cross-version", "--out", str(out)])
     assert an.main() == 0 and "--allow-cross-version" in out.read_text() and "house rules differ" in out.read_text()
+
+
+def test_rescore_of_version2_records_checks_their_own_v1_and_recomputes_o2_v1(tmp_path, monkeypatch):
+    """Merge review finding 8: re-scoring a version-2 record compared the recomputed DF_X_v1 with the record's DF_X
+    (the v2 value), a false v1 mismatch, and stored the old (version-2) o2 under o2['v1']."""
+    rs = _load_script("rescore_dfx")
+    cand, ref = _label_case()
+    bench, src = tmp_path / "bench", tmp_path / "runs" / "dev"
+    (bench / "lab").mkdir(parents=True)
+    (bench / "lab" / "reference.json").write_text(ref.to_json())
+    arm = src / "prior_full"
+    for k in (0, 1):
+        (arm / "lab" / f"v{k}").mkdir(parents=True)
+        (arm / "lab" / f"v{k}" / "drawing.json").write_text(cand.to_json())
+    s2 = F.score(cand, ref, {n: n for n in ref.devices})
+    assert s2["DF_X"] != pytest.approx(s2["DF_X_v1"])                    # the two versions differ on this case
+    o2v2 = {"df": {"v0": round(s2["DF_X"], 4), "v1": round(s2["DF_X"], 4)}, "best": 0, "selected": 1, "regret": 0.0,
+            "n": 2, "excluded": [2]}
+    rec = {"pair": "lab", "arm": "prior_full", "deliverable": True, "scored_version": 1, "df_named": s2, "o2": o2v2}
+    monkeypatch.setattr(rs, "BENCH", bench)
+    _a, out = rs.rescore_one(("prior_full", rec, arm, src))
+    info = out["rescore"]
+    assert info["input_version"] == 2 and info["v1_record"] == s2["DF_X_v1"] and info["v1_match"]
+    assert out["o2"]["v1"]["df"] == {"v0": round(s2["DF_X_v1"], 4), "v1": round(s2["DF_X_v1"], 4)}
+    assert out["o2"]["df"]["v0"] == round(s2["DF_X"], 4) and out["o2"]["excluded"] == [2]
+    # a version-1 record keeps being checked against its DF_X
+    s1 = F.score(cand, ref, {n: n for n in ref.devices}, version=1)
+    s1.pop("dfx_version")
+    _a, out1 = rs.rescore_one(("prior_full", dict(rec, df_named=s1), arm, src))
+    assert out1["rescore"]["input_version"] == 1 and out1["rescore"]["v1_match"]

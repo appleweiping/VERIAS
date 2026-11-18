@@ -1,11 +1,18 @@
 """Run the LLM-direct baseline (model writes the xschem file; same gate and fix rounds) on a benchmark sample.
 
 Usage: python scripts/r7/run_direct.py --split dev --per-tier 10 --jobs 2 [--rules FILE | --no-rules] [--resume]
-Writes runs/r7/<split>/llm_direct/<pair>/... and runs/r7/<split>/llm_direct.jsonl (one record per pair, with the
-fidelity of the delivered drawing - or of the last version when nothing was deliverable - against the reference).
+       [--out-root DIR] [--cache-dir DIR] [--cache-mode read]
+Writes <out-root>/<split>/<arm>/<pair>/... and <out-root>/<split>/<arm>.jsonl (one record per pair, with the
+fidelity of the delivered drawing - or of the last version when nothing was deliverable - against the reference);
+model calls go to <out-root>/<split>/<arm>_ledger.jsonl. <out-root> defaults to runs/r7 (an offline smoke run uses a
+scratch root). The replay cache is --cache-dir, else $N2S_CACHE_DIR, else runs/r7/llm_cache (as run_studio.py /
+run_eesch.py); --cache-mode read replays without a model call (a miss is an infrastructure failure).
 
 House rules: by default n2s.studio.brief.house_rules(), the round-7 rules the draft arms get (the protocol's "same
-house rules"); --rules FILE for another text, --no-rules for none. Each record carries the rules' sha256, the code
+house rules"); --rules FILE for another text, --no-rules for none. The arm is labelled by its rules (arm_label;
+merge review finding 9): llm_direct (the default rules), llm_direct-norules, llm_direct+rules<sha8> (another text),
+so a variant never shares a record file, ledger or job directory with the default run. Each record carries the rules'
+sha256 (None without rules, which analyze7 reads as 'none'), the code
 version (n2s.provenance: git commit, dirty hash, claude --version; a dirty tree is refused without --allow-dirty) and
 harness "run_direct". Without --resume every selected pair is re-run (appended; analyze7 keeps the last record per
 pair and refuses an arm whose records mix code versions); --resume skips pairs whose last record has this code
@@ -19,6 +26,7 @@ import argparse
 import concurrent.futures as cf
 import hashlib
 import json
+import os
 import sys
 import time
 import traceback
@@ -28,20 +36,38 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 BENCH = ROOT / "data/external/r7_bench"
+RUNS = ROOT / "runs/r7"
+CACHE = RUNS / "llm_cache"
+ARM = "llm_direct"
 
 
 MODEL_ERRORS = ("no JSON object in the reply",)          # as n2s.studio.drivers: the model's own failure
 
 
-def one(pid, split, rules_text, rounds, profile, ledger, code=None):
+def rules_sha(rules_text: str) -> str | None:
+    """sha256 (16 hex digits) of the house-rule text the requests carry; None without rules (analyze7: 'none')."""
+    return hashlib.sha256(rules_text.encode()).hexdigest()[:16] if rules_text else None
+
+
+def arm_label(rules_text: str, default_rules: str) -> str:
+    """llm_direct with the default house rules, llm_direct-norules without, llm_direct+rules<sha8> with another text."""
+    if not rules_text:
+        return f"{ARM}-norules"
+    if rules_text == default_rules:
+        return ARM
+    return f"{ARM}+rules{rules_sha(rules_text)[:8]}"
+
+
+def one(pid, split, rules_text, rounds, profile, ledger, code=None, *, arm=ARM, out_root=None, cache_dir=None,
+        cache_mode=None, client_factory=None):
     from n2s import fidelity as F
     from n2s.baselines.llm_direct7 import run
     from n2s.drawing import Drawing
     from n2s.model import get_client
 
-    out = ROOT / "runs/r7" / split / "llm_direct" / pid
-    rec = {"pair": pid, "arm": "llm_direct", "split": split, "harness": "run_direct", **(code or {}),
-           "rules_sha": hashlib.sha256(rules_text.encode()).hexdigest()[:16], "rules_chars": len(rules_text)}
+    out = Path(out_root or RUNS) / split / arm / pid
+    rec = {"pair": pid, "arm": arm, "split": split, "harness": "run_direct", **(code or {}),
+           "rules_sha": rules_sha(rules_text), "rules_chars": len(rules_text)}
     t0 = time.time()
     try:
         from n2s.baselines.llm_direct7 import mechanics_sha
@@ -49,7 +75,8 @@ def one(pid, split, rules_text, rounds, profile, ledger, code=None):
 
         deck = (BENCH / pid / "input.sp").read_text()
         rec["mechanics_sha"] = mechanics_sha(load_design(deck, pid, flatten=False))   # llm_direct7.mechanics_text
-        cl = get_client(profile, ledger=ledger)
+        cl = client_factory() if client_factory is not None else \
+            get_client(profile, cache_dir=cache_dir, cache_mode=cache_mode, ledger=ledger)
         r = run(deck, out, cl, rules_text, rounds=rounds, name=pid)
         rec.update({k: v for k, v in r.items() if k != "rounds"})
         rec["calls"] = len(r["rounds"])
@@ -81,7 +108,7 @@ def one(pid, split, rules_text, rounds, profile, ledger, code=None):
     return rec
 
 
-def main() -> int:
+def main(argv=None, client_factory=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", default="dev")
     ap.add_argument("--per-tier", type=int, default=10)
@@ -94,7 +121,10 @@ def main() -> int:
     ap.add_argument("--resume", action="store_true",
                     help="skip pairs whose last record has this code version and no infra_error")
     ap.add_argument("--allow-dirty", action="store_true", help="run from a tree that differs from HEAD (recorded)")
-    a = ap.parse_args()
+    ap.add_argument("--out-root", default=str(RUNS), help="runs root (default runs/r7); smoke runs use a scratch root")
+    ap.add_argument("--cache-dir", default="", help="replay cache (default $N2S_CACHE_DIR, else runs/r7/llm_cache)")
+    ap.add_argument("--cache-mode", default="", help="readwrite | read | write | off (default $N2S_CACHE_MODE)")
+    a = ap.parse_args(argv)
     if a.split == "test":
         print("refused: test is locked")
         return 2
@@ -104,13 +134,18 @@ def main() -> int:
     if code.get("dirty") and not a.allow_dirty:
         print(f"refused: the tree differs from HEAD ({code['code_version']}); commit, or pass --allow-dirty")
         return 2
+    from n2s.studio.brief import house_rules
+    default_rules = str(house_rules())
     if a.no_rules:
         rules = ""
     elif a.rules:
         rules = Path(a.rules).read_text()
     else:
-        from n2s.studio.brief import house_rules
-        rules = str(house_rules())
+        rules = default_rules
+    arm = arm_label(rules, default_rules)
+    out_root = Path(a.out_root)
+    cache = a.cache_dir or os.environ.get("N2S_CACHE_DIR") or str(CACHE)
+    mode = a.cache_mode or os.environ.get("N2S_CACHE_MODE") or None
     man = json.loads((ROOT / "data/r7_bench/manifest.json").read_text())
     pool = [r for r in man["pairs"] if r["split"] == a.split and r["reference"].startswith("exact")]
     if a.ids:
@@ -120,7 +155,7 @@ def main() -> int:
         for tier in ("simple", "medium", "complex"):
             t = sorted([r for r in pool if r["complexity"] == tier], key=lambda r: hashlib.sha256(r["id"].encode()).hexdigest())
             ids += [r["id"] for r in t[: a.per_tier]]
-    log = ROOT / "runs/r7" / a.split / "llm_direct.jsonl"
+    log = out_root / a.split / f"{arm}.jsonl"
     log.parent.mkdir(parents=True, exist_ok=True)
     if a.resume and log.exists():         # skip pairs recorded at this code version (a pair's directory is rebuilt)
         last = {}
@@ -131,9 +166,12 @@ def main() -> int:
         done = {p for p, r in last.items() if r.get("code_version") == code["code_version"]
                 and not r.get("infra_error")}
         ids = [i for i in ids if i not in done]
-    ledger = str(ROOT / "runs/r7" / a.split / "llm_direct_ledger.jsonl")
+    ledger = str(out_root / a.split / f"{arm}_ledger.jsonl")
+    print(f"{arm} {a.split}: {len(ids)} pairs (cache {cache}; {code['code_version']}; rules {rules_sha(rules)})",
+          flush=True)
     with cf.ThreadPoolExecutor(a.jobs) as ex, log.open("a") as fh:
-        futs = [ex.submit(one, pid, a.split, rules, a.rounds, a.profile, ledger, code) for pid in ids]
+        futs = [ex.submit(one, pid, a.split, rules, a.rounds, a.profile, ledger, code, arm=arm, out_root=out_root,
+                          cache_dir=cache, cache_mode=mode, client_factory=client_factory) for pid in ids]
         for f in cf.as_completed(futs):
             rec = f.result()
             fh.write(json.dumps(rec, default=str) + "\n")

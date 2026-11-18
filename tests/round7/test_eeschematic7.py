@@ -590,3 +590,46 @@ def test_analyze7_tables_for_the_arm(tmp_path, monkeypatch, capsys):
     assert "| release | eeschematic | 1 |" in txt
     assert "| all | eeschematic | 2 | 1.000 | 1.000 |" in txt                  # every drawn device scored
     assert "| eeschematic | 2 | 7.0 | 7.0 | 0.0 | 0.0 | 0.0 | 0 | 0 | 2 |" in txt              # 2 re-runs
+
+
+# ============================================================================================ merge review (r7-llm)
+_SEED_PROBE = r"""
+import json, sys
+sys.path.insert(0, sys.argv[1] + "/src")
+sys.path.insert(0, sys.argv[1] + "/tests/round7")
+import test_eeschematic7 as T
+from n2s.baselines import eeschematic as ee
+from n2s.baselines import eeschematic7 as E7
+from n2s.model import ScriptedClient
+from n2s.netlist import parse_netlist
+k = lambda inst: {"prop": {"terminalName": "D", "instanceName": inst}}
+wires = [{"startLocation": k("MA"), "endLocation": k("MB"), "relativePaths": [{"direction": "h", "length": 100}]}]
+devs = [{"device": n, "min_x": x, "max_x": x + 10, "min_y": 0, "max_y": 10}
+        for n, x in [("MXMc2", 20), ("MXMc1", 40), ("R3", 60), ("C10", 75)]]
+ov = ee.check_segment_device_overlap(wires, [[ee._key(k("MA")), 0, 5]], [], devs)
+client = ScriptedClient(fn=T.script_fn(T.OFF.default_script()))
+ee.run(parse_netlist(T.OFF.OTA_NET, "ota"), client.model, tag="ota", chat_fn=E7.ModelChat(client, key="ota"),
+       render_fn=lambda s: T.FAKE_PNG)
+print(json.dumps({"overlap": ov, "fingerprints": [r.fingerprint() for r in client.calls]}))
+"""
+
+
+def test_eeschematic_prompts_do_not_depend_on_the_hash_seed():
+    """Merge review finding 3: the wire_correct prompt formatted a Python set ("overlap device {'MXMc1', 'MXMc2'}"),
+    whose order follows PYTHONHASHSEED, so a re-run (--resume) under another seed missed the replay cache from the
+    first such call on. The set is written sorted; every request of the scripted notebook OTA run is the same under
+    three seeds."""
+    import os
+    import subprocess
+
+    outs = []
+    for seed in ("0", "1", "4"):
+        env = {**os.environ, "PYTHONHASHSEED": seed}
+        p = subprocess.run([sys.executable, "-c", _SEED_PROBE, str(ROOT)], env=env, capture_output=True, text=True,
+                           timeout=300)
+        assert p.returncode == 0, p.stderr[-2000:]
+        outs.append(json.loads(p.stdout.strip().splitlines()[-1]))
+    assert outs[0]["overlap"] == ["Wire start from terminal D_MA, end at terminal D_MB overlap device "
+                                  "{'C10', 'MXMc1', 'MXMc2', 'R3'}"]
+    assert len(outs[0]["fingerprints"]) > 10
+    assert all(o == outs[0] for o in outs[1:])

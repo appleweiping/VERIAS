@@ -5,7 +5,9 @@ the arm's own files: the version directory (final/, v<scored_version>/, or the s
 whose design.sch has the record's sha, else v<scored_version>/ (LLM-direct records carry no sha), else the only
 version. It is scored against the reference exactly as the runs score it (n2s.fidelity.score, identity device map);
 the version-2 score carries the version-1 score of the same drawing (DF_X_v1), which must reproduce the record's
-DF_X (checked per pair: 'v1_match'). Multi-candidate records also get their o2 (oracle selection) re-scored.
+version-1 score - DF_X of a version-1 record, DF_X_v1 of a version-2 one (checked per pair: 'v1_match'; the input
+version is recorded as rescore.input_version). Multi-candidate records also get their o2 (oracle selection)
+re-scored, with o2.v1 recomputed under version 1 from the same drawings.
 
 Writes <out>/<split>/<arm>.jsonl - each record with df_named replaced by the version-2 score and 'rescore' (drawing
 path, the record's DF_X, the recomputed v1, match) - so that `analyze7.py --root <out> --dfx 2` tabulates them, and
@@ -84,7 +86,11 @@ def rescore_one(job):
     pid = rec["pair"]
     out = dict(rec)
     old = rec.get("df_named") or None
-    info = {"v1_record": (old or {}).get("DF_X")}
+    # the record's own version-1 score: DF_X of a version-1 record, DF_X_v1 of a version-2 one (merge review finding
+    # 8: a version-2 record's DF_X is the v2 value, so comparing it gave false v1 mismatches)
+    in_v = int((old or {}).get("dfx_version") or 1)
+    v1_old = (old or {}).get("DF_X_v1") if in_v >= 2 else (old or {}).get("DF_X")
+    info = {"input_version": in_v, "v1_record": v1_old}
     try:
         ref = Drawing.from_json((BENCH / pid / "reference.json").read_text())
         if old is not None:
@@ -97,8 +103,8 @@ def rescore_one(job):
             s = F.score(d, ref, ident)
             out["df_named"] = s
             info["v1_recomputed"] = s["DF_X_v1"]
-            info["v1_match"] = (s["DF_X_v1"] is None and old.get("DF_X") is None) or (
-                s["DF_X_v1"] is not None and old.get("DF_X") is not None and abs(s["DF_X_v1"] - old["DF_X"]) < 1e-9)
+            info["v1_match"] = (s["DF_X_v1"] is None and v1_old is None) or (
+                s["DF_X_v1"] is not None and v1_old is not None and abs(s["DF_X_v1"] - v1_old) < 1e-9)
             ctl = {n: dv.kind for n, dv in ref.devices.items() if dv.kind in F.CONTROL_PINS}
             info["switch_devices"] = sorted(n for n, k in ctl.items() if k == "switch")
             info["controlled_source_devices"] = sorted(n for n, k in ctl.items() if k != "switch")
@@ -106,29 +112,38 @@ def rescore_one(job):
         o2 = rec.get("o2")
         if o2 and o2.get("df"):
             src = rec.get("derived_from") or (rec.get("config") or {}).get("derived_from") or arm
-            ds = {}
+            ds, ds1 = {}, {}
             for key in o2["df"]:
                 p = src_root / src / pid / key / "drawing.json"
                 if not p.exists():
-                    ds[key] = None
+                    ds[key] = ds1[key] = None
                     continue
                 d = Drawing.from_json(p.read_text())
                 ident = {n: n for n in d.devices if n in ref.devices}
-                ds[key] = F.score(d, ref, ident)["DF_X"] if ident else None
-            ok = {k_: v for k_, v in ds.items() if isinstance(v, (int, float))}
-            if ok:
-                best = max(ok, key=lambda k_: (ok[k_], -int(k_[1:])))
-                sel = o2.get("selected")
-                sel_df = ok.get(f"v{sel}") if sel is not None else None
-                out["o2"] = {"df": {k_: (round(v, 4) if v is not None else None) for k_, v in ds.items()},
-                             "best": int(best[1:]), "best_df": round(ok[best], 4), "selected": sel,
-                             "selected_df": round(sel_df, 4) if sel_df is not None else None,
-                             "regret": round(ok[best] - (sel_df if sel_df is not None else 0.0), 4), "n": len(ok),
-                             "v1": o2}
+                sc = F.score(d, ref, ident) if ident else {}
+                ds[key], ds1[key] = sc.get("DF_X"), sc.get("DF_X_v1")
+            new = _o2(ds, o2.get("selected"))
+            if new is not None:
+                # "v1": the oracle selection under version 1, recomputed from the same drawings (merge review finding
+                # 8: the old o2 was stored there whatever its version); the excluded versions are kept (finding 7)
+                out["o2"] = {**new, "v1": _o2(ds1, o2.get("selected")), "excluded": o2.get("excluded", [])}
     except Exception as e:  # noqa: BLE001
         info["error"] = f"{type(e).__name__}: {str(e)[:200]}"
     out["rescore"] = info
     return arm, out
+
+
+def _o2(ds: dict, sel) -> dict | None:
+    """run_studio.o2's figures from {'v<k>': DF-X or None}."""
+    ok = {k_: v for k_, v in ds.items() if isinstance(v, (int, float))}
+    if not ok:
+        return None
+    best = max(ok, key=lambda k_: (ok[k_], -int(k_[1:])))
+    sel_df = ok.get(f"v{sel}") if sel is not None else None
+    return {"df": {k_: (round(v, 4) if v is not None else None) for k_, v in ds.items()},
+            "best": int(best[1:]), "best_df": round(ok[best], 4), "selected": sel,
+            "selected_df": round(sel_df, 4) if sel_df is not None else None,
+            "regret": round(ok[best] - (sel_df if sel_df is not None else 0.0), 4), "n": len(ok)}
 
 
 # ------------------------------------------------------------------------------------------------ summary

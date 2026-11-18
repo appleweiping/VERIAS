@@ -16,7 +16,7 @@
   },
   "failed": [],
   "row_col_tie_pitch": 0.35,
-  "seconds": 12.4,
+  "seconds": 12.7,
   "note": "dev official drawings only; never val or test",
   "holdout_families": 90,
   "holdout_pairs": 128,
@@ -3246,9 +3246,9 @@
   },
   "converter_hyp_type_ok": {
    "desc": "a switching-converter power train recognised (half bridge on an inductor): the benchmark's type is power",
-   "k": 73,
-   "n": 85,
-   "rate": 0.8588,
+   "k": 72,
+   "n": 83,
+   "rate": 0.8675,
    "by_dataset": {
     "analoggenie": {
      "k": 70,
@@ -3256,17 +3256,17 @@
      "rate": 0.875
     },
     "image2net": {
-     "k": 3,
-     "n": 5,
-     "rate": 0.6
+     "k": 2,
+     "n": 3,
+     "rate": 0.6667
     }
    }
   },
   "converter_inductor_horizontal": {
    "desc": "power-train inductor drawn horizontal",
    "k": 81,
-   "n": 90,
-   "rate": 0.9,
+   "n": 88,
+   "rate": 0.9205,
    "by_dataset": {
     "analoggenie": {
      "k": 78,
@@ -3275,16 +3275,16 @@
     },
     "image2net": {
      "k": 3,
-     "n": 6,
-     "rate": 0.5
+     "n": 4,
+     "rate": 0.75
     }
    }
   },
   "converter_train_ltr": {
    "desc": "whole power train (switches, inductor, output) reads left to right",
    "k": 35,
-   "n": 90,
-   "rate": 0.3889,
+   "n": 88,
+   "rate": 0.3977,
    "by_dataset": {
     "analoggenie": {
      "k": 33,
@@ -3293,16 +3293,16 @@
     },
     "image2net": {
      "k": 2,
-     "n": 6,
-     "rate": 0.3333
+     "n": 4,
+     "rate": 0.5
     }
    }
   },
   "converter_train_ltr_step": {
    "desc": "power train step (switch node -> inductor -> output) not right to left",
-   "k": 82,
-   "n": 180,
-   "rate": 0.4556,
+   "k": 80,
+   "n": 176,
+   "rate": 0.4545,
    "by_dataset": {
     "analoggenie": {
      "k": 75,
@@ -3310,9 +3310,9 @@
      "rate": 0.4464
     },
     "image2net": {
-     "k": 7,
-     "n": 12,
-     "rate": 0.5833
+     "k": 5,
+     "n": 8,
+     "rate": 0.625
     }
    }
   },

@@ -56,6 +56,8 @@ xschem conventions (verified empirically by netlisting, see tests/round7/test_xs
 """
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import hashlib
 import math
 import os
@@ -264,16 +266,15 @@ def block_house(dev: DDevice, order=None, *, tag: str = "", register: bool = Tru
 # geometry, unrotated, as an n2s_blk_* block - as a candidate for such instances, so their rotation and flip are
 # recovered and every instance of one definition has the same block (review finding: block_house took the
 # rotation into the block, so two instances drawn in different rotations disagreed).
-_ROLE_GEOM: dict = {}
+# The registry is per context (a contextvars.ContextVar, so per thread), not process-wide (merge review finding 1:
+# run_studio / run_direct stage pairs in threads; a pair staged by another thread while this one drew its cells with
+# the engine replaced the registry, so a correct draft failed with GeometryMismatch or its cell symbol lost the role
+# sides). Session.stage and the ops re-staging probe set it for the session they write (`using_role_blocks`).
+_ROLE_GEOM: contextvars.ContextVar = contextvars.ContextVar("n2s_role_geom", default={})
 
 
-def use_role_blocks(blocks: dict | None) -> None:
-    """Register the role blocks of the deck being staged (`xschem_hier.role_blocks`; replaces any earlier set).
-    Each becomes an n2s_blk_*_r<hash> block (block_house of the role geometry at rot 0, pins by instance role in
-    port order), so every instance of the role block, rotated, flipped or not, gets the same block with its own
-    orientation; a drawn cell's <model>.sym is built from it (xschem_hier.write_design). Engine drawings never name
-    a role block, so their blocks are unchanged."""
-    _ROLE_GEOM.clear()
+def _role_geom(blocks: dict | None) -> dict:
+    geom = {}
     for model, h in (blocks or {}).items():
         names = [str(p) for p, _x, _y in h.pins]
         roles = _port_roles(names)
@@ -287,15 +288,38 @@ def use_role_blocks(blocks: dict | None) -> None:
                                                                for r, (_p, x, y) in zip(keys, h.pins)},
                           bbox=(0.0, 0.0, float(h.w), float(h.h)), model=str(model))
             b = block_house(dev, keys, tag="r", register=False)    # own file name: engine blocks untouched
-            _BLOCKS[b.file] = b
+            _BLOCKS[b.file] = b                    # content-addressed file name: the same block in every thread
             files.append(b.file)
-        _ROLE_GEOM[str(model).lower()] = (frozenset({h.file, f"{model}.sym", *files}), tuple(files))
+        geom[str(model).lower()] = (frozenset({h.file, f"{model}.sym", *files}), tuple(files))
+    return geom
+
+
+def use_role_blocks(blocks: dict | None):
+    """Register the role blocks of the deck being staged (`xschem_hier.role_blocks`; replaces any earlier set in
+    this context, i.e. this thread; other threads keep their own). Each becomes an n2s_blk_*_r<hash> block
+    (block_house of the role geometry at rot 0, pins by instance role in port order), so every instance of the role
+    block, rotated, flipped or not, gets the same block with its own orientation; a drawn cell's <model>.sym is built
+    from it (xschem_hier.write_design). Engine drawings never name a role block, so their blocks are unchanged.
+    Returns the ContextVar token (`_ROLE_GEOM.reset(token)` restores the earlier set; `using_role_blocks` does
+    both)."""
+    return _ROLE_GEOM.set(_role_geom(blocks))
+
+
+@contextlib.contextmanager
+def using_role_blocks(blocks: dict | None):
+    """`with using_role_blocks(session.blocks): ...` - the session's role blocks for the writes inside the block, in
+    this thread only; the earlier set is restored on exit."""
+    tok = use_role_blocks(blocks)
+    try:
+        yield
+    finally:
+        _ROLE_GEOM.reset(tok)
 
 
 def _role_candidate(dev: DDevice) -> str | None:
     """The derived role block file for an instance read from a file that names its model's role block (or the
     gate's cell symbol / derived block of that model), when its pins are the block's; else None."""
-    hit = _ROLE_GEOM.get(str(dev.model or "").lower()) if dev.kind == "subckt" else None
+    hit = _ROLE_GEOM.get().get(str(dev.model or "").lower()) if dev.kind == "subckt" else None
     if hit is None or Path(str(dev.symbol or "")).name not in hit[0]:
         return None
     for f in hit[1]:
@@ -1929,7 +1953,7 @@ __all__ = [
     "HOUSE", "HOUSE_DIR", "HouseSym", "LABEL_SYMS", "GeometryMismatch", "XschemError", "Placement",
     "build_house_library", "house_library_up_to_date", "house_symbol", "house_symbol_text", "engine_to_house",
     "block_house", "role_block", "role_block_file", "role_block_sides", "symbol_text", "COUPLING_SYM",
-    "use_role_blocks", "DEVICE_SYM_PREFIX", "device_symbol", "register_device_symbol",
+    "use_role_blocks", "using_role_blocks", "DEVICE_SYM_PREFIX", "device_symbol", "register_device_symbol",
     "coupling_slots", "missing_couplings", "completed_couplings", "misplaced_couplings", "coupling_box",
     "solve_placement", "xs_xf", "xs_to_drawing_orient", "drawing_to_xs_orient", "to_sch_text", "write_xschem",
     "read_xschem", "read_sch", "parse_sch", "parse_sym", "parse_props", "load_sym", "library_dirs", "drawing_circuit",

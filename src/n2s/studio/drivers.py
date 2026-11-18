@@ -956,7 +956,8 @@ def run_fixed(session, client, arm: str, budget: Budget | None = None, *, prior=
               exemplars: int | None = None, repair: int | None = None, log=None) -> dict:
     """The framework drives the tools at fixed steps (see the module docstring). Returns the run record (also
     written to <out>/run.json). `exemplars`: k exemplars in the request (default 0 for llm_plan / llm_loop, 3 for the
-    draft arms); `repair`: repair rounds of the draft (default 2); `rounds`: look -> fix rounds of the loop arms."""
+    draft arms; both show the version-2 exemplar section, exemplar_section); `repair`: repair rounds of the draft
+    (default 2); `rounds`: look -> fix rounds of the loop arms."""
     t0 = time.time()
     name, k, knobs = _parse_arm(arm, k)
     if name == "oracle":
@@ -1057,10 +1058,23 @@ def run_fixed(session, client, arm: str, budget: Budget | None = None, *, prior=
     brief_text = b.text if not b.is_error else f"(brief not available: {b.text[:200]})"
     rationale = proposal_rationale(wb.proposal)
     ex_text = ""
-    rec["config"].update({"exemplars_k": int(exemplars or 0), "look_rounds": rounds if name == "llm_loop" else 0})
+    # the exemplars the method's draft request shows (version 2: similarity >= EX_MIN_SIM, the top one transferred
+    # onto the query's devices; run_draft), so the no-draft ablation (llm_loop+ex3) differs from the method by the
+    # draft only (merge review finding 6: it showed the version-1 exemplars); versions recorded as run_draft does
+    rec["config"].update({"exemplars_k": int(exemplars or 0), "look_rounds": rounds if name == "llm_loop" else 0,
+                          "brief": True, "brief_version": wb.brief_version,
+                          "exemplars_version": 2 if exemplars else None,
+                          "ex_min_sim": EX_MIN_SIM if exemplars else None})
     if exemplars:
-        e = wb.call("exemplars", {"k": int(exemplars)})
-        ex_text = "" if e.is_error else "\n# Exemplars\n" + e.text + "\n"
+        e = wb.call("exemplars", {"k": int(exemplars), "min_sim": EX_MIN_SIM})
+        if e.is_error:
+            rec["notes"].append(f"exemplars not available: {e.text[:200]}")
+        else:
+            rec["exemplars"] = _exemplar_info(session, e.data)
+            sec, rec["config"]["exemplar_transfer"] = exemplar_section(session, (e.data or {}).get("exemplars") or [])
+            ex_text = "\n" + sec + "\n" if sec else ""
+            if not sec:
+                rec["notes"].append(f"no close exemplar (topology similarity >= {EX_MIN_SIM}): no exemplar section")
     user = PLAN_REQUEST.format(
         name=session.name, deck=session.deck_text.strip(), brief=brief_text, base=base,
         plan=json.dumps(plan, indent=1),

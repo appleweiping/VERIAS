@@ -395,8 +395,27 @@ def holdout_ids(subsets_path=None, manifest_path=None, *, sim: float = NEAR_DUPL
             "ids": sorted(held | set(near))}
 
 
+_HELD: dict = {}
+
+
+def holdout_set() -> frozenset:
+    """holdout_ids()["ids"] of the current DEV_SUBSETS.json and manifest, computed once per process and file state
+    (about 3 s); empty without DEV_SUBSETS.json."""
+    files = [Path(SUBSETS), Path(MANIFEST)]
+    if not files[0].exists():
+        return frozenset()
+    key = tuple((str(f), f.stat().st_size, f.stat().st_mtime_ns) for f in files)
+    got = _HELD.get(key)
+    if got is None:
+        got = frozenset(holdout_ids()["ids"])
+        _HELD.clear()
+        _HELD[key] = got
+    return got
+
+
 def exemplars(session, k: int = 3, *, index=None, exclude_ids=(), min_sim: float = 0.0,
-              exclude_family: bool = True, max_sim: float | None = NEAR_DUPLICATE_SIM) -> list[dict]:
+              exclude_family: bool = True, max_sim: float | None = NEAR_DUPLICATE_SIM,
+              exclude_holdout: bool | None = None) -> list[dict]:
     """The k dev official drawings most similar in topology to the session's circuit.
 
     Each result: {rank, id, sim, split ('dev'), source, type, complexity, title, grid {device: [row, col, kind,
@@ -406,7 +425,11 @@ def exemplars(session, k: int = 3, *, index=None, exclude_ids=(), min_sim: float
     - every dev pair of the same topology family are excluded, so a dev run never sees its own official drawing;
     and, since a family label does not catch every duplicate (dev ag-2533 and ag-2519 are isomorphic, sim 1.0, in
     different families, and their official drawings agree at DF-X 0.76), every exemplar with sim >= `max_sim` too
-    (None: no such cut). A query that is not a benchmark pair (a user's own netlist) keeps its near duplicates."""
+    (None: no such cut). A query that is not a benchmark pair (a user's own netlist) keeps its near duplicates.
+    A held-out dev query (a dev evaluation pair: holdout_set, the families of dev_confirm90 and their near duplicates)
+    sees no held-out pair at all (`exclude_holdout`, default: exactly then), as the prior and the conventions are
+    fitted without them: a dev evaluation pair is never shown another evaluation pair's official drawing (merge
+    review finding 16: ag-2455 / ag-2456, ag-1047 / ag-1077 were each other's top exemplars, ag-3257 had ag-3352)."""
     ok = dev_ids()                                   # the current manifest's dev (exact) pairs
     entries = load_index() if index is None else [e for e in index if e.get("split") == "dev"]
     for e in entries:
@@ -418,6 +441,10 @@ def exemplars(session, k: int = 3, *, index=None, exclude_ids=(), min_sim: float
     fam = _family_of(name) if exclude_family else None
     if fam:
         excl |= {pid for pid, row in ok.items() if row.get("family") == fam}
+    if exclude_holdout is None:
+        exclude_holdout = bool(name) and name in ok and name in holdout_set()
+    if exclude_holdout:
+        excl |= holdout_set()
     cut = max_sim if (max_sim is not None and _family_of(name) is not None) else None
     scored = []
     for e in entries:

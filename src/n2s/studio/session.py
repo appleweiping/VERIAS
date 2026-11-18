@@ -131,6 +131,15 @@ class Session:
 
     # ------------------------------------------------------------------ the gate
     def stage(self, dr: Drawing, *, tag: str, parent, source: str, plan=None, ops=None) -> Version:
+        from ..io import xschem as XS
+
+        # role block instances keep the role geometry in any orientation: this session's role blocks, for this
+        # thread only (merge review finding 1: a process-wide registry was replaced by a pair staged in another
+        # thread while this one drew its cells, so its draft failed or its cell symbol lost the role sides)
+        with XS.using_role_blocks(self.blocks):
+            return self._stage(dr, tag=tag, parent=parent, source=source, plan=plan, ops=ops)
+
+    def _stage(self, dr: Drawing, *, tag: str, parent, source: str, plan=None, ops=None) -> Version:
         from .. import drawcheck as DC
         from .. import verify as V
         from ..fidelity import compactness
@@ -150,7 +159,6 @@ class Session:
         if cells and not any(x.kind == "subckt" and x.name in dr.devices for x in self.circuit.devices):
             cells = []   # a flat drawing (no instance of the deck drawn, e.g. the EEschematic arm's flattened deck):
             #              no cell schematic is drawn or delivered; the gate compares the flattened top as before
-        XS.use_role_blocks(self.blocks)          # role block instances keep the role geometry in any orientation
         xd = [d]                                                   # cell .sch/.sym live next to the top
         passes = []
         # mutual inductances (K cards) the drawing lacks are completed by the writer from the deck (a connectivity-

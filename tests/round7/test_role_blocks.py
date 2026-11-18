@@ -350,3 +350,75 @@ def test_drawn_cells_carry_their_parameter_defaults(tmp_path):
     sym.write_text(re.sub(r'template="[^\n]*"', 'template="name=X1"', sym.read_text()))
     msgs = [str(x) for x in V.compare_named(s.circuit, X.xschem_circuit(v.sch, extra_dirs=[v.dir])).diffs]
     assert "[xf] .subckt xf: parameter k=1 is missing in the drawing" in msgs and len(msgs) == 3
+
+
+# ============================================================================================ merge review (r7-llm)
+FLAT = """\
+* flat deck staged by another thread
+R1 a b 1k
+R2 b 0 2k
+C1 b 0 1p
+.end
+"""
+
+
+def test_role_blocks_are_per_thread():
+    """Merge review finding 1: the role geometry registry was one process-wide dict, replaced by every stage. It is
+    per context now: a set in another thread does not reach this one, and using_role_blocks restores on exit."""
+    import threading
+
+    b = XH.role_blocks(_circuit())
+    assert X._ROLE_GEOM.get() == {}
+    with X.using_role_blocks(b):
+        assert set(X._ROLE_GEOM.get()) == {"ota", "cmpb"}
+        seen = {}
+
+        def other():
+            seen["before"] = dict(X._ROLE_GEOM.get())       # a new thread starts without this thread's blocks
+            X.use_role_blocks(None)                         # another session's stage (no role blocks)
+            seen["after"] = dict(X._ROLE_GEOM.get())
+
+        th = threading.Thread(target=other)
+        th.start()
+        th.join()
+        assert seen == {"before": {}, "after": {}}
+        assert set(X._ROLE_GEOM.get()) == {"ota", "cmpb"}   # untouched here
+    assert X._ROLE_GEOM.get() == {}
+
+
+@needs_xschem
+def test_role_block_draft_staged_while_another_thread_stages(tmp_path, monkeypatch):
+    """Merge review finding 1 (run_studio / run_direct --jobs 2): while this thread's stage drew its cells with the
+    engine, another pair staged in another thread replaced the role geometry, so a correct draft whose instances of
+    one cell are drawn in different rotations failed with GeometryMismatch (and a single rotated instance gave its
+    rotated geometry to the cell symbol). Deterministic: the other thread stages a flat deck inside write_design."""
+    import threading
+
+    import n2s.engine7 as E
+    from n2s.studio.session import Session
+
+    real = E.realize_plan
+    me = threading.current_thread()
+    others = []
+
+    def realize_with_another_stage(*a, **k):
+        if threading.current_thread() is me and not others:      # once, from this thread's write_design
+            def other():
+                s2 = Session(FLAT, tmp_path / "flat", "flat", render=False)
+                others.append(s2.from_plan({}, "rules").deliverable)
+
+            th = threading.Thread(target=other)
+            th.start()
+            th.join()
+        return real(*a, **k)
+
+    s = Session(DECK2, tmp_path / "job", "dut", render=False)
+    draft = _draft_from_hints(s, tmp_path / "job" / "drafts" / "d.sch", orient={"X3": (2, 0)})
+    monkeypatch.setattr(E, "realize_plan", realize_with_another_stage)
+    v = s.from_sch(draft, "d", None, source="llm")
+    assert others and all(others)                           # the other pair really staged meanwhile
+    assert v.deliverable, v.checks
+    assert re.search(r"^C \{\S+\.sym\} \S+ \S+ 2 0 \{name=X3 ", Path(v.sch).read_text(), re.M)
+    cell_sym = (Path(v.dir) / "ota.sym").read_text()                          # the shipped (unrotated) role block
+    assert re.findall(r"^B 5 .*$", cell_sym, re.M) == re.findall(r"^B 5 .*$", (tmp_path / "job" / "ota.sym")
+                                                                  .read_text(), re.M)

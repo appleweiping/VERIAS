@@ -55,3 +55,29 @@ def test_the_conventions_and_the_hold_out_prior_were_fitted_without_them():
     assert ev["holdout_pairs"] == len(h["ids"]) and set(ev["holdout_near_duplicates"]) == set(h["near_duplicates"])
     man = json.loads((ROOT / "data/r7_bench/manifest.json").read_text())["pairs"]
     assert ev["circuits"] == sum(1 for r in man if r["split"] == "dev") - len(h["ids"])
+
+
+def test_a_dev_evaluation_pair_sees_no_held_out_exemplar():
+    """Merge review finding 16: the exemplar pool of a dev evaluation query kept the other evaluation pairs, so
+    ag-2455 and ag-2456 (adjacent ids, other families, sim 0.92) were each other's transferred grid, ag-1047 /
+    ag-1077 too, and ag-3257 got ag-3352. A held-out query now sees no held-out pair (as the prior and the
+    conventions); a val / test query, a dev pair outside the hold-out and a user's netlist keep the whole dev pool."""
+    from types import SimpleNamespace
+
+    from n2s.bench7 import load_design
+
+    held = T.holdout_set()
+    assert held == frozenset(T.holdout_ids()["ids"])
+
+    def q(pid, name=None):
+        return SimpleNamespace(circuit=load_design((T.BENCH / pid / "input.sp").read_text(), pid, flatten=False),
+                               name=name or pid)
+
+    for pid, was in (("ag-2455", "ag-2456"), ("ag-2456", "ag-2455"), ("ag-1047", "ag-1077"), ("ag-3257", "ag-3352")):
+        ex = T.exemplars(q(pid), 5, min_sim=0.6)
+        assert not {e["id"] for e in ex} & held, pid
+        old = T.exemplars(q(pid), 1, min_sim=0.6, exclude_holdout=False)
+        assert old and old[0]["id"] == was                  # what the pool gave before
+    assert [e["id"] for e in T.exemplars(q("ag-2455"), 1, min_sim=0.6)] == ["ag-2451"]
+    # a user's own netlist of the same circuit keeps the evaluation pairs (not a benchmark query)
+    assert "ag-2456" in {e["id"] for e in T.exemplars(q("ag-2455", "my_own_netlist"), 3, min_sim=0.6)}

@@ -35,7 +35,9 @@ in_tokens, model_latency_s, time, cost_usd_notional, infra_error, steps, couplin
   * df_x_without_port_terms: DF-X without port_side and label_f1 (this arm's ports are placed by our heuristic, not by
     EEschematic);
   * couplings_added: the K cards the framework completed - the gate's top-level completions plus the flattened
-    sub-circuit K cards (couplings_flattened, written before the gate).
+    sub-circuit K cards (couplings_flattened, written before the gate);
+  * python_hash_seed: $PYTHONHASHSEED of the run (None when unset). Before the merge review (finding 3) the
+    wire_correct prompts listed a set in hash order, so a re-run under another seed missed the replay cache there.
 
 Budget: the paper's VCoT caps are fixed (eeschematic7.MAX_PLACE_ITERS / MAX_WIRE_ITERS); --max-calls (default 150, round
 6b's guard) stops the pipeline after that many answered calls, the drawing then goes on as it stands (recorded:
@@ -267,7 +269,9 @@ def run_pair(pid: str, split: str, out_root, client_factory, *, code: dict | Non
     arm = arm_label(max_calls)
     out = Path(out_root) / split / arm / pid
     rec = {"pair": pid, "arm": arm, "split": split, "harness": HARNESS, **(code or {}), "profile": profile,
-           "config": E7.config(max_calls)}
+           "config": E7.config(max_calls),
+           # the prompts no longer depend on it (merge review finding 3); recorded for the pairs run before
+           "python_hash_seed": os.environ.get("PYTHONHASHSEED")}
     why = guard_dir(out)
     if why:
         return {**rec, "refused": why, "error": f"refused: {why}"}
