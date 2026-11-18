@@ -6,6 +6,10 @@ drawing in the editor-neutral IR. The plan is the round-2 placer's dict:
   rows/cols   {device: index}                soft targets
   blocks, block_order                        functional groups and their left-to-right order
   label_nets  [net]                          nets drawn with labels instead of one wire tree
+  label_policy {rate, span} | "none"         long multi-pin nets labelled after placement (n2s.labelpolicy;
+                                             readability step s3): by default (key absent) only when the plan has
+                                             no label_nets key; explicit thresholds add to the plan's label_nets;
+                                             "none" turns it off. Recorded in info["label_policy"]
   islands     true | false                   whether the label nets cut the circuit into islands placed side by side
                                              (n2s.place.plan_islands; default: false when the plan has rows / cols,
                                              else true); recorded in info["islands"] = {cut, n, auto_labels, pinned}
@@ -81,7 +85,23 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
     # a declared interface fall back to name-classified ports as in round 2.
     port_nets = {p_ for p_ in declared if p_ not in rails} if declared else \
         {n for n in c.nets() if classify_port(n) in ("in", "out", "bias", "clk")}
-    lnets = set(plan.get("label_nets") or []) | set(getattr(pl, "auto_labels", set()))
+    # readability step s3 (spec C2): long multi-pin nets of a plan without its own label list are labelled after
+    # placement (n2s.labelpolicy); they go through realize's all-or-nothing label path like every label net
+    from .labelpolicy import params as policy_params, policy_labels
+    pol, pol_mode = policy_params(plan)
+
+    def label_set(pl_):
+        """(label nets, policy report) for placement pl_: the plan's, the island bridges and the policy's."""
+        base = set(plan.get("label_nets") or []) | set(getattr(pl_, "auto_labels", set()))
+        rep = {"mode": pol_mode, "rate": (pol or {}).get("rate"), "span": (pol or {}).get("span"), "nets": [],
+               "excluded": {}}
+        if pol is None:
+            return base, rep
+        add, r_ = policy_labels(c, pl_, plan, pol, labelled=base)
+        rep.update(r_)
+        return base | add, rep
+
+    lnets, pol_rep = label_set(pl)
 
     def ok(s_):
         ext, _ = extract(read_drawio(to_drawio(s_)))
@@ -116,7 +136,7 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
         for kept, soft in tries:
             soft["rows"], soft["cols"] = dict(pl.row), dict(pl.col)
             pl_s = place(c, st, plan=soft, time_limit=time_limit, seed=seed)
-            lnets_s = set(plan.get("label_nets") or []) | set(getattr(pl_s, "auto_labels", set()))
+            lnets_s, pol_rep_s = label_set(pl_s)
             sch_s, rung_s, exact_s, pl_lab_s = pitch_ladder(pl_s, lnets_s)
             if exact_s:
                 pin_extra["pin_relaxed"] = {"rung": rung_s, "two_terminal_pose": kept, "why": (
@@ -125,6 +145,7 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
                                               "exactly)"))}
                 pin_extra["pin_report"] = getattr(pl, "pin_report", {}) or {}
                 sch, rung, exact, port_labelled, pl, pinned = sch_s, rung_s, exact_s, pl_lab_s, pl_s, False
+                pol_rep = pol_rep_s
                 break
     if not exact:
         all_nets = {n for n in c.nets() if not (is_ground(n) or is_supply(n))}
@@ -146,7 +167,12 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
             "pinned": pinned,
             # the placement mode (place.plan_islands / plan["islands"]): cut into n islands or one placement
             "islands": {"cut": bool(getattr(pl, "islands_cut", False)), "n": int(getattr(pl, "n_islands", 1) or 1),
-                        "auto_labels": sorted(getattr(pl, "auto_labels", set()) or ()), "pinned": pinned}}
+                        "auto_labels": sorted(getattr(pl, "auto_labels", set()) or ()), "pinned": pinned},
+            # the label policy (n2s.labelpolicy; plan["label_policy"]): mode, thresholds, the nets it labelled, the
+            # nets it kept as wires (why), and those of its nets that realize rolled back to wires; the all-label
+            # fallback rungs label every net anyway (rung >= len(PITCH_LADDER))
+            "label_policy": {**pol_rep, "rolled_back": sorted(set(pol_rep["nets"]) &
+                                                               set(sch.meta.get("label_rollbacks", []) or []))}}
     if pin_req:                            # what pinning split, filled in, could not honour; refused / relaxed
         rep = getattr(pl, "pin_report", None) or pin_extra.pop("pin_report", None) or {}
         pin_extra.pop("pin_report", None)

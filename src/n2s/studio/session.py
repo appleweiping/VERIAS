@@ -88,6 +88,8 @@ class Session:
         v.metrics["route_failed"] = r.info.get("route_failed")
         if r.info.get("islands") is not None:      # the placement mode (ops.adherence reads plan["islands"] from it)
             v.metrics["islands"] = r.info["islands"]
+        if r.info.get("label_policy") is not None:  # the label policy's nets (ops.adherence reads label_policy)
+            v.metrics["label_policy"] = r.info["label_policy"]
         if (plan or {}).get("pin"):       # pinned placement (n2s.pinplace): what it split / filled / could not do,
             v.metrics["pin"] = {"pinned": bool(r.info.get("pinned")), "splits": r.info.get("pin_splits", []),
                                 **(r.info.get("pin") or {}),           # and whether it was refused or relaxed

@@ -54,6 +54,13 @@ Plan keys beyond the engine plan of engine7 (all honoured by place.py / realize.
     first      {dev: role | net}   (axis ... first) the pin (role, or the net on it) drawn on top / on the left (switches:
                                    on the left); stored as the role. Both keys are honoured by the soft placer and by
                                    pinned plans (n2s.pinplace.two_terminal_pose)
+    label_policy {rate, span} | "none"  (label_policy) long multi-pin nets labelled after placement (n2s.labelpolicy);
+                                   default (key absent): on with {rate 0.2, span 4} when the plan has no label_nets
+                                   key, off when it has one; given thresholds add to label_nets. A label_net op on a
+                                   plan without label_nets writes the default thresholds into the plan, so the policy's
+                                   labels stay (the note says so); wire_net keeps a net out of it. Its readback is the
+                                   label-policy record of the version that drew the plan (Version.metrics
+                                   ["label_policy"]: the nets it chose) against the drawn label nets
 """
 from __future__ import annotations
 
@@ -140,6 +147,17 @@ _reg("islands", "plan", {"value": {"type": "boolean", "description": "true: cut 
      ("value",), "true: the label nets (and automatic bridge labels on in/bias/clk nets) cut the circuit into islands "
      "placed side by side; false: one placement of every device, label nets still drawn as labels (default without "
      "this op: false when the plan has rows/cols, else true)")
+_reg("label_policy", "plan", {"mode": {"type": "string", "enum": ["on", "none"],
+                                        "description": "on (default): the policy with rate / span; none: off"},
+                               "rate": {"type": "number", "minimum": 0, "maximum": 1,
+                                        "description": "official label rate of the net's class and fan-out (default "
+                                                       "0.2)"},
+                               "span": {"type": "integer", "minimum": 0,
+                                        "description": "slot span of its devices, rows + columns (default 4)"}},
+     (), "the engine's label policy after placement: label every long multi-pin net that official drawings usually "
+     "label (rate) and whose devices lie far apart (span), in addition to label_nets; never rails, wire_nets, "
+     "port_side nets or supply-like nets. mode none turns it off (without this op it is on only when the plan has no "
+     "label_nets)", ("mode", "rate", "span"))
 _reg("axis", "plan", {"dev": _DEV, "axis": {"type": "string", "enum": ["V", "H"]},
                      "first": {"type": "string", "description": "pin role (p/n; diode a/k) or the net on that pin"}},
      ("dev",), "two-terminal part (R, C, L, diode, source): drawn vertically (V) or horizontally (H; not sources), "
@@ -326,6 +344,8 @@ def decision_id(dec: dict) -> str:
         return f"port_side:{dec['net']}"
     if t == "islands":
         return "islands"
+    if t == "label_policy":
+        return "label_policy"
     if t in ("axis", "first"):
         return f"{t}:{dec['dev']}"
     return f"{t}:{json.dumps(dec, sort_keys=True, default=str)}"
@@ -372,6 +392,8 @@ def plan_decisions(plan: dict) -> list[dict]:
         out.append({"type": "port_side", "net": n, "side": s})
     if isinstance(plan.get("islands"), bool):
         out.append({"type": "islands", "value": plan["islands"]})
+    if isinstance(plan.get("label_policy"), (dict, str)):
+        out.append({"type": "label_policy", "value": copy.deepcopy(plan["label_policy"])})
     for key in ("axis", "first"):
         v = plan.get(key)
         for dev, x in (v.items() if isinstance(v, dict) else ()):
@@ -404,6 +426,8 @@ def decision_value_key(dec: dict) -> tuple:
         return (t, dec.get("net"))
     if t == "islands":
         return (t, dec.get("value"))
+    if t == "label_policy":
+        return (t, json.dumps(dec.get("value"), sort_keys=True, default=str))
     if t in ("axis", "first"):
         return (t, dec.get("dev"), dec.get(t))
     return (t, json.dumps({k: v for k, v in dec.items() if k != "id"}, sort_keys=True, default=str))
@@ -479,11 +503,13 @@ def _wanted_role(dev: DDevice, value):
     return None
 
 
-def adherence(plan: dict, drawing: Drawing, placement: dict | None = None) -> list[dict]:
+def adherence(plan: dict, drawing: Drawing, placement: dict | None = None, labels: dict | None = None) -> list[dict]:
     """Plan-adherence readback: one entry {decision, id, honoured, detail} per plan decision (see the module doc).
     `placement` is the placement record of the version that drew the plan ({"cut": bool, "n": islands}; engine7
     Realized.info["islands"]): the islands decision is read from it (a drawing does not show it); without it that
-    decision is reported not honoured ('no placement record')."""
+    decision is reported not honoured ('no placement record'). `labels` is that version's label-policy record
+    (engine7 Realized.info["label_policy"]: mode, rate, span, nets): the label_policy decision is honoured when the
+    engine ran the policy as asked and every net it chose is drawn with labels."""
     from ..fidelity import cluster_ranks, pitch
 
     dr = drawing
@@ -614,6 +640,28 @@ def adherence(plan: dict, drawing: Drawing, placement: dict | None = None) -> li
             add(dec, cut == want, (f"placed as {n_isl} island(s) (cut at the label nets)" if cut else
                                    "placed as one placement (no island cut)") +
                 ("" if cut == want else ("; a pinned plan is always one placement" if placement.get("pinned") else "")))
+        elif t == "label_policy":
+            want = dec["value"]
+            if not isinstance(labels, dict) or "mode" not in labels:
+                add(dec, False, "no label-policy record for this version (the policy's choice is made by the engine "
+                                "that drew the plan)")
+                continue
+            if want == "none":
+                ok = labels.get("mode") == "none" and not labels.get("nets")
+                add(dec, ok, "policy off" if ok else f"policy ran ({labels.get('mode')}): {labels.get('nets')}")
+                continue
+            want = want if isinstance(want, dict) else {}
+            asked = {"rate": float(want.get("rate", 0.2)), "span": int(want.get("span", 4))}
+            ran = labels.get("mode") == "explicit" and labels.get("rate") is not None and \
+                abs(float(labels["rate"]) - asked["rate"]) < 1e-9 and labels.get("span") == asked["span"]
+            chosen = list(labels.get("nets") or [])
+            wired = [n for n in chosen if n not in lnets]
+            add(dec, ran and not wired,
+                (f"policy rate {labels.get('rate')}, span {labels.get('span')}: labelled {chosen or 'no net'}"
+                 if ran else f"policy not run as asked (record: {labels.get('mode')}, rate {labels.get('rate')}, "
+                             f"span {labels.get('span')})") +
+                (f"; drawn as wires: {wired}" if wired else "") +
+                (f"; kept as wires: {sorted(labels.get('excluded') or {})}" if labels.get("excluded") else ""))
         elif t in ("axis", "first"):
             dev = dr.devices.get(dec["dev"])
             if dev is None:
@@ -636,14 +684,15 @@ def adherence(plan: dict, drawing: Drawing, placement: dict | None = None) -> li
     return out
 
 
-def placement_record(session, v) -> dict | None:
-    """The placement record (Version.metrics["islands"], set by Session.from_plan) of the version that drew `v`'s
-    drawing: `v`'s own, else the nearest ancestor's (an editor version keeps its base's placement)."""
+def placement_record(session, v, key: str = "islands") -> dict | None:
+    """The placement record (Version.metrics["islands"], set by Session.from_plan; `key` "label_policy": the label
+    policy's record) of the version that drew `v`'s drawing: `v`'s own, else the nearest ancestor's (an editor version
+    keeps its base's placement and labels)."""
     seen = set()
     cur = v
     while cur is not None and cur.idx not in seen:
         seen.add(cur.idx)
-        rec = (cur.metrics or {}).get("islands")
+        rec = (cur.metrics or {}).get(key)
         if isinstance(rec, dict):
             return rec
         if cur.parent is None:
@@ -664,7 +713,7 @@ def annotate_adherence(session, v):
         dr = session.drawing(v.idx)
     except (OSError, ValueError, KeyError):
         return None
-    adh = adherence(v.plan, dr, placement_record(session, v))
+    adh = adherence(v.plan, dr, placement_record(session, v), placement_record(session, v, "label_policy"))
     try:
         (Path(v.dir) / "adherence.json").write_text(json.dumps(adh, indent=1, default=str))
     except OSError:
@@ -884,12 +933,25 @@ def apply_plan_ops(plan: dict, ops: list, circuit) -> tuple:
                 n = nm.net(a["net"])
                 if _is_rail(n):
                     raise ValueError(f"{n} is a supply/ground rail: rails are drawn with their markers")
+                had_labels = "label_nets" in p
                 ln = [x for x in p.get("label_nets") or [] if x != n]
                 wn = [x for x in p.get("wire_nets") or [] if x != n]
                 (ln if name == "label_net" else wn).append(n)
-                p["label_nets"], p["wire_nets"] = ln, wn
+                p["wire_nets"] = wn
                 if not wn:
                     p.pop("wire_nets")
+                # a plan without its own label list gets the engine's label policy (n2s.labelpolicy); giving it one
+                # would turn the policy off, so a label_net writes the default thresholds into the plan (the policy's
+                # labels stay) and a wire_net leaves the list absent
+                if had_labels or ln:
+                    p["label_nets"] = ln
+                if name == "label_net" and not had_labels and "label_policy" not in p:
+                    from ..labelpolicy import DEFAULT as _LP_DEFAULT
+                    p["label_policy"] = dict(_LP_DEFAULT)
+                    decs.append({"type": "label_policy", "value": dict(_LP_DEFAULT)})
+                    note = (f"the plan had no label list, so the engine's label policy labelled its long nets; it "
+                            f"stays on (label_policy {dict(_LP_DEFAULT)} written into the plan; label_policy "
+                            f"mode none turns it off)")
                 decs.append({"type": "label" if name == "label_net" else "wire", "net": n})
             elif name == "port_side":
                 n = nm.net(a["net"])
@@ -906,6 +968,28 @@ def apply_plan_ops(plan: dict, ops: list, circuit) -> tuple:
                 val = _bool(a["value"], "value")
                 p["islands"] = val
                 decs.append({"type": "islands", "value": val})
+            elif name == "label_policy":
+                mode = str(a.get("mode") or "on").strip().lower()
+                if mode not in ("on", "none"):
+                    raise ValueError(f"mode must be on or none, got {a.get('mode')!r}")
+                rate, span = a.get("rate"), a.get("span")
+                if mode == "none":
+                    if rate is not None or span is not None:
+                        raise ValueError("mode none takes no rate / span")
+                    val = "none"
+                else:
+                    from ..labelpolicy import DEFAULT as _LP_DEFAULT
+                    val = dict(_LP_DEFAULT)
+                    if rate is not None:
+                        if isinstance(rate, bool) or not isinstance(rate, (int, float)) or not 0 <= rate <= 1:
+                            raise ValueError(f"rate must be a number in [0, 1], got {rate!r}")
+                        val["rate"] = float(rate)
+                    if span is not None:
+                        if isinstance(span, bool) or not isinstance(span, int) or span < 0:
+                            raise ValueError(f"span must be a whole number >= 0, got {span!r}")
+                        val["span"] = span
+                p["label_policy"] = val
+                decs.append({"type": "label_policy", "value": val})
             elif name == "axis":
                 dev = nm.dev(a["dev"])
                 kind = nm.kind(dev)

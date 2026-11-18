@@ -6,6 +6,8 @@ The engine plan is the common currency of every decision source (STUDIO_SPEC.md)
                 a transistor drawn sideways (rotated by 90 degrees: drain/collector pointing left or right), whose gate
                 side would only be a tie-break and which the engine draws upright anyway;
   label_nets    nets the drawing joins by name (more than one wired piece and a label/marker on the net), minus rails;
+                always emitted (also empty): the drawing's own label decisions, so the engine's label policy after
+                placement (n2s.labelpolicy, plan key label_policy; readability step s3) stays off for these plans;
   port_side     side of each port label relative to the device bounding box;
   axis          per two-terminal part: 'V' if its two pins differ more in y than in x, else 'H';
   first         per two-terminal part: the pin role drawn on top (V) or on the left (H), by net (a non-polar part whose
@@ -365,8 +367,8 @@ def sanitize_plan(session, plan: dict) -> tuple[dict, dict]:
     """(plan, dropped): `plan` (e.g. plan_from_drawing's result) reduced to what tools.plan_problems accepts for this
     session's circuit. dropped = {key: [{"item", "why"}]} lists everything removed (an empty dict when nothing was).
     Rows / columns / orientation of unknown devices, unknown nets, port sides of nets that are not declared ports,
-    malformed values (e.g. an `islands` that is not a boolean), and non-plan keys (e.g. 'source') are dropped; a key
-    that plan_problems still rejects as a whole is dropped last."""
+    malformed values (e.g. an `islands` that is not a boolean, a `label_policy` rate outside [0, 1]), and non-plan
+    keys (e.g. 'source') are dropped; a key that plan_problems still rejects as a whole is dropped last."""
     from .tools import PLAN_KEYS, engine_plan, plan_problems
 
     c = session.circuit
@@ -427,6 +429,8 @@ def sanitize_plan(session, plan: dict) -> tuple[dict, dict]:
         p["port_side"] = keep
     if "islands" in p and not isinstance(p["islands"], bool):
         drop("islands", p.pop("islands"), "not a boolean (true: cut the circuit into islands, false: one placement)")
+    if "label_policy" in p:
+        _sanitize_label_policy(p, drop)
     _sanitize_pin_keys(c, p, drop)
     errs = plan_problems(session, p)
     if errs:                                   # anything still rejected: drop the whole key it names
@@ -439,6 +443,29 @@ def sanitize_plan(session, plan: dict) -> tuple[dict, dict]:
             drop("plan", p, "rejected by plan_problems: " + "; ".join(errs)[:300])
             p = {}
     return p, dropped
+
+
+def _sanitize_label_policy(p: dict, drop) -> None:
+    """plan["label_policy"] (n2s.labelpolicy) reduced in place: "none" (any case) is kept as "none"; a dict keeps a
+    rate in [0, 1] and a whole span >= 0 (other entries dropped one by one); anything else is dropped whole."""
+    v = p["label_policy"]
+    if isinstance(v, str) and v.strip().lower() == "none":
+        p["label_policy"] = "none"
+        return
+    if not isinstance(v, dict):
+        drop("label_policy", p.pop("label_policy"), 'not {rate, span} or "none"')
+        return
+    keep = {}
+    for k, x in v.items():
+        num = isinstance(x, (int, float)) and not isinstance(x, bool)
+        if k == "rate" and num and 0 <= x <= 1:
+            keep[k] = float(x)
+        elif k == "span" and num and x >= 0 and float(x) == int(x):
+            keep[k] = int(x)
+        else:
+            drop("label_policy", {k: x}, "rate must be a number in [0, 1], span a whole number >= 0; no other entries"
+                 if k in ("rate", "span") else f"unknown entry {k!r} (rate, span)")
+    p["label_policy"] = keep
 
 
 def _sanitize_pin_keys(c, p: dict, drop) -> None:

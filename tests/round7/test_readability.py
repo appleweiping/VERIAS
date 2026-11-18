@@ -10,7 +10,11 @@ s1 (C3's sideways fix, then C1):
   * the key is exposed: the model-facing draw_plan schema, sanitize_plan, the `islands` plan op, the decision list
     and the adherence readback (read from the placement record, Version.metrics["islands"]).
 
-No model calls; the engine only, plus one test that stages through xschem when it is installed. The inline circuits are
+s2 (C3): the two-terminal axis / first in the soft placer (section s2 below).
+
+s3 (C2): the label policy after placement (n2s.labelpolicy, plan key label_policy; section s3 below).
+
+No model calls; the engine only, plus tests that stage through xschem when it is installed. The inline circuits are
 our own; the comparison with the previous engine reads place.py from git history (skipped without it)."""
 from __future__ import annotations
 
@@ -532,3 +536,236 @@ def test_session_draws_axis_first_through_xschem(tmp_path):
     assert v.deliverable, v.checks
     adh = {a["id"]: a["honoured"] for a in O.annotate_adherence(s, v)}
     assert adh["axis:R1"] and adh["first:R1"] and adh["axis:C1"] and adh["first:C1"]
+
+
+# ============================================================================================== s3: C2 label policy
+# s3 (spec C2): long multi-pin nets of a plan without its own label list are labelled after placement
+# (n2s.labelpolicy): non-rail, >= 2 devices, official label rate of class|fan-out >= 0.2 (n >= 5), slot span >= 4,
+# not in wire_nets / port_side, not supply-like (VBAT, V+/V-, a VIN that powers a transistor). Plan key label_policy
+# {rate, span} | "none": absent = on only without label_nets; given = in addition to label_nets; "none" = off.
+from n2s import labelpolicy as LP  # noqa: E402
+
+BIAS = """* a bias line feeding four branches (n2s readability test circuit)
+.subckt dut VDD VSS OUT1 OUT2 OUT3 OUT4
+M0 VB VB VSS VSS nmos W=2u L=1u
+I0 VDD VB 10u
+M1 OUT1 VB VSS VSS nmos W=2u L=1u
+M2 OUT2 VB VSS VSS nmos W=2u L=1u
+M3 OUT3 VB VSS VSS nmos W=2u L=1u
+M4 OUT4 VB VSS VSS nmos W=2u L=1u
+R1 VDD OUT1 10k
+R2 VDD OUT2 10k
+R3 VDD OUT3 10k
+R4 VDD OUT4 10k
+.ends dut
+.end
+"""
+
+# a fixture with every exclusion: VB (bias, fan-out 6), VG (bias, gate line), CLK, VBAT, VIN feeding PMOS sources,
+# VINP on gates, V+ and an internal net N1; slots are given (no placer), so the label set is deterministic
+POL = """* label-policy fixture (n2s readability test circuit)
+.subckt dut VDD VSS VIN VINP VBAT V+ CLK OUTA OUTB
+M1 OUTA VB VSS VSS nmos
+M2 OUTB VB VSS VSS nmos
+M3 N1 VB VSS VSS nmos
+M4 VB VB VSS VSS nmos
+M5 OUTA VG VIN VIN pmos
+M6 OUTB VG VIN VIN pmos
+M7 VG VG VIN VIN pmos
+M8 N1 VINP VG VSS nmos
+M9 N1 CLK VBAT VSS nmos
+M10 OUTA CLK VBAT VSS nmos
+M11 N2 N2 VIN VIN pmos
+M12 N3 N2 VIN VIN pmos
+M13 N3 N3 VIN VIN pmos
+R1 V+ OUTA 1k
+R2 V+ OUTB 1k
+R3 V+ N1 1k
+I1 VDD VB 1u
+.ends dut
+.end
+"""
+POL_DEVS = ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "M11", "M12", "M13", "R1", "R2", "R3", "I1"]
+
+
+def _spread(c, cols=None):
+    """A placement stand-in: row 0, every device 4 columns from the next (any two devices span >= 4)."""
+    cols = cols or {d.name: 4 * i for i, d in enumerate(c.devices)}
+    return types.SimpleNamespace(row={d: 0 for d in cols}, col=dict(cols))
+
+
+def test_label_policy_params_modes():
+    assert LP.params(None) == (LP.DEFAULT, "default") and LP.params({}) == ({"rate": 0.2, "span": 4}, "default")
+    assert LP.params({"relations": []})[1] == "default"
+    assert LP.params({"label_nets": []}) == (None, "plan_labels")           # a plan's list (even empty) stays
+    assert LP.params({"label_nets": ["X"]}) == (None, "plan_labels")
+    assert LP.params({"label_policy": "none"}) == (None, "none")
+    assert LP.params({"label_policy": "none", "label_nets": ["X"]}) == (None, "none")
+    assert LP.params({"label_policy": {"rate": 0.5}}) == ({"rate": 0.5, "span": 4}, "explicit")
+    assert LP.params({"label_policy": {"span": 2}, "label_nets": ["X"]}) == ({"rate": 0.2, "span": 2}, "explicit")
+    assert LP.params({"label_policy": 3}) == (LP.DEFAULT, "default")          # malformed counts as absent
+
+
+def test_label_policy_set_is_deterministic_and_excludes_rails_wires_ports_and_supplies():
+    c = _circuit(POL)
+    pl = _spread(c)
+    conv = LP.conventions()
+    nets, rep = LP.policy_labels(c, pl, {}, LP.DEFAULT, conv=conv)
+    assert nets == {"VB", "VG", "CLK"} and rep["nets"] == ["CLK", "VB", "VG"]
+    assert rep["excluded"] == {"VBAT": "battery supply name (VBAT)", "V+": "supply name (V+ / V-)",
+                               "VIN": "VIN powering a transistor (regulator input)"}
+    assert not {"VDD", "VSS"} & nets                                          # rails never
+    assert "N1" not in nets and "OUTA" not in nets                            # internal / out nets: low rates
+    assert LP.policy_labels(c, pl, {}, LP.DEFAULT, conv=conv) == (nets, rep)  # deterministic
+    # the plan's wire_nets / port_side keep a net wired; a net already labelled is not reported again
+    nets2, rep2 = LP.policy_labels(c, pl, {"wire_nets": ["VB"], "port_side": {"CLK": "L"}}, LP.DEFAULT,
+                                   labelled={"VG"}, conv=conv)
+    assert nets2 == set() and rep2["excluded"]["VB"] == "in the plan's wire_nets"
+    assert rep2["excluded"]["CLK"] == "the plan gives it a port side" and "VG" not in rep2["excluded"]
+    # thresholds: span (rows + columns) and rate
+    near = _spread(c, {d: i % 3 for i, d in enumerate(POL_DEVS)})
+    assert LP.policy_labels(c, near, {}, LP.DEFAULT, conv=conv)[0] == set()    # every span <= 2
+    assert LP.policy_labels(c, near, {}, {"rate": 0.2, "span": 2}, conv=conv)[0] == {"VB", "VG", "CLK"}
+    assert LP.policy_labels(c, pl, {}, {"rate": 0.95, "span": 4}, conv=conv)[0] == set()
+
+
+def test_label_policy_supply_like_names_and_vin_topology():
+    c = _circuit(POL)
+    assert LP.supply_like(c, "VBAT") and LP.supply_like(c, "Vbat2") and LP.supply_like(c, "V+")
+    assert LP.supply_like(c, "V-") and LP.supply_like(c, "VIN")
+    assert LP.supply_like(c, "VINP") is None                                  # a VIN on a gate is a signal input
+    amp = _circuit(OTA)
+    assert LP.supply_like(amp, "VINP") is None and LP.supply_like(amp, "VOUT") is None
+    # the fan-out counts pins without MOS bulks (as the conventions were fitted): VIN here has 6 sources + 6 bulks
+    assert len(LP.net_pins(c)["VIN"]) == 6
+
+
+def test_label_policy_uses_the_conventions_class_of_the_brief():
+    from n2s.studio import brief as B
+    assert B.net_class is LP.net_class and B.is_clock("CLK") and B.CLOCK_RE.search("phi1")
+    assert LP.conventions() == B.conventions()
+    rate, n, key = LP.label_rate("VB", 6, LP.conventions())
+    assert key == "bias|6+" and n >= LP.MIN_N and rate >= 0.2
+    assert LP.label_rate("N1", 3, LP.conventions())[0] < 0.2                  # internal nets
+
+
+def test_engine_labels_long_nets_only_without_a_plan_label_list():
+    c = _circuit(BIAS)
+    r = realize_plan(c, {}, time_limit=2.0)
+    assert r.exact and r.info["label_policy"]["mode"] == "default" and r.info["label_policy"]["nets"] == ["VB"]
+    assert "VB" in drawn_label_nets(r.drawing) and r.info["label_policy"]["rolled_back"] == []
+    for plan, mode in (({"label_nets": []}, "plan_labels"), ({"label_policy": "none"}, "none")):
+        r2 = realize_plan(c, plan, time_limit=2.0)
+        assert r2.exact and r2.info["label_policy"]["mode"] == mode and r2.info["label_policy"]["nets"] == []
+        assert "VB" not in drawn_label_nets(r2.drawing)
+    r3 = realize_plan(c, {"wire_nets": ["VB"]}, time_limit=2.0)               # wire_nets keep it a wire
+    assert r3.info["label_policy"]["excluded"] == {"VB": "in the plan's wire_nets"}
+    assert "VB" not in drawn_label_nets(r3.drawing)
+    r4 = realize_plan(c, {"label_nets": ["OUT1"], "label_policy": {"span": 2}}, time_limit=2.0)   # explicit: adds
+    assert r4.info["label_policy"]["mode"] == "explicit" and r4.info["label_policy"]["nets"] == ["VB"]
+    assert {"VB", "OUT1"} <= set(r4.drawing.meta.get("label_nets") or []) | drawn_label_nets(r4.drawing)
+
+
+def test_plans_with_a_label_list_draw_exactly_as_with_the_policy_off():
+    # every plan read from a drawing (oracle, oracle_pin, drafts) carries label_nets: the policy must not touch it
+    c = _circuit(OTA)
+    for plan in (OTA_ARR, {**OTA_ARR, "pin": True}, {"relations": [["M1", "left_of", "M2"]], "label_nets": []}):
+        a = realize_plan(c, copy.deepcopy(plan), time_limit=2.0)
+        b = realize_plan(c, {**copy.deepcopy(plan), "label_policy": "none"}, time_limit=2.0)
+        assert a.drawing.to_json() == b.drawing.to_json() and a.info["label_policy"]["nets"] == []
+
+
+def test_dev_pair_vbat_is_never_labelled():
+    import json
+    pid = "i2n-1732"
+    bench = ROOT / "data/external/r7_bench" / pid / "input.sp"
+    if not bench.exists():
+        pytest.skip("benchmark input not present (data/external is not in git)")
+    split = {q["id"]: q["split"] for q in json.loads((ROOT / "data/r7_bench/manifest.json").read_text())["pairs"]}
+    assert split[pid] == "dev"                                               # never val / test here
+    c = _circuit(bench.read_text(), pid)
+    nets, rep = LP.policy_labels(c, _spread(c), {}, LP.DEFAULT)                # Vbat far apart: still excluded
+    assert "Vbat" not in nets and rep["excluded"]["Vbat"] == "battery supply name (VBAT)"
+    r = realize_plan(c, {}, time_limit=2.0)
+    assert r.exact and "Vbat" not in r.info["label_policy"]["nets"]
+
+
+def test_label_policy_key_in_the_model_schema_and_validated():
+    assert "label_policy" in T.MODEL_PLAN_KEYS and T.PLAN_KEYS.count("label_policy") == 1
+    assert T.MODEL_PLAN_SCHEMA["properties"]["label_policy"] is LP.SCHEMA
+    draw = next(d for d in T.tool_defs() if d["name"] == "draw_plan")
+    assert "label_policy" in draw["description"] and len(draw["description"]) <= 900
+    assert "label_policy" in str(draw["inputSchema"])
+    s = types.SimpleNamespace(circuit=_circuit(BIAS))
+    assert T.plan_problems(s, {"label_policy": "none"}) == []
+    assert T.plan_problems(s, {"label_policy": {"rate": 0.3, "span": 5}}) == []
+    assert T.plan_problems(s, {"label_policy": "off"}) == ['plan.label_policy: \'off\' is not "none" (or give '
+                                                          '{rate, span})']
+    assert T.plan_problems(s, {"label_policy": {"rate": 2}}) == ["plan.label_policy.rate: must be <= 1"]
+    assert T.plan_problems(s, {"label_policy": {"span": 1.5}})[0].startswith("plan.label_policy.span: expected")
+    assert "unknown key 'pitch'" in T.plan_problems(s, {"label_policy": {"pitch": 3}})[0]
+
+
+def test_sanitize_keeps_a_valid_label_policy_and_drops_the_rest():
+    s = types.SimpleNamespace(circuit=_circuit(BIAS))
+    p, dropped = sanitize_plan(s, {"label_policy": "None"})
+    assert p == {"label_policy": "none"} and not dropped
+    p, dropped = sanitize_plan(s, {"label_policy": {"rate": 0.4, "span": 3.0}})
+    assert p == {"label_policy": {"rate": 0.4, "span": 3}} and not dropped
+    p, dropped = sanitize_plan(s, {"label_policy": {"rate": 1.5, "span": 3, "pitch": 2}})
+    assert p == {"label_policy": {"span": 3}}
+    assert [d["item"] for d in dropped["label_policy"]] == [{"rate": 1.5}, {"pitch": 2}]
+    p, dropped = sanitize_plan(s, {"label_policy": "off", "label_nets": ["VB"]})
+    assert p == {"label_nets": ["VB"]} and dropped["label_policy"][0]["item"] == "off"
+    assert T.plan_problems(s, sanitize_plan(s, {"label_policy": {"span": -1}})[0]) == []
+
+
+def test_label_policy_op_label_net_keeps_the_policy_and_readback():
+    c = _circuit(BIAS)
+    p, res = O.apply_plan_ops({}, [{"op": "label_policy", "span": 2}], c)
+    assert res[0]["status"] == "applied" and p == {"label_policy": {"rate": 0.2, "span": 2}}
+    assert res[0]["decisions"] == ["label_policy"] and "label_policy(mode, rate, span)" in O.ops_help()
+    p2, res2 = O.apply_plan_ops(p, [{"op": "label_policy", "mode": "none"}], c)
+    assert p2["label_policy"] == "none" and res2[0]["status"] == "applied"
+    for bad in ({"mode": "maybe"}, {"mode": "none", "rate": 0.3}, {"rate": 3}, {"span": -1}, {"span": True}):
+        _, r_ = O.apply_plan_ops({}, [{"op": "label_policy", **bad}], c)
+        assert r_[0]["status"] == "refused", bad
+    _, pin = O.apply_plan_ops({"pin": True}, [{"op": "label_policy", "mode": "none"}], c)
+    assert pin[0]["status"] == "applied"                                     # labels: not a placement setting
+    # label_net on a plan without a label list writes the default policy into it (the policy's labels stay) ...
+    p3, res3 = O.apply_plan_ops({}, [{"op": "label_net", "net": "OUT1"}], c)
+    assert p3 == {"label_nets": ["OUT1"], "label_policy": {"rate": 0.2, "span": 4}}
+    assert set(res3[0]["decisions"]) == {"label:OUT1", "label_policy"} and "stays on" in res3[0]["reason"]
+    # ... a wire_net leaves the list absent (the policy stays on, the net stays a wire); plans with a list: unchanged
+    p4, _ = O.apply_plan_ops({}, [{"op": "wire_net", "net": "VB"}], c)
+    assert p4 == {"wire_nets": ["VB"]} and LP.params(p4)[1] == "default"
+    p5, _ = O.apply_plan_ops({"label_nets": []}, [{"op": "label_net", "net": "OUT1"}], c)
+    assert p5 == {"label_nets": ["OUT1"]}
+    # decisions and readback from the label-policy record
+    decs = O.plan_decisions(p)
+    assert {"type": "label_policy", "value": {"rate": 0.2, "span": 2}, "id": "label_policy"} in decs
+    assert not [d for d in O.plan_decisions({}) if d["type"] == "label_policy"]
+    r = realize_plan(c, p, time_limit=2.0)
+    adh = {a["id"]: a for a in O.adherence(p, r.drawing, r.info["islands"], r.info["label_policy"])}
+    assert adh["label_policy"]["honoured"] and "VB" in adh["label_policy"]["detail"]
+    adh = {a["id"]: a for a in O.adherence(p2, r.drawing, r.info["islands"], r.info["label_policy"])}
+    assert not adh["label_policy"]["honoured"]                                # asked none, the record ran it
+    adh = {a["id"]: a for a in O.adherence(p, r.drawing)}
+    assert not adh["label_policy"]["honoured"] and "no label-policy record" in adh["label_policy"]["detail"]
+    r2 = realize_plan(c, p2, time_limit=2.0)
+    adh = {a["id"]: a for a in O.adherence(p2, r2.drawing, r2.info["islands"], r2.info["label_policy"])}
+    assert adh["label_policy"]["honoured"] and adh["label_policy"]["detail"] == "policy off"
+
+
+@pytest.mark.skipif(__import__("shutil").which("xschem") is None, reason="xschem not installed")
+def test_session_records_the_label_policy_and_reads_it_back(tmp_path):
+    from n2s.studio.session import Session
+    s = Session(BIAS, tmp_path / "s", "bias", render=False, time_limit=2.0)
+    v = s.from_plan({}, "rules")
+    assert v.deliverable, v.checks
+    assert v.metrics["label_policy"]["mode"] == "default" and v.metrics["label_policy"]["nets"] == ["VB"]
+    v2 = s.from_plan({"label_policy": {"rate": 0.2, "span": 4}}, "explicit")
+    assert v2.deliverable, v2.checks
+    adh = O.annotate_adherence(s, v2)
+    assert {a["id"]: a["honoured"] for a in adh}["label_policy"] is True
+    assert O.placement_record(s, v2, "label_policy") == v2.metrics["label_policy"]

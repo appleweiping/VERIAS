@@ -36,6 +36,7 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
+from ..netclass import CLOCK_RE, is_clock, net_class  # noqa: F401 - one definition (n2s.netclass), re-exported
 from ..netlist import Circuit, is_ground, is_supply
 from ..recognize import classify_port, recognize
 
@@ -51,8 +52,6 @@ CTRL = {"nmos": "g", "pmos": "g", "njfet": "g", "pjfet": "g", "npn": "b", "pnp":
 DRAIN = {"nmos": "d", "pmos": "d", "njfet": "d", "pjfet": "d", "npn": "c", "pnp": "c"}
 SOURCE = {"nmos": "s", "pmos": "s", "njfet": "s", "pjfet": "s", "npn": "e", "pnp": "e"}
 SIZE_KEYS = ("w", "l", "nf", "m", "mult", "nfin", "value", "area")
-CLOCK_RE = re.compile(r"clk|phi|ph\d|^ck|clock|^en$|^enb$|^en_|_en$|^rst|reset|^sample|^samp|^track|^hold|^trk",
-                      re.I)
 BIAS_DEV_RE = re.compile(r"bias|ref|tail|cs|load", re.I)
 LARGE = 40                      # devices: above this the brief lists devices by group
 
@@ -88,22 +87,6 @@ def _src(d):
 
 def _diode(d) -> bool:
     return d.kind in TRANS and _ctrl(d) is not None and _ctrl(d) == _drn(d)
-
-
-def is_clock(net: str | None) -> bool:
-    return bool(net) and not _rail(net) and (classify_port(net) == "clk" or bool(CLOCK_RE.search(net)))
-
-
-def net_class(net: str) -> str:
-    """rail_supply | rail_ground | bias | clk | in | out | other (named, unclassified) | internal (auto name)."""
-    if is_ground(net):
-        return "rail_ground"
-    if is_supply(net):
-        return "rail_supply"
-    if is_clock(net):
-        return "clk"
-    c = classify_port(net)
-    return "internal" if c is None else c
 
 
 def _size(d) -> tuple:
