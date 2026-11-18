@@ -228,3 +228,111 @@ or test read.
 **Effect:** offline numbers are in DEV_LOG.md (R0 entry). LLM-direct dev_confirm90 moves 0.622 -> 0.634. Every arm
 goes up (+0.007 to +0.025) and no pair goes down. Paired differences between arms move by at most 0.009. The twin
 ceiling moves 0.785 -> 0.801.
+
+### R1: exemplar-transfer candidate C (LLM-free)
+
+A close dev exemplar's official arrangement, re-keyed to the query's devices and drawn by the engine pinned, is a
+third candidate next to A (Claude's draft) and B (the draft pinned). No model call makes it. Offline numbers are in
+DEV_LOG.md (R1 entry).
+
+**Design**
+- `src/n2s/transfer.py` (new). It is a clean port of the context lens's matcher and transfer
+  (refine-logs/round7/llmdiag_tools/).
+  - `match(cq, ce)`: the prototype's score, then a Hungarian assignment. The score is a base term plus 0.6 times a
+    similarity-flooding neighbourhood term over 4 rounds. The base term has:
+    - kind 1.0 / class 0.5;
+    - WL agreement at rounds 1-3 (0.6 / 0.9 / 1.2);
+    - Jaccard of the (pin role, net class) multisets;
+    - Jaccard of the recognised structural roles;
+    - names: exact name 0.4, name-number rank up to 0.2.
+  - On the 90 dev_confirm90 top exemplars it gives the prototype's device map on 89/90. The 90th is a floating-point
+    tie at sim 0.29.
+- Ties among symmetric devices (`_coherent`, new). A swap of two assignments, or a move to a free exemplar device
+  of the same kind, counts as a tie when it leaves the name-free structural score unchanged (within 1e-6 relative).
+  Among ties:
+  - The swap is kept when it raises the coherence with the query's own structure. Coherence counts:
+    - each query adjacency (devices sharing a non-rail net) whose images are adjacent in the exemplar, weight 1;
+    - each query pair whose images are one pair of the exemplar, weight 2. Pairs are `recognize`'s symmetric,
+      differential and cross-coupled pairs.
+  - Where coherence ties, the swap is kept when it raises the name terms.
+  - A structural difference is never overridden.
+  - The result: each symmetric half stays on one side, and each of the query's pairs lands on one exemplar pair,
+    so it is drawn mirrored where the exemplar is (test: a fully differential stage whose exemplar numbers its
+    loads against its inputs).
+- `net_map`: a majority vote of the matched pins. MOS d/s and passive ends are read straight or crossed, whichever
+  agrees better with the rail and port classes.
+- `transfer_plan`:
+  - Reads `plan_from_drawing(exemplar official, exemplar circuit, pin=True)` and re-keys rows, cols, orient, axis,
+    flip_h, xy and not_carried through the device map. flip_v is dropped when the transistor kinds differ.
+  - `first` is re-bound through the net map. label_nets and port_side go through the net map; rails are left out
+    and port sides are kept only for the query's ports.
+  - Unmatched query devices get no slot, and pinned placement puts them next to their neighbours.
+- `exemplar_transfer(session)`: the gate.
+  - Uses the top exemplar from `topo_sim.exemplars(session, 1)`. The query's family and its near duplicates
+    (sim >= 0.99) are excluded, and val / test pairs are never used. An exemplar sharing the query's family raises.
+  - The gate passes when sim >= `C_MIN_SIM` = 0.6 and match coverage (matched / query devices) >= `C_MIN_COVERAGE`
+    = 0.5.
+  - `load_exemplar` refuses any pair that is not dev with an exact reference.
+- `drivers.exemplar_candidate(wb, rec)`: draws C as a driver-level step, like `import_sch`.
+  - Actor 'exemplar', tag 'exemplarC'. Provenance is tool draw_plan with `from` = "exemplar <id> (sim, coverage)".
+  - It spends no drawing action of the budget.
+  - It records `exemplar_c`: exemplar id, sim, coverage, the gate and why it failed, the device map, the match
+    statistics, the plan's dropped items, the version, its pin report and its time.
+- `run_draft`:
+  - The arms in `C_ARMS` draw C: llm_draft, llm_draft_loop, draft_random_fix.
+  - C is drawn after A, B and the llm_draft checkpoint. A and B keep their version numbers, so the saved replies
+    replay; the probe30 A and B are byte-identical to the pilot's on 30/30.
+  - Both policies (`C_POLICIES`, below) pick among {A, B, C} and are recorded in `selection_c`, and in
+    selection.jsonl as `draft_ABC_<policy>`.
+  - llm_draft still delivers the A / B choice (its own `n_candidates` stays 2). Its record derives two arms:
+    `llm_draft+C` (prefer_c) and `llm_draft+C_learned` (learned).
+  - The loop arms work on the arm's policy choice. Their final selection under prefer_c, with C deliverable, is the
+    best-scored version of C's lineage (`select_policy`, `lineage`).
+  - Knobs:
+    - `-nocopy`: no C. The arm is exactly as before R1: same versions and shas, tested.
+    - `-copylearned`: the loop arms use the learned policy.
+  - `-norealise` keeps C. C is an exemplar drawn by the engine, not a re-realisation of the draft.
+- `exemplar_copy` (new LLM-free arm, `run_exemplar_copy`): C when the gate passes and C is deliverable, else the
+  rules engine (an empty plan). It gives C's own share apart from Claude's.
+- `scripts/r7/run_studio.py`:
+  - Writes the derived arms of llm_draft and llm_draft_loop (`drivers.derived_arms`), with o2 over A, B and C.
+  - Adds `exemplar_c`, `selection_c` and `delivered_from` to the records.
+- `scripts/r7/exemplar_c_offline.py`: C at any similarity, for the threshold sensitivity. With `--prototype` it also
+  draws the matcher without its coherence step.
+- `scripts/r7/analyze_c.py`: the tables in DEV_LOG.
+
+**Policy texts** (`drivers.C_POLICIES`):
+> prefer_c: candidate C when it exists and is deliverable, else the A / B choice (learned, or fixed under -nosel);
+> after look -> fix, the best-scored version of C's lineage when C is deliverable.
+> learned: the learned selection score over every deliverable candidate (A, B, C; after look -> fix, every
+> deliverable version).
+
+The arms' default is `C_POLICY = "prefer_c"`, the spec's rule. It is a lead decision after the numbers below.
+
+**Hold-out:**
+- Exemplars are dev official drawings of other families, as for the draft's exemplar context.
+- The threshold 0.6 was chosen by the lens on these same 90 pairs. It is not re-tuned here; the sensitivity is
+  reported, and the threshold is confirmed on val before test.
+
+**What the offline numbers say** (DEV_LOG R1):
+1. **On Claude's no-context drafts, the spec's +0.03 holds.** These are LLM-direct's, replayed byte-identically
+   through the draft arm.
+   - The gated rule (C, else claude_pin) gives +0.034 [+0.009, +0.063] over claude_pin over 90 pairs. Version 1
+     reproduces the lens exactly: 0.640 -> 0.674.
+   - Version 2 also holds (0.654 -> 0.688).
+2. **The gain is AnalogGenie style.**
+   - AnalogGenie -> AnalogGenie: +0.116, 18 W / 9 L, n=27.
+   - The other 14 C pairs are mixed: analogretriever -> analogretriever +0.064 (3 W / 4 L, n=8), amsnet -3/3 lost.
+   - By type: power, reference_bias, data_converter and filter gain; amplifier (-0.030, 2 W / 6 L) and logic
+     (-0.060) lose.
+3. **On the pilot's drafts with context (probe30), neither policy gains.** These drafts had the brief, the hints
+   and 3 exemplars.
+   - prefer_c gives -0.007 [-0.053, +0.043] (8 W / 13 L); learned gives +0.006 [-0.005, +0.022].
+   - On the 21 C pairs, the context drafts are already better than C: A 0.651, B 0.668, C 0.644.
+   - Without context on the same pairs: claude_pin 0.627.
+   - C adds oracle headroom (+0.035, o2 over A, B, C vs A, B), but the learned score picks C in only 3 of the 21
+     pairs, and prefer_c loses on amplifiers and analogretriever.
+4. **C is the least readable candidate** (41 C pairs): crossings 1.63 vs 0.20 (A) and 0.51 (B), bends 26.6 vs 11.2
+   and 16.9, util 0.07 vs 0.16 and 0.08. That is why the learned score rarely picks C.
+5. **The LLM-free arm `exemplar_copy` is far below Claude** (0.591 vs claude_pin 0.654). C on its own is not a
+   method; its value is as a candidate next to Claude's.

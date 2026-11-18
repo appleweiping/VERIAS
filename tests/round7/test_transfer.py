@@ -323,3 +323,13 @@ def test_harness_writes_the_c_arms(tmp_path, good_sch):
         "exemplar_copy"
     if pc["selected"] == 2:                                   # the same C drawing in both arms
         assert ec[0]["sha"] == pc["sha"] and ec[0]["df_named"]["DF_X"] == pc["df_named"]["DF_X"]
+
+
+def test_analysis_pairs_and_counts():
+    an = _load_script("analyze_c")
+    p = an.paired([0.5, 0.6, None, 0.7, 0.4], [0.6, 0.6, 0.9, 0.5, 0.4])
+    assert p["n"] == 4 and (p["wins"], p["ties"], p["losses"]) == (1, 2, 1)
+    assert p["diff"] == pytest.approx((0.1 + 0.0 - 0.2 + 0.0) / 4) and p["ci"][0] <= p["diff"] <= p["ci"][1]
+    assert an.paired([None], [0.3]) == {"n": 0}
+    order = sorted([("source", "x"), ("type", "power"), ("tier", "complex"), ("tier", "simple")], key=an.gkey)
+    assert order == [("tier", "simple"), ("tier", "complex"), ("type", "power"), ("source", "x")]

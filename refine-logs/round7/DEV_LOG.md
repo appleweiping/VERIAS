@@ -232,3 +232,171 @@ and vcvs are drawn with 2 pins (vccs 164, vcvs 12; one vcvs has 4), while our sy
 still never agree on orientation. In dev_confirm90 this touches 2 pairs: ar-10 (vccs) 0.575 -> 0.591 and ar-3941
 (vcvs) 0.972 -> 1.000, i.e. +0.0005 over the 90. It is not included, because R0 named switches only. Including
 it is a one-entry change (`CONTROL_PINS`), and it would matter for small-signal test pairs.
+
+## 2026-11-18: R1, the exemplar-transfer candidate C (LLM-free), offline at code 3c4223b6
+
+No model calls were made:
+- Every model reply came from a read-only copy of the replay cache (`--cache-mode read`); there were 0 misses and 0
+  infra errors.
+- The other runs are LLM-free.
+- At most 2 workers, `N2S_CPSAT_WORKERS=1`.
+- Outputs are in `runs/r1/` (local, not committed). The tables come from `scripts/r7/analyze_c.py`, and the summary
+  is `results/r7/r1_exemplar_c.json`.
+
+Runs, all on the dev split:
+
+| run | arm (run_studio unless noted) | pairs | what it gives |
+|---|---|---|---|
+| (a) | `llm_draft-noprior-nobrief-noex` (replays LLM-direct's byte-identical requests) | dev_confirm90 | A = LLM-direct's draft (DF-X v1 equal to the LLM-direct record on 90/90), B = claude_pin, C |
+| (b) | `llm_draft` (replays the pilot's requests: brief, house rules, hints, 3 exemplars) | probe30 | A and B byte-identical to the pilot on 30/30, then C |
+| (c) | `exemplar_copy` | dev_confirm90 | the LLM-free arm |
+| (d) | `scripts/r7/exemplar_c_offline.py --prototype` | dev_confirm90 | C at every similarity |
+
+All values are DF-X version 2 unless marked v1. CIs are paired bootstrap 95%; W/T/L means wins / ties / losses.
+
+**(a) claude_pin vs the gated copy, 90 pairs.**
+- C passed the gate on 41/90 pairs, all 41 deliverable.
+- claude_pin is missing on 2 pairs, which use the draft itself: B was drawn but is not deliverable on i2n-2188
+  and lt_Notch_and_band_suppress_filters.
+
+| comparison | n | a | b | b - a [95% CI] W/T/L |
+|---|---|---|---|---|
+| gated rule (C, else claude_pin) - claude_pin | 90 | 0.654 | 0.688 | +0.034 [+0.009, +0.063] 22/50/18 |
+| the same, v1 | 90 | 0.640 | 0.674 | +0.034 [+0.010, +0.062] 22/50/18 |
+| C - claude_pin, the 41 C pairs | 41 | 0.628 | 0.703 | +0.076 [+0.021, +0.138] 22/1/18 |
+| the same, v1 | 41 | 0.609 | 0.684 | +0.075 [+0.023, +0.133] 22/1/18 |
+| claude_pin - LLM-direct draft | 90 | 0.644 | 0.654 | +0.010 [+0.004, +0.017] 37/37/16 |
+| gated rule - LLM-direct draft | 90 | 0.644 | 0.688 | +0.045 [+0.019, +0.075] 47/18/25 |
+
+- **Reproduction:** the v1 numbers reproduce the lens (LLM_SPEC R1) exactly. That covers the 0.640 -> 0.674 rule,
+  and +0.075 [+0.022, +0.134] with 22 wins / 18 losses at sim >= 0.6. So the port, the Session gate and the
+  sanitised plan change nothing.
+- **In the same run:**
+  - prefer_c without the prior gives 0.686.
+  - The learned score over A, B and C, without the prior, gives 0.648 and picks C on 4 of the 41 pairs.
+
+By group, the gated rule minus claude_pin over all pairs of the group (n / with C):
+- **Tier:**
+  - simple +0.046 [-0.019, +0.123] (30/15);
+  - medium +0.027 [+0.004, +0.057] (30/11);
+  - complex +0.030 [-0.003, +0.066] (30/15).
+- **Type:**
+  - power +0.070 [+0.005, +0.153] (17/14);
+  - reference_bias +0.130 [+0.063, +0.196] (9/6);
+  - data_converter +0.156 [-0.024, +0.343] (5/5);
+  - filter +0.151 (5/2);
+  - amplifier -0.030 [-0.070, +0.009] (14/8; C pairs 2 W / 6 L);
+  - logic -0.060 (5/2);
+  - small-signal -0.019 (3/1);
+  - comparator -0.001 (8/2).
+  - Oscillator, rf, switched-capacitor and other have no C.
+- **Source of the query:**
+  - analoggenie +0.074 [+0.036, +0.117] (42/27);
+  - analogretriever +0.013 [-0.040, +0.086] (23/11);
+  - amsnet -0.083 [-0.157, -0.021] (4/3);
+  - image2net, ltspice and circuitthink have no C (17/3/1).
+- **Query source -> exemplar source, C vs claude_pin:**
+  - analoggenie -> analoggenie +0.116 (18 W / 9 L, n=27);
+  - analogretriever -> analogretriever +0.064 (3 W / 4 L, n=8);
+  - amsnet -> analoggenie -0.138 (0/2);
+  - amsnet -> image2net -0.056 (0/1);
+  - analogretriever -> analoggenie -0.038 (1/1);
+  - analogretriever -> amsnet -0.127 (0/1).
+  - So the gain is AnalogGenie style, as the spec warned.
+
+**Threshold sensitivity** (from (d): C at every similarity, coverage >= 0.5; its C is the same file as (a)'s on
+41/41). The threshold stays 0.6. It was chosen on these 90 pairs, so 0.6 being the best row is in-sample. It is
+confirmed on val, not re-tuned here.
+
+| sim >= | pairs with C | rule | rule - claude_pin [95% CI] W/T/L | rule (v1) | C pairs: claude_pin -> C (W/L) |
+|---|---|---|---|---|---|
+| 0.50 | 50 | 0.680 | +0.026 [-0.003, +0.058] 24/41/25 | 0.666 | 0.627 -> 0.675 (24/25) |
+| 0.55 | 46 | 0.684 | +0.030 [+0.003, +0.060] 23/45/22 | 0.670 | 0.626 -> 0.685 (23/22) |
+| 0.60 | 41 | 0.688 | +0.034 [+0.009, +0.063] 22/50/18 | 0.674 | 0.628 -> 0.703 (22/18) |
+| 0.65 | 29 | 0.681 | +0.027 [+0.008, +0.049] 17/62/11 | 0.666 | 0.609 -> 0.691 (17/11) |
+| 0.70 | 22 | 0.678 | +0.025 [+0.007, +0.046] 13/69/8 | 0.664 | 0.569 -> 0.670 (13/8) |
+
+- Below sim 0.55 (n=40), C loses 38 and wins 2 (0.448 vs 0.684).
+- The matcher's coherence step changes the device map on 9 of the 90 transfers, all at sim 0.30-0.51 (below the
+  gate). There, C with the step minus C with the prototype's map is +0.004 [-0.013, +0.021] (5 W / 3 L).
+  Inside the gate it changed nothing on dev90.
+
+**(b) The probe30 pilot drafts: llm_draft vs llm_draft + C** (n=30; C on 21 pairs)
+
+| arm | DF-X | o2 best | o2 regret | regret > 0.01 | picks C | picks A / B |
+|---|---|---|---|---|---|---|
+| llm_draft (A / B, learned) | 0.668 | 0.682 (A, B) | 0.0144 | 11 | - | 24 / 6 |
+| llm_draft+C (prefer_c) | 0.660 | 0.717 (A, B, C) | 0.0564 | 17 | 21 | 7 / 2 |
+| llm_draft+C_learned | 0.674 | 0.717 (A, B, C) | 0.0428 | 13 | 3 | 22 / 5 |
+
+Paired comparisons:
+- prefer_c - llm_draft: -0.007 [-0.053, +0.043] 8/9/13.
+- learned - llm_draft: +0.006 [-0.005, +0.022] 2/27/1.
+- prefer_c - learned: -0.014 [-0.056, +0.034].
+- o2 over A, B, C minus o2 over A, B: +0.035 [+0.009, +0.068] 7/23/0.
+- llm_draft 0.668 equals the pilot's re-scored llm_draft (R0 entry).
+
+By group, llm_draft -> prefer_c / learned:
+- **Tier:**
+  - simple 0.777 -> 0.738 / 0.784;
+  - medium 0.719 -> 0.723 / 0.719;
+  - complex 0.506 -> 0.520 / 0.518.
+- **Type:**
+  - power (12, 10 with C) 0.517 -> 0.564 / 0.527;
+  - reference_bias (4/2) 0.699 -> 0.761 / 0.699;
+  - amplifier (7/6) 0.803 -> 0.700 / 0.814;
+  - logic (1) 0.822 -> 0.592;
+  - small-signal (1) 0.972 -> 0.917.
+- **Source:**
+  - analoggenie (15/13) 0.545 -> 0.598 / 0.553 (7 W / 6 L);
+  - analogretriever (8/7) 0.838 -> 0.749 / 0.848 (1 W / 6 L);
+  - amsnet (2/1) 0.733 -> 0.587.
+
+Why C gains in (a) but not in (b), on the 21 C pairs:
+
+| draft | A | B | C |
+|---|---|---|---|
+| no context, LLM-direct (from (a)) | 0.620 | 0.627 (claude_pin) | 0.644 |
+| pilot draft with context | 0.651 | 0.668 | 0.644 (the same C) |
+
+- C is the same drawing in both runs.
+- Context lifts Claude's drafts past C on these pairs. The draft's exemplar context and C carry overlapping
+  information.
+- Across the full probe30, (a)'s gated rule is 0.665 against claude_pin 0.653: +0.012, where the spec expected
+  +0.013 (v1).
+
+**Readability** (pairs with C deliverable; crossings / bends / util):
+
+| run | n | A | B | C |
+|---|---|---|---|---|
+| (a) | 41 | 0.20 / 11.2 / 0.16 | 0.51 / 16.9 / 0.08 | 1.63 / 26.6 / 0.07 |
+| (b) | 21 | 0.19 / 10.6 / 0.15 | 0.43 / 14.1 / 0.09 | 2.05 / 28.1 / 0.07 |
+
+C is by far the least readable candidate. Pinned placement keeps the exemplar's slots for a different device set,
+and the routes between them get long. Drawcheck and compactness therefore score C low, and that is why the learned
+score picks C so rarely.
+
+**(c) exemplar_copy (LLM-free), 90 pairs.**
+- It delivers C on 41 pairs and the rules engine on 48. On 1 pair nothing was deliverable: the rules drawing of
+  lt_Notch_and_band_suppress_filters fails the gate.
+- DF-X_all 0.591 vs claude_pin 0.654: -0.062 [-0.107, -0.016], 29 W / 1 T / 60 L.
+- The rules pairs score 0.508 against claude_pin 0.671.
+- C is a candidate next to Claude's drafts, not a method on its own. The paper reports this arm, so C's share is
+  never credited to Claude.
+
+Reading:
+1. **The lens's figure holds on the no-context drafts, and its conditions are now measured.**
+   - The figure: +0.034 over 90, 0.640 -> 0.674 in v1, exactly as measured by the lens.
+   - The gain is AnalogGenie -> AnalogGenie: +0.116 over 27 pairs. Amplifiers and amsnet / analogretriever
+     queries copied from AnalogGenie exemplars lose.
+2. **On the method's own drafts (with context), C adds nothing yet.**
+   - prefer_c -0.007, learned +0.006, both n.s. on probe30.
+   - The candidate set's oracle gains +0.035, so the regret is a selection problem. The learned score does not
+     pick C (3/21), and prefer_c takes C where Claude's context draft was better.
+3. **C's readability is the cost**: bends 2.4x and crossings 8x those of Claude's draft. Any policy that delivers C
+   delivers a less readable drawing.
+4. **Not decided here, for the lead:**
+   - the arms' default policy: prefer_c (the spec's rule) or learned;
+   - whether C enters the method before the engine readability work lands (READABILITY_SPEC);
+   - a type or source condition on the gate (e.g. no copy for amplifiers). Any such condition must be
+     pre-registered and confirmed on val, since every number above is dev90 in-sample.
