@@ -7,6 +7,9 @@ successful pairs only is reported separately (DF_X_ok) with its n.
 
 Refused (exit 2, unless --allow-mixed): an arm whose records (the last one per pair) come from more than one
 code_version, mix derived and standalone records or several sources, or mix harnesses - a table never mixes them.
+Refused (exit 2, unless --allow-cross-version, which the table then names): arms whose records come from different
+code versions, or whose requests carried different house-rule texts (rules_sha; records from before the field count
+as 'unrecorded'), side by side.
 A pair whose record of any arm carries infra_error (the model call failed for infrastructure reasons: timeout, usage
 limit, ...) is not a method failure: it leaves every table (all arms, so the comparison stays paired) and is listed
 in its own section; re-run it (run_studio.py --resume).
@@ -59,6 +62,36 @@ def mixing_problems(arm, rows) -> list:
     hs = sorted({str(r.get("harness") or "unknown") for r in rows.values()})
     if len(hs) > 1:
         out.append(f"{arm}: records of several harnesses ({', '.join(hs)})")
+    return out
+
+
+def _rules_sha(r):
+    """The house-rule sha a record's requests carried: 'none' (no rules, -norules), 'unrecorded' (a model record
+    from before the field), or the sha; None for a record without a model call (the rules do not apply)."""
+    for d in (r, r.get("config") or {}):
+        if "rules_sha" in d:
+            return d["rules_sha"] or "none"
+    model = bool(r.get("claude_version")) or (r.get("calls") or 0) > 0 or bool(r.get("n_model_calls"))
+    return "unrecorded" if model else None
+
+
+def cross_arm_problems(data) -> list:
+    """Why arms must not share one (paired) table: their records come from different code versions, or their
+    requests carried different house-rule texts (rules_sha; 'none' under -norules is a knob, not a mismatch). A
+    comparison of LLM-direct against a draft arm is fair only when both ran at one commit (review r7-llm)."""
+    out = []
+    cv = {arm: sorted({str(r.get("code_version") or "unknown") for r in rows.values()}) for arm, rows in data.items()
+          if rows}
+    if len({tuple(v) for v in cv.values()}) > 1:
+        out.append("code versions differ across arms: " + "; ".join(f"{a} {', '.join(v)[:80]}" for a, v in cv.items()))
+    rs = {}
+    for arm, rows in data.items():
+        shas = {_rules_sha(r) for r in rows.values()} - {None, "none"}
+        if shas:
+            rs[arm] = sorted(shas)
+    if len({x for v in rs.values() for x in v}) > 1:
+        out.append("house rules differ across arms (rules_sha): " + "; ".join(f"{a} {', '.join(v)}"
+                                                                              for a, v in rs.items()))
     return out
 
 
@@ -173,6 +206,9 @@ def main() -> int:
     ap.add_argument("--root", default="", help="runs root (default runs/r7)")
     ap.add_argument("--allow-mixed", action="store_true",
                     help="tabulate arms whose records mix code versions / kinds / harnesses (exploration only)")
+    ap.add_argument("--allow-cross-version", action="store_true",
+                    help="tabulate arms of different code versions or house-rule texts side by side (named in the "
+                         "table; the paired differences are then not a fair comparison)")
     ap.add_argument("--dfx", type=int, choices=(1, 2), default=DFX_DEFAULT,
                     help="DF-X version to read (2: the endpoint; 1: DF-X as first frozen, for old comparisons)")
     a = ap.parse_args()
@@ -193,6 +229,13 @@ def main() -> int:
         for x in probs:
             print("  " + x)
         return 2
+    cross = cross_arm_problems(data)
+    if cross and not a.allow_cross_version:
+        print("refused (arms of different code versions or house rules are not compared in one table; run them at one "
+              "commit, or --allow-cross-version to override):")
+        for x in cross:
+            print("  " + x)
+        return 2
     infra = infra_failures(data)
     attempted = [set(d) for d in data.values() if d]
     pairs = sorted(set.intersection(*attempted) if (a.common and attempted) else set.union(*attempted)) if attempted else []
@@ -202,6 +245,9 @@ def main() -> int:
              ""]
     if probs:
         lines += ["**Mixed records (--allow-mixed):** " + "; ".join(probs), ""]
+    if cross:
+        lines += ["**Arms of different code versions / house rules (--allow-cross-version; the paired differences "
+                  "are not a fair comparison):** " + "; ".join(cross), ""]
     if infra:
         lines += [f"## Infrastructure failures ({len(infra)} pairs, left out of every table; re-run them)", ""]
         lines += [f"- {p}: " + "; ".join(f"{arm}: {e}" for arm, e in v) for p, v in sorted(infra.items())] + [""]

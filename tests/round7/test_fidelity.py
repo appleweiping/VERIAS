@@ -386,6 +386,32 @@ def test_pair_recall_counts_reference_pairs():
     assert s["orient"] == pytest.approx(0.8)
 
 
+def test_pair_facing_is_a_facing_aware_column_beside_pair_recall():
+    """Review r7-llm: pair_recall is facing-free (a gates-inward reference pair counts when the candidate draws it
+    gates-outward). pair_facing (not a DF-X term) asks for the reference's facing over its neighbour mirror pairs;
+    pair_mirror_nbr counts the mirroring alone. A global left / right flip keeps every facing."""
+    ref = ota5()                                    # M3 / M4 gates facing each other, M1 / M2 gates facing outward
+    s = score(ref, ref, {n: n for n in ref.devices})
+    assert s["n_pairs_nbr_ref"] == 2 and s["pair_facing"] == 1.0 and s["pair_mirror_nbr"] == 1.0
+    m = score(mirror_drawing(ref), ref, {n: n for n in ref.devices})
+    assert m["pair_facing"] == 1.0
+    cand = ota5()                                   # both pairs mirrored the other way: M3 / M4 out, M1 / M2 in
+    for name, kind, x, y, nets, gate in (("M3", "pmos", 10, 0, {"d": "x", "g": "x", "s": "vdd"}, "L"),
+                                         ("M4", "pmos", 90, 0, {"d": "out", "g": "x", "s": "vdd"}, "R"),
+                                         ("M1", "nmos", -10, 80, {"d": "x", "g": "inp", "s": "tail"}, "R"),
+                                         ("M2", "nmos", 110, 80, {"d": "out", "g": "inm", "s": "tail"}, "L")):
+        cand.devices[name] = mos(name, kind, x, y, nets, gate=gate)
+    c = score(cand, ref, {n: n for n in ref.devices})
+    assert c["pair_recall"] == 1.0 and c["pair_mirror_nbr"] == 1.0 and c["pair_facing"] == 0.0
+    assert "pair_facing" not in c["df_terms"] and c["df_terms"] == s["df_terms"]
+    # a pair with a transistor of its kind between them is a mirror pair for pair_recall, not a neighbour pair
+    three = drawing("three", [mos("A", "nmos", 0, 0, {"d": "a", "g": "g", "s": "t"}, gate="L"),
+                              mos("B", "nmos", 60, 0, {"d": "b", "g": "h", "s": "t"}, gate="L"),
+                              mos("C", "nmos", 120, 0, {"d": "c", "g": "g", "s": "t"}, gate="R")])
+    t = score(three, three, {n: n for n in three.devices})
+    assert t["n_pairs_ref"] == 2 and t["n_pairs_nbr_ref"] == 1          # A-C and B-C mirrored; only B-C neighbours
+
+
 def test_random_permutation_scores_low():
     ref = ladder()
     ident = {n: n for n in ref.devices}

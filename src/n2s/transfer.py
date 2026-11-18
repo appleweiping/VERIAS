@@ -28,6 +28,10 @@ Device correspondence (`match`; ported from the context lens's matcher, refine-l
   whose images are one pair of the exemplar. A query drawn from the exemplar thus keeps each symmetric half on one
   side and each of its pairs on one exemplar pair, so it is drawn mirrored where the exemplar is. Where the
   coherence cannot tell either (e.g. which half goes left), a tied swap is kept when it raises the name terms.
+  The name terms are inside the Hungarian score, so they can outweigh a real structural difference, which the
+  tie-only coherence step never revisits. `match` therefore also makes the name-free assignment (structure only,
+  names breaking ties) and keeps whichever of the two has the higher coherence over the whole map (the named one on
+  a tie): a name match can no longer put a device on the other branch of a structure (review r7-llm, ar-4585).
 
 The lens measured the prototype (without the coherence step) on dev_confirm90: the gated copy at sim >= 0.6 gave
 0.674 against 0.640 for Claude's draft pinned (DF-X version 1; LLM_SPEC.md R1). The threshold was chosen on those 90
@@ -405,9 +409,32 @@ def _coherent(fq: Features, fe: Features, m: dict, S_struct, valid, N=None) -> t
     return m, swaps
 
 
+def coherence(fq: Features, fe: Features, m: dict) -> int:
+    """Reference-free coherence of a device map `m` (query index -> exemplar index): the query's adjacencies (two
+    devices on one non-rail net) whose images are adjacent in the exemplar, plus PAIR_W x the query's own pairs
+    (symmetric, differential, cross-coupled) whose images are one pair of the exemplar. The quantity `_coherent`
+    raises swap by swap, counted over the whole map."""
+    adj_e, pairs_e, edges_q, pairs_q = _coherence_terms(fq, fe)
+    s = 0
+    for i, xs in edges_q.items():
+        for x in xs:
+            if i < x and i in m and x in m and m[x] in adj_e[m[i]]:
+                s += 1
+    for i, xs in pairs_q.items():
+        for x in xs:
+            if i < x and i in m and x in m and frozenset((m[i], m[x])) in pairs_e:
+                s += PAIR_W
+    return s
+
+
 def match(cq, ce, *, use_names: bool = True, tiebreak: bool = True, stq=None, ste=None, detail: dict | None = None):
     """({query device: exemplar device}, {query device: match score}) (module doc). `tiebreak` False gives the lens
-    prototype's assignment (no coherence step); `detail`, when given, receives the number of coherence swaps."""
+    prototype's assignment (no coherence step, names in the score). With the tie-break and names (the default) two
+    assignments are made: the named one (names in the Hungarian score) and the name-free one (structure only, the
+    names breaking structural ties in the coherence step); the one of higher reference-free `coherence` is kept, the
+    named one on a tie. Names can thus never split a structure the name-free map keeps whole (review: ar-4585 ->
+    ar-3583, whose exact names put each collector resistor on the other branch). `detail`, when given, receives the
+    number of coherence swaps, the variant kept ('names' | 'name_free') and both coherences."""
     import numpy as np
     from scipy.optimize import linear_sum_assignment
 
@@ -418,11 +445,26 @@ def match(cq, ce, *, use_names: bool = True, tiebreak: bool = True, stq=None, st
     ri, ci = linear_sum_assignment(np.where(valid, -S, 1e6))
     m = {int(i): int(j) for i, j in zip(ri, ci) if valid[i, j]}
     swaps = 0
+    variant = "names" if use_names else "name_free"
+    coh: dict = {}
     if tiebreak and m:
-        S_struct, _v = _flood(fq, fe, _base(fq, fe, False)) if use_names else (S, valid)
-        m, swaps = _coherent(fq, fe, m, S_struct, valid, _names(fq, fe) if use_names else None)
+        if use_names:
+            S_struct, _v = _flood(fq, fe, _base(fq, fe, False))
+            N = _names(fq, fe)
+            m, swaps = _coherent(fq, fe, m, S_struct, valid, N)
+            ri2, ci2 = linear_sum_assignment(np.where(valid, -S_struct, 1e6))
+            m2 = {int(i): int(j) for i, j in zip(ri2, ci2) if valid[i, j]}
+            m2, swaps2 = _coherent(fq, fe, m2, S_struct, valid, N)
+            coh = {"names": coherence(fq, fe, m), "name_free": coherence(fq, fe, m2)}
+            if coh["name_free"] > coh["names"]:
+                m, swaps, variant = m2, swaps2, "name_free"
+        else:
+            m, swaps = _coherent(fq, fe, m, S, valid, None)
     if detail is not None:
         detail["coherence_swaps"] = swaps
+        detail["variant"] = variant
+        if coh:
+            detail["coherence"] = coh
     return ({fq.devs[i].name: fe.devs[j].name for i, j in sorted(m.items())},
             {fq.devs[i].name: float(S[i, j]) for i, j in sorted(m.items())})
 
@@ -463,9 +505,12 @@ def transfer_plan(cq, ce, eref, *, use_names: bool = True, tiebreak: bool = True
     """(plan, info): the pinned plan of the exemplar's official drawing `eref` (circuit `ce`), re-keyed to the query
     circuit `cq` through the device and net correspondences. Unmatched query devices are left out (pinned placement
     fills them in). info: n_q, n_e, matched, coverage, slotted, slot_cov, mean_match_score, kind_exact, name_equal,
-    coherence_swaps, dmap."""
+    coherence_swaps, match_variant ('names' | 'name_free', match's detail), coherence (both maps' coherence), dmap.
+    Label nets: the exemplar's, mapped to the query's nets, without rails and without the query's auto-named
+    internal nets (R4: wired, not labelled)."""
     from .netlist import is_ground, is_supply
     from .pinplace import TWO_TERMINAL, two_roles
+    from .studio.brief import net_class as brief_net_class
     from .studio.draft import plan_from_drawing
 
     det: dict = {}
@@ -507,8 +552,12 @@ def transfer_plan(cq, ce, eref, *, use_names: bool = True, tiebreak: bool = True
             first[q] = r
     plan["first"] = first
     qnets = set(cq.nets())
+    # R4 on the query's side too: plan_from_drawing drops the EXEMPLAR's auto-named internal nets, but an exemplar
+    # label net can map to a query net with an auto-generated name (n5, net7); such a net is wired, not labelled, as
+    # in B and B' (and as transferred_grid shows it to the model)
     plan["label_nets"] = sorted({nm[n] for n in ep.get("label_nets", []) if n in nm and nm[n] in qnets
-                                 and not (is_ground(nm[n]) or is_supply(nm[n]))})
+                                 and not (is_ground(nm[n]) or is_supply(nm[n]))
+                                 and brief_net_class(nm[n]) != "internal"})
     ports = {p for p in (cq.ports or []) if p}
     ps = {}
     for n, s in (ep.get("port_side") or {}).items():
@@ -526,7 +575,8 @@ def transfer_plan(cq, ce, eref, *, use_names: bool = True, tiebreak: bool = True
             "mean_match_score": round(sum(sc.values()) / len(sc), 4) if sc else 0.0,
             "kind_exact": round(sum(1 for q, e in dmap.items() if bq[q].kind == be[e].kind) / max(1, len(dmap)), 4),
             "name_equal": round(sum(1 for q, e in dmap.items() if q.lower() == e.lower()) / max(1, len(dmap)), 4),
-            "coherence_swaps": det.get("coherence_swaps", 0), "dmap": dmap}
+            "coherence_swaps": det.get("coherence_swaps", 0), "match_variant": det.get("variant"),
+            "coherence": det.get("coherence"), "dmap": dmap}
     return plan, info
 
 
@@ -627,8 +677,7 @@ def transferred_grid(session, ex: dict, *, min_coverage: float = C_MIN_COVERAGE)
     L.append("Unmatched: " + (", ".join(out["unmatched"]) or "none"))
     if plan.get("port_side"):
         L.append("Port sides there (your nets): " + ", ".join(f"{n} {sd}" for n, sd in sorted(plan["port_side"].items())))
-    from .studio.brief import net_class
-    lab = [n for n in plan.get("label_nets") or [] if net_class(n) != "internal"]   # anonymous nodes are wires (R4)
+    lab = plan.get("label_nets") or []          # transfer_plan leaves the auto-named internal nets out (R4)
     if lab:
         L.append("Nets drawn with labels there (your nets): " + ", ".join(lab))
     out["text"] = "\n".join(L)

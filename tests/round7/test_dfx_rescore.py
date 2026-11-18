@@ -80,3 +80,36 @@ def test_rescore_reproduces_v1_and_attributes_the_shift(tmp_path, monkeypatch):
     r = dict(recs[1], sha=rs._sha(src / "llm_direct" / "sw" / "v1" / "design.sch"))
     assert rs.find_drawing(r, src / "llm_direct", src)[1] == "sha"
     assert json.loads(json.dumps(rows["sw"], default=str))["rescore"]["switch_devices"] == ["S1"]
+
+
+def test_analyzer_refuses_arms_of_different_commits_or_house_rules(tmp_path, monkeypatch, capsys):
+    """Review r7-llm: LLM-direct's saved records (code 70299bc6, rules d8366a9d) and a draft arm at HEAD (rules
+    f09c1aff) must not be tabulated side by side unnoticed; --allow-cross-version names the mismatch in the table."""
+    an = _load_script("analyze7")
+    P = "ar-4369"                                                       # a dev pair of the manifest
+    cand, ref = _label_case()
+    s2 = F.score(cand, ref, {n: n for n in ref.devices})
+    direct = {P: {"pair": P, "harness": "run_direct", "code_version": "70299bc6b3b8+dirty", "claude_version": "x",
+                  "rules_sha": "d8366a9d0b6ac366", "deliverable": True, "df_named": s2}}
+    draft = {P: {"pair": P, "harness": "run_studio", "code_version": "37e9a12a20a3", "claude_version": "x",
+                 "config": {"rules_sha": "f09c1aff7ad66030"}, "deliverable": True, "df_named": s2}}
+    probs = an.cross_arm_problems({"llm_direct": direct, "draft_only": draft})
+    assert len(probs) == 2 and "code versions differ" in probs[0] and "f09c1aff7ad66030" in probs[1]
+    same = {P: dict(draft[P], code_version="70299bc6b3b8+dirty", config={"rules_sha": "d8366a9d0b6ac366"})}
+    assert an.cross_arm_problems({"llm_direct": direct, "draft_only": same}) == []
+    # -norules (no rules: 'none') and engine arms (no model call) are not house-rule mismatches
+    norules = {P: dict(same[P], config={"rules_sha": None})}
+    engine = {P: {"pair": P, "code_version": "70299bc6b3b8+dirty", "deliverable": True}}
+    assert an.cross_arm_problems({"a": direct, "b": norules, "c": engine}) == []
+    old = {P: {"pair": P, "code_version": "70299bc6b3b8+dirty", "claude_version": "x"}}   # before the field
+    assert "unrecorded" in an.cross_arm_problems({"a": direct, "b": old})[0]
+    root = tmp_path / "runs"
+    (root / "dev").mkdir(parents=True)
+    for arm, rows in (("llm_direct", direct), ("draft_only", draft)):
+        (root / "dev" / f"{arm}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows.values()))
+    argv = ["analyze7", "--split", "dev", "--root", str(root), "--arms", "llm_direct,draft_only"]
+    monkeypatch.setattr(sys, "argv", argv)
+    assert an.main() == 2 and "refused" in capsys.readouterr().out
+    out = tmp_path / "t.md"
+    monkeypatch.setattr(sys, "argv", argv + ["--allow-cross-version", "--out", str(out)])
+    assert an.main() == 0 and "--allow-cross-version" in out.read_text() and "house rules differ" in out.read_text()

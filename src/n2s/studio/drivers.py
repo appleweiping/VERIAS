@@ -28,7 +28,8 @@ same selection, so arms differ only in who decides:
                          post-pass B' (LLM_SPEC R2; mirror_candidate, no model call): B's plan with the gate side set
                          per pair of side-by-side same-kind transistors whose facing breaks the mirror rule
                          (arrangecheck.sym_neighbours on B's drawing), drawn as a child of B; B' replaces B when it is
-                         deliverable (MIRROR_POLICY; the unmirrored B stays recorded as B_unmirrored)
+                         deliverable (MIRROR_POLICY; the unmirrored B stays recorded as B_unmirrored and is
+                         never selected, not even by the loop arms' final selection)
         llm_draft        A or B, whichever deliverable one the selection score prefers
         candidate C      (llm_draft, llm_draft_loop, draft_random_fix; LLM_SPEC R1; exemplar_candidate): when the
                          top dev exemplar (n2s.topo_sim.exemplars: the query's family and near duplicates excluded)
@@ -36,11 +37,13 @@ same selection, so arms differ only in who decides:
                          drawing read as a pinned plan, re-keyed to this circuit (n2s.transfer), unmatched devices
                          filled in by pinned placement, drawn after A and B, without a model call. Both C policies
                          (C_POLICIES) are recorded in 'selection_c': prefer_c (C when it exists and is deliverable,
-                         else the A / B choice; the arm's own policy) and learned (the selection score over A, B, C).
+                         else the A / B choice) and learned (the selection score over A, B, C; the arms' own policy,
+                         C_POLICY, since the r7-llm review: with the exemplar in the draft request, prefer_c lost to
+                         llm_draft on the probe30 pilot drafts, DEV_LOG R1 (b)).
                          llm_draft still delivers the A / B choice; its derived arms llm_draft+C (prefer_c) and
                          llm_draft+C_learned (learned) deliver C's policies from the same run
         llm_draft_loop   llm_draft + C (the arm's C policy) + up to 2 look -> fix rounds as llm_loop on that choice,
-                         then selection over every deliverable version (prefer_c with C deliverable: over C's
+                         then selection over every deliverable version (-copyprefer with C deliverable: over C's
                          lineage); its record carries the arms' versions and costs at their checkpoints ('derived':
                          draft_only, draft_plan_only, llm_draft, llm_draft+C, llm_draft+C_learned), identical to what
                          the standalone arms give for the same draft reply
@@ -53,10 +56,10 @@ same selection, so arms differ only in who decides:
         no prior term in any selection) -norules -nobrief -noex (no exemplars; default k=3) -norealise (no
         candidate B, no plan attached to the draft, look -> fix with editor operations only, so the engine never
         re-realises the draft) -nosel (B if deliverable else A; the loop delivers its last deliverable version)
-        -norepair (no repair round) -nocopy (no candidate C: the arms as before R1) -copylearned (the loop arms
-        choose C by the learned policy instead of prefer_c) -nomirror (no B': candidate B as before R2) -nocheck (no
-        arrangement checks in the draft repair or the look -> fix request: both as before R3; the selection score
-        keeps its arrangement terms) -briefv1 (the version-1 analysis brief, n2s.studio.brief.brief, instead of the
+        -norepair (no repair round) -nocopy (no candidate C: the arms as before R1) -copyprefer (the loop arms
+        choose by the prefer_c policy instead of the learned one) -nomirror (no B': candidate B as before R2)
+        -nocheck (no arrangement checks in the draft repair or the look -> fix request: both as before R3; the
+        selection score keeps its arrangement terms) -briefv1 (the version-1 analysis brief, n2s.studio.brief.brief, instead of the
         default version 2, n2s.studio.brief2: LLM_SPEC R5) -hintsv1 (the version-1 prior hints, draft_hints: every
         decision kind, up to HINT_LINES, under DRAFT_HINTS_V1, instead of the default confident_hints: relations with
         p >= HINT_MIN_CONF only) -exv1 (the version-1 exemplar section: k grids at any similarity under DRAFT_EXEMPLARS,
@@ -164,7 +167,7 @@ CONTROL_ARMS = ("draft_random_fix",)           # matched control of llm_draft_lo
 ARMS = ("rules", "prior", "prior_bon", "llm_plan", "llm_loop", "random_edits", "exemplar_copy") + DRAFT_ARMS + \
     CONTROL_ARMS
 MODEL_ARMS = ("llm_plan", "llm_loop") + DRAFT_ARMS + CONTROL_ARMS
-KNOBS = ("noprior", "norules", "nobrief", "noex", "norealise", "nosel", "norepair", "nocopy", "copylearned",
+KNOBS = ("noprior", "norules", "nobrief", "noex", "norealise", "nosel", "norepair", "nocopy", "copyprefer",
          "nomirror", "nocheck", "briefv1", "hintsv1", "exv1")
 C_ARMS = ("llm_draft", "llm_draft_loop", "draft_random_fix")   # the draft arms that draw candidate C (-nocopy: none)
 # how a draft arm chooses once candidate C exists (LLM_SPEC R1); both are recorded in every run (selection_c) and
@@ -174,7 +177,12 @@ C_POLICIES = {"prefer_c": "candidate C when it exists and is deliverable, else t
                           "deliverable",
               "learned": "the learned selection score over every deliverable candidate (A, B, C; after look -> fix, "
                          "every deliverable version)"}
-C_POLICY = "prefer_c"                # the arm's own policy (-copylearned: learned)
+# the arms' own policy (-copyprefer: prefer_c). Pre-registered before the live dev_confirm90 run (review r7-llm): the
+# +0.034 of prefer_c was measured on no-context LLM-direct drafts; with context (the probe30 pilot drafts; since R5 (b)
+# the transferred exemplar is in the draft request) prefer_c - llm_draft is -0.006 [-0.047, +0.040] 9/9/12 and learned
+# - llm_draft +0.000 under the current score (DEV_LOG "r7-llm review fixes"); C is also the least readable candidate.
+# Confirmed on val, not re-tuned.
+C_POLICY = "learned"
 C_DERIVED = {"prefer_c": "llm_draft+C", "learned": "llm_draft+C_learned"}   # derived arm per policy
 MAX_MODEL_CALLS = 5                  # per pair: draft 1 + at most 2 repairs + at most 2 look -> fix rounds (protocol)
 INFRA_RETRIES = 3                    # retries of a call that failed for infrastructure reasons (not the model's)
@@ -477,11 +485,14 @@ def record_selection(session, scores: list, selected, how: str = "selection", we
                              "weights": {**WEIGHTS, **(weights or {})}, "scores": scores}, default=str) + "\n")
 
 
-def select_version(session, prior=None, conventions=None, weights=None, record: bool = True):
+def select_version(session, prior=None, conventions=None, weights=None, record: bool = True, exclude=()):
     """The deliverable version with the best selection score (ties: the earlier one); None if none is deliverable.
-    With record=True every version's score is appended to <out>/selection.jsonl."""
+    Versions in `exclude` are scored and recorded but never selected (a draft arm's B_unmirrored: B' replaced it,
+    so the loop arms choose from the same candidates as llm_draft). With record=True every version's score is
+    appended to <out>/selection.jsonl."""
     scores = score_versions(session, prior, conventions, weights)
-    ok = [r for r in scores if r["deliverable"] and r["score"] is not None]
+    excl = set(exclude or ())
+    ok = [r for r in scores if r["deliverable"] and r["score"] is not None and r["version"] not in excl]
     best = max(ok, key=lambda r: (r["score"], -r["version"])) if ok else None
     if record:
         record_selection(session, scores, best["version"] if best else None, "selection", weights)
@@ -517,14 +528,14 @@ def policy_pick(scores: dict, policy: str, learned: bool = True) -> dict:
     return {"winner": win, "version": ok[win]["version"] if win else None}
 
 
-def select_policy(session, policy: str, C=None, prior=None, record: bool = True):
+def select_policy(session, policy: str, C=None, prior=None, record: bool = True, exclude=()):
     """The final version of a loop arm under a C policy: 'prefer_c' with a deliverable candidate C, the best-scored
-    deliverable version of C's lineage; otherwise (or 'learned') select_version over every version."""
+    deliverable version of C's lineage; otherwise (or 'learned') select_version over every version but `exclude`."""
     if policy not in C_POLICIES:
         raise ValueError(f"unknown C policy {policy!r}; policies: {', '.join(C_POLICIES)}")
     if policy == "learned" or C is None or not session.versions[C].deliverable:
-        return select_version(session, prior=prior, record=record)
-    pool = lineage(session, C)
+        return select_version(session, prior=prior, record=record, exclude=exclude)
+    pool = lineage(session, C) - set(exclude or ())
     scores = score_versions(session, prior)
     ok = [r for r in scores if r["deliverable"] and r["score"] is not None and r["version"] in pool]
     best = max(ok, key=lambda r: (r["score"], -r["version"]))
@@ -691,22 +702,22 @@ def _parse_arm(arm: str, k: int | None = None) -> tuple:
     if base == "draft_random_fix" and "norealise" in knobs:
         raise ValueError("draft_random_fix-norealise: the random control draws plan operations, which -norealise "
                          "excludes")
-    if {"nocopy", "copylearned"} & set(knobs) and base not in C_ARMS:
-        raise ValueError(f"-nocopy / -copylearned apply to the arms that draw candidate C ({', '.join(C_ARMS)}), "
+    if {"nocopy", "copyprefer"} & set(knobs) and base not in C_ARMS:
+        raise ValueError(f"-nocopy / -copyprefer apply to the arms that draw candidate C ({', '.join(C_ARMS)}), "
                          f"not to '{base}'")
     if "nomirror" in knobs and (base == "draft_only" or "norealise" in knobs):
         raise ValueError(f"-nomirror leaves candidate B unmirrored; '{arm}' draws no candidate B")
-    if "nocopy" in knobs and "copylearned" in knobs:
-        raise ValueError("-copylearned chooses how candidate C is selected; -nocopy draws no candidate C")
+    if "nocopy" in knobs and "copyprefer" in knobs:
+        raise ValueError("-copyprefer chooses how candidate C is selected; -nocopy draws no candidate C")
     if "briefv1" in knobs and "nobrief" in knobs:
         raise ValueError("-briefv1 shows the version-1 brief; -nobrief shows none")
     if "hintsv1" in knobs and "noprior" in knobs:
         raise ValueError("-hintsv1 shows the version-1 prior hints; -noprior shows none")
     if "exv1" in knobs and "noex" in knobs:
         raise ValueError("-exv1 shows the version-1 exemplars; -noex shows none")
-    if "copylearned" in knobs and base == "llm_draft":
-        raise ValueError("llm_draft-copylearned: llm_draft delivers the A / B choice whatever the C policy (both C "
-                         "policies are its derived arms llm_draft+C and llm_draft+C_learned); -copylearned applies "
+    if "copyprefer" in knobs and base == "llm_draft":
+        raise ValueError("llm_draft-copyprefer: llm_draft delivers the A / B choice whatever the C policy (both C "
+                         "policies are its derived arms llm_draft+C and llm_draft+C_learned); -copyprefer applies "
                          "to the loop arms")
     return base, k, knobs
 
@@ -1496,7 +1507,7 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
                 "mirror": MIRROR_POLICY if realise and "nomirror" not in knobs else None,
                 "arrangement_checks": check})
     copy_c = name in C_ARMS and "nocopy" not in knobs
-    policy = "learned" if "copylearned" in knobs else C_POLICY
+    policy = "prefer_c" if "copyprefer" in knobs else C_POLICY
     cfg.update({"exemplar_copy": copy_c, "c_policy": policy if copy_c else None})
     if copy_c:
         from ..transfer import C_MIN_COVERAGE, C_MIN_SIM
@@ -1725,15 +1736,18 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
                 n_edits = 0
                 rec["notes"].append("n_edits not given (the matched llm_draft_loop count): 0 random operations")
             random_fix(wb, rec, base, int(n_edits), seed)
+        # a version the arm's policy replaced (B_unmirrored: B' took its place) is never a final candidate, so the
+        # loop arms choose from the candidates llm_draft has plus their look -> fix versions (review r7-llm)
+        replaced = [d["B_unmirrored"]] if d.get("B_unmirrored") is not None else []
         if learned:
-            fv = select_policy(s, policy, C, prior=prior, record=True) if copy_c else \
-                select_version(s, prior=prior, record=True)
+            fv = select_policy(s, policy, C, prior=prior, record=True, exclude=replaced) if copy_c else \
+                select_version(s, prior=prior, record=True, exclude=replaced)
             final = fv.idx if fv is not None else None
         else:
-            deliv = [v.idx for v in s.versions if v.deliverable]
+            deliv = [v.idx for v in s.versions if v.deliverable and v.idx not in replaced]
             final = deliv[-1] if deliv else None
         rec["final_selection"] = {"how": ("learned" + (f", C policy {policy}" if copy_c else "")) if learned
-                                  else "fixed (last deliverable)", "version": final}
+                                  else "fixed (last deliverable)", "version": final, "excluded": replaced}
     else:
         final = {"draft_only": A, "draft_plan_only": B if b_ok else None, "llm_draft": chosen}[name]
     if final is not None:

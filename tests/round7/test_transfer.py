@@ -144,8 +144,73 @@ def test_symmetric_devices_follow_the_querys_own_halves_and_pairs():
     assert drain[m["M1"]] == drain[m["M3"]] and drain[m["M2"]] == drain[m["M4"]]   # each load on its own input
     assert {m["M1"], m["M2"]} == {"MN1", "MN2"} and m["M5"] == "MN5"            # the pair onto the exemplar's pair
     assert frozenset((m["M1"], m["M2"])) in TR.own_pairs(recognize(e))
-    # a structural difference is never overridden: the tail stays the tail, the loads stay loads
+    # the loads stay loads and the tail stays the tail (a name match can no longer outweigh a structural difference:
+    # match keeps the name-free assignment when it is more coherent; next test)
     assert all(q_.startswith("M3") or q_.startswith("M4") for q_, x in m.items() if x.startswith("MP"))
+
+
+def test_names_never_split_a_structure_the_name_free_map_keeps_whole():
+    """Review r7-llm, ar-4585 -> ar-3583 (gated, sim 0.646): with names in the Hungarian score the exact names map
+    XQ1 / XQ2 (both on collector vO1) onto the exemplar's two branches and each collector resistor onto the other
+    branch. The name-free assignment keeps every branch whole and has the higher reference-free coherence, so it is
+    the map kept."""
+    cq = load_design((BENCH / "ar-4585" / "input.sp").read_text(), "ar-4585", flatten=False)
+    ce = load_design((BENCH / "ar-3583" / "input.sp").read_text(), "ar-3583", flatten=False)
+    proto, _ = TR.match(cq, ce, tiebreak=False)
+    assert proto["XQ1"] == "XQ1" and proto["XQ2"] == "XQ2"                # the names cross the branches
+    det: dict = {}
+    m, _ = TR.match(cq, ce, detail=det)
+    assert det["variant"] == "name_free" and det["coherence"]["name_free"] > det["coherence"]["names"]
+    be = {d.name: d for d in ce.devices}
+
+    def one_net(qdevs):                                    # the images of one query branch share an exemplar net
+        nets = [set(be[m[x]].pins.values()) - {"VCC", "VSS"} for x in qdevs if x in m]
+        return len(nets) >= 2 and set.intersection(*nets)
+    assert one_net(("RC1", "XQ1", "XQ2")) and one_net(("RC2", "XQR"))
+    # the named map is kept when the two are equally coherent (a renamed copy: test above, names on a tie)
+    q = load_design(QUERY, "q", flatten=False)
+    e = load_design(EXEMPLAR, "e", flatten=False)
+    d2: dict = {}
+    TR.match(q, e, detail=d2)
+    assert d2["coherence"]["names"] >= d2["coherence"]["name_free"] and d2["variant"] == "names"
+
+
+def test_a_copy_with_reversed_names_is_matched_as_an_isomorphism():
+    """Review r7-llm: dev i2n-2078 transferred onto itself with each kind's names reversed. Its two capacitors differ
+    in structure only slightly (5.700 vs 5.679), so the name-rank term flipped them and the coherence step (exact
+    ties only) never repaired it; the name-free map is an isomorphism and is kept."""
+    deck = (BENCH / "i2n-2078" / "input.sp").read_text()
+    ce = load_design(deck, "i2n-2078", flatten=False)
+    q = load_design(deck, "i2n-2078", flatten=False)
+    byk: dict = {}
+    for d in q.devices:
+        byk.setdefault(d.kind, []).append(d)
+    for ds in byk.values():
+        names = sorted(d.name for d in ds)
+        rev = dict(zip(names, reversed(names)))
+        for d in ds:
+            d.name = rev[d.name]
+    proto, _ = TR.match(q, ce, tiebreak=False)
+    assert not _is_isomorphism(q, ce, proto, TR.net_map(q, ce, proto))
+    m, _ = TR.match(q, ce)
+    assert len(m) == len(q.devices) and _is_isomorphism(q, ce, m, TR.net_map(q, ce, m))
+
+
+def test_transfer_plan_wires_the_querys_auto_named_internal_nets():
+    """Review r7-llm (R4 for C): an exemplar label net mapped onto a query net with an auto-generated name (n8, n10,
+    n11 in ag-2456 from ag-2455) is wired, not labelled, as in B / B' and in the transferred grid of the request."""
+    from n2s.studio.brief import net_class
+
+    cq = load_design((BENCH / "ag-2456" / "input.sp").read_text(), "ag-2456", flatten=False)
+    ce, eref = TR.load_exemplar("ag-2455")
+    plan, info = TR.transfer_plan(cq, ce, eref)
+    nm = TR.net_map(cq, ce, info["dmap"])
+    eplan = plan_from_drawing(eref, ce, pin=True)
+    mapped = {nm[n] for n in eplan["label_nets"] if n in nm}
+    assert {"n8", "n10", "n11"} <= {x for x in mapped if net_class(x) == "internal"}
+    assert plan["label_nets"] and not [x for x in plan["label_nets"] if net_class(x) == "internal"]
+    assert set(plan["label_nets"]) == {x for x in mapped if net_class(x) != "internal" and x in set(cq.nets())} - \
+        {x for x in mapped if TR.net_class(x) in ("gnd", "vdd")}
 
 
 def test_transfer_plan_of_a_renamed_exemplar_is_its_own_official_plan(tmp_path):
@@ -211,16 +276,18 @@ def test_c_policies_pick_as_specified():
     assert D.policy_pick({}, "prefer_c") == {"winner": None, "version": None}
     with pytest.raises(ValueError, match="unknown C policy"):
         D.policy_pick({"A": a}, "best")
-    assert set(D.C_POLICIES) == set(D.C_DERIVED) == {"prefer_c", "learned"} and D.C_POLICY == "prefer_c"
+    # the arms' own policy is the learned one (review r7-llm: prefer_c lost with context); prefer_c is the knob
+    assert set(D.C_POLICIES) == set(D.C_DERIVED) == {"prefer_c", "learned"} and D.C_POLICY == "learned"
 
 
 def test_knobs_and_derived_arms():
-    assert D._parse_arm("llm_draft_loop-copylearned-noprior") == ("llm_draft_loop", None, ("noprior", "copylearned"))
+    assert D._parse_arm("llm_draft_loop-copyprefer-noprior") == ("llm_draft_loop", None, ("noprior", "copyprefer"))
+    assert "copylearned" not in D.KNOBS                                   # the learned policy is the default
     assert D.canonical_arm("llm_draft-nocopy") == "llm_draft-nocopy" and "exemplar_copy" in D.ARMS
     assert "exemplar_copy" not in D.MODEL_ARMS
     for bad, msg in (("draft_only-nocopy", "apply to the arms that draw candidate C"),
-                     ("llm_draft_loop-nocopy-copylearned", "draws no candidate C"),
-                     ("llm_draft-copylearned", "applies to the loop arms"),
+                     ("llm_draft_loop-nocopy-copyprefer", "draws no candidate C"),
+                     ("llm_draft-copyprefer", "applies to the loop arms"),
                      ("exemplar_copy-nocopy", "apply to the draft arms")):
         with pytest.raises(ValueError, match=msg):
             D._parse_arm(bad)
@@ -250,7 +317,7 @@ def test_llm_draft_draws_c_after_a_and_b_and_records_both_policies(tmp_path, goo
     # llm_draft itself still delivers the A / B choice over two candidates
     assert r["selected"] == r["selection"]["version"] and r["selected"] in (A, B) and r["n_candidates"] == 2
     sel = r["selection_c"]
-    assert sel["policy"] == "prefer_c" and set(sel["candidates"]) == {"A", "B", "C"} and sel["C"] == 2
+    assert sel["policy"] == "learned" and set(sel["candidates"]) == {"A", "B", "C"} and sel["C"] == 2
     assert sel["picks"]["prefer_c"]["winner"] == ("C" if s.versions[2].deliverable else r["selection"]["winner"])
     learned = max((k for k in ("A", "B", "C") if sel["candidates"][k]["deliverable"]),
                   key=lambda k: (sel["candidates"][k]["score"], -sel["candidates"][k]["version"]))
@@ -261,7 +328,7 @@ def test_llm_draft_draws_c_after_a_and_b_and_records_both_policies(tmp_path, goo
     assert dv["llm_draft+C_learned"]["version"] == sel["picks"]["learned"]["version"]
     assert dv["llm_draft+C"]["n_candidates"] == 3 and dv["llm_draft+C"]["spent"]["calls"] == 1
     lines = [json.loads(x) for x in (s.out / "selection.jsonl").read_text().splitlines()]
-    assert [x["how"] for x in lines][:2] == ["draft_AB", "draft_ABC_prefer_c"]
+    assert [x["how"] for x in lines][:2] == ["draft_AB", "draft_ABC_learned"]
     assert r["config"]["exemplar_copy"] is True and r["config"]["c_gate"] == {"min_sim": 0.6, "min_coverage": 0.5}
 
 
@@ -276,10 +343,17 @@ def test_nocopy_is_the_arm_before_candidate_c(tmp_path, good_sch, monkeypatch):
     assert r["config"]["exemplar_copy"] is False and "selection_c" not in r
 
 
-def test_the_loop_works_on_the_prefer_c_choice(tmp_path, good_sch):
+def test_the_loop_works_on_the_learned_choice_and_copyprefer_on_prefer_c(tmp_path, good_sch):
+    s0 = _session(tmp_path, "loop_learned")
+    r0 = D.run_fixed(s0, ScriptedClient([_reply(good_sch), _look([], True)]), "llm_draft_loop", T.Budget(),
+                     prior=NoPrior())
+    assert r0["config"]["c_policy"] == "learned" and r0["selection_c"]["policy"] == "learned"
+    assert r0["loop_base"] == r0["selection_c"]["picks"]["learned"]["version"]
+    assert r0["final_selection"]["how"] == "learned, C policy learned"
     s = _session(tmp_path, "loop")
-    r = D.run_fixed(s, ScriptedClient([_reply(good_sch), _look([], True)]), "llm_draft_loop", T.Budget(),
+    r = D.run_fixed(s, ScriptedClient([_reply(good_sch), _look([], True)]), "llm_draft_loop-copyprefer", T.Budget(),
                     prior=NoPrior())
+    assert r["config"]["c_policy"] == "prefer_c"
     pick = r["selection_c"]["picks"]["prefer_c"]["version"]
     assert r["loop_base"] == pick and pick == (2 if s.versions[2].deliverable else r["selection"]["version"])
     assert set(r["derived"]) == {"draft_only", "draft_plan_only", "llm_draft", "llm_draft+C", "llm_draft+C_learned",

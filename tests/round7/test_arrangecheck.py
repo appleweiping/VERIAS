@@ -44,6 +44,39 @@ def test_shared_gate_pair_drawn_same_side_is_flagged_with_one_flip():
     assert "facing each other (72% of 180 dev cases)" in txt and txt.endswith("flip M1 (orient M1 gate R).")
 
 
+def test_weak_facing_relations_ask_for_mirror_images_without_a_facing():
+    """Review r7-llm: a facing is claimed only where its dev rate is >= FACING_MIN_RATE. Shared gate only (56%) and
+    one clock gate (29%) ask for mirror images by flipping either device; a weak pair already mirrored the other way
+    is told the facing is optional. The learned conventions carry the rates the wording rests on."""
+    conv = json.loads((KNOW / "learned_conventions.json").read_text())
+    rates = conv["rates"]
+    assert rates["sym_inward@gate_only"]["rate"] < AC.FACING_MIN_RATE <= rates["sym_inward@gate_channel"]["rate"]
+    assert rates["sym_inward@clock_gate"]["rate"] < AC.FACING_MIN_RATE and rates["sym_mirrored@gate_only"]["n"] > 0
+    # gate only (different drains, different sources): both gates left
+    dr = drawing(mos("M1", "nmos", 0, 0, "L", "a", "NB", "x1"), mos("M2", "nmos", 40, 0, "L", "b", "NB", "x2"))
+    [f] = AC.sym_neighbours(dr)
+    assert f["relation"] == "gate" and AC.weak_facing(f, conv) and AC.rate_keys(f)[1] == "sym_mirrored@gate_only"
+    txt = AC.finding_text(f, conv)
+    assert "as mirror images (80% of" in txt and "facing either way (gates facing each other in 56% of" in txt
+    assert txt.endswith("flip M1 (orient M1 gate R) or flip M2 (orient M2 gate R).")
+    assert "designers draw such a pair as mirror images with the gates facing" not in txt
+    assert "editor op flip M1) or flip M2 (editor op flip M2)" in AC.finding_text(f, conv, "draft")
+    # the same pair on a clock gate (two clocked switches): its own rates
+    ck = drawing(mos("M1", "nmos", 0, 0, "L", "a", "clk", "x1"), mos("M2", "nmos", 40, 0, "L", "b", "clk", "x2"))
+    [g] = AC.sym_neighbours(ck)
+    assert AC.rate_keys(g) == ("sym_inward@clock_gate", "sym_mirrored@clock_gate") and AC.weak_facing(g, conv)
+    assert "(a clock gate)" in AC.finding_text(g, conv) and "facing either way" in AC.finding_text(g, conv)
+    # a weak pair already mirrored, gates outward: the facing is optional
+    out = drawing(mos("M1", "nmos", 0, 0, "L", "a", "NB", "x1"), mos("M2", "nmos", 40, 0, "R", "b", "NB", "x2"))
+    [h] = AC.sym_neighbours(out)
+    assert h["drawn"] == "outward" and "already mirror images" in AC.finding_text(h, conv)
+    # a strong relation keeps its facing claim; without conventions nothing is weak (no rate to judge by)
+    sg = drawing(mos("M1", "nmos", 0, 0, "L", "a", "NB", "vss"), mos("M2", "nmos", 40, 0, "L", "b", "NB", "vss"))
+    [k] = AC.sym_neighbours(sg)
+    assert not AC.weak_facing(k, conv) and "with the gates facing each other (72% of" in AC.finding_text(k, conv)
+    assert not AC.weak_facing(f, None) and "facing each other" in AC.finding_text(f)
+
+
 def test_diff_pair_faces_outward_and_rail_only_pairs_have_no_rule():
     # a differential pair on tail net t drawn inward -> outward: both flip; a pair sharing only ground: no rule
     dp = drawing(mos("M1", "nmos", 0, 0, "R", "o1", "inp", "t"), mos("M2", "nmos", 40, 0, "L", "o2", "inn", "t"))

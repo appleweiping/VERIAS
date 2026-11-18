@@ -26,7 +26,13 @@ Compares a candidate drawing with an official (reference) drawing of the same ci
                         map, so a drain/source swap of the isomorphism is not an orientation error); the same after a
                         global left/right flip of the candidate; the better of the two
      pair_recall        mirror pairs of the reference (same kind, same row within 0.35 pitch, opposite gate sides,
-                        same drain direction) that are mirror pairs in the candidate too
+                        same drain direction) that are mirror pairs in the candidate too. Facing-free (a pair the
+                        reference draws gates-inward counts when the candidate draws it gates-outward), and every
+                        same-row combination counts, neighbours or not; a mirror decision therefore weighs on DF-X
+                        twice (orient_inv and pair_recall). Secondary columns beside it, not DF-X terms (review
+                        r7-llm): pair_mirror_nbr / pair_facing, over the reference's neighbour mirror pairs (no
+                        transistor of the kind between them in the row), the share the candidate mirrors (any
+                        facing) / mirrors with the reference's facing (inward or outward; n_pairs_nbr_ref)
      procrustes, pck50  similarity fit (scale, rotation, reflection, translation) of the pitch-normalised centres:
                         mean residual in reference pitches, share of devices within 0.5 pitch
      port_side          share of reference port / power / ground nets drawn on a common side (L R T B, within the
@@ -738,6 +744,17 @@ class _Prep:
         self.pairs = [(a, b) for a, b in combinations(sorted(d.devices), 2)    # transistors only: version-free
                       if _mirror_pair(d.devices[a].kind, d.devices[b].kind, self.desc[a], self.desc[b],
                                       self.centers[a], self.centers[b], self.pitch)]
+        # the mirror pairs that are neighbours (no transistor of their kind between them in their row), with their
+        # facing: the secondary, facing-aware column pair_facing (review r7-llm; not a DF-X term)
+        self.nbr_pairs = {}
+        for a, b in self.pairs:
+            lo, hi = sorted((a, b), key=lambda n: self.centers[n][0])
+            k, y = d.devices[a].kind, self.centers[a][1]
+            x0, x1 = self.centers[lo][0], self.centers[hi][0]
+            if any(n not in (a, b) and dev.kind == k and abs(self.centers[n][1] - y) <= TIE * self.pitch
+                   and x0 < self.centers[n][0] < x1 for n, dev in d.devices.items()):
+                continue
+            self.nbr_pairs[(a, b)] = _facing(self.desc[lo], self.desc[hi])
         self.crossings = len(crossing_points(d))
         self.bends = len(bend_points(d))
         self.labels = sum(lab.kind == "net" for lab in d.labels)
@@ -784,6 +801,15 @@ def _mirror_pair(ka: str, kb: str, oa: dict, ob: dict, ca, cb, p: float) -> bool
     return True
 
 
+def _facing(left: dict, right: dict) -> str | None:
+    """'inward' (the two gates face each other) or 'outward' of a mirror pair, from the descriptors of its left and
+    right device; None when either has no gate side. A global left / right flip keeps the facing."""
+    gl, gr = left.get("gate"), right.get("gate")
+    if not gl or not gr or gl == gr:
+        return None
+    return "inward" if (gl, gr) == ("R", "L") else "outward" if (gl, gr) == ("L", "R") else None
+
+
 NET_TERMS = ("orient_inv", "pair_recall", "port_side", "label_f1")    # the DF-X terms that depend on the net map
 
 
@@ -817,6 +843,22 @@ def _net_terms(pc: _Prep, pr: _Prep, common: list, nmap: dict, version: int = DF
                            pc.centers[inv[a]], pc.centers[inv[b]], pc.pitch) for a, b in ref_pairs)
     out["n_pairs_ref"] = len(ref_pairs)
     out["pair_recall"] = hit / len(ref_pairs) if ref_pairs else None
+    # secondary columns, not DF-X terms (review r7-llm): over the reference's NEIGHBOUR mirror pairs, the share the
+    # candidate draws as mirror images (pair_mirror_nbr, any facing) and with the reference's facing (pair_facing).
+    # pair_recall counts every same-row combination and any facing, so it cannot tell a facing convention from mirroring
+    nbr = [(a, b, f) for (a, b), f in pr.nbr_pairs.items() if a in inv and b in inv and f]
+    mir = fac = 0
+    for a, b, f in nbr:
+        ca, cb = inv[a], inv[b]
+        if not _mirror_pair(cand.devices[ca].kind, cand.devices[cb].kind, cdesc[a], cdesc[b], pc.centers[ca],
+                            pc.centers[cb], pc.pitch):
+            continue
+        mir += 1
+        lo, hi = (a, b) if pc.centers[ca][0] < pc.centers[cb][0] else (b, a)
+        fac += _facing(cdesc[lo], cdesc[hi]) == f
+    out["n_pairs_nbr_ref"] = len(nbr)
+    out["pair_mirror_nbr"] = mir / len(nbr) if nbr else None
+    out["pair_facing"] = fac / len(nbr) if nbr else None
 
     ref_sides = {n: s - {"I"} for n, s in pr.sides.items() if s - {"I"}}
     hit = hit_m = 0

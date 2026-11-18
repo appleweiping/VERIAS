@@ -243,35 +243,85 @@ _WHAT = {"inward": "as mirror images with the gates facing each other",
          "outward": "as mirror images with the gates facing outward"}
 
 
+# review r7-llm: a facing is claimed only where its dev-wide rate is at least FACING_MIN_RATE (as brief2's
+# R8_MIN_PRECISION). Below it (shared gate only 56%; one clock gate, two clocked switches, 29%) the finding asks for
+# mirror images without a facing: on the flagged dev90 pairs the official faced gate-only pairs as the rule asks in 9 of
+# 24 row pairs and clock-gated pairs in 0 of 10, and DF-X cannot tell the two facings apart (pair_recall is
+# facing-free), so a facing claim there would be advice no measurement supports.
+FACING_MIN_RATE = 0.70
+MIRRORED_KEY = {"gate+channel": "sym_mirrored@gate_channel", "gate": "sym_mirrored@gate_only",
+                "channel": "sym_mirrored@shared_channel"}
+
+
+def rate_keys(f: dict) -> tuple:
+    """(facing rate key, mirrored rate key) of a finding's relation in learned_conventions.json; a shared gate that is
+    a clock net (n2s.studio.brief.is_clock) has its own pair of rates."""
+    from .brief import is_clock
+
+    if f["relation"] in ("gate+channel", "gate") and is_clock((f.get("shared") or {}).get("gate")):
+        return "sym_inward@clock_gate", "sym_mirrored@clock_gate"
+    return RATE_KEY.get(f["relation"]), MIRRORED_KEY.get(f["relation"])
+
+
+def _rate(conv: dict | None, key: str | None) -> tuple:
+    r = ((conv or {}).get("rates") or {}).get(key) or {} if key else {}
+    return (r.get("rate"), r.get("n")) if r.get("rate") is not None else (None, None)
+
+
+def weak_facing(f: dict, conv: dict | None) -> bool:
+    """True when the dev rate of the facing the rule asks for this pair is known and below FACING_MIN_RATE."""
+    fr, _n = _rate(conv, rate_keys(f)[0])
+    return fr is not None and fr < FACING_MIN_RATE
+
+
 def finding_text(f: dict, conv: dict | None = None, mode: str = "plan") -> str:
     """The look -> fix message of one finding (LLM_SPEC R3 mirror_same_side), with the dev rate behind its rule when
     the learned conventions are given. Example: "M3 and M4 share gate net NB and source net VSS and stand side by side
     in row 2, both gates left; designers draw such a pair as mirror images with the gates facing each other (72% of
-    dev cases): flip M4 (orient M4 gate R)." """
+    dev cases): flip M4 (orient M4 gate R)." Where the facing's dev rate is below FACING_MIN_RATE (weak_facing) the
+    message claims no facing: a pair drawn on one side is asked to become mirror images by flipping either device,
+    with the mirrored rate and the facing rate quoted; a pair already mirrored the other way is told the facing is
+    optional."""
     bjt = f["kind"] in ("npn", "pnp")
     gname, chname, dname = ("base", "emitter/collector", "collector") if bjt else ("gate", "source/drain", "drain")
     sh = f.get("shared") or {}
     c = ", ".join(sh.get("channel") or []) or "-"
     rel = _SAY[f["relation"]].format(g=sh.get("gate"), ch=chname, c=c, d=dname).replace("gate", gname)
+    if f["relation"] in ("gate+channel", "gate") and rate_keys(f)[0] == "sym_inward@clock_gate":
+        rel += f" (a clock {gname})"
     ga, gb = f["gates"]
     if f["drawn"] == "same":
         drawn = f"both {gname}s {'left' if ga == 'L' else 'right'}"
     else:
         drawn = f"{gname}s facing {'each other' if f['drawn'] == 'inward' else 'outward'}"
-    rate = ""
-    if conv:
-        key = RATE_KEY.get(f["relation"])
-        r = ((conv.get("rates") or {}).get(key) or {}) if key else {}
-        if r.get("rate") is not None:
-            rate = f" ({100 * r['rate']:.0f}% of {r.get('n')} dev cases)"
-    what = _WHAT[f["want"]].replace("gate", gname)
+
+    def ops_of(devs, sides):
+        if mode == "draft":                  # a drawing plan ops cannot redraw (a draft): the editor's flip
+            return ", ".join(f"editor op flip {n}" for n in devs)
+        return ", ".join(f"orient {n} gate {sides[n]}" for n in devs)
+
+    head = f"{f['a']} and {f['b']} {rel} and stand side by side in row {f['row']}, {drawn}"
     fl = " and ".join(f["flip"])
-    if mode == "draft":                      # a drawing plan ops cannot redraw (a draft): the editor's flip
-        ops = ", ".join(f"editor op flip {n}" for n in f["flip"])
-    else:
-        ops = ", ".join(f"orient {n} gate {f['orient'][n]}" for n in f["flip"])
-    return (f"{f['a']} and {f['b']} {rel} and stand side by side in row {f['row']}, {drawn}; designers draw such a "
-            f"pair {what}{rate}: flip {fl} ({ops}).")
+    if weak_facing(f, conv):
+        fr, fn = _rate(conv, rate_keys(f)[0])
+        mr, mn = _rate(conv, rate_keys(f)[1])
+        mir = f" ({100 * mr:.0f}% of {mn} dev cases)" if mr is not None else ""
+        facing = f"{gname}s facing each other in {100 * fr:.0f}% of {fn}"
+        if f["drawn"] == "same":
+            other = [n for n in (f["a"], f["b"]) if n not in f["flip"]]
+            flip_side = {n: ("R" if g == "L" else "L") for n, g in zip((f["a"], f["b"]), f["gates"])}
+            alt = f" or flip {other[0]} ({ops_of(other[:1], flip_side)})" if other else ""
+            return (f"{head}; designers draw such a pair as mirror images{mir}, facing either way ({facing}): flip "
+                    f"{fl} ({ops_of(f['flip'], f['orient'])}){alt}.")
+        return (f"{head}: already mirror images; the facing of such a pair is not a strong convention ({facing} dev "
+                f"cases), so change it only if the circuit reads better that way: flip {fl} "
+                f"({ops_of(f['flip'], f['orient'])}).")
+    rate = ""
+    fr, fn = _rate(conv, rate_keys(f)[0])
+    if fr is not None:
+        rate = f" ({100 * fr:.0f}% of {fn} dev cases)"
+    what = _WHAT[f["want"]].replace("gate", gname)
+    return f"{head}; designers draw such a pair {what}{rate}: flip {fl} ({ops_of(f['flip'], f['orient'])})."
 
 
 # ===================================================================================================== R3 findings

@@ -426,6 +426,17 @@ def pair_stats(pid: str, row: dict, R: Rates, C: Cats, D: Dists, L: dict, P: dic
             R.add("sym_inward@" + ("gate_channel" if rel == "gate+channel" else "gate_only"), drawn == "inward", ds,
                   "gates facing each other: shared gate net " + ("and a shared channel net" if rel == "gate+channel"
                                                                  else "only"))
+            # review r7-llm: the mirroring (either facing) per sub-relation, and pairs on one clock gate (two clocked
+            # switches) apart, so the look -> fix finding claims a facing only where the dev rate supports one
+            R.add("sym_mirrored@" + ("gate_channel" if rel == "gate+channel" else "gate_only"), drawn != "same", ds,
+                  "drawn as mirror images (either facing): shared gate net " +
+                  ("and a shared channel net" if rel == "gate+channel" else "only"))
+            from n2s.studio.brief import is_clock
+            if is_clock((e.get("shared") or {}).get("gate")):
+                R.add("sym_inward@clock_gate", drawn == "inward", ds,
+                      "side-by-side same-kind transistors on one clock gate net drawn with the gates facing each other")
+                R.add("sym_mirrored@clock_gate", drawn != "same", ds,
+                      "side-by-side same-kind transistors on one clock gate net drawn as mirror images")
         elif rel == "cross_coupled":
             R.add("sym_inward@cross_coupled", drawn == "inward", ds,
                   "side-by-side cross-coupled transistors drawn with the gates facing each other")
@@ -844,12 +855,18 @@ def main() -> int:
     man = json.loads(man_bytes)
     rows = [r for r in man["pairs"] if r.get("split") == "dev" and r.get("reference") == "exact"]
     rows.sort(key=lambda r: r["id"])
-    # the statistics leave out the families of the dev evaluation pairs (DEV_SUBSETS.json holdout_families), so the
-    # house rules, label rates and hints a dev evaluation sees were never fitted on its own official drawing; one
-    # knowledge file serves dev, val and test alike. The exemplar index keeps every dev pair (exemplars() excludes
-    # the query's own family at look-up time).
+    # the statistics leave out the families of the dev evaluation pairs (DEV_SUBSETS.json holdout_families) and every
+    # dev pair that is a near duplicate (topology similarity >= NEAR_DUPLICATE_SIM) of a dev_confirm90 pair in another
+    # family (n2s.topo_sim.holdout_ids), so the house rules, label rates and hints a dev evaluation sees were never
+    # fitted on its own official drawing or an isomorphic one; one knowledge file serves dev, val and test alike. The
+    # exemplar index keeps every dev pair (exemplars() excludes the query's own family and near duplicates at
+    # look-up time).
     subsets = ROOT / "data/r7_bench/DEV_SUBSETS.json"
-    holdout = set(json.loads(subsets.read_text())["holdout_families"]) if subsets.exists() else set()
+    held = {"families": [], "near_duplicates": {}, "ids": []}
+    if subsets.exists():
+        from n2s.topo_sim import holdout_ids
+        held = holdout_ids(subsets)
+    holdout = set(held["ids"])
     if a.limit:
         rows = rows[: a.limit]
     R, C, D = Rates(), Cats(), Dists()
@@ -860,7 +877,7 @@ def main() -> int:
     from n2s.topo_sim import signature, slot_grid
     for k, r in enumerate(rows):
         assert r["split"] == "dev"
-        if r.get("family") not in holdout:
+        if r["id"] not in holdout:
             try:
                 pair_stats(r["id"], r, R, C, D, L, P)
                 used[r.get("source", "?")] += 1
@@ -888,8 +905,9 @@ def main() -> int:
             "used_by_dataset": dict(sorted(used.items())), "failed": failed[:50],
             "row_col_tie_pitch": TIE, "seconds": round(time.time() - t0, 1),
             "note": "dev official drawings only; never val or test",
-            "holdout_families": len(holdout),
-            "holdout_pairs": sum(1 for r in rows if r.get("family") in holdout),
+            "holdout_families": len(held["families"]),
+            "holdout_pairs": sum(1 for r in rows if r["id"] in holdout),
+            "holdout_near_duplicates": sorted(set(held["near_duplicates"]) & {r["id"] for r in rows}),
         },
         "rates": R.to_json(),
         "categorical": C.to_json(),

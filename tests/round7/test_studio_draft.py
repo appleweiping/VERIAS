@@ -615,6 +615,36 @@ def test_mirror_post_pass_replaces_b_and_nomirror_keeps_it(tmp_path, tmp_path_fa
             D._parse_arm(bad)
 
 
+def test_the_replaced_b_is_never_a_final_candidate_of_the_loop(tmp_path, tmp_path_factory, monkeypatch):
+    """Review r7-llm: B' replaces B in llm_draft's A / B choice, so the loop arms' final selection (every version)
+    must not bring the unmirrored B back. Here B_unmirrored is given the best score of all versions."""
+    from n2s.engine7 import realize_plan
+    from n2s.io import xschem as XS
+
+    d = tmp_path_factory.mktemp("same_side_loop")
+    g = Session(DECK, d / "gen", PID, render=False)
+    plan = {**DRAFT_PLAN, "orient": {"XM1": {"gate": "L"}, "XM2": {"gate": "L"}}}
+    r0 = realize_plan(g.circuit, plan, time_limit=5.0, seed=0, st=g.st)
+    same = Path(XS.write_xschem(r0.drawing, d / "same.sch", circuit=g.circuit)).read_text()
+    real = D.score_version
+
+    def rigged(session, v, *a, **k):                   # B_unmirrored (version 1) would win every selection
+        x = real(session, v, *a, **k)
+        if v.idx == 1 and x["score"] is not None:
+            x = {**x, "score": x["score"] + 1e6}
+        return x
+    monkeypatch.setattr(D, "score_version", rigged)
+    s = _session(tmp_path, "loop_mirror")
+    r = D.run_fixed(s, ScriptedClient([_reply(same), json.dumps({"ops": [], "done": True, "notes": "fine"})]),
+                    "llm_draft_loop", T.Budget(), prior=NoPrior())        # this module runs without C
+    assert r["draft"]["B_unmirrored"] == 1 and r["draft"]["B"] == 2
+    assert r["final_selection"]["excluded"] == [1] and r["selected"] != 1 and r["selected"] is not None
+    # select_version itself: the excluded version is scored and recorded, never chosen
+    assert D.select_version(s, record=False).idx == 1
+    assert D.select_version(s, record=False, exclude=[1]).idx != 1
+    assert D.select_policy(s, "learned", None, record=False, exclude=[1]).idx != 1
+
+
 # ============================================================================================== infrastructure
 def test_infrastructure_failures_are_retried_not_repaired(tmp_path, sch, monkeypatch):
     good, _bad = sch
