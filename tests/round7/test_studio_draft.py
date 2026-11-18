@@ -1166,6 +1166,10 @@ def test_derived_configs_say_what_their_standalone_runs_say(tmp_path, fake_ops, 
     der = next(r for r in recs if r.get("base_arm") == dname)["config"]
     alone = rs.run_pair(PID, dname, "dev", root, prior=NoPrior(), code=code,
                         client_factory=lambda: ScriptedClient([_reply(good)]))[0]["config"]
-    for key in ("exemplar_copy", "c_policy", "mirror", "realise", "plan_attached", "look_rounds", "look_kinds"):
+    for key in ("exemplar_copy", "c_policy", "mirror", "realise", "plan_attached", "look_rounds", "look_kinds",
+                "selection", "prior_in_selection"):
         assert der.get(key) == alone.get(key), (key, der.get(key), alone.get(key))
     assert der.get("c_gate") is None and "c_gate" not in alone
+    # one delivered candidate, no selection score: the standalone record says so too (it said "learned")
+    assert alone["selection"] == D.NO_SELECTION[dname] == rs.DERIVED_CONFIG[dname]["selection"]
+    assert alone["prior_in_selection"] is False

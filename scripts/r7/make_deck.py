@@ -7,7 +7,8 @@ so the details can be inspected. Sections follow dataset -> circuit type; an ove
 
 Usage:
   python scripts/r7/make_deck.py --split dev --before rules --after llm_draft_loop --per-group 2 --out deck.pptx
-Pictures are taken from runs/r7/<split>/<arm>/<pair>/final/design.png (else the last v*/design.png).
+Pictures are taken from <root>/<split>/<arm>/<pair>/final/design.png (else the last v*/design.png); --root (default
+runs/r7) selects a one-commit runs root such as runs/r7_<commit>.
 """
 from __future__ import annotations
 
@@ -26,10 +27,11 @@ from pptx.util import Emu, Inches, Pt
 ROOT = Path(__file__).resolve().parents[2]
 BENCH = ROOT / "data/external/r7_bench"
 W, H = Inches(13.333), Inches(7.5)
+RUNS = ROOT / "runs/r7"                  # the runs root (--root)
 
 
 def picture_of(split, arm, pid):
-    d = ROOT / "runs/r7" / split / arm / pid
+    d = RUNS / split / arm / pid
     p = d / "final" / "design.png"
     if p.exists():
         return p
@@ -84,7 +86,7 @@ def official_title(rec, path):
 
 
 def record(split, arm, pid):
-    p = ROOT / "runs/r7" / split / f"{arm}.jsonl"
+    p = RUNS / split / f"{arm}.jsonl"
     if not p.exists():
         return {}
     last = {}
@@ -147,10 +149,13 @@ def main() -> int:
     ap.add_argument("--ids", default="")
     ap.add_argument("--summary", default="", help="markdown table file to show on the overview slide")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--root", default="runs/r7", help="runs root (relative to the repository or absolute)")
     a = ap.parse_args()
+    global RUNS
+    RUNS = Path(a.root) if Path(a.root).is_absolute() else ROOT / a.root
     man = {r["id"]: r for r in json.loads((ROOT / "data/r7_bench/manifest.json").read_text())["pairs"]}
     done_after = set()
-    pa = ROOT / "runs/r7" / a.split / f"{a.after}.jsonl"
+    pa = RUNS / a.split / f"{a.after}.jsonl"
     if pa.exists():
         done_after = {json.loads(l)["pair"] for l in pa.read_text().splitlines() if l.strip()}
     ids = a.ids.split(",") if a.ids else sorted(done_after)

@@ -164,6 +164,10 @@ from .tools import (
 )
 
 DRAFT_ARMS = ("draft_only", "draft_plan_only", "llm_draft", "llm_draft_loop")
+# arms that deliver one fixed candidate (no selection score is applied): their record's config.selection, for the
+# standalone run and for the arm derived from llm_draft_loop alike (scripts/r7/run_studio.DERIVED_CONFIG)
+NO_SELECTION = {"draft_only": "none: candidate A (the last deliverable draft)",
+                "draft_plan_only": "none: candidate B (the realised draft plan)"}
 CONTROL_ARMS = ("draft_random_fix",)           # matched control of llm_draft_loop's look -> fix (random operations)
 ARMS = ("rules", "prior", "prior_bon", "llm_plan", "llm_loop", "random_edits", "exemplar_copy") + DRAFT_ARMS + \
     CONTROL_ARMS
@@ -1518,10 +1522,11 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
                 "exemplars_k": k_ex, "repair_rounds": n_rep, "realise": realise,
                 "plan_attached": realise,
                 "look_kinds": (["plan", "edit"] if realise else ["edit"]) if name == "llm_draft_loop" else [],
-                "selection": "learned" if learned else "fixed: B if deliverable else A; the loop delivers its last "
-                                                      "deliverable version",
+                "selection": NO_SELECTION.get(name) or ("learned" if learned else
+                                                        "fixed: B if deliverable else A; the loop delivers its last "
+                                                        "deliverable version"),
                 "look_rounds": rounds if name == "llm_draft_loop" else 0,
-                "prior_in_selection": wb.loaded_prior() is not None and learned,
+                "prior_in_selection": wb.loaded_prior() is not None and learned and name not in NO_SELECTION,
                 "b_min_coverage": B_MIN_COVERAGE,
                 "mirror": MIRROR_POLICY if realise and "nomirror" not in knobs else None,
                 "arrangement_checks": check})
