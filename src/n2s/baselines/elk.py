@@ -33,8 +33,10 @@ def run(c: Circuit, direction="RIGHT", timeout=300, fair=True):
     syms = {}
     net_ports = {}
     rail_k = 0
+    from ..realize import block_name_widths
+    block_names = block_name_widths(c)
     for d in c.devices:
-        sym, pm = choose_symbol(d, infos[d.name], rails)
+        sym, pm = choose_symbol(d, infos[d.name], rails, block_names)
         syms[d.name] = (sym, pm)
         ports = []
         for srole, drole in pm.items():

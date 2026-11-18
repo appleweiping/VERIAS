@@ -30,7 +30,7 @@ def _netlabel_symbol(text: str) -> Symbol:
     return Symbol(f"netlabel_{w}", w, 10, {"t": (0, 10)}, [], label_xy=(2, 0))
 
 
-def choose_symbol(dev, info, rails):
+def choose_symbol(dev, info, rails, block_names=None):
     k = dev.kind
     if k in ("nmos", "pmos"):
         b = dev.pins["b"]
@@ -57,8 +57,23 @@ def choose_symbol(dev, info, rails):
         return sym, {roles[0]: roles[0], roles[1]: roles[1]}
     if k in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
         return LIB[k], {r: r for r in LIB[k].pins}
-    sym = subckt_symbol(dev.model or "X", len(dev.pins), list(dev.pins), label=f"{dev.name}:{dev.model}")
+    # every instance of one cell must share one symbol geometry (hierarchical <cell>.sym, ENGINE_ISSUES 2), and the
+    # "<name>:<model>" text inside the box must fit (text over a pin blocks its route): the box is sized from the
+    # longest instance name of this model in the circuit (block_names: model -> longest name), not from this one
+    longest = (block_names or {}).get(dev.model) or dev.name
+    sym = subckt_symbol(dev.model or "X", len(dev.pins), list(dev.pins), label=f"{longest}:{dev.model}")
     return sym, {r: r for r in dev.pins}
+
+
+def block_name_widths(c: Circuit) -> dict:
+    """model -> its longest instance name among the circuit's block instances (sizes the shared block symbol)."""
+    out: dict = {}
+    for d in c.devices:
+        if d.kind == "subckt" or d.kind not in ("nmos", "pmos", "npn", "pnp", "njfet", "pjfet", "res", "cap", "ind",
+                                                 "diode", "vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs", "switch"):
+            if len(d.name) > len(out.get(d.model, "")):
+                out[d.model] = d.name
+    return out
 
 
 def _escape(inst: Inst, role):
@@ -90,11 +105,12 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     sch = Schematic(name=c.name)
     rails = {"gnd": sorted({n for n in c.nets() if is_ground(n)}), "vdd": sorted({n for n in c.nets() if is_supply(n)})}
     by = {d.name: d for d in c.devices}
+    block_names = block_name_widths(c)
 
     # ---------------------------------------------------------------- device instances
     for d in c.devices:
         info = pl.info[d.name]
-        sym, pm = choose_symbol(d, info, rails)
+        sym, pm = choose_symbol(d, info, rails, block_names)
         want_v = bool(pl.flipV.get(d.name, False))         # only a plan orient sets it (place.py)
         if want_v and d.kind in ("nmos", "pmos") and pm.get("d") == "d" and d.pins["d"] == d.pins["s"]:
             pm = {**pm, "d": "s", "s": "d"}                 # same net on both ends: swap the drawn roles anyway

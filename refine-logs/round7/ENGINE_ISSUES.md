@@ -25,3 +25,9 @@
    port order, as the prompt states), but the hierarchical writer looked pins up by port name and raised
    GeometryMismatch. p<i> now maps to port i; the three first drafts re-staged as-is are deliverable. The dev probe's
    llm_direct numbers (27/30) are therefore a lower bound; llm_direct is re-run with the round-7 house rules anyway.
+8. Fixed (realize, 2026-11-18; issue 2): a block's box was sized from its own "<name>:<model>" text, so two instances
+   of one cell had different geometry (hierarchical writer: GeometryMismatch). Sizing from the model alone made the
+   text of a long instance name overflow the box and cover its own pin, so the route and the label at that pin
+   were rolled back: a two-inverter chain X1 -> XLONGNAME12 failed even at the all-label rung, with the old engine too.
+   Now every instance of a model is sized from the longest instance name of that model in the circuit
+   (`realize.block_name_widths`), so the geometry is shared and the text fits. The ELK baseline uses the same rule.
