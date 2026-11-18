@@ -177,3 +177,15 @@ Reading (component verdicts; the project rule is that a component whose removal 
 5. The full context beats no context by only +0.019 because the brief cancels the exemplars and house rules.
 Next: live check of the redesigned context on the probe (new vs -briefv1 vs -nobrief), then the 90-pair
 confirmation of every arm at one commit.
+
+Sampling noise (from the near-null knob -noprior, whose mean effect is -0.003): the per-pair paired difference has
+SD 0.081 (simple 0.085, medium 0.087, complex 0.072), i.e. a single draft's DF-X varies by about 0.057 between
+samples. A paired mean over 30 pairs has SE about 0.015 (effects below about 0.03 are not resolvable on the probe);
+over the 90 confirmation pairs about 0.009. Live decisions on smaller effects are therefore taken on dev_confirm90.
+
+Context on the same 30 pairs (exploration; the engine arms ran at earlier commits, hence --allow-mixed): engine with
+house rules 0.508 (bends 52, crossings 11.2), engine with the learned prior 0.592 (bends 48, crossings 9.6), official
+drawing's own intent through the engine (oracle) 0.732, ELK 0.207, analog-canvas shelf 0.237, virtuoso-bridge planner
+0.259. Claude's draft (0.647; 0.681 without the brief) is +0.055 to +0.089 over the best LLM-free engine arm and far
+more readable (bends 10-13, crossings 0.3); LLM-direct 0.628. The LLM's arrangement judgement is the main source of
+fidelity over the engine; the engine's readability is what the readability branch addresses.
