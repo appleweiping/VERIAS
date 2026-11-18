@@ -26,6 +26,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
+# one BLAS/OpenMP thread per worker: the prior's predict_proba took 6-50 s per call on a loaded machine with the
+# default thread pool, ~10 ms with one thread (set before numpy / sklearn load)
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
 
 BENCH = ROOT / "data/external/r7_bench"
 RUNS = ROOT / "runs/r7"
