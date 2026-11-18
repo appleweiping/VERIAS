@@ -1388,3 +1388,289 @@ Not applied (`knowledge/*` changes once, in a later batch):
     name. It is off by default because it can add bends where a wire would have to pass a name (a wired bulk next to
     the name).
   - Ask for it when the drawing must not have a wire through text."
+
+## Step s6: C5 stage 2, constraint compaction (accepted; `compact: "full"` is the new default)
+
+**What changed** (commits `87b516a0` and `1a6b072f`; code tree `d888a7def34e9cbf`):
+
+- **`src/n2s/compact.py`, `compact_full` (mode `"full"`)**: 1-D constraint compaction along x, then y, then both
+  again, each pass solved by CP-SAT. The objective is minimum wire length along the axis plus 4 × the drawing's extent
+  (grid steps); at that optimum, a second solve picks the least total movement, so nothing drifts on a tie.
+  - **Rigid groups** move by whole grid steps:
+    - an instance with its texts and pins;
+    - a wire segment across the axis, with every vertex on it;
+    - coincident vertices;
+    - the devices of one slot line (placement `col` for x, `row` for y);
+    - any two things that overlap in 2-D.
+  - **Constraints.** The drawing as it is (every shift 0) always satisfies them.
+    - Two things of different groups that face each other along the axis keep their order, with a gap of at least
+      min(drawn, 1 grid step).
+      - Boxes (symbols, device texts, marker / port / label glyphs and texts as xschem draws them, s5's model) are
+        padded by 2 px on the other axis.
+      - The constraints are generated between visible neighbours only; a pair with a third thing between them that
+        faces both is implied.
+      - So every pin stays on its wire, every crossing stays a crossing, and no text comes closer to a wire than it
+        was.
+    - A wire run along the axis keeps its direction and a length of at least min(drawn, 3 grid) between two bends
+      that turn opposite ways (a Z, which would read as a jog), 2 grid for a U, else 1 grid.
+    - Junctions of one net less than 20 px apart on the other axis stay at least min(drawn, 20 px) apart.
+    - Side-by-side devices, and every device pair of two consecutive slot lines, keep their centres at least
+      min(drawn, spacing) apart. The spacing starts at 80 px.
+    - A port whose glyph and text lie beyond every device on one side stays beyond every device.
+    - **Label sides (added in `1a6b072f`).** Every port, ground / supply marker and lone net label that reads as a
+      side of the drawing keeps reading as that side. The reading is DF-X's port_side reading: the point against the
+      extent of the device centres, normalised. In a pass the other coordinate is fixed, so the reading becomes linear
+      bounds; the extreme devices stay extreme. Labels that read as inside are free, since a side added to a net can
+      only gain the term.
+  - The model is an LP over difference constraints plus the side bounds. One CP-SAT worker on a deterministic time
+    budget. On the 120 cached probe drawings, at spacing 80 and 120, all 960 passes (both solves) were optimal; one
+    `compact_full` call takes 0.26 s on average and 1.14 s at most. The probe gate run takes 158 s for 120 drawings
+    (s5: 132 s).
+- **`src/n2s/engine7.py`, `_compact_full`.** Stage 2 runs on stage 1's result (s5's line removal, unchanged; the
+  routed drawing when stage 1 kept nothing). It tries the device spacing 80, then 100, then 120 px, and keeps the first
+  drawing that passes all of these against the routed drawing:
+  - the ladder's own exactness check;
+  - the same rows and columns read back (`_readback`);
+  - the same label sides (`compact.sides_kept`) as the stage-1 drawing;
+  - no port tail above the cap.
+
+  Otherwise the stage-1 drawing is kept. Recorded in `info["compact"]`: `stage` (`"full"` / `"lines"` / none) and
+  `full` = {applied, spacing, tries, area_before, area_after, why}.
+- **Why the spacing is raised.** The read-back tolerance is 0.35 of the drawing's device pitch. A slot column whose
+  parts sit a gate width (40 px) apart, one with its gate left and one with it right, reads as one column only at a
+  pitch above about 115 px. In the engine, 80 px fails the read-back in 9 / 12 / 11 / 6 of the 30 probe drawings
+  (rules / prior / oracle / oracle_pin). In each of the 9 drawings I diagnosed (`rbdiag`, scratch) the cause is that
+  case. The engine then compacts less instead of drawing something that reads otherwise.
+- **Plan exposure**:
+  - `compact` now takes `"full" | "lines" | "off"`, with `"full"` as the default (`compact.MODES` / `DEFAULT` /
+    `SCHEMA`, hence `tools.MODEL_PLAN_SCHEMA`);
+  - the draw_plan description (895 characters) and the ops catalogue;
+  - the ops op `compact {mode}` accepts `full`;
+  - the adherence readback: `full` is honoured only when the constraint-compacted drawing was kept, and otherwise
+    reports the spacing tries and why;
+  - `draft.sanitize_plan` (via MODES);
+  - `SKILL.md` regenerated;
+  - `plan_from_drawing` emits nothing, because a drawing does not carry the key;
+  - `knowledge/*` is untouched. The prompt-visible text changed (schema enum, description, ops catalogue), so model
+    requests that carry it get new replay-cache keys.
+  - Hierarchical cells (`realize_plan(cell, {})`) use the default, so they are compacted fully too.
+- **Tests** (round7 suite: 548 passed, 1 xfailed):
+  - New: `tests/round7/test_readability_s6.py`, 19 tests:
+    - the mode everywhere (schema, sanitize, plan_problems, SKILL.md);
+    - per fixture (MIXED, OTA, pinned OTA, OTA with text_clear): exact, smaller than stage 1, the same read-back,
+      bends and crossings;
+    - the geometric promises: slot lines moved as one, device order, side-by-side spacing, wire directions and
+      minimum runs, on-grid points, junction distances, ports beyond the extent;
+    - drawcheck findings and wires through text not above stage 1's;
+    - determinism; pins stay on wire ends;
+    - a failing stage 2 keeps the stage-1 drawing;
+    - the spacing raised until the drawing reads the same;
+    - the op and the adherence readback;
+    - Session through xschem;
+    - dev pairs ag-2455 (oracle_pin) and i2n-1347 (oracle): stage 2 kept, smaller than stage 1, the same read-back,
+      no tail above the cap; ag-1525 (oracle) and the fixtures: label sides kept, port_side unchanged.
+  - Updated: the s5 tests that exercised stage 1 through the default now ask for `"lines"`; `"full"` is no longer
+    the invalid example (now `"tight"`).
+
+### Gate on dev_probe30 (`runs/gate/s6_probe` vs `runs/gate/s5_probe`, no bend targets, `--area-rule fall`): PASS
+
+| arm | group | exact | DF-X_all | Δ [95% CI] | W/T/L | bends | crossings | area/dev |
+|---|---|---|---|---|---|---|---|---|
+| rules | overall | 30/30 | 0.533 → 0.533 | +0.000 [+0.000, +0.000] | 0/30/0 | 38.1 → 38.1 (0%) | 5.2 → 5.2 (0%) | 6.2 → 5.0 (−20%) |
+| | complex | 10/10 | 0.377 → 0.377 | +0.000 | 0/10/0 | 72.8 → 72.8 | 10.6 → 10.6 | 7.5 → 6.1 (−20%) |
+| prior | overall | 30/30 | 0.598 → 0.598 | +0.000 [+0.000, +0.000] | 0/30/0 | 38.3 → 38.3 | 5.4 → 5.4 | 6.9 → 5.6 (−20%) |
+| | complex | 10/10 | 0.472 → 0.472 | +0.000 | 0/10/0 | 70.3 → 70.3 | 11.2 → 11.2 | 8.7 → 7.1 (−18%) |
+| oracle | overall | 30/30 | 0.841 → 0.841 | +0.000 [+0.000, +0.000] | 0/30/0 | 23.5 → 23.5 | 2.4 → 2.4 | 9.6 → 7.3 (−24%) |
+| | complex | 10/10 | 0.848 → 0.848 | +0.000 | 0/10/0 | 40.5 → 40.5 | 3.8 → 3.8 | **13.1 → 9.8** (−25%) |
+| oracle_pin | overall | 30/30 | 0.941 → 0.941 | +0.000 [+0.000, +0.000] | 0/30/0 | 22.9 → 22.9 | 2.3 → 2.3 | 11.9 → 7.8 (−34%) |
+| | complex | 10/10 | 0.953 → 0.953 | +0.000 | 0/10/0 | 40.3 → 40.3 | 3.8 → 3.8 | 17.5 → 10.4 (−41%) |
+
+- **Area by tier.** Area falls in every tier of every arm:
+  - simple −22% / −24% / −27% / −27% (rules / prior / oracle / oracle_pin);
+  - medium −18% / −20% / −21% / −29%;
+  - complex as in the table.
+- **Area target.** The spec's target for complex oracle (at most 10 s² per device) is met: 9.8. The official
+  drawings measure 7.3; s5 had 13.1.
+- **Wire per device** falls by 14% / 14% / 16% / 21%. Official drawings measure 3.78 overall; the arms now measure
+  3.52 / 3.82 / 3.34 / 3.39.
+- **DF-X is unchanged pair by pair** in all 120 drawings (0 wins, 0 losses), and so is every term:
+  - row / column ARI and both taus are kept by the read-back check;
+  - port_side is kept by the side bounds and the side check;
+  - label_f1 and orient_inv do not depend on geometry density.
+  - No type moves; no pair is below −0.05.
+- **Ladder and labels:** all 120 exact, no rung change; label rollbacks 5 / 5 / 7 / 12 nets and ports joined by name
+  0 in every arm, all unchanged.
+- **Bends and crossings** are unchanged by construction.
+- **Stage 2 was kept in 120 / 120 drawings.** Device spacing (rules / prior / oracle / oracle_pin):
+  - 80 px in 21 / 18 / 19 / 24 drawings;
+  - 100 px in 1 / 3 / 1 / 2;
+  - 120 px in 8 / 9 / 10 / 4.
+
+  Every rejected spacing was rejected by the read-back check, never by exactness, label sides or port tails. Median
+  stage-2 area ratio on top of stage 1: 0.81 / 0.80 / 0.76 / 0.69; the smallest is 0.28 (oracle_pin ag-2334, 40.6 →
+  10.9).
+- **Ports** (`engine_gate.py ports`):
+  - no floating signal glyph, no tail above the cap;
+  - port-tail bends are unchanged (109 / 89 / 106 / 118);
+  - the longest tail is 1.40 / 0.67 / 2.67 / 2.42 pitches (s5: 1.33 / 0.73 / 3.00 / 2.88).
+- **Wires through text** (drawings written with the Session's writer, `text_overlap.py --gate`): unchanged in every
+  arm. Device texts hit: 4 / 7 / 6 / 6. Label texts hit: 9 / 7 / 5 / 5.
+- **Determinism:**
+  - the committed run equals the scratch run of the same code (120 / 120 records and drawings);
+  - the drawing shas of a separate realisation (`cinfo`, scratch) equal the gate's (120 / 120).
+
+**xschem gate** (`Session` through `run7.py --root runs/xs_s6` at `1a6b072f`: save, reopen, netlist twice, name-bound
+compare and isomorphism, stable sha), the 30 probe pairs:
+- The base is s5's drawings:
+  - rules and oracle_pin: `runs/xs_s5`;
+  - prior and oracle: `runs/xs_s5b`, the same code with `compact: "lines"` injected into every plan (scratch wrapper
+    around run7). The stage-1 path is unchanged, so these are s5's drawings.
+
+| arm | deliverable | stable | close_dots | jog | warnings | errors | device / label texts hit (saved .sch) |
+|---|---|---|---|---|---|---|---|
+| rules | 30 / 30 | 30 | 13 → 11 | 62 → 59 | 75 → 70 | 0 | 4 → 4 / 9 → 9 |
+| prior | 30 / 30 | 30 | 19 → 18 | 45 → 45 | 64 → 63 | 0 | 7 → 7 / 7 → 7 |
+| oracle | 30 / 30 | 30 | 18 → 16 | 26 → 25 | 44 → 41 | 0 | 6 → 6 / 5 → 5 |
+| oracle_pin | 30 / 30 | 30 | 17 → 16 | 22 → 21 | 39 → 37 | 0 | 6 → 6 / 5 → 5 |
+
+- close_dots falls in every arm; the gate allows +10%.
+- Every staged drawing read back from its saved file has the gate harness's DF-X (120 / 120).
+- **Hierarchical pairs.** The 5 hierarchical probe pairs are included above. The 21 hierarchical dev_confirm90 pairs
+  (`runs/xs_s6h` vs `runs/xs_s5h`, rules and oracle_pin; 15 of them draw cells) are deliverable and stable 21 / 21 in
+  both arms. close_dots 5 → 5 and 9 → 8; jog 28 → 28 and 17 → 17.
+
+### Confirmation on dev_confirm90 (`runs/gate/s6_confirm` vs `runs/gate/s5_confirm`): PASS
+
+| arm | group | exact | DF-X_all | Δ [95% CI] | W/T/L | bends | crossings | area/dev |
+|---|---|---|---|---|---|---|---|---|
+| rules | overall | 90/90 | 0.498 → 0.498 | +0.000 [+0.000, +0.000] | 0/90/0 | 38.0 → 38.0 | 4.5 → 4.5 | 6.1 → 4.9 (−21%) |
+| | complex | 30/30 | 0.415 → 0.415 | +0.000 | 0/30/0 | 71.7 → 71.7 | 10.1 → 10.1 | 7.2 → 5.6 (−22%) |
+| prior | overall | 90/90 | 0.552 → 0.552 | +0.000 [+0.000, +0.000] | 0/90/0 | 37.0 → 37.0 | 4.7 → 4.7 | 6.7 → 5.3 (−21%) |
+| | complex | 30/30 | 0.472 → 0.472 | +0.000 | 0/30/0 | 68.7 → 68.7 | 9.9 → 9.9 | 7.9 → 6.3 (−20%) |
+| oracle | overall | 90/90 | 0.852 → 0.852 | +0.000 [+0.000, +0.000] | 1/89/0 | 25.4 → 25.4 | 2.8 → 2.8 | 9.4 → 7.0 (−25%) |
+| | complex | 30/30 | 0.850 → 0.851 | +0.000 [+0.000, +0.001] | 1/29/0 | 44.2 → 44.2 | 5.3 → 5.3 | 12.1 → 8.7 (−28%) |
+| oracle_pin | overall | 90/90 | 0.939 → 0.939 | +0.000 [+0.000, +0.000] | 0/90/0 | 21.6 → 21.6 | 2.1 → 2.1 | 11.3 → 7.9 (−31%) |
+| | complex | 30/30 | 0.938 → 0.938 | +0.000 | 0/30/0 | 37.9 → 37.9 | 4.2 → 4.2 | 15.5 → 10.5 (−32%) |
+
+- Area falls in every tier of every arm (simple −22% / −25% / −26% / −28%, medium −18% / −21% / −21% / −30%).
+- All 360 exact, no rung change; label rollbacks (11 / 12 / 19 / 22) and ports joined by name (0 / 2 / 0 / 1)
+  unchanged.
+- **Stage 2 kept in 89 / 89 / 89 / 87 of 90 drawings.**
+  - Spacing 80 / 100 / 120 px (rules / prior / oracle / oracle_pin): 67 / 64 / 65 / 74; 2 / 4 / 1 / 4;
+    20 / 21 / 23 / 9.
+  - The 6 drawings that keep the stage-1 drawing:
+    - rules ar-5230: labels read on other sides at every spacing. The side check caught what the side bounds did not
+      model (see open items);
+    - prior ag-1054, oracle_pin ag-1154 / ag-2560 / ag-1103: port tails above the cap at the compacted pitch.
+      Stage 1 hit the same cap on its two-axis try in 3 of them;
+    - oracle ag-1444: read-back at 80 and 100 px, a port tail at 120 px.
+  - Rejected tries: read-back 41 / 46 / 45 / 21; port tails 1 / 3 / 5 / 10; label sides 3 / 0 / 0 / 0.
+  - Median stage-2 area ratio 0.80 / 0.80 / 0.76 / 0.70.
+  - The drawing shas of a separate realisation equal the gate's (360 / 360).
+- DF-X changes in one drawing only, a win: oracle ag-1054 +0.010 (comparator mean +0.001). Its port_side goes 0.67 →
+  0.75: the PHI1 port read as inside and now reads L, a side the official drawing has for PHI1. Labels inside are
+  free, so a net can gain a side but never lose one. No type loses; no pair is below −0.05.
+
+### Attribution
+
+- **Label sides (`1a6b072f`).** Measured on `runs/gate/s6x_probe_nosides` and `s6x_confirm_nosides`, the first commit
+  `87b516a0`: the same compaction without the side bounds and the side check. That variant passes the gate too:
+  - probe area −21% / −21% / −25% / −37%, complex oracle 9.7, oracle_pin 9.9;
+  - xschem (`runs/xs_s6x_nosides`) 30 / 30 per arm, close_dots 11 / 18 / 16 / 16.
+
+  But it moved DF-X through port_side:
+  - probe: rules −0.001 (ag-2533 −0.021), oracle_pin ag-1211 −0.014; port_side −0.006 / 0 / 0 / −0.004.
+  - dev_confirm90: prior −0.002 [−0.003, +0.000] with 0 wins / 3 losses. The losses are ar-707 −0.056, ag-711
+    −0.042 and ar-384 −0.042; oracle ag-1525 −0.036. port_side −0.004 / −0.011 / −0.002 / −0.001; the worst type is
+    prior "other", −0.014 (n 4).
+  - The two I traced (ar-707, ag-1525) are ports at a corner of the drawing whose reading flipped to the other axis's
+    side: the extent shrank more along one axis than the port's offset from it.
+    - prior ar-707 (rendered with base and official): the drawing looks the same, but Vin's port, 30 px above and
+      left of D1, reads T instead of L once the rows come 20 px closer.
+    - ag-1525: Vout reads T instead of R.
+  - The side bounds remove all of it, at a cost in area: complex oracle 9.7 → 9.8, oracle_pin 9.9 → 10.4; overall
+    1-3 points (−20% / −20% / −24% / −34% instead of −21% / −21% / −25% / −37%).
+  - Constraining only labels that read as a side, and leaving labels inside free, costs the same as constraining
+    every label (scratch run: oracle_pin complex 10.4 against 10.5). The cost is in the corner ports.
+- **Spacing ladder and starting point** (scratch experiments on the cached routed drawings of the probe):
+  - Stage 2 from the routed drawing at 80 px, without the read-back check: complex oracle 8.2. But 13 / 30 oracle
+    drawings then read as other columns (9 / 12 / 13 / 7 per arm). In each of the 9 I diagnosed, parts of one slot
+    column whose centres sit a gate width apart split once the pitch falls below about 115 px.
+  - With the ladder 80 / 100 / 120 from the routed drawing: complex oracle 10.6. At 120 px, i2n-1347 became larger
+    than stage 1's drawing (18.4 against 13.3), because stage 1 had brought its rows closer than 120 px.
+  - Starting from stage 1's drawing fixes that: gaps already closer than the spacing are kept (min(drawn, spacing)),
+    so stage 1's drawing is always a feasible point. This is the engine's order.
+- **Against the spec's counterfactual.** The spec's greedy cgb compaction (left / up pushes) reached ×0.51 of the
+  routed oracle area, with a worst pair at −0.060. Step s6 reaches ×0.58 of the s4 routed area (oracle 12.6 → 7.3;
+  complex 16.4 → 9.8; oracle_pin ×0.48), with DF-X unchanged pair by pair.
+
+### Visual review (base | new | official, xschem renderer; PNGs not kept)
+
+- **oracle_pin ag-2455:** the same arrangement, narrower and shorter. Every column is still aligned, no symbol or
+  label overlaps, and the dots are apart. The VB3 port glyph over M39's VSS marker name predates s6; it is in s5's
+  drawing too, and text_clear removes it.
+- **oracle_pin ag-1211** (−0.014 in the variant without side bounds): compacted and readable; port_side is restored
+  by the side bounds.
+- **oracle i2n-1347:** the read-back forces 120 px spacing, so area only goes 13.3 → 12.9. The same rows and columns
+  as s5's drawing, slightly narrower; nothing overlaps.
+- **oracle ag-1324:** many label-joined groups. Slot columns are glued across rows, so the bottom row (MN5 ... MN12)
+  keeps the column spacing of the rows above, and large empty areas remain (13.0 against the official 8.1). This is
+  the spec's 2-D island arrangement ("isl"), a placement change outside this step.
+- **prior ar-707** (variant without side bounds; see attribution): the same picture, with a corner port read on the
+  other side.
+- **Checklist item 8** (after compaction: no jog of 2 grid steps or less, no junction dots closer than 20 px, no
+  overlapping symbols or labels), measured on the saved .sch:
+  - jog findings fall or stay (59 / 45 / 25 / 21); the remaining ones predate s6;
+  - close_dots fall in every arm;
+  - no device-overlap or label-on-foreign-net error in any arm.
+
+### Open items
+
+- **Spacing raised for split-looking columns.** In 4-10 of 30 probe drawings per arm the spacing has to go to 120 px.
+  The cause: a slot column holds parts whose centres sit a gate width apart, and the read-back tolerance is 0.35
+  device pitch. Making such a column read as one at a smaller pitch is a placement / realize change (for example
+  aligning the parts' centres, or reading columns on the pin line). Compaction cannot do it.
+- **Glued slot columns across rows.** Rows with different contents keep the widest row's column spacing, so drawings
+  made of many label-joined groups (ag-1324) keep empty areas. The lever is the spec's 2-D island arrangement.
+- **Corner-port side bounds** cost 1-3 points of area (oracle_pin complex 10.4 against 9.9 without them). The spec's
+  complex target of at most 10 is stated for the oracle (9.8); oracle_pin is at 10.4.
+- **Name-joined port columns** (`ensure_ports`) are placed after compaction, outside the compacted drawing.
+- **Side bounds are not complete.** dev_confirm90 rules ar-5230 failed the side check at every spacing, so the
+  engine kept stage 1. The bounds skip drawings whose device extent is narrower than the pitch on an axis (fidelity
+  then normalises by the pitch, which compaction changes) and ties broken by the side letter. The check is the guard.
+- **Port tails measured in pitches.** Stage 2 shrinks the pitch, so a tail can exceed the cap of 3 pitches. Tails
+  decided the fallback in 5 confirm drawings, which then keep stage 1.
+- **text_clear** stays off; s5's open items for it are unchanged.
+
+### Decision: accepted, default on (`compact` absent means `"full"`)
+
+- The probe gate passes in every arm:
+  - area −20% / −20% / −24% / −34% (rules / prior / oracle / oracle_pin), every tier falls; complex oracle 13.1 →
+    9.8, which meets the spec's target of at most 10;
+  - DF-X unchanged pair by pair (every term);
+  - bends and crossings unchanged, all exact, no rung change;
+  - no new wire through text;
+  - xschem gate 120 / 120 deliverable and stable, close_dots −15% / −5% / −11% / −6%, jogs not up.
+- dev_confirm90 confirms it: area −21% / −21% / −25% / −31%, DF-X unchanged except one oracle win, all exact, and
+  the 21 hierarchical confirm pairs deliverable.
+- `"lines"` (stage 1 only) and `"off"` stay available through the key.
+- The next baseline is `runs/gate/s6_probe` (and `runs/gate/s6_confirm`).
+- Kept as evidence:
+  - `runs/gate/s6x_probe_nosides`, `runs/gate/s6x_confirm_nosides` and `runs/xs_s6x_nosides`: the variant without
+    side bounds, at `87b516a0`;
+  - `runs/xs_s6`, `runs/xs_s6h`: the xschem gates;
+  - `runs/xs_s5b`, `runs/xs_s5h`: s5's drawings through xschem, for prior / oracle and the hierarchical confirm
+    pairs.
+
+### Proposed house-rule text (step 6)
+
+Not applied (`knowledge/*` changes once, in a later batch):
+- "After routing, the engine compacts the drawing (`compact`, default `"full"`). It first removes empty grid lines,
+  then packs parts, wires and labels closer by minimum wire length.
+  - Every slot row and column stays aligned and in its order, and the rows and columns read as before.
+  - Every port and marker stays on its side of the drawing.
+  - No wire comes closer to a text than it was.
+  - Junction dots stay apart, and no short jogs are added.
+- Parts drawn in one column with their gates on opposite sides keep the drawing wider: their centres sit a gate width
+  apart. Keep a column's transistors facing the same way where the circuit allows it.
+- Use `compact: "lines"` for the drawing with only empty lines removed, or `"off"` for the drawing as routed."
