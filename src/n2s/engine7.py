@@ -45,6 +45,10 @@ drawing in the editor-neutral IR. The plan is the round-2 placer's dict:
               | "none"                       (n2s.axispolicy; readability step s8, spec C7): levels through R / L
                                              chains, then the bridge rule after placement and a second placement;
                                              recorded in info["axis_policy"]
+  label_pitch "keep" | "first"               the pitch rung when the plan's own label nets roll back to wires at the first
+                                             exact one (n2s.labelpitch; review fix): "keep" tries the wider rungs and
+                                             keeps the first exact one where fewer roll back; "first" (default) the
+                                             first exact rung. Recorded in info["label_pitch"]
   route_tree  "centroid" | "extreme"         how each net's wire tree grows (n2s.route; readability step s8, spec
               | "cheapest"                   C8): "centroid" (default, round 2) from the terminal nearest the
                                              centroid, nearest terminal next; "extreme" from the terminal at one end of
@@ -157,6 +161,11 @@ def _realize_plan(c: Circuit, plan: dict, *, time_limit: float, seed: int, st=No
     text_clear = plan.get("text_clear") is True     # readability step s5: reserve the texts xschem draws (default off)
     from .route import tree_mode
     rkw = {"tree": tree_mode(plan)}                  # readability step s8 (spec C8): where each net's tree starts
+    # review fix (s1 / C1 follow-up): a wider pitch rung when the plan's own label nets roll back to wires
+    from .labelpitch import params as label_pitch_params
+    lp_mode, lp_how = label_pitch_params(plan)
+    plan_labels = set(plan.get("label_nets") or [])
+    lp_rep = {"mode": lp_mode, "how": lp_how, "tries": [], "wider": False}
 
     def label_set(pl_):
         """(label nets, policy report) for placement pl_: the plan's, the island bridges and the policy's."""
@@ -177,27 +186,47 @@ def _realize_plan(c: Circuit, plan: dict, *, time_limit: float, seed: int, st=No
         # wired to a one-pin port net. The ports are therefore also checked by name (as xschem's netlist will be).
         return equivalent(c, ext, "strict") and not unbound_ports(c, ext, declared)
 
-    def pitch_ladder(pl_, lnets_):
-        """(schematic, rung, exact, port nets joined by name) of the first exact pitch rung (the last try if none)."""
-        sch_ = None
-        for k, pitch in enumerate(PITCH_LADDER):
-            sch_ = realize(c, pl_, st, label_nets=lnets_, port_nets=port_nets, pitch=pitch,
-                           port_tail=port_pol["tail"], text_clear=text_clear, route_kw=rkw)
+    def one_pitch(pl_, lnets_, pitch):
+        """(schematic, exact, port nets joined by name) of one pitch rung (its last try when none is exact)."""
+        sch_ = realize(c, pl_, st, label_nets=lnets_, port_nets=port_nets, pitch=pitch,
+                       port_tail=port_pol["tail"], text_clear=text_clear, route_kw=rkw)
+        if ok(sch_):
+            return sch_, True, []
+        off = set(sch_.meta.get("port_tail_dropped") or [])
+        if off:                            # same pitch, labelled port nets whose side tail did not route: their glyph
+            sch_ = realize(c, pl_, st, label_nets=lnets_, port_nets=port_nets, pitch=pitch,   # at a label stub
+                           port_tail=port_pol["tail"], side_tail_off=off, text_clear=text_clear, route_kw=rkw)
             if ok(sch_):
-                return sch_, k, True, []
-            off = set(sch_.meta.get("port_tail_dropped") or [])
-            if off:                        # same pitch, labelled port nets whose side tail did not route: their glyph
-                sch_ = realize(c, pl_, st, label_nets=lnets_, port_nets=port_nets, pitch=pitch,   # at a label stub
-                               port_tail=port_pol["tail"], side_tail_off=off, text_clear=text_clear, route_kw=rkw)
-                if ok(sch_):
-                    return sch_, k, True, []
-            failed = {n for n in sch_.meta.get("route_failed_nets", []) if n in port_nets and n not in lnets_}
-            if failed:                     # same pitch, the unroutable port nets joined by name at their pins
-                sch2 = realize(c, pl_, st, label_nets=lnets_ | failed, port_nets=port_nets, pitch=pitch,
-                               port_tail=port_pol["tail"], side_tail_off=off, text_clear=text_clear, route_kw=rkw)
-                if ok(sch2):
-                    return sch2, k, True, sorted(failed)
-        return sch_, None, False, []
+                return sch_, True, []
+        failed = {n for n in sch_.meta.get("route_failed_nets", []) if n in port_nets and n not in lnets_}
+        if failed:                         # same pitch, the unroutable port nets joined by name at their pins
+            sch2 = realize(c, pl_, st, label_nets=lnets_ | failed, port_nets=port_nets, pitch=pitch,
+                           port_tail=port_pol["tail"], side_tail_off=off, text_clear=text_clear, route_kw=rkw)
+            if ok(sch2):
+                return sch2, True, sorted(failed)
+        return sch_, False, []
+
+    def pitch_ladder(pl_, lnets_):
+        """(schematic, rung, exact, port nets joined by name) of the first exact pitch rung (the last try if none).
+        label_pitch "keep" (n2s.labelpitch; review fix): when some of the plan's own label nets roll back to wires at
+        that rung (a pin whose label does not fit), the wider rungs are tried as well and the first exact one at which
+        fewer of them roll back is kept (it stops at one where none does); recorded in lp_rep."""
+        sch_, kept, tries = None, None, []
+        for k, pitch in enumerate(PITCH_LADDER):
+            sch_, ex_, pl_lab_ = one_pitch(pl_, lnets_, pitch)
+            if not ex_:
+                continue
+            rb = sorted(plan_labels & set(sch_.meta.get("label_rollbacks") or []))
+            tries.append({"rung": k, "rolled_back": rb})
+            if kept is None or len(rb) < len(kept[4]):
+                kept = (sch_, k, True, pl_lab_, rb)
+            if not rb or lp_mode != "keep":
+                break
+        if kept is None:
+            return sch_, None, False, []
+        lp_rep.update({"tries": tries, "rung_first": tries[0]["rung"], "rung": kept[1],
+                       "rolled_back": kept[4], "wider": kept[1] != tries[0]["rung"]})
+        return kept[:4]
 
     sch, rung, exact, port_labelled = pitch_ladder(pl, lnets)
     if not exact and pinned:
@@ -277,6 +306,9 @@ def _realize_plan(c: Circuit, plan: dict, *, time_limit: float, seed: int, st=No
             "text_clear": {"on": text_clear},
             # where each net's wire tree starts (plan["route_tree"]; n2s.route.tree_start; readability step s8)
             "route_tree": {"mode": rkw["tree"]},
+            # the pitch rung the plan's own label nets chose (n2s.labelpitch; plan["label_pitch"]; review fix): the
+            # exact rungs tried, the plan label nets rolled back at each, the rung kept and whether it is wider
+            "label_pitch": lp_rep,
             # the two-terminal axis policy (n2s.axispolicy; plan["axis_policy"]; readability step s8): mode, whether
             # it applied (size, silent parts, not pinned), the supply-like ports it put on top, the bridge rule's
             # decisions {dev: "H" | "V:<net on top>"} and whether the placement was solved again with them

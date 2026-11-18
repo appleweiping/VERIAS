@@ -379,7 +379,7 @@ def sanitize_plan(session, plan: dict) -> tuple[dict, dict]:
     tail that is not a positive number of pitches, a `compact` mode other than "full" / "lines" / "off", a `text_clear` that is
     not a boolean, a `rails` entry that is not a net of the circuit, is a rail by its name or is listed twice / in both
     roles, a wire_nets / label_nets / port_side entry of a net the plan's `rails` draws as a rail, an `axis_policy`
-    setting of the wrong type, a `route_tree` not one of its modes), and non-plan
+    setting of the wrong type, a `route_tree` or `label_pitch` not one of its modes), and non-plan
     keys (e.g. 'source') are dropped; a key that plan_problems still rejects as a whole is dropped last."""
     from .tools import PLAN_KEYS, engine_plan, plan_problems
 
@@ -450,6 +450,13 @@ def sanitize_plan(session, plan: dict) -> tuple[dict, dict]:
             p["route_tree"] = v.strip().lower()
         else:
             drop("route_tree", p.pop("route_tree"), f"not one of {', '.join(_TREE_MODES)} (where a net's tree starts)")
+    if "label_pitch" in p:                     # n2s.labelpitch (review fix)
+        from ..labelpitch import MODES as _LP_MODES
+        v = p["label_pitch"]
+        if isinstance(v, str) and v.strip().lower() in _LP_MODES:
+            p["label_pitch"] = v.strip().lower()
+        else:
+            drop("label_pitch", p.pop("label_pitch"), f"not one of {', '.join(_LP_MODES)} (the pitch for label nets)")
     if "axis_policy" in p:                     # n2s.axispolicy (readability step s8)
         from ..axispolicy import sanitize as _axis_policy_sanitize
         keep, probs = _axis_policy_sanitize(p["axis_policy"])

@@ -173,3 +173,100 @@ def test_label_policy_reads_the_engine_snapshot_not_the_knowledge_file(monkeypat
     monkeypatch.setattr(LP, "CONVENTIONS", Path("/nonexistent/learned_conventions.json"))
     LP._CONV.clear()
     assert LP.label_rate("VB", 4, LP.conventions())[0] is not None
+
+
+# ---------------------------------------------------------------------------- F13 / F15: xschem text measures
+OTA = """* five-transistor OTA with a bias mirror (n2s review-fix test circuit)
+.subckt dut VDD VSS VINP VINN VOUT IBIAS
+M1 X VINP T VSS nmos W=2u L=0.5u
+M2 VOUT VINN T VSS nmos W=2u L=0.5u
+M3 X X VDD VDD pmos W=4u L=0.5u
+M4 VOUT X VDD VDD pmos W=4u L=0.5u
+M5 T IBIAS VSS VSS nmos W=2u L=1u
+M6 IBIAS IBIAS VSS VSS nmos W=2u L=1u
+.ends dut
+"""
+
+
+def _text_overlap():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("_text_overlap_rf", ROOT / "scripts/r7/text_overlap.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_text_measures_count_text_on_text_and_area_with_texts(tmp_path):
+    """text_overlap.text_measures (engine_gate `text`): a port glyph put on a device's name counts as one text-on-text
+    overlap; the area with every text box is at least the area without."""
+    from n2s.bench7 import load_design
+    from n2s.engine7 import realize_plan
+    from n2s.io.xschem import write_xschem
+    to = _text_overlap()
+    c = load_design(OTA, "t", flatten=False)
+    r = realize_plan(c, {}, time_limit=2.0)
+    m0 = to.text_measures(write_xschem(r.drawing, tmp_path / "a" / "design.sch", c))
+    assert {"text_text", "label_on_sym", "area_text", "area_ink", "device_hit", "label_hit"} <= set(m0)
+    assert m0["area_text"] >= m0["area_ink"] > 0
+    from n2s.io.xschem import read_sch, sinst_text_boxes
+    doc = read_sch(tmp_path / "a" / "design.sch")
+    m1 = next(i for i in doc.insts if str(i.props.get("name")) == "M1")
+    name_box = next(b for t_, s_, b in sinst_text_boxes(m1) if s_ == "M1")
+    dr = r.drawing
+    dr.labels.append(DLabel("X", name_box[0] + 2, (name_box[1] + name_box[3]) / 2, "net", "X"))
+    m2 = to.text_measures(write_xschem(dr, tmp_path / "b" / "design.sch", c))
+    assert m2["text_text"] >= m0["text_text"] + 1
+
+
+# ---------------------------------------------------------------------------- F8: plan label nets and the pitch
+@pytest.mark.skipif(not BENCH.exists(), reason="benchmark not available")
+def test_label_pitch_keep_draws_the_plan_label_nets_at_a_wider_pitch():
+    """oracle ag-1444 (medium, not in the probe): VB3, a label net of the official drawing, rolls back to a wire at
+    the first exact pitch (step s1's one placement). label_pitch "keep" keeps the first wider rung where it does not;
+    the default ("first") keeps the drawing as before and records the tries; both are exact."""
+    from n2s.bench7 import load_design
+    from n2s.engine7 import realize_plan
+    from n2s.recognize import recognize
+    from n2s.studio.draft import plan_from_drawing
+    pid = "ag-1444"
+    c = load_design((BENCH / pid / "input.sp").read_text(), pid, flatten=False)
+    plan = plan_from_drawing(Drawing.from_json((BENCH / pid / "reference.json").read_text()), c)
+    assert "VB3" in plan["label_nets"]
+    r0 = realize_plan(c, plan, st=recognize(c))
+    assert r0.exact and r0.rung == 0 and "VB3" in r0.info["label_rollbacks"]
+    assert r0.info["label_pitch"]["mode"] == "first" and r0.info["label_pitch"]["rolled_back"] == ["VB3"]
+    r1 = realize_plan(c, {**plan, "label_pitch": "keep"}, st=recognize(c))
+    lp = r1.info["label_pitch"]
+    assert r1.exact and r1.rung >= 1 and "VB3" not in r1.info["label_rollbacks"]
+    assert lp["wider"] and lp["rung_first"] == 0 and lp["rolled_back"] == [] and lp["tries"][0]["rolled_back"] == ["VB3"]
+
+
+def test_label_pitch_plan_exposure():
+    from n2s.labelpitch import params
+    from n2s.studio import ops as O
+    from n2s.studio import tools as T
+    from n2s.studio.draft import sanitize_plan
+    assert params({}) == ("first", "default") and params({"label_pitch": "KEEP"}) == ("keep", "explicit")
+    assert params({"label_pitch": 3}) == ("first", "default")
+    assert "label_pitch" in T.MODEL_PLAN_KEYS and T.MODEL_PLAN_SCHEMA["properties"]["label_pitch"]["enum"] == \
+        ["keep", "first"]
+    draw = [t for t in T.TOOL_DOCS if t[0] == "draw_plan"][0]
+    assert "label_pitch" in draw[1] and len(draw[1]) <= 900
+    assert 'label_pitch "keep" | "first"' in (ROOT / "src/n2s/studio/SKILL.md").read_text()
+    import types
+    from n2s.bench7 import load_design
+    c = load_design(OTA, "t", flatten=False)
+    s = types.SimpleNamespace(circuit=c)
+    assert T.plan_problems(s, {"label_pitch": "wide"}) and not T.plan_problems(s, {"label_pitch": "keep"})
+    assert sanitize_plan(s, {"label_pitch": "Keep"}) == ({"label_pitch": "keep"}, {})
+    p, dropped = sanitize_plan(s, {"label_pitch": 1})
+    assert "label_pitch" not in p and "label_pitch" in dropped
+    p, res = O.apply_plan_ops({"label_nets": ["X"]}, [{"op": "label_pitch", "mode": "keep"}], c)
+    assert res[0]["status"] == "applied" and p["label_pitch"] == "keep" and res[0]["decisions"] == ["label_pitch"]
+    assert O.apply_plan_ops({}, [{"op": "label_pitch", "mode": "wide"}], c)[1][0]["status"] == "refused"
+    d = Drawing(name="t")
+    rec = {"mode": "keep", "tries": [{"rung": 0, "rolled_back": ["X"]}, {"rung": 1, "rolled_back": []}],
+           "rung_first": 0, "rung": 1, "rolled_back": [], "wider": True}
+    adh = {a["id"]: a for a in O.adherence(p, d, lpitch=rec)}
+    assert adh["label_pitch"]["honoured"] and "first exact rung 0" in adh["label_pitch"]["detail"]
+    assert not {a["id"]: a for a in O.adherence(p, d)}["label_pitch"]["honoured"]

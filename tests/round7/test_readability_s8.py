@@ -249,7 +249,7 @@ def test_sanitize_axis_policy():
     assert keep == {"min_devices": 8, "levels": False}
     assert len(probs) == 2
     keep, probs = AP.sanitize({"min_devices": -1})
-    assert keep == {} and probs
+    assert keep is None and probs              # review fix F4: an object with no valid entry is dropped whole
 
 
 def test_ops_axis_policy_round_trip_and_readback():

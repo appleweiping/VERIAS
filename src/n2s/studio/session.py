@@ -102,6 +102,8 @@ class Session:
             v.metrics["axis_policy"] = r.info["axis_policy"]
         if r.info.get("route_tree") is not None:    # where the router started each tree (ops.adherence: route_tree)
             v.metrics["route_tree"] = r.info["route_tree"]
+        if r.info.get("label_pitch") is not None:   # the pitch rung the plan's label nets chose (ops.adherence)
+            v.metrics["label_pitch"] = r.info["label_pitch"]
         if (plan or {}).get("pin"):       # pinned placement (n2s.pinplace): what it split / filled / could not do,
             v.metrics["pin"] = {"pinned": bool(r.info.get("pinned")), "splits": r.info.get("pin_splits", []),
                                 **(r.info.get("pin") or {}),           # and whether it was refused or relaxed

@@ -649,7 +649,9 @@ def test_label_policy_supply_like_is_the_rail_detector():
 def test_label_policy_uses_the_conventions_class_of_the_brief():
     from n2s.studio import brief as B
     assert B.net_class is LP.net_class and B.is_clock("CLK") and B.CLOCK_RE.search("phi1")
-    assert LP.conventions() == B.conventions()
+    # the engine reads its own frozen copy of the knowledge file's label tables (review fix F5: label_rates.json),
+    # not the knowledge file the brief reads
+    assert LP.conventions() == LP.conventions(LP.RATES) and set(LP.conventions()) == {"meta", "labels"}
     rate, n, key = LP.label_rate("VB", 6, LP.conventions())
     assert key == "bias|6+" and n >= LP.MIN_N and rate >= 0.2
     assert LP.label_rate("N1", 3, LP.conventions())[0] < 0.2                  # internal nets

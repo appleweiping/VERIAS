@@ -223,3 +223,53 @@ def test_pairs_refuse_non_dev(tmp_path):
     f.write_text('["a", "b"]')
     with pytest.raises(SystemExit):
         G.resolve_pairs(str(f), man)
+
+
+# ---------------------------------------------------------------------------- review fixes of the readability branch
+def test_labels_check_against_the_official_count(base, tmp_path):
+    """Labels beyond the official count are not a gain: mean |labels - official| may rise by at most 3 % (overall and
+    complex) in every arm, targeted or not; moving toward the official count passes."""
+    b = tmp_path / "b"
+    write_run(b, {"rules": base_rows(labels=3, labels_ref=4)})
+    new = tmp_path / "new"
+    write_run(new, {"rules": base_rows(labels=4, labels_ref=4, bends=30, cross=5)})   # toward the official: pass
+    assert G.compare(b, new, arms=["rules"], targets=["rules"])["verdict"]["pass"]
+    write_run(new, {"rules": base_rows(labels=9, labels_ref=4, bends=30, cross=5)})   # fewer bends, labels x3
+    res = G.compare(b, new, arms=["rules"], targets=["rules"])
+    assert res["verdict"]["failed"] == ["rules:labels"]
+    lab = res["arms"]["rules"]["checks"]["labels"]["groups"]["overall"]
+    assert lab["base"] == 1 and lab["new"] == 5 and lab["official"] == 4
+    assert "| 3 → 9 (4) |" in G.compare_markdown(res).replace(".0", "")
+
+
+def test_area_fall_is_capped_below_the_official_area(base, tmp_path):
+    """--area-rule fall: a group whose base area is already below the official drawings' only must not rise."""
+    b = tmp_path / "b"
+    write_run(b, {"rules": base_rows(area=8.0, ref_area_s2_dev=7.0)})
+    new = tmp_path / "new"
+    write_run(new, {"rules": base_rows(area=8.0, ref_area_s2_dev=7.0)})
+    a = G.compare(b, new, arms=["rules"], targets=[], area_rule="fall")["arms"]["rules"]["checks"]["area"]
+    assert not a["pass"] and a["groups"]["overall"]["rule"] == "fall"            # above the official: must fall
+    write_run(b, {"rules": base_rows(area=6.0, ref_area_s2_dev=7.0)})
+    write_run(new, {"rules": base_rows(area=6.0, ref_area_s2_dev=7.0)})
+    a = G.compare(b, new, arms=["rules"], targets=[], area_rule="fall")["arms"]["rules"]["checks"]["area"]
+    assert a["pass"] and a["groups"]["overall"]["rule"] == "no rise"
+    write_run(new, {"rules": base_rows(area=6.1, ref_area_s2_dev=7.0)})
+    assert not G.compare(b, new, arms=["rules"], targets=[], area_rule="fall")["verdict"]["pass"]
+
+
+def test_split_makes_the_other_pairs_binding_and_hidden_rises(base, tmp_path, monkeypatch):
+    """--split: the subset and the other pairs are compared on their own; a failure on the others fails the verdict.
+    A pair whose DF-X rose while its crossings rose by 3 or more is listed under hidden_rises."""
+    monkeypatch.setattr(G, "resolve_pairs", lambda spec, man=None: ("sub", ["p1", "p2", "p3"]))
+    new = tmp_path / "new"
+    rows = base_rows()
+    rows[4] = rec("p5", df=0.6, cross=14)                  # complex, outside the subset: DF-X up, crossings +4
+    write_run(new, {"rules": rows})
+    res = G.compare(base, new, arms=["rules"], targets=[], split="sub")
+    parts = res["split"]["parts"]
+    assert parts["sub"]["rules"]["pass"] and not parts["others"]["rules"]["pass"]
+    assert "others:rules:crossings" in res["verdict"]["failed"]
+    assert res["verdict"]["hidden_rises"] == {"rules": ["p5"]}
+    assert res["arms"]["rules"]["hidden_rises"][0]["crossings"] == [10, 14]
+    assert "## split: `sub`" in G.compare_markdown(res)

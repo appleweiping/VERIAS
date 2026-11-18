@@ -86,6 +86,76 @@ def count_file(path) -> dict:
     return res
 
 
+def _boxes_overlap(a, b, eps=EPS) -> bool:
+    """Two boxes overlap by more than eps on both axes (touching edges do not count)."""
+    return min(a[2], b[2]) - max(a[0], b[0]) > eps and min(a[3], b[3]) - max(a[1], b[1]) > eps
+
+
+def symbol_boxes(doc) -> dict:
+    """{instance name: symbol ink box} of the device instances (lines, polygons, arcs and pin boxes; no text)."""
+    out = {}
+    for inst in doc.insts:
+        if inst.sd is None or inst.sd.type in LABEL_TYPES:
+            continue
+        sd = inst.sd
+        pts = []
+        for x1, y1, x2, y2 in sd.lines:
+            pts += [(x1, y1), (x2, y2)]
+        for poly, _f in sd.polys:
+            pts += list(poly)
+        for cx, cy, r, *_ in sd.arcs:
+            pts += [(cx - r, cy - r), (cx + r, cy + r)]
+        for x, y in sd.pins.values():
+            pts += [(x - 2.5, y - 2.5), (x + 2.5, y + 2.5)]
+        if pts:
+            sheet = [inst.t(p) for p in pts]
+            out[str(inst.props.get("name", "") or "")] = (min(p[0] for p in sheet), min(p[1] for p in sheet),
+                                                          max(p[0] for p in sheet), max(p[1] for p in sheet))
+    return out
+
+
+def text_measures(path) -> dict:
+    """The xschem-text readings of a saved drawing (review fix of the readability branch): count_file's wires through
+    text, plus
+      text_text      pairs of texts of two different instances whose boxes overlap (e.g. a port name over a device
+                     name), with examples;
+      label_on_sym   net-label / port / marker texts over another instance's device symbol (its ink, not its text);
+      area_text      the drawing's box over every instance with its texts (model_boxes) and every wire, per device in
+                     units of s^2 (s = median device symbol size, max of width and height);
+      area_ink       the same box over device symbols, wires and label anchor points only (as engine_gate's area)."""
+    from n2s.io.xschem import read_sch
+    doc = read_sch(path)
+    res = count_file(path)
+    texts = sch_texts(doc)
+    tt, ex = 0, []
+    for i in range(len(texts)):
+        for j in range(i + 1, len(texts)):
+            a, b = texts[i], texts[j]
+            if a[0] != b[0] and _boxes_overlap(a[4], b[4]):
+                tt += 1
+                if len(ex) < 12:
+                    ex.append(f"{a[0]}:{a[3]} / {b[0]}:{b[3]}")
+    syms = symbol_boxes(doc)
+    los = sum(1 for name, cat, _t, _s, box in texts if cat == "label"
+              for n2, sb in syms.items() if n2 != name and _boxes_overlap(box, sb))
+    allb = list(model_boxes(doc).values())
+    wpts = [(w.x1, w.y1) for w in doc.wires] + [(w.x2, w.y2) for w in doc.wires]
+    anchors = [inst.t(next(iter(inst.sd.pins.values()))) for inst in doc.insts
+               if inst.sd is not None and inst.sd.type in LABEL_TYPES and inst.sd.pins]
+
+    def box(bs, pts):
+        xs = [b[0] for b in bs] + [b[2] for b in bs] + [p[0] for p in pts]
+        ys = [b[1] for b in bs] + [b[3] for b in bs] + [p[1] for p in pts]
+        return (max(xs) - min(xs)) * (max(ys) - min(ys)) if xs else 0.0
+    sizes = sorted(max(b[2] - b[0], b[3] - b[1]) for b in syms.values())
+    s = sizes[len(sizes) // 2] if sizes else 60.0
+    n = max(1, len(syms))
+    res.update({"text_text": tt, "text_text_examples": ex, "label_on_sym": los,
+                "area_text": box(allb, wpts) / (s * s) / n, "area_ink": box(list(syms.values()), wpts + anchors)
+                / (s * s) / n})
+    return res
+
+
 def _pairs(spec: str):
     if not spec:
         return None
@@ -109,9 +179,9 @@ def count_root(root, arms, split="dev", pairs=None) -> dict:
     return out
 
 
-def count_gate(d, arms, pairs=None) -> dict:
-    """count_file over an engine_gate run (DIR/dr/<arm>_<pair>.json): every drawing written with the xschem writer the
-    Session uses (io.xschem.write_xschem, house symbols), without running xschem."""
+def count_gate(d, arms, pairs=None, measures: bool = False) -> dict:
+    """count_file (measures: text_measures) over an engine_gate run (DIR/dr/<arm>_<pair>.json): every drawing written
+    with the xschem writer the Session uses (io.xschem.write_xschem, house symbols), without running xschem."""
     from n2s.bench7 import load_design
     from n2s.drawing import Drawing
     from n2s.io.xschem import write_xschem
@@ -129,7 +199,7 @@ def count_gate(d, arms, pairs=None) -> dict:
                 deck = (ROOT / "data/external/r7_bench" / pid / "input.sp").read_text()
                 c = load_design(deck, pid, flatten=False)
                 sch = write_xschem(Drawing.from_json(f.read_text()), td / pid / "design.sch", c)
-                rows[pid] = count_file(sch)
+                rows[pid] = text_measures(sch) if measures else count_file(sch)
             out[arm] = rows
     finally:
         shutil.rmtree(td, ignore_errors=True)

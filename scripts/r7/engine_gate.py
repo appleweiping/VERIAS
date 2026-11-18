@@ -20,7 +20,13 @@ drawing against the official one, and compare two such runs pair by pair against
     ports    [BASE] NEW: the port glyphs of every drawing (n2s.portcheck, readability step s4): floating glyphs of
              drawn signal nets, of rails and of nets drawn nowhere, port tails (longest, number above TAIL_CAP
              pitches, their bends) and the requested sides the engine recorded as unmet; per arm, base -> new.
-             Exit 0 when NEW has no floating signal-port glyph and no tail above the cap, else 3.
+             Exit 0 when NEW has no floating signal-port glyph and no tail above the cap, else 3. Floating rail glyphs
+             (VDD / VSS and named rails joined by name in a corner column) are listed as an open checklist failure
+             (spec visual check 3: no corner column); they do not set the exit code.
+    text     [BASE] NEW (review fix): the xschem texts of every drawing, written with the Session's writer
+             (scripts/r7/text_overlap.py text_measures): wires through device / label texts, text-on-text overlaps
+             between instances, label texts over another device's symbol, and the area per device with and without
+             the text boxes; per arm and tier, base -> new.
 
 GATE (per arm; compare against the last accepted step's run dir: same harness, same pairs, same prior)
   exact      every pair exact with the engine ladder (rung changes, label_rollbacks, port_labelled reported)
@@ -29,7 +35,15 @@ GATE (per arm; compare against the last accepted step's run dir: same harness, s
   bends,     targeted arms (--targets): the mean falls overall and in the complex tier; the other arms: the mean
   crossings  rises by at most NOISE (3%) overall and in the complex tier
   area       per device, every tier and overall: --area-rule rise10 (before compaction: at most +10%), fall (the
-             compaction step: strictly lower), noise (after compaction: at most +3%)
+             compaction step: strictly lower; a group whose base area is already below the official drawings' is
+             capped at "no rise" instead, review fix), noise (after compaction: at most +3%)
+  labels     (review fix) the mean distance of a pair's label count from the official drawing's, |labels - official|,
+             rises by at most NOISE (3%) overall and in the complex tier, in every arm: wires turned into labels beyond
+             the official count are not a readability gain the bends / crossings checks may reward
+--split SUBSET (review fix): the pairs in SUBSET (e.g. dev_probe30 inside a dev_confirm90 run) and the others are also
+compared on their own; the others' checks are binding (part of the verdict), the subset's are reported. A pair whose
+DF-X rose while its crossings rose by >= HIDE_X or its bends by >= HIDE_B (and HIDE_BR of the base) is listed under
+"hidden_rises" for review: a DF-X gain must not hide a wiring regression.
 The verdict is machine-readable (JSON "verdict"); pairs listed for review do not fail the gate but must be looked at.
 
 Measurement (ported from the round-7 diagnosis harness): DF-X and its terms from n2s.fidelity.score with the
@@ -77,6 +91,7 @@ TYPE_TOL = 0.02          # a circuit type may lose at most this much mean DF-X_a
 REVIEW_TOL = -0.05       # a pair below this DF-X delta is rendered next to the official drawing and explained
 NOISE = 0.03             # non-targeted arms: bends / crossings may rise by at most 3 %
 AREA_RISE = 0.10         # before compaction: area per device may rise by at most 10 % in any tier
+HIDE_X, HIDE_B, HIDE_BR = 3, 5, 0.20   # hidden rises: crossings +3, or bends +5 and +20 %, on a pair whose DF-X rose
 TIE = 1e-9
 BOOT_N, BOOT_SEED = 2000, 0
 
@@ -412,6 +427,12 @@ def group_stats(a: dict, b: dict, ps: list) -> dict:
         q = [p for p in ps if _num(a[p], k) is not None and _num(b[p], k) is not None]
         out[f"{k}_base"] = fmean([a[p][k] for p in q])
         out[f"{k}_new"] = fmean([b[p][k] for p in q])
+    # label instances against the official drawing's count (review fix): official mean and mean |labels - official|
+    q = [p for p in ps if None not in (_num(a[p], "labels"), _num(b[p], "labels"), _num(b[p], "labels_ref"))]
+    out["labels_ref"] = fmean([b[p]["labels_ref"] for p in q])
+    out["labels_dev_base"] = fmean([abs(a[p]["labels"] - b[p]["labels_ref"]) for p in q])
+    out["labels_dev_new"] = fmean([abs(b[p]["labels"] - b[p]["labels_ref"]) for p in q])
+    out["area_ref"] = fmean([_num(b[p], "ref_area_s2_dev") for p in ps])
     return out
 
 
@@ -470,6 +491,7 @@ def compare_arm(a: dict, b: dict, targeted: bool, area_rule: str) -> dict:
     res["best_pairs"] = [{"pair": p, "delta": dv, "tier": b[p].get("tier"), "type": b[p].get("type")}
                          for dv, p in deltas[::-1][:3]]
     res["review_pairs"] = [p for dv, p in deltas if dv < REVIEW_TOL - TIE]
+    res["hidden_rises"] = hidden_rises(a, b, ps)
 
     # ------------------------------------------------------------------ gate checks
     checks = {}
@@ -487,12 +509,42 @@ def compare_arm(a: dict, b: dict, targeted: bool, area_rule: str) -> dict:
                      "rule": "falls" if targeted else f"rises at most {NOISE:.0%}", "groups": det}
     agroups = {"overall": res["overall"], **res["tiers"]}
     kind, tol = {"rise10": ("rise", AREA_RISE), "fall": ("fall", 0.0), "noise": ("rise", NOISE)}[area_rule]
-    det = {g: {"base": s["area_s2_dev_base"], "new": s["area_s2_dev_new"],
-               "ok": _rel_ok(s["area_s2_dev_base"], s["area_s2_dev_new"], kind, tol)} for g, s in agroups.items()}
+    det = {}
+    for g, s in agroups.items():
+        k_ = kind
+        # review fix: once a group's base drawings are denser than the official ones, "fall" is capped at "no rise"
+        if kind == "fall" and s.get("area_ref") is not None and s["area_s2_dev_base"] is not None and \
+                s["area_s2_dev_base"] <= s["area_ref"]:
+            k_ = "rise"
+        det[g] = {"base": s["area_s2_dev_base"], "new": s["area_s2_dev_new"], "official": s.get("area_ref"),
+                  "rule": "fall" if k_ == "fall" else ("no rise" if kind == "fall" else f"rise <= {tol:.0%}"),
+                  "ok": _rel_ok(s["area_s2_dev_base"], s["area_s2_dev_new"], k_, tol)}
     checks["area"] = {"pass": all(v["ok"] for v in det.values()), "rule": area_rule, "groups": det}
+    det = {g: {"base": s["labels_dev_base"], "new": s["labels_dev_new"], "official": s["labels_ref"],
+               "labels_base": s["labels_base"], "labels_new": s["labels_new"],
+               "ok": _rel_ok(s["labels_dev_base"], s["labels_dev_new"], "rise", NOISE)} for g, s in groups.items()}
+    checks["labels"] = {"pass": all(v["ok"] for v in det.values()),
+                        "rule": f"mean |labels - official| rises at most {NOISE:.0%}", "groups": det}
     res["checks"] = checks
     res["pass"] = all(c["pass"] for c in checks.values())
     return res
+
+
+def hidden_rises(a: dict, b: dict, ps: list) -> list:
+    """Pairs whose DF-X_all rose while their wiring got worse (review fix): crossings +HIDE_X or more, or bends +HIDE_B
+    or more and +HIDE_BR of the base; listed for visual review next to the official drawing."""
+    out = []
+    for p in ps:
+        dd = df_all(b[p]) - df_all(a[p])
+        xa, xb, ba, bb = (_num(a[p], "crossings"), _num(b[p], "crossings"), _num(a[p], "bends"), _num(b[p], "bends"))
+        if dd <= TIE or None in (xa, xb, ba, bb):
+            continue
+        if xb - xa >= HIDE_X or (bb - ba >= HIDE_B and bb >= ba * (1 + HIDE_BR)):
+            out.append({"pair": p, "df": round(dd, 3), "crossings": [xa, xb], "bends": [ba, bb],
+                        "labels": [a[p].get("labels"), b[p].get("labels")], "official_labels": b[p].get("labels_ref"),
+                        "rollbacks": [a[p].get("label_rollbacks") or [], b[p].get("label_rollbacks") or []],
+                        "tier": b[p].get("tier")})
+    return out
 
 
 def _count(xs):
@@ -514,7 +566,10 @@ def harness_problems(ma: dict, mb: dict) -> list:
     return out
 
 
-def compare(base, new, arms=None, targets=None, area_rule: str = "rise10") -> dict:
+def compare(base, new, arms=None, targets=None, area_rule: str = "rise10", split: str | None = None) -> dict:
+    """Paired comparison and gate verdict of run NEW against BASE (module doc). `split` (a DEV_SUBSETS name or a file of
+    pair ids): the pairs in it and the others are compared on their own as well (res["split"]); the others' checks are
+    binding."""
     ma, da = load_run(base)
     mb, db = load_run(new)
     arms = [x for x in (arms or ARMS) if x in da or x in db]
@@ -529,12 +584,27 @@ def compare(base, new, arms=None, targets=None, area_rule: str = "rise10") -> di
            "harness_problems": harness_problems(ma, mb), "arms": {}}
     for arm in arms:
         out["arms"][arm] = compare_arm(da.get(arm, {}), db.get(arm, {}), arm in targets, area_rule)
+    if split:
+        name, sub = resolve_pairs(split)
+        sub = set(sub)
+        out["split"] = {"subset": name, "parts": {}}
+        for part, keep in ((name, lambda p_: p_ in sub), ("others", lambda p_: p_ not in sub)):
+            out["split"]["parts"][part] = {
+                arm: compare_arm({p_: r_ for p_, r_ in da.get(arm, {}).items() if keep(p_)},
+                                 {p_: r_ for p_, r_ in db.get(arm, {}).items() if keep(p_)}, arm in targets, area_rule)
+                for arm in arms}
+        out["params"]["split"] = name
     hard = [p for p in out["harness_problems"] if "uncommitted" not in p]
     failed = [f"{arm}:{k}" for arm, r in out["arms"].items() for k, c in r["checks"].items() if not c["pass"]]
+    if split:                              # the pairs outside the subset are binding (review fix)
+        failed += [f"others:{arm}:{k}" for arm, r in out["split"]["parts"]["others"].items()
+                   for k, c in r["checks"].items() if not c["pass"] and r.get("n")]
     failed += [f"harness:{p}" for p in hard]
     out["verdict"] = {"pass": not failed, "failed": failed,
                       "review_required": {arm: r.get("review_pairs", []) for arm, r in out["arms"].items()
                                           if r.get("review_pairs")},
+                      "hidden_rises": {arm: [h["pair"] for h in r.get("hidden_rises", [])]
+                                       for arm, r in out["arms"].items() if r.get("hidden_rises")},
                       "warnings": [p for p in out["harness_problems"] if "uncommitted" in p]}
     return out
 
@@ -563,6 +633,10 @@ def compare_markdown(res: dict) -> str:
          + (f" — failed: {', '.join(res['verdict']['failed'])}" if res["verdict"]["failed"] else "")]
     for w in res["verdict"]["warnings"] + [p for p in res["harness_problems"] if "uncommitted" not in p]:
         L.append(f"- warning: {w}")
+    if res["verdict"].get("hidden_rises"):
+        L.append(f"- DF-X rose but the wiring got worse (crossings +{HIDE_X}, or bends +{HIDE_B} and "
+                 f"+{HIDE_BR:.0%}; review): " + "; ".join(f"{a}: {', '.join(ps)}" for a, ps in
+                                                           res["verdict"]["hidden_rises"].items()))
     if res["verdict"]["review_required"]:
         L.append("- visual review required (pairs below "
                  f"{REVIEW_TOL:+.2f} DF-X): " + "; ".join(f"{a}: {', '.join(ps)}" for a, ps in
@@ -574,7 +648,7 @@ def compare_markdown(res: dict) -> str:
             L.append("no common pairs")
             continue
         L += ["", "| group | n | exact | DF-X_all base → new | Δ [95% CI] | W/T/L | bends | crossings | area/dev |"
-                  " wire/dev |", "|---|---|---|---|---|---|---|---|---|---|"]
+                  " wire/dev | labels (official) |", "|---|---|---|---|---|---|---|---|---|---|---|"]
         for g, s in [("overall", r["overall"])] + list(r["tiers"].items()):
             L.append(f"| {g} | {s['n']} | {s['exact_new']}/{s['n']} | {_f(s['df_base'])} → {_f(s['df_new'])} | "
                      f"{_f(s['d_mean'], sign=True)} [{_f(s['ci_lo'], sign=True)}, {_f(s['ci_hi'], sign=True)}] | "
@@ -584,7 +658,8 @@ def compare_markdown(res: dict) -> str:
                      f"{_pct(s['crossings_base'], s['crossings_new'])} | "
                      f"{_f(s['area_s2_dev_base'], 1)} → {_f(s['area_s2_dev_new'], 1)}"
                      f"{_pct(s['area_s2_dev_base'], s['area_s2_dev_new'])} | "
-                     f"{_f(s['wire_s_dev_base'], 2)} → {_f(s['wire_s_dev_new'], 2)} |")
+                     f"{_f(s['wire_s_dev_base'], 2)} → {_f(s['wire_s_dev_new'], 2)} | "
+                     f"{_f(s['labels_base'], 1)} → {_f(s['labels_new'], 1)} ({_f(s.get('labels_ref'), 1)}) |")
         tt = r["terms"]
         L.append("")
         L.append("- terms: " + ", ".join(f"{k} {_f(tt[k]['base'])} → {_f(tt[k]['new'])} "
@@ -603,20 +678,42 @@ def compare_markdown(res: dict) -> str:
         L.append(f"- label rollbacks {r['label_rollbacks']['base']} → {r['label_rollbacks']['new']} nets; "
                  f"ports joined by name {r['port_labelled']['base']} → {r['port_labelled']['new']}; "
                  f"drawings changed {r['drawings_changed']}/{r['n']}")
-        for k in ("bends", "crossings", "area"):
+        for k in ("bends", "crossings", "area", "labels"):
             c = r["checks"][k]
             L.append(f"- check {k} ({c['rule']}): {'pass' if c['pass'] else 'FAIL'} — " + ", ".join(
                 f"{g} {_f(v['base'], 1)}→{_f(v['new'], 1)}{'' if v['ok'] else ' ✗'}" for g, v in c["groups"].items()))
         ct = r["checks"]["types"]
         if not ct["pass"]:
             L.append("- check types: FAIL — " + ", ".join(f"{t} {d:+.3f}" for t, d in ct["failing"].items()))
+        for h in r.get("hidden_rises", []):
+            L.append(f"- hidden rise {h['pair']} ({h['tier']}): DF-X {h['df']:+.3f}, crossings {h['crossings'][0]} → "
+                     f"{h['crossings'][1]}, bends {h['bends'][0]} → {h['bends'][1]}, labels {h['labels'][0]} → "
+                     f"{h['labels'][1]} (official {h['official_labels']}), rollbacks {h['rollbacks'][1] or '-'}")
+    if res.get("split"):
+        L += ["", f"## split: `{res['split']['subset']}` and the other pairs (the others are binding)", "",
+              "| part | arm | n | verdict | DF-X_all Δ [95% CI] | W/T/L | bends | crossings | area/dev | labels (official) |",
+              "|---|---|---|---|---|---|---|---|---|---|"]
+        for part, arms_ in res["split"]["parts"].items():
+            for arm, r in arms_.items():
+                if "overall" not in r:
+                    continue
+                s = r["overall"]
+                fails = [k for k, c in r["checks"].items() if not c["pass"]]
+                L.append(f"| {part} | {arm} | {s['n']} | {'pass' if not fails else 'FAIL ' + ', '.join(fails)} | "
+                         f"{_f(s['d_mean'], sign=True)} [{_f(s['ci_lo'], sign=True)}, {_f(s['ci_hi'], sign=True)}] | "
+                         f"{s['wins']}/{s['ties']}/{s['losses']} | "
+                         f"{_f(s['bends_base'], 1)} → {_f(s['bends_new'], 1)}{_pct(s['bends_base'], s['bends_new'])} | "
+                         f"{_f(s['crossings_base'], 2)} → {_f(s['crossings_new'], 2)}"
+                         f"{_pct(s['crossings_base'], s['crossings_new'])} | "
+                         f"{_f(s['area_s2_dev_base'], 1)} → {_f(s['area_s2_dev_new'], 1)} | "
+                         f"{_f(s['labels_base'], 1)} → {_f(s['labels_new'], 1)} ({_f(s.get('labels_ref'), 1)}) |")
     return "\n".join(L) + "\n"
 
 
 def cmd_compare(a) -> int:
     arms = [x for x in a.arms.split(",") if x] if a.arms else None
     targets = None if a.targets == "all" else ([] if a.targets == "none" else a.targets.split(","))
-    res = compare(a.base, a.new, arms, targets, a.area_rule)
+    res = compare(a.base, a.new, arms, targets, a.area_rule, a.split or None)
     prefix = Path(a.out) if a.out else Path(a.new) / f"compare_vs_{Path(a.base).resolve().name}"
     prefix.parent.mkdir(parents=True, exist_ok=True)
     md = compare_markdown(res)
@@ -751,6 +848,11 @@ def ports_markdown(base, new, sb: dict | None, sn: dict) -> str:
         for k in ("floating_signal", "tails_over_cap", "unmet"):
             if sn[a][k]:
                 L.append(f"- {a} {k}: {', '.join(sn[a][k][:40])}")
+    fr = {a: sn[a]["floating_rail"] for a in sn if sn[a]["floating_rail"]}
+    if fr:                                  # review fix: the rail glyphs are not counted as floating signal ports
+        L.append("- open checklist failure (visual check 3, no corner column): rail port glyphs joined by name in a "
+                 "column beside the drawing: " + ", ".join(f"{a} {n} in {sn[a]['pairs']} pairs" for a, n in fr.items())
+                 + " (the official drawings draw no rail port glyph)")
     return "\n".join(L) + "\n"
 
 
@@ -766,6 +868,75 @@ def cmd_ports(a) -> int:
     print(md)
     bad = any(s["floating_signal"] or s["tails_over_cap"] for s in sn.values())
     return 3 if bad else 0
+
+
+# ============================================================================ xschem texts (review fix)
+def text_summary(d, arms=None, pairs=None) -> tuple:
+    """({arm: {pair: text_measures}}, records) of one run's drawings written with the Session's xschem writer
+    (scripts/r7/text_overlap.py): wires through device / label texts, text-on-text overlaps between instances, label
+    texts over another device's symbol, and the area per device with every text box (area_text) and without
+    (area_ink)."""
+    import importlib.util
+    if str(ROOT / "src") not in sys.path:
+        sys.path.insert(0, str(ROOT / "src"))
+    spec = importlib.util.spec_from_file_location("_text_overlap_for_gate", ROOT / "scripts/r7/text_overlap.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    _meta, data = load_run(d)
+    arms = [x for x in (arms or ARMS) if x in data]
+    return mod.count_gate(d, arms, pairs, measures=True), data
+
+
+TEXT_KEYS = ("device_hit", "label_hit", "text_text", "label_on_sym")
+
+
+def text_markdown(base, new, tb, tn, rows) -> str:
+    L = [f"# xschem texts: `{new}`" + (f" vs `{base}`" if base else ""), "",
+         "Drawings written with the Session's xschem writer (no xschem run); boxes from n2s.textmetrics. Sums over the "
+         "pairs; area per device in s^2 (s = median device symbol size), mean over the pairs.", "",
+         "| arm | group | n | device texts hit | label texts hit | text on text | label text on a symbol | "
+         "area with texts | area without | ratio |", "|---|---|---|---|---|---|---|---|---|---|"]
+
+    def agg(t, ps):
+        out = {k: sum(t[p][k] for p in ps) for k in TEXT_KEYS}
+        out["area_text"] = fmean([t[p]["area_text"] for p in ps])
+        out["area_ink"] = fmean([t[p]["area_ink"] for p in ps])
+        return out
+    for arm in tn:
+        ps = sorted(set(tn[arm]) & (set(tb[arm]) if tb and arm in tb else set(tn[arm])))
+        groups = [("overall", ps)] + [(t, [p for p in ps if (rows[arm].get(p) or {}).get("tier") == t]) for t in TIERS]
+        for g, q in groups:
+            if not q:
+                continue
+            n_, b_ = agg(tn[arm], q), (agg(tb[arm], q) if tb and arm in tb else None)
+
+            def cell(k, nd=0):
+                v = f"{n_[k]:.{nd}f}" if isinstance(n_[k], float) else str(n_[k])
+                if b_ is None:
+                    return v
+                return (f"{b_[k]:.{nd}f}" if isinstance(b_[k], float) else str(b_[k])) + " → " + v
+            ratio = (n_["area_text"] / n_["area_ink"]) if n_["area_ink"] else None
+            L.append(f"| {arm} | {g} | {len(q)} | {cell('device_hit')} | {cell('label_hit')} | {cell('text_text')} | "
+                     f"{cell('label_on_sym')} | {cell('area_text', 2)} | {cell('area_ink', 2)} | {_f(ratio, 2)} |")
+    for arm in tn:
+        ex = [f"{p}: " + "; ".join(r["text_text_examples"][:2]) for p, r in sorted(tn[arm].items())
+              if r["text_text_examples"]]
+        if ex:
+            L.append(f"- {arm} text on text (examples): " + " | ".join(ex[:8]))
+    return "\n".join(L) + "\n"
+
+
+def cmd_text(a) -> int:
+    base = a.dirs[0] if len(a.dirs) > 1 else None
+    new = a.dirs[-1]
+    tn, rows = text_summary(new)
+    tb = text_summary(base)[0] if base else None
+    md = text_markdown(base, new, tb, tn, rows)
+    out = Path(a.out) if a.out else Path(new) / "texts"
+    out.with_suffix(".md").write_text(md)
+    out.with_suffix(".json").write_text(json.dumps({"base": tb, "new": tn}, indent=1, default=str))
+    print(md)
+    return 0
 
 
 # ============================================================================ determinism
@@ -879,6 +1050,8 @@ def main(argv=None) -> int:
                    "comma list, 'all' (default) or 'none'; the other arms may rise by at most 3%%")
     c.add_argument("--area-rule", choices=("rise10", "fall", "noise"), default="rise10")
     c.add_argument("--out", default="", help="output prefix (default NEW/compare_vs_<base dir name>)")
+    c.add_argument("--split", default="", help="a DEV_SUBSETS name or file of pair ids: compare its pairs and the "
+                   "others on their own too; the others' checks are binding (e.g. dev_probe30 on a dev_confirm90 run)")
     t = sub.add_parser("table")
     t.add_argument("dir")
     d = sub.add_parser("same", help="determinism: two runs give identical records (but wall time) and drawings")
@@ -894,12 +1067,16 @@ def main(argv=None) -> int:
     v.add_argument("--base", default="")
     v.add_argument("--out", default="")
     v.add_argument("--scale", type=float, default=1.0)
+    x = sub.add_parser("text", help="xschem texts: wires through text, text on text, labels on symbols, area with "
+                       "texts ([BASE] NEW)")
+    x.add_argument("dirs", nargs="+")
+    x.add_argument("--out", default="", help="output prefix (default NEW/texts)")
     q = sub.add_parser("ports", help="port glyphs: floating glyphs, tail lengths, unmet sides ([BASE] NEW)")
     q.add_argument("dirs", nargs="+")
     q.add_argument("--out", default="", help="output prefix (default NEW/ports)")
     a = ap.parse_args(argv)
     return {"run": cmd_run, "compare": cmd_compare, "table": cmd_table, "same": cmd_same,
-            "render": cmd_render, "ports": cmd_ports}[a.cmd](a)
+            "render": cmd_render, "ports": cmd_ports, "text": cmd_text}[a.cmd](a)
 
 
 if __name__ == "__main__":

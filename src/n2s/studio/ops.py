@@ -98,6 +98,11 @@ Plan keys beyond the engine plan of engine7 (all honoured by place.py / realize.
                                    plans. Its readback is the axis-policy record of the version
                                    that drew the plan (Version.metrics["axis_policy"]: the mode, whether it applied,
                                    the bridge decisions)
+    label_pitch "keep" | "first"    (label_pitch) when the plan's own label nets do not all fit as labels at the
+                                   tightest exact pitch (n2s.labelpitch, review fix): "keep" draws at a wider pitch
+                                   where fewer roll back to wires; "first" (default) the tightest exact pitch. Its
+                                   readback is the record of the version that drew the plan
+                                   (Version.metrics["label_pitch"]: the mode, the rungs tried, the nets rolled back)
     route_tree "centroid" | "extreme" | "cheapest"  (route_tree) how the router grows each net's wire tree (n2s.route,
                                    readability step s8): from the pin nearest the pins' centroid, nearest pin next
                                    (default, round 2); from the pin at one end of the net's longer extent; or the pin
@@ -202,6 +207,9 @@ _reg("axis_policy", "plan", {"mode": {"type": "string", "enum": ["on", "none"],
      "its cathode on a supply-like port cathode up), and after placement a part not on a rail lies horizontally only "
      "where it bridges two columns at its own row, else it stands vertically with the net that attaches higher on "
      "top. mode none: the round-2 rule (also the default without this op)", ("mode", "min_devices", "levels", "bridge"))
+_reg("label_pitch", "plan", {"mode": {"type": "string", "enum": ["keep", "first"]}}, ("mode",),
+     "when some of the plan's label nets do not fit as labels at the tightest pitch: keep draws at a wider pitch where "
+     "they fit (compaction removes the extra room); first (default) keeps the tightest pitch and draws them as wires")
 _reg("route_tree", "plan", {"mode": {"type": "string", "enum": ["centroid", "extreme", "cheapest"]}}, ("mode",),
      "how the router grows each net's wire tree: centroid (default, round 2) from the pin nearest the pins' centroid, "
      "nearest pin next; extreme from the pin at one end of the net's longer extent; cheapest: the pin whose "
@@ -448,6 +456,8 @@ def decision_id(dec: dict) -> str:
         return "axis_policy"
     if t == "route_tree":
         return "route_tree"
+    if t == "label_pitch":
+        return "label_pitch"
     if t == "port_policy":
         return "port_policy"
     if t == "compact":
@@ -510,6 +520,8 @@ def plan_decisions(plan: dict) -> list[dict]:
         out.append({"type": "axis_policy", "value": copy.deepcopy(plan["axis_policy"])})
     if isinstance(plan.get("route_tree"), str):
         out.append({"type": "route_tree", "value": plan["route_tree"]})
+    if isinstance(plan.get("label_pitch"), str):
+        out.append({"type": "label_pitch", "value": plan["label_pitch"]})
     if isinstance(plan.get("port_policy"), (dict, str)):
         out.append({"type": "port_policy", "value": copy.deepcopy(plan["port_policy"])})
     if isinstance(plan.get("compact"), str):
@@ -552,7 +564,7 @@ def decision_value_key(dec: dict) -> tuple:
         return (t, dec.get("a"), dec.get("b"))
     if t in ("label", "wire"):
         return (t, dec.get("net"))
-    if t in ("islands", "compact", "text_clear", "route_tree"):
+    if t in ("islands", "compact", "text_clear", "route_tree", "label_pitch"):
         return (t, dec.get("value"))
     if t in ("label_policy", "port_policy", "axis_policy"):
         return (t, json.dumps(dec.get("value"), sort_keys=True, default=str))
@@ -637,7 +649,8 @@ def _wanted_role(dev: DDevice, value):
 
 def adherence(plan: dict, drawing: Drawing, placement: dict | None = None, labels: dict | None = None,
               ports: dict | None = None, compaction: dict | None = None, text: dict | None = None,
-              rails: dict | None = None, axis: dict | None = None, tree: dict | None = None) -> list[dict]:
+              rails: dict | None = None, axis: dict | None = None, tree: dict | None = None,
+              lpitch: dict | None = None) -> list[dict]:
     """Plan-adherence readback: one entry {decision, id, honoured, detail} per plan decision (see the module doc).
     `placement` is the placement record of the version that drew the plan ({"cut": bool, "n": islands}; engine7
     Realized.info["islands"]): the islands decision is read from it (a drawing does not show it); without it that
@@ -655,7 +668,10 @@ def adherence(plan: dict, drawing: Drawing, placement: dict | None = None, label
     engine ran the detector; a rail decision is read from the drawing. `axis` is that version's axis-policy record
     (engine7 Realized.info["axis_policy"]: mode, applied, min_devices, levels, bridge, decisions): axis_policy is
     honoured when the engine ran the policy with the settings asked ("none": off). `tree` is that version's router
-    record (engine7 Realized.info["route_tree"]: {"mode"}): route_tree is honoured when the router used the mode."""
+    record (engine7 Realized.info["route_tree"]: {"mode"}): route_tree is honoured when the router used the mode.
+    `lpitch` is that version's label-pitch record (engine7 Realized.info["label_pitch"]: mode, tries, rolled_back):
+    label_pitch is honoured when the engine used the mode and, for "keep", none of the plan's label nets rolled back
+    (or no wider rung drew fewer)."""
     from ..fidelity import cluster_ranks, pitch
 
     dr = drawing
@@ -865,6 +881,16 @@ def adherence(plan: dict, drawing: Drawing, placement: dict | None = None, label
                  full.get("applied") else "") +
                 (f"; {compaction.get('why')}" if compaction.get("why") else "") +
                 (f"; {full.get('why')}" if want == "full" and full.get("why") else ""))
+        elif t == "label_pitch":
+            if not isinstance(lpitch, dict) or "mode" not in lpitch:
+                add(dec, False, "no label-pitch record for this version (the pitch is chosen by the engine that drew "
+                                "the plan)")
+                continue
+            rb = list(lpitch.get("rolled_back") or [])
+            add(dec, lpitch.get("mode") == dec["value"],
+                f"label pitch {lpitch.get('mode')}: rung {lpitch.get('rung')}" +
+                (f" (first exact rung {lpitch.get('rung_first')})" if lpitch.get("wider") else "") +
+                (f"; plan label nets drawn as wires: {rb}" if rb else ""))
         elif t == "route_tree":
             if not isinstance(tree, dict) or "mode" not in tree:
                 add(dec, False, "no router record for this version (the tree start is chosen by the engine that drew "
@@ -966,7 +992,8 @@ def annotate_adherence(session, v):
     adh = adherence(v.plan, dr, placement_record(session, v), placement_record(session, v, "label_policy"),
                     placement_record(session, v, "ports"), placement_record(session, v, "compact"),
                     placement_record(session, v, "text_clear"), placement_record(session, v, "rails"),
-                    placement_record(session, v, "axis_policy"), placement_record(session, v, "route_tree"))
+                    placement_record(session, v, "axis_policy"), placement_record(session, v, "route_tree"),
+                    placement_record(session, v, "label_pitch"))
     try:
         (Path(v.dir) / "adherence.json").write_text(json.dumps(adh, indent=1, default=str))
     except OSError:
@@ -1250,6 +1277,15 @@ def apply_plan_ops(plan: dict, ops: list, circuit) -> tuple:
                         val["span"] = span
                 p["label_policy"] = val
                 decs.append({"type": "label_policy", "value": val})
+            elif name == "label_pitch":
+                from ..labelpitch import MODES as _LP_MODES
+                mode = str(a.get("mode") or "").strip().lower()
+                if mode not in _LP_MODES:
+                    raise ValueError(f"mode must be one of {', '.join(_LP_MODES)}, got {a.get('mode')!r}")
+                p["label_pitch"] = mode
+                decs.append({"type": "label_pitch", "value": mode})
+                if mode == "keep" and not p.get("label_nets"):
+                    note = "the plan has no label_nets: the pitch is chosen as before"
             elif name == "route_tree":
                 from ..route import TREE_MODES as _TREE_MODES
                 mode = str(a.get("mode") or "").strip().lower()

@@ -53,6 +53,7 @@ from ..axispolicy import SCHEMA as AXIS_POLICY_SCHEMA
 from ..compact import SCHEMA as COMPACT_SCHEMA
 from ..labelpolicy import SCHEMA as LABEL_POLICY_SCHEMA
 from ..portpolicy import SCHEMA as PORT_POLICY_SCHEMA
+from ..labelpitch import MODES as LABEL_PITCH_MODES, SCHEMA as LABEL_PITCH_SCHEMA
 from ..route import TREE_MODES, TREE_SCHEMA as ROUTE_TREE_SCHEMA
 from ..railpolicy import SCHEMA as RAILS_SCHEMA
 from ..pinplace import PIN_DEVICE_KEYS, PIN_KEYS, PIN_SCHEMA, SOFT_KEYS
@@ -73,10 +74,11 @@ REL_OPS = ("left_of", "right_of", "above", "below", "same_row", "same_col")
 # text_clear (n2s.realize, step s5) whether the routing grid reserves every text xschem draws; rails (n2s.railpolicy,
 # step s7) the nets drawn as supply / ground rails besides those named as such; axis_policy (n2s.axispolicy, step s8)
 # the axis and top net of the two-terminal parts axis / first do not name; route_tree (n2s.route, step s8) where
-# each net's wire tree starts.
+# each net's wire tree starts; label_pitch (n2s.labelpitch, review fix) whether a wider pitch keeps the plan's label
+# nets as labels.
 MODEL_PLAN_KEYS = ("relations", "rows", "cols", "blocks", "block_order", "label_nets", "wire_nets", "pairs", "orient",
                    "port_side", "islands") + SOFT_KEYS + ("axis_policy", "label_policy", "port_policy", "compact",
-                                                          "text_clear", "rails", "route_tree")
+                                                          "text_clear", "rails", "route_tree", "label_pitch")
 PLAN_KEYS = MODEL_PLAN_KEYS + tuple(k for k in PIN_KEYS if k not in MODEL_PLAN_KEYS)
 PLAN_INLINE = 6000                   # characters of plan JSON shown inline (longer plans: a file + draw_plan "from")
 
@@ -175,6 +177,7 @@ MODEL_PLAN_SCHEMA = _obj({
                                   "port names, port glyphs); false (default): the round-2 name boxes"},
     "rails": RAILS_SCHEMA,                              # one definition (n2s.railpolicy.SCHEMA)
     "route_tree": ROUTE_TREE_SCHEMA,                    # one definition (n2s.route.TREE_SCHEMA)
+    "label_pitch": LABEL_PITCH_SCHEMA,                  # one definition (n2s.labelpitch.SCHEMA)
 })
 PLAN_SCHEMA = _obj({**MODEL_PLAN_SCHEMA["properties"], **PIN_SCHEMA})       # what plan_problems accepts
 OP_ITEM = {"type": "object", "required": ["op"],
@@ -208,15 +211,15 @@ TOOL_DOCS = [
      _obj({"k": {"type": "integer", "minimum": 1, "maximum": 8}}), _RO),
     ("draw_plan",
      ("Draw an engine plan as a new version: placed and routed by the engine; xschem saves, reopens and netlists "
-      "it against the deck (twice); rendered, checked. Returns checks, findings, picture. Give `plan` or "
-      "`from`: \"proposal\" or \"v<k>\" (edit with apply_ops). Plan keys: relations [[a, op, b(, w)]], op "
+      "it against the deck (twice). Returns checks, findings, picture. Give `plan` or "
+      "`from`: \"proposal\" or \"v<k>\". Plan keys: relations [[a, op, b(, w)]], op "
       "left_of/right_of/above/below/same_row/same_col; rows/cols {dev: n}; blocks [{name, devices}]; "
       "block_order; label_nets; wire_nets; pairs [[a, b]] (mirrored); orient {dev: {gate: L|R, flip_v}}; "
       "port_side {net: L|R|T|B}; islands true|false; axis {dev: V|H}, "
       "first {dev: pin role or net on top/left} (two-terminals); axis_policy {min_devices, levels, bridge} | "
       "\"none\"; label_policy {rate, span} | \"none\"; port_policy {tail, pull, free} | \"none\"; "
       "compact \"full\" | \"lines\" | \"off\"; text_clear (wires avoid texts); rails {supply, ground} | "
-      "\"auto\"; route_tree \"centroid\" | \"extreme\" | \"cheapest\". One action."),
+      "\"auto\"; route_tree \"centroid\" | \"extreme\" | \"cheapest\"; label_pitch \"keep\" | \"first\". One action."),
      _obj({"plan": MODEL_PLAN_SCHEMA,
            "from": {"type": "string", "description": "\"proposal\" (the last propose result) or \"v<k>\" (the plan "
                                                      "of version k): draw that plan instead of typing it"},
@@ -424,6 +427,9 @@ def plan_problems(session, plan) -> list[str]:
     rt = plan.get("route_tree")
     if rt is not None and rt not in TREE_MODES:
         errs.append(f"plan.route_tree: {rt!r} is not one of {', '.join(TREE_MODES)}")
+    lpi = plan.get("label_pitch")
+    if lpi is not None and lpi not in LABEL_PITCH_MODES:
+        errs.append(f"plan.label_pitch: {lpi!r} is not one of {', '.join(LABEL_PITCH_MODES)}")
     ap = plan.get("axis_policy")
     if isinstance(ap, str) and ap != "none":
         errs.append(f"plan.axis_policy: {ap!r} is not \"none\" (or give {{min_devices, levels, bridge}})")
