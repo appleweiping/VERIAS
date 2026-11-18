@@ -315,7 +315,7 @@
     listed ("per instance: XT1 0.3, XT2 0.5"); a literal, an expression or one non-zero value everywhere keeps the
     old text (xfmr: unchanged). Brief text over the 53 K decks: changed on the 16 ct_inductor decks only (dev 10,
     test 4, val 2; scanned decks only). Found on the way (not in the review): the brief depended on string-hash order
-    - ag-1157's two cmfb structures came out in either order with PYTHONHASHSEED (3 of 8 seeds vs 5), because the
+    - ag-1157's two cmfb structures came out in either order depending on PYTHONHASHSEED (C2A first under 3 of 8 seeds, C3A under 5), because the
     sense candidates iterated over sets; now sorted. Over the 139 decks of dev_confirm90 and the K decks, briefs
     were seed-dependent on 1 (ag-1157) before and on 0 after (seeds 1 and 2). Round-7 harnesses do not pin
     PYTHONHASHSEED; other set-order dependences in the prompts are not ruled out beyond these decks.
