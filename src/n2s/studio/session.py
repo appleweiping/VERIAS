@@ -146,6 +146,7 @@ class Session:
 
         ports = {m: s.ports for m, s in (self.circuit.subckts or {}).items()}
         cells = drawable_cells(self.circuit, self.deck_text)
+        XS.use_role_blocks(self.blocks)          # role block instances keep the role geometry in any orientation
         xd = [d]                                                   # cell .sch/.sym live next to the top
         passes = []
         # mutual inductances (K cards) the drawing lacks are completed by the writer from the deck (a connectivity-

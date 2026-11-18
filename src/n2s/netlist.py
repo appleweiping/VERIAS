@@ -86,6 +86,9 @@ class Circuit:
     # the deck and xschem's netlist of the drawing are compared on equal terms
     opaque: bool = False
     couplings: list = field(default_factory=list)  # Coupling statements of this scope (K cards)
+    # a definition's parameter defaults (`.subckt name ports params: k=1 l1=1n`; keys lower case, values verbatim):
+    # an instance that does not pass a parameter gets its default, so the delivered netlist must carry them
+    params: dict = field(default_factory=dict)
 
     # --- queries -------------------------------------------------------------
     def nets(self):
@@ -269,7 +272,7 @@ def parse_netlist(text: str, name: str = "circuit", flatten: bool = False) -> Ci
                 if p_.lower().rstrip(":") in ("params", "param") or "=" in p_:
                     break
                 hdr.append(p_)
-            sub = Circuit(name=t[1], devices=[], ports=hdr)
+            sub = Circuit(name=t[1], devices=[], ports=hdr, params=subckt_defaults(t[2 + len(hdr):]))
             top.subckts[t[1]] = sub
             stack.append(sub)
             continue
@@ -301,6 +304,17 @@ def parse_netlist(text: str, name: str = "circuit", flatten: bool = False) -> Ci
 
 
 _NUMBER_TOKEN = re.compile(r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?[a-zA-Z]*")
+
+
+_DEFAULT_RE = re.compile(r"([A-Za-z_][\w.]*)\s*=\s*(\{[^}]*\}|'[^']*'|\"[^\"]*\"|[^\s=]+)")
+
+
+def subckt_defaults(tokens) -> dict:
+    """Parameter defaults of a `.subckt` header after its ports (`params: k=1 l1=1n`, the `params:` keyword optional,
+    as xschem writes them): {name (lower case): value text}."""
+    text = " ".join(tokens)
+    text = re.sub(r"(?i)^\s*params?\s*:", " ", text)
+    return {k.lower(): v for k, v in _DEFAULT_RE.findall(text)}
 
 
 def parse_coupling(line: str):

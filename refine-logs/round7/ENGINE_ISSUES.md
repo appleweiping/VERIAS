@@ -140,7 +140,9 @@
       (`_port_roles` on both sides). Before, a repeated port whose name has an underscore was looked up by
       `split("_")[0]` (GeometryMismatch), and a read-back cell symbol with two ports differing only in case collapsed
       in the lower-case map (both pins got the last spelling). Scan: no benchmark deck has a case-insensitively
-      repeated port (0 of 6295), so no benchmark output changes.
+      repeated port (0 of 6295), so no benchmark output changes. Correction (item 15): only this mapping is fixed;
+      decks whose ports repeat case-insensitively (`.subckt cc A a B`, `dd a a b`) still fail upstream (parse
+      respells `A a` into duplicates; the engine version fails too), and they now get no role block.
     - Prompts (LLM_DESIGN 8): the symbol table and the instance attributes name the symbol, its pins and their sides,
       only for decks whose cell instances defined sub-circuits; `n2s_sub<n>.sym` stays listed and accepted.
       Side effect: the old instance hint for a defined sub-circuit carried `format="@name  @model"` (empty pin list:
@@ -232,3 +234,60 @@
     of the 661 saved draft-arm drafts on dev contains a coupling annotation (grep for n2s_k.sym, k.sym,
     type=coupler), so no saved draft's verdict can change. Tests: test_couplings.py (5 drawn malformed forms, the
     duplicate / contradicting / value-less cases, the deck-side forms, check_couplings, to_spice, delimiters).
+15. Fixed (2026-11-18, branch r7-kblocks, review of item 13): role-block instances drawn rotated, mixed symbols,
+    repeated ports, parameter defaults of drawn cells.
+    (a) Rotation. Reproduced on i2n-2188 (dev_confirm90; XL1 and XL2 both ct_inductor), drafts built from the engine
+    version with the two instances moved to free space in the given orientation and every pin labelled at the new
+    and the old pin point, through the xschem gate. Role block `ct_inductor.sym`: rot0 / flip of XL2 / rot1 on both
+    deliverable; rot1 on XL2 only: stage error `GeometryMismatch: ct_inductor: instances drawn with different block
+    sizes (140.0x60.0 vs 60.0x140.0)`; rot2 on XL2 only: named and iso fail with split nets (`source net Q+ is split
+    ... net13: XL2.L1.p`) although the draft's connectivity is right. The same orientations with n2s_sub3.sym:
+    deliverable. Cause: a role-block instance is read as a named-pin block and staged through `block_house`, which
+    derives the block from the instance's own pin geometry and undoes a mirror but not a rotation, so the rotation
+    went into the block; `write_design` then took the cell symbol from the first instance and compared only box
+    sizes. Fix (io/xschem.py, additive; engine files untouched): `use_role_blocks(blocks)` (called by `Session.stage`)
+    registers, per definition with a role block, the role geometry at rot 0 as an `n2s_blk_<model>_<n>_r<hash>.sym`
+    block (pins by instance role in port order; a second copy keyed by port spelling, as a version's own cell symbol
+    is read); `solve_placement` offers it as the first candidate for a subckt instance whose symbol file is that
+    model's role block, its `<model>.sym` cell symbol or the derived block, and prefers it when it fits, so rotation
+    and flip are solved like any house symbol; drawing_to_records does not re-derive it. Engine drawings never name
+    these files, so engine output is unchanged (the derived blocks have their own file names; a first version that
+    reused block_house's names changed the line order of 56 engine .sym files through the shared block registry and
+    was dropped). `write_design` now compares each instance's cell pin geometry (not only the box size) with the first
+    instance's and names both instances and their symbols. After: on i2n-2188 every case above is deliverable (also
+    rot3+flip / rot2+flip), the delivered top keeps each instance's rot/flip and the cell symbol has the unrotated
+    role geometry (pins equal to the shipped symbol); ag-1103 (drawn PA, X2/X3) rot2, rot1+flip, rot3+flip / rot1+flip
+    deliverable; ar-2010 (opaque opamp X1/X2) rot1 and rot2+flip / rot3 deliverable.
+    (b) Mixed symbols (one instance `<model>.sym`, another `n2s_sub<n>.sym`) stay an error: one cell symbol per
+    definition cannot have two geometries. The message now says why: `GeometryMismatch: ct_inductor: instances XL1
+    (ct_inductor.sym, 140x60) and XL2 (n2s_sub3.sym, 60x60) are drawn with different block symbols or pin geometry;
+    every instance of one definition must use the same symbol (its geometry becomes the cell symbol ct_inductor.sym)`;
+    BLOCK_NOTE gains one sentence saying so (LLM_DESIGN 9). Opaque cells mix freely (each instance its own block).
+    (c) Repeated ports. `role_blocks` skips a definition whose ports repeat case-insensitively (drafts fall back to
+    n2s_sub<n>.sym). Reproduced: `.subckt cc A a B`, `dd a a b`, `ud p_minus p_minus s` gave role blocks with
+    duplicate pin names; now none. The decks still fail in the engine arm (`drawn net net1 joins source nets n1, n2`,
+    before and after: two instance pins bound to one internal node) - a known limit, 0 of 6295 benchmark decks.
+    (d) Parameter defaults of drawn cells. Reproduced: `.subckt xf p1 p2 s1 s2 params: k=1 lp=2n` with `K1 lp ls
+    {k}`, instanced `X1 ... xf k=0.8 lp=3n` and `X2 ... xf`: deliverable, and xschem's netlist had `.subckt xf p1 p2
+    s1 s2` without the defaults, so X2's {k} and {lp} were undefined in the delivered netlist. The review said no
+    benchmark output was wrong; a deck scan says otherwise: 14 instances in 14 decks omit a parameter whose default
+    the drawn cell uses (dev 4, val 5, test 5; all `opamp_differential ... gain=1e6` without `vocm`, the cell's
+    `VCM ncm 0 DC {vocm}`; dev_confirm90: ag-748, ag-787), so those delivered netlists referenced an undefined vocm.
+    Decks with a drawn cell that has defaults: dev 55, val 37, test 63. Fix: `netlist.Circuit.params` holds a
+    definition's defaults (`subckt_defaults`: `params:` optional, keys lower case, values verbatim incl. braces and
+    quotes; carried by bench7.load_design, verify._aligned / cell, xschem_hier.cell_circuit); the cell symbol's
+    template carries them (`xschem_hier.cell_template`: `template="name=X1 gain=1e6 vocm=0"`), which xschem writes
+    on the cell's `.subckt` line (`.subckt opamp_differential VDD VSS VIP VIN VOP VON  gain=1e6 vocm=0`; braces kept,
+    `w={2*lp}`); instances still emit only their own parameters; `compare_named` compares each definition's defaults
+    (`[xf] .subckt xf: parameter k=1 is missing in the drawing`, a param_mismatch).
+    Measured (dev, rules arm, `run7.py --root <scratch>`; before = 88849e99, after = this change) on the 69 dev pairs
+    with sub-circuit instances in dev_confirm90 (21) or a drawn cell with defaults (55): records identical 69/69
+    (deliverable 69/69, version sha, rung, verdicts, DF-X, compactness, findings); delivered .sch identical; 56 cell
+    .sym files differ, each only in its template line (the 55 decks with defaults); the before-files re-checked with
+    the new gate fail on the 55 (only `.subckt` parameter diffs) and pass on the other 14; the after-files pass 69/69,
+    and the 4 dev decks with an omitting instance now netlist `vocm=0` on the `.subckt` line. Claude's saved
+    LLM-direct drafts of the 21 block pairs and the 4 K pairs (22 pairs, 30 drafts, re-staged in order to the first
+    deliverable, no model calls): verdicts, diffs and version shas identical 22/22, 22/22 deliverable, mean DF-X 0.568
+    both (they use n2s_sub<n>.sym only; the version sha covers design.sch, not the cell .sym). Tests:
+    test_role_blocks.py (4 orientation cases, mixed symbols, the candidate's rotation, duplicate ports, BLOCK_NOTE,
+    defaults parse / template / xschem line / missing-default diff).

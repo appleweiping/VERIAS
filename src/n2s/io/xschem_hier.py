@@ -74,7 +74,8 @@ def cell_circuit(circuit: Circuit, model: str) -> Circuit:
 
     sub = circuit.subckts[model]
     c = Circuit(name=model, devices=copy.deepcopy(sub.devices), ports=list(sub.ports),
-                subckts={k: v for k, v in circuit.subckts.items() if k != model}, couplings=list(sub.couplings))
+                subckts={k: v for k, v in circuit.subckts.items() if k != model}, couplings=list(sub.couplings),
+                params=dict(getattr(sub, "params", None) or {}))
     return c
 
 
@@ -99,6 +100,9 @@ def role_blocks(circuit: Circuit) -> dict:
         ports = list(subs[d.model].ports)
         if len(ports) != len(d.pins) or list(d.pins) != XS._port_roles(ports):
             continue                                   # not an instance named after its definition's ports
+        if len({str(p).lower() for p in ports}) != len(ports):
+            continue                                   # ports repeated (case-insensitively): no named block
+            # (a block with two pins of one name cannot be told apart by name; drafts use n2s_sub<n>.sym)
         if widths is None:
             widths = block_name_widths(circuit)
         sym, _pm = choose_symbol(d, None, None, widths)
@@ -121,8 +125,8 @@ def ship_role_blocks(blocks: dict, out_dir) -> list:
     return paths
 
 
-def _subcircuit_symbol(model: str, block: XS.HouseSym, ports: list) -> XS.HouseSym:
-    """The block's geometry as a type=subcircuit symbol named <model>.sym, pins named as the definition's ports."""
+def _cell_pins(model: str, block: XS.HouseSym, ports: list) -> tuple:
+    """((port, x, y), ...) of a block drawn for an instance of `model`, in port order (see _subcircuit_symbol)."""
     # the block's pins by instance role: an engine block and a read-back role block (role_blocks) carry the roles
     # already (lower case, a repeated port name suffixed _2, _3 as netlist._resolve_x_cards names them); a read-back
     # cell symbol has its pins in port case, so its names are lowered and repeated ones suffixed the same way
@@ -137,8 +141,25 @@ def _subcircuit_symbol(model: str, block: XS.HouseSym, ports: list) -> XS.HouseS
         if role not in geo:
             raise XS.GeometryMismatch(f"{model}: port {p} has no pin on the block")
         pins.append((p, *geo.pop(role)))           # named exactly as the definition's port
+    return tuple(pins)
+
+
+def cell_template(defaults: dict | None) -> str:
+    """The cell symbol's template: `name=X1` and the definition's parameter defaults, which xschem writes on the
+    `.subckt` line of the cell (`.subckt opamp_differential VDD ... gain=1e6 vocm=0`); an instance that does not
+    pass a parameter gets its default, as in the deck. Instances emit only their own parameters (their format)."""
+    out = "name=X1"
+    for k, v in (defaults or {}).items():
+        out += f" {k}={XS._q(v)}".replace('"', '\\"')
+    return out
+
+
+def _subcircuit_symbol(model: str, block: XS.HouseSym, ports: list, defaults: dict | None = None) -> XS.HouseSym:
+    """The block's geometry as a type=subcircuit symbol named <model>.sym, pins named as the definition's ports,
+    the template carrying the definition's parameter defaults (cell_template)."""
+    pins = _cell_pins(model, block, ports)
     f = f"{model}.sym"
-    h = XS.HouseSym(f, "subckt", "subcircuit", tuple(pins), "", "@name @pinlist @symname", "name=X1",
+    h = XS.HouseSym(f, "subckt", "subcircuit", tuple(pins), "", "@name @pinlist @symname", cell_template(defaults),
                     block.w, block.h, block.prims)
     XS._BLOCKS[f] = h
     return h
@@ -153,6 +174,7 @@ def write_design(top_drawing, circuit: Circuit, deck_text: str, out_dir, *, time
     cells = drawable_cells(circuit, deck_text)
     info = {"cells": {}, "primitive": sorted({d.model for d in circuit.devices if d.kind == "subckt"} - set(cells))}
     symbols: dict = {}
+    first: dict = {}                                  # model -> (first instance, the symbol it was drawn with)
 
     def write(dr, circ, path):
         wires, recs = XS.drawing_to_records(dr, circ)
@@ -164,12 +186,22 @@ def write_design(top_drawing, circuit: Circuit, deck_text: str, out_dir, *, time
                 continue
             block = XS.house_symbol(r.sym)
             sym = symbols.get(d.model)
+            drawn_as = (dr.devices[name].symbol if name in dr.devices else "") or r.sym
             if sym is None:
-                sym = _subcircuit_symbol(d.model, block, circuit.subckts[d.model].ports)
+                sym = _subcircuit_symbol(d.model, block, circuit.subckts[d.model].ports,
+                                         getattr(circuit.subckts[d.model], "params", None))
                 symbols[d.model] = sym
-            elif (sym.w, sym.h) != (block.w, block.h):
-                raise XS.GeometryMismatch(f"{d.model}: instances drawn with different block sizes "
-                                          f"({sym.w}x{sym.h} vs {block.w}x{block.h})")
+                first[d.model] = (name, drawn_as)
+            elif (sym.w, sym.h) != (block.w, block.h) or \
+                    sym.pins != _cell_pins(d.model, block, circuit.subckts[d.model].ports):
+                # one cell symbol per definition: every instance must be drawn with the same block geometry (up to
+                # rotation and flip); a mix of <model>.sym and n2s_sub<n>.sym cannot be delivered as one cell
+                n0, s0 = first[d.model]
+                raise XS.GeometryMismatch(
+                    f"{d.model}: instances {n0} ({s0}, {sym.w:g}x{sym.h:g}) and {name} ({drawn_as}, "
+                    f"{block.w:g}x{block.h:g}) are drawn with different block symbols or pin geometry; every "
+                    f"instance of one definition must use the same symbol (its geometry becomes the cell "
+                    f"symbol {d.model}.sym)")
             r.sym = sym.file
             r.props = {"name": name, "disp": XS.display_name(dr.devices[name]) if name in dr.devices else name}
             # instance parameters (X1 ... opamp gain=1e6) travel as instance attributes netlisted through an instance

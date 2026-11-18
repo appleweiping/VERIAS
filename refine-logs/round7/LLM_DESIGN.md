@@ -259,3 +259,18 @@ dev_confirm90 21, dev_probe30 5); every other prompt is byte-identical (checked 
 records the change. No model call was made: Claude's existing dev drafts of the 21 pairs (29 staged of 31, in order,
 stopping at the first deliverable) re-stage with the same verdicts, shas and DF-X, and hand-converted drafts with the new symbols stage deliverable on 19 of 21 pairs
 (ENGINE_ISSUES 13). Whether Claude's layouts improve with the named symbols needs the next live dev run.
+
+## 9. One symbol per definition (2026-11-18, review of section 8)
+
+`llm_direct7.BLOCK_NOTE` gains one sentence (same text in LLM-direct and the draft arms):
+
+```
+    (attributes below); n2s_sub<n>.sym is still accepted. Draw every instance of one definition with the same
+    symbol (all <definition>.sym or all n2s_sub<n>.sym; any rotation or flip): they share one cell symbol.
+```
+
+Reason (ENGINE_ISSUES 15): a drawn cell gets one cell symbol, so instances of one definition drawn with both symbols
+cannot be delivered (stage error, now naming both instances); rotated / flipped role blocks are now staged correctly.
+Only the decks whose prompts changed in section 8 change again (the same set: dev 559, val 268, test 488;
+dev_confirm90 21); every other prompt is byte-identical. Results recorded before section 8 stay valid only for the
+unchanged decks (see section 10 for the LLM-direct re-run requirement).

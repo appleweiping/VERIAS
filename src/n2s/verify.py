@@ -647,7 +647,8 @@ def _aligned(c: Circuit) -> tuple[Circuit, list]:
         return out
 
     subs = {k: Circuit(v.name, fix(v.devices, k), list(v.ports), dict(v.subckts or {}), opaque=v.opaque,
-                       couplings=list(v.couplings)) for k, v in c.subckts.items()}
+                       couplings=list(v.couplings), params=dict(getattr(v, "params", None) or {}))
+            for k, v in c.subckts.items()}
     return Circuit(c.name, fix(c.devices, ""), list(c.ports), subs, couplings=list(c.couplings)), issues
 
 
@@ -675,7 +676,8 @@ def cell(c: Circuit, name: str) -> Circuit:
     if sub is None:
         raise KeyError(name)
     others = {k: v for k, v in c.subckts.items() if v is not sub}
-    return Circuit(sub.name, list(sub.devices), list(sub.ports), others, couplings=list(sub.couplings))
+    return Circuit(sub.name, list(sub.devices), list(sub.ports), others, couplings=list(sub.couplings),
+                   params=dict(getattr(sub, "params", None) or {}))
 
 
 def _common_defs(src: Circuit, drawn: Circuit):
@@ -789,6 +791,20 @@ def _compare_couplings(src: Circuit, drawn: Circuit, dev_map: dict, scope: str) 
             out.append(MalformedCoupling(x.name, list(x.inductors), str(x.value), problem, scope=scope))
         else:
             out.append(ExtraCoupling(x.name, list(x.inductors), str(x.value), scope=scope))
+    return out
+
+
+def _compare_defaults(src: Circuit, drawn: Circuit, scope: str) -> list:
+    """A definition's parameter defaults (`.subckt ... params: k=1`): every source default present in the drawn
+    definition with an equal value (values_equal), no extra one. An instance that omits a parameter takes the
+    default, so a drawn `.subckt` without it leaves the parameter undefined in the delivered netlist."""
+    a = {str(k).lower(): v for k, v in (getattr(src, "params", None) or {}).items()}
+    b = {str(k).lower(): v for k, v in (getattr(drawn, "params", None) or {}).items()}
+    out = []
+    for k in sorted(set(a) | set(b)):
+        if k not in b or k not in a or not values_equal(a[k], b[k]):
+            out.append(ParamMismatch(f".subckt {src.name}", k, None if k not in a else str(a[k]),
+                                     None if k not in b else str(b[k]), scope=scope))
     return out
 
 
@@ -1172,6 +1188,8 @@ def compare_named(src: Circuit, drawn: Circuit, *, params: bool = True, rails: b
         scopes.append(name)
         d2, m2, _sw, c2, n2 = _compare_scope(sdef, ddef, name, params, True, rails, visible)
         diffs += d2
+        if params:
+            diffs += _compare_defaults(sdef, ddef, name)
         sub_maps[name] = m2
         notes += n2
         counts["def_devices"] += c2.get("devices", 0)

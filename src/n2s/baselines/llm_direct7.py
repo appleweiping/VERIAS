@@ -59,7 +59,8 @@ BLOCK_NOTE = """\
     shipped with the job. Its pins are named exactly as the definition's ports and listed in port order (the
     instance card's terminal order); their sides follow their roles: inputs, bias and control pins on the left,
     outputs on the right, supplies on top, grounds at the bottom. Use it for the instances of that definition
-    (attributes below); n2s_sub<n>.sym is still accepted."""
+    (attributes below); n2s_sub<n>.sym is still accepted. Draw every instance of one definition with the same
+    symbol (all <definition>.sym or all n2s_sub<n>.sym; any rotation or flip): they share one cell symbol."""
 
 
 def _blocks(circuit) -> dict:

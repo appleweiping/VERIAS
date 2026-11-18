@@ -141,10 +141,12 @@ def test_prompts_name_the_role_blocks_only_for_decks_with_instances():
 
 
 # ============================================================================================ the gate
-def _draft_from_hints(s, path: Path, generic: bool = False) -> Path:
+def _draft_from_hints(s, path: Path, generic: bool = False, orient: dict | None = None) -> Path:
     """A draft written the way the prompts say: every instance from its attribute hint, placed apart, each pin
     joined to its net by a net label, the cell's ports as port markers. generic=True draws the blocks with the
-    generic n2s_sub<n>.sym instead (pins p0.. in port order)."""
+    generic n2s_sub<n>.sym instead (pins p0.. in port order); `orient` {instance: (rot, flip[, 'generic'])} draws
+    an instance rotated / flipped (and, with 'generic', with n2s_sub<n>.sym)."""
+    orient = orient or {}
     from n2s.baselines.llm_direct7 import instance_attributes
 
     devs = {d.name: d for d in s.circuit.devices}
@@ -155,19 +157,20 @@ def _draft_from_hints(s, path: Path, generic: bool = False) -> Path:
         assert m, ln
         name, sym, props = m.groups()
         d = devs[name]
-        if generic and d.kind == "subckt":
+        rot, flip, *how = orient.get(name, (0, 0))
+        if (generic or "generic" in how) and d.kind == "subckt":
             sym = f"n2s_sub{len(d.pins)}.sym"
             fmt = "@name @pinlist @model" + "".join(f" {k}=@{k}" for k in d.params)
             props = X._props({"name": name, "model": d.model, **dict(d.params),
                               **({"format": fmt} if d.params else {})})
         sd = X.load_sym(sym, X.library_dirs([s.out]))
         x0, y0 = 400 * i, 0
-        lines.append(f"C {{{sym}}} {x0} {y0} 0 0 {props}")
+        lines.append(f"C {{{sym}}} {x0} {y0} {rot} {flip} {props}")
         names = list(sd.pin_order)
         nets = list(d.pins.values()) if d.kind == "subckt" else [d.pins[r] for r in names]
         for pn, net in zip(names, nets):
             k += 1
-            px, py = sd.pins[pn]
+            px, py = X.xs_xf(sd.pins[pn], rot, flip)
             lines.append(f"C {{n2s_lab_pin.sym}} {x0 + px:g} {y0 + py:g} 0 0 {{name=l{k} lab={net}}}")
     for j, p in enumerate(s.circuit.ports):
         lines.append(f"C {{n2s_iopin.sym}} {-200} {100 * j} 0 0 {{name=p{j} lab={p}}}")
@@ -222,3 +225,128 @@ def test_engine_versions_unchanged_by_shipping(tmp_path):
         f.unlink()
     v2 = s2.from_plan({}, "rules")
     assert v1.deliverable and v1.sha == v2.sha
+
+
+# ============================================================================================ review fixes
+DECK2 = DECK.replace("X2 vdd fb ref dec cmpb vlow=0", "X2 vdd fb ref dec cmpb vlow=0\nX3 vdd vss ref dec dec ota")
+
+
+@needs_xschem
+@pytest.mark.parametrize("orient", [{"X3": (1, 0)}, {"X3": (2, 0)}, {"X1": (3, 1), "X3": (2, 1)},
+                                    {"X1": (1, 0), "X3": (1, 0), "X2": (2, 0)}])
+def test_role_block_instances_in_any_orientation(tmp_path, orient):
+    """Review finding: block_house took a role-block instance's rotation into the block, so two instances of one
+    drawn cell in different rotations raised GeometryMismatch (rot1) or got the first one's pin geometry and split
+    nets (rot2). The role geometry is now a solve_placement candidate: orientation recovered, one cell symbol."""
+    from n2s.studio.session import Session
+
+    s = Session(DECK2, tmp_path / "job", "dut", render=False)
+    v = s.from_sch(_draft_from_hints(s, tmp_path / "job" / "drafts" / "d.sch", orient=orient), "d", None,
+                   source="llm")
+    assert v.deliverable, v.checks
+    top = Path(v.sch).read_text()
+    for name, (rot, flip) in orient.items():
+        assert re.search(r"^C \{\S+\.sym\} \S+ \S+ %d %d \{name=%s " % (rot, flip, name), top, re.M), (name, top)
+    cell_sym = (Path(v.dir) / "ota.sym").read_text()                          # unrotated role geometry
+    assert re.findall(r"^B 5 .*$", cell_sym, re.M) == re.findall(r"^B 5 .*$", (tmp_path / "job" / "ota.sym")
+                                                                  .read_text(), re.M)
+
+
+@needs_xschem
+def test_mixed_block_symbols_name_the_instances(tmp_path):
+    from n2s.studio.session import Session
+
+    s = Session(DECK2, tmp_path / "job", "dut", render=False)
+    v = s.from_sch(_draft_from_hints(s, tmp_path / "job" / "drafts" / "m.sch", orient={"X3": (0, 0, "generic")}),
+                   "m", None, source="llm")
+    assert not v.deliverable
+    err = v.checks["error"]
+    assert "GeometryMismatch: ota: instances X1 (ota.sym" in err and "X3 (n2s_sub5.sym" in err
+    assert "must use the same symbol" in err
+
+
+def test_role_candidate_recovers_the_rotation():
+    from n2s.drawing import DDevice, DPin
+
+    b = XH.role_blocks(_circuit())
+    X.use_role_blocks(b)
+    try:
+        h = b["ota"]
+        roles = X._port_roles([p for p, _x, _y in h.pins])
+        pins = {}
+        for r, (_p, x, y) in zip(roles, h.pins):
+            qx, qy = X.xs_xf((x, y), 1, 1)
+            pins[r] = DPin(r, 500 + qx, 300 + qy, "")
+        dev = DDevice("X9", "subckt", pins=pins, model="ota", symbol="ota.sym")
+        pl = X.solve_placement(dev)
+        assert (pl.rot, pl.flip, pl.x, pl.y) == (1, 1, 500.0, 300.0)
+        assert X.house_symbol(pl.sym).w == h.w and X.house_symbol(pl.sym).h == h.h
+        unrot = DDevice("X8", "subckt", pins={r: DPin(r, x, y, "") for r, (_p, x, y) in zip(roles, h.pins)},
+                        model="ota", symbol="ota.sym", bbox=(0.0, 0.0, h.w, h.h))
+        assert X.solve_placement(unrot).sym == pl.sym                        # one block in every orientation
+        assert X.house_symbol(pl.sym).pins == X.block_house(unrot, register=False).pins   # = the unrotated block
+        eng = DDevice("X7", "subckt", pins=dict(pins), model="ota", symbol="blk_ota_x")   # engine drawing: unchanged
+        assert X.solve_placement(eng).sym == X.block_house(eng).file
+    finally:
+        X.use_role_blocks(None)
+
+
+def test_no_role_block_for_case_duplicate_ports():
+    """Review finding: ports differing only in case (`A a B`, respelled into duplicates) or repeated gave a block
+    with two pins of one name; such definitions get no role block (drafts use n2s_sub<n>.sym)."""
+    for hdr in ("A a B", "a a b", "p_minus p_minus s"):
+        c = load_design(f".subckt cc {hdr}\nR1 a b 1k\n.ends cc\nX1 n1 n2 n3 cc\nR9 n1 0 1k\n.end\n", "t",
+                        flatten=False)
+        assert XH.role_blocks(c) == {}, hdr
+
+
+def test_block_note_says_one_symbol_per_definition():
+    from n2s.baselines.llm_direct7 import BLOCK_NOTE
+
+    assert "same\n    symbol (all <definition>.sym or all n2s_sub<n>.sym" in BLOCK_NOTE
+
+
+# ---- parameter defaults of drawn cells
+PDECK = """\
+.subckt xf p1 p2 s1 s2 params: k=1 lp=2n w={2*lp}
+LP p1 p2 {lp}
+LS s1 s2 {w}
+K1 lp ls {k}
+.ends xf
+X1 a vss b vss xf k=0.8 lp=3n
+X2 b vss c vss xf
+R1 a vss 1k
+R2 c vss 1k
+.end
+"""
+
+
+def test_subckt_defaults_are_parsed():
+    from n2s.netlist import subckt_defaults
+
+    c = parse_netlist(PDECK, "t")
+    assert c.subckts["xf"].params == {"k": "1", "lp": "2n", "w": "{2*lp}"}
+    assert subckt_defaults(["gain=1e6", "vocm=0"]) == {"gain": "1e6", "vocm": "0"}     # as xschem writes them
+    assert subckt_defaults(["PARAMS:", "A=1"]) == {"a": "1"}
+    assert XH.cell_template({"k": "1", "w": "{2*lp}"}) == "name=X1 k=1 w=\\{2*lp\\}"
+
+
+@needs_xschem
+def test_drawn_cells_carry_their_parameter_defaults(tmp_path):
+    """Review finding: the cell symbols had template name=X1 only, so xschem wrote `.subckt xf p1 p2 s1 s2` without
+    the defaults and an instance that passes no k left {k} undefined; the gate did not compare defaults."""
+    from n2s import verify as V
+    from n2s.studio.session import Session
+
+    s = Session(PDECK, tmp_path / "job", "t", render=False)
+    v = s.from_plan({}, "rules")
+    assert v.deliverable, v.checks
+    net = X.netlist_xschem(v.sch, extra_dirs=[v.dir])
+    assert re.search(r"^\.subckt xf p1 p2 s1 s2 +k=1 lp=2n w=\{2\*lp\}$", net, re.M), net
+    assert re.search(r"^X2 \S+ vss \S+ vss xf$", net, re.M)                  # instances: their own parameters only
+    drawn = X.xschem_circuit(v.sch, extra_dirs=[v.dir])
+    assert drawn.subckts["xf"].params == {"k": "1", "lp": "2n", "w": "{2*lp}"}
+    sym = Path(v.dir) / "xf.sym"                                                 # the old writer's cell symbol
+    sym.write_text(re.sub(r'template="[^\n]*"', 'template="name=X1"', sym.read_text()))
+    msgs = [str(x) for x in V.compare_named(s.circuit, X.xschem_circuit(v.sch, extra_dirs=[v.dir])).diffs]
+    assert "[xf] .subckt xf: parameter k=1 is missing in the drawing" in msgs and len(msgs) == 3

@@ -201,7 +201,7 @@ def _safe(s: str) -> str:
     return re.sub(r"[^A-Za-z0-9_]", "_", s or "X")[:40] or "X"
 
 
-def block_house(dev: DDevice, order=None) -> HouseSym:
+def block_house(dev: DDevice, order=None, *, tag: str = "", register: bool = True) -> HouseSym:
     """House symbol of a named-pin block, generated from the instance's own pin geometry.
 
     Engine named-pin blocks (`subckt_symbol(model, n, names[, label])` = `blk_<model>_<sides>...`) have no fixed size
@@ -210,7 +210,9 @@ def block_house(dev: DDevice, order=None) -> HouseSym:
     mirrored device (engine flipH) is unmirrored, so the instance is placed with flip 1 like every other engine
     symbol. Pins named by role and listed in `order` (the SPICE terminal order = the subckt definition's ports;
     default `dev.pins` order), so `@pinlist` follows the definition; graphics: the body box and a stub per edge pin.
-    The file `n2s_blk_<model>_<n>_<hash>.sym` is written next to the .sch."""
+    The file `n2s_blk_<model>_<n>_<hash>.sym` is written next to the .sch. `tag` is put before the hash (role
+    blocks: 'r', so they never share a file name with an engine block); register=False returns the symbol without
+    registering it."""
     names = list(dev.pins)
     order = list(order) if order is not None else names
     if sorted(order) != sorted(names):
@@ -245,12 +247,62 @@ def block_house(dev: DDevice, order=None) -> HouseSym:
         if end and (abs(end[0] - lx) > TOL or abs(end[1] - ly) > TOL):
             prims.append(("line", ((lx, ly), end)))
     key = hashlib.sha1(repr((dev.model, [(r, loc[r]) for r in order], w, h)).encode()).hexdigest()[:8]
-    f = f"n2s_blk_{_safe(dev.model)}_{len(names)}_{key}.sym"
+    f = f"n2s_blk_{_safe(dev.model)}_{len(names)}_{tag}{key}.sym"
+    if not register:
+        return HouseSym(f, "subckt", "primitive", tuple((r, loc[r][0], loc[r][1]) for r in order), "",
+                        "@name @pinlist @model", "name=X1 model=BLOCK", w, h, tuple(prims))
     if f not in _BLOCKS:
         pins = tuple((r, loc[r][0], loc[r][1]) for r in order)
         _BLOCKS[f] = HouseSym(f, "subckt", "primitive", pins, "", "@name @pinlist @model", "name=X1 model=BLOCK",
                               w, h, tuple(prims))
     return _BLOCKS[f]
+
+
+# role blocks of the deck being staged (studio.session.Session -> use_role_blocks): model (lower case) -> (the
+# symbol file names an instance of that model may carry: the shipped role block, the gate's <model>.sym cell symbol,
+# the derived block file; the derived block file). solve_placement offers the derived block - the role block's
+# geometry, unrotated, as an n2s_blk_* block - as a candidate for such instances, so their rotation and flip are
+# recovered and every instance of one definition has the same block (review finding: block_house took the
+# rotation into the block, so two instances drawn in different rotations disagreed).
+_ROLE_GEOM: dict = {}
+
+
+def use_role_blocks(blocks: dict | None) -> None:
+    """Register the role blocks of the deck being staged (`xschem_hier.role_blocks`; replaces any earlier set).
+    Each becomes an n2s_blk_*_r<hash> block (block_house of the role geometry at rot 0, pins by instance role in
+    port order), so every instance of the role block, rotated, flipped or not, gets the same block with its own
+    orientation; a drawn cell's <model>.sym is built from it (xschem_hier.write_design). Engine drawings never name
+    a role block, so their blocks are unchanged."""
+    _ROLE_GEOM.clear()
+    for model, h in (blocks or {}).items():
+        names = [str(p) for p, _x, _y in h.pins]
+        roles = _port_roles(names)
+        if len(set(roles)) != len(roles):
+            continue
+        files = []
+        # pins keyed by instance role (a draft read with the shipped role block) and, when the ports are not all
+        # lower case, by port name as written (a version's own cell symbol is read with its pins as the roles)
+        for keys in ([roles, names] if names != roles else [roles]):
+            dev = DDevice(name=str(model), kind="subckt", pins={r: DPin(r, float(x), float(y), "")
+                                                               for r, (_p, x, y) in zip(keys, h.pins)},
+                          bbox=(0.0, 0.0, float(h.w), float(h.h)), model=str(model))
+            b = block_house(dev, keys, tag="r", register=False)    # own file name: engine blocks untouched
+            _BLOCKS[b.file] = b
+            files.append(b.file)
+        _ROLE_GEOM[str(model).lower()] = (frozenset({h.file, f"{model}.sym", *files}), tuple(files))
+
+
+def _role_candidate(dev: DDevice) -> str | None:
+    """The derived role block file for an instance read from a file that names its model's role block (or the
+    gate's cell symbol / derived block of that model), when its pins are the block's; else None."""
+    hit = _ROLE_GEOM.get(str(dev.model or "").lower()) if dev.kind == "subckt" else None
+    if hit is None or Path(str(dev.symbol or "")).name not in hit[0]:
+        return None
+    for f in hit[1]:
+        b = _BLOCKS.get(f)
+        if b is not None and set(b.pin_xy()) == set(dev.pins):
+            return f
+    return None
 
 
 _FILE_SAFE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.+-]*")
@@ -606,7 +658,12 @@ def _candidates(dev: DDevice) -> list:
         if roles == {f"p{i}" for i in range(n)}:
             out.append(f"n2s_sub{n}.sym")
         elif k == "subckt" and _is_block_roles(list(dev.pins)):
-            out.append(block_house(dev).file)                           # named-pin block
+            rb = _role_candidate(dev)                                   # a role block instance (any orientation)
+            if rb is not None:
+                out.append(rb)
+            f = block_house(dev).file                                   # named-pin block
+            if f not in out:
+                out.append(f)
         return out
     for f, h in HOUSE.items():
         if h.kind == k and set(h.pin_xy()) == roles:
@@ -659,6 +716,9 @@ def solve_placement(dev: DDevice, tol: float = TOL) -> Placement:
                         break
                 if ok:
                     fits.append((si, f, mi, rmap, oi, rot, flip, x0, y0))
+    rb = _role_candidate(dev)
+    if rb is not None and any(ft[1] == rb for ft in fits):
+        hint = rb                                      # a role block instance keeps the role block's geometry
     if fits:
         hinted = [ft for ft in fits if ft[1] == hint] or fits
         at_own = [ft[2] for ft in hinted if (ft[5], ft[6]) == own]
@@ -890,7 +950,7 @@ def drawing_to_records(dr: Drawing, circuit=None) -> tuple:
         except GeometryMismatch as e:
             errors.append(str(e))
             continue
-        if pl.sym in _BLOCKS:                          # named-pin block: SPICE terminal order from the circuit
+        if pl.sym in _BLOCKS and pl.sym != _role_candidate(dev):   # named-pin block: SPICE terminal order
             order = _block_order(dev, circuit)
             if order is not None and order != list(dev.pins):
                 pl.sym = block_house(dev, order).file
@@ -1792,6 +1852,7 @@ __all__ = [
     "HOUSE", "HOUSE_DIR", "HouseSym", "LABEL_SYMS", "GeometryMismatch", "XschemError", "Placement",
     "build_house_library", "house_library_up_to_date", "house_symbol", "house_symbol_text", "engine_to_house",
     "block_house", "role_block", "role_block_file", "role_block_sides", "symbol_text", "COUPLING_SYM",
+    "use_role_blocks",
     "coupling_slots", "missing_couplings", "completed_couplings",
     "solve_placement", "xs_xf", "xs_to_drawing_orient", "drawing_to_xs_orient", "to_sch_text", "write_xschem",
     "read_xschem", "read_sch", "parse_sch", "parse_sym", "parse_props", "load_sym", "library_dirs", "drawing_circuit",
