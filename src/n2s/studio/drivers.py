@@ -56,7 +56,8 @@ same selection, so arms differ only in who decides:
         -norepair (no repair round) -nocopy (no candidate C: the arms as before R1) -copylearned (the loop arms
         choose C by the learned policy instead of prefer_c) -nomirror (no B': candidate B as before R2) -nocheck (no
         arrangement checks in the draft repair or the look -> fix request: both as before R3; the selection score
-        keeps its arrangement terms); the record's 'config' says what each one changed.
+        keeps its arrangement terms) -briefv1 (the version-1 analysis brief, n2s.studio.brief.brief, instead of the
+        default version 2, n2s.studio.brief2: LLM_SPEC R5); the record's 'config' says what each one changed.
         Arrangement checks (LLM_SPEC R3; n2s.studio.arrangecheck.findings, reference-free): a draft that reaches
         more than half of its wireable devices only through labels is sent back with that finding while a repair
         round is left (as LLM-direct, n2s.baselines.llm_direct7.run); each look -> fix request lists the version's
@@ -160,7 +161,7 @@ ARMS = ("rules", "prior", "prior_bon", "llm_plan", "llm_loop", "random_edits", "
     CONTROL_ARMS
 MODEL_ARMS = ("llm_plan", "llm_loop") + DRAFT_ARMS + CONTROL_ARMS
 KNOBS = ("noprior", "norules", "nobrief", "noex", "norealise", "nosel", "norepair", "nocopy", "copylearned",
-         "nomirror", "nocheck")
+         "nomirror", "nocheck", "briefv1")
 C_ARMS = ("llm_draft", "llm_draft_loop", "draft_random_fix")   # the draft arms that draw candidate C (-nocopy: none)
 # how a draft arm chooses once candidate C exists (LLM_SPEC R1); both are recorded in every run (selection_c) and
 # give the derived arms llm_draft+C (prefer_c) and llm_draft+C_learned (learned)
@@ -678,6 +679,8 @@ def _parse_arm(arm: str, k: int | None = None) -> tuple:
         raise ValueError(f"-nomirror leaves candidate B unmirrored; '{arm}' draws no candidate B")
     if "nocopy" in knobs and "copylearned" in knobs:
         raise ValueError("-copylearned chooses how candidate C is selected; -nocopy draws no candidate C")
+    if "briefv1" in knobs and "nobrief" in knobs:
+        raise ValueError("-briefv1 shows the version-1 brief; -nobrief shows none")
     if "copylearned" in knobs and base == "llm_draft":
         raise ValueError("llm_draft-copylearned: llm_draft delivers the A / B choice whatever the C policy (both C "
                          "policies are its derived arms llm_draft+C and llm_draft+C_learned); -copylearned applies "
@@ -1394,12 +1397,15 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
     learned = "nosel" not in knobs
     loop = name in ("llm_draft_loop", "draft_random_fix")
     check = "nocheck" not in knobs           # LLM_SPEC R3: arrangement checks in the repair and the look -> fix
+    if "briefv1" in knobs:               # LLM_SPEC R5: the version-1 brief (n2s.studio.brief.brief) instead of brief2
+        wb.brief_version = 1
     if "noprior" in knobs:               # no learned prior anywhere in this arm: no hints, no prior term in selection
         wb._prior = None
         wb.prior_note = "-noprior: the learned prior is not used in this arm"
     cfg = rec.setdefault("config", {"arm": name, "knobs": list(knobs)})
     cfg.update({"prior_hints": "noprior" not in knobs, "house_rules": "norules" not in knobs,
-                "brief": "nobrief" not in knobs, "exemplars_k": k_ex, "repair_rounds": n_rep, "realise": realise,
+                "brief": "nobrief" not in knobs, "brief_version": None if "nobrief" in knobs else wb.brief_version,
+                "exemplars_k": k_ex, "repair_rounds": n_rep, "realise": realise,
                 "plan_attached": realise,
                 "look_kinds": (["plan", "edit"] if realise else ["edit"]) if name == "llm_draft_loop" else [],
                 "selection": "learned" if learned else "fixed: B if deliverable else A; the loop delivers its last "

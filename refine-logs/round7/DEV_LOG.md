@@ -910,3 +910,75 @@ Reading:
    pairs more often with the brief. The redesign keeps them, with their measured rates.
 4. Length is not the cause: the brief is 10-16% of the request and hurts most on simple circuits, where it is
    shortest; a fifth to a third of it repeats the netlist.
+
+## 2026-11-18: R5 part 3, the redesigned brief (version 2), offline
+
+No model calls. n2s.studio.brief2 (design and final texts: LLM_DESIGN R5 "The redesigned brief"); scripts/r7/
+analyze_r5.py --part3 -> results/r7/r5_brief.json "brief_v2" (each probe30 pair: version-1 and version-2 brief, the
+saved draft_only request with the brief replaced, every version-1 statement with its dev rate and its fate in
+version 2).
+
+**Lengths** (characters; means per tier; the request is the saved draft_only request with only the brief changed)
+
+| tier | brief v1 | brief v2 | change | request v1 | request with brief v2 |
+|---|---|---|---|---|---|
+| simple | 1,693 | 1,311 | -23% | 18,047 | 17,665 |
+| medium | 3,837 | 2,548 | -34% | 29,067 | 27,779 |
+| complex | 5,979 | 4,700 | -21% | 38,191 | 36,912 |
+
+**Statements per pair and their precision** (drawing statements as n2s.studio.briefclaims counts them; dev rate of
+the implied drawing at the statement's qualifier)
+
+| tier | statements v1 | v2 | below 70%, v1 (no rate given) | below 70%, v2 (rate given) | mean rate v1 | v2 |
+|---|---|---|---|---|---|---|
+| simple | 10.0 | 4.3 | 5.4 | 0.6 | 0.63 | 0.81 |
+| medium | 23.8 | 11.1 | 14.8 | 3.1 | 0.58 | 0.78 |
+| complex | 43.7 | 26.8 | 24.8 | 8.9 | 0.58 | 0.75 |
+
+Per kind (probe30 instances v1 -> v2, mean dev rate): levels 29 -> 0 (0.36), levels order 29 -> 0 (0.75), branch 89
+-> 0 (0.54), high fan-out 152 -> 0 (0.24), bias line 14 -> 0 (0.00), port direction 34 -> 0 (0.42), function 40 ->
+34 (0.76), rail-like 7 -> 7 as facts (0.25), feedback 20 -> 20 (0.37, stated), signal path 49 -> 49 (0.83);
+structures all kept: diff pair 28 (0.79), tail 38 (rail side 0.90, centred 0.75), mirror 33 (one row 0.89,
+reference at an end 0.85), mirror load 22 (0.91), cascode 69 (0.60), bias branch 32 (0.78), others 19.
+
+**The implicated statements of the 19 + 6 pairs in version 2**
+
+| pair | nobrief - brief | implicated (brief draft followed it, official not): in version 2 | brief helped (official too): in version 2 |
+|---|---|---|---|
+| ag-972 | +0.288 | levels: gone; levels_order: gone | - |
+| ar-2052 | +0.143 | - | - |
+| ag-2580 | +0.124 | - | mirror_load[high] XM19: kept, 91% stated; branch: gone |
+| ar-6206 | +0.120 | levels: gone | - |
+| i2n-1733 | +0.119 | levels: gone; levels_order: gone | port_dir[out] Vc: gone |
+| amsnet-642 | +0.110 | signal_path[names]: kept, 83% stated; levels: gone | - |
+| amsnet-607 | +0.073 | - | - |
+| ag-1474 | +0.062 | high_fanout X: gone | levels: gone; high_fanout VZ: gone |
+| ar-510 | +0.055 | - | - |
+| ag-1077 | +0.041 | - | - |
+| ag-1758 | +0.041 | - | levels_order: gone |
+| i2n-1732 | +0.038 | levels: gone | - |
+| ag-1546 | +0.033 | mirror_ref_end[medium|several] XM11: kept, 26% stated; bias_branch[medium] XM11: kept, 79% stated; levels: gone; high_fanout n1: gone; high_fanout VB2: gone; bias_line n1: gone | - |
+| ag-2533 | +0.032 | high_fanout n3: gone; bias_line n3: gone | tail_centred[high] XM11: kept, 85% stated; tail_centred[high] XMD2: kept, 85% stated |
+| ag-2484 | +0.017 | levels_order: gone | - |
+| ag-2456 | +0.009 | levels: gone; levels_order: gone; high_fanout VOUT: gone | high_fanout VG2: gone; high_fanout VC: gone |
+| ct-013 | +0.006 | - | - |
+| ag-1211 | +0.006 | diff_pair[medium] XM17,XM19: kept, 75% stated; tail_centred[medium] XM5: kept, 39% stated; branch: gone; levels: gone; rail_like VIN: a fact, 25% stated; high_fanout VP: gone; port_dir[in] VCONT5: gone | branch: gone; port_dir[in] VCONT2: gone; port_dir[in] VCONT4: gone |
+| ag-1324 | +0.002 | levels: gone; rail_like VIN: a fact, 25% stated; high_fanout VP: gone | mirror[high|several] XMP11: kept, 63% stated; levels_order: gone; high_fanout VB3: gone |
+| ag-2460 | -0.011 | levels: gone; levels_order: gone; high_fanout VB3: gone; high_fanout VOUT: gone | high_fanout VA: gone |
+| i2n-1347 | -0.013 | diff_pair[medium] XQ4,XQ11: kept, 75% stated | cascode[low|series] XQ4,XQ5: kept, 68% stated; feedback XQ6: kept, 37% stated |
+| ag-1446 | -0.021 | - | - |
+| ag-2334 | -0.021 | - | branch: gone; high_fanout GATE: gone |
+| ar-2393 | -0.062 | diff_pair[medium] XMR4,XMC4: kept, 75% stated; tail_centred[high] XMB23: kept, 85% stated; tail[medium] XMR3: kept, 67% stated; high_fanout VCMFB: gone | cascode[medium|shared] XMR1,XMR2: kept, 56% stated; cascode[low|shared] XMR2,XMR1: kept, 56% stated; branch: gone; levels: gone |
+| ag-2455 | -0.176 | diff_pair[medium] XM12,XM13: kept, 75% stated; signal_path[topology]: kept, 83% stated | diff_pair[medium] XMD4,XMD3: kept, 75% stated; tail[medium] XMD1: kept, 67% stated; cascode[medium|shared] XM28,XM32: kept, 56% stated; signal_path[topology]: kept, 83% stated; feedback XMD1: kept, 37% stated |
+
+Counts over the 19 + 6 pairs: of the 42 implicated statements, 29 are gone (stack levels 10, levels order 5, high
+fan-out 10, bias line 2, branch 1, port direction 1), 2 are facts with their rate (rail-like VIN), 11 are kept with
+their rate stated (medium pairs 4 at 75%, tails 3 at 39-85%, signal paths 2 at 83%, a several-output mirror's
+reference at 26%, a bias leg at 79%). Of the statements the brief draft followed with the official drawing in the 6
+losses, the structures, signal paths and feedback are kept with their rates (cascodes 56-82%, the medium pair XMD4 /
+XMD3 and its tail 75% / 67%, feedback 37%); branch lines (ag-2334, ar-2393), a stack-level list (ar-2393) and high
+fan-out nets (ag-2460, ag-2334) are gone.
+
+Live check for the lead (no model call made here): draft_only (version 2, the default) vs draft_only-briefv1 vs
+draft_only-nobrief on probe30; mechanism: same-level devices in one row (version 1 0.70, no brief 0.56, official
+0.41).

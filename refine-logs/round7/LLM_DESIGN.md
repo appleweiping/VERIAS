@@ -729,3 +729,84 @@ them, do not lose with the brief.
 **Wins the statements do not explain**: 7 of the 19 (ar-2052, ag-2580, amsnet-607, ar-510, ag-1077, ag-1758,
 ct-013) show no brief statement the brief draft followed more than the nobrief draft against the official drawing;
 with one live draft per pair, part of the +0.034 is sampling noise (the -noprior re-draw spans [-0.031, +0.026]).
+
+#### The redesigned brief (version 2; the default)
+
+`src/n2s/studio/brief2.py` (new; brief.py untouched, so the coupling facts of the r7-kblocks branch reach version 2
+through brief_data: coupled windings of the top cell and of cells are rendered when present, transformer structures
+like any other). The brief tool gives version 2 (`Workbench.brief_version = 2`); the draft arms' knob `-briefv1`
+gives version 1 (`n2s.studio.brief.brief`, byte-identical to b0577d19), `-nobrief` none (`-nobrief-briefv1` is
+refused). The record's config carries `brief_version` (2, 1 or None).
+
+What it keeps, drops and rewords (from the diagnosis):
+
+| version 1 | version 2 | why |
+|---|---|---|
+| header: order of evidence, confidence rule | one header: facts exact, structures may be wrong, the confidence rule, what a percentage means, "Devices and pins: see the netlist." | shorter; the rates need their meaning stated once |
+| ports, rails, name pairs, cells, black boxes, parameters | kept as they are | exact facts |
+| device list (name kind model: pins / params) | dropped | repeats the netlist of the same request (19-30% of the brief) |
+| high fan-out nets | dropped | labelled in 24% dev-wide; not drawing guidance |
+| H "net X acts as a supply rail ...; draw it like a rail" | Facts: "rail-like by topology (not by name): X (source of k transistors, no drain on it); such nets are drawn in pieces joined by name like a rail in {{pct:rates.brief_rail_like_labelled}} of dev cases, otherwise as a wire" | electrically right, the drawing cue was wrong (25%) |
+| structures with roles, evidence, confidence | kept unchanged, preceded by one "drawn" line per structure type present: the house-rule arrangement and its dev rate at each qualifier present (confidence; cascodes by series / shared node, LLM_SPEC R5 (c); mirrors by one / several outputs) | the useful part (finding 5); the rate tells where a rule is a choice (medium tail centred 39%, several-output reference at an end 26-57%) |
+| signal paths (up to 6) | up to 4, plus "(drawn: a signal path's next device stands level with or right of the previous one in {{pct:rates.brief_signal_path_ltr_step}} of dev path steps)" | precise (83%); fewer lines |
+| feedback lines | kept (up to 4) with "(drawn: a feedback element stands above or below every forward-path device in {{pct:rates.brief_feedback_outside}} of dev cases; otherwise among them)" | identity useful (losses ag-2455, i2n-1347), H5.2's implication holds in 37% |
+| branch lines | dropped | a column in 54% of steps |
+| stack levels | dropped | rows by level in 36%; the measured cause (finding 1); H1.4 keeps the order rule |
+| H port X probably an input / output | dropped (the Facts keep each port's topology: "drives gates only", "driven ...") | side holds in 41 / 45% |
+| H net X is a bias line | dropped (the bias_branch structure names the same line) | auto-named, labelled 0% |
+| H circuit function | kept only when its dev precision against the benchmark's type label is >= 70% (FUNCTION_MIN_PRECISION), with "right in N% of dev cases" | RF / LC 50%, mirror / bias 43%, logic 30% are dropped |
+| H cell X is probably a ... (by its name) | kept | not measurable, short |
+
+Rates are read from learned_conventions.json (`brief_<kind>_<test>@<qualifier>`, learn_conventions, hold-out
+families excluded); a qualified rate is quoted only with 20 or more dev cases (MIN_N), else the pooled rate; a missing
+key leaves the rate out (never "n/a"). The house rules are unchanged (R6 is their batch); they still name the brief
+("When the brief rates the pair high ...").
+
+Final text (the 5T OTA of the tests, with the current learned_conventions.json):
+
+```
+# Circuit brief: ota (5 devices, 8 nets: nmos 3, pmos 2)
+Facts are exact. Structures are recognised from the netlist and may be wrong; confidence: high: topology and a name or size cue agree; medium: topology only; low: name only or conflicting cues. A percentage is how often designers drew such a thing that way in the official dev drawings of other circuits: a statistic of drawings, not a fact of this circuit. Devices and pins: see the netlist.
+
+## Facts
+ports: vinp[in; drives gates only] vinn[in; drives gates only] vout[out; driven (channel / source output)] vdd[rail_supply; rail] vss[rail_ground; rail] vb[bias; drives gates only]
+rails: supply vdd; ground vss
+name pairs: vinp/vinn
+
+## Structures
+Drawn in the official dev drawings (share of such structures):
+- diff_pair: halves level and mirrored 94% (high)
+- tail: on the rail side of its pair 97% (high); centred on the pair's axis 85% (high)
+- mirror_load: in one row 91% (high)
+S1 diff_pair M1,M2 [high]: M1,M2: same type (nmos), common source tail (not a rail), distinct gates vinp/vinn and drains n1/vout; gate nets vinp/vinn are a differential name pair; matched model and size
+S2 tail M5 (tail of S1) [high]: M5 drain on tail, the common source of S1 (M1,M2); gate vb is bias-named; source on rail vss
+S3 mirror_load ref M3 -> out M4 [high]: M3 diode-connected (gate = drain = n1); M4 on the same gate n1 and source vdd; reference current from nmos M1; reference and outputs carry the drains of S1: active load
+
+## Paths
+inputs: vinn, vinp (by names); outputs: vout (by names)
+signal: vinn -[M2 g>d]-> vout
+signal: vinp -[M1 g>d]-> n1 -[M4 g>d]-> vout
+(drawn: a signal path's next device stands level with or right of the previous one in 83% of dev path steps)
+
+## Hypotheses (weak; check against the facts)
+H1 single-stage (5T-OTA family) amplifier (basis: input pair S1; mirror load, one output; right in 84% of dev cases)
+```
+
+The structure lines for a cascode current mirror (ag-972) read "- cascode: in the column of the device it cascodes
+68% (series node), 56% (shared node)"; for ag-1546 "- mirror: in one row 63% (high, several outputs), 92% (medium,
+several outputs), 79% (high, one output), 96% (medium, one output); reference at an end of the row 57% (high, several
+outputs), 26% (medium, several outputs)".
+
+**Offline report** (DEV_LOG R5 part 3; probe30, the brief section only): brief characters simple 1,693 -> 1,311
+(-23%), medium 3,837 -> 2,548 (-34%), complex 5,979 -> 4,700 (-21%); drawing statements per pair 10.0 -> 4.3,
+23.8 -> 11.1, 43.7 -> 26.8; statements whose implied drawing holds in fewer than 70% of dev cases 5.4 / 14.8 / 24.8
+per pair, all without a per-instance rate, -> 0.6 / 3.1 / 8.9, each with its rate stated; mean dev rate of the
+implied drawings 0.63 / 0.58 / 0.58 -> 0.81 / 0.78 / 0.75. Of the statements the brief draft followed against the
+official drawing in the 19 + 6 pairs, every stack-level, branch, high fan-out, bias-line and port-direction one is
+gone, the rail-like ones are facts with their 25%, the structure ones (medium pairs, tails, a several-output mirror)
+are kept with their rates (75%, 39-67%, 26%); the structures that helped in the losses are kept.
+
+**What is not known**: whether Claude follows a rate as intended (a 39% "centred" may still be drawn centred), and
+whether a draft without the level rows loses the order the rows gave (H1.4 stays). The live check (draft_only vs
+draft_only-briefv1 vs draft_only-nobrief on probe30) decides; the mechanism metric is the share of same-level
+devices in one row (0.70 with version 1, 0.56 without a brief, official 0.41).

@@ -110,8 +110,11 @@ def fakes(monkeypatch):
     import n2s.studio as pkg
 
     o, b = _fake_ops(), _fake_brief()
+    b2 = types.ModuleType("n2s.studio.brief2")      # the default brief (version 2, R5) gives the fake's text too
+    b2.brief = b.brief
     monkeypatch.setitem(sys.modules, "n2s.studio.ops", o)
     monkeypatch.setitem(sys.modules, "n2s.studio.brief", b)
+    monkeypatch.setitem(sys.modules, "n2s.studio.brief2", b2)
     monkeypatch.setattr(pkg, "ops", o, raising=False)
     monkeypatch.setattr(pkg, "brief", b, raising=False)
     return o, b

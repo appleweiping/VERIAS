@@ -541,6 +541,9 @@ class Workbench:
         self._prior = memo_prior(prior)
         self.prior_path = Path(prior_path) if prior_path else DEFAULT_PRIOR
         self.prior_note = ""
+        # LLM_SPEC R5: the analysis brief the brief tool gives: 2 = n2s.studio.brief2 (the default since R5),
+        # 1 = n2s.studio.brief.brief (the draft arms' knob -briefv1)
+        self.brief_version = 2
         self.proposal = None
         self.calls = 0
         self.actions = 0
@@ -765,7 +768,7 @@ class Workbench:
 
     # ------------------------------------------------------------------------------------------ analysis tools
     def _t_brief(self) -> ToolOutput:
-        txt = _mod("brief").brief(self.s)
+        txt = (_mod("brief2") if self.brief_version == 2 else _mod("brief")).brief(self.s)
         return ToolOutput("Evidence: analysis of the netlist (facts first, then recognised structures with their "
                           "confidence, then hypotheses); not a check of any drawing.\n\n" + str(txt))
 

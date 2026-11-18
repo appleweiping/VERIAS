@@ -314,6 +314,96 @@ def levels_vs_rows(rows: list, root: Path, a: str = "draft_only", b: str = "draf
             "spearman_dfx": [float(s2.statistic), float(s2.pvalue)], "per_pair": per}
 
 
+# ============================================================================ part 3: the redesigned brief
+DROPPED_V2 = ("levels", "levels_order", "branch", "high_fanout", "bias_line", "port_dir")
+
+
+def claim_rate(cl: dict, conv: dict):
+    """Dev rate of the drawing a claim implies (its qualifier's rate when it has enough cases, else the pooled)."""
+    from n2s.studio.brief2 import _rate
+    from n2s.studio.briefclaims import KIND_TESTS
+    key = f"brief_{cl['kind']}_{KIND_TESTS[cl['kind']][0]}"
+    q = cl.get("qual")
+    r = _rate(conv, key, None if q in (None, "-") else q)
+    return r[0] if r else None
+
+
+def v2_status(cl: dict, conv: dict) -> str:
+    """What the version-2 brief does with a version-1 statement: 'gone', 'fact' (said as a fact with its rate) or
+    'rate' (kept, its drawing rate stated)."""
+    from n2s.studio.brief2 import FUNCTION_KEY, FUNCTION_MIN_PRECISION, _rate
+    k = cl["kind"]
+    if k in DROPPED_V2:
+        return "gone"
+    if k == "function":
+        r = _rate(conv, FUNCTION_KEY, cl["qual"])
+        return "rate" if r and r[0] >= FUNCTION_MIN_PRECISION else "gone"
+    if k == "rail_like":
+        return "fact"
+    return "rate"
+
+
+def brief_v2_report(main_runs: Path, man: dict, pairs: list, implicated_pairs: dict) -> dict:
+    """Lengths (brief, request with the brief replaced) and statements before / after per pair and tier; what
+    happened to each implicated statement of the knob diagnosis."""
+    from n2s.studio.brief import brief as brief_v1
+    from n2s.studio.brief import brief_data, conventions
+    from n2s.studio.brief2 import brief as brief_v2
+    from n2s.studio.briefclaims import claims
+    conv = conventions()
+    rows = []
+    for p in pairs:
+        s = session_of(p)
+        b1, b2 = brief_v1(s), brief_v2(s, conv=conv)
+        f = main_runs / "draft_only" / p / "draft_request.txt"
+        req = f.read_text().split("===== user =====\n\n", 1)[1] if f.exists() else ""
+        req2 = req.replace(b1, b2, 1) if b1 in req else None
+        cl = claims(brief_data(s), s.circuit)
+        st = []
+        for c in cl:
+            r = claim_rate(c, conv)
+            st.append({"kind": c["kind"], "qual": c["qual"], "rate": r, "v2": v2_status(c, conv)})
+        rows.append({"pair": p, "tier": man[p]["complexity"], "brief_v1": len(b1), "brief_v2": len(b2),
+                     "request_v1": len(req), "request_v2": len(req2) if req2 is not None else None,
+                     "statements": st})
+    by_tier = {}
+    for t in TIERS:
+        R = [r for r in rows if r["tier"] == t]
+        st1 = [x for r in R for x in r["statements"]]
+        st2 = [x for x in st1 if x["v2"] != "gone"]
+        low = lambda xs: [x for x in xs if x["rate"] is not None and x["rate"] < 0.70]
+        by_tier[t] = {
+            "n": len(R), "brief_v1": S.fmean(r["brief_v1"] for r in R), "brief_v2": S.fmean(r["brief_v2"] for r in R),
+            "request_v1": S.fmean(r["request_v1"] for r in R),
+            "request_v2": S.fmean(r["request_v2"] for r in R if r["request_v2"] is not None),
+            "statements_v1": len(st1) / len(R), "statements_v2": len(st2) / len(R),
+            "below70_v1": len(low(st1)) / len(R), "below70_v2_unrated": 0.0,
+            "below70_v2_with_rate": len(low([x for x in st2 if x["v2"] in ("rate", "fact")])) / len(R),
+            "mean_rate_v1": _mean(x["rate"] for x in st1), "mean_rate_v2": _mean(x["rate"] for x in st2)}
+    kinds = defaultdict(lambda: {"n_v1": 0, "n_v2": 0, "rates": []})
+    for r in rows:
+        for x in r["statements"]:
+            kinds[x["kind"]]["n_v1"] += 1
+            kinds[x["kind"]]["n_v2"] += x["v2"] != "gone"
+            if x["rate"] is not None:
+                kinds[x["kind"]]["rates"].append(x["rate"])
+    per_kind = {k: {"n_v1": v["n_v1"], "n_v2": v["n_v2"], "mean_rate": _mean(v["rates"])} for k, v in kinds.items()}
+    from n2s.studio.brief2 import FUNCTION_MIN_PRECISION  # noqa: F401 - the threshold is part of the status rule
+    imp = {}
+    for p, e in implicated_pairs.items():
+        items = []
+        for key in ("brief_away", "brief_helped"):
+            for i in e[key]:
+                c = {"kind": i["kind"], "qual": i["qual"]}
+                # the rate the version-2 text states: cascodes by their node only (brief2.STATEMENTS)
+                said = {**c, "qual": c["qual"].split("|")[-1]} if c["kind"] == "cascode" else \
+                    {**c, "qual": "-"} if c["kind"] in ("signal_path", "feedback", "rail_like") else c
+                items.append({"list": key, "kind": i["kind"], "qual": i["qual"], "what": i["what"],
+                              "v2": v2_status(c, conv), "rate": claim_rate(said, conv)})
+        imp[p] = {"d": e["d"], "items": items}
+    return {"per_pair": rows, "by_tier": by_tier, "per_kind": per_kind, "implicated": imp}
+
+
 def devwide_rates(conv: dict) -> dict:
     return {k: {kk: v[kk] for kk in ("k", "n", "rate")} for k, v in sorted((conv.get("rates") or {}).items())
             if k.startswith("brief_")}
@@ -337,6 +427,8 @@ def main(argv=None) -> int:
     ap.add_argument("--root", default=str(ROOT / "runs/r5_dfx2"), help="re-scored records (rescore_dfx --out)")
     ap.add_argument("--out", default=str(ROOT / "results/r7/r5_brief.json"))
     ap.add_argument("--knobs-only", action="store_true", help="part 1 only (the knob table), to --out")
+    ap.add_argument("--part3", action="store_true", help="also the redesigned brief (n2s.studio.brief2): lengths and "
+                                                       "statements before / after, implicated statements")
     a = ap.parse_args(argv)
     man, pairs = manifest(), probe()
     root, main_runs = Path(a.root), Path(a.main) / "runs/r7/dev"
@@ -352,6 +444,8 @@ def main(argv=None) -> int:
     res["claims_on_drafts"] = {arm: rate_of(cl["rows"], arm) for arm in ["official"] + arms}
     res["implicated"] = implicated(cl["rows"], res["knobs"]["arms"]["draft_only-nobrief"]["per_pair_v2"])
     res["levels_vs_rows"] = levels_vs_rows(cl["rows"], root)
+    if a.part3:
+        res["brief_v2"] = brief_v2_report(main_runs, man, pairs, res["implicated"]["pairs"])
     from n2s.studio.brief import conventions
     res["devwide_rates"] = devwide_rates(conventions())
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
@@ -365,6 +459,9 @@ def main(argv=None) -> int:
         print(f"  {kind:22s}", " ".join(f"{arm[-8:]}={res['claims_on_drafts'][arm].get(kind, {}).get('rate') or 0:.2f}"
                                          for arm in ["official"] + arms))
     print("implicated by kind:", json.dumps(res["implicated"]["by_kind"])[:1500])
+    if "brief_v2" in res:
+        for t, e in res["brief_v2"]["by_tier"].items():
+            print("brief v2", t, {k: round(v, 3) if isinstance(v, float) else v for k, v in e.items()})
     lv = res["levels_vs_rows"]
     print(f"levels pull vs row_ari: n={lv['n']} rho={lv['spearman_row_ari'][0]:.2f} p={lv['spearman_row_ari'][1]:.3f}; "
           f"vs DF-X rho={lv['spearman_dfx'][0]:.2f} p={lv['spearman_dfx'][1]:.3f}")
