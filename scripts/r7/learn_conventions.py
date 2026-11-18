@@ -459,6 +459,12 @@ def main() -> int:
     man = json.loads(man_bytes)
     rows = [r for r in man["pairs"] if r.get("split") == "dev" and r.get("reference") == "exact"]
     rows.sort(key=lambda r: r["id"])
+    # the statistics leave out the families of the dev evaluation pairs (DEV_SUBSETS.json holdout_families), so the
+    # house rules, label rates and hints a dev evaluation sees were never fitted on its own official drawing; one
+    # knowledge file serves dev, val and test alike. The exemplar index keeps every dev pair (exemplars() excludes
+    # the query's own family at look-up time).
+    subsets = ROOT / "data/r7_bench/DEV_SUBSETS.json"
+    holdout = set(json.loads(subsets.read_text())["holdout_families"]) if subsets.exists() else set()
     if a.limit:
         rows = rows[: a.limit]
     R, C, D = Rates(), Cats(), Dists()
@@ -469,12 +475,13 @@ def main() -> int:
     from n2s.topo_sim import signature, slot_grid
     for k, r in enumerate(rows):
         assert r["split"] == "dev"
-        try:
-            pair_stats(r["id"], r, R, C, D, L, P)
-            used[r.get("source", "?")] += 1
-        except Exception as e:  # noqa: BLE001 - a pair that cannot be read is counted, not fatal
-            failed.append({"id": r["id"], "error": f"{type(e).__name__}: {str(e)[:160]}"})
-            continue
+        if r.get("family") not in holdout:
+            try:
+                pair_stats(r["id"], r, R, C, D, L, P)
+                used[r.get("source", "?")] += 1
+            except Exception as e:  # noqa: BLE001 - a pair that cannot be read is counted, not fatal
+                failed.append({"id": r["id"], "error": f"{type(e).__name__}: {str(e)[:160]}"})
+                continue
         if not a.no_index:
             try:
                 d = BENCH / r["id"]
@@ -496,6 +503,8 @@ def main() -> int:
             "used_by_dataset": dict(sorted(used.items())), "failed": failed[:50],
             "row_col_tie_pitch": TIE, "seconds": round(time.time() - t0, 1),
             "note": "dev official drawings only; never val or test",
+            "holdout_families": len(holdout),
+            "holdout_pairs": sum(1 for r in rows if r.get("family") in holdout),
         },
         "rates": R.to_json(),
         "categorical": C.to_json(),

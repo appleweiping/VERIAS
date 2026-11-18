@@ -5,26 +5,28 @@
   "reference": "exact",
   "manifest_sha256": "8360cda6c3a7aba6addcf618ea10bfd545b71aa11ae4a8efdf4f65eb215ee55b",
   "n_pairs": 2499,
-  "n_used": 2499,
+  "n_used": 2392,
   "n_failed": 0,
   "used_by_dataset": {
-   "amsnet": 270,
-   "analoggenie": 933,
-   "analogretriever": 897,
-   "circuitthink": 32,
-   "image2net": 367
+   "amsnet": 262,
+   "analoggenie": 879,
+   "analogretriever": 871,
+   "circuitthink": 30,
+   "image2net": 350
   },
   "failed": [],
   "row_col_tie_pitch": 0.35,
-  "seconds": 8.7,
-  "note": "dev official drawings only; never val or test"
+  "seconds": 8.4,
+  "note": "dev official drawings only; never val or test",
+  "holdout_families": 90,
+  "holdout_pairs": 107
  },
  "rates": {
   "bias_diode_at_end": {
    "desc": "bias-branch diode outside the devices it biases",
-   "k": 1139,
-   "n": 1463,
-   "rate": 0.7785,
+   "k": 1081,
+   "n": 1380,
+   "rate": 0.7833,
    "by_dataset": {
     "amsnet": {
      "k": 48,
@@ -32,14 +34,14 @@
      "rate": 0.96
     },
     "analoggenie": {
-     "k": 833,
-     "n": 1110,
-     "rate": 0.7505
+     "k": 789,
+     "n": 1041,
+     "rate": 0.7579
     },
     "analogretriever": {
-     "k": 116,
-     "n": 126,
-     "rate": 0.9206
+     "k": 112,
+     "n": 122,
+     "rate": 0.918
     },
     "circuitthink": {
      "k": 14,
@@ -47,17 +49,17 @@
      "rate": 0.8235
     },
     "image2net": {
-     "k": 128,
-     "n": 160,
-     "rate": 0.8
+     "k": 118,
+     "n": 150,
+     "rate": 0.7867
     }
    }
   },
   "bias_diode_at_end@high": {
    "desc": "bias-branch diode outside the devices it biases (brief confidence high)",
-   "k": 371,
-   "n": 482,
-   "rate": 0.7697,
+   "k": 345,
+   "n": 447,
+   "rate": 0.7718,
    "by_dataset": {
     "amsnet": {
      "k": 22,
@@ -65,14 +67,14 @@
      "rate": 0.9565
     },
     "analoggenie": {
-     "k": 275,
-     "n": 371,
-     "rate": 0.7412
+     "k": 252,
+     "n": 339,
+     "rate": 0.7434
     },
     "analogretriever": {
-     "k": 34,
-     "n": 38,
-     "rate": 0.8947
+     "k": 33,
+     "n": 37,
+     "rate": 0.8919
     },
     "circuitthink": {
      "k": 9,
@@ -80,17 +82,17 @@
      "rate": 0.9
     },
     "image2net": {
-     "k": 31,
-     "n": 40,
-     "rate": 0.775
+     "k": 29,
+     "n": 38,
+     "rate": 0.7632
     }
    }
   },
   "bias_diode_at_end@medium": {
    "desc": "bias-branch diode outside the devices it biases (brief confidence medium)",
-   "k": 768,
-   "n": 981,
-   "rate": 0.7829,
+   "k": 736,
+   "n": 933,
+   "rate": 0.7889,
    "by_dataset": {
     "amsnet": {
      "k": 26,
@@ -98,14 +100,14 @@
      "rate": 0.963
     },
     "analoggenie": {
-     "k": 558,
-     "n": 739,
-     "rate": 0.7551
+     "k": 537,
+     "n": 702,
+     "rate": 0.765
     },
     "analogretriever": {
-     "k": 82,
-     "n": 88,
-     "rate": 0.9318
+     "k": 79,
+     "n": 85,
+     "rate": 0.9294
     },
     "circuitthink": {
      "k": 5,
@@ -113,50 +115,50 @@
      "rate": 0.7143
     },
     "image2net": {
-     "k": 97,
-     "n": 120,
-     "rate": 0.8083
+     "k": 89,
+     "n": 112,
+     "rate": 0.7946
     }
    }
   },
   "cascode_same_col": {
    "desc": "cascode pair in one column",
-   "k": 1132,
-   "n": 1868,
-   "rate": 0.606,
+   "k": 1035,
+   "n": 1690,
+   "rate": 0.6124,
    "by_dataset": {
     "amsnet": {
-     "k": 84,
-     "n": 104,
-     "rate": 0.8077
+     "k": 65,
+     "n": 80,
+     "rate": 0.8125
     },
     "analoggenie": {
-     "k": 741,
-     "n": 1303,
-     "rate": 0.5687
+     "k": 689,
+     "n": 1191,
+     "rate": 0.5785
     },
     "analogretriever": {
-     "k": 168,
-     "n": 250,
-     "rate": 0.672
+     "k": 154,
+     "n": 231,
+     "rate": 0.6667
     },
     "circuitthink": {
      "k": 9,
-     "n": 22,
-     "rate": 0.4091
+     "n": 18,
+     "rate": 0.5
     },
     "image2net": {
-     "k": 130,
-     "n": 189,
-     "rate": 0.6878
+     "k": 118,
+     "n": 170,
+     "rate": 0.6941
     }
    }
   },
   "cascode_same_col@high": {
    "desc": "cascode pair in one column (brief confidence high)",
-   "k": 105,
-   "n": 194,
-   "rate": 0.5412,
+   "k": 97,
+   "n": 178,
+   "rate": 0.5449,
    "by_dataset": {
     "amsnet": {
      "k": 2,
@@ -164,9 +166,9 @@
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 91,
-     "n": 176,
-     "rate": 0.517
+     "k": 83,
+     "n": 160,
+     "rate": 0.5188
     },
     "analogretriever": {
      "k": 7,
@@ -182,9 +184,9 @@
   },
   "cascode_same_col@low": {
    "desc": "cascode pair in one column (brief confidence low)",
-   "k": 411,
-   "n": 647,
-   "rate": 0.6352,
+   "k": 391,
+   "n": 589,
+   "rate": 0.6638,
    "by_dataset": {
     "amsnet": {
      "k": 6,
@@ -192,47 +194,47 @@
      "rate": 0.6
     },
     "analoggenie": {
-     "k": 251,
-     "n": 389,
-     "rate": 0.6452
+     "k": 245,
+     "n": 356,
+     "rate": 0.6882
     },
     "analogretriever": {
-     "k": 91,
-     "n": 147,
-     "rate": 0.619
+     "k": 84,
+     "n": 138,
+     "rate": 0.6087
     },
     "circuitthink": {
      "k": 1,
-     "n": 7,
-     "rate": 0.1429
+     "n": 3,
+     "rate": 0.3333
     },
     "image2net": {
-     "k": 62,
-     "n": 94,
-     "rate": 0.6596
+     "k": 55,
+     "n": 82,
+     "rate": 0.6707
     }
    }
   },
   "cascode_same_col@medium": {
    "desc": "cascode pair in one column (brief confidence medium)",
-   "k": 616,
-   "n": 1027,
-   "rate": 0.5998,
+   "k": 547,
+   "n": 923,
+   "rate": 0.5926,
    "by_dataset": {
     "amsnet": {
-     "k": 76,
-     "n": 92,
-     "rate": 0.8261
+     "k": 57,
+     "n": 68,
+     "rate": 0.8382
     },
     "analoggenie": {
-     "k": 399,
-     "n": 738,
-     "rate": 0.5407
+     "k": 361,
+     "n": 675,
+     "rate": 0.5348
     },
     "analogretriever": {
-     "k": 70,
-     "n": 96,
-     "rate": 0.7292
+     "k": 63,
+     "n": 86,
+     "rate": 0.7326
     },
     "circuitthink": {
      "k": 8,
@@ -240,65 +242,65 @@
      "rate": 0.5333
     },
     "image2net": {
-     "k": 63,
-     "n": 86,
-     "rate": 0.7326
+     "k": 58,
+     "n": 79,
+     "rate": 0.7342
     }
    }
   },
   "current_flows_down": {
    "desc": "a device whose lower channel net feeds another device's upper net is drawn above it",
-   "k": 13223,
-   "n": 14221,
-   "rate": 0.9298,
+   "k": 12178,
+   "n": 13109,
+   "rate": 0.929,
    "by_dataset": {
     "amsnet": {
-     "k": 912,
-     "n": 922,
-     "rate": 0.9892
+     "k": 856,
+     "n": 866,
+     "rate": 0.9885
     },
     "analoggenie": {
-     "k": 7885,
-     "n": 8554,
-     "rate": 0.9218
+     "k": 7172,
+     "n": 7788,
+     "rate": 0.9209
     },
     "analogretriever": {
-     "k": 2467,
-     "n": 2658,
-     "rate": 0.9281
+     "k": 2354,
+     "n": 2541,
+     "rate": 0.9264
     },
     "circuitthink": {
-     "k": 172,
-     "n": 179,
-     "rate": 0.9609
+     "k": 162,
+     "n": 165,
+     "rate": 0.9818
     },
     "image2net": {
-     "k": 1787,
-     "n": 1908,
-     "rate": 0.9366
+     "k": 1634,
+     "n": 1749,
+     "rate": 0.9342
     }
    }
   },
   "diffpair_level": {
    "desc": "diff_pair halves on one row",
-   "k": 877,
-   "n": 957,
-   "rate": 0.9164,
+   "k": 793,
+   "n": 867,
+   "rate": 0.9146,
    "by_dataset": {
     "amsnet": {
-     "k": 75,
-     "n": 80,
-     "rate": 0.9375
+     "k": 69,
+     "n": 74,
+     "rate": 0.9324
     },
     "analoggenie": {
-     "k": 540,
-     "n": 588,
-     "rate": 0.9184
+     "k": 479,
+     "n": 524,
+     "rate": 0.9141
     },
     "analogretriever": {
-     "k": 161,
-     "n": 168,
-     "rate": 0.9583
+     "k": 149,
+     "n": 155,
+     "rate": 0.9613
     },
     "circuitthink": {
      "k": 9,
@@ -306,31 +308,31 @@
      "rate": 0.9
     },
     "image2net": {
-     "k": 92,
-     "n": 111,
-     "rate": 0.8288
+     "k": 87,
+     "n": 104,
+     "rate": 0.8365
     }
    }
   },
   "diffpair_level@high": {
    "desc": "diff_pair halves on one row (brief confidence high)",
-   "k": 329,
-   "n": 342,
-   "rate": 0.962,
+   "k": 305,
+   "n": 317,
+   "rate": 0.9621,
    "by_dataset": {
     "amsnet": {
-     "k": 66,
-     "n": 66,
+     "k": 61,
+     "n": 61,
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 142,
-     "n": 150,
-     "rate": 0.9467
+     "k": 130,
+     "n": 138,
+     "rate": 0.942
     },
     "analogretriever": {
-     "k": 76,
-     "n": 76,
+     "k": 69,
+     "n": 69,
      "rate": 1.0
     },
     "circuitthink": {
@@ -340,16 +342,16 @@
     },
     "image2net": {
      "k": 42,
-     "n": 46,
-     "rate": 0.913
+     "n": 45,
+     "rate": 0.9333
     }
    }
   },
   "diffpair_level@low": {
    "desc": "diff_pair halves on one row (brief confidence low)",
-   "k": 116,
-   "n": 132,
-   "rate": 0.8788,
+   "k": 107,
+   "n": 121,
+   "rate": 0.8843,
    "by_dataset": {
     "amsnet": {
      "k": 4,
@@ -357,9 +359,9 @@
      "rate": 0.6667
     },
     "analoggenie": {
-     "k": 72,
-     "n": 81,
-     "rate": 0.8889
+     "k": 63,
+     "n": 70,
+     "rate": 0.9
     },
     "analogretriever": {
      "k": 24,
@@ -380,24 +382,24 @@
   },
   "diffpair_level@medium": {
    "desc": "diff_pair halves on one row (brief confidence medium)",
-   "k": 432,
-   "n": 483,
-   "rate": 0.8944,
+   "k": 381,
+   "n": 429,
+   "rate": 0.8881,
    "by_dataset": {
     "amsnet": {
-     "k": 5,
-     "n": 8,
-     "rate": 0.625
+     "k": 4,
+     "n": 7,
+     "rate": 0.5714
     },
     "analoggenie": {
-     "k": 326,
-     "n": 357,
-     "rate": 0.9132
+     "k": 286,
+     "n": 316,
+     "rate": 0.9051
     },
     "analogretriever": {
-     "k": 61,
-     "n": 66,
-     "rate": 0.9242
+     "k": 56,
+     "n": 60,
+     "rate": 0.9333
     },
     "circuitthink": {
      "k": 5,
@@ -405,32 +407,32 @@
      "rate": 1.0
     },
     "image2net": {
-     "k": 35,
-     "n": 47,
-     "rate": 0.7447
+     "k": 30,
+     "n": 41,
+     "rate": 0.7317
     }
    }
   },
   "diffpair_level_mirrored": {
    "desc": "diff_pair halves level and mirrored",
-   "k": 790,
-   "n": 957,
-   "rate": 0.8255,
+   "k": 714,
+   "n": 867,
+   "rate": 0.8235,
    "by_dataset": {
     "amsnet": {
-     "k": 75,
-     "n": 80,
-     "rate": 0.9375
+     "k": 69,
+     "n": 74,
+     "rate": 0.9324
     },
     "analoggenie": {
-     "k": 475,
-     "n": 588,
-     "rate": 0.8078
+     "k": 422,
+     "n": 524,
+     "rate": 0.8053
     },
     "analogretriever": {
-     "k": 149,
-     "n": 168,
-     "rate": 0.8869
+     "k": 137,
+     "n": 155,
+     "rate": 0.8839
     },
     "circuitthink": {
      "k": 9,
@@ -438,31 +440,31 @@
      "rate": 0.9
     },
     "image2net": {
-     "k": 82,
-     "n": 111,
-     "rate": 0.7387
+     "k": 77,
+     "n": 104,
+     "rate": 0.7404
     }
    }
   },
   "diffpair_level_mirrored@high": {
    "desc": "diff_pair halves level and mirrored (brief confidence high)",
-   "k": 323,
-   "n": 342,
-   "rate": 0.9444,
+   "k": 299,
+   "n": 317,
+   "rate": 0.9432,
    "by_dataset": {
     "amsnet": {
-     "k": 66,
-     "n": 66,
+     "k": 61,
+     "n": 61,
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 138,
-     "n": 150,
-     "rate": 0.92
+     "k": 126,
+     "n": 138,
+     "rate": 0.913
     },
     "analogretriever": {
-     "k": 76,
-     "n": 76,
+     "k": 69,
+     "n": 69,
      "rate": 1.0
     },
     "circuitthink": {
@@ -472,16 +474,16 @@
     },
     "image2net": {
      "k": 40,
-     "n": 46,
-     "rate": 0.8696
+     "n": 45,
+     "rate": 0.8889
     }
    }
   },
   "diffpair_level_mirrored@low": {
    "desc": "diff_pair halves level and mirrored (brief confidence low)",
-   "k": 101,
-   "n": 132,
-   "rate": 0.7652,
+   "k": 92,
+   "n": 121,
+   "rate": 0.7603,
    "by_dataset": {
     "amsnet": {
      "k": 4,
@@ -489,9 +491,9 @@
      "rate": 0.6667
     },
     "analoggenie": {
-     "k": 65,
-     "n": 81,
-     "rate": 0.8025
+     "k": 56,
+     "n": 70,
+     "rate": 0.8
     },
     "analogretriever": {
      "k": 21,
@@ -512,24 +514,24 @@
   },
   "diffpair_level_mirrored@medium": {
    "desc": "diff_pair halves level and mirrored (brief confidence medium)",
-   "k": 366,
-   "n": 483,
-   "rate": 0.7578,
+   "k": 323,
+   "n": 429,
+   "rate": 0.7529,
    "by_dataset": {
     "amsnet": {
-     "k": 5,
-     "n": 8,
-     "rate": 0.625
+     "k": 4,
+     "n": 7,
+     "rate": 0.5714
     },
     "analoggenie": {
-     "k": 272,
-     "n": 357,
-     "rate": 0.7619
+     "k": 240,
+     "n": 316,
+     "rate": 0.7595
     },
     "analogretriever": {
-     "k": 52,
-     "n": 66,
-     "rate": 0.7879
+     "k": 47,
+     "n": 60,
+     "rate": 0.7833
     },
     "circuitthink": {
      "k": 5,
@@ -537,32 +539,32 @@
      "rate": 1.0
     },
     "image2net": {
-     "k": 32,
-     "n": 47,
-     "rate": 0.6809
+     "k": 27,
+     "n": 41,
+     "rate": 0.6585
     }
    }
   },
   "diffpair_mirrored": {
    "desc": "diff_pair halves mirror images (opposite gate sides)",
-   "k": 811,
-   "n": 957,
-   "rate": 0.8474,
+   "k": 733,
+   "n": 867,
+   "rate": 0.8454,
    "by_dataset": {
     "amsnet": {
-     "k": 76,
-     "n": 80,
-     "rate": 0.95
+     "k": 70,
+     "n": 74,
+     "rate": 0.9459
     },
     "analoggenie": {
-     "k": 487,
-     "n": 588,
-     "rate": 0.8282
+     "k": 433,
+     "n": 524,
+     "rate": 0.8263
     },
     "analogretriever": {
-     "k": 150,
-     "n": 168,
-     "rate": 0.8929
+     "k": 138,
+     "n": 155,
+     "rate": 0.8903
     },
     "circuitthink": {
      "k": 9,
@@ -570,31 +572,31 @@
      "rate": 0.9
     },
     "image2net": {
-     "k": 89,
-     "n": 111,
-     "rate": 0.8018
+     "k": 83,
+     "n": 104,
+     "rate": 0.7981
     }
    }
   },
   "diffpair_mirrored@high": {
    "desc": "diff_pair halves mirror images (opposite gate sides) (brief confidence high)",
-   "k": 323,
-   "n": 342,
-   "rate": 0.9444,
+   "k": 299,
+   "n": 317,
+   "rate": 0.9432,
    "by_dataset": {
     "amsnet": {
-     "k": 66,
-     "n": 66,
+     "k": 61,
+     "n": 61,
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 138,
-     "n": 150,
-     "rate": 0.92
+     "k": 126,
+     "n": 138,
+     "rate": 0.913
     },
     "analogretriever": {
-     "k": 76,
-     "n": 76,
+     "k": 69,
+     "n": 69,
      "rate": 1.0
     },
     "circuitthink": {
@@ -604,16 +606,16 @@
     },
     "image2net": {
      "k": 40,
-     "n": 46,
-     "rate": 0.8696
+     "n": 45,
+     "rate": 0.8889
     }
    }
   },
   "diffpair_mirrored@low": {
    "desc": "diff_pair halves mirror images (opposite gate sides) (brief confidence low)",
-   "k": 110,
-   "n": 132,
-   "rate": 0.8333,
+   "k": 101,
+   "n": 121,
+   "rate": 0.8347,
    "by_dataset": {
     "amsnet": {
      "k": 5,
@@ -621,9 +623,9 @@
      "rate": 0.8333
     },
     "analoggenie": {
-     "k": 70,
-     "n": 81,
-     "rate": 0.8642
+     "k": 61,
+     "n": 70,
+     "rate": 0.8714
     },
     "analogretriever": {
      "k": 21,
@@ -644,24 +646,24 @@
   },
   "diffpair_mirrored@medium": {
    "desc": "diff_pair halves mirror images (opposite gate sides) (brief confidence medium)",
-   "k": 378,
-   "n": 483,
-   "rate": 0.7826,
+   "k": 333,
+   "n": 429,
+   "rate": 0.7762,
    "by_dataset": {
     "amsnet": {
-     "k": 5,
-     "n": 8,
-     "rate": 0.625
+     "k": 4,
+     "n": 7,
+     "rate": 0.5714
     },
     "analoggenie": {
-     "k": 279,
-     "n": 357,
-     "rate": 0.7815
+     "k": 246,
+     "n": 316,
+     "rate": 0.7785
     },
     "analogretriever": {
-     "k": 53,
-     "n": 66,
-     "rate": 0.803
+     "k": 48,
+     "n": 60,
+     "rate": 0.8
     },
     "circuitthink": {
      "k": 5,
@@ -669,65 +671,65 @@
      "rate": 1.0
     },
     "image2net": {
-     "k": 36,
-     "n": 47,
-     "rate": 0.766
+     "k": 30,
+     "n": 41,
+     "rate": 0.7317
     }
    }
   },
   "gate_faces_net": {
    "desc": "transistor control pin on the side where the other devices of its control net are",
-   "k": 7174,
-   "n": 9737,
-   "rate": 0.7368,
+   "k": 6624,
+   "n": 8895,
+   "rate": 0.7447,
    "by_dataset": {
     "amsnet": {
-     "k": 334,
-     "n": 453,
-     "rate": 0.7373
+     "k": 310,
+     "n": 410,
+     "rate": 0.7561
     },
     "analoggenie": {
-     "k": 4531,
-     "n": 6593,
-     "rate": 0.6872
+     "k": 4145,
+     "n": 5973,
+     "rate": 0.694
     },
     "analogretriever": {
-     "k": 1142,
-     "n": 1317,
-     "rate": 0.8671
+     "k": 1096,
+     "n": 1248,
+     "rate": 0.8782
     },
     "circuitthink": {
-     "k": 84,
-     "n": 101,
-     "rate": 0.8317
+     "k": 78,
+     "n": 93,
+     "rate": 0.8387
     },
     "image2net": {
-     "k": 1083,
-     "n": 1273,
-     "rate": 0.8507
+     "k": 995,
+     "n": 1171,
+     "rate": 0.8497
     }
    }
   },
   "inputs_left_of_outputs": {
    "desc": "devices on input nets left of devices driving output nets (by name class)",
-   "k": 609,
-   "n": 629,
-   "rate": 0.9682,
+   "k": 582,
+   "n": 601,
+   "rate": 0.9684,
    "by_dataset": {
     "amsnet": {
-     "k": 62,
-     "n": 64,
-     "rate": 0.9688
+     "k": 60,
+     "n": 62,
+     "rate": 0.9677
     },
     "analoggenie": {
-     "k": 189,
-     "n": 205,
-     "rate": 0.922
+     "k": 177,
+     "n": 192,
+     "rate": 0.9219
     },
     "analogretriever": {
-     "k": 226,
-     "n": 227,
-     "rate": 0.9956
+     "k": 221,
+     "n": 222,
+     "rate": 0.9955
     },
     "circuitthink": {
      "k": 7,
@@ -735,17 +737,17 @@
      "rate": 1.0
     },
     "image2net": {
-     "k": 125,
-     "n": 126,
-     "rate": 0.9921
+     "k": 117,
+     "n": 118,
+     "rate": 0.9915
     }
    }
   },
   "mirror_level": {
    "desc": "mirror devices on one row",
-   "k": 904,
-   "n": 1031,
-   "rate": 0.8768,
+   "k": 848,
+   "n": 963,
+   "rate": 0.8806,
    "by_dataset": {
     "amsnet": {
      "k": 44,
@@ -753,14 +755,14 @@
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 679,
-     "n": 799,
-     "rate": 0.8498
+     "k": 630,
+     "n": 738,
+     "rate": 0.8537
     },
     "analogretriever": {
-     "k": 86,
-     "n": 87,
-     "rate": 0.9885
+     "k": 83,
+     "n": 84,
+     "rate": 0.9881
     },
     "circuitthink": {
      "k": 11,
@@ -768,17 +770,17 @@
      "rate": 1.0
     },
     "image2net": {
-     "k": 84,
-     "n": 90,
-     "rate": 0.9333
+     "k": 80,
+     "n": 86,
+     "rate": 0.9302
     }
    }
   },
   "mirror_level@high": {
    "desc": "mirror devices on one row (brief confidence high)",
-   "k": 255,
-   "n": 349,
-   "rate": 0.7307,
+   "k": 243,
+   "n": 329,
+   "rate": 0.7386,
    "by_dataset": {
     "amsnet": {
      "k": 27,
@@ -786,9 +788,9 @@
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 167,
-     "n": 258,
-     "rate": 0.6473
+     "k": 155,
+     "n": 238,
+     "rate": 0.6513
     },
     "analogretriever": {
      "k": 29,
@@ -809,9 +811,9 @@
   },
   "mirror_level@medium": {
    "desc": "mirror devices on one row (brief confidence medium)",
-   "k": 649,
-   "n": 682,
-   "rate": 0.9516,
+   "k": 605,
+   "n": 634,
+   "rate": 0.9543,
    "by_dataset": {
     "amsnet": {
      "k": 17,
@@ -819,14 +821,14 @@
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 512,
-     "n": 541,
-     "rate": 0.9464
+     "k": 475,
+     "n": 500,
+     "rate": 0.95
     },
     "analogretriever": {
-     "k": 57,
-     "n": 58,
-     "rate": 0.9828
+     "k": 54,
+     "n": 55,
+     "rate": 0.9818
     },
     "circuitthink": {
      "k": 3,
@@ -834,17 +836,17 @@
      "rate": 1.0
     },
     "image2net": {
-     "k": 60,
-     "n": 63,
-     "rate": 0.9524
+     "k": 56,
+     "n": 59,
+     "rate": 0.9492
     }
    }
   },
   "mirror_load_level": {
    "desc": "mirror_load devices on one row",
-   "k": 417,
-   "n": 458,
-   "rate": 0.9105,
+   "k": 378,
+   "n": 417,
+   "rate": 0.9065,
    "by_dataset": {
     "amsnet": {
      "k": 10,
@@ -852,9 +854,9 @@
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 340,
-     "n": 377,
-     "rate": 0.9019
+     "k": 303,
+     "n": 338,
+     "rate": 0.8964
     },
     "analogretriever": {
      "k": 30,
@@ -867,17 +869,17 @@
      "rate": 1.0
     },
     "image2net": {
-     "k": 30,
-     "n": 33,
-     "rate": 0.9091
+     "k": 28,
+     "n": 31,
+     "rate": 0.9032
     }
    }
   },
   "mirror_load_level@high": {
    "desc": "mirror_load devices on one row (brief confidence high)",
-   "k": 417,
-   "n": 458,
-   "rate": 0.9105,
+   "k": 378,
+   "n": 417,
+   "rate": 0.9065,
    "by_dataset": {
     "amsnet": {
      "k": 10,
@@ -885,9 +887,9 @@
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 340,
-     "n": 377,
-     "rate": 0.9019
+     "k": 303,
+     "n": 338,
+     "rate": 0.8964
     },
     "analogretriever": {
      "k": 30,
@@ -900,17 +902,17 @@
      "rate": 1.0
     },
     "image2net": {
-     "k": 30,
-     "n": 33,
-     "rate": 0.9091
+     "k": 28,
+     "n": 31,
+     "rate": 0.9032
     }
    }
   },
   "mirror_load_ref_at_end": {
    "desc": "mirror_load reference at an end of its row",
-   "k": 432,
-   "n": 458,
-   "rate": 0.9432,
+   "k": 394,
+   "n": 417,
+   "rate": 0.9448,
    "by_dataset": {
     "amsnet": {
      "k": 10,
@@ -918,9 +920,9 @@
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 355,
-     "n": 377,
-     "rate": 0.9416
+     "k": 319,
+     "n": 338,
+     "rate": 0.9438
     },
     "analogretriever": {
      "k": 30,
@@ -933,17 +935,17 @@
      "rate": 0.7143
     },
     "image2net": {
-     "k": 32,
-     "n": 33,
-     "rate": 0.9697
+     "k": 30,
+     "n": 31,
+     "rate": 0.9677
     }
    }
   },
   "mirror_load_ref_at_end@high": {
    "desc": "mirror_load reference at an end of its row (brief confidence high)",
-   "k": 432,
-   "n": 458,
-   "rate": 0.9432,
+   "k": 394,
+   "n": 417,
+   "rate": 0.9448,
    "by_dataset": {
     "amsnet": {
      "k": 10,
@@ -951,9 +953,9 @@
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 355,
-     "n": 377,
-     "rate": 0.9416
+     "k": 319,
+     "n": 338,
+     "rate": 0.9438
     },
     "analogretriever": {
      "k": 30,
@@ -966,17 +968,17 @@
      "rate": 0.7143
     },
     "image2net": {
-     "k": 32,
-     "n": 33,
-     "rate": 0.9697
+     "k": 30,
+     "n": 31,
+     "rate": 0.9677
     }
    }
   },
   "mirror_load_ref_left_given_end": {
    "desc": "mirror_load reference left of its outputs (given at an end)",
-   "k": 221,
-   "n": 432,
-   "rate": 0.5116,
+   "k": 199,
+   "n": 394,
+   "rate": 0.5051,
    "by_dataset": {
     "amsnet": {
      "k": 8,
@@ -984,9 +986,9 @@
      "rate": 0.8
     },
     "analoggenie": {
-     "k": 161,
-     "n": 355,
-     "rate": 0.4535
+     "k": 141,
+     "n": 319,
+     "rate": 0.442
     },
     "analogretriever": {
      "k": 24,
@@ -999,17 +1001,17 @@
      "rate": 0.4
     },
     "image2net": {
-     "k": 26,
-     "n": 32,
-     "rate": 0.8125
+     "k": 24,
+     "n": 30,
+     "rate": 0.8
     }
    }
   },
   "mirror_load_ref_left_given_end@high": {
    "desc": "mirror_load reference left of its outputs (given at an end) (brief confidence high)",
-   "k": 221,
-   "n": 432,
-   "rate": 0.5116,
+   "k": 199,
+   "n": 394,
+   "rate": 0.5051,
    "by_dataset": {
     "amsnet": {
      "k": 8,
@@ -1017,9 +1019,9 @@
      "rate": 0.8
     },
     "analoggenie": {
-     "k": 161,
-     "n": 355,
-     "rate": 0.4535
+     "k": 141,
+     "n": 319,
+     "rate": 0.442
     },
     "analogretriever": {
      "k": 24,
@@ -1032,17 +1034,17 @@
      "rate": 0.4
     },
     "image2net": {
-     "k": 26,
-     "n": 32,
-     "rate": 0.8125
+     "k": 24,
+     "n": 30,
+     "rate": 0.8
     }
    }
   },
   "mirror_ref_at_end": {
    "desc": "mirror reference at an end of its row",
-   "k": 866,
-   "n": 1031,
-   "rate": 0.84,
+   "k": 816,
+   "n": 963,
+   "rate": 0.8474,
    "by_dataset": {
     "amsnet": {
      "k": 44,
@@ -1050,14 +1052,14 @@
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 647,
-     "n": 799,
-     "rate": 0.8098
+     "k": 604,
+     "n": 738,
+     "rate": 0.8184
     },
     "analogretriever": {
-     "k": 84,
-     "n": 87,
-     "rate": 0.9655
+     "k": 81,
+     "n": 84,
+     "rate": 0.9643
     },
     "circuitthink": {
      "k": 10,
@@ -1065,17 +1067,17 @@
      "rate": 0.9091
     },
     "image2net": {
-     "k": 81,
-     "n": 90,
-     "rate": 0.9
+     "k": 77,
+     "n": 86,
+     "rate": 0.8953
     }
    }
   },
   "mirror_ref_at_end@high": {
    "desc": "mirror reference at an end of its row (brief confidence high)",
-   "k": 297,
-   "n": 349,
-   "rate": 0.851,
+   "k": 282,
+   "n": 329,
+   "rate": 0.8571,
    "by_dataset": {
     "amsnet": {
      "k": 27,
@@ -1083,9 +1085,9 @@
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 211,
-     "n": 258,
-     "rate": 0.8178
+     "k": 196,
+     "n": 238,
+     "rate": 0.8235
     },
     "analogretriever": {
      "k": 27,
@@ -1106,9 +1108,9 @@
   },
   "mirror_ref_at_end@medium": {
    "desc": "mirror reference at an end of its row (brief confidence medium)",
-   "k": 569,
-   "n": 682,
-   "rate": 0.8343,
+   "k": 534,
+   "n": 634,
+   "rate": 0.8423,
    "by_dataset": {
     "amsnet": {
      "k": 17,
@@ -1116,14 +1118,14 @@
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 436,
-     "n": 541,
-     "rate": 0.8059
+     "k": 408,
+     "n": 500,
+     "rate": 0.816
     },
     "analogretriever": {
-     "k": 57,
-     "n": 58,
-     "rate": 0.9828
+     "k": 54,
+     "n": 55,
+     "rate": 0.9818
     },
     "circuitthink": {
      "k": 2,
@@ -1131,17 +1133,17 @@
      "rate": 0.6667
     },
     "image2net": {
-     "k": 57,
-     "n": 63,
-     "rate": 0.9048
+     "k": 53,
+     "n": 59,
+     "rate": 0.8983
     }
    }
   },
   "mirror_ref_left_given_end": {
    "desc": "mirror reference left of its outputs (given at an end)",
-   "k": 647,
-   "n": 866,
-   "rate": 0.7471,
+   "k": 610,
+   "n": 816,
+   "rate": 0.7475,
    "by_dataset": {
     "amsnet": {
      "k": 35,
@@ -1149,14 +1151,14 @@
      "rate": 0.7955
     },
     "analoggenie": {
-     "k": 477,
-     "n": 647,
-     "rate": 0.7372
+     "k": 447,
+     "n": 604,
+     "rate": 0.7401
     },
     "analogretriever": {
-     "k": 61,
-     "n": 84,
-     "rate": 0.7262
+     "k": 58,
+     "n": 81,
+     "rate": 0.716
     },
     "circuitthink": {
      "k": 6,
@@ -1164,17 +1166,17 @@
      "rate": 0.6
     },
     "image2net": {
-     "k": 68,
-     "n": 81,
-     "rate": 0.8395
+     "k": 64,
+     "n": 77,
+     "rate": 0.8312
     }
    }
   },
   "mirror_ref_left_given_end@high": {
    "desc": "mirror reference left of its outputs (given at an end) (brief confidence high)",
-   "k": 208,
-   "n": 297,
-   "rate": 0.7003,
+   "k": 199,
+   "n": 282,
+   "rate": 0.7057,
    "by_dataset": {
     "amsnet": {
      "k": 22,
@@ -1182,9 +1184,9 @@
      "rate": 0.8148
     },
     "analoggenie": {
-     "k": 142,
-     "n": 211,
-     "rate": 0.673
+     "k": 133,
+     "n": 196,
+     "rate": 0.6786
     },
     "analogretriever": {
      "k": 20,
@@ -1205,9 +1207,9 @@
   },
   "mirror_ref_left_given_end@medium": {
    "desc": "mirror reference left of its outputs (given at an end) (brief confidence medium)",
-   "k": 439,
-   "n": 569,
-   "rate": 0.7715,
+   "k": 411,
+   "n": 534,
+   "rate": 0.7697,
    "by_dataset": {
     "amsnet": {
      "k": 13,
@@ -1215,14 +1217,14 @@
      "rate": 0.7647
     },
     "analoggenie": {
-     "k": 335,
-     "n": 436,
-     "rate": 0.7683
+     "k": 314,
+     "n": 408,
+     "rate": 0.7696
     },
     "analogretriever": {
-     "k": 41,
-     "n": 57,
-     "rate": 0.7193
+     "k": 38,
+     "n": 54,
+     "rate": 0.7037
     },
     "circuitthink": {
      "k": 2,
@@ -1230,32 +1232,32 @@
      "rate": 1.0
     },
     "image2net": {
-     "k": 48,
-     "n": 57,
-     "rate": 0.8421
+     "k": 44,
+     "n": 53,
+     "rate": 0.8302
     }
    }
   },
   "mos_rail_consistent": {
    "desc": "MOS channel oriented with its supply-side pin up / ground pin down",
-   "k": 6512,
-   "n": 6554,
-   "rate": 0.9936,
+   "k": 6037,
+   "n": 6079,
+   "rate": 0.9931,
    "by_dataset": {
     "amsnet": {
-     "k": 398,
-     "n": 408,
-     "rate": 0.9755
+     "k": 381,
+     "n": 391,
+     "rate": 0.9744
     },
     "analoggenie": {
-     "k": 4816,
-     "n": 4826,
-     "rate": 0.9979
+     "k": 4415,
+     "n": 4425,
+     "rate": 0.9977
     },
     "analogretriever": {
-     "k": 550,
-     "n": 570,
-     "rate": 0.9649
+     "k": 531,
+     "n": 551,
+     "rate": 0.9637
     },
     "circuitthink": {
      "k": 77,
@@ -1263,88 +1265,88 @@
      "rate": 1.0
     },
     "image2net": {
-     "k": 671,
-     "n": 673,
-     "rate": 0.997
+     "k": 633,
+     "n": 635,
+     "rate": 0.9969
     }
    }
   },
   "nmos_drain_up": {
    "desc": "NMOS drawn drain up",
-   "k": 6434,
-   "n": 6449,
-   "rate": 0.9977,
+   "k": 5928,
+   "n": 5943,
+   "rate": 0.9975,
    "by_dataset": {
     "amsnet": {
-     "k": 538,
-     "n": 538,
+     "k": 509,
+     "n": 509,
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 4521,
-     "n": 4527,
-     "rate": 0.9987
+     "k": 4110,
+     "n": 4116,
+     "rate": 0.9985
     },
     "analogretriever": {
-     "k": 688,
-     "n": 690,
-     "rate": 0.9971
+     "k": 667,
+     "n": 669,
+     "rate": 0.997
     },
     "circuitthink": {
-     "k": 75,
-     "n": 75,
+     "k": 71,
+     "n": 71,
      "rate": 1.0
     },
     "image2net": {
-     "k": 612,
-     "n": 619,
-     "rate": 0.9887
+     "k": 571,
+     "n": 578,
+     "rate": 0.9879
     }
    }
   },
   "npn_collector_up": {
    "desc": "NPN drawn collector up",
-   "k": 1304,
-   "n": 1306,
-   "rate": 0.9985,
+   "k": 1180,
+   "n": 1182,
+   "rate": 0.9983,
    "by_dataset": {
     "analoggenie": {
-     "k": 367,
-     "n": 367,
+     "k": 330,
+     "n": 330,
      "rate": 1.0
     },
     "analogretriever": {
-     "k": 598,
-     "n": 598,
+     "k": 569,
+     "n": 569,
      "rate": 1.0
     },
     "image2net": {
-     "k": 339,
-     "n": 341,
-     "rate": 0.9941
+     "k": 281,
+     "n": 283,
+     "rate": 0.9929
     }
    }
   },
   "pmos_above_nmos": {
    "desc": "PMOS centre above a connected NMOS (shared non-rail net)",
-   "k": 8530,
-   "n": 9381,
-   "rate": 0.9093,
+   "k": 7778,
+   "n": 8550,
+   "rate": 0.9097,
    "by_dataset": {
     "amsnet": {
-     "k": 256,
-     "n": 267,
-     "rate": 0.9588
+     "k": 239,
+     "n": 250,
+     "rate": 0.956
     },
     "analoggenie": {
-     "k": 7146,
-     "n": 7907,
-     "rate": 0.9038
+     "k": 6463,
+     "n": 7156,
+     "rate": 0.9032
     },
     "analogretriever": {
-     "k": 345,
-     "n": 370,
-     "rate": 0.9324
+     "k": 333,
+     "n": 358,
+     "rate": 0.9302
     },
     "circuitthink": {
      "k": 69,
@@ -1352,32 +1354,32 @@
      "rate": 1.0
     },
     "image2net": {
-     "k": 714,
-     "n": 768,
-     "rate": 0.9297
+     "k": 674,
+     "n": 717,
+     "rate": 0.94
     }
    }
   },
   "pmos_source_up": {
    "desc": "PMOS drawn source up (drain down)",
-   "k": 4791,
-   "n": 4799,
-   "rate": 0.9983,
+   "k": 4403,
+   "n": 4411,
+   "rate": 0.9982,
    "by_dataset": {
     "amsnet": {
-     "k": 231,
-     "n": 231,
+     "k": 206,
+     "n": 206,
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 3641,
-     "n": 3645,
-     "rate": 0.9989
+     "k": 3327,
+     "n": 3331,
+     "rate": 0.9988
     },
     "analogretriever": {
-     "k": 334,
-     "n": 336,
-     "rate": 0.994
+     "k": 312,
+     "n": 314,
+     "rate": 0.9936
     },
     "circuitthink": {
      "k": 57,
@@ -1385,17 +1387,17 @@
      "rate": 1.0
     },
     "image2net": {
-     "k": 528,
-     "n": 530,
-     "rate": 0.9962
+     "k": 501,
+     "n": 503,
+     "rate": 0.996
     }
    }
   },
   "pnp_above_npn": {
    "desc": "PNP centre above a connected NPN",
-   "k": 354,
-   "n": 494,
-   "rate": 0.7166,
+   "k": 312,
+   "n": 438,
+   "rate": 0.7123,
    "by_dataset": {
     "analoggenie": {
      "k": 53,
@@ -1403,32 +1405,32 @@
      "rate": 0.6795
     },
     "analogretriever": {
-     "k": 173,
-     "n": 242,
-     "rate": 0.7149
+     "k": 163,
+     "n": 232,
+     "rate": 0.7026
     },
     "image2net": {
-     "k": 128,
-     "n": 174,
-     "rate": 0.7356
+     "k": 96,
+     "n": 128,
+     "rate": 0.75
     }
    }
   },
   "pnp_emitter_up": {
    "desc": "PNP drawn emitter up (collector down)",
-   "k": 775,
-   "n": 781,
-   "rate": 0.9923,
+   "k": 732,
+   "n": 738,
+   "rate": 0.9919,
    "by_dataset": {
     "analoggenie": {
-     "k": 414,
-     "n": 414,
+     "k": 402,
+     "n": 402,
      "rate": 1.0
     },
     "analogretriever": {
-     "k": 232,
-     "n": 237,
-     "rate": 0.9789
+     "k": 215,
+     "n": 220,
+     "rate": 0.9773
     },
     "circuitthink": {
      "k": 2,
@@ -1436,17 +1438,17 @@
      "rate": 1.0
     },
     "image2net": {
-     "k": 127,
-     "n": 128,
-     "rate": 0.9922
+     "k": 113,
+     "n": 114,
+     "rate": 0.9912
     }
    }
   },
   "stack_same_col": {
    "desc": "stack pair in one column",
-   "k": 58,
-   "n": 86,
-   "rate": 0.6744,
+   "k": 50,
+   "n": 73,
+   "rate": 0.6849,
    "by_dataset": {
     "amsnet": {
      "k": 5,
@@ -1454,27 +1456,27 @@
      "rate": 0.5556
     },
     "analoggenie": {
-     "k": 30,
-     "n": 50,
-     "rate": 0.6
+     "k": 25,
+     "n": 40,
+     "rate": 0.625
     },
     "analogretriever": {
-     "k": 10,
-     "n": 14,
-     "rate": 0.7143
+     "k": 9,
+     "n": 13,
+     "rate": 0.6923
     },
     "image2net": {
-     "k": 13,
-     "n": 13,
+     "k": 11,
+     "n": 11,
      "rate": 1.0
     }
    }
   },
   "stack_same_col@low": {
    "desc": "stack pair in one column (brief confidence low)",
-   "k": 58,
-   "n": 86,
-   "rate": 0.6744,
+   "k": 50,
+   "n": 73,
+   "rate": 0.6849,
    "by_dataset": {
     "amsnet": {
      "k": 5,
@@ -1482,42 +1484,42 @@
      "rate": 0.5556
     },
     "analoggenie": {
-     "k": 30,
-     "n": 50,
-     "rate": 0.6
+     "k": 25,
+     "n": 40,
+     "rate": 0.625
     },
     "analogretriever": {
-     "k": 10,
-     "n": 14,
-     "rate": 0.7143
+     "k": 9,
+     "n": 13,
+     "rate": 0.6923
     },
     "image2net": {
-     "k": 13,
-     "n": 13,
+     "k": 11,
+     "n": 11,
      "rate": 1.0
     }
    }
   },
   "tail_centred": {
    "desc": "tail centred on its pair's axis (within 0.35 pitch)",
-   "k": 722,
-   "n": 1009,
-   "rate": 0.7156,
+   "k": 660,
+   "n": 912,
+   "rate": 0.7237,
    "by_dataset": {
     "amsnet": {
-     "k": 67,
-     "n": 76,
-     "rate": 0.8816
+     "k": 61,
+     "n": 70,
+     "rate": 0.8714
     },
     "analoggenie": {
-     "k": 438,
-     "n": 682,
-     "rate": 0.6422
+     "k": 396,
+     "n": 611,
+     "rate": 0.6481
     },
     "analogretriever": {
-     "k": 133,
-     "n": 147,
-     "rate": 0.9048
+     "k": 123,
+     "n": 132,
+     "rate": 0.9318
     },
     "circuitthink": {
      "k": 8,
@@ -1525,32 +1527,32 @@
      "rate": 1.0
     },
     "image2net": {
-     "k": 76,
-     "n": 96,
-     "rate": 0.7917
+     "k": 72,
+     "n": 91,
+     "rate": 0.7912
     }
    }
   },
   "tail_centred@high": {
    "desc": "tail centred on its pair's axis (within 0.35 pitch) (brief confidence high)",
-   "k": 573,
-   "n": 686,
-   "rate": 0.8353,
+   "k": 521,
+   "n": 615,
+   "rate": 0.8472,
    "by_dataset": {
     "amsnet": {
-     "k": 63,
-     "n": 66,
-     "rate": 0.9545
+     "k": 57,
+     "n": 60,
+     "rate": 0.95
     },
     "analoggenie": {
-     "k": 350,
-     "n": 444,
-     "rate": 0.7883
+     "k": 312,
+     "n": 389,
+     "rate": 0.8021
     },
     "analogretriever": {
-     "k": 98,
-     "n": 105,
-     "rate": 0.9333
+     "k": 92,
+     "n": 97,
+     "rate": 0.9485
     },
     "circuitthink": {
      "k": 8,
@@ -1558,17 +1560,17 @@
      "rate": 1.0
     },
     "image2net": {
-     "k": 54,
-     "n": 63,
-     "rate": 0.8571
+     "k": 52,
+     "n": 61,
+     "rate": 0.8525
     }
    }
   },
   "tail_centred@low": {
    "desc": "tail centred on its pair's axis (within 0.35 pitch) (brief confidence low)",
-   "k": 58,
-   "n": 81,
-   "rate": 0.716,
+   "k": 54,
+   "n": 77,
+   "rate": 0.7013,
    "by_dataset": {
     "amsnet": {
      "k": 1,
@@ -1576,9 +1578,9 @@
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 44,
-     "n": 67,
-     "rate": 0.6567
+     "k": 40,
+     "n": 63,
+     "rate": 0.6349
     },
     "analogretriever": {
      "k": 11,
@@ -1594,9 +1596,9 @@
   },
   "tail_centred@medium": {
    "desc": "tail centred on its pair's axis (within 0.35 pitch) (brief confidence medium)",
-   "k": 91,
-   "n": 242,
-   "rate": 0.376,
+   "k": 85,
+   "n": 220,
+   "rate": 0.3864,
    "by_dataset": {
     "amsnet": {
      "k": 3,
@@ -1605,41 +1607,41 @@
     },
     "analoggenie": {
      "k": 44,
-     "n": 171,
-     "rate": 0.2573
+     "n": 159,
+     "rate": 0.2767
     },
     "analogretriever": {
-     "k": 24,
-     "n": 31,
-     "rate": 0.7742
+     "k": 20,
+     "n": 24,
+     "rate": 0.8333
     },
     "image2net": {
-     "k": 20,
-     "n": 31,
-     "rate": 0.6452
+     "k": 18,
+     "n": 28,
+     "rate": 0.6429
     }
    }
   },
   "tail_outside_pair": {
    "desc": "tail on the rail side of its pair (below an NMOS pair, above a PMOS one)",
-   "k": 891,
-   "n": 1009,
-   "rate": 0.8831,
+   "k": 801,
+   "n": 912,
+   "rate": 0.8783,
    "by_dataset": {
     "amsnet": {
-     "k": 76,
-     "n": 76,
+     "k": 70,
+     "n": 70,
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 573,
-     "n": 682,
-     "rate": 0.8402
+     "k": 508,
+     "n": 611,
+     "rate": 0.8314
     },
     "analogretriever": {
-     "k": 145,
-     "n": 147,
-     "rate": 0.9864
+     "k": 131,
+     "n": 132,
+     "rate": 0.9924
     },
     "circuitthink": {
      "k": 8,
@@ -1647,31 +1649,31 @@
      "rate": 1.0
     },
     "image2net": {
-     "k": 89,
-     "n": 96,
-     "rate": 0.9271
+     "k": 84,
+     "n": 91,
+     "rate": 0.9231
     }
    }
   },
   "tail_outside_pair@high": {
    "desc": "tail on the rail side of its pair (below an NMOS pair, above a PMOS one) (brief confidence high)",
-   "k": 661,
-   "n": 686,
-   "rate": 0.9636,
+   "k": 594,
+   "n": 615,
+   "rate": 0.9659,
    "by_dataset": {
     "amsnet": {
-     "k": 66,
-     "n": 66,
+     "k": 60,
+     "n": 60,
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 419,
-     "n": 444,
-     "rate": 0.9437
+     "k": 368,
+     "n": 389,
+     "rate": 0.946
     },
     "analogretriever": {
-     "k": 105,
-     "n": 105,
+     "k": 97,
+     "n": 97,
      "rate": 1.0
     },
     "circuitthink": {
@@ -1680,17 +1682,17 @@
      "rate": 1.0
     },
     "image2net": {
-     "k": 63,
-     "n": 63,
+     "k": 61,
+     "n": 61,
      "rate": 1.0
     }
    }
   },
   "tail_outside_pair@low": {
    "desc": "tail on the rail side of its pair (below an NMOS pair, above a PMOS one) (brief confidence low)",
-   "k": 63,
-   "n": 81,
-   "rate": 0.7778,
+   "k": 59,
+   "n": 77,
+   "rate": 0.7662,
    "by_dataset": {
     "amsnet": {
      "k": 1,
@@ -1698,9 +1700,9 @@
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 49,
-     "n": 67,
-     "rate": 0.7313
+     "k": 45,
+     "n": 63,
+     "rate": 0.7143
     },
     "analogretriever": {
      "k": 11,
@@ -1716,9 +1718,9 @@
   },
   "tail_outside_pair@medium": {
    "desc": "tail on the rail side of its pair (below an NMOS pair, above a PMOS one) (brief confidence medium)",
-   "k": 167,
-   "n": 242,
-   "rate": 0.6901,
+   "k": 148,
+   "n": 220,
+   "rate": 0.6727,
    "by_dataset": {
     "amsnet": {
      "k": 9,
@@ -1726,88 +1728,88 @@
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 105,
-     "n": 171,
-     "rate": 0.614
+     "k": 95,
+     "n": 159,
+     "rate": 0.5975
     },
     "analogretriever": {
-     "k": 29,
-     "n": 31,
-     "rate": 0.9355
+     "k": 23,
+     "n": 24,
+     "rate": 0.9583
     },
     "image2net": {
-     "k": 24,
-     "n": 31,
-     "rate": 0.7742
+     "k": 21,
+     "n": 28,
+     "rate": 0.75
     }
    }
   },
   "vertical_cap": {
    "desc": "cap drawn vertically",
-   "k": 1616,
-   "n": 2839,
-   "rate": 0.5692,
+   "k": 1516,
+   "n": 2655,
+   "rate": 0.571,
    "by_dataset": {
     "amsnet": {
-     "k": 91,
-     "n": 133,
-     "rate": 0.6842
+     "k": 87,
+     "n": 129,
+     "rate": 0.6744
     },
     "analoggenie": {
-     "k": 745,
-     "n": 1144,
-     "rate": 0.6512
+     "k": 697,
+     "n": 1055,
+     "rate": 0.6607
     },
     "analogretriever": {
-     "k": 350,
-     "n": 756,
-     "rate": 0.463
+     "k": 340,
+     "n": 734,
+     "rate": 0.4632
     },
     "circuitthink": {
-     "k": 25,
-     "n": 44,
-     "rate": 0.5682
+     "k": 23,
+     "n": 42,
+     "rate": 0.5476
     },
     "image2net": {
-     "k": 405,
-     "n": 762,
-     "rate": 0.5315
+     "k": 369,
+     "n": 695,
+     "rate": 0.5309
     }
    }
   },
   "vertical_diode": {
    "desc": "diode drawn vertically",
-   "k": 306,
-   "n": 468,
-   "rate": 0.6538,
+   "k": 299,
+   "n": 454,
+   "rate": 0.6586,
    "by_dataset": {
     "analoggenie": {
      "k": 49,
-     "n": 115,
-     "rate": 0.4261
+     "n": 112,
+     "rate": 0.4375
     },
     "analogretriever": {
-     "k": 145,
-     "n": 190,
-     "rate": 0.7632
+     "k": 140,
+     "n": 184,
+     "rate": 0.7609
     },
     "image2net": {
-     "k": 112,
-     "n": 163,
-     "rate": 0.6871
+     "k": 110,
+     "n": 158,
+     "rate": 0.6962
     }
    }
   },
   "vertical_ind": {
    "desc": "ind drawn vertically",
-   "k": 344,
-   "n": 588,
-   "rate": 0.585,
+   "k": 310,
+   "n": 529,
+   "rate": 0.586,
    "by_dataset": {
     "analoggenie": {
-     "k": 212,
-     "n": 395,
-     "rate": 0.5367
+     "k": 188,
+     "n": 348,
+     "rate": 0.5402
     },
     "analogretriever": {
      "k": 32,
@@ -1815,88 +1817,88 @@
      "rate": 0.7442
     },
     "circuitthink": {
-     "k": 11,
-     "n": 13,
-     "rate": 0.8462
+     "k": 7,
+     "n": 9,
+     "rate": 0.7778
     },
     "image2net": {
-     "k": 89,
-     "n": 137,
-     "rate": 0.6496
+     "k": 83,
+     "n": 129,
+     "rate": 0.6434
     }
    }
   },
   "vertical_isrc": {
    "desc": "isrc drawn vertically",
-   "k": 1028,
-   "n": 1043,
-   "rate": 0.9856,
+   "k": 977,
+   "n": 992,
+   "rate": 0.9849,
    "by_dataset": {
     "amsnet": {
-     "k": 154,
-     "n": 158,
-     "rate": 0.9747
+     "k": 148,
+     "n": 152,
+     "rate": 0.9737
     },
     "analoggenie": {
-     "k": 353,
-     "n": 356,
-     "rate": 0.9916
+     "k": 330,
+     "n": 333,
+     "rate": 0.991
     },
     "analogretriever": {
-     "k": 367,
-     "n": 370,
-     "rate": 0.9919
+     "k": 354,
+     "n": 357,
+     "rate": 0.9916
     },
     "circuitthink": {
-     "k": 38,
-     "n": 40,
-     "rate": 0.95
+     "k": 36,
+     "n": 38,
+     "rate": 0.9474
     },
     "image2net": {
-     "k": 116,
-     "n": 119,
-     "rate": 0.9748
+     "k": 109,
+     "n": 112,
+     "rate": 0.9732
     }
    }
   },
   "vertical_res": {
    "desc": "res drawn vertically",
-   "k": 4719,
-   "n": 6031,
-   "rate": 0.7825,
+   "k": 4477,
+   "n": 5730,
+   "rate": 0.7813,
    "by_dataset": {
     "amsnet": {
-     "k": 260,
-     "n": 343,
-     "rate": 0.758
+     "k": 255,
+     "n": 333,
+     "rate": 0.7658
     },
     "analoggenie": {
-     "k": 1518,
-     "n": 1695,
-     "rate": 0.8956
+     "k": 1426,
+     "n": 1594,
+     "rate": 0.8946
     },
     "analogretriever": {
-     "k": 1885,
-     "n": 2564,
-     "rate": 0.7352
+     "k": 1822,
+     "n": 2472,
+     "rate": 0.7371
     },
     "circuitthink": {
-     "k": 26,
-     "n": 36,
-     "rate": 0.7222
+     "k": 23,
+     "n": 33,
+     "rate": 0.697
     },
     "image2net": {
-     "k": 1030,
-     "n": 1393,
-     "rate": 0.7394
+     "k": 951,
+     "n": 1298,
+     "rate": 0.7327
     }
    }
   },
   "vertical_vsrc": {
    "desc": "vsrc drawn vertically",
-   "k": 635,
-   "n": 671,
-   "rate": 0.9463,
+   "k": 621,
+   "n": 657,
+   "rate": 0.9452,
    "by_dataset": {
     "amsnet": {
      "k": 55,
@@ -1909,9 +1911,9 @@
      "rate": 0.9245
     },
     "analogretriever": {
-     "k": 319,
-     "n": 337,
-     "rate": 0.9466
+     "k": 316,
+     "n": 334,
+     "rate": 0.9461
     },
     "circuitthink": {
      "k": 3,
@@ -1919,17 +1921,17 @@
      "rate": 1.0
     },
     "image2net": {
-     "k": 209,
-     "n": 220,
-     "rate": 0.95
+     "k": 198,
+     "n": 209,
+     "rate": 0.9474
     }
    }
   },
   "xcoupled_level": {
    "desc": "cross_coupled halves on one row",
-   "k": 104,
-   "n": 114,
-   "rate": 0.9123,
+   "k": 86,
+   "n": 96,
+   "rate": 0.8958,
    "by_dataset": {
     "amsnet": {
      "k": 1,
@@ -1937,9 +1939,9 @@
      "rate": 0.5
     },
     "analoggenie": {
-     "k": 79,
-     "n": 86,
-     "rate": 0.9186
+     "k": 65,
+     "n": 72,
+     "rate": 0.9028
     },
     "analogretriever": {
      "k": 4,
@@ -1947,22 +1949,22 @@
      "rate": 0.6667
     },
     "circuitthink": {
-     "k": 7,
-     "n": 7,
+     "k": 5,
+     "n": 5,
      "rate": 1.0
     },
     "image2net": {
-     "k": 13,
-     "n": 13,
+     "k": 11,
+     "n": 11,
      "rate": 1.0
     }
    }
   },
   "xcoupled_level@high": {
    "desc": "cross_coupled halves on one row (brief confidence high)",
-   "k": 50,
-   "n": 55,
-   "rate": 0.9091,
+   "k": 42,
+   "n": 47,
+   "rate": 0.8936,
    "by_dataset": {
     "amsnet": {
      "k": 1,
@@ -1970,9 +1972,9 @@
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 38,
-     "n": 42,
-     "rate": 0.9048
+     "k": 30,
+     "n": 34,
+     "rate": 0.8824
     },
     "analogretriever": {
      "k": 2,
@@ -1993,9 +1995,9 @@
   },
   "xcoupled_level@medium": {
    "desc": "cross_coupled halves on one row (brief confidence medium)",
-   "k": 54,
-   "n": 59,
-   "rate": 0.9153,
+   "k": 44,
+   "n": 49,
+   "rate": 0.898,
    "by_dataset": {
     "amsnet": {
      "k": 0,
@@ -2003,9 +2005,9 @@
      "rate": 0.0
     },
     "analoggenie": {
-     "k": 41,
-     "n": 44,
-     "rate": 0.9318
+     "k": 35,
+     "n": 38,
+     "rate": 0.9211
     },
     "analogretriever": {
      "k": 2,
@@ -2013,22 +2015,22 @@
      "rate": 0.6667
     },
     "circuitthink": {
-     "k": 6,
-     "n": 6,
+     "k": 4,
+     "n": 4,
      "rate": 1.0
     },
     "image2net": {
-     "k": 5,
-     "n": 5,
+     "k": 3,
+     "n": 3,
      "rate": 1.0
     }
    }
   },
   "xcoupled_level_mirrored": {
    "desc": "cross_coupled halves level and mirrored",
-   "k": 103,
-   "n": 114,
-   "rate": 0.9035,
+   "k": 85,
+   "n": 96,
+   "rate": 0.8854,
    "by_dataset": {
     "amsnet": {
      "k": 1,
@@ -2036,9 +2038,9 @@
      "rate": 0.5
     },
     "analoggenie": {
-     "k": 79,
-     "n": 86,
-     "rate": 0.9186
+     "k": 65,
+     "n": 72,
+     "rate": 0.9028
     },
     "analogretriever": {
      "k": 3,
@@ -2046,22 +2048,22 @@
      "rate": 0.5
     },
     "circuitthink": {
-     "k": 7,
-     "n": 7,
+     "k": 5,
+     "n": 5,
      "rate": 1.0
     },
     "image2net": {
-     "k": 13,
-     "n": 13,
+     "k": 11,
+     "n": 11,
      "rate": 1.0
     }
    }
   },
   "xcoupled_level_mirrored@high": {
    "desc": "cross_coupled halves level and mirrored (brief confidence high)",
-   "k": 50,
-   "n": 55,
-   "rate": 0.9091,
+   "k": 42,
+   "n": 47,
+   "rate": 0.8936,
    "by_dataset": {
     "amsnet": {
      "k": 1,
@@ -2069,9 +2071,9 @@
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 38,
-     "n": 42,
-     "rate": 0.9048
+     "k": 30,
+     "n": 34,
+     "rate": 0.8824
     },
     "analogretriever": {
      "k": 2,
@@ -2092,9 +2094,9 @@
   },
   "xcoupled_level_mirrored@medium": {
    "desc": "cross_coupled halves level and mirrored (brief confidence medium)",
-   "k": 53,
-   "n": 59,
-   "rate": 0.8983,
+   "k": 43,
+   "n": 49,
+   "rate": 0.8776,
    "by_dataset": {
     "amsnet": {
      "k": 0,
@@ -2102,9 +2104,9 @@
      "rate": 0.0
     },
     "analoggenie": {
-     "k": 41,
-     "n": 44,
-     "rate": 0.9318
+     "k": 35,
+     "n": 38,
+     "rate": 0.9211
     },
     "analogretriever": {
      "k": 1,
@@ -2112,22 +2114,22 @@
      "rate": 0.3333
     },
     "circuitthink": {
-     "k": 6,
-     "n": 6,
+     "k": 4,
+     "n": 4,
      "rate": 1.0
     },
     "image2net": {
-     "k": 5,
-     "n": 5,
+     "k": 3,
+     "n": 3,
      "rate": 1.0
     }
    }
   },
   "xcoupled_mirrored": {
    "desc": "cross_coupled halves mirror images (opposite gate sides)",
-   "k": 111,
-   "n": 114,
-   "rate": 0.9737,
+   "k": 93,
+   "n": 96,
+   "rate": 0.9688,
    "by_dataset": {
     "amsnet": {
      "k": 2,
@@ -2135,9 +2137,9 @@
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 84,
-     "n": 86,
-     "rate": 0.9767
+     "k": 70,
+     "n": 72,
+     "rate": 0.9722
     },
     "analogretriever": {
      "k": 5,
@@ -2145,21 +2147,21 @@
      "rate": 0.8333
     },
     "circuitthink": {
-     "k": 7,
-     "n": 7,
+     "k": 5,
+     "n": 5,
      "rate": 1.0
     },
     "image2net": {
-     "k": 13,
-     "n": 13,
+     "k": 11,
+     "n": 11,
      "rate": 1.0
     }
    }
   },
   "xcoupled_mirrored@high": {
    "desc": "cross_coupled halves mirror images (opposite gate sides) (brief confidence high)",
-   "k": 55,
-   "n": 55,
+   "k": 47,
+   "n": 47,
    "rate": 1.0,
    "by_dataset": {
     "amsnet": {
@@ -2168,8 +2170,8 @@
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 42,
-     "n": 42,
+     "k": 34,
+     "n": 34,
      "rate": 1.0
     },
     "analogretriever": {
@@ -2191,9 +2193,9 @@
   },
   "xcoupled_mirrored@medium": {
    "desc": "cross_coupled halves mirror images (opposite gate sides) (brief confidence medium)",
-   "k": 56,
-   "n": 59,
-   "rate": 0.9492,
+   "k": 46,
+   "n": 49,
+   "rate": 0.9388,
    "by_dataset": {
     "amsnet": {
      "k": 1,
@@ -2201,9 +2203,9 @@
      "rate": 1.0
     },
     "analoggenie": {
-     "k": 42,
-     "n": 44,
-     "rate": 0.9545
+     "k": 36,
+     "n": 38,
+     "rate": 0.9474
     },
     "analogretriever": {
      "k": 2,
@@ -2211,13 +2213,13 @@
      "rate": 0.6667
     },
     "circuitthink": {
-     "k": 6,
-     "n": 6,
+     "k": 4,
+     "n": 4,
      "rate": 1.0
     },
     "image2net": {
-     "k": 5,
-     "n": 5,
+     "k": 3,
+     "n": 3,
      "rate": 1.0
     }
    }
@@ -2226,16 +2228,16 @@
  "categorical": {
   "bias_diode_position": {
    "desc": "bias-branch diode relative to the devices it biases",
-   "n": 1463,
+   "n": 1380,
    "counts": {
-    "between": 324,
-    "left": 773,
-    "right": 366
+    "between": 299,
+    "left": 738,
+    "right": 343
    },
    "rates": {
-    "between": 0.2215,
-    "left": 0.5284,
-    "right": 0.2502
+    "between": 0.2167,
+    "left": 0.5348,
+    "right": 0.2486
    },
    "by_dataset": {
     "amsnet": {
@@ -2252,29 +2254,29 @@
      }
     },
     "analoggenie": {
-     "n": 1110,
+     "n": 1041,
      "counts": {
-      "between": 277,
-      "left": 544,
-      "right": 289
+      "between": 252,
+      "left": 518,
+      "right": 271
      },
      "rates": {
-      "between": 0.2495,
-      "left": 0.4901,
-      "right": 0.2604
+      "between": 0.2421,
+      "left": 0.4976,
+      "right": 0.2603
      }
     },
     "analogretriever": {
-     "n": 126,
+     "n": 122,
      "counts": {
       "between": 10,
-      "left": 88,
-      "right": 28
+      "left": 85,
+      "right": 27
      },
      "rates": {
-      "between": 0.0794,
-      "left": 0.6984,
-      "right": 0.2222
+      "between": 0.082,
+      "left": 0.6967,
+      "right": 0.2213
      }
     },
     "circuitthink": {
@@ -2291,67 +2293,67 @@
      }
     },
     "image2net": {
-     "n": 160,
+     "n": 150,
      "counts": {
       "between": 32,
-      "left": 95,
-      "right": 33
+      "left": 89,
+      "right": 29
      },
      "rates": {
-      "between": 0.2,
-      "left": 0.5938,
-      "right": 0.2062
+      "between": 0.2133,
+      "left": 0.5933,
+      "right": 0.1933
      }
     }
    }
   },
   "diffpair_gates": {
    "desc": "gate style of level diff-pair halves",
-   "n": 877,
+   "n": 793,
    "counts": {
-    "inward": 34,
-    "outward": 756,
-    "same_side": 87
+    "inward": 30,
+    "outward": 684,
+    "same_side": 79
    },
    "rates": {
-    "inward": 0.0388,
-    "outward": 0.862,
-    "same_side": 0.0992
+    "inward": 0.0378,
+    "outward": 0.8625,
+    "same_side": 0.0996
    },
    "by_dataset": {
     "amsnet": {
-     "n": 75,
+     "n": 69,
      "counts": {
-      "outward": 75
+      "outward": 69
      },
      "rates": {
       "outward": 1.0
      }
     },
     "analoggenie": {
-     "n": 540,
+     "n": 479,
      "counts": {
-      "inward": 28,
-      "outward": 447,
-      "same_side": 65
+      "inward": 25,
+      "outward": 397,
+      "same_side": 57
      },
      "rates": {
-      "inward": 0.0519,
-      "outward": 0.8278,
-      "same_side": 0.1204
+      "inward": 0.0522,
+      "outward": 0.8288,
+      "same_side": 0.119
      }
     },
     "analogretriever": {
-     "n": 161,
+     "n": 149,
      "counts": {
       "inward": 1,
-      "outward": 148,
+      "outward": 136,
       "same_side": 12
      },
      "rates": {
-      "inward": 0.0062,
-      "outward": 0.9193,
-      "same_side": 0.0745
+      "inward": 0.0067,
+      "outward": 0.9128,
+      "same_side": 0.0805
      }
     },
     "circuitthink": {
@@ -2364,65 +2366,65 @@
      }
     },
     "image2net": {
-     "n": 92,
+     "n": 87,
      "counts": {
-      "inward": 5,
-      "outward": 77,
+      "inward": 4,
+      "outward": 73,
       "same_side": 10
      },
      "rates": {
-      "inward": 0.0543,
-      "outward": 0.837,
-      "same_side": 0.1087
+      "inward": 0.046,
+      "outward": 0.8391,
+      "same_side": 0.1149
      }
     }
    }
   },
   "diffpair_gates@high": {
    "desc": "gate style of level diff-pair halves (high)",
-   "n": 329,
+   "n": 305,
    "counts": {
-    "inward": 8,
-    "outward": 315,
+    "inward": 6,
+    "outward": 293,
     "same_side": 6
    },
    "rates": {
-    "inward": 0.0243,
-    "outward": 0.9574,
-    "same_side": 0.0182
+    "inward": 0.0197,
+    "outward": 0.9607,
+    "same_side": 0.0197
    },
    "by_dataset": {
     "amsnet": {
-     "n": 66,
+     "n": 61,
      "counts": {
-      "outward": 66
+      "outward": 61
      },
      "rates": {
       "outward": 1.0
      }
     },
     "analoggenie": {
-     "n": 142,
+     "n": 130,
      "counts": {
-      "inward": 7,
-      "outward": 131,
+      "inward": 5,
+      "outward": 121,
       "same_side": 4
      },
      "rates": {
-      "inward": 0.0493,
-      "outward": 0.9225,
-      "same_side": 0.0282
+      "inward": 0.0385,
+      "outward": 0.9308,
+      "same_side": 0.0308
      }
     },
     "analogretriever": {
-     "n": 76,
+     "n": 69,
      "counts": {
       "inward": 1,
-      "outward": 75
+      "outward": 68
      },
      "rates": {
-      "inward": 0.0132,
-      "outward": 0.9868
+      "inward": 0.0145,
+      "outward": 0.9855
      }
     },
     "circuitthink": {
@@ -2449,16 +2451,16 @@
   },
   "diffpair_gates@low": {
    "desc": "gate style of level diff-pair halves (low)",
-   "n": 116,
+   "n": 107,
    "counts": {
     "inward": 8,
-    "outward": 93,
+    "outward": 84,
     "same_side": 15
    },
    "rates": {
-    "inward": 0.069,
-    "outward": 0.8017,
-    "same_side": 0.1293
+    "inward": 0.0748,
+    "outward": 0.785,
+    "same_side": 0.1402
    },
    "by_dataset": {
     "amsnet": {
@@ -2471,16 +2473,16 @@
      }
     },
     "analoggenie": {
-     "n": 72,
+     "n": 63,
      "counts": {
       "inward": 6,
-      "outward": 59,
+      "outward": 50,
       "same_side": 7
      },
      "rates": {
-      "inward": 0.0833,
-      "outward": 0.8194,
-      "same_side": 0.0972
+      "inward": 0.0952,
+      "outward": 0.7937,
+      "same_side": 0.1111
      }
     },
     "analogretriever": {
@@ -2520,49 +2522,49 @@
   },
   "diffpair_gates@medium": {
    "desc": "gate style of level diff-pair halves (medium)",
-   "n": 432,
+   "n": 381,
    "counts": {
-    "inward": 18,
-    "outward": 348,
-    "same_side": 66
+    "inward": 16,
+    "outward": 307,
+    "same_side": 58
    },
    "rates": {
-    "inward": 0.0417,
-    "outward": 0.8056,
-    "same_side": 0.1528
+    "inward": 0.042,
+    "outward": 0.8058,
+    "same_side": 0.1522
    },
    "by_dataset": {
     "amsnet": {
-     "n": 5,
+     "n": 4,
      "counts": {
-      "outward": 5
+      "outward": 4
      },
      "rates": {
       "outward": 1.0
      }
     },
     "analoggenie": {
-     "n": 326,
+     "n": 286,
      "counts": {
-      "inward": 15,
-      "outward": 257,
-      "same_side": 54
+      "inward": 14,
+      "outward": 226,
+      "same_side": 46
      },
      "rates": {
-      "inward": 0.046,
-      "outward": 0.7883,
-      "same_side": 0.1656
+      "inward": 0.049,
+      "outward": 0.7902,
+      "same_side": 0.1608
      }
     },
     "analogretriever": {
-     "n": 61,
+     "n": 56,
      "counts": {
-      "outward": 52,
+      "outward": 47,
       "same_side": 9
      },
      "rates": {
-      "outward": 0.8525,
-      "same_side": 0.1475
+      "outward": 0.8393,
+      "same_side": 0.1607
      }
     },
     "circuitthink": {
@@ -2575,71 +2577,71 @@
      }
     },
     "image2net": {
-     "n": 35,
+     "n": 30,
      "counts": {
-      "inward": 3,
-      "outward": 29,
+      "inward": 2,
+      "outward": 25,
       "same_side": 3
      },
      "rates": {
-      "inward": 0.0857,
-      "outward": 0.8286,
-      "same_side": 0.0857
+      "inward": 0.0667,
+      "outward": 0.8333,
+      "same_side": 0.1
      }
     }
    }
   },
   "diffpair_inputs_sides": {
    "desc": "sides of the input ports on the gates of a recognised pair",
-   "n": 294,
+   "n": 276,
    "counts": {
-    "opposite_LR": 131,
-    "other": 75,
-    "same_side": 88
+    "opposite_LR": 119,
+    "other": 72,
+    "same_side": 85
    },
    "rates": {
-    "opposite_LR": 0.4456,
-    "other": 0.2551,
-    "same_side": 0.2993
+    "opposite_LR": 0.4312,
+    "other": 0.2609,
+    "same_side": 0.308
    },
    "by_dataset": {
     "amsnet": {
-     "n": 58,
+     "n": 53,
      "counts": {
-      "opposite_LR": 32,
+      "opposite_LR": 29,
       "other": 7,
-      "same_side": 19
+      "same_side": 17
      },
      "rates": {
-      "opposite_LR": 0.5517,
-      "other": 0.1207,
-      "same_side": 0.3276
+      "opposite_LR": 0.5472,
+      "other": 0.1321,
+      "same_side": 0.3208
      }
     },
     "analoggenie": {
-     "n": 122,
+     "n": 113,
      "counts": {
-      "opposite_LR": 46,
-      "other": 31,
+      "opposite_LR": 39,
+      "other": 29,
       "same_side": 45
      },
      "rates": {
-      "opposite_LR": 0.377,
-      "other": 0.2541,
-      "same_side": 0.3689
+      "opposite_LR": 0.3451,
+      "other": 0.2566,
+      "same_side": 0.3982
      }
     },
     "analogretriever": {
-     "n": 69,
+     "n": 66,
      "counts": {
-      "opposite_LR": 41,
-      "other": 20,
+      "opposite_LR": 39,
+      "other": 19,
       "same_side": 8
      },
      "rates": {
-      "opposite_LR": 0.5942,
-      "other": 0.2899,
-      "same_side": 0.1159
+      "opposite_LR": 0.5909,
+      "other": 0.2879,
+      "same_side": 0.1212
      }
     },
     "circuitthink": {
@@ -2656,71 +2658,71 @@
      }
     },
     "image2net": {
-     "n": 41,
+     "n": 40,
      "counts": {
       "opposite_LR": 10,
       "other": 16,
-      "same_side": 15
+      "same_side": 14
      },
      "rates": {
-      "opposite_LR": 0.2439,
-      "other": 0.3902,
-      "same_side": 0.3659
+      "opposite_LR": 0.25,
+      "other": 0.4,
+      "same_side": 0.35
      }
     }
    }
   },
   "diffpair_inputs_sides@high": {
    "desc": "sides of the input ports on the gates of a recognised pair (high)",
-   "n": 245,
+   "n": 232,
    "counts": {
-    "opposite_LR": 103,
-    "other": 65,
-    "same_side": 77
+    "opposite_LR": 95,
+    "other": 63,
+    "same_side": 74
    },
    "rates": {
-    "opposite_LR": 0.4204,
-    "other": 0.2653,
-    "same_side": 0.3143
+    "opposite_LR": 0.4095,
+    "other": 0.2716,
+    "same_side": 0.319
    },
    "by_dataset": {
     "amsnet": {
-     "n": 56,
+     "n": 51,
      "counts": {
-      "opposite_LR": 30,
+      "opposite_LR": 27,
       "other": 7,
-      "same_side": 19
+      "same_side": 17
      },
      "rates": {
-      "opposite_LR": 0.5357,
-      "other": 0.125,
-      "same_side": 0.3393
+      "opposite_LR": 0.5294,
+      "other": 0.1373,
+      "same_side": 0.3333
      }
     },
     "analoggenie": {
-     "n": 97,
+     "n": 93,
      "counts": {
-      "opposite_LR": 33,
-      "other": 28,
+      "opposite_LR": 30,
+      "other": 27,
       "same_side": 36
      },
      "rates": {
-      "opposite_LR": 0.3402,
-      "other": 0.2887,
-      "same_side": 0.3711
+      "opposite_LR": 0.3226,
+      "other": 0.2903,
+      "same_side": 0.3871
      }
     },
     "analogretriever": {
-     "n": 57,
+     "n": 54,
      "counts": {
-      "opposite_LR": 31,
-      "other": 18,
+      "opposite_LR": 29,
+      "other": 17,
       "same_side": 8
      },
      "rates": {
-      "opposite_LR": 0.5439,
-      "other": 0.3158,
-      "same_side": 0.1404
+      "opposite_LR": 0.537,
+      "other": 0.3148,
+      "same_side": 0.1481
      }
     },
     "circuitthink": {
@@ -2735,32 +2737,32 @@
      }
     },
     "image2net": {
-     "n": 32,
+     "n": 31,
      "counts": {
       "opposite_LR": 7,
       "other": 12,
-      "same_side": 13
+      "same_side": 12
      },
      "rates": {
-      "opposite_LR": 0.2188,
-      "other": 0.375,
-      "same_side": 0.4062
+      "opposite_LR": 0.2258,
+      "other": 0.3871,
+      "same_side": 0.3871
      }
     }
    }
   },
   "diffpair_inputs_sides@low": {
    "desc": "sides of the input ports on the gates of a recognised pair (low)",
-   "n": 49,
+   "n": 44,
    "counts": {
-    "opposite_LR": 28,
-    "other": 10,
+    "opposite_LR": 24,
+    "other": 9,
     "same_side": 11
    },
    "rates": {
-    "opposite_LR": 0.5714,
-    "other": 0.2041,
-    "same_side": 0.2245
+    "opposite_LR": 0.5455,
+    "other": 0.2045,
+    "same_side": 0.25
    },
    "by_dataset": {
     "amsnet": {
@@ -2773,16 +2775,16 @@
      }
     },
     "analoggenie": {
-     "n": 25,
+     "n": 20,
      "counts": {
-      "opposite_LR": 13,
-      "other": 3,
+      "opposite_LR": 9,
+      "other": 2,
       "same_side": 9
      },
      "rates": {
-      "opposite_LR": 0.52,
-      "other": 0.12,
-      "same_side": 0.36
+      "opposite_LR": 0.45,
+      "other": 0.1,
+      "same_side": 0.45
      }
     },
     "analogretriever": {
@@ -2822,55 +2824,55 @@
   },
   "in_pair_sides": {
    "desc": "sides of the two ports of an in name pair (vinp/vinn, outp/outn)",
-   "n": 344,
+   "n": 316,
    "counts": {
-    "opposite_LR": 137,
-    "other": 80,
-    "same_side": 127
+    "opposite_LR": 123,
+    "other": 75,
+    "same_side": 118
    },
    "rates": {
-    "opposite_LR": 0.3983,
-    "other": 0.2326,
-    "same_side": 0.3692
+    "opposite_LR": 0.3892,
+    "other": 0.2373,
+    "same_side": 0.3734
    },
    "by_dataset": {
     "amsnet": {
-     "n": 60,
+     "n": 54,
      "counts": {
-      "opposite_LR": 30,
+      "opposite_LR": 27,
       "other": 7,
-      "same_side": 23
-     },
-     "rates": {
-      "opposite_LR": 0.5,
-      "other": 0.1167,
-      "same_side": 0.3833
-     }
-    },
-    "analoggenie": {
-     "n": 133,
-     "counts": {
-      "opposite_LR": 45,
-      "other": 31,
-      "same_side": 57
-     },
-     "rates": {
-      "opposite_LR": 0.3383,
-      "other": 0.2331,
-      "same_side": 0.4286
-     }
-    },
-    "analogretriever": {
-     "n": 91,
-     "counts": {
-      "opposite_LR": 45,
-      "other": 26,
       "same_side": 20
      },
      "rates": {
-      "opposite_LR": 0.4945,
-      "other": 0.2857,
-      "same_side": 0.2198
+      "opposite_LR": 0.5,
+      "other": 0.1296,
+      "same_side": 0.3704
+     }
+    },
+    "analoggenie": {
+     "n": 119,
+     "counts": {
+      "opposite_LR": 38,
+      "other": 28,
+      "same_side": 53
+     },
+     "rates": {
+      "opposite_LR": 0.3193,
+      "other": 0.2353,
+      "same_side": 0.4454
+     }
+    },
+    "analogretriever": {
+     "n": 88,
+     "counts": {
+      "opposite_LR": 43,
+      "other": 25,
+      "same_side": 20
+     },
+     "rates": {
+      "opposite_LR": 0.4886,
+      "other": 0.2841,
+      "same_side": 0.2273
      }
     },
     "circuitthink": {
@@ -2887,32 +2889,32 @@
      }
     },
     "image2net": {
-     "n": 55,
+     "n": 50,
      "counts": {
-      "opposite_LR": 14,
-      "other": 15,
-      "same_side": 26
+      "opposite_LR": 12,
+      "other": 14,
+      "same_side": 24
      },
      "rates": {
-      "opposite_LR": 0.2545,
-      "other": 0.2727,
-      "same_side": 0.4727
+      "opposite_LR": 0.24,
+      "other": 0.28,
+      "same_side": 0.48
      }
     }
    }
   },
   "mirror_load_ref_position": {
    "desc": "mirror_load reference (diode device) relative to its outputs",
-   "n": 458,
+   "n": 417,
    "counts": {
-    "between": 26,
-    "left": 221,
-    "right": 211
+    "between": 23,
+    "left": 199,
+    "right": 195
    },
    "rates": {
-    "between": 0.0568,
-    "left": 0.4825,
-    "right": 0.4607
+    "between": 0.0552,
+    "left": 0.4772,
+    "right": 0.4676
    },
    "by_dataset": {
     "amsnet": {
@@ -2927,16 +2929,16 @@
      }
     },
     "analoggenie": {
-     "n": 377,
+     "n": 338,
      "counts": {
-      "between": 22,
-      "left": 161,
-      "right": 194
+      "between": 19,
+      "left": 141,
+      "right": 178
      },
      "rates": {
-      "between": 0.0584,
-      "left": 0.4271,
-      "right": 0.5146
+      "between": 0.0562,
+      "left": 0.4172,
+      "right": 0.5266
      }
     },
     "analogretriever": {
@@ -2966,32 +2968,32 @@
      }
     },
     "image2net": {
-     "n": 33,
+     "n": 31,
      "counts": {
       "between": 1,
-      "left": 26,
+      "left": 24,
       "right": 6
      },
      "rates": {
-      "between": 0.0303,
-      "left": 0.7879,
-      "right": 0.1818
+      "between": 0.0323,
+      "left": 0.7742,
+      "right": 0.1935
      }
     }
    }
   },
   "mirror_ref_position": {
    "desc": "mirror reference (diode device) relative to its outputs",
-   "n": 1031,
+   "n": 963,
    "counts": {
-    "between": 165,
-    "left": 647,
-    "right": 219
+    "between": 147,
+    "left": 610,
+    "right": 206
    },
    "rates": {
-    "between": 0.16,
-    "left": 0.6275,
-    "right": 0.2124
+    "between": 0.1526,
+    "left": 0.6334,
+    "right": 0.2139
    },
    "by_dataset": {
     "amsnet": {
@@ -3006,29 +3008,29 @@
      }
     },
     "analoggenie": {
-     "n": 799,
+     "n": 738,
      "counts": {
-      "between": 152,
-      "left": 477,
-      "right": 170
+      "between": 134,
+      "left": 447,
+      "right": 157
      },
      "rates": {
-      "between": 0.1902,
-      "left": 0.597,
-      "right": 0.2128
+      "between": 0.1816,
+      "left": 0.6057,
+      "right": 0.2127
      }
     },
     "analogretriever": {
-     "n": 87,
+     "n": 84,
      "counts": {
       "between": 3,
-      "left": 61,
+      "left": 58,
       "right": 23
      },
      "rates": {
-      "between": 0.0345,
-      "left": 0.7011,
-      "right": 0.2644
+      "between": 0.0357,
+      "left": 0.6905,
+      "right": 0.2738
      }
     },
     "circuitthink": {
@@ -3045,71 +3047,71 @@
      }
     },
     "image2net": {
-     "n": 90,
+     "n": 86,
      "counts": {
       "between": 9,
-      "left": 68,
+      "left": 64,
       "right": 13
      },
      "rates": {
-      "between": 0.1,
-      "left": 0.7556,
-      "right": 0.1444
+      "between": 0.1047,
+      "left": 0.7442,
+      "right": 0.1512
      }
     }
    }
   },
   "out_pair_sides": {
    "desc": "sides of the two ports of an out name pair (vinp/vinn, outp/outn)",
-   "n": 308,
+   "n": 283,
    "counts": {
-    "opposite_LR": 119,
-    "other": 43,
-    "same_side": 146
+    "opposite_LR": 105,
+    "other": 41,
+    "same_side": 137
    },
    "rates": {
-    "opposite_LR": 0.3864,
-    "other": 0.1396,
-    "same_side": 0.474
+    "opposite_LR": 0.371,
+    "other": 0.1449,
+    "same_side": 0.4841
    },
    "by_dataset": {
     "amsnet": {
-     "n": 53,
+     "n": 49,
      "counts": {
-      "opposite_LR": 32,
+      "opposite_LR": 29,
       "other": 2,
-      "same_side": 19
+      "same_side": 18
      },
      "rates": {
-      "opposite_LR": 0.6038,
-      "other": 0.0377,
-      "same_side": 0.3585
+      "opposite_LR": 0.5918,
+      "other": 0.0408,
+      "same_side": 0.3673
      }
     },
     "analoggenie": {
-     "n": 120,
+     "n": 108,
      "counts": {
-      "opposite_LR": 56,
-      "other": 13,
-      "same_side": 51
+      "opposite_LR": 48,
+      "other": 12,
+      "same_side": 48
      },
      "rates": {
-      "opposite_LR": 0.4667,
-      "other": 0.1083,
-      "same_side": 0.425
+      "opposite_LR": 0.4444,
+      "other": 0.1111,
+      "same_side": 0.4444
      }
     },
     "analogretriever": {
-     "n": 100,
+     "n": 93,
      "counts": {
-      "opposite_LR": 20,
-      "other": 21,
-      "same_side": 59
+      "opposite_LR": 18,
+      "other": 20,
+      "same_side": 55
      },
      "rates": {
-      "opposite_LR": 0.2,
-      "other": 0.21,
-      "same_side": 0.59
+      "opposite_LR": 0.1935,
+      "other": 0.2151,
+      "same_side": 0.5914
      }
     },
     "circuitthink": {
@@ -3124,15 +3126,15 @@
      }
     },
     "image2net": {
-     "n": 30,
+     "n": 28,
      "counts": {
-      "opposite_LR": 8,
+      "opposite_LR": 7,
       "other": 7,
-      "same_side": 15
+      "same_side": 14
      },
      "rates": {
-      "opposite_LR": 0.2667,
-      "other": 0.2333,
+      "opposite_LR": 0.25,
+      "other": 0.25,
       "same_side": 0.5
      }
     }
@@ -3142,247 +3144,247 @@
  "labels": {
   "by_class": {
    "bias": {
-    "k": 648,
-    "n": 1140,
-    "rate": 0.5684
+    "k": 586,
+    "n": 1030,
+    "rate": 0.5689
    },
    "clk": {
-    "k": 107,
-    "n": 136,
-    "rate": 0.7868
+    "k": 93,
+    "n": 122,
+    "rate": 0.7623
    },
    "in": {
-    "k": 88,
-    "n": 576,
-    "rate": 0.1528
+    "k": 79,
+    "n": 546,
+    "rate": 0.1447
    },
    "internal": {
-    "k": 37,
-    "n": 9202,
+    "k": 34,
+    "n": 8548,
     "rate": 0.004
    },
    "other": {
-    "k": 1068,
-    "n": 2792,
-    "rate": 0.3825
+    "k": 955,
+    "n": 2593,
+    "rate": 0.3683
    },
    "out": {
-    "k": 69,
-    "n": 2019,
-    "rate": 0.0342
+    "k": 60,
+    "n": 1920,
+    "rate": 0.0312
    },
    "rail_ground": {
-    "k": 1837,
-    "n": 2189,
-    "rate": 0.8392
+    "k": 1763,
+    "n": 2098,
+    "rate": 0.8403
    },
    "rail_supply": {
-    "k": 370,
-    "n": 1317,
-    "rate": 0.2809
+    "k": 342,
+    "n": 1243,
+    "rate": 0.2751
    }
   },
   "by_class_fanout": {
    "bias|2": {
-    "k": 289,
-    "n": 515,
-    "rate": 0.5612
+    "k": 257,
+    "n": 458,
+    "rate": 0.5611
    },
    "bias|3": {
-    "k": 31,
-    "n": 145,
-    "rate": 0.2138
+    "k": 28,
+    "n": 134,
+    "rate": 0.209
    },
    "bias|4-5": {
-    "k": 246,
-    "n": 390,
-    "rate": 0.6308
+    "k": 223,
+    "n": 352,
+    "rate": 0.6335
    },
    "bias|6+": {
-    "k": 82,
-    "n": 90,
-    "rate": 0.9111
+    "k": 78,
+    "n": 86,
+    "rate": 0.907
    },
    "clk|2": {
-    "k": 75,
-    "n": 86,
-    "rate": 0.8721
+    "k": 68,
+    "n": 79,
+    "rate": 0.8608
    },
    "clk|3": {
-    "k": 9,
-    "n": 11,
-    "rate": 0.8182
+    "k": 7,
+    "n": 9,
+    "rate": 0.7778
    },
    "clk|4-5": {
-    "k": 17,
-    "n": 26,
-    "rate": 0.6538
+    "k": 13,
+    "n": 22,
+    "rate": 0.5909
    },
    "clk|6+": {
-    "k": 6,
-    "n": 13,
-    "rate": 0.4615
+    "k": 5,
+    "n": 12,
+    "rate": 0.4167
    },
    "internal|2": {
     "k": 0,
-    "n": 3040,
+    "n": 2853,
     "rate": 0.0
    },
    "internal|3": {
     "k": 2,
-    "n": 3621,
+    "n": 3343,
     "rate": 0.0006
    },
    "internal|4-5": {
-    "k": 23,
-    "n": 2345,
-    "rate": 0.0098
+    "k": 22,
+    "n": 2179,
+    "rate": 0.0101
    },
    "internal|6+": {
-    "k": 12,
-    "n": 196,
-    "rate": 0.0612
+    "k": 10,
+    "n": 173,
+    "rate": 0.0578
    },
    "in|2": {
-    "k": 19,
-    "n": 258,
-    "rate": 0.0736
+    "k": 17,
+    "n": 250,
+    "rate": 0.068
    },
    "in|3": {
     "k": 12,
-    "n": 161,
-    "rate": 0.0745
+    "n": 154,
+    "rate": 0.0779
    },
    "in|4-5": {
-    "k": 17,
-    "n": 95,
-    "rate": 0.1789
+    "k": 16,
+    "n": 90,
+    "rate": 0.1778
    },
    "in|6+": {
-    "k": 40,
-    "n": 62,
-    "rate": 0.6452
+    "k": 34,
+    "n": 52,
+    "rate": 0.6538
    },
    "other|2": {
-    "k": 110,
-    "n": 599,
-    "rate": 0.1836
+    "k": 104,
+    "n": 563,
+    "rate": 0.1847
    },
    "other|3": {
-    "k": 232,
-    "n": 960,
-    "rate": 0.2417
+    "k": 211,
+    "n": 908,
+    "rate": 0.2324
    },
    "other|4-5": {
-    "k": 412,
-    "n": 847,
-    "rate": 0.4864
+    "k": 356,
+    "n": 774,
+    "rate": 0.4599
    },
    "other|6+": {
-    "k": 314,
-    "n": 386,
-    "rate": 0.8135
+    "k": 284,
+    "n": 348,
+    "rate": 0.8161
    },
    "out|2": {
     "k": 4,
-    "n": 852,
-    "rate": 0.0047
+    "n": 814,
+    "rate": 0.0049
    },
    "out|3": {
     "k": 10,
-    "n": 693,
-    "rate": 0.0144
+    "n": 667,
+    "rate": 0.015
    },
    "out|4-5": {
-    "k": 28,
-    "n": 422,
-    "rate": 0.0664
+    "k": 24,
+    "n": 395,
+    "rate": 0.0608
    },
    "out|6+": {
-    "k": 27,
-    "n": 52,
-    "rate": 0.5192
+    "k": 22,
+    "n": 44,
+    "rate": 0.5
    },
    "rail_ground|2": {
-    "k": 421,
-    "n": 581,
-    "rate": 0.7246
+    "k": 409,
+    "n": 562,
+    "rate": 0.7278
    },
    "rail_ground|3": {
-    "k": 360,
-    "n": 424,
-    "rate": 0.8491
+    "k": 348,
+    "n": 409,
+    "rate": 0.8509
    },
    "rail_ground|4-5": {
-    "k": 564,
-    "n": 634,
-    "rate": 0.8896
+    "k": 551,
+    "n": 617,
+    "rate": 0.893
    },
    "rail_ground|6+": {
-    "k": 492,
-    "n": 550,
-    "rate": 0.8945
+    "k": 455,
+    "n": 510,
+    "rate": 0.8922
    },
    "rail_supply|2": {
-    "k": 84,
-    "n": 586,
-    "rate": 0.1433
+    "k": 80,
+    "n": 558,
+    "rate": 0.1434
    },
    "rail_supply|3": {
-    "k": 68,
-    "n": 235,
-    "rate": 0.2894
+    "k": 66,
+    "n": 232,
+    "rate": 0.2845
    },
    "rail_supply|4-5": {
-    "k": 87,
-    "n": 247,
-    "rate": 0.3522
+    "k": 77,
+    "n": 227,
+    "rate": 0.3392
    },
    "rail_supply|6+": {
-    "k": 131,
-    "n": 249,
-    "rate": 0.5261
+    "k": 119,
+    "n": 226,
+    "rate": 0.5265
    }
   },
   "by_fanout": {
    "2": {
-    "k": 1002,
-    "n": 6517,
-    "rate": 0.1538
+    "k": 939,
+    "n": 6137,
+    "rate": 0.153
    },
    "3": {
-    "k": 724,
-    "n": 6250,
-    "rate": 0.1158
+    "k": 684,
+    "n": 5856,
+    "rate": 0.1168
    },
    "4-5": {
-    "k": 1394,
-    "n": 5006,
-    "rate": 0.2785
+    "k": 1282,
+    "n": 4656,
+    "rate": 0.2753
    },
    "6+": {
-    "k": 1104,
-    "n": 1598,
-    "rate": 0.6909
+    "k": 1007,
+    "n": 1451,
+    "rate": 0.694
    }
   },
   "by_declared_port": {
    "not_port": {
-    "k": 1346,
-    "n": 11867,
-    "rate": 0.1134
+    "k": 1223,
+    "n": 11025,
+    "rate": 0.1109
    },
    "port": {
-    "k": 2878,
-    "n": 7504,
-    "rate": 0.3835
+    "k": 2689,
+    "n": 7075,
+    "rate": 0.3801
    }
   },
   "by_dataset_class": {
    "amsnet|bias": {
-    "k": 34,
-    "n": 69,
-    "rate": 0.4928
+    "k": 26,
+    "n": 50,
+    "rate": 0.52
    },
    "amsnet|clk": {
     "k": 1,
@@ -3396,73 +3398,73 @@
    },
    "amsnet|internal": {
     "k": 0,
-    "n": 369,
+    "n": 340,
     "rate": 0.0
    },
    "amsnet|other": {
     "k": 2,
-    "n": 203,
-    "rate": 0.0099
+    "n": 190,
+    "rate": 0.0105
    },
    "amsnet|out": {
     "k": 0,
-    "n": 245,
+    "n": 235,
     "rate": 0.0
    },
    "amsnet|rail_ground": {
-    "k": 150,
-    "n": 152,
-    "rate": 0.9868
+    "k": 147,
+    "n": 149,
+    "rate": 0.9866
    },
    "amsnet|rail_supply": {
     "k": 4,
-    "n": 142,
-    "rate": 0.0282
+    "n": 135,
+    "rate": 0.0296
    },
    "analoggenie|bias": {
-    "k": 533,
-    "n": 833,
-    "rate": 0.6399
+    "k": 484,
+    "n": 754,
+    "rate": 0.6419
    },
    "analoggenie|clk": {
-    "k": 92,
-    "n": 98,
-    "rate": 0.9388
+    "k": 78,
+    "n": 84,
+    "rate": 0.9286
    },
    "analoggenie|in": {
-    "k": 67,
-    "n": 348,
-    "rate": 0.1925
+    "k": 58,
+    "n": 326,
+    "rate": 0.1779
    },
    "analoggenie|internal": {
-    "k": 37,
-    "n": 4255,
+    "k": 34,
+    "n": 3920,
     "rate": 0.0087
    },
    "analoggenie|other": {
-    "k": 967,
-    "n": 1852,
-    "rate": 0.5221
+    "k": 865,
+    "n": 1701,
+    "rate": 0.5085
    },
    "analoggenie|out": {
-    "k": 56,
-    "n": 816,
-    "rate": 0.0686
+    "k": 47,
+    "n": 765,
+    "rate": 0.0614
    },
    "analoggenie|rail_ground": {
-    "k": 777,
-    "n": 846,
-    "rate": 0.9184
+    "k": 731,
+    "n": 798,
+    "rate": 0.916
    },
    "analoggenie|rail_supply": {
-    "k": 249,
-    "n": 578,
-    "rate": 0.4308
+    "k": 227,
+    "n": 538,
+    "rate": 0.4219
    },
    "analogretriever|bias": {
-    "k": 31,
-    "n": 89,
-    "rate": 0.3483
+    "k": 27,
+    "n": 80,
+    "rate": 0.3375
    },
    "analogretriever|clk": {
     "k": 8,
@@ -3471,33 +3473,33 @@
    },
    "analogretriever|in": {
     "k": 5,
-    "n": 109,
-    "rate": 0.0459
+    "n": 105,
+    "rate": 0.0476
    },
    "analogretriever|internal": {
     "k": 0,
-    "n": 2371,
+    "n": 2275,
     "rate": 0.0
    },
    "analogretriever|other": {
-    "k": 44,
-    "n": 445,
-    "rate": 0.0989
+    "k": 41,
+    "n": 434,
+    "rate": 0.0945
    },
    "analogretriever|out": {
     "k": 2,
-    "n": 700,
-    "rate": 0.0029
+    "n": 671,
+    "rate": 0.003
    },
    "analogretriever|rail_ground": {
-    "k": 589,
-    "n": 781,
-    "rate": 0.7542
+    "k": 577,
+    "n": 759,
+    "rate": 0.7602
    },
    "analogretriever|rail_supply": {
-    "k": 69,
-    "n": 388,
-    "rate": 0.1778
+    "k": 66,
+    "n": 371,
+    "rate": 0.1779
    },
    "circuitthink|bias": {
     "k": 3,
@@ -3511,13 +3513,13 @@
    },
    "circuitthink|internal": {
     "k": 0,
-    "n": 84,
+    "n": 77,
     "rate": 0.0
    },
    "circuitthink|other": {
-    "k": 3,
-    "n": 15,
-    "rate": 0.2
+    "k": 2,
+    "n": 13,
+    "rate": 0.1538
    },
    "circuitthink|out": {
     "k": 0,
@@ -3531,13 +3533,13 @@
    },
    "circuitthink|rail_supply": {
     "k": 2,
-    "n": 27,
-    "rate": 0.0741
+    "n": 26,
+    "rate": 0.0769
    },
    "image2net|bias": {
-    "k": 47,
-    "n": 139,
-    "rate": 0.3381
+    "k": 46,
+    "n": 136,
+    "rate": 0.3382
    },
    "image2net|clk": {
     "k": 6,
@@ -3546,121 +3548,121 @@
    },
    "image2net|in": {
     "k": 12,
-    "n": 87,
-    "rate": 0.1379
+    "n": 83,
+    "rate": 0.1446
    },
    "image2net|internal": {
     "k": 0,
-    "n": 2123,
+    "n": 1936,
     "rate": 0.0
    },
    "image2net|other": {
-    "k": 52,
-    "n": 277,
-    "rate": 0.1877
+    "k": 45,
+    "n": 255,
+    "rate": 0.1765
    },
    "image2net|out": {
     "k": 11,
-    "n": 229,
-    "rate": 0.048
+    "n": 220,
+    "rate": 0.05
    },
    "image2net|rail_ground": {
-    "k": 295,
-    "n": 384,
-    "rate": 0.7682
+    "k": 282,
+    "n": 366,
+    "rate": 0.7705
    },
    "image2net|rail_supply": {
-    "k": 46,
-    "n": 182,
-    "rate": 0.2527
+    "k": 43,
+    "n": 173,
+    "rate": 0.2486
    }
   }
  },
  "port_side": {
   "by_class": {
    "marker_ground": {
-    "n": 8025,
+    "n": 7592,
     "counts": {
-     "B": 4965,
-     "I": 807,
-     "L": 911,
-     "R": 1165,
-     "T": 177
+     "B": 4709,
+     "I": 749,
+     "L": 856,
+     "R": 1111,
+     "T": 167
     },
     "rates": {
-     "B": 0.6187,
-     "I": 0.1006,
-     "L": 0.1135,
-     "R": 0.1452,
-     "T": 0.0221
+     "B": 0.6203,
+     "I": 0.0987,
+     "L": 0.1128,
+     "R": 0.1463,
+     "T": 0.022
     }
    },
    "marker_supply": {
-    "n": 2993,
+    "n": 2842,
     "counts": {
-     "B": 386,
-     "I": 138,
-     "L": 153,
-     "R": 306,
-     "T": 2010
+     "B": 371,
+     "I": 130,
+     "L": 143,
+     "R": 289,
+     "T": 1909
     },
     "rates": {
-     "B": 0.129,
-     "I": 0.0461,
-     "L": 0.0511,
-     "R": 0.1022,
-     "T": 0.6716
+     "B": 0.1305,
+     "I": 0.0457,
+     "L": 0.0503,
+     "R": 0.1017,
+     "T": 0.6717
     }
    },
    "port_bias": {
-    "n": 1962,
+    "n": 1811,
     "counts": {
-     "B": 310,
-     "I": 338,
-     "L": 545,
-     "R": 393,
-     "T": 376
+     "B": 290,
+     "I": 315,
+     "L": 501,
+     "R": 359,
+     "T": 346
     },
     "rates": {
-     "B": 0.158,
-     "I": 0.1723,
-     "L": 0.2778,
-     "R": 0.2003,
-     "T": 0.1916
+     "B": 0.1601,
+     "I": 0.1739,
+     "L": 0.2766,
+     "R": 0.1982,
+     "T": 0.1911
     }
    },
    "port_clk": {
-    "n": 308,
+    "n": 279,
     "counts": {
-     "B": 25,
-     "I": 76,
-     "L": 120,
-     "R": 31,
-     "T": 56
+     "B": 22,
+     "I": 72,
+     "L": 110,
+     "R": 23,
+     "T": 52
     },
     "rates": {
-     "B": 0.0812,
-     "I": 0.2468,
-     "L": 0.3896,
-     "R": 0.1006,
-     "T": 0.1818
+     "B": 0.0789,
+     "I": 0.2581,
+     "L": 0.3943,
+     "R": 0.0824,
+     "T": 0.1864
     }
    },
    "port_in": {
-    "n": 1604,
+    "n": 1516,
     "counts": {
-     "B": 66,
-     "I": 136,
-     "L": 982,
-     "R": 232,
-     "T": 188
+     "B": 60,
+     "I": 129,
+     "L": 932,
+     "R": 215,
+     "T": 180
     },
     "rates": {
-     "B": 0.0411,
-     "I": 0.0848,
-     "L": 0.6122,
-     "R": 0.1446,
-     "T": 0.1172
+     "B": 0.0396,
+     "I": 0.0851,
+     "L": 0.6148,
+     "R": 0.1418,
+     "T": 0.1187
     }
    },
    "port_internal": {
@@ -3673,36 +3675,36 @@
     }
    },
    "port_other": {
-    "n": 1901,
+    "n": 1760,
     "counts": {
-     "B": 231,
-     "I": 291,
-     "L": 676,
-     "R": 450,
-     "T": 253
+     "B": 213,
+     "I": 270,
+     "L": 625,
+     "R": 415,
+     "T": 237
     },
     "rates": {
-     "B": 0.1215,
-     "I": 0.1531,
-     "L": 0.3556,
-     "R": 0.2367,
-     "T": 0.1331
+     "B": 0.121,
+     "I": 0.1534,
+     "L": 0.3551,
+     "R": 0.2358,
+     "T": 0.1347
     }
    },
    "port_out": {
-    "n": 2132,
+    "n": 2036,
     "counts": {
      "B": 30,
-     "I": 153,
-     "L": 147,
-     "R": 1557,
-     "T": 245
+     "I": 145,
+     "L": 129,
+     "R": 1498,
+     "T": 234
     },
     "rates": {
-     "B": 0.0141,
-     "I": 0.0718,
-     "L": 0.0689,
-     "R": 0.7303,
+     "B": 0.0147,
+     "I": 0.0712,
+     "L": 0.0634,
+     "R": 0.7358,
      "T": 0.1149
     }
    },
@@ -3735,50 +3737,50 @@
   },
   "by_dataset_class": {
    "amsnet|marker_ground": {
-    "n": 526,
+    "n": 513,
     "counts": {
-     "B": 350,
-     "I": 20,
-     "L": 58,
-     "R": 87,
+     "B": 340,
+     "I": 19,
+     "L": 57,
+     "R": 86,
      "T": 11
     },
     "rates": {
-     "B": 0.6654,
-     "I": 0.038,
-     "L": 0.1103,
-     "R": 0.1654,
-     "T": 0.0209
+     "B": 0.6628,
+     "I": 0.037,
+     "L": 0.1111,
+     "R": 0.1676,
+     "T": 0.0214
     }
    },
    "amsnet|marker_supply": {
-    "n": 248,
+    "n": 240,
     "counts": {
      "L": 5,
      "R": 6,
-     "T": 237
+     "T": 229
     },
     "rates": {
-     "L": 0.0202,
-     "R": 0.0242,
-     "T": 0.9556
+     "L": 0.0208,
+     "R": 0.025,
+     "T": 0.9542
     }
    },
    "amsnet|port_bias": {
-    "n": 181,
+    "n": 154,
     "counts": {
-     "B": 27,
-     "I": 21,
-     "L": 62,
-     "R": 44,
-     "T": 27
+     "B": 26,
+     "I": 19,
+     "L": 51,
+     "R": 34,
+     "T": 24
     },
     "rates": {
-     "B": 0.1492,
-     "I": 0.116,
-     "L": 0.3425,
-     "R": 0.2431,
-     "T": 0.1492
+     "B": 0.1688,
+     "I": 0.1234,
+     "L": 0.3312,
+     "R": 0.2208,
+     "T": 0.1558
     }
    },
    "amsnet|port_clk": {
@@ -3793,52 +3795,52 @@
     }
    },
    "amsnet|port_in": {
-    "n": 238,
+    "n": 224,
     "counts": {
-     "B": 14,
+     "B": 12,
      "I": 18,
-     "L": 168,
-     "R": 35,
+     "L": 159,
+     "R": 32,
      "T": 3
     },
     "rates": {
-     "B": 0.0588,
-     "I": 0.0756,
-     "L": 0.7059,
-     "R": 0.1471,
-     "T": 0.0126
+     "B": 0.0536,
+     "I": 0.0804,
+     "L": 0.7098,
+     "R": 0.1429,
+     "T": 0.0134
     }
    },
    "amsnet|port_other": {
-    "n": 112,
+    "n": 108,
     "counts": {
      "B": 7,
      "I": 13,
-     "L": 40,
-     "R": 42,
+     "L": 39,
+     "R": 39,
      "T": 10
     },
     "rates": {
-     "B": 0.0625,
-     "I": 0.1161,
-     "L": 0.3571,
-     "R": 0.375,
-     "T": 0.0893
+     "B": 0.0648,
+     "I": 0.1204,
+     "L": 0.3611,
+     "R": 0.3611,
+     "T": 0.0926
     }
    },
    "amsnet|port_out": {
-    "n": 255,
+    "n": 245,
     "counts": {
-     "I": 20,
-     "L": 38,
-     "R": 180,
+     "I": 18,
+     "L": 35,
+     "R": 175,
      "T": 17
     },
     "rates": {
-     "I": 0.0784,
-     "L": 0.149,
-     "R": 0.7059,
-     "T": 0.0667
+     "I": 0.0735,
+     "L": 0.1429,
+     "R": 0.7143,
+     "T": 0.0694
     }
    },
    "amsnet|port_rail_ground": {
@@ -3851,122 +3853,122 @@
     }
    },
    "analoggenie|marker_ground": {
-    "n": 4114,
+    "n": 3811,
     "counts": {
-     "B": 2620,
-     "I": 530,
-     "L": 384,
-     "R": 536,
-     "T": 44
+     "B": 2441,
+     "I": 486,
+     "L": 351,
+     "R": 496,
+     "T": 37
     },
     "rates": {
-     "B": 0.6368,
-     "I": 0.1288,
-     "L": 0.0933,
-     "R": 0.1303,
-     "T": 0.0107
+     "B": 0.6405,
+     "I": 0.1275,
+     "L": 0.0921,
+     "R": 0.1301,
+     "T": 0.0097
     }
    },
    "analoggenie|marker_supply": {
-    "n": 1324,
+    "n": 1239,
     "counts": {
-     "B": 58,
-     "I": 93,
-     "L": 100,
-     "R": 215,
-     "T": 858
+     "B": 55,
+     "I": 85,
+     "L": 94,
+     "R": 202,
+     "T": 803
     },
     "rates": {
-     "B": 0.0438,
-     "I": 0.0702,
-     "L": 0.0755,
-     "R": 0.1624,
-     "T": 0.648
+     "B": 0.0444,
+     "I": 0.0686,
+     "L": 0.0759,
+     "R": 0.163,
+     "T": 0.6481
     }
    },
    "analoggenie|port_bias": {
-    "n": 1442,
+    "n": 1333,
     "counts": {
-     "B": 232,
-     "I": 273,
-     "L": 380,
-     "R": 253,
-     "T": 304
+     "B": 214,
+     "I": 254,
+     "L": 354,
+     "R": 234,
+     "T": 277
     },
     "rates": {
-     "B": 0.1609,
-     "I": 0.1893,
-     "L": 0.2635,
+     "B": 0.1605,
+     "I": 0.1905,
+     "L": 0.2656,
      "R": 0.1755,
-     "T": 0.2108
+     "T": 0.2078
     }
    },
    "analoggenie|port_clk": {
-    "n": 243,
+    "n": 214,
     "counts": {
-     "B": 12,
-     "I": 71,
-     "L": 102,
-     "R": 23,
-     "T": 35
+     "B": 9,
+     "I": 67,
+     "L": 92,
+     "R": 15,
+     "T": 31
     },
     "rates": {
-     "B": 0.0494,
-     "I": 0.2922,
-     "L": 0.4198,
-     "R": 0.0947,
-     "T": 0.144
+     "B": 0.0421,
+     "I": 0.3131,
+     "L": 0.4299,
+     "R": 0.0701,
+     "T": 0.1449
     }
    },
    "analoggenie|port_in": {
-    "n": 687,
+    "n": 638,
     "counts": {
-     "B": 34,
-     "I": 69,
-     "L": 328,
-     "R": 110,
-     "T": 146
+     "B": 30,
+     "I": 63,
+     "L": 305,
+     "R": 100,
+     "T": 140
     },
     "rates": {
-     "B": 0.0495,
-     "I": 0.1004,
-     "L": 0.4774,
-     "R": 0.1601,
-     "T": 0.2125
+     "B": 0.047,
+     "I": 0.0987,
+     "L": 0.4781,
+     "R": 0.1567,
+     "T": 0.2194
     }
    },
    "analoggenie|port_other": {
-    "n": 998,
+    "n": 922,
     "counts": {
-     "B": 106,
-     "I": 177,
-     "L": 364,
-     "R": 216,
-     "T": 135
+     "B": 98,
+     "I": 163,
+     "L": 334,
+     "R": 199,
+     "T": 128
     },
     "rates": {
-     "B": 0.1062,
-     "I": 0.1774,
-     "L": 0.3647,
-     "R": 0.2164,
-     "T": 0.1353
+     "B": 0.1063,
+     "I": 0.1768,
+     "L": 0.3623,
+     "R": 0.2158,
+     "T": 0.1388
     }
    },
    "analoggenie|port_out": {
-    "n": 824,
+    "n": 777,
     "counts": {
      "B": 8,
-     "I": 59,
-     "L": 69,
-     "R": 588,
-     "T": 100
+     "I": 57,
+     "L": 58,
+     "R": 561,
+     "T": 93
     },
     "rates": {
-     "B": 0.0097,
-     "I": 0.0716,
-     "L": 0.0837,
-     "R": 0.7136,
-     "T": 0.1214
+     "B": 0.0103,
+     "I": 0.0734,
+     "L": 0.0746,
+     "R": 0.722,
+     "T": 0.1197
     }
    },
    "analoggenie|port_rail_ground": {
@@ -3990,54 +3992,54 @@
     }
    },
    "analogretriever|marker_ground": {
-    "n": 2001,
+    "n": 1955,
     "counts": {
-     "B": 1218,
-     "I": 138,
-     "L": 252,
-     "R": 317,
-     "T": 76
+     "B": 1191,
+     "I": 135,
+     "L": 246,
+     "R": 308,
+     "T": 75
     },
     "rates": {
-     "B": 0.6087,
-     "I": 0.069,
-     "L": 0.1259,
-     "R": 0.1584,
-     "T": 0.038
+     "B": 0.6092,
+     "I": 0.0691,
+     "L": 0.1258,
+     "R": 0.1575,
+     "T": 0.0384
     }
    },
    "analogretriever|marker_supply": {
-    "n": 989,
+    "n": 956,
     "counts": {
-     "B": 269,
+     "B": 260,
      "I": 35,
-     "L": 28,
-     "R": 49,
-     "T": 608
+     "L": 26,
+     "R": 48,
+     "T": 587
     },
     "rates": {
      "B": 0.272,
-     "I": 0.0354,
-     "L": 0.0283,
-     "R": 0.0495,
-     "T": 0.6148
+     "I": 0.0366,
+     "L": 0.0272,
+     "R": 0.0502,
+     "T": 0.614
     }
    },
    "analogretriever|port_bias": {
-    "n": 157,
+    "n": 146,
     "counts": {
-     "B": 23,
-     "I": 20,
-     "L": 51,
-     "R": 48,
+     "B": 22,
+     "I": 19,
+     "L": 45,
+     "R": 45,
      "T": 15
     },
     "rates": {
-     "B": 0.1465,
-     "I": 0.1274,
-     "L": 0.3248,
-     "R": 0.3057,
-     "T": 0.0955
+     "B": 0.1507,
+     "I": 0.1301,
+     "L": 0.3082,
+     "R": 0.3082,
+     "T": 0.1027
     }
    },
    "analogretriever|port_clk": {
@@ -4058,84 +4060,84 @@
     }
    },
    "analogretriever|port_in": {
-    "n": 440,
+    "n": 428,
     "counts": {
      "B": 12,
-     "I": 25,
-     "L": 319,
-     "R": 52,
-     "T": 32
+     "I": 24,
+     "L": 311,
+     "R": 50,
+     "T": 31
     },
     "rates": {
-     "B": 0.0273,
-     "I": 0.0568,
-     "L": 0.725,
-     "R": 0.1182,
-     "T": 0.0727
+     "B": 0.028,
+     "I": 0.0561,
+     "L": 0.7266,
+     "R": 0.1168,
+     "T": 0.0724
     }
    },
    "analogretriever|port_other": {
-    "n": 495,
+    "n": 465,
     "counts": {
-     "B": 72,
-     "I": 64,
-     "L": 183,
-     "R": 110,
+     "B": 67,
+     "I": 61,
+     "L": 169,
+     "R": 102,
      "T": 66
     },
     "rates": {
-     "B": 0.1455,
-     "I": 0.1293,
-     "L": 0.3697,
-     "R": 0.2222,
-     "T": 0.1333
+     "B": 0.1441,
+     "I": 0.1312,
+     "L": 0.3634,
+     "R": 0.2194,
+     "T": 0.1419
     }
    },
    "analogretriever|port_out": {
-    "n": 770,
+    "n": 743,
     "counts": {
      "B": 14,
-     "I": 64,
-     "L": 27,
-     "R": 565,
-     "T": 100
+     "I": 60,
+     "L": 24,
+     "R": 548,
+     "T": 97
     },
     "rates": {
-     "B": 0.0182,
-     "I": 0.0831,
-     "L": 0.0351,
-     "R": 0.7338,
-     "T": 0.1299
+     "B": 0.0188,
+     "I": 0.0808,
+     "L": 0.0323,
+     "R": 0.7376,
+     "T": 0.1306
     }
    },
    "circuitthink|marker_ground": {
-    "n": 96,
+    "n": 94,
     "counts": {
-     "B": 59,
+     "B": 57,
      "I": 7,
      "L": 12,
      "R": 16,
      "T": 2
     },
     "rates": {
-     "B": 0.6146,
-     "I": 0.0729,
-     "L": 0.125,
-     "R": 0.1667,
-     "T": 0.0208
+     "B": 0.6064,
+     "I": 0.0745,
+     "L": 0.1277,
+     "R": 0.1702,
+     "T": 0.0213
     }
    },
    "circuitthink|marker_supply": {
-    "n": 33,
+    "n": 31,
     "counts": {
      "L": 2,
      "R": 2,
-     "T": 29
+     "T": 27
     },
     "rates": {
-     "L": 0.0606,
-     "R": 0.0606,
-     "T": 0.8788
+     "L": 0.0645,
+     "R": 0.0645,
+     "T": 0.871
     }
    },
    "circuitthink|port_bias": {
@@ -4173,20 +4175,20 @@
     }
    },
    "circuitthink|port_other": {
-    "n": 18,
+    "n": 15,
     "counts": {
      "B": 2,
      "I": 5,
-     "L": 7,
-     "R": 3,
+     "L": 5,
+     "R": 2,
      "T": 1
     },
     "rates": {
-     "B": 0.1111,
-     "I": 0.2778,
-     "L": 0.3889,
-     "R": 0.1667,
-     "T": 0.0556
+     "B": 0.1333,
+     "I": 0.3333,
+     "L": 0.3333,
+     "R": 0.1333,
+     "T": 0.0667
     }
    },
    "circuitthink|port_out": {
@@ -4203,54 +4205,54 @@
     }
    },
    "image2net|marker_ground": {
-    "n": 1288,
+    "n": 1219,
     "counts": {
-     "B": 718,
-     "I": 112,
-     "L": 205,
-     "R": 209,
-     "T": 44
+     "B": 680,
+     "I": 102,
+     "L": 190,
+     "R": 205,
+     "T": 42
     },
     "rates": {
-     "B": 0.5575,
-     "I": 0.087,
-     "L": 0.1592,
-     "R": 0.1623,
-     "T": 0.0342
+     "B": 0.5578,
+     "I": 0.0837,
+     "L": 0.1559,
+     "R": 0.1682,
+     "T": 0.0345
     }
    },
    "image2net|marker_supply": {
-    "n": 399,
+    "n": 376,
     "counts": {
-     "B": 59,
+     "B": 56,
      "I": 10,
-     "L": 18,
-     "R": 34,
-     "T": 278
+     "L": 16,
+     "R": 31,
+     "T": 263
     },
     "rates": {
-     "B": 0.1479,
-     "I": 0.0251,
-     "L": 0.0451,
-     "R": 0.0852,
-     "T": 0.6967
+     "B": 0.1489,
+     "I": 0.0266,
+     "L": 0.0426,
+     "R": 0.0824,
+     "T": 0.6995
     }
    },
    "image2net|port_bias": {
-    "n": 161,
+    "n": 157,
     "counts": {
      "B": 26,
-     "I": 17,
-     "L": 47,
-     "R": 43,
+     "I": 16,
+     "L": 46,
+     "R": 41,
      "T": 28
     },
     "rates": {
-     "B": 0.1615,
-     "I": 0.1056,
-     "L": 0.2919,
-     "R": 0.2671,
-     "T": 0.1739
+     "B": 0.1656,
+     "I": 0.1019,
+     "L": 0.293,
+     "R": 0.2611,
+     "T": 0.1783
     }
    },
    "image2net|port_clk": {
@@ -4269,20 +4271,20 @@
     }
    },
    "image2net|port_in": {
-    "n": 219,
+    "n": 206,
     "counts": {
      "B": 5,
      "I": 21,
-     "L": 155,
-     "R": 32,
-     "T": 6
+     "L": 145,
+     "R": 30,
+     "T": 5
     },
     "rates": {
-     "B": 0.0228,
-     "I": 0.0959,
-     "L": 0.7078,
-     "R": 0.1461,
-     "T": 0.0274
+     "B": 0.0243,
+     "I": 0.1019,
+     "L": 0.7039,
+     "R": 0.1456,
+     "T": 0.0243
     }
    },
    "image2net|port_internal": {
@@ -4295,37 +4297,37 @@
     }
    },
    "image2net|port_other": {
-    "n": 278,
+    "n": 250,
     "counts": {
-     "B": 44,
-     "I": 32,
-     "L": 82,
-     "R": 79,
-     "T": 41
+     "B": 39,
+     "I": 28,
+     "L": 78,
+     "R": 73,
+     "T": 32
     },
     "rates": {
-     "B": 0.1583,
-     "I": 0.1151,
-     "L": 0.295,
-     "R": 0.2842,
-     "T": 0.1475
+     "B": 0.156,
+     "I": 0.112,
+     "L": 0.312,
+     "R": 0.292,
+     "T": 0.128
     }
    },
    "image2net|port_out": {
-    "n": 253,
+    "n": 241,
     "counts": {
      "B": 8,
      "I": 10,
-     "L": 10,
-     "R": 201,
-     "T": 24
+     "L": 9,
+     "R": 191,
+     "T": 23
     },
     "rates": {
-     "B": 0.0316,
-     "I": 0.0395,
-     "L": 0.0395,
-     "R": 0.7945,
-     "T": 0.0949
+     "B": 0.0332,
+     "I": 0.0415,
+     "L": 0.0373,
+     "R": 0.7925,
+     "T": 0.0954
     }
    },
    "image2net|port_rail_ground": {
@@ -4353,54 +4355,54 @@
   },
   "by_direction": {
    "in": {
-    "n": 3109,
+    "n": 2900,
     "counts": {
-     "B": 336,
-     "I": 553,
-     "L": 1285,
-     "R": 348,
-     "T": 587
+     "B": 314,
+     "I": 517,
+     "L": 1199,
+     "R": 318,
+     "T": 552
     },
     "rates": {
-     "B": 0.1081,
-     "I": 0.1779,
-     "L": 0.4133,
-     "R": 0.1119,
-     "T": 0.1888
+     "B": 0.1083,
+     "I": 0.1783,
+     "L": 0.4134,
+     "R": 0.1097,
+     "T": 0.1903
     }
    },
    "inout": {
-    "n": 74,
+    "n": 72,
     "counts": {
      "B": 6,
      "I": 8,
      "L": 26,
-     "R": 26,
+     "R": 24,
      "T": 8
     },
     "rates": {
-     "B": 0.0811,
-     "I": 0.1081,
-     "L": 0.3514,
-     "R": 0.3514,
-     "T": 0.1081
+     "B": 0.0833,
+     "I": 0.1111,
+     "L": 0.3611,
+     "R": 0.3333,
+     "T": 0.1111
     }
    },
    "out": {
-    "n": 1437,
+    "n": 1365,
     "counts": {
-     "B": 55,
-     "I": 128,
-     "L": 108,
-     "R": 1024,
-     "T": 122
+     "B": 50,
+     "I": 122,
+     "L": 97,
+     "R": 984,
+     "T": 112
     },
     "rates": {
-     "B": 0.0383,
-     "I": 0.0891,
-     "L": 0.0752,
-     "R": 0.7126,
-     "T": 0.0849
+     "B": 0.0366,
+     "I": 0.0894,
+     "L": 0.0711,
+     "R": 0.7209,
+     "T": 0.0821
     }
    }
   }
@@ -4408,122 +4410,122 @@
  "distributions": {
   "bends_per_device": {
    "desc": "wire bends per device",
-   "n": 2499,
-   "mean": 0.5346,
-   "p10": 0.1429,
-   "p25": 0.2727,
+   "n": 2392,
+   "mean": 0.5313,
+   "p10": 0.1333,
+   "p25": 0.25,
    "p50": 0.5,
    "p75": 0.75,
    "p90": 1.0,
    "by_complexity": {
     "complex": {
-     "n": 207,
-     "mean": 0.5813,
-     "p10": 0.296,
-     "p25": 0.441,
-     "p50": 0.5926,
-     "p75": 0.7273,
-     "p90": 0.8462
+     "n": 178,
+     "mean": 0.5863,
+     "p10": 0.3298,
+     "p25": 0.4452,
+     "p50": 0.6084,
+     "p75": 0.7267,
+     "p90": 0.8372
     },
     "medium": {
-     "n": 576,
-     "mean": 0.5919,
-     "p10": 0.2308,
-     "p25": 0.3636,
+     "n": 541,
+     "mean": 0.5877,
+     "p10": 0.2222,
+     "p25": 0.36,
      "p50": 0.5455,
      "p75": 0.8,
      "p90": 1.0
     },
     "simple": {
-     "n": 1716,
-     "mean": 0.5097,
+     "n": 1673,
+     "mean": 0.5072,
      "p10": 0.0,
      "p25": 0.25,
-     "p50": 0.4444,
+     "p50": 0.4286,
      "p75": 0.7143,
      "p90": 1.0
     }
    },
    "by_dataset": {
     "amsnet": {
-     "n": 270,
-     "mean": 0.3927,
+     "n": 262,
+     "mean": 0.3939,
      "p10": 0.0,
      "p25": 0.1667,
      "p50": 0.2857,
      "p75": 0.6,
-     "p90": 1.0
+     "p90": 0.9923
     },
     "analoggenie": {
-     "n": 933,
-     "mean": 0.5983,
+     "n": 879,
+     "mean": 0.591,
      "p10": 0.2,
-     "p25": 0.36,
+     "p25": 0.3571,
      "p50": 0.6,
-     "p75": 0.7812,
+     "p75": 0.7778,
      "p90": 1.0
     },
     "analogretriever": {
-     "n": 897,
-     "mean": 0.5091,
+     "n": 871,
+     "mean": 0.508,
      "p10": 0.1111,
      "p25": 0.25,
-     "p50": 0.4545,
-     "p75": 0.7273,
+     "p50": 0.4444,
+     "p75": 0.7208,
      "p90": 1.0
     },
     "circuitthink": {
-     "n": 32,
-     "mean": 0.4674,
-     "p10": 0.1025,
-     "p25": 0.2024,
-     "p50": 0.3542,
-     "p75": 0.6786,
-     "p90": 1.0707
+     "n": 30,
+     "mean": 0.4164,
+     "p10": 0.1,
+     "p25": 0.1627,
+     "p50": 0.3095,
+     "p75": 0.5357,
+     "p90": 0.8253
     },
     "image2net": {
-     "n": 367,
-     "mean": 0.5454,
+     "n": 350,
+     "mean": 0.552,
      "p10": 0.2,
-     "p25": 0.2941,
+     "p25": 0.3,
      "p50": 0.5,
-     "p75": 0.7143,
+     "p75": 0.726,
      "p90": 1.0
     }
    }
   },
   "col_step_grid": {
    "desc": "distance between consecutive col clusters, grid units",
-   "n": 12262,
-   "mean": 6.0641,
+   "n": 11480,
+   "mean": 6.0821,
    "p10": 3.0,
    "p25": 4.0192,
-   "p50": 5.5145,
-   "p75": 7.3334,
-   "p90": 9.5291,
+   "p50": 5.5221,
+   "p75": 7.3979,
+   "p90": 9.5392,
    "by_complexity": {
     "complex": {
-     "n": 2871,
-     "mean": 5.6839,
+     "n": 2478,
+     "mean": 5.703,
      "p10": 2.9709,
      "p25": 3.5,
-     "p50": 5.0291,
-     "p75": 7.0194,
-     "p90": 9.1235
+     "p50": 5.0436,
+     "p75": 7.0291,
+     "p90": 9.0703
     },
     "medium": {
-     "n": 4159,
-     "mean": 5.7677,
+     "n": 3918,
+     "mean": 5.7591,
      "p10": 2.9855,
      "p25": 4.0,
-     "p50": 5.0802,
+     "p50": 5.0581,
      "p75": 7.0,
      "p90": 9.0291
     },
     "simple": {
-     "n": 5232,
-     "mean": 6.5082,
-     "p10": 3.5145,
+     "n": 5084,
+     "mean": 6.5158,
+     "p10": 3.5149,
      "p25": 4.5291,
      "p50": 6.0,
      "p75": 7.7596,
@@ -4532,83 +4534,83 @@
    },
    "by_dataset": {
     "amsnet": {
-     "n": 576,
-     "mean": 6.5172,
+     "n": 549,
+     "mean": 6.5682,
      "p10": 3.5,
-     "p25": 4.8285,
-     "p50": 6.0222,
+     "p25": 4.9806,
+     "p50": 6.0291,
      "p75": 8.0,
-     "p90": 9.9673
+     "p90": 9.9923
     },
     "analoggenie": {
-     "n": 5959,
-     "mean": 6.306,
+     "n": 5476,
+     "mean": 6.3383,
      "p10": 2.9709,
-     "p25": 3.9709,
-     "p50": 5.5218,
-     "p75": 7.943,
-     "p90": 10.4855
+     "p25": 3.9855,
+     "p50": 5.5411,
+     "p75": 7.9855,
+     "p90": 10.4872
     },
     "analogretriever": {
-     "n": 3361,
-     "mean": 5.9721,
-     "p10": 3.5145,
-     "p25": 4.4709,
-     "p50": 5.7741,
+     "n": 3249,
+     "mean": 5.9801,
+     "p10": 3.5291,
+     "p25": 4.4748,
+     "p50": 5.8333,
      "p75": 7.0064,
-     "p90": 8.75
+     "p90": 8.7506
     },
     "circuitthink": {
-     "n": 129,
-     "mean": 5.9782,
-     "p10": 3.0,
-     "p25": 4.2674,
-     "p50": 5.3775,
+     "n": 119,
+     "mean": 6.01,
+     "p10": 2.9942,
+     "p25": 4.2645,
+     "p50": 5.4709,
      "p75": 6.9903,
-     "p90": 9.5174
+     "p90": 9.5294
     },
     "image2net": {
-     "n": 2237,
-     "mean": 5.446,
+     "n": 2087,
+     "mean": 5.4449,
      "p10": 3.0,
      "p25": 4.0,
      "p50": 5.0192,
      "p75": 6.4936,
-     "p90": 8.0933
+     "p90": 8.0576
     }
    }
   },
   "crossings_per_device": {
    "desc": "wire crossings per device",
-   "n": 2499,
-   "mean": 0.055,
+   "n": 2392,
+   "mean": 0.0533,
    "p10": 0.0,
    "p25": 0.0,
    "p50": 0.0,
-   "p75": 0.0833,
-   "p90": 0.1818,
+   "p75": 0.0769,
+   "p90": 0.1765,
    "by_complexity": {
     "complex": {
-     "n": 207,
-     "mean": 0.078,
+     "n": 178,
+     "mean": 0.0731,
      "p10": 0.0,
      "p25": 0.0,
-     "p50": 0.0323,
-     "p75": 0.1053,
-     "p90": 0.1861
+     "p50": 0.0308,
+     "p75": 0.0909,
+     "p90": 0.1852
     },
     "medium": {
-     "n": 576,
-     "mean": 0.0959,
+     "n": 541,
+     "mean": 0.0949,
      "p10": 0.0,
      "p25": 0.0,
-     "p50": 0.02,
+     "p50": 0.0,
      "p75": 0.1538,
      "p90": 0.2727
     },
     "simple": {
-     "n": 1716,
-     "mean": 0.0385,
+     "n": 1673,
+     "mean": 0.0378,
      "p10": 0.0,
      "p25": 0.0,
      "p50": 0.0,
@@ -4618,17 +4620,17 @@
    },
    "by_dataset": {
     "amsnet": {
-     "n": 270,
-     "mean": 0.0429,
+     "n": 262,
+     "mean": 0.0412,
      "p10": 0.0,
      "p25": 0.0,
      "p50": 0.0,
      "p75": 0.0,
-     "p90": 0.17
+     "p90": 0.1667
     },
     "analoggenie": {
-     "n": 933,
-     "mean": 0.0869,
+     "n": 879,
+     "mean": 0.0858,
      "p10": 0.0,
      "p25": 0.0,
      "p50": 0.0,
@@ -4636,99 +4638,99 @@
      "p90": 0.25
     },
     "analogretriever": {
-     "n": 897,
-     "mean": 0.0197,
+     "n": 871,
+     "mean": 0.0189,
      "p10": 0.0,
      "p25": 0.0,
      "p50": 0.0,
      "p75": 0.0,
-     "p90": 0.062
+     "p90": 0.0556
     },
     "circuitthink": {
-     "n": 32,
-     "mean": 0.0501,
+     "n": 30,
+     "mean": 0.0421,
      "p10": 0.0,
      "p25": 0.0,
      "p50": 0.0,
-     "p75": 0.096,
-     "p90": 0.1411
+     "p75": 0.086,
+     "p90": 0.1268
     },
     "image2net": {
-     "n": 367,
-     "mean": 0.0695,
+     "n": 350,
+     "mean": 0.0675,
      "p10": 0.0,
      "p25": 0.0,
      "p50": 0.0,
      "p75": 0.1,
-     "p90": 0.2242
+     "p90": 0.2222
     }
    }
   },
   "diffpair_sep_pitch": {
    "desc": "horizontal separation of level diff-pair halves, in device pitches",
-   "n": 877,
-   "mean": 1.9688,
-   "p10": 1.1431,
-   "p25": 1.3677,
-   "p50": 1.7806,
+   "n": 793,
+   "mean": 1.9673,
+   "p10": 1.1494,
+   "p25": 1.3579,
+   "p50": 1.7766,
    "p75": 2.2427,
-   "p90": 3.0218,
+   "p90": 3.0615,
    "by_complexity": {
     "complex": {
-     "n": 261,
-     "mean": 1.9203,
-     "p10": 1.1327,
+     "n": 222,
+     "mean": 1.9325,
+     "p10": 1.1515,
      "p25": 1.333,
-     "p50": 1.6343,
-     "p75": 2.1518,
-     "p90": 2.9116
+     "p50": 1.6089,
+     "p75": 2.1557,
+     "p90": 2.9213
     },
     "medium": {
-     "n": 316,
-     "mean": 2.0021,
-     "p10": 1.1137,
-     "p25": 1.3501,
-     "p50": 1.7799,
-     "p75": 2.3111,
-     "p90": 3.4096
+     "n": 289,
+     "mean": 1.9966,
+     "p10": 1.1161,
+     "p25": 1.3356,
+     "p50": 1.7692,
+     "p75": 2.236,
+     "p90": 3.4411
     },
     "simple": {
-     "n": 300,
-     "mean": 1.9759,
-     "p10": 1.2551,
+     "n": 282,
+     "mean": 1.9645,
+     "p10": 1.2326,
      "p25": 1.4696,
-     "p50": 1.8158,
-     "p75": 2.319,
-     "p90": 2.8751
+     "p50": 1.8106,
+     "p75": 2.3139,
+     "p90": 2.8698
     }
    },
    "by_dataset": {
     "amsnet": {
-     "n": 75,
-     "mean": 1.8184,
-     "p10": 1.0611,
-     "p25": 1.3526,
-     "p50": 1.8069,
+     "n": 69,
+     "mean": 1.8118,
+     "p10": 1.0159,
+     "p25": 1.3458,
+     "p50": 1.7928,
      "p75": 2.1177,
-     "p90": 2.5267
+     "p90": 2.5611
     },
     "analoggenie": {
-     "n": 540,
-     "mean": 1.9609,
-     "p10": 1.1105,
-     "p25": 1.3356,
-     "p50": 1.6667,
-     "p75": 2.2427,
-     "p90": 3.1714
+     "n": 479,
+     "mean": 1.9544,
+     "p10": 1.11,
+     "p25": 1.333,
+     "p50": 1.643,
+     "p75": 2.2361,
+     "p90": 3.1797
     },
     "analogretriever": {
-     "n": 161,
-     "mean": 2.0027,
-     "p10": 1.2945,
+     "n": 149,
+     "mean": 2.0045,
+     "p10": 1.3013,
      "p25": 1.5374,
      "p50": 1.8236,
-     "p75": 2.3407,
-     "p90": 2.8236
+     "p75": 2.3333,
+     "p90": 2.8378
     },
     "circuitthink": {
      "n": 9,
@@ -4740,20 +4742,20 @@
      "p90": 2.1516
     },
     "image2net": {
-     "n": 92,
-     "mean": 2.0896,
-     "p10": 1.1892,
-     "p25": 1.3915,
+     "n": 87,
+     "mean": 2.1092,
+     "p10": 1.2482,
+     "p25": 1.4812,
      "p50": 1.8333,
-     "p75": 2.2603,
+     "p75": 2.2847,
      "p90": 3.1757
     }
    }
   },
   "n_cols": {
    "desc": "column clusters",
-   "n": 2499,
-   "mean": 5.9068,
+   "n": 2392,
+   "mean": 5.7993,
    "p10": 2.0,
    "p25": 3.0,
    "p50": 5.0,
@@ -4761,17 +4763,17 @@
    "p90": 11.0,
    "by_complexity": {
     "complex": {
-     "n": 207,
-     "mean": 14.8696,
-     "p10": 10.0,
+     "n": 178,
+     "mean": 14.9213,
+     "p10": 11.0,
      "p25": 13.0,
      "p50": 15.0,
      "p75": 17.0,
      "p90": 19.0
     },
     "medium": {
-     "n": 576,
-     "mean": 8.2205,
+     "n": 541,
+     "mean": 8.2421,
      "p10": 5.0,
      "p25": 6.0,
      "p50": 8.0,
@@ -4779,8 +4781,8 @@
      "p90": 12.0
     },
     "simple": {
-     "n": 1716,
-     "mean": 4.049,
+     "n": 1673,
+     "mean": 4.0389,
      "p10": 2.0,
      "p25": 3.0,
      "p50": 4.0,
@@ -4790,8 +4792,8 @@
    },
    "by_dataset": {
     "amsnet": {
-     "n": 270,
-     "mean": 3.1333,
+     "n": 262,
+     "mean": 3.0954,
      "p10": 1.0,
      "p25": 2.0,
      "p50": 3.0,
@@ -4799,8 +4801,8 @@
      "p90": 5.0
     },
     "analoggenie": {
-     "n": 933,
-     "mean": 7.3869,
+     "n": 879,
+     "mean": 7.2298,
      "p10": 3.0,
      "p25": 3.0,
      "p50": 6.0,
@@ -4808,8 +4810,8 @@
      "p90": 15.0
     },
     "analogretriever": {
-     "n": 897,
-     "mean": 4.7469,
+     "n": 871,
+     "mean": 4.7302,
      "p10": 2.0,
      "p25": 3.0,
      "p50": 4.0,
@@ -4817,29 +4819,29 @@
      "p90": 7.0
     },
     "circuitthink": {
-     "n": 32,
-     "mean": 5.0312,
+     "n": 30,
+     "mean": 4.9667,
      "p10": 3.0,
      "p25": 4.0,
      "p50": 5.0,
-     "p75": 6.25,
+     "p75": 6.0,
      "p90": 7.0
     },
     "image2net": {
-     "n": 367,
-     "mean": 7.0954,
-     "p10": 3.6,
+     "n": 350,
+     "mean": 6.9629,
+     "p10": 3.0,
      "p25": 5.0,
-     "p50": 7.0,
-     "p75": 8.5,
-     "p90": 12.0
+     "p50": 6.0,
+     "p75": 8.0,
+     "p90": 11.0
     }
    }
   },
   "n_rows": {
    "desc": "row clusters",
-   "n": 2499,
-   "mean": 4.2249,
+   "n": 2392,
+   "mean": 4.1831,
    "p10": 2.0,
    "p25": 3.0,
    "p50": 4.0,
@@ -4847,17 +4849,17 @@
    "p90": 7.0,
    "by_complexity": {
     "complex": {
-     "n": 207,
-     "mean": 7.0338,
+     "n": 178,
+     "mean": 6.9719,
      "p10": 4.0,
      "p25": 5.0,
      "p50": 7.0,
      "p75": 8.0,
-     "p90": 9.4
+     "p90": 9.0
     },
     "medium": {
-     "n": 576,
-     "mean": 5.3108,
+     "n": 541,
+     "mean": 5.3235,
      "p10": 3.0,
      "p25": 4.0,
      "p50": 5.0,
@@ -4865,8 +4867,8 @@
      "p90": 8.0
     },
     "simple": {
-     "n": 1716,
-     "mean": 3.5216,
+     "n": 1673,
+     "mean": 3.5176,
      "p10": 2.0,
      "p25": 3.0,
      "p50": 3.0,
@@ -4876,8 +4878,8 @@
    },
    "by_dataset": {
     "amsnet": {
-     "n": 270,
-     "mean": 3.5037,
+     "n": 262,
+     "mean": 3.4656,
      "p10": 2.0,
      "p25": 3.0,
      "p50": 3.0,
@@ -4885,8 +4887,8 @@
      "p90": 5.0
     },
     "analoggenie": {
-     "n": 933,
-     "mean": 4.8242,
+     "n": 879,
+     "mean": 4.777,
      "p10": 3.0,
      "p25": 3.0,
      "p50": 4.0,
@@ -4894,8 +4896,8 @@
      "p90": 8.0
     },
     "analogretriever": {
-     "n": 897,
-     "mean": 3.4905,
+     "n": 871,
+     "mean": 3.4799,
      "p10": 2.0,
      "p25": 3.0,
      "p50": 3.0,
@@ -4903,67 +4905,67 @@
      "p90": 5.0
     },
     "circuitthink": {
-     "n": 32,
-     "mean": 4.2812,
+     "n": 30,
+     "mean": 4.3,
      "p10": 3.0,
      "p25": 4.0,
      "p50": 4.0,
      "p75": 5.0,
-     "p90": 5.0
+     "p90": 5.1
     },
     "image2net": {
-     "n": 367,
-     "mean": 5.0218,
+     "n": 350,
+     "mean": 4.9686,
      "p10": 3.0,
      "p25": 4.0,
      "p50": 5.0,
      "p75": 6.0,
-     "p90": 8.0
+     "p90": 7.0
     }
    }
   },
   "net_labels_per_device": {
    "desc": "net-label symbols per device",
-   "n": 2499,
-   "mean": 0.1181,
+   "n": 2392,
+   "mean": 0.1161,
    "p10": 0.0,
    "p25": 0.0,
    "p50": 0.0,
-   "p75": 0.2222,
+   "p75": 0.2,
    "p90": 0.4,
    "by_complexity": {
     "complex": {
-     "n": 207,
-     "mean": 0.3706,
+     "n": 178,
+     "mean": 0.3811,
      "p10": 0.0,
-     "p25": 0.2297,
-     "p50": 0.4074,
-     "p75": 0.5281,
-     "p90": 0.6418
+     "p25": 0.2523,
+     "p50": 0.4189,
+     "p75": 0.5297,
+     "p90": 0.6446
     },
     "medium": {
-     "n": 576,
-     "mean": 0.1453,
+     "n": 541,
+     "mean": 0.1456,
      "p10": 0.0,
      "p25": 0.0,
      "p50": 0.0,
      "p75": 0.2857,
-     "p90": 0.4248
+     "p90": 0.4211
     },
     "simple": {
-     "n": 1716,
-     "mean": 0.0785,
+     "n": 1673,
+     "mean": 0.0783,
      "p10": 0.0,
      "p25": 0.0,
      "p50": 0.0,
      "p75": 0.1429,
-     "p90": 0.3167
+     "p90": 0.3
     }
    },
    "by_dataset": {
     "amsnet": {
-     "n": 270,
-     "mean": 0.0663,
+     "n": 262,
+     "mean": 0.0645,
      "p10": 0.0,
      "p25": 0.0,
      "p50": 0.0,
@@ -4971,17 +4973,17 @@
      "p90": 0.25
     },
     "analoggenie": {
-     "n": 933,
-     "mean": 0.2272,
+     "n": 879,
+     "mean": 0.2237,
      "p10": 0.0,
      "p25": 0.0,
-     "p50": 0.2381,
-     "p75": 0.3846,
+     "p50": 0.2353,
+     "p75": 0.3788,
      "p90": 0.5
     },
     "analogretriever": {
-     "n": 897,
-     "mean": 0.0467,
+     "n": 871,
+     "mean": 0.0471,
      "p10": 0.0,
      "p25": 0.0,
      "p50": 0.0,
@@ -4989,192 +4991,192 @@
      "p90": 0.2
     },
     "circuitthink": {
-     "n": 32,
-     "mean": 0.0191,
+     "n": 30,
+     "mean": 0.0203,
      "p10": 0.0,
      "p25": 0.0,
      "p50": 0.0,
      "p75": 0.0,
-     "p90": 0.1
+     "p90": 0.1125
     },
     "image2net": {
-     "n": 367,
-     "mean": 0.062,
+     "n": 350,
+     "mean": 0.0642,
      "p10": 0.0,
      "p25": 0.0,
      "p50": 0.0,
      "p75": 0.0909,
-     "p90": 0.2175
+     "p90": 0.2222
     }
    }
   },
   "nn_med_grid": {
    "desc": "median nearest-neighbour distance of device centres, grid units",
-   "n": 2499,
-   "mean": 6.8543,
-   "p10": 5.296,
+   "n": 2392,
+   "mean": 6.8626,
+   "p10": 5.3025,
    "p25": 6.0,
-   "p50": 6.5667,
-   "p75": 7.587,
-   "p90": 8.5287,
+   "p50": 6.5919,
+   "p75": 7.59,
+   "p90": 8.5338,
    "by_complexity": {
     "complex": {
-     "n": 207,
-     "mean": 6.4031,
-     "p10": 5.2257,
+     "n": 178,
+     "mean": 6.4364,
+     "p10": 5.4223,
      "p25": 6.0,
      "p50": 6.18,
      "p75": 6.9419,
-     "p90": 7.468
+     "p90": 7.4248
     },
     "medium": {
-     "n": 576,
-     "mean": 6.5406,
-     "p10": 5.208,
-     "p25": 5.92,
-     "p50": 6.3043,
+     "n": 541,
+     "mean": 6.545,
+     "p10": 5.2102,
+     "p25": 5.8474,
+     "p50": 6.3089,
      "p75": 7.0581,
      "p90": 8.0
     },
     "simple": {
-     "n": 1716,
-     "mean": 7.0141,
-     "p10": 5.3977,
+     "n": 1673,
+     "mean": 7.0107,
+     "p10": 5.3924,
      "p25": 6.0,
-     "p50": 6.726,
-     "p75": 7.91,
-     "p90": 8.9888
+     "p50": 6.7168,
+     "p75": 7.8982,
+     "p90": 8.9897
     }
    },
    "by_dataset": {
     "amsnet": {
-     "n": 270,
-     "mean": 7.5524,
-     "p10": 5.6142,
-     "p25": 6.3384,
+     "n": 262,
+     "mean": 7.555,
+     "p10": 5.5982,
+     "p25": 6.2629,
      "p50": 7.2662,
-     "p75": 8.3032,
-     "p90": 9.8415
+     "p75": 8.4293,
+     "p90": 9.8816
     },
     "analoggenie": {
-     "n": 933,
-     "mean": 7.1691,
-     "p10": 5.5697,
-     "p25": 6.0,
-     "p50": 6.8007,
+     "n": 879,
+     "mean": 7.1956,
+     "p10": 5.6079,
+     "p25": 6.0001,
+     "p50": 6.8541,
      "p75": 8.0,
-     "p90": 9.0386
+     "p90": 9.0704
     },
     "analogretriever": {
-     "n": 897,
-     "mean": 6.5512,
+     "n": 871,
+     "mean": 6.5468,
      "p10": 5.3025,
      "p25": 6.0,
-     "p50": 6.2596,
-     "p75": 7.1589,
+     "p50": 6.2517,
+     "p75": 7.1568,
      "p90": 8.0
     },
     "circuitthink": {
-     "n": 32,
-     "mean": 7.0026,
-     "p10": 5.0977,
-     "p25": 6.0664,
+     "n": 30,
+     "mean": 6.9895,
+     "p10": 5.0779,
+     "p25": 6.0473,
      "p50": 7.0,
-     "p75": 8.0228,
+     "p75": 7.8798,
      "p90": 9.0
     },
     "image2net": {
-     "n": 367,
-     "mean": 6.2684,
-     "p10": 5.0115,
-     "p25": 5.6474,
-     "p50": 6.0192,
-     "p75": 6.8767,
-     "p90": 7.689
+     "n": 350,
+     "mean": 6.2832,
+     "p10": 5.0184,
+     "p25": 5.6498,
+     "p50": 6.02,
+     "p75": 6.9407,
+     "p90": 7.665
     }
    }
   },
   "pitch_grid": {
    "desc": "device pitch (median nearest-neighbour centre distance), grid units",
-   "n": 2499,
-   "mean": 6.9641,
-   "p10": 5.3901,
+   "n": 2392,
+   "mean": 6.9728,
+   "p10": 5.3923,
    "p25": 6.0,
    "p50": 6.7082,
-   "p75": 7.8238,
-   "p90": 8.8459,
+   "p75": 7.8257,
+   "p90": 8.9272,
    "by_complexity": {
     "complex": {
-     "n": 207,
-     "mean": 6.4403,
-     "p10": 5.2257,
+     "n": 178,
+     "mean": 6.4688,
+     "p10": 5.4431,
      "p25": 6.0,
-     "p50": 6.18,
-     "p75": 6.9659,
-     "p90": 7.6856
+     "p50": 6.1858,
+     "p75": 6.9684,
+     "p90": 7.6207
     },
     "medium": {
-     "n": 576,
-     "mean": 6.6016,
-     "p10": 5.2128,
+     "n": 541,
+     "mean": 6.6075,
+     "p10": 5.211,
      "p25": 6.0,
-     "p50": 6.3253,
-     "p75": 7.1423,
+     "p50": 6.3578,
+     "p75": 7.1447,
      "p90": 8.0
     },
     "simple": {
-     "n": 1716,
-     "mean": 7.149,
+     "n": 1673,
+     "mean": 7.1445,
      "p10": 5.5291,
      "p25": 6.0001,
-     "p50": 6.9808,
+     "p50": 6.9609,
      "p75": 8.0,
      "p90": 9.1163
     }
    },
    "by_dataset": {
     "amsnet": {
-     "n": 270,
-     "mean": 7.6935,
+     "n": 262,
+     "mean": 7.7004,
      "p10": 5.982,
-     "p25": 6.5461,
-     "p50": 7.6175,
-     "p75": 8.5417,
+     "p25": 6.5231,
+     "p50": 7.6372,
+     "p75": 8.6132,
      "p90": 10.0
     },
     "analoggenie": {
-     "n": 933,
-     "mean": 7.2512,
-     "p10": 5.6435,
+     "n": 879,
+     "mean": 7.2778,
+     "p10": 5.6468,
      "p25": 6.0001,
-     "p50": 6.9494,
+     "p50": 7.0,
      "p75": 8.0,
-     "p90": 9.445
+     "p90": 9.5724
     },
     "analogretriever": {
-     "n": 897,
-     "mean": 6.6992,
+     "n": 871,
+     "mean": 6.6923,
      "p10": 5.403,
      "p25": 6.0,
-     "p50": 6.3762,
+     "p50": 6.3373,
      "p75": 7.2271,
-     "p90": 8.1341
+     "p90": 8.1307
     },
     "circuitthink": {
-     "n": 32,
-     "mean": 7.0562,
-     "p10": 5.1012,
-     "p25": 6.0664,
+     "n": 30,
+     "mean": 7.0409,
+     "p10": 5.0779,
+     "p25": 6.0473,
      "p50": 7.0,
-     "p75": 8.0349,
+     "p75": 7.8798,
      "p90": 9.0
     },
     "image2net": {
-     "n": 367,
-     "mean": 6.3372,
-     "p10": 5.0192,
+     "n": 350,
+     "mean": 6.3542,
+     "p10": 5.0244,
      "p25": 5.6569,
-     "p50": 6.0352,
+     "p50": 6.0694,
      "p75": 7.0,
      "p90": 8.0
     }
@@ -5182,8 +5184,8 @@
   },
   "row_step_grid": {
    "desc": "distance between consecutive row clusters, grid units",
-   "n": 8059,
-   "mean": 5.8399,
+   "n": 7614,
+   "mean": 5.815,
    "p10": 3.0,
    "p25": 4.0,
    "p50": 5.5,
@@ -5191,37 +5193,37 @@
    "p90": 9.0,
    "by_complexity": {
     "complex": {
-     "n": 1249,
-     "mean": 6.1222,
+     "n": 1063,
+     "mean": 6.1546,
      "p10": 3.0,
-     "p25": 4.0,
-     "p50": 5.85,
-     "p75": 7.4286,
-     "p90": 9.5107
+     "p25": 4.076,
+     "p50": 5.9167,
+     "p75": 7.4773,
+     "p90": 9.5
     },
     "medium": {
-     "n": 2483,
-     "mean": 5.8858,
+     "n": 2339,
+     "mean": 5.8496,
      "p10": 3.0,
      "p25": 4.0,
-     "p50": 5.4135,
+     "p50": 5.3333,
      "p75": 7.0,
      "p90": 9.0
     },
     "simple": {
-     "n": 4327,
-     "mean": 5.7321,
+     "n": 4212,
+     "mean": 5.7101,
      "p10": 3.0,
      "p25": 4.0,
-     "p50": 5.5,
+     "p50": 5.4709,
      "p75": 7.0,
      "p90": 8.5
     }
    },
    "by_dataset": {
     "amsnet": {
-     "n": 676,
-     "mean": 6.4728,
+     "n": 646,
+     "mean": 6.4344,
      "p10": 3.9808,
      "p25": 4.0192,
      "p50": 6.0,
@@ -5229,212 +5231,212 @@
      "p90": 10.0
     },
     "analoggenie": {
-     "n": 3568,
-     "mean": 6.4707,
+     "n": 3320,
+     "mean": 6.4576,
      "p10": 3.5,
-     "p25": 4.6134,
+     "p25": 4.6667,
      "p50": 6.0,
      "p75": 8.0,
      "p90": 10.0
     },
     "analogretriever": {
-     "n": 2234,
-     "mean": 5.2096,
+     "n": 2160,
+     "mean": 5.1816,
      "p10": 3.0,
      "p25": 4.0,
      "p50": 5.0,
-     "p75": 6.0041,
+     "p75": 6.0,
      "p90": 8.0
     },
     "circuitthink": {
-     "n": 105,
-     "mean": 6.3134,
-     "p10": 3.8624,
+     "n": 99,
+     "mean": 6.2044,
+     "p10": 3.7957,
      "p25": 4.0,
-     "p50": 6.0,
+     "p50": 5.6859,
      "p75": 8.0,
-     "p90": 10.0
+     "p90": 9.8
     },
     "image2net": {
-     "n": 1476,
-     "mean": 4.9456,
-     "p10": 2.9914,
+     "n": 1389,
+     "mean": 4.9484,
+     "p10": 2.9904,
      "p25": 3.5,
-     "p50": 4.4904,
+     "p50": 4.4812,
      "p75": 6.0,
-     "p90": 7.9885
+     "p90": 7.9923
     }
    }
   },
   "strip": {
    "desc": "strip ratio (long / short side of the padded device box)",
-   "n": 2499,
-   "mean": 1.6385,
-   "p10": 1.0689,
-   "p25": 1.1731,
-   "p50": 1.4231,
-   "p75": 1.8628,
-   "p90": 2.6074,
+   "n": 2392,
+   "mean": 1.6349,
+   "p10": 1.0698,
+   "p25": 1.1727,
+   "p50": 1.4209,
+   "p75": 1.8559,
+   "p90": 2.5809,
    "by_complexity": {
     "complex": {
-     "n": 207,
-     "mean": 2.1642,
-     "p10": 1.221,
-     "p25": 1.4552,
-     "p50": 1.79,
-     "p75": 2.9253,
-     "p90": 3.5625
+     "n": 178,
+     "mean": 2.1783,
+     "p10": 1.2591,
+     "p25": 1.4706,
+     "p50": 1.8054,
+     "p75": 2.9535,
+     "p90": 3.5733
     },
     "medium": {
-     "n": 576,
-     "mean": 1.7278,
-     "p10": 1.1101,
-     "p25": 1.2595,
-     "p50": 1.5484,
+     "n": 541,
+     "mean": 1.7308,
+     "p10": 1.11,
+     "p25": 1.2625,
+     "p50": 1.5556,
      "p75": 2.0,
-     "p90": 2.6594
+     "p90": 2.6604
     },
     "simple": {
-     "n": 1716,
-     "mean": 1.5451,
-     "p10": 1.0508,
+     "n": 1673,
+     "mean": 1.546,
+     "p10": 1.0526,
      "p25": 1.146,
      "p50": 1.337,
-     "p75": 1.7412,
-     "p90": 2.3154
+     "p75": 1.7433,
+     "p90": 2.3171
     }
    },
    "by_dataset": {
     "amsnet": {
-     "n": 270,
-     "mean": 1.4322,
-     "p10": 1.0451,
+     "n": 262,
+     "mean": 1.4302,
+     "p10": 1.0455,
      "p25": 1.1196,
-     "p50": 1.2887,
-     "p75": 1.5487,
+     "p50": 1.282,
+     "p75": 1.5309,
      "p90": 2.1075
     },
     "analoggenie": {
-     "n": 933,
-     "mean": 1.689,
-     "p10": 1.0671,
-     "p25": 1.1648,
-     "p50": 1.4091,
-     "p75": 1.8672,
-     "p90": 2.9301
+     "n": 879,
+     "mean": 1.6789,
+     "p10": 1.0667,
+     "p25": 1.1621,
+     "p50": 1.4017,
+     "p75": 1.8519,
+     "p90": 2.902
     },
     "analogretriever": {
-     "n": 897,
-     "mean": 1.6662,
-     "p10": 1.0861,
-     "p25": 1.1923,
-     "p50": 1.4696,
-     "p75": 1.9277,
-     "p90": 2.6608
+     "n": 871,
+     "mean": 1.6711,
+     "p10": 1.087,
+     "p25": 1.1939,
+     "p50": 1.4714,
+     "p75": 1.9321,
+     "p90": 2.6643
     },
     "circuitthink": {
-     "n": 32,
-     "mean": 1.2684,
-     "p10": 1.0325,
-     "p25": 1.0696,
+     "n": 30,
+     "mean": 1.2769,
+     "p10": 1.0343,
+     "p25": 1.0823,
      "p50": 1.1774,
-     "p75": 1.278,
-     "p90": 1.5245
+     "p75": 1.3327,
+     "p90": 1.5657
     },
     "image2net": {
-     "n": 367,
-     "mean": 1.6264,
-     "p10": 1.0946,
-     "p25": 1.2196,
-     "p50": 1.4958,
-     "p75": 1.8796,
-     "p90": 2.3648
+     "n": 350,
+     "mean": 1.618,
+     "p10": 1.0966,
+     "p25": 1.2214,
+     "p50": 1.4876,
+     "p75": 1.8611,
+     "p90": 2.3478
     }
    }
   },
   "util": {
    "desc": "utilisation U (n2s.fidelity.compactness)",
-   "n": 2499,
-   "mean": 0.3712,
+   "n": 2392,
+   "mean": 0.372,
    "p10": 0.2706,
-   "p25": 0.3481,
+   "p25": 0.3484,
    "p50": 0.3718,
-   "p75": 0.4038,
-   "p90": 0.4583,
+   "p75": 0.4046,
+   "p90": 0.4596,
    "by_complexity": {
     "complex": {
-     "n": 207,
-     "mean": 0.3262,
-     "p10": 0.2643,
-     "p25": 0.2852,
-     "p50": 0.3251,
-     "p75": 0.3703,
-     "p90": 0.3987
+     "n": 178,
+     "mean": 0.3238,
+     "p10": 0.2645,
+     "p25": 0.2845,
+     "p50": 0.3216,
+     "p75": 0.3674,
+     "p90": 0.3971
     },
     "medium": {
-     "n": 576,
-     "mean": 0.3552,
-     "p10": 0.2552,
-     "p25": 0.3442,
-     "p50": 0.3674,
-     "p75": 0.3836,
-     "p90": 0.428
+     "n": 541,
+     "mean": 0.3554,
+     "p10": 0.2556,
+     "p25": 0.3434,
+     "p50": 0.3672,
+     "p75": 0.3835,
+     "p90": 0.4281
     },
     "simple": {
-     "n": 1716,
-     "mean": 0.382,
-     "p10": 0.2856,
+     "n": 1673,
+     "mean": 0.3825,
+     "p10": 0.2855,
      "p25": 0.3566,
-     "p50": 0.3758,
-     "p75": 0.4158,
-     "p90": 0.4737
+     "p50": 0.376,
+     "p75": 0.4163,
+     "p90": 0.4741
     }
    },
    "by_dataset": {
     "amsnet": {
-     "n": 270,
-     "mean": 0.3763,
-     "p10": 0.2727,
-     "p25": 0.3101,
-     "p50": 0.3627,
-     "p75": 0.4233,
-     "p90": 0.5144
+     "n": 262,
+     "mean": 0.377,
+     "p10": 0.2723,
+     "p25": 0.3085,
+     "p50": 0.3639,
+     "p75": 0.4264,
+     "p90": 0.5156
     },
     "analoggenie": {
-     "n": 933,
-     "mean": 0.3306,
-     "p10": 0.2002,
-     "p25": 0.2772,
-     "p50": 0.3556,
-     "p75": 0.3748,
-     "p90": 0.424
+     "n": 879,
+     "mean": 0.3307,
+     "p10": 0.2036,
+     "p25": 0.2744,
+     "p50": 0.3547,
+     "p75": 0.3747,
+     "p90": 0.4242
     },
     "analogretriever": {
-     "n": 897,
-     "mean": 0.4048,
-     "p10": 0.357,
+     "n": 871,
+     "mean": 0.4055,
+     "p10": 0.3573,
      "p25": 0.3691,
-     "p50": 0.3864,
-     "p75": 0.4251,
-     "p90": 0.4791
+     "p50": 0.3866,
+     "p75": 0.4254,
+     "p90": 0.4795
     },
     "circuitthink": {
-     "n": 32,
-     "mean": 0.3395,
-     "p10": 0.2736,
-     "p25": 0.2997,
-     "p50": 0.3267,
-     "p75": 0.3592,
-     "p90": 0.3915
+     "n": 30,
+     "mean": 0.3427,
+     "p10": 0.2788,
+     "p25": 0.3004,
+     "p50": 0.3276,
+     "p75": 0.3597,
+     "p90": 0.3955
     },
     "image2net": {
-     "n": 367,
-     "mean": 0.3913,
-     "p10": 0.3625,
-     "p25": 0.3677,
-     "p50": 0.3774,
-     "p75": 0.4,
-     "p90": 0.4412
+     "n": 350,
+     "mean": 0.3911,
+     "p10": 0.3623,
+     "p25": 0.3673,
+     "p50": 0.3772,
+     "p75": 0.4007,
+     "p90": 0.4425
     }
    }
   }

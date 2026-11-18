@@ -61,9 +61,32 @@
   attainable fidelity; it is reported next to every headline number.
 
 ## Budget
-- **Model:** Claude Opus 5.5 through Claude Code on the subscription for every model-in-the-loop arm. Same model,
-  same maximum calls per pair (draft 1 + at most 2 repair + at most 2 look→fix rounds).
-- Token and turn usage is recorded per call by the ledger.
+- **Model:** Claude Opus 5.5 through Claude Code on the subscription for every model-in-the-loop arm.
+  - Same model and the same maximum of **5 answered calls per pair**: draft 1, at most 2 repairs, at most 2
+    look→fix rounds.
+  - A format retry counts against the 5.
+  - An infrastructure failure (CLI timeout, usage limit, overload) is retried with backoff and never answered as a
+    model error. A pair that still fails is marked `infra_error`, re-run on resume, and left out of every arm's
+    table, never counted as a method failure.
+- **Ledger:** token and turn usage is recorded per call, and per step in each run record (`steps`, `spent`).
+- **Replay cache:** identical requests replay from `runs/r7/llm_cache`. Requests carry no absolute paths or
+  wall-clock values, so a re-run at the frozen commit replays every unchanged prompt at no model cost.
+
+## Arm labels (run_studio.py)
+- **Derived arms:** `<arm>@<source>`, e.g. `draft_only@llm_draft_loop`. They come from one live run and have their
+  own files; analyze7 refuses to mix derived and standalone records.
+- **Controls:**
+  - `prior_full`: the studio's full proposal through the engine.
+  - `prior_bon~<arm>`: k set per pair to that arm's candidate count.
+  - `random_edits`: as many edits as llm_plan made.
+  - `draft_random_fix`: the same draft plus random plan ops, as many as llm_draft_loop's look→fix applied.
+  - `+ex<n>`: a non-default exemplar count, e.g. `llm_loop+ex3` is the no-draft ablation.
+- **Selection:** the reference-free score is drawcheck + compactness + prior log-likelihood + labels excess. The
+  last term is the nets labelled beyond the dev official label rates by net class and fan-out; margin 2, from
+  600 dev drawings, p95 1.64. Every multi-candidate record carries `o2`: each candidate's DF-X, the best, the
+  selected, and the regret.
+- **Code version:** every record carries `code_version` (HEAD, plus a diff hash when the tree is dirty), the prior
+  file and sha, and the rules sha. Tables refuse mixed versions.
 
 ## Samples and scale (set 2026-11-18, before any test read)
 Measured on the dev probe:
@@ -80,8 +103,13 @@ The plan therefore:
     include 21 hierarchical pairs.
   - **Hold-out.** Anything fitted on dev official drawings and used in a dev evaluation leaves out the 90 pairs'
     topology families (118 dev pairs): the learned prior for dev runs is `models/r7/layout_prior_devholdout.pkl`
-    (`train_prior.py --holdout`). Exemplars already exclude the query's family. Val and test runs use the prior
-    fitted on all of dev.
+    (`train_prior.py --holdout`). The learned drawing conventions (house-rule numbers, label rates, port sides)
+    are fitted without those families too (`learn_conventions.py`, 2,392 of 2,499 exact dev pairs; no rate moved
+    by more than 0.03). Exemplars exclude the query's family, and near-duplicates (similarity >= 0.99) for
+    benchmark queries.
+  - **One method for all splits.** The knowledge file is the same for dev, val and test, so the house-rules text
+    in every prompt is the same. The prior: the hold-out prior for dev runs; for val and test, the full-dev prior.
+    Their val accuracy is equal (x 0.704 vs 0.707, y 0.787 vs 0.788).
 - **Val go/no-go:** 60 val pairs (20 per tier), once per accepted change. This is also the cross-type regression
   check.
 - **Test:**

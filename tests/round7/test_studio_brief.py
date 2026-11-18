@@ -502,7 +502,7 @@ def test_learn_conventions_reads_only_dev(tmp_path, monkeypatch):
 
     def spy(self, *a, **k):
         s = str(self)
-        if "r7_bench/" in s and s.endswith((".sp", ".json")) and "manifest" not in s:
+        if "r7_bench/" in s and s.endswith((".sp", ".json")) and "manifest" not in s and "DEV_SUBSETS" not in s:
             seen.append(Path(s).parent.name)
         return real(self, *a, **k)
 
@@ -514,4 +514,5 @@ def test_learn_conventions_reads_only_dev(tmp_path, monkeypatch):
     assert e.value.code == 0
     assert seen and all(splits[i] == "dev" for i in seen)
     res = json.loads(out.read_text())
-    assert res["meta"]["n_used"] == 40 and res["rates"]
+    # the families of the dev evaluation pairs are left out of the statistics (DEV_SUBSETS.json)
+    assert res["meta"]["n_used"] == 40 - res["meta"]["holdout_pairs"] and res["rates"]
