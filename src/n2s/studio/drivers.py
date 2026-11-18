@@ -45,6 +45,10 @@ Selection (reference-free; every version's score is recorded in <out>/selection.
           device pitch: engine drawings and official drawings use different symbol scales, so absolute U / NN
           numbers are not comparable; see compactness_term)
         + prior log-likelihood (mean log p of the drawing's pairwise relations under the learned prior, when loaded)
+        + fallback (-10, one gate error, when the engine could draw the version exactly only on its last rungs, where
+          every net is a name label: n2s.engine7, rung >= len(PITCH_LADDER); an editor version inherits its parent's
+          rung; an imported drawing (a model's draft) has none). Without it an all-labels drawing, which the drawing
+          checker does not flag, can outscore a wired one (dev ar-510: the realised draft at rung 5 beat the draft).
   Only deliverable versions are selectable; ties go to the earlier version.
 """
 from __future__ import annotations
@@ -94,7 +98,8 @@ REPAIR_ROUNDS = 2                    # repair rounds after the draft (-norepair:
 DRAFT_MAX_TOKENS = 32000             # as the direct baseline
 USAGE_KEYS = ("input_tokens", "output_tokens", "cache_read", "cache_write")
 CONVENTIONS = Path(__file__).resolve().parent / "knowledge" / "learned_conventions.json"
-WEIGHTS = {"drawcheck": 1.0, "compactness": 1.0, "prior_ll": 1.0}
+WEIGHTS = {"drawcheck": 1.0, "compactness": 1.0, "prior_ll": 1.0, "fallback": 1.0}
+FALLBACK_PENALTY = 10.0                                # an all-labels engine fallback costs one gate error
 METRIC_KEYS = {"util": "util", "strip": "strip"}       # scale-normalised version metric -> conventions entry
 PITCH_KEY = "nn_med_grid"                              # the dev distribution of the device pitch (median NN, grid)
 PART_PITCH_GRID = 6.0                                  # n2s.fidelity.compactness's fixed part pitch (grid units)
@@ -219,6 +224,21 @@ def prior_ll(session, idx: int, prior) -> float | None:
     return tot / n if n else None
 
 
+def label_fallback(session, v) -> bool | None:
+    """Whether version v (or, for an editor version, the engine version it was edited from) was drawn on the engine's
+    all-labels fallback rungs; None when no engine drew it (an imported drawing, e.g. a model's draft)."""
+    from ..engine7 import PITCH_LADDER
+
+    seen = set()
+    while v is not None and v.rung is None and v.source not in ("engine", "llm", "import", "baseline") \
+            and v.parent is not None and v.parent not in seen:
+        seen.add(v.parent)
+        v = session.versions[v.parent]
+    if v is None or v.rung is None:
+        return None
+    return v.rung >= len(PITCH_LADDER)
+
+
 def score_version(session, v, prior=None, conventions=None, weights=None) -> dict:
     """The reference-free selection score of one version and its parts (None = term not available)."""
     w = {**WEIGHTS, **(weights or {})}
@@ -229,6 +249,8 @@ def score_version(session, v, prior=None, conventions=None, weights=None) -> dic
              "compactness": compactness_term(v.metrics, conventions if conventions is not None
                                              else load_conventions(), cdet),
              "prior_ll": None}
+    fb = label_fallback(session, v)
+    parts["fallback"] = None if fb is None else (-FALLBACK_PENALTY if fb else 0.0)
     note = ""
     if v.deliverable and prior is not None:
         try:

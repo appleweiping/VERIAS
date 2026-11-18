@@ -429,3 +429,18 @@ def test_harness_runs_the_matched_budget_controls(tmp_path, fake_ops):
     bon = rs.run_pair(PID, "prior_bon2", "dev", root, prior=NoPrior())[0]
     assert bon["arm"] == "prior_bon2" and len(bon["candidates"]) == 2 and bon["calls"] == 0 and bon["deliverable"]
     assert bon["profile"] is None and isinstance(bon["df_named"]["DF_X"], float)
+
+
+def test_selection_penalises_the_engines_all_labels_fallback(tmp_path, sch):
+    from n2s.engine7 import PITCH_LADDER
+
+    good, _bad = sch
+    s = _session(tmp_path, "fallback")
+    D.run_fixed(s, ScriptedClient([_reply(good)]), "llm_draft", T.Budget(), prior=NoPrior())
+    a, b = s.versions
+    ra = D.score_version(s, a)
+    assert ra["parts"]["fallback"] is None and D.score_version(s, b)["parts"]["fallback"] == 0.0
+    b.rung = len(PITCH_LADDER) + 1                     # as if the engine had needed its all-labels rung
+    rb = D.score_version(s, b)
+    assert rb["parts"]["fallback"] == -D.FALLBACK_PENALTY and D.label_fallback(s, b) is True
+    assert D.select_version(s, record=False).idx == (0 if ra["score"] > rb["score"] else 1) == 0

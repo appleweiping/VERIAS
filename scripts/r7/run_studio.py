@@ -207,7 +207,7 @@ def run_pair(pid: str, arm: str, split: str, out_root, *, client_factory=None, p
     from n2s.drawing import Drawing
     from n2s.studio import drivers as D
     from n2s.studio.session import Session
-    from n2s.studio.tools import Budget
+    from n2s.studio.tools import JOB_FILE, Budget
 
     out_root = Path(out_root)
     arm = D.canonical_arm(arm)
@@ -225,6 +225,8 @@ def run_pair(pid: str, arm: str, split: str, out_root, *, client_factory=None, p
         ref = Drawing.from_json((BENCH / pid / "reference.json").read_text())
         render = bool(render or name in D.MODEL_ARMS)     # the model looks at the picture (repair, look -> fix)
         s = Session(deck, out, pid, render=render, time_limit=time_limit)
+        (out / JOB_FILE).write_text(json.dumps({"deck": str(BENCH / pid / "input.sp"), "name": pid,   # open_job
+                                                "created": time.time(), "render": render}, indent=1))
         client = client_factory() if (client_factory and name in D.MODEL_ARMS) else None
         if name == "random_edits" and n_edits is None:
             n_edits = matched_n_edits(out_root, split, pid)
