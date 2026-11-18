@@ -15,6 +15,8 @@ drawing against the official one, and compare two such runs pair by pair against
              joined by name; and the gate verdict (GATE below). Writes markdown + JSON.
     table    DIR: the per-arm summary (overall and by tier) of one run, with the official drawings' values.
     same     A B: determinism - the records of two runs agree except wall time, and the drawings are identical.
+    render   DIR --arm A --pairs P,.. [--base BASE] [--review compare.json]: [base |] new | official side by side
+             (PNG, xschem renderer) for the visual review of pairs below the review threshold.
 
 GATE (per arm; compare against the last accepted step's run dir: same harness, same pairs, same prior)
   exact      every pair exact with the engine ladder (rung changes, label_rollbacks, port_labelled reported)
@@ -675,35 +677,90 @@ def cmd_table(a) -> int:
 
 
 # ============================================================================ determinism
-def same(a_dir, b_dir) -> dict:
-    """Two runs of the same pairs: records identical except VOLATILE fields, drawings byte-identical."""
+def same(a_dir, b_dir, common: bool = False, ignore=()) -> dict:
+    """Two runs of the same pairs: records identical except VOLATILE fields (and `ignore`, e.g. code_version for two
+    commits with the same code tree), drawings byte-identical. `common`: only the arms and pairs both runs have (e.g.
+    the probe inside a dev_confirm90 run)."""
+    skip = set(VOLATILE) | set(ignore)
     _ma, da = load_run(a_dir)
     _mb, db = load_run(b_dir)
     diffs, n = [], 0
-    for arm in sorted(set(da) | set(db)):
+    for arm in sorted(set(da) & set(db) if common else set(da) | set(db)):
         ra, rb = da.get(arm, {}), db.get(arm, {})
-        for p in sorted(set(ra) | set(rb)):
+        for p in sorted(set(ra) & set(rb) if common else set(ra) | set(rb)):
             n += 1
             if p not in ra or p not in rb:
                 diffs.append({"arm": arm, "pair": p, "keys": ["<missing>"]})
                 continue
-            x = {k: v for k, v in ra[p].items() if k not in VOLATILE}
-            y = {k: v for k, v in rb[p].items() if k not in VOLATILE}
+            x = {k: v for k, v in ra[p].items() if k not in skip}
+            y = {k: v for k, v in rb[p].items() if k not in skip}
             keys = sorted(k for k in set(x) | set(y) if x.get(k) != y.get(k))
             fa, fb = Path(a_dir, "dr", f"{arm}_{p}.json"), Path(b_dir, "dr", f"{arm}_{p}.json")
             if (fa.read_bytes() if fa.exists() else None) != (fb.read_bytes() if fb.exists() else None):
                 keys.append("<drawing>")
             if keys:
                 diffs.append({"arm": arm, "pair": p, "keys": keys})
-    return {"n": n, "differ": len(diffs), "diffs": diffs, "volatile": list(VOLATILE)}
+    return {"n": n, "differ": len(diffs), "diffs": diffs, "volatile": sorted(skip)}
 
 
 def cmd_same(a) -> int:
-    res = same(a.a, a.b)
+    res = same(a.a, a.b, a.common, [k for k in a.ignore.split(",") if k])
     for d in res["diffs"]:
         print(f"DIFF {d['arm']} {d['pair']}: {', '.join(d['keys'])}")
-    print(f"{res['n']} records, {res['differ']} differ (ignoring {', '.join(VOLATILE)})")
+    print(f"{res['n']} records, {res['differ']} differ (ignoring {', '.join(res['volatile'])})")
     return 0 if not res["differ"] else 4
+
+
+# ============================================================================ render (visual review)
+def render_pairs(new, pairs, arm: str, base=None, out=None, scale: float = 1.0) -> list:
+    """[base |] new | official side by side per pair (xschem renderer when installed, else the IR renderer):
+    OUT/<arm>_<pair>.png (default NEW/png). The drawings are the ones the run kept (DIR/dr)."""
+    if str(ROOT / "src") not in sys.path:
+        sys.path.insert(0, str(ROOT / "src"))
+    from n2s.drawing import Drawing
+    from n2s.io.render import render
+    from PIL import Image, ImageDraw
+
+    out = Path(out) if out else Path(new) / "png"
+    out.mkdir(parents=True, exist_ok=True)
+    made = []
+    for p in pairs:
+        panels = [(f"base {arm}", Path(base) / "dr" / f"{arm}_{p}.json")] if base else []
+        panels += [(f"new {arm}" if base else arm, Path(new) / "dr" / f"{arm}_{p}.json"),
+                   ("official", BENCH / p / "reference.json")]
+        ims = []
+        for title, f in panels:
+            if not f.exists():
+                continue
+            tmp = out / f"_{title.replace(' ', '_')}_{p}.png"
+            render(Drawing.from_json(f.read_text()), tmp, scale=scale, title=f"{p} {title}")
+            im = Image.open(tmp).convert("RGB")
+            ImageDraw.Draw(im).text((8, 8), f"{p}  {title}", fill=(200, 0, 0))
+            ims.append(im)
+            tmp.unlink()
+        if not ims:
+            continue
+        h = max(i.height for i in ims)            # one height: drawings in other units are shown at the same size
+        ims = [i if i.height == h else i.resize((max(1, round(i.width * h / i.height)), h)) for i in ims]
+        sheet = Image.new("RGB", (sum(i.width for i in ims) + 20 * (len(ims) - 1), h), "white")
+        x = 0
+        for i in ims:
+            sheet.paste(i, (x, 0))
+            x += i.width + 20
+        dst = out / f"{arm}_{p}.png"
+        sheet.save(dst)
+        made.append(str(dst))
+    return made
+
+
+def cmd_render(a) -> int:
+    pairs = [x for x in a.pairs.split(",") if x]
+    if a.review:
+        res = json.loads(Path(a.review).read_text())
+        pairs += [p for p in (res["verdict"]["review_required"].get(a.arm) or []) if p not in pairs]
+    for f in render_pairs(a.dir, pairs, a.arm, a.base or None, a.out or None, a.scale):
+        print(f)
+    return 0
 
 
 # ============================================================================ main
@@ -735,8 +792,19 @@ def main(argv=None) -> int:
     d = sub.add_parser("same", help="determinism: two runs give identical records (but wall time) and drawings")
     d.add_argument("a")
     d.add_argument("b")
+    d.add_argument("--common", action="store_true", help="only the arms and pairs both runs have")
+    d.add_argument("--ignore", default="", help="further record keys to ignore (e.g. code_version)")
+    v = sub.add_parser("render", help="visual review: [base |] new | official side by side")
+    v.add_argument("dir")
+    v.add_argument("--arm", required=True)
+    v.add_argument("--pairs", default="")
+    v.add_argument("--review", default="", help="a compare JSON: also render its review pairs of --arm")
+    v.add_argument("--base", default="")
+    v.add_argument("--out", default="")
+    v.add_argument("--scale", type=float, default=1.0)
     a = ap.parse_args(argv)
-    return {"run": cmd_run, "compare": cmd_compare, "table": cmd_table, "same": cmd_same}[a.cmd](a)
+    return {"run": cmd_run, "compare": cmd_compare, "table": cmd_table, "same": cmd_same,
+            "render": cmd_render}[a.cmd](a)
 
 
 if __name__ == "__main__":

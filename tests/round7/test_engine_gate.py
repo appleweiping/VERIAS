@@ -202,6 +202,17 @@ def test_same_reports_drawing_and_field_differences(base, tmp_path):
     (base / "dr" / "rules_p3.json").write_text("{}")
     (new / "dr" / "rules_p3.json").write_text('{"x": 1}')
     assert any("<drawing>" in d["keys"] for d in G.same(base, new)["diffs"] if d["pair"] == "p3")
+    # --common: a run of a subset (one arm, fewer pairs) against a larger run
+    full, sub = tmp_path / "full", tmp_path / "sub"
+    write_run(full, {"rules": base_rows(), "oracle": base_rows(df=0.7)})
+    write_run(sub, {"rules": base_rows()[:3]})
+    assert G.same(full, sub)["differ"] == 9 and G.same(full, sub, common=True) == {
+        "n": 3, "differ": 0, "diffs": [], "volatile": sorted(G.VOLATILE)}
+    # two commits with one code tree: code_version may be ignored
+    write_run(sub, {"rules": [rec(p, code_version="c1") for p in sorted(PAIRS)[:3]]})
+    write_run(full, {"rules": [rec(p, code_version="c0") for p in sorted(PAIRS)]})
+    assert G.same(full, sub, common=True)["differ"] == 3
+    assert G.same(full, sub, common=True, ignore=["code_version"])["differ"] == 0
 
 
 def test_pairs_refuse_non_dev(tmp_path):
