@@ -378,3 +378,186 @@ Not applied (`knowledge/*` changes once, in a later batch):
 - "Transistors are drawn upright (channel vertical, PMOS source / PNP emitter toward the supply). A pass switch or a
   resistor-like transistor that a textbook draws sideways is drawn upright here; do not use flip_v to imitate a
   sideways drawing."
+
+## Step s2: C3, the two-terminal axis and direction in the soft placer (accepted)
+
+**What changed** (commits `60c8bcdc` and `239cd775`, code tree `8e63eca6fab9790e`):
+- **Shared helper** (`pinplace.py`).
+  - `two_terminal_pose(c, infos, axis, first, every)` and `apply_pose(pl, post)` are pinned placement's own
+    two-terminal / switch handling, moved out of `pin_place`.
+  - `pin_place` calls them with `every=True`: every two-terminal part gets its rail-marker flipV, as before. The 30 / 90
+    pinned drawings are byte-identical.
+- **Soft placer** (`place.py`). `_place_single` calls the helper (`two_terminal_plan_pose`) for the parts the plan
+  names in `axis` / `first`.
+  - Before placement, a vertical part with a direction gets its upper / lower nets, so it joins the current-flow rows
+    and the vertical stacks.
+  - The row count follows. `_pose_levels` adds the posed parts' edges to the levels; before, a part made vertical lost
+    the "+1 row for horizontal parts" without adding its chain step.
+  - After placement, a horizontal part or a switch with `first` gets flipH and is fixed, so realize's "p toward its
+    connections" heuristic keeps it.
+  - **Plan rows win against a posed part's current-flow edge.** An order edge between a posed part and a device that
+    the plan's own rows put the other way round is left out. This rule is not in the spec (below).
+  - Plans without `axis` / `first` place exactly as at s1. The golden test reads `place.py` at `6c1a6018`. Rules, prior
+    and hierarchical cells (empty plans) are unchanged.
+- **Relaxed pinned plans** (`engine7.py`). A pinned plan that routes at no pitch is relaxed to the soft placer. It is
+  tried with `axis` / `first` first, then without them as before s2. `info["pin_relaxed"]["two_terminal_pose"]` says
+  which one drew. No probe or confirm pair relaxes.
+- **Plan keys `axis` {dev: V|H} and `first` {dev: role | net}.** They are model-facing soft keys
+  (`pinplace.SOFT_KEYS`); `PIN_ONLY_KEYS` are the rest of the pin keys.
+  - `tools.MODEL_PLAN_KEYS` / `MODEL_PLAN_SCHEMA` (one definition, `pinplace.PIN_SCHEMA`) and the draw_plan
+    description (858 characters); `SKILL.md` regenerated. `PLAN_KEYS` lists each key once.
+  - `plan_problems` rejects entries no placer can honour: a kind without the key, axis H on a source, or a `first` that
+    is neither a role nor a pin's net.
+  - `first` also takes the net on one pin (`pinplace.first_role`). The match is exact, then case-insensitive unless
+    the value is a role name, so "a" on a capacitor is a wrong role, not net A. A net on both pins is refused.
+  - `sanitize_plan` validates both keys without pin and maps a net to its role.
+  - `plan_from_drawing` emits both keys with and without pin. pin=True's plan minus `PIN_ONLY_KEYS` equals the
+    pin=False plan.
+  - ops: a new plan op `axis {dev, axis, first}`, allowed on pinned plans too; it stores the role. Decisions
+    `axis:<dev>` / `first:<dev>`, with an adherence readback from the drawn pins (a net name is resolved on the drawn
+    device).
+- **Prompt-visible text changed** (not the house rules; `knowledge/*` untouched): the draw_plan schema and description,
+  and the ops catalogue (the new op). Model requests that carry them get new replay-cache keys.
+- **Not done:**
+  - the decision ledger (`ledger.plan_decisions`) does not list `axis` / `first`; it does not list `islands` either;
+  - an editor version's two-terminal flips are not carried into a plan redraw as `axis` / `first`; only orient is
+    carried;
+  - `propose()` emits no `axis` / `first`.
+- **Tests.** `tests/round7/test_readability.py` has 12 new tests:
+  - the soft placer joins the rows, with a net name for `first`;
+  - plan rows win;
+  - a horizontal `first` stays fixed, and a switch takes `first`;
+  - island cut, and unhonourable entries ignored;
+  - golden: plans without the keys place as s1 (git);
+  - the helper is shared with pin_place;
+  - the relaxation tries with the keys, then without;
+  - schema / plan_problems, sanitize, plan_from_drawing, op / decisions / readback;
+  - Session through xschem.
+
+  Also updated: three pinplace tests, one readability test and the ops registry test, because axis / first are no
+  longer pin-only. The round7 suite has 483 passed, 1 xfailed.
+
+### Gate on dev_probe30 (`runs/gate/s2_probe` vs `runs/gate/s1_probe`, `--targets oracle --area-rule rise10`): PASS
+
+| arm | group | exact | DF-X_all | Δ [95% CI] | W/T/L | bends | crossings | area/dev |
+|---|---|---|---|---|---|---|---|---|
+| rules | overall | 30/30 | 0.510 → 0.510 | +0.000 | 0/30/0 | 52.7 → 52.7 | 11.2 → 11.2 | 7.9 → 7.9 |
+| | complex | 10/10 | 0.330 → 0.330 | +0.000 | 0/10/0 | 110.6 → 110.6 | 27.3 → 27.3 | 9.0 → 9.0 |
+| prior | overall | 30/30 | 0.578 → 0.578 | +0.000 | 0/30/0 | 52.5 → 52.5 | 11.2 → 11.2 | 9.1 → 9.1 |
+| | complex | 10/10 | 0.425 → 0.425 | +0.000 | 0/10/0 | 105.7 → 105.7 | 26.3 → 26.3 | 10.2 → 10.2 |
+| oracle | overall | 30/30 | 0.818 → 0.839 | +0.022 [+0.012, +0.032] | 16/14/0 | 28.7 → 25.8 (−10%) | 3.00 → 2.60 (−14%) | 13.2 → 13.2 (+0%) |
+| | simple | 10/10 | 0.834 → 0.837 | +0.002 [+0.000, +0.007] | 1/9/0 | 9.5 → 8.7 | 0.4 → 0.4 | 9.4 → 9.4 |
+| | medium | 10/10 | 0.823 → 0.838 | +0.015 [+0.003, +0.028] | 5/5/0 | 26.8 → 24.3 | 3.4 → 3.3 | 13.3 → 13.2 |
+| | complex | 10/10 | 0.796 → 0.843 | +0.048 [+0.031, +0.066] | 10/0/0 | 49.9 → 44.3 (−11%) | 5.2 → 4.0 (−23%) | 16.7 → 16.8 (+1%) |
+| oracle_pin | overall | 30/30 | 0.942 → 0.942 | +0.000 | 0/30/0 | 25.4 → 25.4 | 2.6 → 2.6 | 17.2 → 17.2 |
+| | complex | 10/10 | 0.954 → 0.954 | +0.000 | 0/10/0 | 45.5 → 45.5 | 4.2 → 4.2 | 23.6 → 23.6 |
+
+**Other arms.** rules, prior and oracle_pin are byte-identical to s1: 0 of 30 drawings changed in each.
+
+**oracle, ladder and terms:**
+- 17 of 30 drawings changed. All 30 pairs at rung 0, no rung change.
+- Label rollbacks: 7 → 7 nets.
+- Ports joined by name: 4 → 5. ag-2580 Vref is new: its route failed at rung 0 and the port was joined by name at
+  the same pitch. The drawing is exact and xschem-deliverable; ports are step C4.
+- Terms:
+  - orient_inv 0.880 → 0.962, now equal to oracle_pin's 0.962;
+  - row_ari +0.040, pair_recall +0.041, tau_y +0.019, tau_x −0.001;
+  - label_f1 and port_side unchanged.
+- Types (mean Δ DF-X_all): power +0.040 (n 12), reference_bias +0.030 (n 4), amplifier +0.008 (n 7); every other
+  type +0.000.
+- Worst pairs: no changed pair loses; the 17 changed pairs range from +0.000 to +0.110. Nothing to review.
+- Best pairs: ag-2580 +0.110, i2n-1347 +0.083, i2n-1732 +0.064, ag-2456 +0.060, ag-2334 +0.051.
+- Area per device: complex +1% (i2n-1347 23.5 → 24.7: one more row for the VIN branch resistors), within rise10.
+
+**Attribution** (the first version `60c8bcdc` had the shared helper and the row count, but not the plan-rows rule;
+its runs are kept in `runs/gate/s2a_{probe,confirm}_60c8`):
+
+| version | probe vs s1 | complex | W/T/L | crossings (complex) | confirm vs s1 | worst confirm pair |
+|---|---|---|---|---|---|---|
+| spec C3 as measured (V3) | +0.016 [+0.008, +0.025] | +0.035 | 14/14/2 | 3.00 → 2.60 (5.2 → 4.1) | +0.030 [+0.018, +0.044], 50/33/7 | ag-1694 −0.060 |
+| + plan rows win (accepted) | +0.022 [+0.012, +0.032] | +0.048 | 16/14/0 | 3.00 → 2.60 (5.2 → 4.0) | +0.033 [+0.022, +0.047], 54/33/3 | ag-3303 −0.031 |
+
+- The first version reproduces the spec's V3 "on top of V2" figure (+0.016 [+0.007, +0.026]): +0.016 [+0.008, +0.025].
+- Its only confirm pair below −0.05 was ag-1694 (reference_bias, complex), −0.060: row_ari −0.33, tau_y −0.19.
+  - The official hangs the R1 / R2 / R3 ladder from a Vout bus at the top, above XM5, which drives Vout. R1 / R2 are
+    on plan row 0 and XM5 on row 1.
+  - Posed vertical with Vout on top, R1 / R2 got the current-flow edge XM5 → R. W_ORDER 60 against W_PLAN 6 pushed
+    them below XM5.
+  - With the rule, ag-1694 is +0.009 over s1.
+  - The rule was chosen on the probe: its own gain there (+0.016 → +0.022, 2 losses → 0) decides it. On the confirm set
+    it changes 13 drawings (12 better, ag-1223 −0.012).
+- The pose-level row count (`_pose_levels`) changes no probe or confirm oracle drawing: the oracle's plan rows already
+  give enough rows. It matters for plans without rows; the unit test covers it.
+
+**Visual review** (base | new | official, `engine_gate.py render`; PNGs deleted after viewing):
+- **i2n-1347** (checklist 1). R13, R17 and R9 are vertical with VIN on top, as in the official; at s1, VIN was at
+  their bottom pins and wires looped back up.
+  - They now hang from a VIN wire along the top of the sheet.
+  - Bends 87 → 57, crossings 11 → 5. These are the spec's numbers for this pair (87 → 57).
+  - Left: VIN is a wire, not a rail (C6).
+- **ag-2456** (probe, crossings 1 → 3, DF-X +0.060). RF1 and CF1 are vertical and Cm2 horizontal, as in the
+  official. The two extra crossings come from a CP-SAT reshuffle: the VB2 wire now runs along the bottom to the output
+  stage. At the first version this pair was −0.001; with the plan-rows rule it is +0.060.
+- **ag-2455** (checklist 2): unchanged in arrangement; Cm2 is drawn horizontal, as in the official.
+- **ag-1694** (the first version's −0.060): diagnosed above, not re-rendered after the fix (+0.009 over s1).
+- No pair is below −0.05 on either set at `239cd775`.
+
+**xschem gate:** the 17 changed probe drawings were staged through `Session` at `239cd775` (save, reopen, xschem
+netlist twice, name-bound compare and isomorphism, stable sha). All 17 are deliverable. The 58 changed confirm
+drawings: see the confirmation below.
+
+### Confirmation on dev_confirm90 (`runs/gate/s2_confirm` vs `runs/gate/s1_confirm`): PASS
+
+- **rules, prior, oracle_pin:** byte-identical to s1 (0 of 90 drawings changed).
+- **oracle:** 90/90 exact, all at rung 0; 58 of 90 drawings changed.
+
+| group | DF-X_all | Δ [95% CI] | W/T/L | bends | crossings | area/dev |
+|---|---|---|---|---|---|---|
+| overall | 0.817 → 0.850 | +0.033 [+0.022, +0.047] | 54/33/3 | 30.7 → 27.1 (−12%) | 3.07 → 2.80 (−9%) | 13.5 → 13.5 (+0%) |
+| simple | 0.832 → 0.870 | +0.039 [+0.010, +0.078] | 10/19/1 | 12.1 → 10.9 | 0.7 → 0.6 | 11.3 → 11.3 |
+| medium | 0.803 → 0.831 | +0.028 [+0.015, +0.040] | 18/10/2 | 26.5 → 24.3 | 2.2 → 2.3 (+3%) | 12.6 → 12.7 (+1%) |
+| complex | 0.815 → 0.850 | +0.034 [+0.023, +0.046] | 26/4/0 | 53.6 → 46.2 (−14%) | 6.2 → 5.4 (−13%) | 16.6 → 16.6 (−0%) |
+
+- **Types:** every type gains (power +0.053, comparator +0.057, rf +0.051) except data_converter −0.001 (n 5).
+- **Terms:** orient_inv 0.793 → 0.941; label_f1 −0.004, port_side −0.003.
+- **Worst pairs:** ag-3303 −0.031, ar-1876 −0.025, ag-1518 −0.016.
+- **Best pairs:** ar-5191 +0.398, i2n-687 +0.353, ar-707 +0.125.
+- **Ladder events:**
+  - Label rollbacks 18 → 19: new ag-1060 VR1 and ag-1157 VCTRL; i2n-2188 Q- no longer.
+  - Ports joined by name 10 → 14: ag-1103 VB_PA / VB_PA2, i2n-805 Vb, ag-2580 Vref. The three pairs gain DF-X
+    (+0.101, +0.095, +0.110), but each name-joined port is a port the router could not reach at rung 0. Ports are step C4.
+- **Medium crossings** rise +3% (2.2 → 2.3). The gate checks overall and complex.
+- **Cumulative s0 → s2** (`runs/gate/s2_confirm/compare_vs_s0_confirm.md`):
+  - oracle +0.116 [+0.090, +0.145], 63 W / 4 L; complex +0.195;
+  - crossings 2.97 → 2.80 overall and 6.2 → 5.4 complex;
+  - the check that failed at s1 (oracle crossings on dev_confirm90) now passes cumulatively. The only pair below
+    −0.05 is ar-2393 (−0.096, the s1 sideways fix, reviewed at s1).
+- **xschem gate on the 58 changed confirm drawings** (`Session` at `239cd775`): 57 are deliverable.
+  - **lt_Notch_and_band_suppress_filters** is not deliverable: isomorphism holds, the name-bound compare fails.
+  - The compare's only diff is `Vin: parameter value="" AC 1 drawn as AC 1`: the writer's handling of an independent
+    source's "AC 1" parameter, not geometry.
+  - It predates s2. The same oracle plan without axis / first (the s1 placement, per the golden test) fails the same
+    way.
+  - Left open for the writer; outside this step's scope, and the gate is not changed.
+
+**Decision: accepted, default on.**
+- The probe gate passes in every arm; rules, prior and oracle_pin are byte-identical.
+- The oracle gains +0.022 [+0.012, +0.032] with no losing pair, complex +0.048. Bends −10%, crossings −14% (complex
+  −23%), area unchanged.
+- The confirmation passes too: +0.033 [+0.022, +0.047], no pair below −0.05. It also resolves, cumulatively, the
+  crossing check that failed at s1.
+- "Default on" here means: the soft placer honours `axis` / `first` whenever a plan carries them, and the oracle /
+  draft plans now carry them (plan_from_drawing). A plan without the keys keeps the engine's own two-terminal pose.
+  There is no switch to turn off.
+- The next baseline is `runs/gate/s2_probe` (and `runs/gate/s2_confirm`).
+
+### Proposed house-rule text (step 2)
+
+Not applied (`knowledge/*` changes once, in a later batch):
+- "Two-terminal parts in a current branch (resistors, capacitors, inductors, diodes, sources between a supply and
+  ground, or in series with a transistor) stand vertical, with the end nearer the supply on top. Say so in the plan
+  when it matters: `axis {R1: "V"}` and `first {R1: "VDD"}` (the net, or the pin role p/n, a/k for a diode, drawn on
+  top). Series parts in a signal path (an input resistor, a coupling capacitor, a feedback resistor between two
+  nodes at one height) lie horizontal: `axis {R2: "H"}`, with `first` naming the net drawn on the left."
+- "A part you hang against the current flow (e.g. a feedback divider drawn from an output bus at the top, above the
+  device that drives that output) keeps the rows you give it: give both devices rows, the part above."
