@@ -6,7 +6,8 @@ evidence, then signal / feedback paths, then hypotheses; drawing choices are lef
 
   facts        ports (declared order, name class, topological direction), rails, devices with models and size
                parameters, hierarchy (sub-circuit definitions and instances), .param lines, high fan-out nets,
-               coupled windings (mutual inductances, K cards: which inductors form a transformer)
+               coupled windings (mutual inductances, K cards: which inductors form a transformer; a cell's
+               coefficient resolved per instance, so windings with k=0 everywhere are said to be uncoupled)
   structures   differential pairs, current mirrors (reference and outputs), loads, tails, cascodes, bias branches,
                CMFB, clocked switches, cross-coupled pairs, inverters, transformers (from K cards; listed last) -
                each with its evidence and a confidence:
@@ -361,6 +362,56 @@ def windings(couplings, devices=()) -> list[dict]:
     return out
 
 
+def _resolve_k(value, defaults: dict, params: dict):
+    """(text, number or None) of a coupling coefficient in one instance: a plain number, or a braced parameter
+    name (`{k}`) looked up in the instance's parameters, then the definition's defaults. Anything else (an
+    expression) is not resolved: (value as written, None)."""
+    from ..verify import parse_number
+
+    t = str(value).strip()
+    m = re.fullmatch(r"\{\s*([A-Za-z_]\w*)\s*\}", t)
+    if m:
+        key = m.group(1).lower()
+        got = (params or {}).get(key, (defaults or {}).get(key))
+        if got is None:
+            return t, None
+        t = str(got).strip()
+    return t, parse_number(t)
+
+
+def cell_windings(sub: Circuit, instances) -> list[str]:
+    """The coupled windings of a cell, as windings() says them, with the coefficient resolved per instance
+    (_resolve_k, the cell's `params:` defaults and each instance's parameters). Review finding: ct_inductor's
+    `K12 L1 L2 {k}` has k=0 in the definition and in every instance, so its halves are not magnetically coupled;
+    such a group is said to be uncoupled. Instances with different values are listed. A coefficient that is a
+    literal, an unresolved expression, or the same non-zero value everywhere keeps the windings() text."""
+    out = []
+    ks_by = {k.name: k for k in sub.couplings}
+    defaults = getattr(sub, "params", None) or {}
+    for w in windings(sub.couplings, sub.devices):
+        ks = [ks_by[n] for n in w["couplings"] if n in ks_by]
+        braced = any(re.fullmatch(r"\{\s*[A-Za-z_]\w*\s*\}", str(k.value).strip()) for k in ks)
+        if not instances or not braced:
+            out.append(w["text"])
+            continue
+        per = {d.name: [_resolve_k(k.value, defaults, d.params) for k in ks] for d in instances}
+        vals = [v for got in per.values() for _t, v in got]
+        dflt = [_resolve_k(k.value, defaults, {})[1] for k in ks]
+        names = ", ".join(f"{k.name} k={k.value}" for k in ks)
+        members = " and ".join(w["inductors"]) if len(w["inductors"]) == 2 else ", ".join(w["inductors"])
+        inst = ", ".join(per)
+        if vals and all(v is not None and v == 0.0 for v in vals):
+            where = ("in the definition and in every instance" if all(v == 0.0 for v in dflt)
+                     else "in every instance")
+            out.append(f"{members} not magnetically coupled: {names} = 0 {where} ({inst})")
+        elif len({tuple(t for t, _v in got) for got in per.values()}) > 1:
+            out.append(f"{members} coupled ({names}; per instance: "
+                       + ", ".join(f"{n} " + "/".join(t for t, _v in got) for n, got in per.items()) + ")")
+        else:
+            out.append(w["text"])
+    return out
+
+
 def facts(c: Circuit, deck_text: str | None = None, ctx: _Ctx | None = None) -> dict:
     ctx = ctx or _Ctx(c)
     ports = []
@@ -379,10 +430,11 @@ def facts(c: Circuit, deck_text: str | None = None, ctx: _Ctx | None = None) -> 
         for d in sub.devices:
             kinds[d.kind] += 1
         inst = [d.name for d in c.devices if d.kind == "subckt" and d.model == name]
+        every = [d for sc in (c, *(c.subckts or {}).values()) for d in sc.devices
+                 if d.kind == "subckt" and d.model == name]          # instances in every scope (coefficients)
         hier.append({"cell": name, "ports": list(sub.ports), "n_devices": len(sub.devices),
                      "kinds": dict(sorted(kinds.items())), "instances": inst,
-                     **({"windings": [w["text"] for w in windings(sub.couplings, sub.devices)]}
-                        if sub.couplings else {})})
+                     **({"windings": cell_windings(sub, every)} if sub.couplings else {})})
     undefined = sorted({d.model for d in c.devices if d.kind == "subckt" and d.model not in (c.subckts or {})})
     fan = sorted(((n, len(v)) for n, v in ctx.pins.items() if not _rail(n) and len(v) >= 4), key=lambda t: -t[1])
     kinds = defaultdict(int)
@@ -691,8 +743,8 @@ def structures(c: Circuit, st=None, ctx: _Ctx | None = None) -> list[dict]:
     for a, b in out_pairs:
         na = {x for x, r in ctx.pins.get(a, []) if by[x].kind in ("res", "cap")}
         nb = {x for x, r in ctx.pins.get(b, []) if by[x].kind in ("res", "cap")}
-        for x in na:
-            for y in nb:
+        for x in sorted(na):                 # sorted: the brief must not depend on string-hash order
+            for y in sorted(nb):
                 ox = [n for n in by[x].pins.values() if n != a]
                 oy = [n for n in by[y].pins.values() if n != b]
                 if ox and oy and ox[0] == oy[0] and not _rail(ox[0]) and by[x].kind == by[y].kind:

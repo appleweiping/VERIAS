@@ -143,6 +143,15 @@ def drawing_to_svg(dr: Drawing, scale: float = 2.0, margin: float | None = None,
             els.append(f'<text x="{x + 0.3 * u:.2f}" y="{y - 0.3 * u:.2f}" font-size="{fs:.2f}" fill="{LABEL}" '
                        f'font-family="DejaVu Sans, Arial">{t}</text>')
             grow((x, y - fs), (x + 0.3 * u + 0.6 * fs * len(t), y))
+    for k in getattr(dr, "couplings", None) or []:        # mutual inductance annotations, as n2s_k.sym draws them
+        x, y = float(k.x), float(k.y)
+        for bx in (x, x + 5.0):
+            els.append(f'<line x1="{bx:.2f}" y1="{y - u:.2f}" x2="{bx:.2f}" y2="{y + u:.2f}" stroke="{STROKE}" '
+                       f'stroke-width="{sw:.2f}"/>')
+        t = escape(f"{k.name} {' '.join(k.inductors)} k={k.value}")
+        els.append(f'<text x="{x + 12.0:.2f}" y="{y + 0.4 * fs:.2f}" font-size="{fs:.2f}" fill="{STROKE}" '
+                   f'font-family="DejaVu Sans, Arial">{t}</text>')
+        grow((x, y - u), (x + 12.0 + 0.6 * fs * len(t), y + u))
     if not xs:
         xs, ys = [0.0, 10 * u], [0.0, 10 * u]
     X0, Y0, X1, Y1 = min(xs) - margin, min(ys) - margin, max(xs) + margin, max(ys) + margin

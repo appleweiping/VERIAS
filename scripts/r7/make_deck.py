@@ -40,7 +40,9 @@ def picture_of(split, arm, pid):
 def official_figure(rec, tmp=None):
     """The official figure: the published raster when we have it, else a rendering of the reference drawing IR (an
     exact-geometry redraw of the official figure: every device, wire, label and port at the figure's coordinates),
-    marked as such on the slide."""
+    marked as such on the slide. The redraw carries the deck's K-card annotation column below the drawing, as every
+    arm's picture does (render_reference; a published raster does not: crop that column when a blind comparison
+    uses rasters)."""
     src = rec["source"]
     if src.startswith("r6_"):
         p = ROOT / "data/r6_bench" / rec["id"][3:] / "reference.png"
@@ -54,13 +56,27 @@ def official_figure(rec, tmp=None):
         if not out.exists():
             try:
                 sys.path.insert(0, str(ROOT / "src"))
-                from n2s.io.render import render
-                render(ref, out)
+                render_reference(rec["id"], out)
             except Exception as e:  # noqa: BLE001
                 print(f"{rec['id']}: reference rendering failed: {type(e).__name__}: {str(e)[:120]}")
                 return None
         return out
     return None
+
+
+def render_reference(pid, out):
+    """Redraw of the reference IR with the deck's K-card annotations in the column every arm's picture has
+    (xschem.completed_couplings: same slots below the drawing; the reference IR carries no couplings), by xschem
+    when the IR's geometry fits the house symbols, else by the Python renderer, which draws them too."""
+    from n2s.bench7 import load_design
+    from n2s.drawing import Drawing
+    from n2s.io.render import render
+    from n2s.io.xschem import completed_couplings
+
+    dr = Drawing.from_json((BENCH / pid / "reference.json").read_text())
+    circ = load_design((BENCH / pid / "input.sp").read_text(), pid, flatten=False)
+    dr.couplings = completed_couplings(dr, circ)[0]
+    return render(dr, out, circuit=circ)
 
 
 def official_title(rec, path):

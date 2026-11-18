@@ -44,8 +44,13 @@ def one(pid, split, rules_text, rounds, profile, ledger, code=None):
            "rules_sha": hashlib.sha256(rules_text.encode()).hexdigest()[:16], "rules_chars": len(rules_text)}
     t0 = time.time()
     try:
+        from n2s.baselines.llm_direct7 import mechanics_sha
+        from n2s.bench7 import load_design
+
+        deck = (BENCH / pid / "input.sp").read_text()
+        rec["mechanics_sha"] = mechanics_sha(load_design(deck, pid, flatten=False))   # symbol table + attributes
         cl = get_client(profile, ledger=ledger)
-        r = run((BENCH / pid / "input.sp").read_text(), out, cl, rules_text, rounds=rounds, name=pid)
+        r = run(deck, out, cl, rules_text, rounds=rounds, name=pid)
         rec.update({k: v for k, v in r.items() if k != "rounds"})
         rec["calls"] = len(r["rounds"])
         rec["out_tokens"] = sum((x.get("usage") or {}).get("output_tokens") or 0 for x in r["rounds"])
@@ -66,6 +71,9 @@ def one(pid, split, rules_text, rounds, profile, ledger, code=None):
             rec["df_named"] = F.score(d, ref, ident) if ident else None
             rec["compact"] = F.compactness(d)
             rec["scored_version"] = idx
+        if idx is not None and idx < len(vs):           # as run7 / run_studio: what the framework completed
+            rec["couplings_added"] = (vs[idx].get("checks") or {}).get("couplings_added")
+            rec["cells"] = (vs[idx].get("metrics") or {}).get("cells")
     except Exception as e:  # noqa: BLE001
         rec["error"] = f"{type(e).__name__}: {str(e)[:300]}"
         rec["trace"] = traceback.format_exc()[-1200:]

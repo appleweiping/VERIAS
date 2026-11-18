@@ -878,15 +878,51 @@ def missing_couplings(dr: Drawing, circuit=None) -> list:
     return [k for k in circuit.couplings if k.name.lower() not in have]
 
 
+COUPLING_CHAR_W = 5.0                        # text width per character of the annotation (0.2 scale), generous
+
+
+def coupling_box(k: DCoupling) -> tuple:
+    """(x0, y0, x1, y1) of a coupling annotation as n2s_k.sym draws it: two bars at the point and the text
+    `@name @inductors k=@value` to their right."""
+    text = f"{k.name} {' '.join(k.inductors)} k={k.value}"
+    return (float(k.x) - 5.0, float(k.y) - 10.0, float(k.x) + 12.0 + COUPLING_CHAR_W * len(text), float(k.y) + 10.0)
+
+
+def misplaced_couplings(dr: Drawing) -> list:
+    """The drawing's coupling annotations that lie on or over the drawing (their box meets the bounds of its
+    devices, wires and labels): a draft that placed K lines itself, or an edit that moved devices over the column.
+    The writer re-places them below the drawing like the completed ones, so every path to a version gives the same
+    clean picture (review finding: only completed couplings were placed clear of the drawing)."""
+    if not dr.couplings or not (dr.devices or dr.wires or dr.labels):
+        return []
+    x0, y0, x1, y1 = dr.bounds()
+    out = []
+    for k in dr.couplings:
+        a0, b0, a1, b1 = coupling_box(k)
+        if a0 <= x1 and a1 >= x0 and b0 <= y1 and b1 >= y0:
+            out.append(k)
+    return out
+
+
 def completed_couplings(dr: Drawing, circuit=None) -> tuple:
     """(the drawing's couplings + the circuit's missing ones placed by coupling_slots, names added). The missing ones
-    keep the deck card's spelling and coefficient text verbatim. `dr` is not modified."""
+    keep the deck card's spelling and coefficient text verbatim. A drawn annotation on or over the drawing
+    (misplaced_couplings) keeps its card and gets a slot below the drawing too. `dr` is not modified."""
     miss = missing_couplings(dr, circuit)
-    if not miss:
+    bad = {id(k) for k in misplaced_couplings(dr)}
+    if not miss and not bad:
         return list(dr.couplings), []
-    slots = coupling_slots(dr, len(miss), [(k.x, k.y) for k in dr.couplings])
-    added = [DCoupling(k.name, list(k.inductors), str(k.value), x, y) for k, (x, y) in zip(miss, slots)]
-    return list(dr.couplings) + added, [k.name for k in miss]
+    keep = [k for k in dr.couplings if id(k) not in bad]
+    slots = iter(coupling_slots(dr, len(bad) + len(miss), [(k.x, k.y) for k in keep]))
+    out = []
+    for k in dr.couplings:
+        if id(k) in bad:
+            x, y = next(slots)
+            out.append(DCoupling(k.name, list(k.inductors), str(k.value), x, y))
+        else:
+            out.append(k)
+    added = [DCoupling(k.name, list(k.inductors), str(k.value), *next(slots)) for k in miss]
+    return out + added, [k.name for k in miss]
 
 
 def _coupling_record(k: DCoupling) -> XRecord:
@@ -1853,7 +1889,7 @@ __all__ = [
     "build_house_library", "house_library_up_to_date", "house_symbol", "house_symbol_text", "engine_to_house",
     "block_house", "role_block", "role_block_file", "role_block_sides", "symbol_text", "COUPLING_SYM",
     "use_role_blocks",
-    "coupling_slots", "missing_couplings", "completed_couplings",
+    "coupling_slots", "missing_couplings", "completed_couplings", "misplaced_couplings", "coupling_box",
     "solve_placement", "xs_xf", "xs_to_drawing_orient", "drawing_to_xs_orient", "to_sch_text", "write_xschem",
     "read_xschem", "read_sch", "parse_sch", "parse_sym", "parse_props", "load_sym", "library_dirs", "drawing_circuit",
     "connectivity", "junction_points", "netlist_xschem", "parse_xschem_netlist", "xschem_circuit", "run_xschem",

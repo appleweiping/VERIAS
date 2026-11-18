@@ -761,3 +761,72 @@ def test_engine_realises_a_pinned_slot_plan_on_a_medium_pair(tmp_path):
     for t in ("row", "col"):
         got = [a["honoured"] for a in adh if a["decision"]["type"] == t]
         assert got and sum(got) / len(got) >= 0.9, (t, sum(got), len(got))
+
+
+# ============================================================================================== cross-arm parity
+@pytest.mark.parametrize("pid", ["ar-4369", "ag-1103", "ag-1122"])
+def test_direct_baseline_and_draft_arm_send_the_same_first_request(tmp_path, pid):
+    """Review finding: the only parity test used a deck without K cards or sub-circuits and compared with a rebuilt
+    f-string, so a regression to symbol_table() without the circuit, or a difference between the two Sessions on a K
+    or block deck, would pass. Here the first request of a real llm_direct7.run (rounds=0) and of the draft arm
+    without context but with the house rules (draft_only-noprior-nobrief-noex) are compared byte for byte: the
+    system prompt and the user text. ag-1103: K cards at the top and in a cell, three role blocks; ag-1122: K only."""
+    from n2s.baselines import llm_direct7
+    from n2s.studio.brief import house_rules
+
+    deck = (BENCH / pid / "input.sp").read_text()
+    direct = ScriptedClient()                                       # answers "{}": no file, one call is enough
+    llm_direct7.run(deck, tmp_path / "direct", direct, str(house_rules()), rounds=0, name=pid, render=False)
+    draft = ScriptedClient()
+    s = Session(deck, tmp_path / "draft", pid, render=False)
+    D.run_fixed(s, draft, "draft_only-noprior-nobrief-noex", T.Budget(), prior=NoPrior(), repair=0)
+    a, b = direct.calls[0], draft.calls[0]
+    assert a.system == b.system == P.DRAFT_SYSTEM
+    assert [m.text for m in a.messages] == [m.text for m in b.messages]
+    text = a.messages[0].text
+    if pid != "ar-4369":                                            # the K / block mechanics are in both
+        assert llm_direct7.COUPLING_NOTE in text and "n2s_k.sym" in text
+    if pid == "ag-1103":
+        assert llm_direct7.BLOCK_NOTE in text and "C {ct_inductor.sym} x y rot flip" in text
+
+
+def test_analyze7_refuses_pairs_with_different_drafting_mechanics(tmp_path, sch):
+    """Review finding: after the K / block changes the LLM-direct dev records (made with the old symbol table and
+    attribute text on 22 dev_confirm90 pairs) could be tabulated against draft arms run at the new commit. Model
+    records now carry mechanics_sha; analyze7 refuses a pair whose model arms differ (or predate the field)."""
+    from n2s.baselines.llm_direct7 import instance_attributes, mechanics_sha, symbol_table
+
+    an = _load_script("analyze7")
+    good, _bad = sch
+    rs = _load_script("run_studio")
+    recs = rs.run_pair(PID, "draft_only", "dev", tmp_path / "runs", prior=NoPrior(), code={"code_version": "abc"},
+                       client_factory=lambda: ScriptedClient([_reply(good)]), profile="scripted")
+    s = Session(DECK, tmp_path / "s", PID, render=False)
+    sha = mechanics_sha(s.circuit)
+    assert recs[0]["mechanics_sha"] == sha and len(sha) == 16
+    import hashlib
+    assert sha == hashlib.sha256((symbol_table(s.circuit) + "\n\x00\n" + instance_attributes(s.circuit))
+                                 .encode()).hexdigest()[:16]
+    eng = rs.run_pair(PID, "prior_full", "dev", tmp_path / "runs", prior=NoPrior(), code={"code_version": "abc"})[0]
+    assert "mechanics_sha" not in eng                                  # an engine arm sees no drafting prompt
+    new = {"pair": PID, "harness": "run_direct", "mechanics_sha": sha}
+    old = {"pair": PID, "harness": "run_direct"}                       # an LLM-direct record before the field
+    other = {"pair": PID, "harness": "run_direct", "mechanics_sha": "0" * 16}
+    assert an.mechanics_problems({"llm_direct": {PID: new}, "draft_only": {PID: recs[0]}, "prior_full": {PID: eng}}) == []
+    assert an.mechanics_problems({"llm_direct": {PID: old}, "draft_only": {PID: recs[0]}})[0].startswith(
+        f"{PID}: model arms shown different drafting mechanics")
+    assert an.mechanics_problems({"llm_direct": {PID: other}, "draft_only": {PID: recs[0]}})
+    assert an.mechanics_problems({"llm_direct": {PID: old}, "x": {PID: dict(old)}}) == []   # both before the field
+    # the framework's coupling completions are in every harness's record and counted per arm
+    assert "couplings_added" in recs[0] and recs[0]["couplings_added"] is None        # ar-4369 has no K card
+    assert an.coupling_completions({"a": {"p": {"couplings_added": ["K1", "xfmr/K1"]}, "q": {}}}, ["p", "q"]) == \
+        {"a": (1, 2, 1)}
+
+
+def test_run_direct_and_run7_records_carry_coupling_completions():
+    import inspect
+
+    rd, r7 = _load_script("run_direct"), _load_script("run7")
+    assert 'rec["couplings_added"]' in inspect.getsource(rd.one) and 'rec["cells"]' in inspect.getsource(rd.one)
+    assert '"couplings_added": v.checks.get("couplings_added")' in inspect.getsource(r7.run_one)
+    assert 'rec["mechanics_sha"] = mechanics_sha(' in inspect.getsource(rd.one)

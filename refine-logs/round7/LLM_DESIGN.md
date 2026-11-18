@@ -274,3 +274,21 @@ cannot be delivered (stage error, now naming both instances); rotated / flipped 
 Only the decks whose prompts changed in section 8 change again (the same set: dev 559, val 268, test 488;
 dev_confirm90 21); every other prompt is byte-identical. Results recorded before section 8 stay valid only for the
 unchanged decks (see section 10 for the LLM-direct re-run requirement).
+
+## 10. Prompt provenance and what must be re-run (2026-11-18, review of sections 7-9)
+
+- Every model record now carries `mechanics_sha` (`llm_direct7.mechanics_sha`: sha256 of the symbol table and the
+  instance attributes the model is shown for the deck, 16 hex), from run_direct.py and run_studio.py (model arms and
+  their derived records). analyze7 refuses a paired table when two model arms on a pair carry different values, or
+  one carries none ("unrecorded", every record before this change).
+- Consequence: the existing LLM-direct dev records (90, code 70299bc6, no sha) cannot be tabulated against draft
+  arms run at this commit. Their prompts differ on 22 of the 90 dev_confirm90 pairs (b62c609e -> HEAD: the 21 block
+  pairs and ag-1157); LLM-direct must be re-run at the draft arms' commit, on all 90 pairs (the refusal covers all
+  90 because the old records have no sha). Earlier statements that results stay valid for unchanged decks hold for
+  the prompt text, but a paired table needs the recorded sha on both sides.
+- Brief (brief arms only; ENGINE_ISSUES 16c): cell windings now resolve `{k}` per instance; the 16 ct_inductor decks
+  (dev 10, val 2, test 4) read "L1 and L2 not magnetically coupled: K12 k={k} = 0 in the definition and in every
+  instance (...)" instead of "L1 and L2 coupled (K12; k={k})"; and the brief no longer depends on PYTHONHASHSEED
+  (ag-1157's cmfb structures had a seed-dependent order). The direct baseline and the draft arms' drafting text
+  (symbol table, attributes) are unaffected by the brief; the parity test now compares the two first requests byte
+  for byte on ar-4369, ag-1103 and ag-1122.

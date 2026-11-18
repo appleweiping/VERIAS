@@ -464,3 +464,87 @@ def test_coupling_coefficient_keeps_its_delimiters():
     d = copy.deepcopy(src)
     d.couplings[0].value = "kk"
     assert [str(x) for x in V.compare_named(src, d).diffs] == ["K1: coefficient {kk} in the source is drawn as kk"]
+
+
+# ---- annotation placement (review finding: kept annotations could sit over the drawing)
+def test_misplaced_annotation_is_moved_below_the_drawing(flat_drawing):
+    c, dr = flat_drawing
+    x0, y0, x1, y1 = dr.bounds()
+    d2 = copy.deepcopy(dr)
+    d2.couplings = [DCoupling("K12", ["L1", "L2"], "{k}", (x0 + x1) / 2, (y0 + y1) / 2),      # over the devices
+                    DCoupling("K123", ["L1", "L2", "L3"], "0.9", x0, y1 + 200.0)]          # clear of the drawing
+    assert [k.name for k in X.misplaced_couplings(d2)] == ["K12"]
+    allk, added = X.completed_couplings(d2, c)
+    assert added == []
+    got = {k.name: k for k in allk}
+    assert (got["K123"].x, got["K123"].y) == (x0, y1 + 200.0)                               # kept where drawn
+    b = X.coupling_box(got["K12"])
+    assert b[1] > y1 and got["K12"].y >= y1 + X.COUPLING_MARGIN and got["K12"].inductors == ["L1", "L2"]
+    assert X.misplaced_couplings(Drawing("empty")) == []
+    # the writer's own column is never moved again (a re-read version keeps its annotations)
+    d3 = copy.deepcopy(dr)
+    d3.couplings = X.completed_couplings(dr, c)[0]
+    assert X.misplaced_couplings(d3) == [] and X.completed_couplings(d3, c) == (d3.couplings, [])
+
+
+@needs_xschem
+def test_session_moves_a_drafted_annotation_off_the_drawing(tmp_path):
+    from n2s.studio.session import Session
+
+    s = Session(FLAT, tmp_path / "job", "flat", render=False)
+    v0 = s.from_plan({}, tag="rules")
+    back = X.read_xschem(v0.sch)
+    x0, y0, x1, y1 = back.bounds()
+    sch = "".join(ln for ln in Path(v0.sch).read_text().splitlines(True) if "n2s_k.sym" not in ln)
+    p = Path(v0.dir) / "over.sch"
+    p.write_text(sch + 'C {n2s_k.sym} %d %d 0 0 {name=K12 inductors="L1 L2" value=\\{k\\}}\n'
+                 % (round((x0 + x1) / 20) * 10, round((y0 + y1) / 20) * 10))
+    v = s.from_sch(p, tag="over", parent=None, source="llm")
+    assert v.deliverable, v.checks
+    assert v.checks["couplings_moved"] == ["K12"] and v.checks["couplings_added"] == ["K123"]
+    assert "coupling annotations moved below the drawing: K12" in v.note
+    got = X.read_xschem(v.sch)
+    assert all(k.y >= got.bounds()[3] + X.COUPLING_MARGIN for k in got.couplings)
+
+
+def test_svg_renderer_draws_couplings(flat_drawing):
+    from n2s.io.render import drawing_to_svg
+
+    c, dr = flat_drawing
+    d2 = copy.deepcopy(dr)
+    d2.couplings = X.completed_couplings(dr, c)[0]
+    svg = drawing_to_svg(d2)
+    assert "K12 L1 L2 k={k}" in svg and "K123 L1 L2 L3 k=0.9" in svg
+    assert "K12" not in drawing_to_svg(dr)
+
+
+# ---- brief: cell coefficients resolved per instance (review finding: ct_inductor k=0 was called coupled)
+CT = """\
+.subckt ct_inductor n1 n2 n3 params: l1=1n l2=1n k=0
+L1 n1 n3 {l1}
+L2 n3 n2 {l2}
+K12 L1 L2 {k}
+.ends ct_inductor
+.subckt tc a b c params: k=0.5
+La a c 1n
+Lb c b 1n
+Kab La Lb {k}
+.ends tc
+XL1 i1 i2 VDD ct_inductor l1=1n l2=1n k=0
+XL2 q1 q2 VDD ct_inductor l1=1n l2=1n k=0
+XT1 i1 q1 VDD tc k=0.3
+XT2 i2 q2 VDD tc
+R1 i1 q1 1k
+.end
+"""
+
+
+def test_brief_resolves_cell_coefficients_per_instance():
+    from n2s.studio.brief import brief
+
+    text = brief(parse_netlist(CT, "ct"))
+    assert ("coupled windings in cell ct_inductor: L1 and L2 not magnetically coupled: K12 k={k} = 0 in the "
+            "definition and in every instance (XL1, XL2)") in text
+    assert "coupled windings in cell tc: La and Lb coupled (Kab k={k}; per instance: XT1 0.3, XT2 0.5)" in text
+    text = brief(parse_netlist(CT.replace("params: l1=1n l2=1n k=0", "params: l1=1n l2=1n k=1"), "ct"))
+    assert "K12 k={k} = 0 in every instance (XL1, XL2)" in text

@@ -14,7 +14,8 @@ the same file. Every version goes through `stage`:
 
 Mutual inductances (K cards) are netlist elements without pins: the writer adds every coupling of the deck that the
 drawing lacks as an annotation (deterministic, connectivity-neutral; recorded in checks['couplings_added'] and the
-note); a drawn coupling that differs from the deck is kept and fails the comparison.
+note); a drawn coupling that differs from the deck is kept and fails the comparison; a drawn annotation that lies
+on or over the drawing is moved below it (checks['couplings_moved']), so every path gives the same clean picture.
 
 Sub-circuit instances: a draft may use the generic n2s_sub<n>.sym or the role-sided named-pin block of the
 definition (`<model>.sym`, io/xschem_hier.role_blocks), which the session writes into its job directory; either is
@@ -153,6 +154,7 @@ class Session:
         # neutral annotation, xschem.completed_couplings); a drawn coupling that contradicts the deck is kept and
         # reported by the comparison. Recorded per version.
         added = [k.name for k in XS.missing_couplings(dr, self.circuit)]
+        moved = [k.name for k in XS.misplaced_couplings(dr)]   # drawn annotations on the drawing: re-placed below
         try:
             if cells:   # hierarchy kept: one editable cell schematic + subcircuit symbol per drawable definition
                 info = write_design(dr, self.circuit, self.deck_text, d, top_name="stage", time_limit=self.time_limit)
@@ -164,6 +166,8 @@ class Session:
                 first = XS.write_xschem(dr, d / "stage.sch", circuit=self.circuit)
             if added:
                 v.note += f"couplings added by the framework: {', '.join(added)}; "
+            if moved:
+                v.note += f"coupling annotations moved below the drawing: {', '.join(moved)}; "
             cur = first
             for k in (1, 2):
                 saved = XS.resave(cur, d / f"pass{k}.sch", extra_dirs=xd)
@@ -190,6 +194,8 @@ class Session:
                         "findings": DC.summary(findings), "gate_failed": DC.gate_failed(findings)}
             if added:
                 v.checks["couplings_added"] = added
+            if moved:
+                v.checks["couplings_moved"] = moved
             v.metrics.update(compactness(back))
             v.deliverable = bool(v.checks["named_ok"] and v.checks["iso"] and stable and not v.checks["gate_failed"])
             if self.render:

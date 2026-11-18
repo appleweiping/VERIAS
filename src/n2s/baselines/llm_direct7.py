@@ -126,6 +126,16 @@ ENGINE_SYM = {"nmos": "nmos4", "pmos": "pmos4", "npn": "npn", "pnp": "pnp", "njf
               "vcvs": "vcvs", "vccs": "vccs", "cccs": "cccs", "ccvs": "ccvs", "switch": "switch"}
 
 
+def mechanics_sha(circuit) -> str:
+    """sha256 (16 hex) of the drafting mechanics a model is shown for this circuit: symbol_table(circuit) and
+    instance_attributes(circuit), the text the LLM-direct baseline and the draft arms share. Recorded per pair by
+    run_direct.py and run_studio.py (model arms); analyze7 refuses to compare two arms on a pair whose records carry
+    different values (one of them was run with another symbol table or attribute text)."""
+    import hashlib
+
+    return hashlib.sha256((symbol_table(circuit) + "\n\x00\n" + instance_attributes(circuit)).encode()).hexdigest()[:16]
+
+
 def instance_attributes(circuit) -> str:
     """For every device, the house symbol and the exact instance attribute string that netlists back to its card
     (name, model/value, parameters, and the `format` xschem needs to emit them). Mechanical, layout-free help: the

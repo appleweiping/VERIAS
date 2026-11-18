@@ -6,7 +6,12 @@ and its fidelity counts as 0 in the "all" columns (DF_X_all), so averages never 
 successful pairs only is reported separately (DF_X_ok) with its n.
 
 Refused (exit 2, unless --allow-mixed): an arm whose records (the last one per pair) come from more than one
-code_version, mix derived and standalone records or several sources, or mix harnesses - a table never mixes them.
+code_version, mix derived and standalone records or several sources, or mix harnesses - a table never mixes them;
+and a pair on which two model arms (LLM-direct, the studio's model arms) were shown different drafting mechanics:
+their records' mechanics_sha (llm_direct7.mechanics_sha: symbol table + instance attributes) differ, or one has it
+and the other predates it ("unrecorded"), so the paired comparison would compare different prompts.
+The framework's coupling completions (couplings_added: K cards the drawing lacked, written by the gate) are counted
+per arm in their own table.
 A pair whose record of any arm carries infra_error (the model call failed for infrastructure reasons: timeout, usage
 limit, ...) is not a method failure: it leaves every table (all arms, so the comparison stays paired) and is listed
 in its own section; re-run it (run_studio.py --resume).
@@ -52,6 +57,40 @@ def mixing_problems(arm, rows) -> list:
     hs = sorted({str(r.get("harness") or "unknown") for r in rows.values()})
     if len(hs) > 1:
         out.append(f"{arm}: records of several harnesses ({', '.join(hs)})")
+    return out
+
+
+def _model_record(r) -> bool:
+    """A record of a model arm (its prompts carry the drafting mechanics): LLM-direct, or a studio model arm."""
+    return "mechanics_sha" in r or r.get("harness") == "run_direct" or \
+        (r.get("harness") == "run_studio" and bool(r.get("profile")))
+
+
+def mechanics_problems(data) -> list:
+    """Pairs on which the model arms' records carry different drafting mechanics (mechanics_sha; 'unrecorded' for
+    records that predate it): one line per pair."""
+    out = []
+    pairs = sorted({p for rows in data.values() for p in rows})
+    for p in pairs:
+        seen = {}
+        for arm, rows in data.items():
+            r = rows.get(p)
+            if r is not None and _model_record(r):
+                seen.setdefault(str(r.get("mechanics_sha") or "unrecorded"), []).append(arm)
+        if len(seen) > 1:
+            out.append(f"{p}: model arms shown different drafting mechanics ("
+                       + "; ".join(f"{sha}: {', '.join(arms)}" for sha, arms in sorted(seen.items())) + ")")
+    return out
+
+
+def coupling_completions(data, pairs) -> dict:
+    """{arm: (pairs whose scored version had couplings completed by the framework, cards completed, pairs whose
+    record has no couplings_added field)}."""
+    out = {}
+    for arm, rows in data.items():
+        rs = [rows[p] for p in pairs if p in rows]
+        got = [r.get("couplings_added") or [] for r in rs]
+        out[arm] = (sum(1 for g in got if g), sum(len(g) for g in got), sum(1 for r in rs if "couplings_added" not in r))
     return out
 
 
@@ -141,7 +180,7 @@ def main() -> int:
     arms = a.arms.split(",")
     man = {r["id"]: r for r in json.loads((ROOT / "data/r7_bench/manifest.json").read_text())["pairs"]}
     data = {arm: load(a.split, arm, a.root or None) for arm in arms}
-    probs = [x for arm, rows in data.items() for x in mixing_problems(arm, rows)]
+    probs = [x for arm, rows in data.items() for x in mixing_problems(arm, rows)] + mechanics_problems(data)
     if probs and not a.allow_mixed:
         print("refused (a table never mixes code versions, record kinds or harnesses; --allow-mixed to override):")
         for x in probs:
@@ -176,6 +215,13 @@ def main() -> int:
         for p in pairs:
             gs[man[p][key]].append(p)
         table(title, sorted(gs.items()))
+    lines.append("## Coupling completions (K cards the drawing lacked, written by the framework's gate)")
+    lines.append("")
+    lines.append("| arm | pairs with completions | cards completed | records without the field |")
+    lines.append("|---|---|---|---|")
+    for arm, (np_, nk, nf) in coupling_completions(data, pairs).items():
+        lines.append(f"| {arm} | {np_} | {nk} | {nf} |")
+    lines.append("")
     # paired comparisons (DF_X_all) against the first arm
     lines.append(f"## Paired differences vs {arms[0]} (DF_X_all; failures count 0)")
     lines.append("")

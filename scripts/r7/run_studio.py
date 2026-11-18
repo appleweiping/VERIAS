@@ -159,8 +159,8 @@ def evaluate(s, delivered, last, ref) -> dict:
     out.update({"scored_version": idx, "scored_tag": v.tag, "rung": v.rung, "xs_named_ok": c.get("named_ok"),
                 "xs_iso": c.get("iso"), "stable": c.get("stable"), "xs_named_diffs": (c.get("diffs") or [])[:10],
                 "gate_error": c.get("error"), "findings": c.get("findings"), "gate_failed": c.get("gate_failed"),
-                "cells": v.metrics.get("cells"), "sha": v.sha, "t_stage": v.t_stage,
-                "gen_time": v.metrics.get("gen_time")})
+                "cells": v.metrics.get("cells"), "couplings_added": c.get("couplings_added"), "sha": v.sha,
+                "t_stage": v.t_stage, "gen_time": v.metrics.get("gen_time")})
     if delivered is not None:
         dr = _readback(v)
         out["readback"] = "saved file"
@@ -444,6 +444,9 @@ def run_pair(pid: str, arm: str, split: str, out_root, *, client_factory=None, p
         ref = Drawing.from_json((BENCH / pid / "reference.json").read_text())
         render = bool(render or model)                 # the model looks at the picture (repair, look -> fix)
         s = Session(deck, out, pid, render=render, time_limit=time_limit)
+        if model:                                       # the drafting mechanics this pair's prompts carry
+            from n2s.baselines.llm_direct7 import mechanics_sha
+            base["mechanics_sha"] = rec["mechanics_sha"] = mechanics_sha(s.circuit)
         (out / JOB_FILE).write_text(json.dumps({"deck": str(BENCH / pid / "input.sp"), "name": pid,   # open_job
                                                 "created": time.time(), "render": render, "harness": HARNESS},
                                                indent=1))

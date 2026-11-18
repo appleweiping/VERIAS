@@ -291,3 +291,52 @@
     both (they use n2s_sub<n>.sym only; the version sha covers design.sch, not the cell .sym). Tests:
     test_role_blocks.py (4 orientation cases, mixed symbols, the candidate's rotation, duplicate ports, BLOCK_NOTE,
     defaults parse / template / xschem line / missing-default diff).
+16. Fixed (2026-11-18, branch r7-kblocks, review of items 12-13): harness provenance, brief, tests, annotation
+    placement, reference redraws.
+    (a) Stale LLM-direct results (confirmed). sha256 of symbol_table(c) + instance_attributes(c) for the 90
+    dev_confirm90 decks: b62c609e vs HEAD 22 changed (the 21 block pairs and ag-1157, K only), 68 identical;
+    88849e99 vs HEAD 21 (the BLOCK_NOTE sentence of item 15). runs/r7/dev/llm_direct.jsonl: 90 records, all at
+    70299bc6b3b8+dirty.f31272763c4f. Fix: `llm_direct7.mechanics_sha(circuit)` (16 hex of that text) is recorded by
+    run_direct.py and by run_studio.py for model arms (and their derived records); analyze7 refuses (exit 2 unless
+    --allow-mixed) a pair whose model-arm records carry different values, a record without the field counting as
+    "unrecorded". Checked on the real records (read only): the 90 LLM-direct records are "unrecorded", so a table
+    with a draft arm run at this commit is refused on all 90 pairs - LLM-direct must be re-run on dev_confirm90 at
+    the draft arms' commit (all 90: simplest, and the only way the paired table is accepted); old-vs-old tables are
+    unchanged (both unrecorded).
+    (b) Coupling completions in the records (confirmed: grep found no couplings_added under scripts/). run7.py,
+    run_studio.evaluate and run_direct.py (from the scored version, with `cells`) record `couplings_added`; analyze7
+    prints a per-arm table (pairs with completions, cards completed, records without the field). Rules arm on the
+    26 dev K pairs: 26/26 records carry it. The existing dev records have none (made before K support).
+    (c) Brief (confirmed). Cell windings were printed with the K card's `{k}` as written; in all 10 dev ct_inductor
+    decks (and 4 test, 2 val) the definition and every instance set k=0, yet the brief said "L1 and L2 coupled".
+    `brief.cell_windings` resolves a braced coefficient per instance (instance parameters, then the definition's
+    `params:` defaults, item 15): k=0 everywhere -> "coupled windings in cell ct_inductor: L1 and L2 not
+    magnetically coupled: K12 k={k} = 0 in the definition and in every instance (XL1)"; instances that differ are
+    listed ("per instance: XT1 0.3, XT2 0.5"); a literal, an expression or one non-zero value everywhere keeps the
+    old text (xfmr: unchanged). Brief text over the 53 K decks: changed on the 16 ct_inductor decks only (dev 10,
+    test 4, val 2; scanned decks only). Found on the way (not in the review): the brief depended on string-hash order
+    - ag-1157's two cmfb structures came out in either order with PYTHONHASHSEED (3 of 8 seeds vs 5), because the
+    sense candidates iterated over sets; now sorted. Over the 139 decks of dev_confirm90 and the K decks, briefs
+    were seed-dependent on 1 (ag-1157) before and on 0 after (seeds 1 and 2). Round-7 harnesses do not pin
+    PYTHONHASHSEED; other set-order dependences in the prompts are not ruled out beyond these decks.
+    (d) Parity test (confirmed: it compared with a rebuilt f-string on a deck without K or blocks).
+    test_direct_baseline_and_draft_arm_send_the_same_first_request runs llm_direct7.run (ScriptedClient, rounds=0)
+    and run_fixed('draft_only-noprior-nobrief-noex', repair=0) on ar-4369, ag-1103 (K at the top and in a cell, three
+    role blocks) and ag-1122 (K only) and compares system prompts and user texts byte for byte; mutation check: with
+    run_draft's symbol_table(s.circuit) changed to symbol_table() it fails on ag-1103 and ag-1122.
+    (e) Annotation placement (confirmed, limit of item 12). `xschem.misplaced_couplings`: a drawing's annotation whose
+    box (two bars + `name inductors k=value`, 5 units per character) meets the bounds of its devices, wires and
+    labels; `completed_couplings` gives such an annotation a slot below the drawing (same column as the completed
+    ones; the card is kept), so a draft that places K lines over the circuit, or an edit that moves devices over the
+    column, gets the same clean picture as an engine version; `checks['couplings_moved']` and the note record it.
+    Not a gate check (connectivity-neutral). The writer's own column is never moved; engine versions and every saved
+    draft have no such annotation, so nothing measured changes: rules arm on the 26 dev K pairs, records identical
+    26/26 to 88849e99 (only the cell .sym templates of item 15 differ, 20 files).
+    (f) Reference redraws (confirmed). make_deck.official_figure redrew the reference IR without couplings.
+    `make_deck.render_reference` adds the deck's K cards to the IR with completed_couplings (the arms' column) and
+    the Python renderer now draws coupling annotations too (`render.drawing_to_svg`; the four K references tried,
+    ag-1157, i2n-1197, ag-591, ag-1103, do not fit the house symbols and fall back to it). Remaining difference for
+    blind comparisons: that fallback draws devices as boxes, unlike xschem's pictures of the arms, and a published
+    raster has no K column (crop it) - the K column alone no longer tells the redraw apart.
+    Tests: test_studio_draft.py (parity x3, analyze7 mechanics refusal and completions, record fields),
+    test_couplings.py (misplaced annotation unit + session, SVG annotations, brief per-instance coefficients).
