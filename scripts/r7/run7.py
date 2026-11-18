@@ -100,7 +100,7 @@ def run_one(args):
             from n2s.drawing import from_schematic
             from n2s.engine7 import ensure_ports
             dr = from_schematic(elk.run(c), c)
-            ensure_ports(dr, [p for p in (c.ports or []) if p])
+            ensure_ports(dr, [p for p in (c.ports or []) if p], legacy=True)   # round-2 completion: fixed baseline
             v = s.from_drawing(dr, tag=arm, parent=None, source="baseline")
         else:
             prior = None

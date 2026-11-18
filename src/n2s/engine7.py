@@ -430,7 +430,7 @@ COLUMN_GAP = 3          # grid steps between the drawing and a column of name-jo
 COLUMN_MAX = 24         # the furthest a column moves out to find free space
 
 
-def ensure_ports(dr: Drawing, declared: list, sides: dict | None = None) -> list:
+def ensure_ports(dr: Drawing, declared: list, sides: dict | None = None, legacy: bool = False) -> list:
     """Every declared cell port gets a port symbol, so the xschem cell keeps its full interface.
 
     * A net that already carries a name-bearing label or marker in the drawing (supplies drawn with supply/ground
@@ -447,6 +447,10 @@ def ensure_ports(dr: Drawing, declared: list, sides: dict | None = None) -> list
     Columns (readability step s4, spec C4e) are placed after the stubs, COLUMN_GAP grid steps from the drawing (8
     before), and moved out one grid step at a time (at most to COLUMN_MAX) until no pin glyph or its text touches a
     device, a device name, a wire, a label or a label's text.
+    legacy=True: the round-2 completion, unchanged since before the readability branch (commit 7a431180), for the
+    external baselines (vb_planner, ac_shelf, elk), whose drawings and numbers must not move with our engine: each
+    name-joined pin is placed when its net is met, 8 grid steps left of the bounds taken before the stubs (the top-left
+    column from the top of the drawing; a side column as below, 8 grid steps out), with no obstacle search.
     Returns the nets that were added."""
     from .drawing import DLabel, DWire
 
@@ -465,9 +469,20 @@ def ensure_ports(dr: Drawing, declared: list, sides: dict | None = None) -> list
     cy0 = round(min(cy for _cx, cy in cen) / g) * g
     cxm = round((min(cx for cx, _cy in cen) + max(cx for cx, _cy in cen)) / 2.0 / g) * g
 
+    legacy_k: dict = {}
+
     def name_pin(net):
         """A name-joined inout pin for `net`: on its requested side, else in the top-left column (placed below)."""
-        columns.setdefault(sides.get(net), []).append(net)
+        if not legacy:
+            columns.setdefault(sides.get(net), []).append(net)
+            return
+        s = sides.get(net)                 # round 2: placed now (a later stub sees it), 8 grid steps out
+        i = legacy_k.get(s, 0)
+        legacy_k[s] = i + 1
+        x, y = {None: (x0 - 8 * g, y0 + i * 3 * g), "L": (x0 - 8 * g, cy0 + i * 3 * g),
+                "R": (_x1 + 8 * g, cy0 + i * 3 * g), "T": (cxm, y0 - 8 * g - i * 3 * g),
+                "B": (cxm, _y1 + 8 * g + i * 3 * g)}[s]
+        dr.labels.append(DLabel(net, x, y, "port", net, "inout"))
     segs = [(w.net, a, b) for w in dr.wires for a, b in zip(w.pts, w.pts[1:])]
     boxes = {d.name: d.bbox for d in dr.devices.values() if d.bbox}
 
