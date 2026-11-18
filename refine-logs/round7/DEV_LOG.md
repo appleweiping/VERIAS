@@ -400,3 +400,183 @@ Reading:
    - whether C enters the method before the engine readability work lands (READABILITY_SPEC);
    - a type or source condition on the gate (e.g. no copy for amplifiers). Any such condition must be
      pre-registered and confirmed on val, since every number above is dev90 in-sample.
+
+## 2026-11-18: R2 (mirror rule, B') and R4 (internal nets wired), offline at code 52857819 (R4: c2f4be96)
+
+No model calls were made:
+- `scripts/r7/mirror_offline.py` re-stages saved drafts in fresh Sessions and draws every B variant with the engine.
+  The drafts are R1's replays (runs/r1/dev, read only): LLM-direct's 90 no-context drafts
+  (`llm_draft-noprior-nobrief-noex`) and the probe30 pilot drafts with context (`llm_draft`).
+- Re-staging is exact: the imported draft and the pre-R4 B have the run's sha on 90/90 and 30/30.
+- At most 2 workers, `N2S_CPSAT_WORKERS=1`. Outputs are in `runs/r2/` (local, not committed). The tables come from
+  `scripts/r7/analyze_r2.py`; the summary is `results/r7/r2_mirror_r4.json`.
+
+Variants, all pinned from the same draft plan:
+- **B** (claude_pin, as before R2 / R4);
+- **B'** (B's plan with the gate sides of `arrangecheck.sym_report` on B's drawing);
+- **B + R4** (internal nets wired);
+- **B' + R4** (the pipeline now).
+
+A missing or undeliverable candidate falls back as the pipeline would (B' -> B -> the draft A). B' was deliverable
+whenever B was: 88/90 (B is not deliverable on i2n-2188 and lt_Notch_and_band_suppress_filters, as in R1).
+All values are DF-X version 2 unless marked v1. CIs are paired bootstrap 95% (2000 resamples, seed 0); W/T/L means
+wins / ties / losses at |d| > 1e-9.
+
+**DF-X, B variants**
+
+| comparison | LLM-direct drafts, n=90 | v1 | probe30 pilot drafts, n=30 |
+|---|---|---|---|
+| B' - B | +0.0067 [+0.0029, +0.0111] 23/59/8 | +0.0066 | +0.0073 [-0.0020, +0.0175] 8/16/6 |
+| B + R4 - B | +0.0037 [+0.0017, +0.0062] 16/72/2 | +0.0037 | +0.0054 [+0.0017, +0.0103] 7/23/0 |
+| B' + R4 - B | +0.0103 [+0.0054, +0.0160] 29/55/6 | +0.0102 | +0.0124 [+0.0009, +0.0254] 10/16/4 |
+| B' + R4 - B' | +0.0036 [+0.0016, +0.0059] 16/72/2 | +0.0036 | +0.0051 [+0.0017, +0.0095] 7/23/0 |
+| B' + R4 - B + R4 | +0.0066 [+0.0028, +0.0109] 23/59/8 | +0.0064 | +0.0070 [-0.0022, +0.0171] 8/16/6 |
+| B - A (draft) | +0.0102 [+0.0041, +0.0173] 37/37/16 | +0.0089 | +0.0151 [+0.0070, +0.0238] 16/13/1 |
+| B' + R4 - A | +0.0205 [+0.0131, +0.0288] 49/30/11 | +0.0190 | +0.0276 [+0.0118, +0.0441] 19/9/2 |
+
+Means on dev90: A 0.644, B 0.654, B' 0.661, B + R4 0.658, B' + R4 0.664. On probe30: A 0.665, B 0.680, B' + R4 0.693.
+The spec expected +0.007 to +0.009 for B' and +0.004 for R4 (both v1, dev90); measured +0.0066 and +0.0037 (v1).
+
+How much each changes (dev90; probe30 in brackets):
+- B' changes 36 pairs [14]: 170 findings [93], 180 devices flipped [90], and 60 breaking pairs left as conflicts
+  [41]. Conflicts are mostly rows of three or more devices on one bias line.
+- R4 changes 21 pairs [8] and wires 89 internal nets [41].
+
+**Per term** (dev90, B -> variant; W / L in brackets). Only orient_inv, pair_recall and label_f1 move; slots never
+do.
+
+| term | B' | B + R4 | B' + R4 |
+|---|---|---|---|
+| orient_inv | 0.739 -> 0.738 (15/11) | unchanged | 0.739 -> 0.738 (15/11) |
+| pair_recall | 0.605 -> 0.714 (24/2) | unchanged | 0.605 -> 0.714 (24/2) |
+| label_f1 | 0.771 -> 0.753 (2/9) | 0.771 -> 0.806 (16/2) | 0.771 -> 0.787 (14/8) |
+| port_side | 0.769 -> 0.767 (0/1) | unchanged | 0.769 -> 0.767 (0/1) |
+
+- B''s whole gain is pair_recall. orient_inv does not move.
+- B' also costs label_f1: the engine routes differently once gate pins change side.
+- R4's gain is label_f1 only.
+- probe30 shows the same pattern: pair_recall +0.112, label_f1 -0.031 (B') / +0.057 (R4).
+
+**Readability** (mean over the candidates' deliverable versions; complex in brackets)
+
+| candidate | dev90 crossings | dev90 bends | probe30 crossings | probe30 bends |
+|---|---|---|---|---|
+| A (draft) | 0.31 (0.17) | 10.2 (15.3) | 0.30 (0.10) | 10.1 (14.4) |
+| B | 0.80 (1.14) | 17.6 (24.7) | 0.57 (0.20) | 14.2 (20.0) |
+| B' | 1.00 (1.62) | 18.4 (27.1) | 1.20 (2.00) | 16.0 (25.4) |
+| B + R4 | 1.22 (2.31) | 21.8 (37.1) | 1.10 (1.80) | 19.6 (35.1) |
+| B' + R4 | 1.55 (3.17) | 21.7 (37.0) | 1.77 (3.60) | 20.0 (37.0) |
+| C (R4) | 1.78 (2.73) | 27.0 (43.1) | 2.14 (2.33) | 28.3 (42.2) |
+| official (dev90) | 1.80 (3.27) | 11.2 (18.9) | | |
+
+- Util does not change (0.083 for every B variant).
+- The official drawings are counted with the same functions (drawcheck.crossing_points / bend_points on the
+  resolved drawing).
+- Wired internal nets add both crossings and bends, as the spec feared. Crossings stay at or below the official
+  level. Bends nearly double over the official's on complex pairs.
+
+**By group** (B' + R4 - B, dev90):
+- **Tier:**
+  - complex +0.0242 [+0.0121, +0.0369] (21 W / 4 L);
+  - medium +0.0066 [-0.0004, +0.0156];
+  - simple +0.0001.
+- **Type:**
+  - power +0.0285 [+0.0097, +0.0495] (12/1, n=17);
+  - reference_bias +0.0262 [+0.0097, +0.0454] (6/0, n=9);
+  - oscillator +0.0123;
+  - rf +0.0089;
+  - amplifier +0.0053;
+  - logic -0.0047 (0/1);
+  - the rest 0 to +0.003.
+- **Source:**
+  - analoggenie +0.0150 [+0.0065, +0.0251] (n=42);
+  - image2net +0.0166 [+0.004, +0.032] (n=17);
+  - analogretriever +0.0006 (n=23);
+  - amsnet, ltspice and circuitthink 0.
+- **Largest single changes:** ag-2456 +0.134, i2n-1732 +0.089, i2n-1347 +0.083, ag-2460 +0.079, ag-2533 +0.078
+  (four of the five are the label grids); worst ag-2580 -0.035, i2n-1927 -0.023, ag-1054 -0.021, ar-2393 -0.021.
+- **probe30:** complex +0.034 [+0.007, +0.061], power +0.029; analogretriever -0.008 and amplifier -0.005 (ar-2393
+  -0.065).
+
+**The rule against the official drawing** (evaluation only). A finding is a pair of B the rule flips. Per pair, the
+official drawing either faces it as the rule asks, faces it the other way, draws it with both gates on one side,
+or does not draw it as one row pair.
+
+| set | relation | n | as the rule asks | other facing | same side | not a row pair |
+|---|---|---|---|---|---|---|
+| dev90 flagged | all | 170 | 72 (53% of row pairs) | 30 | 34 | 31 (+3 no gate side) |
+| | gate+channel | 66 | 38 (63%) | 13 | 9 | 6 |
+| | gate only | 27 | 9 (38%) | 9 | 6 | 3 |
+| | channel | 77 | 25 (48%) | 8 | 19 | 25 |
+| dev90, every ruled pair | all | 424 | 251 (68%) | 45 | 72 | 56 |
+| | gate+channel | 162 | 107 (71%) | 17 | 27 | 11 |
+| | gate only | 67 | 36 (58%) | 14 | 12 | 5 |
+| | cross_coupled | 13 | 11 (85%) | 2 | 0 | 0 |
+| | channel | 182 | 97 (68%) | 12 | 33 | 40 |
+| probe30 flagged | all | 93 | 40 (52%) | 17 | 20 | 16 |
+| | gate+channel | 36 | 25 (78%) | 4 | 3 | 4 |
+| | gate only | 15 | 4 (27%) | 8 | 3 | 0 |
+| | channel | 42 | 11 (37%) | 5 | 14 | 12 |
+
+- **How often the rule is wrong.** On the flipped pairs the official disagrees with the rule's facing in 64 of the
+  136 it draws as one row pair (47%; probe30 37 / 77, 48%). That is worse than the spec's 30%.
+- **What DF-X rewards instead.** DF-X's pair_recall rewards any mirroring, and the official draws 102 of the 170
+  flagged pairs mirrored (60%, either facing). That is where B''s gain comes from, and why orient_inv stays flat.
+- **Where Claude departs.** Over every ruled pair, the official agrees with the rule in 68% of its row pairs (the
+  dev-wide rates: inward 72% gate+channel, outward 72% shared channel). Claude's departures from the rule sit where
+  the official is mixed.
+- **The weakest relation is gate only.** Its facing is right in 9/24 flipped row pairs, though the official
+  mirrors 18 of the 27.
+- **How the flagged pairs were drawn:** 140 same side, 29 outward where the rule wants inward, 1 inward.
+
+**Selection** (the reference-free selection score, ties to the earlier version; vs the R1 choice over A, B)
+
+| policy | dev90 | picks (dev90) | probe30 |
+|---|---|---|---|
+| A, B (as R1) | 0.6492 | A 72, B 18 | 0.6675 |
+| B' replaces B | +0.0014 [+0.0000, +0.0030] | A 72, B' 18 | -0.0003 [-0.0075, +0.0084] |
+| B' extra candidate | +0.0007 [-0.0000, +0.0018] | A 70, B 17, B' 3 | +0.0007 [-0.0065, +0.0090] |
+| R4, no B' | +0.0019 [+0.0003, +0.0039] | A 71, B 19 | -0.0001 [-0.0030, +0.0027] |
+| R4, B' replaces B (now) | +0.0039 [+0.0011, +0.0071] | A 71, B' 19 | +0.0045 [-0.0042, +0.0157] |
+| R4, B' extra candidate | +0.0044 [+0.0015, +0.0078] | A 68, B 18, B' 4 | +0.0045 [-0.0042, +0.0157] |
+
+- **Through selection, B' and R4 reach llm_draft only weakly.** The learned score picks the draft A in about 70 of
+  90 pairs, so llm_draft gains +0.004 where draft_plan_only gains +0.010.
+- **Replace and extra candidate select alike.** Offered both, the score mostly keeps the unmirrored, more readable
+  B. The pipeline uses replace (`drivers.MIRROR_POLICY`).
+- **With candidate C** (prefer_c, the C arms' policy):
+  - dev90 0.6854 -> 0.6871, +0.0017 [+0.0001, +0.0034];
+  - probe30 unchanged (C takes the pairs where B' matters).
+- **C under R4:** the same file as R1's on 39 of 41 gated pairs; ag-2560 -0.020 and ag-2580 -0.013 (their
+  exemplars label internal nets).
+- **oracle_pin under R4:** the official drawings label internal nets in 2 of the 90 pairs (ag-2560 n1 / n3,
+  ag-2580 n3). oracle_pin changes on those 2 at most; it was not re-run.
+
+Reading:
+1. **B' + R4 is the confirmed LLM-free part of R2 and R4.** It adds +0.010 to claude_pin over 90 pairs, at the
+   spec's expected size. The gain sits in complex power and reference circuits (AnalogGenie and image2net).
+2. **Both gains are partly the metric.**
+   - B''s gain is pair_recall only: mirroring, whatever the facing.
+   - R4's gain is label_f1 only.
+   - The rule's facing is right in about half the flipped pairs.
+3. **Readability is the cost.**
+   - Crossings: 0.80 -> 1.55, complex 1.14 -> 3.17.
+   - Bends: 17.6 -> 21.7, complex 24.7 -> 37.0.
+   - The four label grids become mostly wired drawings. Nets drawn as labels (B -> B' + R4): ag-2456 25 -> 10 of
+     30, ag-2460 25 -> 9 of 30, ag-2533 15 -> 8 of 20, i2n-1347 24 -> 3 of 24. DF-X gains +0.134, +0.079, +0.078
+     and +0.083 on them.
+   - Whether the wired grids are more acceptable to a reader needs a look at the drawings (not done here).
+4. **Integration check.**
+   - The probe30 pilot drafts were replayed through `run_draft` at 52857819 (`runs/r2/run_int.sh`: run_studio
+     `--arm llm_draft --cache-mode read`, clean tree; 36 calls, all from the read-only cache, 0 misses).
+   - On 30/30 pairs the delivered B is the same file as the offline B' + R4, and the unmirrored B is the same file
+     as the offline B + R4.
+   - B' replaced B on the same 14 pairs; A and C are the same files.
+5. **Clock gates.** Pairs sharing a clock gate (two clocked switches) were flagged 10 times on dev90, and the
+   official faced none of them as the rule asks. Bias-gate pairs: gate+channel right in 38 of 58 row pairs, gate
+   only 9 of 23. Excluding clock gates was not done: it would be tuning on these pairs.
+6. **Not decided here, for the lead:**
+   - whether to keep the gate-only relation in the mechanical rule;
+   - whether to exclude shared clock gates from the rule (confirm on val first);
+   - whether H3.7 splits the shared-gate rate (gate+channel 72% / gate only 56%);
+   - whether R4's bend cost is acceptable before the readability branch's routing work lands.

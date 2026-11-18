@@ -336,3 +336,156 @@ The arms' default is `C_POLICY = "prefer_c"`, the spec's rule. It is a lead deci
    and 16.9, util 0.07 vs 0.16 and 0.08. That is why the learned score rarely picks C.
 5. **The LLM-free arm `exemplar_copy` is far below Claude** (0.591 vs claude_pin 0.654). C on its own is not a
    method; its value is as a candidate next to Claude's.
+
+### R2: mirror symmetric neighbours (reference-free rule, the B' post-pass, H3.7 text)
+
+Same-kind transistors that stand side by side in one row are drawn as mirror images, facing by what they share.
+One function decides this for every use, without any official drawing. Offline numbers are in DEV_LOG.md (R2 / R4
+entry).
+
+**Design**
+- `src/n2s/studio/arrangecheck.py` (new; shared with R3).
+  - `neighbour_pairs(drawing, circuit)`: every neighbour pair, measured as the lens measured its evidence.
+    - The device pitch is the median nearest-neighbour distance of all device centres.
+    - Per transistor kind (nmos, pmos, npn, pnp), devices are clustered into rows by centre y (single linkage, tie
+      0.35 pitch, as DF-X).
+    - Within a row, consecutive devices of that kind that are more than 0.35 pitch apart are neighbours. A device
+      of another kind between them does not break the pair.
+    - A transistor drawn sideways (channel horizontal) is left out: it has no gate side, and the pinned plan leaves
+      its orientation to the engine.
+  - `relation(a, b)`, from the circuit's nets (the drawn pins only without a circuit). Rails are supply / ground
+    names plus nets the drawing marks with a power or ground symbol.
+
+    | relation | what the two share | rule |
+    |---|---|---|
+    | gate+channel | one control net that is not a rail, and any channel net | gates face each other (inward) |
+    | gate | one control net that is not a rail, no channel net | inward |
+    | cross_coupled | each control net is the other's drain / collector | inward |
+    | channel | a non-rail net on the same channel role (source-source or drain-drain), no shared gate | gates face outward |
+    | series | a non-rail net joining one's drain to the other's source only | none |
+    | rail | only rails on the channel | none (official outward 42%) |
+    | none | nothing | none |
+
+    Two refinements over the lens's classification: cross-coupled pairs are their own relation (the lens filed
+    them under shared channel, which would turn a latch outward; dev-wide they face inward 91%, n=98), and a gate
+    tied to a rail is not a shared gate. On the 90 dev_confirm90 official drawings the counts reproduce the lens:
+    gate+channel inward 127/173 (lens 130/180), gate only 40/63 (40/66), shared channel outward 110/149
+    (112/162), rail-only outward 56/143 (56/145).
+  - `sym_report(drawing, circuit)` returns the pairs, the findings (breaking pairs with the flip) and the conflicts.
+    `sym_neighbours` returns the findings only.
+    - A finding is a ruled pair whose drawn facing (inward / outward / same side) differs from the rule's. It
+      carries `flip` (the devices whose gate side changes) and `orient` (the gate side each gets). A same-side pair
+      needs one flip, a pair facing the wrong way needs two.
+    - Conflicts: a device has one gate side. Pairs the drawing already satisfies fix their devices' sides first.
+      Breaking pairs are then taken in rule order (gate+channel, cross_coupled, channel, gate; then top to bottom,
+      left to right). A pair whose wanted sides contradict a side already fixed is reported in `conflicts` and never
+      flipped. The typical case is a row of three or more devices on one bias line, where consecutive inward pairs
+      cannot all hold.
+  - `mirror_plan(plan, findings)`: a copy of the plan with `orient[dev]['gate']` set for each flipped device;
+    `flip_v` is kept.
+  - `finding_text(finding, conventions)`: the R3 message (`mirror_same_side`), with the dev rate of the pair's
+    relation. Two real findings on probe30 B drawings:
+    > XMP11 and XMP10 share gate net VB1 and source/drain net VDD and stand side by side in row 0, both gates left;
+    > designers draw such a pair as mirror images with the gates facing each other (72% of 2193 dev cases): flip
+    > XMP11 (orient XMP11 gate R).
+
+    > XMs2 and XM3 share source/drain net n1 (not a rail) and stand side by side in row 0, both gates left;
+    > designers draw such a pair as mirror images with the gates facing outward (72% of 1306 dev cases): flip XM3
+    > (orient XM3 gate R).
+- **B' in the draft arms** (`drivers.mirror_candidate`, `run_draft`).
+  - After candidate B is drawn, `sym_report` runs on B's read-back drawing. With a finding, B's pinned plan gets the
+    gate sides (`mirror_plan`) and the engine draws B' as a child of B.
+  - B' is a driver-level step like C: actor 'framework', provenance tool draw_plan with `from` = "v<B> + mirror
+    post-pass ...". It makes no model call and spends no drawing action of the budget.
+  - `MIRROR_POLICY = "replace"`: B' replaces B when it is deliverable. The unmirrored B stays recorded as
+    `draft.B_unmirrored`, and `draft.mirror` records the findings, the conflicts, the gate sides set and the
+    version. Selection, the checkpoints (draft_plan_only), o2 and C's policies then see B' as B.
+  - Why replace, not a third candidate: offline both policies select equally (dev90 with R4 +0.0039 vs +0.0044;
+    probe30 +0.0045 both), so the simpler one. The learned score prefers the unmirrored B when it is offered (it is
+    more readable), which is why the extra-candidate policy picks B' only 4 times in 90.
+  - Knob `-nomirror`: B exactly as before R2 (same versions and shas, tested). It is refused for draft_only and
+    with -norealise, which draw no B.
+  - run_studio records `B_unmirrored` and `mirror` in the draft summary.
+- **Learned conventions** (`scripts/r7/learn_conventions.py`, dev-wide, hold-out families excluded as for every
+  other key; `learned_conventions.json` regenerated with `--no-index`: every old key is byte-identical, the
+  exemplar index is untouched):
+
+  | key | k / n | rate |
+  |---|---|---|
+  | rates.sym_inward@shared_gate (gate+channel or gate) | 1989 / 2941 | 0.676 |
+  | rates.sym_inward@gate_channel | 1570 / 2193 | 0.716 |
+  | rates.sym_inward@gate_only | 419 / 748 | 0.560 |
+  | rates.sym_inward@cross_coupled | 89 / 98 | 0.908 |
+  | rates.sym_outward@shared_channel | 939 / 1306 | 0.719 |
+  | rates.sym_outward@rail_only (no rule) | 652 / 1551 | 0.420 |
+  | rates.sym_mirrored@shared_gate | 2345 / 2941 | 0.797 |
+  | rates.sym_mirrored@shared_channel | 983 / 1306 | 0.753 |
+  | rates.sym_mirrored@rail_only | 831 / 1551 | 0.536 |
+
+  Plus categorical `sym_facing@<relation>` (inward / outward / same counts per relation).
+
+**H3.7 text for the R6 batch** (not in house_rules.md yet; it goes after H3.6 with the R6 batch):
+> - H3.7 Mirror symmetric neighbours. Two transistors of the same kind that stand side by side in one row and are
+>   symmetric in the circuit are drawn as mirror images, not both with the gate on the same side (dev drawings
+>   mirror {{pct:rates.sym_mirrored@shared_gate}} of such pairs on one gate net and
+>   {{pct:rates.sym_mirrored@shared_channel}} on one source or drain net). Which way they face follows what they
+>   share: a common gate net (a mirror, two devices on one bias line) - gates face each other
+>   ({{pct:rates.sym_inward@shared_gate}}; a cross-coupled pair too, {{pct:rates.sym_inward@cross_coupled}}); a
+>   common non-rail source or drain net (a differential pair, two devices on one output node) - gates face outward
+>   ({{pct:rates.sym_outward@shared_channel}}). Two devices that share only a rail have no preferred facing
+>   (outward {{pct:rates.sym_outward@rail_only}}): decide by where their gate nets go (H2.2).
+
+Rendered today: mirrored 80% / 75%; inward 68%, cross-coupled 91%; outward 72%; rail-only outward 42%. The spec's
+draft said "never"; the measured mirrored rates (75-80%) do not support "never", so the text says "not". The
+house rules are shared with LLM-direct (byte-identical request), so the text goes in only with the R6 batch and a
+new rules_sha.
+
+**What the offline numbers say** (DEV_LOG R2 / R4):
+1. **B' gives what the spec expected for B, and only through pair_recall.** On LLM-direct's 90 drafts, B' - B is
+   +0.0067 [+0.0029, +0.0111] (23 W / 8 L); the spec expected +0.007 to +0.009. The whole gain is pair_recall
+   (+0.108). orient_inv does not move (-0.0006): the rule's facing is right about as often as wrong on the flipped
+   pairs, so the gain is the mirroring itself, which DF-X counts in pair_recall regardless of facing.
+2. **The rule's facing is wrong vs the official drawing in about half the flipped pairs**, more than the spec's
+   30%. Of the 170 flagged pairs (dev90), the official draws 102 mirrored (60%), 72 with the rule's facing (53% of
+   the 136 the official draws as one row pair); gate-only pairs are the weakest (9/24 row pairs right). Over every
+   ruled pair (424), the official agrees with the rule in 68% of row pairs: the pairs Claude draws against the rule
+   are exactly where the official is mixed. So the rule is a good mechanical default for DF-X and a weak finding
+   to quote as a convention; as a look -> fix finding it must stay overrulable (R3), never a gate.
+3. **B' costs some readability** (crossings 0.80 -> 1.00, bends 17.6 -> 18.4 over 88 B pairs): gate pins that
+   change side change the routes.
+4. **In llm_draft B' matters little**, because the learned score picks A in 72 of 90 pairs: +0.0014 [+0.0000,
+   +0.0030] alone, +0.0039 [+0.0011, +0.0071] with R4.
+
+5. **Integration check:** the probe30 pilot drafts replayed through `run_draft` at 52857819 (read-only replay cache,
+   36 calls, all cached, 0 misses) deliver, on 30/30 pairs, the same B file as the offline B' + R4. B' replaced B
+   on the same 14 pairs.
+
+**Decisions for the lead:**
+- Keep the gate-only relation in the mechanical rule, or drop it from the rule set. It adds pairs the official
+  mirrors 18 of 27 times, but its facing is right in only 9 of 24 row pairs.
+- Exclude shared clock gates from the shared-gate relations. Two clocked switches on one clock net are not a
+  mirror: such pairs were flagged 10 times on dev90 and the official faced none of them as the rule asks. Not
+  changed here, since that would be tuning on the evaluation pairs; it would need confirming on val.
+- Whether H3.7 quotes the shared-gate rate as one figure (68%) or splits it into gate+channel 72% / gate only 56%.
+
+### R4: no anonymous internal nets as labels in the pinned plan
+
+**Design**
+- `src/n2s/studio/draft.py` `plan_from_drawing`: label_nets now drops nets of brief `net_class` 'internal'
+  (auto-named: `net7`, `n12`, `x3` ...; `recognize._INTERNAL`) as it drops rails. One line region; the readability
+  branch's edits elsewhere in the function are untouched.
+- The engine therefore wires them in B, B' and C (C reads the exemplar's official drawing through the same
+  function). It also reaches oracle_pin, which applies the same function to the query's official drawing: on
+  dev_confirm90 the official labels internal nets in 2 drawings (ag-2560: n1, n3; ag-2580: n3), so oracle_pin
+  changes on at most those 2 pairs. The oracle stays "B, had Claude drawn the official drawing".
+- No knob: the offline script rebuilds the pre-R4 label list for its B.
+
+**What the offline numbers say** (DEV_LOG R2 / R4):
+1. B + R4 - B: +0.0037 [+0.0017, +0.0062] (16 W / 2 L; spec +0.004), all from label_f1 (+0.035). It changes 21
+   of 90 pairs (89 internal nets wired), almost all complex.
+2. The cost is readability: crossings 0.80 -> 1.22, bends 17.6 -> 21.8 (complex: crossings 1.14 -> 2.31, bends 24.7
+   -> 37.1). The four label grids become wired schematics. For scale, the official drawings of these 90 pairs have
+   1.80 crossings and 11.2 bends (complex 3.27 / 18.9), so crossings stay at the official level while bends rise
+   well above it.
+3. C changes on 2 of 41 gated pairs (ag-2560 -0.020, ag-2580 -0.013).
+4. B' + R4 - B: +0.0103 [+0.0054, +0.0160] (29 W / 6 L) on dev90; +0.0124 [+0.0009, +0.0254] on probe30.
