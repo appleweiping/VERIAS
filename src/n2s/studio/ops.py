@@ -89,6 +89,15 @@ Plan keys beyond the engine plan of engine7 (all honoured by place.py / realize.
                                    at its pins (a rail beside a rail of the same role named as such is drawn with
                                    labels: n2s.realize.rail_label_nets); "auto" from the rails record of the version
                                    that drew the plan (Version.metrics["rails"]: the mode and the nets)
+    axis_policy {min_devices, levels, bridge} | "none"  (axis_policy) the axis and top net of the two-terminal parts
+                                   that axis / first do not name (n2s.axispolicy, readability step s8): in circuits of
+                                   at least min_devices devices, levels through R / L chains and the bridge rule after
+                                   placement (a part lies horizontally only where it bridges two columns at its own
+                                   row); missing settings {min_devices 11, levels, bridge}; default (key absent,
+                                   n2s.axispolicy.DEFAULT_ON False) and "none": the round-2 rule. Refused on pinned
+                                   plans. Its readback is the axis-policy record of the version
+                                   that drew the plan (Version.metrics["axis_policy"]: the mode, whether it applied,
+                                   the bridge decisions)
 """
 from __future__ import annotations
 
@@ -175,6 +184,19 @@ _reg("islands", "plan", {"value": {"type": "boolean", "description": "true: cut 
      ("value",), "true: the label nets (and automatic bridge labels on in/bias/clk nets) cut the circuit into islands "
      "placed side by side; false: one placement of every device, label nets still drawn as labels (default without "
      "this op: false when the plan has rows/cols, else true)")
+_reg("axis_policy", "plan", {"mode": {"type": "string", "enum": ["on", "none"],
+                                       "description": "on (default): the policy with the settings given; none: off"},
+                              "min_devices": {"type": "integer", "minimum": 0,
+                                              "description": "smallest circuit it applies to (default 11)"},
+                              "levels": {"type": "boolean", "description": "levels through R / L chains (default "
+                                                                           "true)"},
+                              "bridge": {"type": "boolean", "description": "the bridge rule after placement, then "
+                                                                           "placement again (default true)"}},
+     (), "two-terminal parts that axis / first do not name: in circuits of at least min_devices devices, nets reached "
+     "through resistor / inductor chains are levelled (the part stands vertically, higher net on top; a diode with "
+     "its cathode on a supply-like port cathode up), and after placement a part not on a rail lies horizontally only "
+     "where it bridges two columns at its own row, else it stands vertically with the net that attaches higher on "
+     "top. mode none: the round-2 rule (also the default without this op)", ("mode", "min_devices", "levels", "bridge"))
 _reg("label_policy", "plan", {"mode": {"type": "string", "enum": ["on", "none"],
                                         "description": "on (default): the policy with rate / span; none: off"},
                                "rate": {"type": "number", "minimum": 0, "maximum": 1,
@@ -413,6 +435,8 @@ def decision_id(dec: dict) -> str:
         return "islands"
     if t == "label_policy":
         return "label_policy"
+    if t == "axis_policy":
+        return "axis_policy"
     if t == "port_policy":
         return "port_policy"
     if t == "compact":
@@ -471,6 +495,8 @@ def plan_decisions(plan: dict) -> list[dict]:
         out.append({"type": "islands", "value": plan["islands"]})
     if isinstance(plan.get("label_policy"), (dict, str)):
         out.append({"type": "label_policy", "value": copy.deepcopy(plan["label_policy"])})
+    if isinstance(plan.get("axis_policy"), (dict, str)):
+        out.append({"type": "axis_policy", "value": copy.deepcopy(plan["axis_policy"])})
     if isinstance(plan.get("port_policy"), (dict, str)):
         out.append({"type": "port_policy", "value": copy.deepcopy(plan["port_policy"])})
     if isinstance(plan.get("compact"), str):
@@ -515,7 +541,7 @@ def decision_value_key(dec: dict) -> tuple:
         return (t, dec.get("net"))
     if t in ("islands", "compact", "text_clear"):
         return (t, dec.get("value"))
-    if t in ("label_policy", "port_policy"):
+    if t in ("label_policy", "port_policy", "axis_policy"):
         return (t, json.dumps(dec.get("value"), sort_keys=True, default=str))
     if t in ("axis", "first"):
         return (t, dec.get("dev"), dec.get(t))
@@ -598,7 +624,7 @@ def _wanted_role(dev: DDevice, value):
 
 def adherence(plan: dict, drawing: Drawing, placement: dict | None = None, labels: dict | None = None,
               ports: dict | None = None, compaction: dict | None = None, text: dict | None = None,
-              rails: dict | None = None) -> list[dict]:
+              rails: dict | None = None, axis: dict | None = None) -> list[dict]:
     """Plan-adherence readback: one entry {decision, id, honoured, detail} per plan decision (see the module doc).
     `placement` is the placement record of the version that drew the plan ({"cut": bool, "n": islands}; engine7
     Realized.info["islands"]): the islands decision is read from it (a drawing does not show it); without it that
@@ -612,7 +638,9 @@ def adherence(plan: dict, drawing: Drawing, placement: dict | None = None, label
     drawing was kept (or there was nothing to remove), for "full", the constraint-compacted drawing was kept. `text` is that version's text record (engine7 Realized.info["text_clear"]:
     {"on": bool}): the text_clear decision is honoured when the engine reserved the texts as asked. `rails` is that
     version's rails record (engine7 Realized.info["rails"]: mode, supply, ground): rails "auto" is honoured when the
-    engine ran the detector; a rail decision is read from the drawing."""
+    engine ran the detector; a rail decision is read from the drawing. `axis` is that version's axis-policy record
+    (engine7 Realized.info["axis_policy"]: mode, applied, min_devices, levels, bridge, decisions): axis_policy is
+    honoured when the engine ran the policy with the settings asked ("none": off)."""
     from ..fidelity import cluster_ranks, pitch
 
     dr = drawing
@@ -818,6 +846,25 @@ def adherence(plan: dict, drawing: Drawing, placement: dict | None = None, label
                  full.get("applied") else "") +
                 (f"; {compaction.get('why')}" if compaction.get("why") else "") +
                 (f"; {full.get('why')}" if want == "full" and full.get("why") else ""))
+        elif t == "axis_policy":
+            from ..axispolicy import params as _axis_params
+            if not isinstance(axis, dict) or "mode" not in axis:
+                add(dec, False, "no axis-policy record for this version (the policy runs in the engine that drew the "
+                                "plan)")
+                continue
+            want, wmode = _axis_params({"axis_policy": dec["value"]})
+            if want is None:
+                ok = axis.get("mode") == "none" and not axis.get("applied")
+                add(dec, ok, "policy off" if ok else f"not run as asked (record: {axis.get('mode')})")
+                continue
+            ran = axis.get("mode") == wmode and axis.get("min_devices") == want["min_devices"]
+            if ran and axis.get("applied"):
+                ran = axis.get("levels") == want["levels"] and axis.get("bridge") == want["bridge"]
+            dd = axis.get("decisions") or {}
+            add(dec, ran, (("applied: " + (f"{len(dd)} part(s) decided by the bridge rule" if dd else
+                                           "no part decided by the bridge rule")) if axis.get("applied") else
+                           "not applied (circuit below min_devices, or every two-terminal part named by the plan)")
+                if ran else f"not run as asked (record: {axis.get('mode')}, min_devices {axis.get('min_devices')})")
         elif t == "rails":
             if not isinstance(rails, dict) or "mode" not in rails:
                 add(dec, False, "no rails record for this version (the detector runs in the engine that drew the "
@@ -893,7 +940,8 @@ def annotate_adherence(session, v):
         return None
     adh = adherence(v.plan, dr, placement_record(session, v), placement_record(session, v, "label_policy"),
                     placement_record(session, v, "ports"), placement_record(session, v, "compact"),
-                    placement_record(session, v, "text_clear"), placement_record(session, v, "rails"))
+                    placement_record(session, v, "text_clear"), placement_record(session, v, "rails"),
+                    placement_record(session, v, "axis_policy"))
     try:
         (Path(v.dir) / "adherence.json").write_text(json.dumps(adh, indent=1, default=str))
     except OSError:
@@ -979,10 +1027,11 @@ def apply_plan_ops(plan: dict, ops: list, circuit) -> tuple:
             if OPS[name].kind != "plan":
                 raise ValueError(f"{name} is an edit op")
             decs, note = [], ""
-            if pinned and name in ("relate", "group", "order_groups", "stack", "islands"):
+            if pinned and name in ("relate", "group", "order_groups", "stack", "islands", "axis_policy"):
                 raise ValueError(PINNED_SOFT.format(what={"relate": "a relation", "group": "a block",
                                                           "order_groups": "a block order",
-                                                          "stack": "a stack", "islands": "an island setting"}[name]))
+                                                          "stack": "a stack", "islands": "an island setting",
+                                                          "axis_policy": "an axis policy"}[name]))
             if name == "relate":
                 x, y = nm.dev(a["a"]), nm.dev(a["b"])
                 rel = str(a["rel"]).strip().lower()
@@ -1176,6 +1225,23 @@ def apply_plan_ops(plan: dict, ops: list, circuit) -> tuple:
                         val["span"] = span
                 p["label_policy"] = val
                 decs.append({"type": "label_policy", "value": val})
+            elif name == "axis_policy":
+                mode = str(a.get("mode") or "on").strip().lower()
+                if mode not in ("on", "none"):
+                    raise ValueError(f"mode must be on or none, got {a.get('mode')!r}")
+                given = {k: a.get(k) for k in ("min_devices", "levels", "bridge") if a.get(k) is not None}
+                if mode == "none":
+                    if given:
+                        raise ValueError("mode none takes no min_devices / levels / bridge")
+                    val = "none"
+                else:
+                    from ..axispolicy import DEFAULT as _AP_DEFAULT, sanitize as _ap_sanitize
+                    keep, probs = _ap_sanitize(given)
+                    if probs:
+                        raise ValueError("; ".join(probs))
+                    val = {**_AP_DEFAULT, **keep}
+                p["axis_policy"] = val
+                decs.append({"type": "axis_policy", "value": val})
             elif name == "port_policy":
                 mode = str(a.get("mode") or "on").strip().lower()
                 if mode not in ("on", "none"):

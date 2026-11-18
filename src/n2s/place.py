@@ -57,6 +57,8 @@ class DevInfo:
     lower: str | None = None
     vertical: bool = True
     flippable: bool = False       # gate/base side may be mirrored
+    level_edge: bool | None = None  # counts as a current-flow level edge: None = the round-2 rule (devices with an
+                                    # upper_lower), True / False = set by the axis policy (readability step s8)
 
 
 @dataclass
@@ -121,13 +123,23 @@ def requested_gate(orient, name):
     return g if g in ("L", "R") else None
 
 
-def analyze_devices(c: Circuit, orient=None):
+def analyze_devices(c: Circuit, orient=None, axis_ctx: dict | None = None):
+    """(DevInfo per device, net levels for the row count). axis_ctx (n2s.axispolicy.context; readability step s8,
+    spec C7; None = the round-2 rule): with its `levels` setting,
+      * a diode whose cathode sits on a supply-like port is drawn cathode up and is no level edge;
+      * supply-like ports are level 0, and a passive between one and a non-rail net stands under it;
+      * nets reached through R / L chains get interpolated levels (axispolicy.interpolated_levels): a passive whose
+        nets then differ stands vertically, the higher net on top;
+      * the returned levels count the rows of the passives stood up this way."""
+    levels_on = bool(axis_ctx and axis_ctx["settings"].get("levels"))
+    sl = set(axis_ctx.get("supply_like") or ()) if levels_on else set()
     infos = {}
     oriented = []
     for d in c.devices:
         ul = upper_lower(d)
         fv = requested_flip_v(orient, d.name) if ul is not None else None
         if ul is not None:
+            level_edge = True
             if fv is not None:
                 # plan orientation: the symbol's convention (fv False) or upside down (fv True), rails notwithstanding
                 if fv:
@@ -137,15 +149,45 @@ def analyze_devices(c: Circuit, orient=None):
             # and equivalent under our 'ds' role matching), BJTs keep their orientation.
             elif d.kind in ("diode", "vsrc", "isrc", "cccs", "ccvs", "nmos", "pmos") and (is_ground(ul[0]) or is_supply(ul[1])):
                 ul = (ul[1], ul[0])
-            infos[d.name] = DevInfo(d.name, d.kind, ul[0], ul[1], True, d.kind in ("nmos", "pmos", "npn", "pnp"))
-            oriented.append(ul)
+            elif d.kind == "diode" and ul[1] in sl:
+                # readability step s8 (spec C7): a (reverse-biased) diode whose cathode sits on a supply-like port is
+                # drawn cathode up, as on a named supply, and does not push that port below the nets it feeds
+                ul = (ul[1], ul[0])
+                level_edge = False
+            infos[d.name] = DevInfo(d.name, d.kind, ul[0], ul[1], True, d.kind in ("nmos", "pmos", "npn", "pnp"),
+                                    None if level_edge else False)
+            if level_edge:
+                oriented.append(ul)
     lvl = _net_levels(c, oriented)
+    ilvl = {}
+    if levels_on:
+        for n in sl:
+            if n in lvl:
+                lvl[n] = 0
+        from .axispolicy import interpolated_levels
+        ilvl = interpolated_levels(c, lvl, sl, oriented)
+    new_edges = []
     for d in c.devices:
         if d.name in infos:
             continue
         if d.kind in ("res", "cap", "ind"):
             a, b = d.pins["p"], d.pins["n"]
             la, lb = _lvl_of(a, lvl), _lvl_of(b, lvl)
+            if levels_on and a != b and not any(is_supply(n) or is_ground(n) for n in (a, b)):
+                # readability step s8: a supply-like port on top; else the levels interpolated along R / L chains
+                if (a in sl) != (b in sl):
+                    up, lo = (a, b) if a in sl else (b, a)
+                    infos[d.name] = DevInfo(d.name, d.kind, up, lo, True, False, True)
+                    new_edges.append((up, lo))
+                    continue
+                if a in ilvl or b in ilvl:      # (a root of the channel graph fed through R / L is re-levelled)
+                    la_ = ilvl.get(a, la)
+                    lb_ = ilvl.get(b, lb)
+                    if la_ is not None and lb_ is not None and abs(la_ - lb_) > 1e-6:
+                        up, lo = (a, b) if la_ < lb_ else (b, a)
+                        infos[d.name] = DevInfo(d.name, d.kind, up, lo, True, False, True)
+                        new_edges.append((up, lo))
+                        continue
             if la is not None and lb is not None and la != lb:
                 up, lo = (a, b) if la < lb else (b, a)
                 infos[d.name] = DevInfo(d.name, d.kind, up, lo, True)
@@ -157,6 +199,11 @@ def analyze_devices(c: Circuit, orient=None):
                 infos[d.name] = DevInfo(d.name, d.kind, None, None, False)
         else:  # subckt, controlled sources w/o orientation
             infos[d.name] = DevInfo(d.name, d.kind, None, None, True)
+    if new_edges:                   # the row count follows the passives stood up by the policy's levels
+        lvl = _net_levels(c, oriented + new_edges)
+        for n in sl:
+            if n in lvl:
+                lvl[n] = 0
     return infos, lvl
 
 
@@ -221,15 +268,16 @@ def _with_plan_pairs(st: Structures, pairs) -> Structures:
 
 def _place_single(c: Circuit, st: Structures | None = None, plan: dict | None = None, time_limit: float = 10.0,
                   seed: int = 0, use_symmetry: bool = True, use_rows: bool = True, workers: int = 4,
-                  rail_costs: bool | None = None) -> Placement:
+                  rail_costs: bool | None = None, axis_ctx: dict | None = None) -> Placement:
     """rail_costs: whether the CP-SAT rail costs (W_RAIL / W_GND) apply to rails that are rails only by the rail
     context (netlist.rail_context: a plan's `rails`, the supply-like detector; n2s.railpolicy, readability step s7);
-    None = rail_place_costs(plan). Rails named as such always have them."""
+    None = rail_place_costs(plan). Rails named as such always have them. axis_ctx: the two-terminal axis policy's
+    context for analyze_devices (n2s.axispolicy.context; readability step s8), None = the round-2 rule."""
     st = st or recognize(c)
     if rail_costs is None:
         rail_costs = rail_place_costs(plan)
     orient = (plan or {}).get("orient") or {}
-    infos, lvl = analyze_devices(c, orient)
+    infos, lvl = analyze_devices(c, orient, axis_ctx)
     pose = two_terminal_plan_pose(c, infos, plan)       # plan axis / first: before the rows are counted
     # plan rows, for the current-flow edges of posed parts (below): an edge between a posed two-terminal part and a
     # device the plan's own rows put at or above / below it the other way is left out (the drawing hangs the part
@@ -464,7 +512,7 @@ def _place_single(c: Circuit, st: Structures | None = None, plan: dict | None = 
     if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         if use_symmetry:   # symmetry over-constrained -> retry without hard symmetry
             return _place_single(c, st, plan, time_limit, seed, use_symmetry=False, use_rows=use_rows, workers=workers,
-                                 rail_costs=rail_costs)
+                                 rail_costs=rail_costs, axis_ctx=axis_ctx)
         raise RuntimeError(f"placement infeasible: {solver.StatusName(status)}")
     row = {d: solver.Value(r[d]) for d in names}
     col = {d: solver.Value(x[d]) for d in names}
@@ -499,8 +547,8 @@ def _pose_levels(c: Circuit, infos: dict, pose: dict) -> dict:
         if d.name in pose:
             if inf.vertical and inf.upper is not None and inf.lower is not None:
                 edges.append((inf.upper, inf.lower))
-        elif upper_lower(d) is not None:
-            edges.append((inf.upper, inf.lower))
+        elif inf.level_edge is True or (inf.level_edge is None and upper_lower(d) is not None):
+            edges.append((inf.upper, inf.lower))       # (level_edge: the axis policy's own edges, readability s8)
     return _net_levels(c, edges)
 
 
@@ -651,7 +699,15 @@ def place(c: Circuit, st: Structures | None = None, plan: dict | None = None, ti
           islands: bool | None = None) -> Placement:
     """Slot placement of `c`. islands: True = cut the circuit into islands at the plan's label nets and the automatic
     bridge nets (each island placed on its own, laid out left to right); False = one placement of every device;
-    None (default) = plan_islands(plan). The result carries n_islands, islands_cut (the mode used) and auto_labels."""
+    None (default) = plan_islands(plan). The result carries n_islands, islands_cut (the mode used) and auto_labels.
+
+    Two-terminal parts the plan does not name (readability step s8, spec C7; n2s.axispolicy, plan key axis_policy):
+    in a circuit of at least min_devices devices their nets are levelled through R / L chains for the first solve;
+    then the bridge rule decides each non-rail part's axis and top net from that placement, and the placement is
+    solved again with those decisions as the plan's axis / first. The second placement is kept only when its slot
+    grid (rows x columns) is no larger than the first's: a re-solve that spreads the circuit over more slots keeps the
+    first placement (record: kept_first). The result carries axis_policy (the record)."""
+    from .axispolicy import bridge_decisions, context, describe, params as axis_params, pose_plan
     st = st or recognize(c)
     if abl("nosym"):
         use_symmetry = False
@@ -661,13 +717,40 @@ def place(c: Circuit, st: Structures | None = None, plan: dict | None = None, ti
         islands = False
     if abl("noblocks") and plan:
         plan = dict(plan, blocks=[], block_order=[])
+    ctx = context(c, plan)
+    pol, mode = axis_params(plan)
+    rec = {"mode": mode, "applied": ctx is not None, "min_devices": (pol or {}).get("min_devices"),
+           "levels": bool(ctx and ctx["settings"]["levels"]), "bridge": bool(ctx and ctx["settings"]["bridge"]),
+           "supply_like": list((ctx or {}).get("supply_like") or []), "decisions": {}, "resolved": False,
+           "kept_first": False}
+    pl = _place_once(c, st, plan, time_limit, seed, use_symmetry, use_rows, workers, islands, ctx)
+    if ctx is not None and ctx["settings"]["bridge"]:
+        dec = bridge_decisions(c, pl, ctx["parts"])
+        rec["decisions"] = describe(dec)
+        if dec:
+            pl2 = _place_once(c, st, pose_plan(c, plan, dec), time_limit, seed, use_symmetry, use_rows, workers,
+                              islands, ctx)
+            rec["grid"] = [pl.n_rows * pl.n_cols, pl2.n_rows * pl2.n_cols]
+            if pl2.n_rows * pl2.n_cols <= pl.n_rows * pl.n_cols:
+                pl = pl2
+                rec["resolved"] = True
+            else:                       # the re-solve spreads the circuit over more slots: the first placement stays
+                rec["kept_first"] = True
+    pl.axis_policy = rec
+    return pl
+
+
+def _place_once(c: Circuit, st: Structures, plan: dict | None, time_limit: float, seed: int, use_symmetry: bool,
+                use_rows: bool, workers: int, islands: bool, axis_ctx: dict | None) -> Placement:
+    """One placement of `c` (place: islands decided, ablations applied)."""
     label_nets = set((plan or {}).get("label_nets") or [])
     # nets the plan wants drawn as one wire tree, or with a port glyph on a given side, are never auto-labelled
     keep_wired = (set((plan or {}).get("wire_nets") or []) | set((plan or {}).get("port_side") or {})) - label_nets
     parts, auto = island_split(c, label_nets, no_auto=keep_wired) if islands else ([[d.name for d in c.devices]], set())
     rail_costs = rail_place_costs(plan)     # the whole plan's rows decide, also for an island without rows
     if len(parts) <= 1:
-        pl = _place_single(c, st, plan, time_limit, seed, use_symmetry, use_rows, workers, rail_costs=rail_costs)
+        pl = _place_single(c, st, plan, time_limit, seed, use_symmetry, use_rows, workers, rail_costs=rail_costs,
+                           axis_ctx=axis_ctx)
         pl.auto_labels = set()
         pl.n_islands = 1
         pl.islands_cut = bool(islands)
@@ -704,7 +787,8 @@ def place(c: Circuit, st: Structures | None = None, plan: dict | None = None, ti
             plan_k["relations"] = [r_ for r_ in (plan.get("relations") or []) if r_[0] in keep and r_[2] in keep]
             plan_k["blocks"] = [dict(b, devices=[d for d in b.get("devices", []) if d in keep]) for b in plan.get("blocks") or []]
         tl = max(2.0, time_limit * len(p_) / max(1, len(c.devices)))
-        pk = _place_single(sub, st_k, plan_k, tl, seed, use_symmetry, use_rows, workers, rail_costs=rail_costs)
+        pk = _place_single(sub, st_k, plan_k, tl, seed, use_symmetry, use_rows, workers, rail_costs=rail_costs,
+                           axis_ctx=axis_ctx)
         for d in p_:
             merged.row[d] = pk.row[d]
             merged.col[d] = pk.col[d] + off

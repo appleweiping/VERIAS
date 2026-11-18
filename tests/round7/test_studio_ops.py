@@ -95,7 +95,8 @@ def ota(tmp_path_factory):
 # ============================================================================================ registry
 def test_registry_covers_the_spec():
     plan = {"relate", "place", "group", "order_groups", "mirror_pair", "stack", "orient", "label_net", "wire_net",
-            "port_side", "islands", "axis", "label_policy", "port_policy", "compact", "text_clear", "rail", "rails"}
+            "port_side", "islands", "axis", "axis_policy", "label_policy", "port_policy", "compact", "text_clear", "rail",
+            "rails"}
     edit = {"move", "flip", "swap", "align", "nudge_wire", "move_label", "tcl"}
     assert set(O.PLAN_OPS) == plan and set(O.EDIT_OPS) == edit
     for name, spec in O.OPS.items():

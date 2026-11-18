@@ -41,6 +41,10 @@ drawing in the editor-neutral IR. The plan is the round-2 placer's dict:
                                              inside netlist.rail_context; with rows, the CP-SAT rail costs are off for
                                              these rails (n2s.place). Recorded in info["rails"] = {mode, supply,
                                              ground, detector}
+  axis_policy {min_devices, levels, bridge}  the axis and top net of two-terminal parts the plan does not name
+              | "none"                       (n2s.axispolicy; readability step s8, spec C7): levels through R / L
+                                             chains, then the bridge rule after placement and a second placement;
+                                             recorded in info["axis_policy"]
   pin         true                           rows/cols are HARD slots and the drawn orientations are kept
                                              (n2s.pinplace.pin_place replaces the CP-SAT placer; also reads axis,
                                              first, flip_h, xy, not_carried). Refused (the soft placer draws the
@@ -261,7 +265,12 @@ def _realize_plan(c: Circuit, plan: dict, *, time_limit: float, seed: int, st=No
             # kept (it is checked again), the grid columns / rows removed, the box area before / after (px^2)
             "compact": compact_rep,
             # the text reservation (plan["text_clear"]; n2s.realize): the texts xschem draws reserved on the grid
-            "text_clear": {"on": text_clear}}
+            "text_clear": {"on": text_clear},
+            # the two-terminal axis policy (n2s.axispolicy; plan["axis_policy"]; readability step s8): mode, whether
+            # it applied (size, silent parts, not pinned), the supply-like ports it put on top, the bridge rule's
+            # decisions {dev: "H" | "V:<net on top>"} and whether the placement was solved again with them
+            "axis_policy": dict(getattr(pl, "axis_policy", None) or {"mode": "pinned" if pinned else "none",
+                                                                       "applied": False, "decisions": {}})}
     if pin_req:                            # what pinning split, filled in, could not honour; refused / relaxed
         rep = getattr(pl, "pin_report", None) or pin_extra.pop("pin_report", None) or {}
         pin_extra.pop("pin_report", None)

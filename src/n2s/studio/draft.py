@@ -378,7 +378,7 @@ def sanitize_plan(session, plan: dict) -> tuple[dict, dict]:
     malformed values (e.g. an `islands` that is not a boolean, a `label_policy` rate outside [0, 1], a `port_policy`
     tail that is not a positive number of pitches, a `compact` mode other than "full" / "lines" / "off", a `text_clear` that is
     not a boolean, a `rails` entry that is not a net of the circuit, is a rail by its name or is listed twice / in both
-    roles), and non-plan
+    roles, an `axis_policy` setting of the wrong type), and non-plan
     keys (e.g. 'source') are dropped; a key that plan_problems still rejects as a whole is dropped last."""
     from .tools import PLAN_KEYS, engine_plan, plan_problems
 
@@ -442,6 +442,15 @@ def sanitize_plan(session, plan: dict) -> tuple[dict, dict]:
         drop("islands", p.pop("islands"), "not a boolean (true: cut the circuit into islands, false: one placement)")
     if "label_policy" in p:
         _sanitize_label_policy(p, drop)
+    if "axis_policy" in p:                     # n2s.axispolicy (readability step s8)
+        from ..axispolicy import sanitize as _axis_policy_sanitize
+        keep, probs = _axis_policy_sanitize(p["axis_policy"])
+        for why in probs:
+            drop("axis_policy", p["axis_policy"] if keep is None else why.split(":")[0], why)
+        if keep is None:
+            p.pop("axis_policy")
+        else:
+            p["axis_policy"] = keep
     if "port_policy" in p:                     # n2s.portpolicy (readability step s4)
         from ..portpolicy import sanitize as _port_policy_sanitize
         keep, probs = _port_policy_sanitize(p["port_policy"])
