@@ -60,13 +60,22 @@ def make_plan(arm: str, c, ref, st, prior=None, tau: float = 0.7) -> dict:
     if arm == "oracle":                    # the official drawing's own layout intent (evaluation-only upper bound)
         from n2s.studio.draft import plan_from_drawing
         return plan_from_drawing(ref, c)
+    if arm == "oracle_pin":                # the same intent as hard slots (pinned placement): the engine's ceiling
+        from n2s.studio.draft import plan_from_drawing
+        return plan_from_drawing(ref, c, pin=True)
     raise ValueError(arm)
 
 
 def run_one(args):
     pid, arm, split, tl, render, prior_path, tau = args
-    out = RUNS / split / arm / pid
+    runs = Path(os.environ.get("N2S_RUN7_ROOT") or RUNS)
+    out = runs / split / arm / pid
     rec = {"pair": pid, "arm": arm, "split": split}
+    try:
+        from n2s.provenance import code_version
+        rec.update(code_version())
+    except Exception as e:  # noqa: BLE001
+        rec["code_version_error"] = f"{type(e).__name__}: {str(e)[:120]}"
     t0 = time.time()
     try:
         import shutil
@@ -98,6 +107,9 @@ def run_one(args):
             if arm in ("prior",):
                 from n2s.prior import LayoutPrior
                 prior = LayoutPrior.load(prior_path)
+                from n2s.provenance import file_sha
+                rec["prior_file"] = os.path.relpath(prior_path, ROOT)
+                rec["prior_sha"] = file_sha(prior_path)
             plan = make_plan(arm, c, ref, s.st, prior, tau)
             rec["plan_size"] = {k: len(x) for k, x in plan.items() if hasattr(x, "__len__")}
             v = s.from_plan(plan, tag=arm)
@@ -137,11 +149,20 @@ def main() -> int:
     ap.add_argument("--jobs", type=int, default=3)
     ap.add_argument("--time-limit", type=float, default=5.0)
     ap.add_argument("--render", action="store_true")
-    ap.add_argument("--prior", default=str(ROOT / "models/r7/layout_prior.pkl"))
+    ap.add_argument("--prior", default="", help="default: the dev-holdout prior on dev, the full-dev prior otherwise "
+                    "(EXPERIMENT_PROTOCOL.md, hold-out)")
     ap.add_argument("--tau", type=float, default=0.7)
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--i-am-frozen", action="store_true")
+    ap.add_argument("--root", default="", help="run root (default runs/r7); gate runs write elsewhere")
     a = ap.parse_args()
+    global RUNS
+    if a.root:
+        RUNS = Path(a.root).resolve()
+        os.environ["N2S_RUN7_ROOT"] = str(RUNS)
+    if not a.prior:
+        a.prior = str(ROOT / ("models/r7/layout_prior_devholdout.pkl" if a.split == "dev" else
+                              "models/r7/layout_prior.pkl"))
     if a.split == "test" and not a.i_am_frozen:
         print("refused: the test split is locked until the freeze (pass --i-am-frozen at the frozen tag)")
         return 2
