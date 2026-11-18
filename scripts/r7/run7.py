@@ -53,84 +53,66 @@ def make_plan(arm: str, c, ref, st, prior=None, tau: float = 0.7) -> dict:
         return {}
     if arm == "prior":
         return {"relations": prior.relations(c, st, tau=tau)}
-    if arm == "oracle":
-        return oracle_plan(c, ref)
+    if arm == "oracle":                    # the official drawing's own layout intent (evaluation-only upper bound)
+        from n2s.studio.draft import plan_from_drawing
+        return plan_from_drawing(ref, c)
     raise ValueError(arm)
 
 
 def run_one(args):
     pid, arm, split, tl, render, prior_path, tau = args
     out = RUNS / split / arm / pid
-    out.mkdir(parents=True, exist_ok=True)
     rec = {"pair": pid, "arm": arm, "split": split}
     t0 = time.time()
     try:
-        from n2s.bench7 import load_design
-        from n2s.drawing import Drawing
-        from n2s.engine7 import realize_plan
-        from n2s.recognize import recognize
+        import shutil
 
+        from n2s import drawcheck as DC
+        from n2s import fidelity as F
+        from n2s.drawing import Drawing
+        from n2s.studio.session import Session
+
+        if out.exists():
+            shutil.rmtree(out)
         deck = (BENCH / pid / "input.sp").read_text()
         ref = Drawing.from_json((BENCH / pid / "reference.json").read_text())
-        c = load_design(deck, pid, flatten=False)
-        st = recognize(c)
-        prior = None
-        if arm == "prior":
-            from n2s.prior import LayoutPrior
-            prior = LayoutPrior.load(prior_path)
-        plan = make_plan(arm, c, ref, st, prior, tau)
-        rec["plan_size"] = {k: len(v) for k, v in plan.items()}
-        r = realize_plan(c, plan, time_limit=tl, st=st)
-        rec.update({"rung": r.rung, "exact_engine": r.exact, "gen_time": round(r.gen_time, 2),
-                    "route_failed": r.info.get("route_failed"), "ports_by_name": r.drawing.meta.get("ports_by_name")})
-        dr = r.drawing
-        (out / "drawing.json").write_text(dr.to_json())
-        # ---- xschem: write, netlist with xschem, verify against the input deck, round trip
-        try:
-            from n2s.io import xschem as XS
-            from n2s import verify as V
-            sch = XS.write_xschem(dr, out / "design.sch", circuit=c)
-            drawn = XS.xschem_circuit(sch, ports={m: s_.ports for m, s_ in (c.subckts or {}).items()})
-            nr = V.compare_named(c, drawn, labels=dr)
-            ir = V.iso(c, drawn)
-            rec["xs_named_ok"] = bool(nr.ok)
-            rec["xs_named_diffs"] = [str(d)[:200] for d in list(getattr(nr, "diffs", []))[:10]]
-            rec["xs_iso"] = ir.exact
-            rec["xs_iso_mode"] = getattr(ir, "mode", None)
-            try:
-                rt = XS.roundtrip_xschem(sch)
-                rec["xs_roundtrip"] = {k: rt.get(k) for k in ("identical", "same_signature", "ok") if k in rt}
-            except Exception as e:  # noqa: BLE001
-                rec["xs_roundtrip_error"] = f"{type(e).__name__}: {str(e)[:160]}"
-        except Exception as e:  # noqa: BLE001
-            rec["xs_error"] = f"{type(e).__name__}: {str(e)[:300]}"
-        # ---- fidelity to the official drawing
-        try:
-            from n2s import fidelity as F
+        s = Session(deck, out, pid, render=render, time_limit=tl)
+        c = s.circuit
+        if arm in ("vb_planner", "ac_shelf"):
+            from n2s.baselines import ac_shelf, vb_planner
+            dr = (vb_planner if arm == "vb_planner" else ac_shelf).draw(c)
+            v = s.from_drawing(dr, tag=arm, parent=None, source="baseline")
+        else:
+            prior = None
+            if arm in ("prior",):
+                from n2s.prior import LayoutPrior
+                prior = LayoutPrior.load(prior_path)
+            plan = make_plan(arm, c, ref, s.st, prior, tau)
+            rec["plan_size"] = {k: len(x) for k, x in plan.items() if hasattr(x, "__len__")}
+            v = s.from_plan(plan, tag=arm)
+        rec.update({"rung": v.rung, "deliverable": v.deliverable, "xs_named_ok": v.checks.get("named_ok"),
+                    "xs_iso": v.checks.get("iso"), "stable": v.checks.get("stable"),
+                    "xs_named_diffs": (v.checks.get("diffs") or [])[:10], "gate_error": v.checks.get("error"),
+                    "findings": v.checks.get("findings"), "gate_failed": v.checks.get("gate_failed"),
+                    "cells": v.metrics.get("cells"), "sha": v.sha, "t_stage": v.t_stage,
+                    "gen_time": v.metrics.get("gen_time")})
+        if v.deliverable:
+            s.finalize(v.idx)
+        if (Path(v.dir) / "drawing.json").exists():
+            dr = s.drawing(v.idx)                   # read back from the saved file
             ident = {n: n for n in dr.devices if n in ref.devices}
             rec["df_named"] = F.score(dr, ref, ident) if ident else None
-            rec["df_best"] = F.best_score(dr, ref)
+            try:
+                rec["df_best"] = F.best_score(dr, ref)
+            except Exception as e:  # noqa: BLE001
+                rec["df_best_error"] = f"{type(e).__name__}: {str(e)[:120]}"
             rec["compact"] = F.compactness(dr)
             rec["compact_ref"] = F.compactness(ref)
-        except Exception as e:  # noqa: BLE001
-            rec["fidelity_error"] = f"{type(e).__name__}: {str(e)[:300]}"
-        try:
-            from n2s import drawcheck as DC
-            f = DC.check(dr)
-            rec["findings"] = DC.summary(f)
-            rec["gate_failed"] = DC.gate_failed(f)
-        except Exception as e:  # noqa: BLE001
-            rec["drawcheck_error"] = f"{type(e).__name__}: {str(e)[:300]}"
-        if render:
-            try:
-                from n2s.io.render import render_sch
-                render_sch(out / "design.sch", out / "design.png")
-            except Exception as e:  # noqa: BLE001
-                rec["render_error"] = f"{type(e).__name__}: {str(e)[:160]}"
     except Exception as e:  # noqa: BLE001
         rec["error"] = f"{type(e).__name__}: {str(e)[:300]}"
         rec["trace"] = traceback.format_exc()[-1500:]
     rec["time"] = round(time.time() - t0, 2)
+    out.mkdir(parents=True, exist_ok=True)
     (out / "record.json").write_text(json.dumps(rec, default=str, indent=1))
     return rec
 
