@@ -985,9 +985,24 @@ def _draft_feedback(v) -> dict:
             "differences": c.get("diffs") or c.get("error"), "findings": c.get("findings")}
 
 
+def _adherence_summary(adh) -> dict | None:
+    """{decision type: {honoured, total}} of an ops.adherence readback (None without one)."""
+    if adh is None:
+        return None
+    out: dict = {}
+    for a in adh:
+        t = str((a.get("decision") or {}).get("type") or "?")
+        e = out.setdefault(t, {"honoured": 0, "total": 0})
+        e["total"] += 1
+        e["honoured"] += 1 if a.get("honoured") else 0
+    return out
+
+
 def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float | None = None, *,
-              rounds: int = LOOK_ROUNDS, exemplars: int | None = None, repair: int | None = None, say=None) -> dict:
-    """The draft arms (module docstring; LLM_DESIGN.md section 6) on a fresh Workbench. Use run_fixed."""
+              rounds: int = LOOK_ROUNDS, exemplars: int | None = None, repair: int | None = None,
+              n_edits: int | None = None, seed: int = 0, say=None) -> dict:
+    """The draft arms and their random control (module docstring; LLM_DESIGN.md section 6) on a fresh Workbench.
+    Use run_fixed."""
     from ..baselines.llm_direct7 import XSCHEM_FORMAT, _extract_sch, instance_attributes, symbol_table
     from .draft import plan_from_drawing, sanitize_plan
 
@@ -998,13 +1013,20 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
     n_rep = 0 if "norepair" in knobs else int(REPAIR_ROUNDS if repair is None else repair)
     realise = name != "draft_only" and "norealise" not in knobs
     learned = "nosel" not in knobs
+    loop = name in ("llm_draft_loop", "draft_random_fix")
+    if "noprior" in knobs:               # no learned prior anywhere in this arm: no hints, no prior term in selection
+        wb._prior = None
+        wb.prior_note = "-noprior: the learned prior is not used in this arm"
     cfg = rec.setdefault("config", {"arm": name, "knobs": list(knobs)})
     cfg.update({"prior_hints": "noprior" not in knobs, "house_rules": "norules" not in knobs,
                 "brief": "nobrief" not in knobs, "exemplars_k": k_ex, "repair_rounds": n_rep, "realise": realise,
+                "plan_attached": realise,
+                "look_kinds": (["plan", "edit"] if realise else ["edit"]) if name == "llm_draft_loop" else [],
                 "selection": "learned" if learned else "fixed: B if deliverable else A; the loop delivers its last "
                                                       "deliverable version",
                 "look_rounds": rounds if name == "llm_draft_loop" else 0,
-                "prior_in_selection": wb.loaded_prior() is not None and learned})
+                "prior_in_selection": wb.loaded_prior() is not None and learned,
+                "b_min_coverage": B_MIN_COVERAGE})
 
     # ---------------------------------------------------------------- the engineer's context
     wb.actor = "framework"
@@ -1022,7 +1044,9 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
         if o.is_error:
             rec["fallbacks"].append({"step": "propose", "error": o.text[:400], "used": "no prior hints"})
         else:
-            hints = draft_hints(wb.proposal)
+            counts: dict = {}
+            hints = draft_hints(wb.proposal, counts=counts)
+            cfg["hints_shown"] = counts
     if k_ex:
         e = wb.call("exemplars", {"k": k_ex})
         if e.is_error:
@@ -1047,14 +1071,19 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
     for k in range(n_rep + 1):
         step = "draft" if k == 0 else f"repair{k}"
         tag = f"{step}:{s.name}"
-        r = client.complete(ModelRequest(system=DRAFT_SYSTEM, messages=msgs, json_output=True, tag=tag,
-                                         max_tokens=DRAFT_MAX_TOKENS, meta={"step": step, "arm": rec["arm"]}))
-        rec["model_calls"].append(_call_record(r, tag, 0))
-        _usage_add(rec["usage"], r)
+        r = _complete(client, ModelRequest(system=DRAFT_SYSTEM, messages=msgs, json_output=True, tag=tag,
+                                           max_tokens=DRAFT_MAX_TOKENS, meta={"step": step, "arm": rec["arm"]}),
+                      rec, tag, 0)
+        if infra_error(r) is not None:           # not the model's mistake: no repair round is spent on it
+            d["rounds"].append({"round": k, "step": step, "ok": False, "error": r.error, "infra_error": True,
+                                "version": None})
+            rec["notes"].append(f"{step}: infrastructure failure after {INFRA_RETRIES} retries ({r.error}); the "
+                                "draft stops")
+            break
         sch = _extract_sch(r)
         notes = r.data.get("notes") if isinstance(r.data, dict) and isinstance(r.data.get("notes"), str) else None
         ent = {"round": k, "step": step, "ok": r.ok, "error": r.error, "sch_chars": len(sch or ""),
-               "notes": notes, "version": None}
+               "notes": notes, "version": None, "cached": bool(r.cached)}
         d["rounds"].append(ent)
         if not sch:
             msgs = msgs + [Message("assistant", r.text or ""), Message("user", DRAFT_NO_SCH)]
@@ -1088,7 +1117,8 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
         v = s.versions[idx] if idx is not None else None
         return {"version": idx, "sha": v.sha if v is not None else None,
                 "deliverable": bool(v is not None and v.deliverable),
-                "last": len(s.versions) - 1 if s.versions else None, "spent": spent(rec, t0, wb)}
+                "last": len(s.versions) - 1 if s.versions else None, "n_candidates": len(s.versions),
+                "spent": spent(rec, t0, wb)}
 
     cps = {"draft_only": checkpoint(A)}
 
@@ -1101,16 +1131,26 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
         except Exception as e:  # noqa: BLE001 - no intent: no candidate B, recorded
             rec["notes"].append(f"draft plan not extracted from v{src}: {type(e).__name__}: {str(e)[:200]}")
             plan = None
-        if plan is not None and not (plan.get("rows") or plan.get("cols")):
-            rec["notes"].append(f"draft plan of v{src} places no device of the circuit: no layout intent")
-            plan = None
+        if plan is not None:
+            devs = {x.name for x in s.circuit.devices}
+            placed = (set(plan.get("rows") or {}) | set(plan.get("cols") or {})) & devs
+            frac = len(placed) / len(devs) if devs else 0.0
+            d["coverage"] = {"placed": len(placed), "devices": len(devs), "fraction": round(frac, 4)}
+            if frac < B_MIN_COVERAGE:
+                why = (f"the draft plan of v{src} places {len(placed)} of the circuit's {len(devs)} devices "
+                       f"(coverage {frac:.2f} < {B_MIN_COVERAGE}): too little layout intent for a candidate B")
+                rec["notes"].append(why)
+                d["plan_rejected"] = {"why": why, "plan": plan}
+                plan = None
     if plan is not None:
         d["plan"] = plan
-        v = s.versions[src]               # plan ops on the draft re-realise its intent, not an empty plan
-        v.plan = copy.deepcopy(plan)
-        wb._record(v, "import_sch", base=v.parent, plan_attached="the draft's layout intent "
-                                                                  "(draft.plan_from_drawing, sanitised)")
-        d["plan_attached_to"] = [src]
+        d["plan_attached_to"] = []
+        if realise:                           # plan ops on the draft re-realise its intent, not an empty plan
+            v = s.versions[src]
+            v.plan = copy.deepcopy(plan)
+            wb._record(v, "import_sch", base=v.parent, plan_attached="the draft's layout intent "
+                                                                      "(draft.plan_from_drawing, sanitised)")
+            d["plan_attached_to"] = [src]
     B = None
     if realise and plan is not None:
         o = wb.call("draw_plan", {"plan": plan, "tag": "draftB", "parent": src})
@@ -1118,8 +1158,12 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
             rec["notes"].append(f"candidate B not drawn: {o.text[:300]}")
         else:
             B = o.version
+            try:                               # how much of the draft's intent the engine kept (read back)
+                d["B_adherence"] = _adherence_summary(_mod("ops").annotate_adherence(s, s.versions[B]))
+            except Exception as e:  # noqa: BLE001 - the readback is a diagnostic, never a crash
+                d["B_adherence"] = {"error": f"{type(e).__name__}: {str(e)[:200]}"}
     elif realise:
-        rec["notes"].append("candidate B not drawn: the draft gave no readable drawing with a layout intent")
+        rec["notes"].append("candidate B not drawn: the draft gave no readable drawing with enough layout intent")
     d["B"] = B
 
     # ---------------------------------------------------------------- A or B
@@ -1140,15 +1184,32 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
         cps["draft_plan_only"] = checkpoint(B if b_ok else None)
     cps["llm_draft"] = checkpoint(chosen)
 
-    # ---------------------------------------------------------------- deliver (+ look -> fix)
-    if name == "llm_draft_loop":
+    # ---------------------------------------------------------------- deliver (+ look -> fix, or its random control)
+    if loop:
         base = chosen if chosen is not None else (B if B is not None else (drafts[-1] if drafts else None))
         rec["loop_base"] = base
         if base is None:
             rec["notes"].append("no look-fix: the draft gave no readable drawing")
-        else:
+        elif name == "llm_draft_loop":
             wb.actor = "llm"
-            _look_fix(wb, client, engineer_system(budget, rules=rules or None), rec, base, rounds, budget)
+            _look_fix(wb, client, engineer_system(budget, rules=rules or None), rec, base, rounds, budget,
+                      kinds=cfg["look_kinds"])
+            rec["n_look_ops"] = sum(len(x.get("ops") or []) for x in rec["rounds"])
+        else:                                  # draft_random_fix: the matched count of random plan operations
+            if n_edits is None:
+                n_edits = 0
+                rec["notes"].append("n_edits not given (the matched llm_draft_loop count): 0 random operations")
+            try:
+                ops = random_edit_ops(s, int(n_edits), seed)
+            except ModuleUnavailable as e:
+                ops = []
+                rec["fallbacks"].append({"step": "random_fix", "error": str(e), "used": f"v{base}"})
+            rec["edits"], rec["n_edits"] = ops, len(ops)
+            if ops:
+                wb.actor = "random"
+                o = wb.call("apply_ops", {"base": base, "ops": ops})
+                if o.is_error:
+                    rec["notes"].append(f"random operations: no new version: {o.text[:300]}")
         if learned:
             fv = select_version(s, prior=prior, record=True)
             final = fv.idx if fv is not None else None
@@ -1328,9 +1389,12 @@ __all__ = [
     "claude_code_command",
     "compactness_term",
     "draft_hints",
+    "infra_error",
     "jitter_plan",
+    "label_term",
     "load_conventions",
     "mcp_config",
+    "n_answered",
     "normalised_compactness",
     "prior_ll",
     "random_edit_ops",
@@ -1339,6 +1403,7 @@ __all__ = [
     "run_agent_claude_code",
     "run_draft",
     "run_fixed",
+    "sample_plan",
     "score_version",
     "score_versions",
     "select_version",

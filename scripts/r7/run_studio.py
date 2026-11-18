@@ -1,28 +1,47 @@
 """Run studio arms (n2s.studio.drivers.run_fixed) on benchmark pairs, with the same evaluation as run7.py.
 
-Arms: the draft arms (llm_draft_loop, llm_draft, draft_only, draft_plan_only; ablation knobs as arm-name suffixes,
-e.g. llm_draft_loop-noprior-norules), and the matched-budget controls prior_bon<k>, llm_plan, llm_loop and
-random_edits (its n_edits is read from the llm_plan record of the same pair when there is one). Several arms:
---arm a,b,c.
+Arms (record labels; every record carries harness "run_studio"):
+  draft arms      llm_draft_loop, llm_draft, draft_only, draft_plan_only; ablation knobs as arm-name suffixes,
+                  e.g. llm_draft_loop-noprior-norules
+  controls        prior_full (the studio's full proposal: relations + orientation + label nets + port sides; NOT
+                  run7.py's `prior`, which draws the prior's relations only - `rules`, `prior` and `oracle` are
+                  run7.py's arms and refused here), prior_bon<k>, prior_bon~<arm> (k per pair = the n_candidates of
+                  <arm>'s record of the pair), llm_plan, llm_loop, random_edits (n_edits = the llm_plan record of the
+                  pair; refused without one unless --n-edits), draft_random_fix[-knobs] (n_edits = the look -> fix
+                  operations of the llm_draft_loop[-knobs] record of the pair; same draft through the replay cache)
+Several arms: --arm a,b,c.
 
-Per (pair, arm): the job directory <out-root>/<split>/<arm>/<pair>/ (the session: v<k>/, tools.jsonl,
-provenance.jsonl, run.json, final/) and one record appended to <out-root>/<split>/<arm>.jsonl with the fields
+Per (pair, label): the job directory <out-root>/<split>/<label>/<pair>/ (the session: v<k>/, tools.jsonl,
+provenance.jsonl, run.json, final/) and one record appended to <out-root>/<split>/<label>.jsonl with the fields
 analyze7.py reads for every arm (pair, arm, split, deliverable, df_named, df_best, compact, compact_ref, rung,
 xs_named_ok, xs_iso, findings, calls, out_tokens, time, ...). df_named is n2s.fidelity.score with the identity
 device map on the delivered drawing READ BACK from its saved file (sha checked); a pair with nothing deliverable has
-df_named None and keeps the fidelity of its last version under df_last (it counts 0 in DF_X_all).
+df_named None and keeps the fidelity of its last version under df_last (it counts 0 in DF_X_all). Arms with several
+candidates also get 'o2' (evaluation only): the fidelity of every deliverable candidate and the selection regret.
 
 llm_draft_loop also emits the records of the arms it contains (draft_only, draft_plan_only, llm_draft, with the same
-knobs; tagged derived_from), each with the cost spent up to its checkpoint, to their own <arm>.jsonl, and copies
-each one's delivered version into <out-root>/<split>/<derived arm>/<pair>/final/ (the last version into v<k>/ when
-nothing was delivered), where scripts/r7/make_deck.py finds design.png.
+knobs), DERIVED from the same run and labelled <arm>@<source> (e.g. draft_only@llm_draft_loop): their own
+<label>.jsonl and <out-root>/<split>/<label>/<pair>/ (final/ holds the delivered version; the last version goes to
+v<k>/ when nothing was delivered), so a standalone run of the same arm never shares a file or directory with them.
+
+Code version: every record carries code_version (git HEAD, plus '+dirty.<hash of the diff and untracked files>' when
+src/ scripts/ configs/ models/ data/r7_bench/ differ from HEAD), git_commit, dirty, and claude_version for model
+arms. A dirty tree is refused unless --allow-dirty. --resume skips a pair only when its last record has the same
+code_version and no infra_error (an infrastructure failure of the model call is re-run, never counted as done).
+A job directory is deleted only when it holds a run_studio record of the same kind (standalone vs derived from the
+same source); anything else (run7.py's jobs, another harness) is refused and left alone.
+
+Learned prior: dev runs use models/r7/layout_prior_devholdout.pkl (trained without the families of the dev
+evaluation subsets, EXPERIMENT_PROTOCOL.md hold-out); val / test use models/r7/layout_prior.pkl. --prior overrides.
+Every record names the prior file and its sha256.
 
 Model calls: --profile (default claude-code-opus), replay cache $N2S_CACHE_DIR (default runs/r7/llm_cache: identical
-requests replay), model ledger <out-root>/<split>/<arm>_ledger.jsonl. The learned prior is loaded once.
+requests replay), model ledger <out-root>/<split>/<label>_ledger.jsonl. The learned prior is loaded once.
 
 Usage:
   python scripts/r7/run_studio.py --split dev --arm llm_draft_loop --per-tier 10 --jobs 2 --render
-  python scripts/r7/run_studio.py --split dev --arm llm_draft_loop --ids ar-4369,ar-510 --out-root /tmp/smoke
+  python scripts/r7/run_studio.py --split dev --arm llm_draft_loop --ids ar-4369,ar-510 --out-root /tmp/smoke \\
+      --allow-dirty
 The test split is refused unless --i-am-frozen; model arms then run only on TEST_SUBSETS.json test_llm.
 """
 from __future__ import annotations
@@ -52,9 +71,15 @@ BENCH = ROOT / "data/external/r7_bench"
 MANIFEST = ROOT / "data/r7_bench/manifest.json"
 SUBSETS = ROOT / "data/r7_bench/TEST_SUBSETS.json"
 RUNS = ROOT / "runs/r7"
-PRIOR = ROOT / "models/r7/layout_prior.pkl"
+PRIOR = ROOT / "models/r7/layout_prior.pkl"                 # fitted on all of dev: val / test runs
+PRIOR_DEV = ROOT / "models/r7/layout_prior_devholdout.pkl"  # without the dev evaluation subsets' families: dev runs
 CACHE = RUNS / "llm_cache"
 TIERS = ("simple", "medium", "complex")
+HARNESS = "run_studio"
+ALIASES = {"prior_full": "prior"}               # harness label -> driver arm (a name of its own: not run7's prior)
+REFUSED = {"rules": "run7.py's rules arm (the engineering reference); run it with run7.py",
+           "prior": "run7.py's prior arm draws the prior's relations only; the studio's full proposal is 'prior_full'",
+           "oracle": "the oracle is evaluation-only and run by run7.py"}
 
 
 # ===================================================================================================== pairs
@@ -158,16 +183,30 @@ def evaluate(s, delivered, last, ref) -> dict:
 
 
 def cost_fields(sp: dict) -> dict:
+    """Cost of a run (record fields). 'time' is wall time inside the driver (run_fixed: no session set-up, no
+    evaluation; time_basis says so); compare harnesses on model_latency_s, the summed model-call latency (a replayed
+    call keeps its original latency)."""
     sp = sp or {}
-    return {"calls": sp.get("calls", 0), "calls_cached": sp.get("cached", 0), "in_tokens": sp.get("input_tokens", 0),
-            "out_tokens": sp.get("output_tokens", 0), "cache_read": sp.get("cache_read", 0),
-            "cache_write": sp.get("cache_write", 0), "model_latency_s": sp.get("latency_s", 0.0),
-            "cost_usd_notional": sp.get("cost_usd", 0.0), "time": sp.get("wall_s"), "time_s": sp.get("wall_s"),
+    return {"calls": sp.get("calls", 0), "calls_answered": sp.get("answered", sp.get("calls", 0)),
+            "calls_infra_failed": sp.get("infra_failed", 0), "calls_cached": sp.get("cached", 0),
+            "in_tokens": sp.get("input_tokens", 0), "out_tokens": sp.get("output_tokens", 0),
+            "cache_read": sp.get("cache_read", 0), "cache_write": sp.get("cache_write", 0),
+            "model_latency_s": sp.get("latency_s", 0.0), "cost_usd_notional": sp.get("cost_usd", 0.0),
+            "time": sp.get("wall_s"), "time_s": sp.get("wall_s"), "time_basis": "driver wall time",
             "actions": sp.get("actions"), "tool_calls": sp.get("tool_calls")}
 
 
 RUN_KEYS = ("config", "selection", "final_selection", "fallbacks", "notes", "n_edits", "edits", "rounds", "candidates",
-            "n_versions", "n_distinct", "n_distinct_deliverable", "loop_base")
+            "n_versions", "n_distinct", "n_distinct_deliverable", "loop_base", "n_candidates", "n_look_ops",
+            "n_answered", "n_retries", "infra_error", "infra_errors")
+# what a derived arm is, whatever the loop's config says (look rounds, realisation, selection)
+DERIVED_CONFIG = {"draft_only": {"realise": False, "plan_attached": False, "look_rounds": 0, "look_kinds": [],
+                                 "selection": "none: candidate A (the last deliverable draft)",
+                                 "prior_in_selection": False},
+                  "draft_plan_only": {"look_rounds": 0, "look_kinds": [],
+                                      "selection": "none: candidate B (the realised draft plan)",
+                                      "prior_in_selection": False},
+                  "llm_draft": {"look_rounds": 0, "look_kinds": []}}
 
 
 def _draft_summary(rr: dict) -> dict | None:
@@ -175,7 +214,7 @@ def _draft_summary(rr: dict) -> dict | None:
     if not isinstance(d, dict):
         return None
     return {k: d.get(k) for k in ("A", "B", "versions", "plan_source", "plan_attached_to", "plan_dropped", "rounds",
-                                  "exemplars")}
+                                  "exemplars", "coverage", "plan_rejected", "B_adherence")}
 
 
 def _copy_version(s, idx: int, dest: Path) -> None:
@@ -185,54 +224,213 @@ def _copy_version(s, idx: int, dest: Path) -> None:
     shutil.copytree(src, dest)
 
 
-# ===================================================================================================== one pair
-def matched_n_edits(out_root: Path, split: str, pid: str):
-    """n_edits of the llm_plan record of this pair (the matched control's count), or None."""
-    p = Path(out_root) / split / "llm_plan.jsonl"
-    n = None
+def o2(s, cands, selected, ref) -> dict | None:
+    """Oracle selection over an arm's candidates (protocol O2; evaluation only, never seen by a generator): DF-X of
+    every deliverable candidate against the official drawing, the best one, the selected one and the regret."""
+    from n2s import fidelity as F
+
+    ds = {}
+    for i in dict.fromkeys(x for x in cands if x is not None):
+        v = s.versions[i]
+        if not v.deliverable:
+            continue
+        try:
+            dr = s.drawing(i)
+            ident = {n: n for n in dr.devices if n in ref.devices}
+            ds[i] = F.score(dr, ref, ident)["DF_X"] if ident else None
+        except Exception:  # noqa: BLE001 - a candidate that cannot be scored is left out (recorded as None)
+            ds[i] = None
+    ok = {i: x for i, x in ds.items() if isinstance(x, (int, float))}
+    if not ok:
+        return None
+    best = max(ok, key=lambda i: (ok[i], -i))
+    sel = ok.get(selected) if selected is not None else None
+    return {"df": {f"v{i}": (round(x, 4) if x is not None else None) for i, x in ds.items()}, "best": best,
+            "best_df": round(ok[best], 4), "selected": selected,
+            "selected_df": round(sel, 4) if sel is not None else None,
+            "regret": round(ok[best] - (sel if sel is not None else 0.0), 4), "n": len(ok)}
+
+
+# ===================================================================================================== provenance
+def code_version(model: bool = False) -> dict:
+    """n2s.provenance.code_version: {code_version, git_commit, dirty[, claude_version]} of this checkout."""
+    from n2s.provenance import code_version as cv
+
+    return cv(model)
+
+
+def file_sha(path) -> str | None:
+    from n2s.provenance import file_sha as fs
+
+    return fs(path)
+
+
+def prior_file(split: str, given: str = "") -> Path:
+    """The prior a run uses: --prior, else the dev hold-out prior for dev, the all-dev prior for val / test."""
+    if given:
+        return Path(given)
+    return PRIOR_DEV if split == "dev" else PRIOR
+
+
+def guard_dir(path: Path, derived_from=None) -> str | None:
+    """Why `path` must not be deleted (None: it may be): it holds a record of another harness, or of the other kind
+    (standalone vs derived from another source), or files that are not a studio job."""
+    path = Path(path)
+    if not path.exists():
+        return None
+    rj = path / "record.json"
+    if rj.exists():
+        try:
+            r = json.loads(rj.read_text())
+        except ValueError:
+            return f"{path} holds an unreadable record.json"
+        h = r.get("harness") or (HARNESS if ((path / "studio.json").exists() or "derived_from" in r or "steps" in r)
+                                 else "another harness")
+        if h != HARNESS:
+            return f"{path} holds a record of {h} (not {HARNESS})"
+        if r.get("derived_from") != derived_from:
+            kind = lambda src: f"derived from {src}" if src else "of a standalone run"
+            return f"{path} holds a record {kind(r.get('derived_from'))}, not one {kind(derived_from)}"
+        return None
+    if (path / "studio.json").exists() or not any(path.iterdir()):
+        return None
+    return f"{path} holds files that are not a {HARNESS} job"
+
+
+# ===================================================================================================== arms
+def resolve_arm(label: str, k: int | None = None) -> dict:
+    """{label, driver, name, knobs, match} of a harness label (module docstring). Raises ValueError for run7.py's
+    arms and malformed labels."""
+    from n2s.studio import drivers as D
+
+    label = str(label).strip()
+    if "~" in label:
+        base, match = label.split("~", 1)
+        if base != "prior_bon":
+            raise ValueError(f"'{label}': only prior_bon takes a matched count (prior_bon~<arm>)")
+        resolve_arm(match)                         # a valid label of its own
+        return {"label": f"prior_bon~{match}", "driver": None, "name": "prior_bon", "knobs": (), "match": match}
+    base0, _, rest = label.partition("-")
+    if base0 in REFUSED:
+        raise ValueError(f"'{label}' is refused here: {REFUSED[base0]}")
+    if base0 in ALIASES:
+        driver = D.canonical_arm(ALIASES[base0] + ("-" + rest if rest else ""), k)
+        lab = base0 + driver[len(ALIASES[base0]):]
+    else:
+        driver = lab = D.canonical_arm(label, k)
+    name, _k, knobs = D._parse_arm(driver)
+    if name not in D.ARMS:
+        raise ValueError(f"unknown arm '{label}'; arms: {', '.join(D.ARMS)} (+ prior_full, prior_bon~<arm>)")
+    return {"label": lab, "driver": driver, "name": name, "knobs": knobs, "match": None}
+
+
+def _last_record(out_root: Path, split: str, label: str, pid: str) -> dict | None:
+    p = Path(out_root) / split / f"{label}.jsonl"
+    r = None
     if p.exists():
         for line in p.read_text().splitlines():
             if line.strip():
-                r = json.loads(line)
-                if r.get("pair") == pid and isinstance(r.get("n_edits"), int):
-                    n = r["n_edits"]
-    return n
+                x = json.loads(line)
+                if x.get("pair") == pid:
+                    r = x
+    return r
 
 
+def matched_n_edits(out_root: Path, split: str, pid: str):
+    """n_edits of the llm_plan record of this pair (the matched control's count; a record whose plan edits fell back
+    to the proposal counts 0), or None without a record."""
+    r = _last_record(out_root, split, "llm_plan", pid)
+    if r is None:
+        return None
+    return r["n_edits"] if isinstance(r.get("n_edits"), int) else 0
+
+
+def matched_look_ops(out_root: Path, split: str, pid: str, knobs=()) -> tuple:
+    """(number of look -> fix operations, source label) of the llm_draft_loop[-knobs] record of this pair, or
+    (None, label) without one."""
+    label = "-".join(["llm_draft_loop", *knobs])
+    r = _last_record(out_root, split, label, pid)
+    if r is None:
+        return None, label
+    n = r.get("n_look_ops")
+    if not isinstance(n, int):
+        n = sum(len(x.get("ops") or []) for x in r.get("rounds") or [])
+    return n, label
+
+
+def matched_k(out_root: Path, split: str, pid: str, label: str):
+    """The number of candidates (versions made) of `label`'s record of this pair, or None."""
+    r = _last_record(out_root, split, label, pid)
+    if r is None:
+        return None
+    n = r.get("n_candidates", r.get("n_versions"))
+    return int(n) if isinstance(n, int) and n > 0 else None
+
+
+# ===================================================================================================== one pair
 def run_pair(pid: str, arm: str, split: str, out_root, *, client_factory=None, prior=None, render: bool = False,
              rounds: int = 2, repair: int | None = None, time_limit: float = 5.0, k: int | None = None,
-             n_edits: int | None = None, seed: int = 0, budget=None, profile: str = "") -> list:
-    """Run one (pair, arm) and return its records: [the arm's record] (+ the derived arms' records for
-    llm_draft_loop). `client_factory()` gives the model client of a model arm."""
+             n_edits: int | None = None, seed: int = 0, budget=None, profile: str = "", exemplars: int | None = None,
+             code: dict | None = None, prior_path=None) -> list:
+    """Run one (pair, label) and return its records: [the arm's record] (+ the derived arms' records for
+    llm_draft_loop). `client_factory()` gives the model client of a model arm. A record with 'refused' was not run
+    (its directory belongs to something else) and must not be written."""
     from n2s.drawing import Drawing
     from n2s.studio import drivers as D
     from n2s.studio.session import Session
     from n2s.studio.tools import JOB_FILE, Budget
 
     out_root = Path(out_root)
-    arm = D.canonical_arm(arm)
-    name, _k, knobs = D._parse_arm(arm)
-    out = out_root / split / arm / pid
+    info = resolve_arm(arm, k)
+    label, name, knobs = info["label"], info["name"], info["knobs"]
+    model = name in D.MODEL_ARMS
+    code = code if code is not None else code_version(model)
+    out = out_root / split / label / pid
     t0 = time.time()
-    base = {"pair": pid, "arm": arm, "split": split, "profile": profile if name in D.MODEL_ARMS else None}
+    base = {"pair": pid, "arm": label, "driver_arm": info["driver"], "split": split, "harness": HARNESS,
+            "profile": profile if model else None, **code,
+            "prior_file": str(prior_path) if prior_path else None,
+            "prior_sha": file_sha(prior_path) if prior_path else None}
     rec = dict(base)
+    why = guard_dir(out)
+    if why:
+        return [{**rec, "refused": why, "error": f"refused: {why}"}]
     recs = [rec]
     s = rr = None
     try:
+        driver = info["driver"]
+        if info["match"]:                          # prior_bon~<arm>: k = that arm's candidate count for this pair
+            kk = matched_k(out_root, split, pid, info["match"])
+            if kk is None:
+                raise ValueError(f"no {info['match']} record of {pid} to match: run it first")
+            driver, rec["k_from"] = f"prior_bon{kk}", f"n_candidates of {info['match']}"
+            rec["driver_arm"] = driver
+        if name == "random_edits" and n_edits is None:
+            n_edits = matched_n_edits(out_root, split, pid)
+            if n_edits is None:
+                raise ValueError(f"no llm_plan record of {pid}: run llm_plan first or pass --n-edits")
+            rec["n_edits_from"] = "llm_plan record"
+        if name == "draft_random_fix" and n_edits is None:
+            n_edits, src = matched_look_ops(out_root, split, pid, knobs)
+            if n_edits is None:
+                raise ValueError(f"no {src} record of {pid}: run it first or pass --n-edits")
+            rec["n_edits_from"] = f"{src} record (look -> fix operations)"
+        bk = D._parse_arm(driver)[1] if name == "prior_bon" else None
+        b = budget or Budget()
+        if bk and bk > b.max_actions:                # prior_bon<k> gets the drawing actions its k needs
+            b = Budget(max_actions=bk, max_calls=max(b.max_calls, bk + 4))
         if out.exists():
             shutil.rmtree(out)
         deck = (BENCH / pid / "input.sp").read_text()
         ref = Drawing.from_json((BENCH / pid / "reference.json").read_text())
-        render = bool(render or name in D.MODEL_ARMS)     # the model looks at the picture (repair, look -> fix)
+        render = bool(render or model)                 # the model looks at the picture (repair, look -> fix)
         s = Session(deck, out, pid, render=render, time_limit=time_limit)
         (out / JOB_FILE).write_text(json.dumps({"deck": str(BENCH / pid / "input.sp"), "name": pid,   # open_job
-                                                "created": time.time(), "render": render}, indent=1))
-        client = client_factory() if (client_factory and name in D.MODEL_ARMS) else None
-        if name == "random_edits" and n_edits is None:
-            n_edits = matched_n_edits(out_root, split, pid)
-            rec["n_edits_from"] = "llm plan record" if n_edits is not None else "default (no llm_plan record)"
-        rr = D.run_fixed(s, client, arm, budget or Budget(), prior=prior, seed=seed, k=k, n_edits=n_edits,
-                         rounds=rounds, repair=repair)
+                                                "created": time.time(), "render": render, "harness": HARNESS},
+                                               indent=1))
+        client = client_factory() if (client_factory and model) else None
+        rr = D.run_fixed(s, client, driver, b, prior=prior, seed=seed, n_edits=n_edits, rounds=rounds,
+                         repair=repair, exemplars=exemplars)
         rec["render"] = render
         rec.update(evaluate(s, rr.get("selected"), len(s.versions) - 1 if s.versions else None, ref))
         if rr.get("selected") is not None:
@@ -247,24 +445,38 @@ def run_pair(pid: str, arm: str, split: str, out_root, *, client_factory=None, p
         dsum = _draft_summary(rr)
         if dsum is not None:
             rec["draft"] = dsum
+        dr_ = rr.get("draft") or {}
+        cands = ([dr_.get("A"), dr_.get("B")] if name == "llm_draft" else
+                 list(range(len(s.versions))) if name in ("llm_draft_loop", "draft_random_fix", "prior_bon",
+                                                          "llm_loop") else [])
+        if cands:
+            rec["o2"] = o2(s, cands, rr.get("selected"), ref)
         if name == "llm_draft_loop":
             rec["derived"] = rr.get("derived")
             for dname, ent in (rr.get("derived") or {}).items():
                 if dname == "llm_draft_loop":
                     continue
-                drec = {**base, "arm": ent["arm"], "derived_from": arm, "render": render}
+                dlabel = f"{ent['arm']}@{label}"
+                drec = {**base, "arm": dlabel, "base_arm": ent["arm"], "driver_arm": None, "derived_from": label,
+                        "render": render}
                 try:
+                    dd = out_root / split / dlabel / pid
+                    why = guard_dir(dd, derived_from=label)
+                    if why:
+                        raise RuntimeError(f"refused: {why}")
                     drec.update(evaluate(s, ent["version"], ent.get("last"), ref))
                     drec.update(cost_fields(ent.get("spent")))
                     n = (ent.get("spent") or {}).get("calls", 0)
                     drec["steps"] = D.step_costs({"model_calls": rr["model_calls"][:n]})
-                    drec.update({"config": {**(rr.get("config") or {}), "arm": dname, "derived_from": arm},
-                                 "selected": ent["version"], "derived_sha": ent.get("sha")})
+                    drec.update({"config": {**(rr.get("config") or {}), **DERIVED_CONFIG.get(dname, {}),
+                                            "arm": dname, "derived_from": label},
+                                 "selected": ent["version"], "derived_sha": ent.get("sha"),
+                                 "n_candidates": ent.get("n_candidates")})
                     if dsum is not None:
                         drec["draft"] = dsum
-                    if dname in ("llm_draft",):
+                    if dname == "llm_draft":
                         drec["selection"] = rr.get("selection")
-                    dd = out_root / split / ent["arm"] / pid
+                        drec["o2"] = o2(s, [dr_.get("A"), dr_.get("B")], ent["version"], ref)
                     if dd.exists():
                         shutil.rmtree(dd)
                     dd.mkdir(parents=True)
@@ -285,10 +497,12 @@ def run_pair(pid: str, arm: str, split: str, out_root, *, client_factory=None, p
             for dname in ("draft_only", "draft_plan_only", "llm_draft"):
                 if dname == "draft_plan_only" and "norealise" in knobs:
                     continue
-                recs.append({**base, "arm": dname + sfx, "derived_from": arm, "error": rec["error"]})
+                recs.append({**base, "arm": f"{dname}{sfx}@{label}", "base_arm": dname + sfx, "driver_arm": None,
+                             "derived_from": label, "error": rec["error"]})
     rec["time_total"] = round(time.time() - t0, 2)
     if rec.get("time") is None:
         rec["time"] = rec["time_s"] = rec["time_total"]
+        rec["time_basis"] = "harness wall time (the run failed)"
     out.mkdir(parents=True, exist_ok=True)
     (out / "record.json").write_text(json.dumps(rec, default=str, indent=1))
     return recs
@@ -298,7 +512,7 @@ def run_pair(pid: str, arm: str, split: str, out_root, *, client_factory=None, p
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--split", default="dev")
-    ap.add_argument("--arm", default="llm_draft_loop", help="arm(s), comma-separated")
+    ap.add_argument("--arm", default="llm_draft_loop", help="arm label(s), comma-separated")
     ap.add_argument("--ids", default="")
     ap.add_argument("--ids-file", default="")
     ap.add_argument("--per-tier", type=int, default=0)
@@ -307,32 +521,49 @@ def main(argv=None) -> int:
     ap.add_argument("--profile", default="claude-code-opus")
     ap.add_argument("--rounds", type=int, default=2, help="look -> fix rounds of the loop arms")
     ap.add_argument("--repair", type=int, default=None, help="repair rounds of the draft (default 2)")
+    ap.add_argument("--exemplars", type=int, default=None,
+                    help="exemplars in the request (default: 3 for the draft arms, 0 for llm_plan / llm_loop; the "
+                         "no-draft ablation of the method is llm_loop with --exemplars 3)")
     ap.add_argument("--k", type=int, default=None, help="k of prior_bon without a number")
-    ap.add_argument("--n-edits", type=int, default=None, help="random_edits: fixed count instead of the matched one")
+    ap.add_argument("--n-edits", type=int, default=None,
+                    help="random_edits / draft_random_fix: fixed count instead of the matched one")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--time-limit", type=float, default=5.0)
     ap.add_argument("--render", action="store_true", help="render every version (model arms always render)")
-    ap.add_argument("--resume", action="store_true", help="skip pairs already recorded for the arm")
+    ap.add_argument("--resume", action="store_true",
+                    help="skip pairs whose last record has this code_version and no infra_error")
+    ap.add_argument("--allow-dirty", action="store_true", help="run from a tree that differs from HEAD (recorded)")
     ap.add_argument("--out-root", default=str(RUNS), help="runs root (default runs/r7); smoke runs use a scratch root")
     ap.add_argument("--cache-dir", default="", help="replay cache (default $N2S_CACHE_DIR, else runs/r7/llm_cache)")
     ap.add_argument("--cache-mode", default="", help="readwrite | read | write | off (default $N2S_CACHE_MODE)")
-    ap.add_argument("--prior", default=str(PRIOR))
+    ap.add_argument("--prior", default="", help="prior file (default: dev -> the dev hold-out prior, else the "
+                                                "all-dev prior)")
     ap.add_argument("--i-am-frozen", action="store_true")
     a = ap.parse_args(argv)
 
     from n2s.studio import drivers as D
 
-    arms = [D.canonical_arm(x.strip(), a.k) for x in a.arm.split(",") if x.strip()]
-    for arm in arms:
-        if D._parse_arm(arm)[0] not in D.ARMS:
-            print(f"unknown arm {arm}; arms: {', '.join(D.ARMS)} (oracle/rules/prior: run7.py)")
-            return 2
-    model = any(D._parse_arm(x)[0] in D.MODEL_ARMS for x in arms)
+    try:
+        infos = [resolve_arm(x.strip(), a.k) for x in a.arm.split(",") if x.strip()]
+    except ValueError as e:
+        print(f"refused: {e}")
+        return 2
+    model = any(i["name"] in D.MODEL_ARMS for i in infos)
+    code = code_version(model)
+    if code.get("dirty") and not a.allow_dirty:
+        print(f"refused: the tree differs from HEAD ({code['code_version']}); commit, or pass --allow-dirty (recorded "
+              "in every record; a table never mixes code versions)")
+        return 2
     try:
         ids = select_ids(a.split, ids=a.ids or None, ids_file=a.ids_file or None, per_tier=a.per_tier,
                          limit=a.limit, model_arm=model, frozen=a.i_am_frozen)
     except PermissionError as e:
         print(f"refused: {e}")
+        return 2
+    ppath = prior_file(a.split, a.prior)
+    if not ppath.exists():
+        print(f"refused: prior {ppath} not found" + (" (train it: scripts/r7/train_prior.py --holdout)"
+                                                     if ppath == PRIOR_DEV else ""))
         return 2
     out_root = Path(a.out_root)
     cache = a.cache_dir or os.environ.get("N2S_CACHE_DIR") or str(CACHE)
@@ -342,7 +573,7 @@ def main(argv=None) -> int:
 
     # shared, loaded once in this thread (the pair threads only read them)
     from n2s.studio.tools import load_prior
-    prior = load_prior(a.prior)
+    prior = load_prior(ppath)
     try:
         from n2s import topo_sim
         topo_sim.load_index()
@@ -353,15 +584,22 @@ def main(argv=None) -> int:
     D.load_conventions()
 
     lock = threading.Lock()
-    for arm in arms:
-        name = D._parse_arm(arm)[0]
-        log = out_root / a.split / f"{arm}.jsonl"
+    for info in infos:
+        label, name = info["label"], info["name"]
+        cv = {**code, **({} if name in D.MODEL_ARMS else {"claude_version": None})}
+        log = out_root / a.split / f"{label}.jsonl"
         log.parent.mkdir(parents=True, exist_ok=True)
         done = set()
         if a.resume and log.exists():
-            done = {json.loads(x)["pair"] for x in log.read_text().splitlines() if x.strip()}
+            last = {}
+            for x in log.read_text().splitlines():
+                if x.strip():
+                    r = json.loads(x)
+                    last[r["pair"]] = r
+            done = {p for p, r in last.items() if r.get("code_version") == code["code_version"]
+                    and not r.get("infra_error")}
         todo = [i for i in ids if i not in done]
-        ledger = str(out_root / a.split / f"{arm}_ledger.jsonl")
+        ledger = str(out_root / a.split / f"{label}_ledger.jsonl")
 
         def factory(ledger=ledger):
             from n2s.model import get_client
@@ -372,19 +610,25 @@ def main(argv=None) -> int:
             with lock, p.open("a") as fh:
                 fh.write(json.dumps(r, default=str) + "\n")
 
-        print(f"{arm} {a.split}: {len(todo)} pairs (cache {cache})", flush=True)
+        print(f"{label} {a.split}: {len(todo)} pairs (cache {cache}; {code['code_version']}; prior {ppath.name})",
+              flush=True)
         with cf.ThreadPoolExecutor(max(1, a.jobs)) as ex:
-            futs = {ex.submit(run_pair, pid, arm, a.split, out_root, client_factory=factory, prior=prior,
+            futs = {ex.submit(run_pair, pid, label, a.split, out_root, client_factory=factory, prior=prior,
                               render=a.render, rounds=a.rounds, repair=a.repair, time_limit=a.time_limit, k=a.k,
-                              n_edits=a.n_edits, seed=a.seed, profile=a.profile if name in D.MODEL_ARMS else ""): pid
+                              n_edits=a.n_edits, seed=a.seed, profile=a.profile if name in D.MODEL_ARMS else "",
+                              exemplars=a.exemplars, code=cv, prior_path=ppath): pid
                     for pid in todo}
             for f in cf.as_completed(futs):
                 for r in f.result():
+                    if r.get("refused"):
+                        print(f"{r['pair']} {r['arm']}: REFUSED ({r['refused']}); nothing written", flush=True)
+                        continue
                     write(r)
                     df = (r.get("df_named") or {}).get("DF_X")
                     print(f"{r['pair']} {r['arm']}: deliverable {r.get('deliverable')} DF_X "
                           f"{None if df is None else round(df, 3)} calls {r.get('calls')} out_tokens "
-                          f"{r.get('out_tokens')} time {r.get('time')} {r.get('error', '')}", flush=True)
+                          f"{r.get('out_tokens')} time {r.get('time')} {r.get('infra_error') or r.get('error', '')}",
+                          flush=True)
     return 0
 
 

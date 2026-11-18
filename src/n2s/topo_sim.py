@@ -344,15 +344,21 @@ def _family_of(pid) -> str | None:
     return _MAN[key].get(pid)
 
 
+NEAR_DUPLICATE_SIM = 0.99         # a benchmark query never sees an exemplar this similar (isomorphic in practice)
+
+
 def exemplars(session, k: int = 3, *, index=None, exclude_ids=(), min_sim: float = 0.0,
-              exclude_family: bool = True) -> list[dict]:
+              exclude_family: bool = True, max_sim: float | None = NEAR_DUPLICATE_SIM) -> list[dict]:
     """The k dev official drawings most similar in topology to the session's circuit.
 
     Each result: {rank, id, sim, split ('dev'), source, type, complexity, title, grid {device: [row, col, kind,
     orient]}, label_nets, port_sides, analogous [([exemplar devices], [session devices])], text}. Never returns a
     val / test pair: the index is filtered against the manifest and each result is asserted dev again.
     When the session is itself a benchmark pair (its name is a manifest id), that pair and - with `exclude_family`
-    - every dev pair of the same topology family are excluded, so a dev run never sees its own official drawing."""
+    - every dev pair of the same topology family are excluded, so a dev run never sees its own official drawing;
+    and, since a family label does not catch every duplicate (dev ag-2533 and ag-2519 are isomorphic, sim 1.0, in
+    different families, and their official drawings agree at DF-X 0.76), every exemplar with sim >= `max_sim` too
+    (None: no such cut). A query that is not a benchmark pair (a user's own netlist) keeps its near duplicates."""
     ok = dev_ids()                                   # the current manifest's dev (exact) pairs
     entries = load_index() if index is None else [e for e in index if e.get("split") == "dev"]
     for e in entries:
@@ -364,12 +370,13 @@ def exemplars(session, k: int = 3, *, index=None, exclude_ids=(), min_sim: float
     fam = _family_of(name) if exclude_family else None
     if fam:
         excl |= {pid for pid, row in ok.items() if row.get("family") == fam}
+    cut = max_sim if (max_sim is not None and _family_of(name) is not None) else None
     scored = []
     for e in entries:
         if e["id"] in excl or e["id"] not in ok:
             continue
         s = topo_sim(sig, e["_sig"])
-        if s >= min_sim:
+        if s >= min_sim and (cut is None or s < cut):
             scored.append((-s, e["id"], e))
     scored.sort(key=lambda t: (t[0], t[1]))
     out = []

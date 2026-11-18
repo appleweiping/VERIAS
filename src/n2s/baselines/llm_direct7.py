@@ -107,6 +107,22 @@ def _extract_sch(resp) -> str | None:
     return t[i:] if i >= 0 else None
 
 
+def _complete(client, req):
+    """client.complete(req) with infrastructure failures retried exactly as the studio's draft arms do
+    (n2s.studio.drivers: INFRA_RETRIES, INFRA_BACKOFF_S; a reply without the JSON object is the model's and is not
+    retried here). Returns (response, retries made)."""
+    from ..studio import drivers as D  # lazy: n2s.studio.prompts imports this module
+
+    r = None
+    for k in range(D.INFRA_RETRIES + 1):
+        r = client.complete(req)
+        e = D.infra_error(r)
+        if e is None or k == D.INFRA_RETRIES or any(e.startswith(m) for m in D.NO_RETRY_ERRORS):
+            return r, k
+        D._sleep(D.INFRA_BACKOFF_S[min(k, len(D.INFRA_BACKOFF_S) - 1)])
+    return r, D.INFRA_RETRIES
+
+
 def run(deck_text: str, out_dir, client, house_rules_text: str, rounds: int = 2, name: str = "design",
         render: bool = True) -> dict:
     s = Session(deck_text, out_dir, name, render=render)
@@ -117,10 +133,14 @@ def run(deck_text: str, out_dir, client, house_rules_text: str, rounds: int = 2,
     log = []
     t0 = time.time()
     for k in range(rounds + 1):
-        resp = client.complete(ModelRequest(system=SYSTEM, messages=msgs, json_output=True, tag=f"direct:{name}:{k}",
-                                            max_tokens=32000))
+        resp, retried = _complete(client, ModelRequest(system=SYSTEM, messages=list(msgs), json_output=True,
+                                                       tag=f"direct:{name}:{k}", max_tokens=32000))
         log.append({"round": k, "usage": resp.usage, "cost_usd": resp.cost_usd, "latency_s": resp.latency_s,
-                    "error": resp.error})
+                    "error": resp.error, "infra_retries": retried})
+        from ..studio.drivers import infra_error
+        if infra_error(resp) is not None:            # not the model's mistake: no repair round is spent on it
+            log[-1]["infra_error"] = True
+            break
         sch = _extract_sch(resp)
         if not sch:
             msgs += [Message("assistant", resp.text or ""),

@@ -780,10 +780,9 @@ class Workbench:
             txt += ["plan:", "```json", pj, "```"]
         else:
             counts = ", ".join(f"{k} {len(v)}" for k, v in plan.items() if isinstance(v, (list, dict)))
-            txt += [f"plan: {len(pj)} characters ({counts}), too long to show here; the whole plan is in "
-                    f"{self.shown_path(pp)} "
-                    "(read it there). Draw it with draw_plan {\"from\": \"proposal\"}; change single decisions "
-                    "with apply_ops."]
+            txt += [(f"plan: {len(pj)} characters ({counts}), too long to show here; the whole plan is in "
+                     f"{self.shown_path(pp)} (read it there). Draw it with draw_plan {{\"from\": \"proposal\"}}; "
+                     "change single decisions with apply_ops.")]
         why = proposal_rationale(p, limit=10 ** 9)
         if why:
             room = TEXT_CAP - 300 - sum(len(x) + 1 for x in txt)

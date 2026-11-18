@@ -5,6 +5,12 @@ Every pair of the evaluated set stays in every denominator: a pair an arm failed
 and its fidelity counts as 0 in the "all" columns (DF_X_all), so averages never hide failures; fidelity over
 successful pairs only is reported separately (DF_X_ok) with its n.
 
+Refused (exit 2, unless --allow-mixed): an arm whose records (the last one per pair) come from more than one
+code_version, mix derived and standalone records or several sources, or mix harnesses - a table never mixes them.
+A pair whose record of any arm carries infra_error (the model call failed for infrastructure reasons: timeout, usage
+limit, ...) is not a method failure: it leaves every table (all arms, so the comparison stays paired) and is listed
+in its own section; re-run it (run_studio.py --resume).
+
 Usage: python scripts/r7/analyze7.py --split dev --arms rules,prior,llm_direct --out results/r7/dev_tables.md
 """
 from __future__ import annotations
@@ -22,8 +28,8 @@ ROOT = Path(__file__).resolve().parents[2]
 TERMS = ["tau_x_abs", "tau_y_pos", "row_ari", "col_ari", "orient_inv", "pair_recall", "port_side", "label_f1"]
 
 
-def load(split, arm):
-    p = ROOT / "runs/r7" / split / f"{arm}.jsonl"
+def load(split, arm, root=None):
+    p = Path(root or ROOT / "runs/r7") / split / f"{arm}.jsonl"
     rows = {}
     if p.exists():
         for line in p.read_text().splitlines():
@@ -31,6 +37,32 @@ def load(split, arm):
                 r = json.loads(line)
                 rows[r["pair"]] = r            # last record of a pair wins (reruns)
     return rows
+
+
+def mixing_problems(arm, rows) -> list:
+    """Why the records of one arm (last per pair) must not share a table: several code versions, derived and
+    standalone records (or several sources) together, several harnesses."""
+    out = []
+    cvs = sorted({str(r.get("code_version") or "unknown") for r in rows.values()})
+    if len(cvs) > 1:
+        out.append(f"{arm}: records of {len(cvs)} code versions ({', '.join(cvs)[:300]})")
+    src = {r.get("derived_from") for r in rows.values()}
+    if len(src) > 1:
+        out.append(f"{arm}: records of several kinds (derived from {sorted(str(x) for x in src)})")
+    hs = sorted({str(r.get("harness") or "unknown") for r in rows.values()})
+    if len(hs) > 1:
+        out.append(f"{arm}: records of several harnesses ({', '.join(hs)})")
+    return out
+
+
+def infra_failures(data) -> dict:
+    """{pair: [(arm, error)]} of every record that carries infra_error."""
+    out = defaultdict(list)
+    for arm, rows in data.items():
+        for p, r in rows.items():
+            if r.get("infra_error"):
+                out[p].append((arm, str(r["infra_error"])[:160]))
+    return dict(out)
 
 
 def success(r) -> bool:
@@ -102,13 +134,29 @@ def main() -> int:
     ap.add_argument("--arms", required=True)
     ap.add_argument("--common", action="store_true", help="restrict to pairs every arm attempted")
     ap.add_argument("--out", default="")
+    ap.add_argument("--root", default="", help="runs root (default runs/r7)")
+    ap.add_argument("--allow-mixed", action="store_true",
+                    help="tabulate arms whose records mix code versions / kinds / harnesses (exploration only)")
     a = ap.parse_args()
     arms = a.arms.split(",")
     man = {r["id"]: r for r in json.loads((ROOT / "data/r7_bench/manifest.json").read_text())["pairs"]}
-    data = {arm: load(a.split, arm) for arm in arms}
+    data = {arm: load(a.split, arm, a.root or None) for arm in arms}
+    probs = [x for arm, rows in data.items() for x in mixing_problems(arm, rows)]
+    if probs and not a.allow_mixed:
+        print("refused (a table never mixes code versions, record kinds or harnesses; --allow-mixed to override):")
+        for x in probs:
+            print("  " + x)
+        return 2
+    infra = infra_failures(data)
     attempted = [set(d) for d in data.values() if d]
     pairs = sorted(set.intersection(*attempted) if (a.common and attempted) else set.union(*attempted)) if attempted else []
+    pairs = [p for p in pairs if p not in infra]
     lines = [f"# Round-7 results: split {a.split}, arms {', '.join(arms)} ({len(pairs)} pairs)", ""]
+    if probs:
+        lines += ["**Mixed records (--allow-mixed):** " + "; ".join(probs), ""]
+    if infra:
+        lines += [f"## Infrastructure failures ({len(infra)} pairs, left out of every table; re-run them)", ""]
+        lines += [f"- {p}: " + "; ".join(f"{arm}: {e}" for arm, e in v) for p, v in sorted(infra.items())] + [""]
     cols = ["n", "success", "DF_X_all", "DF_X_ok", "n_ok"] + TERMS + ["crossings", "bends", "util", "time_s", "calls"]
 
     def table(title, groups):

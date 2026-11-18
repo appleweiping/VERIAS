@@ -126,7 +126,7 @@ The ops are applied in every case; "done": true ends the review after them (an e
 # decisions as hints and the slot grids of exemplars, introduced by DRAFT_CONTEXT_NOTE. Each context section is
 # optional (ablation knobs); with the house rules and no other section the request is byte-identical to
 # llm_direct7.run's first request, so draft_only-noprior-nobrief-noex IS the baseline (a test checks it).
-from ..baselines.llm_direct7 import SYSTEM as DRAFT_SYSTEM  # noqa: E402 - the baseline's system prompt, verbatim
+from ..baselines.llm_direct7 import SYSTEM as DRAFT_SYSTEM  # the baseline's system prompt, verbatim
 
 DRAFT_REQUEST = """\
 Netlist (SPICE; the cell is the last .subckt):
