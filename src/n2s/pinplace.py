@@ -499,6 +499,7 @@ def pin_place(c: Circuit, st=None, plan: dict | None = None):
     pl.port_sides = dict(ps or {})
     pl.auto_labels = set()
     pl.n_islands = 1
+    pl.islands_cut = False                 # one pinned placement: plan["islands"] does not apply (place.plan_islands)
     rep["ignored"] = rep["ignored"] + ignored
     rep["unsupported"] = unsupported
     rep["room"] = room

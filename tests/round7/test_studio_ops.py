@@ -95,7 +95,7 @@ def ota(tmp_path_factory):
 # ============================================================================================ registry
 def test_registry_covers_the_spec():
     plan = {"relate", "place", "group", "order_groups", "mirror_pair", "stack", "orient", "label_net", "wire_net",
-            "port_side"}
+            "port_side", "islands"}
     edit = {"move", "flip", "swap", "align", "nudge_wire", "move_label", "tcl"}
     assert set(O.PLAN_OPS) == plan and set(O.EDIT_OPS) == edit
     for name, spec in O.OPS.items():
@@ -204,13 +204,19 @@ def _load_old(modname, monkeypatch):
 
 LEGACY_PLAN = {"relations": [["M1", "left_of", "M2"], ["M5", "same_col", "M6", 9]], "label_nets": ["T"],
                "rows": {"CL": 2}}
+# readability step s1 (C1): a plan with rows / cols is one placement by default (its label nets no longer cut it into
+# islands). The round-2 island cut that the old engine applied to LEGACY_PLAN is asked for with islands: true (the old
+# engine ignores the key); a legacy plan without rows / cols keeps the cut by default.
+LEGACY_ISLANDS = {**LEGACY_PLAN, "islands": True}
+LEGACY_NO_SLOTS = {k: v for k, v in LEGACY_PLAN.items() if k != "rows"}
 
 
 def test_engine_regression_old_vs_new(monkeypatch):
-    """Plans without the round-7 keys (empty or legacy) realise exactly as before the engine support."""
+    """Plans without the round-7 keys (empty or legacy) realise exactly as before the engine support (a legacy plan
+    with rows in the island mode the old engine used for it, see LEGACY_ISLANDS)."""
     import n2s.place
     import n2s.realize
-    cases = [(OTA, {}), (BJT, {}), (TWO_STAGES, {}), (OTA, LEGACY_PLAN)]
+    cases = [(OTA, {}), (BJT, {}), (TWO_STAGES, {}), (OTA, LEGACY_ISLANDS), (OTA, LEGACY_NO_SLOTS)]
     if (BENCH / DEV_PAIRS[0] / "input.sp").exists():
         cases.append((_dev_deck(DEV_PAIRS[0]), {}))
     new = [_realize(d, p).drawing.to_json(sort_keys=True) for d, p in cases]

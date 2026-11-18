@@ -46,6 +46,10 @@ Plan keys beyond the engine plan of engine7 (all honoured by place.py / realize.
     port_side  {net: "L"|"R"|"T"|"B"}
     pairs      [[a, b], ...]       mirror pairs (mirror_pair): same row, one symmetry axis, opposite gate sides
     wire_nets  [net, ...]          nets the plan wants drawn as one wire tree (wire_net): never auto-labelled
+    islands    true | false        (islands) whether the label nets cut the circuit into islands placed side by side;
+                                   default (key absent): false when the plan has rows / cols, else true
+                                   (place.plan_islands). Not visible in a drawing: its readback is the placement record
+                                   of the version that drew the plan (Version.metrics["islands"])
 """
 from __future__ import annotations
 
@@ -128,6 +132,10 @@ _reg("label_net", "plan", {"net": _NET}, ("net",), "draw a net with name labels 
 _reg("wire_net", "plan", {"net": _NET}, ("net",), "draw a net as one wire tree (never labelled automatically)")
 _reg("port_side", "plan", {"net": _NET, "side": {"type": "string", "enum": list(SIDES)}}, ("net", "side"),
      "side of the drawing (L R T B) where a port's pin glyph goes")
+_reg("islands", "plan", {"value": {"type": "boolean", "description": "true: cut into islands; false: one placement"}},
+     ("value",), "true: the label nets (and automatic bridge labels on in/bias/clk nets) cut the circuit into islands "
+     "placed side by side; false: one placement of every device, label nets still drawn as labels (default without "
+     "this op: false when the plan has rows/cols, else true)")
 _reg("move", "edit", {"dev": _DEV, "dx": _INT10, "dy": _INT10}, ("dev", "dx", "dy"),
      "move a device in the saved drawing; its wires stretch (a jog or a moved corner keeps them orthogonal)")
 _reg("flip", "edit", {"dev": _DEV}, ("dev",),
@@ -278,14 +286,14 @@ def _gate(v):
     return s
 
 
-def _bool(v):
+def _bool(v, what: str = "flip_v"):
     if isinstance(v, bool):
         return v
     if isinstance(v, (int, float)) and v in (0, 1):
         return bool(v)
     if isinstance(v, str) and v.strip().lower() in ("true", "false", "1", "0", "yes", "no"):
         return v.strip().lower() in ("true", "1", "yes")
-    raise ValueError(f"flip_v must be true or false, got {v!r}")
+    raise ValueError(f"{what} must be true or false, got {v!r}")
 
 
 # ============================================================================================ decisions
@@ -307,6 +315,8 @@ def decision_id(dec: dict) -> str:
         return f"pair:{dec['a']}:{dec['b']}"
     if t == "port_side":
         return f"port_side:{dec['net']}"
+    if t == "islands":
+        return "islands"
     return f"{t}:{json.dumps(dec, sort_keys=True, default=str)}"
 
 
@@ -349,6 +359,8 @@ def plan_decisions(plan: dict) -> list[dict]:
             continue
     for n, s in (plan.get("port_side") or {}).items():
         out.append({"type": "port_side", "net": n, "side": s})
+    if isinstance(plan.get("islands"), bool):
+        out.append({"type": "islands", "value": plan["islands"]})
     for d in out:
         d["id"] = decision_id(d)
     return out
@@ -375,6 +387,8 @@ def decision_value_key(dec: dict) -> tuple:
         return (t, dec.get("a"), dec.get("b"))
     if t in ("label", "wire"):
         return (t, dec.get("net"))
+    if t == "islands":
+        return (t, dec.get("value"))
     return (t, json.dumps({k: v for k, v in dec.items() if k != "id"}, sort_keys=True, default=str))
 
 
@@ -416,8 +430,11 @@ def _flipped(dev: DDevice):
     return None
 
 
-def adherence(plan: dict, drawing: Drawing) -> list[dict]:
-    """Plan-adherence readback: one entry {decision, id, honoured, detail} per plan decision (see the module doc)."""
+def adherence(plan: dict, drawing: Drawing, placement: dict | None = None) -> list[dict]:
+    """Plan-adherence readback: one entry {decision, id, honoured, detail} per plan decision (see the module doc).
+    `placement` is the placement record of the version that drew the plan ({"cut": bool, "n": islands}; engine7
+    Realized.info["islands"]): the islands decision is read from it (a drawing does not show it); without it that
+    decision is reported not honoured ('no placement record')."""
     from ..fidelity import cluster_ranks, pitch
 
     dr = drawing
@@ -538,9 +555,38 @@ def adherence(plan: dict, drawing: Drawing) -> list[dict]:
             want = str(dec["side"]).upper()[:1]
             add(dec, sides[0] == want, f"port drawn on side {sides[0]} (wanted {want})" +
                 (f" (all: {sides})" if len(sides) > 1 else ""))
+        elif t == "islands":
+            want = bool(dec["value"])
+            if not isinstance(placement, dict) or "cut" not in placement:
+                add(dec, False, "no placement record for this version (islands are a placement mode, not visible in "
+                                "a drawing)")
+                continue
+            cut, n_isl = bool(placement["cut"]), placement.get("n")
+            add(dec, cut == want, (f"placed as {n_isl} island(s) (cut at the label nets)" if cut else
+                                   "placed as one placement (no island cut)") +
+                ("" if cut == want else ("; a pinned plan is always one placement" if placement.get("pinned") else "")))
         else:
             add(dec, False, f"unknown decision type {t!r}")
     return out
+
+
+def placement_record(session, v) -> dict | None:
+    """The placement record (Version.metrics["islands"], set by Session.from_plan) of the version that drew `v`'s
+    drawing: `v`'s own, else the nearest ancestor's (an editor version keeps its base's placement)."""
+    seen = set()
+    cur = v
+    while cur is not None and cur.idx not in seen:
+        seen.add(cur.idx)
+        rec = (cur.metrics or {}).get("islands")
+        if isinstance(rec, dict):
+            return rec
+        if cur.parent is None:
+            return None
+        try:
+            cur = session.versions[cur.parent]
+        except (IndexError, TypeError, AttributeError):
+            return None
+    return None
 
 
 def annotate_adherence(session, v):
@@ -552,7 +598,7 @@ def annotate_adherence(session, v):
         dr = session.drawing(v.idx)
     except (OSError, ValueError, KeyError):
         return None
-    adh = adherence(v.plan, dr)
+    adh = adherence(v.plan, dr, placement_record(session, v))
     try:
         (Path(v.dir) / "adherence.json").write_text(json.dumps(adh, indent=1, default=str))
     except OSError:
@@ -613,10 +659,10 @@ def apply_plan_ops(plan: dict, ops: list, circuit) -> tuple:
             if OPS[name].kind != "plan":
                 raise ValueError(f"{name} is an edit op")
             decs, note = [], ""
-            if pinned and name in ("relate", "group", "order_groups", "stack"):
+            if pinned and name in ("relate", "group", "order_groups", "stack", "islands"):
                 raise ValueError(PINNED_SOFT.format(what={"relate": "a relation", "group": "a block",
                                                           "order_groups": "a block order",
-                                                          "stack": "a stack"}[name]))
+                                                          "stack": "a stack", "islands": "an island setting"}[name]))
             if name == "relate":
                 x, y = nm.dev(a["a"]), nm.dev(a["b"])
                 rel = str(a["rel"]).strip().lower()
@@ -765,6 +811,10 @@ def apply_plan_ops(plan: dict, ops: list, circuit) -> tuple:
                 decs.append({"type": "port_side", "net": n, "side": s})
                 if n in (p.get("label_nets") or []):
                     note = f"{n} is a label net: the engine draws its port as a name pin (use wire_net first)"
+            elif name == "islands":
+                val = _bool(a["value"], "value")
+                p["islands"] = val
+                decs.append({"type": "islands", "value": val})
             for d in decs:
                 d["id"] = decision_id(d)
                 made.append((len(results), d, decision_value_key(d)))
@@ -2331,7 +2381,8 @@ def _log_call(session, base, v, ops, results, created, dt):
 
 
 __all__ = ["OPS", "OpSpec", "PLAN_OPS", "EDIT_OPS", "MOVE_OPS", "REL_OPS", "SIDES", "EDIT_PROBLEMS", "apply_ops",
-           "apply_plan_ops", "adherence", "annotate_adherence", "plan_decisions", "decision_id", "decision_value_key",
+           "apply_plan_ops", "adherence", "annotate_adherence", "placement_record", "plan_decisions", "decision_id",
+           "decision_value_key",
            "port_side_of", "plan_base", "restage_error", "compile_edit", "compile_edit_modes", "reroute_body",
            "plan_reroute", "edit_moves", "EditGeometry", "Xform", "PlanError", "run_edit", "restore_net_hints",
            "precheck", "wire_defects", "route_metrics", "blame_of", "normalize", "result", "ops_help", "Names"]

@@ -2,7 +2,9 @@
 
 The engine plan is the common currency of every decision source (STUDIO_SPEC.md). A drawing's intent is:
   rows / cols   device centres clustered into rows and columns (tie 0.35 pitch, as the DF metric), as soft slots;
-  orient        per transistor: gate side (L/R) and whether it is drawn upside down (drain/collector below);
+  orient        per transistor: gate side (L/R) and whether it is drawn upside down (drain/collector below); none for
+                a transistor drawn sideways (rotated by 90 degrees: drain/collector pointing left or right), whose gate
+                side would only be a tie-break and which the engine draws upright anyway;
   label_nets    nets the drawing joins by name (more than one wired piece and a label/marker on the net), minus rails;
   port_side     side of each port label relative to the device bounding box.
 Realising this plan with the engine keeps the draft's arrangement while the engine guarantees exact connectivity
@@ -13,8 +15,8 @@ With pin=True the plan asks for pinned placement (n2s.pinplace: rows / cols are 
 used) and carries the rest of the drawn intent:
   rows / cols   the same clusters, except that a cluster spanning more than SPAN pitch (single linkage chains rows
                 drawn at staggered heights into one) is split at its widest internal gap until none does;
-  orient  also for JFETs (gate side); NOT for a transistor whose channel is drawn horizontally (rotated by 90 degrees:
-          the engine has no such drawing, and its gate side would only be a tie-break) - recorded in not_carried;
+  orient  also for JFETs (gate side); a transistor drawn sideways (channel horizontal) has no entry here either and is
+          recorded in not_carried;
   pin     True;
   axis    per two-terminal part: 'V' if its two pins differ more in y than in x, else 'H';
   first   per two-terminal part: the pin role drawn on top (V) or on the left (H), by net (a non-polar part whose
@@ -26,7 +28,9 @@ used) and carries the rest of the drawn intent:
   not_carried  drawn orientation the engine cannot draw (rotated transistors, upside-down JFETs, rotated or upside-down
           blocks, vertical switches, controlled sources drawn horizontal, upside down or with their control pins on
           the right), reported by pinned placement.
-Without pin the output is exactly the round-7 one (these keys are absent, rows / cols / orient unchanged).
+Without pin these keys are absent and rows / cols / orient are the round-7 ones, except that a sideways transistor gets
+no orient entry (readability step s1; it used to get flip_v true, i.e. drawn upside down). pin=True's plan minus the
+pin keys equals the pin=False plan whenever span splitting changes no row / column cluster.
 
 `sanitize_plan(session, plan)` turns that intent into a plan the workbench accepts (n2s.studio.tools.PLAN_SCHEMA and
 plan_problems): only the engine-plan keys ('source' dropped), no device or net the circuit lacks, port sides only
@@ -72,6 +76,14 @@ def span_ranks(vals: dict, tie: float, span: float) -> dict:
     return {k: r for r, cl in enumerate(out) for k, _v in cl}
 
 
+def sideways(d, kind: str) -> bool:
+    """A transistor of `kind` drawn rotated by 90 degrees: its drain / collector and source / emitter pins differ more
+    in x than in y (the drain points left or right). False when either pin is missing."""
+    hi, lo = ("c", "e") if kind in ("npn", "pnp") else ("d", "s")
+    a, b = d.pins.get(hi), d.pins.get(lo)
+    return a is not None and b is not None and abs(a.y - b.y) < abs(a.x - b.x)
+
+
 def plan_from_drawing(dr: Drawing, circuit: Circuit | None = None, *, tie: float = TIE, pin: bool = False) -> dict:
     from ..fidelity import cluster_ranks, pitch
 
@@ -92,6 +104,8 @@ def plan_from_drawing(dr: Drawing, circuit: Circuit | None = None, *, tie: float
     for n in names:
         d = dr.devices[n]
         if d.kind in ("nmos", "pmos", "npn", "pnp", "njfet", "pjfet"):
+            if sideways(d, d.kind):
+                continue          # drawn rotated: no gate side / flip_v intent (pin=True lists it in not_carried)
             od = orientation_descriptor(d)
             if od.get("gate") in ("L", "R"):
                 # 'normal' drain direction: NMOS/NPN/JFET drain up; PMOS/PNP source up (drain down)
@@ -132,7 +146,7 @@ def _pin_intent(dr: Drawing, circuit, names, cen: dict, p: float, orient: dict) 
         if kind in ("nmos", "pmos", "npn", "pnp", "njfet", "pjfet"):
             hi, lo = ("c", "e") if kind in ("npn", "pnp") else ("d", "s")
             a, b = P.get(hi), P.get(lo)
-            if a is not None and b is not None and abs(a.y - b.y) < abs(a.x - b.x):
+            if sideways(d, kind):
                 orient.pop(n, None)       # channel drawn horizontally: its 'gate side' is a tie-break, not intent
                 note(n, "rotated transistor", "drawn rotated by 90 degrees (channel horizontal); the engine draws "
                                               "transistors upright, gate side and direction left to the engine")
@@ -311,8 +325,8 @@ def sanitize_plan(session, plan: dict) -> tuple[dict, dict]:
     """(plan, dropped): `plan` (e.g. plan_from_drawing's result) reduced to what tools.plan_problems accepts for this
     session's circuit. dropped = {key: [{"item", "why"}]} lists everything removed (an empty dict when nothing was).
     Rows / columns / orientation of unknown devices, unknown nets, port sides of nets that are not declared ports,
-    malformed values, and non-plan keys (e.g. 'source') are dropped; a key that plan_problems still rejects as a
-    whole is dropped last."""
+    malformed values (e.g. an `islands` that is not a boolean), and non-plan keys (e.g. 'source') are dropped; a key
+    that plan_problems still rejects as a whole is dropped last."""
     from .tools import PLAN_KEYS, engine_plan, plan_problems
 
     c = session.circuit
@@ -371,6 +385,8 @@ def sanitize_plan(session, plan: dict) -> tuple[dict, dict]:
             else:
                 keep[n] = s
         p["port_side"] = keep
+    if "islands" in p and not isinstance(p["islands"], bool):
+        drop("islands", p.pop("islands"), "not a boolean (true: cut the circuit into islands, false: one placement)")
     _sanitize_pin_keys(c, p, drop)
     errs = plan_problems(session, p)
     if errs:                                   # anything still rejected: drop the whole key it names

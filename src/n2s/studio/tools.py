@@ -28,7 +28,7 @@ apply_ops the call's base and all its op results), <out>/proposal.json the learn
 Plans: draw_plan takes a whole plan, or `from`: "proposal" / "v<k>" to draw a plan by reference (a large circuit's
 plan does not fit in a 12k-character tool result: propose shows it inline only when it is short and names its file
 otherwise). The plan keys are the engine's: relations, rows, cols, blocks, block_order, label_nets, wire_nets, pairs,
-orient, port_side (PLAN_KEYS); every one is validated against the circuit before anything is drawn.
+orient, port_side, islands (PLAN_KEYS); every one is validated against the circuit before anything is drawn.
 
 The learned prior is loaded once per process (load_prior) and wrapped in MemoPrior, so the proposal and the
 selection score's prior log-likelihood share one prediction per circuit.
@@ -58,7 +58,7 @@ REL_OPS = ("left_of", "right_of", "above", "below", "same_row", "same_col")
 # (draft.plan_from_drawing(..., pin=True); pinplace.py). Pin keys are accepted by plan_problems and reach the engine
 # through draw_plan {"from": "v<k>"}; they are not in the schema the model writes.
 MODEL_PLAN_KEYS = ("relations", "rows", "cols", "blocks", "block_order", "label_nets", "wire_nets", "pairs", "orient",
-                   "port_side")
+                   "port_side", "islands")
 PLAN_KEYS = MODEL_PLAN_KEYS + PIN_KEYS
 PLAN_INLINE = 6000                   # characters of plan JSON shown inline (longer plans: a file + draw_plan "from")
 
@@ -143,6 +143,10 @@ MODEL_PLAN_SCHEMA = _obj({
                                              "flip_v": {"type": "boolean"}})},
     "port_side": {"type": "object", "description": "per port net: the sheet edge of its pin",
                   "additionalProperties": {"type": "string", "enum": ["L", "R", "T", "B"]}},
+    "islands": {"type": "boolean",
+                "description": "true: the label nets (and automatic bridge labels on in/bias/clk nets) cut the circuit "
+                               "into islands placed side by side; false: one placement of every device (label nets "
+                               "are still drawn as labels). Default: false when the plan has rows or cols, else true"},
 })
 PLAN_SCHEMA = _obj({**MODEL_PLAN_SCHEMA["properties"], **PIN_SCHEMA})       # what plan_problems accepts
 OP_ITEM = {"type": "object", "required": ["op"],
@@ -180,7 +184,8 @@ TOOL_DOCS = [
       "the checks, the findings and the picture. Give `plan`, or `from`: \"proposal\" or \"v<k>\" to draw that plan "
       "as it is (then edit it with apply_ops). Plan keys: relations [[a, op, b(, w)]] with op left_of/right_of/above/"
       "below/same_row/same_col; rows/cols {dev: n}; blocks [{name, devices}]; block_order; label_nets; wire_nets; "
-      "pairs [[a, b]] (mirror pairs); orient {dev: {gate: L|R, flip_v}}; port_side {net: L|R|T|B}. Uses one drawing "
+      "pairs [[a, b]] (mirror pairs); orient {dev: {gate: L|R, flip_v}}; port_side {net: L|R|T|B}; islands true|false "
+      "(cut the circuit at its label nets into islands; default false with rows/cols, else true). Uses one drawing "
       "action."),
      _obj({"plan": MODEL_PLAN_SCHEMA,
            "from": {"type": "string", "description": "\"proposal\" (the last propose result) or \"v<k>\" (the plan "

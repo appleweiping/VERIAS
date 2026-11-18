@@ -6,6 +6,9 @@ drawing in the editor-neutral IR. The plan is the round-2 placer's dict:
   rows/cols   {device: index}                soft targets
   blocks, block_order                        functional groups and their left-to-right order
   label_nets  [net]                          nets drawn with labels instead of one wire tree
+  islands     true | false                   whether the label nets cut the circuit into islands placed side by side
+                                             (n2s.place.plan_islands; default: false when the plan has rows / cols,
+                                             else true); recorded in info["islands"] = {cut, n, auto_labels, pinned}
   pin         true                           rows/cols are HARD slots and the drawn orientations are kept
                                              (n2s.pinplace.pin_place replaces the CP-SAT placer; also reads axis,
                                              first, flip_h, xy, not_carried). Refused (the soft placer draws the
@@ -129,7 +132,10 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
     dr.meta.update({"rung": rung, "exact_engine": exact, "ports": declared})
     info = {"route_failed": sch.meta.get("route_failed_nets", []),
             "label_rollbacks": sch.meta.get("label_rollbacks", []), "port_labelled": port_labelled,
-            "pinned": pinned}
+            "pinned": pinned,
+            # the placement mode (place.plan_islands / plan["islands"]): cut into n islands or one placement
+            "islands": {"cut": bool(getattr(pl, "islands_cut", False)), "n": int(getattr(pl, "n_islands", 1) or 1),
+                        "auto_labels": sorted(getattr(pl, "auto_labels", set()) or ()), "pinned": pinned}}
     if pin_req:                            # what pinning split, filled in, could not honour; refused / relaxed
         rep = getattr(pl, "pin_report", None) or pin_extra.pop("pin_report", None) or {}
         pin_extra.pop("pin_report", None)

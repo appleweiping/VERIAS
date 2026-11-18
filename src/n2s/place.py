@@ -17,7 +17,12 @@ Presentation requests of a plan (round 7, studio ops) that the placement carries
   * plan["pairs"] = [[a, b], ...]: extra mirror-symmetric pairs (same row, one axis, opposite gate sides); a
     recognised pair sharing a device with a plan pair is dropped (the plan wins);
   * plan["port_side"] = {net: "L"|"R"|"T"|"B"}: carried as `Placement.port_sides` (honoured by realize);
-  * plan["wire_nets"] = [net] (and the nets of plan["port_side"]): never cut as automatic island-bridge labels.
+  * plan["wire_nets"] = [net] (and the nets of plan["port_side"]): never cut as automatic island-bridge labels;
+  * plan["islands"] = true | false: whether the circuit is cut into islands (`plan_islands`). Default: a plan with
+    rows or cols (an arrangement: the oracle, a draft read back, an LLM's slots) is placed as ONE placement - its
+    label nets are still drawn as labels, but they no longer cut the circuit and no island-bridge net is labelled
+    automatically; a plan without rows / cols (relations only, e.g. the prior, propose(); or empty) keeps the island
+    cut of round 2 (its label nets and the automatic in / bias / clk bridges cut, islands laid out as a strip).
 An empty plan gives exactly the placement of a call without a plan.
 """
 from __future__ import annotations
@@ -531,12 +536,27 @@ def island_split(c: Circuit, label_nets=(), auto_bridges=True, no_auto=()):
     return comps(cut), auto
 
 
+def plan_islands(plan: dict | None) -> bool:
+    """Whether `place` cuts the circuit into islands for this plan: plan["islands"] when it is a boolean, else True
+    unless the plan has rows or cols (readability step s1, spec C1: an arrangement's label nets must not split it)."""
+    p = plan or {}
+    v = p.get("islands")
+    if isinstance(v, bool):
+        return v
+    return not (p.get("rows") or p.get("cols"))
+
+
 def place(c: Circuit, st: Structures | None = None, plan: dict | None = None, time_limit: float = 10.0,
           seed: int = 0, use_symmetry: bool = True, use_rows: bool = True, workers: int = 4,
-          islands: bool = True) -> Placement:
+          islands: bool | None = None) -> Placement:
+    """Slot placement of `c`. islands: True = cut the circuit into islands at the plan's label nets and the automatic
+    bridge nets (each island placed on its own, laid out left to right); False = one placement of every device;
+    None (default) = plan_islands(plan). The result carries n_islands, islands_cut (the mode used) and auto_labels."""
     st = st or recognize(c)
     if abl("nosym"):
         use_symmetry = False
+    if islands is None:
+        islands = plan_islands(plan)
     if abl("noislands"):
         islands = False
     if abl("noblocks") and plan:
@@ -548,6 +568,8 @@ def place(c: Circuit, st: Structures | None = None, plan: dict | None = None, ti
     if len(parts) <= 1:
         pl = _place_single(c, st, plan, time_limit, seed, use_symmetry, use_rows, workers)
         pl.auto_labels = set()
+        pl.n_islands = 1
+        pl.islands_cut = bool(islands)
         return pl
     from .netlist import Circuit as _C
     from .recognize import classify_port
@@ -597,4 +619,5 @@ def place(c: Circuit, st: Structures | None = None, plan: dict | None = None, ti
     merged.n_cols = off
     merged.auto_labels = auto
     merged.n_islands = len(parts)
+    merged.islands_cut = True
     return merged
