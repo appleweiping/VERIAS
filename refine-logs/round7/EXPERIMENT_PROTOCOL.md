@@ -108,7 +108,11 @@
   Wilcoxon signed-rank test (zeros dropped). Holm correction over the external baselines, and separately over the
   ablations.
 - **Significance (r7-llm review).** A difference is called significant only when at least 6 pairs differ and the
-  Wilcoxon p is below 0.05, whatever the bootstrap CI. A percentile CI over mostly tied pairs is anti-conservative:
+  Wilcoxon p is below 0.05, whatever the bootstrap CI.
+  - Which p (set 2026-11-18, before any val or test run): on val and test, a comparison inside a Holm family (the
+    external baselines; the ablations and matched controls) is called significant on its **Holm-adjusted** Wilcoxon
+    p; the raw p is reported beside it. A comparison outside every family (the primary method vs LLM-direct, one
+    pre-registered test) uses the raw p. On dev, raw p is used for the go / redesign decisions and the tables say so. A percentile CI over mostly tied pairs is anti-conservative:
   5 W / 25 T / 0 L gives a CI above 0 with exact p 0.0625.
 - **Regression check.** A change is accepted on val only if no circuit type loses more than 0.02 DF-X_all, or loses
   success rate, beyond the CI.
@@ -196,6 +200,13 @@ The plan therefore:
     Their val accuracy is equal (x 0.706 vs 0.707, y 0.788 vs 0.788).
 - **Val go/no-go:** 60 val pairs (20 per tier), once per accepted change. This is also the cross-type regression
   check.
+  - The 60 pairs are `data/r7_bench/VAL_SUBSETS.json:val60` (`scripts/r7/val_subsets.py`; fixed 2026-11-18, before
+    any val run, from val metadata only). Per tier 20 pairs of the test population (reference "exact"), picked
+    round-robin over circuit types in name order, each type in sha256(id) order, as dev_confirm90's extension.
+    Realised: 13 types, 5 sources, 19 hierarchical.
+  - With 2 to 7 pairs per type, the type regression check on val60 has little power. A type loss beyond 0.02 on val60
+    is therefore checked again on the deterministic arms over the whole val split before it blocks a change; the
+    model arms are not re-run on more val pairs.
 - **Test:**
   - The method, LLM-direct, and all deterministic arms run on the full pre-registered `test_llm` subset (573).
   - The deterministic arms also run on the full test split.

@@ -1,0 +1,41 @@
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Netlist to schematic.} Early work routed transistor schematics for appearance~\cite{leeschem} and
+visualised analog circuits~\cite{arsintescu}; commercial tools import netlists as
+schematics~\cite{virtuososch,spicevision}, and patents describe template- and grid-based
+generation~\cite{patcadence,patmentor}. Layered graph drawing with port constraints~\cite{elk} places nodes in layers
+along the edge direction and routes orthogonally, without analog conventions. Hsu and Lin~\cite{hsulin} classify
+building blocks and place them by reinforcement learning. Weave~\cite{weave} combines layered layout with placement
+patterns and checks connectivity by a round trip of its LTspice output. Schemato~\cite{schemato} fine-tunes an LLM
+to emit LTspice files, CircuitLM~\cite{circuitlm} drafts schematics from natural-language prompts with several
+agents, and EEschematic~\cite{eeschematic} lets a multimodal LLM place devices from substructure examples, wires
+them by fixed code and corrects placement and wiring from rendered pictures (visual chain of thought). Two open
+agent tools are closest to our setting. The tool virtuoso-bridge-lite~\cite{vbridge} connects agents to a
+commercial schematic editor. Its planner assigns grid slots by fixed rules (rows by device polarity, columns in name
+order, declared differential pairs), joins terminals by net labels instead of wires and reports which soft rules it
+relaxed; its import into the editor checks and verifies a schematic twice, requires identical results and verifies
+the installed cell again. The analog-canvas editor~\cite{analogcanvas} gives an LLM agent a schematic canvas with
+transactional placement and wiring and review of rendered pictures; its batch harness grades the netlist exported
+from a drawing against a reference by name-insensitive graph isomorphism and by device name. Unless the source
+carries layout records, its netlist import puts devices on a plain grid in source order and port pins on sides
+chosen by name and connectivity, draws no wires (missing connections are shown as guides) and leaves the layout to
+the agent. What is missing is one gate for all compared methods together with a fidelity measure: to our knowledge,
+no comparison of such generators accepts a drawing from any method only after the target editor itself has saved,
+reopened and netlisted it and that netlist matches the input by name, models and parameters included, and by graph
+isomorphism, and then measures how closely the accepted drawings follow official ones.
+
+\textbf{Schematic image to netlist.} The inverse task reads published figures. AMSNet~\cite{amsnet,amsnet2},
+Masala-CHAI~\cite{masalachai}, Netlistify~\cite{netlistify}, Image2Net~\cite{image2net} and SINA~\cite{sina}
+detect components and connections and assemble netlists. AMSNet and Image2Net release their circuit figures with
+netlists, as do the corpora AnalogGenie~\cite{analoggenie}, AnalogRetriever~\cite{analogretriever} and
+CircuitThink~\cite{circuitthink}. We reuse the figures of these five corpora, through exact-geometry redraws, as
+official reference drawings (Section~\ref{sec:setup}). To our knowledge, no evaluation has measured how closely
+generated drawings reproduce the official drawings of the same circuits across sources, circuit types and circuit
+sizes.
+
+\textbf{LLM agents for analog design.} LLMs generate topologies and
+netlists~\cite{analogcoder,analogcoderpro,analoggenie,lamagic,analogxpert} and size
+circuits~\cite{adollm,anaflow}. Their output is a netlist or a sizing. This work addresses the step after it: an
+LLM drafts the schematic of a given netlist as an analog engineer would, and the editor checks every version before
+it is delivered.
