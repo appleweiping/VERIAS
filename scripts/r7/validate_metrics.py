@@ -6,6 +6,8 @@
 2. Reference noise: the same official figure transcribed twice - by the round-6 agent annotation
    (data/r6_bench, approximate) and by the analog-canvas Gallery redraw (exact) - scored against each other.
    Their agreement bounds what any method can be expected to reach.
+Every number is reported under DF-X version 2 (n2s.fidelity.DFX_VERSION, the endpoint) and, for comparison with
+records scored before it, version 1 ('arms_v1', 'reference_noise_v1'; per-row '<term>_v1').
 Writes results/r7/metric_validation.json.
 """
 from __future__ import annotations
@@ -26,6 +28,13 @@ from n2s.drawing import Drawing  # noqa: E402
 
 BENCH = ROOT / "data/external/r7_bench"
 TERMS = ["DF_X", "tau_x_abs", "tau_y_pos", "row_ari", "col_ari", "orient_inv", "pair_recall", "port_side", "label_f1"]
+
+
+def v1(s: dict, t: str):
+    """Term `t` of a version-2 score under DF-X version 1 (the score carries both)."""
+    if t == "DF_X":
+        return s.get("DF_X_v1")
+    return (s.get("v1") or {}).get(t, s.get(t))
 
 
 def summ(rows, key):
@@ -62,11 +71,14 @@ def main() -> int:
             try:
                 ident = {n: n for n in d.devices if n in ref.devices}
                 s = F.score(d, ref, ident)
-                arms[k].append({t: s.get(t) for t in TERMS} | {"pair": pid, "type": r["type"], "complexity": r["complexity"]})
+                arms[k].append({t: s.get(t) for t in TERMS} | {f"{t}_v1": v1(s, t) for t in TERMS} |
+                               {"pair": pid, "type": r["type"], "complexity": r["complexity"]})
             except Exception as e:  # noqa: BLE001
                 arms[k].append({"pair": pid, "error": f"{type(e).__name__}: {str(e)[:120]}"})
-    out = {"n_pairs": len(dev), "arms": {k: {t: summ(v, t) for t in TERMS} | {"errors": sum(1 for x in v if "error" in x)}
-                                         for k, v in arms.items()}}
+    out = {"dfx_version": F.DFX_VERSION, "n_pairs": len(dev),
+           "arms": {k: {t: summ(v, t) for t in TERMS} | {"errors": sum(1 for x in v if "error" in x)}
+                    for k, v in arms.items()},
+           "arms_v1": {k: {t: summ(v, f"{t}_v1") for t in TERMS} for k, v in arms.items()}}
     # ---- reference noise: r6 annotation vs Gallery redraw of the same figure
     noise = []
     for r in man["pairs"]:
@@ -82,17 +94,23 @@ def main() -> int:
             gal = Drawing.from_json(gpath.read_text())
             s = F.best_score(ann, gal)
             noise.append({"pair": r["id"], "gallery": gid} | {t: s.get(t) for t in TERMS} |
-                         {"matched": s.get("matched", s.get("n_maps"))})
+                         {f"{t}_v1": v1(s, t) for t in TERMS} | {"matched": s.get("matched", s.get("n_maps"))})
         except Exception as e:  # noqa: BLE001
             noise.append({"pair": r["id"], "gallery": gid, "error": f"{type(e).__name__}: {str(e)[:120]}"})
     out["reference_noise"] = {"pairs": len(noise), "scored": sum(1 for x in noise if "error" not in x and x.get("DF_X") is not None),
                               **{t: summ([x for x in noise if "error" not in x], t) for t in TERMS}, "rows": noise}
+    out["reference_noise_v1"] = {"pairs": len(noise),
+                                 "scored": sum(1 for x in noise if "error" not in x and x.get("DF_X_v1") is not None),
+                                 **{t: summ([x for x in noise if "error" not in x], f"{t}_v1") for t in TERMS}}
     (ROOT / "results/r7").mkdir(parents=True, exist_ok=True)
     (ROOT / "results/r7/metric_validation.json").write_text(json.dumps(out, indent=1, default=str))
     for k, v in out["arms"].items():
         print(k, {t: v[t]["mean"] for t in TERMS}, "errors", v["errors"])
-    rn = out["reference_noise"]
-    print("reference noise", rn["pairs"], rn["scored"], {t: rn[t]["mean"] for t in TERMS})
+    for k, v in out["arms_v1"].items():
+        print(k, "v1", {t: v[t]["mean"] for t in TERMS})
+    for key in ("reference_noise", "reference_noise_v1"):
+        rn = out[key]
+        print(key, rn["pairs"], rn["scored"], {t: rn[t]["mean"] for t in TERMS})
     return 0
 
 

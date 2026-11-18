@@ -40,8 +40,36 @@
   Node CLI.
 
 ## Endpoints
-- **Primary: DF-X_all.** Fidelity to the official drawing (`n2s.fidelity`, name-bound device map). A failed pair
-  counts 0, so failures stay in every denominator.
+- **Primary: DF-X_all under DF-X version 2** (`n2s.fidelity.DFX_VERSION = 2`; set 2026-11-18, before any val or
+  test read). Fidelity to the official drawing (`n2s.fidelity.score`, name-bound device map): the mean of the
+  defined terms among tau_x_abs, tau_y_pos, row_ari, col_ari, orient_inv, pair_recall, port_side and label_f1. An
+  undefined term leaves the mean, which is taken over the remaining terms. A failed pair counts 0, so failures stay
+  in every denominator.
+- **DF-X version 2 vs version 1** (version 1 = DF-X as first frozen). Two changes, each a measured artefact on dev
+  (LLM_SPEC.md R0; DEV_LOG.md, R0 entry). Nothing else differs.
+  1. *Orientation ignores a switch's control pins (cp, cn).* A switch is oriented by its switched branch p-n, as a
+     two-terminal part: its axis, and which end is up or left, with the ends matched through the net map.
+     - Why: the official drawings draw switches without control pins (230 of 232 dev official switches have 2 pins,
+       2 have 3). Our xschem symbol has 4 pins. Under version 1 the 4-pin switch had no orientation descriptor, so it
+       never agreed with the reference.
+     - Effect on LLM-direct (dev_confirm90): switched capacitor 0.463 -> 0.522, +0.002 over the 90 pairs.
+  2. *label_f1 is undefined when the reference has no label nets*, whatever the candidate draws.
+     - Why: F1 against an empty set is 0 as soon as one net is labelled, the same score as getting every label of a
+       labelled drawing wrong. Version 1 was also asymmetric: an arm that drew no label on such a pair had the term
+       dropped, while an arm that drew one label got 0.
+     - Effect: 10 of the 90 dev_confirm90 pairs (6 amplifiers); +0.010 over the 90 for LLM-direct.
+  - **Not changed:** rails stay in label_f1. Dropping them moves DF-X the other way (-0.007) and is not an artefact.
+  - **Consequence:** DF-X no longer sees over-labelling on a reference without label nets. That stays visible in the
+    labels and markers ratios (secondary) and in the selection's label-excess term.
+  - **Version 1 stays a column.** A version-2 score carries the version-1 score of the same drawing (`DF_X_v1`, its
+    net-dependent terms under `v1`), computed in full: its own twin-net completion, and its own best map in
+    `best_score`. `analyze7.py --dfx 1` tabulates it. Records scored before version 2 are re-scored offline from
+    their saved drawings (`scripts/r7/rescore_dfx.py`; it checks that the recomputed version 1 equals the
+    record's value). `analyze7.py --dfx 2` refuses records that carry version 1 only, so a table never mixes the
+    two versions.
+  - **Shift on the existing dev records** (427 records, version 1 reproduced exactly on all): every arm goes up,
+    by +0.007 (external grid baselines) to +0.025 (oracle, candidate B); no pair goes down. Paired differences
+    between arms move by at most 0.009. Twin-transcription ceiling: 0.801 under version 2, 0.785 under version 1.
 - **Secondary:**
   - success rate: deliverable means name-bound exact + isomorphic through xschem's own netlist + round-trip stable +
     no gate error;
@@ -57,8 +85,9 @@
   Holm correction over the external baselines, and separately over the ablations.
 - **Regression check.** A change is accepted on val only if no circuit type loses more than 0.02 DF-X_all, or loses
   success rate, beyond the CI.
-- **Reference noise.** The agreement of two independent transcriptions of the same figure (DF-X 0.79 on dev) bounds
-  attainable fidelity; it is reported next to every headline number.
+- **Reference noise.** The agreement of two independent transcriptions of the same figure bounds attainable fidelity.
+  It is reported next to every headline number: DF-X 0.801 under version 2 (0.785 under version 1), on the 31
+  matched dev twins, all AnalogGenie (`scripts/r7/validate_metrics.py`, `results/r7/metric_validation.json`).
 
 ## Budget
 - **Model:** Claude Opus 5.5 through Claude Code on the subscription for every model-in-the-loop arm.

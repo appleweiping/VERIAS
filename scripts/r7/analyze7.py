@@ -11,6 +11,11 @@ A pair whose record of any arm carries infra_error (the model call failed for in
 limit, ...) is not a method failure: it leaves every table (all arms, so the comparison stays paired) and is listed
 in its own section; re-run it (run_studio.py --resume).
 
+DF-X version (--dfx, default n2s.fidelity.DFX_VERSION = 2, the endpoint in EXPERIMENT_PROTOCOL.md): a version-2
+record carries both scores (DF_X, and DF_X_v1 with the version-1 terms under 'v1'); a record scored before version 2
+has DF_X = version 1 only. --dfx 2 refuses (exit 2) an arm with such records: re-score them offline first
+(scripts/r7/rescore_dfx.py, then --root runs/r7_dfx2). --dfx 1 reads the version-1 score of either kind.
+
 Usage: python scripts/r7/analyze7.py --split dev --arms rules,prior,llm_direct --out results/r7/dev_tables.md
 """
 from __future__ import annotations
@@ -26,6 +31,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TERMS = ["tau_x_abs", "tau_y_pos", "row_ari", "col_ari", "orient_inv", "pair_recall", "port_side", "label_f1"]
+DFX_DEFAULT = 2                     # n2s.fidelity.DFX_VERSION (not imported: the analyzer runs without the package)
+DFX = DFX_DEFAULT                   # the version this run reads (--dfx)
 
 
 def load(split, arm, root=None):
@@ -74,9 +81,38 @@ def success(r) -> bool:
     return bool(r.get("xs_named_ok") and r.get("xs_iso") and (rt.get("identical") or rt.get("semantic", True)))
 
 
+def dfx_version(d: dict) -> int:
+    """DF-X version of a score dict: records scored before version 2 carry no 'dfx_version' (version 1)."""
+    return int(d.get("dfx_version") or 1)
+
+
+def term(d: dict, t: str, version: int | None = None):
+    """Term `t` (or 'DF_X') of a score dict under DF-X `version` (default: --dfx); None when the dict was not scored
+    under that version."""
+    version = DFX if version is None else version
+    if not d:
+        return None
+    have = dfx_version(d)
+    if have == version:
+        return d.get(t)
+    if version == 1 and have >= 2:
+        v1 = d.get("v1") or {}
+        return v1.get(t) if t in v1 else d.get(t)
+    return None
+
+
+def version_problems(arm, rows, key="df_named") -> list:
+    """Why an arm cannot be tabulated under --dfx: records scored only under an older DF-X version."""
+    old = sorted(p for p, r in rows.items() if (r.get(key) or {}) and dfx_version(r[key]) < DFX)
+    if old:
+        return [f"{arm}: {len(old)} records scored under DF-X v1 only, --dfx {DFX} needs v{DFX} "
+                f"(re-score with scripts/r7/rescore_dfx.py; e.g. {', '.join(old[:3])})"]
+    return []
+
+
 def df(r, key="df_named"):
     d = (r or {}).get(key) or {}
-    v = d.get("DF_X")
+    v = term(d, "DF_X")
     return v if isinstance(v, (int, float)) else None
 
 
@@ -113,7 +149,7 @@ def summarise(arm_rows, pairs):
     out = {"n": n, "success": sum(ok) / n if n else None, "DF_X_all": fmean(df_all), "DF_X_ok": fmean(df_ok),
            "n_ok": len(df_ok)}
     for t in TERMS:
-        out[t] = fmean([((arm_rows.get(p) or {}).get("df_named") or {}).get(t) for p, s in zip(pairs, ok) if s])
+        out[t] = fmean([term((arm_rows.get(p) or {}).get("df_named") or {}, t) for p, s in zip(pairs, ok) if s])
     rd = [((arm_rows.get(p) or {}).get("df_named") or {}) for p, s in zip(pairs, ok) if s]
     out["crossings"] = fmean([x.get("crossings_cand") for x in rd])
     out["bends"] = fmean([x.get("bends_cand") for x in rd])
@@ -137,10 +173,20 @@ def main() -> int:
     ap.add_argument("--root", default="", help="runs root (default runs/r7)")
     ap.add_argument("--allow-mixed", action="store_true",
                     help="tabulate arms whose records mix code versions / kinds / harnesses (exploration only)")
+    ap.add_argument("--dfx", type=int, choices=(1, 2), default=DFX_DEFAULT,
+                    help="DF-X version to read (2: the endpoint; 1: DF-X as first frozen, for old comparisons)")
     a = ap.parse_args()
+    global DFX
+    DFX = a.dfx
     arms = a.arms.split(",")
     man = {r["id"]: r for r in json.loads((ROOT / "data/r7_bench/manifest.json").read_text())["pairs"]}
     data = {arm: load(a.split, arm, a.root or None) for arm in arms}
+    vprobs = [x for arm, rows in data.items() for x in version_problems(arm, rows)]
+    if vprobs:
+        print(f"refused (DF-X v{DFX} is not in these records):")
+        for x in vprobs:
+            print("  " + x)
+        return 2
     probs = [x for arm, rows in data.items() for x in mixing_problems(arm, rows)]
     if probs and not a.allow_mixed:
         print("refused (a table never mixes code versions, record kinds or harnesses; --allow-mixed to override):")
@@ -151,7 +197,9 @@ def main() -> int:
     attempted = [set(d) for d in data.values() if d]
     pairs = sorted(set.intersection(*attempted) if (a.common and attempted) else set.union(*attempted)) if attempted else []
     pairs = [p for p in pairs if p not in infra]
-    lines = [f"# Round-7 results: split {a.split}, arms {', '.join(arms)} ({len(pairs)} pairs)", ""]
+    lines = [f"# Round-7 results: split {a.split}, arms {', '.join(arms)} ({len(pairs)} pairs)", "",
+             f"DF-X version {DFX}" + (" (the endpoint)" if DFX == DFX_DEFAULT else " (superseded; comparison only)"),
+             ""]
     if probs:
         lines += ["**Mixed records (--allow-mixed):** " + "; ".join(probs), ""]
     if infra:

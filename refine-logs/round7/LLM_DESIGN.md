@@ -188,3 +188,43 @@ what the look → fix loop, the brief and the exemplars must improve. Pin keys a
 (`tools.PLAN_KEYS`, `PLAN_SCHEMA`) but not part of the model-facing `draw_plan` schema (`MODEL_PLAN_SCHEMA`); the
 driver draws B with `draw_plan {"from": "v<draft>"}`. On a pinned version the soft plan ops (relate, group,
 order_groups, stack) are refused with a pointer to `place`, and plan ops address the drawn grid.
+
+## 7. LLM-side changes from the layout-judgement diagnosis (LLM_SPEC.md R0-R9)
+
+### R0 (prerequisite, a metric change, not an LLM change): DF-X version 2
+
+Two artefacts of DF-X, measured on dev (LLM_LENSES.md, verify lens), are removed before any comparison of the R1-R9
+changes. The definition below is the protocol's endpoint (EXPERIMENT_PROTOCOL.md, Endpoints), set before any val
+or test read.
+
+**Design** (`src/n2s/fidelity.py`):
+- `DFX_VERSION = 2`; `score(..., version=2)` and `best_score(..., version=2)` are the defaults, and `version=1` gives
+  DF-X as first frozen.
+- A version-2 score also carries the version-1 score of the same drawing: `DF_X_v1`, and its net-dependent terms
+  under `v1`. It is computed in full: its own twin-net completion, and in `best_score` its own best map
+  (`v1.map_index`). Every record written from now on therefore holds both versions.
+- Orientation: `orient_view(dev, version)` drops `CONTROL_PINS` (`{"switch": ("cp", "cn")}`) before
+  `drawing.orientation_descriptor` and before the pin-role map. A switch is then compared as a two-terminal part:
+  its axis, and which end is up or left, with the ends matched through the net map. Version 1, and every other
+  device, is unchanged. `drawing.py` is not touched.
+- label_f1: under version 2, an empty reference label set makes the term undefined (`label_f1_undefined = "no label
+  nets in ref"`; tp 0, fp = drawn label nets, fn 0). As for every undefined term, DF-X is the mean of the remaining
+  terms (`df_terms`).
+- The terms that do not depend on the net map are the same in both versions. Mirror pairs are transistor-only, so
+  they are unaffected.
+- `scripts/r7/analyze7.py --dfx {2,1}` (default 2) reads either version. It refuses records that carry version 1
+  only. `scripts/r7/rescore_dfx.py` re-scores saved records from their drawings and checks that the recomputed
+  version 1 equals the record's value. `scripts/r7/validate_metrics.py` reports both versions, including the
+  twin-transcription ceiling.
+
+**Endpoint text** (EXPERIMENT_PROTOCOL.md):
+> Primary: DF-X_all under DF-X version 2 (`n2s.fidelity.DFX_VERSION = 2`; set 2026-11-18, before any val or test
+> read). [...] Version 2 differs from version 1 in two places, each a measured artefact on dev: orientation ignores
+> a switch's control pins (cp, cn), and label_f1 is undefined when the reference has no label nets. Nothing else
+> differs. Version 1 stays a column.
+
+**Not done, as the spec says:** rails stay in label_f1 (dropping them: -0.007).
+
+**Effect:** offline numbers are in DEV_LOG.md (R0 entry). LLM-direct dev_confirm90 moves 0.622 -> 0.634. Every arm
+goes up (+0.007 to +0.025) and no pair goes down. Paired differences between arms move by at most 0.009. The twin
+ceiling moves 0.785 -> 0.801.

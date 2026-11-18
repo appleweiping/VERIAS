@@ -132,3 +132,103 @@ Reading:
 Decision: the loop as built is presentation polish, not an LLM contribution to the arrangement. Redesign after the
 diagnosis (what feedback or knowledge would change the arrangement), and re-measure after the engine readability
 changes (B's readability, selection).
+
+## 2026-11-18: R0, DF-X version 2 (two metric artefacts removed); existing dev records re-scored offline
+
+Change: `src/n2s/fidelity.py`, `DFX_VERSION = 2`. Orientation ignores a switch's control pins (cp, cn), and label_f1
+is undefined when the reference has no label nets. Version 1 is carried alongside (`DF_X_v1`). The endpoint
+definition is in EXPERIMENT_PROTOCOL.md (Endpoints), and the design is in LLM_DESIGN.md section 7.
+
+Re-score (no model calls):
+`scripts/r7/rescore_dfx.py --split dev --src <live checkout>/runs/r7 --arms <all below> --summary results/r7/dfx_v2_rescore.json`
+- Each record's drawing is read back from its saved version: found by the delivered file's sha, or for LLM-direct
+  by `scored_version`.
+- The recomputed version 1 equals the record's DF-X on **427 of 427** records.
+- Re-scored records are in `runs/r7_dfx2/dev/` (local, not committed); `analyze7.py --root runs/r7_dfx2 --dfx 2`
+  tabulates them.
+
+| arm (records) | n | DF-X_all v1 | v2 | shift [95% CI] | pairs up / down | pairs touched: empty ref labels / switch |
+|---|---|---|---|---|---|---|
+| llm_direct (dev_confirm90) | 90 | 0.622 | 0.634 | +0.012 [+0.006, +0.020] | 14 / 0 | 10 / 4 |
+| llm_direct, its probe30 pairs | 30 | 0.628 | 0.644 | +0.016 [+0.004, +0.032] | 5 / 0 | 5 / 0 |
+| draft_only@llm_draft_loop (A) | 30 | 0.647 | 0.665 | +0.019 [+0.004, +0.035] | 5 / 0 | 5 / 0 |
+| draft_plan_only@llm_draft_loop (B) | 30 | 0.655 | 0.680 | +0.026 [+0.010, +0.044] | 7 / 0 | 7 / 0 |
+| llm_draft@llm_draft_loop | 30 | 0.646 | 0.668 | +0.022 [+0.007, +0.039] | 6 / 0 | 6 / 0 |
+| llm_draft_loop | 30 | 0.645 | 0.666 | +0.022 [+0.007, +0.039] | 6 / 0 | 6 / 0 |
+| rules | 30 | 0.508 | 0.525 | +0.017 [+0.006, +0.029] | 7 / 0 | 7 / 0 |
+| prior | 30 | 0.592 | 0.610 | +0.018 [+0.007, +0.030] | 7 / 0 | 7 / 0 |
+| oracle | 30 | 0.732 | 0.757 | +0.024 [+0.010, +0.041] | 7 / 0 | 7 / 0 |
+| elk | 30 | 0.207 | 0.215 | +0.008 [+0.003, +0.013] | 7 / 0 | 7 / 0 |
+| vb_planner | 30 | 0.259 | 0.267 | +0.008 [+0.001, +0.015] | 5 / 0 | 7 / 0 (2 are failures, 0 both ways) |
+| ac_shelf | 30 | 0.237 | 0.243 | +0.007 [+0.003, +0.011] | 7 / 0 | 7 / 0 |
+| draft_only (standalone, live run; 30 records at read time) | 30 | 0.647 | 0.665 | +0.019 | 5 / 0 | 5 / 0 |
+| draft_only-noprior (live run; 7 records at read time) | 7 | 0.564 | 0.564 | 0 | 0 / 0 | 0 / 0 |
+
+Where the shift falls:
+- **LLM-direct, by type (n):**
+  - switched capacitor (3): +0.059, 0.463 -> 0.522. This is the switch artefact: i2n-810 0.515 -> 0.622, i2n-2032
+    0.570 -> 0.606, i2n-1880 0.305 -> 0.339. The fourth switch pair is ag-1157 (oscillator, +0.009).
+  - amplifier (14): +0.042 [+0.016, +0.070], 0.677 -> 0.720; 6 of the empty-reference pairs.
+  - small-signal (3): +0.046.
+  - logic (5): +0.029.
+  - filter, oscillator, power: <= +0.003.
+  - Every other type: 0.
+- **LLM-direct, by tier:** simple +0.025 [+0.009, +0.044], medium +0.008, complex +0.005.
+- **LLM-direct, by source:** analoggenie +0.000 (42), analogretriever +0.025 (23), image2net +0.016 (17),
+  amsnet +0.063 (4).
+- **The probe30 arms:**
+  - 7 pairs have no reference label nets: ar-2393, ar-3529, ar-4369 and ar-510 (amplifier), ar-3941 (small-signal),
+    ar-4585 (logic), i2n-1347 (power).
+  - The probe has no switch pair, so in the existing records only LLM-direct's 90 pairs see the switch change.
+  - Engine arms gain mostly on simple pairs: rules +0.033, oracle +0.044.
+
+Paired comparisons (DF-X_all, failures 0; bootstrap 95% CI; wins / ties / losses), v1 -> v2:
+
+| comparison (probe30) | v1 | v2 |
+|---|---|---|
+| draft_only - llm_direct | +0.019 [-0.014, 0.053] 14/3/13 | +0.021 [-0.013, 0.057] 14/3/13 |
+| draft_plan_only - llm_direct | +0.027 [-0.004, 0.058] 16/4/10 | +0.036 [+0.005, 0.069] 18/4/8 |
+| llm_draft - llm_direct | +0.018 [-0.015, 0.051] 14/3/13 | +0.023 [-0.011, 0.058] 15/3/12 |
+| llm_draft_loop - llm_direct | +0.017 [-0.015, 0.048] 14/3/13 | +0.022 [-0.011, 0.056] 15/3/12 |
+| prior - rules | +0.085 [0.046, 0.124] 23/1/6 | +0.085 [0.046, 0.124] 23/1/6 |
+| oracle - rules | +0.225 [0.174, 0.277] 27/1/2 | +0.232 [0.180, 0.287] 27/1/2 |
+| llm_direct - rules | +0.120 [0.077, 0.162] 25/0/5 | +0.119 [0.077, 0.161] 25/0/5 |
+| elk / vb_planner / ac_shelf - rules | -0.300 / -0.249 / -0.271 | -0.310 / -0.258 / -0.281 |
+
+Oracle selection (o2, re-scored per candidate): regret of llm_draft 0.0165 -> 0.0144 and of llm_draft_loop 0.0176
+-> 0.0162. The best candidate changes in 1 and 2 pairs.
+
+Twin-transcription ceiling (`scripts/r7/validate_metrics.py`; the round-6 annotation vs the Gallery redraw of the
+same figure; 89 dev twins, 31 matched, all AnalogGenie):
+- DF-X 0.785 -> **0.801** (median 0.833 -> 0.839).
+- label_f1 0.472 (n=31) -> 0.542 (n=27): 4 Gallery drawings have no label nets. Those 4 twins move 0.821 -> 0.958,
+  0.640 -> 0.747, 0.620 -> 0.709 and 0.833 -> 1.000.
+- Orientation is unchanged (no switch among the twins).
+- Metric sanity on 300 dev pairs: self 1.0 and mirror 0.943 are unchanged. Content-free 0.274 -> 0.280, random
+  0.228 -> 0.234, VB planner 0.331 -> 0.343, AC shelf 0.268 -> 0.277.
+- Version 1 reproduces the first validation exactly except AC shelf port_side 0.599 -> 0.600. That is drift in the
+  baseline's drawing since that commit; port_side is the same in both versions.
+
+Reading:
+1. **This is a metric correction, not an improvement**, and it was decided from dev records (the lens), before any
+   val or test read. Every arm goes up and no pair goes down. On the affected pairs, the shift grows with the arm's
+   level: dropping a 0 from an eight-term mean raises it by one seventh of the remaining mean. So stronger arms
+   gain a little more, and the spread between arms widens slightly (by at most 0.009 in a paired difference).
+2. **Version 1 was asymmetric between arms.**
+   - On ar-4585 and ar-510, LLM-direct and the draft A drew no label net, so the term was already dropped for them.
+   - B drew a rail as per-piece markers (VCC on ar-4585, 0 on ar-510), which counts as a label net, so it got 0.
+     The rules and oracle drawings also label the ports of ar-510.
+   - Version 2 treats both the same. B gains +0.108 and +0.101 on those two pairs, i.e. +0.007 of the +0.009 by
+     which B - LLM-direct grows (+0.027 -> +0.036).
+   - It is a single probe30 comparison, so the CI that now excludes 0 is not a decision (LLM_SPEC detection
+     limits).
+3. **What version 2 no longer sees:** labels drawn where the official drawing has none. They stay visible in the
+   labels and markers ratios and in the selection's label-excess term.
+4. **Headroom framing:** quote the twin ceiling 0.801 (version 2) next to every headline number, not the oracle_pin
+   0.94.
+
+Open (a lead decision before the freeze): controlled sources are the same artefact. 176 of 177 dev official vccs
+and vcvs are drawn with 2 pins (vccs 164, vcvs 12; one vcvs has 4), while our symbol has 4. Under version 2 they
+still never agree on orientation. In dev_confirm90 this touches 2 pairs: ar-10 (vccs) 0.575 -> 0.591 and ar-3941
+(vcvs) 0.972 -> 1.000, i.e. +0.0005 over the 90. It is not included, because R0 named switches only. Including
+it is a one-entry change (`CONTROL_PINS`), and it would matter for small-signal test pairs.
