@@ -6,9 +6,12 @@ are infrastructure failures and left out); answered calls and live model latency
 EEschematic was shown (non-comment lines of eeschematic.json's 'netlist': devices, V sources, the helper supply).
 Prediction: calls per pair = the round-6b mean of the pair's size bin (<= 8, 9-16, > 16 netlist lines), capped at
 --max-calls; latency = calls x the round-6b mean live latency per call; plus a fixed per-pair overhead for the session,
-the gate and the evaluation. Pairs EEschematic cannot express (eeschematic.cannot_express on the flattened deck) cost
-no call. Dev subsets: the decks are read (dev only). Test subset: manifest metadata only (kinds of the top cell,
-n_dev_flat; a hierarchical pair is expressible with the dev hierarchical rate) - no test deck or reference is read.
+the gate and the evaluation. Pairs EEschematic cannot express (eeschematic.cannot_express on the flattened deck,
+including the round-7 rule for I sources) cost no call. Dev subsets: the decks are read (dev only), and the coverage
+figures of BASELINES.md are printed per subset ('coverage': expressible pairs that need only the release's device
+kinds, extension devices by kind, pairs with I sources, hierarchical pairs, pairs above 30 flattened devices).
+Test subset: manifest metadata only (kinds of the top cell, n_dev_flat; a hierarchical pair is expressible with the
+dev hierarchical rate) - no test deck or reference is read.
 
 Usage: python scripts/r7/eesch_cost_estimate.py --r6b /path/to/runs/r6b_final [--jobs 2] [--json out.json]
 """
@@ -25,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 BINS = ((0, 8), (9, 16), (17, 10 ** 6))
-SUPPORTED = {"nmos", "pmos", "vsrc", "res", "cap", "ind", "diode", "isrc", "npn", "pnp"}
+SUPPORTED = {"nmos", "pmos", "vsrc", "res", "cap", "ind", "diode", "npn", "pnp"}   # isrc: cannot_express
 OVERHEAD_S = 15.0          # session set-up, the pipeline's own renders, the gate (xschem x2, render), DF-X
 
 
@@ -102,6 +105,38 @@ def dev_sizes(subset: str) -> list:
     return out
 
 
+def dev_coverage(subset: str) -> dict:
+    """Coverage of the EEschematic arm on a dev subset (decks read, dev only): see the module docstring."""
+    from collections import Counter
+
+    from n2s.baselines import eeschematic as ee
+    from n2s.bench7 import load_design
+
+    ids = json.loads((ROOT / "data/r7_bench/DEV_SUBSETS.json").read_text())[subset]
+    man = {r["id"]: r for r in json.loads((ROOT / "data/r7_bench/manifest.json").read_text())["pairs"]}
+    out = {"pairs": len(ids), "expressible": 0, "release_only": [], "extension_devices": Counter(), "isrc_pairs": [],
+           "hierarchical_expressible": [], "over_30_flat_devices": 0, "not_expressible": {}}
+    for pid in ids:
+        deck = (ROOT / "data/external/r7_bench" / pid / "input.sp").read_text()
+        flat = load_design(deck, pid, flatten=True)
+        why = ee.cannot_express(flat, True)
+        if why:
+            out["not_expressible"][pid] = sorted({w.split("(", 1)[1].split(":", 1)[0] for w in why})
+            if any(d.kind == "isrc" for d in flat.devices):
+                out["isrc_pairs"].append(pid)
+            continue
+        out["expressible"] += 1
+        ext = [d.kind for d in flat.devices if d.kind in ee.EXT_KINDS]
+        out["extension_devices"].update(ext)
+        if not ext:
+            out["release_only"].append(pid)
+        if man[pid]["hierarchical"]:
+            out["hierarchical_expressible"].append(pid)
+        out["over_30_flat_devices"] += len(flat.devices) > 30
+    out["extension_devices"] = dict(sorted(out["extension_devices"].items()))
+    return out
+
+
 def test_sizes(subset: str, hier_rate: float) -> list:
     """Manifest metadata only: [(pair, netlist lines or None, hierarchical, weight)]; a hierarchical pair whose top
     kinds are supported counts with weight hier_rate (its sub-circuits are not looked at)."""
@@ -155,6 +190,7 @@ def main() -> int:
         out[s]["sizes"] = {"median": S.median([x[1] for x in rows if x[1] is not None]),
                            "max": max(x[1] for x in rows if x[1] is not None)}
         out[s]["not_expressible"] = [x[0] for x in rows if x[1] is None]
+        out[s]["coverage"] = dev_coverage(s)
     out["test_ablation"] = estimate(test_sizes("test_ablation", rate), m, a.jobs, a.max_calls)
     print(json.dumps(out, indent=1))
     if a.json:

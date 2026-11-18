@@ -1,30 +1,46 @@
 """Run the EEschematic baseline (Liu & Chitnis, arXiv 2510.17002; our re-implementation) on benchmark pairs under the
 same conditions as our arms: same input deck, same model (profile claude-code-opus, the protocol's model through
 Claude Code on the subscription), same replay cache and ledger, same gate (xschem save/reopen/netlist/verify) and
-the same evaluation (DF-X against the official drawing, as run7.py / run_direct.py).
+the same evaluation (DF-X against the official drawing, as run7.py / run_direct.py). The model budget is the
+exception: the protocol's 5-call cap does not apply (the published call structure needs many more calls; see
+refine-logs/round7/BASELINES.md and EXPERIMENT_PROTOCOL.md, Budget); a matched-budget row runs with --max-calls 5.
 
 Usage:
   python scripts/r7/run_eesch.py --split dev --subset dev_probe30 --jobs 2
   python scripts/r7/run_eesch.py --split dev --ids ag-52,ag-217 --out-root /tmp/ee_smoke --allow-dirty
-Writes <out-root>/<split>/eeschematic/<pair>/ (the session: v0/, final/ when deliverable, eeschematic.json = the
+  python scripts/r7/run_eesch.py --split dev --subset dev_probe30 --jobs 2 --max-calls 5   # matched budget (replays)
+Writes <out-root>/<split>/<arm>/<pair>/ (the session: v0/, final/ when deliverable, eeschematic.json = the
 pipeline's netlist, final JSON schema and info; record.json) and appends one record per pair to
-<out-root>/<split>/eeschematic.jsonl; model calls go to <out-root>/<split>/eeschematic_ledger.jsonl.
+<out-root>/<split>/<arm>.jsonl; model calls go to <out-root>/<split>/<arm>_ledger.jsonl. <arm> is 'eeschematic' at
+the default call guard and 'eeschematic+calls<N>' at any other (arm_label), so two budgets never share a table.
 
 Per pair (n2s.baselines.eeschematic7.run): the deck flattened as the original reads it -> the EEschematic pipeline
 (placement, optimisation, ports, deterministic wiring, <= 10 placement VCoT rounds, <= 20 wiring rounds as 4 x 5,
 junctions, source column), every model call through the model layer -> its drawing with its own symbol geometry ->
-ensure_ports -> Session.from_drawing (the gate) -> finalize when deliverable. The record has the keys analyze7 reads
-(pair, arm, split, harness, code_version, deliverable, xs_named_ok, xs_iso, stable, xs_named_diffs, gate_error,
-df_named, df_best, compact, calls, calls_cached, out_tokens, in_tokens, model_latency_s, time, cost_usd_notional,
-infra_error, steps) plus the pipeline's own figures (ee: VCoT rounds, its own check verdicts, JSON fallbacks, budget
-hit, ...), hierarchy (flattened decks), unsupported (devices without an EEschematic model: the pair fails without a
-model call), failure (why a pair is not deliverable). df_named / df_best / compact are scored on the delivered
-drawing read back from its saved file, or - nothing deliverable - on the staged version (as run_direct.py; analyze7
-counts such a pair 0 in DF_X_all).
+place_ports (ensure_ports with a connectivity guard) -> Session.from_drawing (the gate) -> finalize when deliverable.
+The record has the keys analyze7 reads (pair, arm, split, harness, code_version, deliverable, xs_named_ok, xs_iso,
+stable, xs_named_diffs, gate_error, df_named, df_best, compact, calls, calls_answered, calls_cached, out_tokens,
+in_tokens, model_latency_s, time, cost_usd_notional, infra_error, steps, couplings_added, budget_hit) plus:
+  * ee: the pipeline's own figures (VCoT rounds, its own check verdicts, JSON fallbacks, duplicate glyphs, device-type
+    mismatches, ports by name / stubbed, ...);
+  * hierarchy (flattened decks); unsupported (devices without an EEschematic model: the pair fails without a model
+    call); failure (why a pair is not deliverable);
+  * device_scope: 'release' (MOSFETs and V sources only, as the release models them) or 'extension' (the deck needs
+    our R/C/L/D/BJT extension);
+  * df_named / df_best / compact are scored on the delivered drawing read back from its saved file, or - nothing
+    deliverable - on the staged version (as run_direct.py; analyze7 counts such a pair 0 in DF_X_all);
+  * hierarchical_flat marks a hierarchical deck drawn flat: its name-bound DF-X covers the top-level devices only
+    (df_scope: n_common of the n_ref reference devices and of the n_cand drawn ones); analyze7 reports hierarchical
+    and flat pairs apart;
+  * df_x_without_port_terms: DF-X without port_side and label_f1 (this arm's ports are placed by our heuristic, not by
+    EEschematic);
+  * couplings_added: the K cards the framework completed - the gate's top-level completions plus the flattened
+    sub-circuit K cards (couplings_flattened, written before the gate).
 
 Budget: the paper's VCoT caps are fixed (eeschematic7.MAX_PLACE_ITERS / MAX_WIRE_ITERS); --max-calls (default 150, round
 6b's guard) stops the pipeline after that many answered calls, the drawing then goes on as it stands (recorded:
 config.max_calls, budget_hit). No wall-clock guard: a time cut would make a replayed run differ from the live one.
+A run at another --max-calls is its own arm (arm_label); run after the full run, it replays its calls from the cache.
 
 Provenance and resume: as run_direct.py - every record carries code_version (a dirty tree is refused without
 --allow-dirty), git_commit, claude_version and harness "run_eesch"; without --resume every selected pair is re-run
@@ -34,8 +50,11 @@ limit, ...) stops the pipeline and marks the record infra_error (re-run on --res
 a method failure).
 
 Pairs: --ids a,b | --subset <name> (data/r7_bench/DEV_SUBSETS.json: dev_probe30, dev_confirm90; with --i-am-frozen,
-TEST_SUBSETS.json: test_llm, test_ablation) | --per-tier N (run_direct.py's rule) | --limit N. The test split is
-refused unless --i-am-frozen and then restricted to the pre-registered test_llm subset (a model-in-the-loop arm).
+TEST_SUBSETS.json: test_llm, test_ablation) | --per-tier N (run_direct.py's rule) | --limit N. One of them is required
+(a whole split at about 50 calls per pair would use up the subscription). The test split is refused unless
+--i-am-frozen and then restricted to the pre-registered test_llm subset (a model-in-the-loop arm).
+The VCoT renderer is checked before the first pair (eeschematic7.render_check; refused without cairosvg); a render that
+fails during a pair stops its pipeline and marks the record infra_error ('render: ...').
 """
 from __future__ import annotations
 
@@ -77,6 +96,9 @@ def select_ids(split: str, *, ids: str = "", subset: str = "", per_tier: int = 0
     pairs or subsets."""
     if split == "test" and not frozen:
         raise PermissionError("the test split is locked until the freeze (pass --i-am-frozen at the frozen tag)")
+    if not (ids or subset or per_tier or limit):
+        raise ValueError("no pairs selected: pass --ids, --subset, --per-tier or --limit (a whole split is never "
+                         "run by default)")
     man = [r for r in json.loads(MANIFEST.read_text())["pairs"] if r["split"] == split]
     if split == "test":
         allowed = set(json.loads(TEST_SUBSETS.read_text())["test_llm"])
@@ -106,6 +128,13 @@ def select_ids(split: str, *, ids: str = "", subset: str = "", per_tier: int = 0
         return out
     man = sorted(man, key=h)
     return [r["id"] for r in (man[:limit] if limit else man)]
+
+
+def arm_label(max_calls: int) -> str:
+    """The arm name of a run: ARM at the default call guard, ARM+calls<N> at any other (module docstring)."""
+    from n2s.baselines import eeschematic7 as E7
+
+    return ARM if int(max_calls) == E7.MAX_CALLS else f"{ARM}+calls{int(max_calls)}"
 
 
 def last_records(log: Path) -> dict:
@@ -153,7 +182,13 @@ def failure(res: dict) -> str | None:
     c = v.checks or {}
     if c.get("error"):
         return f"gate error: {str(c['error'])[:300]}"
+    ee = res.get("ee") or {}
     why = []
+    if ee.get("duplicate_devices"):
+        why.append("EEschematic drew a device more than once (" + ", ".join(
+            f"{n} x{k}" for n, k in sorted(ee["duplicate_devices"].items()))[:200] + ")")
+    if ee.get("kind_mismatches"):
+        why.append("EEschematic drew another device type (" + "; ".join(ee["kind_mismatches"])[:200] + ")")
     if not c.get("named_ok"):
         why.append("name-bound comparison failed")
     if not c.get("iso"):
@@ -195,6 +230,12 @@ def evaluate(s, v, delivered: bool, ref) -> dict:
         out["df_best_error"] = f"{type(e).__name__}: {str(e)[:120]}"
     out["compact"] = F.compactness(dr)
     out["compact_ref"] = F.compactness(ref)
+    d = out["df_named"] or {}
+    out["df_scope"] = {"n_cand": len(dr.devices), "n_ref": len(ref.devices), "n_common": len(ident),
+                       "coverage_ref": round(len(ident) / max(1, len(ref.devices)), 4),
+                       "coverage_drawn": round(len(ident) / max(1, len(dr.devices)), 4)}
+    rest = [k for k in (d.get("df_terms") or []) if k not in ("port_side", "label_f1") and d.get(k) is not None]
+    out["df_x_without_port_terms"] = sum(d[k] for k in rest) / len(rest) if rest else None
     return out
 
 
@@ -211,6 +252,11 @@ def cost_fields(calls: list) -> dict:
             "cost_usd_notional": sp["cost_usd"], "steps": D.step_costs({"model_calls": calls})}
 
 
+def device_scope(ee: dict) -> str:
+    """'release' when every device is of a kind the release models (MOSFET, V source), else 'extension'."""
+    return "extension" if (ee or {}).get("extended_devices") else "release"
+
+
 def run_pair(pid: str, split: str, out_root, client_factory, *, code: dict | None = None, profile: str = "",
              max_calls: int | None = None, render: bool = True, time_limit: float = 5.0) -> dict:
     """One pair -> its record (written to <out>/record.json; the caller appends it to the arm's .jsonl). A record with
@@ -218,8 +264,9 @@ def run_pair(pid: str, split: str, out_root, client_factory, *, code: dict | Non
     from n2s.baselines import eeschematic7 as E7
 
     max_calls = E7.MAX_CALLS if max_calls is None else int(max_calls)
-    out = Path(out_root) / split / ARM / pid
-    rec = {"pair": pid, "arm": ARM, "split": split, "harness": HARNESS, **(code or {}), "profile": profile,
+    arm = arm_label(max_calls)
+    out = Path(out_root) / split / arm / pid
+    rec = {"pair": pid, "arm": arm, "split": split, "harness": HARNESS, **(code or {}), "profile": profile,
            "config": E7.config(max_calls)}
     why = guard_dir(out)
     if why:
@@ -236,20 +283,24 @@ def run_pair(pid: str, split: str, out_root, client_factory, *, code: dict | Non
         res = E7.run(deck, out, client, pid, max_calls=max_calls, render=render, time_limit=time_limit)
         s, v = res["session"], res["version"]
         c = (v.checks or {}) if v is not None else {}
+        gate_k = list(c.get("couplings_added") or [])                  # '<cell>/<K>' entries: cell schematics
         rec.update({"deliverable": bool(res["deliverable"]), "failure": failure(res),
                     "xs_named_ok": c.get("named_ok"), "xs_iso": c.get("iso"), "stable": c.get("stable"),
                     "xs_named_diffs": (c.get("diffs") or [])[:10], "gate_error": c.get("error"),
                     "findings": c.get("findings"), "gate_failed": c.get("gate_failed"),
                     "cells": v.metrics.get("cells") if v is not None else None,
-                    "couplings_added": c.get("couplings_added") if v is not None else None,
+                    "couplings_added": ([k for k in gate_k if "/" not in k] + list(res["couplings_flattened"]))
+                    if v is not None else None, "couplings_gate": gate_k,
                     "couplings_flattened": res["couplings_flattened"], "ports_added": res["ports_added"],
                     "sha": v.sha if v is not None else None, "t_stage": v.t_stage if v is not None else None,
                     "rung": None, "selected": res["final"]})
         rec.update(cost_fields(res["calls"]))
         rec["infra_error"] = str(res["infra_error"])[:300] if res["infra_error"] else None
+        h = res["hierarchy"]
         rec.update({"budget_hit": (res["ee"] or {}).get("budget_hit"), "unsupported": res["unsupported"],
-                    "hierarchy": res["hierarchy"], "renamed": res["renamed"], "ee": res["ee"],
-                    "pipeline_s": res["pipeline_s"]})
+                    "hierarchy": h, "hierarchical_flat": bool(h.get("hierarchical") and h.get("flattened")),
+                    "device_scope": device_scope(res["ee"]) if not res["unsupported"] else None,
+                    "renamed": res["renamed"], "ee": res["ee"], "pipeline_s": res["pipeline_s"]})
         rec.update(evaluate(s, v, bool(res["deliverable"]), ref))
     except Exception as e:  # noqa: BLE001
         rec["error"] = f"{type(e).__name__}: {str(e)[:300]}"
@@ -293,6 +344,11 @@ def main(argv=None, client_factory=None, code: dict | None = None) -> int:
     if not 0 < max_calls < E7.SAMPLE_STRIDE - 1:
         print(f"refused: --max-calls must be in 1..{E7.SAMPLE_STRIDE - 2}")
         return 2
+    why = E7.render_check()
+    if why:
+        print(f"refused: EEschematic's VCoT renderer (render.to_svg + cairosvg) does not run here: {why}")
+        return 2
+    arm = arm_label(max_calls)
     if code is None:
         from n2s.provenance import code_version
         code = code_version(model=True)
@@ -306,12 +362,12 @@ def main(argv=None, client_factory=None, code: dict | None = None) -> int:
         print(f"refused: {e}")
         return 2
     out_root = Path(a.out_root)
-    log = out_root / a.split / f"{ARM}.jsonl"
+    log = out_root / a.split / f"{arm}.jsonl"
     log.parent.mkdir(parents=True, exist_ok=True)
     if a.resume:
         done = resume_done(log, code["code_version"])
         ids = [i for i in ids if i not in done]
-    ledger = str(out_root / a.split / f"{ARM}_ledger.jsonl")
+    ledger = str(out_root / a.split / f"{arm}_ledger.jsonl")
     if client_factory is None:
         cache = a.cache_dir or os.environ.get("N2S_CACHE_DIR") or str(CACHE)
         mode = a.cache_mode or os.environ.get("N2S_CACHE_MODE") or None
@@ -320,7 +376,7 @@ def main(argv=None, client_factory=None, code: dict | None = None) -> int:
             from n2s.model import get_client
             return get_client(a.profile, cache_dir=cache, cache_mode=mode, ledger=ledger)
     E7.xschem_symbols()                     # register the generated symbols before the worker threads start
-    print(f"{ARM} {a.split}: {len(ids)} pairs ({code['code_version']}; max_calls {max_calls}; jobs {a.jobs})",
+    print(f"{arm} {a.split}: {len(ids)} pairs ({code['code_version']}; max_calls {max_calls}; jobs {a.jobs})",
           flush=True)
     lock = threading.Lock()
     with cf.ThreadPoolExecutor(max(1, a.jobs)) as ex:

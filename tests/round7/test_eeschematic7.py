@@ -6,9 +6,15 @@ scripted model clients only (n2s.model ScriptedClient; the Claude Code client wi
 2. The Claude Code client gets the images as files for its Read tool, before the prompt, with the neutral system text.
 3. A scripted model drives the full runner on two dev decks through the real xschem gate: complete records,
    deliverable drawings in EEschematic's own symbol geometry, the ledger meta; a second run replays every call.
-4. An infrastructure failure stops the pipeline and marks the record infra_error; --resume re-runs only that pair.
-5. Devices without an EEschematic model fail without a model call; the --max-calls guard; flattened names and K cards
-   of hierarchical decks; the generated device symbols of the xschem writer.
+4. An infrastructure failure stops the pipeline and marks the record infra_error; --resume re-runs only that pair;
+   a model outcome (Claude Code's error_max_turns) is the model's failure, not infrastructure; a failed render stops
+   the pipeline as infrastructure.
+5. Devices without an EEschematic model (and I sources) fail without a model call; the --max-calls guard and the
+   matched-budget arm; an explicit pair selection; flattened names and K cards of hierarchical decks (a correct flat
+   drawing is deliverable, drawn flat by the gate); the generated device symbols of the xschem writer.
+6. No repair of EEschematic's drawing (review regressions): a port stub never closes a net EEschematic left open,
+   duplicate glyphs are reported, a wrong device type is staged and reported, pins stay at EEschematic's terminals.
+7. analyze7's hierarchy, device-scope, scored-device and cost tables on the arm's records.
 """
 from __future__ import annotations
 
@@ -283,7 +289,7 @@ def grid_model():
             if not t or t[0][0] in "*." or t[0][0] in "Vv":
                 continue
             if t[0][0] in "Mm":
-                typ = "pFET" if "pfet" in line.lower() else "nFET"
+                typ = "pFET" if t[-1].lower() in ("pmos", "pfet") else "nFET"   # EEschematic's netlist: ... PMOS
                 comps.append(comp(typ, t[0], 0, y))
             else:
                 typ = {"R": "resistor", "C": "capacitor", "L": "inductor"}.get(t[0][0].upper(), "resistor")
@@ -310,10 +316,17 @@ def test_hierarchical_deck_is_drawn_flat_through_the_gate(tmp_path):
     assert rec["hierarchy"]["hierarchical"] and rec["hierarchy"]["flattened"] == ["X1"]
     assert rec["hierarchy"]["cells_kept"] == 0 and rec["hierarchy"]["n_devices_flat"] == 18
     assert rec["renamed"] == {"X1.LP": "LX1.LP", "X1.LS": "LX1.LS"} and rec["couplings_flattened"] == ["X1.K1"]
-    assert rec["cells"]["xfmr"]["unused"] is True                            # the gate's own cell, not drawn by EE
-    sch = (tmp_path / "dev/eeschematic/ag-591/v0/design.sch").read_text()
+    # a flat drawing instantiates no cell: the gate writes it flat (no engine-drawn cell schematic, no cell K card)
+    assert rec["cells"] is None and rec["couplings_added"] == ["X1.K1"] and rec["couplings_gate"] == []
+    job = tmp_path / "dev/eeschematic/ag-591"
+    assert not list(job.glob("v0/xfmr.*"))
+    sch = (job / "v0/design.sch").read_text()
     assert "name=LX1.LP" in sch and "name=X1.K1" in sch and "{n2s_dev_ee_ind.sym}" in sch
     assert rec["df_identity_devices"] == 16                                  # the top-level devices only
+    assert rec["hierarchical_flat"] and rec["df_scope"] == {"n_cand": 18, "n_ref": 17, "n_common": 16,
+                                                            "coverage_ref": round(16 / 17, 4),
+                                                            "coverage_drawn": round(16 / 18, 4)}
+    assert rec["device_scope"] == "extension" and not rec["ee"]["kind_mismatches"]
 
 
 def test_generated_device_symbols_in_the_writer():
@@ -335,3 +348,245 @@ def test_generated_device_symbols_in_the_writer():
     d2 = DDevice("M2", "nmos", x=0, y=0, pins={r: DPin(r, x, y, "") for r, x, y in house.pins}, symbol="nmos4")
     assert XS.solve_placement(d2).sym == "n2s_nmos4.sym"
     assert "n2s_kind=nmos" in XS.house_symbol_text("n2s_dev_ee_nfet.sym")
+
+
+# ============================================================================================ 6. no repair (review)
+def _split_net_drawing(end_x):
+    """Deck OUT = R1.n = R2.p; EEschematic's glyphs R1 (x 0..80) and R2 (x 200..280) and one OUT wire from R2.p that
+    stops at end_x (80: it reaches R1.n; 100 / 110: a corrected path that stops short), labelled as to_drawing does."""
+    from n2s.drawing import DWire
+
+    def res(name, x, pn, nn):
+        return DDevice(name, "res", x=x, y=0, pins={"p": DPin("p", x, 8, pn), "n": DPin("n", x + 80, 8, nn)},
+                       bbox=(x, 0, x + 80, 16), params={"value": "1k"}, symbol="n2s_dev_ee_res.sym")
+    dr = Drawing(name="t", unit=10.0)
+    dr.devices["R1"] = res("R1", 0, "A", "OUT")
+    dr.devices["R2"] = res("R2", 200, "OUT", "B")
+    dr.wires = [DWire("", [(200, 8), (end_x, 8)])]
+    E7.label_wires(dr)
+    return dr
+
+
+SPLIT_DECK = ".subckt dut A B OUT\nR1 A OUT 1k\nR2 OUT B 1k\n.ends dut\n.end\n"
+
+
+@pytest.mark.parametrize("end_x,ok", [(110, False), (100, False), (80, True)])
+def test_port_stub_never_closes_a_net_eeschematic_left_open(tmp_path, end_x, ok):
+    """Both pieces of a split net carry the net's label after to_drawing, so engine7's own label check would let a
+    port stub run from R1.n onto the dangling OUT wire and join the pieces (a failed drawing passing the gate);
+    place_ports' connectivity guard takes a stub that stays in its pin's own group, and the gate reports the split."""
+    import copy
+
+    from n2s.engine7 import ensure_ports
+    from n2s.studio.session import Session
+
+    E7.xschem_symbols()
+    dr = _split_net_drawing(end_x)
+    assert [w.net for w in dr.wires] == ["OUT"]
+    if not ok:
+        unguarded = copy.deepcopy(dr)
+        ensure_ports(unguarded, ["A", "B", "OUT"])
+        assert [(80, 8), (110.0, 8.0)] in [w.pts for w in unguarded.wires]      # the joining stub (the defect)
+        g = E7.Groups(dr)
+        assert not g.only_own(("P", "R1", "n"), (80, 8), (110.0, 8.0), "OUT")
+    s = Session(SPLIT_DECK, tmp_path / "s", "t", render=False)
+    assert E7.place_ports(dr, ["A", "B", "OUT"]) == ["A", "B", "OUT"]
+    v = s.from_drawing(dr, tag="ee", parent=None, source="baseline")
+    assert v.checks.get("error") is None and v.deliverable is ok, v.checks
+    if not ok:
+        assert any("source net OUT is split" in x for x in v.checks["diffs"])
+
+
+def _fixed_model(place, replies=None):
+    """A scripted EEschematic model with one fixed placement (kept by the optimisation, accepted by both checks);
+    replies {step: reply} override steps."""
+    def fn(req):
+        step = req.meta["step"]
+        if replies and step in replies:
+            return replies[step]
+        if step in ("place", "optimise"):
+            return "```json\n" + json.dumps(place) + "\n```"
+        if step == "optimise_query":
+            return '{"sub_circuits": []}'
+        return "```python\n[]\n```" if step == "wire_identify" else "Every device is aligned."
+    return fn
+
+
+def _ag52(mutate):
+    import copy
+
+    p = copy.deepcopy(PLACES["MXM3"])
+    mutate(p["componentInstances"])
+    return p
+
+
+@pytest.mark.parametrize("extra", [comp("pFET", "MXM3", 30, 20), comp("pFET", "XM3", 30, 20)])
+def test_duplicate_glyphs_are_reported_not_dropped(tmp_path, extra):
+    """Two glyphs of one deck device (the same name twice, or 'MXM3' and 'XM3'): the drawing keeps both, the extra
+    one as XM3~ee1, and the gate reports it - the delivered file never silently loses a glyph EEschematic drew."""
+    place = _ag52(lambda cs: cs.insert(0, extra))
+    inner = ScriptedClient(fn=_fixed_model(place))
+    rec = RUN.run_pair("ag-52", "dev", tmp_path, lambda: inner, code=dict(CODE))
+    assert rec["deliverable"] is False and rec["gate_error"] is None and rec["ee"]["duplicate_devices"] == {"XM3": 2}
+    assert any("XM3~ee1" in x for x in rec["xs_named_diffs"]) and "more than once" in rec["failure"]
+    job = tmp_path / "dev/eeschematic/ag-52"
+    names = json.loads((job / "v0/drawing.json").read_text())["devices"]
+    names = sorted(d["name"] for d in (names if isinstance(names, list) else names.values()))
+    assert names == ["XM1", "XM2", "XM3", "XM3~ee1"] and not (job / "final").exists()
+
+
+def test_a_wrong_device_type_is_staged_and_reported(tmp_path):
+    """The model types the PMOS load as nFET: the device is written as EEschematic drew it (an nFET glyph, no deck
+    attributes), so the gate stages the file and reports the device type instead of failing to write it."""
+    place = _ag52(lambda cs: cs[0].update(typeName="nFET"))
+    rec = RUN.run_pair("ag-52", "dev", tmp_path, lambda: ScriptedClient(fn=_fixed_model(place)), code=dict(CODE))
+    assert rec["gate_error"] is None and rec["deliverable"] is False and rec["df_named"] is not None
+    assert rec["ee"]["kind_mismatches"] == ["XM3: deck pmos, drawn nmos"]
+    assert "XM3: kind pmos drawn as nmos" in rec["xs_named_diffs"] and "another device type" in rec["failure"]
+    # the scripted grid model types the deck's PMOS correctly (EEschematic's netlist says PMOS, not pfet)
+    rec = RUN.run_pair("ag-52", "dev", tmp_path / "g", lambda: ScriptedClient(fn=grid_model()), code=dict(CODE))
+    assert rec["gate_error"] is None and rec["ee"]["kind_mismatches"] == []
+
+
+def test_pins_stay_at_eeschematic_terminals(tmp_path):
+    """Every pin of the delivered file (read back) is where EEschematic's own terminal table puts it (x10, y down)."""
+    from n2s.bench7 import load_design
+
+    run_main(tmp_path, ScriptedClient(fn=deck_model()))
+    for pid in PAIRS:
+        job = tmp_path / "dev/eeschematic" / pid
+        ej = json.loads((job / "eeschematic.json").read_text())
+        ctx = ee.normalize(load_design((BENCH / pid / "input.sp").read_text(), pid, flatten=True))
+        nodes, _ = ee.get_device_info(ej["schema"]["componentInstances"], ctx.ext_kind)
+        dr = XS.read_xschem(job / "final/design.sch", extra_dirs=[job / "final"])
+        n = 0
+        for key, (x, y, *_e) in nodes.items():
+            dev = ctx.orig_dev(key.split("_", 1)[1])
+            if dev not in dr.devices:                                     # supply / ground / port glyphs
+                continue
+            assert (x * 10, -y * 10) in [(q.x, q.y) for q in dr.devices[dev].pins.values()], (pid, key)
+            n += 1
+        assert n == sum(len(d.pins) for d in dr.devices.values()) > 0
+
+
+# ============================================================================================ 4. model / harness
+def test_max_turns_is_the_models_failure_not_infrastructure(tmp_path, monkeypatch):
+    """Claude Code's error_max_turns (the model spent its turns without answering) is answered, not retried: the
+    step fails, the pipeline goes on, the record carries no infra_error (a CLI timeout stays infrastructure)."""
+    monkeypatch.setattr(D, "_sleep", lambda s: None)
+    inner = ScriptedClient(fn=_fixed_model(PLACES["MXM3"], {"verify": {"error": "claude CLI: error_max_turns rc=1 "}}))
+    rec = RUN.run_pair("ag-52", "dev", tmp_path, lambda: inner, code=dict(CODE))
+    asked = [r.meta["step"] for r in inner.calls]
+    assert asked.count("verify") == 1 and rec["infra_error"] is None and rec["calls_infra_failed"] == 0
+    assert rec["calls"] == rec["calls_answered"] == len(asked) == 7 and "wire_identify" in rec["steps"]
+    assert rec["ee"]["llm_failed"] == 1 and any("ModelFailure" in e for e in rec["ee"]["errors"])
+    assert rec["deliverable"]
+    led = json.loads((tmp_path / "dev/eeschematic/ag-52/record.json").read_text())
+    assert led["ee"]["calls_by_step"]["verify"] == 1
+
+
+def test_a_failed_render_stops_the_pipeline_as_infrastructure(tmp_path):
+    assert E7.render_check() is None
+    inner = ScriptedClient(fn=deck_model())
+    deck = (BENCH / "ag-52" / "input.sp").read_text()
+
+    def boom(_sch):
+        raise OSError("renderer gone")
+    res = E7.run(deck, tmp_path / "r", inner, "ag-52", render=False, render_fn=boom)
+    assert res["infra_error"].startswith("render: OSError: renderer gone")
+    assert [r.meta["step"] for r in inner.calls] == ["place", "optimise_query", "optimise"]   # nothing sent after
+    assert res["ee"]["render_errors"] >= 1
+
+
+def test_a_pair_selection_is_required(tmp_path):
+    with pytest.raises(ValueError, match="no pairs selected"):
+        RUN.select_ids("dev")
+    assert RUN.main(["--split", "dev", "--out-root", str(tmp_path)], client_factory=lambda: None,
+                    code=dict(CODE)) == 2
+
+
+def test_matched_budget_arm_replays_the_full_run(tmp_path):
+    """--max-calls 5 is its own arm (eeschematic+calls5); after the full run it replays its calls from the cache."""
+    inner = ScriptedClient(fn=deck_model())
+    run_main(tmp_path, inner)
+    assert RUN.arm_label(150) == "eeschematic" and RUN.arm_label(5) == "eeschematic+calls5"
+    rc = RUN.main(["--split", "dev", "--ids", ",".join(PAIRS), "--jobs", "1", "--out-root", str(tmp_path),
+                   "--max-calls", "5"], client_factory=lambda: LedgerClient(
+                       CachedClient(inner, tmp_path / "cache"), tmp_path / "dev" / "x_ledger.jsonl", "scripted"),
+                   code=dict(CODE))
+    assert rc == 0 and len(inner.calls) == 14                                # nothing new was asked
+    recs = [json.loads(x) for x in (tmp_path / "dev" / "eeschematic+calls5.jsonl").read_text().splitlines()]
+    assert [r["arm"] for r in recs] == ["eeschematic+calls5"] * 2
+    for r in recs:
+        assert r["calls"] == r["calls_cached"] == 5 and r["budget_hit"] == "max_llm_calls"
+        assert r["config"]["max_calls"] == 5 and (tmp_path / "dev/eeschematic+calls5" / r["pair"]).is_dir()
+
+
+def pair_model():
+    """deck_model without shared state (the pair comes from the request tag): safe with --jobs 2."""
+    def fn(req):
+        step = req.meta["step"]
+        key = "MXM3" if req.tag.endswith(":ag-52") else "RD"
+        if step in ("place", "optimise"):
+            return "```json\n" + json.dumps(PLACES[key]) + "\n```"
+        if step == "optimise_query":
+            return '{"sub_circuits": []}'
+        return "```python\n[]\n```" if step == "wire_identify" else "Every device is aligned."
+    return fn
+
+
+def test_two_jobs_give_the_same_records(tmp_path):
+    one = run_main(tmp_path / "j1", ScriptedClient(fn=pair_model()), "--jobs", "1")
+    two = run_main(tmp_path / "j2", ScriptedClient(fn=pair_model()), "--jobs", "2")
+    key = lambda r: (r["pair"], r["deliverable"], r["calls"], r["df_named"]["DF_X"], r["sha"])  # noqa: E731
+    assert sorted(map(key, one)) == sorted(map(key, two)) and all(r["deliverable"] for r in two)
+
+
+def test_correct_flat_drawing_of_a_hierarchical_deck_is_deliverable(tmp_path):
+    """The engine's flat drawing of ag-591 through the arm's tail (flattened names, sub-circuit K cards, ports, the
+    gate) is deliverable: name-bound with the flattened, renamed inductors and the X1.K1 annotation, isomorphic."""
+    from n2s.bench7 import load_design
+    from n2s.engine7 import realize_plan
+    from n2s.studio.session import Session
+
+    deck = (BENCH / "ag-591" / "input.sp").read_text()
+    flat = load_design(deck, "ag-591", flatten=True)
+    dr = realize_plan(flat, {}, time_limit=5.0).drawing
+    dr.couplings = []                                   # EEschematic draws no coupling
+    devs, renamed = {}, {}
+    for n, d in dr.devices.items():
+        d.name = E7.flat_card_name(n, d.kind)
+        if d.name != n:
+            renamed[n] = d.name
+        devs[d.name] = d
+    dr.devices = devs
+    s = Session(deck, tmp_path / "s", "ag-591", render=False)
+    E7.place_ports(dr, list(s.circuit.ports or []))
+    assert E7.scoped_couplings(s.circuit, flat, dr, renamed) == ["X1.K1"]
+    v = s.from_drawing(dr, tag="flat", parent=None, source="baseline")
+    assert v.deliverable and v.checks["named_ok"] and v.checks["iso"] and v.checks["stable"], v.checks
+    assert "cells" not in v.metrics and not list(Path(v.dir).glob("xfmr.*"))
+    assert "name=X1.K1" in Path(v.sch).read_text() and renamed == {"X1.LP": "LX1.LP", "X1.LS": "LX1.LS"}
+
+
+def test_i_sources_are_not_expressible():
+    c = parse_netlist("M1 d g 0 0 nmos\nI1 vdd d 1u\n", "t")
+    assert ee.cannot_express(c) == [f"I1 (isrc: {ee.ISRC_REASON})"] and ee.cannot_express(c, isrc=True) == []
+
+
+# ============================================================================================ 7. analyze7
+def test_analyze7_tables_for_the_arm(tmp_path, monkeypatch, capsys):
+    an = _load(ROOT / "scripts/r7/analyze7.py", "r7_analyze7_ee")
+    inner = ScriptedClient(fn=deck_model())
+    run_main(tmp_path, inner)
+    run_main(tmp_path, inner)                                                # a re-run of both pairs
+    out = tmp_path / "t.md"
+    monkeypatch.setattr(sys, "argv", ["analyze7", "--split", "dev", "--arms", "eeschematic", "--root", str(tmp_path),
+                                      "--out", str(out)])
+    assert an.main() == 0
+    txt = out.read_text()
+    assert "## By hierarchy" in txt and "| flat | eeschematic | 2 |" in txt
+    assert "## By EEschematic device scope" in txt and "| extension | eeschematic | 1 |" in txt
+    assert "| release | eeschematic | 1 |" in txt
+    assert "| all | eeschematic | 2 | 1.000 | 1.000 |" in txt                  # every drawn device scored
+    assert "| eeschematic | 2 | 7.0 | 7.0 | 0.0 | 0.0 | 0.0 | 0 | 0 | 2 |" in txt              # 2 re-runs

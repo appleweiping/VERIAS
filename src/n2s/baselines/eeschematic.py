@@ -53,6 +53,8 @@ Adapted (necessary)
     Round 7: ``chat_fn=`` replaces ``llm.chat`` by a callable with the same signature and return shape;
     eeschematic7.ModelChat sends each call through an n2s.model client (the round-7 model layer: the
     'claude-code-opus' profile, replay cache, ledger) without changing the call structure (see eeschematic7).
+    A chat_fn raises ``ModelFailure`` for a call the model answered without a usable reply (it ran out of
+    turns): that call counts as answered (budget, sample index) and its step fails like any failed call.
   * Renderer: EEcircuit + Playwright screenshots -> our IR rendered with ``render.to_png`` (white background,
     our line art drawn to EEcircuit's terminal geometry; 1 grid = 10 px, y flipped). Their device-name text
     labels (``add_text``) become instance labels.
@@ -79,7 +81,8 @@ and ports ("#todo: add c,r"). For R/C/L/D we add a 2-pin model (pins (-+4,0), ex
 rotation clockwise on screen, so their rotation "90" resistor is vertical), I sources (vertical, (0,+-4)) and
 BJTs (FET geometry without bulk, pins c/b/e). Wiring uses their own 'pin<i>_<name>' keys; these devices get no
 area in ``calculate_component_area`` (the original would crash). I sources are still usually missing because
-the placement prompt says to ignore supply sources ("V1, Vdd, I1...").
+the placement prompt says to ignore supply sources ("V1, Vdd, I1..."); round 7 therefore counts a deck with an I
+source as not expressible (``cannot_express``; round 6b with the same model placed none of 4).
 
 Ambiguities / quirks of the original that we keep
   * ota1 vs tel1/inv differ: port offset 15 vs 10 grid, segment threshold >4 vs >3, history 3 vs 4 images,
@@ -1226,6 +1229,11 @@ class _Budget(Exception):
     pass
 
 
+class ModelFailure(RuntimeError):
+    """Raised by a chat_fn for a call the model answered without a usable reply (round 7: Claude Code's
+    error_max_turns). Unlike any other exception it counts as an answered call (_EE.llm)."""
+
+
 class _EE:
     def __init__(self, c, model, tag, extend_devices=True, place_prompt="new", max_llm_calls=400,
                  temperature_text=0.5, temperature_image=1.0, max_tokens_text=16000, max_tokens_image=8000,
@@ -1267,6 +1275,14 @@ class _EE:
         try:
             r = fn(self.model, [{"role": "user", "content": content}], temperature=temp, max_tokens=mt,
                    sample_id=self.k, tag=f"{self.tag}:{what}", use_cache=self.use_cache)
+        except ModelFailure:
+            # answered without a usable reply (round 7: the model ran out of turns): an answered call - it counts
+            # against max_llm_calls and takes its sample index - and the step fails as on any failed call
+            self.k += 1
+            self.info["llm_calls"] += 1
+            self.info["llm_failed"] += 1
+            self.info["calls_by_step"][what] = self.info["calls_by_step"].get(what, 0) + 1
+            raise
         except Exception:
             self.info["llm_failed"] += 1
             raise
@@ -1518,12 +1534,20 @@ def finish_from_placement(c: Circuit, schema: dict, optimised: bool = True, exte
     return to_schematic(final, ee.ctx), final
 
 
-def cannot_express(c: Circuit, extend_devices: bool = True) -> list:
-    """Devices of ``c`` this pipeline has no model for (round 6b / 7: the harness records them as the baseline's
-    failure, without a model call, instead of drawing the circuit without them): kinds outside nFET / pFET / V source,
-    plus the extension kinds R/C/L/D/I/BJT when ``extend_devices``. Controlled sources (E/G/F/H), switches, JFETs and
+ISRC_REASON = ("not drawn by EEschematic: its placement prompt says to ignore supply sources such as I1 and its "
+               "source column draws only V sources")
+
+
+def cannot_express(c: Circuit, extend_devices: bool = True, isrc: bool = False) -> list:
+    """Devices of ``c`` this pipeline has no model for (round 7: the harness records them as the baseline's failure,
+    without a model call, instead of drawing the circuit without them): kinds outside nFET / pFET / V source, plus
+    the extension kinds R/C/L/D/BJT when ``extend_devices``. Controlled sources (E/G/F/H), switches, JFETs and
     sub-circuit instances that stay opaque after flattening (behavioural or empty definitions) have no device model
-    in the release or in our extension. Returns ['<name> (<kind>: <reason>)', ...]."""
+    in the release or in our extension. I sources (``isrc`` False, round 7's pre-registered rule): the release has no
+    I-source model, the verbatim placement prompt tells the model to ignore them ("V1, Vdd, I1...") and the source
+    column draws only V sources, so the pipeline does not draw them (round 6b, same model: 0 of the 4 I sources of
+    the 4 decks that had one were placed); ``isrc`` True counts them as drawable through the extension's I-source
+    symbol. Returns ['<name> (<kind>: <reason>)', ...]."""
     out = []
     for d in c.devices:
         if d.kind in ("nmos", "pmos", "vsrc"):
@@ -1532,6 +1556,8 @@ def cannot_express(c: Circuit, extend_devices: bool = True) -> list:
             out.append(f"{d.name} ({d.kind}: no EEschematic device model)")
         elif not extend_devices:
             out.append(f"{d.name} ({d.kind}: not modelled by the release; extension off)")
+        elif d.kind == "isrc" and not isrc:
+            out.append(f"{d.name} (isrc: {ISRC_REASON})")
     return out
 
 

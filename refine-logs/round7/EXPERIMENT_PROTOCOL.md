@@ -65,6 +65,12 @@
   - Same model and the same maximum of **5 answered calls per pair**: draft 1, at most 2 repairs, at most 2
     look→fix rounds.
   - A format retry counts against the 5.
+  - **Exception: EEschematic** (external baseline, set 2026-11-18 before any EEschematic run). Its published call
+    structure needs far more calls (up to 4 per placement round and 2 per corrected wire; about 50 per dev pair
+    estimated from round 6b). It runs with the paper's own VCoT caps and a guard of 150 answered calls, and its
+    calls, tokens, model time and guard hits are reported next to its DF-X. A matched-budget row
+    (`eeschematic+calls5`: the same run stopped after 5 answered calls, replayed from the cache) is reported beside
+    it. Details: BASELINES.md, "Budget".
   - An infrastructure failure (CLI timeout, usage limit, overload) is retried with backoff and never answered as a
     model error. A pair that still fails is marked `infra_error`, re-run on resume, and left out of every arm's
     table, never counted as a method failure.

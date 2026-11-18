@@ -14,7 +14,12 @@ The framework's coupling completions (couplings_added: K cards the drawing lacke
 per arm in their own table.
 A pair whose record of any arm carries infra_error (the model call failed for infrastructure reasons: timeout, usage
 limit, ...) is not a method failure: it leaves every table (all arms, so the comparison stays paired) and is listed
-in its own section; re-run it (run_studio.py --resume).
+in its own section; re-run it (run_studio.py --resume). The cost table counts per arm the pairs it put in that
+section and the re-runs in its file (records beyond the first per pair).
+Every table is also split hierarchical vs flat (manifest 'hierarchical'; protocol, Reporting), with the scored share
+of the devices per arm (df_named: n_common of the reference's devices and of the drawing's: a flat drawing of a
+hierarchical deck, as the EEschematic arm makes, is scored on the top-level devices only), and - when records carry
+device_scope (the EEschematic arm) - by whether the deck needs devices beyond the published release.
 
 Usage: python scripts/r7/analyze7.py --split dev --arms rules,prior,llm_direct --out results/r7/dev_tables.md
 """
@@ -101,6 +106,17 @@ def infra_failures(data) -> dict:
         for p, r in rows.items():
             if r.get("infra_error"):
                 out[p].append((arm, str(r["infra_error"])[:160]))
+    return dict(out)
+
+
+def record_counts(split, arm, root=None) -> dict:
+    """{pair: number of records in the arm's file} (more than 1: the pair was re-run)."""
+    p = Path(root or ROOT / "runs/r7") / split / f"{arm}.jsonl"
+    out: dict = defaultdict(int)
+    if p.exists():
+        for line in p.read_text().splitlines():
+            if line.strip():
+                out[json.loads(line)["pair"]] += 1
     return dict(out)
 
 
@@ -215,6 +231,48 @@ def main() -> int:
         for p in pairs:
             gs[man[p][key]].append(p)
         table(title, sorted(gs.items()))
+    hier = defaultdict(list)
+    for p in pairs:
+        hier["hierarchical" if man[p].get("hierarchical") else "flat"].append(p)
+    table("By hierarchy", sorted(hier.items()))
+    scope = {}
+    for p in pairs:
+        for arm in arms:
+            v = (data[arm].get(p) or {}).get("device_scope")
+            if v:
+                scope[p] = v
+                break
+    if scope:
+        gs = defaultdict(list)
+        for p in pairs:
+            gs[scope.get(p, "n/a")].append(p)
+        table("By EEschematic device scope (release: MOSFETs and V sources only; extension: needs our R/C/L/D/BJT "
+              "models; n/a: no device_scope)", sorted(gs.items()))
+    lines.append("## Scored devices (successful pairs; df_named: devices the name-bound map scores)")
+    lines.append("")
+    lines.append("| group | arm | n | share of the reference's devices | share of the drawn devices |")
+    lines.append("|---|---|---|---|---|")
+    for g, ps in [("all", pairs)] + sorted(hier.items()):
+        for arm in arms:
+            ds = [(data[arm].get(p) or {}).get("df_named") or {} for p in ps if success(data[arm].get(p))]
+            ds = [d for d in ds if d.get("n_cand")]
+            lines.append(f"| {g} | {arm} | {len(ds)} | {fmt(fmean([d.get('coverage') for d in ds]))} | "
+                         f"{fmt(fmean([d['n_common'] / d['n_cand'] for d in ds]))} |")
+    lines.append("")
+    lines.append("## Cost (every evaluated pair; infrastructure failures and re-runs per arm)")
+    lines.append("")
+    lines.append("| arm | n | calls | answered | out_tokens | in_tokens | model_latency_s | budget_hit | "
+                 "infra_error pairs (left out) | re-runs in the file |")
+    lines.append("|---|---|---|---|---|---|---|---|---|---|")
+    for arm in arms:
+        rs = [data[arm].get(p) or {} for p in pairs if p in data[arm]]
+        reruns = sum(n - 1 for n in record_counts(a.split, arm, a.root or None).values())
+        means = [fmean([r.get(k) for r in rs]) for k in ("calls", "calls_answered", "out_tokens", "in_tokens",
+                                                          "model_latency_s")]
+        lines.append(f"| {arm} | {len(rs)} | " + " | ".join(fmt(None if m is None else float(m), 1) for m in means)
+            + f" | {sum(1 for r in rs if r.get('budget_hit'))} | "
+            f"{sum(1 for v in infra.values() if any(x == arm for x, _e in v))} | {reruns} |")
+    lines.append("")
     lines.append("## Coupling completions (K cards the drawing lacked, written by the framework's gate)")
     lines.append("")
     lines.append("| arm | pairs with completions | cards completed | records without the field |")

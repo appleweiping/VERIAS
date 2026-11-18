@@ -147,6 +147,9 @@ class Session:
 
         ports = {m: s.ports for m, s in (self.circuit.subckts or {}).items()}
         cells = drawable_cells(self.circuit, self.deck_text)
+        if cells and not any(x.kind == "subckt" and x.name in dr.devices for x in self.circuit.devices):
+            cells = []   # a flat drawing (no instance of the deck drawn, e.g. the EEschematic arm's flattened deck):
+            #              no cell schematic is drawn or delivered; the gate compares the flattened top as before
         XS.use_role_blocks(self.blocks)          # role block instances keep the role geometry in any orientation
         xd = [d]                                                   # cell .sch/.sym live next to the top
         passes = []
