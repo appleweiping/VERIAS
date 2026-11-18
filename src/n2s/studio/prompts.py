@@ -119,24 +119,14 @@ The ops are applied in every case; "done": true ends the review after them (an e
 
 # ---------------------------------------------------------------------------------------------- draft arms
 # The draft step (drivers.run_fixed llm_draft / llm_draft_loop / draft_only / draft_plan_only, LLM_DESIGN.md
-# section 6) asks for the whole xschem file like the LLM-direct baseline (n2s.baselines.llm_direct7): the same
-# mechanics (netlist, house symbol table, exact instance attributes, the .sch format, one JSON object with "sch",
-# the same repair messages), and on top of them the engineer's context: house rules, the analysis brief, the learned
-# prior's decisions as hints and the slot grids of exemplars. Each context section is optional (ablation knobs).
-DRAFT_SYSTEM = """You are an analog design engineer drawing a professional, readable schematic of a netlist in the \
-xschem editor. You write the complete xschem .sch file yourself. Draw it the way the circuit would appear in a \
-textbook or in an experienced designer's schematic: organised by function, the signal path readable from the inputs \
-to the outputs, symmetric structures drawn symmetrically, and clear at a glance to a colleague who knows this kind of \
-circuit. The drawing must be electrically identical to the netlist: every device (same instance name, model and \
-parameters), every connection, and every declared port.
-
-Use the engineering context that comes with the netlist where it is given (drawing conventions, the analysis of the \
-circuit, hints of a learned layout prior, slot grids of official drawings of similar circuits). Hints and exemplars \
-are statistical defaults and examples, not an analysis of this circuit: follow them where your understanding of the \
-circuit agrees. The file is saved, reopened and netlisted by xschem and compared with the netlist; only an exact \
-drawing is used.
-
-Return ONE JSON object: {"sch": "<the complete .sch file text>", "notes": "<one line>"}."""
+# section 6) is the LLM-direct baseline (n2s.baselines.llm_direct7.run) with the engineer's context added: the SAME
+# system prompt (llm_direct7.SYSTEM, verbatim), the same user message (netlist, house symbol table, exact instance
+# attributes, the .sch format, "House rules:" + the house rules, "Write the schematic."), the same JSON reply and the
+# same repair messages. On top of that, and only in the user message: the analysis brief, the learned prior's
+# decisions as hints and the slot grids of exemplars, introduced by DRAFT_CONTEXT_NOTE. Each context section is
+# optional (ablation knobs); with the house rules and no other section the request is byte-identical to
+# llm_direct7.run's first request, so draft_only-noprior-nobrief-noex IS the baseline (a test checks it).
+from ..baselines.llm_direct7 import SYSTEM as DRAFT_SYSTEM  # noqa: E402 - the baseline's system prompt, verbatim
 
 DRAFT_REQUEST = """\
 Netlist (SPICE; the cell is the last .subckt):
@@ -147,19 +137,28 @@ Netlist (SPICE; the cell is the last .subckt):
 {attributes}
 
 {xschem_format}
-{context}
-Write the schematic."""
 
-DRAFT_RULES = "# House rules\n{rules}\n"
-DRAFT_BRIEF = "# Analysis brief\n{brief}\n"
+{context}Write the schematic."""
+
+DRAFT_RULES = "House rules:\n{rules}\n\n"               # llm_direct7.run's header and spacing, verbatim
+DRAFT_CONTEXT_NOTE = """\
+# Engineering context
+The sections below give engineering context for the netlist (those of: an analysis of the circuit, hints of a layout \
+prior learned from official drawings, slot grids of official drawings of similar circuits). Hints and exemplars are \
+statistical defaults and examples, not an analysis of this circuit: follow them where your understanding of the \
+circuit agrees.
+
+"""
+DRAFT_BRIEF = "# Analysis brief\n{brief}\n\n"
 DRAFT_HINTS = """\
 # Hints: the learned layout prior's decisions
-Pairwise relations (a's position relative to b; y down), orientation, label nets and port sides proposed by a layout \
+Orientation, label nets, port sides and pairwise relations (a's position relative to b; y down) proposed by a layout \
 prior learned from official dev drawings, each with its confidence and the evidence it rests on. Statistical \
 defaults, not an analysis of this circuit; there is no picture of them.
 {hints}
+
 """
-DRAFT_EXEMPLARS = "# Exemplars\n{exemplars}\n"
+DRAFT_EXEMPLARS = "# Exemplars\n{exemplars}\n\n"
 # the repair messages of the LLM-direct baseline (n2s.baselines.llm_direct7.run), word for word
 DRAFT_REPAIR = ("The file was saved, reopened and netlisted by xschem. It is not yet correct:\n{feedback}\nThe picture "
                 "shows what the file contains. Fix every difference and return the complete corrected file.")
@@ -223,22 +222,29 @@ def write_skill(path=None) -> Path:
 
 def draft_request(deck: str, symbols: str, attributes: str, xschem_format: str, *, rules: str = "", brief: str = "",
                   hints: str = "", exemplars: str = "") -> tuple[str, list[str]]:
-    """The draft request: the direct baseline's mechanics (deck, symbol table, instance attributes, file format) plus
-    the context sections that are given; an empty section is left out. Returns (text, names of the sections in it)."""
+    """The draft request: llm_direct7.run's user message (deck, symbol table, instance attributes, file format, house
+    rules, "Write the schematic.") plus the context sections that are given; an empty section is left out. The house
+    rules go in verbatim under the baseline's header; brief, hints and exemplars follow the context note. Returns
+    (text, names of the sections in it)."""
     ctx, sections = [], []
-    for key, txt, fmt, field in (("house_rules", rules, DRAFT_RULES, "rules"), ("brief", brief, DRAFT_BRIEF, "brief"),
-                                 ("prior_hints", hints, DRAFT_HINTS, "hints"),
+    if rules and rules.strip():
+        ctx.append(DRAFT_RULES.format(rules=rules))                # verbatim, as llm_direct7.run
+        sections.append("house_rules")
+    extra = []
+    for key, txt, fmt, field in (("brief", brief, DRAFT_BRIEF, "brief"), ("prior_hints", hints, DRAFT_HINTS, "hints"),
                                  ("exemplars", exemplars, DRAFT_EXEMPLARS, "exemplars")):
         if txt and txt.strip():
-            ctx.append(fmt.format(**{field: txt.strip()}))
+            extra.append(fmt.format(**{field: txt.strip()}))
             sections.append(key)
-    context = ("\n" + "\n".join(ctx)) if ctx else ""
+    if extra:
+        ctx += [DRAFT_CONTEXT_NOTE, *extra]
     return DRAFT_REQUEST.format(deck=deck, symbols=symbols, attributes=attributes, xschem_format=xschem_format,
-                                context=context), sections
+                                context="".join(ctx)), sections
 
 
 __all__ = [
     "AGENT_TASK",
+    "DRAFT_CONTEXT_NOTE",
     "DRAFT_EXEMPLARS",
     "DRAFT_HINTS",
     "DRAFT_NO_SCH",

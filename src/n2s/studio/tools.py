@@ -538,6 +538,10 @@ class Workbench:
         self.calls = 0
         self.actions = 0
         self.out = Path(session.out)
+        # model-facing paths: absolute (an agent reads the pictures and plans by path) or relative to the job
+        # directory (the fixed driver's prompts: no out-root, split or arm name in a request, so identical requests
+        # of different arms or runs share the replay cache and no arm name reaches the model)
+        self.rel_paths = False
         self.log_path = self.out / "tools.jsonl"
         self.finalized = session.final
         # a re-opened job (its versions restored by open_job) continues its counts; a new session starts at zero
@@ -661,15 +665,29 @@ class Workbench:
         except ValueError:
             return []
 
+    def shown_path(self, path) -> str:
+        """A path as the model sees it: absolute, or relative to the job directory when rel_paths is set."""
+        if not path or not self.rel_paths:
+            return str(path)
+        import os
+
+        p = Path(path)
+        for a, b in ((p, self.out), (p.resolve(), self.out.resolve())):
+            try:
+                return str(a.relative_to(b))
+            except ValueError:
+                continue
+        return os.path.relpath(p.resolve(), self.out.resolve())
+
     def version_text(self, v, header: str = "", plan: bool = True) -> str:
         c = v.checks or {}
         L = [header] if header else []
         L.append(f"v{v.idx} '{v.tag}' (from {'v' + str(v.parent) if v.parent is not None else 'scratch'}, "
                  f"{v.source}): {'DELIVERABLE' if v.deliverable else 'NOT deliverable'}")
         L.append(EVIDENCE)
-        L.append(f"saved file: {v.sch or '-'} (sha256 {v.sha[:16] or '-'})")
+        L.append(f"saved file: {self.shown_path(v.sch) if v.sch else '-'} (sha256 {v.sha[:16] or '-'})")
         if v.png:
-            L.append(f"picture: {v.png} (rendered from that file)")
+            L.append(f"picture: {self.shown_path(v.png)} (rendered from that file)")
         else:
             L.append("picture: none" + (f" ({v.note.strip()})" if v.note else ""))
         if "error" in c:
@@ -718,7 +736,8 @@ class Workbench:
                         self.plan_path(v.idx).write_text(json.dumps(v.plan, indent=1, default=str), encoding="utf-8")
                     except OSError:
                         pass
-                L.append(f"plan ({len(pj)} characters; the whole plan is in {self.plan_path(v.idx)}; redraw it with "
+                L.append(f"plan ({len(pj)} characters; the whole plan is in {self.shown_path(self.plan_path(v.idx))}; "
+                         "redraw it with "
                          f"draw_plan {{\"from\": \"v{v.idx}\"}} or edit it with apply_ops on base {v.idx}): "
                          + pj[:3000] + " ...[plan truncated]")
         if v.ops:
@@ -761,14 +780,16 @@ class Workbench:
             txt += ["plan:", "```json", pj, "```"]
         else:
             counts = ", ".join(f"{k} {len(v)}" for k, v in plan.items() if isinstance(v, (list, dict)))
-            txt += [f"plan: {len(pj)} characters ({counts}), too long to show here; the whole plan is in {pp} "
+            txt += [f"plan: {len(pj)} characters ({counts}), too long to show here; the whole plan is in "
+                    f"{self.shown_path(pp)} "
                     "(read it there). Draw it with draw_plan {\"from\": \"proposal\"}; change single decisions "
                     "with apply_ops."]
         why = proposal_rationale(p, limit=10 ** 9)
         if why:
             room = TEXT_CAP - 300 - sum(len(x) + 1 for x in txt)
             if len(why) > room:
-                why = why[:max(0, room)] + f" ...[truncated; the whole proposal is in {self.out / 'proposal.json'}]"
+                why = why[:max(0, room)] + (f" ...[truncated; the whole proposal is in "
+                                            f"{self.shown_path(self.out / 'proposal.json')}]")
             txt += ["rationale and confidences:", why]
         return ToolOutput("\n".join(txt), data={"plan": plan, "proposal": p, "plan_path": str(pp)})
 

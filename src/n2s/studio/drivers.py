@@ -6,11 +6,13 @@ same selection, so arms differ only in who decides:
   run_fixed(session, client, arm, budget)       the framework calls the model at fixed steps
       rules         the engine's defaults (empty plan)                                    no model
       prior         the learned prior's proposal                                         no model
-      prior_bon[k]  the proposal realised k times, best by the selection score            no model
-                    (seeds; once a seed repeats an earlier drawing - CP-SAT solved to optimality ignores the
-                    seed - the remaining candidates use jittered relation weights, dropping more low-weight
-                    relations after every further repeat; every candidate's seed, jitter, sha and duplicate status
-                    is recorded, and every run record has n_distinct, the number of distinct drawings)
+      prior_bon[k]  k candidates from the proposal, best by the selection score            no model
+                    (candidate 0 = the proposal; with a prior that predicts pairs, candidates 1.. are plans SAMPLED
+                    from it (sample_plan: one relation class per pair and axis drawn by the prior's probabilities),
+                    because CP-SAT solved to optimality ignores the seed; without one, seeds, and once a seed
+                    repeats an earlier drawing, jittered relation weights; every candidate's seed, how it was made,
+                    sha and duplicate status is recorded, and every run record has n_distinct, the number of distinct
+                    drawings). k > budget.max_actions is refused (never capped silently).
       llm_plan      prior + one model call returning plan edits (as plan operations)
       llm_loop      llm_plan + up to 2 look -> fix rounds (picture + findings -> operations)
       random_edits  control: prior + the same number of random plan edits as llm_plan (n_edits)
@@ -25,9 +27,16 @@ same selection, so arms differ only in who decides:
         llm_draft_loop   llm_draft + up to 2 look -> fix rounds as llm_loop, then selection over every deliverable
                          version; its record carries the four arms' versions and costs at their checkpoints
                          ('derived'), identical to what the standalone arms give for the same draft reply
-        knobs (arm-name suffixes, e.g. llm_draft_loop-noprior-norules): -noprior -norules -nobrief -noex (no
-        exemplars; default k=3) -norealise (no candidate B) -nosel (B if deliverable else A; the loop delivers its
-        last deliverable version) -norepair (no repair round); the record's 'config' says what each one changed
+        draft_random_fix control of llm_draft_loop's look -> fix: the same draft and A / B choice (the replay cache
+                         gives the same draft reply), then n_edits RANDOM plan operations (random_edit_ops; the
+                         harness matches n_edits to llm_draft_loop's look -> fix operations of the pair) applied to
+                         the same base, then the same final selection
+        knobs (arm-name suffixes, e.g. llm_draft_loop-noprior-norules): -noprior (no learned prior at all: no hints,
+        no prior term in any selection) -norules -nobrief -noex (no exemplars; default k=3) -norealise (no
+        candidate B, no plan attached to the draft, look -> fix with editor operations only, so the engine never
+        re-realises the draft) -nosel (B if deliverable else A; the loop delivers its last deliverable version)
+        -norepair (no repair round); the record's 'config' says what each one changed. A draft plan that places
+        fewer than B_MIN_COVERAGE of the circuit's devices gives no candidate B (draft.coverage says why).
       (oracle is evaluation-only and run by the harness, never here)
   run_agent_api(session, client, budget)        a model with native tool calling drives the tools itself
   run_agent_claude_code(deck, out, budget, profile)
@@ -38,6 +47,16 @@ Model replies of the fixed driver are JSON objects parsed strictly: exact keys, 
 against the operation schemas. An unusable reply gets one retry with the problems listed; a second failure falls
 back to the proposal (no edits) and is recorded in the run record ("fallbacks").
 
+Model-call budget (EXPERIMENT_PROTOCOL.md): at most MAX_MODEL_CALLS = 5 answered calls per pair (draft 1 + at most 2
+repairs + at most 2 look -> fix rounds); a format retry counts against it (a look round's retry is only made while
+calls are left, and a round is skipped when none is). Infrastructure failures (CLI timeout, usage limit, overload:
+any provider error except a reply without the JSON object) are not the model's: the same request is retried with
+backoff (INFRA_RETRIES, INFRA_BACKOFF_S; the replay cache never stores a failure), never answered with a repair or
+format-retry message, and when every retry fails the record carries 'infra_error' (the harness re-runs such pairs
+on --resume and analyze7 lists them apart, never as method failures). The fixed driver's requests name paths
+relative to the job directory (Workbench.rel_paths), so no out-root, split or arm name reaches the model and
+identical requests of different arms share the replay cache.
+
 Selection (reference-free; every version's score is recorded in <out>/selection.jsonl):
   score = drawcheck penalty (-(10 errors + warnings + 0.1 info))
         + compactness term (-mean min(|robust z|, 4) of U and strip against the dev official-drawing distributions
@@ -45,10 +64,15 @@ Selection (reference-free; every version's score is recorded in <out>/selection.
           device pitch: engine drawings and official drawings use different symbol scales, so absolute U / NN
           numbers are not comparable; see compactness_term)
         + prior log-likelihood (mean log p of the drawing's pairwise relations under the learned prior, when loaded)
-        + fallback (-10, one gate error, when the engine could draw the version exactly only on its last rungs, where
-          every net is a name label: n2s.engine7, rung >= len(PITCH_LADDER); an editor version inherits its parent's
-          rung; an imported drawing (a model's draft) has none). Without it an all-labels drawing, which the drawing
-          checker does not flag, can outscore a wired one (dev ar-510: the realised draft at rung 5 beat the draft).
+        + labels (-min(max(z - 2, 0), 4): z = (nets drawn as labels - expected) / sd, over the circuit's nets other
+          than supply and ground, expected from the dev official label rates by net class and fan-out in
+          learned_conventions.json (a binomial expectation, sd floored at 1); judged on what the drawing shows, so
+          the same for every version whatever made it - a model's draft, the engine on any rung, an editor edit.
+          Calibration (600 dev exact official drawings): z p50 -0.02, p95 1.64, p99 2.71, so the margin 2 leaves
+          official practice unpenalised. It replaces the engine-rung fallback term (which penalised only engine
+          all-labels rungs and never a draft that labels every net); the rung is still recorded (rung_fallback).
+          Without it an all-labels drawing, which the drawing checker does not flag, can outscore a wired one (dev
+          ar-510: the realised draft at rung 5, z 3.84, beat the draft, z -0.16).
   Only deliverable versions are selectable; ties go to the earlier version.
 """
 from __future__ import annotations
@@ -90,21 +114,31 @@ from .tools import (
 )
 
 DRAFT_ARMS = ("draft_only", "draft_plan_only", "llm_draft", "llm_draft_loop")
-ARMS = ("rules", "prior", "prior_bon", "llm_plan", "llm_loop", "random_edits") + DRAFT_ARMS
-MODEL_ARMS = ("llm_plan", "llm_loop") + DRAFT_ARMS
+CONTROL_ARMS = ("draft_random_fix",)           # matched control of llm_draft_loop's look -> fix (random operations)
+ARMS = ("rules", "prior", "prior_bon", "llm_plan", "llm_loop", "random_edits") + DRAFT_ARMS + CONTROL_ARMS
+MODEL_ARMS = ("llm_plan", "llm_loop") + DRAFT_ARMS + CONTROL_ARMS
 KNOBS = ("noprior", "norules", "nobrief", "noex", "norealise", "nosel", "norepair")
+MAX_MODEL_CALLS = 5                  # per pair: draft 1 + at most 2 repairs + at most 2 look -> fix rounds (protocol)
+INFRA_RETRIES = 3                    # retries of a call that failed for infrastructure reasons (not the model's)
+INFRA_BACKOFF_S = (30.0, 120.0, 300.0)
+MODEL_ERRORS = ("no JSON object in the reply",)           # provider errors that are the model's doing
+NO_RETRY_ERRORS = ("cache miss in read-only replay mode",)  # infrastructure, but a retry cannot help
+B_MIN_COVERAGE = 0.5                 # candidate B needs a draft plan that places at least half the circuit's devices
+HINT_LINES = 90                      # lines of prior hints in the draft request
 DRAFT_EXEMPLARS = 3                  # k exemplars in the draft request (-noex: 0)
 REPAIR_ROUNDS = 2                    # repair rounds after the draft (-norepair: 0)
 DRAFT_MAX_TOKENS = 32000             # as the direct baseline
 USAGE_KEYS = ("input_tokens", "output_tokens", "cache_read", "cache_write")
 CONVENTIONS = Path(__file__).resolve().parent / "knowledge" / "learned_conventions.json"
-WEIGHTS = {"drawcheck": 1.0, "compactness": 1.0, "prior_ll": 1.0, "fallback": 1.0}
-FALLBACK_PENALTY = 10.0                                # an all-labels engine fallback costs one gate error
+WEIGHTS = {"drawcheck": 1.0, "compactness": 1.0, "prior_ll": 1.0, "labels": 1.0}
+LABEL_Z_MARGIN = 2.0                 # label-excess z tolerated (dev official drawings: p95 1.64, p99 2.71)
+LABEL_SD_FLOOR = 1.0
 METRIC_KEYS = {"util": "util", "strip": "strip"}       # scale-normalised version metric -> conventions entry
 PITCH_KEY = "nn_med_grid"                              # the dev distribution of the device pitch (median NN, grid)
 PART_PITCH_GRID = 6.0                                  # n2s.fidelity.compactness's fixed part pitch (grid units)
 Z_CAP = 4.0
 LOOK_ROUNDS = 2
+_sleep = time.sleep                  # backoff between infrastructure retries (tests replace it)
 
 
 # ===================================================================================================== selection
@@ -224,6 +258,48 @@ def prior_ll(session, idx: int, prior) -> float | None:
     return tot / n if n else None
 
 
+def label_term(session, idx: int, conv: dict | None, detail: dict | None = None) -> float | None:
+    """-min(max(z - LABEL_Z_MARGIN, 0), Z_CAP): how far the drawing labels more nets than official drawings would
+    (module docstring). z = (k - mu) / max(sd, LABEL_SD_FLOOR), k = nets of the circuit other than supply and ground
+    (fan-out >= 2) that version idx's drawing joins by name (n2s.drawing.label_nets), mu / sd of the binomial with the
+    dev official label rate of each net (by class and fan-out, else by class; >= 5 dev cases). None without the
+    conventions or such nets. `detail` receives k, n, mu and z."""
+    lab = (conv or {}).get("labels") or {}
+    if not lab:
+        return None
+    from collections import Counter
+
+    from ..drawing import label_nets
+    from ..netlist import is_ground, is_supply
+    from .brief import _fanout_bucket, net_class
+
+    fan: Counter = Counter()
+    for d in session.circuit.devices:
+        for net in (getattr(d, "pins", None) or {}).values():
+            fan[net] += 1
+    drawn = label_nets(session.drawing(idx))
+    mu = var = 0.0
+    k = n = 0
+    for net, f in fan.items():
+        if is_ground(net) or is_supply(net) or f < 2:
+            continue
+        cls, fb = net_class(net), _fanout_bucket(f)
+        r = (lab.get("by_class_fanout") or {}).get(f"{cls}|{fb}") or (lab.get("by_class") or {}).get(cls)
+        if not isinstance(r, dict) or not _num(r.get("rate")) or (r.get("n") or 0) < 5:
+            continue
+        p = float(r["rate"])
+        mu += p
+        var += p * (1.0 - p)
+        n += 1
+        k += net in drawn
+    if not n:
+        return None
+    z = (k - mu) / max(math.sqrt(var), LABEL_SD_FLOOR)
+    if detail is not None:
+        detail.update({"labelled": k, "nets": n, "expected": round(mu, 3), "z": round(z, 3)})
+    return -min(max(z - LABEL_Z_MARGIN, 0.0), Z_CAP)
+
+
 def label_fallback(session, v) -> bool | None:
     """Whether version v (or, for an editor version, the engine version it was edited from) was drawn on the engine's
     all-labels fallback rungs; None when no engine drew it (an imported drawing, e.g. a model's draft)."""
@@ -243,20 +319,24 @@ def score_version(session, v, prior=None, conventions=None, weights=None) -> dic
     """The reference-free selection score of one version and its parts (None = term not available)."""
     w = {**WEIGHTS, **(weights or {})}
     f = (v.checks or {}).get("findings") or {}
+    conv = conventions if conventions is not None else load_conventions()
     cdet: dict = {}
+    ldet: dict = {}
     parts = {"drawcheck": -(10.0 * f.get("errors", 0) + 1.0 * f.get("warnings", 0) + 0.1 * f.get("info", 0))
              if f else None,
-             "compactness": compactness_term(v.metrics, conventions if conventions is not None
-                                             else load_conventions(), cdet),
-             "prior_ll": None}
-    fb = label_fallback(session, v)
-    parts["fallback"] = None if fb is None else (-FALLBACK_PENALTY if fb else 0.0)
+             "compactness": compactness_term(v.metrics, conv, cdet),
+             "prior_ll": None, "labels": None}
     note = ""
+    if v.deliverable:
+        try:
+            parts["labels"] = label_term(session, v.idx, conv, ldet)
+        except Exception as e:  # noqa: BLE001 - a failing term is recorded, never a crash
+            note = f"labels: {type(e).__name__}: {str(e)[:120]}"
     if v.deliverable and prior is not None:
         try:
             parts["prior_ll"] = prior_ll(session, v.idx, prior)
         except Exception as e:  # noqa: BLE001 - a failing term is recorded, never a crash
-            note = f"prior_ll: {type(e).__name__}: {str(e)[:120]}"
+            note = (note + "; " if note else "") + f"prior_ll: {type(e).__name__}: {str(e)[:120]}"
     score = None
     if v.deliverable:
         score = round(sum(w[k] * p for k, p in parts.items() if p is not None), 6)
@@ -264,6 +344,9 @@ def score_version(session, v, prior=None, conventions=None, weights=None) -> dic
            "parts": {k: (round(p, 6) if p is not None else None) for k, p in parts.items()}}
     if cdet:
         rec["compactness"] = cdet
+    if ldet:
+        rec["labels"] = ldet
+    rec["rung_fallback"] = label_fallback(session, v)          # recorded, not scored (the labels term judges it)
     if note:
         rec["note"] = note
     return rec
@@ -306,15 +389,56 @@ def _call_record(r, tag: str, attempt: int) -> dict:
             "cached": r.cached, "text": (r.text or "")[:2000]}
 
 
+def infra_error(r) -> str | None:
+    """The provider error of a failed call that is not the model's doing (CLI timeout, usage limit, overload, a process
+    that died, a replay-cache miss): r.error unless it is one of MODEL_ERRORS (a reply without the JSON object is the
+    model's mistake and gets a repair / format retry); None for an answered call."""
+    e = getattr(r, "error", None)
+    if e is None or any(str(e).startswith(m) for m in MODEL_ERRORS):
+        return None
+    return str(e)
+
+
+def n_answered(rec: dict) -> int:
+    """Model calls of a run that were answered (infrastructure failures excluded): what MAX_MODEL_CALLS counts."""
+    return sum(1 for c in rec.get("model_calls") or [] if not c.get("infra_error"))
+
+
+def _complete(client, req: ModelRequest, rec: dict, tag: str, attempt: int = 0):
+    """client.complete(req), with infrastructure failures (infra_error) retried with backoff: up to INFRA_RETRIES
+    times, INFRA_BACKOFF_S apart (a cache-read miss is not retried). Every call, failed ones marked 'infra_error',
+    goes into rec['model_calls'] and rec['usage']. When every attempt fails, rec['infra_error'] names the step and the
+    provider's error, and the failed response is returned."""
+    r, e = None, None
+    for k in range(INFRA_RETRIES + 1):
+        r = client.complete(req)
+        cr = _call_record(r, tag, attempt)
+        e = infra_error(r)
+        if e is not None:
+            cr.update({"infra_error": True, "infra_try": k})
+        rec.setdefault("model_calls", []).append(cr)
+        _usage_add(rec.setdefault("usage", {}), r)
+        if e is None:
+            return r
+        rec.setdefault("infra_errors", []).append({"tag": tag, "try": k, "error": e[:300]})
+        if k == INFRA_RETRIES or any(e.startswith(m) for m in NO_RETRY_ERRORS):
+            break
+        _sleep(INFRA_BACKOFF_S[min(k, len(INFRA_BACKOFF_S) - 1)])
+    rec["infra_error"] = f"{tag}: {(e or '')[:300]}"
+    return r
+
+
 def ask_json(client, system: str, messages: list, check, tag: str, rec: dict, retries: int = 1) -> dict | None:
     """One JSON reply: `check(data) -> problems`; an unusable reply gets `retries` retries with its problems listed.
-    Every call goes into rec['model_calls'] and rec['usage']; returns the data or None."""
+    Every call goes into rec['model_calls'] and rec['usage']; returns the data or None. A call that fails for
+    infrastructure reasons is retried by _complete, never answered with a format retry; if it still fails, None
+    (rec['infra_error'] says why)."""
     msgs = list(messages)
     for attempt in range(1 + retries):
-        r = client.complete(ModelRequest(system=system, messages=msgs, json_output=True, tag=tag,
-                                         meta={"attempt": attempt}))
-        rec.setdefault("model_calls", []).append(_call_record(r, tag, attempt))
-        _usage_add(rec.setdefault("usage", {}), r)
+        r = _complete(client, ModelRequest(system=system, messages=msgs, json_output=True, tag=tag,
+                                           meta={"attempt": attempt}), rec, tag, attempt)
+        if infra_error(r) is not None:
+            return None
         if r.ok and isinstance(r.data, dict):
             errs = check(r.data)
         else:
@@ -380,10 +504,14 @@ def _parse_arm(arm: str, k: int | None = None) -> tuple:
     m = re.fullmatch(r"prior_bon(\d+)?", base)
     if m:
         base, k = "prior_bon", int(m.group(1) or k or 4)
-    if knobs and base not in DRAFT_ARMS:
-        raise ValueError(f"knobs apply to the draft arms ({', '.join(DRAFT_ARMS)}) only, not to '{base}'")
+    if knobs and base not in DRAFT_ARMS + CONTROL_ARMS:
+        raise ValueError(f"knobs apply to the draft arms ({', '.join(DRAFT_ARMS + CONTROL_ARMS)}) only, not to "
+                         f"'{base}'")
     if base == "draft_plan_only" and "norealise" in knobs:
         raise ValueError("draft_plan_only-norealise has no candidate: draft_plan_only is the realised draft")
+    if base == "draft_random_fix" and "norealise" in knobs:
+        raise ValueError("draft_random_fix-norealise: the random control draws plan operations, which -norealise "
+                         "excludes")
     return base, k, knobs
 
 
@@ -493,6 +621,38 @@ def jitter_plan(plan: dict, key: str, spread: float = 0.5, drop: float = 0.25) -
     return p
 
 
+def sample_plan(plan: dict, prior, session, key: str, floor: float = 0.2) -> dict | None:
+    """A candidate plan sampled from the learned prior (the diversifying generator of prior_bon): the proposal's
+    other decisions (orientation, label nets, port sides) kept, its relations replaced by one draw per predicted pair
+    and axis - the class (left_of / same_col / right_of, above / same_row / below) drawn with the prior's
+    probabilities, left out when the drawn class has p < floor, weight 6 log-odds (at least 1) as the proposal's.
+    Deterministic per key; None without a prior that predicts pairs."""
+    if prior is None or not callable(getattr(prior, "predict_pairs", None)):
+        return None
+    pred = prior.predict_pairs(session.circuit, session.st)
+    if not pred:
+        return None
+    rng = random.Random(key)
+    rels = []
+    for a, b, px, py in pred:
+        for probs, ops in ((px, ("left_of", "same_col", "right_of")), (py, ("above", "same_row", "below"))):
+            ps = [max(0.0, float(x)) for x in probs]
+            tot = sum(ps)
+            if tot <= 0:
+                continue
+            u, k, acc = rng.random() * tot, 0, ps[0]
+            while u > acc and k < len(ps) - 1:
+                k += 1
+                acc += ps[k]
+            pk = ps[k] / tot
+            if pk < floor:
+                continue
+            rels.append([a, ops[k], b, int(min(40, max(1, round(6.0 * math.log(pk / max(1e-6, 1.0 - pk))))))])
+    out = copy.deepcopy(plan or {})
+    out["relations"] = rels
+    return out
+
+
 def _new_record(session, arm: str, driver: str, budget: Budget) -> dict:
     return {"name": session.name, "arm": arm, "driver": driver, "budget": budget.to_dict(), "model_calls": [],
             "usage": {}, "fallbacks": [], "notes": [], "edits": [], "rounds": []}
@@ -510,6 +670,8 @@ def spent(rec: dict, t0: float | None = None, wb: Workbench | None = None) -> di
             out[k] += int(u.get(k) or 0)
         out["latency_s"] += float(c.get("latency_s") or 0.0)
         out["cost_usd"] += float(c.get("cost_usd") or 0.0)
+    out["answered"] = n_answered(rec)
+    out["infra_failed"] = out["calls"] - out["answered"]
     out["latency_s"] = round(out["latency_s"], 3)
     out["cost_usd"] = round(out["cost_usd"], 6)
     if t0 is not None:
@@ -553,6 +715,11 @@ def _finish(wb: Workbench, rec: dict, t0: float, select: bool = True) -> dict:
     rec["n_distinct"] = len({v.sha for v in s.versions if v.sha})          # distinct drawings (by sha)
     rec["n_distinct_deliverable"] = len({v.sha for v in s.versions if v.sha and v.deliverable})
     rec["n_model_calls"] = len(rec["model_calls"])
+    rec["n_answered"] = n_answered(rec)
+    rec["n_retries"] = sum(1 for c in rec["model_calls"] if c.get("attempt") and not c.get("infra_error"))
+    rec["n_candidates"] = len(s.versions)
+    if rec["n_answered"] > MAX_MODEL_CALLS:
+        rec["notes"].append(f"model-call cap exceeded: {rec['n_answered']} answered calls > {MAX_MODEL_CALLS}")
     rec["steps"] = step_costs(rec)
     rec["spent"] = spent(rec, t0, wb)
     rec["wall_s"] = round(time.time() - t0, 2)
@@ -575,14 +742,18 @@ def run_fixed(session, client, arm: str, budget: Budget | None = None, *, prior=
     if name in MODEL_ARMS and client is None:
         raise ValueError(f"arm '{arm}' needs a model client")
     budget = budget or Budget()
+    if name == "prior_bon" and k > budget.max_actions:
+        raise ValueError(f"prior_bon{k} needs {k} drawing actions; the budget has {budget.max_actions} (give "
+                         f"Budget(max_actions >= {k}); the arm is never capped silently)")
     wb = Workbench(session, budget, prior=prior, actor="rules" if name == "rules" else "prior")
+    wb.rel_paths = True                    # the model sees job-relative paths (no out-root / arm name; shared cache)
     rec = _new_record(session, arm, "fixed", budget)
-    rec["config"] = {"arm": name, "knobs": list(knobs)}
+    rec["config"] = {"arm": name, "knobs": list(knobs), "max_model_calls": MAX_MODEL_CALLS}
     say = log or (lambda *_: None)
 
-    if name in DRAFT_ARMS:
+    if name in DRAFT_ARMS + CONTROL_ARMS:
         return run_draft(wb, client, rec, name, knobs, t0, rounds=rounds, exemplars=exemplars, repair=repair,
-                         say=say)
+                         n_edits=n_edits, seed=seed, say=say)
     if name == "rules":
         wb.call("draw_plan", {"plan": {}, "tag": "rules", "seed": seed})
         return _finish(wb, rec, t0)
@@ -594,20 +765,29 @@ def run_fixed(session, client, arm: str, budget: Budget | None = None, *, prior=
     else:
         plan = o.data.get("plan") or {}
     if name == "prior_bon":
-        if k > budget.max_actions:
-            rec["notes"].append(f"prior_bon{k} capped at the drawing budget ({budget.max_actions})")
         seen: dict = {}
         repeats = 0
         rec["candidates"] = []
-        for s_ in range(min(k, budget.max_actions)):
-            jit = s_ if repeats else 0            # the seed alone repeated a drawing: jitter the plan from now on,
-            drop = min(0.75, 0.25 * repeats)      # dropping more low-weight relations after every further repeat
-            pl = jitter_plan(plan, f"{session.name}:{seed}:{s_}", drop=drop) if jit else plan
-            o = wb.call("draw_plan", {"plan": pl, "tag": f"prior_s{seed + s_}" + (f"_j{jit}" if jit else ""),
-                                      "seed": seed + s_})
+        pr = wb.loaded_prior()
+        sampler = pr is not None and callable(getattr(pr, "predict_pairs", None)) and bool(plan)
+        rec["config"].update({"k": k, "diversify": "prior_sample" if sampler else "seed_then_jitter"})
+        for s_ in range(k):
+            pl, how, jit, drop = plan, "proposal", 0, 0.0
+            if s_ and sampler:                    # candidates 1..: plans sampled from the prior
+                sp = sample_plan(plan, pr, session, f"{session.name}:{seed}:{s_}")
+                if sp is not None:
+                    pl, how = sp, "prior_sample"
+            elif repeats:                         # no sampler: the seed alone repeated a drawing, jitter from now on,
+                jit = s_                          # dropping more low-weight relations after every further repeat
+                drop = min(0.75, 0.25 * repeats)
+                pl, how = jitter_plan(plan, f"{session.name}:{seed}:{s_}", drop=drop), "jitter"
+            elif s_:
+                how = "seed"
+            tag = f"prior_s{seed + s_}" + (f"_j{jit}" if jit else "") + ("_p" if how == "prior_sample" else "")
+            o = wb.call("draw_plan", {"plan": pl, "tag": tag, "seed": seed + s_})
             v = session.versions[o.version] if o.version is not None else None
             sha = v.sha if v is not None and v.sha else None
-            c = {"seed": seed + s_, "jitter": jit, "drop": drop if jit else 0.0, "version": o.version, "sha": sha,
+            c = {"seed": seed + s_, "how": how, "jitter": jit, "drop": drop, "version": o.version, "sha": sha,
                  "duplicate_of": seen.get(sha) if sha else None, "error": o.text[:200] if o.is_error else None}
             rec["candidates"].append(c)
             if sha in seen:
@@ -663,8 +843,8 @@ def run_fixed(session, client, arm: str, budget: Budget | None = None, *, prior=
                     lambda d: _reply_problems(wb, d, "edits", ("plan",)), f"plan_edits:{session.name}", rec)
     cur = base
     if data is None:
-        rec["fallbacks"].append({"step": "plan_edits", "error": "no usable reply after one retry",
-                                 "used": "proposal"})
+        rec["fallbacks"].append({"step": "plan_edits", "error": _no_reply(rec, "plan_edits"), "used": "proposal"})
+        rec["edits"], rec["n_edits"] = [], 0            # the matched random control then makes 0 edits
         say(f"[{session.name}] plan edits unusable: proposal kept")
     else:
         rec["edits"] = data["edits"]
@@ -682,26 +862,39 @@ def run_fixed(session, client, arm: str, budget: Budget | None = None, *, prior=
     return _finish(wb, rec, t0)
 
 
-def _look_fix(wb: Workbench, client, system: str, rec: dict, cur: int, rounds: int, budget: Budget) -> int:
-    """Up to `rounds` look -> fix rounds from version `cur` (llm_loop and llm_draft_loop): show the version (picture
-    and findings), ask for operations of kinds plan + edit (ask_json: strict, one retry, else stop with a fallback
-    recorded), apply them as one new version, continue from it; "done" or an empty list ends the review after the
-    ops. Returns the last version made (or `cur`)."""
+def _no_reply(rec: dict, step: str) -> str:
+    """Why a step got no usable reply: the infrastructure failure of that step, or the model's unusable replies."""
+    ie = str(rec.get("infra_error") or "")
+    return f"infrastructure failure: {ie}" if ie.startswith(step) else "no usable reply after the format retries"
+
+
+def _look_fix(wb: Workbench, client, system: str, rec: dict, cur: int, rounds: int, budget: Budget,
+              kinds=("plan", "edit")) -> int:
+    """Up to `rounds` look -> fix rounds from version `cur` (llm_loop, llm_draft_loop): show the version (picture
+    and findings), ask for operations of `kinds` (ask_json: strict, one format retry while the per-pair cap
+    MAX_MODEL_CALLS leaves a call for it, else stop with a fallback recorded), apply them as one new version,
+    continue from it; "done" or an empty list ends the review after the ops. A round is skipped when the cap is
+    reached. Returns the last version made (or `cur`)."""
     s = wb.s
+    kinds = tuple(kinds)
     for r in range(1, rounds + 1):
         if wb.actions >= budget.max_actions:
             rec["notes"].append(f"look-fix round {r} skipped: drawing budget spent")
             break
+        left = MAX_MODEL_CALLS - n_answered(rec)
+        if left <= 0:
+            rec["notes"].append(f"look-fix round {r} skipped: the per-pair model-call cap ({MAX_MODEL_CALLS}) is "
+                                "reached")
+            break
         sh = wb.call("show", {"version": cur})
         parts = [("text", LOOK_REQUEST.format(round=r, rounds=rounds, version=cur, shown=sh.text[:TEXT_CAP],
-                                              ops=_ops_help(("plan", "edit"))))]
+                                              ops=_ops_help(kinds)))]
         parts += [("image", p) for p in sh.images]
         fix = ask_json(client, system, [Message("user", parts=parts)],
-                       lambda d: _reply_problems(wb, d, "ops", ("plan", "edit"), extra=("done", "notes")),
-                       f"look{r}:{s.name}", rec)
+                       lambda d: _reply_problems(wb, d, "ops", kinds, extra=("done", "notes")),
+                       f"look{r}:{s.name}", rec, retries=min(1, left - 1))
         if fix is None:
-            rec["fallbacks"].append({"step": f"look{r}", "error": "no usable reply after one retry",
-                                     "used": f"v{cur}"})
+            rec["fallbacks"].append({"step": f"look{r}", "error": _no_reply(rec, f"look{r}"), "used": f"v{cur}"})
             break
         rnd = {"round": r, "base": cur, "ops": fix.get("ops"), "done": fix.get("done", False),
                "notes": fix.get("notes", ""), "version": None}
@@ -720,18 +913,24 @@ def _look_fix(wb: Workbench, client, system: str, rec: dict, cur: int, rounds: i
 
 
 # ===================================================================================================== draft arms
-def draft_hints(proposal, max_lines: int = 90) -> str:
-    """The learned prior's decisions as hints for the draft, one line each with its confidence and evidence (most
-    confident first within each kind: relations, orientation, labels, port sides); the proposal's own listing when it
-    has no decision list. Text only: the draft never sees a picture of the proposal."""
+def draft_hints(proposal, max_lines: int = HINT_LINES, counts: dict | None = None) -> str:
+    """The learned prior's decisions as hints for the draft, one line each with its confidence and evidence: every
+    decision that is not a pairwise relation first (orientation, label nets, port sides: few, and the only hints of
+    their kind), most confident first within each kind, then the relations by confidence until `max_lines` lines;
+    the omitted ones are counted per kind in the last line. `counts` (a dict) receives {kind: {"shown", "total"}}.
+    The proposal's own listing when it has no decision list. Text only: the draft never sees a picture of it."""
     if not isinstance(proposal, dict):
         return ""
     D = [d for d in proposal.get("decisions") or [] if isinstance(d, dict)]
     if not D:
         return proposal_rationale(proposal)
-    order = {"relation": 0, "orient": 1, "label": 2, "port_side": 3}
+    order = {"orient": 0, "label": 1, "port_side": 2}
+    conf = lambda d: float(d.get("confidence") or 0.0)
+    rest = sorted((d for d in D if d.get("kind") != "relation"), key=lambda d: (order.get(d.get("kind"), 9), -conf(d)))
+    rels = sorted((d for d in D if d.get("kind") == "relation"), key=lambda d: -conf(d))
+    shown = (rest + rels)[:max_lines]
     L = []
-    for d in sorted(D, key=lambda d: (order.get(d.get("kind"), 9), -float(d.get("confidence") or 0.0)))[:max_lines]:
+    for d in shown:
         a = [str(x) for x in d.get("args") or []]
         kind = d.get("kind")
         if kind == "relation" and len(a) == 3:
@@ -745,9 +944,20 @@ def draft_hints(proposal, max_lines: int = 90) -> str:
         else:
             what = f"{kind} {' '.join(a)}"
         why = str(d.get("rationale") or "").strip()
-        L.append(f"- {what} (confidence {float(d.get('confidence') or 0.0):.2f})" + (f": {why}" if why else ""))
-    if len(D) > max_lines:
-        L.append(f"- ... {len(D) - max_lines} lower-confidence decisions not listed")
+        L.append(f"- {what} (confidence {conf(d):.2f})" + (f": {why}" if why else ""))
+    tot: dict = {}
+    for d in D:
+        tot[str(d.get("kind"))] = tot.get(str(d.get("kind")), 0) + 1
+    got: dict = {}
+    for d in shown:
+        got[str(d.get("kind"))] = got.get(str(d.get("kind")), 0) + 1
+    if counts is not None:
+        counts.update({kd: {"shown": got.get(kd, 0), "total": n} for kd, n in sorted(tot.items())})
+    miss = {kd: n - got.get(kd, 0) for kd, n in tot.items() if n > got.get(kd, 0)}
+    if miss:
+        low = min((conf(d) for d in shown if d.get("kind") == "relation"), default=None)
+        L.append("- ... not listed: " + ", ".join(f"{n} {kd}" for kd, n in sorted(miss.items()))
+                 + (f" (confidence at most {low:.2f})" if low is not None and set(miss) == {"relation"} else ""))
     return "\n".join(L)
 
 
