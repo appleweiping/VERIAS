@@ -190,9 +190,9 @@ CONVENTIONS = Path(__file__).resolve().parent / "knowledge" / "learned_conventio
 # -LABEL_ONLY_PENALTY for a drawing that reaches more than half of its wireable devices only through labels (fixed:
 # the must-fix), 'arrangement' the soft checks (arrangecheck.arrangement_term in [-3, 0]: breaking mirror pairs /
 # ruled pairs + prior conflicts / confident prior relations + strip), weighted by the dev calibration on the pilot
-# candidate sets (DEV_LOG R3, scripts/r7/analyze_r3.py: probe30 A / B' / C, w over 0 .. 32; 4 is the largest weight
-# at which neither the A / B nor the A / B / C choice loses on the pilot sets or on the LLM-direct dev90 check; the
-# term then weighs at most 12, about one drawcheck error)
+# candidate sets (DEV_LOG R3, scripts/r7/analyze_r3.py: probe30 A / B' / C, w over 0 .. 32; at 4 the A / B gain is
+# significant on the pilot sets and on the LLM-direct dev90 check and no policy loses on average on either; at 8 the
+# pilot A / B / C choice loses, and larger weights let the term, up to 3 w, outweigh drawcheck errors (10 each))
 LABEL_ONLY_PENALTY = 4.0
 W_ARRANGEMENT = 4.0
 WEIGHTS = {"drawcheck": 1.0, "compactness": 1.0, "prior_ll": 1.0, "labels": 1.0, "arrangement": W_ARRANGEMENT,

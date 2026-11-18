@@ -580,3 +580,150 @@ Reading:
    - whether to exclude shared clock gates from the rule (confirm on val first);
    - whether H3.7 splits the shared-gate rate (gate+channel 72% / gate only 56%);
    - whether R4's bend cost is acceptable before the readability branch's routing work lands.
+
+## 2026-11-18: R3, arrangement findings for look -> fix, the draft repair and selection, offline at code 0554521e
+
+No model calls. scripts/r7/analyze_r3.py reads saved drawings only: LLM-direct's 90 dev_confirm90 drafts (the scored
+version of runs/r7/dev/llm_direct, read only), their official drawings, R2's re-staged probe30 pilot candidate sets
+(runs/r2/pilot: A, B' + R4, C) and LLM-direct's dev90 candidate sets (runs/r2/noctx), and the pilot's own loop runs
+(runs/r7/dev/llm_draft_loop, read only). prior_conflict uses the hold-out prior (models/r7/layout_prior_devholdout.pkl);
+the noctx selection runs without a prior, as the -noprior replay arm. Results: results/r7/r3_arrangement.json. CIs
+are paired bootstrap 95% (2000 resamples, seed 0); W/L at |d| > 1e-9. DF-X version 2.
+
+**(1) Findings per pair** (LLM-direct's drafts, dev90; the official drawings of the same pairs beside them)
+
+| finding | drafts: findings | drafts: pairs flagged | official: findings | official: pairs flagged |
+|---|---|---|---|---|
+| label_only_device (any device) | 5 pairs, 154 devices | 5 | 0 | 0 |
+| label_only_device must-fix (> 0.5) | 4 | 4 (ag-2456, ag-2460, ag-2533, i2n-1347; share 1.0) | 0 | 0 |
+| mirror_same_side | 170 (40.5% of ruled pairs) | 36 | 58 (14.6% of ruled pairs) | 25 |
+| prior_conflict (p >= 0.85) | 605 (9.6% of confident relations) | 57 | 429 (6.8%) | 47 |
+| strip | 17 | 17 | 12 | 12 |
+
+- **By tier** (drafts, findings per pair; official in brackets): mirror simple 0.2 (0.27), medium 0.9 (0.4),
+  complex 4.6 (1.3); prior_conflict simple 1.1 (0.4), medium 3.9 (2.7), complex 15.2 (11.3); strip 0.20 (0.17),
+  0.13 (0.13), 0.23 (0.10); the four must-fix drafts are complex power.
+- **By source** (drafts / official, findings per pair): analoggenie mirror 3.5 / 1.0, prior 12.5 / 8.8, strip 0.29 /
+  0.17 (n=42); analogretriever mirror 0.17 / 0.26, prior 0.78 / 0.70 (n=23); image2net mirror 0.71 / 0.41, prior 3.5
+  / 2.6 (n=17).
+- **Pilot candidates** (probe30, as the pipeline draws them now): A 93 mirror findings (14 pairs), 259 prior
+  conflicts (20 pairs), 11 strips, 1 must-fix (ag-2456: the context draft is still a label grid; the context drafts of
+  ag-2460 and i2n-1347 are not); B' 0 mirror findings (by construction), the same 259 prior conflicts as A (B keeps
+  A's positions), 10 strips; C (21 pairs) 29 mirror findings, 312 prior conflicts.
+- **Label-only devices below the must-fix are mostly the engine's**: on the pilot, 8 of 30 drafts A have any, against
+  13 of 30 B' (shares up to 0.36) and 11 of 21 C; the official mean is 0.2%.
+
+**(2) How often each finding fires on the official drawings** (the false-positive rate of the checker; the dev90
+official drawings belong to the hold-out families, so they are outside every table it uses)
+- label_only_device: 0 of 90 official drawings have a single label-only device; the must-fix fires on 0 of 90, and on
+  1 of 2391 dev official drawings dev-wide (ar-321, share 0.57).
+- mirror_same_side: 25 of 90 official drawings (28%) are flagged, with 58 findings: the rule breaks 14.6% of the
+  official ruled pairs, against 40.5% of Claude's.
+- prior_conflict: 47 of 90 (52%), 429 findings: the official drawings break 6.8% of the prior's confident relations,
+  Claude's drafts 9.6%. A conflict is a weak signal: the two rates are close.
+- strip: 12 of 90 (13%; the p90 table predicts 10%). Of the 17 drafts flagged, the official drawing of the same pair
+  is itself above the p90 in 6 (median official aspect of those pairs 2.33).
+
+**Each finding against the official drawing** (evaluation only)
+- mirror_same_side (drafts, 170): the official faces the pair as the rule asks in 72, the other way in 30, same side
+  in 34, not as a row pair in 31 (as R2: right in 53% of the official row pairs). Pilot A: 40 / 17 / 20 / 15.
+- prior_conflict (drafts, 605): the official takes the prior's relation in 425 (70%), the draft's in 142 (23%),
+  neither in 38. By axis: y 321 / 420 (76%), x 104 / 185 (56%, mirror-free). Complex 312 / 455 (69%), medium 87 / 118,
+  simple 26 / 32. Pilot A (context drafts): 205 / 259 (79%; y 120 / 151, x 85 / 108). Following every conflict would
+  move 70-79% of these relations to the official's and 15-23% away from it.
+- strip: see (2).
+
+**(3) DF-X if every mirror finding were applied** (the flipped devices mirrored about their own centre, positions
+unchanged; label_f1 and port_side kept, as the lens's orientation counterfactual)
+
+| candidates | n | gain | W / L | tiers |
+|---|---|---|---|---|
+| LLM-direct drafts A (dev90) | 90 | +0.0082 [+0.0046, +0.0126] | 25 / 5 | simple +0.0001, medium +0.0061, complex +0.0185 [+0.0091, +0.0292] |
+| pilot drafts A (probe30) | 30 | +0.0086 [-0.0002, +0.0182] | 9 / 4 | medium -0.0009, complex +0.0267 |
+| C (pilot, 21) | 21 | -0.0036 [-0.0128, +0.0044] | 4 / 6 | |
+| C (dev90, 41) | 41 | -0.0012 [-0.0064, +0.0038] | 8 / 8 | |
+| B -> B' (R2's post-pass, re-read) | 88 / 30 | +0.0067 [+0.0027, +0.0112] / +0.0070 [-0.0022, +0.0171] | 23 / 8, 8 / 6 | |
+
+- On A the gain is pair_recall (+0.099); orient_inv moves +0.0008, as for B' in R2: DF-X rewards the mirroring,
+  whatever the facing.
+- By source (A, dev90): analoggenie +0.013 [+0.006, +0.021] (n=42), image2net +0.011 (n=17), analogretriever +0.0006
+  (n=23), the rest 0. By type: power +0.025 [+0.010, +0.041] (n=17), reference_bias +0.016 (n=9), logic +0.008,
+  oscillator +0.008, the rest within +-0.0035.
+- On C the mirror findings are bad advice (orient_inv -0.015): C copies an official exemplar's facing, which the rule
+  would overturn. The look -> fix still shows them (C is a version like any other); a decision for the lead below.
+- This is a ceiling for A: the gain reaches the delivered drawing only if Claude flips the flagged devices, which
+  only a live run shows.
+
+**(4) Selection: the calibration of W_ARRANGEMENT** (every candidate re-scored by drivers.score_version with the R3
+parts; the weight w of the soft term over a grid; label_only fixed at -4; against the pre-R3 score)
+
+| w | pilot A / B | pilot A / B / C | dev90 A / B (check) | dev90 A / B / C (check) |
+|---|---|---|---|---|
+| 0, label_only off (before R3) | 0.6721 | 0.6784 | 0.6531 | 0.6518 |
+| 0, label_only on | +0.0000 | +0.0000 | +0.0025 [+0.0000, +0.0065] 2 / 0 | +0.0015 1 / 0 |
+| 1 | +0.0048 [+0.0000, +0.0123] 2 / 0 | -0.0028 1 / 1 | +0.0031 5 / 3 | +0.0020 4 / 3 |
+| 2 | +0.0064 3 / 0 | -0.0012 2 / 1 | +0.0034 7 / 4 | +0.0031 7 / 6 |
+| **4 (chosen)** | **+0.0098 [+0.0021, +0.0195] 5 / 0** | **+0.0023 [-0.0112, +0.0142] 5 / 2** | **+0.0057 [+0.0021, +0.0101] 16 / 4** | **+0.0064 [+0.0014, +0.0123] 14 / 7** |
+| 8 | +0.0144 [+0.0048, +0.0265] 8 / 0 | -0.0019 5 / 4 | +0.0069 20 / 4 | +0.0061 16 / 7 |
+| 16 | +0.0173 10 / 0 | +0.0015 7 / 4 | +0.0067 22 / 4 | +0.0070 19 / 7 |
+| 32 | +0.0178 11 / 0 | +0.0015 7 / 4 | +0.0062 24 / 5 | +0.0078 22 / 6 |
+
+- Picks at w = 4: pilot A / B: A 16, B 14 (before: A 21, B 9); dev90 A / B: A 52, B 38 (before 71 / 19). Regret
+  (o2 - selected): pilot A / B 0.0245 -> 0.0147, dev90 A / B 0.0141 -> 0.0084.
+- **Chosen w = 4**: the A / B gain is significant on the calibration set and on the check, and no policy loses on
+  average on either. At 8 the pilot A / B / C choice loses; larger weights let the term (up to 3 w) outweigh
+  drawcheck errors (10 each) and hand most picks to B'. The calibration set is small (30 pairs); the dev90 check
+  shares 30 of its pairs with it (other drafts: no context).
+- **Which part carries it** (each part alone at w = 4, over the score with the label-only term):
+
+  | part | pilot A / B | pilot A / B / C | dev90 A / B | dev90 A / B / C |
+  |---|---|---|---|---|
+  | all three | +0.0098 5 / 0 | +0.0023 5 / 2 | +0.0031 [+0.0007, +0.0060] 14 / 4 | +0.0050 13 / 7 |
+  | mirror share | +0.0078 [+0.0005, +0.0172] 4 / 0 | +0.0050 3 / 0 | +0.0022 [+0.0004, +0.0046] 10 / 3 | +0.0021 9 / 4 |
+  | prior-conflict share | 0 | 0 | 0 (no prior) | 0 (no prior) |
+  | strip | +0.0020 1 / 0 | -0.0027 2 / 2 | -0.0003 4 / 2 | +0.0031 6 / 3 |
+
+  The prior share never changes a pick: B keeps A's positions, so A and B carry the same conflicts, and on the pilot
+  it does not move C either. The strip is noise (-0.003 to +0.003). The gain is the mirror share moving the pick to
+  B' where A has mirror findings: R2's pair_recall gain reaching llm_draft, which the learned score had blocked
+  (it picked A in about 70 of 90 pairs).
+- **The label-only term** changes 2 of 90 dev90 picks (two grid drafts lose to their wired B: +0.0025) and none on
+  the pilot (its one grid, ag-2456, was already not picked).
+- **Readability of the picks** (mean crossings / bends): pilot A / B 0.77 / 12.5 -> 0.93 / 13.8; pilot A / B / C
+  0.87 / 13.7 -> 1.33 / 17.9; dev90 A / B 0.50 / 12.6 -> 1.08 / 17.1 (0.77 / 14.6 from the label-only term alone:
+  the grids become wired B); dev90 A / B / C 0.62 / 13.8 -> 1.03 / 17.8. Official dev90: 1.80 / 11.2. Crossings stay
+  below the official level, bends rise above it.
+- **The pilot's own loop runs** (every version, pre-R2 B): the final selection changes on 1 of 30 pairs at w >= 1
+  (+0.002); regret 0.0161 -> 0.0142.
+- **Integration check**: the probe30 pilot drafts replayed through run_draft at 0554521e (run_studio --cache-mode
+  read, read-only cache copy, 2 workers; runs/r3int, runs/r3/run_int.sh) deliver llm_draft at 0.6819, exactly the
+  offline w = 4 number (R2's replay 0.6721; +0.0098, 5 W / 0 L; the 5 changed picks ag-1077, ag-1446, ag-2460,
+  amsnet-642, i2n-1732 are A -> B'). ag-2456's draft is label-only: its new repair request is a cache miss (recorded
+  as an infrastructure failure, no model call), so A stays the grid draft and B' is picked.
+
+**The look -> fix loop before R3 (mechanism baseline for the live run)**: on the 30 pilot loop bases the checker
+finds 93 mirror findings, 258 prior conflicts, 11 strips and 9 label-only devices. The loop, which was shown none of
+them, resolved 4 mirror findings, 9 prior conflicts and 1 label-only device, and created 2 mirror findings and 17
+prior conflicts (its 48 operations: place 19, move 12, move_label 6, wire_net 6, align 3, flip 1, tcl 1; 37 applied,
+7 refused, 4 failed). The live measure of R3 is the share of shown findings resolved per kind, against these rates.
+
+**The matched control**: the pilot loop applied 37 of the 48 operations it asked for. draft_random_fix used to
+draw plan operations only; 24 of the 30 pilot loops worked on the draft A, where plan operations are refused, so the
+control would have applied none there. It now draws operations that can act on its base and stops at the loop's
+applied count (n_look_ops_applied).
+
+Reading:
+1. **The must-fix is clean.** It fires on the 4 known grids and on 0 of 90 official drawings (1 of 2391 dev-wide). It
+   costs one repair call on those pairs in both drafting arms; without a usable repair, the selection score sends the
+   pick to the wired B (dev90 +0.0025, 2 pairs).
+2. **Mirror findings carry the measurable value**: +0.008 DF-X on A if all applied (complex +0.019), and through
+   the selection term +0.006 to +0.010 on llm_draft without any model call. Both are mostly pair_recall: DF-X rewards
+   mirroring whatever the facing, and the rule's facing is right in about half the flagged pairs.
+3. **Prior conflicts are numerous and only moderately right.** Claude's drafts break 9.6% of the confident relations,
+   official drawings 6.8%; the prior is right in 70% (pilot 79%) of the conflicts. On complex circuits a draft gets
+   about 15 of them, so the request shows at most 6 per kind, highest p first.
+4. **Strip is weak**: 13% of official drawings are flagged, and 6 of 17 flagged drafts have an official drawing that
+   is just as wide. Its selection effect is noise (-0.003 to +0.003).
+5. **Cost**: selection now picks B' more often, which is less readable (crossings and bends up, see above). Whether
+   Claude acts on the findings, and what that costs in calls, needs the live run (llm_draft_loop vs draft_random_fix,
+   probe30 first).

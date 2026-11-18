@@ -425,8 +425,9 @@ def label_only_message(lo: dict, conv: dict | None = None) -> str:
     if isinstance(ref.get("mean"), (int, float)) and half.get("n"):
         dev_note = (f" (official dev drawings: {100 * ref['mean']:.1f}% of such devices on average, more than half in "
                     f"{half['k']} of {half['n']} drawings)")
-    msg = (f"{len(lo['devices'])} of {lo['eligible']} devices ({names}) reach every other device only through net "
-           f"labels{dev_note}; draw their signal nets as wires (H6.4)")
+    verb = "reaches" if len(lo["devices"]) == 1 else "reach"         # a must-fix always has two or more
+    msg = (f"{len(lo['devices'])} of {lo['eligible']} devices ({names}) {verb} every other device only through net "
+           f"labels{dev_note}; draw {'its' if verb == 'reaches' else 'their'} signal nets as wires (H6.4)")
     if lo["share"] > LABEL_ONLY_MUST_FIX:
         msg += (f". That is more than {100 * LABEL_ONLY_MUST_FIX:.0f}% of the devices: the drawing is not yet a "
                 "schematic; fix this before anything else")

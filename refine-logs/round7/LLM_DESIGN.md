@@ -468,6 +468,158 @@ new rules_sha.
   changed here, since that would be tuning on the evaluation pairs; it would need confirming on val.
 - Whether H3.7 quotes the shared-gate rate as one figure (68%) or splits it into gate+channel 72% / gate only 56%.
 
+### R3: arrangement findings for look -> fix, the draft repair and selection
+
+The drawing checker's findings (drawcheck) cover overlaps, collisions and wire geometry only; nothing told Claude, or
+the selection score, that an arrangement departs from how designers draw. R3 adds reference-free arrangement
+findings: they read the version's drawing, its circuit, the learned conventions and the hold-out prior, never an
+official drawing. Offline numbers are in DEV_LOG.md (R3 entry).
+
+**Design**
+- `src/n2s/studio/arrangecheck.py` (R2's module), `findings(drawing, circuit, prior / pred, conv, mode)`. Each
+  finding has an id (`a<k>`), a code, a severity (`must_fix` or `check`), its devices, a box (the devices' pins and
+  boxes), a message, `evidence` (what it rests on) and `ops` (suggested operations, possibly none). In order:
+
+  | code | what | rule |
+  |---|---|---|
+  | label_only_device | devices that share a non-rail net with another device but reach every other device only through net labels (`label_only`: pins of one non-rail net on one wire tree join devices; rails, i.e. supply / ground names and nets drawn with power / ground markers, never do) | listed whenever there is one; more than half of the wireable devices (`LABEL_ONLY_MUST_FIX` 0.5) is the must-fix |
+  | mirror_same_side | R2's `sym_report` findings | as R2 |
+  | prior_conflict | relations the hold-out prior predicts with p >= 0.85 (`PRIOR_MIN_P`) that the drawing breaks, read as the prior's training labels (pitch-normalised centres, tie 0.35 pitch); left / right mirror-free: when the drawing's x relations, mirrored, agree with the prior's argmax on more pairs, the prior's x relations are mirrored before comparing | worded as a check with the prior's own rationale (brief `_rel_why`) |
+  | strip | the aspect (device-centre box in pitches, +1 pitch each side, W / H; the lens's measure) above the dev official p90 of the drawing's size class | size classes by device count, the benchmark's tiers: <= 10 simple, 11-25 medium, more complex |
+
+- The suggested operations follow what can act on the version (`plan_mode`, which asks n2s.studio.ops.plan_base):
+
+  | mode | when | mirror_same_side | prior_conflict | label_only_device |
+  |---|---|---|---|---|
+  | pinned | plan ops redraw a pinned engine plan (B, B', C) | `orient {dev, gate}` | `place {dev, row, col}` in the drawn grid (the plan's realised slots); a pinned plan refuses `relate`, so the finding never suggests it. Above / left of a device in row / column 0: the other device moves after it | `wire_net` per label net of those devices |
+  | engine | plan ops redraw an engine plan | `orient` | `relate {a, rel, b}` | `wire_net` |
+  | draft | plan ops are refused (a draft A, an import) or not allowed (-norealise) | the editor's `flip {dev}` | the editor's `move {dev, dx, dy}`: one device pitch above / below / beside the other, on the 10-unit grid | none (the draft repair handles it) |
+
+  A test applies the suggested `orient` and `place` to a pinned B with the real operations module: both apply, the
+  version is deliverable, the gate side is drawn as asked and the placed device stands above the other; `relate` on
+  the same B is refused.
+- **Look -> fix** (`drivers.look_arrangement`, `_look_fix`). Each round shows the version's findings in the request,
+  before "# Your task", at most 6 of each kind (must-fix first; prior conflicts by p), with the operations that can
+  act on the version (`ARRANGEMENT_OPS[mode]`). Without findings the section is empty and the request is the one
+  before R3. Every round records the findings it showed (`rounds[k].arrangement`: mode, summary, ids, codes, devices,
+  ops) and how many of its operations were applied (`n_applied`; `n_look_ops_applied` per run). The same applies to
+  llm_loop (the prior-plan arm), whose versions are engine plans.
+- **Draft repair** (`run_draft`, and LLM-direct, `llm_direct7.run`, changed the same way). A draft whose label-only
+  share is above 0.5 is sent back while a repair round is left, deliverable or not. A deliverable one gets
+  `LABEL_ONLY_REPAIR` (below); a failing one carries the finding in its gate feedback under `"arrangement"`. It
+  stays a deliverable version (not a gate failure: the engine's all-label rungs must stay deliverable): with no
+  round left, the last deliverable draft is A, as before. A test checks that both arms send the same repair request
+  (the same replay-cache fingerprint).
+- **Selection** (`drivers.score_version`): two new parts, recorded with the findings' summary (`arrangement`) in every
+  score.
+  - `label_only` = -`LABEL_ONLY_PENALTY` (4) for a must-fix drawing, else 0 (weight 1).
+  - `arrangement` = -(mirror findings / ruled neighbour pairs + prior conflicts / confident prior relations + 1 for
+    a strip), in [-3, 0], weight `W_ARRANGEMENT` = 4 from the calibration below. Without a prior (-noprior) the
+    prior share is 0.
+- **Matched control** (`drivers.random_fix`). draft_random_fix now applies random operations that can act on its base
+  (on a draft: editor operations flip, move, swap, align, move_label; on a pinned plan: no relate or stack) until as
+  many are APPLIED as the loop applied (`n_look_ops_applied`; run_studio matches that count, and the operations asked
+  for on records before R3), in at most 3 apply_ops calls, each from the newest version. Before, it drew plan
+  operations only: on the pilot's draft bases (24 of 30 loops worked on A) every one of them was refused, so the
+  control applied nothing while the loop applied its editor operations.
+- **Knob** `-nocheck`: no arrangement section in the look request and no label-only repair (both as before R3). The
+  selection score keeps its parts (it is every arm's score).
+- **Learned conventions** (`scripts/r7/learn_conventions.py`, dev-wide, hold-out families excluded; regenerated with
+  `--no-index`, every old key identical):
+
+  | key | n | p50 | p90 | max |
+  |---|---|---|---|---|
+  | distributions.aspect@simple | 1673 | 1.19 | 2.28 | 5.98 |
+  | distributions.aspect@medium | 541 | 1.52 | 2.79 | 4.52 |
+  | distributions.aspect@complex | 178 | 1.84 | 3.67 | 4.83 |
+  | distributions.label_only_share | 2391 | 0.0 | 0.0 | 0.571 (mean 0.0017) |
+  | rates.label_only_over_half | 1 / 2391 | | | (ar-321: 4 of its 7 devices, two controlled sources and two voltage sources, are joined by labels) |
+
+**Final texts** (prompts.py, llm_direct7.py)
+
+`LOOK_ARRANGEMENT` (LOOK_REQUEST's `{arrangement}`, before "# Your task"):
+> # Arrangement checks
+> {findings}
+> These compare your arrangement with how designers draw such circuits (measured on official dev drawings). They are
+> not errors in the file; each marks a place where the drawing departs from the usual convention. Fix them first,
+> with the operation each one suggests or another that removes it ({ops}), unless the circuit gives a reason to keep
+> your choice; give that reason in "notes". A MUST FIX finding is not a matter of style: fix it. Presentation
+> problems (text collisions, overlaps) come after.
+
+`ARRANGEMENT_OPS`:
+> pinned: plan operations orient, mirror_pair, place and wire_net on this version's pinned plan, where relate, group,
+> order_groups and stack are refused; or editor operations flip and move
+> engine: plan operations orient, mirror_pair, relate, group, order_groups and wire_net; or editor operations flip and
+> move
+> draft: editor operations flip, move and swap; plan operations cannot redraw this version, which the engine did not
+> draw
+
+`LABEL_ONLY_REPAIR` (= prompts.DRAFT_LABEL_ONLY):
+> The file was saved, reopened and netlisted by xschem. It matches the netlist, but it is not yet a schematic:
+> {feedback}
+> The picture shows what the file contains. Draw the signal nets as wires and return the complete corrected file.
+
+Finding lines, real examples (probe30 pilot candidates):
+> a1 [label_only_device MUST FIX] devices=CF1,Cm1,... box=(0,0,3640,660) 43 of 43 devices (CF1, Cm1, Cm2, R1, RF1,
+> RF2, XM11, XM12, ...) reach every other device only through net labels (official dev drawings: 0.2% of such devices
+> on average, more than half in 1 of 2391 drawings); draw their signal nets as wires (H6.4). That is more than 50% of
+> the devices: the drawing is not yet a schematic; fix this before anything else.
+
+> a2 [mirror_same_side] devices=XMC1,XMR1 box=(60,340,300,400) XMC1 and XMR1 share gate net VOUTM and source/drain
+> net n4 and stand side by side in row 3, gates facing outward; designers draw such a pair as mirror images with the
+> gates facing each other (72% of 2193 dev cases): flip XMC1 and XMR1 (editor op flip XMC1, editor op flip XMR1).
+
+> a1 [prior_conflict] devices=R1,XQ3 box=(600,360,767,700) Check R1 against XQ3: it is drawn right of XQ3, the layout
+> prior learned from official dev drawings puts it left of XQ3 (p = 0.90: linked through a common neighbour); move it
+> unless the circuit says otherwise: place {dev R1, row 2, col 2}.
+
+> a52 [strip] devices=XM34,... box=(0,0,3640,660) The drawing is 4.8 times as wide as tall (dev complex drawings:
+> median 1.8, 90% at most 3.7): fold it into two bands; move the later stages into a second band below the first
+> (move).
+
+H6.4 for the R6 batch (house_rules.md untouched; it is shared with LLM-direct): append
+> A drawing in which more than half of the devices reach the others only through labels is sent back to be redrawn.
+
+The spec's text said "fails the gate"; it is a repair round and a selection penalty instead, so the engine's
+all-label rungs stay deliverable.
+
+**Not done**
+- The `show` tool (the API and Claude Code agents) does not list the findings; only the fixed driver's look request
+  does. The tool-calling arms are not part of the R3 measurement, and tools.py is shared with the readability branch.
+
+**What the offline numbers say** (DEV_LOG R3; no model call)
+1. **The must-fix is clean.** label_only_device > 0.5 fires on LLM-direct's 4 label grids (ag-2456, ag-2460,
+   ag-2533, i2n-1347) and on 0 of the 90 official drawings (1 of 2391 dev-wide). In the pilot's context drafts only
+   ag-2456 is still a grid. The repair costs one call on those pairs, in both drafting arms; if it does not help, the
+   selection term sends the pick to the wired B (dev90 +0.0025, 2 pairs).
+2. **Mirror findings carry the measurable value.** Applying every one to Claude's drafts would give +0.0082 [+0.0046,
+   +0.0126] on dev90 (complex +0.019; pilot drafts +0.0086), almost all pair_recall. Through the selection term
+   (w = 4) llm_draft gains +0.0098 [+0.0021, +0.0195] on the pilot (5 W / 0 L; the replay through run_draft gives the
+   same 0.6819) and +0.0057 [+0.0021, +0.0101] on LLM-direct's dev90 sets, by picking B' where A has mirror findings.
+   The official drawings break the rule too (25 of 90 flagged; 14.6% of their ruled pairs against Claude's 40.5%), and
+   its facing is right in about half the flagged pairs (R2), so the gain is mostly the metric's reward for mirroring.
+3. **Prior conflicts are many and only moderately right.** Claude's drafts break 9.6% of the hold-out prior's
+   confident relations, the official drawings 6.8% (47 of 90 flagged); on Claude's conflicts the official takes the
+   prior's side in 70% (y 76%, x 56%; pilot context drafts 79%). Complex drafts get about 15 each: the request shows
+   the 6 with the highest p. In selection they never change a pick (B keeps A's positions).
+4. **Strip is weak.** 13% of the official drawings are flagged, 6 of the 17 flagged drafts have an official drawing
+   as wide, and its selection effect is noise.
+5. **Mirror findings on C are bad advice**: applied, they lose (-0.0036 pilot, -0.0012 dev90; orient_inv -0.015),
+   because C copies an official exemplar's facing.
+6. **Cost**: the selection term picks B' more often, which is less readable (dev90 A / B picks: crossings 0.50 ->
+   1.08, bends 12.6 -> 17.1; official 1.80 / 11.2). The old look -> fix, shown none of these findings, resolved 4 of
+   93 mirror findings and 9 of 258 prior conflicts on the pilot bases: the baseline for the live mechanism measure.
+
+**Decisions for the lead**
+- The selection weight: w = 4 (chosen) moves llm_draft's picks from A to B' on 5 of 30 pilot pairs and 19 of 90
+  dev90 pairs, for +0.006 to +0.010 DF-X and a readability cost. w = 0 keeps the arrangement summary recorded but
+  out of the score; a larger w gains more on A / B (pilot +0.014 at 8) and loses on A / B / C.
+- Drop strip from the term (its effect is noise) and keep it only as a look finding.
+- Do not show mirror findings on C (the exemplar copy), or show them as weaker checks.
+- The live run: llm_draft_loop with the checks against draft_random_fix (now matched on applied operations) and
+  llm_draft_loop-nocheck, probe30 first; mechanism = the share of shown findings resolved per kind, against the
+  pre-R3 rates above; cost = calls per pair (one more on label-only drafts).
+
 ### R4: no anonymous internal nets as labels in the pinned plan
 
 **Design**
