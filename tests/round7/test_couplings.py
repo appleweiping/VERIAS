@@ -83,8 +83,14 @@ def test_parse_coupling_forms():
     k = parse_coupling("K1 L1 L2 L3   { k * 2 }")
     assert k == Coupling("K1", ("L1", "L2", "L3"), "{ k * 2 }")            # 2+ inductors, value verbatim
     assert parse_coupling("k L2A L2B 1") == Coupling("k", ("L2A", "L2B"), "1")
-    assert parse_coupling("K1 L1 0.5") is None                               # one inductor: not a coupling
-    assert parse_coupling("K1 L1 L2") is None                                # no coefficient
+    # every K card is kept (review finding: malformed cards were dropped on both sides); what is wrong is recorded
+    k = parse_coupling("K1 L1 0.5")
+    assert k == Coupling("K1", ("L1",), "0.5") and "1 inductor reference" in k.problem
+    assert parse_coupling("K2 L9 X1.LP 0.5") == Coupling("K2", ("L9", "X1.LP"), "0.5")      # hierarchical reference
+    assert parse_coupling("K1 L1 L2 Lk") == Coupling("K1", ("L1", "L2"), "Lk")               # a bare parameter
+    assert parse_coupling("K9 L1,L2 1") == Coupling("K9", ("L1,L2",), "1")
+    assert parse_coupling("K1 mutual_inductor coupling=0.9 ind1=L1 ind2=L2") == Coupling("K1", ("L1", "L2"), "0.9")
+    assert parse_coupling("R1 a b 1k") is None
     c = parse_netlist(FLAT, "flat")
     assert _cards(c.couplings) == ["K12 L1 L2 {k}", "K123 L1 L2 L3 0.9"]
     assert "K123 L1 L2 L3 0.9" in c.to_spice()
@@ -316,3 +322,145 @@ def test_prompts_list_the_coupling_symbol_only_for_k_decks():
     assert re.search(r"K12 \[couples L1, L2; optional.*\]: C \{n2s_k\.sym\} x y 0 0 "
                      r"\{name=K12 inductors=\"L1 L2\" value=\\\{k\\\}\}", a)
     assert "K12" not in instance_attributes(plain)
+
+
+# ============================================================================================ review fixes (malformed K)
+NOK = """* no K card
+L1 vdd a 1n
+M1 a in 0 0 nmos
+L2 out b 1n
+R1 b 0 1k
+R2 a out 1k
+.end
+"""
+
+
+def _draft(s, v0, extra, tag, keep_k=True):
+    sch = Path(v0.sch).read_text()
+    if not keep_k:
+        sch = "".join(ln for ln in sch.splitlines(True) if "n2s_k.sym" not in ln)
+    p = Path(v0.dir) / f"{tag}.sch"
+    p.write_text(sch + extra + "\n")
+    return s.from_sch(p, tag=tag, parent=None, source="llm")
+
+
+@needs_xschem
+@pytest.mark.parametrize("attrs,kind,needle", [
+    ('name=K9 inductors="L1 R1" value=0.5', "malformed_coupling", "R1 is a res device, not an inductor"),
+    ('name=K9 inductors="L1" value=0.5', "malformed_coupling", "1 inductor reference"),
+    ('name=K9 inductors="L1 L2" value=""', "malformed_coupling", "no coefficient"),
+    ('name=K9 inductors=L1,L2 value=1', "malformed_coupling", "L1,L2 is not a device of this scope"),
+    ('name=K9 inductors="L1 L2" value=0.5', "extra_coupling", "K9 is in the drawing but not in the source"),
+])
+def test_drawn_malformed_coupling_is_never_dropped(tmp_path, attrs, kind, needle):
+    """Review finding: a drawn K card that parse_coupling could not read was skipped on the drawing's side, so a
+    drawing that adds an invalid card was delivered name-bound exact and isomorphic."""
+    from n2s.studio.session import Session
+
+    s = Session(NOK, tmp_path / "job", "d", render=False)
+    v0 = s.from_plan({}, tag="rules")
+    assert v0.deliverable, v0.checks
+    v = _draft(s, v0, "C {n2s_k.sym} 0 -300 0 0 {%s}" % attrs, "draft")
+    assert not v.deliverable and v.checks["named_ok"] is False and v.checks["iso"] is False
+    assert any(needle in d for d in v.checks["diffs"]), v.checks["diffs"]
+    drawn = X.xschem_circuit(v.sch, extra_dirs=[v.dir])
+    nr = V.compare_named(s.circuit, drawn)
+    assert [x.kind for x in nr.diffs] == [kind]
+    assert all(x.kind in V.DIFF_KINDS for x in nr.diffs)
+
+
+@needs_xschem
+def test_drawn_second_card_of_a_deck_name_is_reported(tmp_path):
+    from n2s.studio.session import Session
+
+    s = Session(NOK.replace(".end", "K1 L1 L2 0.9\n.end"), tmp_path / "job", "d", render=False)
+    v0 = s.from_plan({}, tag="rules")
+    assert v0.deliverable and v0.checks["couplings_added"] == ["K1"]
+    v = _draft(s, v0, 'C {n2s_k.sym} 0 -300 0 0 {name=K1 inductors="L1 R1"}', "dup")
+    assert not v.deliverable
+    assert v.checks["diffs"] == ["K1 is drawn more than once: this one (couples L1 R1, k=1) is not in the source"]
+    # the contradicting card alone (the deck's card left out): a mismatch, not "missing in the drawing"
+    v = _draft(s, v0, 'C {n2s_k.sym} 0 -300 0 0 {name=K1 inductors="L1 R1" value=0.9}', "only", keep_k=False)
+    assert not v.deliverable and v.checks["diffs"] == ["K1 couples L1 R1 in the drawing, L1 L2 in the source"]
+    assert "couplings_added" not in v.checks
+    # the deck's card drawn without a coefficient
+    v = _draft(s, v0, 'C {n2s_k.sym} 0 -300 0 0 {name=K1 inductors="L1 L2" value=""}', "noval", keep_k=False)
+    assert v.checks["diffs"] == ["K1: coefficient 0.9 in the source is drawn without a coefficient"]
+
+
+HIER_K = """* top-level K card with a hierarchical reference
+.subckt tri a b c
+La a 0 1n
+Lb b 0 1n
+LC c 0 1n
+Ktri La Lb Lc 0.5
+.ends tri
+X1 n1 n2 n3 tri
+Lt n1 0 1n
+R1 n2 n3 1k
+R2 n3 0 1k
+Kx Lt X1.La 0.3
+.end
+"""
+
+
+@needs_xschem
+def test_unrecognised_deck_cards_are_kept_and_compared(tmp_path):
+    """Review finding (deck side): K cards in forms the parser did not know were removed from the deck and the
+    drawing alike, so a drawing that lost them passed. Now every card is kept, carried into the drawing verbatim
+    and compared; a drawn top-level copy of a cell's coupling is reported."""
+    from n2s.studio.session import Session
+
+    c = load_design(HIER_K, "h", flatten=False)
+    assert [k.card() for k in c.couplings] == ["Kx Lt X1.La 0.3"] and "X1.La" in c.couplings[0].problem
+    s = Session(HIER_K, tmp_path / "hier", "h", render=False)
+    v0 = s.from_plan({}, tag="rules")
+    assert v0.deliverable, v0.checks
+    assert v0.checks["couplings_added"] == ["Kx", "tri/Ktri"]
+    lines = [ln.strip() for ln in X.netlist_xschem(v0.sch, extra_dirs=[v0.dir]).splitlines()]
+    assert "Kx Lt X1.La 0.3" in lines and "Ktri La Lb Lc 0.5" in lines
+    bare = _draft(s, v0, "", "bare", keep_k=False)          # the top-level card left out: completed, not dropped
+    assert bare.deliverable and bare.checks["couplings_added"] == ["Kx", "tri/Ktri"]
+    v = _draft(s, v0, 'C {n2s_k.sym} 0 -300 0 0 {name=X1.Ktri inductors="X1.La X1.Lb X1.LC" value=0.5}', "top")
+    assert not v.deliverable and any("KX1.Ktri is drawn more than once" in d for d in v.checks["diffs"])
+    for deck, card in [("K1 L1 L2 Lk", "K1 L1 L2 Lk"), ("K1 L1 L2", "K1 L1 L2"),
+                       ("K1 mutual_inductor coupling=0.9 ind1=L1 ind2=L2", "K1 L1 L2 0.9")]:
+        text = "L1 a 0 1n\nL2 b 0 1n\nR1 a b 1k\nR2 b 0 1k\n" + deck + "\n.end\n"
+        s = Session(text, tmp_path / f"k{len(card)}", "k", render=False)
+        assert [k.card() for k in s.circuit.couplings] == [card]
+        v0 = s.from_plan({}, tag="rules")
+        assert v0.deliverable, (deck, v0.checks)
+        assert card in [ln.strip() for ln in X.netlist_xschem(v0.sch, extra_dirs=[v0.dir]).splitlines()]
+        bare = _draft(s, v0, "", "bare", keep_k=False)
+        assert bare.deliverable and bare.checks["couplings_added"] == ["K1"]
+
+
+def test_check_couplings_settles_a_missing_coefficient():
+    c = parse_netlist("L1 a 0 1n\nL2 b 0 1n\nR1 a b 1k\nK1 L1 L2\nK2 L1 R1 0.5\nK3 L1 L2 Lk\n.end\n", "c")
+    got = {k.name: (k.inductors, k.value, k.problem) for k in c.couplings}
+    assert got["K1"] == (("L1", "L2"), "", "no coefficient")
+    assert got["K2"][2] == "R1 is a res device, not an inductor"
+    assert got["K3"] == (("L1", "L2"), "Lk", "")
+
+
+def test_to_spice_spells_coupling_references_like_the_devices():
+    """Review finding: a flattened circuit's K card pointed at `X1.LP` while the device was written `LX1.LP`."""
+    deck = ".subckt xf p1 p2 s1 s2\nLP p1 p2 1n\nLS s1 s2 1n\nK1 LP LS 1\n.ends xf\nX1 a 0 b 0 xf\nR1 a b 1k\n.end\n"
+    f = flatten_circuit(parse_netlist(deck, "t"))
+    text = f.to_spice()
+    assert "LX1.LP a 0 1n" in text and "KX1.K1 LX1.LP LX1.LS 1" in text
+    back = parse_netlist(text, "r")
+    assert [k.problem for k in back.couplings] == [""]
+    assert V.compare_named(f, back).ok and V.iso(f, back).exact is True
+
+
+def test_coupling_coefficient_keeps_its_delimiters():
+    """Review finding: values_equal strips outer braces / quotes, so a bare `kk` passed for `{kk}`."""
+    assert not V.coupling_values_equal("{kk}", "kk")
+    assert not V.coupling_values_equal("'k*0.5'", "{k*0.5}")
+    assert V.coupling_values_equal("{ k * 0.5 }", "{K*0.5}")
+    assert V.coupling_values_equal("0.5", "500m") and V.coupling_values_equal("{0.5}", "0.5")
+    src = parse_netlist("L1 a 0 1n\nL2 b 0 1n\nK1 L1 L2 {kk}\n.end\n", "s")
+    d = copy.deepcopy(src)
+    d.couplings[0].value = "kk"
+    assert [str(x) for x in V.compare_named(src, d).diffs] == ["K1: coefficient {kk} in the source is drawn as kk"]

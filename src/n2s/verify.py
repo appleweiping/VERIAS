@@ -20,7 +20,9 @@ the flattened top). To check a drawn cell against a deck that only defines it as
         may be renamed to FRESH names, but a visible drawn name (label / port; `labels`) that names a different
         source net is a mislabel; drawn ports on a flat source sit on the source net of their name; mutual
         inductances (K cards) are present under their names with the same coupled inductor set (the source
-        inductors' drawn devices) and the same coefficient (values_equal). Every
+        inductors' drawn devices) and the same coefficient (coupling_values_equal: numbers by value, anything
+        else as text with its braces / quotes); a drawn K card that is not a valid coupling (netlist.
+        coupling_problem) is a `malformed_coupling` unless it reproduces the source card of its name. Every
         difference is a typed record (`Diff` subclasses) with blame (device / device.pin). Ground spellings
         0 / gnd / gnd! are one node on both sides (SPICE semantics); nothing else is collapsed. Subcircuit
         instance pins are bound to the definition's ports by role name, not by dict order.
@@ -137,6 +139,23 @@ def _norm_text(v) -> str:
 
 
 _TOK_RE = re.compile(r"[(){}=]|[^\s,(){}=]+")
+
+
+def coupling_values_equal(a, b) -> bool:
+    """Coupling coefficients equal? Numbers by value (SPICE suffixes); anything else as text without blanks,
+    case-insensitively, delimiters kept: a K card's `kk` and `{kk}` differ in SPICE (a parameter is substituted only
+    inside braces), so values_equal's outer-brace / quote stripping does not apply. A plain number inside braces or
+    quotes is that number (`{0.5}` == `0.5`)."""
+    def num(v):
+        t = str(v).strip()
+        if len(t) >= 2 and (t[0], t[-1]) in (("{", "}"), ("'", "'"), ('"', '"')):
+            t = t[1:-1]
+        return parse_number(t)
+
+    na, nb = num(a), num(b)
+    if na is not None and nb is not None:
+        return _num_eq(na, nb)
+    return re.sub(r"\s+", "", str(a)).lower() == re.sub(r"\s+", "", str(b)).lower()
 
 
 def values_equal(a, b) -> bool:
@@ -394,9 +413,12 @@ class MissingCoupling(Diff):
 
 @dataclass
 class ExtraCoupling(Diff):
+    """A drawn coupling with no source coupling of its name, or (`duplicate`) a second drawn card of a name the
+    source has once."""
     name: str
     inductors: list = field(default_factory=list)
     value: str = ""
+    duplicate: bool = False
     kind = "extra_coupling"
 
     def devices(self):
@@ -406,7 +428,32 @@ class ExtraCoupling(Diff):
         return [f"coupling:{self.name}"]
 
     def message(self):
+        if self.duplicate:
+            return (f"{self.name} is drawn more than once: this one (couples {' '.join(self.inductors)}, "
+                    f"k={self.value}) is not in the source")
         return f"{self.name} is in the drawing but not in the source (couples {' '.join(self.inductors)})"
+
+
+@dataclass
+class MalformedCoupling(Diff):
+    """A drawn K card that is not a valid coupling of its scope (netlist.coupling_problem: fewer than two
+    references, a reference that is not an inductor of the scope, no coefficient) and has no source card of its
+    name. Never silently dropped: xschem netlists it into the delivered file."""
+    name: str
+    inductors: list = field(default_factory=list)
+    value: str = ""
+    problem: str = ""
+    kind = "malformed_coupling"
+
+    def devices(self):
+        return []
+
+    def blame(self):
+        return [f"coupling:{self.name}"]
+
+    def message(self):
+        card = " ".join([self.name, *self.inductors, self.value]).rstrip()
+        return f"{self.name} in the drawing is not a valid coupling ({self.problem}): `{card}`"
 
 
 @dataclass
@@ -427,7 +474,9 @@ class CouplingMismatch(Diff):
 
     def message(self):
         if self.what == "inductors":
-            return f"{self.name} couples {self.actual} in the drawing, {self.expected} in the source"
+            return f"{self.name} couples {self.actual or '(nothing)'} in the drawing, {self.expected} in the source"
+        if not str(self.actual).strip():
+            return f"{self.name}: coefficient {self.expected} in the source is drawn without a coefficient"
         return f"{self.name}: coefficient {self.expected} in the source is drawn as {self.actual}"
 
 
@@ -499,7 +548,7 @@ class NetNameMismatch(Diff):
 DIFF_KINDS = {c.kind: c for c in (MissingDevice, ExtraDevice, KindMismatch, ModelMismatch, PinMismatch,
                                   ParamMismatch, SplitNet, MergedNet, RailMismatch, NetNameMismatch, PortMissing,
                                   PortNetMismatch, ExtraPort, PortOrder, MissingSubckt, ExtraSubckt,
-                                  MissingCoupling, ExtraCoupling, CouplingMismatch)}
+                                  MissingCoupling, ExtraCoupling, CouplingMismatch, MalformedCoupling)}
 
 
 @dataclass
@@ -689,27 +738,38 @@ def _match_names(src_devs: list, drawn_devs: list) -> tuple[dict, set]:
 
 def _compare_couplings(src: Circuit, drawn: Circuit, dev_map: dict, scope: str) -> list:
     """Name-bound comparison of the mutual inductances of one scope. A source coupling is found by name
-    (case-insensitive; a missing K letter tolerated, as for devices); its inductors are mapped to the drawn devices
-    matched to them (`dev_map`: lower-case source name -> drawn name) and compared as sets, case-insensitively; the
-    coefficient with values_equal (numbers by value, expressions textually)."""
+    (case-insensitive; a missing K letter tolerated, as for devices; among drawn cards of one name the one equal to
+    the source card first); its inductors are mapped to the drawn devices matched to them (`dev_map`: lower-case
+    source name -> drawn name) and compared as sets, case-insensitively; the coefficient with coupling_values_equal
+    (numbers by value, anything else textually with its delimiters). Every drawn card is accounted for: a second
+    card of a source name is an extra (duplicate), an unmatched card that is not a valid coupling of the drawn scope
+    (netlist.coupling_problem) a malformed_coupling, any other unmatched card an extra_coupling."""
+    from .netlist import coupling_problem
+
     sk = list(getattr(src, "couplings", None) or [])
     dk = list(getattr(drawn, "couplings", None) or [])
     if not sk and not dk:
         return []
     out: list = []
-    by_low = {}
+    by_low: dict = {}
     for j, k in enumerate(dk):
-        by_low.setdefault(k.name.lower(), j)
+        by_low.setdefault(k.name.lower(), []).append(j)
     used: set = set()
+    src_names = {k.name.lower() for k in sk} | {k.name.lower()[1:] if k.name.lower().startswith("k")
+                                                else "k" + k.name.lower() for k in sk}
+
+    def same(k, x) -> bool:
+        want = sorted(dev_map.get(i.lower(), i).lower() for i in k.inductors)
+        return want == sorted(i.lower() for i in x.inductors) and coupling_values_equal(k.value, x.value)
+
     for k in sk:
         low = k.name.lower()
-        j = by_low.get(low)
-        if j is None or j in used:
-            alt = low[1:] if low.startswith("k") else "k" + low
-            j = by_low.get(alt)
-        if j is None or j in used:
+        alt = low[1:] if low.startswith("k") else "k" + low
+        cand = [j for j in by_low.get(low, []) + by_low.get(alt, []) if j not in used]
+        if not cand:
             out.append(MissingCoupling(k.name, list(k.inductors), str(k.value), scope=scope))
             continue
+        j = next((j for j in cand if same(k, dk[j])), cand[0])
         used.add(j)
         x = dk[j]
         want = sorted({dev_map.get(i.lower(), i).lower() for i in k.inductors})
@@ -717,10 +777,17 @@ def _compare_couplings(src: Circuit, drawn: Circuit, dev_map: dict, scope: str) 
         if want != got or len(k.inductors) != len(x.inductors):
             out.append(CouplingMismatch(x.name, "inductors", " ".join(k.inductors), " ".join(x.inductors),
                                         scope=scope))
-        if not values_equal(k.value, x.value):
+        if not coupling_values_equal(k.value, x.value):
             out.append(CouplingMismatch(x.name, "value", str(k.value), str(x.value), scope=scope))
     for j, x in enumerate(dk):
-        if j not in used:
+        if j in used:
+            continue
+        problem = getattr(x, "problem", "") or coupling_problem(x, drawn.devices)
+        if x.name.lower() in src_names:
+            out.append(ExtraCoupling(x.name, list(x.inductors), str(x.value), duplicate=True, scope=scope))
+        elif problem:
+            out.append(MalformedCoupling(x.name, list(x.inductors), str(x.value), problem, scope=scope))
+        else:
             out.append(ExtraCoupling(x.name, list(x.inductors), str(x.value), scope=scope))
     return out
 
@@ -1916,6 +1983,7 @@ __all__ = [
     "Diff", "MissingDevice", "ExtraDevice", "KindMismatch", "ModelMismatch", "PinMismatch", "ParamMismatch",
     "SplitNet", "MergedNet", "RailMismatch", "NetNameMismatch", "PortMissing", "PortNetMismatch", "ExtraPort",
     "PortOrder", "MissingSubckt", "ExtraSubckt", "MissingCoupling", "ExtraCoupling", "CouplingMismatch",
+    "MalformedCoupling", "coupling_values_equal",
     "DIFF_KINDS", "NamedResult", "IsoResult", "StageResult",
     "AUTO_NET_RE", "is_auto_net", "parse_number", "values_equal", "cell", "compare_named", "iso", "iso_graph",
     "ignore_bodies", "device_type_f1", "connection_f1", "find_netgen", "generic_setup", "netgen_lvs", "lvs_spice",

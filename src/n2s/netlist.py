@@ -5,7 +5,10 @@ Supported syntax
     .model (to resolve device polarity), comments ('*', ';', '$', '//').
   * Mutual inductance: ``K<name> L1 L2 [L3 ...] <coefficient>`` (2 or more inductors, as some dialects allow) is kept
     per scope in ``Circuit.couplings`` (name, inductor names as written, coefficient text verbatim); it is not a
-    device (no pins). Inductor references are case-insensitive, like every SPICE name.
+    device (no pins). Inductor references are case-insensitive, like every SPICE name. Every K card is kept, also
+    one that is not a valid coupling of its scope (a reference that is no inductor of the scope, fewer than two
+    references, no coefficient): `Coupling.problem` says what is wrong, and the comparison reports it instead of
+    the card disappearing on one side. Spectre's ``K1 mutual_inductor coupling=0.9 ind1=L1 ind2=L2`` is read too.
   * Spectre-style instance lines as used by AnalogGenie / Cadence exports:
     ``M0 (d g s b) nmos4``, ``R1 (a b) resistor``, ``I5 (n1 n2 ...) TRANSMISSION_GATE``.
 """
@@ -61,6 +64,9 @@ class Coupling:
     name: str
     inductors: tuple               # inductor names as written (2 or more); compare case-insensitively
     value: str = ""                # the coupling coefficient, text verbatim ('1', '{k}', '0.99')
+    # why the card is not a valid coupling of its scope ('' = valid; coupling_problem); set by parse_netlist, not
+    # part of equality
+    problem: str = field(default="", compare=False)
 
     def key(self) -> tuple:
         return (self.name.lower(), frozenset(x.lower() for x in self.inductors))
@@ -112,8 +118,11 @@ class Circuit:
         return [n for n in self.nets() if is_supply(n)]
 
     def to_spice(self) -> str:
-        """Serialize as Berkeley-SPICE-like text (pins in canonical role order)."""
+        """Serialize as Berkeley-SPICE-like text (pins in canonical role order). Device names get their element
+        letter when they lack it (`X1.LP` -> `LX1.LP`); a coupling's references are spelled like the emitted device
+        they name (case-insensitive), so the K card still couples those inductors."""
         lines = [f"* {self.name}"]
+        emitted = {d.name.lower(): _prefixed(d.name, _LETTER.get(d.kind, "X")) for d in self.devices}
         for d in self.devices:
             nets = " ".join(d.pins.values())
             if d.kind in ("nmos", "pmos"):
@@ -128,13 +137,18 @@ class Circuit:
                 val = d.params.get("value", "")
                 lines.append(f"{_prefixed(d.name, letter)} {nets} {val}".rstrip())
         for k in self.couplings:
-            lines.append(f"{_prefixed(k.name, 'K')} {' '.join(k.inductors)} {k.value}".rstrip())
+            refs = " ".join(emitted.get(x.lower(), x) for x in k.inductors)
+            lines.append(f"{_prefixed(k.name, 'K')} {refs} {k.value}".rstrip())
         lines.append(".end")
         return "\n".join(lines)
 
 
 def _prefixed(name, letter):
     return name if name[:1].upper() == letter else letter + name
+
+
+_LETTER = {"nmos": "M", "pmos": "M", "npn": "Q", "pnp": "Q", "subckt": "X", "res": "R", "cap": "C", "ind": "L",
+           "diode": "D", "vsrc": "V", "isrc": "I", "vcvs": "E", "vccs": "G", "cccs": "F", "ccvs": "H"}
 
 
 _RAILS = contextvars.ContextVar("n2s_rails", default=(frozenset(), frozenset()))
@@ -266,9 +280,7 @@ def parse_netlist(text: str, name: str = "circuit", flatten: bool = False) -> Ci
         if kw.startswith(".") or kw in ("end", "simulator", "global", "include", "parameters"):
             continue
         if kw[:1] == "k" and not _SPECTRE_RE.match(l):
-            k = parse_coupling(l)
-            if k is not None:
-                stack[-1].couplings.append(k)
+            stack[-1].couplings.append(parse_coupling(l))      # every K card is kept (problem: check_couplings)
             continue
         dev = _parse_device_line(l, models)
         if dev is not None:
@@ -280,31 +292,81 @@ def parse_netlist(text: str, name: str = "circuit", flatten: bool = False) -> Ci
     if not any(l.lower().startswith("simulator lang=spectre") for l in lines):
         for scope in [top, *top.subckts.values()]:     # SPICE node names are case-insensitive
             _canon_case(scope)
+    for scope in [top, *top.subckts.values()]:
+        check_couplings(scope)
     if flatten and top.subckts:
         top = flatten_circuit(top)
     _uniquify_names(top)
     return top
 
 
+_NUMBER_TOKEN = re.compile(r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?[a-zA-Z]*")
+
+
 def parse_coupling(line: str):
-    """`K<name> L1 L2 [L3 ...] <value>` -> Coupling, or None if the line is not one (fewer than two inductor names or
-    no value). Inductor names are the tokens after the name that start with L (SPICE inductor cards); the value is
-    the rest of the line, verbatim."""
+    """A K card -> Coupling; None only when the line is not a K card. Never drops a K card: the references are the
+    tokens after the name up to the coefficient, the coefficient is the rest of the line verbatim from the first
+    token that is a number, an expression (`{...}`, quotes) or has '=', or else the last token (a bare parameter,
+    `K1 L1 L2 Lk`). Spectre's `K1 mutual_inductor coupling=0.9 ind1=L1 ind2=L2` gives references ind1, ind2, ...
+    and the coefficient `coupling`. Whether the card is a valid coupling of its scope (2+ references to inductors,
+    a coefficient) is decided with the scope's devices (check_couplings); here only the syntax is recorded:
+    `K1 L1 0.5`, `K1 L1 L2` (no number: the last token is taken as the coefficient until check_couplings sees
+    that it names an inductor) and `K9 L1,L2 1` all parse, with a problem."""
     t = line.split()
-    if len(t) < 4 or t[0][:1].upper() != "K":
+    if not t or t[0][:1].upper() != "K":
         return None
-    ind = []
-    for tok in t[1:]:
-        if tok[:1].upper() == "L" and "=" not in tok and "{" not in tok:
-            ind.append(tok)
-        else:
-            break
-    rest = t[1 + len(ind):]
-    if len(ind) < 2 or not rest:
-        return None
-    m = re.match(r"^\s*" + r"\s+".join(re.escape(x) for x in t[:1 + len(ind)]) + r"\s+(.*?)\s*$", line)
-    value = m.group(1) if m else " ".join(rest)
-    return Coupling(name=t[0], inductors=tuple(ind), value=value)
+    name, rest = t[0], t[1:]
+    if rest and rest[0].lower() == "mutual_inductor":                # Spectre
+        kv = {}
+        for tok in rest[1:]:
+            if "=" in tok:
+                a, b = tok.split("=", 1)
+                kv[a.lower()] = b
+        refs = [kv[k] for k in sorted((k for k in kv if re.fullmatch(r"ind\d+", k)), key=lambda k: int(k[3:]))]
+        k = Coupling(name, tuple(refs), kv.get("coupling", kv.get("k", "")))
+        k.problem = coupling_problem(k)
+        return k
+    cut = next((i for i, tok in enumerate(rest)
+                if tok[:1] in "{'\"" or "=" in tok or _NUMBER_TOKEN.fullmatch(tok)), None)
+    if cut is None:                                                  # no number: the last token is the value
+        cut = max(len(rest) - 1, 0)
+    refs = rest[:cut]
+    value = ""
+    if cut < len(rest):
+        m = re.match(r"^\s*" + r"\s+".join(re.escape(x) for x in t[:1 + cut]) + r"\s+(.*?)\s*$", line)
+        value = m.group(1) if m else " ".join(rest[cut:])
+    k = Coupling(name=name, inductors=tuple(refs), value=value)
+    k.problem = coupling_problem(k)
+    return k
+
+
+def coupling_problem(k: Coupling, devices=None) -> str:
+    """Why `k` is not a valid coupling ('' if it is): fewer than two references, no coefficient, and - given the
+    scope's `devices` - a reference that names no inductor of the scope (case-insensitive)."""
+    out = []
+    if len(k.inductors) < 2:
+        out.append(f"{len(k.inductors)} inductor reference{'s' if len(k.inductors) != 1 else ''} (needs 2 or more)")
+    if devices is not None:
+        kind = {d.name.lower(): d.kind for d in devices}
+        for x in k.inductors:
+            got = kind.get(x.lower())
+            if got != "ind":
+                out.append(f"{x} is {'a ' + got + ' device' if got else 'not a device of this scope'}, "
+                           "not an inductor")
+    if not str(k.value).strip():
+        out.append("no coefficient")
+    return "; ".join(out)
+
+
+def check_couplings(scope: Circuit) -> None:
+    """Settle the couplings of one parsed scope against its devices: a coefficient that is the name of an inductor
+    of the scope is a reference (`K1 L1 L2`: no coefficient), and `problem` is set (coupling_problem)."""
+    kind = {d.name.lower(): d.kind for d in scope.devices}
+    for k in scope.couplings:
+        v = str(k.value).strip()
+        if v and " " not in v and kind.get(v.lower()) == "ind":
+            k.inductors, k.value = (*k.inductors, v), ""
+        k.problem = coupling_problem(k, scope.devices)
 
 
 def resolve_coupling(k: Coupling, devices) -> tuple:
@@ -514,7 +576,8 @@ def flatten_circuit(c: Circuit, sep: str = ".") -> Circuit:
     """Inline subcircuit instances whose definitions are expandable (recursive); others stay opaque blocks.
     Couplings of an inlined definition are renamed like its devices (`X1.K1` couples `X1.LP` `X1.LS`)."""
     out = Circuit(name=c.name, devices=[], ports=list(c.ports),
-                  couplings=[Coupling(k.name, resolve_coupling(k, c.devices), k.value) for k in c.couplings])
+                  couplings=[Coupling(k.name, resolve_coupling(k, c.devices), k.value, k.problem)
+                             for k in c.couplings])
 
     def expand(dev: Device, prefix: str, netmap: dict, depth: int):
         model = dev.model if dev.model in c.subckts else next(
@@ -531,7 +594,7 @@ def flatten_circuit(c: Circuit, sep: str = ".") -> Circuit:
             pre = f"{prefix}{dev.name}{sep}"
             for k in sub.couplings:
                 out.couplings.append(Coupling(pre + k.name, tuple(pre + x for x in resolve_coupling(k, sub.devices)),
-                                              k.value))
+                                              k.value, k.problem))
             for sd in sub.devices:
                 new_map = {}
                 for role, n in sd.pins.items():

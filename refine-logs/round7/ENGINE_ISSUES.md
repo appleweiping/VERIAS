@@ -185,3 +185,50 @@
     Limits: a named box is wider than the generic 60-unit block when the model name is long (the engine's label
     sizing; up to 220 units in dev), so a layout made for `n2s_sub<n>` does not always fit it; the effect on Claude's
     layouts is unmeasured until the next live run. Tests: tests/round7/test_role_blocks.py.
+14. Fixed (2026-11-18, branch r7-kblocks, review of items 12-13): K cards that the parser did not recognise were
+    dropped silently, on the drawing's side and on the deck's side. Reproduced first, through the real xschem gate
+    (Session.from_sch of the engine version plus one `n2s_k.sym` annotation): on a deck without K cards,
+    `{name=K9 inductors="L1 R1" value=0.5}`, `inductors="L1"`, `value=""` and `inductors=L1,L2` were all
+    deliverable although xschem netlisted `K9 L1 R1 0.5`, `K9 L1 0.5`, `K9 L1 L2`, `K9 L1,L2 1` into the delivered
+    file (only the well-formed `K9 L1 L2 0.5` failed, extra_coupling); on a deck with `K1 L1 L2 0.9`, a second,
+    contradicting `{name=K1 inductors="L1 R1"}` was deliverable with both cards in the netlist; on a hierarchical
+    deck a top-level `X1.Ktri inductors="X1.La X1.Lb X1.LC"` was deliverable (`KX1.Ktri X1.La ...`). Cause:
+    `parse_coupling` returned None unless two or more leading tokens started with L and a value followed, and
+    `parse_netlist` skipped the line; xschem's netlist of the drawing is read with the same parser. The deck side had
+    the same hole: `Kx Lt X1.La 0.3`, `K1 L1 L2 Lk` (a bare parameter), `K1 L1 L2` and Spectre's
+    `K1 mutual_inductor coupling=0.9 ind1=L1 ind2=L2` vanished from deck and drawing alike.
+    Fix, by cause (netlist.py, verify.py):
+    - `parse_coupling` returns a Coupling for every K card (None only for a line that is not one): references are
+      the tokens after the name up to the coefficient, the coefficient is the rest of the line verbatim from the
+      first token that is a number, an expression (`{`, quotes) or has `=`, else the last token (a bare
+      parameter); the Spectre `mutual_inductor` form gives `ind1, ind2, ...` and `coupling`. `check_couplings`
+      settles each parsed scope against its devices: a "coefficient" that names an inductor of the scope is a
+      reference (`K1 L1 L2` = no coefficient), and `Coupling.problem` (not part of equality) says what is wrong
+      (`coupling_problem`: fewer than 2 references, a reference that is no inductor of the scope, no coefficient).
+      Benchmark: all 85 K cards of the 53 K decks (6295 decks scanned) parse exactly as before (name, references,
+      value), none with a problem.
+    - `_compare_couplings` accounts for every drawn card: among drawn cards of a source name the one equal to the
+      source card is matched first; a second card of a source name is `extra_coupling` with "K1 is drawn more than
+      once: this one (couples L1 R1, k=1) is not in the source"; an unmatched card with a problem is the new typed
+      diff `malformed_coupling` ("K9 in the drawing is not a valid coupling (R1 is a res device, not an inductor):
+      `K9 L1 R1 0.5`"); a name-matched card with another inductor set or no coefficient is `coupling_mismatch`
+      ("K1: coefficient 0.9 in the source is drawn without a coefficient"), no longer "missing in the drawing".
+      iso_graph already had a node per coupling (dangling references as their own nodes); with the cards kept, the
+      extra node makes every one of these cases non-isomorphic too.
+    - Deck side: an unusual card is kept, completed into the drawing verbatim by the writer and compared on both
+      sides like any other (`Kx Lt X1.La 0.3` is netlisted at the top and the version is deliverable with it; a
+      draft that leaves it out gets it completed). Refusing such decks was not needed.
+    - `Circuit.to_spice` spells each coupling reference like the emitted device (`KX1.K1 LX1.LP LX1.LS 1` for a
+      flattened cell; before `X1.LP`, which re-parsed as a coupling of nothing). Re-parsed text is name-bound equal
+      and isomorphic to the flattened circuit.
+    - Coefficients compare with `coupling_values_equal`: numbers by value (a plain number inside braces or quotes
+      is that number), anything else as text without blanks, case-insensitive, delimiters kept. A drawn `kk` for the
+      deck's `{kk}` now fails ("K1: coefficient {kk} in the source is drawn as kk"; ngspice substitutes a parameter
+      only inside braces), `'k*0.5'` vs `{k*0.5}` too; `{ k * 0.5 }` == `{K*0.5}`, `500m` == `0.5`. Device
+      parameters keep values_equal (unchanged).
+    Measured (dev, rules arm through the xschem gate, the 26 dev K pairs, `run7.py --root <scratch>`; before =
+    88849e99, after = this change): records identical 26/26 (deliverable 26/26, sha, rung, verdicts, DF-X,
+    compactness, findings), every final .sch/.sym byte-identical. None of the 117 saved LLM-direct drafts and none
+    of the 661 saved draft-arm drafts on dev contains a coupling annotation (grep for n2s_k.sym, k.sym,
+    type=coupler), so no saved draft's verdict can change. Tests: test_couplings.py (5 drawn malformed forms, the
+    duplicate / contradicting / value-less cases, the deck-side forms, check_couplings, to_spice, delimiters).
