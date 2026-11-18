@@ -97,7 +97,10 @@ def plan_from_drawing(dr: Drawing, circuit: Circuit | None = None, *, tie: float
                 # 'normal' drain direction: NMOS/NPN/JFET drain up; PMOS/PNP source up (drain down)
                 normal = "D" if d.kind in ("pmos", "pnp") else "U"
                 orient[n] = {"gate": od["gate"], "flip_v": od.get("drain") not in (None, normal)}
-    ln = sorted(n for n in label_nets(dr) if not (is_ground(n) or is_supply(n)))
+    # label_nets: minus rails (the engine's rail policy) and, LLM_SPEC R4, minus auto-named internal nets (brief
+    # net_class 'internal', e.g. net7 / n12): the engine wires those in B, B' and C (and in oracle_pin)
+    from .brief import net_class
+    ln = sorted(n for n in label_nets(dr) if net_class(n) not in ("rail_ground", "rail_supply", "internal"))
     x0, y0, x1, y1 = _device_box(dr, names)
     port_side = {}
     for lab in dr.labels:
