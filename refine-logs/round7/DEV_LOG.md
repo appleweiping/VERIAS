@@ -727,3 +727,76 @@ Reading:
 5. **Cost**: selection now picks B' more often, which is less readable (crossings and bends up, see above). Whether
    Claude acts on the findings, and what that costs in calls, needs the live run (llm_draft_loop vs draft_random_fix,
    probe30 first).
+
+## 2026-11-18: R5 part 1, the live knob ablations of the draft re-scored under DF-X version 2 (offline)
+
+Setting (the lead's live runs, read only): dev_probe30, code b0577d19 (main checkout), one live draft per pair and
+arm; draft_only replays the pilot's draft (llm_draft_loop's draft A); the knob arms are fresh draws with one context
+section removed. Records <main>/runs/r7/dev/draft_only*.jsonl and llm_direct.jsonl, re-scored by
+scripts/r7/rescore_dfx.py into runs/r5_dfx2 (gitignored; version 1 reproduced on 30/30 per arm, 90/90 for
+llm_direct; no errors). Tables: results/r7/r5_knobs_dfx2.md and r5_knobs_dfx1.md (analyze7 --common, 30 pairs),
+per-group CIs results/r7/r5_knobs.json (scripts/r7/analyze_r5.py --knobs-only; paired bootstrap 95%, 2000
+resamples, seed 0, analyze7.boot_ci; W/T/L at |d| > 1e-9). No model calls.
+
+**Completeness.** All five knob arms have 30 / 30 pairs, no infrastructure errors. The lead's table had 29 common
+pairs: draft_only-nobrief's i2n-1733 (+0.119) was added at 07:59; draft_only-norules finished at 08:24 (30 pairs).
+
+**Overall, against draft_only** (mean base -> arm, difference, CI, W/T/L, Wilcoxon p)
+
+| removed | DF-X | means | difference | W/T/L | p |
+|---|---|---|---|---|---|
+| -noprior | v2 | 0.665 -> 0.662 | -0.0034 [-0.0308, +0.0260] | 11/5/14 | 0.653 |
+| | v1 | 0.647 -> 0.644 | -0.0028 [-0.0301, +0.0259] | 11/5/14 | 0.692 |
+| -noex | v2 | 0.665 -> 0.634 | -0.0318 [-0.0764, +0.0060] | 10/3/17 | 0.178 |
+| | v1 | 0.647 -> 0.615 | -0.0313 [-0.0706, +0.0033] | 10/2/18 | 0.131 |
+| -nobrief | v2 | 0.665 -> 0.699 | **+0.0337 [+0.0052, +0.0621]** | 19/5/6 | 0.010 |
+| | v1 | 0.647 -> 0.681 | +0.0340 [+0.0057, +0.0622] | 19/5/6 | 0.009 |
+| -norules | v2 | 0.665 -> 0.629 | **-0.0366 [-0.0656, -0.0076]** | 8/4/18 | 0.019 |
+| | v1 | 0.647 -> 0.613 | -0.0333 [-0.0636, -0.0039] | 9/2/19 | 0.034 |
+| llm_direct (no context) | v2 | 0.665 -> 0.644 | -0.0212 [-0.0569, +0.0134] | 13/3/14 | 0.455 |
+| | v1 | 0.647 -> 0.628 | -0.0189 [-0.0526, +0.0142] | 13/3/14 | 0.455 |
+
+DF-X v2 shifts every arm up by about the same amount (+0.015 to +0.019: the empty-reference label sets of 5-6 pairs);
+no paired conclusion changes between versions. On the lead's 29 pairs (v1) -noex was -0.036 [-0.078, -0.002]; with
+i2n-1733 it is -0.031 [-0.071, +0.003] (v1) / -0.032 [-0.076, +0.006] (v2): the exemplars still help on average, but
+the CI now touches 0.
+
+**By tier** (v2; v1 within 0.004 everywhere)
+
+| removed | simple (n=10) | medium (n=10) | complex (n=10) |
+|---|---|---|---|
+| -noprior | +0.019 [-0.021, +0.073] 2/5/3 | -0.028 [-0.079, +0.022] 4/0/6 | -0.001 [-0.045, +0.040] 5/0/5 |
+| -noex | -0.060 [-0.174, +0.026] 2/3/5 | -0.041 [-0.085, +0.006] 3/0/7 | +0.005 [-0.031, +0.039] 5/0/5 |
+| -nobrief | **+0.066 [+0.015, +0.128]** 5/4/1 | **+0.039 [+0.007, +0.069]** 8/1/1 | -0.003 [-0.051, +0.037] 6/0/4 |
+| -norules | +0.003 [-0.033, +0.043] 2/4/4 | **-0.066 [-0.109, -0.022]** 3/0/7 | -0.047 [-0.098, +0.003] 3/0/7 |
+| llm_direct | -0.002 [-0.037, +0.037] 3/3/4 | -0.050 [-0.124, +0.022] 4/0/6 | -0.012 [-0.070, +0.040] 6/0/4 |
+
+**By source** (v2): -nobrief analoggenie +0.028 [-0.017, +0.079] 11/0/4 (n=15), analogretriever +0.032 [-0.009,
++0.078] 3/4/1 (n=8), image2net +0.048 (n=3), amsnet +0.091 (n=2); -norules analoggenie -0.045 [-0.078, -0.012]
+4/0/11; -noex analogretriever -0.090 [-0.234, +0.023] 2/2/4, analoggenie -0.016 (n=15).
+**By type** (v2, n >= 4): -nobrief amplifier +0.042 [-0.002, +0.085] 4/2/1 (n=7), power +0.005 [-0.035, +0.043]
+7/0/5 (n=12), reference_bias +0.043 [+0.035, +0.056] 4/0/0 (n=4); -norules power -0.044 [-0.089, -0.003], reference_bias
+-0.078 [-0.090, -0.060] 0/0/4; -noex reference_bias -0.071 [-0.105, -0.025] 0/0/4, power +0.007.
+
+**Terms** (v2 means, draft_only -> arm):
+
+| removed | row_ari | col_ari | tau_y | orient_inv | pair_recall | port_side | label_f1 | crossings | bends |
+|---|---|---|---|---|---|---|---|---|---|
+| (draft_only) | 0.479 | 0.592 | 0.730 | 0.760 | 0.523 | 0.769 | 0.699 | 0.30 | 10.1 |
+| -noprior | 0.503 | 0.603 | 0.731 | 0.762 | 0.481 | 0.753 | 0.687 | 0.27 | 9.8 |
+| -noex | 0.478 | 0.538 | 0.677 | 0.737 | 0.465 | 0.766 | 0.713 | 0.17 | 12.8 |
+| -nobrief | 0.570 | 0.621 | 0.735 | 0.790 | 0.597 | 0.763 | 0.752 | 0.30 | 13.1 |
+| -norules | 0.547 | 0.563 | 0.706 | 0.770 | 0.333 | 0.705 | 0.583 | 0.00 | 6.3 |
+| llm_direct | 0.528 | 0.566 | 0.725 | 0.743 | 0.446 | 0.696 | 0.700 | 0.37 | 10.3 |
+
+Reading:
+1. **The brief hurts, on simple and medium circuits only**: +0.066 and +0.039 without it, complex -0.003. Its loss
+   is rows (row_ari +0.091 without it), pair_recall (+0.074) and labels (+0.053), at a readability cost without it
+   (bends 10.1 -> 13.1).
+2. **The house rules help** (-norules -0.037, 8/4/18; medium -0.066, complex -0.047): without them pair_recall falls
+   0.523 -> 0.333 and label_f1 0.699 -> 0.583, while the drawings get simpler (0 crossings, 6.3 bends).
+3. **The exemplars help on simple and medium** (tau_y, col_ari, pair_recall), complex flat; the prior hints change
+   nothing measurable (-0.003, 11/5/14).
+4. One draft per pair and arm: the -noprior difference (a re-draw with nearly the same context) has the CI
+   [-0.031, +0.026], an upper bound for the run-to-run noise of a single comparison. Only -nobrief and -norules clear
+   it.
