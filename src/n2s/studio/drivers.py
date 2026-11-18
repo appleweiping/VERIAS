@@ -662,6 +662,14 @@ def _house_rules(wb: Workbench, rec: dict) -> str:
     return o.text
 
 
+def rules_fields(rules: str) -> dict:
+    """The house-rule text a request carried, as scripts/r7/run_direct.py records it for LLM-direct: sha256 (first 16
+    hex digits; None without rules) and length, so records of different rule versions are never pooled unnoticed."""
+    import hashlib
+    return {"rules_sha": hashlib.sha256(rules.encode()).hexdigest()[:16] if rules else None,
+            "rules_chars": len(rules)}
+
+
 # ===================================================================================================== fixed driver
 def _parse_arm(arm: str, k: int | None = None) -> tuple:
     """(arm name, k, knobs) of an arm string: 'prior_bon<k>' gives k; '-<knob>' suffixes give the draft arms'
@@ -1027,6 +1035,7 @@ def run_fixed(session, client, arm: str, budget: Budget | None = None, *, prior=
 
     # ---------------------------------------------------------------- llm_plan / llm_loop
     rules = _house_rules(wb, rec)
+    rec["config"].update(rules_fields(rules))
     system = engineer_system(budget, rules=rules)
     b = wb.call("brief")
     brief_text = b.text if not b.is_error else f"(brief not available: {b.text[:200]})"
@@ -1496,6 +1505,7 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
     # ---------------------------------------------------------------- the engineer's context
     wb.actor = "framework"
     rules = "" if "norules" in knobs else _house_rules(wb, rec)
+    cfg.update(rules_fields(rules))
     brief_text = hints = ex_text = ""
     ex_info: list = []
     if cfg["brief"]:

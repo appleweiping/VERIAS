@@ -183,7 +183,7 @@ def test_house_rules_filled_from_dev_statistics():
     txt = B.house_rules()
     assert "{{" not in txt and "n/a" not in txt
     for h in ("H1 Function grouping", "H2 Device orientation", "H3 Mirror and differential", "H4 Bias branches",
-              "H5 Main signal and feedback", "H6 Labels versus wires", "H7 Ports and supplies",
+              "H5 Feedback and crossings", "H6 Labels versus wires", "H7 Ports and supplies",
               "H8 Compactness and text clearance", "H9 Review checklist"):
         assert h in txt
     assert "at most two fix rounds" in txt and "unresolved" in txt
