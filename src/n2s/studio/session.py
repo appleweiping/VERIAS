@@ -239,6 +239,8 @@ class Session:
                     shutil.copyfile(src, fin / src.name)
         for sym in Path(v.dir).glob("n2s_blk_*.sym"):        # generated primitive block symbols
             shutil.copyfile(sym, fin / sym.name)
+        for sym in Path(v.dir).glob("n2s_dev_*.sym"):        # generated device symbols (xschem.device_symbol)
+            shutil.copyfile(sym, fin / sym.name)
         if v.png:
             shutil.copyfile(v.png, fin / "design.png")
         shutil.copyfile(Path(v.dir) / "drawing.json", fin / "drawing.json")

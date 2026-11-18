@@ -305,6 +305,42 @@ def _role_candidate(dev: DDevice) -> str | None:
     return None
 
 
+# generated DEVICE symbols (round 7, additive): a baseline drawn with its own symbol geometry (EEschematic's pin
+# model, n2s.baselines.eeschematic7) keeps that geometry exactly instead of being re-fitted to the house symbols,
+# whose pin offsets differ. A registered symbol is offered by solve_placement only to a device whose own symbol
+# (`DDevice.symbol`) names it, and is written next to the .sch like the n2s_blk_* blocks.
+DEVICE_SYM_PREFIX = "n2s_dev_"
+_DEVICE_SYMS: dict = {}
+
+
+def device_symbol(file: str, kind: str, pins, w: float, h: float, prims=()) -> HouseSym:
+    """A device HouseSym with its own pin geometry (`pins` ((role, x, y), ...) in netlist order, offsets from the
+    symbol origin) and graphics (`prims`, symbols.Symbol primitives); format and template as the house symbol of the
+    same kind. The file name must start with DEVICE_SYM_PREFIX."""
+    if not file.startswith(DEVICE_SYM_PREFIX) or not file.endswith(".sym"):
+        raise ValueError(f"generated device symbol files are named {DEVICE_SYM_PREFIX}*.sym, not {file!r}")
+    pins = tuple((str(r), float(x), float(y)) for r, x, y in pins)
+    tmpl = f"name={LETTER[kind]}1"
+    if kind in ("nmos", "pmos"):
+        tmpl += f" model={kind}" + ("" if len(pins) == 4 else (" body=0" if kind == "nmos" else " body=VDD"))
+    elif kind in DEFAULT_MODEL:
+        tmpl += f" model={DEFAULT_MODEL[kind]}"
+    else:
+        tmpl += " value=1"
+    return HouseSym(file, kind, SYMBOL_TYPE[kind], pins, "", _kind_fmt(kind, len(pins)), tmpl, float(w), float(h),
+                    tuple(prims))
+
+
+def register_device_symbol(h: HouseSym) -> HouseSym:
+    """Make a generated device symbol (device_symbol) known to the writer (idempotent; the same file name must keep
+    the same symbol)."""
+    old = _DEVICE_SYMS.get(h.file)
+    if old is not None and old != h:
+        raise ValueError(f"{h.file} is already registered with another geometry")
+    _DEVICE_SYMS[h.file] = h                 # house_symbol() finds it; write_xschem writes it next to the .sch
+    return h
+
+
 _FILE_SAFE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.+-]*")
 
 
@@ -422,6 +458,8 @@ def house_symbol(file: str) -> HouseSym:
         return HOUSE[file]
     if file in _BLOCKS:
         return _BLOCKS[file]
+    if file in _DEVICE_SYMS:
+        return _DEVICE_SYMS[file]
     m = re.fullmatch(r"n2s_sub(\d+)\.sym", file)
     if m:
         return _sub_house(int(m.group(1)))
@@ -668,6 +706,9 @@ def _candidates(dev: DDevice) -> list:
     for f, h in HOUSE.items():
         if h.kind == k and set(h.pin_xy()) == roles:
             out.append(f)
+    gen = _DEVICE_SYMS.get(hint or "")          # a generated device symbol the device names (register_device_symbol)
+    if gen is not None and gen.kind == k and set(gen.pin_xy()) == roles:
+        out.append(hint)
     if hint in out:
         out.remove(hint)
         out.insert(0, hint)
@@ -1888,7 +1929,7 @@ __all__ = [
     "HOUSE", "HOUSE_DIR", "HouseSym", "LABEL_SYMS", "GeometryMismatch", "XschemError", "Placement",
     "build_house_library", "house_library_up_to_date", "house_symbol", "house_symbol_text", "engine_to_house",
     "block_house", "role_block", "role_block_file", "role_block_sides", "symbol_text", "COUPLING_SYM",
-    "use_role_blocks",
+    "use_role_blocks", "DEVICE_SYM_PREFIX", "device_symbol", "register_device_symbol",
     "coupling_slots", "missing_couplings", "completed_couplings", "misplaced_couplings", "coupling_box",
     "solve_placement", "xs_xf", "xs_to_drawing_orient", "drawing_to_xs_orient", "to_sch_text", "write_xschem",
     "read_xschem", "read_sch", "parse_sch", "parse_sym", "parse_props", "load_sym", "library_dirs", "drawing_circuit",

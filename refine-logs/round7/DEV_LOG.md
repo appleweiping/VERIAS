@@ -132,3 +132,42 @@ Reading:
 Decision: the loop as built is presentation polish, not an LLM contribution to the arrangement. Redesign after the
 diagnosis (what feedback or knowledge would change the arrangement), and re-measure after the engine readability
 changes (B's readability, selection).
+
+## 2026-11-18: EEschematic as a round-7 baseline arm (branch r7-eesch; offline, no model call)
+
+What: the EEschematic re-implementation (round 2) now runs under the same conditions as our arms. Details, coverage and
+cost are in BASELINES.md, "EEschematic on the round-7 harness".
+- Model access: every call goes through the round-7 model layer, with the same model profile, replay cache, ledger
+  and infrastructure-error policy as run_direct.
+  - The call structure, prompts, images (bytes, read by Claude Code as files), temperatures and per-call sample
+    identity are kept.
+  - The round-6 chat path is unchanged; `tests/test_eeschematic_offline.py` is green.
+- Gate: EEschematic's own symbol geometry is kept through generated xschem symbols, because its pin model does not fit
+  the house symbols. Ports are added as for ELK (`ensure_ports`). Its wiring is never repaired.
+- Hierarchical decks: flattened, as the original reads them. The drawing keeps no cell, and DF-X's name map covers the
+  top-level devices only.
+- Runner: `scripts/r7/run_eesch.py`, with the run_direct conventions (`--split`, `--ids` / `--subset`, `--jobs`,
+  `--resume`, `--allow-dirty`). It adds `--max-calls` (default 150). VCoT caps: 10 placement rounds, 20 wiring rounds
+  as 4 x 5.
+
+Evidence (offline):
+- A scripted model drives two dev decks (ag-52, ag-217) through the real xschem gate: both deliverable, 7 calls each.
+- A second run replays all 14 calls from the cache.
+- A scripted timeout marks the record infra_error, and `--resume` re-runs only that pair.
+- The notebook OTA replay through the new adapter gives the round-2 schema exactly.
+
+Coverage: EEschematic can express 28 of the dev_probe30 pairs and 74 of dev_confirm90. The other 16 have controlled
+sources, switches, a JFET, or behavioural / macro-model sub-circuits; they fail without a model call.
+
+Cost estimate (from round 6b's EEschematic ledger: 32.7 answered calls and 27.4 s per call; calls grow with circuit
+size; 2 jobs):
+
+| set | calls | model hours | wall hours |
+|---|---|---|---|
+| dev_probe30 | ~1,330 | ~10 | ~5 |
+| dev_confirm90 | ~3,440 | ~26 | ~13 |
+| test_ablation (150) | ~5,540 | ~42 | ~21 |
+
+That is about 47 calls per dev pair, against 1.4 for LLM-direct.
+
+Next: live 2-pair smoke, then dev_probe30 (commands in BASELINES.md).

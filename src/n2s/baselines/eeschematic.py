@@ -50,6 +50,9 @@ Adapted (necessary)
     0.5 text / 1.0 image as in ota1; max_tokens 16000/8000 instead of 20000/5000 for reasoning models;
     ``sample_id`` = call index so repeated identical prompts inside a run are fresh samples, as the
     original's stochastic calls were, while reruns hit the cache).
+    Round 7: ``chat_fn=`` replaces ``llm.chat`` by a callable with the same signature and return shape;
+    eeschematic7.ModelChat sends each call through an n2s.model client (the round-7 model layer: the
+    'claude-code-opus' profile, replay cache, ledger) without changing the call structure (see eeschematic7).
   * Renderer: EEcircuit + Playwright screenshots -> our IR rendered with ``render.to_png`` (white background,
     our line art drawn to EEcircuit's terminal geometry; 1 grid = 10 px, y flipped). Their device-name text
     labels (``add_text``) become instance labels.
@@ -100,7 +103,8 @@ VDD/GND -> role 'vdd'/'gnd' (label = supply net / ''); ports -> role 'netlabel' 
 wire ends get dots. Every wire keeps its exact polyline from its start terminal; a corrected path that does
 not reach its target stays dangling (the tel1 prompt indicates EEcircuit flags such wires, too).
 
-info: llm_calls/llm_cached/llm_failed/llm_in/llm_out/llm_latency (+'usage' {'in','out'}), place_iters,
+info: llm_calls/llm_cached/llm_failed/llm_in/llm_out/llm_latency (+'usage' {'in','out'}), calls_by_step,
+budget_hit (None | 'max_llm_calls'), place_iters,
 place_modifications, place_check_passed, wire_iters, wire_corrections_applied, wire_check_passed,
 check_passed (= both of their own checks passed before the caps), device_overlaps_initial, json_fallbacks,
 json_failures, errors, render_errors, unsupported_devices, extended_devices, helper_supply, extra_rails,
@@ -1225,8 +1229,9 @@ class _Budget(Exception):
 class _EE:
     def __init__(self, c, model, tag, extend_devices=True, place_prompt="new", max_llm_calls=400,
                  temperature_text=0.5, temperature_image=1.0, max_tokens_text=16000, max_tokens_image=8000,
-                 wire_chunk=5, port_offset=PORT_OFFSET, use_cache=True, render_fn=None):
+                 wire_chunk=5, port_offset=PORT_OFFSET, use_cache=True, render_fn=None, chat_fn=None):
         self.model, self.tag = model, tag
+        self.chat_fn = chat_fn               # None: llm.chat (looked up at call time); round 7: eeschematic7.ModelChat
         self.ctx = normalize(c, extend_devices)
         self.netlist = self.ctx.netlist
         self.place_prompt = PROMPTS["place_new" if place_prompt == "new" else "place_original"]
@@ -1236,7 +1241,8 @@ class _EE:
         self.k = 0
         self.best = None
         self.info = {"method": "eeschematic", "model": model, "llm_calls": 0, "llm_cached": 0, "llm_failed": 0,
-                     "llm_in": 0, "llm_out": 0, "llm_latency": 0.0, "place_iters": 0, "place_modifications": 0,
+                     "llm_in": 0, "llm_out": 0, "llm_latency": 0.0, "calls_by_step": {}, "budget_hit": None,
+                     "place_iters": 0, "place_modifications": 0,
                      "place_check_passed": False, "wire_iters": 0, "wire_corrections_applied": 0,
                      "wire_check_passed": False, "check_passed": False, "device_overlaps_initial": None,
                      "json_fallbacks": 0, "json_failures": 0, "errors": [], "render_errors": 0,
@@ -1250,21 +1256,24 @@ class _EE:
 
     def llm(self, prompt, images=None, what=""):
         if self.info["llm_calls"] >= self.max_calls:
+            self.info["budget_hit"] = self.info["budget_hit"] or "max_llm_calls"
             raise _Budget(f"max_llm_calls={self.max_calls} reached")
         if images is not None:
             content = [image_part(b) for b in images if b] + [{"type": "text", "text": prompt}]
             temp, mt = self.t_img, self.mt_img
         else:
             content, temp, mt = prompt, self.t_txt, self.mt_txt
+        fn = self.chat_fn if self.chat_fn is not None else chat
         try:
-            r = chat(self.model, [{"role": "user", "content": content}], temperature=temp, max_tokens=mt,
-                     sample_id=self.k, tag=f"{self.tag}:{what}", use_cache=self.use_cache)
+            r = fn(self.model, [{"role": "user", "content": content}], temperature=temp, max_tokens=mt,
+                   sample_id=self.k, tag=f"{self.tag}:{what}", use_cache=self.use_cache)
         except Exception:
             self.info["llm_failed"] += 1
             raise
         self.k += 1
         i = self.info
         i["llm_calls"] += 1
+        i["calls_by_step"][what] = i["calls_by_step"].get(what, 0) + 1
         i["llm_cached"] += bool(r.get("cached"))
         i["llm_in"] += r["usage"]["in"]
         i["llm_out"] += r["usage"]["out"]
@@ -1509,10 +1518,29 @@ def finish_from_placement(c: Circuit, schema: dict, optimised: bool = True, exte
     return to_schematic(final, ee.ctx), final
 
 
+def cannot_express(c: Circuit, extend_devices: bool = True) -> list:
+    """Devices of ``c`` this pipeline has no model for (round 6b / 7: the harness records them as the baseline's
+    failure, without a model call, instead of drawing the circuit without them): kinds outside nFET / pFET / V source,
+    plus the extension kinds R/C/L/D/I/BJT when ``extend_devices``. Controlled sources (E/G/F/H), switches, JFETs and
+    sub-circuit instances that stay opaque after flattening (behavioural or empty definitions) have no device model
+    in the release or in our extension. Returns ['<name> (<kind>: <reason>)', ...]."""
+    out = []
+    for d in c.devices:
+        if d.kind in ("nmos", "pmos", "vsrc"):
+            continue
+        if d.kind not in EXT_KINDS:
+            out.append(f"{d.name} ({d.kind}: no EEschematic device model)")
+        elif not extend_devices:
+            out.append(f"{d.name} ({d.kind}: not modelled by the release; extension off)")
+    return out
+
+
 def run(c: Circuit, model: str, max_place_iters: int = 10, max_wire_iters: int = 20, tag: str = "eesch", **opts):
     """EEschematic on circuit ``c`` with LLM ``model``. Returns (Schematic, info). Never raises.
     opts: extend_devices, place_prompt ('new'|'original'), max_llm_calls, temperature_text, temperature_image,
-    max_tokens_text, max_tokens_image, wire_chunk, port_offset, use_cache, render_fn."""
+    max_tokens_text, max_tokens_image, wire_chunk, port_offset, use_cache, render_fn, chat_fn (a callable with
+    llm.chat's signature and return shape; default llm.chat; round 7: eeschematic7.ModelChat, the n2s.model client
+    behind the same call)."""
     try:
         ee = _EE(c, model, tag, **opts)
     except Exception as e:  # noqa: BLE001
