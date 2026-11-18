@@ -37,14 +37,34 @@ def picture_of(split, arm, pid):
     return vs[-1] if vs else None
 
 
-def official_figure(rec):
+def official_figure(rec, tmp=None):
+    """The official figure: the published raster when we have it, else a rendering of the reference drawing IR (an
+    exact-geometry redraw of the official figure: every device, wire, label and port at the figure's coordinates),
+    marked as such on the slide."""
     src = rec["source"]
     if src.startswith("r6_"):
         p = ROOT / "data/r6_bench" / rec["id"][3:] / "reference.png"
-        return p if p.exists() else None
+        if p.exists():
+            return p
     for p in (ROOT / "data/external/gallery" / src / "figures").glob(f"{rec['id']}.*"):
         return p
+    ref = BENCH / rec["id"] / "reference.json"
+    if tmp is not None and ref.exists():
+        out = Path(tmp) / f"{rec['id']}_reference.png"
+        if not out.exists():
+            try:
+                sys.path.insert(0, str(ROOT / "src"))
+                from n2s.io.render import render
+                render(ref, out)
+            except Exception as e:  # noqa: BLE001
+                print(f"{rec['id']}: reference rendering failed: {type(e).__name__}: {str(e)[:120]}")
+                return None
+        return out
     return None
+
+
+def official_title(rec, path):
+    return "Official drawing" + (" (redraw from the reference IR)" if path and "_reference.png" in str(path) else "")
 
 
 def record(split, arm, pid):
@@ -161,8 +181,9 @@ def main() -> int:
                     r.font.size = Pt(7)
                     r.font.name = "Courier New"
             colw = Inches(3.25)
+            off = official_figure(m, tmp)
             for k, (title, path, rec) in enumerate((
-                    ("Official drawing", official_figure(m), None),
+                    (official_title(m, off), off, None),
                     (f"Before ({a.before})", picture_of(a.split, a.before, pid), rb),
                     (f"After ({a.after})", picture_of(a.split, a.after, pid), ra))):
                 left = Inches(3.4) + k * (colw + Inches(0.05))
@@ -172,7 +193,7 @@ def main() -> int:
             if m["complexity"] == "complex":
                 z = prs.slides.add_slide(blank)
                 caption(z, f"{pid}: enlarged (official | after)", Inches(0.3), Inches(0.15), Inches(12.7), 16, True)
-                add_picture_fit(z, official_figure(m), Inches(0.2), Inches(0.6), Inches(6.4), Inches(6.8))
+                add_picture_fit(z, off, Inches(0.2), Inches(0.6), Inches(6.4), Inches(6.8))
                 add_picture_fit(z, picture_of(a.split, a.after, pid), Inches(6.7), Inches(0.6), Inches(6.4), Inches(6.8))
                 pa_ = picture_of(a.split, a.after, pid)
                 if pa_:
