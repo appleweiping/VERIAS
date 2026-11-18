@@ -1134,3 +1134,257 @@ Not applied (`knowledge/*` changes once, in a later batch):
 - "`port_policy {pull: w}` asks the placer to move a port net's outermost device toward its requested side (w per
   slot beyond `free` slots). It is off by default because it adds crossings on dev circuits; use it when a port must
   sit on the edge and the plan gives no rows / cols."
+
+## Step s5: C8 text, then C5 stage 1 (gl1) (accepted with compaction on by default; the text reservation is implemented behind plan key `text_clear`, OFF by default: it fails the oracle bends check)
+
+**What changed** (commit `68f421f2`; code tree `2a291cdce7e5e122`):
+
+Diagnosis first (xschem side, `scripts/r7/text_overlap.py`):
+- The text model was checked against xschem itself: `validate` compares the modelled instance boxes (symbol, pin
+  boxes, every drawn text) with xschem's own `instance_bbox` under a virtual X server. 331 instances of 4 saved probe
+  drawings (rules, oracle, oracle_pin; flipped, upside-down and horizontal parts, markers, ports): largest difference
+  0.1 px on any side.
+- Wires through text in the saved s4 drawings (`runs/xs_s4`, probe; a wire must enter the text box by more than 1 px):
+
+  | arm | device texts hit (pairs) | label texts hit (pairs) |
+  |---|---|---|
+  | rules | 4 (2) | 9 (8) |
+  | prior | 7 (3) | 7 (6) |
+  | oracle | 6 (2) | 5 (4) |
+  | oracle_pin | 6 (2) | 5 (3) |
+
+  dev_confirm90 (written with the Session's writer): device texts 23 / 29 / 10 / 7, label texts 26 / 23 / 21 / 16.
+- Why: realize reserved the draw.io label box (`_label_box`): a transistor's name at y+22..38 (4-terminal: 22 lower)
+  where the house symbol prints it at y+2..15, no value text at all, no ground-marker name (the writer always prints
+  the net name right of the marker), and a port glyph of 10 units with an estimated text width where xschem draws a
+  22-unit glyph and its text 25 units out at size 0.25.
+
+Changes:
+- **New `src/n2s/textmetrics.py`**: xschem 3.4.4's text extents (per-character advances at sizes 0.2 and 0.25,
+  calibrated with `instance_bbox`; line heights 13 / 16; strings measure within 0.1 of the sum).
+- **`src/n2s/io/xschem.py`**: `sym_text_boxes` / `sinst_text_boxes` (the visible texts of an instance, @attributes
+  substituted, turned with it), `house_symdef`, `device_text_attrs` (@disp / @value / @model as `_device_record` sets
+  them), `label_orient` (the writer's marker / port / net-label turn rule, now shared with compaction).
+- **`src/n2s/realize.py`, plan key `text_clear` (default false)**:
+  - `device_text_boxes`: a device's name and value boxes from the house symbol's own text records (engine flips map
+    onto the house symbol's origin); `marker_boxes`: a ground / supply marker's name and a port's glyph and name.
+  - Reserved point-wise (`_block_text`): the grid points inside the box shrunk by 1 px. Every routing step into the
+    box has an end point there, so a wire can still run along a grid line just outside the text.
+  - With text reserved, three engine paths needed fixing (all under `text_clear`): a port on a vertical tail is never
+    mirrored (the writer draws it unmirrored, so it is reserved where it is drawn); a side port tries its anchor's
+    exit lane two steps further out before a glyph off the lane (port-tail bends 106 → 102 oracle); a rail marker never
+    covers its own pin's stub or first exit cells (dev_confirm90 i2n-1187 rules / prior: a ground marker drawn over
+    the stub of an upward-facing pin made every pitch inexact once the marker's name was reserved, rung 0 → 5).
+  - Without the key realize draws **byte-identically to step s4** (120 / 120 probe drawings with compaction off;
+    test against the s4 realize from git history).
+- **New `src/n2s/compact.py` (C5 stage 1, gl1), plan key `compact` (`"lines"` default, `"off"`)**:
+  - After the engine ladder: a grid line is occupied when an instance's extent touches it (symbol box, plus every text
+    as xschem draws it: device texts, marker / port glyphs and names, net-label names on the side the writer turns
+    them to; an extent occupies the lines that bracket it) or a wire has a vertex on it or runs along it. Each gap of
+    free lines keeps one line; the rest are removed and everything beyond moves by one grid step per line.
+  - No coordinate changes order and no occupied lines merge: crossings stay crossings, pins stay on their wires, and
+    no text comes closer to a wire than it was. Bends and crossings are unchanged by construction.
+  - `engine7._compact` checks the result again and falls back to the columns only, the rows only, or the routed
+    drawing. The checks:
+    - the ladder's own exactness check;
+    - the same rows and columns read back (`_readback`, fidelity's and plan_from_drawing's cluster ranks);
+    - no port tail above the port policy's cap.
+  - Two of these checks are measured in the drawing's device pitch, which compaction shrinks:
+    - **Read-back:** in a pinned OTA, M1 (gate left) and M3 (gate right) share a slot column with centres 40 px apart.
+      That is 0.27 pitch before compaction and 0.37 after, above the 0.35 tolerance, so they read as two columns.
+      Without the check, the pinned read-back tests failed and oracle_pin col_ari fell by 0.011.
+    - **Port tails:** ag-1324 oracle and ar-2393 oracle_pin with text_clear had tails of 3.14 / 3.20 pitches.
+  - Recorded in `info["compact"]`: mode, applied, axes, lines removed, area, and why a fallback was taken.
+  - Hierarchical cells (`realize_plan(cell, {})`) are compacted too.
+- **Plan exposure** for both keys:
+  - `tools.MODEL_PLAN_KEYS` / `MODEL_PLAN_SCHEMA` (`compact.SCHEMA`; `text_clear` boolean). The draw_plan description
+    is rewritten to stay at 900 characters, and `SKILL.md` is regenerated.
+  - `draft.sanitize_plan` drops a compact mode other than lines / off, and a non-boolean text_clear.
+  - New ops plan ops `compact {mode}` and `text_clear {value}`, with decisions `compact` / `text_clear`.
+  - Adherence readback from `Version.metrics["compact"]` / `["text_clear"]` (set by `Session.from_plan`):
+    - compact: honoured when the engine ran the mode asked and kept the compacted drawing (or there was nothing to
+      remove);
+    - text_clear: honoured when the engine reserved the texts as asked.
+  - `plan_from_drawing` emits neither: a drawing does not carry them.
+- **Prompt-visible text changed** (not the house rules; `knowledge/*` untouched): the draw_plan schema and description,
+  and the ops catalogue. Model requests that carry them get new replay-cache keys.
+- **Tests** (round7 suite: 529 passed, 1 xfailed).
+  - New: `tests/round7/test_readability_s5.py`, 23 tests:
+    - text extents against the calibration;
+    - engine device / marker boxes equal the writer's texts (names, values, flips, horizontal parts);
+    - no wire through any text with text_clear, compacted or not; compaction adds none without it;
+    - `_block_text` catches every routing step into a box (randomised);
+    - vertical port tails never mirrored; the side-port order;
+    - `removable` and the bracket rule;
+    - compaction exact, idempotent, area down, rows / columns read back the same;
+    - a failing compaction keeps the routed drawing; pinned plans; port tails within the cap on ag-1324 / ar-2393;
+    - dev pairs i2n-1732 / ag-2533 / ag-2456 have 0 text hits with text_clear; i2n-1187 stays at rung 0;
+    - the s4-identity golden test;
+    - schema, sanitize, ops, readback and Session through xschem for both keys.
+  - Updated: `test_studio_ops` (registry lists the two ops; the old-engine shim gives the old realize the text helpers
+    so both engines compact the same routed drawing).
+
+### Gate on dev_probe30 (`runs/gate/s5_probe` vs `runs/gate/s4_probe`, no bend targets, `--area-rule fall`): PASS
+
+| arm | group | exact | DF-X_all | Δ [95% CI] | W/T/L | bends | crossings | area/dev |
+|---|---|---|---|---|---|---|---|---|
+| rules | overall | 30/30 | 0.533 → 0.533 | +0.000 [+0.000, +0.000] | 0/30/0 | 38.1 → 38.1 (0%) | 5.2 → 5.2 (0%) | 7.2 → 6.2 (−14%) |
+| | complex | 10/10 | 0.377 → 0.377 | +0.000 | 0/10/0 | 72.8 → 72.8 | 10.6 → 10.6 | 8.2 → 7.5 (−8%) |
+| prior | overall | 30/30 | 0.597 → 0.598 | +0.001 [−0.001, +0.004] | 2/27/1 | 38.3 → 38.3 | 5.4 → 5.4 | 8.3 → 6.9 (−16%) |
+| | complex | 10/10 | 0.474 → 0.472 | −0.002 [−0.006, +0.000] | 0/9/1 | 70.3 → 70.3 | 11.2 → 11.2 | 9.6 → 8.7 (−9%) |
+| oracle | overall | 30/30 | 0.840 → 0.841 | +0.000 [+0.000, +0.001] | 1/29/0 | 23.5 → 23.5 | 2.4 → 2.4 | 12.6 → 9.6 (−24%) |
+| | complex | 10/10 | 0.847 → 0.848 | +0.001 [+0.000, +0.004] | 1/9/0 | 40.5 → 40.5 | 3.8 → 3.8 | 16.4 → 13.1 (−20%) |
+| oracle_pin | overall | 30/30 | 0.941 → 0.941 | −0.000 [−0.002, +0.001] | 1/28/1 | 22.9 → 22.9 | 2.3 → 2.3 | 16.2 → 11.9 (−27%) |
+| | complex | 10/10 | 0.951 → 0.953 | +0.001 [+0.000, +0.004] | 1/9/0 | 40.3 → 40.3 | 3.8 → 3.8 | 22.3 → 17.5 (−22%) |
+
+Per tier, area falls in every tier of every arm:
+- simple −19% / −27% / −33% / −37%;
+- medium −18% / −16% / −22% / −27% (rules / prior / oracle / oracle_pin).
+
+Other results:
+- **Ladder:** all 120 exact. No rung change. Label rollbacks and ports joined by name unchanged.
+- **Compaction applied:** in 28 / 29 / 30 / 29 of 30 drawings.
+  - The drawings kept as routed: ag-972, amsnet-642 (rules); i2n-1733 (prior); ag-2334 (oracle_pin).
+  - Median area ratio per drawing: 0.92 / 0.84 / 0.82 / 0.74; the smallest is 0.48.
+- **Terms:** row / column ARI and both taus are unchanged in every arm, because the read-back check keeps them.
+  - Every DF-X change is the port_side term: compaction moves the device extent, so a port can read as nearest to
+    another side.
+  - port_side: rules +0.000, prior +0.006, oracle +0.004, oracle_pin −0.001. label_f1 and orient_inv unchanged.
+- **Types:** the largest loss is −0.002. **Worst pairs:** prior ag-2580 −0.021 (port_side), oracle_pin i2n-1733 −0.018
+  (port_side). None is below −0.05.
+- **Wires through text** (the drawings written with the Session's writer): unchanged in every arm. No new overlap,
+  and compaction keeps every text clear of what it was clear of.
+- **Ports:** no floating signal glyph, no tail above the cap; tail bends unchanged.
+- **Determinism:** the committed run equals the scratch run of the same code (120 / 120 drawings), and the probe
+  inside the dev_confirm90 run equals it (120 / 120).
+
+**xschem gate** (`Session` through `run7.py --root runs/xs_s5` at `68f421f2`: save, reopen, netlist twice, name-bound
+compare and isomorphism, stable sha), the 30 probe pairs:
+
+| arm | deliverable | stable | close_dots | jog | device / label texts hit (saved .sch) |
+|---|---|---|---|---|---|
+| rules | 30 / 30 | 30 | 13 → 13 | 62 → 62 | 4 → 4 / 9 → 9 |
+| oracle_pin | 30 / 30 | 30 | 17 → 17 | 22 → 22 | 6 → 6 / 5 → 5 |
+
+- close_dots does not rise (the gate allows +10%).
+- Every staged drawing read back from its saved file has the gate harness's DF-X (60 / 60).
+
+### `text_clear` (default off): the C8 text reservation fails the oracle bends check
+
+Probe (`runs/gate/s5x_probe_textclear`, scratch wrapper adding `text_clear: true` to every plan, same code, vs
+`runs/gate/s4_probe`):
+
+| arm | DF-X_all Δ | bends overall / complex | crossings overall / complex | area/dev | texts hit device / label |
+|---|---|---|---|---|---|
+| rules | −0.001 | 38.1 → 37.7 (−1%) / 72.8 → 71.9 (−1%) | 5.2 → 5.2 (+1%) / +0% | −15% | 4 → 0 / 9 → 0 |
+| prior | +0.000 | 38.3 → 38.1 (−1%) / −0% | 5.4 → 5.3 (−1%) / +2% | −18% | 7 → 0 / 7 → 0 |
+| oracle | +0.000 | **23.5 → 24.3 (+3.4%: 705 → 729 summed, limit 726)** / 40.5 → 40.4 | 2.4 → 2.4 / −5% | −24% | 6 → 0 / 5 → 0 |
+| oracle_pin | +0.000 | 22.9 → 23.0 (+0%) / −1% | 2.3 → 2.4 (+3%) / +3% | −30% | 6 → 0 / 5 → 0 |
+
+- All 120 exact. On the xschem side (`runs/xs_s5x_textclear`, rules and oracle_pin, 30 pairs):
+  - deliverable 30 / 30 in both arms;
+  - device texts hit 5 → 0 and 6 → 0, label texts 14 → 0 and 5 → 0 in the saved .sch;
+  - close_dots 13 → 11 and 17 → 17.
+- **The one failing check:** oracle bends overall +3.4% against the +3% noise limit (3 bends over). The complex tier
+  falls slightly.
+- **Where the bends come from** (oracle, per pair against s4):
+  - i2n-1732 +11: Vbat is drawn as a wired bulk of 4-terminal PMOS. The house symbol prints each name at the top on
+    the bulk side. In s4 the Vbat wires ran up through MP0..MP4's names; now they go around (Vbat 9 → 15 bends).
+    Spec C6, supply-like rails, removes those bulk wires.
+  - amsnet-642 +4 (R1's column passes R3's value); ag-2484 +3; ag-972 +3; the rest within ±2.
+- **Attribution** (probe, oracle bends summed over 30 pairs, s4 705; scratch variants on the way to the final code):
+  - device texts only, markers and ports as in s4: 721 (+2%). Ground-marker names then get crossed: label texts hit
+    9 → 17 / 7 → 15 / 5 → 12 / 5 → 6.
+  - Device and marker texts with the round-2 port box: 717 (+1.7%). Port names are then crossed 17 times (was 5).
+  - The full model as first written (s4 side-port order, no 1 px edge tolerance): 755 (+7%).
+  - With the exit lane tried further out first: 738 (+5%).
+  - With the edge tolerance too, the final model: 729 (+3.4%).
+  - Mirrored glyphs on vertical port tails (this would need the writer to honour them): 732, worse.
+  - The whole s4 port reservation kept: oracle 720. But rules crossings rise +4% (155 → 161, fails), and oracle port
+    names are newly crossed (5 → 6).
+- **Not tuned further:** the remaining cost is the price of not crossing text, and it sits in one pair whose cause is
+  spec C6's.
+- **dev_confirm90** (`runs/gate/s5x_confirm_textclear` vs `runs/gate/s4_confirm`): the gate **passes** with text_clear
+  on. Oracle bends rise +1% and complex +0%; rules crossings fall −5% and complex −6%.
+
+  | arm | DF-X Δ [95% CI] | bends | crossings | area | rung changes |
+  |---|---|---|---|---|---|
+  | rules | +0.000 [−0.001, +0.002] | −0% | −5% | −19% | ag-1103 0 → 1, ag-787 1 → 0 |
+  | prior | +0.001 [−0.000, +0.003] | −0% | +1% | −19% | none |
+  | oracle | +0.001 [+0.000, +0.001] | +1% | −1% | −27% | none |
+  | oracle_pin | +0.000 [+0.000, +0.000] | +1% | +0% | −34% | four 1 → 0 |
+
+  - Worst pair: rules ar-5230 −0.042.
+  - Wires through device texts: 25 / 34 / 10 / 7 → 0.
+  - Wires through label texts: 35 / 33 / 24 / 18 → 1 / 1 / 1 / 0. The remaining one is ag-1080's net label OUTN: net
+    labels keep their round-2 box, which is narrower than xschem's text.
+  - Two regressions that text_clear would have to fix before it can be the default:
+    - one floating signal port in prior: ag-1133 I+, joined by name;
+    - one requested side unmet by route: prior i2n-2188 I+.
+  - So the probe failure (3 bends over the limit, mostly i2n-1732) does not generalise as a bend cost.
+
+### Confirmation on dev_confirm90 (`runs/gate/s5_confirm` vs `runs/gate/s4_confirm`, default configuration): PASS
+
+| arm | group | exact | DF-X_all | Δ [95% CI] | W/T/L | bends | crossings | area/dev |
+|---|---|---|---|---|---|---|---|---|
+| rules | overall | 90/90 | 0.497 → 0.498 | +0.001 [−0.000, +0.002] | 4/85/1 | 38.0 → 38.0 | 4.5 → 4.5 | 7.4 → 6.1 (−17%) |
+| | complex | 30/30 | 0.415 → 0.415 | +0.001 | 1/29/0 | 71.7 → 71.7 | 10.1 → 10.1 | 8.1 → 7.2 (−12%) |
+| prior | overall | 90/90 | 0.552 → 0.552 | +0.000 [−0.001, +0.002] | 4/83/3 | 37.0 → 37.0 | 4.7 → 4.7 | 8.3 → 6.7 (−18%) |
+| | complex | 30/30 | 0.474 → 0.472 | −0.002 [−0.005, +0.000] | 0/27/3 | 68.7 → 68.7 | 9.9 → 9.9 | 9.0 → 7.9 (−13%) |
+| oracle | overall | 90/90 | 0.852 → 0.852 | +0.000 [+0.000, +0.000] | 1/89/0 | 25.4 → 25.4 | 2.8 → 2.8 | 13.0 → 9.4 (−27%) |
+| | complex | 30/30 | 0.850 → 0.850 | +0.000 | 1/29/0 | 44.2 → 44.2 | 5.3 → 5.3 | 16.2 → 12.1 (−25%) |
+| oracle_pin | overall | 90/90 | 0.939 → 0.939 | −0.000 [−0.001, +0.000] | 1/88/1 | 21.6 → 21.6 | 2.1 → 2.1 | 17.1 → 11.3 (−34%) |
+| | complex | 30/30 | 0.938 → 0.938 | +0.000 | 1/29/0 | 37.9 → 37.9 | 4.2 → 4.2 | 22.5 → 15.5 (−31%) |
+
+- **Ladder:** all 360 exact. No rung change.
+- **Compaction:** kept as routed in 3 / 1 / 1 / 1 of 90 drawings. Median area ratio 0.86 / 0.84 / 0.75 / 0.67; the
+  smallest is 0.40.
+- **Types and pairs:** no type loses more than 0.005 (rules filter, n 5). Worst pairs: prior ag-1694 −0.031, rules
+  ag-787 −0.024 (both port_side).
+- **Wires through text, port glyphs and tails:** unchanged in every arm.
+
+**Visual review** (base | new | official, xschem renderer; PNGs not kept):
+- **oracle_pin ag-2455:** the same arrangement, narrower and shorter.
+- **oracle_pin i2n-1733:** narrower; the Vc port moved in with its column.
+  - The Dn_PD / Dn_FD port names still sit over the ground-marker names below MN1 / MN2. That is a text-on-text
+    overlap the default reservation does not see; text_clear removes it.
+- **prior ag-2580:** compacted; one port reads as the other side.
+- No drawing is broken.
+
+**Decision: accepted with the default configuration**:
+- `compact` absent means `"lines"`: on.
+- `text_clear` absent means false: off.
+
+Why:
+- The probe gate passes in every arm:
+  - area −14% / −16% / −24% / −27% (rules / prior / oracle / oracle_pin; every tier falls);
+  - bends and crossings unchanged by construction;
+  - DF-X within ±0.002 (row / column terms unchanged);
+  - no new wire through text, all exact;
+  - xschem gate 60 / 60 with close_dots unchanged.
+- dev_confirm90 confirms it: area −17% / −18% / −27% / −34%, everything else flat.
+- The C8 text reservation is implemented, tested and verified on the xschem side: with `text_clear` no wire runs
+  through any text in the saved .sch of the 30 pairs (rules / oracle_pin), all deliverable. It is **off by default**,
+  because the probe gate fails one check with it on: oracle bends +3.4% (limit +3%).
+  - dev_confirm90 passes with it on.
+  - Before it can be the default, it also needs: net-label text (ag-1080 OUTN), and the floating glyph prior ag-1133
+    I+.
+  - Turning it on is a decision for a later step: after C6, which removes i2n-1732's wired Vbat bulks.
+- The next baseline is `runs/gate/s5_probe` (and `runs/gate/s5_confirm`).
+- Kept as evidence:
+  - `runs/gate/s5x_probe_textclear` and `runs/gate/s5x_confirm_textclear` (text_clear on);
+  - `runs/xs_s5`, `runs/xs_s5x_textclear` (xschem gates).
+
+### Proposed house-rule text (step 5)
+
+Not applied (`knowledge/*` changes once, in a later batch):
+- "The engine removes empty grid rows and columns after routing (`compact`, default `"lines"`). It keeps one empty line
+  between any two things and never changes how the rows and columns read. Use `compact: "off"` only to see the drawing
+  as routed."
+- "Names, values and port names are printed where the house symbols put them. A transistor's name sits at its top, on
+  the side away from the gate, which is where a 4-terminal device's bulk wire leaves; a resistor's or capacitor's value
+  sits under its name.
+  - `text_clear: true` makes the engine route around every printed text, so no wire crosses a name, a value or a port
+    name. It is off by default because it can add bends where a wire would have to pass a name (a wired bulk next to
+    the name).
+  - Ask for it when the drawing must not have a wire through text."
