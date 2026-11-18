@@ -82,6 +82,13 @@ def run_one(args):
             from n2s.baselines import ac_shelf, vb_planner
             dr = (vb_planner if arm == "vb_planner" else ac_shelf).draw(c)
             v = s.from_drawing(dr, tag=arm, parent=None, source="baseline")
+        elif arm == "elk":                          # generic layered graph drawing (elkjs 0.9.3), our symbols
+            from n2s.baselines import elk
+            from n2s.drawing import from_schematic
+            from n2s.engine7 import ensure_ports
+            dr = from_schematic(elk.run(c), c)
+            ensure_ports(dr, [p for p in (c.ports or []) if p])
+            v = s.from_drawing(dr, tag=arm, parent=None, source="baseline")
         else:
             prior = None
             if arm in ("prior",):

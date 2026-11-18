@@ -81,20 +81,86 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
 
 
 def ensure_ports(dr: Drawing, declared: list) -> list:
-    """Declared ports without a port symbol (typically supplies drawn with supply/ground markers) are listed as
-    inout pins in a column at the top-left corner of the sheet, joined to their net by name - the usual xschem cell
-    convention - so the cell keeps its full interface without pins drawn over the supply symbols.
+    """Every declared cell port gets a port symbol, so the xschem cell keeps its full interface.
+
+    * A net that already carries a name-bearing label or marker in the drawing (supplies drawn with supply/ground
+      markers, label-joined nets) gets an inout pin in a column at the top-left corner, joined by name - the usual
+      xschem cell convention - instead of a pin drawn over its markers.
+    * Any other net (no name on the sheet) gets its port on a short stub wire from one of its device pins, pointing
+      away from the device, at the first pin whose stub crosses no other net's wire and no other device; as a last
+      resort the stub is lengthened. A floating name-joined pin would otherwise start a separate net.
     Returns the nets that were added."""
-    from .drawing import DLabel
+    from .drawing import DLabel, DWire
 
     have = {lab.net for lab in dr.labels if lab.kind == "port"}
-    missing = [n for n in declared if n and n not in have and n in dr.nets() | {lab.net for lab in dr.labels}]
+    named = {lab.net for lab in dr.labels if lab.net}
+    missing = [n for n in declared if n and n not in have and n in dr.nets() | named]
     if not missing:
         return []
-    x0, y0, _x1, _y1 = dr.bounds()
     g = dr.unit or 10.0
-    x = x0 - 8 * g
-    for k, net in enumerate(missing):
-        dr.labels.append(DLabel(net, x, y0 + k * 3 * g, "port", net, "inout"))
-    dr.meta["ports_by_name"] = missing
-    return missing
+    x0, y0, _x1, _y1 = dr.bounds()
+    by_name, stubbed, k = [], [], 0
+    segs = [(w.net, a, b) for w in dr.wires for a, b in zip(w.pts, w.pts[1:])]
+    boxes = {d.name: d.bbox for d in dr.devices.values() if d.bbox}
+
+    def blocked(net, a, b, own):
+        for n2, p, q in segs:
+            if n2 != net and _seg_hit(a, b, p, q):
+                return True
+        for name, bx in boxes.items():
+            if name != own and _seg_box(a, b, bx):
+                return True
+        return any(abs(lab.x - b[0]) < g / 2 and abs(lab.y - b[1]) < g / 2 for lab in dr.labels)
+
+    for net in missing:
+        if net in named:
+            by_name.append(net)
+            dr.labels.append(DLabel(net, x0 - 8 * g, y0 + k * 3 * g, "port", net, "inout"))
+            k += 1
+            continue
+        best = None
+        for length in (3, 5, 8):
+            for d in dr.devices.values():
+                for p in d.pins.values():
+                    if p.net != net:
+                        continue
+                    cx, cy = d.center()
+                    dx, dy = p.x - cx, p.y - cy
+                    ux, uy = ((1.0 if dx >= 0 else -1.0), 0.0) if abs(dx) >= abs(dy) else (0.0, (1.0 if dy >= 0 else -1.0))
+                    end = (p.x + ux * length * g, p.y + uy * length * g)
+                    if not blocked(net, (p.x, p.y), end, d.name):
+                        best = ((p.x, p.y), end)
+                        break
+                if best:
+                    break
+            if best:
+                break
+        if best is None:          # no free stub: fall back to a name-joined pin (the gate will report a split net)
+            by_name.append(net)
+            dr.labels.append(DLabel(net, x0 - 8 * g, y0 + k * 3 * g, "port", net, "inout"))
+            k += 1
+            continue
+        dr.wires.append(DWire(net, [best[0], best[1]]))
+        segs.append((net, best[0], best[1]))
+        dr.labels.append(DLabel(net, best[1][0], best[1][1], "port", net, "inout"))
+        stubbed.append(net)
+    dr.meta["ports_by_name"] = by_name
+    dr.meta["ports_stubbed"] = stubbed
+    return by_name + stubbed
+
+
+def _seg_hit(a, b, p, q, eps=1e-6) -> bool:
+    """Axis-aligned segments a-b and p-q touch (cross, overlap or meet)."""
+    ax0, ax1 = sorted((a[0], b[0]))
+    ay0, ay1 = sorted((a[1], b[1]))
+    px0, px1 = sorted((p[0], q[0]))
+    py0, py1 = sorted((p[1], q[1]))
+    return ax0 <= px1 + eps and px0 <= ax1 + eps and ay0 <= py1 + eps and py0 <= ay1 + eps
+
+
+def _seg_box(a, b, box, eps=1e-6) -> bool:
+    x0, y0, x1, y1 = box
+    sx0, sx1 = sorted((a[0], b[0]))
+    sy0, sy1 = sorted((a[1], b[1]))
+    return sx0 < x1 - eps and x0 + eps < sx1 or (sx0 == sx1 and x0 < sx0 < x1 and sy0 < y1 and y0 < sy1) \
+        if (sy0 < y1 - eps and y0 + eps < sy1) or (sy0 == sy1 and y0 < sy0 < y1 and sx0 < x1 and x0 < sx1) else False
