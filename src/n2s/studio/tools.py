@@ -32,7 +32,6 @@ import copy
 import difflib
 import importlib
 import json
-import shutil
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -58,7 +57,7 @@ class Budget:
     max_calls: int = 60         # tool calls of any kind
 
     @classmethod
-    def open(cls) -> "Budget":
+    def open(cls) -> Budget:
         return cls(10 ** 6, 10 ** 6)
 
     def to_dict(self) -> dict:
@@ -131,45 +130,60 @@ _ADD = {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False
 
 # (name, description, schema, annotations); descriptions <= 900 characters (analog-canvas MCP ergonomics)
 TOOL_DOCS = [
-    ("brief", "The netlist analysis, evidence-ordered: facts (ports, rails, devices, models, parameters, hierarchy), "
-     "recognised structures with their evidence and confidence (differential pairs, mirrors, cascodes, tails, loads, "
-     "bias branches, switches), the main signal path and feedback paths, and weak inferences as hypotheses. Read it "
-     "first. Evidence: analysis of the netlist, not of any drawing.", _obj({}), _RO),
-    ("house_rules", "The professional drawing conventions (function groups, orientation, mirror and differential "
-     "structures, bias branches, signal and feedback paths, labels vs wires, ports, supplies, compactness, text "
-     "clearance), each with its numeric target calibrated on official dev drawings.", _obj({}), _RO),
-    ("propose", "The learned prior's plan for this circuit (pairwise relations with confidences, orientation, label "
-     "nets, port sides) with a short rationale per decision. Start from it and edit what your understanding of the "
-     "circuit says is wrong. Evidence: a statistical default from official dev drawings, not a check.", _obj({}), _RO),
-    ("exemplars", "The k official dev drawings closest in topology, as compact slot grids (device -> row, column, "
-     "orientation) with their label nets. Evidence: how designers drew similar circuits; device names differ.",
+    ("brief",
+     ("The netlist analysis, evidence-ordered: facts (ports, rails, devices, models, parameters, hierarchy), "
+      "recognised structures with their evidence and confidence (differential pairs, mirrors, cascodes, tails, loads, "
+      "bias branches, switches), the main signal path and feedback paths, and weak inferences as hypotheses. Read it "
+      "first. Evidence: analysis of the netlist, not of any drawing."),
+     _obj({}), _RO),
+    ("house_rules",
+     ("The professional drawing conventions (function groups, orientation, mirror and differential structures, bias "
+      "branches, signal and feedback paths, labels vs wires, ports, supplies, compactness, text clearance), each with "
+      "its numeric target calibrated on official dev drawings."),
+     _obj({}), _RO),
+    ("propose",
+     ("The learned prior's plan for this circuit (pairwise relations with confidences, orientation, label nets, port "
+      "sides) with a short rationale per decision. Start from it and edit what your understanding of the circuit says "
+      "is wrong. Evidence: a statistical default from official dev drawings, not a check."),
+     _obj({}), _RO),
+    ("exemplars",
+     ("The k official dev drawings closest in topology, as compact slot grids (device -> row, column, orientation) "
+      "with their label nets. Evidence: how designers drew similar circuits; device names differ."),
      _obj({"k": {"type": "integer", "minimum": 1, "maximum": 8}}), _RO),
-    ("draw_plan", "Draw a complete engine plan as a new version: the engine places and routes it, xschem saves the "
-     "drawing, the saved file is reopened, netlisted by xschem and compared with the input deck (twice), rendered "
-     "and checked. Returns the checks, the findings and the picture. Plan keys: relations [[a, op, b(, w)]] with op "
-     "left_of/right_of/above/below/same_row/same_col; rows/cols {dev: n}; blocks [{name, devices}]; block_order; "
-     "label_nets; orient {dev: {gate: L|R, flip_v}}; port_side {net: L|R|T|B}. Uses one drawing action.",
+    ("draw_plan",
+     ("Draw a complete engine plan as a new version: the engine places and routes it, xschem saves the drawing, the "
+      "saved file is reopened, netlisted by xschem and compared with the input deck (twice), rendered and checked. "
+      "Returns the checks, the findings and the picture. Plan keys: relations [[a, op, b(, w)]] with op "
+      "left_of/right_of/above/below/same_row/same_col; rows/cols {dev: n}; blocks [{name, devices}]; block_order; "
+      "label_nets; orient {dev: {gate: L|R, flip_v}}; port_side {net: L|R|T|B}. Uses one drawing action."),
      _obj({"plan": PLAN_SCHEMA, "tag": {"type": "string"}, "seed": {"type": "integer", "minimum": 0},
            "parent": {"type": "integer", "minimum": 0}}, ("plan",)), _ADD),
-    ("apply_ops", "Apply operations to version `base` as one new version. Plan operations edit the base version's "
-     "plan and redraw it; editor operations script xschem on the base version's saved file. The result goes through "
-     "the same gate as every version; an edit that changes connectivity is caught and blamed (split/merged nets with "
-     "their terminals). Operations that cannot be applied are reported, never dropped. Uses one drawing action.",
+    ("apply_ops",
+     ("Apply operations to version `base` as one new version. Plan operations edit the base version's plan and "
+      "redraw it; editor operations script xschem on the base version's saved file. The result goes through the same "
+      "gate as every version; an edit that changes connectivity is caught and blamed (split/merged nets with their "
+      "terminals). Operations that cannot be applied are reported, never dropped. Uses one drawing action."),
      _obj({"base": {"type": "integer", "minimum": 0}, "ops": {"type": "array", "minItems": 1, "items": OP_ITEM}},
           ("base", "ops")), _ADD),
-    ("edit_tcl", "Expert: run a raw xschem Tcl script on a copy of version `base`'s saved file; the saved result is "
-     "staged as a new version through the same gate (connectivity changes are caught and blamed). Prefer apply_ops. "
-     "Uses one drawing action.",
+    ("edit_tcl",
+     ("Expert: an xschem Tcl script (the n2s_* editing procs and a restricted xschem command) run on a copy of "
+      "version `base`'s saved file; the saved result is staged as a new version through the same gate (connectivity "
+      "changes are caught and blamed). Prefer apply_ops. Uses one drawing action."),
      _obj({"base": {"type": "integer", "minimum": 0}, "script": {"type": "string", "minLength": 1}},
           ("base", "script")), _ADD),
-    ("show", "One version (default: the latest): the picture rendered from its saved file, the checks (name-bound, "
-     "isomorphism, round-trip stability, deliverable), the drawing-checker findings with ids, objects and boxes, the "
-     "compactness metrics and its plan.", _obj({"version": {"type": "integer", "minimum": 0}}), _RO),
-    ("status", "Every version so far (tag, parent, deliverable, findings, selection score), the version that would "
-     "be delivered now, and the budget used.", _obj({}), _RO),
-    ("finalize", "Deliver a version: `version`, or the best deliverable version by the reference-free selection "
-     "score. Only deliverable versions (name-bound exact, isomorphic, stable, no gate error) can be delivered; the "
-     "saved file is copied to final/ with its sha checked. Ends the session.",
+    ("show",
+     ("One version (default: the latest): the picture rendered from its saved file, the checks (name-bound, "
+      "isomorphism, round-trip stability, deliverable), the drawing-checker findings with ids, objects and boxes, the "
+      "compactness metrics and its plan."),
+     _obj({"version": {"type": "integer", "minimum": 0}}), _RO),
+    ("status",
+     ("Every version so far (tag, parent, deliverable, findings, selection score), the version that would be "
+      "delivered now, and the budget used."),
+     _obj({}), _RO),
+    ("finalize",
+     ("Deliver a version: `version`, or the best deliverable version by the reference-free selection score. Only "
+      "deliverable versions (name-bound exact, isomorphic, stable, no gate error) can be delivered; the saved file is "
+      "copied to final/ with its sha checked. Ends the session."),
      _obj({"version": {"type": "integer", "minimum": 0}}),
      {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False, "openWorldHint": False}),
 ]
@@ -193,6 +207,8 @@ def ops_help_text() -> str:
     try:
         O = _mod("ops")
         specs = getattr(O, "OPS", {}) or {}
+        if callable(getattr(O, "ops_help", None)):
+            return "Operations ({\"op\": name, ...named arguments, \"reason\": why}):\n" + str(O.ops_help())
     except Exception:  # noqa: BLE001 - the catalogue is optional text
         return ""
     lines = ["Operations ({op: name, ...arguments}; optional reason):"]
@@ -322,6 +338,23 @@ def plan_problems(session, plan) -> list[str]:
     return errs
 
 
+def proposal_rationale(p, limit: int = 8000) -> str:
+    """The proposal's rationale: its own listing ('text') when it has one, else its non-plan entries as JSON."""
+    if not isinstance(p, dict):
+        return ""
+    if isinstance(p.get("text"), str) and p["text"].strip():
+        t = p["text"]
+    else:
+        rest = {k: v for k, v in p.items() if k != "plan" and k not in PLAN_KEYS}
+        t = json.dumps(rest, default=str) if rest else ""
+    return t if len(t) <= limit else t[:limit] + " ...[truncated]"
+
+
+def engine_plan(d) -> dict:
+    """Only the engine-plan keys of a dict (e.g. n2s.studio.draft.plan_from_drawing adds 'source')."""
+    return {k: copy.deepcopy(d[k]) for k in PLAN_KEYS if isinstance(d, dict) and k in d}
+
+
 def proposal_plan(p) -> dict:
     """The engine plan inside a proposal (n2s.studio.brief.propose): its 'plan' entry, else its plan keys.
     Relations given as dicts ({a, op|rel, b, w|weight}) become lists."""
@@ -361,7 +394,9 @@ def open_job(out, deck=None, name: str | None = None, render: bool = True, time_
             raise ValueError(f"{out} holds a job for another deck ({meta.get('deck')}); use a new --out")
         s = Session(deck_text, out, meta.get("name") or name or "design", render=render, time_limit=time_limit)
         recs: dict[int, dict] = {}
-        for fn in ("provenance.jsonl", "versions.jsonl"):           # versions.jsonl wins (the session's own log)
+        # the session's own log first; the workbench's provenance (written after a tool finished with the version,
+        # e.g. after the ops module recorded its operations on it) completes it
+        for fn in ("versions.jsonl", "provenance.jsonl"):
             p = out / fn
             if not p.exists():
                 continue
@@ -481,13 +516,12 @@ class Workbench:
             else:
                 try:
                     out = self.tools[name].fn(**args)
+                    action = bool(out.data.pop("_action", False)) if isinstance(out.data, dict) else False
                 except ModuleUnavailable as e:
                     out = ToolOutput(f"{name}: {e}", is_error=True)
                 except Exception as e:  # noqa: BLE001 - reported to the caller, never a crashed session
                     out = ToolOutput(f"{name} failed: {type(e).__name__}: {str(e)[:600]}", is_error=True)
-                action = bool(out.data.get("_action")) if isinstance(out.data, dict) else False
-                if isinstance(out.data, dict):
-                    out.data.pop("_action", None)
+                    action = name in DRAW_TOOLS          # the engine or the editor ran: the attempt is spent
         if action:
             self.actions += 1
         self._log(name, args, out, action, time.time() - t0)
@@ -565,6 +599,12 @@ class Workbench:
                      for k in ("n", "util", "nn_med", "strip", "gen_time") if k in m]
             L.append("metrics: " + ", ".join(parts) + (f"; engine rung {v.rung}" if v.rung is not None else "")
                      + (f"; unrouted {m['route_failed']}" if m.get("route_failed") else ""))
+            pa = m.get("plan_adherence")
+            if isinstance(pa, dict) and pa.get("decisions"):
+                L.append(f"plan adherence (read back from the saved file): {pa.get('honoured')}/{pa['decisions']} "
+                         "decisions honoured")
+                for u in (m.get("plan_unhonoured") or [])[:20]:
+                    L.append(f"  not honoured: {u.get('id')} ({u.get('detail')})")
         if plan and v.plan is not None:
             pj = json.dumps(v.plan, separators=(",", ":"))
             L.append("plan: " + (pj if len(pj) <= 3000 else pj[:3000] + " ...[plan truncated]"))
@@ -597,18 +637,23 @@ class Workbench:
         self.proposal = p
         (self.out / "proposal.json").write_text(json.dumps(p, indent=1, default=str), encoding="utf-8")
         plan = proposal_plan(p)
-        rest = {k: v for k, v in (p.items() if isinstance(p, dict) else []) if k != "plan" and k not in PLAN_KEYS}
         txt = ["Evidence: the learned prior's proposal - a statistical default from official dev drawings, not a "
                "check. Draw it with draw_plan as it is or edited where your understanding of the circuit says it is "
                "wrong." + (f" ({self.prior_note})" if self.prior_note else ""),
                "plan:", "```json", json.dumps(plan, indent=None), "```"]
-        if rest:
-            txt += ["rationale and confidences:", json.dumps(rest, indent=None, default=str)]
+        why = proposal_rationale(p)
+        if why:
+            txt += ["rationale and confidences:", why]
         return ToolOutput("\n".join(txt), data={"plan": plan, "proposal": p})
 
     def _t_exemplars(self, k: int = 3) -> ToolOutput:
         ex = _mod("brief").exemplars(self.s, k)
-        txt = ex if isinstance(ex, str) else json.dumps(ex, indent=None, default=str)
+        if isinstance(ex, str):
+            txt = ex
+        elif isinstance(ex, list) and ex and all(isinstance(e, dict) and isinstance(e.get("text"), str) for e in ex):
+            txt = "\n\n".join(e["text"] for e in ex)          # each exemplar's own compact listing
+        else:
+            txt = json.dumps(ex, indent=None, default=str)
         return ToolOutput("Evidence: official dev drawings of the closest topologies (device names differ from "
                           "this circuit); how designers drew similar circuits, not a rule.\n\n" + txt,
                           data={"exemplars": ex if not isinstance(ex, str) else None})
@@ -635,8 +680,22 @@ class Workbench:
         v = self.draw_plan(plan, tag, seed, parent)
         return self.version_output(v, action=True)
 
+    def import_sch(self, path, tag: str, parent: int | None = None, source: str = "llm", note: str = ""):
+        """Stage an externally written .sch (e.g. a model's direct draft) as a version through the same gate, with
+        provenance (tool 'import_sch', the current actor). A driver-level step, not a tool: the tool list stays
+        constant. Does not touch the budget."""
+        if parent is not None:
+            self._version(parent)
+        v = self.s.from_sch(path, tag, parent=parent, ops=[], source=source)
+        if note:
+            v.note += note
+        self._record(v, "import_sch", base=parent)
+        return v
+
     def op_problems(self, ops: list, kinds=("plan", "edit")) -> list[str]:
-        """Unknown operations and invalid arguments (against n2s.studio.ops.OPS schemas), all listed."""
+        """Unknown operations and invalid arguments (against n2s.studio.ops.OPS schemas, which describe the
+        arguments without the 'op' key), all listed. Positional arguments ({"op", "args": [...]}) are read in the
+        operation's parameter order."""
         specs = getattr(_mod("ops"), "OPS", {}) or {}
         errs = []
         for i, o in enumerate(ops):
@@ -651,30 +710,49 @@ class Workbench:
             if _spec_get(sp, "kind") not in kinds:
                 errs.append(f"ops[{i}]: '{o['op']}' is a {_spec_get(sp, 'kind')} operation; allowed here: "
                             f"{', '.join(kinds)}")
+            try:
+                o2 = named_op(o, sp)
+            except ValueError as e:
+                errs.append(f"ops[{i}]: {e}")
+                continue
+            if "reason" in o2 and not isinstance(o2["reason"], str):
+                errs.append(f"ops[{i}].reason must be a string")
             schema = _spec_get(sp, "schema")
             if isinstance(schema, dict) and schema:
-                args = {k: v for k, v in o.items() if k != "reason"}
+                props = schema.get("properties") or {}
+                args = {k: v for k, v in o2.items()
+                        if (k != "op" or "op" in props) and (k != "reason" or "reason" in props)}
                 errs += validate(args, schema, f"ops[{i}]")
         return errs
 
+    def normalize_ops(self, ops: list) -> list[dict]:
+        """The operations with named arguments (positional 'args' resolved); call after op_problems() is empty."""
+        specs = getattr(_mod("ops"), "OPS", {}) or {}
+        return [named_op(o, specs[o["op"]]) if o.get("op") in specs else dict(o) for o in ops]
+
     def apply_ops(self, base: int, ops: list, reasons=None):
-        """Apply operations through n2s.studio.ops.apply_ops -> (new Version or None, op results as dicts)."""
+        """Apply operations through n2s.studio.ops.apply_ops -> (the newest new Version, or None when no new
+        version was made; op results as dicts). The ops (with their reasons) go to the ops module as given; the
+        provenance keeps them without reasons plus the reasons separately."""
         self._version(base)
         clean = [{k: v for k, v in o.items() if k != "reason"} for o in ops]
         reasons = reasons if reasons is not None else [o.get("reason", "") for o in ops]
         n0 = len(self.s.versions)
-        v, results = _mod("ops").apply_ops(self.s, base, clean)
+        v, results = _mod("ops").apply_ops(self.s, base, [dict(o) for o in ops])
         res = [_result_dict(r) for r in (results or [])]
         new = self.s.versions[n0:]
         for x in new:
             self._record(x, "apply_ops", base=base, ops=clean, reasons=reasons, results=res)
-        return v, res
+        if not new:
+            return None, res                      # the ops module returns the base version when nothing was made
+        return (v if v is not None and v.idx >= n0 else new[-1]), res
 
     def _t_apply_ops(self, base: int, ops: list):
         self._version(base)
         errs = self.op_problems(ops)
         if errs:
             return ToolOutput("apply_ops: nothing was run:\n- " + "\n- ".join(errs), is_error=True)
+        ops = self.normalize_ops(ops)
         try:
             v, res = self.apply_ops(base, ops)
         except ModuleUnavailable:
@@ -691,42 +769,23 @@ class Workbench:
         return out
 
     def _t_edit_tcl(self, base: int, script: str):
-        b = self._version(base)
-        try:
-            O = _mod("ops")
-            specs = getattr(O, "OPS", {}) or {}
-        except ModuleUnavailable:
-            specs = {}
-        if "tcl" in specs:
-            v, res = self.apply_ops(base, [{"op": "tcl", "script": script}], reasons=[""])
-            if v is None:
-                return ToolOutput("edit_tcl: the script could not be applied:\n" +
-                                  "\n".join(_result_line(r) for r in res), is_error=True, data={"_action": True})
-            out = self.version_output(v, action=True)
-            out.data["results"] = res
-            return out
-        # own path when the ops module offers no tcl operation: run the script on a copy, stage the saved result
-        from ..io import xschem as XS
-
-        if not b.sch or not Path(b.sch).exists():
-            return ToolOutput(f"v{base} has no saved file to edit", is_error=True)
-        wd = self.out / f"tcl_{len(self.s.versions)}"
-        shutil.rmtree(wd, ignore_errors=True)
-        wd.mkdir(parents=True)
-        src, dst = wd / "edit_in.sch", wd / "edit_out.sch"
-        shutil.copyfile(b.sch, src)
-        try:
-            XS.run_tcl(f"xschem load {XS._brace(src.resolve())}\n{script}\nxschem saveas {XS._brace(dst.resolve())}\n",
-                       wd)
-        except Exception as e:  # noqa: BLE001
-            return ToolOutput(f"edit_tcl: xschem could not run the script: {type(e).__name__}: {str(e)[:600]}",
-                              is_error=True, data={"_action": True})
-        if not dst.exists():
-            return ToolOutput("edit_tcl: the script ran but nothing was saved", is_error=True, data={"_action": True})
-        op = {"op": "tcl", "script": script}
-        v = self.s.from_sch(dst, f"tcl{len(self.s.versions)}", parent=base, ops=[op], source="tcl")
-        self._record(v, "edit_tcl", base=base, ops=[op])
-        return self.version_output(v, action=True)
+        """The ops module's `tcl` operation (it runs the script in its restricted interpreter on a copy of the saved
+        file). There is deliberately no fallback that runs a raw script unrestricted."""
+        self._version(base)
+        specs = getattr(_mod("ops"), "OPS", {}) or {}
+        if "tcl" not in specs:
+            return ToolOutput("edit_tcl: the editor operations module offers no 'tcl' operation", is_error=True)
+        sch = _spec_get(specs["tcl"], "schema") or {}
+        req = [p for p in (sch.get("required") or []) if p != "op"] if isinstance(sch, dict) else []
+        arg = req[0] if len(req) == 1 else "script"
+        v, res = self.apply_ops(base, [{"op": "tcl", arg: script}], reasons=[""])
+        if v is None:
+            return ToolOutput("edit_tcl: the script could not be applied:\n" +
+                              "\n".join(_result_line(r) for r in res), is_error=True, data={"_action": True})
+        out = self.version_output(v, "operation results:\n" + "\n".join(f"  {_result_line(r)}" for r in res),
+                                  action=True)
+        out.data["results"] = res
+        return out
 
     # ------------------------------------------------------------------------------------------ looking and delivery
     def _t_show(self, version: int | None = None):
@@ -771,8 +830,9 @@ class Workbench:
         """Deliver `version` (or the selected one). Raises ValueError when it is not deliverable."""
         if self.finalized is not None:
             raise ValueError(f"already finalized: v{self.finalized.idx} was delivered")
+        named = version is not None
         if version is None:
-            v = self.select(record=True)
+            v = self.select(record=False)
             if v is None:
                 raise ValueError("nothing deliverable to finalize: every version fails a check (see status)")
             version = v.idx
@@ -784,10 +844,14 @@ class Workbench:
                              f"{', ' + c['error'] if c.get('error') else ''}); only deliverable versions count")
         fv = self.s.finalize(version)
         self.finalized = fv
+        from .drivers import record_selection
+
+        scores = self.scores()
+        record_selection(self.s, scores, fv.idx, how="named" if named else "selection")
         rec_p = self.out / "final" / "record.json"
         if rec_p.exists():
             rec = json.loads(rec_p.read_text(encoding="utf-8"))
-            rec.update({"finalized_by": by or self.actor, "scores": self.scores(),
+            rec.update({"finalized_by": by or self.actor, "scores": scores,
                         "budget_used": {"actions": self.actions, "calls": self.calls}})
             rec_p.write_text(json.dumps(rec, indent=1, default=str), encoding="utf-8")
         return fv
@@ -800,6 +864,21 @@ class Workbench:
         return ToolOutput(f"delivered v{v.idx} '{v.tag}': {self.out / 'final' / 'design.sch'} (sha256 {v.sha}); the "
                           "session is finalized", version=v.idx,
                           data={"version": v.idx, "sha": v.sha, "path": str(self.out / "final" / "design.sch")})
+
+
+def named_op(o: dict, spec) -> dict:
+    """An operation with its positional arguments ({"op": name, "args": [...]}) turned into named ones, in the
+    operation's parameter order (OpSpec.params); other operations are returned as a copy."""
+    if "args" not in o:
+        return dict(o)
+    params = tuple(_spec_get(spec, "params") or ())
+    pos = o["args"]
+    if not isinstance(pos, list) or len(pos) > len(params):
+        raise ValueError(f"'args' must be a list of at most {len(params)} values {list(params)}")
+    out = {k: v for k, v in o.items() if k != "args"}
+    for k, v in zip(params, pos):
+        out.setdefault(k, v)
+    return out
 
 
 def _result_dict(r) -> dict:
@@ -823,6 +902,23 @@ def _result_line(r: dict) -> str:
     return s
 
 
-__all__ = ["Workbench", "Budget", "ToolOutput", "Tool", "TOOL_DOCS", "TOOL_NAMES", "PLAN_SCHEMA", "EVIDENCE",
-           "tool_defs", "ops_help_text", "validate", "plan_problems", "proposal_plan", "open_job",
-           "ModuleUnavailable", "TEXT_CAP"]
+__all__ = [
+    "EVIDENCE",
+    "PLAN_SCHEMA",
+    "TEXT_CAP",
+    "TOOL_DOCS",
+    "TOOL_NAMES",
+    "Budget",
+    "ModuleUnavailable",
+    "Tool",
+    "ToolOutput",
+    "Workbench",
+    "engine_plan",
+    "open_job",
+    "ops_help_text",
+    "plan_problems",
+    "proposal_plan",
+    "proposal_rationale",
+    "tool_defs",
+    "validate",
+]

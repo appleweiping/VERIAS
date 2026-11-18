@@ -152,13 +152,10 @@ def _dist(vals: list) -> dict:
 
 # ============================================================================ classes
 def net_class(net: str) -> str:
-    """rail_supply | rail_ground | bias | clk | in | out | other (named, unclassified) | internal (auto name)."""
-    if is_ground(net):
-        return "rail_ground"
-    if is_supply(net):
-        return "rail_supply"
-    c = classify_port(net)
-    return "internal" if c is None else c
+    """rail_supply | rail_ground | bias | clk | in | out | other (named, unclassified) | internal (auto name); the
+    same classes as the brief (n2s.studio.brief.net_class), so propose() looks up exactly these statistics."""
+    from n2s.studio.brief import net_class as _nc
+    return _nc(net)
 
 
 def fanout_bucket(k: int) -> str:
@@ -253,7 +250,8 @@ def pair_stats(pid: str, row: dict, R: Rates, C: Cats, D: Dists, L: dict, P: dic
             lo_net = sn if up_net == dn else dn
             if any(is_ground(x) or is_supply(x) for x in (dn, sn)):
                 ok = not (is_ground(up_net) or is_supply(lo_net))
-                R.add("mos_rail_consistent", ok, ds, "MOS channel oriented with its supply-side pin up / ground pin down")
+                R.add("mos_rail_consistent", ok, ds,
+                      "MOS channel oriented with its supply-side pin up / ground pin down")
         if dev.kind in ("res", "cap", "ind", "isrc", "vsrc", "diode") and "axis" in o:
             R.add(f"vertical_{dev.kind}", o["axis"] == "V", ds, f"{dev.kind} drawn vertically")
         role = CTRL.get(dev.kind)
@@ -269,54 +267,79 @@ def pair_stats(pid: str, row: dict, R: Rates, C: Cats, D: Dists, L: dict, P: dic
                         R.add("gate_faces_net", o["gate"] == side, ds,
                               "transistor control pin on the side where the other devices of its control net are")
 
-    # ---------------------------------------------------------------- structures
-    for a, b, s in st.diff_pairs:
-        if a not in cen or b not in cen:
-            continue
-        oa, ob = desc.get(a, {}), desc.get(b, {})
-        lv = level(a, b)
-        mir = bool(oa.get("gate") and ob.get("gate") and oa["gate"] != ob["gate"])
-        R.add("diffpair_level", lv, ds, "diff-pair halves on one row")
-        R.add("diffpair_mirrored", mir, ds, "diff-pair halves mirror images (opposite gate sides)")
-        R.add("diffpair_level_mirrored", lv and mir, ds, "diff-pair halves level and mirrored")
-        if lv:
-            D.add("diffpair_sep_pitch", abs(cen[a][0] - cen[b][0]) / p, ds, cx,
-                  "horizontal separation of level diff-pair halves, in device pitches")
-            left, right = (a, b) if cen[a][0] < cen[b][0] else (b, a)
-            gl, gr = desc.get(left, {}).get("gate"), desc.get(right, {}).get("gate")
-            if gl and gr:
-                style = "outward" if (gl, gr) == ("L", "R") else "inward" if (gl, gr) == ("R", "L") else "same_side"
-                C.add("diffpair_gates", style, ds, "gate style of level diff-pair halves")
-        for t in st.tails:
-            dt = by.get(t)
-            if dt is None or t not in cen or s not in dt.pins.values():
+    # ---------------------------------------------------------------- structures (as the brief reports them)
+    from n2s.studio.brief import structures as brief_structures
+
+    def radd(name, ok, conf, desc):
+        R.add(name, ok, ds, desc)
+        R.add(f"{name}@{conf}", ok, ds, f"{desc} (brief confidence {conf})")
+
+    S = brief_structures(c, st)
+    sid = {x["id"]: x for x in S}
+    for x in S:
+        t, conf, devs = x["type"], x["confidence"], [d_ for d_ in x["devices"] if d_ in cen]
+        if t in ("diff_pair", "cross_coupled") and len(devs) == 2:
+            a, b = devs
+            oa, ob = desc.get(a, {}), desc.get(b, {})
+            lv = level(a, b)
+            mir = bool(oa.get("gate") and ob.get("gate") and oa["gate"] != ob["gate"])
+            key = "diffpair" if t == "diff_pair" else "xcoupled"
+            radd(f"{key}_level", lv, conf, f"{t} halves on one row")
+            radd(f"{key}_mirrored", mir, conf, f"{t} halves mirror images (opposite gate sides)")
+            radd(f"{key}_level_mirrored", lv and mir, conf, f"{t} halves level and mirrored")
+            if lv and t == "diff_pair":
+                D.add("diffpair_sep_pitch", abs(cen[a][0] - cen[b][0]) / p, ds, cx,
+                      "horizontal separation of level diff-pair halves, in device pitches")
+                left, right = (a, b) if cen[a][0] < cen[b][0] else (b, a)
+                gl, gr = desc.get(left, {}).get("gate"), desc.get(right, {}).get("gate")
+                if gl and gr:
+                    style = "outward" if (gl, gr) == ("L", "R") else "inward" if (gl, gr) == ("R", "L") else "same_side"
+                    C.add("diffpair_gates", style, ds, "gate style of level diff-pair halves")
+                    C.add(f"diffpair_gates@{conf}", style, ds, f"gate style of level diff-pair halves ({conf})")
+        elif t == "tail":
+            pair = sid.get(x["roles"].get("pair"))
+            tdev = x["roles"]["tail"]
+            if pair is None or tdev not in cen or any(h not in cen for h in pair["devices"]):
                 continue
-            below = cen[t][1] > max(cen[a][1], cen[b][1]) + TIE * p
-            R.add("tail_below_pair", below, ds, "tail device below its diff pair")
+            a, b = pair["devices"]
+            pk = by[a].kind
+            # below an NMOS / NPN pair, above a PMOS / PNP pair (the tail sits on the rail side)
+            if pk in ("nmos", "npn", "njfet"):
+                ok = cen[tdev][1] > max(cen[a][1], cen[b][1]) + TIE * p
+            else:
+                ok = cen[tdev][1] < min(cen[a][1], cen[b][1]) - TIE * p
+            radd("tail_outside_pair", ok, conf,
+                 "tail on the rail side of its pair (below an NMOS pair, above a PMOS one)")
             mid = (cen[a][0] + cen[b][0]) / 2
-            R.add("tail_centred", abs(cen[t][0] - mid) <= TIE * p, ds,
-                  "tail device centred under its diff pair (within 0.35 pitch)")
-    for devs, g, diode in st.mirrors:
-        devs = [x for x in devs if x in cen]
-        outs = [x for x in devs if x != diode]
-        if diode not in cen or not outs:
-            continue
-        R.add("mirror_level", all(level(diode, o) for o in outs), ds, "mirror devices on one row")
-        xs = [cen[o][0] for o in outs]
-        xd = cen[diode][0]
-        if xd < min(xs) - TIE * p:
-            pos = "left"
-        elif xd > max(xs) + TIE * p:
-            pos = "right"
-        else:
-            pos = "between"
-        C.add("mirror_ref_position", pos, ds, "mirror reference (diode device) relative to its outputs")
-        R.add("mirror_ref_at_end", pos != "between", ds, "mirror reference at an end of the mirror")
-        if pos != "between":
-            R.add("mirror_ref_left_given_end", pos == "left", ds, "mirror reference left of its outputs (given at an end)")
-    for lo, up in st.cascodes:
-        if lo in cen and up in cen:
-            R.add("cascode_same_col", abs(cen[lo][0] - cen[up][0]) <= TIE * p, ds, "cascode pair in one column")
+            radd("tail_centred", abs(cen[tdev][0] - mid) <= TIE * p, conf,
+                 "tail centred on its pair's axis (within 0.35 pitch)")
+        elif t in ("mirror", "mirror_load"):
+            diode = x["roles"]["reference"]
+            outs = [o for o in x["roles"]["outputs"] if o in cen]
+            if diode not in cen or not outs:
+                continue
+            radd(f"{t}_level", all(level(diode, o) for o in outs), conf, f"{t} devices on one row")
+            xs = [cen[o][0] for o in outs]
+            xd = cen[diode][0]
+            pos = "left" if xd < min(xs) - TIE * p else "right" if xd > max(xs) + TIE * p else "between"
+            C.add(f"{t}_ref_position", pos, ds, f"{t} reference (diode device) relative to its outputs")
+            radd(f"{t}_ref_at_end", pos != "between", conf, f"{t} reference at an end of its row")
+            if pos != "between":
+                radd(f"{t}_ref_left_given_end", pos == "left", conf,
+                     f"{t} reference left of its outputs (given at an end)")
+        elif t in ("cascode", "stack") and len(devs) == 2:
+            lo, up = x["roles"]["lower"], x["roles"]["upper"]
+            if lo in cen and up in cen:
+                radd(f"{t}_same_col", abs(cen[lo][0] - cen[up][0]) <= TIE * p, conf, f"{t} pair in one column")
+        elif t == "bias_branch":
+            diode = x["roles"]["diode"]
+            users = [u_ for u_ in x["roles"]["biases"] if u_ in cen]
+            if diode in cen and users:
+                xs = [cen[u_][0] for u_ in users]
+                pos = "left" if cen[diode][0] < min(xs) - TIE * p else \
+                    "right" if cen[diode][0] > max(xs) + TIE * p else "between"
+                C.add("bias_diode_position", pos, ds, "bias-branch diode relative to the devices it biases")
+                radd("bias_diode_at_end", pos != "between", conf, "bias-branch diode outside the devices it biases")
 
     # ---------------------------------------------------------------- stage order
     ins = [n for n in c.nets() if classify_port(n) == "in"]
@@ -363,6 +386,33 @@ def pair_stats(pid: str, row: dict, R: Rates, C: Cats, D: Dists, L: dict, P: dic
         P["by_dataset_class"][f"{ds}|{cls}"][side] += 1
         if lab.kind == "port" and lab.direction:
             P["by_direction"][lab.direction][side] += 1
+    # differential name pairs of ports: on opposite sides (L / R) or on one side
+    from n2s.studio.brief import name_pairs
+    pside = defaultdict(set)
+    for lab in rr.labels:
+        if lab.net and lab.kind == "port":
+            pside[lab.net].add(_side(lab.x, lab.y, ext))
+    for x in S:                                   # the gates of a recognised pair that are input ports
+        if x["type"] != "diff_pair":
+            continue
+        ga, gb = x["nets"]["gates"]
+        if net_class(ga) != "in" or net_class(gb) != "in" or len(pside.get(ga, ())) != 1 or len(pside.get(gb, ())) != 1:
+            continue
+        sa, sb = next(iter(pside[ga])), next(iter(pside[gb]))
+        cat = "opposite_LR" if {sa, sb} == {"L", "R"} else "same_side" if sa == sb else "other"
+        C.add("diffpair_inputs_sides", cat, ds, "sides of the input ports on the gates of a recognised pair")
+        C.add(f"diffpair_inputs_sides@{x['confidence']}", cat, ds,
+              f"sides of the input ports on the gates of a recognised pair ({x['confidence']})")
+    for a_, b_ in name_pairs([n for n in pside if not (is_ground(n) or is_supply(n))]):
+        ca, cb = net_class(a_), net_class(b_)
+        if ca != cb or ca not in ("in", "out"):
+            continue
+        sa, sb = pside[a_], pside[b_]
+        if len(sa) != 1 or len(sb) != 1:
+            continue
+        sa, sb = next(iter(sa)), next(iter(sb))
+        cat = "opposite_LR" if {sa, sb} == {"L", "R"} else "same_side" if sa == sb else "other"
+        C.add(f"{ca}_pair_sides", cat, ds, f"sides of the two ports of an {ca} name pair (vinp/vinn, outp/outn)")
 
     # ---------------------------------------------------------------- compactness, pitch, wires
     if len(cen) >= 2:

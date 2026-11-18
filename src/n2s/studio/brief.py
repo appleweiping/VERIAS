@@ -128,13 +128,16 @@ def name_pairs(nets) -> list[tuple[str, str]]:
     S = {n.lower(): n for n in nets}
     out: list = []
     for a_l, a in sorted(S.items()):
-        for x, y in _SUFFIX_PAIRS:
-            if a_l.endswith(x) and len(a_l) > len(x):
-                b_l = a_l[: -len(x)] + y
-                if b_l in S:
-                    out.append((a, S[b_l]))
-        if a_l + "b" in S and len(a_l) >= 1:
-            out.append((a, S[a_l + "b"]))
+        m_idx = re.match(r"^(.*?)(_?\d+|<\d+>|\[\d+\])$", a_l)       # vinp0 / vinp<3>: pair the stem, keep the index
+        forms = [(a_l, "")] + ([(m_idx.group(1), m_idx.group(2))] if m_idx and m_idx.group(1) else [])
+        for stem, idx in forms:
+            for x, y in _SUFFIX_PAIRS:
+                if stem.endswith(x) and len(stem) > len(x):
+                    b_l = stem[: -len(x)] + y + idx
+                    if b_l in S:
+                        out.append((a, S[b_l]))
+            if stem + "b" + idx in S:
+                out.append((a, S[stem + "b" + idx]))
         m = re.match(r"^(.+?)(_?)1$", a_l)
         if m:
             b_l, third = m.group(1) + m.group(2) + "2", m.group(1) + m.group(2) + "3"
@@ -198,6 +201,22 @@ class _Ctx:
         for d in c.devices:
             sizes[d.kind].add(_size(d))
         self.sizes_vary = {k: len(v) > 1 for k, v in sizes.items()}
+        # rail-like nets: a non-rail net that is the source / emitter of >= 3 transistors of one kind, carries no
+        # transistor drain / collector and is a declared port or driven by a voltage source (an LDO's VIN, a second
+        # supply under another name). Not a pair's common source; excluded from signal paths.
+        srcs: dict = defaultdict(lambda: defaultdict(int))
+        drains = set()
+        vsrc = set()
+        for d in c.devices:
+            if d.kind in TRANS:
+                if _src(d):
+                    srcs[_src(d)][d.kind] += 1
+                if _drn(d):
+                    drains.add(_drn(d))
+            elif d.kind == "vsrc":
+                vsrc.update(d.pins.values())
+        self.rail_like = sorted(n for n, k in srcs.items() if not _rail(n) and max(k.values()) >= 3
+                                and n not in drains and (n in self.declared or n in vsrc))
         self.pairs = name_pairs([n for n in c.nets() if not _rail(n)])
         self.pair_of = {}
         for a, b in self.pairs:
@@ -268,6 +287,7 @@ def facts(c: Circuit, deck_text: str | None = None, ctx: _Ctx | None = None) -> 
         kinds[d.kind] += 1
     return {"cell": c.name, "n_devices": len(c.devices), "n_nets": len(c.nets()), "kinds": dict(sorted(kinds.items())),
             "ports": ports, "rails": {"supply": ctx.supply, "ground": ctx.ground}, "devices": devs,
+            "rail_like": ctx.rail_like,
             "hierarchy": hier, "black_boxes": undefined, "parameters": _deck_params(deck_text),
             "high_fanout_nets": fan[:12], "name_pairs": [list(p) for p in ctx.pairs]}
 
@@ -297,7 +317,23 @@ def structures(c: Circuit, st=None, ctx: _Ctx | None = None) -> list[dict]:
 
     # ---------------------------------------------------------------- differential pairs
     pair_ids: dict = {}
+    xc = {frozenset(t) for t in st.cross_coupled}
+    groups: dict = defaultdict(set)
     for a, b, s in st.diff_pairs:
+        groups[s].update((a, b))
+    for s, devs_ in sorted(groups.items()):
+        if s in ctx.rail_like:
+            continue
+        if len(devs_) >= 4 and not any(ctx.pair_of.get(_ctrl(by[x])) == _ctrl(by[y])
+                                       for x in devs_ for y in devs_ if x != y):
+            add("source_coupled_group", sorted(devs_), {"members": sorted(devs_)}, {"common": s},
+                [f"{len(devs_)} {by[next(iter(devs_))].kind} devices share source {s}; no name pair among their "
+                 f"gates: not one differential pair"], "low")
+    for a, b, s in st.diff_pairs:
+        if frozenset((a, b)) in xc or s in ctx.rail_like:
+            continue                                   # a cross-coupled pair is reported as a latch below
+        if len(groups[s]) >= 4 and ctx.pair_of.get(_ctrl(by[a])) != _ctrl(by[b]):
+            continue                                   # summarised as a source-coupled group
         da, db = by[a], by[b]
         ga, gb = _ctrl(da), _ctrl(db)
         ev = [f"{a},{b}: same type ({da.kind}), common {'source' if da.kind in MOS else 'emitter'} {s} (not a rail), "
@@ -324,9 +360,27 @@ def structures(c: Circuit, st=None, ctx: _Ctx | None = None) -> list[dict]:
         if _drn(da) and ctx.pair_of.get(_drn(da)) == _drn(db):
             cue = True
             ev.append(f"drains {_drn(da)}/{_drn(db)} are a differential name pair")
-        s_ = add("diff_pair", (a, b), {"halves": [a, b]}, {"common": s, "gates": [ga, gb], "drains": [_drn(da), _drn(db)]},
-                 ev, _conf(True, cue, conflict))
+        s_ = add("diff_pair", (a, b), {"halves": [a, b]},
+                 {"common": s, "gates": [ga, gb], "drains": [_drn(da), _drn(db)]}, ev, _conf(True, cue, conflict))
         pair_ids[(a, b)] = s_["id"]
+
+    # name-only input pairs: gates on an input name pair, but no common source (low confidence)
+    in_pair = {x for p_ in pair_ids for x in p_}
+    for na, nb in ctx.pairs:
+        if net_class(na) != "in":
+            continue
+        for xa in ctx.gate_of.get(na, []):
+            for xb in ctx.gate_of.get(nb, []):
+                da, db = by[xa], by[xb]
+                if xa in in_pair or xb in in_pair or da.kind != db.kind or da.kind not in TRANS:
+                    continue
+                if _drn(da) == _drn(db):
+                    continue                           # parallel: a common-mode sense pair, handled below
+                add("diff_pair", (xa, xb), {"halves": [xa, xb]},
+                    {"common": None, "gates": [na, nb], "drains": [_drn(da), _drn(db)]},
+                    [f"{xa},{xb}: gates on the input name pair {na}/{nb}, same type ({da.kind})",
+                     f"no common source ({_src(da)}/{_src(db)}): names only"], "low")
+                in_pair.update((xa, xb))
 
     # ---------------------------------------------------------------- tails (transistor or passive / source)
     mirror_gate = {m[1] for m in st.mirrors}
@@ -371,7 +425,7 @@ def structures(c: Circuit, st=None, ctx: _Ctx | None = None) -> list[dict]:
         ev = [f"{diode} diode-connected (gate = drain = {g}); {', '.join(outs)} on the same gate {g} and "
               f"{'source' if dd.kind in MOS else 'emitter'} {s}"]
         cue = False
-        feed = [x for x, r in ctx.pins.get(g, []) if x not in devs]
+        feed = list(dict.fromkeys(x for x, r in ctx.pins.get(g, []) if x not in devs))
         feeders = []
         for x in feed:
             k = by[x].kind
@@ -429,7 +483,7 @@ def structures(c: Circuit, st=None, ctx: _Ctx | None = None) -> list[dict]:
     diode_nets = {_ctrl(d) for d in c.devices if _diode(d)}
     for lo, up in st.cascodes:
         dl, du = by[lo], by[up]
-        if lo in tails or any(up in p_ for p_ in pair_ids):
+        if lo in tails or up in tails or any(up in p_ for p_ in pair_ids):
             continue
         g = _ctrl(du)
         if g is None or g == _drn(du) or is_clock(g):
@@ -453,6 +507,8 @@ def structures(c: Circuit, st=None, ctx: _Ctx | None = None) -> list[dict]:
     # ---------------------------------------------------------------- latches and inverters
     for a, b in st.cross_coupled:
         da, db = by[a], by[b]
+        if _drn(da) == _drn(db):
+            continue                                   # parallel diode-connected devices, not a latch
         ev = [f"{a} gate = {b} drain ({_ctrl(da)}), {b} gate = {a} drain ({_ctrl(db)}), common source {_src(da)}"]
         cue = ctx.pair_of.get(_drn(da)) == _drn(db)
         if cue:
@@ -460,14 +516,19 @@ def structures(c: Circuit, st=None, ctx: _Ctx | None = None) -> list[dict]:
         clk = [n for n in c.nets() if is_clock(n)]
         if clk:
             ev.append(f"clock nets present ({', '.join(clk[:3])}): regenerative latch")
-        add("cross_coupled", (a, b), {"pair": [a, b]}, {"nodes": [_drn(da), _drn(db)]}, ev, _conf(True, cue or bool(clk)))
+        add("cross_coupled", (a, b), {"pair": [a, b]}, {"nodes": [_drn(da), _drn(db)]}, ev,
+            _conf(True, cue or bool(clk)))
+    inv_io = {(_ctrl(by[n]), _drn(by[n])) for n, _p in st.inverters if _ctrl(by[n]) != _drn(by[n])}
     for n, p in st.inverters:
         dn_, dp = by[n], by[p]
         i, o = _ctrl(dn_), _drn(dn_)
+        if i == o:
+            continue                                   # two diode-connected devices on one node, not an inverter
         cue = classify_port(i) == "in" or classify_port(o) == "out" or ctx.pair_of.get(i) == o
-        add("inverter", (n, p), {"nmos": n, "pmos": p}, {"in": i, "out": o},
-            [f"{n}/{p} share gate {i} and drain {o}"] + ([f"named in/out ({i} -> {o})"] if cue else []),
-            _conf(True, cue))
+        ev = [f"{n}/{p} share gate {i} and drain {o}"] + ([f"named in/out ({i} -> {o})"] if cue else [])
+        if (o, i) in inv_io:
+            ev.append(f"back-to-back with the inverter driving {i}: a latch")
+        add("inverter", (n, p), {"nmos": n, "pmos": p}, {"in": i, "out": o}, ev, _conf(True, cue))
 
     # ---------------------------------------------------------------- bias branches
     load_devs = {x for s_ in out if s_["type"] in ("mirror_load", "load") for x in s_["devices"]}
@@ -479,7 +540,7 @@ def structures(c: Circuit, st=None, ctx: _Ctx | None = None) -> list[dict]:
         users = [x for x in ctx.gate_of.get(g, []) if x != d.name]
         if not users:
             continue
-        feed = [x for x, r in ctx.pins.get(g, []) if x != d.name and x not in users]
+        feed = list(dict.fromkeys(x for x, r in ctx.pins.get(g, []) if x != d.name and x not in users))
         signal = [x for x in [d.name] + users + feed
                   if x in pair_devs or classify_port(_ctrl(by[x]) or "") in ("in", "out") or
                   (by[x].kind in TRANS and _ctrl(by[x]) in pair_drains)]
@@ -494,8 +555,31 @@ def structures(c: Circuit, st=None, ctx: _Ctx | None = None) -> list[dict]:
         add("bias_branch", [d.name] + feed[:3], {"diode": d.name, "biases": users}, {"line": g}, ev,
             _conf(True, cue))
 
-    # ---------------------------------------------------------------- CMFB
+    # ---------------------------------------------------------------- common-mode sense pairs and CMFB
     cm_named = [n for n in c.nets() if re.search(r"cmfb|vcm|cm_?fb|^cm$|vocm", n, re.I)]
+    pair_drain_pairs = {frozenset(x["nets"]["drains"]) for x in out if x["type"] == "diff_pair"}
+    trs = [d for d in c.devices if d.kind in TRANS]
+    for i_, da in enumerate(trs):
+        for db in trs[i_ + 1:]:
+            if da.kind != db.kind or _drn(da) != _drn(db) or _src(da) != _src(db):
+                continue
+            ga, gb = _ctrl(da), _ctrl(db)
+            if not ga or not gb or ga == gb:
+                continue
+            named = ctx.pair_of.get(ga) == gb
+            outs_ = named and (classify_port(ga) == "out" or frozenset((ga, gb)) in pair_drain_pairs)
+            from_pair = frozenset((ga, gb)) in pair_drain_pairs
+            if not (named or from_pair):
+                continue
+            ev = [f"{da.name},{db.name} in parallel (common drain {_drn(da)}, common source {_src(da)}), gated by "
+                  f"{ga}/{gb}: they sense the common mode of {ga}/{gb}"]
+            what = "cm_sense"
+            if outs_ or from_pair:
+                ev.append("the gates are the outputs: common-mode feedback sensing")
+            elif classify_port(ga) == "in":
+                ev.append("the gates are the inputs: an input replica / common-mode detector")
+            add(what, (da.name, db.name), {"sense": [da.name, db.name]}, {"gates": [ga, gb], "node": _drn(da)}, ev,
+                _conf(True, named and (outs_ or bool(cm_named))))
     out_pairs = [(a, b) for a, b in ctx.pairs if classify_port(a) == "out" or a in pair_drains]
     sense = []
     for a, b in out_pairs:
@@ -525,17 +609,14 @@ def structures(c: Circuit, st=None, ctx: _Ctx | None = None) -> list[dict]:
             ([f"gates on them: {', '.join(users[:6])}"] if users else []), "low")
 
     # ---------------------------------------------------------------- clocked switches
-    sw, clk_nets = [], defaultdict(list)
+    clk_nets = defaultdict(list)
     for d in c.devices:
         if d.kind == "switch":
-            ctl = [n for r, n in d.pins.items() if r in ("cp", "cn") and n and not _rail(n)]
-            sw.append(d.name)
-            for n in ctl:
+            for n in [n for r, n in d.pins.items() if r in ("cp", "cn") and n and not _rail(n)]:
                 clk_nets[n].append(d.name)
             continue
         g = _ctrl(d)
         if d.kind in MOS and is_clock(g):
-            sw.append(d.name)
             clk_nets[g].append(d.name)
     for n, ds in sorted(clk_nets.items()):
         roles = []
@@ -557,8 +638,10 @@ def _signal_graph(ctx: _Ctx):
 
     g = nx.DiGraph()
 
+    skip = set(ctx.rail_like)
+
     def edge(u, v, dev, w, how):
-        if not u or not v or u == v or _rail(u) or _rail(v):
+        if not u or not v or u == v or _rail(u) or _rail(v) or u in skip or v in skip:
             return
         if g.has_edge(u, v) and g[u][v]["weight"] <= w:
             return
@@ -652,18 +735,26 @@ def paths(c: Circuit, st=None, ctx: _Ctx | None = None, structs: list | None = N
 
     ctx = ctx or _Ctx(c, st)
     g = _signal_graph(ctx)
-    nets = [n for n in c.nets() if not _rail(n)]
+    nets = [n for n in c.nets() if not _rail(n) and n not in ctx.rail_like]
     ins = [n for n in nets if net_class(n) == "in"]
     outs = [n for n in nets if net_class(n) == "out"]
-    basis = "names"
+    basis = {"inputs": "names", "outputs": "names"}
     if not ins:
-        ins = [p for p in ctx.declared if not _rail(p) and ctx.gate_of.get(p) and not ctx.driven(p)
-               and net_class(p) not in ("bias", "clk")]
-        basis = "topology (declared ports that only drive gates)"
+        structs = structures(c, ctx.st, ctx) if structs is None else structs
+        halves = {x for s in structs if s["type"] == "diff_pair" and s["confidence"] != "low" for x in s["devices"]}
+        ins = [p for p in ctx.declared if not _rail(p) and p not in ctx.rail_like and net_class(p) != "clk"
+               and any(x in halves for x in ctx.gate_of.get(p, []))]
+        if any(net_class(p) != "bias" for p in ins):
+            ins = [p for p in ins if net_class(p) != "bias"]
+        basis["inputs"] = "topology (declared ports on a pair's gates)"
+        if not ins:
+            ins = [p for p in ctx.declared if not _rail(p) and ctx.gate_of.get(p) and not ctx.driven(p)
+                   and net_class(p) not in ("bias", "clk") and p not in ctx.rail_like]
+            basis["inputs"] = "topology (declared ports that only drive gates)"
     if not outs:
         outs = [p for p in ctx.declared if not _rail(p) and ctx.driven(p) and p not in ins
-                and net_class(p) not in ("bias", "clk")]
-        basis += "; outputs by topology (driven declared ports)"
+                and net_class(p) not in ("bias", "clk") and p not in ctx.rail_like]
+        basis["outputs"] = "topology (driven declared ports)"
     sig = []
     for i in ins:
         for o in outs:
@@ -693,6 +784,7 @@ def paths(c: Circuit, st=None, ctx: _Ctx | None = None, structs: list | None = N
                         nxt.append(v)
             frontier = nxt
     fb, seen = [], set()
+    diode_lines = {_ctrl(d) for d in c.devices if _diode(d)}
     for d in c.devices:
         if d.kind in ("res", "cap"):
             a, b = list(d.pins.values())[:2]
@@ -702,7 +794,8 @@ def paths(c: Circuit, st=None, ctx: _Ctx | None = None, structs: list | None = N
                            "evidence": f"{d.kind} {d.name} joins {hi} (depth {depth[hi]}) back to {lo} "
                                        f"(depth {depth[lo]})"})
                 seen.add(d.name)
-        elif d.kind in TRANS and not is_clock(_ctrl(d)):
+        elif d.kind in TRANS and not is_clock(_ctrl(d)) and net_class(_ctrl(d) or "") != "bias" \
+                and _ctrl(d) not in diode_lines:
             gn = _ctrl(d)
             for ch in (_drn(d), _src(d)):
                 if gn in depth and ch in depth and depth[ch] < depth[gn] and d.name not in seen and \
@@ -720,7 +813,28 @@ def paths(c: Circuit, st=None, ctx: _Ctx | None = None, structs: list | None = N
                                "evidence": f"output {o} drives the gate of {x}"})
                     seen.add(x)
     return {"inputs": ins, "outputs": outs, "basis": basis, "signal": sig[:8], "n_signal": len(sig),
-            "feedback": fb[:8], "depth": {n: depth[n] for n in sorted(depth)}, "branches": _branches(ctx)}
+            "feedback": fb[:8], "depth": {n: depth[n] for n in sorted(depth)}, "branches": _branches(ctx),
+            "levels": stack_levels(c)}
+
+
+def stack_levels(c: Circuit) -> dict:
+    """Stacking level of each vertical device counted from the supply (n2s.place.analyze_devices: the level of its
+    upper net; 0 = on the supply). {level: [devices]}; devices without a level are left out."""
+    from ..place import analyze_devices
+
+    try:
+        infos, lvl = analyze_devices(c)
+    except Exception:  # noqa: BLE001 - a circuit the analysis cannot orient simply has no levels
+        return {}
+    out: dict = defaultdict(list)
+    for name, inf in infos.items():
+        if inf.upper is None or not inf.vertical:
+            continue
+        lv = 0 if is_supply(inf.upper) else lvl.get(inf.upper)
+        if lv is None or lv >= 10 ** 5:
+            continue
+        out[int(lv)].append(name)
+    return {k: out[k] for k in sorted(out)}
 
 
 # ============================================================================ hypotheses
@@ -736,20 +850,44 @@ def hypotheses(c: Circuit, ctx: _Ctx, structs: list, pth: dict) -> list[dict]:
     kinds = {d.kind for d in c.devices}
     n_tr = sum(d.kind in TRANS for d in c.devices)
     dp = [s for s in types["diff_pair"] if s["confidence"] != "low"]
-    if dp and types["mirror_load"]:
+    if dp and (types["mirror_load"] or types["load"] or types["cascode"]) and not types["cross_coupled"]:
+        p0 = dp[0]
+        pd = [ctx.by[x] for x in p0["devices"]]
+        drains = set(p0["nets"]["drains"])
+        folded = any(d.kind in TRANS and d.kind != pd[0].kind and _src(d) in drains for d in c.devices)
+        telescopic = any(d.kind == pd[0].kind and d.name not in p0["devices"] and _src(d) in drains
+                         and net_class(_ctrl(d) or "") == "bias" for d in c.devices)
         second = []
-        for s in dp:
-            for n in s["nets"]["drains"]:
-                second += [x for x in ctx.gate_of.get(n, []) if x not in s["devices"] and _rail(_src(ctx.by[x]))
-                           and not any(x in m["devices"] for m in types["mirror_load"])]
+        for n in drains:
+            second += [x for x in ctx.gate_of.get(n, []) if x not in p0["devices"] and _rail(_src(ctx.by[x]))
+                       and not any(x in m["devices"] for m in types["mirror_load"] + types["load"])]
+        outs = [n for n in pth["outputs"]]
+        fully = len(outs) >= 2 and any(ctx.pair_of.get(o) in outs for o in outs)
+        parts = []
+        basis = [f"input pair {p0['id']}"]
+        if fully:
+            parts.append("fully differential")
+            basis.append("output name pair")
+        if folded:
+            parts.append("folded-cascode")
+            basis.append("pair drains feed sources of opposite-type devices")
+        elif telescopic:
+            parts.append("telescopic-cascode")
+            basis.append("pair drains feed sources of bias-gated same-type devices")
         if second:
-            comp = [f["device"] for f in pth["feedback"] if f["kind"] == "cap"]
-            add(f"two-stage amplifier: input pair {dp[0]['id']} with mirror load, second stage "
-                f"{', '.join(sorted(set(second))[:2])}" + (f", compensation {', '.join(comp[:2])}" if comp else ""),
-                "diff pair + active load + common-source device driven by the first-stage output")
-        else:
-            add(f"single-stage OTA with a current-mirror load (5T-OTA family) around {dp[0]['id']}",
-                "diff pair + mirror load + tail")
+            parts.append("two-stage")
+            basis.append(f"second stage {', '.join(sorted(set(second))[:2])} driven by a pair drain")
+        if not parts and types["mirror_load"] and len(outs) <= 1:
+            parts.append("single-stage (5T-OTA family)")
+            basis.append("mirror load, one output")
+        comp = [f["device"] for f in pth["feedback"] if f["kind"] == "cap"]
+        txt = " ".join(parts + ["amplifier"]) if parts else "differential amplifier"
+        if types["cmfb"] or types["cm_sense"]:
+            txt += " with common-mode feedback"
+            basis.append("CM sensing devices")
+        if comp:
+            txt += f", compensation {', '.join(comp[:2])}"
+        add(txt, "; ".join(basis))
     elif dp and types["cross_coupled"]:
         add("latch / comparator: input pair feeding a cross-coupled pair", "diff pair + cross-coupled pair")
     elif types["cross_coupled"]:
@@ -773,10 +911,31 @@ def hypotheses(c: Circuit, ctx: _Ctx, structs: list, pth: dict) -> list[dict]:
         add("small-signal / behavioural model (controlled sources, no transistors)", "controlled sources only")
     if types["mirror"] and not dp and not types["cross_coupled"]:
         add("current mirror / bias network", "mirrors without an input pair")
+    # resistive feedback divider: output -> R -> tap -> R -> rail, the tap on a gate
+    for o in pth["outputs"]:
+        for r1, _ in ctx.pins.get(o, []):
+            d1 = ctx.by[r1]
+            if d1.kind != "res":
+                continue
+            tap = next((n for n in d1.pins.values() if n != o), None)
+            if not tap or _rail(tap) or not ctx.gate_of.get(tap):
+                continue
+            r2 = [x for x, _ in ctx.pins.get(tap, []) if x != r1 and ctx.by[x].kind == "res"
+                  and any(_rail(n) for n in ctx.by[x].pins.values())]
+            if r2:
+                pas = [d.name for d in c.devices if d.kind in ("pmos", "pnp", "nmos", "npn") and _drn(d) == o
+                       and (_rail(_src(d)) or _src(d) in ctx.rail_like)]
+                add(f"feedback divider {r1}/{r2[0]} from {o} to the gate(s) of {', '.join(ctx.gate_of[tap][:2])}"
+                    + (f"; with pass device {pas[0]}: a linear regulator (LDO)" if pas else ""),
+                    "resistor string from an output to a rail, its tap on a gate")
+    for n in ctx.rail_like:
+        k = sum(1 for d in c.devices if d.kind in TRANS and _src(d) == n)
+        add(f"net {n} acts as a supply rail (source of {k} transistors, no drain on it); draw it like a rail",
+            "topology; the name is not a rail name")
     # port directions that names do not give
     for p in ctx.declared:
         cls = net_class(p)
-        if cls in ("other", "internal"):
+        if cls in ("other", "internal") and p not in ctx.rail_like:
             if ctx.gate_of.get(p) and not ctx.driven(p):
                 add(f"port {p} is probably an input (it only drives gates)", "topology; name gives no class")
             elif ctx.driven(p) and not ctx.gate_of.get(p):
@@ -786,8 +945,6 @@ def hypotheses(c: Circuit, ctx: _Ctx, structs: list, pth: dict) -> list[dict]:
         line = s["nets"]["line"]
         if net_class(line) == "internal":
             add(f"net {line} is a bias line (set by diode-connected {s['roles']['diode']})", "topology only")
-    for h in ctx.declared:
-        pass
     for name, sub in (c.subckts or {}).items():
         low = name.lower()
         for key, what in (("opamp", "op-amp"), ("ota", "OTA"), ("amp", "amplifier"), ("comp", "comparator"),
@@ -831,10 +988,20 @@ def brief(session, max_structures: int = 40) -> str:
          + ", ".join(f"{k} {v}" for k, v in f["kinds"].items()) + ")",
          "Order of evidence: facts (exact) > structures (evidence + confidence; may be wrong) > paths > hypotheses "
          "(weak). Confidence: " + D["confidence_rule"] + ".", "", "## Facts"]
-    L.append("ports: " + (" ".join(f"{p['net']}[{p['class']}; {p['topology']}]" for p in f["ports"]) or "none declared"))
-    L.append(f"rails: supply {', '.join(f['rails']['supply']) or '-'}; ground {', '.join(f['rails']['ground']) or '-'}")
+    if len(f["ports"]) <= 24:
+        L.append("ports: " + (" ".join(f"{p['net']}[{p['class']}; {p['topology']}]" for p in f["ports"])
+                              or "none declared"))
+    else:
+        groups = defaultdict(list)
+        for p in f["ports"]:
+            groups[(p["class"], p["topology"])].append(p["net"])
+        L.append(f"ports ({len(f['ports'])}, by class): " + "; ".join(
+            f"{k[0]} [{k[1]}] x{len(v)}: {_compress_names(v, 8)}" for k, v in groups.items()))
+    L.append(f"rails: supply {', '.join(f['rails']['supply']) or '-'}; ground {', '.join(f['rails']['ground']) or '-'}"
+             + (f"; rail-like by topology (not by name): {', '.join(f['rail_like'])}" if f["rail_like"] else ""))
     if f["name_pairs"]:
-        L.append("name pairs: " + ", ".join(f"{a}/{b}" for a, b in f["name_pairs"][:10]))
+        L.append("name pairs: " + ", ".join(f"{a}/{b}" for a, b in f["name_pairs"][:10])
+                 + (f" ... ({len(f['name_pairs'])} pairs)" if len(f["name_pairs"]) > 10 else ""))
     if D["mode"] == "full":
         L.append("devices (name kind model: pins | params):")
         for d in f["devices"]:
@@ -864,10 +1031,12 @@ def brief(session, max_structures: int = 40) -> str:
     if not S:
         L.append("none recognised")
     shown = 0
+    hidden = defaultdict(int)
     by_type = defaultdict(int)
     for s in S:
         by_type[s["type"]] += 1
         if shown >= max_structures or (D["mode"] == "grouped" and by_type[s["type"]] > 8):
+            hidden[s["type"]] += 1
             continue
         shown += 1
         roles = s["roles"]
@@ -877,19 +1046,18 @@ def brief(session, max_structures: int = 40) -> str:
             head = f"{roles['tail']} (tail of {roles['pair']})"
         elif s["type"] == "cascode":
             head = f"{roles['upper']} over {roles['lower']}"
-        elif s["type"] == "clocked_switches":
-            head = f"{roles['clock']}: {_compress_names(s['devices'], 8)}"
+        elif s["type"] in ("clocked_switches", "source_coupled_group"):
+            head = (f"{roles['clock']}: " if "clock" in roles else "") + _compress_names(s["devices"], 8)
         else:
             head = ",".join(s["devices"][:8])
         L.append(f"{s['id']} {s['type']} {head} [{s['confidence']}]: " + "; ".join(s["evidence"]))
-    if shown < len(S):
-        rest = defaultdict(int)
-        for s in S[shown:]:
-            rest[s["type"]] += 1
-        L.append(f"... {len(S) - shown} more: " + ", ".join(f"{k} x{v}" for k, v in rest.items()))
+    if hidden:
+        L.append(f"... {sum(hidden.values())} more (in brief_data): "
+                 + ", ".join(f"{k} x{v}" for k, v in hidden.items()))
     P = D["paths"]
     L += ["", "## Paths"]
-    L.append(f"inputs: {', '.join(P['inputs']) or '-'}; outputs: {', '.join(P['outputs']) or '-'} (by {P['basis']})")
+    L.append(f"inputs: {_compress_names(P['inputs'], 12) or '-'} (by {P['basis']['inputs']}); "
+             f"outputs: {_compress_names(P['outputs'], 12) or '-'} (by {P['basis']['outputs']})")
     for p in P["signal"][:6]:
         L.append("signal: " + _path_text(p))
     if P["n_signal"] > 6:
@@ -901,6 +1069,9 @@ def brief(session, max_structures: int = 40) -> str:
         L.append("feedback: none found")
     for b in P["branches"][:6]:
         L.append("branch: " + " - ".join(b))
+    if P.get("levels"):
+        L.append("stack levels, top first (channel stacking; L0 = supply side): " + " | ".join(
+            f"L{k}: {_compress_names(v, 10)}" for k, v in list(P["levels"].items())[:10]))
     L += ["", "## Hypotheses (weak; check against the facts)"]
     for h in D["hypotheses"]:
         L.append(f"{h['id']} {h['text']} (basis: {h['basis']})")
@@ -942,20 +1113,36 @@ def _fmt(kind: str, val) -> str:
     if val is None or (isinstance(val, float) and not math.isfinite(val)):
         return "n/a"
     if kind == "pct":
-        return f"{100 * float(val):.0f}%"
+        v = 100 * float(val)
+        # one decimal near the ends, so 99.8% and 0.4% do not read as 100% and 0%
+        return f"{v:.1f}%" if (0 < v < 1 or 99 < v < 100) else f"{v:.0f}%"
     if kind == "n":
         return f"{int(val):,}"
-    if kind == "num1":
-        return f"{float(val):.1f}"
-    return f"{float(val):.2f}"
+    txt = f"{float(val):.1f}" if kind == "num1" else f"{float(val):.2f}"
+    return txt.rstrip("0").rstrip(".") if "." in txt else txt
 
 
-_PH = re.compile(r"\{\{(pct|n|num|num1):([A-Za-z0-9_.|+\-]+)\}\}")
+_PH = re.compile(r"\{\{(pct|n|num|num1):([A-Za-z0-9_.|+@\-]+)\}\}")
 
 
 def render_rules(text: str, conv: dict) -> str:
     """Fill {{pct:path}} {{n:path}} {{num:path}} {{num1:path}} placeholders from the learned conventions."""
     return _PH.sub(lambda m: _fmt(m.group(1), _lookup(conv, m.group(2))), text)
+
+
+def _reflow(text: str) -> str:
+    """One line per paragraph / bullet: continuation lines (indented, or plain text after a text line) are joined."""
+    out: list[str] = []
+    for line in text.splitlines():
+        s = line.strip()
+        prev = out[-1].strip() if out else ""
+        cont = bool(prev and s and not prev.startswith("#")) and \
+            (line.startswith("  ") or not s.startswith(("-", "#", "(")))
+        if cont:
+            out[-1] = out[-1].rstrip() + " " + s
+        else:
+            out.append(line.rstrip())
+    return "\n".join(out)
 
 
 def house_rules(conv: dict | None = None, path=None) -> str:
@@ -964,7 +1151,7 @@ def house_rules(conv: dict | None = None, path=None) -> str:
     text = Path(path or HOUSE_RULES).read_text()
     conv = conventions() if conv is None else conv
     meta = conv.get("meta", {})
-    out = render_rules(text, conv)
+    out = _reflow(render_rules(text, conv))
     if meta:
         out += (f"\n\n(Targets measured on {meta.get('n_used', '?')} dev official drawings; "
                 f"manifest {str(meta.get('manifest_sha256', ''))[:12]}.)\n")
@@ -1067,8 +1254,42 @@ def propose(session, prior=None, *, tau: float = 0.7, conv: dict | None = None, 
     # ---------------------------------------------------------------- port sides
     ps = conv.get("port_side", {}).get("by_class", {})
     port_side = {}
+    # a differential input / output name pair on a recognised pair: each net on the side of the half it drives
+    cats = conv.get("categorical", {})
+    for s in structs:
+        if s["type"] != "diff_pair" or s["confidence"] == "low":
+            continue
+        a, b = s["devices"]
+        for key, (na, nb) in (("in", tuple(s["nets"]["gates"])), ("out", tuple(s["nets"]["drains"]))):
+            if not (na in ctx.declared and nb in ctx.declared and ctx.pair_of.get(na) == nb
+                    and net_class(na) == key and net_class(nb) == key):
+                continue
+            r = cats.get(f"diffpair_inputs_sides@{s['confidence']}", {}) if key == "in" else {}
+            if r.get("n", 0) < 5:
+                r = cats.get(f"{key}_pair_sides", {})
+            rr_ = r.get("rates") or {}
+            p_opp = rr_.get("opposite_LR")
+            if p_opp is None or r.get("n", 0) < 5 or p_opp < max(rr_.values()):
+                continue                               # opposite sides must be the most common choice
+            if (a, b) in xrel:
+                k, px = xrel[(a, b)]
+                left = a if k == 0 else b if k == 2 else None
+            elif (b, a) in xrel:
+                k, px = xrel[(b, a)]
+                left = b if k == 0 else a if k == 2 else None
+            else:
+                left = None
+            if left is None:
+                continue
+            nl, nr = (na, nb) if left == a else (nb, na)
+            for net, side in ((nl, "L"), (nr, "R")):
+                port_side[net] = side
+                dec("port_side", [net, side], p_opp * px,
+                    f"{key} pair {na}/{nb} on opposite sides in {100 * p_opp:.0f}% of {r['n']} dev cases; "
+                    f"{net} on the side of {left if net == nl else (b if left == a else a)} (prior x p={px:.2f})",
+                    "prior+stats")
     for p in ctx.declared:
-        if _rail(p):
+        if _rail(p) or p in port_side:
             continue
         cls = "port_" + net_class(p)
         r = ps.get(cls)
@@ -1109,12 +1330,14 @@ def propose(session, prior=None, *, tau: float = 0.7, conv: dict | None = None, 
         if tot <= 0:
             continue
         side = "L" if votes["L"] >= votes["R"] else "R"
-        conf = votes[side] / tot * (g_rate if g_rate is not None else 1.0)
-        if conf >= orient_min * (g_rate if g_rate is not None else 1.0) and votes[side] / tot >= orient_min:
-            orient[d.name] = {"gate": side, "flip_v": False}
-            dec("orient", [d.name, side, False], conf,
-                f"gate toward the other devices on {g} (prior x relations); dev drawings face the gate to its net in "
-                f"{100 * g_rate:.0f}%" if g_rate is not None else f"gate toward the other devices on {g}", "prior+stats")
+        share = votes[side] / tot
+        if share < orient_min:
+            continue
+        why = f"gate toward the other devices on {g} (prior x relations)"
+        if g_rate is not None:
+            why += f"; dev drawings face the gate to its net in {100 * g_rate:.0f}%"
+        orient[d.name] = {"gate": side, "flip_v": False}
+        dec("orient", [d.name, side, False], share * (g_rate if g_rate is not None else 1.0), why, "prior+stats")
     plan = {"relations": relations, "label_nets": sorted(label_nets), "port_side": port_side, "orient": orient}
     out = {"plan": plan, "decisions": decisions, "source": "prior" if prior is not None else "stats-only",
            "tau": tau, "n_pairs_scored": len(preds)}
@@ -1141,14 +1364,23 @@ def _rel_why(a, op, b, p, ctx: _Ctx, sid, stype, rate) -> str:
         if tag:
             break
     if not tag:
-        tails = {s for s in sid[a] | sid[b] if stype[s]["type"] == "tail"}
-        if tails:
-            tag = f"tail {sorted(tails)[0]} and its pair"
+        for s in sorted(sid[a] | sid[b]):
+            t = stype[s]
+            if t["type"] == "tail":
+                tl, pair = t["roles"]["tail"], stype.get(t["roles"]["pair"], {}).get("devices", [])
+                other = b if tl == a else a if tl == b else None
+                if other in pair:
+                    tag = f"tail {s} and its pair"
+                    break
+    shared = sorted({n for n in da.pins.values() if not _rail(n)} & {n for n in db.pins.values() if not _rail(n)})
     if not tag and {da.kind, db.kind} == {"pmos", "nmos"} and op in ("above", "below"):
         r = rate("pmos_above_nmos")
-        tag = "PMOS over the NMOS it connects to" + (f" (dev {100 * r:.0f}%)" if r is not None else "")
+        tag = ("PMOS over the NMOS it connects to" if shared else "PMOS side above NMOS side") + \
+            (f" (dev {100 * r:.0f}%)" if r is not None and shared else "")
+    if not tag and op in ("above", "below") and shared:
+        r = rate("current_flows_down")
+        tag = f"current flows down through {shared[0]}" + (f" (dev {100 * r:.0f}%)" if r is not None else "")
     if not tag:
-        shared = sorted({n for n in da.pins.values() if not _rail(n)} & {n for n in db.pins.values() if not _rail(n)})
         tag = f"share {', '.join(shared[:2])}" if shared else "linked through a common neighbour"
     return f"prior p={p:.2f}; {tag}"
 

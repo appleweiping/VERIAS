@@ -50,7 +50,7 @@ TIE = 0.35                          # row / column gap in device pitches (as the
 
 # ============================================================================ graph and WL colours
 def _h(s: str) -> str:
-    return hashlib.blake2b(s.encode(), digest_size=6).hexdigest()
+    return hashlib.blake2b(s.encode(), digest_size=4).hexdigest()
 
 
 def _net_class(net: str) -> str:
@@ -331,20 +331,39 @@ def exemplar_text(ex: dict, max_devices: int = 30) -> str:
     return "\n".join(L)
 
 
-def exemplars(session, k: int = 3, *, index=None, exclude_ids=(), min_sim: float = 0.0) -> list[dict]:
+def _family_of(pid) -> str | None:
+    """The manifest family of a pair id (any split), None when the id is not a benchmark pair."""
+    if not pid:
+        return None
+    p = Path(MANIFEST)
+    st = p.stat()
+    key = ("fam", str(p), st.st_size, st.st_mtime_ns)
+    if key not in _MAN:
+        man = json.loads(p.read_text())
+        _MAN[key] = {r["id"]: r.get("family") for r in man["pairs"]}
+    return _MAN[key].get(pid)
+
+
+def exemplars(session, k: int = 3, *, index=None, exclude_ids=(), min_sim: float = 0.0,
+              exclude_family: bool = True) -> list[dict]:
     """The k dev official drawings most similar in topology to the session's circuit.
 
     Each result: {rank, id, sim, split ('dev'), source, type, complexity, title, grid {device: [row, col, kind,
     orient]}, label_nets, port_sides, analogous [([exemplar devices], [session devices])], text}. Never returns a
-    val / test pair: the index is filtered against the manifest and each result is asserted dev again."""
+    val / test pair: the index is filtered against the manifest and each result is asserted dev again.
+    When the session is itself a benchmark pair (its name is a manifest id), that pair and - with `exclude_family`
+    - every dev pair of the same topology family are excluded, so a dev run never sees its own official drawing."""
     ok = dev_ids()                                   # the current manifest's dev (exact) pairs
     entries = load_index() if index is None else [e for e in index if e.get("split") == "dev"]
     for e in entries:
         if "_sig" not in e:
             e["_sig"] = Signature.from_dict(e["sig"])
     sig = signature(session)
-    excl = set(exclude_ids)
     name = getattr(session, "name", None)
+    excl = set(exclude_ids) | ({name} if name else set())
+    fam = _family_of(name) if exclude_family else None
+    if fam:
+        excl |= {pid for pid, row in ok.items() if row.get("family") == fam}
     scored = []
     for e in entries:
         if e["id"] in excl or e["id"] not in ok:
@@ -361,8 +380,6 @@ def exemplars(session, k: int = 3, *, index=None, exclude_ids=(), min_sim: float
               "type": e.get("type"), "complexity": e.get("complexity"), "title": e.get("title", ""),
               "grid": e["grid"], "label_nets": e.get("label_nets", []), "port_sides": e.get("port_sides", {}),
               "analogous": analogous(e["_sig"], sig)}
-        if name and ex["id"] == name:
-            ex["note"] = "same id as the session (dev pair)"
         ex["text"] = exemplar_text(ex)
         out.append(ex)
     return out

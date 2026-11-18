@@ -1,4 +1,14 @@
-"""Placement (slots) -> geometric schematic: symbols, rails, ports, routed wires, labels."""
+"""Placement (slots) -> geometric schematic: symbols, rails, ports, routed wires, labels.
+
+Plan presentation requests carried by the placement (round 7, see place.py) are honoured here:
+  * `pl.flipV[dev]` (plan orient flip_v): a MOS swaps its drawn drain/source (also when both are on one net), a BJT
+    is drawn vertically flipped; polar two-terminals already follow the placement's upper/lower nets;
+  * `pl.fixed` (plan orient gate): the gate side is never re-optimised (nor the side of its symmetric partner);
+  * `pl.pairs` (plan pairs): flipped jointly like recognised symmetric pairs;
+  * `pl.port_sides` (plan port_side L|R|T|B): the port terminal goes beyond the device extent on that side, next to
+    the net's outermost terminal on that side; if there is no room, the default placement is used (the drawing then
+    shows where the port went, and the plan-adherence readback reports it).
+Without such requests (an empty plan) the result is exactly the one of round 2."""
 from __future__ import annotations
 
 import re
@@ -85,6 +95,9 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     for d in c.devices:
         info = pl.info[d.name]
         sym, pm = choose_symbol(d, info, rails)
+        want_v = bool(pl.flipV.get(d.name, False))         # only a plan orient sets it (place.py)
+        if want_v and d.kind in ("nmos", "pmos") and pm.get("d") == "d" and d.pins["d"] == d.pins["s"]:
+            pm = {**pm, "d": "s", "s": "d"}                 # same net on both ends: swap the drawn roles anyway
         xc = OX + pl.col[d.name] * px_
         top = OY + pl.row[d.name] * py_
         flipH = bool(pl.flipH.get(d.name, False))
@@ -92,6 +105,8 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         if sym.name.startswith(("nmos", "pmos", "npn", "pnp")):
             x0 = xc if flipH else xc - sym.w
             y0 = top
+            if want_v and d.kind in ("npn", "pnp"):
+                flipV = True
         elif sym.name.endswith("_v") or sym.name in ("vsrc", "isrc", "cccs", "ccvs"):
             x0, y0 = xc - sym.w // 2, top
             first = list(pm)[0]
@@ -110,7 +125,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
 
     from .ablation import on as abl
     if not abl("noflip"):
-        _optimize_flips(sch, c, st)
+        _optimize_flips(sch, c, st, fixed=getattr(pl, "fixed", None), extra_pairs=getattr(pl, "pairs", None))
 
     # horizontal passives: put pin 'p' toward the side of its other connections
     for d in c.devices:
@@ -162,6 +177,13 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     for t, net in rail_jobs:
         nid += 1
         sym = LIB["gnd"] if is_ground(net) else LIB["vdd"]
+        owner = t.owner[1] if t.owner and str(t.owner[1]).startswith("dev_") else ""
+        if owner and pl.flipV.get(owner[4:], False):      # plan-flipped device: a ground pin may face up
+            placed = _place_rail_upside(sch, t, sym, net, nid, blocked, rails, avoid(net), named=rail_labels)
+            if placed is not None:
+                rinst, rterm = placed
+                terms.setdefault(f"{net}#{nid}", []).extend([t, rterm])
+                continue
         if rail_labels:
             lab = _place_label(sch, t, net, blocked, avoid(net))
             if lab is not None:
@@ -182,9 +204,17 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         terms.setdefault(f"{net}#{nid}", []).extend([t, rterm])
 
     # ports: one terminal symbol per port net, near its outermost pin, along that pin's exit
+    port_sides = dict(getattr(pl, "port_sides", None) or {})
+
     def add_port(net):
         cls = (port_classes or {}).get(net) or classify_port(net)
         ts = terms[net]
+        req = str(port_sides.get(net) or "").upper()[:1]
+        if req in ("L", "R", "T", "B"):
+            pinst, esc = _place_port_side(sch, ts, net, req, blocked, avoid(net))
+            if pinst is not None:
+                ts.append(Terminal(net, _cell(pinst.pin_xy("t")), esc, ("pin", pinst.id, "t")))
+                return
         if cls == "out":
             anchor = max(ts, key=lambda t: (t.escape == "R", t.cell[0]))
             side = "R"
@@ -362,9 +392,13 @@ def _label_box(inst: Inst):
             return (cx - tw / 2, inst.y - 16, cx + tw / 2, inst.y - 2)
     if inst.role == "vdd":
         cx = inst.x + inst.sym.w / 2
+        if inst.flipV:                  # upside-down marker (plan flip_v only): text below it
+            return (cx - tw / 2, inst.y + inst.sym.h - 2, cx + tw / 2, inst.y + inst.sym.h + 14)
         return (cx - tw / 2, inst.y - 14, cx + tw / 2, inst.y + 2)
     if inst.role == "gnd" and inst.label:
         cx = inst.x + inst.sym.w / 2
+        if inst.flipV:
+            return (cx - tw / 2, inst.y - 14, cx + tw / 2, inst.y)
         return (cx - tw / 2, inst.y + inst.sym.h, cx + tw / 2, inst.y + inst.sym.h + 14)
     if inst.role == "port":
         if inst.flipH:
@@ -428,15 +462,97 @@ def _place_rail(sch, t: Terminal, sym: Symbol, net, nid, blocked, rails, avoid, 
     return None
 
 
-def _commit_rail(sch, inst, lb, blocked, net, nid, sym):
+def _commit_rail(sch, inst, lb, blocked, net, nid, sym, esc=None):
     sch.add(inst)
     _block_inst(inst, blocked)
     if lb:
         _block_box(lb, blocked)
     rp = inst.pin_xy("t")
     blocked.discard(_cell(rp))
-    esc = "D" if sym.name == "vdd" else "U"
+    esc = esc or ("D" if sym.name == "vdd" else "U")
     return inst, Terminal(f"{net}#{nid}", _cell(rp), esc, ("pin", inst.id, "t"))
+
+
+def _place_rail_upside(sch, t: Terminal, sym: Symbol, net, nid, blocked, rails, avoid, named=False):
+    """Rail marker for a pin that faces the 'wrong' way (a ground pin escaping up, a supply pin escaping down), which
+    only a plan's flip_v produces: the marker is drawn upside down at the end of a straight stub. None otherwise."""
+    if not ((sym.name == "gnd" and t.escape == "U") or (sym.name == "vdd" and t.escape == "D")):
+        return None
+    from .netlist import is_ground_by_name
+    px, py = t.cell[0] * G, t.cell[1] * G
+    ex, ey = DIRS[t.escape]
+    show_label = named or sym.name == "vdd" or (len(rails["gnd"]) > 1 or not is_ground_by_name(net))
+    label = net if show_label else ""
+    for dist in (10, 20, 30, 40, 60):
+        sx, sy = px + ex * dist, py + ey * dist
+        x0, y0 = sx - 10, (sy - sym.h if sym.name == "gnd" else sy)
+        inst = Inst(id=f"rail{nid}", sym=sym, x=x0, y=y0, flipV=True, role=sym.name, net=net, label=label)
+        box = (x0, y0, x0 + sym.w, y0 + sym.h)
+        lb = _label_box(inst)
+        if not _free(box, avoid) or (lb and not _free(lb, avoid)) or not _stub_free(t, dist, avoid):
+            continue
+        return _commit_rail(sch, inst, lb, blocked, net, nid, sym, esc=OPP[t.escape])
+    return None
+
+
+def _device_extent(sch):
+    boxes = [i.bbox() for i in sch.insts.values() if i.role == "device"]
+    if not boxes:
+        return None
+    return (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
+
+
+def _place_port_side(sch, ts, net, side, blocked, avoid):
+    """Port terminal of `net` on a requested side of the drawing (plan port_side): beyond the device extent on that
+    side, level with the net's outermost terminal there. Returns (inst, escape of the port terminal) or (None, None).
+    """
+    ext = _device_extent(sch)
+    if ext is None or not ts:
+        return None, None
+    X0, Y0, X1, Y1 = ext
+    if side == "R":
+        anchor = max(ts, key=lambda t: (t.cell[0], t.escape == "R"))
+    elif side == "L":
+        anchor = min(ts, key=lambda t: (t.cell[0], t.escape != "L"))
+    elif side == "T":
+        anchor = min(ts, key=lambda t: (t.cell[1], t.escape != "U"))
+    else:
+        anchor = max(ts, key=lambda t: (t.cell[1], t.escape == "D"))
+    px, py = anchor.cell[0] * G, anchor.cell[1] * G
+
+    def up10(v):
+        return int(-(-v // G) * G)
+
+    offsets = (0, -20, 20, -40, 40, -60, 60)
+    if side in ("L", "R"):
+        d0 = max(40, up10((X1 + 20 - px) if side == "R" else (px - X0 + 20)))
+        for dist in range(d0, d0 + 160, 20):
+            for dy in offsets:
+                if side == "L":
+                    inst = Inst(id=f"port_{net}", sym=LIB["port"], x=px - dist - 10, y=py + dy - 5, role="port", net=net,
+                                label=net)
+                else:
+                    inst = Inst(id=f"port_{net}", sym=LIB["port"], x=px + dist, y=py + dy - 5, flipH=True, role="port",
+                                net=net, label=net)
+                if _free(inst.bbox(), avoid) and _free(_label_box(inst), avoid):
+                    return _commit_port(sch, inst, blocked), ("R" if side == "L" else "L")
+        return None, None
+    d0 = max(40, up10((py - Y0 + 20) if side == "T" else (Y1 + 20 - py)))
+    for dist in range(d0, d0 + 160, 20):
+        for dx in offsets:
+            yy = py - dist if side == "T" else py + dist          # the port's connection point
+            inst = Inst(id=f"port_{net}", sym=LIB["port"], x=px + dx - 10, y=yy - 5, role="port", net=net, label=net)
+            if _free(inst.bbox(), avoid) and _free(_label_box(inst), avoid):
+                return _commit_port(sch, inst, blocked), ("D" if side == "T" else "U")
+    return None, None
+
+
+def _commit_port(sch, inst, blocked):
+    sch.add(inst)
+    _block_inst(inst, blocked)
+    _block_box(_label_box(inst), blocked)
+    blocked.discard(_cell(inst.pin_xy("t")))
+    return inst
 
 
 def _place_port(sch, anchor: Terminal, net, side, blocked, avoid):
@@ -521,9 +637,11 @@ def label_terminal(lab: Inst, t_from: Terminal, net):
     return Terminal(net, _cell(lab.pin_xy("t")), OPP[t_from.escape], ("pin", lab.id, "t"))
 
 
-def _optimize_flips(sch, c, st, passes=3):
+def _optimize_flips(sch, c, st, passes=3, fixed=None, extra_pairs=None):
     """Local search over gate/base sides using real pin coordinates (net half-perimeter).
-    Channel pins stay on the column axis; symmetric pairs flip jointly (mirrored)."""
+    Channel pins stay on the column axis; symmetric pairs flip jointly (mirrored). Devices whose gate side a plan
+    fixed (`fixed`) are never toggled, nor are pairs with such a member; `extra_pairs` (a plan's pairs) flip
+    jointly and replace recognised pairs that share a device with them."""
     from .netlist import is_ground, is_supply
     insts = {d.name: sch.insts[f"dev_{d.name}"] for d in c.devices}
     flippable = {n for n, i in insts.items() if i.sym.name.startswith(("nmos", "pmos", "npn", "pnp"))}
@@ -550,8 +668,14 @@ def _optimize_flips(sch, c, st, passes=3):
         i.flipH = not i.flipH
         i.x = xc if i.flipH else xc - i.sym.w
 
-    pairs = [(a, b) for a, b in st.sym_pairs if a in flippable and b in flippable]
+    fixed = set(fixed or ())
+    extra = [tuple(p) for p in (extra_pairs or [])]
+    used = {d for p in extra for d in p}
+    pairs = [(a, b) for a, b in st.sym_pairs if a in flippable and b in flippable and not ({a, b} & used)]
+    pairs += [(a, b) for a, b in extra if a in flippable and b in flippable]
     in_pair = {d for p in pairs for d in p}
+    flippable = flippable - fixed
+    pairs = [(a, b) for a, b in pairs if a not in fixed and b not in fixed]
     for _ in range(passes):
         improved = False
         for name in sorted(flippable - in_pair):

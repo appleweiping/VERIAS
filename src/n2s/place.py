@@ -8,9 +8,21 @@ encoded as constraints/costs:
   * mirror-symmetric pairs share a row and are mirrored about a common axis; axis devices on it
   * inputs to the left, outputs to the right; nets short (HPWL in slots)
 An optional plan (from the LLM planner) adds soft row/column targets and relative relations.
+
+Presentation requests of a plan (round 7, studio ops) that the placement carries to `realize`:
+  * plan["orient"] = {dev: {"gate": "L"|"R", "flip_v": bool}}: the gate/base side is fixed (never re-optimised;
+    a symmetric partner takes the mirrored side) and flip_v draws the device upside down relative to its symbol's
+    convention (NMOS/NPN drain/collector up, PMOS/PNP source/emitter up, polar two-terminals first pin up): the
+    device's upper/lower nets (current-flow rows) follow the requested orientation;
+  * plan["pairs"] = [[a, b], ...]: extra mirror-symmetric pairs (same row, one axis, opposite gate sides); a
+    recognised pair sharing a device with a plan pair is dropped (the plan wins);
+  * plan["port_side"] = {net: "L"|"R"|"T"|"B"}: carried as `Placement.port_sides` (honoured by realize);
+  * plan["wire_nets"] = [net] (and the nets of plan["port_side"]): never cut as automatic island-bridge labels.
+An empty plan gives exactly the placement of a call without a plan.
 """
 from __future__ import annotations
 
+import dataclasses
 import itertools
 import math
 from dataclasses import dataclass, field
@@ -44,6 +56,9 @@ class Placement:
     status: str = ""
     objective: float = 0.0
     solve_time: float = 0.0
+    fixed: set = field(default_factory=set)        # devices whose gate/base side the plan fixed (plan["orient"])
+    port_sides: dict = field(default_factory=dict)  # net -> L|R|T|B requested by the plan (plan["port_side"])
+    pairs: list = field(default_factory=list)       # extra mirror pairs from the plan (plan["pairs"])
 
 
 # ----------------------------------------------------------------------------- orientation of devices
@@ -75,16 +90,37 @@ def _net_levels(c: Circuit, oriented):
     return lvl
 
 
-def analyze_devices(c: Circuit):
+def requested_flip_v(orient, name):
+    """plan["orient"][name]["flip_v"] as a bool, or None when the plan does not decide it."""
+    o = (orient or {}).get(name)
+    if not isinstance(o, dict) or o.get("flip_v") is None:
+        return None
+    return bool(o.get("flip_v"))
+
+
+def requested_gate(orient, name):
+    """plan["orient"][name]["gate"] ('L' or 'R'), or None when the plan does not decide it."""
+    o = (orient or {}).get(name)
+    g = o.get("gate") if isinstance(o, dict) else None
+    g = str(g).upper()[:1] if g else None
+    return g if g in ("L", "R") else None
+
+
+def analyze_devices(c: Circuit, orient=None):
     infos = {}
     oriented = []
     for d in c.devices:
         ul = upper_lower(d)
+        fv = requested_flip_v(orient, d.name) if ul is not None else None
         if ul is not None:
+            if fv is not None:
+                # plan orientation: the symbol's convention (fv False) or upside down (fv True), rails notwithstanding
+                if fv:
+                    ul = (ul[1], ul[0])
             # rail-aware drawing orientation: ground terminal at the bottom, supply at the top.
             # Two-terminal sources/diodes are flipped; MOSFETs swap drain/source (physically symmetric,
             # and equivalent under our 'ds' role matching), BJTs keep their orientation.
-            if d.kind in ("diode", "vsrc", "isrc", "cccs", "ccvs", "nmos", "pmos") and (is_ground(ul[0]) or is_supply(ul[1])):
+            elif d.kind in ("diode", "vsrc", "isrc", "cccs", "ccvs", "nmos", "pmos") and (is_ground(ul[0]) or is_supply(ul[1])):
                 ul = (ul[1], ul[0])
             infos[d.name] = DevInfo(d.name, d.kind, ul[0], ul[1], True, d.kind in ("nmos", "pmos", "npn", "pnp"))
             oriented.append(ul)
@@ -143,11 +179,39 @@ def symmetry_groups(st: Structures, c: Circuit):
 
 
 # ----------------------------------------------------------------------------- CP-SAT model
+def plan_pairs(plan, names) -> list:
+    """Valid extra mirror pairs of a plan (both devices known, distinct, each device in at most one pair)."""
+    out, used = [], set()
+    for p_ in (plan or {}).get("pairs") or []:
+        try:
+            a, b = p_[0], p_[1]
+        except (TypeError, IndexError, KeyError):
+            continue
+        if a == b or a not in names or b not in names or a in used or b in used:
+            continue
+        out.append((a, b))
+        used.update((a, b))
+    return out
+
+
+def _with_plan_pairs(st: Structures, pairs) -> Structures:
+    """A copy of `st` whose symmetric pairs include the plan's pairs (recognised pairs sharing a device dropped)."""
+    if not pairs:
+        return st
+    used = {d for p_ in pairs for d in p_}
+    keep = [p_ for p_ in st.sym_pairs if not (set(p_) & used)]
+    return dataclasses.replace(st, sym_pairs=keep + [tuple(p_) for p_ in pairs],
+                               self_sym=[d for d in st.self_sym if d not in used])
+
+
 def _place_single(c: Circuit, st: Structures | None = None, plan: dict | None = None, time_limit: float = 10.0,
                   seed: int = 0, use_symmetry: bool = True, use_rows: bool = True, workers: int = 4) -> Placement:
     st = st or recognize(c)
-    infos, lvl = analyze_devices(c)
+    orient = (plan or {}).get("orient") or {}
+    infos, lvl = analyze_devices(c, orient)
     names = [d.name for d in c.devices]
+    extra_pairs = plan_pairs(plan, set(names))
+    st = _with_plan_pairs(st, extra_pairs)
     n = len(names)
     by = {d.name: d for d in c.devices}
 
@@ -348,13 +412,19 @@ def _place_single(c: Circuit, st: Structures | None = None, plan: dict | None = 
     pl = Placement(row={d: remap_r[v] for d, v in row.items()}, col={d: remap_c[v] for d, v in col.items()},
                    info=infos, n_rows=len(used_r), n_cols=len(used_c), status=solver.StatusName(status),
                    objective=solver.ObjectiveValue(), solve_time=solver.WallTime())
-    _choose_orientations(c, pl, st, groups)
+    _choose_orientations(c, pl, st, groups, orient)
+    pl.pairs = list(extra_pairs)
+    pl.port_sides = dict((plan or {}).get("port_side") or {})
+    for d in names:
+        if requested_flip_v(orient, d) and infos[d].upper is not None:
+            pl.flipV[d] = True
     return pl
 
 
-def _choose_orientations(c: Circuit, pl: Placement, st: Structures, groups):
+def _choose_orientations(c: Circuit, pl: Placement, st: Structures, groups, orient=None):
     """Gate/base side: face the column centroid of the control net's other connections.
-    Symmetric pairs are mirrored (both outward or both inward, whichever is cheaper)."""
+    Symmetric pairs are mirrored (both outward or both inward, whichever is cheaper).
+    A gate side fixed by the plan (orient) is kept; its symmetric partner takes the mirrored side."""
     by = {d.name: d for d in c.devices}
     net_cols = {}
     for d in c.devices:
@@ -389,10 +459,22 @@ def _choose_orientations(c: Circuit, pl: Placement, st: Structures, groups):
     for dname in pl.info:
         pl.flipH[dname] = False
         pl.flipV[dname] = False
+    fixed = {}
+    for dname, inf in pl.info.items():
+        g = requested_gate(orient, dname)
+        if g is not None and inf.flippable:
+            fixed[dname] = g == "R"
+    pl.fixed = set(fixed)
     paired = set()
     for grp in groups:
         for a, b in grp:
             if a not in pl.col or b not in pl.col:
+                continue
+            if a in fixed or b in fixed:            # the plan decides one side; the partner mirrors it
+                fa = fixed[a] if a in fixed else not fixed[b]
+                fb = fixed[b] if b in fixed else not fa
+                pl.flipH[a], pl.flipH[b] = fa, fb
+                paired.update((a, b))
                 continue
             left, right = (a, b) if pl.col[a] < pl.col[b] else (b, a)
             out_cost = side_cost(left, False) + side_cost(right, True)    # gates outward
@@ -405,14 +487,18 @@ def _choose_orientations(c: Circuit, pl: Placement, st: Structures, groups):
     for dname, inf in pl.info.items():
         if dname in paired or not inf.flippable:
             continue
+        if dname in fixed:
+            pl.flipH[dname] = fixed[dname]
+            continue
         pl.flipH[dname] = side_cost(dname, True) < side_cost(dname, False)
 
 
 # ----------------------------------------------------------------------------- islands
-def island_split(c: Circuit, label_nets=(), auto_bridges=True):
+def island_split(c: Circuit, label_nets=(), auto_bridges=True, no_auto=()):
     """Independent sub-circuits ('islands'), as human drawers separate them. Devices are connected
     through non-rail nets that are not drawn as labels. With auto_bridges, named input/bias/clock nets
-    whose removal separates groups of >= 3 devices are drawn as labels (returned) and cut."""
+    whose removal separates groups of >= 3 devices are drawn as labels (returned) and cut; nets in `no_auto`
+    (a plan's wire_nets) are never cut automatically."""
     import networkx as nx
     from .recognize import classify_port
 
@@ -432,7 +518,7 @@ def island_split(c: Circuit, label_nets=(), auto_bridges=True):
     cut = set(label_nets)
     auto = set()
     if auto_bridges:
-        cand = {n for n in c.nets() if classify_port(n) in ("in", "bias", "clk") and n not in cut}
+        cand = {n for n in c.nets() if classify_port(n) in ("in", "bias", "clk") and n not in cut} - set(no_auto)
         parts = comps(cut | cand)
         big = [p_ for p_ in parts if len(p_) >= 3]
         if len(big) >= 2:
@@ -456,7 +542,9 @@ def place(c: Circuit, st: Structures | None = None, plan: dict | None = None, ti
     if abl("noblocks") and plan:
         plan = dict(plan, blocks=[], block_order=[])
     label_nets = set((plan or {}).get("label_nets") or [])
-    parts, auto = island_split(c, label_nets) if islands else ([[d.name for d in c.devices]], set())
+    # nets the plan wants drawn as one wire tree, or with a port glyph on a given side, are never auto-labelled
+    keep_wired = (set((plan or {}).get("wire_nets") or []) | set((plan or {}).get("port_side") or {})) - label_nets
+    parts, auto = island_split(c, label_nets, no_auto=keep_wired) if islands else ([[d.name for d in c.devices]], set())
     if len(parts) <= 1:
         pl = _place_single(c, st, plan, time_limit, seed, use_symmetry, use_rows, workers)
         pl.auto_labels = set()
@@ -472,7 +560,8 @@ def place(c: Circuit, st: Structures | None = None, plan: dict | None = None, ti
         return (0 if has_in and not has_out else 2 if has_out and not has_in else 1, -len(p_))
 
     parts.sort(key=order_key)
-    merged = Placement(row={}, col={}, info={}, n_rows=0, n_cols=0, status="ISLANDS", objective=0.0, solve_time=0.0)
+    merged = Placement(row={}, col={}, info={}, n_rows=0, n_cols=0, status="ISLANDS", objective=0.0, solve_time=0.0,
+                       port_sides=dict((plan or {}).get("port_side") or {}))
     off = 0
     for p_ in parts:
         sub = _C(name=f"{c.name}_isl", devices=[by[d] for d in p_])
@@ -499,6 +588,8 @@ def place(c: Circuit, st: Structures | None = None, plan: dict | None = None, ti
             merged.flipH[d] = pk.flipH.get(d, False)
             merged.flipV[d] = pk.flipV.get(d, False)
             merged.info[d] = pk.info[d]
+        merged.fixed |= pk.fixed
+        merged.pairs += pk.pairs
         off += pk.n_cols
         merged.n_rows = max(merged.n_rows, pk.n_rows)
         merged.solve_time += pk.solve_time

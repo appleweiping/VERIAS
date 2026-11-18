@@ -140,34 +140,24 @@ def skill_text() -> str:
     constant tool list (the operation catalogue is in apply_ops' description at run time)."""
     from .tools import TOOL_DOCS
 
-    L = ["---",
-         "name: n2s-studio",
-         "description: Draw a SPICE netlist as a professional, verified analog schematic in xschem with the n2s "
-         "studio workbench (MCP server n2s, or python -m n2s.studio). Generated from n2s/studio/prompts.py; do not "
-         "edit by hand.",
-         "---",
-         "",
-         "# n2s studio: the analog engineer's workbench",
-         "",
-         ENGINEER_SYSTEM.rstrip(),
-         "",
-         "## Tools",
-         ""]
+    description = ("description: Draw a SPICE netlist as a professional, verified analog schematic in xschem with "
+                   "the n2s studio workbench (MCP server n2s, or python -m n2s.studio). Generated from "
+                   "n2s/studio/prompts.py; do not edit by hand.")
+    L = ["---", "name: n2s-studio", description, "---", "",
+         "# n2s studio: the analog engineer's workbench", "",
+         ENGINEER_SYSTEM.rstrip(), "",
+         "## Tools", ""]
     for name, desc, _schema, _ann in sorted(TOOL_DOCS, key=lambda t: t[0]):
         L.append(f"- `{name}`: {desc}")
-    L += ["",
-          "The operation catalogue (plan and editor operations with their arguments) is part of apply_ops' tool "
-          "description at run time (`python -m n2s.studio tools`).",
-          "",
-          "## Access",
-          "",
-          "- MCP: server `n2s` (.mcp.json at the repository root; `python -m n2s.studio.mcp_server --deck DECK --out "
-          "DIR [--budget N]`); the tools appear as `mcp__n2s__<tool>`. Set N2S_DECK and N2S_OUT before starting "
-          "Claude Code, or re-open an existing job directory.",
-          "- Command line: `python -m n2s.studio start --deck DECK --out DIR`, then "
-          "`python -m n2s.studio <tool> --out DIR [--args JSON] [--<argument> VALUE ...]`; "
-          "`python -m n2s.studio tools` lists the tools with their input schemas.",
-          ""]
+    catalogue = ("The operation catalogue (plan and editor operations with their arguments) is part of apply_ops' "
+                 "tool description at run time (`python -m n2s.studio tools`).")
+    mcp = ("- MCP: server `n2s` (.mcp.json at the repository root; `python -m n2s.studio.mcp_server --deck DECK "
+           "--out DIR [--budget N]`); the tools appear as `mcp__n2s__<tool>`. Set N2S_DECK and N2S_OUT before "
+           "starting Claude Code, or re-open an existing job directory.")
+    cli = ("- Command line: `python -m n2s.studio start --deck DECK --out DIR`, then "
+           "`python -m n2s.studio <tool> --out DIR [--args JSON] [--<argument> VALUE ...]`; "
+           "`python -m n2s.studio tools` lists the tools with their input schemas.")
+    L += ["", catalogue, "", "## Access", "", mcp, cli, ""]
     return "\n".join(L)
 
 
@@ -177,5 +167,15 @@ def write_skill(path=None) -> Path:
     return p
 
 
-__all__ = ["ENGINEER_SYSTEM", "AGENT_TASK", "PLAN_REQUEST", "LOOK_REQUEST", "RETRY", "SKILL_PATH",
-           "engineer_system", "agent_task", "skill_text", "write_skill"]
+__all__ = [
+    "AGENT_TASK",
+    "ENGINEER_SYSTEM",
+    "LOOK_REQUEST",
+    "PLAN_REQUEST",
+    "RETRY",
+    "SKILL_PATH",
+    "agent_task",
+    "engineer_system",
+    "skill_text",
+    "write_skill",
+]

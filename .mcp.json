@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "n2s": {
+      "type": "stdio",
+      "command": "python3",
+      "args": [
+        "-m", "n2s.studio.mcp_server",
+        "--deck", "${N2S_DECK:-}",
+        "--out", "${N2S_OUT:-runs/r7/studio/interactive}",
+        "--budget", "${N2S_BUDGET:-12}"
+      ],
+      "env": {
+        "PYTHONPATH": "src"
+      }
+    }
+  }
+}
