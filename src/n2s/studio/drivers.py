@@ -6,7 +6,11 @@ same selection, so arms differ only in who decides:
   run_fixed(session, client, arm, budget)       the framework calls the model at fixed steps
       rules         the engine's defaults (empty plan)                                    no model
       prior         the learned prior's proposal                                         no model
-      prior_bon[k]  the proposal realised with k seeds, best by the selection score       no model
+      prior_bon[k]  the proposal realised k times, best by the selection score            no model
+                    (seeds; once a seed repeats an earlier drawing - CP-SAT solved to optimality ignores the
+                    seed - the remaining candidates use jittered relation weights, dropping more low-weight
+                    relations after every further repeat; every candidate's seed, jitter, sha and duplicate status
+                    is recorded, and every run record has n_distinct, the number of distinct drawings)
       llm_plan      prior + one model call returning plan edits (as plan operations)
       llm_loop      llm_plan + up to 2 look -> fix rounds (picture + findings -> operations)
       random_edits  control: prior + the same number of random plan edits as llm_plan (n_edits)
@@ -22,13 +26,16 @@ back to the proposal (no edits) and is recorded in the run record ("fallbacks").
 
 Selection (reference-free; every version's score is recorded in <out>/selection.jsonl):
   score = drawcheck penalty (-(10 errors + warnings + 0.1 info))
-        + compactness term (-mean |robust z| of U, NN median, strip against the dev official-drawing distributions
-          in studio/knowledge/learned_conventions.json, when present)
+        + compactness term (-mean min(|robust z|, 4) of U and strip against the dev official-drawing distributions
+          in studio/knowledge/learned_conventions.json, when present, after rescaling the version to the dev median
+          device pitch: engine drawings and official drawings use different symbol scales, so absolute U / NN
+          numbers are not comparable; see compactness_term)
         + prior log-likelihood (mean log p of the drawing's pairwise relations under the learned prior, when loaded)
   Only deliverable versions are selectable; ties go to the earlier version.
 """
 from __future__ import annotations
 
+import copy
 import json
 import math
 import random
@@ -57,7 +64,10 @@ ARMS = ("rules", "prior", "prior_bon", "llm_plan", "llm_loop", "random_edits")
 MODEL_ARMS = ("llm_plan", "llm_loop")
 CONVENTIONS = Path(__file__).resolve().parent / "knowledge" / "learned_conventions.json"
 WEIGHTS = {"drawcheck": 1.0, "compactness": 1.0, "prior_ll": 1.0}
-METRIC_KEYS = {"util": "util", "nn_med": "nn_med_grid", "strip": "strip"}    # version metric -> conventions entry
+METRIC_KEYS = {"util": "util", "strip": "strip"}       # scale-normalised version metric -> conventions entry
+PITCH_KEY = "nn_med_grid"                              # the dev distribution of the device pitch (median NN, grid)
+PART_PITCH_GRID = 6.0                                  # n2s.fidelity.compactness's fixed part pitch (grid units)
+Z_CAP = 4.0
 LOOK_ROUNDS = 2
 
 
@@ -102,17 +112,56 @@ def _robust(entry) -> tuple | None:
     return float(med), float(max(sc, 1e-6))
 
 
-def compactness_term(metrics: dict, conv: dict | None) -> float | None:
-    """-mean(min(|z|, 4)) of the version's compactness metrics against the dev distributions; None without them."""
+def _num(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+
+
+def normalised_compactness(metrics: dict, conv: dict | None) -> dict | None:
+    """The version's compactness after rescaling it to the dev median device pitch.
+
+    n2s.fidelity.compactness measures U and the strip ratio with a FIXED part pitch (6 grid), and NN in grid units,
+    so they depend on the symbol scale: engine drawings have a device pitch of ~14 grid, the dev official drawings
+    ~6.6, and the raw numbers always sit at the far end of the dev distributions. Here the device-centre extent
+    (dx, dy) is multiplied by k = (dev median NN) / (the version's NN median), i.e. the drawing is shrunk or grown
+    until its own device pitch equals the typical official one, and U and the strip ratio are recomputed with the
+    same fixed part pitch and padding as fidelity.compactness. What remains is scale-free: how densely the devices
+    fill their box in units of their own spacing, and its aspect. NN itself equals the dev median after rescaling and
+    is not scored. None without the metrics (n, dx, dy, pitch) or the dev pitch distribution."""
+    m = metrics or {}
+    dists = (conv or {}).get("distributions") or (conv or {}).get("compactness") or {}
+    ref = _robust(dists.get(PITCH_KEY) or dists.get("pitch_grid"))
+    n, dx, dy, part = m.get("n"), m.get("dx"), m.get("dy"), m.get("pitch")
+    if ref is None or not all(_num(x) for x in (n, dx, dy, part)) or n < 1 or part <= 0:
+        return None
+    nn = m.get("nn_med")
+    k = ref[0] / nn if n >= 2 and _num(nn) and nn > 0 else 1.0
+    W = dx * k + 4.0 / 3.0 * part
+    H = dy * k + 4.0 / 3.0 * part
+    return {"scale": round(k, 4), "util": n * part * part / (W * H), "strip": max(W, H) / min(W, H),
+            "nn_med": (nn * k) if _num(nn) else None}
+
+
+def compactness_term(metrics: dict, conv: dict | None, detail: dict | None = None) -> float | None:
+    """-mean(min(|z|, 4)) of the version's scale-normalised U and strip ratio (normalised_compactness) against the
+    dev distributions; None without them. `detail` (a dict) receives the normalised values and their z."""
     if not conv:
         return None
     dists = conv.get("distributions") or conv.get("compactness") or {}
+    nc = normalised_compactness(metrics, conv)
+    if nc is None:
+        return None
     zs = []
     for mk, ck in METRIC_KEYS.items():
-        x = (metrics or {}).get(mk)
+        x = nc.get(mk)
         st = _robust(dists.get(ck, dists.get(mk)))
-        if isinstance(x, (int, float)) and math.isfinite(x) and st is not None:
-            zs.append(min(abs(x - st[0]) / st[1], 4.0))
+        if _num(x) and st is not None:
+            z = min(abs(x - st[0]) / st[1], Z_CAP)
+            zs.append(z)
+            if detail is not None:
+                detail[mk] = round(x, 4)
+                detail["z_" + mk] = round(z, 3)
+    if detail is not None:
+        detail["scale"] = nc["scale"]
     return -sum(zs) / len(zs) if zs else None
 
 
@@ -143,10 +192,11 @@ def score_version(session, v, prior=None, conventions=None, weights=None) -> dic
     """The reference-free selection score of one version and its parts (None = term not available)."""
     w = {**WEIGHTS, **(weights or {})}
     f = (v.checks or {}).get("findings") or {}
+    cdet: dict = {}
     parts = {"drawcheck": -(10.0 * f.get("errors", 0) + 1.0 * f.get("warnings", 0) + 0.1 * f.get("info", 0))
              if f else None,
              "compactness": compactness_term(v.metrics, conventions if conventions is not None
-                                             else load_conventions()),
+                                             else load_conventions(), cdet),
              "prior_ll": None}
     note = ""
     if v.deliverable and prior is not None:
@@ -159,6 +209,8 @@ def score_version(session, v, prior=None, conventions=None, weights=None) -> dic
         score = round(sum(w[k] * p for k, p in parts.items() if p is not None), 6)
     rec = {"version": v.idx, "tag": v.tag, "deliverable": v.deliverable, "score": score,
            "parts": {k: (round(p, 6) if p is not None else None) for k, p in parts.items()}}
+    if cdet:
+        rec["compactness"] = cdet
     if note:
         rec["note"] = note
     return rec
@@ -346,6 +398,29 @@ def random_edit_ops(session, n: int, seed: int = 0, specs=None) -> list[dict]:
     return out
 
 
+def jitter_plan(plan: dict, key: str, spread: float = 0.5, drop: float = 0.25) -> dict:
+    """A perturbed copy of a plan, for best-of-k search when seeds do not diversify the engine's result: every
+    weighted relation's weight is multiplied by a factor in [1 - spread, 1 + spread] (rounded, at least 1), and each
+    relation among the lowest-weight third is dropped with probability `drop`. Deterministic per `key`."""
+    rng = random.Random(key)
+    p = copy.deepcopy(plan or {})
+    rels = p.get("relations") or []
+    wt = lambda r: r[3] if len(r) > 3 and _num(r[3]) else None
+    ws = sorted(float(wt(r)) for r in rels if wt(r) is not None)
+    cut = ws[(len(ws) - 1) // 3] if ws else None
+    out = []
+    for r in rels:
+        w = wt(r)
+        if w is not None and cut is not None and w <= cut and rng.random() < drop:
+            continue
+        if w is not None:
+            r = [r[0], r[1], r[2], max(1, int(round(float(w) * rng.uniform(1 - spread, 1 + spread))))]
+        out.append(list(r))
+    if rels:
+        p["relations"] = out
+    return p
+
+
 def _new_record(session, arm: str, driver: str, budget: Budget) -> dict:
     return {"name": session.name, "arm": arm, "driver": driver, "budget": budget.to_dict(), "model_calls": [],
             "usage": {}, "fallbacks": [], "notes": [], "edits": [], "rounds": []}
@@ -368,6 +443,9 @@ def _finish(wb: Workbench, rec: dict, t0: float) -> dict:
     rec["versions"] = [{k: v.summary().get(k) for k in ("idx", "tag", "parent", "source", "sha", "deliverable",
                                                         "rung", "t_stage")} for v in s.versions]
     rec["budget_used"] = {"actions": wb.actions, "calls": wb.calls}
+    rec["n_versions"] = len(s.versions)
+    rec["n_distinct"] = len({v.sha for v in s.versions if v.sha})          # distinct drawings (by sha)
+    rec["n_distinct_deliverable"] = len({v.sha for v in s.versions if v.sha and v.deliverable})
     rec["n_model_calls"] = len(rec["model_calls"])
     rec["wall_s"] = round(time.time() - t0, 2)
     (Path(s.out) / "run.json").write_text(json.dumps(rec, indent=1, default=str), encoding="utf-8")
@@ -405,8 +483,27 @@ def run_fixed(session, client, arm: str, budget: Budget | None = None, *, prior=
     if name == "prior_bon":
         if k > budget.max_actions:
             rec["notes"].append(f"prior_bon{k} capped at the drawing budget ({budget.max_actions})")
+        seen: dict = {}
+        repeats = 0
+        rec["candidates"] = []
         for s_ in range(min(k, budget.max_actions)):
-            wb.call("draw_plan", {"plan": plan, "tag": f"prior_s{seed + s_}", "seed": seed + s_})
+            jit = s_ if repeats else 0            # the seed alone repeated a drawing: jitter the plan from now on,
+            drop = min(0.75, 0.25 * repeats)      # dropping more low-weight relations after every further repeat
+            pl = jitter_plan(plan, f"{session.name}:{seed}:{s_}", drop=drop) if jit else plan
+            o = wb.call("draw_plan", {"plan": pl, "tag": f"prior_s{seed + s_}" + (f"_j{jit}" if jit else ""),
+                                      "seed": seed + s_})
+            v = session.versions[o.version] if o.version is not None else None
+            sha = v.sha if v is not None and v.sha else None
+            c = {"seed": seed + s_, "jitter": jit, "drop": drop if jit else 0.0, "version": o.version, "sha": sha,
+                 "duplicate_of": seen.get(sha) if sha else None, "error": o.text[:200] if o.is_error else None}
+            rec["candidates"].append(c)
+            if sha in seen:
+                if not repeats:
+                    rec["notes"].append(f"seed {seed + s_} repeated v{seen[sha]}'s drawing: the remaining candidates "
+                                        "use jittered relation weights")
+                repeats += 1
+            elif sha:
+                seen[sha] = o.version
         return _finish(wb, rec, t0)
     ov = wb.call("draw_plan", {"plan": plan, "tag": "prior", "seed": seed})
     if ov.is_error:
@@ -482,16 +579,19 @@ def run_fixed(session, client, arm: str, budget: Budget | None = None, *, prior=
                 rec["fallbacks"].append({"step": f"look{r}", "error": "no usable reply after one retry",
                                          "used": f"v{cur}"})
                 break
-            rec["rounds"].append({"round": r, "base": cur, "ops": fix.get("ops"), "done": fix.get("done", False),
-                                  "notes": fix.get("notes", "")})
+            rnd = {"round": r, "base": cur, "ops": fix.get("ops"), "done": fix.get("done", False),
+                   "notes": fix.get("notes", ""), "version": None}
+            rec["rounds"].append(rnd)
+            if fix.get("ops"):                     # the last fix comes with done = true: apply it, then stop
+                wb.actor = "llm"
+                o = wb.call("apply_ops", {"base": cur, "ops": fix["ops"]})
+                if o.version is not None and not o.is_error:
+                    cur = rnd["version"] = o.version
+                else:
+                    rnd["error"] = o.text[:300]
+                    rec["notes"].append(f"look-fix round {r}: no new version: {o.text[:300]}")
             if fix.get("done") or not fix.get("ops"):
                 break
-            wb.actor = "llm"
-            o = wb.call("apply_ops", {"base": cur, "ops": fix["ops"]})
-            if o.version is not None and not o.is_error:
-                cur = o.version
-            else:
-                rec["notes"].append(f"look-fix round {r}: no new version: {o.text[:300]}")
     return _finish(wb, rec, t0)
 
 
@@ -647,7 +747,9 @@ __all__ = [
     "ask_json",
     "claude_code_command",
     "compactness_term",
+    "jitter_plan",
     "load_conventions",
+    "normalised_compactness",
     "mcp_config",
     "prior_ll",
     "random_edit_ops",

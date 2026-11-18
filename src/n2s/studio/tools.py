@@ -21,7 +21,17 @@ comparison and the isomorphism of xschem's own netlist of that file against the 
 is a normal result (is_error is False); is_error means the operation itself failed or was refused.
 
 Who decided what is recorded for the decision ledger (n2s.studio.ledger): <out>/provenance.jsonl has one line per new
-version (tool, actor, base, ops, reasons) and <out>/proposal.json the learned prior's last proposal.
+version (tool, actor, base = the version's parent, the version's own applied ops, their reasons and results, and for
+apply_ops the call's base and all its op results), <out>/proposal.json the learned prior's last proposal and
+<out>/proposal_plan.json its plan; <out>/plans/v<k>.json holds every version's whole plan.
+
+Plans: draw_plan takes a whole plan, or `from`: "proposal" / "v<k>" to draw a plan by reference (a large circuit's
+plan does not fit in a 12k-character tool result: propose shows it inline only when it is short and names its file
+otherwise). The plan keys are the engine's: relations, rows, cols, blocks, block_order, label_nets, wire_nets, pairs,
+orient, port_side (PLAN_KEYS); every one is validated against the circuit before anything is drawn.
+
+The learned prior is loaded once per process (load_prior) and wrapped in MemoPrior, so the proposal and the
+selection score's prior log-likelihood share one prediction per circuit.
 
 Modules of other builders (brief, ops) are imported lazily inside the tools, so the registry, the MCP tool list and
 the command line work without them; a tool whose module is missing returns an error result naming it.
@@ -42,7 +52,9 @@ TEXT_CAP = 12000                     # characters of one tool result (MCP; virtu
 DRAW_TOOLS = ("draw_plan", "apply_ops", "edit_tcl")
 ALWAYS_TOOLS = ("show", "status", "finalize")      # available when the call budget is spent
 REL_OPS = ("left_of", "right_of", "above", "below", "same_row", "same_col")
-PLAN_KEYS = ("relations", "rows", "cols", "blocks", "block_order", "label_nets", "orient", "port_side")
+PLAN_KEYS = ("relations", "rows", "cols", "blocks", "block_order", "label_nets", "wire_nets", "pairs", "orient",
+             "port_side")
+PLAN_INLINE = 6000                   # characters of plan JSON shown inline (longer plans: a file + draw_plan "from")
 
 EVIDENCE = ("Evidence: the picture shows what the saved file contains (rendered from that file); the checks are the "
             "name-bound comparison and the isomorphism of xschem's own netlist of that file against the input deck "
@@ -116,6 +128,10 @@ PLAN_SCHEMA = _obj({
     "block_order": {"type": "array", "description": "block names left to right", "items": {"type": "string"}},
     "label_nets": {"type": "array", "description": "nets drawn as name labels instead of one wire tree",
                    "items": {"type": "string"}},
+    "wire_nets": {"type": "array", "description": "nets drawn as one wire tree (never labelled automatically)",
+                  "items": {"type": "string"}},
+    "pairs": {"type": "array", "description": "mirror pairs [[a, b]]: same row, one symmetry axis, opposite gate sides",
+              "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string"}}},
     "orient": {"type": "object", "description": "per device: gate side and vertical flip",
                "additionalProperties": _obj({"gate": {"type": "string", "enum": ["L", "R"]},
                                              "flip_v": {"type": "boolean"}})},
@@ -143,21 +159,27 @@ TOOL_DOCS = [
      _obj({}), _RO),
     ("propose",
      ("The learned prior's plan for this circuit (pairwise relations with confidences, orientation, label nets, port "
-      "sides) with a short rationale per decision. Start from it and edit what your understanding of the circuit says "
-      "is wrong. Evidence: a statistical default from official dev drawings, not a check."),
+      "sides) with a short rationale per decision. Start from it (draw_plan with from \"proposal\") and edit what "
+      "your understanding of the circuit says is wrong. A plan too long to show is written to a file named in the "
+      "result. Evidence: a statistical default from official dev drawings, not a check."),
      _obj({}), _RO),
     ("exemplars",
      ("The k official dev drawings closest in topology, as compact slot grids (device -> row, column, orientation) "
       "with their label nets. Evidence: how designers drew similar circuits; device names differ."),
      _obj({"k": {"type": "integer", "minimum": 1, "maximum": 8}}), _RO),
     ("draw_plan",
-     ("Draw a complete engine plan as a new version: the engine places and routes it, xschem saves the drawing, the "
-      "saved file is reopened, netlisted by xschem and compared with the input deck (twice), rendered and checked. "
-      "Returns the checks, the findings and the picture. Plan keys: relations [[a, op, b(, w)]] with op "
-      "left_of/right_of/above/below/same_row/same_col; rows/cols {dev: n}; blocks [{name, devices}]; block_order; "
-      "label_nets; orient {dev: {gate: L|R, flip_v}}; port_side {net: L|R|T|B}. Uses one drawing action."),
-     _obj({"plan": PLAN_SCHEMA, "tag": {"type": "string"}, "seed": {"type": "integer", "minimum": 0},
-           "parent": {"type": "integer", "minimum": 0}}, ("plan",)), _ADD),
+     ("Draw an engine plan as a new version: the engine places and routes it, xschem saves the drawing, the saved "
+      "file is reopened, netlisted by xschem and compared with the input deck (twice), rendered and checked. Returns "
+      "the checks, the findings and the picture. Give `plan`, or `from`: \"proposal\" or \"v<k>\" to draw that plan "
+      "as it is (then edit it with apply_ops). Plan keys: relations [[a, op, b(, w)]] with op left_of/right_of/above/"
+      "below/same_row/same_col; rows/cols {dev: n}; blocks [{name, devices}]; block_order; label_nets; wire_nets; "
+      "pairs [[a, b]] (mirror pairs); orient {dev: {gate: L|R, flip_v}}; port_side {net: L|R|T|B}. Uses one drawing "
+      "action."),
+     _obj({"plan": PLAN_SCHEMA,
+           "from": {"type": "string", "description": "\"proposal\" (the last propose result) or \"v<k>\" (the plan "
+                                                     "of version k): draw that plan instead of typing it"},
+           "tag": {"type": "string"}, "seed": {"type": "integer", "minimum": 0},
+           "parent": {"type": "integer", "minimum": 0}}), _ADD),
     ("apply_ops",
      ("Apply operations to version `base` as one new version. Plan operations edit the base version's plan and "
       "redraw it; editor operations script xschem on the base version's saved file. The result goes through the same "
@@ -333,6 +355,26 @@ def plan_problems(session, plan) -> list[str]:
             errs.append(f"plan.block_order: unknown block '{b}'{_suggest(b, blocks)}")
     for n in plan.get("label_nets") or []:
         net(n, "plan.label_nets")
+    for n in plan.get("wire_nets") or []:
+        net(n, "plan.wire_nets")
+    both = sorted(set(plan.get("label_nets") or []) & set(plan.get("wire_nets") or []))
+    if both:
+        errs.append(f"plan: net(s) {both} are in both label_nets and wire_nets; choose one")
+    kinds = {d.name: d.kind for d in session.circuit.devices}
+    paired: dict = {}
+    for i, pr in enumerate(plan.get("pairs") or []):
+        a, b = pr
+        dev(a, f"plan.pairs[{i}]")
+        dev(b, f"plan.pairs[{i}]")
+        if a == b:
+            errs.append(f"plan.pairs[{i}]: a mirror pair needs two different devices")
+        elif a in kinds and b in kinds and kinds[a] != kinds[b]:
+            errs.append(f"plan.pairs[{i}]: a mirror pair needs two devices of one kind ({a}: {kinds[a]}, "
+                        f"{b}: {kinds[b]})")
+        for d in (a, b):
+            if d in paired and paired[d] != i:
+                errs.append(f"plan.pairs[{i}]: {d} is already in pairs[{paired[d]}] (one pair per device)")
+            paired.setdefault(d, i)
     for n in plan.get("port_side") or {}:
         net(n, "plan.port_side")
     return errs
@@ -429,6 +471,56 @@ def open_job(out, deck=None, name: str | None = None, render: bool = True, time_
     return s
 
 
+# ===================================================================================================== prior
+def circuit_key(c, st=None) -> str:
+    """A content key of a circuit (device names, kinds, connections, models, parameters, ports)."""
+    devs = [(d.name, d.kind, list((getattr(d, "pins", None) or {}).items()), getattr(d, "model", ""),
+             sorted((getattr(d, "params", None) or {}).items())) for d in c.devices]
+    return json.dumps([getattr(c, "name", ""), devs, list(getattr(c, "ports", None) or []), st is None], default=str)
+
+
+class MemoPrior:
+    """The layout prior with predict_pairs memoised per circuit content: the proposal (brief.propose) and the
+    selection score's prior log-likelihood ask for the same prediction, and the arms of one deck share it. Every
+    other attribute is the wrapped prior's own."""
+
+    def __init__(self, prior):
+        self.inner = prior
+        self._memo: dict = {}
+
+    def __getattr__(self, k):
+        if k in ("inner", "_memo"):
+            raise AttributeError(k)
+        return getattr(self.inner, k)
+
+    def predict_pairs(self, c, st=None):
+        key = circuit_key(c, st)
+        if key not in self._memo:
+            self._memo[key] = self.inner.predict_pairs(c, st)
+        return self._memo[key]
+
+
+def memo_prior(prior):
+    """`prior` wrapped in MemoPrior (unchanged when it is None, has no predict_pairs or is wrapped already)."""
+    if prior is None or isinstance(prior, MemoPrior) or not callable(getattr(prior, "predict_pairs", None)):
+        return prior
+    return MemoPrior(prior)
+
+
+_PRIOR_CACHE: dict = {}
+
+
+def load_prior(path):
+    """LayoutPrior.load(path) once per process and file version, memoised (MemoPrior)."""
+    from ..prior import LayoutPrior
+
+    p = Path(path)
+    key = (str(p.resolve()), p.stat().st_mtime)
+    if key not in _PRIOR_CACHE:
+        _PRIOR_CACHE[key] = memo_prior(LayoutPrior.load(p))
+    return _PRIOR_CACHE[key]
+
+
 # ===================================================================================================== workbench
 class Workbench:
     """The tools of one session. `actor` names who is calling (recorded with every new version for the ledger):
@@ -439,7 +531,7 @@ class Workbench:
         self.s = session
         self.budget = budget or Budget()
         self.actor = actor
-        self._prior = prior
+        self._prior = memo_prior(prior)
         self.prior_path = Path(prior_path) if prior_path else DEFAULT_PRIOR
         self.prior_note = ""
         self.proposal = None
@@ -478,9 +570,7 @@ class Workbench:
         """The learned layout prior (loaded on first use; None when it cannot be loaded, with prior_note saying why)."""
         if self._prior is None and not self.prior_note:
             try:
-                from ..prior import LayoutPrior
-
-                self._prior = LayoutPrior.load(self.prior_path)
+                self._prior = load_prior(self.prior_path)
             except Exception as e:  # noqa: BLE001
                 self.prior_note = f"prior not loaded ({type(e).__name__}: {str(e)[:160]})"
         return self._prior
@@ -535,13 +625,25 @@ class Workbench:
         with self.log_path.open("a", encoding="utf-8") as f:
             f.write(json.dumps(rec, default=str) + "\n")
 
-    def _record(self, v, tool: str, base=None, ops=None, reasons=None, results=None):
-        """Provenance of a new version (for the ledger and for re-opening the job)."""
+    def _record(self, v, tool: str, base=None, ops=None, reasons=None, results=None, **extra):
+        """Provenance of a new version (for the ledger and for re-opening the job): the tool, the actor, the base
+        version (= the version's parent), the version's OWN operations (without reasons), their reasons and op
+        results. The version's whole plan is also written to <out>/plans/v<k>.json (readable when the text that
+        shows it is truncated)."""
         rec = {"version": v.idx, "tool": tool, "actor": self.actor, "base": base, "ops": ops or [],
-               "reasons": reasons or [], "results": results or [],
+               "reasons": reasons or [], "results": results or [], **extra,
                "record": {**v.summary(), "plan": v.plan, "ops": v.ops}}
         with (self.out / "provenance.jsonl").open("a", encoding="utf-8") as f:
             f.write(json.dumps(rec, default=str) + "\n")
+        if v.plan is not None:
+            try:
+                (self.out / "plans").mkdir(exist_ok=True)
+                self.plan_path(v.idx).write_text(json.dumps(v.plan, indent=1, default=str), encoding="utf-8")
+            except OSError:
+                pass
+
+    def plan_path(self, idx: int) -> Path:
+        return self.out / "plans" / f"v{idx}.json"
 
     def _version(self, idx):
         if not isinstance(idx, int) or not 0 <= idx < len(self.s.versions):
@@ -607,7 +709,18 @@ class Workbench:
                     L.append(f"  not honoured: {u.get('id')} ({u.get('detail')})")
         if plan and v.plan is not None:
             pj = json.dumps(v.plan, separators=(",", ":"))
-            L.append("plan: " + (pj if len(pj) <= 3000 else pj[:3000] + " ...[plan truncated]"))
+            if len(pj) <= 3000:
+                L.append("plan: " + pj)
+            else:
+                if not self.plan_path(v.idx).exists():       # a version made outside the workbench
+                    try:
+                        self.plan_path(v.idx).parent.mkdir(exist_ok=True)
+                        self.plan_path(v.idx).write_text(json.dumps(v.plan, indent=1, default=str), encoding="utf-8")
+                    except OSError:
+                        pass
+                L.append(f"plan ({len(pj)} characters; the whole plan is in {self.plan_path(v.idx)}; redraw it with "
+                         f"draw_plan {{\"from\": \"v{v.idx}\"}} or edit it with apply_ops on base {v.idx}): "
+                         + pj[:3000] + " ...[plan truncated]")
         if v.ops:
             L.append("ops: " + json.dumps(v.ops, separators=(",", ":"))[:1500])
         return "\n".join(L)
@@ -637,14 +750,27 @@ class Workbench:
         self.proposal = p
         (self.out / "proposal.json").write_text(json.dumps(p, indent=1, default=str), encoding="utf-8")
         plan = proposal_plan(p)
+        pp = self.out / "proposal_plan.json"
+        pp.write_text(json.dumps(plan, indent=1, default=str), encoding="utf-8")
+        pj = json.dumps(plan, indent=None)
         txt = ["Evidence: the learned prior's proposal - a statistical default from official dev drawings, not a "
-               "check. Draw it with draw_plan as it is or edited where your understanding of the circuit says it is "
-               "wrong." + (f" ({self.prior_note})" if self.prior_note else ""),
-               "plan:", "```json", json.dumps(plan, indent=None), "```"]
-        why = proposal_rationale(p)
+               "check. Draw it as it is with draw_plan {\"from\": \"proposal\"} and edit it with apply_ops plan "
+               "operations, or draw your own edited plan with draw_plan {\"plan\": ...}."
+               + (f" ({self.prior_note})" if self.prior_note else "")]
+        if len(pj) <= PLAN_INLINE:
+            txt += ["plan:", "```json", pj, "```"]
+        else:
+            counts = ", ".join(f"{k} {len(v)}" for k, v in plan.items() if isinstance(v, (list, dict)))
+            txt += [f"plan: {len(pj)} characters ({counts}), too long to show here; the whole plan is in {pp} "
+                    "(read it there). Draw it with draw_plan {\"from\": \"proposal\"}; change single decisions "
+                    "with apply_ops."]
+        why = proposal_rationale(p, limit=10 ** 9)
         if why:
+            room = TEXT_CAP - 300 - sum(len(x) + 1 for x in txt)
+            if len(why) > room:
+                why = why[:max(0, room)] + f" ...[truncated; the whole proposal is in {self.out / 'proposal.json'}]"
             txt += ["rationale and confidences:", why]
-        return ToolOutput("\n".join(txt), data={"plan": plan, "proposal": p})
+        return ToolOutput("\n".join(txt), data={"plan": plan, "proposal": p, "plan_path": str(pp)})
 
     def _t_exemplars(self, k: int = 3) -> ToolOutput:
         ex = _mod("brief").exemplars(self.s, k)
@@ -659,9 +785,11 @@ class Workbench:
                           data={"exemplars": ex if not isinstance(ex, str) else None})
 
     # ------------------------------------------------------------------------------------------ drawing tools
-    def draw_plan(self, plan: dict, tag: str | None = None, seed: int = 0, parent: int | None = None):
+    def draw_plan(self, plan: dict, tag: str | None = None, seed: int = 0, parent: int | None = None,
+                  src: str | None = None):
         """Draw a plan as a new version (the step every driver uses for a whole plan); raises ValueError with every
-        problem of an invalid plan. Does not touch the budget (call() does)."""
+        problem of an invalid plan. Does not touch the budget (call() does). `src` records where the plan came from
+        (draw_plan's `from`)."""
         errs = plan_problems(self.s, plan)
         if errs:
             raise ValueError("the plan is invalid, nothing was drawn:\n- " + "\n- ".join(errs))
@@ -669,15 +797,41 @@ class Workbench:
             self._version(parent)
         n = len(self.s.versions)
         v = self.s.from_plan(copy.deepcopy(plan), tag or f"plan{n}", parent=parent, seed=seed)
-        self._record(v, "draw_plan", base=parent)
+        self._record(v, "draw_plan", base=parent, **({"from": src} if src else {}))
         return v
 
-    def _t_draw_plan(self, plan: dict, tag: str | None = None, seed: int = 0, parent: int | None = None):
+    def plan_from(self, src: str):
+        """(plan, default parent) of draw_plan's `from`: "proposal" (the last proposal) or "v<k>" (version k's
+        plan). Raises ValueError when there is no such plan."""
+        src = str(src).strip()
+        if src == "proposal":
+            if self.proposal is None:
+                raise ValueError("no proposal yet: call propose first")
+            return proposal_plan(self.proposal), None
+        if src[:1] in ("v", "V") and src[1:].isdigit():
+            v = self._version(int(src[1:]))
+            if v.plan is None:
+                raise ValueError(f"v{v.idx} has no plan (it was not drawn by the engine)")
+            return engine_plan(v.plan), v.idx
+        raise ValueError(f"from must be \"proposal\" or \"v<k>\" (e.g. \"v0\"), got {src!r}")
+
+    def _t_draw_plan(self, plan: dict | None = None, tag: str | None = None, seed: int = 0, parent: int | None = None,
+                     **kw):
+        src = kw.pop("from", None)
+        if (plan is None) == (src is None):
+            return ToolOutput("draw_plan: give exactly one of `plan` (a whole plan) and `from` (\"proposal\" or "
+                              "\"v<k>\"); nothing was drawn", is_error=True)
+        if src is not None:
+            try:
+                plan, p0 = self.plan_from(src)
+            except ValueError as e:
+                return ToolOutput(f"draw_plan: {e}; nothing was drawn", is_error=True)
+            parent = p0 if parent is None else parent
         errs = plan_problems(self.s, plan)
         if errs:
             return ToolOutput("draw_plan: the plan is invalid, nothing was drawn:\n- " + "\n- ".join(errs),
                               is_error=True)
-        v = self.draw_plan(plan, tag, seed, parent)
+        v = self.draw_plan(plan, tag, seed, parent, src=src)
         return self.version_output(v, action=True)
 
     def import_sch(self, path, tag: str, parent: int | None = None, source: str = "llm", note: str = ""):
@@ -730,19 +884,32 @@ class Workbench:
         specs = getattr(_mod("ops"), "OPS", {}) or {}
         return [named_op(o, specs[o["op"]]) if o.get("op") in specs else dict(o) for o in ops]
 
-    def apply_ops(self, base: int, ops: list, reasons=None):
+    def apply_ops(self, base: int, ops: list, reasons=None, tool: str = "apply_ops"):
         """Apply operations through n2s.studio.ops.apply_ops -> (the newest new Version, or None when no new
-        version was made; op results as dicts). The ops (with their reasons) go to the ops module as given; the
-        provenance keeps them without reasons plus the reasons separately."""
+        version was made; op results as dicts). The ops (with their reasons) go to the ops module as given.
+
+        Provenance, per new version: only the operations that version carries (its own applied ops, v.ops; plan ops
+        on the plan version, editor ops on the edit version of a mixed call), without reasons, plus their reasons
+        and results; base = the version's parent (the intermediate plan version for the edit version of a mixed
+        call); the call's base and every op result of the call are kept as call_base / call_results."""
         self._version(base)
-        clean = [{k: v for k, v in o.items() if k != "reason"} for o in ops]
         reasons = reasons if reasons is not None else [o.get("reason", "") for o in ops]
+        given = [dict(o) for o in ops]
         n0 = len(self.s.versions)
-        v, results = _mod("ops").apply_ops(self.s, base, [dict(o) for o in ops])
+        v, results = _mod("ops").apply_ops(self.s, base, given)
         res = [_result_dict(r) for r in (results or [])]
         new = self.s.versions[n0:]
         for x in new:
-            self._record(x, "apply_ops", base=base, ops=clean, reasons=reasons, results=res)
+            own = [o for o in (x.ops or []) if isinstance(o, dict)]
+            if not own:                           # an ops module that does not set v.ops: the applied ops
+                own = [r["op"] for r in res if r.get("status") == "applied" and isinstance(r.get("op"), dict)]
+            own_res = [r for r in res if r.get("op") in own]
+            why = []
+            for o in own:
+                k = next((i for i, g in enumerate(given) if g == o), None)
+                why.append(o.get("reason") or (reasons[k] if k is not None and k < len(reasons) else "") or "")
+            self._record(x, tool, base=x.parent, ops=[{k: val for k, val in o.items() if k != "reason"} for o in own],
+                         reasons=why, results=own_res, call_base=base, call_results=res)
         if not new:
             return None, res                      # the ops module returns the base version when nothing was made
         return (v if v is not None and v.idx >= n0 else new[-1]), res
@@ -778,7 +945,7 @@ class Workbench:
         sch = _spec_get(specs["tcl"], "schema") or {}
         req = [p for p in (sch.get("required") or []) if p != "op"] if isinstance(sch, dict) else []
         arg = req[0] if len(req) == 1 else "script"
-        v, res = self.apply_ops(base, [{"op": "tcl", arg: script}], reasons=[""])
+        v, res = self.apply_ops(base, [{"op": "tcl", arg: script}], reasons=[""], tool="edit_tcl")
         if v is None:
             return ToolOutput("edit_tcl: the script could not be applied:\n" +
                               "\n".join(_result_line(r) for r in res), is_error=True, data={"_action": True})
@@ -904,16 +1071,22 @@ def _result_line(r: dict) -> str:
 
 __all__ = [
     "EVIDENCE",
+    "PLAN_INLINE",
+    "PLAN_KEYS",
     "PLAN_SCHEMA",
     "TEXT_CAP",
     "TOOL_DOCS",
     "TOOL_NAMES",
     "Budget",
+    "MemoPrior",
     "ModuleUnavailable",
     "Tool",
     "ToolOutput",
     "Workbench",
+    "circuit_key",
     "engine_plan",
+    "load_prior",
+    "memo_prior",
     "open_job",
     "ops_help_text",
     "plan_problems",

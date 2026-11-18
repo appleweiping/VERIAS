@@ -11,8 +11,10 @@ server and the drivers (n2s.studio.tools).
         [--budget N] [--max-calls M] [--seed S] [--n-edits N] [--dry-run]
   python -m n2s.studio mcp --deck DECK --out DIR [--budget N]   the MCP server (stdio)
   python -m n2s.studio skill [--write]                          SKILL.md (generated from n2s/studio/prompts.py)
-  python -m n2s.studio ledger --out DIR [--reference REF.json]  decisions of the delivered version (+ 2x2 with a
-                                                                reference: evaluation only, dev / val references)
+  python -m n2s.studio ledger --out DIR [--reference REF.json] [--scope all|lineage]
+                                                                decisions of the job (all: also those of versions
+                                                                not delivered) (+ 2x2 with a reference: evaluation
+                                                                only, dev / val references)
 
 A job directory keeps its versions on disk; every command re-opens it (no re-execution of earlier calls). The budget
 given at `start` applies to all later commands of the job. Exit status 2 when the tool reports an error.
@@ -146,6 +148,9 @@ def main(argv=None) -> int:
     p = sub.add_parser("ledger", help="decision ledger of the delivered version")
     p.add_argument("--out", required=True)
     p.add_argument("--version", type=int, default=None)
+    p.add_argument("--scope", default="all", choices=("all", "lineage"),
+                   help="all (default): also the decisions of versions that were not delivered; lineage: only the "
+                        "decisions in effect in the delivered version")
     p.add_argument("--reference", default=None, help="official drawing (Drawing JSON): evaluation only")
     a = ap.parse_args(argv)
 
@@ -242,7 +247,7 @@ def _ledger(a) -> int:
     if idx is None:
         print("no delivered version: give --version", file=sys.stderr)
         return 2
-    dec = record_decisions(s, idx)
+    dec = record_decisions(s, idx, scope=a.scope)
     if not a.reference:
         print(json.dumps(dec, indent=1, default=str))
         return 0

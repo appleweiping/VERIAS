@@ -21,7 +21,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from n2s.drawing import DDevice, DLabel, DPin, Drawing
+from n2s.drawing import DDevice, DLabel, DPin, DWire, Drawing
 from n2s.model import ScriptedClient
 from n2s.studio import drivers as D
 from n2s.studio import ledger as L
@@ -168,6 +168,15 @@ def test_validate_lists_every_problem_with_suggestions(deck, tmp_path):
     assert any("'beside'" in e for e in errs)
     assert any("unknown net 'vb1'" in e and "case-sensitive" in e for e in errs)
     assert len(errs) == 3
+    # the engine's pairs / wire_nets keys are plan keys too (ops.mirror_pair / wire_net write them)
+    errs = T.plan_problems(s, {"pairs": [["XM1", "XM3"], ["XM2", "XM9"]], "label_nets": ["Vb1"],
+                               "wire_nets": ["Vb1", "vb2"]})
+    assert any("pairs[0]" in e and "one kind" in e for e in errs)
+    assert any("pairs[1]" in e and "unknown device 'XM9'" in e for e in errs)
+    assert any("unknown net 'vb2'" in e and "plan.wire_nets" in e for e in errs)
+    assert any("both label_nets and wire_nets" in e for e in errs) and len(errs) == 4
+    assert T.plan_problems(s, {"pairs": [["XM1", "XM2"]], "wire_nets": ["n1"]}) == []
+    assert T.plan_problems(s, {"pairs": [["XM1", "XM2"], ["XM2", "XM1"]]})[0].endswith("(one pair per device)")
 
 
 # ============================================================================================== workbench on a real session
@@ -250,9 +259,9 @@ def test_apply_ops_and_edit_tcl_go_through_the_ops_module(deck, tmp_path, fakes)
     o = wb.call("edit_tcl", {"base": 1, "script": "n2s_move XM1 10 0"})
     assert not o.is_error and o.version == 2 and s.versions[2].source == "tcl"
     prov = [json.loads(x) for x in (s.out / "provenance.jsonl").read_text().splitlines()]
-    assert [p["tool"] for p in prov] == ["draw_plan", "apply_ops", "apply_ops"]
+    assert [p["tool"] for p in prov] == ["draw_plan", "apply_ops", "edit_tcl"]
     assert prov[1]["ops"] == [{"op": "label_net", "net": "Vb2"}] and prov[1]["reasons"] == ["bias"]
-    assert prov[2]["ops"] == [{"op": "tcl", "script": "n2s_move XM1 10 0"}]
+    assert prov[2]["ops"] == [{"op": "tcl", "script": "n2s_move XM1 10 0"}] and prov[2]["base"] == 1
     dec = L.record_decisions(s, 2)
     assert [d["source"] for d in dec if d["kind"] == "label"] == ["op"]
     assert [d["kind"] for d in dec if d["source"] == "op"] == ["label", "edit"]
@@ -266,7 +275,9 @@ def test_job_reopen_restores_versions_and_counts(deck, tmp_path):
     assert [v.sha for v in s2.versions] == [v.sha for v in s.versions] and s2.versions[0].deliverable
     wb2 = T.Workbench(s2, T.Budget(max_actions=2), prior=NoPrior())
     assert wb2.actions == 1 and wb2.calls == 1
-    assert not wb2.call("draw_plan", {"plan": {"label_nets": ["Vb1"]}}).is_error
+    o = wb2.call("draw_plan", {"plan": {"label_nets": ["Vb1"], "wire_nets": ["n1"], "pairs": [["XM1", "XM2"]]}})
+    assert not o.is_error and s2.versions[1].plan["pairs"] == [["XM1", "XM2"]]
+    assert json.loads((tmp_path / "job" / "plans" / "v1.json").read_text())["wire_nets"] == ["n1"]
     assert wb2.call("draw_plan", {"plan": {}}).is_error              # budget carried over
     other = tmp_path / "other.sp"
     other.write_text(DECK.replace("l=0.15 w=1", "l=0.3 w=2"))
@@ -310,9 +321,10 @@ def test_skill_md_equals_prompts_text():
 
 # ============================================================================================== drivers
 def _agent_script(plan, edits):
+    draw = {"plan": plan} if plan is not None else {"from": "proposal"}
     return [{"tool_calls": [{"name": "brief"}, {"name": "house_rules"}]},
             {"tool_calls": [{"name": "propose"}]},
-            {"tool_calls": [{"name": "draw_plan", "input": {"plan": plan}}]},
+            {"tool_calls": [{"name": "draw_plan", "input": draw}]},
             {"tool_calls": [{"name": "show", "input": {"version": 0}}]},
             {"tool_calls": [{"name": "apply_ops", "input": {"base": 0, "ops": edits}}]},
             {"tool_calls": [{"name": "finalize", "input": {}}]},
@@ -324,9 +336,13 @@ def test_parity_fixed_llm_plan_and_api_agent(deck, tmp_path, fakes):
     c1 = ScriptedClient([json.dumps({"edits": EDITS, "notes": "cascode amplifier"})])
     r1 = D.run_fixed(s1, c1, "llm_plan", T.Budget(), prior=NoPrior())
     s2 = _session(tmp_path, "agent")
-    c2 = ScriptedClient(_agent_script(PROPOSAL, EDITS))
+    c2 = ScriptedClient(_agent_script(None, EDITS))                   # the agent draws the proposal by reference
     r2 = D.run_agent_api(s2, c2, T.Budget(), prior=NoPrior())
     assert [v.sha for v in s1.versions] == [v.sha for v in s2.versions] and len(s1.versions) == 2
+    assert s2.versions[0].plan == s1.versions[0].plan == PROPOSAL
+    prov2 = [json.loads(x) for x in (s2.out / "provenance.jsonl").read_text().splitlines()]
+    assert prov2[0]["from"] == "proposal" and prov2[1]["base"] == 0 and prov2[1]["ops"] == [{"op": "label_net",
+                                                                                              "net": "Vb1"}]
     assert s1.versions[0].sha != s1.versions[1].sha                   # the edit changed the drawing
     assert r1["sha"] == r2["sha"] and r1["selected"] == r2["selected"] and r1["sha"] is not None
     assert r2["finalized_by"] == "agent" and r1["n_model_calls"] == 1 and not r1["fallbacks"]
@@ -373,21 +389,33 @@ def test_llm_loop_looks_at_the_picture_and_stops(deck, tmp_path, fakes):
     s = _session(tmp_path)
     replies = [json.dumps({"edits": []}),
                json.dumps({"ops": [{"op": "relate", "a": "XM3", "rel": "above", "b": "XM1"}], "done": False}),
-               json.dumps({"ops": [], "done": True, "notes": "fine"})]
+               json.dumps({"ops": [{"op": "label_net", "net": "Vb2"}], "done": True, "notes": "last fix"}),
+               json.dumps({"ops": [], "done": True})]                  # never asked: the review stopped
     c = ScriptedClient(replies)
-    r = D.run_fixed(s, c, "llm_loop", T.Budget(), prior=NoPrior())
-    assert len(c.calls) == 3 and len(s.versions) == 2 and len(r["rounds"]) == 2
+    r = D.run_fixed(s, c, "llm_loop", T.Budget(), prior=NoPrior(), rounds=3)
+    assert len(c.calls) == 3 and len(s.versions) == 3 and len(r["rounds"]) == 2
+    assert [x["version"] for x in r["rounds"]] == [1, 2] and r["rounds"][1]["done"] is True
+    assert s.versions[2].plan["label_nets"] == ["Vb2"] and s.versions[2].parent == 1    # the last fix was applied
     look = c.calls[1].messages[0]
     assert look.parts and look.parts[0][0] == "text" and look.parts[1] == ("image", s.versions[0].png)
-    assert "Review round 1 of 2" in look.text and T.EVIDENCE in look.text
+    assert "Review round 1 of 3" in look.text and T.EVIDENCE in look.text
+    assert "ops are applied in every case" in look.text
 
 
 def test_rules_prior_and_bon_arms_need_no_model(deck, tmp_path, fakes):
     r = D.run_fixed(_session(tmp_path, "rules"), None, "rules", T.Budget())
     assert r["deliverable"] and r["versions"][0]["tag"] == "rules" and not r["model_calls"]
     s = _session(tmp_path, "bon")
-    r = D.run_fixed(s, None, "prior_bon2", T.Budget(), prior=NoPrior())
-    assert [v.tag for v in s.versions] == ["prior_s0", "prior_s1"] and r["deliverable"]
+    r = D.run_fixed(s, None, "prior_bon3", T.Budget(), prior=NoPrior())
+    c = r["candidates"]
+    assert len(c) == 3 and [x["seed"] for x in c] == [0, 1, 2] and r["deliverable"]
+    assert r["n_distinct"] == len({v.sha for v in s.versions}) and r["n_versions"] == 3
+    assert [x["sha"] for x in c] == [v.sha for v in s.versions] and c[0]["jitter"] == 0
+    if c[1]["duplicate_of"] == 0:             # the seed did not change the drawing: the next candidate is jittered
+        assert c[2]["jitter"] == 2 and s.versions[2].tag == "prior_s2_j2" and s.versions[2].plan != PROPOSAL
+        assert any("jittered" in n for n in r["notes"])
+    else:
+        assert c[2]["jitter"] == 0 and [v.tag for v in s.versions] == ["prior_s0", "prior_s1", "prior_s2"]
     with pytest.raises(ValueError, match="evaluation-only"):
         D.run_fixed(s, None, "oracle", T.Budget())
     with pytest.raises(ValueError, match="needs a model"):
@@ -415,21 +443,72 @@ def test_selection_score_and_record(deck, tmp_path):
     wb = T.Workbench(s, T.Budget(), prior=NoPrior())
     wb.call("draw_plan", {"plan": {}})
     wb.call("draw_plan", {"plan": {"label_nets": ["Vb1", "Vb2"]}})
-    conv = {"distributions": {"util": {"p25": 0.3, "p50": 0.37, "p75": 0.4},
-                              "nn_med_grid": {"p25": 6, "p50": 6.5, "p75": 7.5},
-                              "strip": {"p25": 1.2, "p50": 1.4, "p75": 1.9}}}
-    sc = D.score_versions(s, conventions=conv)
+    sc = D.score_versions(s, conventions=CONV)
     assert all(r["deliverable"] and r["score"] is not None for r in sc)
     for r, v in zip(sc, s.versions):
         f = v.checks["findings"]
         assert r["parts"]["drawcheck"] == -(10 * f["errors"] + f["warnings"] + 0.1 * f["info"])
         assert r["parts"]["compactness"] <= 0 and r["parts"]["prior_ll"] is None
-    best = D.select_version(s, conventions=conv)
+        assert set(r["compactness"]) == {"util", "z_util", "strip", "z_strip", "scale"}
+    best = D.select_version(s, conventions=CONV)
     assert best.idx == max(sc, key=lambda r: (r["score"], -r["version"]))["version"]
-    assert D.compactness_term({"util": 0.37, "nn_med": 6.5, "strip": 1.4}, conv) == 0.0
     assert D.compactness_term({"util": 0.37}, None) is None
+    assert D.compactness_term({"util": 0.37, "nn_med": 6.5, "strip": 1.4}, CONV) is None    # no extent: no term
     line = json.loads((s.out / "selection.jsonl").read_text().splitlines()[-1])
     assert line["selected"] == best.idx and len(line["scores"]) == 2
+
+
+CONV = {"distributions": {"util": {"p25": 0.3, "p50": 0.37, "p75": 0.4},
+                          "nn_med_grid": {"p25": 6, "p50": 6.5, "p75": 7.5},
+                          "strip": {"p25": 1.2, "p50": 1.4, "p75": 1.9}}}
+
+
+def test_compactness_is_scale_normalised():
+    # an engine-scale drawing (pitch 14 grid) and the same arrangement at the official scale (6.5 grid) score the same
+    eng = {"n": 6, "pitch": 60.0, "nn_med": 14.0, "dx": 560.0, "dy": 280.0}
+    off = {"n": 6, "pitch": 60.0, "nn_med": 6.5, "dx": 260.0, "dy": 130.0}
+    d1, d2 = {}, {}
+    t1, t2 = D.compactness_term(eng, CONV, d1), D.compactness_term(off, CONV, d2)
+    assert t1 == pytest.approx(t2) and d1["util"] == pytest.approx(d2["util"], abs=1e-3)
+    assert d1["scale"] == pytest.approx(6.5 / 14, abs=1e-3) and d2["scale"] == 1.0
+    assert d1["z_util"] < D.Z_CAP and d1["z_strip"] < D.Z_CAP                  # not pinned at the cap
+    row = {"n": 6, "pitch": 60.0, "nn_med": 14.0, "dx": 700.0, "dy": 0.0}       # one long row: worse
+    assert D.compactness_term(row, CONV) < t1
+    nc = D.normalised_compactness(eng, CONV)
+    W, H = 560 * 6.5 / 14 + 80, 280 * 6.5 / 14 + 80
+    assert nc["util"] == pytest.approx(6 * 3600 / (W * H)) and nc["strip"] == pytest.approx(W / H)
+    assert D.normalised_compactness(eng, {"distributions": {}}) is None
+
+
+def test_jitter_plan_is_deterministic_and_keeps_the_names():
+    plan = {"relations": [["A", "left_of", "B", 10], ["B", "above", "C", 4], ["A", "same_row", "C", 2],
+                          ["C", "left_of", "D"]], "label_nets": ["x"]}
+    a, b = D.jitter_plan(plan, "k1"), D.jitter_plan(plan, "k1")
+    assert a == b and a != plan and a["label_nets"] == ["x"] and plan["relations"][0] == ["A", "left_of", "B", 10]
+    assert ["C", "left_of", "D"] in a["relations"]                              # unweighted relations are kept
+    assert all(isinstance(r[3], int) and r[3] >= 1 for r in a["relations"] if len(r) > 3)
+    assert {tuple(r[:3]) for r in a["relations"]} <= {tuple(r[:3]) for r in plan["relations"]}
+    assert D.jitter_plan({}, "k") == {}
+
+
+def test_memo_prior_shares_one_prediction_per_circuit(tmp_path):
+    class Counting:
+        n = 0
+
+        def predict_pairs(self, c, st=None):
+            Counting.n += 1
+            return [("A", "B", [1.0, 0.0, 0.0], [0.0, 1.0, 0.0])]
+
+    m = T.memo_prior(Counting())
+    assert isinstance(m, T.MemoPrior) and T.memo_prior(m) is m and T.memo_prior(NoPrior()).__class__ is NoPrior
+    c1 = types.SimpleNamespace(name="x", devices=[types.SimpleNamespace(name="A", kind="nmos", pins={"d": "n1"})])
+    c2 = types.SimpleNamespace(name="x", devices=[types.SimpleNamespace(name="A", kind="nmos", pins={"d": "n1"})])
+    c3 = types.SimpleNamespace(name="x", devices=[types.SimpleNamespace(name="A", kind="nmos", pins={"d": "n2"})])
+    assert m.predict_pairs(c1, 1) == m.predict_pairs(c2, 2) and Counting.n == 1     # same content: one prediction
+    m.predict_pairs(c3, 1)
+    assert Counting.n == 2
+    wb = T.Workbench(FakeSession(tmp_path / "f"), T.Budget(), prior=m)
+    assert wb.prior is m and wb.loaded_prior() is m
 
 
 def test_claude_code_command_is_built_not_run(deck, tmp_path, monkeypatch):
@@ -577,7 +656,8 @@ def test_ledger_two_by_two_on_a_synthetic_case(monkeypatch):
     assert rows[5]["honoured"] is None and "cell" not in rows[5]
     t = res["by_source"]
     assert t["prior"] == {"honoured_correct": 1, "unhonoured_correct": 0, "honoured_wrong": 0, "unhonoured_wrong": 0,
-                          "unchecked": 0, "n": 1, "honoured_rate": 1.0, "correct_rate": 1.0}
+                          "unchecked": 0, "n": 1, "honoured_rate": 1.0, "correct_rate": 1.0, "not_selected": 0,
+                          "not_selected_correct": 0}
     assert (t["llm"]["honoured_correct"], t["llm"]["unhonoured_correct"], t["llm"]["honoured_wrong"],
             t["llm"]["unchecked"], t["llm"]["n"]) == (0, 1, 1, 2, 4)
     assert (t["op"]["honoured_correct"], t["op"]["unhonoured_correct"], t["op"]["n"]) == (1, 1, 2)
@@ -617,6 +697,184 @@ def test_plan_decisions_normalise_relations():
     assert d[("label", "x")] is True and d[("orient", "A")] == {"gate": "R", "flip_v": True}
 
 
+# ============================================================================================== fake session (no staging)
+class FakeSession:
+    """Versions without the gate: for provenance and ledger tests that need no drawing."""
+
+    def __init__(self, out, devs=(("XM6", "pmos"), ("XM8", "pmos"), ("XM1", "nmos")), nets=("Q", "Qb", "n1")):
+        from n2s.studio.session import Version
+
+        self._V = Version
+        self.out = Path(out)
+        self.out.mkdir(parents=True, exist_ok=True)
+        self.name = "fake"
+        self.versions, self.final = [], None
+        self.circuit = types.SimpleNamespace(devices=[types.SimpleNamespace(name=n, kind=k) for n, k in devs],
+                                             nets=lambda: set(nets), ports=[])
+
+    def add(self, tag, parent, source, plan=None, ops=None):
+        v = self._V(idx=len(self.versions), tag=tag, parent=parent, source=source, plan=plan, ops=list(ops or []))
+        self.versions.append(v)
+        return v
+
+
+def _fake_ops_mixed(monkeypatch, plan_fn):
+    """An ops module whose apply_ops makes a plan version (applied plan ops) and an edit version (applied editor
+    ops) and reports refused / failed ops, like n2s.studio.ops.apply_ops does for a mixed call."""
+    m = types.ModuleType("n2s.studio.ops")
+    m.OPS = {}
+
+    def apply_ops(session, base, ops):
+        res, plan_ops, edit_ops = [], [], []
+        for o in ops:
+            status = o.pop("_status", "applied")
+            res.append({"op": o, "status": status, "reason": "" if status == "applied" else "no", "blame": []})
+            if status == "applied":
+                (edit_ops if o["op"] in ("flip", "swap", "move") else plan_ops).append(o)
+        v = session.versions[base]
+        if plan_ops:
+            v = session.add("plan", base, "engine", plan_fn(session.versions[base].plan, plan_ops), plan_ops)
+        if edit_ops:
+            v = session.add("edit", v.idx, "tcl", v.plan, edit_ops)
+        return v, res
+
+    m.apply_ops = apply_ops
+    monkeypatch.setitem(sys.modules, "n2s.studio.ops", m)
+    return m
+
+
+def test_provenance_records_each_versions_own_applied_ops(tmp_path, monkeypatch):
+    _fake_ops_mixed(monkeypatch, lambda plan, ops: {**plan, "label_nets": [o["net"] for o in ops]})
+    s = FakeSession(tmp_path / "f")
+    wb = T.Workbench(s, T.Budget(), prior=NoPrior(), actor="prior")
+    wb._record(s.add("prior", None, "engine", {"label_nets": []}), "draw_plan")
+    wb.actor = "llm"
+    ops = [{"op": "label_net", "net": "Q", "reason": "long net"}, {"op": "flip", "dev": "XM1", "reason": "gate in"},
+           {"op": "orient", "dev": "XM9", "_status": "refused"}, {"op": "swap", "a": "XM1", "b": "XM6",
+                                                                  "_status": "failed"}]
+    v, res = wb.apply_ops(0, ops)
+    assert v.idx == 2 and [r["status"] for r in res] == ["applied", "applied", "refused", "failed"]
+    prov = [json.loads(x) for x in (s.out / "provenance.jsonl").read_text().splitlines()]
+    assert [(p["version"], p["base"], p["call_base"]) for p in prov[1:]] == [(1, 0, 0), (2, 1, 0)]
+    assert prov[1]["ops"] == [{"op": "label_net", "net": "Q"}] and prov[1]["reasons"] == ["long net"]
+    assert prov[2]["ops"] == [{"op": "flip", "dev": "XM1"}] and prov[2]["reasons"] == ["gate in"]
+    assert [r["status"] for r in prov[2]["results"]] == ["applied"] and len(prov[2]["call_results"]) == 4
+    dec = L.record_decisions(s, 2)
+    assert [(d["kind"], d["subject"]) for d in dec if d["source"] == "op"] == [("label", "Q"), ("edit", "XM1")]
+    assert [d["reason"] for d in dec if d["source"] == "op"] == ["long net", "gate in"]
+    assert all(d["in_final"] for d in dec)
+
+
+def test_ledger_traces_wire_nets_pairs_and_unselected_versions(tmp_path, monkeypatch):
+    def plan_fn(plan, ops):
+        p = copy.deepcopy(plan)
+        for o in ops:
+            if o["op"] == "wire_net":
+                p["label_nets"] = [n for n in p["label_nets"] if n != o["net"]]
+                p.setdefault("wire_nets", []).append(o["net"])
+            elif o["op"] == "mirror_pair":
+                p.setdefault("pairs", []).append([o["a"], o["b"]])
+                p["relations"].append([o["a"], "same_row", o["b"]])
+        return p
+
+    _fake_ops_mixed(monkeypatch, plan_fn)
+    s = FakeSession(tmp_path / "f")
+    prop = {"relations": [["XM6", "left_of", "XM8", 5]], "label_nets": ["Q", "Qb"]}
+    (s.out / "proposal.json").write_text(json.dumps({"plan": prop}))
+    wb = T.Workbench(s, T.Budget(), prior=NoPrior(), actor="prior")
+    wb._record(s.add("prior", None, "engine", copy.deepcopy(prop)), "draw_plan")
+    wb.actor = "llm"
+    wb.apply_ops(0, [{"op": "mirror_pair", "a": "XM8", "b": "XM6", "reason": "PMOS mirror load"},
+                     {"op": "wire_net", "net": "Q", "reason": "short output net"}])
+    assert L.plan_decisions(s.versions[1].plan)[("label", "Q")] is False
+    dec = {(d["kind"], d["subject"]): d for d in L.record_decisions(s, 1)}
+    q = dec[("label", "Q")]
+    assert (q["value"], q["source"], q["actor"], q["prior_value"], q["reason"]) == (False, "op", "llm", True,
+                                                                                    "short output net")
+    pair = dec[("pair", "XM6|XM8")]
+    assert pair["value"] is True and pair["source"] == "op" and pair["reason"] == "PMOS mirror load"
+    assert dec[("relation", "XM6|XM8|y")]["value"] == "same_row" and dec[("label", "Qb")]["source"] == "prior"
+    # v0 delivered: the LLM's decisions of v1 stay in the ledger (scope all), marked not selected
+    assert {(d["kind"], d["subject"]) for d in L.record_decisions(s, 0)} == \
+        {("relation", "XM6|XM8|x"), ("label", "Q"), ("label", "Qb")}
+    full = L.record_all_decisions(s, 0)
+    extra = [d for d in full if not d["in_final"]]
+    assert {(d["kind"], d["subject"], json.dumps(d["value"])) for d in extra} == \
+        {("label", "Q", "false"), ("pair", "XM6|XM8", "true"), ("relation", "XM6|XM8|y", '"same_row"')}
+    assert all(d["version"] == 1 and d["source"] == "op" for d in extra)
+    # judged on drawings: delivered = v0's layout (XM8 right of XM6, one row, gates both left; Q wired), reference
+    # = a mirrored pair with Q by labels
+    monkeypatch.setitem(sys.modules, "n2s.studio.ops", None)
+    delivered = _drawing({"XM6": (0, 0), "XM8": (100, 0), "XM1": (0, 200)}, {}, {})
+    reference = _drawing({"XM6": (0, 0), "XM8": (100, 0), "XM1": (0, 200)}, {"XM8": "R"}, {})
+    for dr, wired in ((delivered, True), (reference, False)):
+        dr.devices["XM6"].pins["d"].net = dr.devices["XM1"].pins["d"].net = "Q"
+        if wired:
+            a, b = dr.devices["XM6"].pins["d"], dr.devices["XM1"].pins["d"]
+            dr.wires.append(DWire("Q", [(a.x, a.y), (b.x, b.y)]))
+        else:
+            dr.labels += [DLabel("Q", p.x, p.y, "net", "Q") for p in (dr.devices["XM6"].pins["d"],
+                                                                      dr.devices["XM1"].pins["d"])]
+    res = L.evaluate_ledger(full, delivered, reference)
+    rows = {(r["kind"], r["subject"], json.dumps(r["value"])): r for r in res["decisions"]}
+    assert (rows[("pair", "XM6|XM8", "true")]["honoured"], rows[("pair", "XM6|XM8", "true")]["correct"]) == \
+        (False, True)                                                    # a selection loss: the engine-or-selection cell
+    assert (rows[("label", "Q", "false")]["honoured"], rows[("label", "Q", "false")]["correct"]) == (True, False)
+    assert rows[("label", "Q", "false")]["prior_correct"] is True
+    op = res["by_source"]["op"]
+    assert op["not_selected"] == 3 and op["unhonoured_correct"] == 1 and op["not_selected_correct"] == 2
+
+
+def _rows_drawing():
+    return _drawing({"N1": (0, 0), "N2": (0, 100), "N3": (0, 200), "N4": (100, 200)}, {}, {})
+
+
+def test_ledger_judges_row_targets_relative_to_each_other(tmp_path, monkeypatch):
+    monkeypatch.setitem(sys.modules, "n2s.studio.ops", None)            # the ledger's own predicate
+    dr = _rows_drawing()                                                 # drawn ranks N1 0, N2 1, N3 2, N4 2
+    tg = {"N1": 1, "N2": 2, "N3": 3}                                     # slots 1..3: the same order, other numbers
+    decs = [{"source": "llm", "kind": "row", "subject": d, "value": v, "targets": tg} for d, v in tg.items()]
+    decs.append({"source": "llm", "kind": "row", "subject": "N4", "value": 0, "targets": {"N4": 0, "N1": 1}})
+    res = L.evaluate_ledger(decs, dr, dr)
+    assert [r["honoured"] for r in res["decisions"]] == [True, True, True, False]
+    # without targets, the row decisions of the list are judged together (as the readback judges one plan)
+    bare = [{k: x for k, x in d.items() if k != "targets"} for d in decs[:3]]
+    assert [r["honoured"] for r in L.evaluate_ledger(bare, dr, dr)["decisions"]] == [True, True, True]
+    assert L.check_decision({"kind": "row", "subject": "N2", "value": 1}, dr) is True        # a lone target: absolute
+    ops = _real("ops")
+    if ops is not None and getattr(ops, "__file__", None) and hasattr(ops, "adherence"):
+        monkeypatch.setitem(sys.modules, "n2s.studio.ops", ops)
+        res = L.evaluate_ledger(decs, dr, dr)
+        assert [r["honoured"] for r in res["decisions"]] == [True, True, True, False]
+        assert all(r["checker"] == "ops.adherence" for r in res["decisions"])
+        assert [a["honoured"] for a in ops.adherence({"rows": tg}, dr)] == [True, True, True]   # the readback agrees
+    # a device missing from a drawing makes the decision uncheckable there, never False
+    gone = _drawing({"N1": (0, 0), "N2": (0, 100)}, {}, {})
+    r = L.evaluate_ledger([{"source": "llm", "kind": "relation", "subject": "N1|N9|x", "value": "left_of"}],
+                          gone, gone)["decisions"][0]
+    assert r["honoured"] is None and r["correct"] is None
+
+
+def test_propose_keeps_long_plans_out_of_the_text_and_draw_plan_from(tmp_path, monkeypatch):
+    big = {"relations": [["XM6", "left_of", "XM8", k + 1] for k in range(800)], "label_nets": ["Q"]}
+    b = types.ModuleType("n2s.studio.brief")
+    b.propose = lambda session, prior=None: {"plan": copy.deepcopy(big), "text": "P1 relation ... " * 2000}
+    monkeypatch.setitem(sys.modules, "n2s.studio.brief", b)
+    s = FakeSession(tmp_path / "f")
+    wb = T.Workbench(s, T.Budget(max_actions=2), prior=NoPrior())
+    o = wb.call("propose")
+    assert not o.is_error and len(o.text) <= T.TEXT_CAP and "proposal_plan.json" in o.text
+    assert '{"from": "proposal"}' in o.text and "[truncated; the whole proposal is in" in o.text
+    assert json.loads((s.out / "proposal_plan.json").read_text()) == big == wb.plan_from("proposal")[0]
+    for args, msg in (({"plan": {}, "from": "proposal"}, "exactly one"), ({}, "exactly one"),
+                      ({"from": "v3"}, "no version yet"), ({"from": "best"}, 'must be "proposal"')):
+        o = wb.call("draw_plan", args)
+        assert o.is_error and msg in o.text, (args, o.text)
+    assert wb.actions == 0 and not s.versions
+    s.add("prior", None, "engine", {"label_nets": ["Q"]})
+    assert wb.plan_from("v0") == ({"label_nets": ["Q"]}, 0)
+
+
 # ============================================================================================== integration (real modules)
 def _real(name):
     try:
@@ -647,6 +905,12 @@ def test_integration_with_real_ops_and_brief(deck, tmp_path):
     assert not r1["fallbacks"] and len(s1.versions) == 2 and "Vb1" in s1.versions[1].plan["label_nets"]
     assert [v.sha for v in s1.versions] == [v.sha for v in s2.versions]
     assert r1["sha"] == r2["sha"] and r1["deliverable"] and r2["finalized_by"] == "agent"
-    dec = L.record_decisions(s1, r1["selected"])
+    dec = L.record_decisions(s1, r1["selected"], scope="all")
+    lab = [d for d in dec if d["kind"] == "label" and d["subject"] == "Vb1"]
+    assert len(lab) == 1 and lab[0]["value"] is True and lab[0]["source"] == "op" and lab[0]["reason"] == "bias line"
+    assert lab[0]["in_final"] == (r1["selected"] == 1)
     res = L.evaluate_ledger(dec, s1.drawing(r1["selected"]), s1.drawing(0))
     assert set(res["by_source"]) <= {"prior", "llm", "op", "rules"}
+    prov = [json.loads(x) for x in (s1.out / "provenance.jsonl").read_text().splitlines()]
+    assert prov[1]["base"] == 0 and prov[1]["ops"] == [{"op": "label_net", arg: "Vb1"}]
+    assert isinstance(prior, T.MemoPrior) and len(prior._memo) == 1           # one prediction for the whole test

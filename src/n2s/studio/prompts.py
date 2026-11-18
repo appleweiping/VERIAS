@@ -31,10 +31,12 @@ brief states how sure it is.
 decision. It is a statistical default learned from official drawings, not an analysis of this circuit.
 4. Edit the plan where your understanding of the circuit says the proposal is wrong: the function groups (blocks) \
 and their order, the stage order along the signal path, differential and mirror structures (one row, symmetric \
-about an axis, gates facing each other), the bias branches, the signal and feedback paths, which nets become labels \
-instead of wires (long or distant nets, clocks, bias and reference lines), and the side of each port. Keep the \
-decisions you have no reason to change.
-5. Draw the plan (draw_plan).
+about an axis, gates facing each other: pairs), the bias branches, the signal and feedback paths, which nets become \
+labels instead of wires (label_nets: long or distant nets, clocks, bias and reference lines; wire_nets: nets that \
+must stay one wire tree), and the side of each port. Keep the decisions you have no reason to change.
+5. Draw the plan (draw_plan): your edited plan as a whole, or the proposal as it is (draw_plan with from \
+"proposal") followed by your edits as plan operations applied with apply_ops, which also suits large circuits \
+whose plan is too long to retype.
 6. Look (show): study the picture and read the findings. The picture shows what the saved file contains; the checks \
 say whether it is right. Compare the drawing with how a designer would draw this circuit.
 7. Fix with operations (apply_ops): plan operations change the plan and redraw it; editor operations edit the saved \
@@ -111,7 +113,8 @@ with operations applied to v{version}; fix the largest problem first, with the s
 
 Return ONE JSON object and nothing else:
 {{"ops": [{{"op": "<operation>", "...": "<its arguments>", "reason": "<the problem it fixes>"}}], \
-"done": <true when nothing worth fixing is left>, "notes": "<what you see, what remains>"}}"""
+"done": <true when nothing worth fixing is left after these ops>, "notes": "<what you see, what remains>"}}
+The ops are applied in every case; "done": true ends the review after them (an empty "ops" list also ends it)."""
 
 RETRY = """\
 Your reply could not be used:
