@@ -49,25 +49,39 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
     pl = place(c, st, plan=plan or None, time_limit=time_limit, seed=seed)
     declared = [p_ for p_ in (c.ports or []) if p_]
     rails = {n for n in c.nets() if is_ground(n) or is_supply(n)}
-    # every declared cell port is drawn as a port (the cell interface must survive into xschem's netlist);
-    # undeclared decks fall back to name-classified ports as in round 2
-    port_nets = {n for n in c.nets() if classify_port(n) in ("in", "out", "bias", "clk")} | \
-        {p_ for p_ in declared if p_ not in rails}
+    # the declared cell ports - and only they - are drawn as ports: the cell interface must survive into xschem's
+    # netlist unchanged (an internal bias net named like a pin, e.g. VB1, is not a port of the cell). Decks without
+    # a declared interface fall back to name-classified ports as in round 2.
+    port_nets = {p_ for p_ in declared if p_ not in rails} if declared else \
+        {n for n in c.nets() if classify_port(n) in ("in", "out", "bias", "clk")}
     lnets = set(plan.get("label_nets") or []) | set(getattr(pl, "auto_labels", set()))
     sch, rung, exact = None, None, False
+    port_labelled = []                     # port nets whose route failed and were drawn with labels instead
+
+    def ok(s_):
+        ext, _ = extract(read_drawio(to_drawio(s_)))
+        # anonymous equivalence alone cannot see an unrouted port: a gate on its own net is isomorphic to a gate
+        # wired to a one-pin port net. The ports are therefore also checked by name (as xschem's netlist will be).
+        return equivalent(c, ext, "strict") and not unbound_ports(c, ext, declared)
+
     for k, pitch in enumerate(PITCH_LADDER):
         sch = realize(c, pl, st, label_nets=lnets, port_nets=port_nets, pitch=pitch)
-        ext, _ = extract(read_drawio(to_drawio(sch)))
-        if equivalent(c, ext, "strict"):
+        if ok(sch):
             rung, exact = k, True
             break
+        failed = {n for n in sch.meta.get("route_failed_nets", []) if n in port_nets and n not in lnets}
+        if failed:                         # same pitch, the unroutable port nets joined by name at their pins
+            sch2 = realize(c, pl, st, label_nets=lnets | failed, port_nets=port_nets, pitch=pitch)
+            if ok(sch2):
+                sch, rung, exact = sch2, k, True
+                port_labelled = sorted(failed)
+                break
     if not exact:
         all_nets = {n for n in c.nets() if not (is_ground(n) or is_supply(n))}
         for k, rail_labels in enumerate((False, True)):
             sch2 = realize(c, pl, st, label_nets=all_nets, port_nets=port_nets, pitch=PITCH_LADDER[-1],
                            rail_labels=rail_labels)
-            ext, _ = extract(read_drawio(to_drawio(sch2)))
-            if equivalent(c, ext, "strict"):
+            if ok(sch2):
                 sch, rung, exact = sch2, len(PITCH_LADDER) + k, True
                 break
     if rung is None:
@@ -77,7 +91,19 @@ def realize_plan(c: Circuit, plan: dict | None = None, *, time_limit: float = 5.
     dr.meta.update({"rung": rung, "exact_engine": exact, "ports": declared})
     return Realized(dr, sch, rung, exact, time.time() - t0, pl,
                     {"route_failed": sch.meta.get("route_failed_nets", []),
-                     "label_rollbacks": sch.meta.get("label_rollbacks", [])})
+                     "label_rollbacks": sch.meta.get("label_rollbacks", []), "port_labelled": port_labelled})
+
+
+def unbound_ports(c: Circuit, ext: Circuit, declared) -> list:
+    """Declared (non-rail) ports whose net in the extracted drawing does not carry the same devices as in the deck
+    (multiset of device names on the net; names are case-insensitive, MOS drain/source swaps do not matter)."""
+    from collections import Counter
+
+    def on(circ, net):
+        k = net.lower()
+        return Counter(d.name for d in circ.devices for n in d.pins.values() if n and n.lower() == k)
+
+    return [p for p in declared if p and not (is_ground(p) or is_supply(p)) and on(c, p) != on(ext, p)]
 
 
 def ensure_ports(dr: Drawing, declared: list) -> list:
@@ -86,6 +112,7 @@ def ensure_ports(dr: Drawing, declared: list) -> list:
     * A net that already carries a name-bearing label or marker in the drawing (supplies drawn with supply/ground
       markers, label-joined nets) gets an inout pin in a column at the top-left corner, joined by name - the usual
       xschem cell convention - instead of a pin drawn over its markers.
+    * A port net with no drawn pin (only implied bulks, or unconnected) gets a name-joined pin in the same column.
     * Any other net (no name on the sheet) gets its port on a short stub wire from one of its device pins, pointing
       away from the device, at the first pin whose stub crosses no other net's wire and no other device; as a last
       resort the stub is lengthened. A floating name-joined pin would otherwise start a separate net.
@@ -94,7 +121,8 @@ def ensure_ports(dr: Drawing, declared: list) -> list:
 
     have = {lab.net for lab in dr.labels if lab.kind == "port"}
     named = {lab.net for lab in dr.labels if lab.net}
-    missing = [n for n in declared if n and n not in have and n in dr.nets() | named]
+    drawn = dr.nets() | named
+    missing = [n for n in declared if n and n not in have]
     if not missing:
         return []
     g = dr.unit or 10.0
@@ -113,7 +141,10 @@ def ensure_ports(dr: Drawing, declared: list) -> list:
         return any(abs(lab.x - b[0]) < g / 2 and abs(lab.y - b[1]) < g / 2 for lab in dr.labels)
 
     for net in missing:
-        if net in named:
+        # name-joined: nets already named on the sheet, and nets drawn nowhere - a port that only reaches implied
+        # bulks (3-terminal symbols carry it as their body attribute, e.g. VDD of an LDO whose sources sit on VIN) or
+        # nothing at all; xschem joins the pin to that net by its name
+        if net in named or net not in drawn:
             by_name.append(net)
             dr.labels.append(DLabel(net, x0 - 8 * g, y0 + k * 3 * g, "port", net, "inout"))
             k += 1
