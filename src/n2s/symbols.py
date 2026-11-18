@@ -250,6 +250,11 @@ def subckt_symbol(name: str, n_pins: int, pin_names=None, label: str | None = No
         sides[block_pin_side(x)].append(x)
     if not sides["L"] and len(sides["R"]) > 1:   # all outputs: keep one on the left for readability
         sides["L"].append(sides["R"].pop(0))
+    if not (sides["R"] or sides["T"] or sides["B"]) and len(sides["L"]) >= 3:
+        # no side information (e.g. a centre-tapped inductor n1 n2 n3): three or more pins crowded on one edge
+        # block each other's escapes (a rail marker on one covers the next), so split them like a generic block
+        k = len(sides["L"]) // 2
+        sides["R"], sides["L"] = sides["L"][-k:], sides["L"][:-k]
     rows = max(len(sides["L"]), len(sides["R"]), 1)
     cols = max(len(sides["T"]), len(sides["B"]), 1)
     h = (rows + 1) * 20

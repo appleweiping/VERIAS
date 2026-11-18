@@ -42,3 +42,7 @@
      (`netlist.model_cards`, `Session.models`; ops' blame path too).
    - ar-510: a block's top-side VDD pin tied to ground had no rail marker at any pitch (rung 5, all labels, even for
      the oracle plan); a block pin whose rail faces the wrong side now gets the upside-down marker (rung 0).
+10. Re-measured after 9: 60/60 hierarchical dev pairs deliverable (48 at rung 0). The last all-label case (ag-1131, a
+    centre-tapped inductor block n1 n2 n3): pins without side information all went to the left edge 20 units apart,
+    and the VDD marker on one blocked the middle pin's escape at every pitch. Three or more such pins are now split
+    left/right like a generic block -> rung 0.
