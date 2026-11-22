@@ -2,6 +2,7 @@
 
   r7      data/external/r7_bench/<id>       data/r7_bench/manifest.json   splits dev / val / test (round 7)
   core40  data/external/r8_core40/<id>      data/r8_core40/manifest.json  split core40 (AMSchem Core40, B1)
+  align   data/external/r8_align/<id>       data/r8_align/manifest.json   split align (ALIGN designs, B3; no reference)
 
 Pair ids are unique across benchmarks, so a pair's directory follows from its id (`BENCH / pid`), and `manifest()`
 is the union of the manifests (each record carries its own split). The knowledge built from dev official drawings
@@ -15,7 +16,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 BENCHES = {"r7": (ROOT / "data/external/r7_bench", ROOT / "data/r7_bench/manifest.json"),
-           "core40": (ROOT / "data/external/r8_core40", ROOT / "data/r8_core40/manifest.json")}
+           "core40": (ROOT / "data/external/r8_core40", ROOT / "data/r8_core40/manifest.json"),
+           "align": (ROOT / "data/external/r8_align", ROOT / "data/r8_align/manifest.json")}
 
 
 @lru_cache(maxsize=1)
@@ -46,9 +48,20 @@ class _Bench:
 
 
 BENCH = _Bench()
-# splits locked until the freeze: our test split and AMSchem Core40 (an external test benchmark: no method or
-# constant is chosen on it; the harnesses refuse it without --i-am-frozen)
-LOCKED = ("test", "core40")
+# splits locked until the freeze: our test split, AMSchem Core40 and the ALIGN designs (external test benchmarks: no
+# method or constant is chosen on them; the harnesses refuse them without --i-am-frozen)
+LOCKED = ("test", "core40", "align")
+# splits without official drawings: scored reference-free (validity, crossings, bends, overlaps, util, cost)
+REFERENCE_FREE = ("align",)
+
+
+def reference(pid: str):
+    """The pair's official drawing (n2s.drawing.Drawing), or None for a reference-free pair (no reference.json)."""
+    p = pair_dir(pid) / "reference.json"
+    if not p.exists():
+        return None
+    from .drawing import Drawing
+    return Drawing.from_json(p.read_text())
 
 
 def manifest() -> dict:

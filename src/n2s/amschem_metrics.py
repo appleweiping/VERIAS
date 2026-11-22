@@ -26,7 +26,7 @@ AMSchem's definitions, and how each is computed here:
 Not specified by AMSchem and fixed here, so the same rule scores every method: comparable pairs = every pair of matched
 instances; ties |dx| == |dy| read as left / right; orientation through pin geometry rather than symbol rotation.
 
-    scores(cand, ref, deliverable=True, dmap=None) -> dict
+    scores(cand, ref, deliverable=True, dmap=None) -> dict   (ref None: reference-free counts only)
     aggregate(rows, key) -> {"n", "valid", <metric>: mean with invalid = 0}
 """
 from __future__ import annotations
@@ -77,7 +77,12 @@ def r_overlap(d: Drawing) -> int:
     return sum(1 for f in check(d) if f.get("code") == "wire_through_device" and f.get("severity") == "warning")
 
 
-def scores(cand: Drawing, ref: Drawing, deliverable: bool = True, dmap: dict | None = None) -> dict:
+def scores(cand: Drawing, ref: Drawing | None, deliverable: bool = True, dmap: dict | None = None) -> dict:
+    if ref is None:                  # a reference-free pair (benchmark B3): the absolute counts, no S_* score
+        cx, cb, ov = len(crossing_points(cand)), len(bend_points(cand)), r_overlap(cand)
+        return {"deliverable": bool(deliverable), "R_overlap": ov, "valid_amschem": bool(deliverable) and ov == 0,
+                "crossings": cx, "crossings_ref": None, "bends": cb, "bends_ref": None,
+                **{k: None for k in S_KEYS}, "n_pairs": 0, "n_orient": 0, "n_matched": 0, "n_ref": None}
     dmap = dmap or {n: n for n in cand.devices if n in ref.devices}
     common = [(c, r) for c, r in dmap.items() if c in cand.devices and r in ref.devices]
     cc = {c: cand.devices[c].center() for c, _ in common}

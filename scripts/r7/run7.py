@@ -38,7 +38,7 @@ sys.path.insert(0, str(ROOT / "src"))
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_v, "1")
 
-from n2s.benches import BENCH, LOCKED, manifest as _manifest  # noqa: E402 - r7 pairs and AMSchem Core40 (round 8)
+from n2s.benches import BENCH, LOCKED, REFERENCE_FREE, manifest as _manifest, reference  # noqa: E402 - r7, Core40, ALIGN
 RUNS = ROOT / "runs/r7"
 HARNESS = "run7"
 PRIOR_DEV = ROOT / "models/r7/layout_prior_devholdout.pkl"
@@ -127,13 +127,13 @@ def weave_record(deck: str, ref, pid: str) -> dict:
     dr, _rep = DC.resolve_nets(dr)
     geo = geometric_connectivity(dr)
     ok = bool(info.get("match")) and not geo["unreachable"] and not geo["shorts"]
-    ident = {n: n for n in dr.devices if n in ref.devices}
+    ident = {n: n for n in dr.devices if n in ref.devices} if ref is not None else {}
     out = {"deliverable": ok, "validity_basis": "Weave round-trip MATCH + geometric check (LTspice output)",
            "weave": {"match": info.get("match"), "t_gen": info.get("t_gen"), "stdout": info.get("stdout"),
                      "unreachable": geo["unreachable"], "shorts": geo["shorts"]},
            "df_named": F.score(dr, ref, ident) if ident else None,
            "amschem": AM.scores(dr, ref, deliverable=ok), "compact": F.compactness(dr),
-           "compact_ref": F.compactness(ref), "gen_time": info.get("t_gen")}
+           "compact_ref": F.compactness(ref) if ref is not None else None, "gen_time": info.get("t_gen")}
     return out
 
 
@@ -161,7 +161,7 @@ def run_one(args):
         if out.exists():
             shutil.rmtree(out)
         deck = (BENCH / pid / "input.sp").read_text()
-        ref = Drawing.from_json((BENCH / pid / "reference.json").read_text())
+        ref = reference(pid)                        # None on a reference-free benchmark (B3: ALIGN)
         if arm == "weave":
             rec.update(weave_record(deck, ref, pid))
             raise _Native()
@@ -203,15 +203,16 @@ def run_one(args):
             s.finalize(v.idx)
         if (Path(v.dir) / "drawing.json").exists():
             dr = s.drawing(v.idx)                   # read back from the saved file
-            ident = {n: n for n in dr.devices if n in ref.devices}
-            rec["df_named"] = F.score(dr, ref, ident) if ident else None
             rec["amschem"] = AM.scores(dr, ref, deliverable=bool(v.deliverable))   # AMSchem Eq. 14-16 (round 8)
-            try:
-                rec["df_best"] = F.best_score(dr, ref)
-            except Exception as e:  # noqa: BLE001
-                rec["df_best_error"] = f"{type(e).__name__}: {str(e)[:120]}"
             rec["compact"] = F.compactness(dr)
-            rec["compact_ref"] = F.compactness(ref)
+            if ref is not None:
+                ident = {n: n for n in dr.devices if n in ref.devices}
+                rec["df_named"] = F.score(dr, ref, ident) if ident else None
+                try:
+                    rec["df_best"] = F.best_score(dr, ref)
+                except Exception as e:  # noqa: BLE001
+                    rec["df_best_error"] = f"{type(e).__name__}: {str(e)[:120]}"
+                rec["compact_ref"] = F.compactness(ref)
     except _Native:
         pass
     except Exception as e:  # noqa: BLE001
@@ -251,6 +252,9 @@ def main(argv=None) -> int:
                               "models/r7/layout_prior.pkl"))
     if a.split in LOCKED and not a.i_am_frozen:
         print(f"refused: the {a.split} split is locked until the freeze (pass --i-am-frozen at the frozen tag)")
+        return 2
+    if a.split in REFERENCE_FREE and a.arm in ("oracle", "oracle_pin"):
+        print(f"refused: the {a.arm} arm reads the official drawing, and the {a.split} split has none")
         return 2
     from n2s.provenance import code_version
     code = code_version()

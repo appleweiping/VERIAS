@@ -39,7 +39,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from n2s.benches import BENCH, LOCKED, manifest as _manifest  # noqa: E402 - r7 pairs and AMSchem Core40 (round 8)
+from n2s.benches import BENCH, LOCKED, manifest as _manifest, reference  # noqa: E402 - r7, Core40, ALIGN (round 8)
 RUNS = ROOT / "runs/r7"
 CACHE = RUNS / "llm_cache"
 ARM = "llm_direct"
@@ -98,10 +98,12 @@ def one(pid, split, rules_text, rounds, profile, ledger, code=None, *, arm=ARM, 
         idx = r["final"] if r["final"] is not None else (len(vs) - 1 if vs else None)
         if idx is not None and (out / f"v{idx}" / "drawing.json").exists():
             d = Drawing.from_json((out / f"v{idx}" / "drawing.json").read_text())
-            ref = Drawing.from_json((BENCH / pid / "reference.json").read_text())
-            ident = {n: n for n in d.devices if n in ref.devices}
+            ref = reference(pid)                     # None on a reference-free benchmark (B3: ALIGN)
+            ident = {n: n for n in d.devices if n in ref.devices} if ref is not None else {}
             rec["df_named"] = F.score(d, ref, ident) if ident else None
             rec["amschem"] = AM.scores(d, ref, deliverable=bool(rec.get("deliverable")))   # AMSchem Eq. 14-16
+            if ref is None:
+                rec["reference_free"] = True
             rec["compact"] = F.compactness(d)
             rec["scored_version"] = idx
         if idx is not None and idx < len(vs):           # as run7 / run_studio: what the framework completed

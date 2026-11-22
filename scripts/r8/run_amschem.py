@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts/r7"))
 
 import run_eesch as RE  # noqa: E402
-from n2s.benches import BENCH, LOCKED  # noqa: E402
+from n2s.benches import BENCH, LOCKED, reference  # noqa: E402
 
 HARNESS = "run_amschem"
 MODES = {"amschem": "full", "amschem_direct": "direct", "amschem_direct_fewshot": "direct_fewshot"}
@@ -45,7 +45,7 @@ def run_pair(pid: str, split: str, out_root, client_factory, arm: str, *, code=N
         if out.exists():
             shutil.rmtree(out)
         deck = (BENCH / pid / "input.sp").read_text()
-        ref = Drawing.from_json((BENCH / pid / "reference.json").read_text())
+        ref = reference(pid)                           # None on a reference-free benchmark (B3: ALIGN)
         res = AM.run(deck, out, client_factory(), pid, mode=mode, render=render)
         s, v = res["session"], res["version"]
         c = (v.checks or {}) if v is not None else {}

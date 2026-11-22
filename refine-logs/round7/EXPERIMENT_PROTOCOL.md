@@ -401,7 +401,7 @@ results/r8/val60_c2.md and val60_c2_ablations.md. The method ran live; its K2 / 
     reported subset is the longest completed prefix of its run order, at least 15 pairs.
   - **B1 Core40 (40):** every arm above except EEschematic, which runs on Core40 only after test_eesch, under the
     same prefix rule.
-  - **B3 (ALIGN, reference-free):** its harness and sample are registered in a later amendment, before it runs.
+  - **B3 (ALIGN, reference-free):** registered below ("Benchmark B3"), before it runs.
 - **Run order.** The main comparisons complete first if the budget ends.
   1. The deterministic arms on the full test split and on Core40 (no model calls).
   2. The method on test_llm, then its replays.
@@ -420,6 +420,37 @@ results/r8/val60_c2.md and val60_c2_ablations.md. The method ran live; its K2 / 
   | AMSchem 3-stage | 7.1 | 48k |
   | a K1 ablation | about 1.6 | 16k |
   | EEschematic | about 71 | 182k |
+
+**Benchmark B3: ALIGN, reference-free (registered 2026-11-22, before any B3 run).**
+- **Pairs.** `data/r8_align/manifest.json` (scripts/r8/import_align.py), split `align`, locked like test. 50 pairs:
+  - the 39 ALIGN-public example designs as shipped (`al_*`; 16 hierarchical);
+  - 11 flattened top cells (`alf_*`) of the hierarchical designs that flatten fully (n2s.datasets.load_spice_top,
+    as round 2 drew ALIGN). They include test_vga (156 devices) and the 978-device stress case mimo_bulk.
+  - No official drawing exists. 8 pairs share a topology family with dev pairs; they are reported, not excluded,
+    since no reference is read.
+- **Scoring, reference-free.** No DF-X. The AMSchem block keeps the absolute counts and no S_* score, because
+  AMSchem's S_cross / S_bend are relative to a reference:
+  - deliverable (the gate);
+  - valid (deliverable and R_overlap 0);
+  - R_overlap, crossings, bends, util;
+  - time, calls, output tokens.
+
+  The harness change is evaluation only (n2s.benches.reference / REFERENCE_FREE, amschem_metrics.scores with no
+  reference, the harnesses' scoring blocks; tests/round8/test_reference_free.py). B3 records are at that later
+  commit; `git diff r8-freeze -- src` touches only n2s/benches.py and n2s/amschem_metrics.py.
+- **Arms.**
+  - Deterministic (all 50): rules, prior, elk, vb_planner, ac_shelf, weave. The oracle arms need a reference and are
+    refused.
+  - Model arms: the method `llm_draft` with its replays `draft_only` and `-nosel`; LLM-direct; amschem,
+    amschem_direct and amschem_direct_fewshot.
+    - They run on the 38 as-shipped designs other than mimo_bulk.
+    - The method also runs on the 10 flattened views other than mimo_bulk's, for the scaling experiment E4.
+    - mimo_bulk (978 devices) is drawn by the deterministic arms only: an LLM-written 978-device file is outside every
+      model arm's output budget. That is stated with the table.
+- **Reported.**
+  - By size bin (≤ 10, 11–25, 26–63, > 63 devices) and by view (as shipped / flattened).
+  - The hierarchical designs: cells preserved and verified by xschem's netlist of the saved hierarchy (E8).
+- **When.** The deterministic arms run after lane T1's test pass. The model arms run after stage 6 (EEschematic).
 
 **Exemplar copy C, by sibling status.**
 - On val, the C gain (and the R5 (b) exemplar effect) is reported split by the id distance of query and exemplar:

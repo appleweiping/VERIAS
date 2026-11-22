@@ -80,7 +80,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from n2s.benches import BENCH, LOCKED, manifest as _manifest  # noqa: E402 - r7 pairs and AMSchem Core40 (round 8)
+from n2s.benches import BENCH, LOCKED, manifest as _manifest, reference  # noqa: E402 - r7, Core40, ALIGN (round 8)
 MANIFEST = ROOT / "data/r7_bench/manifest.json"
 DEV_SUBSETS = ROOT / "data/r7_bench/DEV_SUBSETS.json"
 TEST_SUBSETS = ROOT / "data/r7_bench/TEST_SUBSETS.json"
@@ -224,9 +224,11 @@ def evaluate(s, v, delivered: bool, ref) -> dict:
         dr = s.drawing(v.idx)
         out["readback"] = "drawing.json"
     out["scored_version"] = v.idx
+    out["amschem"] = AM.scores(dr, ref, deliverable=bool(delivered))   # AMSchem Eq. 14-16 (round 8)
+    if ref is None:                    # a reference-free pair (benchmark B3): no fidelity, the drawing's own counts
+        return {**out, "df_named": None, "reference_free": True, "compact": F.compactness(dr)}
     ident = {n: n for n in dr.devices if n in ref.devices}
     out["df_named"] = F.score(dr, ref, ident) if ident else None
-    out["amschem"] = AM.scores(dr, ref, deliverable=bool(delivered))   # AMSchem Eq. 14-16 (round 8)
     out["df_identity_devices"] = len(ident)
     try:
         out["df_best"] = F.best_score(dr, ref)
@@ -284,7 +286,7 @@ def run_pair(pid: str, split: str, out_root, client_factory, *, code: dict | Non
         if out.exists():
             shutil.rmtree(out)
         deck = (BENCH / pid / "input.sp").read_text()
-        ref = Drawing.from_json((BENCH / pid / "reference.json").read_text())
+        ref = reference(pid)                           # None on a reference-free benchmark (B3: ALIGN)
         client = client_factory()
         res = E7.run(deck, out, client, pid, max_calls=max_calls, render=render, time_limit=time_limit)
         s, v = res["session"], res["version"]

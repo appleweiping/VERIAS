@@ -8,7 +8,7 @@ in `THIRD_PARTY.md`.
 | Path | Content | Benchmarks |
 |---|---|---|
 | `raw/analoggenie.jsonl` | 2,950 AnalogGenie circuits as chat records: a textual description (user turn) and the SPICE netlist (assistant turn). This is the file distributed in the Masala-CHAI repository (commit `fc61c04`), byte-identical | AG-dev (`ag_main`), AG-test (`ag_test`), anonymized (`anon`, `anon_test`), ablation subset (`ag_abl`) |
-| `raw/align_examples/` | 39 SPICE netlists from `examples/` of ALIGN-public (commit `8d3cc2e`) | ALIGN (`align_main`: 33 designs with ≤ 500 devices; the 978-device stress case is `align_xxl`) |
+| `raw/align_examples/` | 39 SPICE netlists from `examples/` of ALIGN-public (commit `8d3cc2e`) | ALIGN (`align_main`: 33 designs with ≤ 500 devices; the 978-device stress case is `align_xxl`) ; round 8: benchmark B3, `r8_align/manifest.json` (split `align`, reference-free; 39 designs as shipped + 11 flattened views; `scripts/r8/import_align.py`) |
 | `raw/circuits_ltspice/` | Snapshot of the Circuits-LTSpice repository (commit `e370cfe`), with 131 LTspice `.asc` drawings. Netlists are extracted from the drawings, which serve as human references | Circuits-LTSpice (`ltspice`: 52 distinct circuits using only basic symbols) |
 
 ## Selection rules

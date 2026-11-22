@@ -77,7 +77,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from n2s.benches import BENCH, LOCKED, manifest as _manifest  # noqa: E402 - r7 pairs and AMSchem Core40 (round 8)
+from n2s.benches import BENCH, LOCKED, manifest as _manifest, reference  # noqa: E402 - r7, Core40, ALIGN (round 8)
 MANIFEST = ROOT / "data/r7_bench/manifest.json"
 SUBSETS = ROOT / "data/r7_bench/TEST_SUBSETS.json"
 RUNS = ROOT / "runs/r7"
@@ -178,9 +178,12 @@ def evaluate(s, delivered, last, ref) -> dict:
     else:
         dr = s.drawing(idx)
         out["readback"] = "drawing.json"
+    out["amschem"] = AM.scores(dr, ref, deliverable=delivered is not None)   # AMSchem Eq. 14-16 (round 8)
+    if ref is None:                    # a reference-free pair (benchmark B3): no fidelity, the drawing's own counts
+        out["compact" if delivered is not None else "compact_last"] = F.compactness(dr)
+        return {**out, "df_named": None, "reference_free": True}
     ident = {n: n for n in dr.devices if n in ref.devices}
     df = F.score(dr, ref, ident) if ident else None
-    out["amschem"] = AM.scores(dr, ref, deliverable=delivered is not None)   # AMSchem Eq. 14-16 (round 8)
     out["compact_ref"] = F.compactness(ref)
     if delivered is None:
         out.update({"df_named": None, "df_last": df, "df_last_version": idx, "compact_last": F.compactness(dr)})
@@ -254,6 +257,8 @@ def o2(s, cands, selected, ref, exclude=()) -> dict | None:
     the candidates (merge review finding 7: o2 could name one as the best, overstating the regret) and recorded."""
     from n2s import fidelity as F
 
+    if ref is None:                     # a reference-free pair: no oracle
+        return None
     ds = {}
     skip = {x for x in exclude if x is not None}
     for i in dict.fromkeys(x for x in cands if x is not None and x not in skip):
@@ -578,7 +583,7 @@ def run_pair(pid: str, arm: str, split: str, out_root, *, client_factory=None, p
         if out.exists():
             shutil.rmtree(out)
         deck = (BENCH / pid / "input.sp").read_text()
-        ref = Drawing.from_json((BENCH / pid / "reference.json").read_text())
+        ref = reference(pid)                           # None on a reference-free benchmark (B3: ALIGN)
         render = bool(render or model)                 # the model looks at the picture (repair, look -> fix)
         s = Session(deck, out, pid, render=render, time_limit=time_limit)
         if model:                                       # the drafting mechanics this pair's prompts carry
