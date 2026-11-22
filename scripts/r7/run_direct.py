@@ -35,7 +35,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-BENCH = ROOT / "data/external/r7_bench"
+from n2s.benches import BENCH, LOCKED, manifest as _manifest  # noqa: E402 - r7 pairs and AMSchem Core40 (round 8)
 RUNS = ROOT / "runs/r7"
 CACHE = RUNS / "llm_cache"
 ARM = "llm_direct"
@@ -125,8 +125,8 @@ def main(argv=None, client_factory=None) -> int:
     ap.add_argument("--cache-dir", default="", help="replay cache (default $N2S_CACHE_DIR, else runs/r7/llm_cache)")
     ap.add_argument("--cache-mode", default="", help="readwrite | read | write | off (default $N2S_CACHE_MODE)")
     a = ap.parse_args(argv)
-    if a.split == "test":
-        print("refused: test is locked")
+    if a.split in LOCKED:
+        print(f"refused: {a.split} is locked until the freeze")
         return 2
     from n2s.provenance import code_version
 
@@ -146,7 +146,7 @@ def main(argv=None, client_factory=None) -> int:
     out_root = Path(a.out_root)
     cache = a.cache_dir or os.environ.get("N2S_CACHE_DIR") or str(CACHE)
     mode = a.cache_mode or os.environ.get("N2S_CACHE_MODE") or None
-    man = json.loads((ROOT / "data/r7_bench/manifest.json").read_text())
+    man = _manifest()
     pool = [r for r in man["pairs"] if r["split"] == a.split and r["reference"].startswith("exact")]
     if a.ids:
         ids = a.ids.split(",")

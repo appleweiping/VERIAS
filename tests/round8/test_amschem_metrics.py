@@ -88,3 +88,15 @@ def test_reference_pins_take_the_netlist_roles_and_correspond():
     assert ref.meta["implicit_pins"] == {"M1": {"b": "VSS"}}
     chk = A.correspondence(ref, circ)
     assert not chk["problems"]
+
+
+def test_benchmark_registry_resolves_pairs_and_locks_core40():
+    from n2s import benches
+    assert "core40" in benches.LOCKED and "test" in benches.LOCKED
+    man = benches.manifest()["pairs"]
+    splits = {r["split"] for r in man}
+    assert {"dev", "val", "test"} <= splits
+    core = [r for r in man if r["split"] == "core40"]
+    if core:                                           # the import ran (data/r8_core40/manifest.json committed)
+        assert len(core) == 40 and benches.pair_dir(core[0]["id"]).parent.name == "r8_core40"
+    assert benches.pair_dir("ag-1047").parent.name == "r7_bench"

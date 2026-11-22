@@ -25,7 +25,8 @@ from pptx.dml.color import RGBColor
 from pptx.util import Emu, Inches, Pt
 
 ROOT = Path(__file__).resolve().parents[2]
-BENCH = ROOT / "data/external/r7_bench"
+sys.path.insert(0, str(ROOT / "src"))
+from n2s.benches import BENCH, manifest as _manifest  # noqa: E402 - r7 pairs and AMSchem Core40 (round 8)
 W, H = Inches(13.333), Inches(7.5)
 RUNS = ROOT / "runs/r7"                  # the runs root (--root)
 
@@ -153,7 +154,7 @@ def main() -> int:
     a = ap.parse_args()
     global RUNS
     RUNS = Path(a.root) if Path(a.root).is_absolute() else ROOT / a.root
-    man = {r["id"]: r for r in json.loads((ROOT / "data/r7_bench/manifest.json").read_text())["pairs"]}
+    man = {r["id"]: r for r in _manifest()["pairs"]}
     done_after = set()
     pa = RUNS / a.split / f"{a.after}.jsonl"
     if pa.exists():

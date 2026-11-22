@@ -80,7 +80,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-BENCH = ROOT / "data/external/r7_bench"
+from n2s.benches import BENCH, LOCKED, manifest as _manifest  # noqa: E402 - r7 pairs and AMSchem Core40 (round 8)
 MANIFEST = ROOT / "data/r7_bench/manifest.json"
 DEV_SUBSETS = ROOT / "data/r7_bench/DEV_SUBSETS.json"
 TEST_SUBSETS = ROOT / "data/r7_bench/TEST_SUBSETS.json"
@@ -96,12 +96,12 @@ def select_ids(split: str, *, ids: str = "", subset: str = "", per_tier: int = 0
                frozen: bool = False) -> list:
     """The pairs of a run (module docstring). Raises PermissionError for a locked test split, ValueError for unknown
     pairs or subsets."""
-    if split == "test" and not frozen:
-        raise PermissionError("the test split is locked until the freeze (pass --i-am-frozen at the frozen tag)")
+    if split in LOCKED and not frozen:
+        raise PermissionError(f"the {split} split is locked until the freeze (pass --i-am-frozen at the frozen tag)")
     if not (ids or subset or per_tier or limit):
         raise ValueError("no pairs selected: pass --ids, --subset, --per-tier or --limit (a whole split is never "
                          "run by default)")
-    man = [r for r in json.loads(MANIFEST.read_text())["pairs"] if r["split"] == split]
+    man = [r for r in _manifest()["pairs"] if r["split"] == split]
     if split == "test":
         allowed = set(json.loads(TEST_SUBSETS.read_text())["test_llm"])
         man = [r for r in man if r["id"] in allowed]
@@ -339,8 +339,8 @@ def main(argv=None, client_factory=None, code: dict | None = None) -> int:
     ap.add_argument("--i-am-frozen", action="store_true")
     a = ap.parse_args(argv)
 
-    if a.split == "test" and not a.i_am_frozen:
-        print("refused: the test split is locked until the freeze (pass --i-am-frozen at the frozen tag)")
+    if a.split in LOCKED and not a.i_am_frozen:
+        print(f"refused: the {a.split} split is locked until the freeze (pass --i-am-frozen at the frozen tag)")
         return 2
     from n2s.baselines import eeschematic7 as E7
 

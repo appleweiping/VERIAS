@@ -15,7 +15,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CODE_PATHS = ("src", "scripts", "configs", "models", "data/r7_bench")
+CODE_PATHS = ("src", "scripts", "configs", "models", "data/r7_bench", "data/r8_core40")
 _CODE: dict = {}
 
 

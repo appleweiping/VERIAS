@@ -77,7 +77,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-BENCH = ROOT / "data/external/r7_bench"
+from n2s.benches import BENCH, LOCKED, manifest as _manifest  # noqa: E402 - r7 pairs and AMSchem Core40 (round 8)
 MANIFEST = ROOT / "data/r7_bench/manifest.json"
 SUBSETS = ROOT / "data/r7_bench/TEST_SUBSETS.json"
 RUNS = ROOT / "runs/r7"
@@ -94,7 +94,7 @@ REFUSED = {"rules": "run7.py's rules arm (the engineering reference); run it wit
 
 # ===================================================================================================== pairs
 def manifest() -> dict:
-    return {r["id"]: r for r in json.loads(MANIFEST.read_text())["pairs"]}
+    return {r["id"]: r for r in _manifest()["pairs"]}
 
 
 def select_ids(split: str, *, ids=None, ids_file=None, per_tier: int = 0, limit: int = 0, model_arm: bool = False,
@@ -103,8 +103,8 @@ def select_ids(split: str, *, ids=None, ids_file=None, per_tier: int = 0, limit:
     --ids-file, stratified by --per-tier (first N per complexity tier in sha256(id) order) or cut by --limit (first N
     in sha256(id) order). Test: refused unless frozen; model arms only on the pre-registered test_llm subset."""
     man = man if man is not None else manifest()
-    if split == "test" and not frozen:
-        raise PermissionError("the test split is locked until the freeze (pass --i-am-frozen at the frozen tag)")
+    if split in LOCKED and not frozen:
+        raise PermissionError(f"the {split} split is locked until the freeze (pass --i-am-frozen at the frozen tag)")
     pool = [r for r in man.values() if r["split"] == split]
     if split == "test" and model_arm:
         sub = set(json.loads(SUBSETS.read_text())["test_llm"])

@@ -38,7 +38,7 @@ sys.path.insert(0, str(ROOT / "src"))
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_v, "1")
 
-BENCH = ROOT / "data/external/r7_bench"
+from n2s.benches import BENCH, LOCKED, manifest as _manifest  # noqa: E402 - r7 pairs and AMSchem Core40 (round 8)
 RUNS = ROOT / "runs/r7"
 HARNESS = "run7"
 PRIOR_DEV = ROOT / "models/r7/layout_prior_devholdout.pkl"
@@ -202,8 +202,8 @@ def main(argv=None) -> int:
     if not a.prior:
         a.prior = str(ROOT / ("models/r7/layout_prior_devholdout.pkl" if a.split == "dev" else
                               "models/r7/layout_prior.pkl"))
-    if a.split == "test" and not a.i_am_frozen:
-        print("refused: the test split is locked until the freeze (pass --i-am-frozen at the frozen tag)")
+    if a.split in LOCKED and not a.i_am_frozen:
+        print(f"refused: the {a.split} split is locked until the freeze (pass --i-am-frozen at the frozen tag)")
         return 2
     from n2s.provenance import code_version
     code = code_version()
@@ -214,7 +214,7 @@ def main(argv=None) -> int:
     if leak and not a.i_know_prior_leaks:
         print(f"refused: {leak}")
         return 2
-    man = json.loads((ROOT / "data/r7_bench/manifest.json").read_text())
+    man = _manifest()
     ids = [r["id"] for r in man["pairs"] if r["split"] == a.split]
     if a.ids:
         want = set(a.ids.split(","))

@@ -403,7 +403,8 @@ def main() -> int:
     global DFX
     DFX = a.dfx
     arms = a.arms.split(",")
-    man = {r["id"]: r for r in json.loads((ROOT / "data/r7_bench/manifest.json").read_text())["pairs"]}
+    from n2s.benches import manifest as _manifest
+    man = {r["id"]: r for r in _manifest()["pairs"]}
     data = {arm: load(a.split, arm, a.root or None) for arm in arms}
     vprobs = [x for arm, rows in data.items() for x in version_problems(arm, rows)]
     if vprobs:
