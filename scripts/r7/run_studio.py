@@ -159,6 +159,7 @@ def evaluate(s, delivered, last, ref) -> dict:
     """run7.py's record fields for the delivered version (or, when nothing was delivered, the last drawn version up
     to `last`, whose fidelity goes to df_last)."""
     from n2s import fidelity as F
+    from n2s import amschem_metrics as AM
 
     out = {"deliverable": delivered is not None}
     idx = delivered if delivered is not None else _last_drawn(s, last)
@@ -179,6 +180,7 @@ def evaluate(s, delivered, last, ref) -> dict:
         out["readback"] = "drawing.json"
     ident = {n: n for n in dr.devices if n in ref.devices}
     df = F.score(dr, ref, ident) if ident else None
+    out["amschem"] = AM.scores(dr, ref, deliverable=delivered is not None)   # AMSchem Eq. 14-16 (round 8)
     out["compact_ref"] = F.compactness(ref)
     if delivered is None:
         out.update({"df_named": None, "df_last": df, "df_last_version": idx, "compact_last": F.compactness(dr)})

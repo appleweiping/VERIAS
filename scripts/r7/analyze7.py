@@ -60,6 +60,8 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT / "src") not in sys.path:            # n2s.benches / n2s.amschem_metrics when run as a script
+    sys.path.insert(0, str(ROOT / "src"))
 TERMS = ["tau_x_abs", "tau_y_pos", "row_ari", "col_ari", "orient_inv", "pair_recall", "port_side", "label_f1"]
 DFX_DEFAULT = 2                     # n2s.fidelity.DFX_VERSION (not imported: the analyzer runs without the package)
 DFX = DFX_DEFAULT                   # the version this run reads (--dfx)
@@ -171,6 +173,38 @@ def coupling_completions(data, pairs) -> dict:
         got = [r.get("couplings_added") or [] for r in rs]
         out[arm] = (sum(1 for g in got if g), sum(len(g) for g in got), sum(1 for r in rs if "couplings_added" not in r))
     return out
+
+
+def amschem_table(data, pairs, man) -> list:
+    """AMSchem's metrics (n2s.amschem_metrics; arXiv:2611.12333 Eq. 14-16) per arm and tier: Valid % (our gate and no
+    wire through an unrelated body), S_cross / S_bend / S_rel / S_orient with invalid and failed outputs scored 0 (as
+    AMSchem reports them), R_overlap over the drawn outputs. Tiers: AMSchem's own on core40 (Easy <= 9, Medium 10-19,
+    Hard >= 20 devices), ours elsewhere."""
+    from n2s import amschem_metrics as AM
+
+    out = ["## AMSchem metrics (Valid; S_* with invalid outputs scored 0; R_overlap over drawn outputs)", "",
+           "| arm | tier | n | Valid % | S_cross | S_bend | S_rel | S_orient | R_overlap | records without the field |",
+           "|---|---|---|---|---|---|---|---|---|---|"]
+    for arm, rows in data.items():
+        groups = {}
+        for p in pairs:
+            if p not in rows:
+                continue
+            m = man.get(p, {})
+            groups.setdefault(m.get("tier_amschem") or m.get("complexity") or "?", []).append(rows[p])
+        order = [g for g in ("easy", "medium", "hard", "simple", "complex") if g in groups]
+        for g in ["all"] + order:
+            rs = [r for x in groups.values() for r in x] if g == "all" else groups[g]
+            am = [r.get("amschem") for r in rs]
+            if all(x is None for x in am):         # records made before the field (re-score: scripts/r8/add_amschem.py)
+                out.append(f"| {arm} | {g} | {len(am)} | – | – | – | – | – | – | {len(am)} |")
+                continue
+            agg = AM.aggregate(am)
+            f = lambda v: "–" if v is None else f"{v:.4f}"                      # noqa: E731
+            out.append(f"| {arm} | {g} | {agg['n']} | {f(None if agg['valid'] is None else 100 * agg['valid'])} | "
+                       f"{f(agg['S_cross'])} | {f(agg['S_bend'])} | {f(agg['S_rel'])} | {f(agg['S_orient'])} | "
+                       f"{f(agg['R_overlap'])} | {sum(1 for x in am if x is None)} |")
+    return out + [""]
 
 
 # model arms whose requests never carry the house rules (the EEschematic arm: its own prompts)
@@ -503,6 +537,7 @@ def main() -> int:
             + f" | {sum(1 for r in rs if r.get('budget_hit'))} | "
             f"{sum(1 for v in infra.values() if any(x == arm for x, _e in v))} | {reruns} |")
     lines.append("")
+    lines += amschem_table(data, pairs, man)
     lines.append("## Coupling completions (K cards the drawing lacked, written by the framework's gate)")
     lines.append("")
     lines.append("| arm | pairs with completions | cards completed | records without the field |")

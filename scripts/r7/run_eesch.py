@@ -206,6 +206,7 @@ def evaluate(s, v, delivered: bool, ref) -> dict:
     """run7.py's fidelity fields for the staged version: the delivered drawing read back from its saved file (sha
     checked), else the staged version's read-back drawing.json."""
     from n2s import fidelity as F
+    from n2s import amschem_metrics as AM
     from n2s.io import xschem as XS
     from n2s.studio.session import sha256
 
@@ -225,6 +226,7 @@ def evaluate(s, v, delivered: bool, ref) -> dict:
     out["scored_version"] = v.idx
     ident = {n: n for n in dr.devices if n in ref.devices}
     out["df_named"] = F.score(dr, ref, ident) if ident else None
+    out["amschem"] = AM.scores(dr, ref, deliverable=bool(delivered))   # AMSchem Eq. 14-16 (round 8)
     out["df_identity_devices"] = len(ident)
     try:
         out["df_best"] = F.best_score(dr, ref)

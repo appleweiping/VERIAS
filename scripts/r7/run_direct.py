@@ -61,6 +61,7 @@ def arm_label(rules_text: str, default_rules: str) -> str:
 def one(pid, split, rules_text, rounds, profile, ledger, code=None, *, arm=ARM, out_root=None, cache_dir=None,
         cache_mode=None, client_factory=None):
     from n2s import fidelity as F
+    from n2s import amschem_metrics as AM
     from n2s.baselines.llm_direct7 import run
     from n2s.drawing import Drawing
     from n2s.model import get_client
@@ -96,6 +97,7 @@ def one(pid, split, rules_text, rounds, profile, ledger, code=None, *, arm=ARM, 
             ref = Drawing.from_json((BENCH / pid / "reference.json").read_text())
             ident = {n: n for n in d.devices if n in ref.devices}
             rec["df_named"] = F.score(d, ref, ident) if ident else None
+            rec["amschem"] = AM.scores(d, ref, deliverable=bool(rec.get("deliverable")))   # AMSchem Eq. 14-16
             rec["compact"] = F.compactness(d)
             rec["scored_version"] = idx
         if idx is not None and idx < len(vs):           # as run7 / run_studio: what the framework completed

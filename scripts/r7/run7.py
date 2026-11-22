@@ -114,6 +114,7 @@ def run_one(args):
 
         from n2s import drawcheck as DC
         from n2s import fidelity as F
+        from n2s import amschem_metrics as AM
         from n2s.drawing import Drawing
         from n2s.studio.session import Session
 
@@ -161,6 +162,7 @@ def run_one(args):
             dr = s.drawing(v.idx)                   # read back from the saved file
             ident = {n: n for n in dr.devices if n in ref.devices}
             rec["df_named"] = F.score(dr, ref, ident) if ident else None
+            rec["amschem"] = AM.scores(dr, ref, deliverable=bool(v.deliverable))   # AMSchem Eq. 14-16 (round 8)
             try:
                 rec["df_best"] = F.best_score(dr, ref)
             except Exception as e:  # noqa: BLE001
