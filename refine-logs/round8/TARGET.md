@@ -165,7 +165,7 @@ the failure taxonomy. Compact tables for E5, E7, E8 and E9. E11 is one paragraph
   - oracle bends 40 against official 24 on complex probe pairs.
 
 **Missing or below the bar:**
-1. **Benchmark and metrics.** B1 is not obtained, and AMSchem's metrics and R_overlap are not implemented.
+1. **Benchmark and metrics.** B1 is downloaded but not yet imported, and AMSchem's metrics and R_overlap are not implemented.
 2. **Baselines.**
    - AMSchem itself is not re-implemented.
    - Weave is not run in round 7 (permission).
@@ -202,9 +202,14 @@ In Chinese, for the user's goal statement:
 2. **Metrics.**
    - Implement AMSchem's metrics and R_overlap exactly as published, tested on hand cases.
    - Add them to analyze7 and re-score the existing dev records (offline).
-3. **B1.**
-   - Obtain AMSchem-Bench: render the JavaScript page; else write to the authors (decision 2).
-   - Import the 40 circuits through our netlist reader and check them against their references.
+3. **B1.** Obtained 2026-11-22 as AMSchem Core40, local only (THIRD_PARTY.md):
+   - 40 cases: 13 Easy, 20 Medium, 7 Hard;
+   - families: Bandgap 7, Comparator 8, DIDO 7, DISO 7, LDO 8, SISO 3;
+   - per case: a Spectre netlist, a human-drawn reference image and a validated ground-truth geometry IR.
+
+   AMSchem's reported per-tier table is quoted in results/r8/amschem_reported.md. Still to do: import the Spectre
+   netlists, convert the ground-truth IR to our reference drawing IR, and verify each reference's connectivity
+   against its netlist.
 4. **Components.** Removals per section 2: the brief text out, plus the reference clean-up; C out. Re-measure the
    prior hints, B′, R4 and W_ARRANGEMENT offline on the merged engine. Redesign look→fix (K3) and its diagnostics.
    Record the decisions in EXPERIMENT_PROTOCOL before any live run.
@@ -240,8 +245,7 @@ In Chinese, for the user's goal statement:
 1. **API budget for the backbone experiment (E5).** Two more LLMs on about 100 cases × 2 arms. The size of that
    budget is an estimate, not measured; it can be measured on a 5-case pilot before any spending. Without it: one
    backbone, stated as a limitation.
-2. **Contact with the AMSchem authors** for the benchmark files, if the page cannot be read. The contact on their
-   page is the corresponding author's email.
+2. ~~Contact with the AMSchem authors~~: not needed. The benchmark was downloaded from their page.
 3. **Human raters.** At least 10 analog engineers for about 1 hour each, for MOS and pairwise ratings.
 4. **Permission to run Weave's official Node.js CLI** (third-party code, pinned commit 31532c9) in this container.
 5. **The compute plan.** About 15k–18k model calls over roughly 2–3 weeks on the subscription. Alternatively:
