@@ -50,6 +50,14 @@
 - the round-2 product engine (rules), as the engineering reference;
 - ELK, EEschematic (re-implementation) and Weave where they can be run. Weave needs the user's permission to run its
   Node CLI.
+- AMSchem (round 8, re-implemented from arXiv:2611.12333: `amschem`, `amschem_direct`, `amschem_direct_fewshot`;
+  BASELINES.md "AMSchem").
+- **Benchmark B1 (round 8): AMSchem Core40** (`data/r8_core40/manifest.json`, split `core40`; 40 cases, tiers
+  13 / 20 / 7).
+  - It is locked like test (n2s.benches.LOCKED): no method or constant is chosen on it.
+  - Every arm runs on all 40 cases at the frozen tag.
+  - It is scored with AMSchem's metrics (n2s.amschem_metrics) besides DF-X.
+  - The 8 cases whose topology family occurs in our dev split are reported with and without them.
 
 ## Endpoints
 - **Primary: DF-X_all under DF-X version 2** (`n2s.fidelity.DFX_VERSION = 2`; set 2026-11-18, before any val or

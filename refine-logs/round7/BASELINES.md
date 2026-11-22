@@ -517,3 +517,43 @@ reading the code, before anything was changed.
 | 17 | untested claims (a flat hierarchical pass, the open-net join, duplicates, polarity, pins, `--jobs 2`) | confirmed | a test for each |
 
 No finding was refuted.
+
+## AMSchem (round 8; re-implemented from arXiv:2611.12333, no released code)
+- **Code.**
+  - Module: `src/n2s/baselines/amschem7.py`. Runner: `scripts/r8/run_amschem.py`. Tests:
+    `tests/round8/test_amschem7.py`.
+  - Arms:
+    - `amschem`: the three stages;
+    - `amschem_direct`: the paper's Direct-IR, one grounding call;
+    - `amschem_direct_fewshot`: Direct-IR + Few-shot, with k = 2 family-disjoint dev exemplars.
+- **Stages, as published.**
+  - DrawingIntent:
+    - the 18-block library of Table I, matched structurally;
+    - an LLM plan;
+    - an L1 refine pass.
+  - SchematicIR:
+    - LLM grounding;
+    - a deterministic validator (E_net / E_short / E_overlap / E_rule);
+    - bounded repair, accepted only when clean.
+  - Visual feedback:
+    - risk regions R_highdeg / R_BBL / R_patch;
+    - a critic on the region crops;
+    - bounded refinement, re-validated.
+- **Deviations (each record's config):**
+  - the backbone is ours (Claude Opus 5.5);
+  - the IR is on our house symbols in xschem coordinates, so the output goes through the common xschem gate;
+  - bounds the paper does not state are fixed: repair 3, visual 2, regions 6, a device in at most 2 blocks;
+  - hierarchy is flattened (the paper's future work);
+  - ports the IR leaves out are completed by our heuristic, as for EEschematic;
+  - the critic sees crops of our IR renderer (AMSchem renders its own IR);
+  - few-shot examples are the official arrangement re-drawn on our symbols with the placement pinned: no official
+    drawing fits our symbols exactly.
+- **Budget.** At most 10 answered calls per pair:
+  - plan 1, refine 1, grounding 1;
+  - repairs up to 3;
+  - critic + refinement 2 x 2.
+
+  AMSchem reports a mean of 153k tokens per case. Like EEschematic, it is exempt from the protocol's 5-call cap, and
+  its calls, tokens and time are reported beside its scores.
+- **Reported numbers.** AMSchem's own numbers on its Core40 benchmark are quoted in results/r8/amschem_reported.md.
+  Our runs on Core40 score every arm with the same metrics (n2s.amschem_metrics).
