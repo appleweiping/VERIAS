@@ -238,6 +238,10 @@ export PYTHONPATH=$PWD/src        # the scripts also add src/ to sys.path themse
 
 ### 7.3 LLM access
 
+Round 7 onwards: the model access layer and how to run the framework on your own model API (Claude Code on the
+subscription, the Anthropic API, any OpenAI-compatible endpoint) are described in [docs/MODEL_ACCESS.md](docs/MODEL_ACCESS.md).
+The round-2 text below is kept for the round-2 scripts.
+
 The LLM client (`src/n2s/llm.py`) calls an OpenAI-compatible chat-completions endpoint for Claude, GPT and Grok
 models, and the DeepSeek API for DeepSeek models. Credentials are read from environment variables, or from
 `~/.n2s_env` (one `KEY=VALUE` per line; restrict access with `chmod 600`). **API keys must never be committed.**
