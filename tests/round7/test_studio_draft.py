@@ -1282,3 +1282,17 @@ def test_openloop_keeps_every_round_and_the_random_control_verifies(tmp_path, fa
     if made:                                               # the fake applies label_net / relate ops only
         assert r["random_fix"]["rejected"][0]["version"] == made[0] and r["random_fix"]["last"] == 1
         assert r["selected"] == 1
+
+
+def test_draft_plans_keep_their_label_nets_as_labels_and_lpfirst_turns_it_off(tmp_path, fake_ops, sch):
+    """K2 fix (round 8): a pinned draft plan asks for label_pitch "keep"; -lpfirst draws B as before."""
+    good, _bad = sch
+    s = _session(tmp_path, "keep")
+    r = D.run_fixed(s, ScriptedClient([_reply(good)]), "llm_draft", T.Budget(), prior=NoPrior())
+    assert r["draft"]["plan"]["label_pitch"] == "keep" and s.versions[1].plan["label_pitch"] == "keep"
+    assert plan_from_drawing(s.drawing(0), s.circuit).get("label_pitch") is None      # only pinned (draft) plans
+    s2 = _session(tmp_path, "first")
+    r2 = D.run_fixed(s2, ScriptedClient([_reply(good)]), "llm_draft-lpfirst", T.Budget(), prior=NoPrior())
+    assert "label_pitch" not in r2["draft"]["plan"] and r2["config"]["knobs"] == ["lpfirst"]
+    with pytest.raises(ValueError, match="draws no candidate B"):
+        D._parse_arm("draft_only-lpfirst")

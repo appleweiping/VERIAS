@@ -23,7 +23,8 @@ Realising this plan with the engine keeps the draft's arrangement while the engi
 when applied to the official drawing (evaluation only).
 
 With pin=True the plan asks for pinned placement (n2s.pinplace: rows / cols are HARD slots, the CP-SAT placer is not
-used) and carries the rest of the drawn intent:
+used), label_pitch "keep" (the draft's label nets stay labels at a wider pitch rung; n2s.labelpitch) and the rest of
+the drawn intent:
   rows / cols   the same clusters, except that a cluster spanning more than SPAN pitch (single linkage chains rows
                 drawn at staggered heights into one) is split at its widest internal gap until none does;
   orient  also for JFETs (gate side); a transistor drawn sideways (channel horizontal) has no entry here either and is
@@ -149,6 +150,12 @@ def plan_from_drawing(dr: Drawing, circuit: Circuit | None = None, *, tie: float
         out["rails"] = rails
     if pin:
         out.update(_pin_intent(dr, circuit, names, cen, p, orient))
+        # round 8 (K2 fix; results/r8/k2_label_keep.md): the draft's label nets stay labels. Under mode "first" a
+        # label net with one pin short of room for its label rolled back to a wire tree across the drawing (21 / 90
+        # dev drafts); "keep" takes a wider rung where the labels fit, and compaction removes the room they did not
+        # need. On the 90 dev_confirm90 drafts (no model call): DF-X +0.0032 (p 0.003), crossings -0.26, bends -1.56,
+        # util -0.0017 (non-inferior). drivers knob -lpfirst: as before.
+        out["label_pitch"] = "keep"
     return out
 
 

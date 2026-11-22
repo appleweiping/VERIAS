@@ -321,6 +321,37 @@ paired comparison against the other policy.
   component is reported as an exploration only).
 - The C policy paragraph above applies only if C stays in the method.
 
+**Components after the live dev_confirm90 run (recorded 2026-11-22, before any val read; DEV_LOG 2026-11-22
+entries "every version of the method", "K3' / K4' live", and below).** The method is the arm `llm_draft`: K1 draft and
+repair -> K2 candidate B' (with the K2 fix) -> K4' guard. About 1.3 model calls per pair.
+- **K3, look -> fix: out.**
+  - Old loop (83eefe70, 90 pairs):
+    - DF-X loop vs pre-loop −0.001, n.s.;
+    - on the 53 pairs where it drew, crossings +0.6 and bends +4.1;
+    - 13 of its 63 versions read better than their parent.
+  - Verified loop K3' (814f47b6, first 40 pairs): the delivered drawing changed on 0 of 38 pairs.
+    - Under the stated acceptance rule Claude declines to act; its notes say any real fix would add bends.
+    - Kept rounds changed nothing measurable.
+  - The look -> fix -> verify cycle of the goal stays in K1's repair, which shows Claude the picture of the saved file
+    with the gate's blame and verifies the result.
+  - `llm_draft_loop` (K3', `-openloop`, `-learnsel`) stays as an exploration arm.
+- **K4, selection: the learned score is replaced by the guard K4'** (deliver B' unless it has more crossings than A or
+  more than 1.5 A + 2 bends; GUARD_BEND_RATIO 1.5, GUARD_BEND_SLACK 2, fixed now).
+  - Offline on the 90 drafts with the K2 fix: DF-X 0.694, crossings 0.39, bends 12.1.
+  - The 83eefe70 method: 0.691, crossings 0.70, bends 15.9, at 2.66 calls.
+  - Ablations: `-nosel` (always B'); `-learnsel` (the learned score).
+- **K2 fix, label nets of the draft kept as labels: in.**
+  - A pinned draft plan asks for label_pitch "keep" (results/r8/k2_label_keep.md, a no-call replay of the 90
+    drafts).
+  - B' DF-X +0.0032 [+0.0013, +0.0055] (Wilcoxon p 0.003, 17 better / 3 worse), crossings −0.26, bends −1.56,
+    util −0.0017: non-inferior.
+  - Ablation: `-lpfirst`. The fix also changes the evaluation-only `oracle_pin` arm, which uses the same pinned plans.
+- **Pre-registered ablations of the method on dev and val**, each paired with `llm_draft`:
+  - K1: `-norules`, `-noex`, `-noprior`, `-nocheck`;
+  - K2: `draft_only` (= `-norealise`), `-nomirror`, `-lpfirst`;
+  - K4': `-nosel`, `-learnsel`.
+- **Matched-cost reference.** LLM-direct (1 call + repairs).
+
 **Exemplar copy C, by sibling status.**
 - On val, the C gain (and the R5 (b) exemplar effect) is reported split by the id distance of query and exemplar:
   <= 5 (same source batch), 6-100, and > 100 or another source.

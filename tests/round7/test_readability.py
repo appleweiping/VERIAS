@@ -117,7 +117,8 @@ def test_sideways_transistor_gets_no_orient_entry_with_or_without_pin():
     assert {(e["dev"], e["what"]) for e in p1["not_carried"]} == {("M1", "rotated transistor"),
                                                                   ("M3", "rotated transistor")}
     from n2s.pinplace import PIN_ONLY_KEYS
-    assert {k: v for k, v in p1.items() if k not in PIN_ONLY_KEYS} == p0      # axis / first come either way (s2)
+    # axis / first come either way (s2); label_pitch "keep" comes with pin (round 8, K2 fix)
+    assert {k: v for k, v in p1.items() if k not in PIN_ONLY_KEYS + ("label_pitch",)} == p0
     # the realised oracle-style plan draws M3 upright (PMOS source up), no longer upside down
     r = realize_plan(c, {k: v for k, v in p0.items() if k != "source"})
     assert r.exact and orientation_descriptor(r.drawing.devices["M3"])["drain"] == "D"

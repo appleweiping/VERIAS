@@ -57,7 +57,8 @@ same selection, so arms differ only in who decides:
         candidate B, no plan attached to the draft, look -> fix with editor operations only, so the engine never
         re-realises the draft) -nosel (no K4' guard: B if deliverable else A; the loop delivers its last kept
         version) -learnsel (the learned selection score and its open loop from the score's pick, as at 83eefe70)
-        -openloop (K3' without acceptance: every look -> fix round is kept; the wiring section stays)
+        -openloop (K3' without acceptance: every look -> fix round is kept; the wiring section stays) -lpfirst
+        (candidate B without the K2 fix: the draft's label nets roll back to wires where a label does not fit)
         -norepair (no repair round) -nocopy (no candidate C: the arms as before R1) -copyprefer (the loop arms
         choose by the prefer_c policy instead of the learned one) -nomirror (no B': candidate B as before R2)
         -nocheck (no arrangement checks in the draft repair or the look -> fix request: both as before R3; the
@@ -179,7 +180,7 @@ ARMS = ("rules", "prior", "prior_bon", "llm_plan", "llm_loop", "random_edits", "
 MODEL_ARMS = ("llm_plan", "llm_loop") + DRAFT_ARMS + CONTROL_ARMS
 KNOBS = ("noprior", "norules", "nobrief", "brief2", "noex", "norealise", "nosel", "norepair", "nocopy", "copy",
          "copyprefer",
-         "nomirror", "nocheck", "briefv1", "hintsv1", "exv1", "learnsel", "openloop")
+         "nomirror", "nocheck", "briefv1", "hintsv1", "exv1", "learnsel", "openloop", "lpfirst")
 # Round 8 (component rule; DEV_LOG 2026-11-22 "every version of the method"): K4' and K3', redesigned from the
 # dev_confirm90 versions (results/r8/versions_offline90.md).
 #   K4' the readability guard: the fidelity candidate B' is delivered unless it reads worse than the draft A - more
@@ -812,6 +813,8 @@ def _parse_arm(arm: str, k: int | None = None) -> tuple:
         raise ValueError("-hintsv1 shows the version-1 prior hints; -noprior shows none")
     if "exv1" in knobs and "noex" in knobs:
         raise ValueError("-exv1 shows the version-1 exemplars; -noex shows none")
+    if "lpfirst" in knobs and (base == "draft_only" or "norealise" in knobs):
+        raise ValueError(f"-lpfirst changes how candidate B draws the draft's label nets; '{arm}' draws no candidate B")
     if "learnsel" in knobs and ("nosel" in knobs or "openloop" in knobs):
         raise ValueError("-learnsel is the learned selection with its open loop; -nosel (no selection) and "
                          "-openloop (an open K3' loop) contradict it")
@@ -1857,6 +1860,8 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
     if src is not None:
         try:
             raw = plan_from_drawing(s.drawing(src), s.circuit, pin=True)   # the draft's slots kept (pinplace)
+            if "lpfirst" in knobs:            # K2 fix off: the draft's label nets may roll back to wires
+                raw.pop("label_pitch", None)
             plan, d["plan_dropped"] = sanitize_plan(s, raw)
         except Exception as e:  # noqa: BLE001 - no intent: no candidate B, recorded
             rec["notes"].append(f"draft plan not extracted from v{src}: {type(e).__name__}: {str(e)[:200]}")

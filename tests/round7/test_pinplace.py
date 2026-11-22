@@ -421,10 +421,13 @@ def test_pin_only_keys_change_nothing_without_pin():
     pose = realize_plan(c, {**plan, "axis": {"CL": "H"}, "first": {"CL": "n"}}).drawing
     assert pose.to_json(sort_keys=True) != a
     assert orientation_descriptor(pose.devices["CL"]) == {"axis": "H", "first": "n"}
-    # plan_from_drawing: pin=True adds the pin-only keys and changes nothing else (axis / first come either way)
+    # plan_from_drawing: pin=True adds the pin-only keys and label_pitch "keep" (round 8, K2 fix: the draft's label
+    # nets stay labels) and changes nothing else (axis / first come either way)
     dr = realize_plan(c, OTA_PLAN).drawing
     p0, p1 = plan_from_drawing(dr, c), plan_from_drawing(dr, c, pin=True)
-    assert not set(p0) & set(PIN_ONLY_KEYS) and {k: v for k, v in p1.items() if k not in PIN_ONLY_KEYS} == p0
+    assert p1["label_pitch"] == "keep" and "label_pitch" not in p0
+    assert not set(p0) & set(PIN_ONLY_KEYS) and \
+        {k: v for k, v in p1.items() if k not in PIN_ONLY_KEYS + ("label_pitch",)} == p0
     assert p0["axis"] == p1["axis"] and p0["first"] == p1["first"] and set(p0["axis"]) == {"D1", "CL"}
     assert p1["pin"] is True and set(p1["xy"]) == {d.name for d in c.devices}
 
@@ -480,7 +483,9 @@ def test_reference_intent_round_trip_on_dev_pairs():
         c = load_design(deck, pid, flatten=False)
         plan = plan_from_drawing(ref, c, pin=True)
         r = realize_plan(c, plan)
-        assert r.exact and r.rung == 0 and r.info["pinned"], (pid, r.rung, r.info.get("route_failed"))
+        lp = r.info["label_pitch"]          # round 8: label_pitch "keep" may take a wider rung for the label nets
+        assert r.exact and r.info["pinned"] and lp["rung_first"] == 0 and (r.rung == 0 or lp["wider"]), \
+            (pid, r.rung, r.info.get("route_failed"), lp)
         pl, dr = r.placement, r.drawing
         cen = {n: d.center() for n, d in dr.devices.items()}
         p = pitch(cen)
