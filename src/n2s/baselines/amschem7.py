@@ -19,14 +19,14 @@ Pipeline (paper Sec. III; levels L1-L3):
     * A deterministic validator reports E_net (pins of one net not joined), E_short (nets joined), E_overlap
       (device overlap, wires through unrelated bodies) and E_rule (schema, symbol / terminal references, non-Manhattan
       segments, unknown nets).
-    * Bounded LLM repair (MAX_REPAIR rounds), accepted only when no issue is left.
+    * Bounded LLM repair (MAX_REPAIR rounds) until no issue is left; the IR with the fewest issues is kept.
   Stage 3, visual feedback (L3).
     * The IR is rendered (our renderer of the drawing IR: AMSchem renders its own IR), and risk regions are
       proposed: building-block regions (R_BBL), patches around the validator's warnings (R_patch) and high-degree
       nets (R_highdeg).
     * A visual critic diagnoses the region crops with the netlist as context.
-    * A bounded visual refinement revises the IR. It is re-validated and kept only when it stays valid and passes
-      the gate (MAX_VISUAL rounds).
+    * A bounded visual refinement revises the IR. It is re-validated and kept only when it passes the gate and adds
+      no validator issue (MAX_VISUAL rounds).
   Then our gate (xschem save / reopen / netlist, name-bound compare + isomorphism) on the final IR as an xschem file:
   the same verdict as every arm.
 
@@ -36,7 +36,14 @@ Deviations (necessary or unspecified in the paper; recorded in every record's co
   * SchematicIR uses our house symbols and xschem coordinates, so the output is an editable xschem file under the
     common gate.
   * Unspecified bounds are fixed here: MAX_REPAIR 3, MAX_VISUAL 2, TOP_REGIONS 6, CAP 2.
-  * Hierarchical decks are flattened (as for EEschematic); the paper names hierarchy as future work.
+  * Hierarchy: the paper names it as future work. Here a sub-circuit instance is drawn as its block symbol, as in
+    LLM-direct and our method, and the IR is validated against that circuit (the one the symbol table describes and
+    the gate compares). The block matcher sees the top-level devices only.
+  * Every model call is stateless, so the repair and visual-refinement prompts restate the netlist, the symbol
+    table and the current IR (the paper's repair sees its IR and the validator's report).
+  * Acceptance is the common gate, as for every arm: the validator steers repair and is recorded, but it does not
+    veto an output that xschem netlists exactly. A visual refinement is kept when it passes the gate and does not
+    add validator issues.
   * The building-block matcher is structural, not a VF3 library call; it has the same patterns and outcome.
 
 Direct-IR (the paper's one-pass baseline) and Direct-IR + Few-shot are `run(..., mode="direct")` and
@@ -229,10 +236,22 @@ GROUND = """Netlist:
 
 {ir_format}"""
 
-REPAIR = """Your SchematicIR has these issues (deterministic validator):
+REPAIR = """Netlist:
+```spice
+{deck}
+```
+
+{symbols}
+
+Your SchematicIR:
+{ir}
+
+It has these issues (deterministic validator):
 {issues}
 
-Return the complete corrected SchematicIR (same JSON format). Keep everything that is not involved in an issue."""
+Return the complete corrected SchematicIR (same JSON format). Keep everything that is not involved in an issue.
+
+{ir_format}"""
 
 CRITIC = """Netlist:
 ```spice
@@ -247,7 +266,14 @@ symmetry, a misplaced device or port, a bias or feedback path drawn against conv
 geometry. Answer as JSON {{"issues": [{{"region": "R1", "problem": "...", "fix": "..."}}, ...]}}; an empty list when a
 region is fine."""
 
-VREFINE = """Current SchematicIR:
+VREFINE = """Netlist:
+```spice
+{deck}
+```
+
+{symbols}
+
+Current SchematicIR:
 {ir}
 
 A visual review of the rendered schematic found:
@@ -573,12 +599,11 @@ def run(deck_text: str, out_dir, client, name: str = "design", *, mode: str = "f
     """The pipeline on one deck. Returns {"session", "version" (the staged final IR or None), "deliverable",
     "stages", "calls", "infra_error", "blocks", "config"}."""
     from ..baselines.llm_direct7 import symbol_table
-    from ..bench7 import load_design
     from ..studio.session import Session
 
     out = Path(out_dir)
-    flat = load_design(deck_text, name, flatten=True)
     s = Session(deck_text, out, name, render=render, time_limit=time_limit)
+    circ = s.circuit            # sub-circuit instances as blocks: the circuit the symbol table and the gate use
     calls = Calls(client, name)
     res = {"session": s, "version": None, "deliverable": False, "stages": {}, "calls": calls.calls,
            "config": config(mode), "blocks": [], "infra_error": None}
@@ -586,7 +611,7 @@ def run(deck_text: str, out_dir, client, name: str = "design", *, mode: str = "f
     deck = deck_text.strip()
     intent = ""
     if mode == "full":
-        blocks = match_blocks(flat)
+        blocks = match_blocks(circ)
         res["blocks"] = blocks
         btxt = "\n".join(f"  {b['id']} {b['name']}: {', '.join(b['devices'])}" for b in blocks) or "  (none)"
         plan = calls.ask("plan", PLAN.format(deck=deck, blocks=btxt))
@@ -599,22 +624,25 @@ def run(deck_text: str, out_dir, client, name: str = "design", *, mode: str = "f
     if mode == "direct_fewshot" and fewshot is None:
         fewshot = fewshot_examples(s)
     res["fewshot_ids"] = len(fewshot or [])
-    ir = calls.ask("ground", GROUND.format(deck=deck, symbols=symbol_table(s.circuit), intent=intent,
+    symtab = symbol_table(circ)
+    ir_format = IR_FORMAT.replace("{{", "{").replace("}}", "}")
+    ir = calls.ask("ground", GROUND.format(deck=deck, symbols=symtab, intent=intent,
                                            fewshot=_fewshot_text(fewshot) if mode == "direct_fewshot" else "",
-                                           ir_format=IR_FORMAT.replace("{{", "{").replace("}}", "}")))
+                                           ir_format=ir_format))
     hist = []
     best = None
     for k in range(res["config"]["max_repair"] + 1):
         if ir is None:
             break
-        dr, rule = ir_to_drawing(ir, flat, symbols)
-        iss = validate(dr, flat, rule)
+        dr, rule = ir_to_drawing(ir, circ, symbols)
+        iss = validate(dr, circ, rule)
         hist.append(n_issues(iss))
         if best is None or n_issues(iss) < best[2]:
             best = (ir, dr, n_issues(iss), iss)
         if not n_issues(iss) or k == res["config"]["max_repair"]:
             break
-        ir = calls.ask(f"repair{k + 1}", REPAIR.format(issues=issues_text(iss)))
+        ir = calls.ask(f"repair{k + 1}", REPAIR.format(deck=deck, symbols=symtab, ir=json.dumps(ir),
+                                                       issues=issues_text(iss), ir_format=ir_format))
     res["stages"]["validator_issues"] = hist
     if best is None:
         res["infra_error"] = calls.infra_error
@@ -622,13 +650,10 @@ def run(deck_text: str, out_dir, client, name: str = "design", *, mode: str = "f
     ir, dr, nb, iss = best
     res["stages"]["valid_ir"] = nb == 0
     res["stages"]["final_issues"] = {k: len(v) for k, v in iss.items()}
-    if nb and mode == "full":
-        # the paper accepts the IR only when the validator is clean: invalid output (staged for the record)
-        pass
     res["ports_added"] = _complete_ports(dr, s.circuit)
     v = s.from_drawing(dr, tag="ir", parent=None, source="baseline")
     res["version"] = v
-    if mode == "full" and nb == 0 and v.deliverable:
+    if mode == "full" and v.deliverable:
         for r in range(res["config"]["max_visual"]):
             cur = s.drawing(v.idx)
             regions = risk_regions(cur, res["blocks"])
@@ -646,12 +671,13 @@ def run(deck_text: str, out_dir, client, name: str = "design", *, mode: str = "f
                                               "issues": len(found)}
             if not found:
                 break
-            new = calls.ask(f"vrefine{r + 1}", VREFINE.format(ir=json.dumps(ir), issues=json.dumps(found)[:6000],
-                                                            ir_format=IR_FORMAT.replace("{{", "{").replace("}}", "}")))
+            new = calls.ask(f"vrefine{r + 1}", VREFINE.format(deck=deck, symbols=symtab, ir=json.dumps(ir),
+                                                            issues=json.dumps(found)[:6000], ir_format=ir_format))
             if new is None:
                 break
-            ndr, nrule = ir_to_drawing(new, flat, symbols)
-            if n_issues(validate(ndr, flat, nrule)):
+            ndr, nrule = ir_to_drawing(new, circ, symbols)
+            n_new = n_issues(validate(ndr, circ, nrule))
+            if n_new > nb:
                 res["stages"][f"visual{r + 1}"]["accepted"] = False
                 continue
             _complete_ports(ndr, s.circuit)
@@ -659,9 +685,11 @@ def run(deck_text: str, out_dir, client, name: str = "design", *, mode: str = "f
             ok = bool(nv.deliverable)
             res["stages"][f"visual{r + 1}"]["accepted"] = ok
             if ok:
-                ir, v = new, nv
+                ir, v, nb = new, nv, n_new
     res["version"] = v
-    res["deliverable"] = bool(v.deliverable) and (nb == 0 or mode != "full")
+    res["stages"]["final_validator_issues"] = nb
+    # the common gate decides, as for every arm (module docstring)
+    res["deliverable"] = bool(v.deliverable)
     if res["deliverable"]:
         s.finalize(v.idx)
     res["infra_error"] = calls.infra_error

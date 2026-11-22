@@ -112,3 +112,44 @@ def test_official_drawing_converts_to_ir_for_few_shot():
     ir = AM.drawing_to_ir(Drawing.from_json((BENCH / "ag-1047" / "reference.json").read_text()))
     assert ir is None or (ir["instances"] and all({"id", "symbol", "x", "y", "rot", "flip"} <= set(i)
                                                    for i in ir["instances"]))
+
+
+HIER = """.subckt inv VDD VSS A Y
+M1 Y A VSS VSS nmos
+M2 Y A VDD VDD pmos
+.ends inv
+.subckt dut VDD VSS IN OUT
+R1 IN a 1k
+X1 VDD VSS a OUT inv
+.ends dut
+.end
+"""
+
+
+def test_a_subcircuit_instance_is_drawn_as_its_block_and_validated_on_that_circuit(tmp_path):
+    """Round-8 fix: the IR was validated against the flattened circuit, so the block the symbol table offers was
+    'not a netlist device' and every device inside it 'not placed' (5 of 11 probe failures)."""
+    from n2s.studio.session import Session
+    s = Session(HIER, tmp_path / "h", "dut", render=False)
+    syms = AM.symbol_lookup(s)
+    block = next(f for f, h in syms.items() if h.kind == "subckt")
+    ir = {"instances": [{"id": "X1", "symbol": block, "x": 200, "y": 100, "rot": 0, "flip": 0},
+                        {"id": "R1", "symbol": "n2s_res_h.sym", "x": 60, "y": 100, "rot": 0, "flip": 0}],
+          "wires": [], "labels": []}
+    dr, rule = AM.ir_to_drawing(ir, s.circuit, syms)
+    assert not any("not a netlist device" in m or "not placed" in m for m in rule), rule
+    assert "X1" in dr.devices and dr.devices["X1"].kind == "subckt"
+
+
+@pytest.mark.skipif(shutil.which("xschem") is None, reason="needs xschem")
+def test_repair_prompt_restates_the_netlist_and_the_current_ir(tmp_path):
+    """Round-8 fix: model calls are stateless; a repair prompt with the issue list alone left the model nothing to
+    correct (replies came back with no instances)."""
+    bad = json.loads(json.dumps(GOOD_IR))
+    bad["wires"][0]["points"] = [[140, 60], [140, 90]]
+    plan = {"prototype": {"rows": [["R1"], ["M1"]]}, "principles": []}
+    cl = ScriptedClient([json.dumps(plan), json.dumps(plan), json.dumps(bad), json.dumps(GOOD_IR),
+                         json.dumps({"issues": []})])
+    AM.run(DECK, tmp_path / "r", cl, "dut", render=False)
+    rep = cl.calls[3].messages[0].text
+    assert "M1 OUT IN 0 0 nmos" in rep and "[140, 90]" in rep and "E_net" in rep and "n2s_nmos4.sym" in rep
