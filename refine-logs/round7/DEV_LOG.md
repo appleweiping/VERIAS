@@ -2463,3 +2463,38 @@ tests/test_eeschematic_offline.py 11 passed.
   - LLM-direct has the best S_cross, 0.624.
 - **Engine references:** rules 0.510, prior 0.564, oracle 0.868, oracle_pin 0.960.
 - The test-split versions of these comparisons are pre-registered and running at r8-freeze.
+
+## 2026-11-22: TEST, test_llm (573) at r8-freeze: the method, its K2 / K4' replays and the deterministic arms
+Sources: results/r8/test_llm_method.md (Holm families) and test_llm_ablations_k2k4.md (paired readability). These
+are pre-registered comparisons, read once at the frozen tag.
+- **The method:** DF-X 0.734, 573/573 deliverable, crossings 0.19, bends 6.8, util 0.225, 1.17 calls per pair. No
+  infrastructure failure.
+- **K2 and K4', paired with the method:**
+
+  | ablation | DF-X | Holm p | readability and AMSchem metrics |
+  |---|---|---|---|
+  | `draft_only` (no K2) | −0.009 [−0.013, −0.004] | 0.002 | crossings +0.037 (p 0.0004), bends n.s., S_rel +0.015 (p < 1e-4) |
+  | `-nomirror` | −0.0014 | 0.020 | |
+  | `-lpfirst` (no K2 fix) | −0.0012 | 0.004 | crossings +0.012 |
+  | `-nosel` (no guard) | +0.002, n.s. | 0.30 | crossings +0.29, bends +3.4, util −0.010, S_rel −0.007, S_orient −0.010, all p < 0.001 |
+  | `-learnsel` | −0.004, n.s. | 0.30 | crossings +0.12, bends +1.0 (p < 1e-4) |
+
+  - K2 is confirmed on test. The draft alone keeps more of AMSchem's S_rel, so that trade is reported.
+  - B' and the K2 fix are small but significant.
+  - The guard costs no significant fidelity on test. It improves readability and AMSchem's S_rel / S_orient.
+  - The learned score is dominated again.
+- **Deterministic arms on the same 573 pairs:**
+
+  | group | arm | DF-X |
+  |---|---|---|
+  | engine reference | rules | 0.568 |
+  | engine reference | prior | 0.629 |
+  | ceiling diagnostic | oracle | 0.891 |
+  | ceiling diagnostic | oracle_pin | 0.964 |
+  | external | ELK | 0.323 |
+  | external | VB planner | 0.311 |
+  | external | AC shelf | 0.282 |
+  | external | Weave | 0.218 |
+
+  Every external tool is below ours on 548–558 of the 573 pairs.
+- **Next** (lane T2): LLM-direct on test_llm, the pre-registered main comparison; then Core40.
