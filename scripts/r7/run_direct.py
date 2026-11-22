@@ -19,6 +19,10 @@ pair and refuses an arm whose records mix code versions); --resume skips pairs w
 version and no infra_error. A model call that failed for infrastructure reasons (timeout, usage limit, ...: any error
 other than a reply without the JSON object) marks the record 'infra_error' (analyze7 lists it apart, never as a
 method failure). 'time' includes session set-up and evaluation; compare harnesses on model_latency_s.
+
+Locked splits (test, AMSchem Core40) are refused unless --i-am-frozen (at the frozen tag). They, and any --subset,
+select pairs as run_eesch.select_ids does: --ids and/or --subset (TEST_SUBSETS.json on test), test pairs only from
+test_llm, never a whole split by default.
 """
 from __future__ import annotations
 
@@ -126,9 +130,11 @@ def main(argv=None, client_factory=None) -> int:
     ap.add_argument("--out-root", default=str(RUNS), help="runs root (default runs/r7); smoke runs use a scratch root")
     ap.add_argument("--cache-dir", default="", help="replay cache (default $N2S_CACHE_DIR, else runs/r7/llm_cache)")
     ap.add_argument("--cache-mode", default="", help="readwrite | read | write | off (default $N2S_CACHE_MODE)")
+    ap.add_argument("--subset", default="", help="a pre-registered subset (TEST_SUBSETS.json on test, e.g. test_llm)")
+    ap.add_argument("--i-am-frozen", action="store_true", help="run a locked split (test, core40) at the frozen tag")
     a = ap.parse_args(argv)
-    if a.split in LOCKED:
-        print(f"refused: {a.split} is locked until the freeze")
+    if a.split in LOCKED and not a.i_am_frozen:
+        print(f"refused: the {a.split} split is locked until the freeze (pass --i-am-frozen at the frozen tag)")
         return 2
     from n2s.provenance import code_version
 
@@ -150,7 +156,12 @@ def main(argv=None, client_factory=None) -> int:
     mode = a.cache_mode or os.environ.get("N2S_CACHE_MODE") or None
     man = _manifest()
     pool = [r for r in man["pairs"] if r["split"] == a.split and r["reference"].startswith("exact")]
-    if a.ids:
+    if a.split in LOCKED or a.subset:
+        # locked splits and pre-registered subsets: the EEschematic / AMSchem harness's selection (test: only the
+        # test_llm pairs; an unknown pair or subset is an error; a whole split is never run by default)
+        import run_eesch as RE
+        ids = RE.select_ids(a.split, ids=a.ids, subset=a.subset, frozen=a.i_am_frozen)
+    elif a.ids:
         ids = a.ids.split(",")
     else:
         ids = []

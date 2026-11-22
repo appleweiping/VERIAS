@@ -354,6 +354,73 @@ repair -> K2 candidate B' (with the K2 fix) -> K4' guard. About 1.3 model calls 
   - K4': `-nosel`, `-learnsel`.
 - **Matched-cost reference.** LLM-direct (1 call + repairs).
 
+**Val60 go/no-go at C2 and the freeze (recorded 2026-11-22, before any test read).** Sources:
+results/r8/val60_c2.md and val60_c2_ablations.md. The method ran live; its K2 / K4' ablations replay its drafts.
+- The method: DF-X 0.652, 60/60 deliverable, 1.40 calls per pair.
+- **K2.**
+  - draft_only: −0.003 [−0.011, +0.005], n.s. (dev −0.018, Holm p 0.002).
+  - `-nomirror` −0.003 n.s.; `-lpfirst` −0.001 n.s.
+  - The method reads better than each ablation: draft_only has crossings +0.10 and bends +1.8; `-nomirror` bends
+    +0.6; `-lpfirst` bends +0.95.
+  - The val mean is ≥ 0 and not significantly negative, so K2, B' and the K2 fix are kept.
+- **K4' guard, against `-nosel`.**
+  - DF-X −0.007 [−0.014, −0.0004]. Wilcoxon p 0.056 (Holm 0.11): n.s. under the rule.
+  - Crossings −0.45, bends −7.7, util +0.018. The dev trade repeats.
+  - It is a declared fidelity / readability trade. It is kept because the readability gain repeats. Its constants
+    are reported as dev-tuned and are not re-tuned on val.
+  - `-learnsel`: DF-X +0.002 n.s., crossings +0.13, bends +3.3, util −0.020.
+- **Type check: losses beyond 0.02 on val60.**
+
+  | component | type | val60 (pairs) | dev90 (pairs) |
+  |---|---|---|---|
+  | K2 | data_converter | −0.032 (6) | −0.002 (5) |
+  | guard | current_mirror | −0.022 (5) | −0.001 (5) |
+  | guard | power | −0.024 (4) | −0.018 (17) |
+  | guard | switched_capacitor | −0.017 (4) | −0.044 (3) |
+
+  - The protocol re-checks such losses on the deterministic arms over the whole val split. That does not apply to
+    components that need the draft, so the dev numbers stand in for it.
+  - The guard's DF-X cost sits on power and switched-capacitor circuits on both splits. It is reported by type.
+  - Not blocking.
+- **Decision: go.** The method is `llm_draft` at C2.
+- **Freeze tag `r8-freeze`.**
+  - It is C2's code plus one harness change: run_direct.py takes `--i-am-frozen` and `--subset` for the locked
+    splits, as run_studio, run_amschem and run_eesch already do (tests/round8/test_run_direct_locked.py).
+  - No method code differs from 1b8a23e4: `git diff 1b8a23e4 r8-freeze -- src` is empty.
+  - Every test and Core40 record is made at the tag.
+- **Test coverage** (TARGET.md §6, step 7):
+  - **B2 test_llm (573):**
+    - `llm_draft`, live;
+    - its replays `draft_only`, `-nomirror`, `-lpfirst`, `-nosel` and `-learnsel`;
+    - `llm_direct`;
+    - the deterministic arms rules, prior, oracle, oracle_pin, elk, vb_planner, ac_shelf and weave.
+  - **B2 full test (2,196):** the deterministic arms, in the same run, since test_llm is a subset.
+  - **B2 test_ablation (150):** the K1 ablations `-norules`, `-noex`, `-noprior` and `-nocheck`; amschem,
+    amschem_direct and amschem_direct_fewshot.
+  - **B2 test_eesch (30):** EEschematic (`TEST_SUBSETS.json:test_eesch`, scripts/r8/test_eesch_subset.py). The
+    reported subset is the longest completed prefix of its run order, at least 15 pairs.
+  - **B1 Core40 (40):** every arm above except EEschematic, which runs on Core40 only after test_eesch, under the
+    same prefix rule.
+  - **B3 (ALIGN, reference-free):** its harness and sample are registered in a later amendment, before it runs.
+- **Run order.** The main comparisons complete first if the budget ends.
+  1. The deterministic arms on the full test split and on Core40 (no model calls).
+  2. The method on test_llm, then its replays.
+  3. LLM-direct on test_llm.
+  4. Core40: the method and its replays, LLM-direct, AMSchem ×3.
+  5. test_ablation: AMSchem ×3, then the K1 ablations.
+  6. EEschematic on test_eesch.
+
+  A stage the budget cuts short is reported as incomplete, with its completed pairs listed, never as a full result.
+- **Expected cost per pair (val60 / dev90 measurements).**
+
+  | arm | calls | output tokens |
+  |---|---|---|
+  | method | 1.40 | 17k |
+  | LLM-direct | 1.07 | 4k |
+  | AMSchem 3-stage | 7.1 | 48k |
+  | a K1 ablation | about 1.6 | 16k |
+  | EEschematic | about 71 | 182k |
+
 **Exemplar copy C, by sibling status.**
 - On val, the C gain (and the R5 (b) exemplar effect) is reported split by the id distance of query and exemplar:
   <= 5 (same source batch), 6-100, and > 100 or another source.

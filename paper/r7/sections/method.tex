@@ -56,7 +56,8 @@ runs. The draft A, when deliverable, is the other candidate. The guard delivers 
 It reads worse when it has more wire crossings than A, or more than $1.5\,b_A+2$ bends, where $b_A$ is A's bend
 count. Both counts are taken on the saved files: crossings of segments of different nets, and Manhattan bends, the
 same quantities as AMSchem's S$_\mathrm{cross}$ and S$_\mathrm{bend}$~\cite{amschem}. The guard uses no reference
-and no learned score. Its constants were fixed on dev and confirmed on val. When only one candidate is deliverable,
+and no learned score. Its constants were fixed on dev and not re-tuned; on val the same trade repeats (fidelity
+\tbd{$-0.007$}, n.s., for \tbd{0.45} fewer crossings and \tbd{7.7} fewer bends). When only one candidate is deliverable,
 it is delivered.
 
 \subsection{What Was Removed}

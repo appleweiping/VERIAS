@@ -2338,3 +2338,43 @@ tests/test_eeschematic_offline.py 11 passed.
   - The draft A alone (0.676) is level with LLM-direct, so the gain is K2 plus the guard.
   - Per-pair draft variance (SD about 0.05 per draft) leaves 90 pairs without power for an effect of 0.02. The
     pre-registered test_llm (573) has it. Reported as is.
+
+## 2026-11-22: val60 go/no-go at C2 (results/r8/val60_c2*.md); go, freeze
+- **Method:** DF-X 0.652, 60/60 deliverable, crossings 0.23, bends 10.2, 1.40 calls (live drafts; the ablations are
+  replays of the same drafts).
+- **Ablations, paired** (Holm within K2 and within K4').
+
+  | ablation | val60 DF-X | val60 readability | dev90 DF-X |
+  |---|---|---|---|
+  | `draft_only` (no K2) | −0.003 [−0.011, +0.005], n.s. | crossings +0.10, bends +1.8 | −0.018, Holm p 0.002 |
+  | `-nosel` (always B') | +0.007 [0.000, +0.014], p 0.056 | crossings +0.45, bends +7.7, util −0.018 | +0.007 |
+  | `-learnsel` | +0.002, n.s. | crossings +0.13, bends +3.3, util −0.020 | −0.001 |
+  | `-nomirror` | −0.003, n.s. | bends +0.6 | −0.004 |
+  | `-lpfirst` | −0.001, n.s. | bends +0.95 | −0.003 |
+
+- **Why K2 shrinks on val.**
+  - The guard gives B' on 24 / 60 val pairs, against 48 / 90 on dev.
+  - Where B' is delivered, its gain over the draft is +0.007 on val, against +0.028 to +0.042 on dev.
+  - The val drafts already put devices and ports nearer the official arrangement. The test_llm replay of
+    `draft_only` (573 pairs, no extra call) decides K2.
+  - On AMSchem's metrics the draft alone scores higher S_rel (+0.015, p 0.03) and S_orient (+0.023, p 0.05) on val,
+    as on dev (S_rel +0.013). K2 trades AMSchem's relative-position score for DF-X; reported.
+- **Type check** (losses beyond 0.02 on val60):
+  - K2 on data_converter −0.032 (6 pairs); dev −0.002.
+  - The guard on current_mirror −0.022 (5); dev −0.001.
+  - The guard on power −0.024 (4); dev −0.018 on 17.
+  - The guard's cost sits on power and switched-capacitor circuits on both splits. It is reported by type. Not
+    blocking (EXPERIMENT_PROTOCOL "Val60 go/no-go at C2").
+- **Decision: go.**
+  - The method is `llm_draft` at C2.
+  - Freeze tag `r8-freeze` = C2 + run_direct's `--i-am-frozen` / `--subset` for the locked splits.
+  - EEschematic's test subset is pre-registered: `test_eesch`, 30 pairs, longest-prefix rule.
+  - Test coverage and run order are in the protocol.
+- **Pending at the freeze:** LLM-direct and the deterministic arms on val60 (lane V); AMSchem on rest60 (lane J); the
+  K1 ablations on dev (lane L, 814f47b6 drafts, replayed at C2 when done).
+- **Disk.** The session's disk allowance had 0.5 GB left.
+  - Removed the finished worktrees n2s_run, n2s_pilot, n2s_lp, n2s_llm and n2s_read. n2s_lp's uncommitted label-keep
+    diff is saved as runs/r8_lpkeep_dev/n2s_lp_keep.diff.
+  - Removed 9,852 stale xschem home directories from /tmp.
+  - The superseded round-6 run directories are packed as runs/_archive_r6/<run>.tar.xz. Each archive is verified by
+    `xz -t` and by an entry count before its directory is removed.
