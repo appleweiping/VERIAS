@@ -281,26 +281,31 @@ def test_c_policies_pick_as_specified():
 
 
 def test_knobs_and_derived_arms():
-    assert D._parse_arm("llm_draft_loop-copyprefer-noprior") == ("llm_draft_loop", None, ("noprior", "copyprefer"))
+    # round 8: candidate C is drawn only with -copy (an exploration arm; C is not part of the method)
+    assert D._parse_arm("llm_draft_loop-copy-copyprefer-noprior") == ("llm_draft_loop", None,
+                                                                       ("noprior", "copy", "copyprefer"))
     assert "copylearned" not in D.KNOBS                                   # the learned policy is the default
     assert D.canonical_arm("llm_draft-nocopy") == "llm_draft-nocopy" and "exemplar_copy" in D.ARMS
     assert "exemplar_copy" not in D.MODEL_ARMS
     for bad, msg in (("draft_only-nocopy", "apply to the arms that draw candidate C"),
                      ("llm_draft_loop-nocopy-copyprefer", "draws no candidate C"),
-                     ("llm_draft-copyprefer", "applies to the loop arms"),
+                     ("llm_draft_loop-copyprefer", "needs -copy"),
+                     ("llm_draft-copy-copyprefer", "applies to the loop arms"),
                      ("exemplar_copy-nocopy", "apply to the draft arms")):
         with pytest.raises(ValueError, match=msg):
             D._parse_arm(bad)
-    assert D.derived_arms("llm_draft") == ("llm_draft+C", "llm_draft+C_learned")
-    assert D.derived_arms("llm_draft_loop", ("norealise",)) == ("draft_only", "llm_draft", "llm_draft+C",
-                                                               "llm_draft+C_learned")
+    assert D.derived_arms("llm_draft") == () and D.derived_arms("llm_draft", ("copy",)) == ("llm_draft+C",
+                                                                                            "llm_draft+C_learned")
+    assert D.derived_arms("llm_draft_loop", ("norealise",)) == ("draft_only", "llm_draft")
+    assert D.derived_arms("llm_draft_loop", ("norealise", "copy")) == ("draft_only", "llm_draft", "llm_draft+C",
+                                                                       "llm_draft+C_learned")
     assert D.derived_arms("llm_draft", ("nocopy",)) == () and D.derived_arms("draft_random_fix") == ()
 
 
 # ============================================================================================== the draft arms
 def test_llm_draft_draws_c_after_a_and_b_and_records_both_policies(tmp_path, good_sch):
     s = _session(tmp_path, "d")
-    r = D.run_fixed(s, ScriptedClient([_reply(good_sch)]), "llm_draft", T.Budget(), prior=NoPrior())
+    r = D.run_fixed(s, ScriptedClient([_reply(good_sch)]), "llm_draft-copy", T.Budget(), prior=NoPrior())
     assert [v.tag for v in s.versions] == ["draft0", "draftB", "exemplarC"]
     A, B, C = r["draft"]["A"], r["draft"]["B"], r["draft"]["C"]
     assert (A, B, C) == (0, 1, 2)
@@ -335,8 +340,7 @@ def test_llm_draft_draws_c_after_a_and_b_and_records_both_policies(tmp_path, goo
 def test_nocopy_is_the_arm_before_candidate_c(tmp_path, good_sch, monkeypatch):
     s = _session(tmp_path, "nc")
     r = D.run_fixed(s, ScriptedClient([_reply(good_sch)]), "llm_draft-nocopy", T.Budget(), prior=NoPrior())
-    monkeypatch.setattr(D, "C_ARMS", ())
-    s0 = _session(tmp_path, "ab")
+    s0 = _session(tmp_path, "ab")                             # round 8: the default draws no C, as -nocopy
     r0 = D.run_fixed(s0, ScriptedClient([_reply(good_sch)]), "llm_draft", T.Budget(), prior=NoPrior())
     assert [v.tag for v in s.versions] == ["draft0", "draftB"] and "exemplar_c" not in r and "derived" not in r
     assert [v.sha for v in s.versions] == [v.sha for v in s0.versions] and r["selected"] == r0["selected"]
@@ -345,14 +349,14 @@ def test_nocopy_is_the_arm_before_candidate_c(tmp_path, good_sch, monkeypatch):
 
 def test_the_loop_works_on_the_learned_choice_and_copyprefer_on_prefer_c(tmp_path, good_sch):
     s0 = _session(tmp_path, "loop_learned")
-    r0 = D.run_fixed(s0, ScriptedClient([_reply(good_sch), _look([], True)]), "llm_draft_loop", T.Budget(),
+    r0 = D.run_fixed(s0, ScriptedClient([_reply(good_sch), _look([], True)]), "llm_draft_loop-copy", T.Budget(),
                      prior=NoPrior())
     assert r0["config"]["c_policy"] == "learned" and r0["selection_c"]["policy"] == "learned"
     assert r0["loop_base"] == r0["selection_c"]["picks"]["learned"]["version"]
     assert r0["final_selection"]["how"] == "learned, C policy learned"
     s = _session(tmp_path, "loop")
-    r = D.run_fixed(s, ScriptedClient([_reply(good_sch), _look([], True)]), "llm_draft_loop-copyprefer", T.Budget(),
-                    prior=NoPrior())
+    r = D.run_fixed(s, ScriptedClient([_reply(good_sch), _look([], True)]), "llm_draft_loop-copy-copyprefer",
+                    T.Budget(), prior=NoPrior())
     assert r["config"]["c_policy"] == "prefer_c"
     pick = r["selection_c"]["picks"]["prefer_c"]["version"]
     assert r["loop_base"] == pick and pick == (2 if s.versions[2].deliverable else r["selection"]["version"])
@@ -380,13 +384,14 @@ def test_exemplar_copy_is_c_or_the_rules_engine(tmp_path, monkeypatch):
 def test_harness_writes_the_c_arms(tmp_path, good_sch):
     rs = _load_script("run_studio")
     root = tmp_path / "runs"
-    recs = rs.run_pair(PID, "llm_draft", "dev", root, prior=NoPrior(),
+    recs = rs.run_pair(PID, "llm_draft-copy", "dev", root, prior=NoPrior(),
                        client_factory=lambda: ScriptedClient([_reply(good_sch)]), profile="scripted")
-    assert [r["arm"] for r in recs] == ["llm_draft", "llm_draft+C@llm_draft", "llm_draft+C_learned@llm_draft"]
+    assert [r["arm"] for r in recs] == ["llm_draft-copy", "llm_draft+C-copy@llm_draft-copy",
+                                        "llm_draft+C_learned-copy@llm_draft-copy"]
     main, pc, lc = recs
     assert main["o2"]["n"] <= 2 and main["exemplar_c"]["exemplar_id"] == "ag-71" and main["n_candidates"] == 2
     for r, pol in ((pc, "prefer_c"), (lc, "learned")):
-        assert r["derived_from"] == "llm_draft" and r["config"]["c_policy"] == pol and not r.get("error")
+        assert r["derived_from"] == "llm_draft-copy" and r["config"]["c_policy"] == pol and not r.get("error")
         assert r["o2"]["n"] == sum(1 for k in ("A", "B", "C") if r["selection_c"]["candidates"][k]["deliverable"])
         assert r["selected"] == r["selection_c"]["picks"][pol]["version"] and r["exemplar_c"]["gated"]
         assert r["deliverable"] and isinstance(r["df_named"]["DF_X"], float)

@@ -93,7 +93,8 @@ def sideways(d, kind: str) -> bool:
     return a is not None and b is not None and abs(a.y - b.y) < abs(a.x - b.x)
 
 
-def plan_from_drawing(dr: Drawing, circuit: Circuit | None = None, *, tie: float = TIE, pin: bool = False) -> dict:
+def plan_from_drawing(dr: Drawing, circuit: Circuit | None = None, *, tie: float = TIE, pin: bool = False,
+                      wire_internal: bool = False) -> dict:
     from ..fidelity import cluster_ranks, pitch
 
     names = set(dr.devices)
@@ -120,10 +121,16 @@ def plan_from_drawing(dr: Drawing, circuit: Circuit | None = None, *, tie: float
                 # 'normal' drain direction: NMOS/NPN/JFET drain up; PMOS/PNP source up (drain down)
                 normal = "D" if d.kind in ("pmos", "pnp") else "U"
                 orient[n] = {"gate": od["gate"], "flip_v": od.get("drain") not in (None, normal)}
-    # label_nets: minus rails (the engine's rail policy) and, LLM_SPEC R4, minus auto-named internal nets (brief
-    # net_class 'internal', e.g. net7 / n12): the engine wires those in B, B' and C (and in oracle_pin)
-    from .brief import net_class
-    ln = sorted(n for n in label_nets(dr) if net_class(n) not in ("rail_ground", "rail_supply", "internal"))
+    # label_nets: minus rails (the engine's rail policy). wire_internal (LLM_SPEC R4, an exploration since round 8):
+    # also minus auto-named internal nets (brief net_class 'internal', e.g. net7 / n12), which the engine then wires.
+    # Out of the method by default: on the merged engine it gains DF-X +0.0037 on dev_confirm90 but fails the
+    # pre-registered readability non-inferiority (crossings +0.39 [+0.11, +0.74], bends +4.1 [+1.7, +7.3];
+    # DEV_LOG 2026-11-22 "components"), so it is a fidelity / readability trade-off, not a component
+    if wire_internal:
+        from .brief import net_class
+        ln = sorted(n for n in label_nets(dr) if net_class(n) not in ("rail_ground", "rail_supply", "internal"))
+    else:
+        ln = sorted(n for n in label_nets(dr) if not (is_ground(n) or is_supply(n)))
     x0, y0, x1, y1 = _device_box(dr, names)
     port_side = {}
     for lab in dr.labels:

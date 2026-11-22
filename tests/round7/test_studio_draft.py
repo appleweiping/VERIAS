@@ -1172,7 +1172,8 @@ def test_derived_configs_say_what_their_standalone_runs_say(tmp_path, fake_ops, 
     code = {"code_version": "abc"}
     recs = rs.run_pair(PID, "llm_draft_loop", "dev", root, prior=NoPrior(), code=code,
                        client_factory=lambda: ScriptedClient([_reply(good), _look([], True)]))
-    assert recs[0]["config"]["exemplar_copy"] is True and recs[0]["config"]["c_policy"] == D.C_POLICY
+    # round 8: no candidate C by default (the loop's own config says so too)
+    assert recs[0]["config"]["exemplar_copy"] is False and recs[0]["config"]["c_policy"] is None
     der = next(r for r in recs if r.get("base_arm") == dname)["config"]
     alone = rs.run_pair(PID, dname, "dev", root, prior=NoPrior(), code=code,
                         client_factory=lambda: ScriptedClient([_reply(good)]))[0]["config"]

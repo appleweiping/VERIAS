@@ -287,6 +287,27 @@ paired comparison against the other policy.
 **Components of the method (the lead's decision; to be recorded here before the live dev_confirm90 run).**
 - Status on 2026-11-18 (merge review): **not yet recorded.** The merged default draws C (`drivers.C_ARMS`, policy
   `learned`), B' (`MIRROR_POLICY` replace), R4 and the arrangement checks, with `W_ARRANGEMENT` = 4.
+- **Recorded 2026-11-22, before the live dev_confirm90 run.** Evidence: offline on the merged engine, 90
+  dev_confirm90 drafts re-staged, no model calls (results/r8/components_offline.md, scripts/r8/components_offline.py);
+  the r7-llm review numbers (results/r7/review_fixes.json).
+  - **C (exemplar copy): out.** Under the learned policy +0.000, and the exemplar section already gives the draft the
+    official arrangement. It is drawn only with the exploration knob `-copy`.
+  - **W_ARRANGEMENT: out (0).** On the 60 non-calibration pairs +0.0020 (p 0.32), and leave-one-out picks 32, not 4.
+  - **R4 (internal nets wired): out.** DF-X +0.0037 (p 0.002), but it fails non-inferiority: crossings +0.39
+    [+0.11, +0.74], bends +4.1 [+1.7, +7.3]. It is a fidelity / readability trade-off, exposed as
+    `plan_from_drawing(wire_internal=True)` and measured offline only.
+  - **B' (mirror post-pass): in.** DF-X +0.0068 [+0.0027, +0.0118] (p 0.006, 23 W / 10 L), pair_recall +0.108. It is
+    non-inferior on the merged engine: crossings upper +0.41, bends upper +1.33, util lower −0.012. It failed on the
+    pre-readability engine. Ablation: `-nomirror`.
+  - **Arrangement checks in the repair and the look→fix: in, pending their live ablation `-nocheck`** on
+    dev_confirm90. Out if neutral there.
+  - **Realisation (candidate B): in, with a design task.** DF-X +0.011 [+0.004, +0.019] (p 0.002, 39 W / 16 L), but it
+    fails non-inferiority against the draft A: crossings +0.60, bends +6.0, util −0.014 [−0.027, −0.001]. The engine
+    re-routes every net, and its routes bend more than Claude's own wiring.
+    - Before the live run, the engine must realise the draft's intent without that readability cost: for example,
+      keep the draft's own wire geometry where the pinned slots leave the endpoints in place.
+    - Re-measured offline with the same script. Ablation: `-norealise`.
+  - **The analysis brief: out** (section above).
 - For each of C, B', R4, the arrangement checks and W_ARRANGEMENT, the decision is "in the method" (its ablation
   above is then pre-registered) or "out" (the default is changed by knob or constant before the live run, and the
   component is reported as an exploration only).

@@ -172,9 +172,13 @@ CONTROL_ARMS = ("draft_random_fix",)           # matched control of llm_draft_lo
 ARMS = ("rules", "prior", "prior_bon", "llm_plan", "llm_loop", "random_edits", "exemplar_copy") + DRAFT_ARMS + \
     CONTROL_ARMS
 MODEL_ARMS = ("llm_plan", "llm_loop") + DRAFT_ARMS + CONTROL_ARMS
-KNOBS = ("noprior", "norules", "nobrief", "brief2", "noex", "norealise", "nosel", "norepair", "nocopy", "copyprefer",
+KNOBS = ("noprior", "norules", "nobrief", "brief2", "noex", "norealise", "nosel", "norepair", "nocopy", "copy",
+         "copyprefer",
          "nomirror", "nocheck", "briefv1", "hintsv1", "exv1")
-C_ARMS = ("llm_draft", "llm_draft_loop", "draft_random_fix")   # the draft arms that draw candidate C (-nocopy: none)
+# the draft arms that CAN draw candidate C. Round 8 (component rule): C is not part of the method - under the learned
+# policy it adds +0.000 on dev (results/r7/review_fixes.json r1b) and the exemplar section already gives the draft
+# the official arrangement - so it is drawn only with the exploration knob -copy (-nocopy: the default, accepted)
+C_ARMS = ("llm_draft", "llm_draft_loop", "draft_random_fix")
 # how a draft arm chooses once candidate C exists (LLM_SPEC R1); both are recorded in every run (selection_c) and
 # give the derived arms llm_draft+C (prefer_c) and llm_draft+C_learned (learned)
 C_POLICIES = {"prefer_c": "candidate C when it exists and is deliverable, else the A / B choice (learned, or fixed "
@@ -223,7 +227,11 @@ CONVENTIONS = Path(__file__).resolve().parent / "knowledge" / "learned_conventio
 # 60 dev90 pairs outside the calibration the A / B gain is +0.0020, Wilcoxon p 0.32 (not significant); confirmed on
 # val with w = 4 pre-registered (EXPERIMENT_PROTOCOL), at a readability cost (picks: crossings +0.58, bends +4.5)
 LABEL_ONLY_PENALTY = 4.0
-W_ARRANGEMENT = 4.0
+# Round 8 (component rule): 0. The weight 4 was chosen on the 30 calibration pairs; on the 60 other dev_confirm90 pairs
+# it gave +0.0020 [-0.0008, +0.0055] (Wilcoxon p 0.32) and leave-one-out picks 32, not 4 (DEV_LOG "r7-llm review
+# fixes" (1, 10)): no stable gain, so the selection carries no arrangement term. The arrangement CHECKS (repair,
+# look -> fix; -nocheck) are a separate component with their own live ablation.
+W_ARRANGEMENT = 0.0
 WEIGHTS = {"drawcheck": 1.0, "compactness": 1.0, "prior_ll": 1.0, "labels": 1.0, "arrangement": W_ARRANGEMENT,
            "label_only": 1.0}
 RANDOM_FIX_TRIES = 3                 # draft_random_fix: apply_ops calls to reach the loop's count of applied ops
@@ -560,7 +568,7 @@ def derived_arms(name: str, knobs=()) -> tuple:
     out = []
     if name == "llm_draft_loop":
         out += ["draft_only"] + ([] if "norealise" in knobs else ["draft_plan_only"]) + ["llm_draft"]
-    if name in C_ARMS and name in ("llm_draft", "llm_draft_loop") and "nocopy" not in knobs:
+    if name in C_ARMS and name in ("llm_draft", "llm_draft_loop") and "copy" in knobs:
         out += list(C_DERIVED.values())
     return tuple(out)
 
@@ -711,13 +719,16 @@ def _parse_arm(arm: str, k: int | None = None) -> tuple:
     if base == "draft_random_fix" and "norealise" in knobs:
         raise ValueError("draft_random_fix-norealise: the random control draws plan operations, which -norealise "
                          "excludes")
-    if {"nocopy", "copyprefer"} & set(knobs) and base not in C_ARMS:
-        raise ValueError(f"-nocopy / -copyprefer apply to the arms that draw candidate C ({', '.join(C_ARMS)}), "
+    if {"nocopy", "copy", "copyprefer"} & set(knobs) and base not in C_ARMS:
+        raise ValueError(f"-copy / -nocopy / -copyprefer apply to the arms that draw candidate C ({', '.join(C_ARMS)}), "
                          f"not to '{base}'")
     if "nomirror" in knobs and (base == "draft_only" or "norealise" in knobs):
         raise ValueError(f"-nomirror leaves candidate B unmirrored; '{arm}' draws no candidate B")
-    if "nocopy" in knobs and "copyprefer" in knobs:
+    if "nocopy" in knobs and ({"copyprefer", "copy"} & set(knobs)):
         raise ValueError("-copyprefer chooses how candidate C is selected; -nocopy draws no candidate C")
+    if "copyprefer" in knobs and "copy" not in knobs:
+        raise ValueError("-copyprefer chooses how candidate C is selected: it needs -copy (round 8: no candidate C by "
+                         "default)")
     if "nobrief" in knobs and {"briefv1", "brief2"} & set(knobs):
         raise ValueError("-briefv1 / -brief2 show a brief; -nobrief shows none")
     if "briefv1" in knobs and "brief2" in knobs:
@@ -1542,7 +1553,7 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
                 "b_min_coverage": B_MIN_COVERAGE,
                 "mirror": MIRROR_POLICY if realise and "nomirror" not in knobs else None,
                 "arrangement_checks": check})
-    copy_c = name in C_ARMS and "nocopy" not in knobs
+    copy_c = name in C_ARMS and "copy" in knobs
     policy = "prefer_c" if "copyprefer" in knobs else C_POLICY
     cfg.update({"exemplar_copy": copy_c, "c_policy": policy if copy_c else None})
     if copy_c:

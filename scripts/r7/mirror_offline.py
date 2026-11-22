@@ -110,7 +110,7 @@ def one(pid: str, run_dir: Path, rec: dict, out: Path, prior, with_c: bool) -> d
     v0 = wb.import_sch(job / "drafts" / f"draft{k}.sch", tag=f"draft{k}", source="llm")
     res["A_sha_ok"] = v0.sha == rvers[src]["sha"]
     dr = s.drawing(v0.idx)
-    raw = plan_from_drawing(dr, s.circuit, pin=True)
+    raw = plan_from_drawing(dr, s.circuit, pin=True, wire_internal=True)           # B4: R4 on (round 8: opt-in)
     old = dict(raw, label_nets=sorted(n for n in label_nets(dr) if not (is_ground(n) or is_supply(n))))
     plans = {}
     for tag, r in (("B", old), ("B4", raw)):

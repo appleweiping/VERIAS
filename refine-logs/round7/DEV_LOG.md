@@ -2119,3 +2119,26 @@ tests/test_eeschematic_offline.py 11 passed.
 - **Verdict.** The type loss is not beyond the 0.02 margin over the type's dev population, so the merge stands. The
   i2n-1880 trade (labels against wiring on a drawing whose designer wired everything) is listed as a known case for
   the label policy.
+
+## 2026-11-22: components re-measured on the merged engine; brief, C, W_ARRANGEMENT and R4 out, B' in
+- **Offline run.** scripts/r7/mirror_offline.py re-staged the 90 dev_confirm90 drafts (LLM-direct's, no context;
+  /home/user/n2s_llm/runs/r1/dev/llm_draft-noprior-nobrief-noex) through the merged engine into runs/r8_offline/noctx.
+  No model calls. Tables: results/r8/components_offline.md.
+- **Realisation A → B.**
+  - DF-X +0.0111 [+0.0044, +0.0186], 39 W / 16 L, p 0.002.
+  - Readability: crossings +0.60, bends +6.0, util −0.014. It fails non-inferiority.
+- **B → B' (mirror post-pass).** DF-X +0.0068 [+0.0027, +0.0118], 23 W / 10 L, p 0.006, pair_recall +0.108.
+  Non-inferior: crossings +0.21 (upper +0.41), bends +0.59 (upper +1.33), util −0.006 (lower −0.012).
+- **B → B4 (R4).**
+  - DF-X +0.0037, 16 W / 2 L, p 0.002, label_f1 +0.035.
+  - Crossings +0.39 [+0.11, +0.74], bends +4.1 [+1.7, +7.3]. It fails non-inferiority.
+- **Decisions** (EXPERIMENT_PROTOCOL "Components of the method"):
+  - the brief text out (4f2941eb);
+  - C opt-in (`-copy`);
+  - W_ARRANGEMENT 0;
+  - R4 opt-in (`plan_from_drawing(wire_internal=True)`);
+  - B' in;
+  - the arrangement checks pending their live `-nocheck` ablation;
+  - realisation in, with a design task: make B readability non-inferior to A.
+- **Side effect.** The oracle arms read plans through plan_from_drawing, so they no longer drop internal label nets
+  either. That is the behaviour the readability gate measured: the readability branch predates R4.
