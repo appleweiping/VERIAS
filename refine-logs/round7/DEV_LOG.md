@@ -2142,3 +2142,18 @@ tests/test_eeschematic_offline.py 11 passed.
   - realisation in, with a design task: make B readability non-inferior to A.
 - **Side effect.** The oracle arms read plans through plan_from_drawing, so they no longer drop internal label nets
   either. That is the behaviour the readability gate measured: the readability branch predates R4.
+
+## 2026-11-22: A-ports, a port-only repair of the draft (negative result)
+- **Question.** Candidate B gains DF-X over the draft A almost only through port_side (+0.063 of +0.011 DF-X), while
+  re-routing every net (+6 bends). Can an editor-level repair get the port gain and keep Claude's wiring?
+- **The repair** (n2s.studio.portedge, scripts/r8/port_edge_offline.py). Each port glyph moves to the drawing edge on
+  its own side, level with its net's nearest pin (ops move_label). Every version goes through the full gate.
+- **Result** on the 90 dev_confirm90 drafts, A → A-ports:
+  - DF-X +0.0012 [−0.0000, +0.0027], 9 pairs differ, p 0.12;
+  - port_side +0.010 (B: +0.063);
+  - bends +1.24 [+0.88, +1.63], crossings +0.36;
+  - 5 of 89 deliverable drafts became undeliverable (their edits are refused by the gate and fall back).
+- **Why it fails.** B's port side comes from the engine placing the whole drawing around the port. On a corner port
+  the side changes (i2n-1880: input T → L, as the official) only through that re-placement.
+- **Decision.** Not part of the method. Realisation stays a measured fidelity / readability trade-off, chosen per pair
+  by the selection, with -norealise as its ablation.
