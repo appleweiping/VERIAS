@@ -2378,3 +2378,26 @@ tests/test_eeschematic_offline.py 11 passed.
   - Removed 9,852 stale xschem home directories from /tmp.
   - The superseded round-6 run directories are packed as runs/_archive_r6/<run>.tar.xz. Each archive is verified by
     `xz -t` and by an entry count before its directory is removed.
+
+## 2026-11-22: val60 references at C2 (results/r8/val60_c2.md, val60_c2_vs_direct.md)
+- **All 13 arms, 60/60 pairs.**
+
+  | arm | DF-X | success |
+  |---|---|---|
+  | ours | 0.652 | 1.000 |
+  | LLM-direct | 0.622 | 1.000 |
+  | prior | 0.575 | 1.000 |
+  | rules | 0.517 | 1.000 |
+  | ELK | 0.251 | 0.817 |
+  | Weave | 0.132 | 0.733 |
+  | oracle | 0.855 | 1.000 |
+  | oracle_pin | 0.954 | 1.000 |
+
+- **Ours − LLM-direct: +0.030 [+0.000, +0.059], 40 W / 17 L, Wilcoxon p 0.020.** Significant under the rule (on dev,
+  +0.022, p 0.18).
+  - Readability: crossings −0.20 and bends −1.25, both n.s.; util +0.006.
+  - LLM-direct scores higher on AMSchem's S_bend (−0.065, p 0.04).
+  - LLM-direct used 1.18 calls and 15.6k output tokens per pair; the method 1.40 calls and 17k.
+- The pre-registered test (test_llm, 573) is running at r8-freeze (lane T2).
+- **AMSchem x3 at C2** replays the 1ae03573 drafts with N2S_CACHE_MODE=read (lane A). The first 32 records
+  reproduce the originals exactly.
