@@ -17,6 +17,7 @@ included; they are referenced by URL and commit or checksum so that the exact ve
 | CircuitThink (via Gallery) | <https://github.com/7jiangyq/CircuitThink> | Gallery snapshot | Apache-2.0 | round-7 benchmark source `circuitthink` | No |
 | AMS-Net (via Gallery) | <https://ams-net.github.io> ([arXiv:2405.09045](https://arxiv.org/abs/2405.09045)) | Gallery snapshot | GPL-3.0 | round-7 benchmark source `amsnet`; kept out of the repository (GPL redistribution terms) | No |
 | AnalogRetriever (via Gallery) | <https://github.com/yihan-wa/AnalogRetriever> ([arXiv:2604.23195](https://arxiv.org/abs/2604.23195)) | Gallery snapshot | MIT | round-7 benchmark source `analogretriever` | No |
+| AMSchem Core40 benchmark | <https://www.amschem.com/benchmark> (AMSchem, [arXiv:2611.12333](https://arxiv.org/abs/2611.12333)) | `AMSchem-core40-dataset.zip`, sha256 `0e16518d...0cc17`, downloaded 2026-11-22 | none stated | round-8 benchmark B1 (40 cases: netlist.scs, reference.png, ground_truth.geometry.ir.json); local copy in `data/external/amschem_core40/` (gitignored), not redistributed | No |
 | Image2Net (via Gallery) | <https://github.com/LAD021/ci2n_datasets> ([arXiv:2508.13157](https://arxiv.org/abs/2508.13157)) | Gallery snapshot | Apache-2.0 | round-7 benchmark source `image2net` | No |
 
 ## Baselines and tools
