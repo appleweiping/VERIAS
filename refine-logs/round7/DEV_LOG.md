@@ -2181,3 +2181,21 @@ tests/test_eeschematic_offline.py 11 passed.
     - agreement with the prior +0.010.
   - As in round 6 (homogeneous plan samples): the per-pair variance is not identifiable without the reference.
     Selection is not the route to a larger gain; no component is added.
+
+## 2026-11-22: validity by construction (candidate B from the unrepaired first draft)
+- `results/r8/norepair_B.md`. A no-call replay: draft_plan_only, --repair 0, cache read-only.
+- **Opus.** The first draft is valid on 23/30 pairs. B realised from it is valid on 29/30, at DF-X 0.681 with 1 call.
+  For comparison: LLM-direct 0.670 at 1.4 calls; the repaired A 0.675.
+- **Sonnet and Haiku** (5 pilot pairs each): first drafts valid 4/5 and 2/5; B valid 5/5 and 5/5.
+- **Mechanism diagnostic for K2.** The engine turns the model's layout intent into a certified drawing whatever its
+  drawing errors. This goes in the paper's mechanism table and in E3, the matched budget at 1 call.
+- **Selection (K4) on probe30.**
+  - The learned score picks A on 15/30 pairs, yet B > A on 18 and A > B on 5.
+  - Always-B 0.697 > learned 0.692 > always-A 0.675; the oracle A/B pick is 0.701.
+  - The score is readability-oriented (W_ARRANGEMENT 0), so it trades B's fidelity for A's compactness, and it also
+    discards most look -> fix edits (8 pairs with applied edits revert to the base).
+  - To be decided on all 90 pairs.
+- **Look -> fix (K3) on probe30.** 38 rounds:
+  - 10 pairs made no change;
+  - the ops are mostly wire_net / flip / move_label / compact (readability);
+  - loop vs pre-loop selection +0.001, 2 W / 3 L.
