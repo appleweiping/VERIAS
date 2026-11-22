@@ -583,6 +583,10 @@ No finding was refuted.
   - The 3-stage pipeline uses 6.8 calls and 41.9k output tokens per pair.
   - Ours − AMSchem: −0.063 [−0.123, −0.007], 11 W / 18 L for AMSchem. Wilcoxon Holm p 0.12 on 30 pairs; the 90-pair
     run is lane J.
+- **dev90 at C2 (results/r8/dev90_c2_full.md; replays of the 1ae03573 drafts, 14 few-shot pairs re-run live because
+  their exemplar drawings changed with the K2 label fix):** 3-stage 0.625 (valid 89/90, 6.9 calls), Direct-IR 0.490,
+  few-shot 0.572. Ours − 3-stage +0.068 [+0.036, +0.101], Holm p 0.0003; on AMSchem's metrics ours is higher on Valid,
+  S_cross, S_bend, S_rel and S_orient.
 - **Reported numbers.** AMSchem's own numbers on its Core40 benchmark are quoted in results/r8/amschem_reported.md.
   Our runs on Core40 score every arm with the same metrics (n2s.amschem_metrics).
 

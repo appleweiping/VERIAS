@@ -2434,3 +2434,32 @@ tests/test_eeschematic_offline.py 11 passed.
   - The frozen worktree (r8-freeze) keeps its code, since a fresh run is unaffected. On it, an infrastructure failure
     is re-run by removing that job directory first, only when its record is run_amschem's with an infra_error (what
     the guard exists to allow), then `--resume`. The same was done for the 14 here.
+
+## 2026-11-22: the complete dev90 table at one commit, C2 (results/r8/dev90_c2_full.md; 22 arms, 90 pairs)
+- **Ours 0.694** (1.32 calls) against the external baselines, in one Holm family:
+
+  | baseline | DF-X | ours − baseline | wins / losses for ours | Holm p | calls |
+  |---|---|---|---|---|---|
+  | AMSchem 3-stage | 0.625 | +0.068 [+0.036, +0.101] | 58 / 28 | 0.0003 | 6.9 |
+  | AMSchem Direct-IR | 0.490 | +0.204 | | < 1e-4 | 1 |
+  | AMSchem Direct-IR + few-shot | 0.572 | +0.122 | | < 1e-4 | 1 |
+  | LLM-direct | 0.672 | +0.022 | 42 / 40 | 0.18, n.s. | 1.31 |
+  | ELK | 0.243 | | | | |
+  | VB planner | 0.247 | | | | |
+  | AC shelf | 0.244 | | | | |
+  | Weave | 0.165 | | | | |
+
+- **On AMSchem's own metrics** (n2s.amschem_metrics; invalid outputs 0), ours and AMSchem 3-stage:
+
+  | metric | ours | AMSchem |
+  |---|---|---|
+  | Valid | 100% | 98.9% |
+  | S_cross | 0.594 | 0.551 |
+  | S_bend | 0.600 | 0.546 |
+  | S_rel | 0.695 | 0.647 (paired p 0.047) |
+  | S_orient | 0.730 | 0.703 |
+
+  - Against AMSchem, ours has 1.1 fewer crossings (p 0.002) and port_side +0.071.
+  - LLM-direct has the best S_cross, 0.624.
+- **Engine references:** rules 0.510, prior 0.564, oracle 0.868, oracle_pin 0.960.
+- The test-split versions of these comparisons are pre-registered and running at r8-freeze.

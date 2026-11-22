@@ -15,7 +15,8 @@ model calls per pair. K3 (look -> fix) is out. EXPERIMENT_PROTOCOL "Components a
 | no K2 (`draft_only`) | −0.018, Holm p 0.002 | −0.003, n.s. |
 | no guard (`-nosel`) | +0.007 n.s.; crossings +0.42, bends +4.5 | +0.007 n.s.; crossings +0.45, bends +7.7 |
 | learned selection (`-learnsel`) | −0.001; crossings +0.11, bends +2.7 | +0.002; crossings +0.13, bends +3.3 |
-| LLM-direct | −0.022 (p 0.18) | lane V running |
+| LLM-direct | −0.022 (p 0.18) | −0.030 (p 0.020) |
+| AMSchem 3-stage | −0.068 (Holm p 0.0003) | not run on val |
 
 ## Running lanes (setsid; logs next to the scripts)
 - `runs/r8_c2_1b8a23e4_val/laneV.sh`: LLM-direct on val60, then the deterministic arms on val60 (n2s_c2).
@@ -38,6 +39,6 @@ model calls per pair. K3 (look -> fix) is out. EXPERIMENT_PROTOCOL "Components a
 9. Tables, paper (results / intro / abstract), PPT, README, push.
 
 ## Baseline status
-- **AMSchem (fixed, 1ae03573).** probe30: valid 30/30, DF-X 0.630 (ours 0.693). Rest60 running.
+- **AMSchem (fixed, 1ae03573; replayed at C2).** dev90: 3-stage 0.625 (ours 0.694, +0.068, Holm p 0.0003), Direct-IR 0.490, few-shot 0.572 (results/r8/dev90_c2_full.md).
 - **EEschematic** (594528a4). probe30: 25 pairs, deliverable 2/25, about 71 calls and 182k output tokens per pair.
 - **Weave, ELK, VB planner, AC shelf, rules, prior, oracle:** 90/90 at C2 on dev.
