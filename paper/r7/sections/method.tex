@@ -1,5 +1,6 @@
 \section{Method}
 \label{sec:method}
+\input{figs/pipeline}
 
 The input is a SPICE netlist; the output is an xschem schematic that passes the gate of Section~\ref{sec:gate}. The
 method splits the work along what each side does well. The LLM decides \emph{what} the drawing should look like:
@@ -70,4 +71,4 @@ Each component was ablated on dev and kept only if it helped (Section~\ref{sec:a
   an acceptance rule that keeps only rounds that read no worse, they changed the delivered drawing on
   \tbd{0 of 38} dev pairs.
 \end{itemize}
-\todo{Figure 1: pipeline (netlist $\to$ draft A $\to$ gate/repair; A $\to$ intent $\to$ engine $\to$ B$'$; guard).}
+
