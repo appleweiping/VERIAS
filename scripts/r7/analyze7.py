@@ -208,7 +208,7 @@ def amschem_table(data, pairs, man) -> list:
 
 
 # model arms whose requests never carry the house rules (the EEschematic arm: its own prompts)
-RULE_FREE_HARNESSES = ("run_eesch",)
+RULE_FREE_HARNESSES = ("run_eesch", "run_amschem")   # EEschematic and AMSchem: their own prompts, no house rules
 
 
 def _rules_sha(r):
