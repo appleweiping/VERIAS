@@ -2102,3 +2102,20 @@ House rules and mechanics_sha are unchanged.
 Tests: tests/round7 636 passed, 1 xfailed (18 new: test_merge_review.py 7, test_role_blocks 2, test_merge_llm 2,
 test_studio_draft 3, test_conventions_r9 1, test_eeschematic7 1, test_dfx_rescore 1, test_holdout 1);
 tests/test_eeschematic_offline.py 11 passed.
+
+## 2026-11-22: readability merge, the switched-capacitor type check over the whole dev type
+- **Merged.** r7-readability is in the dev branch (03d8ddd5, 799 passed). The final xschem gate at 04407e42 on
+  dev_confirm90 gave 89/90 deliverable per arm.
+- **The one failure (F6) is fixed** (edafa7b8). An empty quoted source value `""` is now dropped at parse time, and
+  lt_Notch_and_band_suppress_filters is deliverable.
+- **The gate's one failed type check:** switched_capacitor −0.029 on dev_confirm90 (rules and prior). It rests on 3
+  pairs. All of it is i2n-1880 (−0.086), whose official drawing wires the 3 nets the new label policy (s3) labels.
+  In exchange, crossings went 25 → 3 and bends 112 → 74. The pair loses under DF-X v2 as well (label_f1 1.0 → 0.4).
+- **Re-check over every exact-reference dev pair of the type.** Deterministic: the s0 code copy against the readability
+  HEAD, both drawings re-scored under DF-X v2 with the merged fidelity.py.
+  - rules, switched_capacitor (n 36): −0.0040 [−0.0166, +0.0078], 6 W / 22 T / 8 L, crossings −3.75, bends −7.6.
+  - rules, small_signal_model (n 150; −0.016 on confirm90): +0.0059 [+0.0019, +0.0106].
+  - oracle: switched_capacitor +0.075, small_signal_model +0.104.
+- **Verdict.** The type loss is not beyond the 0.02 margin over the type's dev population, so the merge stands. The
+  i2n-1880 trade (labels against wiring on a drawing whose designer wired everything) is listed as a known case for
+  the label policy.
