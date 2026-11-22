@@ -97,6 +97,46 @@ def prior_leak(split: str, prior_path) -> str | None:
     return None
 
 
+class _Native(Exception):
+    """An arm whose output is not an xschem file (Weave: LTspice): its record is complete without our xschem gate."""
+
+
+def weave_record(deck: str, ref, pid: str) -> dict:
+    """Weave (arXiv 2607.03835) through its official CLI (round 8; n2s.baselines.weave). Its output is an LTspice .asc
+    verified by Weave's own round-trip (MATCH). It is judged as AMSchem and round 2 judge it, on its own geometry:
+    deliverable = Weave's MATCH and the geometric check of its drawing (every netlist net joined, no short; wire nets
+    taken from the pins they touch, n2s.io.gallery.geometric_connectivity). Fidelity and readability are scored on that
+    drawing like every arm's. An LTspice file cannot pass our xschem gate; the exact-geometry transfer onto our
+    symbols creates collisions that are not Weave's."""
+    from n2s import amschem_metrics as AM
+    from n2s import drawcheck as DC
+    from n2s import fidelity as F
+    from n2s.baselines import weave as W
+    from n2s.bench7 import load_design
+    from n2s.drawing import from_schematic
+    from n2s.io.gallery import geometric_connectivity
+
+    c = load_design(deck, pid, flatten=True)
+    sch, info = W.run(c)
+    dr = from_schematic(sch, c)
+    for w in dr.wires:                              # the .asc's own net names: re-derived from the pins they touch
+        w.net = ""
+    for lab in dr.labels:
+        if lab.kind == "net":
+            lab.net = lab.net or ""
+    dr, _rep = DC.resolve_nets(dr)
+    geo = geometric_connectivity(dr)
+    ok = bool(info.get("match")) and not geo["unreachable"] and not geo["shorts"]
+    ident = {n: n for n in dr.devices if n in ref.devices}
+    out = {"deliverable": ok, "validity_basis": "Weave round-trip MATCH + geometric check (LTspice output)",
+           "weave": {"match": info.get("match"), "t_gen": info.get("t_gen"), "stdout": info.get("stdout"),
+                     "unreachable": geo["unreachable"], "shorts": geo["shorts"]},
+           "df_named": F.score(dr, ref, ident) if ident else None,
+           "amschem": AM.scores(dr, ref, deliverable=ok), "compact": F.compactness(dr),
+           "compact_ref": F.compactness(ref), "gen_time": info.get("t_gen")}
+    return out
+
+
 def run_one(args):
     pid, arm, split, tl, render, prior_path, tau, *extra = args
     leak = extra[0] if extra else None
@@ -122,6 +162,9 @@ def run_one(args):
             shutil.rmtree(out)
         deck = (BENCH / pid / "input.sp").read_text()
         ref = Drawing.from_json((BENCH / pid / "reference.json").read_text())
+        if arm == "weave":
+            rec.update(weave_record(deck, ref, pid))
+            raise _Native()
         s = Session(deck, out, pid, render=render, time_limit=tl)
         c = s.circuit
         if arm in ("vb_planner", "ac_shelf"):
@@ -169,6 +212,8 @@ def run_one(args):
                 rec["df_best_error"] = f"{type(e).__name__}: {str(e)[:120]}"
             rec["compact"] = F.compactness(dr)
             rec["compact_ref"] = F.compactness(ref)
+    except _Native:
+        pass
     except Exception as e:  # noqa: BLE001
         rec["error"] = f"{type(e).__name__}: {str(e)[:300]}"
         rec["trace"] = traceback.format_exc()[-1500:]

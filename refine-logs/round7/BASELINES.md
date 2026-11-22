@@ -557,3 +557,16 @@ No finding was refuted.
   its calls, tokens and time are reported beside its scores.
 - **Reported numbers.** AMSchem's own numbers on its Core40 benchmark are quoted in results/r8/amschem_reported.md.
   Our runs on Core40 score every arm with the same metrics (n2s.amschem_metrics).
+
+## Weave (round 8, official CLI)
+- **Code.** github.com/senolgulgonul/weave at commit 31532c9, cloned to /home/user/tools/weave (`$N2S_WEAVE_DIR`
+  overrides; THIRD_PARTY.md). Run with the user's permission (2026-11-22).
+- **Arm.** `scripts/r7/run7.py --arm weave` (deterministic, no model).
+  - The netlist goes to Weave as LTspice expects it (n2s.baselines.weave, round 2's adapter); its .asc is converted
+    to our IR.
+- **Validity basis.** Weave's own round-trip verification (MATCH) plus the geometric check of its drawing: every
+  netlist net joined and no short, with wire nets taken from the pins they touch.
+  - Its output is an LTspice file. It cannot pass our xschem gate, and redrawing it on our symbols (the
+    exact-geometry transfer) creates collisions that are not Weave's.
+  - AMSchem also judges Weave on its own geometry.
+- **Scoring.** DF-X and AMSchem's metrics on that drawing.

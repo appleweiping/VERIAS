@@ -14,7 +14,13 @@ from ..netlist import Circuit
 from ..schematic import Inst, Schematic, Wire
 from ..symbols import C, F, L, Symbol
 
-WEAVE_DIR = Path("/media/lenovo/data2/netlist2schematic/tools/weave/cli")
+import os as _os
+
+# the official CLI (github.com/senolgulgonul/weave, commit 31532c9; THIRD_PARTY.md): $N2S_WEAVE_DIR, else the round-8
+# container's clone, else the round-2 server path
+WEAVE_DIR = Path(_os.environ.get("N2S_WEAVE_DIR") or next(
+    (p for p in ("/home/user/tools/weave/cli",) if Path(p).is_dir()),
+    "/media/lenovo/data2/netlist2schematic/tools/weave/cli"))
 SCALE = 0.625
 
 # LTspice symbol -> (our kind, pin roles in SpiceOrder)
