@@ -2528,3 +2528,14 @@ Sources: results/r8/test_llm_vs_direct.md (paired) and test_llm_method.md (the e
   | complex | 50 | +0.043 |
 
 - Dev (+0.022, p 0.18) was underpowered, as recorded before the run. Val60 (+0.030, p 0.020) and test agree.
+
+## 2026-11-22: B3, the engine runs out of memory on the flattened 978-device design
+- The rules arm on `alf_mimo_bulk` (ALIGN mimo_bulk flattened, 978 devices) was killed by the kernel's memory
+  cgroup at 12.7 GB resident; the container has 15 GB. The multiprocessing pool then waited for the lost task for
+  6.7 hours.
+- The same design as shipped (`al_mimo_bulk`: 2 top-level instances of 20 sub-circuits, cells drawn separately)
+  completed. Hierarchy keeps the design tractable. This is an E4 / E8 result and is reported as one, with the
+  failure counted.
+- Lane B3d2 runs each arm on the other 49 pairs, then `alf_mimo_bulk` alone under an 8 GB address-space limit and a
+  4-hour timeout. A MemoryError is recorded by the harness as the pair's failure; a timeout is recorded by hand in
+  the B3 table.
