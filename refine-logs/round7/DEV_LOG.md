@@ -2313,3 +2313,28 @@ tests/test_eeschematic_offline.py 11 passed.
   - Dev: replays of the method and its K2 / K4' ablations plus the deterministic arms (runs/r8_c2_1b8a23e4,
     read-only cache).
   - Val60 go/no-go: live drafts, then replays (runs/r8_c2_1b8a23e4_val).
+
+## 2026-11-22: dev_confirm90 at C2 (results/r8/dev90_c2*.md; no live calls)
+- **Method `llm_draft`:** DF-X 0.694, 90/90 deliverable, crossings 0.39, bends 12.1, 1.32 calls. The offline replay
+  is reproduced exactly.
+- **Ablations, paired.** DF-X Holm within the ablation family; readability from dev90_c2_ablations.md.
+
+  | ablation | DF-X | readability | verdict |
+  |---|---|---|---|
+  | `draft_only` (no K2) | −0.018 [−0.028, −0.009], Holm p 0.002 | crossings +0.09 | K2 is the significant component |
+  | `-nosel` (no guard, always B') | +0.007 [0.000, +0.014], n.s. | crossings +0.42, bends +4.5 (both p < 0.001), util −0.015 | the guard trades an n.s. 0.007 of fidelity for readability |
+  | `-learnsel` (the learned score) | −0.001 | crossings +0.11, bends +2.7 (p 0.001) | the guard dominates it |
+  | `-nomirror` | −0.004, n.s. (4 W / 14 L) | | |
+  | `-lpfirst` | −0.003, n.s. | bends +0.6 | through the guard the K2 fix shrinks: the guard gives A wherever B' still reads worse |
+
+- **External layout tools (same gate):** ELK 0.243, VB planner 0.247, AC shelf 0.244, Weave 0.165. Engine references:
+  rules 0.510, prior 0.564, oracle 0.868, oracle_pin 0.960.
+  - oracle_pin rises with the K2 fix: its pinned plans keep their label nets too.
+  - With the official arrangement the engine almost reproduces the official drawing. The bottleneck is the
+    draft's layout intent.
+- **LLM-direct at C2** (replayed, 90 / 90 deliverable): 0.672.
+  - Ours − LLM-direct +0.022 [−0.002, +0.046], 42 W / 40 L, Wilcoxon p 0.18: not significant on dev.
+  - Readability: crossings equal; bends +1.0 n.s.; util −0.015 (LLM-direct packs tighter).
+  - The draft A alone (0.676) is level with LLM-direct, so the gain is K2 plus the guard.
+  - Per-pair draft variance (SD about 0.05 per draft) leaves 90 pairs without power for an effect of 0.02. The
+    pre-registered test_llm (573) has it. Reported as is.
