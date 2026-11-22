@@ -241,6 +241,19 @@ In Chinese, for the user's goal statement:
 8. **Human study package** (study page, key and protocol) for decision 3. **Backbone runs** if decision 1 allows.
 9. **Deliverables.** Tables, PPT (`make_deck.py --root`), paper (`paper/r7/` becomes the round-8 paper), README, push.
 
+## 6a. Decisions taken by the user (2026-11-22)
+- **Live runs.** The probe head-to-head first, on the 30 dev probe pairs at one commit (runs/r8_probe_83eefe70):
+  - the method;
+  - draft-only (derived);
+  - LLM-direct;
+  - AMSchem and AMSchem Direct-IR;
+  - every deterministic arm, including Weave.
+- **Backbones.** No API of other vendors for now. The backbone study (E5) uses the Claude family on the subscription
+  CLI: Opus 5.5 (the main backbone), Sonnet 5.5 and Haiku 5.5 (profiles claude-code-sonnet55 / claude-code-haiku55).
+  - It starts with a 5-pair pilot (runs/r8_backbone_029c670a) of the method and AMSchem.
+  - Cross-vendor generality (GPT, Gemini) is a stated limitation until keys exist.
+- **Weave.** Approved. It is run through its official CLI and judged on its own verification (BASELINES.md "Weave").
+
 ## 6. Decisions only the user can make
 1. **API budget for the backbone experiment (E5).** Two more LLMs on about 100 cases × 2 arms. The size of that
    budget is an estimate, not measured; it can be measured on a 5-case pilot before any spending. Without it: one
