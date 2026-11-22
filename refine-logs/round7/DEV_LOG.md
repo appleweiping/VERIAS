@@ -2282,3 +2282,34 @@ tests/test_eeschematic_offline.py 11 passed.
     is not the default and was never measured on draft plans.
   - Next: a no-call replay of draft_plan_only on dev_confirm90, "keep" vs "first" for pinned draft plans
     (runs/r8_lpkeep_dev).
+
+## 2026-11-22: K2 fix in, K3 out, the method is llm_draft (C2 = 1b8a23e4)
+- **K2 fix** (results/r8/k2_label_keep.md; scripts/r8/paired_records.py). A no-call replay of the 90 dev_confirm90
+  drafts.
+  - Pinned draft plans now ask for label_pitch "keep".
+  - B': DF-X +0.0032 [+0.0013, +0.0055] (p 0.003, 17 better / 3 worse), crossings −0.26 [−0.42, −0.11], bends −1.56
+    [−2.41, −0.81], util −0.0017. Non-inferior.
+  - The replay at 814f47b6 reproduced the 83eefe70 B' exactly (DF-X identical on 90 / 90). The pipeline is
+    deterministic given the cached drafts.
+- **Guard K4' with the fix, offline.**
+
+  | policy | DF-X | crossings | bends |
+  |---|---|---|---|
+  | guard | 0.694 | 0.39 | 12.1 |
+  | always B' | 0.701 | 0.81 | 16.6 |
+  | always A | 0.676 | 0.48 | 12.9 |
+  | the 83eefe70 method | 0.691 | 0.70 | 15.9 |
+
+  The guard gives A on 42 / 90 pairs.
+- **K3' verified loop.** Lane K stopped after 40 pairs: the delivered drawing changed on 0 of 38.
+  - Rounds: 15 without operations (abstention), 12 rejected, 8 kept. Of the kept rounds, 8 changed nothing
+    measurable and 2 read better but stayed worse than A, so the guard gave A.
+  - K3 is out of the method (EXPERIMENT_PROTOCOL "Components after the live dev_confirm90 run").
+  - The look -> fix -> verify cycle stays in K1's repair, which shows the picture of the saved file and the gate's
+    blame.
+- **Lane I stopped.** Its ablations ran the old loop, whose prompts no future method sends. Replaced by lane L: the K1
+  ablations as no-loop `llm_draft-<knob>` arms. Their drafts are cached the same way and replay at C2.
+- **C2 (1b8a23e4).**
+  - Dev: replays of the method and its K2 / K4' ablations plus the deterministic arms (runs/r8_c2_1b8a23e4,
+    read-only cache).
+  - Val60 go/no-go: live drafts, then replays (runs/r8_c2_1b8a23e4_val).
