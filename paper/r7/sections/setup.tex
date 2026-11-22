@@ -28,6 +28,13 @@ read only at the frozen tag.
 
 \input{tables/tab_bench}
 
+Two more benchmarks are locked like test. \emph{Core40} is AMSchem's own benchmark~\cite{amschem}: 40 netlists of
+six families (bandgap, comparator, LDO and three amplifier classes) with expert reference drawings, imported onto our
+symbols; our import of each netlist is checked against its reference's connectivity (40/40). Eight of its cases share
+a topology family with dev pairs and are reported with and without them. \emph{ALIGN}: the 39 example designs of
+ALIGN-public~\cite{align} as shipped (16 hierarchical), plus 11 flattened top cells for scaling, up to a
+978-device design. They have no official drawing and are scored reference-free.
+
 \subsection{Metric}
 \label{sec:metric}
 The endpoint is DF-X$_\mathrm{all}$ (version~2) against the official drawing under the name-bound device map. On
@@ -45,7 +52,11 @@ sources) and our symbols with four, so they never agreed. Label F1 without a ref
 drawn label scored 0, the same as all labels wrong, is now undefined. DF-X between two independent transcriptions of
 the same official figure (a gallery redraw and an agent transcription, dev) bounds attainable fidelity; this
 reference-noise ceiling is reported next to every headline number. Secondary columns: success rate, the terms,
-crossings, bends, utilisation and cost.
+crossings, bends, utilisation and cost. We also score every arm with AMSchem's metrics~\cite{amschem}, computed on
+our drawing IR for all methods alike: Valid (deliverable and no wire through an unrelated device body), and
+$S_\mathrm{cross}$, $S_\mathrm{bend}$ (crossing and bend counts relative to the reference's), $S_\mathrm{rel}$
+(agreement of pairwise left/right/above/below relations) and $S_\mathrm{orient}$, with invalid outputs scored 0.
+Reference-free pairs (ALIGN) report validity, overlaps, crossings, bends, utilisation and cost only.
 
 \subsection{Gate}
 \label{sec:gate}
@@ -56,8 +67,13 @@ blocking drawing-checker error, is a version deliverable. Pictures and scores us
 
 \subsection{Arms and Baselines}
 \label{sec:arms}
-The method (Section~\ref{sec:method}) is compared with one-component ablations and, at matched budget, best-of-$k$
-engine search and random edits. \emph{LLM-direct}: the model writes the xschem file itself under the same gate,
+The method (Section~\ref{sec:method}) is compared with one-component ablations and with external baselines, all
+behind the same gate, with the same model where a model is used. \emph{AMSchem}~\cite{amschem}: no code is
+released, so we re-implement its three stages from the paper (block library, intent plan and refinement, grounding
+with validator-guided repair, region critique and refinement), with its Direct-IR and Direct-IR + few-shot variants
+($k=2$ family-disjoint dev exemplars). Its intermediate format uses our symbols in xschem coordinates, so its output
+passes the common gate; hierarchy is drawn with block symbols, as in our method; bounds the paper leaves open are
+fixed (3 repairs, 2 refinement rounds). \emph{LLM-direct}: the model writes the xschem file itself under the same gate,
 house rules, symbols and model. It repairs the file at most twice from the gate's findings and the rendered picture
 and stops at its first deliverable file, unless that file joins most of its devices only by net labels; it has no
 look$\to$fix rounds.
@@ -69,22 +85,21 @@ structure on the flattened netlist (inexpressible netlists fail), runs with its 
 guard; a second row stops it after 5 calls. The released code models only MOSFETs and voltage sources; resistors,
 capacitors, inductors, diodes and BJTs are drawn by our extension, which 49 of the 58 expressible dev\_confirm90
 pairs need. Its ports are placed by our heuristic, so its port-side and label terms measure that heuristic.
-Hierarchical decks are drawn flat and scored on their top-level devices; these pairs are reported apart.
-\todo{EEschematic test subset open.}
+Hierarchical decks are drawn flat and scored on their top-level devices; these pairs are reported apart. At about
+71 calls per pair, it runs on a pre-registered 30-pair test subset.
 \emph{ELK}~\cite{elk}: layered layout with our symbols. \emph{VB planner}~\cite{vbridge}: its placement rules
 re-implemented and given the differential pairs our recogniser finds; terminals joined by net labels, as in the
 original. \emph{AC shelf}~\cite{analogcanvas}: its import grid re-implemented, without its port-side rule; as the
 import draws no wires, we join terminals by net labels. \emph{Rules}: our engine's default rules, no model.
 \emph{Oracle plan}: the official arrangement realised by our engine, a ceiling diagnostic. \emph{Weave}~\cite{weave}:
-not run.
-% TODO(lead): Weave needs permission to run its Node.js CLI; run it, or keep "not run" and state the reason.
-\todo{Weave: run or justify.}
+its official command-line tool; its output is an LTspice file, so it is judged on its own geometry, as AMSchem
+judges it: valid when its own round trip matches and its drawing joins every net without a short.
 
 \subsection{Budget}
 \label{sec:budget}
 Model arms use Claude Opus 5.5 through the Claude Code client on a subscription. The method and its ablations make
-at most 5 answered calls per pair (a draft, up to two repairs, up to two look$\to$fix rounds), LLM-direct at most 3,
-and EEschematic its own call structure (above); format retries count. Identical requests replay from a cache. A pair
+at most 3 answered calls per pair (a draft and up to two repairs), LLM-direct at most 3, AMSchem at most 10, and
+EEschematic its own call structure (above); format retries count. Identical requests replay from a cache. A pair
 that fails for infrastructure reasons after retries is re-run and meanwhile left out of every arm's table.
 
 \subsection{Statistics}

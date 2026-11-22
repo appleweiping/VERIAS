@@ -10,7 +10,14 @@ building blocks and place them by reinforcement learning. Weave~\cite{weave} com
 patterns and checks connectivity by a round trip of its LTspice output. Schemato~\cite{schemato} fine-tunes an LLM
 to emit LTspice files, CircuitLM~\cite{circuitlm} drafts schematics from natural-language prompts with several
 agents, and EEschematic~\cite{eeschematic} lets a multimodal LLM place devices from substructure examples, wires
-them by fixed code and corrects placement and wiring from rendered pictures (visual chain of thought). Two open
+them by fixed code and corrects placement and wiring from rendered pictures (visual chain of thought).
+AMSchem~\cite{amschem}, the closest prior work, is training-free and verifier-guided: it matches building blocks
+from an 18-entry library by subgraph monomorphism, lets an LLM plan and refine a coordinate-free drawing intent,
+grounds it into its own intermediate format (symbols, coordinates and Manhattan wires) under a deterministic
+validator with bounded repair, and refines risk regions from critiques of rendered crops. It scores validity, wire
+crossings, bends, relative placement and orientation against expert references on a 40-case benchmark (Core40),
+which we adopt as one of our benchmarks. Its output is rendered from its own format, not saved by a schematic
+editor, and its validity is that format's validator. Two open
 agent tools are closest to our setting. The tool virtuoso-bridge-lite~\cite{vbridge} connects agents to a
 commercial schematic editor. Its planner assigns grid slots by fixed rules (rows by device polarity, columns in name
 order, declared differential pairs), joins terminals by net labels instead of wires and reports which soft rules it
@@ -20,7 +27,7 @@ transactional placement and wiring and review of rendered pictures; its batch ha
 from a drawing against a reference by name-insensitive graph isomorphism and by device name. Unless the source
 carries layout records, its netlist import puts devices on a plain grid in source order and port pins on sides
 chosen by name and connectivity, draws no wires (missing connections are shown as guides) and leaves the layout to
-the agent. What is missing is one gate for all compared methods together with a fidelity measure: to our knowledge,
+the agent. What is missing is one gate for all compared methods together with a fidelity measure at scale: to our knowledge,
 no comparison of such generators accepts a drawing from any method only after the target editor itself has saved,
 reopened and netlisted it and that netlist matches the input by name, models and parameters included, and by graph
 isomorphism, and then measures how closely the accepted drawings follow official ones.
