@@ -2539,3 +2539,40 @@ Sources: results/r8/test_llm_vs_direct.md (paired) and test_llm_method.md (the e
 - Lane B3d2 runs each arm on the other 49 pairs, then `alf_mimo_bulk` alone under an 8 GB address-space limit and a
   4-hour timeout. A MemoryError is recorded by the harness as the pair's failure; a timeout is recorded by hand in
   the B3 table.
+
+## 2026-11-22: TEST, B1 Core40 (AMSchem's benchmark), every arm at r8-freeze
+Sources: results/r8/core40.md (DF-X with Holm families) and core40_amschem_format.md (AMSchem's Table II layout,
+with their reported rows as context).
+- **DF-X:**
+
+  | arm | DF-X | ours − arm | Holm p |
+  |---|---|---|---|
+  | ours | 0.755 (40/40) | | |
+  | AMSchem 3-stage | 0.686 (valid 38/40, 6.95 calls) | +0.068 [+0.022, +0.122] | 0.006 |
+  | LLM-direct | 0.723 | +0.032 | 0.10, n.s. on 40 |
+  | Direct-IR | 0.524 | | |
+  | Direct-IR + few-shot | 0.326 | | |
+  | ELK | 0.291 | | |
+  | VB planner | 0.340 | | |
+  | AC shelf | 0.270 | | |
+  | Weave | 0.124 | | |
+  | rules | 0.610 | | |
+  | prior | 0.673 | | |
+  | oracle | 0.900 | | |
+  | oracle_pin | 0.964 | | |
+
+  The K2 / K4' ablations are all n.s. on 40 cases.
+- **AMSchem's metrics, by tier (easy / medium / hard):**
+  - Ours: Valid 100 / 100 / 100. S_rel 0.728 / 0.748 / 0.803. S_orient 0.850 / 0.761 / 0.797. S_bend 0.605 /
+    0.560 / 0.708. S_cross 0.385 / 0.400 / 0.202.
+  - Our AMSchem re-implementation: Valid 92.3 / 100 / 85.7; S_rel 0.653 / 0.717 / 0.691.
+  - LLM-direct is close to ours; it is higher on S_cross and on S_rel easy.
+- **Against AMSchem's reported best** (Gemini-3.1-pro; their renderer and validator; context, not paired):
+  - Valid 100 / 90.0 / 71.4. S_rel 0.716 / 0.615 / 0.500. S_orient 0.852 / 0.658 / 0.503.
+  - Ours is higher on Valid, S_rel, S_orient (medium, hard) and S_bend (medium, hard).
+  - Ours is lower on S_cross medium and hard (0.400 / 0.202 against 0.441 / 0.362).
+  - Our Weave run (valid 61.5 / 85.0 / 28.6) reproduces their Weave row (69.2 / 60.0 / 28.6) closely.
+- **Few-shot validity 45%** (dev 95.6%). Every failure is a MOS body pin drawn on the wrong net: Core40 ties bodies
+  to sources on named nets, while the dev exemplars mostly tie them to the rails, and the model copies the exemplar.
+  This is the model's failure, not the harness's. AMSchem's paper shows the same collapse with few-shot (Opus 4.8:
+  53.8 / 15.0 / 0.0).
