@@ -2420,3 +2420,17 @@ tests/test_eeschematic_offline.py 11 passed.
     components, credits nothing to them, and names the simpler method as equivalent.
   - A later version drops them.
 - `-noex` misses significance on dev; test_ablation150 has the power the 90 pairs lack.
+
+## 2026-11-22: AMSchem x3 replayed at C2; a harness fault in run_amschem's re-runs
+- **Replay** (lane A, N2S_CACHE_MODE=read):
+  - amschem and amschem_direct reproduce all 90 records exactly.
+  - amschem_direct_fewshot reproduces 76 and misses the cache on 14. Its few-shot exemplars are the official
+    arrangement redrawn by our engine with pinned slots, and the K2 label fix (C2) changes how pinned plans draw label
+    nets. So these 14 prompts really differ.
+  - The 14 are re-run live at C2, one call each (lane A2).
+- **Fault.** run_amschem used run_eesch's job-directory guard, which accepts only run_eesch records. So run_amschem
+  could never re-run a pair of its own: the re-run of an infrastructure failure was refused.
+  - Fixed: `guard_dir(path, harness=...)`, and run_amschem passes its own name (test in tests/round8/test_amschem7.py).
+  - The frozen worktree (r8-freeze) keeps its code, since a fresh run is unaffected. On it, an infrastructure failure
+    is re-run by removing that job directory first, only when its record is run_amschem's with an infra_error (what
+    the guard exists to allow), then `--resume`. The same was done for the 14 here.

@@ -37,7 +37,7 @@ def run_pair(pid: str, split: str, out_root, client_factory, arm: str, *, code=N
     out = Path(out_root) / split / arm / pid
     rec = {"pair": pid, "arm": arm, "split": split, "harness": HARNESS, **(code or {}), "profile": profile,
            "config": AM.config(mode)}
-    why = RE.guard_dir(out)
+    why = RE.guard_dir(out, harness=HARNESS)
     if why:
         return {**rec, "refused": why, "error": f"refused: {why}"}
     t0 = time.time()

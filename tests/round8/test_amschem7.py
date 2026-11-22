@@ -153,3 +153,20 @@ def test_repair_prompt_restates_the_netlist_and_the_current_ir(tmp_path):
     AM.run(DECK, tmp_path / "r", cl, "dut", render=False)
     rep = cl.calls[3].messages[0].text
     assert "M1 OUT IN 0 0 nmos" in rep and "[140, 90]" in rep and "E_net" in rep and "n2s_nmos4.sym" in rep
+
+
+def test_run_amschem_may_rerun_its_own_failed_pairs_but_not_another_harness(tmp_path):
+    """Round 8 fix: run_amschem used run_eesch's guard, which refused every run_amschem job directory, so an
+    infrastructure failure could never be re-run."""
+    import json as _json
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[2] / "scripts" / "r7"))
+    import run_eesch as RE
+    d = tmp_path / "job"
+    d.mkdir()
+    (d / "record.json").write_text(_json.dumps({"harness": "run_amschem"}))
+    assert RE.guard_dir(d, harness="run_amschem") is None
+    assert "not run_eesch" in RE.guard_dir(d)
+    (d / "record.json").write_text(_json.dumps({"harness": "run_studio"}))
+    assert "run_studio" in RE.guard_dir(d, harness="run_amschem")

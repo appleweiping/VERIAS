@@ -155,8 +155,10 @@ def resume_done(log: Path, code_version: str) -> set:
             and not r.get("infra_error")}
 
 
-def guard_dir(path: Path) -> str | None:
-    """Why `path` must not be deleted (None: it may be): it holds a record of another harness."""
+def guard_dir(path: Path, harness: str | None = None) -> str | None:
+    """Why `path` must not be deleted (None: it may be): it holds a record of another harness than `harness`
+    (default: this one; run_amschem passes its own, so it may re-run its own failed pairs)."""
+    harness = harness or HARNESS
     rj = Path(path) / "record.json"
     if not rj.exists():
         return None
@@ -164,7 +166,7 @@ def guard_dir(path: Path) -> str | None:
         h = json.loads(rj.read_text()).get("harness")
     except ValueError:
         return f"{path} holds an unreadable record.json"
-    return None if h == HARNESS else f"{path} holds a record of {h or 'another harness'} (not {HARNESS})"
+    return None if h == harness else f"{path} holds a record of {h or 'another harness'} (not {harness})"
 
 
 # ===================================================================================================== one pair
