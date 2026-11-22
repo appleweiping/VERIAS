@@ -2401,3 +2401,22 @@ tests/test_eeschematic_offline.py 11 passed.
 - The pre-registered test (test_llm, 573) is running at r8-freeze (lane T2).
 - **AMSchem x3 at C2** replays the 1ae03573 drafts with N2S_CACHE_MODE=read (lane A). The first 32 records
   reproduce the originals exactly.
+
+## 2026-11-22: K1 ablations on dev90 at C2 (results/r8/dev90_c2_k1.md; replays of lane L's drafts, no live calls)
+
+| ablation | DF-X (Holm within K1) | readability (without the component) |
+|---|---|---|
+| `-norules` | −0.043 [−0.069, −0.018], Holm p 0.016: significant | bends −3.2 (p 0.003), util −0.020 |
+| `-noex` | −0.017 [−0.034, −0.003], Holm p 0.13: n.s. | neutral |
+| `-noprior` | +0.003, n.s. (43 W / 35 L) | util +0.015 (p 0.007), bends −1.4 n.s. |
+| `-nocheck` | +0.004; 3 pairs differ | neutral |
+
+- **House rules** are K1's significant part. They also cost readability: the drafts they steer bend more. They
+  are reported as a fidelity / readability trade.
+- **The learned-prior hints and the arrangement checks are neutral on dev.** The prior even costs some compactness.
+  - The goal asks for neutral components to be removed or redesigned.
+  - The method is frozen and its test run is under way (lane T2), so they are not removed now: the freeze stands.
+  - The pre-registered test_ablation150 run decides. If they are neutral there too, the paper reports them as neutral
+    components, credits nothing to them, and names the simpler method as equivalent.
+  - A later version drops them.
+- `-noex` misses significance on dev; test_ablation150 has the power the 90 pairs lack.
