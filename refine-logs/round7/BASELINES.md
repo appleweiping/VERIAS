@@ -570,6 +570,19 @@ No finding was refuted.
 
   The pre-fix records are kept as `amschem*.prefix.jsonl` in runs/r8_probe_83eefe70/dev and in the backbone pilot.
   Only the re-run counts.
+- **Re-run on probe30 (1ae03573; results/r8/probe30_head2head_fixed.md).**
+
+  | arm | valid | DF-X (failures 0) |
+  |---|---|---|
+  | AMSchem 3-stage, before the fix | 19/30 | 0.397 |
+  | AMSchem 3-stage, re-run | 30/30 | 0.630 |
+  | Direct-IR, before the fix | 22/30 | 0.350 |
+  | Direct-IR, re-run | 27/30 | 0.437 |
+  | Direct-IR + Few-shot, re-run | 29/30 | 0.564 |
+
+  - The 3-stage pipeline uses 6.8 calls and 41.9k output tokens per pair.
+  - Ours − AMSchem: −0.063 [−0.123, −0.007], 11 W / 18 L for AMSchem. Wilcoxon Holm p 0.12 on 30 pairs; the 90-pair
+    run is lane J.
 - **Reported numbers.** AMSchem's own numbers on its Core40 benchmark are quoted in results/r8/amschem_reported.md.
   Our runs on Core40 score every arm with the same metrics (n2s.amschem_metrics).
 

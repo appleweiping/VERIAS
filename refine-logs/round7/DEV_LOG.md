@@ -2199,3 +2199,59 @@ tests/test_eeschematic_offline.py 11 passed.
   - 10 pairs made no change;
   - the ops are mostly wire_net / flip / move_label / compact (readability);
   - loop vs pre-loop selection +0.001, 2 W / 3 L.
+
+## 2026-11-22: AMSchem re-run, backbone pilot, and every version of the method on dev_confirm90 (offline)
+- **AMSchem after the fixes** (probe30; BASELINES.md):
+  - valid 30/30, DF-X 0.630 (before the fix: 0.397);
+  - ours 0.693, difference +0.063 for ours, n.s. on 30 pairs after Holm;
+  - our AMSchem metrics: S_cross 0.538 / S_bend 0.657 / S_rel 0.678 / S_orient 0.718, theirs 0.511 / 0.568 /
+    0.660 / 0.732.
+- **Backbone pilot** (5 pairs, results/r8/backbone_pilot.md, scripts/r8/backbone_table.py). Same code; only the
+  model profile differs.
+
+  | backbone | ours | B | LLM-direct | AMSchem |
+  |---|---|---|---|---|
+  | Opus | 0.566 | 0.561 | 0.528 | 0.581 |
+  | Sonnet | 0.548 | 0.592 | 0.458 | 0.459 |
+  | Haiku | 0.390 | 0.420 | 0.448 | 0.436 |
+
+  - B (draft realised by the engine) beats the draft A on every backbone.
+  - The learned selection throws that gain away: on Haiku it delivers A on 5/5 pairs.
+- **Every version of the method's 90 sessions** (scripts/r8/versions_offline.py; results/r8/versions_offline90.md).
+  Every version is read back from its saved file and scored.
+
+  | policy | DF-X | crossings | bends |
+  |---|---|---|---|
+  | always A | 0.676 | 0.48 | 12.9 |
+  | always B' | 0.697 | 1.07 | 18.1 |
+  | pre-loop learned pick | 0.691 | 0.58 | 15.3 |
+  | delivered (method) | 0.691 | 0.70 | 15.9 |
+  | oracle A / B' | 0.706 | | |
+
+  - **K3, look -> fix.**
+    - On the 53 pairs where the loop made a version: DF-X +0.002, crossings +0.6, bends +4.1.
+    - By parent: plan ops on B / B' give DF-X −0.003 with +1.1 crossings and +4.7 bends. Editor ops on A give
+      +0.007 with +3.8 bends.
+    - Only 13 of 63 loop versions read better than their parent; 28 read worse.
+    - Cause: the request puts the convention (arrangement) findings first; it never shows crossings or bends; and a
+      round is kept whatever it does to readability. Neutral on fidelity, harmful on readability.
+  - **K4, learned selection.** It delivers A on 45 / 90 pairs. It is readability-oriented, but it still delivers the
+    loop's worse versions on 17 pairs.
+  - **A reference-free guard, offline.** Deliver B' unless it has more crossings than A, or more than 1.5 A + 2
+    bends.
+    - DF-X 0.691, crossings 0.39, bends 12.7, S_cross 0.594, S_bend 0.586.
+    - The method gets the same DF-X with crossings 0.70 and bends 15.9.
+    - The guard dominates the learned score and needs no score model.
+- **Decision (component rule).** Both components are redesigned rather than removed: look -> fix is part of the goal
+  (look at the real picture, fix, verify).
+  - K4' is the guard: B' unless it reads worse than A by the rule above. Constants fixed now, before val.
+  - K3' is a verified look -> fix:
+    - it runs on the fidelity candidate B', not on the selection's pick;
+    - the request shows the measured crossings (net pairs, places) and bend counts;
+    - a round is kept only if the new version is deliverable and has no more crossings and no more bends than its
+      base; otherwise it is undone and the next round is told why.
+
+    The loop's job is to remove the reason the guard would refuse B'. Its matched control is the random-op control
+    under the same acceptance.
+  - Measured live on dev_confirm90 at one commit with the ablations. The drafts replay from the cache; only look
+    calls are new.
