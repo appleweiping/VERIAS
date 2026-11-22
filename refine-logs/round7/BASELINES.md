@@ -534,7 +534,7 @@ No finding was refuted.
   - SchematicIR:
     - LLM grounding;
     - a deterministic validator (E_net / E_short / E_overlap / E_rule);
-    - bounded repair, accepted only when clean.
+    - bounded repair until clean; the IR with the fewest issues is kept.
   - Visual feedback:
     - risk regions R_highdeg / R_BBL / R_patch;
     - a critic on the region crops;
@@ -543,7 +543,12 @@ No finding was refuted.
   - the backbone is ours (Claude Opus 5.5);
   - the IR is on our house symbols in xschem coordinates, so the output goes through the common xschem gate;
   - bounds the paper does not state are fixed: repair 3, visual 2, regions 6, a device in at most 2 blocks;
-  - hierarchy is flattened (the paper's future work);
+  - hierarchy (the paper's future work): a sub-circuit instance is drawn as its block symbol, as in LLM-direct and our
+    method, and the IR is validated against that circuit;
+  - model calls are stateless, so the repair and refinement prompts restate the netlist, the symbol table and the
+    current IR;
+  - acceptance is the common gate, as for every arm: the validator steers repair and is recorded, but does not veto an
+    output xschem netlists exactly; a visual refinement is kept when it passes the gate and adds no validator issue;
   - ports the IR leaves out are completed by our heuristic, as for EEschematic;
   - the critic sees crops of our IR renderer (AMSchem renders its own IR);
   - few-shot examples are the official arrangement re-drawn on our symbols with the placement pinned: no official
@@ -555,6 +560,16 @@ No finding was refuted.
 
   AMSchem reports a mean of 153k tokens per case. Like EEschematic, it is exempt from the protocol's 5-call cap, and
   its calls, tokens and time are reported beside its scores.
+- **Faults found and fixed (2026-11-22, 1ae03573).** The first probe30 run (83eefe70) was valid on 19/30. All 11
+  failures came from the re-implementation, not from AMSchem:
+  - hierarchy, 5 pairs: the IR was validated against the flattened circuit while the symbol table offered the block,
+    so the block was "not a netlist device" and every device inside it "not placed";
+  - repair, 4 pairs: the repair prompt carried the issue list only; the model had no IR to correct and returned IRs
+    with no instances (issues 2 -> 43 on ag-2456);
+  - acceptance, 2 pairs: the geometric validator vetoed outputs that the xschem compare accepts.
+
+  The pre-fix records are kept as `amschem*.prefix.jsonl` in runs/r8_probe_83eefe70/dev and in the backbone pilot.
+  Only the re-run counts.
 - **Reported numbers.** AMSchem's own numbers on its Core40 benchmark are quoted in results/r8/amschem_reported.md.
   Our runs on Core40 score every arm with the same metrics (n2s.amschem_metrics).
 

@@ -2157,3 +2157,27 @@ tests/test_eeschematic_offline.py 11 passed.
   the side changes (i2n-1880: input T → L, as the official) only through that re-placement.
 - **Decision.** Not part of the method. Realisation stays a measured fidelity / readability trade-off, chosen per pair
   by the selection, with -norealise as its ablation.
+
+## 2026-11-22: probe30 head-to-head (83eefe70), AMSchem faults, and offline selection (negative)
+- **Head-to-head** (`results/r8/probe30_head2head.md`, 30 dev_probe30 pairs, one commit for every arm but AMSchem):
+  - the method `llm_draft_loop`: 30/30, DF-X 0.693; draft A alone 0.675; realised B 0.697;
+  - LLM-direct: 30/30, 0.670 (paired −0.023 [−0.064, +0.016], 15 W / 13 L, n.s.);
+  - rules 0.552, prior 0.627, ELK 0.216 (25/30), VB planner 0.268, AC shelf 0.244, Weave 0.221;
+  - oracle 0.866, oracle_pin 0.971.
+- **AMSchem, first run: not a fair baseline.** Valid on 19/30. All 11 failures came from three faults in our
+  re-implementation (BASELINES "AMSchem"): hierarchy, stateless repair, and validator veto. They are fixed in
+  1ae03573, with two regression tests, and the AMSchem arms are re-run. The pre-fix records are kept as `*.prefix`.
+- **Ours vs LLM-direct, per pair.**
+  - The two win on different pairs, by up to 0.33 (ar-6206, ours) and 0.22 (lt_RC, direct).
+  - lt_RC: our draft stacks R1 vertically on V1 and leaves OUT unlabelled. LLM-direct draws the textbook series-R,
+    shunt-C chain. One pair, a guidance question for the dev_confirm90 per-type diagnosis (H1.4 "current flows
+    down" vs H1.2 left-to-right signal flow on passive chains).
+- **Offline selection study** (`scripts/r8/selection_offline.py`, `results/r8/selection_offline.md`, no model call).
+  - Candidates: the method's final drawing, A, B, LLM-direct, prior and rules.
+  - Oracle pick: 0.757 (+0.064); among the LLM candidates only: 0.732.
+  - Reference-free pickers capture none of it:
+    - MBR consensus +0.000;
+    - consensus among the LLM candidates −0.003;
+    - agreement with the prior +0.010.
+  - As in round 6 (homogeneous plan samples): the per-pair variance is not identifiable without the reference.
+    Selection is not the route to a larger gain; no component is added.
