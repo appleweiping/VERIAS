@@ -492,7 +492,10 @@ def _parse_device_line(line: str, models: dict):
         if letter == "D":
             return _make_device(inst, "diode", rest[:2], rest[2] if len(rest) > 2 else "D", params)
         if letter in "VI":
-            val = " ".join(rest[2:])
+            # an empty quoted token is an empty DC value (LTspice writes `Vin n4 0 "" AC 1`): it means no value and
+            # is dropped; kept, xschem's save turns the escaped quotes into `""" AC 1"`, read back as `AC 1`, and the
+            # name-bound compare fails on a value that was never there (readability review F6)
+            val = " ".join(x for x in rest[2:] if x not in ('""', "''"))
             if val:
                 params.setdefault("value", val)
             return _make_device(inst, "vsrc" if letter == "V" else "isrc", rest[:2], "", params)
