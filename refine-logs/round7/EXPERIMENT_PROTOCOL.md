@@ -346,7 +346,9 @@ repair -> K2 candidate B' (with the K2 fix) -> K4' guard. About 1.3 model calls 
   - B' DF-X +0.0032 [+0.0013, +0.0055] (Wilcoxon p 0.003, 17 better / 3 worse), crossings −0.26, bends −1.56,
     util −0.0017: non-inferior.
   - Ablation: `-lpfirst`. The fix also changes the evaluation-only `oracle_pin` arm, which uses the same pinned plans.
-- **Pre-registered ablations of the method on dev and val**, each paired with `llm_draft`:
+- **Pre-registered ablations of the method**, each paired with `llm_draft`. They run on dev_confirm90 and on
+  test_ablation150. The K2 / K4' ones replay the method's own drafts with no extra call, so they also run on val60
+  and on the whole test_llm:
   - K1: `-norules`, `-noex`, `-noprior`, `-nocheck`;
   - K2: `draft_only` (= `-norealise`), `-nomirror`, `-lpfirst`;
   - K4': `-nosel`, `-learnsel`.
