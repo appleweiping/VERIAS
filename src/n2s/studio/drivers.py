@@ -55,7 +55,9 @@ same selection, so arms differ only in who decides:
         knobs (arm-name suffixes, e.g. llm_draft_loop-noprior-norules): -noprior (no learned prior at all: no hints,
         no prior term in any selection) -norules -nobrief -noex (no exemplars; default k=3) -norealise (no
         candidate B, no plan attached to the draft, look -> fix with editor operations only, so the engine never
-        re-realises the draft) -nosel (B if deliverable else A; the loop delivers its last deliverable version)
+        re-realises the draft) -nosel (no K4' guard: B if deliverable else A; the loop delivers its last kept
+        version) -learnsel (the learned selection score and its open loop from the score's pick, as at 83eefe70)
+        -openloop (K3' without acceptance: every look -> fix round is kept; the wiring section stays)
         -norepair (no repair round) -nocopy (no candidate C: the arms as before R1) -copyprefer (the loop arms
         choose by the prefer_c policy instead of the learned one) -nomirror (no B': candidate B as before R2)
         -nocheck (no arrangement checks in the draft repair or the look -> fix request: both as before R3; the
@@ -144,6 +146,9 @@ from .prompts import (
     DRAFT_UNREADABLE,
     LOOK_ARRANGEMENT,
     LOOK_REQUEST,
+    LOOK_WIRING,
+    LOOK_WIRING_REJECTED,
+    LOOK_WIRING_RULE,
     PLAN_REQUEST,
     RETRY,
     agent_task,
@@ -174,7 +179,21 @@ ARMS = ("rules", "prior", "prior_bon", "llm_plan", "llm_loop", "random_edits", "
 MODEL_ARMS = ("llm_plan", "llm_loop") + DRAFT_ARMS + CONTROL_ARMS
 KNOBS = ("noprior", "norules", "nobrief", "brief2", "noex", "norealise", "nosel", "norepair", "nocopy", "copy",
          "copyprefer",
-         "nomirror", "nocheck", "briefv1", "hintsv1", "exv1")
+         "nomirror", "nocheck", "briefv1", "hintsv1", "exv1", "learnsel", "openloop")
+# Round 8 (component rule; DEV_LOG 2026-11-22 "every version of the method"): K4' and K3', redesigned from the
+# dev_confirm90 versions (results/r8/versions_offline90.md).
+#   K4' the readability guard: the fidelity candidate B' is delivered unless it reads worse than the draft A - more
+#       crossings than A, or more than GUARD_BEND_RATIO * A + GUARD_BEND_SLACK bends (both counted on the saved files,
+#       n2s.drawcheck). Offline on dev_confirm90: DF-X 0.691, crossings 0.39, bends 12.7, against the learned
+#       score's 0.691 / 0.58 / 15.3. Constants fixed on dev before any val read. -nosel: B' always (no guard);
+#       -learnsel: the learned selection score as at 83eefe70 (and its open loop from the score's pick).
+#   K3' the verified look -> fix: the loop runs on B' (A when there is no deliverable B'), its request shows the
+#       measured wiring (crossings with their nets and places, bends per net), and a round's version is kept only
+#       when it is deliverable with no more crossings and no more bends than its base; otherwise it is undone and the
+#       next round is told why. -openloop: every round kept, as before (the wiring section stays).
+GUARD_BEND_RATIO = 1.5
+GUARD_BEND_SLACK = 2
+WIRING_LIST = 8                      # crossings and nets with bends listed in the look request (at most)
 # the draft arms that CAN draw candidate C. Round 8 (component rule): C is not part of the method - under the learned
 # policy it adds +0.000 on dev (results/r7/review_fixes.json r1b) and the exemplar section already gives the draft
 # the official arrangement - so it is drawn only with the exploration knob -copy (-nocopy: the default, accepted)
@@ -516,6 +535,62 @@ def select_version(session, prior=None, conventions=None, weights=None, record: 
     return session.versions[best["version"]] if best else None
 
 
+def saved_drawing(session, idx: int):
+    """Version idx's drawing as its saved file reads back (the file the gate checked and a delivery hands over), or
+    its drawing.json when the version has no saved file."""
+    from ..io import xschem as XS
+
+    v = session.versions[idx]
+    if v.sch and Path(v.sch).exists():
+        try:
+            return XS.read_xschem(v.sch, extra_dirs=[Path(v.dir)])
+        except Exception:  # noqa: BLE001 - a file our reader cannot read back is measured on its drawing.json
+            pass
+    return session.drawing(idx)
+
+
+def readability(session, idx: int) -> dict:
+    """How version idx's wiring reads (K3' / K4'): crossings of different nets and Manhattan bends on the saved file
+    (n2s.drawcheck.crossing_points / bend_points, the counts AMSchem's S_cross / S_bend use), with the crossings'
+    nets and places and the nets with most bends for the look request."""
+    from collections import Counter
+
+    from .. import drawcheck as DC
+
+    dr = saved_drawing(session, idx)
+    cps = DC.crossing_points(dr)
+    bps = DC.bend_points(dr)
+    nets = Counter(n for n, _p in bps)
+    return {"version": idx, "crossings": len(cps), "bends": len(bps),
+            "crossing_at": [{"nets": sorted([str(a), str(b)]), "at": [round(p[0]), round(p[1])]}
+                            for a, b, p in cps[:WIRING_LIST]],
+            "bends_by_net": dict(nets.most_common(WIRING_LIST))}
+
+
+def reads_no_worse(r: dict, base: dict) -> bool:
+    """K3' acceptance: no more crossings and no more bends than the base."""
+    return r["crossings"] <= base["crossings"] and r["bends"] <= base["bends"]
+
+
+def guard_admits(rb: dict, ra: dict) -> bool:
+    """K4': the fidelity candidate (rb) is delivered over the draft A (ra) unless it reads worse: more crossings than A,
+    or more than GUARD_BEND_RATIO * A + GUARD_BEND_SLACK bends."""
+    return rb["crossings"] <= ra["crossings"] and rb["bends"] <= GUARD_BEND_RATIO * ra["bends"] + GUARD_BEND_SLACK
+
+
+def wiring_text(r: dict, *, verify: bool, previous: str = "") -> str:
+    """The look request's '# Wiring' section (K3'): the measured crossings and bends of the version under review, the
+    acceptance rule when the loop verifies, and why the previous round's version was not kept."""
+    cross = "; ".join(f"{' x '.join(c['nets'])} at ({c['at'][0]}, {c['at'][1]})" for c in r["crossing_at"])
+    more = r["crossings"] - len(r["crossing_at"])
+    bends = ", ".join(f"{n or '(unnamed)'} {k}" for n, k in r["bends_by_net"].items())
+    rule = LOOK_WIRING_RULE.format(version=r["version"]) if verify else ""
+    return LOOK_WIRING.format(
+        crossings=r["crossings"], crossing_list=(f": {cross}" + (f"; and {more} more" if more > 0 else "")) if cross
+        else "", bends=r["bends"], bend_list=f" (most: {bends})" if bends else "", rule=rule,
+        previous=previous)
+
+
 def lineage(session, root: int) -> set:
     """Version `root` and every version made from it (its look -> fix descendants, by the parent chain)."""
     out = {root}
@@ -737,10 +812,20 @@ def _parse_arm(arm: str, k: int | None = None) -> tuple:
         raise ValueError("-hintsv1 shows the version-1 prior hints; -noprior shows none")
     if "exv1" in knobs and "noex" in knobs:
         raise ValueError("-exv1 shows the version-1 exemplars; -noex shows none")
+    if "learnsel" in knobs and ("nosel" in knobs or "openloop" in knobs):
+        raise ValueError("-learnsel is the learned selection with its open loop; -nosel (no selection) and "
+                         "-openloop (an open K3' loop) contradict it")
+    if "learnsel" in knobs and base in ("draft_only", "draft_plan_only"):
+        raise ValueError(f"-learnsel chooses between candidates; '{base}' delivers one fixed candidate")
+    if "openloop" in knobs and base not in ("llm_draft_loop", "draft_random_fix"):
+        raise ValueError(f"-openloop applies to the loop arms (llm_draft_loop, draft_random_fix), not to '{base}'")
     if "copyprefer" in knobs and base == "llm_draft":
         raise ValueError("llm_draft-copyprefer: llm_draft delivers the A / B choice whatever the C policy (both C "
                          "policies are its derived arms llm_draft+C and llm_draft+C_learned); -copyprefer applies "
                          "to the loop arms")
+    if {"copy", "copyprefer"} & set(knobs) and "learnsel" not in knobs:
+        raise ValueError("-copy / -copyprefer (candidate C, exploration) choose by the learned selection score: add "
+                         "-learnsel")
     return base, k, knobs
 
 
@@ -1151,17 +1236,26 @@ def look_arrangement(wb: Workbench, idx: int, kinds=("plan", "edit")) -> dict:
 
 
 def _look_fix(wb: Workbench, client, system: str, rec: dict, cur: int, rounds: int, budget: Budget,
-              kinds=("plan", "edit"), check: bool = True) -> int:
+              kinds=("plan", "edit"), check: bool = True, wiring: bool = False, verify: bool = False) -> int:
     """Up to `rounds` look -> fix rounds from version `cur` (llm_loop, llm_draft_loop): show the version (picture
     and findings) with its arrangement checks (look_arrangement; check=False: none, the request as before R3), ask
     for operations of `kinds` (ask_json: strict, one format retry while the per-pair cap MAX_MODEL_CALLS leaves a
     call for it, else stop with a fallback recorded), apply them as one new version, continue from it; "done" or an
     empty list ends the review after the ops. A round is skipped when the cap is reached. Each round records the
     arrangement findings it showed and how many of its operations were applied (n_applied; rec['n_look_ops_applied']
-    sums them: the count draft_random_fix matches). Returns the last version made (or `cur`)."""
+    sums them: the count draft_random_fix matches). Returns the last version made (or `cur`).
+
+    K3' (round 8): `wiring` adds the measured wiring of the version under review (readability, wiring_text) to the
+    request; `verify` keeps a round's version only when it is deliverable and reads no worse (reads_no_worse: no more
+    crossings, no more bends) than the version it was made from. A version not kept is recorded (round 'kept' False,
+    rec['loop_rejected']), the review goes on from the same version, and the next request says why. With `verify` the
+    return value is the last version kept."""
     s = wb.s
     kinds = tuple(kinds)
     rec.setdefault("n_look_ops_applied", 0)
+    rec.setdefault("loop_rejected", [])
+    previous = ""
+    cur_read = None
     for r in range(1, rounds + 1):
         if wb.actions >= budget.max_actions:
             rec["notes"].append(f"look-fix round {r} skipped: drawing budget spent")
@@ -1179,8 +1273,18 @@ def _look_fix(wb: Workbench, client, system: str, rec: dict, cur: int, rounds: i
             except Exception as e:  # noqa: BLE001 - the checks are an aid: a failure is recorded, the round goes on
                 rec["notes"].append(f"look-fix round {r}: arrangement checks failed: {type(e).__name__}: "
                                     f"{str(e)[:200]}")
+        wtext = ""
+        if wiring or verify:
+            try:
+                cur_read = readability(s, cur)
+                if wiring:
+                    wtext = wiring_text(cur_read, verify=verify, previous=previous)
+            except Exception as e:  # noqa: BLE001 - recorded; without a measurement nothing can be verified
+                cur_read = None
+                rec["notes"].append(f"look-fix round {r}: wiring not measured: {type(e).__name__}: {str(e)[:200]}")
         parts = [("text", LOOK_REQUEST.format(round=r, rounds=rounds, version=cur, shown=sh.text[:TEXT_CAP],
-                                              arrangement=arr["text"] if arr else "", ops=_ops_help(kinds)))]
+                                              arrangement=wtext + (arr["text"] if arr else ""),
+                                              ops=_ops_help(kinds)))]
         parts += [("image", p) for p in sh.images]
         fix = ask_json(client, system, [Message("user", parts=parts)],
                        lambda d: _reply_problems(wb, d, "ops", kinds, extra=("done", "notes")),
@@ -1201,13 +1305,63 @@ def _look_fix(wb: Workbench, client, system: str, rec: dict, cur: int, rounds: i
             rnd["n_applied"] = sum(1 for x in (o.data or {}).get("results") or [] if x.get("status") == "applied")
             rec["n_look_ops_applied"] += rnd["n_applied"]
             if o.version is not None and not o.is_error:
-                cur = rnd["version"] = o.version
+                rnd["version"] = o.version
+                keep, why = True, ""
+                if verify and o.version != cur:
+                    keep, why, after = _verify_round(s, o.version, cur_read)
+                    rnd["readability"] = {"before": _read_counts(cur_read), "after": _read_counts(after)}
+                    rnd["kept"] = keep
+                if keep:
+                    cur = o.version
+                    previous = ""
+                else:
+                    rnd["rejected"] = why
+                    rec["loop_rejected"].append(o.version)
+                    previous = LOOK_WIRING_REJECTED.format(round=r, new=o.version, why=why, version=cur)
             else:
                 rnd["error"] = o.text[:300]
                 rec["notes"].append(f"look-fix round {r}: no new version: {o.text[:300]}")
         if fix.get("done") or not fix.get("ops"):
             break
     return cur
+
+
+def _last_deliverable(s, last, base):
+    """`last` when it is deliverable, else its nearest deliverable ancestor up to `base` (an open loop's last version
+    may fail the gate), else None."""
+    i = last
+    while i is not None:
+        if s.versions[i].deliverable:
+            return i
+        if i == base:
+            return None
+        i = s.versions[i].parent
+    return None
+
+
+def _read_counts(r) -> dict | None:
+    return {"crossings": r["crossings"], "bends": r["bends"]} if r else None
+
+
+def _verify_round(s, new: int, base_read) -> tuple:
+    """K3' acceptance of version `new` against the measured base: (keep, why not, the new version's readability)."""
+    v = s.versions[new]
+    if not v.deliverable:
+        return False, "which is not deliverable (the gate failed)", None
+    if base_read is None:
+        return False, "and the version it was made from could not be measured", None
+    try:
+        after = readability(s, new)
+    except Exception as e:  # noqa: BLE001 - not measurable: not kept
+        return False, f"whose wiring could not be measured ({type(e).__name__})", None
+    if reads_no_worse(after, base_read):
+        return True, "", after
+    parts = []
+    if after["crossings"] > base_read["crossings"]:
+        parts.append(f"crossings {base_read['crossings']} -> {after['crossings']}")
+    if after["bends"] > base_read["bends"]:
+        parts.append(f"bends {base_read['bends']} -> {after['bends']}")
+    return False, "which reads worse (" + ", ".join(parts) + ")", after
 
 
 # ===================================================================================================== draft arms
@@ -1464,21 +1618,25 @@ def run_exemplar_copy(wb: Workbench, rec: dict, t0: float, seed: int = 0) -> dic
     return _finish(wb, rec, t0, select=False)
 
 
-def random_fix(wb: Workbench, rec: dict, base: int, n: int, seed: int = 0) -> int:
+def random_fix(wb: Workbench, rec: dict, base: int, n: int, seed: int = 0, verify: bool = False) -> int:
     """draft_random_fix's operations (the matched control of llm_draft_loop's look -> fix): random operations that
     can act on version `base` (arrangecheck.plan_mode: a draft takes editor operations only, a pinned plan no soft
     relations), applied until `n` of them are APPLIED - the count the loop applied (n_look_ops_applied) - or
     RANDOM_FIX_TRIES apply_ops calls are spent; each call continues from the newest version, as look -> fix rounds do.
     Records edits (every operation tried, with its status), n_edits (the target) and n_edits_applied. Returns the
-    number applied."""
+    number applied. With `verify` (K3', the loop's acceptance) a call's version is kept only when it is deliverable
+    and reads no worse than the version it was made from; the next call continues from the last version kept
+    (rec['random_fix']['last'])."""
     from .arrangecheck import plan_mode
 
     s = wb.s
     mode, _grid = plan_mode(s, base, ("plan", "edit"))
     kinds = ("edit",) if mode == "draft" else ("plan", "edit")
     rec.update({"edits": [], "n_edits": n, "n_edits_applied": 0, "random_fix": {"mode": mode, "kinds": list(kinds),
-                                                                                  "calls": 0}})
+                                                                                  "calls": 0, "verify": verify,
+                                                                                  "rejected": []}})
     cur, done = base, 0
+    rec["random_fix"]["last"] = cur
     for t in range(RANDOM_FIX_TRIES if n > 0 else 0):
         try:
             ops = random_edit_ops(s, n - done, seed + 1000 * t, kinds=kinds, pinned=mode == "pinned")
@@ -1495,7 +1653,17 @@ def random_fix(wb: Workbench, rec: dict, base: int, n: int, seed: int = 0) -> in
         rec["edits"] += [{**op, "status": st.get(json.dumps(op, sort_keys=True, default=str))} for op in ops]
         done += sum(1 for x in res if x.get("status") == "applied")
         if o.version is not None and not o.is_error:
-            cur = o.version
+            keep = True
+            if verify and o.version != cur:
+                try:
+                    keep, why, _after = _verify_round(s, o.version, readability(s, cur))
+                except Exception as e:  # noqa: BLE001 - the base not measurable: not kept
+                    keep, why = False, f"not measured ({type(e).__name__})"
+                if not keep:
+                    rec["random_fix"]["rejected"].append({"version": o.version, "why": why})
+            if keep:
+                cur = o.version
+                rec["random_fix"]["last"] = cur
         elif o.is_error:
             rec["notes"].append(f"random operations: no new version: {o.text[:300]}")
         if done >= n:
@@ -1527,7 +1695,9 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
     k_ex = 0 if "noex" in knobs else int(DRAFT_EXEMPLARS if exemplars is None else exemplars)
     n_rep = 0 if "norepair" in knobs else int(REPAIR_ROUNDS if repair is None else repair)
     realise = name != "draft_only" and "norealise" not in knobs
-    learned = "nosel" not in knobs
+    learned = "learnsel" in knobs            # the learned selection score (as at 83eefe70); default: K4' guard
+    guard = not learned and "nosel" not in knobs
+    verify = not learned and "openloop" not in knobs      # K3' acceptance of look -> fix rounds
     loop = name in ("llm_draft_loop", "draft_random_fix")
     check = "nocheck" not in knobs           # LLM_SPEC R3: arrangement checks in the repair and the look -> fix
     # round 8 (results/r7/brief_verdict/): no analysis brief in the draft request by default (v2 - none +0.003 n.s.,
@@ -1545,10 +1715,14 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
                 "exemplars_k": k_ex, "repair_rounds": n_rep, "realise": realise,
                 "plan_attached": realise,
                 "look_kinds": (["plan", "edit"] if realise else ["edit"]) if name == "llm_draft_loop" else [],
-                "selection": NO_SELECTION.get(name) or ("learned" if learned else
-                                                        "fixed: B if deliverable else A; the loop delivers its last "
-                                                        "deliverable version"),
+                "selection": NO_SELECTION.get(name) or (
+                    "learned" if learned else
+                    (f"guard: B unless it has more crossings than A or more than {GUARD_BEND_RATIO} A + "
+                     f"{GUARD_BEND_SLACK} bends; the loop works on B and its last kept version faces the guard")
+                    if guard else "fixed: B if deliverable else A; the loop delivers its last kept version"),
                 "look_rounds": rounds if name == "llm_draft_loop" else 0,
+                "look_verify": verify if loop else None,
+                "look_wiring": (not learned) if name == "llm_draft_loop" else None,
                 "prior_in_selection": wb.loaded_prior() is not None and learned and name not in NO_SELECTION,
                 "b_min_coverage": B_MIN_COVERAGE,
                 "mirror": MIRROR_POLICY if realise and "nomirror" not in knobs else None,
@@ -1733,15 +1907,28 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
     prior = wb.loaded_prior()
     scores = {key: score_version(s, s.versions[i], prior=prior) for key, i in (("A", A), ("B", B)) if i is not None}
     ok = {key: x for key, x in scores.items() if x["deliverable"] and x["score"] is not None}
+    reads = {}
+    if not learned:                           # K4': measured on the saved files
+        for key in ok:
+            try:
+                reads[key] = readability(s, ok[key]["version"])
+            except Exception as e:  # noqa: BLE001 - recorded; an unmeasured candidate is not preferred by the guard
+                rec["notes"].append(f"readability of {key} not measured: {type(e).__name__}: {str(e)[:200]}")
     if learned:
         win = max(ok, key=lambda key: (ok[key]["score"], -ok[key]["version"])) if ok else None
+    elif guard and "A" in ok and "B" in ok:
+        win = "B" if "A" in reads and "B" in reads and guard_admits(reads["B"], reads["A"]) else "A"
+        if "A" not in reads and "B" in reads:
+            win = "B"
     else:
         win = "B" if "B" in ok else ("A" if "A" in ok else None)
     chosen = ok[win]["version"] if win else None
-    rec["selection"] = {"how": "learned" if learned else "fixed", "candidates": scores, "winner": win,
-                        "version": chosen}
+    rec["selection"] = {"how": "learned" if learned else ("guard" if guard else "fixed"), "candidates": scores,
+                        "winner": win, "version": chosen,
+                        **({"readability": {k: _read_counts(r) for k, r in reads.items()}} if reads else {})}
     if scores:
-        record_selection(s, list(scores.values()), chosen, how="draft_AB" + ("" if learned else "_fixed"))
+        record_selection(s, list(scores.values()), chosen,
+                         how="draft_AB" + ("" if learned else ("_guard" if guard else "_fixed")))
     b_ok = B is not None and s.versions[B].deliverable
     if realise:
         cps["draft_plan_only"] = checkpoint(B if b_ok else None)
@@ -1769,20 +1956,25 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
 
     # ---------------------------------------------------------------- deliver (+ look -> fix, or its random control)
     if loop:
-        base = pick if pick is not None else (B if B is not None else (drafts[-1] if drafts else None))
+        if learned:                            # as at 83eefe70: the loop works on the selection's pick
+            base = pick if pick is not None else (B if B is not None else (drafts[-1] if drafts else None))
+        else:                                  # K3': the loop works on the fidelity candidate B' (else on A)
+            base = B if b_ok else (pick if pick is not None else (drafts[-1] if drafts else None))
         rec["loop_base"] = base
+        last = base
         if base is None:
             rec["notes"].append("no look-fix: the draft gave no readable drawing")
         elif name == "llm_draft_loop":
             wb.actor = "llm"
-            _look_fix(wb, client, engineer_system(budget, rules=rules or None), rec, base, rounds, budget,
-                      kinds=cfg["look_kinds"], check=check)
+            last = _look_fix(wb, client, engineer_system(budget, rules=rules or None), rec, base, rounds, budget,
+                             kinds=cfg["look_kinds"], check=check, wiring=not learned, verify=verify)
             rec["n_look_ops"] = sum(len(x.get("ops") or []) for x in rec["rounds"])
         else:                                  # draft_random_fix: as many APPLIED random operations as the loop's
             if n_edits is None:
                 n_edits = 0
                 rec["notes"].append("n_edits not given (the matched llm_draft_loop count): 0 random operations")
-            random_fix(wb, rec, base, int(n_edits), seed)
+            random_fix(wb, rec, base, int(n_edits), seed, verify=verify)
+            last = rec.get("random_fix", {}).get("last", base)
         # a version the arm's policy replaced (B_unmirrored: B' took its place) is never a final candidate, so the
         # loop arms choose from the candidates llm_draft has plus their look -> fix versions (review r7-llm)
         replaced = [d["B_unmirrored"]] if d.get("B_unmirrored") is not None else []
@@ -1790,11 +1982,24 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
             fv = select_policy(s, policy, C, prior=prior, record=True, exclude=replaced) if copy_c else \
                 select_version(s, prior=prior, record=True, exclude=replaced)
             final = fv.idx if fv is not None else None
+            how = ("learned" + (f", C policy {policy}" if copy_c else ""))
         else:
-            deliv = [v.idx for v in s.versions if v.deliverable and v.idx not in replaced]
-            final = deliv[-1] if deliv else None
-        rec["final_selection"] = {"how": ("learned" + (f", C policy {policy}" if copy_c else "")) if learned
-                                  else "fixed (last deliverable)", "version": final, "excluded": replaced}
+            final = _last_deliverable(s, last, base)
+            how = "the loop's last kept version" if verify else "the loop's last deliverable version"
+            if guard and final is not None and base == B and A is not None and s.versions[A].deliverable \
+                    and final != A:
+                try:
+                    rl, ra = readability(s, final), readability(s, A)
+                    admitted = guard_admits(rl, ra)
+                    rec["final_guard"] = {"version": final, "A": A, "read": _read_counts(rl), "read_A":
+                                          _read_counts(ra), "admitted": admitted}
+                except Exception as e:  # noqa: BLE001 - not measurable: the loop's version stays
+                    admitted = True
+                    rec["notes"].append(f"final guard not measured: {type(e).__name__}: {str(e)[:200]}")
+                if not admitted:
+                    final = A
+                how += "; guard against A" + ("" if admitted else ": A (B's lineage reads worse)")
+        rec["final_selection"] = {"how": how, "version": final, "excluded": replaced}
     else:
         final = {"draft_only": A, "draft_plan_only": B if b_ok else None, "llm_draft": chosen}[name]
     if final is not None:

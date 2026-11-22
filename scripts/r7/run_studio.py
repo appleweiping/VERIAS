@@ -216,14 +216,14 @@ RUN_KEYS = ("config", "selection", "final_selection", "fallbacks", "notes", "n_e
 # the configuration keys a derived arm does not share with its source: as its standalone run records them (merge
 # review finding 11: draft_only@ / draft_plan_only@ inherited the loop's exemplar copy, C policy and gate, and
 # draft_only@ its mirror policy, which their candidates never used)
-NO_COPY = {"exemplar_copy": False, "c_policy": None, "c_gate": None}
+NO_COPY = {"exemplar_copy": False, "c_policy": None, "c_gate": None, "look_verify": None, "look_wiring": None}
 DERIVED_CONFIG = {"draft_only": {"realise": False, "plan_attached": False, "look_rounds": 0, "look_kinds": [],
                                  "selection": "none: candidate A (the last deliverable draft)",
                                  "prior_in_selection": False, "mirror": None, **NO_COPY},
                   "draft_plan_only": {"look_rounds": 0, "look_kinds": [],
                                       "selection": "none: candidate B (the realised draft plan)",
                                       "prior_in_selection": False, **NO_COPY},
-                  "llm_draft": {"look_rounds": 0, "look_kinds": []},
+                  "llm_draft": {"look_rounds": 0, "look_kinds": [], "look_verify": None, "look_wiring": None},
                   "llm_draft+C": {"look_rounds": 0, "look_kinds": [], "c_policy": "prefer_c",
                                   "selection": "prefer_c: candidate C when it exists and is deliverable, else the "
                                                "A / B choice"},

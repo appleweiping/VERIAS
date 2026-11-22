@@ -127,6 +127,24 @@ choice; give that reason in "notes". A MUST FIX finding is not a matter of style
 (text collisions, overlaps) come after.
 
 """
+# Round 8, K3' (drivers.wiring_text): the measured wiring of the version under review, placed in LOOK_REQUEST's
+# {arrangement} slot before the arrangement checks. Without it (-learnsel) the request is the one before K3'.
+LOOK_WIRING = """\
+# Wiring (measured on the saved file)
+Crossings of different nets: {crossings}{crossing_list}
+Bends: {bends}{bend_list}
+Crossings and bends make a schematic hard to follow. Remove a crossing by moving or swapping a device, by changing a \
+port's side, or by drawing a long net as labels; every bend and crossing an operation adds makes the drawing worse.
+{rule}{previous}
+"""
+LOOK_WIRING_RULE = """\
+A round is kept only when its new version is deliverable and has no more crossings and no more bends than \
+v{version}; otherwise it is undone and the review goes on from v{version}.
+"""
+LOOK_WIRING_REJECTED = """\
+Round {round} was not kept: your operations made v{new}, {why}. The drawing under review is still v{version}.
+"""
+
 ARRANGEMENT_OPS = {
     "pinned": "plan operations orient, mirror_pair, place and wire_net on this version's pinned plan, where relate, "
               "group, order_groups and stack are refused; or editor operations flip and move",

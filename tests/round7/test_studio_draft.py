@@ -228,7 +228,7 @@ def test_llm_draft_loop_repairs_realises_selects_and_loops(tmp_path, fake_ops, s
     s = _session(tmp_path, "loop", render=True)
     c = Metered([_reply(bad), _reply(good), _look([{"op": "label_net", "net": "vO1", "reason": "long output net"}],
                                                   False), _look([], True)])
-    r = D.run_fixed(s, c, "llm_draft_loop", T.Budget(), prior=NoPrior())
+    r = D.run_fixed(s, c, "llm_draft_loop-learnsel", T.Budget(), prior=NoPrior())     # as at 83eefe70
     tags = [v.tag for v in s.versions]
     assert tags == ["draft0", "draft1", "draftB", "ops"] and len(c.calls) == 4
     v0, a, b, lp = s.versions
@@ -277,7 +277,7 @@ def test_llm_draft_loop_repairs_realises_selects_and_loops(tmp_path, fake_ops, s
     assert dv["draft_only"]["spent"]["output_tokens"] == 200 and dv["llm_draft_loop"]["spent"]["output_tokens"] == 400
     assert dv["draft_only"]["spent"]["actions"] == 0 and dv["draft_plan_only"]["spent"]["actions"] == 1
     assert dv["draft_only"]["sha"] == a.sha and dv["draft_plan_only"]["sha"] == b.sha
-    assert {x["arm"] for x in dv.values()} == set(D.DRAFT_ARMS)
+    assert {x["arm"] for x in dv.values()} == {a + "-learnsel" for a in D.DRAFT_ARMS}
     # cost per step
     st = r["steps"]
     assert list(st) == ["draft", "repair1", "look1", "look2"] and all(x["calls"] == 1 for x in st.values())
@@ -368,14 +368,16 @@ def test_norepair_norealise_and_nosel(tmp_path, fake_ops, sch):
     assert "flip(" in look and "label_net(" not in look and len(c.calls) == 3
     assert "draft_plan_only" not in r["derived"] and r["derived"]["llm_draft"]["version"] == 0
     assert r["derived"]["llm_draft"]["arm"] == "llm_draft-norealise"
-    # -nosel: B whenever it is deliverable, whatever the selection score says; the loop: last deliverable version
+    # -nosel: B whenever it is deliverable (no K4' guard); the loop works on B and delivers its last kept version
     s = _session(tmp_path, "nosel")
     r = D.run_fixed(s, ScriptedClient([_reply(good), _look([{"op": "label_net", "net": "vO2"}], True)]),
                     "llm_draft_loop-nosel", T.Budget(), prior=NoPrior())
     assert r["selection"]["how"] == "fixed" and r["selection"]["version"] == 1 == r["derived"]["llm_draft"]["version"]
     assert set(r["selection"]["candidates"]) == {"A", "B"}                       # the scores are still recorded
-    last = max(v.idx for v in s.versions if v.deliverable)
-    assert r["selected"] == last and r["final_selection"]["how"].startswith("fixed")
+    assert r["loop_base"] == 1 and r["final_selection"]["how"].startswith("the loop's last kept version")
+    rnd = r["rounds"][0]
+    assert r["selected"] == (rnd["version"] if rnd.get("kept") else 1)
+    assert "guard" not in r["final_selection"]["how"]
 
 
 def test_unusable_replies_get_the_direct_baselines_messages(tmp_path, sch):
@@ -554,11 +556,13 @@ def test_noprior_removes_the_prior_from_hints_and_selection(tmp_path, sch):
     good, _bad = sch
     s = _session(tmp_path, "with")
     # -hintsv1: FakePrior's relations have p 0.8, below the default hints' 0.85 (confident_hints)
-    r = D.run_fixed(s, ScriptedClient([_reply(good)]), "llm_draft-hintsv1", T.Budget(), prior=FakePrior())
+    r = D.run_fixed(s, ScriptedClient([_reply(good)]), "llm_draft-hintsv1-learnsel", T.Budget(),
+                    prior=FakePrior())
     assert r["config"]["prior_in_selection"] is True and r["config"]["hints_shown"]["relation"]["shown"] > 0
     assert all(x["parts"]["prior_ll"] is not None for x in r["selection"]["candidates"].values())
     s = _session(tmp_path, "without")
-    r = D.run_fixed(s, ScriptedClient([_reply(good)]), "llm_draft-noprior", T.Budget(), prior=FakePrior())
+    r = D.run_fixed(s, ScriptedClient([_reply(good)]), "llm_draft-noprior-learnsel", T.Budget(),
+                    prior=FakePrior())
     assert r["config"]["prior_in_selection"] is False and not r["config"]["prior_hints"]
     assert all(x["parts"]["prior_ll"] is None for x in r["selection"]["candidates"].values())
     assert all(x["parts"]["prior_ll"] is None for x in r["scores"]) and "propose" not in _tools(s)
@@ -729,7 +733,7 @@ def test_draft_random_fix_applies_as_many_random_operations_as_the_loop_applied(
     monkeypatch.setattr(D, "score_version", prefer_draft)
     loop = D.run_fixed(_session(tmp_path, "loop"), ScriptedClient([_reply(good), _look(
         [{"op": "label_net", "net": "vO1"}, {"op": "relate", "a": "XM1", "rel": "left_of", "b": "XM2"},
-         {"op": "flip", "dev": "XM1"}], True)]), "llm_draft_loop", T.Budget(), prior=NoPrior())
+         {"op": "flip", "dev": "XM1"}], True)]), "llm_draft_loop-learnsel", T.Budget(), prior=NoPrior())
     assert loop["n_look_ops"] == 3 and loop["n_look_ops_applied"] == 2 and loop["rounds"][0]["n_applied"] == 2
     inner = fake_ops.apply_ops
 
@@ -744,8 +748,8 @@ def test_draft_random_fix_applies_as_many_random_operations_as_the_loop_applied(
     monkeypatch.setattr(fake_ops, "apply_ops", apply_ops)
     s = _session(tmp_path, "rnd")
     c = ScriptedClient([_reply(good)])
-    r = D.run_fixed(s, c, "draft_random_fix", T.Budget(), prior=NoPrior(), n_edits=loop["n_look_ops_applied"],
-                    seed=3)
+    r = D.run_fixed(s, c, "draft_random_fix-learnsel", T.Budget(), prior=NoPrior(),
+                    n_edits=loop["n_look_ops_applied"], seed=3)
     assert len(c.calls) == 1 and r["loop_base"] == loop["loop_base"] and r["n_edits"] == 2
     base = s.versions[r["loop_base"]]
     assert base.source == "llm"                 # the draft A: editor operations only
@@ -1184,3 +1188,97 @@ def test_derived_configs_say_what_their_standalone_runs_say(tmp_path, fake_ops, 
     # one delivered candidate, no selection score: the standalone record says so too (it said "learned")
     assert alone["selection"] == D.NO_SELECTION[dname] == rs.DERIVED_CONFIG[dname]["selection"]
     assert alone["prior_in_selection"] is False
+
+
+# ============================================================================================== K3' / K4' (round 8)
+def _reads(table):
+    """A readability stand-in: version idx -> (crossings, bends)."""
+    def read(s, idx):
+        c, b = table[idx]
+        return {"version": idx, "crossings": c, "bends": b, "crossing_at": [{"nets": ["vO1", "vO2"], "at": [10, 20]}]
+                if c else [], "bends_by_net": {"vO1": b} if b else {}}
+    return read
+
+
+def test_guard_and_acceptance_rules():
+    r = lambda c, b: {"crossings": c, "bends": b}
+    assert D.reads_no_worse(r(1, 5), r(1, 5)) and D.reads_no_worse(r(0, 4), r(1, 5))
+    assert not D.reads_no_worse(r(2, 3), r(1, 5)) and not D.reads_no_worse(r(0, 6), r(1, 5))
+    # B' is delivered unless it has more crossings than A or more than 1.5 A + 2 bends
+    assert D.guard_admits(r(1, 8), r(1, 4)) and not D.guard_admits(r(1, 9), r(1, 4))
+    assert not D.guard_admits(r(2, 0), r(1, 10)) and D.guard_admits(r(0, 2), r(0, 0))
+    assert (D.GUARD_BEND_RATIO, D.GUARD_BEND_SLACK) == (1.5, 2)          # fixed on dev before any val read
+    with pytest.raises(ValueError, match="contradict"):
+        D._parse_arm("llm_draft_loop-nosel-learnsel")
+    with pytest.raises(ValueError, match="loop arms"):
+        D._parse_arm("llm_draft-openloop")
+    with pytest.raises(ValueError, match="fixed candidate"):
+        D._parse_arm("draft_only-learnsel")
+
+
+def test_the_loop_works_on_b_shows_the_wiring_and_keeps_only_rounds_that_read_no_worse(tmp_path, fake_ops, sch,
+                                                                                        monkeypatch):
+    good, _bad = sch
+    monkeypatch.setattr(D, "readability", _reads({0: (0, 4), 1: (0, 5), 2: (2, 9), 3: (0, 3)}))
+    s = _session(tmp_path, "verified")
+    c = ScriptedClient([_reply(good), _look([{"op": "label_net", "net": "vO1"}], False),
+                        _look([{"op": "label_net", "net": "vO2"}], True)])
+    r = D.run_fixed(s, c, "llm_draft_loop", T.Budget(), prior=NoPrior())
+    assert [v.tag for v in s.versions] == ["draft0", "draftB", "ops", "ops"] and len(c.calls) == 3
+    assert r["selection"]["how"] == "guard" and r["selection"]["winner"] == "B"         # 0 <= 0, 5 <= 1.5 * 4 + 2
+    assert r["selection"]["readability"] == {"A": {"crossings": 0, "bends": 4}, "B": {"crossings": 0, "bends": 5}}
+    assert r["loop_base"] == 1 and r["config"]["look_verify"] is True and r["config"]["look_wiring"] is True
+    first, second = c.calls[1].messages[0].text, c.calls[2].messages[0].text
+    assert "# Wiring (measured on the saved file)" in first and "Crossings of different nets: 0" in first
+    assert "Bends: 5 (most: vO1 5)" in first and "A round is kept only when" in first
+    # round 1 read worse: undone, the review goes on from B and the next request says why
+    r1, r2 = r["rounds"]
+    assert r1["version"] == 2 and r1["kept"] is False and "crossings 0 -> 2, bends 5 -> 9" in r1["rejected"]
+    assert r["loop_rejected"] == [2] and s.versions[3].parent == 1
+    assert "Round 1 was not kept: your operations made v2, which reads worse (crossings 0 -> 2, bends 5 -> 9)" \
+        in second and "Review round 2 of 2. Below is version v1" in second
+    assert r2["kept"] is True and r2["readability"] == {"before": {"crossings": 0, "bends": 5},
+                                                         "after": {"crossings": 0, "bends": 3}}
+    # the last kept version faces the guard against A and is delivered
+    assert r["selected"] == 3 and r["final_guard"]["admitted"] is True and "guard against A" in \
+        r["final_selection"]["how"]
+    assert r["derived"]["llm_draft"]["version"] == 1 and r["derived"]["draft_plan_only"]["version"] == 1
+
+
+def test_the_guard_delivers_the_draft_when_b_still_reads_worse(tmp_path, fake_ops, sch, monkeypatch):
+    good, _bad = sch
+    monkeypatch.setattr(D, "readability", _reads({0: (0, 4), 1: (3, 5)}))
+    s = _session(tmp_path, "guard_a")
+    r = D.run_fixed(s, ScriptedClient([_reply(good), _look([], True)]), "llm_draft_loop", T.Budget(), prior=NoPrior())
+    assert r["selection"]["winner"] == "A" and r["derived"]["llm_draft"]["version"] == 0
+    assert r["loop_base"] == 1                                   # the loop still works on B, to repair what reads worse
+    assert r["selected"] == 0 and r["final_guard"]["admitted"] is False
+    assert r["final_selection"]["how"].endswith("A (B's lineage reads worse)")
+    # -nosel: no guard, B is delivered
+    s = _session(tmp_path, "guard_nosel")
+    r = D.run_fixed(s, ScriptedClient([_reply(good), _look([], True)]), "llm_draft_loop-nosel", T.Budget(),
+                    prior=NoPrior())
+    assert r["selected"] == 1 and "final_guard" not in r
+
+
+def test_openloop_keeps_every_round_and_the_random_control_verifies(tmp_path, fake_ops, sch, monkeypatch):
+    good, _bad = sch
+    monkeypatch.setattr(D, "readability", _reads({0: (0, 4), 1: (0, 5), 2: (2, 9), 3: (2, 12)}))
+    s = _session(tmp_path, "open")
+    c = ScriptedClient([_reply(good), _look([{"op": "label_net", "net": "vO1"}], False),
+                        _look([{"op": "label_net", "net": "vO2"}], True)])
+    r = D.run_fixed(s, c, "llm_draft_loop-openloop", T.Budget(), prior=NoPrior())
+    assert r["config"]["look_verify"] is False and "kept" not in r["rounds"][0] and s.versions[3].parent == 2
+    first = c.calls[1].messages[0].text
+    assert "# Wiring (measured on the saved file)" in first and "A round is kept only when" not in first
+    assert r["selected"] == 0 and r["final_guard"]["admitted"] is False       # (2, 12) vs A (0, 4): the guard says A
+    # the matched random control under the same acceptance: a version that reads worse is not kept
+    monkeypatch.setattr(D, "readability", _reads({0: (0, 4), 1: (0, 5), 2: (1, 5)}))
+    s = _session(tmp_path, "rnd_verified")
+    r = D.run_fixed(s, ScriptedClient([_reply(good)]), "draft_random_fix", T.Budget(), prior=NoPrior(), n_edits=1,
+                    seed=0)
+    assert r["random_fix"]["verify"] is True and r["loop_base"] == 1
+    made = [v.idx for v in s.versions if v.idx > 1]
+    if made:                                               # the fake applies label_net / relate ops only
+        assert r["random_fix"]["rejected"][0]["version"] == made[0] and r["random_fix"]["last"] == 1
+        assert r["selected"] == 1
