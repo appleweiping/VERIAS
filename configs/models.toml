@@ -37,6 +37,20 @@ max_turns = 40
 strict_mcp_config = true
 description = "Claude Code agent loop driving the n2s MCP tools"
 
+[profiles.claude-code-sonnet55]     # backbone study (round 8): explicit model id, same CLI and settings as the default
+provider = "claude_code"
+model = "claude-sonnet-5-5"
+timeout = 900
+max_turns = 8
+description = "Claude Sonnet 5.5 through the local Claude Code CLI (subscription, no key)"
+
+[profiles.claude-code-haiku55]      # backbone study (round 8)
+provider = "claude_code"
+model = "claude-haiku-5-5"
+timeout = 900
+max_turns = 8
+description = "Claude Haiku 5.5 through the local Claude Code CLI (subscription, no key)"
+
 [profiles.claude-code-sonnet]
 provider = "claude_code"
 model = "sonnet"                     # CLI alias for the latest Sonnet
