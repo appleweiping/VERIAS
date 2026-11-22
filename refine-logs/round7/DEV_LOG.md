@@ -2498,3 +2498,33 @@ are pre-registered comparisons, read once at the frozen tag.
 
   Every external tool is below ours on 548–558 of the 573 pairs.
 - **Next** (lane T2): LLM-direct on test_llm, the pre-registered main comparison; then Core40.
+
+## 2026-11-22: TEST, the pre-registered main comparison: the method against LLM-direct on test_llm (573)
+Sources: results/r8/test_llm_vs_direct.md (paired) and test_llm_method.md (the ext family with Holm).
+- **Ours − LLM-direct: +0.030 [+0.020, +0.040], 298 W / 68 T / 207 L, Wilcoxon p < 1e-4.**
+  - Both 573/573 deliverable, no infrastructure failure.
+  - Same cost: 1.17 calls each; output tokens 17k (ours) and 9.0k.
+- **Readability.**
+  - Crossings +0.016, n.s.
+  - Bends −0.60 [−1.15, −0.09], Wilcoxon p 0.095.
+  - util −0.010: LLM-direct packs tighter.
+  - port_side +0.026 (p 0.004). On AMSchem's metrics, S_cross +0.022, the rest n.s.
+- **By source:**
+
+  | source | pairs | ours | LLM-direct | ours − LLM-direct |
+  |---|---|---|---|---|
+  | AnalogGenie | 194 | 0.707 | 0.655 | +0.052 |
+  | AnalogRetriever | 211 | 0.766 | 0.738 | +0.028 |
+  | AMSNet | 56 | 0.801 | 0.772 | +0.029 |
+  | Image2Net | 97 | 0.675 | 0.679 | −0.004 |
+  | CircuitThink | 15 | 0.759 | 0.770 | −0.011 |
+
+- **By tier:**
+
+  | tier | pairs | ours − LLM-direct |
+  |---|---|---|
+  | simple | 371 | +0.030 |
+  | medium | 152 | +0.023 |
+  | complex | 50 | +0.043 |
+
+- Dev (+0.022, p 0.18) was underpowered, as recorded before the run. Val60 (+0.030, p 0.020) and test agree.
