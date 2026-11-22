@@ -97,13 +97,23 @@ def test_default_draft_request_carries_the_kblocks_mechanics_and_the_coupling_fa
     s = _session(pid, tmp_path, "draft")
     r = D.run_fixed(s, draft, "draft_only", T.Budget(), prior=NoPrior(), repair=0)
     a, b = direct.calls[0].messages[0].text, draft.calls[0].messages[0].text
-    assert r["config"]["brief_version"] == 2 and "brief" in r["config"]["prompt_sections"]
+    # round 8: no brief by default; the K facts reach the model through the deck's K cards and the coupling notes
+    assert r["config"]["brief_version"] is None and "brief" not in r["config"]["prompt_sections"]
     assert a.split("House rules:\n")[0] == b.split("House rules:\n")[0]          # deck, symbols, attributes, format
     assert L7.BLOCK_NOTE in b and L7.COUPLING_NOTE in b and L7.symbol_table(s.circuit) in b
-    assert "# Analysis brief\nEvidence: analysis of the netlist" in b
-    assert brief2(s) in b and "devices (name kind model" not in b
-    assert "L1 and L2 not magnetically coupled" in b
+    assert "# Analysis brief" not in b
+    kcards = [ln for ln in deck.splitlines() if ln[:1].upper() == "K"]
+    assert kcards and all(ln in b for ln in kcards)                               # the coupling cards, verbatim
     assert direct.calls[0].system == draft.calls[0].system == P.DRAFT_SYSTEM
+    # the exploration arm -brief2 still carries brief v2 with the K facts
+    d2 = ScriptedClient()
+    s2 = _session(pid, tmp_path, "draft_b2")
+    r2 = D.run_fixed(s2, d2, "draft_only-brief2", T.Budget(), prior=NoPrior(), repair=0)
+    b2 = d2.calls[0].messages[0].text
+    assert r2["config"]["brief_version"] == 2 and "brief" in r2["config"]["prompt_sections"]
+    assert "# Analysis brief\nEvidence: analysis of the netlist" in b2
+    assert brief2(s2) in b2 and "devices (name kind model" not in b2
+    assert "L1 and L2 not magnetically coupled" in b2
 
 
 _SEED_SCRIPT = r"""

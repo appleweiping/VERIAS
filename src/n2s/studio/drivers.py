@@ -172,7 +172,7 @@ CONTROL_ARMS = ("draft_random_fix",)           # matched control of llm_draft_lo
 ARMS = ("rules", "prior", "prior_bon", "llm_plan", "llm_loop", "random_edits", "exemplar_copy") + DRAFT_ARMS + \
     CONTROL_ARMS
 MODEL_ARMS = ("llm_plan", "llm_loop") + DRAFT_ARMS + CONTROL_ARMS
-KNOBS = ("noprior", "norules", "nobrief", "noex", "norealise", "nosel", "norepair", "nocopy", "copyprefer",
+KNOBS = ("noprior", "norules", "nobrief", "brief2", "noex", "norealise", "nosel", "norepair", "nocopy", "copyprefer",
          "nomirror", "nocheck", "briefv1", "hintsv1", "exv1")
 C_ARMS = ("llm_draft", "llm_draft_loop", "draft_random_fix")   # the draft arms that draw candidate C (-nocopy: none)
 # how a draft arm chooses once candidate C exists (LLM_SPEC R1); both are recorded in every run (selection_c) and
@@ -718,8 +718,10 @@ def _parse_arm(arm: str, k: int | None = None) -> tuple:
         raise ValueError(f"-nomirror leaves candidate B unmirrored; '{arm}' draws no candidate B")
     if "nocopy" in knobs and "copyprefer" in knobs:
         raise ValueError("-copyprefer chooses how candidate C is selected; -nocopy draws no candidate C")
-    if "briefv1" in knobs and "nobrief" in knobs:
-        raise ValueError("-briefv1 shows the version-1 brief; -nobrief shows none")
+    if "nobrief" in knobs and {"briefv1", "brief2"} & set(knobs):
+        raise ValueError("-briefv1 / -brief2 show a brief; -nobrief shows none")
+    if "briefv1" in knobs and "brief2" in knobs:
+        raise ValueError("-briefv1 and -brief2 are two versions of one brief: pick one")
     if "hintsv1" in knobs and "noprior" in knobs:
         raise ValueError("-hintsv1 shows the version-1 prior hints; -noprior shows none")
     if "exv1" in knobs and "noex" in knobs:
@@ -1058,15 +1060,21 @@ def run_fixed(session, client, arm: str, budget: Budget | None = None, *, prior=
     rules = _house_rules(wb, rec)
     rec["config"].update(rules_fields(rules))
     system = engineer_system(budget, rules=rules)
-    b = wb.call("brief")
-    brief_text = b.text if not b.is_error else f"(brief not available: {b.text[:200]})"
+    show_brief = bool({"brief2", "briefv1"} & set(knobs))   # round 8: as the draft arms (no brief by default)
+    if "briefv1" in knobs:
+        wb.brief_version = 1
+    brief_section = ""
+    if show_brief:
+        b = wb.call("brief")
+        brief_section = "# Analysis brief\n" + (b.text if not b.is_error else
+                                                f"(brief not available: {b.text[:200]})") + "\n\n"
     rationale = proposal_rationale(wb.proposal)
     ex_text = ""
     # the exemplars the method's draft request shows (version 2: similarity >= EX_MIN_SIM, the top one transferred
     # onto the query's devices; run_draft), so the no-draft ablation (llm_loop+ex3) differs from the method by the
     # draft only (merge review finding 6: it showed the version-1 exemplars); versions recorded as run_draft does
     rec["config"].update({"exemplars_k": int(exemplars or 0), "look_rounds": rounds if name == "llm_loop" else 0,
-                          "brief": True, "brief_version": wb.brief_version,
+                          "brief": show_brief, "brief_version": wb.brief_version if show_brief else None,
                           "exemplars_version": 2 if exemplars else None,
                           "ex_min_sim": EX_MIN_SIM if exemplars else None})
     if exemplars:
@@ -1080,7 +1088,7 @@ def run_fixed(session, client, arm: str, budget: Budget | None = None, *, prior=
             if not sec:
                 rec["notes"].append(f"no close exemplar (topology similarity >= {EX_MIN_SIM}): no exemplar section")
     user = PLAN_REQUEST.format(
-        name=session.name, deck=session.deck_text.strip(), brief=brief_text, base=base,
+        name=session.name, deck=session.deck_text.strip(), brief_section=brief_section, base=base,
         plan=json.dumps(plan, indent=1),
         rationale=("Rationale and confidences of the proposal's decisions:\n" + rationale + "\n"
                    if rationale else "") + ex_text,
@@ -1511,6 +1519,10 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
     learned = "nosel" not in knobs
     loop = name in ("llm_draft_loop", "draft_random_fix")
     check = "nocheck" not in knobs           # LLM_SPEC R3: arrangement checks in the repair and the look -> fix
+    # round 8 (results/r7/brief_verdict/): no analysis brief in the draft request by default (v2 - none +0.003 n.s.,
+    # its statements followed without it in 88.9% of cases); -brief2 / -briefv1 show version 2 / 1 as exploration
+    # arms; -nobrief (no brief) is the default and stays accepted
+    show_brief = bool({"brief2", "briefv1"} & set(knobs))
     if "briefv1" in knobs:               # LLM_SPEC R5: the version-1 brief (n2s.studio.brief.brief) instead of brief2
         wb.brief_version = 1
     if "noprior" in knobs:               # no learned prior anywhere in this arm: no hints, no prior term in selection
@@ -1518,7 +1530,7 @@ def run_draft(wb: Workbench, client, rec: dict, name: str, knobs=(), t0: float |
         wb.prior_note = "-noprior: the learned prior is not used in this arm"
     cfg = rec.setdefault("config", {"arm": name, "knobs": list(knobs)})
     cfg.update({"prior_hints": "noprior" not in knobs, "house_rules": "norules" not in knobs,
-                "brief": "nobrief" not in knobs, "brief_version": None if "nobrief" in knobs else wb.brief_version,
+                "brief": show_brief, "brief_version": wb.brief_version if show_brief else None,
                 "exemplars_k": k_ex, "repair_rounds": n_rep, "realise": realise,
                 "plan_attached": realise,
                 "look_kinds": (["plan", "edit"] if realise else ["edit"]) if name == "llm_draft_loop" else [],

@@ -1,7 +1,7 @@
 # House rules: drawing an analog transistor-level schematic (n2s round 7)
 
-Drawing defaults, not electrical facts: the netlist decides connectivity, the brief names the structures, these rules
-say how designers draw them. Each rate is the share of cases that follow the rule in the official **development**
+Drawing defaults, not electrical facts: the netlist decides connectivity and its structures, these rules say how
+designers draw them. Each rate is the share of cases that follow the rule in the official **development**
 drawings (never validation or test; `scripts/r7/learn_conventions.py`): near 95% a strong default, near 50% a choice
 to make from the circuit. Rows and columns: device centres within 0.35 pitch, the median distance between neighbouring
 devices.
@@ -39,10 +39,11 @@ devices.
 
 ## H3 Mirror and differential structures
 
-- H3.1 The two halves of a differential pair share one row and are mirror images of each other. When the brief
-  rates the pair high (topology and names agree) this holds in {{pct:rates.diffpair_level_mirrored@high}} of
-  {{n:rates.diffpair_level_mirrored@high}} dev cases; for a pair found by topology only it holds in
-  {{pct:rates.diffpair_level_mirrored@medium}}: check such a pair against the circuit before drawing it as one.
+- H3.1 The two halves of a differential pair share one row and are mirror images of each other. When the names
+  agree with the topology (e.g. the gates on INP / INN or IN+ / IN-) this holds in
+  {{pct:rates.diffpair_level_mirrored@high}} of {{n:rates.diffpair_level_mirrored@high}} dev cases; for a pair found by
+  topology only it holds in {{pct:rates.diffpair_level_mirrored@medium}}: check such a pair against the circuit before
+  drawing it as one.
 - H3.2 Input-pair gates usually face outward, so each input enters from its own side (outward
   {{pct:categorical.diffpair_gates@high.rates.outward}}, inward {{pct:categorical.diffpair_gates@high.rates.inward}},
   same side {{pct:categorical.diffpair_gates@high.rates.same_side}} of level high-confidence pairs). The halves stand

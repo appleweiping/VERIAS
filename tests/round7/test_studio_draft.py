@@ -314,7 +314,8 @@ def test_knobs_change_the_prompt_and_the_steps(tmp_path, sch):
     full = ScriptedClient([_reply(good)])
     # -hintsv1: NoPrior proposes no relations, so only the version-1 hints (every decision kind) show a hints section;
     # -exv1: the version-1 exemplar section ("# Exemplars")
-    rf = D.run_fixed(_session(tmp_path, "full"), full, "draft_only-hintsv1-exv1", T.Budget(), prior=NoPrior())
+    # -brief2: the analysis brief (round 8: not in the default request; an exploration arm)
+    rf = D.run_fixed(_session(tmp_path, "full"), full, "draft_only-hintsv1-exv1-brief2", T.Budget(), prior=NoPrior())
     bare = ScriptedClient([_reply(good)])
     sb = _session(tmp_path, "bare")
     rb = D.run_fixed(sb, bare, "draft_only-noprior-norules-nobrief-noex", T.Budget(), prior=NoPrior())

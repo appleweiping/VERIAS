@@ -350,9 +350,11 @@ def test_parity_fixed_llm_plan_and_api_agent(deck, tmp_path, fakes):
     assert r1["sha"] == r2["sha"] and r1["selected"] == r2["selected"] and r1["sha"] is not None
     assert r2["finalized_by"] == "agent" and r1["n_model_calls"] == 1 and not r1["fallbacks"]
     assert s1.versions[1].plan["label_nets"] == ["Vb1"]
-    # the fixed driver's request carries the brief, the proposal and the operation catalogue; the agent got the tools
+    # the fixed driver's request carries the proposal and the operation catalogue (round 8: no analysis brief, as the
+    # draft arms; the agent keeps the brief tool); the agent got the tools
     req = c1.calls[0]
-    assert "BRIEF: cascode" in req.messages[0].text and '"XM3"' in req.messages[0].text
+    assert "BRIEF: cascode" not in req.messages[0].text and "# Analysis brief" not in req.messages[0].text
+    assert '"XM3"' in req.messages[0].text
     assert "label_net(" in req.messages[0].text and "RULES: PMOS above NMOS" in req.system
     assert [t.name for t in c2.calls[0].tools] == list(EXPECTED_TOOLS)
     # every call of both drivers went through the logged registry

@@ -22,7 +22,8 @@
    - no house rules (`-norules`);
    - no exemplars (`-noex`);
    - no learned selection (`-nosel`);
-   - no analysis brief (`-nobrief`; the default brief is version 2, `n2s.studio.brief2`, since r7-llm).
+   - ~~no analysis brief (`-nobrief`)~~: since 2026-11-22 the default has no brief. The exploration arm
+     `draft_only-brief2` takes its place ("The analysis brief", below).
    The r7-llm merge put five more components in the default (merge review, 2026-11-18). Each one the lead keeps
    (decision below, "Components of the method") gets its ablation here too:
    - candidate C, the exemplar transfer (`-nocopy`);
@@ -262,6 +263,26 @@ paired comparison against the other policy.
   gain. Bends are also compared with the official drawings' level of the same pairs.
 - On dev every one of the four fails it (DEV_LOG "r7-llm review fixes" (13)). Whether they stay in the method is the
   lead's decision, recorded here before the live run.
+
+**The analysis brief (decision recorded 2026-11-22, before the live dev_confirm90 run; protocol amendment).**
+- **Evidence.** The live dev_probe30 check at 594528a4 (results/r7/dev_probe30_brief_check.md): brief v2 0.691,
+  v1 0.673, none 0.689. v2 − none is +0.003 [−0.020, +0.026], 14 W / 3 T / 13 L, n.s.
+  - The claim diagnosis (results/r7/brief_verdict/): 88.9% of the statements the brief draft follows, the draft
+    without a brief follows too. Net +2 of 514 claim instances.
+  - The adversarial review found that the remaining mechanisms do not stand out from one-draft noise (draft SD about
+    0.05).
+- **Decision.** Under the component rule (a component whose removal changes nothing is not part of the method), the
+  brief text leaves the draft request and the no-draft ablation's request (drivers: no brief unless -brief2 /
+  -briefv1).
+  - The analysis stays the internal source of the hint rationales (which now name devices, not brief S-ids), of the
+    arrangement checks, of B' and of the selection's arrangement term.
+  - House rule H3.1 and the house-rule preamble no longer cite the brief.
+  - The context note names only the sections a request carries.
+- **Ablation list.** -nobrief is the default and is no longer an ablation. In its place, the exploration arm
+  `draft_only-brief2` runs on dev_confirm90 at the same commit as the method, paired with `draft_only`.
+- **Reconsideration rule (fixed now).** The brief is reconsidered before val only if draft_only-brief2 beats
+  draft_only on dev_confirm90 with >= 6 differing pairs and Wilcoxon p < 0.05. Otherwise the paper reports it as
+  explored and dropped (dev evidence only).
 
 **Components of the method (the lead's decision; to be recorded here before the live dev_confirm90 run).**
 - Status on 2026-11-18 (merge review): **not yet recorded.** The merged default draws C (`drivers.C_ARMS`, policy

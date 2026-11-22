@@ -83,7 +83,8 @@ def test_no_draft_ablation_shows_the_methods_exemplar_section(tmp_path):
     r = D.run_fixed(s, cl, "llm_plan", T.Budget(), prior=NoPrior(), exemplars=3)
     cfg = r["config"]
     assert (cfg["exemplars_k"], cfg["exemplars_version"], cfg["ex_min_sim"]) == (3, 2, D.EX_MIN_SIM)
-    assert cfg["brief_version"] == 2 and cfg["exemplar_transfer"]["exemplar"] == "ag-71"
+    # round 8: the no-draft ablation shows no brief either, as the method (it differs by the draft only)
+    assert cfg["brief_version"] is None and cfg["exemplar_transfer"]["exemplar"] == "ag-71"
     calls = [json.loads(x) for x in (Path(s.out) / "tools.jsonl").read_text().splitlines()]
     ex = [c for c in calls if c["tool"] == "exemplars"]
     assert ex and ex[0]["args"] == {"k": 3, "min_sim": D.EX_MIN_SIM}

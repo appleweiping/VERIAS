@@ -78,10 +78,7 @@ Netlist:
 {deck}
 ```
 
-# Analysis brief
-{brief}
-
-# Proposal of the learned prior (drawn as v{base})
+{brief_section}# Proposal of the learned prior (drawn as v{base})
 ```json
 {plan}
 ```
@@ -172,14 +169,25 @@ Netlist (SPICE; the cell is the last .subckt):
 {context}Write the schematic."""
 
 DRAFT_RULES = "House rules:\n{rules}\n\n"               # llm_direct7.run's header and spacing, verbatim
+# round 8 (brief verdict, results/r7/brief_verdict/): the note names only the sections the request carries; it said
+# "an analysis of the circuit" in every request, also in those without the brief
+CONTEXT_SECTION_NAMES = {"brief": "an analysis of the circuit",
+                         "prior_hints": "hints of a layout prior learned from official drawings",
+                         "exemplars": "slot grids of official drawings of similar circuits"}
 DRAFT_CONTEXT_NOTE = """\
 # Engineering context
-The sections below give engineering context for the netlist (those of: an analysis of the circuit, hints of a layout \
-prior learned from official drawings, slot grids of official drawings of similar circuits). Hints and exemplars are \
-statistical defaults and examples, not an analysis of this circuit: follow them where your understanding of the \
-circuit agrees.
+The sections below give engineering context for the netlist ({names}).{caveat}
 
 """
+DRAFT_CONTEXT_CAVEAT = (" Hints and exemplars are statistical defaults and examples, not an analysis of this circuit: "
+                        "follow them where your understanding of the circuit agrees.")
+
+
+def context_note(sections) -> str:
+    """The context note for the context sections present (keys of CONTEXT_SECTION_NAMES, in request order)."""
+    names = [CONTEXT_SECTION_NAMES[k] for k in sections if k in CONTEXT_SECTION_NAMES]
+    caveat = DRAFT_CONTEXT_CAVEAT if {"prior_hints", "exemplars"} & set(sections) else ""
+    return DRAFT_CONTEXT_NOTE.format(names="; ".join(names), caveat=caveat)
 DRAFT_BRIEF = "# Analysis brief\n{brief}\n\n"
 # LLM_SPEC R5 (a): the hints are the prior's confident pairwise relations only (drivers.confident_hints: p >= 0.85,
 # no orientation, label or port-side decisions, which are worse than Claude's own). HINT_PRECISION is their measured
@@ -297,7 +305,7 @@ def draft_request(deck: str, symbols: str, attributes: str, xschem_format: str, 
     if rules and rules.strip():
         ctx.append(DRAFT_RULES.format(rules=rules))                # verbatim, as llm_direct7.run
         sections.append("house_rules")
-    extra = []
+    extra, present = [], []
     hints_fmt = DRAFT_HINTS_V1 if hints_version == 1 else DRAFT_HINTS.replace("{precision}", hint_precision)
     ex_fmt = DRAFT_EXEMPLARS_V2 if exemplars_version == 2 else DRAFT_EXEMPLARS
     for key, txt, fmt, field in (("brief", brief, DRAFT_BRIEF, "brief"), ("prior_hints", hints, hints_fmt, "hints"),
@@ -305,8 +313,9 @@ def draft_request(deck: str, symbols: str, attributes: str, xschem_format: str, 
         if txt and txt.strip():
             extra.append(fmt.format(**{field: txt.strip()}))
             sections.append(key)
+            present.append(key)
     if extra:
-        ctx += [DRAFT_CONTEXT_NOTE, *extra]
+        ctx += [context_note(present), *extra]
     return DRAFT_REQUEST.format(deck=deck, symbols=symbols, attributes=attributes, xschem_format=xschem_format,
                                 context="".join(ctx)), sections
 
@@ -315,6 +324,8 @@ __all__ = [
     "AGENT_TASK",
     "ARRANGEMENT_OPS",
     "DRAFT_CONTEXT_NOTE",
+    "context_note",
+    "CONTEXT_SECTION_NAMES",
     "DRAFT_EXEMPLARS",
     "DRAFT_EXEMPLARS_V2",
     "DRAFT_HINTS",

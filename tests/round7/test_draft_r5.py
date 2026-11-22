@@ -52,6 +52,8 @@ def _run(tmp_path, arm, sch, prior=None):
 
 def _without_brief(u: str) -> str:
     """The request without its '# Analysis brief' section (up to the next context section or the closing line)."""
+    # the context note names the sections present (round 8): drop the brief's name from it too
+    u = u.replace("an analysis of the circuit; ", "")
     i = u.find("# Analysis brief\n")
     if i < 0:
         return u
@@ -61,21 +63,30 @@ def _without_brief(u: str) -> str:
 
 
 def test_brief_version_knobs(tmp_path, good_sch):
-    r2, u2 = _run(tmp_path, "draft_only", good_sch)
+    """Round 8 (results/r7/brief_verdict/): the default draft request carries no brief; -brief2 / -briefv1 show
+    version 2 / 1 (exploration arms); -nobrief is the default and stays accepted."""
+    rd, ud = _run(tmp_path, "draft_only", good_sch)
+    r2, u2 = _run(tmp_path, "draft_only-brief2", good_sch)
     r1, u1 = _run(tmp_path, "draft_only-briefv1", good_sch)
     r0, u0 = _run(tmp_path, "draft_only-nobrief", good_sch)
+    assert ud == u0 and "# Analysis brief" not in ud and "an analysis of the circuit" not in ud
+    assert rd["config"]["brief"] is False and rd["config"]["brief_version"] is None
     assert "# Analysis brief" in u2 and "# Analysis brief" in u1 and "# Analysis brief" not in u0
+    assert "an analysis of the circuit" in u2
     # version 1: the device list, stack levels and branch lines; version 2: none of them, the drawn rates instead
     assert "stack levels, top first" in u1 and "devices (name kind model" in u1
     assert "stack levels" not in u2 and "devices (name kind model" not in u2 and "\nbranch: " not in u2
     assert "Devices and pins: see the netlist." in u2 and "Devices and pins" not in u1
     assert (r2["config"]["brief_version"], r1["config"]["brief_version"], r0["config"]["brief_version"]) == (2, 1, None)
     assert r1["config"]["knobs"] == ["briefv1"] and r0["config"]["knobs"] == ["nobrief"]
+    assert r2["config"]["knobs"] == ["brief2"]
     # the rest of the request is the same in all three (the brief section is the only difference)
     assert _without_brief(u2) == _without_brief(u1) == u0
     assert D.canonical_arm("draft_only-briefv1") == "draft_only-briefv1"
     with pytest.raises(ValueError, match="briefv1"):
         D._parse_arm("draft_only-nobrief-briefv1")
+    with pytest.raises(ValueError, match="brief2"):
+        D._parse_arm("draft_only-briefv1-brief2")
 
 
 # ============================================================================ hints (LLM_SPEC R5 (a))

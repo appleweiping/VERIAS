@@ -1533,6 +1533,12 @@ def propose(session, prior=None, *, tau: float = 0.7, conv: dict | None = None, 
     return out
 
 
+def _devs(st: dict, limit: int = 4) -> str:
+    """A structure named by its devices (the hints stand without the brief, so no brief S-ids; round 8)."""
+    ds = list(st.get("devices") or [])
+    return "/".join(ds[:limit]) + ("/..." if len(ds) > limit else "")
+
+
 def _rel_why(a, op, b, p, ctx: _Ctx, sid, stype, rate) -> str:
     da, db = ctx.by[a], ctx.by[b]
     common = sid[a] & sid[b]
@@ -1540,15 +1546,15 @@ def _rel_why(a, op, b, p, ctx: _Ctx, sid, stype, rate) -> str:
     for s in sorted(common):
         t = stype[s]["type"]
         if t == "diff_pair":
-            tag = f"halves of diff pair {s}"
+            tag = f"halves of diff pair {_devs(stype[s])}"
         elif t in ("mirror", "mirror_load"):
-            tag = f"devices of mirror {s}"
+            tag = f"devices of mirror {_devs(stype[s])}"
         elif t == "cascode":
-            tag = f"cascode stack {s}"
+            tag = f"cascode stack {_devs(stype[s])}"
         elif t == "cross_coupled":
-            tag = f"cross-coupled pair {s}"
+            tag = f"cross-coupled pair {_devs(stype[s])}"
         elif t == "inverter":
-            tag = f"inverter {s}"
+            tag = f"inverter {_devs(stype[s])}"
         if tag:
             break
     if not tag:
@@ -1558,7 +1564,7 @@ def _rel_why(a, op, b, p, ctx: _Ctx, sid, stype, rate) -> str:
                 tl, pair = t["roles"]["tail"], stype.get(t["roles"]["pair"], {}).get("devices", [])
                 other = b if tl == a else a if tl == b else None
                 if other in pair:
-                    tag = f"tail {s} and its pair"
+                    tag = f"tail {tl} of diff pair {'/'.join(pair)}"
                     break
     shared = sorted({n for n in da.pins.values() if not _rail(n)} & {n for n in db.pins.values() if not _rail(n)})
     if not tag and {da.kind, db.kind} == {"pmos", "nmos"} and op in ("above", "below"):
