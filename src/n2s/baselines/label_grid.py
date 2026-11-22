@@ -82,5 +82,6 @@ def build(c: Circuit, slots: dict, orient: dict | None = None, pitch=(160.0, 140
         dr.devices[d.name] = DDevice(d.name, d.kind, ox, oy, rot, mirror, pins, (bx0, by0, bx1, by1), d.model,
                                      dict(d.params), sym.name)
     from ..engine7 import ensure_ports
-    ensure_ports(dr, [p for p in (c.ports or []) if p])   # same interface completion as our engine (fair checks)
+    # the round-2 interface completion (legacy): the baseline drawings do not move with our engine's port steps
+    ensure_ports(dr, [p for p in (c.ports or []) if p], legacy=True)
     return dr

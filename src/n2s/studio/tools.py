@@ -28,7 +28,10 @@ apply_ops the call's base and all its op results), <out>/proposal.json the learn
 Plans: draw_plan takes a whole plan, or `from`: "proposal" / "v<k>" to draw a plan by reference (a large circuit's
 plan does not fit in a 12k-character tool result: propose shows it inline only when it is short and names its file
 otherwise). The plan keys are the engine's: relations, rows, cols, blocks, block_order, label_nets, wire_nets, pairs,
-orient, port_side (PLAN_KEYS); every one is validated against the circuit before anything is drawn.
+orient, port_side, islands, axis, first, axis_policy, label_policy, port_policy, compact, text_clear, rails,
+route_tree (MODEL_PLAN_KEYS; PLAN_KEYS
+adds the pin-only keys of plans read from drawings); every one is validated against the circuit before anything is
+drawn.
 
 The learned prior is loaded once per process (load_prior) and wrapped in MemoPrior, so the proposal and the
 selection score's prior log-likelihood share one prediction per circuit.
@@ -46,7 +49,14 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from ..pinplace import PIN_DEVICE_KEYS, PIN_KEYS, PIN_SCHEMA
+from ..axispolicy import SCHEMA as AXIS_POLICY_SCHEMA
+from ..compact import SCHEMA as COMPACT_SCHEMA
+from ..labelpolicy import SCHEMA as LABEL_POLICY_SCHEMA
+from ..portpolicy import SCHEMA as PORT_POLICY_SCHEMA
+from ..labelpitch import MODES as LABEL_PITCH_MODES, SCHEMA as LABEL_PITCH_SCHEMA
+from ..route import TREE_MODES, TREE_SCHEMA as ROUTE_TREE_SCHEMA
+from ..railpolicy import SCHEMA as RAILS_SCHEMA
+from ..pinplace import PIN_DEVICE_KEYS, PIN_KEYS, PIN_SCHEMA, SOFT_KEYS
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_PRIOR = ROOT / "models" / "r7" / "layout_prior.pkl"
@@ -56,10 +66,20 @@ ALWAYS_TOOLS = ("show", "status", "finalize")      # available when the call bud
 REL_OPS = ("left_of", "right_of", "above", "below", "same_row", "same_col")
 # model-facing keys (draw_plan's schema) + the pinned-placement keys a plan read from a drawing carries
 # (draft.plan_from_drawing(..., pin=True); pinplace.py). Pin keys are accepted by plan_problems and reach the engine
-# through draw_plan {"from": "v<k>"}; they are not in the schema the model writes.
+# through draw_plan {"from": "v<k>"}; the pin-only ones (pinplace.PIN_ONLY_KEYS) are not in the schema the model
+# writes. axis / first (pinplace.SOFT_KEYS) are both: the soft placer honours them too (readability step s2), so they
+# are model-facing and keep their pinned meaning; PLAN_KEYS lists each key once. label_policy (n2s.labelpolicy,
+# readability step s3) is the engine's label policy after placement; port_policy (n2s.portpolicy, step s4) how
+# port_side is honoured (tail cap, placement pull); compact (n2s.compact, steps s5 / s6) the compaction after routing;
+# text_clear (n2s.realize, step s5) whether the routing grid reserves every text xschem draws; rails (n2s.railpolicy,
+# step s7) the nets drawn as supply / ground rails besides those named as such; axis_policy (n2s.axispolicy, step s8)
+# the axis and top net of the two-terminal parts axis / first do not name; route_tree (n2s.route, step s8) where
+# each net's wire tree starts; label_pitch (n2s.labelpitch, review fix) whether a wider pitch keeps the plan's label
+# nets as labels.
 MODEL_PLAN_KEYS = ("relations", "rows", "cols", "blocks", "block_order", "label_nets", "wire_nets", "pairs", "orient",
-                   "port_side")
-PLAN_KEYS = MODEL_PLAN_KEYS + PIN_KEYS
+                   "port_side", "islands") + SOFT_KEYS + ("axis_policy", "label_policy", "port_policy", "compact",
+                                                          "text_clear", "rails", "route_tree", "label_pitch")
+PLAN_KEYS = MODEL_PLAN_KEYS + tuple(k for k in PIN_KEYS if k not in MODEL_PLAN_KEYS)
 PLAN_INLINE = 6000                   # characters of plan JSON shown inline (longer plans: a file + draw_plan "from")
 
 EVIDENCE = ("Evidence: the picture shows what the saved file contains (rendered from that file); the checks are the "
@@ -143,6 +163,21 @@ MODEL_PLAN_SCHEMA = _obj({
                                              "flip_v": {"type": "boolean"}})},
     "port_side": {"type": "object", "description": "per port net: the sheet edge of its pin",
                   "additionalProperties": {"type": "string", "enum": ["L", "R", "T", "B"]}},
+    "islands": {"type": "boolean",
+                "description": "true: the label nets (and automatic bridge labels on in/bias/clk nets) cut the circuit "
+                               "into islands placed side by side; false: one placement of every device (label nets "
+                               "are still drawn as labels). Default: false when the plan has rows or cols, else true"},
+    **{k: PIN_SCHEMA[k] for k in SOFT_KEYS},           # axis, first: one definition (n2s.pinplace.PIN_SCHEMA)
+    "axis_policy": AXIS_POLICY_SCHEMA,                  # one definition (n2s.axispolicy.SCHEMA)
+    "label_policy": LABEL_POLICY_SCHEMA,                # one definition (n2s.labelpolicy.SCHEMA)
+    "port_policy": PORT_POLICY_SCHEMA,                  # one definition (n2s.portpolicy.SCHEMA)
+    "compact": COMPACT_SCHEMA,                          # one definition (n2s.compact.SCHEMA)
+    "text_clear": {"type": "boolean",
+                   "description": "true: wires keep off every text xschem draws (device names and values, marker and "
+                                  "port names, port glyphs); false (default): the round-2 name boxes"},
+    "rails": RAILS_SCHEMA,                              # one definition (n2s.railpolicy.SCHEMA)
+    "route_tree": ROUTE_TREE_SCHEMA,                    # one definition (n2s.route.TREE_SCHEMA)
+    "label_pitch": LABEL_PITCH_SCHEMA,                  # one definition (n2s.labelpitch.SCHEMA)
 })
 PLAN_SCHEMA = _obj({**MODEL_PLAN_SCHEMA["properties"], **PIN_SCHEMA})       # what plan_problems accepts
 OP_ITEM = {"type": "object", "required": ["op"],
@@ -179,13 +214,16 @@ TOOL_DOCS = [
      _obj({"k": {"type": "integer", "minimum": 1, "maximum": 8},
            "min_sim": {"type": "number", "minimum": 0, "maximum": 1}}), _RO),
     ("draw_plan",
-     ("Draw an engine plan as a new version: the engine places and routes it, xschem saves the drawing, the saved "
-      "file is reopened, netlisted by xschem and compared with the input deck (twice), rendered and checked. Returns "
-      "the checks, the findings and the picture. Give `plan`, or `from`: \"proposal\" or \"v<k>\" to draw that plan "
-      "as it is (then edit it with apply_ops). Plan keys: relations [[a, op, b(, w)]] with op left_of/right_of/above/"
-      "below/same_row/same_col; rows/cols {dev: n}; blocks [{name, devices}]; block_order; label_nets; wire_nets; "
-      "pairs [[a, b]] (mirror pairs); orient {dev: {gate: L|R, flip_v}}; port_side {net: L|R|T|B}. Uses one drawing "
-      "action."),
+     ("Draw an engine plan as a new version: placed and routed by the engine; xschem saves, reopens and netlists "
+      "it against the deck (twice). Returns checks, findings, picture. Give `plan` or "
+      "`from`: \"proposal\" or \"v<k>\". Plan keys: relations [[a, op, b(, w)]], op "
+      "left_of/right_of/above/below/same_row/same_col; rows/cols {dev: n}; blocks [{name, devices}]; "
+      "block_order; label_nets; wire_nets; pairs [[a, b]] (mirrored); orient {dev: {gate: L|R, flip_v}}; "
+      "port_side {net: L|R|T|B}; islands true|false; axis {dev: V|H}, "
+      "first {dev: pin role or net on top/left} (two-terminals); axis_policy {min_devices, levels, bridge} | "
+      "\"none\"; label_policy {rate, span} | \"none\"; port_policy {tail, pull, free} | \"none\"; "
+      "compact \"full\" | \"lines\" | \"off\"; text_clear (wires avoid texts); rails {supply, ground} | "
+      "\"auto\"; route_tree \"centroid\" | \"extreme\" | \"cheapest\"; label_pitch \"keep\" | \"first\". One action."),
      _obj({"plan": MODEL_PLAN_SCHEMA,
            "from": {"type": "string", "description": "\"proposal\" (the last propose result) or \"v<k>\" (the plan "
                                                      "of version k): draw that plan instead of typing it"},
@@ -274,7 +312,7 @@ def _is_type(v, t: str) -> bool:
 
 def validate(value, schema: dict, path: str = "$") -> list[str]:
     """The problems of `value` under a JSON schema (the subset the studio uses: type, properties, required,
-    additionalProperties, items, minItems/maxItems, enum, minimum/maximum, minLength). [] = valid."""
+    additionalProperties, items, minItems/maxItems, enum, minimum/maximum, exclusiveMinimum, minLength). [] = valid."""
     errs: list[str] = []
     t = schema.get("type")
     if t is not None:
@@ -309,6 +347,8 @@ def validate(value, schema: dict, path: str = "$") -> list[str]:
     if isinstance(value, (int, float)) and not isinstance(value, bool):
         if "minimum" in schema and value < schema["minimum"]:
             errs.append(f"{path}: must be >= {schema['minimum']}")
+        if "exclusiveMinimum" in schema and value <= schema["exclusiveMinimum"]:
+            errs.append(f"{path}: must be > {schema['exclusiveMinimum']}")
         if "maximum" in schema and value > schema["maximum"]:
             errs.append(f"{path}: must be <= {schema['maximum']}")
     if isinstance(value, str) and "minLength" in schema and len(value) < schema["minLength"]:
@@ -388,6 +428,88 @@ def plan_problems(session, plan) -> list[str]:
             paired.setdefault(d, i)
     for n in plan.get("port_side") or {}:
         net(n, "plan.port_side")
+    rt = plan.get("route_tree")
+    if rt is not None and rt not in TREE_MODES:
+        errs.append(f"plan.route_tree: {rt!r} is not one of {', '.join(TREE_MODES)}")
+    lpi = plan.get("label_pitch")
+    if lpi is not None and lpi not in LABEL_PITCH_MODES:
+        errs.append(f"plan.label_pitch: {lpi!r} is not one of {', '.join(LABEL_PITCH_MODES)}")
+    ap = plan.get("axis_policy")
+    if isinstance(ap, str) and ap != "none":
+        errs.append(f"plan.axis_policy: {ap!r} is not \"none\" (or give {{min_devices, levels, bridge}})")
+    lp = plan.get("label_policy")
+    if isinstance(lp, str) and lp != "none":
+        errs.append(f"plan.label_policy: {lp!r} is not \"none\" (or give {{rate, span}})")
+    pp = plan.get("port_policy")
+    if isinstance(pp, str) and pp != "none":
+        errs.append(f"plan.port_policy: {pp!r} is not \"none\" (or give {{tail, pull, free}})")
+    rl = plan.get("rails")
+    if isinstance(rl, str) and rl != "auto":
+        errs.append(f"plan.rails: {rl!r} is not \"auto\" (or give {{supply, ground}})")
+    errs += _rails_problems(rl, net, plan)
+    errs += _pose_problems(session.circuit, plan)
+    return errs
+
+
+def _rails_problems(rails, net, plan=None) -> list[str]:
+    """plan.rails (n2s.railpolicy): unknown nets, a net in both roles or listed twice, a net named as a rail of the
+    other role (a ground by its name cannot be a supply), a rail that the plan also lists in wire_nets, label_nets or
+    port_side (the engine draws it as a rail and drops the other decision silently; draft.sanitize_plan drops that
+    entry and the `rail` op removes it). A net already a rail of the same role by its name is accepted (no change;
+    draft.sanitize_plan drops it)."""
+    from ..netlist import is_ground_by_name, is_supply_by_name
+    if not isinstance(rails, dict):
+        return []
+    plan = plan or {}
+    errs, seen = [], {}
+    for role in ("supply", "ground"):
+        for n in rails.get(role) or []:
+            net(n, f"plan.rails.{role}")
+            other = is_ground_by_name(n) if role == "supply" else is_supply_by_name(n)
+            if other:
+                errs.append(f"plan.rails.{role}: '{n}' is a {'ground' if role == 'supply' else 'supply'} rail by "
+                            f"its name")
+            if n in seen:
+                errs.append(f"plan.rails.{role}: '{n}' is " + ("listed twice" if seen[n] == role else
+                                                                f"also in plan.rails.{seen[n]}"))
+            seen.setdefault(n, role)
+            for key in ("wire_nets", "label_nets", "port_side"):
+                if isinstance(n, str) and n in (plan.get(key) or ()):
+                    errs.append(f"plan.rails.{role}: '{n}' is also in plan.{key}; a rail is drawn with its markers "
+                                f"(its port pin joined by name): choose one")
+    return errs
+
+
+def _pose_problems(c, plan) -> list[str]:
+    """plan.axis / plan.first entries of known devices that no placer can honour (n2s.pinplace.two_terminal_pose): a
+    kind without the key, a horizontal axis for a kind without a horizontal symbol, a `first` that is neither a pin
+    role of the part nor the net of one of its pins (draft.sanitize_plan drops the same entries)."""
+    from ..pinplace import (
+        FIRST_KINDS,
+        HORIZONTAL_OK,
+        TWO_TERMINAL,
+        first_role,
+        two_roles,
+    )
+
+    by = {d.name: d for d in c.devices}
+    errs = []
+    for d, v in (plan.get("axis") or {}).items():
+        dev = by.get(d)
+        if dev is None:
+            continue
+        if dev.kind not in TWO_TERMINAL:
+            errs.append(f"plan.axis: {d} is a {dev.kind}, not a two-terminal part (R, C, L, diode, source)")
+        elif v == "H" and dev.kind not in HORIZONTAL_OK:
+            errs.append(f"plan.axis: {d} is a {dev.kind}; sources are drawn vertical (no horizontal symbol)")
+    for d, v in (plan.get("first") or {}).items():
+        dev = by.get(d)
+        if dev is None:
+            continue
+        if dev.kind not in FIRST_KINDS:
+            errs.append(f"plan.first: {d} is a {dev.kind}, not a two-terminal part or a switch")
+        elif first_role(dev, v)[0] is None:
+            errs.append(f"plan.first: {first_role(dev, v)[1]}; e.g. {d}: \"{two_roles(dev.kind)[0]}\"")
     return errs
 
 

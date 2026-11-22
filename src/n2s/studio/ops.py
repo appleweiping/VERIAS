@@ -46,6 +46,68 @@ Plan keys beyond the engine plan of engine7 (all honoured by place.py / realize.
     port_side  {net: "L"|"R"|"T"|"B"}
     pairs      [[a, b], ...]       mirror pairs (mirror_pair): same row, one symmetry axis, opposite gate sides
     wire_nets  [net, ...]          nets the plan wants drawn as one wire tree (wire_net): never auto-labelled
+    islands    true | false        (islands) whether the label nets cut the circuit into islands placed side by side;
+                                   default (key absent): false when the plan has rows / cols, else true
+                                   (place.plan_islands). Not visible in a drawing: its readback is the placement record
+                                   of the version that drew the plan (Version.metrics["islands"])
+    axis       {dev: "V"|"H"}      (axis) two-terminal parts drawn vertically / horizontally; read back from the drawn pins
+    first      {dev: role | net}   (axis ... first) the pin (role, or the net on it) drawn on top / on the left (switches:
+                                   on the left); stored as the role. Both keys are honoured by the soft placer and by
+                                   pinned plans (n2s.pinplace.two_terminal_pose)
+    label_policy {rate, span} | "none"  (label_policy) long multi-pin nets labelled after placement (n2s.labelpolicy);
+                                   default (key absent): on with {rate 0.2, span 4} when the plan has no label_nets
+                                   key, off when it has one; given thresholds add to label_nets. A label_net op on a
+                                   plan without label_nets writes the default thresholds into the plan, so the policy's
+                                   labels stay (the note says so); wire_net keeps a net out of it. Its readback is the
+                                   label-policy record of the version that drew the plan (Version.metrics
+                                   ["label_policy"]: the nets it chose) against the drawn label nets
+    port_policy {tail, pull, free} | "none"  (port_policy) how port_side is honoured (n2s.portpolicy, readability step
+                                   s4): port tails capped at `tail` pitches (a requested side that needs more is drawn
+                                   at the net's outermost pin and recorded unmet), the outermost device of a port_side
+                                   net pulled toward its side in placement with weight `pull` per slot beyond `free`;
+                                   default (key absent) {tail 3, pull 0, free 2}; "none": no cap, no pull. Its readback
+                                   is the port record of the version that drew the plan (Version.metrics["ports"]: the
+                                   settings the engine used, the unmet sides) and the longest port tail drawn
+    compact "full" | "lines" | "off"  (compact) the compaction after routing (n2s.compact, readability steps s5, s6):
+                                   "lines" removes every grid row and column on which nothing lies, keeping one empty
+                                   line per gap; "full" then packs parts, wires and labels closer by constraint
+                                   compaction (minimum wire length; slot rows and columns stay aligned, texts stay
+                                   clear, the drawing reads as the same rows and columns); "off" keeps the drawing as
+                                   routed; default (key absent): n2s.compact.DEFAULT. Its readback is the compaction
+                                   record of the version that drew the plan (Version.metrics["compact"]: the mode the
+                                   engine used, the stage whose drawing passed the engine's checks and was kept)
+    text_clear true | false        (text_clear) whether the routing grid reserves every text xschem draws (device names
+                                   and values, marker and port names, port glyphs; n2s.realize, readability step s5) so
+                                   no wire runs through one; default (key absent) false: the round-2 name boxes. Its
+                                   readback is the record of the version that drew the plan (Version.metrics
+                                   ["text_clear"]: whether the engine reserved them)
+    rails  {supply: [net], ground: [net]} | "auto"  (rail, rails) nets drawn as supply / ground rails besides those
+                                   named as such (n2s.railpolicy, readability step s7), e.g. a regulator's VIN; "auto":
+                                   the engine's supply-like detector names them; default (key absent): none. A rail op
+                                   on a plan with "auto" writes the detector's list into the plan first (the note says
+                                   so). Read back from the drawing: markers of the role on the net, or rail-name labels
+                                   at its pins (a rail beside a rail of the same role named as such is drawn with
+                                   labels: n2s.realize.rail_label_nets); "auto" from the rails record of the version
+                                   that drew the plan (Version.metrics["rails"]: the mode and the nets)
+    axis_policy {min_devices, levels, bridge} | "none"  (axis_policy) the axis and top net of the two-terminal parts
+                                   that axis / first do not name (n2s.axispolicy, readability step s8): in circuits of
+                                   at least min_devices devices, levels through R / L chains and the bridge rule after
+                                   placement (a part lies horizontally only where it bridges two columns at its own
+                                   row); missing settings {min_devices 11, levels, bridge}; default (key absent,
+                                   n2s.axispolicy.DEFAULT_ON False) and "none": the round-2 rule. Refused on pinned
+                                   plans. Its readback is the axis-policy record of the version
+                                   that drew the plan (Version.metrics["axis_policy"]: the mode, whether it applied,
+                                   the bridge decisions)
+    label_pitch "keep" | "first"    (label_pitch) when the plan's own label nets do not all fit as labels at the
+                                   tightest exact pitch (n2s.labelpitch, review fix): "keep" draws at a wider pitch
+                                   where fewer roll back to wires; "first" (default) the tightest exact pitch. Its
+                                   readback is the record of the version that drew the plan
+                                   (Version.metrics["label_pitch"]: the mode, the rungs tried, the nets rolled back)
+    route_tree "centroid" | "extreme" | "cheapest"  (route_tree) how the router grows each net's wire tree (n2s.route,
+                                   readability step s8): from the pin nearest the pins' centroid, nearest pin next
+                                   (default, round 2); from the pin at one end of the net's longer extent; or the pin
+                                   whose connection costs least next. Its readback is the record of the version that
+                                   drew the plan (Version.metrics["route_tree"]: the mode the router used)
 """
 from __future__ import annotations
 
@@ -128,6 +190,79 @@ _reg("label_net", "plan", {"net": _NET}, ("net",), "draw a net with name labels 
 _reg("wire_net", "plan", {"net": _NET}, ("net",), "draw a net as one wire tree (never labelled automatically)")
 _reg("port_side", "plan", {"net": _NET, "side": {"type": "string", "enum": list(SIDES)}}, ("net", "side"),
      "side of the drawing (L R T B) where a port's pin glyph goes")
+_reg("islands", "plan", {"value": {"type": "boolean", "description": "true: cut into islands; false: one placement"}},
+     ("value",), "true: the label nets (and automatic bridge labels on in/bias/clk nets) cut the circuit into islands "
+     "placed side by side; false: one placement of every device, label nets still drawn as labels (default without "
+     "this op: false when the plan has rows/cols, else true)")
+_reg("axis_policy", "plan", {"mode": {"type": "string", "enum": ["on", "none"],
+                                       "description": "on (default): the policy with the settings given; none: off"},
+                              "min_devices": {"type": "integer", "minimum": 0,
+                                              "description": "smallest circuit it applies to (default 11)"},
+                              "levels": {"type": "boolean", "description": "levels through R / L chains (default "
+                                                                           "true)"},
+                              "bridge": {"type": "boolean", "description": "the bridge rule after placement, then "
+                                                                           "placement again (default true)"}},
+     (), "two-terminal parts that axis / first do not name: in circuits of at least min_devices devices, nets reached "
+     "through resistor / inductor chains are levelled (the part stands vertically, higher net on top; a diode with "
+     "its cathode on a supply-like port cathode up), and after placement a part not on a rail lies horizontally only "
+     "where it bridges two columns at its own row, else it stands vertically with the net that attaches higher on "
+     "top. mode none: the round-2 rule (also the default without this op)", ("mode", "min_devices", "levels", "bridge"))
+_reg("label_pitch", "plan", {"mode": {"type": "string", "enum": ["keep", "first"]}}, ("mode",),
+     "when some of the plan's label nets do not fit as labels at the tightest pitch: keep draws at a wider pitch where "
+     "they fit (compaction removes the extra room); first (default) keeps the tightest pitch and draws them as wires")
+_reg("route_tree", "plan", {"mode": {"type": "string", "enum": ["centroid", "extreme", "cheapest"]}}, ("mode",),
+     "how the router grows each net's wire tree: centroid (default, round 2) from the pin nearest the pins' centroid, "
+     "nearest pin next; extreme from the pin at one end of the net's longer extent; cheapest: the pin whose "
+     "connection costs least (length, bends, crossings) next")
+_reg("label_policy", "plan", {"mode": {"type": "string", "enum": ["on", "none"],
+                                        "description": "on (default): the policy with rate / span; none: off"},
+                               "rate": {"type": "number", "minimum": 0, "maximum": 1,
+                                        "description": "official label rate of the net's class and fan-out (default "
+                                                       "0.2)"},
+                               "span": {"type": "integer", "minimum": 0,
+                                        "description": "slot span of its devices, rows + columns (default 4)"}},
+     (), "the engine's label policy after placement: label every long multi-pin net that official drawings usually "
+     "label (rate) and whose devices lie far apart (span), in addition to label_nets; never rails, wire_nets, "
+     "port_side nets or supply-like nets. mode none turns it off (without this op it is on only when the plan has no "
+     "label_nets)", ("mode", "rate", "span"))
+_reg("port_policy", "plan", {"mode": {"type": "string", "enum": ["on", "none"],
+                                       "description": "on (default): cap and pull as given; none: neither"},
+                              "tail": {"type": "number", "exclusiveMinimum": 0,
+                                       "description": "longest port tail, in device pitches (default 3)"},
+                              "pull": {"type": "integer", "minimum": 0, "maximum": 20,
+                                       "description": "placement weight toward the requested side (default 0: off)"},
+                              "free": {"type": "integer", "minimum": 0, "maximum": 50,
+                                       "description": "slots from the side that the pull leaves free (default 2)"}},
+     (), "how port_side is honoured: port tails at most `tail` pitches (a side that needs more is drawn at the net's "
+     "outermost pin and reported unmet), and with pull > 0 the net's outermost device pulled toward its side in "
+     "placement. mode none: every requested side drawn whatever the tail, no pull", ("mode", "tail", "pull", "free"))
+_reg("compact", "plan", {"mode": {"type": "string", "enum": ["full", "lines", "off"],
+                                   "description": "full: pack parts and wires closer; lines: remove the empty grid "
+                                                  "lines; off: as routed"}},
+     ("mode",), "compaction after routing: mode lines removes every grid row and column on which nothing lies (no "
+     "part, text, wire bend or wire along it), keeping one empty line per gap; full then packs parts, wires and "
+     "labels closer (minimum wire length, slot rows and columns kept aligned, texts kept clear); off keeps the "
+     "drawing as routed", ("mode",))
+_reg("text_clear", "plan", {"value": {"type": "boolean",
+                                      "description": "true: wires keep off every text; false: round-2 name boxes"}},
+     ("value",), "true: the routing grid reserves every text xschem draws (device names and values, marker and port "
+     "names, port glyphs), so no wire runs through one; false (default without this op): the round-2 name boxes")
+_reg("rail", "plan", {"net": _NET, "role": {"type": "string", "enum": ["supply", "ground", "none"],
+                                            "description": "supply (markers, on top), ground (at the bottom) or none "
+                                                           "(a signal net again)"}},
+     ("net", "role"), "draw a net as a supply or ground rail besides the rails named as such (e.g. a regulator's VIN, "
+     "a battery Vbat), or none: as a signal net. A rail leaves wire_nets, label_nets and port_side. On a plan with "
+     "rails auto, the detector's list is written into the plan first")
+_reg("rails", "plan", {"mode": {"type": "string", "enum": ["auto", "none"],
+                                "description": "auto: the engine's supply-like detector names the extra rails; none: "
+                                               "no extra rail"}},
+     ("mode",), "auto: the engine names the supply-like ports (declared ports that only feed transistors from above, "
+     "e.g. a regulator's VIN) and draws them as supply rails; none: only the rails named as such (the default)")
+_reg("axis", "plan", {"dev": _DEV, "axis": {"type": "string", "enum": ["V", "H"]},
+                     "first": {"type": "string", "description": "pin role (p/n; diode a/k) or the net on that pin"}},
+     ("dev",), "two-terminal part (R, C, L, diode, source): drawn vertically (V) or horizontally (H; not sources), "
+     "and/or `first`: the pin drawn on top (V) or on the left (H), as its role or its net (e.g. the VDD end on top); "
+     "a switch takes first only (the pin drawn on the left)", ("dev", "axis", "first"))
 _reg("move", "edit", {"dev": _DEV, "dx": _INT10, "dy": _INT10}, ("dev", "dx", "dy"),
      "move a device in the saved drawing; its wires stretch (a jog or a moved corner keeps them orthogonal)")
 _reg("flip", "edit", {"dev": _DEV}, ("dev",),
@@ -250,6 +385,12 @@ def _is_rail(net) -> bool:
     return is_ground(net) or is_supply(net)
 
 
+def _plan_rails(plan) -> set:
+    """The nets a plan's `rails` key draws as rails (n2s.railpolicy); empty without the key."""
+    r = (plan or {}).get("rails")
+    return {n for k in ("supply", "ground") for n in (r.get(k) or [] if isinstance(r, dict) else [])}
+
+
 def _int10(v, what) -> int:
     try:
         f = float(v)
@@ -278,14 +419,14 @@ def _gate(v):
     return s
 
 
-def _bool(v):
+def _bool(v, what: str = "flip_v"):
     if isinstance(v, bool):
         return v
     if isinstance(v, (int, float)) and v in (0, 1):
         return bool(v)
     if isinstance(v, str) and v.strip().lower() in ("true", "false", "1", "0", "yes", "no"):
         return v.strip().lower() in ("true", "1", "yes")
-    raise ValueError(f"flip_v must be true or false, got {v!r}")
+    raise ValueError(f"{what} must be true or false, got {v!r}")
 
 
 # ============================================================================================ decisions
@@ -307,6 +448,28 @@ def decision_id(dec: dict) -> str:
         return f"pair:{dec['a']}:{dec['b']}"
     if t == "port_side":
         return f"port_side:{dec['net']}"
+    if t == "islands":
+        return "islands"
+    if t == "label_policy":
+        return "label_policy"
+    if t == "axis_policy":
+        return "axis_policy"
+    if t == "route_tree":
+        return "route_tree"
+    if t == "label_pitch":
+        return "label_pitch"
+    if t == "port_policy":
+        return "port_policy"
+    if t == "compact":
+        return "compact"
+    if t == "text_clear":
+        return "text_clear"
+    if t in ("axis", "first"):
+        return f"{t}:{dec['dev']}"
+    if t == "rail":
+        return f"rail:{dec['net']}"
+    if t == "rails":
+        return "rails"
     return f"{t}:{json.dumps(dec, sort_keys=True, default=str)}"
 
 
@@ -349,6 +512,32 @@ def plan_decisions(plan: dict) -> list[dict]:
             continue
     for n, s in (plan.get("port_side") or {}).items():
         out.append({"type": "port_side", "net": n, "side": s})
+    if isinstance(plan.get("islands"), bool):
+        out.append({"type": "islands", "value": plan["islands"]})
+    if isinstance(plan.get("label_policy"), (dict, str)):
+        out.append({"type": "label_policy", "value": copy.deepcopy(plan["label_policy"])})
+    if isinstance(plan.get("axis_policy"), (dict, str)):
+        out.append({"type": "axis_policy", "value": copy.deepcopy(plan["axis_policy"])})
+    if isinstance(plan.get("route_tree"), str):
+        out.append({"type": "route_tree", "value": plan["route_tree"]})
+    if isinstance(plan.get("label_pitch"), str):
+        out.append({"type": "label_pitch", "value": plan["label_pitch"]})
+    if isinstance(plan.get("port_policy"), (dict, str)):
+        out.append({"type": "port_policy", "value": copy.deepcopy(plan["port_policy"])})
+    if isinstance(plan.get("compact"), str):
+        out.append({"type": "compact", "value": plan["compact"]})
+    if isinstance(plan.get("text_clear"), bool):
+        out.append({"type": "text_clear", "value": plan["text_clear"]})
+    for key in ("axis", "first"):
+        v = plan.get(key)
+        for dev, x in (v.items() if isinstance(v, dict) else ()):
+            out.append({"type": key, "dev": dev, key: x})
+    rails = plan.get("rails")
+    if rails == "auto":
+        out.append({"type": "rails", "value": "auto"})
+    for role in ("supply", "ground"):
+        for n in (rails.get(role) or [] if isinstance(rails, dict) else []):
+            out.append({"type": "rail", "net": n, "role": role})
     for d in out:
         d["id"] = decision_id(d)
     return out
@@ -375,6 +564,16 @@ def decision_value_key(dec: dict) -> tuple:
         return (t, dec.get("a"), dec.get("b"))
     if t in ("label", "wire"):
         return (t, dec.get("net"))
+    if t in ("islands", "compact", "text_clear", "route_tree", "label_pitch"):
+        return (t, dec.get("value"))
+    if t in ("label_policy", "port_policy", "axis_policy"):
+        return (t, json.dumps(dec.get("value"), sort_keys=True, default=str))
+    if t in ("axis", "first"):
+        return (t, dec.get("dev"), dec.get(t))
+    if t == "rail":
+        return (t, dec.get("net"), dec.get("role"))
+    if t == "rails":
+        return (t, dec.get("value"))
     return (t, json.dumps({k: v for k, v in dec.items() if k != "id"}, sort_keys=True, default=str))
 
 
@@ -416,8 +615,63 @@ def _flipped(dev: DDevice):
     return None
 
 
-def adherence(plan: dict, drawing: Drawing) -> list[dict]:
-    """Plan-adherence readback: one entry {decision, id, honoured, detail} per plan decision (see the module doc)."""
+def _drawn_two_pose(dev: DDevice) -> tuple:
+    """(axis, first) of a drawn two-terminal part or switch from its two pins (p/n; diode a/k): axis 'V' when they
+    differ at least as much in y as in x (drawing.orientation_descriptor), first = the role of the pin on top (V) / on
+    the left (H); (None, None) without both pins."""
+    r1, r2 = ("a", "k") if dev.kind == "diode" else ("p", "n")
+    a, b = dev.pins.get(r1), dev.pins.get(r2)
+    if a is None or b is None:
+        return None, None
+    ax = "V" if abs(a.y - b.y) >= abs(a.x - b.x) else "H"
+    return ax, (r1 if ((a.y < b.y) if ax == "V" else (a.x < b.x)) else r2)
+
+
+def _wanted_role(dev: DDevice, value):
+    """The pin role a plan's `first` value names for a drawn device: the role itself, or the role of the one drawn
+    pin whose net it names (exactly, else case-insensitively); None when neither."""
+    r1, r2 = ("a", "k") if dev.kind == "diode" else ("p", "n")
+    if value in (r1, r2):
+        return value
+    if not isinstance(value, str):
+        return None
+    tests = [lambda n: n == value] + ([] if value in ("p", "n", "a", "k") else
+                                      [lambda n: n.casefold() == value.casefold()])
+    for same in tests:
+        hit = [r for r in (r1, r2) if dev.pins.get(r) is not None and isinstance(dev.pins[r].net, str)
+               and same(dev.pins[r].net)]
+        if len(hit) == 1:
+            return hit[0]
+        if len(hit) == 2:
+            return None
+    return None
+
+
+def adherence(plan: dict, drawing: Drawing, placement: dict | None = None, labels: dict | None = None,
+              ports: dict | None = None, compaction: dict | None = None, text: dict | None = None,
+              rails: dict | None = None, axis: dict | None = None, tree: dict | None = None,
+              lpitch: dict | None = None) -> list[dict]:
+    """Plan-adherence readback: one entry {decision, id, honoured, detail} per plan decision (see the module doc).
+    `placement` is the placement record of the version that drew the plan ({"cut": bool, "n": islands}; engine7
+    Realized.info["islands"]): the islands decision is read from it (a drawing does not show it); without it that
+    decision is reported not honoured ('no placement record'). `labels` is that version's label-policy record
+    (engine7 Realized.info["label_policy"]: mode, rate, span, nets): the label_policy decision is honoured when the
+    engine ran the policy as asked and every net it chose is drawn with labels. `ports` is that version's port record
+    (engine7 Realized.info["ports"]: mode, tail, pull, free, unmet): the port_policy decision is honoured when the
+    engine used the settings asked and no port tail of the drawing is longer than the cap (n2s.portcheck), and not
+    when it asks for a pull (> 0) on a drawing that pinned placement drew (placement record pinned: no placer pulls).
+    `compaction` is that version's compaction record (engine7 Realized.info["compact"]: mode, applied, removed lines,
+    stage, full): the compact decision is honoured when the engine ran the mode asked and, for "lines", the compacted
+    drawing was kept (or there was nothing to remove), for "full", the constraint-compacted drawing was kept. `text` is that version's text record (engine7 Realized.info["text_clear"]:
+    {"on": bool}): the text_clear decision is honoured when the engine reserved the texts as asked. `rails` is that
+    version's rails record (engine7 Realized.info["rails"]: mode, supply, ground): rails "auto" is honoured when the
+    engine ran the detector; a rail decision is read from the drawing. `axis` is that version's axis-policy record
+    (engine7 Realized.info["axis_policy"]: mode, applied, min_devices, levels, bridge, decisions): axis_policy is
+    honoured when the engine ran the policy with the settings asked ("none": off). `tree` is that version's router
+    record (engine7 Realized.info["route_tree"]: {"mode"}): route_tree is honoured when the router used the mode.
+    `lpitch` is that version's label-pitch record (engine7 Realized.info["label_pitch"]: mode, tries, rolled_back):
+    label_pitch is honoured when the engine used the mode and, for "keep", none of the plan's label nets rolled back
+    (or no wider rung drew fewer)."""
     from ..fidelity import cluster_ranks, pitch
 
     dr = drawing
@@ -538,9 +792,192 @@ def adherence(plan: dict, drawing: Drawing) -> list[dict]:
             want = str(dec["side"]).upper()[:1]
             add(dec, sides[0] == want, f"port drawn on side {sides[0]} (wanted {want})" +
                 (f" (all: {sides})" if len(sides) > 1 else ""))
+        elif t == "islands":
+            want = bool(dec["value"])
+            if not isinstance(placement, dict) or "cut" not in placement:
+                add(dec, False, "no placement record for this version (islands are a placement mode, not visible in "
+                                "a drawing)")
+                continue
+            cut, n_isl = bool(placement["cut"]), placement.get("n")
+            add(dec, cut == want, (f"placed as {n_isl} island(s) (cut at the label nets)" if cut else
+                                   "placed as one placement (no island cut)") +
+                ("" if cut == want else ("; a pinned plan is always one placement" if placement.get("pinned") else "")))
+        elif t == "label_policy":
+            want = dec["value"]
+            if not isinstance(labels, dict) or "mode" not in labels:
+                add(dec, False, "no label-policy record for this version (the policy's choice is made by the engine "
+                                "that drew the plan)")
+                continue
+            if want == "none":
+                ok = labels.get("mode") == "none" and not labels.get("nets")
+                add(dec, ok, "policy off" if ok else f"policy ran ({labels.get('mode')}): {labels.get('nets')}")
+                continue
+            want = want if isinstance(want, dict) else {}
+            asked = {"rate": float(want.get("rate", 0.2)), "span": int(want.get("span", 4))}
+            ran = labels.get("mode") == "explicit" and labels.get("rate") is not None and \
+                abs(float(labels["rate"]) - asked["rate"]) < 1e-9 and labels.get("span") == asked["span"]
+            chosen = list(labels.get("nets") or [])
+            wired = [n for n in chosen if n not in lnets]
+            add(dec, ran and not wired,
+                (f"policy rate {labels.get('rate')}, span {labels.get('span')}: labelled {chosen or 'no net'}"
+                 if ran else f"policy not run as asked (record: {labels.get('mode')}, rate {labels.get('rate')}, "
+                             f"span {labels.get('span')})") +
+                (f"; drawn as wires: {wired}" if wired else "") +
+                (f"; kept as wires: {sorted(labels.get('excluded') or {})}" if labels.get("excluded") else ""))
+        elif t == "port_policy":
+            from ..portpolicy import params as _port_params
+            from ..portcheck import port_report
+            want, mode = _port_params({"port_policy": dec["value"]})
+            if not isinstance(ports, dict) or "mode" not in ports:
+                add(dec, False, "no port record for this version (the cap and the pull are applied by the engine "
+                                "that drew the plan)")
+                continue
+            ran = ports.get("mode") == mode and ports.get("tail") == want["tail"] and \
+                ports.get("pull") == want["pull"] and ports.get("free") == want["free"]
+            rep = port_report(dr)
+            over = rep["tails_over_cap"] if want["tail"] is None else \
+                [r_["net"] for r_ in rep["ports"] if (r_["tail_pitch"] or 0.0) > want["tail"] + 1e-9]
+            unmet = [f"{u.get('net')} ({u.get('side') or '-'}, {u.get('why')})" for u in ports.get("unmet") or []]
+            # pinned placement (n2s.pinplace) has no placer to pull: a pull > 0 does nothing on a pinned drawing (the
+            # placement record says pinned; a plan relaxed to the soft placer is not pinned and is pulled)
+            no_pull = isinstance(placement, dict) and placement.get("pinned") is True and (want["pull"] or 0) > 0
+            add(dec, ran and not no_pull and not (want["tail"] is not None and over),
+                ("pinned: no placement pull; " if no_pull else "") +
+                (f"engine settings tail {ports.get('tail')}, pull {ports.get('pull')}, free {ports.get('free')}"
+                 if ran else f"not run as asked (record: {ports.get('mode')}, tail {ports.get('tail')}, pull "
+                             f"{ports.get('pull')}, free {ports.get('free')})") +
+                f"; longest port tail {rep['max_tail_pitch']:.2f} pitch" +
+                (f"; tails above the cap: {over}" if want["tail"] is not None and over else "") +
+                (f"; requested sides drawn otherwise: {', '.join(unmet)}" if unmet else ""))
+        elif t == "text_clear":
+            if not isinstance(text, dict) or "on" not in text:
+                add(dec, False, "no text record for this version (the reservation is made by the engine that drew "
+                                "the plan)")
+                continue
+            add(dec, bool(text.get("on")) == bool(dec["value"]),
+                "the routing grid reserved every text xschem draws" if text.get("on") else
+                "the round-2 name boxes were reserved")
+        elif t == "compact":
+            from ..compact import params as _compact_params
+            want, _how = _compact_params({"compact": dec["value"]})
+            if not isinstance(compaction, dict) or "mode" not in compaction:
+                add(dec, False, "no compaction record for this version (compaction is applied by the engine that "
+                                "drew the plan)")
+                continue
+            ran = compaction.get("mode") == want
+            full = compaction.get("full") if isinstance(compaction.get("full"), dict) else {}
+            if want == "full":                 # readability step s6: the constraint-compacted drawing was kept
+                kept = compaction.get("stage") == "full"
+            else:
+                kept = want == "off" or bool(compaction.get("applied")) or \
+                    not (compaction.get("removed_cols") or compaction.get("removed_rows"))
+            add(dec, ran and kept,
+                (f"engine mode {compaction.get('mode')}" if ran else
+                 f"not run as asked (record: {compaction.get('mode')})") +
+                (f"; removed {compaction.get('removed_cols', 0)} grid columns and {compaction.get('removed_rows', 0)}"
+                 f" rows" if want in ("lines", "full") and compaction.get("removed_cols", 0) + compaction.get(
+                     "removed_rows", 0) and compaction.get("applied") else "") +
+                (f"; constraint compaction kept at device spacing {full.get('spacing')} px" if want == "full" and
+                 full.get("applied") else "") +
+                (f"; {compaction.get('why')}" if compaction.get("why") else "") +
+                (f"; {full.get('why')}" if want == "full" and full.get("why") else ""))
+        elif t == "label_pitch":
+            if not isinstance(lpitch, dict) or "mode" not in lpitch:
+                add(dec, False, "no label-pitch record for this version (the pitch is chosen by the engine that drew "
+                                "the plan)")
+                continue
+            rb = list(lpitch.get("rolled_back") or [])
+            add(dec, lpitch.get("mode") == dec["value"],
+                f"label pitch {lpitch.get('mode')}: rung {lpitch.get('rung')}" +
+                (f" (first exact rung {lpitch.get('rung_first')})" if lpitch.get("wider") else "") +
+                (f"; plan label nets drawn as wires: {rb}" if rb else ""))
+        elif t == "route_tree":
+            if not isinstance(tree, dict) or "mode" not in tree:
+                add(dec, False, "no router record for this version (the tree start is chosen by the engine that drew "
+                                "the plan)")
+                continue
+            add(dec, tree.get("mode") == dec["value"], f"router tree start: {tree.get('mode')}")
+        elif t == "axis_policy":
+            from ..axispolicy import params as _axis_params
+            if not isinstance(axis, dict) or "mode" not in axis:
+                add(dec, False, "no axis-policy record for this version (the policy runs in the engine that drew the "
+                                "plan)")
+                continue
+            want, wmode = _axis_params({"axis_policy": dec["value"]})
+            if want is None:
+                ok = axis.get("mode") == "none" and not axis.get("applied")
+                add(dec, ok, "policy off" if ok else f"not run as asked (record: {axis.get('mode')})")
+                continue
+            ran = axis.get("mode") == wmode and axis.get("min_devices") == want["min_devices"]
+            if ran and axis.get("applied"):
+                ran = axis.get("levels") == want["levels"] and axis.get("bridge") == want["bridge"]
+            dd = axis.get("decisions") or {}
+            add(dec, ran, (("applied: " + (f"{len(dd)} part(s) decided by the bridge rule" if dd else
+                                           "no part decided by the bridge rule")) if axis.get("applied") else
+                           "not applied (circuit below min_devices, or every two-terminal part named by the plan)")
+                if ran else f"not run as asked (record: {axis.get('mode')}, min_devices {axis.get('min_devices')})")
+        elif t == "rails":
+            if not isinstance(rails, dict) or "mode" not in rails:
+                add(dec, False, "no rails record for this version (the detector runs in the engine that drew the "
+                                "plan)")
+                continue
+            named = list(rails.get("supply") or []) + list(rails.get("ground") or [])
+            add(dec, rails.get("mode") == "auto",
+                (f"the detector named {named}" if named else "the detector named no supply-like port")
+                if rails.get("mode") == "auto" else f"not run as asked (record: {rails.get('mode')})")
+        elif t == "rail":
+            n, role = dec["net"], dec["role"]
+            kinds = {lab.kind for lab in dr.labels if lab.net == n}
+            want = "power" if role == "supply" else "ground"
+            if want in kinds:
+                add(dec, True, f"drawn with {role} markers")
+            elif n in lnets and not kinds & {"power", "ground"}:
+                add(dec, True, f"drawn with rail-name labels at its pins (a {role} named as such is in the deck: its "
+                               "markers stay the drawing's one marker net of that kind)")
+            else:
+                add(dec, False, "not in the drawing" if n not in nets else
+                    f"drawn with {'ground' if role == 'supply' else 'supply'} markers" if kinds & {"power", "ground"}
+                    else "drawn as one wire tree")
+        elif t in ("axis", "first"):
+            dev = dr.devices.get(dec["dev"])
+            if dev is None:
+                add(dec, False, f"not drawn: {dec['dev']}")
+                continue
+            ax, fi = _drawn_two_pose(dev)
+            if ax is None:
+                add(dec, False, f"{dec['dev']} has no two drawn pins (p/n or a/k)")
+                continue
+            if t == "axis":
+                want = str(dec["axis"]).upper()[:1]
+                add(dec, ax == want, f"drawn {'vertically' if ax == 'V' else 'horizontally'} (wanted {want})")
+            else:
+                want = _wanted_role(dev, dec["first"])
+                where = "on top" if ax == "V" else "on the left"
+                add(dec, want is not None and fi == want,
+                    f"pin {fi} drawn {where} (wanted {want if want is not None else repr(dec['first'])})")
         else:
             add(dec, False, f"unknown decision type {t!r}")
     return out
+
+
+def placement_record(session, v, key: str = "islands") -> dict | None:
+    """The placement record (Version.metrics["islands"], set by Session.from_plan; `key` "label_policy": the label
+    policy's record) of the version that drew `v`'s drawing: `v`'s own, else the nearest ancestor's (an editor version
+    keeps its base's placement and labels)."""
+    seen = set()
+    cur = v
+    while cur is not None and cur.idx not in seen:
+        seen.add(cur.idx)
+        rec = (cur.metrics or {}).get(key)
+        if isinstance(rec, dict):
+            return rec
+        if cur.parent is None:
+            return None
+        try:
+            cur = session.versions[cur.parent]
+        except (IndexError, TypeError, AttributeError):
+            return None
+    return None
 
 
 def annotate_adherence(session, v):
@@ -552,7 +989,11 @@ def annotate_adherence(session, v):
         dr = session.drawing(v.idx)
     except (OSError, ValueError, KeyError):
         return None
-    adh = adherence(v.plan, dr)
+    adh = adherence(v.plan, dr, placement_record(session, v), placement_record(session, v, "label_policy"),
+                    placement_record(session, v, "ports"), placement_record(session, v, "compact"),
+                    placement_record(session, v, "text_clear"), placement_record(session, v, "rails"),
+                    placement_record(session, v, "axis_policy"), placement_record(session, v, "route_tree"),
+                    placement_record(session, v, "label_pitch"))
     try:
         (Path(v.dir) / "adherence.json").write_text(json.dumps(adh, indent=1, default=str))
     except OSError:
@@ -587,6 +1028,31 @@ def _add_relation(plan, a, op, b, w=None):
     return dropped, {"type": "relation", "a": a, "op": op, "b": b}
 
 
+def _pose_check(dev, kind: str, ax, first) -> tuple:
+    """(axis error, first error, first's role) of an `axis` op (n2s.pinplace: two_terminal_pose honours both keys in
+    both placers; the same rules as draft.sanitize_plan / tools.plan_problems)."""
+    from ..pinplace import FIRST_KINDS, HORIZONTAL_OK, TWO_TERMINAL, first_role
+
+    ax_err = fi_err = ""
+    role = None
+    if ax is not None:
+        if ax not in ("V", "H"):
+            ax_err = f"axis must be V or H, got {ax!r}"
+        elif kind not in TWO_TERMINAL:
+            ax_err = (f"{dev.name} is a {kind}: axis applies to two-terminal parts (R, C, L, diode, source)"
+                      + ("; a switch is drawn horizontal, give first only" if kind == "switch" else ""))
+        elif ax == "H" and kind not in HORIZONTAL_OK:
+            ax_err = f"{dev.name} is a {kind}: sources are drawn vertical (no horizontal symbol)"
+    if first is not None:
+        if kind not in FIRST_KINDS:
+            fi_err = f"{dev.name} is a {kind}: first applies to two-terminal parts and switches"
+        else:
+            role, why = first_role(dev, first)
+            if role is None:
+                fi_err = why
+    return ax_err, fi_err, role
+
+
 PINNED_SOFT = ("the plan is pinned (rows / cols are hard slots: the drawn arrangement is kept exactly), so {what} "
                "would not change the drawing; move devices with place {{dev, row, col}} (the drawn grid's row and "
                "column, row 0 at the top)")
@@ -613,10 +1079,11 @@ def apply_plan_ops(plan: dict, ops: list, circuit) -> tuple:
             if OPS[name].kind != "plan":
                 raise ValueError(f"{name} is an edit op")
             decs, note = [], ""
-            if pinned and name in ("relate", "group", "order_groups", "stack"):
+            if pinned and name in ("relate", "group", "order_groups", "stack", "islands", "axis_policy"):
                 raise ValueError(PINNED_SOFT.format(what={"relate": "a relation", "group": "a block",
                                                           "order_groups": "a block order",
-                                                          "stack": "a stack"}[name]))
+                                                          "stack": "a stack", "islands": "an island setting",
+                                                          "axis_policy": "an axis policy"}[name]))
             if name == "relate":
                 x, y = nm.dev(a["a"]), nm.dev(a["b"])
                 rel = str(a["rel"]).strip().lower()
@@ -747,24 +1214,202 @@ def apply_plan_ops(plan: dict, ops: list, circuit) -> tuple:
                 n = nm.net(a["net"])
                 if _is_rail(n):
                     raise ValueError(f"{n} is a supply/ground rail: rails are drawn with their markers")
+                if n in _plan_rails(p):
+                    raise ValueError(f"{n} is a rail of the plan (rails): rail {n} none first")
+                had_labels = "label_nets" in p
                 ln = [x for x in p.get("label_nets") or [] if x != n]
                 wn = [x for x in p.get("wire_nets") or [] if x != n]
                 (ln if name == "label_net" else wn).append(n)
-                p["label_nets"], p["wire_nets"] = ln, wn
+                p["wire_nets"] = wn
                 if not wn:
                     p.pop("wire_nets")
+                # a plan without its own label list gets the engine's label policy (n2s.labelpolicy); giving it one
+                # would turn the policy off, so a label_net writes the default thresholds into the plan (the policy's
+                # labels stay) and a wire_net leaves the list absent
+                if had_labels or ln:
+                    p["label_nets"] = ln
+                if name == "label_net" and not had_labels and "label_policy" not in p:
+                    from ..labelpolicy import DEFAULT as _LP_DEFAULT
+                    p["label_policy"] = dict(_LP_DEFAULT)
+                    decs.append({"type": "label_policy", "value": dict(_LP_DEFAULT)})
+                    note = (f"the plan had no label list, so the engine's label policy labelled its long nets; it "
+                            f"stays on (label_policy {dict(_LP_DEFAULT)} written into the plan; label_policy "
+                            f"mode none turns it off)")
                 decs.append({"type": "label" if name == "label_net" else "wire", "net": n})
             elif name == "port_side":
                 n = nm.net(a["net"])
                 s = _side(a["side"])
                 if _is_rail(n):
                     raise ValueError(f"{n} is a supply/ground rail: rails are drawn with supply/ground markers")
+                if n in _plan_rails(p):
+                    raise ValueError(f"{n} is a rail of the plan (rails): its pin is joined by name; rail {n} none "
+                                     "first")
                 if n not in nm.port_nets():
                     raise ValueError(f"{n} is not a port of the cell (ports: {', '.join(sorted(nm.port_nets()))})")
                 p.setdefault("port_side", {})[n] = s
                 decs.append({"type": "port_side", "net": n, "side": s})
                 if n in (p.get("label_nets") or []):
-                    note = f"{n} is a label net: the engine draws its port as a name pin (use wire_net first)"
+                    note = (f"{n} is a label net: its port glyph takes the place of the label of its outermost pin "
+                            f"toward {s} (use wire_net to draw it as one wire tree)")
+            elif name == "islands":
+                val = _bool(a["value"], "value")
+                p["islands"] = val
+                decs.append({"type": "islands", "value": val})
+            elif name == "label_policy":
+                mode = str(a.get("mode") or "on").strip().lower()
+                if mode not in ("on", "none"):
+                    raise ValueError(f"mode must be on or none, got {a.get('mode')!r}")
+                rate, span = a.get("rate"), a.get("span")
+                if mode == "none":
+                    if rate is not None or span is not None:
+                        raise ValueError("mode none takes no rate / span")
+                    val = "none"
+                else:
+                    from ..labelpolicy import DEFAULT as _LP_DEFAULT
+                    val = dict(_LP_DEFAULT)
+                    if rate is not None:
+                        if isinstance(rate, bool) or not isinstance(rate, (int, float)) or not 0 <= rate <= 1:
+                            raise ValueError(f"rate must be a number in [0, 1], got {rate!r}")
+                        val["rate"] = float(rate)
+                    if span is not None:
+                        if isinstance(span, bool) or not isinstance(span, int) or span < 0:
+                            raise ValueError(f"span must be a whole number >= 0, got {span!r}")
+                        val["span"] = span
+                p["label_policy"] = val
+                decs.append({"type": "label_policy", "value": val})
+            elif name == "label_pitch":
+                from ..labelpitch import MODES as _LP_MODES
+                mode = str(a.get("mode") or "").strip().lower()
+                if mode not in _LP_MODES:
+                    raise ValueError(f"mode must be one of {', '.join(_LP_MODES)}, got {a.get('mode')!r}")
+                p["label_pitch"] = mode
+                decs.append({"type": "label_pitch", "value": mode})
+                if mode == "keep" and not p.get("label_nets"):
+                    note = "the plan has no label_nets: the pitch is chosen as before"
+            elif name == "route_tree":
+                from ..route import TREE_MODES as _TREE_MODES
+                mode = str(a.get("mode") or "").strip().lower()
+                if mode not in _TREE_MODES:
+                    raise ValueError(f"mode must be one of {', '.join(_TREE_MODES)}, got {a.get('mode')!r}")
+                p["route_tree"] = mode
+                decs.append({"type": "route_tree", "value": mode})
+            elif name == "axis_policy":
+                mode = str(a.get("mode") or "on").strip().lower()
+                if mode not in ("on", "none"):
+                    raise ValueError(f"mode must be on or none, got {a.get('mode')!r}")
+                given = {k: a.get(k) for k in ("min_devices", "levels", "bridge") if a.get(k) is not None}
+                if mode == "none":
+                    if given:
+                        raise ValueError("mode none takes no min_devices / levels / bridge")
+                    val = "none"
+                else:
+                    from ..axispolicy import DEFAULT as _AP_DEFAULT, sanitize as _ap_sanitize
+                    keep, probs = _ap_sanitize(given)
+                    if probs:
+                        raise ValueError("; ".join(probs))
+                    val = {**_AP_DEFAULT, **keep}
+                p["axis_policy"] = val
+                decs.append({"type": "axis_policy", "value": val})
+            elif name == "port_policy":
+                mode = str(a.get("mode") or "on").strip().lower()
+                if mode not in ("on", "none"):
+                    raise ValueError(f"mode must be on or none, got {a.get('mode')!r}")
+                given = {k: a.get(k) for k in ("tail", "pull", "free") if a.get(k) is not None}
+                if mode == "none":
+                    if given:
+                        raise ValueError("mode none takes no tail / pull / free")
+                    val = "none"
+                else:
+                    from ..portpolicy import DEFAULT as _PP_DEFAULT, sanitize as _pp_sanitize
+                    keep, probs = _pp_sanitize(given)
+                    if probs:
+                        raise ValueError("; ".join(probs))
+                    val = {**_PP_DEFAULT, **keep}
+                p["port_policy"] = val
+                decs.append({"type": "port_policy", "value": val})
+                if pinned and mode != "none":
+                    note = "pinned plan: the tail cap applies; the pull acts only if the plan is relaxed to the soft placer"
+            elif name == "text_clear":
+                val = _bool(a["value"], "value")
+                p["text_clear"] = val
+                decs.append({"type": "text_clear", "value": val})
+            elif name == "compact":
+                from ..compact import MODES as _CMODES
+                mode = str(a.get("mode") or "").strip().lower()
+                if mode not in _CMODES:
+                    raise ValueError(f"mode must be one of {', '.join(_CMODES)}, got {a.get('mode')!r}")
+                p["compact"] = mode
+                decs.append({"type": "compact", "value": mode})
+            elif name == "rail":
+                from ..netlist import is_ground_by_name, is_supply_by_name
+                from ..railpolicy import clean as _rails_clean, params as _rails_params
+                n = nm.net(a["net"])
+                role = str(a.get("role") or "").strip().lower()
+                if role not in ("supply", "ground", "none"):
+                    raise ValueError(f"role must be supply, ground or none, got {a.get('role')!r}")
+                if is_ground_by_name(n) or is_supply_by_name(n):
+                    raise ValueError(f"{n} is a {'ground' if is_ground_by_name(n) else 'supply'} rail by its name")
+                if isinstance(p.get("rails"), dict):
+                    cur, _probs = _rails_clean(nm.c, p["rails"])
+                else:                                    # "auto" / the engine's default, written into the plan
+                    cur, mode, _rep = _rails_params(nm.c, p)
+                    seeded = [x for x in cur["supply"] + cur["ground"] if x != n]
+                    if seeded:
+                        note = (f"the engine's supply-like detector drew {seeded} as rails for this plan; they stay "
+                                f"(written into the plan)")
+                        decs += [{"type": "rail", "net": x, "role": r_} for r_ in ("supply", "ground")
+                                 for x in cur[r_] if x != n]
+                sup = [x for x in cur["supply"] if x != n] + ([n] if role == "supply" else [])
+                gnd = [x for x in cur["ground"] if x != n] + ([n] if role == "ground" else [])
+                p["rails"] = {"supply": sup, "ground": gnd}
+                if role != "none":
+                    decs.append({"type": "rail", "net": n, "role": role})
+                    # a rail is drawn with its markers: the plan's wire / label / port-side decisions for it go (the
+                    # engine would drop them silently; tools.plan_problems rejects a plan that keeps them)
+                    moved = []
+                    for key in ("wire_nets", "label_nets"):
+                        if n in (p.get(key) or []):
+                            p[key] = [x for x in p[key] if x != n]
+                            moved.append(key)
+                    if not p.get("wire_nets"):
+                        p.pop("wire_nets", None)
+                    if n in (p.get("port_side") or {}):
+                        p["port_side"].pop(n)
+                        moved.append("port_side")
+                    if moved:
+                        note = (note + "; " if note else "") + (
+                            f"{n} removed from {', '.join(moved)}: a rail is drawn with its markers (its port pin "
+                            f"joined by name)")
+                else:
+                    note = (note + "; " if note else "") + f"{n} is drawn as a signal net"
+            elif name == "rails":
+                mode = str(a.get("mode") or "").strip().lower()
+                if mode not in ("auto", "none"):
+                    raise ValueError(f"mode must be auto or none, got {a.get('mode')!r}")
+                if mode == "auto":
+                    p["rails"] = "auto"
+                    decs.append({"type": "rails", "value": "auto"})
+                else:
+                    p["rails"] = {"supply": [], "ground": []}
+                    note = "only the rails named as such"
+            elif name == "axis":
+                dev = nm.dev(a["dev"])
+                kind = nm.kind(dev)
+                ax = None if a.get("axis") is None else str(a["axis"]).strip().upper()[:1]
+                fv = a.get("first")
+                if ax is None and fv is None:
+                    raise ValueError("axis needs axis (V|H) and/or first (the pin role or net drawn on top / left)")
+                ax_err, fi_err, role = _pose_check(nm.devs[dev], kind, ax, fv)
+                if ax_err or fi_err:
+                    raise ValueError(ax_err or fi_err)
+                if ax is not None:
+                    p.setdefault("axis", {})[dev] = ax
+                    decs.append({"type": "axis", "dev": dev, "axis": ax})
+                if role is not None:
+                    p.setdefault("first", {})[dev] = role
+                    decs.append({"type": "first", "dev": dev, "first": role})
+                    if role != fv:
+                        note = f"first {fv!r} is pin {role} of {dev}"
             for d in decs:
                 d["id"] = decision_id(d)
                 made.append((len(results), d, decision_value_key(d)))
@@ -2333,7 +2978,8 @@ def _log_call(session, base, v, ops, results, created, dt):
 
 
 __all__ = ["OPS", "OpSpec", "PLAN_OPS", "EDIT_OPS", "MOVE_OPS", "REL_OPS", "SIDES", "EDIT_PROBLEMS", "apply_ops",
-           "apply_plan_ops", "adherence", "annotate_adherence", "plan_decisions", "decision_id", "decision_value_key",
+           "apply_plan_ops", "adherence", "annotate_adherence", "placement_record", "plan_decisions", "decision_id",
+           "decision_value_key",
            "port_side_of", "plan_base", "restage_error", "compile_edit", "compile_edit_modes", "reroute_body",
            "plan_reroute", "edit_moves", "EditGeometry", "Xform", "PlanError", "run_edit", "restore_net_hints",
            "precheck", "wire_defects", "route_metrics", "blame_of", "normalize", "result", "ops_help", "Names"]

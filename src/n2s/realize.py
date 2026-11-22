@@ -7,8 +7,20 @@ Plan presentation requests carried by the placement (round 7, see place.py) are 
   * `pl.pairs` (plan pairs): flipped jointly like recognised symmetric pairs;
   * `pl.port_sides` (plan port_side L|R|T|B): the port terminal goes beyond the device extent on that side, next to
     the net's outermost terminal on that side; if there is no room, the default placement is used (the drawing then
-    shows where the port went, and the plan-adherence readback reports it).
-Without such requests (an empty plan) the result is exactly the one of round 2."""
+    shows where the port went, and the plan-adherence readback reports it). With `port_tail` (pitches; readability
+    step s4, spec C4b) a port whose straight tail would be longer is drawn at that terminal's free exit instead, a
+    routed tail longer than that is cut back (or the glyph re-hung), and the side is recorded in
+    meta["port_side_unmet"]; the anchor and the glyph follow the anchor pin's exit lane (fewer tail bends).
+Ports are always wired to their net where the drawing allows it (step s4, spec C4c/d): a port whose route fails is
+re-hung on a straight stub off the routed tree (meta["ports_rehung"]); a port net drawn with labels gets its port
+glyph in place of the label of its outermost pin toward its side - on a tail out to that side, or at the pin's label
+stub (meta["ports_at_label"]) - instead of a name-joined pin.
+Without such requests (an empty plan) the placement of round 2 is kept.
+Texts (readability step s5, spec C8): with `text_clear` (plan key) the routing grid reserves every text the xschem
+writer draws - device names and values at the house symbols' own text positions (device_text_boxes), marker and port
+names and the port glyph (marker_boxes), with xschem's text extents (n2s.textmetrics) - so no wire runs through one;
+without it the round-2 label boxes are reserved (_label_box: the draw.io emission's name position, no value), as before
+step s5."""
 from __future__ import annotations
 
 import re
@@ -34,8 +46,10 @@ def choose_symbol(dev, info, rails, block_names=None):
     k = dev.kind
     if k in ("nmos", "pmos"):
         b = dev.pins["b"]
-        implied = (k == "nmos" and is_ground(b) and len(rails["gnd"]) == 1) or \
-                  (k == "pmos" and is_supply(b) and len(rails["vdd"]) == 1)
+        # the bulk is implied (3-terminal symbol) when it is the drawing's one ground / supply marker net; a rail
+        # drawn with labels instead of markers (realize: rail_label_nets) is no marker net
+        implied = (k == "nmos" and is_ground(b) and rails["gnd"] == [b]) or \
+                  (k == "pmos" and is_supply(b) and rails["vdd"] == [b])
         sym = LIB[f"{k}3"] if implied else LIB[f"{k}4"]
         # drawn drain/source follow the (possibly swapped) orientation from place.analyze_devices;
         # MOS drain/source are interchangeable under our 'ds' role matching
@@ -67,6 +81,22 @@ def choose_symbol(dev, info, rails, block_names=None):
 
 PRIMITIVE_KINDS = ("nmos", "pmos", "npn", "pnp", "njfet", "pjfet", "res", "cap", "ind", "diode", "vsrc", "isrc",
                    "vcvs", "vccs", "cccs", "ccvs", "switch")
+
+
+def rail_label_nets(c: Circuit) -> set:
+    """Rails of the rail context (netlist.rail_context: a plan's `rails`, the supply-like detector; readability step
+    s7) that realize draws with rail-name labels instead of markers: a supply (ground) of the context when the deck
+    also has a supply (ground) named as such. Each marker kind is one implied-bulk root in the drawing (extract binds a
+    3-terminal MOS's bulk to THE supply / ground marker net), so a second supply marker net would turn every
+    3-terminal PMOS bulked on the named supply into a 4-terminal one with a supply marker per bulk."""
+    from .netlist import is_ground_by_name, is_supply_by_name
+    nets = c.nets()
+    out = set()
+    for test, by_name in ((is_supply, is_supply_by_name), (is_ground, is_ground_by_name)):
+        rail = [n for n in nets if test(n)]
+        if any(by_name(n) for n in rail):
+            out |= {n for n in rail if not by_name(n)}
+    return out
 
 
 def block_name_widths(c: Circuit) -> dict:
@@ -101,19 +131,34 @@ def _cell(p):
 
 
 def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=None, route_kw=None,
-            port_classes=None, pitch=None, rail_labels=False) -> Schematic:
+            port_classes=None, pitch=None, rail_labels=False, port_tail=None, side_tail_off=(),
+            text_clear=False) -> Schematic:
     """rail_labels (last-resort fallback only): rail pins get rail-name labels first, and any rail symbol that is
-    still needed carries the rail's name, so every rail connection is made by name."""
+    still needed carries the rail's name, so every rail connection is made by name.
+    Rails of the rail context beside a rail of the same role named as such (rail_label_nets; readability step s7)
+    always get rail-name labels at their pins instead of markers, placed after the signal label nets.
+    port_tail: the longest port tail (in device pitches, `device_pitch`) realize draws; None = no cap and none of the
+    step-s4 lane choices (n2s.portpolicy).
+    side_tail_off: labelled port nets whose glyph goes to the label stub of a pin, not on a tail out to the side (the
+    engine's retry when such a tail could not be routed: meta["port_tail_dropped"]).
+    text_clear (plan key text_clear, readability step s5): the routing grid reserves the texts xschem draws - device
+    names and values at the house symbols' positions (device_text_boxes), marker and port names and the port glyph
+    (marker_boxes) - so no wire runs through them; a port on a vertical tail is never mirrored (the writer draws it
+    unmirrored), a side port tries its anchor's exit lane further out first, and a rail marker never covers its own
+    pin's stub or exit. False (default): the round-2 reservation (the draw.io label box, _label_box)."""
     px_, py_ = pitch or (PX, PY)
     sch = Schematic(name=c.name)
+    sch.meta["text_clear"] = bool(text_clear)
     rails = {"gnd": sorted({n for n in c.nets() if is_ground(n)}), "vdd": sorted({n for n in c.nets() if is_supply(n)})}
+    label_rails = rail_label_nets(c)
+    sym_rails = {k: [n for n in v if n not in label_rails] for k, v in rails.items()}
     by = {d.name: d for d in c.devices}
     block_names = block_name_widths(c)
 
     # ---------------------------------------------------------------- device instances
     for d in c.devices:
         info = pl.info[d.name]
-        sym, pm = choose_symbol(d, info, rails, block_names)
+        sym, pm = choose_symbol(d, info, sym_rails, block_names)
         want_v = bool(pl.flipV.get(d.name, False))         # only a plan orient sets it (place.py)
         if want_v and d.kind in ("nmos", "pmos") and pm.get("d") == "d" and d.pins["d"] == d.pins["s"]:
             pm = {**pm, "d": "s", "s": "d"}                 # same net on both ends: swap the drawn roles anyway
@@ -156,13 +201,13 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             if xs_other and sum(xs_other) / len(xs_other) > inst.x + inst.sym.w / 2:
                 inst.flipH = True
 
-    # ---------------------------------------------------------------- blocked cells (bodies + labels)
+    # ---------------------------------------------------------------- blocked cells (bodies + their texts)
+    # text_clear: the texts xschem draws (name and value at the house symbols' text positions, readability step s5);
+    # else the draw.io label box (_label_box), which misses the value and puts a transistor's name lower
     blocked = set()
     for inst in list(sch.insts.values()):
         _block_inst(inst, blocked)
-        lb = _label_box(inst)
-        if lb:
-            _block_box(lb, blocked)
+        _block_boxes(_reserved_boxes(sch, inst, by.get(inst.dev)), blocked)
 
     # ---------------------------------------------------------------- terminals per net
     terms = {}
@@ -194,8 +239,12 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
 
     # rails: a local power symbol per rail pin, along the pin's escape direction
     nid = 0
+    rail_label_jobs = []
     for t, net in rail_jobs:
         nid += 1
+        if net in label_rails:      # a rail of the rail context beside a rail named as such: rail-name labels, never
+            rail_label_jobs.append((nid, t, net))     # a marker (rail_label_nets); placed after the signal labels
+            continue
         sym = LIB["gnd"] if is_ground(net) else LIB["vdd"]
         owner = t.owner[1] if t.owner and str(t.owner[1]).startswith("dev_") else ""
         # a plan-flipped device, or a block whose fixed pin sides put a rail on the 'wrong' side (e.g. a block's
@@ -229,16 +278,31 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
 
     # ports: one terminal symbol per port net, near its outermost pin, along that pin's exit
     port_sides = dict(getattr(pl, "port_sides", None) or {})
+    dev_p = device_pitch(sch)
+    tail_cap = None if port_tail is None else float(port_tail) * dev_p
+    lane_slack = int(dev_p // G) if port_tail is not None else 0
+    unmet, rehung, at_label, tail_dropped = [], [], [], []
+    side_tail_off = set(side_tail_off or ())
+
+    def req_side(net):
+        return str(port_sides.get(net) or "").upper()[:1]
 
     def add_port(net):
         cls = (port_classes or {}).get(net) or classify_port(net)
         ts = terms[net]
-        req = str(port_sides.get(net) or "").upper()[:1]
+        req = req_side(net)
         if req in ("L", "R", "T", "B"):
-            pinst, esc = _place_port_side(sch, ts, net, req, blocked, avoid(net))
+            pinst, esc, need = _place_port_side(sch, ts, net, req, blocked, avoid(net), cap=tail_cap,
+                                                slack=lane_slack)
             if pinst is not None:
                 ts.append(Terminal(net, _cell(pinst.pin_xy("t")), esc, ("pin", pinst.id, "t")))
                 return
+            if need is not None:            # the tail would exceed the cap: a short tail at the outermost pin
+                unmet.append({"net": net, "side": req, "why": "tail", "tail_pitch": round(need / dev_p, 2)})
+                pinst, esc = _place_port_exit(sch, _side_anchor(ts, req), net, req, blocked, avoid(net))
+                if pinst is not None:
+                    ts.append(Terminal(net, _cell(pinst.pin_xy("t")), esc, ("pin", pinst.id, "t")))
+                    return
         if cls == "out":
             anchor = max(ts, key=lambda t: (t.escape == "R", t.cell[0]))
             side = "R"
@@ -276,7 +340,36 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             continue
         snapshot = set(blocked)
         new = []
+        port_esc = None
+        if net in port_nets:
+            # a labelled port net: its port glyph takes the place of the label of its outermost pin toward the
+            # requested side (else the side its class suggests: outputs right, the rest left) - the glyph names the
+            # net like the labels do. The pin's stub runs out beyond the device extent on that side (as an unlabelled
+            # port's tail, within the tail cap) unless the pin faces away from it; otherwise, or when that does not
+            # fit, the glyph sits at the label stub of the pin reaching furthest toward the side
+            rq = req_side(net)
+            side = rq if rq in ("L", "R", "T", "B") else \
+                ("R" if ((port_classes or {}).get(net) or classify_port(net)) == "out" else "L")
+            if port_tail is not None and net not in side_tail_off:
+                ext_ = _device_extent(sch)
+                edge = None if ext_ is None else \
+                    {"L": ext_[0] // G, "R": ext_[2] // G, "T": ext_[1] // G, "B": ext_[3] // G}[side]
+                anchor = _side_anchor(terms[net], side, slack=lane_slack, avoid=avoid(net), edge=edge)
+                if anchor.escape != OPP[SIDE_DIR[side]]:     # a pin facing away would need a U-turn: label stub
+                    pinst, esc, _need = _place_port_side(sch, [anchor], net, side, blocked, avoid(net), cap=tail_cap,
+                                                         slack=lane_slack)
+                    if pinst is not None:
+                        new.append((anchor, pinst))
+                        port_esc = esc
+            if not new:
+                for t in _outward(terms[net], side):
+                    pinst = _place_port_stub(sch, t, net, blocked, avoid(net), side)
+                    if pinst is not None:
+                        new.append((t, pinst))
+                        break
         for t in terms[net]:
+            if new and t is new[0][0]:
+                continue
             lab = _place_label(sch, t, net, blocked, avoid(net))
             if lab is None:
                 break
@@ -293,6 +386,36 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         terms.pop(net)
         for i, (t, lab) in enumerate(new):
             terms[f"{net}@{i}"] = [t, label_terminal(lab, t, f"{net}@{i}")]
+            if lab.role == "port":
+                at_label.append(net)
+                if port_esc is not None:        # a side tail: the glyph's terminal faces back into the drawing
+                    terms[f"{net}@{i}"][1] = Terminal(f"{net}@{i}", _cell(lab.pin_xy("t")), port_esc,
+                                                      ("pin", lab.id, "t"))
+
+    # rails of the rail context drawn with rail-name labels (rail_label_nets): after the signal labels, which are
+    # all-or-nothing per net; a declared port's glyph takes the place of the label of its outermost pin toward the
+    # left (as a labelled port net's does); the pins whose label does not fit are wired together and the wire named
+    # after routing
+    declared_ports = set(c.ports or [])
+    glyph_at = {}
+    for net in sorted({n for _i, _t, n in rail_label_jobs} & declared_ports):
+        for t in _outward([t_ for _i, t_, n in rail_label_jobs if n == net], "L"):
+            pinst = _place_port_stub(sch, t, net, blocked, avoid(net), "L")
+            if pinst is not None:
+                glyph_at[net] = t
+                terms[f"{net}@rp"] = [t, label_terminal(pinst, t, f"{net}@rp")]
+                at_label.append(net)
+                break
+    for nid_, t, net in rail_label_jobs:
+        if glyph_at.get(net) is t:
+            continue
+        lab = _place_label(sch, t, net, blocked, avoid(net))
+        if lab is not None:
+            terms[f"{net}@r{nid_}"] = [t, label_terminal(lab, t, f"{net}@r{nid_}")]
+        else:
+            terms.setdefault(net, []).append(t)
+            if net not in post_name:
+                post_name.append(net)
 
     # ---------------------------------------------------------------- route
     allc = [t.cell for ts in terms.values() for t in ts] + list(blocked)
@@ -310,6 +433,29 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         net = base_net(key)
         edges = res.net_edges.setdefault(key, set())
         connected = [t for t in terms[key] if t not in leftovers]
+        # a port glyph the route could not reach: re-hung on a straight stub off the routed piece (a name-joined
+        # glyph would float); the old glyph is dropped
+        pt = next((t for t in leftovers if t.owner == ("pin", f"port_{net}", "t")), None)
+        if pt is not None and connected:
+            side = req_side(net) if req_side(net) in ("L", "R", "T", "B") else \
+                ("R" if ((port_classes or {}).get(net) or classify_port(net)) == "out" else "L")
+            old_glyph = sch.insts.pop(f"port_{net}", None)
+            hung = _hang_port(sch, rt, key, net, connected, edges, side, blocked, avoid(net) | _wire_cells(res))
+            if hung is not None:
+                terms[key] = [t for t in terms[key] if t is not pt] + [hung]
+                leftovers = [t for t in leftovers if t is not pt]
+                rehung.append(net)
+                if not leftovers:
+                    continue
+            elif key != net:
+                # the glyph that stood for one label of a labelled port net: that pin takes a plain label below (the
+                # piece is labelled like any unroutable piece) and the port is joined by name (engine7.ensure_ports);
+                # engine7 redraws the pitch with this net's glyph at the label stub (side_tail_off) if that fails
+                terms[key] = [t for t in terms[key] if t is not pt]
+                leftovers = [t for t in leftovers if t is not pt]
+                tail_dropped.append(net)
+            elif old_glyph is not None:
+                sch.add(old_glyph)
         wire_cells = _wire_cells(res)
         # label the routed piece (attached anywhere on its tree)
         if connected:
@@ -331,6 +477,51 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             else:
                 sch.insts.pop(lab.id, None)
                 unresolved.append(net)
+    # port tails the router drew longer than the cap (a detour around other parts): the tail is taken out of the tree
+    # and the glyph re-hung on a straight stub off the rest of it (readability step s4); the side is recorded unmet
+    if tail_cap is not None:
+        for key in sorted(terms):
+            net = base_net(key)
+            pt = next((t for t in terms[key] if t.owner == ("pin", f"port_{net}", "t")), None)
+            if pt is None or key in res.failed or f"port_{net}" not in sch.insts:
+                continue
+            edges = res.net_edges.get(key) or set()
+            others = [t for t in terms[key] if t is not pt]
+            path = _tail_path(edges, pt.cell, {t.cell for t in others})
+            if path is None or (len(path) - 1) * G <= tail_cap + 1e-9:
+                continue
+            old_glyph = sch.insts.pop(f"port_{net}")
+            rq = req_side(net)
+            side = rq if rq in ("L", "R", "T", "B") else \
+                ("R" if ((port_classes or {}).get(net) or classify_port(net)) == "out" else "L")
+            cap_cells = int(tail_cap // G)
+            hung = None
+            # 1) the tail cut back to within the cap, the glyph on a short straight stub at the cut (along the old
+            # tail, so the port stays toward its side); 2) the whole tail out, the glyph re-hung off the rest
+            cuts = [j for j in range(max(1, len(path) - cap_cells), len(path) - 1)] + [len(path) - 1]
+            for j in cuts:
+                tail_edges = {(min(a, b), max(a, b)) for a, b in zip(path[:j + 1], path[1:j + 1])}
+                undo = _rip_edges(rt, key, tail_edges, keep=path[j])
+                edges.difference_update(tail_edges)
+                snap = set(blocked)
+                if j < len(path) - 1:
+                    a_, b_ = path[j], path[j - 1]
+                    esc = {(1, 0): "R", (-1, 0): "L", (0, 1): "D", (0, -1): "U"}[(b_[0] - a_[0], b_[1] - a_[1])]
+                    hung = _hang_at(sch, rt, key, net, Terminal(net, a_, esc, None), others, edges, side, blocked,
+                                    avoid(net) | _wire_cells(res), max_cells=cap_cells - (len(path) - 1 - j))
+                else:
+                    hung = _hang_port(sch, rt, key, net, others, edges, side, blocked, avoid(net) | _wire_cells(res))
+                if hung is not None:
+                    terms[key] = others + [hung]
+                    unmet.append({"net": net, "side": rq or None, "why": "route",
+                                  "tail_pitch": round((len(path) - 1) * G / dev_p, 2)})
+                    break
+                blocked.clear()
+                blocked.update(snap)
+                edges.update(tail_edges)
+                _unrip_edges(rt, undo)
+            if hung is None:
+                sch.add(old_glyph)
     # port nets without room for a terminal: hang one name label off the routed tree (failed nets are already
     # labeled with their name piece by piece above)
     for net in post_name:
@@ -365,6 +556,12 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             dot_id += 1
             sch.dots[f"dot{dot_id}"] = (j[0] * G, j[1] * G, net)
     sch.meta["route_failed_nets"] = sorted({base_net(k) for k in res.failed})
+    sch.meta["port_side_unmet"] = unmet
+    sch.meta["ports_rehung"] = sorted(rehung)
+    sch.meta["port_tail_dropped"] = sorted(set(tail_dropped))
+    sch.meta["side_tail_off"] = sorted(side_tail_off)
+    sch.meta["ports_at_label"] = sorted(n for n in set(at_label) if f"port_{n}" in sch.insts)
+    sch.meta["device_pitch"] = dev_p
     sch.meta["label_nets"] = sorted(label_nets)
     sch.meta["placement"] = {"rows": pl.n_rows, "cols": pl.n_cols, "status": pl.status, "solve_time": pl.solve_time}
     return sch
@@ -393,8 +590,130 @@ def _block_box(box, blocked):
             blocked.add((cx, cy))
 
 
+TEXT_EPS = 1.0       # a wire may touch a text box's edge (as scripts/r7/text_overlap.py counts: EPS 1)
+
+
+def _text_span(lo, hi):
+    """Grid indices to block along one axis of a text box: the grid lines inside [lo, hi] shrunk by TEXT_EPS (the
+    box includes the font's side bearings and line gap); a box lying between two grid lines blocks both (a wire
+    between them would cross it)."""
+    import math
+    lo, hi = lo + TEXT_EPS, hi - TEXT_EPS
+    a, b = math.ceil(lo / G - 1e-9), math.floor(hi / G + 1e-9)
+    if a > b:
+        a, b = math.floor(lo / G + 1e-9), math.ceil(hi / G - 1e-9)
+    return range(a, b + 1)
+
+
+def _block_text(box, blocked):
+    """Block the grid points a wire through the text box would use (readability step s5): every routing step that
+    enters the box has an end point inside it, so the points inside are enough - a wire may still run along a grid
+    line just outside the text (the old _block_box also took the grid line below each box edge)."""
+    x0, y0, x1, y1 = box
+    for cx in _text_span(x0, x1):
+        for cy in _text_span(y0, y1):
+            blocked.add((cx, cy))
+
+
+def device_text_boxes(inst: Inst, dev=None) -> list:
+    """Boxes of the texts xschem draws for a device instance (readability step s5, spec C8): the house symbol's own
+    text records (io.xschem house symbols: the name and, for R / C / L and sources, the value right of a vertical part
+    or a transistor, opposite its gate; name above and value below a horizontal part; a block's name above and its
+    model below), with the instance's @disp / @value / @model, xschem's text extents (n2s.textmetrics) and the
+    engine flips (the house symbol's origin is the engine symbol's top-left corner). `dev`: the netlist device (its
+    kind, model and value); without it only the name is known. Named-pin blocks (blk_*) write both texts inside
+    their body box, which blocks the grid already."""
+    if inst.role != "device":
+        return []
+    n = inst.sym.name
+    from .io.xschem import device_text_attrs, engine_to_house, house_symdef, sym_text_boxes
+    f = None if n.startswith("blk_") else engine_to_house(n)
+    if f is None:
+        lb = _label_box(inst)
+        return [lb] if lb else []
+    name = inst.dev or inst.label
+    kind = getattr(dev, "kind", None) or ("subckt" if n.startswith("sub_") else "")
+    attrs = device_text_attrs(name, kind, getattr(dev, "model", "") or "", getattr(dev, "params", None) or {})
+    w, h = inst.sym.w, inst.sym.h
+
+    def xf(p):
+        return (inst.x + (w - p[0] if inst.flipH else p[0]), inst.y + (h - p[1] if inst.flipV else p[1]))
+    return [b for _t, _s, b in sym_text_boxes(house_symdef(f), lambda k: attrs.get(k, ""), xf)]
+
+
+def marker_boxes(inst: Inst) -> list:
+    """Boxes xschem draws for a ground / supply marker or a port glyph (readability step s5): the house marker's text
+    (io.xschem LABEL_SYMS: a ground's net name right of the symbol at text size 0.2, always drawn; a supply's name
+    centred above it; a port's name beyond its 22-unit glyph) and, for a port, that glyph, turned as the xschem writer
+    turns the record: an upside-down marker (flipV) is rot 2; a port glyph is mirrored (right of its point) only when
+    its wire leaves to the left (flipH; with text_clear vertical tails are never mirrored, as the writer draws them).
+    Other roles: []."""
+    from .io.xschem import house_symdef, sym_text_boxes, xs_xf
+    if inst.role == "gnd":
+        f, rot, flip = "n2s_gnd.sym", (2 if inst.flipV else 0), 0
+    elif inst.role == "vdd":
+        f, rot, flip = "n2s_vdd.sym", (2 if inst.flipV else 0), 0
+    elif inst.role == "port":
+        f, rot, flip = "n2s_iopin.sym", 0, (1 if inst.flipH else 0)
+    else:
+        return []
+    px, py = inst.pin_xy("t")
+    sd = house_symdef(f)
+
+    def xf(p):
+        d = xs_xf(p, rot, flip)
+        return (px + d[0], py + d[1])
+    lab = inst.net or inst.label or ""
+    out = [b for _t, _s, b in sym_text_boxes(sd, lambda k: lab if k == "lab" else "", xf)]
+    if inst.role == "port":
+        x0, y0, x1, y1 = sd.bbox()
+        pts = [xf(q) for q in ((x0, y0), (x1, y1))]
+        out.append((min(q[0] for q in pts), min(q[1] for q in pts), max(q[0] for q in pts), max(q[1] for q in pts)))
+    return out
+
+
+def _text_clear(sch) -> bool:
+    """Whether this schematic is drawn with text_clear (realize's argument, kept in sch.meta)."""
+    return bool((getattr(sch, "meta", None) or {}).get("text_clear"))
+
+
+class _CellBox(tuple):
+    """A reserved box blocked cell-wise (_block_box / _free: the grid lines at or below its edges), as every label
+    box was before readability step s5."""
+
+
+def _reserved_boxes(sch, inst: Inst, dev=None) -> list:
+    """What an instance's texts (and a port's glyph) reserve on the routing grid: with sch.meta["text_clear"] (plan
+    key text_clear, readability step s5) the boxes xschem draws - device_text_boxes / marker_boxes, blocked point-wise
+    (_block_text); otherwise the round-2 label box (_label_box), blocked cell-wise."""
+    if _text_clear(sch):
+        return device_text_boxes(inst, dev) if inst.role == "device" else marker_boxes(inst)
+    lb = _label_box(inst)
+    return [_CellBox(lb)] if lb else []
+
+
+def _boxes_free(boxes, avoid) -> bool:
+    """No grid point a wire through one of `boxes` would use is in `avoid` (see _block_text; a _CellBox: _free)."""
+    for b in boxes:
+        if isinstance(b, _CellBox):
+            if not _free(b, avoid):
+                return False
+        elif any((cx, cy) in avoid for cx in _text_span(b[0], b[2]) for cy in _text_span(b[1], b[3])):
+            return False
+    return True
+
+
+def _block_boxes(boxes, blocked):
+    for b in boxes:
+        if isinstance(b, _CellBox):
+            _block_box(b, blocked)
+        else:
+            _block_text(b, blocked)
+
+
 def _label_box(inst: Inst):
-    """Approximate text box of the instance label (must match drawio emission)."""
+    """Approximate text box of the instance label as the draw.io emission places it (n2s.render, the baselines'
+    annotation). Device texts of the xschem deliverable: device_text_boxes."""
     if not inst.label or inst.role in ("netlabel", "dot"):
         return None
     tw = 7 * len(inst.label) + 4
@@ -459,8 +778,13 @@ def _place_rail(sch, t: Terminal, sym: Symbol, net, nid, blocked, rails, avoid, 
             x0, y0 = sx - 10, sy + (0 if t.escape == "D" else 10)
         inst = Inst(id=f"rail{nid}", sym=sym, x=x0, y=y0, role=sym.name, net=net, label=label)
         box = (x0, y0, x0 + sym.w, y0 + sym.h)
-        lb = _label_box(inst)
-        if not _free(box, avoid) or (lb and not _free(lb, avoid)) or not _stub_free(t, dist, avoid):
+        lb = _reserved_boxes(sch, inst)
+        # text_clear: the marker must not cover the pin's own stub (a pin facing away from its rail - a ground pin
+        # facing up - would get its marker drawn over the stub, leaving the pin no way out once texts are reserved)
+        stub = {(t.cell[0] + ex * k, t.cell[1] + ey * k) for k in range(1, dist // G + 1)} - {(sx // G, sy // G)} \
+            if _text_clear(sch) else set()
+        av = (avoid | stub) if stub else avoid
+        if not _free(box, av) or not _boxes_free(lb, av) or not _stub_free(t, dist, avoid):
             continue
         return _commit_rail(sch, inst, lb, blocked, net, nid, sym)
     if not ring:
@@ -468,6 +792,11 @@ def _place_rail(sch, t: Terminal, sym: Symbol, net, nid, blocked, rails, avoid, 
     # fallback: nearest free spot around the pin (the router draws the connection)
     esc = "D" if sym.name == "vdd" else "U"
     ax, ay = DIRS[esc]
+    # text_clear: the pin's own first exit cells stay open (readability step s5): a marker covering them leaves the
+    # pin no way out (the marker's text, once reserved, can close the detour the router used to find around it)
+    ex, ey = DIRS[t.escape]
+    lane = {(t.cell[0] + ex * k, t.cell[1] + ey * k) for k in (1, 2)} if _text_clear(sch) else set()
+    av = (avoid | lane) if lane else avoid
     for r in range(2, 9):
         ring = [(dx, dy) for dx in range(-r, r + 1) for dy in range(-r, r + 1) if max(abs(dx), abs(dy)) == r]
         ring.sort(key=lambda d: (abs(d[0]) + abs(d[1]), d))
@@ -479,9 +808,9 @@ def _place_rail(sch, t: Terminal, sym: Symbol, net, nid, blocked, rails, avoid, 
                 x0, y0 = sx - 10, sy
             inst = Inst(id=f"rail{nid}", sym=sym, x=x0, y=y0, role=sym.name, net=net, label=label)
             box = (x0, y0, x0 + sym.w, y0 + sym.h)
-            lb = _label_box(inst)
+            lb = _reserved_boxes(sch, inst)
             acc = (sx // G + ax, sy // G + ay)
-            if _free(box, avoid) and (not lb or _free(lb, avoid)) and acc not in avoid:
+            if _free(box, av) and _boxes_free(lb, av) and acc not in av:
                 return _commit_rail(sch, inst, lb, blocked, net, nid, sym)
     return None
 
@@ -489,8 +818,7 @@ def _place_rail(sch, t: Terminal, sym: Symbol, net, nid, blocked, rails, avoid, 
 def _commit_rail(sch, inst, lb, blocked, net, nid, sym, esc=None):
     sch.add(inst)
     _block_inst(inst, blocked)
-    if lb:
-        _block_box(lb, blocked)
+    _block_boxes(lb, blocked)
     rp = inst.pin_xy("t")
     blocked.discard(_cell(rp))
     esc = esc or ("D" if sym.name == "vdd" else "U")
@@ -512,8 +840,8 @@ def _place_rail_upside(sch, t: Terminal, sym: Symbol, net, nid, blocked, rails, 
         x0, y0 = sx - 10, (sy - sym.h if sym.name == "gnd" else sy)
         inst = Inst(id=f"rail{nid}", sym=sym, x=x0, y=y0, flipV=True, role=sym.name, net=net, label=label)
         box = (x0, y0, x0 + sym.w, y0 + sym.h)
-        lb = _label_box(inst)
-        if not _free(box, avoid) or (lb and not _free(lb, avoid)) or not _stub_free(t, dist, avoid):
+        lb = _reserved_boxes(sch, inst)
+        if not _free(box, avoid) or not _boxes_free(lb, avoid) or not _stub_free(t, dist, avoid):
             continue
         return _commit_rail(sch, inst, lb, blocked, net, nid, sym, esc=OPP[t.escape])
     return None
@@ -526,57 +854,287 @@ def _device_extent(sch):
     return (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
 
 
-def _place_port_side(sch, ts, net, side, blocked, avoid):
+def device_pitch(sch) -> float:
+    """The drawing's device pitch: the median nearest-neighbour distance of the device centres (fidelity.pitch, as
+    n2s.portcheck measures port tails)."""
+    from .fidelity import pitch
+    cen = {i.id: (i.x + i.sym.w / 2.0, i.y + i.sym.h / 2.0) for i in sch.insts.values() if i.role == "device"}
+    return pitch(cen, fallback=6.0 * G) or 6.0 * G
+
+
+def _side_anchor(ts, side, slack=0, avoid=None, edge=None):
+    """The terminal of a net that is outermost toward `side` (ties: the one whose exit faces that side). With `slack`
+    (grid cells) a terminal whose exit faces the side is preferred when it is at most that much less far out and its
+    straight lane out to `edge` (the device extent's cell coordinate on that side) crosses no cell of `avoid`: its
+    tail runs straight."""
+    if slack > 0:
+        ux, uy = DIRS[SIDE_DIR[side]]
+        far = max(t.cell[0] * ux + t.cell[1] * uy for t in ts)
+
+        def clear(t):
+            if avoid is None or edge is None:
+                return True
+            k, c = 1, (t.cell[0] + ux, t.cell[1] + uy)
+            while (c[0] * ux + c[1] * uy) <= edge * (ux + uy) + 1 and k < 400:
+                if c in avoid:
+                    return False
+                k, c = k + 1, (c[0] + ux, c[1] + uy)
+            return True
+        facing = [t for t in ts if t.escape == SIDE_DIR[side] and t.cell[0] * ux + t.cell[1] * uy >= far - slack
+                  and clear(t)]
+        if facing:
+            return max(facing, key=lambda t: (t.cell[0] * ux + t.cell[1] * uy, -t.cell[1] * ux - t.cell[0] * uy))
+    if side == "R":
+        return max(ts, key=lambda t: (t.cell[0], t.escape == "R"))
+    if side == "L":
+        return min(ts, key=lambda t: (t.cell[0], t.escape != "L"))
+    if side == "T":
+        return min(ts, key=lambda t: (t.cell[1], t.escape != "U"))
+    return max(ts, key=lambda t: (t.cell[1], t.escape == "D"))
+
+
+def _lane_first(escape, side):
+    """The anchor's own exit-lane offsets of _lane_offsets (empty when the anchor exits along the side)."""
+    if escape not in (("U", "D") if side in ("L", "R") else ("L", "R")):
+        return ()
+    k = DIRS[escape][1] if side in ("L", "R") else DIRS[escape][0]
+    return (20 * k, 30 * k, 40 * k)
+
+
+def _side_order(d0, offsets, lane_first, deeper=2):
+    """(distance, sideways offset) order of a side port's glyph positions: with lane offsets (readability step s5),
+    the anchor's exit lane `deeper` grid pairs further out comes before a glyph off the lane (the port's text, as
+    xschem draws it, may need the extra room; off the lane the tail takes two or three bends); then distance by
+    distance in `offsets` order (step s4)."""
+    out, seen = [], set()
+    for dist in range(d0, d0 + 20 * deeper + 1, 20):
+        for o in lane_first:
+            out.append((dist, o))
+            seen.add((dist, o))
+    for dist in range(d0, d0 + 160, 20):
+        out += [(dist, o) for o in offsets if (dist, o) not in seen]
+    return out
+
+
+def _lane_offsets(escape, side):
+    """Sideways offsets (px) to try for a port glyph beyond `side`, the anchor terminal exiting along `escape`: a
+    terminal exiting across the side's direction leaves on a lane two grid steps out, so the glyph goes on that lane
+    first (one bend instead of two or three); then the plain order."""
+    base = (0, -20, 20, -40, 40, -60, 60)
+    across = escape in (("U", "D") if side in ("L", "R") else ("L", "R"))
+    if not across:
+        return base
+    k = DIRS[escape][1] if side in ("L", "R") else DIRS[escape][0]
+    first = (20 * k, 30 * k, 40 * k)
+    return first + tuple(o for o in base if o not in first)
+
+
+SIDE_DIR = {"L": "L", "R": "R", "T": "U", "B": "D"}
+
+
+def _outward(ts, side):
+    """Terminals ordered by how far their exit stub reaches toward `side` (outermost first; then exits facing it)."""
+    ux, uy = DIRS[SIDE_DIR[side]]
+
+    def reach(t):
+        ex, ey = DIRS[t.escape]
+        return (t.cell[0] + 3 * ex) * ux + (t.cell[1] + 3 * ey) * uy
+    return sorted(ts, key=lambda t: (-reach(t), t.escape != SIDE_DIR[side], t.cell))
+
+
+def _place_port_side(sch, ts, net, side, blocked, avoid, cap=None, slack=0):
     """Port terminal of `net` on a requested side of the drawing (plan port_side): beyond the device extent on that
-    side, level with the net's outermost terminal there. Returns (inst, escape of the port terminal) or (None, None).
+    side, level with the net's outermost terminal there. Returns (inst, escape of the port terminal, None), or
+    (None, None, tail) when every free position would need a tail longer than `cap` px (straight distance from that
+    terminal plus the sideways offset), or (None, None, None) when there is no room. `slack` (grid cells, readability
+    step s4): a terminal exiting toward the side may anchor the port when it is at most that much less far out, and
+    the glyph is tried first on the anchor's exit lane (see _lane_offsets); 0 keeps the round-2 choice.
     """
     ext = _device_extent(sch)
     if ext is None or not ts:
-        return None, None
+        return None, None, None
     X0, Y0, X1, Y1 = ext
-    if side == "R":
-        anchor = max(ts, key=lambda t: (t.cell[0], t.escape == "R"))
-    elif side == "L":
-        anchor = min(ts, key=lambda t: (t.cell[0], t.escape != "L"))
-    elif side == "T":
-        anchor = min(ts, key=lambda t: (t.cell[1], t.escape != "U"))
-    else:
-        anchor = max(ts, key=lambda t: (t.cell[1], t.escape == "D"))
+    edge = {"L": X0 // G, "R": X1 // G, "T": Y0 // G, "B": Y1 // G}[side]
+    anchor = _side_anchor(ts, side, slack=slack, avoid=avoid, edge=edge)
     px, py = anchor.cell[0] * G, anchor.cell[1] * G
 
     def up10(v):
         return int(-(-v // G) * G)
 
-    offsets = (0, -20, 20, -40, 40, -60, 60)
+    offsets = _lane_offsets(anchor.escape, side) if slack > 0 else (0, -20, 20, -40, 40, -60, 60)
+    lane_first = _lane_first(anchor.escape, side) if (slack > 0 and _text_clear(sch)) else ()
+    over = None
     if side in ("L", "R"):
         d0 = max(40, up10((X1 + 20 - px) if side == "R" else (px - X0 + 20)))
-        for dist in range(d0, d0 + 160, 20):
-            for dy in offsets:
-                if side == "L":
-                    inst = Inst(id=f"port_{net}", sym=LIB["port"], x=px - dist - 10, y=py + dy - 5, role="port", net=net,
-                                label=net)
-                else:
-                    inst = Inst(id=f"port_{net}", sym=LIB["port"], x=px + dist, y=py + dy - 5, flipH=True, role="port",
-                                net=net, label=net)
-                if _free(inst.bbox(), avoid) and _free(_label_box(inst), avoid):
-                    return _commit_port(sch, inst, blocked), ("R" if side == "L" else "L")
-        return None, None
+        for dist, dy in _side_order(d0, offsets, lane_first):
+            if cap is not None and dist + abs(dy) > cap:
+                over = d0 if over is None else over
+                continue
+            if side == "L":
+                inst = Inst(id=f"port_{net}", sym=LIB["port"], x=px - dist - 10, y=py + dy - 5, role="port", net=net,
+                            label=net)
+            else:
+                inst = Inst(id=f"port_{net}", sym=LIB["port"], x=px + dist, y=py + dy - 5, flipH=True, role="port",
+                            net=net, label=net)
+            esc = "R" if side == "L" else "L"
+            if _free(inst.bbox(), avoid) and _boxes_free(_reserved_boxes(sch, inst), avoid) and \
+                    (slack <= 0 or _lane_free(inst, esc, avoid)):
+                return _commit_port(sch, inst, blocked, esc), esc, None
+        return None, None, over
     d0 = max(40, up10((py - Y0 + 20) if side == "T" else (Y1 + 20 - py)))
-    for dist in range(d0, d0 + 160, 20):
-        for dx in offsets:
-            yy = py - dist if side == "T" else py + dist          # the port's connection point
-            inst = Inst(id=f"port_{net}", sym=LIB["port"], x=px + dx - 10, y=yy - 5, role="port", net=net, label=net)
-            if _free(inst.bbox(), avoid) and _free(_label_box(inst), avoid):
-                return _commit_port(sch, inst, blocked), ("D" if side == "T" else "U")
+    for dist, dx in _side_order(d0, offsets, lane_first):
+        if cap is not None and dist + abs(dx) > cap:
+            over = d0 if over is None else over
+            continue
+        yy = py - dist if side == "T" else py + dist          # the port's connection point
+        inst = Inst(id=f"port_{net}", sym=LIB["port"], x=px + dx - 10, y=yy - 5, role="port", net=net, label=net)
+        esc = "D" if side == "T" else "U"
+        if _free(inst.bbox(), avoid) and _boxes_free(_reserved_boxes(sch, inst), avoid) and \
+                (slack <= 0 or _lane_free(inst, esc, avoid)):
+            return _commit_port(sch, inst, blocked, esc), esc, None
+    return None, None, over
+
+
+def _lane_free(inst, esc, avoid, depth=2) -> bool:
+    """The first `depth` cells along a port terminal's exit `esc` from the glyph's connection cell are free of other
+    objects (the glyph's own box does not count: _commit_port opens its exit cell)."""
+    cx, cy = _cell(inst.pin_xy("t"))
+    ex, ey = DIRS[esc]
+    return all((cx + ex * k, cy + ey * k) not in avoid for k in range(1, depth + 1))
+
+
+def _commit_port(sch, inst, blocked, esc=None):
+    """Add a port glyph: its body and text block the routing grid, its connection cell stays open - and so does the
+    first cell along the port terminal's exit `esc` when the glyph's own coarse box was all that covered it (the
+    box of a glyph hanging below its net covers the cell above its connection point, the one cell its wire must
+    take)."""
+    conn = _cell(inst.pin_xy("t"))
+    free_exit = None
+    if esc is not None:
+        ex, ey = DIRS[esc]
+        free_exit = (conn[0] + ex, conn[1] + ey)
+        if free_exit in blocked:
+            free_exit = None
+    sch.add(inst)
+    _block_inst(inst, blocked)
+    _block_boxes(_reserved_boxes(sch, inst), blocked)
+    blocked.discard(conn)
+    if free_exit is not None:
+        blocked.discard(free_exit)
+    return inst
+
+
+def _port_glyph(net, sx, sy, flip):
+    """A port glyph whose connection point is (sx, sy); flip: the glyph (and its text) to the right of the point."""
+    if flip:
+        return Inst(id=f"port_{net}", sym=LIB["port"], x=sx, y=sy - 5, flipH=True, role="port", net=net, label=net)
+    return Inst(id=f"port_{net}", sym=LIB["port"], x=sx - 10, y=sy - 5, role="port", net=net, label=net)
+
+
+def _place_port_exit(sch, anchor: Terminal, net, side, blocked, avoid):
+    """A port glyph at the free exit of `anchor` (a short tail along the terminal's own escape, the glyph turned
+    toward `side`), else beside it on `side` (L / R) or the default side. Returns (inst, escape) or (None, None)."""
+    px, py = anchor.cell[0] * G, anchor.cell[1] * G
+    esc = anchor.escape
+    if esc in ("L", "R"):
+        inst = _place_port(sch, anchor, net, esc, blocked, avoid)
+        if inst is not None:
+            return inst, ("L" if inst.flipH else "R")
+    else:
+        ey = DIRS[esc][1]
+        # text_clear: a vertical tail's glyph is drawn left of its point by the xschem writer, so it is reserved there
+        flips = (False,) if _text_clear(sch) else ((True, False) if side == "R" else (False, True))
+        for dist in (40, 60, 80, 100, 140, 180):
+            for dx in (0, -20, 20, -40, 40):
+                for flip in flips:
+                    inst = _port_glyph(net, px + dx, py + ey * dist, flip)
+                    pe = OPP[esc]
+                    if _free(inst.bbox(), avoid) and _boxes_free(_reserved_boxes(sch, inst), avoid) and \
+                            _lane_free(inst, pe, avoid):
+                        return _commit_port(sch, inst, blocked, pe), pe
+    alt = side if side in ("L", "R") else ("L" if esc == "R" else "R")
+    inst = _place_port(sch, anchor, net, alt, blocked, avoid)
+    if inst is not None:
+        return inst, ("L" if inst.flipH else "R")
     return None, None
 
 
-def _commit_port(sch, inst, blocked):
-    sch.add(inst)
-    _block_inst(inst, blocked)
-    _block_box(_label_box(inst), blocked)
-    blocked.discard(_cell(inst.pin_xy("t")))
-    return inst
+def _place_port_stub(sch, t: Terminal, net, blocked, avoid, side, max_dist=80):
+    """A port glyph at the end of a short straight stub leaving terminal t along its escape (where a net label would
+    go): the glyph points away from the stub (L / R exits) or toward `side` (U / D exits). Returns the inst or None."""
+    ex, ey = DIRS[t.escape]
+    px, py = t.cell[0] * G, t.cell[1] * G
+    if t.escape in ("L", "R"):
+        flips = (t.escape == "R",)
+    else:                           # text_clear: a vertical stub's glyph is drawn left of its point by the writer
+        flips = (False,) if _text_clear(sch) else ((True, False) if side == "R" else (False, True))
+    for dist in (10, 20, 30, 40, 60, 80):
+        if dist > max_dist or not _stub_free(t, dist, avoid):
+            continue
+        sx, sy = px + ex * dist, py + ey * dist
+        for flip in flips:
+            inst = _port_glyph(net, sx, sy, flip)
+            cells = set()
+            _block_box(inst.bbox(), cells)
+            _block_boxes(_reserved_boxes(sch, inst), cells)
+            cells.discard((sx // G, sy // G))
+            if all(cc not in avoid for cc in cells):
+                return _commit_port(sch, inst, blocked, OPP[t.escape])
+    return None
+
+
+def _hang_at(sch, rt, key, net, t: Terminal, pins, edges, side, blocked, avoid, max_cells=8):
+    """A port glyph on a straight stub of at most `max_cells` cells from tree cell t.cell along t.escape, connected
+    back to the tree. Returns the glyph's terminal or None (nothing changed)."""
+    if max_cells < 1:
+        return None
+    snap = set(blocked)
+    inst = _place_port_stub(sch, t, net, blocked, avoid, side, max_dist=max_cells * G)
+    if inst is None:
+        return None
+    pt = Terminal(net, _cell(inst.pin_xy("t")), OPP[t.escape], ("pin", inst.id, "t"))
+    if connect_to_tree(rt, key, pt, edges, pins):
+        return pt
+    rt.term_cells.pop(pt.cell, None)
+    sch.insts.pop(inst.id, None)
+    blocked.clear()
+    blocked.update(snap)
+    return None
+
+
+def _hang_port(sch, rt, key, net, pins, edges, side, blocked, avoid):
+    """Re-hang the port glyph of `net` on a straight stub off its routed piece (`edges`, terminals `pins`): from a
+    straight run of the tree (or a pin, when the piece has no wire yet), the stub whose end reaches furthest toward
+    `side` first (_outward). Returns the glyph's terminal (already connected to the tree) or None."""
+    deg, nbrs = {}, {}
+    for a, b in edges:
+        for u, v in ((a, b), (b, a)):
+            deg[u] = deg.get(u, 0) + 1
+            nbrs.setdefault(u, []).append(v)
+    cands = []
+    for cc, k in sorted(deg.items()):
+        if k == 2:
+            (a, b) = nbrs[cc]
+            if a[0] == b[0]:
+                cands += [Terminal(net, cc, "R", None), Terminal(net, cc, "L", None)]
+            elif a[1] == b[1]:
+                cands += [Terminal(net, cc, "U", None), Terminal(net, cc, "D", None)]
+    if not edges:
+        cands = list(pins)
+    cands = _outward(cands, side)          # the stub end reaching furthest toward the side first
+    for t in cands[:80]:
+        snap = set(blocked)
+        inst = _place_port_stub(sch, t, net, blocked, avoid, side)
+        if inst is None:
+            continue
+        pt = Terminal(net, _cell(inst.pin_xy("t")), OPP[t.escape], ("pin", inst.id, "t"))
+        if connect_to_tree(rt, key, pt, edges, pins):
+            return pt
+        rt.term_cells.pop(pt.cell, None)
+        sch.insts.pop(inst.id, None)
+        blocked.clear()
+        blocked.update(snap)
+    return None
 
 
 def _place_port(sch, anchor: Terminal, net, side, blocked, avoid):
@@ -587,10 +1145,10 @@ def _place_port(sch, anchor: Terminal, net, side, blocked, avoid):
                 inst = Inst(id=f"port_{net}", sym=LIB["port"], x=px - dist - 10, y=py + dy - 5, role="port", net=net, label=net)
             else:
                 inst = Inst(id=f"port_{net}", sym=LIB["port"], x=px + dist, y=py + dy - 5, flipH=True, role="port", net=net, label=net)
-            if _free(inst.bbox(), avoid) and _free(_label_box(inst), avoid):
+            if _free(inst.bbox(), avoid) and _boxes_free(_reserved_boxes(sch, inst), avoid):
                 sch.add(inst)
                 _block_inst(inst, blocked)
-                _block_box(_label_box(inst), blocked)
+                _block_boxes(_reserved_boxes(sch, inst), blocked)
                 blocked.discard(_cell(inst.pin_xy("t")))
                 return inst
     return None
@@ -655,6 +1213,64 @@ def _place_label_near(sch, pins, edges, net, blocked, avoid):
         if lab is not None:
             return label_terminal(lab, t, net), lab
     return None
+
+
+def _tail_path(edges, start, stops):
+    """Cells of the wire run from `start` (a port's connection cell, an end of the tree) to the first cell where the
+    tree branches, a terminal of `stops` or the run ends; None if `start` is not an end of the tree."""
+    nb: dict = {}
+    for a, b in edges:
+        nb.setdefault(a, []).append(b)
+        nb.setdefault(b, []).append(a)
+    if len(nb.get(start, ())) != 1:
+        return None
+    path, prev, cur = [start], None, start
+    while True:
+        nxt = [c for c in nb[cur] if c != prev]
+        if not nxt:
+            return path
+        prev, cur = cur, nxt[0]
+        path.append(cur)
+        if len(nb[cur]) != 2 or cur in stops:
+            return path
+
+
+def _rip_edges(rt, key, edges, keep=None):
+    """Take `edges` of net `key` out of the router's occupancy (the cells of the run, but not `keep`, lose their node
+    marks). Returns what _unrip_edges needs to put them back."""
+    undo = {"h": {}, "v": {}, "cells": [], "node": {}}
+    for a, b in edges:
+        if a[1] == b[1]:
+            k = (min(a[0], b[0]), a[1])
+            if rt.hedge.get(k) == key:
+                undo["h"][k] = rt.hedge.pop(k)
+        else:
+            k = (a[0], min(a[1], b[1]))
+            if rt.vedge.get(k) == key:
+                undo["v"][k] = rt.vedge.pop(k)
+    cells = {c for e in edges for c in e}
+    for c in cells:
+        still = any(rt.hedge.get(k) == key for k in ((c[0] - 1, c[1]), c)) or \
+            any(rt.vedge.get(k) == key for k in ((c[0], c[1] - 1), c))
+        if not still:
+            ns = rt.cells.get(c)
+            if ns is not None and key in ns:
+                ns.discard(key)
+                undo["cells"].append(c)
+                if not ns:
+                    del rt.cells[c]
+            if c != keep and rt.node.get(c) == key:
+                undo["node"][c] = rt.node.pop(c)
+    undo["key"] = key
+    return undo
+
+
+def _unrip_edges(rt, undo):
+    rt.hedge.update(undo["h"])
+    rt.vedge.update(undo["v"])
+    for c in undo["cells"]:
+        rt.cells.setdefault(c, set()).add(undo["key"])
+    rt.node.update(undo["node"])
 
 
 def label_terminal(lab: Inst, t_from: Terminal, net):

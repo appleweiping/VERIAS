@@ -717,6 +717,15 @@ def test_draft_random_fix_applies_as_many_random_operations_as_the_loop_applied(
     operations that can act on its base: plan operations cannot redraw a draft, so on the draft A it draws editor
     operations (here a fake that applies a flip as a copy of the drawing)."""
     good, _bad = sch
+    # the draft A is the loop's base here: since the readability merge the engine's B outscores A on this toy deck,
+    # so the selection is steered to A (both runs alike) to keep testing the editor-operation path on a draft
+    score = D.score_version
+
+    def prefer_draft(s, v, *a, **kw):
+        x = score(s, v, *a, **kw)
+        return dict(x, score=x["score"] + 100.0) if x.get("score") is not None and v.source == "llm" else x
+
+    monkeypatch.setattr(D, "score_version", prefer_draft)
     loop = D.run_fixed(_session(tmp_path, "loop"), ScriptedClient([_reply(good), _look(
         [{"op": "label_net", "net": "vO1"}, {"op": "relate", "a": "XM1", "rel": "left_of", "b": "XM2"},
          {"op": "flip", "dev": "XM1"}], True)]), "llm_draft_loop", T.Budget(), prior=NoPrior())

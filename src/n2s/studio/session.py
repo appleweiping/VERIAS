@@ -101,6 +101,24 @@ class Session:
         v.rung = r.rung
         v.metrics["gen_time"] = round(r.gen_time, 2)
         v.metrics["route_failed"] = r.info.get("route_failed")
+        if r.info.get("islands") is not None:      # the placement mode (ops.adherence reads plan["islands"] from it)
+            v.metrics["islands"] = r.info["islands"]
+        if r.info.get("label_policy") is not None:  # the label policy's nets (ops.adherence reads label_policy)
+            v.metrics["label_policy"] = r.info["label_policy"]
+        if r.info.get("ports") is not None:         # the port policy's record (ops.adherence reads port_policy)
+            v.metrics["ports"] = r.info["ports"]
+        if r.info.get("compact") is not None:       # the compaction record (ops.adherence reads compact)
+            v.metrics["compact"] = r.info["compact"]
+        if r.info.get("text_clear") is not None:    # the text reservation record (ops.adherence reads text_clear)
+            v.metrics["text_clear"] = r.info["text_clear"]
+        if r.info.get("rails") is not None:         # the extra rails (ops.adherence reads rails "auto")
+            v.metrics["rails"] = {k: r.info["rails"].get(k) for k in ("mode", "supply", "ground")}
+        if r.info.get("axis_policy") is not None:   # the two-terminal axis policy (ops.adherence reads axis_policy)
+            v.metrics["axis_policy"] = r.info["axis_policy"]
+        if r.info.get("route_tree") is not None:    # where the router started each tree (ops.adherence: route_tree)
+            v.metrics["route_tree"] = r.info["route_tree"]
+        if r.info.get("label_pitch") is not None:   # the pitch rung the plan's label nets chose (ops.adherence)
+            v.metrics["label_pitch"] = r.info["label_pitch"]
         if (plan or {}).get("pin"):       # pinned placement (n2s.pinplace): what it split / filled / could not do,
             v.metrics["pin"] = {"pinned": bool(r.info.get("pinned")), "splits": r.info.get("pin_splits", []),
                                 **(r.info.get("pin") or {}),           # and whether it was refused or relaxed
