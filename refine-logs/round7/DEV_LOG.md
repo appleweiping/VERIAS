@@ -2255,3 +2255,30 @@ tests/test_eeschematic_offline.py 11 passed.
     under the same acceptance.
   - Measured live on dev_confirm90 at one commit with the ablations. The drafts replay from the cache; only look
     calls are new.
+
+## 2026-11-22: K3' / K4' live (814f47b6) - first pairs, and the cause of B''s worse wiring
+- **K3' abstains under the strict acceptance rule.** On the first 8 pairs, 5 look rounds returned no operation.
+  - Claude's own notes (ag-1080): "a round is kept only if it adds no crossings or bends. Any fold or rewiring big
+    enough to fix (1) or (2) would almost certainly add bends, be undone, and use up drawing actions."
+  - Stating the rule in the request turns the loop into abstention. The run finishes as planned and its numbers decide
+    the next step.
+- **Why B' reads worse than A (offline, the 83eefe70 sessions; no model call).**
+  - **Label rollback.**
+    - A plan label net is drawn all-or-nothing. When one of its pins has no room for its label, the whole net rolls
+      back to a wire tree (n2s.labelpitch, mode "first", the default).
+    - On 21 / 90 pairs some of the draft's label nets roll back in B', 1.7 nets per pair.
+    - Those pairs have +1.67 crossings over A; the other 69 have +0.26.
+    - Example: ag-1080's clocks CLK / CLKB and the latch output OUTP become wires across the drawing.
+  - **Extra bends of B' over A, by net class.**
+
+    | net class | extra bends |
+    |---|---|
+    | rails (the engine draws supply / ground glyphs) | −3.7 |
+    | port nets (the tails to the edge: the price of B's port_side gain) | +3.3 |
+    | rolled-back label nets | +1.3 |
+    | internal signal nets | +4.3 |
+
+  - The engine's mode "keep" (a wider rung where the labels fit; compaction removes the extra room) exists, but it
+    is not the default and was never measured on draft plans.
+  - Next: a no-call replay of draft_plan_only on dev_confirm90, "keep" vs "first" for pinned draft plans
+    (runs/r8_lpkeep_dev).
