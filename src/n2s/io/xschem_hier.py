@@ -28,11 +28,28 @@ from pathlib import Path
 from ..netlist import PIN_ROLES, Circuit
 from . import xschem as XS
 
-_BEH = re.compile(r"(?ims)^\.subckt\s+(\S+)(.*?)^\.ends")
 
 
 def behavioural_cells(deck_text: str) -> set:
-    return {name for name, body in _BEH.findall(deck_text or "") if re.search(r"(?im)^\s*[Bb]\w*\s", body)}
+    """Definitions with behavioural (B) cards, which the device model cannot represent: their instances stay opaque
+    blocks. Read from the deck's joined card lines (n2s.netlist), so a header's ports are never taken for a card
+    (round 8, B3: `.subckt diff2sing_v1 B VDD ...`, whose first port B read as a B source, made the cell opaque; the
+    old pattern also matched a header starting `bias`, `bp`, ...)."""
+    from ..netlist import _join_continuations
+
+    out, cur = set(), None
+    for line in _join_continuations(deck_text or ""):
+        t = line.split()
+        if not t:
+            continue
+        k = t[0].lower()
+        if k == ".subckt" and len(t) > 1:
+            cur = t[1]
+        elif k == ".ends":
+            cur = None
+        elif cur is not None and t[0][:1] in "Bb":
+            out.add(cur)
+    return out
 
 
 def drawable_cells(circuit: Circuit, deck_text: str) -> list:
@@ -73,9 +90,12 @@ def cell_circuit(circuit: Circuit, model: str) -> Circuit:
     import copy
 
     sub = circuit.subckts[model]
+    from ..realize import block_name_widths
+
     c = Circuit(name=model, devices=copy.deepcopy(sub.devices), ports=list(sub.ports),
                 subckts={k: v for k, v in circuit.subckts.items() if k != model}, couplings=list(sub.couplings),
-                params=dict(getattr(sub, "params", None) or {}))
+                params=dict(getattr(sub, "params", None) or {}),
+                design_block_names=block_name_widths(circuit))
     return c
 
 

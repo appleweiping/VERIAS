@@ -27,3 +27,14 @@ def test_stencil_names_with_xml_characters_round_trip():
     raw = style.split("stencil(")[1].split(")")[0]
     back = drawio._symbol_from_style({"shape": "stencil(" + raw + ")"}, 80, 60)
     assert set(back.pins) == {"o<1>", "b&c"}
+
+
+def test_a_first_port_named_b_does_not_make_a_cell_behavioural():
+    """B3 fault: `.subckt diff2sing_v1 B VDD ...` was taken for a definition with a B source (the header's port B
+    matched the B-card pattern), so the cell was drawn as an opaque block and its devices were missing."""
+    from n2s.io.xschem_hier import behavioural_cells
+    deck = (".subckt diff2sing_v1 B VDD VSS in1 in2 o\nMP2 net3 B net1 VDD lvtpfet\n.ends diff2sing_v1\n"
+            ".subckt biasgen bias vdd vss\nM1 bias bias vss vss nmos\n.ends\n"
+            ".subckt beh in out\nB1 out 0 V=v(in)*2\n.ends\n"
+            ".subckt top a \\\n  b\nX1 a b c d e f diff2sing_v1\n.ends\n")
+    assert behavioural_cells(deck) == {"beh"}

@@ -2609,3 +2609,17 @@ with their reported rows as context).
   - Every frozen test and Core40 record is deliverable, and none fails on these faults.
   - The plan: fix the open faults; check by replay that B2 / B1 drawings stay byte-identical; re-run B3 at the fix
     commit as run 2. Both runs are reported, and the fixes are named.
+- **Two more B3 faults fixed (2026-11-23):**
+  1. **Block widths.** `realize.block_name_widths` sized a cell's block symbol from the longest instance name in the
+     scope being drawn only. Instances of one definition in different parent cells could get different widths, and
+     xschem_hier refused them (GeometryMismatch). It now uses the design-wide map, `Circuit.design_block_names`, set
+     by `cell_circuit`.
+  2. **Behavioural cells.** `xschem_hier.behavioural_cells` read each `.subckt` body from just after the cell name, so
+     a header whose first port starts with b/B (`diff2sing_v1 B VDD ...`, `bias`, `bp`) counted as a B card. Such a
+     cell was drawn as an opaque block. It now reads the joined card lines.
+     - Before the fix it misflagged 5 test decks (none in test_llm's comparisons of a cell's devices, none in Core40)
+       and 13 dev / val decks. On those, one cell was drawn as an opaque block. The drawing stayed deliverable, and
+       DF-X scores the top level, so the frozen fidelity numbers stand.
+     - The hierarchy experiment (E8) counts those cells as not preserved at the freeze.
+
+  Tests: tests/round8/test_align_io.py; the full round-7 / round-8 suites pass (820).

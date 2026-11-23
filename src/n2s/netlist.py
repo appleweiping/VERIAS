@@ -89,6 +89,9 @@ class Circuit:
     # a definition's parameter defaults (`.subckt name ports params: k=1 l1=1n`; keys lower case, values verbatim):
     # an instance that does not pass a parameter gets its default, so the delivered netlist must carry them
     params: dict = field(default_factory=dict)
+    # set on a cell drawn on its own (io/xschem_hier.cell_circuit): model -> the longest instance name of that model in
+    # the whole design, so every instance of one definition gets one block symbol (realize.block_name_widths)
+    design_block_names: dict = field(default_factory=dict)
 
     # --- queries -------------------------------------------------------------
     def nets(self):

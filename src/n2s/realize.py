@@ -100,12 +100,16 @@ def rail_label_nets(c: Circuit) -> set:
 
 
 def block_name_widths(c: Circuit) -> dict:
-    """model -> its longest instance name among the circuit's block instances (sizes the shared block symbol)."""
-    out: dict = {}
-    for d in c.devices:
-        if d.kind not in PRIMITIVE_KINDS:
-            if len(d.name) > len(out.get(d.model, "")):
-                out[d.model] = d.name
+    """model -> its longest instance name among the block instances of the whole design (sizes the shared block
+    symbol): this circuit's devices, every sub-circuit definition it carries, and, for a cell drawn on its own, the
+    design-wide map its parent attached (Circuit.design_block_names). Every instance of one definition, in whatever
+    cell, must get the same symbol geometry (xschem_hier's GeometryMismatch; B3: ALIGN mimo_bulk, test_vga)."""
+    out: dict = dict(getattr(c, "design_block_names", None) or {})
+    for scope in [c, *(c.subckts or {}).values()]:
+        for d in scope.devices:
+            if d.kind not in PRIMITIVE_KINDS:
+                if len(d.name) > len(out.get(d.model, "")):
+                    out[d.model] = d.name
     return out
 
 
