@@ -2655,3 +2655,26 @@ Same 150 pairs (50 per tier) for every arm. The method and LLM-direct records ar
     matching the reference's count, and the references do have crossings. It is reported as AMSchem's lead on that
     metric.
 - **The same comparison elsewhere:** dev90 +0.068, Core40 +0.068, test_ablation150 +0.055, all significant.
+
+## 2026-11-23: B3 run 2, the deterministic arms at c4d5a81c (results/r8/b3_align_deterministic_run2.md)
+- **Deliverable of 50, run 1 → run 2:**
+
+  | arm | run 1 | run 2 |
+  |---|---|---|
+  | rules | 41 | 43 |
+  | prior | 42 | 43 |
+  | Weave | 41 | 44 |
+  | VB planner | 32 | 33 |
+  | ELK | 38 | 38 |
+  | AC shelf | 39 | 39 |
+
+  Above 63 devices: rules 2 of 4, prior 1, AC shelf 2, ELK 1, VB planner 0, Weave 0.
+- **Open faults, counted as failures:**
+  1. **Nested bus-bit instances.** A bus-bit instance two levels down (`xI0.xI1<1>.MN33`, the three vco_dtype_12
+     designs) splits nets when the saved hierarchy is netlisted. One level works (tested).
+  2. **mimo_bulk as shipped.** The net `_net17` is split across cells.
+  3. **Engine limits.** The flattened 978-device design runs out of memory. Placement of the flattened
+     powertrain_binary (63 devices) is infeasible within the time limit.
+  4. **linear_equalizer** fails in the rules arm only.
+  5. **test_vga** fails in the prior arm only (a net split).
+- The model arms of B3 run at c4d5a81c after stage 6 (lane B3m).
