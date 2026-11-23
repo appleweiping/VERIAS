@@ -18,14 +18,21 @@ model calls per pair. K3 (look -> fix) is out. EXPERIMENT_PROTOCOL "Components a
 | LLM-direct | −0.022 (p 0.18) | −0.030 (p 0.020) |
 | AMSchem 3-stage | −0.068 (Holm p 0.0003) | not run on val |
 
+## Test results at r8-freeze (DEV_LOG 2026-11-22/23; results/r8/test_*.md, core40*.md)
+| comparison | result |
+|---|---|
+| method, test_llm 573 | DF-X 0.734, 573/573 deliverable, 1.17 calls |
+| vs LLM-direct (pre-registered) | +0.030 [+0.020, +0.040], p < 1e-4, same calls |
+| vs AMSchem 3-stage, test_ablation150 | +0.055 [+0.031, +0.077], Holm p < 1e-4 (AMSchem 7.1 calls) |
+| vs AMSchem, Core40 | +0.068 [+0.022, +0.122], Holm p 0.006; Valid 100/100/100 vs 92/100/86 |
+| K2 realisation | +0.009, Holm p 0.002; guard: no fidelity cost, −0.29 crossings, −3.4 bends |
+| K1 | house rules +0.041, exemplars +0.016 (both significant); prior hints and checks neutral |
+
 ## Running lanes (setsid; logs next to the scripts)
-- `runs/r8_freeze/laneT1.sh` (n2s_frz, r8-freeze): the deterministic arms. test_llm and Core40 are done; the rest
-  of the test split is running.
-- `runs/r8_freeze/laneT2.sh` (n2s_frz): the method on test_llm, live, at 4 jobs since 11:12. Then its replays,
-  LLM-direct on test_llm (4 jobs), and Core40 (the method, replays, LLM-direct, AMSchem x3).
-- `runs/r8_b3_40eb51eb/laneB3d.sh` (n2s_b3, 40eb51eb): B3's deterministic arms, chained after lane T1.
-- Done: val60 (lane V); AMSchem on dev (J) and its C2 replay (A, A2); the K1 ablations (L) and their C2 replays (K1).
-  The dev and val tables are results/r8/dev90_c2_full.md and val60_c2.md.
+- `runs/r8_freeze/laneT3.sh` (n2s_frz): EEschematic on test_eesch (30), the last test stage.
+- `runs/r8_b3_40eb51eb/laneB3m.sh` (n2s_b3 at c4d5a81c, root runs/r8_b3_c4d5a81c): B3's model arms, chained after
+  lane T3.
+- Done: every other test stage; B3 runs 1 (40eb51eb) and 2 (c4d5a81c) of the deterministic arms.
 
 ## After those (the protocol's run order)
 5. test_ablation150: AMSchem x3, then the K1 ablations (live).
