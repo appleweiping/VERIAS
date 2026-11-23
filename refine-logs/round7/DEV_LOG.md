@@ -2695,3 +2695,15 @@ Same 150 pairs (50 per tier) for every arm. The method and LLM-direct records ar
     stay in the frozen method, credited with nothing, and a later version drops them. The method minus both is
     expected to be equivalent: each removal alone is n.s.
 - The test runs that remain are EEschematic on test_eesch (lane T3 stage 6, running) and B3's model arms (lane B3m).
+
+## 2026-11-23: CORRECTION to "B3, the engine runs out of memory on the flattened 978-device design"
+- That entry said the hierarchical mimo_bulk (`al_mimo_bulk`) "completed". It did not. The 49 "done" pairs had
+  records, not deliverable drawings. al_mimo_bulk failed in every arm: in run 1 on the XML fault, in run 2 on a net
+  split across cells.
+- **The 978-device design, as measured:**
+  - No arm delivers it hierarchical.
+  - Flattened, ELK and AC shelf deliver it; our engine runs out of memory.
+- **The 156-device test_vga:** rules delivers it in both views. prior, AC shelf and ELK deliver at most the flattened
+  view, Weave neither.
+- **The 63-device powertrain_binary:** rules and prior deliver it hierarchical but not flattened (placement
+  infeasible within the time limit).

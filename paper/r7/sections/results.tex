@@ -47,8 +47,9 @@ On the 573 test pairs, replaying the method's own drafts:
 
 \subsection{Scaling, Hierarchy and Failures}
 \label{sec:scaling}
-\tbd{B3 (ALIGN): pending run 2.} Two failures are already clear and are counted: our engine runs out of memory on
-the flattened 978-device design (8\,GB cap), which it draws when the hierarchy is kept; and four faults of our netlist
+\tbd{B3 (ALIGN): model arms pending.} Two findings are already clear and are counted: no arm delivers the
+978-device design with its hierarchy, and flattened only ELK and the analog-canvas grid do, while our engine runs out
+of memory (8\,GB cap); and four faults of our netlist
 and drawing I/O found on ALIGN (continuation lines, bus-bit names in symbol XML, per-scope block widths, a port
 named \texttt{B} read as a behavioural card) were fixed after the freeze without changing any test drawing
 (127 hierarchical test pairs replayed byte-identically).
