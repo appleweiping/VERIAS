@@ -2576,3 +2576,36 @@ with their reported rows as context).
   to sources on named nets, while the dev exemplars mostly tie them to the rails, and the model copies the exemplar.
   This is the model's failure, not the harness's. AMSchem's paper shows the same collapse with few-shot (Opus 4.8:
   53.8 / 15.0 / 0.0).
+
+## 2026-11-23: B3 deterministic arms, run 1 (40eb51eb), and the I/O faults it exposed
+- **Run 1, as registered** (results/r8/b3_align_deterministic.md, scripts/r8/b3_table.py; 50 pairs):
+
+  | arm | deliverable |
+  |---|---|
+  | rules | 41 |
+  | prior | 42 |
+  | Weave | 41 |
+  | AC shelf | 39 |
+  | ELK | 38 |
+  | VB planner | 32 |
+
+  Above 63 devices (4 pairs): rules 1, prior 1, ELK 1, AC shelf 2, VB planner 0, Weave 0. The flattened 978-device
+  design runs out of memory in our engine (MemoryError under the 8 GB cap).
+- **Failures shared by every arm are faults of our netlist and drawing I/O.**
+  1. **Backslash continuations.** HSPICE / Spectre continuation by a trailing backslash was not joined, so
+     `xI1<1> ... \` read the backslash as the model. Fixed: n2s.netlist._join_continuations.
+  2. **XML characters in names.** Names with XML characters (bus bits `o<1>`) were written unescaped into the
+     draw.io stencil XML, and reading it back failed. Fixed: n2s.symbols._stencil_xml escapes names, roles and text.
+
+  Tests: tests/round8/test_align_io.py. A diagnostic re-run (scratch root, not a result) clears al_VCO_type2_65 and
+  al_powertrain_binary.
+- **Open faults, still to fix:**
+  1. Instances of one cell get block symbols of different widths when their instance names differ in length
+     (GeometryMismatch: mimo_bulk, test_vga).
+  2. Bus-bit instance names (`xI6<1>`) inside xschem: devices go missing or nets split (vco_dtype_12 x2).
+  3. Body nets split inside cells (linear_equalizer): not yet diagnosed.
+- **No B1 / B2 result is affected.**
+  - No test or Core40 input has a trailing backslash or an angle bracket; only three dev / val decks have bus bits.
+  - Every frozen test and Core40 record is deliverable, and none fails on these faults.
+  - The plan: fix the open faults; check by replay that B2 / B1 drawings stay byte-identical; re-run B3 at the fix
+    commit as run 2. Both runs are reported, and the fixes are named.

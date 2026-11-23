@@ -286,10 +286,20 @@ def subckt_symbol(name: str, n_pins: int, pin_names=None, label: str | None = No
 
 
 # --- draw.io stencil emission ----------------------------------------------------
+def _xml_attr(v) -> str:
+    """An XML attribute value (inside double quotes)."""
+    return str(v).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+
+
+def _xml_text(v) -> str:
+    return str(v).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
 def _stencil_xml(sym: Symbol) -> str:
-    out = [f'<shape name="{sym.name}" w="{sym.w}" h="{sym.h}" aspect="variable" strokewidth="inherit">', "<connections>"]
+    q = _xml_attr                         # names and roles may hold XML characters (bus bits: o<1>, b<3>)
+    out = [f'<shape name="{q(sym.name)}" w="{sym.w}" h="{sym.h}" aspect="variable" strokewidth="inherit">', "<connections>"]
     for role, (x, y) in sym.pins.items():
-        out.append(f'<constraint x="{x / sym.w:.6g}" y="{y / sym.h:.6g}" perimeter="0" name="{role}"/>')
+        out.append(f'<constraint x="{x / sym.w:.6g}" y="{y / sym.h:.6g}" perimeter="0" name="{q(role)}"/>')
     out.append("</connections><foreground>")
     for kind, data in sym.prims:
         if kind in ("line", "fill"):
@@ -311,7 +321,7 @@ def _stencil_xml(sym: Symbol) -> str:
                            f'sweep-flag="{sweep}" x="{x1}" y="{y1}"/></path><stroke/>')
         elif kind == "text":
             x, y, s, size = data
-            out.append(f'<fontsize size="{size}"/><text str="{s}" x="{x}" y="{y}" align="center" valign="middle"/>')
+            out.append(f'<fontsize size="{size}"/><text str="{q(s)}" x="{x}" y="{y}" align="center" valign="middle"/>')
     out.append("</foreground></shape>")
     return "".join(out)
 
@@ -362,5 +372,5 @@ def svg_symbol(sym: Symbol, x0: float, y0: float, flipH=False, flipV=False, stro
         elif kind == "text":
             x, y, s, size = data
             x, y = tx((x, y))
-            parts.append(f'<text x="{x:.1f}" y="{y + size * 0.35:.1f}" font-size="{size}" text-anchor="middle" font-family="Arial">{s}</text>')
+            parts.append(f'<text x="{x:.1f}" y="{y + size * 0.35:.1f}" font-size="{size}" text-anchor="middle" font-family="Arial">{_xml_text(s)}</text>')
     return "".join(parts)

@@ -239,8 +239,12 @@ def _join_continuations(text: str):
                 line = line[:idx]
         if s.startswith("+") and out:
             out[-1] += " " + s[1:].strip()
+        elif out and out[-1].endswith("\\"):       # HSPICE / Spectre continuation: a line ending in a backslash
+            out[-1] = out[-1][:-1].rstrip() + " " + line.strip()
         else:
             out.append(line.strip())
+    if out and out[-1].endswith("\\"):
+        out[-1] = out[-1][:-1].rstrip()
     return out
 
 
