@@ -2713,7 +2713,7 @@ Same 150 pairs (50 per tier) for every arm. The method and LLM-direct records ar
   - 3 of 30 deliverable, all 30 pairs run: the whole pre-registered subset.
   - DF-X_all 0.057 (failures 0); 0.569 on its 3 deliverable drawings.
   - 51 calls and 133k output tokens per pair. 3 pairs hit the 150-call guard. No infrastructure failure.
-- **On the same 30 pairs:** ours 0.692 (30/30, 1.2 calls), LLM-direct 0.651, rules 0.515. Ours − EEschematic
-  −0.635 is reversed in sign: the arm minus ours is −0.635, Holm p < 1e-4, 27 losses for EEschematic.
+- **On the same 30 pairs:** ours 0.692 (30/30, 1.2 calls), LLM-direct 0.651, rules 0.515. EEschematic − ours
+  −0.635 [−0.722, −0.539], Holm p < 1e-4; EEschematic is lower on 27 of the 30 pairs.
 - On dev probe30 it delivered 2 of 25; test agrees.
 - **Every pre-registered test stage is done.** B3's model arms (lane B3m, at c4d5a81c) follow.
