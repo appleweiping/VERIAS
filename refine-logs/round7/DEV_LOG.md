@@ -2623,3 +2623,9 @@ with their reported rows as context).
      - The hierarchy experiment (E8) counts those cells as not preserved at the freeze.
 
   Tests: tests/round8/test_align_io.py; the full round-7 / round-8 suites pass (820).
+- **B1 / B2 invariance of the fixes (EXPERIMENT_PROTOCOL "Run 2"):**
+  - The rules arm was replayed at c4d5a81c on 127 test pairs: the 122 hierarchical test_llm pairs plus ar-40,
+    ar-41, ar-473, ar-6096 and ar-9.
+  - All 127 are deliverable, and all 127 top-level saved files are byte-identical (sha) to the r8-freeze records.
+    The fixes change no drawing that the B2 numbers score.
+  - B3 run 2 (runs/r8_b3_c4d5a81c) started after the replay.
