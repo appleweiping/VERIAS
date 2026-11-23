@@ -23,6 +23,9 @@ calls per pair. On AMSchem's own metrics over Core40 the method is valid on all 
 Direct-IR variants fall behind as in its paper; with few-shot exemplars, validity on Core40 drops to 45\% because
 the model copies the exemplars' body ties to the rails, which Core40 ties to sources.
 
+\textbf{EEschematic}, on its pre-registered 30-pair subset, delivers 3 of 30 drawings (DF-X$_\mathrm{all}$ 0.057;
+ours 0.692 on the same pairs) at 51 calls and 133k output tokens per pair; three pairs reach its 150-call guard.
+
 \textbf{Layout tools.} ELK, the planner of virtuoso-bridge-lite, the import grid of analog-canvas and Weave stay
 below 0.35 on every slice and below the method on 548--558 of the 573 pairs; the two editor-tool planners join all
 terminals by net labels, hence no wires to cross or bend. Our engine alone (rules 0.568, learned prior 0.629) shows
