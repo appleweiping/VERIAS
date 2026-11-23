@@ -451,6 +451,22 @@ results/r8/val60_c2.md and val60_c2_ablations.md. The method ran live; its K2 / 
   - By size bin (≤ 10, 11–25, 26–63, > 63 devices) and by view (as shipped / flattened).
   - The hierarchical designs: cells preserved and verified by xschem's netlist of the saved hierarchy (E8).
 - **When.** The deterministic arms run after lane T1's test pass. The model arms run after stage 6 (EEschematic).
+- **Run 2 (amendment 2026-11-23, before B3's model arms run).**
+  - Run 1 (40eb51eb; results/r8/b3_align_deterministic.md) exposed four faults of our netlist / drawing I/O and
+    hierarchy handling that every arm shares:
+    1. backslash continuations;
+    2. XML characters in stencil names;
+    3. block widths per scope instead of design-wide;
+    4. a header's first port read as a B card.
+  - They are fixed at c4d5a81c (DEV_LOG 2026-11-23). B3 runs again there, as run 2: every deterministic arm, and
+    then the model arms, which run only at c4d5a81c.
+  - Both runs are reported, and the fixes are named. Open faults stay counted as failures: the hierarchical
+    mimo_bulk (a net split across cells), linear_equalizer in the rules arm, and the flattened 978-device design
+    (memory).
+  - **Invariance for B1 / B2.** Faults 1, 2 and 4 cannot touch a Core40 deck. Fault 4 touched 5 test decks (ar-40,
+    ar-41, ar-473, ar-6096, ar-9), and fault 3 can touch hierarchical decks. So the rules arm is replayed at
+    c4d5a81c on the 122 hierarchical test_llm pairs plus those 5, and the saved files are compared with the frozen
+    records. Changed drawings are listed; the frozen B2 numbers stay those of r8-freeze.
 
 **Exemplar copy C, by sibling status.**
 - On val, the C gain (and the R5 (b) exemplar effect) is reported split by the id distance of query and exemplar:
