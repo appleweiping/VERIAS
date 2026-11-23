@@ -2629,3 +2629,29 @@ with their reported rows as context).
   - All 127 are deliverable, and all 127 top-level saved files are byte-identical (sha) to the r8-freeze records.
     The fixes change no drawing that the B2 numbers score.
   - B3 run 2 (runs/r8_b3_c4d5a81c) started after the replay.
+
+## 2026-11-23: TEST, AMSchem x3 on test_ablation150 at r8-freeze (results/r8/test_ablation150_external.md)
+Same 150 pairs (50 per tier) for every arm. The method and LLM-direct records are those of the test_llm run.
+
+| arm | DF-X | calls | ours − arm | wins / losses for ours | Holm p |
+|---|---|---|---|---|---|
+| ours | 0.698 | 1.33 | | | |
+| AMSchem 3-stage | 0.643 (valid 150/150) | 7.1 | +0.055 [+0.031, +0.077] | 100 / 46 | < 1e-4 |
+| LLM-direct | 0.653 | 1.32 | +0.045 [+0.025, +0.066] | 88 / 51 | < 1e-4 |
+| Direct-IR | 0.468 | 1 | | | |
+| Direct-IR + few-shot | 0.549 | 1 | | | |
+
+- **AMSchem's metrics, ours and AMSchem 3-stage:**
+
+  | metric | ours | AMSchem |
+  |---|---|---|
+  | Valid | 100% | 100% |
+  | S_cross | 0.567 | 0.616 |
+  | S_bend | 0.584 | 0.546 |
+  | S_rel | 0.705 | 0.674 |
+  | S_orient | 0.715 | 0.703 |
+
+  - AMSchem draws more crossings (1.07 against 0.29), but they are closer to the reference counts. S_cross rewards
+    matching the reference's count, and the references do have crossings. It is reported as AMSchem's lead on that
+    metric.
+- **The same comparison elsewhere:** dev90 +0.068, Core40 +0.068, test_ablation150 +0.055, all significant.
