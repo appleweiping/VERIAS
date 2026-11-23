@@ -8,7 +8,7 @@ which devices share a row, which face each other, which nets are drawn as labels
 engine decides \emph{how} to draw it so that the saved file netlists back to the input. A reference-free guard then
 chooses between the LLM's own drawing and the engine's rendering of it. Every candidate is a file that xschem has
 saved, reopened and netlisted; nothing is delivered on the strength of a picture. The method makes one model call
-per pair plus at most two repairs (\tbd{1.3} calls on dev).
+per pair plus at most two repairs (1.17 calls on test).
 
 \subsection{Draft and Repair (K1)}
 \label{sec:draft}
@@ -38,8 +38,8 @@ the repaired one when the repair succeeded and the first one otherwise:
 Our engine then realises this plan with the draft's slots pinned. It routes every net on a lattice, places ports
 on the side the draft chose at the edge of the drawing, compacts empty lines and climbs a pitch ladder until the
 drawing is exact, i.e. its extracted netlist is equivalent to the input. The candidate B is therefore valid by
-construction, whatever wiring errors the draft made. On dev\_probe30 the unrepaired first draft is deliverable on
-\tbd{23}/30 pairs, while B realised from it is deliverable on \tbd{29}/30, with one model call.
+construction, whatever wiring errors the draft made. On the 573 test pairs the first draft passes the gate on 481;
+after at most two repairs every draft does, and B is deliverable on all 573.
 
 Two details matter for readability. First, a net the draft drew as labels is drawn with one label per pin, all or
 nothing. When a pin has no room for its label at the tightest pitch, the engine draws the net as wires instead, and
@@ -57,7 +57,7 @@ It reads worse when it has more wire crossings than A, or more than $1.5\,b_A+2$
 count. Both counts are taken on the saved files: crossings of segments of different nets, and Manhattan bends, the
 same quantities as AMSchem's S$_\mathrm{cross}$ and S$_\mathrm{bend}$~\cite{amschem}. The guard uses no reference
 and no learned score. Its constants were fixed on dev and not re-tuned; on val the same trade repeats (fidelity
-\tbd{$-0.007$}, n.s., for \tbd{0.45} fewer crossings and \tbd{7.7} fewer bends). When only one candidate is deliverable,
+$-0.007$, n.s., for 0.45 fewer crossings and 7.7 fewer bends; on test $-0.002$, n.s., for 0.29 and 3.4). When only one candidate is deliverable,
 it is delivered.
 
 \subsection{What Was Removed}
@@ -65,11 +65,11 @@ it is delivered.
 Each component was ablated on dev and kept only if it helped (Section~\ref{sec:ablation}). Four were removed:
 \begin{itemize}
 \item \emph{An analysis brief in the draft request.} Its statements were followed without it in
-\tbd{88.9}\% of cases.
+88.9\% of cases.
 \item \emph{An exemplar-copy candidate.}
 \item \emph{A learned selection score.} It traded B's fidelity for A's compactness and lost to the guard.
 \item \emph{Look$\to$fix rounds on the delivered candidate.} They were neutral on fidelity and added bends. Under
   an acceptance rule that keeps only rounds that read no worse, they changed the delivered drawing on
-  \tbd{0 of 38} dev pairs.
+  0 of 38 dev pairs.
 \end{itemize}
 

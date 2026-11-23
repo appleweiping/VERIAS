@@ -2717,3 +2717,30 @@ Same 150 pairs (50 per tier) for every arm. The method and LLM-direct records ar
   −0.635 [−0.722, −0.539], Holm p < 1e-4; EEschematic is lower on 27 of the 30 pairs.
 - On dev probe30 it delivered 2 of 25; test agrees.
 - **Every pre-registered test stage is done.** B3's model arms (lane B3m, at c4d5a81c) follow.
+
+## 2026-11-23: B3 run 2, the model arms at c4d5a81c (results/r8/b3_align_run2.md); B3 is complete
+- **The 38 as-shipped designs** (reference-free; counts on delivered drawings):
+
+  | arm | deliverable | crossings | bends | calls |
+  |---|---|---|---|---|
+  | ours | 38/38 | 0.32 | 7.7 | 1.3 |
+  | LLM-direct | 38/38 | 0.45 | 10.6 | 1.3 |
+  | AMSchem 3-stage | 38/38 | 3.05 | 13.4 | 6.7 |
+  | Direct-IR | 35 | | | |
+  | Direct-IR + few-shot | 35 | | | |
+  | rules | 34 | 1.9 | 22 | |
+  | prior | 34 | 1.6 | 21 | |
+  | ELK | 28 | | | |
+  | VB planner | 27 | | | |
+  | AC shelf | 28 | | | |
+  | Weave | 35 | 271 | 93 | |
+
+  - The hierarchical designs: every model arm 15/15, rules / prior 11/15, ELK 7, VB planner 6, AC shelf 5, Weave 12.
+- **The method on its 48 pairs** (the 38 + the 10 flattened views up to 156 devices): 48/48 deliverable.
+  - It includes the nested bus-bit VCO designs: the model's own repaired file passes where the engine fails.
+  - It includes the flattened 63-device powertrain: the draft's pinned slots make the placement feasible.
+  - It includes the flattened 156-device test_vga, from the first draft.
+  - Cost: 11 minutes per design on average, up to 97 minutes above 63 devices.
+- **Excluded as registered:** mimo_bulk (978 devices). No arm delivers it hierarchical; flattened, only ELK and AC
+  shelf do. Our engine runs out of memory.
+- Every registered experiment of round 8 is done, except the human study (raters).

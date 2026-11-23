@@ -20,7 +20,7 @@ file. Second, \emph{the LLM decides what, an exact engine decides how}. The mode
 an engineer would; we then read the layout intent of that draft (rows, sides, facing pairs, label nets, port sides),
 pass or fail, and realise it with an exact engine, so the realisation is deliverable by construction while keeping
 the model's judgement. A reference-free guard chooses between the draft and its realisation by wire crossings and
-bends. The method needs \tbd{1.3} model calls per circuit.
+bends. The method needs about 1.2 model calls per circuit.
 
 We evaluate on three benchmarks. AMSchem's Core40~\cite{amschem}, with its metrics, is the head-to-head on the
 competitor's own data. Our benchmark of 6,295 netlist--drawing pairs, mostly exact redraws of the published figures of five corpora,
@@ -38,10 +38,10 @@ Our contributions:
   that intent deliverable, and a reference-free guard keeps it readable (Section~\ref{sec:method}).
 \item A pre-registered evaluation on three benchmarks with ablations of every component, matched-cost references
   and failures counted in every denominator (Section~\ref{sec:setup}). On test the method reaches DF-X
-  \tbd{0.xx}, \tbd{+0.0x} over AMSchem at \tbd{a fifth} of its calls, and leads on AMSchem's own Core40 metrics
-  (\tbd{Section~\ref{sec:results}}).
+  0.734, $+0.030$ over the model writing the file directly at the same cost and $+0.055$ over AMSchem at a fifth of
+  its calls, and leads on AMSchem's own Core40 metrics (Section~\ref{sec:results}).
 \item Negative results we report as such: look$\to$fix rounds on rendered pictures did not improve fidelity and
   added bends, and two of the draft's aids (layout-prior hints and arrangement checks) were neutral
-  (\tbd{test}). With the official arrangement, the same engine reaches DF-X \tbd{0.96}: the open problem is the
+  on dev and test. With the official arrangement, the same engine reaches DF-X 0.964: the open problem is the
   model's layout judgement, not the drawing machinery.
 \end{itemize}

@@ -50,9 +50,14 @@ On the 573 test pairs, replaying the method's own drafts:
 
 \subsection{Scaling, Hierarchy and Failures}
 \label{sec:scaling}
-\tbd{B3 (ALIGN): model arms pending.} Two findings are already clear and are counted: no arm delivers the
-978-device design with its hierarchy, and flattened only ELK and the analog-canvas grid do, while our engine runs out
-of memory (8\,GB cap); and four faults of our netlist
-and drawing I/O found on ALIGN (continuation lines, bus-bit names in symbol XML, per-scope block widths, a port
-named \texttt{B} read as a behavioural card) were fixed after the freeze without changing any test drawing
-(127 hierarchical test pairs replayed byte-identically).
+On the 38 ALIGN designs as shipped, which have no reference drawing, the method delivers all 38 (all 15
+hierarchical ones with their cells kept) with 0.32 crossings and 7.7 bends per drawing at 1.3 calls. LLM-direct and
+AMSchem also deliver all 38, with 0.45 and 3.05 crossings and 10.6 and 13.4 bends; our engine alone delivers 34 and
+the layout tools 27--35. Over all 48 designs the method ran on, up to 156 devices, it delivers every one, including
+three where the engine alone fails: the model's own file passes where the engine mis-handles nested bus-bit
+instances, and the draft's pinned slots make a 63-device placement feasible. Two limits are counted as failures: no
+arm delivers the 978-device design with its hierarchy, and flattened only ELK and the analog-canvas grid do, while
+our engine runs out of memory (8\,GB cap); large designs also take long (up to 97 minutes). Four faults of our
+netlist and drawing I/O found on ALIGN (continuation lines, bus-bit names in symbol XML, per-scope block widths, a
+port named \texttt{B} read as a behavioural card) were fixed after the freeze; replaying 127 hierarchical test pairs
+gave byte-identical drawings, so no test number changed.
