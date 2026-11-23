@@ -174,13 +174,28 @@ def main() -> int:
                f"by xschem and checked against the netlist (name-bound + isomorphism)", Inches(0.5), Inches(1.2),
             Inches(12), 14)
     if a.summary and Path(a.summary).exists():
-        tb = s.shapes.add_textbox(Inches(0.5), Inches(1.9), Inches(12.3), Inches(5.3))
-        tb.text_frame.word_wrap = True
-        tb.text_frame.text = Path(a.summary).read_text()[:3500]
-        for p in tb.text_frame.paragraphs:
-            for r in p.runs:
-                r.font.size = Pt(8)
-                r.font.name = "Courier New"
+        text = Path(a.summary).read_text()
+        rows = [[c.strip() for c in l.strip().strip("|").split("|")] for l in text.splitlines()
+                if l.strip().startswith("|") and not set(l.replace("|", "").strip()) <= set("-: ")]
+        if rows and len({len(r) for r in rows}) == 1:          # a markdown table: drawn as a table
+            shape = s.shapes.add_table(len(rows), len(rows[0]), Inches(0.5), Inches(1.9), Inches(12.3),
+                                       Inches(0.4) * len(rows))
+            for i, row in enumerate(rows):
+                for j, val in enumerate(row):
+                    cell = shape.table.cell(i, j)
+                    cell.text = val
+                    for para in cell.text_frame.paragraphs:
+                        for r in para.runs:
+                            r.font.size = Pt(13 if i == 0 else 12)
+                            r.font.bold = i == 0 or j == 0 and "ours" in row[0]
+        else:
+            tb = s.shapes.add_textbox(Inches(0.5), Inches(1.9), Inches(12.3), Inches(5.3))
+            tb.text_frame.word_wrap = True
+            tb.text_frame.text = text[:3500]
+            for p in tb.text_frame.paragraphs:
+                for r in p.runs:
+                    r.font.size = Pt(8)
+                    r.font.name = "Courier New"
     tmp = ROOT / "runs/r7/deck_tmp"
     tmp.mkdir(parents=True, exist_ok=True)
     for (src, typ), pids in sorted(groups.items()):
