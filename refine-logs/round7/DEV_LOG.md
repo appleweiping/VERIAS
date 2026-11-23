@@ -2617,8 +2617,8 @@ with their reported rows as context).
   2. **Behavioural cells.** `xschem_hier.behavioural_cells` read each `.subckt` body from just after the cell name, so
      a header whose first port starts with b/B (`diff2sing_v1 B VDD ...`, `bias`, `bp`) counted as a B card. Such a
      cell was drawn as an opaque block. It now reads the joined card lines.
-     - Before the fix it misflagged 5 test decks (none in test_llm's comparisons of a cell's devices, none in Core40)
-       and 13 dev / val decks. On those, one cell was drawn as an opaque block. The drawing stayed deliverable, and
+     - Before the fix it misflagged 5 test decks (ar-40, ar-41, ar-473, ar-6096, ar-9; only ar-41 is in test_llm;
+       none in Core40) and 13 dev / val decks. Each time the cell was `dut`, whose header starts with a b-named port. On those, one cell was drawn as an opaque block. The drawing stayed deliverable, and
        DF-X scores the top level, so the frozen fidelity numbers stand.
      - The hierarchy experiment (E8) counts those cells as not preserved at the freeze.
 
