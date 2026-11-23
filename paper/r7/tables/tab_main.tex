@@ -1,0 +1,29 @@
+\begin{table}[t]
+\centering
+\caption{Main results at the frozen tag. DF-X$_\mathrm{all}$ (failures count 0) and the share of valid (deliverable) drawings; crossings, bends and model calls per pair on the 150-pair subset, which every arm ran on. --: not run on that subset (AMSchem's cost is 7 calls per pair).}
+\label{tab:main}
+\setlength{\tabcolsep}{2.6pt}
+\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{B2 test (573)} & \multicolumn{2}{c}{B2 abl.\ (150)} & \multicolumn{2}{c}{B1 Core40} & & & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Method & DF-X & valid & DF-X & valid & DF-X & valid & cross. & bends & calls \\
+\midrule
+Ours (draft--realise--guard) & \textbf{0.734} & 100\% & \textbf{0.698} & 100\% & \textbf{0.755} & 100\% & 0.29 & 11.0 & 1.33 \\
+LLM-direct & 0.704 & 100\% & 0.653 & 100\% & 0.723 & 100\% & 0.33 & 12.7 & 1.32 \\
+AMSchem~\cite{amschem} & -- & -- & 0.643 & 100\% & 0.686 & 95\% & 1.07 & 15.0 & 7.10 \\
+\quad Direct-IR & -- & -- & 0.468 & 96\% & 0.524 & 78\% & 0.00 & 2.3 & 1.00 \\
+\quad Direct-IR + few-shot & -- & -- & 0.549 & 94\% & 0.326 & 45\% & 0.26 & 6.6 & 1.00 \\
+ELK~\cite{elk} & 0.323 & 90\% & 0.242 & 80\% & 0.291 & 88\% & 66.27 & 62.9 & -- \\
+VB planner~\cite{vbridge} & 0.311 & 87\% & 0.241 & 71\% & 0.340 & 82\% & 0.00 & 0.0 & -- \\
+AC shelf~\cite{analogcanvas} & 0.282 & 99\% & 0.258 & 99\% & 0.270 & 100\% & 0.00 & 0.0 & -- \\
+Weave~\cite{weave} & 0.218 & 90\% & 0.148 & 84\% & 0.124 & 80\% & 56.14 & 69.5 & -- \\
+\midrule
+Rules (our engine, no model) & 0.568 & 100\% & 0.509 & 100\% & 0.610 & 100\% & 4.55 & 39.4 & -- \\
+Prior (learned, no model) & 0.629 & 100\% & 0.564 & 100\% & 0.673 & 100\% & 4.45 & 37.6 & -- \\
+Oracle arrangement (ceiling) & 0.964 & 100\% & 0.961 & 100\% & 0.964 & 100\% & 1.42 & 21.1 & -- \\
+\bottomrule
+\end{tabular}}
+\end{table}
