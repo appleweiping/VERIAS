@@ -2678,3 +2678,20 @@ Same 150 pairs (50 per tier) for every arm. The method and LLM-direct records ar
   4. **linear_equalizer** fails in the rules arm only.
   5. **test_vga** fails in the prior arm only (a net split).
 - The model arms of B3 run at c4d5a81c after stage 6 (lane B3m).
+
+## 2026-11-23: TEST, the K1 ablations on test_ablation150 at r8-freeze (results/r8/test_ablation150_k1.md)
+
+| ablation | DF-X (Holm within K1) | readability without the component | verdict |
+|---|---|---|---|
+| `-norules` | −0.041 [−0.062, −0.020], Holm p 0.0008 | bends −1.2 (p 0.005), util −0.021 | house rules: significant; they cost about 1 bend and add compactness |
+| `-noex` | −0.016 [−0.026, −0.006], Holm p 0.009 | neutral; S_rel −0.024 | exemplars: significant on test (dev −0.017, n.s.) |
+| `-noprior` | −0.011, Holm p 0.49 (65 W / 67 L) | neutral | the prior hints are neutral on dev and test |
+| `-nocheck` | −0.004; 6 pairs differ, Holm 0.13 | bends −1.4 on the 6 | the arrangement checks are neutral |
+
+- **Every component of the frozen method, measured on test:**
+  - *Kept, with significant gains:* K1's house rules and exemplars; K2 realisation (+0.009) with B' and the label fix;
+    the K4' guard (readability, at no fidelity cost).
+  - *Neutral on both splits:* the prior hints and the arrangement checks. The goal asks for them to be removed. They
+    stay in the frozen method, credited with nothing, and a later version drops them. The method minus both is
+    expected to be equivalent: each removal alone is n.s.
+- The test runs that remain are EEschematic on test_eesch (lane T3 stage 6, running) and B3's model arms (lane B3m).
