@@ -9,7 +9,9 @@ $+0.030$ [$+0.020$, $+0.040$] (298 wins, 207 losses, Wilcoxon $p<10^{-4}$) at th
 holds in every complexity tier and is largest on complex circuits ($+0.043$); by source it is largest on AnalogGenie
 ($+0.052$), and Image2Net and CircuitThink are level ($-0.004$, $-0.011$; 97 and 15 pairs). Readability is level with
 LLM-direct (crossings $+0.02$, n.s.; bends $-0.6$), which packs its drawings slightly tighter (utilisation
-$-0.010$).
+$-0.010$). Run-to-run variance is real: on 50 test pairs repeated twice more with live calls, one draft varies by
+0.05 DF-X per pair, a single run's difference to LLM-direct ranges from $-0.002$ to $+0.057$, and the three-run
+average gives $+0.026$ [$+0.006$, $+0.047$], in line with the 573-pair estimate.
 
 \textbf{Against AMSchem.} Our re-implementation of AMSchem with the same backbone is valid on 100\% of the 150 test
 pairs it ran on and on 95\% of Core40, far above the validity AMSchem reports for a Claude backbone (76.9/30.0/14.3\%

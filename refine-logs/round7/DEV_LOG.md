@@ -2744,3 +2744,11 @@ Same 150 pairs (50 per tier) for every arm. The method and LLM-direct records ar
 - **Excluded as registered:** mimo_bulk (978 devices). No arm delivers it hierarchical; flattened, only ELK and AC
   shelf do. Our engine runs out of memory.
 - Every registered experiment of round 8 is done, except the human study (raters).
+
+## 2026-11-23: E7, run-to-run variance (results/r8/e7_variance.md)
+- **Spread.** Two live repeats of the method and of LLM-direct on test_e7_50, against the main run. The per-pair SD
+  of DF-X is 0.050 for ours and 0.062 for LLM-direct; the SD of the run mean is 0.012 and 0.013.
+- **Ours − LLM-direct per run:** +0.057, −0.002, +0.022.
+- **On the three-run average:** +0.026 [+0.006, +0.047], Wilcoxon p 0.033. It agrees with the 573-pair test
+  (+0.030).
+- On 50 pairs one run can flip the sign; the 573-pair result is robust to the variance measured here.
