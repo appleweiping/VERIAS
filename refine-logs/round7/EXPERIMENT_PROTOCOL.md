@@ -421,6 +421,29 @@ results/r8/val60_c2.md and val60_c2_ablations.md. The method ran live; its K2 / 
   | a K1 ablation | about 1.6 | 16k |
   | EEschematic | about 71 | 182k |
 
+**E5 backbones and E7 run-to-run variance (registered 2026-11-23, after the main test run and before these runs).**
+Both run at r8-freeze, from the frozen worktree; no method or constant changes.
+- **E5, backbone sensitivity.**
+  - Arms: `llm_draft` (the method), LLM-direct and AMSchem 3-stage.
+  - Data: all 40 Core40 cases.
+  - Backbones: Claude Sonnet 5.5 and Claude Haiku 5.5 (profiles `claude-code-sonnet55`, `claude-code-haiku55`;
+    the user's decision of 2026-11-22: Claude family only). One runs root per backbone:
+    runs/r8_freeze_<profile>.
+  - Reported: DF-X, validity, AMSchem's metrics and the paired differences within each backbone. The Opus rows are
+    the main run's.
+  - A val subset (TARGET E5) is not run: the budget goes to Core40, where AMSchem reports its own backbones.
+- **E7, run-to-run variance.**
+  - Pairs: `test_e7_50` = the first 50 pairs of test_ablation in sha256(id) order (runs/r8_freeze/test_e7_50.ids;
+    deterministic, blind to results).
+  - Arms: `llm_draft` and LLM-direct, run twice more each.
+  - Each repeat has a fresh cache directory, so every call is live and the frozen cache stays untouched.
+    Roots: runs/r8_e7_rep1 and runs/r8_e7_rep2.
+  - Reported: per arm, the per-pair SD of DF-X over the three runs (the main run and two repeats), the mean of each
+    run, and whether the ours − LLM-direct difference keeps its sign in every run.
+  - The anonymised-netlist half of E7 (renamed nets, shuffled cards) needs the evaluation to map renamed nets back.
+    It is not run and is listed as open.
+- **Order:** E7 first (Opus 5.5), then E5 (Sonnet 5.5, then Haiku 5.5).
+
 **Benchmark B3: ALIGN, reference-free (registered 2026-11-22, before any B3 run).**
 - **Pairs.** `data/r8_align/manifest.json` (scripts/r8/import_align.py), split `align`, locked like test. 50 pairs:
   - the 39 ALIGN-public example designs as shipped (`al_*`; 16 hierarchical);
