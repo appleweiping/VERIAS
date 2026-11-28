@@ -176,21 +176,32 @@ def rail_roles() -> tuple[frozenset, frozenset]:
     return _RAILS.get()
 
 
+from functools import lru_cache as _lru_cache
+
+_SUP_RE = re.compile(r"(?:(?:a|d)?vdd[a-z0-9_]*!?|vcc[a-z0-9_]*)")
+
+
+@_lru_cache(maxsize=8192)
 def is_ground_by_name(net: str) -> bool:
     return net.lower() in GROUND_NAMES
 
 
+@_lru_cache(maxsize=8192)
 def is_supply_by_name(net: str) -> bool:
     n = net.lower()
-    return n in SUPPLY_NAMES or bool(re.fullmatch(r"(a|d)?vdd[a-z0-9_]*!?", n)) or bool(re.fullmatch(r"vcc[a-z0-9_]*", n))
+    return n in SUPPLY_NAMES or bool(_SUP_RE.fullmatch(n))
 
 
 def is_ground(net: str) -> bool:
-    return is_ground_by_name(net) or net in _RAILS.get()[1]
+    sup, gnd = _RAILS.get()
+    return is_ground_by_name(net) or (bool(gnd) and net in gnd)
 
 
 def is_supply(net: str) -> bool:
-    return (is_supply_by_name(net) or net in _RAILS.get()[0]) and net not in _RAILS.get()[1]
+    sup, gnd = _RAILS.get()
+    if gnd and net in gnd:
+        return False
+    return is_supply_by_name(net) or (bool(sup) and net in sup)
 
 
 # ----------------------------------------------------------------------------- parsing

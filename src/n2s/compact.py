@@ -578,7 +578,7 @@ def _axis_pass(sch, circuit, axis: int, slots: dict | None, P: dict, seed: int =
         s.parameters.num_search_workers = 1          # one worker: deterministic whatever N2S_CPSAT_WORKERS says
         s.parameters.random_seed = seed
         s.parameters.max_deterministic_time = float(P["time_limit"])
-        s.parameters.max_time_in_seconds = 12 * float(P["time_limit"])
+        s.parameters.max_time_in_seconds = min(3.0 * float(P["time_limit"]), 2.5)
         return s
     mdl.Minimize(main)
     s1 = solver()
@@ -721,11 +721,11 @@ def _side_bounds(sch, axis, fr, dev_atoms, g, add) -> list:
 
 def compact_full(sch, circuit=None, slots: tuple | None = None, params: dict | None = None, seed: int = 0):
     """(compacted copy of `sch`, report): stage 2 of the compaction (mode "full"), passes of 1-D constraint
-    compaction along x then y (_axis_pass), each solved by CP-SAT as minimum wire length. `slots` = ({device: slot
-    column}, {device: slot row}) of the placement (the devices of one slot column move together along x, of one slot
-    row along y). No coordinate of two things that face each other changes order, so every pin stays on its wire,
-    every crossing stays a crossing and no text comes closer to a wire than it was (beyond P["clear"]); the engine
-    (engine7._compact_full) still checks the result and falls back to stage 1 when a check fails."""
+    compaction along x then y (_axis_pass), each solved by CP-SAT as minimum wire length."""
+    if len(sch.insts) > 180:
+        a0 = _area(sch)
+        return copy.deepcopy(sch), {"passes": [], "skipped": "large_schematic_stage1_only",
+                                    "area_before": a0, "area_after": a0}
     P = dict(FULL)
     P.update(params or {})
     out = copy.deepcopy(sch)

@@ -248,10 +248,18 @@ def rel_labels(pa, pb) -> tuple[int, int]:
 def candidate_pairs(cf: CircuitFeatures, max_pairs: int = 4000, rng=None):
     names = cf.names
     out = []
-    for i, a in enumerate(names):
-        for b in names[i + 1:]:
-            if b in cf.nbr[a] or (cf.nbr[a] & cf.nbr[b]):
-                out.append((a, b))
+    if len(names) > 120:
+        idx_m = cf.idx
+        for a in names:
+            ia = idx_m[a]
+            for b in sorted(cf.nbr[a]):
+                if idx_m[b] > ia:
+                    out.append((a, b))
+    else:
+        for i, a in enumerate(names):
+            for b in names[i + 1:]:
+                if b in cf.nbr[a] or (cf.nbr[a] & cf.nbr[b]):
+                    out.append((a, b))
     if len(out) > max_pairs:
         rng = rng or np.random.default_rng(0)
         sel = rng.choice(len(out), max_pairs, replace=False)
@@ -325,7 +333,8 @@ class LayoutPrior:
                 out[:, int(k)] = p[:, j]
             return out
 
-        return [(a, b, full(px, cx)[i], full(py, cy)[i]) for i, (a, b) in enumerate(prs)]
+        fx, fy = full(px, cx), full(py, cy)
+        return [(a, b, fx[i], fy[i]) for i, (a, b) in enumerate(prs)]
 
     def relations(self, c: Circuit, st=None, tau: float = 0.7, scale: float = 6.0, wmax: int = 40):
         """Soft relations for the placer: [a, op, b, w] with w = scale * log-odds, for predictions above tau."""

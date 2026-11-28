@@ -1,0 +1,24 @@
+{
+  "id": "ac_12_currentmirror",
+  "task_id": 12,
+  "level": "Medium",
+  "type": "CurrentMirror",
+  "description": "A cascode current mirror with 4 mosfets (2 stacked at input side with diode-connected, 2 stacked at output side), reference current source input Iref (connected to Vdd) and resistive load R",
+  "ports": [
+    "Iref",
+    "Iout"
+  ],
+  "model_lines": [
+    ".model nmos_model nmos (kp=0.0001 level=1 vto=0.5)"
+  ],
+  "sub_models": {},
+  "sim_ref": {
+    "ok": true,
+    "returncode": 0,
+    "voltages": {
+      "iref": 1.394427,
+      "iout": 4.0
+    },
+    "log_tail": "\nNote: No compatibility mode selected!\n\n\nCircuit: * ngspice verification deck\n\nDoing analysis at TEMP = 27.000000 and TNOM = 27.000000\n\nUsing transient initial conditions\n\nNo. of Data Rows : 211\nvp_0 = 1.394427e+00\nvp_1 = 4.000000e+00\nngspice-42 done\n\nUsing SPARSE 1.3 as Direct Linear Solver\n"
+  }
+}

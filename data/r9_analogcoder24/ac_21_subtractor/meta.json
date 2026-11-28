@@ -1,0 +1,32 @@
+{
+  "id": "ac_21_subtractor",
+  "task_id": 21,
+  "level": "Hard",
+  "type": "Subtractor",
+  "description": "An Op-amp subtractor to make Vout=Vin2-Vin1",
+  "ports": [
+    "Vin1",
+    "Vin2",
+    "Vout"
+  ],
+  "model_lines": [
+    ".model nmos_model nmos (kp=0.0001 level=1 vto=0.5)",
+    ".model pmos_model pmos (kp=5e-05 level=1 vto=-0.5)"
+  ],
+  "sub_models": {
+    "singlestageopamp": [
+      ".model nmos_model nmos (kp=0.0001 level=1 vto=0.5)",
+      ".model pmos_model pmos (kp=5e-05 level=1 vto=-0.5)"
+    ]
+  },
+  "sim_ref": {
+    "ok": true,
+    "returncode": 0,
+    "voltages": {
+      "vin1": 2.75,
+      "vin2": 5.0,
+      "vout": 2.259804
+    },
+    "log_tail": "\nNote: No compatibility mode selected!\n\n\nCircuit: * ngspice verification deck\n\nDoing analysis at TEMP = 27.000000 and TNOM = 27.000000\n\nUsing transient initial conditions\n\nNo. of Data Rows : 211\nvp_0 = 2.750000e+00\nvp_1 = 5.000000e+00\nvp_2 = 2.259804e+00\nngspice-42 done\n\nUsing SPARSE 1.3 as Direct Linear Solver\n"
+  }
+}

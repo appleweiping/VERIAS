@@ -1,0 +1,62 @@
+{
+  "id": "ac_24_pll",
+  "task_id": 24,
+  "level": "Hard",
+  "type": "PLL",
+  "description": "A phase-locked loop",
+  "ports": [
+    "clk_ref",
+    "clk_p"
+  ],
+  "model_lines": [
+    ".model nmos_model nmos (kp=0.0004 level=1 vto=0.4)",
+    ".model pmos_model pmos (kp=0.0004 level=1 vto=-0.4)"
+  ],
+  "sub_models": {
+    "inv": [
+      ".model nmos_m nmos (kp=0.002 level=1 vto=0.4)",
+      ".model pmos_m pmos (kp=0.002 level=1 vto=-0.4)",
+      ".model nmos_m nmos (kp=0.002 level=1 vto=0.4)",
+      ".model pmos_m pmos (kp=0.002 level=1 vto=-0.4)",
+      ".model nmos_m nmos (kp=0.0012000000000000001 level=1 vto=0.4)",
+      ".model pmos_m pmos (kp=0.0012000000000000001 level=1 vto=-0.4)",
+      ".model nmos_m nmos (kp=0.0004 level=1 vto=0.4)",
+      ".model pmos_m pmos (kp=0.0004 level=1 vto=-0.4)"
+    ],
+    "tinv": [
+      ".model nmos_m nmos (kp=0.002 level=1 vto=0.4)",
+      ".model pmos_m pmos (kp=0.002 level=1 vto=-0.4)"
+    ],
+    "d_flip_flop_with_rst": [
+      ".model nmos_m nmos (kp=0.002 level=1 vto=0.4)",
+      ".model pmos_m pmos (kp=0.002 level=1 vto=-0.4)"
+    ],
+    "nand": [
+      ".model nmos_m nmos (kp=0.002 level=1 vto=0.4)",
+      ".model pmos_m pmos (kp=0.002 level=1 vto=-0.4)"
+    ],
+    "charge_pump": [
+      ".model nmos_m nmos (kp=0.0012000000000000001 level=1 vto=0.4)",
+      ".model pmos_m pmos (kp=0.0012000000000000001 level=1 vto=-0.4)",
+      ".model nmos_m2 nmos (kp=0.012 level=1 vto=0.4)",
+      ".model pmos_m2 pmos (kp=0.012 level=1 vto=-0.4)"
+    ],
+    "delay_line": [
+      ".model nmos_m nmos (kp=0.0004 level=1 vto=0.4)",
+      ".model pmos_m pmos (kp=0.0004 level=1 vto=-0.4)"
+    ],
+    "pll": [
+      ".model nmos_m nmos (kp=0.0004 level=1 vto=0.4)",
+      ".model pmos_m pmos (kp=0.0004 level=1 vto=-0.4)"
+    ]
+  },
+  "sim_ref": {
+    "ok": true,
+    "returncode": 0,
+    "voltages": {
+      "clk_ref": 0.0,
+      "clk_p": 0.0
+    },
+    "log_tail": "analysis at TEMP = 27.000000 and TNOM = 27.000000\n\nUsing transient initial conditions\n Reference value :  2.84169e-07\n Reference value :  5.88315e-07\n Reference value :  8.94479e-07\n Reference value :  1.19806e-06\n Reference value :  1.50333e-06\n Reference value :  1.81024e-06\nNo. of Data Rows : 4434\nvp_0 = 0.000000e+00\nvp_1 = 0.000000e+00\nngspice-42 done\n\nUsing SPARSE 1.3 as Direct Linear Solver\n"
+  }
+}

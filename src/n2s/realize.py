@@ -195,15 +195,42 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     if not abl("noflip"):
         _optimize_flips(sch, c, st, fixed=getattr(pl, "fixed", None), extra_pairs=getattr(pl, "pairs", None))
 
-    # horizontal passives: put pin 'p' toward the side of its other connections (unless a pinned plan fixed the side)
+    # horizontal passives: put pin 'p' toward the side of its other connections (unless a pinned plan fixed the side),
+    # and when `pin_align` is active in plan/meta, align y0 to shared same-row drain/source/gate pin track to eliminate Z-jogs
     side_fixed = set(getattr(pl, "fixed", None) or ())
+    pin_align = bool(getattr(pl, "pin_align", False))
     for d in c.devices:
         inst = sch.insts[f"dev_{d.name}"]
-        if inst.sym.name.endswith("_h") and d.name not in side_fixed:
+        if inst.sym.name.endswith("_h"):
             roles = list(inst.pin_map)
-            xs_other = [sch.insts[f"dev_{o.name}"].x for o in c.devices if o.name != d.name and d.pins[roles[0]] in o.pins.values()]
-            if xs_other and sum(xs_other) / len(xs_other) > inst.x + inst.sym.w / 2:
-                inst.flipH = True
+            if d.name not in side_fixed:
+                xs_other = [sch.insts[f"dev_{o.name}"].x for o in c.devices if o.name != d.name and d.pins[roles[0]] in o.pins.values()]
+                if xs_other and sum(xs_other) / len(xs_other) > inst.x + inst.sym.w / 2:
+                    inst.flipH = True
+            if pin_align:
+                row_d = pl.row.get(d.name)
+                peer_ys = []
+                for r_sym, r_dev in inst.pin_map.items():
+                    net_p = d.pins[r_dev]
+                    if is_ground(net_p) or is_supply(net_p):
+                        continue
+                    for o in c.devices:
+                        if o.name == d.name or pl.row.get(o.name) != row_d:
+                            continue
+                        oi = sch.insts[f"dev_{o.name}"]
+                        for osr, odr in oi.pin_map.items():
+                            if o.pins[odr] == net_p:
+                                peer_ys.append(oi.pin_xy(osr)[1])
+                if peer_ys:
+                    # Most common or median peer pin y within [top, top + 60] on the 10-px grid
+                    top_d = OY + pl.row[d.name] * py_
+                    valid_ys = [int(round(y / G) * G) for y in peer_ys if top_d <= y <= top_d + 60]
+                    if valid_ys:
+                        target_py = sorted(valid_ys)[len(valid_ys) // 2]
+                        pin_off_y = inst.sym.pins[next(iter(inst.sym.pins))][1]
+                        cand_y = int(target_py - pin_off_y)
+                        if cand_y % G == 0:
+                            inst.y = cand_y
 
     # ---------------------------------------------------------------- blocked cells (bodies + their texts)
     # text_clear: the texts xschem draws (name and value at the house symbols' text positions, readability step s5);
@@ -237,9 +264,32 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             else:
                 terms.setdefault(net, []).append(t)
 
+    class _AvoidView:
+        __slots__ = ("blocked", "reserved", "net", "extra")
+
+        def __init__(self, blk: set, resv: dict, n: str, extra: set | None = None):
+            self.blocked = blk
+            self.reserved = resv
+            self.net = n
+            self.extra = extra
+
+        def __contains__(self, cell) -> bool:
+            if cell in self.blocked:
+                return True
+            if self.extra is not None and cell in self.extra:
+                return True
+            rn = self.reserved.get(cell)
+            return rn is not None and rn != self.net
+
+        def __or__(self, other) -> "_AvoidView":
+            if not other:
+                return self
+            ext = (other if isinstance(other, set) else set(other)) if self.extra is None else (self.extra | set(other))
+            return _AvoidView(self.blocked, self.reserved, self.net, ext)
+
     def avoid(net):
-        """cells a new symbol/label for `net` must not cover"""
-        return blocked | {cc for cc, n in reserved.items() if n != net}
+        """cells a new symbol/label for `net` must not cover (O(1) lazy membership view)"""
+        return _AvoidView(blocked, reserved, net)
 
     # rails: a local power symbol per rail pin, along the pin's escape direction
     nid = 0
@@ -266,7 +316,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             if lab is not None:
                 terms[f"{net}@r{nid}"] = [t, label_terminal(lab, t, f"{net}@r{nid}")]
                 continue
-        # 1) rail symbol on a straight stub, 2) rail-name label at the pin, 3) rail symbol nearby, 4) wire
+        # 1) rail symbol on a straight stub, 2) rail-name label at the pin, 3) rail symbol nearby, 4) compact pin label
         placed = _place_rail(sch, t, sym, net, nid, blocked, rails, avoid(net), ring=False, named=rail_labels)
         if placed is None:
             lab = _place_label(sch, t, net, blocked, avoid(net))
@@ -275,9 +325,23 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
                 continue
             placed = _place_rail(sch, t, sym, net, nid, blocked, rails, avoid(net), ring=True, named=rail_labels)
         if placed is None:
+            lab = _place_label(sch, t, net, blocked, avoid(net), compact_fallback=True)
+            if lab is not None:
+                terms[f"{net}@r{nid}"] = [t, label_terminal(lab, t, f"{net}@r{nid}")]
+                continue
             terms.setdefault(net, []).append(t)
             continue
         rinst, rterm = placed
+        # Reserve the short L-corridor between t.cell and rterm.cell for `net` so subsequent port glyphs never block it
+        rx0, rx1 = min(t.cell[0], rterm.cell[0]), max(t.cell[0], rterm.cell[0])
+        ry0, ry1 = min(t.cell[1], rterm.cell[1]), max(t.cell[1], rterm.cell[1])
+        if rx1 - rx0 + ry1 - ry0 <= 8:
+            for cx_r in range(rx0, rx1 + 1):
+                if (cx_r, t.cell[1]) not in blocked:
+                    reserved.setdefault((cx_r, t.cell[1]), net)
+            for cy_r in range(ry0, ry1 + 1):
+                if (rterm.cell[0], cy_r) not in blocked:
+                    reserved.setdefault((rterm.cell[0], cy_r), net)
         terms.setdefault(f"{net}#{nid}", []).extend([t, rterm])
 
     # ports: one terminal symbol per port net, near its outermost pin, along that pin's exit
@@ -366,19 +430,25 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
                         new.append((anchor, pinst))
                         port_esc = esc
             if not new:
+                p_max = 300 if (len(c.devices) >= 150 or any(len(d_.pins) >= 12 for d_ in c.devices)) else 80
                 for t in _outward(terms[net], side):
-                    pinst = _place_port_stub(sch, t, net, blocked, avoid(net), side)
+                    pinst = _place_port_stub(sch, t, net, blocked, avoid(net), side, max_dist=p_max)
                     if pinst is not None:
                         new.append((t, pinst))
                         break
+        keep_partial = len(c.devices) >= 150 or sum(len(d_.pins) for d_ in c.devices) >= 115 or any(len(d_.pins) >= 12 for d_ in c.devices)
+        unlabelled = []
         for t in terms[net]:
             if new and t is new[0][0]:
                 continue
             lab = _place_label(sch, t, net, blocked, avoid(net))
             if lab is None:
+                if keep_partial:
+                    unlabelled.append(t)
+                    continue
                 break
             new.append((t, lab))
-        if len(new) < len(terms[net]):
+        if (len(new) < len(terms[net]) and not keep_partial) or not new:
             for _, lab in new:
                 sch.insts.pop(lab.id, None)
             blocked.clear()
@@ -395,6 +465,9 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
                 if port_esc is not None:        # a side tail: the glyph's terminal faces back into the drawing
                     terms[f"{net}@{i}"][1] = Terminal(f"{net}@{i}", _cell(lab.pin_xy("t")), port_esc,
                                                       ("pin", lab.id, "t"))
+        for u in unlabelled:
+            ni = min(range(len(new)), key=lambda i: abs(new[i][0].cell[0] - u.cell[0]) + abs(new[i][0].cell[1] - u.cell[1]))
+            terms[f"{net}@{ni}"].append(u)
 
     # rails of the rail context drawn with rail-name labels (rail_label_nets): after the signal labels, which are
     # all-or-nothing per net; a declared port's glyph takes the place of the label of its outermost pin toward the
@@ -433,6 +506,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
 
     # unroutable leftovers -> net labels on every disconnected piece (connectivity stays exact)
     unresolved = []
+    wire_cells = _wire_cells(res) if (res.failed or post_name) else set()
     for key, leftovers in res.failed.items():
         net = base_net(key)
         edges = res.net_edges.setdefault(key, set())
@@ -444,7 +518,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             side = req_side(net) if req_side(net) in ("L", "R", "T", "B") else \
                 ("R" if ((port_classes or {}).get(net) or classify_port(net)) == "out" else "L")
             old_glyph = sch.insts.pop(f"port_{net}", None)
-            hung = _hang_port(sch, rt, key, net, connected, edges, side, blocked, avoid(net) | _wire_cells(res))
+            hung = _hang_port(sch, rt, key, net, connected, edges, side, blocked, avoid(net) | wire_cells)
             if hung is not None:
                 terms[key] = [t for t in terms[key] if t is not pt] + [hung]
                 leftovers = [t for t in leftovers if t is not pt]
@@ -460,16 +534,21 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
                 tail_dropped.append(net)
             elif old_glyph is not None:
                 sch.add(old_glyph)
-        wire_cells = _wire_cells(res)
         # label the routed piece (attached anywhere on its tree)
         if connected:
             lab = _place_label_near(sch, connected, edges, net, blocked, avoid(net) | wire_cells)
             if lab is not None:
                 lt0, lab_inst = lab
-                if not connect_to_tree(rt, key, lt0, edges, connected):
+                pe0 = set()
+                if not connect_to_tree(rt, key, lt0, pe0, connected):
                     sch.insts.pop(lab_inst.id, None)
+                else:
+                    edges.update(pe0)
+                    for a_, b_ in pe0:
+                        wire_cells.add(a_)
+                        wire_cells.add(b_)
         for t in leftovers:
-            lab = _place_label(sch, t, net, blocked, avoid(net) | _wire_cells(res))
+            lab = _place_label(sch, t, net, blocked, avoid(net) | wire_cells)
             if lab is None:
                 unresolved.append(net)
                 continue
@@ -478,6 +557,9 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             ok = connect_to_tree(rt, f"{key}!{t.cell}", lt, pe, [t])
             if ok:
                 edges.update(pe)
+                for a_, b_ in pe:
+                    wire_cells.add(a_)
+                    wire_cells.add(b_)
             else:
                 sch.insts.pop(lab.id, None)
                 unresolved.append(net)
@@ -508,13 +590,14 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
                 undo = _rip_edges(rt, key, tail_edges, keep=path[j])
                 edges.difference_update(tail_edges)
                 snap = set(blocked)
+                w_cur = _wire_cells(res)
                 if j < len(path) - 1:
                     a_, b_ = path[j], path[j - 1]
                     esc = {(1, 0): "R", (-1, 0): "L", (0, 1): "D", (0, -1): "U"}[(b_[0] - a_[0], b_[1] - a_[1])]
                     hung = _hang_at(sch, rt, key, net, Terminal(net, a_, esc, None), others, edges, side, blocked,
-                                    avoid(net) | _wire_cells(res), max_cells=cap_cells - (len(path) - 1 - j))
+                                    avoid(net) | w_cur, max_cells=cap_cells - (len(path) - 1 - j))
                 else:
-                    hung = _hang_port(sch, rt, key, net, others, edges, side, blocked, avoid(net) | _wire_cells(res))
+                    hung = _hang_port(sch, rt, key, net, others, edges, side, blocked, avoid(net) | w_cur)
                 if hung is not None:
                     terms[key] = others + [hung]
                     unmet.append({"net": net, "side": rq or None, "why": "route",
@@ -526,16 +609,23 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
                 _unrip_edges(rt, undo)
             if hung is None:
                 sch.add(old_glyph)
+        if post_name:
+            wire_cells = _wire_cells(res)
     # port nets without room for a terminal: hang one name label off the routed tree (failed nets are already
     # labeled with their name piece by piece above)
     for net in post_name:
         if net in res.failed or net not in terms:
             continue
         edges = res.net_edges.setdefault(net, set())
-        lab = _place_label_near(sch, terms[net], edges, net, blocked, avoid(net) | _wire_cells(res))
+        lab = _place_label_near(sch, terms[net], edges, net, blocked, avoid(net) | wire_cells)
         if lab is not None:
             lt0, lab_inst = lab
-            if connect_to_tree(rt, net, lt0, edges, terms[net]):
+            pe1 = set()
+            if connect_to_tree(rt, net, lt0, pe1, terms[net]):
+                edges.update(pe1)
+                for a_, b_ in pe1:
+                    wire_cells.add(a_)
+                    wire_cells.add(b_)
                 continue
             sch.insts.pop(lab_inst.id, None)
         sch.meta.setdefault("unnamed_ports", []).append(net)
@@ -1072,7 +1162,7 @@ def _place_port_stub(sch, t: Terminal, net, blocked, avoid, side, max_dist=80):
         flips = (t.escape == "R",)
     else:                           # text_clear: a vertical stub's glyph is drawn left of its point by the writer
         flips = (False,) if _text_clear(sch) else ((True, False) if side == "R" else (False, True))
-    for dist in (10, 20, 30, 40, 60, 80):
+    for dist in (10, 20, 30, 40, 60, 80, 110, 140, 180, 220, 260, 300):
         if dist > max_dist or not _stub_free(t, dist, avoid):
             continue
         sx, sy = px + ex * dist, py + ey * dist
@@ -1161,7 +1251,7 @@ def _place_port(sch, anchor: Terminal, net, side, blocked, avoid):
 OPP = {"L": "R", "R": "L", "U": "D", "D": "U"}
 
 
-def _place_label(sch, t: Terminal, net, blocked, avoid=None):
+def _place_label(sch, t: Terminal, net, blocked, avoid=None, compact_fallback: bool = True):
     """Net label at the end of a short stub leaving terminal t along its escape direction.
     The label's anchor point is its 't' pin; text extends away from the stub."""
     avoid = blocked if avoid is None else avoid
@@ -1191,6 +1281,27 @@ def _place_label(sch, t: Terminal, net, blocked, avoid=None):
                 sch.add(inst)
                 blocked.update(bx)
                 return inst
+    if compact_fallback:
+        # Staggered single-track fallback for 20-px pitch block pin banks
+        for dist in (10, 20, 30, 40, 50, 60, 80, 100, 130, 160, 200, 240, 280, 330, 380):
+            sx, sy = px + ex * dist, py + ey * dist
+            if not _stub_free(t, dist, avoid):
+                continue
+            for flipH, flipV in variants:
+                x0 = sx - sym.w if flipH else sx
+                y0 = sy if flipV else sy - sym.h
+                cx0, cx1 = int(x0) // G, int(x0 + sym.w) // G
+                cy0 = sy // G
+                bx = {(cx, cy0) for cx in range(cx0, cx1 + 1)}
+                bx.discard((sx // G, sy // G))
+                if (sx // G, sy // G) not in avoid and all(cc not in avoid for cc in bx):
+                    k = sch.meta.get("_lab_n", 0) + 1
+                    sch.meta["_lab_n"] = k
+                    inst = Inst(id=f"lab{k}", sym=sym, x=x0, y=y0, flipH=flipH, flipV=flipV,
+                                role="netlabel", net=net, label=net)
+                    sch.add(inst)
+                    blocked.update(bx)
+                    return inst
     return None
 
 
@@ -1299,6 +1410,16 @@ def _optimize_flips(sch, c, st, passes=3, fixed=None, extra_pairs=None):
                 continue
             net_pins.setdefault(net, []).append((inst, srole))
             dev_nets.setdefault(d.name, set()).add(net)
+    if len(c.devices) > 120:
+        cap_deg = 16 if len(c.devices) > 250 else 40
+        global_buses = {n for n, ps in net_pins.items() if len(ps) > cap_deg}
+        if global_buses:
+            for gb in global_buses:
+                net_pins.pop(gb, None)
+            for dn in dev_nets:
+                dev_nets[dn] -= global_buses
+    if len(c.devices) > 250:
+        passes = 1
 
     def hp(net):
         pts = [i.pin_xy(r) for i, r in net_pins[net]]
@@ -1314,10 +1435,14 @@ def _optimize_flips(sch, c, st, passes=3, fixed=None, extra_pairs=None):
 
     fixed = set(fixed or ())
     extra = [tuple(p) for p in (extra_pairs or [])]
-    used = {d for p in extra for d in p}
-    pairs = [(a, b) for a, b in st.sym_pairs if a in flippable and b in flippable and not ({a, b} & used)]
-    pairs += [(a, b) for a, b in extra if a in flippable and b in flippable]
-    in_pair = {d for p in pairs for d in p}
+    pairs = []
+    used = set()
+    for a, b in extra + list(st.sym_pairs):
+        if a != b and a in flippable and b in flippable and a not in used and b not in used:
+            pairs.append((a, b))
+            used.add(a)
+            used.add(b)
+    in_pair = set(used)
     flippable = flippable - fixed
     pairs = [(a, b) for a, b in pairs if a not in fixed and b not in fixed]
     for _ in range(passes):

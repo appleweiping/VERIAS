@@ -278,9 +278,34 @@ def attach_points(d: Drawing) -> dict[str, list[Point]]:
     return out
 
 
+class _HVSegGrid:
+    def __init__(self, segs: list, tol: float, cs: float):
+        self.grid: dict[tuple[int, int], list[int]] = {}
+        for idx, s in enumerate(segs):
+            a, b = s[3], s[4]
+            x0 = int(math.floor((min(a[0], b[0]) - tol) / cs))
+            x1 = int(math.floor((max(a[0], b[0]) + tol) / cs))
+            y0 = int(math.floor((min(a[1], b[1]) - tol) / cs))
+            y1 = int(math.floor((max(a[1], b[1]) + tol) / cs))
+            for cx in range(x0, x1 + 1):
+                for cy in range(y0, y1 + 1):
+                    self.grid.setdefault((cx, cy), []).append(idx)
+
+    def get(self, cell: tuple[int, int], default=()):
+        return self.grid.get(cell, default)
+
+
+def _seg_grid(segs: list, tol: float):
+    """Exact 2D spatial index over segments grown by `tol` with 240-unit cells."""
+    cs = max(24.0 * max(tol, 1.0), 240.0)
+    return cs, _HVSegGrid(segs, tol, cs)
+
+
 def net_pieces(d: Drawing, tol: float | None = None) -> dict[str, list[tuple[int, Point, Point]]]:
     """net -> [(wire index, a, b)]: every segment split at the same-net points lying on its interior (other segments'
     ends, pins, junctions), with exact duplicates removed (duplicates are same-net overlaps, reported separately)."""
+    import bisect
+
     tol = d.unit * TOL if tol is None else tol
     segs = segments(d)
     att = attach_points(d)
@@ -291,17 +316,23 @@ def net_pieces(d: Drawing, tol: float | None = None) -> dict[str, list[tuple[int
     out: dict[str, list] = {}
     q = max(tol, 1e-9)
     for net, ss in by_net.items():
-        cuts = [p for s in ss for p in (s[3], s[4])] + att.get(net, [])
+        cuts = sorted([p for s in ss for p in (s[3], s[4])] + att.get(net, []))
+        cut_xs = [p[0] for p in cuts]
         seen = set()
         pieces = []
         for i, _k, _n, a, b in ss:
             L = _dist(a, b)
             ts = {0.0, 1.0}
-            for p in cuts:
+            x_lo = min(a[0], b[0]) - tol
+            x_hi = max(a[0], b[0]) + tol
+            lo_idx = bisect.bisect_left(cut_xs, x_lo)
+            hi_idx = bisect.bisect_right(cut_xs, x_hi)
+            for c_idx in range(lo_idx, hi_idx):
+                p = cuts[c_idx]
                 if on_interior(p, a, b, tol):
                     ts.add(((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / (L * L))
-            ts = sorted(ts)
-            pts = [(a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])) for t in ts]
+            ts_s = sorted(ts)
+            pts = [(a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])) for t in ts_s]
             for p0, p1 in zip(pts, pts[1:]):
                 if _dist(p0, p1) <= tol:
                     continue
@@ -341,17 +372,25 @@ def bend_points(d: Drawing, tol: float | None = None) -> list[tuple[str, Point]]
 
 def seg_pairs(segs: list, tol: float):
     """Pairs of segments whose bounding boxes, grown by tol, meet (x sweep; avoids testing every pair)."""
-    items = sorted(segs, key=lambda s: min(s[3][0], s[4][0]))
-    for i, s1 in enumerate(items):
-        x1 = max(s1[3][0], s1[4][0]) + tol
-        y0, y1 = min(s1[3][1], s1[4][1]) - tol, max(s1[3][1], s1[4][1]) + tol
-        for s2 in items[i + 1:]:
-            if min(s2[3][0], s2[4][0]) > x1:
+    packed = sorted(
+        (min(s[3][0], s[4][0]), max(s[3][0], s[4][0]) + tol, min(s[3][1], s[4][1]), max(s[3][1], s[4][1]), (s[0], s[1]), s)
+        for s in segs
+    )
+    n_it = len(packed)
+    for i in range(n_it):
+        _x0, x1_tol, y0_i, y1_i, id1, s1 = packed[i]
+        y0 = y0_i - tol
+        y1 = y1_i + tol
+        for j in range(i + 1, n_it):
+            p2 = packed[j]
+            if p2[0] > x1_tol:
                 break
-            if max(s2[3][1], s2[4][1]) < y0 or min(s2[3][1], s2[4][1]) > y1:
+            if p2[3] < y0 or p2[2] > y1:
                 continue
-            a, b = (s1, s2) if (s1[0], s1[1]) <= (s2[0], s2[1]) else (s2, s1)
-            yield a, b
+            if id1 <= p2[4]:
+                yield s1, p2[5]
+            else:
+                yield p2[5], s1
 
 
 def crossing_points(d: Drawing, tol: float | None = None) -> list[tuple[str, str, Point]]:
@@ -360,7 +399,10 @@ def crossing_points(d: Drawing, tol: float | None = None) -> list[tuple[str, str
     different wire objects of unknown net crossing count (the round-2 rule)."""
     tol = d.unit * TOL if tol is None else tol
     segs = segments(d)
-    dots = [(x, y) for x, y, _n in d.junctions]
+    cs_d = max(2.0 * max(tol, 1e-6), 1.0)
+    dot_grid: dict[tuple[int, int], list[Point]] = {}
+    for x, y, _n in d.junctions:
+        dot_grid.setdefault((int(math.floor(x / cs_d)), int(math.floor(y / cs_d))), []).append((x, y))
     out = []
     for s1, s2 in seg_pairs(segs, tol):
         if s1[2] and s2[2] and s1[2] == s2[2]:
@@ -368,8 +410,21 @@ def crossing_points(d: Drawing, tol: float | None = None) -> list[tuple[str, str
         if not (s1[2] and s2[2]) and s1[0] == s2[0]:
             continue
         p = proper_cross(s1[3], s1[4], s2[3], s2[4], tol)
-        if p is not None and not any(_dist(p, q) <= tol for q in dots):
-            out.append((s1[2], s2[2], p))
+        if p is not None:
+            cx, cy = int(math.floor(p[0] / cs_d)), int(math.floor(p[1] / cs_d))
+            has_dot = False
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    for q in dot_grid.get((cx + dx, cy + dy), ()):
+                        if _dist(p, q) <= tol:
+                            has_dot = True
+                            break
+                    if has_dot:
+                        break
+                if has_dot:
+                    break
+            if not has_dot:
+                out.append((s1[2], s2[2], p))
     return out
 
 
@@ -444,16 +499,26 @@ def resolve_junctions(d: Drawing, tol: float | None = None) -> tuple[list, list]
     """Junctions with an unknown net ('' / None, e.g. dots read back from draw.io) take the net of the wires and pins
     they touch. Returns (junctions, conflicts) where conflicts = [(index, sorted nets)] for dots touching several
     nets."""
+    import bisect
+
     tol = d.unit * TOL if tol is None else tol
     segs = segments(d)
+    cs_s, sgrid = _seg_grid(segs, tol)
+    pin_pts = sorted((p.x, p.y, p.net) for dev in d.devices.values() for p in dev.pins.values() if p.net)
+    pin_xs = [t[0] for t in pin_pts]
     out, bad = [], []
     for j, (x, y, n) in enumerate(d.junctions):
         if n:
             out.append((x, y, n))
             continue
-        nets = {sn for _i, _k, sn, a, b in segs if sn and on_segment((x, y), a, b, tol)}
-        nets |= {p.net for dev in d.devices.values() for p in dev.pins.values()
-                 if p.net and _dist((x, y), (p.x, p.y)) <= tol}
+        cell_idxs = sgrid.get((int(math.floor(x / cs_s)), int(math.floor(y / cs_s))), ())
+        nets = {segs[si][2] for si in cell_idxs if segs[si][2] and on_segment((x, y), segs[si][3], segs[si][4], tol)}
+        lo_p = bisect.bisect_left(pin_xs, x - tol)
+        hi_p = bisect.bisect_right(pin_xs, x + tol)
+        for pi in range(lo_p, hi_p):
+            px, py, pn = pin_pts[pi]
+            if _dist((x, y), (px, py)) <= tol:
+                nets.add(pn)
         if len(nets) > 1:
             bad.append((j, sorted(nets)))
         out.append((x, y, next(iter(nets)) if len(nets) == 1 else n))
@@ -499,6 +564,8 @@ def resolve_nets(d: Drawing, tol: float | None = None, pseudo_conflicts: bool = 
     the input. report = {wires_unknown, wires_resolved, wires_unresolved, wire_conflicts: [{wires, nets, points}],
     junction_conflicts: [(index, nets)], labels_resolved, complete: bool} where complete means no conflicts.
     """
+    import bisect
+
     tol = d.unit * TOL if tol is None else tol
     wires = d.wires
     unknown = [i for i, w in enumerate(wires) if not w.net and w.pts]
@@ -508,6 +575,20 @@ def resolve_nets(d: Drawing, tol: float | None = None, pseudo_conflicts: bool = 
     if unknown:
         segs = {i: [(tuple(a), tuple(b)) for a, b in zip(wires[i].pts, wires[i].pts[1:])] for i in range(len(wires))}
         boxes = {i: _wire_bbox(wires[i].pts, tol) for i in range(len(wires)) if wires[i].pts}
+        cs_w = max(24.0 * max(tol, 1.0), 240.0)
+        w_seg_list = [
+            (i, 0, "", a, b) if segs[i] else (i, 0, "", tuple(wires[i].pts[0]), tuple(wires[i].pts[0]))
+            for i in boxes
+            for (a, b) in (segs[i] or [(tuple(wires[i].pts[0]), tuple(wires[i].pts[0]))])
+        ]
+        w_hvg = _HVSegGrid(w_seg_list, tol, cs_w)
+
+        class _WireGrid:
+            def get(self, cell, default=()):
+                s_idxs = w_hvg.get(cell, ())
+                return sorted({w_seg_list[si][0] for si in s_idxs}) if s_idxs else default
+
+        box_grid = _WireGrid()
 
         def on_wire(p, i) -> bool:
             if not _in_box(p, boxes[i]):
@@ -535,12 +616,23 @@ def resolve_nets(d: Drawing, tol: float | None = None, pseudo_conflicts: bool = 
             if ra != rb:
                 parent[max(ra, rb)] = min(ra, rb)
 
-        for i, j in combinations(unknown, 2):
-            if find(i) != find(j) and touch(i, j):
-                union(i, j)
+        unk_sorted = sorted(unknown, key=lambda idx: boxes[idx][0])
+        unk_x0 = [boxes[idx][0] for idx in unk_sorted]
+        n_unk = len(unk_sorted)
+        for a_pos in range(n_unk):
+            i = unk_sorted[a_pos]
+            bx_i = boxes[i]
+            for b_pos in range(a_pos + 1, n_unk):
+                if unk_x0[b_pos] > bx_i[2]:
+                    break
+                j = unk_sorted[b_pos]
+                if find(i) != find(j) and touch(i, j):
+                    union(i, j)
+
         src: dict[int, dict[str, Point]] = {i: {} for i in unknown}
         for x, y, n in d.junctions:
-            on = [i for i in boxes if on_wire((x, y), i)]
+            cand_w = box_grid.get((int(math.floor(x / cs_w)), int(math.floor(y / cs_w))), ())
+            on = [i for i in cand_w if on_wire((x, y), i)]
             unk = [i for i in on if i in parent]
             for a, b in zip(unk, unk[1:]):
                 union(a, b)
@@ -554,19 +646,29 @@ def resolve_nets(d: Drawing, tol: float | None = None, pseudo_conflicts: bool = 
                             src[i].setdefault(wires[k].net, (x, y))
         named_pts = [((p.x, p.y), p.net) for dev in d.devices.values() for p in dev.pins.values() if p.net]
         named_pts += [((lab.x, lab.y), lab.net) for lab in d.labels if lab.net]
-        named_wires = [k for k in boxes if wires[k].net]
-        for i in unknown:
-            for p, n in named_pts:
-                if on_wire(p, i):
+        # Preserve insertion priority of named_pts by probing candidate wires per point in original named_pts order
+        for p, n in named_pts:
+            cand_w = box_grid.get((int(math.floor(p[0] / cs_w)), int(math.floor(p[1] / cs_w))), ())
+            for i in cand_w:
+                if i in parent and n not in src[i] and on_wire(p, i):
                     src[i].setdefault(n, p)
-            for k in named_wires:
-                if not _boxes_meet(boxes[i], boxes[k]):
-                    continue
-                hit = next((tuple(p) for p in wires[i].pts if on_wire(tuple(p), k)), None)
-                if hit is None:
-                    hit = next((tuple(p) for p in wires[k].pts if on_wire(tuple(p), i)), None)
-                if hit is not None:
-                    src[i].setdefault(wires[k].net, hit)
+        named_wires = sorted([k for k in boxes if wires[k].net], key=lambda k: boxes[k][0])
+        nw_x0 = [boxes[k][0] for k in named_wires]
+        if named_wires:
+            nw_max_w = max(boxes[k][2] - boxes[k][0] for k in named_wires)
+            for i in unknown:
+                bx_i = boxes[i]
+                lo_nw = bisect.bisect_left(nw_x0, bx_i[0] - nw_max_w - 1e-9)
+                hi_nw = bisect.bisect_right(nw_x0, bx_i[2] + 1e-9)
+                cand_nws = sorted(named_wires[lo_nw:hi_nw])
+                for k in cand_nws:
+                    if wires[k].net in src[i] or not _boxes_meet(bx_i, boxes[k]):
+                        continue
+                    hit = next((tuple(p) for p in wires[i].pts if on_wire(tuple(p), k)), None)
+                    if hit is None:
+                        hit = next((tuple(p) for p in wires[k].pts if on_wire(tuple(p), i)), None)
+                    if hit is not None:
+                        src[i].setdefault(wires[k].net, hit)
         groups: dict[int, list[int]] = {}
         for i in unknown:
             groups.setdefault(find(i), []).append(i)
@@ -595,14 +697,26 @@ def resolve_nets(d: Drawing, tol: float | None = None, pseudo_conflicts: bool = 
     labels = list(d.labels)
     if any(not lab.net for lab in labels):
         segs_all = segments(tmp)
+        cs_sa, sgrid_a = _seg_grid(segs_all, tol)
+        pin_pts_a = sorted((q.x, q.y, q.net) for dev in d.devices.values() for q in dev.pins.values() if q.net)
+        pin_xs_a = [t[0] for t in pin_pts_a]
+        j_pts_a = sorted((x, y, n) for x, y, n in tmp.junctions if n and not is_pseudo(n))
+        j_xs_a = [t[0] for t in j_pts_a]
         for k, lab in enumerate(labels):
             if lab.net:
                 continue
             p = (lab.x, lab.y)
-            nets = {n for _i, _k, n, a, b in segs_all if n and not is_pseudo(n) and on_segment(p, a, b, tol)}
-            nets |= {q.net for dev in d.devices.values() for q in dev.pins.values()
-                     if q.net and _dist(p, (q.x, q.y)) <= tol}
-            nets |= {n for x, y, n in tmp.junctions if n and not is_pseudo(n) and _dist(p, (x, y)) <= tol}
+            c_idxs = sgrid_a.get((int(math.floor(p[0] / cs_sa)), int(math.floor(p[1] / cs_sa))), ())
+            nets = {
+                segs_all[si][2] for si in c_idxs
+                if segs_all[si][2] and not is_pseudo(segs_all[si][2]) and on_segment(p, segs_all[si][3], segs_all[si][4], tol)
+            }
+            for pi in range(bisect.bisect_left(pin_xs_a, p[0] - tol), bisect.bisect_right(pin_xs_a, p[0] + tol)):
+                if _dist(p, (pin_pts_a[pi][0], pin_pts_a[pi][1])) <= tol:
+                    nets.add(pin_pts_a[pi][2])
+            for ji in range(bisect.bisect_left(j_xs_a, p[0] - tol), bisect.bisect_right(j_xs_a, p[0] + tol)):
+                if _dist(p, (j_pts_a[ji][0], j_pts_a[ji][1])) <= tol:
+                    nets.add(j_pts_a[ji][2])
             if len(nets) == 1:
                 labels[k] = DLabel(next(iter(nets)), lab.x, lab.y, lab.kind, lab.text, lab.direction)
                 report["labels_resolved"] += 1
@@ -617,6 +731,8 @@ def check(d: Drawing) -> list[dict]:
     Unknown nets ('' or None) are first resolved with `resolve_nets` (wires, junctions and labels take the net of the
     named objects they touch; a wire group touching several nets is an `ambiguous_wire`). What stays unknown takes
     part in no rule that compares nets."""
+    import bisect
+
     u = d.unit if d.unit and d.unit > 0 else 10.0
     tol = TOL * u
     pad = 0.5 * u
@@ -625,6 +741,7 @@ def check(d: Drawing) -> list[dict]:
     d = Drawing(name=d.name, devices=d.devices, wires=d.wires, junctions=d.junctions, labels=d.labels, unit=u,
                 meta=d.meta)
     segs = segments(d)
+    cs_s, sgrid = _seg_grid(segs, tol)
     devs = sorted(d.devices.values(), key=lambda x: x.name)
     for c in rep["wire_conflicts"]:
         F.append(_finding("ambiguous_wire", "error", [f"wire:{i}" for i in c["wires"]],
@@ -638,8 +755,11 @@ def check(d: Drawing) -> list[dict]:
     # ---------------------------------------------------------------- errors
     pins = sorted(((p.x, p.y, dev.name, role, p.net) for dev in devs for role, p in dev.pins.items() if p.net),
                   key=lambda t: (t[0], t[1], t[2], t[3]))
-    for i, (xa, ya, da, ra, na) in enumerate(pins):
-        for xb, yb, db, rb, nb in pins[i + 1:]:
+    n_pins = len(pins)
+    for i in range(n_pins):
+        xa, ya, da, ra, na = pins[i]
+        for j in range(i + 1, n_pins):
+            xb, yb, db, rb, nb = pins[j]
             if xb - xa > tol:
                 break
             if da != db and na != nb and _dist((xa, ya), (xb, yb)) <= tol:
@@ -650,54 +770,93 @@ def check(d: Drawing) -> list[dict]:
         for role, p in sorted(dev.pins.items()):
             if not p.net:
                 continue
-            for i, k, net, a, b in segs:
+            cand_s = sgrid.get((int(math.floor(p.x / cs_s)), int(math.floor(p.y / cs_s))), ())
+            for si in cand_s:
+                i, k, net, a, b = segs[si]
                 if net and net != p.net and on_segment((p.x, p.y), a, b, tol):
                     F.append(_finding("terminal_on_foreign_wire", "error", [f"pin:{dev.name}.{role}", f"wire:{i}/{k}"],
                                       _union_box((p.x, p.y), pad=pad),
                                       f"pin {dev.name}.{role} (net {p.net}) lies on a wire of net {net}"))
-    pairs = sorted(seg_pairs(segs, tol), key=lambda st: (st[0][0], st[0][1], st[1][0], st[1][1]))
     same_overlaps = []
-    for s1, s2 in pairs:
+    seg_errs = []
+    for s1, s2 in seg_pairs(segs, tol):
         if not s1[2] or not s2[2]:
             continue
-        ov = collinear_overlap(s1[3], s1[4], s2[3], s2[4], tol)
+        a1, b1 = s1[3], s1[4]
+        a2, b2 = s2[3], s2[4]
+        h1, v1 = abs(a1[1] - b1[1]) <= tol < abs(a1[0] - b1[0]), abs(a1[0] - b1[0]) <= tol < abs(a1[1] - b1[1])
+        h2, v2 = abs(a2[1] - b2[1]) <= tol < abs(a2[0] - b2[0]), abs(a2[0] - b2[0]) <= tol < abs(a2[1] - b2[1])
+        ov = None if ((h1 and v2) or (v1 and h2)) else collinear_overlap(a1, b1, a2, b2, tol)
         sid = [f"wire:{s1[0]}/{s1[1]}", f"wire:{s2[0]}/{s2[1]}"]
         if s1[2] == s2[2]:
             if ov is not None:
                 same_overlaps.append((s1[2], sid, ov))
             continue
+        ord_key = (s1[0], s1[1], s2[0], s2[1])
         if ov is not None:
-            F.append(_finding("overlapping_nets", "error", sid, _union_box(*ov, pad=pad),
-                              f"wires of nets {s1[2]} and {s2[2]} run along one line"))
+            seg_errs.append((ord_key, _finding("overlapping_nets", "error", sid, _union_box(*ov, pad=pad),
+                                               f"wires of nets {s1[2]} and {s2[2]} run along one line")))
             continue
-        touch = next((p for (a, b, c, e) in ((s1[3], s1[4], s2[3], s2[4]), (s2[3], s2[4], s1[3], s1[4]))
+        touch = next((p for (a, b, c, e) in ((a1, b1, a2, b2), (a2, b2, a1, b1))
                       for p in (a, b) if on_segment(p, c, e, tol)), None)
         if touch is not None:
-            F.append(_finding("wire_end_on_foreign_wire", "error", sid, _union_box(touch, pad=pad),
-                              f"wires of nets {s1[2]} and {s2[2]} touch end to line"))
+            seg_errs.append((ord_key, _finding("wire_end_on_foreign_wire", "error", sid, _union_box(touch, pad=pad),
+                                               f"wires of nets {s1[2]} and {s2[2]} touch end to line")))
+    seg_errs.sort(key=lambda t: t[0])
+    F.extend(f for _, f in seg_errs)
     for jn, (x, y, net) in enumerate(d.junctions):
         if not net:
             continue
-        for i, k, n, a, b in segs:
+        for si in sgrid.get((int(math.floor(x / cs_s)), int(math.floor(y / cs_s))), ()):
+            i, k, n, a, b = segs[si]
             if n and n != net and on_segment((x, y), a, b, tol):
                 F.append(_finding("ambiguous_junction", "error", [f"junction:{jn}", f"wire:{i}/{k}"],
                                   _union_box((x, y), pad=pad), f"junction of net {net} lies on a wire of net {n}"))
+    pin_xs = [t[0] for t in pins]
+    j_ord = sorted(((x, y, jn, n) for jn, (x, y, n) in enumerate(d.junctions) if n), key=lambda t: (t[0], t[2]))
+    j_xs = [t[0] for t in j_ord]
     for li, la in enumerate(d.labels):
         if not la.net:
             continue
         p = (la.x, la.y)
-        foreign = [(f"wire:{i}/{k}", n) for i, k, n, a, b in segs if n and n != la.net and on_segment(p, a, b, tol)]
-        foreign += [(f"pin:{dev.name}.{role}", q.net) for dev in devs for role, q in sorted(dev.pins.items())
-                    if q.net and q.net != la.net and _dist(p, (q.x, q.y)) <= tol]
-        foreign += [(f"junction:{jn}", n) for jn, (x, y, n) in enumerate(d.junctions)
-                    if n and n != la.net and _dist(p, (x, y)) <= tol]
+        cand_s = sgrid.get((int(math.floor(p[0] / cs_s)), int(math.floor(p[1] / cs_s))), ())
+        foreign = [
+            (f"wire:{segs[si][0]}/{segs[si][1]}", segs[si][2]) for si in cand_s
+            if segs[si][2] and segs[si][2] != la.net and on_segment(p, segs[si][3], segs[si][4], tol)
+        ]
+        pin_hits = []
+        for pi in range(bisect.bisect_left(pin_xs, p[0] - tol), bisect.bisect_right(pin_xs, p[0] + tol)):
+            px, py, dnm, rnm, pnet = pins[pi]
+            if pnet != la.net and _dist(p, (px, py)) <= tol:
+                pin_hits.append((dnm, rnm, (f"pin:{dnm}.{rnm}", pnet)))
+        pin_hits.sort(key=lambda t: (t[0], t[1]))
+        foreign += [t[2] for t in pin_hits]
+        j_hits = []
+        for ji in range(bisect.bisect_left(j_xs, p[0] - tol), bisect.bisect_right(j_xs, p[0] + tol)):
+            jx, jy, jn, jnet = j_ord[ji]
+            if jnet != la.net and _dist(p, (jx, jy)) <= tol:
+                j_hits.append((jn, (f"junction:{jn}", jnet)))
+        j_hits.sort(key=lambda t: t[0])
+        foreign += [t[1] for t in j_hits]
         if foreign:
             nets = sorted({n for _o, n in foreign})
             F.append(_finding("label_on_foreign_net", "error", [f"label:{li}"] + [o for o, _n in foreign],
                               _union_box(p, pad=pad),
                               f"{la.kind} label of net {la.net} sits on {', '.join(nets)}"))
     oboxes = {dev.name: overlap_box(dev, u) for dev in devs}
-    for a, b in combinations(devs, 2):
+    devs_by_ox = sorted(range(len(devs)), key=lambda idx: oboxes[devs[idx].name][0])
+    ox0s = [oboxes[devs[idx].name][0] for idx in devs_by_ox]
+    ov_pairs = []
+    for p1 in range(len(devs_by_ox)):
+        ia = devs_by_ox[p1]
+        A = oboxes[devs[ia].name]
+        for p2 in range(p1 + 1, len(devs_by_ox)):
+            if ox0s[p2] >= A[2] - OVERLAP_MIN * u:
+                break
+            ib = devs_by_ox[p2]
+            ov_pairs.append((ia, ib) if ia < ib else (ib, ia))
+    for ia, ib in sorted(ov_pairs):
+        a, b = devs[ia], devs[ib]
         A, B = oboxes[a.name], oboxes[b.name]
         ix0, iy0, ix1, iy1 = max(A[0], B[0]), max(A[1], B[1]), min(A[2], B[2]), min(A[3], B[3])
         if ix1 - ix0 > OVERLAP_MIN * u and iy1 - iy0 > OVERLAP_MIN * u:
@@ -711,13 +870,26 @@ def check(d: Drawing) -> list[dict]:
 
     # ---------------------------------------------------------------- warnings
     dboxes = {dev.name: device_box(dev, u) for dev in devs}
+    ins = THROUGH_INSET * u
+    dev_tboxes = []
+    for di, dev in enumerate(devs):
+        x0, y0, x1, y1 = dev.bbox if dev.bbox else dboxes[dev.name]
+        box = (x0 + ins, y0 + ins, x1 - ins, y1 - ins)
+        if box[2] - box[0] > tol and box[3] - box[1] > tol:
+            dev_tboxes.append((box[0], box[2], box[1], box[3], di, box))
+    dev_tboxes.sort(key=lambda t: t[0])
+    dt_x0 = [t[0] for t in dev_tboxes]
+    dt_max_w = max((t[1] - t[0] for t in dev_tboxes), default=0.0)
     for i, k, net, a, b in segs:
-        for dev in devs:
-            x0, y0, x1, y1 = dev.bbox if dev.bbox else dboxes[dev.name]
-            ins = THROUGH_INSET * u
-            box = (x0 + ins, y0 + ins, x1 - ins, y1 - ins)
-            if box[2] - box[0] <= tol or box[3] - box[1] <= tol:
+        sx0, sx1 = min(a[0], b[0]), max(a[0], b[0])
+        sy0, sy1 = min(a[1], b[1]), max(a[1], b[1])
+        lo_d = bisect.bisect_left(dt_x0, sx0 - dt_max_w - 1e-9)
+        hi_d = bisect.bisect_right(dt_x0, sx1 + 1e-9)
+        cand_d = sorted(dev_tboxes[lo_d:hi_d], key=lambda t: t[4])
+        for bx0, bx1, by0, by1, di, box in cand_d:
+            if bx1 < sx0 or bx0 > sx1 or by1 < sy0 or by0 > sy1:
                 continue
+            dev = devs[di]
             cl = clip_segment(a, b, box)
             if cl is None or _dist(*cl) <= tol:
                 continue
@@ -746,7 +918,19 @@ def check(d: Drawing) -> list[dict]:
                 F.append(_finding("jog", "warning", sorted({f"wire:{w}" for w in wires}),
                                   _union_box(p1, p2, pad=pad),
                                   f"net {net} jogs by {n2 / u:.2f} grid between two parallel runs"))
-    for a, b in combinations(devs, 2):
+    devs_cx = sorted([(dev.center()[0], idx) for idx, dev in enumerate(devs)])
+    cx_vals = [t[0] for t in devs_cx]
+    max_near_dx = max(NEAR_ROW_DX[1], NEAR_COL_DX) * u + 1e-9
+    near_pairs = []
+    for p1 in range(len(devs_cx)):
+        cx1, ia = devs_cx[p1]
+        for p2 in range(p1 + 1, len(devs_cx)):
+            if cx_vals[p2] - cx1 > max_near_dx:
+                break
+            ib = devs_cx[p2][1]
+            near_pairs.append((ia, ib) if ia < ib else (ib, ia))
+    for ia, ib in sorted(near_pairs):
+        a, b = devs[ia], devs[ib]
         if a.kind != b.kind or not a.pins or not b.pins:
             continue
         if _rotation_class(a) != _rotation_class(b):
@@ -765,22 +949,51 @@ def check(d: Drawing) -> list[dict]:
                 F.append(_finding("near_col", "warning", [a.name, b.name],
                                   _union_box(dboxes[a.name], dboxes[b.name]),
                                   f"pin columns of {a.name} and {b.name} miss by {miss:.2f} grid"))
-    for (j1, (x1, y1, n1)), (j2, (x2, y2, n2)) in combinations(enumerate(d.junctions), 2):
-        if n1 and n1 == n2 and abs(x1 - x2) + abs(y1 - y2) <= CLOSE_DOTS * u + 1e-9:
-            F.append(_finding("close_dots", "warning", [f"junction:{j1}", f"junction:{j2}"],
-                              _union_box((x1, y1), (x2, y2), pad=pad),
-                              f"two junctions of net {n1} are within one grid"))
+    j_enum = sorted([(x, j_idx, y, n) for j_idx, (x, y, n) in enumerate(d.junctions) if n])
+    jx_e = [t[0] for t in j_enum]
+    cd_pairs = []
+    for p1 in range(len(j_enum)):
+        x1, j1, y1, n1 = j_enum[p1]
+        for p2 in range(p1 + 1, len(j_enum)):
+            if jx_e[p2] - x1 > CLOSE_DOTS * u + 1e-9:
+                break
+            x2, j2, y2, n2 = j_enum[p2]
+            if n1 == n2 and abs(x1 - x2) + abs(y1 - y2) <= CLOSE_DOTS * u + 1e-9:
+                cd_pairs.append((j1, j2) if j1 < j2 else (j2, j1))
+    for j1, j2 in sorted(cd_pairs):
+        x1, y1, n1 = d.junctions[j1]
+        x2, y2, _ = d.junctions[j2]
+        F.append(_finding("close_dots", "warning", [f"junction:{j1}", f"junction:{j2}"],
+                          _union_box((x1, y1), (x2, y2), pad=pad),
+                          f"two junctions of net {n1} are within one grid"))
     F += _wire_loops(d, tol, pad)
     F += _overlap_clusters(same_overlaps, pad)
     labs = list(enumerate(d.labels))
-    for (i, la), (j, lb) in combinations(labs, 2):
-        if _dist((la.x, la.y), (lb.x, lb.y)) <= LABEL_CLEAR * u + 1e-9:
-            F.append(_finding("label_collision", "warning", [f"label:{i}", f"label:{j}"],
-                              _union_box((la.x, la.y), (lb.x, lb.y), pad=pad),
-                              f"labels {la.text or la.net} and {lb.text or lb.net} are within one grid"))
+    labs_x = sorted([(la.x, idx_l, la) for idx_l, la in labs], key=lambda t: (t[0], t[1]))
+    lx_vals = [t[0] for t in labs_x]
+    lc_pairs = []
+    for p1 in range(len(labs_x)):
+        x1, i, la = labs_x[p1]
+        for p2 in range(p1 + 1, len(labs_x)):
+            if lx_vals[p2] - x1 > LABEL_CLEAR * u + 1e-9:
+                break
+            _, j, lb = labs_x[p2]
+            if _dist((la.x, la.y), (lb.x, lb.y)) <= LABEL_CLEAR * u + 1e-9:
+                lc_pairs.append((i, j) if i < j else (j, i))
+    for i, j in sorted(lc_pairs):
+        la, lb = d.labels[i], d.labels[j]
+        F.append(_finding("label_collision", "warning", [f"label:{i}", f"label:{j}"],
+                          _union_box((la.x, la.y), (lb.x, lb.y), pad=pad),
+                          f"labels {la.text or la.net} and {lb.text or lb.net} are within one grid"))
+    db_list = sorted([(dboxes[dev.name][0], dboxes[dev.name][2], di) for di, dev in enumerate(devs)])
+    db_x0 = [t[0] for t in db_list]
+    db_max_w = max((t[1] - t[0] for t in db_list), default=0.0)
     for i, la in labs:
         p = (la.x, la.y)
-        for dev in devs:
+        lo_db = bisect.bisect_left(db_x0, p[0] - db_max_w - LABEL_CLEAR * u - 1.0)
+        hi_db = bisect.bisect_right(db_x0, p[0] + LABEL_CLEAR * u + 1.0)
+        for _, _, di in sorted(db_list[lo_db:hi_db], key=lambda t: t[2]):
+            dev = devs[di]
             if any(_dist(p, (q.x, q.y)) <= tol for q in dev.pins.values()):
                 continue                                   # attached to this device's pin
             if box_point_dist(dboxes[dev.name], p) < LABEL_CLEAR * u - 1e-9:
@@ -789,13 +1002,22 @@ def check(d: Drawing) -> list[dict]:
                                   f"label {la.text or la.net} is closer than one grid to {dev.name}"))
 
     # ---------------------------------------------------------------- info
+    j_all_ord = sorted((x, y) for x, y, _n in d.junctions)
+    ja_xs = [t[0] for t in j_all_ord]
     for i, la in labs:
         if la.kind not in ("power", "ground"):
             continue
         p = (la.x, la.y)
-        on_wire = any(on_segment(p, a, b, tol) for _i, _k, _n, a, b in segs)
-        on_pin = any(_dist(p, (q.x, q.y)) <= tol for dev in devs for q in dev.pins.values())
-        on_dot = any(_dist(p, (x, y)) <= tol for x, y, _n in d.junctions)
+        cand_s = sgrid.get((int(math.floor(p[0] / cs_s)), int(math.floor(p[1] / cs_s))), ())
+        on_wire = any(on_segment(p, segs[si][3], segs[si][4], tol) for si in cand_s)
+        on_pin = any(
+            _dist(p, (pins[pi][0], pins[pi][1])) <= tol
+            for pi in range(bisect.bisect_left(pin_xs, p[0] - tol), bisect.bisect_right(pin_xs, p[0] + tol))
+        )
+        on_dot = any(
+            _dist(p, j_all_ord[ji]) <= tol
+            for ji in range(bisect.bisect_left(ja_xs, p[0] - tol), bisect.bisect_right(ja_xs, p[0] + tol))
+        )
         if not (on_wire or on_pin or on_dot):                  # touching a foreign net is label_on_foreign_net
             F.append(_finding("detached_marker", "info", [f"label:{i}"], _union_box(p, pad=pad),
                               f"{la.kind} marker of net {la.net} touches no wire, pin or junction"))

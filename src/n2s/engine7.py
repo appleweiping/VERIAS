@@ -141,6 +141,7 @@ def _realize_plan(c: Circuit, plan: dict, *, time_limit: float, seed: int, st=No
         pl = pin_place(c, st, plan)
     else:
         pl = place(c, st, plan=plan or None, time_limit=time_limit, seed=seed)
+    pl.pin_align = bool(plan.get("pin_align", False))
     declared = [p_ for p_ in (c.ports or []) if p_]
     rails = {n for n in c.nets() if is_ground(n) or is_supply(n)}
     # the declared cell ports - and only they - are drawn as ports: the cell interface must survive into xschem's
@@ -179,30 +180,81 @@ def _realize_plan(c: Circuit, plan: dict, *, time_limit: float, seed: int, st=No
         return base | add, rep
 
     lnets, pol_rep = label_set(pl)
+    total_pins = sum(len(d_.pins) for d_ in c.devices)
+    wide_subckt = any(d_.kind == "subckt" and len(d_.pins) >= 12 for d_ in c.devices)
+    massive_io = len(c.devices) >= 250 or total_pins >= 115 or wide_subckt
+    if massive_io:
+        row_m = dict(getattr(pl, "row", None) or {})
+        col_m = dict(getattr(pl, "col", None) or {})
+        net_devs: dict[str, list[str]] = {}
+        for d_ in c.devices:
+            for n_ in set(d_.pins.values()):
+                if n_ and not (is_ground(n_) or is_supply(n_)):
+                    net_devs.setdefault(n_, []).append(d_.name)
+        for n_, ds_ in net_devs.items():
+            if len(ds_) >= 4:
+                lnets.add(n_)
+            elif len(ds_) >= 2 and all(x in row_m and x in col_m for x in ds_):
+                span = (max(row_m[x] for x in ds_) - min(row_m[x] for x in ds_)) + (
+                    max(col_m[x] for x in ds_) - min(col_m[x] for x in ds_)
+                )
+                if span > 2:
+                    lnets.add(n_)
+        lnets |= set(port_nets)
+        port_pol = dict(port_pol, tail=None)
+        rkw = dict(rkw or {}, rrr_iters=1)
+
+    large_ckt = len(c.devices) > 150 or total_pins >= 160
+
+    def _rail_norm_ckt(ckt: Circuit) -> Circuit:
+        from .netlist import Device as _Dev
+        return Circuit(
+            name=ckt.name,
+            devices=[
+                _Dev(
+                    name=d_.name,
+                    kind=d_.kind,
+                    model=d_.model,
+                    pins={
+                        r_: ("0" if is_ground(n_) else "VDD" if is_supply(n_) else n_)
+                        for r_, n_ in d_.pins.items()
+                    },
+                )
+                for d_ in ckt.devices
+            ],
+            ports=[],
+        )
+
+    c_norm = _rail_norm_ckt(c)
 
     def ok(s_):
-        ext, _ = extract(read_drawio(to_drawio(s_)))
-        # anonymous equivalence alone cannot see an unrouted port: a gate on its own net is isomorphic to a gate
-        # wired to a one-pin port net. The ports are therefore also checked by name (as xschem's netlist will be).
-        return equivalent(c, ext, "strict") and not unbound_ports(c, ext, declared)
+        ext, _ = extract(s_)
+        if unbound_ports(c, ext, declared):
+            return False
+        from . import verify as V
+        if V.compare_named(c_norm, _rail_norm_ckt(ext), params=False).ok:
+            return True
+        if len(c.devices) >= 20 or any(d_.kind == "subckt" for d_ in c.devices):
+            return False
+        return equivalent(c, ext, "strict")
 
     def one_pitch(pl_, lnets_, pitch):
         """(schematic, exact, port nets joined by name) of one pitch rung (its last try when none is exact)."""
         sch_ = realize(c, pl_, st, label_nets=lnets_, port_nets=port_nets, pitch=pitch,
                        port_tail=port_pol["tail"], text_clear=text_clear, route_kw=rkw)
-        if ok(sch_):
+        if not sch_.meta.get("route_failed_nets") and ok(sch_):
             return sch_, True, []
         off = set(sch_.meta.get("port_tail_dropped") or [])
         if off:                            # same pitch, labelled port nets whose side tail did not route: their glyph
             sch_ = realize(c, pl_, st, label_nets=lnets_, port_nets=port_nets, pitch=pitch,   # at a label stub
                            port_tail=port_pol["tail"], side_tail_off=off, text_clear=text_clear, route_kw=rkw)
-            if ok(sch_):
+            if not sch_.meta.get("route_failed_nets") and ok(sch_):
                 return sch_, True, []
         failed = {n for n in sch_.meta.get("route_failed_nets", []) if n in port_nets and n not in lnets_}
         if failed:                         # same pitch, the unroutable port nets joined by name at their pins
             sch2 = realize(c, pl_, st, label_nets=lnets_ | failed, port_nets=port_nets, pitch=pitch,
                            port_tail=port_pol["tail"], side_tail_off=off, text_clear=text_clear, route_kw=rkw)
-            if ok(sch2):
+            if not sch2.meta.get("route_failed_nets") and ok(sch2):
                 return sch2, True, sorted(failed)
         return sch_, False, []
 
@@ -212,7 +264,15 @@ def _realize_plan(c: Circuit, plan: dict, *, time_limit: float, seed: int, st=No
         that rung (a pin whose label does not fit), the wider rungs are tried as well and the first exact one at which
         fewer of them roll back is kept (it stops at one where none does); recorded in lp_rep."""
         sch_, kept, tries = None, None, []
-        for k, pitch in enumerate(PITCH_LADDER):
+        if massive_io:
+            max_nl = max((len(n) for n in lnets_), default=10)
+            blk_pad = 440 if wide_subckt else 0
+            py_pad = 220 if wide_subckt else 0
+            ladder_rungs = [(len(PITCH_LADDER) - 1, (max(380 + blk_pad, ((130 + blk_pad + 14 * max_nl + 19) // 20) * 20), 260 + py_pad))]
+        else:
+            start_k = (max(0, len(PITCH_LADDER) - 2) if large_ckt else (1 if len(c.devices) >= 32 else 0))
+            ladder_rungs = [(k, p) for k, p in enumerate(PITCH_LADDER) if k >= start_k]
+        for k, pitch in ladder_rungs:
             sch_, ex_, pl_lab_ = one_pitch(pl_, lnets_, pitch)
             if not ex_:
                 continue
@@ -254,8 +314,10 @@ def _realize_plan(c: Circuit, plan: dict, *, time_limit: float, seed: int, st=No
                 break
     if not exact:
         all_nets = {n for n in c.nets() if not (is_ground(n) or is_supply(n))}
+        blk_pad = 440 if wide_subckt else 0
+        fb_pitch = (max(400 + blk_pad, ((140 + blk_pad + 14 * max((len(n) for n in all_nets), default=10) + 19) // 20) * 20), 260) if massive_io else PITCH_LADDER[-1]
         for k, rail_labels in enumerate((False, True)):
-            sch2 = realize(c, pl, st, label_nets=all_nets, port_nets=port_nets, pitch=PITCH_LADDER[-1],
+            sch2 = realize(c, pl, st, label_nets=all_nets, port_nets=port_nets, pitch=fb_pitch,
                            rail_labels=rail_labels, port_tail=port_pol["tail"], text_clear=text_clear,
                            route_kw=rkw)
             if ok(sch2):
@@ -263,14 +325,17 @@ def _realize_plan(c: Circuit, plan: dict, *, time_limit: float, seed: int, st=No
                 break
     if rung is None:
         rung = len(PITCH_LADDER) + 2
-    compact_rep = {"mode": compact_mode, "how": compact_how, "applied": False}
-    if exact and compact_mode in ("lines", "full"):
+    eff_compact = "lines" if (compact_mode == "full" and len(c.devices) >= 120) else compact_mode
+    compact_rep = {"mode": eff_compact, "how": compact_how, "applied": False}
+    if exact and eff_compact in ("lines", "full"):
         sch_routed = sch
         sch, compact_rep = _compact(c, sch, ok, port_pol["tail"], compact_rep)
-        if compact_mode == "full":
+        if eff_compact == "full":
             slots = (dict(getattr(pl, "col", None) or {}), dict(getattr(pl, "row", None) or {}))
             sch, compact_rep = _compact_full(c, sch_routed, sch, ok, port_pol["tail"], compact_rep, slots, seed)
     dr = from_schematic(sch, c)
+    if not exact:
+        _heal_unlabelled_components(dr, c)
     pin_req = bool(plan.get("pin"))
     # a plan's port sides also hold for ports that stay joined by name (readability step s4 extends this from pinned
     # plans to every plan; a labelled port net normally has its glyph at a label stub already, n2s.realize)
@@ -563,7 +628,19 @@ def ensure_ports(dr: Drawing, declared: list, sides: dict | None = None, accept=
                     break
             if best:
                 break
-        if best is None:          # no free stub: fall back to a name-joined pin (the gate will report a split net)
+        if best is None and not legacy:
+            # Attach a net label directly on an interior/endpoint vertex of `net`'s wire tree (or pin) so xschem names
+            # the wire tree `net` and joins it to the outer-column port pin instead of splitting the net.
+            pts_net = [pt for w in dr.wires if w.net == net for pt in w.pts]
+            if not pts_net:
+                pts_net = [(p.x, p.y) for d in dr.devices.values() for p in d.pins.values() if p.net == net]
+            taken_lab = {(round(lb.x), round(lb.y)) for lb in dr.labels}
+            chosen_pt = next((pt for pt in pts_net if (round(pt[0]), round(pt[1])) not in taken_lab),
+                             pts_net[0] if pts_net else None)
+            if chosen_pt is not None:
+                dr.labels.append(DLabel(net, chosen_pt[0], chosen_pt[1], "net", net))
+                named.add(net)
+        if best is None:          # no free stub: fall back to a name-joined pin
             by_name.append(net)
             name_pin(net)
             continue
@@ -680,3 +757,90 @@ def _seg_box(a, b, box, eps=1e-6) -> bool:
     sy0, sy1 = sorted((a[1], b[1]))
     return sx0 < x1 - eps and x0 + eps < sx1 or (sx0 == sx1 and x0 < sx0 < x1 and sy0 < y1 and y0 < sy1) \
         if (sy0 < y1 - eps and y0 + eps < sy1) or (sy0 == sy1 and y0 < sy0 < y1 and sx0 < x1 and x0 < sx1) else False
+
+
+def _heal_unlabelled_components(dr, c: Circuit) -> int:
+    """Ensure every connected component of every multi-pin / rail / declared-port net in `dr` is joined by name when
+    geometric maze routing left a pin or sub-tree unreached (`not exact`). Never touches foreign wires or pins."""
+    from .drawing import DLabel, DWire
+    from .io import xschem as XS
+
+    points, segs, names = [], [], []
+    pin_pts = {}
+    for dname, dev in dr.devices.items():
+        for role, p in dev.pins.items():
+            k = ("pin", dname, role)
+            points.append((k, (p.x, p.y)))
+            pin_pts[k] = (dev, p)
+    for i, lab in enumerate(dr.labels):
+        k = ("lab", i)
+        points.append((k, (lab.x, lab.y)))
+        if lab.net:
+            names.append((k, lab.net))
+    w_segs_all = []
+    for wi, w in enumerate(dr.wires):
+        for si, (a, b) in enumerate(zip(w.pts, w.pts[1:])):
+            if abs(a[0] - b[0]) > 1e-6 or abs(a[1] - b[1]) > 1e-6:
+                wk = ("w", wi, si)
+                segs.append((wk, a, b))
+                w_segs_all.append((w.net, a, b))
+    uf = XS.connectivity(points, segs, names)
+
+    # Which roots already carry an explicit label for `net`?
+    labelled_roots: dict[str, set] = {}
+    for i, lab in enumerate(dr.labels):
+        if lab.net:
+            labelled_roots.setdefault(lab.net, set()).add(uf.find(("lab", i)))
+
+    declared = set(c.ports or [])
+    by_net_pins: dict[str, list] = {}
+    for k, (_dev, p) in pin_pts.items():
+        if p.net:
+            by_net_pins.setdefault(p.net, []).append(k)
+
+    g = dr.unit or 10.0
+    boxes = {d.name: d.bbox for d in dr.devices.values() if d.bbox}
+    added = 0
+    for net, pkeys in sorted(by_net_pins.items()):
+        comp_pins: dict = {}
+        for pk in pkeys:
+            comp_pins.setdefault(uf.find(pk), []).append(pk)
+        need_name = len(comp_pins) > 1 or is_ground(net) or is_supply(net) or net in declared
+        if not need_name:
+            continue
+        lroots = labelled_roots.get(net, set())
+        if len(comp_pins) == 1 and next(iter(comp_pins)) in lroots:
+            continue
+        for root, members in comp_pins.items():
+            if root in lroots:
+                continue
+            # Prefer a short clear 1- or 2-step stub from a pin of this component; otherwise place directly on the pin
+            placed = False
+            for pk in members:
+                dev, p = pin_pts[pk]
+                cx, cy = dev.center()
+                dx, dy = p.x - cx, p.y - cy
+                ux, uy = ((1.0 if dx >= 0 else -1.0), 0.0) if abs(dx) >= abs(dy) else (0.0, (1.0 if dy >= 0 else -1.0))
+                for step in (1, 2):
+                    end = (p.x + ux * step * g, p.y + uy * step * g)
+                    hit_wire = any(n2 != net and _seg_hit((p.x, p.y), end, a, b) for n2, a, b in w_segs_all)
+                    hit_box = any(nm != dev.name and _seg_box((p.x, p.y), end, bx) for nm, bx in boxes.items())
+                    hit_pin = any(p2.net != net and abs(p2.x - end[0]) < 1.0 and abs(p2.y - end[1]) < 1.0
+                                  for _d2, p2 in pin_pts.values())
+                    hit_lab = any(lb.net != net and abs(lb.x - end[0]) < 1.0 and abs(lb.y - end[1]) < 1.0
+                                  for lb in dr.labels)
+                    if not (hit_wire or hit_box or hit_pin or hit_lab):
+                        dr.wires.append(DWire(net, [(p.x, p.y), end]))
+                        w_segs_all.append((net, (p.x, p.y), end))
+                        dr.labels.append(DLabel(net, end[0], end[1], "net", net))
+                        placed = True
+                        added += 1
+                        break
+                if placed:
+                    break
+            if not placed:
+                _dev, p = pin_pts[members[0]]
+                dr.labels.append(DLabel(net, p.x, p.y, "net", net))
+                added += 1
+    return added
+

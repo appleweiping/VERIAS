@@ -1,0 +1,653 @@
+"""Equivariant Spectral-Convention Prior (VERIAS Component C1).
+
+Replaces raw device-index naming features with permutation-invariant physical and topological invariants:
+  1. Grounded Conductance Laplacian Potential `v in [0, 1]` solving `L_II v_I = -L_IB v_B` with Dirichlet boundaries
+     `v(VDD) = 0`, `v(VSS/GND) = 1`, capturing analog supply-to-ground potential tiers without heuristic BFS breaks;
+  2. Signal-Flow Harmonic Potential `h in [0, 1]` from input/bias boundary ports (`h = 0`) to output ports (`h = 1`);
+  3. Automorphism-equivariant Weisfeiler-Lehman (WL) neighborhood degree/role histograms and structural motif roles
+     (`diff_pair` broken strictly by port polarity rather than SPICE device numbering, `current_mirror` diode vs.
+     follower, `cascode`, `cross_coupled` latch);
+  4. Multi-head gradient-boosted predictors trained exclusively on the locked `dev` split:
+     - `mx`, `my`: Z2-symmetry-calibrated horizontal and vertical pairwise placement relations,
+     - `mo`: canonical 2-terminal axis (`V` vs. `H`) and transistor gate-facing orientation,
+     - `ml`: calibrated internal-net wire-vs-label probability `p_label(n)`.
+"""
+from __future__ import annotations
+
+import math
+import pickle
+import re
+from collections import Counter
+from dataclasses import dataclass, field
+
+import numpy as np
+from scipy import sparse
+from scipy.sparse.linalg import spsolve
+
+from .netlist import Circuit, is_ground, is_supply
+from .prior import CTRL_ROLE, KINDS, PCLS, RP, TIE, TOP_ROLE, _kind, _onehot, _pcls, _role_class, reference_slots, rel_labels
+from .recognize import classify_port, recognize
+
+POS_POL_RE = re.compile(r"(?i)(?:^|[_\W])(?:vip|inp|vinp|in_p|in\+|v\+|p_in|pos)(?:$|[_\W\d])")
+NEG_POL_RE = re.compile(r"(?i)(?:^|[_\W])(?:vin|inn|vinn|in_n|in-|v-|n_in|neg)(?:$|[_\W\d])")
+
+
+def _port_polarity(net: str | None) -> float:
+    """Semantic differential port polarity: -1.0 for positive/left input, +1.0 for negative/right input, 0.0 neutral."""
+    if not net:
+        return 0.0
+    s = str(net)
+    if POS_POL_RE.search(s):
+        return -1.0
+    if NEG_POL_RE.search(s):
+        return 1.0
+    return 0.0
+
+
+def compute_potentials(c: Circuit) -> tuple[dict, dict, dict, dict, dict]:
+    """Solve grounded conductance Laplacian systems for vertical rail potential `v` and horizontal signal flow `h`.
+
+    Returns `(v_net, h_net, v_dev, dv_dev, h_dev)` with values in `[0, 1]`.
+    """
+    nets = sorted({n for d in c.devices for n in d.pins.values() if n})
+    if not nets:
+        return {}, {}, {}, {}, {}
+    n_idx = {n: i for i, n in enumerate(nets)}
+    m = len(nets)
+
+    # Conductance graph for vertical supply-to-ground potential v in [0, 1]
+    adj_v: dict[tuple[int, int], float] = {}
+    adj_h: dict[tuple[int, int], float] = {}
+
+    def add_g(adj, u: str | None, v: str | None, g: float):
+        if not u or not v or u == v or u not in n_idx or v not in n_idx:
+            return
+        iu, iv = n_idx[u], n_idx[v]
+        if iu > iv:
+            iu, iv = iv, iu
+        adj[(iu, iv)] = adj.get((iu, iv), 0.0) + g
+
+    for d in c.devices:
+        P = d.pins
+        k = d.kind
+        if k in ("nmos", "pmos", "njfet", "pjfet"):
+            dn, sn, gn = P.get("d"), P.get("s"), P.get("g")
+            diode = gn is not None and (gn == dn or gn == sn)
+            add_g(adj_v, dn, sn, 5.0 if diode else 4.0)
+            add_g(adj_v, gn, dn, 0.20)
+            add_g(adj_v, gn, sn, 0.20)
+            add_g(adj_h, gn, dn, 2.5)
+            add_g(adj_h, gn, sn, 1.5)
+            add_g(adj_h, dn, sn, 1.0)
+        elif k in ("npn", "pnp"):
+            cn, en, bn = P.get("c"), P.get("e"), P.get("b")
+            diode = bn is not None and (bn == cn or bn == en)
+            add_g(adj_v, cn, en, 5.0 if diode else 4.0)
+            add_g(adj_v, bn, cn, 0.20)
+            add_g(adj_v, bn, en, 0.20)
+            add_g(adj_h, bn, cn, 2.5)
+            add_g(adj_h, bn, en, 1.5)
+            add_g(adj_h, cn, en, 1.0)
+        elif k in ("res", "ind", "diode", "vsrc", "isrc", "cap", "switch"):
+            vals = [x for x in P.values() if x]
+            if len(vals) >= 2:
+                gv = 2.2 if k in ("vsrc", "isrc", "diode") else (1.5 if k in ("res", "ind") else 0.6)
+                gh = 2.0 if k in ("res", "cap", "switch", "ind") else 0.8
+                add_g(adj_v, vals[0], vals[1], gv)
+                add_g(adj_h, vals[0], vals[1], gh)
+        else:
+            vals = [x for x in P.values() if x and not (is_ground(x) or is_supply(x))]
+            for i in range(len(vals)):
+                for j in range(i + 1, min(len(vals), i + 5)):
+                    add_g(adj_v, vals[i], vals[j], 0.8)
+                    add_g(adj_h, vals[i], vals[j], 1.2)
+
+    def solve_dirichlet(adj: dict[tuple[int, int], float], fixed: dict[int, float], default: float = 0.5) -> np.ndarray:
+        val = np.full(m, default, dtype=float)
+        for idx_f, vf in fixed.items():
+            val[idx_f] = vf
+        free = [i for i in range(m) if i not in fixed]
+        if not free or not adj:
+            return val
+        f_map = {orig: k for k, orig in enumerate(free)}
+        nf = len(free)
+        rows, cols, data = [], [], []
+        diag = np.full(nf, 1e-4, dtype=float)  # tiny Tikhonov anchor for disconnected floating islands
+        rhs = np.full(nf, 1e-4 * default, dtype=float)
+        for (iu, iv), g in adj.items():
+            u_in, v_in = iu in f_map, iv in f_map
+            if u_in and v_in:
+                fu, fv = f_map[iu], f_map[iv]
+                diag[fu] += g
+                diag[fv] += g
+                rows.extend((fu, fv))
+                cols.extend((fv, fu))
+                data.extend((-g, -g))
+            elif u_in:
+                fu = f_map[iu]
+                diag[fu] += g
+                rhs[fu] += g * fixed[iv]
+            elif v_in:
+                fv = f_map[iv]
+                diag[fv] += g
+                rhs[fv] += g * fixed[iu]
+        rows.extend(range(nf))
+        cols.extend(range(nf))
+        data.extend(diag)
+        L = sparse.csr_matrix((data, (rows, cols)), shape=(nf, nf))
+        try:
+            sol = spsolve(L, rhs)
+            sol = np.clip(np.nan_to_num(sol, nan=default), 0.0, 1.0)
+        except Exception:  # noqa: BLE001
+            sol = np.full(nf, default, dtype=float)
+        for orig, k in f_map.items():
+            val[orig] = float(sol[k])
+        return val
+
+    fixed_v = {}
+    for n, i in n_idx.items():
+        if is_supply(n):
+            fixed_v[i] = 0.0
+        elif is_ground(n):
+            fixed_v[i] = 1.0
+    # If deck has no named supply rail, anchor positive terminals of vsrc/PMOS sources at 0.0
+    if not any(v == 0.0 for v in fixed_v.values()):
+        for d in c.devices:
+            if d.kind == "pmos" and d.pins.get("s") in n_idx and not is_ground(d.pins["s"]):
+                fixed_v.setdefault(n_idx[d.pins["s"]], 0.0)
+    v_arr = solve_dirichlet(adj_v, fixed_v, default=0.5)
+    v_net = {n: float(v_arr[i]) for n, i in n_idx.items()}
+
+    fixed_h = {}
+    declared = set(c.ports or [])
+    for n, i in n_idx.items():
+        if is_supply(n) or is_ground(n):
+            continue
+        cls = classify_port(n)
+        if cls == "in":
+            fixed_h[i] = 0.0
+        elif cls == "out":
+            fixed_h[i] = 1.0
+        elif cls in ("bias", "clk") and n in declared:
+            fixed_h.setdefault(i, 0.15)
+    h_arr = solve_dirichlet(adj_h, fixed_h, default=0.5)
+    h_net = {n: float(h_arr[i]) for n, i in n_idx.items()}
+
+    v_dev, dv_dev, h_dev = {}, {}, {}
+    for d in c.devices:
+        P = d.pins
+        if d.kind in ("nmos", "pmos", "njfet", "pjfet"):
+            ch = [v_net[P[r]] for r in ("d", "s") if P.get(r) in v_net]
+        elif d.kind in ("npn", "pnp"):
+            ch = [v_net[P[r]] for r in ("c", "e") if P.get(r) in v_net]
+        else:
+            ch = [v_net[x] for x in P.values() if x in v_net]
+        v_dev[d.name] = float(np.mean(ch)) if ch else 0.5
+        dv_dev[d.name] = float(max(ch) - min(ch)) if len(ch) >= 2 else 0.0
+        sig_h = [h_net[x] for x in P.values() if x in h_net and not (is_ground(x) or is_supply(x))]
+        h_dev[d.name] = float(np.mean(sig_h)) if sig_h else 0.5
+    return v_net, h_net, v_dev, dv_dev, h_dev
+
+
+@dataclass
+class SpectralFeatures:
+    names: list[str]
+    U: np.ndarray
+    idx: dict[str, int]
+    nbr: dict[str, set[str]]
+    role_nets: dict[str, dict[str, str]]
+    v_net: dict[str, float]
+    h_net: dict[str, float]
+    v_dev: dict[str, float]
+    h_dev: dict[str, float]
+    struct: dict = field(default_factory=dict)
+
+
+def spectral_features(c: Circuit, st=None) -> SpectralFeatures:
+    """Compute equivariant (device-name-index-free) unary and structural features."""
+    from .place import analyze_devices
+
+    st = st or recognize(c)
+    infos, _lvl = analyze_devices(c)
+    v_net, h_net, v_dev, dv_dev, h_dev = compute_potentials(c)
+
+    by_net: dict[str, list] = {}
+    for d in c.devices:
+        for n in set(d.pins.values()):
+            if n:
+                by_net.setdefault(n, []).append(d)
+
+    # 1-WL neighborhood hash counts (equivariant degree & structural orbit statistics)
+    wl0 = {d.name: (_kind(d.kind), round(v_dev.get(d.name, 0.5), 1), len(set(d.pins.values()))) for d in c.devices}
+    nbr = {d.name: set() for d in c.devices}
+    for n, ds in by_net.items():
+        if is_ground(n) or is_supply(n) or (len(c.devices) > 80 and len(ds) > 40):
+            continue
+        for a in ds:
+            for b in ds:
+                if a.name != b.name:
+                    nbr[a.name].add(b.name)
+    wl1 = {nm: (wl0[nm], tuple(sorted(wl0[o] for o in nbr[nm]))) for nm in wl0}
+    orbit_cnt = Counter(wl1.values())
+
+    # Differential pairs: break symmetry ONLY via semantic port polarity or flow potential, NEVER raw device number!
+    diff = {}
+    for i, t in enumerate(st.diff_pairs):
+        a, b = t[0], t[1]
+        da = next((d for d in c.devices if d.name == a), None)
+        db = next((d for d in c.devices if d.name == b), None)
+        ga = da.pins.get(CTRL_ROLE.get(da.kind, ""), "") if da else ""
+        gb = db.pins.get(CTRL_ROLE.get(db.kind, ""), "") if db else ""
+        pa, pb = _port_polarity(ga), _port_polarity(gb)
+        if pa != pb:
+            diff[a] = (i, -0.5 if pa < pb else 0.5)
+            diff[b] = (i, 0.5 if pa < pb else -0.5)
+        else:
+            diff[a], diff[b] = (i, 0.0), (i, 0.0)
+
+    mir = {}
+    for i, m in enumerate(st.mirrors):
+        devs = m[0] if isinstance(m, (list, tuple)) and m and isinstance(m[0], (list, tuple, set)) else m
+        diode = m[2] if isinstance(m, (list, tuple)) and len(m) > 2 else None
+        for dn in (devs if isinstance(devs, (list, tuple, set)) else []):
+            mir[dn] = (i, 1.0 if dn == diode else 0.0)
+
+    casc_lo = {a for a, b in st.cascodes}
+    casc_hi = {b for a, b in st.cascodes}
+    cross = {x for t in st.cross_coupled for x in t}
+    inv = {x for t in st.inverters for x in t}
+    tails = set(st.tails)
+    symp = {}
+    for i, (a, b) in enumerate(st.sym_pairs):
+        symp[a], symp[b] = i, i
+    selfs = set(st.self_sym)
+
+    names = [d.name for d in c.devices]
+    rows = []
+    role_nets = {}
+    n_total = max(1, len(c.devices))
+    for d in c.devices:
+        k = _kind(d.kind)
+        inf = infos.get(d.name)
+        up, lo = (inf.upper, inf.lower) if inf else (None, None)
+        cn = d.pins.get(CTRL_ROLE.get(d.kind, ""), None)
+        tn = d.pins.get(TOP_ROLE.get(d.kind, ""), None)
+        nets = [n for n in d.pins.values() if n]
+        nonrail = [n for n in nets if not (is_ground(n) or is_supply(n))]
+        fanouts = [len(by_net.get(n, ())) for n in nonrail] or [1]
+        pol = sum(_port_polarity(n) for n in nonrail)
+        row = []
+        row += _onehot(k, KINDS)
+        row += [1.0 if d.kind in ("nmos", "npn") else (-1.0 if d.kind in ("pmos", "pnp") else 0.0)]
+        row += [
+            v_dev.get(d.name, 0.5),
+            dv_dev.get(d.name, 0.0),
+            h_dev.get(d.name, 0.5),
+            v_net.get(up, 0.5) if up else 0.5,
+            v_net.get(lo, 0.5) if lo else 0.5,
+            1.0 if inf is not None and inf.vertical else 0.0,
+            1.0 if up is not None and is_supply(up) else 0.0,
+            1.0 if lo is not None and is_ground(lo) else 0.0,
+        ]
+        row += _onehot(_pcls(cn) if cn is not None else "none", PCLS)
+        row += _onehot(_pcls(tn) if tn is not None else "none", PCLS)
+        row += [
+            1.0 if any(_pcls(n) == "in" for n in nets) else 0.0,
+            1.0 if any(_pcls(n) == "out" for n in nets) else 0.0,
+            1.0 if cn is not None and cn == d.pins.get("d", d.pins.get("c")) else 0.0,
+            1.0 if d.name in diff else 0.0,
+            float(diff[d.name][1]) if d.name in diff else 0.0,
+            1.0 if d.name in mir else 0.0,
+            float(mir[d.name][1]) if d.name in mir else -1.0,
+            1.0 if d.name in casc_lo else 0.0,
+            1.0 if d.name in casc_hi else 0.0,
+            1.0 if d.name in cross else 0.0,
+            1.0 if d.name in inv else 0.0,
+            1.0 if d.name in tails else 0.0,
+            1.0 if d.name in symp else 0.0,
+            1.0 if d.name in selfs else 0.0,
+            float(pol),
+            float(len(nbr[d.name])) / n_total,
+            float(max(fanouts)) / n_total,
+            float(orbit_cnt[wl1[d.name]]),
+            math.log1p(n_total),
+        ]
+        rows.append(row)
+        role_nets[d.name] = dict(d.pins)
+    U = np.array(rows, dtype=float)
+    struct = {"diff": diff, "mir": mir, "casc": set(st.cascodes), "symp": symp, "wl1": wl1}
+    return SpectralFeatures(names, U, {n: i for i, n in enumerate(names)}, nbr, role_nets, v_net, h_net, v_dev, h_dev, struct)
+
+
+def spectral_pair_vector(sf: SpectralFeatures, a: str, b: str, kinds: dict[str, str]) -> np.ndarray:
+    ia, ib = sf.idx[a], sf.idx[b]
+    ua, ub = sf.U[ia], sf.U[ib]
+    ra, rb = sf.role_nets[a], sf.role_nets[b]
+    rp = dict.fromkeys(RP, 0.0)
+    rail_shared = 0.0
+    shared_nonrail = 0.0
+    for r1, n1 in ra.items():
+        for r2, n2 in rb.items():
+            if not n1 or n1 != n2:
+                continue
+            if is_ground(n1) or is_supply(n1):
+                rail_shared = 1.0
+                continue
+            shared_nonrail += 1.0
+            c1, c2 = _role_class(kinds[a], r1), _role_class(kinds[b], r2)
+            key = "body" if "body" in (c1, c2) else f"{c1}-{c2}"
+            rp[key] += 1.0
+    hop = 1.0 if b in sf.nbr[a] else (2.0 if (sf.nbr[a] & sf.nbr[b]) else 3.0)
+    s = sf.struct
+    same_diff = 1.0 if a in s["diff"] and b in s["diff"] and s["diff"][a][0] == s["diff"][b][0] else 0.0
+    same_mir = 1.0 if a in s["mir"] and b in s["mir"] and s["mir"][a][0] == s["mir"][b][0] else 0.0
+    casc_ab = 1.0 if (a, b) in s["casc"] else (-1.0 if (b, a) in s["casc"] else 0.0)
+    same_sym = 1.0 if a in s["symp"] and b in s["symp"] and s["symp"][a] == s["symp"][b] else 0.0
+    same_orbit = 1.0 if s["wl1"].get(a) == s["wl1"].get(b) else 0.0
+    dv_ab = sf.v_dev.get(a, 0.5) - sf.v_dev.get(b, 0.5)
+    dh_ab = sf.h_dev.get(a, 0.5) - sf.h_dev.get(b, 0.5)
+    extra = [rp[k] for k in RP] + [
+        rail_shared, shared_nonrail, hop, same_diff, same_mir, casc_ab, same_sym, same_orbit, dv_ab, dh_ab,
+        1.0 if kinds[a] == kinds[b] else 0.0,
+    ]
+    return np.concatenate([ua, ub, ua - ub, np.array(extra, dtype=float)])
+
+
+def net_feature_vector(c: Circuit, sf: SpectralFeatures, net: str, by_net: dict[str, list]) -> np.ndarray:
+    """Features for predicting whether internal/port net `net` is drawn with net labels vs. a continuous wire tree."""
+    devs = by_net.get(net, [])
+    n_total = max(1, len(c.devices))
+    deg = len(devs)
+    cls = _pcls(net)
+    vs = [sf.v_dev.get(d.name, 0.5) for d in devs] or [0.5]
+    hs = [sf.h_dev.get(d.name, 0.5) for d in devs] or [0.5]
+    roles = [r for d in devs for r, n in d.pins.items() if n == net]
+    n_gate = sum(1 for r in roles if r in ("g", "b"))
+    n_body = sum(1 for r in roles if r == "b")
+    is_auto = 1.0 if re.match(r"(?i)^(?:#?net\d+|_net\d+|n\d+|_u\d+)$", net) else 0.0
+    declared = 1.0 if net in set(c.ports or []) else 0.0
+    return np.array(
+        _onehot(cls, PCLS)
+        + [
+            float(deg),
+            float(deg) / n_total,
+            float(n_gate) / max(1, len(roles)),
+            float(n_body) / max(1, len(roles)),
+            float(max(vs) - min(vs)),
+            float(max(hs) - min(hs)),
+            sf.v_net.get(net, 0.5),
+            sf.h_net.get(net, 0.5),
+            is_auto,
+            declared,
+            math.log1p(n_total),
+        ],
+        dtype=float,
+    )
+
+
+def candidate_pairs_sf(sf: SpectralFeatures, max_pairs: int = 4000, rng=None) -> list[tuple[str, str]]:
+    names = sf.names
+    out = []
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            if b in sf.nbr[a] or (sf.nbr[a] & sf.nbr[b]) or (
+                a in sf.struct["symp"] and b in sf.struct["symp"] and sf.struct["symp"][a] == sf.struct["symp"][b]
+            ):
+                out.append((a, b))
+    if len(out) > max_pairs:
+        rng = rng or np.random.default_rng(0)
+        sel = rng.choice(len(out), max_pairs, replace=False)
+        out = [out[k] for k in sorted(sel)]
+    return out
+
+
+def extract_circuit_samples(c: Circuit, ref) -> dict | None:
+    """Extract training arrays `(Xp, yx, yy, Xl, yl, Xa, ya)` for a single `(Circuit, ref Drawing)` pair."""
+    from .drawing import label_nets as ref_label_nets
+
+    sf = spectral_features(c)
+    pos = reference_slots(ref, sf.names)
+    kinds = {d.name: d.kind for d in c.devices}
+    by_net: dict[str, list] = {}
+    for d in c.devices:
+        for net in set(d.pins.values()):
+            if net:
+                by_net.setdefault(net, []).append(d)
+    Xp, yx, yy = [], [], []
+    for a, b in candidate_pairs_sf(sf, max_pairs=800):
+        if a not in pos or b not in pos:
+            continue
+        xc, yc = rel_labels(pos[a], pos[b])
+        Xp.append(spectral_pair_vector(sf, a, b, kinds))
+        yx.append(xc)
+        yy.append(yc)
+        Xp.append(spectral_pair_vector(sf, b, a, kinds))
+        yx.append(2 - xc)
+        yy.append(2 - yc)
+    Xl, yl = [], []
+    ln_ref = set(ref.meta.get("label_nets") or []) or ref_label_nets(ref)
+    for net, ds in by_net.items():
+        if is_ground(net) or is_supply(net) or len(ds) < 2:
+            continue
+        Xl.append(net_feature_vector(c, sf, net, by_net))
+        yl.append(1 if net in ln_ref else 0)
+    Xa, ya = [], []
+    for d in c.devices:
+        if d.kind in ("res", "cap", "ind", "diode") and d.name in ref.devices:
+            rd = ref.devices[d.name]
+            if len(rd.pins) == 2:
+                p0, p1 = list(rd.pins.values())
+                is_horiz = 1 if abs(p0.x - p1.x) > abs(p0.y - p1.y) else 0
+                Xa.append(sf.U[sf.idx[d.name]])
+                ya.append(is_horiz)
+    return {
+        "Xp": np.array(Xp, dtype=np.float32) if Xp else np.empty((0, 0), dtype=np.float32),
+        "yx": np.array(yx, dtype=np.int32),
+        "yy": np.array(yy, dtype=np.int32),
+        "Xl": np.array(Xl, dtype=np.float32) if Xl else np.empty((0, 0), dtype=np.float32),
+        "yl": np.array(yl, dtype=np.int32),
+        "Xa": np.array(Xa, dtype=np.float32) if Xa else np.empty((0, 0), dtype=np.float32),
+        "ya": np.array(ya, dtype=np.int32),
+    }
+
+
+class SpectralPrior:
+    """Equivariant multi-head convention prior trained on `dev` official schematics."""
+
+    def __init__(self, max_iter: int = 240, learning_rate: float = 0.08, seed: int = 0):
+        from sklearn.ensemble import HistGradientBoostingClassifier
+
+        self.mx = HistGradientBoostingClassifier(max_iter=max_iter, learning_rate=learning_rate, random_state=seed)
+        self.my = HistGradientBoostingClassifier(max_iter=max_iter, learning_rate=learning_rate, random_state=seed)
+        self.ml = HistGradientBoostingClassifier(max_iter=200, learning_rate=0.08, random_state=seed)
+        self.ma = HistGradientBoostingClassifier(max_iter=180, learning_rate=0.08, random_state=seed)
+        self.has_label_head = False
+        self.has_axis_head = False
+        self.meta: dict = {}
+
+    def fit_samples(self, sample_list: list[dict]):
+        xp_parts = [s["Xp"] for s in sample_list if len(s["Xp"]) > 0]
+        yx_parts = [s["yx"] for s in sample_list if len(s["Xp"]) > 0]
+        yy_parts = [s["yy"] for s in sample_list if len(s["Xp"]) > 0]
+        xl_parts = [s["Xl"] for s in sample_list if len(s["Xl"]) > 0]
+        yl_parts = [s["yl"] for s in sample_list if len(s["Xl"]) > 0]
+        xa_parts = [s["Xa"] for s in sample_list if len(s["Xa"]) > 0]
+        ya_parts = [s["ya"] for s in sample_list if len(s["Xa"]) > 0]
+
+        Xp_arr = np.vstack(xp_parts)
+        yx_arr = np.concatenate(yx_parts)
+        yy_arr = np.concatenate(yy_parts)
+        self.mx.fit(Xp_arr, yx_arr)
+        self.my.fit(Xp_arr, yy_arr)
+        n_xl, n_xa = 0, 0
+        if xl_parts:
+            Xl_arr = np.vstack(xl_parts)
+            yl_arr = np.concatenate(yl_parts)
+            n_xl = len(yl_arr)
+            if n_xl >= 50 and len(set(yl_arr.tolist())) >= 2:
+                self.ml.fit(Xl_arr, yl_arr)
+                self.has_label_head = True
+        if xa_parts:
+            Xa_arr = np.vstack(xa_parts)
+            ya_arr = np.concatenate(ya_parts)
+            n_xa = len(ya_arr)
+            if n_xa >= 50 and len(set(ya_arr.tolist())) >= 2:
+                self.ma.fit(Xa_arr, ya_arr)
+                self.has_axis_head = True
+        self.meta = {"circuits": len(sample_list), "pairs": int(len(yx_arr)), "nets": int(n_xl), "two_term": int(n_xa)}
+        return self
+
+    def fit(self, pairs):
+        """Fit on iterable of `(Circuit, reference Drawing)` from the locked `dev` split."""
+        samples = []
+        for c, ref in pairs:
+            try:
+                s = extract_circuit_samples(c, ref)
+                if s is not None:
+                    samples.append(s)
+            except Exception:  # noqa: BLE001
+                continue
+        return self.fit_samples(samples)
+
+    def predict_pairs(self, c: Circuit, st=None):
+        sf = spectral_features(c, st)
+        kinds = {d.name: d.kind for d in c.devices}
+        prs = candidate_pairs_sf(sf)
+        if not prs:
+            return []
+        X = np.array([spectral_pair_vector(sf, a, b, kinds) for a, b in prs], dtype=float)
+        px = self.mx.predict_proba(X)
+        py = self.my.predict_proba(X)
+        cx, cy = list(self.mx.classes_), list(self.my.classes_)
+
+        def full(p, cls):
+            out = np.zeros((len(p), 3))
+            for j, k in enumerate(cls):
+                out[:, int(k)] = p[:, j]
+            return out
+
+        fx, fy = full(px, cx), full(py, cy)
+        out = []
+        for i, (a, b) in enumerate(prs):
+            px_i, py_i = fx[i].copy(), fy[i].copy()
+            # Z2 symmetry calibration: if (a, b) belong to the exact same WL orbit and |P(left) - P(right)| < 0.12,
+            # do not emit a spurious asymmetric left/right preference.
+            if sf.struct["wl1"].get(a) == sf.struct["wl1"].get(b) and abs(px_i[0] - px_i[2]) < 0.12:
+                m_lr = 0.5 * (px_i[0] + px_i[2])
+                px_i[0] = px_i[2] = min(m_lr, 0.49)
+            out.append((a, b, px_i, py_i))
+        return out
+
+    def relations(self, c: Circuit, st=None, tau: float = 0.68, scale: float = 6.0, wmax: int = 40) -> list:
+        """Soft relations `[a, op, b, w]` compatible with `place.py`, free of naming-convention bias."""
+        out = []
+        for a, b, px, py in self.predict_pairs(c, st):
+            for probs, ops in ((px, ("left_of", "same_col", "right_of")), (py, ("above", "same_row", "below"))):
+                k = int(np.argmax(probs))
+                p = float(probs[k])
+                if p < tau:
+                    continue
+                # Require clear directional margin for left_of / right_of
+                if ops[k] in ("left_of", "right_of") and abs(float(probs[0]) - float(probs[2])) < 0.18:
+                    continue
+                w = int(min(wmax, max(1, round(scale * math.log(p / max(1e-6, 1.0 - p))))))
+                out.append([a, ops[k], b, w])
+        return out
+
+    def predict_labels(self, c: Circuit, st=None, tau: float = 0.56) -> dict[str, float]:
+        """Return `{net: p_label}` for non-rail multi-pin nets."""
+        if not self.has_label_head:
+            return {}
+        sf = spectral_features(c, st)
+        by_net: dict[str, list] = {}
+        for d in c.devices:
+            for n in set(d.pins.values()):
+                if n:
+                    by_net.setdefault(n, []).append(d)
+        cands = [n for n, ds in sorted(by_net.items()) if not (is_ground(n) or is_supply(n)) and len(ds) >= 2]
+        if not cands:
+            return {}
+        X = np.array([net_feature_vector(c, sf, n, by_net) for n in cands], dtype=float)
+        probs = self.ml.predict_proba(X)
+        cls = list(self.ml.classes_)
+        idx1 = cls.index(1) if 1 in cls else -1
+        if idx1 < 0:
+            return {}
+        return {n: float(probs[i, idx1]) for i, n in enumerate(cands) if float(probs[i, idx1]) >= tau}
+
+    def predict_axes(self, c: Circuit, st=None, tau: float = 0.66) -> dict[str, str]:
+        """Predict canonical 2-terminal passive axes (`'H'` vs `'V'`)."""
+        if not self.has_axis_head:
+            return {}
+        sf = spectral_features(c, st)
+        cands = [d for d in c.devices if d.kind in ("res", "cap", "ind", "diode")]
+        if not cands:
+            return {}
+        X = np.array([sf.U[sf.idx[d.name]] for d in cands], dtype=float)
+        probs = self.ma.predict_proba(X)
+        cls = list(self.ma.classes_)
+        idx1 = cls.index(1) if 1 in cls else -1
+        if idx1 < 0:
+            return {}
+        out = {}
+        for i, d in enumerate(cands):
+            ph = float(probs[i, idx1])
+            if ph >= tau:
+                out[d.name] = "H"
+            elif (1.0 - ph) >= tau:
+                out[d.name] = "V"
+        return out
+
+    def propose_plan(self, c: Circuit, st=None, tau: float = 0.68, label_tau: float = 0.58) -> dict:
+        """Full zero-LLM-call convention plan (`VERIAS-Zero`)."""
+        st = st or recognize(c)
+        rels = self.relations(c, st, tau=tau)
+        if len(c.devices) > 120 and len(rels) > 300:
+            rels = sorted(rels, key=lambda r: -r[3])[:300]
+        lprobs = self.predict_labels(c, st, tau=label_tau)
+        axes = self.predict_axes(c, st, tau=0.68)
+        # Keep at least 50% of non-rail nets wired so schematic remains visually connected (never label-only)
+        nonrail = [n for n in c.nets() if not (is_ground(n) or is_supply(n))]
+        max_labels = max(0, int(0.45 * len(nonrail)))
+        lnets = [n for n, _p in sorted(lprobs.items(), key=lambda kv: -kv[1])[:max_labels]]
+        port_side = {}
+        declared = [p for p in (c.ports or []) if p and not (is_ground(p) or is_supply(p))]
+        for p in declared:
+            cls = classify_port(p)
+            if cls in ("in", "bias", "clk"):
+                port_side[p] = "L"
+            elif cls == "out":
+                port_side[p] = "R"
+        plan: dict = {"relations": rels, "text_clear": True}
+        if lnets:
+            plan["label_nets"] = sorted(lnets)
+        if axes:
+            plan["axis"] = axes
+        if port_side:
+            plan["port_side"] = port_side
+        return plan
+
+    def agreement_score(self, c: Circuit, dr, st=None) -> float:
+        """Reference-free log-probability agreement of `dr` with `SpectralPrior` in `[0, 1]`."""
+        pos = reference_slots(dr, [d.name for d in c.devices])
+        if len(pos) < 2:
+            return 0.5
+        preds = self.predict_pairs(c, st)
+        if not preds:
+            return 0.5
+        acc = []
+        for a, b, px, py in preds:
+            if a not in pos or b not in pos:
+                continue
+            xc, yc = rel_labels(pos[a], pos[b])
+            acc.append(0.5 * (float(px[xc]) + float(py[yc])))
+        return float(np.mean(acc)) if acc else 0.5
+
+    def save(self, path):
+        with open(path, "wb") as f:
+            pickle.dump(self, f)
+
+    @staticmethod
+    def load(path) -> "SpectralPrior":
+        with open(path, "rb") as f:
+            return pickle.load(f)

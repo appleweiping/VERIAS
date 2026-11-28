@@ -184,7 +184,8 @@ def _subcircuit_symbol(model: str, block: XS.HouseSym, ports: list, defaults: di
 
 
 def write_design(top_drawing, circuit: Circuit, deck_text: str, out_dir, *, time_limit: float = 5.0,
-                 top_name: str = "design") -> dict:
+                 top_name: str = "design", cell_cache: dict | None = None) -> dict:
+    import copy
     from ..engine7 import realize_plan
 
     out = Path(out_dir)
@@ -243,12 +244,19 @@ def write_design(top_drawing, circuit: Circuit, deck_text: str, out_dir, *, time
         path.write_text(XS.records_to_sch(wires, recs), encoding="utf-8", newline="\n")
         return path
 
+    cell_tl = min(float(time_limit), 0.6 if len(cells) >= 5 else 3.0)
     for m in cells:                                   # children first
         cc = cell_circuit(circuit, m)
-        r = realize_plan(cc, {}, time_limit=time_limit)
-        p = write(r.drawing, cc, out / f"{m}.sch")
-        info["cells"][m] = {"sch": str(p), "rung": r.rung, "devices": len(cc.devices)}
-        added = [k.name for k in XS.missing_couplings(r.drawing, cc)]     # K cards: written by drawing_to_records
+        if cell_cache is not None and m in cell_cache:
+            cell_dr, cell_rung = copy.deepcopy(cell_cache[m][0]), cell_cache[m][1]
+        else:
+            r = realize_plan(cc, {"text_clear": True}, time_limit=cell_tl)
+            cell_dr, cell_rung = r.drawing, r.rung
+            if cell_cache is not None:
+                cell_cache[m] = (copy.deepcopy(cell_dr), cell_rung)
+        p = write(cell_dr, cc, out / f"{m}.sch")
+        info["cells"][m] = {"sch": str(p), "rung": cell_rung, "devices": len(cc.devices)}
+        added = [k.name for k in XS.missing_couplings(cell_dr, cc)]       # K cards: written by drawing_to_records
         if added:
             info["cells"][m]["couplings_added"] = added
     top = write(top_drawing, circuit, out / f"{top_name}.sch")

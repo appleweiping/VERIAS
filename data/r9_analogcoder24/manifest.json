@@ -1,0 +1,694 @@
+{
+  "pairs": [
+    {
+      "id": "ac_01_amplifier",
+      "task_id": 1,
+      "level": "Easy",
+      "type": "Amplifier",
+      "description": "a single-stage common-source amplifier with resistive load R",
+      "ports": [
+        "Vin",
+        "Vout"
+      ],
+      "model_lines": [
+        ".model nmos_model nmos (kp=0.0001 level=1 vto=0.5)"
+      ],
+      "sub_models": {},
+      "sim_ref": {
+        "ok": true,
+        "returncode": 0,
+        "voltages": {
+          "vin": 1.5,
+          "vout": 2.5
+        },
+        "log_tail": "\nNote: No compatibility mode selected!\n\n\nCircuit: * ngspice verification deck\n\nDoing analysis at TEMP = 27.000000 and TNOM = 27.000000\n\nUsing transient initial conditions\n\nNo. of Data Rows : 211\nvp_0 = 1.500000e+00\nvp_1 = 2.500000e+00\nngspice-42 done\n\nUsing SPARSE 1.3 as Direct Linear Solver\n"
+      }
+    },
+    {
+      "id": "ac_02_amplifier",
+      "task_id": 2,
+      "level": "Easy",
+      "type": "Amplifier",
+      "description": "A three-stage amplifier with single input and output (each stage is common-source with resistive load)",
+      "ports": [
+        "Vin",
+        "Vout"
+      ],
+      "model_lines": [
+        ".model nmos_model nmos (kp=0.0001 level=1 vto=0.5)"
+      ],
+      "sub_models": {},
+      "sim_ref": {
+        "ok": true,
+        "returncode": 0,
+        "voltages": {
+          "vin": 1.65,
+          "vout": 2.803192
+        },
+        "log_tail": "\nNote: No compatibility mode selected!\n\n\nCircuit: * ngspice verification deck\n\nDoing analysis at TEMP = 27.000000 and TNOM = 27.000000\n\nUsing transient initial conditions\n\nNo. of Data Rows : 211\nvp_0 = 1.650000e+00\nvp_1 = 2.803192e+00\nngspice-42 done\n\nUsing SPARSE 1.3 as Direct Linear Solver\n"
+      }
+    },
+    {
+      "id": "ac_03_amplifier",
+      "task_id": 3,
+      "level": "Easy",
+      "type": "Amplifier",
+      "description": "A common-drain amplifier (a.k.a. a source follower) with resistive load R (output Vout at the source)",
+      "ports": [
+        "Vin",
+        "Vout"
+      ],
+      "model_lines": [
+        ".model nmos_model nmos (kp=0.0001 level=1 vto=0.5)"
+      ],
+      "sub_models": {},
+      "sim_ref": {
+        "ok": true,
+        "returncode": 0,
+        "voltages": {
+          "vin": 4.0,
+          "vout": 2.5
+        },
+        "log_tail": "\nNote: No compatibility mode selected!\n\n\nCircuit: * ngspice verification deck\n\nDoing analysis at TEMP = 27.000000 and TNOM = 27.000000\n\nUsing transient initial conditions\n\nNo. of Data Rows : 211\nvp_0 = 4.000000e+00\nvp_1 = 2.500000e+00\nngspice-42 done\n\nUsing SPARSE 1.3 as Direct Linear Solver\n"
+      }
+    },
+    {
+      "id": "ac_04_amplifier",
+      "task_id": 4,
+      "level": "Easy",
+      "type": "Amplifier",
+      "description": "A single-stage common-gate amplifier with resistive load R (input signal Vin must be applied at the source terminal)",
+      "ports": [
+        "Vin",
+        "Vbias",
+        "Vout"
+      ],
+      "model_lines": [
+        ".model nmos_model nmos (kp=0.0001 level=1 vto=0.5)"
+      ],
+      "sub_models": {},
+      "sim_ref": {
+        "ok": true,
+        "returncode": 0,
+        "voltages": {
+          "vin": 0.0,
+          "vbias": 1.5,
+          "vout": 2.5
+        },
+        "log_tail": "\nNote: No compatibility mode selected!\n\n\nCircuit: * ngspice verification deck\n\nDoing analysis at TEMP = 27.000000 and TNOM = 27.000000\n\nUsing transient initial conditions\n\nNo. of Data Rows : 211\nvp_0 = 0.000000e+00\nvp_1 = 1.500000e+00\nvp_2 = 2.500000e+00\nngspice-42 done\n\nUsing SPARSE 1.3 as Direct Linear Solver\n"
+      }
+    },
+    {
+      "id": "ac_05_amplifier",
+      "task_id": 5,
+      "level": "Easy",
+      "type": "Amplifier",
+      "description": "A single-stage cascode amplifier with two NMOS transistors provides a single-ended output through a resistive load R",
+      "ports": [
+        "Vin",
+        "Vbias",
+        "Vout"
+      ],
+      "model_lines": [
+        ".model nmos_model nmos (kp=0.0001 level=1 vto=0.5)"
+      ],
+      "sub_models": {},
+      "sim_ref": {
+        "ok": true,
+        "returncode": 0,
+        "voltages": {
+          "vin": 1.5,
+          "vbias": 2.5,
+          "vout": 2.5
+        },
+        "log_tail": "\nNote: No compatibility mode selected!\n\n\nCircuit: * ngspice verification deck\n\nDoing analysis at TEMP = 27.000000 and TNOM = 27.000000\n\nUsing transient initial conditions\n\nNo. of Data Rows : 211\nvp_0 = 1.500000e+00\nvp_1 = 2.500000e+00\nvp_2 = 2.500000e+00\nngspice-42 done\n\nUsing SPARSE 1.3 as Direct Linear Solver\n"
+      }
+    },
+    {
+      "id": "ac_06_inverter",
+      "task_id": 6,
+      "level": "Easy",
+      "type": "Inverter",
+      "description": "A NMOS inverter with resistive load R",
+      "ports": [
+        "Vin",
+        "Vout"
+      ],
+      "model_lines": [
+        ".model nmos_model nmos (kp=0.0001 level=1 vto=0.5)"
+      ],
+      "sub_models": {},
+      "sim_ref": {
+        "ok": true,
+        "returncode": 0,
+        "voltages": {
+          "vin": 1.0,
+          "vout": 4.375
+        },
+        "log_tail": "\nNote: No compatibility mode selected!\n\n\nCircuit: * ngspice verification deck\n\nDoing analysis at TEMP = 27.000000 and TNOM = 27.000000\n\nUsing transient initial conditions\n\nNo. of Data Rows : 211\nvp_0 = 1.000000e+00\nvp_1 = 4.375000e+00\nngspice-42 done\n\nUsing SPARSE 1.3 as Direct Linear Solver\n"
+      }
+    },
+    {
+      "id": "ac_07_inverter",
+      "task_id": 7,
+      "level": "Easy",
+      "type": "Inverter",
+      "description": "A logical inverter with 1 NMOS and 1 PMOS",
+      "ports": [
+        "Vin",
+        "Vout"
+      ],
+      "model_lines": [
+        ".model nmos_model nmos (kp=0.0001 level=1 vto=0.5)",
+        ".model pmos_model pmos (kp=5e-05 level=1 vto=-0.5)"
+      ],
+      "sub_models": {},
+      "sim_ref": {
+        "ok": true,
+        "returncode": 0,
+        "voltages": {
+          "vin": 2.5,
+          "vout": 1.999592
+        },
+        "log_tail": "\nNote: No compatibility mode selected!\n\n\nCircuit: * ngspice verification deck\n\nDoing analysis at TEMP = 27.000000 and TNOM = 27.000000\n\nUsing transient initial conditions\n\nNo. of Data Rows : 211\nvp_0 = 2.500000e+00\nvp_1 = 1.999592e+00\nngspice-42 done\n\nUsing SPARSE 1.3 as Direct Linear Solver\n"
+      }
+    },
+    {
+      "id": "ac_08_currentmirror",
+      "task_id": 8,
+      "level": "Easy",
+      "type": "CurrentMirror",
+      "description": "A simple NMOS constant current source with resistive load R",
+      "ports": [
+        "Vbias",
+        "Vout"
+      ],
+      "model_lines": [
+        ".model nmos_model nmos (kp=0.0001 level=1 vto=0.5)"
+      ],
+      "sub_models": {},
+      "sim_ref": {
+        "ok": true,
+        "returncode": 0,
+        "voltages": {
+          "vbias": 1.5,
+          "vout": 2.5
+        },
+        "log_tail": "\nNote: No compatibility mode selected!\n\n\nCircuit: * ngspice verification deck\n\nDoing analysis at TEMP = 27.000000 and TNOM = 27.000000\n\nUsing transient initial conditions\n\nNo. of Data Rows : 211\nvp_0 = 1.500000e+00\nvp_1 = 2.500000e+00\nngspice-42 done\n\nUsing SPARSE 1.3 as Direct Linear Solver\n"
+      }
+    },
+    {
+      "id": "ac_09_amplifier",
+      "task_id": 9,
+      "level": "Medium",
+      "type": "Amplifier",
+      "description": "A two-stage amplifier with a Miller compensation capacitor",
+      "ports": [
+        "Vin",
+        "Vout"
+      ],
+      "model_lines": [
+        ".model nmos_model nmos (kp=0.0001 level=1 vto=0.5)",
+        ".model pmos_model pmos (kp=5e-05 level=1 vto=-0.5)"
+      ],
+      "sub_models": {},
+      "sim_ref": {
+        "ok": true,
+        "returncode": 0,
+        "voltages": {
+          "vin": 1.0,
+          "vout": 0.8535529
+        },
+        "log_tail": "\nNote: No compatibility mode selected!\n\n\nCircuit: * ngspice verification deck\n\nDoing analysis at TEMP = 27.000000 and TNOM = 27.000000\n\nUsing transient initial conditions\n\nNo. of Data Rows : 211\nvp_0 = 1.000000e+00\nvp_1 = 8.535529e-01\nngspice-42 done\n\nUsing SPARSE 1.3 as Direct Linear Solver\n"
+      }
+    },
+    {
+      "id": "ac_10_amplifier",
+      "task_id": 10,
+      "level": "Medium",
+      "type": "Amplifier",
+      "description": "A single-stage amplifier (common-source with PMOS diode-connected load (gate and drain are shorted))",
+      "ports": [
+        "Vin",
+        "Vout"
+      ],
+      "model_lines": [
+        ".model nmos_model nmos (kp=0.0001 level=1 vto=0.5)",
+        ".model pmos_model pmos (kp=5e-05 level=1 vto=-0.5)"
+      ],
+      "sub_models": {},
+      "sim_ref": {
+        "ok": true,
+        "returncode": 0,
+        "voltages": {
+          "vin": 2.5,
+          "vout": 2.5
+        },
+        "log_tail": "\nNote: No compatibility mode selected!\n\n\nCircuit: * ngspice verification deck\n\nDoing analysis at TEMP = 27.000000 and TNOM = 27.000000\n\nUsing transient initial conditions\n\nNo. of Data Rows : 211\nvp_0 = 2.500000e+00\nvp_1 = 2.500000e+00\nngspice-42 done\n\nUsing SPARSE 1.3 as Direct Linear Solver\n"
+      }
+    },
+    {
+      "id": "ac_11_opamp",
+      "task_id": 11,
+      "level": "Medium",
+      "type": "Opamp",
+      "description": "A differential opamp with an active PMOS current mirror load, a tail current source, and two outputs",
+      "ports": [
+        "Vinp",
+        "Vinn",
+        "Vbias",
+        "Voutp",
+        "Vout"
+      ],
+      "model_lines": [
+        ".model nmos_model nmos (kp=0.0001 level=1 vto=0.5)",
+        ".model pmos_model pmos (kp=5e-05 level=1 vto=-0.5)"
+      ],
+      "sub_models": {},
+      "sim_ref": {
+        "ok": true,
+        "returncode": 0,
+        "voltages": {
+          "vinp": 2.5,
+          "vinn": 2.5,
+          "vbias": 1.5,
+          "voutp": 3.5,
+          "vout": 3.500001
+        },
+        "log_tail": "\nNote: No compatibility mode selected!\n\n\nCircuit: * ngspice verification deck\n\nDoing analysis at TEMP = 27.000000 and TNOM = 27.000000\n\nUsing transient initial conditions\n\nNo. of Data Rows : 211\nvp_0 = 2.500000e+00\nvp_1 = 2.500000e+00\nvp_2 = 1.500000e+00\nvp_3 = 3.500000e+00\nvp_4 = 3.500001e+00\nngspice-42 done\n\nUsing SPARSE 1.3 as Direct Linear Solver\n"
+      }
+    },
+    {
+      "id": "ac_12_currentmirror",
+      "task_id": 12,
+      "level": "Medium",
+      "type": "CurrentMirror",
+      "description": "A cascode current mirror with 4 mosfets (2 stacked at input side with diode-connected, 2 stacked at output side), reference current source input Iref (connected to Vdd) and resistive load R",
+      "ports": [
+        "Iref",
+        "Iout"
+      ],
+      "model_lines": [
+        ".model nmos_model nmos (kp=0.0001 level=1 vto=0.5)"
+      ],
+      "sub_models": {},
+      "sim_ref": {
+        "ok": true,
+        "returncode": 0,
+        "voltages": {
+          "iref": 1.394427,
+          "iout": 4.0
+        },
+        "log_tail": "\nNote: No compatibility mode selected!\n\n\nCircuit: * ngspice verification deck\n\nDoing analysis at TEMP = 27.000000 and TNOM = 27.000000\n\nUsing transient initial conditions\n\nNo. of Data Rows : 211\nvp_0 = 1.394427e+00\nvp_1 = 4.000000e+00\nngspice-42 done\n\nUsing SPARSE 1.3 as Direct Linear Solver\n"
+      }
+    },
+    {
+      "id": "ac_13_opamp",
+      "task_id": 13,
+      "level": "Medium",
+      "type": "Opamp",
+      "description": "A single-stage differential common-source opamp with dual resistive loads, tail current, and a single output",
+      "ports": [
+        "Vinp",
+        "Vinn",
+        "Vout"
+      ],
+      "model_lines": [
+        ".model nmos_model nmos (kp=0.0001 level=1 vto=0.5)"
+      ],
+      "sub_models": {},
+      "sim_ref": {
+        "ok": true,
+        "returncode": 0,
+        "voltages": {
+          "vinp": 0.93,
+          "vinn": 0.93,
+          "vout": 2.490679
+        },
+        "log_tail": "\nNote: No compatibility mode selected!\n\n\nCircuit: * ngspice verification deck\n\nDoing analysis at TEMP = 27.000000 and TNOM = 27.000000\n\nUsing transient initial conditions\n\nNo. of Data Rows : 211\nvp_0 = 9.300000e-01\nvp_1 = 9.300000e-01\nvp_2 = 2.490679e+00\nngspice-42 done\n\nUsing SPARSE 1.3 as Direct Linear Solver\n"
+      }
+    },
+    {
+      "id": "ac_14_opamp",
+      "task_id": 14,
+      "level": "Hard",
+      "type": "Opamp",
+      "description": "A two-stage differential opamp (first stage: common-source with an active load and a tail current, second stage: common-source with an active load)",
+      "ports": [
+        "Vinp",
+        "Vinn",
+        "Vbias1",
+        "Vbias2",
+        "Vbias3",
+        "Voutp",
+        "Vout"
+      ],
+      "model_lines": [
+        ".model nmos_model nmos (kp=0.0001 level=1 vto=0.5)",
+        ".model pmos_model pmos (kp=5e-05 level=1 vto=-0.5)"
+      ],
+      "sub_models": {},
+      "sim_ref": {
+        "ok": true,
+        "returncode": 0,
+        "voltages": {
+          "vinp": 1.25,
+          "vinn": 1.25,
+          "vbias1": 1.0,
+          "vbias2": 4.0,
+          "vbias3": 4.0,
+          "voutp": 0.01785437
+        },
+        "log_tail": "\nNote: No compatibility mode selected!\n\n\nCircuit: * ngspice verification deck\n\nDoing analysis at TEMP = 27.000000 and TNOM = 27.000000\n\nUsing transient initial conditions\n\nNo. of Data Rows : 211\nvp_0 = 1.250000e+00\nvp_1 = 1.250000e+00\nvp_2 = 1.000000e+00\nvp_3 = 4.000000e+00\nvp_4 = 4.000000e+00\nvp_5 = 1.785437e-02\nngspice-42 done\n\nUsing SPARSE 1.3 as Direct Linear Solver\n"
+      }
+    },
+    {
+      "id": "ac_15_opamp",
+      "task_id": 15,
+      "level": "Hard",
+      "type": "Opamp",
+      "description": "A single-stage telescopic cascode opamp with two outputs (4 nmos as cascode input pair, 4 pmos as cascode loads, and 1 tail current)",
+      "ports": [
+        "Vinp",
+        "Vinn",
+        "Vbias1",
+        "Vbias2",
+        "Vbias3",
+        "Vbias4",
+        "Voutp",
+        "Vout"
+      ],
+      "model_lines": [
+        ".model nmos_model nmos (kp=0.0001 level=1 vto=0.5)",
+        ".model pmos_model pmos (kp=5e-05 level=1 vto=-0.5)"
+      ],
+      "sub_models": {},
+      "sim_ref": {
+        "ok": true,
+        "returncode": 0,
+        "voltages": {
+          "vinp": 1.48,
+          "vinn": 1.48,
+          "vbias1": 1.5,
+          "vbias2": 3.5,
+          "vbias3": 4.0,
+          "vbias4": 1.0
+        },
+        "log_tail": "\nNote: No compatibility mode selected!\n\n\nCircuit: * ngspice verification deck\n\nDoing analysis at TEMP = 27.000000 and TNOM = 27.000000\n\nUsing transient initial conditions\n\nNo. of Data Rows : 211\nvp_0 = 1.480000e+00\nvp_1 = 1.480000e+00\nvp_2 = 1.500000e+00\nvp_3 = 3.500000e+00\nvp_4 = 4.000000e+00\nvp_5 = 1.000000e+00\nngspice-42 done\n\nUsing SPARSE 1.3 as Direct Linear Solver\n"
+      }
+    },
+    {
+      "id": "ac_16_oscillator",
+      "task_id": 16,
+      "level": "Hard",
+      "type": "Oscillator",
+      "description": "An RC phase-shift oscillator",
+      "ports": [
+        "Vout"
+      ],
+      "model_lines": [],
+      "sub_models": {
+        "singlestageopamp": [
+          ".model nmos_model nmos (kp=0.0001 level=1 vto=0.5)",
+          ".model pmos_model pmos (kp=5e-05 level=1 vto=-0.5)"
+        ]
+      },
+      "sim_ref": {
+        "ok": true,
+        "returncode": 0,
+        "voltages": {
+          "vout": 1.834769
+        },
+        "log_tail": "\nNote: No compatibility mode selected!\n\n\nCircuit: * ngspice verification deck\n\nDoing analysis at TEMP = 27.000000 and TNOM = 27.000000\n\nUsing transient initial conditions\n\nNo. of Data Rows : 211\nvp_0 = 1.834769e+00\nngspice-42 done\n\nUsing SPARSE 1.3 as Direct Linear Solver\n"
+      }
+    },
+    {
+      "id": "ac_17_oscillator",
+      "task_id": 17,
+      "level": "Hard",
+      "type": "Oscillator",
+      "description": "A Wien Bridge oscillator",
+      "ports": [
+        "Vout"
+      ],
+      "model_lines": [],
+      "sub_models": {
+        "singlestageopamp": [
+          ".model nmos_model nmos (kp=0.0001 level=1 vto=0.5)",
+          ".model pmos_model pmos (kp=5e-05 level=1 vto=-0.5)"
+        ]
+      },
+      "sim_ref": {
+        "ok": true,
+        "returncode": 0,
+        "voltages": {
+          "vout": 2.5
+        },
+        "log_tail": "\nNote: No compatibility mode selected!\n\n\nCircuit: * ngspice verification deck\n\nDoing analysis at TEMP = 27.000000 and TNOM = 27.000000\n\nUsing transient initial conditions\n\nNo. of Data Rows : 211\nvp_0 = 2.500000e+00\nngspice-42 done\n\nUsing SPARSE 1.3 as Direct Linear Solver\n"
+      }
+    },
+    {
+      "id": "ac_18_integrator",
+      "task_id": 18,
+      "level": "Hard",
+      "type": "Integrator",
+      "description": "An Opamp integrator with resistor R1 and capacitor Cf",
+      "ports": [
+        "Vin",
+        "Vout"
+      ],
+      "model_lines": [
+        ".model nmos_model nmos (kp=0.0001 level=1 vto=0.5)",
+        ".model pmos_model pmos (kp=5e-05 level=1 vto=-0.5)"
+      ],
+      "sub_models": {
+        "singlestageopamp": [
+          ".model nmos_model nmos (kp=0.0001 level=1 vto=0.5)",
+          ".model pmos_model pmos (kp=5e-05 level=1 vto=-0.5)"
+        ]
+      },
+      "sim_ref": {
+        "ok": true,
+        "returncode": 0,
+        "voltages": {
+          "vin": 2.5,
+          "vout": 2.5
+        },
+        "log_tail": "\nNote: No compatibility mode selected!\n\n\nCircuit: * ngspice verification deck\n\nDoing analysis at TEMP = 27.000000 and TNOM = 27.000000\n\nUsing transient initial conditions\n\nNo. of Data Rows : 211\nvp_0 = 2.500000e+00\nvp_1 = 2.500000e+00\nngspice-42 done\n\nUsing SPARSE 1.3 as Direct Linear Solver\n"
+      }
+    },
+    {
+      "id": "ac_19_differentiator",
+      "task_id": 19,
+      "level": "Hard",
+      "type": "Differentiator",
+      "description": "An Opamp differentiator with resistor Rf and capacitor C1",
+      "ports": [
+        "Vin",
+        "Vout"
+      ],
+      "model_lines": [
+        ".model nmos_model nmos (kp=0.0001 level=1 vto=0.5)",
+        ".model pmos_model pmos (kp=5e-05 level=1 vto=-0.5)"
+      ],
+      "sub_models": {
+        "singlestageopamp": [
+          ".model nmos_model nmos (kp=0.0001 level=1 vto=0.5)",
+          ".model pmos_model pmos (kp=5e-05 level=1 vto=-0.5)"
+        ]
+      },
+      "sim_ref": {
+        "ok": true,
+        "returncode": 0,
+        "voltages": {
+          "vin": 2.5,
+          "vout": 2.5
+        },
+        "log_tail": "\nNote: No compatibility mode selected!\n\n\nCircuit: * ngspice verification deck\n\nDoing analysis at TEMP = 27.000000 and TNOM = 27.000000\n\nUsing transient initial conditions\n\nNo. of Data Rows : 211\nvp_0 = 2.500000e+00\nvp_1 = 2.500000e+00\nngspice-42 done\n\nUsing SPARSE 1.3 as Direct Linear Solver\n"
+      }
+    },
+    {
+      "id": "ac_20_adder",
+      "task_id": 20,
+      "level": "Hard",
+      "type": "Adder",
+      "description": "An Opamp adder to make Vout=-(Vin1+Vin2)",
+      "ports": [
+        "Vin1",
+        "Vin2",
+        "Vout"
+      ],
+      "model_lines": [],
+      "sub_models": {
+        "singlestageopamp": [
+          ".model nmos_model nmos (kp=0.0001 level=1 vto=0.5)",
+          ".model pmos_model pmos (kp=5e-05 level=1 vto=-0.5)"
+        ]
+      },
+      "sim_ref": {
+        "ok": true,
+        "returncode": 0,
+        "voltages": {
+          "vin1": 1.0,
+          "vin2": 1.0,
+          "vout": 4.583621
+        },
+        "log_tail": "\nNote: No compatibility mode selected!\n\n\nCircuit: * ngspice verification deck\n\nDoing analysis at TEMP = 27.000000 and TNOM = 27.000000\n\nUsing transient initial conditions\n\nNo. of Data Rows : 211\nvp_0 = 1.000000e+00\nvp_1 = 1.000000e+00\nvp_2 = 4.583621e+00\nngspice-42 done\n\nUsing SPARSE 1.3 as Direct Linear Solver\n"
+      }
+    },
+    {
+      "id": "ac_21_subtractor",
+      "task_id": 21,
+      "level": "Hard",
+      "type": "Subtractor",
+      "description": "An Op-amp subtractor to make Vout=Vin2-Vin1",
+      "ports": [
+        "Vin1",
+        "Vin2",
+        "Vout"
+      ],
+      "model_lines": [
+        ".model nmos_model nmos (kp=0.0001 level=1 vto=0.5)",
+        ".model pmos_model pmos (kp=5e-05 level=1 vto=-0.5)"
+      ],
+      "sub_models": {
+        "singlestageopamp": [
+          ".model nmos_model nmos (kp=0.0001 level=1 vto=0.5)",
+          ".model pmos_model pmos (kp=5e-05 level=1 vto=-0.5)"
+        ]
+      },
+      "sim_ref": {
+        "ok": true,
+        "returncode": 0,
+        "voltages": {
+          "vin1": 2.75,
+          "vin2": 5.0,
+          "vout": 2.259804
+        },
+        "log_tail": "\nNote: No compatibility mode selected!\n\n\nCircuit: * ngspice verification deck\n\nDoing analysis at TEMP = 27.000000 and TNOM = 27.000000\n\nUsing transient initial conditions\n\nNo. of Data Rows : 211\nvp_0 = 2.750000e+00\nvp_1 = 5.000000e+00\nvp_2 = 2.259804e+00\nngspice-42 done\n\nUsing SPARSE 1.3 as Direct Linear Solver\n"
+      }
+    },
+    {
+      "id": "ac_22_schmitt",
+      "task_id": 22,
+      "level": "Hard",
+      "type": "Schmitt",
+      "description": "A non-inverting Schmitt trigger with positive feedback op-map",
+      "ports": [
+        "Vin",
+        "Vout"
+      ],
+      "model_lines": [
+        ".model nmos_model nmos (kp=0.0001 level=1 vto=0.5)",
+        ".model pmos_model pmos (kp=5e-05 level=1 vto=-0.5)"
+      ],
+      "sub_models": {
+        "singlestageopamp": [
+          ".model nmos_model nmos (kp=0.0001 level=1 vto=0.5)",
+          ".model pmos_model pmos (kp=5e-05 level=1 vto=-0.5)"
+        ]
+      },
+      "sim_ref": {
+        "ok": true,
+        "returncode": 0,
+        "voltages": {
+          "vin": 1.0,
+          "vout": 0.02573261
+        },
+        "log_tail": "\nNote: No compatibility mode selected!\n\n\nCircuit: * ngspice verification deck\n\nDoing analysis at TEMP = 27.000000 and TNOM = 27.000000\n\nUsing transient initial conditions\n\nNo. of Data Rows : 211\nvp_0 = 1.000000e+00\nvp_1 = 2.573261e-02\nngspice-42 done\n\nUsing SPARSE 1.3 as Direct Linear Solver\n"
+      }
+    },
+    {
+      "id": "ac_23_vco",
+      "task_id": 23,
+      "level": "Hard",
+      "type": "VCO",
+      "description": "A voltage-controlled oscillator",
+      "ports": [
+        "vin",
+        "vout"
+      ],
+      "model_lines": [
+        ".model nmos_model nmos (kp=0.001 level=1 vto=0.4)",
+        ".model pmos_model pmos (kp=0.0004 level=1 vto=-0.4)"
+      ],
+      "sub_models": {
+        "op_amp": [
+          ".model nmos_m nmos (kp=0.00028 level=1 vto=0.4)",
+          ".model pmos_m pmos (kp=0.00028 level=1 vto=-0.4)"
+        ]
+      },
+      "sim_ref": {
+        "ok": true,
+        "returncode": 0,
+        "voltages": {
+          "vin": 0.7,
+          "vout": 0.8553332
+        },
+        "log_tail": "\nNote: No compatibility mode selected!\n\n\nCircuit: * ngspice verification deck\n\nDoing analysis at TEMP = 27.000000 and TNOM = 27.000000\n\nUsing transient initial conditions\n\nNo. of Data Rows : 211\nvp_0 = 7.000000e-01\nvp_1 = 8.553332e-01\nngspice-42 done\n\nUsing SPARSE 1.3 as Direct Linear Solver\n"
+      }
+    },
+    {
+      "id": "ac_24_pll",
+      "task_id": 24,
+      "level": "Hard",
+      "type": "PLL",
+      "description": "A phase-locked loop",
+      "ports": [
+        "clk_ref",
+        "clk_p"
+      ],
+      "model_lines": [
+        ".model nmos_model nmos (kp=0.0004 level=1 vto=0.4)",
+        ".model pmos_model pmos (kp=0.0004 level=1 vto=-0.4)"
+      ],
+      "sub_models": {
+        "inv": [
+          ".model nmos_m nmos (kp=0.002 level=1 vto=0.4)",
+          ".model pmos_m pmos (kp=0.002 level=1 vto=-0.4)",
+          ".model nmos_m nmos (kp=0.002 level=1 vto=0.4)",
+          ".model pmos_m pmos (kp=0.002 level=1 vto=-0.4)",
+          ".model nmos_m nmos (kp=0.0012000000000000001 level=1 vto=0.4)",
+          ".model pmos_m pmos (kp=0.0012000000000000001 level=1 vto=-0.4)",
+          ".model nmos_m nmos (kp=0.0004 level=1 vto=0.4)",
+          ".model pmos_m pmos (kp=0.0004 level=1 vto=-0.4)"
+        ],
+        "tinv": [
+          ".model nmos_m nmos (kp=0.002 level=1 vto=0.4)",
+          ".model pmos_m pmos (kp=0.002 level=1 vto=-0.4)"
+        ],
+        "d_flip_flop_with_rst": [
+          ".model nmos_m nmos (kp=0.002 level=1 vto=0.4)",
+          ".model pmos_m pmos (kp=0.002 level=1 vto=-0.4)"
+        ],
+        "nand": [
+          ".model nmos_m nmos (kp=0.002 level=1 vto=0.4)",
+          ".model pmos_m pmos (kp=0.002 level=1 vto=-0.4)"
+        ],
+        "charge_pump": [
+          ".model nmos_m nmos (kp=0.0012000000000000001 level=1 vto=0.4)",
+          ".model pmos_m pmos (kp=0.0012000000000000001 level=1 vto=-0.4)",
+          ".model nmos_m2 nmos (kp=0.012 level=1 vto=0.4)",
+          ".model pmos_m2 pmos (kp=0.012 level=1 vto=-0.4)"
+        ],
+        "delay_line": [
+          ".model nmos_m nmos (kp=0.0004 level=1 vto=0.4)",
+          ".model pmos_m pmos (kp=0.0004 level=1 vto=-0.4)"
+        ],
+        "pll": [
+          ".model nmos_m nmos (kp=0.0004 level=1 vto=0.4)",
+          ".model pmos_m pmos (kp=0.0004 level=1 vto=-0.4)"
+        ]
+      },
+      "sim_ref": {
+        "ok": true,
+        "returncode": 0,
+        "voltages": {
+          "clk_ref": 0.0,
+          "clk_p": 0.0
+        },
+        "log_tail": "analysis at TEMP = 27.000000 and TNOM = 27.000000\n\nUsing transient initial conditions\n Reference value :  2.84169e-07\n Reference value :  5.88315e-07\n Reference value :  8.94479e-07\n Reference value :  1.19806e-06\n Reference value :  1.50333e-06\n Reference value :  1.81024e-06\nNo. of Data Rows : 4434\nvp_0 = 0.000000e+00\nvp_1 = 0.000000e+00\nngspice-42 done\n\nUsing SPARSE 1.3 as Direct Linear Solver\n"
+      }
+    }
+  ]
+}

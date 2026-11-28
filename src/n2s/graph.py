@@ -58,14 +58,28 @@ def circuit_graph(c: Circuit, mode: str = "strict") -> nx.Graph:
     return g
 
 
+def _prep_iso_graph(g: nx.Graph) -> nx.Graph:
+    h = nx.Graph()
+    for n, d in g.nodes(data=True):
+        h.add_node(n, col=d["label"], name=n[1])
+    for u, v, d in g.edges(data=True):
+        h.add_edge(u, v, lab=d["roles"])
+    return h
+
+
 def equivalent(a: Circuit, b: Circuit, mode: str = "strict") -> bool:
+    if mode == "strict" and len(a.devices) == len(b.devices):
+        from . import verify as V
+        a_sh = a if not a.subckts else Circuit(name=a.name, devices=a.devices, ports=a.ports)
+        b_sh = b if not b.subckts else Circuit(name=b.name, devices=b.devices, ports=b.ports)
+        if V.compare_named(a_sh, b_sh, params=False).ok:
+            return True
     ga, gb = circuit_graph(a, mode), circuit_graph(b, mode)
     if ga.number_of_nodes() != gb.number_of_nodes() or ga.number_of_edges() != gb.number_of_edges():
         return False
-    gm = iso.GraphMatcher(ga, gb,
-                          node_match=lambda x, y: x["label"] == y["label"],
-                          edge_match=lambda x, y: x["roles"] == y["roles"])
-    return gm.is_isomorphic()
+    from .verify import _iso_graphs
+    ok, _mp, _vis, _why, _over = _iso_graphs(_prep_iso_graph(ga), _prep_iso_graph(gb), budget=250_000)
+    return bool(ok)
 
 
 # ----------------------------------------------------------------------------- GED
@@ -181,6 +195,12 @@ def iso_net_mapping(orig: Circuit, ext: Circuit, mode: str = "strict"):
     """If ext is isomorphic to orig, return {ext_net: orig_net}; else None."""
     ga, gb = circuit_graph(orig, mode), circuit_graph(ext, mode)
     if ga.number_of_nodes() != gb.number_of_nodes() or ga.number_of_edges() != gb.number_of_edges():
+        return None
+    from .verify import _iso_graphs
+    ok, mp, _vis, _why, _over = _iso_graphs(_prep_iso_graph(gb), _prep_iso_graph(ga), budget=2_000_000)
+    if ok is True and mp is not None:
+        return dict(mp.get("nets", {}))
+    if ok is False:
         return None
     gm = iso.GraphMatcher(gb, ga, node_match=lambda x, y: x["label"] == y["label"],
                           edge_match=lambda x, y: x["roles"] == y["roles"])

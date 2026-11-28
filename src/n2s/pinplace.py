@@ -578,6 +578,7 @@ def pin_place(c: Circuit, st=None, plan: dict | None = None):
         ignored.append({"key": "port_side", "dev": None, "value": ps, "why": "not an object"})
         ps = {}
     pl.port_sides = dict(ps or {})
+    pl.pin_align = bool(plan.get("pin_align", False))
     pl.auto_labels = set()
     pl.n_islands = 1
     pl.islands_cut = False                 # one pinned placement: plan["islands"] does not apply (place.plan_islands)

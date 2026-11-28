@@ -119,47 +119,111 @@ class Router:
         """A* from terminal src to any cell of tree. Returns list of cells (src..join) or None."""
         if not tree:
             return None
-        tx = [c[0] for c in tree]
-        ty = [c[1] for c in tree]
-        bx0, bx1, by0, by1 = min(tx), max(tx), min(ty), max(ty)
-
-        def h(c):
-            dx = 0 if bx0 <= c[0] <= bx1 else min(abs(c[0] - bx0), abs(c[0] - bx1))
-            dy = 0 if by0 <= c[1] <= by1 else min(abs(c[1] - by0), abs(c[1] - by1))
-            return dx + dy
-
+        x0, y0, x1, y1 = self.x0, self.y0, self.x1, self.y1
         ex, ey = DIRS[src.escape]
         start = src.cell
         first = (start[0] + ex, start[1] + ey)
-        if not self._inb(first):
+        if not (x0 <= first[0] <= x1 and y0 <= first[1] <= y1):
             return None
         # the first step out of the pin is forced
         if first in tree and self._can_join(net, first, src.escape, tree, tree_deg, tree_terms):
             return [start, first]
         if not self._can_enter(net, start, first, src.escape, tree):
             return None
+        tx = [c[0] for c in tree]
+        ty = [c[1] for c in tree]
+        bx0, bx1, by0, by1 = min(tx), max(tx), min(ty), max(ty)
+        dx0 = 0 if bx0 <= first[0] <= bx1 else (bx0 - first[0] if first[0] < bx0 else first[0] - bx1)
+        dy0 = 0 if by0 <= first[1] <= by1 else (by0 - first[1] if first[1] < by0 else first[1] - by1)
+        if (x1 - x0 + 1) * (y1 - y0 + 1) > 40000:
+            if dx0 + dy0 > 96:
+                return None
+            sx0 = max(x0, min(first[0], bx0) - 48)
+            sx1 = min(x1, max(first[0], bx1) + 48)
+            sy0 = max(y0, min(first[1], by0) - 48)
+            sy1 = min(y1, max(first[1], by1) + 48)
+            w_area = max(1, (sx1 - sx0 + 1) * (sy1 - sy0 + 1))
+            cap = min(max_expand, 2500, max(1200, 2 * w_area))
+        else:
+            sx0, sy0, sx1, sy1 = x0, y0, x1, y1
+            area = max(1, (x1 - x0 + 1) * (y1 - y0 + 1))
+            cap = min(max_expand, max(5000, min(32000, 3 * area)))
+        blocked = self.blocked
+        term_cells = self.term_cells
+        reserved = self.reserved
+        hedge = self.hedge
+        vedge = self.vedge
+        cells = self.cells
+        node = self.node
+        near = self.near
+        hist = self.hist
+        bnet = base_net(net)
+        bend_cost = self.bend_cost
+        cross_cost = self.cross_cost
+        near_cost = self.near_cost
+        par_cost = self.par_cost
+        dir_list = (("R", 1, 0, "H"), ("L", -1, 0, "H"), ("U", 0, -1, "V"), ("D", 0, 1, "V"))
+        opp = {"R": "L", "L": "R", "U": "D", "D": "U"}
+
+        # Fast static pocket check (<=64 cells): fail immediately if `first` is sealed in a local pocket without `tree`
+        q_chk = [first]
+        seen_chk = {first}
+        reach = False
+        qi = 0
+        while qi < len(q_chk) and qi <= 64:
+            cx, cy = q_chk[qi]
+            qi += 1
+            for _nd, dx, dy, _ax in dir_list:
+                nx_, ny_ = cx + dx, cy + dy
+                if not (sx0 <= nx_ <= sx1 and sy0 <= ny_ <= sy1):
+                    continue
+                nc = (nx_, ny_)
+                if nc in tree:
+                    reach = True
+                    break
+                if nc in seen_chk or nc in blocked or nc in term_cells:
+                    continue
+                rv = reserved.get(nc)
+                if rv is not None and rv != bnet:
+                    continue
+                seen_chk.add(nc)
+                q_chk.append(nc)
+            if reach:
+                break
+        if not reach and qi <= 64:
+            return None
+
         cnt = itertools.count()
+        dx0 = 0 if bx0 <= first[0] <= bx1 else (bx0 - first[0] if first[0] < bx0 else first[0] - bx1)
+        dy0 = 0 if by0 <= first[1] <= by1 else (by0 - first[1] if first[1] < by0 else first[1] - by1)
         g0 = 1.0
-        openq = [(g0 + h(first), next(cnt), g0, first, src.escape)]
+        openq = [(g0 + dx0 + dy0, next(cnt), g0, first, src.escape)]
         came = {(first, src.escape): None}
         gbest = {(first, src.escape): g0}
         expanded = 0
+        heappop = heapq.heappop
+        heappush = heapq.heappush
         while openq:
-            f, _, gc, cell, d = heapq.heappop(openq)
+            _f, _, gc, cell, d = heappop(openq)
             if gbest.get((cell, d), 1e18) < gc - 1e-9:
                 continue
             expanded += 1
-            if expanded > max_expand:
+            if expanded > cap:
                 return None
-            for nd, (dx, dy) in DIRS.items():
-                if (dx, dy) == (-DIRS[d][0], -DIRS[d][1]):
+            cx, cy = cell
+            od = opp[d]
+            cell_others = cells.get(cell)
+            can_bend_here = not cell_others or (len(cell_others) == 1 and net in cell_others)
+            for nd, dx, dy, nax in dir_list:
+                if nd == od:
                     continue
-                nxt = (cell[0] + dx, cell[1] + dy)
-                if not self._inb(nxt):
+                nx_, ny_ = cx + dx, cy + dy
+                if not (sx0 <= nx_ <= sx1 and sy0 <= ny_ <= sy1):
                     continue
                 bend = nd != d
-                if bend and not self._can_bend(net, cell):
+                if bend and not can_bend_here:
                     continue
+                nxt = (nx_, ny_)
                 if nxt in tree:
                     if self._can_join(net, nxt, nd, tree, tree_deg, tree_terms) and self._edge_free(net, cell, nxt):
                         path = [nxt, cell]
@@ -170,23 +234,63 @@ class Router:
                         path.append(start)
                         return list(reversed(path))
                     continue
-                if not self._can_enter(net, cell, nxt, nd, tree):
+                if nxt in blocked or nxt in term_cells:
                     continue
-                step = 1.0 + (self.bend_cost if bend else 0.0)
-                if self.other_nets_at(nxt, net):
-                    step += self.cross_cost
-                if nxt in self.near:
-                    step += self.near_cost
-                if self._parallel_neighbor(net, nxt, nd):
-                    step += self.par_cost
-                if self.hist:
-                    step += self.hist.get(nxt, 0.0)
+                rv = reserved.get(nxt)
+                if rv is not None and rv != bnet:
+                    continue
+                if cy == ny_:
+                    eo = hedge.get((cx if cx < nx_ else nx_, cy))
+                else:
+                    eo = vedge.get((cx, cy if cy < ny_ else ny_))
+                if eo is not None and eo != net:
+                    continue
+                nxt_cells = cells.get(nxt)
+                has_other = False
+                if nxt_cells:
+                    ok_cross = True
+                    for o in nxt_cells:
+                        if o == net:
+                            continue
+                        has_other = True
+                        if node.get(nxt) == o:
+                            ok_cross = False
+                            break
+                        if nax == "H":
+                            if not (vedge.get((nx_, ny_ - 1)) == o and vedge.get((nx_, ny_)) == o
+                                    and hedge.get((nx_ - 1, ny_)) != o and hedge.get((nx_, ny_)) != o):
+                                ok_cross = False
+                                break
+                        else:
+                            if not (hedge.get((nx_ - 1, ny_)) == o and hedge.get((nx_, ny_)) == o
+                                    and vedge.get((nx_, ny_ - 1)) != o and vedge.get((nx_, ny_)) != o):
+                                ok_cross = False
+                                break
+                    if not ok_cross:
+                        continue
+                step = 1.0 + (bend_cost if bend else 0.0)
+                if has_other:
+                    step += cross_cost
+                if nxt in near:
+                    step += near_cost
+                if nax == "H":
+                    o1 = hedge.get((nx_, ny_ - 1)) or hedge.get((nx_ - 1, ny_ - 1))
+                    o2 = hedge.get((nx_, ny_ + 1)) or hedge.get((nx_ - 1, ny_ + 1))
+                else:
+                    o1 = vedge.get((nx_ - 1, ny_)) or vedge.get((nx_ - 1, ny_ - 1))
+                    o2 = vedge.get((nx_ + 1, ny_)) or vedge.get((nx_ + 1, ny_ - 1))
+                if (o1 is not None and o1 != net) or (o2 is not None and o2 != net):
+                    step += par_cost
+                if hist:
+                    step += hist.get(nxt, 0.0)
                 ng = gc + step
                 key = (nxt, nd)
                 if ng < gbest.get(key, 1e18):
                     gbest[key] = ng
                     came[key] = (cell, d)
-                    heapq.heappush(openq, (ng + h(nxt), next(cnt), ng, nxt, nd))
+                    dxh = 0 if bx0 <= nx_ <= bx1 else (bx0 - nx_ if nx_ < bx0 else nx_ - bx1)
+                    dyh = 0 if by0 <= ny_ <= by1 else (by0 - ny_ if ny_ < by0 else ny_ - by1)
+                    heappush(openq, (ng + dxh + dyh, next(cnt), ng, nxt, nd))
         return None
 
     def _edge_free(self, net, a, b):

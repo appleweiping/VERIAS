@@ -93,25 +93,39 @@ def recognize(c: Circuit) -> Structures:
     def drn(d):
         return d.pins.get("d") if d.kind in MOS else d.pins.get("c")
 
-    # differential pairs: same type, shared non-rail source/emitter, distinct gates & drains
-    used_dp = set()
-    for a, b in itertools.combinations(trans, 2):
-        if a.kind != b.kind or src(a) != src(b):
-            continue
-        s = src(a)
-        if is_ground(s) or is_supply(s):
-            continue
-        if _ctrl(a) == _ctrl(b) or drn(a) == drn(b):
-            continue
-        if _ctrl(a) in (drn(a),) or _ctrl(b) in (drn(b),):
-            continue
-        st.diff_pairs.append((a.name, b.name, s))
-        used_dp.update((a.name, b.name))
+    # Index transistors and all devices by net to avoid O(|D|^2) scans on large industrial netlists (up to 978+ devs)
+    trans_by_src: dict = {}
+    trans_by_drn: dict = {}
+    mos_n_by_gd: dict = {}
+    devs_by_net: dict = {}
+    for d in devs:
+        for n_pin in set(d.pins.values()):
+            if n_pin:
+                devs_by_net.setdefault(n_pin, []).append(d)
+    for d in trans:
+        s_net, d_net = src(d), drn(d)
+        if s_net:
+            trans_by_src.setdefault(s_net, []).append(d)
+        if d_net:
+            trans_by_drn.setdefault(d_net, []).append(d)
+    for d in mos:
+        if d.kind == "nmos":
+            mos_n_by_gd.setdefault((d.pins["g"], d.pins["d"]), []).append(d)
 
-    # cross-coupled pairs
-    for a, b in itertools.combinations(trans, 2):
-        if a.kind == b.kind and _ctrl(a) == drn(b) and _ctrl(b) == drn(a) and src(a) == src(b):
-            st.cross_coupled.append((a.name, b.name))
+    # differential pairs & cross-coupled pairs: both require shared source/emitter net
+    used_dp = set()
+    for s, group_s in trans_by_src.items():
+        if len(group_s) < 2:
+            continue
+        non_rail = not (is_ground(s) or is_supply(s))
+        for a, b in itertools.combinations(group_s, 2):
+            if a.kind != b.kind:
+                continue
+            if non_rail and _ctrl(a) != _ctrl(b) and drn(a) != drn(b) and _ctrl(a) != drn(a) and _ctrl(b) != drn(b):
+                st.diff_pairs.append((a.name, b.name, s))
+                used_dp.update((a.name, b.name))
+            if _ctrl(a) == drn(b) and _ctrl(b) == drn(a):
+                st.cross_coupled.append((a.name, b.name))
 
     # current mirrors: shared control net & source net, at least one diode-connected
     groups = {}
@@ -123,25 +137,25 @@ def recognize(c: Circuit) -> Structures:
             if diode:
                 st.mirrors.append(([d.name for d in ds], g, diode[0]))
 
-    # cascodes: same polarity, lower.drain == upper.source (NMOS sense), upper gate not tied to its drain
-    for a, b in itertools.permutations(trans, 2):
-        if a.kind != b.kind:
+    # cascodes: same polarity, lower.drain == upper.source
+    for a in trans:
+        dn_a = drn(a)
+        if not dn_a or is_ground(dn_a) or is_supply(dn_a):
             continue
-        if a.kind in ("nmos", "npn") and drn(a) == src(b) and not (is_ground(src(b)) or is_supply(src(b))):
-            st.cascodes.append((a.name, b.name))
-        if a.kind in ("pmos", "pnp") and drn(a) == src(b) and not (is_ground(src(b)) or is_supply(src(b))):
-            st.cascodes.append((a.name, b.name))
+        for b in trans_by_src.get(dn_a, ()):
+            if a.name != b.name and a.kind == b.kind and a.kind in ("nmos", "npn", "pmos", "pnp"):
+                st.cascodes.append((a.name, b.name))
 
     # inverters
-    for n in [d for d in mos if d.kind == "nmos"]:
-        for p in [d for d in mos if d.kind == "pmos"]:
-            if n.pins["g"] == p.pins["g"] and n.pins["d"] == p.pins["d"]:
+    for p in mos:
+        if p.kind == "pmos":
+            for n in mos_n_by_gd.get((p.pins["g"], p.pins["d"]), ()):
                 st.inverters.append((n.name, p.name))
 
     # tails: transistor whose drain is the common source of a diff pair
     for a, b, s in st.diff_pairs:
-        for d in trans:
-            if drn(d) == s and d.name not in (a, b):
+        for d in trans_by_drn.get(s, ()):
+            if d.name not in (a, b):
                 st.tails.append(d.name)
 
     # symmetry propagation from diff pairs / cross-coupled pairs
@@ -172,14 +186,12 @@ def recognize(c: Circuit) -> Structures:
             na, nb = da.pins[role], db.pins.get(role)
             if nb is None or na == nb or is_ground(na) or is_supply(na):
                 continue
-            for x in devs:
-                if x.name in in_pair or na not in x.pins.values():
+            for x in devs_by_net.get(na, ()):
+                if x.name in in_pair:
                     continue
-                for y in devs:
+                for y in devs_by_net.get(nb, ()):
                     if y.name in in_pair or y.name == x.name or y.kind != x.kind:
                         continue
-                    # every pin of x must map to y's same-role pin: identical net, or a known mirrored net,
-                    # with at least one mirrored correspondence (otherwise x,y are parallel, not mirrored)
                     ok, mirrored = True, 0
                     for r, u in x.pins.items():
                         v = y.pins.get(r)
@@ -204,8 +216,8 @@ def recognize(c: Circuit) -> Structures:
     in_pairs = {n for p in st.sym_pairs for n in p}
     # self-symmetric: devices sharing a net that both members of a pair share (e.g., tail)
     for a, b, s in st.diff_pairs:
-        for d in devs:
-            if d.name not in in_pairs and s in d.pins.values():
+        for d in devs_by_net.get(s, ()):
+            if d.name not in in_pairs:
                 st.self_sym.append(d.name)
     st.self_sym = sorted(set(st.self_sym))
 

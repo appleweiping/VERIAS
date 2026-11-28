@@ -44,9 +44,20 @@ scripts/_api_probe*.py
 .DS_Store
 Thumbs.db
 
-# Round 7: harvested external datasets (large; rebuilt by scripts/r7/harvest_gallery.py; manifest committed)
+# Round 7/9: harvested external datasets (large; rebuilt by scripts; manifest committed)
+data/external
 data/external/
+paper/*/*.aux
+paper/*/*.log
+paper/*/*.out
+paper/*/*.bbl
+paper/*/*.blg
+paper/*/*.fls
+paper/*/*.fdb_latexmk
+paper/*/*.synctex.gz
+paper/*/*.brf
 
 # ELK baseline dependency (npm install elkjs@0.9.3 in tools/elk)
 tools/elk/node_modules/
 tools/elk/package-lock.json
+tools/weave

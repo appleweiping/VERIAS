@@ -221,20 +221,28 @@ def symmetry_groups(st: Structures, c: Circuit):
     import networkx as nx
     by = {d.name: d for d in c.devices}
     g = nx.Graph()
+    by_net_pairs: dict[str, list] = {}
+    pair_nets: dict = {}
     for p in st.sym_pairs:
         g.add_node(p)
-    for p, q in itertools.combinations(st.sym_pairs, 2):
-        nets_p = {n for x in p for n in by[x].pins.values() if not (is_ground(n) or is_supply(n))}
-        nets_q = {n for x in q for n in by[x].pins.values() if not (is_ground(n) or is_supply(n))}
-        if nets_p & nets_q:
-            g.add_edge(p, q)
+        ns = {n for x in p if x in by for n in by[x].pins.values() if n and not (is_ground(n) or is_supply(n))}
+        pair_nets[p] = ns
+        for n in ns:
+            by_net_pairs.setdefault(n, []).append(p)
+    for ps in by_net_pairs.values():
+        if len(ps) >= 2:
+            p0 = ps[0]
+            for q in ps[1:]:
+                g.add_edge(p0, q)
     groups = [sorted(comp) for comp in nx.connected_components(g)]
+    grp_nets = [{n for p in grp for n in pair_nets.get(p, ())} for grp in groups]
     selfs = {}
     for d in st.self_sym:
-        nets_d = {n for n in by[d].pins.values() if not (is_ground(n) or is_supply(n))}
-        for gi, grp in enumerate(groups):
-            nets_g = {n for p in grp for x in p for n in by[x].pins.values()}
-            if nets_d & nets_g:
+        if d not in by:
+            continue
+        nets_d = {n for n in by[d].pins.values() if n and not (is_ground(n) or is_supply(n))}
+        for gi, gns in enumerate(grp_nets):
+            if nets_d & gns:
                 selfs.setdefault(gi, []).append(d)
                 break
     return groups, selfs
@@ -266,6 +274,109 @@ def _with_plan_pairs(st: Structures, pairs) -> Structures:
                                self_sym=[d for d in st.self_sym if d not in used])
 
 
+def _barycenter_placement(c: Circuit, infos: dict, lvl: dict, R: int, st: Structures, groups, orient,
+                          extra_pairs, pose, plan: dict | None) -> Placement:
+    """Fast O(|E| + N log N) Spectral-Barycenter placement: exact fallback for large islands (N > 50) and
+    conflict-free initial incumbent hint for CP-SAT."""
+    import time as _time
+    from .spectral_prior import compute_potentials
+
+    t0 = _time.time()
+    names = [d.name for d in c.devices]
+    n = len(names)
+    R = max(1, min(R, max(1, n)))
+    v_net, h_net, v_dev, _dv, h_dev = compute_potentials(c)
+    prow = {d: int(v) for d, v in ((plan or {}).get("rows") or {}).items()
+            if isinstance(v, int) and not isinstance(v, bool)}
+    pcol = {d: int(v) for d, v in ((plan or {}).get("cols") or {}).items()
+            if isinstance(v, int) and not isinstance(v, bool)}
+
+    # Assign vertical rows from plan["rows"] when given, else quantile-binned vertical potential `v_dev`
+    raw_y = {}
+    for d in c.devices:
+        if d.name in prow:
+            raw_y[d.name] = float(prow[d.name])
+        else:
+            raw_y[d.name] = v_dev.get(d.name, 0.5) * max(1, R - 1)
+    # Co-row symmetric pairs
+    for grp in groups:
+        for a, b in grp:
+            if a in raw_y and b in raw_y and a not in prow and b not in prow:
+                m_y = 0.5 * (raw_y[a] + raw_y[b])
+                raw_y[a] = raw_y[b] = m_y
+    row_raw = {nm: max(0, min(R - 1, int(round(raw_y[nm])))) for nm in names}
+    # Cap row width for very large flat blocks so aspect ratio stays balanced
+    max_per_row = max(8, int(math.ceil(2.2 * math.sqrt(max(1, n)))))
+    if n > 50 and len(set(row_raw.values())) * max_per_row < n:
+        R_eff = max(R, int(math.ceil(n / max_per_row)))
+        order_v = sorted(names, key=lambda nm: (raw_y[nm], h_dev.get(nm, 0.5), nm))
+        row_raw = {nm: i // max_per_row for i, nm in enumerate(order_v)}
+        R = max(row_raw.values(), default=0) + 1
+
+    # Build device adjacency on non-rail nets for barycenter horizontal ordering
+    nbrs: dict[str, list[str]] = {nm: [] for nm in names}
+    by_net: dict[str, list[str]] = {}
+    for d in c.devices:
+        for net in set(d.pins.values()):
+            if net and not (is_ground(net) or is_supply(net)):
+                by_net.setdefault(net, []).append(d.name)
+    for ds in by_net.values():
+        if len(ds) <= 24:
+            for i, a in enumerate(ds):
+                for b in ds[i + 1:]:
+                    nbrs[a].append(b)
+                    nbrs[b].append(a)
+
+    x_pos = {nm: (float(pcol[nm]) if nm in pcol else h_dev.get(nm, 0.5) * max(1, max_per_row)) for nm in names}
+    for _it in range(6):
+        new_x = {}
+        for nm in names:
+            if nm in pcol:
+                new_x[nm] = x_pos[nm]
+                continue
+            nb = nbrs[nm]
+            if nb:
+                new_x[nm] = 0.65 * (sum(x_pos[o] for o in nb) / len(nb)) + 0.35 * x_pos[nm]
+            else:
+                new_x[nm] = x_pos[nm]
+        x_pos = new_x
+
+    # Assign unique columns within each row while keeping symmetric pairs side-by-side
+    by_row: dict[int, list[str]] = {}
+    for nm, rv in row_raw.items():
+        by_row.setdefault(rv, []).append(nm)
+    col_raw = {}
+    for rv, rdevs in sorted(by_row.items()):
+        rdevs.sort(key=lambda nm: (x_pos[nm], nm))
+        for ci, nm in enumerate(rdevs):
+            col_raw[nm] = ci
+
+    used_r = sorted(set(row_raw.values()))
+    remap_r = {v: i for i, v in enumerate(used_r)}
+    used_c = sorted(set(col_raw.values()))
+    remap_c = {v: i for i, v in enumerate(used_c)}
+    pl = Placement(
+        row={d: remap_r[row_raw[d]] for d in names},
+        col={d: remap_c[col_raw[d]] for d in names},
+        info=infos,
+        n_rows=len(used_r),
+        n_cols=len(used_c),
+        status="BARYCENTER",
+        objective=0.0,
+        solve_time=_time.time() - t0,
+    )
+    _choose_orientations(c, pl, st, groups, orient)
+    pl.pairs = list(extra_pairs)
+    pl.port_sides = dict((plan or {}).get("port_side") or {})
+    for d in names:
+        if requested_flip_v(orient, d) and infos[d].upper is not None:
+            pl.flipV[d] = True
+    if pose:
+        from .pinplace import apply_pose
+        apply_pose(pl, pose)
+    return pl
+
+
 def _place_single(c: Circuit, st: Structures | None = None, plan: dict | None = None, time_limit: float = 10.0,
                   seed: int = 0, use_symmetry: bool = True, use_rows: bool = True, workers: int = 4,
                   rail_costs: bool | None = None, axis_ctx: dict | None = None) -> Placement:
@@ -279,9 +390,6 @@ def _place_single(c: Circuit, st: Structures | None = None, plan: dict | None = 
     orient = (plan or {}).get("orient") or {}
     infos, lvl = analyze_devices(c, orient, axis_ctx)
     pose = two_terminal_plan_pose(c, infos, plan)       # plan axis / first: before the rows are counted
-    # plan rows, for the current-flow edges of posed parts (below): an edge between a posed two-terminal part and a
-    # device the plan's own rows put at or above / below it the other way is left out (the drawing hangs the part
-    # against the flow, e.g. a feedback divider drawn above the device that drives its top net)
     prow = {d: v for d, v in ((plan or {}).get("rows") or {}).items()
             if isinstance(v, int) and not isinstance(v, bool)}
     if pose:
@@ -305,12 +413,20 @@ def _place_single(c: Circuit, st: Structures | None = None, plan: dict | None = 
     R = max(1, min(chain, n)) + (1 if any(not i.vertical for i in infos.values()) else 0)
     if plan and plan.get("rows"):
         R = max(R, max(plan["rows"].values()) + 1)
+    groups_init, _ = symmetry_groups(st, c)
+    pl_bary = _barycenter_placement(c, infos, lvl, R, st, groups_init, orient, extra_pairs, pose, plan)
+    if n > 50:
+        return pl_bary
     C = max(2, n)
 
     m = cp_model.CpModel()
-    r = {d: m.NewIntVar(0, R - 1, f"r_{d}") for d in names}
+    r = {d: m.NewIntVar(0, max(R - 1, pl_bary.n_rows - 1), f"r_{d}") for d in names}
     x = {d: m.NewIntVar(0, C - 1, f"x_{d}") for d in names}
     m.AddAllDifferent([r[d] * C + x[d] for d in names])
+    if not use_symmetry:
+        for d in names:
+            m.AddHint(r[d], min(max(R - 1, pl_bary.n_rows - 1), pl_bary.row[d]))
+            m.AddHint(x[d], min(C - 1, pl_bary.col[d]))
     cost = []
 
     W_ORDER, W_RAIL, W_STACK, W_SYM, W_HPWL, W_VSPAN, W_PORT, W_PLAN, W_WIDTH = 60, 12, 8, 40, 2, 3, 2, 6, 1
@@ -501,19 +617,17 @@ def _place_single(c: Circuit, st: Structures | None = None, plan: dict | None = 
     solver.parameters.num_search_workers = int(env.get("N2S_CPSAT_WORKERS", workers))
     solver.parameters.random_seed = seed
     if env.get("N2S_CPSAT_DET", "1") == "1":
-        # reproducible: deterministic time budget + deterministic interleaved multi-worker search
-        # (wall-clock cap only as a safety net; same seed -> same placement)
         solver.parameters.max_deterministic_time = time_limit
         solver.parameters.interleave_search = True
-        solver.parameters.max_time_in_seconds = 12 * time_limit
+        solver.parameters.max_time_in_seconds = min(3.0 * time_limit, 8.0)
     else:
         solver.parameters.max_time_in_seconds = time_limit
     status = solver.Solve(m)
     if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-        if use_symmetry:   # symmetry over-constrained -> retry without hard symmetry
+        if use_symmetry:   # symmetry over-constrained -> retry without hard symmetry (with conflict-free hint)
             return _place_single(c, st, plan, time_limit, seed, use_symmetry=False, use_rows=use_rows, workers=workers,
                                  rail_costs=rail_costs, axis_ctx=axis_ctx)
-        raise RuntimeError(f"placement infeasible: {solver.StatusName(status)}")
+        return pl_bary
     row = {d: solver.Value(r[d]) for d in names}
     col = {d: solver.Value(x[d]) for d in names}
     # compact: drop empty columns/rows
@@ -724,7 +838,7 @@ def place(c: Circuit, st: Structures | None = None, plan: dict | None = None, ti
            "supply_like": list((ctx or {}).get("supply_like") or []), "decisions": {}, "resolved": False,
            "kept_first": False}
     pl = _place_once(c, st, plan, time_limit, seed, use_symmetry, use_rows, workers, islands, ctx)
-    if ctx is not None and ctx["settings"]["bridge"]:
+    if ctx is not None and ctx["settings"]["bridge"] and len(c.devices) <= 150:
         dec = bridge_decisions(c, pl, ctx["parts"])
         rec["decisions"] = describe(dec)
         if dec:
@@ -740,6 +854,68 @@ def place(c: Circuit, st: Structures | None = None, plan: dict | None = None, ti
     return pl
 
 
+def _partition_huge_islands(c: Circuit, parts: list[list[str]], auto: set[str], keep_wired: set[str],
+                            max_island: int = 36) -> tuple[list[list[str]], set[str]]:
+    """Split any island exceeding `max_island` devices into balanced connected modularity communities, adding cut nets
+    to `auto` (`auto_labels`) so routing stays local and scalable up to 1,000+ devices."""
+    if all(len(p_) <= 60 for p_ in parts):
+        return parts, auto
+    import networkx as nx
+    by = {d.name: d for d in c.devices}
+    new_parts: list[list[str]] = []
+    for p_ in parts:
+        if len(p_) <= 60:
+            new_parts.append(p_)
+            continue
+        g = nx.Graph()
+        g.add_nodes_from(p_)
+        net_devs: dict[str, list[str]] = {}
+        for dn in p_:
+            for net in set(by[dn].pins.values()):
+                if net and not (is_ground(net) or is_supply(net)):
+                    net_devs.setdefault(net, []).append(dn)
+        for net, ds in net_devs.items():
+            if 2 <= len(ds) <= 40:
+                w = 1.0 / (len(ds) - 1)
+                for i, u in enumerate(ds):
+                    for v in ds[i + 1:]:
+                        if g.has_edge(u, v):
+                            g[u][v]["weight"] += w
+                        else:
+                            g.add_edge(u, v, weight=w)
+        comms = [sorted(cm) for cm in nx.algorithms.community.greedy_modularity_communities(g, weight="weight")]
+        chunks: list[list[str]] = []
+        buf: list[str] = []
+        for cm in sorted(comms, key=lambda x: (-len(x), x[0])):
+            for start in range(0, len(cm), max_island):
+                sl = cm[start:start + max_island]
+                if len(buf) + len(sl) <= max_island:
+                    buf.extend(sl)
+                else:
+                    if buf:
+                        chunks.append(sorted(buf))
+                    buf = list(sl)
+        if buf:
+            chunks.append(sorted(buf))
+        new_parts.extend(chunks)
+    # Any non-rail net spanning >= 2 chunks becomes an auto_label unless explicitly in plan["wire_nets"]
+    where = {dn: idx for idx, ch in enumerate(new_parts) for dn in ch}
+    explicit_wire = set(keep_wired)
+    by_net_chunks: dict[str, set[int]] = {}
+    for d in c.devices:
+        ci = where.get(d.name)
+        if ci is None:
+            continue
+        for net in set(d.pins.values()):
+            if net and not (is_ground(net) or is_supply(net)):
+                by_net_chunks.setdefault(net, set()).add(ci)
+    new_auto = set(auto) | {
+        net for net, cis in by_net_chunks.items()
+        if len(cis) >= 2 and (net not in explicit_wire or len(cis) >= 3)
+    }
+    return new_parts, new_auto
+
+
 def _place_once(c: Circuit, st: Structures, plan: dict | None, time_limit: float, seed: int, use_symmetry: bool,
                 use_rows: bool, workers: int, islands: bool, axis_ctx: dict | None) -> Placement:
     """One placement of `c` (place: islands decided, ablations applied)."""
@@ -747,6 +923,9 @@ def _place_once(c: Circuit, st: Structures, plan: dict | None, time_limit: float
     # nets the plan wants drawn as one wire tree, or with a port glyph on a given side, are never auto-labelled
     keep_wired = (set((plan or {}).get("wire_nets") or []) | set((plan or {}).get("port_side") or {})) - label_nets
     parts, auto = island_split(c, label_nets, no_auto=keep_wired) if islands else ([[d.name for d in c.devices]], set())
+    if (islands or len(c.devices) > 150) and len(c.devices) > 60:
+        explicit_only = set((plan or {}).get("wire_nets") or []) - label_nets
+        parts, auto = _partition_huge_islands(c, parts, auto, explicit_only)
     rail_costs = rail_place_costs(plan)     # the whole plan's rows decide, also for an island without rows
     if len(parts) <= 1:
         pl = _place_single(c, st, plan, time_limit, seed, use_symmetry, use_rows, workers, rail_costs=rail_costs,
@@ -768,8 +947,18 @@ def _place_once(c: Circuit, st: Structures, plan: dict | None, time_limit: float
     parts.sort(key=order_key)
     merged = Placement(row={}, col={}, info={}, n_rows=0, n_cols=0, status="ISLANDS", objective=0.0, solve_time=0.0,
                        port_sides=dict((plan or {}).get("port_side") or {}))
-    off = 0
-    for p_ in parts:
+    merged.pin_align = bool((plan or {}).get("pin_align", False))
+    huge_total = len(c.devices) > 150
+    tile_2d = len(parts) > 6 and len(c.devices) > 80
+    tiles_per_band = max(3, int(math.ceil(math.sqrt(len(parts))))) if tile_2d else len(parts)
+    off_c = 0
+    off_r = 0
+    band_h = 0
+    for idx_p, p_ in enumerate(parts):
+        if tile_2d and idx_p > 0 and idx_p % tiles_per_band == 0:
+            off_r += band_h + 1
+            off_c = 0
+            band_h = 0
         sub = _C(name=f"{c.name}_isl", devices=[by[d] for d in p_])
         keep = set(p_)
         st_k = Structures(
@@ -786,22 +975,31 @@ def _place_once(c: Circuit, st: Structures, plan: dict | None, time_limit: float
             plan_k["cols"] = {d: v for d, v in (plan.get("cols") or {}).items() if d in keep}
             plan_k["relations"] = [r_ for r_ in (plan.get("relations") or []) if r_[0] in keep and r_[2] in keep]
             plan_k["blocks"] = [dict(b, devices=[d for d in b.get("devices", []) if d in keep]) for b in plan.get("blocks") or []]
-        tl = max(2.0, time_limit * len(p_) / max(1, len(c.devices)))
-        pk = _place_single(sub, st_k, plan_k, tl, seed, use_symmetry, use_rows, workers, rail_costs=rail_costs,
-                           axis_ctx=axis_ctx)
+        if (huge_total and len(p_) > 24) or len(c.devices) >= 250:
+            # Fast Spectral-Barycenter directly on modularity/island tiles of >=250-device flat arrays
+            infos_k, lvl_k = analyze_devices(sub, axis_ctx=axis_ctx)
+            groups_k, _ = symmetry_groups(st_k, sub)
+            orient_k = (plan_k or {}).get("orient") or {}
+            pk = _barycenter_placement(sub, infos_k, lvl_k, max(2, min(6, len(p_))), st_k, groups_k, orient_k, [], {}, plan_k)
+        else:
+            min_tl = 0.4 if huge_total else 2.0
+            tl = max(min_tl, time_limit * len(p_) / max(1, len(c.devices)))
+            pk = _place_single(sub, st_k, plan_k, tl, seed, use_symmetry, use_rows, workers, rail_costs=rail_costs,
+                               axis_ctx=axis_ctx)
         for d in p_:
-            merged.row[d] = pk.row[d]
-            merged.col[d] = pk.col[d] + off
+            merged.row[d] = pk.row[d] + off_r
+            merged.col[d] = pk.col[d] + off_c
             merged.flipH[d] = pk.flipH.get(d, False)
             merged.flipV[d] = pk.flipV.get(d, False)
             merged.info[d] = pk.info[d]
         merged.fixed |= pk.fixed
         merged.pairs += pk.pairs
-        off += pk.n_cols
-        merged.n_rows = max(merged.n_rows, pk.n_rows)
+        off_c += pk.n_cols + (1 if tile_2d else 0)
+        band_h = max(band_h, pk.n_rows)
+        merged.n_cols = max(merged.n_cols, off_c)
+        merged.n_rows = max(merged.n_rows, off_r + band_h)
         merged.solve_time += pk.solve_time
         merged.objective += pk.objective
-    merged.n_cols = off
     merged.auto_labels = auto
     merged.n_islands = len(parts)
     merged.islands_cut = True

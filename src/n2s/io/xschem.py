@@ -1557,6 +1557,25 @@ class _UF:
             self.p[ra] = rb
 
 
+def _xs_seg_index(seg_ab: list[tuple], tol: float):
+    """Exact 2D spatial hash grid over `[(a, b), ...]` grown by `tol` with 240-unit cells."""
+    cs = max(24.0 * max(tol, 1.0), 240.0)
+    sgrid: dict[tuple[int, int], list[int]] = {}
+    for idx, (a, b) in enumerate(seg_ab):
+        x0 = int(math.floor((min(a[0], b[0]) - tol) / cs))
+        x1 = int(math.floor((max(a[0], b[0]) + tol) / cs))
+        y0 = int(math.floor((min(a[1], b[1]) - tol) / cs))
+        y1 = int(math.floor((max(a[1], b[1]) + tol) / cs))
+        for cx in range(x0, x1 + 1):
+            for cy in range(y0, y1 + 1):
+                sgrid.setdefault((cx, cy), []).append(idx)
+
+    def cands(p):
+        return sgrid.get((int(math.floor(p[0] / cs)), int(math.floor(p[1] / cs))), ())
+
+    return cands
+
+
 def connectivity(points: list, segs: list, names: list, tol: float = TOL) -> _UF:
     """Union-find of schematic connectivity (the rules xschem and LTspice follow).
 
@@ -1571,11 +1590,15 @@ def connectivity(points: list, segs: list, names: list, tol: float = TOL) -> _UF
     for wk, a, b in segs:
         uf.find(wk)
         ends += [(wk, a), (wk, b)]
-    for wk, a, b in segs:
-        for key, p in points:
+    seg_cands = _xs_seg_index([(a, b) for _wk, a, b in segs], tol)
+    for key, p in points:
+        for si in seg_cands(p):
+            wk, a, b = segs[si]
             if _on_seg(p, a, b, tol):
                 uf.union(key, wk)
-        for wk2, p in ends:
+    for wk2, p in ends:
+        for si in seg_cands(p):
+            wk, a, b = segs[si]
             if wk2 != wk and _on_seg(p, a, b, tol):
                 uf.union(wk2, wk)
     for keys in grid.values():
@@ -1604,11 +1627,16 @@ def junction_points(wire_segs: list, pin_pts: list, tol: float = TOL) -> list:
     for p in pin_pts:
         pins[key(p)] += 1
         rep.setdefault(key(p), p)
+    seg_cands = _xs_seg_index(wire_segs, tol)
     out = []
     for k in sorted(set(ends) | set(pins)):
         p = rep[k]
-        interior = sum(1 for a, b in wire_segs if _on_seg(p, a, b, tol) and math.hypot(p[0] - a[0], p[1] - a[1]) > tol
-                       and math.hypot(p[0] - b[0], p[1] - b[1]) > tol)
+        interior = sum(
+            1 for si in seg_cands(p)
+            if _on_seg(p, wire_segs[si][0], wire_segs[si][1], tol)
+            and math.hypot(p[0] - wire_segs[si][0][0], p[1] - wire_segs[si][0][1]) > tol
+            and math.hypot(p[0] - wire_segs[si][1][0], p[1] - wire_segs[si][1][1]) > tol
+        )
         if ends[k] + interior == 0:
             continue
         if ends[k] + pins[k] + 2 * interior >= 3:
@@ -1745,10 +1773,13 @@ def read_xschem(path, extra_dirs=()) -> Drawing:
     for i, w in enumerate(doc.wires):
         dr.wires.append(DWire(net_of(("w", i)), [(w.x1, w.y1), (w.x2, w.y2)]))
     pin_pts = [(p.x, p.y) for d in dr.devices.values() for p in d.pins.values()]
-    jp = junction_points([((w.x1, w.y1), (w.x2, w.y2)) for w in doc.wires], pin_pts)
+    w_segs_raw = [((w.x1, w.y1), (w.x2, w.y2)) for w in doc.wires]
+    jp = junction_points(w_segs_raw, pin_pts)
+    seg_cands_j = _xs_seg_index(w_segs_raw, TOL)
     for (x, y) in jp:
         net = ""
-        for i, w in enumerate(doc.wires):
+        for i in sorted(set(seg_cands_j((x, y)))):
+            w = doc.wires[i]
             if _on_seg((x, y), (w.x1, w.y1), (w.x2, w.y2)):
                 net = net_of(("w", i))
                 break

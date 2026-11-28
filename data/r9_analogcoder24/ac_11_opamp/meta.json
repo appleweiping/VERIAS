@@ -1,0 +1,31 @@
+{
+  "id": "ac_11_opamp",
+  "task_id": 11,
+  "level": "Medium",
+  "type": "Opamp",
+  "description": "A differential opamp with an active PMOS current mirror load, a tail current source, and two outputs",
+  "ports": [
+    "Vinp",
+    "Vinn",
+    "Vbias",
+    "Voutp",
+    "Vout"
+  ],
+  "model_lines": [
+    ".model nmos_model nmos (kp=0.0001 level=1 vto=0.5)",
+    ".model pmos_model pmos (kp=5e-05 level=1 vto=-0.5)"
+  ],
+  "sub_models": {},
+  "sim_ref": {
+    "ok": true,
+    "returncode": 0,
+    "voltages": {
+      "vinp": 2.5,
+      "vinn": 2.5,
+      "vbias": 1.5,
+      "voutp": 3.5,
+      "vout": 3.500001
+    },
+    "log_tail": "\nNote: No compatibility mode selected!\n\n\nCircuit: * ngspice verification deck\n\nDoing analysis at TEMP = 27.000000 and TNOM = 27.000000\n\nUsing transient initial conditions\n\nNo. of Data Rows : 211\nvp_0 = 2.500000e+00\nvp_1 = 2.500000e+00\nvp_2 = 1.500000e+00\nvp_3 = 3.500000e+00\nvp_4 = 3.500001e+00\nngspice-42 done\n\nUsing SPARSE 1.3 as Direct Linear Solver\n"
+  }
+}

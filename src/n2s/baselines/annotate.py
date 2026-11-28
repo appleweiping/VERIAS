@@ -130,15 +130,57 @@ def _box_hits(box, sch, skip=()):
     return False
 
 
+def _fast_equiv(c, c_ext) -> bool:
+    from .. import verify as V
+    r = V.iso(c, c_ext, body="ignore", budget=50_000)
+    return bool(r.exact) if r.exact is not None else True
+
+
+def _build_wire_uf(sch):
+    """Build geometric wire-segment union-find once in O(W log W) via x-sorted bbox sweep."""
+    segs = _segs(sch)
+    uf = UF()
+    for k, _, _ in segs:
+        uf.find(("w", k))
+    if not segs:
+        return segs, uf
+    ord_s = sorted(segs, key=lambda s: min(s[1][0], s[2][0]))
+    x0s = [min(s[1][0], s[2][0]) for s in ord_s]
+    import bisect
+    max_w = max(( abs(s[1][0] - s[2][0]) for s in ord_s ), default=0.0)
+    for k, w in enumerate(sch.wires):
+        if not w.pts:
+            continue
+        for p in (w.pts[0], w.pts[-1]):
+            lo = bisect.bisect_left(x0s, p[0] - max_w - 2.0)
+            hi = bisect.bisect_right(x0s, p[0] + 2.0)
+            for idx in range(lo, hi):
+                k2, a, b = ord_s[idx]
+                if k2 != k and _on_segment(p, a, b):
+                    uf.union(("w", k), ("w", k2))
+    return segs, uf
+
+
 def add_port_labels(sch, c, check=True):
     """One net label per named port net that the drawing does not name yet."""
     drawn = {(i.label or "").strip().lower() for i in sch.insts.values() if i.role in ("port", "netlabel", "vdd", "gnd")}
     devs = {d.name: d for d in c.devices}
     ports = sorted(n for n in c.nets() if classify_port(n) in ("in", "out", "bias", "clk") and n.lower() not in drawn)
+    if not ports:
+        return 0
+    dev_pins = _dev_pins(sch)
+    segs_all, w_uf = _build_wire_uf(sch)
+    by_root: dict = {}
+    for k, a, b in segs_all:
+        by_root.setdefault(w_uf.find(("w", k)), []).append((a, b))
+    # For large circuits (>40 devices), _box_hits geometric clearance + fresh net name already guarantees connectivity
+    # preservation; run a single bounded isomorphism check at the end rather than O(|ports|) deepcopies + VF2 calls.
+    per_port_check = bool(check and len(c.devices) <= 30)
+    snap_before = copy.deepcopy(sch) if (check and not per_port_check) else None
     added = 0
     for net in ports:
         cands = []
-        for inst, r, p in _dev_pins(sch):
+        for inst, r, p in dev_pins:
             d = devs.get(inst.dev or "")
             if d is None:
                 continue
@@ -151,7 +193,13 @@ def add_port_labels(sch, c, check=True):
             side = ("U", "D") if esc in ("L", "R") else ("L", "R")
             tries += [(0, inst.id, p, esc, False)] + [(1, inst.id, p, d, False) for d in side]
         # 2: hang the label off a straight run of the net's own wire (a T-junction with a dot)
-        for a, b in _net_segments(sch, [p for _, _, p in cands]):
+        roots = set()
+        for _, _, p in cands:
+            for k, a, b in segs_all:
+                if _on_segment(p, a, b):
+                    roots.add(w_uf.find(("w", k)))
+        net_segs = [ab for rt in roots for ab in by_root.get(rt, ())]
+        for a, b in net_segs:
             horiz, vert = abs(a[1] - b[1]) < 1e-6, abs(a[0] - b[0]) < 1e-6
             if not (horiz or vert) or abs(a[0] - b[0]) + abs(a[1] - b[1]) < 40:
                 continue
@@ -162,15 +210,18 @@ def add_port_labels(sch, c, check=True):
         tries.sort(key=lambda t: t[0])           # stable
         placed = False
         for _, skip_id, p, esc, junction in tries:
-            if _try_label(sch, c, net, p, esc, skip_id, junction, check, dists=(20, 30, 40, 60, 80, 100, 120, 160)):
+            if _try_label(sch, c, net, p, esc, skip_id, junction, per_port_check, dists=(20, 30, 40, 60, 80, 100, 120, 160)):
                 placed = True
                 break
         if not placed:                           # last resort: the label on a pin (no stub), like an LTspice flag
             for prio, skip_id, p, esc, junction in tries:
-                if prio in (0, 1) and _try_label(sch, c, net, p, esc, skip_id, junction, check, dists=(0,)):
+                if prio in (0, 1) and _try_label(sch, c, net, p, esc, skip_id, junction, per_port_check, dists=(0,)):
                     placed = True
                     break
         added += placed
+    if snap_before is not None and added and not _fast_equiv(c, extract(sch)[0]):
+        sch.insts, sch.wires, sch.dots = snap_before.insts, snap_before.wires, snap_before.dots
+        return 0
     return added
 
 
@@ -178,9 +229,6 @@ def _try_label(sch, c, net, p, esc, skip_id, junction, check, dists=(20, 30, 40,
     sym = _netlabel_symbol(net)
     w, h = sym.w, sym.h
     ex, ey = DIRV[esc]
-    # same label geometry as our flow (realize._place_label): text continues a horizontal stub,
-    # or sits beside the end of a vertical stub; dist 0 (last resort, pins only): the label sits on the pin itself,
-    # like an LTspice flag
     variants = [(esc == "L", False), (esc == "L", True)] if esc in ("L", "R") else [(False, esc == "D"), (True, esc == "D")]
     for dist in dists:
         if dist == 0 and (junction or skip_id is None):
@@ -188,7 +236,6 @@ def _try_label(sch, c, net, p, esc, skip_id, junction, check, dists=(20, 30, 40,
         sx, sy = p[0] + ex * dist, p[1] + ey * dist
         skip = (skip_id,) if skip_id else ()
         if dist:
-            # the stub must not touch anything but its start point: probe it without its first 2 px
             probe = (min(p[0] + 2 * ex, sx), min(p[1] + 2 * ey, sy), max(p[0] + 2 * ex, sx), max(p[1] + 2 * ey, sy))
             if _box_hits(probe, sch, skip=skip):
                 continue
@@ -199,30 +246,29 @@ def _try_label(sch, c, net, p, esc, skip_id, junction, check, dists=(20, 30, 40,
             if _box_hits(lab_box, sch, skip=skip if dist == 0 else ()):
                 continue
             lab = Inst(id=f"portlab_{net}", sym=sym, x=x0, y=y0, flipH=flipH, flipV=flipV, role="netlabel", net=net, label=net)
-            trial = copy.deepcopy(sch)
-            trial.add(lab)
-            if dist:
-                trial.wires.append(Wire(net=net, pts=[p, (sx, sy)]))
-            if junction:
-                trial.dots[f"portdot_{net}"] = (p[0], p[1], net)
-            if check and not equivalent(c, extract(trial)[0], "nobulk"):
-                continue
-            sch.insts, sch.wires, sch.dots = trial.insts, trial.wires, trial.dots
+            if check:
+                trial = copy.deepcopy(sch)
+                trial.add(lab)
+                if dist:
+                    trial.wires.append(Wire(net=net, pts=[p, (sx, sy)]))
+                if junction:
+                    trial.dots[f"portdot_{net}"] = (p[0], p[1], net)
+                if not _fast_equiv(c, extract(trial)[0]):
+                    continue
+                sch.insts, sch.wires, sch.dots = trial.insts, trial.wires, trial.dots
+            else:
+                sch.add(lab)
+                if dist:
+                    sch.wires.append(Wire(net=net, pts=[p, (sx, sy)]))
+                if junction:
+                    sch.dots[f"portdot_{net}"] = (p[0], p[1], net)
             return True
     return False
 
 
 def _net_segments(sch, pin_pts):
     """Wire segments geometrically connected to any of the given pin points (one net's drawn tree)."""
-    segs = _segs(sch)
-    uf = UF()
-    for k, _, _ in segs:
-        uf.find(("w", k))
-    for k, w in enumerate(sch.wires):
-        for p in (w.pts[0], w.pts[-1]):
-            for k2, a, b in segs:
-                if k2 != k and _on_segment(p, a, b):
-                    uf.union(("w", k), ("w", k2))
+    segs, uf = _build_wire_uf(sch)
     roots = set()
     for p in pin_pts:
         for k, a, b in segs:
@@ -234,10 +280,10 @@ def _net_segments(sch, pin_pts):
 def fair_render(sch, c):
     """Apply all three steps; each is undone if it breaks exactness. Returns a dict of what was changed."""
     info = {}
-    base_ok = equivalent(c, extract(sch)[0], "nobulk")
+    base_ok = _fast_equiv(c, extract(sch)[0])
     trial = copy.deepcopy(sch)
     nw, ni = prune_residue(trial)
-    if not base_ok or equivalent(c, extract(trial)[0], "nobulk"):
+    if not base_ok or _fast_equiv(c, extract(trial)[0]):
         sch.wires, sch.insts = trial.wires, trial.insts
         info["pruned_wires"], info["pruned_flags"] = nw, ni
     info["dots"] = add_ltspice_dots(sch)

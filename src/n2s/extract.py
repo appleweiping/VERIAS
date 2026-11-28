@@ -79,15 +79,50 @@ def extract(sch: Schematic, name="extracted"):
             uf.union(("pin", inst.id, "t"), ("net", (inst.label or "VDD").strip().lower()))
     dots = [(("dot", did), (x, y)) for did, (x, y, _) in sch.dots.items()]
     segs = []      # (wire_key, a, b)
+    h_segs: dict[tuple[int, int], list] = {}
+    v_segs: dict[tuple[int, int], list] = {}
+    ob_segs: list = []
+    BCELL = 16.0   # strictly larger than TOL=1.5, so +/-1 bucket covers all within-TOL hits identically
+    SPAN = 256.0
     stats = {"dangling_ends": 0, "unattached_pins": 0}
     for k, w in enumerate(sch.wires):
         wk = ("w", k)
         uf.find(wk)
         for a, b in zip(w.pts, w.pts[1:]):
             segs.append((wk, a, b))
+            if abs(a[1] - b[1]) <= TOL:
+                by_idx = int(a[1] // BCELL)
+                sx0, sx1 = int((min(a[0], b[0]) - TOL) // SPAN), int((max(a[0], b[0]) + TOL) // SPAN)
+                for sx in range(sx0, sx1 + 1):
+                    h_segs.setdefault((sx, by_idx), []).append((wk, a, b))
+            elif abs(a[0] - b[0]) <= TOL:
+                bx_idx = int(a[0] // BCELL)
+                sy0, sy1 = int((min(a[1], b[1]) - TOL) // SPAN), int((max(a[1], b[1]) + TOL) // SPAN)
+                for sy in range(sy0, sy1 + 1):
+                    v_segs.setdefault((bx_idx, sy), []).append((wk, a, b))
+            else:
+                ob_segs.append((wk, a, b))
+
+    def _cand_segs(p):
+        gx, gy = int(p[0] // BCELL), int(p[1] // BCELL)
+        sx, sy = int(p[0] // SPAN), int(p[1] // SPAN)
+        for dy in (-1, 0, 1):
+            for s in h_segs.get((sx, gy + dy), ()):
+                yield s
+        for dx in (-1, 0, 1):
+            for s in v_segs.get((gx + dx, sy), ()):
+                yield s
+        for s in ob_segs:
+            yield s
+
+    all_pts = pins + dots
+    pt_grid: dict[tuple[int, int], list] = {}
+    for key, p in all_pts:
+        pt_grid.setdefault((int(p[0] // BCELL), int(p[1] // BCELL)), []).append((key, p))
+
     # pins / dots touching wires
-    for key, p in pins + dots:
-        for wk, a, b in segs:
+    for key, p in all_pts:
+        for wk, a, b in _cand_segs(p):
             if _on_segment(p, a, b):
                 uf.union(key, wk)
     # wire ends touching other wires (T-junctions) or coincident ends
@@ -97,17 +132,30 @@ def extract(sch: Schematic, name="extracted"):
         ends.append((("w", k), w.pts[-1]))
     for wk, p in ends:
         touched = False
-        for wk2, a, b in segs:
+        for wk2, a, b in _cand_segs(p):
             if wk2 != wk and _on_segment(p, a, b):
                 uf.union(wk, wk2)
                 touched = True
-        if not touched and not any(_near(p, q) for _, q in pins + dots):
-            stats["dangling_ends"] += 1
+        if not touched:
+            gx, gy = int(p[0] // BCELL), int(p[1] // BCELL)
+            near_any = any(
+                _near(p, q)
+                for dx in (-1, 0, 1)
+                for dy in (-1, 0, 1)
+                for _, q in pt_grid.get((gx + dx, gy + dy), ())
+            )
+            if not near_any:
+                stats["dangling_ends"] += 1
     # coincident pins (symbols abutting pin-to-pin)
-    for i in range(len(pins)):
-        for j in range(i + 1, len(pins)):
-            if _near(pins[i][1], pins[j][1]):
-                uf.union(pins[i][0], pins[j][0])
+    pin_grid: dict[tuple[int, int], list] = {}
+    for idx_p, (pkey, pxy) in enumerate(pins):
+        gx, gy = int(pxy[0] // BCELL), int(pxy[1] // BCELL)
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for prev_key, prev_xy in pin_grid.get((gx + dx, gy + dy), ()):
+                    if _near(pxy, prev_xy):
+                        uf.union(prev_key, pkey)
+        pin_grid.setdefault((gx, gy), []).append((pkey, pxy))
 
     # rail bookkeeping for implied bulks (3-terminal MOS): a net is a ground (supply) rail if a ground (supply)
     # symbol is drawn on it -- this covers rails declared by role, e.g. an LDO's VIN -- or if its name says so
@@ -123,15 +171,22 @@ def extract(sch: Schematic, name="extracted"):
     gnd_roots = sorted(gnd_roots, key=str)
     vdd_roots = sorted(vdd_roots, key=str)
 
-    # name components
+    # name components (pre-index members by root in O(|U|) instead of O(|U|^2))
+    members_by_root: dict = {}
+    all_label_names = set()
+    for m in list(uf.p):
+        members_by_root.setdefault(uf.find(m), []).append(m)
+        if isinstance(m, tuple) and m and m[0] == "net":
+            all_label_names.add(m[1])
     names = {}
+    used_names = set(all_label_names)
     counter = [0]
 
     def comp_name(root):
         if root in names:
             return names[root]
-        members = [m for m in uf.p if uf.find(m) == root]
-        labs = sorted({m[1] for m in members if m[0] == "net"})
+        members = members_by_root.get(root, ())
+        labs = sorted({m[1] for m in members if isinstance(m, tuple) and m and m[0] == "net"})
         unnamed_gnd = any(m == ("rail", "gnd:") for m in members)
         if unnamed_gnd and not labs:
             nm = "0"
@@ -140,13 +195,13 @@ def extract(sch: Schematic, name="extracted"):
             if len(labs) > 1:
                 stats["label_conflicts"] = stats.get("label_conflicts", 0) + 1
         else:   # synthetic names must never collide with a real (label) name
-            taken = {m[1] for m in uf.p if m[0] == "net"} | set(names.values())
             while True:
                 counter[0] += 1
                 nm = f"_u{counter[0]}"
-                if nm not in taken:
+                if nm not in used_names:
                     break
         names[root] = nm
+        used_names.add(nm)
         return nm
 
     devices = []
@@ -167,7 +222,7 @@ def extract(sch: Schematic, name="extracted"):
         pins_d = {}
         for role in inst.sym.pins:
             root = uf.find(("pin", inst.id, role))
-            members = [m for m in uf.p if uf.find(m) == root]
+            members = members_by_root.get(root, ())
             if len(members) <= 1:
                 stats["unattached_pins"] += 1
             pins_d[role] = comp_name(root)

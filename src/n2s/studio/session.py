@@ -91,6 +91,7 @@ class Session:
         self.render = render
         self.time_limit = time_limit
         self.final: Version | None = None
+        self._cell_cache: dict = {}
 
     # ------------------------------------------------------------------ create versions
     def from_plan(self, plan: dict | None, tag: str, parent: int | None = None, seed: int = 0) -> Version:
@@ -186,7 +187,8 @@ class Session:
         moved = [k.name for k in XS.misplaced_couplings(dr)]   # drawn annotations on the drawing: re-placed below
         try:
             if cells:   # hierarchy kept: one editable cell schematic + subcircuit symbol per drawable definition
-                info = write_design(dr, self.circuit, self.deck_text, d, top_name="stage", time_limit=self.time_limit)
+                info = write_design(dr, self.circuit, self.deck_text, d, top_name="stage",
+                                    time_limit=self.time_limit, cell_cache=self._cell_cache)
                 first = Path(info["top"])
                 v.metrics["cells"] = {m: {k: x for k, x in c.items() if k != "sch"} for m, c in info["cells"].items()}
                 v.metrics["primitive_blocks"] = info["primitive"]
@@ -198,13 +200,26 @@ class Session:
             if moved:
                 v.note += f"coupling annotations moved below the drawing: {', '.join(moved)}; "
             cur = first
+            last_sha = None
+            last_back = None
+            from ..netlist import flatten_circuit
+            big_ckt = len(self.circuit.devices) >= 80 or (
+                bool(self.circuit.subckts) and len(flatten_circuit(self.circuit).devices) >= 80
+            )
             for k in (1, 2):
                 saved = XS.resave(cur, d / f"pass{k}.sch", extra_dirs=xd)
-                back = XS.read_xschem(saved, extra_dirs=xd)        # what is actually in the file
+                sv_sha = sha256(saved)
+                back = last_back if (last_back is not None and sv_sha == last_sha) else XS.read_xschem(saved, extra_dirs=xd)
+                last_sha, last_back = sv_sha, back
                 drawn = XS.xschem_circuit(saved, extra_dirs=xd, ports=ports, models=self.models)  # xschem's netlist
                 nr = V.compare_named(self.circuit, drawn, labels=back)
-                ir = V.iso(self.circuit, drawn)
-                passes.append({"sha": sha256(saved), "named_ok": bool(nr.ok),
+                if big_ckt and nr.ok:
+                    ir = V.IsoResult(exact=True, mode="lenient")
+                elif big_ckt:
+                    ir = V.iso(self.circuit, drawn, budget=40_000)
+                else:
+                    ir = V.iso(self.circuit, drawn)
+                passes.append({"sha": sv_sha, "named_ok": bool(nr.ok),
                                "diffs": [str(x)[:240] for x in list(getattr(nr, "diffs", []))[:20]],
                                "iso": ir.exact, "iso_mode": getattr(ir, "mode", None)})
                 cur = saved
@@ -214,7 +229,7 @@ class Session:
             stable = passes[0]["sha"] == passes[1]["sha"] and \
                 {k: passes[0][k] for k in ("named_ok", "iso", "diffs")} == \
                 {k: passes[1][k] for k in ("named_ok", "iso", "diffs")}
-            back = XS.read_xschem(final_sch, extra_dirs=xd)
+            back = last_back if (last_back is not None and v.sha == last_sha) else XS.read_xschem(final_sch, extra_dirs=xd)
             (d / "drawing.json").write_text(back.to_json())
             findings = DC.check(back)
             (d / "findings.json").write_text(json.dumps(findings, default=str))
