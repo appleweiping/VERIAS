@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VERIAS: Verifier-Guided Editor-Native Realization for Isomorphic Analog Schematics</title>
+  <meta name="description" content="VERIAS synthesizes zero-crossing, Z2-symmetric, LVS-certified native xschem analog schematics directly from flat or hierarchical SPICE netlists across 6,409 circuits up to 978 devices.">
+  <meta property="og:title" content="VERIAS: Verifier-Guided Editor-Native Realization for Isomorphic Analog Schematics">
+  <meta property="og:description" content="University of Minnesota EDA Research: 100% LVS-certified xschem analog schematic realization, 0.00 Core40 wire crossings, 5.7x fewer LLM calls than AMSchem, scaling to 978 devices.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://appleweiping.github.io/VERIAS/">
+  <meta property="og:image" content="https://appleweiping.github.io/VERIAS/assets/figures/fig2_verias_framework.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='4' fill='%237A0019'/%3E%3Cpath d='M7 12h6M7 24h6M13 9v18M16 9h5a9 9 0 0 1 0 18h-5zM25 18h4' stroke='%23FFF' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='30' cy='18' r='2' fill='%23FFF'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+
+  <!-- Sticky Monograph Navigation Bar -->
+  <header class="masthead-bar">
+    <div class="masthead-inner">
+      <a href="#top" class="masthead-brand" id="nav-brand">
+        <span class="masthead-acronym">VERIAS</span>
+        <span class="masthead-sub">UMN CS&amp;E · ECE Research</span>
+      </a>
+      <nav class="masthead-nav" aria-label="Section navigation">
+        <a href="#abstract" id="nav-abstract">Abstract</a>
+        <a href="#explorer" id="nav-explorer">All-40 Workbench</a>
+        <a href="#equivariance" id="nav-equivariance">Permutation Sandbox</a>
+        <a href="#methodology" id="nav-methodology">C1–C4 &amp; ngspice</a>
+        <a href="#benchmarks" id="nav-benchmarks">Benchmarks (6.4K)</a>
+        <a href="#citation" id="nav-citation">BibTeX</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Monograph Header -->
+    <section class="hero-header">
+      <div class="wrap-wide">
+        <div class="hero-kicker-line">Electronic Design Automation &amp; Neuro-Symbolic Verification · University of Minnesota</div>
+        <h1 class="hero-title">
+          <strong>VERIAS:</strong> Verifier-Guided Editor-Native Realization for Isomorphic Analog Schematics
+        </h1>
+
+        <div class="authors-block" aria-label="Authors">
+          <span class="author-entry">
+            <a href="https://appleweiping.github.io/" target="_blank" rel="noopener noreferrer" id="author-weiping">Weiping Yan</a><sup class="author-sup">1,2</sup>
+            <span class="author-email">yan00944@umn.edu</span>
+          </span>
+          <span class="author-entry">
+            <a href="https://scholar.google.com/citations?user=5GcwJb8AAAAJ" target="_blank" rel="noopener noreferrer" id="author-subhadip">Subhadip Ghosh</a><sup class="author-sup">2,*</sup>
+            <span class="author-email">ghosh211@umn.edu</span>
+          </span>
+        </div>
+
+        <div class="affiliations-block">
+          <span><sup class="author-sup">1</sup>Department of Computer Science and Engineering, University of Minnesota, Twin Cities</span>
+          <span><sup class="author-sup">2</sup>Department of Electrical and Computer Engineering, University of Minnesota, Twin Cities</span>
+        </div>
+        <p class="corr-note"><sup class="author-sup">*</sup>Corresponding author. Open-source framework, trained spectral priors, and all 40 certified native <code>xschem</code> schematics released under MIT License.</p>
+
+        <!-- 5 Primary Deliverable Action Buttons -->
+        <div class="resource-bar" role="group" aria-label="Primary research deliverables">
+          <a href="downloads/VERIAS_preprint.pdf" class="btn-resource primary" id="btn-paper-pdf" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
+            Paper (Preprint PDF)
+          </a>
+          <a href="downloads/VERIAS_supplementary.pdf" class="btn-resource" id="btn-supp-pdf" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            Supplementary Proofs &amp; Audit
+          </a>
+          <a href="https://github.com/appleweiping/VERIAS" class="btn-resource" id="btn-github-code" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+            Code (GitHub)
+          </a>
+          <a href="downloads/VERIAS_Core40_Certified_Schematics.zip" class="btn-resource certified" id="btn-sch-bundle" download>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            40 Certified .sch Schematics (.zip)
+          </a>
+          <a href="#citation" class="btn-resource" id="btn-bibtex-jump">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            BibTeX
+          </a>
+        </div>
+
+        <!-- 6-Cell Quantitative Datasheet Strip -->
+        <div class="spec-ledger" role="region" aria-label="Headline experimental metrics">
+          <div class="spec-cell">
+            <div class="spec-label">Certified LVS Validity</div>
+            <div class="spec-val highlight-green">100.0%</div>
+            <div class="spec-delta">Dual-pass native <code>xschem</code> gate</div>
+          </div>
+          <div class="spec-cell">
+            <div class="spec-label">Core40 Fidelity (DF-X)</div>
+            <div class="spec-val highlight-maroon">0.7469</div>
+            <div class="spec-delta">+5.34 pts vs. AMSchem (<em>p</em> = 0.0457)</div>
+          </div>
+          <div class="spec-cell">
+            <div class="spec-label">Core40 Wire Crossings</div>
+            <div class="spec-val highlight-green">0.00</div>
+            <div class="spec-delta">vs. 6.83 AMSchem · 100% Planarity</div>
+          </div>
+          <div class="spec-cell">
+            <div class="spec-label">Mean LLM Calls / Circuit</div>
+            <div class="spec-val">1.23</div>
+            <div class="spec-delta">5.7× fewer than AMSchem (7.00)</div>
+          </div>
+          <div class="spec-cell">
+            <div class="spec-label">Industrial Scale Ceiling</div>
+            <div class="spec-val">978 dev</div>
+            <div class="spec-delta">6,409 circuits · <em>O</em>(<em>N</em> log <em>N</em>) floor</div>
+          </div>
+          <div class="spec-cell">
+            <div class="spec-label">ngspice &amp; Blind VRT</div>
+            <div class="spec-val highlight-green">100.0%</div>
+            <div class="spec-delta">Sim-RT pass · 0.9808 VRT Edge-F1</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 01: Abstract & Structural Diagnosis -->
+    <section class="doc-section" id="abstract">
+      <div class="wrap-wide">
+        <span class="sec-eyebrow">§ 01 · Problem Formulation &amp; Synopsis</span>
+        <h2 class="sec-title">Decoupling Analog Motif Semantics from Certified Physical Pin Realization</h2>
+        <div class="abstract-grid">
+          <div class="abstract-prose">
+            <p>
+              Converting transistor-level SPICE netlists into human-readable, editable analog schematics requires simultaneously satisfying circuit graph isomorphism, differential <em>Z</em><sub>2</sub> mirror symmetry, zero-crossing planarity, and native schematic-editor compatibility across wide device scales. Layered graph-drawing algorithms fracture vertical <code>VDD</code>-to-<code>VSS</code> potential flow and suffer thousands of wire crossings on dense arrays, whereas direct LLM coordinate generation and custom JSON intermediate pipelines remain sensitive to SPICE card order, introduce pin-level Manhattan dogleg bends, and output static drawings detached from native electrical simulation loops.
+            </p>
+            <p>
+              We introduce <strong>VERIAS</strong>, a closed-loop neuro-symbolic realization engine that compiles flat or hierarchical SPICE netlists directly into LVS-certified, simulation-ready native <code>xschem</code> (<code>.sch</code>) schematics. VERIAS couples a SPICE-permutation-equivariant grounded Laplacian spectral prior (<strong>C1</strong>) with <em>Z</em><sub>2</sub>-constrained CP-SAT placement and 10&thinsp;px sub-slot pin-track alignment (<strong>C2</strong>), resolves multi-terminal routing congestion via crossing-eliminating surgical Pareto search (<strong>C3</strong>), and arbitrates between optional LLM motif drafts and a zero-call spectral floor behind a strict dual-pass <code>xschem</code> re-netlisting and graph-isomorphism LVS gate (<strong>C4</strong>).
+            </p>
+          </div>
+          <aside class="callout-ledger" aria-label="Architectural contrast against prior pipelines">
+            <h3>Architectural Contrast vs. JSON-IR Agents</h3>
+            <ul class="vs-list">
+              <li>
+                <strong>Native Editable <code>.sch</code> vs. Custom JSON Drawings</strong>
+                Every VERIAS output opens directly in <code>xschem 3.4.4</code>, re-extracts to an LVS-isomorphic SPICE netlist, passes Cadence Virtuoso SKILL preflight (100%), and simulates identically in <code>ngspice 42</code>.
+              </li>
+              <li>
+                <strong>Zero Crossings Across All 40 Core40 Circuits</strong>
+                Official AMSchem (<code>gpt-5.5</code>, 7 calls/circuit) averages 6.83 crossings (23.29 on Hard tier). VERIAS eliminates every crossing (0.00 mean, 100.0% Planarity) in 1.23 calls—and 0.23 crossings at 0 LLM calls (<strong>VERIAS-Zero</strong>).
+              </li>
+              <li>
+                <strong>Unfiltered Inspection vs. 4 Cherry-Picked Cases</strong>
+                Inspect all 40 <code>AMSchem-Core40</code> circuits and hierarchical <code>ALIGN</code> blocks below—including AMSchem's own featured <code>diso_hard_01</code>—with live crossing X-ray and downloadable <code>.sch</code> source.
+              </li>
+            </ul>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 02: Interactive All-40 Core40 Split-Curtain & Crossing X-Ray Workbench -->
+    <section class="doc-section" id="explorer">
+      <div class="wrap-wide">
+        <span class="sec-eyebrow">§ 02 · Unfiltered All-40 Interactive Audit</span>
+        <h2 class="sec-title">All-40 <code>AMSchem-Core40</code> Split-Curtain &amp; Native <code>.sch</code> Workbench</h2>
+        <p class="sec-lead">
+          Audit every single circuit in <code>AMSchem-Core40</code> without cherry-picking. Drag the vertical split-curtain or switch to dual-sheet mode, toggle the <strong>Crossing &amp; <em>Z</em><sub>2</sub> Symmetry X-Ray</strong> computed directly from wire segment geometry, test classic dark EDA canvas mode, or inspect and download the certified <code>xschem</code> <code>.sch</code> file.
+        </p>
+
+        <div class="workbench-shell">
+          <!-- Top Filter & Mode Toolbar -->
+          <div class="wb-toolbar">
+            <div class="wb-filter-group" id="family-filters" role="group" aria-label="Filter circuits by topology family or tier">
+              <button type="button" class="chip-btn active" data-filter="all" id="flt-all">All 40 Circuits</button>
+              <button type="button" class="chip-btn amschem-tag" data-filter="amschem4" id="flt-amschem4">★ AMSchem's 4 Demo Cases</button>
+              <button type="button" class="chip-btn" data-filter="Hard" id="flt-hard">Hard Tier (≥20 dev)</button>
+              <button type="button" class="chip-btn" data-filter="Bandgap" id="flt-bandgap">Bandgap</button>
+              <button type="button" class="chip-btn" data-filter="Comparator" id="flt-comp">Comparator</button>
+              <button type="button" class="chip-btn" data-filter="OpAmp / Diff-Amp" id="flt-opamp">OpAmp / Diff-Amp</button>
+              <button type="button" class="chip-btn" data-filter="LDO" id="flt-ldo">LDO</button>
+            </div>
+
+            <div class="wb-controls-right">
+              <label for="baseline-select" class="hidden">Compare baseline</label>
+              <select id="baseline-select" class="wb-select" aria-label="Select baseline method">
+                <option value="amschem">Left: AMSchem Official (gpt-5.5, 7 calls)</option>
+                <option value="elk">Left: ELK Layered Port Router</option>
+              </select>
+
+              <button type="button" class="toggle-pill" id="btn-view-mode" title="Switch between draggable split-curtain and side-by-side dual panes">
+                View: Side-by-Side
+              </button>
+
+              <button type="button" class="toggle-pill active-xray" id="btn-xray-toggle" title="Highlight exact wire-crossing coordinates on AMSchem and Z2 mirror symmetry axis on VERIAS">
+                X-Ray: Crossings &amp; Z₂ Axis ON
+              </button>
+
+              <button type="button" class="toggle-pill" id="btn-canvas-theme" title="Switch schematic viewport between archival print paper and classic dark EDA canvas">
+                Sheet: Archival Paper
+              </button>
+            </div>
+          </div>
+
+          <!-- Horizontal Scrollable Strip of Filtered Circuits -->
+          <div class="circuit-strip" id="circuit-strip" role="listbox" aria-label="Select one of 40 Core40 circuits"></div>
+
+          <!-- Live Head-to-Head Telemetry Readout -->
+          <div class="wb-telemetry">
+            <div class="tele-side left-base" id="tele-left"></div>
+            <div class="tele-side right-verias" id="tele-right"></div>
+          </div>
+
+          <!-- Interactive Schematic Viewport (Side-by-Side or Draggable Split-Curtain) -->
+          <div class="viewport-stage" id="viewport-stage">
+            <!-- Side-by-Side View (Default for immediate unambiguous comparison) -->
+            <div class="sidebyside-container" id="sbs-view">
+              <div class="sbs-pane">
+                <span class="corner-tag left" id="tag-sbs-left">AMSchem Official (gpt-5.5)</span>
+                <div class="schem-frame-inner">
+                  <img id="img-sbs-left" class="schem-img" src="" alt="Baseline rendered schematic">
+                  <svg id="svg-sbs-left" class="xray-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
+                </div>
+              </div>
+              <div class="sbs-pane">
+                <span class="corner-tag right" id="tag-sbs-right">VERIAS (Certified Native xschem)</span>
+                <div class="schem-frame-inner">
+                  <img id="img-sbs-right" class="schem-img" src="" alt="VERIAS certified xschem schematic">
+                  <svg id="svg-sbs-right" class="xray-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Draggable Split-Curtain View -->
+            <div class="curtain-container hidden" id="curtain-view">
+              <div class="curtain-layer bottom-full">
+                <span class="corner-tag right">VERIAS · 0 Crossings · Certified xschem</span>
+                <div class="schem-frame-inner">
+                  <img id="img-curtain-right" class="schem-img" src="" alt="VERIAS schematic">
+                  <svg id="svg-curtain-right" class="xray-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
+                </div>
+              </div>
+              <div class="curtain-layer top-clip" id="curtain-top-layer">
+                <span class="corner-tag left" id="tag-curtain-left">AMSchem Official (gpt-5.5)</span>
+                <div class="schem-frame-inner">
+                  <img id="img-curtain-left" class="schem-img" src="" alt="Baseline schematic">
+                  <svg id="svg-curtain-left" class="xray-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
+                </div>
+              </div>
+              <div class="curtain-divider" id="curtain-divider" role="slider" aria-label="Split comparison slider" aria-valuemin="5" aria-valuemax="95" aria-valuenow="50" tabindex="0">
+                <div class="curtain-handle">⇄</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Expandable Native SPICE & xschem (.sch) Code Inspector -->
+          <div class="wb-code-footer">
+            <div class="wb-code-bar">
+              <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
+                <button type="button" class="chip-btn active" id="btn-toggle-code">
+                  Inspect Input SPICE ↔ Native xschem (.sch) Source
+                </button>
+                <span id="code-meta-label" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--ink-muted);"></span>
+              </div>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <a id="link-dl-sch" href="#" download class="btn-resource certified" style="padding:0.32rem 0.72rem;font-size:0.76rem;">
+                  Download Current <code>.sch</code>
+                </a>
+                <a id="link-dl-sp" href="#" download class="btn-resource" style="padding:0.32rem 0.72rem;font-size:0.76rem;">
+                  Download <code>input.sp</code>
+                </a>
+              </div>
+            </div>
+            <div class="code-drawer-grid" id="code-drawer">
+              <div class="code-pane">
+                <div class="code-pane-hdr">
+                  <span id="hdr-spice-file">input.sp · Transistor-Level SPICE Netlist</span>
+                  <span>Input Hypergraph</span>
+                </div>
+                <pre id="pre-spice-code"></pre>
+              </div>
+              <div class="code-pane">
+                <div class="code-pane-hdr">
+                  <span id="hdr-sch-file">design.sch · VERIAS Certified xschem 3.4.4 Primitives</span>
+                  <span style="color:#56D364;">✓ Dual-Pass LVS == Pass</span>
+                </div>
+                <pre id="pre-sch-code"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 03: Live Browser Client-Side SPICE Permutation & Equivariance Sandbox -->
+    <section class="doc-section" id="equivariance">
+      <div class="wrap-wide">
+        <span class="sec-eyebrow">§ 03 · Interactive Mathematical Proof (Proposition 1)</span>
+        <h2 class="sec-title">Live SPICE Card Permutation &amp; Grounded Spectral Equivariance Sandbox</h2>
+        <p class="sec-lead">
+          A SPICE netlist defines an unordered circuit hypergraph, yet sequential LLM prompts and index-based priors depend on card order and lexical names. Click the buttons below to shuffle SPICE card lines, swap transistor indices, or obfuscate internal net names live in your browser: an order-dependent coordinate heuristic scrambles across columns, whereas VERIAS solves the grounded Dirichlet conductance system <strong>L</strong><sub><em>II</em></sub><strong>v</strong><sub><em>I</em></sub> = −<strong>L</strong><sub><em>IB</em></sub><strong>v</strong><sub><em>B</em></sub> and remains strictly invariant (0.00&thinsp;px coordinate drift; 9.8× lower end-to-end directional drift across Core40).
+        </p>
+
+        <div class="sandbox-grid">
+          <div class="sandbox-spice-col">
+            <div class="sandbox-btn-row">
+              <button type="button" class="btn-resource primary" id="btn-shuffle-lines" style="padding:0.42rem 0.78rem;font-size:0.78rem;">
+                Shuffle SPICE Lines
+              </button>
+              <button type="button" class="btn-resource" id="btn-reindex-devs" style="padding:0.42rem 0.78rem;font-size:0.78rem;">
+                Permute Device IDs
+              </button>
+              <button type="button" class="btn-resource" id="btn-rename-nets" style="padding:0.42rem 0.78rem;font-size:0.78rem;">
+                Hash Net Names
+              </button>
+              <button type="button" class="btn-resource" id="btn-reset-spice" style="padding:0.42rem 0.78rem;font-size:0.78rem;">
+                Reset
+              </button>
+            </div>
+            <pre class="spice-live-box" id="sandbox-spice-text" aria-label="Live permuted SPICE netlist"></pre>
+            <div style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);" id="sandbox-perm-counter">
+              Permutation #0 (Canonical Two-Stage Differential CMOS OTA · 8 Devices)
+            </div>
+          </div>
+
+          <div class="sandbox-vis-col">
+            <div class="equi-card fragile">
+              <div class="equi-card-hdr">
+                <h4>Order-Sensitive / Sequential IR</h4>
+                <span class="pill-cross-badge" id="seq-drift-badge">Sensitive to Card Order</span>
+              </div>
+              <div class="equi-svg-wrap" id="seq-svg-box"></div>
+              <div class="equi-readout" id="seq-readout"></div>
+            </div>
+
+            <div class="equi-card invariant">
+              <div class="equi-card-hdr">
+                <h4>VERIAS Spectral Prior (C1 + Z₂)</h4>
+                <span class="pill-zero-badge" id="verias-drift-badge">0.00 px Drift · Invariant</span>
+              </div>
+              <div class="equi-svg-wrap" id="verias-svg-box"></div>
+              <div class="equi-readout" id="verias-readout"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 04: Closed-Loop Architecture (C1->C4), Stage Scrubber & ngspice Waveforms -->
+    <section class="doc-section" id="methodology">
+      <div class="wrap-wide">
+        <span class="sec-eyebrow">§ 04 · Closed-Loop Neuro-Symbolic Methodology</span>
+        <h2 class="sec-title">Inside VERIAS: C1–C4 Realization Scrubber &amp; <code>ngspice</code> Waveform Proof</h2>
+        <p class="sec-lead">
+          Figure 2 contrasts unverified coordinate generation against VERIAS's four-module realization pipeline. Below the architecture diagram, step through real ablation stages on challenging analog blocks to see how each module eliminates bends and crossings, and inspect live <code>ngspice 42</code> DC/transient round-trip waveforms.
+        </p>
+
+        <!-- Full Updated Framework Diagram (Fig. 2) -->
+        <figure class="pipeline-figure-box">
+          <img src="assets/figures/fig2_verias_framework.png" alt="VERIAS four-stage closed-loop framework diagram from SPICE input through C1 Spectral Prior, C2 Pin-Aligned Realization, C3 Surgical Pareto Search, and C4 Certified Arbitration to Certified xschem">
+          <figcaption>
+            <strong>Figure 2 · Overview of VERIAS.</strong> Raw SPICE netlists pass through (<strong>C1</strong>) permutation-equivariant Laplacian eigenmaps and motif/label heads, (<strong>C2</strong>) <em>Z</em><sub>2</sub>-constrained CP-SAT placement and 10&thinsp;px sub-slot pin-track alignment, (<strong>C3</strong>) discrete trunk-to-label surgical Pareto search, and (<strong>C4</strong>) dual-trajectory arbitration between optional LLM drafts and the zero-call spectral floor behind a dual-pass native <code>xschem</code> LVS gate.
+          </figcaption>
+        </figure>
+
+        <!-- Interactive 5-Stage Ablation & Arbitration Scrubber -->
+        <div class="scrubber-shell">
+          <div class="wb-toolbar">
+            <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
+              <strong style="font-size:0.86rem;">Interactive C1 → C4 Ablation &amp; Arbitration Walkthrough:</strong>
+              <select id="stage-case-select" class="wb-select" aria-label="Select circuit for stage walkthrough">
+                <option value="diso_hard_01">diso_hard_01 (40 Devices · Hard DISO Amplifier)</option>
+                <option value="Comparator-14">Comparator-14 (20 Devices · Regenerative Latch)</option>
+                <option value="Bandgap-06">Bandgap-06 (11 Devices · Brokaw BJT Reference)</option>
+                <option value="LDO-05">LDO-05 (16 Devices · Low-Dropout Regulator)</option>
+              </select>
+            </div>
+            <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--cert-green);font-weight:600;">
+              Real Rendered xschem Ablation &amp; C4 Candidate States
+            </span>
+          </div>
+
+          <div class="stage-stepper" role="tablist" aria-label="VERIAS realization stages">
+            <button type="button" class="step-tab" data-stage="no_c1" id="st-noc1">
+              <span class="step-num">Ablation · w/o C1</span>
+              <span class="step-name">No Spectral Prior</span>
+            </button>
+            <button type="button" class="step-tab" data-stage="no_c2" id="st-noc2">
+              <span class="step-num">Ablation · w/o C2</span>
+              <span class="step-name">Coarse Slot (No Pin Align)</span>
+            </button>
+            <button type="button" class="step-tab" data-stage="no_c3" id="st-noc3">
+              <span class="step-num">Ablation · w/o C3</span>
+              <span class="step-name">Before Surgical Pareto</span>
+            </button>
+            <button type="button" class="step-tab" data-stage="verias_zero" id="st-vzero">
+              <span class="step-num">Trajectory C · 0 Calls</span>
+              <span class="step-name">VERIAS-Zero Floor</span>
+            </button>
+            <button type="button" class="step-tab active" data-stage="verias" id="st-verias">
+              <span class="step-num">C4 Winner · Certified</span>
+              <span class="step-name">Full VERIAS (xschem)</span>
+            </button>
+          </div>
+
+          <div class="scrubber-body">
+            <div class="scrubber-canvas">
+              <img id="stage-preview-img" src="" alt="Rendered xschem schematic at selected VERIAS stage">
+            </div>
+            <div class="scrubber-inspector">
+              <div>
+                <h3 id="stage-explain-title" style="margin:0 0 0.45rem;font-family:var(--font-serif);font-size:1.22rem;"></h3>
+                <p id="stage-explain-desc" style="margin:0 0 0.9rem;font-size:0.87rem;color:var(--ink-secondary);"></p>
+                <div id="stage-metric-pills" style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1rem;"></div>
+              </div>
+
+              <div>
+                <div style="font-family:var(--font-mono);font-size:0.72rem;text-transform:uppercase;color:var(--umn-maroon);font-weight:700;margin-bottom:0.4rem;">
+                  C4 Certified Arbitration Pool (Dual-Pass xschem Verified)
+                </div>
+                <table class="arb-mini-table" id="stage-arb-table">
+                  <thead>
+                    <tr>
+                      <th>Trajectory</th>
+                      <th>Score <em>J</em></th>
+                      <th>Cross</th>
+                      <th>Bends</th>
+                      <th>Sym</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live ngspice 42 Round-Trip Simulation Proof -->
+        <div class="waveform-shell">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;">
+            <div>
+              <span style="font-family:var(--font-mono);font-size:0.72rem;text-transform:uppercase;color:var(--cert-green);font-weight:700;">
+                Closed-Loop Electrical Verification · AnalogCoder-24 (24/24 Pass)
+              </span>
+              <h3 style="margin:0.15rem 0 0;font-family:var(--font-serif);font-size:1.3rem;">
+                <code>ngspice 42</code> Round-Trip Waveform Equivalence (Input SPICE vs. Re-Extracted VERIAS <code>.sch</code>)
+              </h3>
+            </div>
+            <select id="waveform-select" class="wb-select" aria-label="Select AnalogCoder-24 simulation circuit"></select>
+          </div>
+
+          <div class="waveform-grid">
+            <div id="waveform-svg-container" style="background:#FCFCFA;border:1px solid var(--rule);border-radius:var(--radius-sm);padding:0.75rem;"></div>
+            <div>
+              <p id="waveform-caption" style="font-size:0.88rem;color:var(--ink-secondary);margin:0 0 0.85rem;"></p>
+              <div style="background:var(--cert-green-soft);border:1px solid var(--cert-green);border-radius:var(--radius-sm);padding:0.85rem;font-family:var(--font-mono);font-size:0.78rem;color:var(--cert-green);">
+                <div style="font-weight:700;margin-bottom:0.3rem;">✓ Exact Bijective Electrical Equivalence</div>
+                <div id="waveform-delta-readout"></div>
+                <div style="margin-top:0.35rem;color:var(--ink-secondary);font-size:0.73rem;">
+                  Across all 24 AnalogCoder circuits: VERIAS 100.0% Sim-RT &amp; 100.0% Virtuoso SKILL Preflight (vs. ELK 87.5%, Weave 50.0%, AC-Shelf 62.5%).
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 05: Multi-Benchmark Quantitative Leaderboard (6,409 Circuits) & 978-Device Industrial Scaling -->
+    <section class="doc-section" id="benchmarks">
+      <div class="wrap-wide">
+        <span class="sec-eyebrow">§ 05 · Comprehensive Quantitative Evaluation (6,409 Circuits)</span>
+        <h2 class="sec-title">Interactive Multi-Benchmark Leaderboard &amp; 978-Device Industrial Scaling</h2>
+        <p class="sec-lead">
+          Switch across all four benchmarks, blind multimodal VRT reconstruction, and multi-backbone generalization experiments. Click any column header to re-sort methods dynamically.
+        </p>
+
+        <div class="bench-tabs" id="bench-tabs" role="tablist" aria-label="Select benchmark evaluation table">
+          <button type="button" class="chip-btn active" data-bench="b1" id="tab-b1">B1: AMSchem-Core40 (N=40 · Head-to-Head)</button>
+          <button type="button" class="chip-btn" data-bench="b2" id="tab-b2">B2: SchemBench-6K (Family-Disjoint Ablation-150)</button>
+          <button type="button" class="chip-btn" data-bench="b3" id="tab-b3">B3: ALIGN-54 Industrial (Up to 978 Devices)</button>
+          <button type="button" class="chip-btn" data-bench="b4" id="tab-b4">B4: AnalogCoder-24 (ngspice + Virtuoso)</button>
+          <button type="button" class="chip-btn" data-bench="vrt" id="tab-vrt">Blind Multimodal VRT (60 Schematics)</button>
+          <button type="button" class="chip-btn" data-bench="e5" id="tab-e5">E5: LLM Backbones (Pro / Flash / Lite / 0-Call)</button>
+        </div>
+
+        <p id="bench-subtitle" style="font-size:0.85rem;color:var(--ink-muted);font-family:var(--font-mono);margin:0 0 0.75rem;"></p>
+
+        <div class="table-card" style="margin-bottom:2.2rem;">
+          <table class="data-table" id="benchmark-table">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <!-- Hierarchical & Flattened ALIGN Industrial Showcase (36 -> 978 Devices) -->
+        <h3 style="font-family:var(--font-serif);font-size:1.42rem;margin:0 0 0.5rem;">
+          Industrial Hierarchical &amp; Flattened Scaling (<code>ALIGN</code> · Up to 978 Devices)
+        </h3>
+        <p style="font-size:0.92rem;color:var(--ink-secondary);margin:0 0 1rem;max-width:820px;">
+          Whereas LLM coordinate loops exceed context limits beyond ~50 devices and layered graph drawers suffer quadratic crossing blowup (ELK averages 10,508.3 crossings on ALIGN-54), <strong>VERIAS-Zero</strong> scales in <em>O</em>(<em>N</em> log <em>N</em>) to 978-device arrays with 100.0% certified validity and 0.18 mean crossings.
+        </p>
+
+        <div class="align-grid">
+          <div class="align-cards" id="align-selector"></div>
+          <div style="display:flex;flex-direction:column;justify-content:space-between;gap:0.85rem;">
+            <div id="align-visual-pane" style="background:#FFFFFF;border:1px solid var(--rule);border-radius:var(--radius-sm);min-height:280px;display:flex;align-items:center;justify-content:center;padding:0.9rem;"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+              <span id="align-caption" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--ink-secondary);"></span>
+              <a id="align-dl-sch" href="#" download class="btn-resource certified" style="padding:0.32rem 0.75rem;font-size:0.76rem;">
+                Download Hierarchical <code>.sch</code>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 06: Citation & Open-Source Reproducibility -->
+    <section class="doc-section" id="citation" style="border-bottom:none;">
+      <div class="wrap-wide">
+        <span class="sec-eyebrow">§ 06 · Citation &amp; Open Science</span>
+        <h2 class="sec-title">BibTeX Citation</h2>
+        <p class="sec-lead">
+          If VERIAS, our permutation-equivariant spectral prior, or our certified native <code>xschem</code> benchmark artifacts are useful in your research, please cite:
+        </p>
+
+        <div class="bibtex-card">
+          <button type="button" class="copy-bib-btn" id="btn-copy-bibtex">Copy BibTeX</button>
+          <pre id="bibtex-content">@article{yan2027verias,
+  author    = {Weiping Yan and Subhadip Ghosh},
+  title     = {{VERIAS}: Verifier-Guided Editor-Native Realization for Isomorphic Analog Schematics},
+  journal   = {Preprint},
+  year      = {2027},
+  note      = {University of Minnesota, Twin Cities. Project page: \url{https://appleweiping.github.io/VERIAS/}},
+  url       = {https://github.com/appleweiping/VERIAS}
+}</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" style="border-top:1px solid var(--rule);">
+    <div class="wrap-wide footer-inner">
+      <div>
+        <strong>VERIAS</strong> · Weiping Yan &amp; Subhadip Ghosh · University of Minnesota, Twin Cities (CS&amp;E and ECE)
+      </div>
+      <div>
+        <a href="https://github.com/appleweiping/VERIAS" target="_blank" rel="noopener noreferrer" style="color:var(--umn-maroon);text-decoration:none;font-weight:600;">GitHub Repository</a>
+        &nbsp;·&nbsp;
+        <a href="mailto:ghosh211@umn.edu" style="color:var(--ink-secondary);text-decoration:none;">Contact Corresponding Author</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/data/verias_site_data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

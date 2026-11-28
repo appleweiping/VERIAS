@@ -1,0 +1,9 @@
+.subckt base_DISO__diso_easy_01 VDD VSS P1 Vn Vout
+Ma Vout net6 VDD VDD pmos
+M1 net6 net6 VDD VDD pmos
+M2 Vout Vn TAIL TAIL nmos
+M3 net6 P1 TAIL TAIL nmos
+Iss TAIL VSS
+C1 Vout VSS
+.ends base_DISO__diso_easy_01
+.end
