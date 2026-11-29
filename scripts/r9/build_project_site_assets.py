@@ -502,7 +502,7 @@ def main() -> int:
         zf.writestr(
             "README.md",
             "# VERIAS Certified Core40 Native xschem Schematics\n\n"
-            "Authors: Weiping Yan and Subhadip Ghosh* (University of Minnesota, Twin Cities)\n"
+            "Authors: Weiping Yan, Subhadip Ghosh*, and Sachin S. Sapatnekar* (University of Minnesota, Twin Cities)\n"
             "Project Page: https://appleweiping.github.io/VERIAS/\n"
             "Repository: https://github.com/appleweiping/VERIAS\n\n"
             "Every directory `<circuit>/` contains:\n"
@@ -706,6 +706,14 @@ def main() -> int:
                     "corresponding": True,
                     "email": "ghosh211@umn.edu",
                     "url": "https://scholar.google.com/citations?user=5GcwJb8AAAAJ",
+                    "role": "Corresponding Author",
+                },
+                {
+                    "name": "Sachin S. Sapatnekar",
+                    "affiliations": ["2"],
+                    "corresponding": True,
+                    "email": "sachin@umn.edu",
+                    "url": "https://cse.umn.edu/ece/sachin-sapatnekar",
                     "role": "Corresponding Author",
                 },
             ],

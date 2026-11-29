@@ -6,10 +6,10 @@
 [![EDA: xschem 3.4.4](https://img.shields.io/badge/EDA-xschem%203.4.4-0072B2.svg)](https://xschem.sourceforge.io/)
 [![Simulator: ngspice 42](https://img.shields.io/badge/Simulator-ngspice%2042-009E73.svg)](https://ngspice.sourceforge.io/)
 
-**[Weiping Yan](https://appleweiping.github.io/)<sup>1,2</sup>** (`yan00944@umn.edu`) · **[Subhadip Ghosh](https://scholar.google.com/citations?user=5GcwJb8AAAAJ)<sup>2,\*</sup>** (`ghosh211@umn.edu`)  
+**[Weiping Yan](https://appleweiping.github.io/)<sup>1,2</sup>** (`yan00944@umn.edu`) · **[Subhadip Ghosh](https://scholar.google.com/citations?user=5GcwJb8AAAAJ)<sup>2,\*</sup>** (`ghosh211@umn.edu`) · **[Sachin S. Sapatnekar](https://cse.umn.edu/ece/sachin-sapatnekar)<sup>2,\*</sup>** (`sachin@umn.edu`)  
 <sup>1</sup>Department of Computer Science and Engineering, University of Minnesota, Twin Cities  
 <sup>2</sup>Department of Electrical and Computer Engineering, University of Minnesota, Twin Cities  
-<sup>\*</sup>Corresponding author · **[Interactive Project Page & All-40 Workbench](https://appleweiping.github.io/VERIAS/)** · **[Preprint PDF](https://appleweiping.github.io/VERIAS/downloads/VERIAS_preprint.pdf)** · **[Supplementary PDF](https://appleweiping.github.io/VERIAS/downloads/VERIAS_supplementary.pdf)** · **[40 Certified `.sch` Bundle (`.zip`)](https://appleweiping.github.io/VERIAS/downloads/VERIAS_Core40_Certified_Schematics.zip)**
+<sup>\*</sup>Corresponding authors · **[Interactive Project Page & All-40 Workbench](https://appleweiping.github.io/VERIAS/)** · **[Preprint PDF](https://appleweiping.github.io/VERIAS/downloads/VERIAS_preprint.pdf)** · **[Supplementary PDF](https://appleweiping.github.io/VERIAS/downloads/VERIAS_supplementary.pdf)** · **[40 Certified `.sch` Bundle (`.zip`)](https://appleweiping.github.io/VERIAS/downloads/VERIAS_Core40_Certified_Schematics.zip)**
 
 **VERIAS** is an end-to-end neuro-symbolic Electronic Design Automation (EDA) framework that translates raw transistor-level and hierarchical SPICE netlists (`.sp` / `.cir`) into human-readable, LVS-certified, simulation-ready analog circuit schematics in native [`xschem`](https://xschem.sourceforge.io/) format (`.sch`), with closed-loop electrical verification in [`ngspice 42`](https://ngspice.sourceforge.io/) and SKILL export handoff for Cadence Virtuoso.
 
@@ -135,7 +135,7 @@ python3 scripts/r9/plot_figures_r9.py
 
 ```bibtex
 @article{yan2027verias,
-  author    = {Weiping Yan and Subhadip Ghosh},
+  author    = {Weiping Yan and Subhadip Ghosh and Sachin S. Sapatnekar},
   title     = {{VERIAS}: Verifier-Guided Editor-Native Realization for Isomorphic Analog Schematics},
   journal   = {Preprint},
   year      = {2027},
