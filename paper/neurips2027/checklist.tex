@@ -5,7 +5,7 @@
 \item {\bf Claims}
     \item[] Question: Do the main claims made in the abstract and introduction accurately reflect the paper's contributions and scope?
     \item[] Answer: \answerYes{}
-    \item[] Justification: Every claim in the Abstract and Section~\ref{sec:intro} (certified validity, topological fidelity $\mathrm{DF\text{-}X}$, zero-crossing planarity, symmetry compliance, multi-backbone generalization, \texttt{ngspice} simulation round-trip, and blind multimodal VRT) is directly supported by quantitative experiments in Section~\ref{sec:experiments} and scope conditions in Appendix~\ref{app:limitations}.
+    \item[] Justification: Every claim in the Abstract and Section~\ref{sec:intro} (certified overlap-free validity, human-reference convention alignment $\mathrm{DF\text{-}X}$ and $S_{\mathrm{AM}}$, $Z_2$ symmetry compliance, multi-backbone generalization, \texttt{ngspice} simulation round-trip, and blind multimodal VRT) is directly supported by quantitative experiments in Section~\ref{sec:experiments} and scope conditions in Appendix~\ref{app:limitations}.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the abstract and introduction do not include the claims made in the paper.
@@ -17,7 +17,7 @@
 \item {\bf Limitations}
     \item[] Question: Does the paper discuss the limitations of the work performed by the authors?
     \item[] Answer: \answerYes{}
-    \item[] Justification: Section~\ref{sec:conclusion} states the primary scope condition, and Appendix~\ref{app:limitations} provides a detailed analysis of boundary conditions, including symmetric $S_{\mathrm{cross}}$ penalty when eliminating reference crossings ($C = 0 < C_{\mathrm{ref}}$), orthogonal Manhattan routing conventions on diagonal bridge topologies, PDK process-map requirements for Virtuoso import, and runtime scaling on $10^3$-device flat arrays.
+    \item[] Justification: Section~\ref{sec:conclusion} states the primary scope condition, and Appendix~\ref{app:limitations} provides a detailed analysis of boundary conditions, including why raw crossing count alone is insufficient when wires are replaced by text labels, cross-schema rail-symbol bend accounting in native \texttt{xschem}, orthogonal Manhattan routing conventions on diagonal bridge topologies, PDK pin-map requirements for commercial Virtuoso import, and CPU runtime on $10^3$-device flattened arrays.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper has no limitation while the answer \answerNo{} means that the paper has limitations, but those are not discussed in the paper.

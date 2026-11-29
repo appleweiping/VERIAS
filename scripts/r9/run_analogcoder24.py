@@ -314,8 +314,8 @@ def main() -> int:
                         "calls": 0,
                     })
                 else:
-                    render_img = arm in ("verias", "verias_zero", "elk", "rules")
-                    sess = Session(deck, job, pid, render=render_img, time_limit=8.0)
+                    render_img = False
+                    sess = Session(deck, job, pid, render=render_img, time_limit=3.0)
                     c = sess.circuit
                     calls = 0
                     if arm in ("vb_planner", "ac_shelf"):

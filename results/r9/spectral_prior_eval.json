@@ -5,32 +5,36 @@
     "circuits": 2681,
     "pairs": 288948,
     "nets": 17413,
-    "two_term": 10740
+    "two_term": 10740,
+    "transistors": 15364
   },
   "devholdout_model": {
     "path": "models/r9/spectral_prior_devholdout.pkl",
-    "fit_s": 413.65,
+    "fit_s": 240.2,
     "holdout_families": 90,
     "holdout_ids": 139,
     "circuits": 2542,
     "pairs": 261202,
     "nets": 16116,
-    "two_term": 10048
+    "two_term": 10048,
+    "transistors": 14095
   },
   "val_evaluation": {
     "val_pairs": 74378,
     "spectral_prior": {
-      "x_acc": 0.6849,
-      "x_acc_mirror_inv": 0.6979,
-      "y_acc": 0.7867,
-      "x_prec@0.7": 0.8649,
-      "y_prec@0.7": 0.9085,
-      "label_head_auc": 0.9831,
-      "label_head_acc": 0.9522,
+      "x_acc": 0.6878,
+      "x_acc_mirror_inv": 0.7002,
+      "y_acc": 0.7872,
+      "x_prec@0.7": 0.8713,
+      "y_prec@0.7": 0.9105,
+      "orient_head_acc": 0.7138,
+      "orient_prec@0.7": 0.8604,
+      "label_head_auc": 0.9825,
+      "label_head_acc": 0.9534,
       "axis_head_auc": 0.9195,
       "axis_head_acc": 0.8639,
-      "perm_reindex_max_drift": 0.287862,
-      "perm_reindex_mean_drift": 0.027121
+      "perm_reindex_max_drift": 0.017427,
+      "perm_reindex_mean_drift": 0.00012
     },
     "legacy_layout_prior": {
       "x_acc": 0.7071,

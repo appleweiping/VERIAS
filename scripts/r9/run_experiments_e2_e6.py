@@ -187,6 +187,8 @@ def _eval_seed_single(sd_pid: tuple[int, str]) -> dict:
 
 def run_e6_invariance_and_stability(mode: str = "e6", jobs: int = 2) -> dict:
     import concurrent.futures as cf
+    import multiprocessing as mp
+    spawn_ctx = mp.get_context("spawn")
 
     man = json.loads((ROOT / "data/r8_core40/manifest.json").read_text())["pairs"]
     pids = [r["id"] for r in man]
@@ -205,7 +207,7 @@ def run_e6_invariance_and_stability(mode: str = "e6", jobs: int = 2) -> dict:
                     done_perm[r["pid"]] = r
         todo = [(idx, pid) for idx, pid in enumerate(pids) if pid not in done_perm]
         if todo:
-            with perm_cache.open("a") as fh, cf.ProcessPoolExecutor(max_workers=jobs) as ex:
+            with perm_cache.open("a") as fh, cf.ProcessPoolExecutor(max_workers=jobs, mp_context=spawn_ctx) as ex:
                 futs = [ex.submit(_eval_perm_single, item) for item in todo]
                 for fut in cf.as_completed(futs):
                     r = fut.result()
@@ -247,7 +249,7 @@ def run_e6_invariance_and_stability(mode: str = "e6", jobs: int = 2) -> dict:
                     done_seeds[(int(r["seed"]), r["pid"])] = r
         todo_s = [(sd, pid) for sd in range(5) for pid in pids if (sd, pid) not in done_seeds]
         if todo_s:
-            with seed_cache.open("a") as fh, cf.ProcessPoolExecutor(max_workers=jobs) as ex:
+            with seed_cache.open("a") as fh, cf.ProcessPoolExecutor(max_workers=jobs, mp_context=spawn_ctx) as ex:
                 futs = [ex.submit(_eval_seed_single, item) for item in todo_s]
                 for fut in cf.as_completed(futs):
                     r = fut.result()

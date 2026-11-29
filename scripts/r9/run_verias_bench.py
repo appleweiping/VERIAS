@@ -391,7 +391,7 @@ def main() -> int:
     ap.add_argument("--draft-root", default=str(ROOT / "runs/r9_drafts"))
     ap.add_argument("--backbone", default="pro")
     ap.add_argument("--jobs", type=int, default=4)
-    ap.add_argument("--time-limit", type=float, default=8.0)
+    ap.add_argument("--time-limit", type=float, default=3.0)
     ap.add_argument("--render", action="store_true")
     ap.add_argument("--overwrite", action="store_true")
     args = ap.parse_args()
@@ -405,16 +405,20 @@ def main() -> int:
     cver = code_version()
     out_root = Path(args.out_root)
     (out_root / args.split).mkdir(parents=True, exist_ok=True)
+    import multiprocessing as mp
+    spawn_ctx = mp.get_context("spawn")
 
     for arm in arms:
         t_arm = time.time()
         log_f = out_root / args.split / f"{arm}.jsonl"
         results_by_pid: dict[str, dict] = {}
-        if log_f.exists() and not args.overwrite:
+        if log_f.exists():
             for ln in log_f.read_text().splitlines():
                 if ln.strip():
                     try:
                         rec_prev = json.loads(ln)
+                        if args.overwrite and rec_prev.get("pair") in set(pids):
+                            continue
                         err_s = str(rec_prev.get("error") or "")
                         det_fail = ("unsupported for Weave" in err_s) or ("TimeoutExpired" in err_s)
                         if rec_prev.get("pair") and (not err_s or det_fail):
@@ -432,7 +436,7 @@ def main() -> int:
             flush=True,
         )
         if tasks:
-            with log_f.open("a") as fh_inc:
+            with log_f.open("w" if (args.overwrite and not results_by_pid) else "a") as fh_inc:
                 if args.jobs <= 1:
                     for t in tasks:
                         r = run_single(t)
@@ -440,7 +444,7 @@ def main() -> int:
                         fh_inc.write(json.dumps(r, default=str) + "\n")
                         fh_inc.flush()
                 else:
-                    with cf.ProcessPoolExecutor(max_workers=args.jobs) as ex:
+                    with cf.ProcessPoolExecutor(max_workers=args.jobs, mp_context=spawn_ctx) as ex:
                         futs = [ex.submit(run_single, t) for t in tasks]
                         for fut in cf.as_completed(futs):
                             r = fut.result()

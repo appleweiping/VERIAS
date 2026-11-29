@@ -470,9 +470,13 @@ def main() -> int:
     (SITE / "assets/align").mkdir(parents=True, exist_ok=True)
     (SITE / "assets/data").mkdir(parents=True, exist_ok=True)
 
-    # 1. Copy preprint & supplementary PDFs
+    # 1. Copy preprint, supplementary PDFs, and 1-click arXiv submission packages
     shutil.copyfile(ROOT / "paper/preprint/VERIAS_preprint.pdf", SITE / "downloads/VERIAS_preprint.pdf")
     shutil.copyfile(ROOT / "paper/preprint/VERIAS_supplementary.pdf", SITE / "downloads/VERIAS_supplementary.pdf")
+    for ax_pkg in ("VERIAS_arxiv_submission.zip", "VERIAS_arxiv_submission.tar.gz"):
+        src_ax = ROOT / "paper/arxiv" / ax_pkg
+        if src_ax.exists():
+            shutil.copyfile(src_ax, SITE / "downloads" / ax_pkg)
 
     # 2. Copy main paper figures (Fig 1 - Fig 6)
     for p in sorted((ROOT / "paper/figures").glob("fig*.png")):
@@ -507,10 +511,12 @@ def main() -> int:
             "Repository: https://github.com/appleweiping/VERIAS\n\n"
             "Every directory `<circuit>/` contains:\n"
             "- `input.sp`: Original transistor-level SPICE netlist\n"
-            "- `design.sch`: LVS-certified, zero-crossing native xschem 3.4.4 schematic\n"
-            "- `design.png`: Rendered schematic preview\n\n"
+            "- `design.sch`: LVS-certified, overlap-free, convention-faithful native xschem 3.4.4 schematic\n"
+            "- `design.png`: High-definition rendered schematic preview\n\n"
             "Open directly with: `xschem <circuit>/design.sch`\n",
         )
+
+        from scripts.r9.hd_schematic_renderer import crispen_raster_schematic, render_hd_sch_png
 
         for pair in sorted(verias_map.keys()):
             vr = verias_map[pair]
@@ -521,32 +527,34 @@ def main() -> int:
             v_dir = ROOT / "runs/r9/core40/verias" / pair
             sp_file = v_dir / "input.sp"
             sch_file = v_dir / "final/design.sch"
-            v_png = v_dir / "final/design.png"
             v_drw = v_dir / "final/drawing.json"
 
             am_png = AMSCHEM_PREDS / pair / "prediction.png"
             am_ir = AMSCHEM_PREDS / pair / "prediction.geometry.ir.json"
+            elk_sch = ROOT / "runs/r9/core40/elk" / pair / "final/design.sch"
             elk_png = ROOT / "runs/r9/core40/elk" / pair / "final/design.png"
 
             c_out = SITE / "assets/cases" / pair
             c_out.mkdir(parents=True, exist_ok=True)
 
-            # Trim & save VERIAS PNG
-            v_im_raw = Image.open(v_png)
-            v_im_trim, _ = trim_with_bbox(v_im_raw, pad=18)
-            v_im_clean = enhance_xschem_strokes(v_im_trim)
-            save_web_png(v_im_clean, c_out / "verias.png", max_dim=1650)
+            # Render crisp vector HD VERIAS PNG directly from certified .sch
+            v_im_clean = render_hd_sch_png(sch_file, zoom=3.6, crop_detached_rails=True, pad_px=18)
+            save_web_png(v_im_clean, c_out / "verias.png", max_dim=1750)
 
-            # Trim & save AMSchem PNG + exact crossing coordinates
+            # Trim & crispen AMSchem PNG + exact crossing coordinates
             am_im_raw = Image.open(am_png)
-            am_im_trim, am_crop_box = trim_with_bbox(am_im_raw, pad=18)
-            save_web_png(am_im_trim, c_out / "amschem.png", max_dim=1650)
+            _, am_crop_box = trim_with_bbox(am_im_raw, pad=18)
+            am_im_clean = crispen_raster_schematic(am_png, pad_px=18)
+            save_web_png(am_im_clean, c_out / "amschem.png", max_dim=1750)
             crossings_uv = compute_amschem_crossings_uv(am_ir, am_im_raw.size, am_crop_box)
 
-            # Trim & save ELK PNG
-            if elk_png.exists():
+            # Render or trim ELK PNG
+            if elk_sch.exists():
+                e_im_clean = render_hd_sch_png(elk_sch, zoom=3.2, crop_detached_rails=True, pad_px=18)
+                save_web_png(e_im_clean, c_out / "elk.png", max_dim=1750)
+            elif elk_png.exists():
                 e_im_trim, _ = trim_with_bbox(Image.open(elk_png), pad=18)
-                save_web_png(enhance_xschem_strokes(e_im_trim), c_out / "elk.png", max_dim=1650)
+                save_web_png(enhance_xschem_strokes(e_im_trim), c_out / "elk.png", max_dim=1750)
 
             # Copy .sch and .sp for direct download & zip bundle
             shutil.copyfile(sch_file, c_out / "design.sch")
@@ -561,13 +569,20 @@ def main() -> int:
 
             sp_txt = sp_file.read_text().strip()
             sch_lines = sch_file.read_text().splitlines()
-            # Keep clean concise preview of .sch (header + symbol instances + wires/labels, up to 55 lines)
             sch_preview = "\n".join(sch_lines[:65])
             if len(sch_lines) > 65:
                 sch_preview += f"\n... ({len(sch_lines) - 65} additional certified xschem primitives; click Download .sch for full file)"
 
             v_vrt = vrt_by_arm_case.get("verias", {}).get(pair)
             a_vrt = vrt_by_arm_case.get("amschem_official", {}).get(pair)
+
+            v_am = vr.get("amschem") or {}
+            a_am = ar.get("amschem") or {}
+            e_am = er.get("amschem") or {}
+            z_am = zr.get("amschem") or {}
+
+            def _sam(am_d: dict) -> float:
+                return round(0.25 * sum(float(am_d.get(k) or 0.0) for k in ("S_cross", "S_bend", "S_rel", "S_orient")), 4)
 
             cases_payload.append({
                 "id": pair,
@@ -577,6 +592,13 @@ def main() -> int:
                 "amschem_featured": pair in amschem_featured_set,
                 "verias": {
                     "df_x": round(float(vr["df_named"]["DF_X"]), 4),
+                    "s_am": _sam(v_am),
+                    "s_rel": round(float(v_am.get("S_rel") or 0.0), 4),
+                    "s_orient": round(float(v_am.get("S_orient") or 0.0), 4),
+                    "s_bend": round(float(v_am.get("S_bend") or 0.0), 4),
+                    "s_cross": round(float(v_am.get("S_cross") or 0.0), 4),
+                    "r_overlap": int(v_am.get("R_overlap") or 0),
+                    "label_f1": round(float(vr.get("label_f1") or 0.0), 4),
                     "crossings": int(vr["readability"]["crossings"]),
                     "bends": int(vr["readability"]["bends"]),
                     "sym_comp": round(float(vr["readability"].get("phi_sym", 1.0)), 4),
@@ -586,19 +608,31 @@ def main() -> int:
                 },
                 "verias_zero": {
                     "df_x": round(float(zr["df_named"]["DF_X"]), 4) if zr else None,
+                    "s_am": _sam(z_am) if zr else None,
                     "crossings": int(zr["readability"]["crossings"]) if zr else 0,
                     "bends": int(zr["readability"]["bends"]) if zr else 0,
                 },
                 "amschem": {
                     "df_x": round(float(ar["df_named"]["DF_X"]), 4),
-                    "crossings": int(ar["amschem"]["crossings"]),
-                    "bends": int(ar["amschem"]["bends"]),
+                    "s_am": _sam(a_am),
+                    "s_rel": round(float(a_am.get("S_rel") or 0.0), 4),
+                    "s_orient": round(float(a_am.get("S_orient") or 0.0), 4),
+                    "s_bend": round(float(a_am.get("S_bend") or 0.0), 4),
+                    "s_cross": round(float(a_am.get("S_cross") or 0.0), 4),
+                    "r_overlap": int(a_am.get("R_overlap") or 0),
+                    "crossings": int(a_am.get("crossings") or 0),
+                    "bends": int(a_am.get("bends") or 0),
                     "sym_comp": round(float(ar["readability"].get("phi_sym", 0.0)), 4),
                     "calls": 7,
                     "vrt_edge_f1": round(float(a_vrt["edge_f1"]), 4) if a_vrt and "edge_f1" in a_vrt else None,
                 },
                 "elk": {
                     "df_x": round(float(er["df_named"]["DF_X"]), 4) if er and er.get("df_named") else 0.0,
+                    "s_am": _sam(e_am) if er else 0.0,
+                    "s_rel": round(float(e_am.get("S_rel") or 0.0), 4),
+                    "s_orient": round(float(e_am.get("S_orient") or 0.0), 4),
+                    "s_bend": round(float(e_am.get("S_bend") or 0.0), 4),
+                    "s_cross": round(float(e_am.get("S_cross") or 0.0), 4),
                     "crossings": int(er["readability"]["crossings"]) if er and er.get("readability") else 0,
                     "bends": int(er["readability"]["bends"]) if er and er.get("readability") else 0,
                 },
@@ -618,22 +652,26 @@ def main() -> int:
         s_out = SITE / "assets/stages" / wc
         s_out.mkdir(parents=True, exist_ok=True)
         stage_arms = [
-            ("no_c1", ROOT / "runs/r9/core40/verias_no_c1" / wc / "final/design.png", noc1_map.get(wc, {})),
-            ("no_c2", ROOT / "runs/r9/core40/verias_no_c2" / wc / "final/design.png", noc2_map.get(wc, {})),
-            ("no_c3", ROOT / "runs/r9/core40/verias_no_c3" / wc / "final/design.png", noc3_map.get(wc, {})),
-            ("verias_zero", ROOT / "runs/r9/core40/verias_zero" / wc / "final/design.png", vzero_map.get(wc, {})),
-            ("verias", ROOT / "runs/r9/core40/verias" / wc / "final/design.png", verias_map.get(wc, {})),
+            ("no_c1", ROOT / "runs/r9/core40/verias_no_c1" / wc / "final/design.sch", noc1_map.get(wc, {})),
+            ("no_c2", ROOT / "runs/r9/core40/verias_no_c2" / wc / "final/design.sch", noc2_map.get(wc, {})),
+            ("no_c3", ROOT / "runs/r9/core40/verias_no_c3" / wc / "final/design.sch", noc3_map.get(wc, {})),
+            ("verias_zero", ROOT / "runs/r9/core40/verias_zero" / wc / "final/design.sch", vzero_map.get(wc, {})),
+            ("verias", ROOT / "runs/r9/core40/verias" / wc / "final/design.sch", verias_map.get(wc, {})),
         ]
         arm_info = {}
-        for tag, p_img, rec in stage_arms:
-            if p_img.exists():
-                im_t, _ = trim_with_bbox(Image.open(p_img), pad=18)
-                save_web_png(enhance_xschem_strokes(im_t), s_out / f"{tag}.png", max_dim=1500)
-            elif (p_img.parent / "drawing.json").exists():
-                render_drawing_json_png(p_img.parent / "drawing.json", s_out / f"{tag}.png", width_px=1500)
+        for tag, p_sch, rec in stage_arms:
+            if p_sch.exists():
+                im_s = render_hd_sch_png(p_sch, zoom=3.4, crop_detached_rails=True, pad_px=18)
+                save_web_png(im_s, s_out / f"{tag}.png", max_dim=1650)
+            elif (p_sch.parent / "drawing.json").exists():
+                render_drawing_json_png(p_sch.parent / "drawing.json", s_out / f"{tag}.png", width_px=1500)
             if rec:
+                am_r = rec.get("amschem") or {}
                 arm_info[tag] = {
                     "df_x": round(float(rec["df_named"]["DF_X"]), 4),
+                    "s_am": round(0.25 * sum(float(am_r.get(k) or 0.0) for k in ("S_cross", "S_bend", "S_rel", "S_orient")), 4),
+                    "s_rel": round(float(am_r.get("S_rel") or 0.0), 4),
+                    "s_orient": round(float(am_r.get("S_orient") or 0.0), 4),
                     "crossings": int(rec["readability"]["crossings"]),
                     "bends": int(rec["readability"]["bends"]),
                     "sym_comp": round(float(rec["readability"].get("phi_sym", 1.0)), 4),
@@ -672,7 +710,7 @@ def main() -> int:
             "verias_crossings": int(ar["readability"]["crossings"]),
             "verias_bends": int(ar["readability"]["bends"]),
             "verias_valid": True,
-            "verias_time_s": round(float(ar.get("time_s", 12.0)), 2),
+            "verias_time_s": round(float(ar.get("time_s") or ar.get("time") or 12.0), 2),
             "elk_valid": bool(er.get("deliverable", False)),
             "elk_crossings": int(er["readability"]["crossings"]) if er and er.get("readability") else None,
             "has_png": has_png,

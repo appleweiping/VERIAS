@@ -248,34 +248,34 @@ N 66040 140 66040 150 {lab=_net9}
 N 160 2710 170 2710 {lab=clk0}
 N 78840 1700 78840 1710 {lab=clk0}
 N 32800 2190 32810 2190 {lab=clk0}
-N 34720 2190 34730 2190 {lab=clk0}
+N 34630 2190 34640 2190 {lab=clk0}
 N 33990 2190 34000 2190 {lab=clk0}
-N 35910 2190 35920 2190 {lab=clk0}
+N 36000 2190 36010 2190 {lab=clk0}
 N 35360 2190 35370 2190 {lab=clk0}
 N 37190 2190 37200 2190 {lab=clk0}
 N 36550 2190 36560 2190 {lab=clk0}
 N 800 2710 810 2710 {lab=clk0}
-N 2080 2710 2090 2710 {lab=clk0}
+N 1990 2710 2000 2710 {lab=clk0}
 N 1350 2710 1360 2710 {lab=clk0}
 N 78200 1630 78200 1640 {lab=clk0}
-N 3270 2710 3280 2710 {lab=clk0}
+N 3360 2710 3370 2710 {lab=clk0}
 N 2720 2710 2730 2710 {lab=clk0}
 N 4550 2710 4560 2710 {lab=clk0}
 N 3910 2710 3920 2710 {lab=clk0}
 N 33440 2710 33450 2710 {lab=clk0}
 N 32800 2710 32810 2710 {lab=clk0}
-N 34720 2710 34730 2710 {lab=clk0}
+N 34630 2710 34640 2710 {lab=clk0}
 N 33990 2710 34000 2710 {lab=clk0}
-N 35910 2710 35920 2710 {lab=clk0}
+N 36000 2710 36010 2710 {lab=clk0}
 N 35360 2710 35370 2710 {lab=clk0}
 N 80120 1700 80120 1710 {lab=clk0}
 N 37190 2710 37200 2710 {lab=clk0}
 N 36550 2710 36560 2710 {lab=clk0}
 N 44320 2710 44330 2710 {lab=clk0}
 N 43680 2710 43690 2710 {lab=clk0}
-N 45600 2710 45610 2710 {lab=clk0}
+N 45510 2710 45520 2710 {lab=clk0}
 N 44870 2710 44880 2710 {lab=clk0}
-N 46790 2710 46800 2710 {lab=clk0}
+N 46880 2710 46890 2710 {lab=clk0}
 N 46240 2710 46250 2710 {lab=clk0}
 N 48070 2710 48080 2710 {lab=clk0}
 N 47430 2710 47440 2710 {lab=clk0}
@@ -287,35 +287,35 @@ N 82040 1630 82040 1640 {lab=clk0}
 N 33440 2190 33450 2190 {lab=clk0}
 N 160 2190 170 2190 {lab=clk180}
 N 57080 1700 57080 1710 {lab=clk180}
-N 2080 2190 2090 2190 {lab=clk180}
+N 1990 2190 2000 2190 {lab=clk180}
 N 1350 2190 1360 2190 {lab=clk180}
-N 3270 2190 3280 2190 {lab=clk180}
+N 3360 2190 3370 2190 {lab=clk180}
 N 2720 2190 2730 2190 {lab=clk180}
 N 4550 2190 4560 2190 {lab=clk180}
 N 3910 2190 3920 2190 {lab=clk180}
 N 44320 2190 44330 2190 {lab=clk180}
 N 43680 2190 43690 2190 {lab=clk180}
-N 45600 2190 45610 2190 {lab=clk180}
+N 45510 2190 45520 2190 {lab=clk180}
 N 44870 2190 44880 2190 {lab=clk180}
 N 56440 1630 56440 1640 {lab=clk180}
-N 46790 2190 46800 2190 {lab=clk180}
+N 46880 2190 46890 2190 {lab=clk180}
 N 46240 2190 46250 2190 {lab=clk180}
 N 48070 2190 48080 2190 {lab=clk180}
 N 47430 2190 47440 2190 {lab=clk180}
 N 11680 2710 11690 2710 {lab=clk180}
 N 11040 2710 11050 2710 {lab=clk180}
-N 12960 2710 12970 2710 {lab=clk180}
+N 12870 2710 12880 2710 {lab=clk180}
 N 12230 2710 12240 2710 {lab=clk180}
-N 14150 2710 14160 2710 {lab=clk180}
+N 14240 2710 14250 2710 {lab=clk180}
 N 13600 2710 13610 2710 {lab=clk180}
 N 58360 1700 58360 1710 {lab=clk180}
 N 15430 2710 15440 2710 {lab=clk180}
 N 14790 2710 14800 2710 {lab=clk180}
 N 22560 2710 22570 2710 {lab=clk180}
 N 21920 2710 21930 2710 {lab=clk180}
-N 23840 2710 23850 2710 {lab=clk180}
+N 23750 2710 23760 2710 {lab=clk180}
 N 23110 2710 23120 2710 {lab=clk180}
-N 25030 2710 25040 2710 {lab=clk180}
+N 25120 2710 25130 2710 {lab=clk180}
 N 24480 2710 24490 2710 {lab=clk180}
 N 26310 2710 26320 2710 {lab=clk180}
 N 25670 2710 25680 2710 {lab=clk180}
@@ -328,34 +328,34 @@ N 800 2190 810 2190 {lab=clk180}
 N 160 3230 170 3230 {lab=clk270}
 N 46200 1700 46200 1710 {lab=clk270}
 N 11040 2190 11050 2190 {lab=clk270}
-N 12960 2190 12970 2190 {lab=clk270}
+N 12870 2190 12880 2190 {lab=clk270}
 N 12230 2190 12240 2190 {lab=clk270}
-N 14150 2190 14160 2190 {lab=clk270}
+N 14240 2190 14250 2190 {lab=clk270}
 N 13600 2190 13610 2190 {lab=clk270}
 N 15430 2190 15440 2190 {lab=clk270}
 N 14790 2190 14800 2190 {lab=clk270}
 N 55200 2190 55210 2190 {lab=clk270}
 N 54560 2190 54570 2190 {lab=clk270}
-N 56480 2190 56490 2190 {lab=clk270}
+N 56390 2190 56400 2190 {lab=clk270}
 N 45560 1630 45560 1640 {lab=clk270}
 N 55750 2190 55760 2190 {lab=clk270}
-N 57670 2190 57680 2190 {lab=clk270}
+N 57760 2190 57770 2190 {lab=clk270}
 N 57120 2190 57130 2190 {lab=clk270}
 N 58950 2190 58960 2190 {lab=clk270}
 N 58310 2190 58320 2190 {lab=clk270}
 N 800 3230 810 3230 {lab=clk270}
-N 2080 3230 2090 3230 {lab=clk270}
+N 1990 3230 2000 3230 {lab=clk270}
 N 1350 3230 1360 3230 {lab=clk270}
-N 3270 3230 3280 3230 {lab=clk270}
+N 3360 3230 3370 3230 {lab=clk270}
 N 2720 3230 2730 3230 {lab=clk270}
 N 47480 1700 47480 1710 {lab=clk270}
 N 4550 3230 4560 3230 {lab=clk270}
 N 3910 3230 3920 3230 {lab=clk270}
 N 11680 3230 11690 3230 {lab=clk270}
 N 11040 3230 11050 3230 {lab=clk270}
-N 12960 3230 12970 3230 {lab=clk270}
+N 12870 3230 12880 3230 {lab=clk270}
 N 12230 3230 12240 3230 {lab=clk270}
-N 14150 3230 14160 3230 {lab=clk270}
+N 14240 3230 14250 3230 {lab=clk270}
 N 13600 3230 13610 3230 {lab=clk270}
 N 15430 3230 15440 3230 {lab=clk270}
 N 14790 3230 14800 3230 {lab=clk270}
@@ -367,35 +367,35 @@ N 49400 1630 49400 1640 {lab=clk270}
 N 11680 2190 11690 2190 {lab=clk270}
 N 21920 2190 21930 2190 {lab=clk90}
 N 67960 1700 67960 1710 {lab=clk90}
-N 23840 2190 23850 2190 {lab=clk90}
+N 23750 2190 23760 2190 {lab=clk90}
 N 23110 2190 23120 2190 {lab=clk90}
-N 25030 2190 25040 2190 {lab=clk90}
+N 25120 2190 25130 2190 {lab=clk90}
 N 24480 2190 24490 2190 {lab=clk90}
 N 26310 2190 26320 2190 {lab=clk90}
 N 25670 2190 25680 2190 {lab=clk90}
 N 66080 2190 66090 2190 {lab=clk90}
 N 65440 2190 65450 2190 {lab=clk90}
-N 67360 2190 67370 2190 {lab=clk90}
+N 67270 2190 67280 2190 {lab=clk90}
 N 66630 2190 66640 2190 {lab=clk90}
 N 67320 1630 67320 1640 {lab=clk90}
-N 68550 2190 68560 2190 {lab=clk90}
+N 68640 2190 68650 2190 {lab=clk90}
 N 68000 2190 68010 2190 {lab=clk90}
 N 69830 2190 69840 2190 {lab=clk90}
 N 69190 2190 69200 2190 {lab=clk90}
 N 55200 2710 55210 2710 {lab=clk90}
 N 54560 2710 54570 2710 {lab=clk90}
-N 56480 2710 56490 2710 {lab=clk90}
+N 56390 2710 56400 2710 {lab=clk90}
 N 55750 2710 55760 2710 {lab=clk90}
-N 57670 2710 57680 2710 {lab=clk90}
+N 57760 2710 57770 2710 {lab=clk90}
 N 57120 2710 57130 2710 {lab=clk90}
 N 69240 1700 69240 1710 {lab=clk90}
 N 58950 2710 58960 2710 {lab=clk90}
 N 58310 2710 58320 2710 {lab=clk90}
 N 66080 2710 66090 2710 {lab=clk90}
 N 65440 2710 65450 2710 {lab=clk90}
-N 67360 2710 67370 2710 {lab=clk90}
+N 67270 2710 67280 2710 {lab=clk90}
 N 66630 2710 66640 2710 {lab=clk90}
-N 68550 2710 68560 2710 {lab=clk90}
+N 68640 2710 68650 2710 {lab=clk90}
 N 68000 2710 68010 2710 {lab=clk90}
 N 69830 2710 69840 2710 {lab=clk90}
 N 69190 2710 69200 2710 {lab=clk90}
@@ -411,7 +411,7 @@ N 27040 3230 27050 3230 {lab=set}
 N 80 110 90 110 {lab=vcmbias}
 N 77590 110 77600 110 {lab=vcmbias}
 N 54550 110 54560 110 {lab=vcmbias}
-N 34040 1670 34050 1670 {lab=vcmbias}
+N 34030 1670 34040 1670 {lab=vcmbias}
 N 87800 1180 87800 1190 {lab=vcmbias}
 N 9080 1670 9090 1670 {lab=vcmbias}
 N 22520 1670 22530 1670 {lab=vcmbias}
@@ -530,15 +530,15 @@ N 74960 110 74970 110 {lab=vcmbias}
 N 32120 1700 32120 1710 {lab=vcmbias}
 N 32110 1670 32120 1670 {lab=vcmbias}
 N 85880 1180 85880 1190 {lab=vcmbias}
-N 7150 1670 7160 1670 {lab=vcmbias}
-N 20590 1670 20600 1670 {lab=vcmbias}
-N 34670 1670 34680 1670 {lab=vcmbias}
+N 7160 1670 7170 1670 {lab=vcmbias}
+N 20600 1670 20610 1670 {lab=vcmbias}
+N 34680 1670 34690 1670 {lab=vcmbias}
 N 88430 1150 88440 1150 {lab=vcmbias}
 N 7800 1700 7800 1710 {lab=vcmbias}
-N 7800 1670 7810 1670 {lab=vcmbias}
+N 7790 1670 7800 1670 {lab=vcmbias}
 N 21240 1700 21240 1710 {lab=vcmbias}
 N 53910 110 53920 110 {lab=vcmbias}
-N 21240 1670 21250 1670 {lab=vcmbias}
+N 21230 1670 21240 1670 {lab=vcmbias}
 N 35320 1700 35320 1710 {lab=vcmbias}
 N 35310 1670 35320 1670 {lab=vcmbias}
 N 89080 1180 89080 1190 {lab=vcmbias}
@@ -788,40 +788,40 @@ N 96120 590 96120 600 {lab=vddd}
 N 93550 630 93560 630 {lab=vddd}
 N 60280 630 60290 630 {lab=vddd}
 N 89710 630 89720 630 {lab=vddd}
-N 71150 630 71160 630 {lab=vddd}
-N 25070 630 25080 630 {lab=vddd}
+N 71160 630 71170 630 {lab=vddd}
+N 25080 630 25090 630 {lab=vddd}
 N 63480 630 63490 630 {lab=vddd}
-N 90350 630 90360 630 {lab=vddd}
-N 71790 630 71800 630 {lab=vddd}
+N 90360 630 90370 630 {lab=vddd}
+N 71800 630 71810 630 {lab=vddd}
 N 32120 630 32130 630 {lab=vddd}
 N 64120 630 64130 630 {lab=vddd}
 N 41070 1670 41080 1670 {lab=vddd}
-N 42350 1670 42360 1670 {lab=vddd}
-N 43640 1670 43650 1670 {lab=vddd}
+N 42360 1670 42370 1670 {lab=vddd}
+N 43630 1670 43640 1670 {lab=vddd}
 N 44920 1670 44930 1670 {lab=vddd}
 N 46190 1670 46200 1670 {lab=vddd}
 N 47480 1670 47490 1670 {lab=vddd}
 N 48750 1670 48760 1670 {lab=vddd}
 N 50040 1670 50050 1670 {lab=vddd}
 N 51950 1670 51960 1670 {lab=vddd}
-N 53230 1670 53240 1670 {lab=vddd}
-N 54520 1670 54530 1670 {lab=vddd}
+N 53240 1670 53250 1670 {lab=vddd}
+N 54510 1670 54520 1670 {lab=vddd}
 N 55800 1670 55810 1670 {lab=vddd}
 N 57070 1670 57080 1670 {lab=vddd}
 N 58360 1670 58370 1670 {lab=vddd}
 N 59630 1670 59640 1670 {lab=vddd}
 N 60920 1670 60930 1670 {lab=vddd}
 N 62830 1670 62840 1670 {lab=vddd}
-N 64110 1670 64120 1670 {lab=vddd}
-N 65400 1670 65410 1670 {lab=vddd}
+N 64120 1670 64130 1670 {lab=vddd}
+N 65390 1670 65400 1670 {lab=vddd}
 N 66680 1670 66690 1670 {lab=vddd}
 N 67950 1670 67960 1670 {lab=vddd}
 N 69240 1670 69250 1670 {lab=vddd}
 N 70510 1670 70520 1670 {lab=vddd}
 N 71800 1670 71810 1670 {lab=vddd}
 N 73710 1670 73720 1670 {lab=vddd}
-N 74990 1670 75000 1670 {lab=vddd}
-N 76280 1670 76290 1670 {lab=vddd}
+N 75000 1670 75010 1670 {lab=vddd}
+N 76270 1670 76280 1670 {lab=vddd}
 N 77560 1670 77570 1670 {lab=vddd}
 N 78830 1670 78840 1670 {lab=vddd}
 N 80120 1670 80130 1670 {lab=vddd}
@@ -829,80 +829,80 @@ N 81390 1670 81400 1670 {lab=vddd}
 N 82680 1670 82690 1670 {lab=vddd}
 N 27640 3230 27650 3230 {lab=vddd}
 N 750 2190 760 2190 {lab=vddd}
-N 2030 2190 2040 2190 {lab=vddd}
-N 3320 2190 3330 2190 {lab=vddd}
+N 2040 2190 2050 2190 {lab=vddd}
+N 3310 2190 3320 2190 {lab=vddd}
 N 4600 2190 4610 2190 {lab=vddd}
 N 5870 2190 5880 2190 {lab=vddd}
 N 7160 2190 7170 2190 {lab=vddd}
 N 8430 2190 8440 2190 {lab=vddd}
 N 9720 2190 9730 2190 {lab=vddd}
 N 11630 2190 11640 2190 {lab=vddd}
-N 12910 2190 12920 2190 {lab=vddd}
-N 14200 2190 14210 2190 {lab=vddd}
+N 12920 2190 12930 2190 {lab=vddd}
+N 14190 2190 14200 2190 {lab=vddd}
 N 15480 2190 15490 2190 {lab=vddd}
 N 16750 2190 16760 2190 {lab=vddd}
 N 18040 2190 18050 2190 {lab=vddd}
 N 19310 2190 19320 2190 {lab=vddd}
 N 20600 2190 20610 2190 {lab=vddd}
 N 22510 2190 22520 2190 {lab=vddd}
-N 23790 2190 23800 2190 {lab=vddd}
-N 25080 2190 25090 2190 {lab=vddd}
+N 23800 2190 23810 2190 {lab=vddd}
+N 25070 2190 25080 2190 {lab=vddd}
 N 26360 2190 26370 2190 {lab=vddd}
 N 27630 2190 27640 2190 {lab=vddd}
 N 28920 2190 28930 2190 {lab=vddd}
 N 30190 2190 30200 2190 {lab=vddd}
 N 31480 2190 31490 2190 {lab=vddd}
 N 33390 2190 33400 2190 {lab=vddd}
-N 34670 2190 34680 2190 {lab=vddd}
-N 35960 2190 35970 2190 {lab=vddd}
+N 34680 2190 34690 2190 {lab=vddd}
+N 35950 2190 35960 2190 {lab=vddd}
 N 37240 2190 37250 2190 {lab=vddd}
 N 38510 2190 38520 2190 {lab=vddd}
 N 39800 2190 39810 2190 {lab=vddd}
 N 41070 2190 41080 2190 {lab=vddd}
 N 42360 2190 42370 2190 {lab=vddd}
 N 44270 2190 44280 2190 {lab=vddd}
-N 45550 2190 45560 2190 {lab=vddd}
-N 46840 2190 46850 2190 {lab=vddd}
+N 45560 2190 45570 2190 {lab=vddd}
+N 46830 2190 46840 2190 {lab=vddd}
 N 48120 2190 48130 2190 {lab=vddd}
 N 49390 2190 49400 2190 {lab=vddd}
 N 50680 2190 50690 2190 {lab=vddd}
 N 51950 2190 51960 2190 {lab=vddd}
 N 53240 2190 53250 2190 {lab=vddd}
 N 55150 2190 55160 2190 {lab=vddd}
-N 56430 2190 56440 2190 {lab=vddd}
-N 57720 2190 57730 2190 {lab=vddd}
+N 56440 2190 56450 2190 {lab=vddd}
+N 57710 2190 57720 2190 {lab=vddd}
 N 59000 2190 59010 2190 {lab=vddd}
 N 60270 2190 60280 2190 {lab=vddd}
 N 61560 2190 61570 2190 {lab=vddd}
 N 62830 2190 62840 2190 {lab=vddd}
 N 64120 2190 64130 2190 {lab=vddd}
 N 66030 2190 66040 2190 {lab=vddd}
-N 67310 2190 67320 2190 {lab=vddd}
-N 68600 2190 68610 2190 {lab=vddd}
+N 67320 2190 67330 2190 {lab=vddd}
+N 68590 2190 68600 2190 {lab=vddd}
 N 69880 2190 69890 2190 {lab=vddd}
 N 71150 2190 71160 2190 {lab=vddd}
 N 72440 2190 72450 2190 {lab=vddd}
 N 73710 2190 73720 2190 {lab=vddd}
 N 75000 2190 75010 2190 {lab=vddd}
 N 750 2710 760 2710 {lab=vddd}
-N 2030 2710 2040 2710 {lab=vddd}
-N 3320 2710 3330 2710 {lab=vddd}
+N 2040 2710 2050 2710 {lab=vddd}
+N 3310 2710 3320 2710 {lab=vddd}
 N 4600 2710 4610 2710 {lab=vddd}
 N 5870 2710 5880 2710 {lab=vddd}
 N 7160 2710 7170 2710 {lab=vddd}
 N 8430 2710 8440 2710 {lab=vddd}
 N 9720 2710 9730 2710 {lab=vddd}
 N 11630 2710 11640 2710 {lab=vddd}
-N 12910 2710 12920 2710 {lab=vddd}
-N 14200 2710 14210 2710 {lab=vddd}
+N 12920 2710 12930 2710 {lab=vddd}
+N 14190 2710 14200 2710 {lab=vddd}
 N 15480 2710 15490 2710 {lab=vddd}
 N 16750 2710 16760 2710 {lab=vddd}
 N 18040 2710 18050 2710 {lab=vddd}
 N 19310 2710 19320 2710 {lab=vddd}
 N 20600 2710 20610 2710 {lab=vddd}
 N 22510 2710 22520 2710 {lab=vddd}
-N 23790 2710 23800 2710 {lab=vddd}
-N 25080 2710 25090 2710 {lab=vddd}
+N 23800 2710 23810 2710 {lab=vddd}
+N 25070 2710 25080 2710 {lab=vddd}
 N 53870 630 53880 630 {lab=vddd}
 N 26360 2710 26370 2710 {lab=vddd}
 N 27630 2710 27640 2710 {lab=vddd}
@@ -910,8 +910,8 @@ N 28920 2710 28930 2710 {lab=vddd}
 N 30190 2710 30200 2710 {lab=vddd}
 N 31480 2710 31490 2710 {lab=vddd}
 N 33390 2710 33400 2710 {lab=vddd}
-N 34670 2710 34680 2710 {lab=vddd}
-N 35960 2710 35970 2710 {lab=vddd}
+N 34680 2710 34690 2710 {lab=vddd}
+N 35950 2710 35960 2710 {lab=vddd}
 N 37240 2710 37250 2710 {lab=vddd}
 N 38510 2710 38520 2710 {lab=vddd}
 N 52600 630 52610 630 {lab=vddd}
@@ -919,17 +919,17 @@ N 39800 2710 39810 2710 {lab=vddd}
 N 41070 2710 41080 2710 {lab=vddd}
 N 42360 2710 42370 2710 {lab=vddd}
 N 44270 2710 44280 2710 {lab=vddd}
-N 45550 2710 45560 2710 {lab=vddd}
-N 46840 2710 46850 2710 {lab=vddd}
+N 45560 2710 45570 2710 {lab=vddd}
+N 46830 2710 46840 2710 {lab=vddd}
 N 48120 2710 48130 2710 {lab=vddd}
 N 49390 2710 49400 2710 {lab=vddd}
 N 50680 2710 50690 2710 {lab=vddd}
 N 51950 2710 51960 2710 {lab=vddd}
-N 79470 630 79480 630 {lab=vddd}
+N 79480 630 79490 630 {lab=vddd}
 N 53240 2710 53250 2710 {lab=vddd}
 N 55150 2710 55160 2710 {lab=vddd}
-N 56430 2710 56440 2710 {lab=vddd}
-N 57720 2710 57730 2710 {lab=vddd}
+N 56440 2710 56450 2710 {lab=vddd}
+N 57710 2710 57720 2710 {lab=vddd}
 N 59000 2710 59010 2710 {lab=vddd}
 N 60270 2710 60280 2710 {lab=vddd}
 N 61560 2710 61570 2710 {lab=vddd}
@@ -937,16 +937,16 @@ N 62830 2710 62840 2710 {lab=vddd}
 N 64120 2710 64130 2710 {lab=vddd}
 N 66030 2710 66040 2710 {lab=vddd}
 N 51310 630 51320 630 {lab=vddd}
-N 67310 2710 67320 2710 {lab=vddd}
-N 68600 2710 68610 2710 {lab=vddd}
+N 67320 2710 67330 2710 {lab=vddd}
+N 68590 2710 68600 2710 {lab=vddd}
 N 69880 2710 69890 2710 {lab=vddd}
 N 71150 2710 71160 2710 {lab=vddd}
 N 72440 2710 72450 2710 {lab=vddd}
 N 73710 2710 73720 2710 {lab=vddd}
 N 75000 2710 75010 2710 {lab=vddd}
 N 750 3230 760 3230 {lab=vddd}
-N 2030 3230 2040 3230 {lab=vddd}
-N 3320 3230 3330 3230 {lab=vddd}
+N 2040 3230 2050 3230 {lab=vddd}
+N 3310 3230 3320 3230 {lab=vddd}
 N 4600 3230 4610 3230 {lab=vddd}
 N 5870 3230 5880 3230 {lab=vddd}
 N 7160 3230 7170 3230 {lab=vddd}
@@ -954,20 +954,20 @@ N 8430 3230 8440 3230 {lab=vddd}
 N 9720 3230 9730 3230 {lab=vddd}
 N 50040 630 50050 630 {lab=vddd}
 N 11630 3230 11640 3230 {lab=vddd}
-N 12910 3230 12920 3230 {lab=vddd}
-N 14200 3230 14210 3230 {lab=vddd}
+N 12920 3230 12930 3230 {lab=vddd}
+N 14190 3230 14200 3230 {lab=vddd}
 N 15480 3230 15490 3230 {lab=vddd}
 N 16750 3230 16760 3230 {lab=vddd}
 N 18040 3230 18050 3230 {lab=vddd}
 N 19310 3230 19320 3230 {lab=vddd}
 N 20600 3230 20610 3230 {lab=vddd}
 N 48750 630 48760 630 {lab=vddd}
-N 24430 630 24440 630 {lab=vddd}
+N 24440 630 24450 630 {lab=vddd}
 N 34680 630 34690 630 {lab=vddd}
 N 25080 3230 25090 3230 {lab=vddd}
 N 29560 630 29570 630 {lab=vddd}
-N 70510 630 70520 630 {lab=vddd}
-N 89070 630 89080 630 {lab=vddd}
+N 70520 630 70530 630 {lab=vddd}
+N 89080 630 89090 630 {lab=vddd}
 N 101880 630 101890 630 {lab=vddd}
 N 78200 630 78210 630 {lab=vddd}
 N 30840 630 30850 630 {lab=vddd}
@@ -1047,7 +1047,7 @@ N 63480 1700 63480 1710 {lab=vssd}
 N 63480 1670 63490 1670 {lab=vssd}
 N 64760 1700 64760 1710 {lab=vssd}
 N 64750 1670 64760 1670 {lab=vssd}
-N 31470 630 31480 630 {lab=vssd}
+N 31480 630 31490 630 {lab=vssd}
 N 66040 1700 66040 1710 {lab=vssd}
 N 66040 1670 66050 1670 {lab=vssd}
 N 67320 1700 67320 1710 {lab=vssd}
@@ -1080,7 +1080,7 @@ N 27000 3260 27000 3270 {lab=vssd}
 N 26990 3230 27000 3230 {lab=vssd}
 N 120 2220 120 2230 {lab=vssd}
 N 110 2190 120 2190 {lab=vssd}
-N 24480 630 24490 630 {lab=vssd}
+N 24390 630 24400 630 {lab=vssd}
 N 1400 2220 1400 2230 {lab=vssd}
 N 1400 2190 1410 2190 {lab=vssd}
 N 2680 2220 2680 2230 {lab=vssd}
@@ -1642,10 +1642,10 @@ N 92870 630 92880 630 {lab=xi0_xi0_net16}
 N 92320 630 92330 630 {lab=xi0_xi0_net16}
 N 58310 630 58320 630 {lab=xi0_xi0_net16}
 N 56480 630 56490 630 {lab=xi0_xi0_net16}
-N 31480 590 31480 600 {lab=xi0_xi0_xi0_bias}
+N 31430 630 31440 630 {lab=xi0_xi0_xi0_bias}
 N 35920 630 35930 630 {lab=xi0_xi0_xi0_bias}
 N 35280 630 35290 630 {lab=xi0_xi0_xi0_bias}
-N 31520 630 31530 630 {lab=xi0_xi0_xi0_bias}
+N 31480 590 31480 600 {lab=xi0_xi0_xi0_bias}
 N 34680 660 34680 670 {lab=xi0_xi0_xi0_bias}
 N 34630 630 34640 630 {lab=xi0_xi0_xi0_bias}
 N 24440 660 24440 670 {lab=xi0_xi0_xi0_net011}
@@ -1670,7 +1670,7 @@ N 49990 630 50000 630 {lab=xi0_xi0_xi0_net1b}
 N 48760 660 48760 670 {lab=xi0_xi0_xi0_net1b}
 N 80080 630 80090 630 {lab=xi0_xi0_xi0_net2}
 N 80720 630 80730 630 {lab=xi0_xi0_xi0_net2}
-N 79520 630 79530 630 {lab=xi0_xi0_xi0_net2}
+N 79430 630 79440 630 {lab=xi0_xi0_xi0_net2}
 N 78790 630 78800 630 {lab=xi0_xi0_xi0_net2}
 N 47510 630 47520 630 {lab=xi0_xi0_xi0_net3}
 N 64720 630 64730 630 {lab=xi0_xi0_xi0_net3}
@@ -1690,9 +1690,9 @@ N 73120 1670 73130 1670 {lab=xi0_xi0_xi1_clk1}
 N 101880 660 101880 670 {lab=xi0_xi0_xi1_clk1}
 N 101240 590 101240 600 {lab=xi0_xi0_xi1_clk1}
 N 73760 1670 73770 1670 {lab=xi0_xi0_xi1_clk1}
-N 75040 1670 75050 1670 {lab=xi0_xi0_xi1_clk1}
+N 74950 1670 74960 1670 {lab=xi0_xi0_xi1_clk1}
 N 74310 1670 74320 1670 {lab=xi0_xi0_xi1_clk1}
-N 76230 1670 76240 1670 {lab=xi0_xi0_xi1_clk1}
+N 76320 1670 76330 1670 {lab=xi0_xi0_xi1_clk1}
 N 75680 1670 75690 1670 {lab=xi0_xi0_xi1_clk1}
 N 77510 1670 77520 1670 {lab=xi0_xi0_xi1_clk1}
 N 76870 1670 76880 1670 {lab=xi0_xi0_xi1_clk1}
@@ -1700,9 +1700,9 @@ N 62240 1670 62250 1670 {lab=xi0_xi0_xi1_clk2}
 N 78200 660 78200 670 {lab=xi0_xi0_xi1_clk2}
 N 77560 590 77560 600 {lab=xi0_xi0_xi1_clk2}
 N 62880 1670 62890 1670 {lab=xi0_xi0_xi1_clk2}
-N 64160 1670 64170 1670 {lab=xi0_xi0_xi1_clk2}
+N 64070 1670 64080 1670 {lab=xi0_xi0_xi1_clk2}
 N 63430 1670 63440 1670 {lab=xi0_xi0_xi1_clk2}
-N 65350 1670 65360 1670 {lab=xi0_xi0_xi1_clk2}
+N 65440 1670 65450 1670 {lab=xi0_xi0_xi1_clk2}
 N 64800 1670 64810 1670 {lab=xi0_xi0_xi1_clk2}
 N 66630 1670 66640 1670 {lab=xi0_xi0_xi1_clk2}
 N 65990 1670 66000 1670 {lab=xi0_xi0_xi1_clk2}
@@ -1710,9 +1710,9 @@ N 30200 590 30200 600 {lab=xi0_xi0_xi1_clk3}
 N 30840 660 30840 670 {lab=xi0_xi0_xi1_clk3}
 N 52000 1670 52010 1670 {lab=xi0_xi0_xi1_clk3}
 N 51360 1670 51370 1670 {lab=xi0_xi0_xi1_clk3}
-N 53280 1670 53290 1670 {lab=xi0_xi0_xi1_clk3}
+N 53190 1670 53200 1670 {lab=xi0_xi0_xi1_clk3}
 N 52550 1670 52560 1670 {lab=xi0_xi0_xi1_clk3}
-N 54470 1670 54480 1670 {lab=xi0_xi0_xi1_clk3}
+N 54560 1670 54570 1670 {lab=xi0_xi0_xi1_clk3}
 N 53920 1670 53930 1670 {lab=xi0_xi0_xi1_clk3}
 N 55750 1670 55760 1670 {lab=xi0_xi0_xi1_clk3}
 N 55110 1670 55120 1670 {lab=xi0_xi0_xi1_clk3}
@@ -1720,9 +1720,9 @@ N 25720 3190 25720 3200 {lab=xi0_xi0_xi1_clk4}
 N 26360 3260 26360 3270 {lab=xi0_xi0_xi1_clk4}
 N 41120 1670 41130 1670 {lab=xi0_xi0_xi1_clk4}
 N 40480 1670 40490 1670 {lab=xi0_xi0_xi1_clk4}
-N 42400 1670 42410 1670 {lab=xi0_xi0_xi1_clk4}
+N 42310 1670 42320 1670 {lab=xi0_xi0_xi1_clk4}
 N 41670 1670 41680 1670 {lab=xi0_xi0_xi1_clk4}
-N 43590 1670 43600 1670 {lab=xi0_xi0_xi1_clk4}
+N 43680 1670 43690 1670 {lab=xi0_xi0_xi1_clk4}
 N 43040 1670 43050 1670 {lab=xi0_xi0_xi1_clk4}
 N 44870 1670 44880 1670 {lab=xi0_xi0_xi1_clk4}
 N 44230 1670 44240 1670 {lab=xi0_xi0_xi1_clk4}
@@ -1742,11 +1742,11 @@ N 70520 660 70520 670 {lab=xi0_xi0_xi1_xi0_net9}
 N 69880 590 69880 600 {lab=xi0_xi0_xi1_xi0_net9}
 N 78150 630 78160 630 {lab=xi0_xi0_xi1_xi0_net9}
 N 77600 630 77610 630 {lab=xi0_xi0_xi1_xi0_net9}
-N 89120 630 89130 630 {lab=xi0_xi0_xi1_xi0_ph<0>}
+N 89030 630 89040 630 {lab=xi0_xi0_xi1_xi0_ph<0>}
 N 88480 630 88490 630 {lab=xi0_xi0_xi1_xi0_ph<0>}
 N 100600 590 100600 600 {lab=xi0_xi0_xi1_xi0_ph<0>}
 N 97400 660 97400 670 {lab=xi0_xi0_xi1_xi0_ph<0>}
-N 70560 630 70570 630 {lab=xi0_xi0_xi1_xi0_ph<1>}
+N 70470 630 70480 630 {lab=xi0_xi0_xi1_xi0_ph<1>}
 N 69830 630 69840 630 {lab=xi0_xi0_xi1_xi0_ph<1>}
 N 76920 590 76920 600 {lab=xi0_xi0_xi1_xi0_ph<1>}
 N 73720 660 73720 670 {lab=xi0_xi0_xi1_xi0_ph<1>}
@@ -1785,7 +1785,7 @@ N 21880 3260 21880 3270 {lab=xi0_xi0_xi1_xi0_xi28_xi17_d<180>}
 N 58950 630 58960 630 {lab=xi0_xi0_xi1_xi0_xi28_xi17_d<180>}
 N 93560 660 93560 670 {lab=xi0_xi0_xi1_xi0_xi28_xi17_d<180>}
 N 25760 630 25770 630 {lab=xi0_xi0_xi1_xi0_xi28_xi17_d<180>}
-N 25120 630 25130 630 {lab=xi0_xi0_xi1_xi0_xi28_xi17_d<180>}
+N 25030 630 25040 630 {lab=xi0_xi0_xi1_xi0_xi28_xi17_d<180>}
 N 55800 660 55800 670 {lab=xi0_xi0_xi1_xi0_xi28_xi17_d<270>}
 N 56440 660 56440 670 {lab=xi0_xi0_xi1_xi0_xi28_xi17_d<270>}
 N 54470 630 54480 630 {lab=xi0_xi0_xi1_xi0_xi28_xi17_d<270>}
@@ -1795,15 +1795,15 @@ N 57080 660 57080 670 {lab=xi0_xi0_xi1_xi0_xi28_xi17_d<90>}
 N 58360 660 58360 670 {lab=xi0_xi0_xi1_xi0_xi28_xi17_d<90>}
 N 96070 630 96080 630 {lab=xi0_xi0_xi1_xi0_xi28_xi17_d<90>}
 N 72480 630 72490 630 {lab=xi0_xi0_xi1_xi0_xi28_xi17_d<90>}
-N 71200 630 71210 630 {lab=xi0_xi0_xi1_xi0_xi28_xi17_d<90>}
+N 71110 630 71120 630 {lab=xi0_xi0_xi1_xi0_xi28_xi17_d<90>}
 N 91680 630 91690 630 {lab=xi0_xi0_xi1_xi0_xi28_xi17_net012<0>}
 N 91000 590 91000 600 {lab=xi0_xi0_xi1_xi0_xi28_xi17_net012<0>}
 N 89720 660 89720 670 {lab=xi0_xi0_xi1_xi0_xi28_xi17_net012<0>}
-N 90400 630 90410 630 {lab=xi0_xi0_xi1_xi0_xi28_xi17_net012<0>}
+N 90310 630 90320 630 {lab=xi0_xi0_xi1_xi0_xi28_xi17_net012<0>}
 N 73030 630 73040 630 {lab=xi0_xi0_xi1_xi0_xi28_xi17_net012<1>}
 N 72440 590 72440 600 {lab=xi0_xi0_xi1_xi0_xi28_xi17_net012<1>}
 N 71160 660 71160 670 {lab=xi0_xi0_xi1_xi0_xi28_xi17_net012<1>}
-N 71840 630 71850 630 {lab=xi0_xi0_xi1_xi0_xi28_xi17_net012<1>}
+N 71750 630 71760 630 {lab=xi0_xi0_xi1_xi0_xi28_xi17_net012<1>}
 N 26310 630 26320 630 {lab=xi0_xi0_xi1_xi0_xi28_xi17_net012<2>}
 N 25720 590 25720 600 {lab=xi0_xi0_xi1_xi0_xi28_xi17_net012<2>}
 N 25080 660 25080 670 {lab=xi0_xi0_xi1_xi0_xi28_xi17_net012<2>}
@@ -2627,8 +2627,8 @@ N 51960 2740 51960 2750 {lab=xi1_clk0}
 N 51320 2670 51320 2680 {lab=xi1_clk0}
 N 53240 2740 53240 2750 {lab=xi1_clk0}
 N 52600 2670 52600 2680 {lab=xi1_clk0}
-N 7200 1670 7210 1670 {lab=xi1_clk0}
-N 7750 1670 7760 1670 {lab=xi1_clk0}
+N 7110 1670 7120 1670 {lab=xi1_clk0}
+N 7840 1670 7850 1670 {lab=xi1_clk0}
 N 8480 1670 8490 1670 {lab=xi1_clk0}
 N 9030 1670 9040 1670 {lab=xi1_clk0}
 N 9760 1670 9770 1670 {lab=xi1_clk0}
@@ -2656,9 +2656,9 @@ N 29560 2670 29560 2680 {lab=xi1_clk180}
 N 31480 2740 31480 2750 {lab=xi1_clk180}
 N 30840 2670 30840 2680 {lab=xi1_clk180}
 N 32160 1670 32170 1670 {lab=xi1_clk180}
-N 34720 1670 34730 1670 {lab=xi1_clk180}
+N 34630 1670 34640 1670 {lab=xi1_clk180}
 N 35360 1670 35370 1670 {lab=xi1_clk180}
-N 33990 1670 34000 1670 {lab=xi1_clk180}
+N 34080 1670 34090 1670 {lab=xi1_clk180}
 N 36640 1670 36650 1670 {lab=xi1_clk180}
 N 37190 1670 37200 1670 {lab=xi1_clk180}
 N 35910 1670 35920 1670 {lab=xi1_clk180}
@@ -2711,8 +2711,8 @@ N 73720 2740 73720 2750 {lab=xi1_clk90}
 N 73080 2670 73080 2680 {lab=xi1_clk90}
 N 75000 2740 75000 2750 {lab=xi1_clk90}
 N 74360 2670 74360 2680 {lab=xi1_clk90}
-N 20640 1670 20650 1670 {lab=xi1_clk90}
-N 21190 1670 21200 1670 {lab=xi1_clk90}
+N 20550 1670 20560 1670 {lab=xi1_clk90}
+N 21280 1670 21290 1670 {lab=xi1_clk90}
 N 21920 1670 21930 1670 {lab=xi1_clk90}
 N 22470 1670 22480 1670 {lab=xi1_clk90}
 N 23200 1670 23210 1670 {lab=xi1_clk90}
@@ -3160,7 +3160,7 @@ C {n2s_iopin.sym} 1450 630 0 1 {name=n2s_p10 lab=xi0_clk270_k01}
 C {n2s_iopin.sym} 16120 2150 0 0 {name=n2s_p11 lab=xi0_clk270_k23}
 C {n2s_iopin.sym} 710 630 0 0 {name=n2s_p12 lab=xi0_clk90_k01}
 C {n2s_iopin.sym} 24390 110 0 0 {name=n2s_p13 lab=xi0_clk90_k23}
-C {n2s_iopin.sym} 31480 590 0 0 {name=n2s_p14 lab=xi0_xi0_xi0_bias}
+C {n2s_iopin.sym} 31430 630 0 0 {name=n2s_p14 lab=xi0_xi0_xi0_bias}
 C {n2s_iopin.sym} 73130 1670 0 1 {name=n2s_p15 lab=xi0_xi0_xi1_clk1}
 C {n2s_iopin.sym} 62250 1670 0 1 {name=n2s_p16 lab=xi0_xi0_xi1_clk2}
 C {n2s_iopin.sym} 30200 590 0 0 {name=n2s_p17 lab=xi0_xi0_xi1_clk3}
@@ -3659,25 +3659,25 @@ C {n2s_pmos4.sym} 53920 600 0 1 {name=Mxi0_xi0_xi0_xi3_m1 disp=Mxi0_xi0_xi0_xi3_
 C {n2s_nmos4.sym} 53200 600 0 0 {name=Mxi0_xi0_xi0_xi3_m0 disp=Mxi0_xi0_xi0_xi3_m0 model=NMOS}
 C {n2s_pmos4.sym} 52560 600 0 0 {name=Mxi0_xi0_xi0_xi2_m1 disp=Mxi0_xi0_xi0_xi2_m1 model=PMOS}
 C {n2s_nmos4.sym} 51920 600 0 0 {name=Mxi0_xi0_xi0_xi2_m0 disp=Mxi0_xi0_xi0_xi2_m0 model=NMOS}
-C {n2s_pmos4.sym} 79520 600 0 1 {name=Mxi0_xi0_xi0_xi1_m1 disp=Mxi0_xi0_xi0_xi1_m1 model=PMOS}
+C {n2s_pmos4.sym} 79440 600 0 0 {name=Mxi0_xi0_xi0_xi1_m1 disp=Mxi0_xi0_xi0_xi1_m1 model=PMOS}
 C {n2s_nmos4.sym} 78800 600 0 0 {name=Mxi0_xi0_xi0_xi1_m0 disp=Mxi0_xi0_xi0_xi1_m0 model=NMOS}
 C {n2s_pmos4.sym} 51360 600 0 1 {name=Mxi0_xi0_xi0_xi0_m1 disp=Mxi0_xi0_xi0_xi0_m1 model=PMOS}
 C {n2s_nmos4.sym} 50640 600 0 0 {name=Mxi0_xi0_xi0_xi0_m0 disp=Mxi0_xi0_xi0_xi0_m0 model=NMOS}
 C {n2s_nmos4.sym} 49360 600 0 0 {name=Mxi0_xi0_xi0_m6 disp=Mxi0_xi0_xi0_m6 model=NMOS}
 C {n2s_nmos4.sym} 48080 600 0 0 {name=Mxi0_xi0_xi0_m4 disp=Mxi0_xi0_xi0_m4 model=NMOS}
-C {n2s_nmos4.sym} 31520 600 0 1 {name=Mxi0_xi0_xi0_m0 disp=Mxi0_xi0_xi0_m0 model=NMOS}
+C {n2s_nmos4.sym} 31440 600 0 0 {name=Mxi0_xi0_xi0_m0 disp=Mxi0_xi0_xi0_m0 model=NMOS}
 C {n2s_nmos4.sym} 23760 600 0 0 {name=Mxi0_xi0_xi0_m2 disp=Mxi0_xi0_xi0_m2 model=NMOS}
 C {n2s_pmos4.sym} 50000 600 0 0 {name=Mxi0_xi0_xi0_m7 disp=Mxi0_xi0_xi0_m7 model=PMOS}
 C {n2s_pmos4.sym} 48800 600 0 1 {name=Mxi0_xi0_xi0_m5 disp=Mxi0_xi0_xi0_m5 model=PMOS}
-C {n2s_pmos4.sym} 24480 600 0 1 {name=Mxi0_xi0_xi0_m3 disp=Mxi0_xi0_xi0_m3 model=PMOS}
+C {n2s_pmos4.sym} 24400 600 0 0 {name=Mxi0_xi0_xi0_m3 disp=Mxi0_xi0_xi0_m3 model=PMOS}
 C {n2s_pmos4.sym} 34640 600 0 0 {name=Mxi0_xi0_xi0_m1 disp=Mxi0_xi0_xi0_m1 model=PMOS}
 C {n2s_pmos4.sym} 25040 3200 0 0 {name=Mxi0_xi0_xi1_xi0_xi3_m1 disp=Mxi0_xi0_xi1_xi0_xi3_m1 model=PMOS}
 C {n2s_nmos4.sym} 24480 3200 0 1 {name=Mxi0_xi0_xi1_xi0_xi3_m0 disp=Mxi0_xi0_xi1_xi0_xi3_m0 model=NMOS}
 C {n2s_pmos4.sym} 29520 600 0 0 {name=Mxi0_xi0_xi1_xi0_xi2_m1 disp=Mxi0_xi0_xi1_xi0_xi2_m1 model=PMOS}
 C {n2s_nmos4.sym} 28880 600 0 0 {name=Mxi0_xi0_xi1_xi0_xi2_m0 disp=Mxi0_xi0_xi1_xi0_xi2_m0 model=NMOS}
-C {n2s_pmos4.sym} 70560 600 0 1 {name=Mxi0_xi0_xi1_xi0_xi1_m1 disp=Mxi0_xi0_xi1_xi0_xi1_m1 model=PMOS}
+C {n2s_pmos4.sym} 70480 600 0 0 {name=Mxi0_xi0_xi1_xi0_xi1_m1 disp=Mxi0_xi0_xi1_xi0_xi1_m1 model=PMOS}
 C {n2s_nmos4.sym} 69840 600 0 0 {name=Mxi0_xi0_xi1_xi0_xi1_m0 disp=Mxi0_xi0_xi1_xi0_xi1_m0 model=NMOS}
-C {n2s_pmos4.sym} 89120 600 0 1 {name=Mxi0_xi0_xi1_xi0_xi0_m1 disp=Mxi0_xi0_xi1_xi0_xi0_m1 model=PMOS}
+C {n2s_pmos4.sym} 89040 600 0 0 {name=Mxi0_xi0_xi1_xi0_xi0_m1 disp=Mxi0_xi0_xi1_xi0_xi0_m1 model=PMOS}
 C {n2s_nmos4.sym} 88480 600 0 1 {name=Mxi0_xi0_xi1_xi0_xi0_m0 disp=Mxi0_xi0_xi1_xi0_xi0_m0 model=NMOS}
 C {n2s_pmos4.sym} 101840 600 0 0 {name=Mxi0_xi0_xi1_xi0_xi4_m1 disp=Mxi0_xi0_xi1_xi0_xi4_m1 model=PMOS}
 C {n2s_nmos4.sym} 101280 600 0 1 {name=Mxi0_xi0_xi1_xi0_xi4_m0 disp=Mxi0_xi0_xi1_xi0_xi4_m0 model=NMOS}
@@ -3738,18 +3738,18 @@ C {n2s_nmos4.sym} 72480 600 0 1 {name=Mxi0_xi0_xi1_xi0_xi28_xi17_m2<1> disp=Mxi0
 C {n2s_nmos4.sym} 25760 600 0 1 {name=Mxi0_xi0_xi1_xi0_xi28_xi17_m2<2> disp=Mxi0_xi0_xi1_xi0_xi28_xi17_m2<2> model=NMOS}
 C {n2s_nmos4.sym} 54480 600 0 0 {name=Mxi0_xi0_xi1_xi0_xi28_xi17_m2<3> disp=Mxi0_xi0_xi1_xi0_xi28_xi17_m2<3> model=NMOS}
 C {n2s_pmos4.sym} 89760 600 0 1 {name=Mxi0_xi0_xi1_xi0_xi28_xi17_m0<0> disp=Mxi0_xi0_xi1_xi0_xi28_xi17_m0<0> model=PMOS}
-C {n2s_pmos4.sym} 71200 600 0 1 {name=Mxi0_xi0_xi1_xi0_xi28_xi17_m0<1> disp=Mxi0_xi0_xi1_xi0_xi28_xi17_m0<1> model=PMOS}
-C {n2s_pmos4.sym} 25120 600 0 1 {name=Mxi0_xi0_xi1_xi0_xi28_xi17_m0<2> disp=Mxi0_xi0_xi1_xi0_xi28_xi17_m0<2> model=PMOS}
+C {n2s_pmos4.sym} 71120 600 0 0 {name=Mxi0_xi0_xi1_xi0_xi28_xi17_m0<1> disp=Mxi0_xi0_xi1_xi0_xi28_xi17_m0<1> model=PMOS}
+C {n2s_pmos4.sym} 25040 600 0 0 {name=Mxi0_xi0_xi1_xi0_xi28_xi17_m0<2> disp=Mxi0_xi0_xi1_xi0_xi28_xi17_m0<2> model=PMOS}
 C {n2s_pmos4.sym} 63440 600 0 0 {name=Mxi0_xi0_xi1_xi0_xi28_xi17_m0<3> disp=Mxi0_xi0_xi1_xi0_xi28_xi17_m0<3> model=PMOS}
-C {n2s_pmos4.sym} 90400 600 0 1 {name=Mxi0_xi0_xi1_xi0_xi28_xi17_m1<0> disp=Mxi0_xi0_xi1_xi0_xi28_xi17_m1<0> model=PMOS}
-C {n2s_pmos4.sym} 71840 600 0 1 {name=Mxi0_xi0_xi1_xi0_xi28_xi17_m1<1> disp=Mxi0_xi0_xi1_xi0_xi28_xi17_m1<1> model=PMOS}
+C {n2s_pmos4.sym} 90320 600 0 0 {name=Mxi0_xi0_xi1_xi0_xi28_xi17_m1<0> disp=Mxi0_xi0_xi1_xi0_xi28_xi17_m1<0> model=PMOS}
+C {n2s_pmos4.sym} 71760 600 0 0 {name=Mxi0_xi0_xi1_xi0_xi28_xi17_m1<1> disp=Mxi0_xi0_xi1_xi0_xi28_xi17_m1<1> model=PMOS}
 C {n2s_pmos4.sym} 32080 600 0 0 {name=Mxi0_xi0_xi1_xi0_xi28_xi17_m1<2> disp=Mxi0_xi0_xi1_xi0_xi28_xi17_m1<2> model=PMOS}
 C {n2s_pmos4.sym} 64080 600 0 0 {name=Mxi0_xi0_xi1_xi0_xi28_xi17_m1<3> disp=Mxi0_xi0_xi1_xi0_xi28_xi17_m1<3> model=PMOS}
 C {n2s_pmos4.sym} 41120 1640 0 1 {name=Mxi0_xi0_xi1_xi5_xi0<0>_m1 disp=Mxi0_xi0_xi1_xi5_xi0<0>_m1 model=PMOS}
 C {n2s_nmos4.sym} 40480 1640 0 1 {name=Mxi0_xi0_xi1_xi5_xi0<0>_m0 disp=Mxi0_xi0_xi1_xi5_xi0<0>_m0 model=NMOS}
-C {n2s_pmos4.sym} 42400 1640 0 1 {name=Mxi0_xi0_xi1_xi5_xi0<1>_m1 disp=Mxi0_xi0_xi1_xi5_xi0<1>_m1 model=PMOS}
+C {n2s_pmos4.sym} 42320 1640 0 0 {name=Mxi0_xi0_xi1_xi5_xi0<1>_m1 disp=Mxi0_xi0_xi1_xi5_xi0<1>_m1 model=PMOS}
 C {n2s_nmos4.sym} 41680 1640 0 0 {name=Mxi0_xi0_xi1_xi5_xi0<1>_m0 disp=Mxi0_xi0_xi1_xi5_xi0<1>_m0 model=NMOS}
-C {n2s_pmos4.sym} 43600 1640 0 0 {name=Mxi0_xi0_xi1_xi5_xi0<2>_m1 disp=Mxi0_xi0_xi1_xi5_xi0<2>_m1 model=PMOS}
+C {n2s_pmos4.sym} 43680 1640 0 1 {name=Mxi0_xi0_xi1_xi5_xi0<2>_m1 disp=Mxi0_xi0_xi1_xi5_xi0<2>_m1 model=PMOS}
 C {n2s_nmos4.sym} 43040 1640 0 1 {name=Mxi0_xi0_xi1_xi5_xi0<2>_m0 disp=Mxi0_xi0_xi1_xi5_xi0<2>_m0 model=NMOS}
 C {n2s_pmos4.sym} 44880 1640 0 0 {name=Mxi0_xi0_xi1_xi5_xi0<3>_m1 disp=Mxi0_xi0_xi1_xi5_xi0<3>_m1 model=PMOS}
 C {n2s_nmos4.sym} 44240 1640 0 0 {name=Mxi0_xi0_xi1_xi5_xi0<3>_m0 disp=Mxi0_xi0_xi1_xi5_xi0<3>_m0 model=NMOS}
@@ -3763,9 +3763,9 @@ C {n2s_pmos4.sym} 50000 1640 0 0 {name=Mxi0_xi0_xi1_xi5_xi1<3>_m1 disp=Mxi0_xi0_
 C {n2s_nmos4.sym} 49440 1640 0 1 {name=Mxi0_xi0_xi1_xi5_xi1<3>_m0 disp=Mxi0_xi0_xi1_xi5_xi1<3>_m0 model=NMOS}
 C {n2s_pmos4.sym} 52000 1640 0 1 {name=Mxi0_xi0_xi1_xi4_xi0<0>_m1 disp=Mxi0_xi0_xi1_xi4_xi0<0>_m1 model=PMOS}
 C {n2s_nmos4.sym} 51360 1640 0 1 {name=Mxi0_xi0_xi1_xi4_xi0<0>_m0 disp=Mxi0_xi0_xi1_xi4_xi0<0>_m0 model=NMOS}
-C {n2s_pmos4.sym} 53280 1640 0 1 {name=Mxi0_xi0_xi1_xi4_xi0<1>_m1 disp=Mxi0_xi0_xi1_xi4_xi0<1>_m1 model=PMOS}
+C {n2s_pmos4.sym} 53200 1640 0 0 {name=Mxi0_xi0_xi1_xi4_xi0<1>_m1 disp=Mxi0_xi0_xi1_xi4_xi0<1>_m1 model=PMOS}
 C {n2s_nmos4.sym} 52560 1640 0 0 {name=Mxi0_xi0_xi1_xi4_xi0<1>_m0 disp=Mxi0_xi0_xi1_xi4_xi0<1>_m0 model=NMOS}
-C {n2s_pmos4.sym} 54480 1640 0 0 {name=Mxi0_xi0_xi1_xi4_xi0<2>_m1 disp=Mxi0_xi0_xi1_xi4_xi0<2>_m1 model=PMOS}
+C {n2s_pmos4.sym} 54560 1640 0 1 {name=Mxi0_xi0_xi1_xi4_xi0<2>_m1 disp=Mxi0_xi0_xi1_xi4_xi0<2>_m1 model=PMOS}
 C {n2s_nmos4.sym} 53920 1640 0 1 {name=Mxi0_xi0_xi1_xi4_xi0<2>_m0 disp=Mxi0_xi0_xi1_xi4_xi0<2>_m0 model=NMOS}
 C {n2s_pmos4.sym} 55760 1640 0 0 {name=Mxi0_xi0_xi1_xi4_xi0<3>_m1 disp=Mxi0_xi0_xi1_xi4_xi0<3>_m1 model=PMOS}
 C {n2s_nmos4.sym} 55120 1640 0 0 {name=Mxi0_xi0_xi1_xi4_xi0<3>_m0 disp=Mxi0_xi0_xi1_xi4_xi0<3>_m0 model=NMOS}
@@ -3779,9 +3779,9 @@ C {n2s_pmos4.sym} 60880 1640 0 0 {name=Mxi0_xi0_xi1_xi4_xi1<3>_m1 disp=Mxi0_xi0_
 C {n2s_nmos4.sym} 60320 1640 0 1 {name=Mxi0_xi0_xi1_xi4_xi1<3>_m0 disp=Mxi0_xi0_xi1_xi4_xi1<3>_m0 model=NMOS}
 C {n2s_pmos4.sym} 62880 1640 0 1 {name=Mxi0_xi0_xi1_xi3_xi0<0>_m1 disp=Mxi0_xi0_xi1_xi3_xi0<0>_m1 model=PMOS}
 C {n2s_nmos4.sym} 62240 1640 0 1 {name=Mxi0_xi0_xi1_xi3_xi0<0>_m0 disp=Mxi0_xi0_xi1_xi3_xi0<0>_m0 model=NMOS}
-C {n2s_pmos4.sym} 64160 1640 0 1 {name=Mxi0_xi0_xi1_xi3_xi0<1>_m1 disp=Mxi0_xi0_xi1_xi3_xi0<1>_m1 model=PMOS}
+C {n2s_pmos4.sym} 64080 1640 0 0 {name=Mxi0_xi0_xi1_xi3_xi0<1>_m1 disp=Mxi0_xi0_xi1_xi3_xi0<1>_m1 model=PMOS}
 C {n2s_nmos4.sym} 63440 1640 0 0 {name=Mxi0_xi0_xi1_xi3_xi0<1>_m0 disp=Mxi0_xi0_xi1_xi3_xi0<1>_m0 model=NMOS}
-C {n2s_pmos4.sym} 65360 1640 0 0 {name=Mxi0_xi0_xi1_xi3_xi0<2>_m1 disp=Mxi0_xi0_xi1_xi3_xi0<2>_m1 model=PMOS}
+C {n2s_pmos4.sym} 65440 1640 0 1 {name=Mxi0_xi0_xi1_xi3_xi0<2>_m1 disp=Mxi0_xi0_xi1_xi3_xi0<2>_m1 model=PMOS}
 C {n2s_nmos4.sym} 64800 1640 0 1 {name=Mxi0_xi0_xi1_xi3_xi0<2>_m0 disp=Mxi0_xi0_xi1_xi3_xi0<2>_m0 model=NMOS}
 C {n2s_pmos4.sym} 66640 1640 0 0 {name=Mxi0_xi0_xi1_xi3_xi0<3>_m1 disp=Mxi0_xi0_xi1_xi3_xi0<3>_m1 model=PMOS}
 C {n2s_nmos4.sym} 66000 1640 0 0 {name=Mxi0_xi0_xi1_xi3_xi0<3>_m0 disp=Mxi0_xi0_xi1_xi3_xi0<3>_m0 model=NMOS}
@@ -3795,9 +3795,9 @@ C {n2s_pmos4.sym} 71760 1640 0 0 {name=Mxi0_xi0_xi1_xi3_xi1<3>_m1 disp=Mxi0_xi0_
 C {n2s_nmos4.sym} 71200 1640 0 1 {name=Mxi0_xi0_xi1_xi3_xi1<3>_m0 disp=Mxi0_xi0_xi1_xi3_xi1<3>_m0 model=NMOS}
 C {n2s_pmos4.sym} 73760 1640 0 1 {name=Mxi0_xi0_xi1_xi1_xi0<0>_m1 disp=Mxi0_xi0_xi1_xi1_xi0<0>_m1 model=PMOS}
 C {n2s_nmos4.sym} 73120 1640 0 1 {name=Mxi0_xi0_xi1_xi1_xi0<0>_m0 disp=Mxi0_xi0_xi1_xi1_xi0<0>_m0 model=NMOS}
-C {n2s_pmos4.sym} 75040 1640 0 1 {name=Mxi0_xi0_xi1_xi1_xi0<1>_m1 disp=Mxi0_xi0_xi1_xi1_xi0<1>_m1 model=PMOS}
+C {n2s_pmos4.sym} 74960 1640 0 0 {name=Mxi0_xi0_xi1_xi1_xi0<1>_m1 disp=Mxi0_xi0_xi1_xi1_xi0<1>_m1 model=PMOS}
 C {n2s_nmos4.sym} 74320 1640 0 0 {name=Mxi0_xi0_xi1_xi1_xi0<1>_m0 disp=Mxi0_xi0_xi1_xi1_xi0<1>_m0 model=NMOS}
-C {n2s_pmos4.sym} 76240 1640 0 0 {name=Mxi0_xi0_xi1_xi1_xi0<2>_m1 disp=Mxi0_xi0_xi1_xi1_xi0<2>_m1 model=PMOS}
+C {n2s_pmos4.sym} 76320 1640 0 1 {name=Mxi0_xi0_xi1_xi1_xi0<2>_m1 disp=Mxi0_xi0_xi1_xi1_xi0<2>_m1 model=PMOS}
 C {n2s_nmos4.sym} 75680 1640 0 1 {name=Mxi0_xi0_xi1_xi1_xi0<2>_m0 disp=Mxi0_xi0_xi1_xi1_xi0<2>_m0 model=NMOS}
 C {n2s_pmos4.sym} 77520 1640 0 0 {name=Mxi0_xi0_xi1_xi1_xi0<3>_m1 disp=Mxi0_xi0_xi1_xi1_xi0<3>_m1 model=PMOS}
 C {n2s_nmos4.sym} 76880 1640 0 0 {name=Mxi0_xi0_xi1_xi1_xi0<3>_m0 disp=Mxi0_xi0_xi1_xi1_xi0<3>_m0 model=NMOS}
@@ -3813,9 +3813,9 @@ C {n2s_pmos4.sym} 27600 3200 0 0 {name=Mxi0_xi0_xi2_m1 disp=Mxi0_xi0_xi2_m1 mode
 C {n2s_nmos4.sym} 27040 3200 0 1 {name=Mxi0_xi0_xi2_m0 disp=Mxi0_xi0_xi2_m0 model=NMOS}
 C {n2s_pmos4.sym} 800 2160 0 1 {name=Mxi0_xi3_xi4_xi0<0>_m1 disp=Mxi0_xi3_xi4_xi0<0>_m1 model=PMOS}
 C {n2s_nmos4.sym} 160 2160 0 1 {name=Mxi0_xi3_xi4_xi0<0>_m0 disp=Mxi0_xi3_xi4_xi0<0>_m0 model=NMOS}
-C {n2s_pmos4.sym} 2080 2160 0 1 {name=Mxi0_xi3_xi4_xi0<1>_m1 disp=Mxi0_xi3_xi4_xi0<1>_m1 model=PMOS}
+C {n2s_pmos4.sym} 2000 2160 0 0 {name=Mxi0_xi3_xi4_xi0<1>_m1 disp=Mxi0_xi3_xi4_xi0<1>_m1 model=PMOS}
 C {n2s_nmos4.sym} 1360 2160 0 0 {name=Mxi0_xi3_xi4_xi0<1>_m0 disp=Mxi0_xi3_xi4_xi0<1>_m0 model=NMOS}
-C {n2s_pmos4.sym} 3280 2160 0 0 {name=Mxi0_xi3_xi4_xi0<2>_m1 disp=Mxi0_xi3_xi4_xi0<2>_m1 model=PMOS}
+C {n2s_pmos4.sym} 3360 2160 0 1 {name=Mxi0_xi3_xi4_xi0<2>_m1 disp=Mxi0_xi3_xi4_xi0<2>_m1 model=PMOS}
 C {n2s_nmos4.sym} 2720 2160 0 1 {name=Mxi0_xi3_xi4_xi0<2>_m0 disp=Mxi0_xi3_xi4_xi0<2>_m0 model=NMOS}
 C {n2s_pmos4.sym} 4560 2160 0 0 {name=Mxi0_xi3_xi4_xi0<3>_m1 disp=Mxi0_xi3_xi4_xi0<3>_m1 model=PMOS}
 C {n2s_nmos4.sym} 3920 2160 0 0 {name=Mxi0_xi3_xi4_xi0<3>_m0 disp=Mxi0_xi3_xi4_xi0<3>_m0 model=NMOS}
@@ -3829,9 +3829,9 @@ C {n2s_pmos4.sym} 9680 2160 0 0 {name=Mxi0_xi3_xi4_xi1<3>_m1 disp=Mxi0_xi3_xi4_x
 C {n2s_nmos4.sym} 9120 2160 0 1 {name=Mxi0_xi3_xi4_xi1<3>_m0 disp=Mxi0_xi3_xi4_xi1<3>_m0 model=NMOS}
 C {n2s_pmos4.sym} 11680 2160 0 1 {name=Mxi0_xi3_xi3_xi0<0>_m1 disp=Mxi0_xi3_xi3_xi0<0>_m1 model=PMOS}
 C {n2s_nmos4.sym} 11040 2160 0 1 {name=Mxi0_xi3_xi3_xi0<0>_m0 disp=Mxi0_xi3_xi3_xi0<0>_m0 model=NMOS}
-C {n2s_pmos4.sym} 12960 2160 0 1 {name=Mxi0_xi3_xi3_xi0<1>_m1 disp=Mxi0_xi3_xi3_xi0<1>_m1 model=PMOS}
+C {n2s_pmos4.sym} 12880 2160 0 0 {name=Mxi0_xi3_xi3_xi0<1>_m1 disp=Mxi0_xi3_xi3_xi0<1>_m1 model=PMOS}
 C {n2s_nmos4.sym} 12240 2160 0 0 {name=Mxi0_xi3_xi3_xi0<1>_m0 disp=Mxi0_xi3_xi3_xi0<1>_m0 model=NMOS}
-C {n2s_pmos4.sym} 14160 2160 0 0 {name=Mxi0_xi3_xi3_xi0<2>_m1 disp=Mxi0_xi3_xi3_xi0<2>_m1 model=PMOS}
+C {n2s_pmos4.sym} 14240 2160 0 1 {name=Mxi0_xi3_xi3_xi0<2>_m1 disp=Mxi0_xi3_xi3_xi0<2>_m1 model=PMOS}
 C {n2s_nmos4.sym} 13600 2160 0 1 {name=Mxi0_xi3_xi3_xi0<2>_m0 disp=Mxi0_xi3_xi3_xi0<2>_m0 model=NMOS}
 C {n2s_pmos4.sym} 15440 2160 0 0 {name=Mxi0_xi3_xi3_xi0<3>_m1 disp=Mxi0_xi3_xi3_xi0<3>_m1 model=PMOS}
 C {n2s_nmos4.sym} 14800 2160 0 0 {name=Mxi0_xi3_xi3_xi0<3>_m0 disp=Mxi0_xi3_xi3_xi0<3>_m0 model=NMOS}
@@ -3845,9 +3845,9 @@ C {n2s_pmos4.sym} 20560 2160 0 0 {name=Mxi0_xi3_xi3_xi1<3>_m1 disp=Mxi0_xi3_xi3_
 C {n2s_nmos4.sym} 20000 2160 0 1 {name=Mxi0_xi3_xi3_xi1<3>_m0 disp=Mxi0_xi3_xi3_xi1<3>_m0 model=NMOS}
 C {n2s_pmos4.sym} 22560 2160 0 1 {name=Mxi0_xi3_xi2_xi0<0>_m1 disp=Mxi0_xi3_xi2_xi0<0>_m1 model=PMOS}
 C {n2s_nmos4.sym} 21920 2160 0 1 {name=Mxi0_xi3_xi2_xi0<0>_m0 disp=Mxi0_xi3_xi2_xi0<0>_m0 model=NMOS}
-C {n2s_pmos4.sym} 23840 2160 0 1 {name=Mxi0_xi3_xi2_xi0<1>_m1 disp=Mxi0_xi3_xi2_xi0<1>_m1 model=PMOS}
+C {n2s_pmos4.sym} 23760 2160 0 0 {name=Mxi0_xi3_xi2_xi0<1>_m1 disp=Mxi0_xi3_xi2_xi0<1>_m1 model=PMOS}
 C {n2s_nmos4.sym} 23120 2160 0 0 {name=Mxi0_xi3_xi2_xi0<1>_m0 disp=Mxi0_xi3_xi2_xi0<1>_m0 model=NMOS}
-C {n2s_pmos4.sym} 25040 2160 0 0 {name=Mxi0_xi3_xi2_xi0<2>_m1 disp=Mxi0_xi3_xi2_xi0<2>_m1 model=PMOS}
+C {n2s_pmos4.sym} 25120 2160 0 1 {name=Mxi0_xi3_xi2_xi0<2>_m1 disp=Mxi0_xi3_xi2_xi0<2>_m1 model=PMOS}
 C {n2s_nmos4.sym} 24480 2160 0 1 {name=Mxi0_xi3_xi2_xi0<2>_m0 disp=Mxi0_xi3_xi2_xi0<2>_m0 model=NMOS}
 C {n2s_pmos4.sym} 26320 2160 0 0 {name=Mxi0_xi3_xi2_xi0<3>_m1 disp=Mxi0_xi3_xi2_xi0<3>_m1 model=PMOS}
 C {n2s_nmos4.sym} 25680 2160 0 0 {name=Mxi0_xi3_xi2_xi0<3>_m0 disp=Mxi0_xi3_xi2_xi0<3>_m0 model=NMOS}
@@ -3861,9 +3861,9 @@ C {n2s_pmos4.sym} 31440 2160 0 0 {name=Mxi0_xi3_xi2_xi1<3>_m1 disp=Mxi0_xi3_xi2_
 C {n2s_nmos4.sym} 30880 2160 0 1 {name=Mxi0_xi3_xi2_xi1<3>_m0 disp=Mxi0_xi3_xi2_xi1<3>_m0 model=NMOS}
 C {n2s_pmos4.sym} 33440 2160 0 1 {name=Mxi0_xi3_xi0_xi0<0>_m1 disp=Mxi0_xi3_xi0_xi0<0>_m1 model=PMOS}
 C {n2s_nmos4.sym} 32800 2160 0 1 {name=Mxi0_xi3_xi0_xi0<0>_m0 disp=Mxi0_xi3_xi0_xi0<0>_m0 model=NMOS}
-C {n2s_pmos4.sym} 34720 2160 0 1 {name=Mxi0_xi3_xi0_xi0<1>_m1 disp=Mxi0_xi3_xi0_xi0<1>_m1 model=PMOS}
+C {n2s_pmos4.sym} 34640 2160 0 0 {name=Mxi0_xi3_xi0_xi0<1>_m1 disp=Mxi0_xi3_xi0_xi0<1>_m1 model=PMOS}
 C {n2s_nmos4.sym} 34000 2160 0 0 {name=Mxi0_xi3_xi0_xi0<1>_m0 disp=Mxi0_xi3_xi0_xi0<1>_m0 model=NMOS}
-C {n2s_pmos4.sym} 35920 2160 0 0 {name=Mxi0_xi3_xi0_xi0<2>_m1 disp=Mxi0_xi3_xi0_xi0<2>_m1 model=PMOS}
+C {n2s_pmos4.sym} 36000 2160 0 1 {name=Mxi0_xi3_xi0_xi0<2>_m1 disp=Mxi0_xi3_xi0_xi0<2>_m1 model=PMOS}
 C {n2s_nmos4.sym} 35360 2160 0 1 {name=Mxi0_xi3_xi0_xi0<2>_m0 disp=Mxi0_xi3_xi0_xi0<2>_m0 model=NMOS}
 C {n2s_pmos4.sym} 37200 2160 0 0 {name=Mxi0_xi3_xi0_xi0<3>_m1 disp=Mxi0_xi3_xi0_xi0<3>_m1 model=PMOS}
 C {n2s_nmos4.sym} 36560 2160 0 0 {name=Mxi0_xi3_xi0_xi0<3>_m0 disp=Mxi0_xi3_xi0_xi0<3>_m0 model=NMOS}
@@ -3877,9 +3877,9 @@ C {n2s_pmos4.sym} 42320 2160 0 0 {name=Mxi0_xi3_xi0_xi1<3>_m1 disp=Mxi0_xi3_xi0_
 C {n2s_nmos4.sym} 41760 2160 0 1 {name=Mxi0_xi3_xi0_xi1<3>_m0 disp=Mxi0_xi3_xi0_xi1<3>_m0 model=NMOS}
 C {n2s_pmos4.sym} 44320 2160 0 1 {name=Mxi0_xi2_xi4_xi0<0>_m1 disp=Mxi0_xi2_xi4_xi0<0>_m1 model=PMOS}
 C {n2s_nmos4.sym} 43680 2160 0 1 {name=Mxi0_xi2_xi4_xi0<0>_m0 disp=Mxi0_xi2_xi4_xi0<0>_m0 model=NMOS}
-C {n2s_pmos4.sym} 45600 2160 0 1 {name=Mxi0_xi2_xi4_xi0<1>_m1 disp=Mxi0_xi2_xi4_xi0<1>_m1 model=PMOS}
+C {n2s_pmos4.sym} 45520 2160 0 0 {name=Mxi0_xi2_xi4_xi0<1>_m1 disp=Mxi0_xi2_xi4_xi0<1>_m1 model=PMOS}
 C {n2s_nmos4.sym} 44880 2160 0 0 {name=Mxi0_xi2_xi4_xi0<1>_m0 disp=Mxi0_xi2_xi4_xi0<1>_m0 model=NMOS}
-C {n2s_pmos4.sym} 46800 2160 0 0 {name=Mxi0_xi2_xi4_xi0<2>_m1 disp=Mxi0_xi2_xi4_xi0<2>_m1 model=PMOS}
+C {n2s_pmos4.sym} 46880 2160 0 1 {name=Mxi0_xi2_xi4_xi0<2>_m1 disp=Mxi0_xi2_xi4_xi0<2>_m1 model=PMOS}
 C {n2s_nmos4.sym} 46240 2160 0 1 {name=Mxi0_xi2_xi4_xi0<2>_m0 disp=Mxi0_xi2_xi4_xi0<2>_m0 model=NMOS}
 C {n2s_pmos4.sym} 48080 2160 0 0 {name=Mxi0_xi2_xi4_xi0<3>_m1 disp=Mxi0_xi2_xi4_xi0<3>_m1 model=PMOS}
 C {n2s_nmos4.sym} 47440 2160 0 0 {name=Mxi0_xi2_xi4_xi0<3>_m0 disp=Mxi0_xi2_xi4_xi0<3>_m0 model=NMOS}
@@ -3893,9 +3893,9 @@ C {n2s_pmos4.sym} 53200 2160 0 0 {name=Mxi0_xi2_xi4_xi1<3>_m1 disp=Mxi0_xi2_xi4_
 C {n2s_nmos4.sym} 52640 2160 0 1 {name=Mxi0_xi2_xi4_xi1<3>_m0 disp=Mxi0_xi2_xi4_xi1<3>_m0 model=NMOS}
 C {n2s_pmos4.sym} 55200 2160 0 1 {name=Mxi0_xi2_xi3_xi0<0>_m1 disp=Mxi0_xi2_xi3_xi0<0>_m1 model=PMOS}
 C {n2s_nmos4.sym} 54560 2160 0 1 {name=Mxi0_xi2_xi3_xi0<0>_m0 disp=Mxi0_xi2_xi3_xi0<0>_m0 model=NMOS}
-C {n2s_pmos4.sym} 56480 2160 0 1 {name=Mxi0_xi2_xi3_xi0<1>_m1 disp=Mxi0_xi2_xi3_xi0<1>_m1 model=PMOS}
+C {n2s_pmos4.sym} 56400 2160 0 0 {name=Mxi0_xi2_xi3_xi0<1>_m1 disp=Mxi0_xi2_xi3_xi0<1>_m1 model=PMOS}
 C {n2s_nmos4.sym} 55760 2160 0 0 {name=Mxi0_xi2_xi3_xi0<1>_m0 disp=Mxi0_xi2_xi3_xi0<1>_m0 model=NMOS}
-C {n2s_pmos4.sym} 57680 2160 0 0 {name=Mxi0_xi2_xi3_xi0<2>_m1 disp=Mxi0_xi2_xi3_xi0<2>_m1 model=PMOS}
+C {n2s_pmos4.sym} 57760 2160 0 1 {name=Mxi0_xi2_xi3_xi0<2>_m1 disp=Mxi0_xi2_xi3_xi0<2>_m1 model=PMOS}
 C {n2s_nmos4.sym} 57120 2160 0 1 {name=Mxi0_xi2_xi3_xi0<2>_m0 disp=Mxi0_xi2_xi3_xi0<2>_m0 model=NMOS}
 C {n2s_pmos4.sym} 58960 2160 0 0 {name=Mxi0_xi2_xi3_xi0<3>_m1 disp=Mxi0_xi2_xi3_xi0<3>_m1 model=PMOS}
 C {n2s_nmos4.sym} 58320 2160 0 0 {name=Mxi0_xi2_xi3_xi0<3>_m0 disp=Mxi0_xi2_xi3_xi0<3>_m0 model=NMOS}
@@ -3909,9 +3909,9 @@ C {n2s_pmos4.sym} 64080 2160 0 0 {name=Mxi0_xi2_xi3_xi1<3>_m1 disp=Mxi0_xi2_xi3_
 C {n2s_nmos4.sym} 63520 2160 0 1 {name=Mxi0_xi2_xi3_xi1<3>_m0 disp=Mxi0_xi2_xi3_xi1<3>_m0 model=NMOS}
 C {n2s_pmos4.sym} 66080 2160 0 1 {name=Mxi0_xi2_xi2_xi0<0>_m1 disp=Mxi0_xi2_xi2_xi0<0>_m1 model=PMOS}
 C {n2s_nmos4.sym} 65440 2160 0 1 {name=Mxi0_xi2_xi2_xi0<0>_m0 disp=Mxi0_xi2_xi2_xi0<0>_m0 model=NMOS}
-C {n2s_pmos4.sym} 67360 2160 0 1 {name=Mxi0_xi2_xi2_xi0<1>_m1 disp=Mxi0_xi2_xi2_xi0<1>_m1 model=PMOS}
+C {n2s_pmos4.sym} 67280 2160 0 0 {name=Mxi0_xi2_xi2_xi0<1>_m1 disp=Mxi0_xi2_xi2_xi0<1>_m1 model=PMOS}
 C {n2s_nmos4.sym} 66640 2160 0 0 {name=Mxi0_xi2_xi2_xi0<1>_m0 disp=Mxi0_xi2_xi2_xi0<1>_m0 model=NMOS}
-C {n2s_pmos4.sym} 68560 2160 0 0 {name=Mxi0_xi2_xi2_xi0<2>_m1 disp=Mxi0_xi2_xi2_xi0<2>_m1 model=PMOS}
+C {n2s_pmos4.sym} 68640 2160 0 1 {name=Mxi0_xi2_xi2_xi0<2>_m1 disp=Mxi0_xi2_xi2_xi0<2>_m1 model=PMOS}
 C {n2s_nmos4.sym} 68000 2160 0 1 {name=Mxi0_xi2_xi2_xi0<2>_m0 disp=Mxi0_xi2_xi2_xi0<2>_m0 model=NMOS}
 C {n2s_pmos4.sym} 69840 2160 0 0 {name=Mxi0_xi2_xi2_xi0<3>_m1 disp=Mxi0_xi2_xi2_xi0<3>_m1 model=PMOS}
 C {n2s_nmos4.sym} 69200 2160 0 0 {name=Mxi0_xi2_xi2_xi0<3>_m0 disp=Mxi0_xi2_xi2_xi0<3>_m0 model=NMOS}
@@ -3925,9 +3925,9 @@ C {n2s_pmos4.sym} 74960 2160 0 0 {name=Mxi0_xi2_xi2_xi1<3>_m1 disp=Mxi0_xi2_xi2_
 C {n2s_nmos4.sym} 74400 2160 0 1 {name=Mxi0_xi2_xi2_xi1<3>_m0 disp=Mxi0_xi2_xi2_xi1<3>_m0 model=NMOS}
 C {n2s_pmos4.sym} 800 2680 0 1 {name=Mxi0_xi2_xi0_xi0<0>_m1 disp=Mxi0_xi2_xi0_xi0<0>_m1 model=PMOS}
 C {n2s_nmos4.sym} 160 2680 0 1 {name=Mxi0_xi2_xi0_xi0<0>_m0 disp=Mxi0_xi2_xi0_xi0<0>_m0 model=NMOS}
-C {n2s_pmos4.sym} 2080 2680 0 1 {name=Mxi0_xi2_xi0_xi0<1>_m1 disp=Mxi0_xi2_xi0_xi0<1>_m1 model=PMOS}
+C {n2s_pmos4.sym} 2000 2680 0 0 {name=Mxi0_xi2_xi0_xi0<1>_m1 disp=Mxi0_xi2_xi0_xi0<1>_m1 model=PMOS}
 C {n2s_nmos4.sym} 1360 2680 0 0 {name=Mxi0_xi2_xi0_xi0<1>_m0 disp=Mxi0_xi2_xi0_xi0<1>_m0 model=NMOS}
-C {n2s_pmos4.sym} 3280 2680 0 0 {name=Mxi0_xi2_xi0_xi0<2>_m1 disp=Mxi0_xi2_xi0_xi0<2>_m1 model=PMOS}
+C {n2s_pmos4.sym} 3360 2680 0 1 {name=Mxi0_xi2_xi0_xi0<2>_m1 disp=Mxi0_xi2_xi0_xi0<2>_m1 model=PMOS}
 C {n2s_nmos4.sym} 2720 2680 0 1 {name=Mxi0_xi2_xi0_xi0<2>_m0 disp=Mxi0_xi2_xi0_xi0<2>_m0 model=NMOS}
 C {n2s_pmos4.sym} 4560 2680 0 0 {name=Mxi0_xi2_xi0_xi0<3>_m1 disp=Mxi0_xi2_xi0_xi0<3>_m1 model=PMOS}
 C {n2s_nmos4.sym} 3920 2680 0 0 {name=Mxi0_xi2_xi0_xi0<3>_m0 disp=Mxi0_xi2_xi0_xi0<3>_m0 model=NMOS}
@@ -3967,17 +3967,17 @@ C {n2s_cap_h.sym} 28310 1660 0 1 {name=Cxi1_xi0_xi1_c5 disp=Cxi1_xi0_xi1_c5 valu
 C {n2s_cap_h.sym} 14870 1660 0 1 {name=Cxi1_xi0_xi1_c4 disp=Cxi1_xi0_xi1_c4 value=13e-12}
 C {n2s_cap_h.sym} 82710 1110 0 1 {name=Cxi1_xi0_xi1_c6 disp=Cxi1_xi0_xi1_c6 value=13e-12}
 C {n2s_cap_h.sym} 82070 1170 0 1 {name=Cxi1_xi0_xi1_c10 disp=Cxi1_xi0_xi1_c10 value=13e-12}
-C {n2s_nmos4.sym} 7200 1640 0 1 {name=Mxi1_xi0_xi1_m0 disp=Mxi1_xi0_xi1_m0 model=NMOS}
-C {n2s_nmos4.sym} 20640 1640 0 1 {name=Mxi1_xi0_xi1_m1 disp=Mxi1_xi0_xi1_m1 model=NMOS}
-C {n2s_nmos4.sym} 34720 1640 0 1 {name=Mxi1_xi0_xi1_m2 disp=Mxi1_xi0_xi1_m2 model=NMOS}
+C {n2s_nmos4.sym} 7120 1640 0 0 {name=Mxi1_xi0_xi1_m0 disp=Mxi1_xi0_xi1_m0 model=NMOS}
+C {n2s_nmos4.sym} 20560 1640 0 0 {name=Mxi1_xi0_xi1_m1 disp=Mxi1_xi0_xi1_m1 model=NMOS}
+C {n2s_nmos4.sym} 34640 1640 0 0 {name=Mxi1_xi0_xi1_m2 disp=Mxi1_xi0_xi1_m2 model=NMOS}
 C {n2s_nmos4.sym} 88480 1120 0 1 {name=Mxi1_xi0_xi1_m3 disp=Mxi1_xi0_xi1_m3 model=NMOS}
-C {n2s_nmos4.sym} 7760 1640 0 0 {name=Mxi1_xi0_xi1_m4 disp=Mxi1_xi0_xi1_m4 model=NMOS}
-C {n2s_nmos4.sym} 21200 1640 0 0 {name=Mxi1_xi0_xi1_m5 disp=Mxi1_xi0_xi1_m5 model=NMOS}
+C {n2s_nmos4.sym} 7840 1640 0 1 {name=Mxi1_xi0_xi1_m4 disp=Mxi1_xi0_xi1_m4 model=NMOS}
+C {n2s_nmos4.sym} 21280 1640 0 1 {name=Mxi1_xi0_xi1_m5 disp=Mxi1_xi0_xi1_m5 model=NMOS}
 C {n2s_nmos4.sym} 35360 1640 0 1 {name=Mxi1_xi0_xi1_m6 disp=Mxi1_xi0_xi1_m6 model=NMOS}
 C {n2s_nmos4.sym} 89120 1120 0 1 {name=Mxi1_xi0_xi1_m7 disp=Mxi1_xi0_xi1_m7 model=NMOS}
 C {n2s_nmos4.sym} 8480 1640 0 1 {name=Mxi1_xi0_xi1_m8 disp=Mxi1_xi0_xi1_m8 model=NMOS}
 C {n2s_nmos4.sym} 21920 1640 0 1 {name=Mxi1_xi0_xi1_m9 disp=Mxi1_xi0_xi1_m9 model=NMOS}
-C {n2s_nmos4.sym} 34000 1640 0 0 {name=Mxi1_xi0_xi1_m10 disp=Mxi1_xi0_xi1_m10 model=NMOS}
+C {n2s_nmos4.sym} 34080 1640 0 1 {name=Mxi1_xi0_xi1_m10 disp=Mxi1_xi0_xi1_m10 model=NMOS}
 C {n2s_nmos4.sym} 87760 1120 0 0 {name=Mxi1_xi0_xi1_m11 disp=Mxi1_xi0_xi1_m11 model=NMOS}
 C {n2s_cap_h.sym} 3350 1660 0 1 {name=Cxi1_xi0_xi2_c7 disp=Cxi1_xi0_xi2_c7 value=13e-12}
 C {n2s_cap_h.sym} 2710 1660 0 1 {name=Cxi1_xi0_xi2_c3 disp=Cxi1_xi0_xi2_c3 value=13e-12}
@@ -4021,9 +4021,9 @@ C {n2s_nmos4.sym} 37920 1640 0 1 {name=Mxi1_xi0_xi3_m10 disp=Mxi1_xi0_xi3_m10 mo
 C {n2s_nmos4.sym} 91680 1120 0 1 {name=Mxi1_xi0_xi3_m11 disp=Mxi1_xi0_xi3_m11 model=NMOS}
 C {n2s_pmos4.sym} 11680 2680 0 1 {name=Mxi1_xi3<1>_xi0<0>_m1 disp=Mxi1_xi3<1>_xi0<0>_m1 model=PMOS}
 C {n2s_nmos4.sym} 11040 2680 0 1 {name=Mxi1_xi3<1>_xi0<0>_m0 disp=Mxi1_xi3<1>_xi0<0>_m0 model=NMOS}
-C {n2s_pmos4.sym} 12960 2680 0 1 {name=Mxi1_xi3<1>_xi0<1>_m1 disp=Mxi1_xi3<1>_xi0<1>_m1 model=PMOS}
+C {n2s_pmos4.sym} 12880 2680 0 0 {name=Mxi1_xi3<1>_xi0<1>_m1 disp=Mxi1_xi3<1>_xi0<1>_m1 model=PMOS}
 C {n2s_nmos4.sym} 12240 2680 0 0 {name=Mxi1_xi3<1>_xi0<1>_m0 disp=Mxi1_xi3<1>_xi0<1>_m0 model=NMOS}
-C {n2s_pmos4.sym} 14160 2680 0 0 {name=Mxi1_xi3<1>_xi0<2>_m1 disp=Mxi1_xi3<1>_xi0<2>_m1 model=PMOS}
+C {n2s_pmos4.sym} 14240 2680 0 1 {name=Mxi1_xi3<1>_xi0<2>_m1 disp=Mxi1_xi3<1>_xi0<2>_m1 model=PMOS}
 C {n2s_nmos4.sym} 13600 2680 0 1 {name=Mxi1_xi3<1>_xi0<2>_m0 disp=Mxi1_xi3<1>_xi0<2>_m0 model=NMOS}
 C {n2s_pmos4.sym} 15440 2680 0 0 {name=Mxi1_xi3<1>_xi0<3>_m1 disp=Mxi1_xi3<1>_xi0<3>_m1 model=PMOS}
 C {n2s_nmos4.sym} 14800 2680 0 0 {name=Mxi1_xi3<1>_xi0<3>_m0 disp=Mxi1_xi3<1>_xi0<3>_m0 model=NMOS}
@@ -4037,9 +4037,9 @@ C {n2s_pmos4.sym} 20560 2680 0 0 {name=Mxi1_xi3<1>_xi1<3>_m1 disp=Mxi1_xi3<1>_xi
 C {n2s_nmos4.sym} 20000 2680 0 1 {name=Mxi1_xi3<1>_xi1<3>_m0 disp=Mxi1_xi3<1>_xi1<3>_m0 model=NMOS}
 C {n2s_pmos4.sym} 22560 2680 0 1 {name=Mxi1_xi3<0>_xi0<0>_m1 disp=Mxi1_xi3<0>_xi0<0>_m1 model=PMOS}
 C {n2s_nmos4.sym} 21920 2680 0 1 {name=Mxi1_xi3<0>_xi0<0>_m0 disp=Mxi1_xi3<0>_xi0<0>_m0 model=NMOS}
-C {n2s_pmos4.sym} 23840 2680 0 1 {name=Mxi1_xi3<0>_xi0<1>_m1 disp=Mxi1_xi3<0>_xi0<1>_m1 model=PMOS}
+C {n2s_pmos4.sym} 23760 2680 0 0 {name=Mxi1_xi3<0>_xi0<1>_m1 disp=Mxi1_xi3<0>_xi0<1>_m1 model=PMOS}
 C {n2s_nmos4.sym} 23120 2680 0 0 {name=Mxi1_xi3<0>_xi0<1>_m0 disp=Mxi1_xi3<0>_xi0<1>_m0 model=NMOS}
-C {n2s_pmos4.sym} 25040 2680 0 0 {name=Mxi1_xi3<0>_xi0<2>_m1 disp=Mxi1_xi3<0>_xi0<2>_m1 model=PMOS}
+C {n2s_pmos4.sym} 25120 2680 0 1 {name=Mxi1_xi3<0>_xi0<2>_m1 disp=Mxi1_xi3<0>_xi0<2>_m1 model=PMOS}
 C {n2s_nmos4.sym} 24480 2680 0 1 {name=Mxi1_xi3<0>_xi0<2>_m0 disp=Mxi1_xi3<0>_xi0<2>_m0 model=NMOS}
 C {n2s_pmos4.sym} 26320 2680 0 0 {name=Mxi1_xi3<0>_xi0<3>_m1 disp=Mxi1_xi3<0>_xi0<3>_m1 model=PMOS}
 C {n2s_nmos4.sym} 25680 2680 0 0 {name=Mxi1_xi3<0>_xi0<3>_m0 disp=Mxi1_xi3<0>_xi0<3>_m0 model=NMOS}
@@ -4053,9 +4053,9 @@ C {n2s_pmos4.sym} 31440 2680 0 0 {name=Mxi1_xi3<0>_xi1<3>_m1 disp=Mxi1_xi3<0>_xi
 C {n2s_nmos4.sym} 30880 2680 0 1 {name=Mxi1_xi3<0>_xi1<3>_m0 disp=Mxi1_xi3<0>_xi1<3>_m0 model=NMOS}
 C {n2s_pmos4.sym} 33440 2680 0 1 {name=Mxi1_xi2<1>_xi0<0>_m1 disp=Mxi1_xi2<1>_xi0<0>_m1 model=PMOS}
 C {n2s_nmos4.sym} 32800 2680 0 1 {name=Mxi1_xi2<1>_xi0<0>_m0 disp=Mxi1_xi2<1>_xi0<0>_m0 model=NMOS}
-C {n2s_pmos4.sym} 34720 2680 0 1 {name=Mxi1_xi2<1>_xi0<1>_m1 disp=Mxi1_xi2<1>_xi0<1>_m1 model=PMOS}
+C {n2s_pmos4.sym} 34640 2680 0 0 {name=Mxi1_xi2<1>_xi0<1>_m1 disp=Mxi1_xi2<1>_xi0<1>_m1 model=PMOS}
 C {n2s_nmos4.sym} 34000 2680 0 0 {name=Mxi1_xi2<1>_xi0<1>_m0 disp=Mxi1_xi2<1>_xi0<1>_m0 model=NMOS}
-C {n2s_pmos4.sym} 35920 2680 0 0 {name=Mxi1_xi2<1>_xi0<2>_m1 disp=Mxi1_xi2<1>_xi0<2>_m1 model=PMOS}
+C {n2s_pmos4.sym} 36000 2680 0 1 {name=Mxi1_xi2<1>_xi0<2>_m1 disp=Mxi1_xi2<1>_xi0<2>_m1 model=PMOS}
 C {n2s_nmos4.sym} 35360 2680 0 1 {name=Mxi1_xi2<1>_xi0<2>_m0 disp=Mxi1_xi2<1>_xi0<2>_m0 model=NMOS}
 C {n2s_pmos4.sym} 37200 2680 0 0 {name=Mxi1_xi2<1>_xi0<3>_m1 disp=Mxi1_xi2<1>_xi0<3>_m1 model=PMOS}
 C {n2s_nmos4.sym} 36560 2680 0 0 {name=Mxi1_xi2<1>_xi0<3>_m0 disp=Mxi1_xi2<1>_xi0<3>_m0 model=NMOS}
@@ -4069,9 +4069,9 @@ C {n2s_pmos4.sym} 42320 2680 0 0 {name=Mxi1_xi2<1>_xi1<3>_m1 disp=Mxi1_xi2<1>_xi
 C {n2s_nmos4.sym} 41760 2680 0 1 {name=Mxi1_xi2<1>_xi1<3>_m0 disp=Mxi1_xi2<1>_xi1<3>_m0 model=NMOS}
 C {n2s_pmos4.sym} 44320 2680 0 1 {name=Mxi1_xi2<0>_xi0<0>_m1 disp=Mxi1_xi2<0>_xi0<0>_m1 model=PMOS}
 C {n2s_nmos4.sym} 43680 2680 0 1 {name=Mxi1_xi2<0>_xi0<0>_m0 disp=Mxi1_xi2<0>_xi0<0>_m0 model=NMOS}
-C {n2s_pmos4.sym} 45600 2680 0 1 {name=Mxi1_xi2<0>_xi0<1>_m1 disp=Mxi1_xi2<0>_xi0<1>_m1 model=PMOS}
+C {n2s_pmos4.sym} 45520 2680 0 0 {name=Mxi1_xi2<0>_xi0<1>_m1 disp=Mxi1_xi2<0>_xi0<1>_m1 model=PMOS}
 C {n2s_nmos4.sym} 44880 2680 0 0 {name=Mxi1_xi2<0>_xi0<1>_m0 disp=Mxi1_xi2<0>_xi0<1>_m0 model=NMOS}
-C {n2s_pmos4.sym} 46800 2680 0 0 {name=Mxi1_xi2<0>_xi0<2>_m1 disp=Mxi1_xi2<0>_xi0<2>_m1 model=PMOS}
+C {n2s_pmos4.sym} 46880 2680 0 1 {name=Mxi1_xi2<0>_xi0<2>_m1 disp=Mxi1_xi2<0>_xi0<2>_m1 model=PMOS}
 C {n2s_nmos4.sym} 46240 2680 0 1 {name=Mxi1_xi2<0>_xi0<2>_m0 disp=Mxi1_xi2<0>_xi0<2>_m0 model=NMOS}
 C {n2s_pmos4.sym} 48080 2680 0 0 {name=Mxi1_xi2<0>_xi0<3>_m1 disp=Mxi1_xi2<0>_xi0<3>_m1 model=PMOS}
 C {n2s_nmos4.sym} 47440 2680 0 0 {name=Mxi1_xi2<0>_xi0<3>_m0 disp=Mxi1_xi2<0>_xi0<3>_m0 model=NMOS}
@@ -4085,9 +4085,9 @@ C {n2s_pmos4.sym} 53200 2680 0 0 {name=Mxi1_xi2<0>_xi1<3>_m1 disp=Mxi1_xi2<0>_xi
 C {n2s_nmos4.sym} 52640 2680 0 1 {name=Mxi1_xi2<0>_xi1<3>_m0 disp=Mxi1_xi2<0>_xi1<3>_m0 model=NMOS}
 C {n2s_pmos4.sym} 55200 2680 0 1 {name=Mxi1_xi1<1>_xi0<0>_m1 disp=Mxi1_xi1<1>_xi0<0>_m1 model=PMOS}
 C {n2s_nmos4.sym} 54560 2680 0 1 {name=Mxi1_xi1<1>_xi0<0>_m0 disp=Mxi1_xi1<1>_xi0<0>_m0 model=NMOS}
-C {n2s_pmos4.sym} 56480 2680 0 1 {name=Mxi1_xi1<1>_xi0<1>_m1 disp=Mxi1_xi1<1>_xi0<1>_m1 model=PMOS}
+C {n2s_pmos4.sym} 56400 2680 0 0 {name=Mxi1_xi1<1>_xi0<1>_m1 disp=Mxi1_xi1<1>_xi0<1>_m1 model=PMOS}
 C {n2s_nmos4.sym} 55760 2680 0 0 {name=Mxi1_xi1<1>_xi0<1>_m0 disp=Mxi1_xi1<1>_xi0<1>_m0 model=NMOS}
-C {n2s_pmos4.sym} 57680 2680 0 0 {name=Mxi1_xi1<1>_xi0<2>_m1 disp=Mxi1_xi1<1>_xi0<2>_m1 model=PMOS}
+C {n2s_pmos4.sym} 57760 2680 0 1 {name=Mxi1_xi1<1>_xi0<2>_m1 disp=Mxi1_xi1<1>_xi0<2>_m1 model=PMOS}
 C {n2s_nmos4.sym} 57120 2680 0 1 {name=Mxi1_xi1<1>_xi0<2>_m0 disp=Mxi1_xi1<1>_xi0<2>_m0 model=NMOS}
 C {n2s_pmos4.sym} 58960 2680 0 0 {name=Mxi1_xi1<1>_xi0<3>_m1 disp=Mxi1_xi1<1>_xi0<3>_m1 model=PMOS}
 C {n2s_nmos4.sym} 58320 2680 0 0 {name=Mxi1_xi1<1>_xi0<3>_m0 disp=Mxi1_xi1<1>_xi0<3>_m0 model=NMOS}
@@ -4101,9 +4101,9 @@ C {n2s_pmos4.sym} 64080 2680 0 0 {name=Mxi1_xi1<1>_xi1<3>_m1 disp=Mxi1_xi1<1>_xi
 C {n2s_nmos4.sym} 63520 2680 0 1 {name=Mxi1_xi1<1>_xi1<3>_m0 disp=Mxi1_xi1<1>_xi1<3>_m0 model=NMOS}
 C {n2s_pmos4.sym} 66080 2680 0 1 {name=Mxi1_xi1<0>_xi0<0>_m1 disp=Mxi1_xi1<0>_xi0<0>_m1 model=PMOS}
 C {n2s_nmos4.sym} 65440 2680 0 1 {name=Mxi1_xi1<0>_xi0<0>_m0 disp=Mxi1_xi1<0>_xi0<0>_m0 model=NMOS}
-C {n2s_pmos4.sym} 67360 2680 0 1 {name=Mxi1_xi1<0>_xi0<1>_m1 disp=Mxi1_xi1<0>_xi0<1>_m1 model=PMOS}
+C {n2s_pmos4.sym} 67280 2680 0 0 {name=Mxi1_xi1<0>_xi0<1>_m1 disp=Mxi1_xi1<0>_xi0<1>_m1 model=PMOS}
 C {n2s_nmos4.sym} 66640 2680 0 0 {name=Mxi1_xi1<0>_xi0<1>_m0 disp=Mxi1_xi1<0>_xi0<1>_m0 model=NMOS}
-C {n2s_pmos4.sym} 68560 2680 0 0 {name=Mxi1_xi1<0>_xi0<2>_m1 disp=Mxi1_xi1<0>_xi0<2>_m1 model=PMOS}
+C {n2s_pmos4.sym} 68640 2680 0 1 {name=Mxi1_xi1<0>_xi0<2>_m1 disp=Mxi1_xi1<0>_xi0<2>_m1 model=PMOS}
 C {n2s_nmos4.sym} 68000 2680 0 1 {name=Mxi1_xi1<0>_xi0<2>_m0 disp=Mxi1_xi1<0>_xi0<2>_m0 model=NMOS}
 C {n2s_pmos4.sym} 69840 2680 0 0 {name=Mxi1_xi1<0>_xi0<3>_m1 disp=Mxi1_xi1<0>_xi0<3>_m1 model=PMOS}
 C {n2s_nmos4.sym} 69200 2680 0 0 {name=Mxi1_xi1<0>_xi0<3>_m0 disp=Mxi1_xi1<0>_xi0<3>_m0 model=NMOS}
@@ -4117,9 +4117,9 @@ C {n2s_pmos4.sym} 74960 2680 0 0 {name=Mxi1_xi1<0>_xi1<3>_m1 disp=Mxi1_xi1<0>_xi
 C {n2s_nmos4.sym} 74400 2680 0 1 {name=Mxi1_xi1<0>_xi1<3>_m0 disp=Mxi1_xi1<0>_xi1<3>_m0 model=NMOS}
 C {n2s_pmos4.sym} 800 3200 0 1 {name=Mxi1_xi4<1>_xi0<0>_m1 disp=Mxi1_xi4<1>_xi0<0>_m1 model=PMOS}
 C {n2s_nmos4.sym} 160 3200 0 1 {name=Mxi1_xi4<1>_xi0<0>_m0 disp=Mxi1_xi4<1>_xi0<0>_m0 model=NMOS}
-C {n2s_pmos4.sym} 2080 3200 0 1 {name=Mxi1_xi4<1>_xi0<1>_m1 disp=Mxi1_xi4<1>_xi0<1>_m1 model=PMOS}
+C {n2s_pmos4.sym} 2000 3200 0 0 {name=Mxi1_xi4<1>_xi0<1>_m1 disp=Mxi1_xi4<1>_xi0<1>_m1 model=PMOS}
 C {n2s_nmos4.sym} 1360 3200 0 0 {name=Mxi1_xi4<1>_xi0<1>_m0 disp=Mxi1_xi4<1>_xi0<1>_m0 model=NMOS}
-C {n2s_pmos4.sym} 3280 3200 0 0 {name=Mxi1_xi4<1>_xi0<2>_m1 disp=Mxi1_xi4<1>_xi0<2>_m1 model=PMOS}
+C {n2s_pmos4.sym} 3360 3200 0 1 {name=Mxi1_xi4<1>_xi0<2>_m1 disp=Mxi1_xi4<1>_xi0<2>_m1 model=PMOS}
 C {n2s_nmos4.sym} 2720 3200 0 1 {name=Mxi1_xi4<1>_xi0<2>_m0 disp=Mxi1_xi4<1>_xi0<2>_m0 model=NMOS}
 C {n2s_pmos4.sym} 4560 3200 0 0 {name=Mxi1_xi4<1>_xi0<3>_m1 disp=Mxi1_xi4<1>_xi0<3>_m1 model=PMOS}
 C {n2s_nmos4.sym} 3920 3200 0 0 {name=Mxi1_xi4<1>_xi0<3>_m0 disp=Mxi1_xi4<1>_xi0<3>_m0 model=NMOS}
@@ -4133,9 +4133,9 @@ C {n2s_pmos4.sym} 9680 3200 0 0 {name=Mxi1_xi4<1>_xi1<3>_m1 disp=Mxi1_xi4<1>_xi1
 C {n2s_nmos4.sym} 9120 3200 0 1 {name=Mxi1_xi4<1>_xi1<3>_m0 disp=Mxi1_xi4<1>_xi1<3>_m0 model=NMOS}
 C {n2s_pmos4.sym} 11680 3200 0 1 {name=Mxi1_xi4<0>_xi0<0>_m1 disp=Mxi1_xi4<0>_xi0<0>_m1 model=PMOS}
 C {n2s_nmos4.sym} 11040 3200 0 1 {name=Mxi1_xi4<0>_xi0<0>_m0 disp=Mxi1_xi4<0>_xi0<0>_m0 model=NMOS}
-C {n2s_pmos4.sym} 12960 3200 0 1 {name=Mxi1_xi4<0>_xi0<1>_m1 disp=Mxi1_xi4<0>_xi0<1>_m1 model=PMOS}
+C {n2s_pmos4.sym} 12880 3200 0 0 {name=Mxi1_xi4<0>_xi0<1>_m1 disp=Mxi1_xi4<0>_xi0<1>_m1 model=PMOS}
 C {n2s_nmos4.sym} 12240 3200 0 0 {name=Mxi1_xi4<0>_xi0<1>_m0 disp=Mxi1_xi4<0>_xi0<1>_m0 model=NMOS}
-C {n2s_pmos4.sym} 14160 3200 0 0 {name=Mxi1_xi4<0>_xi0<2>_m1 disp=Mxi1_xi4<0>_xi0<2>_m1 model=PMOS}
+C {n2s_pmos4.sym} 14240 3200 0 1 {name=Mxi1_xi4<0>_xi0<2>_m1 disp=Mxi1_xi4<0>_xi0<2>_m1 model=PMOS}
 C {n2s_nmos4.sym} 13600 3200 0 1 {name=Mxi1_xi4<0>_xi0<2>_m0 disp=Mxi1_xi4<0>_xi0<2>_m0 model=NMOS}
 C {n2s_pmos4.sym} 15440 3200 0 0 {name=Mxi1_xi4<0>_xi0<3>_m1 disp=Mxi1_xi4<0>_xi0<3>_m1 model=PMOS}
 C {n2s_nmos4.sym} 14800 3200 0 0 {name=Mxi1_xi4<0>_xi0<3>_m0 disp=Mxi1_xi4<0>_xi0<3>_m0 model=NMOS}
@@ -4184,7 +4184,7 @@ C {n2s_lab_pin.sym} 53870 630 0 1 {name=n2s_l56 lab=vddd}
 C {n2s_vdd.sym} 52600 590 0 0 {name=n2s_v57 lab=vddd}
 C {n2s_lab_pin.sym} 52610 630 0 0 {name=n2s_l58 lab=vddd}
 C {n2s_vdd.sym} 79480 590 0 0 {name=n2s_v59 lab=vddd}
-C {n2s_lab_pin.sym} 79470 630 0 1 {name=n2s_l60 lab=vddd}
+C {n2s_lab_pin.sym} 79490 630 0 0 {name=n2s_l60 lab=vddd}
 C {n2s_vdd.sym} 51320 590 0 0 {name=n2s_v61 lab=vddd}
 C {n2s_lab_pin.sym} 51310 630 0 1 {name=n2s_l62 lab=vddd}
 C {n2s_vdd.sym} 23740 620 0 0 {name=n2s_v63 lab=vddd}
@@ -4193,16 +4193,16 @@ C {n2s_lab_pin.sym} 50050 630 0 0 {name=n2s_l65 lab=vddd}
 C {n2s_vdd.sym} 48760 590 0 0 {name=n2s_v66 lab=vddd}
 C {n2s_lab_pin.sym} 48750 630 0 1 {name=n2s_l67 lab=vddd}
 C {n2s_vdd.sym} 24440 590 0 0 {name=n2s_v68 lab=vddd}
-C {n2s_lab_pin.sym} 24430 630 0 1 {name=n2s_l69 lab=vddd}
+C {n2s_lab_pin.sym} 24450 630 0 0 {name=n2s_l69 lab=vddd}
 C {n2s_lab_pin.sym} 34690 630 0 0 {name=n2s_l70 lab=vddd}
 C {n2s_vdd.sym} 25080 3190 0 0 {name=n2s_v71 lab=vddd}
 C {n2s_lab_pin.sym} 25090 3230 0 0 {name=n2s_l72 lab=vddd}
 C {n2s_vdd.sym} 29560 590 0 0 {name=n2s_v73 lab=vddd}
 C {n2s_lab_pin.sym} 29570 630 0 0 {name=n2s_l74 lab=vddd}
 C {n2s_vdd.sym} 70520 590 0 0 {name=n2s_v75 lab=vddd}
-C {n2s_lab_pin.sym} 70510 630 0 1 {name=n2s_l76 lab=vddd}
+C {n2s_lab_pin.sym} 70530 630 0 0 {name=n2s_l76 lab=vddd}
 C {n2s_vdd.sym} 89080 590 0 0 {name=n2s_v77 lab=vddd}
-C {n2s_lab_pin.sym} 89070 630 0 1 {name=n2s_l78 lab=vddd}
+C {n2s_lab_pin.sym} 89090 630 0 0 {name=n2s_l78 lab=vddd}
 C {n2s_vdd.sym} 101880 590 0 0 {name=n2s_v79 lab=vddd}
 C {n2s_lab_pin.sym} 101890 630 0 0 {name=n2s_l80 lab=vddd}
 C {n2s_vdd.sym} 78200 590 0 0 {name=n2s_v81 lab=vddd}
@@ -4252,15 +4252,15 @@ C {n2s_lab_pin.sym} 60290 630 0 0 {name=n2s_l124 lab=vddd}
 C {n2s_vdd.sym} 89720 590 0 0 {name=n2s_v125 lab=vddd}
 C {n2s_lab_pin.sym} 89710 630 0 1 {name=n2s_l126 lab=vddd}
 C {n2s_vdd.sym} 71160 590 0 0 {name=n2s_v127 lab=vddd}
-C {n2s_lab_pin.sym} 71150 630 0 1 {name=n2s_l128 lab=vddd}
+C {n2s_lab_pin.sym} 71170 630 0 0 {name=n2s_l128 lab=vddd}
 C {n2s_vdd.sym} 25080 590 0 0 {name=n2s_v129 lab=vddd}
-C {n2s_lab_pin.sym} 25070 630 0 1 {name=n2s_l130 lab=vddd}
+C {n2s_lab_pin.sym} 25090 630 0 0 {name=n2s_l130 lab=vddd}
 C {n2s_vdd.sym} 63480 590 0 0 {name=n2s_v131 lab=vddd}
 C {n2s_lab_pin.sym} 63490 630 0 0 {name=n2s_l132 lab=vddd}
 C {n2s_vdd.sym} 90360 590 0 0 {name=n2s_v133 lab=vddd}
-C {n2s_lab_pin.sym} 90350 630 0 1 {name=n2s_l134 lab=vddd}
+C {n2s_lab_pin.sym} 90370 630 0 0 {name=n2s_l134 lab=vddd}
 C {n2s_vdd.sym} 71800 590 0 0 {name=n2s_v135 lab=vddd}
-C {n2s_lab_pin.sym} 71790 630 0 1 {name=n2s_l136 lab=vddd}
+C {n2s_lab_pin.sym} 71810 630 0 0 {name=n2s_l136 lab=vddd}
 C {n2s_vdd.sym} 32120 590 0 0 {name=n2s_v137 lab=vddd}
 C {n2s_lab_pin.sym} 32130 630 0 0 {name=n2s_l138 lab=vddd}
 C {n2s_vdd.sym} 64120 590 0 0 {name=n2s_v139 lab=vddd}
@@ -4268,9 +4268,9 @@ C {n2s_lab_pin.sym} 64130 630 0 0 {name=n2s_l140 lab=vddd}
 C {n2s_vdd.sym} 41080 1630 0 0 {name=n2s_v141 lab=vddd}
 C {n2s_lab_pin.sym} 41070 1670 0 1 {name=n2s_l142 lab=vddd}
 C {n2s_vdd.sym} 42360 1630 0 0 {name=n2s_v143 lab=vddd}
-C {n2s_lab_pin.sym} 42350 1670 0 1 {name=n2s_l144 lab=vddd}
+C {n2s_lab_pin.sym} 42370 1670 0 0 {name=n2s_l144 lab=vddd}
 C {n2s_vdd.sym} 43640 1630 0 0 {name=n2s_v145 lab=vddd}
-C {n2s_lab_pin.sym} 43650 1670 0 0 {name=n2s_l146 lab=vddd}
+C {n2s_lab_pin.sym} 43630 1670 0 1 {name=n2s_l146 lab=vddd}
 C {n2s_vdd.sym} 44920 1630 0 0 {name=n2s_v147 lab=vddd}
 C {n2s_lab_pin.sym} 44930 1670 0 0 {name=n2s_l148 lab=vddd}
 C {n2s_vdd.sym} 46200 1630 0 0 {name=n2s_v149 lab=vddd}
@@ -4284,9 +4284,9 @@ C {n2s_lab_pin.sym} 50050 1670 0 0 {name=n2s_l156 lab=vddd}
 C {n2s_vdd.sym} 51960 1630 0 0 {name=n2s_v157 lab=vddd}
 C {n2s_lab_pin.sym} 51950 1670 0 1 {name=n2s_l158 lab=vddd}
 C {n2s_vdd.sym} 53240 1630 0 0 {name=n2s_v159 lab=vddd}
-C {n2s_lab_pin.sym} 53230 1670 0 1 {name=n2s_l160 lab=vddd}
+C {n2s_lab_pin.sym} 53250 1670 0 0 {name=n2s_l160 lab=vddd}
 C {n2s_vdd.sym} 54520 1630 0 0 {name=n2s_v161 lab=vddd}
-C {n2s_lab_pin.sym} 54530 1670 0 0 {name=n2s_l162 lab=vddd}
+C {n2s_lab_pin.sym} 54510 1670 0 1 {name=n2s_l162 lab=vddd}
 C {n2s_vdd.sym} 55800 1630 0 0 {name=n2s_v163 lab=vddd}
 C {n2s_lab_pin.sym} 55810 1670 0 0 {name=n2s_l164 lab=vddd}
 C {n2s_vdd.sym} 57080 1630 0 0 {name=n2s_v165 lab=vddd}
@@ -4300,9 +4300,9 @@ C {n2s_lab_pin.sym} 60930 1670 0 0 {name=n2s_l172 lab=vddd}
 C {n2s_vdd.sym} 62840 1630 0 0 {name=n2s_v173 lab=vddd}
 C {n2s_lab_pin.sym} 62830 1670 0 1 {name=n2s_l174 lab=vddd}
 C {n2s_vdd.sym} 64120 1630 0 0 {name=n2s_v175 lab=vddd}
-C {n2s_lab_pin.sym} 64110 1670 0 1 {name=n2s_l176 lab=vddd}
+C {n2s_lab_pin.sym} 64130 1670 0 0 {name=n2s_l176 lab=vddd}
 C {n2s_vdd.sym} 65400 1630 0 0 {name=n2s_v177 lab=vddd}
-C {n2s_lab_pin.sym} 65410 1670 0 0 {name=n2s_l178 lab=vddd}
+C {n2s_lab_pin.sym} 65390 1670 0 1 {name=n2s_l178 lab=vddd}
 C {n2s_vdd.sym} 66680 1630 0 0 {name=n2s_v179 lab=vddd}
 C {n2s_lab_pin.sym} 66690 1670 0 0 {name=n2s_l180 lab=vddd}
 C {n2s_vdd.sym} 67960 1630 0 0 {name=n2s_v181 lab=vddd}
@@ -4316,9 +4316,9 @@ C {n2s_lab_pin.sym} 71810 1670 0 0 {name=n2s_l188 lab=vddd}
 C {n2s_vdd.sym} 73720 1630 0 0 {name=n2s_v189 lab=vddd}
 C {n2s_lab_pin.sym} 73710 1670 0 1 {name=n2s_l190 lab=vddd}
 C {n2s_vdd.sym} 75000 1630 0 0 {name=n2s_v191 lab=vddd}
-C {n2s_lab_pin.sym} 74990 1670 0 1 {name=n2s_l192 lab=vddd}
+C {n2s_lab_pin.sym} 75010 1670 0 0 {name=n2s_l192 lab=vddd}
 C {n2s_vdd.sym} 76280 1630 0 0 {name=n2s_v193 lab=vddd}
-C {n2s_lab_pin.sym} 76290 1670 0 0 {name=n2s_l194 lab=vddd}
+C {n2s_lab_pin.sym} 76270 1670 0 1 {name=n2s_l194 lab=vddd}
 C {n2s_vdd.sym} 77560 1630 0 0 {name=n2s_v195 lab=vddd}
 C {n2s_lab_pin.sym} 77570 1670 0 0 {name=n2s_l196 lab=vddd}
 C {n2s_vdd.sym} 78840 1630 0 0 {name=n2s_v197 lab=vddd}
@@ -4334,9 +4334,9 @@ C {n2s_lab_pin.sym} 27650 3230 0 0 {name=n2s_l206 lab=vddd}
 C {n2s_vdd.sym} 760 2150 0 0 {name=n2s_v207 lab=vddd}
 C {n2s_lab_pin.sym} 750 2190 0 1 {name=n2s_l208 lab=vddd}
 C {n2s_vdd.sym} 2040 2150 0 0 {name=n2s_v209 lab=vddd}
-C {n2s_lab_pin.sym} 2030 2190 0 1 {name=n2s_l210 lab=vddd}
+C {n2s_lab_pin.sym} 2050 2190 0 0 {name=n2s_l210 lab=vddd}
 C {n2s_vdd.sym} 3320 2150 0 0 {name=n2s_v211 lab=vddd}
-C {n2s_lab_pin.sym} 3330 2190 0 0 {name=n2s_l212 lab=vddd}
+C {n2s_lab_pin.sym} 3310 2190 0 1 {name=n2s_l212 lab=vddd}
 C {n2s_vdd.sym} 4600 2150 0 0 {name=n2s_v213 lab=vddd}
 C {n2s_lab_pin.sym} 4610 2190 0 0 {name=n2s_l214 lab=vddd}
 C {n2s_vdd.sym} 5880 2150 0 0 {name=n2s_v215 lab=vddd}
@@ -4350,9 +4350,9 @@ C {n2s_lab_pin.sym} 9730 2190 0 0 {name=n2s_l222 lab=vddd}
 C {n2s_vdd.sym} 11640 2150 0 0 {name=n2s_v223 lab=vddd}
 C {n2s_lab_pin.sym} 11630 2190 0 1 {name=n2s_l224 lab=vddd}
 C {n2s_vdd.sym} 12920 2150 0 0 {name=n2s_v225 lab=vddd}
-C {n2s_lab_pin.sym} 12910 2190 0 1 {name=n2s_l226 lab=vddd}
+C {n2s_lab_pin.sym} 12930 2190 0 0 {name=n2s_l226 lab=vddd}
 C {n2s_vdd.sym} 14200 2150 0 0 {name=n2s_v227 lab=vddd}
-C {n2s_lab_pin.sym} 14210 2190 0 0 {name=n2s_l228 lab=vddd}
+C {n2s_lab_pin.sym} 14190 2190 0 1 {name=n2s_l228 lab=vddd}
 C {n2s_vdd.sym} 15480 2150 0 0 {name=n2s_v229 lab=vddd}
 C {n2s_lab_pin.sym} 15490 2190 0 0 {name=n2s_l230 lab=vddd}
 C {n2s_vdd.sym} 16760 2150 0 0 {name=n2s_v231 lab=vddd}
@@ -4366,9 +4366,9 @@ C {n2s_lab_pin.sym} 20610 2190 0 0 {name=n2s_l238 lab=vddd}
 C {n2s_vdd.sym} 22520 2150 0 0 {name=n2s_v239 lab=vddd}
 C {n2s_lab_pin.sym} 22510 2190 0 1 {name=n2s_l240 lab=vddd}
 C {n2s_vdd.sym} 23800 2150 0 0 {name=n2s_v241 lab=vddd}
-C {n2s_lab_pin.sym} 23790 2190 0 1 {name=n2s_l242 lab=vddd}
+C {n2s_lab_pin.sym} 23810 2190 0 0 {name=n2s_l242 lab=vddd}
 C {n2s_vdd.sym} 25080 2150 0 0 {name=n2s_v243 lab=vddd}
-C {n2s_lab_pin.sym} 25090 2190 0 0 {name=n2s_l244 lab=vddd}
+C {n2s_lab_pin.sym} 25070 2190 0 1 {name=n2s_l244 lab=vddd}
 C {n2s_vdd.sym} 26360 2150 0 0 {name=n2s_v245 lab=vddd}
 C {n2s_lab_pin.sym} 26370 2190 0 0 {name=n2s_l246 lab=vddd}
 C {n2s_vdd.sym} 27640 2150 0 0 {name=n2s_v247 lab=vddd}
@@ -4382,9 +4382,9 @@ C {n2s_lab_pin.sym} 31490 2190 0 0 {name=n2s_l254 lab=vddd}
 C {n2s_vdd.sym} 33400 2150 0 0 {name=n2s_v255 lab=vddd}
 C {n2s_lab_pin.sym} 33390 2190 0 1 {name=n2s_l256 lab=vddd}
 C {n2s_vdd.sym} 34680 2150 0 0 {name=n2s_v257 lab=vddd}
-C {n2s_lab_pin.sym} 34670 2190 0 1 {name=n2s_l258 lab=vddd}
+C {n2s_lab_pin.sym} 34690 2190 0 0 {name=n2s_l258 lab=vddd}
 C {n2s_vdd.sym} 35960 2150 0 0 {name=n2s_v259 lab=vddd}
-C {n2s_lab_pin.sym} 35970 2190 0 0 {name=n2s_l260 lab=vddd}
+C {n2s_lab_pin.sym} 35950 2190 0 1 {name=n2s_l260 lab=vddd}
 C {n2s_vdd.sym} 37240 2150 0 0 {name=n2s_v261 lab=vddd}
 C {n2s_lab_pin.sym} 37250 2190 0 0 {name=n2s_l262 lab=vddd}
 C {n2s_vdd.sym} 38520 2150 0 0 {name=n2s_v263 lab=vddd}
@@ -4398,9 +4398,9 @@ C {n2s_lab_pin.sym} 42370 2190 0 0 {name=n2s_l270 lab=vddd}
 C {n2s_vdd.sym} 44280 2150 0 0 {name=n2s_v271 lab=vddd}
 C {n2s_lab_pin.sym} 44270 2190 0 1 {name=n2s_l272 lab=vddd}
 C {n2s_vdd.sym} 45560 2150 0 0 {name=n2s_v273 lab=vddd}
-C {n2s_lab_pin.sym} 45550 2190 0 1 {name=n2s_l274 lab=vddd}
+C {n2s_lab_pin.sym} 45570 2190 0 0 {name=n2s_l274 lab=vddd}
 C {n2s_vdd.sym} 46840 2150 0 0 {name=n2s_v275 lab=vddd}
-C {n2s_lab_pin.sym} 46850 2190 0 0 {name=n2s_l276 lab=vddd}
+C {n2s_lab_pin.sym} 46830 2190 0 1 {name=n2s_l276 lab=vddd}
 C {n2s_vdd.sym} 48120 2150 0 0 {name=n2s_v277 lab=vddd}
 C {n2s_lab_pin.sym} 48130 2190 0 0 {name=n2s_l278 lab=vddd}
 C {n2s_vdd.sym} 49400 2150 0 0 {name=n2s_v279 lab=vddd}
@@ -4414,9 +4414,9 @@ C {n2s_lab_pin.sym} 53250 2190 0 0 {name=n2s_l286 lab=vddd}
 C {n2s_vdd.sym} 55160 2150 0 0 {name=n2s_v287 lab=vddd}
 C {n2s_lab_pin.sym} 55150 2190 0 1 {name=n2s_l288 lab=vddd}
 C {n2s_vdd.sym} 56440 2150 0 0 {name=n2s_v289 lab=vddd}
-C {n2s_lab_pin.sym} 56430 2190 0 1 {name=n2s_l290 lab=vddd}
+C {n2s_lab_pin.sym} 56450 2190 0 0 {name=n2s_l290 lab=vddd}
 C {n2s_vdd.sym} 57720 2150 0 0 {name=n2s_v291 lab=vddd}
-C {n2s_lab_pin.sym} 57730 2190 0 0 {name=n2s_l292 lab=vddd}
+C {n2s_lab_pin.sym} 57710 2190 0 1 {name=n2s_l292 lab=vddd}
 C {n2s_vdd.sym} 59000 2150 0 0 {name=n2s_v293 lab=vddd}
 C {n2s_lab_pin.sym} 59010 2190 0 0 {name=n2s_l294 lab=vddd}
 C {n2s_vdd.sym} 60280 2150 0 0 {name=n2s_v295 lab=vddd}
@@ -4430,9 +4430,9 @@ C {n2s_lab_pin.sym} 64130 2190 0 0 {name=n2s_l302 lab=vddd}
 C {n2s_vdd.sym} 66040 2150 0 0 {name=n2s_v303 lab=vddd}
 C {n2s_lab_pin.sym} 66030 2190 0 1 {name=n2s_l304 lab=vddd}
 C {n2s_vdd.sym} 67320 2150 0 0 {name=n2s_v305 lab=vddd}
-C {n2s_lab_pin.sym} 67310 2190 0 1 {name=n2s_l306 lab=vddd}
+C {n2s_lab_pin.sym} 67330 2190 0 0 {name=n2s_l306 lab=vddd}
 C {n2s_vdd.sym} 68600 2150 0 0 {name=n2s_v307 lab=vddd}
-C {n2s_lab_pin.sym} 68610 2190 0 0 {name=n2s_l308 lab=vddd}
+C {n2s_lab_pin.sym} 68590 2190 0 1 {name=n2s_l308 lab=vddd}
 C {n2s_vdd.sym} 69880 2150 0 0 {name=n2s_v309 lab=vddd}
 C {n2s_lab_pin.sym} 69890 2190 0 0 {name=n2s_l310 lab=vddd}
 C {n2s_vdd.sym} 71160 2150 0 0 {name=n2s_v311 lab=vddd}
@@ -4446,9 +4446,9 @@ C {n2s_lab_pin.sym} 75010 2190 0 0 {name=n2s_l318 lab=vddd}
 C {n2s_vdd.sym} 760 2670 0 0 {name=n2s_v319 lab=vddd}
 C {n2s_lab_pin.sym} 750 2710 0 1 {name=n2s_l320 lab=vddd}
 C {n2s_vdd.sym} 2040 2670 0 0 {name=n2s_v321 lab=vddd}
-C {n2s_lab_pin.sym} 2030 2710 0 1 {name=n2s_l322 lab=vddd}
+C {n2s_lab_pin.sym} 2050 2710 0 0 {name=n2s_l322 lab=vddd}
 C {n2s_vdd.sym} 3320 2670 0 0 {name=n2s_v323 lab=vddd}
-C {n2s_lab_pin.sym} 3330 2710 0 0 {name=n2s_l324 lab=vddd}
+C {n2s_lab_pin.sym} 3310 2710 0 1 {name=n2s_l324 lab=vddd}
 C {n2s_vdd.sym} 4600 2670 0 0 {name=n2s_v325 lab=vddd}
 C {n2s_lab_pin.sym} 4610 2710 0 0 {name=n2s_l326 lab=vddd}
 C {n2s_vdd.sym} 5880 2670 0 0 {name=n2s_v327 lab=vddd}
@@ -4466,9 +4466,9 @@ C {n2s_lab_pin.sym} 91630 1150 0 1 {name=n2s_l338 lab=vdda_bb}
 C {n2s_vdd.sym} 11640 2670 0 0 {name=n2s_v339 lab=vddd}
 C {n2s_lab_pin.sym} 11630 2710 0 1 {name=n2s_l340 lab=vddd}
 C {n2s_vdd.sym} 12920 2670 0 0 {name=n2s_v341 lab=vddd}
-C {n2s_lab_pin.sym} 12910 2710 0 1 {name=n2s_l342 lab=vddd}
+C {n2s_lab_pin.sym} 12930 2710 0 0 {name=n2s_l342 lab=vddd}
 C {n2s_vdd.sym} 14200 2670 0 0 {name=n2s_v343 lab=vddd}
-C {n2s_lab_pin.sym} 14210 2710 0 0 {name=n2s_l344 lab=vddd}
+C {n2s_lab_pin.sym} 14190 2710 0 1 {name=n2s_l344 lab=vddd}
 C {n2s_vdd.sym} 15480 2670 0 0 {name=n2s_v345 lab=vddd}
 C {n2s_lab_pin.sym} 15490 2710 0 0 {name=n2s_l346 lab=vddd}
 C {n2s_vdd.sym} 16760 2670 0 0 {name=n2s_v347 lab=vddd}
@@ -4482,9 +4482,9 @@ C {n2s_lab_pin.sym} 20610 2710 0 0 {name=n2s_l354 lab=vddd}
 C {n2s_vdd.sym} 22520 2670 0 0 {name=n2s_v355 lab=vddd}
 C {n2s_lab_pin.sym} 22510 2710 0 1 {name=n2s_l356 lab=vddd}
 C {n2s_vdd.sym} 23800 2670 0 0 {name=n2s_v357 lab=vddd}
-C {n2s_lab_pin.sym} 23790 2710 0 1 {name=n2s_l358 lab=vddd}
+C {n2s_lab_pin.sym} 23810 2710 0 0 {name=n2s_l358 lab=vddd}
 C {n2s_vdd.sym} 25080 2670 0 0 {name=n2s_v359 lab=vddd}
-C {n2s_lab_pin.sym} 25090 2710 0 0 {name=n2s_l360 lab=vddd}
+C {n2s_lab_pin.sym} 25070 2710 0 1 {name=n2s_l360 lab=vddd}
 C {n2s_vdd.sym} 26360 2670 0 0 {name=n2s_v361 lab=vddd}
 C {n2s_lab_pin.sym} 26370 2710 0 0 {name=n2s_l362 lab=vddd}
 C {n2s_vdd.sym} 27640 2670 0 0 {name=n2s_v363 lab=vddd}
@@ -4498,9 +4498,9 @@ C {n2s_lab_pin.sym} 31490 2710 0 0 {name=n2s_l370 lab=vddd}
 C {n2s_vdd.sym} 33400 2670 0 0 {name=n2s_v371 lab=vddd}
 C {n2s_lab_pin.sym} 33390 2710 0 1 {name=n2s_l372 lab=vddd}
 C {n2s_vdd.sym} 34680 2670 0 0 {name=n2s_v373 lab=vddd}
-C {n2s_lab_pin.sym} 34670 2710 0 1 {name=n2s_l374 lab=vddd}
+C {n2s_lab_pin.sym} 34690 2710 0 0 {name=n2s_l374 lab=vddd}
 C {n2s_vdd.sym} 35960 2670 0 0 {name=n2s_v375 lab=vddd}
-C {n2s_lab_pin.sym} 35970 2710 0 0 {name=n2s_l376 lab=vddd}
+C {n2s_lab_pin.sym} 35950 2710 0 1 {name=n2s_l376 lab=vddd}
 C {n2s_vdd.sym} 37240 2670 0 0 {name=n2s_v377 lab=vddd}
 C {n2s_lab_pin.sym} 37250 2710 0 0 {name=n2s_l378 lab=vddd}
 C {n2s_vdd.sym} 38520 2670 0 0 {name=n2s_v379 lab=vddd}
@@ -4514,9 +4514,9 @@ C {n2s_lab_pin.sym} 42370 2710 0 0 {name=n2s_l386 lab=vddd}
 C {n2s_vdd.sym} 44280 2670 0 0 {name=n2s_v387 lab=vddd}
 C {n2s_lab_pin.sym} 44270 2710 0 1 {name=n2s_l388 lab=vddd}
 C {n2s_vdd.sym} 45560 2670 0 0 {name=n2s_v389 lab=vddd}
-C {n2s_lab_pin.sym} 45550 2710 0 1 {name=n2s_l390 lab=vddd}
+C {n2s_lab_pin.sym} 45570 2710 0 0 {name=n2s_l390 lab=vddd}
 C {n2s_vdd.sym} 46840 2670 0 0 {name=n2s_v391 lab=vddd}
-C {n2s_lab_pin.sym} 46850 2710 0 0 {name=n2s_l392 lab=vddd}
+C {n2s_lab_pin.sym} 46830 2710 0 1 {name=n2s_l392 lab=vddd}
 C {n2s_vdd.sym} 48120 2670 0 0 {name=n2s_v393 lab=vddd}
 C {n2s_lab_pin.sym} 48130 2710 0 0 {name=n2s_l394 lab=vddd}
 C {n2s_vdd.sym} 49400 2670 0 0 {name=n2s_v395 lab=vddd}
@@ -4530,9 +4530,9 @@ C {n2s_lab_pin.sym} 53250 2710 0 0 {name=n2s_l402 lab=vddd}
 C {n2s_vdd.sym} 55160 2670 0 0 {name=n2s_v403 lab=vddd}
 C {n2s_lab_pin.sym} 55150 2710 0 1 {name=n2s_l404 lab=vddd}
 C {n2s_vdd.sym} 56440 2670 0 0 {name=n2s_v405 lab=vddd}
-C {n2s_lab_pin.sym} 56430 2710 0 1 {name=n2s_l406 lab=vddd}
+C {n2s_lab_pin.sym} 56450 2710 0 0 {name=n2s_l406 lab=vddd}
 C {n2s_vdd.sym} 57720 2670 0 0 {name=n2s_v407 lab=vddd}
-C {n2s_lab_pin.sym} 57730 2710 0 0 {name=n2s_l408 lab=vddd}
+C {n2s_lab_pin.sym} 57710 2710 0 1 {name=n2s_l408 lab=vddd}
 C {n2s_vdd.sym} 59000 2670 0 0 {name=n2s_v409 lab=vddd}
 C {n2s_lab_pin.sym} 59010 2710 0 0 {name=n2s_l410 lab=vddd}
 C {n2s_vdd.sym} 60280 2670 0 0 {name=n2s_v411 lab=vddd}
@@ -4546,9 +4546,9 @@ C {n2s_lab_pin.sym} 64130 2710 0 0 {name=n2s_l418 lab=vddd}
 C {n2s_vdd.sym} 66040 2670 0 0 {name=n2s_v419 lab=vddd}
 C {n2s_lab_pin.sym} 66030 2710 0 1 {name=n2s_l420 lab=vddd}
 C {n2s_vdd.sym} 67320 2670 0 0 {name=n2s_v421 lab=vddd}
-C {n2s_lab_pin.sym} 67310 2710 0 1 {name=n2s_l422 lab=vddd}
+C {n2s_lab_pin.sym} 67330 2710 0 0 {name=n2s_l422 lab=vddd}
 C {n2s_vdd.sym} 68600 2670 0 0 {name=n2s_v423 lab=vddd}
-C {n2s_lab_pin.sym} 68610 2710 0 0 {name=n2s_l424 lab=vddd}
+C {n2s_lab_pin.sym} 68590 2710 0 1 {name=n2s_l424 lab=vddd}
 C {n2s_vdd.sym} 69880 2670 0 0 {name=n2s_v425 lab=vddd}
 C {n2s_lab_pin.sym} 69890 2710 0 0 {name=n2s_l426 lab=vddd}
 C {n2s_vdd.sym} 71160 2670 0 0 {name=n2s_v427 lab=vddd}
@@ -4562,9 +4562,9 @@ C {n2s_lab_pin.sym} 75010 2710 0 0 {name=n2s_l434 lab=vddd}
 C {n2s_vdd.sym} 760 3190 0 0 {name=n2s_v435 lab=vddd}
 C {n2s_lab_pin.sym} 750 3230 0 1 {name=n2s_l436 lab=vddd}
 C {n2s_vdd.sym} 2040 3190 0 0 {name=n2s_v437 lab=vddd}
-C {n2s_lab_pin.sym} 2030 3230 0 1 {name=n2s_l438 lab=vddd}
+C {n2s_lab_pin.sym} 2050 3230 0 0 {name=n2s_l438 lab=vddd}
 C {n2s_vdd.sym} 3320 3190 0 0 {name=n2s_v439 lab=vddd}
-C {n2s_lab_pin.sym} 3330 3230 0 0 {name=n2s_l440 lab=vddd}
+C {n2s_lab_pin.sym} 3310 3230 0 1 {name=n2s_l440 lab=vddd}
 C {n2s_vdd.sym} 4600 3190 0 0 {name=n2s_v441 lab=vddd}
 C {n2s_lab_pin.sym} 4610 3230 0 0 {name=n2s_l442 lab=vddd}
 C {n2s_vdd.sym} 5880 3190 0 0 {name=n2s_v443 lab=vddd}
@@ -4578,9 +4578,9 @@ C {n2s_lab_pin.sym} 9730 3230 0 0 {name=n2s_l450 lab=vddd}
 C {n2s_vdd.sym} 11640 3190 0 0 {name=n2s_v451 lab=vddd}
 C {n2s_lab_pin.sym} 11630 3230 0 1 {name=n2s_l452 lab=vddd}
 C {n2s_vdd.sym} 12920 3190 0 0 {name=n2s_v453 lab=vddd}
-C {n2s_lab_pin.sym} 12910 3230 0 1 {name=n2s_l454 lab=vddd}
+C {n2s_lab_pin.sym} 12930 3230 0 0 {name=n2s_l454 lab=vddd}
 C {n2s_vdd.sym} 14200 3190 0 0 {name=n2s_v455 lab=vddd}
-C {n2s_lab_pin.sym} 14210 3230 0 0 {name=n2s_l456 lab=vddd}
+C {n2s_lab_pin.sym} 14190 3230 0 1 {name=n2s_l456 lab=vddd}
 C {n2s_vdd.sym} 15480 3190 0 0 {name=n2s_v457 lab=vddd}
 C {n2s_lab_pin.sym} 15490 3230 0 0 {name=n2s_l458 lab=vddd}
 C {n2s_vdd.sym} 16760 3190 0 0 {name=n2s_v459 lab=vddd}
@@ -4841,32 +4841,32 @@ C {n2s_lab_pin.sym} 82680 1710 0 0 {name=n2s_l713 lab=clk0}
 C {n2s_lab_pin.sym} 82040 1630 0 0 {name=n2s_l714 lab=clk0}
 C {n2s_lab_pin.sym} 33450 2190 0 0 {name=n2s_l715 lab=clk0}
 C {n2s_lab_pin.sym} 32810 2190 0 0 {name=n2s_l716 lab=clk0}
-C {n2s_lab_pin.sym} 34730 2190 0 0 {name=n2s_l717 lab=clk0}
+C {n2s_lab_pin.sym} 34630 2190 0 1 {name=n2s_l717 lab=clk0}
 C {n2s_lab_pin.sym} 33990 2190 0 1 {name=n2s_l718 lab=clk0}
-C {n2s_lab_pin.sym} 35910 2190 0 1 {name=n2s_l719 lab=clk0}
+C {n2s_lab_pin.sym} 36010 2190 0 0 {name=n2s_l719 lab=clk0}
 C {n2s_lab_pin.sym} 35370 2190 0 0 {name=n2s_l720 lab=clk0}
 C {n2s_lab_pin.sym} 37190 2190 0 1 {name=n2s_l721 lab=clk0}
 C {n2s_lab_pin.sym} 36550 2190 0 1 {name=n2s_l722 lab=clk0}
 C {n2s_lab_pin.sym} 810 2710 0 0 {name=n2s_l723 lab=clk0}
-C {n2s_lab_pin.sym} 2090 2710 0 0 {name=n2s_l724 lab=clk0}
+C {n2s_lab_pin.sym} 1990 2710 0 1 {name=n2s_l724 lab=clk0}
 C {n2s_lab_pin.sym} 1350 2710 0 1 {name=n2s_l725 lab=clk0}
-C {n2s_lab_pin.sym} 3270 2710 0 1 {name=n2s_l726 lab=clk0}
+C {n2s_lab_pin.sym} 3370 2710 0 0 {name=n2s_l726 lab=clk0}
 C {n2s_lab_pin.sym} 2730 2710 0 0 {name=n2s_l727 lab=clk0}
 C {n2s_lab_pin.sym} 4550 2710 0 1 {name=n2s_l728 lab=clk0}
 C {n2s_lab_pin.sym} 3910 2710 0 1 {name=n2s_l729 lab=clk0}
 C {n2s_lab_pin.sym} 33450 2710 0 0 {name=n2s_l730 lab=clk0}
 C {n2s_lab_pin.sym} 32810 2710 0 0 {name=n2s_l731 lab=clk0}
-C {n2s_lab_pin.sym} 34730 2710 0 0 {name=n2s_l732 lab=clk0}
+C {n2s_lab_pin.sym} 34630 2710 0 1 {name=n2s_l732 lab=clk0}
 C {n2s_lab_pin.sym} 33990 2710 0 1 {name=n2s_l733 lab=clk0}
-C {n2s_lab_pin.sym} 35910 2710 0 1 {name=n2s_l734 lab=clk0}
+C {n2s_lab_pin.sym} 36010 2710 0 0 {name=n2s_l734 lab=clk0}
 C {n2s_lab_pin.sym} 35370 2710 0 0 {name=n2s_l735 lab=clk0}
 C {n2s_lab_pin.sym} 37190 2710 0 1 {name=n2s_l736 lab=clk0}
 C {n2s_lab_pin.sym} 36550 2710 0 1 {name=n2s_l737 lab=clk0}
 C {n2s_lab_pin.sym} 44330 2710 0 0 {name=n2s_l738 lab=clk0}
 C {n2s_lab_pin.sym} 43690 2710 0 0 {name=n2s_l739 lab=clk0}
-C {n2s_lab_pin.sym} 45610 2710 0 0 {name=n2s_l740 lab=clk0}
+C {n2s_lab_pin.sym} 45510 2710 0 1 {name=n2s_l740 lab=clk0}
 C {n2s_lab_pin.sym} 44870 2710 0 1 {name=n2s_l741 lab=clk0}
-C {n2s_lab_pin.sym} 46790 2710 0 1 {name=n2s_l742 lab=clk0}
+C {n2s_lab_pin.sym} 46890 2710 0 0 {name=n2s_l742 lab=clk0}
 C {n2s_lab_pin.sym} 46250 2710 0 0 {name=n2s_l743 lab=clk0}
 C {n2s_lab_pin.sym} 48070 2710 0 1 {name=n2s_l744 lab=clk0}
 C {n2s_lab_pin.sym} 47430 2710 0 1 {name=n2s_l745 lab=clk0}
@@ -4879,33 +4879,33 @@ C {n2s_lab_pin.sym} 59000 1630 0 0 {name=n2s_l751 lab=clk180}
 C {n2s_lab_pin.sym} 60920 1710 0 0 {name=n2s_l752 lab=clk180}
 C {n2s_lab_pin.sym} 60280 1630 0 0 {name=n2s_l753 lab=clk180}
 C {n2s_lab_pin.sym} 810 2190 0 0 {name=n2s_l754 lab=clk180}
-C {n2s_lab_pin.sym} 2090 2190 0 0 {name=n2s_l755 lab=clk180}
+C {n2s_lab_pin.sym} 1990 2190 0 1 {name=n2s_l755 lab=clk180}
 C {n2s_lab_pin.sym} 1350 2190 0 1 {name=n2s_l756 lab=clk180}
-C {n2s_lab_pin.sym} 3270 2190 0 1 {name=n2s_l757 lab=clk180}
+C {n2s_lab_pin.sym} 3370 2190 0 0 {name=n2s_l757 lab=clk180}
 C {n2s_lab_pin.sym} 2730 2190 0 0 {name=n2s_l758 lab=clk180}
 C {n2s_lab_pin.sym} 4550 2190 0 1 {name=n2s_l759 lab=clk180}
 C {n2s_lab_pin.sym} 3910 2190 0 1 {name=n2s_l760 lab=clk180}
 C {n2s_lab_pin.sym} 44330 2190 0 0 {name=n2s_l761 lab=clk180}
 C {n2s_lab_pin.sym} 43690 2190 0 0 {name=n2s_l762 lab=clk180}
-C {n2s_lab_pin.sym} 45610 2190 0 0 {name=n2s_l763 lab=clk180}
+C {n2s_lab_pin.sym} 45510 2190 0 1 {name=n2s_l763 lab=clk180}
 C {n2s_lab_pin.sym} 44870 2190 0 1 {name=n2s_l764 lab=clk180}
-C {n2s_lab_pin.sym} 46790 2190 0 1 {name=n2s_l765 lab=clk180}
+C {n2s_lab_pin.sym} 46890 2190 0 0 {name=n2s_l765 lab=clk180}
 C {n2s_lab_pin.sym} 46250 2190 0 0 {name=n2s_l766 lab=clk180}
 C {n2s_lab_pin.sym} 48070 2190 0 1 {name=n2s_l767 lab=clk180}
 C {n2s_lab_pin.sym} 47430 2190 0 1 {name=n2s_l768 lab=clk180}
 C {n2s_lab_pin.sym} 11690 2710 0 0 {name=n2s_l769 lab=clk180}
 C {n2s_lab_pin.sym} 11050 2710 0 0 {name=n2s_l770 lab=clk180}
-C {n2s_lab_pin.sym} 12970 2710 0 0 {name=n2s_l771 lab=clk180}
+C {n2s_lab_pin.sym} 12870 2710 0 1 {name=n2s_l771 lab=clk180}
 C {n2s_lab_pin.sym} 12230 2710 0 1 {name=n2s_l772 lab=clk180}
-C {n2s_lab_pin.sym} 14150 2710 0 1 {name=n2s_l773 lab=clk180}
+C {n2s_lab_pin.sym} 14250 2710 0 0 {name=n2s_l773 lab=clk180}
 C {n2s_lab_pin.sym} 13610 2710 0 0 {name=n2s_l774 lab=clk180}
 C {n2s_lab_pin.sym} 15430 2710 0 1 {name=n2s_l775 lab=clk180}
 C {n2s_lab_pin.sym} 14790 2710 0 1 {name=n2s_l776 lab=clk180}
 C {n2s_lab_pin.sym} 22570 2710 0 0 {name=n2s_l777 lab=clk180}
 C {n2s_lab_pin.sym} 21930 2710 0 0 {name=n2s_l778 lab=clk180}
-C {n2s_lab_pin.sym} 23850 2710 0 0 {name=n2s_l779 lab=clk180}
+C {n2s_lab_pin.sym} 23750 2710 0 1 {name=n2s_l779 lab=clk180}
 C {n2s_lab_pin.sym} 23110 2710 0 1 {name=n2s_l780 lab=clk180}
-C {n2s_lab_pin.sym} 25030 2710 0 1 {name=n2s_l781 lab=clk180}
+C {n2s_lab_pin.sym} 25130 2710 0 0 {name=n2s_l781 lab=clk180}
 C {n2s_lab_pin.sym} 24490 2710 0 0 {name=n2s_l782 lab=clk180}
 C {n2s_lab_pin.sym} 26310 2710 0 1 {name=n2s_l783 lab=clk180}
 C {n2s_lab_pin.sym} 25670 2710 0 1 {name=n2s_l784 lab=clk180}
@@ -4919,32 +4919,32 @@ C {n2s_lab_pin.sym} 50040 1710 0 0 {name=n2s_l791 lab=clk270}
 C {n2s_lab_pin.sym} 49400 1630 0 0 {name=n2s_l792 lab=clk270}
 C {n2s_lab_pin.sym} 11690 2190 0 0 {name=n2s_l793 lab=clk270}
 C {n2s_lab_pin.sym} 11050 2190 0 0 {name=n2s_l794 lab=clk270}
-C {n2s_lab_pin.sym} 12970 2190 0 0 {name=n2s_l795 lab=clk270}
+C {n2s_lab_pin.sym} 12870 2190 0 1 {name=n2s_l795 lab=clk270}
 C {n2s_lab_pin.sym} 12230 2190 0 1 {name=n2s_l796 lab=clk270}
-C {n2s_lab_pin.sym} 14150 2190 0 1 {name=n2s_l797 lab=clk270}
+C {n2s_lab_pin.sym} 14250 2190 0 0 {name=n2s_l797 lab=clk270}
 C {n2s_lab_pin.sym} 13610 2190 0 0 {name=n2s_l798 lab=clk270}
 C {n2s_lab_pin.sym} 15430 2190 0 1 {name=n2s_l799 lab=clk270}
 C {n2s_lab_pin.sym} 14790 2190 0 1 {name=n2s_l800 lab=clk270}
 C {n2s_lab_pin.sym} 55210 2190 0 0 {name=n2s_l801 lab=clk270}
 C {n2s_lab_pin.sym} 54570 2190 0 0 {name=n2s_l802 lab=clk270}
-C {n2s_lab_pin.sym} 56490 2190 0 0 {name=n2s_l803 lab=clk270}
+C {n2s_lab_pin.sym} 56390 2190 0 1 {name=n2s_l803 lab=clk270}
 C {n2s_lab_pin.sym} 55750 2190 0 1 {name=n2s_l804 lab=clk270}
-C {n2s_lab_pin.sym} 57670 2190 0 1 {name=n2s_l805 lab=clk270}
+C {n2s_lab_pin.sym} 57770 2190 0 0 {name=n2s_l805 lab=clk270}
 C {n2s_lab_pin.sym} 57130 2190 0 0 {name=n2s_l806 lab=clk270}
 C {n2s_lab_pin.sym} 58950 2190 0 1 {name=n2s_l807 lab=clk270}
 C {n2s_lab_pin.sym} 58310 2190 0 1 {name=n2s_l808 lab=clk270}
 C {n2s_lab_pin.sym} 810 3230 0 0 {name=n2s_l809 lab=clk270}
-C {n2s_lab_pin.sym} 2090 3230 0 0 {name=n2s_l810 lab=clk270}
+C {n2s_lab_pin.sym} 1990 3230 0 1 {name=n2s_l810 lab=clk270}
 C {n2s_lab_pin.sym} 1350 3230 0 1 {name=n2s_l811 lab=clk270}
-C {n2s_lab_pin.sym} 3270 3230 0 1 {name=n2s_l812 lab=clk270}
+C {n2s_lab_pin.sym} 3370 3230 0 0 {name=n2s_l812 lab=clk270}
 C {n2s_lab_pin.sym} 2730 3230 0 0 {name=n2s_l813 lab=clk270}
 C {n2s_lab_pin.sym} 4550 3230 0 1 {name=n2s_l814 lab=clk270}
 C {n2s_lab_pin.sym} 3910 3230 0 1 {name=n2s_l815 lab=clk270}
 C {n2s_lab_pin.sym} 11690 3230 0 0 {name=n2s_l816 lab=clk270}
 C {n2s_lab_pin.sym} 11050 3230 0 0 {name=n2s_l817 lab=clk270}
-C {n2s_lab_pin.sym} 12970 3230 0 0 {name=n2s_l818 lab=clk270}
+C {n2s_lab_pin.sym} 12870 3230 0 1 {name=n2s_l818 lab=clk270}
 C {n2s_lab_pin.sym} 12230 3230 0 1 {name=n2s_l819 lab=clk270}
-C {n2s_lab_pin.sym} 14150 3230 0 1 {name=n2s_l820 lab=clk270}
+C {n2s_lab_pin.sym} 14250 3230 0 0 {name=n2s_l820 lab=clk270}
 C {n2s_lab_pin.sym} 13610 3230 0 0 {name=n2s_l821 lab=clk270}
 C {n2s_lab_pin.sym} 15430 3230 0 1 {name=n2s_l822 lab=clk270}
 C {n2s_lab_pin.sym} 14790 3230 0 1 {name=n2s_l823 lab=clk270}
@@ -4957,33 +4957,33 @@ C {n2s_lab_pin.sym} 69880 1630 0 0 {name=n2s_l829 lab=clk90}
 C {n2s_lab_pin.sym} 71800 1710 0 0 {name=n2s_l830 lab=clk90}
 C {n2s_lab_pin.sym} 71160 1630 0 0 {name=n2s_l831 lab=clk90}
 C {n2s_lab_pin.sym} 22570 2190 0 0 {name=n2s_l832 lab=clk90}
-C {n2s_lab_pin.sym} 23850 2190 0 0 {name=n2s_l833 lab=clk90}
+C {n2s_lab_pin.sym} 23750 2190 0 1 {name=n2s_l833 lab=clk90}
 C {n2s_lab_pin.sym} 23110 2190 0 1 {name=n2s_l834 lab=clk90}
-C {n2s_lab_pin.sym} 25030 2190 0 1 {name=n2s_l835 lab=clk90}
+C {n2s_lab_pin.sym} 25130 2190 0 0 {name=n2s_l835 lab=clk90}
 C {n2s_lab_pin.sym} 24490 2190 0 0 {name=n2s_l836 lab=clk90}
 C {n2s_lab_pin.sym} 26310 2190 0 1 {name=n2s_l837 lab=clk90}
 C {n2s_lab_pin.sym} 25670 2190 0 1 {name=n2s_l838 lab=clk90}
 C {n2s_lab_pin.sym} 66090 2190 0 0 {name=n2s_l839 lab=clk90}
 C {n2s_lab_pin.sym} 65450 2190 0 0 {name=n2s_l840 lab=clk90}
-C {n2s_lab_pin.sym} 67370 2190 0 0 {name=n2s_l841 lab=clk90}
+C {n2s_lab_pin.sym} 67270 2190 0 1 {name=n2s_l841 lab=clk90}
 C {n2s_lab_pin.sym} 66630 2190 0 1 {name=n2s_l842 lab=clk90}
-C {n2s_lab_pin.sym} 68550 2190 0 1 {name=n2s_l843 lab=clk90}
+C {n2s_lab_pin.sym} 68650 2190 0 0 {name=n2s_l843 lab=clk90}
 C {n2s_lab_pin.sym} 68010 2190 0 0 {name=n2s_l844 lab=clk90}
 C {n2s_lab_pin.sym} 69830 2190 0 1 {name=n2s_l845 lab=clk90}
 C {n2s_lab_pin.sym} 69190 2190 0 1 {name=n2s_l846 lab=clk90}
 C {n2s_lab_pin.sym} 55210 2710 0 0 {name=n2s_l847 lab=clk90}
 C {n2s_lab_pin.sym} 54570 2710 0 0 {name=n2s_l848 lab=clk90}
-C {n2s_lab_pin.sym} 56490 2710 0 0 {name=n2s_l849 lab=clk90}
+C {n2s_lab_pin.sym} 56390 2710 0 1 {name=n2s_l849 lab=clk90}
 C {n2s_lab_pin.sym} 55750 2710 0 1 {name=n2s_l850 lab=clk90}
-C {n2s_lab_pin.sym} 57670 2710 0 1 {name=n2s_l851 lab=clk90}
+C {n2s_lab_pin.sym} 57770 2710 0 0 {name=n2s_l851 lab=clk90}
 C {n2s_lab_pin.sym} 57130 2710 0 0 {name=n2s_l852 lab=clk90}
 C {n2s_lab_pin.sym} 58950 2710 0 1 {name=n2s_l853 lab=clk90}
 C {n2s_lab_pin.sym} 58310 2710 0 1 {name=n2s_l854 lab=clk90}
 C {n2s_lab_pin.sym} 66090 2710 0 0 {name=n2s_l855 lab=clk90}
 C {n2s_lab_pin.sym} 65450 2710 0 0 {name=n2s_l856 lab=clk90}
-C {n2s_lab_pin.sym} 67370 2710 0 0 {name=n2s_l857 lab=clk90}
+C {n2s_lab_pin.sym} 67270 2710 0 1 {name=n2s_l857 lab=clk90}
 C {n2s_lab_pin.sym} 66630 2710 0 1 {name=n2s_l858 lab=clk90}
-C {n2s_lab_pin.sym} 68550 2710 0 1 {name=n2s_l859 lab=clk90}
+C {n2s_lab_pin.sym} 68650 2710 0 0 {name=n2s_l859 lab=clk90}
 C {n2s_lab_pin.sym} 68010 2710 0 0 {name=n2s_l860 lab=clk90}
 C {n2s_lab_pin.sym} 69830 2710 0 1 {name=n2s_l861 lab=clk90}
 C {n2s_lab_pin.sym} 69190 2710 0 1 {name=n2s_l862 lab=clk90}
@@ -5072,14 +5072,14 @@ C {n2s_lab_pin.sym} 19950 1670 0 1 {name=n2s_l944 lab=vcmbias}
 C {n2s_lab_pin.sym} 32120 1710 0 0 {name=n2s_l945 lab=vcmbias}
 C {n2s_lab_pin.sym} 32110 1670 0 1 {name=n2s_l946 lab=vcmbias}
 C {n2s_lab_pin.sym} 85880 1190 0 0 {name=n2s_l947 lab=vcmbias}
-C {n2s_lab_pin.sym} 7150 1670 0 1 {name=n2s_l948 lab=vcmbias}
-C {n2s_lab_pin.sym} 20590 1670 0 1 {name=n2s_l949 lab=vcmbias}
-C {n2s_lab_pin.sym} 34670 1670 0 1 {name=n2s_l950 lab=vcmbias}
+C {n2s_lab_pin.sym} 7170 1670 0 0 {name=n2s_l948 lab=vcmbias}
+C {n2s_lab_pin.sym} 20610 1670 0 0 {name=n2s_l949 lab=vcmbias}
+C {n2s_lab_pin.sym} 34690 1670 0 0 {name=n2s_l950 lab=vcmbias}
 C {n2s_lab_pin.sym} 88430 1150 0 1 {name=n2s_l951 lab=vcmbias}
 C {n2s_lab_pin.sym} 7800 1710 0 0 {name=n2s_l952 lab=vcmbias}
-C {n2s_lab_pin.sym} 7810 1670 0 0 {name=n2s_l953 lab=vcmbias}
+C {n2s_lab_pin.sym} 7790 1670 0 1 {name=n2s_l953 lab=vcmbias}
 C {n2s_lab_pin.sym} 21240 1710 0 0 {name=n2s_l954 lab=vcmbias}
-C {n2s_lab_pin.sym} 21250 1670 0 0 {name=n2s_l955 lab=vcmbias}
+C {n2s_lab_pin.sym} 21230 1670 0 1 {name=n2s_l955 lab=vcmbias}
 C {n2s_lab_pin.sym} 35320 1710 0 0 {name=n2s_l956 lab=vcmbias}
 C {n2s_lab_pin.sym} 35310 1670 0 1 {name=n2s_l957 lab=vcmbias}
 C {n2s_lab_pin.sym} 89080 1190 0 0 {name=n2s_l958 lab=vcmbias}
@@ -5089,7 +5089,7 @@ C {n2s_lab_pin.sym} 8430 1670 0 1 {name=n2s_l961 lab=vcmbias}
 C {n2s_lab_pin.sym} 21880 1710 0 0 {name=n2s_l962 lab=vcmbias}
 C {n2s_lab_pin.sym} 21870 1670 0 1 {name=n2s_l963 lab=vcmbias}
 C {n2s_lab_pin.sym} 34040 1710 0 0 {name=n2s_l964 lab=vcmbias}
-C {n2s_lab_pin.sym} 34050 1670 0 0 {name=n2s_l965 lab=vcmbias}
+C {n2s_lab_pin.sym} 34030 1670 0 1 {name=n2s_l965 lab=vcmbias}
 C {n2s_lab_pin.sym} 87800 1190 0 0 {name=n2s_l966 lab=vcmbias}
 C {n2s_lab_pin.sym} 9090 1670 0 0 {name=n2s_l967 lab=vcmbias}
 C {n2s_lab_pin.sym} 22530 1670 0 0 {name=n2s_l968 lab=vcmbias}
@@ -5173,10 +5173,10 @@ C {n2s_lab_pin.sym} 49400 670 0 0 {name=n2s_l1045 lab=vssd}
 C {n2s_lab_pin.sym} 49410 630 0 0 {name=n2s_l1046 lab=vssd}
 C {n2s_lab_pin.sym} 48120 670 0 0 {name=n2s_l1047 lab=vssd}
 C {n2s_lab_pin.sym} 48130 630 0 0 {name=n2s_l1048 lab=vssd}
-C {n2s_lab_pin.sym} 31470 630 0 1 {name=n2s_l1049 lab=vssd}
+C {n2s_lab_pin.sym} 31490 630 0 0 {name=n2s_l1049 lab=vssd}
 C {n2s_lab_pin.sym} 23800 670 0 0 {name=n2s_l1050 lab=vssd}
 C {n2s_lab_pin.sym} 23810 630 0 0 {name=n2s_l1051 lab=vssd}
-C {n2s_lab_pin.sym} 24490 630 0 0 {name=n2s_l1052 lab=vssd}
+C {n2s_lab_pin.sym} 24390 630 0 1 {name=n2s_l1052 lab=vssd}
 C {n2s_lab_pin.sym} 24440 3270 0 0 {name=n2s_l1053 lab=vssd}
 C {n2s_lab_pin.sym} 24430 3230 0 1 {name=n2s_l1054 lab=vssd}
 C {n2s_lab_pin.sym} 28920 670 0 0 {name=n2s_l1055 lab=vssd}
@@ -5774,7 +5774,7 @@ C {n2s_lab_pin.sym} 58310 630 0 1 {name=n2s_l1646 lab=xi0_xi0_net16}
 C {n2s_lab_pin.sym} 56490 630 0 0 {name=n2s_l1647 lab=xi0_xi0_net16}
 C {n2s_lab_pin.sym} 35920 630 0 1 {name=n2s_l1648 lab=xi0_xi0_xi0_bias}
 C {n2s_lab_pin.sym} 35280 630 0 1 {name=n2s_l1649 lab=xi0_xi0_xi0_bias}
-C {n2s_lab_pin.sym} 31530 630 0 0 {name=n2s_l1650 lab=xi0_xi0_xi0_bias}
+C {n2s_lab_pin.sym} 31480 590 0 0 {name=n2s_l1650 lab=xi0_xi0_xi0_bias}
 C {n2s_lab_pin.sym} 34680 670 0 0 {name=n2s_l1651 lab=xi0_xi0_xi0_bias}
 C {n2s_lab_pin.sym} 34630 630 0 1 {name=n2s_l1652 lab=xi0_xi0_xi0_bias}
 C {n2s_lab_pin.sym} 24440 670 0 0 {name=n2s_l1653 lab=xi0_xi0_xi0_net011}
@@ -5799,7 +5799,7 @@ C {n2s_lab_pin.sym} 49990 630 0 1 {name=n2s_l1671 lab=xi0_xi0_xi0_net1b}
 C {n2s_lab_pin.sym} 48760 670 0 0 {name=n2s_l1672 lab=xi0_xi0_xi0_net1b}
 C {n2s_lab_pin.sym} 80080 630 0 1 {name=n2s_l1673 lab=xi0_xi0_xi0_net2}
 C {n2s_lab_pin.sym} 80720 630 0 1 {name=n2s_l1674 lab=xi0_xi0_xi0_net2}
-C {n2s_lab_pin.sym} 79530 630 0 0 {name=n2s_l1675 lab=xi0_xi0_xi0_net2}
+C {n2s_lab_pin.sym} 79430 630 0 1 {name=n2s_l1675 lab=xi0_xi0_xi0_net2}
 C {n2s_lab_pin.sym} 78790 630 0 1 {name=n2s_l1676 lab=xi0_xi0_xi0_net2}
 C {n2s_lab_pin.sym} 47520 630 0 0 {name=n2s_l1677 lab=xi0_xi0_xi0_net3}
 C {n2s_lab_pin.sym} 64720 630 0 1 {name=n2s_l1678 lab=xi0_xi0_xi0_net3}
@@ -5818,36 +5818,36 @@ C {n2s_lab_pin.sym} 40400 630 0 1 {name=n2s_l1690 lab=xi0_xi0_xi0_xr2_1__dmy0}
 C {n2s_lab_pin.sym} 101880 670 0 0 {name=n2s_l1691 lab=xi0_xi0_xi1_clk1}
 C {n2s_lab_pin.sym} 101240 590 0 0 {name=n2s_l1692 lab=xi0_xi0_xi1_clk1}
 C {n2s_lab_pin.sym} 73770 1670 0 0 {name=n2s_l1693 lab=xi0_xi0_xi1_clk1}
-C {n2s_lab_pin.sym} 75050 1670 0 0 {name=n2s_l1694 lab=xi0_xi0_xi1_clk1}
+C {n2s_lab_pin.sym} 74950 1670 0 1 {name=n2s_l1694 lab=xi0_xi0_xi1_clk1}
 C {n2s_lab_pin.sym} 74310 1670 0 1 {name=n2s_l1695 lab=xi0_xi0_xi1_clk1}
-C {n2s_lab_pin.sym} 76230 1670 0 1 {name=n2s_l1696 lab=xi0_xi0_xi1_clk1}
+C {n2s_lab_pin.sym} 76330 1670 0 0 {name=n2s_l1696 lab=xi0_xi0_xi1_clk1}
 C {n2s_lab_pin.sym} 75690 1670 0 0 {name=n2s_l1697 lab=xi0_xi0_xi1_clk1}
 C {n2s_lab_pin.sym} 77510 1670 0 1 {name=n2s_l1698 lab=xi0_xi0_xi1_clk1}
 C {n2s_lab_pin.sym} 76870 1670 0 1 {name=n2s_l1699 lab=xi0_xi0_xi1_clk1}
 C {n2s_lab_pin.sym} 78200 670 0 0 {name=n2s_l1700 lab=xi0_xi0_xi1_clk2}
 C {n2s_lab_pin.sym} 77560 590 0 0 {name=n2s_l1701 lab=xi0_xi0_xi1_clk2}
 C {n2s_lab_pin.sym} 62890 1670 0 0 {name=n2s_l1702 lab=xi0_xi0_xi1_clk2}
-C {n2s_lab_pin.sym} 64170 1670 0 0 {name=n2s_l1703 lab=xi0_xi0_xi1_clk2}
+C {n2s_lab_pin.sym} 64070 1670 0 1 {name=n2s_l1703 lab=xi0_xi0_xi1_clk2}
 C {n2s_lab_pin.sym} 63430 1670 0 1 {name=n2s_l1704 lab=xi0_xi0_xi1_clk2}
-C {n2s_lab_pin.sym} 65350 1670 0 1 {name=n2s_l1705 lab=xi0_xi0_xi1_clk2}
+C {n2s_lab_pin.sym} 65450 1670 0 0 {name=n2s_l1705 lab=xi0_xi0_xi1_clk2}
 C {n2s_lab_pin.sym} 64810 1670 0 0 {name=n2s_l1706 lab=xi0_xi0_xi1_clk2}
 C {n2s_lab_pin.sym} 66630 1670 0 1 {name=n2s_l1707 lab=xi0_xi0_xi1_clk2}
 C {n2s_lab_pin.sym} 65990 1670 0 1 {name=n2s_l1708 lab=xi0_xi0_xi1_clk2}
 C {n2s_lab_pin.sym} 30840 670 0 0 {name=n2s_l1709 lab=xi0_xi0_xi1_clk3}
 C {n2s_lab_pin.sym} 52010 1670 0 0 {name=n2s_l1710 lab=xi0_xi0_xi1_clk3}
 C {n2s_lab_pin.sym} 51370 1670 0 0 {name=n2s_l1711 lab=xi0_xi0_xi1_clk3}
-C {n2s_lab_pin.sym} 53290 1670 0 0 {name=n2s_l1712 lab=xi0_xi0_xi1_clk3}
+C {n2s_lab_pin.sym} 53190 1670 0 1 {name=n2s_l1712 lab=xi0_xi0_xi1_clk3}
 C {n2s_lab_pin.sym} 52550 1670 0 1 {name=n2s_l1713 lab=xi0_xi0_xi1_clk3}
-C {n2s_lab_pin.sym} 54470 1670 0 1 {name=n2s_l1714 lab=xi0_xi0_xi1_clk3}
+C {n2s_lab_pin.sym} 54570 1670 0 0 {name=n2s_l1714 lab=xi0_xi0_xi1_clk3}
 C {n2s_lab_pin.sym} 53930 1670 0 0 {name=n2s_l1715 lab=xi0_xi0_xi1_clk3}
 C {n2s_lab_pin.sym} 55750 1670 0 1 {name=n2s_l1716 lab=xi0_xi0_xi1_clk3}
 C {n2s_lab_pin.sym} 55110 1670 0 1 {name=n2s_l1717 lab=xi0_xi0_xi1_clk3}
 C {n2s_lab_pin.sym} 26360 3270 0 0 {name=n2s_l1718 lab=xi0_xi0_xi1_clk4}
 C {n2s_lab_pin.sym} 41130 1670 0 0 {name=n2s_l1719 lab=xi0_xi0_xi1_clk4}
 C {n2s_lab_pin.sym} 40490 1670 0 0 {name=n2s_l1720 lab=xi0_xi0_xi1_clk4}
-C {n2s_lab_pin.sym} 42410 1670 0 0 {name=n2s_l1721 lab=xi0_xi0_xi1_clk4}
+C {n2s_lab_pin.sym} 42310 1670 0 1 {name=n2s_l1721 lab=xi0_xi0_xi1_clk4}
 C {n2s_lab_pin.sym} 41670 1670 0 1 {name=n2s_l1722 lab=xi0_xi0_xi1_clk4}
-C {n2s_lab_pin.sym} 43590 1670 0 1 {name=n2s_l1723 lab=xi0_xi0_xi1_clk4}
+C {n2s_lab_pin.sym} 43690 1670 0 0 {name=n2s_l1723 lab=xi0_xi0_xi1_clk4}
 C {n2s_lab_pin.sym} 43050 1670 0 0 {name=n2s_l1724 lab=xi0_xi0_xi1_clk4}
 C {n2s_lab_pin.sym} 44870 1670 0 1 {name=n2s_l1725 lab=xi0_xi0_xi1_clk4}
 C {n2s_lab_pin.sym} 44230 1670 0 1 {name=n2s_l1726 lab=xi0_xi0_xi1_clk4}
@@ -5867,11 +5867,11 @@ C {n2s_lab_pin.sym} 70520 670 0 0 {name=n2s_l1739 lab=xi0_xi0_xi1_xi0_net9}
 C {n2s_lab_pin.sym} 69880 590 0 0 {name=n2s_l1740 lab=xi0_xi0_xi1_xi0_net9}
 C {n2s_lab_pin.sym} 78150 630 0 1 {name=n2s_l1741 lab=xi0_xi0_xi1_xi0_net9}
 C {n2s_lab_pin.sym} 77610 630 0 0 {name=n2s_l1742 lab=xi0_xi0_xi1_xi0_net9}
-C {n2s_lab_pin.sym} 89130 630 0 0 {name=n2s_l1743 lab=xi0_xi0_xi1_xi0_ph<0>}
+C {n2s_lab_pin.sym} 89030 630 0 1 {name=n2s_l1743 lab=xi0_xi0_xi1_xi0_ph<0>}
 C {n2s_lab_pin.sym} 88490 630 0 0 {name=n2s_l1744 lab=xi0_xi0_xi1_xi0_ph<0>}
 C {n2s_lab_pin.sym} 100600 590 0 0 {name=n2s_l1745 lab=xi0_xi0_xi1_xi0_ph<0>}
 C {n2s_lab_pin.sym} 97400 670 0 0 {name=n2s_l1746 lab=xi0_xi0_xi1_xi0_ph<0>}
-C {n2s_lab_pin.sym} 70570 630 0 0 {name=n2s_l1747 lab=xi0_xi0_xi1_xi0_ph<1>}
+C {n2s_lab_pin.sym} 70470 630 0 1 {name=n2s_l1747 lab=xi0_xi0_xi1_xi0_ph<1>}
 C {n2s_lab_pin.sym} 69830 630 0 1 {name=n2s_l1748 lab=xi0_xi0_xi1_xi0_ph<1>}
 C {n2s_lab_pin.sym} 76920 590 0 0 {name=n2s_l1749 lab=xi0_xi0_xi1_xi0_ph<1>}
 C {n2s_lab_pin.sym} 73720 670 0 0 {name=n2s_l1750 lab=xi0_xi0_xi1_xi0_ph<1>}
@@ -5910,7 +5910,7 @@ C {n2s_lab_pin.sym} 21880 3270 0 0 {name=n2s_l1782 lab=xi0_xi0_xi1_xi0_xi28_xi17
 C {n2s_lab_pin.sym} 58950 630 0 1 {name=n2s_l1783 lab=xi0_xi0_xi1_xi0_xi28_xi17_d<180>}
 C {n2s_lab_pin.sym} 93560 670 0 0 {name=n2s_l1784 lab=xi0_xi0_xi1_xi0_xi28_xi17_d<180>}
 C {n2s_lab_pin.sym} 25770 630 0 0 {name=n2s_l1785 lab=xi0_xi0_xi1_xi0_xi28_xi17_d<180>}
-C {n2s_lab_pin.sym} 25130 630 0 0 {name=n2s_l1786 lab=xi0_xi0_xi1_xi0_xi28_xi17_d<180>}
+C {n2s_lab_pin.sym} 25030 630 0 1 {name=n2s_l1786 lab=xi0_xi0_xi1_xi0_xi28_xi17_d<180>}
 C {n2s_lab_pin.sym} 55800 670 0 0 {name=n2s_l1787 lab=xi0_xi0_xi1_xi0_xi28_xi17_d<270>}
 C {n2s_lab_pin.sym} 56440 670 0 0 {name=n2s_l1788 lab=xi0_xi0_xi1_xi0_xi28_xi17_d<270>}
 C {n2s_lab_pin.sym} 54470 630 0 1 {name=n2s_l1789 lab=xi0_xi0_xi1_xi0_xi28_xi17_d<270>}
@@ -5920,15 +5920,15 @@ C {n2s_lab_pin.sym} 57080 670 0 0 {name=n2s_l1792 lab=xi0_xi0_xi1_xi0_xi28_xi17_
 C {n2s_lab_pin.sym} 58360 670 0 0 {name=n2s_l1793 lab=xi0_xi0_xi1_xi0_xi28_xi17_d<90>}
 C {n2s_lab_pin.sym} 96070 630 0 1 {name=n2s_l1794 lab=xi0_xi0_xi1_xi0_xi28_xi17_d<90>}
 C {n2s_lab_pin.sym} 72490 630 0 0 {name=n2s_l1795 lab=xi0_xi0_xi1_xi0_xi28_xi17_d<90>}
-C {n2s_lab_pin.sym} 71210 630 0 0 {name=n2s_l1796 lab=xi0_xi0_xi1_xi0_xi28_xi17_d<90>}
+C {n2s_lab_pin.sym} 71110 630 0 1 {name=n2s_l1796 lab=xi0_xi0_xi1_xi0_xi28_xi17_d<90>}
 C {n2s_lab_pin.sym} 91690 630 0 0 {name=n2s_l1797 lab=xi0_xi0_xi1_xi0_xi28_xi17_net012<0>}
 C {n2s_lab_pin.sym} 91000 590 0 0 {name=n2s_l1798 lab=xi0_xi0_xi1_xi0_xi28_xi17_net012<0>}
 C {n2s_lab_pin.sym} 89720 670 0 0 {name=n2s_l1799 lab=xi0_xi0_xi1_xi0_xi28_xi17_net012<0>}
-C {n2s_lab_pin.sym} 90410 630 0 0 {name=n2s_l1800 lab=xi0_xi0_xi1_xi0_xi28_xi17_net012<0>}
+C {n2s_lab_pin.sym} 90310 630 0 1 {name=n2s_l1800 lab=xi0_xi0_xi1_xi0_xi28_xi17_net012<0>}
 C {n2s_lab_pin.sym} 73030 630 0 1 {name=n2s_l1801 lab=xi0_xi0_xi1_xi0_xi28_xi17_net012<1>}
 C {n2s_lab_pin.sym} 72440 590 0 0 {name=n2s_l1802 lab=xi0_xi0_xi1_xi0_xi28_xi17_net012<1>}
 C {n2s_lab_pin.sym} 71160 670 0 0 {name=n2s_l1803 lab=xi0_xi0_xi1_xi0_xi28_xi17_net012<1>}
-C {n2s_lab_pin.sym} 71850 630 0 0 {name=n2s_l1804 lab=xi0_xi0_xi1_xi0_xi28_xi17_net012<1>}
+C {n2s_lab_pin.sym} 71750 630 0 1 {name=n2s_l1804 lab=xi0_xi0_xi1_xi0_xi28_xi17_net012<1>}
 C {n2s_lab_pin.sym} 26310 630 0 1 {name=n2s_l1805 lab=xi0_xi0_xi1_xi0_xi28_xi17_net012<2>}
 C {n2s_lab_pin.sym} 25720 590 0 0 {name=n2s_l1806 lab=xi0_xi0_xi1_xi0_xi28_xi17_net012<2>}
 C {n2s_lab_pin.sym} 25080 670 0 0 {name=n2s_l1807 lab=xi0_xi0_xi1_xi0_xi28_xi17_net012<2>}
@@ -6733,8 +6733,8 @@ C {n2s_lab_pin.sym} 20600 590 0 0 {name=n2s_l2605 lab=xi0_xi9_xi1_xi0_net13}
 C {n2s_lab_pin.sym} 20610 630 0 0 {name=n2s_l2606 lab=xi0_xi9_xi1_xi0_net13}
 C {n2s_lab_pin.sym} 5830 1670 0 1 {name=n2s_l2607 lab=xi1_clk0}
 C {n2s_lab_pin.sym} 6570 1670 0 0 {name=n2s_l2608 lab=xi1_clk0}
-C {n2s_lab_pin.sym} 7210 1670 0 0 {name=n2s_l2609 lab=xi1_clk0}
-C {n2s_lab_pin.sym} 7750 1670 0 1 {name=n2s_l2610 lab=xi1_clk0}
+C {n2s_lab_pin.sym} 7110 1670 0 1 {name=n2s_l2609 lab=xi1_clk0}
+C {n2s_lab_pin.sym} 7850 1670 0 0 {name=n2s_l2610 lab=xi1_clk0}
 C {n2s_lab_pin.sym} 8490 1670 0 0 {name=n2s_l2611 lab=xi1_clk0}
 C {n2s_lab_pin.sym} 9030 1670 0 1 {name=n2s_l2612 lab=xi1_clk0}
 C {n2s_lab_pin.sym} 9770 1670 0 0 {name=n2s_l2613 lab=xi1_clk0}
@@ -6761,9 +6761,9 @@ C {n2s_lab_pin.sym} 52600 2670 0 0 {name=n2s_l2633 lab=xi1_clk0}
 C {n2s_lab_pin.sym} 32710 1670 0 1 {name=n2s_l2634 lab=xi1_clk180}
 C {n2s_lab_pin.sym} 33450 1670 0 0 {name=n2s_l2635 lab=xi1_clk180}
 C {n2s_lab_pin.sym} 32170 1670 0 0 {name=n2s_l2636 lab=xi1_clk180}
-C {n2s_lab_pin.sym} 34730 1670 0 0 {name=n2s_l2637 lab=xi1_clk180}
+C {n2s_lab_pin.sym} 34630 1670 0 1 {name=n2s_l2637 lab=xi1_clk180}
 C {n2s_lab_pin.sym} 35370 1670 0 0 {name=n2s_l2638 lab=xi1_clk180}
-C {n2s_lab_pin.sym} 33990 1670 0 1 {name=n2s_l2639 lab=xi1_clk180}
+C {n2s_lab_pin.sym} 34090 1670 0 0 {name=n2s_l2639 lab=xi1_clk180}
 C {n2s_lab_pin.sym} 36650 1670 0 0 {name=n2s_l2640 lab=xi1_clk180}
 C {n2s_lab_pin.sym} 37190 1670 0 1 {name=n2s_l2641 lab=xi1_clk180}
 C {n2s_lab_pin.sym} 35910 1670 0 1 {name=n2s_l2642 lab=xi1_clk180}
@@ -6814,8 +6814,8 @@ C {n2s_lab_pin.sym} 20600 3270 0 0 {name=n2s_l2686 lab=xi1_clk270}
 C {n2s_lab_pin.sym} 19960 3190 0 0 {name=n2s_l2687 lab=xi1_clk270}
 C {n2s_lab_pin.sym} 19270 1670 0 1 {name=n2s_l2688 lab=xi1_clk90}
 C {n2s_lab_pin.sym} 20010 1670 0 0 {name=n2s_l2689 lab=xi1_clk90}
-C {n2s_lab_pin.sym} 20650 1670 0 0 {name=n2s_l2690 lab=xi1_clk90}
-C {n2s_lab_pin.sym} 21190 1670 0 1 {name=n2s_l2691 lab=xi1_clk90}
+C {n2s_lab_pin.sym} 20550 1670 0 1 {name=n2s_l2690 lab=xi1_clk90}
+C {n2s_lab_pin.sym} 21290 1670 0 0 {name=n2s_l2691 lab=xi1_clk90}
 C {n2s_lab_pin.sym} 21930 1670 0 0 {name=n2s_l2692 lab=xi1_clk90}
 C {n2s_lab_pin.sym} 22470 1670 0 1 {name=n2s_l2693 lab=xi1_clk90}
 C {n2s_lab_pin.sym} 23210 1670 0 0 {name=n2s_l2694 lab=xi1_clk90}

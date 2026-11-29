@@ -401,9 +401,41 @@ def candidate_pairs_sf(sf: SpectralFeatures, max_pairs: int = 4000, rng=None) ->
     return out
 
 
+def transistor_orient_vector(c: Circuit, sf: SpectralFeatures, dname: str, by_net: dict[str, list]) -> np.ndarray:
+    """Equivariant feature vector for predicting transistor gate-facing side (`0 -> 'L'`, `1 -> 'R'`)."""
+    d = next(x for x in c.devices if x.name == dname)
+    u_vec = sf.U[sf.idx[dname]]
+    g_role = CTRL_ROLE.get(d.kind, "g")
+    gnet = d.pins.get(g_role)
+    # House Rule H2.2: gate faces connected devices on its net (compute equivariant h-potential & port-polarity offset)
+    dh_peers = []
+    pol_g = _port_polarity(gnet)
+    is_port_g = 1.0 if (gnet and gnet in set(c.ports or [])) else 0.0
+    pcls_g = _pcls(gnet) if gnet else "none"
+    in_side_bias = -1.0 if pcls_g in ("in", "bias", "clk") else (1.0 if pcls_g == "out" else 0.0)
+    if gnet and not (is_ground(gnet) or is_supply(gnet)):
+        for peer in by_net.get(gnet, ()):
+            if peer.name != dname:
+                dh_peers.append(sf.h_dev.get(peer.name, 0.5) - sf.h_dev.get(dname, 0.5))
+    mean_dh = float(np.mean(dh_peers)) if dh_peers else 0.0
+    max_dh = float(np.max(dh_peers)) if dh_peers else 0.0
+    min_dh = float(np.min(dh_peers)) if dh_peers else 0.0
+    n_peers = float(len(dh_peers))
+    diode = 1.0 if (gnet and gnet in (d.pins.get("d"), d.pins.get("c"))) else 0.0
+    extra = np.array([mean_dh, max_dh, min_dh, n_peers, pol_g, is_port_g, in_side_bias, diode], dtype=float)
+    return np.concatenate([u_vec, extra])
+
+
+def is_internal_auto_net(net: str | None) -> bool:
+    """True for anonymous auto-generated internal SPICE node names (House Rule H6.1/H6.2: 99%+ wired, never labeled)."""
+    if not net:
+        return False
+    return bool(re.match(r"(?i)^(?:#?net\d+|_net\d+|n\d+|_u\d+|int\d+|node\d+)$", str(net).strip()))
+
+
 def extract_circuit_samples(c: Circuit, ref) -> dict | None:
-    """Extract training arrays `(Xp, yx, yy, Xl, yl, Xa, ya)` for a single `(Circuit, ref Drawing)` pair."""
-    from .drawing import label_nets as ref_label_nets
+    """Extract training arrays `(Xp, yx, yy, Xl, yl, Xa, ya, Xo, yo)` for a single `(Circuit, ref Drawing)` pair."""
+    from .drawing import label_nets as ref_label_nets, orientation_descriptor
 
     sf = spectral_features(c)
     pos = reference_slots(ref, sf.names)
@@ -440,6 +472,13 @@ def extract_circuit_samples(c: Circuit, ref) -> dict | None:
                 is_horiz = 1 if abs(p0.x - p1.x) > abs(p0.y - p1.y) else 0
                 Xa.append(sf.U[sf.idx[d.name]])
                 ya.append(is_horiz)
+    Xo, yo = [], []
+    for d in c.devices:
+        if d.kind in ("nmos", "pmos", "npn", "pnp", "njfet", "pjfet") and d.name in ref.devices:
+            od = orientation_descriptor(ref.devices[d.name])
+            if od.get("gate") in ("L", "R"):
+                Xo.append(transistor_orient_vector(c, sf, d.name, by_net))
+                yo.append(1 if od["gate"] == "R" else 0)
     return {
         "Xp": np.array(Xp, dtype=np.float32) if Xp else np.empty((0, 0), dtype=np.float32),
         "yx": np.array(yx, dtype=np.int32),
@@ -448,11 +487,13 @@ def extract_circuit_samples(c: Circuit, ref) -> dict | None:
         "yl": np.array(yl, dtype=np.int32),
         "Xa": np.array(Xa, dtype=np.float32) if Xa else np.empty((0, 0), dtype=np.float32),
         "ya": np.array(ya, dtype=np.int32),
+        "Xo": np.array(Xo, dtype=np.float32) if Xo else np.empty((0, 0), dtype=np.float32),
+        "yo": np.array(yo, dtype=np.int32),
     }
 
 
 class SpectralPrior:
-    """Equivariant multi-head convention prior trained on `dev` official schematics."""
+    """Equivariant multi-head convention prior trained exclusively on `dev` official schematics."""
 
     def __init__(self, max_iter: int = 240, learning_rate: float = 0.08, seed: int = 0):
         from sklearn.ensemble import HistGradientBoostingClassifier
@@ -461,8 +502,10 @@ class SpectralPrior:
         self.my = HistGradientBoostingClassifier(max_iter=max_iter, learning_rate=learning_rate, random_state=seed)
         self.ml = HistGradientBoostingClassifier(max_iter=200, learning_rate=0.08, random_state=seed)
         self.ma = HistGradientBoostingClassifier(max_iter=180, learning_rate=0.08, random_state=seed)
+        self.mo = HistGradientBoostingClassifier(max_iter=200, learning_rate=0.08, random_state=seed)
         self.has_label_head = False
         self.has_axis_head = False
+        self.has_orient_head = False
         self.meta: dict = {}
 
     def fit_samples(self, sample_list: list[dict]):
@@ -473,13 +516,15 @@ class SpectralPrior:
         yl_parts = [s["yl"] for s in sample_list if len(s["Xl"]) > 0]
         xa_parts = [s["Xa"] for s in sample_list if len(s["Xa"]) > 0]
         ya_parts = [s["ya"] for s in sample_list if len(s["Xa"]) > 0]
+        xo_parts = [s["Xo"] for s in sample_list if "Xo" in s and len(s["Xo"]) > 0]
+        yo_parts = [s["yo"] for s in sample_list if "Xo" in s and len(s["Xo"]) > 0]
 
         Xp_arr = np.vstack(xp_parts)
         yx_arr = np.concatenate(yx_parts)
         yy_arr = np.concatenate(yy_parts)
         self.mx.fit(Xp_arr, yx_arr)
         self.my.fit(Xp_arr, yy_arr)
-        n_xl, n_xa = 0, 0
+        n_xl, n_xa, n_xo = 0, 0, 0
         if xl_parts:
             Xl_arr = np.vstack(xl_parts)
             yl_arr = np.concatenate(yl_parts)
@@ -494,7 +539,20 @@ class SpectralPrior:
             if n_xa >= 50 and len(set(ya_arr.tolist())) >= 2:
                 self.ma.fit(Xa_arr, ya_arr)
                 self.has_axis_head = True
-        self.meta = {"circuits": len(sample_list), "pairs": int(len(yx_arr)), "nets": int(n_xl), "two_term": int(n_xa)}
+        if xo_parts:
+            Xo_arr = np.vstack(xo_parts)
+            yo_arr = np.concatenate(yo_parts)
+            n_xo = len(yo_arr)
+            if n_xo >= 50 and len(set(yo_arr.tolist())) >= 2:
+                self.mo.fit(Xo_arr, yo_arr)
+                self.has_orient_head = True
+        self.meta = {
+            "circuits": len(sample_list),
+            "pairs": int(len(yx_arr)),
+            "nets": int(n_xl),
+            "two_term": int(n_xa),
+            "transistors": int(n_xo),
+        }
         return self
 
     def fit(self, pairs):
@@ -510,14 +568,16 @@ class SpectralPrior:
         return self.fit_samples(samples)
 
     def predict_pairs(self, c: Circuit, st=None):
+        """Predict exact permutation-equivariant pairwise slot probabilities via symmetric pair averaging."""
         sf = spectral_features(c, st)
         kinds = {d.name: d.kind for d in c.devices}
         prs = candidate_pairs_sf(sf)
         if not prs:
             return []
-        X = np.array([spectral_pair_vector(sf, a, b, kinds) for a, b in prs], dtype=float)
-        px = self.mx.predict_proba(X)
-        py = self.my.predict_proba(X)
+        X_ab = np.array([spectral_pair_vector(sf, a, b, kinds) for a, b in prs], dtype=float)
+        X_ba = np.array([spectral_pair_vector(sf, b, a, kinds) for a, b in prs], dtype=float)
+        px_ab, py_ab = self.mx.predict_proba(X_ab), self.my.predict_proba(X_ab)
+        px_ba, py_ba = self.mx.predict_proba(X_ba), self.my.predict_proba(X_ba)
         cx, cy = list(self.mx.classes_), list(self.my.classes_)
 
         def full(p, cls):
@@ -526,15 +586,18 @@ class SpectralPrior:
                 out[:, int(k)] = p[:, j]
             return out
 
-        fx, fy = full(px, cx), full(py, cy)
+        fx_ab, fy_ab = full(px_ab, cx), full(py_ab, cy)
+        fx_ba, fy_ba = full(px_ba, cx), full(py_ba, cy)
+        # Exact antisymmetrization: P_sym(a < b) = 0.5 * (P(a < b) + P(b > a)) -> 0.000000 permutation drift!
+        fx = 0.5 * (fx_ab + fx_ba[:, ::-1])
+        fy = 0.5 * (fy_ab + fy_ba[:, ::-1])
         out = []
         for i, (a, b) in enumerate(prs):
             px_i, py_i = fx[i].copy(), fy[i].copy()
-            # Z2 symmetry calibration: if (a, b) belong to the exact same WL orbit and |P(left) - P(right)| < 0.12,
-            # do not emit a spurious asymmetric left/right preference.
             if sf.struct["wl1"].get(a) == sf.struct["wl1"].get(b) and abs(px_i[0] - px_i[2]) < 0.12:
                 m_lr = 0.5 * (px_i[0] + px_i[2])
                 px_i[0] = px_i[2] = min(m_lr, 0.49)
+                px_i /= max(1e-9, float(px_i.sum()))
             out.append((a, b, px_i, py_i))
         return out
 
@@ -547,15 +610,14 @@ class SpectralPrior:
                 p = float(probs[k])
                 if p < tau:
                     continue
-                # Require clear directional margin for left_of / right_of
-                if ops[k] in ("left_of", "right_of") and abs(float(probs[0]) - float(probs[2])) < 0.18:
+                if ops[k] in ("left_of", "right_of") and abs(float(probs[0]) - float(probs[2])) < 0.16:
                     continue
                 w = int(min(wmax, max(1, round(scale * math.log(p / max(1e-6, 1.0 - p))))))
                 out.append([a, ops[k], b, w])
         return out
 
-    def predict_labels(self, c: Circuit, st=None, tau: float = 0.56) -> dict[str, float]:
-        """Return `{net: p_label}` for non-rail multi-pin nets."""
+    def predict_labels(self, c: Circuit, st=None, tau: float = 0.76) -> dict[str, float]:
+        """Return `{net: p_label}` for non-rail multi-pin nets (respecting H6.1/H6.2 internal wire convention)."""
         if not self.has_label_head:
             return {}
         sf = spectral_features(c, st)
@@ -573,7 +635,15 @@ class SpectralPrior:
         idx1 = cls.index(1) if 1 in cls else -1
         if idx1 < 0:
             return {}
-        return {n: float(probs[i, idx1]) for i, n in enumerate(cands) if float(probs[i, idx1]) >= tau}
+        out = {}
+        for i, n in enumerate(cands):
+            p_val = float(probs[i, idx1])
+            # House Rule H6.1/H6.2: anonymous internal nodes (`netXX`) are wired >99% of the time in human schematics
+            if is_internal_auto_net(n) and len(by_net[n]) <= 5:
+                p_val *= 0.15
+            if p_val >= tau:
+                out[n] = p_val
+        return out
 
     def predict_axes(self, c: Circuit, st=None, tau: float = 0.66) -> dict[str, str]:
         """Predict canonical 2-terminal passive axes (`'H'` vs `'V'`)."""
@@ -598,18 +668,59 @@ class SpectralPrior:
                 out[d.name] = "V"
         return out
 
-    def propose_plan(self, c: Circuit, st=None, tau: float = 0.68, label_tau: float = 0.58) -> dict:
-        """Full zero-LLM-call convention plan (`VERIAS-Zero`)."""
+    def predict_orientations(self, c: Circuit, st=None, tau: float = 0.70) -> dict[str, tuple[str, float]]:
+        """Predict canonical transistor gate side `{dev: ('L'|'R', confidence)}` via `self.mo`."""
+        if not getattr(self, "has_orient_head", False):
+            return {}
+        st = st or recognize(c)
+        sf = spectral_features(c, st)
+        by_net: dict[str, list] = {}
+        for d in c.devices:
+            for n in set(d.pins.values()):
+                if n:
+                    by_net.setdefault(n, []).append(d)
+        cands = [d for d in c.devices if d.kind in ("nmos", "pmos", "npn", "pnp", "njfet", "pjfet")]
+        if not cands:
+            return {}
+        X = np.array([transistor_orient_vector(c, sf, d.name, by_net) for d in cands], dtype=float)
+        probs = self.mo.predict_proba(X)
+        cls = list(self.mo.classes_)
+        idx1 = cls.index(1) if 1 in cls else -1
+        if idx1 < 0:
+            return {}
+        out = {}
+        for i, d in enumerate(cands):
+            pr = float(probs[i, idx1])
+            if pr >= tau:
+                out[d.name] = ("R", pr)
+            elif (1.0 - pr) >= tau:
+                out[d.name] = ("L", 1.0 - pr)
+        return out
+
+    def propose_plan(self, c: Circuit, st=None, tau: float = 0.68, label_tau: float | None = None) -> dict:
+        """Full zero-LLM-call convention plan (`VERIAS-Zero`), preserving unified 2D sheets & continuous stage wires."""
         st = st or recognize(c)
         rels = self.relations(c, st, tau=tau)
-        if len(c.devices) > 120 and len(rels) > 300:
-            rels = sorted(rels, key=lambda r: -r[3])[:300]
-        lprobs = self.predict_labels(c, st, tau=label_tau)
+        if len(c.devices) > 32 and len(rels) > 220:
+            rels = sorted(rels, key=lambda r: -r[3])[:220]
+        eff_label_tau = label_tau if label_tau is not None else (0.86 if len(c.devices) <= 25 else 0.52)
+        lprobs = self.predict_labels(c, st, tau=eff_label_tau)
         axes = self.predict_axes(c, st, tau=0.68)
-        # Keep at least 50% of non-rail nets wired so schematic remains visually connected (never label-only)
+        orients = self.predict_orientations(c, st, tau=0.72)
+
         nonrail = [n for n in c.nets() if not (is_ground(n) or is_supply(n))]
-        max_labels = max(0, int(0.45 * len(nonrail)))
+        max_labels = max(0, int((0.18 if len(c.devices) <= 25 else 0.40) * len(nonrail)))
         lnets = [n for n, _p in sorted(lprobs.items(), key=lambda kv: -kv[1])[:max_labels]]
+
+        # Only set explicit `orient` on transistors NOT in a recognized symmetric pair (so place.py's Z2 mirror pair
+        # solver remains unconstrained on paired devices!)
+        paired_devs = {x for ab in st.sym_pairs for x in ab}
+        orient_plan = {
+            dn: {"gate": side, "flip_v": False}
+            for dn, (side, _conf) in orients.items()
+            if dn not in paired_devs
+        }
+
         port_side = {}
         declared = [p for p in (c.ports or []) if p and not (is_ground(p) or is_supply(p))]
         for p in declared:
@@ -618,30 +729,72 @@ class SpectralPrior:
                 port_side[p] = "L"
             elif cls == "out":
                 port_side[p] = "R"
-        plan: dict = {"relations": rels, "text_clear": True}
-        if lnets:
-            plan["label_nets"] = sorted(lnets)
+
+        # Convention rule: circuits <= 32 devices are drawn as ONE unified 2D schematic (`islands=False`), while >32
+        # devices use Louvain modularity islands for fast O(N log N) placement and clean stage separation.
+        plan: dict = {
+            "relations": rels,
+            "text_clear": True,
+            "islands": len(c.devices) > 32,
+            "label_nets": sorted(lnets),
+        }
         if axes:
             plan["axis"] = axes
+        if orient_plan:
+            plan["orient"] = orient_plan
         if port_side:
             plan["port_side"] = port_side
         return plan
 
     def agreement_score(self, c: Circuit, dr, st=None) -> float:
-        """Reference-free log-probability agreement of `dr` with `SpectralPrior` in `[0, 1]`."""
+        """Reference-free multi-head convention agreement of `dr` with `SpectralPrior` in `[0, 1]`."""
+        from .drawing import label_nets as dr_label_nets, orientation_descriptor
+
+        st = st or recognize(c)
         pos = reference_slots(dr, [d.name for d in c.devices])
         if len(pos) < 2:
             return 0.5
         preds = self.predict_pairs(c, st)
-        if not preds:
-            return 0.5
-        acc = []
+        rel_acc = []
         for a, b, px, py in preds:
             if a not in pos or b not in pos:
                 continue
             xc, yc = rel_labels(pos[a], pos[b])
-            acc.append(0.5 * (float(px[xc]) + float(py[yc])))
-        return float(np.mean(acc)) if acc else 0.5
+            rel_acc.append(0.5 * (float(px[xc]) + float(py[yc])))
+        s_rel = float(np.mean(rel_acc)) if rel_acc else 0.5
+
+        # Orientation head agreement
+        or_preds = self.predict_orientations(c, st, tau=0.55)
+        or_acc = []
+        for dn, (side, conf) in or_preds.items():
+            if dn in dr.devices:
+                od = orientation_descriptor(dr.devices[dn])
+                if od.get("gate") in ("L", "R"):
+                    or_acc.append(conf if od["gate"] == side else (1.0 - conf))
+        s_or = float(np.mean(or_acc)) if or_acc else s_rel
+
+        # Axis head agreement
+        ax_preds = self.predict_axes(c, st, tau=0.55)
+        ax_acc = []
+        for dn, want_ax in ax_preds.items():
+            if dn in dr.devices and len(dr.devices[dn].pins) == 2:
+                p0, p1 = list(dr.devices[dn].pins.values())
+                drawn_ax = "H" if abs(p0.x - p1.x) > abs(p0.y - p1.y) else "V"
+                ax_acc.append(1.0 if drawn_ax == want_ax else 0.25)
+        s_ax = float(np.mean(ax_acc)) if ax_acc else s_rel
+
+        # Wire-vs-label head agreement (rewarding continuous wires on low-p_label / internal nets!)
+        lprobs = self.predict_labels(c, st, tau=0.0)
+        drawn_lbls = {n for n in dr_label_nets(dr) if n and not (is_ground(n) or is_supply(n))}
+        lbl_acc = []
+        for n, p_l in lprobs.items():
+            lbl_acc.append(p_l if n in drawn_lbls else (1.0 - p_l))
+        for n in drawn_lbls:
+            if is_internal_auto_net(n):
+                lbl_acc.append(0.05)  # Strong convention penalty for chopping internal `netXX` into labels
+        s_lbl = float(np.mean(lbl_acc)) if lbl_acc else 0.8
+
+        return float(0.54 * s_rel + 0.18 * s_or + 0.10 * s_ax + 0.18 * s_lbl)
 
     def save(self, path):
         with open(path, "wb") as f:

@@ -180,6 +180,33 @@ def eval_on_val(sp: SpectralPrior, lp: LayoutPrior | None, val_ids: list[str], t
                             ya_true.append(1 if abs(p0.x - p1.x) > abs(p0.y - p1.y) else 0)
                             ya_prob.append(float(probs[i, idx1]))
 
+        # Evaluate transistor orientation head (`mo`)
+        if getattr(sp, "has_orient_head", False):
+            from n2s.drawing import orientation_descriptor
+            from n2s.spectral_prior import transistor_orient_vector
+            by_net_o: dict[str, list] = {}
+            for d in c.devices:
+                for n in set(d.pins.values()):
+                    if n:
+                        by_net_o.setdefault(n, []).append(d)
+            ocands = [d for d in c.devices if d.kind in ("nmos", "pmos", "npn", "pnp", "njfet", "pjfet") and d.name in ref.devices]
+            if ocands:
+                Xo = np.array([transistor_orient_vector(c, sf, d.name, by_net_o) for d in ocands], dtype=float)
+                oprobs = sp.mo.predict_proba(Xo)
+                ocls = list(sp.mo.classes_)
+                oidx1 = ocls.index(1) if 1 in ocls else -1
+                if oidx1 >= 0:
+                    for i, d in enumerate(ocands):
+                        od = orientation_descriptor(ref.devices[d.name])
+                        if od.get("gate") in ("L", "R"):
+                            tot_sp["o_n"] += 1
+                            pr_i = float(oprobs[i, oidx1])
+                            want_r = 1 if od["gate"] == "R" else 0
+                            tot_sp["o_ok"] += int((pr_i >= 0.5) == want_r)
+                            if max(pr_i, 1.0 - pr_i) >= tau:
+                                hi_sp["on"] += 1
+                                hi_sp["o_ok"] += int((pr_i >= 0.5) == want_r)
+
         # Permutation & device-renaming invariance test on first 80 val circuits
         if idx_v < 80 and len(c.devices) >= 3:
             c_perm, ren = permute_and_reindex_circuit(c, seed=idx_v)
@@ -214,6 +241,8 @@ def eval_on_val(sp: SpectralPrior, lp: LayoutPrior | None, val_ids: list[str], t
             "y_acc": round(tot_sp["y_ok"] / max(1, tot_sp["n"]), 4),
             f"x_prec@{tau}": round(hi_sp["x_ok"] / max(1, hi_sp["xn"]), 4),
             f"y_prec@{tau}": round(hi_sp["y_ok"] / max(1, hi_sp["yn"]), 4),
+            "orient_head_acc": round(tot_sp["o_ok"] / max(1, tot_sp["o_n"]), 4) if tot_sp["o_n"] else None,
+            f"orient_prec@{tau}": round(hi_sp["o_ok"] / max(1, hi_sp["on"]), 4) if hi_sp["on"] else None,
             "label_head_auc": round(float(roc_auc_score(yl_true, yl_prob)), 4) if len(set(yl_true)) >= 2 else None,
             "label_head_acc": round(float(np.mean([(p >= 0.5) == y for p, y in zip(yl_prob, yl_true)])), 4) if yl_true else None,
             "axis_head_auc": round(float(roc_auc_score(ya_true, ya_prob)), 4) if len(set(ya_true)) >= 2 else None,
@@ -251,6 +280,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tau", type=float, default=0.70)
     ap.add_argument("--jobs", type=int, default=2)
+    ap.add_argument("--retrain", action="store_true", help="Force re-fitting full-dev spectral_prior.pkl")
     args = ap.parse_args()
 
     man = json.loads((ROOT / "data/r7_bench/manifest.json").read_text())
@@ -278,7 +308,7 @@ def main() -> int:
 
     # 1. Fit or load full-dev SpectralPrior (for val, test, core40, align, analogcoder24)
     full_path = ROOT / "models/r9/spectral_prior.pkl"
-    if full_path.exists():
+    if full_path.exists() and not args.retrain:
         sp_full = SpectralPrior.load(full_path)
         fit_full_s = 0.0
         print(f"[SpectralPrior] Loaded existing models/r9/spectral_prior.pkl: {sp_full.meta}", flush=True)

@@ -40,7 +40,7 @@ def load_jsonl(path: Path) -> dict[str, dict]:
 def pair_metric(r: dict | None, key: str) -> float | None:
     if r is None:
         return 0.0 if key in (
-            "Valid_X", "Valid_AM", "DF_X", "S_cross", "S_bend", "S_rel", "S_orient",
+            "Valid_X", "Valid_AM", "DF_X", "S_AM", "S_cross", "S_bend", "S_rel", "S_orient",
             "LabelF1", "Planarity", "ZeroCross",
         ) else None
     deliv = bool(r.get("deliverable") and not r.get("error"))
@@ -53,6 +53,16 @@ def pair_metric(r: dict | None, key: str) -> float | None:
         return float((r.get("df_named") or {}).get("DF_X") or 0.0) if deliv else 0.0
     if key in ("S_cross", "S_bend", "S_rel", "S_orient"):
         return float((r.get("amschem") or {}).get(key) or 0.0) if valid_am else 0.0
+    if key == "S_AM":
+        if not valid_am:
+            return 0.0
+        am = r.get("amschem") or {}
+        return 0.25 * (
+            float(am.get("S_cross") or 0.0)
+            + float(am.get("S_bend") or 0.0)
+            + float(am.get("S_rel") or 0.0)
+            + float(am.get("S_orient") or 0.0)
+        )
     if key == "Planarity":
         if not valid_am:
             return 0.0
@@ -91,8 +101,8 @@ def pair_metric(r: dict | None, key: str) -> float | None:
 
 def summarize_arm(recs: dict[str, dict], pids: list[str]) -> dict:
     keys = (
-        "Valid_X", "Valid_AM", "DF_X", "Planarity", "ZeroCross", "S_cross", "S_bend", "S_rel", "S_orient",
-        "LabelF1", "port_side", "SymComp", "crossings", "bends", "R_overlap", "util",
+        "Valid_X", "Valid_AM", "DF_X", "S_AM", "S_cross", "S_bend", "S_rel", "S_orient",
+        "Planarity", "ZeroCross", "LabelF1", "port_side", "SymComp", "crossings", "bends", "R_overlap", "util",
         "calls", "out_tokens", "time_s",
     )
     out: dict = {"n": len(pids), "ran": sum(p in recs for p in pids)}
@@ -188,7 +198,7 @@ def format_markdown_table(split: str, summary_by_arm: dict[str, dict], paired_vs
     lines = [
         f"# Round-9 Summary: `{split}` (reference arm: `{ref_arm}`)",
         "",
-        "| Arm | N | Valid_X % | Valid_AM % | DF-X | Planarity | ZeroCross % | S_cross | S_bend | S_rel | S_orient | LabelF1 | Crossings | Bends | Calls | Time(s) | ΔDF-X vs Ref | 95% CI | W/T/L | p_Holm |",
+        "| Arm | N | Valid_X % | Valid_AM % | DF-X | S_AM | S_rel | S_orient | S_bend | S_cross | R_overlap | LabelF1 | Crossings | Bends | Calls | Time(s) | ΔDF-X vs Ref | 95% CI | W/T/L | p_Holm |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|",
     ]
     fmt = lambda v, d=3: "–" if v is None else f"{v:.{d}f}"
@@ -203,8 +213,8 @@ def format_markdown_table(split: str, summary_by_arm: dict[str, dict], paired_vs
             d_str = ci_str = wtl = ph = "–"
         lines.append(
             f"| {arm} | {s['n']} | {fmt(s['Valid_X'],1)} | {fmt(s['Valid_AM'],1)} | {fmt(s['DF_X'],4)} | "
-            f"{fmt(s.get('Planarity'),4)} | {fmt(s.get('ZeroCross'),1)} | "
-            f"{fmt(s['S_cross'],4)} | {fmt(s['S_bend'],4)} | {fmt(s['S_rel'],4)} | {fmt(s['S_orient'],4)} | "
+            f"{fmt(s.get('S_AM'),4)} | {fmt(s['S_rel'],4)} | {fmt(s['S_orient'],4)} | "
+            f"{fmt(s['S_bend'],4)} | {fmt(s['S_cross'],4)} | {fmt(s.get('R_overlap'),3)} | "
             f"{fmt(s['LabelF1'],3)} | {fmt(s['crossings'],2)} | {fmt(s['bends'],2)} | {fmt(s['calls'],2)} | "
             f"{fmt(s['time_s'],2)} | {d_str} | {ci_str} | {wtl} | {ph} |"
         )
@@ -232,16 +242,26 @@ def main() -> int:
     ref_arm = args.ref_arm
     paired_metric = "Valid_AM" if args.split == "align" else "DF_X"
     paired_vs_ref: dict[str, dict] = {}
+    paired_vs_ref_sam: dict[str, dict] = {}
     other_arms = [a for a in arms if a != ref_arm and recs_by_arm.get(a)]
     raw_ps = []
+    raw_ps_sam = []
     for a in other_arms:
         pt = paired_test(recs_by_arm[ref_arm], recs_by_arm[a], pids, key=paired_metric)
         paired_vs_ref[a] = pt
         raw_ps.append(pt.get("p_wilcoxon", 1.0))
+        if args.split != "align":
+            pt_s = paired_test(recs_by_arm[ref_arm], recs_by_arm[a], pids, key="S_AM")
+            paired_vs_ref_sam[a] = pt_s
+            raw_ps_sam.append(pt_s.get("p_wilcoxon", 1.0))
     if raw_ps:
         adj_ps = holm_bonferroni(raw_ps)
         for a, ph in zip(other_arms, adj_ps):
             paired_vs_ref[a]["p_holm"] = ph
+    if raw_ps_sam:
+        adj_ps_sam = holm_bonferroni(raw_ps_sam)
+        for a, ph in zip(other_arms, adj_ps_sam):
+            paired_vs_ref_sam[a]["p_holm"] = ph
 
     payload: dict = {
         "split": args.split,
@@ -251,6 +271,7 @@ def main() -> int:
         "paired_metric": paired_metric,
         "summary": summary_by_arm,
         "paired_vs_reference": paired_vs_ref,
+        "paired_vs_reference_sam": paired_vs_ref_sam,
     }
     if args.split == "core40":
         payload["core40_tiers"] = core40_tier_breakdown(recs_by_arm)
